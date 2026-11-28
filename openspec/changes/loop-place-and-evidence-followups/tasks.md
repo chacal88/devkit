@@ -9,7 +9,7 @@ writes it at the merge.
 
 ## 1. Setup and the suite's filtered rule (phase 1)
 
-- [ ] 1.1 Conductor: the base check of design D-12, before any code. Run `git fetch origin` and
+- [x] 1.1 Conductor: the base check of design D-12, before any code. Run `git fetch origin` and
   `git log --oneline HEAD..origin/main`. If `fast-suite` or `forced-merge-release-edit` has merged, merge
   `origin/main` (no rebase). Then re-read, against D-1 to D-4 and D-10: `runFile`, `finish`, `summary`, `main`
   and `parseArgs` of `scripts/test-suite.mjs`, and `tree()`, T-26 and the pattern tests of
