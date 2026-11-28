@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.56.4 — a filtered gate fails on an empty file, the guard reads patch, and stage-1 answers are files
+
+- Repository: `node scripts/test-suite.mjs` with `--test-name-pattern=` or `--test-skip-pattern=` fails a file
+  named on the command line, or selected by `--own-files`, in which no test ran (a skipped or todo test does not
+  count). Its summary line ends `no test ran under <the patterns>`. A new reporter module,
+  `scripts/test-suite-ran.mjs`, counts the tests each such file ran. An unfiltered run, a filtered run over the
+  whole suite, and an `--own-files` run that selects no test file are unchanged.
+- **devkit-openspec** 0.51.4: the guard judges a `patch` through the shell by the files its diff writes, after `-p` and
+  `-d`, and a refusal starts `patch writes <path>:`. A `patch` whose files the guard cannot read (a pipe, a
+  here-document, a variable or quoted path, a diff it cannot read) is refused wherever product code is closed, with
+  a reason that says so.
+- **devkit-core** 0.18.5: on the `agents` path of review-change, `review-round.mjs stage1` takes an `answerDir` and gives
+  each reviewer an `answerFile`. `verify` and `outcomes` take `stage1Files` and read the answers from those files,
+  so the session no longer retypes them. A missing or unparseable file is `review stage failed: <reviewer> review`.
+  The six reviewer agents write that file in stage 1. The Workflow path is unchanged.
+- **devkit-compozy** 0.6.3: the six reviewer seats are generated again from the edited agents.
+
+## 0.56.3 — the state listing reads its changes at once
+
+- **devkit-openspec** 0.51.3: `change-loop.mjs state` without `--change`, run as a command, reads each
+  change of its listing in a child process of the same script (`state --change <id>` with the
+  same flags), at most as many at once as the machine's cores (`os.availableParallelism()`), and
+  joins the entries in id order. Its output is byte-identical to the read one after another,
+  failures included; a read process that dies or gives no entry fails the command with exit 3
+  and `state of <id> could not be read`. The children run with `GIT_OPTIONAL_LOCKS=0`, so they
+  never take a checkout's `index.lock`. `state --change <id>`, `next` and the status line are
+  unchanged, and the
+  coordinator's status bar can print its counts within its 20 s bound. Tests in
+  `change-state-listing.test.mjs`.
+- Repository: `docs/openspec-flow.md` says how the listing reads; `scripts/test-map.json` links the
+  new test file to `change-loop.mjs`.
+
+## 0.56.2 — an owner's forced merge reads the release step's commit as current
+
+- **devkit-openspec** 0.51.2: on an owner's forced merge of a change with a release note, `deliver-check.mjs`
+  reads the `assign-release` step's commit the way the normal delivery path does. A path whose texts
+  at the recorded `Commit:` and at the merged head are equal once the release lines are masked
+  (versions, the changelog, the CI pins, the ADR numbered with its citations) no longer opens
+  `evidence.md` or an approved review as an item. The texts are read through GitHub, with the same
+  mask the delivery path uses. A sentence edit or a product commit still opens them, a rejected
+  review or one with an undisposed finding is judged as before, and a read the comparison needs and
+  cannot make is `blocked`. A change with no note, or a project with no `devkit.release_tag`, is
+  read as before.
+
 ## 0.56.1 — a review round above the second needs the owner's recorded words and quotes them
 
 - **devkit-core** 0.18.4: the review round refuses a round above 2 whose `args.owner` does not hold the

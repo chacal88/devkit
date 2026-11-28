@@ -1,0 +1,7 @@
+selected plugins/openspec/hooks/deliver-check-archive.test.mjs by scripts/test-suite.mjs
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by scripts/test-suite.mjs
+selected plugins/openspec/hooks/delivery-train.test.mjs by scripts/test-suite.mjs
+selected plugins/openspec/hooks/guard.test.mjs by CONTRIBUTING.md
+selected plugins/openspec/hooks/test-suite.test.mjs by CONTRIBUTING.md, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json, scripts/test-suite-ran.mjs, scripts/test-suite.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by scripts/test-suite.mjs
+suite: 6 files, 692 tests, 692 pass, 0 fail, 1343.3s, concurrency 2
