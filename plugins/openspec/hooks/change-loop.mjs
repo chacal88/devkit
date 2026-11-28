@@ -40,12 +40,12 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { hostname, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { findRoot, optedIn, schemaFile, runOf, changeFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, readRoadmap, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES } from './guard.mjs';
+import { findRoot, optedIn, schemaFile, runOf, changeFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES } from './guard.mjs';
 import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classificationFlags, readTestSettings, appliedStages } from './flow-check.mjs';
 import { collectState, buildReport, locateChange, approvalState, planDigest, planRevision, makeGh, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { deliveryRow, listWorktrees } from './conduct-check.mjs';
-import { emptyRun, readRun, runFilePath } from './run-file.mjs';
+import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange } from './run-file.mjs';
 import { readiness, liveRuns, startRun, CHANGE_LOOP } from './compozy-driver.mjs';
 import { TASK_KEY, parseTaskRef, taskIdPrefix, recordedTask, taskFromJson, quoteLines, taskRequest, commentText, writeBackInput, writeBackChoices } from './jira-task.mjs';
 
@@ -1697,7 +1697,7 @@ function placeFacts(found, id, dir, { env, gh, claims }) {
   if (!existsSync(file)) return null;
   const { machine, places } = parseClaim(readFileSync(file, 'utf8'));
   if (!machine || places === null) return null;
-  const run = places === 'run' ? readRun(runFilePath(found.root)) : null;
+  const run = places === 'run' ? readRun(runFileOfChange(found.root, id)) : null;
   if (run?.changeSessions && run.tickets[id]?.claimedBy) return null;
   const total = run ? run.places : places;
   if (gitPasses(found.root, ['cat-file', '-e', `refs/remotes/origin/${id}:openspec/changes/${id}/approval.md`])) return { machine, places: total, taken: true, held: null };
@@ -2094,10 +2094,10 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
   const l = normalizeLang(lang);
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
-  const run = readRun(runFilePath(start));
-  const roadmapIds = new Set((readRoadmap(start) ?? []).flatMap((round) => round.items.map((item) => item.id)));
-  const changeSessions = run.changeSessions === true;
-  const named = namedByRun(run);
+  const runs = runFiles(start).map(({ file }) => readRun(file));
+  const runOfId = (cid) => readRun(runFileOfChange(start, cid)); // the run that records the change, else its roadmap's, else the default's
+  const roadmapIds = new Set(listRoadmaps(start).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items.map((item) => item.id))));
+  const named = new Set(runs.flatMap((r) => [...namedByRun(r)]));
   const ids = id !== null ? [id] : [...new Set([...unfinished(start, { env, gh }).map((u) => u.id), ...named])].sort((a, b) => a.localeCompare(b));
   let archived = null;
   let days = null; // archivedDates(start, ...), read at most once per command, only when an id is unplaced
@@ -2114,8 +2114,10 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
     else if ((archived ??= archivedOnDefault(start, { env, gh })).has(cid)) action = archivedStandIn(cid);
     else if (named.has(cid)) action = { kind: 'none', change: cid, script: null, root: null, branch: null, stage: 'open', stageTitle: openTitle() };
     else throw new LoopUsageError(`no change named ${cid}`);
-    const line = changeSessions && roadmapIds.has(cid) ? (readRoadmap(mainRoot(start)) ?? []).flatMap((round) => round.items).find((item) => item.id === cid) : null;
-    const dependency = line && line.after.length > 0 && isPlanStage(start, cid, action) ? line.after.find((d) => !(archived ??= archivedOnDefault(start, { env, gh })).has(d)) ?? null : null;
+    const run = runOfId(cid);
+    const changeSessions = run.changeSessions === true;
+    const line = changeSessions && roadmapIds.has(cid) ? listRoadmaps(mainRoot(start)).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items)).find((item) => item.id === cid) : null;
+    const dependency = line && line.after.length > 0 && isPlanStage(start, cid, action) ? line.after.find((d) => !(archived ??= archivedOnDefault(start, { env, gh })).has(afterIdOf(d))) ?? null : null;
     const facts = runFactsOf(dependency ? { ...run, waitsFor: { [cid]: dependency } } : run, cid, { onRoadmap: roadmapIds.has(cid) });
     return { change: cid, ...changeState(action, facts, { lang: l }), script: action.script, root: action.root, branch: action.branch, stages: action.stages ?? null };
   });
@@ -2572,7 +2574,7 @@ export function placeChange(cwd, id, { env = process.env, gh } = {}) {
   if (!machine || places === null) throw new LoopUsageError(`the change ${id} records no machine and places: nothing to take`);
   const main = realpathSync(mainRoot(start));
   if (!gitPasses(main, ['remote', 'get-url', 'origin'])) throw new LoopUsageError('place needs an origin remote');
-  const total = places === 'run' ? readRun(runFilePath(found.root)).places : places;
+  const total = places === 'run' ? readRun(runFileOfChange(found.root, id)).places : places;
   const common = tryGit(main, ['rev-parse', '--path-format=absolute', '--git-common-dir']) || join(main, '.git');
   return withLockFile({
     ...PLACE_LOCK, lock: join(common, 'devkit-place.lock'),

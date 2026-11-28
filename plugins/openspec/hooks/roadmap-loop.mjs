@@ -42,6 +42,7 @@ import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
+import { runFileOfChange, runLockPath } from './run-file.mjs';
 import { findRoot, readRoadmap, changeFlow, changeSchemaAt, readFlow, roadmapRunOf, runOf, isChangeId, firstMessageOf, startedTaskOf, parseStageHeader, START_LINE, ENTRY_SKILL, namesEntrySkill, sessionTranscript, handOffsOf, typedSince, STAGE_OF } from './guard.mjs';
 import { collectFlow, computeFlow, makeOpenspec, spendBlock } from './flow-check.mjs';
 import { locateChange, readPhases } from './deliver-check.mjs';
@@ -684,7 +685,7 @@ export function watchAlive(holding) {
 export function updateRun(file, change, { sleep } = {}) {
   mkdirSync(dirname(file), { recursive: true });
   return withLockFile({
-    ...LOCK, lock: join(dirname(file), 'roadmap-run.lock'), sleep,
+    ...LOCK, lock: runLockPath(file), sleep,
     timeout: () => new RunFileBusy('the run file is locked by another call'),
   }, () => {
     const run = readRun(file);
@@ -853,12 +854,12 @@ export function collectRoadmap(cwd, {
 const BRIEF_OF = /^Change ([A-Za-z0-9][\w.-]*) \(/;
 
 // The run file of the repository, which must exist and hold a JSON object: a lock does not guess over a file it cannot read.
-function strictRunFile(cwd) {
+function strictRunFile(cwd, file = null) {
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
-  const file = runFilePath(start);
-  if (!isObject(JSON.parse(readFileSync(file, 'utf8')))) throw new LoopUsageError('the run file does not hold an object');
-  return { start, file };
+  const own = file ?? runFilePath(start);
+  if (!isObject(JSON.parse(readFileSync(own, 'utf8')))) throw new LoopUsageError('the run file does not hold an object');
+  return { start, file: own };
 }
 
 // One ready action in words: the stage and who runs it, or what the session must start.
@@ -1116,7 +1117,7 @@ export function sessionNext(cwd, id, { env = process.env, lang = 'pt-BR', after 
   const action = nextAction(cwd, id, { env, lang: l, after, openspec, gh, budget });
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
-  const file = runFilePath(start);
+  const file = runFileOfChange(start, id);
   const run = readRun(file);
   if (!run.changeSessions || !run.tickets[id]?.claimedBy) return action;
   const facts = sessionFacts(start, id, action, { env, openspec, gh });
@@ -1140,7 +1141,7 @@ export function changeSessionStopDecision(input, { env = process.env, events, gh
     const run = runOf(input, events);
     const session = input?.session_id;
     const start = run && typeof session === 'string' && session !== '' ? findRoot(input.cwd ?? process.cwd()) : null;
-    if (start && readRun(runFilePath(start)).tickets[run.change]?.claimedBy === session) {
+    if (start && readRun(runFileOfChange(start, run.change)).tickets[run.change]?.claimedBy === session) {
       const lang = normalizeLang(env.CLAUDE_PLUGIN_OPTION_LANGUAGE);
       const action = sessionNext(input.cwd ?? process.cwd(), run.change, { env, lang, load: load(), limit: limitOf(env.CLAUDE_PLUGIN_OPTION_LOAD_LIMIT), openspec, gh, write: false });
       if (action.kind === 'held') return allow('held', run.change);
@@ -1303,7 +1304,8 @@ export function entryDecision(input, { env = process.env } = {}) {
     if (!start) return refuse('no-ticket', ENTRY_REFUSALS['no-ticket']);
     const session = input.session_id;
     if (typeof session !== 'string' || session === '') throw new LoopUsageError('the call names no session');
-    const { file } = strictRunFile(input.cwd ?? process.cwd());
+    const root = findRoot(input.cwd ?? process.cwd());
+    const { file } = strictRunFile(input.cwd ?? process.cwd(), root === null ? null : runFileOfChange(root, id));
     let label = ticketLabel(readRun(file), id, start[2], session);
     if (label === 'claimed') {
       updateRun(file, (run) => { // again under the lock: two sessions can ask at once, and only the first claims
@@ -1737,7 +1739,7 @@ function replyCmd(args, ctx) {
   changeIdOf('--param id', params.id);
   const { id, why, ...rest } = params;
   const declared = state === 'blocked' ? { state, why, params: rest } : { state, why: key, params: { ...rest, gate: row.gate } };
-  updateRun(runFilePath(ctx.cwd), (run) => { run.declared[id] = declared; delete run.inflight[id]; return run; }, { sleep: ctx.lockSleep });
+  updateRun(runFileOfChange(findRoot(ctx.cwd) ?? ctx.cwd, id), (run) => { run.declared[id] = declared; delete run.inflight[id]; return run; }, { sleep: ctx.lockSleep });
   return { code: 0, stdout: `devkit-end: ${id} ${state}\n${text}\n`, stderr: '' };
 }
 
@@ -1749,7 +1751,7 @@ async function waitCmd(args, ctx) {
   const interval = intervalOf(opts.value['--interval']);
   const lang = normalizeLang(opts.value['--lang']);
   const start = rootOf(ctx.cwd);
-  const file = runFilePath(start);
+  const file = runFileOfChange(start, id);
   const entry = { pid: process.pid, kind: 'github', at: new Date().toISOString(), session: opts.value['--session'] ?? null };
   updateRun(file, (run) => {
     run.inflight[id] = { kind: 'wait', stage: 'delivery', agentType: null, at: entry.at };
@@ -1826,7 +1828,7 @@ async function sessionWaitCmd(args, ctx) {
   const id = changeIdOf('--change', opts.value['--change']);
   const interval = intervalOf(opts.value['--interval']);
   const { lang, limit } = settingsOf(ctx, opts);
-  const file = runFilePath(rootOf(ctx.cwd));
+  const file = runFileOfChange(rootOf(ctx.cwd), id);
   const entry = { pid: process.pid, kind: 'session', at: new Date().toISOString(), session: opts.value['--session'] ?? null };
   updateRun(file, (run) => { run.waits[id] = [...(run.waits[id] ?? []), entry]; return run; }, { sleep: ctx.lockSleep });
   try {

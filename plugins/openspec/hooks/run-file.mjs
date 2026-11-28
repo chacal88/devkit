@@ -2,10 +2,10 @@
 // git directory. Moved here from `change-loop.mjs`, where they now also carry `placed`, so that `change-loop.mjs` (the place of a change) and `roadmap-loop.mjs` (the run) read it alike;
 // `roadmap-loop.mjs` re-exports `readRun` and `runFilePath`.
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { isChangeId } from './guard.mjs';
+import { isChangeId, isRoadmapName, listRoadmaps, roadmapOfId, mainCheckout } from './guard.mjs';
 import { LoopUsageError, MODEL_VALUES } from './change-loop.mjs'; // used only when a function runs, so the import cycle is harmless
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -19,13 +19,37 @@ export const emptyRun = () => ({
 
 const TICKET_FORM = /^[0-9a-f]{16}$/;
 
-// `<common git directory>/devkit/roadmap-run.json`: every checkout of the clone and every session see the same file, and no commit holds it.
-export function runFilePath(cwd) {
+// `<common git directory>/devkit/roadmap-run.json` for the default roadmap and `roadmap-run-<name>.json` for a named one: every checkout of the clone and every session see the same file, and no commit holds it.
+export function runFilePath(cwd, roadmap = 'default') {
   let common;
   try {
     common = execFileSync('git', ['-C', cwd, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch { throw new LoopUsageError(`${cwd} is not inside a git repository`); }
-  return join(common, 'devkit', 'roadmap-run.json');
+  return join(common, 'devkit', roadmap === 'default' ? 'roadmap-run.json' : `roadmap-run-${roadmap}.json`);
+}
+
+// The lock of a run file: its name with `.json` replaced by `.lock`.
+export const runLockPath = (file) => `${file.slice(0, -'.json'.length)}.lock`;
+
+// [{ name, file }]: the default run (always, existing or not) and every existing run file of a valid roadmap name, in name order.
+export function runFiles(cwd) {
+  const listed = [{ name: 'default', file: runFilePath(cwd) }];
+  let names = [];
+  try { names = readdirSync(dirname(listed[0].file)); } catch { /* no folder: only the default run */ }
+  const named = names.map((n) => /^roadmap-run-(.+)\.json$/.exec(n)?.[1]).filter((n) => n !== undefined && isRoadmapName(n)).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return [...listed, ...named.map((name) => ({ name, file: runFilePath(cwd, name) }))];
+}
+
+const RECORD_FIELDS = ['tickets', 'startedSessions', 'occupied', 'queued', 'inflight', 'declared', 'placed', 'waits'];
+const records = (run, id) => run.starting.includes(id) || RECORD_FIELDS.some((field) => Object.hasOwn(run[field], id));
+
+// The run file of change `id`: the first run file, the default first, whose record names it; else the file of the run of the roadmap that holds its line; else the default's.
+export function runFileOfChange(cwd, id) {
+  const recorded = runFiles(cwd).find(({ file }) => records(readRun(file), id));
+  if (recorded) return recorded.file;
+  const main = mainCheckout(cwd);
+  const roadmap = main === null ? null : roadmapOfId(listRoadmaps(main).roadmaps, id);
+  return runFilePath(cwd, roadmap ?? 'default');
 }
 
 // The file as it is; a missing or broken one is an empty run with one place, and a field of the wrong type is dropped.

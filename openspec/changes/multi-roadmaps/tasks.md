@@ -83,7 +83,7 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
 
 ## 3. A run file and a lock per roadmap, and every reader of it
 
-- [ ] 3.1 Add to `roadmap-named.test.mjs` (D-3): `runFilePath(cwd)` and `runFilePath(cwd, 'default')` give
+- [x] 3.1 Add to `roadmap-named.test.mjs` (D-3): `runFilePath(cwd)` and `runFilePath(cwd, 'default')` give
   `roadmap-run.json`, `runFilePath(cwd, 'alpha')` gives `roadmap-run-alpha.json`; `runLockPath` of each;
   `updateRun` on the `alpha` file takes `roadmap-run-alpha.lock` and leaves `roadmap-run.json` and
   `roadmap-run.lock` absent (AC-5), and a held `roadmap-run.lock` does not block it; `runFiles` lists
@@ -97,17 +97,17 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   `coordinates` is true for a session recorded by the `alpha` run and false for none; every write of the
   `alpha` run leaves `roadmap-run.json` byte for byte (AC-4, AC-14). Done when `proof/red-3.txt` fails only
   on the new cases.
-- [ ] 3.2 Implement D-3 in `plugins/openspec/hooks/run-file.mjs` (`runFilePath`, `runLockPath`, `runFiles`,
+- [x] 3.2 Implement D-3 in `plugins/openspec/hooks/run-file.mjs` (`runFilePath`, `runLockPath`, `runFiles`,
   `runFileOfChange`), `readRun` and `emptyRun` untouched; done when 3.1's run-file cases pass.
-- [ ] 3.3 Move `updateRun`'s lock to `runLockPath` (`roadmap-loop.mjs:687`) and switch the change-keyed
+- [x] 3.3 Move `updateRun`'s lock to `runLockPath` (`roadmap-loop.mjs:687`) and switch the change-keyed
   callers of `roadmap-loop.mjs` (`sessionNext`, `changeSessionStopDecision`, `entryDecision`, `replyCmd`,
   `waitCmd`, `sessionWaitCmd`) to `runFileOfChange`; done when 3.1's cases for them pass.
-- [ ] 3.4 Switch `change-loop.mjs` `placeFacts` (`:1700`), `placeChange` (`:2575`) and `stateEntries`
+- [x] 3.4 Switch `change-loop.mjs` `placeFacts` (`:1700`), `placeChange` (`:2575`) and `stateEntries`
   (`:2093-2119`, with `afterIdOf`) and `status-line.mjs` `coordinates` (`:137-140`) as D-3 says; then run
   `git grep -n "runFilePath(" -- 'plugins/**/*.mjs' ':!*.test.mjs'` and check that every caller is one D-3
   lists with the form D-3 gives it (the callers that take the run's roadmap are switched in phases 4 and 5). Done when 3.1
   passes and the grep shows no other caller.
-- [ ] 3.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-4, AC-5,
+- [x] 3.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-4, AC-5,
   AC-14 (run-file parts).
 
 ## 4. The command, the round run, the blocked lines and the shared pool (`roadmap-loop.mjs`)
