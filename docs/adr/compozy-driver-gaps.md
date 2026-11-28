@@ -1,6 +1,7 @@
 # ADR [compozy-driver-gaps]: The CompozyOS driver carries the delivery train, the stage model with its one retry up, and the grill's triage
 
-- Status: proposed
+- Status: accepted
+- Accepted by: the owner, on 2026-11-28, in the approval of the plan of change compozy-driver-gaps (openspec/changes/compozy-driver-gaps/approval.md)
 - Date: 2026-11-28
 - Change: compozy-driver-gaps
 - Number: none; this record follows the release-note rule (ADR 0034
