@@ -108,7 +108,7 @@ writes it at the merge.
 - [x] 4.3 Conductor: AC-4's whole-suite half at the head. Run `node scripts/test-suite.mjs` once as a background
   command of the tool, with no other suite on the machine (`df -h /` checked first). Check: it exits 0, its `suite:`
   line is kept for the verifier, and no file line is `FAIL` or `LEFT`.
-- [ ] 4.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate loop-place-and-evidence-followups --strict` green at the head (AC-1 to AC-8).
+- [x] 4.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate loop-place-and-evidence-followups --strict` green at the head (AC-1 to AC-8).
 
 ## Workflow follow-up
 
