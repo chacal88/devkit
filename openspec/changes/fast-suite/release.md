@@ -1,0 +1,27 @@
+# Release note
+
+packs:
+- devkit-openspec: minor
+- devkit-core: patch
+- devkit-compozy: patch
+
+marketplace: minor
+
+## a merge of the base stales only on the branch's own lines, and the suite holds its pace
+
+- **devkit-openspec**: a merge of the base, and the base commits it brings in, stale the evidence
+  and the reviews on an own file only when the merge changed the lines the branch changed there
+  (ADR [fast-suite-own-files-by-content], amending ADR 0025). A base edit to other lines of a shared
+  document, a stack's merge that re-brings the branch's text, or base commits that change a line and
+  put it back no longer restart the evidence and the review. A moved, binary or deleted own file, a
+  file resolved by hand, or a failed git read still stales them. `deliver-check` and its `--ci` entry
+  give the same verdict. The `unit-tests` stage of the `devkit` and `devkit-lite` scripts runs the
+  project's declared `devkit.tests.unit` command, not "the whole suite" (ADR [fast-suite]).
+- **devkit-core**: the test runner runs the declared unit command as the project declares it.
+- **devkit-compozy**: the CompozyOS test-runner agent regenerated from that text.
+- Repository: `node scripts/test-suite.mjs` runs at most three quarters of the cores at once and
+  holds the next file while the load average is at or above the core count (`--concurrency=<n>`
+  fixes the pool), the fake `gh` of the tests answers without a Node start, the slowest test files
+  are split, and the keys of the six hub scripts in `scripts/test-map.json` list only the tests that
+  import or run them. The whole suite and a typical change's gate take the minutes `CONTRIBUTING.md`
+  states.
