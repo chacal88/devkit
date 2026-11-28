@@ -22,7 +22,7 @@ import {
 } from './roadmap-loop-fixtures.mjs';
 import {
   sleeper, alive, reap, waitOf, doCheck, archiveOn, startedIn, remoteProject, MACHINES_AVEL, silentSsh, localSsh, avelAnswers, avelSilent,
-  machinesWorld, startsOf, placedOn,
+  machinesWorld, startsOf, placedOn, claimOf,
 } from './roadmap-loop-upfront-fixtures.mjs';
 
 const pinFlow = (root, id, flow) => { put(root, { [`openspec/changes/${id}/.openspec.yaml`]: `schema: devkit\n${pinLine(flow)}` }); commitAll(root, `${id} follows flow ${flow}`); };
@@ -635,7 +635,6 @@ test('remote AC-12 probe: the probe itself answers with an error and exit 3 when
 
 // ================================================================ remote-worker, phase 4: placement, the session on another machine, the wake
 
-const claimOf = (machine, over = {}) => ({ id: 'x', machine, places: 2, placed: false, ...over });
 const waitingOnAvel = (id) => ({ id, where: 'Waiting for a place', icon: '⏳', waitsForPlace: true });
 
 test('remote AC-8 next: each ready line goes to the answering machine with the fewest open changes', () => {

@@ -930,6 +930,14 @@ working tree as it was.
 - **WHEN** the merge is resolved
 - **THEN** each pack the branch bumped carries the base's version plus the branch's own bump kind in its manifest and in the marketplace, the branch's changelog entry sits above the base's newest with that number, every CI pin names the resolved devkit-openspec version, and the catalog is regenerated when a manifest changed
 
+#### Scenario: A manifest field only the branch edited
+- **WHEN** the branch bumped a pack and edited its `description` in `plugin.json` and in the pack's `marketplace.json` entry, and the base edited neither description since the merge base
+- **THEN** the command exits 0, both manifests carry the renumbered version and the branch's description, a field only the base edited keeps the base's value, and the catalog is regenerated from the kept description
+
+#### Scenario: A manifest field both sides edited
+- **WHEN** the branch and the base both edited the same manifest field beyond the version fields since the merge base, to different values or to the same value, or one side edited a field inside a pack entry the other side removed
+- **THEN** the command exits 2 with an `error` starting `a manifest field was edited on both sides:` that names the file and the field path, the branch is at its old head, no merge is in progress and the working tree is as it was
+
 #### Scenario: The result goes up with a plain push
 - **WHEN** the pull request's head was pushed before the command ran
 - **THEN** a plain `git push` of the new head to the same remote is accepted, with no force
@@ -939,7 +947,7 @@ working tree as it was.
 - **THEN** the command exits 2 naming the paths, the branch is at its old head, no merge is in progress, and the tracked and untracked files are as they were
 
 #### Scenario: A release file the rule cannot resolve
-- **WHEN** a manifest was edited beyond its version, the changelog does not hold exactly one new entry, the catalog conflicts without its generator, the generator fails, or the base has no devkit-openspec version for a conflicting pin
+- **WHEN** a manifest field was edited on both sides, the branch added or removed a pack entry of `marketplace.json` or added a manifest the merge base lacks, the changelog does not hold exactly one new entry, the catalog conflicts without its generator, the generator fails, or the base has no devkit-openspec version for a conflicting pin
 - **THEN** the command exits 2 with the reason, the branch is at its old head and no merge is in progress
 
 #### Scenario: Uncommitted tracked changes or a rebase in progress
@@ -1807,3 +1815,30 @@ record is not reported unreadable and no step asks to accept it again.
 #### Scenario: Two numbered files for one slug
 - **WHEN** the folder holds both `0027-feat.md` and `0028-feat.md`
 - **THEN** the record is reported unreadable, naming both files
+
+### Requirement: A session declares a hold by the coordinator
+When the coordinator holds a run before it opens or merges the change's pull request, the session
+SHALL declare it through the loop's `reply blocked` with the blocked reason `held`, which takes no
+parameter and has its text in both languages. No other reply key, end state or stop-hook text SHALL
+be added. A recorded hold SHALL read as every blocked end other than the place wait: its title keeps
+the blocked icon, and a freed place SHALL NOT wake it.
+
+#### Scenario: The session declares the hold
+- **WHEN** the session runs `change-loop.mjs reply blocked --param id=x --param why=held --lang en`
+- **THEN** the exit code is 0, the first output line is `devkit-end: x blocked`, and the reply that follows says the run waits for the coordinator's word before it opens or merges its pull request
+
+#### Scenario: The hold in Brazilian Portuguese
+- **WHEN** the same command runs with `--lang pt-BR`
+- **THEN** the first output line is `devkit-end: x blocked` and the reply holds the reason's Brazilian Portuguese text, which differs from the English one
+
+#### Scenario: The stop after a declared hold
+- **WHEN** a `/devkit change` run's session declared the hold and its record's last marker is `devkit-end: <id> blocked`, with a stage of the change ready
+- **THEN** the stop hook lets the turn end at the first attempt
+
+#### Scenario: A hold recorded in a roadmap run
+- **WHEN** a roadmap run's session declares the hold for a change with `roadmap-loop.mjs reply blocked --param id=<id> --param why=held`
+- **THEN** the run file records the change's end as blocked with the reason `held`, the change's state reads blocked with the reason `held` and its text, and its session title is `⛔ <stage icon> <id>`, with no ⏳
+
+#### Scenario: A freed place does not wake a held change
+- **WHEN** a change of a run with a session per change has a recorded hold and a place frees on its machine
+- **THEN** the run sends that change no wake message, while the same change ended waiting for a place, with nothing recorded, gets one

@@ -25,7 +25,7 @@ import {
 } from './deliver-check-fixtures.mjs';
 import {
   archiveFolder, ticked, onArchiveBranch, merges, AUTO, findRepo, pinArchive, shipSkill, skillRow, FEAT_TASKS, SIX, TEST_READERS, staleOf, sixRepo,
-  testOnlyCommit, OKRUN, RUNOF, rollupFx,
+  testOnlyCommit, OKRUN, RUNOF, rollupFx, FLOW_PATH,
 } from './deliver-check-archive-fixtures.mjs';
 
 // ---- summary, exit codes and JSON (2.8, design D7)
@@ -344,7 +344,6 @@ test('release list: RELEASE_FILE is unchanged and unnamedFiles still reports doc
 
 // ================================================================ archive-release-pin: the CI pin lines pass the archive check unnamed (ADR 0027)
 
-const FLOW_PATH = 'docs/openspec-flow.md';
 // The CI pin test (suite-speed moved it here from change-loop.test.mjs). Since ADR 0030 it reads the manifest and no release edits it, so it is never pin-only.
 const LOOP_PATH = 'plugins/openspec/hooks/change-loop-compozy.test.mjs';
 const textOf = (...p) => readFileSync(join(repoRoot, ...p), 'utf8');

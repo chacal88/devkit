@@ -1311,3 +1311,65 @@ test('coordinator-loop-fixes AC-20 T140 the config context holds the Live roadma
   assert.ok(at >= 0, 'the Test history line');
   assert.equal(lines[at + 1], LIVE_ROADMAP);
 });
+
+// ---------------------------------------------------------------- blocked-why-held: the hold by the coordinator, declared as a blocked end
+// Invariant: `reply blocked --param why=held` prints `devkit-end: <id> blocked` first, then the reply and the held reason in the person's
+// language, exit 0; the stop lock lets the turn end after it; the run file records it and changeState reads it blocked under the blocked title.
+// Layer: the loop CLI (`main` of change-loop.mjs and roadmap-loop.mjs), `guard.mjs stop` on a transcript, changeState. Suite: change-loop-declared.
+
+const heldReply = (id, lang = 'en') => CL.main(['reply', 'blocked', '--param', `id=${id}`, '--param', 'why=held', '--lang', lang], { cwd: tmpFolder('devkit-held-reply-'), env: cleanEnv });
+
+test('blocked-why-held AC-1 reply blocked why=held prints the end line first, then the held reply, in both languages', () => {
+  const out = {};
+  for (const lang of LANGS) {
+    const r = heldReply('x', lang);
+    assert.equal(r.code, 0, `${lang}: ${r.stdout}`);
+    const lines = r.stdout.split('\n');
+    assert.equal(lines[0], 'devkit-end: x blocked', lang);
+    assert.equal(lines.slice(1).join('\n'), `${CL.render(lang, 'blocked', { id: 'x', why: 'held' })}\n`, lang);
+    assert.ok(r.stdout.includes(CL.render(lang, 'blocked-why.held')), lang);
+    out[lang] = r.stdout;
+  }
+  assert.notEqual(out.en, out['pt-BR']);
+});
+
+test('blocked-why-held AC-3 the stop is allowed after the session declared a hold', () => {
+  const declared = heldReply('feat');
+  assert.equal(declared.code, 0, declared.stdout);
+  const r = stopAfter(readyChange(), [toolResultLine(declared.stdout)]);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.why, 'end-recorded');
+});
+
+test('blocked-why-held AC-4 roadmap-loop reply blocked why=held records the hold, and changeState reads it blocked, held, under the blocked title', () => {
+  const root = roadmapRun();
+  const r = cmd(root, ['reply', 'blocked', ...FLAGS, '--param', 'id=a', '--param', 'why=held']);
+  assert.equal(r.code, 0, r.stdout);
+  assert.equal(r.stdout.split('\n')[0], 'devkit-end: a blocked');
+  const declared = stateOf(root).declared.a;
+  assert.deepEqual(declared, { state: 'blocked', why: 'held', params: {} });
+  for (const lang of LANGS) {
+    for (const sessionMode of [false, true]) {
+      const facts = { sessionMode, started: false, inflight: null, declared, waits: false };
+      const action = { kind: 'session', change: 'feat', stage: 'delivery', stageTitle: 'Delivery', step: 'open-pr' };
+      const s = CL.changeState(action, facts, { lang, id: 'feat' });
+      const name = `${lang} sessionMode=${sessionMode}`;
+      assert.equal(s.state, 'blocked', name);
+      assert.deepEqual(s.reason, { code: 'held', text: CL.render(lang, 'blocked-why.held') }, name);
+      assert.equal(s.stateIcon, '⛔', name);
+      assert.equal(s.title, '⛔ 🚀 feat', name);
+      assert.ok(!s.title.includes('⏳'), name);
+    }
+  }
+});
+
+test('blocked-why-held AC-6 the devkit and devkit-session skills declare a hold with reply blocked why=held', () => {
+  const command = 'change-loop.mjs reply blocked --param id=<id> --param why=held --lang ${user_config.language}';
+  const loop = section(skillText(), '## Loop', '## Owner gates');
+  const line = loop.split('\n').find((l) => l.includes(command));
+  assert.ok(line, 'the Loop of the devkit skill holds the command');
+  assert.ok(line.includes('coordinator') && line.includes('end the turn'), line);
+  const item3 = section(sessionSkillMd(), '## Loop', '## Never').split('\n').find((l) => l.startsWith('3. '));
+  for (const part of [command, '`why=held`', 'apart from the `held` action kind']) assert.ok(item3.includes(part), `item 3 holds: ${part}`);
+  assert.ok(item3.includes('`held`: start') && item3.includes('roadmap-loop.mjs session-wait'), 'the held clause stays');
+});

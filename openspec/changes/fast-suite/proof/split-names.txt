@@ -1,6 +1,8 @@
 fast-suite task 2.6: the sorted test names before and after each split (D-6, AC-5)
 
 Proof of "no test renamed, none dropped, none added" for the nine files that proof/after-l2.txt names above 180.0 s.
+Since the merge of origin/main at e0d0fc00 (merge base 6f03a57c), the names of the parts also include main's additions: main edited five of the nine old files (change-loop, deliver-check, deliver-check-archive, delivery-train, roadmap-loop-upfront) after the split, and each edit was applied in place to the part that holds its section (a section main appended at the end of a file went to the last part). The lists below, per file, are the names at the split; the section "Main's additions at the merge of e0d0fc00" at the end lists the new names and the two names main replaced, with the part of each.
+
 
 How it was made (a scratch script outside the tree; the tool reads the old file with `git show HEAD:<path>` and the parts from disk, both with the acorn parser, so a name with a quote or a template is read as the source writes it):
   - the "before" list is every top-level `test('...')` first argument of the old file at HEAD (2d77a04f), plus one `[dynamic statement]` line for each top-level statement that registers tests in a loop or through a helper (the names of those are built when the file runs);
@@ -1658,3 +1660,44 @@ sorted names (identical before and after):
   stage-models AC-9 decide without models prints no model on any action (kept)
   stage-models AC-9 no action of the change loop has a kind that switches a session, and the loop names no session-model tool
   stage-models AC-9 the skill change sections name no session-model tool
+
+## Main's additions at the merge of e0d0fc00
+
+How it was made (a scratch script outside the tree, the acorn parser as above): for each old file, the top-level `test(` names at the merge base 6f03a57c and at origin/main (e0d0fc00); a name main added is looked up in the parts on disk after the merge, and a name main replaced is looked up there too (it must be gone). The statement check of the split was run again on main's edits: every top-level statement main added or changed in an old file is found in its parts or fixtures module, and none main removed is left (change-loop 3 added; deliver-check 2; deliver-check-archive 25 added, 2 removed; delivery-train 14 added, 1 removed; roadmap-loop-upfront 1). The helper `claimOf` of roadmap-loop-upfront moved from the check part to roadmap-loop-upfront-fixtures.mjs, as main's new test in the board part uses it; the constant `FLOW_PATH` of deliver-check-archive moved from the summary part to deliver-check-archive-fixtures.mjs, as main's new tests in the review-fix part use it. The count line compares main's old file with the parts; for deliver-check the parts also hold this branch's own seven net additions of phase 1 (own-files-by-content), so the lists differ by those names only.
+
+## change-loop.test.mjs: main's 3 new names, 0 names main replaced
+  + 'loop-place-and-evidence-followups AC-5 change-loop lock edit: in a run a patch whose diff writes product code is refused by the run rule'  -> change-loop-guard-modes.test.mjs
+  + 'loop-place-and-evidence-followups AC-6 change-loop lock edit: in a run a patch the guard cannot read is refused by the run rule'  -> change-loop-guard-modes.test.mjs
+  + 'blocked-why-held AC-2 both tables hold blocked-why.held with no parameter, and the blocked reply renders it'  -> change-loop-post-merge.test.mjs
+  test( names: main's old file 227, the parts 227; sorted lists equal: true
+## deliver-check.test.mjs: main's 2 new names, 0 names main replaced
+  + 'review-owner-rounds AC-3 the owner command reads declared.json as readDeclared does'  -> deliver-check-records.test.mjs
+  + "review-owner-rounds AC-1 readReviewMd reads the section's own Consensus line, not the owner's words"  -> deliver-check-records.test.mjs
+  test( names: main's old file 290, the parts 297; sorted lists equal: false
+## deliver-check-archive.test.mjs: main's 11 new names, 1 names main replaced
+  + `${FMRE} AC-1 a noted change behind only the assign-release step's files opens no gate, and forcedMerge counts only the red check`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-2 a step's commit that also edits a sentence of docs/openspec-flow.md opens the evidence and each approved review, naming that file`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-3 a product commit after the step's opens the evidence naming plugins/x.mjs`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-4 no note, no config, no release_tag or a refused one: the same items as before, naming the first step file`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-4 a compare of only openspec/ files reads no release note`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-5 a REJECTED review and an approved one with an undisposed finding stay open across the step's commit`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-5 a declined review with no undisposed finding stays current across the step's commit`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-5 a declined review with an undisposed finding stays open across the step's commit`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-1 the compare's base_commit sha is the recorded side's ref, and the recorded sha is without it`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} blocked a failed or empty read of the release comparison ends gatesAtHead with the error`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} blocked from the default branch a failed release read blocks naming pull request 12 and never forces`  -> deliver-check-archive-review-fix.test.mjs
+  - `${FMP}: G15 forced-merge-release-edit: a noted change behind only the assign-release step's files names evidence.md and each approved review as open`  -> still in: none
+  test( names: main's old file 253, the parts 253; sorted lists equal: true
+## delivery-train.test.mjs: main's 7 new names, 1 names main replaced
+  + 'release-merge-manifest-fields AC-1 AC-6 the join keeps the head\'s description in both manifests and regenerates the catalog from it'  -> delivery-train-boarding.test.mjs
+  + 'release-merge-manifest-fields AC-2 the join keeps the train\'s description with the renumbered version'  -> delivery-train-boarding.test.mjs
+  + 'release-merge-manifest-fields AC-3 the join refuses a description both sides edited to the same value and leaves the train as it was'  -> delivery-train-boarding.test.mjs
+  + 'release-merge-manifest-fields AC-4 the join keeps the head\'s description and the train\'s homepage in one plugin.json'  -> delivery-train-boarding.test.mjs
+  + 'release-merge-manifest-fields whole entry: the join refuses a pack the head added and keeps a pack the train added'  -> delivery-train-boarding.test.mjs
+  + 'delivery-train P8: a train that empties leaves every change with its failure, writes its record outside the checkout and creates no train branch'  -> delivery-train-depart.test.mjs
+  + 'train-empty-failure-text AC-4: a train emptied only by a conflict writes its record, and its left entry carries no failure'  -> delivery-train-depart.test.mjs
+  - 'delivery-train P8: a train that empties leaves every change with its failure and creates nothing'  -> still in: none
+  test( names: main's old file 153, the parts 153; sorted lists equal: true
+## roadmap-loop-upfront.test.mjs: main's 1 new names, 0 names main replaced
+  + 'blocked-why-held AC-5 a freed place wakes no change whose hold the run file records'  -> roadmap-loop-upfront-board.test.mjs
+  test( names: main's old file 81, the parts 81; sorted lists equal: true

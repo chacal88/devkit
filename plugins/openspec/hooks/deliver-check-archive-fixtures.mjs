@@ -1,4 +1,4 @@
-// What the parts of deliver-check-archive.test.mjs share (fast-suite D-6, the split at its section headings): 21 helpers and constants that more than one part uses. No test lives here and nothing is made when the module is imported: a folder, a spawn or a git call happens only when one of its functions runs. A test file never imports another test file; what two test files share is moved to a module like this one.
+// What the parts of deliver-check-archive.test.mjs share (fast-suite D-6, the split at its section headings): 22 helpers and constants that more than one part uses. No test lives here and nothing is made when the module is imported: a folder, a spawn or a git call happens only when one of its functions runs. A test file never imports another test file; what two test files share is moved to a module like this one.
 import { readFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { gitFacts, reviewsItem, makeGh, findChangePr } from './deliver-check.mjs';
@@ -8,6 +8,7 @@ import { review, withReviews, base, head, repoRoot } from './deliver-check-fixtu
 // What `openspec archive feat --yes` does to the working tree.
 export const archiveFolder = (t) => renameSync(join(t.root, 'openspec/changes/feat'), join(t.root, ARCHIVED_DIR));
 export const ticked = '## Round 3\n- [x] feat\n';
+export const FLOW_PATH = 'docs/openspec-flow.md';
 
 // The archive branch with the folder moved. `files` are committed on it (or left dirty).
 export function onArchiveBranch({ ship = 'merge', proposals = [proposal(['CONTRIBUTING.md'], { answer: 'approved', applied: true })], files = { 'CONTRIBUTING.md': 'new\n' }, commit = true, archivePrs = [], onDefault = 'active' } = {}) {

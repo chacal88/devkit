@@ -1,0 +1,8 @@
+verify after the re-sent test-coverage-reviewer job (a real Agent run in a second claude -p session):
+failed: []
+jobs: 9 (first run 9)
+same (reviewer, id, k) for every job: True
+jobs whose prompt text differs: 6 ['test-coverage-reviewer#F1', 'test-coverage-reviewer#F2']
+The re-run reviewer is a fresh agent. Its blocking and important findings (the ones verify sends, F1 and F2) keep their ids and severities, so the jobs are the same (reviewer, id, k). Its wording differs, so the verifier prompts that quote it differ, and its nit and praise lines differ (they are never verified).
+first answer findings: [('F1', 'blocking'), ('F2', 'important'), ('F3', 'nit'), ('F4', 'praise')]
+re-run answer findings: [('F1', 'blocking'), ('F2', 'important'), ('F3', 'nit'), ('F4', 'nit'), ('F5', 'praise')]

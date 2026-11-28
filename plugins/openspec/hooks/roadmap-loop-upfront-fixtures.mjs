@@ -1,4 +1,4 @@
-// What the parts of roadmap-loop-upfront.test.mjs share (fast-suite D-6, the split at its section headings): 18 helpers and constants that more than one part uses. No test lives here and nothing is made when the module is imported: a folder, a spawn or a git call happens only when one of its functions runs. A test file never imports another test file; what two test files share is moved to a module like this one.
+// What the parts of roadmap-loop-upfront.test.mjs share (fast-suite D-6, the split at its section headings): 19 helpers and constants that more than one part uses. No test lives here and nothing is made when the module is imported: a folder, a spawn or a git call happens only when one of its functions runs. A test file never imports another test file; what two test files share is moved to a module like this one.
 import { writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { tmpFolder } from './test-tmp.mjs';
 import { spawn, spawnSync } from 'node:child_process';
@@ -52,6 +52,7 @@ export function localSsh(calls = []) {
 
 export const avelAnswers = (changes = [], over = {}) => ({ name: 'avel', host: 'avel', folder: '/home/me/repo', places: 2, answered: true, changes, ...over });
 export const avelSilent = () => avelAnswers([], { answered: false });
+export const claimOf = (machine, over = {}) => ({ id: 'x', machine, places: 2, placed: false, ...over });
 
 // The facts of a decision with the machines setting set: `local` are this machine's open changes ({ id: action }), `claims` the claims on
 // `origin` ({ id: claim }); a claimed id that is not local is open elsewhere.

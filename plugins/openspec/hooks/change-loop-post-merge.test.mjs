@@ -10,7 +10,7 @@ import { gitRepo, put, commitAll, git, roundRepo, cleanEnvLoop as cleanEnv, FLOW
 import { approvalState } from './deliver-check.mjs';
 import { fingerprint, collectFlow, computeFlow } from './flow-check.mjs';
 import * as changeLoopModule from './change-loop.mjs';
-import { exitCodeOf, main, HOOKS_DIR } from './change-loop.mjs';
+import { exitCodeOf, main, HOOKS_DIR, MESSAGES, render } from './change-loop.mjs';
 import {
   PLANNER, read, says, build, next, parsed, deliveredChange, readRepo, IDENT, prJson, buildRep, PMV_SHA, PMV_ERRORS, pmvRec, pmvFacts, VERIFIER,
 } from './change-loop-fixtures.mjs';
@@ -499,4 +499,15 @@ test('post-merge-validate 3: the roadmap line names the merge check and the sibl
   assert.match(line, /runs `openspec validate <id> --type change --strict` before the evidence/);
   assert.match(line, /sends a failure to the planner as a merge defect/);
   assert.match(line, /evidence-attempts-by-failure/);
+});
+
+
+// Invariant: both message tables hold `blocked-why.held` with the one text each, and no parameter to fill. Layer: the message tables. Suite: change-loop.
+test('blocked-why-held AC-2 both tables hold blocked-why.held with no parameter, and the blocked reply renders it', () => {
+  assert.equal(MESSAGES.en['blocked-why.held'], 'it waits for the coordinator\'s word before it opens or merges its pull request');
+  assert.equal(MESSAGES['pt-BR']['blocked-why.held'], 'espera a palavra do coordenador antes de abrir ou fazer o merge do pull request');
+  for (const lang of ['en', 'pt-BR']) {
+    assert.ok(!MESSAGES[lang]['blocked-why.held'].includes('{'), lang);
+    assert.ok(render(lang, 'blocked', { id: 'x', why: 'held' }).includes(render(lang, 'blocked-why.held')), lang);
+  }
 });
