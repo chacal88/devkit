@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=3 commit=56502a1785405dde2e11721c8c9de1076474903f -->
+<!-- devkit-stage specs result=passed attempt=4 commit=89bb20fdc880e5915c6db24747431fb23566ae30 -->
 # Spec Delta
 
 ## MODIFIED Requirements
@@ -188,8 +188,8 @@ nothing SHALL be written.
 ### Requirement: A roadmap run is known from the session's own record
 A session SHALL be in a roadmap run when the newest slash command typed in it, a typed `/devkit
 status` aside, is `/devkit roadmap` (bare or plugin-scoped, with any argument, `tick` included) and a
-line `devkit-roadmap: <number>` or `devkit-roadmap: stop` printed by the roadmap loop follows it. A
-first message that the run's scheduled task started (the scheduler's header, then a
+line `devkit-roadmap: [<name> ][round <k> ]<number>` or `devkit-roadmap: [<name> ]stop` printed by the
+roadmap loop follows it, naming the run's roadmap (none: the default) and round. A first message that the run's scheduled task started (the scheduler's header, then a
 `<scheduled-task>` tag of the run's task holding the line `devkit-roadmap-tick: <root>` for the
 session's own project) SHALL count as a typed `/devkit roadmap tick`. A typed `/devkit
 status` SHALL neither start nor end a roadmap run. The run of `/devkit change` SHALL be read as before.
@@ -214,6 +214,10 @@ status` SHALL neither start nor end a roadmap run. The run of `/devkit change` S
 - **WHEN** the session's first message is the scheduler's firing of the run's task, its tag holding `devkit-roadmap-tick: <root>` for this project, and a `devkit-roadmap: 2` line follows it
 - **THEN** the session is in the roadmap run
 
+#### Scenario: A tick's session on a named roadmap's run
+- **WHEN** the session's first message is the scheduler's firing of the run's task for this project, and the tick's `devkit-roadmap: alpha 1` line follows it
+- **THEN** the session is in `alpha`'s run, and its locks read `alpha`'s run file
+
 #### Scenario: Another scheduled task, or another project
 - **WHEN** the session's first message is the scheduler's firing of a task of another name, or its line names another project's root
 - **THEN** the session is in no roadmap run
@@ -225,6 +229,18 @@ status` SHALL neither start nor end a roadmap run. The run of `/devkit change` S
 #### Scenario: A change run is unchanged
 - **WHEN** `/devkit status` is typed after `/devkit change x` and its `devkit-run: x` line
 - **THEN** the session is in no change run, as before this change
+
+#### Scenario: The run of a named roadmap and round
+- **WHEN** the newest typed command is `/devkit roadmap alpha round 2 3` and its `devkit-roadmap: alpha round 2 3` line follows it
+- **THEN** the session is in the run of round 2 of `alpha`, not stopping
+
+#### Scenario: The newest roadmap command names the session's one run
+- **WHEN** `/devkit roadmap alpha` and its line come first, then `/devkit roadmap 2` and its `devkit-roadmap: 2` line
+- **THEN** the session is in the run of the default roadmap only
+
+#### Scenario: A line that names no roadmap or a reserved word
+- **WHEN** the line after `/devkit roadmap alpha` reads `devkit-roadmap: stop 2` or `devkit-roadmap: default 2`
+- **THEN** the session is in no roadmap run
 
 ### Requirement: The roadmap coordinator does not end its turn while work is ready
 In a roadmap run whose file records no scheduled task, when the session tries to end its turn while

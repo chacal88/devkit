@@ -1,11 +1,12 @@
-<!-- devkit-stage proposal result=passed attempt=6 commit=e523e62479ba8edb93e6ca6783451bf7dfbbaa61 -->
+<!-- devkit-stage proposal result=passed attempt=7 commit=89bb20fdc880e5915c6db24747431fb23566ae30 -->
 # Proposal
 
 Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
-(`requirements.md` at attempt 7, `decisions.md`, `release.md`, the phase 1 proof under `proof/`).
+(`requirements.md` at attempt 8, `decisions.md`, `release.md`, the phase 1 proof under `proof/`).
 This revision follows phase 1's decision point, "stop and revise" (`proof/decision.md`), and folds in
-probe 2's result (`proof/p2-result.md`). Base: `origin/main` at `6f03a57`; the
-branch merged nothing yet. "The record" is `docs/adr/helper-conductor.md`, cited `ADR
+probe 2's result (`proof/p2-result.md`). Base: `origin/main` at `6f03a57`; the branch merged
+`origin/multi-roadmaps` (its phases 1 to 6) at `89bb20fd`, and attempt 7 brings the plan in line with
+it (a run file and lock per roadmap, one scheduled task per project) and with field fact 13. "The record" is `docs/adr/helper-conductor.md`, cited `ADR
 [helper-conductor]`, numbered by the delivery at the merge (ADR 0034 decision 3).
 
 ## Why
@@ -19,8 +20,10 @@ answer.
 
 ## What Changes
 
-- **One typed command, one scheduled task** (record decision 1): `/devkit roadmap [<n>]` records the
-  queue and, on that typed turn, installs one task of the project. The task never removes itself (the
+- **One typed command, one scheduled task** (record decision 1): `/devkit roadmap [<name>] [round
+  <k>] [<n>]` (`multi-roadmaps`' words) records the queue in that roadmap's run file and, on that typed
+  turn, installs one task of the project when none is recorded; every roadmap's run under way names
+  that one task, and the hook passes a firing when any run has work ready. The task never removes itself (the
   host takes a delete, pause or run only from the owner's click, `proof/p0-delete.md`): after `stop`
   or the tick that finds the roadmap done, the run records its end, the hook blocks every later
   firing before the model, and the one owner list says once that the owner deletes the task with one
@@ -61,7 +64,9 @@ answer.
   gates and files at once capped by two new settings (`test_gates`, `test_concurrency`) through
   `roadmap-loop.mjs test-run`; places count test-loading stages only. In a conducted run a pull
   request whose files are all under `openspec/` (an archive, a roadmap edit) boards no train and
-  merges on its required checks (field fact 12).
+  merges on its required checks (field fact 12), once the suite test files that read live repository
+  documents passed on its head, run by the conductor through its test slot (the project's
+  `delivery.live` command); the conductor merges nothing while a train is under way (field fact 13).
 - **BREAKING: the change sessions go** (decision 8): the start tickets, the run-file fields
   `tickets`, `changeSessions`, `startedSessions`, `turn`, `cron`, `check`, the verbs `session-next`,
   `session-wait`, `check`, the `session-start` action, `--change-sessions`, `--cron`, the
@@ -98,7 +103,7 @@ placing a change on another machine in a conducted run; a new entry skill for th
 - AC-19 `open-precheck`: before opening an item, the conductor checks for a parked branch of the same id (local or on `origin`) and for an item the code already delivers, and records `skipped: delivered` or reuses the branch instead of opening a duplicate.
 - AC-20 `escalation-rehand`: a planner escalation ends that change's loop `blocked: not-delivered` with a request file; once requirements.md holds the decision, the next tick runs a plain `next` and the stage is handed again.
 - AC-21 `machine-split`: after `open`, the change's branch is pushed; a conductor on another machine claims it and adds a worktree from that branch.
-- AC-22 `test-capacity`: on one machine at most one whole-suite run is in flight at a time, the train's run first; concurrent gates and each gate's `--concurrency` are capped by values the run file records; a stage agent's brief carries the cap; a run's places count the changes in a test-loading stage, not sessions. While a train departs, no other test run of the machine starts (gates wait); a pull request whose files are all under `openspec/` (an archive or a roadmap edit) boards no whole-suite train and merges on its required checks (field fact 12).
+- AC-22 `test-capacity`: on one machine at most one whole-suite run is in flight at a time, the train's run first; concurrent gates and each gate's `--concurrency` are capped by values the run file records; a stage agent's brief carries the cap; a run's places count the changes in a test-loading stage, not sessions. While a train departs, no other test run of the machine starts (gates wait); a pull request whose files are all under `openspec/` (an archive or a roadmap edit) boards no whole-suite train and merges on its required checks (field fact 12), and only after the suite tests that read live repository documents (`openspec/roadmap.md`, `openspec/config.yaml`, the ADR index) passed on it, either run by the conductor or selected by `--own-files` through `scripts/test-map.json`; the conductor merges nothing while a train is under way (field fact 13).
 
 Exit criteria: every phase gate (`node scripts/test-suite.mjs --own-files && python3 scripts/check.py`)
 passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
@@ -129,7 +134,9 @@ passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
   `scripts/test-map.json`, `openspec/config.yaml`, `openspec/schemas/*/schema.yaml`, `docs/`
   (flow, coordination design, roles, generated catalog), the ADRs of D-16. None: `plugins/compozy`,
   `.compozy/`, `plugins/panel`.
-- Dependencies: `multi-roadmaps` (not merged); the host's scheduled tasks (phase 1: P-0, P-1, probe
+- Dependencies: `multi-roadmaps` (phases 1 to 6 merged into the branch at `89bb20fd`: the words,
+  `runFilePath(cwd, roadmap)`, `runLockPath`, `runFiles`, `runFileOfChange`); `test-map-hub-links`
+  (no slow test on a document key); the host's scheduled tasks (phase 1: P-0, P-1, probe
   2, all run); the blocked tick and the note with the real hook, headless (task 3.6, done); the
   scheduled firing's cost, the note in a task's session, the hook's payload form, the cron, the
   notification tool and two runs at once (task 6.1).

@@ -8,7 +8,10 @@
   (`p2-result.md`), with the tick's prompt and its detection (decisions 1 and 2), ADR 0008 decision 5
   and the conservative machine rule (decision 10), before the plan's approval is recorded again;
   then after task 3.6's headless measurement (`p5-empty-tick.md`, `decision.md`), with the tick
-  gate's footing in the context, the consequences and the review trigger, the decisions unchanged
+  gate's footing in the context, the consequences and the review trigger, the decisions unchanged;
+  then after the merge of `multi-roadmaps` into the branch (89bb20fd, one run file and one lock per
+  roadmap), with decisions 1 to 4, 7, 8, 12 and 13 reading every run file, and after field fact 13, with
+  the live-document test files of decision 13 before an `openspec/`-only merge and its alternative
 - Change: helper-conductor
 - Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
   decision 3), so the delivery of its change gives it the next free number on the base and rewrites
@@ -72,8 +75,9 @@
     (decision 12); one at a time and "a change that boards while a train runs waits for the next"
     stay, and outside a conducted run the train still departs only on `/devkit train`. Decisions 2
     and 5, in a conducted run: a ready pull request whose files are all under `openspec/` (an archive
-    or a roadmap edit) boards no train and runs no whole suite; it merges on its required checks
-    (decision 13).
+    or a roadmap edit) boards no train and runs no whole suite; it merges on its required checks once
+    the suite files that read live repository documents passed on its head, and never while a train
+    is under way (decision 13).
   - ADR 0023 (0023-the-model-is-chosen-by-stage.md), decision 4, for a roadmap run: there is no change
     session to start or step down; the tick's session runs on the task's model, and each stage agent
     it hands a stage to runs on the model ADR 0023 gives that stage.
@@ -165,49 +169,62 @@ once on one 14-core machine, the load average reached 124 (two whole suites at c
 gates) and every gate crawled: the places counted sessions, and nothing owned the machine's test
 capacity. And train 22 ran the whole suite twice (about 25 minutes each) for one archive pull
 request that changed only files under `openspec/`, ended red with no failure text while five gates
-loaded the machine, and left the change behind (field fact 12).
+loaded the machine, and left the change behind (field fact 12). The rule that followed let such a
+pull request merge on its required checks, whose `--own-files` selected no test, and it broke
+`main`'s whole suite, because a suite test reads the live `openspec/roadmap.md` (field fact 13).
+
+The change `multi-roadmaps`, merged into this branch (89bb20fd), gives each roadmap its own run file
+and lock (`runFilePath(cwd, roadmap)`, `runLockPath` and `runFiles` of
+`plugins/openspec/hooks/run-file.mjs`); the run file this record names is the run file of the run's
+roadmap, and the coordinator's session decided on 2026-11-28 how the one scheduled task reads them.
 
 ## Decision
 
 1. **One typed command, one scheduled task.** `/devkit roadmap <name> [round <k>] [<n>]`, typed once,
    records the run's queue (the items of the chosen roadmap and round, parsed as the change
-   `multi-roadmaps` defines) in the run file and creates one scheduled task of the project with the
+   `multi-roadmaps` defines) in that roadmap's run file (`runFilePath(cwd, roadmap)`, one run file and
+   one lock per roadmap) and creates one scheduled task of the project with the
    host's scheduled-tasks tool, on that typed turn, so the task keeps the session's permission mode
    (a task created on any other turn runs in the default mode). Its prompt names no slash command,
    which a task's prompt cannot run (probe 2): it is the line `devkit-roadmap-tick: <root>`, which
    names the run, and one line telling the session to follow the tick hook's note (decision 2). No
-   entry skill is added. Typed again while the task exists, it creates no second task.
+   entry skill is added. The project holds ONE scheduled task however many roadmaps run: typed again
+   while the task exists, for the same roadmap or another, it records that run and creates no second
+   task. `tick` is a reserved roadmap name, beside `stop`, `round` and `default`.
    Where the host has no scheduled-tasks tool, or refuses it (a session on an SSH host),
    `/devkit roadmap` says so in one line and runs nothing; there is no fallback to change sessions.
    The task does not remove itself: the host takes only the owner's click in the app to delete,
    pause or run a task, and refuses those calls in auto and bypass mode. After `/devkit roadmap stop`
-   or the tick that finds the roadmap done, the run records the end, and the tick hook (decision 2)
-   blocks every later firing of the task before the model; the conductor says once, in the one
-   owner list (decision 7), that the owner deletes the task with one click in the app. The task
+   or the tick that finds the roadmap done, the run records the end in its run file; once no run file's
+   run is under way, the tick hook (decision 2) blocks every later firing of the task before the
+   model, and only the last run to end says once, in the one owner list (decision 7), that the owner
+   deletes the task with one click in the app. The task
    fires every five minutes (cron
    `*/5 * * * *`; where the first task's real run shows the host refuses it, the shortest interval it
    accepts, recorded and brought to the owner).
 2. **An empty tick is refused before the model.** A `UserPromptSubmit` hook of
    `plugins/openspec/hooks/hooks.json` recognises only the tick's envelope. It reads only local files
-   (the run file and the change folders; no network, no model) and returns `{"decision":"block"}`
-   when no item is ready to move and for every firing after the run's recorded end. On a firing it
+   (every run file `runFiles` lists and the change folders; no network, no model) and returns
+   `{"decision":"block"}` only when no run file's run has an item ready to move, which includes every
+   firing after the last run's recorded end; it lets a firing through when any run file's run is
+   ready. On a firing it
    lets through, it adds the tick's note to the session's context: the pack's live paths and the exact
    `roadmap-loop.mjs tick` call, so a pack update leaves no stale path in the stored prompt. Every
    other prompt passes with no output. The locks of ADR 0011 and ADR 0013 detect a tick's session by
    its first message: the scheduler's header, a `<scheduled-task name="devkit-roadmap-tick-...">` tag
    and, inside it, the line `devkit-roadmap-tick: <root>` for the session's own root. Overlapping
-   firings are kept apart only by the run file's claims under its lock (decision 3), never by the
+   firings are kept apart only by the run files' claims under their locks (decision 3), never by the
    host's run status, which reads finished while a background step still runs (probe 2).
-3. **A tick claims one item and conducts it from its own session.** A tick with a ready item records a
-   claim for exactly one item in the run file (who claimed, when, a heartbeat), under the run file's
-   lock; it claims only an unclaimed item or one whose claim is stale, and never drives two claims of
+3. **A tick claims one item and conducts it from its own session.** A tick acts on the first ready run
+   in `runFiles` order (the default run file first) and records a claim for exactly one item of it in
+   that run's file (who claimed, when, a heartbeat), under that file's lock (`runLockPath`); it claims only an unclaimed item or one whose claim is stale, and never drives two claims of
    one change. The tick's own session is the helper, with no session started and no ticket: it
    drives that change through `plugins/openspec/hooks/change-loop.mjs` in the change's own worktree
    up to its next wait (GitHub checks, a free place, a dependency, an owner gate), handing each stage
    to its role as an agent one level below it, as the first task's real run showed (ADR 0010
    decision 8's live proof), and running the review bench as the one Workflow script of ADR 0008. No
    agent helper sits between the tick and the stage agents, and no agent dispatches another. It
-   records the state in the change's files and the run file, releases the claim and ends. In this
+   records the state in the change's files and its run file, releases the claim and ends. In this
    record a "helper" is that drive of one claimed item by a tick's session; a request its drive
    writes is answered by a later tick's sweep or by the owner, never in the same drive. The
    implementer still never approves its own work, and every delivery still passes `review-change`.
@@ -224,7 +241,7 @@ loaded the machine, and left the change behind (field fact 12).
    escalates ends the change `blocked: not-delivered` with a request file; once the answer is written
    into the answer file and `requirements.md`, the next tick hands the stage again through the loop's
    plain `next`.
-4. **State lives in the files.** The next tick goes on from the change folder and the run file;
+4. **State lives in the files.** The next tick goes on from the change folder and the run files;
    nothing is carried in a session. A helper killed mid-stage leaves a stale claim the next tick
    takes over. A stage agent's failure keeps the paths it has today: the `subagent-stop` hook refuses
    a stop without the stage file, one retry a model up (ADR 0023 decision 5), then `role-failed`.
@@ -256,7 +273,8 @@ loaded the machine, and left the change behind (field fact 12).
    the typed session or another machine's conductor travels as a session message; a request reaches
    another machine only through the change's pushed branch. Every `waits-for-owner` line names its
    request.
-   **One place for the owner.** The `waits-for-owner` lines live in the run file and are shown by
+   **One place for the owner.** The `waits-for-owner` lines live in the run file of the change's
+   roadmap (the train's in the default run file, decision 12) and are shown, from every run file, by
    `/devkit status` and in the session the owner typed the run in; when the host offers a
    notification tool, a phone push is sent at most once per new line. The owner's answer, typed in
    that session, is recorded into the change's files and the next tick goes on. No change gets a box,
@@ -266,9 +284,10 @@ loaded the machine, and left the change behind (field fact 12).
    `--change-sessions` flag, the verbs `session-next` and `session-wait`, the session cron (its
    `devkit-roadmap-check:` prompt and the `schedule-check`/`delete-check` actions) and the run-file
    fields that served only change sessions (`tickets`, `changeSessions`, `startedSessions`, `turn`,
-   `cron`, `check`) are removed, with the `--turn` flag that set `turn`. The run file gains the task,
-   the queue, the claims, the holds, the `waits-for-owner` lines and the train's claim;
-   `placed` and `checkout` stay for ADR 0020. The locks of ADR 0011 and ADR 0013 hold a tick's
+   `cron`, `check`) are removed, with the `--turn` flag that set `turn`. Each roadmap's run file gains
+   the task (the project's one task, the same in every run file that records it), the queue, the
+   claims, the holds and the `waits-for-owner` lines; the train's claim and its owner wait live in the
+   default run file only; `placed` and `checkout` stay for ADR 0020. The locks of ADR 0011 and ADR 0013 hold a tick's
    session as they hold the typed one, the tick's envelope counting as the run's command.
 9. **What ADR 0021 decided and this record keeps.** The run's places (`<n>`, 1 to 99, default 1) count
    only the changes whose current stage loads the tests (the implementation, a test stage, the
@@ -299,18 +318,22 @@ loaded the machine, and left the change behind (field fact 12).
     change: it claims the train (the same live and stale rules as a change's claim) and its session
     drives the train's loop as `/devkit train` does, up to the train's end (merged, red
     with its bisection, or waiting on GitHub). It dispatches only while no train claim is live, so one
-    train runs at a time and a change that boards meanwhile waits for the next. A train end that needs
+    train runs at a time and a change that boards meanwhile waits for the next. The train's claim and
+    its owner wait live in the default run file, whichever roadmaps run. A train end that needs
     the owner (a `trunk` model's merge) is a `waits-for-owner` line.
 13. **The conductor owns the machine's test capacity.** On one machine at most one whole-suite run is
     in flight at a time, and the train's run goes first: a change's whole suite waits while the
     train's runs, and the train's waits only for a change's run already started. The number of gates
     (the selective `--own-files` runs) in flight at once and each gate's `--concurrency` are capped by
-    values the run file records for the machine; the plan sets their defaults and how the owner
+    values the run files record for the machine; the plan sets their defaults and how the owner
     changes them. Every stage agent's brief a helper hands carries the cap, and the agent runs its
     tests within it. While a train departs no other test run of the machine starts: the gates and a
     change's whole suite wait for the train's end. A ready pull request whose files are all under
     `openspec/` (an archive or a roadmap edit) boards no whole-suite train and merges on its required
-    checks (field fact 12). The run's places of decision 9 are this capacity's count of changes, so a
+    checks (field fact 12), and only after the conductor itself has run, through its test slot on the
+    pull request's head, the suite files that read live repository documents (`openspec/roadmap.md`,
+    `openspec/config.yaml`, the ADR index) and they passed (field fact 13); the conductor merges
+    nothing while a train is under way. The run's places of decision 9 are this capacity's count of changes, so a
     change takes a place by entering a stage that loads the tests and frees it on leaving that stage.
 
 ## Consequences
@@ -320,8 +343,8 @@ loaded the machine, and left the change behind (field fact 12).
   instead of one box per change; no decision is lost in a message queue, each one is a file in the
   change's folder; a boarded change no longer waits for a train nobody sends; a delivered item or a
   parked branch is found before a duplicate opens; a killed helper or a closed session loses nothing, the next tick
-  reading the files; an archive or a roadmap edit merges on its required checks, with no 25-minute
-  train; the ticket, entry and cron code and their failure modes leave the packs.
+  reading the files; an archive or a roadmap edit merges on its required checks and the
+  live-document test files, with no 25-minute train; the ticket, entry and cron code and their failure modes leave the packs.
 - Negative: the changes no longer show as sessions in the sidebar, the visibility ADR 0014 was built
   for (Mitigated: `/devkit status`, the panels and the stage files show each change's state, derived
   as ADR 0017 decides). Plan approval and retro answers can be recorded without a typed word of the
@@ -345,7 +368,10 @@ loaded the machine, and left the change behind (field fact 12).
   the owner list asking for the click). The train departs on a timer, which
   ADR 0022 had refused (Mitigated: only after a change has boarded, one train at a time, and never
   outside a conducted run). Test runs wait while a train departs (Mitigated: the train's run no
-  longer competes with five gates, and a pull request of `openspec/` files spends no train). A capped gate takes longer than one run on an idle machine (Mitigated:
+  longer competes with five gates, and a pull request of `openspec/` files spends no train). The
+  live-document test files are named in the conductor, not in `scripts/test-map.json`, so a new suite
+  test that reads a live document is missed until it is added there (Mitigated: the review trigger
+  below names that miss). A capped gate takes longer than one run on an idle machine (Mitigated:
 the cap is the run file's, so the owner can raise it; the whole machine no longer crawls for every
 gate at once). The delivered-item check can skip an item that is not delivered
   (Mitigated: the owner confirms a skip through a request; the item's line stays unticked until then).
@@ -364,7 +390,9 @@ session message instead of a request file; a boarded change is found waiting wit
 across two ticks; an item is opened twice under one id; two whole-suite runs are found in flight on
 one machine, a gate is found running above the run file's cap, a test run is found starting while
 a train departs, or a pull request whose files are all under `openspec/` is found on a whole-suite
-train.
+train; such a pull request is found merged without the live-document test files passing on its
+head, or while a train is under way, or a suite test that reads a live repository document is found
+outside the conductor's list.
 
 ## Alternatives considered
 
@@ -392,4 +420,5 @@ train.
 | The task created on a tick's or a later turn | No dependence on the typed turn | A task created on a turn the owner did not type runs in the default permission mode and may pause to ask | low |
 | The conductor's task on a session of an SSH host | Conducts from the machine that holds the worktrees | The host refuses a scheduled task there and creates nothing (`proof/p0-delete.md`) | low |
 | An `openspec/`-only pull request on a whole-suite train, as ADR 0022 boards an archive | One delivery path | Train 22 spent two 25-minute suites on such a pull request and left the change behind (field fact 12) | low |
+| `scripts/test-map.json` maps `openspec/roadmap.md`, `openspec/config.yaml` and the ADR index to the suite files that read them, so `--own-files` selects them (field fact 13's second form) | No conductor step; every pull request's `check` runs them | test-map-hub-links' rule keeps slow tests off document keys (`plugins/openspec/hooks/test-suite.test.mjs:1092`, "a document key lists no slow test"), and every change that edits the roadmap or the config would run them in its gate | low |
 | The CompozyOS driver as the conductor | Already ticks from files | Out of scope by the owner's answer; it is a driver of its own (ADR 0009, ADR 0024) | medium |

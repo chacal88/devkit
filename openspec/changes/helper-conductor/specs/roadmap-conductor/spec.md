@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=6 commit=db6342b8aa8a1ef653e7729f1f1eb883c68419ed -->
+<!-- devkit-stage specs result=passed attempt=7 commit=89bb20fdc880e5915c6db24747431fb23566ae30 -->
 # Spec Delta
 
 ## Purpose
@@ -13,11 +13,11 @@ the stage agents.
 ## ADDED Requirements
 
 ### Requirement: One typed command installs one scheduled task
-`/devkit roadmap [<n>]`, typed in a project set up for devkit, SHALL record the run's queue and places
-in the run file and, on that typed turn, create one scheduled task of the project whose prompt names
-the project's root. No other turn SHALL create a task. Typed again while that task exists, it SHALL
-create no second task. Where the host offers no scheduled-tasks tool, one line SHALL say so, and
-nothing SHALL be written or started.
+`/devkit roadmap [<name>] [round <k>] [<n>]`, typed in a project set up for devkit, SHALL record the
+run's queue and places in that roadmap's run file and, on that typed turn, create the project's one
+scheduled task, whose prompt names the project's root, unless a run already records it. No other turn
+SHALL create a task, and no second task SHALL be created. Where the host offers no scheduled-tasks
+tool, one line SHALL say so, and nothing SHALL be written or started.
 
 #### Scenario: The first typed command
 - **WHEN** the owner types `/devkit roadmap 2` in a project whose roadmap holds three unticked lines and no run file
@@ -30,6 +30,18 @@ nothing SHALL be written or started.
 #### Scenario: Typed again after the run ended
 - **WHEN** the run ended, the owner has not deleted its task yet, and the owner types `/devkit roadmap 2`
 - **THEN** that task is recorded again as the run's task, `list_scheduled_tasks` still shows exactly one task of the project, and the run's end is cleared
+
+#### Scenario: A second roadmap's run
+- **WHEN** the owner types `/devkit roadmap alpha 1` while the default roadmap's run records the project's task
+- **THEN** `alpha`'s run file holds `alpha`'s lines as the queue, 1 place and that same task, and `list_scheduled_tasks` still shows exactly one task of the project
+
+#### Scenario: One round of a roadmap
+- **WHEN** the owner types `/devkit roadmap alpha round 2` and `alpha` has rounds 1 and 2 with unticked lines
+- **THEN** `alpha`'s run file holds only round 2's unticked lines as the queue
+
+#### Scenario: A roadmap named tick
+- **WHEN** the project holds `openspec/roadmaps/tick.md` and the owner types `/devkit roadmap tick`
+- **THEN** the words mean the tick, and the roadmap file is listed as one whose name is not valid
 
 #### Scenario: A tick installs nothing
 - **WHEN** a tick runs while the run file records no task
@@ -45,9 +57,10 @@ nothing SHALL be written or started.
 
 ### Requirement: An empty tick is refused before the model
 A prompt hook SHALL recognise only the scheduled task's prompt envelope for this project. For it the
-hook SHALL read only local files, start no process and call no model, and SHALL block when no item is
-ready, unless the roadmap is done or the run is stopping with no helper in flight. After the run's
-recorded end, and with no run file, it SHALL block every firing. Every other prompt, and any error,
+hook SHALL read only local files (the run file of every roadmap's run of the clone), start no process
+and call no model, and SHALL block when no item of any run is ready, unless a run's roadmap is done or
+a run is stopping with no helper in flight. After the recorded end of every run, and with no run file,
+it SHALL block every firing. Every other prompt, and any error,
 SHALL pass with no output.
 
 #### Scenario: Nothing is ready
@@ -76,7 +89,11 @@ SHALL pass with no output.
 
 #### Scenario: No git on the path
 - **WHEN** the task fires with nothing ready, in a linked worktree of the project, and the `git` and `gh` on the hook's path exit with an error
-- **THEN** the hook prints `{"decision":"block"}`, having read the run file of the repository's common git folder and the change folders of every worktree
+- **THEN** the hook prints `{"decision":"block"}`, having read the run files of the repository's common git folder and the change folders of every worktree
+
+#### Scenario: Two roadmaps' runs
+- **WHEN** the task fires while the default roadmap's run has nothing ready and `alpha`'s run has one queued item with no claim and no wait
+- **THEN** the hook adds only the tick's note, and the prompt reaches the model
 
 #### Scenario: No run file
 - **WHEN** the task fires and the project's run file does not exist
@@ -87,11 +104,11 @@ SHALL pass with no output.
 - **THEN** the hook prints nothing
 
 ### Requirement: A tick claims at most one item
-A tick SHALL record, under the run file's lock, a claim on exactly one item (its session, when, and a
-heartbeat): the first item in roadmap order that is ready and has no claim or a stale one. A claim
-SHALL be stale when its heartbeat is older than the stale bound. A tick SHALL claim nothing while as
-many helpers as the run's places are in flight on this machine, and SHALL never run two helpers on one
-change.
+A tick SHALL record, under its run file's lock, a claim on exactly one item (its session, when, and a
+heartbeat): the first ready item in roadmap order with no claim or a stale one, of the first run that
+has one, the default roadmap's run first. A claim SHALL be stale when its heartbeat is older than the
+stale bound. A tick SHALL claim nothing in a run whose places all have a helper in flight on this
+machine, and SHALL never run two helpers on one change.
 
 #### Scenario: Two ready items
 - **WHEN** a tick fires with items `a` and `b` ready, no claim, and 2 places
@@ -108,6 +125,10 @@ change.
 #### Scenario: Two ticks at once
 - **WHEN** two ticks try to claim the last free item at the same moment
 - **THEN** one claim is recorded and the other tick claims nothing
+
+#### Scenario: Items ready in two runs
+- **WHEN** a tick fires with `a` ready in the default roadmap's run and `x` ready in `alpha`'s run
+- **THEN** the default run's file records one claim, on `a`, and `x` stays unclaimed for the next tick
 
 ### Requirement: A helper drives its item to its next wait and releases it
 The tick's own session SHALL drive the claimed item, with no session started and no ticket, through
@@ -247,11 +268,11 @@ conductor.
 - **THEN** no retro answer is written, and the run file holds one line for `a`'s retro answers
 
 ### Requirement: The run ends and its task is blocked
-After `/devkit roadmap stop`, once no helper is in flight, and on the tick that finds every queued item
-archived, the run SHALL record its end, and the tick's prompt hook SHALL block every later firing of
-the task before the model. No session SHALL delete, pause or run the task: the conductor SHALL say
-once, in the owner's one list, that the owner deletes the task with one click in the app. A stop SHALL
-let each helper in flight finish its step and record its wait.
+After `/devkit roadmap stop` with no helper in flight, or on the tick that finds every queued item
+archived, the run SHALL record its end; once no run records the task, the hook SHALL block every later
+firing before the model. No session SHALL delete, pause or run the task: when the last run recording
+it ends, the conductor SHALL say once, in the owner's one list, that the owner deletes it with one
+click in the app. A stop SHALL let each helper in flight finish its step and record its wait.
 
 #### Scenario: Stop while a helper runs
 - **WHEN** the owner types `/devkit roadmap stop` while `a`'s helper runs
@@ -269,8 +290,12 @@ let each helper in flight finish its step and record its wait.
 - **WHEN** the owner typed `/devkit roadmap stop` and that session closed, and `a`'s helper has since released its claim
 - **THEN** the next firing passes the hook, its tick records the run's end and the owner's line, and the run file records no task
 
+#### Scenario: A run ends while another goes on
+- **WHEN** a tick finds every queued item of `alpha`'s run archived while the default roadmap's run still records the task
+- **THEN** `alpha`'s run file records its end, no line says to delete the task, and the task keeps firing for the default run
+
 #### Scenario: Every firing after the end
-- **WHEN** the task fires three times after the run's recorded end
+- **WHEN** the task fires three times after the recorded end of every run
 - **THEN** each firing is blocked by the hook with no model call, and the task stays in the app's list until the owner deletes it
 
 #### Scenario: Said once
@@ -565,3 +590,26 @@ such a pull request SHALL board as before.
 #### Scenario: Outside a conducted run
 - **WHEN** an archive pull request of `openspec/` files only is ready in a train project whose run file records no task
 - **THEN** it boards the train as before
+
+### Requirement: An openspec-only pull request merges after the live documents' tests, never during a train
+In a conducted run, the conductor SHALL merge a pull request whose files are all under `openspec/`
+only after the project's suite test files that read live repository documents (`openspec/roadmap.md`,
+`openspec/config.yaml` and its ADR index) passed on its head, run through the machine's test slot. A
+red run SHALL become a line for the owner. The conductor SHALL merge nothing while a train is under
+way.
+
+#### Scenario: The live documents' tests pass
+- **WHEN** `a`'s archive pull request of `openspec/` files only is ready in a conducted run and the project names its live documents' tests
+- **THEN** the conductor runs those test files on the pull request's head through a gate slot, and only after they pass enables its merge
+
+#### Scenario: The live documents' tests fail
+- **WHEN** those test files fail on `a`'s archive pull request's head
+- **THEN** nothing is merged, `a` is blocked, and one line for the owner names it
+
+#### Scenario: A new head
+- **WHEN** a commit is pushed to `a`'s pull request after its live documents' tests passed
+- **THEN** the conductor runs them again on the new head before any merge
+
+#### Scenario: A train under way
+- **WHEN** `a`'s archive pull request of `openspec/` files only is ready while a train of the run has departed and its checks run
+- **THEN** the conductor enables no auto-merge and merges nothing for `a` until the train has ended, and `a` waits on GitHub
