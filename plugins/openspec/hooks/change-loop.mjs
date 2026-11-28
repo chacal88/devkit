@@ -224,6 +224,9 @@ export const MESSAGES = {
     'compozy-workspace': 'This project is not a CompozyOS workspace yet, so nothing was run: register it with {fix}, then call /devkit again.',
     'compozy-kit-missing': 'The devkit kit is not installed in CompozyOS for this project, so nothing was run: type /devkit setup and answer yes to the kit, then call /devkit again.',
     'compozy-roadmap-started': 'The roadmap runs in CompozyOS with up to {places} changes at once: {url}.',
+    'compozy-train-started': 'The train runs in CompozyOS now: follow it there, at {url}.',
+    'compozy-train-started-no-url': 'The train runs in CompozyOS now (run {run}): follow it there.',
+    'compozy-train-running': 'The train already runs in CompozyOS (run {run}): follow it there.',
     'compozy-requests': '{n} questions wait for you in CompozyOS.',
     'nothing-to-resume': 'There is no unfinished change to continue: type /devkit change and what you want done.',
     choose: 'There are {n} unfinished changes: {list}. Which one should I continue?',
@@ -529,6 +532,9 @@ export const MESSAGES = {
     'compozy-workspace': 'Este projeto ainda não é um workspace do CompozyOS, então nada foi executado: registre com {fix} e chame /devkit de novo.',
     'compozy-kit-missing': 'O kit do devkit não está instalado no CompozyOS para este projeto, então nada foi executado: digite /devkit setup, responda sim ao kit e chame /devkit de novo.',
     'compozy-roadmap-started': 'O roadmap roda no CompozyOS com até {places} changes ao mesmo tempo: {url}.',
+    'compozy-train-started': 'O trem roda no CompozyOS agora: acompanhe lá, em {url}.',
+    'compozy-train-started-no-url': 'O trem roda no CompozyOS agora (execução {run}): acompanhe lá.',
+    'compozy-train-running': 'O trem já roda no CompozyOS (execução {run}): acompanhe lá.',
     'compozy-requests': '{n} perguntas esperam você no CompozyOS.',
     'nothing-to-resume': 'Não há change por terminar: digite /devkit change e o que você quer fazer.',
     choose: 'Há {n} changes por terminar: {list}. Qual delas eu continuo?',
@@ -2909,13 +2915,14 @@ export function readRunRecord(file) {
 }
 
 // Reads the record under its lock, gives it to `change` and writes what that returns atomically (a temp file, then a rename).
-export function updateRunRecord(file, change) {
+// `read` is the reader of the file's shape: the change record's by default, the train record's for the train commands.
+export function updateRunRecord(file, change, read = readRunRecord) {
   mkdirSync(dirname(file), { recursive: true });
   return withLockFile({
     lock: `${file}.lock`, stepMs: 50, waitMs: 10_000, staleMs: 60_000,
     timeout: () => new LoopUsageError('another call holds the run record for too long'),
   }, () => {
-    const next = change(readRunRecord(file));
+    const next = change(read(file));
     const temp = `${file}.${process.pid}.tmp`;
     writeFileSync(temp, `${JSON.stringify(next, null, 2)}\n`);
     renameSync(temp, file);

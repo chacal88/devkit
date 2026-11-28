@@ -54,6 +54,7 @@ Read this section when `start`'s JSON has `settings.driver: compozy`. CompozyOS 
 - `choose` and `ask-unfinished`: ask as `start` says above, then run the call with the answer: `resume` of the chosen id, or `new` for the new request.
 - `roadmap`: run `node <skill-dir>/../../hooks/roadmap-loop.mjs compozy-start --lang ${user_config.language} --load-limit ${user_config.load_limit} <<'DEVKIT_ARGS'` with `$ARGUMENTS` as the heredoc body, as the Roadmap section does for `run`.
 - `status`: the Status section, unchanged.
+- `train`: run `node <skill-dir>/../../hooks/compozy-driver.mjs train-start --lang ${user_config.language}`, say its `reply` and end the turn. It starts one CompozyOS run of the train loop, or says why it did not.
 - `driver-no-project`: say `reply` and end the turn.
 
 ```

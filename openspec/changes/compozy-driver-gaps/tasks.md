@@ -79,7 +79,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
 
 ## 2. The train commands (devkit-openspec, `compozy-driver.mjs`)
 
-- [ ] 2.1 The train view, confirm, step and retry (D-9). In
+- [x] 2.1 The train view, confirm, step and retry (D-9). In
   `plugins/openspec/hooks/compozy-driver.mjs`: `TRAIN_LOOP`, the injectable `spawn`, the train
   record at `<git common dir>/devkit-compozy/train/record.json` (with `updateRunRecord`'s new reader
   argument in `change-loop.mjs`), `trainView`, `trainConfirm`, `trainStep`, `trainRetry`, and the
@@ -93,7 +93,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   exit, and records nothing on a non-zero exit with no JSON; the next view after a step that changed
   nothing is `blocked` with the checker's reply; `train-retry` clears both fields; nothing is written
   under any checkout. Check: `node scripts/test-suite.mjs --test-name-pattern="^compozy-driver-gaps AC-3"` passes.
-- [ ] 2.2 `train-start` and its messages (D-9). `readiness` gains its `loop` option (the change loop
+- [x] 2.2 `train-start` and its messages (D-9). `readiness` gains its `loop` option (the change loop
   by default); `trainStart` and its command line `train-start --lang <l>`; the keys
   `compozy-train-started`, `compozy-train-started-no-url` and `compozy-train-running` in both
   languages of the table in `change-loop.mjs`. Tests in `compozy-driver.test.mjs`, with the fake
@@ -104,7 +104,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   `train` gate of the project refuses as `start` does. The message tests of `change-loop.test.mjs`
   (`:96`, `:121`, `:150`) pass with the new keys. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(compozy-driver-gaps AC-2|compozy-driver readiness)"` passes.
-- [ ] 2.3 The skill (D-12). In `plugins/openspec/skills/devkit/SKILL.md`, "On the CompozyOS driver",
+- [x] 2.3 The skill (D-12). In `plugins/openspec/skills/devkit/SKILL.md`, "On the CompozyOS driver",
   add the `train` bullet of D-12. Check: `python3 scripts/check.py` passes and
   `grep -n "compozy-driver.mjs train-start" plugins/openspec/skills/devkit/SKILL.md` prints one line.
 - [ ] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exits 0
