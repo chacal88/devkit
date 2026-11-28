@@ -148,7 +148,7 @@ average under 4 and the free disk checked, as D-1 says.
   `fakeGh()` passes alone with `node scripts/test-suite.mjs <file>` (the 13 files of
   `grep -rl "fakeGh()" plugins --include='*.test.mjs'`); a rerun of `release-tags.test.mjs` with the
   2.1 shims shows fewer Node starts than `proof/profile.txt` and the same test count (AC-2).
-- [ ] 2.3 Conductor: the re-measure and the levers (D-5, D-6). Run the whole suite once (as D-1
+- [x] 2.3 Conductor: the re-measure and the levers (D-5, D-6). Run the whole suite once (as D-1
   says), and commit `openspec/changes/fast-suite/proof/levers.txt`: per file its seconds, the lever
   it gets (none, L2, L3) by D-5's rules, and for each L3 file its parts by section heading. When the
   projected run after L2 and L3 is still above 300 s, stop and report the measures to the
