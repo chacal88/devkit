@@ -162,7 +162,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   it gets (none, L2, L3) by D-5's rules, and for each L3 file its parts by section heading. When the
   projected run after L2 and L3 is still above 300 s, stop and report the measures to the
   coordinator before 2.4. Check: the file names a lever for every file above 180 s (AC-5, AC-2).
-- [ ] 2.4 The repository template in `gitRepo` (D-5 L2, coordinator decision 7), for every file that
+- [x] 2.4 The repository template in `gitRepo` (D-5 L2, coordinator decision 7), for every file that
   calls it, not per file. In `plugins/openspec/hooks/test-fixtures.mjs`, make the template folder of
   D-5 once at module level (`tmpFolder('devkit-repo-template-')`, `git init -q -b main`, the
   `openspec/changes/archive` folder and the copy of the schemas), and make `gitRepo()` copy it with

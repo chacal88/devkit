@@ -34,13 +34,20 @@ export function git(root, ...args) {
   return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', env: GIT_ENV, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 
+// The repository template (ADR [fast-suite], D-5 L2): `git init`, the archive folder and the schemas, made once per
+// process at module level (a fixture shared by several tests is never made inside the first test that needs it).
+// Nothing is staged or committed in it, so each `gitRepo()` makes its own first commit and sha.
+const template = tmpFolder('devkit-repo-template-');
+git(template, 'init', '-q', '-b', 'main');
+mkdirSync(join(template, 'openspec', 'changes', 'archive'), { recursive: true });
+cpSync(schemas, join(template, 'openspec', 'schemas'), { recursive: true });
+
 // A repo with openspec/, the schemas, an optional config and change files,
 // and (unless commit is false) one initial commit. Returns the root.
 export function gitRepo({ config = 'schema: devkit-lite\n', changes = {}, files = {}, branch = 'main', commit = true } = {}) {
   const root = tmpFolder('devkit-deliver-');
-  git(root, 'init', '-q', '-b', branch);
-  mkdirSync(join(root, 'openspec', 'changes', 'archive'), { recursive: true });
-  cpSync(schemas, join(root, 'openspec', 'schemas'), { recursive: true });
+  cpSync(template, root, { recursive: true });
+  if (branch !== 'main') writeFileSync(join(root, '.git', 'HEAD'), `ref: refs/heads/${branch}\n`);
   if (config !== null) writeFileSync(join(root, 'openspec', 'config.yaml'), config);
   for (const [name, fs] of Object.entries(changes)) put(root, Object.fromEntries(Object.entries(fs).map(([f, b]) => [`openspec/changes/${name}/${f}`, b])));
   put(root, files);
