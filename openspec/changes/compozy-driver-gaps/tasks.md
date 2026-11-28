@@ -73,7 +73,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   flow-1 change names none; a recorded triage answer appears in the next brief with its source and
   the heading; `--source` with `--gate approval` exits 3 and writes nothing. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(compozy-driver-gaps AC-6|change-loop compozy record-answer)"` passes.
-- [ ] 1.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exits 0
+- [x] 1.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exits 0
   (AC-1, AC-4, AC-5, AC-6 for the checker's part; AC-7: every existing test of `next` without
   `--view compozy` passes unchanged).
 
