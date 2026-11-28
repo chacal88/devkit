@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, copyFileSync, existsSync, readFileSync, readdirSync, symlinkSync, realpathSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import { suiteFiles, testImports } from '../../../scripts/test-suite.mjs';
 import * as suiteScript from '../../../scripts/test-suite.mjs';
@@ -15,6 +15,7 @@ import * as suiteScript from '../../../scripts/test-suite.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(HERE, '..', '..', '..');
 const SCRIPT = join(REPO_ROOT, 'scripts', 'test-suite.mjs');
+const RAN = join(REPO_ROOT, 'scripts', 'test-suite-ran.mjs');
 // Built from pieces, so the repository scans (the import check, the skip check) do not find them in this file.
 const TEST_EXT = '.test' + '.mjs';
 const IMPORT = 'imp' + 'ort';
@@ -61,6 +62,7 @@ function tree(files, { git = true, link = true } = {}) {
   const root = tmpFolder('devkit-suite-tree-');
   mkdirSync(join(root, 'scripts'), { recursive: true });
   copyFileSync(SCRIPT, join(root, 'scripts', 'test-suite.mjs'));
+  copyFileSync(RAN, join(root, 'scripts', 'test-suite-ran.mjs'));
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -1417,6 +1419,9 @@ test('selective-tests-by-map-2 AC-8 T-25 a whole run of a tree with a broken map
   assert.match(out.stdout, /suite: 3 files, 3 tests, 3 pass, 0 fail,/);
 });
 
+// Invariant: under --own-files the reporter and a name pattern reach the selected children, and a selected file where the pattern leaves no
+// test to run fails the run with its reason (loop-place-and-evidence-followups D-3, D-4). Layer: the script, run in a synthetic git tree.
+// Suite: test-suite.
 test('selective-tests-by-map-2 AC-1 T-26 under --own-files, the reporter and a name pattern reach the selected children', async () => {
   const root = tree(eFiles());
   commitOnBranch(root, { [E_MOD]: 'export const m = 2;\n' });
@@ -1425,7 +1430,8 @@ test('selective-tests-by-map-2 AC-1 T-26 under --own-files, the reporter and a n
   assert.match(out.stdout, /^ok 1 - suite-speed probe alpha$/m, 'the tap reporter reached the child');
   assert.deepEqual(startLines(out), [E_A]);
   const skipped = await run(root, ['--own-files', '--test-name-pattern=beta']);
-  assert.equal(skipped.code, 0, either(skipped));
+  assert.equal(skipped.code, 1, either(skipped));
+  assert.match(skipped.stdout, new RegExp(`^FAIL \\d+\\.\\ds ${E_A} no test ran under --test-name-pattern=beta$`, 'm'));
   assert.deepEqual(startLines(skipped), [E_A], 'the file still starts');
   assert.ok(!skipped.stdout.includes('suite-speed probe alpha'), 'alpha ran although the pattern names beta');
 });
@@ -1540,4 +1546,129 @@ test('selective-tests-by-map-2 AC-5 T-30 CLAUDE.md has the selective row after t
   const flow = readFileSync(join(REPO_ROOT, 'docs', 'openspec-flow.md'), 'utf8');
   assert.ok(flow.includes("the project's test command runs once, in the evidence stage that follows"), 'the flow page does not name the project test command');
   assert.ok(!flow.includes('the whole test suite runs once, in the evidence stage that follows'), 'the flow page still says the whole test suite');
+});
+
+// ---------------------------------------------------------------- loop-place-and-evidence-followups: a judged file where no test ran
+// Invariant: with a name or skip pattern and file arguments (or a selected file of --own-files), a file where the pattern leaves no test to run
+// is FAIL and its summary line says `no test ran under <patterns>`; any other run is judged as before. Layer: the script, run in a synthetic
+// tree with the runner of the running Node. Suite: test-suite.
+const L_A = `${HOOKS}/a${TEST_EXT}`;
+const L_B = `${HOOKS}/b${TEST_EXT}`;
+const lTree = () => tree({
+  [L_A]: probe({ name: 'lpe alpha' }),
+  [L_B]: probe({ name: 'lpe beta' }),
+});
+const failLine = (file, patterns) => new RegExp(`^FAIL \\d+\\.\\ds ${file.replace(/[.]/g, '\\.')} no test ran under ${patterns.replace(/[.^$*+?()[\]{}|\\]/g, '\\$&')}$`, 'm');
+
+test('loop-place-and-evidence-followups AC-1 a pattern that matches no test of a named file fails it, naming the file; a matching pattern passes', async () => {
+  const root = lTree();
+  const ok = await run(root, [L_A, '--test-name-pattern=^lpe']);
+  assert.equal(ok.code, 0, either(ok));
+  assert.ok(!ok.stdout.includes('no test ran'), ok.stdout);
+  const none = await run(root, [L_A, '--test-name-pattern=^nomatch']);
+  assert.equal(none.code, 1, either(none));
+  assert.match(none.stdout, failLine(L_A, '--test-name-pattern=^nomatch'));
+  assert.match(none.stdout, new RegExp(`^=== ${L_A.replace(/[.]/g, '\\.')}: FAIL \\d+\\.\\ds$`, 'm'), 'the file line keeps its format');
+});
+
+test('loop-place-and-evidence-followups AC-2 one empty file among two named files fails the run and only its line says no test ran', async () => {
+  const root = lTree();
+  const out = await run(root, [L_A, L_B, '--test-name-pattern=alpha']);
+  assert.equal(out.code, 1, either(out));
+  assert.match(out.stdout, failLine(L_B, '--test-name-pattern=alpha'));
+  assert.match(out.stdout, new RegExp(`^pass \\d+\\.\\ds ${L_A.replace(/[.]/g, '\\.')}$`, 'm'));
+  assert.equal(out.stdout.split('\n').filter((line) => line.includes('no test ran')).length, 1, out.stdout);
+});
+
+test('loop-place-and-evidence-followups AC-3 a skip pattern that skips every test of a named file fails it the same way', async () => {
+  const root = lTree();
+  const out = await run(root, [L_A, '--test-skip-pattern=.']);
+  assert.equal(out.code, 1, either(out));
+  assert.match(out.stdout, failLine(L_A, '--test-skip-pattern=.'));
+  const both = await run(root, [L_A, '--test-name-pattern=^lpe', '--test-skip-pattern=alpha']);
+  assert.equal(both.code, 1, either(both));
+  assert.match(both.stdout, failLine(L_A, '--test-name-pattern=^lpe --test-skip-pattern=alpha'));
+});
+
+test('loop-place-and-evidence-followups AC-1 a named file whose only matching tests are skip or todo fails', async () => {
+  const skipOption = '{ sk' + 'ip: true }';
+  const todoOption = '{ to' + 'do: true }';
+  const body = (option) => [
+    `${IMPORT} { test } ${FROM} 'node:test';`,
+    `test('lpe marked', ${option}, () => {});`,
+    '',
+  ].join('\n');
+  const root = tree({ [L_A]: body(skipOption), [L_B]: body(todoOption) });
+  for (const file of [L_A, L_B]) {
+    const out = await run(root, [file, '--test-name-pattern=^lpe']);
+    assert.equal(out.code, 1, either(out));
+    assert.match(out.stdout, failLine(file, '--test-name-pattern=^lpe'));
+  }
+});
+
+test('loop-place-and-evidence-followups AC-1 --reporter=tap with a judged file still writes the tap lines to stdout', async () => {
+  const root = lTree();
+  const out = await run(root, [L_A, '--reporter=tap', '--test-name-pattern=^lpe']);
+  assert.equal(out.code, 0, either(out));
+  assert.match(out.stdout, /^ok 1 - lpe alpha$/m);
+  assert.ok(!/^\{"name"/m.test(out.stdout), 'the second reporter wrote to stdout');
+});
+
+test('loop-place-and-evidence-followups AC-1 under --own-files, a selected file where the pattern runs no test fails the run', async () => {
+  const root = tree(eFiles());
+  commitOnBranch(root, { [E_MOD]: 'export const m = 2;\n' });
+  const out = await run(root, ['--own-files', '--test-name-pattern=beta']);
+  assert.equal(out.code, 1, either(out));
+  assert.match(out.stdout, failLine(E_A, '--test-name-pattern=beta'));
+  const fine = await run(root, ['--own-files', '--test-name-pattern=alpha']);
+  assert.equal(fine.code, 0, either(fine));
+});
+
+test('loop-place-and-evidence-followups AC-4 an unfiltered run over a file with no test passes, with no .ran reporter in its child; a judged run has one', async () => {
+  const listing = `readdirSync(join(process.env.TMPDIR, '..')).some((name) => name.endsWith('.ran'))`;
+  const root = tree({
+    [L_A]: probe({ name: 'lpe no second reporter', body: `  assert.equal(${listing}, false);` }),
+    [L_B]: `${IMPORT} '${'node:path'}';\n`,
+  });
+  const plain = await run(root, []);
+  assert.equal(plain.code, 0, either(plain));
+  assert.ok(!plain.stdout.includes('no test ran'), plain.stdout);
+  const judged = tree({ [L_A]: probe({ name: 'lpe second reporter', body: `  assert.equal(${listing}, true);` }) });
+  const out = await run(judged, [L_A, '--test-name-pattern=^lpe']);
+  assert.equal(out.code, 0, either(out));
+});
+
+test('loop-place-and-evidence-followups AC-4 --own-files with a pattern and a none selection exits 0 with its selected-no-test-file line', async () => {
+  const root = tree(eFiles());
+  commitOnBranch(root, { 'docs/guide.md': '# guide\n' });
+  const out = await run(root, ['--own-files', '--test-name-pattern=^nomatch']);
+  assert.equal(out.code, 0, either(out));
+  assert.deepEqual(out.stdout.trim().split('\n'), ['selected no test file: 1 own files, none maps to a test']);
+  assert.deepEqual(startLines(out), []);
+});
+
+test('loop-place-and-evidence-followups AC-1 testsRan leaves out the file\'s stand-in and skip/todo lines, counts nested tests, and reads an empty or broken text as 0', async () => {
+  const f = 'plugins/x/a.test.mjs';
+  const line = (name, nesting) => `${JSON.stringify({ name, nesting })}\n`;
+  assert.equal(suiteScript.testsRan('', f), 0);
+  assert.equal(suiteScript.testsRan(undefined, f), 0);
+  assert.equal(suiteScript.testsRan('not json\n{broken\n', f), 0);
+  assert.equal(suiteScript.testsRan(line(f, 0), f), 0, 'the runner\'s stand-in for the file is not a test');
+  assert.equal(suiteScript.testsRan(line(f, 0) + line('real', 0), f), 1);
+  assert.equal(suiteScript.testsRan(line(f, 1), f), 1, 'a nested test that bears the file name is a test');
+  assert.equal(suiteScript.testsRan(line('suite', 0) + line('inner one', 1) + line('inner two', 1) + 'junk\n', f), 3);
+  // the reporter module: skip, todo and suite events are not counted
+  const { default: ran } = await import(pathToFileURL(RAN).href);
+  const event = (type, data) => ({ type, data: { name: 'n', nesting: 0, details: { type: 'test' }, ...data } });
+  const source = (async function* () {
+    yield event('test:pass', {});
+    yield event('test:fail', { nesting: 1 });
+    yield event('test:pass', { skip: true });
+    yield event('test:pass', { todo: true });
+    yield event('test:pass', { details: { type: 'suite' } });
+    yield event('test:start', {});
+  })();
+  const seen = [];
+  for await (const chunk of ran(source)) seen.push(chunk);
+  assert.deepEqual(seen, [line('n', 0), line('n', 1)]);
 });

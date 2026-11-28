@@ -2,7 +2,7 @@
 // The rules live once, in review-round.workflow.js (between the rules markers);
 // this module reads that section and exports what it defines.
 import { readFileSync, existsSync, realpathSync } from 'node:fs';
-import { join, dirname, resolve } from 'node:path';
+import { join, dirname, resolve, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
@@ -43,6 +43,9 @@ export const {
 // JSON on stdout; exit 0 ok, 2 check-file mismatch, 3 usage or input error.
 // tree: { root } -> { head, dirty }, the worktree's head sha and the uncommitted paths that mark a verdict's
 // Commit: line (args.head and args.dirty of a round).
+// stage1: { args, answerDir? } -> each job gains answerFile (<answerDir>/<reviewer>.json) and its prompt the line that asks
+// the reviewer to write its stage-1 object there. verify and outcomes take stage1Files ({ <reviewer>: <absolute path> })
+// in place of stage1: the script reads each answer file, so the session never retypes an answer.
 // Every subcommand passes `args` through the rules' validateArgs unchanged: an optional `args.limit` (the loop's round limit,
 // 2 when absent) reaches the prompts and the consolidated text as it does on the workflow path.
 
@@ -88,21 +91,57 @@ function readStage1(args, stage1) {
   return { passed, failed };
 }
 
-function stage1Command({ args }) {
+const answerLine = (file) => `On this path the round reads your stage-1 object from a file: before you reply, write the same object, as JSON alone, to ${file} with the Write tool; it is the one file you write in this stage.`;
+
+function stage1Command({ args, answerDir }) {
   const a = validateArgs(args);
-  return { jobs: a.bench.map((entry) => ({ reviewer: entry.reviewer, agentType: `devkit-core:${entry.reviewer}`, prompt: reviewerPrompt(a, entry) })) };
+  if (answerDir !== undefined && (typeof answerDir !== 'string' || !answerDir.trim() || !isAbsolute(answerDir))) {
+    throw invalid('answerDir must be an absolute folder');
+  }
+  return {
+    jobs: a.bench.map((entry) => {
+      const job = { reviewer: entry.reviewer, agentType: `devkit-core:${entry.reviewer}`, prompt: reviewerPrompt(a, entry) };
+      if (answerDir === undefined) return job;
+      const answerFile = join(answerDir, `${entry.reviewer}.json`);
+      return { ...job, answerFile, prompt: `${job.prompt}\n${answerLine(answerFile)}` };
+    }),
+  };
 }
 
-function verifyCommand({ args, stage1 }) {
+// The answer files of stage 1 as a `stage1` object: the whole text as JSON, else its last fenced json block, else null
+// (a read error too), which readStage1 makes a failed review.
+function readStage1Files(stage1Files) {
+  if (!plain(stage1Files) || !Object.values(stage1Files).every((p) => typeof p === 'string' && isAbsolute(p))) {
+    throw invalid('stage1Files must map each reviewer to an absolute path');
+  }
+  const stage1 = {};
+  for (const [reviewer, path] of Object.entries(stage1Files)) {
+    let text = null;
+    try { text = readFileSync(path, 'utf8'); } catch { /* an unreadable file is a failed review */ }
+    if (text === null) { stage1[reviewer] = null; continue; }
+    let value;
+    try { value = JSON.parse(text); } catch { value = lastJsonBlock(text); }
+    stage1[reviewer] = plain(value) ? value : null;
+  }
+  return stage1;
+}
+
+// `stage1` as given, or the one the answer files hold; both is a bad call.
+function stage1Of(stage1, stage1Files) {
+  if (stage1 !== undefined && stage1Files !== undefined) throw invalid('give stage1 or stage1Files, not both');
+  return stage1Files === undefined ? stage1 : readStage1Files(stage1Files);
+}
+
+function verifyCommand({ args, stage1, stage1Files }) {
   const a = validateArgs(args);
-  const { passed, failed } = readStage1(a, stage1);
+  const { passed, failed } = readStage1(a, stage1Of(stage1, stage1Files));
   const jobs = verifyJobs(a, passed).map((j) => ({ reviewer: j.reviewer, id: j.id, k: j.k, agentType: VERIFIER, prompt: j.prompt }));
   return { jobs, failed };
 }
 
-function outcomesCommand({ args, stage1, votes }) {
+function outcomesCommand({ args, stage1, stage1Files, votes }) {
   const a = validateArgs(args);
-  const { passed, failed } = readStage1(a, stage1);
+  const { passed, failed } = readStage1(a, stage1Of(stage1, stage1Files));
   if (votes !== undefined && !plain(votes)) throw invalid("votes must be an object keyed '<reviewer>#<id>'");
   const outcomes = passed.map((p) => {
     const byId = {};

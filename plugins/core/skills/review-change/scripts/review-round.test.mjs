@@ -1352,3 +1352,117 @@ test('coordinator-loop-fixes AC-7 T43 the texts count to the limit: the consensu
   assert.match(two.text, /^Consensus: FAIL \(round 2\/3\)$/m);
   assert.match(two.text, /run review-change again \(round 3\)\.$/m, 'round 2 of 3 is no deadlock');
 });
+
+// ---- loop-place-and-evidence-followups AC-7: stage-1 answers read from files ----
+
+const ANSWER_LINE = (file) => `On this path the round reads your stage-1 object from a file: before you reply, write the same object, as JSON alone, to ${file} with the Write tool; it is the one file you write in this stage.`;
+const answerFolder = () => join(scratch, `answers-${seq += 1}`);
+function answerFiles(dir, answers) {
+  mkdirSync(dir, { recursive: true });
+  const files = {};
+  for (const [reviewer, text] of Object.entries(answers)) {
+    files[reviewer] = join(dir, `${reviewer}.json`);
+    writeFileSync(files[reviewer], typeof text === 'string' ? text : JSON.stringify(text));
+  }
+  return files;
+}
+
+test('loop-place-and-evidence-followups AC-7 cli stage1 with an absolute answerDir gives each job its answerFile and the answer line', () => {
+  const args = baseArgs({ preamble: 'PRE', bench: bench(cq, tc) });
+  const answerDir = answerFolder();
+  const withDir = cli('stage1', { args, answerDir });
+  const plainRun = cli('stage1', { args });
+  assert.equal(withDir.status, 0, withDir.stderr);
+  assert.deepEqual(withDir.json.jobs.map((j) => j.answerFile), [cq, tc].map((n) => join(answerDir, `${n}.json`)));
+  withDir.json.jobs.forEach((j, i) => {
+    assert.equal(j.prompt, `${plainRun.json.jobs[i].prompt}\n${ANSWER_LINE(j.answerFile)}`);
+    assert.equal(j.reviewer, plainRun.json.jobs[i].reviewer);
+    assert.equal(j.agentType, plainRun.json.jobs[i].agentType);
+  });
+});
+
+test('loop-place-and-evidence-followups AC-7 cli stage1 without answerDir gives the jobs of today, with no answerFile', () => {
+  const r = cli('stage1', { args: baseArgs({ bench: bench(cq, tc) }) });
+  assert.equal(r.status, 0, r.stderr);
+  for (const j of r.json.jobs) {
+    assert.deepEqual(Object.keys(j), ['reviewer', 'agentType', 'prompt']);
+    assert.doesNotMatch(j.prompt, /reads your stage-1 object from a file/);
+  }
+});
+
+test('loop-place-and-evidence-followups AC-7 cli stage1 exits 3 for a relative, empty or non-text answerDir', () => {
+  for (const answerDir of ['answers', '', '   ', 7, null]) {
+    const r = cli('stage1', { args: baseArgs(), answerDir });
+    assert.equal(r.status, 3, JSON.stringify(answerDir));
+    assert.match(r.stderr, /^review input invalid: answerDir must be an absolute folder/, JSON.stringify(answerDir));
+  }
+});
+
+test('loop-place-and-evidence-followups AC-7 cli verify and outcomes with stage1Files equal the same answers inline (object file and fenced text file)', () => {
+  const args = baseArgs({ bench: bench(cq, tc) });
+  const objects = { [cq]: stage1Of(cq, mixed()), [tc]: stage1Of(tc, [finding()]) };
+  const files = answerFiles(answerFolder(), { [cq]: objects[cq], [tc]: fenced(objects[tc]) });
+  const verifyInline = cli('verify', { args, stage1: objects });
+  const verifyFiles = cli('verify', { args, stage1Files: files });
+  assert.equal(verifyFiles.status, 0, verifyFiles.stderr);
+  assert.deepEqual(verifyFiles.json, verifyInline.json);
+  const votes = { [`${cq}#F1`]: [keep(), keep(), keep()], [`${cq}#F2`]: [refute(), refute(), keep()], [`${tc}#F1`]: [keep(), keep(), keep()] };
+  const outcomesInline = cli('outcomes', { args, stage1: objects, votes });
+  const outcomesFiles = cli('outcomes', { args, stage1Files: files, votes });
+  assert.equal(outcomesFiles.status, 0, outcomesFiles.stderr);
+  assert.deepEqual(outcomesFiles.json, outcomesInline.json);
+});
+
+test('loop-place-and-evidence-followups AC-7 a missing file, an unparseable file and a reviewer missing from the map fail that reviewer review on verify and outcomes', () => {
+  const args = baseArgs({ bench: bench(cq, tc, ar) });
+  const dir = answerFolder();
+  const files = answerFiles(dir, { [tc]: 'not json at all' });
+  files[cq] = join(dir, 'missing.json');
+  const failed = [cq, tc, ar].map((reviewer) => ({ reviewer, stage: 'review', error: `review stage failed: ${reviewer} review` }));
+  for (const sub of ['verify', 'outcomes']) {
+    const r = cli(sub, { args, stage1Files: files });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(r.json.failed, failed, sub);
+  }
+});
+
+test('loop-place-and-evidence-followups AC-7 cli verify and outcomes exit 3 for both stage1 and stage1Files, a relative path or a non-object map', () => {
+  const args = baseArgs();
+  const abs = answerFiles(answerFolder(), { [cq]: stage1Of(cq, [finding()]) });
+  for (const sub of ['verify', 'outcomes']) {
+    const both = cli(sub, { args, stage1: {}, stage1Files: abs });
+    assert.equal(both.status, 3, sub);
+    assert.match(both.stderr, /^review input invalid: give stage1 or stage1Files, not both/, sub);
+    for (const stage1Files of [{ [cq]: 'answers/cq.json' }, { [cq]: 7 }, [abs[cq]], 'x', null]) {
+      const r = cli(sub, { args, stage1Files });
+      assert.equal(r.status, 3, `${sub} ${JSON.stringify(stage1Files)}`);
+      assert.match(r.stderr, /^review input invalid: stage1Files must map each reviewer to an absolute path/, sub);
+    }
+  }
+});
+
+test('loop-place-and-evidence-followups AC-7 the Workflow script prompts name no answer file', () => {
+  const script = readFileSync(SCRIPT, 'utf8');
+  assert.doesNotMatch(script, /answerFile|answerDir|stage1Files/);
+  const prompt = reviewerPrompt(baseArgs(), baseArgs().bench[0]);
+  assert.doesNotMatch(prompt, /reads your stage-1 object from a file/);
+});
+
+test('loop-place-and-evidence-followups AC-7 text SKILL.md names answerDir, answerFile and stage1Files and says stage 1 writes only its answer file', () => {
+  const s = readRoot('plugins/core/skills/review-change/SKILL.md');
+  for (const word of ['answerDir', 'answerFile', 'stage1Files']) assert.ok(s.includes(word), word);
+  assert.ok(s.includes('It writes no file except its stage-1 answer file on the `agents` path.'));
+  assert.doesNotMatch(s, /It writes no file\./);
+  const flow = readRoot('docs/openspec-flow.md');
+  assert.ok(flow.includes('It writes no file except its stage-1 answer file on the `agents` path.'));
+  assert.doesNotMatch(flow, /It writes no file\./);
+  assert.match(flow, /stage-1 answers? (are|as) files|answers are files/);
+});
+
+test('loop-place-and-evidence-followups AC-7 text each of the six reviewer agents names the stage-1 answer file', () => {
+  for (const r of ['adr', 'spec', 'code-quality', 'test-coverage', 'security', 'architecture']) {
+    const body = readRoot(`plugins/core/agents/${r}-reviewer.md`);
+    assert.ok(body.includes('write no file but the stage-1 answer file the caller names, if it names one: your stage-1 object as JSON alone.'), r);
+    assert.doesNotMatch(body, /review as usual but write no file\./, r);
+  }
+});
