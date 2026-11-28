@@ -127,21 +127,116 @@ const finish = () => {
 if (fx.sleep) setTimeout(finish, fx.sleep); else finish();
 `;
 
+const FAKE_GH_FAST = `#!/bin/bash
+# The fast path of the fake gh: it answers from the parts set() writes next to each .json (.out, .err, .code, .sleep)
+# with bash builtins only. Every case it does not handle goes to gh-node.cjs, which answers byte for byte alike.
+dir=$FAKE_GH_DIR
+here=$\{BASH_SOURCE[0]%/*}
+slow() { exec node "$here/gh-node.cjs" "$@"; }
+for a in "$@"; do
+  t=$\{a//$'\\n'/}; t=$\{t//$'\\t'/}; t=$\{t//$'\\r'/}
+  case $t in *[[:cntrl:]]*) slow "$@";; esac
+done
+args=("$@")
+opt() { local i; optv=; for ((i=0;i<$\{#args[@]};i++)); do if [ "$\{args[i]}" = "$1" ]; then optv=$\{args[i+1]}; return; fi; done; }
+san() { sv=$1; sv=$\{sv//\\//_}; sv=$\{sv//\\{/_}; sv=$\{sv//\\}/_}; sv=$\{sv//\\?/_}; }
+a0=$\{args[0]-undefined}
+a1=$\{args[1]-undefined}
+keys=()
+if [ "$a0" = api ]; then
+  if [ "$a1" = graphql ]; then
+    keys=(api-graphql)
+  else
+    method=GET
+    for ((i=0;i<$\{#args[@]};i++)); do if [ "$\{args[i]}" = -X ]; then method=$\{args[i+1]-undefined}; break; fi; done
+    route=undefined
+    for ((i=1;i<$\{#args[@]};i++)); do
+      p=$\{args[i-1]}
+      case $\{args[i]} in -*) continue;; esac
+      case $p in -X|-F|-f|--jq|--input) continue;; esac
+      route=$\{args[i]}; break
+    done
+    san "$route"
+    keys=("api-$method-$sv")
+  fi
+elif [ "$a0" = pr ] && [ "$a1" = list ]; then
+  opt --head; if [ -n "$optv" ]; then san "$optv"; keys+=("pr-list-head-$sv"); fi
+  opt --state; if [ -n "$optv" ]; then keys+=("pr-list-state-$optv"); fi
+  keys+=(pr-list)
+elif [ "$a0" = --version ]; then
+  keys=(version)
+else
+  w=; for a in "$@"; do if [ "$a" = --watch ]; then w=-watch; break; fi; done
+  keys=("$a0-$a1$w")
+fi
+own=
+if [ "$a0" = pr ] && [ "$a1" = view ] && [[ $\{args[2]-} =~ ^[0-9]+$ ]]; then own=$dir/pr-view-$\{args[2]}.json; fi
+merged=$dir/pr-list-state-merged.json
+if [ -n "$own" ] && [ ! -e "$own" ] && [ -e "$merged" ]; then opt --json; if [ "$optv" = body ]; then slow "$@"; fi; fi
+key=$\{keys[0]}
+n=1
+if [ -e "$dir/$key.count" ]; then c=0; read -r c < "$dir/$key.count"; n=$((c+1)); fi
+file=
+if [ -n "$own" ] && [ -e "$own" ]; then
+  file=$own
+else
+  for k in "$\{keys[@]}"; do
+    for f in "$dir/$k.$n.json" "$dir/$k.json"; do if [ -e "$f" ]; then file=$f; break 2; fi; done
+  done
+fi
+if [ -z "$file" ]; then slow "$@"; fi
+if [ "$a0" = pr ] && [ "$a1" = list ] && [ "$file" = "$merged" ]; then opt --state; if [ "$optv" = merged ]; then slow "$@"; fi; fi
+base=$\{file%.json}
+if [ ! -e "$base.code" ]; then slow "$@"; fi
+ms=
+if [ -e "$base.sleep" ]; then
+  read -r ms < "$base.sleep"
+  if [[ ! $ms =~ ^[0-9]+$ ]]; then slow "$@"; fi
+fi
+line=
+for a in "$@"; do
+  a=$\{a//\\\\/\\\\\\\\}; a=$\{a//\\"/\\\\\\"}; a=$\{a//$'\\n'/\\\\n}; a=$\{a//$'\\t'/\\\\t}; a=$\{a//$'\\r'/\\\\r}
+  line=$line,\\"$a\\"
+done
+printf '[%s]\\n' "$\{line#,}" >> "$dir/calls.log"
+printf '%s' "$n" > "$dir/$key.count"
+if [ -n "$ms" ]; then
+  ms3=$((ms % 1000 + 1000))
+  sleep "$((ms / 1000)).$\{ms3#1}"
+fi
+IFS= read -r -d '' out < "$base.out"
+printf '%s' "$out"
+IFS= read -r -d '' err < "$base.err"
+printf '%s' "$err" >&2
+read -r code < "$base.code"
+exit "$code"
+`;
+
 // A gh on PATH answering from JSON fixtures: set('pr-view', { stdout, stderr, exit, sleep }, n?)
-// writes pr-view.json (every call) or pr-view.<n>.json (that call only).
+// writes pr-view.json (every call) or pr-view.<n>.json (that call only), and the parts the bash fast path of
+// bin/gh reads (<key>.out, .err, .code and, with sleep, .sleep); bin/gh-node.cjs answers what the fast path does not.
 export function fakeGh() {
   const base = tmpFolder('devkit-gh-');
   const bin = join(base, 'bin');
   const dir = join(base, 'fixtures');
   mkdirSync(bin);
   mkdirSync(dir);
-  writeFileSync(join(bin, 'gh'), FAKE_GH);
+  writeFileSync(join(bin, 'gh-node.cjs'), FAKE_GH);
+  writeFileSync(join(bin, 'gh'), FAKE_GH_FAST);
   chmodSync(join(bin, 'gh'), 0o755);
   return {
     bin,
     dir,
     env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, FAKE_GH_DIR: dir },
-    set(key, fixture, n) { writeFileSync(join(dir, n ? `${key}.${n}.json` : `${key}.json`), JSON.stringify(fixture)); },
+    set(key, fixture, n) {
+      const base = join(dir, n ? `${key}.${n}` : key);
+      const fx = JSON.parse(JSON.stringify(fixture));
+      writeFileSync(`${base}.json`, JSON.stringify(fixture));
+      writeFileSync(`${base}.out`, fx.stdout === undefined ? '' : typeof fx.stdout === 'string' ? fx.stdout : JSON.stringify(fx.stdout));
+      writeFileSync(`${base}.err`, fx.stderr ? String(fx.stderr) : '');
+      writeFileSync(`${base}.code`, String(fx.exit === undefined ? 0 : fx.exit));
+      if (fx.sleep) writeFileSync(`${base}.sleep`, String(fx.sleep)); else fsRm(`${base}.sleep`, { force: true });
+    },
     // The files pull request <n> changed, and the tasks.md of <id> on the default branch (field-fixes 4).
     prFiles(n, files) { this.set(PR_FILES_KEY(n), filesFixture(files)); },
     tasksOnDefault(id, text, base = 'main') { this.set(TASKS_ON_KEY(id, base), tasksFixture(text)); },

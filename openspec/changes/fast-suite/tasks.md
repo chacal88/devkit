@@ -142,7 +142,7 @@ average under 4 and the free disk checked, as D-1 says.
   it alone with the counting shims of D-5 and a fresh real-path `TMPDIR` under `/var/tmp`, and
   commit `openspec/changes/fast-suite/proof/profile.txt`: per file its seconds alone, its tests,
   its `gh`, `git` and Node starts, and the shims' text. Check: one row per such file (AC-5, AC-2).
-- [ ] 2.2 The fake `gh` fast path (D-5 L1). In `plugins/openspec/hooks/test-fixtures.mjs`, write
+- [x] 2.2 The fake `gh` fast path (D-5 L1). In `plugins/openspec/hooks/test-fixtures.mjs`, write
   `bin/gh` as the bash script and `bin/gh-node.cjs` as the current Node script, and make `set()`
   also write the fast path's parts. No test file changes. Check: every test file that calls
   `fakeGh()` passes alone with `node scripts/test-suite.mjs <file>` (the 13 files of
