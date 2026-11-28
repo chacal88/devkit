@@ -172,7 +172,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   `node scripts/test-suite.mjs --own-files` passes (it selects the fast users of `test-fixtures.mjs`
   by S3; the slow ones run in 2.5); `grep -c "git(root, 'init'" plugins/openspec/hooks/test-fixtures.mjs`
   prints `0` and the template's `init` is the module-level one (AC-2).
-- [ ] 2.5 Conductor: the re-measure after L2 (D-1, D-5, D-6). Run the whole suite once under the
+- [x] 2.5 Conductor: the re-measure after L2 (D-1, D-5, D-6). Run the whole suite once under the
   whole-suite lock, as D-1 writes the command, and commit
   `openspec/changes/fast-suite/proof/after-l2.txt`: the command verbatim, the head sha, `uptime`
   before and after, the exit code, the per-file `pass`/`fail` lines, the `suite:` line, the summed
