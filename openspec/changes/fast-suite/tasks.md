@@ -7,7 +7,8 @@ Change: `fast-suite` · Date: 2026-11-28 · Owner: Kaue (chacal88) · Base: `ori
 
 Every name, text, rule, output line and test is in `design.md`: D-1 the measures, D-2 the runner,
 D-3 the stage text, D-4 the content rule, D-5 the fixtures, D-6 the splits, D-7 the texts and
-records, D-8 the hub links, D-9 the tests and the pinned rules, D-10 the proofs. The implementer
+records, D-8 the hub links, D-9 the tests and the pinned rules, D-10 the proofs, D-11 the waits the load cannot run out. The
+implementer
 copies them and makes no design choice; a measure that asks for a choice the design does not make
 stops the task and goes to the coordinator.
 
@@ -31,12 +32,12 @@ average under 4 and the free disk checked, as D-1 says.
 
 | Id | Slug | Tasks |
 |---|---|---|
-| AC-1 | `unit-tests-stage-selective` | 1.4, 1.6, 1.7 |
-| AC-2 | `whole-suite-five-minutes` | 1.1, 2.2, 2.3, 2.4, 2.7, 3.8 |
+| AC-1 | `unit-tests-stage-selective` | 1.4, 1.6, 1.8 |
+| AC-2 | `whole-suite-five-minutes` | 1.1, 1.7, 2.2, 2.3, 2.4, 2.7, 3.8 |
 | AC-3 | `own-gate-two-minutes` | 1.2, 2.6, 3.7 |
-| AC-4 | `runner-limits-and-waits` | 1.2, 1.6, 1.7 |
+| AC-4 | `runner-limits-and-waits` | 1.2, 1.6, 1.7 (the search lives in `proof/fixed-waits.txt`; `evidence.md`'s AC-4 row cites it), 1.8 |
 | AC-5 | `slow-files-split` | 1.1, 2.1, 2.3, 2.5, 2.7, 3.8 |
-| AC-6 | `leftover-items-closed` | 1.3, 1.5, 1.6, 1.7 |
+| AC-6 | `leftover-items-closed` | 1.3, 1.5, 1.6, 1.8 |
 | AC-7 | `docs-state-the-rule` | 1.6, 2.7, 3.8 |
 | AC-8 | `map-narrowed` | 3.1, 3.2, 3.3, 3.4, 3.5 (the before and after selections live in `proof/before-selection.txt` and `proof/after-selection.txt`; `evidence.md`'s AC-8 row cites both files) |
 
@@ -112,7 +113,27 @@ average under 4 and the free disk checked, as D-1 says.
   records' titles, the three `Amended by` lines, the `openspec/config.yaml` entries, the
   `docs/openspec-flow.md` citation and the code comments that cite a record (the header of
   `scripts/test-suite.mjs`, the content rule's comment in `deliver-check.mjs`), and no numbered form.
-- [ ] 1.7 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1,
+- [ ] 1.7 The waits the load cannot run out (D-11, coordinator decision 5, AC-4, AC-2). First run
+  the three searches of D-11 over `plugins/**/*.test.mjs`, `plugins/**/*-fixtures.mjs` and
+  `scripts/`, and commit `openspec/changes/fast-suite/proof/fixed-waits.txt`: the searches verbatim,
+  the head sha, then one row per hit (`<file>:<line>`, the wait as written, its class W1 to W4 of
+  D-11, what this task does with it). In `plugins/openspec/hooks/conduct-check.test.mjs`, add the
+  constant `FLIP_CAP` beside `watchEnv` and pass it, in place of `watch: 0.05`, in the flip half of
+  the two W1 tests of D-11's table (`conduct: --watch returns when a per-call fixture flips the
+  checks, and at the cap with watch.timedOut` and `conduct: --change <id> --watch returns the
+  recomputed single row when the checks flip (AC-2)`); the first test's `res.watch.minutes`
+  assertion compares with `FLIP_CAP`. Every other line of both tests stays as it is: their names,
+  the `waitingOnChecks(3)` fixture, the timeout halves at `watch: 0.01` and the first test's
+  `Date.now() - started < 20000` bound. A W1 hit that D-11's table lacks gets the same edit in the
+  same commit, and its row in `proof/fixed-waits.txt` names it; a hit of W2 to W4 is listed and
+  left as it is. The commit message names each edited test's invariant, layer and suite from
+  D-11's table (CLAUDE.md). Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^conduct: (--watch|--change <id> --watch)" plugins/openspec/hooks/conduct-check.test.mjs`
+  passes; `git diff cd0bdb02 -- plugins/openspec/hooks/conduct-check.test.mjs | grep -E "^[-+]test\("`
+  prints nothing; `grep -c "^test(" plugins/openspec/hooks/conduct-check.test.mjs` prints `124`,
+  the count on `cd0bdb02`; `proof/fixed-waits.txt` has a row for each hit of the three searches;
+  `python3 scripts/check.py` passes.
+- [ ] 1.8 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1,
   AC-4, AC-6).
 
 ## 2. Cheaper fixtures, splits and the measured figures (phase 2)

@@ -42,6 +42,12 @@ lines as they were.
   `flow-check.mjs`, `train-loop.mjs` and `conduct-check.mjs` keep only the test files that import
   or run the script. A test file that reaches the script only through another product module is
   dropped, and the train's whole-suite run is the backstop for it.
+- **Waits the load cannot run out** (AC-4, AC-2, coordinator decision 5). The two `--watch` tests
+  of `plugins/openspec/hooks/conduct-check.test.mjs` whose 3 s cap ran out under load (gate 1.7 of
+  the first plan, now 1.8) get a one-minute ceiling and still return as soon as the fixture's flip
+  is read; only their wait changes. The suite is searched for other fixed waits of the same kind
+  and every hit is listed in `proof/fixed-waits.txt`; those that share the helper are fixed the
+  same way (`design.md` D-11).
 - **The documents state the rule and the figures** (AC-7). `CLAUDE.md`, `CONTRIBUTING.md` and
   `docs/openspec-flow.md` state the gate rule, the runner's pace and the measured figures. The two
   records of `decisions.md` amend ADR 0025, ADR 0026 and ADR 0036.
@@ -51,7 +57,9 @@ lines as they were.
 Non-goals: everything under "Out of scope" in `requirements.md`, and declaring
 `devkit.tests.unit` here. Also out: other map keys beyond the six hubs, the CI runner's speed, and
 any change to what a test asserts, apart from the tests that pin a rule this change replaces (the
-stated figure, coordinator decision 4, and the staleness rule, `design.md` D-4).
+stated figure, coordinator decision 4, and the staleness rule, `design.md` D-4). The watch tests of
+D-11 keep their assertions; the one `minutes` literal follows the cap the call passes. The timing
+bounds and other timers the search lists are kept.
 
 ## Acceptance criteria
 
@@ -67,7 +75,8 @@ Copied from `requirements.md`, with their ids.
 - AC-8 `map-narrowed`: `scripts/test-map.json` links each hook script under `plugins/openspec/hooks/` only to the test files that exercise it (by what the test files import or run), so a change on `change-loop.mjs`, `deliver-check.mjs`, `guard.mjs`, `flow-check.mjs`, `train-loop.mjs` or `conduct-check.mjs` no longer selects most of the suite; the selection for each of those six scripts is printed in `evidence.md` before and after, and the train's whole-suite run stays the backstop for what the map misses. This builds on `test-map-hub-links` (which narrows the hub-module links for `deliver-check.mjs`) and starts after it is archived.
 
 "The nine files" of AC-5 are the nine of `requirements.md`'s first assumption. The 3 minutes are
-read from the per-file summary of the AC-2 run (`design.md` D-1). AC-8's selections "printed in
+read from the per-file summary of the AC-2 run (`design.md` D-1). AC-4's search for fixed waits (task 1.7) is committed as
+`proof/fixed-waits.txt`, which `evidence.md`'s AC-4 row cites. AC-8's selections "printed in
 `evidence.md`" are committed as `proof/before-selection.txt` and `proof/after-selection.txt`
 (tasks 3.2 and 3.5), and `evidence.md`'s AC-8 row cites both files, as CLAUDE.md allows for a
 row's summary. AC-2's "same sorted test names"
@@ -104,7 +113,8 @@ The D-numbers are the decisions of `design.md`.
 - `scripts/test-suite.mjs`, `scripts/test-map.json`: the runner's pace (D-2), the split files'
   entries (D-6) and the six hub keys (D-8).
 - `plugins/openspec/hooks/`: `deliver-check.mjs` (D-4); `test-fixtures.mjs` and the test files that
-  split (D-5, D-6); the tests that pin the replaced rules (D-9).
+  split (D-5, D-6); the tests that pin the replaced rules (D-9); the watch waits of
+  `conduct-check.test.mjs` (D-11).
 - `plugins/openspec/schemas/` and `openspec/schemas/` (`devkit`, `devkit-lite`), and
   `plugins/core/agents/test-runner.md` with its generated copies (D-3).
 - Documents: `CLAUDE.md`, `CONTRIBUTING.md`, `docs/openspec-flow.md`, `docs/roles.md`,

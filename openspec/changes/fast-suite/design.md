@@ -403,6 +403,9 @@ table lacks before it edits one.
 | `setup AC-2 records` (`guard.test.mjs:2142`) | ADR 0026's header and its list entry | the records | guard | unchanged; D-7 edits neither the 0031 line nor the 0026 entry |
 | `test-map-hub-links AC-1 AC-2 AC-3 AC-4 ...` (`test-suite.test.mjs`, T-3 of that change) | the hub links it dropped stay dropped | map data | test-suite | unchanged; D-8 drops more and keeps `change-loop.test.mjs` and `deliver-check.test.mjs` |
 
+The two `conduct-check` watch tests whose wait D-11 changes have their invariant, layer and suite in
+D-11's table.
+
 For AC-2's name comparison, the "added" column is T-1 to T-16, T-8's new first-half name and every
 renamed-by-split file's tests (none: a split renames no test); the "removed" column is the one
 replaced `own-files AC-1 rule: ... unless they touch an own file`.
@@ -425,6 +428,83 @@ All under `openspec/changes/fast-suite/proof/`, each with the command and the sh
 - `before-selection.txt` (3.2) and `after-selection.txt` (3.5): the six selections of AC-8;
   `evidence.md`'s AC-8 row cites both files rather than copying them.
 - `hub-coverage.txt` and `hub-classes.txt` (3.3): D-8.
+- `fixed-waits.txt` (1.7): D-11's search, one row per hit with its class; `evidence.md`'s AC-4 row
+  cites it.
+
+### D-11 Waits the load cannot run out (AC-4, AC-2, coordinator decision 5)
+
+**The failure.** Gate 1.7 (now 1.8) of the first phase ran red only on
+`conduct: --watch returns when a per-call fixture flips the checks, and at the cap with watch.timedOut`
+(`plugins/openspec/hooks/conduct-check.test.mjs:1049`). Its flip half passes `watch: 0.05` (3 s)
+to `conductState`, whose deadline is wall clock (`conduct-check.mjs:792`, `Date.now() + watch *
+60000`). The fixture `waitingOnChecks(3)` turns the checks green at the third `pr-checks` call: the
+first `compute` makes call 1 and the watch's polls make calls 2 and 3 (`DEVKIT_POLL_SECONDS` is
+`0`), so the watch returns after two `evaluate` runs. Under a load of about 40 on 14 cores two
+`evaluate` runs (each spawning `git` and the fake `gh`) took more than 3 s, the deadline passed
+first and `timedOut` read `true`.
+
+**The edit.** Only the wait changes. In `conduct-check.test.mjs`, a constant beside `watchEnv`:
+`const FLIP_CAP = 1; // minutes: a ceiling for a watch that returns at the flip, not a time it takes`.
+The flip half of each W1 test below passes `watch: FLIP_CAP` instead of `watch: 0.05`, and the
+first test's `assert.equal(res.watch.minutes, 0.05)` becomes `assert.equal(res.watch.minutes,
+FLIP_CAP)`: the invariant it reads (the report carries the cap it was given) is the same, and its
+literal follows the cap the call passes. The watch still returns as soon as the flip is read, so on
+an idle machine the test takes the same time as before; the ceiling is reached only by a broken
+watch, which then fails the test at one minute with `timedOut` `true`. One minute is twenty times
+the cap that ran out, and it is the ceiling the suite's other flip-and-return watches already use
+(`--watch=1` in `deliver-check-cli.test.mjs` and `deliver-check-archive.test.mjs`). Nothing else
+changes: the test names, the fixture and its flip call, the timeout halves at `watch: 0.01` (a cap
+the test expects to reach, so a load can only reach it sooner) and the first test's
+`Date.now() - started < 20000` bound (an assertion, which decision 5 leaves as it is). No test is
+added, renamed or removed; `scripts/test-map.json` is unchanged (no file is added or moved).
+
+| Test (file) | Invariant | Layer | Suite | What happens |
+|---|---|---|---|---|
+| `conduct: --watch returns when a per-call fixture flips the checks, and at the cap with watch.timedOut` (`conduct-check.test.mjs:1049`) | `--watch` returns the recomputed round as soon as a waited-on change moves, and at the cap with `watch.timedOut` | the watch loop of `conductState` (`conduct-check.mjs:787`) | conduct-check | flip half: `watch: FLIP_CAP`, the `minutes` assertion compares with `FLIP_CAP`; name, fixture, timeout half and its bound kept |
+| `conduct: --change <id> --watch returns the recomputed single row when the checks flip (AC-2)` (`conduct-check.test.mjs:1320`) | in single-change mode the watch returns the recomputed single row when the checks flip | the watch loop of `conductState`, `change` mode | conduct-check | flip half: `watch: FLIP_CAP` (same helper `waitingOnChecks(3)`, same `watch: 0.05`); name, fixture and timeout half kept |
+
+**The search** (task 1.7), over `plugins/**/*.test.mjs`, `plugins/**/*-fixtures.mjs` and the files
+under `scripts/`, each command copied verbatim into `proof/fixed-waits.txt`:
+
+1. The watch caps and poll intervals:
+   `grep -rnE "watch: ?[0-9.]+|--watch=[0-9.]+|DEVKIT_POLL_SECONDS" plugins scripts --include='*.test.mjs' --include='*-fixtures.mjs'`.
+2. The timing bounds in assertions:
+   `grep -rnE "Date\.now\(\) ?- ?[A-Za-z_]+ ?<|took ?< ?[0-9]" plugins scripts --include='*.test.mjs' --include='*-fixtures.mjs'`.
+3. The fixed timers and cut-offs:
+   `grep -rnE "setTimeout\([^;]*, ?[0-9_]{3,}\)|timeoutMs: ?[0-9]|sleep: ?[0-9]" plugins scripts --include='*.test.mjs' --include='*-fixtures.mjs'`.
+
+Each hit gets one class:
+
+- **W1**: a wait with a cap under one minute that the test expects not to reach (it asserts
+  `timedOut` `false`, or the state the wait was for). The kind that failed. Fixed in task 1.7 with
+  `FLIP_CAP` when it shares the helper or the pattern (a `conductState` or `--watch` call whose
+  fixture flips at a call count); the two rows above are the ones known when this plan was revised.
+- **W2**: a cap the test expects to reach (`timedOut` `true`, a child killed at its guard, a `gh`
+  call cut at its timeout). The load only reaches it sooner; listed and kept.
+- **W3**: a timing bound inside an assertion (`Date.now() - started < N`, `took < N`). An assertion,
+  kept (decision 5); the row states its margin, the bound divided by the cap it follows.
+- **W4**: any other fixed timer: a sleep before a step, a guard whose end fails the test, a poll
+  interval with an injected `sleep`. Listed and kept; a W4 row whose expiry fails the test on a slow
+  machine is marked `load-sensitive`, and the conductor reports those rows to the coordinator after
+  the task, since decision 5 fixes only the waits that share the failing helper.
+
+Found while this plan was revised (the task's file is the record and replaces this list): W1 the two
+rows above; W2 and W3 the `--watch=0.02` and `--watch=0.025` cap tests of
+`deliver-check-cli.test.mjs` (`:51`, `:111`, `:362`, `:433`) with their 9 to 20 s bounds (`:52`,
+`:112`, `:363`, `:434`), the `watch: 0.01` halves of `conduct-check.test.mjs` with the bound at
+`:1059`, the cut-offs bounded at `deliver-check-cli.test.mjs:93`,
+`deliver-check-archive.test.mjs:237` and `change-loop.test.mjs:2568`, and the bounds of
+`status-line.test.mjs:450`, `:517` and `:932` and `test-suite.test.mjs:428`; W4 the timers of
+`change-loop.test.mjs:1480`, `change-loop-remote.test.mjs:631`,
+`change-loop-remote-state.test.mjs:321` (a 4 s guard whose end fails the test),
+`roadmap-loop-followups.test.mjs:180`, `roadmap-loop-upfront.test.mjs:35` and `:1178`, and the
+injected sleep of `delivery-train-after.test.mjs:121`.
+
+**Alternatives rejected.** A fixture that signals the state change: the deadline is wall clock, so
+no fixture signal stops it from passing first under load. A clock injected into `conductState`:
+it changes product code for a test's sake, beyond "only its waiting changes". A larger
+`DEVKIT_POLL_SECONDS`: it lengthens every poll and makes the cap easier to reach, not harder. Editing
+the W3 bounds or the W4 timers here: they are assertions or other helpers, outside decision 5.
 
 ## Risks / Trade-offs
 
@@ -446,8 +526,16 @@ All under `openspec/changes/fast-suite/proof/`, each with the command and the sh
   selective gate after the merge runs the file's mapped tests, and the train's whole suite is the
   backstop.
 - [`git merge-tree --write-tree` missing on an old git] → reads as touched (fail safe).
-- [The suite flakes under load] (`--watch` tests of `conduct-check` and `deliver-check-cli`) → a
-  whole run starts under a load of 4; a lone failure is re-run alone (`CONTRIBUTING.md:42`).
+- [The suite flakes under load] → the two `conduct-check` watches that returned under a 3 s cap
+  get a one-minute ceiling (D-11, task 1.7); the `deliver-check-cli` cap tests expect their cap to
+  be reached, so only their timing bounds can trip, and those are listed in `proof/fixed-waits.txt`
+  and kept. A whole run starts under a load of 4, and a lone failure is re-run alone
+  (`CONTRIBUTING.md:42`).
+- [`FLIP_CAP` still runs out] (two `evaluate` runs taking a minute under an extreme load) → the
+  test then fails at one minute naming `timedOut`, the same failure as before but twenty times
+  further off; the conductor reports it to the coordinator rather than raising the ceiling again.
+- [The search finds a `load-sensitive` W4 timer] → listed, not changed here (decision 5 covers the
+  failing helper); the conductor reports the rows to the coordinator after task 1.7.
 
 ## Migration Plan
 
@@ -458,7 +546,7 @@ old rule needs no data.
 ## Implementation plan
 
 Order: baseline (the measures the later phases compare with) → runner → stage text → content rule
-→ fixtures → splits → documents and figures → hub links → final measures.
+→ the waits of D-11 → fixtures → splits → documents and figures → hub links → final measures.
 
 **Per surface.** Repository tooling: `scripts/test-suite.mjs` (D-2), `scripts/test-map.json`
 (D-6, D-8). devkit-openspec: `plugins/openspec/hooks/deliver-check.mjs` (D-4),
@@ -477,13 +565,14 @@ Documents and records (D-7). No frontend, worker or CI surface.
   `docs/coordination-design.md` (row 9 of the stage table, D-3), `CLAUDE.md`, `CONTRIBUTING.md`, `docs/openspec-flow.md`, `openspec/config.yaml`,
   `openspec/roadmap.md`, the headers of ADR 0025, 0026 and 0036; the tests of D-9
   (`test-suite.test.mjs`, `deliver-check.test.mjs`, `deliver-check-cli.test.mjs`,
-  `flow-check.test.mjs`, `delivery-train-after.test.mjs`, `change-loop-compozy.test.mjs`); possibly
+  `flow-check.test.mjs`, `delivery-train-after.test.mjs`, `change-loop-compozy.test.mjs`);
+  `plugins/openspec/hooks/conduct-check.test.mjs` (the waits of D-11, task 1.7); possibly
   `plugins/openspec/hooks/deliver-check-fixtures.mjs` for the hand-resolved merge helper.
 - Create: the split parts and fixtures modules of D-6 (named in `proof/levers.txt`), and the proof
   files of D-10.
 - Delete: each split file, replaced by its parts.
 
-**Estimate.** Optimistic 22 h, likely 34 h, pessimistic 52 h (about a third is wall clock: four
+**Estimate.** Optimistic 23 h, likely 35.5 h, pessimistic 54 h (about a third is wall clock: four
 whole runs, the profile, a coverage run and two gate pairs).
 
 | Component | Hours | Type | Risk |
@@ -493,6 +582,7 @@ whole runs, the profile, a coverage run and two gate pairs).
 | Stage text, generators, T-16 (1.4) | 2 | Core | LOW |
 | Content rule and T-6 to T-14, pinned tests (1.3, 1.5) | 8 | Core | HIGH |
 | Phase-1 docs and records (1.6) | 1.5 | Documentation | LOW |
+| The waits of D-11: the search, `proof/fixed-waits.txt`, `FLIP_CAP` (1.7) | 1.5 | Testing | LOW |
 | Profile (2.1) | 2 | Testing | MEDIUM |
 | Fake `gh` fast path (2.2) | 5 | Core | HIGH |
 | Re-measure and lever choice (2.3), template repo if chosen (2.4) | 3 | Core | MEDIUM |
@@ -506,7 +596,8 @@ whole runs, the profile, a coverage run and two gate pairs).
 (MEDIUM × HIGH); AC-3 not met (HIGH × HIGH); bash `gh` drift (LOW × MEDIUM); a sibling merges a
 map or fixture edit first (MEDIUM × MEDIUM: the merge of the base re-applies D-6 and D-8 and the
 proofs are made again, CLAUDE.md's rule on a base merge that supersedes the plan); a flaky whole
-run (MEDIUM × LOW). Each has its mitigation above.
+run (MEDIUM × LOW); `FLIP_CAP` still running out (LOW × MEDIUM); a `load-sensitive` W4 timer
+(MEDIUM × LOW). Each has its mitigation above.
 
 **Assumptions.**
 
@@ -528,4 +619,4 @@ records of `decisions.md`.
 
 None that changes the specs, the approach or the tasks. The three stop points (task 2.3 for 300 s,
 task 2.6 for AC-3, task 3.5 for D-8's exit check) report measures to the coordinator; they decide nothing in
-advance.
+advance. Task 1.7 reports its `load-sensitive` W4 rows, if any, the same way.
