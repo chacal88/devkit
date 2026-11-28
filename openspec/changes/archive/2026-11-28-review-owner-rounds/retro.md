@@ -27,8 +27,8 @@
 Say in the working rules that text quoted from the owner in a repository file sits inside a backtick span, so a plan states it before readiness.
 - before: - Conversation with the owner in Brazilian Portuguese; every file in this repository in English (`scripts/check.py` refuses Portuguese prose in Markdown).
 + after: - Conversation with the owner in Brazilian Portuguese; every file in this repository in English (`scripts/check.py` refuses Portuguese prose in Markdown). Words quoted from the owner, in a file or in an output a tool writes into one, sit inside a backtick span, and a plan that writes them says so before readiness.
-- Answer: approved
-Answered by the coordinator's session on the owner's delegation of 2026-11-28 (`Você tem que responder`).
+- Answer: rejected
+The coordinator does not change CLAUDE.md under the delegation; the lesson is kept as a memory and listed for the owner at the end of the round.
 
 ### `openspec/roadmap.md` (bug-class)
 A follow-up line for the review's nits of this change.
