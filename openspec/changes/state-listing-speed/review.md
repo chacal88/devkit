@@ -1,4 +1,4 @@
-<!-- devkit-stage review result=passed attempt=2 commit=bf3ac7187ecbf45d038e79c94dd4f04b1cbb8a15 -->
+<!-- devkit-stage review result=passed attempt=1 commit=48eb3e3502f1b9e07edbdccf5fa03e855b5c51a3 -->
 # Review: state-listing-speed, round 1
 
 Path: agents · range `origin/main...HEAD` · structural: PASS
@@ -41,6 +41,29 @@ None.
 
 ## Notes
 None.
+
+## Next
+Ready to ship.
+
+# Review: state-listing-speed, round 1
+
+Path: agents · range `bf3ac7187ecbf45d038e79c94dd4f04b1cbb8a15..48eb3e3502f1b9e07edbdccf5fa03e855b5c51a3` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 48eb3e3 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 48eb3e3 |
+
+Consensus: PASS (round 1/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Re-review after train 24 left the PR red: the whole suite failed test-tmp.test.mjs AC-3 on a raw mkdtempSync in change-state-listing.test.mjs; fixed in ccdfdf55. Starts at round 1: the reviews went stale, no reject-and-fix cycle.
 
 ## Next
 Ready to ship.
