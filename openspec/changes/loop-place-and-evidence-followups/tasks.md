@@ -93,7 +93,7 @@ writes it at the merge.
 
 ## 4. Validation: the last merge, the real run and the head (phase 4)
 
-- [ ] 4.1 Conductor: the last merge of the base before the evidence and the review. Ask the coordinator first
+- [x] 4.1 Conductor: the last merge of the base before the evidence and the review. Ask the coordinator first
   whether sibling merges to `main` should pause. Then run `git fetch origin` and merge `origin/main`. Do the D-12
   check again for any sibling that merged since 1.1, and when a merge supersedes a claim of the plan, edit
   `proposal.md` and `tasks.md` in the same commit. Run each test file the merge touched alone. Check:
