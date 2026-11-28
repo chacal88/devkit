@@ -54,7 +54,7 @@
     {
       "name": "devkit-compozy",
       "source": "./plugins/compozy",
-      "description": "Ships the CompozyOS driver of the devkit flow: one agent per devkit role and three loops (a change, its review round and a roadmap), installed into a project by `/devkit setup`.",
+      "description": "Ships the CompozyOS driver of the devkit flow: one agent per devkit role and four loops (a change, its review round, a roadmap and the delivery train), installed into a project by `/devkit setup`.",
       "version": "0.6.2",
       "category": "development"
     }

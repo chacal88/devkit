@@ -5,7 +5,7 @@
 //   node install-kit.mjs <project-root> [--set __NAME__=value]... [--accept <path>,...] [--json]
 //
 // The files are `config.toml`, `README.md`, every agent under `../templates/agents/` (one folder per
-// role, listed at run time), the three loops and `bin/devkit-kit`, each rendered from `../templates/`
+// role, listed at run time), the four loops and `bin/devkit-kit`, each rendered from `../templates/`
 // with the placeholders of `templates/substitutions.json` (the agents and `bin/devkit-kit` are written
 // verbatim). The manifest `.compozy/kit-manifest.json` records the inputs used and the sha256 of every
 // file written (or already equal to its rendering). A file is, in order: absent (`create`), equal to its
@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = join(here, '..', 'templates');
 const PACK_JSON = join(here, '..', '..', '.claude-plugin', 'plugin.json');
-const LOOPS = ['devkit-change', 'devkit-review', 'devkit-roadmap'];
+const LOOPS = ['devkit-change', 'devkit-review', 'devkit-roadmap', 'devkit-train'];
 
 // Path under `.compozy/` and under `templates/` are the same for every kit file. The agents are the
 // folders of templates/agents, sorted.

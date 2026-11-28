@@ -63,10 +63,10 @@ graph:
         output_schema:
           type: object
           additionalProperties: false
-          required: [version, kind, change, root, stage, stage_title, agent, step, brief, progress_key, question, reply]
+          required: [version, kind, change, root, stage, stage_title, agent, step, brief, progress_key, question, reply, model, helpers]
           properties:
             version: { type: number }
-            kind: { type: string, enum: [agent, coordinator, review, gate, command, open, grill, mockup, approval, retro-answers, owner, github, blocked, archived] }
+            kind: { type: string, enum: [agent, coordinator, review, gate, command, open, grill, mockup, approval, retro-answers, owner, github, blocked, archived, boarded] }
             change: { type: string }
             root: { type: string }
             stage: { type: string }
@@ -77,6 +77,8 @@ graph:
             progress_key: { type: string }
             question: { type: string }
             reply: { type: string }
+            model: { type: string }
+            helpers: { type: array, items: { type: string } }
       retry:
         max_attempts: 2
       timeout: 15m
@@ -119,6 +121,8 @@ graph:
           to: ask_blocked
         - when: 'nodes.read.output.kind == "github"'
           to: wait_github
+        - when: 'nodes.read.output.kind == "boarded"'
+          to: end_boarded
       default: turn_end
 
     # A role: the agent the view names, in the checkout the view names, with the brief the checker built. An
@@ -133,6 +137,7 @@ graph:
           directory: "{{ .nodes.read.output.root }}"
         prompt: |
           {{ .nodes.read.output.brief }}
+          {{ if .nodes.read.output.model }}Model: {{ .nodes.read.output.model }}{{ end }}
 
           Write to the person in {{ if eq .inputs.lang "en" }}English{{ else }}Brazilian Portuguese{{ end }}.
           {{ if .inputs.request }}
@@ -159,9 +164,79 @@ graph:
       class: control
       kind: route
       routes:
+        - when: 'nodes.read.output.kind == "agent"'
+          to: record_outcome
+        - when: 'nodes.read.output.kind == "grill" && nodes.run_role.output.question != "" && "requirements-triage" in nodes.read.output.helpers'
+          to: run_triage
         - when: 'nodes.read.output.kind == "grill" && nodes.run_role.output.question != ""'
           to: ask_grill
       default: turn_end
+
+    # The outcome of a stage: the seat's own word is recorded, so the checker can retry a failed Haiku or Sonnet stage one model up.
+    - id: record_outcome
+      class: control
+      kind: gate
+      criteria:
+        - id: outcome_recorded
+          type: command
+          check: ".compozy/bin/devkit-kit change-loop record-outcome --change {{ .inputs.change_id | shellQuote }} --outcome {{ .nodes.run_role.output.outcome | shellQuote }} --lang {{ .inputs.lang | shellQuote }}"
+          expect: exit_zero
+      on_result:
+        fail: next_generation
+
+    # The triage of the grill: the triage agent answers the question from what is written, or passes it on to the owner. An error
+    #    of the agent asks the owner the question as it is.
+    - id: run_triage
+      class: action
+      kind: run-agent
+      params:
+        agent: requirements-triage
+        environment:
+          mode: directory
+          directory: "{{ .nodes.read.output.root }}"
+        prompt: |
+          Change {{ .inputs.change_id }} (devkit-change run), stage requirements: triage of the grill
+          {{ if .inputs.request }}
+          The request the owner typed:
+
+          {{ .inputs.request }}
+          {{ end }}
+          1. {{ .nodes.run_role.output.question }}
+
+          Report verdict answered, with the answer and its source as path[:line], or owner, with why nothing written settles it.
+        output_schema:
+          type: object
+          additionalProperties: false
+          required: [verdict, answer, source, summary]
+          properties:
+            verdict: { type: string, enum: [answered, owner] }
+            answer: { type: string }
+            source: { type: string }
+            summary: { type: string }
+      retry:
+        max_attempts: 1
+      timeout: 30m
+      on_error:
+        route: ask_grill_untriaged
+
+    - id: triage_route
+      class: control
+      kind: route
+      routes:
+        - when: 'nodes.run_triage.output.verdict == "answered" && nodes.run_triage.output.source != ""'
+          to: record_triage
+      default: ask_grill_triaged
+
+    - id: record_triage
+      class: control
+      kind: gate
+      criteria:
+        - id: triage_recorded
+          type: command
+          check: ".compozy/bin/devkit-kit change-loop record-answer --change {{ .inputs.change_id | shellQuote }} --gate grill --question {{ .nodes.run_role.output.question | shellQuote }} --answer {{ .nodes.run_triage.output.answer | shellQuote }} --source {{ .nodes.run_triage.output.source | shellQuote }} --lang {{ .inputs.lang | shellQuote }}"
+          expect: exit_zero
+      on_result:
+        fail: next_generation
 
     # The grill: the owner answers in CompozyOS, and the answer is recorded before the turn ends.
     - id: ask_grill
@@ -183,6 +258,54 @@ graph:
         - id: grill_recorded
           type: command
           check: ".compozy/bin/devkit-kit change-loop record-answer --change {{ .inputs.change_id | shellQuote }} --gate grill --question {{ .nodes.run_role.output.question | shellQuote }} --answer {{ .nodes.ask_grill.output.answer | shellQuote }} --lang {{ .inputs.lang | shellQuote }}"
+          expect: exit_zero
+      on_result:
+        fail: next_generation
+
+    # The grill question the triage passed on, and the one asked when the triage agent errored: the same question and record, one pair per
+    #    source (an ask has one predecessor).
+    - id: ask_grill_triaged
+      class: control
+      kind: ask
+      params:
+        prompt: "{{ .nodes.run_role.output.question }}"
+        expect:
+          type: object
+          additionalProperties: false
+          required: [answer]
+          properties:
+            answer: { type: string }
+
+    - id: record_grill_triaged
+      class: control
+      kind: gate
+      criteria:
+        - id: grill_recorded
+          type: command
+          check: ".compozy/bin/devkit-kit change-loop record-answer --change {{ .inputs.change_id | shellQuote }} --gate grill --question {{ .nodes.run_role.output.question | shellQuote }} --answer {{ .nodes.ask_grill_triaged.output.answer | shellQuote }} --lang {{ .inputs.lang | shellQuote }}"
+          expect: exit_zero
+      on_result:
+        fail: next_generation
+
+    - id: ask_grill_untriaged
+      class: control
+      kind: ask
+      params:
+        prompt: "{{ .nodes.run_role.output.question }}"
+        expect:
+          type: object
+          additionalProperties: false
+          required: [answer]
+          properties:
+            answer: { type: string }
+
+    - id: record_grill_untriaged
+      class: control
+      kind: gate
+      criteria:
+        - id: grill_recorded
+          type: command
+          check: ".compozy/bin/devkit-kit change-loop record-answer --change {{ .inputs.change_id | shellQuote }} --gate grill --question {{ .nodes.run_role.output.question | shellQuote }} --answer {{ .nodes.ask_grill_untriaged.output.answer | shellQuote }} --lang {{ .inputs.lang | shellQuote }}"
           expect: exit_zero
       on_result:
         fail: next_generation
@@ -546,6 +669,19 @@ graph:
       params:
         for: 5m
 
+    # The change is on the delivery train: the run ends here, not done (the train carries it to the merge), with the reply printed.
+    #    A gate that always fails, with `halt`, as the owner's stop is; no request is opened.
+    - id: end_boarded
+      class: control
+      kind: gate
+      criteria:
+        - id: boarded
+          type: command
+          check: "printf '%s\n' {{ .nodes.read.output.question | shellQuote }}; exit 1"
+          expect: exit_zero
+      on_result:
+        fail: halt
+
     # The end of a turn: the target of the routes' defaults and of every step that is done.
     - id: turn_end
       class: action
@@ -569,13 +705,26 @@ graph:
     - { from: by_kind, to: ask_owner }
     - { from: by_kind, to: ask_blocked }
     - { from: by_kind, to: wait_github }
+    - { from: by_kind, to: end_boarded }
     - { from: by_kind, to: turn_end }
     - { from: run_role, to: after_role }
     - { from: run_role, to: ask_role_red }
+    - { from: after_role, to: record_outcome }
+    - { from: after_role, to: run_triage }
     - { from: after_role, to: ask_grill }
     - { from: after_role, to: turn_end }
+    - { from: record_outcome, to: turn_end }
+    - { from: run_triage, to: triage_route }
+    - { from: run_triage, to: ask_grill_untriaged }
+    - { from: triage_route, to: record_triage }
+    - { from: triage_route, to: ask_grill_triaged }
+    - { from: record_triage, to: turn_end }
     - { from: ask_grill, to: record_grill }
     - { from: record_grill, to: turn_end }
+    - { from: ask_grill_triaged, to: record_grill_triaged }
+    - { from: record_grill_triaged, to: turn_end }
+    - { from: ask_grill_untriaged, to: record_grill_untriaged }
+    - { from: record_grill_untriaged, to: turn_end }
     - { from: ask_mockup, to: record_mockup }
     - { from: record_mockup, to: turn_end }
     - { from: ask_approval, to: approval_route }

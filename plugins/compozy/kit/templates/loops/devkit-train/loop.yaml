@@ -1,0 +1,204 @@
+# Carry the boarded changes through the delivery train, one step at a time, run by CompozyOS.
+#
+# The devkit decides, this loop only runs. Every generation is one turn: `read` asks the devkit checker what the train does next
+# (`compozy-driver train-view`, which asks the train checker), `confirm` has the checker agree with what was read, and `by_kind` runs
+# that one step: a command the checker named (the departure of the next boarded change), a wait on GitHub, or a question to the owner.
+# The step runs with no agent, through `compozy-driver train-step`; no other node runs a step. Nothing here starts a run by itself: the
+# run starts when the owner types `/devkit train`, and it ends when the train has nothing left to carry.
+#
+# Every devkit checker this file calls goes through .compozy/bin/devkit-kit, never through a path that exists in only one repository,
+# and every runtime value inside a command is passed through shellQuote.
+apiVersion: compozy.loop/v1
+kind: Loop
+meta:
+  name: devkit-train
+  description: Carry the boarded changes through the delivery train with the devkit, one step at a time. The train checker names each step, CompozyOS runs it and asks you at the owner's gates.
+  catalog:
+    use_when: "Changes finished their review and boarded the delivery train, and the train should depart them one by one, with Claude Code closed."
+    keywords: [devkit, train, delivery, merge]
+    category: Engineering
+
+concurrency: allow
+
+inputs:
+  lang:
+    type: string
+    enum: [en, pt-BR]
+    default: pt-BR
+    description: The language the person is addressed in.
+
+contract:
+  goal: "Carry the boarded changes through the delivery train."
+  definition_of_done: >
+    The train checker reports nothing left to carry: every boarded change was departed and merged.
+  iteration_cap: 0
+  no_progress: { window: 0 }
+  stop_when: 'nodes.read.output.kind == "done" && nodes.confirm.status == "succeeded"'
+
+graph:
+  nodes:
+    # Read: the train's view, as one JSON object. The coordinator runs the one command and returns what it prints, unchanged.
+    - id: read
+      class: action
+      kind: run-agent
+      params:
+        agent: change-coordinator
+        prompt: |
+          Read only: run this one command and return the JSON object it prints as your result, unchanged. Hand nothing on and do nothing else.
+
+          .compozy/bin/devkit-kit compozy-driver train-view --lang {{ .inputs.lang }}
+        output_schema:
+          type: object
+          additionalProperties: false
+          required: [version, kind, step, progress_key, reply]
+          properties:
+            version: { type: number }
+            kind: { type: string, enum: [step, github, owner, blocked, done] }
+            step: { type: string }
+            progress_key: { type: string }
+            reply: { type: string }
+      retry:
+        max_attempts: 2
+      timeout: 15m
+
+    # Confirm: the checker recomputes the view and agrees only when every field is the one read. A view that moved meanwhile starts
+    #    the next turn, which reads again.
+    - id: confirm
+      class: control
+      kind: gate
+      criteria:
+        - id: view_confirmed
+          type: command
+          check: ".compozy/bin/devkit-kit compozy-driver train-confirm --lang {{ .inputs.lang | shellQuote }} --view {{ toJson .nodes.read.output | shellQuote }}"
+          expect: exit_zero
+      on_result:
+        fail: next_generation
+
+    # By kind: one step per turn. `done`, and anything the routes do not name, ends the turn.
+    - id: by_kind
+      class: control
+      kind: route
+      routes:
+        - when: 'nodes.read.output.kind == "step"'
+          to: run_step
+        - when: 'nodes.read.output.kind == "github"'
+          to: wait_github
+        - when: 'nodes.read.output.kind == "owner"'
+          to: ask_owner
+        - when: 'nodes.read.output.kind == "blocked"'
+          to: ask_blocked
+      default: turn_end
+
+    # The step the checker named: the command runs as given, with no agent. The departure runs the whole suite, so it may take hours.
+    - id: run_step
+      class: control
+      kind: gate
+      criteria:
+        - id: step_ran
+          type: command
+          check: ".compozy/bin/devkit-kit compozy-driver train-step --lang {{ .inputs.lang | shellQuote }}"
+          expect: exit_zero
+      timeout: 6h
+      on_result:
+        fail: next_generation
+
+    # A wait on GitHub (checks, a merge): five minutes, then the next turn reads again. Nothing polls in a shell.
+    - id: wait_github
+      class: control
+      kind: wait
+      params:
+        for: 5m
+
+    # Something only the owner can do (merge a pull request, settle a dispute): do it, then answer; the next turn reads again.
+    - id: ask_owner
+      class: control
+      kind: ask
+      params:
+        prompt: |
+          {{ .nodes.read.output.reply }}
+
+          Do what this asks, then answer here. A note is optional.
+        expect:
+          type: object
+          additionalProperties: false
+          required: [note]
+          properties:
+            note: { type: string }
+
+    # Blocked: say what stopped the train, and let the owner retry the step or stop the run.
+    - id: ask_blocked
+      class: control
+      kind: ask
+      params:
+        prompt: |
+          {{ if .nodes.read.output.reply }}{{ .nodes.read.output.reply }}{{ else }}The step {{ .nodes.read.output.step }} of the train did not finish. Open the run in CompozyOS to see why.{{ end }}
+
+          Answer retry to run the step again, or stop to end this run. A note is optional.
+        expect:
+          type: object
+          additionalProperties: false
+          required: [decision, note]
+          properties:
+            decision: { type: string, enum: [retry, stop] }
+            note: { type: string }
+
+    - id: blocked_route
+      class: control
+      kind: route
+      routes:
+        - when: 'nodes.ask_blocked.output.decision == "stop"'
+          to: stop_blocked
+      default: retry_blocked
+
+    # A gate that always fails, with `halt`: the run ends here, by the owner's word.
+    - id: stop_blocked
+      class: control
+      kind: gate
+      criteria:
+        - id: stop
+          type: command
+          check: "exit 1"
+          expect: exit_zero
+      on_result:
+        fail: halt
+
+    - id: retry_blocked
+      class: control
+      kind: gate
+      criteria:
+        - id: retry_cleared
+          type: command
+          check: ".compozy/bin/devkit-kit compozy-driver train-retry"
+          expect: exit_zero
+      on_result:
+        fail: next_generation
+
+    # The end of a turn: the target of the routes' defaults and of every step that is done.
+    - id: turn_end
+      class: action
+      kind: transform
+      params:
+        map:
+          done: { value: true }
+      produces:
+        done: boolean
+
+  edges:
+    - { from: read, to: confirm }
+    - { from: confirm, to: by_kind }
+    - { from: by_kind, to: run_step }
+    - { from: by_kind, to: wait_github }
+    - { from: by_kind, to: ask_owner }
+    - { from: by_kind, to: ask_blocked }
+    - { from: by_kind, to: turn_end }
+    - { from: run_step, to: turn_end }
+    - { from: wait_github, to: turn_end }
+    - { from: ask_owner, to: turn_end }
+    - { from: ask_blocked, to: blocked_route }
+    - { from: blocked_route, to: stop_blocked }
+    - { from: blocked_route, to: retry_blocked }
+    - { from: retry_blocked, to: turn_end }
+
+start:
+  - kind: cli
+  - kind: uds

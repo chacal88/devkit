@@ -220,7 +220,7 @@ test('AC-8 portable-hooks: at the same version, the lexicographically last path 
 
 // ---------------------------------------------------------------- the three subcommands of compozy-driver (D-9)
 
-const SIX = ['deliver-check', 'conduct-check', 'screens-check', 'change-loop', 'roadmap-loop', 'review-round'];
+const SEVEN = ['deliver-check', 'conduct-check', 'screens-check', 'change-loop', 'roadmap-loop', 'compozy-driver', 'review-round'];
 const REVIEW_ROUND = ['skills', 'review-change', 'scripts', 'review-round.mjs'];
 
 // An installed copy of any devkit pack with one stub script at a path under it.
@@ -240,7 +240,7 @@ function checkoutOf(script, marker, exitCode = 0) {
   return leaf;
 }
 
-for (const sub of ['change-loop', 'roadmap-loop']) {
+for (const sub of ['change-loop', 'roadmap-loop', 'compozy-driver']) {
   test(`compozy-resolver ${sub}: $DEVKIT_HOOKS wins over a checkout and an installed devkit-openspec`, () => {
     const cwd = checkoutOf(['plugins', 'openspec', 'hooks', `${sub}.mjs`], 'checkout', 9);
     const hooksDir = tmp('devkit-kit-hooks-');
@@ -308,8 +308,8 @@ test('compozy-resolver review-round: $DEVKIT_HOOKS does not apply to it, and an 
   assert.match(r.stderr, /no review-round found/);
 });
 
-test('compozy-resolver subcommands: the unknown-subcommand message lists all six', () => {
+test('compozy-resolver subcommands: the unknown-subcommand message lists all seven', () => {
   const r = run(['frobnicate-check']);
   assert.equal(r.status, 3);
-  for (const sub of SIX) assert.ok(r.stderr.includes(sub), `the message names ${sub}: ${r.stderr}`);
+  for (const sub of SEVEN) assert.ok(r.stderr.includes(sub), `the message names ${sub}: ${r.stderr}`);
 });

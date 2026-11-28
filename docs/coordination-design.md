@@ -19,7 +19,7 @@ when.
 Tense: a sentence in the present tense is about what exists at the commit that ships this page. The
 `devkit` and `devkit-lite` schemas (each with its `flow.json`), the stage header and the checker `flow-check` (built by the change `flow-script-checker`), `openspec/config.yaml`, `openspec/roadmap.md`, the hooks and
 their locks, `ship-change`, `conduct-check`, `deliver-check`, the review Workflow script
-and the panel exist today. So does, since the change `compozy-driver` (round 21), the CompozyOS driver: three loops of
+and the panel exist today. So does, since the change `compozy-driver` (round 21), the CompozyOS driver: four loops of
 `devkit-compozy` over the change loop, one CompozyOS agent per role and the setting value `devkit.driver: compozy`
 ([ADR 0024](adr/0024-compozy-runs-the-short-loop.md)). So do, since the change `change-coordinator` (round 15),
 the command `/devkit change`, the change coordinator of the Claude driver (the owner's session, run by

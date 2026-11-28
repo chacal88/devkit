@@ -112,7 +112,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
 
 ## 3. The kit and its docs (devkit-compozy)
 
-- [ ] 3.1 The `devkit-change` loop (D-1, D-2, D-4, D-6, D-8). In
+- [x] 3.1 The `devkit-change` loop (D-1, D-2, D-4, D-6, D-8). In
   `plugins/compozy/kit/templates/loops/devkit-change/loop.yaml`: the `read` schema (fourteen fields,
   `boarded` in the enum), the `Model:` line of `run_role`, `after_role`'s four routes,
   `record_outcome`, `run_triage`, `triage_route`, `record_triage`, the two new ask-and-record pairs,
@@ -121,26 +121,26 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   new ask has one predecessor; the triage route reads `helpers`; `record_triage` passes
   `--source`; `record_outcome` passes the seat's outcome; every new runtime value is `shellQuote`d;
   `end_boarded` halts. Check: `node scripts/test-suite.mjs plugins/compozy/kit/scripts/loop-templates.test.mjs` passes.
-- [ ] 3.2 The seat (D-4). In `plugins/compozy/kit/scripts/gen-agents.mjs`, the two bullets of
+- [x] 3.2 The seat (D-4). In `plugins/compozy/kit/scripts/gen-agents.mjs`, the two bullets of
   `SEAT`; generate the agents again (`node plugins/compozy/kit/scripts/gen-agents.mjs`). Tests in
   `gen-agents.test.mjs`: every generated agent holds both bullets; no agent file has a `model:` key;
   the outcome mapping is unchanged. Check: `node plugins/compozy/kit/scripts/gen-agents.mjs --check`
   exits 0 and `node scripts/test-suite.mjs plugins/compozy/kit/scripts/gen-agents.test.mjs` passes.
-- [ ] 3.3 The `devkit-train` loop (D-10). Create
+- [x] 3.3 The `devkit-train` loop (D-10). Create
   `plugins/compozy/kit/templates/loops/devkit-train/loop.yaml`. Tests in `loop-templates.test.mjs`:
   the inputs, the contract and `stop_when`; `read` runs `compozy-driver train-view` through
   `.compozy/bin/devkit-kit`; `by_kind`'s five kinds; only `run_step` runs a step, through
   `train-step`; no node is a timer or a cron and no text holds `--force`; the kit ships exactly four
   loops (`:143`, header `:3`). Check:
   `node scripts/test-suite.mjs plugins/compozy/kit/scripts/loop-templates.test.mjs` passes.
-- [ ] 3.4 The resolver and the installer (D-9, D-10). `plugins/compozy/kit/templates/bin/devkit-kit`
+- [x] 3.4 The resolver and the installer (D-9, D-10). `plugins/compozy/kit/templates/bin/devkit-kit`
   resolves `compozy-driver` as it resolves `change-loop` (its header and its refusal message too);
   `plugins/compozy/kit/scripts/install-kit.mjs` `LOOPS` and its header comment (`:8`). Update
   `devkit-kit.test.mjs` (`:311`, seven subcommands, and a resolution test for `compozy-driver`),
   `install-kit.test.mjs` (`:27`, `:324`) and add the `compozy-kit-setup` scenario "a re-run over a kit
   with three loops". Check:
   `node scripts/test-suite.mjs plugins/compozy/kit/scripts/devkit-kit.test.mjs plugins/compozy/kit/scripts/install-kit.test.mjs` passes.
-- [ ] 3.5 The kit's docs and descriptions (D-12). `docs/compozy-kit.md` (the four "three loops"
+- [x] 3.5 The kit's docs and descriptions (D-12). `docs/compozy-kit.md` (the four "three loops"
   sentences, the loops table, the seat section, the "Not carried yet" section removed),
   `plugins/compozy/kit/templates/README.md` (the `devkit-train` row of its loops table),
   `plugins/compozy/README.md:4`, `README.md:15`, the `description` of
@@ -149,7 +149,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   of `plugins/openspec/skills/devkit/SKILL.md`; then `python3 scripts/gen-catalog.py`. Check:
   `python3 scripts/gen-catalog.py --check`, `python3 scripts/check.py` and `claude plugin validate .`
   pass, and `git grep -n -i "three loops" -- . ":(exclude)openspec/changes" ":(exclude)CHANGELOG.md" ":(exclude)CLAUDE.md"` prints nothing.
-- [ ] 3.6 This repository's kit (D-11). Run
+- [x] 3.6 This repository's kit (D-11). Run
   `node plugins/compozy/kit/scripts/install-kit.mjs "$(git rev-parse --show-toplevel)"` from the change's worktree;
   read the difference of any file it reports as edited before accepting it with `--accept`. Update
   `adoption.test.mjs` (`:74`, four loops). Check:
