@@ -133,7 +133,7 @@ average under 4 and the free disk checked, as D-1 says.
   prints nothing; `grep -c "^test(" plugins/openspec/hooks/conduct-check.test.mjs` prints `124`,
   the count on `cd0bdb02`; `proof/fixed-waits.txt` has a row for each hit of the three searches;
   `python3 scripts/check.py` passes.
-- [ ] 1.8 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1,
+- [x] 1.8 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1,
   AC-4, AC-6).
 
 ## 2. Cheaper fixtures, splits and the measured figures (phase 2)
