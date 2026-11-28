@@ -1295,27 +1295,35 @@ const textOf = (block) => (typeof block.content === 'string' ? block.content
 // True when the typed command is `/devkit <verb> ...`, bare or plugin-scoped.
 const isDevkitVerb = (typed, verb) => /^(?:[\w-]+:)?devkit$/.test(typed.name) && new RegExp(`^${verb}(?:\\s|$)`).test(typed.args);
 
+// A roadmap run line (multi-roadmaps D-5): `devkit-roadmap: [<roadmap> ][round <label> ]<places>|stop`; the groups are the roadmap, the round label and the word.
+// A roadmap group that is no roadmap name makes the line no run line (the filter in `roadmapRunOf`).
+const runLine = () => new RegExp(`^devkit-roadmap: (?:([a-z0-9][a-z0-9-]*) )?(?:round (${ROUND_LABEL}) )?(\\d{1,2}|stop)[ \\t]*\\r?$`, 'gm');
+
 // The roadmap run a session is in, read from the transcript's events like `runOf` (design roadmap-coordinator D-11): { command, stopping }
 // when the newest typed slash command is `/devkit roadmap ...` (bare or plugin-scoped) and a tool result carrying a line
-// `devkit-roadmap: <n>` or `devkit-roadmap: stop` follows it; `stopping` is whether the newest such line says stop. A typed
+// `devkit-roadmap: <n>` or `devkit-roadmap: stop` follows it (with a roadmap name and a round before the word, D-5); `stopping` is whether the newest such line says stop;
+// `roadmap` and `round` are added only when the newest line names them. A typed
 // `/devkit status` or `/devkit train` neither starts nor ends a run; any other typed slash command ends it. Pure: null when it cannot read the file.
 export function roadmapRunOf(input, events = transcriptEvents(input)) {
   if (!events) return null;
-  const markers = (s) => [...String(s).matchAll(/^devkit-roadmap: (\d{1,2}|stop)[ \t]*\r?$/gm)].map((m) => m[1]);
+  const markers = (s) => [...String(s).matchAll(runLine())].filter((m) => m[1] === undefined || isRoadmapName(m[1]))
+    .map((m) => ({ word: m[3], ...(m[1] === undefined ? {} : { roadmap: m[1] }), ...(m[2] === undefined ? {} : { round: m[2] }) }));
   let command = null;
-  let stopping = null;
+  let last = null;
   for (const event of events) {
     if (event.typed) {
       if (!isDevkitVerb(event.typed, 'status') && !isDevkitVerb(event.typed, 'train')) {
         command = isDevkitVerb(event.typed, 'roadmap') ? event.typed : null;
-        stopping = null;
+        last = null;
       }
       continue;
     }
     if (!command) continue;
-    for (const word of marksOf(event, markers)) stopping = word === 'stop';
+    for (const mark of marksOf(event, markers)) last = mark;
   }
-  return command && stopping !== null ? { command: `roadmap ${command.args.replace(/^roadmap\s*/, '')}`.trim(), stopping } : null;
+  if (!command || last === null) return null;
+  const { word, roadmap, round } = last;
+  return { command: `roadmap ${command.args.replace(/^roadmap\s*/, '')}`.trim(), stopping: word === 'stop', ...(roadmap === undefined ? {} : { roadmap }), ...(round === undefined ? {} : { round }) };
 }
 
 const runCodeReason = (kind) => `in a /devkit ${kind} run this session writes no product code; the implementation is handed to tdd-implementer by the loop`;
@@ -1493,11 +1501,114 @@ async function lock(mode, input) {
 // only: it never gates anything and this file never writes it. Lines it does
 // not recognise are skipped. Returns [{ title, items: [{ id, done, after }] }]
 // or null when there is no roadmap.
-export function readRoadmap(root) {
-  const file = join(root, 'openspec', 'roadmap.md');
+export function readRoadmap(root, name = 'default') {
+  if (name !== 'default' && !isRoadmapName(name)) return null;
+  const file = join(root, roadmapPath(name));
   if (!existsSync(file)) return null;
   return parseRoadmap(readFileSync(file, 'utf8'));
 }
+
+// ---------------------------------------------------------------- every roadmap of a repository (multi-roadmaps D-1)
+
+export const ROADMAPS_DIR = 'openspec/roadmaps';
+const DEFAULT_ROADMAP_FILE = 'openspec/roadmap.md';
+// The one round-label pattern: `isRoundLabel`, `roundLabelOf`, `roadmapRunOf` and the loop's command words all build their match from it.
+export const ROUND_LABEL = '[a-z0-9][\\w.-]*';
+const NOT_A_NAME = new Set(['stop', 'round', 'default']);
+
+// A roadmap's name: lower-case letters, digits and hyphens, that no command word or round number can be mistaken for.
+export const isRoadmapName = (name) => typeof name === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(name) && !NOT_A_NAME.has(name) && !/^\d+$/.test(name);
+// The repository-relative file of a roadmap.
+export const roadmapPath = (name) => (name === 'default' ? DEFAULT_ROADMAP_FILE : `${ROADMAPS_DIR}/${name}.md`);
+export function isRoadmapFile(path) {
+  if (path === DEFAULT_ROADMAP_FILE) return true;
+  const m = String(path).match(/^openspec\/roadmaps\/([^/]+)\.md$/);
+  return m !== null && isRoadmapName(m[1]);
+}
+export const isRoundLabel = (word) => typeof word === 'string' && new RegExp(`^${ROUND_LABEL}$`).test(word.toLowerCase());
+// The label of a round title `Round <label>: ...`; null when the title has none or its text is no label.
+export function roundLabelOf(title) {
+  const m = String(title).match(/^Round\s+([^:]*?)\s*:/i);
+  return m && isRoundLabel(m[1]) ? m[1].toLowerCase() : null;
+}
+// An `after:` token is `<id>` or `<roadmap>/<id>`.
+export const afterIdOf = (token) => String(token).slice(String(token).indexOf('/') + 1);
+export const afterRoadmapOf = (token) => (String(token).includes('/') ? String(token).slice(0, String(token).indexOf('/')) : null);
+
+// The roadmaps of a source of files: `names` are the repository-relative paths of the `.md` files in the roadmaps folder, `read(file)` the text of a file (or null when absent; it throws when unreadable).
+function roadmapsFrom(names, read) {
+  const roadmaps = [];
+  const invalid = [];
+  const take = (name, file) => {
+    let text;
+    try { text = read(file); } catch { invalid.push({ file, why: 'unreadable' }); return; }
+    if (text !== null) roadmaps.push({ name, file, rounds: parseRoadmap(text) });
+  };
+  take('default', DEFAULT_ROADMAP_FILE);
+  const named = [];
+  for (const file of names) {
+    const stem = file.slice(ROADMAPS_DIR.length + 1, -'.md'.length);
+    if (isRoadmapName(stem)) named.push({ name: stem, file });
+    else invalid.push({ file, why: 'name' });
+  }
+  for (const { name, file } of named.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) take(name, file);
+  return { roadmaps, invalid };
+}
+const roadmapFileName = (name) => name.endsWith('.md') && name.length > '.md'.length && !name.includes('/');
+
+// Every roadmap of the working tree: the default first, then the named ones by code point.
+export function listRoadmaps(root) {
+  let names = [];
+  try { names = readdirSync(join(root, ROADMAPS_DIR)).filter(roadmapFileName).map((n) => `${ROADMAPS_DIR}/${n}`); } catch { /* no folder */ }
+  const read = (file) => {
+    const path = join(root, file);
+    if (file === DEFAULT_ROADMAP_FILE && !existsSync(path)) return null;
+    return readFileSync(path, 'utf8');
+  };
+  return roadmapsFrom(names, read);
+}
+
+// The same lists at a revision, through git; a revision with neither file gives empty lists.
+export function listRoadmapsAt(root, rev) {
+  let names = [];
+  try {
+    names = gitRead(root, ['ls-tree', '--name-only', rev, '--', `${ROADMAPS_DIR}/`]).split('\n').filter(Boolean)
+      .filter((f) => roadmapFileName(f.slice(ROADMAPS_DIR.length + 1)));
+  } catch { /* no folder at the revision */ }
+  const read = (file) => {
+    try { return gitRead(root, ['show', `${rev}:${file}`]); } catch {
+      if (file === DEFAULT_ROADMAP_FILE) return null;
+      throw new Error(`cannot read ${file}`);
+    }
+  };
+  return roadmapsFrom(names, read);
+}
+
+// What the roadmaps say about each other: a Map of roadmap name to a Map of line id to { why, params }, why being `duplicate` (an id on lines of two roadmaps),
+// `after-roadmap` (an `after:` token naming a roadmap that is not listed) or `after-missing` (the roadmap is listed and has no such id).
+export function crossProblems(roadmaps) {
+  const idsOf = (r) => new Set(r.rounds.flatMap((round) => round.items.map((i) => i.id)));
+  const ids = new Map(roadmaps.map((r) => [r.name, idsOf(r)]));
+  const problems = new Map();
+  for (const r of roadmaps) {
+    const found = new Map();
+    for (const item of r.rounds.flatMap((round) => round.items)) {
+      const other = roadmaps.find((o) => o.name !== r.name && ids.get(o.name).has(item.id));
+      if (other) { found.set(item.id, { why: 'duplicate', params: { other: other.name } }); continue; }
+      for (const token of item.after) {
+        const target = afterRoadmapOf(token);
+        if (target === null) continue;
+        if (!ids.has(target)) { found.set(item.id, { why: 'after-roadmap', params: { after: token } }); break; }
+        if (!ids.get(target).has(afterIdOf(token))) { found.set(item.id, { why: 'after-missing', params: { after: token } }); break; }
+      }
+    }
+    problems.set(r.name, found);
+  }
+  return problems;
+}
+
+// The name of the first roadmap, in list order, with a line for `id`; null when none.
+export const roadmapOfId = (roadmaps, id) => roadmaps.find((r) => r.rounds.some((round) => round.items.some((i) => i.id === id)))?.name ?? null;
 
 // The form of a change id on the roadmap and in the loop's brief: a letter or a digit, then letters, digits, `_`, `.` or `-`.
 export const isChangeId = (id) => typeof id === 'string' && /^[A-Za-z0-9][\w.-]*$/.test(id);
@@ -1514,7 +1625,7 @@ export function parseRoadmap(text) {
     const m = line.match(/^\s*[-*]\s+\[([ xX])\]\s+([A-Za-z0-9][\w.-]*)(?:\s+\(after:\s*([^)]*)\))?(.*)$/);
     if (m && rounds.length > 0) {
       close();
-      const after = (m[3] || '').split(',').map((d) => d.trim()).filter((d) => /^[A-Za-z0-9][\w.-]*$/.test(d));
+      const after = (m[3] || '').split(',').map((d) => d.trim()).filter((d) => /^(?:[a-z0-9][a-z0-9-]*\/)?[A-Za-z0-9][\w.-]*$/.test(d));
       item = { id: m[2], done: m[1] !== ' ', after, text: m[4].replace(/^\s*[—:-]?\s*/, '').trim(), notes: '' };
       rounds[rounds.length - 1].items.push(item);
       continue;
@@ -1541,7 +1652,7 @@ function roadmapReport(root) {
     .map((a) => a.match(/^\d{4}-\d{2}-\d{2}-(.+)$/)?.[1]).filter(Boolean));
   const state = (i) => {
     if (!open.has(i.id) && archived.has(i.id)) return 'archived, tick it';
-    const waiting = i.after.filter((d) => !done.has(d));
+    const waiting = i.after.filter((d) => !done.has(afterIdOf(d)));
     if (waiting.length) return `waiting on ${waiting.join(', ')}`;
     return open.has(i.id) ? 'open' : 'not started';
   };

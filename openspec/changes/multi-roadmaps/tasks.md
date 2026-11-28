@@ -35,7 +35,7 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
 
 ## 1. Setup
 
-- [ ] 1.1 Before this task the coordinating session commits the plan files (this folder and
+- [x] 1.1 Before this task the coordinating session commits the plan files (this folder and
   `docs/adr/multi-roadmaps.md`). When `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing is
   merged; otherwise run `git merge --no-ff origin/main`, resolving nothing by hand (a conflict outside
   `openspec/` stops the phase for the owner). Then re-read the facts design.md's Context names: run
@@ -45,12 +45,12 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   for a plan revision (CLAUDE.md, "When a merge of the base supersedes a decision the plan states").
   Done when `git merge-base --is-ancestor origin/main HEAD` exits 0, both greps match the design, and
   `openspec validate multi-roadmaps --strict` passes.
-- [ ] 1.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0 on the
+- [x] 1.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0 on the
   branch before any code (the base is green); no AC.
 
 ## 2. The reader of every roadmap and the run line (`guard.mjs`)
 
-- [ ] 2.1 Create `plugins/openspec/hooks/roadmap-named.test.mjs` with the phase's tests and add it to
+- [x] 2.1 Create `plugins/openspec/hooks/roadmap-named.test.mjs` with the phase's tests and add it to
   `scripts/test-map.json` (under `slow`, and under the keys of `plugins/openspec/hooks/guard.mjs`,
   `run-file.mjs`, `roadmap-loop.mjs`, `change-loop.mjs`, `deliver-check.mjs`, `conduct-check.mjs`,
   `status-line.mjs`, `roadmap-loop-fixtures.mjs` and `plugins/openspec/skills/ship-change/SKILL.md` that
@@ -73,12 +73,12 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   base); `roadmapReport` with a qualified `after:` waiting on the bare id. Done when the run saved to
   `proof/red-2.txt` fails only on the new cases and `node scripts/test-suite.mjs --own-files` refuses no
   map entry.
-- [ ] 2.2 Implement D-1's exports in `plugins/openspec/hooks/guard.mjs`; done when 2.1's reader cases pass.
-- [ ] 2.3 Implement D-2 in `parseRoadmap` (`guard.mjs:1517`) and `afterIdOf` in `roadmapReport`
+- [x] 2.2 Implement D-1's exports in `plugins/openspec/hooks/guard.mjs`; done when 2.1's reader cases pass.
+- [x] 2.3 Implement D-2 in `parseRoadmap` (`guard.mjs:1517`) and `afterIdOf` in `roadmapReport`
   (`guard.mjs:1544`); done when 2.1's parser cases pass and `guard.test.mjs:325-333,1104-1112` pass unchanged.
-- [ ] 2.4 Implement D-5's reading in `roadmapRunOf` (`guard.mjs:1302`); done when 2.1's run-line cases
+- [x] 2.4 Implement D-5's reading in `roadmapRunOf` (`guard.mjs:1302`); done when 2.1's run-line cases
   and `roadmap-loop.test.mjs:1165-1199` pass unchanged.
-- [ ] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-2, AC-8,
+- [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-2, AC-8,
   AC-9, AC-11, AC-14 (reader and run-line parts).
 
 ## 3. A run file and a lock per roadmap, and every reader of it

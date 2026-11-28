@@ -1126,14 +1126,14 @@ const KEPT_HUB_READERS = {
     'gen-agents', 'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'change-loop-remote', 'change-loop',
     'change-state-stages', 'compozy-driver', 'deliver-check-archive', 'delivery-models', 'delivery-train-after', 'delivery-train',
     'guard', 'jira-task', 'project-loop', 'release-tags', 'roadmap-loop-followups', 'roadmap-loop-upfront', 'roadmap-loop',
-    'stage-models', 'status-line', 'version-pin', 'changes-under-way', 'setup-block',
+    'stage-models', 'status-line', 'version-pin', 'changes-under-way', 'setup-block', 'roadmap-named',
   ],
   'plugins/openspec/hooks/deliver-check.mjs': [
     'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'change-loop-remote', 'change-loop',
     'change-state-stages', 'conduct-check', 'deliver-check-archive', 'deliver-check-cli', 'deliver-check', 'delivery-models',
     'delivery-train-after', 'delivery-train', 'flow-check', 'guard', 'merge-setup', 'project-loop', 'release-merge', 'release-note',
     'release-tags', 'roadmap-loop-followups', 'roadmap-loop-upfront', 'roadmap-loop', 'stage-models', 'status-line', 'test-suite',
-    'version-pin', 'changes-under-way', 'setup-block',
+    'version-pin', 'changes-under-way', 'setup-block', 'roadmap-named',
   ],
 };
 
