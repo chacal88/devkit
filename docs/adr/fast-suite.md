@@ -1,7 +1,6 @@
 # ADR [fast-suite]: The unit-tests stage runs the change's own tests, and the runner holds its pace to what the machine carries
 
-- Status: accepted
-- Accepted by: the owner, on 2026-11-28, in the approval of the plan of change fast-suite (openspec/changes/fast-suite/approval.md)
+- Status: proposed
 - Date: 2026-11-28
 - Change: fast-suite
 - Number: none; this record follows the release-note rule (ADR 0034
@@ -17,8 +16,9 @@
   "several at once" and the Consequences' mitigation "the runner's concurrency follows the core
   count": the runner caps its concurrency below the core count and waits while the machine is loaded
   (decision 2 here); decision 5's second sentence, "A test file whose run alone passes the 10-minute
-  target is split": the target per file becomes 3 minutes and the whole suite's 5 minutes
-  (decision 3 here). The rest of both records is unchanged.
+  target is split": a slow file this change names is split when it is still above 180 s after the
+  repository template, and the documents state the measured whole-suite and per-file times, with
+  5 minutes named as the owner's target (decision 3 here). The rest of both records is unchanged.
 
 ## Context
 
@@ -67,10 +67,17 @@ fall before starting more files.
    suite and never stalls it. `--concurrency=<n>` overrides the cap. The cap, the load limit, how often
    the load is read, and how the wait shows in the output are the plan's; a test shows the cap, the
    wait and the override.
-3. Each test file of the suite takes at most 3 minutes, and the whole suite at most 5 minutes, on the
-   owner's machine with no other suite running. A file above the bound is split, or its fixtures made
-   cheaper, with no test renamed, added or lost: the sorted test names before and after are equal
-   (ADR 0026 decision 5, first sentence, unchanged). Which files, and split or fixture, are the plan's.
+3. The documents (`CLAUDE.md`, `CONTRIBUTING.md`, `docs/openspec-flow.md`) state the whole-suite and
+   per-file times measured on the owner's machine with no other suite running (decision 4). Of the
+   nine slow files the requirements name (AC-5), each one still above 180 s in the whole-suite run
+   measured after the repository template of the shared fixture (L2) is split, with no test renamed,
+   added or lost: the sorted test names before and after are equal (ADR 0026 decision 5, first
+   sentence, unchanged). Where each split falls is the plan's. Five minutes for the whole suite stays
+   named as the owner's target, which this change does not reach: a run of at most 10 files at once
+   cannot end before the summed per-file time divided by 10, 6336.6 / 10 = 634 s after the first
+   lever (453 s at 14 files at once), however the files are split, since a split shortens the longest
+   file and not the sum. Going below it is a later change's, through fewer `git` calls per test:
+   in-process git doubles, or repositories shared across the files of a run.
 4. The figures the documents state (`CLAUDE.md`, `CONTRIBUTING.md`, `docs/openspec-flow.md`) are those
    measured after the last merge of the base with no other suite running, and replace the "about 10
    minutes on an idle 8-core machine" those documents state today.
@@ -92,16 +99,16 @@ fall before starting more files.
   `openspec/config.yaml` states).
 - Negative: a load read is a platform reading; where the platform reports none, the wait never holds
   (Accepted: the cap still applies).
-- Negative: the 5-minute figure of decision 3 is not reached with the levers of change fast-suite
-  (a cheaper fake `gh`, a repository template in the shared fixture, splits). Measured after the
-  first lever, the whole suite took 721.9 s at the runner's cap of 10 files, and its files' times
-  add up to 6336.6 s; a pool of 10 files cannot end before that sum divided by 10, 634 s, however
-  the files are split, since a split shortens the longest file and not the sum. Going below 5
-  minutes needs the sum under half of today's, and the time is spent on `git` process starts in the
-  tests' fixtures: a later change would need fewer `git` calls per test, through in-process git
-  doubles or repositories shared across the files of a run (Accepted: the coordinator's decision 7
-  of the change, on the owner's standing word; the documents state the measured minutes and the
-  floor, never 5 minutes).
+- Negative: the owner's 5-minute target, which decision 3 names, is not reached with the levers of
+  change fast-suite (a cheaper fake `gh`, a repository template in the shared fixture, splits).
+  Measured after the first lever, the whole suite took 721.9 s at the runner's cap of 10 files, and
+  its files' times add up to 6336.6 s; a pool of 10 files cannot end before that sum divided by 10,
+  634 s, however the files are split, since a split shortens the longest file and not the sum. Going
+  below 5 minutes needs the sum under half of today's, and the time is spent on `git` process starts
+  in the tests' fixtures: a later change would need fewer `git` calls per test, through in-process
+  git doubles or repositories shared across the files of a run (Accepted: the coordinator's
+  decision 7 of the change, on the owner's standing word; the documents state the measured minutes
+  and the floor, never 5 minutes as a reached figure).
 - Negative: the cap costs time on an idle machine. With three quarters of 14 cores the floor of the
   same work is 634 s, against 453 s at 14 files at once (Accepted: the cap is what lets two gates
   share the machine, decision 2; it stays at three quarters of the cores, and `--concurrency=<n>`
@@ -111,7 +118,7 @@ fall before starting more files.
 ### Review trigger
 
 A train goes red on a test the `unit-tests` stage would have run as a whole suite; the runner stalls
-or a gate regularly exceeds 2 minutes beside another gate; a split file exceeds 3 minutes again; the
+or a gate regularly exceeds 2 minutes beside another gate; a split file exceeds 180 s again; the
 whole suite measured alone exceeds the minutes the documents state; a later change removes enough
 `git` starts from the tests that the floor falls below 5 minutes.
 
@@ -124,4 +131,4 @@ whole suite measured alone exceeds the minutes the documents state; a later chan
 | Only lower the fixed default concurrency | Simplest | A fixed number is wrong both on an idle machine and under another gate; the owner asked for a wait (question 3) | low |
 | Wait on load without a cap | Uses an idle machine fully | A burst of starts before the load reading rises overloads the machine again | low |
 | A global lock so only one suite runs per machine | No contention | A second gate waits for the whole first one, against AC-3's 2 minutes beside another gate | low |
-| Raise the per-file bound and only parallelise more | No test moves | The largest file bounds the suite's time; 16-minute files cannot meet 5 minutes | low |
+| Raise the per-file bound and only parallelise more | No test moves | The largest file bounds the suite's time; with 16-minute files the suite cannot end below 16 minutes | low |
