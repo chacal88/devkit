@@ -5,7 +5,7 @@ import { writeFileSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { nextStep, collectState } from './deliver-check.mjs';
+import { nextStep, collectState, makeGh, prItem, fetchPr, gitFacts } from './deliver-check.mjs';
 import { createHash } from 'node:crypto';
 import { tmpFolder } from './test-tmp.mjs';
 import {
@@ -447,3 +447,27 @@ export function noteReady(opts = {}) {
 export function setPrHead(t, over = {}) {
   t.gh.set('pr-view', { stdout: prJson({ headRefOid: head(t.root), body: PR_BODY, ...over }) });
 }
+
+// ---- moved from deliver-check.test.mjs by fast-suite D-6 (what more than one of its parts uses)
+
+// A repo with the change and a fake gh answering `pr view` with `over` (headRefOid defaults to HEAD).
+export function withPr(over, { root = base() } = {}) {
+  const gh = fakeGh();
+  if (over !== null) gh.set('pr-view', { stdout: prJson({ headRefOid: head(root), ...over }) });
+  return { root, gh, run: makeGh(root, gh.env) };
+}
+export const pr5 = ({ root, run }) => prItem(root, 'feat', fetchPr(run), gitFacts(root));
+
+export const who = (login, type = 'User') => ({ __typename: type, login });
+// People are repo MEMBERs unless a test says otherwise; bots carry NONE.
+export const assoc = (author, a) => a ?? (author?.__typename === 'Bot' ? 'NONE' : 'MEMBER');
+export const thread = (resolved, author, at = '2026-01-02T00:00:00Z', url = 'https://gh/t1', a) => ({ isResolved: resolved, comments: { nodes: [{ author, authorAssociation: assoc(author, a), createdAt: at, url }] } });
+
+export const ann = who('ann');
+
+export const ownFacts = (root) => gitFacts(root, { base: 'main' });
+
+export const relNext = (t, over = {}) => nextStep(collectState(t.root, 'feat', { env: { ...t.env, ...over } }));
+export const relNote = (...lines) => `${lines.join('\n')}\n`;
+
+export const STEP_COMMAND = ['node', join(here, 'release-merge.mjs'), '--assign', '--base', 'main', '--json'];

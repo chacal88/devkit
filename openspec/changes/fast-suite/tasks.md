@@ -181,7 +181,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   by section heading, each part sized at most 120 s by D-6's rule. No stop on 300 s: the figure is
   recorded as measured (decision 7). Check: exit 0 and `0 fail`; the file names a part list or
   "none" for each of the nine files (AC-5, AC-2).
-- [ ] 2.6 The splits (D-6), only for the files of AC-5 that `proof/after-l2.txt` names above 180.0 s.
+- [x] 2.6 The splits (D-6), only for the files of AC-5 that `proof/after-l2.txt` names above 180.0 s.
   Split each at its section headings into the parts the proof lists, `<name>-<part>.test.mjs`, with
   its helpers in `<name>-fixtures.mjs`, and in the same commit edit `scripts/test-map.json` (every
   `files` list and `slow`, and the `shared` rule for a new fixtures module, D-6). No part takes the

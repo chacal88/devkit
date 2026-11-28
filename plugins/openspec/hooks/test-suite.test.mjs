@@ -26,6 +26,22 @@ const SETUP = 'plugins/openspec/skills/devkit/scripts';
 const REVIEW = 'plugins/core/skills/review-change/scripts';
 const COMPOZY_SETUP = 'plugins/compozy/kit/scripts';
 
+// The suite test files that fast-suite D-6 split at their section headings, by the stem the file had before the split: each stem names the parts
+// that stand where the file stood. A test that names suite test files by stem expands a split stem through this table (the test files of
+// `proof/after-l2.txt` of that change); a stem that is no key here names the one file of that name.
+const SPLIT_PARTS = {
+  'deliver-check': ['deliver-check-items', 'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-update-step', 'deliver-check-records'],
+  'deliver-check-archive': ['deliver-check-archive-phase', 'deliver-check-archive-summary', 'deliver-check-archive-review-fix'],
+  'change-loop': ['change-loop-next', 'change-loop-open', 'change-loop-guard-modes', 'change-loop-release-note', 'change-loop-post-merge'],
+  'project-loop': ['project-loop-start', 'project-loop-next', 'project-loop-rounds', 'project-loop-documents'],
+  'delivery-train': ['delivery-train-boarding', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next'],
+  'delivery-models': ['delivery-models-rows', 'delivery-models-support', 'delivery-models-archive'],
+  'conduct-check': ['conduct-check-rows', 'conduct-check-sessions', 'conduct-check-release'],
+  'roadmap-loop-upfront': ['roadmap-loop-upfront-check', 'roadmap-loop-upfront-board'],
+  'stage-models': ['stage-models-table', 'stage-models-retry', 'stage-models-roadmap', 'stage-models-spend'],
+};
+const partsOf = (stem) => SPLIT_PARTS[stem] ?? [stem];
+
 // A small test file made only of node built-ins. `body` runs inside one async test.
 function probe({ name = 'suite-speed probe passes', body = '' } = {}) {
   return [
@@ -165,7 +181,8 @@ test('suite-speed AC-1 the repository suite holds every file the old command ran
   );
   assert.equal(ran.length, 29);
   const listed = suiteFiles(REPO_ROOT);
-  assert.deepEqual(ran.filter((file) => !listed.includes(file)), [], 'files the old command ran that the script does not list');
+  const expected = ran.flatMap((file) => partsOf(file.split('/').pop().slice(0, -TEST_EXT.length)).map((name) => `${file.slice(0, file.lastIndexOf('/') + 1)}${name}${TEST_EXT}`));
+  assert.deepEqual(expected.filter((file) => !listed.includes(file)), [], 'files the old command ran (a split file as its parts) that the script does not list');
   assert.ok(listed.includes(`${HOOKS}/test-suite${TEST_EXT}`), 'this file is in the suite');
   assert.deepEqual(listed.filter((file) => file.startsWith('plugins/compozy/') && !file.startsWith(`${COMPOZY_SETUP}/`)), [], 'no other compozy test file');
   assert.deepEqual(listed.filter((file) => file.startsWith('plugins/panel/')), []);
@@ -1103,7 +1120,7 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
     '.claude-plugin/marketplace.json': ['guard', 'project-settings'],
   };
   for (const [key, stems] of Object.entries(readers)) {
-    for (const name of stems) assert.ok((map.files[key] ?? []).includes(stem(name)), `${key} keeps its reader ${name}`);
+    for (const name of stems.flatMap(partsOf)) assert.ok((map.files[key] ?? []).includes(stem(name)), `${key} keeps its reader ${name}`);
   }
   // D-4: the tests that reach a hub only through test-fixtures.mjs, guard.mjs or another module and run none of its code are not linked.
   const dropped = {
@@ -1113,28 +1130,37 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
     'plugins/openspec/hooks/deliver-check.mjs': ['devkit-kit', 'compozy-driver', 'gh-version', 'github-setup'],
   };
   for (const [hub, stems] of Object.entries(dropped)) {
-    for (const name of stems) assert.ok(!map.files[hub].includes(stem(name)), `${hub} does not link ${name}`);
+    for (const name of stems.flatMap(partsOf)) assert.ok(!map.files[hub].includes(stem(name)), `${hub} does not link ${name}`);
   }
-  assert.ok(map.files['plugins/openspec/hooks/change-loop.mjs'].includes(`${HOOKS}/change-loop${TEST_EXT}`), 'change-loop.mjs keeps its own test');
-  assert.ok(map.files['plugins/openspec/hooks/deliver-check.mjs'].includes(`${HOOKS}/deliver-check${TEST_EXT}`), 'deliver-check.mjs keeps its own test');
+  for (const part of partsOf('change-loop')) assert.ok(map.files['plugins/openspec/hooks/change-loop.mjs'].includes(`${HOOKS}/${part}${TEST_EXT}`), `change-loop.mjs keeps its own test ${part}`);
+  for (const part of partsOf('deliver-check')) assert.ok(map.files['plugins/openspec/hooks/deliver-check.mjs'].includes(`${HOOKS}/${part}${TEST_EXT}`), `deliver-check.mjs keeps its own test ${part}`);
   const empty = Object.entries(map.files).filter(([, tests]) => tests.length === 0).map(([key]) => key);
   assert.deepEqual(empty, [], 'no files key has an empty list');
 });
 
 // D-4: the tests each hub keeps, the rows of design.md's two tables marked `kept`.
+// A file that fast-suite D-6 split is written as the parts the map links to the hub (only the parts that reach it), not through SPLIT_PARTS.
 const KEPT_HUB_READERS = {
   'plugins/openspec/hooks/change-loop.mjs': [
-    'gen-agents', 'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'change-loop-remote', 'change-loop',
-    'change-state-stages', 'compozy-driver', 'deliver-check-archive', 'delivery-models', 'delivery-train-after', 'delivery-train',
-    'guard', 'jira-task', 'project-loop', 'release-tags', 'roadmap-loop-followups', 'roadmap-loop-upfront', 'roadmap-loop',
-    'stage-models', 'status-line', 'version-pin', 'changes-under-way', 'setup-block',
+    'gen-agents', 'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'change-loop-remote', 'change-loop-next',
+    'change-loop-open', 'change-loop-guard-modes', 'change-loop-release-note', 'change-loop-post-merge', 'change-state-stages', 'compozy-driver',
+    'deliver-check-archive-summary', 'deliver-check-archive-review-fix', 'delivery-models-rows', 'delivery-models-support', 'delivery-models-archive',
+    'delivery-train-after', 'delivery-train-boarding', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next', 'guard',
+    'jira-task', 'project-loop-start', 'project-loop-next', 'project-loop-rounds', 'project-loop-documents', 'release-tags', 'roadmap-loop-followups',
+    'roadmap-loop-upfront-check', 'roadmap-loop-upfront-board', 'roadmap-loop', 'stage-models-table', 'stage-models-retry', 'stage-models-roadmap',
+    'stage-models-spend', 'status-line', 'version-pin', 'changes-under-way', 'setup-block',
   ],
   'plugins/openspec/hooks/deliver-check.mjs': [
-    'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'change-loop-remote', 'change-loop',
-    'change-state-stages', 'conduct-check', 'deliver-check-archive', 'deliver-check-cli', 'deliver-check', 'delivery-models',
-    'delivery-train-after', 'delivery-train', 'flow-check', 'guard', 'merge-setup', 'project-loop', 'release-merge', 'release-note',
-    'release-tags', 'roadmap-loop-followups', 'roadmap-loop-upfront', 'roadmap-loop', 'stage-models', 'status-line', 'test-suite',
-    'version-pin', 'changes-under-way', 'setup-block',
+    'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'change-loop-remote', 'change-loop-next', 'change-loop-open',
+    'change-loop-guard-modes', 'change-loop-release-note', 'change-loop-post-merge', 'change-state-stages', 'conduct-check-rows',
+    'conduct-check-sessions', 'conduct-check-release', 'deliver-check-archive-phase', 'deliver-check-archive-summary',
+    'deliver-check-archive-review-fix', 'deliver-check-cli', 'deliver-check-items', 'deliver-check-merge-mode', 'deliver-check-own-files',
+    'deliver-check-update-step', 'deliver-check-records', 'delivery-models-rows', 'delivery-models-support', 'delivery-models-archive',
+    'delivery-train-after', 'delivery-train-boarding', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next', 'flow-check',
+    'guard', 'merge-setup', 'project-loop-start', 'project-loop-next', 'project-loop-rounds', 'project-loop-documents', 'release-merge',
+    'release-note', 'release-tags', 'roadmap-loop-followups', 'roadmap-loop-upfront-check', 'roadmap-loop-upfront-board', 'roadmap-loop',
+    'stage-models-table', 'stage-models-retry', 'stage-models-roadmap', 'stage-models-spend', 'status-line', 'test-suite', 'version-pin',
+    'changes-under-way', 'setup-block',
   ],
 };
 
