@@ -104,37 +104,37 @@ Each new block in `change-loop-declared.test.mjs` opens with the file's comment 
 
 ## 1. The held reason, its skill sentences and its tests
 
-- [ ] 1.1 Write T-1 to T-6 (H-4) and run them on the code as it is:
+- [x] 1.1 Write T-1 to T-6 (H-4) and run them on the code as it is:
   `node scripts/test-suite.mjs --test-name-pattern="^blocked-why-held " plugins/openspec/hooks/change-loop-declared.test.mjs plugins/openspec/hooks/change-loop.test.mjs plugins/openspec/hooks/roadmap-loop-upfront.test.mjs`.
   Save its output, as printed, to `openspec/changes/blocked-why-held/proof/red-1.txt`. Check: T-1,
   T-2, T-3, T-4 and T-6 fail (T-1, T-3 and T-4 on the refused key `blocked-why.held`, exit 3; T-2 on
   the missing key; T-6 on the missing sentences); T-5 passes, since it pins behaviour the base already
   has (a recorded end is no `own` entry, so it is never woken). This run is the task's check, never a
   gate. Files: the three test files.
-- [ ] 1.2 Add the two message lines (H-1). Check: the command of 1.1 passes T-1 to T-5, and the files
+- [x] 1.2 Add the two message lines (H-1). Check: the command of 1.1 passes T-1 to T-5, and the files
   `change-loop.test.mjs` and `roadmap-loop.test.mjs` pass whole:
   `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs`
   (the key-parity, `renderings` and `BLOCKED_PARAMS` tests render the new key). Files:
   `plugins/openspec/hooks/change-loop.mjs` (AC-1, AC-2, AC-3, AC-4).
-- [ ] 1.3 Add the two skill sentences (H-2). Check: the command of 1.1 passes T-6, the files
+- [x] 1.3 Add the two skill sentences (H-2). Check: the command of 1.1 passes T-6, the files
   `change-loop-declared.test.mjs`, `change-loop-compozy.test.mjs`, `roadmap-loop-followups.test.mjs`
   and `roadmap-loop-upfront.test.mjs` pass whole (the skill tests of H-4's first table), and
   `python3 scripts/check.py` passes. Files: `plugins/openspec/skills/devkit/SKILL.md`,
   `plugins/openspec/skills/devkit-session/SKILL.md` (AC-6).
-- [ ] 1.4 Edit the test map (H-3). Check: `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs`
+- [x] 1.4 Edit the test map (H-3). Check: `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs`
   passes, and `node scripts/test-suite.mjs --own-files --test-name-pattern="^blocked-why-held "`
   prints no `refused:` line and no `selected the whole suite` line. Files: `scripts/test-map.json`.
-- [ ] 1.5 The spec delta and the release note. Check: `openspec validate blocked-why-held --type change --strict`
+- [x] 1.5 The spec delta and the release note. Check: `openspec validate blocked-why-held --type change --strict`
   passes, `git diff --quiet origin/main -- openspec/specs/` exits 0 (the canonical spec is synced by
   the archive, never edited here), and `release.md` names `devkit-openspec` alone. Files:
   `openspec/changes/blocked-why-held/specs/change-coordination/spec.md`,
   `openspec/changes/blocked-why-held/release.md` (written with the plan; edited only if a check fails).
-- [ ] 1.6 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1,
+- [x] 1.6 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1,
   AC-2, AC-3, AC-4, AC-5, AC-6).
 
 ## 2. The real run
 
-- [ ] 2.1 Conductor: run the shipped commands of this branch's worktree for each case the plan
+- [x] 2.1 Conductor: run the shipped commands of this branch's worktree for each case the plan
   declares, and save each output, as printed, under `openspec/changes/blocked-why-held/proof/`:
   `node plugins/openspec/hooks/change-loop.mjs reply blocked --param id=blocked-why-held --param why=held --lang en`
   and the same with `--lang pt-BR` (`reply-held.txt`: exit 0, `devkit-end: blocked-why-held blocked`
