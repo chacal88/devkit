@@ -152,7 +152,7 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
 
 ## 5. The locks and the status board
 
-- [ ] 5.1 Add to `roadmap-named.test.mjs`: through `guard.mjs stop` with a transcript holding
+- [x] 5.1 Add to `roadmap-named.test.mjs`: through `guard.mjs stop` with a transcript holding
   `/devkit roadmap alpha` and its line, the stop is refused once for an `alpha` change with a ready stage
   and the reason names `--roadmap alpha`; a session of the default run is let through while only `alpha`
   has work ready; an `alpha round 2` session is let through while only round 3 could start; a hand-off of the
@@ -162,11 +162,11 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   the header, `default`, `alpha`, then today's board; `Beta.md` listed invalid after them; no default file
   lists `alpha` and then today's no-roadmap board; with no named file the output equals today's, held as a
   constant (AC-7, AC-14). Done when `proof/red-5.txt` fails only on the new cases.
-- [ ] 5.2 Implement D-10 in `roadmapStopDecision`, `roadmapAgentDecision`, `roadmapSubagentStopDecision`,
+- [x] 5.2 Implement D-10 in `roadmapStopDecision`, `roadmapAgentDecision`, `roadmapSubagentStopDecision`,
   `strictRunFile` and `openOnRoadmap`; done when 5.1's lock cases pass.
-- [ ] 5.3 Implement D-12 in `statusCmd` and `boardOf`; done when 5.1's status cases and
+- [x] 5.3 Implement D-12 in `statusCmd` and `boardOf`; done when 5.1's status cases and
   `roadmap-loop-upfront.test.mjs:435-561` pass unchanged.
-- [ ] 5.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-7, AC-11,
+- [x] 5.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-7, AC-11,
   AC-14.
 
 ## 6. The readers that tick or count an item done

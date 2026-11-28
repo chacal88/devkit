@@ -9,12 +9,12 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as GUARD from './guard.mjs';
 import { typedLine, toolResultLine, transcriptOf, gitRepo } from './test-fixtures.mjs';
-import { projectWithRoadmaps, upBase, sessionNextOf, upChange, approve, upStopInput, upTickets, upEntry, entryOf, labelOf, AT, LK_SESSION, LK_ENV, withTmp } from './roadmap-loop-fixtures.mjs';
+import { projectWithRoadmaps, lkProject, lkStopInput, lkAgentInput, lkOpts, lkTyped, lkResult, lkAssistant, lkStored, lkTranscript, lkSandbox, BRIEF, PLANNER_TYPE, UP_TO_TASKS, rowAt, upBase, sessionNextOf, upChange, approve, upStopInput, upTickets, upEntry, entryOf, labelOf, AT, LK_SESSION, LK_ENV, withTmp } from './roadmap-loop-fixtures.mjs';
 import * as RUN from './run-file.mjs';
 import * as LOOP from './roadmap-loop.mjs';
 import * as CHANGE from './change-loop.mjs';
 import { main as barMain } from './status-line.mjs';
-import { OFFLINE, FLAGS, cmd, jsonOf, roundRepo, put, commitAll, git, head, actionOf, SET_LOOP, cleanEnvLoop, doRun, doNext, addOpen, events, world } from './test-fixtures.mjs';
+import { putRun, doStatus, OFFLINE, FLAGS, cmd, jsonOf, roundRepo, put, commitAll, git, head, actionOf, SET_LOOP, cleanEnvLoop, doRun, doNext, addOpen, events, world } from './test-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { PROPOSAL, wtOf } from './change-loop-fixtures.mjs';
 import { createHash } from 'node:crypto';
@@ -1117,4 +1117,158 @@ test('D-2 session-next does not hold a change of alpha whose dependency is archi
   const { root, wt } = heldOnNamed('default/a');
   archive(root, 'a');
   assert.notEqual(sessionNextOf(wt, 'b').held?.why, 'after');
+});
+
+// ---------------------------------------------------------------- D-10: the locks follow the session's run
+
+// Invariant: the stop, hand-off and subagent locks of a roadmap run read the run file, the lines and the open changes of the roadmap and round the session's run names, and no other.
+// Layer: roadmap-loop.mjs#roadmapStopDecision, #roadmapAgentDecision, #roadmapSubagentStopDecision (the decisions `guard.mjs stop|agent|subagent-stop` ask). Suite: roadmap-named.
+const ROUNDS_23 = '# Roadmap\n\n## Round 2: second\n- [x] a2\n\n## Round 3: third\n- [ ] a3\n';
+// A project whose default roadmap lists `d1` and whose `alpha` lists what `alphaText` says; `changes` are the open changes (all at their first stage).
+const lockProject = ({ defaultLines = ['[x] d1'], alphaText = ROUND_ONE('[ ] a1'), changes = { a1: {} } } = {}) => {
+  const root = lkProject(defaultLines, changes);
+  put(root, { 'openspec/roadmaps/alpha.md': alphaText });
+  commitAll(root, 'alpha roadmap');
+  return root;
+};
+// The transcript of a session that typed `/devkit roadmap <words>` and got the line `devkit-roadmap: <line>` back.
+const runTranscript = (words, line) => lkTranscript([lkTyped(`roadmap ${words}`.trim()), lkAssistant(), lkResult(`devkit-roadmap: ${line}\n{"version":1}`)]);
+const alphaRun = (root, patch = {}) => writeRunAt(alphaFile(root), { places: 1, ...patch });
+const stopDecision = (root, transcript) => withTmp(() => LOOP.roadmapStopDecision(lkStopInput(root, transcript), lkOpts()));
+const handOff = (root, transcript, id) => withTmp(() => LOOP.roadmapAgentDecision(lkAgentInput(root, transcript, PLANNER_TYPE, BRIEF(id)), lkOpts()));
+const AGENT_AT = '2026-11-21T10:00:00.000Z';
+
+test('AC-11 the stop of an alpha session with a stage ready is refused once, naming the change and --roadmap alpha', () => {
+  const root = lockProject();
+  alphaRun(root);
+  const transcript = runTranscript('alpha', 'alpha 1');
+  const d = stopDecision(root, transcript);
+  assert.deepEqual([d.decision, d.why, d.change], ['refuse', 'stage-ready', 'a1']);
+  assert.ok(d.reason.includes('--roadmap alpha'), d.reason);
+  assert.ok(!d.reason.includes('--round'), d.reason);
+});
+test('AC-11 the stop of an alpha session whose file says stopping is let through', () => {
+  const root = lockProject();
+  alphaRun(root, { stopping: true });
+  assert.equal(stopDecision(root, runTranscript('alpha', 'alpha 1')).why, 'stopping');
+});
+test('AC-11 the stop of an alpha session with no alpha run file is let through (a lock does not guess; passes on the base)', () => {
+  const root = lockProject();
+  putRun(root, { places: 1 });
+  assert.equal(stopDecision(root, runTranscript('alpha', 'alpha 1')).decision, 'allow');
+});
+test('AC-11 the stop of the default session is let through while only alpha has work ready (guard of today, passes on the base)', () => {
+  const root = lockProject();
+  putRun(root, { places: 1 });
+  alphaRun(root);
+  const d = stopDecision(root, runTranscript('', '1'));
+  assert.deepEqual([d.decision, d.why], ['allow', 'nothing-ready']);
+});
+test('AC-11 the stop of the default session with default work ready is refused and its reason carries no --roadmap (guard of today, passes on the base)', () => {
+  const root = lockProject({ defaultLines: ['[ ] d1'], changes: { d1: {}, a1: {} } });
+  putRun(root, { places: 1 });
+  alphaRun(root);
+  const d = stopDecision(root, runTranscript('', '1'));
+  assert.deepEqual([d.decision, d.change], ['refuse', 'd1']);
+  assert.ok(!d.reason.includes('--roadmap'), d.reason);
+});
+test('AC-11 the stop of an alpha round 2 session is let through while only a line of round 3 could start', () => {
+  const root = lockProject({ alphaText: ROUNDS_23, changes: { a3: {} } });
+  alphaRun(root);
+  const d = stopDecision(root, runTranscript('alpha round 2', 'alpha round 2 1'));
+  assert.deepEqual([d.decision, d.why], ['allow', 'nothing-ready']);
+});
+test('AC-11 the stop of an alpha round 3 session with that round ready is refused and names --roadmap alpha --round 3', () => {
+  const root = lockProject({ alphaText: ROUNDS_23, changes: { a3: {} } });
+  alphaRun(root);
+  const d = stopDecision(root, runTranscript('alpha round 3', 'alpha round 3 1'));
+  assert.deepEqual([d.decision, d.change], ['refuse', 'a3']);
+  assert.ok(d.reason.includes('--roadmap alpha --round 3'), d.reason);
+});
+
+test('AC-11 a hand-off of the alpha session for a change of the default roadmap is refused as not open', () => {
+  const root = lockProject({ defaultLines: ['[ ] d1'], changes: { d1: {}, a1: {} } });
+  putRun(root, { places: 1 });
+  alphaRun(root);
+  const d = handOff(root, runTranscript('alpha', 'alpha 1'), 'd1');
+  assert.deepEqual([d.decision, d.why, d.change], ['refuse', 'not-open', 'd1']);
+  assert.ok(d.reason.includes('a1'), 'the open changes it names are alpha\'s');
+  assert.deepEqual(RUN.readRun(alphaFile(root)).inflight, {});
+  assert.deepEqual(RUN.readRun(RUN.runFilePath(root)).inflight, {});
+});
+test('AC-11 a hand-off of the alpha session for an alpha change is recorded in flight in roadmap-run-alpha.json only', () => {
+  const root = lockProject({ defaultLines: ['[ ] d1'], changes: { d1: {}, a1: {} } });
+  putRun(root, { places: 1 });
+  alphaRun(root);
+  const d = handOff(root, runTranscript('alpha', 'alpha 1'), 'a1');
+  assert.deepEqual([d.decision, d.change], ['allow', 'a1']);
+  assert.deepEqual(Object.keys(RUN.readRun(alphaFile(root)).inflight), ['a1']);
+  assert.deepEqual(RUN.readRun(RUN.runFilePath(root)).inflight, {});
+});
+test('AC-11 a hand-off of the default session for an alpha change is refused as not open (guard of today, passes on the base)', () => {
+  const root = lockProject({ defaultLines: ['[ ] d1'], changes: { d1: {}, a1: {} } });
+  putRun(root, { places: 1 });
+  alphaRun(root);
+  assert.equal(handOff(root, runTranscript('', '1'), 'a1').why, 'not-open');
+});
+test('AC-11 a hand-off of an alpha round 2 session for a change of round 3 is refused as not open', () => {
+  const root = lockProject({ alphaText: ROUNDS_23, changes: { a3: {} } });
+  alphaRun(root);
+  assert.equal(handOff(root, runTranscript('alpha round 2', 'alpha round 2 1'), 'a3').why, 'not-open');
+});
+
+test('AC-11 the subagent stop of an alpha session clears the entry in flight in roadmap-run-alpha.json', () => {
+  const root = lockProject({ changes: { a1: { have: UP_TO_TASKS } } });
+  alphaRun(root, { inflight: { a1: { kind: 'agent', stage: 'design', agentType: PLANNER_TYPE, at: AGENT_AT } } });
+  const transcript = runTranscript('alpha', 'alpha 1');
+  const agentFile = join(lkSandbox(), 'agent-0001.jsonl');
+  writeFileSync(agentFile, `${lkStored({ type: 'user', isSidechain: true, agentId: 'agent-0001', message: { role: 'user', content: BRIEF('a1', 'design') } })}\n${lkAssistant()}\n`);
+  const input = { session_id: 'session-roadmap-0001', transcript_path: transcript, cwd: root, hook_event_name: 'SubagentStop', stop_hook_active: false, agent_id: 'agent-0001', agent_type: PLANNER_TYPE, agent_transcript_path: agentFile, last_assistant_message: 'done' };
+  const d = withTmp(() => LOOP.roadmapSubagentStopDecision(input, lkOpts()));
+  assert.deepEqual([d.decision, d.why, d.change], ['allow', 'delivered', 'a1']);
+  assert.deepEqual(RUN.readRun(alphaFile(root)).inflight, {});
+});
+
+// ---------------------------------------------------------------- D-12: /devkit status lists every roadmap
+
+// Invariant: `/devkit status` prints the board as it did, preceded by one row per roadmap (done of total) only when a named or invalid roadmap file exists.
+// Layer: roadmap-loop.mjs#statusCmd and #boardOf (through `status`). Suite: roadmap-named.
+const FORTY = [...Array.from({ length: 12 }, (_, i) => `[x] done-${i + 1}`), ...Array.from({ length: 28 }, (_, i) => `[ ] todo-${i + 1}`)];
+const ALPHA_THREE = ROUND_ONE('[ ] a1', '[ ] a2', '[ ] a3');
+// What `status` printed on a project with only openspec/roadmap.md (`[x] d1`, `[ ] d2`) and on one with no roadmap, before this change.
+const TODAYS_BOARD = 'Roadmap: 0 open of 1 · 1 in the queue · 0 archived\n\nIn the queue\n  d2   ready to start\nOutside the roadmap (the roadmap does not touch them)\n  d1   ticked on the roadmap but not archived\n';
+const TODAYS_NOTHING = 'This project has no roadmap and no unfinished change.\n';
+const row = rowAt(10); // the ids pad to the longest id plus three: `default` and `Beta.md` give 10
+const alphaRow = rowAt(8); // `alpha` alone gives 8
+const statusOf = (root) => doStatus(root).stdout;
+
+test('AC-14 status with no named roadmap file prints exactly today\'s board (guard of today, passes on the base)', () => {
+  assert.equal(statusOf(projectWithRoadmaps({}, { roadmap: ROUND_ONE('[x] d1', '[ ] d2') })), TODAYS_BOARD);
+  assert.equal(statusOf(projectWithRoadmaps({}, {})), TODAYS_NOTHING);
+});
+test('AC-7 status with the default roadmap (12 of 40) and alpha (0 of 3) opens with the header, default, alpha, then the board', () => {
+  const root = projectWithRoadmaps({ alpha: ALPHA_THREE }, { roadmap: ROUND_ONE(...FORTY) });
+  const lines = statusOf(root).split('\n');
+  assert.deepEqual(lines.slice(0, 3), [say('status-roadmaps'), row('default', say('status-roadmap', { done: 12, total: 40 })), row('alpha', say('status-roadmap', { done: 0, total: 3 }))]);
+  assert.match(lines.slice(3).join('\n'), /^\nRoadmap: /, 'the board of the default roadmap follows');
+});
+test('AC-7 the board that follows the roadmap rows is the one a project with only that default roadmap prints', () => {
+  const small = { roadmap: ROUND_ONE('[x] d1', '[ ] d2') };
+  const out = statusOf(projectWithRoadmaps({ alpha: ALPHA_THREE }, small));
+  assert.ok(out.endsWith(`\n${TODAYS_BOARD}`), out);
+});
+test('AC-7 an invalid file is listed after the named roadmaps, and names its file', () => {
+  const root = projectWithRoadmaps({ alpha: ALPHA_THREE, Beta: ALPHA_THREE }, { roadmap: ROUND_ONE('[x] d1') });
+  const lines = statusOf(root).split('\n');
+  assert.deepEqual(lines.slice(1, 4), [row('default', say('status-roadmap', { done: 1, total: 1 })), row('alpha', say('status-roadmap', { done: 0, total: 3 })), row('Beta.md', say('status-roadmap-invalid'))]);
+});
+test('AC-7 with no default file status lists alpha and then today\'s no-roadmap board', () => {
+  const root = projectWithRoadmaps({ alpha: ALPHA_THREE }, {});
+  assert.equal(statusOf(root), `${say('status-roadmaps')}\n${alphaRow('alpha', say('status-roadmap', { done: 0, total: 3 }))}\n\n${TODAYS_NOTHING}`);
+});
+test('AC-7 a roadmap\'s archived line counts as done', () => {
+  const root = projectWithRoadmaps({ alpha: ALPHA_THREE }, { roadmap: ROUND_ONE('[ ] d1') });
+  put(root, { 'openspec/changes/archive/2026-11-20-a2/.openspec.yaml': 'schema: devkit\n' });
+  commitAll(root, 'archive a2');
+  assert.ok(statusOf(root).includes(row('alpha', say('status-roadmap', { done: 1, total: 3 }))));
 });

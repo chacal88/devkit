@@ -38,7 +38,7 @@
 
 import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { dirname, join, relative } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -593,14 +593,28 @@ export function decideRoadmap(f) {
 
 // The text of `/devkit status`: the count line, the load line while a start is held, then the blocks that have a row,
 // ids padded to the longest id of the board plus three spaces. Without a roadmap: the unfinished changes, or nothing.
+// With a named or an invalid roadmap file (`f.roadmaps`, D-12) the roadmaps come first, one row each, then a blank line and the board.
 export function boardOf(f) {
+  const roadmaps = f.roadmaps ?? [];
+  if (!roadmaps.some((r) => r.invalid || r.name !== 'default')) return boardRows(f);
+  const lang = normalizeLang(f.lang);
+  const rows = roadmaps.map((r) => (r.invalid
+    ? { id: basename(r.file), text: render(lang, 'status-roadmap-invalid') }
+    : { id: r.name, text: render(lang, 'status-roadmap', { done: r.done, total: r.total }) }));
+  return `${rowsTable(rows, [render(lang, 'status-roadmaps')])}\n\n${boardRows(f)}`;
+}
+
+// A table of rows { id, text }, ids padded to the longest id plus three spaces, after the `intro` lines.
+function rowsTable(rows, intro) {
+  const width = Math.max(0, ...rows.map((r) => r.id.length)) + 3;
+  return [...intro, ...rows.map((r) => `  ${r.id.padEnd(width)}${r.text}`)].join('\n');
+}
+
+function boardRows(f) {
   const lang = normalizeLang(f.lang);
   const say = (key, params) => render(lang, key, params);
   const unfinished = f.unfinished ?? [];
-  const table = (rows, intro) => {
-    const width = Math.max(0, ...rows.map((r) => r.id.length)) + 3;
-    return [...intro, ...rows.map((r) => `  ${r.id.padEnd(width)}${r.text}`)].join('\n');
-  };
+  const table = rowsTable;
   if (f.hasRoadmap === false) {
     if (unfinished.length === 0) return say('status-nothing');
     return table(unfinished.map((u) => ({ id: u.id, text: u.where })), [say('status-no-roadmap')]);
@@ -779,6 +793,9 @@ function stageModelsOf(start, found, { env, lang, openspec, gh }) {
   }
 }
 
+// The rounds a run reads: all of the roadmap's, or the one whose label is `round`; null when the roadmap does not exist.
+const roundsOfRun = (mine, round) => (mine === null ? null : round === null ? mine.rounds : mine.rounds.filter((r) => roundLabelOf(r.title) === round));
+
 // Every fact `decideRoadmap` and `boardOf` need, read from the roadmap, the checkouts, the run file and the load. `after` is
 // { <id>: <progress key> }; `wheres` is `new` (the open changes never announced), `open` (every open change) or `board` (the
 // unfinished changes that are not on the roadmap); `readFlying` also reads the action of a change in flight (the board shows it); `readOwn` (the default) reads
@@ -800,7 +817,7 @@ export function collectRoadmap(cwd, {
   // Every roadmap is read once (D-7): the run's own, with the lines of its round only, and what the others say of its lines and of the pool.
   const all = listRoadmaps(start).roadmaps;
   const mine = all.find((r) => r.name === roadmap) ?? null;
-  const rounds = mine === null ? null : (round === null ? mine.rounds : mine.rounds.filter((r) => roundLabelOf(r.title) === round));
+  const rounds = roundsOfRun(mine, round);
   const idsOf = (r) => r.rounds.flatMap((x) => x.items.map((i) => i.id));
   const mineIds = new Set(mine ? idsOf(mine) : []);
   const otherIds = new Set(all.filter((r) => r.name !== roadmap).flatMap(idsOf).filter((id) => !mineIds.has(id)));
@@ -910,11 +927,11 @@ export function collectRoadmap(cwd, {
 // any error of its own, an unreadable run file included. The two stop locks refuse once per state (change-loop's record).
 const BRIEF_OF = /^Change ([A-Za-z0-9][\w.-]*) \(/;
 
-// The run file of the repository, which must exist and hold a JSON object: a lock does not guess over a file it cannot read.
-function strictRunFile(cwd, file = null) {
+// The run file of the repository (the named roadmap's, the default's when none is named), which must exist and hold a JSON object: a lock does not guess over a file it cannot read.
+function strictRunFile(cwd, file = null, roadmap = 'default') {
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
-  const own = file ?? runFilePath(start);
+  const own = file ?? runFilePath(start, roadmap);
   if (!isObject(JSON.parse(readFileSync(own, 'utf8')))) throw new LoopUsageError('the run file does not hold an object');
   return { start, file: own };
 }
@@ -943,27 +960,28 @@ export function roadmapStopDecision(input, { env = process.env, run, gh, openspe
     if (!current) return allow('no-run');
     if (current.stopping) return allow('stopping'); // RS1
     const cwd = input.cwd ?? process.cwd();
-    const { start, file } = strictRunFile(cwd);
+    const { roadmap = 'default', round = null } = current; // the roadmap and round the session's run names (D-10)
+    const { start, file } = strictRunFile(cwd, null, roadmap);
     if (readRun(file).stopping) return allow('stopping');
     const lang = normalizeLang(env.CLAUDE_PLUGIN_OPTION_LANGUAGE);
     const limit = limitOf(env.CLAUDE_PLUGIN_OPTION_LOAD_LIMIT);
     // The machines setting is read, but no machine is asked and no claim is read through gh: every listed machine is out of reach here, so
     // nothing only another machine could take refuses the stop (remote-worker D-11). An unreadable setting is no setting.
     const machines = parseMachines(env.CLAUDE_PLUGIN_OPTION_MACHINES).machines ?? [];
-    const facts = collectRoadmap(start, { env, lang, load: load(), limit, openspec, gh, wheres: 'none', readOwn: false, machines, probe: false, ssh, claimsGh: OFFLINE_GH });
+    const facts = collectRoadmap(start, { env, lang, load: load(), limit, openspec, gh, wheres: 'none', readOwn: false, machines, probe: false, ssh, claimsGh: OFFLINE_GH, roadmap, round });
     if (facts.hasRoadmap === false) return allow('no-roadmap');
     const { actions } = decideRoadmap(facts); // read-only: nothing is written
     if (actions.length === 0) return allow('nothing-ready'); // RS2
     const key = `roadmap:${actions.map((a) => `${a.change}:${a.kind}:${a.progressKey}`).sort().join(',')}`;
     const reason = `${readyText(actions[0])}; run it, or end the run as blocked and say why. `
-      + `The next actions come from: node ${HOOKS_DIR}/roadmap-loop.mjs next --lang ${lang} --load-limit ${limit}`;
+      + `The next actions come from: node ${HOOKS_DIR}/roadmap-loop.mjs next --lang ${lang} --load-limit ${limit}${roadmap === 'default' ? '' : ` --roadmap ${roadmap}`}${round === null ? '' : ` --round ${round}`}`;
     return refuseOnce(input, key, 'stage-ready', actions[0].change, reason); // RS3, RS4
   } catch { return allow('error'); } // RS5
 }
 
 // The ids of the changes open on the roadmap (C5 without the previous script, which `isPreviousScript` tells per change).
-function openOnRoadmap(start, env, gh) {
-  const rounds = readRoadmap(start);
+function openOnRoadmap(start, env, gh, { roadmap = 'default', round = null } = {}) {
+  const rounds = roundsOfRun(listRoadmaps(start).roadmaps.find((r) => r.name === roadmap) ?? null, round);
   if (rounds === null) throw new LoopUsageError('no roadmap');
   const open = new Set(unfinished(start, { env, gh }).map((u) => u.id));
   const archived = archivedOnDefault(start, { env, gh });
@@ -1001,7 +1019,8 @@ export function roadmapAgentDecision(input, { env = process.env, run, gh = OFFLI
     if (input.agent_type) return allow('subagent'); // RH0
     const current = run ?? roadmapRunOf(input);
     if (!current) return allow('no-run');
-    const { start, file } = strictRunFile(input.cwd ?? process.cwd());
+    const { roadmap = 'default', round = null } = current;
+    const { start, file } = strictRunFile(input.cwd ?? process.cwd(), null, roadmap);
     const prompt = input.tool_input?.prompt;
     change = typeof prompt === 'string' ? (BRIEF_OF.exec(prompt)?.[1] ?? null) : null;
     const notOpen = (open) => refusal('not-open', change, `in a /devkit roadmap run a hand-off names a change open on the roadmap: ${change} is not one; the open changes are: ${open.join(', ') || 'none'}`); // RH2
@@ -1010,11 +1029,11 @@ export function roadmapAgentDecision(input, { env = process.env, run, gh = OFFLI
       if (!isRequirementsHelper(start, change, input.tool_input?.subagent_type)) {
         return refusal('own-sessions', change, 'in this /devkit roadmap run each change runs in a session of its own: its stages are handed in that session, not here');
       }
-      const open = openOnRoadmap(start, env, gh);
+      const open = openOnRoadmap(start, env, gh, { roadmap, round });
       return !open.includes(change) || isPreviousScript(start, change, env) ? notOpen(open) : allow('grill-helper', change);
     }
     if (!change) return refusal('no-brief', null, 'in a /devkit roadmap run every hand-off starts with the brief the loop gave, which names its change'); // RH1
-    const open = openOnRoadmap(start, env, gh);
+    const open = openOnRoadmap(start, env, gh, { roadmap, round });
     if (!open.includes(change) || isPreviousScript(start, change, env)) return notOpen(open); // RH2
     const decision = handOffFor(input, change, { command: 'roadmap' }); // RH3
     if (decision.decision === 'allow') { // RH4
@@ -1045,7 +1064,7 @@ export function roadmapSubagentStopDecision(input, { env = process.env, run } = 
   try {
     const current = run ?? roadmapRunOf(input);
     if (!current) return allow('no-run');
-    const { file } = strictRunFile(input.cwd ?? process.cwd());
+    const { file } = strictRunFile(input.cwd ?? process.cwd(), null, current.roadmap ?? 'default');
     change = changeOfSubagent(input, file);
     if (!change) return allow('no-change'); // RU1
     const decision = subagentStopFor(input, change, { env }); // RU2 to RU5
@@ -1652,6 +1671,19 @@ function checkoutCmd(args, ctx) {
   return { code: 0, stdout: json({ version: 1, change: id, machine: machine.host, worktree: answer.data.worktree }), stderr: '' };
 }
 
+// The rows `/devkit status` lists before the board (D-12): { name, done, total } for each roadmap (the default first, the named by code point), then { file, invalid: true } for each invalid file.
+function roadmapRows(start, ctx) {
+  const { roadmaps, invalid } = listRoadmaps(start);
+  const archived = archivedOnDefault(start, { env: ctx.env, gh: ctx.gh });
+  const open = new Set(unfinished(start, { env: ctx.env, gh: ctx.gh }).map((u) => u.id));
+  const rows = roadmaps.map((r) => {
+    const lines = classifyLines(r.rounds, { archived, open, previous: new Set(), declared: {} });
+    return { name: r.name, done: lines.filter((l) => DONE_CLASSES.includes(l.cls)).length, total: lines.length };
+  });
+  const files = invalid.map((i) => i.file).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return [...rows, ...files.map((file) => ({ file, invalid: true }))];
+}
+
 function statusCmd(args, ctx) {
   const opts = parseOpts(args, { values: ['--lang', '--load-limit', '--machines'], flags: ['--json'] });
   if (opts.positional.length) throw new LoopUsageError(USAGE);
@@ -1668,7 +1700,8 @@ function statusCmd(args, ctx) {
     const lines = spendBlock(locate(start, id).root, id, { lang, env: ctx.env });
     if (lines.length) blocks.push([id, ...lines.map((line) => `  ${line}`)].join('\n'));
   }
-  const board = blocks.length ? `${boardOf(facts)}\n\n${blocks.join('\n')}` : boardOf(facts);
+  const shown = boardOf({ ...facts, roadmaps: roadmapRows(start, ctx) });
+  const board = blocks.length ? `${shown}\n\n${blocks.join('\n')}` : shown;
   if (readDevkitSettings(start).driver !== 'compozy') return plain(board);
   return plain(`${board}\n${compozyStatusLine(start, lang, ctx)}`);
 }
