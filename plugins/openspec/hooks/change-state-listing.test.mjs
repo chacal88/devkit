@@ -4,13 +4,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { availableParallelism, tmpdir } from 'node:os';
+import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { gitRepo, put, commitAll, roundRepo, cleanEnvLoop as cleanEnv, SET_LOOP as SET } from './test-fixtures.mjs';
 import * as changeLoopModule from './change-loop.mjs';
 import { main, runFilePath } from './change-loop.mjs';
 import { LOOP, IDENT, addChange } from './change-loop-fixtures.mjs';
+import { tmpFolder } from './test-tmp.mjs';
 
 for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
 
@@ -22,7 +23,7 @@ const LOG_VAR = 'STATE_LISTING_STANDIN_LOG';
 // with the same arguments, logs `end <change> <ms>` and exits with the real CLI's status. `<change>` is the value after
 // `--change`, or `-`.
 function standIn() {
-  const dir = mkdtempSync(join(tmpdir(), 'devkit-listing-standin-'));
+  const dir = tmpFolder('devkit-listing-standin-');
   const log = join(dir, 'calls.log');
   writeFileSync(log, '');
   const script = `#!${process.execPath}
