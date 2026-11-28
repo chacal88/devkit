@@ -852,8 +852,14 @@
       "plugins/openspec/hooks/change-loop-declared.test.mjs",
       "plugins/openspec/hooks/validate-type.test.mjs"
     ],
+    "plugins/openspec/skills/devkit-session/SKILL.md": [
+      "plugins/openspec/hooks/change-loop-declared.test.mjs",
+      "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
+      "plugins/openspec/hooks/roadmap-loop-upfront.test.mjs"
+    ],
     "plugins/openspec/skills/devkit/SKILL.md": [
       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
+      "plugins/openspec/hooks/change-loop-declared.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs"
     ],
     "plugins/openspec/skills/devkit/scripts/changes-under-way.mjs": [

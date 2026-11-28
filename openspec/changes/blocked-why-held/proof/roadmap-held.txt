@@ -1,0 +1,8 @@
+$ cat .git/devkit/roadmap-run.json (before)
+{"version":1,"session":"S1","places":1,"stopping":false,"asking":null,"inflight":{"a":{"kind":"agent","stage":"delivery","agentType":"commit-and-pr","at":"2026-11-28T18:00:00.000Z"}},"declared":{},"announced":{},"starting":[],"held":false,"holding":false,"changeSessions":false,"startedSessions":{},"turn":null}
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs reply blocked --param id=a --param why=held --lang en
+devkit-end: a blocked
+The change a stopped: it waits for the coordinator's word before it opens or merges its pull request. Nothing more runs until this is sorted out.
+exit 0
+$ node -e (the run file's declared and inflight entries after it)
+{"declared":{"a":{"state":"blocked","why":"held","params":{}}},"inflight":{}}

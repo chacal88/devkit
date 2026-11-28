@@ -3318,3 +3318,13 @@ test('post-merge-validate 3: the roadmap line names the merge check and the sibl
   assert.match(line, /evidence-attempts-by-failure/);
 });
 
+
+// Invariant: both message tables hold `blocked-why.held` with the one text each, and no parameter to fill. Layer: the message tables. Suite: change-loop.
+test('blocked-why-held AC-2 both tables hold blocked-why.held with no parameter, and the blocked reply renders it', () => {
+  assert.equal(MESSAGES.en['blocked-why.held'], 'it waits for the coordinator\'s word before it opens or merges its pull request');
+  assert.equal(MESSAGES['pt-BR']['blocked-why.held'], 'espera a palavra do coordenador antes de abrir ou fazer o merge do pull request');
+  for (const lang of ['en', 'pt-BR']) {
+    assert.ok(!MESSAGES[lang]['blocked-why.held'].includes('{'), lang);
+    assert.ok(render(lang, 'blocked', { id: 'x', why: 'held' }).includes(render(lang, 'blocked-why.held')), lang);
+  }
+});

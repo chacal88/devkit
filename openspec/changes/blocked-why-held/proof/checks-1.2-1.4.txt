@@ -1,0 +1,29 @@
+ 17:51:19 up 8 days,  4:12,  7 users,  load average: 1.64, 1.63, 1.87
+EXIT 0
+✔ coordinator-loop-fixes AC-19 T139 the flow page, the config comments, the coordination design and ADR 0023 name the x-devkit block (5.585261ms)
+✔ coordinator-loop-fixes AC-7 T147 ADR 0032 keeps its decisions and records the plan's three limits in a dated Note, which the CompozyOS page names (1.704945ms)
+✔ coordinator-loop-fixes AC-19 T148 ADR 0023's header names the settings ADR that amends it (0.606682ms)
+✔ coordinator-loop-fixes AC-20 T140 the config context holds the Live roadmap rule right after Test history (0.522796ms)
+✔ blocked-why-held AC-1 reply blocked why=held prints the end line first, then the held reply, in both languages (0.745783ms)
+✔ blocked-why-held AC-3 the stop is allowed after the session declared a hold (163.408185ms)
+✔ blocked-why-held AC-4 roadmap-loop reply blocked why=held records the hold, and changeState reads it blocked, held, under the blocked title (54.992949ms)
+✔ blocked-why-held AC-6 the devkit and devkit-session skills declare a hold with reply blocked why=held (0.738686ms)
+ℹ tests 70
+ℹ suites 0
+ℹ pass 70
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154718.241421
+=== plugins/openspec/hooks/change-loop-declared.test.mjs: pass 154.8s
+pass 232.5s plugins/openspec/hooks/change-loop-compozy.test.mjs
+pass 154.8s plugins/openspec/hooks/change-loop-declared.test.mjs
+pass 342.4s plugins/openspec/hooks/change-loop.test.mjs
+pass 170.7s plugins/openspec/hooks/roadmap-loop-followups.test.mjs
+pass 257.1s plugins/openspec/hooks/roadmap-loop-upfront.test.mjs
+pass 257.8s plugins/openspec/hooks/roadmap-loop.test.mjs
+pass 15.7s plugins/openspec/hooks/test-suite.test.mjs
+suite: 7 files, 915 tests, 915 pass, 0 fail, 754.3s, concurrency 2
+
+[exited with code 0]

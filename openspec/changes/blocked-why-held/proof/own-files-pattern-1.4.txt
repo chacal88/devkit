@@ -1,0 +1,382 @@
+selected plugins/compozy/kit/scripts/gen-agents.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-declared.test.mjs by plugins/openspec/hooks/change-loop-declared.test.mjs, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/skills/devkit-session/SKILL.md, plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/change-loop-remote-state.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/change-loop.test.mjs
+selected plugins/openspec/hooks/change-state-stages.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/compozy-driver.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/deliver-check-archive.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/delivery-models.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/delivery-train.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/flow-check.test.mjs by plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/jira-task.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/project-loop.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/release-tags.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-followups.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/skills/devkit-session/SKILL.md
+selected plugins/openspec/hooks/roadmap-loop-upfront.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop-upfront.test.mjs, plugins/openspec/skills/devkit-session/SKILL.md
+selected plugins/openspec/hooks/roadmap-loop.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/stage-models.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/status-line.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by scripts/test-map.json
+selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/change-loop.mjs
+start plugins/openspec/hooks/change-loop.test.mjs
+start plugins/openspec/hooks/deliver-check-archive.test.mjs
+=== plugins/openspec/hooks/change-loop.test.mjs
+✔ blocked-why-held AC-2 both tables hold blocked-why.held with no parameter, and the blocked reply renders it (2.930775ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140.007321
+=== plugins/openspec/hooks/change-loop.test.mjs: pass 0.2s
+start plugins/openspec/hooks/change-loop-compozy.test.mjs
+=== plugins/openspec/hooks/deliver-check-archive.test.mjs
+✔ plugins/openspec/hooks/deliver-check-archive.test.mjs (137.441471ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 147.286409
+=== plugins/openspec/hooks/deliver-check-archive.test.mjs: pass 0.2s
+start plugins/openspec/hooks/flow-check.test.mjs
+=== plugins/openspec/hooks/change-loop-compozy.test.mjs
+✔ plugins/openspec/hooks/change-loop-compozy.test.mjs (156.315325ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 168.489074
+=== plugins/openspec/hooks/change-loop-compozy.test.mjs: pass 0.2s
+start plugins/openspec/hooks/roadmap-loop-followups.test.mjs
+=== plugins/openspec/hooks/roadmap-loop-followups.test.mjs
+✔ plugins/openspec/hooks/roadmap-loop-followups.test.mjs (130.101019ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 139.669445
+=== plugins/openspec/hooks/roadmap-loop-followups.test.mjs: pass 0.2s
+start plugins/openspec/hooks/delivery-train.test.mjs
+=== plugins/openspec/hooks/delivery-train.test.mjs
+✔ plugins/openspec/hooks/delivery-train.test.mjs (138.739069ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148.329241
+=== plugins/openspec/hooks/delivery-train.test.mjs: pass 0.2s
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✔ plugins/openspec/hooks/guard.test.mjs (118.994936ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.832467
+=== plugins/openspec/hooks/guard.test.mjs: pass 0.2s
+start plugins/openspec/hooks/roadmap-loop-upfront.test.mjs
+=== plugins/openspec/hooks/roadmap-loop-upfront.test.mjs
+✔ blocked-why-held AC-5 a freed place wakes no change whose hold the run file records (6.335007ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.227664
+=== plugins/openspec/hooks/roadmap-loop-upfront.test.mjs: pass 0.2s
+start plugins/openspec/hooks/project-loop.test.mjs
+=== plugins/openspec/hooks/project-loop.test.mjs
+✔ plugins/openspec/hooks/project-loop.test.mjs (2655.168757ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2665.384545
+=== plugins/openspec/hooks/project-loop.test.mjs: pass 2.7s
+start plugins/openspec/hooks/change-loop-remote-state.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state.test.mjs
+✔ plugins/openspec/hooks/change-loop-remote-state.test.mjs (124.999395ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 134.638197
+=== plugins/openspec/hooks/change-loop-remote-state.test.mjs: pass 0.2s
+start plugins/openspec/hooks/delivery-models.test.mjs
+=== plugins/openspec/hooks/delivery-models.test.mjs
+✔ plugins/openspec/hooks/delivery-models.test.mjs (476.087537ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 489.605753
+=== plugins/openspec/hooks/delivery-models.test.mjs: pass 0.6s
+start plugins/openspec/hooks/roadmap-loop.test.mjs
+=== plugins/openspec/hooks/roadmap-loop.test.mjs
+✔ plugins/openspec/hooks/roadmap-loop.test.mjs (121.257907ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.156458
+=== plugins/openspec/hooks/roadmap-loop.test.mjs: pass 0.2s
+start plugins/openspec/hooks/stage-models.test.mjs
+=== plugins/openspec/hooks/stage-models.test.mjs
+✔ plugins/openspec/hooks/stage-models.test.mjs (147.608468ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 159.233146
+=== plugins/openspec/hooks/stage-models.test.mjs: pass 0.2s
+start plugins/core/skills/review-change/scripts/review-round.test.mjs
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs
+✔ plugins/core/skills/review-change/scripts/review-round.test.mjs (89.331842ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.013566
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs: pass 0.2s
+start plugins/openspec/hooks/change-loop-declared.test.mjs
+=== plugins/openspec/hooks/change-loop-declared.test.mjs
+✔ blocked-why-held AC-1 reply blocked why=held prints the end line first, then the held reply, in both languages (5.402582ms)
+✔ blocked-why-held AC-3 the stop is allowed after the session declared a hold (167.859415ms)
+✔ blocked-why-held AC-4 roadmap-loop reply blocked why=held records the hold, and changeState reads it blocked, held, under the blocked title (54.582162ms)
+✔ blocked-why-held AC-6 the devkit and devkit-session skills declare a hold with reply blocked why=held (1.123792ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 370.208627
+=== plugins/openspec/hooks/change-loop-declared.test.mjs: pass 0.4s
+start plugins/openspec/hooks/test-suite.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs
+✔ plugins/openspec/hooks/test-suite.test.mjs (109.41285ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.458795
+=== plugins/openspec/hooks/test-suite.test.mjs: pass 0.2s
+start plugins/openspec/hooks/delivery-train-after.test.mjs
+=== plugins/openspec/hooks/delivery-train-after.test.mjs
+✔ plugins/openspec/hooks/delivery-train-after.test.mjs (190.242195ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 205.291535
+=== plugins/openspec/hooks/delivery-train-after.test.mjs: pass 0.3s
+start plugins/openspec/hooks/version-pin.test.mjs
+=== plugins/openspec/hooks/version-pin.test.mjs
+✔ plugins/openspec/hooks/version-pin.test.mjs (876.34926ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 889.529819
+=== plugins/openspec/hooks/version-pin.test.mjs: pass 1.0s
+start plugins/openspec/hooks/status-line.test.mjs
+=== plugins/openspec/hooks/status-line.test.mjs
+✔ plugins/openspec/hooks/status-line.test.mjs (141.291308ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 157.454587
+=== plugins/openspec/hooks/status-line.test.mjs: pass 0.2s
+start plugins/openspec/hooks/change-loop-remote.test.mjs
+=== plugins/openspec/hooks/change-loop-remote.test.mjs
+✔ plugins/openspec/hooks/change-loop-remote.test.mjs (142.685202ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.634735
+=== plugins/openspec/hooks/change-loop-remote.test.mjs: pass 0.2s
+start plugins/openspec/hooks/release-tags.test.mjs
+=== plugins/openspec/hooks/release-tags.test.mjs
+✔ plugins/openspec/hooks/release-tags.test.mjs (121.743457ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.067561
+=== plugins/openspec/hooks/release-tags.test.mjs: pass 0.2s
+start plugins/openspec/skills/devkit/scripts/setup-block.test.mjs
+=== plugins/openspec/skills/devkit/scripts/setup-block.test.mjs
+✔ plugins/openspec/skills/devkit/scripts/setup-block.test.mjs (125.566509ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 137.590103
+=== plugins/openspec/skills/devkit/scripts/setup-block.test.mjs: pass 0.2s
+start plugins/compozy/kit/scripts/gen-agents.test.mjs
+=== plugins/compozy/kit/scripts/gen-agents.test.mjs
+✔ plugins/compozy/kit/scripts/gen-agents.test.mjs (98.502954ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107.537847
+=== plugins/compozy/kit/scripts/gen-agents.test.mjs: pass 0.1s
+start plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs
+=== plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs
+✔ plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs (97.348974ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.430526
+=== plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs: pass 0.2s
+start plugins/openspec/hooks/change-state-stages.test.mjs
+=== plugins/openspec/hooks/change-state-stages.test.mjs
+✔ plugins/openspec/hooks/change-state-stages.test.mjs (103.05626ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.061862
+=== plugins/openspec/hooks/change-state-stages.test.mjs: pass 0.2s
+start plugins/openspec/hooks/jira-task.test.mjs
+=== plugins/openspec/hooks/jira-task.test.mjs
+✔ plugins/openspec/hooks/jira-task.test.mjs (72.473055ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.022685
+=== plugins/openspec/hooks/jira-task.test.mjs: pass 0.1s
+start plugins/openspec/hooks/compozy-driver.test.mjs
+=== plugins/openspec/hooks/compozy-driver.test.mjs
+✔ plugins/openspec/hooks/compozy-driver.test.mjs (108.785644ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.985897
+=== plugins/openspec/hooks/compozy-driver.test.mjs: pass 0.2s
+=== plugins/openspec/hooks/flow-check.test.mjs
+✔ plugins/openspec/hooks/flow-check.test.mjs (11381.720028ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11391.242466
+=== plugins/openspec/hooks/flow-check.test.mjs: pass 11.4s
+pass 0.1s plugins/compozy/kit/scripts/gen-agents.test.mjs
+pass 0.2s plugins/core/skills/review-change/scripts/review-round.test.mjs
+pass 0.2s plugins/openspec/hooks/change-loop-compozy.test.mjs
+pass 0.4s plugins/openspec/hooks/change-loop-declared.test.mjs
+pass 0.2s plugins/openspec/hooks/change-loop-remote-state.test.mjs
+pass 0.2s plugins/openspec/hooks/change-loop-remote.test.mjs
+pass 0.2s plugins/openspec/hooks/change-loop.test.mjs
+pass 0.2s plugins/openspec/hooks/change-state-stages.test.mjs
+pass 0.2s plugins/openspec/hooks/compozy-driver.test.mjs
+pass 0.2s plugins/openspec/hooks/deliver-check-archive.test.mjs
+pass 0.6s plugins/openspec/hooks/delivery-models.test.mjs
+pass 0.3s plugins/openspec/hooks/delivery-train-after.test.mjs
+pass 0.2s plugins/openspec/hooks/delivery-train.test.mjs
+pass 11.4s plugins/openspec/hooks/flow-check.test.mjs
+pass 0.2s plugins/openspec/hooks/guard.test.mjs
+pass 0.1s plugins/openspec/hooks/jira-task.test.mjs
+pass 2.7s plugins/openspec/hooks/project-loop.test.mjs
+pass 0.2s plugins/openspec/hooks/release-tags.test.mjs
+pass 0.2s plugins/openspec/hooks/roadmap-loop-followups.test.mjs
+pass 0.2s plugins/openspec/hooks/roadmap-loop-upfront.test.mjs
+pass 0.2s plugins/openspec/hooks/roadmap-loop.test.mjs
+pass 0.2s plugins/openspec/hooks/stage-models.test.mjs
+pass 0.2s plugins/openspec/hooks/status-line.test.mjs
+pass 0.2s plugins/openspec/hooks/test-suite.test.mjs
+pass 1.0s plugins/openspec/hooks/version-pin.test.mjs
+pass 0.2s plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs
+pass 0.2s plugins/openspec/skills/devkit/scripts/setup-block.test.mjs
+suite: 27 files, 30 tests, 30 pass, 0 fail, 11.6s, concurrency 2
