@@ -138,7 +138,7 @@ average under 4 and the free disk checked, as D-1 says.
 
 ## 2. Cheaper fixtures, splits and the measured figures (phase 2)
 
-- [ ] 2.1 Conductor: the profile (D-5). For each file above 180 s in `proof/base-whole.txt`, run
+- [x] 2.1 Conductor: the profile (D-5). For each file above 180 s in `proof/base-whole.txt`, run
   it alone with the counting shims of D-5 and a fresh real-path `TMPDIR` under `/var/tmp`, and
   commit `openspec/changes/fast-suite/proof/profile.txt`: per file its seconds alone, its tests,
   its `gh`, `git` and Node starts, and the shims' text. Check: one row per such file (AC-5, AC-2).
