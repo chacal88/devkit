@@ -930,6 +930,14 @@ working tree as it was.
 - **WHEN** the merge is resolved
 - **THEN** each pack the branch bumped carries the base's version plus the branch's own bump kind in its manifest and in the marketplace, the branch's changelog entry sits above the base's newest with that number, every CI pin names the resolved devkit-openspec version, and the catalog is regenerated when a manifest changed
 
+#### Scenario: A manifest field only the branch edited
+- **WHEN** the branch bumped a pack and edited its `description` in `plugin.json` and in the pack's `marketplace.json` entry, and the base edited neither description since the merge base
+- **THEN** the command exits 0, both manifests carry the renumbered version and the branch's description, a field only the base edited keeps the base's value, and the catalog is regenerated from the kept description
+
+#### Scenario: A manifest field both sides edited
+- **WHEN** the branch and the base both edited the same manifest field beyond the version fields since the merge base, to different values or to the same value, or one side edited a field inside a pack entry the other side removed
+- **THEN** the command exits 2 with an `error` starting `a manifest field was edited on both sides:` that names the file and the field path, the branch is at its old head, no merge is in progress and the working tree is as it was
+
 #### Scenario: The result goes up with a plain push
 - **WHEN** the pull request's head was pushed before the command ran
 - **THEN** a plain `git push` of the new head to the same remote is accepted, with no force
@@ -939,7 +947,7 @@ working tree as it was.
 - **THEN** the command exits 2 naming the paths, the branch is at its old head, no merge is in progress, and the tracked and untracked files are as they were
 
 #### Scenario: A release file the rule cannot resolve
-- **WHEN** a manifest was edited beyond its version, the changelog does not hold exactly one new entry, the catalog conflicts without its generator, the generator fails, or the base has no devkit-openspec version for a conflicting pin
+- **WHEN** a manifest field was edited on both sides, the branch added or removed a pack entry of `marketplace.json` or added a manifest the merge base lacks, the changelog does not hold exactly one new entry, the catalog conflicts without its generator, the generator fails, or the base has no devkit-openspec version for a conflicting pin
 - **THEN** the command exits 2 with the reason, the branch is at its old head and no merge is in progress
 
 #### Scenario: Uncommitted tracked changes or a rebase in progress

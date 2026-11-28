@@ -224,11 +224,13 @@ rule, and an `uncommitted` key in a stage-1 answer SHALL change nothing.
 
 ### Requirement: A round beyond the second runs within the authorized limit
 The round script SHALL accept an optional `limit` argument, a whole number of 2 or more, 2 when
-absent, and a round from 1 to that limit. The prompts and `review.md` SHALL name the round as `round
-<n> of <limit>` and `(round <n>/<limit>)`, and a failed round at the limit SHALL say the owner decides.
+absent, and a round from 1 to that limit; a round above 2 SHALL also need the owner's recorded words
+(requirement "A round beyond the second needs the owner's recorded words"). The prompts and
+`review.md` SHALL name the round as `round <n> of <limit>` and `(round <n>/<limit>)`, and a failed
+round at the limit SHALL say the owner decides.
 
 #### Scenario: A third round with its limit
-- **WHEN** the round runs with `round: 3` and `limit: 3`
+- **WHEN** the round runs with `round: 3`, `limit: 3` and the owner's words recorded for round 3 in `args.owner`
 - **THEN** the arguments are accepted and `review.md` reads `Consensus: FAIL (round 3/3)` on a failure, with the deadlock sentence after round 3
 
 #### Scenario: A third round with no limit
@@ -246,3 +248,177 @@ absent, and a round from 1 to that limit. The prompts and `review.md` SHALL name
 #### Scenario: No limit
 - **WHEN** the round runs with `round: 2` and no `limit`
 - **THEN** the texts are those of today: `round 2 of 2`, `(round 2/2)` and the deadlock after round 2
+
+### Requirement: A disposition keeps its whole text
+A finding's disposition SHALL reach its outcome line and the writer prompt whole, on both paths: a
+reviewer's own `refuted: <evidence>` or `fixed in <sha>`, and the `refuted: <e1> / <e2>` the round
+builds from each refuting verifier's evidence, with no length cap and no `…`. A disposition SHALL stay
+one line: runs of whitespace become one space and `·` becomes `-`, as before this change.
+
+#### Scenario: A reviewer's own long refutation
+- **WHEN** a stage-1 answer lists a finding with the disposition `refuted: ` followed by 600 characters of evidence
+- **THEN** the finding's outcome line ends with ` · refuted: ` and the whole 600 characters, the writer prompt holds that line, and neither ends the evidence with `…`
+
+#### Scenario: Long evidence of the verifiers
+- **WHEN** two of the three verifiers of an `important` finding refute it, each with evidence longer than 400 characters
+- **THEN** the finding's outcome line ends with ` · refuted: <first evidence> / <second evidence>`, each evidence whole, and the writer prompt holds that line
+
+#### Scenario: Still one line
+- **WHEN** a reviewer's own disposition holds a line break and a `·`
+- **THEN** its outcome line holds one space for the line break and `-` for the `·`
+
+### Requirement: The writer prompt leaves out the reviewer's own summary
+The writer prompt SHALL leave out every summary section of a stage-1 `sections` text. A summary
+section is a line `## Summary` or `### Summary`, in any case, with no text after the word but spaces.
+The text under it, up to the next heading of the same or a higher level or the end, goes too. A line
+inside a fenced code block is no heading, and an unclosed fence runs to the end. The rest of `sections`
+SHALL reach the writer prompt verbatim.
+
+#### Scenario: A summary between two sections
+- **WHEN** `sections` is `### Notes\nKept.\n\n### Summary\n- 2 findings; F1 is open\n\n### Next\nKept too.`
+- **THEN** the writer prompt holds `### Notes\nKept.\n\n` followed by `### Next\nKept too.`, and not the line `- 2 findings; F1 is open`
+
+#### Scenario: A second-level summary in another case
+- **WHEN** `sections` holds `## SUMMARY` followed by a `### Detail` heading, its text, and then a `## Notes` heading
+- **THEN** the writer prompt holds neither `## SUMMARY` nor `### Detail` nor its text, and holds `## Notes` and what follows it
+
+#### Scenario: No summary section
+- **WHEN** `sections` holds no summary heading, or only a `#### Summary` or `# Summary` heading
+- **THEN** the writer prompt holds `sections` byte for byte
+
+#### Scenario: A summary heading inside a fence
+- **WHEN** the line `### Summary` of `sections` sits between two fence lines
+- **THEN** the writer prompt holds `sections` byte for byte
+
+#### Scenario: An unclosed fence under a summary
+- **WHEN** a `### Summary` heading of `sections` is followed by a fence line that no later line closes, and then by a `### Notes` heading
+- **THEN** the writer prompt holds nothing of `sections` from the `### Summary` line to the end
+
+### Requirement: The writer prompt asks for the round's summary
+The writer prompt SHALL ask, as the file's last section, for the line `### Summary`, then one line built
+from the outcome: `- N findings (B blocking, I important, T nit) + P praise; open: <ids>; fixed: <ids>;
+refuted: <ids>`. B, I, T and P count the findings of each severity and N is B + I + T. The id lists hold
+blocking, important and nit findings, in the outcome's order, joined by `, `. An empty list reads `none`.
+
+#### Scenario: Every list filled
+- **WHEN** an outcome holds F1 blocking refuted by the verifiers, F2 important open, F3 nit open, F4 praise, F5 important with `fixed in abc1234` and F6 nit with the reviewer's own `refuted: <evidence>`
+- **THEN** the writer prompt asks for `### Summary` and then `- 5 findings (1 blocking, 2 important, 2 nit) + 1 praise; open: F2, F3; fixed: F5; refuted: F1, F6`, after the `sections` text
+
+#### Scenario: No findings
+- **WHEN** an outcome holds no finding
+- **THEN** the line is `- 0 findings (0 blocking, 0 important, 0 nit) + 0 praise; open: none; fixed: none; refuted: none`
+
+#### Scenario: A refuted blocking finding on both paths
+- **WHEN** a round's only finding is a `blocking` one that two of its three verifiers refute, each with evidence longer than 400 characters, and the reviewer's `sections` holds a `### Summary` that calls it open
+- **THEN** on the `workflow` path and in the `jobs` of `review-round.mjs outcomes` the outcome's verdict is `approved`. Its line ends with ` · refuted: ` and both pieces of evidence whole. The writer prompt holds `open: none` and `refuted: F1` and not the reviewer's summary line
+
+#### Scenario: The prompt names no second header line
+- **WHEN** the writer prompt is built for any outcome
+- **THEN** it names `Verdict:` only in its `line 1:` instruction and `Commit:` only in its `line 2:` instruction
+
+### Requirement: A round beyond the second needs the owner's recorded words
+The Workflow script and every `review-round.mjs` command that takes `args` SHALL refuse a round
+above 2 whose `args.owner` does not hold the owner's words for that round and for the review's scope
+(`resolution` when `args.verdictDir` is set, `review` otherwise), with an error starting
+`review input invalid:` that names the missing authorization, before any agent starts. A round of 1
+or 2 SHALL take no `args.owner`.
+
+#### Scenario: A third round without the owner's words, on the Workflow path
+- **WHEN** the Workflow script runs with `round: 3`, `limit: 3` and no `args.owner`
+- **THEN** it throws `review input invalid: round 3 needs the owner's authorization: args.owner holds no words recorded for round 3 of scope review (change-loop.mjs declare <change> review-round)`, starts no agent, and returns no section for `review.md`
+
+#### Scenario: A third round without the owner's words, on the agents path
+- **WHEN** `review-round.mjs stage1`, `verify`, `outcomes` or `consolidate` runs with `args` of `round: 3`, `limit: 3` and no `owner`
+- **THEN** it exits 3, prints nothing on stdout, and stderr starts with `review input invalid: round 3 needs the owner's authorization:`
+
+#### Scenario: An owner that is not an object
+- **WHEN** a round of `round: 3` and `limit: 3` gets `args.owner` as an array or a string
+- **THEN** the arguments are refused with `review input invalid: args.owner must be an object`, on the Workflow path and by every `review-round.mjs` command that takes `args`
+
+#### Scenario: Words of another round or scope
+- **WHEN** a round of `round: 4` gets an `args.owner` whose `round` is 3, or a code review gets one whose `scope` is `resolution`
+- **THEN** the arguments are refused, the error naming the round or the scope they must hold
+
+#### Scenario: Words that are not the owner's words
+- **WHEN** `args.owner.words` is not a string, is empty or blank, or is longer than 200 characters
+- **THEN** the arguments are refused with `review input invalid: args.owner.words must be the owner's words, 1 to 200 characters`
+
+#### Scenario: Words on an early round
+- **WHEN** a round of `round: 1` or `round: 2` gets an `args.owner` object
+- **THEN** the arguments are refused with `review input invalid: args.owner is only for a round above 2`, and an absent or `null` `owner` is accepted
+
+### Requirement: The owner command reads the owner's words from the record
+`review-round.mjs owner`, given `{ changeDir, scope, round }`, SHALL print `{ owner: null }` for a
+round of 1 or 2 without reading anything, and for a round above 2 `{ owner: { round, scope, words } }`
+with the words of the last `review-round` entry of `<changeDir>/declared.json` for that round and
+scope, an entry with no scope reading as `review`. It SHALL read the record by the rules of the
+delivery check and exit 3 when no words are recorded.
+
+#### Scenario: The words of an authorized round
+- **WHEN** `declared.json` holds a `review-round` entry of scope `review`, round 3 and words `Sim, libera`, and `owner` runs with scope `review` and round 3
+- **THEN** it exits 0 and prints `{ "owner": { "round": 3, "scope": "review", "words": "Sim, libera" } }`
+
+#### Scenario: No words recorded for the round
+- **WHEN** `owner` runs with round 3 and the record is missing, or holds entries only for another round or the other scope
+- **THEN** it exits 3, prints nothing on stdout, and stderr starts with `review input invalid: round 3 needs the owner's authorization:` and names the record's path
+
+#### Scenario: An unreadable record
+- **WHEN** `declared.json` is empty, is not JSON, holds no object, has a version other than 1 or no list of steps
+- **THEN** `owner` exits 3 and stderr names the record's path and the delivery check's reason for it
+
+#### Scenario: An early round
+- **WHEN** `owner` runs with round 1 or 2, with or without a record
+- **THEN** it exits 0 and prints `{ "owner": null }`
+
+#### Scenario: A malformed input
+- **WHEN** `owner` runs with no `changeDir`, a `scope` other than `review` or `resolution`, or a `round` that is not a whole number of 1 or more
+- **THEN** it exits 3 and stderr starts with `review input invalid:`
+
+#### Scenario: The same reading as the delivery check
+- **WHEN** `owner` and `deliver-check.mjs` read the same `declared.json`, for each record of the scenarios above
+- **THEN** `owner` refuses an unreadable record exactly when the delivery check reads it as unreadable, and finds words for a round and scope exactly when the delivery check lists a `review-round` entry of that round and scope
+
+### Requirement: The round's section quotes the owner's words
+For a round above 2, the section the round consolidates for `review.md`, or for `resolution.md` in a
+resolution call, SHALL hold one line `` Owner's words for round <n>: "`<words>`" `` after its
+`Consensus:` line: the words of `args.owner`, with each run of white space made one space and each
+backtick printed as `'`, inside a backtick span within the double quotes. A round of 1 or 2 SHALL
+print the section it prints today, with no such line.
+
+#### Scenario: An authorized third round
+- **WHEN** a round runs with `round: 3`, `limit: 3` and `args.owner` holding `Sim, libera`
+- **THEN** its section reads `Consensus: <PASS|FAIL> (round 3/3)`, then a blank line, then `` Owner's words for round 3: "`Sim, libera`" ``, and holds no other line starting `Owner's words`
+
+#### Scenario: A backtick inside the words
+- **WHEN** a round runs with `round: 3`, `limit: 3` and `args.owner` holding `` Sim, `libera` ``
+- **THEN** its line reads `` Owner's words for round 3: "`Sim, 'libera'`" ``, with no backtick inside the span
+
+#### Scenario: Two authorized rounds
+- **WHEN** round 3 runs with the words recorded for round 3 and round 4 runs with the words recorded for round 4, each appending its section
+- **THEN** the section of round 3 quotes only the words of round 3 and the section of round 4 quotes only the words of round 4
+
+#### Scenario: A resolution round
+- **WHEN** a resolution call runs with `round: 3`, `limit: 3`, `verdictDir: "reviews/resolution"` and the words recorded for round 3 of scope `resolution`
+- **THEN** the section for `resolution.md` quotes those words, never the words of scope `review`
+
+#### Scenario: Rounds one and two
+- **WHEN** a round runs with `round: 1` or `round: 2`
+- **THEN** its section is byte for byte the one the round script of the base prints for the same input, with no line starting `Owner's words`
+
+#### Scenario: The deadlock reading is unchanged
+- **WHEN** a `review.md` holds an authorized round's section whose quoted words contain `Consensus: PASS (round 9/9)`
+- **THEN** the delivery check reads the section's own `Consensus:` line, its round and its result
+
+### Requirement: The review skill fills the owner's words from the record
+The `review-change` skill SHALL tell its caller to fill `args.owner`, for a round above 2, with the
+`owner` that `review-round.mjs owner` prints, unchanged, and SHALL NOT ask the session to copy the
+owner's words into the section's notes. The `review` and `review-resolution` rows of the
+`ship-change` skill SHALL say how `args.owner` is filled.
+
+#### Scenario: The skill text
+- **WHEN** `plugins/core/skills/review-change/SKILL.md` is read
+- **THEN** its `args` sentence names `owner` and `review-round.mjs owner` with `{ changeDir, scope, round }`, and its rounds rule no longer says to quote the owner's words in the notes
+
+#### Scenario: The ship-change rows
+- **WHEN** the `review` and `review-resolution` rows of `plugins/openspec/skills/ship-change/SKILL.md` are read
+- **THEN** each names `args.owner` and `review-round.mjs owner`, with the scope `review` or `resolution`
