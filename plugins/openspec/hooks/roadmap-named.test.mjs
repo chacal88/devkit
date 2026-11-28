@@ -18,6 +18,10 @@ import { putRun, doStatus, OFFLINE, FLAGS, cmd, jsonOf, roundRepo, put, commitAl
 import { tmpFolder } from './test-tmp.mjs';
 import { PROPOSAL, wtOf } from './change-loop-fixtures.mjs';
 import { createHash } from 'node:crypto';
+import { pm, retroMd, retroPath, ARCHIVED_DIR } from './test-fixtures.mjs';
+import * as DC from './deliver-check.mjs';
+import * as CC from './conduct-check.mjs';
+import { project, addChange, departIn, ciIn } from './delivery-train-fixtures.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROUND_ONE = (...lines) => `# Roadmap\n\n## Round 1: flags\n${lines.map((l) => `- ${l}`).join('\n')}\n`;
@@ -1271,4 +1275,109 @@ test('AC-7 a roadmap\'s archived line counts as done', () => {
   put(root, { 'openspec/changes/archive/2026-11-20-a2/.openspec.yaml': 'schema: devkit\n' });
   commitAll(root, 'archive a2');
   assert.ok(statusOf(root).includes(row('alpha', say('status-roadmap', { done: 1, total: 3 }))));
+});
+
+// ---------------------------------------------------------------- D-13: the readers that tick or count an item done
+
+// Invariant: the archive step that ticks the roadmap names the file of the roadmap that lists the change. Layer: deliver-check.mjs#roadmapFacts and the tick-roadmap step. Suite: roadmap-named.
+const archiveBranchOf = (files) => {
+  const t = pm({ ship: 'merge', branch: 'chore/archive-feat', archivePrs: [], onDefault: 'active' });
+  renameSync(join(t.root, 'openspec/changes/feat'), join(t.root, ARCHIVED_DIR));
+  put(t.root, { [retroPath(true)]: retroMd() });
+  commitAll(t.root, 'archive feat');
+  put(t.root, files);
+  return t;
+};
+const OTHER_ONLY = '## Round 3\n- [ ] other\n';
+test('AC-12 tick-roadmap names openspec/roadmaps/alpha.md and the line when alpha lists the change unticked', () => {
+  const t = archiveBranchOf({ 'openspec/roadmap.md': OTHER_ONLY, 'openspec/roadmaps/alpha.md': '## Round 1\n- [ ] feat (after: x)\n' });
+  const n = t.next();
+  assert.deepEqual([n.step, n.file, n.line], ['tick-roadmap', 'openspec/roadmaps/alpha.md', '- [ ] feat (after: x)']);
+  assert.deepEqual(t.json().archive.roadmap, { listed: true, ticked: false });
+});
+test('AC-12 tick-roadmap names openspec/roadmap.md for a line of the default roadmap', () => {
+  const t = archiveBranchOf({ 'openspec/roadmap.md': '## Round 3\n- [ ] feat\n', 'openspec/roadmaps/alpha.md': '## Round 1\n- [ ] other\n' });
+  const n = t.next();
+  assert.deepEqual([n.step, n.file, n.line], ['tick-roadmap', 'openspec/roadmap.md', '- [ ] feat']);
+});
+test('AC-12 a line of alpha that is ticked asks for no tick-roadmap', () => {
+  const t = archiveBranchOf({ 'openspec/roadmap.md': OTHER_ONLY, 'openspec/roadmaps/alpha.md': '## Round 1\n- [x] feat\n' });
+  assert.notEqual(t.next().step, 'tick-roadmap');
+  assert.deepEqual(t.json().archive.roadmap, { listed: true, ticked: true });
+});
+test('AC-12 a change no roadmap lists asks for no tick-roadmap (guard of today, passes on the base)', () => {
+  const t = archiveBranchOf({ 'openspec/roadmap.md': OTHER_ONLY, 'openspec/roadmaps/alpha.md': '## Round 1\n- [ ] other\n' });
+  assert.notEqual(t.next().step, 'tick-roadmap');
+  assert.deepEqual(t.json().archive.roadmap, { listed: false, ticked: false });
+});
+test('AC-12 a line of an invalid file (Beta.md) is not read as a roadmap line (guard of today, passes on the base)', () => {
+  const t = archiveBranchOf({ 'openspec/roadmap.md': OTHER_ONLY, 'openspec/roadmaps/Beta.md': '## Round 1\n- [ ] feat\n' });
+  assert.notEqual(t.next().step, 'tick-roadmap');
+});
+
+// Invariant: the archive record is the change folders and the roadmap files, and nothing else under openspec/. Layer: deliver-check.mjs#unnamedFiles. Suite: roadmap-named.
+test('AC-12 unnamedFiles lets openspec/roadmaps/alpha.md pass', () => assert.deepEqual(DC.unnamedFiles(['openspec/roadmaps/alpha.md'], []), []));
+test('AC-12 unnamedFiles names openspec/roadmaps/Beta.md (guard of today, passes on the base)', () => assert.deepEqual(DC.unnamedFiles(['openspec/roadmaps/Beta.md'], []), ['openspec/roadmaps/Beta.md']));
+test('AC-12 unnamedFiles still names a file under openspec/roadmaps/ in a sub-folder (guard of today, passes on the base)', () => {
+  assert.deepEqual(DC.unnamedFiles(['openspec/roadmaps/x/y.md'], []), ['openspec/roadmaps/x/y.md']);
+});
+
+// Invariant: the train's own commits change release files, the CI pin and the roadmap files. Layer: deliver-check.mjs#trainCheck through `--ci`. Suite: roadmap-named.
+const trainWith = (files) => {
+  const p = project({ train: 'true' });
+  addChange(p, 'alpha');
+  const out = departIn(p);
+  assert.equal(out.code, 0, JSON.stringify(out.out));
+  const wt = out.out.worktree;
+  put(wt, files);
+  commitAll(wt, 'chore(train): a roadmap resolution');
+  return ciIn(wt, { head: 'train/1' });
+};
+test('AC-12 the train check passes a join resolution in openspec/roadmaps/alpha.md', () => {
+  const r = trainWith({ 'openspec/roadmaps/alpha.md': '## Round 1\n- [x] alpha\n' });
+  assert.doesNotMatch(r.out, /changes [^\n]*openspec\/roadmaps\/alpha\.md/, r.out);
+  assert.equal(r.code, 0, r.out + r.err);
+});
+test('AC-12 the train check fails a join resolution in openspec/roadmaps/Beta.md and names the file (guard of today, passes on the base)', () => {
+  const r = trainWith({ 'openspec/roadmaps/Beta.md': '## Round 1\n- [x] alpha\n' });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /changes [^\n]*openspec\/roadmaps\/Beta\.md/);
+});
+test('AC-12 the train check still fails a join resolution in a product path (guard of today, passes on the base)', () => {
+  const r = trainWith({ 'plugins/x/hooks/a.mjs': 'export {};\n' });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /changes [^\n]*plugins\/x\/hooks\/a\.mjs/);
+});
+
+// Invariant: an `after:` token `<roadmap>/<id>` is satisfied by the tick of the line `<id>`, whichever roadmap holds it. Layer: conduct-check.mjs#dependencyStep and the round's ticked set. Suite: roadmap-named.
+const factsOf = (over = {}) => ({ id: 'b', started: false, after: ['default/x'], ticked: new Set(), headTicked: new Set(), ref: 'origin/main', audit: null, rebasing: false, worktree: '/w', base: 'abc', ...over });
+test('AC-8 dependencyStep waits on default/x until x is ticked (guard of today, passes on the base)', () => {
+  const s = CC.dependencyStep(factsOf());
+  assert.deepEqual([s.step, s.ids], ['wait-dependencies', ['default/x']]);
+});
+test('AC-8 dependencyStep does not wait on default/x once x is ticked', () => {
+  assert.notEqual(CC.dependencyStep(factsOf({ ticked: new Set(['x']), headTicked: new Set(['x']) }))?.step, 'wait-dependencies');
+});
+test('AC-8 dependencyStep asks for a rebase when x is ticked on the base and not at the head', () => {
+  assert.equal(CC.dependencyStep(factsOf({ ticked: new Set(['x']) })).step, 'rebase');
+});
+test('AC-8 dependencyStep waits on a plain id until it is ticked (guard of today, passes on the base)', () => {
+  assert.equal(CC.dependencyStep(factsOf({ after: ['x'] })).step, 'wait-dependencies');
+  assert.notEqual(CC.dependencyStep(factsOf({ after: ['x'], ticked: new Set(['x']), headTicked: new Set(['x']) }))?.step, 'wait-dependencies');
+});
+const planned = (t, id) => {
+  const wt = t.addWt(id);
+  put(wt, { [`openspec/changes/${id}/.openspec.yaml`]: 'schema: devkit-lite\n', [`openspec/changes/${id}/requirements.md`]: '# Requirements\n', [`openspec/changes/${id}/proposal.md`]: '# Proposal\n\n## Acceptance criteria\n\n- AC-1: a thing\n', [`openspec/changes/${id}/tasks.md`]: '# Tasks\n\n## 1. First\n- [ ] 1.1 code\n' });
+  return wt;
+};
+const stepOfB = (t) => t.state().changes.find((c) => c.id === 'b').next.step;
+test('AC-8 a line of the default roadmap after alpha/a goes on to the audit when alpha ticks a at origin/main', () => {
+  const t = roundRepo({ roadmap: '## Round 1: x\n- [ ] b (after: alpha/a)\n', files: { 'openspec/roadmaps/alpha.md': '## Round 1\n- [x] a\n' } });
+  planned(t, 'b');
+  assert.equal(stepOfB(t), 'audit');
+});
+test('AC-8 the same line waits while alpha holds a unticked (guard of today, passes on the base)', () => {
+  const t = roundRepo({ roadmap: '## Round 1: x\n- [ ] b (after: alpha/a)\n', files: { 'openspec/roadmaps/alpha.md': '## Round 1\n- [ ] a\n' } });
+  planned(t, 'b');
+  assert.equal(stepOfB(t), 'wait-dependencies');
 });

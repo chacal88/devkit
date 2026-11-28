@@ -2207,3 +2207,25 @@ test('setup AC-2 tree: no file outside the history names the removed setup skill
   }
   assert.deepEqual(stray, [], 'no file outside the history names a removed setup skill');
 });
+
+// multi-roadmaps D-13. Invariant: the delivery skill's tick and archive-PR rows name the roadmap file the step reports, and the archive guidance line of the project's config names both places a roadmap lives.
+// Layer: skill text and config text. Suite: guard.
+const GUIDANCE = 'If a roadmap (openspec/roadmap.md or openspec/roadmaps/<name>.md) lists the change, tick its line there after archiving';
+test('multi-roadmaps D-13: the tick-roadmap row ticks the line in next.file', () => {
+  const rows = readFileSync(join(here, '..', 'skills', 'ship-change', 'SKILL.md'), 'utf8').split('\n').filter((l) => l.startsWith('| `tick-roadmap`'));
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].includes('In `next.file`, change `- [ ] <id>` to `- [x] <id>` on `next.line`.'), rows[0]);
+  assert.equal(rows[0].includes('In `openspec/roadmap.md`'), false);
+});
+test('multi-roadmaps D-13: the open-archive-pr row stages the roadmap file tick-roadmap changed, openspec/roadmap.md when none', () => {
+  const rows = readFileSync(join(here, '..', 'skills', 'ship-change', 'SKILL.md'), 'utf8').split('\n').filter((l) => l.startsWith('| `open-archive-pr`'));
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].includes('the moved folder (both paths), the roadmap file `tick-roadmap` changed (`next.file` of that step, `openspec/roadmap.md` when none) and the applied files'), rows[0]);
+});
+test('multi-roadmaps D-13: both config files carry the archive guidance line that names the named roadmaps', () => {
+  for (const file of [['openspec', 'config.yaml'], ['plugins', 'openspec', 'skills', 'devkit', 'templates', 'config.yaml']]) {
+    const text = readFileSync(join(here, '..', '..', '..', ...file), 'utf8');
+    assert.ok(text.split('\n').some((l) => l.trim() === `- ${GUIDANCE}`), `${file.join('/')} has the new guidance line`);
+    assert.equal(text.includes('If openspec/roadmap.md lists the change, tick its line after archiving'), false, `${file.join('/')} lost the old line`);
+  }
+});

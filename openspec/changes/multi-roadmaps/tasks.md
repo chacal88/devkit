@@ -171,7 +171,7 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
 
 ## 6. The readers that tick or count an item done
 
-- [ ] 6.1 Add to `roadmap-named.test.mjs`: `deliver-check.mjs <id>` answers `tick-roadmap` with
+- [x] 6.1 Add to `roadmap-named.test.mjs`: `deliver-check.mjs <id>` answers `tick-roadmap` with
   `next.file` `openspec/roadmaps/alpha.md` and the line, with `next.file` `openspec/roadmap.md` for a default
   line, nothing for a ticked line or an unlisted change (AC-12); `unnamedFiles` lets
   `openspec/roadmaps/alpha.md` pass and names `openspec/roadmaps/Beta.md`; the train check passes a join
@@ -181,20 +181,20 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   slice's `rounds --write` in a project holding `openspec/roadmaps/alpha.md` appends to
   `openspec/roadmap.md` only, leaving `alpha.md` byte for byte (AC-13, passes on the base as a guard). Done
   when `proof/red-6.txt` fails only on the new cases.
-- [ ] 6.2 Implement D-13 in `plugins/openspec/hooks/deliver-check.mjs` (`roadmapFacts`, the `tick-roadmap`
+- [x] 6.2 Implement D-13 in `plugins/openspec/hooks/deliver-check.mjs` (`roadmapFacts`, the `tick-roadmap`
   step, `isArchiveRecord`, the train's `allowed` and its message); done when 6.1's delivery cases and
   `deliver-check-archive.test.mjs:580-598,880` pass.
-- [ ] 6.3 Implement D-13 in `plugins/openspec/hooks/conduct-check.mjs` (`tickedAt`, the round mode's
+- [x] 6.3 Implement D-13 in `plugins/openspec/hooks/conduct-check.mjs` (`tickedAt`, the round mode's
   `ticked`, `afterIdOf` in `dependencyStep` and the audit); done when 6.1's conduct cases and
   `conduct-check.test.mjs` pass.
-- [ ] 6.4 Edit the `tick-roadmap` and `open-archive-pr` rows of `plugins/openspec/skills/ship-change/SKILL.md`
+- [x] 6.4 Edit the `tick-roadmap` and `open-archive-pr` rows of `plugins/openspec/skills/ship-change/SKILL.md`
   and the archive guidance line of `openspec/config.yaml:75` and
   `plugins/openspec/skills/devkit/templates/config.yaml:69` as D-13 says, after grepping
   `deliver-check-cli.test.mjs:608`, `guard.test.mjs:1573`, `setup-block.test.mjs` and
   `github-setup.test.mjs:345` for an assertion on that line (none is expected; one found is a row of the
   test table and stops the task for a plan revision); add to `guard.test.mjs` a pin of both rows and of both
   guidance lines. Done when those tests pass and `change-loop-compozy.test.mjs:1649-1652` still finds both rows.
-- [ ] 6.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-8, AC-12,
+- [x] 6.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-8, AC-12,
   AC-13.
 
 ## 7. Documentation, the skill and the record's line

@@ -428,7 +428,8 @@
     "plugins/openspec/hooks/delivery-train-fixtures.mjs": [
       "plugins/openspec/hooks/deliver-check-archive.test.mjs",
       "plugins/openspec/hooks/delivery-train-after.test.mjs",
-      "plugins/openspec/hooks/delivery-train.test.mjs"
+      "plugins/openspec/hooks/delivery-train.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs"
     ],
     "plugins/openspec/hooks/fixtures/": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",

@@ -207,3 +207,16 @@ export const noScratch = (p) => {
 export const liveTrain = (p, n = 4, record = {}, ending = {}) => launchTrain(p, n, { boarded: [boardedOf(p, 'alpha')], ranAt: p.t.originSha(), baseSha: p.t.originSha(), ...record }, ending);
 export const trainLoopFile = join(dirname(fileURLToPath(import.meta.url)), 'train-loop.mjs');
 export const endOf = (r) => [r.code, r.action.kind, r.action.end.state, r.action.end.why];
+
+// ---------------------------------------------------------------- devkit-reviews on a train
+
+export const reviewsCli = join(dirname(fileURLToPath(import.meta.url)), 'deliver-check.mjs');
+// `deliver-check.mjs --ci` as a pull-request run on CI starts it, in `cwd`, with a TMPDIR of the test's own: a scratch
+// worktree the check makes must be gone when it returns, in the folder and in the repository's list.
+export function ciIn(cwd, { head, base = 'main', json = false, cli = reviewsCli, env = {} } = {}) {
+  const tmp = tmpFolder('devkit-train-ci-tmp-');
+  const r = spawnSync(process.execPath, [cli, '--ci', ...(json ? ['--json'] : [])], { cwd, encoding: 'utf8', env: { ...GIT_ENV, TMPDIR: tmp, GITHUB_HEAD_REF: head, GITHUB_BASE_REF: base, ...env } });
+  assert.deepEqual(readdirSync(tmp), [], 'the check removes every scratch worktree it makes');
+  assert.deepEqual(git(cwd, 'worktree', 'list', '--porcelain').split('\n').filter((l) => l.startsWith('worktree ') && l.includes(tmp)), [], 'no scratch worktree stays registered');
+  return { code: r.status, out: r.stdout, err: r.stderr, json: () => JSON.parse(r.stdout) };
+}
