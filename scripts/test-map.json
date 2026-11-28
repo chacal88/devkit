@@ -961,6 +961,9 @@
     "scripts/test-map.json": [
       "plugins/openspec/hooks/test-suite.test.mjs"
     ],
+    "scripts/test-suite-ran.mjs": [
+      "plugins/openspec/hooks/test-suite.test.mjs"
+    ],
     "scripts/test-suite.mjs": [
       "plugins/openspec/hooks/deliver-check-archive.test.mjs",
       "plugins/openspec/hooks/delivery-train-after.test.mjs",

@@ -64,7 +64,7 @@ If the project declares its own review matrix (in its CLAUDE.md, CONTRIBUTING or
 
 The round has three stages. Each stage runs all its agents in parallel, and the stages run in order:
 
-1. **review**: every reviewer of the bench reviews and returns its findings. It writes no file.
+1. **review**: every reviewer of the bench reviews and returns its findings. It writes no file except its stage-1 answer file on the `agents` path.
 2. **verify**: for each `blocking` or `important` finding with no disposition, three `finding-verifier` agents try to refute it, each in its own context. `nit` and `praise` are never verified.
 3. **write**: each reviewer that passed stage 1 writes its own `reviews/<reviewer>.md` from its findings and the verification outcome.
 
@@ -91,13 +91,13 @@ The call returns at once and runs in the background. Until its completion notice
 
 The lost round: while the task is still listed as running, the change stays busy and you print one line saying the review round of `<change>` is still running as a Workflow. When you cannot see the task's state, treat it as running, and add that the owner can say the round is dead to re-run it with the Agent tool. The lost attempt appends nothing to `review.md`, and the re-run is the same round N. A notice that arrives after the re-run started is not consolidated; if it lands after the re-run's `check-file`, run `check-file` again against the re-run's outcomes.
 
-**The `agents` path.** The same three stages with the Agent tool, one message per stage, all calls of a stage in that one message. Inputs are JSON files in the scratch or temp folder, never in the repository.
+**The `agents` path.** The same three stages with the Agent tool, one message per stage, all calls of a stage in that one message. Inputs are JSON files in the scratch or temp folder, never in the repository. The stage-1 answers are files too: make one new, empty folder per round in the scratch or temp folder, and pass it as `answerDir`.
 
-1. `node <skill-dir>/scripts/review-round.mjs stage1 --input <json>` with `{ args }` gives `{ jobs: [{ reviewer, agentType, prompt }] }`. Send one `Agent` call per job (`subagent_type: devkit-core:<reviewer>`, the job's prompt). Each prompt asks for the stage-1 object as the last fenced `json` block.
-2. `node <skill-dir>/scripts/review-round.mjs verify --input <json>` with `{ args, stage1: { <reviewer>: <object or text> } }` gives `{ jobs: [{ reviewer, id, k, agentType, prompt }], failed }`. Send one `Agent` call per job (`subagent_type: devkit-core:finding-verifier`).
-3. `node <skill-dir>/scripts/review-round.mjs outcomes --input <json>` with `{ args, stage1, votes: { "<reviewer>#<id>": [vote, vote, vote] } }` gives `{ outcomes, failed, verifiersFailed, jobs: [{ reviewer, agentType, prompt }] }`. Send one `Agent` call per job (`subagent_type` the job's `agentType`, the job's prompt) and never build a writer prompt by hand; each writes its own file.
+1. `node <skill-dir>/scripts/review-round.mjs stage1 --input <json>` with `{ args, answerDir }` gives `{ jobs: [{ reviewer, agentType, prompt, answerFile }] }`. Send one `Agent` call per job (`subagent_type: devkit-core:<reviewer>`, the job's prompt). Each prompt asks the reviewer to write its stage-1 object, as JSON alone, to the job's `answerFile`.
+2. `node <skill-dir>/scripts/review-round.mjs verify --input <json>` with `{ args, stage1Files: { <reviewer>: <its answerFile> } }` gives `{ jobs: [{ reviewer, id, k, agentType, prompt }], failed }`. Send one `Agent` call per job (`subagent_type: devkit-core:finding-verifier`).
+3. `node <skill-dir>/scripts/review-round.mjs outcomes --input <json>` with `{ args, stage1Files, votes: { "<reviewer>#<id>": [vote, vote, vote] } }` gives `{ outcomes, failed, verifiersFailed, jobs: [{ reviewer, agentType, prompt }] }`. Send one `Agent` call per job (`subagent_type` the job's `agentType`, the job's prompt) and never build a writer prompt by hand; each writes its own file.
 
-Then check every file and consolidate (Output below). A `failed` entry `review stage failed: <r> review` means re-run that reviewer's stages once with the Agent tool.
+Then check every file and consolidate (Output below). A `failed` entry `review stage failed: <r> review` means re-run that reviewer's stages once with the Agent tool; the re-run of stage 1 sends the same job again, and its `answerFile` is overwritten.
 
 Every prompt starts with the worktree preamble when there is one, the verifiers' too. The target is the change id and its artifact paths, or the range for a bare diff, plus where the project keeps its ADRs and specs.
 
