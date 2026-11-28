@@ -26,5 +26,12 @@ marketplace: minor
   `scripts/test-map.json` list only the tests that import or run them. A change to a test file or a
   fixtures module also runs the map's new `scanners`, a change to `openspec/roadmap.md` or
   `openspec/config.yaml` runs every test that reads it, and every agent file maps to its readers.
-  The whole suite and a typical change's gate take the minutes `CONTRIBUTING.md` states; the whole
+  A phase gate runs `node scripts/test-suite.mjs --own-files --direct`, the direct tier: an own file
+  with a `direct` entry in the map runs only the test files written for it, an own test file runs
+  itself and the scanners, and any other own file runs what `--own-files` runs (ADR [fast-suite]).
+  The last phase's gate, the evidence and a run after a base merge run the full `--own-files`, and
+  the train still runs the whole suite. `openspec/config.yaml`'s `Gates:` line tells each plan which
+  command each gate names.
+  The whole suite, a typical change's direct gate and its evidence gate take the minutes the
+  documents state; the whole
   suite stays above 5 minutes, whose floor at the runner's cap `CONTRIBUTING.md` gives.

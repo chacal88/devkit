@@ -6,7 +6,7 @@ Change: `fast-suite` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech
 `origin/main` at `6f03a57c` (train 21); the branch was opened on it (`224471fc`) and has merged
 nothing yet. `openspec/changes/` also holds `test-map-hub-links`, merged by train 21; it is
 archived on `origin/main`, which phase 3 merges first. Revised on 2026-11-28 for coordinator
-decisions 6 and 7 (`requirements.md`).
+decisions 6 and 7 (`requirements.md`), and again for decision 8 (phase 3 only: the direct tier).
 
 ## Why
 
@@ -31,6 +31,12 @@ A sibling change's own gate passed and the train's whole suite then failed on a 
 every test file, because a new test file selects only itself; and a roadmap edit broke `main`
 through a test that reads the live roadmap but is not on the roadmap's map key (coordinator
 decision 6).
+
+The probe of task 2.7 (`proof/gate-pair.txt`) measured the gate the owner waits on at every phase:
+a change on `change-loop.mjs` selected 41 of 68 suite files and took 1047.2 s beside a change on
+`deliver-check.mjs` (53 files, 1314.5 s). 23 of the 24 test files on `change-loop.mjs` import it,
+so no narrowing of the map brings that near 2 minutes; the phase gates need a narrower selection
+(coordinator decision 8).
 
 ## What Changes
 
@@ -72,6 +78,22 @@ decision 6).
   lists no slow test); every file of `plugins/core/agents/` that a test reads gets an exact key
   with its readers, and a folder key `plugins/core/agents/` covers the rest, so no agent file
   selects the whole suite (`design.md` D-13).
+- **A direct tier for the phase gates** (AC-3, AC-8, coordinator decision 8).
+  `node scripts/test-suite.mjs --own-files --direct` selects, for an own file whose map key has a
+  `direct` entry, only the test files written for that file; an own test file selects itself and S8
+  adds the scanners; every other own file takes the selection it takes without `--direct` (not the
+  whole suite: a missing entry never narrows a gate), and a train branch or an unreadable git still
+  runs the whole suite. `scripts/test-map.json` gains a `direct` key, each entry a subset of its
+  `files` list (check M8), with an entry for every hook script under `plugins/openspec/hooks/` that
+  has its own tests, by name prefix and by subject, derived in `proof/direct-entries.txt`
+  (`design.md` D-14, D-15).
+- **Where the gates run** (AC-3, AC-7, coordinator decision 8). Every phase gate but the last runs
+  the direct tier; the last phase's gate, the evidence gate, runs the full `--own-files`, which the
+  evidence runs again and every base merge that stales it re-runs; the whole suite stays at the
+  train. `openspec/config.yaml`'s `Gates:` line (what every planner reads), `CLAUDE.md`,
+  `CONTRIBUTING.md` and `docs/openspec-flow.md` say so; the packs' schemas, skills and hooks name no
+  command and are not edited. This change's own gates keep the full `--own-files`, as approved
+  (`design.md` D-16).
 - **Waits the load cannot run out** (AC-4, AC-2, coordinator decision 5). The two `--watch` tests
   of `plugins/openspec/hooks/conduct-check.test.mjs` whose 3 s cap ran out under load (gate 1.7 of
   the first plan, now 1.8) get a one-minute ceiling and still return as soon as the fixture's flip
@@ -82,14 +104,16 @@ decision 6).
   `docs/openspec-flow.md` state the gate rule, the runner's pace and the measured figures. The two
   records of `decisions.md` amend ADR 0025, ADR 0026 and ADR 0036.
 - **No behaviour change** in `--own-files`'s rules S1 to S7, the map's check (M1 to M7) for the
-  three existing keys, CI's `check` job, the train's command or its bisection. S8 and the
-  `scanners` key are added; the runner's cap stays at three quarters of the cores and
-  `--concurrency=<n>` still overrides it.
+  three existing keys, CI's `check` job, the train's command or its bisection. S8, the `scanners`
+  key, the `--direct` tier, the `direct` key and M8 are added, and without `--direct` the selection
+  is S1 to S8; the runner's cap stays at three quarters of the cores and `--concurrency=<n>` still
+  overrides it.
 
 Non-goals: everything under "Out of scope" in `requirements.md`, and declaring
 `devkit.tests.unit` here. Also out: a whole suite under 5 minutes (not reachable with these levers;
-a later change's), other map keys beyond the six hubs, the two live files and the agent files, the
-CI runner's speed, and
+a later change's), other map keys beyond the six hubs, the two live files, the agent files and the
+`direct` entries, splitting test files beyond the nine of AC-5 to bring the direct tier under
+2 minutes, `--direct` in CI, the CI runner's speed, and
 any change to what a test asserts, apart from the tests that pin a rule this change replaces (the
 stated figure, coordinator decision 4, and the staleness rule, `design.md` D-4). The watch tests of
 D-11 keep their assertions; the one `minutes` literal follows the cap the call passes. The timing
@@ -98,23 +122,26 @@ bounds and other timers the search lists are kept.
 ## Acceptance criteria
 
 Copied from `requirements.md`, with their ids; AC-2 and AC-5 are restated as measured by
-coordinator decision 7 (their slugs kept), and AC-8 gains the parts decisions 6 and 7 add to it.
+coordinator decision 7 (their slugs kept), AC-3 is restated on the direct tier by decision 8 (its
+slug kept), and AC-8 gains the parts decisions 6, 7 and 8 add to it.
 
 - AC-1 `unit-tests-stage-selective`: the `unit-tests` stage of the `devkit` and `devkit-lite` schemas and `plugins/core/agents/test-runner.md` say "the declared command" (`devkit.tests.unit`) instead of "the whole suite"; this repository still declares no `devkit.tests.unit`, so no stage is added to its changes; the whole suite stays only where ADR 0036 decision 5 puts it (a train's pull request and a push to `main`).
 - AC-2 `whole-suite-five-minutes`: `node scripts/test-suite.mjs` is measured on the owner's machine with no other suite running (the whole-suite lock), after the last merge of the base, and reports the same sorted test names as before the change; its time, its files' summed time and the floor (the summed time divided by the runner's cap) are stated as measured. The owner's 5 minutes is not reachable with this change's levers: at the cap of 10 files the run cannot end below the summed time divided by 10 (6336.6 s / 10 = 634 s at task 2.3, against 453 s at 14 files at once), and going below it needs a later change with fewer git calls per test (in-process git doubles, or repositories shared across files).
-- AC-3 `own-gate-two-minutes`: `node scripts/test-suite.mjs --own-files` on the branch of a typical change takes at most 2 minutes while another gate runs on the same machine; the typical change edits `plugins/openspec/hooks/change-loop.mjs` and one of its test files (a hook script, what most changes edit).
+- AC-3 `own-gate-two-minutes`: the phase gates run the direct tier, `node scripts/test-suite.mjs --own-files --direct`, which on the branch of a typical change is measured while another gate runs on the same machine (a change on `plugins/openspec/hooks/deliver-check.mjs` in the same tier, started within 5 s) and reported against 2 minutes as measured; the typical change edits `plugins/openspec/hooks/change-loop.mjs` and one of its test files (a hook script, what most changes edit). The evidence gate's full `node scripts/test-suite.mjs --own-files` on the same branches is measured the same way and reported beside it. A direct-tier time above 5 minutes (300 s) for the `change-loop.mjs` change stops the change, and the figures go to the coordinator. The last phase's gate is the evidence gate and runs the full `--own-files`; every other phase gate runs `--direct`; `openspec/config.yaml`, `CLAUDE.md`, `CONTRIBUTING.md` and `docs/openspec-flow.md` state it.
 - AC-4 `runner-limits-and-waits`: the runner caps its own concurrency below the core count and, while the machine's load is above a limit, holds the start of further test files until it falls; a test shows the cap and the wait, and `--concurrency=<n>` still overrides the cap.
 - AC-5 `slow-files-split`: each of the nine files above is measured in the whole run after the repository template (task 2.5), with no other suite running; a file still above 3 minutes there is split at its section headings into parts sized at most 2 minutes by that run, with no test renamed and none lost; the final whole run states the seconds of each file or part as measured, and a part still above 3 minutes is named with its time rather than split again.
 - AC-6 `leftover-items-closed`: for `test-private-tmpdir` and `own-files-by-content`, the change's `tasks.md` names what the code lacked and builds it, or states that the item was already done; the roadmap lines are ticked accordingly in the same pull request.
 - AC-7 `docs-state-the-rule`: `CLAUDE.md`, `CONTRIBUTING.md` and `docs/openspec-flow.md` state the new gate rule and the measured figures, and a new ADR amends ADR 0026 and ADR 0036.
-- AC-8 `map-narrowed`: `scripts/test-map.json` links each hook script under `plugins/openspec/hooks/` only to the test files that exercise it (by what the test files import or run), so a change on `change-loop.mjs`, `deliver-check.mjs`, `guard.mjs`, `flow-check.mjs`, `train-loop.mjs` or `conduct-check.mjs` no longer selects most of the suite; the selection for each of those six scripts is printed in `evidence.md` before and after, and the train's whole-suite run stays the backstop for what the map misses. This builds on `test-map-hub-links` (which narrows the hub-module links for `deliver-check.mjs`) and starts after it is archived. Coordinator decisions 6 and 7 add to it: (a) a new or changed `*.test.mjs` or `*-fixtures.mjs` under `plugins/` also selects the scanners that read every test file (`test-tmp.test.mjs`, `test-suite.test.mjs`, which scans the files the same way, and `guard.test.mjs`); (b) a change to `openspec/roadmap.md` or `openspec/config.yaml` selects the tests that read those live files (among them `jira-entry AC-10` of `change-loop-remote-state.test.mjs`); (c) every file under `plugins/core/agents/` is covered by a map entry, so none selects the whole suite. Each is shown by a selection probe in the before and after proofs.
+- AC-8 `map-narrowed`: `scripts/test-map.json` links each hook script under `plugins/openspec/hooks/` only to the test files that exercise it (by what the test files import or run), so a change on `change-loop.mjs`, `deliver-check.mjs`, `guard.mjs`, `flow-check.mjs`, `train-loop.mjs` or `conduct-check.mjs` no longer selects most of the suite; the selection for each of those six scripts is printed in `evidence.md` before and after, and the train's whole-suite run stays the backstop for what the map misses. This builds on `test-map-hub-links` (which narrows the hub-module links for `deliver-check.mjs`) and starts after it is archived. Coordinator decisions 6 and 7 add to it: (a) a new or changed `*.test.mjs` or `*-fixtures.mjs` under `plugins/` also selects the scanners that read every test file (`test-tmp.test.mjs`, `test-suite.test.mjs`, which scans the files the same way, and `guard.test.mjs`); (b) a change to `openspec/roadmap.md` or `openspec/config.yaml` selects the tests that read those live files (among them `jira-entry AC-10` of `change-loop-remote-state.test.mjs`); (c) every file under `plugins/core/agents/` is covered by a map entry, so none selects the whole suite. Each is shown by a selection probe in the before and after proofs. Coordinator decision 8 adds: (d) the map gains a `direct` key that names, for each hook script under `plugins/openspec/hooks/` with tests of its own (the six above among them), only the test files written for that script (by name prefix and by subject, not every importer), each within its `files` list; the derivation is committed in `proof/direct-entries.txt`, and the direct selection of each of the six scripts is printed in the after proof.
 
 "The nine files" of AC-5 are the nine of `requirements.md`'s first assumption. The 3 minutes are
 read from the per-file summary of the whole runs (`design.md` D-1). AC-4's search for fixed waits (task 1.7) is committed as
 `proof/fixed-waits.txt`, which `evidence.md`'s AC-4 row cites. AC-8's selections "printed in
 `evidence.md`" are committed as `proof/before-selection.txt` and `proof/after-selection.txt`
-(tasks 3.2 and 3.7), and `evidence.md`'s AC-8 row cites both files, as CLAUDE.md allows for a
-row's summary. AC-2's "same sorted test names"
+(tasks 3.2 and 3.11), with the derivation of the direct entries in `proof/direct-entries.txt`
+(task 3.8), and `evidence.md`'s AC-8 row cites the three files, as CLAUDE.md allows for a row's
+summary. AC-3's pairs are `proof/gate-pair.txt`'s sections (tasks 2.7, 3.9 and 3.13), which
+`evidence.md`'s AC-3 row cites. AC-2's "same sorted test names"
 compares the base's names with the head's once the tests this change adds, and the one test it
 replaces, are set aside by name (`design.md` D-1 and D-9).
 
@@ -147,27 +174,29 @@ The D-numbers are the decisions of `design.md`.
 
 - `scripts/test-suite.mjs`, `scripts/test-map.json`: the runner's pace (D-2), the split files'
   entries (D-6), the six hub keys (D-8), the `scanners` key and rule S8 (D-12), the live-file and
-  agent keys (D-13).
+  agent keys (D-13), the `--direct` tier, the `direct` key and M8 (D-14) and its entries (D-15).
 - `plugins/openspec/hooks/`: `deliver-check.mjs` (D-4); `test-fixtures.mjs` (L1 and the
   repository template of `gitRepo`) and the test files that split (D-5, D-6); the tests that pin the replaced rules (D-9); the watch waits of
   `conduct-check.test.mjs` (D-11).
 - `plugins/openspec/schemas/` and `openspec/schemas/` (`devkit`, `devkit-lite`), and
   `plugins/core/agents/test-runner.md` with its generated copies (D-3).
 - Documents: `CLAUDE.md`, `CONTRIBUTING.md`, `docs/openspec-flow.md`, `docs/roles.md`,
-  `openspec/config.yaml` (the ADR list), `openspec/roadmap.md` (two ticks) and the headers of
+  `openspec/config.yaml` (the ADR list, and the `Gates:` line of D-16), `openspec/roadmap.md` (two ticks) and the headers of
   ADR 0025, ADR 0026 and ADR 0036 (D-7); the Consequences and Review trigger of
   `docs/adr/fast-suite.md`, which state that the 5-minute figure is not reached and the cap's cost
-  on an idle machine (coordinator decision 7).
+  on an idle machine (coordinator decision 7), and its decision 5, the direct tier (coordinator
+decision 8), which the adr-author writes.
 - Packs released (`release.md`): `devkit-openspec` minor (the staleness rule and the stage text),
   `devkit-core` patch, `devkit-compozy` patch.
 - Dependencies: `test-map-hub-links` archived before phase 3 (task 3.1 checks it after merging
   `origin/main`, where it is archived); ADR 0036 decisions 4 to 6 unchanged; decision 1 leaves the
-  map's format to the plan, so the `scanners` key needs no new record.
+  map's format to the plan, so the `scanners` and `direct` keys need no new record; the direct tier
+  itself is `ADR [fast-suite]` decision 5.
 
 Decisions cited: ADR 0022 (decision 7), ADR 0025 (decisions 1 to 4), ADR 0026 (decisions 1, 4 and
 5), ADR 0034 (decision 3), ADR 0036 (decisions 1 to 6), and the two records of `decisions.md`:
-`ADR [fast-suite]` and `ADR [fast-suite-own-files-by-content]`; coordinator decisions 1 to 7 of
-`requirements.md`. D-13 lets the two live-file keys list slow tests, an exception to
+`ADR [fast-suite]` (decision 5 the direct tier, amending ADR 0036 decision 4) and
+`ADR [fast-suite-own-files-by-content]`; coordinator decisions 1 to 8 of `requirements.md`. D-13 lets the two live-file keys list slow tests, an exception to
 `test-map-hub-links` D-3's rule for document keys. D-8 drops links that
 `test-map-hub-links` D-4 kept, the alternative that change rejected; AC-8 asks for it, and the
 owner sees it at the plan approval. The two tests that pin D-4's kept lists exactly

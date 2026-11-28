@@ -1,7 +1,6 @@
 # ADR [fast-suite]: The unit-tests stage runs the change's own tests, and the runner holds its pace to what the machine carries
 
-- Status: accepted
-- Accepted by: the owner, on 2026-11-28, in the approval of the plan of change fast-suite (openspec/changes/fast-suite/approval.md)
+- Status: proposed
 - Date: 2026-11-28
 - Change: fast-suite
 - Number: none; this record follows the release-note rule (ADR 0034
@@ -13,7 +12,9 @@
 - Amends: ADR 0036 (0036-a-change-runs-only-the-tests-its-files-map-to.md), decision 4: the list of
   places that run the selective mode ("a gate, the real-run proof or the step after a merge of the
   base") gains the `unit-tests` stage of the `devkit` script, which until now runs the whole suite
-  (decision 1 here). ADR 0026 (0026-the-devkit-test-suite-runs-by-file-in-parallel.md), decision 1's
+  (decision 1 here); and the phase gates run a second, narrower selection, the direct tier, while the
+  full selective mode runs once per delivery, at the evidence gate and after a merge of the base
+  (decision 5 here). ADR 0026 (0026-the-devkit-test-suite-runs-by-file-in-parallel.md), decision 1's
   "several at once" and the Consequences' mitigation "the runner's concurrency follows the core
   count": the runner caps its concurrency below the core count and waits while the machine is loaded
   (decision 2 here); decision 5's second sentence, "A test file whose run alone passes the 10-minute
@@ -82,6 +83,19 @@ fall before starting more files.
 4. The figures the documents state (`CLAUDE.md`, `CONTRIBUTING.md`, `docs/openspec-flow.md`) are those
    measured after the last merge of the base with no other suite running, and replace the "about 10
    minutes on an idle 8-core machine" those documents state today.
+5. The selection gets a second tier, the direct tier: an option of the same command,
+   `node scripts/test-suite.mjs` (its spelling is the plan's), that picks, for each own file, only the
+   test files that are that file's own tests, as the map names them per key (for `change-loop.mjs`,
+   the `change-loop*.test.mjs` files written for it, not every test file that imports it), plus an own
+   test file itself and the scanners of rule S8. The phase gates run the direct tier. The full
+   `--own-files` selection of ADR 0036 runs once per delivery: at the evidence gate and after a merge
+   of the base. The whole suite stays at the train (ADR 0036 decisions 5 and 6, unchanged). AC-3's
+   2 minutes beside another gate is measured on the direct tier and reported as measured, and the
+   evidence gate's time is reported beside it. The coordinator's decision 8 took this on 2026-11-28,
+   after the probe of `proof/gate-pair.txt`: a change on `change-loop.mjs` selected 41 of the 68
+   suite files and took 1047.2 s, one on `deliver-check.mjs` 53 files and 1314.5 s, and since 23 of
+   the 24 change-loop tests read `change-loop.mjs`, narrowing the map alone cannot bring a hook
+   script's gate near 120 s.
 
 ## Consequences
 
@@ -114,6 +128,22 @@ fall before starting more files.
   same work is 634 s, against 453 s at 14 files at once (Accepted: the cap is what lets two gates
   share the machine, decision 2; it stays at three quarters of the cores, and `--concurrency=<n>`
   overrides it, for instance `--concurrency=14` on an idle machine).
+- Positive: the gate the owner waits on at every phase runs a hook script's own tests instead of the
+  41 to 53 files the full selection took in the probe (1047.2 s for `change-loop.mjs`, 1314.5 s for
+  `deliver-check.mjs`, `proof/gate-pair.txt`), well above the 120 s of AC-3.
+- Negative: the direct tier misses a test file that reads an own file without being one of that
+  file's own tests under the map (a test of another script that imports or spawns the changed one), so
+  a phase gate can pass on a break such a test would show (Mitigated: the full `--own-files`
+  selection at the evidence gate catches it before the first review round, and again after each merge
+  of the base; a break that only the whole suite shows is caught at the train, as ADR 0036 accepted).
+  A break found at the evidence gate costs a fix and a new evidence run late in the delivery instead
+  of at the phase that made it.
+- Negative: the map carries a second kind of entry, a key's own tests beside every test that reads the
+  key, and a key whose own tests are named wrongly narrows the direct tier further (Mitigated: the full
+  selection at the evidence gate still runs every reader the map names).
+- Negative: if the direct tier for `change-loop.mjs` still measures above 300 s, this decision does not
+  reach its aim (Accepted: the coordinator's decision 8 has the conducting session stop and report the
+  figures to the coordinator before going on).
 - Neutral: the stated figures depend on the owner's machine; the CI runner's speed is out of scope.
 
 ### Review trigger
@@ -121,7 +151,9 @@ fall before starting more files.
 A train goes red on a test the `unit-tests` stage would have run as a whole suite; the runner stalls
 or a gate regularly exceeds 2 minutes beside another gate; a split file exceeds 180 s again; the
 whole suite measured alone exceeds the minutes the documents state; a later change removes enough
-`git` starts from the tests that the floor falls below 5 minutes.
+`git` starts from the tests that the floor falls below 5 minutes; the evidence gate's full selection
+or the train finds a break a phase gate's direct tier passed, more than once in a few deliveries; the
+direct tier of a hook script measures above 300 s, or above 120 s beside another gate.
 
 ## Alternatives considered
 
@@ -132,4 +164,5 @@ whole suite measured alone exceeds the minutes the documents state; a later chan
 | Only lower the fixed default concurrency | Simplest | A fixed number is wrong both on an idle machine and under another gate; the owner asked for a wait (question 3) | low |
 | Wait on load without a cap | Uses an idle machine fully | A burst of starts before the load reading rises overloads the machine again | low |
 | A global lock so only one suite runs per machine | No contention | A second gate waits for the whole first one, against AC-3's 2 minutes beside another gate | low |
+| Only narrow the map, with one selection for every gate | One selection to keep | 23 of the 24 change-loop tests read `change-loop.mjs`, so a correct map still selects most of them and a hook script's gate stays far above 120 s (`proof/gate-pair.txt`) | low |
 | Raise the per-file bound and only parallelise more | No test moves | The largest file bounds the suite's time; with 16-minute files the suite cannot end below 16 minutes | low |
