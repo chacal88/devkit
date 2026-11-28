@@ -113,7 +113,7 @@ average under 4 and the free disk checked, as D-1 says.
   records' titles, the three `Amended by` lines, the `openspec/config.yaml` entries, the
   `docs/openspec-flow.md` citation and the code comments that cite a record (the header of
   `scripts/test-suite.mjs`, the content rule's comment in `deliver-check.mjs`), and no numbered form.
-- [ ] 1.7 The waits the load cannot run out (D-11, coordinator decision 5, AC-4, AC-2). First run
+- [x] 1.7 The waits the load cannot run out (D-11, coordinator decision 5, AC-4, AC-2). First run
   the three searches of D-11 over `plugins/**/*.test.mjs`, `plugins/**/*-fixtures.mjs` and
   `scripts/`, and commit `openspec/changes/fast-suite/proof/fixed-waits.txt`: the searches verbatim,
   the head sha, then one row per hit (`<file>:<line>`, the wait as written, its class W1 to W4 of

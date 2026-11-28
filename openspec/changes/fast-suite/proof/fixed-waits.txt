@@ -1,0 +1,84 @@
+fast-suite task 1.7: the fixed waits of the suite (D-11, AC-4, AC-2)
+
+Head sha: 7cb36cc61e4d201c1eb3530e3e13feb9481086a4 (the searches ran on this tree, before the edit of task 1.7).
+
+Classes (D-11): W1 a cap under one minute the test expects not to reach; W2 a cap the test expects to
+reach; W3 a timing bound inside an assertion; W4 any other fixed timer. `load-sensitive` marks a W4 whose
+expiry fails the test on a slow machine; none is changed here (decision 5).
+
+Each hit is one row: file:line | the wait as written (cut at 110 characters) | class | what task 1.7 does.
+The three searches follow verbatim, each with its hits.
+
+Search 1: grep -rnE "watch: ?[0-9.]+|--watch=[0-9.]+|DEVKIT_POLL_SECONDS" plugins scripts --include='*.test.mjs' --include='*-fixtures.mjs'
+Search 2: grep -rnE "Date\.now\(\) ?- ?[A-Za-z_]+ ?<|took ?< ?[0-9]" plugins scripts --include='*.test.mjs' --include='*-fixtures.mjs'
+Search 3: grep -rnE "setTimeout\([^;]*, ?[0-9_]{3,}\)|timeoutMs: ?[0-9]|sleep: ?[0-9]" plugins scripts --include='*.test.mjs' --include='*-fixtures.mjs'
+
+Hits per search, in grep order:
+
+grep -rnE "watch: ?[0-9.]+|--watch=[0-9.]+|DEVKIT_POLL_SECONDS" plugins scripts --include='*.test.mjs' --include='*-fixtures.mjs'
+| plugins/openspec/hooks/delivery-train-after.test.mjs:121 | `const r = await train.runCommand(['wait', '--lang', 'en'], { cwd: p.t.main, env: { ...depEnv(p), DEVKIT_POLL_S` | W4 | poll interval 7 with an injected sleep; no real wait; kept |
+| plugins/openspec/hooks/deliver-check-archive.test.mjs:811 | `t.run = (watch = '--watch=1') => runCli(t, ['feat', '--json', watch], { env: { DEVKIT_POLL_SECONDS: '0' } });` | W1 | default cap --watch=1 (one minute, the flip-and-return ceiling already); kept |
+| plugins/openspec/hooks/deliver-check-archive.test.mjs:833 | `const j = JSON.parse(t.run('--watch=0.02').out);` | W2 | --watch=0.02 cap the test expects to reach (timedOut true); kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:24 | `// 8/8, auto-merge on, with DEVKIT_POLL_SECONDS=0.` | W4 | comment text naming DEVKIT_POLL_SECONDS=0; not a wait; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:28 | `t.run = (watch = '--watch=1') => runCli(t, ['feat', '--json', watch], { env: { DEVKIT_POLL_SECONDS: '0' } });` | W4 | DEVKIT_POLL_SECONDS=0 poll interval of zero; no wait; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:51 | `const r = t.run('--watch=0.02');` | W2 | --watch=0.02/0.025 cap the test expects to reach (timedOut true); kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:111 | `const r = t.run('--watch=0.025');` | W2 | --watch=0.02/0.025 cap the test expects to reach (timedOut true); kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:120 | `runCli(t, ['feat', '--json', '--watch=1'], { env: { DEVKIT_POLL_SECONDS: '0' } });` | W4 | DEVKIT_POLL_SECONDS=0 poll interval of zero; no wait; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:124 | `runCli(u, ['feat', '--json'], { env: { DEVKIT_POLL_SECONDS: '0' } });` | W4 | DEVKIT_POLL_SECONDS=0 poll interval of zero; no wait; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:352 | `const r = runCli(t, ['feat', '--watch=1']);` | W1 | --watch=1: one-minute ceiling, already the FLIP_CAP value; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:362 | `const r = runCli(t, ['feat', '--watch=0.02']);` | W2 | --watch=0.02/0.025 cap the test expects to reach (timedOut true); kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:383 | `runCli(t, ['feat', '--watch=1']);` | W1 | --watch=1: one-minute ceiling, already the FLIP_CAP value; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:387 | `runCli(u, ['feat', '--watch=1']);` | W1 | --watch=1: one-minute ceiling, already the FLIP_CAP value; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:413 | `const r = runCli(t, ['feat', '--watch=1']);` | W1 | --watch=1: one-minute ceiling, already the FLIP_CAP value; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:424 | `const j = JSON.parse(runCli(u, ['feat', '--json', '--watch=1']).out);` | W1 | --watch=1: one-minute ceiling, already the FLIP_CAP value; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:433 | `const r = runCli(t, ['feat', '--watch=0.02']);` | W2 | --watch=0.02/0.025 cap the test expects to reach (timedOut true); kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:445 | `runCli(t, ['feat', '--watch=1']);` | W1 | --watch=1: one-minute ceiling, already the FLIP_CAP value; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:449 | `runCli(u, ['feat', '--watch=1']);` | W1 | --watch=1: one-minute ceiling, already the FLIP_CAP value; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:935 | `assert.equal(runCi(ciRepo(), ['--watch=5', '--json']).code, 3);` | W4 | usage-error check of --ci with --watch=5; the watch never runs; kept |
+| plugins/openspec/hooks/conduct-check.test.mjs:1047 | `const watchEnv = { ...cleanEnv, DEVKIT_POLL_SECONDS: '0' };` | W4 | DEVKIT_POLL_SECONDS=0 poll interval of zero (watchEnv); no wait; kept |
+| plugins/openspec/hooks/conduct-check.test.mjs:1051 | `let res = conductState(t.main, { env: watchEnv, ghFor: t.ghFor, watch: 0.05 });` | W1 | flip half with watch: 0.05 (3 s, wall clock); EDITED to FLIP_CAP |
+| plugins/openspec/hooks/conduct-check.test.mjs:1057 | `res = conductState(t.main, { env: watchEnv, ghFor: t.ghFor, watch: 0.01 });` | W2 | watch: 0.01 half the test expects to reach (timedOut true); kept |
+| plugins/openspec/hooks/conduct-check.test.mjs:1065 | `const res = conductState(t.main, { env: watchEnv, ghFor: t.ghFor, watch: 0.01 });` | W2 | watch: 0.01 half the test expects to reach (timedOut true); kept |
+| plugins/openspec/hooks/conduct-check.test.mjs:1322 | `let res = conductState(t.main, { env: watchEnv, ghFor: t.ghFor, watch: 0.05, change: 'b' });` | W1 | flip half with watch: 0.05 (3 s, wall clock); EDITED to FLIP_CAP |
+| plugins/openspec/hooks/conduct-check.test.mjs:1328 | `res = conductState(t.main, { env: watchEnv, ghFor: t.ghFor, watch: 0.01, change: 'b' });` | W2 | watch: 0.01 half the test expects to reach (timedOut true); kept |
+
+grep -rnE "Date\.now\(\) ?- ?[A-Za-z_]+ ?<|took ?< ?[0-9]" plugins scripts --include='*.test.mjs' --include='*-fixtures.mjs'
+| plugins/openspec/hooks/status-line.test.mjs:450 | `assert.ok(Date.now() - started < 10_000, 'the abort ended it, not the bound');` | W3 | bound 10 s on the abort/signal end; assertion, kept (decision 5) |
+| plugins/openspec/hooks/status-line.test.mjs:517 | `assert.ok(Date.now() - started < 10_000, 'the signal ended it, not the bound');` | W3 | bound 10 s on the abort/signal end; assertion, kept (decision 5) |
+| plugins/openspec/hooks/status-line.test.mjs:932 | `assert.ok(took < 8000, `ended in ${took} ms`);` | W3 | bound 8 s against the 10 s wait it catches; margin 8/10; assertion, kept |
+| plugins/openspec/hooks/roadmap-loop-followups.test.mjs:266 | `assert.ok(took < 10_000, `answered in ${took} ms`);` | W3 | bound 10 s on a hook answer; assertion, kept |
+| plugins/openspec/hooks/test-suite.test.mjs:428 | `assert.ok(Date.now() - sent < 15_000, 'the script took more than 15 seconds to stop');` | W3 | bound 15 s on the script stopping; assertion, kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:52 | `assert.ok(Date.now() - started < 20000);` | W3 | bound 20 s over the 0.02 min (1.2 s) cap, margin ~16x; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:93 | `assert.ok(Date.now() - started < 5000, 'cut near the timeout, not after the 8s sleep');` | W3 | bound 5 s against an 8 s sleep cut at the timeout; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:112 | `assert.ok(Date.now() - started < 9000, `took ${Date.now() - started} ms`);` | W3 | bound 9 s over a 0.025 min (1.5 s) cap with a 15 s sleep; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:363 | `assert.ok(Date.now() - started < 15000, 'the cap ended the watch');` | W3 | bound 15 s over a 1.2 s cap with a 20 s sleep; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:434 | `assert.ok(Date.now() - started < 15000, 'the cap ended the watch');` | W3 | bound 15 s over a 1.2 s cap with a 20 s sleep; kept |
+| plugins/openspec/hooks/deliver-check-archive.test.mjs:237 | `assert.ok(Date.now() - started < 7000, 'cut at the timeout');` | W3 | bound 7 s against an 8 s sleep cut at the timeout; kept |
+| plugins/openspec/hooks/change-loop.test.mjs:2568 | `assert.ok(Date.now() - started < 10_000, 'the timeout stopped it');` | W3 | bound 10 s over a 1 s timeoutMs against a 30 s sleep; kept |
+| plugins/openspec/hooks/conduct-check.test.mjs:1059 | `assert.ok(Date.now() - started < 20000);` | W3 | bound 20 s over the 0.01 min (0.6 s) cap; margin ~33x; kept |
+
+grep -rnE "setTimeout\([^;]*, ?[0-9_]{3,}\)|timeoutMs: ?[0-9]|sleep: ?[0-9]" plugins scripts --include='*.test.mjs' --include='*-fixtures.mjs'
+| plugins/openspec/hooks/roadmap-loop-followups.test.mjs:180 | `setTimeout(() => child.stdin.end('many'), 400);` | W4 | 400 ms delay before closing stdin; the test waits for exit, no guard on it; kept |
+| plugins/openspec/hooks/status-line.test.mjs:926 | `const guard = setTimeout(() => child.kill('SIGTERM'), 9000);` | W4 | 9 s guard that kills the child; its end fails the assertion at 932 (took < 8000) only if the child is slower than 8 s; kept, margin 8/10 against the 10 s wait it catches; not load-sensitive in practice (the child exits after a 1 s wait) |
+| plugins/openspec/hooks/test-suite.test.mjs:410 | `'await new Promise((resolve) => setTimeout(resolve, 30000));',` | W4 | 30 s sleeping probe body, stopped by the test; not a cap; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:90 | `gh.set('api-GET-repos__owner___repo_', { stdout: {}, sleep: 8000 });` | W2 | 8 s fake-gh sleep cut at the call timeout; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:108 | `t.gh.set('pr-view', { stdout: t.pr(on), sleep: 15000 }, 2);` | W2 | 15 s fake-gh sleep cut at the cap; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:360 | `t.gh.set('pr-checks-watch', { exit: 0, sleep: 20000 });` | W2 | 20 s fake-gh sleep cut at the cap; kept |
+| plugins/openspec/hooks/deliver-check-cli.test.mjs:431 | `t.gh.set('pr-checks-watch', { exit: 0, sleep: 20000 });` | W2 | 20 s fake-gh sleep cut at the cap; kept |
+| plugins/openspec/hooks/deliver-check-archive.test.mjs:234 | `s.gh.set(ARCHIVE_LISTING, { stdout: [], sleep: 8000 });` | W2 | 8 s fake-gh sleep cut at the timeout; kept |
+| plugins/openspec/hooks/change-loop.test.mjs:1480 | `await new Promise((resolve) => { setTimeout(resolve, 900); });` | W4 | 900 ms sleep before asserting the call still waits; a slower load only holds the lock longer; the assertion `done false` could only fail if the child finished its wait before 900 ms, which load delays; kept |
+| plugins/openspec/hooks/change-loop.test.mjs:2567 | `const got = changeLoopModule.refreshBase(t.main, 'main', { env: shim.env(cleanEnv, { sleep: 30 }), memo: chang` | W2 | timeoutMs 1000 cut the test expects to reach; kept |
+| plugins/openspec/hooks/deliver-check.test.mjs:766 | `gh.set('pr-view', { stdout: 'ok', sleep: 300 });` | W4 | fake gh sleep 300 with a lower bound only (>= 250); load cannot fail it; kept |
+| plugins/openspec/hooks/change-loop-remote.test.mjs:631 | `await new Promise((resolve) => { setTimeout(resolve, 1500); });` | W4 | 1500 ms sleep so both calls wait on the lock; a load delays the spawns, and the lock is released after; kept |
+| plugins/openspec/hooks/roadmap-loop-upfront.test.mjs:32 | `const sleeper = (kind = 'session') => spawn(process.execPath, ['-e', 'setTimeout(() => {}, 120000)', join(HOOK` | W4 | 120 s sleeper child spawned by the test and killed by it; not a cap; kept |
+| plugins/openspec/hooks/roadmap-loop-upfront.test.mjs:33 | `const stranger = () => spawn(process.execPath, ['-e', 'setTimeout(() => {}, 120000)'], { stdio: 'ignore' });` | W4 | 120 s sleeper child spawned by the test and killed by it; not a cap; kept |
+| plugins/openspec/hooks/roadmap-loop-upfront.test.mjs:35 | `const exited = (child) => new Promise((resolve) => { if (!alive(child)) return resolve(); const timer = setTim` | W4 | 5 s cut of the exit wait; resolves at exit, only fails the test if a child outlives 5 s after a kill; kept |
+| plugins/openspec/hooks/roadmap-loop-upfront.test.mjs:1178 | `const timer = setTimeout(() => resolve(alive(child)), 1000);` | W4 | 1 s window to see the child still alive; a load only makes it exit later, never earlier; kept |
+| plugins/openspec/hooks/roadmap-loop-upfront.test.mjs:1233 | `const started = (...args) => spawn(process.execPath, ['-e', 'setTimeout(() => {}, 120000)', ...args], { stdio:` | W4 | 120 s sleeper child spawned by the test and killed by it; not a cap; kept |
+Rows outside the three searches (a hit the patterns miss, found by D-11's plan and the coordinator):
+
+| plugins/openspec/hooks/change-loop-remote-state.test.mjs:321 | `setTimeout(() => { child.kill(); resolve('waited'); }, 4000);` | W4 load-sensitive | a 4 s guard under the 10 s STDIN_WAIT whose end fails the test (`result` is `waited`); a timing bound that catches a read of standard input, and a longer guard would let that bug pass; kept unchanged, reported to the coordinator. The search 3 pattern misses it because a `;` sits inside the arrow function. |
+
+Load-sensitive rows: change-loop-remote-state.test.mjs:321 only. No other W4 row fails the test when the load slows the machine: each waits for an event or only holds a state longer.
+
+Edited by task 1.7 (the two W1 rows): conduct-check.test.mjs:1052 and :1323, now `watch: FLIP_CAP` (one minute). No other W1 hit shares the helper: the `--watch=1` rows already use the one-minute ceiling.

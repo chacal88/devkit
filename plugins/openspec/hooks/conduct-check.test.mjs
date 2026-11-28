@@ -1045,12 +1045,13 @@ function waitingOnChecks(flipAt = null) {
   return { t, b };
 }
 const watchEnv = { ...cleanEnv, DEVKIT_POLL_SECONDS: '0' };
+const FLIP_CAP = 1; // minutes: a ceiling for a watch that returns at the flip, not a time it takes
 
 test('conduct: --watch returns when a per-call fixture flips the checks, and at the cap with watch.timedOut', () => {
   let { t } = waitingOnChecks(3);
-  let res = conductState(t.main, { env: watchEnv, ghFor: t.ghFor, watch: 0.05 });
+  let res = conductState(t.main, { env: watchEnv, ghFor: t.ghFor, watch: FLIP_CAP });
   assert.equal(res.watch.timedOut, false);
-  assert.equal(res.watch.minutes, 0.05);
+  assert.equal(res.watch.minutes, FLIP_CAP);
   assert.equal(byId(res, 'b').next.step, 'ready', 'the report is recomputed');
   ({ t } = waitingOnChecks());
   const started = Date.now();
@@ -1319,7 +1320,7 @@ test('conduct: --change through the CLI: --change=<id>, the usage line, and exit
 
 test('conduct: --change <id> --watch returns the recomputed single row when the checks flip (AC-2)', () => {
   let { t } = waitingOnChecks(3);
-  let res = conductState(t.main, { env: watchEnv, ghFor: t.ghFor, watch: 0.05, change: 'b' });
+  let res = conductState(t.main, { env: watchEnv, ghFor: t.ghFor, watch: FLIP_CAP, change: 'b' });
   assert.equal(res.watch.timedOut, false);
   assert.equal(res.mode, 'change');
   assert.equal(res.changes.length, 1);
