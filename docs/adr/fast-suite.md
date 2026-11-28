@@ -92,13 +92,28 @@ fall before starting more files.
   `openspec/config.yaml` states).
 - Negative: a load read is a platform reading; where the platform reports none, the wait never holds
   (Accepted: the cap still applies).
+- Negative: the 5-minute figure of decision 3 is not reached with the levers of change fast-suite
+  (a cheaper fake `gh`, a repository template in the shared fixture, splits). Measured after the
+  first lever, the whole suite took 721.9 s at the runner's cap of 10 files, and its files' times
+  add up to 6336.6 s; a pool of 10 files cannot end before that sum divided by 10, 634 s, however
+  the files are split, since a split shortens the longest file and not the sum. Going below 5
+  minutes needs the sum under half of today's, and the time is spent on `git` process starts in the
+  tests' fixtures: a later change would need fewer `git` calls per test, through in-process git
+  doubles or repositories shared across the files of a run (Accepted: the coordinator's decision 7
+  of the change, on the owner's standing word; the documents state the measured minutes and the
+  floor, never 5 minutes).
+- Negative: the cap costs time on an idle machine. With three quarters of 14 cores the floor of the
+  same work is 634 s, against 453 s at 14 files at once (Accepted: the cap is what lets two gates
+  share the machine, decision 2; it stays at three quarters of the cores, and `--concurrency=<n>`
+  overrides it, for instance `--concurrency=14` on an idle machine).
 - Neutral: the stated figures depend on the owner's machine; the CI runner's speed is out of scope.
 
 ### Review trigger
 
 A train goes red on a test the `unit-tests` stage would have run as a whole suite; the runner stalls
 or a gate regularly exceeds 2 minutes beside another gate; a split file exceeds 3 minutes again; the
-whole suite measured alone exceeds 5 minutes.
+whole suite measured alone exceeds the minutes the documents state; a later change removes enough
+`git` starts from the tests that the floor falls below 5 minutes.
 
 ## Alternatives considered
 

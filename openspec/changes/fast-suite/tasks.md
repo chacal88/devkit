@@ -7,10 +7,14 @@ Change: `fast-suite` · Date: 2026-11-28 · Owner: Kaue (chacal88) · Base: `ori
 
 Every name, text, rule, output line and test is in `design.md`: D-1 the measures, D-2 the runner,
 D-3 the stage text, D-4 the content rule, D-5 the fixtures, D-6 the splits, D-7 the texts and
-records, D-8 the hub links, D-9 the tests and the pinned rules, D-10 the proofs, D-11 the waits the load cannot run out. The
-implementer
-copies them and makes no design choice; a measure that asks for a choice the design does not make
-stops the task and goes to the coordinator.
+records, D-8 the hub links, D-9 the tests and the pinned rules, D-10 the proofs, D-11 the waits the
+load cannot run out, D-12 the scanners (rule S8), D-13 the live files and the agent files. The
+implementer copies them and makes no design choice; a measure that asks for a choice the design
+does not make stops the task and goes to the coordinator.
+
+Revised on 2026-11-28 for coordinator decisions 6 and 7 (`requirements.md`): phase 2 from 2.4 on and
+phase 3 are re-planned, AC-2 and AC-5 are restated as measured (`proposal.md`), and the owner's
+5 minutes is reported as not reachable with this change's levers.
 
 The records are `docs/adr/fast-suite.md` and `docs/adr/fast-suite-own-files-by-content.md`, cited
 `ADR [fast-suite]` and `ADR [fast-suite-own-files-by-content]`. No task numbers them, renames them,
@@ -26,20 +30,22 @@ test under the suite's folders edits `scripts/test-map.json` in the same commit.
 `openspec/` before a gate that must see them. Leave no scratch file in the tree (scratch scripts and
 outputs live under `/var/tmp/devkit-fast-suite/`), and end every task with `git status --short`.
 
-Every gate is one backticked command, run as written. A whole run (1.1, 2.3, 2.7, 3.8) runs as a
-background command of the tool, never with a shell `&`, with no other suite on the machine, a load
-average under 4 and the free disk checked, as D-1 says.
+Every gate is one backticked command, run as written. A whole run (2.3, 2.5, 2.8, 3.10) runs as a
+background command of the tool, never with a shell `&`, under the whole-suite lock of D-1 (it waits
+until no other `node scripts/test-suite.mjs` runs on the machine, and the lock is removed after the
+run whatever its exit), with `uptime` recorded before and after and the free disk checked
+(`df -h /`).
 
 | Id | Slug | Tasks |
 |---|---|---|
 | AC-1 | `unit-tests-stage-selective` | 1.4, 1.6, 1.8 |
-| AC-2 | `whole-suite-five-minutes` | 1.1, 1.7, 2.2, 2.3, 2.4, 2.7, 3.8 |
-| AC-3 | `own-gate-two-minutes` | 1.2, 2.6, 3.7 |
+| AC-2 | `whole-suite-five-minutes` | 1.1, 1.7, 2.2, 2.3, 2.4, 2.5, 2.8, 3.10 |
+| AC-3 | `own-gate-two-minutes` | 1.2, 2.7, 3.9 |
 | AC-4 | `runner-limits-and-waits` | 1.2, 1.6, 1.7 (the search lives in `proof/fixed-waits.txt`; `evidence.md`'s AC-4 row cites it), 1.8 |
-| AC-5 | `slow-files-split` | 1.1, 2.1, 2.3, 2.5, 2.7, 3.8 |
+| AC-5 | `slow-files-split` | 1.1, 2.1, 2.3, 2.5, 2.6, 2.8, 3.10 |
 | AC-6 | `leftover-items-closed` | 1.3, 1.5, 1.6, 1.8 |
-| AC-7 | `docs-state-the-rule` | 1.6, 2.7, 3.8 |
-| AC-8 | `map-narrowed` | 3.1, 3.2, 3.3, 3.4, 3.5 (the before and after selections live in `proof/before-selection.txt` and `proof/after-selection.txt`; `evidence.md`'s AC-8 row cites both files) |
+| AC-7 | `docs-state-the-rule` | 1.6, 2.8, 3.4, 3.5, 3.6, 3.10 |
+| AC-8 | `map-narrowed` | 3.1 to 3.7 (the hub links 3.2 to 3.4; the scanners 3.5; the live files and the agent files 3.6; the before and after selections, the six hubs and the four probes of D-13, live in `proof/before-selection.txt` and `proof/after-selection.txt`; `evidence.md`'s AC-8 row cites both files) |
 
 ## 1. The runner's pace, the stage text and the content rule (phase 1)
 
@@ -50,7 +56,9 @@ average under 4 and the free disk checked, as D-1 says.
   `openspec/changes/fast-suite/proof/base-whole.txt` with the command, the base sha, the core
   count, `uptime` before the run, the per-file summary lines and the `suite:` line. Check: exit 0;
   the `suite:` line ends `0 fail, ...`; one `pass` line per suite file of the base (44 at
-  `6f03a57c`); the nine files of AC-5 are listed with their seconds.
+  `6f03a57c`); the nine files of AC-5 are listed with their seconds. (Done as the coordinator
+  ordered: the run on the base was stopped under a load of 124, and `proof/base-whole.txt` holds the
+  two figures on record and no `base.tap`; task 2.8 makes the base's test names.)
 - [x] 1.2 The runner's pace (D-2). In `scripts/test-suite.mjs`, add and export
   `defaultConcurrency` and `mayStart`, export `parseArgs` and `runPool` with the `pace` object,
   read the load with `loadavg()[0]`, print the `hold:` line once per hold, and update `USAGE` and
@@ -83,7 +91,7 @@ average under 4 and the free disk checked, as D-1 says.
   of `change-loop-compozy.test.mjs` pins only `(built, round 16)` and stays as it is), then run
   `node plugins/compozy/kit/scripts/gen-agents.mjs`,
   `node plugins/compozy/kit/scripts/install-kit.mjs .` and `python3 scripts/gen-catalog.py`. Edit the
-  regex of `plugins/openspec/hooks/change-loop-compozy.test.mjs:702` (D-9). Write T-16 in
+  regex of `plugins/openspec/hooks/change-loop-compozy.test.mjs:701` (D-9). Write T-16 in
   `plugins/openspec/hooks/test-suite.test.mjs`, and link `test-suite.test.mjs` in
   `scripts/test-map.json` to each file T-16 reads whose key exists and lacks it. Check:
   `cmp plugins/openspec/schemas/devkit/schema.yaml openspec/schemas/devkit/schema.yaml` and the
@@ -101,11 +109,12 @@ average under 4 and the free disk checked, as D-1 says.
   `node scripts/test-suite.mjs --test-name-pattern="^(own-files|own-files-by-content|delivery-train own-files) "`
   passes.
 - [x] 1.6 The phase-1 texts and records (D-7, AC-1, AC-4, AC-6, AC-7). Edit `CONTRIBUTING.md:42`
-  (the runner sentence only; the figures wait for 2.7) and `:44` (the gate-rule sentence);
+  (the runner sentence only; the figures wait for 2.8) and `:44` (the gate-rule sentence);
   `docs/openspec-flow.md` lines 58, 347 and 491; the `--own-files` row of `CLAUDE.md`; the headers
   of ADR 0025, 0026 and 0036; the ADR list of `openspec/config.yaml` (grep the list's other entries
   and any anchored pattern on that line first: `setup AC-2 records` of `guard.test.mjs` pins the
-  0026 entry); `MEASURED`, `MEASURED_AT` and `OLD_FIGURES` of `test-suite.test.mjs`; and tick
+  0026 entry); `MEASURED` and `MEASURED_AT` of `test-suite.test.mjs` (`OLD_FIGURES` waits for 2.8, with the
+  figures it guards); and tick
   `test-private-tmpdir` and `own-files-by-content` in `openspec/roadmap.md`. Check:
   `python3 scripts/check.py` passes;
   `node scripts/test-suite.mjs --test-name-pattern="^(suite-speed AC-7|suite-speed AC-8|setup AC-2 records|own-files AC-9 docs)"`
@@ -153,31 +162,70 @@ average under 4 and the free disk checked, as D-1 says.
   it gets (none, L2, L3) by D-5's rules, and for each L3 file its parts by section heading. When the
   projected run after L2 and L3 is still above 300 s, stop and report the measures to the
   coordinator before 2.4. Check: the file names a lever for every file above 180 s (AC-5, AC-2).
-- [ ] 2.4 The repository template (D-5 L2), only for the files `proof/levers.txt` names. In
-  `plugins/openspec/hooks/test-fixtures.mjs`, build `gitRepo()`'s first state once per argument set
-  at module level and copy it per call. Check: each named file passes alone and its time alone is
-  lower than in `proof/profile.txt`; or "no file needs L2" is recorded in `proof/levers.txt` (AC-2).
-- [ ] 2.5 The splits (D-6), only for the files `proof/levers.txt` names. Split each at its section
-  headings into `<name>-<part>.test.mjs` with its helpers in `<name>-fixtures.mjs`, and in the same
-  commit edit `scripts/test-map.json` (every list and `slow`). Check: per split file, the sorted test
-  names of its parts, run alone with `--reporter=tap`, equal the old file's; `mapProblems` is empty
-  (`node scripts/test-suite.mjs --own-files` refuses no map); the old file is gone (AC-5).
-- [ ] 2.6 Conductor: the AC-3 probe (D-10). Make the two scratch worktrees of D-10 on the head and
+- [ ] 2.4 The repository template in `gitRepo` (D-5 L2, coordinator decision 7), for every file that
+  calls it, not per file. In `plugins/openspec/hooks/test-fixtures.mjs`, make the template folder of
+  D-5 once at module level (`tmpFolder('devkit-repo-template-')`, `git init -q -b main`, the
+  `openspec/changes/archive` folder and the copy of the schemas), and make `gitRepo()` copy it with
+  `cpSync` (`.git` included), write `.git/HEAD` for a `branch` other than `main`, then write the
+  config, the changes and the files and commit as it does today. No test file changes. Check:
+  `git diff --stat cabd4029 -- '*.test.mjs'` prints nothing;
+  `node scripts/test-suite.mjs --own-files` passes (it selects the fast users of `test-fixtures.mjs`
+  by S3; the slow ones run in 2.5); `grep -c "git(root, 'init'" plugins/openspec/hooks/test-fixtures.mjs`
+  prints `0` and the template's `init` is the module-level one (AC-2).
+- [ ] 2.5 Conductor: the re-measure after L2 (D-1, D-5, D-6). Run the whole suite once under the
+  whole-suite lock, as D-1 writes the command, and commit
+  `openspec/changes/fast-suite/proof/after-l2.txt`: the command verbatim, the head sha, `uptime`
+  before and after, the exit code, the per-file `pass`/`fail` lines, the `suite:` line, the summed
+  per-file seconds, the floor (summed seconds divided by the `concurrency` of the `suite:` line, and
+  divided by 14), and, for each of the nine files of AC-5 still above 180.0 s in this run, its parts
+  by section heading, each part sized at most 120 s by D-6's rule. No stop on 300 s: the figure is
+  recorded as measured (decision 7). Check: exit 0 and `0 fail`; the file names a part list or
+  "none" for each of the nine files (AC-5, AC-2).
+- [ ] 2.6 The splits (D-6), only for the files of AC-5 that `proof/after-l2.txt` names above 180.0 s.
+  Split each at its section headings into the parts the proof lists, `<name>-<part>.test.mjs`, with
+  its helpers in `<name>-fixtures.mjs`, and in the same commit edit `scripts/test-map.json` (every
+  `files` list and `slow`, and the `shared` rule for a new fixtures module, D-6). No part takes the
+  stem of an existing suite file (D-6). Before the first split, run the grep of D-9's "Stem-resolved
+  pins" again and add to D-9 a row for any hit it lacks. In the same commit, edit the stem-resolved
+  pins of `plugins/openspec/hooks/test-suite.test.mjs` as D-9 writes them, names kept, none
+  dropped: add the top-level `SPLIT_PARTS` table (the parts of `proof/after-l2.txt`); in
+  `suite-speed AC-1 the repository suite holds every file the old command ran` (`:157`) expand the
+  29 names of `ran` through it (the count check stays 29); in `test-map-hub-links AC-1 AC-2 AC-3
+  AC-4 the repository's map links no slow test to a document, ...` (`:1083`) expand a split stem of
+  `dropped` and `readers` through it and check every part of `change-loop.test.mjs` and
+  `deliver-check.test.mjs` in the two "keeps its own test" assertions; in `KEPT_HUB_READERS`
+  (`:1125-1139`, read by `test-map-hub-links AC-3 ...` and `AC-4 ...` at `:1171-1177`) replace a
+  split stem by the stems of the parts the map edit links to that hub, literally. A part of a hub's
+  own test that does not reach the hub stops the task: the conductor reports it before an assertion
+  is loosened. When the proof names none, write "no file of AC-5 is above 180 s after L2" at its end
+  and change nothing else. Check: per split file, the sorted test names of its parts, run alone with
+  `--reporter=tap`, equal the old file's;
+  `node scripts/test-suite.mjs --test-name-pattern="^(suite-speed AC-1|test-map-hub-links|selective-tests-by-map-2 AC-9 AC-2 T-16)"`
+  passes; `node scripts/test-suite.mjs --own-files` refuses no map and passes; the old file is gone
+  (AC-5).
+- [ ] 2.7 Conductor: the AC-3 probe (D-10). Make the two scratch worktrees of D-10 on the head and
   commit `openspec/changes/fast-suite/proof/gate-pair.txt` (the probe section). Check: the file holds
   both runs' `selected`, `hold:` and `suite:` lines; when the `change-loop.mjs` run is above 120.0 s,
   the conductor reports the two times to the coordinator before phase 3 (AC-3).
-- [ ] 2.7 Conductor: the whole run and the figures (D-1, D-7, AC-2, AC-5, AC-7). Run the whole suite
-  as D-1 says, commit `openspec/changes/fast-suite/proof/head-whole.txt` and
-  `openspec/changes/fast-suite/proof/same-tests.txt` (D-1's comparison, both diffs empty), and write
-  the measured figures into `CLAUDE.md` (the whole-suite row of D-7), `CONTRIBUTING.md:42` (the time,
-  the observed `M:SS` and sha, the 180 s bound) and the end of `docs/openspec-flow.md`'s line-347
-  paragraph (D-7, with the AC-3 minutes of 2.6). Check: the `suite:` line is at or under 300.0 s with `0 fail`; every file's seconds are at
-  or under 180.0; `node scripts/test-suite.mjs --test-name-pattern="^suite-speed AC-8"` passes;
+- [ ] 2.8 Conductor: the whole run and the figures (D-1, D-7, AC-2, AC-5, AC-7). Under one
+  whole-suite lock, run the base copy's names (D-1, "Same test names") and the head's whole suite,
+  commit `openspec/changes/fast-suite/proof/head-whole.txt` (the command, both shas, `uptime` before
+  and after, the per-file lines, the `suite:` line, the summed seconds and the floor at the run's
+  `concurrency` and at 14) and `openspec/changes/fast-suite/proof/same-tests.txt` (D-1's comparison,
+  both diffs empty), and write the measured figures into `CLAUDE.md` (the whole-suite row of D-7),
+  `CONTRIBUTING.md:42` (the time, the observed `M:SS` and sha, the floor sentence of D-7, the 180 s
+  bound) and the end of `docs/openspec-flow.md`'s line-347 paragraph (D-7, with the AC-3 minutes of
+  2.7), and add `'about 10 ' + 'minutes'` to `OLD_FIGURES` of `test-suite.test.mjs` (D-7). The
+  figures are the run's, whatever they are: the task does not stop on 300 s, and the
+  documents do not claim 5 minutes (decision 7). Check: the `suite:` line ends `0 fail, ...`; the
+  minutes written in the three documents are the run's `suite:` seconds rounded up; every file
+  above 180.0 s in the run is listed in `proof/head-whole.txt` with its seconds;
+  `node scripts/test-suite.mjs --test-name-pattern="^suite-speed AC-8"` passes;
   `python3 scripts/check.py` passes.
-- [ ] 2.8 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-2,
+- [ ] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-2,
   AC-5, AC-7).
 
-## 3. The hub links and the final measures (phase 3, after `test-map-hub-links` is archived)
+## 3. The map: hub links, scanners, live files and agent files, and the final measures (phase 3, after `test-map-hub-links` is archived)
 
 - [ ] 3.1 Conductor: the dependency. Fetch and merge `origin/main`, then run
   `ls openspec/changes/archive | grep -- '-test-map-hub-links$'`. When it prints nothing, stop
@@ -185,35 +233,81 @@ average under 4 and the free disk checked, as D-1 says.
   moved or split a file this plan names, edit `proposal.md` and `tasks.md` in the same commit
   (CLAUDE.md). Check: the archive folder exists; `git status --short` is clean after the merge
   commit (AC-8).
-- [ ] 3.2 Conductor: the six selections before (D-10). For each of the six scripts of D-8, run
-  `selectTests` for a branch whose only own file is that script, on the head, and commit
-  `openspec/changes/fast-suite/proof/before-selection.txt` with the selected files and their count
-  out of the suite's files. Check: six sections, each with a count (AC-8).
+- [ ] 3.2 Conductor: the selections before (D-10, D-13). For each of the six scripts of D-8, and for
+  each of the four probes of D-13 (a new suite test file, `openspec/roadmap.md`,
+  `openspec/config.yaml`, an agent file with no key), run `selectTests` for a branch whose only own
+  file is that path, on the head, and commit `openspec/changes/fast-suite/proof/before-selection.txt`
+  with the selected files (or the whole-suite reason) and their count out of the suite's files.
+  Check: ten sections, each with a count or a reason (AC-8).
 - [ ] 3.3 Conductor: the classes (D-8). Run the coverage method of D-8 for the six scripts and
   commit `openspec/changes/fast-suite/proof/hub-coverage.txt` (with the script verbatim) and
   `openspec/changes/fast-suite/proof/hub-classes.txt` (one row per test and script: class, how
-  decided, beyond-load count, link). Check: every test listed in `before-selection.txt` has a row
-  (AC-8).
+  decided, beyond-load count, link). Check: every test of the six hub sections of
+  `before-selection.txt` has a row (AC-8).
 - [ ] 3.4 The hub keys (D-8). Write T-15 in `plugins/openspec/hooks/test-suite.test.mjs` (red on
   the current map), then edit the six keys of `scripts/test-map.json` to the kept links of
-  `proof/hub-classes.txt`, and the hub-key sentence of `CONTRIBUTING.md:44`. Check:
+  `proof/hub-classes.txt`, and the hub-key sentence of `CONTRIBUTING.md:44`. In the same commit,
+  edit the two lists of `KEPT_HUB_READERS` in `plugins/openspec/hooks/test-suite.test.mjs`
+  (`:1125-1139`, read by `test-map-hub-links AC-3 the map links plugins/openspec/hooks/change-loop.mjs
+  to exactly its kept readers` and `test-map-hub-links AC-4 ... deliver-check.mjs ...` at
+  `:1171-1177`) to the kept rows of `proof/hub-classes.txt` for `change-loop.mjs` and
+  `deliver-check.mjs`, part stems where 2.6 split a file, and its comment to name fast-suite D-8 as
+  their source (D-9): the exact comparison, `suiteStem` and both names stay, and neither test is
+  dropped. The `dropped` table and the "keeps its own test" assertions of `:1083` stay as 2.6 left
+  them (D-8 drops more links, it re-adds none). Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(fast-suite AC-8|test-map-hub-links)"` passes;
-  `mapProblems` is empty; `python3 scripts/check.py` passes (AC-8).
-- [ ] 3.5 Conductor: the six selections after and the exit check (D-8, D-10). Commit
+  `node scripts/test-suite.mjs --own-files` refuses no map; `python3 scripts/check.py` passes (AC-8,
+  AC-7).
+- [ ] 3.5 The scanners (D-12, coordinator decision 6). First run the greps of D-12's "Pinned
+  selection rules" and add to D-9 a row for any test that pins a selection rule or the map's keys
+  and that D-9 lacks, before editing one. Write T-17 to T-21 and T-23 in
+  `plugins/openspec/hooks/test-suite.test.mjs` and see each fail; then, in `scripts/test-suite.mjs`,
+  add `scanners` to `MAP_KEYS`, check it in `mapProblems`, add rule S8 to `selectTests` with its
+  `scanned` predicate, default `scanners: []` in the `--own-files` call, and update the header and
+  `selectTests` comments; add the `scanners` list of D-12 to `scripts/test-map.json`; edit the
+  unknown-key literal of `selective-tests-by-map-2 AC-9 T-15 M7 ...` and the S-rule comment above
+  `SELECT_SUITE` (D-9); and edit `CONTRIBUTING.md:44` as D-12 writes it. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(fast-suite AC-8|selective-tests-by-map-2|test-map-hub-links|suite-speed AC-3|test-fixture-cleanup AC-3)"`
+  passes; `node scripts/test-suite.mjs --own-files` prints a `selected` line for each of the three
+  scanners by a test file of the branch; `python3 scripts/check.py` passes (AC-8, AC-7).
+- [ ] 3.6 The live files and the agent files (D-13, coordinator decisions 6 and 7). Run the two
+  greps of D-13 and commit `openspec/changes/fast-suite/proof/live-readers.txt` and
+  `openspec/changes/fast-suite/proof/agent-readers.txt` (the greps verbatim, the head sha, one row
+  per hit: file and line, live or scratch for the first, literal, computed or folder-wide for the
+  second, and the key it feeds). Write T-22 in `plugins/openspec/hooks/test-suite.test.mjs` and see
+  it fail. Then edit `scripts/test-map.json`: the `openspec/roadmap.md` and `openspec/config.yaml`
+  keys list every live reader; every agent file with a reader has an exact key listing its
+  readers; the folder key `plugins/core/agents/` lists the folder-wide readers. Edit the
+  `test-map-hub-links AC-1 AC-2 AC-3 AC-4 ...` test as D-13 writes it (name kept) and the
+  document-key sentence of `CONTRIBUTING.md:44`. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(fast-suite AC-8|test-map-hub-links|selective-tests-by-map-2 AC-9)"`
+  passes; `node scripts/test-suite.mjs --own-files` refuses no map; `python3 scripts/check.py`
+  passes (AC-8, AC-7).
+- [ ] 3.7 Conductor: the selections after and the exit checks (D-8, D-10, D-13). Commit
   `openspec/changes/fast-suite/proof/after-selection.txt` in the form of `before-selection.txt`.
-  Check: each of the six counts is at most half the suite's files; when one is above, stop before
-  the gate and report the six counts to the coordinator (AC-8).
-- [ ] 3.6 The validation commands. Run `python3 scripts/gen-catalog.py --check`,
+  Check: each of the six hub counts is at most half the suite's files; the new test file selects
+  itself and the three scanners; `openspec/roadmap.md` selects `change-loop-remote-state.test.mjs`;
+  `openspec/config.yaml` selects every live reader of `proof/live-readers.txt`; the agent probe
+  selects the folder key's list, not the whole suite. When one check fails, stop before the gate
+  and report the ten sections to the coordinator (AC-8).
+- [ ] 3.8 The validation commands. Run `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, `claude plugin validate .` and
   `openspec validate fast-suite --strict`. Check: each exits 0.
-- [ ] 3.7 Conductor: the final AC-3 pair (D-10), after the last merge of the base. Run the gate
+- [ ] 3.9 Conductor: the final AC-3 pair (D-10), after the last merge of the base. Run the gate
   pair again and add its section to `proof/gate-pair.txt`. Check: the `change-loop.mjs` run's
   `suite:` seconds are at or under 120.0 (AC-3).
-- [ ] 3.8 Conductor: the final whole run (D-1), after the last merge of the base. Re-make the base
-  copy when the merge moved `origin/main`, run the whole suite, update `proof/head-whole.txt` and
-  `proof/same-tests.txt`, and update the figures of 2.7 in the three documents when they moved.
-  Check: as in 2.7 (AC-2, AC-5, AC-7).
-- [ ] 3.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-3,
+- [ ] 3.10 Conductor: the final whole run (D-1), after the last merge of the base. Re-make the base
+  copy when the merge moved `origin/main`, run the base's names and the whole suite under one
+  whole-suite lock, update `proof/head-whole.txt` and `proof/same-tests.txt`, and update the figures
+  of 2.8 in the three documents when they moved. The proof file and the `evidence.md` rows of AC-2
+  and AC-5 the verifier writes from it state plainly: the measured `suite:` seconds; that the
+  owner's 5 minutes is not reachable with this change's levers; the floor arithmetic (the summed
+  per-file seconds divided by the cap of 10, and by 14: 6336.6 / 10 = 634 s and 453 s at task 2.3,
+  and this run's own figures); what a later change needs to go below it (fewer git calls per test:
+  in-process git doubles, or repositories shared across files); and each AC-5 file or part above
+  180.0 s with its seconds. Check: as in 2.8, and the proof file holds those five statements
+  (AC-2, AC-5, AC-7).
+- [ ] 3.11 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-3,
   AC-8).
 
 ## Workflow follow-up

@@ -21,7 +21,10 @@ marketplace: minor
 - **devkit-compozy**: the CompozyOS test-runner agent regenerated from that text.
 - Repository: `node scripts/test-suite.mjs` runs at most three quarters of the cores at once and
   holds the next file while the load average is at or above the core count (`--concurrency=<n>`
-  fixes the pool), the fake `gh` of the tests answers without a Node start, the slowest test files
-  are split, and the keys of the six hub scripts in `scripts/test-map.json` list only the tests that
-  import or run them. The whole suite and a typical change's gate take the minutes `CONTRIBUTING.md`
-  states.
+  fixes the pool), the fake `gh` of the tests answers without a Node start, `gitRepo()` copies one
+  repository template, the slowest test files are split, and the keys of the six hub scripts in
+  `scripts/test-map.json` list only the tests that import or run them. A change to a test file or a
+  fixtures module also runs the map's new `scanners`, a change to `openspec/roadmap.md` or
+  `openspec/config.yaml` runs every test that reads it, and every agent file maps to its readers.
+  The whole suite and a typical change's gate take the minutes `CONTRIBUTING.md` states; the whole
+  suite stays above 5 minutes, whose floor at the runner's cap `CONTRIBUTING.md` gives.
