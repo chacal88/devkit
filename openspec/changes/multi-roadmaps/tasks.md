@@ -112,7 +112,7 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
 
 ## 4. The command, the round run, the blocked lines and the shared pool (`roadmap-loop.mjs`)
 
-- [ ] 4.1 Add to `roadmap-named.test.mjs`: `parseRoadmapArgs` (D-4) for every row of its rules with
+- [x] 4.1 Add to `roadmap-named.test.mjs`: `parseRoadmapArgs` (D-4) for every row of its rules with
   `named` empty and with `{ alpha }` (`many`, `roadmap roadmap`, `2 3`, `stop`, `Roadmap 3`, `default 2`,
   `alpha`, `alpha round 2 3`, `round 18C`, `alpha round`, `alpha round 2/3`, `alpha stop`, `Alpha`, `nosuch`); `run`
   replies: `nosuch` lists `default` and `alpha` and writes no file (AC-10), `alpha round 9` lists `alpha`'s
@@ -132,22 +132,22 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   the limit, a listed machine with 2 places filled by at most 2 changes of two roadmaps through
   `placeChange`, the fewest-open choice counting the other roadmap's claims, the wake counting every run,
   and each `<n>` capping its own run (AC-6). Done when `proof/red-4.txt` fails only on the new cases.
-- [ ] 4.2 Add D-11's keys to `MESSAGES` in `plugins/openspec/hooks/change-loop.mjs` (both languages) and
+- [x] 4.2 Add D-11's keys to `MESSAGES` in `plugins/openspec/hooks/change-loop.mjs` (both languages) and
   `done`, `total` to `SAMPLE` in `plugins/openspec/hooks/change-loop.test.mjs` (the table's **changed** row:
   invariant "every key renders whole in both languages", layer the message table, suite change-loop); done
   when `change-loop.test.mjs`'s table test passes with the new keys.
-- [ ] 4.3 Implement D-4 (`parseRoadmapArgs`, `runCmd`'s reply order, `runFilePath(start, roadmap)` in
+- [x] 4.3 Implement D-4 (`parseRoadmapArgs`, `runCmd`'s reply order, `runFilePath(start, roadmap)` in
   `runCmd` and `decide`); `parseRunInput` and `compozyStartCmd` untouched; done when 4.1's command cases pass
   and `roadmap-loop.test.mjs:756-772` and `roadmap-loop-followups.test.mjs:379-405` pass unchanged.
-- [ ] 4.4 Implement D-5's printing in `decisionText` and D-6 in `nextCmd`, `recordFlags`, `checkCmd`,
+- [x] 4.4 Implement D-5's printing in `decisionText` and D-6 in `nextCmd`, `recordFlags`, `checkCmd`,
   `holdCmd` and `checkPrompt`; done when 4.1's flag and prompt cases pass and the default `checkPrompt`
   tests pass unchanged.
-- [ ] 4.5 Implement D-7 and D-8 in `collectRoadmap`, `classifyLines` (`afterIdOf` at `:173`), the
+- [x] 4.5 Implement D-7 and D-8 in `collectRoadmap`, `classifyLines` (`afterIdOf` at `:173`), the
   `waitsFor` of `:832`, `sessionFacts` (`:1100-1106`) and `decideRoadmap`'s events and `stuck` reply; done
   when 4.1's round and unresolved cases pass.
-- [ ] 4.6 Implement D-9 in `collectRoadmap` (claims of every roadmap's ids, `otherOpen`) and
+- [x] 4.6 Implement D-9 in `collectRoadmap` (claims of every roadmap's ids, `otherOpen`) and
   `decideRoadmap`'s `counts`; done when 4.1's pool cases pass.
-- [ ] 4.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-1, AC-2,
+- [x] 4.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-1, AC-2,
   AC-3, AC-4, AC-6, AC-8, AC-9, AC-10, AC-14.
 
 ## 5. The locks and the status board

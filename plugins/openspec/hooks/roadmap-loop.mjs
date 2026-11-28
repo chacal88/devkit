@@ -11,7 +11,8 @@
 // `session-next --change <id> [--after <key>]`, `session-wait --change <id> [--interval <s>] [--session <id>]` and `merge-base --change <id>`, and for the coordinating
 // session `push --change <id> --what grill|plan` and `check` (the periodic check, design D-5 and D-9); each takes `--lang <l>` and `--load-limit <p>`; `run`, `next`, `check` and `status`
 // also `--machines <json>` (the person's machines, design remote-worker D-4), `run` also `--session <id> [--fresh] [--change-sessions] [--cron]`, `next` `[--check-id <job>] [--check-refused] [--check-deleted] [--check-gone]`. `run`, `next` and
-// `check` print `devkit-roadmap: <places>` (or `stop`) and then the decision as JSON; exit 0, or 3 with `{ version, error, reply }`. `status` writes nothing; `status --json` is what another machine's probe runs (remote-worker D-6).
+// `check` print `devkit-roadmap: [<roadmap> ][round <k> ]<places>` (or `stop`) and then the decision as JSON; exit 0, or 3 with `{ version, error, reply }`. A named roadmap's run is named by `run`'s words
+// (`[<name>] [round <k>] [<n>|stop]`) and by `--roadmap <name>` (`next`, `check`, `hold`) and `--round <k>` (`next`, `check`), multi-roadmaps D-4 to D-6. `status` writes nothing; `status --json` is what another machine's probe runs (remote-worker D-6).
 //
 // The facts of one decision (`decideRoadmap`, `boardOf`):
 //   lang, places, stopping, holding, load, limit, hasRoadmap,
@@ -43,7 +44,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 import { runFileOfChange, runLockPath } from './run-file.mjs';
-import { findRoot, readRoadmap, changeFlow, changeSchemaAt, readFlow, roadmapRunOf, runOf, isChangeId, firstMessageOf, startedTaskOf, parseStageHeader, START_LINE, ENTRY_SKILL, namesEntrySkill, sessionTranscript, handOffsOf, typedSince, STAGE_OF } from './guard.mjs';
+import { findRoot, readRoadmap, listRoadmaps, crossProblems, roundLabelOf, afterIdOf, isRoadmapName, isRoundLabel, changeFlow, changeSchemaAt, readFlow, roadmapRunOf, runOf, isChangeId, firstMessageOf, startedTaskOf, parseStageHeader, START_LINE, ENTRY_SKILL, namesEntrySkill, sessionTranscript, handOffsOf, typedSince, STAGE_OF } from './guard.mjs';
 import { collectFlow, computeFlow, makeOpenspec, spendBlock } from './flow-check.mjs';
 import { locateChange, readPhases } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
@@ -93,6 +94,31 @@ export function parseWord(text) {
 // the rest is read by `parseWord` (D-1).
 export function parseRunInput(text) {
   return parseWord(String(text ?? '').trim().replace(/^roadmap(?=\s|$)/i, ''));
+}
+
+// The owner's arguments with a roadmap and a round (multi-roadmaps D-4): `[<name>] [round <k>] [<n>|stop]`. `named` is the set of the named roadmaps that exist;
+// a word is read as a roadmap name only when one exists, so a project without named roadmaps is answered as before. Returns { roadmap, round, unknown?, ...parseWord's result };
+// a `round` with no valid label makes the rest the invalid word.
+export function parseRoadmapArgs(text, { named = new Set() } = {}) {
+  let rest = String(text ?? '').trim().replace(/^roadmap(?=\s|$)/i, '').trim();
+  const first = () => rest.match(/^\S+/)?.[0];
+  const drop = () => { rest = rest.replace(/^\S+\s*/, ''); };
+  let roadmap = 'default';
+  let unknown = false;
+  if (named.size > 0 && first() !== undefined) {
+    if (first() === 'default') drop();
+    else if (isRoadmapName(first())) { roadmap = first(); unknown = !named.has(roadmap); drop(); }
+  }
+  let round = null;
+  if (first()?.toLowerCase() === 'round') {
+    const whole = rest;
+    drop();
+    const label = first();
+    if (label === undefined || !isRoundLabel(label)) return { roadmap, round: null, ...parseWord(whole) };
+    round = label.toLowerCase();
+    drop();
+  }
+  return { roadmap, round, ...(unknown ? { unknown: true } : {}), ...parseWord(rest) };
 }
 
 // ---------------------------------------------------------------- the person's machines (remote-worker D-4)
@@ -156,8 +182,10 @@ export const isPrevious = (action) => action?.kind === 'end' && action.end?.stat
 // result; `archived` the ids archived on the default branch; `open` the ids that are open in some checkout; `previous` the open
 // ones on the previous script; `declared` the ends the session declared. First match wins:
 //   archived, archived-unticked, ticked, previous, open, elsewhere (a claim on `origin`, its change open on another machine: `elsewhere` is
-//   a Map of id to claim, and the line carries the claim's `machine`), blocked, ready, waiting (with `waitsFor`, the first dependency not archived).
-export function classifyLines(rounds, { archived, open, previous, declared, elsewhere }) {
+//   a Map of id to claim, and the line carries the claim's `machine`), blocked, unresolved (another roadmap blocks it: `unresolved` is a Map of id to { why, params },
+//   and the line carries it as `problem`, multi-roadmaps D-8), ready, waiting (with `waitsFor`, the bare id of the first dependency not archived, and
+//   `waitsToken` when the dependency is written `<roadmap>/<id>`).
+export function classifyLines(rounds, { archived, open, previous, declared, elsewhere, unresolved }) {
   const seen = new Set();
   const out = [];
   for (const round of rounds ?? []) {
@@ -170,9 +198,14 @@ export function classifyLines(rounds, { archived, open, previous, declared, else
       else if (open.has(item.id)) line.cls = previous.has(item.id) ? 'previous' : 'open';
       else if (elsewhere?.has(item.id)) { line.cls = 'elsewhere'; line.machine = elsewhere.get(item.id).machine ?? null; }
       else if (declared?.[item.id]) line.cls = 'blocked';
+      else if (unresolved?.has(item.id)) { line.cls = 'unresolved'; line.problem = unresolved.get(item.id); }
       else {
-        const missing = item.after.find((d) => !archived.has(d));
-        if (missing !== undefined) { line.cls = 'waiting'; line.waitsFor = missing; }
+        const missing = item.after.find((d) => !archived.has(afterIdOf(d)));
+        if (missing !== undefined) {
+          line.cls = 'waiting';
+          line.waitsFor = afterIdOf(missing);
+          if (line.waitsFor !== missing) line.waitsToken = missing;
+        }
       }
       out.push(line);
     }
@@ -309,11 +342,16 @@ const startModelOf = (sm) => (MODEL_VALUES.includes(sm?.models?.[sm.stage]) ? sm
 
 // The periodic check of a run (D-9): about every thirty minutes, at minutes the host's other schedules rarely use, with a prompt that is no typed command.
 const CHECK_CRON = '13,43 * * * *';
-export function checkPrompt(lang, limit, machinesText = '') {
+// A named roadmap and a round add `--roadmap` and `--round` to the call, so the check acts on the run it belongs to (multi-roadmaps D-6); a default whole run adds nothing.
+export function checkPrompt(lang, limit, machinesText = '', { roadmap = 'default', round = null } = {}) {
   const machines = machinesText === '' ? '' : ` --machines ${shellWord(machinesText)}`; // the person's machines setting, as the typed calls pass it (remote-worker D-4)
-  return `devkit-roadmap-check: the periodic check of this roadmap run, started by its schedule and not typed by the owner. Run \`node ${join(HOOKS_DIR, 'roadmap-loop.mjs')} check --lang ${normalizeLang(lang)} --load-limit ${limit}${machines}\` `
+  const target = `${roadmap && roadmap !== 'default' ? ` --roadmap ${roadmap}` : ''}${round ? ` --round ${round}` : ''}`;
+  return `devkit-roadmap-check: the periodic check of this roadmap run, started by its schedule and not typed by the owner. Run \`node ${join(HOOKS_DIR, 'roadmap-loop.mjs')} check --lang ${normalizeLang(lang)} --load-limit ${limit}${target}${machines}\` `
     + 'and carry out its actions as the devkit skill\'s "The periodic check" says; approve no plan, answer no retro, hand no stage and start no session.';
 }
+
+// The words' parameters of the line a roadmap blocks: the other roadmap of an id on two, the token of an `after:` that no roadmap answers.
+const problemParams = (line) => (line.problem.why === 'duplicate' ? { id: line.id, name: line.problem.params.other } : { id: line.id, after: line.problem.params.after });
 
 // What the run does next. Pure: the caller writes `state` (the run file's fields) and carries the actions out.
 // Returns { version, places, open, stopping, lines, actions, ask, end, state, entries }.
@@ -367,10 +405,12 @@ export function decideRoadmap(f) {
   const placement = new Map();
   if (machinesOn) {
     const openOn = (name) => remote.filter((e) => e.machine === name).length;
-    const counts = new Map([[f.thisMachine, placed.length + openOn(f.thisMachine)]]);
+    // The changes the other roadmaps' runs hold on a machine count there too: the runs share one pool (multi-roadmaps D-9).
+    const elsewhereOf = (name) => f.otherOpen?.[name] ?? 0;
+    const counts = new Map([[f.thisMachine, placed.length + openOn(f.thisMachine) + elsewhereOf(f.thisMachine)]]);
     const candidates = loaded ? [] : [{ machine: f.thisMachine, remote: false, places: 'run' }];
     for (const m of f.machines) {
-      counts.set(m.host, openOn(m.host));
+      counts.set(m.host, openOn(m.host) + elsewhereOf(m.host));
       if (sessionMode && m.answered) candidates.push({ machine: m.host, remote: true, places: m.places });
     }
     holdNow = !stopping && ready.length > 0 && candidates.length === 0;
@@ -451,6 +491,7 @@ export function decideRoadmap(f) {
     for (const e of entries) if (e.state === 'owner') emit(e.id, `gate:${e.gate}`, othersGoOn(e.id) ? 'roadmap-gate-others' : 'roadmap-gate', { id: e.id, gate: e.gate });
     for (const e of entries) if (e.state === 'blocked') emit(e.id, `blocked:${e.why}`, othersGoOn(e.id) ? 'roadmap-blocked-others' : 'roadmap-blocked', e.params);
   }
+  for (const l of f.lines) if (l.cls === 'unresolved') emit(l.id, `unresolved:${l.problem.why}`, `line.${l.problem.why}`, problemParams(l));
   for (const l of f.lines) {
     const archivedEntry = entries.some((e) => e.id === l.id && e.state === 'archived');
     if (archivedEntry || (ARCHIVED_CLASSES.includes(l.cls) && announced[l.id] !== undefined)) emit(l.id, 'archived', 'roadmap-archived', { id: l.id });
@@ -511,7 +552,8 @@ export function decideRoadmap(f) {
       const e = placed.find((x) => x.id === l.id);
       if (e?.state === 'owner') needs.push(say('need.owner', { id: e.id, gate: e.gate }));
       else if (e?.state === 'blocked') needs.push(say('need.blocked', e.params));
-      else if (!e && l.cls === 'waiting' && !filling.has(l.waitsFor)) needs.push(say('need.after', { id: l.id, after: l.waitsFor }));
+      else if (!e && l.cls === 'waiting' && !filling.has(l.waitsFor)) needs.push(say('need.after', { id: l.id, after: l.waitsToken ?? l.waitsFor }));
+      else if (!e && l.cls === 'unresolved') needs.push(say(`line.${l.problem.why}`, problemParams(l)));
     }
     end = { why: 'stuck', reply: say('roadmap-ended-stuck', { list: needs.join('; ') }) };
   }
@@ -523,7 +565,7 @@ export function decideRoadmap(f) {
     for (const [id, what] of Object.entries(f.unpushed ?? {})) {
       if (f.after?.[id] !== 'push') extras.push({ change: id, kind: 'push', what, command: ['node', join(HOOKS_DIR, 'roadmap-loop.mjs'), 'push', '--change', id, '--what', what, '--lang', lang], progressKey: 'push' });
     }
-    if (f.cron && !f.check) extras.push({ change: null, kind: 'schedule-check', input: { cron: CHECK_CRON, prompt: checkPrompt(lang, f.limit, f.machinesText ?? ''), recurring: true }, progressKey: 'schedule-check' });
+    if (f.cron && !f.check) extras.push({ change: null, kind: 'schedule-check', input: { cron: CHECK_CRON, prompt: checkPrompt(lang, f.limit, f.machinesText ?? '', { roadmap: f.roadmap, round: f.round }), recurring: true }, progressKey: 'schedule-check' });
   }
   if ((end || stopping) && f.check?.id) extras.push({ change: null, kind: 'delete-check', input: { id: f.check.id }, progressKey: 'delete-check' });
   for (const l of kept) {
@@ -591,7 +633,8 @@ export function boardOf(f) {
     if (far) rows.running.push({ id: l.id, text: tagged(far, remoteText(far, f, say)) });
     else if (e) { const [block, text] = stateRow(e, f, say, lang); rows[block].push({ id: l.id, text: tagged(e, text) }); }
     else if (l.cls === 'ready') rows.queue.push({ id: l.id, text: say(readyKey(l.id)) });
-    else if (l.cls === 'waiting') rows.queue.push({ id: l.id, text: waitsTurn(l.id) ? say('queue.turn') : say('queue.after', { after: l.waitsFor }) });
+    else if (l.cls === 'waiting') rows.queue.push({ id: l.id, text: waitsTurn(l.id) ? say('queue.turn') : say('queue.after', { after: l.waitsToken ?? l.waitsFor }) });
+    else if (l.cls === 'unresolved') rows.blocked.push({ id: l.id, text: say(`line.${l.problem.why}`, problemParams(l)) });
     else if (l.cls === 'archived-unticked') rows.outside.push({ id: l.id, text: say('outside.unticked') });
     else if (l.cls === 'ticked') rows.outside.push({ id: l.id, text: say('outside.ticked') });
     else if (l.cls === 'previous') rows.outside.push({ id: l.id, text: say('outside.previous') });
@@ -748,13 +791,20 @@ function stageModelsOf(start, found, { env, lang, openspec, gh }) {
 // `fetchBase` is a `baseFetches()` record: given, each change's action fetches the base before it judges (once per record); `status` and the locks leave it out.
 export function collectRoadmap(cwd, {
   env = process.env, lang = 'pt-BR', load = 0, limit = DEFAULT_LIMIT, openspec, gh, after = {}, wheres = 'new', readFlying = false, readOwn = true, turn,
-  machines = [], machinesText = '', probe = true, ssh, claimsGh, retry = false, models = false, fetchBase = false,
+  machines = [], machinesText = '', probe = true, ssh, claimsGh, retry = false, models = false, fetchBase = false, roadmap = 'default', round = null,
 } = {}) {
   const l = normalizeLang(lang);
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
-  const run = readRun(runFilePath(start));
-  const rounds = readRoadmap(start);
+  const run = readRun(runFilePath(start, roadmap));
+  // Every roadmap is read once (D-7): the run's own, with the lines of its round only, and what the others say of its lines and of the pool.
+  const all = listRoadmaps(start).roadmaps;
+  const mine = all.find((r) => r.name === roadmap) ?? null;
+  const rounds = mine === null ? null : (round === null ? mine.rounds : mine.rounds.filter((r) => roundLabelOf(r.title) === round));
+  const idsOf = (r) => r.rounds.flatMap((x) => x.items.map((i) => i.id));
+  const mineIds = new Set(mine ? idsOf(mine) : []);
+  const otherIds = new Set(all.filter((r) => r.name !== roadmap).flatMap(idsOf).filter((id) => !mineIds.has(id)));
+  const unresolved = crossProblems(all).get(roadmap);
   const list = unfinished(start, { env, gh });
   const whereFor = (u) => {
     const flying = run.inflight[u.id];
@@ -772,12 +822,19 @@ export function collectRoadmap(cwd, {
   if (rounds === null) return { ...common, hasRoadmap: false, lines: [], unfinished: list.map((u) => ({ id: u.id, where: whereFor(u) })) };
 
   const archived = archivedOnDefault(start, { env, gh });
-  const onRoadmap = new Set(rounds.flatMap((r) => r.items.map((i) => i.id)));
+  const onRoadmap = mineIds;
   const open = new Set(list.map((u) => u.id));
   const byId = new Map(list.map((u) => [u.id, u]));
-  // The branches on `origin` that hold a roadmap line's change: a change not open in this clone is open on another machine (D-5).
-  const read = remoteClaims(start, { env, gh: claimsGh ?? gh, ids: [...onRoadmap] });
+  // The branches on `origin` that hold a roadmap line's change: a change not open in this clone is open on another machine (D-5). The claims of every roadmap's
+  // lines are read: the runs share one pool, so a place on a machine is counted over all of them (D-9).
+  const read = remoteClaims(start, { env, gh: claimsGh ?? gh, ids: [...mineIds, ...otherIds] });
   const elsewhere = new Map([...read.claims].filter(([id]) => !open.has(id) && !archived.has(id)));
+  // The changes another roadmap lists that are open on each machine, claimed on `origin` or unfinished in this clone: they count in the fewest-open choice.
+  const heldElsewhere = new Map();
+  const hold = (machine, id) => heldElsewhere.set(machine, (heldElsewhere.get(machine) ?? new Set()).add(id));
+  for (const [id, claim] of read.claims) if (otherIds.has(id) && !archived.has(id) && claim.machine) hold(claim.machine, id);
+  for (const u of list) if (otherIds.has(u.id)) hold(thisMachine(), u.id);
+  const otherOpen = Object.fromEntries([...heldElsewhere].map(([machine, ids]) => [machine, ids.size]));
   const asked = machines.map((m) => {
     const answer = probe ? askMachine(m, 'state', [m.folder, l], { ssh }) : { ok: false };
     return { name: m.host, host: m.host, folder: m.folder, places: m.places, answered: answer.ok, changes: answer.ok && Array.isArray(answer.data.changes) ? answer.data.changes : [] };
@@ -792,7 +849,7 @@ export function collectRoadmap(cwd, {
     const path = sessionTranscript(env);
     handOffs = path ? handOffsOf(path, typedSince(path)) : undefined;
   }
-  for (const line of classifyLines(rounds, { archived, open, previous, declared: run.declared, elsewhere })) {
+  for (const line of classifyLines(rounds, { archived, open, previous, declared: run.declared, elsewhere, unresolved })) {
     if (line.cls !== 'open' || run.declared[line.id]) continue;
     if (run.changeSessions) {
       // The action of a change in a session of its own is read for its gates (D-3) and, for the Stop hook, left unread unless machines are listed (the ones
@@ -810,7 +867,7 @@ export function collectRoadmap(cwd, {
     const action = unplacedAction(start, line.id) ?? nextAction(start, line.id, { env, lang: l, after: progress, openspec, gh, ...(handOffs ? { handOffs } : {}), fetchBase });
     if (isPrevious(action)) previous.add(line.id); else actions[line.id] = action;
   }
-  const lines = classifyLines(rounds, { archived, open, previous, declared: run.declared, elsewhere });
+  const lines = classifyLines(rounds, { archived, open, previous, declared: run.declared, elsewhere, unresolved });
   const openLines = new Set(lines.filter((x) => x.cls === 'open').map((x) => x.id));
   const wanted = (u) => wheres !== 'none' && (wheres === 'board' ? !onRoadmap.has(u.id) : openLines.has(u.id) && (wheres === 'open' || run.announced[u.id] === undefined));
   const wheresMap = Object.fromEntries(list.filter(wanted).map((u) => [u.id, whereFor(u)]));
@@ -830,14 +887,14 @@ export function collectRoadmap(cwd, {
   if (run.changeSessions) {
     for (const l of lines) {
       if (l.cls !== 'open') continue;
-      const dep = l.after.find((d) => !archived.has(d));
-      if (dep && isPlanStage(start, l.id, actions[l.id])) waitsFor[l.id] = dep;
+      const dep = l.after.find((d) => !archived.has(afterIdOf(d)));
+      if (dep && isPlanStage(start, l.id, actions[l.id])) waitsFor[l.id] = afterIdOf(dep);
       const what = ownOf(l.id) && !(l.id in run.declared) ? unpushedOf(byId.get(l.id)?.root, l.id) : null;
       if (what) unpushed[l.id] = what;
     }
   }
   return {
-    ...common, hasRoadmap: true, lines, actions, ...(models ? { stageModels } : {}), machines: asked, thisMachine: thisMachine(), machinesText, placed: run.placed, claims: Object.fromEntries(read.claims), claimsReadable: !read.origin || read.readable,
+    ...common, hasRoadmap: true, roadmap, round, ...(Object.keys(otherOpen).length ? { otherOpen } : {}), lines, actions, ...(models ? { stageModels } : {}), machines: asked, thisMachine: thisMachine(), machinesText, placed: run.placed, claims: Object.fromEntries(read.claims), claimsReadable: !read.origin || read.readable,
     inflight: run.inflight, declared: run.declared, announced: run.announced, starting: run.starting,
     held: run.held, asking: run.asking, after, wheres: wheresMap, phaseTotals, unfinished: list.map((u) => ({ id: u.id, where: wheresMap[u.id] ?? '' })),
     waitsFor, unpushed,
@@ -1098,8 +1155,9 @@ function sessionFacts(start, id, action, { env, openspec, gh }) {
   if (!plan) return facts;
   const dir = locateChange(found.root, id)?.dir ?? join(found.root, 'openspec', 'changes', id);
   facts.hasProposal = existsSync(join(dir, 'proposal.md'));
-  const line = (readRoadmap(mainRoot(start)) ?? []).flatMap((round) => round.items).find((item) => item.id === id);
-  const deps = line?.after ?? [];
+  // The change's line is in whichever roadmap lists it; a dependency written `<roadmap>/<id>` is compared by its id (multi-roadmaps D-2).
+  const line = listRoadmaps(mainRoot(start)).roadmaps.flatMap((r) => r.rounds).flatMap((round) => round.items).find((item) => item.id === id);
+  const deps = (line?.after ?? []).map(afterIdOf);
   if (deps.length === 0) return facts;
   const archived = archivedOnDefault(start, { env, gh });
   facts.waitsFor = deps.find((d) => !archived.has(d)) ?? null;
@@ -1321,11 +1379,11 @@ export function entryDecision(input, { env = process.env } = {}) {
 
 // ---------------------------------------------------------------- the command line
 
-const USAGE = 'usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner\'s arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] '
+const USAGE = 'usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner\'s arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] '
   + '| status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] '
-  + '| hold --lang <l> --load-limit <p> [--interval <seconds>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] '
+  + '| hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] '
   + '| session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> '
-  + '| push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] '
+  + '| push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] '
   + '| compozy-start --lang <l> --load-limit <p> (the owner\'s arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>';
 
 function parseOpts(argv, { values = [], multi = [], flags = [] } = {}) {
@@ -1368,7 +1426,8 @@ const rootOf = (cwd) => {
 };
 
 // What `run` and `next` print: the run line, then the decision as JSON.
-const decisionText = (d) => `devkit-roadmap: ${d.stopping ? 'stop' : d.places}\n`;
+// A named roadmap and a round are named on the line, before the word: `devkit-roadmap: alpha round 2 3` (multi-roadmaps D-5).
+const decisionText = (d) => `devkit-roadmap: ${d.roadmap && d.roadmap !== 'default' ? `${d.roadmap} ` : ''}${d.round ? `round ${d.round} ` : ''}${d.stopping ? 'stop' : d.places}\n`;
 const decisionJson = (d) => json({ version: 1, places: d.places, open: d.open, stopping: d.stopping, lines: d.lines, actions: d.actions, ask: d.ask, end: d.end, check: d.check ?? null });
 
 // The wait loops this decision no longer leaves running (D-9): at the end of a run (done or stuck) every one; at a stop the stale ones; otherwise, in a run with a
@@ -1389,7 +1448,7 @@ function tidyWaits(run, decision, facts) {
 function decide(start, facts, ctx) {
   const decision = decideRoadmap(facts);
   const tickets = {};
-  updateRun(runFilePath(start), (run) => {
+  updateRun(runFilePath(start, facts.roadmap), (run) => {
     run.asking = decision.state.asking;
     run.announced = decision.state.announced;
     run.starting = decision.state.starting;
@@ -1423,7 +1482,7 @@ function decide(start, facts, ctx) {
     }
     return run;
   }, { sleep: ctx.lockSleep });
-  return { ...decision, actions: decision.actions.map((a) => (a.kind === 'session-start' && tickets[a.change] ? withTicket(a, tickets[a.change]) : a)) };
+  return { ...decision, roadmap: facts.roadmap, round: facts.round, actions: decision.actions.map((a) => (a.kind === 'session-start' && tickets[a.change] ? withTicket(a, tickets[a.change]) : a)) };
 }
 
 // The machines setting of a command, or the reply that refuses it (nothing is read or written then, D-4).
@@ -1434,7 +1493,29 @@ function machinesOf(opts, lang) {
 
 const settingsOf = (ctx, opts) => ({ lang: normalizeLang(opts.value['--lang']), limit: limitOf(opts.value['--load-limit']), load: ctx.load() });
 
-function hasRoadmapFile(start) { return readRoadmap(start) !== null; }
+function hasRoadmapFile(start, roadmap = 'default') { return readRoadmap(start, roadmap) !== null; }
+
+// The run a `next`, `check` or `hold` call acts on (multi-roadmaps D-6): `--roadmap <name>` (absent: default) and, for the two that take it, `--round <k>`. A roadmap
+// that does not exist or a label no round has is a usage error; so is a call without `--roadmap` from a session whose run line names a named roadmap, so a forgotten
+// flag never turns the session's run into the default one.
+function targetOf(opts, ctx, start, { rounds = true } = {}) {
+  const asked = opts.value['--roadmap'];
+  const known = listRoadmaps(start).roadmaps;
+  // The session's record is read only where a named roadmap exists: with none, no run line can name one, and the transcript stays unread.
+  if (asked === undefined && known.some((r) => r.name !== 'default')) {
+    const path = sessionTranscript(ctx.env);
+    const recorded = path ? roadmapRunOf({ transcript_path: path }) : null;
+    if (recorded?.roadmap) throw new LoopUsageError(`this session runs the roadmap ${recorded.roadmap}: the call needs --roadmap ${recorded.roadmap}`);
+  }
+  const roadmap = asked ?? 'default';
+  if (roadmap !== 'default' && !known.some((r) => r.name === roadmap)) throw new LoopUsageError(`--roadmap names no roadmap: ${JSON.stringify(roadmap)}; the roadmaps are ${known.map((r) => r.name).join(', ')}`);
+  const asking = rounds ? opts.value['--round'] : undefined;
+  if (asking === undefined) return { roadmap, round: null };
+  const round = String(asking).toLowerCase();
+  const labels = (known.find((r) => r.name === roadmap)?.rounds ?? []).map((r) => roundLabelOf(r.title));
+  if (!isRoundLabel(round) || !labels.includes(round)) throw new LoopUsageError(`--round names no round of the roadmap ${roadmap}: ${JSON.stringify(asking)}`);
+  return { roadmap, round };
+}
 
 function runCmd(args, ctx) {
   const opts = parseOpts(args, { values: ['--lang', '--load-limit', '--session', '--machines'], flags: ['--fresh', '--change-sessions', '--cron'] });
@@ -1442,15 +1523,26 @@ function runCmd(args, ctx) {
   const lang = normalizeLang(opts.value['--lang']);
   const listed = machinesOf(opts, lang);
   if (listed.reply) return listed.reply;
-  const word = parseRunInput(ctx.stdin);
+  // A word is read as a roadmap's name only when a named roadmap exists (multi-roadmaps D-4); each reply below writes nothing and prints no run line.
+  const root = findRoot(ctx.cwd);
+  const known = root === null ? [] : listRoadmaps(root).roadmaps;
+  const word = parseRoadmapArgs(ctx.stdin, { named: new Set(known.filter((r) => r.name !== 'default').map((r) => r.name)) });
   if (word.kind === 'invalid') return plain(render(lang, 'roadmap-invalid', { word: word.word })); // U1
+  if (word.unknown) return plain(render(lang, 'roadmap-unknown', { word: word.roadmap, list: known.map((r) => r.name).join(', ') }));
   const start = rootOf(ctx.cwd);
-  if (!hasRoadmapFile(start)) return plain(render(lang, 'roadmap-none')); // U2
+  const { roadmap, round } = word;
+  const mine = known.find((r) => r.name === roadmap);
+  if (!mine) return plain(render(lang, 'roadmap-none')); // U2
+  if (round !== null) {
+    const labels = [...new Set(mine.rounds.map((r) => roundLabelOf(r.title)).filter((label) => label !== null))];
+    if (labels.length === 0) return plain(render(lang, 'roadmap-round-none', { name: roadmap, round }));
+    if (!labels.includes(round)) return plain(render(lang, 'roadmap-round-unknown', { name: roadmap, round, list: labels.join(', ') }));
+  }
   const session = opts.value['--session'];
   if (!session) throw new LoopUsageError(`run needs --session; ${USAGE}`);
   const { limit, load } = settingsOf(ctx, opts);
   let placesBefore = null;
-  updateRun(runFilePath(start), (run) => {
+  updateRun(runFilePath(start, roadmap), (run) => {
     if (word.kind === 'stop') { run.stopping = true; return run; } // U3: nothing is reset
     const same = run.session === session && !opts.flag['--fresh'];
     if (same) placesBefore = run.places; // U4
@@ -1466,7 +1558,7 @@ function runCmd(args, ctx) {
     run.declared = {};
     return run;
   }, { sleep: ctx.lockSleep });
-  const facts = collectRoadmap(ctx.cwd, { env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, wheres: word.kind === 'stop' ? 'open' : 'new', turn: 'typed', machines: listed.machines, machinesText: listed.text, ssh: ctx.ssh, retry: true, fetchBase: baseFetches(), models: true }); // `run` is a message the owner typed
+  const facts = collectRoadmap(ctx.cwd, { env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, wheres: word.kind === 'stop' ? 'open' : 'new', turn: 'typed', machines: listed.machines, machinesText: listed.text, ssh: ctx.ssh, retry: true, fetchBase: baseFetches(), models: true, roadmap, round }); // `run` is a message the owner typed
   const decision = decide(start, facts, ctx);
   const say = (key, params) => render(lang, key, params);
   let preface = '';
@@ -1480,8 +1572,8 @@ function runCmd(args, ctx) {
 // What the session reports about the periodic check and the owner's start anyway, written before the facts are read (D-7, D-9): `--check-id` the job
 // created, `--check-refused` the host's refusal, `--check-deleted` the job deleted (also one already gone), `--check-gone` the job the host's list lacks
 // (a recorded refusal stays); `--start-anyway`, in a run with a session per change, records the changes the load holds now. Returns the run as written.
-function recordFlags(start, opts, ctx) {
-  const file = runFilePath(start);
+function recordFlags(start, opts, ctx, roadmap = 'default') {
+  const file = runFilePath(start, roadmap);
   const id = opts.value['--check-id'];
   const flag = opts.flag;
   if (id === undefined && !flag['--check-refused'] && !flag['--check-deleted'] && !flag['--check-gone'] && !flag['--start-anyway']) return readRun(file);
@@ -1497,7 +1589,7 @@ function recordFlags(start, opts, ctx) {
 }
 
 function nextCmd(args, ctx) {
-  const opts = parseOpts(args, { values: ['--lang', '--load-limit', '--turn', '--check-id', '--machines'], multi: ['--after'], flags: ['--start-anyway', '--check-refused', '--check-deleted', '--check-gone'] });
+  const opts = parseOpts(args, { values: ['--lang', '--load-limit', '--turn', '--check-id', '--machines', '--roadmap', '--round'], multi: ['--after'], flags: ['--start-anyway', '--check-refused', '--check-deleted', '--check-gone'] });
   if (opts.positional.length) throw new LoopUsageError(USAGE);
   const listed = machinesOf(opts, normalizeLang(opts.value['--lang']));
   if (listed.reply) return listed.reply;
@@ -1512,10 +1604,11 @@ function nextCmd(args, ctx) {
   }
   const { lang, limit, load } = settingsOf(ctx, opts);
   const start = rootOf(ctx.cwd);
-  if (!hasRoadmapFile(start)) return plain(render(lang, 'roadmap-none'));
-  const run = recordFlags(start, opts, ctx);
+  const { roadmap, round } = targetOf(opts, ctx, start);
+  if (!hasRoadmapFile(start, roadmap)) return plain(render(lang, 'roadmap-none'));
+  const run = recordFlags(start, opts, ctx, roadmap);
   const stopping = run.stopping;
-  const facts = collectRoadmap(ctx.cwd, { env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, after, wheres: stopping ? 'open' : 'new', turn, machines: listed.machines, machinesText: listed.text, ssh: ctx.ssh, retry: true, models: true, fetchBase: baseFetches() });
+  const facts = collectRoadmap(ctx.cwd, { env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, after, wheres: stopping ? 'open' : 'new', turn, machines: listed.machines, machinesText: listed.text, ssh: ctx.ssh, retry: true, models: true, fetchBase: baseFetches(), roadmap, round });
   facts.startAnyway = Boolean(opts.flag['--start-anyway']);
   const decision = decide(start, facts, ctx);
   return { code: 0, stdout: `${decisionText(decision)}${decisionJson(decision)}`, stderr: '' };
@@ -1770,11 +1863,12 @@ async function waitCmd(args, ctx) {
 // `hold`: watches the load while a start is held (D-6): `holding` is set, the load read every interval, and the call ends below the
 // limit or when the run was asked to stop; `holding` is cleared at its end, also on error.
 async function holdCmd(args, ctx) {
-  const opts = parseOpts(args, { values: ['--lang', '--load-limit', '--interval'] });
+  const opts = parseOpts(args, { values: ['--lang', '--load-limit', '--interval', '--roadmap'] });
   if (opts.positional.length) throw new LoopUsageError(USAGE);
   const interval = intervalOf(opts.value['--interval']);
   const limit = limitOf(opts.value['--load-limit']);
-  const file = runFilePath(rootOf(ctx.cwd));
+  const start = rootOf(ctx.cwd);
+  const file = runFilePath(start, targetOf(opts, ctx, start, { rounds: false }).roadmap);
   const sleep = ctx.sleep ?? realSleep;
   updateRun(file, (run) => { run.holding = { pid: process.pid, at: new Date().toISOString() }; return run; }, { sleep: ctx.lockSleep });
   try {
@@ -1871,16 +1965,17 @@ function pushCmd(args, ctx) {
 // decides as `next` does on a turn nobody typed (so it starts no session) and adds the triage of the grills not being asked. It writes no approval and no retro
 // answer and hands no stage; what it prints is empty when nothing changed.
 function checkCmd(args, ctx) {
-  const opts = parseOpts(args, { values: ['--lang', '--load-limit', '--machines'], flags: ['--check-gone'] });
+  const opts = parseOpts(args, { values: ['--lang', '--load-limit', '--machines', '--roadmap', '--round'], flags: ['--check-gone'] });
   if (opts.positional.length) throw new LoopUsageError(USAGE);
   const { lang, limit, load } = settingsOf(ctx, opts);
   const listed = machinesOf(opts, lang);
   if (listed.reply) return listed.reply;
   const start = rootOf(ctx.cwd);
-  if (!hasRoadmapFile(start)) return plain(render(lang, 'roadmap-none'));
-  const file = runFilePath(start);
-  const run = recordFlags(start, opts, ctx);
-  const facts = collectRoadmap(ctx.cwd, { env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, wheres: run.stopping ? 'open' : 'new', turn: 'event', machines: listed.machines, machinesText: listed.text, ssh: ctx.ssh });
+  const { roadmap, round } = targetOf(opts, ctx, start);
+  if (!hasRoadmapFile(start, roadmap)) return plain(render(lang, 'roadmap-none'));
+  const file = runFilePath(start, roadmap);
+  const run = recordFlags(start, opts, ctx, roadmap);
+  const facts = collectRoadmap(ctx.cwd, { env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, wheres: run.stopping ? 'open' : 'new', turn: 'event', machines: listed.machines, machinesText: listed.text, ssh: ctx.ssh, roadmap, round });
   const say = (key, params) => `▸ ${render(lang, key, params)}`;
   const openIds = facts.lines.filter((l) => l.cls === 'open').map((l) => l.id);
   const archivedIds = facts.lines.filter((l) => ARCHIVED_CLASSES.includes(l.cls)).map((l) => l.id);
