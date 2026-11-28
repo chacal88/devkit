@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.56.1 — a review round above the second needs the owner's recorded words and quotes them
+
+- **devkit-core** 0.18.4: the review round refuses a round above 2 whose `args.owner` does not hold the
+  owner's words recorded for that round and scope, on the Workflow path and in every
+  `review-round.mjs` command that takes `args`, before any agent starts. The new
+  `review-round.mjs owner` command reads the words from the change's `declared.json`, as
+  `change-loop.mjs declare <id> review-round` recorded them, and the round's section in `review.md`
+  (or `resolution.md`) prints them on one line, `` Owner's words for round N: "`<words>`" `` (the
+  words in a backtick span, each backtick of theirs printed as `'`), under its
+  `Consensus: ... (round N/<limit>)` line. The review skill fills `args.owner` from that command and
+  no longer copies the words into the notes. Rounds 1 and 2 print what they printed before.
+- **devkit-openspec** 0.51.1: the `review` and `review-resolution` rows of `ship-change` say how
+  `args.owner` is filled; a test holds the round's reading of `declared.json` to the delivery
+  check's. No hook's answer changes.
+- Repository: `docs/openspec-flow.md` describes the owner's line and the `(round N/<limit>)` line.
+
+## 0.56.0 — a train join keeps a manifest field only one side edited
+
+- **devkit-openspec** 0.51.0: `release-merge.mjs` (`--base` and the no-note `--merge` join) merges each manifest
+  field by field: a field beyond the version fields that only one side edited since the merge base keeps
+  that side's value (a pack's `description` in `plugin.json` or `marketplace.json` now rides a train), and
+  the catalog follows. A field both sides edited, even to the same value, aborts with
+  `a manifest field was edited on both sides: <file> (<field>)`. A pack entry or a manifest the change
+  added or removed still aborts with `a manifest was edited beyond its version:`. The noted path is
+  unchanged.
+- Docs: `docs/openspec-flow.md` and `CONTRIBUTING.md` state the field rule.
+
 ## 0.55.6 — a change's validation names its type
 
 - **devkit-core** 0.18.3: the `plan-readiness-reviewer` and `change-planner` agents and the `plan-readiness-review`
