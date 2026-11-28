@@ -107,7 +107,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
 - [x] 2.3 The skill (D-12). In `plugins/openspec/skills/devkit/SKILL.md`, "On the CompozyOS driver",
   add the `train` bullet of D-12. Check: `python3 scripts/check.py` passes and
   `grep -n "compozy-driver.mjs train-start" plugins/openspec/skills/devkit/SKILL.md` prints one line.
-- [ ] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exits 0
+- [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exits 0
   (AC-2, AC-3 for the commands; AC-7: `git diff --stat main -- plugins/openspec/hooks/train-loop.mjs plugins/openspec/hooks/roadmap-loop.mjs` prints nothing).
 
 ## 3. The kit and its docs (devkit-compozy)
