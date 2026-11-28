@@ -1,6 +1,7 @@
 # ADR [multi-roadmaps]: A repository holds several named roadmaps, each run on its own bookkeeping file, all runs sharing one pool
 
-- Status: proposed
+- Status: accepted
+- Accepted by: the owner, on 2026-11-28, in the approval of the plan of change multi-roadmaps (openspec/changes/multi-roadmaps/approval.md)
 - Date: 2026-11-28
 - Change: multi-roadmaps
 - Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
