@@ -146,22 +146,22 @@ git, and T-5 pins the disk and git digests equal on the same bytes. Estimate: 3 
 
 ## 1. The failed readiness after the start, its tests and the roadmap line
 
-- [ ] 1.1 Write T-1 to T-7 and their fixtures (H-4) and run them on the code as it is:
+- [x] 1.1 Write T-1 to T-7 and their fixtures (H-4) and run them on the code as it is:
   `node scripts/test-suite.mjs --test-name-pattern="^readiness-after-plan-fix " plugins/openspec/hooks/flow-check.test.mjs plugins/openspec/hooks/change-loop-declared.test.mjs`.
   Save its output, as printed, to `openspec/changes/readiness-after-plan-fix/proof/red-1.txt`. Check:
   T-1, T-3 and T-6 fail on the hand-off (`proposal`/`fix-after-failure` where the readiness is
   expected), T-5 fails on the missing `planDigestAt`; T-2, T-4 and T-7 pass, since they pin behaviour
   the base already has. This run is the task's check, never a gate. Files: the two test files (AC-1,
   AC-2, AC-3, AC-4, AC-5).
-- [ ] 1.2 Add `digestPlan`, `planDigestAt` and `planRevisedSince` (H-1). Check: the command of 1.1
+- [x] 1.2 Add `digestPlan`, `planDigestAt` and `planRevisedSince` (H-1). Check: the command of 1.1
   passes T-5, and
   `node scripts/test-suite.mjs --test-name-pattern="^coordinator-loop-fixes AC-8 T5" plugins/openspec/hooks/deliver-check.test.mjs plugins/openspec/hooks/flow-check.test.mjs`
   passes (T51 to T59: the digest's bytes and the rules that read it). Files:
   `plugins/openspec/hooks/deliver-check.mjs` (AC-1, AC-3).
-- [ ] 1.3 Add the import, the fact and the rule (H-2). Check: the command of 1.1 passes T-1 to T-7, and
+- [x] 1.3 Add the import, the fact and the rule (H-2). Check: the command of 1.1 passes T-1 to T-7, and
   `node scripts/test-suite.mjs plugins/openspec/hooks/flow-check.test.mjs plugins/openspec/hooks/change-loop-declared.test.mjs`
   passes whole. Files: `plugins/openspec/hooks/flow-check.mjs` (AC-1, AC-2, AC-3, AC-4, AC-5).
-- [ ] 1.4 Append to `openspec/roadmap.md`, after its last line, one blank line, the heading
+- [x] 1.4 Append to `openspec/roadmap.md`, after its last line, one blank line, the heading
   `## Round 30: loop fixes found in round 29` and this line, editing no other line:
 
   ```text
@@ -172,7 +172,7 @@ git, and T-5 pins the disk and git digests equal on the same bytes. Estimate: 3 
   (three lines added, none removed), and
   `node -e "import('./plugins/openspec/hooks/guard.mjs').then((g) => console.log(JSON.stringify(g.parseRoadmap(require('fs').readFileSync('openspec/roadmap.md', 'utf8')).find((r) => r.title.startsWith('Round 30')).items.map((i) => i.id))))"`
   prints `["readiness-after-plan-fix"]`. Files: `openspec/roadmap.md` (AC-6).
-- [ ] 1.5 The spec delta and the release note, written with the plan. Check:
+- [x] 1.5 The spec delta and the release note, written with the plan. Check:
   `openspec validate readiness-after-plan-fix --type change --strict` passes,
   `git diff --quiet origin/main -- openspec/specs/` exits 0 (the canonical spec is synced by the
   archive, never edited here), `release.md` names `devkit-openspec: patch` alone, and

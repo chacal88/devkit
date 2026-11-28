@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { findRoot, DEVKIT_SCHEMAS, openspecCli, openspecRefusal, STAGE_HEADER, parseStageHeader, FlowUsageError, readFlow, readFlowFile, FLOW_LANGS, changeFlow, changeSchemaAt, parseDevkitBlock, changeDevkitBlock, budgetValue, spendOf, spendSources, spendLines } from './guard.mjs';
-import { gitFacts, staleness, ownFiles, stalenessBase, fencedLines, readReviews, locateChange, schemaOf, deliveryConfig, ShipConfigError, deliveryOf, findTestPr, checksItem, waitingFor, currentBranch, defaultBranches, archiveHeads, trainFacts, isDevkitScript, releaseEditOf, namesReleaseTag, RELEASE_NOTE, authorizedRounds, approvalState, planRevision, headInBase } from './deliver-check.mjs';
+import { gitFacts, staleness, ownFiles, stalenessBase, fencedLines, readReviews, locateChange, schemaOf, deliveryConfig, ShipConfigError, deliveryOf, findTestPr, checksItem, waitingFor, currentBranch, defaultBranches, archiveHeads, trainFacts, isDevkitScript, releaseEditOf, namesReleaseTag, RELEASE_NOTE, authorizedRounds, approvalState, planRevision, planRevisedSince, headInBase } from './deliver-check.mjs';
 import { makeGh } from './merge-setup.mjs';
 
 // The flow file reader and its error live in guard.mjs (the CI job downloads that file, not this one); one reader, re-exported.
@@ -343,6 +343,7 @@ export function collectFlow(root, id, { env = process.env, openspec = makeOpensp
   const postMerge = config.ship !== 'plan' && (offOwnBranch(root, id, branch) || headInBase(root, gf)) && delivery().delivered;
   Object.assign(facts, {
     head: gf.head, dirty: gf.dirty, fingerprint: fingerprint(root, gf.head), postMerge,
+    planSinceFailure: (file) => !postMerge && planRevisedSince(root, located.dir, file),
     staleness: (sha) => (postMerge ? null : sha === 'none' ? 'the header records no commit' : staleness(root, { sha, uncommitted: false }, gf, { own: ownFiles(root, id, gf), release: releaseEditOf(root, id, gf) })),
     staleReviewers: () => (postMerge ? [] : readReviews(root, id, gf).filter((r) => r.why).map((r) => r.name)),
     delivery: () => readDelivery({ ship: config.ship, gh, head: gf.head, delivery, twoPrs, train: trainOn ? (prHead) => trainFacts(gh, root, id, { suite: config.train, prHead, kind: 'change' }) : null }),
@@ -571,6 +572,12 @@ function artifactState(stage, files, facts, flow, started) {
   // the readiness stale (coordinator-loop-fixes D-7); a tick or a later stage file is no plan edit.
   if (!stale && started && !facts.postMerge && stage.id === 'readiness' && facts.approvalOk && facts.planRevision?.changed) {
     stale = { code: 'plan-revised', params: {} };
+  }
+  // Once the work has started, a readiness that failed is fixed by a committed plan revision since the commit that last changed
+  // its file, whatever the approval records (readiness-after-plan-fix); a tick, an uncommitted edit or an uncommitted failure is none.
+  if (!stale && started && !facts.postMerge && stage.id === 'readiness' && result === 'failed') {
+    const failed = files.find((x) => x.header.result === 'failed');
+    if (facts.planSinceFailure?.(failed.path)) stale = { code: 'plan-revised', params: {} };
   }
   const ceiling = ceilingOf(stage, flow, facts);
   if (result === 'failed' && stage.ceiling === 'owner') return out('failed', 'changes-asked', { attempt: h.attempt }, info);
