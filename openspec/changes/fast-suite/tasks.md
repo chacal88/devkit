@@ -203,7 +203,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   `node scripts/test-suite.mjs --test-name-pattern="^(suite-speed AC-1|test-map-hub-links|selective-tests-by-map-2 AC-9 AC-2 T-16)"`
   passes; `node scripts/test-suite.mjs --own-files` refuses no map and passes; the old file is gone
   (AC-5).
-- [ ] 2.7 Conductor: the AC-3 probe (D-10). Make the two scratch worktrees of D-10 on the head and
+- [x] 2.7 Conductor: the AC-3 probe (D-10). Make the two scratch worktrees of D-10 on the head and
   commit `openspec/changes/fast-suite/proof/gate-pair.txt` (the probe section). Check: the file holds
   both runs' `selected`, `hold:` and `suite:` lines; when the `change-loop.mjs` run is above 120.0 s,
   the conductor reports the two times to the coordinator before phase 3 (AC-3).
