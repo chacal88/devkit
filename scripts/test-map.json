@@ -20,6 +20,7 @@
     "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
     "plugins/openspec/hooks/roadmap-loop-upfront.test.mjs",
     "plugins/openspec/hooks/roadmap-loop.test.mjs",
+    "plugins/openspec/hooks/roadmap-named.test.mjs",
     "plugins/openspec/hooks/stage-models.test.mjs",
     "plugins/openspec/hooks/version-pin.test.mjs",
     "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs"
@@ -308,6 +309,7 @@
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/stage-models.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs",
@@ -373,6 +375,7 @@
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/stage-models.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs",
@@ -414,6 +417,7 @@
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/stage-models.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs",
@@ -521,6 +525,7 @@
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/stage-models.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs",
       "plugins/openspec/hooks/tick-gate.test.mjs",
@@ -708,7 +713,8 @@
       "plugins/openspec/hooks/change-loop-declared.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront.test.mjs",
-      "plugins/openspec/hooks/roadmap-loop.test.mjs"
+      "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs"
     ],
     "plugins/openspec/hooks/roadmap-loop.mjs": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
@@ -735,6 +741,7 @@
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/stage-models.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs",
@@ -768,6 +775,7 @@
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/stage-models.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs",
@@ -780,6 +788,7 @@
       "plugins/openspec/hooks/standing-answers.test.mjs"
     ],
     "plugins/openspec/hooks/status-line.mjs": [
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs"
     ],
     "plugins/openspec/hooks/test-slots.mjs": [
@@ -898,7 +907,8 @@
     "plugins/openspec/skills/ship-change/SKILL.md": [
       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive.test.mjs",
-      "plugins/openspec/hooks/flow-check.test.mjs"
+      "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs"
     ],
     "plugins/panel/": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",

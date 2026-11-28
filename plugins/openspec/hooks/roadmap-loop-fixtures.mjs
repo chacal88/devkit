@@ -8,7 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   put, commitAll, git, FLOWS, SET_LOOP as SET, cleanEnvLoop as cleanEnv, base, agentAct, endAct, world, OFFLINE, FLAGS, roadmapText, projectWith, cmd,
-  jsonOf, runFileOf, putRun,
+  jsonOf, runFileOf, putRun, gitRepo,
 } from './test-fixtures.mjs';
 import * as guardModule from './guard.mjs';
 import { render } from './change-loop.mjs';
@@ -250,3 +250,13 @@ export function upPushed({ remote = 'ok' } = {}) {
 }
 export const pushesOf = (r) => jsonOf(r.stdout).actions.filter((a) => a.kind === 'push');
 export const PUSH_OPTS = { env: upGitEnv };
+
+// A project with named roadmaps (multi-roadmaps D-15): `named` maps a file stem to the text of `openspec/roadmaps/<stem>.md` (the stem is
+// not checked, so an invalid name can be made), `roadmap` is the default file's text (null: no default file). Returns the root.
+export const projectWithRoadmaps = (named = {}, { roadmap = null, config = 'schema: devkit\n' } = {}) => gitRepo({
+  config,
+  files: {
+    ...(roadmap === null ? {} : { 'openspec/roadmap.md': roadmap }),
+    ...Object.fromEntries(Object.entries(named).map(([stem, text]) => [`openspec/roadmaps/${stem}.md`, text])),
+  },
+});

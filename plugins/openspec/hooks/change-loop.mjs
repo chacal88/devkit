@@ -40,12 +40,12 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { hostname, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { findRoot, optedIn, schemaFile, runOf, changeFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, readRoadmap, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES } from './guard.mjs';
+import { findRoot, optedIn, schemaFile, runOf, changeFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES } from './guard.mjs';
 import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classificationFlags, readTestSettings, appliedStages } from './flow-check.mjs';
 import { collectState, buildReport, locateChange, approvalState, planDigest, planRevision, makeGh, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { deliveryRow, listWorktrees } from './conduct-check.mjs';
-import { emptyRun, readRun, runFilePath } from './run-file.mjs';
+import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange } from './run-file.mjs';
 import { readiness, liveRuns, startRun, CHANGE_LOOP } from './compozy-driver.mjs';
 import { TASK_KEY, parseTaskRef, taskIdPrefix, recordedTask, taskFromJson, quoteLines, taskRequest, commentText, writeBackInput, writeBackChoices } from './jira-task.mjs';
 
@@ -296,6 +296,15 @@ export const MESSAGES = {
     'request-unreadable': 'I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue.',
     'roadmap-invalid': '/devkit roadmap takes a whole number from 1 up, or stop: "{word}" is neither. Nothing was started.',
     'roadmap-none': 'This project has no roadmap yet. Should I write a draft with its unfinished changes, for you to review? Nothing starts now.',
+    'roadmap-unknown': 'There is no roadmap named "{word}". The roadmaps here are: {list}. Nothing was started.',
+    'roadmap-round-unknown': 'The roadmap {name} has no round "{round}". Its rounds are: {list}. Nothing was started.',
+    'roadmap-round-none': 'The roadmap {name} has no labelled round, so round "{round}" cannot run. Nothing was started.',
+    'status-roadmaps': 'Roadmaps in this project',
+    'status-roadmap': '{done} of {total} done',
+    'status-roadmap-invalid': 'invalid: the file name is not allowed or the file cannot be read',
+    'line.duplicate': '{id} is also on the roadmap {name}: it stays blocked until only one of them lists it',
+    'line.after-roadmap': '{id} waits for {after}, but that roadmap does not exist: it stays blocked',
+    'line.after-missing': '{id} waits for {after}, but that roadmap does not list it: it stays blocked',
     'roadmap-drafted': 'I wrote a draft roadmap with {list}, not committed. Review it, deliver it as this project does, then call /devkit roadmap again.',
     'roadmap-drafted-empty': 'I wrote a draft roadmap with no change in it, not committed: add one line per change, deliver it, then call /devkit roadmap again.',
     'roadmap-drafted-left': 'Left out, because they began under the previous script: {list}.',
@@ -600,6 +609,15 @@ export const MESSAGES = {
     'request-unreadable': 'Não consegui ler esse pedido. Digite /devkit change e o que você quer fazer, ou só /devkit change para continuar.',
     'roadmap-invalid': '/devkit roadmap aceita um número inteiro a partir de 1, ou stop: "{word}" não é nenhum dos dois. Nada foi começado.',
     'roadmap-none': 'Este projeto ainda não tem roadmap. Escrevo um rascunho com as changes por terminar, para você revisar? Nada começa agora.',
+    'roadmap-unknown': 'Não existe roadmap chamado "{word}". Os roadmaps daqui são: {list}. Nada foi começado.',
+    'roadmap-round-unknown': 'O roadmap {name} não tem a rodada "{round}". As rodadas dele são: {list}. Nada foi começado.',
+    'roadmap-round-none': 'O roadmap {name} não tem rodada com rótulo, então a rodada "{round}" não pode rodar. Nada foi começado.',
+    'status-roadmaps': 'Roadmaps deste projeto',
+    'status-roadmap': '{done} de {total} prontas',
+    'status-roadmap-invalid': 'inválido: o nome do arquivo não é permitido ou o arquivo não pode ser lido',
+    'line.duplicate': '{id} também está no roadmap {name}: fica bloqueada até que só um deles a liste',
+    'line.after-roadmap': '{id} espera {after}, mas esse roadmap não existe: fica bloqueada',
+    'line.after-missing': '{id} espera {after}, mas esse roadmap não lista essa change: fica bloqueada',
     'roadmap-drafted': 'Escrevi um rascunho de roadmap com {list}, sem commit. Revise, entregue como este projeto entrega e chame /devkit roadmap de novo.',
     'roadmap-drafted-empty': 'Escrevi um rascunho de roadmap sem nenhuma change, sem commit: acrescente uma linha por change, entregue e chame /devkit roadmap de novo.',
     'roadmap-drafted-left': 'Deixei de fora, porque começaram no roteiro anterior: {list}.',
@@ -1697,7 +1715,7 @@ function placeFacts(found, id, dir, { env, gh, claims }) {
   if (!existsSync(file)) return null;
   const { machine, places } = parseClaim(readFileSync(file, 'utf8'));
   if (!machine || places === null) return null;
-  const run = places === 'run' ? readRun(runFilePath(found.root)) : null;
+  const run = places === 'run' ? readRun(runFileOfChange(found.root, id)) : null;
   if (run?.changeSessions && run.tickets[id]?.claimedBy) return null;
   const total = run ? run.places : places;
   if (gitPasses(found.root, ['cat-file', '-e', `refs/remotes/origin/${id}:openspec/changes/${id}/approval.md`])) return { machine, places: total, taken: true, held: null };
@@ -2094,10 +2112,10 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
   const l = normalizeLang(lang);
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
-  const run = readRun(runFilePath(start));
-  const roadmapIds = new Set((readRoadmap(start) ?? []).flatMap((round) => round.items.map((item) => item.id)));
-  const changeSessions = run.changeSessions === true;
-  const named = namedByRun(run);
+  const runs = runFiles(start).map(({ file }) => readRun(file));
+  const runOfId = (cid) => readRun(runFileOfChange(start, cid)); // the run that records the change, else its roadmap's, else the default's
+  const roadmapIds = new Set(listRoadmaps(start).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items.map((item) => item.id))));
+  const named = new Set(runs.flatMap((r) => [...namedByRun(r)]));
   const ids = id !== null ? [id] : [...new Set([...unfinished(start, { env, gh }).map((u) => u.id), ...named])].sort((a, b) => a.localeCompare(b));
   let archived = null;
   let days = null; // archivedDates(start, ...), read at most once per command, only when an id is unplaced
@@ -2114,8 +2132,10 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
     else if ((archived ??= archivedOnDefault(start, { env, gh })).has(cid)) action = archivedStandIn(cid);
     else if (named.has(cid)) action = { kind: 'none', change: cid, script: null, root: null, branch: null, stage: 'open', stageTitle: openTitle() };
     else throw new LoopUsageError(`no change named ${cid}`);
-    const line = changeSessions && roadmapIds.has(cid) ? (readRoadmap(mainRoot(start)) ?? []).flatMap((round) => round.items).find((item) => item.id === cid) : null;
-    const dependency = line && line.after.length > 0 && isPlanStage(start, cid, action) ? line.after.find((d) => !(archived ??= archivedOnDefault(start, { env, gh })).has(d)) ?? null : null;
+    const run = runOfId(cid);
+    const changeSessions = run.changeSessions === true;
+    const line = changeSessions && roadmapIds.has(cid) ? listRoadmaps(mainRoot(start)).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items)).find((item) => item.id === cid) : null;
+    const dependency = line && line.after.length > 0 && isPlanStage(start, cid, action) ? line.after.find((d) => !(archived ??= archivedOnDefault(start, { env, gh })).has(afterIdOf(d))) ?? null : null;
     const facts = runFactsOf(dependency ? { ...run, waitsFor: { [cid]: dependency } } : run, cid, { onRoadmap: roadmapIds.has(cid) });
     return { change: cid, ...changeState(action, facts, { lang: l }), script: action.script, root: action.root, branch: action.branch, stages: action.stages ?? null };
   });
@@ -2572,7 +2592,7 @@ export function placeChange(cwd, id, { env = process.env, gh } = {}) {
   if (!machine || places === null) throw new LoopUsageError(`the change ${id} records no machine and places: nothing to take`);
   const main = realpathSync(mainRoot(start));
   if (!gitPasses(main, ['remote', 'get-url', 'origin'])) throw new LoopUsageError('place needs an origin remote');
-  const total = places === 'run' ? readRun(runFilePath(found.root)).places : places;
+  const total = places === 'run' ? readRun(runFileOfChange(found.root, id)).places : places;
   const common = tryGit(main, ['rev-parse', '--path-format=absolute', '--git-common-dir']) || join(main, '.git');
   return withLockFile({
     ...PLACE_LOCK, lock: join(common, 'devkit-place.lock'),
