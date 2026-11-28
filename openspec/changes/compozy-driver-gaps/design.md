@@ -30,11 +30,12 @@ See `proposal.md` (Why). The facts the approach rests on, read at the base:
   (`runStepCommand`, `:3216-3225`) writes `failed`. A seat that returns `failure` goes through
   `after_role` to `turn_end` (`plugins/compozy/kit/templates/loops/devkit-change/loop.yaml:158-164`),
   and the next view, read with the handed key as `--after`, is K2's `no-progress` blocked end
-  (`:1259`). The Context of ADR [compozy-driver-gaps] says otherwise ("A seat's `Outcome: failure`
-  is written to the run record (`field failed`) and the next view ends the run blocked
-  (`step-failed`)"), and so does the requirements' assumption on the retry ("field `failed` written
-  by the `failure` path"). Decision 5 of the record leaves the field shape to the plan, so D-8 below
-  carries the decision as written; the Context sentence is corrected by its author (task 4.3).
+  (`:1259`). The requirements' assumption on the retry ("field `failed` written by the `failure`
+  path") says otherwise. The Context of ADR [compozy-driver-gaps] said so too after the first plan;
+  its author corrected it before the plan approval (readiness round 1, finding 1): at the base a
+  seat's `Outcome: failure` is not written to the run record and ends with the `no-progress` blocked
+  end, and this change adds the recording (D-7, D-8). Decision 5 of the record leaves the field shape
+  to the plan, so D-8 below carries the decision as written.
 - The seat paragraph `SEAT` (`plugins/compozy/kit/scripts/gen-agents.mjs:47-55`) maps only
   `Outcome: failure` to `failure`, and a report with no Outcome line to `failure` too; the
   `requirements-triage` agent (`plugins/core/agents/requirements-triage.md`) returns blocks with
@@ -278,7 +279,7 @@ step. The kit installer's `LOOPS` (`install-kit.mjs:32`) gains `devkit-train`.
 ### D-11 This repository's kit
 
 `.compozy/` is installed again with
-`node plugins/compozy/kit/scripts/install-kit.mjs /home/kaue/repos/devkit/.claude/worktrees/kind-booth-431957`:
+`node plugins/compozy/kit/scripts/install-kit.mjs "$(git rev-parse --show-toplevel)"`:
 `loops/devkit-train/loop.yaml` is created, `loops/devkit-change/loop.yaml`, `bin/devkit-kit` and the
 twenty-one agents are updated, and `kit-manifest.json` records their digests. A file the installer
 reports as edited is not accepted blindly: its difference is read first (task 3.6).
@@ -383,7 +384,7 @@ config. No frontend, no worker.
 | same file: "next --view compozy prints the view alone …" (`:1801`) and "confirm: the view of the checker confirms … a differing field exits 1" (`:1856`, loops over `VIEW_FIELDS`) | the field list | follows the constant; the differing-field loop gives `helpers` a differing array |
 | same file: "every other wait for the owner is the owner kind …" (`:1744`) | its six `why` values | unchanged (it lists no `waiting-train`); the new AC-1 test sits beside it |
 | same file: "confirm: the kinds it records and the kinds it clears the handed key for" (`:1894`) | `HANDED_KINDS`, `handed`'s shape | unchanged: `boarded` joins the cleared list in a new test, `handed` keeps its shape (D-7) |
-| same file: "the grill hands the coordinator every answer the record holds" (`:1704`) and the `rec`/`emptyRec` helpers (`:1540`) | the record's shape | `emptyRec` gains `stage: null, handOffs: []`; the test stays |
+| same file: "the grill hands the coordinator every answer the record holds" (`:1704`) and the `rec`/`emptyRec` helpers (`:1541-1542`) | the record's shape | `emptyRec` gains `stage: null, handOffs: []`; the test stays |
 | same file: "usage: the usage line names every new subcommand" (`:2312`) and the refusal list (`:2305`) | the subcommand names | `record-outcome` joins the list |
 | `change-loop.test.mjs`: the message-table tests (`:96`, `:121` same keys in both languages, `:150` every key translated) | every key | the three new keys in both languages, translated |
 | `loop-templates.test.mjs`: "read … returns the twelve fields" (`:248`, `required` at `:259`) | the schema's `required` | fourteen fields; the title says fourteen |
@@ -424,7 +425,6 @@ rule the real run finds, as P-10 was found, and a second real run).
 | A long departure exceeds `run_step`'s timeout | LOW | MEDIUM | `timeout: 6h`, the train lock's own stale age; the proof records the departure's time |
 | `train-step` treats a non-zero exit with no JSON as done, so a broken command loops once more | LOW | LOW | the next read's `--after` gives the checker's "changed nothing" end, which asks the owner (a test pins it) |
 | An old run record (no `stage`, no `handOffs`) of a change in flight | LOW | LOW | `readRunRecord` reads both as empty; the first retry after the upgrade is lost at worst (the record's Consequences) |
-| The Context sentence of ADR [compozy-driver-gaps] on `failed` stays false | MEDIUM | LOW | task 4.3 hands the correction to the ADR author before the review |
 
 ## Assumptions
 

@@ -23,6 +23,10 @@ loop is still live, and SHALL then reply with the checker's or the driver's reas
 - **WHEN** no change or archive is boarded, no train is under way, and the owner types `/devkit train`
 - **THEN** the reply is the checker's `train-nothing` reply, and no run is started
 
+#### Scenario: A blocked train
+- **WHEN** the train checker reports the train blocked and the owner types `/devkit train`
+- **THEN** the reply is the checker's reason, and no run is started
+
 #### Scenario: A train run already live
 - **WHEN** a run of the train loop is under way and the owner types `/devkit train`
 - **THEN** no second run is started and the reply says the train already runs and where

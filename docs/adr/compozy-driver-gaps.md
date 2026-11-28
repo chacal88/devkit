@@ -35,17 +35,22 @@ none of them in the code at the commit of this record:
   train can board a change and never depart it.
 - The stage model (ADR 0023). The view has no `model` field, so a CompozyOS seat hands its stage to
   the Claude agent on that agent's frontmatter model, and `compozyState` calls `nextAction` without
-  the hand-off facts the Claude driver reads its retry from. A seat's `Outcome: failure` is written
-  to the run record (`<git common dir>/devkit-compozy/<id>.json`, field `failed`) and the next view
-  ends the run blocked (`step-failed`) on any model.
+  the hand-off facts the Claude driver reads its retry from. A seat's outcome is not recorded
+  anywhere the checker reads: the run record (`<git common dir>/devkit-compozy/<id>.json`) gets its
+  `failed` field only from `run-step` (`runStepCommand`), whose failure ends the next view blocked
+  with `step-failed`. A seat that returns `Outcome: failure` goes through `after_role` to `turn_end`,
+  and the next view, read with the handed key as `--after`, is the checker's `no-progress` blocked
+  end (K2), on any model.
 - The triage (ADR 0021 decision 3). The `requirements-triage` agent is installed with the other kit
   agents, but the grill view carries no `helpers` and no loop dispatches the seat, so every grill
   question of a CompozyOS run reaches the owner.
 
 The Claude driver's retry counts the stage's failed hand-offs from the session's transcripts
 (`handOffsOf`). A CompozyOS seat is its own CompozyOS session, and nothing the checker reads names
-the transcript of the seat's Agent call; the run record is the one place the checker already reads
-that sees each seat's outcome. CompozyOS is not installed on the machine this change is planned on;
+the transcript of the seat's Agent call; the run record is the one file of the CompozyOS driver the
+checker already reads and the loop already writes (through `confirm` and `run-step`), so this change adds the recording
+of a seat's outcome there (the plan's `record-outcome` step, appending to a `handOffs` list beside
+the hand-off `confirm` records). CompozyOS is not installed on the machine this change is planned on;
 the earlier live proof ran CompozyOS 0.6.2 on the owner's Mac.
 
 ## Decision
@@ -130,7 +135,7 @@ moved, renamed or made optional.
 | A CompozyOS view added to `train-loop.mjs` | It edits the Claude driver's train script, which this change keeps unchanged, and the driver command reads its existing JSON action |
 | A `model:` key in the generated CompozyOS agent files | No file shows CompozyOS accepts one, and the seat's model is not the stage's: the stage runs in the Claude agent it hands off to |
 | The CompozyOS view chooses its own model per stage | Two places would choose a stage's model; ADR 0017 keeps a change's state derived in one place |
-| The retry derived from the seat sessions' transcripts, as on the Claude driver | Nothing the checker reads names the transcript of a seat's Agent call; the run record already receives every seat's outcome |
+| The retry derived from the seat sessions' transcripts, as on the Claude driver | Nothing the checker reads names the transcript of a seat's Agent call; the run record is already read by the checker and written by the loop, and this change has the loop record each seat's outcome there |
 | A new file for the retry | A second stored log beside the run record, which ADR 0010 decision 3 and ADR 0023 decision 5 avoid |
 | No retry on CompozyOS, blocking on the first failure as today | The two drivers would differ on the same stage: a cheaper model's miss would block a CompozyOS run that the Claude driver retries |
 | The triage left to the `change-coordinator` seat drafting the grill | ADR 0024 decision 2 gives each role its own seat; the triage is a read-only agent of its own, and the grill seat would both ask and answer |

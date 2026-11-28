@@ -57,7 +57,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   and `handOffs` fields), `afterConfirm` (`stage` for an `agent` view), `compozyState` (passes
   `handOffs`), the new `recordOutcome` and its command line `record-outcome --change <id> --outcome
   <done|failure> --lang <l>` (in `USAGE`, `RECORD_STEPS` and the dispatch), `compozyRetry` (clears
-  `stage` and `handOffs`). Update `emptyRec` (`:1540`) and the usage tests (`:2305`, `:2312`). New
+  `stage` and `handOffs`). Update `emptyRec` (`:1541`) and the usage tests (`:2305`, `:2312`). New
   tests on a fixture change: a failure on a Sonnet stage gives the next view of the same progress key
   with `model` `opus`; a second failure gives `blocked` with the `role-failed` reply; a failure on an
   Opus stage gives `blocked` at once; `done` after a failure resets the count; a stage file written
@@ -98,7 +98,8 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   `compozy-train-started`, `compozy-train-started-no-url` and `compozy-train-running` in both
   languages of the table in `change-loop.mjs`. Tests in `compozy-driver.test.mjs`, with the fake
   `compozy` of `test-fixtures.mjs`: one boarded change starts one run of `devkit-train` and says so;
-  `train-nothing` starts nothing and says the checker's reply; a blocked train starts nothing; a live
+  `train-nothing` starts nothing and says the checker's reply; a blocked train starts nothing and
+  says the checker's reason (scenario "A blocked train"); a live
   `devkit-train` run answers `compozy-train-running`; `kit-missing` names the train loop's fix; the
   `train` gate of the project refuses as `start` does. The message tests of `change-loop.test.mjs`
   (`:96`, `:121`, `:150`) pass with the new keys. Check:
@@ -149,7 +150,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   `python3 scripts/gen-catalog.py --check`, `python3 scripts/check.py` and `claude plugin validate .`
   pass, and `git grep -n -i "three loops" -- . ":(exclude)openspec/changes" ":(exclude)CHANGELOG.md" ":(exclude)CLAUDE.md"` prints nothing.
 - [ ] 3.6 This repository's kit (D-11). Run
-  `node plugins/compozy/kit/scripts/install-kit.mjs /home/kaue/repos/devkit/.claude/worktrees/kind-booth-431957`;
+  `node plugins/compozy/kit/scripts/install-kit.mjs "$(git rev-parse --show-toplevel)"` from the change's worktree;
   read the difference of any file it reports as edited before accepting it with `--accept`. Update
   `adoption.test.mjs` (`:74`, four loops). Check:
   `node scripts/test-suite.mjs plugins/compozy/kit/scripts/adoption.test.mjs` passes, and
@@ -171,11 +172,6 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   typed yes, edit those two lines only; without it, leave `CLAUDE.md` as it is and record in
   `evidence.md` that its sentence is stale and that the owner decided it. Check: `python3 scripts/check.py`
   passes, and `git diff main -- CLAUDE.md` is empty or those two lines only.
-- [ ] 4.3 Conductor: hand the correction of the Context of `docs/adr/compozy-driver-gaps.md` (its
-  second bullet's sentence on the `failed` field, design "Context") to the `adr-author` agent, with
-  `design.md` D-8 as the fact; the adr-reviewer checks it. Check: the record's Context no longer
-  says a seat's failure is written to `failed` or ends `step-failed`, and `python3 scripts/check.py`
-  passes.
 - [ ] 4.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exits 0 (AC-7 as in 2.9).
 
 ## 5. Validation
