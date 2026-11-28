@@ -39,13 +39,13 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
 
 ## 1. The view and the run record (devkit-openspec, `change-loop.mjs`)
 
-- [ ] 1.1 The `boarded` kind (D-1). In `plugins/openspec/hooks/change-loop.mjs`, `buildView`, add the
+- [x] 1.1 The `boarded` kind (D-1). In `plugins/openspec/hooks/change-loop.mjs`, `buildView`, add the
   `waiting-train` row before the generic `owner` row. Tests in
   `plugins/openspec/hooks/change-loop-compozy.test.mjs`: a `waiting-train` end gives `boarded` with
   the action's reply as `question`; `on-train` and `wait-train` (`waiting-on-github` ends of those
   steps) give `github`; `afterConfirm` clears the handed key after a `boarded` view. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^compozy-driver-gaps AC-1"` passes.
-- [ ] 1.2 The two fields (D-2, D-3). `VIEW_FIELDS` gains `model` and `helpers`; `make` sets `model: ''`
+- [x] 1.2 The two fields (D-2, D-3). `VIEW_FIELDS` gains `model` and `helpers`; `make` sets `model: ''`
   and `helpers: []`; the `agent` row and the grill row set `model` to `familyOf(action.model)` (or
   `''` when the action has none); the grill row sets `helpers` from the action; `sameView` compares
   `helpers` by its JSON text. Update the pinned tests of the design's table (`:1544` constant,
@@ -53,7 +53,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   `sonnet[1m]` implementation carries `sonnet`; the notes revision, `open`, `coordinator`, `gate`,
   `command`, `github` and owner views carry `''`; a confirm with a differing `helpers` array exits 1.
   Check: `node scripts/test-suite.mjs --test-name-pattern="^(compozy-driver-gaps AC-4|change-loop compozy view|change-loop compozy confirm)"` passes.
-- [ ] 1.3 The outcome record and the retry (D-7, D-8). `emptyRecord`, `readRunRecord` (the `stage`
+- [x] 1.3 The outcome record and the retry (D-7, D-8). `emptyRecord`, `readRunRecord` (the `stage`
   and `handOffs` fields), `afterConfirm` (`stage` for an `agent` view), `compozyState` (passes
   `handOffs`), the new `recordOutcome` and its command line `record-outcome --change <id> --outcome
   <done|failure> --lang <l>` (in `USAGE`, `RECORD_STEPS` and the dispatch), `compozyRetry` (clears
@@ -65,7 +65,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   exits 3 and writes nothing; `compozy-retry` after `role-failed` hands the stage on its table model;
   an old record with neither field reads as empty. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^compozy-driver-gaps AC-5"` passes.
-- [ ] 1.4 The triage answers in the record and the grill brief (D-5, D-6's `--source`).
+- [x] 1.4 The triage answers in the record and the grill brief (D-5, D-6's `--source`).
   `record-answer` gains `--source`, refused with any gate but `grill`; the grill entry keeps
   `source`; the grill brief of a view whose `helpers` name `requirements-triage` asks for
   `[<axis>] <question>` and writes triage answers under `### Answered by triage` with their source;
