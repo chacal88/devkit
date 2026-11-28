@@ -42,7 +42,7 @@ average under 4 and the free disk checked, as D-1 says.
 
 ## 1. The runner's pace, the stage text and the content rule (phase 1)
 
-- [ ] 1.1 Conductor: the baseline (D-1, D-10). Make the base copy with
+- [x] 1.1 Conductor: the baseline (D-1, D-10). Make the base copy with
   `git worktree add --detach /var/tmp/devkit-fast-suite/base origin/main`, run
   `node scripts/test-suite.mjs --reporter=tap` there, and keep its output as
   `/var/tmp/devkit-fast-suite/base.tap`. Commit
