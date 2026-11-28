@@ -98,14 +98,14 @@ writes it at the merge.
   check again for any sibling that merged since 1.1, and when a merge supersedes a claim of the plan, edit
   `proposal.md` and `tasks.md` in the same commit. Run each test file the merge touched alone. Check:
   `git log --oneline HEAD..origin/main` prints nothing after the merge.
-- [ ] 4.2 Conductor: the AC-8 real run of design D-11, on the head after 4.1 with every file committed: steps 1 to
+- [x] 4.2 Conductor: the AC-8 real run of design D-11, on the head after 4.1 with every file committed: steps 1 to
   5, both the success path and the failure path, saved under
   `openspec/changes/loop-place-and-evidence-followups/proof/agents-path/`. Check: that folder holds the `stage1`
   input and output, the answer folder's listing with two files, the `verify` and `outcomes` inputs with
   `stage1Files` and no `stage1` key, their outputs, the two `check-file` results, the `init` event line that
   names the plugin source, and the three failure-path `verify` outputs (a missing file, `not json`, the re-run). The
   scratch clone is removed afterwards. `git status --short` shows nothing under `reviews/` and no `review.md`.
-- [ ] 4.3 Conductor: AC-4's whole-suite half at the head. Run `node scripts/test-suite.mjs` once as a background
+- [x] 4.3 Conductor: AC-4's whole-suite half at the head. Run `node scripts/test-suite.mjs` once as a background
   command of the tool, with no other suite on the machine (`df -h /` checked first). Check: it exits 0, its `suite:`
   line is kept for the verifier, and no file line is `FAIL` or `LEFT`.
 - [ ] 4.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate loop-place-and-evidence-followups --strict` green at the head (AC-1 to AC-8).

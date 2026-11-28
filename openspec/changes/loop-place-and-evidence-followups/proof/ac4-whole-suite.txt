@@ -1,0 +1,49 @@
+# AC-4 whole suite at 077657e2, env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=6, exit 0
+# Load at start: 39.75. Other suites were running on the machine at the same time (another change's --own-files gate and a whole-suite diagnosis), listed in the pgrep lines below.
+# The process list the run printed first, then every file line and the suite: line (the per-test lines are left out).
+pass 0.1s plugins/compozy/kit/scripts/adoption.test.mjs
+pass 7.7s plugins/compozy/kit/scripts/devkit-kit.test.mjs
+pass 3.4s plugins/compozy/kit/scripts/gen-agents.test.mjs
+pass 2.4s plugins/compozy/kit/scripts/install-kit.test.mjs
+pass 0.5s plugins/compozy/kit/scripts/loop-templates.test.mjs
+pass 5.4s plugins/core/skills/review-change/scripts/review-round.test.mjs
+pass 443.9s plugins/openspec/hooks/change-loop-compozy.test.mjs
+pass 273.7s plugins/openspec/hooks/change-loop-declared.test.mjs
+pass 271.0s plugins/openspec/hooks/change-loop-remote-state.test.mjs
+pass 208.3s plugins/openspec/hooks/change-loop-remote.test.mjs
+pass 648.5s plugins/openspec/hooks/change-loop.test.mjs
+pass 57.0s plugins/openspec/hooks/change-state-stages.test.mjs
+pass 3.2s plugins/openspec/hooks/compozy-driver.test.mjs
+pass 319.1s plugins/openspec/hooks/conduct-check.test.mjs
+pass 680.5s plugins/openspec/hooks/deliver-check-archive.test.mjs
+pass 269.3s plugins/openspec/hooks/deliver-check-cli.test.mjs
+pass 940.3s plugins/openspec/hooks/deliver-check.test.mjs
+pass 382.1s plugins/openspec/hooks/delivery-models.test.mjs
+pass 299.6s plugins/openspec/hooks/delivery-train-after.test.mjs
+pass 459.3s plugins/openspec/hooks/delivery-train.test.mjs
+pass 284.0s plugins/openspec/hooks/flow-check.test.mjs
+pass 88.6s plugins/openspec/hooks/guard.test.mjs
+pass 0.1s plugins/openspec/hooks/jira-task.test.mjs
+pass 20.8s plugins/openspec/hooks/merge-setup.test.mjs
+pass 480.2s plugins/openspec/hooks/project-loop.test.mjs
+pass 188.1s plugins/openspec/hooks/release-merge.test.mjs
+pass 164.4s plugins/openspec/hooks/release-note.test.mjs
+pass 100.1s plugins/openspec/hooks/release-tags.test.mjs
+pass 334.1s plugins/openspec/hooks/roadmap-loop-followups.test.mjs
+pass 356.9s plugins/openspec/hooks/roadmap-loop-upfront.test.mjs
+pass 342.9s plugins/openspec/hooks/roadmap-loop.test.mjs
+pass 319.3s plugins/openspec/hooks/stage-models.test.mjs
+pass 40.9s plugins/openspec/hooks/status-line.test.mjs
+pass 28.7s plugins/openspec/hooks/test-suite.test.mjs
+pass 0.3s plugins/openspec/hooks/test-tmp.test.mjs
+pass 3.6s plugins/openspec/hooks/validate-type.test.mjs
+pass 89.2s plugins/openspec/hooks/version-pin.test.mjs
+pass 18.0s plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs
+pass 1.4s plugins/openspec/skills/devkit/scripts/gh-version.test.mjs
+pass 76.4s plugins/openspec/skills/devkit/scripts/github-setup.test.mjs
+pass 2.2s plugins/openspec/skills/devkit/scripts/install-schemas.test.mjs
+pass 0.5s plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs
+pass 0.7s plugins/openspec/skills/devkit/scripts/project-settings.test.mjs
+pass 4.2s plugins/openspec/skills/devkit/scripts/setup-block.test.mjs
+pass 0.7s plugins/openspec/skills/devkit/scripts/ship-entry.test.mjs
+suite: 45 files, 3976 tests, 3973 pass, 0 fail, 1439.3s, concurrency 6
