@@ -6,6 +6,9 @@
 // several at once, each with its own empty real-path TMPDIR under one run root (made under the real TMPDIR when a Unix socket
 // path under it fits, else under the real /tmp). Refuses a test file or a fixtures
 // module that imports a test file, fails a file that leaves anything in its TMPDIR, and exits 1 when any file fails.
+// The pool holds its pace (ADR [fast-suite]): by default at most three quarters of the cores run at once, and a new file waits while the
+// machine's 1-minute load average is at or above its core count (one `hold:` line), never while none of the runner's files runs;
+// `--concurrency=<n>` fixes the pool at <n> and turns the wait off.
 // `--own-files` (ADR 0036) runs only the tests the branch's own files map to, by
 // scripts/test-map.json, and prints each choice before the first `start` line; it runs the whole suite when it cannot tell, and on a
 // train branch. Without it, nothing of this runs and the map is never read.
@@ -13,7 +16,7 @@
 // 130 after SIGINT; 143 after SIGTERM.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, rmdirSync, statSync } from 'node:fs';
-import { availableParallelism, tmpdir } from 'node:os';
+import { availableParallelism, loadavg, tmpdir } from 'node:os';
 import { join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -31,7 +34,9 @@ const TEST_FILE = /\.test\.mjs$/;
 const FIXTURES_FILE = /(?:^|-)fixtures\.mjs$/; // test-fixtures.mjs and every <name>-fixtures.mjs
 const IMPORTED_TEST_FILE = /(?:\bfrom\s*|^\s*import\s*|\bimport\s*\(\s*)['"]([^'"]*\.test\.mjs)['"]/;
 const FIXTURES = 'plugins/openspec/hooks/test-fixtures.mjs';
-const USAGE = 'usage: node scripts/test-suite.mjs [--concurrency=<n>] [--reporter=<name>] [--test-name-pattern=<re>] [--test-skip-pattern=<re>] [--own-files] [<test file>...]';
+const USAGE = 'usage: node scripts/test-suite.mjs [--concurrency=<n>] [--reporter=<name>] [--test-name-pattern=<re>] [--test-skip-pattern=<re>] [--own-files] [<test file>...]\n'
+  + '  by default three quarters of the cores run at once and a new file waits while the load average is at or above the core count; --concurrency=<n> fixes the pool and turns the wait off';
+const LOAD_POLL_MS = 1000; // how often a held start reads the load again, when no file ends first
 const STOP_WAIT_MS = 10_000;
 const LEFT_NAMES_SHOWN = 10;
 export const SOCKET_PATH_MAX_BYTES = 103; // the longest Unix socket path both platforms take: macOS sun_path holds 104 with the terminator, Linux 108
@@ -275,9 +280,20 @@ export function mapProblems(root, map, suite, env = process.env) {
   return problems;
 }
 
-// The arguments, one by one; anything else is a usage error.
-function parseArgs(argv, root, files) {
-  const options = { concurrency: availableParallelism(), reporter: 'spec', patterns: [], only: [], ownFiles: false };
+// The default pool: three quarters of the cores, at least one (ADR [fast-suite] decision 2).
+export function defaultConcurrency(cores) {
+  return Math.max(1, Math.floor((cores * 3) / 4));
+}
+
+// Whether the pool may start another file: under the cap, and, while it waits on the load, either none of its files runs or the load is
+// under the limit. A loaded machine slows the suite and never stalls it.
+export function mayStart({ active, cap, load, limit, wait }) {
+  return active < cap && (!wait || active === 0 || load < limit);
+}
+
+// The arguments, one by one; anything else is a usage error. `wait` is on with the default pool and off with a given --concurrency.
+export function parseArgs(argv, root, files) {
+  const options = { concurrency: defaultConcurrency(availableParallelism()), wait: true, reporter: 'spec', patterns: [], only: [], ownFiles: false };
   for (const arg of argv) {
     const hit = /^(--[a-z-]+)=(.*)$/s.exec(arg);
     if (!arg.startsWith('--')) {
@@ -287,6 +303,7 @@ function parseArgs(argv, root, files) {
     } else if (hit && hit[1] === '--concurrency') {
       if (!/^[1-9][0-9]*$/.test(hit[2])) throw new UsageError(`--concurrency takes a whole number from 1: ${arg}`);
       options.concurrency = Number(hit[2]);
+      options.wait = false;
     } else if (hit && hit[1] === '--reporter') {
       if (hit[2] === '') throw new UsageError('--reporter takes a name');
       options.reporter = hit[2];
@@ -424,14 +441,30 @@ function runFile(file, place, options, root, runRoot, running) {
   });
 }
 
-// Starts files in `order` while fewer than `concurrency` run; stops starting after `state.signal` is set.
-function runPool(order, concurrency, state, runOne) {
+// Starts files in `order` while `mayStart` says so; stops starting after `state.signal` is set. `pace` is
+// { cap, wait, limit, readLoad, pollMs, say }: a start held only by the load says one `hold:` line (once per hold) and is asked again
+// after `pollMs` or when a file ends, whichever comes first.
+export function runPool(order, pace, state, runOne) {
   return new Promise((resolvePool) => {
     const results = [];
     let next = 0;
     let active = 0;
+    let holding = false;
+    let timer = null;
     const pump = () => {
-      while (!state.signal && active < concurrency && next < order.length) {
+      clearTimeout(timer);
+      timer = null;
+      while (!state.signal && next < order.length) {
+        const load = pace.readLoad();
+        if (!mayStart({ active, cap: pace.cap, load, limit: pace.limit, wait: pace.wait })) {
+          if (active < pace.cap && !holding) {
+            holding = true;
+            pace.say(`hold: load ${load.toFixed(1)} at or above ${pace.limit}, ${active} running`);
+          }
+          timer = setTimeout(pump, pace.pollMs);
+          break;
+        }
+        holding = false;
         const file = order[next];
         next += 1;
         active += 1;
@@ -441,7 +474,10 @@ function runPool(order, concurrency, state, runOne) {
           pump();
         });
       }
-      if (active === 0 && (state.signal || next >= order.length)) resolvePool(results);
+      if (active === 0 && (state.signal || next >= order.length)) {
+        clearTimeout(timer);
+        resolvePool(results);
+      }
     };
     pump();
   });
@@ -572,7 +608,11 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
   const places = new Map(order.map(({ file, place }) => [file, place]));
   let results;
   try {
-    results = await runPool(order.map(({ file }) => file), options.concurrency, state,
+    const pace = {
+      cap: options.concurrency, wait: options.wait, limit: availableParallelism(), readLoad: () => loadavg()[0], pollMs: LOAD_POLL_MS,
+      say: (line) => process.stdout.write(`${line}\n`),
+    };
+    results = await runPool(order.map(({ file }) => file), pace, state,
       (file) => runFile(file, places.get(file), options, root, runRoot, running));
   } finally {
     process.off('SIGINT', onInt);

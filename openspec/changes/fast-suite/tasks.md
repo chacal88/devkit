@@ -50,14 +50,14 @@ average under 4 and the free disk checked, as D-1 says.
   count, `uptime` before the run, the per-file summary lines and the `suite:` line. Check: exit 0;
   the `suite:` line ends `0 fail, ...`; one `pass` line per suite file of the base (44 at
   `6f03a57c`); the nine files of AC-5 are listed with their seconds.
-- [ ] 1.2 The runner's pace (D-2). In `scripts/test-suite.mjs`, add and export
+- [x] 1.2 The runner's pace (D-2). In `scripts/test-suite.mjs`, add and export
   `defaultConcurrency` and `mayStart`, export `parseArgs` and `runPool` with the `pace` object,
   read the load with `loadavg()[0]`, print the `hold:` line once per hold, and update `USAGE` and
   the header comment citing `ADR [fast-suite]`. Write T-1 to T-5 in
   `plugins/openspec/hooks/test-suite.test.mjs`. Check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs` passes, the
   `suite-speed AC-1` tests included, unchanged (AC-4, AC-3).
-- [ ] 1.3 The content rule (D-4, AC-6). First run the greps of D-9's "Pinned rules" over every
+- [x] 1.3 The content rule (D-4, AC-6). First run the greps of D-9's "Pinned rules" over every
   `*.test.mjs` and `*-fixtures.mjs` under `plugins/` (by the literals and by the names `isOwn`,
   `ownBrings`, `ownLines`, `sharedLines`, `which touches`, `ownMergedReadout`), and add to D-9 a row
   for any test that pins the replaced rule and that D-9 lacks, before editing one. In
@@ -72,7 +72,7 @@ average under 4 and the free disk checked, as D-1 says.
   `own-files AC-3 rule` of the same file. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(own-files|own-files-by-content) " plugins/openspec/hooks/deliver-check.test.mjs`
   passes.
-- [ ] 1.4 The stage text (D-3, AC-1). Edit the `unit-tests` description and gate of
+- [x] 1.4 The stage text (D-3, AC-1). Edit the `unit-tests` description and gate of
   `plugins/openspec/schemas/devkit/schema.yaml` and `plugins/openspec/schemas/devkit-lite/schema.yaml`,
   copy both into `openspec/schemas/` byte for byte, edit `plugins/core/agents/test-runner.md`
   (description and step 2), `docs/roles.md:94` and the output column of row 9 (Unit tests) of
@@ -92,14 +92,14 @@ average under 4 and the free disk checked, as D-1 says.
   pass; `node scripts/test-suite.mjs --test-name-pattern="^(fast-suite AC-1|change-loop docs|stage-roles docs)"` passes;
   `git grep -n "whole suite and its coverage" -- . ":(exclude)openspec/changes"` prints nothing;
   `openspec/config.yaml` still has no `tests:` key under `devkit:`.
-- [ ] 1.5 The pinned staleness tests in the other files (D-9, AC-6). Edit, as D-9's table says and
+- [x] 1.5 The pinned staleness tests in the other files (D-9, AC-6). Edit, as D-9's table says and
   keeping their names and assertions, `own-files AC-8 ci` in `deliver-check-cli.test.mjs`;
   `own-files AC-2 stages` in `flow-check.test.mjs`; `delivery-train own-files AC-8` in
   `delivery-train-after.test.mjs`. Write T-13 in `flow-check.test.mjs` and T-14 in
   `deliver-check-cli.test.mjs`. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(own-files|own-files-by-content|delivery-train own-files) "`
   passes.
-- [ ] 1.6 The phase-1 texts and records (D-7, AC-1, AC-4, AC-6, AC-7). Edit `CONTRIBUTING.md:42`
+- [x] 1.6 The phase-1 texts and records (D-7, AC-1, AC-4, AC-6, AC-7). Edit `CONTRIBUTING.md:42`
   (the runner sentence only; the figures wait for 2.7) and `:44` (the gate-rule sentence);
   `docs/openspec-flow.md` lines 58, 347 and 491; the `--own-files` row of `CLAUDE.md`; the headers
   of ADR 0025, 0026 and 0036; the ADR list of `openspec/config.yaml` (grep the list's other entries

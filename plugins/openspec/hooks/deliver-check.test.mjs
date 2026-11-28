@@ -19,7 +19,7 @@ import {
   prJson, OLD_FLAG, versionsOf, conversation, tick, devkitRepo, readinessHash, approvalMd, planRepo, reviewAt, fullEvidence, PR_BODY, driveToReady,
   readyRepo, committedChange, itemsOf, bothEvidenceCurrent, MERGE_FIELDS, noMergeCall, mergeReady, presetArchiveReads,
   state, open, blocked, rejectedState, BOTH,
-  ciGate, changeFilesOf, CI_ENV, OWN_REVIEWERS, ownLines, ownReviews, ownEvidence, ownUnrelated, ownMergeMain, ownFilesRepo, ownBrings,
+  ciGate, changeFilesOf, CI_ENV, OWN_REVIEWERS, ownLines, ownReviews, ownEvidence, ownUnrelated, ownMergeMain, ownFilesRepo, ownBrings, ownMergeResolved, ownClash, ownResolve,
 } from './deliver-check-fixtures.mjs';
 
 test('test helpers: commits work without a global git identity and return the head sha', () => {
@@ -2325,7 +2325,7 @@ test('own-files AC-1 rule: a merge of origin/main that brings only unrelated fil
   assert.deepEqual(it.details.stale, []);
 });
 
-test('own-files AC-1 rule: the base commits a merge brings in are exempt unless they touch an own file', () => {
+test('own-files AC-1 rule: the base commits a merge brings in are exempt when they touch no own file', () => {
   const exempt = ownFilesRepo({ onMain: (r) => {
     put(r, { 'src/x.ts': 'x\n' });
     commitAll(r, 'X adds a product file');
@@ -2336,7 +2336,9 @@ test('own-files AC-1 rule: the base commits a merge brings in are exempt unless 
   assert.equal(git(exempt.root, 'diff', '--name-only', 'HEAD^1', 'HEAD'), 'src/other.ts');
   assert.equal(evWhy(exempt.root, ownFacts(exempt.root)), null, 'a product file the base added and removed is not an own file');
   assert.deepEqual(reviewWhys(exempt.root, ownFacts(exempt.root)), allCurrent);
+});
 
+test('own-files-by-content AC-6 base commits that change an own file and put it back leave the records current', () => {
   const own = ownFilesRepo({ onMain: (r) => {
     put(r, { 'src/a.ts': ownLines('line 1', 'main 12') });
     commitAll(r, 'X edits a file the branch changed');
@@ -2344,8 +2346,8 @@ test('own-files AC-1 rule: the base commits a merge brings in are exempt unless 
     commitAll(r, 'Y puts it back');
   } });
   assert.equal(git(own.root, 'diff', '--name-only', 'HEAD^1', 'HEAD'), '', 'the merge itself brings nothing');
-  assert.match(evWhy(own.root, ownFacts(own.root)), /^[0-9a-f]{7} is behind [0-9a-f]{7}, which touches src\/a\.ts$/);
-  assert.ok(!evWhy(own.root, ownFacts(own.root)).includes(s7(own.merged)), 'it names a commit of the base, not the merge');
+  assert.equal(evWhy(own.root, ownFacts(own.root)), null, 'the merge brought no change to the file');
+  assert.deepEqual(reviewWhys(own.root, ownFacts(own.root)), allCurrent);
 });
 
 test('own-files AC-1 next: collectState hands open-pr, not verify or review, after an unrelated merge', () => {
@@ -2353,17 +2355,17 @@ test('own-files AC-1 next: collectState hands open-pr, not verify or review, aft
   gh.set('pr-list', { stdout: [] });
   gh.set('pr-view', { exit: 1, stderr: 'no pull requests found for branch "feat"\n' });
   const env = { ...gh.env, ...CI_ENV };
-  const step = (config, onMain) => {
-    const { root } = ownFilesRepo({ config, onMain });
+  const step = (config, onMain, merge) => {
+    const { root } = ownFilesRepo({ config, onMain, ...(merge ? { merge } : {}) });
     return nextStep(collectState(root, 'feat', { env })).step;
   };
   const config = 'schema: devkit-lite\nship:\n  devkit-lite: pr\n';
   assert.equal(step(config, ownUnrelated), 'open-pr', 'unrelated merge: the records are current, the pull request is the next step');
-  assert.equal(step(config, ownBrings({ 'src/a.ts': ownLines('line 1', 'main 12') })), 'verify', 'own-file merge');
+  assert.equal(step(config, ownClash('src/a.ts'), ownResolve('src/a.ts')), 'verify', 'own-file merge');
 });
 
 test('own-files AC-2 rule: a merge that brings a product file the branch changed is stale and names the merge and the file', () => {
-  const { root, R, merged } = ownFilesRepo({ onMain: ownBrings({ 'src/a.ts': ownLines('line 1', 'main 12') }) });
+  const { root, R, merged } = ownFilesRepo({ onMain: ownClash('src/a.ts'), merge: ownResolve('src/a.ts') });
   const facts = ownFacts(root);
   const why = `${s7(R)} is behind ${s7(merged)}, which touches src/a.ts`;
   assert.equal(evWhy(root, facts), why);
@@ -2373,7 +2375,7 @@ test('own-files AC-2 rule: a merge that brings a product file the branch changed
 });
 
 test('own-files AC-2 rule: a merge that brings a test file the branch changed stales the evidence', () => {
-  const { root, R, merged } = ownFilesRepo({ onMain: ownBrings({ 'src/a.test.ts': ownLines('line 1', 'main 12') }) });
+  const { root, R, merged } = ownFilesRepo({ onMain: ownClash('src/a.test.ts'), merge: ownResolve('src/a.test.ts') });
   const facts = ownFacts(root);
   assert.equal(evWhy(root, facts), `${s7(R)} is behind ${s7(merged)}, which touches src/a.test.ts`);
   assert.equal(tasksItem(root, 'feat', facts).details.evidence, 'stale');
@@ -2382,10 +2384,96 @@ test('own-files AC-2 rule: a merge that brings a test file the branch changed st
 });
 
 test('own-files AC-3 rule: one own file among unrelated ones is enough and is the one named', () => {
-  const { root, R, merged } = ownFilesRepo({ onMain: ownBrings({ 'docs/unrelated.md': 'u\n', 'src/other.ts': 'changed on main\n', 'src/a.ts': ownLines('line 1', 'main 12') }) });
+  const { root, R, merged } = ownFilesRepo({ onMain: ownClash('src/a.ts', { 'docs/unrelated.md': 'u\n', 'src/other.ts': 'changed on main\n' }), merge: ownResolve('src/a.ts') });
   const facts = ownFacts(root);
   assert.equal(evWhy(root, facts), `${s7(R)} is behind ${s7(merged)}, which touches src/a.ts`);
   assert.ok(reviewWhys(root, facts)['code-quality-reviewer'].endsWith('which touches src/a.ts'));
+});
+
+// ---- own-files-by-content (ADR [fast-suite-own-files-by-content]): a merge of the base stales a change only when it changes the text the
+// change wrote. Invariant: an own file the merge brings counts when the merge changed the lines the branch changed there, or cannot be
+// compared; a base edit to other lines does not. Layer: staleness (deliver-check.mjs). Suite: deliver-check.
+
+// The next step collectState hands for the repository ownFilesRepo builds ('open-pr' while the records are current, 'verify' once stale).
+const ownNext = (onMain, merge) => {
+  const gh = fakeGh();
+  gh.set('pr-list', { stdout: [] });
+  gh.set('pr-view', { exit: 1, stderr: 'no pull requests found for branch "feat"\n' });
+  const { root } = ownFilesRepo({ config: 'schema: devkit-lite\nship:\n  devkit-lite: pr\n', onMain, ...(merge ? { merge } : {}) });
+  return nextStep(collectState(root, 'feat', { env: { ...gh.env, ...CI_ENV } })).step;
+};
+// A merge of main that deletes src/a.ts by hand (main edited it, so the file still differs from the base).
+const ownMergeDeleting = (root) => {
+  try { git(root, 'merge', '-q', '--no-ff', '--no-commit', 'main'); } catch { /* the merge may stop on a conflict */ }
+  git(root, 'rm', '-q', '-f', 'src/a.ts');
+  git(root, 'commit', '-q', '-m', 'merge main, deleting the file');
+};
+
+test('own-files-by-content AC-6 a merge that edits other lines of an own file leaves the records current', () => {
+  const onMain = ownBrings({ 'src/a.ts': ownLines('line 1', 'main 12') });
+  const { root } = ownFilesRepo({ onMain });
+  const facts = ownFacts(root);
+  assert.equal(evWhy(root, facts), null);
+  assert.deepEqual(reviewWhys(root, facts), allCurrent);
+  assert.equal(ownNext(onMain), 'open-pr', 'collectState hands no verify');
+});
+
+test('own-files-by-content AC-6 a merge that re-brings the branch\'s text leaves the records current', () => {
+  const onMain = ownBrings({ 'src/a.ts': ownLines('branch 1') });
+  const { root } = ownFilesRepo({ onMain });
+  assert.equal(evWhy(root, ownFacts(root)), null, 'the base already holds the branch\'s change');
+  assert.deepEqual(reviewWhys(root, ownFacts(root)), allCurrent);
+  assert.equal(ownNext(onMain), 'open-pr');
+});
+
+test('own-files-by-content AC-6 a hand-resolved merge on an own file is stale', () => {
+  const { root, R, merged } = ownFilesRepo({ onMain: ownClash('src/a.ts'), merge: ownResolve('src/a.ts') });
+  const why = `${s7(R)} is behind ${s7(merged)}, which touches src/a.ts`;
+  assert.equal(evWhy(root, ownFacts(root)), why);
+  assert.equal(reviewWhys(root, ownFacts(root))['security-reviewer'], why);
+});
+
+test('own-files-by-content AC-6 a moved, binary or deleted own file is stale', () => {
+  const moved = ownFilesRepo({ onMain: (r) => { git(r, 'mv', 'src/a.ts', 'src/moved.ts'); commitAll(r, 'main moves the file'); } });
+  assert.equal(evWhy(moved.root, ownFacts(moved.root)), `${s7(moved.R)} is behind ${s7(moved.merged)}, which touches src/moved.ts`, 'moved: the file the merge brings is the new path, the old one is no longer a difference from the base');
+  const deleted = ownFilesRepo({ onMain: ownBrings({ 'src/a.ts': ownLines('line 1', 'main 12') }), merge: ownMergeDeleting });
+  assert.equal(evWhy(deleted.root, ownFacts(deleted.root)), `${s7(deleted.R)} is behind ${s7(deleted.merged)}, which touches src/a.ts`, 'deleted');
+  // A binary file both sides changed to the same bytes merges clean; the rule cannot compare it, so it counts, and the text twin does not.
+  const twin = (bytes) => {
+    const r = ownFilesRepo({ before: (root) => { put(root, { 'src/b.ts': bytes }); commitAll(root, 'branch changes b'); }, onMain: ownBrings({ 'src/b.ts': bytes }) });
+    return DC.contentTouched(r.root, r.merged, 'src/b.ts');
+  };
+  assert.equal(twin('b\0\x01binary\n'), true, 'binary');
+  assert.equal(twin('b text\n'), false, 'the same case as text is not touched');
+});
+
+test('own-files-by-content AC-6 a base commit counts through the merge that brings it', () => {
+  const bounce = (r) => {
+    put(r, { 'src/a.ts': ownLines('main 1') });
+    commitAll(r, 'X changes the branch\'s line');
+    put(r, { 'src/a.ts': ownLines() });
+    commitAll(r, 'Y restores it');
+  };
+  const plain = ownFilesRepo({ onMain: bounce });
+  assert.equal(evWhy(plain.root, ownFacts(plain.root)), null, 'the merge changes nothing of the file');
+  const edited = ownFilesRepo({ onMain: bounce, merge: ownMergeResolved({ 'src/a.ts': ownLines('hand 1') }) });
+  assert.equal(evWhy(edited.root, ownFacts(edited.root)), `${s7(edited.R)} is behind ${s7(edited.merged)}, which touches src/a.ts`, 'the merge edits the branch\'s line by hand');
+});
+
+test('own-files-by-content AC-6 contentTouched counts an overlap and a deletion point', () => {
+  // The ranges: lines are closed intervals, a pure insertion or deletion is the point between two lines.
+  assert.deepEqual(DC.hunkRanges('@@ -7,3 +7,0 @@\n-a\n-b\n-c\n', 'old'), [[7, 9]]);
+  assert.deepEqual(DC.hunkRanges('@@ -7,3 +7,0 @@\n-a\n-b\n-c\n', 'new'), [[7.5, 7.5]], 'a deletion is a point after the line before it');
+  assert.deepEqual(DC.hunkRanges('@@ -2,0 +3 @@\n+x\n', 'old'), [[2.5, 2.5]]);
+  assert.deepEqual(DC.hunkRanges('@@ -2,0 +3 @@\n+x\n', 'new'), [[3, 3]]);
+  assert.equal(DC.rangesTouch([[3, 5]], [[5, 8]]), true, 'an overlap');
+  assert.equal(DC.rangesTouch([[3, 3]], [[4, 4]]), false, 'adjacent lines');
+  assert.equal(DC.rangesTouch([[4.5, 4.5]], [[3, 6]]), true, 'a branch deletion point inside the merge\'s range');
+  assert.equal(DC.rangesTouch([[4.5, 4.5]], [[5, 6]]), false, 'a deletion point outside it');
+  // On a repository: other lines are not touched, an unreadable merge is.
+  const { root, merged } = ownFilesRepo({ onMain: ownBrings({ 'src/a.ts': ownLines('line 1', 'main 12') }) });
+  assert.equal(DC.contentTouched(root, merged, 'src/a.ts'), false, 'a clean merge of other lines');
+  assert.equal(DC.contentTouched(root, '0'.repeat(40), 'src/a.ts'), true, 'a git failure');
 });
 
 test('own-files AC-4 rule: a merge that brings only release files, the bumped CHANGELOG.md resolved in the merge included, leaves the records current', () => {

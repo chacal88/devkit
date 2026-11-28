@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, copyFileSync, existsSync, readFileSync, readdirSync, symlinkSync, realpathSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import { suiteFiles, testImports } from '../../../scripts/test-suite.mjs';
@@ -525,8 +526,8 @@ test('suite-speed AC-7 the docs and the agents context name the one command, and
 // Layer: the documents. Suite: test-suite.test.mjs.
 // The old figures are joined from pieces, so this file does not hold them itself.
 const OLD_FIGURES = ['13 to 21 ' + 'minutes', 'about 13 ' + 'minutes'];
-const MEASURED = /about \d+ minutes on an idle 8-core machine/;
-const MEASURED_AT = /about \d+ minutes on an idle 8-core machine; \d+:\d{2} observed on [0-9a-f]{7,40}\b/;
+const MEASURED = /about \d+ minutes on an idle \d+-core machine/;
+const MEASURED_AT = /about \d+ minutes on an idle \d+-core machine; \d+:\d{2} observed on [0-9a-f]{7,40}\b/;
 
 test('suite-speed AC-8 CLAUDE.md and CONTRIBUTING.md state the measured time', () => {
   const claude = readFileSync(join(REPO_ROOT, 'CLAUDE.md'), 'utf8');
@@ -1540,4 +1541,109 @@ test('selective-tests-by-map-2 AC-5 T-30 CLAUDE.md has the selective row after t
   const flow = readFileSync(join(REPO_ROOT, 'docs', 'openspec-flow.md'), 'utf8');
   assert.ok(flow.includes("the project's test command runs once, in the evidence stage that follows"), 'the flow page does not name the project test command');
   assert.ok(!flow.includes('the whole test suite runs once, in the evidence stage that follows'), 'the flow page still says the whole test suite');
+});
+
+// ---- fast-suite: the runner holds its pace (ADR [fast-suite] decision 2) ----
+// Invariant: the default pool is a share of the cores and holds a start while the machine is loaded, never while none of its files
+// runs, and a given --concurrency is fixed. Layer: the runner (scripts/test-suite.mjs). Suite: test-suite.
+
+// A pool run in process: `readLoad` is given, the files run for `ms` each, and the events say what started when.
+async function poolRun({ files, cap, limit, readLoad, wait = true, ms = 60 }) {
+  const said = [];
+  const events = [];
+  let running = 0;
+  let most = 0;
+  const pace = { cap, wait, limit, readLoad, pollMs: 5, say: (line) => said.push(line) };
+  const results = await suiteScript.runPool(files, pace, { signal: null }, async (file) => {
+    running += 1;
+    most = Math.max(most, running);
+    events.push(`start ${file}`);
+    await new Promise((resolve) => setTimeout(resolve, ms));
+    running -= 1;
+    events.push(`end ${file}`);
+    return file;
+  });
+  return { said, events, most, results };
+}
+
+test('fast-suite AC-4 the default pool is three quarters of the cores, at least one', () => {
+  const given = [1, 2, 4, 8, 14].map((cores) => suiteScript.defaultConcurrency(cores));
+  assert.deepEqual(given, [1, 1, 3, 6, 10]);
+});
+
+test('fast-suite AC-4 mayStart holds a start only for the cap or for the load while a file runs', () => {
+  const { mayStart } = suiteScript;
+  const base = { active: 1, cap: 3, load: 1, limit: 4, wait: true };
+  assert.equal(mayStart(base), true, 'under the cap, load under the limit');
+  assert.equal(mayStart({ ...base, active: 3 }), false, 'at the cap');
+  assert.equal(mayStart({ ...base, load: 4 }), false, 'load at the limit with one running');
+  assert.equal(mayStart({ ...base, load: 4, active: 0 }), true, 'load at the limit with none running');
+  assert.equal(mayStart({ ...base, load: 4, wait: false }), true, 'load at the limit with the wait off');
+});
+
+test('fast-suite AC-4 the pool waits for the load to fall and prints one hold line', async () => {
+  let reads = 0;
+  let readsAtSecondStart = 0;
+  const readLoad = () => {
+    reads += 1;
+    return reads <= 3 ? 5 : 1;
+  };
+  const said = [];
+  const events = [];
+  const pace = { cap: 3, wait: true, limit: 4, readLoad, pollMs: 5, say: (line) => said.push(line) };
+  await suiteScript.runPool(['a', 'b'], pace, { signal: null }, async (file) => {
+    events.push(`start ${file}`);
+    if (file === 'b') readsAtSecondStart = reads;
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    events.push(`end ${file}`);
+  });
+  assert.deepEqual(events, ['start a', 'start b', 'end a', 'end b'], 'the second file starts while the first still runs, once the load fell');
+  assert.ok(readsAtSecondStart >= 4, `the second file started after the load read 1 (reads: ${readsAtSecondStart})`);
+  assert.deepEqual(said, ['hold: load 5.0 at or above 4, 1 running']);
+});
+
+test('fast-suite AC-4 a loaded machine slows the pool and never stalls it', async () => {
+  const out = await poolRun({ files: ['a', 'b', 'c'], cap: 3, limit: 4, readLoad: () => 99, ms: 20 });
+  assert.deepEqual(out.results.sort(), ['a', 'b', 'c'], 'all three files ran and the pool ended');
+  assert.equal(out.most, 1, 'one at a time');
+});
+
+test('fast-suite AC-4 --concurrency fixes the pool and turns the wait off', async () => {
+  const files = [`${HOOKS}/a${TEST_EXT}`];
+  const dflt = suiteScript.parseArgs([], REPO_ROOT, files);
+  assert.equal(dflt.concurrency, suiteScript.defaultConcurrency(availableParallelism()));
+  assert.equal(dflt.wait, true);
+  const fixed = suiteScript.parseArgs(['--concurrency=2'], REPO_ROOT, files);
+  assert.equal(fixed.concurrency, 2);
+  assert.equal(fixed.wait, false);
+  const out = await run(tree({ [`${HOOKS}/a${TEST_EXT}`]: probe() }), ['--concurrency=2']);
+  assert.equal(out.code, 0, either(out));
+  assert.match(out.stdout, /^suite: .*, concurrency 2$/m);
+});
+
+// ---- fast-suite: the unit-tests stage names the declared command (ADR [fast-suite] decision 1) ----
+// Invariant: the stage, its role and the roles page say the declared command runs, not the whole suite, and this repository declares none.
+// Layer: the documents and schemas. Suite: test-suite.
+
+test('fast-suite AC-1 the unit-tests stage and the test runner name the declared command, not the whole suite', () => {
+  const read = (path) => readFileSync(join(REPO_ROOT, path), 'utf8');
+  for (const schema of ['devkit', 'devkit-lite']) {
+    for (const base of ['plugins/openspec/schemas', 'openspec/schemas']) {
+      const path = `${base}/${schema}/schema.yaml`;
+      const text = read(path);
+      const stage = text.slice(text.indexOf('- id: unit-tests'));
+      const description = /^    description: (.*)$/m.exec(stage)[1];
+      const gate = /^\s+Gate: (.*)$/m.exec(stage)[1];
+      assert.match(description, /declared unit command/, `${path}: the description`);
+      assert.match(gate, /declared unit command/, `${path}: the gate`);
+      assert.ok(!/whole suite/i.test(description + gate), `${path}: still says the whole suite`);
+    }
+  }
+  const runner = read('plugins/core/agents/test-runner.md');
+  assert.match(/^description: (.*)$/m.exec(runner)[1], /declared unit command/, 'test-runner.md description');
+  assert.ok(!/whole unit suite|over the whole suite/.test(runner), 'test-runner.md still says the whole suite');
+  const roles = read('docs/roles.md');
+  assert.match(roles, /^- Does: Runs the unit command and the coverage command the project declares/m, 'docs/roles.md');
+  assert.ok(!roles.includes('Runs the whole unit suite'), 'docs/roles.md still says the whole unit suite');
+  assert.ok(!/^\s+unit:/m.test(read('openspec/config.yaml')), 'openspec/config.yaml declares devkit.tests.unit');
 });

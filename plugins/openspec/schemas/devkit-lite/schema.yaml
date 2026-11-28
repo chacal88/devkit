@@ -325,7 +325,7 @@ artifacts:
 
   - id: unit-tests
     generates: unit-tests.md
-    description: The whole suite and its coverage, run apart from the implementer
+    description: The declared unit command and its coverage, run apart from the implementer
     template: unit-tests.md
     instruction: |
       Role: test-runner. Skills: test-and-coverage, systematic-debugging.
@@ -342,7 +342,7 @@ artifacts:
       its summary, and the coverage against the target, apart from the implementer.
       Fix nothing: a red suite is recorded with `result=failed` and goes back to the implementation.
 
-      Gate: the whole suite is green and its coverage is within the project's target.
+      Gate: the declared unit command (devkit.tests.unit) is green and its coverage is within the project's target.
     requires:
       - tasks
 

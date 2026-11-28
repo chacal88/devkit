@@ -318,6 +318,17 @@ export function ownFilesRepo({ config = 'schema: devkit-lite\n', origin = 'tip',
 }
 // The merge of main after the commits `edit` makes on main.
 export const ownBrings = (files) => (root) => { put(root, files); commitAll(root, 'base brings files'); };
+// A merge of main finished by hand (own-files-by-content AC-6): it stops on its conflicts, writes `files` (path -> text) over the
+// working tree and commits, so the merge's blob is not what git's automatic merge makes. `ownClash` is the base's edit of the line the
+// branch changed (line 1) and `ownResolve` the merge that keeps the branch's line and rewrites the last one.
+export const ownMergeResolved = (files) => (root) => {
+  try { git(root, 'merge', '-q', '--no-ff', '--no-commit', 'main'); } catch { /* the conflicts are resolved below */ }
+  put(root, files);
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'merge main, resolved by hand');
+};
+export const ownClash = (path, extra = {}) => ownBrings({ ...extra, [path]: ownLines('main 1') });
+export const ownResolve = (path) => ownMergeResolved({ [path]: ownLines('branch 1', 'hand 12') });
 
 // ---- the release note (release-at-merge): the repositories the release-note tests share. The texts the delivery step writes are
 // written out here by hand, never computed by the code under test.

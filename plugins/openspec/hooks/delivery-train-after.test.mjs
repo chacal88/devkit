@@ -332,9 +332,16 @@ test('delivery-train own-files AC-8: a boarded change is judged by the own-files
   const p = project({ train: 'true', files: { 'src/shared.txt': sharedLines() } });
   addChange(p, 'alpha');
   addChange(p, 'beta', { files: { 'src/shared.txt': sharedLines('beta 1') } });
-  const mergeBase = (id) => {
+  // `resolved` (path -> text) is a conflict the merge stops on, finished by hand (own-files-by-content: the merge then changes the lines the change made)
+  const mergeBase = (id, resolved = null) => {
     const wt = p.changes[id].wt;
-    git(wt, 'merge', '--no-ff', '-q', '-m', `merge main into ${id}`, 'origin/main');
+    if (resolved) {
+      try { git(wt, 'merge', '--no-ff', '--no-commit', '-q', 'origin/main'); } catch { /* the conflict is resolved below */ }
+      put(wt, resolved);
+      commitAll(wt, `merge main into ${id}, resolved by hand`);
+    } else {
+      git(wt, 'merge', '--no-ff', '-q', '-m', `merge main into ${id}`, 'origin/main');
+    }
     git(wt, 'push', '-q', 'origin', id);
     return git(wt, 'rev-parse', 'HEAD');
   };
@@ -349,8 +356,8 @@ test('delivery-train own-files AC-8: a boarded change is judged by the own-files
   };
   onMain({ 'src/unrelated.txt': 'brought by the base\n' }, 'an unrelated file on main');
   mergeBase('alpha');
-  onMain({ 'src/shared.txt': sharedLines('line 1', 'main 12') }, 'a file beta changed, on main');
-  const betaMerge = mergeBase('beta');
+  onMain({ 'src/shared.txt': sharedLines('main 1') }, 'the line beta changed, on main');
+  const betaMerge = mergeBase('beta', { 'src/shared.txt': sharedLines('beta 1', 'hand 12') });
 
   const r = ciOf(handTrain(p, 1, ['alpha', 'beta']));
   assert.equal(r.code, 1, r.out + r.err);

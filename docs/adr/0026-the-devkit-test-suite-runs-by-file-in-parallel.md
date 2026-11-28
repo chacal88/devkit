@@ -6,6 +6,7 @@
 - Change: suite-speed
 - Amended by ADR 0031 (0031-one-setup-verb-replaces-the-two-setup-skills.md)
 - Amended by ADR 0036 (0036-a-change-runs-only-the-tests-its-files-map-to.md)
+- Amended by ADR [fast-suite] (fast-suite.md)
 
 ## Context
 

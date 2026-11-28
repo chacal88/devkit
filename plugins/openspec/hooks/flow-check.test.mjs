@@ -999,7 +999,9 @@ test('merge-staleness 10: the stage readout reports evidence stale after a merge
 // set to main's tip, then main is merged into feat. Returns the readout and the merge sha.
 // With `base` other than main, origin/<base> is that tip and origin/main the commit before it, so a run that judges
 // against main finds the base commit off its base; `config` replaces the project's config.yaml and `env` is added to the run's.
-function ownMergedReadout(baseFile, { base = 'main', config = null, env: extraEnv = {} } = {}) {
+// With `handResolved`, main edits the line feat edited (line 1) and the merge keeps feat's line and rewrites the last one by hand
+// (own-files-by-content): the merge then changes the lines the branch changed. Without it main edits only the last line.
+function ownMergedReadout(baseFile, { base = 'main', config = null, env: extraEnv = {}, handResolved = false } = {}) {
   const lines = (first, last) => Array.from({ length: 12 }, (_, i) => (i === 0 ? first : i === 11 ? last : `line ${i + 1}`)).join('\n') + '\n';
   const root = liveChange({ ship: 'plan', config });
   put(root, { 'src/a.ts': lines('line 1', 'line 12') });
@@ -1013,12 +1015,18 @@ function ownMergedReadout(baseFile, { base = 'main', config = null, env: extraEn
   }
   commitAll(root, 'headers at the product commit');
   git(root, 'switch', '-q', 'main');
-  put(root, { [baseFile]: baseFile === 'src/a.ts' ? lines('line 1', 'main 12') : 'b\n' });
+  put(root, { [baseFile]: baseFile === 'src/a.ts' ? (handResolved ? lines('main 1', 'line 12') : lines('line 1', 'main 12')) : 'b\n' });
   commitAll(root, 'base commit');
   git(root, 'update-ref', `refs/remotes/origin/${base}`, git(root, 'rev-parse', 'HEAD'));
   if (base !== 'main') git(root, 'update-ref', 'refs/remotes/origin/main', git(root, 'rev-parse', 'HEAD~1'));
   git(root, 'switch', '-q', 'feat');
-  git(root, 'merge', '-q', '--no-ff', '-m', 'merge main', 'main');
+  if (handResolved) {
+    try { git(root, 'merge', '-q', '--no-ff', '--no-commit', 'main'); } catch { /* the conflict is resolved below */ }
+    put(root, { 'src/a.ts': lines('branch 1', 'hand 12') });
+    commitAll(root, 'merge main, resolved by hand');
+  } else {
+    git(root, 'merge', '-q', '--no-ff', '-m', 'merge main', 'main');
+  }
   const merged = git(root, 'rev-parse', 'HEAD');
   const gh = fakeGh();
   const env = { ...gh.env, ...SHIP_ENV, ...extraEnv };
@@ -1048,12 +1056,17 @@ test('own-files AC-7 stages: GITHUB_BASE_REF is the base collectFlow exempts the
 });
 
 test('own-files AC-2 stages: an own-file merge reports the first code-bound stage stale-code naming the merge', () => {
-  const { report, merged } = ownMergedReadout('src/a.ts');
+  const { report, merged } = ownMergedReadout('src/a.ts', { handResolved: true });
   const first = report.stages.find((s) => s.state === 'stale');
   assert.equal(first.id, 'unit-tests');
   assert.equal(first.reasonCode, 'stale-code');
   assert.match(first.params.why, new RegExp(`is behind ${merged.slice(0, 7)}, which touches src/a\\.ts$`));
   assert.equal(report.next.stage, 'unit-tests');
+});
+
+test('own-files-by-content AC-6 stages: a merge that edits other lines of an own file keeps unit-tests, evidence and review passed', () => {
+  const { report } = ownMergedReadout('src/a.ts');
+  for (const id of ['unit-tests', 'evidence', 'review']) assert.equal(stageOf(report, id).state, 'passed', id);
 });
 
 // ---- release-at-merge: the stage readout reads the delivery step's commit as a release edit, not as a plain commit

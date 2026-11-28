@@ -774,11 +774,12 @@ function mergedChange({ config = CONFIG, shared = false } = {}) {
   const b = t.addWt('b');
   readyChange(b, 'b', { files: { 'CHANGELOG.md': '# c\nb entry\n', ...(shared ? { 'src/shared.ts': lines('b 1', 'line 12') } : {}) } });
   const oldHead = headOf(b);
-  t.commitOrigin({ 'CHANGELOG.md': '# c\norigin entry\n', ...(shared ? { 'src/shared.ts': lines('line 1', 'origin 12') } : {}) }, 'origin edits the changelog');
+  t.commitOrigin({ 'CHANGELOG.md': '# c\norigin entry\n', ...(shared ? { 'src/shared.ts': lines('origin 1', 'line 12') } : {}) }, 'origin edits the changelog');
   openPr(t, b, 'b', { mergeable: 'CONFLICTING' });
   try { git(b, 'merge', '-q', '--no-ff', '--no-commit', 'origin/main'); } catch { /* the conflict is the point */ }
-  put(b, { 'CHANGELOG.md': '# c\nb entry\norigin entry\n' });
-  git(b, 'add', '--', 'CHANGELOG.md');
+  // With `shared`, origin edits the line the branch changed too (own-files-by-content): the merge is finished by hand there as well.
+  put(b, { 'CHANGELOG.md': '# c\nb entry\norigin entry\n', ...(shared ? { 'src/shared.ts': lines('b 1', 'hand 12') } : {}) });
+  git(b, 'add', '--', 'CHANGELOG.md', ...(shared ? ['src/shared.ts'] : []));
   git(b, 'commit', '-q', '--no-edit');
   return { t, b, oldHead };
 }
