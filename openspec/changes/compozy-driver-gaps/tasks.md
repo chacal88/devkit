@@ -160,14 +160,14 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
 
 ## 4. The records and the config
 
-- [ ] 4.1 The ADR list and the headers (D-12). Append the entry of D-12 to the `ADRs:` line of
+- [x] 4.1 The ADR list and the headers (D-12). Append the entry of D-12 to the `ADRs:` line of
   `openspec/config.yaml` after the `ADR 0036 …` entry; add the `Amended by ADR [compozy-driver-gaps]`
   line to the headers of `docs/adr/0023-the-model-is-chosen-by-stage.md` (after its 0033 line) and
   `docs/adr/0024-compozy-runs-the-short-loop.md`. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(release-note AC-14 texts|setup AC-2 records)"` passes,
   and `git grep -n -F "compozy-driver-gaps" -- docs/adr openspec/config.yaml` shows the record's own
   file, the two `Amended by` lines and the config entry, each in the form `ADR [compozy-driver-gaps]`.
-- [ ] 4.2 Conductor: at the plan approval, ask the owner whether `CLAUDE.md:62-63` ("the three loops
+- [x] 4.2 Conductor: at the plan approval, ask the owner whether `CLAUDE.md:62-63` ("the three loops
   (`devkit-change`, `devkit-review`, `devkit-roadmap`)") may name the four loops. With the owner's own
   typed yes, edit those two lines only; without it, leave `CLAUDE.md` as it is and record in
   `evidence.md` that its sentence is stale and that the owner decided it. Check: `python3 scripts/check.py`
