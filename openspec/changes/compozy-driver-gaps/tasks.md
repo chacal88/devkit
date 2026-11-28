@@ -155,7 +155,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   `adoption.test.mjs` (`:74`, four loops). Check:
   `node scripts/test-suite.mjs plugins/compozy/kit/scripts/adoption.test.mjs` passes, and
   `.compozy/kit-manifest.json` lists `loops/devkit-train/loop.yaml`.
-- [ ] 3.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && python3 scripts/gen-catalog.py --check && claude plugin validate .`
+- [x] 3.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && python3 scripts/gen-catalog.py --check && claude plugin validate .`
   exits 0 (AC-1, AC-3, AC-4, AC-5, AC-6 for the kit; AC-7 as in 2.9).
 
 ## 4. The records and the config
