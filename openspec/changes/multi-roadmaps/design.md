@@ -77,7 +77,9 @@ New exports of `plugins/openspec/hooks/guard.mjs`, beside `readRoadmap`:
 | `isRoadmapName(name)` | true for `^[a-z0-9][a-z0-9-]*$` that is not `stop`, `round`, `default` or all digits |
 | `roadmapPath(name)` | `'openspec/roadmap.md'` for `default`, else `openspec/roadmaps/<name>.md` (repository-relative) |
 | `isRoadmapFile(path)` | true for `openspec/roadmap.md` and for `openspec/roadmaps/<name>.md` with `isRoadmapName(name)` |
-| `roundLabelOf(title)` | the text between `Round ` and the first `:` of a round title, lower-cased (`/^Round\s+([^\s:]+)\s*:/i`); null otherwise |
+| `ROUND_LABEL` | `'[a-z0-9][\\w.-]*'`, the source of the one round-label pattern that `isRoundLabel`, `roundLabelOf`, `parseRoadmapArgs` (D-4) and `roadmapRunOf` (D-5) all build their match from |
+| `isRoundLabel(word)` | true when the lower-cased word matches `^${ROUND_LABEL}$` (`2`, `18c`, `2.1-b`); false for `2/3`, `é`, `-a` and the empty word |
+| `roundLabelOf(title)` | for a title `Round <text>:` (`/^Round\s+([^:]*?)\s*:/i`), the lower-cased `<text>` when it passes `isRoundLabel`; null otherwise, so `## Round 2/3: x` and `## Round é: x` are rounds with no label: their lines belong to the whole roadmap's run and to no round run, and their text is never printed on a run line |
 | `afterIdOf(token)` | the bare id of an `after:` token (`default/x` and `x` both give `x`) |
 | `afterRoadmapOf(token)` | the roadmap a qualified token names, or null for a bare token |
 | `listRoadmaps(root)` | `{ roadmaps: [{ name, file, rounds }], invalid: [{ file, why }] }` from the working tree: `default` first when `openspec/roadmap.md` exists, then every `openspec/roadmaps/*.md` with a valid name, sorted by code point; a `.md` file with another name is `{ why: 'name' }`, one that cannot be read `{ why: 'unreadable' }`; other files and sub-folders are ignored |
@@ -136,8 +138,11 @@ item field `afterRefs`; `guard.test.mjs:327` and `conduct-check.test.mjs:71` pin
 1. Drop one leading `roadmap` (any case) and split the rest on white space.
 2. The roadmap: `default` when the first word is `default` (dropped); the first word when it passes
    `isRoadmapName` and `named` is not empty (dropped; `unknown: true` when not in `named`); else `default`.
-3. The round: when the next word is `round` (any case), the word after it is the label (lower-cased; a
-   missing or malformed one makes the whole rest the invalid word).
+3. The round: when the next word is `round` (any case), the word after it is the label, lower-cased; a
+   missing one, or one that fails `isRoundLabel` (`round 2/3`), makes the whole rest the invalid word
+   (`roadmap-invalid`, U1). A label that passes `isRoundLabel` and that no round of the roadmap has is
+   `roadmap-round-unknown`; the labels it lists are the `roundLabelOf` results of that roadmap, so a
+   round with no label is never listed.
 4. The rest goes to `parseWord`, unchanged.
 
 It returns `{ roadmap, round, unknown?, ...parseWord's result }`. `runCmd` answers, in order: the invalid
@@ -156,7 +161,9 @@ repositories with one roadmap.
 `decisionText` prints `devkit-roadmap: <prefix><places|stop>`, the prefix being `<name> ` for a named roadmap
 and `round <k> ` for a round: `devkit-roadmap: alpha round 2 3`, `devkit-roadmap: round 18c 1`,
 `devkit-roadmap: alpha stop`; a default whole run prints today's line. `roadmapRunOf` reads
-`^devkit-roadmap: (?:([a-z0-9][a-z0-9-]*) )?(?:round ([a-z0-9][\w.-]*) )?(\d{1,2}|stop)[ \t]*\r?$`, a
+`^devkit-roadmap: (?:([a-z0-9][a-z0-9-]*) )?(?:round (${ROUND_LABEL}) )?(\d{1,2}|stop)[ \t]*\r?$` (the round
+group is D-1's `ROUND_LABEL`, so every label a run can be given, being a `roundLabelOf` result, is read
+back from the line it prints, and the stop lock of a round run always holds), a
 name that fails `isRoadmapName` making the line no run line (`devkit-roadmap: stop 2`,
 `devkit-roadmap: default 2`). It returns `{ command, stopping }` and adds `roadmap` and `round` only when
 the line names them, so `guard.test.mjs:2013`, `roadmap-loop-followups.test.mjs:2044` and
@@ -172,7 +179,11 @@ named roadmap, the call refuses with a usage error naming the missing flag: a fo
 the session's run to the default one (R-3). `checkPrompt(lang, limit, machinesText, { roadmap, round })` and
 the stop lock's reason add `--roadmap <name>` and `--round <k>` only when set, so the default prompt and
 reason (`roadmap-loop-followups.test.mjs`, `roadmap-loop-upfront.test.mjs`, `roadmap-loop.test.mjs`) are
-byte for byte today's. The decision JSON gains no field.
+byte for byte today's. The decision JSON gains no field. The usage errors are scenarios of the
+requirement "The loop's commands act on the run they name" (`specs/roadmap-coordination/spec.md`): the
+refusal of a call without `--roadmap` in a session recorded on `alpha`, no refusal in a session recorded on
+the default run or on none, and an unknown roadmap or label on `next`, `check` and `hold`; each writes no
+run file.
 
 ### D-7 The round run (`collectRoadmap`)
 
@@ -299,7 +310,7 @@ Searched with `git grep -n -F` over `*.test.mjs` and `*fixtures.mjs` for `roadma
 | `guard.test.mjs:325-333`, `:1104-1112`; `conduct-check.test.mjs:67-71` | the item shape of `readRoadmap`/`parseRoadmap` | kept (D-2) |
 | `guard.test.mjs:1374-1385`; `change-loop-compozy.test.mjs:1146`; `change-loop-remote-state.test.mjs:392` | the live roadmap's rounds read by the parser | kept |
 | `guard.test.mjs:2010-2015`; `roadmap-loop-followups.test.mjs:2044`; `roadmap-loop.test.mjs:1165-1199`; `delivery-train-after.test.mjs:142-147`; `project-loop.test.mjs:555-562`; `change-loop.test.mjs:1774` | `roadmapRunOf` and its marker forms | kept (D-5); `devkit-roadmap: many` stays no line |
-| `guard.test.mjs:2034` | the skill's `argument-hint` | **changed** by task 6.1: invariant "the hint lists each verb's arguments", layer skill text, suite guard |
+| `guard.test.mjs:2034` | the skill's `argument-hint` | **changed** by task 7.1: invariant "the hint lists each verb's arguments", layer skill text, suite guard |
 | `roadmap-loop.test.mjs:161-167` | `parseWord` | kept (untouched) |
 | `roadmap-loop-followups.test.mjs:400-405` | `parseRunInput` | kept (untouched, CompozyOS only) |
 | `roadmap-loop.test.mjs:756-772`; `roadmap-loop-followups.test.mjs:176-183,379-398,1040-1050` | U1 and U2 replies, the run line of default runs | kept (D-4, no named roadmap) |
@@ -314,7 +325,7 @@ Searched with `git grep -n -F` over `*.test.mjs` and `*fixtures.mjs` for `roadma
 | `change-loop.test.mjs:74-157` | the message table invariants | **changed**: `SAMPLE` gains `done`, `total` (D-11); invariant unchanged |
 | `project-loop.test.mjs:374-378` | the slice-diff check | kept (AC-13) |
 | `release-note.test.mjs:895-943,998`; the `ADRs:` checks at `change-loop-compozy.test.mjs:368,1124`, `change-loop-remote-state.test.mjs:1727`, `deliver-check-archive.test.mjs:1262`, `delivery-models.test.mjs:1922`, `guard.test.mjs:1170`, `release-tags.test.mjs:631`, `roadmap-loop-followups.test.mjs:160,946`, `roadmap-loop-upfront.test.mjs:1526`, `stage-models.test.mjs:1403`, `project-loop.test.mjs:1938` | entries of the `ADRs:` line and its tail | kept (appended entry, D-14) |
-| `deliver-check-cli.test.mjs:608`; `guard.test.mjs:1573`; `setup-block.test.mjs:17`; `github-setup.test.mjs:345` | the template `config.yaml` | read by task 5.4 for any assertion on the archive guidance line |
+| `deliver-check-cli.test.mjs:608`; `guard.test.mjs:1573`; `setup-block.test.mjs:17`; `github-setup.test.mjs:345` | the template `config.yaml` | read by task 6.4 for any assertion on the archive guidance line |
 
 No test asserts the tick of a line of the live `openspec/roadmap.md` (config.yaml, "Live roadmap"); the new
 tests use fixtures only.
@@ -368,7 +379,7 @@ surfaces late in the real-run proof).
 | R-2 | A default-roadmap output drifts (AC-14) | LOW × HIGH | every field and line is added only with a value; the existing roadmap tests run unchanged in every gate; task 4.1 has one byte-for-byte test of a default run's output, line and file |
 | R-3 | The session forgets `--roadmap` on `next` | MEDIUM × MEDIUM | D-6: a call without the flag refuses when the session's record names a named run; the stop lock's reason and the cron prompt carry the flags |
 | R-4 | Two archives ticking one named roadmap conflict on the train | MEDIUM × LOW | non-goal; the archive leaves the train as any other conflict and rejoins; a follow-up item is proposed in the retro |
-| R-5 | The sibling `test-map-hub-links` edits the same keys of `scripts/test-map.json` | MEDIUM × LOW | task 1.1 merges `origin/main` when it moved and re-reads the keys D-15 names; the coordinator orders the two changes before approval |
+| R-5 | The sibling `test-map-hub-links`, already merged on `main` (train 21, in the plan base), edited the keys of `scripts/test-map.json` D-15 names | LOW × LOW | no order is needed; task 1.1 re-reads the keys D-15 names after any later merge of `origin/main` |
 | R-6 | A project slice appends an id that a named roadmap already lists | LOW × MEDIUM | D-8 blocks the id on both lines and names the other roadmap, so nothing runs twice; a check in the slice is left to `split-roadmaps` |
 | R-7 | Reading every roadmap on each hook call slows the stop lock | LOW × LOW | `listRoadmaps` reads a handful of small files once per call; the real-run proof records the stop lock's time |
 
@@ -387,7 +398,8 @@ surfaces late in the real-run proof).
 - ADR 0013, ADR 0014, ADR 0020 and ADR 0021, delivered (`docs/adr/`), and the archived `roadmap-coordinator`
   (the item's `after:`).
 - `ADR [multi-roadmaps]` ([decisions.md](decisions.md)), approved with the plan.
-- The open sibling `test-map-hub-links` (R-5).
+- The sibling `test-map-hub-links`, merged on `main` in train 21 before the plan base (R-5); no order between
+  the two changes is needed.
 
 ## Migration Plan
 

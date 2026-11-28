@@ -22,7 +22,8 @@ Round 29) for several named roadmaps in one repository, each run on its own (who
   `^[a-z0-9][a-z0-9-]*$`; `stop`, `round`, `default` and all-digit names are reserved, and such a file is
   listed invalid and never run.
 - **The command.** `/devkit roadmap [<name>] [round <k>] [<n>|stop]`. No name, or `default`, is the
-  default roadmap; `<n>` keeps its meaning; `<k>` is a round label (`## Round <k>: ...`, without case).
+  default roadmap; `<n>` keeps its meaning; `<k>` is a round label (`## Round <k>: ...`, without case): a letter or a digit followed by
+  letters, digits, `_`, `.` or `-`; a round title whose text before the `:` is not such a label has no label.
   An unknown name or label writes nothing and replies with the names or labels that exist. In a
   repository with no named roadmap every reply of today stays as it is.
 - **A round run** starts only that round's items; a dependency outside the round is waited for, never
@@ -88,8 +89,8 @@ None: named roadmaps extend the existing roadmap capability.
 
 ### Modified Capabilities
 
-- `roadmap-coordination`: named roadmaps, the command's name and round, the round run, one run file per
-  roadmap, the shared pool, cross-roadmap `after:`, duplicate ids, the status lines, the slice on the
+- `roadmap-coordination`: named roadmaps, the command's name and round, the round label's one form, the
+  round run, one run file per roadmap, the loop's commands on the run they name, the shared pool, cross-roadmap `after:`, duplicate ids, the status lines, the slice on the
   default roadmap (all ADDED).
 - `coordination-locks`: the run line names the roadmap and the round (MODIFIED "A roadmap run is known
   from the session's own record"); the locks judge only the session's roadmap (ADDED).
@@ -110,8 +111,8 @@ None: named roadmaps extend the existing roadmap capability.
 - **Repository**: `openspec/config.yaml`, `docs/openspec-flow.md`, `plugins/openspec/README.md`,
   `docs/catalog.md` (regenerated), `scripts/test-map.json`, one new test file.
 - **Other packs**: none.
-- **Dependencies**: ADR 0013, 0020, 0021 (delivered); the sibling `test-map-hub-links`, open, also edits
-  `scripts/test-map.json` (design, Dependencies).
+- **Dependencies**: ADR 0013, 0020, 0021 (delivered); the sibling `test-map-hub-links`, which also edits
+  `scripts/test-map.json`, is already merged on `main` (train 21), so no order is needed (design, Dependencies).
 
 ## Exit criteria
 

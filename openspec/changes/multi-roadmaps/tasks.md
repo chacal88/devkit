@@ -41,7 +41,7 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   `openspec/` stops the phase for the owner). Then re-read the facts design.md's Context names: run
   `git grep -n "runFilePath(" -- 'plugins/**/*.mjs' ':!*.test.mjs'` and `git grep -n "readRoadmap(\|parseRoadmap(" -- 'plugins/**/*.mjs' ':!*.test.mjs'`
   and compare them with D-3 and Context; read the keys D-15 names in `scripts/test-map.json` (the sibling
-  `test-map-hub-links` edits that file). A caller or key that is not where the design says stops the phase
+  `test-map-hub-links`, already merged on `main`, edited that file). A caller or key that is not where the design says stops the phase
   for a plan revision (CLAUDE.md, "When a merge of the base supersedes a decision the plan states").
   Done when `git merge-base --is-ancestor origin/main HEAD` exits 0, both greps match the design, and
   `openspec validate multi-roadmaps --strict` passes.
@@ -58,15 +58,16 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   files) to `plugins/openspec/hooks/roadmap-loop-fixtures.mjs`. Cases (D-1, D-2, D-5): `isRoadmapName` for
   `alpha`, `a-1`, `18c` (true) and `stop`, `round`, `default`, `12`, `Beta`, `-a`, `a_b` and the empty word (false);
   `roadmapPath` and `isRoadmapFile` for the default file, a valid named file, `openspec/roadmaps/Beta.md`,
-  `openspec/roadmaps/x/y.md` and `openspec/roadmaps/a.txt`; `roundLabelOf` for `Round 18c: x`, `round 2: x`,
-  `Round 2` (no colon: null) and `Notes` (null); `afterIdOf` and `afterRoadmapOf` for `x`, `default/x`,
+  `openspec/roadmaps/x/y.md` and `openspec/roadmaps/a.txt`; `isRoundLabel` for `2`, `18c`, `2.1-b` (true) and `2/3`, `é`, `-a`, the empty word (false);
+  `roundLabelOf` for `Round 18c: x`, `round 2: x`, `Round 2.1-b: x`,
+  `Round 2` (no colon: null), `Round 2/3: x` (null), `Round é: x` (null) and `Notes` (null); `afterIdOf` and `afterRoadmapOf` for `x`, `default/x`,
   `alpha/x`; `parseRoadmap` keeps `alpha/x` in `after`, drops `Beta/x`, keeps an unclosed `(after: a` as
   text with no dependency; `listRoadmaps` order (`default` first, then by code point), an invalid name,
   an unreadable file, an empty file (no round), no folder, no default file; `listRoadmapsAt` at a rev with
   and without the folder; `readRoadmap(root)` unchanged and `readRoadmap(root, 'alpha')`; `crossProblems`
   for a duplicate (both roadmaps name the other), `after-roadmap`, `after-missing`, a bare id resolved in
   another roadmap (no problem) and a clean set; `roadmapOfId`; `roadmapRunOf` for
-  `devkit-roadmap: alpha 2`, `alpha round 2 3`, `round 18c 1`, `alpha stop` (with `roadmap` and `round`),
+  `devkit-roadmap: alpha 2`, `alpha round 2 3`, `round 18c 1`, `round 2.1-b 1`, `alpha stop` (with `roadmap` and `round`),
   the newest command naming the default run after an `alpha` run, `stop 2`, `default 2` and `Beta 2` (no
   run), and `devkit-roadmap: 2` returning exactly `{ command, stopping }` (guard of today, passes on the
   base); `roadmapReport` with a qualified `after:` waiting on the bare id. Done when the run saved to
@@ -113,9 +114,9 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
 
 - [ ] 4.1 Add to `roadmap-named.test.mjs`: `parseRoadmapArgs` (D-4) for every row of its rules with
   `named` empty and with `{ alpha }` (`many`, `roadmap roadmap`, `2 3`, `stop`, `Roadmap 3`, `default 2`,
-  `alpha`, `alpha round 2 3`, `round 18C`, `alpha round`, `alpha stop`, `Alpha`, `nosuch`); `run`
+  `alpha`, `alpha round 2 3`, `round 18C`, `alpha round`, `alpha round 2/3`, `alpha stop`, `Alpha`, `nosuch`); `run`
   replies: `nosuch` lists `default` and `alpha` and writes no file (AC-10), `alpha round 9` lists `alpha`'s
-  labels, a roadmap with no label gives `roadmap-round-none`, `roadmap many` in a project with no named
+  labels and not a `## Round 2/3: x` round of it, `alpha round 2/3` gives `roadmap-invalid` and writes no file, a roadmap with no label gives `roadmap-round-none`, `roadmap many` in a project with no named
   roadmap gives today's `roadmap-invalid` (AC-14); a default run's run line, JSON and run file are byte
   for byte those of the same project before this change, held as constants (AC-14); `run` of `alpha` starts
   only `alpha`'s ready line and a default run only the default's (AC-1); `alpha round 2 3` starts three of

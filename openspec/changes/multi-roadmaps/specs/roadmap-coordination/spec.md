@@ -53,6 +53,19 @@ names, or that roadmap's labels, that exist.
 - **WHEN** the default roadmap has `## Round 18c: live checks` and `/devkit roadmap round 18C` is typed
 - **THEN** the run is the run of that round of the default roadmap
 
+### Requirement: A round label has one form
+A round label SHALL be a letter or a digit followed by letters, digits, `_`, `.` or `-`. A round whose
+title text before the first `:` is not such a label SHALL have no label: it SHALL belong to no round run
+and be listed among no labels, and a typed label of another form SHALL be answered as an invalid word.
+
+#### Scenario: A round title with no label
+- **WHEN** `alpha` has `## Round 1: a` and `## Round 2/3: b` and `/devkit roadmap alpha round 9` is typed
+- **THEN** nothing starts, and the reply lists the label `1` only
+
+#### Scenario: A malformed label typed
+- **WHEN** `/devkit roadmap alpha round 2/3` is typed
+- **THEN** no run file is written, nothing starts, and the reply is the one a word that is no number and no `stop` gets
+
 ### Requirement: A round run starts only the items of its round
 A run given `round <k>` SHALL start only lines of that round. A line of the round whose `after:` names a
 change outside it SHALL wait until that change is archived; no line of another round SHALL ever be
@@ -96,6 +109,25 @@ at once, one session each. `/devkit roadmap [<name>] stop` SHALL stop only that 
 #### Scenario: A change session finds its own run
 - **WHEN** a change session started by the run of `alpha` asks for its next step, its place or its wait
 - **THEN** it reads and writes `roadmap-run-alpha.json` only
+
+### Requirement: The loop's commands act on the run they name
+The loop's `next`, `check` and `hold` SHALL act on the run their `--roadmap <name>` names, the default
+run when it is absent, and `next` and `check` on the round their `--round <k>` names. A roadmap that does
+not exist, or a label no round of it has, SHALL be a usage error (exit 3) that writes no run file. A call
+without `--roadmap` in a session whose newest run line names a named roadmap SHALL be the same usage
+error, naming the missing flag, and SHALL never act on the default run.
+
+#### Scenario: A forgotten roadmap flag
+- **WHEN** the coordinating session's newest run line is `devkit-roadmap: alpha 2` and it runs the loop's `next` without `--roadmap`
+- **THEN** the call exits 3 naming `--roadmap`, and neither `roadmap-run.json` nor `roadmap-run-alpha.json` changes
+
+#### Scenario: No flag in a default run
+- **WHEN** the coordinating session's newest run line is `devkit-roadmap: 2`, or it has no run line, and it runs the loop's `next` without `--roadmap`
+- **THEN** the call acts on the default run as before this change
+
+#### Scenario: An unknown roadmap or round on the loop's commands
+- **WHEN** `next`, `check` or `hold` is given `--roadmap nosuch`, or `next` or `check` is given `--roadmap alpha --round 9` and `alpha` has no round 9
+- **THEN** each call exits 3 and writes no run file
 
 ### Requirement: The runs of different roadmaps share one pool
 Each run's number SHALL cap only that run's changes. The hold for the load SHALL apply to every run. A
