@@ -370,7 +370,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   first; a test that pins the archive's boarding in a fixture with a run file is a row of D-15 edited
   in this commit. Map: `guard.mjs` and `deliver-check.mjs` already link `delivery-train.test.mjs`.
   Check: `node scripts/test-suite.mjs --test-name-pattern="^(train AC-22 |delivery-train |conductor AC-22 (train-merge|live-check|live setting))"` passes.
-- [ ] 2.16 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-2,
+- [x] 2.16 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-2,
   AC-4, AC-5, AC-7, AC-8, AC-9, AC-11, AC-14 to AC-22 (their code).
 
 - [x] 2.17 The tick's hook module, add-only part of 3.1 (D-4): `plugins/openspec/hooks/tick-gate.mjs`
