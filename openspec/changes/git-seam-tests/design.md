@@ -332,12 +332,19 @@ runner for `useGit` (D-1) that keeps repositories in memory:
   configured identity takes the login and `login@host` as git does. The table grows in phase 3 only by
   a form a converted test needs, with a test of it (D-11); phase 3's batch 1 and batch 2 added the
   forms past the first tip's (each named in its batch's first commit, with its F-1 case).
+- **Identity and version-dependent text** (added after PR 204's first CI run). The fake reads the identity keys
+  (`user.*`, `author.*`, `committer.*`) from the system file, the global files and the repository's config, in
+  git's order, with `GIT_CONFIG_SYSTEM`, `GIT_CONFIG_GLOBAL` and `GIT_CONFIG_NOSYSTEM`; it does not read `include`
+  or `includeIf`. `gitRepo()` sets `user.name` and `user.email` in each test repository's own config, so no test
+  depends on the machine's identity. Where a form's text moves between git versions (`worktree list` padding, the
+  `origin/HEAD` pointer a `fetch` writes from git 2.48 on), F-1 compares on what every version prints and a case of
+  its own pins the fake's choice.
 - **Refusals.** Any other subcommand (`stash`, `bisect`, `tag`, `clean` among them), flag (among them
   `switch --orphan`, `merge --allow-unrelated-histories`, `clone --depth`) or form; a merge with a
   path one side deleted and the other changed, a cherry-pick or rebase with a path changed on both
   sides, and a merge of a binary file both sides changed; a `GIT_*` environment variable outside
-  `GIT_AUTHOR_*`, `GIT_COMMITTER_*`, `GIT_CONFIG_GLOBAL`, `GIT_CONFIG_SYSTEM`, `GIT_OPTIONAL_LOCKS`,
-  `GIT_EDITOR` and `GIT_TERMINAL_PROMPT`; a folder that holds a `.git` the fake did not make. A folder
+  `GIT_AUTHOR_*`, `GIT_COMMITTER_*`, `GIT_CONFIG_GLOBAL`, `GIT_CONFIG_SYSTEM`, `GIT_CONFIG_NOSYSTEM`,
+  `GIT_OPTIONAL_LOCKS`, `GIT_EDITOR` and `GIT_TERMINAL_PROMPT`; a folder that holds a `.git` the fake did not make. A folder
   with no `.git` up its path is no refusal: it answers status 128 and `fatal: not a git repository`,
   as git does, and so do unrelated histories without the flag (`refusing to merge unrelated
   histories`). Batch 1 changed two earlier refusals into answers: a folder with no repository (F-5)
