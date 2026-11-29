@@ -1,4 +1,4 @@
-// An in-memory git for the suite (ADR [git-seam-tests], D-5 and D-6): a runner for `useGit` that keeps repositories in
+// An in-memory git for the suite (ADR 0041, D-5 and D-6): a runner for `useGit` that keeps repositories in
 // memory and answers only the forms of its table. Objects are real git objects (blob, tree and commit ids are the ones
 // git makes), refs, HEAD, the index, config, remotes and worktrees are kept per repository, and the working files are
 // the folder's own. Any other subcommand, flag or form is refused with status 129 and recorded; the file's hook fails
