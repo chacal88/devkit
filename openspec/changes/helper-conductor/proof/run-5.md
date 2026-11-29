@@ -24,3 +24,5 @@ Load: `uptime` was 2.3 to 4.6 (14 cores) at each step; the lines are in the outp
 
 Reading note on the first case: the third gate's start 9 s after the slot freed is the wait loop's
 sleep, not a defect in the cap; the cap itself (never three at once) held in every ledger snapshot.
+
+Addendum, round 2 (2026-11-29, `run-1.md`): the task now exists in the app (created by the script-call session), but the scratch project has no test command, so no tick's drive ran a gate through `test-run`; the "briefed stage agent's transcript runs its gate through `test-run`" line stays NOT proven.
