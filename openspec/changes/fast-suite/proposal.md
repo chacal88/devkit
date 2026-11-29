@@ -6,7 +6,8 @@ Change: `fast-suite` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech
 `origin/main` at `6f03a57c` (train 21); the branch was opened on it (`224471fc`) and has merged
 nothing yet. `openspec/changes/` also holds `test-map-hub-links`, merged by train 21; it is
 archived on `origin/main`, which phase 3 merges first. Revised on 2026-11-28 for coordinator
-decisions 6 and 7 (`requirements.md`), and again for decision 8 (phase 3 only: the direct tier).
+decisions 6 and 7 (`requirements.md`), again for decision 8 (phase 3 only: the direct tier), and
+for decision 9 (AC-8 restated as measured after the classes of task 3.3).
 
 ## Why
 
@@ -38,6 +39,13 @@ a change on `change-loop.mjs` selected 41 of 68 suite files and took 1047.2 s be
 so no narrowing of the map brings that near 2 minutes; the phase gates need a narrower selection
 (coordinator decision 8).
 
+The classes of task 3.3 (`proof/hub-classes.txt`) confirmed it: with the rule of D-8 applied, the
+six hub keys keep 40 (`change-loop.mjs`), 53 (`deliver-check.mjs`), 52 (`guard.mjs`),
+38 (`flow-check.mjs`), 4 (`train-loop.mjs`) and 29 (`conduct-check.mjs`) of the 70 suite files.
+**Four of the six still select more than half the suite.** The narrowed map is kept as the
+classes give it, AC-8 is restated as measured, and the direct tier, not the map, is what brings the
+phase gate down (coordinator decision 9).
+
 ## What Changes
 
 - **The `unit-tests` stage runs the declared command** (AC-1). The stage's description and gate in
@@ -66,7 +74,9 @@ so no narrowing of the map brings that near 2 minutes; the phase gates need a na
   `scripts/test-map.json`, the keys of `change-loop.mjs`, `deliver-check.mjs`, `guard.mjs`,
   `flow-check.mjs`, `train-loop.mjs` and `conduct-check.mjs` keep only the test files that import
   or run the script. A test file that reaches the script only through another product module is
-  dropped, and the train's whole-suite run is the backstop for it.
+  dropped, and the train's whole-suite run is the backstop for it. The keys keep 40, 53, 52, 38, 4
+  and 29 of the 70 suite files (`proof/hub-classes.txt`): four of the six still select more than
+  half the suite, and the direct tier below is what shortens a phase gate (coordinator decision 9).
 - **Test files also run the scanners** (AC-8, coordinator decision 6). `scripts/test-map.json`
   gains a `scanners` key (`guard.test.mjs`, `test-suite.test.mjs`, `test-tmp.test.mjs`, the three
   suite tests that read every test file and fixtures module under `plugins/`), and a new rule S8 of
@@ -132,7 +142,7 @@ slug kept), and AC-8 gains the parts decisions 6, 7 and 8 add to it.
 - AC-5 `slow-files-split`: each of the nine files above is measured in the whole run after the repository template (task 2.5), with no other suite running; a file still above 3 minutes there is split at its section headings into parts sized at most 2 minutes by that run, with no test renamed and none lost; the final whole run states the seconds of each file or part as measured, and a part still above 3 minutes is named with its time rather than split again.
 - AC-6 `leftover-items-closed`: for `test-private-tmpdir` and `own-files-by-content`, the change's `tasks.md` names what the code lacked and builds it, or states that the item was already done; the roadmap lines are ticked accordingly in the same pull request.
 - AC-7 `docs-state-the-rule`: `CLAUDE.md`, `CONTRIBUTING.md` and `docs/openspec-flow.md` state the new gate rule and the measured figures, and a new ADR amends ADR 0026 and ADR 0036.
-- AC-8 `map-narrowed`: `scripts/test-map.json` links each hook script under `plugins/openspec/hooks/` only to the test files that exercise it (by what the test files import or run), so a change on `change-loop.mjs`, `deliver-check.mjs`, `guard.mjs`, `flow-check.mjs`, `train-loop.mjs` or `conduct-check.mjs` no longer selects most of the suite; the selection for each of those six scripts is printed in `evidence.md` before and after, and the train's whole-suite run stays the backstop for what the map misses. This builds on `test-map-hub-links` (which narrows the hub-module links for `deliver-check.mjs`) and starts after it is archived. Coordinator decisions 6 and 7 add to it: (a) a new or changed `*.test.mjs` or `*-fixtures.mjs` under `plugins/` also selects the scanners that read every test file (`test-tmp.test.mjs`, `test-suite.test.mjs`, which scans the files the same way, and `guard.test.mjs`); (b) a change to `openspec/roadmap.md` or `openspec/config.yaml` selects the tests that read those live files (among them `jira-entry AC-10` of `change-loop-remote-state.test.mjs`); (c) every file under `plugins/core/agents/` is covered by a map entry, so none selects the whole suite. Each is shown by a selection probe in the before and after proofs. Coordinator decision 8 adds: (d) the map gains a `direct` key that names, for each hook script under `plugins/openspec/hooks/` with tests of its own (the six above among them), only the test files written for that script (by name prefix and by subject, not every importer), each within its `files` list; the derivation is committed in `proof/direct-entries.txt`, and the direct selection of each of the six scripts is printed in the after proof.
+- AC-8 `map-narrowed`: `scripts/test-map.json` links each hook script under `plugins/openspec/hooks/` only to the test files that exercise it (by what the test files import or run), so a change on `change-loop.mjs`, `deliver-check.mjs`, `guard.mjs`, `flow-check.mjs`, `train-loop.mjs` or `conduct-check.mjs` selects only the test files the classes of `design.md` D-8 keep; restated as measured (coordinator decision 9): with the classes, those six scripts keep 40 (`change-loop.mjs`), 53 (`deliver-check.mjs`), 52 (`guard.mjs`), 38 (`flow-check.mjs`), 4 (`train-loop.mjs`) and 29 (`conduct-check.mjs`) of the 70 suite files (`proof/hub-classes.txt`), so four of the six still select more than half the suite, and the direct tier of (d) below, not the narrowed map, is what brings a phase gate down; the selection for each of those six scripts is printed in `evidence.md` before and after, and the train's whole-suite run stays the backstop for what the map misses. This builds on `test-map-hub-links` (which narrows the hub-module links for `deliver-check.mjs`) and starts after it is archived. Coordinator decisions 6 and 7 add to it: (a) a new or changed `*.test.mjs` or `*-fixtures.mjs` under `plugins/` also selects the scanners that read every test file (`test-tmp.test.mjs`, `test-suite.test.mjs`, which scans the files the same way, and `guard.test.mjs`); (b) a change to `openspec/roadmap.md` or `openspec/config.yaml` selects the tests that read those live files (among them `jira-entry AC-10` of `change-loop-remote-state.test.mjs`); (c) every file under `plugins/core/agents/` is covered by a map entry, so none selects the whole suite. Each is shown by a selection probe in the before and after proofs. Coordinator decision 8 adds: (d) the map gains a `direct` key that names, for each hook script under `plugins/openspec/hooks/` with tests of its own (the six above among them), only the test files written for that script (by name prefix and by subject, not every importer), each within its `files` list; the derivation is committed in `proof/direct-entries.txt`, and the direct selection of each of the six scripts is printed in the after proof.
 
 "The nine files" of AC-5 are the nine of `requirements.md`'s first assumption. The 3 minutes are
 read from the per-file summary of the whole runs (`design.md` D-1). AC-4's search for fixed waits (task 1.7) is committed as
@@ -184,8 +194,10 @@ The D-numbers are the decisions of `design.md`.
   `openspec/config.yaml` (the ADR list, and the `Gates:` line of D-16), `openspec/roadmap.md` (two ticks) and the headers of
   ADR 0025, ADR 0026 and ADR 0036 (D-7); the Consequences and Review trigger of
   `docs/adr/fast-suite.md`, which state that the 5-minute figure is not reached and the cap's cost
-  on an idle machine (coordinator decision 7), and its decision 5, the direct tier (coordinator
-decision 8), which the adr-author writes.
+  on an idle machine (coordinator decision 7), its decision 5, the direct tier (coordinator
+  decision 8), and the sentences that state the hub keys' measured counts and that four of the six
+  still select more than half the suite (coordinator decision 9, `design.md` D-7), which the
+  adr-author writes.
 - Packs released (`release.md`): `devkit-openspec` minor (the staleness rule and the stage text),
   `devkit-core` patch, `devkit-compozy` patch.
 - Dependencies: `test-map-hub-links` archived before phase 3 (task 3.1 checks it after merging
@@ -196,7 +208,7 @@ decision 8), which the adr-author writes.
 Decisions cited: ADR 0022 (decision 7), ADR 0025 (decisions 1 to 4), ADR 0026 (decisions 1, 4 and
 5), ADR 0034 (decision 3), ADR 0036 (decisions 1 to 6), and the two records of `decisions.md`:
 `ADR [fast-suite]` (decision 5 the direct tier, amending ADR 0036 decision 4) and
-`ADR [fast-suite-own-files-by-content]`; coordinator decisions 1 to 8 of `requirements.md`. D-13 lets the two live-file keys list slow tests, an exception to
+`ADR [fast-suite-own-files-by-content]`; coordinator decisions 1 to 9 of `requirements.md`. D-13 lets the two live-file keys list slow tests, an exception to
 `test-map-hub-links` D-3's rule for document keys. D-8 drops links that
 `test-map-hub-links` D-4 kept, the alternative that change rejected; AC-8 asks for it, and the
 owner sees it at the plan approval. The two tests that pin D-4's kept lists exactly

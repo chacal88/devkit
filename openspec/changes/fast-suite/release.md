@@ -23,7 +23,9 @@ marketplace: minor
   holds the next file while the load average is at or above the core count (`--concurrency=<n>`
   fixes the pool), the fake `gh` of the tests answers without a Node start, `gitRepo()` copies one
   repository template, the slowest test files are split, and the keys of the six hub scripts in
-  `scripts/test-map.json` list only the tests that import or run them. A change to a test file or a
+  `scripts/test-map.json` list only the tests that import or run them (four of the six still
+  list more than half the suite's files, so the direct tier below is what shortens a phase gate). A
+  change to a test file or a
   fixtures module also runs the map's new `scanners`, a change to `openspec/roadmap.md` or
   `openspec/config.yaml` runs every test that reads it, and every agent file maps to its readers.
   A phase gate runs `node scripts/test-suite.mjs --own-files --direct`, the direct tier: an own file

@@ -1,7 +1,6 @@
 # ADR [fast-suite]: The unit-tests stage runs the change's own tests, and the runner holds its pace to what the machine carries
 
-- Status: accepted
-- Accepted by: the owner, on 2026-11-28, in the approval of the plan of change fast-suite (openspec/changes/fast-suite/approval.md)
+- Status: proposed
 - Date: 2026-11-28
 - Change: fast-suite
 - Number: none; this record follows the release-note rule (ADR 0034
@@ -37,7 +36,11 @@ owner's machine (44 files, 3903 tests), and about an hour in practice, the nine 
 - The map selects most of the suite for a change on a hook script: a change on `change-loop.mjs`
   selects 24 of the 44 files, one on `deliver-check.mjs` 29, and one on `guard.mjs`, `flow-check.mjs`,
   `train-loop.mjs` or `conduct-check.mjs` 31 to 32 (`scripts/test-map.json`), so the selective mode
-  of ADR 0036 costs nearly the whole suite for the changes this repository makes most.
+  of ADR 0036 costs nearly the whole suite for the changes this repository makes most. With the
+  classes of AC-8 applied, the six hub keys still keep 40 (`change-loop.mjs`), 53
+  (`deliver-check.mjs`), 52 (`guard.mjs`), 38 (`flow-check.mjs`), 4 (`train-loop.mjs`) and 29
+  (`conduct-check.mjs`) of the 70 suite files (`proof/hub-classes.txt`); four of the six stay above
+  half.
 - The `unit-tests` stage of the `devkit` script still says "the whole suite" (its description and
   its gate in `plugins/openspec/schemas/devkit/schema.yaml`, and step 2 of
   `plugins/core/agents/test-runner.md`). The stage runs only where a project declares
@@ -96,7 +99,11 @@ fall before starting more files.
    after the probe of `proof/gate-pair.txt`: a change on `change-loop.mjs` selected 41 of the 68
    suite files and took 1047.2 s, one on `deliver-check.mjs` 53 files and 1314.5 s, and since 23 of
    the 24 change-loop tests read `change-loop.mjs`, narrowing the map alone cannot bring a hook
-   script's gate near 120 s.
+   script's gate near 120 s. The measured result bears this out: with the classes of AC-8 applied,
+   the six hub keys still keep 40 (`change-loop.mjs`), 53 (`deliver-check.mjs`), 52 (`guard.mjs`),
+   38 (`flow-check.mjs`), 4 (`train-loop.mjs`) and 29 (`conduct-check.mjs`) of the 70 suite files
+   (`proof/hub-classes.txt`), so the direct tier, not the narrowed map, is what brings the phase gate
+   down.
 
 ## Consequences
 
@@ -145,6 +152,11 @@ fall before starting more files.
 - Negative: if the direct tier for `change-loop.mjs` still measures above 300 s, this decision does not
   reach its aim (Accepted: the coordinator's decision 8 has the conducting session stop and report the
   figures to the coordinator before going on).
+- Negative: the full `--own-files` selection (at the evidence gate and after a merge of the base)
+  still runs more than half the suite for four of the six hub scripts: 40 of the 70 suite files for
+  `change-loop.mjs`, 53 for `deliver-check.mjs`, 52 for `guard.mjs` and 38 for `flow-check.mjs`
+  (`proof/hub-classes.txt`) (Accepted: the phase gates run the direct tier, and the evidence gate's
+  time is measured beside it in `proof/gate-pair.txt`).
 - Neutral: the stated figures depend on the owner's machine; the CI runner's speed is out of scope.
 
 ### Review trigger
@@ -165,5 +177,5 @@ direct tier of a hook script measures above 300 s, or above 120 s beside another
 | Only lower the fixed default concurrency | Simplest | A fixed number is wrong both on an idle machine and under another gate; the owner asked for a wait (question 3) | low |
 | Wait on load without a cap | Uses an idle machine fully | A burst of starts before the load reading rises overloads the machine again | low |
 | A global lock so only one suite runs per machine | No contention | A second gate waits for the whole first one, against AC-3's 2 minutes beside another gate | low |
-| Only narrow the map, with one selection for every gate | One selection to keep | 23 of the 24 change-loop tests read `change-loop.mjs`, so a correct map still selects most of them and a hook script's gate stays far above 120 s (`proof/gate-pair.txt`) | low |
+| Only narrow the map, with one selection for every gate | One selection to keep | 23 of the 24 change-loop tests read `change-loop.mjs`, so a correct map still selects most of them and a hook script's gate stays far above 120 s (`proof/gate-pair.txt`); with the classes of AC-8 applied, the six hub keys still keep 40 (`change-loop.mjs`), 53 (`deliver-check.mjs`), 52 (`guard.mjs`), 38 (`flow-check.mjs`), 4 (`train-loop.mjs`) and 29 (`conduct-check.mjs`) of the 70 suite files, four of the six above half (`proof/hub-classes.txt`) | low |
 | Raise the per-file bound and only parallelise more | No test moves | The largest file bounds the suite's time; with 16-minute files the suite cannot end below 16 minutes | low |

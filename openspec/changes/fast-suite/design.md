@@ -13,6 +13,9 @@ D-9 and D-10 are revised, D-12 and D-13 are new, and the risks, the file list an
 Revised again on 2026-11-28 for coordinator decision 8, phase 3 only (phase 1 and tasks 2.1 to 2.7
 are done, 2.8 is running): D-14 (the direct tier), D-15 (the direct entries) and D-16 (where the
 gates run) are new; D-9, D-10 and D-13's task numbers, the risks, the file list and the effort follow.
+Revised on 2026-11-28 for coordinator decision 9, after task 3.3: D-8's exit check records the six
+hub counts as measured and no longer stops on more than half; D-7 lists the record's sentences the
+adr-author changes; D-10, the risks and "Open Questions" follow. No task is added or renumbered.
 
 ## Context
 
@@ -87,6 +90,12 @@ See `proposal.md`, "Why". The facts the approach rests on, read on the base:
   293.3 s (`change-loop-compozy`), 253.1 s (`change-loop-declared`), 220.7 s
   (`change-loop-remote-state`) and 177.2 s (`change-loop-remote`), and `deliver-check-cli` 222.6 s:
   a gate cannot end before its longest file.
+- **The classes of task 3.3** (`proof/hub-classes.txt`, coordinator decision 9). With D-8's rule,
+  the six hub keys keep 40 (`change-loop.mjs`, of 42 today), 53 (`deliver-check.mjs`, of 53),
+  52 (`guard.mjs`, of 55), 38 (`flow-check.mjs`, of 55), 4 (`train-loop.mjs`, of 55) and
+  29 (`conduct-check.mjs`, of 56) of the 70 suite files: four of the six still select more than
+  half the suite. The narrowing is applied as the classes give it, and the direct tier (D-14) is
+  what brings a phase gate down.
 
 ## Goals / Non-Goals
 
@@ -406,6 +415,21 @@ projection and are superseded.
   files against 453 s at 14), the cap staying at three quarters of the cores and `--concurrency=<n>`
   overriding it; the trigger "the whole suite measured alone exceeds 5 minutes" becomes "exceeds the
   minutes the documents state". The record's decisions are not edited.
+- **`docs/adr/fast-suite.md`, the hub counts** (coordinator decision 9; the adr-author's edit
+  after this plan revision, not a task, decisions included as the coordinator asks): (1) the
+  Context bullet "The map selects most of the suite for a change on a hook script" gains a closing
+  sentence that the classes of the plan (by what a test file imports or runs) still keep 40, 53,
+  52, 38, 4 and 29 of the 70 suite files for `change-loop.mjs`, `deliver-check.mjs`, `guard.mjs`,
+  `flow-check.mjs`, `train-loop.mjs` and `conduct-check.mjs` (`proof/hub-classes.txt`), four of
+  the six above half; (2) decision 5's last sentence, "narrowing the map alone cannot bring a hook
+  script's gate near 120 s", gains that measured result and that the direct tier, not the narrowed
+  map, is what brings the phase gate down; (3) a new Negative bullet in the Consequences: the full
+  `--own-files` selection, at the evidence gate and after a merge of the base, still runs more than
+  half the suite for four of the six hub scripts (Accepted: the coordinator's decision 9; the phase
+  gates run the direct tier, and the evidence gate's time is measured beside it in
+  `proof/gate-pair.txt`); (4) the Alternatives row "Only narrow the map, with one selection for
+  every gate" cites the same counts in its Cons. The record states no "no longer selects most of
+  the suite" after the edit.
 - **Records.** Add `- Amended by ADR [fast-suite] (fast-suite.md)` to the headers of
   `docs/adr/0026-the-devkit-test-suite-runs-by-file-in-parallel.md` (after its `- Amended by ADR
   0036` line) and `docs/adr/0036-a-change-runs-only-the-tests-its-files-map-to.md` (after its
@@ -453,9 +477,14 @@ for it ("by what the test files import or run"), and the train's whole-suite run
 only the hand-written map, and the classes are a rule for writing it by hand.
 
 **The exit check.** After the edit, a change whose only own file is each H in turn is selected with
-`selectTests`. "Most of the suite" is more than half the suite files at that head. When any H still
-selects more than half, phase 3 stops before its gate and the conductor reports the six counts to
-the coordinator: the class rule is not widened to reach the count.
+`selectTests` (task 3.11), and the six counts are recorded as measured, each out of the suite files
+at that head. There is no stop on a count above half the suite (coordinator decision 9): the
+classes of task 3.3 already gave 40 (`change-loop.mjs`), 53 (`deliver-check.mjs`), 52
+(`guard.mjs`), 38 (`flow-check.mjs`), 4 (`train-loop.mjs`) and 29 (`conduct-check.mjs`) of 70, four
+of the six above half, and the direct tier (D-14, D-15) is what brings a phase gate down. The check
+is that each count equals its hub's kept rows of `proof/hub-classes.txt`, as 3.4 wrote them; a count that differs is a map that does not
+follow the classes, and it stops phase 3 before its gate with the six counts reported to the
+coordinator. The class rule is not widened or narrowed to move a count.
 
 `CONTRIBUTING.md:44`'s sentence on hub keys becomes: "the keys of `change-loop.mjs`,
 `deliver-check.mjs`, `guard.mjs`, `flow-check.mjs`, `train-loop.mjs` and `conduct-check.mjs` list
@@ -589,7 +618,10 @@ All under `openspec/changes/fast-suite/proof/`, each with the command and the sh
   coordinator.
 - `before-selection.txt` (3.2) and `after-selection.txt` (3.11): the six hub selections and the
   four probes of D-13, and in `after-selection.txt` six more sections, the direct tier of each of
-  the six hubs (D-15); `evidence.md`'s AC-8 row cites both files rather than copying them.
+  the six hubs (D-15); `evidence.md`'s AC-8 row cites both files rather than copying them, and
+  states plainly, from `after-selection.txt`'s opening lines, the six hub counts out of the suite
+  files, that four of the six still select more than half the suite, and that the direct tier is
+  what brings the phase gate down (coordinator decision 9).
 - `direct-entries.txt` (3.8): D-15's derivation, one row per test file of
   `plugins/openspec/hooks/`.
 - `live-readers.txt` and `agent-readers.txt` (3.6): D-13's greps and their rows.
@@ -1009,6 +1041,11 @@ the loop reads it; the rule applies to plans written after this change lands.
   whole run of task 2.5 runs every caller, and a red file there sends the conductor back to 2.4.
 - [AC-3 cannot be met by the map] → confirmed by task 2.7 (1047.2 s); coordinator decision 8 adds
   the direct tier (D-14) for the phase gates, and AC-3 is measured on it.
+- [The narrowed hub keys still select most of the suite] (confirmed by task 3.3: 40, 53, 52, 38, 4
+  and 29 of 70, four of six above half) → accepted by coordinator decision 9: the counts are recorded
+  as measured (task 3.11), the proposal, the evidence and the record say so plainly, the phase gates
+  run the direct tier, and the full selection's cost is the evidence-gate pair of tasks 3.9 and
+  3.13, reported beside AC-3's figure.
 - [The direct tier still misses 120 s] → `change-loop.mjs`'s direct entry holds four files that took
   177 to 293 s in the whole run after L2 (`change-loop-compozy`, `change-loop-declared`,
   `change-loop-remote-state`, `change-loop-remote`, "Context"), none of the nine of AC-5, so the
@@ -1151,7 +1188,8 @@ the likely figure); decision 8 adds about 9.5 h to phase 3.
 **Risks.** As in "Risks / Trade-offs", with probability × impact: the suite above 5 minutes
 (HIGH × MEDIUM, known and accepted by decision 7); L2 saving little (HIGH × LOW); the template
 changing what a test sees (LOW × MEDIUM); AC-3 not met by the map (HIGH × HIGH, confirmed, answered by
-decision 8); the direct tier above 120 s (HIGH × MEDIUM) or above 300 s (MEDIUM × HIGH, the stop
+decision 8); the hub keys still above half the suite (HIGH × MEDIUM, confirmed by task 3.3, accepted
+by decision 9); the direct tier above 120 s (HIGH × MEDIUM) or above 300 s (MEDIUM × HIGH, the stop
 rule); a break the direct tier misses (MEDIUM × LOW); a stale direct entry (MEDIUM × LOW); future
 plans keeping the old gate (LOW × LOW); the full selection run twice at the end (HIGH × LOW,
 accepted); S8 and the live keys
@@ -1189,13 +1227,15 @@ run (MEDIUM × LOW); `FLIP_CAP` still running out (LOW × MEDIUM); a `load-sensi
 **Dependencies.** ADR 0036 decisions 1 to 6 (the map, selection, CI, train), delivered by
 `selective-tests-by-map-2`; `test-map-hub-links` (archived on `origin/main` as
 `2026-11-28-test-map-hub-links`; task 3.1 checks it after the merge); the two records of
-`decisions.md`; coordinator decisions 6, 7 and 8; `ADR [fast-suite]` decision 5 (the direct tier),
+`decisions.md`; coordinator decisions 6 to 9; `ADR [fast-suite]` decision 5 (the direct tier),
 which the adr-author writes in `docs/adr/fast-suite.md`.
 
 ## Open Questions
 
 None that changes the specs or the approach. The stop points (task 2.7 for AC-3, done; task 3.8 for
-a direct entry a merge makes a choice of; task 3.11 for the exit checks of D-8 and D-13; tasks 3.9
+a direct entry a merge makes a choice of; task 3.11 for a hub count that differs from the classes
+(D-8; a count above half the suite is recorded, coordinator decision 9) and for the checks of D-13
+and D-15; tasks 3.9
 and 3.13 for a direct tier above 300 s, coordinator decision 8) report measures to the coordinator;
 they decide nothing in advance. No whole-suite task stops on 300 s (coordinator decision 7). Task 1.7
 reported its `load-sensitive` W4 rows the same way.

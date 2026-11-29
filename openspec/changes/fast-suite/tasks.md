@@ -19,7 +19,9 @@ phase 3 are re-planned, AC-2 and AC-5 are restated as measured (`proposal.md`), 
 coordinator decision 8, phase 3 only: tasks 3.7 to 3.10 are new, the old 3.7 is now 3.11, the old
 3.8 to 3.11 are now 3.12 to 3.15, and 3.13 runs two pairs. This file's own gates (1.8, 2.9, 3.15) keep the
 full `--own-files`, as approved; the direct tier is for plans written after the change lands
-(D-16).
+(D-16). Revised on 2026-11-28 for coordinator decision 9, after task 3.3: AC-8 is restated as
+measured (`proposal.md`), task 3.11 records the six hub counts and no longer stops on more than
+half, and no task is added or renumbered; 3.4 applies the classes, then 3.7 to 3.9 the direct tier.
 
 The records are `docs/adr/fast-suite.md` and `docs/adr/fast-suite-own-files-by-content.md`, cited
 `ADR [fast-suite]` and `ADR [fast-suite-own-files-by-content]`. No task numbers them, renames them,
@@ -341,8 +343,13 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
 - [ ] 3.11 Conductor: the selections after and the exit checks (D-8, D-10, D-13, D-15). Commit
   `openspec/changes/fast-suite/proof/after-selection.txt` in the form of `before-selection.txt`, plus
   one section per hub of D-8 for the direct tier (`selectTests` with `tier: 'direct'` for a branch
-  whose only own file is that hub). Check: each of the six hub counts is at most half the suite's
-  files; each direct section selects exactly the hub's entry of `proof/direct-entries.txt`; the new
+  whose only own file is that hub). The file opens with the six hub counts out of the suite's
+  files and states plainly that four of the six still select more than half the suite (40, 53, 52,
+  38, 4 and 29 of 70 at task 3.3's head) and that the direct tier, not the narrowed map, is what
+  brings the phase gate down; the `evidence.md` row of AC-8 the verifier writes from it states the
+  same (coordinator decision 9). Check: each of the six hub counts equals its hub's kept rows of
+  `proof/hub-classes.txt` and is recorded as measured, with no stop on a count above half the
+  suite (D-8); each direct section selects exactly the hub's entry of `proof/direct-entries.txt`; the new
   test file selects itself and the three scanners; `openspec/roadmap.md` selects
   `change-loop-remote-state.test.mjs`; `openspec/config.yaml` selects every live reader of
   `proof/live-readers.txt`; the agent probe selects the folder key's list, not the whole suite. When
