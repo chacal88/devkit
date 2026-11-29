@@ -7,7 +7,7 @@
 - Amended by ADR 0016 (0016-stage-roles-write-their-own-files.md)
 - Amended by ADR 0018 (0018-the-delivery-model-is-chosen-per-project.md)
 - Amended by ADR 0021 (0021-a-roadmap-run-opens-every-change-at-its-start.md)
-- Amended by ADR [helper-conductor] (helper-conductor.md)
+- Amended by ADR 0040 (0040-helper-conductor.md)
 - Date: 2026-11-19
 - Change: orchestrator-replan
 - Supersedes: ADR 0001 (0001-coordination-without-a-harness.md) and ADR 0007 (0007-one-change-on-request.md)

@@ -2280,11 +2280,12 @@ test('multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph an
   assert.match(namedRead('plugins', 'openspec', 'README.md'), /`\/devkit roadmap \[<name>\] \[round <k>\] \[<n>\]` runs a roadmap's ready changes/);
 });
 
-// Invariant: the config's ADRs line ends with the multi-roadmaps entry inside its closing parenthesis. Layer: config text. Suite: guard.
-test('multi-roadmaps D-14 config: the ADRs line ends with the multi-roadmaps entry', () => {
+// Invariant: the config's ADRs line carries the multi-roadmaps entry (0039, with its amends) and ends with the helper-conductor entry (0040, superseding 0021). Layer: config text. Suite: guard.
+// class E (helper-conductor, ADR 0040 numbered at the merge of origin/main)
+test('multi-roadmaps D-14 config: the ADRs line carries the multi-roadmaps entry, and ends with the helper-conductor entry', () => {
   const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
-  // The ADR carries the placeholder on the branch and a number after the train renumbers it.
-  assert.match(line, /; ADR (\[multi-roadmaps\]|\d{4}) several named roadmaps, each run on its own bookkeeping file and all runs sharing one pool, amends 0003, 0010 and 0013\)$/, line.slice(-200));
+  assert.match(line, /; ADR 0039 several named roadmaps, each run on its own bookkeeping file and all runs sharing one pool, amends 0003, 0010 and 0013; /, line.slice(-400));
+  assert.match(line, /; ADR 0040 a roadmap run conducted by one scheduled task of the project, [^;]*supersedes 0021[^;]*\)$/, line.slice(-400));
 });
 
 // ---------------------------------------------------------------- a tick never asks (helper-conductor D-10, AC-6)

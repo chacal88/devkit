@@ -5,12 +5,13 @@ Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · Base
 `6f03a57` (the branch was opened on it), with `origin/multi-roadmaps` (its phases 1 to 6) merged at
 `89bb20fd` and again at `2118f295`, `origin/main` merged at `4bf1ba8` before phase 4, and `origin/multi-roadmaps` (its review round 1, carrying
 `origin/main`) merged again after phase 5, splitting `stage-models`, `change-loop`, `delivery-train` and
-`roadmap-loop-upfront` test files · PRD / tech spec: n/a (`proposal.md`, `design.md`, `requirements.md` at attempt 8,
+`roadmap-loop-upfront` test files, then `origin/main` at `9534776` (train 29, `multi-roadmaps` landed with
+ADR 0039; this record numbered 0040) · PRD / tech spec: n/a (`proposal.md`, `design.md`, `requirements.md` at attempt 8,
 `decisions.md`, `release.md`, the phase 1 proof under `proof/`). This is the revision phase 1's
 decision point asked for (`proof/decision.md`), brought in line with that merge: one run file and lock
 per roadmap, one scheduled task per project (design D-2 to D-8), and field fact 13 (D-25, task 2.15).
 
-"The record" is `docs/adr/helper-conductor.md`, cited `ADR [helper-conductor]` everywhere outside
+"The record" is `docs/adr/0040-helper-conductor.md`, cited `ADR 0040` everywhere outside
 test and fixture files; no task numbers it, renames it, bumps a version, writes a `CHANGELOG.md`
 line or moves a CI pin line: the delivery writes them at the merge (`release.md`, ADR 0034). No test
 or fixture cites the record (they are outside the citation rewrite).
@@ -594,7 +595,7 @@ the same commit edit this file's header (its base line) and any task the merge s
   paragraph are rewritten without the change sessions (design D-12, D-14); the tests
   `stage-models AC-1 the flow document …` and `stage-models AC-10 … the two model rows` assert it, and
   the `next --start-anyway`, places-taken, push and held-end changes of 5.1 are the same commit's.
-- [x] 5.6 The records (D-16): ADR 0021's status line, the `- Amended by ADR [helper-conductor]` lines
+- [x] 5.6 The records (D-16): ADR 0021's status line, the `- Amended by ADR 0040` lines
   of ADR 0004, 0006, 0008, 0010, 0011, 0013, 0014, 0017, 0020,
   0022, 0023 and 0026, after the pin rule's grep; the class E test "upfront ADR 0021: the documents follow";
   the class K tests of ADR 0022 and ADR 0026 (`guard.test.mjs` "setup AC-2 records",

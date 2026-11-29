@@ -6,8 +6,9 @@ Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD 
 This revision follows phase 1's decision point, "stop and revise" (`proof/decision.md`), and folds in
 probe 2's result (`proof/p2-result.md`). Base: `origin/main` at `6f03a57`; the branch merged
 `origin/multi-roadmaps` (its phases 1 to 6) at `89bb20fd`, and attempt 7 brings the plan in line with
-it (a run file and lock per roadmap, one scheduled task per project) and with field fact 13. "The record" is `docs/adr/helper-conductor.md`, cited `ADR
-[helper-conductor]`, numbered by the delivery at the merge (ADR 0034 decision 3).
+it (a run file and lock per roadmap, one scheduled task per project) and with field fact 13. "The record" is `docs/adr/0040-helper-conductor.md`, cited `ADR
+0040`: numbered at the merge of `origin/main` after `multi-roadmaps` landed with 0039 (the next free
+number on the base, ADR 0034 decision 3).
 
 ## Why
 
@@ -93,7 +94,7 @@ placing a change on another machine in a conducted run; a new entry skill for th
 - AC-9 `task-ends-blocked`: after `/devkit roadmap stop` or the tick that finds the roadmap done, the run records the end and the tick hook blocks every later firing of the task before the model; the conductor says once, in the one owner list, that the owner deletes the task with one click in the app (the host refuses an unattended delete, pause or run: `proof/p0-delete.md`).
 - AC-10 `sessions-removed`: the tickets, the `devkit-session` skill (`plugins/openspec/skills/devkit-session/`), its entry guard in `plugins/openspec/hooks/guard.mjs`, the `session-start` action, the `--change-sessions` flag, the verbs `session-next`/`session-wait` and the session cron are gone; a grep of `plugins/` for `devkit-start:`, `ticket-unknown` and `devkit-roadmap-check:` finds nothing.
 - AC-11 `places-cap`: no more than the run's places helpers are in flight at once on one machine.
-- AC-12 `adr-recorded`: a new ADR (proposed, `docs/adr/helper-conductor.md`) supersedes ADR 0021 and amends ADRs 0004, 0006, 0008, 0010, 0011, 0013, 0014, 0017, 0020, 0022, 0023 and 0026 as its Amends list names; `openspec/config.yaml` and both `schema.yaml` carry the amended grill rule.
+- AC-12 `adr-recorded`: a new ADR (proposed, `docs/adr/0040-helper-conductor.md`) supersedes ADR 0021 and amends ADRs 0004, 0006, 0008, 0010, 0011, 0013, 0014, 0017, 0020, 0022, 0023 and 0026 as its Amends list names; `openspec/config.yaml` and both `schema.yaml` carry the amended grill rule.
 - AC-13 `compozy-untouched`: the CompozyOS roadmap verbs and `.compozy/` behave as before; their tests pass unchanged.
 - AC-14 `request-file-channel`: a helper that needs a decision writes a request file in the change's folder (the question, the facts, its recommendation); the conductor's answer is a file beside it; no decision travels by a session message.
 - AC-15 `periodic-check`: the scheduled task fires every 5 minutes; a non-empty tick reads each change's state, answers pending request files it may answer, restarts a change whose helper died (stale claim) and resumes one that stopped with work left.
@@ -140,7 +141,7 @@ passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
   2, all run); the blocked tick and the note with the real hook, headless (task 3.6, done); the
   scheduled firing's cost, the note in a task's session, the hook's payload form, the cron, the
   notification tool and two runs at once (task 6.1).
-- Decisions cited: `ADR [helper-conductor]` (13 decisions; Amends 0004, 0006, 0008 decision 1 for a
+- Decisions cited: `ADR 0040` (13 decisions; Amends 0004, 0006, 0008 decision 1 for a
   roadmap run's review round, 0010, 0011, 0013, 0014, 0017, 0020, 0022, 0023, 0026; supersedes 0021),
   revised by the adr-author with this revision; ADR 0032, 0034, 0036. Settled by probe 2 (D-1): the
   prompt form S-B with no entry skill, the envelope, background hand-offs, the review round's

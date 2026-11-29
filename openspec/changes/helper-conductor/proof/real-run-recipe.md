@@ -1,7 +1,7 @@
 # Real run recipe: tasks 6.1 to 6.5, on the owner's Mac
 
 Written by the conducting session on `avel` for the coordinator, who runs it on the Mac (scheduled
-tasks run only there). Branch `helper-conductor`: packs `devkit-openspec` 0.53.0 and `devkit-core`
+tasks run only there). Branch `helper-conductor`: packs `devkit-openspec` 0.54.0 and `devkit-core`
 0.18.6 as built on it. Results go to the files named below under
 `openspec/changes/helper-conductor/proof/`; push them to the branch (or send them) and the
 conducting session checks them, ticks 6.1 to 6.5 and writes `decision.md`.
@@ -56,7 +56,7 @@ claude plugin disable devkit-core@devkit --scope project
 
 Pack settings: language `pt-BR`, load limit `80`, machines `[]` (changed at 6.4), test gates `2`,
 test concurrency `4`. Check: `claude plugin list` in the folder shows `devkit-openspec@devkit-hc`
-0.53.0 enabled and `devkit-openspec@devkit` disabled.
+0.54.0 enabled and `devkit-openspec@devkit` disabled.
 
 The raw payload logger (it prints nothing, so the plugin's own `tick-gate.mjs` still decides) and the
 local settings, written with `$HOME` expanded:

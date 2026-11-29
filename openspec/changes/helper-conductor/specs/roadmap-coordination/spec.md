@@ -560,7 +560,7 @@ and the row's words, alike in the state command, a helper's action and the board
 **Migration**: "A place is held only by a change that loads the machine" holds every roadmap run; a change open on another machine fills no place, as "A line open on another machine is never opened again" says.
 
 ### Requirement: Each change of a roadmap run runs in a session of its own where the host can start sessions
-**Reason**: No change runs in a session of its own (`ADR [helper-conductor]`, decision 8); the host refuses a start on a turn nobody typed.
+**Reason**: No change runs in a session of its own (`ADR 0040`, decision 8); the host refuses a start on a turn nobody typed.
 **Migration**: A tick claims the change and drives it through a helper (`roadmap-conductor`).
 
 ### Requirement: A change session tells the coordinating session when its change is archived
@@ -584,7 +584,7 @@ and the row's words, alike in the state command, a helper's action and the board
 **Migration**: "Starts are held while the machine is loaded".
 
 ### Requirement: A change on another machine gets its session there
-**Reason**: The conductor never starts work on another machine over SSH (`ADR [helper-conductor]`, decision 10).
+**Reason**: The conductor never starts work on another machine over SSH (`ADR 0040`, decision 10).
 **Migration**: "A change claimed by another machine is driven here only from its pushed branch".
 
 ### Requirement: A freed place tells one waiting change to go on
