@@ -1,0 +1,14 @@
+moved compozy-driver-gaps -> compozy.md | ## Round 21b: the CompozyOS driver's dogfood
+moved coordination-panels -> panels.md | ## Round 23: the panels
+moved coordination-cleanup -> coordinator.md | ## Round 24: the cleanup
+moved own-files-scan-tests -> suite.md | ## Round 28t: follow-ups of state-listing-speed
+moved slow-files-split-2 -> suite.md | ## Round 29: a fast suite, named roadmaps, and a conductor that needs no session per change
+moved acceptance-ids-from-list-items -> suite.md | ## Round 29: a fast suite, named roadmaps, and a conductor that needs no session per change
+moved helper-conductor -> coordinator.md | ## Round 29: a fast suite, named roadmaps, and a conductor that needs no session per change
+moved train-renumber-links -> train.md | ## Round 29: a fast suite, named roadmaps, and a conductor that needs no session per change
+moved status-roadmap-of-open-change -> panels.md | ## Round 29: a fast suite, named roadmaps, and a conductor that needs no session per change
+moved test-map-named-roadmaps -> suite.md | ## Round 29: a fast suite, named roadmaps, and a conductor that needs no session per change
+moved roadmap-named-nits -> coordinator.md | ## Round 29: a fast suite, named roadmaps, and a conductor that needs no session per change
+moved archive-rewrite-links -> train.md | ## Round 29: a fast suite, named roadmaps, and a conductor that needs no session per change
+placement: ok
+[exit 0]

@@ -1,0 +1,31 @@
+Roadmaps in this project
+  default       72 of 74 done
+  compozy       0 of 1 done
+  coordinator   0 of 3 done
+  panels        0 of 2 done
+  suite         0 of 4 done
+  train         0 of 2 done
+
+Roadmap: 1 open of 1 · 1 in the queue · 68 archived
+
+Under way
+  split-roadmaps                  Demonstration
+In the queue
+  jira-entry-live                 ready, waits for a place
+Outside the roadmap (the roadmap does not touch them)
+  evidence-attempts-by-failure    ticked on the roadmap but not archived
+  own-files-by-content            ticked on the roadmap but not archived
+  release-pin-is-a-release-file   ticked on the roadmap but not archived
+  test-private-tmpdir             ticked on the roadmap but not archived
+  compozy-driver-gaps             not on the roadmap: next is the implementation
+  helper-conductor                not on the roadmap: next is the implementation
+
+split-roadmaps
+  Spend of split-roadmaps, in tokens:
+  Outside a stage: sonnet 53238, opus 336999
+  Stage Requirements (grill): opus 40831
+  Stage Proposal: opus 202515
+  Stage Implementation: sonnet 55339
+  Stage Demonstration: sonnet 23393
+  Total: 712315 tokens; no budget is set
+[exit 0]
