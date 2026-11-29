@@ -233,7 +233,7 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   transcript of an `alpha` session and of a default session (AC-11), timed (R-7). Save to
   `openspec/changes/multi-roadmaps/proof/real-run.txt`. Done when every case's output is in the file and
   matches the spec scenario it names.
-- [ ] 8.2 Conductor: one live host run. Probe the `claude -p` login with one short run; then, in a fresh
+- [x] 8.2 Conductor: one live host run. Probe the `claude -p` login with one short run; then, in a fresh
   scratch project set up for devkit, run `claude -p --plugin-dir <worktree>/plugins/core --plugin-dir
   <worktree>/plugins/openspec` with `/devkit roadmap alpha`, then with `/devkit status`; save both replies,
   the `devkit-roadmap: alpha 1` line found in the session's transcript and `ls` of the run folder to
@@ -245,5 +245,11 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
 
 - After the merge: propose, in the retro, a roadmap item for the train's tick resolution of named roadmap
   files (proposal, Non-goals; design R-4).
+- After the merge: propose, in the retro, a roadmap item for the status board to name the roadmap that
+  holds an open change (the live run of 8.2 listed `a1`, started by the `alpha` run, under "Outside the
+  roadmap"; `proof/live-session.txt`).
+- After the merge: propose, in the retro, a roadmap item to decide whether `roadmap-named.test.mjs` joins
+  the `direct` tier of `scripts/test-map.json` (ADR 0037 decision 5); the base's map pins that tier's
+  contents, so this change left it as the base has it.
 - Archive the change after the review bench and the delivery; the tick of `multi-roadmaps` lands in
   `openspec/roadmap.md`.
