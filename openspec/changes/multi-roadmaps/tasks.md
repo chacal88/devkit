@@ -74,9 +74,9 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   `proof/red-2.txt` fails only on the new cases and `node scripts/test-suite.mjs --own-files` refuses no
   map entry.
 - [x] 2.2 Implement D-1's exports in `plugins/openspec/hooks/guard.mjs`; done when 2.1's reader cases pass.
-- [x] 2.3 Implement D-2 in `parseRoadmap` (`guard.mjs:1517`) and `afterIdOf` in `roadmapReport`
-  (`guard.mjs:1544`); done when 2.1's parser cases pass and `guard.test.mjs:325-333,1104-1112` pass unchanged.
-- [x] 2.4 Implement D-5's reading in `roadmapRunOf` (`guard.mjs:1302`); done when 2.1's run-line cases
+- [x] 2.3 Implement D-2 in `parseRoadmap` (`guard.mjs:1754`) and `afterIdOf` in `roadmapReport`
+  (`guard.mjs:1792`); done when 2.1's parser cases pass and `guard.test.mjs:325-333,1104-1118` pass unchanged.
+- [x] 2.4 Implement D-5's reading in `roadmapRunOf` (`guard.mjs:1426`); done when 2.1's run-line cases
   and `roadmap-loop.test.mjs:1165-1199` pass unchanged.
 - [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-2, AC-8,
   AC-9, AC-11, AC-14 (reader and run-line parts).
@@ -99,11 +99,11 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   on the new cases.
 - [x] 3.2 Implement D-3 in `plugins/openspec/hooks/run-file.mjs` (`runFilePath`, `runLockPath`, `runFiles`,
   `runFileOfChange`), `readRun` and `emptyRun` untouched; done when 3.1's run-file cases pass.
-- [x] 3.3 Move `updateRun`'s lock to `runLockPath` (`roadmap-loop.mjs:687`) and switch the change-keyed
+- [x] 3.3 Move `updateRun`'s lock to `runLockPath` (`roadmap-loop.mjs:742-745`) and switch the change-keyed
   callers of `roadmap-loop.mjs` (`sessionNext`, `changeSessionStopDecision`, `entryDecision`, `replyCmd`,
   `waitCmd`, `sessionWaitCmd`) to `runFileOfChange`; done when 3.1's cases for them pass.
-- [x] 3.4 Switch `change-loop.mjs` `placeFacts` (`:1700`), `placeChange` (`:2575`) and `stateEntries`
-  (`:2093-2119`, with `afterIdOf`) and `status-line.mjs` `coordinates` (`:137-140`) as D-3 says; then run
+- [x] 3.4 Switch `change-loop.mjs` `placeFacts` (`:1717`), `placeChange` (`:2593`) and `stateEntries`
+  (`:2120-2151`, with `afterIdOf` at `:2147`) and `status-line.mjs` `coordinates` (`:137-140`) as D-3 says; then run
   `git grep -n "runFilePath(" -- 'plugins/**/*.mjs' ':!*.test.mjs'` and check that every caller is one D-3
   lists with the form D-3 gives it (the callers that take the run's roadmap are switched in phases 4 and 5). Done when 3.1
   passes and the grep shows no other caller.
@@ -143,8 +143,8 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
 - [x] 4.4 Implement D-5's printing in `decisionText` and D-6 in `nextCmd`, `recordFlags`, `checkCmd`,
   `holdCmd` and `checkPrompt`; done when 4.1's flag and prompt cases pass and the default `checkPrompt`
   tests pass unchanged.
-- [x] 4.5 Implement D-7 and D-8 in `collectRoadmap`, `classifyLines` (`afterIdOf` at `:173`), the
-  `waitsFor` of `:832`, `sessionFacts` (`:1100-1106`) and `decideRoadmap`'s events and `stuck` reply; done
+- [x] 4.5 Implement D-7 and D-8 in `collectRoadmap`, `classifyLines` (`afterIdOf` at `:203-206`), the
+  `waitsFor` of `:907-908`, `sessionFacts` (`:1177-1182`) and `decideRoadmap`'s events and `stuck` reply; done
   when 4.1's round and unresolved cases pass.
 - [x] 4.6 Implement D-9 in `collectRoadmap` (claims of every roadmap's ids, `otherOpen`) and
   `decideRoadmap`'s `counts`; done when 4.1's pool cases pass.
