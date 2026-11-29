@@ -113,7 +113,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   tests W-2 and W-3; the map links `git-fake.test.mjs` from `scripts/test-suite.mjs`. Check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/git-fake.test.mjs plugins/openspec/hooks/test-suite.test.mjs`
   passes.
-- [ ] 2.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green;
+- [x] 2.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green;
   AC-3 (the fake), AC-4 (the runner), AC-5, AC-6 (phase 2 part).
 
 ## 3. The conversions (phase 3, by the batches of D-8)
