@@ -1,4 +1,4 @@
-# ADR [multi-roadmaps]: A repository holds several named roadmaps, each run on its own bookkeeping file, all runs sharing one pool
+# ADR 0039: A repository holds several named roadmaps, each run on its own bookkeeping file, all runs sharing one pool
 
 - Status: accepted
 - Accepted by: the owner, on 2026-11-28, in the approval of the plan of change multi-roadmaps (openspec/changes/multi-roadmaps/approval.md)

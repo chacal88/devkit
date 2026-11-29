@@ -16,6 +16,6 @@ packs:
   on two roadmaps blocks the line with the reason. `/devkit status` lists every roadmap with its done and
   total counts before the board. The archive's `tick-roadmap` step ticks the line in the file that lists
   the change, and the archive and train file rules admit a named roadmap file. A repository without
-  `openspec/roadmaps/` behaves as before. Record: `ADR [multi-roadmaps]`.
+  `openspec/roadmaps/` behaves as before. Record: `ADR 0039`.
 - Repository: `openspec/config.yaml` lists the new record; `docs/openspec-flow.md` documents named
   roadmaps.

@@ -2,7 +2,7 @@
 # Tasks
 
 Change: `multi-roadmaps` · Date: 2026-11-28 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
-[design.md](design.md) (D-n below), [specs/](specs/), `ADR [multi-roadmaps]`. Plan base `0a0e1555`.
+[design.md](design.md) (D-n below), [specs/](specs/), `ADR 0039`. Plan base `0a0e1555`.
 
 Rules for every phase. Test first in phases 2 to 6: the phase's test task comes before its code tasks, its
 new tests fail on the code as the phase finds it (a test named as a guard of today's behaviour passes there
@@ -36,7 +36,7 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
 ## 1. Setup
 
 - [x] 1.1 Before this task the coordinating session commits the plan files (this folder and
-  `docs/adr/multi-roadmaps.md`). When `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing is
+  `docs/adr/0039-multi-roadmaps.md`). When `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing is
   merged; otherwise run `git merge --no-ff origin/main`, resolving nothing by hand (a conflict outside
   `openspec/` stops the phase for the owner). Then re-read the facts design.md's Context names: run
   `git grep -n "runFilePath(" -- 'plugins/**/*.mjs' ':!*.test.mjs'` and `git grep -n "readRoadmap(\|parseRoadmap(" -- 'plugins/**/*.mjs' ':!*.test.mjs'`
@@ -212,7 +212,7 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   and `plugins/openspec/README.md:31` as D-14 says, keeping every heading and paragraph opening a test finds;
   add a pin of the named-roadmap paragraph to `guard.test.mjs`. Done when `guard.test.mjs`,
   `roadmap-loop-followups.test.mjs` and `python3 scripts/check.py` pass.
-- [x] 7.3 Append `ADR [multi-roadmaps]`'s entry (D-14's text) before the closing `)` of the `ADRs:` line of
+- [x] 7.3 Append `ADR 0039`'s entry (D-14's text) before the closing `)` of the `ADRs:` line of
   `openspec/config.yaml`, after grepping the tests of design.md's table for that line; add a pin of the entry
   to `guard.test.mjs`. Done when `release-note.test.mjs` and every `ADRs:` test of the table pass.
 - [x] 7.4 Run `python3 scripts/gen-catalog.py` and commit `docs/catalog.md`; done when

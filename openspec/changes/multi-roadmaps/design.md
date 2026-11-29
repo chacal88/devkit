@@ -3,7 +3,7 @@
 
 Change: `multi-roadmaps` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a. Motivation:
 [proposal.md](proposal.md), "Why". Behaviour: the four deltas under [specs/](specs/). Record: `ADR
-[multi-roadmaps]` ([docs/adr/multi-roadmaps.md](../../../docs/adr/multi-roadmaps.md)). Plan base: `0a0e1555`
+0039` ([docs/adr/0039-multi-roadmaps.md](../../../docs/adr/0039-multi-roadmaps.md)). Plan base: `0a0e1555`
 on `origin/main` `6f03a57c`. Every line number below was read at that commit.
 
 ## Context
@@ -130,7 +130,7 @@ item field `afterRefs`; `guard.test.mjs:327` and `conduct-check.test.mjs:71` pin
   (`stateEntries` and the parallel `stateListing`) reads its ids through, takes the record of every run
   file; `status-line.mjs` `coordinates` is true when any of `runFiles`
   records the session.
-- Fields: unchanged; `readRun` and `emptyRun` are not touched (ADR 0021 decision 6, `ADR [multi-roadmaps]`
+- Fields: unchanged; `readRun` and `emptyRun` are not touched (ADR 0021 decision 6, `ADR 0039`
   decision 4). Alternative rejected: one file keyed by roadmap (the record's Alternatives).
 
 ### D-4 The command's words
@@ -170,7 +170,7 @@ name that fails `isRoadmapName` making the line no run line (`devkit-roadmap: st
 `devkit-roadmap: default 2`). It returns `{ command, stopping }` and adds `roadmap` and `round` only when
 the line names them, so `guard.test.mjs:2013`, `roadmap-loop-followups.test.mjs:2044` and
 `roadmap-loop.test.mjs:1168-1199` hold unchanged. The newest line still decides; a newer typed `/devkit
-roadmap` decides the session's one run (ADR 0013 decision 3 as `ADR [multi-roadmaps]` decision 6 amends it).
+roadmap` decides the session's one run (ADR 0013 decision 3 as `ADR 0039` decision 6 amends it).
 
 ### D-6 The commands that act on the coordinating run
 
@@ -283,7 +283,7 @@ board as today. Alternative rejected: a board per roadmap (proposal, Non-goals).
 - `docs/openspec-flow.md`: the roadmap section (`:358-380`) and the tables `P11` (`:589`), `P13` (`:591`), the
   file check (`:612`), the step table (`:661`); `plugins/openspec/README.md` (`:31`). Headings and paragraph
   openings that tests find stay (`roadmap-loop-followups.test.mjs:161-163,947-949`).
-- `openspec/config.yaml` `ADRs:` line: `; ADR [multi-roadmaps] several named roadmaps, each run on its own
+- `openspec/config.yaml` `ADRs:` line: `; ADR 0039 several named roadmaps, each run on its own
   bookkeeping file and all runs sharing one pool, amends 0003, 0010 and 0013` before the closing `)`. It holds
   no `;`, so `release-note.test.mjs:895` (`ADRS_LINE_TAIL`, later entries allowed) holds, and every test
   that finds an entry on the line (Test table) still finds it.
@@ -410,7 +410,7 @@ surfaces late in the real-run proof).
 
 - ADR 0013, ADR 0014, ADR 0020 and ADR 0021, delivered (`docs/adr/`), and the archived `roadmap-coordinator`
   (the item's `after:`).
-- `ADR [multi-roadmaps]` ([decisions.md](decisions.md)), approved with the plan.
+- `ADR 0039` ([decisions.md](decisions.md)), approved with the plan.
 - The sibling `test-map-hub-links`, merged on `main` in train 21 before the plan base (R-5); no order between
   the two changes is needed.
 
