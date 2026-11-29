@@ -35,6 +35,14 @@ export function git(root, ...args) {
   return execGit(['-C', root, ...args], { encoding: 'utf8', env: GIT_ENV, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 
+// The repository's own identity, so a commit a hook makes in it, with no identity in that hook's environment, does not
+// depend on the machine's global git config (a runner writes one, a developer's machine may not) in either mode.
+export const REPO_IDENTITY = { name: 'devkit test', email: 'test@devkit.invalid' };
+export function setIdentity(root) {
+  git(root, 'config', 'user.name', REPO_IDENTITY.name);
+  git(root, 'config', 'user.email', REPO_IDENTITY.email);
+}
+
 // The repository template (ADR [fast-suite], D-5 L2; ADR [git-seam-tests], D-6): the archive folder and the schemas, made
 // once per process at module level (a fixture shared by several tests is never made inside the first test that needs it).
 // No git call runs at import: the real `git init` of the template waits for the first `gitRepo()` made on real git, and a
@@ -53,8 +61,9 @@ export function gitRepo({ config = 'schema: devkit-lite\n', changes = {}, files 
     const templateGit = join(template, '.git');
     cpSync(template, root, { recursive: true, filter: (src) => src !== templateGit });
     git(root, 'init', '-q', '-b', branch);
+    setIdentity(root);
   } else {
-    if (!templateIsRepo) { git(template, 'init', '-q', '-b', 'main'); templateIsRepo = true; }
+    if (!templateIsRepo) { git(template, 'init', '-q', '-b', 'main'); setIdentity(template); templateIsRepo = true; }
     cpSync(template, root, { recursive: true });
     if (branch !== 'main') writeFileSync(join(root, '.git', 'HEAD'), `ref: refs/heads/${branch}\n`);
   }

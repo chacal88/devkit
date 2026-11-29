@@ -21,7 +21,7 @@ export const GIT_FAKE_FILE_NAME = 'devkit-git-fake';
 const RUNNER = Symbol.for('devkit.git-runner');
 const STATE_VARIABLE = 'DEVKIT_GIT_FAKE_STATE';
 const PRELOAD = join(dirname(fileURLToPath(import.meta.url)), 'git-fake-preload.mjs');
-const ALLOWED_GIT_ENV = /^(?:GIT_AUTHOR_[A-Z]+|GIT_COMMITTER_[A-Z]+|GIT_CONFIG_GLOBAL|GIT_CONFIG_SYSTEM|GIT_CEILING_DIRECTORIES|GIT_OPTIONAL_LOCKS|GIT_EDITOR|GIT_TERMINAL_PROMPT)$/;
+const ALLOWED_GIT_ENV = /^(?:GIT_AUTHOR_[A-Z]+|GIT_COMMITTER_[A-Z]+|GIT_CONFIG_GLOBAL|GIT_CONFIG_SYSTEM|GIT_CONFIG_NOSYSTEM|GIT_CEILING_DIRECTORIES|GIT_OPTIONAL_LOCKS|GIT_EDITOR|GIT_TERMINAL_PROMPT)$/;
 const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
 
 // ------------------------------------------------------------------------------------------------ errors
@@ -485,6 +485,7 @@ class Call {
     if (this.overrides.has(key)) return this.overrides.get(key);
     let found;
     for (const [name, value] of handle.common.config) if (name === key) found = value;
+    if (found === undefined && IDENTITY_KEY.test(key)) found = lastOf(configFileEntries(this.env), key);
     return found;
   }
 
@@ -495,8 +496,10 @@ class Call {
     // With no name or email given, git takes the login name and `<login>@<host>` when the host name has a domain.
     const login = userInfo().username;
     const hostName = hostname();
-    const name = this.env[`GIT_${upper}_NAME`] ?? this.config(handle, 'user.name') ?? (login || undefined);
-    const email = this.env[`GIT_${upper}_EMAIL`] ?? this.config(handle, 'user.email') ?? this.env.EMAIL ?? (login && hostName.includes('.') ? `${login}@${hostName}` : undefined);
+    // The order of git's ident.c: the variable of the role, the role's own key, `user.*`, then (the email only) `EMAIL`, then the login.
+    const name = this.env[`GIT_${upper}_NAME`] ?? this.config(handle, `${role}.name`) ?? this.config(handle, 'user.name') ?? (login || undefined);
+    const email = this.env[`GIT_${upper}_EMAIL`] ?? this.config(handle, `${role}.email`) ?? this.config(handle, 'user.email') ?? (this.env.EMAIL || undefined)
+      ?? (login && hostName.includes('.') ? `${login}@${hostName}` : undefined);
     if (name === undefined || name === '') {
       throw new GitFailure(128, `Author identity unknown\n\n*** Please tell me who you are.\n\nRun\n\n  git config --global user.email "you@example.com"\n  git config --global user.name "Your Name"\n\nto set your account's default identity.\nOmit --global to set the identity only in this repository.\n\nfatal: unable to auto-detect email address\n`);
     }
@@ -505,6 +508,69 @@ class Call {
     return { name, email, ...date };
   }
 }
+
+
+// ---------------------------------------------------------------- the config files of the machine (the identity keys only)
+
+// Git reads the system file, then the global files, then the repository's, the later one winning. The fake keeps the
+// repository's keys in memory and reads from the files only the keys that name who a commit is by: `user.*`, `author.*` and
+// `committer.*`. Not read: `include` and `includeIf` (a key they bring is missed), `GIT_CONFIG_COUNT` and the `-c` of a parent.
+// The system file is `GIT_CONFIG_SYSTEM`, none with `GIT_CONFIG_NOSYSTEM`, else `/etc/gitconfig` (a build of git may look
+// elsewhere); the global files are `GIT_CONFIG_GLOBAL` alone, else `$XDG_CONFIG_HOME/git/config` (`$HOME/.config` when unset)
+// then `$HOME/.gitconfig`.
+const IDENTITY_KEY = /^(user|author|committer)\.(name|email)$/;
+const truthy = (value) => /^(1|true|yes|on)$/i.test(value ?? '');
+const lastOf = (entries, key) => entries.findLast(([name]) => name === key)?.[1];
+
+function configFiles(env) {
+  const files = [];
+  if (!truthy(env.GIT_CONFIG_NOSYSTEM)) files.push(env.GIT_CONFIG_SYSTEM ?? '/etc/gitconfig');
+  if (env.GIT_CONFIG_GLOBAL !== undefined) files.push(env.GIT_CONFIG_GLOBAL);
+  else {
+    const xdg = env.XDG_CONFIG_HOME || (env.HOME ? join(env.HOME, '.config') : null);
+    if (xdg) files.push(join(xdg, 'git', 'config'));
+    if (env.HOME) files.push(join(env.HOME, '.gitconfig'));
+  }
+  return files;
+}
+
+// One file's `[section]` and `[section "sub"]` headers and `key = value` lines (quotes, `\"`, `\\`, `#` and `;` comments)
+// as [`section.key`, value] pairs, only for the identity keys. A file that is missing or not a file reads as empty.
+function parseConfigFile(file) {
+  let text;
+  try {
+    text = readFileSync(file, 'utf8');
+  } catch {
+    return [];
+  }
+  const entries = [];
+  let section = null;
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    const head = /^\[\s*([A-Za-z0-9.-]+)(?:\s+"(?:[^"\\]|\\.)*")?\s*\]/.exec(line);
+    if (head) {
+      section = /\s/.test(line.slice(0, line.indexOf(']'))) ? null : head[1].toLowerCase();
+      continue;
+    }
+    const pair = /^([A-Za-z][A-Za-z0-9-]*)\s*(?:=\s*(.*))?$/.exec(line);
+    if (!pair || section === null) continue;
+    const key = `${section}.${pair[1].toLowerCase()}`;
+    if (!IDENTITY_KEY.test(key)) continue;
+    let value = '';
+    let quoted = false;
+    for (let at = 0; at < (pair[2] ?? '').length; at += 1) {
+      const ch = pair[2][at];
+      if (ch === '\\' && at + 1 < pair[2].length) value += pair[2][++at];
+      else if (ch === '"') quoted = !quoted;
+      else if (!quoted && (ch === '#' || ch === ';')) break;
+      else value += ch;
+    }
+    entries.push([key, quoted ? value : value.trim()]);
+  }
+  return entries;
+}
+
+const configFileEntries = (env) => configFiles(env).flatMap(parseConfigFile);
 
 
 // ------------------------------------------------------------------------------------------------ the model's helpers

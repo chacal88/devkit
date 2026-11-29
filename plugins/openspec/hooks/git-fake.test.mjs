@@ -91,7 +91,10 @@ function world() {
       const mine = exec('fake', args, options);
       const label = `git ${args.join(' ')}`;
       assert.equal(mine.status, real.status, `${label}: status\nreal stderr: ${real.stderr}\nfake stderr: ${mine.stderr}`);
-      assert.equal(mine.stdout, real.stdout, `${label}: stdout`);
+      // `same` is applied to both standard outputs before they are compared: a form whose text moves between git versions
+      // compares on what every version agrees on, and a case of its own pins the fake's choice.
+      const same = options.same ?? ((text) => text);
+      assert.equal(same(mine.stdout), same(real.stdout), `${label}: stdout`);
       if (options.stderr === true) assert.equal(mine.stderr, real.stderr, `${label}: stderr`);
       return real;
     },
@@ -642,6 +645,71 @@ test('git-seam-tests F-1 config: -c values are read as git reads them, for the i
   w.git(['-c', 'user.name=Other', '-C', '$R', 'config', 'user.name']);
 });
 
+// The identity of a commit comes from the environment and from the config files git reads, in git's order: the system file
+// (`GIT_CONFIG_SYSTEM`, or none with `GIT_CONFIG_NOSYSTEM`), then the global files (`GIT_CONFIG_GLOBAL` alone, or
+// `$XDG_CONFIG_HOME/git/config` and `$HOME/.gitconfig`), then the repository's. A machine that holds its identity in a global
+// file (the CI runner does) must give the fake the same author git gives.
+const NO_IDENT_ENV = { GIT_AUTHOR_NAME: undefined, GIT_AUTHOR_EMAIL: undefined, GIT_COMMITTER_NAME: undefined, GIT_COMMITTER_EMAIL: undefined, EMAIL: undefined };
+function identityFolder(files) {
+  const dir = realpathSync(tmpFolder('devkit-gitfake-ident-'));
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true });
+    writeFileSync(join(dir, name), text);
+  }
+  return dir;
+}
+const commitAs = (w, extra, message) => {
+  w.tick();
+  const done = w.git(['-C', '$R', 'commit', '-q', '--allow-empty', '-m', message], { extra: { ...NO_IDENT_ENV, ...extra }, stderr: false });
+  if (done.status === 0) w.git(['-C', '$R', 'cat-file', '-p', 'HEAD']);
+  return done.status;
+};
+
+test('git-seam-tests F-1 identity: GIT_CONFIG_GLOBAL, $HOME/.gitconfig and the XDG file give the author git gives', () => {
+  const w = world();
+  init(w);
+  const home = identityFolder({
+    '.gitconfig': '[user]\n\temail = home@example.com\n# a comment\n[core]\n\teditor = true\n',
+    'xdg/git/config': '[user]\n\tname = "Xdg Name"\n\temail = xdg@example.com ; trailing comment\n',
+    'both/.gitconfig': '[User]\n\tName = Home Name\n\tEmail = home-both@example.com\n',
+  });
+  const none = { GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
+  assert.equal(commitAs(w, { ...none, GIT_CONFIG_GLOBAL: join(home, '.gitconfig'), GIT_AUTHOR_NAME: 'Env Name', GIT_COMMITTER_NAME: 'Env Name' }, 'one global file'), 0);
+  assert.equal(commitAs(w, { ...none, GIT_CONFIG_GLOBAL: undefined, HOME: home, XDG_CONFIG_HOME: join(home, 'xdg') }, 'home beside xdg'), 0);
+  assert.equal(commitAs(w, { ...none, GIT_CONFIG_GLOBAL: undefined, HOME: join(home, 'both'), XDG_CONFIG_HOME: undefined }, 'home alone, section and key names in capitals'), 0);
+  assert.equal(commitAs(w, { ...none, GIT_CONFIG_GLOBAL: join(home, 'xdg/git/config'), HOME: home }, 'global file given, home ignored'), 0);
+  w.git(['-C', '$R', 'config', 'user.email', 'repo@example.com']);
+  assert.equal(commitAs(w, { ...none, GIT_CONFIG_GLOBAL: join(home, 'xdg/git/config') }, 'the repository beats the global file'), 0);
+});
+
+test('git-seam-tests F-1 identity: the system file, GIT_CONFIG_NOSYSTEM, author.* and committer.* keys and EMAIL answer as git does', () => {
+  const w = world();
+  init(w);
+  const home = identityFolder({
+    'system': '[user]\n\tname = Sys Name\n\temail = sys@example.com\n',
+    'roles': '[user]\n\tname = User Name\n\temail = user@example.com\n[author]\n\tname = Author Name\n[committer]\n\temail = committer-cfg@example.com\n',
+    'name-only': '[user]\n\tname = Only Name\n',
+  });
+  const none = { GIT_CONFIG_GLOBAL: '/dev/null' };
+  assert.equal(commitAs(w, { ...none, GIT_CONFIG_SYSTEM: join(home, 'system') }, 'the system file'), 0);
+  // With the system file left out, the email falls to EMAIL (the system file's `user.email` would have beaten it).
+  assert.equal(commitAs(w, { GIT_CONFIG_GLOBAL: join(home, 'name-only'), GIT_CONFIG_SYSTEM: join(home, 'system'), EMAIL: 'mail@example.com' }, 'a system email beats EMAIL'), 0);
+  assert.equal(commitAs(w, { GIT_CONFIG_GLOBAL: join(home, 'name-only'), GIT_CONFIG_SYSTEM: join(home, 'system'), GIT_CONFIG_NOSYSTEM: '1', EMAIL: 'mail@example.com' }, 'nosystem wins over a given system file'), 0);
+  assert.equal(commitAs(w, { GIT_CONFIG_GLOBAL: join(home, 'roles'), GIT_CONFIG_SYSTEM: '/dev/null' }, 'author and committer keys beat user keys'), 0);
+  assert.equal(commitAs(w, { GIT_CONFIG_GLOBAL: join(home, 'roles'), GIT_CONFIG_SYSTEM: '/dev/null', GIT_AUTHOR_NAME: 'Env Author' }, 'the environment beats author.name'), 0);
+  assert.equal(commitAs(w, { GIT_CONFIG_GLOBAL: join(home, 'name-only'), GIT_CONFIG_SYSTEM: '/dev/null', EMAIL: 'mail@example.com' }, 'EMAIL fills a missing email'), 0);
+  assert.equal(commitAs(w, { GIT_CONFIG_GLOBAL: join(home, 'roles'), GIT_CONFIG_SYSTEM: '/dev/null', EMAIL: 'mail@example.com' }, 'EMAIL loses to user.email'), 0);
+  w.git(['-C', '$R', 'config', 'user.email']);
+  w.git(['-C', '$R', 'config', 'author.name'], { extra: { GIT_CONFIG_GLOBAL: join(home, 'roles'), GIT_CONFIG_SYSTEM: '/dev/null' } });
+});
+
+test('git-seam-tests F-1 identity: a commit with no name or email anywhere fails as git fails or both give the same status', () => {
+  const w = world();
+  init(w);
+  const home = identityFolder({ '.keep': '' });
+  w.git(['-C', '$R', 'commit', '-q', '--allow-empty', '-m', 'no identity'], { extra: { ...NO_IDENT_ENV, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', HOME: home, XDG_CONFIG_HOME: undefined }, stderr: false });
+});
+
 // ---------------------------------------------------------------- F-1 families: worktrees
 
 test('git-seam-tests F-1 worktree: add, list, remove and prune answer as git does', () => {
@@ -654,7 +722,10 @@ test('git-seam-tests F-1 worktree: add, list, remove and prune answer as git doe
   w.git(['-C', '$R', 'worktree', 'add', '-q', '-b', 'wt1', '$R/_wt1']);
   w.git(['-C', '$R', 'worktree', 'add', '-q', '--detach', '$R/_wt2', 'main']);
   w.git(['-C', '$R', 'worktree', 'list', '--porcelain']);
-  w.git(['-C', '$R', 'worktree', 'list']);
+  // The padding between the path column and the next moves between git versions (one space after the longest path in one
+  // runner's git, two in this fake and in git 2.50), and no hook reads this form (they read `--porcelain`): the columns
+  // compare with each run of spaces as one, and the fake's own padding is pinned in the case below.
+  w.git(['-C', '$R', 'worktree', 'list'], { same: (text) => text.replace(/ +/g, ' ') });
   w.git(['-C', '$R/_wt1', 'branch', '--show-current']);
   w.git(['-C', '$R/_wt1', 'rev-parse', '--show-toplevel']);
   w.git(['-C', '$R/_wt1', 'rev-parse', '--git-dir']);
@@ -723,8 +794,11 @@ test('git-seam-tests F-1 refs: branch --all, branch -m and checkout -B answer as
   w.git(['-C', '$R', 'push', '-q', 'origin', 'main']);
   w.git(['-C', '$R', 'fetch', '-q', 'origin']);
   w.git(['-C', '$R', 'branch', 'side']);
-  w.git(['-C', '$R', 'branch', '--list', '--all']);
-  w.git(['-C', '$R', 'branch', '-a']);
+  // `fetch` writes `refs/remotes/origin/HEAD` from git 2.48 on (the fake does, as D-5 says), and an older git does not: these
+  // two compare on the lines every version prints, and the case below pins that the fake lists the pointer.
+  const withoutPointer = (text) => text.split('\n').filter((line) => !/\/HEAD -> /.test(line)).join('\n');
+  w.git(['-C', '$R', 'branch', '--list', '--all'], { same: withoutPointer });
+  w.git(['-C', '$R', 'branch', '-a'], { same: withoutPointer });
   w.git(['-C', '$R', 'branch', '-m', 'side', 'renamed']);
   w.git(['-C', '$R', 'branch', '--list']);
   w.git(['-C', '$R', 'branch', '-m', 'main', 'trunk']);
@@ -735,6 +809,20 @@ test('git-seam-tests F-1 refs: branch --all, branch -m and checkout -B answer as
   w.git(['-C', '$R', 'branch', '--show-current']);
   w.git(['-C', '$R', 'remote']);
   w.git(['-C', '$R', 'remote', '-v']);
+});
+
+test('git-seam-tests F-1 fake choices: worktree list pads two spaces and a fetch lists the pointer origin/HEAD (git 2.48 and later)', () => {
+  const w = world();
+  w.folder('origin');
+  twoCommits(w);
+  w.git(['init', '-q', '--bare', '$origin']);
+  w.git(['-C', '$R', 'remote', 'add', 'origin', '$origin']);
+  w.git(['-C', '$R', 'push', '-q', 'origin', 'main']);
+  w.git(['-C', '$R', 'fetch', '-q', 'origin']);
+  assert.equal(w.fakeOnly(['-C', '$R', 'branch', '--list', '--all']).stdout, '* main\n  remotes/origin/HEAD -> origin/main\n  remotes/origin/main\n');
+  w.git(['-C', '$R', 'worktree', 'add', '-q', '-b', 'wt1', '$R/_wt1']);
+  const lines = w.fakeOnly(['-C', '$R', 'worktree', 'list']).stdout.split('\n').filter(Boolean);
+  assert.deepEqual(lines.map((line) => /^\S+( +)/.exec(line)[1].length), [7, 2]);
 });
 
 test('git-seam-tests F-1 reads: status with --porcelain=v1 and a pathspec, and diff of the working folder against a revision with --binary', () => {
