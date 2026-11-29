@@ -821,6 +821,55 @@ test('coordinator-loop-fixes AC-9 T69 the implementer, the ship-change rows, the
   }
 });
 
+// ---------------------------------------------------------------- helper-conductor D-37 (c): the planner's tasks instruction
+// Invariant: the `tasks` instruction of every script that writes tasks tells the planner that a check passes on the uncommitted working
+// tree and that a gate is exactly `Gate:` then its command in backticks; the `devkit-lite` one also says a small item is one phase.
+// Layer: the four schema files (both scripts, plugin and repository copies). Suite: change-loop-declared.
+const ONE_PHASE = 'A small item is one phase: use as few phases as the work needs, since every phase is a separate agent run, and split only where one part must be green before the next can start.';
+const WORKING_TREE = 'The implementer never commits, so every task\'s check passes on the uncommitted working tree: no check reads a commit or a range ending at HEAD (origin/<base>...HEAD, HEAD~1); compare with git diff origin/<base> and git status instead.';
+const GATE_FORM = 'A gate task\'s description starts with exactly Gate: and then its command in backticks; any other first word makes it an ordinary task.';
+
+test('helper-conductor D-37 the four schemas\' tasks instruction: checks on the uncommitted tree, the exact Gate: form, and the lite one phase', () => {
+  for (const script of ['devkit', 'devkit-lite']) {
+    for (const base of ['plugins/openspec/schemas', 'openspec/schemas']) {
+      const f = `${base}/${script}/schema.yaml`;
+      const text = oneLine(readFileSync(join(REPO_ROOT, f), 'utf8'));
+      assert.ok(text.includes(WORKING_TREE), `${f}: the working-tree sentence`);
+      assert.ok(text.includes(GATE_FORM), `${f}: the Gate: form sentence`);
+      if (script === 'devkit-lite') assert.ok(text.includes(ONE_PHASE), `${f}: the one-phase sentence`);
+    }
+  }
+});
+
+// ---------------------------------------------------------------- helper-conductor D-37 (b): a re-hand whose open task reads a commit
+// Invariant: an implement re-hand that changed nothing, whose only open task reads a commit the implementer cannot make, hands the
+// commit when product files are uncommitted (change-coordination, "The loop does not repeat a stage that made no progress").
+// Layer: `next --after` of the change loop as a process-level call on a `devkit-lite` git fixture. Suite: change-loop-declared.
+
+test('helper-conductor D-37 next --after on a phase whose one open task reads origin/main...HEAD, with an untracked product file, hands the commit', () => {
+  const t = roundRepo({ roadmap: roadmapText('[ ] feat'), config: 'schema: devkit-lite\nship:\n  devkit-lite: pr\n' });
+  const wt = t.addWt('feat');
+  const c0 = git(wt, 'rev-parse', 'HEAD');
+  const dir = (f) => `openspec/changes/feat/${f}`;
+  put(wt, {
+    [dir('.openspec.yaml')]: 'schema: devkit-lite\n',
+    [dir('requirements.md')]: `${stageHead('requirements', c0)}# Requirements\n`,
+    [dir('proposal.md')]: `${stageHead('proposal', c0)}# Proposal\n\n## Why\n\nx\n\n## Acceptance criteria\n\n- AC-1: a thing\n`,
+    [dir('specs/s/spec.md')]: `${stageHead('specs', c0)}# Spec\n`,
+    [dir('tasks.md')]: `${stageHead('tasks', c0)}# Tasks\n\n## 1. First\n- [x] 1.1 code\n- [ ] 1.2 Check that \`git diff origin/main...HEAD --name-only\` lists src/a.ts\n`,
+  });
+  commitAll(wt, 'plan');
+  put(wt, { 'src/a.ts': 'code\n' });
+  const call = (extra) => CL.main(['next', '--change', 'feat', '--lang', 'en', ...extra], { cwd: t.main, env: cleanEnv, gh: t.ghFor(wt) });
+  const first = jsonOf(call([]).stdout.split('\n').filter((l) => !/^devkit-(run|end): /.test(l)).join('\n'));
+  assert.deepEqual([first.kind, first.step], ['agent', 'implement'], JSON.stringify(first));
+  const again = call(['--after', first.progressKey]);
+  const action = jsonOf(again.stdout.split('\n').filter((l) => !/^devkit-(run|end): /.test(l)).join('\n'));
+  assert.deepEqual([action.kind, action.agent, action.stage, action.step], ['agent', 'devkit-core:commit-and-pr', 'delivery', 'commit'], again.stdout);
+  assert.deepEqual(action.detail.paths, ['src/a.ts']);
+  assert.deepEqual(action.detail.tasks, ['1.2']);
+});
+
 // ---------------------------------------------------------------- AC-17, AC-18: the delivered change found and walked after the merge (D-20, D-21)
 // Invariant: `next` on a change delivered by its merged pull request reaches the retro, for a change whose id starts with
 // `archive-` seen from the default branch, and for a change whose own branch was advanced into the base. Layer: the loop CLI on a

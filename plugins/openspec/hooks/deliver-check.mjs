@@ -630,7 +630,7 @@ export function fencedLines(text) {
   }
 }
 
-// The checkbox lines of tasks.md outside fenced blocks: { phase, id, done, isGate, command, isConductor }. A gate
+// The checkbox lines of tasks.md outside fenced blocks: { phase, id, done, isGate, command, isConductor, text }. A gate
 // task's description (the text after its id) starts with "Gate:"; its command is the first backticked text after it.
 // A task whose description starts with "Conductor:" is the conducting session's (coordinator-loop-fixes D-6).
 export function parseTasks(text) {
@@ -645,7 +645,7 @@ export function parseTasks(text) {
     if (!m) continue;
     const description = m[3];
     const isGate = description.startsWith('Gate:');
-    tasks.push({ phase, id: m[2], done: m[1] !== ' ', isGate, command: isGate ? (description.match(/^Gate:[^`]*`([^`]+)`/)?.[1] ?? null) : null, isConductor: description.startsWith('Conductor:') });
+    tasks.push({ phase, id: m[2], done: m[1] !== ' ', isGate, command: isGate ? (description.match(/^Gate:[^`]*`([^`]+)`/)?.[1] ?? null) : null, isConductor: description.startsWith('Conductor:'), text: description });
   }
   return tasks;
 }

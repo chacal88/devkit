@@ -1418,12 +1418,12 @@ test('conductor AC-22 helper-next: every agent action carries the cap sentence w
   const action = jsonOf(helperNext(root).stdout);
   assert.equal(action.kind, 'agent');
   assert.ok(action.brief.endsWith(`\n\n${capSentence('a', { concurrency: 5 })}`), action.brief);
-  assert.match(action.brief, /--kind gate -- <command>, a whole-suite run with --kind suite, and give the test runner at most 5 files at once \(--concurrency=5\)\.$/);
+  assert.match(action.brief, /--kind gate -- <command>, a whole-suite run with --kind suite, and give the test runner at most 5 files at once \(--concurrency=5\)\. Give the command as one quoted argument to run it under sh -c \(a pipe, && or a redirection\), or as separate words to run that program with no shell\.$/);
   const lone = nextAction(root, 'a', { env: cleanEnvLoop, lang: 'en', gh: OFFLINE_GH });
   assert.equal(lone.kind, 'agent');
   assert.doesNotMatch(lone.brief, /test-run|capped by its devkit roadmap run/);
   patchFile(root, 'default', (run) => ({ ...run, capacity: null, claims: { a: freshClaim('T1') } }));
-  assert.match(jsonOf(helperNext(root).stdout).brief, /at most 4 files at once \(--concurrency=4\)\.$/, 'no capacity reads as the defaults');
+  assert.match(jsonOf(helperNext(root).stdout).brief, /at most 4 files at once \(--concurrency=4\)\. Give the command as one quoted argument to run it under sh -c \(a pipe, && or a redirection\), or as separate words to run that program with no shell\.$/, 'no capacity reads as the defaults');
 });
 
 test('conductor AC-22 places: a change at its review waiting on GitHub with no claim holds a place, and a helper at a grill holds none', () => {

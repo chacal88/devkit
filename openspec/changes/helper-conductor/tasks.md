@@ -954,7 +954,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop.test.mjs --test-name-pattern="^roadmap-loop status: a (named roadmap|change no roadmap lists)" --concurrency=2`
   passes, and `grep -cE "^test\('conductor AC-(7|10) board: " plugins/openspec/hooks/roadmap-named.test.mjs`
   prints `4`.
-- [ ] 7.17 `test-run` keeps an inline command's words (D-37 (a), the Mac's defect 11): D-37's 7.17 rows
+- [x] 7.17 `test-run` keeps an inline command's words (D-37 (a), the Mac's defect 11): D-37's 7.17 rows
   first, test first (the new several-words test and the empty-first-word case seen red, the
   one-string test seen passing). In `testRunCmd` (`roadmap-loop.mjs`), one argument after `--` runs
   under `sh -c` as today; two or more run as `spawn(args[0], args.slice(1))` with no shell, the same
@@ -979,7 +979,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs --test-name-pattern="^conductor (AC-22 (helper-next: every agent action|skill: the settings list)|skill tick: the tick part)" --concurrency=2`
   passes, and `grep -c "as separate words to run that program with no shell" plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/skills/devkit/SKILL.md`
   prints `1` for each file.
-- [ ] 7.18 A re-hand that changed nothing, read by its open tasks (D-37 (b), the Mac's defects 14 and 13):
+- [x] 7.18 A re-hand that changed nothing, read by its open tasks (D-37 (b), the Mac's defects 14 and 13):
   D-37's 7.18 rows first, test first (each red row seen red, each row that pins what passes seen
   passing). `parseTasks` (`deliver-check.mjs`) gains the field `text`; `change-loop.mjs` exports the
   pure `needsCommit(text)` with D-37's regex; `nextAction` reads `facts.handed` (the row's phase's
@@ -1003,7 +1003,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   passes, and
   `node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-items.test.mjs plugins/openspec/hooks/deliver-check-records.test.mjs --test-name-pattern="parseTasks|Conductor" --concurrency=2`
   passes.
-- [ ] 7.19 The planner's tasks instruction (D-37 (c), the Mac's defect 13): D-37's 7.19 row first, seen
+- [x] 7.19 The planner's tasks instruction (D-37 (c), the Mac's defect 13): D-37's 7.19 row first, seen
   red. The `tasks` instruction of `plugins/openspec/schemas/devkit-lite/schema.yaml` and
   `openspec/schemas/devkit-lite/schema.yaml` gains D-37's one-phase sentence, and all four
   `schema.yaml` files (both scripts, both copies) gain its working-tree and `Gate:` sentences, word

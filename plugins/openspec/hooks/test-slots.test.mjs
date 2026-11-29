@@ -223,12 +223,30 @@ async function until(check, what) {
 
 test('capacity AC-22 test-run: no run file, or no task in any run file, runs the command at once with no slot', async () => {
   for (const world of [clone({ task: undefined }), clone({ task: null })]) {
-    const { done } = testRun(world, ['--change', 'a', '--kind', 'gate', '--', 'echo', 'ran', '>', join(world.out, 'ran')]);
+    const { done } = testRun(world, ['--change', 'a', '--kind', 'gate', '--', `echo ran > ${join(world.out, 'ran')}`]);
     const r = await done;
     assert.equal(r.code, 0, r.stderr);
     assert.equal(readFileSync(join(world.out, 'ran'), 'utf8'), 'ran\n');
     assert.equal(existsSync(join(world.state, 'test-slots.json')), false, 'no ledger was made');
   }
+});
+
+test('capacity AC-22 test-run: a command given as several words runs as that program with no shell, each word whole', async () => {
+  const world = clone({ task: undefined });
+  const out = join(world.out, 'words');
+  const r = await testRun(world, ['--change', 'a', '--kind', 'gate', '--', 'sh', '-c', `printf "%s\\n" a > ${out}`]).done;
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(readFileSync(out, 'utf8'), 'a\n');
+  const five = await testRun(world, ['--change', 'a', '--kind', 'gate', '--', process.execPath, '-e', 'process.exit(5)']).done;
+  assert.equal(five.code, 5, five.stderr);
+});
+
+test('capacity AC-22 test-run: one argument after -- runs under sh -c, its pipe and redirection kept', async () => {
+  const world = clone({ task: undefined });
+  const out = join(world.out, 'one');
+  const r = await testRun(world, ['--change', 'a', '--kind', 'gate', '--', `printf "%s\\n" a | grep a > ${out}`]).done;
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(readFileSync(out, 'utf8'), 'a\n');
 });
 
 test('capacity AC-22 test-run: with a task it takes its slot, the child sees the files cap, and the exit code is the child\'s', async () => {
@@ -281,7 +299,7 @@ test('capacity AC-22 test-run: SIGTERM frees the slot and ends the child, and th
 
 test('capacity AC-22 test-run: no -- or an empty command exits 3 with nothing taken, and so does a missing kind', async () => {
   const world = clone();
-  for (const args of [['--change', 'a', '--kind', 'gate'], ['--change', 'a', '--kind', 'gate', '--'], ['--change', 'a', '--kind', 'other', '--', 'true'], ['--kind', 'gate', '--', 'true'], ['--train', '--change', 'a', '--kind', 'suite', '--', 'true']]) {
+  for (const args of [['--change', 'a', '--kind', 'gate'], ['--change', 'a', '--kind', 'gate', '--'], ['--change', 'a', '--kind', 'other', '--', 'true'], ['--kind', 'gate', '--', 'true'], ['--train', '--change', 'a', '--kind', 'suite', '--', 'true'], ['--change', 'a', '--kind', 'gate', '--', '', 'true'], ['--change', 'a', '--kind', 'gate', '--', '  ']]) {
     const r = await testRun(world, args).done;
     assert.equal(r.code, 3, `${args.join(' ')}: ${r.stdout}`);
   }

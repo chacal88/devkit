@@ -406,6 +406,12 @@ artifacts:
       A task only the conducting session can do (a run in the host, a host
       setting, a real session) starts its description with `Conductor:`; the
       loop never hands it to the implementer.
+      The implementer never commits, so every task's check passes on the
+      uncommitted working tree: no check reads a commit or a range ending at
+      HEAD (origin/<base>...HEAD, HEAD~1); compare with git diff
+      origin/<base> and git status instead. A gate task's description starts
+      with exactly Gate: and then its command in backticks; any other first
+      word makes it an ordinary task.
       Every acceptance criterion id from requirements.md is covered by at
       least one task.
 

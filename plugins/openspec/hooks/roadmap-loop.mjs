@@ -1027,7 +1027,7 @@ const USAGE = 'usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machin
   + '| request --change <id> --gate <g> --file <draft> | answer --change <id> --request <n> --by owner|delegated [--line <k>] --words <text> | owner-waits [--session <id>] | owner-watch --session <id> [--interval <seconds>] '
   + '| answered --change <id>|@train|@run --gate <g> [--roadmap <name>] | pushed --change <id>|@train|@run --gate <g> [--roadmap <name>] | record-delegated --change <id> --gate <g> | siblings --change <id> [--order <text>] '
   + '| train-end --kind departed|merged|owner|base-red [--change <id> --why red|conflict]... | precheck --change <id> | skip --change <id> --source <file:line> | live-check --change <id> --head <sha> '
-  + '| test-run (--change <id> | --train) --kind suite|gate -- <command> '
+  + '| test-run (--change <id> | --train) --kind suite|gate -- <command> | -- <program> <arg>... '
   + '| compozy-start --lang <l> --load-limit <p> (the owner\'s arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>';
 
 function parseOpts(argv, { values = [], multi = [], flags = [] } = {}) {
@@ -1487,7 +1487,7 @@ export function helperEnd(run, id, action, { now, standing }) {
 }
 
 // The sentence every `agent` action of a conducted run carries (D-25): the test commands go through `test-run`, and the runner gets the run's files-at-once cap. Fixed for fixed caps.
-export const capSentence = (id, caps, hooks = HOOKS_DIR) => `Tests on this machine are capped by its devkit roadmap run: run every test command through node ${hooks}/roadmap-loop.mjs test-run --change ${id} --kind gate -- <command>, a whole-suite run with --kind suite, and give the test runner at most ${caps.concurrency} files at once (--concurrency=${caps.concurrency}).`;
+export const capSentence = (id, caps, hooks = HOOKS_DIR) => `Tests on this machine are capped by its devkit roadmap run: run every test command through node ${hooks}/roadmap-loop.mjs test-run --change ${id} --kind gate -- <command>, a whole-suite run with --kind suite, and give the test runner at most ${caps.concurrency} files at once (--concurrency=${caps.concurrency}). Give the command as one quoted argument to run it under sh -c (a pipe, && or a redirection), or as separate words to run that program with no shell.`;
 const withCaps = (action, id, run) => (action.kind === 'agent' && typeof action.brief === 'string' ? { ...action, brief: `${action.brief}\n\n${capSentence(id, capacityOf(run))}` } : action);
 
 // The merge steps of the delivery (D-25): a conducted run hands none while the clone's train is under way, and none of an `openspec/`-only pull request before its live documents' tests passed on its head.
@@ -2013,13 +2013,13 @@ const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1, SIGKILL: 9, SIGQUIT: 3 };
 const exitOf = (code, signal) => (code ?? 128 + (SIGNALS[signal] ?? 1));
 
 // `test-run (--change <id> | --train) --kind suite|gate -- <command>` (D-25): the one place a conducted run's test command waits for its slot. With no run recording a task the command
-// runs at once; otherwise it takes a slot of the machine's ledger (the whole suite alone, the train first, at most `gates` selective runs), runs under `sh -c` with
+// runs at once; otherwise it takes a slot of the machine's ledger (the whole suite alone, the train first, at most `gates` selective runs), runs one argument under `sh -c` and several words as that program with no shell, with
 // `DEVKIT_TEST_CONCURRENCY` set to the run's files-at-once cap, and gives the slot back when the child ends or on SIGINT and SIGTERM.
 async function testRunCmd(args, ctx) {
   const dash = args.indexOf('--');
-  const command = dash < 0 ? '' : args.slice(dash + 1).join(' ').trim();
+  const words = dash < 0 ? [] : args.slice(dash + 1);
   const opts = parseOpts(dash < 0 ? args : args.slice(0, dash), { values: ['--change', '--kind', '--lang', '--load-limit'], flags: ['--train'] });
-  if (command === '') throw new LoopUsageError(`test-run needs a command after --; ${USAGE}`);
+  if (words.length === 0 || words[0].trim() === '') throw new LoopUsageError(`test-run needs a command after --; ${USAGE}`);
   const kind = opts.value['--kind'];
   if ((kind !== 'suite' && kind !== 'gate') || opts.positional.length || (opts.flag['--train'] ? opts.value['--change'] !== undefined : !opts.value['--change'])) throw new LoopUsageError(`test-run takes --change <id> or --train, and --kind suite|gate; ${USAGE}`);
   const owner = opts.flag['--train'] ? '@train' : changeIdOf('--change', opts.value['--change']);
@@ -2042,7 +2042,8 @@ async function testRunCmd(args, ctx) {
   try {
     if (slotted) await waitForSlot({ owner, kind, clone: realpathSync(mainRoot(start)), pid, gates: caps.gates, env: ctx.env, ...(ctx.slotSleep ? { sleep: ctx.slotSleep } : {}) });
     const code = await new Promise((resolve) => {
-      child = spawn('sh', ['-c', command], { cwd: ctx.cwd, env: { ...ctx.env, ...(caps ? { DEVKIT_TEST_CONCURRENCY: String(caps.concurrency) } : {}) }, stdio: 'inherit', detached: true });
+      const [program, programArgs] = words.length === 1 ? ['sh', ['-c', words[0].trim()]] : [words[0], words.slice(1)];
+      child = spawn(program, programArgs, { cwd: ctx.cwd, env: { ...ctx.env, ...(caps ? { DEVKIT_TEST_CONCURRENCY: String(caps.concurrency) } : {}) }, stdio: 'inherit', detached: true });
       child.on('close', (c, signal) => resolve(exitOf(c, signal)));
       child.on('error', () => resolve(127));
     });

@@ -42,7 +42,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { findRoot, optedIn, schemaFile, runOf, changeFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES } from './guard.mjs';
 import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classificationFlags, readTestSettings, appliedStages } from './flow-check.mjs';
-import { collectState, buildReport, locateChange, approvalState, planDigest, planRevision, makeGh, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
+import { collectState, buildReport, parseTasks, locateChange, approvalState, planDigest, planRevision, makeGh, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { deliveryRow, listWorktrees } from './conduct-check.mjs';
 import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange, liveClaim } from './run-file.mjs';
@@ -404,6 +404,7 @@ export const MESSAGES = {
     'why.risk': 'it touches access, money or personal data, or is hard to undo',
     'blocked-why.ceiling': '{stage} reached its limit of failures in a row ({failures})',
     'blocked-why.no-progress': '{stage} came back with nothing changed',
+    'blocked-why.gate-form': '{stage} cannot finish task {task}: it reads as a gate, but its text does not start with "Gate:", so the plan needs that task fixed',
     'blocked-why.no-place': 'it waits for a free place on {machine} ({taken} of {places} taken)',
     'blocked-why.not-delivered': '{stage} ended without delivering its result',
     'blocked-why.github-unreadable': 'GitHub cannot be read ({error})',
@@ -716,6 +717,7 @@ export const MESSAGES = {
     'why.risk': 'mexe com acesso, dinheiro ou dados pessoais, ou é difícil de desfazer',
     'blocked-why.ceiling': '{stage} chegou ao limite de falhas seguidas ({failures})',
     'blocked-why.no-progress': '{stage} voltou sem nada ter mudado',
+    'blocked-why.gate-form': '{stage} não consegue concluir a tarefa {task}: ela parece uma verificação de fase, mas seu texto não começa com "Gate:", então o plano precisa corrigir essa tarefa',
     'blocked-why.no-place': 'espera um lugar livre em {machine} ({taken} de {places} ocupados)',
     'blocked-why.not-delivered': '{stage} terminou sem entregar o resultado',
     'blocked-why.github-unreadable': 'não foi possível ler o GitHub ({error})',
@@ -1071,6 +1073,13 @@ const detailOf = (next) => {
   return rest;
 };
 
+// helper-conductor D-37 (b): whether a task's text names a check that reads a commit or a range ending at HEAD, which the implementer
+// (who never commits) cannot pass: `...HEAD`, `HEAD~`, `HEAD^`, or `origin/<name>..` with nothing after the dots. `git diff origin/main`,
+// `git status` and the untracked files read the working tree and do not match.
+export const needsCommit = (text) => /\.\.\.?HEAD\b|\bHEAD[~^]|\borigin\/[\w./-]+?\.\.\.?(?![\w.\/-])/.test(String(text));
+// A task that reads as a gate but does not start with `Gate:` (the checker hands it as work).
+const readsAsGate = (text) => /^Gate\b(?!:)/.test(String(text));
+
 // How each step of the delivery checker (and the override of conduct-check) is handled: the stage it belongs to
 // and, for a hand-off, the role (its agent comes from the checker's row, `AGENT` below only as the fallback); `end` rows
 // build their own end.
@@ -1264,11 +1273,23 @@ export function decide(facts) {
       + `Write the change's files in ${filesLanguageName(ctx.filesLanguage)}.`;
   };
 
+  // helper-conductor D-37 (b): an `implement` re-hand that changed nothing is read by the open tasks it handed (`facts.handed`): a task
+  // that reads as a gate ends the run `gate-form`; tasks that all read a commit, with uncommitted paths, hand the commit; else null (K1).
+  const handedOutcome = (action) => {
+    const handed = facts.handed;
+    if (action.step !== 'implement' || !handed || handed.tasks.length === 0) return null;
+    if (handed.tasks.some((t) => !readsAsGate(t.text) && !needsCommit(t.text))) return null;
+    const gateLike = handed.tasks.find((t) => readsAsGate(t.text));
+    if (gateLike) return blocked('gate-form', { stage: titleOf(action.stage), task: gateLike.id }, action.stage);
+    if (handed.dirty.length === 0) return null;
+    const detail = { paths: handed.dirty, phase: action.detail?.phase, tasks: handed.tasks.map((t) => t.id) };
+    return agent('delivery', 'commit-and-pr', 'commit', `step commit ${JSON.stringify(detail)}`, detail);
+  };
   // K1 and K2: the loop does not repeat a stage that made no progress, nor one its agent did not deliver.
   const guard = (action) => {
     const after = facts.after;
     if (!after) return action;
-    if (after === action.progressKey) return blocked('no-progress', { stage: titleOf(action.stage) }, action.stage);
+    if (after === action.progressKey) return handedOutcome(action) ?? blocked('no-progress', { stage: titleOf(action.stage) }, action.stage);
     const m = /^([^/]+)\/([^@]*)@/.exec(after);
     const s = stageById(action.stage);
     if (m && m[1] === action.stage && (m[2] === action.stage || AGENT_STEPS.includes(m[2])) && s?.source === 'artifact' && AGENT[s.role]) {
@@ -1633,6 +1654,7 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
   const archiving = found.branch === `chore/archive-${id}`;
   let row = null;
   let deliveredPr = null;
+  let dirtyPaths = [];
   const baseBranch = defaultBase(found.root);
   if (inDelivery(report, flow, archiving)) {
     if (fetchBase) baseFetch = refreshBase(found.root, baseBranch, { env: clean, memo: fetchBase });
@@ -1641,6 +1663,7 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
       const state = collectState(found.root, id, { env: clean, gh: ghRun });
       const delivered = buildReport(state, clean);
       deliveredPr = delivered.pr ?? null;
+      dirtyPaths = state.dirty ?? [];
       row = deliveryRow({ ref: `origin/${baseBranch}`, base: baseBranch }, { id, worktree: found.root }, { state, report: delivered });
     } catch (e) {
       row = { error: e instanceof Error ? e.message : String(e) };
@@ -1650,6 +1673,22 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
   const mergeCheck = row && row.error === undefined && !archiving && flow?.stages.some((s) => s.id === 'evidence')
     ? { base: baseBranch, merge: baseMergeOf(found.root, `origin/${baseBranch}`), record: readMergeCheck(mergeCheckFile(found.root, id), id) }
     : null;
+  // helper-conductor D-37 (b): the open, non-gate tasks of the phase an implement hand-off gave, before its `stopAt`, and the uncommitted
+  // paths: read only for an `implement` row with an `after` (no other caller pays the read).
+  let handed = null;
+  if (after && row && row.error === undefined && row.next?.step === 'implement') {
+    const tasksFile = join(dir, 'tasks.md');
+    const { phase, stopAt } = row.next;
+    const tasks = [];
+    if (existsSync(tasksFile)) {
+      for (const t of parseTasks(readFileSync(tasksFile, 'utf8'))) {
+        if (t.phase !== phase || t.done || t.isGate) continue;
+        if (t.id === stopAt) break;
+        tasks.push({ id: t.id, text: t.text });
+      }
+    }
+    handed = { tasks, dirty: dirtyPaths };
+  }
   const place = row && row.error === undefined && !archiving && ROWS[row.next?.step]?.stage === 'implementation'
     ? placeFacts(found, id, dir, { env: clean, gh, claims }) : null;
   const action = decide({
@@ -1674,6 +1713,7 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
     models,
     handOffs: handOffsFact,
     redGate,
+    handed,
   });
   if (baseFetch) {
     action.baseFetch = baseFetch;

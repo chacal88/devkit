@@ -317,9 +317,18 @@ artifacts:
       devkit: each "## N." group is one phase that a tdd-implementer agent
       can run on its own. End each group with a gate task, e.g.
       `- [ ] N.9 Gate: <test command> green; reference the AC ids covered`.
+      A small item is one phase: use as few phases as the work needs, since
+      every phase is a separate agent run, and split only where one part must
+      be green before the next can start.
       A task only the conducting session can do (a run in the host, a host
       setting, a real session) starts its description with `Conductor:`; the
       loop never hands it to the implementer.
+      The implementer never commits, so every task's check passes on the
+      uncommitted working tree: no check reads a commit or a range ending at
+      HEAD (origin/<base>...HEAD, HEAD~1); compare with git diff
+      origin/<base> and git status instead. A gate task's description starts
+      with exactly Gate: and then its command in backticks; any other first
+      word makes it an ordinary task.
       Every acceptance criterion id from requirements.md is covered by at
       least one task.
 
