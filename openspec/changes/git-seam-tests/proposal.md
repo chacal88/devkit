@@ -6,7 +6,7 @@ Change: `git-seam-tests` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / 
 `origin/main` at `f334fca0` (train 31), merged into the branch after task 4.5; before it `1ec70d1e`
 (train 30), merged after task 4.5 too, and `3fd7c900` (train 28), merged at `51ae6d1a` by task 1.1. The record
 is `docs/adr/0041-git-seam-tests.md`, cited `ADR 0041`, the adr-author's draft that
-`decisions.md` lists, numbered by hand before the train (0041, reserved by the coordinator; 0040 is the last on `main`), because the train's CI refuses a train commit that touches a change folder, so the join cannot rewrite the citations inside this one. The merge brought the sibling change `fast-suite` (its head `8ee89e99`): it
+`decisions.md` lists, numbered by hand before the train (0041, the number the coordinator assigned on 2026-11-29: git-seam-tests 0041, coordination-panels 0042, compozy-driver-gaps 0043, helper-conductor 0044; 0040 is the last on `main`; the record `docs/adr/0041-helper-conductor.md` on `origin/helper-conductor` is renumbered to 0044 by that change when it merges this branch, it lands last, and this change renumbers nothing of it), because the train's CI refuses a train commit that touches a change folder, so the join cannot rewrite the citations inside this one. The merge brought the sibling change `fast-suite` (its head `8ee89e99`): it
 split the test files this plan converts (46 test files under the suite's four folders before it, 70
 now) and added the direct tier of the phase gates, so task 1.1 moved every path, figure and gate this
 plan names to the merged tree. The merge of `1ec70d1e` brought main's named roadmaps: one new test
