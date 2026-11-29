@@ -4,7 +4,7 @@
 - Accepted by: the owner, on 2026-11-29, in the approval of the plan of change coordination-panels (openspec/changes/coordination-panels/approval.md)
 - Date: 2026-11-29
 - Change: coordination-panels
-- Number: 0042, given by hand on the coordinator's order of 2026-11-29 because the delivery train's join
+- Number: 0042, given by hand on the coordinator's order of 2026-11-29: the delivery train's join renumbers an unnumbered record and rewrites its citations, but test files are outside that rewrite and `roadmap-board.test.mjs` (T-21) pins this record's citation, so the train's renumbering would leave that test failing; the delivery numbers nothing for this change (ADR 0034 (0034-release-at-merge.md), decision 3)
   cannot renumber a record (ADR 0034 (0034-release-at-merge.md), decision 3), so the delivery numbers nothing for this change
 - Relies on: ADR 0010 (0010-openspec-as-the-harness.md), decision 3, a loop over files that keeps
   no stored state, and decision 7, the old panel stays until the round that replaces it; ADR 0039
@@ -55,11 +55,11 @@ form of the board with one classifier for text and JSON (question 6), and let th
    change's state entry (decision 1), `null` when the board holds no readable action for it or the
    row is open on another machine; a waiting change carries the id it waits for and a stuck one its
    reason. One classifier feeds the text board and the JSON board, so a change sits in the same group
-   in both. The JSON board is a contract between the openspec pack, which prints it, and the panel
-   pack, which reads it: the pane parses neither the text board nor a roadmap file nor a run file,
-   and the roadmap panel makes this one read. The board reads the run file of the row's own roadmap
-   and the state command the run file that records the change, so the two entries differ in `reason`
-   only when another roadmap's run file records the change.
+   in both. The board reads each change's run facts from the run file that records it, with the one
+   lookup the state command makes (`stateFactsOf`), so a row's state entry and the state command's
+   entry for that change are equal; the JSON board is a contract between the openspec pack, which
+   prints it, and the panel pack, which reads it: the pane parses neither the text board nor a
+   roadmap file nor a run file, and the roadmap panel makes this one read.
 3. **The change panel and the stage detail read more sources, for the change shown and the
    session's change.** On each refresh, for the change the change panel shows and for no other, the
    pane runs `flow-check.mjs <id> --json` for each stage's result, and reads

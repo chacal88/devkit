@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=23 commit=ea10fcc0115fe41a4dbe18ab7b480cc502e23f66 -->
+<!-- devkit-stage design result=passed attempt=24 commit=57b0104dc7af97b301cb010e2d34dd4b4ef64b10 -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -130,7 +130,7 @@ facts' `lines` carry only each line's round title, so a heading with no line exi
 ```
 
 - `state` on a `groups.inProgress` row of this clone (D-22): the change's state entry, built by the same
-  `stateEntryOf` the state command prints with, equal to the state command's entry when the change is recorded in its own roadmap's run file or in none; otherwise only `reason` may differ (the board reads the run file of the row's own roadmap, `roadmap-loop.mjs:696`; the state command the run file that records the change, `change-loop.mjs:2134`, `:2158`), while state, stage, stages, phase and who acts agree; its texts in the board's `--lang`;
+  `stateEntryOf` the state command prints with, the same object the state command prints for that change, its facts read from the run file that records the change (`stateFactsOf`, D-22); its texts in the board's `--lang`;
   `null` when the board holds no readable action for that change (the row keeps its place, and the pane
   draws it without dots, no count and no who-acts text, the never-read rule of D-13), and `null` on a row
   open on another machine (no state on this clone). Every row has the same keys, `id`, `machine`, `phases`
@@ -608,19 +608,29 @@ script, root, branch, stages }`, the object `stateEntries` (`:2122`) builds toda
 calls it, so the state command's output does not change. `roadmap-loop.mjs` reaches it from what
 `collectRoadmap` already holds: each open line's action (`f.actions[id]`, from the `nextAction` call it
 already makes, now with `stages: true` when `statusBoard` passes a new `stages` option, as `stateEntries`
-passes it) and the facts `stateRow` already uses (`runFactsOf(f, id, { onRoadmap: true })`), so no read is
-added. `boardJsonOf` puts the entry on each `groups.inProgress` row of this clone as `state` (D-1);
-`null` when the line has no action in `f.actions`, and `null` on a row open on another machine. T-23's
-deep equality with the state command holds when the change is recorded in its own roadmap's run file:
-`stateEntries` reads the run that records the change (`runFileOfChange`), the board the roadmap's own run,
-and the two differ only for a change another roadmap's run records; the test data keeps each change in its
-roadmap's run. Decided by the coordinator, 2026-11-29: the spec states that condition (equal when the change
-is recorded in its own roadmap's run file or in none; otherwise only `reason` may differ, state, stage,
-stages, phase and who acts agreeing), and task 5.9c pins the differing case; reading, for each row, the run
-file that records the change, so the two are always equal, is a follow-up line. As built (tasks 5.7c to 5.7e): on a repository where a change's line is on a roadmap with no
-run file while another roadmap's run file still names it, the row's entry reads `reason: null` where the
-state command reads `ready` (seen on this repository for `coordination-panels`, whose line is on `panels`
-while the default run file names it); the stage, the stages and who acts agree. In `status --board`,
+passes it), and the facts of the run file that records the change, with the one lookup the state
+command makes. That lookup is inline in `stateEntries` today (`change-loop.mjs:2135`, `:2154-2158`: the run
+of `runFileOfChange`, then in session mode the line's first `after:` not archived, then `runFactsOf`); it is
+extracted as `stateFactsOf(start, id, action, { roadmapIds, archived })` in `change-loop.mjs`, which
+`stateEntries` calls, so there is one lookup. `collectRoadmap`, given the `stages` option, calls it for each
+open line with an action and returns `stateFacts: { <id>: facts }`, and `boardJsonOf` (pure) puts
+`stateEntryOf(f.actions[id], f.stateFacts[id], { lang })` on each `groups.inProgress` row of this clone as
+`state` (D-1); `null` when the line has no action in `f.actions`, and `null` on a row open on another
+machine. So the row's entry equals the state command's for that change, always (T-23).
+
+Why the recording run file (coordinator decision of 2026-11-29, replacing attempt 23's): with the row's own
+roadmap's run file, the entry could differ from the state command's in `state` itself, not only in
+`reason`. A declared blocked end, an in-flight wait on GitHub or a queued place recorded by another
+roadmap's run file is read by the state command and not by the row's own run, so `state`, `reason`,
+`stateIcon` and `title` would differ, and with `state` who acts: the panel could say Claude acts for a change
+the state command says is stuck. What the lookup costs: local reads of the run files `run-file.mjs#runFiles`
+lists (and, for a change no run records, `listRoadmaps` of the main checkout), per in-progress row; no
+GitHub call and no extra process. The text board is not changed by this: `stateRow` and `boardPlaces` keep
+the board's own facts (`runFactsOf(f, id, { onRoadmap: true })`, the base's rows), and the only code they
+share with the entry is `changeState` and `runFactsOf`, both unchanged; a row's `phases` (`f.phaseTotals`) and
+its group (`boardPlaces`) are unchanged too. So a row placed in progress by the board's own run may carry an
+entry that says `blocked` from the run that records the change; the pane draws the entry (who acts, dots,
+stage) on the row where the board placed it. As built (tasks 5.7c to 5.7e), in `status --board`
 `unfinished` also takes the shared dates. The entry's
 texts follow the board's `--lang`. The pane's roadmap refresh is then the board alone (D-4 step 2), and the
 view's `states` takes each board id's entry from its row (D-5). A row with `state: null` draws as a line
@@ -968,8 +978,8 @@ change.
 **The state entry on the board's rows** (tasks 5.7d, 5.7e; D-22). New in `roadmap-board.test.mjs`
 (layer `boardJsonOf` and `status --board` through `RL.main`; suite `roadmap-board`): T-23 each in-progress
 row of this clone carries `state`, equal (deep) to the `changes[0]` of `change-loop.mjs state --change <id>`
-on the same `roundRepo` repository (fake git by default), run file and `--lang`, in both languages, the change
-recorded in its own roadmap's run file (T-23's condition; task 5.9c's case pins the other side); T-24 a row whose line has no
+on the same `roundRepo` repository (fake git by default), run files and `--lang`, in both languages, whichever
+roadmap's run file records the change (task 5.9c's cases); T-24 a row whose line has no
 readable action carries `state: null`; T-25 a row open on another machine carries `state: null`; T-26
 `stateEntries` calls `stateEntryOf`, the state command's output unchanged (its existing tests in
 `change-loop-remote-state.test.mjs` and `change-state-stages.test.mjs` pass unchanged). The test worlds'
@@ -1061,10 +1071,7 @@ the `ADR 0042` entry at the end of the `ADRs:` line of `openspec/config.yaml`, a
 Amended by ADR 0042 (0042-coordination-panels.md)` in ADR 0017's header. No version, no
 `CHANGELOG.md` line (`release.md`). The record is numbered `0042` by hand, on the coordinator's order of
 2026-11-29, an exception to the rule that a change with a release note numbers no ADR (`openspec/config.yaml`,
-`CONTRIBUTING.md`): the train's join renumbers an unnumbered record and rewrites its citations inside the
-change's folder, and the `devkit-reviews` check on the train's pull request refuses a train commit that
-touches anything but release files, the CI pin, roadmap files and `openspec/trains/<n>.md`; 0041 is
-`git-seam-tests`'. `deliver-check.mjs#changeAdrs` (`:2340-2346`) drops a path whose file name starts with
+`CONTRIBUTING.md`). The train's join renumbers an unnumbered record and rewrites its citations, but test files are outside that rewrite (`deliver-check.mjs:30-45`), and T-21 of `roadmap-board.test.mjs` pins this record's citation; the train cannot edit a test file, so its renumbering would leave T-21 failing. (The `devkit-reviews` check itself accepts the train's numbering edits, `deliver-check.mjs:3889`, `:2442-2468`.) 0041 is `git-seam-tests`'. `deliver-check.mjs#changeAdrs` (`:2340-2346`) drops a path whose file name starts with
 `NNNN-`, so the delivery numbers nothing for this change.
 
 ### D-17 The real run (AC-17)

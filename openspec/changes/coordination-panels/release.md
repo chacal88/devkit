@@ -17,11 +17,10 @@ packs:
   --json`, its `tasks.md` and its proposal's summary, on open, on Refresh, at a turn's end and every 5
   minutes while open, pausing 15 minutes on a GitHub rate limit. It is read-only: no button fills or
   sends a prompt, and no session is listed or opened. A press on a document's name opens its text in a second pane, read at that press only. The old pane's buttons, its conducted-change
-  search and its child-session rows are gone. Record: `ADR 0042`, numbered by hand on the coordinator's order of 2026-11-29, an exception to the release-note rule: the train's join renumbers an unnumbered record and rewrites its citations inside the change's folder, and the `devkit-reviews` check refuses a train commit that touches anything but release files, the CI pin, roadmap files and `openspec/trains/<n>.md`; so the delivery numbers no ADR for this change.
+  search and its child-session rows are gone. Record: `ADR 0042`, numbered by hand on the coordinator's order of 2026-11-29, an exception to the release-note rule: the train's join renumbers an unnumbered record and rewrites its citations, but test files are outside that rewrite and a test of this change pins the record's citation, which the train cannot edit; so the delivery numbers no ADR for this change.
 - **devkit-openspec**: `roadmap-loop.mjs status --board` prints every roadmap's board as JSON
-  (`version` 1: counts, places, rounds and groups, each in-progress row with its change's state entry, built
-  by the function `change-loop.mjs state` prints with, equal to its entry unless another roadmap's run file
-  records the change, when only `reason` may differ), placed by the same function as the text board of
+  (`version` 1: counts, places, rounds and groups, each in-progress row with its change's state entry, the
+  same object `change-loop.mjs state` prints for it, read from the run file that records the change), placed by the same function as the text board of
   `/devkit status`, whose output does not change. `/devkit status` no longer stops with a usage error when a change a named roadmap lists is open in a worktree whose branch is not its id: that change shows outside the roadmap. `flow-check.mjs --json` adds to each stage `titleText`
   and `reasonText` in the `--lang` language, and `reasonText` to `next`; `title` and `reason` stay English.
 - Repository: `docs/openspec-flow.md`, `README.md` and `docs/conventions.md` describe the new pane;

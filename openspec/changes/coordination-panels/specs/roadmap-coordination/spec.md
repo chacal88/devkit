@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=23 commit=ea10fcc0115fe41a4dbe18ab7b480cc502e23f66 -->
+<!-- devkit-stage specs result=passed attempt=24 commit=57b0104dc7af97b301cb010e2d34dd4b4ef64b10 -->
 # Spec Delta
 
 ## ADDED Requirements
@@ -24,11 +24,11 @@ progress (each row of this clone with its state entry), ready, waiting (with the
 
 #### Scenario: The state entry on an in-progress row
 - **WHEN** `status --board --lang en` and `change-loop.mjs state --change a --lang en` run on the same project, `a` under way on this clone
-- **THEN** `a`'s in-progress row carries `state`, equal to the state command's entry for `a` when `a` is recorded in its own roadmap's run file or in none, and otherwise differing only in `reason` (its state, stage, stages, phase and who acts agree); a row whose change has no readable action, and a row open on another machine, carry `state` null
+- **THEN** `a`'s in-progress row carries `state`, the same object as the state command's entry for `a`, whichever roadmap's run file records `a`; a row whose change has no readable action, and a row open on another machine, carry `state` null
 
-#### Scenario: A change another roadmap's run file still names
-- **WHEN** `a`'s line is on the roadmap `alpha`, which has no run file, while the default roadmap's run file still names `a`
-- **THEN** `a`'s row in `alpha`'s board and the state command's entry for `a` differ in `reason` only
+#### Scenario: A change another roadmap's run file records
+- **WHEN** `a`'s line is on the roadmap `alpha`, which has no run file, while the default roadmap's run file records `a` (queued for a place, a declared blocked end, or an in-flight wait on GitHub)
+- **THEN** `a`'s row in `alpha`'s board carries the same state entry as the state command's for `a`, its `state`, `reason`, `stateIcon` and `title` included
 
 #### Scenario: A round with no line
 - **WHEN** a roadmap holds a round heading with no line under it

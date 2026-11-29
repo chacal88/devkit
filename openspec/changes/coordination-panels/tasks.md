@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=23 commit=ea10fcc0115fe41a4dbe18ab7b480cc502e23f66 -->
+<!-- devkit-stage tasks result=passed attempt=24 commit=57b0104dc7af97b301cb010e2d34dd4b4ef64b10 -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -25,7 +25,8 @@ folder edits `scripts/test-map.json` in the same commit. The panel's binary is
 named so in every gate. No task bumps a version, edits a `CHANGELOG.md` line or a CI pin, or numbers the
 record: `release.md` states the release and the delivery writes it at the merge. The one exception: the
 record is numbered `ADR 0042` by hand on the coordinator's order of 2026-11-29 (proposal.md, "The record's
-number, an exception"), so the delivery numbers nothing for it. No new file names
+number, an exception": test files are outside the train's citation rewrite and T-21 pins the citation), so the
+delivery numbers nothing for it. No new file names
 `/conduct`. End every task with `git status --short`, leaving no scratch file.
 
 | AC | Tasks |
@@ -41,7 +42,7 @@ number, an exception"), so the delivery numbers nothing for it. No new file name
 | AC-9 | 1.5, 1.6, 5.1, 5.2, 6.1 |
 | AC-10 | 1.6c, 2.2, 2.3, 3.1, 3.2 |
 | AC-11 | 5.1, 5.2 |
-| AC-12 | 1.5, 1.6, 1.6c, 4.1, 4.2, 4.3, 5.1, 5.2, 5.7d, 5.7e, 6.1 |
+| AC-12 | 1.5, 1.6, 1.6c, 4.1, 4.2, 4.3, 5.1, 5.2, 5.7d, 5.7e, 5.9c, 6.1 |
 | AC-13 | 1.5, 1.6, 1.6b, 1.6c, 1.6d, 1.7, 5.7c, 5.7d, 5.7e, 6.1, 6.2 (the 15 s bound of D-12) |
 | AC-14 | 5.1, 5.2, 6.1 |
 | AC-15 | 1.5, 1.6, 2.2, 3.1, 3.2 |
@@ -464,7 +465,7 @@ number, an exception"), so the delivery numbers nothing for it. No new file name
 - [x] 5.7d The state entry on the board's in-progress rows (D-22). Test first in `roadmap-board.test.mjs`
   (red run appended to `proof/red-5.txt`): T-23 to T-26 of D-15 (the test worlds' actions carry `script`,
   `root`, `branch` and `stages`, so the entry's types match the composed fixture's real one, and each change is
-  recorded in its own roadmap's run file, T-23's precondition), and the changed T-1, T-12 (`:207-210` and
+  recorded in a run file, T-23 holding whichever records it after 5.9c), and the changed T-1, T-12 (`:207-210` and
   `:308`, rows on another machine now with `state: null`), the phases case (`:323`), T-22 (`:573`) and T-20
   (`:505`; `:520-527` holds, every row having the same keys), each named in the commit message with its
   invariant, layer and suite. Then add `stateEntryOf` to `change-loop.mjs` (with `stateEntries` calling it),
@@ -507,24 +508,35 @@ number, an exception"), so the delivery numbers nothing for it. No new file name
   times in `proof/board-timing.txt` and `proof/gate-1*.txt` to `proof/gate-5*.txt` were measured before the
   stack, on real git. The counts are in `proof/stack-runs.txt`. No file is new, so `scripts/test-map.json` does not change.
 
-- [ ] 5.9c The board's entry when another roadmap's run file records the change (D-22, AC-4; coordinator
-  decision of 2026-11-29). In `plugins/openspec/hooks/roadmap-board.test.mjs` (fake git by default), on a
-  `roundRepo` repository where `a`'s line is on the roadmap `alpha`, which has no run file, while the default
-  roadmap's run file still names `a`: `a`'s row in `alpha`'s board and `change-loop.mjs state --change a` on
-  the same repository differ in `reason` only, and agree in `state`, `stage`, `stages`, `phase` and who acts.
-  It is a guard that passes on the tree. It is shown to fail by one run with the default run file no longer
-  naming `a`: the two entries then agree, so the case's check that their `reason` differs fails, which shows
-  the difference comes from the run file; that run is appended to `proof/red-5.txt`. No file is new, so
-  `scripts/test-map.json` does not change. Done when
-  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs` passes with the case in it.
+- [ ] 5.9c The board reads the run file that records the change (D-22, AC-4, AC-12; coordinator decision of
+  2026-11-29). Test first in `plugins/openspec/hooks/roadmap-board.test.mjs` (fake git by default; red run
+  appended to `proof/red-5.txt`): on `roundRepo` repositories where `a`'s line is on the roadmap `alpha`,
+  which has no run file, while the default roadmap's run file records `a`, the row's entry in `alpha`'s board
+  deep-equals the `changes[0]` of `change-loop.mjs state --change a` on the same repository, in four kinds of
+  record: (1) a session-mode default run naming `a` with no place, queue, flight or declaration of it (fails
+  first on the tree in `reason` only, `null` against `ready`, this repository's `coordination-panels` case);
+  (2) `a` queued for a place, (3) a declared blocked end and (4) an in-flight wait on GitHub (each fails first:
+  `state`, `reason`, `stateIcon` and `title` differ, `state` too in (3) and (4)); and two guards that pass
+  before and after: `a` recorded in its own roadmap's run file, and in none. Then extract `stateFactsOf` in
+  `plugins/openspec/hooks/change-loop.mjs` (with `stateEntries` calling it, its tests unchanged), have
+  `collectRoadmap` (given `stages`) return `stateFacts` from it for each open line with an action, and have
+  `boardJsonOf` build the entry from `f.stateFacts[id]` in `plugins/openspec/hooks/roadmap-loop.mjs`; the text
+  board, `phases` and the groups are unchanged (T-9's golden text and the board tests pass). T-23's
+  precondition (the change recorded in its own roadmap's run) goes. Then the real read on this repository:
+  the `coordination-panels` row's entry of `status --board --lang pt-BR` deep-equals `change-loop.mjs state
+  --change coordination-panels --lang pt-BR`'s (today it differs in `reason`), recorded in
+  `proof/board-timing.txt`. No file is new, so `scripts/test-map.json` does not change. Done when
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-state-stages.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs`
+  passes.
 - [ ] 5.9d The guide's `status --board` sentence names the rows' `state` (`docs/openspec-flow.md:380`): each
   in-progress row carries its change's state entry, `null` on a row with no readable action or open on
   another machine. First grep the tests that pin that sentence (`git grep -n "status --board" -- '*.test.mjs'`):
   T-21 (`roadmap-board.test.mjs:787-788`) pins its start only, which stays. Done when
   `python3 scripts/check.py` and `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs` pass.
-- [ ] 5.9e Gate on the stacked head after 5.9b to 5.9d: the 5.9 command above, the evidence gate the
+- [ ] 5.9e Gate on the stacked head after 5.9b, 5.9c and 5.9d: the 5.9 command above, the evidence gate the
   coordinator runs once the delivery train frees the suite lock. Done when it exits 0; AC-4, AC-12, AC-13,
-  AC-18.
+  AC-18. Then the runs of 6.1 and 6.2 (ticked) are taken again on the final head by the conducting session,
+  which refreshes `proof/live-run.md` and `proof/live-run-en.md` and measures the bound of AC-13 again.
 
 ## 6. Validation
 
@@ -552,12 +564,12 @@ number, an exception"), so the delivery numbers nothing for it. No new file name
 
 ## Workflow follow-up
 
-- At the archive, add to `openspec/roadmaps/panels.md`: the board reads, for each in-progress row, the run
-  file that records the change, as the state command does (`runFileOfChange`), so the row's entry and the
-  state command's are always equal (design.md D-22, task 5.9c's differing case).
 - The record was numbered `ADR 0042` by hand (proposal.md, "The record's number, an exception"): at the
-  delivery, check that no step renumbers it, and propose in the retro whether the train's join should
-  number an unnumbered record outside the change's folder.
+  delivery, check that no step renumbers it; if another change has taken 0042 on main when this branch
+  merges main, that merge commit takes the next free number, renames the record and every citation of it
+  (the plan files, `openspec/config.yaml`, ADR 0017's header, the code comments) and T-21's pins in
+  `roadmap-board.test.mjs`, and the session tells the coordinator. Propose in the retro whether the train's
+  citation rewrite should reach test files.
 
 - The pull request opens only after pull request 204 (`git-seam-tests`) is on main; then one more merge of
   main is expected to bring only that change's ADR number and release lines, and the evidence and review
