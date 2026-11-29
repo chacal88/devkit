@@ -334,7 +334,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   1001.9 s and 1261.4 s. The direct figure was above decision 8's 300 s, so the change stopped and
   the four figures went to the coordinator; coordinator decision 10 lifts that stop, the figures
   ship as measured, and no later task stops on 300 s.)
-- [ ] 3.10 The follow-up line (D-7 "Roadmap", coordinator decision 10). In `openspec/roadmap.md`,
+- [x] 3.10 The follow-up line (D-7 "Roadmap", coordinator decision 10). In `openspec/roadmap.md`,
   under "Round 29", add right after the `fast-suite` line the one line D-7 writes for
   `slow-files-split-2`, and no other edit of the file. Then run the tests that read the live
   roadmap (`proof/live-readers.txt`: `change-loop-post-merge.test.mjs:497`,
@@ -343,7 +343,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   `grep -c "^- \[ \] slow-files-split-2 (after: fast-suite) — " openspec/roadmap.md` prints `1`;
   `node scripts/test-suite.mjs --test-name-pattern="^(post-merge-validate 3: the roadmap line|change-loop docs: the design records the answers|stage-roles docs: the roadmap line of stage-roles|jira-entry AC-10 )" plugins/openspec/hooks/change-loop-post-merge.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs`
   passes with 4 tests; `python3 scripts/check.py` passes (AC-3, AC-7).
-- [ ] 3.11 Where the gates run, with the measured minutes (D-16, coordinator decision 10). First run
+- [x] 3.11 Where the gates run, with the measured minutes (D-16, coordinator decision 10). First run
   `grep -rnE "Test command|Gates: |for a phase gate|gates, proof|selective gate part|--own-files --direct" plugins scripts --include='*.test.mjs' --include='*-fixtures.mjs'`
   and add to D-9 a row for any test that pins one of the texts D-16 edits and that D-9 lacks, before
   editing one. Write T-33 in `plugins/openspec/hooks/test-suite.test.mjs` and see it fail. Then edit,

@@ -2150,3 +2150,26 @@ test('fast-suite AC-8 the repository\'s map gives each hook script its direct en
   const undecided = scripts.filter((name) => !Object.hasOwn(DIRECT_ENTRIES, name) && !Object.hasOwn(NO_DIRECT, name));
   assert.deepEqual(undecided, [], 'a new hook script needs a direct entry or a NO_DIRECT reason');
 });
+
+// ---- fast-suite: where the gates run (D-16) ----
+// Invariant: the agents read the direct tier as every phase gate's command but the last and the full selection as the evidence
+// gate's. Layer: the text of openspec/config.yaml, CLAUDE.md, CONTRIBUTING.md and docs/openspec-flow.md. Suite: test-suite.
+test('fast-suite AC-3 the config and the documents put the direct tier on the phase gates and the full selection on the evidence gate', () => {
+  const direct = 'node scripts/test-suite.mjs --own-files --direct';
+  const config = readFileSync(join(REPO_ROOT, 'openspec', 'config.yaml'), 'utf8').split('\n');
+  const gates = config.find((l) => l.startsWith('  Gates: '));
+  assert.ok(gates, 'openspec/config.yaml has no Gates line');
+  assert.ok(gates.includes(`\`${direct}\``), 'the Gates line does not name the direct tier');
+  assert.ok(gates.includes('`node scripts/test-suite.mjs --own-files`'), 'the Gates line does not name the full selection');
+  assert.ok(gates.includes('the evidence gate'), 'the Gates line does not name the evidence gate');
+  const claude = readFileSync(join(REPO_ROOT, 'CLAUDE.md'), 'utf8').split('\n');
+  const full = claude.findIndex((l) => l.startsWith('|') && l.includes('`node scripts/test-suite.mjs --own-files`'));
+  assert.ok(full >= 0, 'CLAUDE.md has no Commands row with --own-files');
+  const directRow = claude.findIndex((l) => l.startsWith('|') && l.includes(`\`${direct}\``));
+  assert.ok(directRow > full, 'CLAUDE.md has no Commands row with --own-files --direct after the --own-files row');
+  const contributing = readFileSync(join(REPO_ROOT, 'CONTRIBUTING.md'), 'utf8');
+  assert.ok(contributing.includes('--direct'), 'CONTRIBUTING.md does not name --direct');
+  assert.ok(contributing.includes('`direct`'), 'CONTRIBUTING.md does not name the direct key');
+  const flow = readFileSync(join(REPO_ROOT, 'docs', 'openspec-flow.md'), 'utf8');
+  assert.ok(flow.includes('--own-files --direct'), 'the flow page does not name --own-files --direct');
+});
