@@ -129,3 +129,87 @@ hold: load 16.2 at or above 14, 1 running
 hold: load 14.2 at or above 14, 9 running
 hold: load 15.8 at or above 14, 9 running
 suite: 53 files, 3543 tests, 3543 pass, 0 fail, 1314.5s, concurrency 10
+
+=== 3.9: the direct probe and the evidence-gate pair, head 97478afd (task 3.9, D-10, coordinator decision 8) ===
+probe2-a: 91a8630d test(openspec): probe a typical change on change-loop (change-loop.mjs and a test of change-loop-next); probe2-b: bd34a5cf test(openspec): probe a change on deliver-check (deliver-check.mjs); base ref GITHUB_BASE_REF=fast-suite-probe-base at the head.
+Each pair started 2 s apart under the whole-suite lock (no other suite run):
+  direct pair: env GITHUB_BASE_REF=fast-suite-probe-base TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --direct
+  full pair:   the same without --direct
+  direct pair before: 22:27  up 2 days, 56 mins, 1 user, load averages: 2.33 4.04 10.54
+  direct a exit 0
+  direct b exit 0
+  direct pair after: 22:34  up 2 days,  1:03, 1 user, load averages: 5.90 12.50 13.40
+  full pair before: 22:34  up 2 days,  1:03, 1 user, load averages: 5.90 12.50 13.40
+  full a exit 0
+  full b exit 0
+  full pair after: 22:55  up 2 days,  1:25, 1 user, load averages: 4.77 13.40 16.37
+
+--- direct, probe2-a (change-loop.mjs): AC-3's figure ---
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-declared.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-guard-modes.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-next.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-open.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-post-merge.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-release-note.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote-state.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-state-listing.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-state-stages.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs
+selected plugins/openspec/hooks/stage-models-retry.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/stage-models-table.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs
+selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/change-loop.mjs
+hold: load 24.2 at or above 14, 9 running
+hold: load 20.3 at or above 14, 9 running
+suite: 17 files, 1260 tests, 1260 pass, 0 fail, 394.9s, concurrency 10
+  above 120 s: 383.2 s plugins/openspec/hooks/change-loop-compozy.test.mjs
+  above 120 s: 341.8 s plugins/openspec/hooks/change-loop-declared.test.mjs
+  above 120 s: 323.9 s plugins/openspec/hooks/change-loop-remote-state.test.mjs
+  above 120 s: 294.5 s plugins/openspec/hooks/change-loop-remote.test.mjs
+  above 120 s: 175.2 s plugins/openspec/hooks/change-loop-guard-modes.test.mjs
+  above 120 s: 166.6 s plugins/openspec/hooks/change-loop-next.test.mjs
+  above 120 s: 139.9 s plugins/openspec/hooks/version-pin.test.mjs
+  above 120 s: 139.6 s plugins/openspec/hooks/change-loop-release-note.test.mjs
+--- direct, probe2-b (deliver-check.mjs) ---
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/openspec/hooks/deliver-check-archive-phase.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-archive-summary.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-cli.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-items.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-merge-mode.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-own-files.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-records.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-update-step.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/delivery-models-archive.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/delivery-models-rows.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/delivery-models-support.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/release-note.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/release-tags.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+hold: load 28.0 at or above 14, 9 running
+suite: 14 files, 1026 tests, 1026 pass, 0 fail, 428.9s, concurrency 10
+--- full --own-files, probe2-a (evidence gate) ---
+hold: load 35.2 at or above 14, 9 running
+hold: load 25.6 at or above 14, 9 running
+hold: load 18.9 at or above 14, 9 running
+hold: load 15.6 at or above 14, 1 running
+hold: load 16.1 at or above 14, 9 running
+hold: load 14.2 at or above 14, 1 running
+suite: 42 files, 2657 tests, 2657 pass, 0 fail, 1001.9s, concurrency 10
+  selected files: 42
+--- full --own-files, probe2-b ---
+hold: load 35.2 at or above 14, 9 running
+hold: load 24.8 at or above 14, 9 running
+hold: load 16.4 at or above 14, 9 running
+hold: load 25.7 at or above 14, 9 running
+hold: load 14.8 at or above 14, 9 running
+hold: load 18.0 at or above 14, 1 running
+hold: load 17.7 at or above 14, 1 running
+suite: 53 files, 3613 tests, 3613 pass, 0 fail, 1261.4s, concurrency 10
+  selected files: 53
+
+AC-3 measured on the direct tier: 394.9 s for a change on change-loop.mjs beside another gate, above the 300.0 s of decision 8's stop: the change stops before 3.10 and the four figures go to the coordinator (direct 394.9 s and 428.9 s; full 1001.9 s and 1261.4 s).
