@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=15 commit=d6011e8b99f380bb2c132f643fdbbf6e70eb4ec9 -->
+<!-- devkit-stage specs result=passed attempt=16 commit=ca5c15cf4358015ff08f81747a371065b60bbf40 -->
 # Spec Delta
 
 ## Purpose
@@ -158,11 +158,11 @@ Roadmap" with the archived and total counts of every roadmap.
 A press on the current stage row SHALL open the stage detail in a second pane that Esc closes: the
 stage's place among the state's stages, its title, and for the implementation stage its phases with
 tasks done out of total and a bar, who is in the stage with its skills, the current phase's gate
-command, its open tasks and the stage's file as a link.
+command, its open tasks and the stage's file (a press that opens its text in the second pane).
 
 #### Scenario: The implementation stage
 - **WHEN** the current stage is the eleventh of 15 and `tasks.md` holds 5 phases with 21 of 23 tasks done
-- **THEN** the detail reads "Stage 11 of 15", "Phase 5 of 5 · 21 of 23 tasks", a bar at 91%, the phases with their counts, the gate command of phase 5, the open tasks of phase 5 and a link to `tasks.md`
+- **THEN** the detail reads "Stage 11 of 15", "Phase 5 of 5 · 21 of 23 tasks", a bar at 91%, the phases with their counts, the gate command of phase 5, the open tasks of phase 5 and `Tasks`, a press that opens `tasks.md`'s text in the second pane
 
 #### Scenario: Tasks inside a fenced block
 - **WHEN** `tasks.md` quotes a checkbox line and a `## N.` heading inside a fenced block, and another fence never closes
@@ -188,7 +188,11 @@ tick SHALL NOT read the document.
 
 #### Scenario: A long document
 - **WHEN** the pressed file has 401 lines
-- **THEN** the pane draws its first 400 and the line "… continues in <path>"; a file of 400 lines has no such line
+- **THEN** the pane draws its first 400 and the line "… continues in <path>"; a file of 400 lines, its last ending in a newline, has no such line
+
+#### Scenario: A document over the host's Markdown limit
+- **WHEN** the pressed file has fewer than 400 lines but more than 100,000 characters
+- **THEN** the pane draws its first 100,000 characters and the line "… continues in <path>"
 
 #### Scenario: An unreadable document
 - **WHEN** the pressed file cannot be read

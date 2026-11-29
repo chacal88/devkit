@@ -16,7 +16,7 @@ packs:
   `change-loop.mjs state`, `roadmap-loop.mjs status --board` and, for the change shown, `flow-check.mjs
   --json`, its `tasks.md` and its proposal's summary, on open, on Refresh, at a turn's end and every 5
   minutes while open, pausing 15 minutes on a GitHub rate limit. It is read-only: no button fills or
-  sends a prompt, and no session is listed or opened. The old pane's buttons, its conducted-change
+  sends a prompt, and no session is listed or opened. A press on a document's name opens its text in a second pane, read at that press only. The old pane's buttons, its conducted-change
   search and its child-session rows are gone. Record: `ADR [coordination-panels]`.
 - **devkit-openspec**: `roadmap-loop.mjs status --board` prints every roadmap's board as JSON
   (`version` 1: counts, places, rounds and groups), placed by the same function as the text board of

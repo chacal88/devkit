@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=15 commit=d6011e8b99f380bb2c132f643fdbbf6e70eb4ec9 -->
+<!-- devkit-stage design result=passed attempt=16 commit=ca5c15cf4358015ff08f81747a371065b60bbf40 -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -290,7 +290,8 @@ kind: 'help' } | { kind: 'document', file, from: 'change' | 'stage', text?, erro
 text read at its press and held only while the second pane shows it, D-20); `isReading`. Each screen's builder returns `Row[]`, one model drawn twice:
 `renderRows` maps it to elements, `rowsText` to the plain lines of `/devkit-panel status`. A row is one
 of `title`, `caption`, `heading` (left text, right text), `line` (glyph, text, right text, optional
-press or link, optional tint), `dots` (marks), `wagons` (chips), `bar` (percent), `code`, `box` (rows on
+press, optional tint; no link: the pane draws no Link element, D-20), `markdown` (a document's text, drawn
+with the Markdown element, D-20), `dots` (marks), `wagons` (chips), `bar` (percent), `code`, `box` (rows on
 a tint), `space` (a divider), `foot`.
 
 ### D-6 Which panel, and the switches
@@ -607,8 +608,8 @@ render reads it again, and the text is dropped when the pane closes. No `file://
 |---|---|---|---|---|
 | 1 | Back link, hint | `change.id`; press: from the change panel closes the second pane (back to the change panel), from the stage detail shows the stage detail again | `‹ <id>`, `Esc fecha` | `‹ <id>`, `Esc closes` |
 | 2 | Title | the document's label (D-8 #14's names, or the stage file's name) | `Requisitos`, `Decisões`, `Proposta`, `Design`, `Tarefas` | `Requirements`, `Decisions`, `Proposal`, `Design`, `Tasks` |
-| 3 | Body | the file's first 400 lines, drawn with the Markdown element | the file's words | the file's words |
-| 4 | Cut line | when the file has more than 400 lines | `… continua em <path>` | `… continues in <path>` |
+| 3 | Body | the file's first 400 lines and at most its first 100,000 characters (the host's Markdown limit), whichever is shorter, drawn with the Markdown element; a final newline ends the last line and starts no other, so a file of 400 lines ending in a newline is 400 lines | the file's words | the file's words |
+| 4 | Cut line | when the body was cut, by lines or by characters | `… continua em <path>` | `… continues in <path>` |
 | 5 | Unreadable | the read failed (no file, a refusal) | `Não foi possível ler <path>.` | `Could not read <path>.` |
 | 6 | Footer | the file's path, as text | `<path>` | `<path>` |
 
@@ -621,7 +622,9 @@ panel (`from: 'change'`) the back link closes the pane. Esc closes the pane in b
 Esc is the host's: the test engine's `$.ui` offers render, scroll, focus, press, input, select and mount,
 and no `$.ui.close` that raises a person's close, so `closeOnEscape` is asserted as an option of
 `$.ui.open`, and the back links (`‹ <id>` of the stage detail and of the document screen) are tested by
-their press: it clears the subject and closes the pane. The `ui.close` hook, for a close the person
+their press: the stage detail's clears the subject and closes the pane; the document screen's closes the
+pane when the document came from the change panel and shows the stage detail again when it came from the
+stage detail (D-20 #1). The `ui.close` hook, for a close the person
 raises, is not simulated.
 
 The document screen's cases (D-20, task 5.1): each of the five documents opens from the change panel with
@@ -729,7 +732,7 @@ the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--boar
 | same file, `AC-12 looks-like-app-panel` with `AC-21 step-detail` (`:2093`) | the bar is one row of two Boxes at 24, 38, 80 and 140 columns, no glyph | changed (task 4.1): the same invariant on the stage detail's bar |
 | same file, `AC-5 child-sessions-with-icons` (`:618`, `:1029`, `:1030`, `:1052`, `:1053`, `:1070`, `:1071`, `:1073`, `:1158`, `:1194`, `:1207`, `:1217`, `:1238`, `:1260`, `:1272`), `D9` (`:1082`) | `list_sessions` and `open_session_in` | retired (task 1.5); task 5.1 asserts no tool call at all |
 | same file, `AC-8 buttons-visibly-fill` (`:1323`, `:1324`, `:1325`, `:1327`, `:1344`, `:1360`, `:1376`, `:1409`), `AC-18 owner-run-actor` (`:1787`, `:2120`, `:2134`) | the owner buttons filling the prompt (`commands.ts`), `owner-run` reading as the owner acting | retired (task 1.5); the spec scenario "The panel's buttons" is removed; task 5.1 asserts no fill and no old button label; who acts comes from the state (`whoActs`, task 2.2) |
-| same file, `AC-15 summary-and-documents` (`:1603`, `:1744`, `:1761`, `:2144`) | the summary, the document pane with tabs, sections and chips | retired (task 1.5); kept invariants re-tested in 4.1: the summary from the proposal, documents as `file://` Links |
+| same file, `AC-15 summary-and-documents` (`:1603`, `:1744`, `:1761`, `:2144`) | the summary, the document pane with tabs, sections and chips | retired (task 1.5); kept invariants re-tested in 4.1 and 5.1: the summary from the proposal; a document opens on a press in the second pane, no `file://` Link (D-20) |
 | same file, `AC-16 detail-pane` (`:1438`, `:1463`, `:1641`, `:1667`, `:1693`, `:1712`, `:2171`) | the second pane's subjects, copy, scroll, the amber callout | changed (tasks 4.1, 5.1): kept, the second pane opens only on a press with `focus` and `closeOnEscape`, no refresh, tick or render opens it, its close clears the subject; copy, scroll and the callout go |
 | same file, `AC-9 band-shows-conducted-change` `:1805` | the band reads the conducted change's glyph, id, step, what is left and who acts, with `Abrir painel`, then `Fechar painel` | changed (tasks 3.1, 5.1): the band's change line is the session branch's change (D-11 #1), and its button only opens (`Abrir painel` after each press, the spec's "The button") |
 | same file, `AC-9 band-shows-conducted-change` `:1830` | with no conducted change the band is the count of open changes, then none; English too | changed (task 3.1): the roadmap line with the sums of D-13, and the before-any-read line, in both languages |
@@ -778,6 +781,28 @@ both on `main` (the roadmap panel), unchanged; `plugins/panel/README.md`, the pa
 `docs/openspec-flow.md`, the `devkit-panel` row of `README.md` and the `panel` row of `docs/conventions.md`
 are pinned by no `*.test.mjs` sentence (`test-suite.test.mjs:863` names the README's path only, for the
 selection rule).
+
+**The checks of a `file://` link or a `link` field** (task 5.1), every one found by searching
+`screens.test.tsx`, `panel.test.tsx` and `model.test.tsx` for `file://`, `link`, `href` and `Link`, at
+`ca5c15cf` and in the working tree (line numbers of the working tree, HEAD's in brackets). Invariant: a
+document is opened by a press, never by a link (D-20); layer the builders `change-panel.ts`,
+`stage-detail.ts` (in `screens.test.tsx`) or `register.tsx` through the mod harness (in `panel.test.tsx`);
+suite `plugin test plugins/panel`.
+
+| Case | Fate |
+|---|---|
+| `screens.test.tsx:547-549` [`:517`], the helper `docLineOf` | changed: finds a document line by its press (`action.kind === 'document'`), not by a `link` |
+| `screens.test.tsx:858` [`:826`] "D-8 #14 the documents whose stage has a result are file:// links…", checks `:862-863` [`:830-831`] | changed, renamed for presses: each document line carries the press `{ kind: 'document', file, from: 'change' }` (`requirements.md`, `tasks.md`, …) and no `link` |
+| `screens.test.tsx:1013` [`:981`] "D-9 #14 the implementation stage's file is tasks.md, a file:// link…", check `:1016` [`:984`] | changed, renamed: `Tarefas` carries `{ kind: 'document', file: 'tasks.md', from: 'stage' }` and no `link` |
+| `screens.test.tsx:1032` [`:1000`] "D-9 another stage: its place, title, who, the stage results' next reason and its file…", check `:1041` [`:1009`] | changed: `Revisão de código` carries `{ kind: 'document', file: 'review.md', from: 'stage' }` and no `link` |
+| `screens.test.tsx:1058` [`:1026`] "D-9 #14 the specs stage's file is the specs folder", check `:1062` [`:1030`] | changed: the line is the folder's path as text (`<root>/openspec/changes/<id>/specs`), with no press and no `link` |
+| `panel.test.tsx:1659` (working tree only, a 5.1 case) "D-8 #14 the change panel's documents are file:// Links…" | changed before it is committed: the documents are presses that open the document screen, and no drawn tree holds a Link with a `file://` href |
+| `panel.test.tsx:266-272` [`:261`], the helper `leaves` (a Link's label) | unchanged: a generic reader of drawn text; with no Link drawn it reads none |
+| the help, back and "› Roadmap" presses (`screens.test.tsx:384`, `:878-879`, `:891`, `:903`, `:922`, `:1084`; `panel.test.tsx:12`, `:1639`) and the help panel's `link do Jira` / `Jira link` texts (`screens.test.tsx:1113-1139`) | unchanged: no document link |
+| `model.test.tsx` | none found |
+
+A case the list missed: a check of a `file://` address or of a `link` field on a document's line becomes a
+check of its `document` press (and of no `link`); the specs folder's line is text with no press.
 
 **Map edits** (`scripts/test-map.json`, same commit as the test, task 1.2): `roadmap-board.test.mjs`
 added to `files["plugins/openspec/hooks/roadmap-loop.mjs"]`, `direct["plugins/openspec/hooks/roadmap-loop.mjs"]`

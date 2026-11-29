@@ -53,24 +53,24 @@ form of the board with one classifier for text and JSON (question 6), and let th
    JSON board, so a change sits in the same group in both. The JSON board is a contract between the
    openspec pack, which prints it, and the panel pack, which reads it: the pane parses neither the
    text board nor a roadmap file nor a run file.
-3. **The change panel and the stage detail read more sources, for the change shown.** For the
-   change the change panel shows, and for no other, the pane runs `flow-check.mjs <id> --json` for
-   each stage's result, and reads the `devkit-stage` header of the stage file for the stage detail
-   and the summary line of `openspec/changes/<id>/proposal.md` for the panel's header. It reads
-   `openspec/changes/<id>/tasks.md` for the change shown and, on every refresh, for the session's
-   own change (the change whose id is the branch of the session's worktree), whose state it also
-   reads on every refresh: the band above the prompt box shows that change's phase and task counts
-   whatever panel is open. The pane reads the project's `openspec/config.yaml` for the help panel's
-   "This project" lines and for the driver and ship mode in the change panel's header. `flow-check.mjs <id> --json` gives each stage's name and
-   reason in the pack's language through its `titleText` and `reasonText` fields (and
-   `next.reasonText`), which this change adds beside the unchanged English `title` and `reason`; the
-   pane draws those, falling back to `title` and `reason`. At a press on a document's name, the pane also reads that one
-   file of the change shown (`openspec/changes/<id>/<file>` under the root its state names) and
-   draws it in the second pane; it is read at the press only, never on a refresh or a timer, and
-   dropped when the pane closes. These are
-   facts the change's files already hold, read on each refresh and stored nowhere; they never
-   decide a change's state, which stays decision 1's. The exception is written in the spec delta of
-   the panels' capability.
+3. **The change panel and the stage detail read more sources, for the change shown and the
+   session's change.** On each refresh, for the change the change panel shows and for no other, the
+   pane runs `flow-check.mjs <id> --json` for each stage's result, and reads
+   `openspec/changes/<id>/tasks.md`, the summary line of `openspec/changes/<id>/proposal.md` for the
+   panel's header and, for the stage detail, the `devkit-stage` header of the stage file.
+   `flow-check.mjs <id> --json` gives each stage's name and reason in the pack's language through its
+   `titleText` and `reasonText` fields (and `next.reasonText`), which this change adds beside the
+   unchanged English `title` and `reason`; the pane draws those, falling back to `title` and
+   `reason`. On every refresh, whatever panel is open, the pane also reads the state and `tasks.md`
+   of the session's own change (the change whose id is the branch of the session's worktree), so the
+   band above the prompt box shows that change's phase and task counts. At a press on a document's
+   name, and only then, the pane reads that one file of the change shown
+   (`openspec/changes/<id>/<file>` under the root its state names) and draws it in the second pane;
+   it is never read on a refresh or a timer, and is dropped when the pane closes. The pane reads the
+   project's `openspec/config.yaml` for the help panel's "This project" lines and for the driver and
+   ship mode in the change panel's header. These are facts the change's files already hold, stored
+   nowhere between reads; they never decide a change's state, which stays decision 1's. The exception
+   is written in the spec delta of the panels' capability.
 4. **No other source.** The pane runs neither `conduct-check` nor `deliver-check`, reads no
    transcript, and keeps nothing between reads but the time of its last read. Every command it runs
    receives `--lang` set to the pack's `language` option.

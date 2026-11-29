@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=15 commit=d6011e8b99f380bb2c132f643fdbbf6e70eb4ec9 -->
+<!-- devkit-stage tasks result=passed attempt=16 commit=ca5c15cf4358015ff08f81747a371065b60bbf40 -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -324,13 +324,21 @@ record: `release.md` states the release and the delivery writes it at the merge.
   400-line file with no cut line and a 401-line one cut with `… continua em <path>` / `… continues in
   <path>`, an unreadable file's one line with its path, no `fs.read` of a document without its press or
   on a refresh or a tick, the read under the shown change's `root`, no `file://` href in any tree on the
-  desktop or the terminal surface, the specs folder with no press). Done when the red run is in
+  desktop or the terminal surface, the specs folder with no press; a 400-line file ending in a newline has
+  no cut line; a body over 100,000 characters is cut there with the same line). And the checks of a
+  `file://` link or a `link` field D-15's table "The checks of a `file://` link or a `link` field" lists,
+  each changed as that table says and named in the commit message with its invariant, layer and suite:
+  `screens.test.tsx` `docLineOf` (`:547-549`), "D-8 #14 the documents whose stage has a result…" (`:858`),
+  "D-9 #14 the implementation stage's file is tasks.md…" (`:1013`), "D-9 another stage…" (`:1032`, check
+  `:1041`), "D-9 #14 the specs stage's file is the specs folder" (`:1058`, check `:1062`), and the working
+  tree's `panel.test.tsx:1659`; a case that list missed follows its rule. Done when the red run is in
   `proof/red-5.txt`.
 - [ ] 5.2 Implement D-6's first panel and switches (in `rows.tsx` a press `Action` kind that carries the
   change's id, `{ kind: 'change', id }`, and in `roadmap-panel.ts` that press on each in-progress line of
   this clone; a line on another machine gets none), the change panel and the stage detail drawn by
   `register.tsx` with the shown change's reads of D-4, the back links' press that clears the subject and closes the second pane, the `ui.close` hook that
-  clears it for a close the person raises (D-6), the document screen of D-20 (`document-screen.ts`, its
+  clears it for a close the person raises (D-6), the document screen of D-20 (`document-screen.ts`; in `rows.tsx` a `markdown` row kind drawn with the
+  Markdown element (`RowElements` gains `Markdown`) and a `{ kind: 'document', file, from }` press kind; its
   labels in `text.ts`, the presses in `change-panel.ts` and `stage-detail.ts`, the read in `reads.ts`; the
   Link elements with a `file://` href removed from `rows.tsx` and the builders), the band's button, the command (its screen words and
   `argumentHint`, D-12) and the tool's text form in `register.tsx`. Done when the binary's `plugin test plugins/panel` passes, and its
