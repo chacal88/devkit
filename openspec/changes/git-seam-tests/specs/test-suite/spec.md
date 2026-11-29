@@ -22,10 +22,14 @@ The runner SHALL refuse a `DEVKIT_SUITE_GIT` value other than empty or `real` be
 - **THEN** it exits 2, runs no file, and standard error names `Real` and the two accepted values
 
 ### Requirement: The whole-suite runs that guard the base run on real git
-The train's command (`devkit.delivery.train` in `openspec/config.yaml`) and CI's `check` job on a push to `main` SHALL set `DEVKIT_SUITE_GIT=real`. When `--own-files` falls back to the whole suite because the branch is a train branch, the runner SHALL run every file with the switch set. A change's own pull request and a local `--own-files` run SHALL keep the fake.
+The train's command (`devkit.delivery.train` in `openspec/config.yaml`) and CI's `check` job on a push to `main` SHALL set `DEVKIT_SUITE_GIT=real`. When `--own-files`, with or without `--direct`, falls back to the whole suite because the branch is a train branch, the runner SHALL run every file with the switch set. A change's own pull request and a local `--own-files` run of either tier SHALL keep the fake.
 
 #### Scenario: A train's pull request
 - **WHEN** `node scripts/test-suite.mjs --own-files` runs with `GITHUB_HEAD_REF=train/7`
+- **THEN** it selects the whole suite and each file runs with `DEVKIT_SUITE_GIT=real`
+
+#### Scenario: The direct tier on a train branch
+- **WHEN** `node scripts/test-suite.mjs --own-files --direct` runs with `GITHUB_HEAD_REF=train/7`
 - **THEN** it selects the whole suite and each file runs with `DEVKIT_SUITE_GIT=real`
 
 #### Scenario: A change's pull request

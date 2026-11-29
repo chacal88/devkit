@@ -3,25 +3,28 @@
 
 Change: `git-seam-tests` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
 (sources: `requirements.md`, `decisions.md`, `proof/classification.txt`, `release.md`). Base:
-`origin/main` at `e0d0fc00`; the branch has merged nothing since. The record is
-`docs/adr/git-seam-tests.md`, cited `ADR [git-seam-tests]`, the adr-author's draft that
-`decisions.md` lists. Implementation waits for the sibling change `fast-suite` to merge: its head
-`8ee89e99` splits and rewrites the test files this plan converts (72 test files there, 50 here), so
-task 1.1 merges `origin/main` first and moves every path this plan names to the split files.
+`origin/main` at `3fd7c900` (train 28), merged into the branch at `51ae6d1a` by task 1.1. The record
+is `docs/adr/git-seam-tests.md`, cited `ADR [git-seam-tests]`, the adr-author's draft that
+`decisions.md` lists. The merge brought the sibling change `fast-suite` (its head `8ee89e99`): it
+split the test files this plan converts (46 test files under the suite's four folders before it, 70
+now) and added the direct tier of the phase gates, so task 1.1 moved every path, figure and gate this
+plan names to the merged tree.
 
 ## Why
 
 Every hook module and several skill scripts spawn `git` on their own, so a test of a decision they
 take builds a real repository and spawns git for every fact it reads. The classification
 (`proof/classification.txt`, AC-1) counted 21,620 git calls in seven sampled files, about 36 to 42%
-of their 815 s; the whole suite takes 741 s (fast-suite's `after-l2.txt`) and a change on a hook
-script waits 17 to 22 minutes for its own gate. One seam, a fake git by default in the tests and a
-real-git switch for the whole-suite runs take that cost out of a change's own gates, and the switch
-keeps a fake that drifts from real git from reaching `main`.
+of their 815 s; the whole suite takes 698.6 s (fast-suite's `head-whole.txt`), and a change on
+`change-loop.mjs` waits about 16 minutes for its full own-files gate (964.1 s) and about 7 for a
+phase gate (398.8 s, the direct tier; fast-suite's `gate-pair.txt`). One seam, a fake git by default
+in the tests and a real-git switch for the whole-suite runs take that cost out of a change's own
+gates, and the switch keeps a fake that drifts from real git from reaching `main`.
 
-The gain is modest: about 17% of the sample's time (16.6 to 19.1%), so the targets are at most 83%
-of today's time for the whole suite and for a hook-script change's gate (`design.md` D-9). The
-owner's 5-minute target for the whole suite is out of reach for this change.
+The gain is modest: about 15% of the suite's time (14 to 16%; 16.6 to 19.1% in the sample, less the
+tests on the simulated GitHub that stay on real git), so the targets are at most 86% of today's time
+for the whole suite and for both tiers of a hook-script change's gate (`design.md` D-9). The owner's
+5-minute target for the whole suite is out of reach for this change.
 
 ## What Changes
 
@@ -41,7 +44,9 @@ owner's 5-minute target for the whole suite is out of reach for this change.
   it; a change's own pull request and a local `--own-files` gate run on the fake.
 - **The suite converted** file by file to the fake; the real layer (the guard's readings, the
   collectors' contract, the train's and the release's merges, worktree creation and the change's
-  open and push) stays on real git, listed by file and test in `design.md` D-7.
+  open and push) stays on real git, listed by file and test in `design.md` D-7, together with the
+  tests whose repository a program other than the test's Node process reads (`check.py`, the
+  simulated GitHub's `gh`, a counting `git` on `PATH`).
 - `CONTRIBUTING.md` and `docs/openspec-flow.md` state the switch, the real layer, the new real-git
   row and the measured times. `CLAUDE.md` is the owner's file and this change does not edit it: the
   change's `proof/claude-md-stale.txt` lists each `CLAUDE.md` line the change makes stale, quoted,
@@ -93,19 +98,23 @@ None.
 - `plugins/compozy/kit/scripts/` (devkit-compozy): nothing; `install-kit.mjs` is an exception.
 - Repository only: `scripts/git-fake.mjs`, `scripts/git-fake-preload.mjs`, `scripts/test-suite.mjs`,
   `scripts/test-map.json`, `openspec/config.yaml` (the train's command), `.github/workflows/ci.yml`,
-  `CONTRIBUTING.md`, `docs/openspec-flow.md`; 29 test files converted (`design.md` D-8). `CLAUDE.md`
+  `CONTRIBUTING.md`, `docs/openspec-flow.md`; 51 test files converted, the 29 files before
+  fast-suite's split, and the twelve fixtures modules scanned or routed (`design.md` D-8). `CLAUDE.md`
   is not edited; `openspec/changes/git-seam-tests/proof/claude-md-stale.txt` lists its stale lines,
   which the retro stage proposes to the owner.
 - Consumer projects: nothing changes; the CI download set (`guard.mjs`, `deliver-check.mjs`,
   `merge-setup.mjs`) stays three files.
 
-Dependencies: `fast-suite` merged into `origin/main` (task 1.1); `ADR [git-seam-tests]` (draft);
-ADR 0026 decisions 1 and 5 and ADR 0036 decisions 5 and 6, which that record amends;
-`ADR [fast-suite]` decision 3. Open decisions inherited: none (the repository keeps no
-open-decisions log).
+Dependencies: `fast-suite` merged into `origin/main` (done, task 1.1); `ADR [git-seam-tests]`
+(accepted, unnumbered); ADR 0026 decisions 1 and 5 and ADR 0036 decisions 5 and 6, which that record
+amends; ADR 0037 decisions 3 to 5 (`fast-suite`'s record: the documents' figures and the direct
+tier of the phase gates). Open decisions inherited: none (the repository keeps no open-decisions
+log).
 
-Exit criteria: every phase gate of `tasks.md` green; `node scripts/test-suite.mjs` and
-`DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs` green on the head after the last merge of the
-base; `node scripts/test-suite.mjs --own-files` its own passing row; `python3 scripts/check.py`,
+Exit criteria: every phase gate of `tasks.md` green (`node scripts/test-suite.mjs --own-files
+--direct` and `python3 scripts/check.py`, as `openspec/config.yaml`'s `Gates:` line states);
+`node scripts/test-suite.mjs` and `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs` green on the
+head after the last merge of the base; `node scripts/test-suite.mjs --own-files` its own passing row
+at the evidence gate; `python3 scripts/check.py`,
 `python3 scripts/gen-catalog.py --check`, `node plugins/compozy/kit/scripts/gen-agents.mjs --check`
 and `claude plugin validate .` pass; `openspec validate git-seam-tests --type change --strict` passes.
