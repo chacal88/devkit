@@ -1,0 +1,343 @@
+fast-suite task 3.6: the live files' readers (D-13). A hit is live when the path is joined to the checkout's root (REPO_ROOT, repoRoot, REPO, three folders up from the test's folder, or a helper of the file whose root is the checkout: readRepo, repoText, textOf, read) and scratch otherwise (a fixture repository's copy, a text, a written file, a path in a message, a test name, a comment).
+head 1e6ebfcf (the grep run on its working tree, with this change's edits)
+grep: grep -rnE "roadmap\.md|config\.yaml" plugins --include='*.test.mjs' --include='*-fixtures.mjs'
+script: node /var/tmp/devkit-fast-suite/live-readers.mjs <repo root> (verbatim at the end)
+
+file:line | live or scratch | how decided | key it feeds
+plugins/compozy/skills/screen-design/scripts/screens-check.test.mjs:51 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/compozy/skills/screen-design/scripts/screens-check.test.mjs:167 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/compozy/skills/screen-design/scripts/screens-check.test.mjs:175 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs:478 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs:572 | live | read (line 543) joins REPO | openspec/config.yaml
+plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs:787 | live | read (line 762) joins REPO | openspec/config.yaml
+plugins/openspec/hooks/deliver-check-items.test.mjs:85 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-items.test.mjs:156 | scratch | root is a fixture root (line 135: gitRepo({ config: 'schema: devkit\n', changes: {) | none
+plugins/openspec/hooks/delivery-models-rows.test.mjs:27 | scratch | root is a fixture root (line 25: tmpFolder('devkit-delivery-models-cfg-');) | none
+plugins/openspec/hooks/delivery-models-rows.test.mjs:1145 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-models-rows.test.mjs:1220 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-loop-declared.test.mjs:632 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-loop-declared.test.mjs:1094 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-loop-declared.test.mjs:1151 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-loop-declared.test.mjs:1215 | live | joined to the checkout root | openspec/config.yaml
+plugins/openspec/hooks/change-loop-declared.test.mjs:1303 | scratch | a comment | none
+plugins/openspec/hooks/change-loop-declared.test.mjs:1306 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-loop-declared.test.mjs:1309 | live | joined to the checkout root | openspec/config.yaml
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:539 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:544 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:553 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:587 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:599 | scratch | a test name | none
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:604 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:606 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:622 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/guard.test.mjs:24 | scratch | root is a fixture root (line 20: tmpFolder('devkit-guard-');) | none
+plugins/openspec/hooks/guard.test.mjs:34 | scratch | root is a fixture root (line 20: tmpFolder('devkit-guard-');) | none
+plugins/openspec/hooks/guard.test.mjs:367 | scratch | root is a fixture root (line 364: repo({ changes: { x: lite } });) | none
+plugins/openspec/hooks/guard.test.mjs:377 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/guard.test.mjs:396 | scratch | root is a fixture root (line 395: repo({ changes: { x: lite } });) | none
+plugins/openspec/hooks/guard.test.mjs:483 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/guard.test.mjs:486 | live | read (line 476) joins root = join(here, '..', '..', '..'); (line 475) | openspec/config.yaml
+plugins/openspec/hooks/guard.test.mjs:499 | scratch | a comment | none
+plugins/openspec/hooks/guard.test.mjs:503 | scratch | root is a fixture root (line 501: base || tmpFolder('devkit-optin-');) | none
+plugins/openspec/hooks/guard.test.mjs:512 | scratch | root is a fixture root (line 501: base || tmpFolder('devkit-optin-');) | none
+plugins/openspec/hooks/guard.test.mjs:541 | scratch | a test name | none
+plugins/openspec/hooks/guard.test.mjs:542 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/guard.test.mjs:584 | scratch | a test name | none
+plugins/openspec/hooks/guard.test.mjs:614 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/guard.test.mjs:617 | live | read (line 607) joins root = join(here, '..', '..', '..'); (line 606) | openspec/config.yaml
+plugins/openspec/hooks/guard.test.mjs:1169 | live | root = join(here, '..', '..', '..'); (line 1157) | openspec/config.yaml
+plugins/openspec/hooks/guard.test.mjs:1174 | scratch | a test name | none
+plugins/openspec/hooks/guard.test.mjs:1176 | live | root = join(here, '..', '..', '..'); (line 1175) | openspec/config.yaml
+plugins/openspec/hooks/guard.test.mjs:1178 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/guard.test.mjs:1212 | live | root = join(here, '..', '..', '..'); (line 1199) | openspec/config.yaml
+plugins/openspec/hooks/guard.test.mjs:1235 | live | root = join(here, '..', '..', '..'); (line 1226) | openspec/config.yaml
+plugins/openspec/hooks/guard.test.mjs:1553 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/guard.test.mjs:1573 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/guard.test.mjs:1740 | scratch | a test name | none
+plugins/openspec/hooks/guard.test.mjs:1744 | live | read (line 1742) joins root = join(here, '..', '..', '..'); (line 1741) | openspec/config.yaml
+plugins/openspec/hooks/guard.test.mjs:1911 | scratch | root is a fixture root (line 1910: repo({ changes: { feat: approved } });) | none
+plugins/openspec/hooks/guard.test.mjs:2056 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/guard.test.mjs:2079 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/guard.test.mjs:2108 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/guard.test.mjs:2128 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/guard.test.mjs:2130 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/guard.test.mjs:2140 | scratch | a comment | none
+plugins/openspec/hooks/guard.test.mjs:2156 | live | root = join(here, '..', '..', '..'); (line 2143) | openspec/config.yaml
+plugins/openspec/hooks/guard.test.mjs:2157 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/validate-type.test.mjs:69 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-state-stages.test.mjs:161 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:70 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:373 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/conduct-check-sessions.test.mjs:157 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs:160 | live | read (line 130) joins REPO | openspec/config.yaml
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs:358 | scratch | root is a fixture root (line 352: gitRepo({ config: 'schema: devkit\ndevkit:\n  language: fr\n) | none
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs:438 | scratch | root is a fixture root (line 424: projectWith(roadmapText('[ ] a', '[ ] b'));) | none
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs:946 | live | read (line 925) joins REPO | openspec/config.yaml
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs:971 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs:1161 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs:1177 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-fixtures.mjs:32 | scratch | root is a fixture root (line 30: tmpFolder('devkit-train-cfg-');) | none
+plugins/openspec/hooks/delivery-train-fixtures.mjs:189 | scratch | wt is a fixture root (line 186: p.t.addWt(`archive-${id}`, { branch: `chore/archive-${id}`, ) | none
+plugins/openspec/hooks/status-line.test.mjs:779 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/conduct-check-release.test.mjs:172 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:71 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:135 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:159 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:336 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:438 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:445 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:446 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:536 | live | textOf, deliver-check-archive-summary.test.mjs, deliver-check-cli.test.mjs, stage-models-spend.test.mjs: readFileSync(join(<checkout>, ...p)) | openspec/config.yaml
+plugins/openspec/hooks/flow-check.test.mjs:276 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/flow-check.test.mjs:363 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/flow-check.test.mjs:578 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/flow-check.test.mjs:1001 | scratch | a comment | none
+plugins/openspec/hooks/flow-check.test.mjs:1997 | scratch | root is a fixture root (line 1996: tmpFolder('devkit-stage-roles-cfg-');) | none
+plugins/openspec/hooks/flow-check.test.mjs:2073 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/stage-models-roadmap.test.mjs:25 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/conduct-check-fixtures.mjs:60 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/conduct-check-fixtures.mjs:146 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-fixtures.mjs:224 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-fixtures.mjs:228 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/release-note.test.mjs:592 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/release-note.test.mjs:600 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/release-note.test.mjs:893 | scratch | a comment | none
+plugins/openspec/hooks/release-note.test.mjs:987 | live | repoText, release-note.test.mjs, release-tags.test.mjs: readFileSync(join(<checkout>, ...parts)) | openspec/config.yaml
+plugins/openspec/hooks/project-loop-start.test.mjs:124 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-start.test.mjs:247 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-start.test.mjs:260 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-start.test.mjs:335 | scratch | a test name | none
+plugins/openspec/hooks/project-loop-start.test.mjs:336 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-start.test.mjs:341 | scratch | r is a fixture root (line 232: FC.computeFlow(facts, flow, {});) | none
+plugins/openspec/hooks/project-loop-start.test.mjs:346 | scratch | r is a fixture root (line 232: FC.computeFlow(facts, flow, {});) | none
+plugins/openspec/hooks/project-loop-start.test.mjs:531 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-start.test.mjs:553 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-start.test.mjs:558 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-start.test.mjs:604 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-start.test.mjs:615 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-start.test.mjs:680 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-suite.test.mjs:522 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-suite.test.mjs:860 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-suite.test.mjs:864 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-suite.test.mjs:1083 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-suite.test.mjs:1115 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-suite.test.mjs:1120 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-suite.test.mjs:1121 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-suite.test.mjs:1351 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-suite.test.mjs:1359 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-suite.test.mjs:1431 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-suite.test.mjs:1437 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-suite.test.mjs:1615 | scratch | a comment | none
+plugins/openspec/hooks/test-suite.test.mjs:1617 | live | joined to the checkout root | openspec/config.yaml
+plugins/openspec/hooks/test-suite.test.mjs:1621 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-suite.test.mjs:1750 | live | read (line 1731) joins REPO_ROOT | openspec/config.yaml
+plugins/openspec/hooks/test-suite.test.mjs:1958 | scratch | a comment | none
+plugins/openspec/hooks/test-suite.test.mjs:1962 | scratch | a comment | none
+plugins/openspec/hooks/test-suite.test.mjs:1975 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-suite.test.mjs:1977 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-suite.test.mjs:1978 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-models-archive.test.mjs:190 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-models-archive.test.mjs:429 | live | read (line 414) joins root = join(HERE, '..', '..', '..'); (line 413) | openspec/config.yaml
+plugins/openspec/hooks/change-loop-fixtures.mjs:29 | scratch | root is a fixture root (line 27: tmpFolder('devkit-change-loop-cfg-');) | none
+plugins/openspec/hooks/delivery-train-archives.test.mjs:142 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-archives.test.mjs:145 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-archives.test.mjs:183 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-archives.test.mjs:193 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-archives.test.mjs:210 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-archives.test.mjs:211 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-archives.test.mjs:310 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-state-listing.test.mjs:179 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-state-listing.test.mjs:188 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-records.test.mjs:35 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-cli.test.mjs:250 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-cli.test.mjs:268 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-cli.test.mjs:302 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-cli.test.mjs:608 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-cli.test.mjs:1039 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-rounds.test.mjs:22 | scratch | wt is a fixture root | none
+plugins/openspec/hooks/project-loop-rounds.test.mjs:120 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-rounds.test.mjs:126 | scratch | wt2 is a fixture root (line 125: roundsSlice(none);) | none
+plugins/openspec/hooks/project-loop-rounds.test.mjs:423 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-rounds.test.mjs:559 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-rounds.test.mjs:560 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-loop-next.test.mjs:874 | scratch | a comment | none
+plugins/openspec/hooks/change-loop-next.test.mjs:877 | scratch | broken is a fixture root (line 875: tmpFolder('devkit-change-loop-broken-');) | none
+plugins/openspec/hooks/change-loop-next.test.mjs:1019 | scratch | opened is a fixture root (line 1017: tmpFolder('devkit-change-loop-setup-bare-openspec-');) | none
+plugins/openspec/hooks/change-loop-next.test.mjs:1033 | scratch | outerBare is a fixture root (line 1031: realpathSync(tmpFolder('devkit-change-loop-setup-nested-bare) | none
+plugins/openspec/hooks/change-loop-next.test.mjs:1081 | scratch | a test name | none
+plugins/openspec/hooks/change-loop-next.test.mjs:1085 | scratch | broken is a fixture root (line 1082: tmpFolder('devkit-change-loop-setup-broken-');) | none
+plugins/openspec/hooks/change-loop-post-merge.test.mjs:497 | live | readRepo, change-loop-fixtures.mjs: readFileSync(join(REPO_ROOT, ...p)) | openspec/roadmap.md
+plugins/openspec/hooks/change-loop-compozy.test.mjs:368 | live | readRepo, change-loop-fixtures.mjs: readFileSync(join(REPO_ROOT, ...p)) | openspec/config.yaml
+plugins/openspec/hooks/change-loop-compozy.test.mjs:382 | live | readRepo, change-loop-fixtures.mjs: readFileSync(join(REPO_ROOT, ...p)) | openspec/roadmap.md
+plugins/openspec/hooks/change-loop-compozy.test.mjs:1124 | live | readRepo, change-loop-fixtures.mjs: readFileSync(join(REPO_ROOT, ...p)) | openspec/config.yaml
+plugins/openspec/hooks/change-loop-compozy.test.mjs:1125 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-loop-compozy.test.mjs:1138 | live | readRepo, change-loop-fixtures.mjs: readFileSync(join(REPO_ROOT, ...p)) | openspec/roadmap.md
+plugins/openspec/hooks/conduct-check-rows.test.mjs:39 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/conduct-check-rows.test.mjs:50 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/conduct-check-rows.test.mjs:354 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/conduct-check-rows.test.mjs:384 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/conduct-check-rows.test.mjs:418 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/conduct-check-rows.test.mjs:496 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/conduct-check-rows.test.mjs:862 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/conduct-check-rows.test.mjs:884 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/conduct-check-rows.test.mjs:960 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/stage-models-spend.test.mjs:162 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/stage-models-spend.test.mjs:175 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/stage-models-spend.test.mjs:186 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/stage-models-spend.test.mjs:225 | live | textOf, deliver-check-archive-summary.test.mjs, deliver-check-cli.test.mjs, stage-models-spend.test.mjs: readFileSync(join(<checkout>, ...p)) | openspec/config.yaml
+plugins/openspec/hooks/stage-models-spend.test.mjs:236 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-fixtures.mjs:17 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-fixtures.mjs:50 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/release-merge.test.mjs:814 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/release-merge.test.mjs:1426 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/release-merge.test.mjs:1430 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/release-merge.test.mjs:1434 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-next.test.mjs:34 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-next.test.mjs:107 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-next.test.mjs:111 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-fixtures.mjs:115 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/stage-models-table.test.mjs:35 | scratch | root is a fixture root (line 33: tmpFolder('devkit-stage-models-');) | none
+plugins/openspec/hooks/stage-models-table.test.mjs:378 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/stage-models-fixtures.mjs:27 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/roadmap-loop.test.mjs:987 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/roadmap-loop.test.mjs:1041 | scratch | root is a fixture root (line 1036: gitRepo({ config: 'schema: devkit\n' });) | none
+plugins/openspec/hooks/roadmap-loop.test.mjs:1044 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/roadmap-loop.test.mjs:1059 | scratch | empty is a fixture root (line 1056: projectWith(null);) | none
+plugins/openspec/hooks/roadmap-loop.test.mjs:1065 | scratch | pt is a fixture root (line 1060: gitRepo({ config: 'schema: devkit\ndevkit:\n  language: pt-B) | none
+plugins/openspec/hooks/roadmap-loop.test.mjs:1398 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/project-loop-documents.test.mjs:52 | live | read (line 26) joins REPO_ROOT | openspec/config.yaml
+plugins/openspec/hooks/change-loop-remote-state.test.mjs:194 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-loop-remote-state.test.mjs:382 | live | readRepo, change-loop-fixtures.mjs: readFileSync(join(REPO_ROOT, ...p)) | openspec/roadmap.md
+plugins/openspec/hooks/change-loop-remote-state.test.mjs:518 | scratch | a comment | none
+plugins/openspec/hooks/change-loop-remote-state.test.mjs:565 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-loop-remote-state.test.mjs:625 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-loop-remote-state.test.mjs:723 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-loop-remote-state.test.mjs:797 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-loop-remote-state.test.mjs:1268 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/change-loop-remote-state.test.mjs:1727 | live | readRepo, change-loop-fixtures.mjs: readFileSync(join(REPO_ROOT, ...p)) | openspec/config.yaml
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:517 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:821 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:945 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:1154 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:1608 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:199 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:483 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:703 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:704 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:706 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:709 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:710 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:717 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:720 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:721 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:724 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:728 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:735 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:746 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:753 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-fixtures.mjs:51 | scratch | root is a fixture root (line 48: tmpFolder('devkit-deliver-');) | none
+plugins/openspec/hooks/test-fixtures.mjs:289 | scratch | a comment | none
+plugins/openspec/hooks/test-fixtures.mjs:339 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-fixtures.mjs:369 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/test-fixtures.mjs:883 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/hooks/release-tags.test.mjs:32 | scratch | root is a fixture root (line 30: tmpFolder('devkit-release-tags-cfg-');) | none
+plugins/openspec/hooks/release-tags.test.mjs:631 | live | repoText, release-note.test.mjs, release-tags.test.mjs: readFileSync(join(<checkout>, ...parts)) | openspec/config.yaml
+plugins/openspec/skills/devkit/scripts/setup-block.test.mjs:17 | scratch | a fixture repository, a written file, a text or a message | none
+plugins/openspec/skills/devkit/scripts/setup-block.test.mjs:24 | scratch | a comment | none
+plugins/openspec/skills/devkit/scripts/setup-block.test.mjs:29 | scratch | root is a fixture root (line 26: realpathSync(tmpFolder('devkit-setup-block-'));) | none
+plugins/openspec/skills/devkit/scripts/setup-block.test.mjs:37 | scratch | root is a fixture root (line 26: realpathSync(tmpFolder('devkit-setup-block-'));) | none
+plugins/openspec/skills/devkit/scripts/setup-block.test.mjs:287 | scratch | a test name | none
+plugins/openspec/skills/devkit/scripts/ship-entry.test.mjs:17 | scratch | a comment | none
+plugins/openspec/skills/devkit/scripts/ship-entry.test.mjs:21 | scratch | root is a fixture root (line 19: realpathSync(tmpFolder('devkit-ship-entry-'));) | none
+plugins/openspec/skills/devkit/scripts/github-setup.test.mjs:345 | scratch | a fixture repository, a written file, a text or a message | none
+
+live readers by key:
+openspec/config.yaml: plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/change-loop-declared.test.mjs, plugins/openspec/hooks/change-loop-remote-state.test.mjs, plugins/openspec/hooks/deliver-check-archive-summary.test.mjs, plugins/openspec/hooks/delivery-models-archive.test.mjs, plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/project-loop-documents.test.mjs, plugins/openspec/hooks/release-note.test.mjs, plugins/openspec/hooks/release-tags.test.mjs, plugins/openspec/hooks/roadmap-loop-followups.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs, plugins/openspec/hooks/stage-models-spend.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+openspec/roadmap.md: plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/change-loop-post-merge.test.mjs, plugins/openspec/hooks/change-loop-remote-state.test.mjs
+
+openspec/roadmap.md keeps guard.test.mjs as well, the reader test-map-hub-links D-3 linked: no grep hit of guard.test.mjs reads the live roadmap, and the key is only added to.
+
+--- script: live-readers.mjs ---
+// fast-suite task 3.6: classify each hit of the D-13 live-file grep as live (read from the checkout) or scratch.
+// Usage: node live-readers.mjs <repo root>
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+const root = process.argv[2];
+const GREP = ['-rnE', 'roadmap\\.md|config\\.yaml', 'plugins', '--include=*.test.mjs', '--include=*-fixtures.mjs'];
+const hits = execFileSync('grep', GREP, { cwd: root, encoding: 'utf8' }).trim().split('\n');
+// The names whose value is the checkout's root, and the helpers that read under it, per file (read from the file's own definitions or
+// from the fixtures module it imports them from).
+const ROOT_NAMES = /\b(REPO_ROOT|repoRoot|REPO)\b/;
+const HELPERS = {
+  'readRepo': 'change-loop-fixtures.mjs: readFileSync(join(REPO_ROOT, ...p))',
+  'repoText': 'release-note.test.mjs, release-tags.test.mjs: readFileSync(join(<checkout>, ...parts))',
+  'textOf': 'deliver-check-archive-summary.test.mjs, deliver-check-cli.test.mjs, stage-models-spend.test.mjs: readFileSync(join(<checkout>, ...p))',
+};
+const lines = new Map();
+const textOf = (file) => { if (!lines.has(file)) lines.set(file, readFileSync(join(root, file), 'utf8').split('\n')); return lines.get(file); };
+// The value a local name was last given before line `at` (1-based) of `file`, or null.
+function lastValue(file, at, name) {
+  const all = textOf(file);
+  const def = new RegExp(`\\b(?:const|let|var)\\s+${name}\\s*=\\s*(.*)$`);
+  for (let i = at - 1; i >= 0; i -= 1) {
+    const hit = def.exec(all[i]);
+    if (hit) return { line: i + 1, value: hit[1] };
+  }
+  return null;
+}
+// Whether a value is the checkout's root: a root name, or the three folders up from the test file's own folder.
+const isCheckout = (value) => ROOT_NAMES.test(value) || /join\((here|HERE), '\.\.', '\.\.', '\.\.'\)/.test(value);
+// The `read` helper in force at line `at` of `file`: the last `const read =` above it (a test's own or the module's), else the one the file
+// imports from a fixtures module. Returns how it reads, and whether its root is the checkout.
+function readHelper(file, at) {
+  const def = lastValue(file, at, 'read');
+  if (def) {
+    const rootName = /join\((\w+),/.exec(def.value)?.[1];
+    if (!rootName) return { live: false, how: `read (line ${def.line}) reads no root` };
+    if (isCheckout(rootName)) return { live: true, how: `read (line ${def.line}) joins ${rootName}` };
+    const value = lastValue(file, def.line + 1, rootName);
+    if (value && isCheckout(value.value)) return { live: true, how: `read (line ${def.line}) joins ${rootName} = ${value.value.trim()} (line ${value.line})` };
+    return { live: false, how: `read (line ${def.line}) joins ${rootName}, a fixture root` };
+  }
+  const imported = textOf(file).find((l) => /^import .*\bread\b.* from '\.\/(.*)'/.test(l));
+  if (!imported) return { live: false, how: 'read is not defined here' };
+  const from = /from '\.\/(.*)'/.exec(imported)[1];
+  const mod = textOf(`plugins/openspec/hooks/${from}`).find((l) => /^export const read = /.test(l)) ?? '';
+  return { live: ROOT_NAMES.test(mod), how: `read of ${from}: ${mod.trim()}` };
+}
+const rows = [];
+for (const hit of hits) {
+  const [, file, at, text] = /^([^:]+):(\d+):(.*)$/.exec(hit);
+  const target = /roadmap\.md/.test(text) && /config\.yaml/.test(text) ? 'both' : /roadmap\.md/.test(text) ? 'openspec/roadmap.md' : 'openspec/config.yaml';
+  let kind = 'scratch';
+  let why = 'a fixture repository, a written file, a text or a message';
+  const trimmed = text.trim();
+  if (/^\/\//.test(trimmed) || /^\*/.test(trimmed)) { why = 'a comment'; }
+  else if (/^test\(/.test(trimmed)) { why = 'a test name'; }
+  else if (new RegExp(`join\\(${ROOT_NAMES.source}, 'openspec'`).test(text)) { kind = 'live'; why = 'joined to the checkout root'; }
+  else if (/\b(readRepo|repoText|textOf)\('openspec', '(roadmap\.md|config\.yaml)'\)/.test(text)) {
+    const helper = /\b(readRepo|repoText|textOf)\(/.exec(text)[1];
+    kind = 'live'; why = `${helper}, ${HELPERS[helper]}`;
+  } else if (/\bread\('openspec', '(roadmap\.md|config\.yaml)'\)|\bread\('openspec\/(roadmap\.md|config\.yaml)'\)/.test(text)) {
+    const helper = readHelper(file, Number(at));
+    if (helper.live) kind = 'live';
+    why = helper.how;
+  } else {
+    const local = /join\((\w+), 'openspec'/.exec(text);
+    if (local) {
+      const value = lastValue(file, Number(at), local[1]);
+      if (value && isCheckout(value.value)) { kind = 'live'; why = `${local[1]} = ${value.value.trim()} (line ${value.line})`; }
+      else why = `${local[1]} is a fixture root${value ? ` (line ${value.line}: ${value.value.trim().slice(0, 60)})` : ''}`;
+    }
+  }
+  rows.push({ file, at, target, kind, why });
+}
+console.log('file:line | live or scratch | how decided | key it feeds');
+for (const r of rows) console.log(`${r.file}:${r.at} | ${r.kind} | ${r.why} | ${r.kind === 'live' ? (r.target === 'both' ? 'openspec/roadmap.md, openspec/config.yaml' : r.target) : 'none'}`);
+const readers = {};
+for (const r of rows) if (r.kind === 'live') {
+  for (const key of r.target === 'both' ? ['openspec/roadmap.md', 'openspec/config.yaml'] : [r.target]) (readers[key] ??= new Set()).add(r.file);
+}
+console.log('\nlive readers by key:');
+for (const [key, set] of Object.entries(readers)) console.log(`${key}: ${[...set].sort().join(', ')}`);

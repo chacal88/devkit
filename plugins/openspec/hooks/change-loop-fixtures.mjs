@@ -8,10 +8,11 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import {
   gitRepo, put, commitAll, git, sandbox, roundRepo, SET_LOOP as SET, cleanEnvLoop as cleanEnv, FLOWS, stageOf, nextOf, rowOf, run, PLAN_FILES, head,
-  planChange, actionOf, stored, typedLine, runLine, assistantLine, transcriptOf, stopInput,
+  planChange, actionOf, stored, typedLine, runLine, assistantLine, transcriptOf, stopInput, toolResultLine,
 } from './test-fixtures.mjs';
 import * as guardModule from './guard.mjs';
 import { render, exitCodeOf, main, waitLoop } from './change-loop.mjs';
+import { createHash } from 'node:crypto';
 
 export const HERE = dirname(fileURLToPath(import.meta.url));
 export const LOOP = join(HERE, 'change-loop.mjs');
@@ -271,3 +272,34 @@ export function archiveOnOrigin(t, id) {
 
 // An active folder whose `.openspec.yaml` records the day it was created, as `openspec new change` writes it.
 export const withCreated = (wt, id, created) => put(wt, { [`openspec/changes/${id}/.openspec.yaml`]: `schema: devkit\ncreated: ${created}\n` });
+
+// ---- moved from change-loop.test.mjs by fast-suite D-6 (what more than one of its parts uses)
+
+export const READINESS = 'devkit-core:plan-readiness-reviewer';
+export const VERIFIER = 'devkit-core:pr-verifier';
+
+export const sh = (cwd, args, input = '') => spawnSync(process.execPath, [LOOP, ...args], { cwd, env: cleanEnv, input, encoding: 'utf8' });
+
+// A command that ended the run: `next` or `wait` (the run line first, then the end line, then the action) or the session's own
+// `reply` of an end key (the end line alone, then the reply).
+export const nextEndLine = (id, state, form = 'both') => toolResultLine(`devkit-run: ${id}\ndevkit-end: ${id} ${state}\n{"version":1}`, form);
+export const endLine = (id, state, form = 'both') => toolResultLine(`devkit-end: ${id} ${state}\nThe change ${id} stopped: x.`, form);
+
+export const NOTED_KEY = 'devkit:\n  release_tag: package.json\n';
+export const NOTE_OK = '# Release note\n\npacks: []\n';
+// `planChange` with the setting (`setting: false`: none) and the note `note` (null: none) written uncommitted, as the planner leaves it.
+export function notedPlan({ have = PLAN_UP_TO_TASKS, setting = true, note = null } = {}) {
+  const root = gitRepo({ config: `schema: devkit\n${setting ? NOTED_KEY : ''}`, files: { 'package.json': '{ "name": "x", "version": "1.0.0" }\n' } });
+  const c0 = git(root, 'rev-parse', 'HEAD');
+  const files = { '.openspec.yaml': 'schema: devkit\n' };
+  for (const stage of have) {
+    const body = stage === 'readiness' ? '# Readiness\n\n- Status: APPROVED\n' : stage === 'tasks' ? '# Tasks\n\n- [ ] 1.1 a\n' : `# ${stage}\n`;
+    files[PLAN_FILES[stage]] = `${head(stage, c0)}${body}`;
+  }
+  put(root, Object.fromEntries(Object.entries(files).map(([f, b]) => [`openspec/changes/feat/${f}`, b])));
+  commitAll(root, 'change files');
+  if (note !== null) put(root, { 'openspec/changes/feat/release.md': note });
+  return root;
+}
+
+export const noteHash = (root) => `sha256:${createHash('sha256').update(readFileSync(join(root, 'openspec', 'changes', 'feat', 'release.md'))).digest('hex').slice(0, 12)}`;
