@@ -469,7 +469,8 @@ same file in the suite).
 ### D-7 The real layer, by file and test (AC-7)
 
 These tests stay on real git with or without the switch: a file whose every git test is real never
-calls `fakeGitFile()`; in a converted file each test below starts with `realGit(t)`. Files and names
+calls `fakeGitFile()`; in a converted file each test below starts with `realGit(t)`, but the tests of
+a row that says "no mark" (calls made outside the test's process, below the table). Files and names
 are those of `51ae6d1a`, after `fast-suite`'s split; the row a later merge of the base brought says
 so.
 
@@ -513,10 +514,42 @@ so.
 | R-external | `delivery-train-after.test.mjs` | `delivery-train P3 delivered: looked up from the default branch, the train's merged pull request is not the change's own`, `delivery-train P3 delivered: a pull request GitHub marked merged is delivered by its train and nothing is posted on it`, `delivery-train P3 delivered: a pull request GitHub left open at the head the train carried is delivered, and the next step closes it with the comment`, `delivery-train P3 delivered: a head the train did not carry is not delivered by it` and `delivery-train AC-10: after the merge every boarded change is delivered, merged or closed with a comment; trunk-auto enables auto-merge with --merge, trunk waits for the owner` (the file's `bothOnTrain()` builds `delivery-train-fixtures.mjs` `project()`), added by task 3.3 |
 | R-train, R-external | `roadmap-named.test.mjs` | `AC-12 the train check passes a join resolution in openspec/roadmaps/alpha.md`; `AC-12 the train check fails a join resolution in openspec/roadmaps/Beta.md and names the file (guard of today, passes on the base)`; `AC-12 the train check still fails a join resolution in a product path (guard of today, passes on the base)` (each through the file's `trainWith()`: `delivery-train-fixtures.mjs` `project({ train: 'true' })` builds the fake `gh` of `simGitHub`, `departIn()` runs a real departure, then `ciIn()` runs `deliver-check.mjs --ci` in the train worktree), added at the merge of `1ec70d1e` |
 | R-unreadable, a working-tree file real git does not read on `status` (the fake reads the working-tree files on `status`, in `workingEntry` of `scripts/git-fake.mjs`, where git answers from its stat cache; a file of mode 000 throws `EACCES` on the fake only; a rule the merge of `f334fca0` adds, the design named none for it) | `roadmap-named.test.mjs` | `round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints` (it makes `openspec/changes/a1/.openspec.yaml` mode 000; on the fake the hook exits 3, `3 !== 0`, on real git the board prints and exits 0), added at the merge of `f334fca0` |
+| R-external, the machine's installed `gh` (a hook runs `gh api repos/{owner}/{repo}/...` with no fake `gh` on `PATH`, and that `gh` runs `git remote -v` in the fixture repository; on a machine with no `gh` the hook takes its no-`gh` path and the call disappears, so the count is lower there, never higher). The call is made by `gh`, a program outside the test's Node process, so `realGit(t)` would change nothing: these tests carry no mark and the row names them; a fake `gh` on `PATH`, or a seam on the hook's `gh` runner, would move them to the fake (outside this change) | `change-loop-compozy.test.mjs` | `change-loop compozy start: startMode on compozy answers new and resume with settings.driver compozy`; `change-loop start: a request written to the pipe after a delay is still read`; added by task 4.6 |
+| R-external (installed `gh`, as above; no mark) | `change-loop-next.test.mjs` | `change-loop start:` (10: `S0 a usage error exits 3 and creates nothing`, `S10 a new request while a change is unfinished asks first and creates nothing`, `S11 a request with no unfinished change is new and carries no reply`, `S11 a request with quotes, backticks and a command substitution is read as text through the quoted heredoc`, `S5 the script driver is not built and runs nothing`, `S6 a change that lives only in a worktree resumes there`, `S6 one token naming a change resumes it and says where it stopped`, `S7 no text and one unfinished change resumes it`, `S8 no text and several unfinished changes lists each with where it stopped`, `S9 no text and nothing unfinished says there is nothing to continue`); `setup AC-6 drivers: BUILT_DRIVERS is claude and compozy and holds no driver with a round`; added by task 4.6 |
+| R-external (installed `gh`, as above; no mark) | `change-loop-open.test.mjs` | `change-loop resume: the same files give the same action before and after a kill`; added by task 4.6 |
+| R-external (installed `gh`, as above; no mark) | `change-loop-remote-state.test.mjs` | `change-state AC-1 command:` (3: `an unknown change exits 3 with the plain reply`, `nothing is written`, `the output holds no run marker`); added by task 4.6 |
+| R-external (installed `gh`, as above; no mark) | `change-loop-remote.test.mjs` | `jira-entry AC-1 start answers task for a key in a project with no unfinished change, and creates nothing`; `jira-entry AC-2 start answers the same task for a browse link and a board link`; `jira-entry AC-4 next hands the grill of a task change with the task's key and link`; `jira-entry AC-5 a key whose only change is archived reads as a new task`; `jira-entry AC-5 start asks about other unfinished changes before a task, and carries the task`; `jira-entry AC-5 start resumes the unfinished change that records the key, for the key and for its link`; `jira-entry AC-8 start answers free text, a lower-case key, a change id and no text as before, with task null`; `jira-entry-followups AC-9 open --task on the id of the key's own unfinished change answers task-taken` (8); added by task 4.6 |
+| R-external (installed `gh`, as above; no mark) | `conduct-check-sessions.test.mjs` | `conduct: version 2 in the report and in the exit-3 error object; wake is gone`; added by task 4.6 |
+| R-external (installed `gh`, as above; no mark) | `roadmap-loop-followups.test.mjs` | `upfront AC-9 lock stop: a session that did not claim the ticket is judged as any change run`; `upfront AC-9 lock stop: with its place and a stage ready the stop is refused once`; added by task 4.6 |
+| R-external (installed `gh`, as above; no mark) | `roadmap-loop-upfront-board.test.mjs` | `upfront AC-9 lock stop: guard.mjs stop lets a claimed change session held for a place stop with a held log line, and refuses a session that did not claim the ticket`; added by task 4.6 |
+| R-external (installed `gh`, as above; no mark) | `roadmap-loop.test.mjs` | `roadmap-loop lock: no trap, not opted in, DEVKIT_BYPASS, an unreadable transcript or run file let everything through`; `roadmap-loop lock: the three modes reach the roadmap decisions in a roadmap run, and a change run keeps the change decisions`; added by task 4.6 |
+| R-external (installed `gh`, as above; no mark) | `stage-models-retry.test.mjs` | `stage-models AC-10 a failure with a written result=failed file takes the fix path and no retry, at a test stage and at a plan stage, ends blocked at the stage ceiling, and the same failure with no file takes the retry`; added by task 4.6 |
+| R-external (installed `gh`, as above; no mark) | `version-pin.test.mjs` | `version-pin AC-5 resume: a newer installed flow adds one line in en and pt-BR`; `version-pin AC-5 resume: an equal installed flow adds no line`; added by task 4.6. With the rows above, 34 tests in 11 files |
+| R-external, `install-schemas.sh` with no argument (its `git rev-parse --show-toplevel`, line 30, through the shell, D-2). The call is made by the shell, outside the test's Node process, so the tests carry no mark; with a path argument the script's git read is made by a `node` child, which `fakeGitEnv`/`afterChild` hand the fake (the `version-pin AC-6` test, converted by task 4.6, D-8) | `flow-check.test.mjs`, `skills/devkit/scripts/changes-under-way.test.mjs` | `flow-check readout: an archived change ends archived without asking OpenSpec for its status`; `field-fixes 7 upgrade: after the listing, the answer and install-schemas the started change is not blocked, the plan-ready one asks the owner once, the short one is not sent to the grill`; added by task 4.6 |
+| R-checkout (here this checkout's own branch and history: `python3 scripts/check.py` runs `git rev-parse --show-toplevel`, `symbolic-ref` and `merge-base --is-ancestor` on the repository the suite runs in) | `validate-type.test.mjs` | `openspec-type-flag AC-3 the repository's own files pass the check`; the call is made by `check.py`, a program outside the test's Node process, and the file never calls `fakeGitFile()`, so no mark; added by task 4.6 |
+| R-external, git as a diff tool (D-2's `install-kit.mjs` exception: `git diff --no-index` compares two files and reads no repository, so no fake form answers it and none is wanted) | `compozy/kit/scripts/install-kit.test.mjs` | `field-fixes 8 kit: --accept writes an edited file and records its digest`; `field-fixes 8 kit: an edited loop.yaml is left in place with its difference printed while the others update`; `field-fixes 8 kit: an install with no manifest treats a differing config.toml as edited`; the file never calls `fakeGitFile()`, so no mark; added by task 4.6 |
+| R-differential, a test of the fake or of the seam that runs real git on purpose (defined below the table) | `git-fake.test.mjs` | `git-seam-tests P-6 under the switch the wrappers add nothing and the child runs real git`; `git-seam-tests W-2 the runner refuses a DEVKIT_SUITE_GIT other than real or nothing before any file runs: exit 2, the value, then the usage line`; `git-seam-tests W-3 --own-files, with or without --direct, runs every file with DEVKIT_SUITE_GIT=real on a train branch, and the caller's value on a change branch`; `git-seam-tests W-4 realGit gives real git to that test only`; `git-seam-tests X-1 fakeGitActive is true after fakeGitFile in fake mode, false inside a realGit test and false in real mode`; `git-seam-tests X-2 copyRepo gives the tree cpSync gives in real mode, and in fake mode a copy that answers as its source, where a plain cpSync copy is refused`; `git-seam-tests X-4 gitRepo on a branch gives the same branch, files and commit on the fake and on real git, and the fake folder holds only devkit-git-fake` (7; the file's other tests make no real call in its own process); added by task 4.6 |
+| R-differential | `git-seam.test.mjs` | `git-seam-tests H-1 a hook run as a child with no preload spawns real git even when the switch and the state variable are set`; `git-seam-tests S-1 spawnGit with no runner gives the status, stdout and stderr of spawnSync git, for a passing and a failing call`; `git-seam-tests S-2 execGit gives the output of execFileSync git and, on failure, an error with its status, stderr and message`; `git-seam-tests S-3 useGit installs a runner, and its restore puts back the one before, nested`; `git-seam-tests S-4 a runner installed after a module was imported reaches that module's calls, and a copy of guard.mjs in another folder` (5); added by task 4.6 |
 | R-external | every converted file that uses them | Every test that builds `simGitHub()` (its `gh` runs real `git --git-dir`), directly or through `scenario()`, `archiving()` or `delivery-train-fixtures.mjs` `project()`, every test that uses `gitShim()` (D-6, "Programs other than the test's Node process"), and every test that makes a shallow `git clone` (`--depth`), which the fake does not make (the `flow-check` and `deliver-check-cli` rows above). By a count of those calls (and of `delivery-models-fixtures.mjs` `conflicting()`) in each test's body at `51ae6d1a`, D-7 rows above included, counted again on the merged tree of `1ec70d1e` (the tests of each file that start with `realGit(` and build one of them; no count moved) and again on that of `f334fca0` (no such count moved; only the files' totals did, by main's new tests): `delivery-models-archive` (27 of 36 tests), `delivery-models-rows` (45 of 135), `delivery-models-support` (7 of 8), `delivery-train-after` (32 of 42: 26 by the body scan, and the six that reach `project()` through the file's `bothOnTrain()`, the five R-external tests task 3.3 added above and `delivery-train P4 trainFacts:` of the R-collectors row; `ciIn` is the fixtures' since the merge of `1ec70d1e`, and the count is the same), `delivery-train-archives` (7 of 31), `delivery-train-boarding` (30 of 83), `delivery-train-next` (24 of 24), `delivery-train-depart` (17 of 17), `change-loop-release-note` (7 of 22), `roadmap-loop` (5 of 118), `change-loop-declared` (2 of 72), `release-tags` (2 of 47), `roadmap-named` (3 of 202, the AC-12 row above); a test that reaches them through a helper of its own file is found by its conversion's first run (F-10) and marked in that commit, which names every test it marks under this row |
 
 `delivery-train-depart.test.mjs` and `delivery-train-next.test.mjs` hold no test the fake can take,
 so they join the real files that never call `fakeGitFile()`.
+
+**R-differential** (a rule task 4.6 adds; the design named none for it): a test of
+`scripts/git-fake.mjs`, its switch or its wrappers, or of the seam (`spawnGit`, `execGit`, `useGit`
+in `guard.mjs`), that builds a real repository or runs a real `git` on purpose, either to compare the
+fake's answer with git's (X-1, X-2, X-4, P-6, W-2 to W-4 of D-11) or because the seam with no runner
+installed spawns real git, which is what it proves (H-1, S-1 to S-4). Neither file turns the fake on
+for its own process (its `fakeGitFile()` calls are in the scratch child files its tests write), so a
+`realGit(t)` mark is neither needed nor meaningful; W-4 and X-1 call `realGit` on a test context only
+as the function they prove. The rule names the tests instead.
+
+**Calls a test does not make itself.** Where a row's real calls are made by a program outside the
+test's Node process (the machine's `gh`, a shell script such as `install-schemas.sh`, `python3
+scripts/check.py`, `git diff --no-index` in `install-kit.mjs`'s own process), the fake of the test's
+process never sees them, so `realGit(t)` would change nothing: those tests carry no mark, in a
+converted file as in a real one, and the row's test names are the record. `proof/fake-count.txt`
+matches them by name.
 
 A test that phase 3 finds needs real git for one of these rules and is not in the table goes into it,
 with its rule, in the commit that marks it; a test marked for any other reason is a defect, not an
@@ -525,8 +558,12 @@ entry. `proof/fake-count.txt` (D-12) compares the table with the tests that made
 ### D-8 The conversion, by batch (AC-3, AC-9)
 
 Converting a file: `fakeGitFile()` at its top; each D-7 test of it starts with `realGit(t)`; its direct
-git spawns call the fixtures' `git()`; its Node children go through `spawnNodeSync`/`spawnNode`; its
-names and assertions stay. A file converts when it passes alone on the fake and under the switch:
+git spawns call the fixtures' `git()`; its Node children go through `spawnNodeSync`/`spawnNode`, or,
+where a child is started by the hook itself or through a shell (`change-loop.mjs` `runViewCommand`
+starting a step's command, `install-schemas.sh <path>` starting `node`), the test passes
+`fakeGitEnv(env)` as that call's environment and calls `afterChild()` when it ends (D-6; task 4.6's
+`stepChild` helper of `change-loop-compozy.test.mjs` and `version-pin AC-6`); its names and
+assertions stay. A file converts when it passes alone on the fake and under the switch:
 `node scripts/test-suite.mjs <file>` and `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs <file>`.
 Before a file converts, its commit message names, from the table below, the invariant its tests
 keep, the layer that owns it and the suite (`CLAUDE.md`, Working rules). The layer of every row is the
@@ -545,7 +582,8 @@ hook module(s) under test; the suite is the file itself in `node scripts/test-su
 | 1 | `roadmap-loop.test.mjs`, `roadmap-loop-upfront-check.test.mjs`, `roadmap-loop-upfront-board.test.mjs` (`roadmap-loop-upfront.test.mjs`), `roadmap-loop-followups.test.mjs`, `roadmap-named.test.mjs` (brought by the merge of `1ec70d1e`; its git calls build facts; the merge of `f334fca0` added 9 tests to it, all on the fake but the R-unreadable one of D-7) | The roadmap loop's decisions, named roadmaps included (but R-worktree, R-train, R-external) |
 | 1 | `deliver-check-cli.test.mjs` | The checker's CLI and watch |
 | 1 | `change-loop-declared.test.mjs`, `change-loop-compozy.test.mjs`, `change-loop-remote-state.test.mjs` | The change loop's declared decisions, the CompozyOS driver, budgets and remote state (but R-external) |
-| 1 | `skills/devkit/scripts/changes-under-way.test.mjs`, `github-setup.test.mjs`, `project-settings.test.mjs` | The setup scripts' readings |
+| 1 | `skills/devkit/scripts/changes-under-way.test.mjs`, `github-setup.test.mjs`, `project-settings.test.mjs` | The setup scripts' readings (but R-external) |
+| 1 | `skills/devkit/scripts/setup-block.test.mjs` (converted by task 4.6: its child `setup-block.mjs apply <folder>` runs `git symbolic-ref --short refs/remotes/origin/HEAD` on a folder that is no repository, so the file was never one that calls no git; its 21 tests start the child through `spawnNodeSync`, 19 of them reach that call, none needs `realGit(t)`) | The setup block's plan and apply on `openspec/config.yaml` |
 | 1 | `core/skills/review-change/scripts/review-round.test.mjs` | The review round's head and dirty-file facts (only where it calls git) |
 | 2 merge or remote | `conduct-check-rows.test.mjs`, `conduct-check-sessions.test.mjs`, `conduct-check-release.test.mjs` (`conduct-check.test.mjs`) | The conductor's rows from fetched and merged facts (but R-collectors) |
 | 2 | `change-loop-next.test.mjs`, `change-loop-open.test.mjs`, `change-loop-guard-modes.test.mjs`, `change-loop-release-note.test.mjs`, `change-loop-post-merge.test.mjs` (`change-loop.test.mjs`), `change-loop-remote.test.mjs` | The change loop's next, lock, post-merge and remote decisions (but R-worktree, R-external) |
@@ -554,19 +592,25 @@ hook module(s) under test; the suite is the file itself in `node scripts/test-su
 | 2 | `delivery-train-boarding.test.mjs`, `delivery-train-archives.test.mjs` (`delivery-train.test.mjs`), `delivery-train-after.test.mjs` | The train's decisions (but R-train, R-collectors, R-external) |
 | 2 | `project-loop-start.test.mjs`, `project-loop-next.test.mjs`, `project-loop-rounds.test.mjs`, `project-loop-documents.test.mjs` (`project-loop.test.mjs`) | The project slice loop (but R-worktree) |
 
-Unchanged: the files that call no git (`compozy-driver`, `jira-task`, `validate-type`, `test-tmp`,
-the compozy kit's five, `gh-version`, `kit-installer`, `setup-block`, `ship-entry`, and
-`archive-links`, which the merge of `f334fca0` added: 14) and the real
-files of D-7 (`guard.test.mjs`, `release-merge.test.mjs`, `test-suite.test.mjs`,
-`install-schemas.test.mjs`, and, after the split, `delivery-train-depart.test.mjs` and
-`delivery-train-next.test.mjs`: 6). Batch 1 holds the files whose git calls in the sample are mostly
-reads (the facts-only class); batch 2 the files whose decision tests fetch, push or merge to build
+Unchanged: the files that call no git (`compozy-driver`, `jira-task`, `test-tmp`, four of the
+compozy kit's five (`adoption`, `devkit-kit`, `gen-agents`, `loop-templates`), `gh-version`,
+`kit-installer`, `ship-entry`, and `archive-links`, which the merge of `f334fca0` added: 11) and the
+real files of D-7, which never turn the fake on (`guard.test.mjs`, `release-merge.test.mjs`,
+`test-suite.test.mjs`, `install-schemas.test.mjs`, and, after the split,
+`delivery-train-depart.test.mjs` and `delivery-train-next.test.mjs`; and the two task 4.6 found
+calling git through a program of their own, `validate-type.test.mjs` (`check.py`, R-checkout) and
+the kit's `install-kit.test.mjs` (`git diff --no-index`, R-external): 8). Task 4.6 also moved
+`setup-block.test.mjs` from the files that call no git to batch 1, above. Batch 1 holds the files
+whose git calls in the sample are mostly reads (the facts-only class); batch 2 the files whose decision tests fetch, push or merge to build
 their facts, which need the fake's remote and merge forms. That is 51 test files converted at
 `51ae6d1a` (24 in batch 1, 27 in batch 2), the 29 files of the list before the split, and 52 after
 the merge of `1ec70d1e`, which brought `roadmap-named.test.mjs` into batch 1 (25 in batch 1, 27 in
 batch 2); 52 + 14 + 6 = the 72 test files of the suite's four folders after the merge of `f334fca0`
-(71 before it), which put no file in a batch. The runner's `suiteFiles()` lists 74 on the branch: those
-72, `git-seam.test.mjs` and `git-fake.test.mjs`. `stage-models-roadmap.test.mjs` shows
+(71 before it), which put no file in a batch. Task 4.6's count gives 53 converted (26 in batch 1, with
+`setup-block.test.mjs`; 27 in batch 2), 11 that call no git and 8 real: 53 + 11 + 8 =
+the 72 test files the base (`e1a8a7b7`) holds. The runner's `suiteFiles()` lists 74 on the branch:
+those 72, `git-seam.test.mjs` and `git-fake.test.mjs` (neither turns the fake on for its own
+process; their real tests are D-7's R-differential). `stage-models-roadmap.test.mjs` shows
 no git call in its own text and reaches git only through the fixtures' `world()` and `planChange()`;
 if its run on the fake makes no git call at all, its commit says so and the file still calls
 `fakeGitFile()`, which then changes nothing.

@@ -107,8 +107,9 @@ None.
 - `plugins/compozy/kit/scripts/` (devkit-compozy): nothing; `install-kit.mjs` is an exception.
 - Repository only: `scripts/git-fake.mjs`, `scripts/git-fake-preload.mjs`, `scripts/test-suite.mjs`,
   `scripts/test-map.json`, `openspec/config.yaml` (the train's command), `.github/workflows/ci.yml`,
-  `CONTRIBUTING.md`, `docs/openspec-flow.md`; 52 test files converted, the 29 files before
-  fast-suite's split and `roadmap-named.test.mjs` from the merge of `1ec70d1e`, and the twelve
+  `CONTRIBUTING.md`, `docs/openspec-flow.md`; 53 test files converted, the 29 files before
+  fast-suite's split, `roadmap-named.test.mjs` from the merge of `1ec70d1e` and
+  `setup-block.test.mjs`, which task 4.6 found calling git through its child, and the twelve
   fixtures modules scanned or routed (`design.md` D-8). `CLAUDE.md`
   is not edited; `openspec/changes/git-seam-tests/proof/claude-md-stale.txt` lists its stale lines,
   which the retro stage proposes to the owner.
