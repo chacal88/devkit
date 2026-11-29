@@ -133,9 +133,10 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   `placeChange`, the fewest-open choice counting the other roadmap's claims, the wake counting every run,
   and each `<n>` capping its own run (AC-6). Done when `proof/red-4.txt` fails only on the new cases.
 - [x] 4.2 Add D-11's keys to `MESSAGES` in `plugins/openspec/hooks/change-loop.mjs` (both languages) and
-  `done`, `total` to `SAMPLE` in `plugins/openspec/hooks/change-loop.test.mjs` (the table's **changed** row:
-  invariant "every key renders whole in both languages", layer the message table, suite change-loop); done
-  when `change-loop.test.mjs`'s table test passes with the new keys.
+  `done` to `SAMPLE` in `plugins/openspec/hooks/change-loop-next.test.mjs` (where the base's split moved
+  `change-loop.test.mjs`'s table test; the table's **changed** row: invariant "every key renders whole in
+  both languages", layer the message table, suite change-loop-next); done when that table test passes with
+  the new keys.
 - [x] 4.3 Implement D-4 (`parseRoadmapArgs`, `runCmd`'s reply order, `runFilePath(start, roadmap)` in
   `runCmd` and `decide`); `parseRunInput` and `compozyStartCmd` untouched; done when 4.1's command cases pass
   and `roadmap-loop.test.mjs:756-772` and `roadmap-loop-followups.test.mjs:379-405` pass unchanged.
@@ -179,7 +180,9 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   (through the fixtures of `delivery-train-fixtures.mjs`); `conduct-check`'s ticks read a tick in a named
   roadmap at a rev, and `dependencyStep` waits on `default/x` until `x` is ticked (AC-8); a `/devkit project`
   slice's `rounds --write` in a project holding `openspec/roadmaps/alpha.md` appends to
-  `openspec/roadmap.md` only, leaving `alpha.md` byte for byte (AC-13, passes on the base as a guard). Done
+  `openspec/roadmap.md` only, leaving `alpha.md` byte for byte (AC-13, passes on the base as a guard; this
+  case lives in `plugins/openspec/hooks/project-loop-rounds.test.mjs`, beside the other `rounds --write`
+  tests, where the base's split moved them from `project-loop.test.mjs`). Done
   when `proof/red-6.txt` fails only on the new cases.
 - [x] 6.2 Implement D-13 in `plugins/openspec/hooks/deliver-check.mjs` (`roadmapFacts`, the `tick-roadmap`
   step, `isArchiveRecord`, the train's `allowed` and its message); done when 6.1's delivery cases and

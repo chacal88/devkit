@@ -1,0 +1,27 @@
+head ccdfdf55df93eebc063d1fee9ec3cb592512d9c1 load 1.51 1.96 2.41
+start plugins/openspec/hooks/test-tmp.test.mjs
+=== plugins/openspec/hooks/test-tmp.test.mjs
+✔ test-fixture-cleanup AC-1 a folder is removed when its test passes and when it fails (102.719601ms)
+✔ test-fixture-cleanup AC-1 a prefix that does not start with devkit- is refused and makes nothing (90.157676ms)
+✔ test-fixture-cleanup AC-2 a module-level folder lives through the tests and goes at the run end (76.149245ms)
+✔ test-fixture-cleanup AC-2 SIGTERM sweeps the module-level folder and the one of a running test (67.578821ms)
+✔ test-fixture-cleanup AC-2 SIGINT sweeps the module-level folder and the one of a running test (66.884421ms)
+✔ test-fixture-cleanup AC-4 the three copies of the helper are identical (0.613712ms)
+✔ test-fixture-cleanup AC-4 a copy with one byte changed is named (0.686716ms)
+✔ test-fixture-cleanup AC-3 a raw mkdtemp or tmpdir call in a test file is found by file and line (1.421601ms)
+✔ suite-speed AC-3 the raw-temp scan reads test-fixtures.mjs and every *-fixtures.mjs (1.379061ms)
+✔ test-fixture-cleanup AC-3 no test file under plugins makes a temporary folder or reads the root by hand (22.828639ms)
+✔ test-fixture-cleanup AC-5 the hook tests run on an empty TMPDIR and a step fails when it is not empty after (0.865656ms)
+✔ selective-tests-by-map-2 AC-7 the check job checks out the history of a pull request and runs the selective suite there (0.609042ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 519.86279
+=== plugins/openspec/hooks/test-tmp.test.mjs: pass 0.6s
+pass 0.6s plugins/openspec/hooks/test-tmp.test.mjs
+suite: 1 files, 12 tests, 12 pass, 0 fail, 0.6s, concurrency 2
+exit 0

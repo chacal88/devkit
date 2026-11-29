@@ -1,0 +1,132 @@
+fast-suite task 3.8: the direct entries (D-15), derived again on the head.
+head 1e6ebfcf (the working tree with tasks 3.4 to 3.7 applied; the map read is the one after task 3.4)
+
+The rule (D-15, verbatim):
+1. By name. A test file whose stem is H's stem or starts with `<H's stem>-` is an own test of H (`change-loop-remote-state.test.mjs` of `change-loop.mjs`).
+2. By subject. A test file whose stem starts with no hook script's stem (a topic file, named after the change that wrote it) is an own test of the one script its tests are written for: the script its header comment names as the subject, else the script whose functions or entry its sections call (through the file's own `<name>-fixtures.mjs` bindings too). The table below decides each topic file; the reference counts of the derivation are supporting data, not the rule.
+3. No importers. A test file that only imports, spawns or reads H while it tests another script is no own test of H (decision 8: "not every file that imports it"); it stays in H's `files` list and runs at the evidence gate.
+4. A script with no own test by 1 or 2 has no `direct` key and takes D-R4.
+
+hook scripts (ls plugins/openspec/hooks/*.mjs without tests and fixtures modules): change-loop.mjs, compozy-driver.mjs, conduct-check.mjs, deliver-check.mjs, flow-check.mjs, guard.mjs, jira-task.mjs, machine-probe.mjs, merge-setup.mjs, project-loop.mjs, release-merge.mjs, roadmap-loop.mjs, run-file.mjs, status-line.mjs, test-tmp.mjs, train-loop.mjs
+D-15's table names 14 of them; no direct key: run-file.mjs (no test file is written for it), test-tmp.mjs (a shared helper, S3, no files key). No hook script on disk is missing from D-15.
+
+stem | rule | script | subject line or calls | reference counts per hook script
+change-loop-compozy | name | change-loop.mjs | - | change-loop.mjs 45, deliver-check.mjs 4, flow-check.mjs 1, guard.mjs 14, release-merge.mjs 3, test-tmp.mjs 5
+change-loop-declared | name | change-loop.mjs | - | change-loop.mjs 88, deliver-check.mjs 14, guard.mjs 10, project-loop.mjs 1, roadmap-loop.mjs 6, test-tmp.mjs 6
+change-loop-guard-modes | name | change-loop.mjs | - | change-loop.mjs 19, conduct-check.mjs 2, flow-check.mjs 2, guard.mjs 7, release-merge.mjs 1, test-tmp.mjs 4
+change-loop-next | name | change-loop.mjs | - | change-loop.mjs 23, conduct-check.mjs 3, deliver-check.mjs 6, flow-check.mjs 2, guard.mjs 3, release-merge.mjs 1, test-tmp.mjs 5
+change-loop-open | name | change-loop.mjs | - | change-loop.mjs 10, guard.mjs 19, test-tmp.mjs 4
+change-loop-post-merge | name | change-loop.mjs | - | change-loop.mjs 17, deliver-check.mjs 2, flow-check.mjs 4, guard.mjs 3, test-tmp.mjs 4
+change-loop-release-note | name | change-loop.mjs | - | change-loop.mjs 23, conduct-check.mjs 2, deliver-check.mjs 5, guard.mjs 3, test-tmp.mjs 4
+change-loop-remote-state | name | change-loop.mjs | - | change-loop.mjs 56, guard.mjs 27, test-tmp.mjs 4
+change-loop-remote | name | change-loop.mjs | - | change-loop.mjs 15, guard.mjs 3, test-tmp.mjs 4
+change-state-listing | subject | change-loop.mjs | the `state` listing of the loop (header: "the `state` listing reads its changes at once"); it names change-loop.mjs 20 times and is kept by the classes (coordinator decision, 2026-11-28) | change-loop.mjs 20, guard.mjs 3, test-tmp.mjs 4
+change-state-stages | subject | change-loop.mjs | header: "the `stages` field of the state command" (the loop's `state` command) | change-loop.mjs 10, guard.mjs 3, merge-setup.mjs 1, roadmap-loop.mjs 1, test-tmp.mjs 2
+compozy-driver | name | compozy-driver.mjs | - | change-loop.mjs 2, compozy-driver.mjs 9, test-tmp.mjs 2
+conduct-check-release | name | conduct-check.mjs | - | conduct-check.mjs 6, deliver-check.mjs 7, guard.mjs 1, release-merge.mjs 4, test-tmp.mjs 2
+conduct-check-rows | name | conduct-check.mjs | - | conduct-check.mjs 9, guard.mjs 3, release-merge.mjs 1, test-tmp.mjs 2
+conduct-check-sessions | name | conduct-check.mjs | - | conduct-check.mjs 10, release-merge.mjs 1
+deliver-check-archive-phase | name | deliver-check.mjs | - | deliver-check.mjs 18, guard.mjs 1, merge-setup.mjs 2, release-merge.mjs 1, test-tmp.mjs 5
+deliver-check-archive-review-fix | name | deliver-check.mjs | - | change-loop.mjs 4, deliver-check.mjs 48, guard.mjs 1, release-merge.mjs 1, test-tmp.mjs 4, train-loop.mjs 2
+deliver-check-archive-summary | name | deliver-check.mjs | - | deliver-check.mjs 64, flow-check.mjs 3, guard.mjs 5, merge-setup.mjs 1, release-merge.mjs 1, test-tmp.mjs 4
+deliver-check-cli | name | deliver-check.mjs | - | deliver-check.mjs 22, guard.mjs 1, merge-setup.mjs 2, release-merge.mjs 2, test-tmp.mjs 5
+deliver-check-items | name | deliver-check.mjs | - | deliver-check.mjs 39, guard.mjs 2, release-merge.mjs 1, test-tmp.mjs 4
+deliver-check-merge-mode | name | deliver-check.mjs | - | deliver-check.mjs 16, guard.mjs 1, release-merge.mjs 1, test-tmp.mjs 4
+deliver-check-own-files | name | deliver-check.mjs | - | deliver-check.mjs 40, guard.mjs 1, release-merge.mjs 1, test-tmp.mjs 2
+deliver-check-records | name | deliver-check.mjs | - | deliver-check.mjs 61, guard.mjs 1, release-merge.mjs 1, test-tmp.mjs 4
+deliver-check-update-step | name | deliver-check.mjs | - | deliver-check.mjs 10, guard.mjs 1, release-merge.mjs 1, test-tmp.mjs 2
+delivery-models-archive | subject | deliver-check.mjs | the delivery model's rows of nextStep, supportState, resolutionState | change-loop.mjs 5, conduct-check.mjs 3, deliver-check.mjs 18, test-tmp.mjs 2
+delivery-models-rows | subject | deliver-check.mjs | the delivery model's rows of nextStep, supportState, resolutionState | change-loop.mjs 9, conduct-check.mjs 3, deliver-check.mjs 138, flow-check.mjs 3, guard.mjs 7, merge-setup.mjs 2, test-tmp.mjs 4
+delivery-models-support | subject | deliver-check.mjs | the delivery model's rows of nextStep, supportState, resolutionState | change-loop.mjs 3, deliver-check.mjs 6, test-tmp.mjs 2
+delivery-train-after | subject | train-loop.mjs | the delivery train of ADR 0022, entry train-loop.mjs; delivery-train-fixtures.mjs binds train, departIn, nextIn and trainLoopFile to it | change-loop.mjs 6, conduct-check.mjs 1, deliver-check.mjs 47, guard.mjs 8, merge-setup.mjs 2, release-merge.mjs 5, test-tmp.mjs 4, train-loop.mjs 2
+delivery-train-archives | subject | train-loop.mjs | the delivery train of ADR 0022, entry train-loop.mjs; delivery-train-fixtures.mjs binds train, departIn, nextIn and trainLoopFile to it | change-loop.mjs 9, conduct-check.mjs 4, deliver-check.mjs 78, release-merge.mjs 1, test-tmp.mjs 2, train-loop.mjs 2
+delivery-train-boarding | subject | train-loop.mjs | the delivery train of ADR 0022, entry train-loop.mjs; delivery-train-fixtures.mjs binds train, departIn, nextIn and trainLoopFile to it | change-loop.mjs 6, conduct-check.mjs 2, deliver-check.mjs 64, guard.mjs 9, release-merge.mjs 44, test-tmp.mjs 5, train-loop.mjs 2
+delivery-train-depart | subject | train-loop.mjs | the delivery train of ADR 0022, entry train-loop.mjs; delivery-train-fixtures.mjs binds train, departIn, nextIn and trainLoopFile to it | change-loop.mjs 4, deliver-check.mjs 14, test-tmp.mjs 4, train-loop.mjs 2
+delivery-train-next | subject | train-loop.mjs | the delivery train of ADR 0022, entry train-loop.mjs; delivery-train-fixtures.mjs binds train, departIn, nextIn and trainLoopFile to it | change-loop.mjs 4, deliver-check.mjs 4, merge-setup.mjs 3, test-tmp.mjs 2, train-loop.mjs 2
+flow-check | name | flow-check.mjs | - | conduct-check.mjs 2, deliver-check.mjs 17, flow-check.mjs 49, guard.mjs 3, merge-setup.mjs 1, release-merge.mjs 1, test-tmp.mjs 4
+guard | name | guard.mjs | - | change-loop.mjs 9, conduct-check.mjs 1, deliver-check.mjs 1, flow-check.mjs 1, guard.mjs 104, test-tmp.mjs 5
+jira-task | name | jira-task.mjs | - | change-loop.mjs 1, jira-task.mjs 50
+merge-setup | name | merge-setup.mjs | - | deliver-check.mjs 14, guard.mjs 7, merge-setup.mjs 22, release-merge.mjs 1, test-tmp.mjs 4
+project-loop-documents | name | project-loop.mjs | - | change-loop.mjs 23, deliver-check.mjs 1, flow-check.mjs 2, guard.mjs 3, project-loop.mjs 12, roadmap-loop.mjs 3, test-tmp.mjs 2
+project-loop-next | name | project-loop.mjs | - | change-loop.mjs 8, deliver-check.mjs 1, guard.mjs 1, merge-setup.mjs 3, project-loop.mjs 6, test-tmp.mjs 2
+project-loop-rounds | name | project-loop.mjs | - | change-loop.mjs 17, deliver-check.mjs 1, flow-check.mjs 2, guard.mjs 1, project-loop.mjs 10, roadmap-loop.mjs 3, test-tmp.mjs 2
+project-loop-start | name | project-loop.mjs | - | change-loop.mjs 29, deliver-check.mjs 1, flow-check.mjs 11, guard.mjs 11, project-loop.mjs 10, roadmap-loop.mjs 2, test-tmp.mjs 4
+release-merge | name | release-merge.mjs | - | deliver-check.mjs 13, release-merge.mjs 25, test-tmp.mjs 2
+release-note | subject | deliver-check.mjs | header: "the release note and the release state of deliver-check.mjs" | conduct-check.mjs 2, deliver-check.mjs 69, guard.mjs 2, merge-setup.mjs 2, release-merge.mjs 8, test-tmp.mjs 4
+release-tags | subject | deliver-check.mjs | the checker's facts and rows R1 to R3, releaseTagFacts | change-loop.mjs 5, conduct-check.mjs 2, deliver-check.mjs 13, guard.mjs 11, merge-setup.mjs 2, release-merge.mjs 2, test-tmp.mjs 2
+roadmap-loop-followups | name | roadmap-loop.mjs | - | change-loop.mjs 9, deliver-check.mjs 2, guard.mjs 15, roadmap-loop.mjs 151, test-tmp.mjs 4
+roadmap-loop-upfront-board | name | roadmap-loop.mjs | - | change-loop.mjs 20, deliver-check.mjs 2, guard.mjs 9, roadmap-loop.mjs 51, test-tmp.mjs 6
+roadmap-loop-upfront-check | subject | machine-probe.mjs | the probe program's verbs (machine-probe.mjs) | change-loop.mjs 15, deliver-check.mjs 2, guard.mjs 3, machine-probe.mjs 1, roadmap-loop.mjs 67, test-tmp.mjs 6
+roadmap-loop-upfront-check | name | roadmap-loop.mjs | - | change-loop.mjs 15, deliver-check.mjs 2, guard.mjs 3, machine-probe.mjs 1, roadmap-loop.mjs 67, test-tmp.mjs 6
+roadmap-loop | name | roadmap-loop.mjs | - | change-loop.mjs 16, deliver-check.mjs 2, flow-check.mjs 2, guard.mjs 43, roadmap-loop.mjs 66, test-tmp.mjs 4
+stage-models-retry | subject | change-loop.mjs | the retry a model up: loop.nextAction, loop.render | change-loop.mjs 14, guard.mjs 4, test-tmp.mjs 4
+stage-models-roadmap | subject | roadmap-loop.mjs | the retry in a roadmap run, roadmap.decideRoadmap, roadmap.stepDownOf | change-loop.mjs 24, roadmap-loop.mjs 42, test-tmp.mjs 2
+stage-models-spend | subject | guard.mjs | the spend readout, guard.spendOf, guard.spendLines | change-loop.mjs 28, flow-check.mjs 10, guard.mjs 28, test-tmp.mjs 4
+stage-models-table | subject | change-loop.mjs | the model each action of the loop carries: loop.modelsOf, loop.render, loop.nextAction | change-loop.mjs 139, guard.mjs 34, project-loop.mjs 2, roadmap-loop.mjs 3, test-tmp.mjs 4
+status-line | name | status-line.mjs | - | change-loop.mjs 8, guard.mjs 3, status-line.mjs 9, test-tmp.mjs 4
+test-suite | none | - | it tests scripts/test-suite.mjs, no hook script, and is a scanner (D-12); on no hook entry (D-15) | change-loop.mjs 6, conduct-check.mjs 2, deliver-check.mjs 10, flow-check.mjs 2, guard.mjs 2, test-tmp.mjs 8, train-loop.mjs 3
+test-tmp | name | test-tmp.mjs | no direct key: test-tmp.mjs is a shared helper (S3) with no files key (D-15, NO_DIRECT) | test-tmp.mjs 15
+validate-type | none | - | no direct entry: no hook script of the six (it reads the packs' texts, and no hook script is its subject; coordinator decision, 2026-11-28) | test-tmp.mjs 2
+version-pin | subject | change-loop.mjs | header: "the flow a change opened with", read by the loop | change-loop.mjs 29, deliver-check.mjs 4, flow-check.mjs 2, guard.mjs 30, project-loop.mjs 4, roadmap-loop.mjs 4, test-tmp.mjs 2
+
+The check against the map after task 3.4 (D-15, "The check against the map"): every direct test of the table in its key's files list.
+not in its key's files list: train-loop.mjs: delivery-train-boarding (an exception D-15 reports)
+
+Exceptions D-15 reports (coordinator decision, 2026-11-28; neither the class rule of D-8 nor the table of D-15 is changed):
+- train-loop.mjs: delivery-train-boarding. Its class in proof/hub-classes.txt is "through a product module" (it runs none of train-loop.mjs's functions beyond loading, beyond-load count 0 in proof/hub-coverage.txt), so task 3.4 left it out of the key, and a direct entry is a subset of its key's files list (M8): it is in no direct entry, and the train-loop.mjs entry holds the other four delivery-train files.
+
+The direct entries written to scripts/test-map.json (stems; D-15's table less its exceptions):
+change-loop.mjs: change-loop-compozy, change-loop-declared, change-loop-guard-modes, change-loop-next, change-loop-open, change-loop-post-merge, change-loop-release-note, change-loop-remote, change-loop-remote-state, change-state-listing, change-state-stages, stage-models-retry, stage-models-table, version-pin
+compozy-driver.mjs: compozy-driver
+conduct-check.mjs: conduct-check-release, conduct-check-rows, conduct-check-sessions
+deliver-check.mjs: deliver-check-archive-phase, deliver-check-archive-review-fix, deliver-check-archive-summary, deliver-check-cli, deliver-check-items, deliver-check-merge-mode, deliver-check-own-files, deliver-check-records, deliver-check-update-step, delivery-models-archive, delivery-models-rows, delivery-models-support, release-note, release-tags
+flow-check.mjs: flow-check
+guard.mjs: guard, stage-models-spend
+jira-task.mjs: jira-task
+machine-probe.mjs: roadmap-loop-upfront-check
+merge-setup.mjs: merge-setup
+project-loop.mjs: project-loop-documents, project-loop-next, project-loop-rounds, project-loop-start
+release-merge.mjs: release-merge
+roadmap-loop.mjs: roadmap-loop, roadmap-loop-followups, roadmap-loop-upfront-board, roadmap-loop-upfront-check, stage-models-roadmap
+status-line.mjs: status-line
+train-loop.mjs: delivery-train-after, delivery-train-archives, delivery-train-depart, delivery-train-next
+no direct key: run-file.mjs, test-tmp.mjs
+
+--- script: direct-counts.mjs ---
+// fast-suite task 3.8: for each suite test file of plugins/openspec/hooks/, the references it makes to each hook script (a `.mjs` there that
+// is no test file and no fixtures module), counted four ways in the file's own text and in its own `<stem>-fixtures.mjs` if it imports one:
+// namespace-import members (`NS.name` of `import * as NS from './<script>'`), named imports (`import { a, b } from './<script>'`), path
+// constants (`join(..., '<script>')` or a const whose value names the script), and quoted file names ('<script>' or "<script>" anywhere).
+// Prints one JSON line per test file: { stem, header, counts: { <script>: n } } (scripts with 0 left out).
+// Usage: node direct-counts.mjs <repo root>
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+const dir = join(process.argv[2], 'plugins/openspec/hooks');
+const names = readdirSync(dir);
+const scripts = names.filter((n) => n.endsWith('.mjs') && !n.endsWith('.test.mjs') && !/(?:^|-)fixtures\.mjs$/.test(n)).sort();
+const tests = names.filter((n) => n.endsWith('.test.mjs')).sort();
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function countIn(text) {
+  const counts = {};
+  for (const script of scripts) {
+    let n = 0;
+    const from = `['"]\\./${esc(script)}['"]`;
+    for (const m of text.matchAll(new RegExp(`import\\s*\\*\\s*as\\s+(\\w+)\\s+from\\s*${from}`, 'g'))) {
+      n += [...text.matchAll(new RegExp(`\\b${m[1]}\\.\\w+`, 'g'))].length;
+    }
+    for (const m of text.matchAll(new RegExp(`import\\s*\\{([^}]*)\\}\\s*from\\s*${from}`, 'g'))) {
+      n += m[1].split(',').map((x) => x.trim()).filter(Boolean).length;
+    }
+    n += [...text.matchAll(new RegExp(`['"\`][^'"\`\\n]*\\b${esc(script)}['"\`]`, 'g'))].length;
+    if (n) counts[script] = n;
+  }
+  return counts;
+}
+for (const test of tests) {
+  const stem = test.replace(/\.test\.mjs$/, '');
+  let text = readFileSync(join(dir, test), 'utf8');
+  const own = [...text.matchAll(/from\s*['"]\.\/([\w-]+-fixtures\.mjs)['"]/g)].map((m) => m[1]).filter((f) => f !== 'test-fixtures.mjs');
+  for (const f of new Set(own)) if (existsSync(join(dir, f))) text += `\n${readFileSync(join(dir, f), 'utf8')}`;
+  const header = readFileSync(join(dir, test), 'utf8').split('\n').filter((l) => l.startsWith('//')).slice(0, 2).join(' ').slice(0, 200);
+  console.log(JSON.stringify({ stem, header, fixtures: [...new Set(own)], counts: countIn(text) }));
+}

@@ -671,9 +671,8 @@ export function isTestFile(rel) {
 // True in a CompozyOS session: a seat of a run sees its own session id (compozy-driver D-11, probe P-1).
 export const compozySession = (env) => String(env?.COMPOZY_SESSION_ID ?? '') !== '';
 
-// Why `actor` may not write `file` now, or null.
-function writeViolation(root, ch, actor, file) {
-  const c = classify(root, ch.name, file);
+// Why `actor` may not write what `c` classifies (`rel`: its path under `root`, or a phrase for files the guard cannot name) now, or null.
+function violationFor(root, ch, actor, c, rel) {
   if (c.kind === 'outside' || c.kind === 'exempt') return null;
   const who = actor || 'the main session';
   if (c.kind === 'gate' && c.owner === '' && compozySession(process.env)) {
@@ -681,23 +680,21 @@ function writeViolation(root, ch, actor, file) {
   }
   if (c.kind === 'gate' && c.owner === '') {
     if (actor === '') return null;
-    const rel = relative(root, resolve(root, file));
     const how = basename(rel) === 'declared.json' ? 'through change-loop.mjs declare' : 'from the owner\'s own message';
     return `${rel} is written only by the main session, ${how}; not by ${who}`;
   }
   if (c.kind === 'gate') {
     return actor === c.owner ? null
-      : `${relative(root, resolve(root, file))} is written only by the ${c.owner} agent, not by ${who}. Dispatch it with the Agent tool (subagent_type devkit-core:${c.owner}).`;
+      : `${rel} is written only by the ${c.owner} agent, not by ${who}. Dispatch it with the Agent tool (subagent_type devkit-core:${c.owner}).`;
   }
-  if (actor === 'pr-verifier' && inProofFolder(root, ch.name, file)) return null;
+  if (actor === 'pr-verifier' && inProofFolder(root, ch.name, rel)) return null;
   if (actor === 'pr-verifier') {
-    return `pr-verifier writes only evidence.md and the output of the runs it records under openspec/changes/${ch.name}/proof/, not ${relative(root, resolve(root, file))}.`;
+    return `pr-verifier writes only evidence.md and the output of the runs it records under openspec/changes/${ch.name}/proof/, not ${rel}.`;
   }
   if (REVIEWERS.includes(actor) || actor === 'plan-readiness-reviewer') {
-    return `${who} only writes its own verdict file, not ${relative(root, resolve(root, file))}.`;
+    return `${who} only writes its own verdict file, not ${rel}.`;
   }
   if (c.kind !== 'code') return null;
-  const rel = relative(root, resolve(root, file));
   if (actor === 'adr-author') {
     return isDecisionRecord(rel) ? null : `adr-author writes only the project's decision records (a Markdown file in a folder named adr, adrs or decisions), not ${rel}.`;
   }
@@ -714,6 +711,11 @@ function writeViolation(root, ch, actor, file) {
     return `in schema ${schema}, product code is written by the tdd-implementer agent, one phase at a time. Dispatch it with the Agent tool (subagent_type devkit-core:tdd-implementer).`;
   }
   return null;
+}
+
+// Why `actor` may not write `file` now, or null.
+function writeViolation(root, ch, actor, file) {
+  return violationFor(root, ch, actor, classify(root, ch.name, file), relative(root, resolve(root, file)));
 }
 
 // ---------------------------------------------------------------- bash
@@ -789,6 +791,123 @@ export function bashWrites(cmd, cwd) {
     const base = t.split('/').pop();
     return t && !t.startsWith('/dev/') && !/^['"]{2}$/.test(base) && !/^&\d$/.test(base) && !base.startsWith('-');
   });
+}
+
+// ---------------------------------------------------------------- patch (loop-place-and-evidence-followups D-6)
+
+// Short options of patch that take a value, and long ones that take a value (the next word when written without "=").
+const PATCH_SHORT_VALUE = new Set(['p', 'i', 'd', 'o', 'r', 'B', 'Y', 'z', 'V', 'D', 'F', 'g', 'x']);
+const PATCH_LONG_VALUE = new Map([
+  ['strip', 'p'], ['input', 'i'], ['directory', 'd'], ['output', 'o'], ['reject-file', 'r'],
+  ['prefix', '-'], ['basename-prefix', '-'], ['suffix', '-'], ['version-control', '-'], ['ifdef', '-'], ['fuzz', '-'],
+  ['get', '-'], ['reject-format', '-'], ['read-only', '-'], ['debug', '-'],
+]);
+const UNRESOLVABLE = /[$`]|''|""|<\(/;
+
+// The names a diff gives its files: unified and context headers (paired, so a removed line "-- x" is no header) and git's
+// rename and copy lines. Returns { names } or { why }.
+function diffNames(text) {
+  const lines = text.split('\n');
+  const names = [];
+  const unquote = (rest) => {
+    if (!rest.startsWith('"')) return rest.split('\t')[0].trimEnd();
+    let out = '';
+    for (let i = 1; i < rest.length && rest[i] !== '"'; i++) {
+      if (rest[i] !== '\\') { out += rest[i]; continue; }
+      const e = { '"': '"', '\\': '\\', t: '\t', n: '\n' }[rest[++i]];
+      if (e === undefined) return null;
+      out += e;
+    }
+    return out;
+  };
+  const take = (rest) => {
+    const n = unquote(rest);
+    if (n === null) return false;
+    if (n !== '' && n !== '/dev/null') names.push(n);
+    return true;
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    const next = lines[i + 1] ?? '';
+    let ok = true;
+    if (l.startsWith('--- ') && next.startsWith('+++ ') && !/^--- \d/.test(l)) { ok = take(l.slice(4)) && take(next.slice(4)); i++; }
+    else if (l.startsWith('*** ') && next.startsWith('--- ') && !/^\*\*\* \d/.test(l)) { ok = take(l.slice(4)) && take(next.slice(4)); i++; }
+    else { const m = /^(?:rename|copy) (?:from|to) (.*)$/.exec(l); if (m) ok = take(m[1]); }
+    if (!ok) return { why: 'a name in it holds an escape the guard cannot read' };
+  }
+  return { names };
+}
+
+// The files each `patch` call of `cmd` writes: [{ dir, targets: [absolute paths], unreadable: null | why }]. The files come from the
+// diff the call reads (the one disk read), so unlike bashWrites this is not a pure function of the text. A call whose files
+// cannot be known says why in `unreadable`. Calls through xargs, env, sudo or command are not seen (as with sed -i).
+export function patchWrites(cmd, cwd) {
+  const calls = [];
+  for (const { text, dir } of commandSegments(cmd, cwd)) {
+    text.split('|').forEach((part, at) => {
+      const redirect = /(?<![<\d])<(?![<(])\s*([^\s;&|<>()]+)/g;
+      const inputs = [...part.matchAll(redirect)].map((m) => m[1]);
+      const words = part.replace(redirect, ' ').replace(/<<-?\s*\S*/g, ' ').replace(/\d?>>?&?\s*[^\s;&|<>()]+/g, ' ').split(/\s+/).filter(Boolean);
+      while (words.length && /^\w+=/.test(words[0])) words.shift();
+      if (!words.length || !/^g?patch$/.test(basename(words[0]))) return;
+      const base = dir ?? process.cwd();
+      let strip = null;
+      let input = inputs[0] ?? null;
+      let into = null;
+      const extra = [];
+      const operands = [];
+      const named = [...inputs]; // every word that names a file or a folder
+      const set = (opt, v) => {
+        if (opt === 'p') strip = v;
+        else if (opt === 'i') { input = v; named.push(v); }
+        else if (opt === 'd') { into = v; named.push(v); }
+        else if (opt === 'o' || opt === 'r') { extra.push(v); named.push(v); }
+      };
+      for (let i = 1; i < words.length; i++) {
+        const w = words[i];
+        if (w === '--') { operands.push(...words.slice(i + 1)); break; }
+        if (w.startsWith('--')) {
+          const [name, ...eq] = w.slice(2).split('=');
+          const opt = PATCH_LONG_VALUE.get(name);
+          if (opt !== undefined) set(opt, eq.length ? eq.join('=') : (words[++i] ?? ''));
+        } else if (w.startsWith('-') && w.length > 1) {
+          for (let k = 1; k < w.length; k++) {
+            if (!PATCH_SHORT_VALUE.has(w[k])) continue;
+            set(w[k], w.slice(k + 1) || (words[++i] ?? ''));
+            break;
+          }
+        } else operands.push(w);
+      }
+      const operand = operands[0] ?? null;
+      if (operands[1] !== undefined && input === null) { input = operands[1]; named.push(input); }
+      if (operand !== null) named.push(operand);
+      const entry = { dir: base, targets: [], unreadable: null };
+      calls.push(entry);
+      const bad = named.find((w) => UNRESOLVABLE.test(w));
+      if (bad !== undefined) { entry.unreadable = `the path ${bad} holds a variable or a quote`; return; }
+      const aim = (n) => resolve(base, ...(into === null ? [] : [into]), n);
+      for (const x of extra) entry.targets.push(aim(x));
+      if (operand !== null) { entry.targets.push(aim(operand)); return; }
+      if (input === null) {
+        entry.unreadable = part.includes('<<') ? 'its diff comes from a here-document'
+          : at > 0 ? 'its diff comes from a pipe' : 'its diff comes from standard input';
+        return;
+      }
+      let diff;
+      try { diff = readFileSync(resolve(base, input), 'utf8'); } catch (e) { entry.unreadable = `${input} cannot be read (${e.code ?? 'error'})`; return; }
+      const read = diffNames(diff);
+      if (read.why) { entry.unreadable = `${input}: ${read.why}`; return; }
+      if (!read.names.length) { entry.unreadable = `${input} names no file`; return; }
+      for (const n of read.names) {
+        const cut = (k) => { const segs = n.split('/').filter(Boolean); return segs.length > k ? segs.slice(k).join('/') : segs[segs.length - 1]; };
+        // With no -p, GNU and BSD patch differ: every reading is judged.
+        const readings = strip === null ? [n, cut(1), cut(Infinity)] : [Number(strip) === 0 ? n : cut(Number(strip))];
+        for (const r of readings) entry.targets.push(aim(r));
+      }
+      entry.targets = [...new Set(entry.targets)];
+    });
+  }
+  return calls;
 }
 
 const GIT_RULES = [
@@ -1386,27 +1505,45 @@ function guardBash(input) {
     return changes.get(root);
   };
   let inRun; // the run's command, asked once, and only when a write targets product code
-  for (const t of bashWrites(cmd, cwd)) {
+  const SHELL = '(Writing it through the shell is gated the same way.)';
+  // One target, judged by its own root; `prefix` starts every refusal ('' for the shell writes, 'patch writes <path>: ' for a patch).
+  const judge = (t, prefix) => {
     const root = findRoot(dirname(t));
     if (root && optedIn(root) && classify(root, null, t).kind === 'code') {
       inRun ??= mainInRun(input) ?? '';
-      if (inRun) block(`${runCodeReason(inRun)}. (Writing it through the shell is gated the same way.)`);
+      if (inRun) block(`${prefix}${runCodeReason(inRun)}. ${SHELL}`);
     }
     if (root && optedIn(root) && classify(root, null, t).archived) {
       const a = writeViolation(root, { name: null }, role(input), t);
-      if (a) block(`${a} (Writing it through the shell is gated the same way.)`);
+      if (a) block(`${prefix}${a} ${SHELL}`);
     }
     const ch = root && optedIn(root) && changeAt(root);
-    if (!ch) continue;
+    if (!ch) return;
     if (ch.ambiguous) {
       // Only the approval record is judged without a single active change.
       const c = classify(root, null, t);
       const a = c.kind === 'gate' && c.owner === '' ? writeViolation(root, { name: null }, role(input), t) : null;
-      if (a) block(`${a} (Writing it through the shell is gated the same way.)`);
-      continue;
+      if (a) block(`${prefix}${a} ${SHELL}`);
+      return;
     }
     const v = writeViolation(root, ch, role(input), t);
-    if (v) block(`${v} (Writing it through the shell is gated the same way.)`);
+    if (v) block(`${prefix}${v} ${SHELL}`);
+  };
+  for (const t of bashWrites(cmd, cwd)) judge(t, '');
+  // A patch writes the files its diff names; one it cannot read is judged as a write to product code (D-7).
+  const UNREADABLE = 'patch: the guard cannot read the files this patch writes';
+  for (const p of patchWrites(cmd, cwd)) {
+    for (const t of p.targets) judge(t, `patch writes ${relative(findRoot(dirname(t)) ?? '/', t)}: `);
+    if (!p.unreadable) continue;
+    const root = findRoot(p.dir) ?? sessionRoot;
+    if (!root || !optedIn(root)) continue;
+    inRun ??= mainInRun(input) ?? '';
+    if (inRun) block(`${UNREADABLE} (${p.unreadable}). ${runCodeReason(inRun)}. ${SHELL}`);
+    const ch = changeAt(root);
+    if (!ch) continue;
+    if (ch.ambiguous) block(`${UNREADABLE} (${p.unreadable}). several active OpenSpec changes (${ch.ambiguous.join(', ')}). Name the branch after the change you are implementing, or start Claude Code with DEVKIT_CHANGE=<name>. ${SHELL}`);
+    const v = violationFor(root, ch, role(input), { kind: 'code' }, 'the files this patch writes');
+    if (v) block(`${UNREADABLE} (${p.unreadable}): ${v} Write the diff to a file and pass it with -i, or edit with the Edit tool. ${SHELL}`);
   }
   for (const { text, dir } of commandSegments(cmd, cwd)) {
     if (!/\bgh\s+pr\s+create\b/.test(text)) continue;

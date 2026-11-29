@@ -524,6 +524,22 @@ test('D-3 stateEntries names the changes of two run files, each with its own run
   const entries = CHANGE.stateEntries(root, { lang: 'en', env: cleanEnvLoop, gh: OFFLINE });
   assert.deepEqual(entries.map((e) => [e.change, e.state]), [['a1', 'waiting-for-owner'], ['d1', 'blocked']]);
 });
+// Invariant: the parallel state listing reads the ids of every run file, as stateEntries does (the base's listing joined with D-3).
+// Layer: change-loop.mjs#stateListing through listingIds. Suite: roadmap-named.
+test('D-3 stateListing reads a change only the alpha run file names, beside one of the default run', async () => {
+  const root = twoRoadmaps();
+  writeRunAt(RUN.runFilePath(root), { declared: { d1: { state: 'blocked', why: 'tests-red', params: { phase: '1' } } } });
+  writeRunAt(alphaFile(root), { declared: { a1: { state: 'waiting-for-owner', why: 'waiting-pr-decision', params: { gate: 'decision' } } } });
+  const read = [];
+  const readOne = async (id) => {
+    read.push(id);
+    return { id, code: 0, signal: null, stderr: '', error: null, stdout: JSON.stringify({ version: 1, changes: [{ change: id }] }) };
+  };
+  const r = await CHANGE.stateListing(['state', '--lang', 'en', '--offline'], { env: cleanEnvLoop, cwd: root, readOne });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.deepEqual(read.sort(), ['a1', 'd1']);
+  assert.deepEqual(JSON.parse(r.stdout).changes.map((e) => e.change), ['a1', 'd1']);
+});
 
 // Invariant: the status line marks the session that a run file records, whichever roadmap's run it is.
 // Layer: status-line.mjs#coordinates. Suite: roadmap-named.

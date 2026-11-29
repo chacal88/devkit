@@ -999,7 +999,9 @@ test('merge-staleness 10: the stage readout reports evidence stale after a merge
 // set to main's tip, then main is merged into feat. Returns the readout and the merge sha.
 // With `base` other than main, origin/<base> is that tip and origin/main the commit before it, so a run that judges
 // against main finds the base commit off its base; `config` replaces the project's config.yaml and `env` is added to the run's.
-function ownMergedReadout(baseFile, { base = 'main', config = null, env: extraEnv = {} } = {}) {
+// With `handResolved`, main edits the line feat edited (line 1) and the merge keeps feat's line and rewrites the last one by hand
+// (own-files-by-content): the merge then changes the lines the branch changed. Without it main edits only the last line.
+function ownMergedReadout(baseFile, { base = 'main', config = null, env: extraEnv = {}, handResolved = false } = {}) {
   const lines = (first, last) => Array.from({ length: 12 }, (_, i) => (i === 0 ? first : i === 11 ? last : `line ${i + 1}`)).join('\n') + '\n';
   const root = liveChange({ ship: 'plan', config });
   put(root, { 'src/a.ts': lines('line 1', 'line 12') });
@@ -1013,12 +1015,18 @@ function ownMergedReadout(baseFile, { base = 'main', config = null, env: extraEn
   }
   commitAll(root, 'headers at the product commit');
   git(root, 'switch', '-q', 'main');
-  put(root, { [baseFile]: baseFile === 'src/a.ts' ? lines('line 1', 'main 12') : 'b\n' });
+  put(root, { [baseFile]: baseFile === 'src/a.ts' ? (handResolved ? lines('main 1', 'line 12') : lines('line 1', 'main 12')) : 'b\n' });
   commitAll(root, 'base commit');
   git(root, 'update-ref', `refs/remotes/origin/${base}`, git(root, 'rev-parse', 'HEAD'));
   if (base !== 'main') git(root, 'update-ref', 'refs/remotes/origin/main', git(root, 'rev-parse', 'HEAD~1'));
   git(root, 'switch', '-q', 'feat');
-  git(root, 'merge', '-q', '--no-ff', '-m', 'merge main', 'main');
+  if (handResolved) {
+    try { git(root, 'merge', '-q', '--no-ff', '--no-commit', 'main'); } catch { /* the conflict is resolved below */ }
+    put(root, { 'src/a.ts': lines('branch 1', 'hand 12') });
+    commitAll(root, 'merge main, resolved by hand');
+  } else {
+    git(root, 'merge', '-q', '--no-ff', '-m', 'merge main', 'main');
+  }
   const merged = git(root, 'rev-parse', 'HEAD');
   const gh = fakeGh();
   const env = { ...gh.env, ...SHIP_ENV, ...extraEnv };
@@ -1048,12 +1056,17 @@ test('own-files AC-7 stages: GITHUB_BASE_REF is the base collectFlow exempts the
 });
 
 test('own-files AC-2 stages: an own-file merge reports the first code-bound stage stale-code naming the merge', () => {
-  const { report, merged } = ownMergedReadout('src/a.ts');
+  const { report, merged } = ownMergedReadout('src/a.ts', { handResolved: true });
   const first = report.stages.find((s) => s.state === 'stale');
   assert.equal(first.id, 'unit-tests');
   assert.equal(first.reasonCode, 'stale-code');
   assert.match(first.params.why, new RegExp(`is behind ${merged.slice(0, 7)}, which touches src/a\\.ts$`));
   assert.equal(report.next.stage, 'unit-tests');
+});
+
+test('own-files-by-content AC-6 stages: a merge that edits other lines of an own file keeps unit-tests, evidence and review passed', () => {
+  const { report } = ownMergedReadout('src/a.ts');
+  for (const id of ['unit-tests', 'evidence', 'review']) assert.equal(stageOf(report, id).state, 'passed', id);
 });
 
 // ---- release-at-merge: the stage readout reads the delivery step's commit as a release edit, not as a plain commit
@@ -2660,6 +2673,145 @@ test('coordinator-loop-fixes AC-8 T133 flow-check: a spec delta edit (a merge-de
   for (const [label, [readiness]] of [['the spec delta', fix], ['the design', ordinary]]) {
     assert.deepEqual([readiness.state, readiness.reasonCode], ['stale', 'plan-revised'], label);
   }
+});
+
+// ---------------------------------------------------------------- readiness-after-plan-fix: a readiness that failed after the start
+// Invariant: once a task is ticked, a readiness that failed is fixed by a committed plan revision since the commit that last changed its
+// file, whatever the approval records and in every script that has a readiness stage; a tick, an uncommitted edit or an uncommitted
+// failure is no fix, and the passed-readiness and before-the-start rules stay. Layer: the stage checker (collectFlow and computeFlow)
+// and the digest helpers of deliver-check on a real repository. Suite: flow-check.
+
+// revisedChange() whose design was revised and committed, then whose readiness failed and was committed. `approval`: 'plan' keeps the
+// approval as revisedChange writes it, 'no-plan' rewrites it with no `- Plan:` line, 'none' removes it.
+function failedAfterStart({ approval = 'plan' } = {}) {
+  const c = revisedChange();
+  const file = join(c.dir, 'approval.md');
+  if (approval === 'no-plan') {
+    writeFileSync(file, readFileSync(file, 'utf8').replace(/^- Plan:.*\n/m, ''));
+    commitAll(c.root, 'an approval with no plan line');
+  } else if (approval === 'none') {
+    rmSync(file);
+    commitAll(c.root, 'no approval');
+  }
+  revisedEdit(c.root, 'design.md', c.c0);
+  commitAll(c.root, 'a plan revision');
+  put(c.root, { 'openspec/changes/feat/readiness.md': `<!-- devkit-stage readiness result=failed attempt=2 commit=${git(c.root, 'rev-parse', 'HEAD')} -->\n# Readiness\n\n- Status: NEEDS-REVISION\n\n- F1: the revised design misses a case\n` });
+  commitAll(c.root, 'the readiness fails');
+  return c;
+}
+// The planner fixes the plan from the findings, in a commit.
+function planFix(root, c0) {
+  put(root, { 'openspec/changes/feat/proposal.md': `<!-- devkit-stage proposal result=passed attempt=2 commit=${c0} -->\n# proposal\n\nRevised from the readiness findings.\n` });
+  commitAll(root, 'the planner fixes the plan');
+}
+
+test('readiness-after-plan-fix AC-1 flow-check: a committed plan fix after a readiness that failed after the start hands the readiness again', () => {
+  const c = failedAfterStart();
+  const before = liveReport(c.root);
+  assert.equal(stageOf(before, 'readiness').state, 'failed');
+  assert.deepEqual(outcome(before), { next: 'proposal', reasonCode: 'fix-after-failure' });
+  planFix(c.root, c.c0);
+  const after = liveReport(c.root);
+  assert.equal(stageOf(after, 'readiness').state, 'failed');
+  assert.deepEqual(outcome(after), { next: 'readiness', reasonCode: 'rerun-after-fix' });
+  assert.deepEqual(after.next.params, { stage: 'readiness' });
+});
+
+test('readiness-after-plan-fix AC-3 flow-check: no committed plan fix since the failure keeps the planner', () => {
+  const keeps = (label, root) => assert.deepEqual(outcome(liveReport(root)), { next: 'proposal', reasonCode: 'fix-after-failure' }, label);
+  keeps('nothing more', failedAfterStart().root);
+  const ticked = failedAfterStart();
+  put(ticked.root, { 'openspec/changes/feat/tasks.md': readFileSync(join(ticked.dir, 'tasks.md'), 'utf8').replace('- [ ] 1.2', '- [x] 1.2') });
+  commitAll(ticked.root, 'a tick');
+  keeps('a tick alone', ticked.root);
+  const edited = failedAfterStart();
+  put(edited.root, { 'openspec/changes/feat/proposal.md': `<!-- devkit-stage proposal result=passed attempt=2 commit=${edited.c0} -->\n# proposal\n\nEdited and not committed.\n` });
+  keeps('an uncommitted plan edit', edited.root);
+  const open = revisedChange();
+  revisedEdit(open.root, 'design.md', open.c0);
+  commitAll(open.root, 'a plan revision');
+  put(open.root, { 'openspec/changes/feat/readiness.md': `<!-- devkit-stage readiness result=failed attempt=2 commit=${git(open.root, 'rev-parse', 'HEAD')} -->\n# Readiness\n\n- Status: NEEDS-REVISION\n` });
+  keeps('a failure not committed yet', open.root);
+});
+
+test('readiness-after-plan-fix AC-4 flow-check: the fix hands the readiness again with no approval, with an approval with no plan line, and in a devkit-lite flow with a readiness stage', () => {
+  for (const approval of ['none', 'no-plan']) {
+    const c = failedAfterStart({ approval });
+    assert.deepEqual(outcome(liveReport(c.root)), { next: 'proposal', reasonCode: 'fix-after-failure' }, approval);
+    planFix(c.root, c.c0);
+    assert.deepEqual(outcome(liveReport(c.root)), { next: 'readiness', reasonCode: 'rerun-after-fix' }, approval);
+  }
+  const root = gitRepo({ config: 'schema: devkit-lite\n' });
+  const schemas = join(root, 'openspec', 'schemas');
+  const lite = JSON.parse(readFileSync(join(schemas, 'devkit-lite', 'flow.json'), 'utf8'));
+  const readiness = { ...JSON.parse(readFileSync(join(schemas, 'devkit', 'flow.json'), 'utf8')).stages.find((s) => s.id === 'readiness'), staleAfter: ['proposal', 'specs', 'tasks'] };
+  lite.stages.splice(lite.stages.findIndex((s) => s.id === 'tasks') + 1, 0, readiness);
+  for (const f of ['flow.json', join('flows', '2.json')]) writeFileSync(join(schemas, 'devkit-lite', f), JSON.stringify(lite, null, 2));
+  const c0 = git(root, 'rev-parse', 'HEAD');
+  const text = (id, body = `# ${id}\n`, result = 'passed') => `<!-- devkit-stage ${id} result=${result} attempt=1 commit=${c0} -->\n${body}`;
+  put(root, Object.fromEntries(Object.entries({
+    '.openspec.yaml': 'schema: devkit-lite\nx-devkit-flow: 2\n', 'requirements.md': text('requirements'), 'proposal.md': text('proposal'),
+    'specs/s/spec.md': text('specs'), 'tasks.md': text('tasks', '# Tasks\n\n- [x] 1.1 a\n- [ ] 1.2 b\n'),
+    'readiness.md': text('readiness', '# Readiness\n\n- Status: NEEDS-REVISION\n', 'failed'),
+  }).map(([f, b]) => [`openspec/changes/feat/${f}`, b])));
+  commitAll(root, 'a devkit-lite change with a readiness stage, started, its readiness failed');
+  const report = () => { const { facts, flow } = collectFlow(root, 'feat', { openspec: fakeOpenspec(root) }); return { flow, r: computeFlow(facts, flow, {}) }; };
+  const first = report();
+  assert.equal(first.flow.script, 'devkit-lite');
+  assert.ok(first.flow.stages.some((s) => s.id === 'readiness'));
+  assert.ok(!first.flow.stages.some((s) => s.id === 'approval'));
+  assert.deepEqual(outcome(first.r), { next: 'proposal', reasonCode: 'fix-after-failure' });
+  planFix(root, c0);
+  assert.deepEqual(outcome(report().r), { next: 'readiness', reasonCode: 'rerun-after-fix' });
+});
+
+test('readiness-after-plan-fix AC-5 flow-check: a passed readiness under an approval with no plan line, and a change not started, keep today\'s rules', () => {
+  const c = revisedChange();
+  const file = join(c.dir, 'approval.md');
+  writeFileSync(file, readFileSync(file, 'utf8').replace(/^- Plan:.*\n/m, ''));
+  commitAll(c.root, 'an approval with no plan line');
+  revisedEdit(c.root, 'design.md', c.c0);
+  commitAll(c.root, 'a plan revision');
+  const passed = liveReport(c.root);
+  assert.equal(stageOf(passed, 'readiness').state, 'passed');
+  assert.notEqual(passed.next?.stage, 'readiness');
+  const idle = (proposalSeconds) => {
+    const root = liveChange({ tasks: '# Tasks\n\n- [ ] 1.1 a\n- [ ] 1.2 b\n' });
+    const sha = git(root, 'rev-parse', 'HEAD');
+    put(root, { 'openspec/changes/feat/readiness.md': `<!-- devkit-stage readiness result=failed attempt=2 commit=${sha} -->\n# Readiness\n\n- Status: NEEDS-REVISION\n` });
+    commitAll(root, 'the readiness fails');
+    planFix(root, sha);
+    const when = new Date();
+    utimesSync(join(root, 'openspec/changes/feat/readiness.md'), when, when);
+    const proposal = new Date(when.getTime() + proposalSeconds * 1000);
+    utimesSync(join(root, 'openspec/changes/feat/proposal.md'), proposal, proposal);
+    return outcome(liveReport(root));
+  };
+  assert.deepEqual(idle(-10), { next: 'proposal', reasonCode: 'fix-after-failure' }, 'the plan file is older: the mtime rule keeps the planner');
+  assert.deepEqual(idle(10), { next: 'readiness', reasonCode: 'rerun-after-fix' }, 'the plan file is newer: the mtime rule hands the readiness');
+});
+
+test('readiness-after-plan-fix AC-1 planDigestAt and planRevisedSince read the plan as committed', () => {
+  const c = revisedChange();
+  const at = (rev) => DC.planDigestAt(c.root, c.dir, rev);
+  assert.equal(at('HEAD'), DC.planDigest(c.dir));
+  revisedEdit(c.root, 'design.md', c.c0);
+  commitAll(c.root, 'a plan revision');
+  assert.notEqual(at('HEAD'), at('HEAD~1'));
+  assert.equal(at('HEAD'), DC.planDigest(c.dir));
+  put(c.root, { 'openspec/changes/feat/tasks.md': readFileSync(join(c.dir, 'tasks.md'), 'utf8').replace('- [ ] 1.2', '- [x] 1.2') });
+  commitAll(c.root, 'a tick');
+  assert.equal(at('HEAD'), at('HEAD~1'));
+  rmSync(join(c.dir, 'design.md'));
+  commitAll(c.root, 'the design removed');
+  assert.equal(at('HEAD'), DC.planDigest(c.dir));
+  assert.equal(at('no-such-rev'), null);
+  const f = failedAfterStart();
+  assert.equal(DC.planRevisedSince(f.root, f.dir, 'readiness.md'), false);
+  planFix(f.root, f.c0);
+  assert.equal(DC.planRevisedSince(f.root, f.dir, 'readiness.md'), true);
+  put(f.root, { 'openspec/changes/feat/readiness.md': `<!-- devkit-stage readiness result=failed attempt=3 commit=${f.c0} -->\n# Readiness\n\n- Status: NEEDS-REVISION\n` });
+  assert.equal(DC.planRevisedSince(f.root, f.dir, 'readiness.md'), false);
 });
 
 // ---------------------------------------------------------------- coordinator-loop-fixes: a delivered change on a branch advanced into the base (D-21)

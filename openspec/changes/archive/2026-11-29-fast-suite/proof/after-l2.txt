@@ -1,0 +1,118 @@
+fast-suite task 2.5: the re-measure after L2 (D-1, D-5, D-6)
+
+command, verbatim:
+  touch /var/tmp/devkit-suite/whole-suite.lock; while pgrep -f '^node scripts/test-suite.mjs' >/dev/null; do sleep 30; done; ...;
+  env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs > /var/tmp/devkit-fast-suite/whole-2.5.txt 2>&1; ...; rm -f /var/tmp/devkit-suite/whole-suite.lock
+head 2ad0a505798d514b42a2ea23be44d7a7f0e83cdd
+before: 18:39  up 1 day, 21:08, 1 user, load averages: 5.54 6.24 7.02
+exit 0
+after: 18:51  up 1 day, 21:20, 1 user, load averages: 5.74 10.31 9.82
+
+Per-file lines:
+pass 41.0s plugins/openspec/hooks/guard.test.mjs
+pass 143.6s plugins/openspec/hooks/flow-check.test.mjs
+pass 226.1s plugins/openspec/hooks/roadmap-loop-followups.test.mjs
+pass 220.7s plugins/openspec/hooks/change-loop-remote-state.test.mjs
+pass 293.3s plugins/openspec/hooks/change-loop-compozy.test.mjs
+pass 311.3s plugins/openspec/hooks/roadmap-loop-upfront.test.mjs
+pass 343.9s plugins/openspec/hooks/delivery-train.test.mjs
+pass 20.2s plugins/openspec/hooks/test-suite.test.mjs
+pass 3.4s plugins/core/skills/review-change/scripts/review-round.test.mjs
+pass 381.5s plugins/openspec/hooks/deliver-check-archive.test.mjs
+pass 394.3s plugins/openspec/hooks/project-loop.test.mjs
+pass 298.3s plugins/openspec/hooks/delivery-models.test.mjs
+pass 463.6s plugins/openspec/hooks/change-loop.test.mjs
+pass 264.4s plugins/openspec/hooks/conduct-check.test.mjs
+pass 181.7s plugins/openspec/hooks/release-merge.test.mjs
+pass 302.2s plugins/openspec/hooks/roadmap-loop.test.mjs
+pass 31.2s plugins/openspec/hooks/status-line.test.mjs
+pass 0.4s plugins/compozy/kit/scripts/loop-templates.test.mjs
+pass 80.4s plugins/openspec/hooks/version-pin.test.mjs
+pass 139.0s plugins/openspec/hooks/release-note.test.mjs
+pass 4.1s plugins/openspec/skills/devkit/scripts/setup-block.test.mjs
+pass 2.3s plugins/compozy/kit/scripts/install-kit.test.mjs
+pass 3.2s plugins/compozy/kit/scripts/gen-agents.test.mjs
+pass 9.8s plugins/compozy/kit/scripts/devkit-kit.test.mjs
+pass 253.1s plugins/openspec/hooks/change-loop-declared.test.mjs
+pass 18.6s plugins/openspec/hooks/merge-setup.test.mjs
+pass 222.6s plugins/openspec/hooks/deliver-check-cli.test.mjs
+pass 0.1s plugins/openspec/hooks/jira-task.test.mjs
+pass 0.3s plugins/openspec/hooks/test-tmp.test.mjs
+pass 63.3s plugins/openspec/hooks/release-tags.test.mjs
+pass 0.5s plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs
+pass 0.6s plugins/openspec/skills/devkit/scripts/project-settings.test.mjs
+pass 0.1s plugins/compozy/kit/scripts/adoption.test.mjs
+pass 0.7s plugins/openspec/skills/devkit/scripts/ship-entry.test.mjs
+pass 52.9s plugins/openspec/skills/devkit/scripts/github-setup.test.mjs
+pass 15.6s plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs
+pass 2.6s plugins/openspec/skills/devkit/scripts/install-schemas.test.mjs
+pass 2.1s plugins/openspec/skills/devkit/scripts/gh-version.test.mjs
+pass 4.9s plugins/openspec/hooks/compozy-driver.test.mjs
+pass 618.7s plugins/openspec/hooks/deliver-check.test.mjs
+pass 299.4s plugins/openspec/hooks/stage-models.test.mjs
+pass 49.8s plugins/openspec/hooks/change-state-stages.test.mjs
+pass 258.5s plugins/openspec/hooks/delivery-train-after.test.mjs
+pass 177.2s plugins/openspec/hooks/change-loop-remote.test.mjs
+suite: 44 files, 3918 tests, 3915 pass, 0 fail, 719.9s, concurrency 10
+
+Summed per-file seconds: 6201.5 (6336.6 after L1 alone, proof/levers.txt: L2 saved 135 s, about 2%).
+Floor: 6201.5 / 10 (the concurrency of the suite: line) = 620.2 s; 6201.5 / 14 = 443.0 s.
+
+The nine files of AC-5 are all above 180.0 s in this run, so each gets a part list. The parts below
+group consecutive section headings (// ---- lines) by the summed seconds of their tests in this run,
+each part at most 120 s by D-6's rule; a single section above 120 s cannot be cut (no test leaves its
+section) and stays a part of its own, marked "over 120 s". A few test lines are not matched to a
+per-test duration by name (dynamic names); their seconds count in no section, so a part may run a
+little longer than its figure. Part sizes are for task 2.6 to name the files; the after-split run
+measures them.
+
+plugins/openspec/hooks/deliver-check.test.mjs: 40 sections with tests, 509.1 s of test time, 18 test lines not matched by name
+  part 1: 114.6 s, lines 1..; sections: "(before the first heading)" 0.4 s; "ship config (D2)" 1.3 s; "guard ignores ship (AC-1)" 3.7 s; "staleness and item 2 (D4, D5)" 5.9 s; "merge-staleness-first-parent (D-1 to D-3): a merge commit co" 10.8 s; "item 1: tasks and gates (D4)" 2.9 s; "item 3: findings disposed (D4, D5)" 0.8 s; "item 4: acceptance criteria proven (D4)" 3.9 s; "fake gh (D9)" 2.5 s; "locating a change, active or archived (archive-after-merge 2" 0.3 s; "item 5: PR open at local head (D4)" 4.7 s; "item 6: required checks (D4)" 3.8 s; "gh-version: a gh older than 2.50.0 has its own blocked reaso" 2.8 s; "item 7: conversation answered (D4)" 16.4 s; "item 8: PR body complete (D4)" 1.4 s; "nextStep and summary (D4)" 1.1 s; "resume and walkthrough (AC-2, AC-5)" 5.1 s; "plan approval on disk (conduct-rounds D7, AC-5)" 39.7 s; "AC-4: evidence.md and reviews/*.md written one after the oth" 7.1 s
+  part 2: 102.2 s, lines 1825..; sections: "merge mode: facts and items (auto-merge 2.3, design D6)" 21.0 s; "merge mode: next-step rows (auto-merge 2.4, design D6)" 0.0 s; "merge mode: the stops and the summary through the real colle" 34.1 s; "carry-over from the readiness review: a PR merged right afte" 46.3 s; "jira-entry-followups: the round marks the Commit line from g" 0.9 s
+  part 3: 81.6 s, lines 2304..; sections: "own-files (stale-only-on-own-files D-8)" 21.1 s; "own-files-by-content (ADR [fast-suite-own-files-by-content])" 47.0 s; "N2: no release" 5.3 s; "N3: release lines edited by hand" 2.9 s; "N4: an unlanded citation" 5.3 s
+  part 4: 182.3 s, lines 2815..; sections: "N5, N6: the step stands where the update and the last step s" 182.3 s  [over 120 s: one section]
+  part 5: 28.4 s, lines 2941..; sections: "N7: no base to compute from" 1.1 s; "A1: the plan approval covers the note (D-9)" 6.0 s; "the step's commit leaves the records current (D-5)" 11.4 s; "coordinator-loop-fixes: the record of declared steps (D-1)" 0.0 s; "coordinator-loop-fixes: one more review round on the owner's" 2.4 s; "coordinator-loop-fixes: a plan revised after the start (D-7)" 0.7 s; "coordinator-loop-fixes: a task for the conducting session (D" 0.3 s; "coordinator-loop-fixes: a delivered change on a branch advan" 2.1 s; "coordinator-loop-fixes AC-12: the verifier's proof folder in" 0.0 s; "selective-tests-by-map-2 AC-4, AC-5: the own paths of the br" 4.4 s
+
+plugins/openspec/hooks/deliver-check-archive.test.mjs: 25 sections with tests, 273.7 s of test time, 81 test lines not matched by name
+  part 1: 112.6 s, lines 46..; sections: "findChangePr (2.3, design D4)" 6.0 s; "readRetro (2.5, design D6)" 0.0 s; "the default branch and the archive PR, read from GitHub (2.4" 13.6 s; "the phase and its rows P0-P14 (2.6, 2.8, design D7)" 24.8 s; "the file check and the answers hold while the archive PR is " 42.9 s; "the P13 file check (2.7, design D6, D8)" 25.4 s
+  part 2: 69.1 s, lines 753..; sections: "summary, exit codes and JSON (2.8, design D7)" 8.4 s; "an archived change answers (2.2, AC-6)" 1.6 s; "wait-merge on the archive PR and the walkthrough (2.9, AC-5," 26.0 s; "the delivery through the collector and the next step" 11.6 s; "field-fixes 10: a verdict file is read from its first Verdic" 5.4 s; "review-writer-prompt D-8: a checkbox inside a fenced block i" 1.0 s; "review-writer-prompt D-8: an unclosed fence hides nothing (s" 0.8 s; "review-writer-prompt D-6: test files and the scoped stalenes" 14.3 s
+  part 3: 92.0 s, lines 1800..; sections: "review-openspec-fix: a rejected verdict and the change's rev" 66.1 s; "F: the forced signal (D-2)" 0.0 s; "G: the open items at the merged head (D-3)" 0.0 s; "forcedMerge combines the two reads (D-3)" 0.0 s; "E: a tasks read that fails keeps today's answer" 0.0 s; "N: the forced retro and the rows after it (D-4, D-5)" 0.0 s; "L: finding the merged pull request (D-1)" 0.0 s; "R: the archive pull request's check never reads the archived" 0.0 s; "T: an owner's forced merge in a project that runs the delive" 12.5 s; "loop-place-and-evidence: the change folder is committed befo" 12.6 s; "coordinator-loop-fixes: an id that starts with archive- keep" 0.8 s
+
+plugins/openspec/hooks/change-loop.test.mjs: 24 sections with tests, 432.9 s of test time, 14 test lines not matched by name
+  part 1: 81.4 s, lines 38..; sections: "settings (D-9)" 0.0 s; "replies (D-9)" 0.1 s; "the decision, synthetic (D-5)" 0.0 s; "gh-version: a gh older than 2.50.0 ends with its own reason " 2.9 s; "forced-merge-path phase 2: an owner's forced merge (C1-C3, D" 0.0 s; "reply (the endings the session decides)" 1.9 s; "next, on real repositories (D-5)" 10.7 s; "from the implementation on, over a real repository and a fak" 27.8 s; "/devkit setup (project-setup D-1, D-2, D-8)" 38.0 s
+  part 2: 72.0 s, lines 1245..; sections: "open (D-4)" 39.7 s; "script (D-4)" 8.4 s; "resuming (D-6)" 8.7 s; "wait (D-7)" 15.3 s; "the locks (D-8, D-12a)" 0.0 s
+  part 3: 94.9 s, lines 1800..; sections: "the modes, as subprocesses of guard.mjs" 55.1 s; "the real topology: the change in its own worktree, the hook'" 5.7 s; "the edit lock" 2.8 s; "the hand-off lock" 9.7 s; "the log, hooks.json, bypass and opt-in" 7.6 s; "release-at-merge: the loop (D-9, D-10, D-11)" 14.0 s
+  part 4: 122.1 s, lines 2404..; sections: "release-at-merge D-21 and D-22: the loop reads the release n" 122.1 s  [over 120 s: one section]
+  part 5: 62.5 s, lines 2817..; sections: "post-merge-validate, phase 1 (D-1 to D-3)" 20.9 s; "post-merge-validate, phase 2 (D-4 to D-7)" 41.6 s; "post-merge-validate, phase 3: skill, documents, roadmap (AC-" 0.0 s
+
+plugins/openspec/hooks/project-loop.test.mjs: 17 sections with tests, 362.6 s of test time, 14 test lines not matched by name
+  part 1: 70.9 s, lines 1..; sections: "(before the first heading)" 0.0 s; "the checker over a slice's records (D-3)" 0.0 s; "phase 2: the slice contract in CI and in the hook (D-11, D-1" 38.4 s; "the locks of a change run and a roadmap run do not hold a pr" 0.4 s; "the entry in change-loop.mjs (D-4)" 6.9 s; "start (D-5)" 17.4 s; "open (D-5)" 7.7 s
+  part 2: 126.6 s, lines 929..; sections: "next (D-6)" 126.6 s  [over 120 s: one section]
+  part 3: 109.6 s, lines 1337..; sections: "rounds (D-7)" 30.9 s; "record-review (D-8)" 11.5 s; "archive (D-9)" 7.3 s; "status (D-10)" 12.1 s; "wait (D-9)" 6.5 s; "the messages (D-13)" 0.0 s; "the skills (D-14, phase 4)" 41.3 s
+  part 4: 55.6 s, lines 1906..; sections: "the documents (D-16, D-17, D-18, phase 6)" 19.4 s; "project-slice-claim: the claim at a slice's open (phase 1)" 36.2 s
+
+plugins/openspec/hooks/delivery-train.test.mjs: 21 sections with tests, 309.0 s of test time, 10 test lines not matched by name
+  part 1: 117.6 s, lines 28..; sections: "P1 trainSetting" 0.0 s; "P2 deliveryConfig and projectGate" 0.0 s; "the join: release-merge --merge (P6)" 7.1 s; "release-at-merge: the join of a noted head (D-7)" 17.4 s; "the roadmap tick (P7)" 4.1 s; "P5 parseTrainRecord" 0.0 s; "P3 boarding: the rows of a change" 73.0 s; "P4 trainFacts" 13.9 s; "AC-2, AC-3" 2.1 s
+  part 2: 45.5 s, lines 1092..; sections: "AC-5, the tasks item (half)" 5.7 s; "the archive rows A1-A5 (P3), pure" 0.0 s; "P3b override 4: an archive that left a train" 5.2 s; "AC-9 boarding: two archives at once" 9.6 s; "AC-1 the rows without the key" 19.6 s; "the loop's ends and hand-offs for the new steps (2.5)" 0.0 s; "unfinished skips the checkout of a train (2.5, P13)" 5.5 s; "P5 writeTrainRecord" 0.0 s; "P8 the bisection" 0.0 s
+  part 3: 84.8 s, lines 1532..; sections: "departure scenarios" 80.0 s; "P9 depart: the lock" 4.7 s
+  part 4: 61.1 s, lines 1817..; sections: "P9 next: the rows N0 to N15" 61.1 s
+
+plugins/openspec/hooks/delivery-models.test.mjs: 21 sections with tests, 280.7 s of test time, 9 test lines not matched by name
+  part 1: 89.4 s, lines 39..; sections: "P1 deliverySettings" 0.0 s; "P2 deliveryConfig" 0.0 s; "P10 opening and the setting replies" 10.3 s; "P7 nextStep in two-prs (pure): one test per row of D-4's tab" 0.0 s; "rows T6 to T12: the support branch and its resolution round " 0.0 s; "fetchPr by base, P8 delivered" 10.1 s; "AC-2, AC-3, AC-8, AC-9" 28.5 s; "P12 the flow readout in two-prs" 1.3 s; "P10 the loop's rows, owner ends and brief; P13 the conductor" 0.0 s; "phase 3: the test-branch lock in the hook and in CI (AC-4, A" 0.5 s; "P4 testBranchCommit" 8.0 s; "P7 row T1 (D-4)" 5.3 s; "P5 the CI check on a pull request to the base branch" 25.5 s
+  part 2: 90.5 s, lines 1337..; sections: "phase 4: the support branch and the resolution round (AC-6, " 90.5 s
+  part 3: 100.8 s, lines 1515..; sections: "supportState and resolutionState on real Git" 45.7 s; "P6 the CI check on a pull request to the test branch (D-7)" 13.3 s; "phase 5: the archive to both branches (AC-9; P9, P10, P13)" 38.4 s; "P10 what is unfinished in two-prs" 3.4 s; "the loop's rows and the conductor's actors for the archive s" 0.0 s; "P16 the documents (D-12, D-13, phase 6)" 0.0 s; "coordinator-loop-fixes: one more round of the resolution's r" 0.0 s
+
+plugins/openspec/hooks/conduct-check.test.mjs: 24 sections with tests, 254.9 s of test time, 5 test lines not matched by name
+  part 1: 111.9 s, lines 18..; sections: "fixture harness (task 2.1)" 1.0 s; "roadmap text (guard.mjs)" 0.1 s; "base, roadmap, rounds, worktrees (task 2.2)" 12.5 s; "planning rows C1, C2, P-1..P-5 (task 2.3)" 10.3 s; "dependency rows D-1..D-5 (task 2.4)" 9.8 s; "delivery mapping (task 2.5)" 1.3 s; "the three overrides (task 2.6)" 14.3 s; "the same on an archive PR (P3b, P3c)" 26.3 s; "archives are serialized (override 3)" 2.3 s; "dispatch, owner, github, stopped, end (task 2.7)" 13.3 s; "watch (task 2.8)" 11.1 s; "CLI and JSON (task 2.9)" 9.5 s
+  part 2: 78.7 s, lines 1144..; sections: "sessions (conduct-sessions phase 1)" 14.1 s; "one change (conduct-one-change phase 1)" 16.3 s; "existence (design D3)" 8.0 s; "unfinished (design D4)" 7.8 s; "the CI pin (release-rebase-pin)" 9.4 s; "field-fixes 10: the plan audit is read from its first Verdic" 2.7 s; "stage-roles: plan files of a stage that may not apply" 2.6 s; "ADR numbers the base took (roadmap-sessions-upfront D-10, AC" 13.3 s; "release-at-merge: the conductor and the release note (D-10, " 4.5 s
+  part 3: 64.3 s, lines 1696..; sections: "release-at-merge D-31: a noted change's conflict the release" 49.6 s; "release-at-merge D-21 and D-22: the conductor's planning row" 4.2 s; "coordinator-loop-fixes: a conflict outside the release files" 10.5 s
+
+plugins/openspec/hooks/roadmap-loop-upfront.test.mjs: 3 sections with tests, 248.0 s of test time, 14 test lines not matched by name
+  part 1: 101.1 s, lines 27..; sections: "the check: waits, places, actions (design D-9)" 101.1 s; "change-state: phase 2, the board and the start title (design" 0.0 s
+  part 2: 146.9 s, lines 983..; sections: "state-skips-unlocated: the board (phase 2, design D-4, D-7)" 146.9 s  [over 120 s: one section]
+
+plugins/openspec/hooks/stage-models.test.mjs: 12 sections with tests, 295.8 s of test time, 1 test lines not matched by name
+  part 1: 55.9 s, lines 104..; sections: "the table (D-1)" 14.7 s; "the parser and the table (D-2)" 7.3 s; "a table the loop refuses (D-2)" 14.2 s; "the model on every action (D-3)" 19.6 s; "reading a subagent's run (D-4)" 0.0 s
+  part 2: 93.8 s, lines 655..; sections: "the retry a model up (D-5)" 93.8 s
+  part 3: 114.8 s, lines 889..; sections: "the retry in a roadmap run (D-5)" 47.6 s; "the roadmap's session models (D-6)" 24.1 s; "the step-down rule (D-6)" 0.0 s; "the switch, in the decision (D-6)" 43.2 s
+  part 4: 31.2 s, lines 1196..; sections: "the spend readout (D-7)" 31.2 s; "the skill and the documents (D-9, D-10)" 0.0 s

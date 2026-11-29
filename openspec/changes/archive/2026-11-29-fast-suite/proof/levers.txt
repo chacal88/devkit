@@ -1,0 +1,66 @@
+fast-suite task 2.3: the re-measure after L1 and the levers (D-5, D-6)
+
+Whole suite, run once by the conducting session with the whole-suite lock the coordinator set
+(no other suite run on the machine during it).
+head e7a9217779fbca8270e24a6be075ab0ebeba0f77
+before: 17:39  up 1 day, 20:08, 1 user, load averages: 5.94 7.70 10.74
+exit 0
+after: 17:51  up 1 day, 20:20, 1 user, load averages: 5.02 9.68 10.85
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs   (the runner's default cap: 10 of 14 cores)
+suite: 44 files, 3918 tests, 3915 pass, 0 fail, 721.9s, concurrency 10
+Baseline for comparison (proof/base-whole.txt): 741.0 s at concurrency 14 on e8991d6d.
+
+Summed per-file time: 6336.6 s (44 files); 17 files above 180 s.
+Projection: with a cap of 10 files at once, the run cannot end below the summed time / 10 = 634 s,
+however the files are split (L3 only shortens the longest file, not the summed work); at 14 files
+at once the floor would be 453 s. So the projected run after L2 and L3 stays above 300 s unless L2
+removes more than half of the summed work. As task 2.3 says, the conducting session stops here and
+reports the measures to the coordinator before task 2.4.
+
+Per file (seconds in this run, lever by D-5 and D-6; L2 is the repository template, L3 a split into
+parts of at most 120 s by section heading; the L2 column waits on the coordinator's decision):
+
+  630.6 s  plugins/openspec/hooks/deliver-check.test.mjs  -> L2 candidate, L3 into 6 parts
+  474.7 s  plugins/openspec/hooks/change-loop.test.mjs  -> L2 candidate, L3 into 4 parts
+  396.5 s  plugins/openspec/hooks/deliver-check-archive.test.mjs  -> L2 candidate, L3 into 4 parts
+  396.4 s  plugins/openspec/hooks/project-loop.test.mjs  -> L2 candidate, L3 into 4 parts
+  353.9 s  plugins/openspec/hooks/delivery-train.test.mjs  -> L2 candidate, L3 into 3 parts
+  312.1 s  plugins/openspec/hooks/roadmap-loop-upfront.test.mjs  -> L2 candidate, L3 into 3 parts
+  309.9 s  plugins/openspec/hooks/roadmap-loop.test.mjs  -> L2 candidate, L3 into 3 parts
+  309.1 s  plugins/openspec/hooks/delivery-models.test.mjs  -> L2 candidate, L3 into 3 parts
+  306.7 s  plugins/openspec/hooks/stage-models.test.mjs  -> L2 candidate, L3 into 3 parts
+  297.4 s  plugins/openspec/hooks/change-loop-compozy.test.mjs  -> L2 candidate, L3 into 3 parts
+  278.2 s  plugins/openspec/hooks/conduct-check.test.mjs  -> L2 candidate, L3 into 3 parts
+  263.1 s  plugins/openspec/hooks/delivery-train-after.test.mjs  -> L2 candidate, L3 into 3 parts
+  256.5 s  plugins/openspec/hooks/change-loop-declared.test.mjs  -> L2 candidate, L3 into 3 parts
+  228.9 s  plugins/openspec/hooks/roadmap-loop-followups.test.mjs  -> L2 candidate, L3 into 2 parts
+  225.9 s  plugins/openspec/hooks/deliver-check-cli.test.mjs  -> L2 candidate, L3 into 2 parts
+  224.4 s  plugins/openspec/hooks/change-loop-remote-state.test.mjs  -> L2 candidate, L3 into 2 parts
+  186.2 s  plugins/openspec/hooks/release-merge.test.mjs  -> L2 candidate, L3 into 2 parts
+  174.3 s  plugins/openspec/hooks/change-loop-remote.test.mjs  -> none
+  144.8 s  plugins/openspec/hooks/flow-check.test.mjs  -> none
+  143.6 s  plugins/openspec/hooks/release-note.test.mjs  -> none
+   82.4 s  plugins/openspec/hooks/version-pin.test.mjs  -> none
+   67.8 s  plugins/openspec/hooks/release-tags.test.mjs  -> none
+   58.8 s  plugins/openspec/skills/devkit/scripts/github-setup.test.mjs  -> none
+   48.8 s  plugins/openspec/hooks/change-state-stages.test.mjs  -> none
+   39.8 s  plugins/openspec/hooks/guard.test.mjs  -> none
+   33.9 s  plugins/openspec/hooks/status-line.test.mjs  -> none
+   21.2 s  plugins/openspec/hooks/test-suite.test.mjs  -> none
+   19.4 s  plugins/openspec/hooks/merge-setup.test.mjs  -> none
+   15.9 s  plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs  -> none
+    9.7 s  plugins/compozy/kit/scripts/devkit-kit.test.mjs  -> none
+    4.8 s  plugins/openspec/hooks/compozy-driver.test.mjs  -> none
+    4.1 s  plugins/openspec/skills/devkit/scripts/setup-block.test.mjs  -> none
+    3.5 s  plugins/compozy/kit/scripts/gen-agents.test.mjs  -> none
+    3.4 s  plugins/core/skills/review-change/scripts/review-round.test.mjs  -> none
+    2.7 s  plugins/openspec/skills/devkit/scripts/install-schemas.test.mjs  -> none
+    2.2 s  plugins/openspec/skills/devkit/scripts/gh-version.test.mjs  -> none
+    2.1 s  plugins/compozy/kit/scripts/install-kit.test.mjs  -> none
+    0.7 s  plugins/openspec/skills/devkit/scripts/ship-entry.test.mjs  -> none
+    0.7 s  plugins/openspec/skills/devkit/scripts/project-settings.test.mjs  -> none
+    0.5 s  plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs  -> none
+    0.4 s  plugins/openspec/hooks/test-tmp.test.mjs  -> none
+    0.4 s  plugins/compozy/kit/scripts/loop-templates.test.mjs  -> none
+    0.1 s  plugins/openspec/hooks/jira-task.test.mjs  -> none
+    0.1 s  plugins/compozy/kit/scripts/adoption.test.mjs  -> none

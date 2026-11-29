@@ -1,0 +1,99 @@
+fast-suite task 2.1: the profile of the slow files (D-5)
+
+Head: c3c5f6df. 14 cores. Run on 2026-11-28 by the conducting session, on the
+coordinator's terms: two files at a time (xargs -P2), slowest first by proof/base-whole.txt, with
+the machine shared by other sessions' gates; the 1/5/15-minute load before each file is on its row.
+The seconds are therefore INDICATIVE only; the timings of AC-2 and AC-5 are measured later on a free
+machine. The counts do not depend on the load.
+
+Stopped after the nine slowest files, as the coordinator allowed: the counts already decide the
+levers for the rest. Every file spends far more starts on git than on anything else (5705 to 26249
+git calls per file), and every file that uses the fake gh pays one Node start per gh call (gh count
+equals about the whole Node count beyond the product scripts). So L1 (the bash fast path of the fake
+gh) applies to every file with gh calls, and the git share is what task 2.3's re-measure after L1
+weighs for L2 (one repository template per file); the eleven files not profiled use the same two
+fixtures (gitRepo and fakeGh of test-fixtures.mjs) and are decided the same way at task 2.3.
+
+Command per file (the shim script, verbatim below):
+  run-one.sh <file>  ->  node scripts/test-suite.mjs <file> --concurrency=1
+with PATH led by a directory whose git counts each call and links every other /usr/bin tool, NODE_OPTIONS=--require count.cjs
+(one line per Node process, its main script), and TMPDIR a fresh real path under /var/tmp/devkit-fast-suite/profile/<file>/tmp.
+"gh" counts the Node starts of the fake gh (bin/gh); "node" counts every Node start. A test that clears its environment
+(cleanEnv) drops DEVKIT_PROFILE_DIR, so its git calls go uncounted: the git counts are lower bounds.
+
+Rows (file | exit | suite line | gh | git | node | load before), then its top Node scripts other than gh:
+
+plugins/openspec/hooks/deliver-check-archive.test.mjs | exit 0 | suite: 1 files, 251 tests, 251 pass, 0 fail, 666.2s, concurrency 1 | gh 3783 | git    13663 | node     3906 | load 14.69 28.35 35.06
+    node by script:  113 deliver-check.mjs
+    node by script:    5 guard.mjs
+    node by script:    2 openspec
+    node by script:    2 deliver-check-archive.test.mjs
+    node by script:    1 test-suite.mjs
+plugins/openspec/hooks/deliver-check.test.mjs | exit 0 | suite: 1 files, 305 tests, 305 pass, 0 fail, 1048.8s, concurrency 1 | gh 2487 | git    26249 | node     2561 | load 14.69 28.35 35.06
+    node by script:   30 deliver-check.mjs
+    node by script:   24 guard.mjs
+    node by script:    8 review-round.mjs
+    node by script:    6 release-merge.mjs
+    node by script:    3 openspec
+plugins/openspec/hooks/change-loop.test.mjs | exit 0 | suite: 1 files, 224 tests, 224 pass, 0 fail, 698.7s, concurrency 1 | gh 315 | git    10002 | node      835 | load 31.65 30.64 32.71
+    node by script:  313 openspec
+    node by script:  187 guard.mjs
+    node by script:   15 change-loop.mjs
+    node by script:    2 change-loop.test.mjs
+    node by script:    1 test-suite.mjs
+plugins/openspec/hooks/project-loop.test.mjs | exit 0 | suite: 1 files, 157 tests, 157 pass, 0 fail, 554.2s, concurrency 1 | gh 0 | git    10672 | node      305 | load 55.28 39.66 35.46
+    node by script:  209 openspec
+    node by script:   55 guard.mjs
+    node by script:   36 deliver-check.mjs
+    node by script:    2 project-loop.test.mjs
+    node by script:    2 project-loop.mjs
+plugins/openspec/hooks/delivery-train.test.mjs | exit 0 | suite: 1 files, 147 tests, 147 pass, 0 fail, 458.7s, concurrency 1 | gh 1239 | git    11897 | node     1303 | load 45.49 46.13 40.10
+    node by script:   61 release-merge.mjs
+    node by script:    2 delivery-train.test.mjs
+    node by script:    1 test-suite.mjs
+plugins/openspec/hooks/delivery-models.test.mjs | exit 0 | suite: 1 files, 207 tests, 207 pass, 0 fail, 396.9s, concurrency 1 | gh 1245 | git    10074 | node     1291 | load 17.08 32.12 35.61
+    node by script:   39 guard.mjs
+    node by script:    4 openspec
+    node by script:    2 delivery-models.test.mjs
+    node by script:    1 test-suite.mjs
+plugins/openspec/hooks/roadmap-loop-upfront.test.mjs | exit 0 | suite: 1 files, 108 tests, 108 pass, 0 fail, 353.7s, concurrency 1 | gh 0 | git     6467 | node      341 | load 20.55 24.88 31.53
+    node by script:  276 openspec
+    node by script:   30 roadmap-loop.mjs
+    node by script:   15 -
+    node by script:   11 machine-probe.mjs
+    node by script:    5 guard.mjs
+plugins/openspec/hooks/conduct-check.test.mjs | exit 0 | suite: 1 files, 124 tests, 124 pass, 0 fail, 314.5s, concurrency 1 | gh 607 | git     8693 | node      613 | load 16.97 21.26 28.79
+    node by script:    3 release-merge.mjs
+    node by script:    2 conduct-check.test.mjs
+    node by script:    1 test-suite.mjs
+plugins/openspec/hooks/change-loop-compozy.test.mjs | exit 0 | suite: 1 files, 201 tests, 201 pass, 0 fail, 293.4s, concurrency 1 | gh 68 | git     5705 | node      448 | load 17.56 18.38 26.05
+    node by script:  239 openspec
+    node by script:   84 compozy
+    node by script:   25 guard.mjs
+    node by script:   20 daemon.sock
+    node by script:    5 change-loop.mjs
+
+--- shim: git ---
+#!/bin/bash
+echo x >> "$DEVKIT_PROFILE_DIR/git.log"
+exec /usr/bin/git "$@"
+--- count.cjs ---
+// Counts Node starts: one line per process with its main script.
+const fs = require('fs');
+const d = process.env.DEVKIT_PROFILE_DIR;
+if (d) { try { fs.appendFileSync(d + '/node.log', (process.argv[1] || '-') + '\n'); } catch {} }
+--- run-one.sh ---
+#!/bin/bash
+# run-one.sh <test file>: runs one suite file alone with the counting shims.
+f="$1"; n=$(basename "$f" .test.mjs); out=/var/tmp/devkit-fast-suite/profile/$n; rm -rf "$out"; mkdir -p "$out/tmp"; : > "$out/git.log"; : > "$out/node.log"
+cd /Users/kauesantos/Documents/devkit/.claude/worktrees/fast-suite
+up=$(uptime)
+DEVKIT_PROFILE_DIR="$out" PATH="/var/tmp/devkit-fast-suite/profile/shim:$PATH" NODE_OPTIONS="--require /var/tmp/devkit-fast-suite/profile/count.cjs" TMPDIR="$out/tmp" \
+  node scripts/test-suite.mjs "$f" --concurrency=1 > "$out/run.txt" 2>&1
+code=$?
+suite=$(grep '^suite:' "$out/run.txt")
+git=$(wc -l < "$out/git.log" ); nodes=$(wc -l < "$out/node.log" )
+gh=$(grep -cE '/bin/gh(-node\.cjs)?$' "$out/node.log" )
+echo "$f | exit $code | $suite | gh $gh | git $git | node $nodes | uptime before: $up" > "$out/row.txt"
+grep -v -E '/bin/gh(-node\.cjs)?$' "$out/node.log" | sed 's#.*/##' | sort | uniq -c | sort -rn | head -5 | sed 's/^/    node by script: /' >> "$out/row.txt"
+cat "$out/row.txt"

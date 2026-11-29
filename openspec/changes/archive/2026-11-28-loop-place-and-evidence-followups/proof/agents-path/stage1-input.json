@@ -1,0 +1,18 @@
+{
+  "args": {
+    "change": "loop-place-and-evidence-followups",
+    "changeDir": "<scratch>/lpe-clone/openspec/changes/loop-place-and-evidence-followups",
+    "round": 1,
+    "path": "agents",
+    "range": "origin/main...HEAD",
+    "head": "077657e2d5ca98928c902a57362fa40db485119f",
+    "dirty": [],
+    "structural": "PASS",
+    "preamble": "Worktree: run every command in <scratch>/lpe-clone (a scratch clone of the devkit repository, head 077657e2d5ca98928c902a57362fa40db485119f, detached). Read the repository's rules in CLAUDE.md, CONTRIBUTING.md and docs/ there. The ADRs are in docs/adr/ and the canonical specs in openspec/specs/. git status --porcelain prints nothing: the tree is clean, so a finding whose only evidence is an uncommitted edit is not admissible. Write no file in the clone except the one your prompt names. If you need to mutate a file to try something, copy it to your scratch folder first. The whole test suite (node scripts/test-suite.mjs) and the change's own-files gate (node scripts/test-suite.mjs --own-files) already passed at this head: do NOT run either of them, they take about ten minutes. You may run a single test file alone (for example node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs, or node --test <file>) when one run settles a question.",
+    "bench": [
+      { "reviewer": "code-quality-reviewer", "previous": null, "range": null },
+      { "reviewer": "test-coverage-reviewer", "previous": null, "range": null }
+    ]
+  },
+  "answerDir": "<scratch>/lpe-answers/r1"
+}

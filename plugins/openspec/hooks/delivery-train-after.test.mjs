@@ -175,7 +175,7 @@ test('delivery-train P13: the reply to an unknown verb names /devkit train, in o
 });
 
 test('delivery-train loop: the new train replies exist in both languages, each with its own text', () => {
-  for (const key of ['train-off', 'train-running', 'train-nothing', 'train-blocked', 'train-base-red', 'train-checks', 'train-auto-merge-on', 'train-ready', 'train-delivered', 'train-args']) {
+  for (const key of ['train-off', 'train-running', 'train-nothing', 'train-empty', 'train-blocked', 'train-base-red', 'train-checks', 'train-auto-merge-on', 'train-ready', 'train-delivered', 'train-args']) {
     assert.ok(MESSAGES.en[key] && MESSAGES['pt-BR'][key], key);
     assert.notEqual(MESSAGES.en[key], MESSAGES['pt-BR'][key], key);
   }
@@ -198,7 +198,7 @@ test('delivery-train docs: the documents follow', () => {
   const section = sliceOf(flow, '### The delivery train', '\n## CI');
   for (const [what, re] of [
     ['the verb', /`\/devkit train`/], ['the script', /`train-loop\.mjs`/], ['the departure', /`train\/<n>`/], ['the record', /`openspec\/trains\/<n>\.md`/],
-    ['the red train', /bisect/i], ['the join rules', /`release-merge\.mjs --merge <rev>`/], ['the train\'s pull request', /merge commit/], ['the leavers', /left/],
+    ['the red train', /bisect/i], ['the join rules', /`release-merge\.mjs --merge <rev>`/], ['the train\'s pull request', /merge commit/], ['the leavers', /left/], ["the empty train's record", /`<git common dir>\/devkit-trains\/<n>\.md`/],
   ]) assert.match(section, re, `the subsection names ${what}`);
 
   const skill = repoFile('plugins', 'openspec', 'skills', 'devkit', 'SKILL.md');
@@ -321,9 +321,16 @@ test('delivery-train own-files AC-8: a boarded change is judged by the own-files
   const p = project({ train: 'true', files: { 'src/shared.txt': sharedLines() } });
   addChange(p, 'alpha');
   addChange(p, 'beta', { files: { 'src/shared.txt': sharedLines('beta 1') } });
-  const mergeBase = (id) => {
+  // `resolved` (path -> text) is a conflict the merge stops on, finished by hand (own-files-by-content: the merge then changes the lines the change made)
+  const mergeBase = (id, resolved = null) => {
     const wt = p.changes[id].wt;
-    git(wt, 'merge', '--no-ff', '-q', '-m', `merge main into ${id}`, 'origin/main');
+    if (resolved) {
+      try { git(wt, 'merge', '--no-ff', '--no-commit', '-q', 'origin/main'); } catch { /* the conflict is resolved below */ }
+      put(wt, resolved);
+      commitAll(wt, `merge main into ${id}, resolved by hand`);
+    } else {
+      git(wt, 'merge', '--no-ff', '-q', '-m', `merge main into ${id}`, 'origin/main');
+    }
     git(wt, 'push', '-q', 'origin', id);
     return git(wt, 'rev-parse', 'HEAD');
   };
@@ -338,8 +345,8 @@ test('delivery-train own-files AC-8: a boarded change is judged by the own-files
   };
   onMain({ 'src/unrelated.txt': 'brought by the base\n' }, 'an unrelated file on main');
   mergeBase('alpha');
-  onMain({ 'src/shared.txt': sharedLines('line 1', 'main 12') }, 'a file beta changed, on main');
-  const betaMerge = mergeBase('beta');
+  onMain({ 'src/shared.txt': sharedLines('main 1') }, 'the line beta changed, on main');
+  const betaMerge = mergeBase('beta', { 'src/shared.txt': sharedLines('beta 1', 'hand 12') });
 
   const r = ciOf(handTrain(p, 1, ['alpha', 'beta']));
   assert.equal(r.code, 1, r.out + r.err);

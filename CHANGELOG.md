@@ -1,5 +1,172 @@
 # Changelog
 
+## 0.58.0 — a merge of the base stales only on the branch's own lines, and the suite holds its pace
+
+- **devkit-openspec** 0.53.0: a merge of the base, and the base commits it brings in, stale the evidence
+  and the reviews on an own file only when the merge changed the lines the branch changed there
+  (ADR 0038, amending ADR 0025). A base edit to other lines of a shared
+  document, a stack's merge that re-brings the branch's text, or base commits that change a line and
+  put it back no longer restart the evidence and the review. A moved, binary or deleted own file, a
+  file resolved by hand, or a failed git read still stales them. `deliver-check` and its `--ci` entry
+  give the same verdict. The `unit-tests` stage of the `devkit` and `devkit-lite` scripts runs the
+  project's declared `devkit.tests.unit` command, not "the whole suite" (ADR 0037).
+- **devkit-core** 0.18.6: the test runner runs the declared unit command as the project declares it.
+- **devkit-compozy** 0.6.4: the CompozyOS test-runner agent regenerated from that text.
+- Repository: `node scripts/test-suite.mjs` runs at most three quarters of the cores at once and
+  holds the next file while the load average is at or above the core count (`--concurrency=<n>`
+  fixes the pool), the fake `gh` of the tests answers without a Node start, `gitRepo()` copies one
+  repository template, the slowest test files are split, and the keys of the six hub scripts in
+  `scripts/test-map.json` list only the tests that import or run them (four of the six still
+  list more than half the suite's files, so the direct tier below is what shortens a phase gate). A
+  change to a test file or a
+  fixtures module also runs the map's new `scanners`, a change to `openspec/roadmap.md` or
+  `openspec/config.yaml` runs every test that reads it, and every agent file maps to its readers.
+  A phase gate runs `node scripts/test-suite.mjs --own-files --direct`, the direct tier: an own file
+  with a `direct` entry in the map runs only the test files written for it, an own test file runs
+  itself and the scanners, and any other own file runs what `--own-files` runs (ADR 0037).
+  The last phase's gate, the evidence and a run after a base merge run the full `--own-files`, and
+  the train still runs the whole suite. `openspec/config.yaml`'s `Gates:` line tells each plan which
+  command each gate names.
+  The whole suite, a typical change's direct gate and its evidence gate take the minutes the
+  documents state; the whole
+  suite stays above 5 minutes, whose floor at the runner's cap `CONTRIBUTING.md` gives, and the
+  direct gate of a change on `change-loop.mjs` stays above 2 minutes, since it cannot end before its
+  largest test file (a later change, `slow-files-split-2`, splits the four slowest).
+
+## 0.57.1 — a readiness that failed after the work started runs again once the plan is fixed
+
+- **devkit-openspec** 0.52.1: once a task of `tasks.md` is ticked, a plan readiness that ran again and
+  failed is counted as fixed when a commit since the commit of the failed `readiness.md` changes the
+  plan digest (proposal, design, tasks with every checkbox blanked, spec deltas), whatever the
+  owner's approval records. `change-loop.mjs next` then hands the readiness reviewer again instead of
+  the planner on every call, and once that readiness passes the owner is asked to approve the plan
+  again. A tick alone, a plan edit not yet committed, or a failed `readiness.md` not yet committed
+  is no fix, as before. The passed-readiness rule and the rule before the start are unchanged.
+
+## 0.57.0 — a run held by the coordinator ends blocked with its own reason
+
+- **devkit-openspec** 0.52.0: the loop's blocked reasons gain `held`, with its text in English and in
+  Brazilian Portuguese: the run waits for the coordinator's word before it opens or merges its pull
+  request. A session declares it with `change-loop.mjs reply blocked --param id=<id> --param
+  why=held`, which prints `devkit-end: <id> blocked`, so the stop hook lets the turn end and the stop
+  no longer reads as a wait for a place (`no-place`). Where a roadmap run file records the hold, the
+  change's state reads blocked with the reason `held` and its title keeps the blocked form
+  `⛔ <stage icon> <id>`; a freed place does not wake it. No reply key, end state or stop-hook text
+  is added.
+- The `devkit` and `devkit-session` skills say how a session declares the hold and how the
+  coordinator's word resumes it.
+- Repository: `scripts/test-map.json` maps `plugins/openspec/skills/devkit-session/SKILL.md` to the
+  tests that read it.
+
+## 0.56.4 — a filtered gate fails on an empty file, the guard reads patch, and stage-1 answers are files
+
+- Repository: `node scripts/test-suite.mjs` with `--test-name-pattern=` or `--test-skip-pattern=` fails a file
+  named on the command line, or selected by `--own-files`, in which no test ran (a skipped or todo test does not
+  count). Its summary line ends `no test ran under <the patterns>`. A new reporter module,
+  `scripts/test-suite-ran.mjs`, counts the tests each such file ran. An unfiltered run, a filtered run over the
+  whole suite, and an `--own-files` run that selects no test file are unchanged.
+- **devkit-openspec** 0.51.4: the guard judges a `patch` through the shell by the files its diff writes, after `-p` and
+  `-d`, and a refusal starts `patch writes <path>:`. A `patch` whose files the guard cannot read (a pipe, a
+  here-document, a variable or quoted path, a diff it cannot read) is refused wherever product code is closed, with
+  a reason that says so.
+- **devkit-core** 0.18.5: on the `agents` path of review-change, `review-round.mjs stage1` takes an `answerDir` and gives
+  each reviewer an `answerFile`. `verify` and `outcomes` take `stage1Files` and read the answers from those files,
+  so the session no longer retypes them. A missing or unparseable file is `review stage failed: <reviewer> review`.
+  The six reviewer agents write that file in stage 1. The Workflow path is unchanged.
+- **devkit-compozy** 0.6.3: the six reviewer seats are generated again from the edited agents.
+
+## 0.56.3 — the state listing reads its changes at once
+
+- **devkit-openspec** 0.51.3: `change-loop.mjs state` without `--change`, run as a command, reads each
+  change of its listing in a child process of the same script (`state --change <id>` with the
+  same flags), at most as many at once as the machine's cores (`os.availableParallelism()`), and
+  joins the entries in id order. Its output is byte-identical to the read one after another,
+  failures included; a read process that dies or gives no entry fails the command with exit 3
+  and `state of <id> could not be read`. The children run with `GIT_OPTIONAL_LOCKS=0`, so they
+  never take a checkout's `index.lock`. `state --change <id>`, `next` and the status line are
+  unchanged, and the
+  coordinator's status bar can print its counts within its 20 s bound. Tests in
+  `change-state-listing.test.mjs`.
+- Repository: `docs/openspec-flow.md` says how the listing reads; `scripts/test-map.json` links the
+  new test file to `change-loop.mjs`.
+
+## 0.56.2 — an owner's forced merge reads the release step's commit as current
+
+- **devkit-openspec** 0.51.2: on an owner's forced merge of a change with a release note, `deliver-check.mjs`
+  reads the `assign-release` step's commit the way the normal delivery path does. A path whose texts
+  at the recorded `Commit:` and at the merged head are equal once the release lines are masked
+  (versions, the changelog, the CI pins, the ADR numbered with its citations) no longer opens
+  `evidence.md` or an approved review as an item. The texts are read through GitHub, with the same
+  mask the delivery path uses. A sentence edit or a product commit still opens them, a rejected
+  review or one with an undisposed finding is judged as before, and a read the comparison needs and
+  cannot make is `blocked`. A change with no note, or a project with no `devkit.release_tag`, is
+  read as before.
+
+## 0.56.1 — a review round above the second needs the owner's recorded words and quotes them
+
+- **devkit-core** 0.18.4: the review round refuses a round above 2 whose `args.owner` does not hold the
+  owner's words recorded for that round and scope, on the Workflow path and in every
+  `review-round.mjs` command that takes `args`, before any agent starts. The new
+  `review-round.mjs owner` command reads the words from the change's `declared.json`, as
+  `change-loop.mjs declare <id> review-round` recorded them, and the round's section in `review.md`
+  (or `resolution.md`) prints them on one line, `` Owner's words for round N: "`<words>`" `` (the
+  words in a backtick span, each backtick of theirs printed as `'`), under its
+  `Consensus: ... (round N/<limit>)` line. The review skill fills `args.owner` from that command and
+  no longer copies the words into the notes. Rounds 1 and 2 print what they printed before.
+- **devkit-openspec** 0.51.1: the `review` and `review-resolution` rows of `ship-change` say how
+  `args.owner` is filled; a test holds the round's reading of `declared.json` to the delivery
+  check's. No hook's answer changes.
+- Repository: `docs/openspec-flow.md` describes the owner's line and the `(round N/<limit>)` line.
+
+## 0.56.0 — a train join keeps a manifest field only one side edited
+
+- **devkit-openspec** 0.51.0: `release-merge.mjs` (`--base` and the no-note `--merge` join) merges each manifest
+  field by field: a field beyond the version fields that only one side edited since the merge base keeps
+  that side's value (a pack's `description` in `plugin.json` or `marketplace.json` now rides a train), and
+  the catalog follows. A field both sides edited, even to the same value, aborts with
+  `a manifest field was edited on both sides: <file> (<field>)`. A pack entry or a manifest the change
+  added or removed still aborts with `a manifest was edited beyond its version:`. The noted path is
+  unchanged.
+- Docs: `docs/openspec-flow.md` and `CONTRIBUTING.md` state the field rule.
+
+## 0.55.6 — a change's validation names its type
+
+- **devkit-core** 0.18.3: the `plan-readiness-reviewer` and `change-planner` agents and the `plan-readiness-review`
+  and `review-change` skills run `openspec validate <id> --type change --strict` (the skills with
+  `--no-interactive`), so a change whose id is also a spec's name no longer fails with `ambiguous_item`.
+  The skills drop their fallback to the form without `--type change`.
+- **devkit-openspec** 0.50.4: the `openspec-validator` agent runs and reports `openspec validate <change-id> --type change --strict`,
+  and the plan stages of the `devkit` and `devkit-lite` schemas gate on `openspec validate <id> --type change --strict`.
+  No flow version changes.
+- **devkit-compozy** 0.6.2: the CompozyOS agents `change-planner`, `plan-readiness-reviewer` and `openspec-validator`
+  are regenerated from those agents.
+- Repository: `scripts/check.py` fails, naming the file and the line, on an `openspec validate` command that
+  names an id without `--type change` in an agent, skill, schema or CompozyOS agent file. The new
+  `plugins/openspec/hooks/validate-type.test.mjs` tests the check and the texts, and it shows on the real CLI that a change and a spec of one id
+  are ambiguous without the type.
+
+## 0.55.5 — an empty train keeps the failure of each change it left
+
+- **devkit-openspec** 0.50.3: when every boarded change leaves a train (`result: empty`),
+  `train-loop.mjs depart` keeps each left change's `failure` in its JSON output (the failing suite
+  output for a `red` change, `null` for a `conflict`) and writes the train record, with
+  `result=empty`, uncommitted at `<git common dir>/devkit-trains/<n>.md`, named in a new `record`
+  field and in the new reply `train-empty`. An empty train still creates no branch, worktree,
+  commit or pull request and takes no train number. The `passed`, `nothing` and `base-red` ends are
+  unchanged.
+- Docs: `docs/openspec-flow.md` says where an empty train's record is written; the delivery-train
+  spec gains the requirement.
+
+## 0.55.4 — the review writer gets the whole disposition and the round's own summary
+
+- **devkit-core** 0.18.2: the review round's writer prompt keeps every disposition whole. A reviewer's own
+  `refuted: <evidence>` and each refuting verifier's evidence are no longer cut at 400 characters; the
+  text stays one line. The prompt leaves out the reviewer's own `## Summary` or `### Summary` section
+  and asks for a last `### Summary` line built from the outcome:
+  `- N findings (B blocking, I important, T nit) + P praise; open: <ids>; fixed: <ids>; refuted: <ids>`.
+  The `workflow` path, the `agents` path and the CompozyOS review loop all get it from the one rules
+  section. Tests in `review-round.test.mjs`.
+
 ## 0.55.3 — selective-tests-by-map retro
 
 - **devkit-core** 0.18.1: the stage 1 prompt of the review round tells a reviewer to open every path of its remit,

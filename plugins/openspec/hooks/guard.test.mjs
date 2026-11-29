@@ -2277,3 +2277,119 @@ test('multi-roadmaps D-14 config: the ADRs line ends with the multi-roadmaps ent
   const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
   assert.ok(line.endsWith('; ADR [multi-roadmaps] several named roadmaps, each run on its own bookkeeping file and all runs sharing one pool, amends 0003, 0010 and 0013)'), line.slice(-200));
 });
+
+// ---------------------------------------------------------------- loop-place-and-evidence-followups: the guard reads `patch`
+// Invariant: a `patch` call is judged by the files its diff names (D-6), with one rule set for readable and unreadable
+// targets (D-7). Layer: the hook (guard.mjs); suite: plugins/openspec/hooks.
+
+const unified = (...names) => names.map((n) => `--- a/${n}\n+++ b/${n}\n@@ -1 +1 @@\n-x\n+y\n`).join('');
+function patchWorld(files = {}) {
+  const dir = tmpFolder('devkit-patch-');
+  for (const [f, body] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, f)), { recursive: true });
+    writeFileSync(join(dir, f), body);
+  }
+  return dir;
+}
+const targetsOf = (cmd, dir) => GUARD.patchWrites(cmd, dir).flatMap((c) => c.targets);
+
+test('loop-place-and-evidence-followups AC-5 patchWrites reads the diff file given by <, -i and --input', () => {
+  const d = patchWorld({ 'x.diff': unified('src/a.ts') });
+  assert.deepEqual(targetsOf('patch -p1 < x.diff', d), [join(d, 'src/a.ts')]);
+  assert.deepEqual(targetsOf('patch -p1 -i x.diff', d), [join(d, 'src/a.ts')]);
+  assert.deepEqual(targetsOf('patch -p1 -ix.diff', d), [join(d, 'src/a.ts')]);
+  assert.deepEqual(targetsOf('patch --strip=1 --input=x.diff', d), [join(d, 'src/a.ts')]);
+  assert.deepEqual(targetsOf('patch --strip 1 --input x.diff', d), [join(d, 'src/a.ts')]);
+  assert.deepEqual(targetsOf('gpatch -p1 < x.diff', d), [join(d, 'src/a.ts')]);
+  assert.deepEqual(targetsOf('FOO=1 patch -p1 < x.diff', d), [join(d, 'src/a.ts')]);
+});
+
+test('loop-place-and-evidence-followups AC-5 patchWrites applies -d, a file operand, a second operand and -o', () => {
+  const d = patchWorld({ 'x.diff': unified('src/a.ts') });
+  assert.deepEqual(targetsOf('patch -p1 -d sub -i x.diff', d), [join(d, 'sub/src/a.ts')]);
+  assert.deepEqual(targetsOf('patch -d sub -p1 < x.diff', d), [join(d, 'sub/src/a.ts')]);
+  assert.deepEqual(targetsOf('patch src/b.ts x.diff', d), [join(d, 'src/b.ts')], 'the file operand is the target; the diff is not read');
+  assert.deepEqual(targetsOf('patch src/b.ts', d), [join(d, 'src/b.ts')], 'a file operand needs no diff file');
+  assert.deepEqual(targetsOf('patch -p1 -i x.diff -o out.txt', d).sort(), [join(d, 'out.txt'), join(d, 'src/a.ts')].sort());
+});
+
+test('loop-place-and-evidence-followups AC-5 patchWrites judges every strip reading when -p is absent', () => {
+  const d = patchWorld({ 'x.diff': unified('src/a.ts') });
+  assert.deepEqual(targetsOf('patch < x.diff', d).sort(), [join(d, 'a.ts'), join(d, 'a/src/a.ts'), join(d, 'b/src/a.ts'), join(d, 'src/a.ts')].sort(), 'as written (both names), without the first component, and the basename');
+  assert.deepEqual(targetsOf('patch -p0 < x.diff', d).sort(), [join(d, 'a/src/a.ts'), join(d, 'b/src/a.ts')]);
+  assert.deepEqual(targetsOf('patch -p5 < x.diff', d), [join(d, 'a.ts')], 'a name with fewer components is judged by its basename');
+});
+
+test('loop-place-and-evidence-followups AC-5 patchWrites skips /dev/null and pairs the header lines', () => {
+  const d = patchWorld({
+    'new.diff': '--- /dev/null\n+++ b/src/new.ts\n@@ -0,0 +1 @@\n+y\n',
+    'doc.diff': '--- a/doc.md\n+++ b/doc.md\n@@ -1,2 +1 @@\n-- item\n--- x\n kept\n',
+    'ctx.diff': '*** a/src/c.ts\t2020\n--- b/src/c.ts\t2020\n***************\n*** 1,2 ****\n--- 1,3 ----\n',
+    'git.diff': 'diff --git a/old.ts b/new.ts\nsimilarity index 90%\nrename from old.ts\nrename to new.ts\n',
+    'q.diff': '--- "a/sp ace.ts"\n+++ "b/sp ace.ts"\n@@ -1 +1 @@\n-x\n+y\n',
+  });
+  assert.deepEqual(targetsOf('patch -p1 < new.diff', d), [join(d, 'src/new.ts')]);
+  assert.deepEqual(targetsOf('patch -p1 < doc.diff', d), [join(d, 'doc.md')], 'a removed line shown as "--- x" is no header');
+  assert.deepEqual(targetsOf('patch -p1 < ctx.diff', d), [join(d, 'src/c.ts')], 'a context diff and its hunk ranges');
+  assert.deepEqual(targetsOf('patch -p0 < git.diff', d).sort(), [join(d, 'new.ts'), join(d, 'old.ts')].sort(), 'git rename lines');
+  assert.deepEqual(targetsOf('patch -p1 < q.diff', d), [join(d, 'sp ace.ts')], 'a quoted name');
+});
+
+test('loop-place-and-evidence-followups AC-6 patchWrites marks a call it cannot read', () => {
+  const d = patchWorld({ 'x.diff': unified('src/a.ts'), 'empty.diff': 'nothing here\n', 'esc.diff': '--- "a/\\x41"\n+++ "b/\\x41"\n' });
+  const why = (cmd) => GUARD.patchWrites(cmd, d).map((c) => c.unreadable);
+  assert.match(why('git diff main | patch -p1')[0], /comes from a pipe/);
+  assert.match(why("patch -p1 <<'EOF'\n--- a/x\n+++ b/x\nEOF")[0], /here-document/);
+  assert.match(why('patch -p1')[0], /standard input/);
+  assert.match(why('patch -p1 -i "$DIFF"')[0], /holds a variable or a quote/);
+  assert.match(why('patch -p1 -i $DIFF')[0], /holds a variable or a quote/);
+  assert.match(why('patch -p1 -i <(git diff)')[0], /holds a variable or a quote/);
+  assert.match(why('patch -p1 < missing.diff')[0], /missing\.diff cannot be read \(ENOENT\)/);
+  assert.match(why('patch -p1 < empty.diff')[0], /empty\.diff names no file/);
+  assert.match(why('patch -p1 < esc.diff')[0], /escape/);
+  assert.equal(why('patch -p1 < x.diff')[0], null);
+  assert.deepEqual(GUARD.patchWrites('ls | grep patch', d), [], 'a word that is not the command is no call');
+});
+
+const patchApproved = { ...approved, 'tasks.md': '- [ ] 1.1 x\n' };
+const patchWorldIn = (root, files) => { for (const [f, b] of Object.entries(files)) { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), b); } };
+
+test('loop-place-and-evidence-followups AC-5 the hook refuses a patch of product code before readiness, and allows a diff of the change folder', () => {
+  const root = repo({ changes: { feat: { ...devkit, 'readiness.md': '- Status: NEEDS-REVISION\n' } } });
+  patchWorldIn(root, { 'x.diff': unified('src/a.ts'), 'plan.diff': unified('openspec/changes/feat/tasks.md') });
+  for (const cmd of ['patch -p1 < x.diff', 'patch -p1 -i x.diff']) {
+    const r = bash(root, cmd, 'tdd-implementer');
+    assert.equal(r.code, 2, cmd);
+    assert.match(r.err, /patch writes src\/a\.ts: .*Status: NEEDS-REVISION/s);
+    assert.match(r.err, /Writing it through the shell is gated the same way/);
+  }
+  assert.equal(bash(root, 'patch -p1 < plan.diff').code, 0);
+});
+
+test('loop-place-and-evidence-followups AC-5 the implementer past the approved readiness may patch product code', () => {
+  const root = repo({ changes: { feat: patchApproved } });
+  patchWorldIn(root, { 'x.diff': unified('src/a.ts') });
+  assert.equal(bash(root, 'patch -p1 < x.diff', 'tdd-implementer').code, 0);
+  assert.equal(bash(root, 'patch -p1 < x.diff').code, 2, 'the main session may not');
+});
+
+test('loop-place-and-evidence-followups AC-6 the hook refuses a patch it cannot read while code is closed, and allows it for the implementer', () => {
+  const root = repo({ changes: { feat: { ...devkit, 'readiness.md': '- Status: NEEDS-REVISION\n' } } });
+  for (const cmd of ['git diff main | patch -p1', 'patch -p1 -i "$DIFF"', 'patch -p1 < missing.diff']) {
+    const r = bash(root, cmd, 'tdd-implementer');
+    assert.equal(r.code, 2, cmd);
+    assert.match(r.err, /patch: the guard cannot read the files this patch writes/);
+    assert.match(r.err, /Write the diff to a file and pass it with -i/);
+  }
+  const ok = repo({ changes: { feat: patchApproved } });
+  assert.equal(bash(ok, 'git diff main | patch -p1', 'tdd-implementer').code, 0);
+  assert.equal(bash(repo(), 'git diff main | patch -p1', 'tdd-implementer').code, 0, 'no active change: nothing gated');
+});
+
+test('loop-place-and-evidence-followups AC-6 with several active changes an unreadable patch is refused with the several-changes reason', () => {
+  const root = repo({ changes: { one: patchApproved, two: patchApproved } });
+  const r = bash(root, 'git diff main | patch -p1', 'tdd-implementer');
+  assert.equal(r.code, 2);
+  assert.match(r.err, /patch: the guard cannot read the files this patch writes/);
+  assert.match(r.err, /several active OpenSpec changes \(one, two\)/);
+});

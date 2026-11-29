@@ -1,0 +1,56 @@
+{
+  "file": "<scratch>/lpe-clone/openspec/changes/loop-place-and-evidence-followups/reviews/code-quality-reviewer.md",
+  "outcome": {
+    "reviewer": "code-quality-reviewer",
+    "declined": false,
+    "commit": "077657e2d5ca98928c902a57362fa40db485119f",
+    "uncommitted": false,
+    "heading": "## Quality review — loop-place-and-evidence-followups (round 1)",
+    "sections": "### Summary\n- 4 findings (1 blocking, 0 important, 1 nit) + 2 praise\n- Justification: read every file the diff touches (change folder docs/specs/proof, scripts/test-suite.mjs + scripts/test-suite-ran.mjs + scripts/test-map.json, plugins/openspec/hooks/guard.mjs + guard.test.mjs, plugins/core/skills/review-change/scripts/review-round.mjs + its tests and SKILL.md, the six core reviewer agents and their six generated/installed copies, and the doc/config texts); ran plugins/openspec/hooks/guard.test.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs and (with GITHUB_HEAD_REF/GITHUB_BASE_REF set) plugins/openspec/hooks/test-suite.test.mjs, all green; ran python3 scripts/check.py, python3 scripts/gen-catalog.py --check and node plugins/compozy/kit/scripts/gen-agents.mjs --check, all green; independently probed node --test's stand-in `test:pass` event shape to confirm testsRan()'s exclusion logic is correct for the common case. The code changes themselves (judged-file rule in test-suite.mjs, patch reading in guard.mjs, stage1Files in review-round.mjs) are well tested and I found no functional defect in them beyond one exotic, unlikely edge case (F2). The verdict is rejected solely because AC-8's real-run evidence, which the plan itself requires before this review round starts, has not been produced: tasks 4.2/4.3/4.9 are open and no evidence.md exists.",
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "blocking",
+        "location": "openspec/changes/loop-place-and-evidence-followups/tasks.md:101-111 (AC-8, evidence.md absent)",
+        "text": "Tasks 4.2 (AC-8 real run), 4.3 (whole-suite run) and 4.9 (final gate) are still unchecked, and no evidence.md exists anywhere under the change folder; AC-8 and the proposal's own exit criteria ('the AC-8 real run recorded before the first review round') and CLAUDE.md ('its real-run proof ... is in evidence.md before the first review round') are unmet, yet this is round 1 of review. The design's own D-11 procedure (scratch clone, --plugin-dir, answerDir <scratch>/lpe-answers/r1) matches exactly the environment this review round is running in, meaning the AC-8 proof is being produced live during round 1 rather than being recorded before it.",
+        "disposition": null,
+        "status": "open",
+        "refutations": 0
+      },
+      {
+        "id": "F2",
+        "severity": "nit",
+        "location": "scripts/test-suite.mjs testsRan()",
+        "text": "testsRan() excludes a nesting-0 event only by `event.name === file`; a real top-level test whose name is literally the file's own relative path (an unlikely but possible collision) would be silently uncounted, undercounting a judged file's pass/fail total.",
+        "disposition": null,
+        "status": "open"
+      },
+      {
+        "id": "F3",
+        "severity": "praise",
+        "location": "plugins/openspec/hooks/guard.mjs (judge(), violationFor())",
+        "text": "The refactor from writeViolation/bashWrites-inline blocking to a shared violationFor(..., c, rel) plus one judge(t, prefix) closure cleanly reuses the run/archived/ambiguous/writeViolation gate logic for both plain shell writes and the new patch targets, with no duplicated branching; all guard.test.mjs cases (old and new) pass.",
+        "disposition": null,
+        "status": "open"
+      },
+      {
+        "id": "F4",
+        "severity": "praise",
+        "location": "plugins/openspec/hooks/guard.test.mjs; scripts/test-suite-ran.mjs",
+        "text": "patchWrites/testsRan are exercised against the real `node --test` stand-in event shape (verified independently by probing `node --test --test-name-pattern=nomatch` output), and the guard tests cover quoting, context diffs, git rename headers, -d/-o/-i variants and every unreadable-input path (pipe, here-doc, stdin, variable, process substitution, missing file, empty diff, bad escape) with both the unit-level and hook-level assertions.",
+        "disposition": null,
+        "status": "open"
+      }
+    ],
+    "lines": [
+      "- [blocking] openspec/changes/loop-place-and-evidence-followups/tasks.md:101-111 (AC-8, evidence.md absent) — Tasks 4.2 (AC-8 real run), 4.3 (whole-suite run) and 4.9 (final gate) are still unchecked, and no evidence.md exists anywhere under the change folder; AC-8 and the proposal's own exit criteria ('the AC-8 real run recorded before the first review round') and CLAUDE.md ('its real-run proof ... is in evidence.md before the first review round') are unmet, yet this is round 1 of review. The design's own D-11 procedure (scratch clone, --plugin-dir, answerDir <scratch>/lpe-answers/r1) matches exactly the environment this review round is running in, meaning the AC-8 proof is being produced live during round 1 rather than being recorded before it.",
+      "- [nit] scripts/test-suite.mjs testsRan() — testsRan() excludes a nesting-0 event only by `event.name === file`; a real top-level test whose name is literally the file's own relative path (an unlikely but possible collision) would be silently uncounted, undercounting a judged file's pass/fail total.",
+      "- [praise] plugins/openspec/hooks/guard.mjs (judge(), violationFor()) — The refactor from writeViolation/bashWrites-inline blocking to a shared violationFor(..., c, rel) plus one judge(t, prefix) closure cleanly reuses the run/archived/ambiguous/writeViolation gate logic for both plain shell writes and the new patch targets, with no duplicated branching; all guard.test.mjs cases (old and new) pass.",
+      "- [praise] plugins/openspec/hooks/guard.test.mjs; scripts/test-suite-ran.mjs — patchWrites/testsRan are exercised against the real `node --test` stand-in event shape (verified independently by probing `node --test --test-name-pattern=nomatch` output), and the guard tests cover quoting, context diffs, git rename headers, -d/-o/-i variants and every unreadable-input path (pipe, here-doc, stdin, variable, process substitution, missing file, empty diff, bad escape) with both the unit-level and hook-level assertions."
+    ],
+    "verified": 1,
+    "refuted": 0,
+    "voteFailures": 0,
+    "verdict": "rejected"
+  }
+}
