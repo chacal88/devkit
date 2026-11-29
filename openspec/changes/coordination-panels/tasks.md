@@ -577,10 +577,10 @@ delivery numbers nothing for it. No new file names
   `node plugins/openspec/hooks/release-merge.mjs --merge <head> --json` with the change's head, then list the
   files where the joined tree differs from the head. Done when `proof/train-sim.txt` holds a run that exits 0
   and touches only release files, and shows that none of this change's tests pins a text the join rewrites
-  (the plan's citations are numbered, no captured fixture holds an unnumbered ADR placeholder). The run of
-  2026-11-29 19:35 recorded there was refused for a placeholder in `fixtures/phases.ts`, since reworded; that
-  proof file itself still quotes the refusal in the placeholder form, and the scan reads it, so it must be
-  reworded in words before the run is taken again.
+  (the plan's citations are numbered, no captured fixture holds an unnumbered ADR placeholder). A first run, on
+  2026-11-29 at 19:35, was refused for a placeholder in `fixtures/phases.ts`, reworded in `fa87f09f`; the run
+  the proof file holds, at 19:38 on that head, resolved and touched only release files, and the proof file
+  holds no placeholder.
 - [ ] 6.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && claude plugin validate . && openspec validate coordination-panels --type change --strict`
   exits 0; AC-17. A verification-only section: no second `--own-files` run.
 
