@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=7 commit=01a4a07ab745e7464af31c5026a61e835df3c6e8 -->
+<!-- devkit-stage tasks result=passed attempt=8 commit=6285ecc341d99094f2772cd59935cde872e02b7a -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -183,7 +183,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
   to `panel.test.tsx`: the rendered tree has the Now box as a Box with `backgroundColor`, the wagons as
   chips in a wrapping row, dividers as spacing and no glyph run sized to a column count; the band's line
   for a session on a change's branch (its phase and task counts from that change's own `tasks.md`, read on
-  every refresh with the roadmap panel shown too, D-4 step 3 (a)) and for one that is not, and its before-any-read line, in both
+  every refresh with the roadmap panel shown too, from `own` of D-5, D-4 step 3's second bullet, with no
+  `flow-check` and no `proposal.md` read for it) and for one that is not, and its before-any-read line, in both
   languages (replacing the `AC-9 band-shows-conducted-change` cases `:1830` and `:1881`); the
   several-boards rule of D-13 on `fixtures/board.ts`: the Now box drawn once above the first board with
   every board's counts, the band's roadmap line with the sums (not `0`), each board's own count line; the
@@ -207,12 +208,16 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `root` and `tasks.md` and `proposal.md` read under it, none started before that answer lands, for a
   pressed change whose worktree is not the session's too; a state read that fails, times out or gives
   `root: null` starts none of them and draws the failed-read line with no stage rows (the spec scenario
-  "The shown change's files wait for its state"); `tasks.md` and `proposal.md` read only for D-4 step 3's
-  changes and never for a session on no change's branch with the roadmap panel shown; a session on a
-  change's branch with the roadmap panel shown reads its own change's state, stage results and files on
-  each refresh and the band shows its phase and task counts (the spec scenario "The session's change
-  behind the roadmap panel"); a pressed change that differs from the session's is read while its panel is
-  shown and no longer after "› Roadmap" ("A pressed change is read while it is shown"); the second pane opened only on a press, with `focus` and
+  "The shown change's files wait for its state"); `flow-check` and `proposal.md` only for the change the change panel
+  shows, and none of the three reads for a session on no change's branch with the roadmap panel shown; a
+  session on a change's branch with the roadmap panel shown reads its own change's state and `tasks.md` on
+  each refresh, runs no `flow-check` and reads no `proposal.md` for it, and the band shows its phase and
+  task counts from `own` (the spec scenario "The session's change behind the roadmap panel"); a pressed
+  change that differs from the session's gets `flow-check`, `tasks.md` and `proposal.md` while its panel is
+  shown, the session's change meanwhile only its state and `tasks.md` (`change` and `own` held at once,
+  D-5), and after "› Roadmap" the pressed change is read no more ("A pressed change is read while it is
+  shown"); a failed state read of the session's change not shown draws the band's line without the phase
+  and task part; the second pane opened only on a press, with `focus` and
   `closeOnEscape`, its close clearing the subject; the stage detail's bar as two Boxes with a percentage
   width; documents as `file://` Links. Done when the red run is in `proof/red-4.txt`.
 - [ ] 4.2 Implement `plugins/panel/hooks/change-panel.ts`, `stage-detail.ts` and `help-panel.ts`, the one
@@ -230,7 +235,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
   open, nothing else (replacing `AC-9 band-shows-conducted-change` `:1805`'s toggle to `Fechar painel`); `/devkit-panel` toggles; `/devkit-panel status` and the tool print the shown
   screen's text from the last read, or the not-read line, and run no process; `/devkit-panel status`
   with `roadmap`, `change`, `stage` and `help` prints that screen, switching nothing, `change` and `stage`
-  with no change read print the no-change line, an unknown word prints the usage line, a screen word
+  with no change read print the no-change line, and so do they with the roadmap panel shown in a session
+  on a change's branch (D-12), an unknown word prints the usage line, a screen word
   before any read prints the not-read line, and the bare `status` while the second pane shows the stage
   detail prints the main pane's screen (D-12); the read-only sweep of the
   spec (session start, open, turn end, tick, every press and link of the five screens: no `prompt.fill`,
@@ -248,7 +254,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `docs/conventions.md`; no pack manifest is edited (the description in
   `plugins/panel/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` is `coordination-cleanup`'s, so `docs/catalog.md` does not change and `python3 scripts/gen-catalog.py --check` stays green);
   the entry `ADR [coordination-panels] the panels read the change state, a JSON board of every roadmap and
-  the shown change's stage results and tasks, amends 0017` at the end of the `ADRs:` line of
+  the files of the change shown and of the session's own change, amends 0017` at the end of the `ADRs:` line of
   `openspec/config.yaml`; the line `- Amended by ADR [coordination-panels] (coordination-panels.md)` in
   ADR 0017's header after its other `Amended by` lines. Change `guard.test.mjs`'s
   `multi-roadmaps D-14 config` as D-15 says and add T-21 to `roadmap-board.test.mjs`. Grep the test files

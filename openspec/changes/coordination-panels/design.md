@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=7 commit=01a4a07ab745e7464af31c5026a61e835df3c6e8 -->
+<!-- devkit-stage design result=passed attempt=8 commit=6285ecc341d99094f2772cd59935cde872e02b7a -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -212,30 +212,36 @@ run is `$.process.run(argv, { cwd: root, env: { DEVKIT_HOST: 'app' }, timeoutMs 
 | Read | argv after `node <dir>/` | When | Time limit | Measured |
 |---|---|---|---|---|
 | board | `roadmap-loop.mjs status --board --lang <l>` | every read | 120 s | 6.36 s (D-18) |
-| states | `change-loop.mjs state --change <id> --lang <l>`, once per id | every read: first, started with the board (step 1 below), the session's own change and the pressed change shown when it differs; after the board lands (step 2), each id of every board's `groups.inProgress` whose `machine` is null, each id once across boards and none already read in step 1; at most 4 at a time | 30 s each | 3.2 s each |
-| stage results | `flow-check.mjs <id> --json --lang <l>`, cwd the state's `root` of `<id>` | step 3 below: for the session's own change on every read whatever panel is shown, and for the pressed change while its panel is shown when it differs from the session's; never for a session on no change's branch with the roadmap panel shown | 30 s | 1.5 s |
+| states | `change-loop.mjs state --change <id> --lang <l>`, once per id | every read: first, started with the board (step 1 below), the session's own change and the change the change panel shows when it differs; after the board lands (step 2), each id of every board's `groups.inProgress` whose `machine` is null, each id once across boards and none already read in step 1; at most 4 at a time | 30 s each | 3.2 s each |
+| stage results | `flow-check.mjs <id> --json --lang <l>`, cwd the state's `root` of `<id>` | step 3 below, for the change the change panel shows only (the session's or a pressed one); never for the session's change while it is not shown, and never with the roadmap panel shown | 30 s | 1.5 s |
+| the session's `tasks.md` | read under `<root>/openspec/changes/<id>/` of the session's state answer | step 3 below, on every read whatever panel is shown, for the band's counts | n/a | n/a |
 | the session's branch | `git -C <root> rev-parse --abbrev-ref HEAD` | when the pane opens | 10 s | n/a |
 
 The pane does not run the listing (`state` with no `--change`, 15.8 s and about 150 CPU-seconds here): it
-reads every worktree of the clone, and the panels draw a state only for the in-progress lines and the shown
-change. The order of one refresh, every process under one cap of 4 at once:
+reads every worktree of the clone, and the panels draw a state only for the in-progress lines, the shown
+change and the session's change. The order of one refresh, every process under one cap of 4 at once:
 
-1. The changes of step 3 (below) get their own `state --change <id>` first, started with the board and
-   needing nothing from it: the session's change is known from its branch (D-6), the pressed one from its
-   line.
+1. The session's own change (when the session is on a change's branch, D-6) and the change the change
+   panel shows (when it differs) get their own `state --change <id>` first, started with the board and
+   needing nothing from it: the session's change is known from its branch, the pressed one from its line.
 2. The board. When it lands, `state --change <id>` for each id of the boards' `groups.inProgress` whose
    `machine` is null, the ids of step 1 left out when they are among them (each is read once).
-3. Step 3's changes are (a) the session's own change, on every read whatever panel is shown, because the
-   band's change line (D-11 #1) needs its phase and task counts, and (b) the change a press shows, while
-   its panel is shown, when it differs from the session's; after "› Roadmap" (b) is no longer read. A
-   session on no change's branch with the roadmap panel shown has none. When one of them has its state
-   read landed, its `flow-check.mjs <id> --json` runs with cwd that answer's `root`, and its `tasks.md` and
-   `proposal.md` are read under `<root>/openspec/changes/<id>/`. These
-   start only then, because only that answer gives the root (the change's worktree, which differs from
-   the session's root for a pressed change and for a change open in another worktree). A state read that
-   fails, times out or gives `root: null` starts none of them: the change panel draws its failed-read line
+3. When a state read of step 1 lands, the reads that need its `root` start (ADR [coordination-panels]
+   decision 3, AC-12):
+   - for **the change the change panel shows** (the session's or a pressed one): `flow-check.mjs <id>
+     --json` with cwd that `root`, and its `tasks.md` and `proposal.md` under
+     `<root>/openspec/changes/<id>/`;
+   - for **the session's own change while it is not shown** (the roadmap panel, or a pressed change's
+     panel, is shown): its `tasks.md` only, for the band's phase and task counts (D-11 #1); no
+     `flow-check`, no `proposal.md`.
+   After "› Roadmap" a pressed change is no longer read. A session on no change's branch with the roadmap
+   panel shown makes no step-3 read. These start only after the state answer, because only it gives the
+   root (the change's worktree, which differs from the session's root for a pressed change and for a
+   change open in another worktree). A state read that
+   fails, times out or gives `root: null` starts none of that change's step-3 reads: the change panel draws its failed-read line
    (D-8's row "The change's state not read", both languages: one line for a failed read, one for no
-   root) and no stage rows, and a stage detail opened on it shows the same line.
+   root) and no stage rows, a stage detail opened on it shows the same line, and for the session's change
+   not shown the band draws its line without the phase and task part (D-11 #1).
  A line open on another machine (`machine` not null) has no
 state on this clone and gets no read. The state reads are online (no `--offline`): offline, GitHub reads as
 not answering for the whole read, so a change in delivery whose block only GitHub tells (its merge setup,
@@ -243,10 +249,11 @@ not answering for the whole read, so a change in delivery whose block only GitHu
 reads as a wait on GitHub, which would show "Claude acts" where the owner acts; online keeps `blocked` and `waiting-for-owner`
 right, at a few GitHub calls per in-progress change per refresh (three changes on this repository today),
 and a rate-limit line pauses the reads as below. The change panel, its roadmap line and the band read
-the same answer for one id. A refresh on the six roadmaps is then about the board's 6.4 s plus one round of
+the same state answer for one id, and the band of a session's change behind another panel reads that
+change's own state and `tasks.md` (`own`, D-5). A refresh on the six roadmaps is then about the board's 6.4 s plus one round of
 state reads of about 4 s (D-12's bound). The files read: `<root>/openspec/changes/<id>/tasks.md` and
-`proposal.md` of step 3's changes only (the session's change and the pressed one shown), `<root>` from
-each one's state answer, and
+`proposal.md` of the change the change panel shows, the `tasks.md` of the session's change when it is not
+shown, `<root>` from each one's state answer, and
 `<session root>/openspec/config.yaml`.
 
 A run that fails (exit not 0, unparsable JSON) is one error line, `checkerError`'s. A run past its time
@@ -267,8 +274,13 @@ leaves the others. With no board answer at all, no state read runs (there are no
 
 `$.state` atoms (`register.tsx`): `view` (shape tag `panels-1`, so a stored old view is declined): `{
 kind: 'not-devkit' | 'no-scripts' | 'report', boards, invalid, states, change?: { id, isSession, state,
-flow, phases, summary }, project, refreshedAt?, nextAt?, pausedUntil?, errors: { board?, states: { <id>:
-line }, change? } }` where `states` is `{ <id>: entry }`, one entry per id read (the `changes[0]` of its
+flow, phases, summary }, own?: { id, state, phases }, project, refreshedAt?, nextAt?, pausedUntil?,
+errors: { board?, states: { <id>: line }, change?, own? } }` where `change` holds the reads of the change
+the change panel shows (D-4 step 3, first bullet) and `own` the session's change's state and `tasks.md`
+phases when that change is not the one shown (step 3, second bullet; `errors.own` its failed-read line);
+when the session's change is shown, `own` is absent and `change.isSession` is true. With a pressed change
+shown in a session on a change's branch, both are held at once. The band's change line (D-11 #1) reads
+`change` when `change.isSession`, else `own`. `states` is `{ <id>: entry }`, one entry per id read (the `changes[0]` of its
 `state --change` answer), each kept from its last good read; `shown` (`{ kind: 'roadmap' } | { kind: 'change', id }`); `sessionChange` (the id of D-6, or
 `null`); `unfolded` (`{ 'archived:<roadmap>': true, agents: true }`); `detail` (`{ kind: 'stage' } | {
 kind: 'help' } | null`); `isReading`. Each screen's builder returns `Row[]`, one model drawn twice:
@@ -403,7 +415,7 @@ space ends the value.
 
 | # | Element | Source | pt-BR | en |
 |---|---|---|---|---|
-| 1 | Change line (session on a change's branch, whatever panel is shown) | `sessionChange`; its own state read and `readPhases` of its `tasks.md`, read on every refresh (D-4 step 3 (a)) | `◐ <id> · <stage>[, fase <p> de <P> · <d> de <t> tarefas] · <who>` | `◐ <id> · <stage>[, phase <p> of <P> · <d> of <t> tasks] · <who>` |
+| 1 | Change line (session on a change's branch, whatever panel is shown) | `own` or, when the session's change is shown, `change` (D-5): its state read and `readPhases` of its `tasks.md`, both read on every refresh (D-4 step 3); without the phases (a failed or rootless read) the bracket is left out | `◐ <id> · <stage>[, fase <p> de <P> · <d> de <t> tarefas] · <who>` | `◐ <id> · <stage>[, phase <p> of <P> · <d> of <t> tasks] · <who>` |
 | 2 | Roadmap line | `inProgressSum`, `actingCount`, `archivedSum` of `totalSum` over every board (D-13) | `◐ roadmap · <k> em andamento · nada espera você` / `<n> esperam você` `· <a> de <t> arquivadas` | `◐ roadmap · <k> in progress · nothing waits for you` / `<n> wait for you` `· <a> of <t> archived` |
 | 3 | Button | press: `$.ui.open({ id: 'devkit-panel' })` and a read when it was closed | `Abrir painel` | `Open panel` |
 | n/a | Before any read | none | `◐ devkit` with the button | the same |
@@ -423,9 +435,10 @@ are the pane's own clock (`$.clock.now()`), shown in whole minutes (`agora` / `n
 `/devkit-panel status [roadmap|change|stage|help]` prints `rowsText` of one screen from the last read and
 runs nothing: with no word the screen the main pane shows (the roadmap panel or the change panel, also
 while the second pane shows the stage detail or the help panel: those are reached by their words); `roadmap` the roadmap panel; `change` the change
-panel of the shown change, else of the session's change; `stage` that change's stage detail; `help` the
-help panel. `change` and `stage` with no change read print one line, `Nenhuma change lida.` / `No change
-read.`; any other word prints the usage line `/devkit-panel [status [roadmap|change|stage|help]]`. The
+panel of the change the change panel shows; `stage` that change's stage detail; `help` the help panel.
+`change` and `stage` print one line, `Nenhuma change lida.` / `No change read.`, when no change panel is
+shown or nothing was read for it: with the roadmap panel shown, even in a session on a change's branch,
+the shown change's `flow-check` and proposal are not read (D-4 step 3), so its panel has nothing to print; any other word prints the usage line `/devkit-panel [status [roadmap|change|stage|help]]`. The
 word switches nothing: `shown` and `detail` stay as they were. This is how the text form of every screen is
 reached where no pane is drawn, as in the headless run of D-17. The command's `argumentHint` becomes
 `[status [roadmap|change|stage|help]]`. The tool takes no argument and prints the shown screen.
@@ -572,10 +585,12 @@ the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--boar
   no dots, no count and no who-acts text, and with no earlier answer only the line is drawn; the acting
   count with a stuck line and with an in-progress line never read, and the Now box's first waiting change
   by D-13's order: a stuck line on `default` before an in-progress one on a named board, an in-progress
-  line before a stuck line on the same board, each with its own reason; the session's change read on every refresh
-  with the roadmap panel shown (its `tasks.md` read and the band's counts drawn), a pressed change that
-  differs read while shown and no longer after "› Roadmap", and no step-3 read for a session on no
-  change's branch with the roadmap panel shown; the shown change's reads in D-4's
+  line before a stuck line on the same board, each with its own reason; the session's change with the
+  roadmap panel shown: its state and `tasks.md` read on every refresh into `own`, no `flow-check`, no
+  `proposal.md`, the band's counts drawn from `own`; a pressed change that differs: its `flow-check`,
+  `tasks.md` and `proposal.md` read into `change` while shown, `own` read beside it, and no longer read
+  after "› Roadmap"; a failed `own` read: the band's line without the phase and task part; and no step-3
+  read for a session on no change's branch with the roadmap panel shown; the shown change's reads in D-4's
   order: its state read first, flow-check and the two file reads only after it lands and in its `root`,
   none when it fails, times out or gives `root: null`, the failed-read line and no stage rows then).
 
@@ -670,10 +685,12 @@ the checkout's own (`locateChecker`, D-4).
 
 ## Sources beyond the state and the board
 
-The change panel reads, for the one change shown, its `proposal.md` summary line (AC-5, mockup.md #4),
-and the pane reads the project's `openspec/config.yaml` (the opt-in, the help panel's "This project",
-AC-7, and the header's driver and ship mode). ADR [coordination-panels] decision 3 names both reads
-beside `flow-check`, `tasks.md` and the stage header; the stage attempt comes from `flow-check`'s
+The change panel reads, for the one change shown, its `proposal.md` summary line (AC-5, mockup.md #4) and
+its `flow-check`; the pane reads `tasks.md` for the change shown and, on every refresh, the state and
+`tasks.md` of the session's own change (for the band), and nothing more of that change while it is not
+shown; and it reads the project's `openspec/config.yaml` (the opt-in, the help panel's "This project",
+AC-7, and the header's driver and ship mode). ADR [coordination-panels] decision 3 names each of these
+reads, and AC-12 copies them; the stage attempt comes from `flow-check`'s
 `attempt` (which reads the stage header), so the pane parses no stage header itself: the record's
 permission to read that header stays wider than this design uses, and no task reads it. The opt-in read
 of `openspec/config.yaml` is the one the old pane already made (`project.ts:22-29`).
@@ -685,7 +702,7 @@ of `openspec/config.yaml` is the one the old pane already made (`project.ts:22-2
 | Rewrite `pane.tsx` in place | the old builders feed `report.test.tsx`; rewriting them breaks 69 tests of files `coordination-cleanup` deletes anyway |
 | Keep the old pane beside the new one | ADR 0010 decision 7 and D-11: the new pane replaces it in this round; two panes would draw two answers |
 | A JSON board parsed from `status`'s text | translated and padded text (ADR [coordination-panels], alternatives) |
-| The `state --offline` listing for every line | 15.8 s and about 150 CPU-seconds at load 9 (every worktree of the clone), more than the bound alone; the panels draw a state only for in-progress lines and the shown change |
+| The `state --offline` listing for every line | 15.8 s and about 150 CPU-seconds at load 9 (every worktree of the clone), more than the bound alone; the panels draw a state only for in-progress lines, the shown change and the session's change |
 | Per-change reads with `--offline` | no GitHub calls, but a change whose block only GitHub tells would read as a wait on GitHub and show "Claude acts" (D-4) |
 | Session start reads | AC-13 forbids a read while the pane is closed |
 | The band reads on its own | the same rule; the band shows the last read |

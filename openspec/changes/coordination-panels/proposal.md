@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=7 commit=01a4a07ab745e7464af31c5026a61e835df3c6e8 -->
+<!-- devkit-stage proposal result=passed attempt=8 commit=6285ecc341d99094f2772cd59935cde872e02b7a -->
 # Proposal
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
@@ -26,11 +26,11 @@ roadmap run, the named roadmaps of ADR 0039 and the change state of ADR 0017 are
   by element"): the roadmap coordinator's panel (one board per roadmap, with the count line, the train
   strip of rounds and the stage dots the coordinator's decision added), the change coordinator's panel,
   the stage detail, the help panel and the band above the prompt box, in pt-BR and en.
-- The pane reads the JSON board, then `change-loop.mjs state --change <id>` for each change in progress
-  on this clone (not the whole listing, which reads every worktree of the clone), and, for the one change
-  of the change panel,
-  `flow-check.mjs <id> --json`, that change's `tasks.md` and its proposal's summary line, and the
-  project's `openspec/config.yaml` (ADR [coordination-panels], decision 3).
+- The pane reads the JSON board and `change-loop.mjs state --change <id>` for each change in progress on
+  this clone (not the whole listing, which reads every worktree of the clone); for the one change the
+  change panel shows, `flow-check.mjs <id> --json`, its `tasks.md` and its proposal's summary line; on
+  every refresh, the state and `tasks.md` of the session's own change, for the band's phase and task
+  counts; and the project's `openspec/config.yaml` (ADR [coordination-panels], decision 3).
 - Several roadmaps: each board keeps its own counts, strip and groups; the Now box (drawn once, above
   the first board), the change panel's "› Roadmap" and the band's roadmap line count every roadmap. On
   this repository the default roadmap now holds 1 unticked line of 74 (69 archived) and the open work
@@ -66,7 +66,7 @@ Copied from [requirements.md](requirements.md), with their ids.
 - AC-9 `read-only`: no press on any panel submits a prompt, fills the prompt box, starts a session or writes a file; a refresh, a timer tick or a render opens nothing; the old pane's buttons are not drawn.
 - AC-10 `who-acts`: a change in state `waiting-for-owner` or `blocked` reads "you act" and the "Now" box of the roadmap panel counts it; a change in any other state reads "Claude acts".
 - AC-11 `no-invented-time`: no panel shows a time of day or a duration other than the footer's "updated ... ago, next in ...".
-- AC-12 `sources`: the pane runs `change-loop.mjs state`, the JSON board of `roadmap-loop.mjs` and, for the one change of the change panel, `flow-check.mjs <id> --json`, each with `--lang` set to the pack's `language` option; it runs neither `conduct-check` nor `deliver-check`.
+- AC-12 `sources`: the pane runs `change-loop.mjs state`, the JSON board of `roadmap-loop.mjs` and, for the one change the change panel shows, `flow-check.mjs <id> --json`, each with `--lang` set to the pack's `language` option; it reads `tasks.md` for the change shown and, on every refresh, the state and `tasks.md` of the session's own change, for the band; it runs neither `conduct-check` nor `deliver-check`.
 - AC-13 `refresh-rule`: the pane reads on open, on Refresh, at a turn's end and every 5 minutes while open, never two reads at once and never while closed; after a `gh` rate-limit line it pauses 15 minutes and says so.
 - AC-14 `switch-inside-the-pane`: a press on a change's line of the roadmap panel shows that change's panel in the pane, and "› Roadmap" shows the roadmap panel again; neither opens a session.
 - AC-15 `edges`: outside a devkit project the pane shows one line and runs no command; with no roadmap file the roadmap panel reads "This project has no roadmap"; a change open only on another machine reads "open on <machine>" with no dots; "› Archived N" unfolds into at most 20 ids and "… and N more".
@@ -153,5 +153,6 @@ and goes to the coordinator with the numbers.
 (the direct tier); ADR 0039 decision 1; D-6, D-9 and D-11 of `docs/coordination-design.md`.
 **Open decisions inherited.** None: the open points of `docs/coordination-design.md` do not touch the
 panels, and ADR [coordination-panels] decision 3 names every read beyond the state and the board (the
-shown change's `flow-check`, `tasks.md` and proposal summary line, and `openspec/config.yaml` for the
-help panel and the change panel's driver and ship mode).
+shown change's `flow-check`, `tasks.md` and proposal summary line, the session's change's state and
+`tasks.md` on every refresh for the band, and `openspec/config.yaml` for the help panel and the change
+panel's driver and ship mode).

@@ -1,4 +1,4 @@
-# ADR [coordination-panels]: The panels read the change state, a JSON board of every roadmap and, for the one change shown, its stage results, tasks and stage headers
+# ADR [coordination-panels]: The panels read the change state, a JSON board of every roadmap and the files of the change shown and of the session's own change
 
 - Status: accepted
 - Accepted by: the owner, on 2026-11-29, in the approval of the plan of change coordination-panels (openspec/changes/coordination-panels/approval.md)
@@ -53,14 +53,18 @@ form of the board with one classifier for text and JSON (question 6), and let th
    JSON board, so a change sits in the same group in both. The JSON board is a contract between the
    openspec pack, which prints it, and the panel pack, which reads it: the pane parses neither the
    text board nor a roadmap file nor a run file.
-3. **The change panel and the stage detail read more sources, for one change only.** For the
+3. **The change panel and the stage detail read more sources, for the change shown.** For the
    change the change panel shows, and for no other, the pane runs `flow-check.mjs <id> --json` for
-   each stage's result, and reads `openspec/changes/<id>/tasks.md` and the `devkit-stage` header of
-   the stage file for the stage detail, and the summary line of `openspec/changes/<id>/proposal.md`
-   for the panel's header. The pane reads the project's `openspec/config.yaml` for the help
-   panel's "This project" lines and for the driver and ship mode in the change panel's header. These are facts the change's files already hold, read on each
-   refresh and stored nowhere; they never decide a change's state, which stays decision 1's. The
-   exception is written in the spec delta of the panels' capability.
+   each stage's result, and reads the `devkit-stage` header of the stage file for the stage detail
+   and the summary line of `openspec/changes/<id>/proposal.md` for the panel's header. It reads
+   `openspec/changes/<id>/tasks.md` for the change shown and, on every refresh, for the session's
+   own change (the change whose id is the branch of the session's worktree), whose state it also
+   reads on every refresh: the band above the prompt box shows that change's phase and task counts
+   whatever panel is open. The pane reads the project's `openspec/config.yaml` for the help panel's
+   "This project" lines and for the driver and ship mode in the change panel's header. These are
+   facts the change's files already hold, read on each refresh and stored nowhere; they never
+   decide a change's state, which stays decision 1's. The exception is written in the spec delta of
+   the panels' capability.
 4. **No other source.** The pane runs neither `conduct-check` nor `deliver-check`, reads no
    transcript, and keeps nothing between reads but the time of its last read. Every command it runs
    receives `--lang` set to the pack's `language` option.
@@ -73,8 +77,8 @@ form of the board with one classifier for text and JSON (question 6), and let th
 - Negative: the JSON board's fields are a contract two packs share, so a field renamed in the
   roadmap loop breaks the pane (Mitigated: the board carries a `version`, as the loop's other JSON
   outputs do, and the panel's tests read a fixture of it). The stage detail parses `tasks.md` and a
-  stage header, a second reader of formats `flow-check.mjs` already reads (Accepted: for one change,
-  on display only; the format is the schema's and changes with a change that names it). A change open
+  stage header, a second reader of formats `flow-check.mjs` already reads (Accepted: for the change shown
+  and the session's own, on display only; the format is the schema's and changes with a change that names it). A change open
   only on another machine has no state on this clone, so its line has no dots and no stage count
   (Accepted: the probe's object, out of scope).
 - Neutral: the old pane's buttons are no longer drawn in this change, as ADR 0010 decision 7 and D-11

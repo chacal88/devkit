@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=7 commit=01a4a07ab745e7464af31c5026a61e835df3c6e8 -->
+<!-- devkit-stage specs result=passed attempt=8 commit=6285ecc341d99094f2772cd59935cde872e02b7a -->
 # Spec Delta
 
 ## Purpose
@@ -199,15 +199,15 @@ the pane.
 - **THEN** no prompt is filled or submitted, no tool of the app is called, no file is written, and no pane opens except on the press that asks for it
 
 ### Requirement: The pane reads the state, the board and one change's files
-The pane SHALL read the boards from `roadmap-loop.mjs status --board`, then, once per id, the state of
-each change in progress on this clone and of the shown change from `change-loop.mjs state --change
-<id>`, and for the shown change its `flow-check.mjs <id> --json`, `tasks.md` and proposal summary, every
-command with `--lang` set to the pack's language. It SHALL run neither `conduct-check` nor
-`deliver-check` and read no transcript.
+The pane SHALL read the boards (`roadmap-loop.mjs status --board`) and, once per id, from
+`change-loop.mjs state --change <id>` the state of each change in progress on this clone, of the shown
+change and of the session's change; the shown change's `flow-check.mjs <id> --json`, `tasks.md` and
+proposal summary; and the session's change's `tasks.md` on every refresh. Every command gets `--lang`
+set to the pack's language. It SHALL run neither `conduct-check` nor `deliver-check`.
 
 #### Scenario: The commands run
-- **WHEN** the pane reads in a session on the branch of `feat` with the pack's language `en`
-- **THEN** it runs `roadmap-loop.mjs status --board --lang en`, then `change-loop.mjs state --change <id> --lang en` once for each in-progress id of the boards and for `feat`, and `flow-check.mjs feat --json --lang en`, and no other checker and no `state` without `--change`
+- **WHEN** the pane reads in a session on the branch of `feat`, its change panel shown, with the pack's language `en`
+- **THEN** it runs `change-loop.mjs state --change feat --lang en` together with `roadmap-loop.mjs status --board --lang en`, then, once the board lands, `state --change <id> --lang en` for each other in-progress id of the boards, and `flow-check.mjs feat --json --lang en` once `feat`'s state answered, and no other checker and no `state` without `--change`
 
 #### Scenario: Only the changes in progress are read
 - **WHEN** the boards list `a` in progress on two roadmaps, `s` in progress on the machine `avell`, and `r` ready
@@ -227,11 +227,11 @@ command with `--lang` set to the pack's language. It SHALL run neither `conduct-
 
 #### Scenario: The session's change behind the roadmap panel
 - **WHEN** a session on the branch of `feat` shows the roadmap panel
-- **THEN** each refresh still reads `feat`'s state, its stage results and its `tasks.md`, and the band reads `feat`'s phase and tasks
+- **THEN** each refresh still reads `feat`'s state and its `tasks.md`, runs no `flow-check.mjs` and reads no `proposal.md` for it, and the band reads `feat`'s phase and tasks
 
 #### Scenario: A pressed change is read while it is shown
 - **WHEN** a session on the branch of `feat` presses the line of `bar`, then "› Roadmap"
-- **THEN** the refreshes while `bar`'s panel is shown read `bar`'s stage results, `tasks.md` and proposal as well as `feat`'s, and the refreshes after "› Roadmap" read only `feat`'s
+- **THEN** the refreshes while `bar`'s panel is shown read `bar`'s state, stage results, `tasks.md` and proposal, and `feat`'s state and `tasks.md` only; the refreshes after "› Roadmap" read `feat`'s state and `tasks.md` and nothing of `bar` beyond its line
 
 #### Scenario: A read past its time limit
 - **WHEN** a board read passes its time limit after an earlier read succeeded
@@ -299,6 +299,10 @@ pane when it is closed and close it when it is open.
 #### Scenario: No change read
 - **WHEN** a session on no change's branch sends `/devkit-panel status change`
 - **THEN** it prints one line saying no change was read
+
+#### Scenario: No change panel shown
+- **WHEN** a session on the branch of `feat` shows the roadmap panel and sends `/devkit-panel status change`
+- **THEN** it prints the line saying no change was read, since `feat`'s stage results and proposal are read only while its panel is shown
 
 #### Scenario: A screen word before any read
 - **WHEN** a session that has not read yet sends `/devkit-panel status help`

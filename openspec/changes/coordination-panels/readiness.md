@@ -1,70 +1,68 @@
-<!-- devkit-stage readiness result=failed attempt=9 commit=01a4a07ab745e7464af31c5026a61e835df3c6e8 -->
+<!-- devkit-stage readiness result=failed attempt=10 commit=6285ecc341d99094f2772cd59935cde872e02b7a -->
 # Readiness review: coordination-panels
 
 ## 1. Decision
 - Status: NEEDS-REVISION
 - Confidence: high
-- Ready to implement: no. Both blockers of attempt 8 and its Medium item are resolved. D-4's new order makes one older contradiction sharper, and it now changes what gets built. While the roadmap panel is shown and the session is on a change's branch, the plan does not say whether that change's `tasks.md` and flow-check are read. The band's change line needs `tasks.md`. A spec scenario and task 4.1 forbid reading it.
+- Ready to implement: no. Blocker C of attempt 9 is resolved inside design.md, the new scenarios and tasks 3.1/4.1: D-4 step 3 now names its changes. The fix creates a new conflict, though. The plan now runs `flow-check` and reads `tasks.md` for changes the change panel does not show. Three things the plan cannot override forbid that: the change's own ADR decision 3 ("for the change the change panel shows, and for no other"), AC-12, and the requirement body of its own spec delta. The owner's delegate approved those words, and the pre-approval covers form-only corrections, not this. The design and these statements cannot both hold. The view model also has room for only one change's reads.
 
-This is the ninth round. The caller suggested no verdict. I judged the whole plan at `01a4a07a` (plan attempt 6). I read `git diff f3db94c5 HEAD -- openspec/changes/coordination-panels`.
+This is the tenth round. The caller suggested no verdict. I judged the whole plan at `6285ecc3` (plan attempt 7) and read `git diff 01a4a07a HEAD -- openspec/changes/coordination-panels`.
 
-Checks run at `01a4a07a`:
+Checks run at `6285ecc3`:
 - `openspec validate coordination-panels --type change --strict --no-interactive`: `Change 'coordination-panels' is valid`, 0 errors.
-- `python3 scripts/check.py`: `all checks passed`. I ran no suite file.
+- `python3 scripts/check.py`: `all checks passed`. I ran no suite file (readiness runs no long gate).
 - `openspec/config.yaml` `rules.readiness` (:62-63): only "written by this agent". Applied.
 
-Attempt 8's items are resolved:
-- Blocker A. D-4 now gives the order of one refresh (design.md:221-234). Step 3 says flow-check and the two file reads start only when the shown change's state read lands, with cwd its `root`. A failed read, a timeout or `root: null` starts none of them and draws a failed-read line. That line is in D-8 (design.md:334), in a spec scenario (devkit-panel spec.md:216-218) and in task 4.1 (tasks.md:203-209).
-- Blocker B. D-13 (design.md:447-453) defines the count: in-progress ids whose state is `waiting-for-owner` or `blocked`, plus every stuck line, each id once. A line that was never read counts for nobody. It also fixes the order (boards `default` then by name, in-progress lines before stuck ones) and where the reason comes from. Row 7 (design.md:292) matches. The new scenario (spec.md:106-108) agrees with D-13, and task 3.1 (tasks.md:189-192) names it.
-- The Medium item. Task 1.6d (tasks.md:126-132) writes T-18b's third case, and D-15/D-18 (design.md:497-498, :527-529) cite it. The Low item on `invalid` is taken (design.md:110-111, T-14).
+How attempt 9's items stand:
+- Blocker C. D-4's table rows (design.md:215-216), step 3 (:228-238), the files sentence (:247-250), D-11 row 1 (:406), the reworded scenario "The roadmap panel alone" (devkit-panel spec.md:224-226), the two new scenarios (:228-234), task 3.1 (tasks.md:185-186) and task 4.1 (tasks.md:210-215) now agree with each other. The "states" row matches step 1 (started with the board). Resolved as a contradiction inside the design, but see blocker D.
+- The Low item on `actingCount`: the old sentence is gone (design.md:450-457). Resolved.
 
-Claims checked against the code at `01a4a07a`:
-- `collectRoadmap` takes `phases = false, shared = null` (`roadmap-loop.mjs:904`). Each read falls back as before (`:918`, `:934`, `:941`, `:949`). `phaseTotals` is guarded by `wheres === 'board' || phases` (`:983`). The guard 1.6d pins exists as described.
-- The boards come `default` first, then by name (`roadmap-loop.mjs:1778`). `invalid` is reduced to sorted `file` paths (`:1795`). D-13's board order and T-14 hold.
-- `groups.stuck[]` carries `reason` (`roadmap-loop.mjs:690`), which is the source row 7 now names.
-- `state --change <id>` exists (`change-loop.mjs:3499-3504`, `STATE_ARGS`).
+Claims checked against the code at `6285ecc3`:
+- `locateChecker($, root)` is at `plugins/panel/hooks/project.ts:84`, as D-4 says.
+- `state --change` goes through `runState` (`change-loop.mjs:3499-3504`, `STATE_ARGS`) and prints `{ version: 1, changes }`. `--offline` is the only GitHub switch. D-4's online choice holds.
+- I did not re-check the anchors that attempts 8 and 9 confirmed (`roadmap-loop.mjs:904`, `:983`, `:1778`, `:1795`, `:690`), because the revision did not touch them.
 
 ## 2. Scope validation
-Classification: correct. No findings.
+Classification: ambiguous. The revision widened which changes get `flow-check` and file reads (the session's change behind the roadmap panel, and two changes at once). The proposal's scope line (proposal.md:29-33), AC-12 and the ADR still say one change, the one the change panel shows. See blocker D.
 
 ## 3. Proposal review
-No findings.
+- proposal.md:29-33 says the pane reads `flow-check`, `tasks.md` and the summary line "for the one change of the change panel". AC-12 (proposal.md:69, copied from requirements.md:54) says "for the one change of the change panel, `flow-check.mjs <id> --json`". Both contradict D-4 step 3 (a) and (b). This is part of blocker D.
 
 ## 4. Design review
-- Blocker C (section 9): which change's files are read while the roadmap panel is shown.
-- Low: design.md:445-446 still says `actingCount` "counts unique ids of every board's `groups.inProgress` and `groups.stuck` whose state is the owner's". The paragraph after it (:447-457) says a stuck line counts whatever its state, and that paragraph governs. Section 10.
+- Blocker D (ADR conflict). The change's ADR, `docs/adr/coordination-panels.md:56-58`, decision 3, reads: "For the change the change panel shows, and for no other, the pane runs `flow-check.mjs <id> --json` ..., and reads `openspec/changes/<id>/tasks.md`". The ADR title says the same (`:1`), as do `decisions.md:4`, requirements.md:25 and questions 7 and 11 (requirements.md:75, :79), and the approval record (approval.md, the bullet "On the change coordinator's panel ... for the one change the panel shows"). D-4 step 3 (design.md:228-233) and the "stage results" row (:216) now run `flow-check` and read `tasks.md`/`proposal.md` in two cases the ADR forbids:
+  - (a) for the session's change while the roadmap panel is shown, when no change panel is shown at all;
+  - (b) for the session's change and a different pressed change together, while the change panel shows only one of them.
+  "Sources beyond the state and the board" (design.md:673) still says "for the one change shown". The config rule at `openspec/config.yaml:56` asks for an ADR before readiness when the plan departs from one. The plan cannot both satisfy decision 3 and build step 3 as written. Escalate this: it changes an owner-approved read rule, which the pre-approval for form-only corrections (approval.md) does not cover.
+- Medium. D-5's view (design.md:268-272) holds one change slot, `change?: { id, isSession, state, flow, phases, summary }`, and one `errors.change?`. Under step 3 (b) (spec.md:232-234), the pressed `bar`'s flow, phases and summary and the session's `feat`'s phases are both live in one refresh. The band (D-11 #1) needs `feat`'s phases while the panel draws `bar`. The view has nowhere to keep both, and two developers will key it differently (a second slot, a map, or overwriting). This was risk 2 of attempt 9. Blocker C's fix made it a requirement.
+- Low. design.md:219-221 and the alternatives row at :688 say "the panels draw a state only for the in-progress lines and the shown change". Step 1 now also reads the session's change when it is not shown (the band draws it).
 
 ## 5. Specs review
-- Part of blocker C: the scenario "The roadmap panel alone" (devkit-panel spec.md:224-226) says that when the roadmap panel is shown, no `flow-check.mjs` runs and no `tasks.md` is read. The band requirement and its scenario "The change line" (spec.md:177-185) say that on a change's branch the band shows the phase and the tasks done out of the total. Those come from `readPhases` over `tasks.md` (design.md:401, D-11 row 1). The roadmap panel and the band can be up at the same time.
-- The two new scenarios ("A stuck line and a line never read", "The shown change's files wait for its state") are testable, and tasks 3.1 and 4.1 each test them.
+- Part of blocker D. The requirement "The pane reads the state, the board and one change's files" (devkit-panel spec.md:201-206) says the pane SHALL read "for the shown change its `flow-check.mjs <id> --json`, `tasks.md` and proposal summary". The scenarios "The session's change behind the roadmap panel" (:228-230) and "A pressed change is read while it is shown" (:232-234) require those reads for a change that is not shown, and for two changes at once. A requirement body and its own scenarios contradict each other.
+- Low. The scenario "The commands run" (spec.md:209-210) says the pane runs the board, "then" `state --change` "for each in-progress id of the boards and for `feat`". D-4 step 1 starts `feat`'s state together with the board, not after it, and task 4.1 (tasks.md:205-206) pins that. A test written from the scenario's "then" would assert the wrong order. Reword it as "and, started with it, `state --change feat`".
 
 ## 6. Tasks review
-- Task 4.1 (tasks.md:209-210) pins "`tasks.md` and `proposal.md` read for that change only and never on the roadmap panel". Task 3.1 (tasks.md:185) pins "the band's line for a session on a change's branch". These two tests conflict for a session on a change's branch with the roadmap panel shown (blocker C).
-- Task 1.6d is executable. It is a guard test that passes on the tree, its done command names one file, and no map edit is needed.
-- With `release.md` present, no task bumps a version or numbers an ADR. Every task path is under a real directory.
+- Tasks 3.1 (tasks.md:185-186) and 4.1 (tasks.md:210-215) pin step 3 (a) and (b). If the fix for blocker D narrows step 3, these tasks follow it.
+- No other findings. With `release.md` present, no task bumps a version or numbers an ADR. Every task path is under a real directory.
 
 ## 7. Omission detection
-No findings beyond section 9.
+- No findings beyond D-5's slot (section 4). If blocker D is resolved by narrowing the reads, the band's change line behind the roadmap panel needs a stated fallback. D-11 #1's bracket is optional, and the state carries `phase` but no totals. `/devkit-panel status change` (design.md:426, "else of the session's change") then needs a defined output when that change was never read with a flow-check.
 
 ## 8. Execution risks (top 5 failures)
-1. The developer follows the scenario "The roadmap panel alone" and task 4.1. The band then shows a session's change with no phase or task counts as soon as the owner presses "› Roadmap", or right on open for a pressed change. If the developer follows D-4's table row instead, the 4.1 test fails. Prevention: blocker C.
-2. A pressed change that differs from the session's change takes the view's single `change` slot (D-5, design.md:264-265). The band then has no `tasks.md` for the session's change. Prevention: blocker C, which must also cover this case.
-3. Online `state --change` reads on a 5-minute poll hit the GitHub rate limit. D-4 pauses on `isRateLimited`, and task 1.7 records the calls.
-4. D-4's table row "states" (design.md:215) says the read runs "after the board lands" for the shown or session's change too, while step 1 (:223-225) starts it with the board. Task 4.1 pins step 1, so the test catches a wrong build. Section 9 folds this fix into blocker C.
+1. The reviewer bench reads AC-12 or ADR decision 3 against a pane that runs `flow-check` on the roadmap panel, and rejects the delivery. Impact: rework after phase 4. Prevention: blocker D.
+2. Under step 3 (b), the pressed change overwrites the single `change` slot. The band then shows `bar`'s phase and tasks under `feat`'s id, or loses them. Prevention: name the view's second slot (D-5).
+3. A test follows the scenario "The commands run" ("then") and fails against step 1's order. Prevention: the Low reword.
+4. Online `state --change` reads on a 5-minute poll hit the GitHub rate limit. D-4 pauses on `isRateLimited`, and task 1.7 records the calls.
 5. The headless pane may not count as open. Task 1.7 records this and stops if so.
 
 ## 9. Mandatory fixes before implementation
-- [ ] Medium, Mandatory before implementation. Blocker C. The places that conflict:
-  - D-4's table row "stage results" (design.md:216): "a change panel is shown, or the session is on a change's branch".
-  - D-4 step 3 and the files sentence (design.md:228-234, :243-245): "the shown change" only.
-  - D-11 row 1 (design.md:401): the band's change line uses `readPhases` of the session's change.
-  - The scenario "The roadmap panel alone" (devkit-panel spec.md:224-226).
-  - Task 4.1 (tasks.md:209-210): "never on the roadmap panel".
-  - The problem: a session on a change's branch with the roadmap panel shown is a normal state. It happens after "› Roadmap", and after a press on another change. In that state the band needs the session's change's phase and task counts, which come from `tasks.md`. The spec and task 4.1 forbid reading that file, and D-4's table runs flow-check anyway. Two developers will build different reads, and one of the two tests (3.1's band case or 4.1's case) fails for either choice.
-  - Smallest correction: say in D-4 which change gets step 3's reads. For example: "the shown change, else the session's change; when a pressed change is shown and the session is on another change's branch, the session's `tasks.md` is also read, for the band only". Then make design.md:216, the scenario at spec.md:224-226 (for example, "with the session on no change's branch") and task 4.1's "never on the roadmap panel" say the same. In the same edit, make D-4's "states" row (design.md:215) match step 1: the session's or the shown change starts with the board, not after it.
+- [ ] High. Blocker D. Where: `docs/adr/coordination-panels.md:1`, `:56-58` (decision 3), proposal.md:29-33 and :69 (AC-12), requirements.md:25 and :54, devkit-panel spec.md:201-206, design.md:673, against design.md:216 and :228-233 and spec.md:228-234. Why it matters: the design runs `flow-check` and reads `tasks.md` for changes the ADR and AC-12 forbid, so a faithful build fails its own acceptance criterion. The owner's delegate approved these words. Smallest correction, one of two, chosen by the coordinator on the owner's delegation, not by the author alone:
+  - (i) Keep the ADR and AC-12. Step 3 covers only the change the change panel shows. Behind the roadmap panel, the band's change line draws `<stage>` and `<who>` from the session's state read, with no bracket. Restore the scenario at spec.md:228-234 to match, and say what `/devkit-panel status change` prints there.
+  - (ii) Amend ADR decision 3 and its title, AC-12 (in requirements.md and proposal.md), the proposal's scope line, design.md:673 and the requirement body at spec.md:201-204 to "the shown change and the session's change". Record the re-approval in approval.md. Also decide whether `flow-check` and `proposal.md` are needed for a change that is not shown: the band needs only `tasks.md`.
+- [ ] Medium. design.md:268-272 (D-5). Why it matters: the view cannot hold the two changes' reads that step 3 (b) requires. Smallest correction: with option (ii), add the session's change's phases (and state) to the view as a named field beside `change`, and say which one the band reads. With option (i), nothing is needed.
 
 ## 10. Optional improvements (within scope)
-- [ ] Low, Fix during implementation. design.md:445-446: make the old `actingCount` sentence agree with the paragraph after it, or drop it. A stuck line counts whatever its state.
+- [ ] Low, Fix during implementation. devkit-panel spec.md:209-210: replace "then" with step 1's order.
+- [ ] Low, Fix during implementation. design.md:219-221 and :688: add "and the session's change" (only with option (ii)).
 - [ ] Low (carried). The ADR's decision 3 permits a stage-header read that no task does.
 
 ## 11. Explicitly out of scope
@@ -75,16 +73,16 @@ No findings beyond section 9.
 ## 12. Mandatory review questions
 1. Is the problem objectively defined? Yes.
 2. Is the result measurable? Yes. The 15 s bound is pass/fail.
-3. Are error behaviors defined? Yes. That now includes the shown change's failed state read and `root: null`.
-4. Are edge cases covered? Mostly. The band on the roadmap panel for a session on a change's branch is not covered (blocker C).
+3. Are error behaviors defined? Yes, including the shown change's failed state read and `root: null`.
+4. Are edge cases covered? Mostly. A pressed change beside the session's change has no place in the view (D-5).
 5. Are dependencies clear? Yes. D-4 orders the reads of one refresh.
-6. Are contracts defined? Yes for the board JSON, `state --change`, flow-check and the view.
-7. Can two developers interpret this differently? Yes, on blocker C.
-8. Are any decisions implicit instead of written? One: which change's `tasks.md` the band reads while the roadmap panel is shown.
-9. Do the tasks fully deliver the intended outcome? Yes once blocker C is written. As written, tasks 3.1 and 4.1 cannot both pass.
-10. What will be discovered too late if implementation starts now? In phase 4, that 4.1's "never on the roadmap panel" breaks phase 3's band line for a session's change.
+6. Are contracts defined? The commands are. The view's shape for two read changes is not.
+7. Can two developers interpret this differently? Yes. One builds to the ADR and AC-12, the other to D-4 step 3.
+8. Are any decisions implicit instead of written? One. Widening the ADR's one-change read rule is done in design.md without amending the ADR or AC-12.
+9. Do the tasks fully deliver the intended outcome? They deliver D-4 as written, which then fails AC-12.
+10. What will be discovered too late if implementation starts now? At the review bench, that the pane breaks its own ADR decision 3 and AC-12.
 
 ## 13. Final conclusion
-- Can we start? Tasks 1.6c, 1.6d, 1.7 and phase 2 do not depend on blocker C. Phases 3 and 4 do.
-- What must be fixed? Blocker C. D-4 must say which change's flow-check and `tasks.md` are read while the roadmap panel is shown, or while another change is pressed. Then design.md:215-216, the scenario at spec.md:224-226 and task 4.1 must say the same.
-- Main risk if ignored? A band that loses its phase and task counts whenever the owner leaves the change panel, or a test suite in which two tasks' tests contradict each other.
+- Can we start? Tasks 1.6c, 1.6d, 1.7 and phase 2 do not depend on blocker D. Phases 3 and 4 do.
+- What must be fixed? Blocker D: pick option (i) or (ii) and make the ADR, AC-12, the proposal, the spec requirement body and D-4 say the same. Then D-5's slot for option (ii).
+- Main risk if ignored? A delivery that the review bench rejects against its own ADR and acceptance criterion, or a band that draws the pressed change's counts under the session's id.
