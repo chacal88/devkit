@@ -686,6 +686,57 @@ test('item 4: no AC ids anywhere is blocked', () => {
   assert.match(it.reason, /no acceptance criteria/i);
 });
 
+// Fix 3 (round-29-link-and-criteria-fixes D-4). Invariant: a criterion id is the id that starts a list item of the
+// "## Acceptance criteria" section (bold allowed); an id quoted inside a criterion's text, in a fence or in a table is no id.
+// Layer: acceptanceItem of deliver-check.mjs (item 4) and its consumers. Suite: test-suite.
+const criteriaProposal = (section) => `# Proposal\n\n## Acceptance criteria\n\n${section}\n\n## Impact\n\nNone.\n`;
+
+test('item 4: a test name quoted in a criterion is no id, so it asks no proof row', () => {
+  const root = base();
+  put(root, changeFiles({ 'proposal.md': criteriaProposal('- AC-1: the board shows it; the test `jira-entry AC-10` pins it\n- AC-2: and the quote "jira-entry AC-11" stays text') }));
+  ev(root, acEvidence(head(root), acRow('AC-1', 'pass: ok') + acRow('AC-2', 'pass: ok')));
+  const it = acceptanceItem(root, 'feat');
+  assert.deepEqual(it.details.ids, ['AC-1', 'AC-2']);
+  assert.deepEqual(it.details.missing, []);
+  assert.equal(it.status, 'met', it.reason);
+});
+
+test('item 4: the bold form gives its id, and a letter after the digits still gives the id', () => {
+  const root = base();
+  put(root, changeFiles({ 'proposal.md': criteriaProposal('- **AC-1** first\n* AC-2: second\n- AC-3b: third') }));
+  ev(root, acEvidence(head(root), ''));
+  assert.deepEqual(acceptanceItem(root, 'feat').details.ids, ['AC-1', 'AC-2', 'AC-3']);
+});
+
+test('item 4: an id inside a fence or at the start of a table row is no id', () => {
+  const root = base();
+  put(root, changeFiles({ 'proposal.md': criteriaProposal('- AC-1: real\n\n```\n- AC-7: example\n```\n\n~~~\n- AC-8: example\n~~~\n\n| AC | text |\n|---|---|\n| AC-9 | a row |\n\n- AC-2: also real') }));
+  ev(root, acEvidence(head(root), ''));
+  assert.deepEqual(acceptanceItem(root, 'feat').details.ids, ['AC-1', 'AC-2']);
+});
+
+test('item 4: an unterminated fence hides every later line, and with no id before it the item is blocked', () => {
+  const root = base();
+  put(root, changeFiles({ 'proposal.md': criteriaProposal('- AC-1: real\n\n```\n- AC-2: inside the open fence') }));
+  ev(root, acEvidence(head(root), ''));
+  assert.deepEqual(acceptanceItem(root, 'feat').details.ids, ['AC-1']);
+  const bare = base();
+  put(bare, changeFiles({ 'proposal.md': criteriaProposal('```\n- AC-1: inside the open fence') }));
+  ev(bare, acEvidence(head(bare), ''));
+  const it = acceptanceItem(bare, 'feat');
+  assert.equal(it.status, 'blocked');
+  assert.match(it.reason, /no acceptance criteria ids found/);
+});
+
+test('item 8: the quoted id is not asked in the body', () => {
+  const root = base();
+  put(root, changeFiles({ 'proposal.md': criteriaProposal('- AC-1: pinned by the test `jira-entry AC-10`') }));
+  ev(root, acEvidence(head(root), acRow('AC-1', 'pass: ok')));
+  const { ids } = acceptanceItem(root, 'feat').details;
+  const it = bodyItem('feat', fetchPr(withPr({ body: 'feat AC-1 openspec/changes/feat/evidence.md' }).run), ids);
+  assert.equal(it.status, 'met', it.reason);
+});
+
 // ---------------------------------------------------------------- fake gh (D9)
 
 test('fake gh: answers from a fixture with stdout, stderr and exit code', () => {

@@ -1293,6 +1293,45 @@ test('AC-7 a roadmap\'s archived line counts as done', () => {
   assert.ok(statusOf(root).includes(row('alpha', say('status-roadmap', { done: 1, total: 3 }))));
 });
 
+// Invariant (round-29 AC-4): `/devkit status` lists a change a named roadmap lists and that is open in this clone in the block of its state, its row ending
+// `· roadmap <name>` (`· do roadmap <name>` in pt-BR); a change no roadmap lists stays under "Outside the roadmap"; `status --json` keeps its fields.
+// Layer: roadmap-loop.mjs#collectRoadmap (wheres `board`) and #boardRows, through `status`. Suite: roadmap-named.
+const openOnAlpha = () => {
+  const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1') }, { roadmap: ROUND_ONE('[ ] d1') });
+  addOpen(root, 'a1');
+  addOpen(root, 'd1');
+  addOpen(root, 'loose');
+  return root;
+};
+const rowsOf = (out) => out.split('\n').map((l) => l.trim().replace(/\s+/g, ' '));
+// Both open changes wait for the grill, so their rows sit in the owner's block; what matters is that they are above "Outside the roadmap".
+const underWay = (out) => out.slice(out.indexOf('Waiting for you'), out.indexOf('Outside the roadmap'));
+
+test('round-29 AC-4 status lists a named roadmap\'s open change in its state\'s block, naming the roadmap', () => {
+  const out = statusOf(openOnAlpha());
+  assert.ok(underWay(out).includes('a1'), out);
+  assert.ok(rowsOf(underWay(out)).some((r) => /^a1 .* · roadmap alpha$/.test(r)), out);
+  assert.ok(rowsOf(underWay(out)).some((r) => /^d1 [^·]*$/.test(r)), `d1's row names no roadmap: ${out}`);
+  const outside = out.slice(out.indexOf('Outside the roadmap'));
+  assert.ok(!outside.includes('a1'), 'a1 is not outside the roadmap');
+  assert.match(outside, /loose +not on the roadmap: /);
+});
+
+test('round-29 AC-4 status names the roadmap in Brazilian Portuguese with "do roadmap"', () => {
+  const out = cmd(openOnAlpha(), ['status', '--lang', 'pt-BR', '--load-limit', '80']).stdout;
+  assert.ok(rowsOf(out).some((r) => /^a1 .* · do roadmap alpha$/.test(r)), out);
+});
+
+test('round-29 AC-4 a change no roadmap lists stays outside, and status --json keeps its fields (guard of today, passes on the base)', () => {
+  const root = openOnAlpha();
+  const json = jsonOf(cmd(root, ['status', '--json', ...FLAGS]).stdout);
+  assert.deepEqual(Object.keys(json), ['version', 'machine', 'changes']);
+  assert.deepEqual(json.changes.map((c) => c.id).sort(), ['a1', 'd1', 'loose']);
+  assert.ok(json.changes.every((c) => JSON.stringify(Object.keys(c)) === JSON.stringify(['id', 'where', 'icon', 'waitsForPlace'])));
+  const outside = statusOf(root);
+  assert.match(outside.slice(outside.indexOf('Outside the roadmap')), /loose +not on the roadmap: /);
+});
+
 // ---------------------------------------------------------------- D-13: the readers that tick or count an item done
 
 // Invariant: the archive step that ticks the roadmap names the file of the roadmap that lists the change. Layer: deliver-check.mjs#roadmapFacts and the tick-roadmap step. Suite: roadmap-named.

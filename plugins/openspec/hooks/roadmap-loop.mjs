@@ -654,7 +654,15 @@ function boardRows(f) {
     else if (l.cls === 'previous') rows.outside.push({ id: l.id, text: say('outside.previous') });
   }
   const onRoadmap = new Set(f.lines.map((l) => l.id));
-  for (const u of unfinished) if (!onRoadmap.has(u.id)) rows.outside.push({ id: u.id, text: say('outside.other', { where: u.where }) });
+  for (const u of unfinished) {
+    if (onRoadmap.has(u.id)) continue;
+    const name = f.heldBy?.[u.id];
+    if (!name) { rows.outside.push({ id: u.id, text: say('outside.other', { where: u.where }) }); continue; }
+    // A change a named roadmap lists is a row of its state's block, from that roadmap's own run file (round-29 D-5).
+    const own = { id: u.id };
+    const [block, text] = stateRow(own, { ...f, ...f.otherRuns?.[name], actions: f.otherActions }, say, lang);
+    rows[block].push({ id: u.id, text: tagged(own, say('status-roadmap-row', { where: text, name })) });
+  }
 
   const queued = f.lines.filter((l) => l.cls === 'ready' || l.cls === 'waiting').length;
   const archivedCount = f.lines.filter((l) => ARCHIVED_CLASSES.includes(l.cls)).length;
@@ -898,6 +906,28 @@ export function collectRoadmap(cwd, {
       } catch { /* a tasks.md that cannot be read shows no phase */ }
     }
   }
+  // The board also names the open changes a named roadmap lists (round-29 D-5): each one's action and the run file of the roadmap that lists it.
+  const heldBy = {};
+  const otherActions = {};
+  const otherRuns = {};
+  if (wheres === 'board') {
+    for (const id of otherIds) {
+      const found = byId.get(id);
+      if (!found) continue;
+      const name = all.find((r) => r.name !== roadmap && idsOf(r).includes(id))?.name;
+      let action = null;
+      try { action = nextAction(start, id, { env, lang: l, openspec, gh }); } catch (e) { if (!(e instanceof LoopUsageError)) throw e; }
+      if (!name || (action && isPrevious(action))) continue;
+      heldBy[id] = name;
+      otherActions[id] = action;
+      otherRuns[name] ??= readRun(runFilePath(start, name));
+      try {
+        const dir = locateChange(found.root, id)?.dir;
+        const total = dir ? readPhases(join(dir, 'tasks.md')).length : 0;
+        if (total) phaseTotals[id] = total;
+      } catch { /* a tasks.md that cannot be read shows no phase */ }
+    }
+  }
   // What each change session waits for before its plan (D-11) and what of its grill or plan is not on origin yet (D-5).
   const waitsFor = {};
   const unpushed = {};
@@ -913,7 +943,7 @@ export function collectRoadmap(cwd, {
   return {
     ...common, hasRoadmap: true, roadmap, round, ...(Object.keys(otherOpen).length ? { otherOpen } : {}), lines, actions, ...(models ? { stageModels } : {}), machines: asked, thisMachine: thisMachine(), machinesText, placed: run.placed, claims: Object.fromEntries(read.claims), claimsReadable: !read.origin || read.readable,
     inflight: run.inflight, declared: run.declared, announced: run.announced, starting: run.starting,
-    held: run.held, asking: run.asking, after, wheres: wheresMap, phaseTotals, unfinished: list.map((u) => ({ id: u.id, where: wheresMap[u.id] ?? '' })),
+    held: run.held, asking: run.asking, after, wheres: wheresMap, phaseTotals, ...(Object.keys(heldBy).length ? { heldBy, otherActions, otherRuns } : {}), unfinished: list.map((u) => ({ id: u.id, where: wheresMap[u.id] ?? '' })),
     waitsFor, unpushed,
   };
 }
