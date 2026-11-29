@@ -19,6 +19,10 @@ script waits 17 to 22 minutes for its own gate. One seam, a fake git by default 
 real-git switch for the whole-suite runs take that cost out of a change's own gates, and the switch
 keeps a fake that drifts from real git from reaching `main`.
 
+The gain is modest: about 17% of the sample's time (16.6 to 19.1%), so the targets are at most 83%
+of today's time for the whole suite and for a hook-script change's gate (`design.md` D-9). The
+owner's 5-minute target for the whole suite is out of reach for this change.
+
 ## What Changes
 
 - **One git seam.** A block in `plugins/openspec/hooks/guard.mjs` (the module every hook already
@@ -38,13 +42,17 @@ keeps a fake that drifts from real git from reaching `main`.
 - **The suite converted** file by file to the fake; the real layer (the guard's readings, the
   collectors' contract, the train's and the release's merges, worktree creation and the change's
   open and push) stays on real git, listed by file and test in `design.md` D-7.
-- The documents state the switch, the real layer and the measured times. No hook's output, exit
-  code or side effect changes; no test is renamed, merged or lost.
+- `CONTRIBUTING.md` and `docs/openspec-flow.md` state the switch, the real layer, the new real-git
+  row and the measured times. `CLAUDE.md` is the owner's file and this change does not edit it: the
+  change's `proof/claude-md-stale.txt` lists each `CLAUDE.md` line the change makes stale, quoted,
+  with the replacement text proposed, and the retro stage copies each entry into `retro.md` for the
+  owner to apply (`design.md` D-13). No hook's
+  output, exit code or side effect changes; no test is renamed, merged or lost.
 
 Non-goals: the `gh` seam (`makeGh`); repositories shared across the files of a run; tests a
 consumer project declares (`devkit.tests.*`); the compozy tests outside the suite's four folders;
 what a converted test asserts; the owner's 5-minute target, which this change does not reach
-(`design.md` D-9 gives the arithmetic).
+(`design.md` D-9 gives the arithmetic); any edit of `CLAUDE.md`.
 
 ## Acceptance criteria
 
@@ -85,7 +93,9 @@ None.
 - `plugins/compozy/kit/scripts/` (devkit-compozy): nothing; `install-kit.mjs` is an exception.
 - Repository only: `scripts/git-fake.mjs`, `scripts/git-fake-preload.mjs`, `scripts/test-suite.mjs`,
   `scripts/test-map.json`, `openspec/config.yaml` (the train's command), `.github/workflows/ci.yml`,
-  `CONTRIBUTING.md`, `CLAUDE.md`, `docs/openspec-flow.md`; 29 test files converted (`design.md` D-8).
+  `CONTRIBUTING.md`, `docs/openspec-flow.md`; 29 test files converted (`design.md` D-8). `CLAUDE.md`
+  is not edited; `openspec/changes/git-seam-tests/proof/claude-md-stale.txt` lists its stale lines,
+  which the retro stage proposes to the owner.
 - Consumer projects: nothing changes; the CI download set (`guard.mjs`, `deliver-check.mjs`,
   `merge-setup.mjs`) stays three files.
 

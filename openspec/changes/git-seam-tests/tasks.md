@@ -148,10 +148,12 @@ gate pair runs under the lock of D-12, as a background command of the tool.
 - [ ] 4.3 `scripts/test-map.json` holds every entry of D-13. Check:
   `node scripts/test-suite.mjs --own-files` prints no `refused:` line and its `selected` lines name
   `git-seam.test.mjs` and `git-fake.test.mjs`.
-- [ ] 4.4 The documents of D-13 (`CONTRIBUTING.md`, `CLAUDE.md`, `docs/openspec-flow.md`), their time
-  figures left for 4.8. Before each edit, grep every suite file for the sentence or row it rewrites
-  and list the pins in the commit message; a pinned text changes only with its test, in the same
-  commit. Check: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` passes.
+- [ ] 4.4 The documents of D-13 (`CONTRIBUTING.md`, with the real-git command, and
+  `docs/openspec-flow.md`), their time figures left for 4.8; `CLAUDE.md` is not edited. Before each
+  edit, grep every suite file for the sentence or row it rewrites and list the pins in the commit
+  message; a pinned text changes only with its test, in the same commit. Check:
+  `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` passes, and
+  `git diff --quiet <base> -- CLAUDE.md` exits 0.
 - [ ] 4.5 `openspec/changes/git-seam-tests/proof/hook-diff.txt` (D-12, AC-10): every changed line of
   the production scripts of the four folders against the base, classified; no line outside the
   classes. Check: the file ends `defects: 0`.
@@ -166,13 +168,22 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   `proof/same-tests.txt` (AC-9, both diffs empty). Before the runs, ask the coordinator to hold
   merges of `main` for their length. Check: both whole runs on the head end `0 fail`, and
   `proof/same-tests.txt` says both diffs are empty.
-- [ ] 4.8 The suite and gate times the documents state (`CLAUDE.md`, `CONTRIBUTING.md`,
-  `docs/openspec-flow.md`) become 4.7's figures; grep the suite for each sentence first, as in 4.4.
-  Check: `python3 scripts/check.py` passes and each figure in the documents is one of
-  `proof/times.txt`.
+- [ ] 4.8 The suite and gate times `CONTRIBUTING.md` and `docs/openspec-flow.md` state become 4.7's
+  figures; `CLAUDE.md` is not edited; grep the suite for each sentence first, as in 4.4. Check:
+  `python3 scripts/check.py` passes, each figure in the two documents is one of `proof/times.txt`,
+  `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs` passes (the AC-8 and T-30
+  tests that read `CLAUDE.md` unchanged, D-13) and `git diff --quiet <base> -- CLAUDE.md` exits 0.
 - [ ] 4.9 Gate: `node scripts/test-suite.mjs --own-files && DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate git-seam-tests --type change --strict`
   green, and the two new test files pass with `GITHUB_HEAD_REF=git-seam-tests GITHUB_BASE_REF=main`
   set as CI sets them; AC-4, AC-8, AC-9, AC-10 (with 4.7's whole runs).
+- [ ] 4.10 Conductor: after 4.7 and the last merge of the base, write
+  `openspec/changes/git-seam-tests/proof/claude-md-stale.txt` as D-13 states: one entry per
+  `CLAUDE.md` line the change makes stale (the Commands rows on the suite's time and on the gate, any
+  other a grep of `CLAUDE.md` finds), the line quoted verbatim, the replacement text proposed and its
+  figure from `proof/times.txt`, plus the proposed real-git Commands row; no `retro.md` is written
+  (the retro stage copies each entry into it as a `doc-update` proposal for the owner). Check: each
+  quoted line is found by `grep -F` in `CLAUDE.md`, each figure is one of `proof/times.txt`,
+  `git diff --quiet <base> -- CLAUDE.md` exits 0, and `python3 scripts/check.py` passes.
 
 ## Workflow follow-up
 

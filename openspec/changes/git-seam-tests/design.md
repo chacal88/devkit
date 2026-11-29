@@ -366,6 +366,8 @@ From `proof/classification.txt`, the only measurement the plan rests on:
   `release-merge.test.mjs` (7,707), `delivery-train-depart.test.mjs` (3,374) and `guard.test.mjs`
   (688), that is 9,851 calls, 45.6% of the sample's. Saved: 9,851 × 13.7 ms = 135 s of 815 s, 16.6%
   at the 36% share and 19.1% at the 42% share. A converted suite takes about 81 to 83% of its time.
+- **In plain terms**, the gain is modest: about 17% of the sample's time, so every target below is
+  at most 83% of today's figure, and the owner's 5-minute target stays out of reach.
 - **Targets**, between the floor and that share, measured in one session under the whole-suite lock
   (D-12):
   - the whole suite on the fake takes at most **83%** of the same head's whole suite under the switch
@@ -495,13 +497,33 @@ own train value and stays.
   key that also lists `review-round.test.mjs`.
 - `CONTRIBUTING.md`, beside the suite's paragraph: the fake by default, the switch and where it is
   set, the real layer and `realGit(t)`, what a refusal means and how a form is added, the three
-  exceptions. `CLAUDE.md`, Commands: a row `The suite on real git (the train's and CI's push run)` |
-  `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs`. `docs/openspec-flow.md`, its CI paragraph: the
-  push to `main` and a train's pull request run on real git. Each document's suite times become task
-  4.7's measured figures. Task 4.4 greps the suite for each sentence it rewrites (the `CLAUDE.md` rows
-  that `test-suite.test.mjs` pins in
-  `selective-tests-by-map-2 AC-5 T-30 CLAUDE.md has the selective row after the whole one, ...` among
-  them).
+  exceptions, and the real-git command, `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs` (the
+  train's and CI's push run). `docs/openspec-flow.md`, its CI paragraph: the push to `main` and a
+  train's pull request run on real git. The suite and gate times these two documents state become
+  task 4.7's measured figures. Task 4.4 greps the suite for each sentence it rewrites and lists the
+  pins in the commit message.
+- **`CLAUDE.md` is not edited.** It is the owner's file (the coordinator's condition on the owner's
+  delegation, 2026-11-28); the plan still cites its existing rules. No test this change adds or
+  changes reads `CLAUDE.md`, and the two tests of `test-suite.test.mjs` that read it stay unchanged
+  and pass on the unedited file: `suite-speed AC-8 CLAUDE.md and CONTRIBUTING.md state the measured
+  time` checks the form `about <n> minutes on an idle 8-core machine` of the whole-suite row, which
+  the current row holds, and
+  `selective-tests-by-map-2 AC-5 T-30 CLAUDE.md has the selective row after the whole one, ...`
+  checks the order of the two Commands rows and the map rule, which this change does not move. The
+  `CONTRIBUTING.md` half of the AC-8 test is the one task 4.8's figure must keep passing.
+- **The owner's items in `proof/claude-md-stale.txt`.** No `retro.md` is written before the retro
+  stage. Task 4.10 writes `openspec/changes/git-seam-tests/proof/claude-md-stale.txt`, read after
+  the last merge of the base and after task 4.7: one entry per `CLAUDE.md` line the change makes
+  stale, each holding the line quoted verbatim as it stands (found by `grep -F` in `CLAUDE.md`), the
+  replacement text proposed, and the figure of `proof/times.txt` the replacement states, named by its
+  line there. At least: the Commands row of the whole suite (its `about 10 minutes` becomes 4.7's
+  figure on the fake); the Commands row of `--own-files`, if 4.7's gate figure differs from what the
+  row or a rule states; a proposed new Commands row
+  `The suite on real git (the train's and CI's push run)` | `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs`,
+  marked as an addition with no quoted line; and any other line a grep of `CLAUDE.md` for `minutes`,
+  `test-suite.mjs`, `git` and `--own-files` shows to contradict the change. The retro stage, when it
+  runs, copies each entry into `retro.md` as a `doc-update` proposal on `CLAUDE.md` for the owner;
+  the owner answers and applies each one, as the retro skill states.
 
 ## Implementation plan
 
@@ -517,11 +539,12 @@ conversions → CI, train, documents and proof.
 - Create: `plugins/core/skills/review-change/scripts/git-seam.mjs`, `scripts/git-fake.mjs`,
   `scripts/git-fake-preload.mjs`, `plugins/openspec/hooks/git-seam.test.mjs`,
   `plugins/openspec/hooks/git-fake.test.mjs`; under `openspec/changes/git-seam-tests/proof/`:
-  `seam-scan.txt`, `fake-count.txt`, `times.txt`, `same-tests.txt`, `hook-diff.txt`.
+  `seam-scan.txt`, `fake-count.txt`, `times.txt`, `same-tests.txt`, `hook-diff.txt`,
+  `claude-md-stale.txt` (D-13, the owner's items).
 - Modify: the production scripts of D-3; `scripts/test-suite.mjs`; `scripts/test-map.json`; the
   fixtures and test files of D-8; `status-line.test.mjs` and `test-suite.test.mjs` (D-3, D-11);
-  `openspec/config.yaml`; `.github/workflows/ci.yml`; `CONTRIBUTING.md`; `CLAUDE.md`;
-  `docs/openspec-flow.md`; `proof/classification.txt` (appended).
+  `openspec/config.yaml`; `.github/workflows/ci.yml`; `CONTRIBUTING.md`;
+  `docs/openspec-flow.md`; `proof/classification.txt` (appended). Not modified: `CLAUDE.md` (D-13).
 - Delete: none.
 
 **Estimate**: optimistic 110 h, likely 160 h, pessimistic 240 h (the fake's forms and the batch-2
