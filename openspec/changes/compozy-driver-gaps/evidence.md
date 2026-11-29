@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=eb866ef425f0240827b233c9a5fd939f3af6b5b4 -->
-Commit: eb866ef425f0240827b233c9a5fd939f3af6b5b4
+<!-- devkit-stage evidence result=passed attempt=2 commit=f33f263350908baaf33c3dff25d29765e8e62e7f -->
+Commit: f33f263350908baaf33c3dff25d29765e8e62e7f
 
 # Evidence: compozy-driver-gaps
 
@@ -36,7 +36,7 @@ The train command on `origin/main` (`openspec/config.yaml`, `devkit.delivery.tra
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| 5.9 | `node scripts/test-suite.mjs --own-files` | pass: the run after the second merge of main (`3b4e19dd`), recorded in `proof/gate-5.9-final.txt` (its 67 `selected` lines, one per file, and the line `suite: 67 files, 4369 tests, 4364 pass, 1 fail, 2579.0s, concurrency 2`). The whole selected run had **1 fail**: `guard.test.mjs`, "multi-roadmaps D-14 config: the ADRs line ends with the multi-roadmaps entry". It was fixed afterwards in the commit that moves this change's `ADRs:` entry before the multi-roadmaps one (`eb866ef4`, with a new test in `compozy-driver.test.mjs`); the rerun of the two files gives `suite: 2 files, 212 tests, 212 pass, 0 fail` (`proof/gate-5.9-final-note.md`). The pass is that rerun of the two files; the fixed commit was not run again as a whole selection. |
+| 5.9 | `node scripts/test-suite.mjs --own-files` | pass: the whole selection at this commit, green; `proof/gate-5.9-head.txt` holds its 67 `selected` lines, one per file, and the line `suite: 67 files, 4370 tests, 4366 pass, 0 fail, 2267.5s, concurrency 2`. History: the earlier run after the second merge of main (`3b4e19dd`, `proof/gate-5.9-final.txt`, `suite: 67 files, 4369 tests, 4364 pass, 1 fail, 2579.0s, concurrency 2`) had one fail, `guard.test.mjs` "multi-roadmaps D-14 config: the ADRs line ends with the multi-roadmaps entry"; it was fixed in `eb866ef4` and the two files were rerun (`proof/gate-5.9-final-note.md`); the run at this commit supersedes that partial rerun. |
 | 5.9 | `python3 scripts/check.py` | pass: `all checks passed` (run in this verification at the commit above; the train's command also holds this part) |
 | 5.9 | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date` (exit 0, run in this verification) |
 
@@ -63,3 +63,7 @@ rerun 177/177), `gate-3.9.txt`, `gate-4.9.txt`, `gate-5.9-after-merge.txt`, `gat
   `devkit-roadmap`)"; it now holds four (`ls .compozy/loops`: `devkit-change`, `devkit-review`,
   `devkit-roadmap`, `devkit-train`). `CLAUDE.md` was left unedited, by the decision of the owner's delegate
   (`git diff origin/main -- CLAUDE.md` is empty).
+- Roadmap line to add: the `guard.test.mjs` pin "multi-roadmaps D-14 config" requires the multi-roadmaps
+  entry to be the last one in the `ADRs:` line of `openspec/config.yaml`, so every later change that adds
+  an ADR trips on it (this change did, at the second merge of main). The pin should stop depending on
+  the order of the line.
