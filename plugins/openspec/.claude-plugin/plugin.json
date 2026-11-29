@@ -34,6 +34,18 @@
       "title": "Machines",
       "description": "Other machines /devkit roadmap may open changes on, as a JSON list: [{\"host\": \"<the app's SSH connection name>\", \"folder\": \"<the repository folder there>\", \"places\": <how many changes may implement there at once>}]. Empty runs every change on this machine",
       "default": "[]"
+    },
+    "test_gates": {
+      "type": "string",
+      "title": "Test gates at once",
+      "description": "How many selective test runs (gates) of a /devkit roadmap run may run at once on this machine: a whole number from 1 to 16",
+      "default": "2"
+    },
+    "test_concurrency": {
+      "type": "string",
+      "title": "Test files at once",
+      "description": "How many test files each test run of a /devkit roadmap run may run at once (its --concurrency): a whole number from 1 to 64",
+      "default": "4"
     }
   }
 }

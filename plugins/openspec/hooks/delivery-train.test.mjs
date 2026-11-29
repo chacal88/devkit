@@ -1,7 +1,7 @@
 // delivery-train: reviewed changes leave together on a delivery train (ADR 0022), part 1 of 2 (suite-speed D-11; the other part is delivery-train-after.test.mjs).
 // Tests of the setting, the join (`release-merge.mjs --merge`), the roadmap tick, the train record, the train facts, boarding, the bisection, the departure scenarios and the rows of `next`. Run by
 // `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train.test.mjs`.
-// Every scenario runs on real Git in a temporary folder; the env blanks every variable a pull-request run on CI sets. Every test name starts `delivery-train `. What the two parts share is in delivery-train-fixtures.mjs.
+// Every scenario runs on real Git in a temporary folder; the env blanks every variable a pull-request run on CI sets. Every test name starts `delivery-train `, but the ones of the conducted run's openspec/-only pull request (helper-conductor D-25), which start `train AC-22 openspec-only `. What the two parts share is in delivery-train-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, statSync, existsSync, utimesSync } from 'node:fs';
@@ -2184,4 +2184,68 @@ test('delivery-train P9 next: the same session step twice in a row ends blocked,
   const stuck = nextIn(p, { after: first.action.progressKey });
   assert.deepEqual(endOf(stuck), [2, 'end', 'blocked', 'train-blocked']);
   assert.equal(nextIn(p, { after: 'push-train@4' }).action.step, 'depart');
+});
+
+// ---------------------------------------------------------------- an openspec/-only pull request boards no train in a conducted run (helper-conductor D-25, field fact 13)
+
+// Invariant: in a clone whose run file records a task, a pull request whose every file is under openspec/ takes the path of a project with no train; a pull request with a file outside it,
+// and every pull request outside a conducted run, boards as ADR 0022 decision 2 says. Layer: deliver-check.mjs#collectState. Suite: delivery-train.
+const conduct = (p, over = {}) => {
+  const dir = join(p.t.main, '.git', 'devkit');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, over.file ?? 'roadmap-run.json'), over.text ?? JSON.stringify({ version: 1, task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: '2026-11-28T16:00:00.000Z' } }));
+};
+
+for (const [model, step] of [['trunk-auto', 'enable-auto-merge'], ['trunk', 'archive-pr-ready']]) {
+  test(`train AC-22 openspec-only: an archive pull request of openspec/ files only gives ${step} under ${model} and never boarded, and boardedSet leaves it out`, () => {
+    const p = project({ model });
+    addArchive(p, 'gamma');
+    const before = deliver.nextStep(deliver.collectState(p.archives.gamma.wt, 'gamma', { env: p.env }));
+    assert.equal(before.step, 'boarded', 'outside a conducted run it boards, as before');
+    conduct(p);
+    const state = deliver.collectState(p.archives.gamma.wt, 'gamma', { env: p.env });
+    assert.equal(state.openspecOnly, true);
+    assert.equal(state.train, undefined, 'the train facts are left out');
+    const next = deliver.nextStep(state);
+    assert.equal(next.step, step);
+    if (model === 'trunk-auto') assert.equal(next.openspecOnly, true, 'the merge step says it is openspec-only');
+    const set = train.boardedSet(p.t.main, { env: depEnv(p), tmp: p.scratch });
+    assert.deepEqual(set.boarded.map((b) => b.id), []);
+  });
+}
+
+test('train AC-22 openspec-only: a change pull request with a file outside openspec/ still boards in a conducted run', () => {
+  const p = project();
+  addChange(p, 'feat');
+  conduct(p);
+  const state = p.state('feat');
+  assert.equal(state.openspecOnly, undefined);
+  assert.equal(p.next('feat').step, 'boarded');
+  assert.deepEqual(train.boardedSet(p.t.main, { env: depEnv(p), tmp: p.scratch }).boarded.map((b) => b.id), ['feat']);
+});
+
+test('train AC-22 openspec-only: a change pull request of openspec/ files only is not boarded either, and merges on the path of a project with no train', () => {
+  const p = project();
+  addChange(p, 'docs');
+  const wt = p.changes.docs.wt;
+  git(wt, 'rm', '-q', '-f', 'src/docs.txt');
+  git(wt, 'commit', '-q', '-m', 'only openspec');
+  git(wt, 'push', '-q', 'origin', 'docs');
+  conduct(p);
+  const state = p.state('docs');
+  assert.equal(state.openspecOnly, true);
+  assert.equal(state.train, undefined);
+});
+
+test('train AC-22 openspec-only: with no run file, a run file with no task, one that does not parse or no run at all, the archive boards as before; a named run with a task makes the run conducted', () => {
+  const p = project();
+  addArchive(p, 'gamma');
+  const step = () => deliver.nextStep(deliver.collectState(p.archives.gamma.wt, 'gamma', { env: p.env })).step;
+  assert.equal(step(), 'boarded', 'no run file');
+  conduct(p, { text: '{"version":1,"task":null}' });
+  assert.equal(step(), 'boarded', 'no task');
+  conduct(p, { text: 'not json' });
+  assert.equal(step(), 'boarded', 'a file that does not parse');
+  conduct(p, { file: 'roadmap-run-alpha.json' });
+  assert.equal(step(), 'enable-auto-merge', 'alpha records the task, the default one none');
 });

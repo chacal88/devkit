@@ -26,6 +26,8 @@ unchanged.
 Note (roadmap-sessions-upfront, 2026-11-22): decision 4 names the fields [ADR 0021](0021-a-roadmap-run-opens-every-change-at-its-start.md) adds.
 Decisions 1 to 3 and 5 are otherwise unchanged.
 
+Note (helper-conductor, 2026-11-28): ADR [helper-conductor] decisions 8 and 13 remove the fields `tickets`, `changeSessions`, `startedSessions`, `turn`, `cron` and `check`, and add `task`, `ended`, `queue`, `claims`, `holds`, `ownerWaits`, `train`, `capacity` and `liveChecked`.
+
 ADR 0010 decision 2 asks for a roadmap coordinator that starts every change whose after:
 dependencies are archived, several at once up to a number the owner sets per run. Its decision 8
 takes up ADR 0005's rejected "One subagent per whole change" for that mode: "in the roadmap mode

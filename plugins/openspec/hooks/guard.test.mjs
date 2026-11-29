@@ -2207,3 +2207,39 @@ test('setup AC-2 tree: no file outside the history names the removed setup skill
   }
   assert.deepEqual(stray, [], 'no file outside the history names a removed setup skill');
 });
+
+// Invariant: `delivery.live` of the `devkit` block is read as `delivery.train` is: a command, an unclosed quote refused, no key none (helper-conductor D-25, field fact 13).
+// Layer: guard.mjs#parseDevkitBlock and #liveSetting. Suite: guard.
+test('conductor AC-22 live setting: liveSetting reads the key, an unclosed quote is refused, no key gives none', () => {
+  const block = (lines) => GUARD.parseDevkitBlock(`devkit:\n  delivery:\n    model: trunk-auto\n${lines}`);
+  assert.deepEqual(GUARD.liveSetting(block('    live: "node scripts/test-suite.mjs a.test.mjs b.test.mjs"\n')), { command: 'node scripts/test-suite.mjs a.test.mjs b.test.mjs', problem: null });
+  assert.deepEqual(GUARD.liveSetting(block("    live: 'sh -c true'\n")), { command: 'sh -c true', problem: null });
+  const open = GUARD.liveSetting(block('    live: "node x\n'));
+  assert.deepEqual([open.command, open.problem.kind, open.problem.setting], [null, 'unknown', 'delivery-live']);
+  assert.deepEqual(GUARD.liveSetting(block('')), { command: null, problem: null });
+  assert.deepEqual(GUARD.liveSetting(block('    live:\n')), { command: null, problem: null }, 'an empty value is no command');
+  assert.deepEqual(GUARD.liveSetting(null), { command: null, problem: null });
+  assert.equal(GUARD.parseDevkitBlock('devkit:\n  live: "x"\n').delivery.live, undefined, 'a key outside delivery is not the live setting');
+  assert.deepEqual(GUARD.trainSetting(block('    train: "t"\n    live: "l"\n')), { suite: 't', problem: null }, 'the live key leaves the train setting alone');
+  const root = tmpFolder('devkit-live-');
+  mkdirSync(join(root, 'openspec'), { recursive: true });
+  writeFileSync(join(root, 'openspec', 'config.yaml'), 'schema: devkit\ndevkit:\n  delivery:\n    model: trunk\n    live: "echo live"\n');
+  assert.deepEqual(GUARD.readLiveSetting(root), { command: 'echo live', problem: null });
+  assert.deepEqual(GUARD.readLiveSetting(join(root, 'nowhere')), { command: null, problem: null });
+});
+
+test('conductor AC-22 conductedOf: some run file of the clone parses and holds an object task', () => {
+  const root = gitRepo({ config: 'schema: devkit\n' });
+  const dir = join(root, '.git', 'devkit');
+  const put1 = (name, text) => { mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, name), text); };
+  assert.equal(GUARD.conductedOf(root), false, 'no run file');
+  put1('roadmap-run.json', '{"task":null}');
+  assert.equal(GUARD.conductedOf(root), false, 'a run file with no task');
+  put1('roadmap-run.json', 'not json');
+  assert.equal(GUARD.conductedOf(root), false, 'a run file that does not parse');
+  put1('roadmap-run.json', '{"task":"x"}');
+  assert.equal(GUARD.conductedOf(root), false, 'a task that is no object');
+  put1('roadmap-run-alpha.json', '{"task":{"id":"devkit-roadmap-tick-x-1"}}');
+  assert.equal(GUARD.conductedOf(root), true, 'a named run with a task and a default with none');
+  assert.equal(GUARD.conductedOf(tmpFolder('devkit-live-')), false, 'no git folder');
+});

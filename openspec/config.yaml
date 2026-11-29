@@ -28,6 +28,9 @@ devkit:
   delivery:
     model: trunk-auto
     train: "node scripts/test-suite.mjs && python3 scripts/check.py"
+    # The tests that read the live documents (openspec/roadmap.md, openspec/config.yaml and its ADRs list), which the required `check` does not run for a pull request
+    # of openspec/ files only: the conductor runs them on its head before it merges one off the train.
+    live: "node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/change-loop-declared.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-loop.test.mjs plugins/openspec/hooks/delivery-models.test.mjs plugins/openspec/hooks/project-loop.test.mjs plugins/openspec/hooks/roadmap-loop-followups.test.mjs plugins/openspec/hooks/roadmap-loop-upfront.test.mjs"
 
 # Shown to the agent in every artifact and in apply. Fill in for this project.
 context: |

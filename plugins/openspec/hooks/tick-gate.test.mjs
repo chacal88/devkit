@@ -1,6 +1,6 @@
 // node scripts/test-suite.mjs plugins/openspec/hooks/tick-gate.test.mjs
-// helper-conductor D-3 and D-4 (AC-3): the tick's prompt hook `tick-gate.mjs` and, until task 2.1 moves them, the functions it holds
-// (`commonDirOf`, `localRunFilePath`, `localFacts`, `tickReady`). The unit cases build run objects and fixture run files; the process
+// helper-conductor D-3 and D-4 (AC-3): the tick's prompt hook `tick-gate.mjs` and the functions it calls (`commonDirOf`, `localRunFilePath`,
+// `localRunFiles` of `guard.mjs`; `localFacts`, `tickReady` of `run-file.mjs`, since task 2.1). The unit cases build run objects and fixture run files; the process
 // cases run the hook with a payload on stdin, on one fixture repository (a main checkout, two linked worktrees, one removed folder)
 // and with a PATH whose `git` and `gh` exit 1, so the hook is shown to start neither. Every fixture is a folder of the test.
 import { test } from 'node:test';
@@ -12,7 +12,8 @@ import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import { git, GIT_ENV } from './test-fixtures.mjs';
-import { commonDirOf, localRunFilePath, localFacts, tickReady } from './tick-gate.mjs';
+import { commonDirOf, localRunFilePath, localRunFiles } from './guard.mjs';
+import { localFacts, tickReady, runFiles } from './run-file.mjs';
 
 const HOOK = join(dirname(fileURLToPath(import.meta.url)), 'tick-gate.mjs');
 const NOW = Date.parse('2026-11-28T16:00:00.000Z');
@@ -24,7 +25,7 @@ const TASK = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: mi
 const run = (over = {}) => ({
   task: TASK, ended: null, queue: [], claims: {}, holds: {}, ownerWaits: {}, train: null, places: 1, stopping: false, anyway: [], occupied: {}, ...over,
 });
-const facts = (over = {}) => ({ archived: new Set(), open: new Set(), load: 10, limit: 80, heldPlaces: 0, escalationsAnswered: new Set(), ...over });
+const facts = (over = {}) => ({ archived: new Set(), open: new Set(), load: 10, limit: 80, heldPlaces: 0, escalationsAnswered: new Set(), train: null, trainOwnerWait: false, boarded: false, ...over });
 const ready = (r, f = facts()) => tickReady(r, f, NOW);
 const hold = (kind, over = {}) => ({ kind, at: minutes(-20), recheckAt: null, params: {}, ...over });
 
@@ -37,7 +38,7 @@ test('tick-gate AC-3 rule 1: no task is no-task, before the task is installed an
 
 test('tick-gate AC-3 rule 2: stopping with a live claim or a live train claim is stopping-busy, with neither it is stopping', () => {
   assert.equal(ready(run({ stopping: true, queue: ['a'], claims: { a: LIVE } })).why, 'stopping-busy');
-  assert.equal(ready(run({ stopping: true, queue: ['a'], train: { claim: LIVE, hold: null } })).why, 'stopping-busy');
+  assert.equal(ready(run({ stopping: true, queue: ['a'] }), facts({ train: { claim: LIVE, hold: null } })).why, 'stopping-busy');
   assert.deepEqual(ready(run({ stopping: true, queue: ['a'] })), { ready: null, why: 'stopping' });
   assert.equal(ready(run({ stopping: true, queue: ['a'], claims: { a: STALE } })).why, 'stopping');
 });
@@ -109,30 +110,38 @@ test('tick-gate AC-3 rule 5 blocked, boarded, archived, skipped: never ready for
     assert.equal(ready(run({ queue: ['a', 'b'], holds: { a: hold(kind) } })).ready, 'b', kind);
     assert.equal(ready(run({ queue: ['a'], holds: { a: hold(kind) } })).ready, null, kind);
   }
-  const boarded = run({ queue: ['a'], holds: { a: hold('boarded') }, train: { claim: LIVE, hold: null } });
-  assert.deepEqual(ready(boarded), { ready: null, why: 'nothing-ready' });
+  const boarded = run({ queue: ['a'], holds: { a: hold('boarded') } });
+  assert.deepEqual(ready(boarded, facts({ boarded: true, train: { claim: LIVE, hold: null } })), { ready: null, why: 'nothing-ready' });
 });
 
 test('tick-gate AC-3 rule 4a: a boarded hold with no live train claim and no train hold makes @train ready, before any change', () => {
   const r = run({ queue: ['a', 'b'], places: 2, holds: { b: hold('boarded') } });
-  assert.deepEqual(ready(r), { ready: '@train', why: 'train' });
-  assert.equal(ready({ ...r, train: { claim: null, hold: null } }).ready, '@train');
-  assert.equal(ready({ ...r, train: { claim: STALE, hold: null } }).ready, '@train');
-  assert.equal(ready({ ...r, train: { claim: LIVE, hold: null } }).ready, 'a');
+  const boarded = (train = null) => facts({ boarded: true, train });
+  assert.deepEqual(ready(r, boarded()), { ready: '@train', why: 'train' });
+  assert.equal(ready(r, boarded({ claim: null, hold: null })).ready, '@train');
+  assert.equal(ready(r, boarded({ claim: STALE, hold: null })).ready, '@train');
+  assert.equal(ready(r, boarded({ claim: LIVE, hold: null })).ready, 'a');
 });
 
 test('tick-gate AC-3 rule 4a train.hold: github at recheckAt, owner once @train\'s line is gone, else the train waits', () => {
-  const r = (trainHold, ownerWaits = {}) => run({ queue: ['a'], holds: { a: hold('boarded') }, train: { claim: null, hold: trainHold }, ownerWaits });
-  assert.equal(ready(r({ kind: 'github', at: minutes(-12), recheckAt: minutes(-2) })).ready, '@train');
-  assert.equal(ready(r({ kind: 'github', at: minutes(-1), recheckAt: minutes(9) })).why, 'nothing-ready');
-  const line = { '@train': { gate: 'merge', questions: [], request: null, summary: null, at: minutes(-3), shown: [], pushedAt: null } };
-  assert.equal(ready(r({ kind: 'owner', at: minutes(-3), recheckAt: null }, line)).why, 'nothing-ready');
-  assert.equal(ready(r({ kind: 'owner', at: minutes(-3), recheckAt: null })).ready, '@train');
+  const r = run({ queue: ['a'], holds: { a: hold('boarded') } });
+  const on = (trainHold, trainOwnerWait = false) => facts({ boarded: true, train: { claim: null, hold: trainHold }, trainOwnerWait });
+  assert.equal(ready(r, on({ kind: 'github', at: minutes(-12), recheckAt: minutes(-2) })).ready, '@train');
+  assert.equal(ready(r, on({ kind: 'github', at: minutes(-1), recheckAt: minutes(9) })).why, 'nothing-ready');
+  assert.equal(ready(r, on({ kind: 'owner', at: minutes(-3), recheckAt: null }, true)).why, 'nothing-ready');
+  assert.equal(ready(r, on({ kind: 'owner', at: minutes(-3), recheckAt: null })).ready, '@train');
 });
 
 test('tick-gate AC-3 rule 4a: the train does not dispatch when the places are full, nor when nothing is boarded', () => {
-  assert.equal(ready(run({ queue: ['a', 'b'], claims: { a: LIVE }, holds: { b: hold('boarded') } })).why, 'helpers-full');
+  assert.equal(ready(run({ queue: ['a', 'b'], claims: { a: LIVE }, holds: { b: hold('boarded') } }), facts({ boarded: true })).why, 'helpers-full');
   assert.equal(ready(run({ queue: ['a'] })).ready, 'a');
+});
+
+test('tick-gate AC-3 rules 2 and 4a read facts.train, facts.trainOwnerWait and facts.boarded, never run.train', () => {
+  const r = run({ queue: ['a', 'b'], places: 2, holds: { b: hold('boarded') }, train: { claim: LIVE, hold: null }, ownerWaits: { '@train': { gate: 'merge' } } });
+  assert.equal(ready(r).ready, 'a', 'a run.train and a run.holds boarded alone dispatch no train and block none');
+  assert.equal(ready({ ...r, stopping: true }).why, 'stopping', 'a run.train claim does not make a stopping run busy');
+  assert.equal(ready(run({ queue: ['a'] }), facts({ boarded: true })).ready, '@train', 'facts.boarded alone makes the train ready');
 });
 
 test('tick-gate AC-3 rule 6: nothing ready is nothing-ready', () => {
@@ -215,6 +224,59 @@ test('tick-gate AC-3 localRunFilePath: <common dir>/devkit/roadmap-run.json, the
   const { main, wt1, runFile } = repo();
   assert.equal(localRunFilePath(main), runFile);
   assert.equal(localRunFilePath(wt1), runFile);
+});
+
+test('tick-gate AC-3 localRunFilePath: a named roadmap has roadmap-run-<name>.json beside the default\'s file', () => {
+  const { main, wt1, runFile } = repo();
+  const alpha = join(dirname(runFile), 'roadmap-run-alpha.json');
+  assert.equal(localRunFilePath(main, 'alpha'), alpha);
+  assert.equal(localRunFilePath(wt1, 'alpha'), alpha);
+  assert.equal(localRunFilePath(main, 'default'), runFile);
+  assert.equal(localRunFilePath(tmpFolder('devkit-tickgate-'), 'alpha'), null);
+});
+
+test('tick-gate AC-3 localRunFiles: the default first (also when its file is missing), then the named files by name, with the reserved and invalid names left out', () => {
+  const { main, wt1, runFile } = repo();
+  const dir = dirname(runFile);
+  const names = (root) => localRunFiles(root).map((r) => r.name);
+  assert.deepEqual(localRunFiles(main), [{ name: 'default', file: runFile }]);
+  mkdirSync(dir, { recursive: true });
+  for (const n of ['roadmap-run-beta.json', 'roadmap-run-alpha.json', 'roadmap-run-Beta.json', 'roadmap-run-stop.json', 'roadmap-run-7.json', 'roadmap-run-gamma.lock', 'notes.json']) writeFileSync(join(dir, n), '{}');
+  assert.deepEqual(names(main), ['default', 'alpha', 'beta']);
+  assert.deepEqual(localRunFiles(wt1), localRunFiles(main));
+  assert.deepEqual(localRunFiles(main).map((r) => r.file), [runFile, join(dir, 'roadmap-run-alpha.json'), join(dir, 'roadmap-run-beta.json')]);
+  assert.deepEqual(localRunFiles(tmpFolder('devkit-tickgate-')), []);
+});
+
+test('tick-gate AC-3 localRunFiles equals runFiles on the fixture repository, from the main checkout and from a worktree', () => {
+  const { main, wt1, runFile } = repo();
+  mkdirSync(dirname(runFile), { recursive: true });
+  writeFileSync(join(dirname(runFile), 'roadmap-run-alpha.json'), '{}');
+  const real = (list) => list.map(({ name, file }) => ({ name, file: join(realpathSync(dirname(file)), basename(file)) }));
+  for (const root of [main, wt1]) assert.deepEqual(real(localRunFiles(root)), real(runFiles(root)), root);
+});
+
+test('tick-gate AC-3 localFacts: train, trainOwnerWait and boarded come from the default run file, boarded over every listed run file with a task', () => {
+  const { main, wt1, put, runFile } = repo();
+  const alpha = (object) => writeFileSync(join(dirname(runFile), 'roadmap-run-alpha.json'), JSON.stringify(object));
+  const f = (root = main) => localFacts(root, run(), {});
+  assert.deepEqual([f().train, f().trainOwnerWait, f().boarded], [null, false, false], 'no run file at all');
+  const claim = { session: 's', at: minutes(0), heartbeat: minutes(0) };
+  put({ task: TASK, train: { claim, hold: { kind: 'github', at: minutes(0), recheckAt: minutes(10) } }, ownerWaits: { '@train': { gate: 'merge' } }, holds: {} });
+  assert.deepEqual(f().train, { claim: { session: 's', at: minutes(0), heartbeat: minutes(0) }, hold: { kind: 'github', at: minutes(0), recheckAt: minutes(10) } });
+  assert.equal(f().trainOwnerWait, true);
+  assert.equal(f(wt1).trainOwnerWait, true, 'the same from a worktree');
+  assert.equal(f().boarded, false);
+  alpha({ task: TASK, holds: { a: { kind: 'boarded', at: minutes(0), recheckAt: null, params: {} } } });
+  assert.equal(f().boarded, true, 'a boarded hold of a named run counts');
+  alpha({ task: null, holds: { a: { kind: 'boarded', at: minutes(0), recheckAt: null, params: {} } } });
+  assert.equal(f().boarded, false, 'a run file with no task counts none');
+  alpha('not json');
+  assert.equal(f().boarded, false, 'a run file that does not parse counts none');
+  put({ task: TASK, train: { claim: null, hold: null }, holds: { a: { kind: 'boarded', at: minutes(0), recheckAt: null, params: {} } } });
+  assert.equal(f().boarded, true, 'the default run file\'s own boarded hold counts');
+  put('not json');
+  assert.deepEqual([f().train, f().trainOwnerWait], [null, false]);
 });
 
 test('tick-gate AC-3 localFacts: archived names the archive folders, open lists the main checkout and the living worktrees', () => {
@@ -351,6 +413,57 @@ for (const form of ['envelope', 'stored prompt']) {
     assert.equal(fire(world, promptOf(world.main)).out, null);
   });
 }
+
+const NAMED = (world, name, object) => writeFileSync(join(dirname(world.runFile), `roadmap-run-${name}.json`), typeof object === 'string' ? object : JSON.stringify(object));
+
+test('tick-gate AC-3 hook: a default run with nothing ready and an alpha run with an item ready print one note', () => {
+  const world = repo();
+  world.put(runOn({ queue: ['a'], holds: { a: { kind: 'blocked', at: minutes(0), recheckAt: null, params: {} } } }));
+  NAMED(world, 'alpha', runOn({ queue: ['a'] }));
+  const { out } = fire(world, ENVELOPE(world.main), { session: 'sess-7' });
+  assert.equal(out.decision, undefined);
+  assert.match(out.hookSpecificOutput.additionalContext, /^devkit tick note: session sess-7\./);
+});
+
+test('tick-gate AC-3 hook: both runs blocked block with the first reason that is not no-task', () => {
+  const world = repo();
+  world.put(runOn({ task: null }));
+  NAMED(world, 'alpha', runOn({ queue: ['a'], holds: { a: { kind: 'blocked', at: minutes(0), recheckAt: null, params: {} } } }));
+  NAMED(world, 'beta', runOn({ queue: ['a'], claims: { a: liveClaim() } }));
+  assert.deepEqual(fire(world, ENVELOPE(world.main)).out, BLOCK('nothing-ready'));
+  world.put(runOn({ task: null }));
+  NAMED(world, 'alpha', runOn({ task: null }));
+  NAMED(world, 'beta', runOn({ task: null }));
+  assert.deepEqual(fire(world, ENVELOPE(world.main)).out, BLOCK('no-task'));
+});
+
+test('tick-gate AC-3 hook: a named run file that does not parse prints nothing for the whole firing', () => {
+  const world = repo();
+  world.put(runOn({ task: null }));
+  NAMED(world, 'alpha', 'not json');
+  assert.equal(fire(world, ENVELOPE(world.main)).out, null);
+  NAMED(world, 'alpha', '[1]');
+  assert.equal(fire(world, ENVELOPE(world.main)).out, null);
+});
+
+test('tick-gate AC-3 hook: the end\'s reason only when every listed run is no-task and one records ended', () => {
+  const world = repo();
+  const ended = { why: 'done', at: minutes(-1), task: TASK.id };
+  world.put(runOn({ task: null }));
+  NAMED(world, 'alpha', runOn({ task: null, ended }));
+  assert.deepEqual(fire(world, ENVELOPE(world.main)).out, { decision: 'block', reason: 'devkit roadmap: the run is over; delete its scheduled task in the app' });
+  world.put(runOn({ task: null, ended }));
+  NAMED(world, 'alpha', runOn({ queue: ['a'], holds: { a: { kind: 'blocked', at: minutes(0), recheckAt: null, params: {} } } }));
+  assert.deepEqual(fire(world, ENVELOPE(world.main)).out, BLOCK('nothing-ready'), 'a run with a task that is not ready keeps the plain reason');
+});
+
+test('tick-gate AC-3 hook: a boarded change of a named run makes the firing pass for the train', () => {
+  const world = repo();
+  world.put(runOn({ queue: ['a'], holds: { a: { kind: 'blocked', at: minutes(0), recheckAt: null, params: {} } } }));
+  assert.equal(fire(world, ENVELOPE(world.main)).out.decision, 'block');
+  NAMED(world, 'alpha', runOn({ queue: ['b'], holds: { b: { kind: 'boarded', at: minutes(0), recheckAt: null, params: {} } } }));
+  assert.equal(fire(world, ENVELOPE(world.main)).out.hookSpecificOutput.hookEventName, 'UserPromptSubmit', 'the default run sees facts.boarded of alpha');
+});
 
 test('tick-gate AC-3 hook: a tag of another task\'s name prints nothing', () => {
   const world = repo();

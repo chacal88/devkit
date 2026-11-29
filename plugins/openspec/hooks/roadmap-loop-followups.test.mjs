@@ -15,12 +15,13 @@ import { nextAction, render, MESSAGES, HOOKS_DIR } from './change-loop.mjs';
 import * as changeLoopModule from './change-loop.mjs';
 import * as loopModule from './roadmap-loop.mjs';
 import { limitOf, gateOf, decideRoadmap, boardOf } from './roadmap-loop.mjs';
+import { gatesOf, concurrencyOf } from './run-file.mjs';
 import {
   HERE, sessionAct, githubAct, blockedAct, archivedAct, FLYING, say, changesOf, LOOP_FILE, picture, LK_SESSION, lkSandbox, lkTyped, lkPlain,
   lkSkillBody, lkAssistant, lkResult, lkMarker, lkTranscript, lkRun, lkStopInput, lkAgentInput, BRIEF, PLANNER_TYPE, UP_TO_READINESS, lkProject,
   LK_ENV, lkOpts, withTmp, recordOf, nothingRecorded, stopOf, agentOf, lkHook, lkEdit, lkBash, skillMd, sessionSkillMd, sectionOf, deadPid,
   lockFileOf, AT, START_FIELDS, sessionWorld, UP_SESSION, UP_TICKET, upStarted, upTickets, upEntry, upInput, entryOf, labelOf, upGitEnv, sd, implAct,
-  upChange, approve, doSessionNext, upBase, sessionNextOf, upStopInput, AT2, JOB, gateLine, upPushed, pushesOf, PUSH_OPTS,
+  upChange, approve, doSessionNext, upBase, sessionNextOf, upStopInput, AT2, JOB, gateLine, upPushed, pushesOf, PUSH_OPTS, conductedRun, helperNextOf,
 } from './roadmap-loop-fixtures.mjs';
 
 // ---------------------------------------------------------------- the skill and the setting (design D-13, D-6)
@@ -96,7 +97,7 @@ test('roadmap-loop skill: background hand-offs, one change per question, and the
 
 test('roadmap-loop setting: the load_limit user setting', () => {
   const plugin = JSON.parse(readFileSync(join(HERE, '..', '.claude-plugin', 'plugin.json'), 'utf8'));
-  assert.deepEqual(Object.keys(plugin.userConfig), ['language', 'load_limit', 'machines']);
+  assert.deepEqual(Object.keys(plugin.userConfig), ['language', 'load_limit', 'machines', 'test_gates', 'test_concurrency']); // the two test caps of helper-conductor D-25 (class E)
   const { load_limit: limit, language } = plugin.userConfig;
   assert.deepEqual(language, { type: 'string', title: 'Language', description: 'Language of the /devkit replies and of the stage readout: pt-BR or en', default: 'pt-BR' });
   assert.equal(limit.type, 'string');
@@ -110,6 +111,14 @@ test('roadmap-loop setting: the load_limit user setting', () => {
     default: '[]',
   });
   assert.deepEqual(loopModule.parseMachines(plugin.userConfig.machines.default), { machines: [] }, 'the default reads as unset');
+  const { test_gates: gates, test_concurrency: concurrency } = plugin.userConfig;
+  for (const [setting, fallback, read] of [[gates, '2', gatesOf], [concurrency, '4', concurrencyOf]]) {
+    assert.equal(setting.type, 'string');
+    assert.equal(setting.default, fallback);
+    assert.ok(typeof setting.title === 'string' && setting.title.length > 0, 'a title');
+    assert.match(setting.description, /whole number/);
+    assert.equal(read(setting.default), Number(fallback), 'the default reads as the default cap');
+  }
   const used = new Set([...skillMd().matchAll(/\$\{user_config\.(\w+)\}/g)].map((m) => m[1]));
   for (const key of used) assert.ok(key in plugin.userConfig, `the skill uses ${key}, which the plugin declares`);
   assert.ok(used.has('load_limit'));
@@ -429,7 +438,7 @@ test('followups AC-8 next: start anyway starts what is held now, and a change re
   assert.deepEqual(jsonOf(first.stdout).actions.map((x) => [x.change, x.kind]), [['a', 'start'], ['b', 'start']]);
   assert.ok(!events(first.stdout).some((l) => l.includes('machine is loaded')), 'no line about the hold');
   // Invariant: a --start-anyway on a run without a session per change keeps no permission in the run file. Layer: the roadmap-loop start-anyway. Suite: roadmap-loop.
-  const UPFRONT = ['tickets', 'occupied', 'queued', 'anyway', 'waits', 'cron', 'check']; // the fields of roadmap-sessions-upfront, written empty by every run
+  const UPFRONT = ['tickets', 'occupied', 'queued', 'anyway', 'waits', 'cron', 'check', 'task', 'ended', 'queue', 'claims', 'holds', 'ownerWaits', 'train', 'capacity', 'liveChecked']; // the fields of roadmap-sessions-upfront and of the conductor (helper-conductor D-2), written empty by every run
   assert.deepEqual(Object.keys(stateOf(root)).filter((k) => k !== 'updatedAt' && !UPFRONT.includes(k)).sort(), before, 'the run file gains no field but the time of its write and the empty fields of ADR 0021');
   assert.deepEqual(stateOf(root).anyway, [], 'nothing keeps the permission');
   // Later in the same run: a and b are open, c is ready, a place is free, the load is still high, and the call has no flag.
@@ -565,43 +574,23 @@ test('followups AC-13 name: sessionName gives the start\'s name, [a-z0-9-] and a
   for (const id of ['a', 'roadmap-coordinator-followups', 'A_b.c', '9.x', 'x'.repeat(60)]) assert.match(loopModule.sessionName(id), /^[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?$/, id);
 });
 
-test('followups AC-13 run: --change-sessions is recorded, and a run without it keeps the stages in the session', () => {
-  const root = projectWith(roadmapText('[ ] a'));
-  addOpen(root, 'a');
-  const plainRun = doRun(root, 'roadmap');
-  assert.deepEqual([stateOf(root).changeSessions, stateOf(root).turn], [false, 'typed']);
-  assert.deepEqual(jsonOf(plainRun.stdout).actions, [], 'the grill is asked here, nothing is handed');
-  assert.equal(jsonOf(plainRun.stdout).ask.change, 'a');
-  const sessions = doRun(root, 'roadmap', { extra: ['--change-sessions'] });
-  assert.equal(sessions.code, 0, sessions.stdout);
-  assert.equal(stateOf(root).changeSessions, true);
-  const j = jsonOf(sessions.stdout);
-  assert.deepEqual(j.actions.map((x) => [x.change, x.kind]), [['a', 'session-start']]);
-  // Invariant: the mode is recorded by `run` and a later run without it goes back. Layer: run command. Suite: roadmap-loop.
-  // a's grill is asked in this session in a run with a session per change (roadmap-sessions-upfront D-13 T-2): `ask` is no longer null.
-  assert.deepEqual([j.ask.change, j.ask.kind], ['a', 'grill']);
-  assert.equal(j.actions[0].cwd, realpathSync(root));
-  // A stop leaves the mode as it was, and a later run without the flag goes back to the stages in the session.
-  doRun(root, 'stop');
-  assert.equal(stateOf(root).changeSessions, true);
-  doRun(root, 'roadmap');
-  assert.equal(stateOf(root).changeSessions, false);
-});
+// The test `followups AC-13 run: --change-sessions is recorded, and a run without it keeps the stages in the session` is class R (helper-conductor D-15): `run` takes no --change-sessions since task 2.4.
 
-test('followups AC-13 run: a run from another session keeps the started change sessions and gives them no second session, and --fresh forgets them', () => {
+// Invariant: a new coordinating session keeps only what outlives it, and --fresh forgets it all. Layer: run command. Suite: roadmap-loop.
+// Class E (helper-conductor D-15): the run takes no --change-sessions and decides nothing, so the session starts and the announcements of the old decision are not asserted.
+test('followups AC-13 run: a run from another session keeps the started change sessions, and --fresh forgets them', () => {
   const root = projectWith(roadmapText('[ ] a'));
   addOpen(root, 'a');
   putRun(root, { session: 'S1', places: 1, changeSessions: true, startedSessions: { a: { at: AT } }, turn: 'typed', announced: { a: 'session' } });
-  const other = doRun(root, 'roadmap', { session: 'S2', extra: ['--change-sessions'] });
+  const other = doRun(root, 'roadmap', { session: 'S2' });
   assert.equal(other.code, 0, other.stdout);
   assert.equal(stateOf(root).session, 'S2');
   assert.deepEqual(stateOf(root).startedSessions, { a: { at: AT } }, 'kept');
-  // Invariant: a new coordinating session keeps only what outlives it. Layer: run command. Suite: roadmap-loop (D-13 T-13): the run's own decision announces a's grill gate.
-  assert.deepEqual(stateOf(root).announced, { a: 'gate:grill' }, 'everything else starts empty');
-  assert.deepEqual(jsonOf(other.stdout).actions, [], 'a is not given a second session');
-  const fresh = doRun(root, 'roadmap', { session: 'S2', extra: ['--change-sessions', '--fresh'] });
+  assert.deepEqual(stateOf(root).announced, {}, 'everything else starts empty');
+  assert.equal(stateOf(root).changeSessions, false, 'the mode is the run\'s, and a run has none now');
+  const fresh = doRun(root, 'roadmap', { session: 'S2', extra: ['--fresh'] });
+  assert.equal(fresh.code, 0, fresh.stdout);
   assert.deepEqual(stateOf(root).startedSessions, {}, '--fresh forgets them');
-  assert.deepEqual(jsonOf(fresh.stdout).actions.map((x) => [x.change, x.kind]), [['a', 'session-start']]);
 });
 
 test('followups AC-13 next: a reported session start is recorded once, said once and never started again, and a change no longer open leaves the record', () => {
@@ -897,11 +886,12 @@ test('followups AC-15 skill: the turn\'s two words, event when in doubt or on an
 
 // Invariant (AC-3): every field the run file holds is named in ADR 0013 decision 4, and every field named there is held.
 // Layer: the documents against the run file. Suite: this file.
-test('followups AC-3 run file: every field the run file holds is named in ADR 0013 decision 4, and every field named there is held', async () => {
+test('followups AC-3 run file: every field the run file holds is named in ADR 0013 decision 4 as its Notes amend it, and every field named there is held', async () => {
   const root = projectWith(roadmapText('[ ] a'));
   addOpen(root, 'a');
-  const run = doRun(root, 'roadmap', { extra: ['--change-sessions'] });
+  const run = doRun(root, 'roadmap');
   assert.equal(run.code, 0, run.stdout);
+  putRun(root, { changeSessions: true, places: 1, turn: 'typed' }); // `run` takes no --change-sessions since helper-conductor task 2.4 (class E)
   const next = doNext(root, ['--turn', 'typed', '--after', 'a=session-start']);
   assert.equal(next.code, 0, next.stdout);
   const held = await loopModule.runCommand(['hold', ...FLAGS, '--interval', '5'], { cwd: root, env: cleanEnv, load: () => 1, sleep: async () => {} });
@@ -914,8 +904,17 @@ test('followups AC-3 run file: every field the run file holds is named in ADR 00
   const start = decision.search(/^4\. /m);
   const end = decision.search(/^5\. /m);
   assert.ok(start >= 0 && end > start, 'decision 4 is item 4 of the Decision');
-  const named = [...decision.slice(start, end).matchAll(/`([A-Za-z]+)`/g)].map((m) => m[1]).sort();
-  assert.deepEqual(named, keys, 'the fields named in decision 4 are the fields the run file holds');
+  const named = [...decision.slice(start, end).matchAll(/`([A-Za-z]+)`/g)].map((m) => m[1]);
+  // The Note of helper-conductor (D-2) removes some fields and adds others: decision 4's list is read with it. Until the removal of task 5.1 the removed fields are still held, so
+  // a removed field may be in the run file or not, and every other field must be.
+  const note = adr.match(/^Note \(helper-conductor, \d{4}-\d{2}-\d{2}\): .*?remove the fields (.*?), and add (.*?)\.$/m);
+  assert.ok(note, 'ADR 0013 carries the Note of helper-conductor');
+  const fieldsOf = (text) => [...text.matchAll(/`([A-Za-z]+)`/g)].map((m) => m[1]);
+  const [removed, added] = [fieldsOf(note[1]), fieldsOf(note[2])];
+  assert.ok(removed.every((f) => named.includes(f)), 'the Note removes fields decision 4 names');
+  const expected = [...named, ...added].filter((f, i, all) => all.indexOf(f) === i);
+  assert.deepEqual(keys.filter((k) => !expected.includes(k)), [], 'every field the run file holds is named by decision 4 or its Note');
+  assert.deepEqual(expected.filter((f) => !removed.includes(f) && !keys.includes(f)), [], 'every field named there and not removed is held');
 });
 
 // Invariant (AC-13, AC-14, AC-15): ADR 0014 is accepted with its six icons, ADRs 0010, 0011 and 0013 carry its Note and
@@ -1312,7 +1311,8 @@ test('upfront AC-1 ticket: decide gives each session start a fresh ticket record
   const root = projectWith(roadmapText('[ ] a'));
   addOpen(root, 'a');
   const promptOf = (r) => jsonOf(r.stdout).actions.find((x) => x.kind === 'session-start').input.prompt;
-  const first = doRun(root, 'roadmap', { extra: ['--change-sessions'] });
+  putRun(root, { changeSessions: true, places: 1, turn: 'typed' }); // `run` takes no --change-sessions since helper-conductor task 2.4 (class E)
+  const first = doNext(root, ['--turn', 'typed']);
   assert.equal(first.code, 0, first.stdout);
   const lines = promptOf(first).split('\n');
   assert.equal(lines.length, 2, 'the task is two lines');
@@ -1501,13 +1501,16 @@ test('upfront AC-8 session-next: a plan stage waits for an unarchived dependency
 });
 const MERGE_BASE = ['merge-base', '--change', 'b', '--lang', 'en'];
 
-test('upfront AC-8 session-next: the roadmap of the main checkout says which dependency is still unarchived', () => {
-  const { wt } = upBase({ archive: false });
-  const h = sessionNextOf(wt, 'b');
-  assert.deepEqual([h.kind, h.held?.why, h.held?.after, h.icon, h.sessionTitle], ['held', 'after', 'a', '⏳', '⏳ b'], JSON.stringify(h));
+// Class M (helper-conductor D-15): the same invariant, driven through `helper-next` of a conducted run: the held change ends (it runs on, waiting), with its hold recorded and its claim released.
+test('upfront AC-8 helper-next: the roadmap of the main checkout says which dependency is still unarchived', () => {
+  const { root, wt } = upBase({ archive: false, conducted: true });
+  const h = helperNextOf(wt, 'b');
+  assert.deepEqual([h.kind, h.end, h.held?.after, h.icon, h.sessionTitle, h.state.title], ['end', { state: 'running', why: 'after' }, 'a', '⏳', undefined, '⏳ b'], JSON.stringify(h));
+  const hold = stateOf(root).holds.b;
+  assert.deepEqual([hold.kind, hold.params.after, stateOf(root).claims.b], ['after', 'a', undefined]);
 });
 
-test('upfront AC-8 session-next: once the dependency is archived and not merged, the step merges the default branch', () => {
+test('upfront AC-8 helper-next: once the dependency is archived and not merged, the step merges the default branch', () => {
   const pure = sd(agentAct('b', 'proposal'), { notInHead: true });
   assert.deepEqual([pure.action.kind, pure.action.step, pure.action.stage, pure.action.progressKey], ['session', 'merge-base', 'proposal', 'proposal/merge-base@abc123']);
   assert.deepEqual(pure.action.detail.command, ['node', join(HOOKS_DIR, 'roadmap-loop.mjs'), 'merge-base', '--change', 'b', '--lang', 'en']);
@@ -1518,18 +1521,18 @@ test('upfront AC-8 session-next: once the dependency is archived and not merged,
   assert.equal(sd(agentAct('b', 'proposal'), { notInHead: true, waitsFor: 'a' }).action.held.why, 'after');
   assert.equal(sd(implAct('b'), { notInHead: true }).action.kind, 'agent');
   // In a scratch repository: the step comes, then the merge brings the archive folder and the step goes.
-  const { wt } = upBase();
-  const step = sessionNextOf(wt, 'b');
+  const { wt } = upBase({ conducted: true });
+  const step = helperNextOf(wt, 'b');
   assert.deepEqual([step.kind, step.step, step.stage], ['session', 'merge-base', 'proposal'], JSON.stringify(step));
   const merged = cmd(wt, MERGE_BASE, { env: upGitEnv });
   assert.equal(merged.code, 0, merged.stdout + merged.stderr);
-  const after = sessionNextOf(wt, 'b');
+  const after = helperNextOf(wt, 'b');
   assert.deepEqual([after.kind, after.stage], ['agent', 'proposal'], 'the plan is written from the code of that day');
   // A plan begun is not merged again.
-  const begun = upBase();
+  const begun = upBase({ conducted: true });
   put(begun.wt, { 'openspec/changes/b/proposal.md': '# proposal\n' });
   commitAll(begun.wt, 'proposal');
-  assert.notEqual(sessionNextOf(begun.wt, 'b').step, 'merge-base');
+  assert.notEqual(helperNextOf(begun.wt, 'b').step, 'merge-base');
 });
 
 test('upfront AC-8 merge-base: merges origin\'s default branch, and on a conflict aborts and exits 3 with base-conflict', () => {
@@ -1682,19 +1685,18 @@ test('upfront budget session-next: at the cap a change session\'s session-next p
   assert.equal(jsonOf(under.stdout).kind, 'agent', 'below the cap the hand-off goes on');
 });
 
-test('upfront AC-9 session-next: a change outside a session-mode run gets the change loop\'s action unchanged', () => {
+test('upfront AC-9 helper-next: a stage that is no gate, no hold and no end comes as the change loop gave it, but for its title and the cap sentence, and writes the place', () => {
   const asked = (root) => nextAction(root, 'a', { env: cleanEnv, lang: 'en', gh: OFFLINE });
-  const plain = upChange({ run: { changeSessions: false } });
-  approve(plain);
-  assert.deepEqual(jsonOf(doSessionNext(plain).stdout), asked(plain));
-  assert.equal(stateOf(plain).occupied, undefined, 'no run file write');
-  const unclaimed = upChange({ run: { tickets: upTickets('a', { claimedBy: null }), occupied: { b: { at: AT } } } });
-  approve(unclaimed);
-  const before = readFileSync(runFileOf(unclaimed), 'utf8');
-  assert.deepEqual(jsonOf(doSessionNext(unclaimed).stdout), asked(unclaimed), 'a ticket nobody claimed is no session of its own');
-  assert.equal(readFileSync(runFileOf(unclaimed), 'utf8'), before);
-  const none = upChange({ run: { tickets: {} } });
-  assert.equal(jsonOf(doSessionNext(none).stdout).kind, 'end', 'no ticket at all: the change loop\'s action (the approval, as an end)');
+  const root = upChange({ run: conductedRun(['a'], { capacity: { suites: 1, gates: 2, concurrency: 4, at: AT } }) });
+  approve(root);
+  const loop = asked(root);
+  const { sessionTitle, ...expected } = loop;
+  const got = helperNextOf(root, 'a');
+  assert.deepEqual({ ...got, brief: undefined }, { ...expected, brief: undefined });
+  assert.ok(got.brief.startsWith(loop.brief), 'the brief is the change loop\'s, with the cap sentence after it');
+  assert.deepEqual(Object.keys(stateOf(root).occupied), ['a'], 'the implementation holds its place');
+  const owner = upChange({ run: conductedRun(['a']) });
+  assert.equal(helperNextOf(owner, 'a').kind, 'end', 'a plan waiting for approval is an end for the owner (its line), not a stage');
 });
 
 test('upfront AC-10 session-next: a held change is titled ⏳ <id> and a claimed one its stage icon again', () => {
@@ -2019,24 +2021,7 @@ test('upfront AC-13 next: --check-gone clears a recorded check and the same deci
   assert.ok(!jsonOf(kept.stdout).actions.some((a) => a.kind === 'schedule-check'));
 });
 
-test('upfront AC-13 run: --cron is recorded and asks for the check, and a run from another session asks for its own', () => {
-  const root = projectWith(roadmapText('[ ] a'));
-  const plain = doRun(root, 'roadmap', { extra: ['--change-sessions'] });
-  assert.deepEqual([stateOf(root).cron, jsonOf(plain.stdout).actions.some((a) => a.kind === 'schedule-check')], [false, false]);
-  const first = doRun(root, 'roadmap', { extra: ['--change-sessions', '--cron'] });
-  assert.equal(first.code, 0, first.stdout);
-  assert.equal(stateOf(root).cron, true);
-  assert.equal(jsonOf(first.stdout).actions.filter((a) => a.kind === 'schedule-check').length, 1);
-  doNext(root, ['--turn', 'typed', '--check-id', 'job-1']);
-  const same = doRun(root, 'roadmap', { extra: ['--change-sessions', '--cron'] });
-  assert.equal(stateOf(root).check.id, 'job-1', 'the same session keeps its check');
-  assert.ok(!jsonOf(same.stdout).actions.some((a) => a.kind === 'schedule-check'));
-  const other = doRun(root, 'roadmap', { session: 'S2', extra: ['--change-sessions', '--cron'] });
-  assert.equal(stateOf(root).check, null, 'a session cron dies with its session');
-  assert.equal(jsonOf(other.stdout).actions.filter((a) => a.kind === 'schedule-check').length, 1);
-  doRun(root, 'roadmap stop', { session: 'S2', extra: ['--cron'] });
-  assert.equal(stateOf(root).stopping, true);
-});
+// The test `upfront AC-13 run: --cron is recorded and asks for the check, and a run from another session asks for its own` is class R (helper-conductor D-15): `run` takes no --cron since task 2.4.
 
 test('upfront AC-13 guard: the check\'s prompt reads as no typed command and the roadmap run goes on', () => {
   const prompt = loopModule.checkPrompt('en', 80);

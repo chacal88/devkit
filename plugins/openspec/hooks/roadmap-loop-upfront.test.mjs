@@ -19,7 +19,7 @@ import {
   HERE, sessionAct, githubAct, blockedAct, archivedAct, FLYING, say, changesOf, rowAt, inFlight, picture, GUARD, LK_SESSION, lkSandbox, lkAssistant,
   lkRun, lkStopInput, lkAgentInput, BRIEF, PLANNER_TYPE, lkProject, LK_PLAN, LK_ENV, lkOpts, withTmp, recordOf, nothingRecorded, agentOf, lkHook, skillMd,
   sessionSkillMd, sectionOf, deadPid, lockFileOf, AT, START_FIELDS, sessionWorld, stopOf, UP_SESSION, UP_TICKET, upTickets, upEntry, entryOf, labelOf, sd,
-  implAct, upChange, approve, doSessionNext, upBase, sessionNextOf, upStopInput, AT2, JOB, gateLine, upPushed, pushesOf, PUSH_OPTS,
+  implAct, upChange, approve, doSessionNext, upBase, sessionNextOf, upStopInput, AT2, JOB, gateLine, upPushed, pushesOf, PUSH_OPTS, conductedRun, helperNextOf,
 } from './roadmap-loop-fixtures.mjs';
 
 const pinFlow = (root, id, flow) => { put(root, { [`openspec/changes/${id}/.openspec.yaml`]: `schema: devkit\n${pinLine(flow)}` }); commitAll(root, `${id} follows flow ${flow}`); };
@@ -484,7 +484,8 @@ test('remote AC-5 status: the machines block and the machine of each row', () =>
 
 test('remote AC-6 next: a line claimed on origin is never started, and its dependent waits', () => {
   const t = remoteProject(['[ ] aaa', '[ ] bbb', '[ ] ccc (after: aaa)'], { aaa: 'avel' });
-  const r = doRun(t.main, '3');
+  doRun(t.main, '3'); // records the run; the decision core these assertions pin is `next`'s (helper-conductor D-5)
+  const r = doNext(t.main, ['--turn', 'typed']);
   assert.equal(r.code, 0, r.stderr);
   const d = jsonOf(r.stdout);
   assert.deepEqual(d.actions.map((a) => [a.change, a.kind]), [['bbb', 'start']]);
@@ -771,10 +772,10 @@ test('remote AC-9 next: the run file keeps placed, which another session keeps a
   assert.equal(after.code, 0, after.stderr);
   assert.deepEqual(Object.keys(stateOf(t.main).startedSessions), ['rrr']);
   assert.equal(stateOf(t.main).placed.rrr.machine, 'avel', 'kept while its line is open elsewhere');
-  const other = doRun(t.main, '', { session: 'S2', extra: ['--change-sessions', '--machines', machines], ssh });
+  const other = doRun(t.main, '', { session: 'S2', extra: ['--machines', machines], ssh });
   assert.equal(other.code, 0, other.stderr);
   assert.equal(stateOf(t.main).placed.rrr?.machine, 'avel', 'a run from another session keeps it');
-  const fresh = doRun(t.main, '', { session: 'S3', extra: ['--fresh', '--change-sessions', '--machines', machines], ssh });
+  const fresh = doRun(t.main, '', { session: 'S3', extra: ['--fresh', '--machines', machines], ssh });
   assert.equal(fresh.code, 0, fresh.stderr);
   assert.deepEqual(stateOf(t.main).placed, {}, '--fresh clears it');
   // A file of the earlier form, or a damaged field, reads as nothing placed.
@@ -1150,19 +1151,22 @@ test('upfront AC-10 status: a held row is placed by the state\'s reason, in the 
   }
 });
 
-test('upfront AC-10 command: the state command, session-next and the board agree on a change held for a place and one held for a dependency', () => {
-  const placeRoot = upChange({ roadmap: ['[ ] a'], run: { occupied: { b: { at: AT } } } });
+// Class M (helper-conductor D-15): driven through `helper-next` of a conducted run, whose held end keeps the state `changeState` derives.
+test('upfront AC-10 command: the state command, helper-next and the board agree on a change held for a place and one held for a dependency', () => {
+  const placeRoot = upChange({ roadmap: ['[ ] a'], run: conductedRun(['a'], { occupied: { b: { at: AT } }, changeSessions: true }) }); // the state command still reads a held reason through `changeSessions` until task 5.5
+  addOpen(placeRoot, 'b'); // an occupied entry of a change that is not open is pruned before the place rule (D-3)
   approve(placeRoot);
-  const next = jsonOf(doSessionNext(placeRoot).stdout);
-  assert.deepEqual([next.kind, next.held.why, next.sessionTitle], ['held', 'place', '⏳ a']);
+  const next = helperNextOf(placeRoot, 'a');
+  assert.deepEqual([next.kind, next.end.why, next.held.why, next.state.title], ['end', 'place', 'place', '⏳ a']);
   const stateEntry = JSON.parse(changeLoopModule.main(['state', '--change', 'a', '--lang', 'en'], { cwd: placeRoot, env: cleanEnv, gh: OFFLINE }).stdout).changes[0];
   assert.deepEqual([stateEntry.state, stateEntry.reason.code, stateEntry.title], ['running', 'held-place', '⏳ a']);
   for (const key of ['state', 'reason', 'stage', 'stageTitle', 'phase', 'stageIcon', 'stateIcon', 'title']) assert.deepEqual(next.state[key], stateEntry[key], `place: ${key}`);
   assert.ok(doStatus(placeRoot).stdout.split('\n').includes(`  a   ${stateEntry.reason.text}`), doStatus(placeRoot).stdout);
 
-  const { root, wt } = upBase({ archive: false });
-  const afterNext = sessionNextOf(wt, 'b');
-  assert.deepEqual([afterNext.kind, afterNext.held.why, afterNext.held.after], ['held', 'after', 'a']);
+  const { root, wt } = upBase({ archive: false, conducted: true });
+  putRun(root, conductedRun(['b'], { places: 2, changeSessions: true }));
+  const afterNext = helperNextOf(wt, 'b');
+  assert.deepEqual([afterNext.kind, afterNext.end.why, afterNext.held.why, afterNext.held.after], ['end', 'after', 'after', 'a']);
   const afterEntry = JSON.parse(changeLoopModule.main(['state', '--change', 'b', '--lang', 'en'], { cwd: wt, env: cleanEnv, gh: OFFLINE }).stdout).changes[0];
   assert.deepEqual([afterEntry.state, afterEntry.reason.code, afterEntry.reason.text, afterEntry.title], ['running', 'held-after', 'open, waits for a', '⏳ b']);
   for (const key of ['state', 'reason', 'stage', 'stageTitle', 'phase', 'stageIcon', 'stateIcon', 'title']) assert.deepEqual(afterNext.state[key], afterEntry[key], `after: ${key}`);
@@ -1387,8 +1391,9 @@ test('upfront AC-9 lock stop: guard.mjs stop lets a claimed change session held 
 
 // Invariant (AC-9, finding 7): of two sessions that reach the last place at once, the one that finds it taken under the lock is held. Layer: sessionNext.
 // Suite: roadmap-loop. (It pins phase 2's behaviour: it passes on the code it was written against.)
-test('upfront AC-9 session-next: the place is decided again on the run file as read under its lock, so of two sessions only one takes the last place', () => {
-  const root = upChange();
+test('upfront AC-9 helper-next: the place is decided again on the run file as read under its lock, so of two sessions only one takes the last place', () => {
+  const root = upChange({ run: conductedRun(['a']) });
+  addOpen(root, 'b'); // the other session's place is a change that is open (an entry of a closed one is pruned, D-3)
   approve(root);
   const lock = lockFileOf(root);
   mkdirSync(dirname(lock), { recursive: true });
@@ -1400,9 +1405,9 @@ test('upfront AC-9 session-next: the place is decided again on the run file as r
     writeFileSync(runFileOf(root), JSON.stringify({ ...stateOf(root), occupied: { b: { at: AT } } }));
     rmSync(lock);
   };
-  const action = loopModule.sessionNext(root, 'a', { env: cleanEnv, lang: 'en', load: 10, limit: 80, gh: OFFLINE, write: true, lockSleep });
+  const action = loopModule.helperNext(root, 'a', { env: cleanEnv, lang: 'en', load: 10, limit: 80, gh: OFFLINE, lockSleep });
   assert.equal(calls.length, 1, 'the call waited for the lock once');
-  assert.deepEqual([action.kind, action.held?.why], ['held', 'place'], 'the place a first read found free was taken: the decision is made again');
+  assert.deepEqual([action.kind, action.held?.why], ['end', 'place'], 'the place a first read found free was taken: the decision is made again');
   assert.deepEqual([Object.keys(stateOf(root).occupied), Object.keys(stateOf(root).queued), stateOf(root).queued.a?.why], [['b'], ['a'], 'place']);
 });
 

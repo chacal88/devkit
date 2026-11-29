@@ -16,7 +16,7 @@ import { mergeSetup, readRepoSettings, requiredChecks, makeGh, ghError, ghVersio
 export { makeGh };
 // The `Commit:` line reader moved to guard.mjs, which the slice contract reads it from; still importable from here.
 export { parseCommitLine };
-import { archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, REQUIRED_REVIEWERS } from './guard.mjs';
+import { conductedOf, archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, REQUIRED_REVIEWERS } from './guard.mjs';
 
 // ---------------------------------------------------------------- ship config
 
@@ -2616,7 +2616,7 @@ function archiveNext(state) {
     }
     if (two && !merge) return two.testPr ? readyBoth() : openTestArchive();
     if (!merge) return step('archive-pr-ready', `archive PR #${pr.number} is open; merge it, then run again`, { number: pr.number, url: pr.url });
-    if (!pr.autoMerge) return step('enable-auto-merge', `archive PR #${pr.number} qualifies`, { number: pr.number, method: state.mergeMethod, head: state.head });
+    if (!pr.autoMerge) return step('enable-auto-merge', `archive PR #${pr.number} qualifies`, { number: pr.number, method: state.mergeMethod, head: state.head, ...(state.openspecOnly ? { openspecOnly: true } : {}) });
     return step('wait-merge', 'auto-merge is on; GitHub merges once its rules pass', { number: pr.number, head: pr.headRefOid, waitingFor: waitingFor(pr.mergeStateStatus) });
   }
   if (pr?.state === 'MERGED') return stopArchive('archive-pr', `PR #${pr.number} is merged but ${a.base} still has openspec/changes/${state.id}/; run again`);
@@ -2993,7 +2993,7 @@ export function nextStep(state) {
   if (two) return step('ready-base', 'all eight items are met', { number: state.pr.number, base: two.base });
   if (!merge) return step('ready', 'all eight items are met');
   if (state.pr.autoMerge) return step('wait-merge', 'auto-merge is on; GitHub merges once its rules pass', { number: state.pr.number, head: state.pr.headRefOid, waitingFor: waitingFor(state.pr.mergeStateStatus) });
-  return step('enable-auto-merge', 'all eight items are met', { number: state.pr.number, method: state.mergeMethod, head: state.head });
+  return step('enable-auto-merge', 'all eight items are met', { number: state.pr.number, method: state.mergeMethod, head: state.head, ...(state.openspecOnly ? { openspecOnly: true } : {}) });
 }
 
 // ---------------------------------------------------------------- collecting the facts
@@ -3028,6 +3028,13 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
   const two = model === 'two-prs';
   // The delivery train (delivery-train D-2): on for a change of a devkit script in a project that sets `devkit.delivery.train`.
   const trainOn = trainSuite !== null && isDevkitScript(schema);
+  // A pull request whose every file is under `openspec/` boards no train in a conducted run (helper-conductor D-25): GitHub merges it on its required checks, after the live documents' tests.
+  const conducted = trainOn && conductedOf(root);
+  const openspecOnly = (pr) => {
+    if (!conducted || pr?.state !== 'OPEN' || !pr.number) return false;
+    const listed = prFiles(gh, pr.number);
+    return !listed.error && listed.files.length > 0 && listed.files.every((f) => f.startsWith('openspec/'));
+  };
   const branch = currentBranch(root, env);
   const selected = resolveChange(root, env, branch);
   const merge = ship === 'merge';
@@ -3077,6 +3084,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
   if (postMerge) {
     const pr = fetched.pr;
     const archive = archiveFacts(gh, root, id, { located, repo, facts, changePr: pr, branch, env, testBranch: two ? testBranch : null, releaseFile: releaseTagOf(root) });
+    const archiveOnly = openspecOnly(archive.pr);
     const checked = (n, name, details) => item(n, name, 'met', pr ? `checked before PR #${pr.number} merged` : 'checked before the change was archived', details);
     const forcedItem = (n, name, what, items, details) => item(n, name, 'open', `${what}: ${items.map((i) => i.text).join('; ')}`, details);
     const five = pr?.state === 'MERGED' && fetched.via === 'branch'
@@ -3096,7 +3104,8 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
       pr: prFacts(fetched),
       ...(two ? { twoPrs: twoPrsOf([], null) } : {}),
       archive,
-      ...(trainOn ? { train: trainFacts(gh, root, id, { suite: trainSuite, prHead: archive.pr?.state === 'OPEN' ? archive.pr.headRefOid : null, kind: 'archive' }) } : {}),
+      ...(trainOn && !archiveOnly ? { train: trainFacts(gh, root, id, { suite: trainSuite, prHead: archive.pr?.state === 'OPEN' ? archive.pr.headRefOid : null, kind: 'archive' }) } : {}),
+      ...(archiveOnly ? { openspecOnly: true } : {}),
       ...(delivery.carried ? { carriedBy: delivery.carried } : {}),
       items: [
         forced ? forcedItem(1, 'tasks', 'not done at the merge', forced.items.filter((i) => i.kind !== 'check'), { unticked: forced.items.filter((i) => i.kind === 'task').map((i) => i.id), missingGates: [], evidence: 'forced' })
@@ -3127,6 +3136,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
   const needsReadiness = changeDeclares(root, dir, 'readiness'); // the flow the change follows (guard.mjs#changeFlow)
   // The train facts are read only once items 1 to 4 are met and the pull request is open: they cost one list and up to five records.
   const boardable = items.slice(0, 4).every((i) => i.status === 'met') && fetched.pr?.state === 'OPEN';
+  const changeOnly = openspecOnly(fetched.pr);
   return {
     ...common,
     branchOk: selected?.name === id && Boolean(branch) && !defaultBranches(root).includes(branch),
@@ -3149,7 +3159,8 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     folderDirty: changedUnder(root, `openspec/changes/${id}`),
     pr: prFacts(fetched),
     ...(two ? { twoPrs: twoPrsOf(acceptance.details.ids, items[5]) } : {}),
-    ...(trainOn ? { train: boardable && delivery.trainFacts ? delivery.trainFacts : trainFacts(gh, root, id, { suite: trainSuite, prHead: boardable ? fetched.pr.headRefOid : null, kind: 'change' }) } : {}),
+    ...(trainOn && !changeOnly ? { train: boardable && delivery.trainFacts ? delivery.trainFacts : trainFacts(gh, root, id, { suite: trainSuite, prHead: boardable ? fetched.pr.headRefOid : null, kind: 'change' }) } : {}),
+    ...(changeOnly ? { openspecOnly: true } : {}),
     items,
   };
 }

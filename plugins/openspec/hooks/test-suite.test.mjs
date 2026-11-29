@@ -41,7 +41,8 @@ function probe({ name = 'suite-speed probe passes', body = '' } = {}) {
 
 // The variables a branch or a pull request run sets, blanked in every run of the script, so that the CI environment cannot leak into a
 // test (CONTRIBUTING.md). A test that needs one sets it on purpose.
-const BLANK_ENV = { GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_EVENT_PATH: '', DEVKIT_BRANCH: '', DEVKIT_CHANGE: '', DEVKIT_BYPASS: '' };
+// `DEVKIT_TEST_CONCURRENCY` is blank too (helper-conductor D-25): a suite run capped from outside by a conducted run changes no inner run; an empty value is ignored.
+const BLANK_ENV = { GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_EVENT_PATH: '', DEVKIT_BRANCH: '', DEVKIT_CHANGE: '', DEVKIT_BYPASS: '', DEVKIT_TEST_CONCURRENCY: '' };
 const GIT_IDENTITY = {
   GIT_AUTHOR_NAME: 'devkit test', GIT_AUTHOR_EMAIL: 'test@devkit.invalid', GIT_COMMITTER_NAME: 'devkit test', GIT_COMMITTER_EMAIL: 'test@devkit.invalid',
   GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null',
@@ -201,6 +202,35 @@ test('suite-speed AC-1 files run at the same time up to --concurrency', async ()
   assert.equal(apart.code, 1, either(apart));
   const out = apart.stdout;
   assert.ok(out.indexOf(`start ${HOOKS}/b${TEST_EXT}`) > out.indexOf(`=== ${HOOKS}/a${TEST_EXT}: FAIL`), 'the second file starts only after the first has ended');
+});
+
+// Invariant: `DEVKIT_TEST_CONCURRENCY`, a whole number from 1, is a ceiling on the run's files at once: the smaller of it and `--concurrency`; any other value is ignored (helper-conductor D-25).
+// Layer: scripts/test-suite.mjs#parseArgs. Suite: test-suite.
+test('suite-capacity AC-22 DEVKIT_TEST_CONCURRENCY=1 with --concurrency=2 runs one file at a time and the suite line reads concurrency 1; 0, x and empty are ignored', async () => {
+  const marks = tmpFolder('devkit-suite-marks-');
+  const waiting = (me, other) => probe({
+    name: `suite-capacity probe ${me} meets ${other}`,
+    body: [
+      `writeFileSync(join(process.env.PROBE_MARKS, ${JSON.stringify(me)}), 'here');`,
+      'const deadline = Date.now() + Number(process.env.PROBE_WAIT_MS);',
+      `while (!existsSync(join(process.env.PROBE_MARKS, ${JSON.stringify(other)}))) {`,
+      `  if (Date.now() > deadline) assert.fail('the other file did not start');`,
+      '  await new Promise((resolve) => setTimeout(resolve, 25));',
+      '}',
+    ].join('\n'),
+  });
+  const files = { [`${HOOKS}/a${TEST_EXT}`]: waiting('a', 'b'), [`${HOOKS}/b${TEST_EXT}`]: waiting('b', 'a') };
+  const capped = await run(tree(files), ['--concurrency=2'], { env: { PROBE_MARKS: tmpFolder('devkit-suite-marks-'), PROBE_WAIT_MS: '1500', DEVKIT_TEST_CONCURRENCY: '1' } });
+  assert.equal(capped.code, 1, either(capped));
+  assert.ok(capped.stdout.indexOf(`start ${HOOKS}/b${TEST_EXT}`) > capped.stdout.indexOf(`=== ${HOOKS}/a${TEST_EXT}: FAIL`), 'the second file starts only after the first has ended');
+  assert.match(capped.stdout, /^suite: .*concurrency 1$/m);
+  for (const ignored of ['0', 'x', '', '1.5', '-1']) {
+    const free = await run(tree(files), ['--concurrency=2'], { env: { PROBE_MARKS: tmpFolder('devkit-suite-marks-'), PROBE_WAIT_MS: '20000', DEVKIT_TEST_CONCURRENCY: ignored } });
+    assert.equal(free.code, 0, `${JSON.stringify(ignored)} is ignored: ${either(free)}`);
+    assert.match(free.stdout, /^suite: .*concurrency 2$/m, ignored);
+  }
+  const above = await run(tree(files), ['--concurrency=2'], { env: { PROBE_MARKS: tmpFolder('devkit-suite-marks-'), PROBE_WAIT_MS: '20000', DEVKIT_TEST_CONCURRENCY: '9' } });
+  assert.match(above.stdout, /^suite: .*concurrency 2$/m, 'a ceiling above --concurrency lowers nothing');
 });
 
 test('suite-speed AC-1 a bad argument exits 2 and runs nothing', async () => {

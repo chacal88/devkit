@@ -2,11 +2,15 @@
 // git directory. Moved here from `change-loop.mjs`, where they now also carry `placed`, so that `change-loop.mjs` (the place of a change) and `roadmap-loop.mjs` (the run) read it alike;
 // `roadmap-loop.mjs` re-exports `readRun` and `runFilePath`.
 
-import { readFileSync, readdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join, dirname, basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { isChangeId, isRoadmapName, listRoadmaps, roadmapOfId, mainCheckout } from './guard.mjs';
+import { loadavg, cpus } from 'node:os';
+import { isChangeId, isRoadmapName, listRoadmaps, roadmapOfId, mainCheckout, commonDirOf, localRunFilePath, localRunFiles } from './guard.mjs';
 import { LoopUsageError, MODEL_VALUES } from './change-loop.mjs'; // used only when a function runs, so the import cycle is harmless
+
+// The common git directory, the run files and `conductedOf`-style reads of the clone live in guard.mjs (they read files only); this module re-exports them.
+export { commonDirOf, localRunFilePath, localRunFiles };
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -15,7 +19,46 @@ export const emptyRun = () => ({
   version: 1, session: null, places: 1, stopping: false, asking: null, inflight: {}, declared: {}, announced: {}, starting: [],
   held: false, holding: null, changeSessions: false, startedSessions: {}, placed: {}, turn: null, updatedAt: null,
   tickets: {}, occupied: {}, queued: {}, anyway: [], waits: {}, cron: false, check: null,
+  // The conductor's fields (helper-conductor D-2): the scheduled task, the end, the queue, the claims, the holds, the owner's lines and the train.
+  task: null, ended: null, queue: [], claims: {}, holds: {}, ownerWaits: {}, train: null,
+  // The machine's test caps the run recorded (D-25), and the pull request heads whose live documents' tests passed (D-25).
+  capacity: null, liveChecked: {},
 });
+
+// A claim is live while its heartbeat is younger than this (D-2); `DEVKIT_CLAIM_STALE_MS`, a whole number of milliseconds from 1000 up, replaces it, for the tests and
+// the real-run proof of a takeover; any other value is ignored.
+export const CLAIM_STALE_MS = 2 * 60 * 60 * 1000;
+export function claimStaleMs(env = process.env) {
+  const text = env.DEVKIT_CLAIM_STALE_MS;
+  return typeof text === 'string' && /^\d+$/.test(text) && Number(text) >= 1000 ? Number(text) : CLAIM_STALE_MS;
+}
+
+export const DEFAULT_LIMIT = 80;
+export const DEFAULT_GATES = 2;
+export const DEFAULT_CONCURRENCY = 4;
+
+const wholeIn = (value, min, max, fallback) => {
+  const text = String(value ?? '').trim();
+  if (!/^\d+$/.test(text)) return fallback;
+  const n = Number(text);
+  return n >= min && n <= max ? n : fallback;
+};
+
+// The test caps of the conducted run (D-25), read as `limitOf` reads its setting: a whole number in range, else the default, with no word to the owner (an unfilled
+// `${user_config…}` included). `gates` are the selective runs at once (1 to 16), `concurrency` the files at once of each run (1 to 64).
+export const gatesOf = (value) => wholeIn(value, 1, 16, DEFAULT_GATES);
+export const concurrencyOf = (value) => wholeIn(value, 1, 64, DEFAULT_CONCURRENCY);
+
+// The caps to apply: the run's `capacity`, or the defaults when it records none.
+export const capacityOf = (run) => run.capacity ?? { suites: 1, gates: DEFAULT_GATES, concurrency: DEFAULT_CONCURRENCY, at: null };
+
+// The limit of the load, in percent: a whole number from 1 to 1000; anything else (a `%`, a zero, a placeholder that was never substituted) is 80.
+export function limitOf(value) {
+  const text = String(value ?? '').trim();
+  if (!/^\d+$/.test(text)) return DEFAULT_LIMIT;
+  const n = Number(text);
+  return n >= 1 && n <= 1000 ? n : DEFAULT_LIMIT;
+}
 
 const TICKET_FORM = /^[0-9a-f]{16}$/;
 
@@ -40,8 +83,8 @@ export function runFiles(cwd) {
   return [...listed, ...named.map((name) => ({ name, file: runFilePath(cwd, name) }))];
 }
 
-const RECORD_FIELDS = ['tickets', 'startedSessions', 'occupied', 'queued', 'inflight', 'declared', 'placed', 'waits'];
-const records = (run, id) => run.starting.includes(id) || RECORD_FIELDS.some((field) => Object.hasOwn(run[field], id));
+const RECORD_FIELDS = ['tickets', 'startedSessions', 'occupied', 'queued', 'inflight', 'declared', 'placed', 'waits', 'claims', 'holds', 'ownerWaits'];
+const records = (run, id) => run.starting.includes(id) || run.queue.includes(id) || RECORD_FIELDS.some((field) => Object.hasOwn(run[field], id));
 
 // The run file of change `id`: the first run file, the default first, whose record names it; else the file of the run of the roadmap that holds its line; else the default's.
 export function runFileOfChange(cwd, id) {
@@ -80,6 +123,7 @@ export function readRun(file) {
     }
   }
   readUpfront(parsed, run);
+  readConductor(parsed, run);
   // The watch of the load: { pid, at } (D-7); the boolean of 0.18.0, or anything else, is no watch.
   if (isObject(parsed.holding) && Number.isInteger(parsed.holding.pid) && parsed.holding.pid > 0) {
     run.holding = { pid: parsed.holding.pid, at: typeof parsed.holding.at === 'string' ? parsed.holding.at : null };
@@ -106,7 +150,7 @@ function readUpfront(parsed, run) {
   if (isObject(parsed.waits)) {
     for (const [id, list] of Object.entries(parsed.waits)) {
       if (!isChangeId(id) || !Array.isArray(list)) continue;
-      const kept = list.filter((w) => isObject(w) && Number.isInteger(w.pid) && w.pid > 0 && (w.kind === 'github' || w.kind === 'session'))
+      const kept = list.filter((w) => isObject(w) && Number.isInteger(w.pid) && w.pid > 0 && (w.kind === 'github' || w.kind === 'session' || w.kind === 'watch'))
         .map((w) => ({ pid: w.pid, kind: w.kind, at: at(w.at), session: at(w.session) }));
       if (kept.length) run.waits[id] = kept;
     }
@@ -115,4 +159,203 @@ function readUpfront(parsed, run) {
   const c = parsed.check;
   if (isObject(c) && typeof c.id === 'string') run.check = { id: c.id, at: at(c.at) };
   else if (isObject(c) && c.refused === true) run.check = { refused: true, at: at(c.at) };
+}
+
+// ---------------------------------------------------------------- the conductor's fields (helper-conductor D-2)
+
+export const HOLD_KINDS = ['github', 'place', 'load', 'after', 'owner', 'blocked', 'delegated', 'archived', 'boarded', 'escalated', 'skipped', 'elsewhere'];
+
+const stringOrNull = (v) => (typeof v === 'string' ? v : null);
+
+function claimOf(v) {
+  return isObject(v) && typeof v.session === 'string' ? { session: v.session, at: stringOrNull(v.at), heartbeat: stringOrNull(v.heartbeat) } : null;
+}
+
+// task { id, cron, at }, ended { why, at, task }, queue [id], claims { <id>: { session, at, heartbeat } }, holds { <id>: { kind, at, recheckAt, params } },
+// ownerWaits { <id> | '@train' | '@run': the owner's line }, train { claim, hold }: an entry is kept only when it is whole and of the right type.
+function readConductor(parsed, run) {
+  if (isObject(parsed.task) && typeof parsed.task.id === 'string') run.task = { id: parsed.task.id, cron: stringOrNull(parsed.task.cron), at: stringOrNull(parsed.task.at) };
+  const e = parsed.ended;
+  if (isObject(e) && (e.why === 'done' || e.why === 'stopped') && typeof e.at === 'string' && typeof e.task === 'string') run.ended = { why: e.why, at: e.at, task: e.task };
+  if (Array.isArray(parsed.queue)) run.queue = parsed.queue.filter((id) => typeof id === 'string');
+  if (isObject(parsed.claims)) for (const [id, v] of Object.entries(parsed.claims)) { const c = claimOf(v); if (isChangeId(id) && c) run.claims[id] = c; }
+  if (isObject(parsed.holds)) {
+    for (const [id, v] of Object.entries(parsed.holds)) {
+      if (isChangeId(id) && isObject(v) && HOLD_KINDS.includes(v.kind)) run.holds[id] = { kind: v.kind, at: stringOrNull(v.at), recheckAt: stringOrNull(v.recheckAt), params: isObject(v.params) ? v.params : {} };
+    }
+  }
+  if (isObject(parsed.ownerWaits)) {
+    for (const [id, v] of Object.entries(parsed.ownerWaits)) if ((isChangeId(id) || id === '@train' || id === '@run') && isObject(v) && typeof v.gate === 'string') run.ownerWaits[id] = v;
+  }
+  if (isObject(parsed.train)) {
+    const h = parsed.train.hold;
+    const hold = isObject(h) && (h.kind === 'github' || h.kind === 'owner') ? { kind: h.kind, at: stringOrNull(h.at), recheckAt: stringOrNull(h.recheckAt) } : null;
+    run.train = { claim: claimOf(parsed.train.claim), hold };
+  }
+  const c = parsed.capacity;
+  if (isObject(c) && c.suites === 1 && Number.isInteger(c.gates) && c.gates >= 1 && c.gates <= 16 && Number.isInteger(c.concurrency) && c.concurrency >= 1 && c.concurrency <= 64) {
+    run.capacity = { suites: 1, gates: c.gates, concurrency: c.concurrency, at: stringOrNull(c.at) };
+  }
+  if (isObject(parsed.liveChecked)) {
+    for (const [id, v] of Object.entries(parsed.liveChecked)) if (isChangeId(id) && isObject(v) && typeof v.head === 'string' && /^[0-9a-f]{40}$/.test(v.head)) run.liveChecked[id] = { head: v.head, at: stringOrNull(v.at) };
+  }
+}
+
+// ---------------------------------------------------------------- the facts (D-3), read from files only
+
+const foldersIn = (dir) => { try { return readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name); } catch { return []; } };
+
+// The checkouts of the clone: the main checkout and each linked worktree whose folder still exists (the same list as `git worktree list --porcelain` minus the
+// prunable and the bare ones), read from the common directory.
+function checkoutsOf(root, common) {
+  const main = basename(common) === '.git' ? dirname(common) : root;
+  const found = [main];
+  for (const name of foldersIn(join(common, 'worktrees'))) {
+    try {
+      const folder = dirname(readFileSync(join(common, 'worktrees', name, 'gitdir'), 'utf8').trim());
+      if (existsSync(folder) && !found.includes(folder)) found.push(folder);
+    } catch { /* a worktree record with no gitdir file is no checkout */ }
+  }
+  return { main, checkouts: found };
+}
+
+// An escalated item (D-23) is answered when its request's answer file exists and `requirements.md` holds a `## Reopened` item naming it.
+function escalationAnswered(folders, request) {
+  if (typeof request !== 'string' || !/^[\w.-]+$/.test(request)) return false;
+  const answer = `requests/${request}.answer.md`;
+  return folders.some((folder) => {
+    if (!existsSync(join(folder, answer))) return false;
+    let section = false;
+    let text;
+    try { text = readFileSync(join(folder, 'requirements.md'), 'utf8'); } catch { return false; }
+    for (const line of text.split(/\r?\n/)) {
+      if (/^#{1,6}\s/.test(line)) section = /^##\s+Reopened\s*$/.test(line);
+      else if (section && /^\s*-\s/.test(line) && line.includes(answer)) return true;
+    }
+    return false;
+  });
+}
+
+// What D-3's rules need from the files, with `node:fs` only and no process: `{ archived, open, load, limit, heldPlaces, escalationsAnswered, train, trainOwnerWait,
+// boarded }`. `train` and `trainOwnerWait` are the default run file's (the train is the clone's); `boarded` is whether any run file of the clone that records a task
+// holds a `boarded` hold; `escalationsAnswered` holds the ids of the escalated holds of `run` that are answered (D-23).
+export function localFacts(root, run, env = process.env) {
+  const common = commonDirOf(root);
+  const { main, checkouts } = common === null ? { main: root, checkouts: [root] } : checkoutsOf(root, common);
+  const archived = new Set();
+  for (const name of foldersIn(join(main, 'openspec', 'changes', 'archive'))) {
+    const id = name.match(/^\d{4}-\d{2}-\d{2}-(.+)$/)?.[1];
+    if (id && isChangeId(id)) archived.add(id);
+  }
+  const open = new Set();
+  const folderOf = new Map();
+  for (const checkout of checkouts) {
+    for (const id of foldersIn(join(checkout, 'openspec', 'changes'))) {
+      if (id === 'archive' || !isChangeId(id)) continue;
+      open.add(id);
+      folderOf.set(id, [...(folderOf.get(id) ?? []), join(checkout, 'openspec', 'changes', id)]);
+    }
+  }
+  const cores = cpus().length;
+  const load = cores > 0 ? (loadavg()[0] / cores) * 100 : 0;
+  const heldPlaces = Object.keys(run.occupied ?? {}).filter((id) => open.has(id)).length;
+  const escalationsAnswered = new Set();
+  for (const [id, hold] of Object.entries(run.holds ?? {})) {
+    if (hold.kind === 'escalated' && escalationAnswered(folderOf.get(id) ?? [], hold.params?.request)) escalationsAnswered.add(id);
+  }
+  const listed = localRunFiles(root);
+  const standing = listed.length === 0 ? emptyRun() : readRun(listed[0].file);
+  const boarded = listed.some(({ file }) => { const r = readRun(file); return r.task !== null && Object.values(r.holds).some((h) => h.kind === 'boarded'); });
+  return { archived, open, load, limit: limitOf(env.CLAUDE_PLUGIN_OPTION_LOAD_LIMIT), heldPlaces, escalationsAnswered, train: standing.train, trainOwnerWait: '@train' in standing.ownerWaits, boarded };
+}
+
+// `run.occupied` pruned to the open ids, as the place rule needs it before `placeDecision` (D-3): an entry of a change no longer open holds no place.
+export function pruneOccupied(run, open) {
+  const ids = open instanceof Set ? open : new Set(open);
+  for (const id of Object.keys(run.occupied)) if (!ids.has(id)) delete run.occupied[id];
+  return run;
+}
+
+// ---------------------------------------------------------------- what is ready (D-3)
+
+const timeOf = (now) => (now instanceof Date ? now.getTime() : Number(now));
+
+export function liveClaim(claim, now = Date.now()) {
+  if (!claim) return false;
+  const beat = Date.parse(claim.heartbeat ?? '');
+  return Number.isFinite(beat) && timeOf(now) - beat < claimStaleMs();
+}
+
+// The check a hold's `recheckAt` makes: due at or before now, and a time that does not parse is due (the tick decides).
+function due(recheckAt, now) {
+  const at = Date.parse(recheckAt ?? '');
+  return !Number.isFinite(at) || at <= now;
+}
+
+function holdReady(id, hold, run, facts, now) {
+  switch (hold.kind) {
+    case 'delegated': return true;
+    case 'github': case 'after': case 'elsewhere': return due(hold.recheckAt, now);
+    case 'place': return facts.heldPlaces < run.places;
+    case 'load': return facts.load < facts.limit || run.anyway.includes(id);
+    case 'owner': return !(id in run.ownerWaits);
+    case 'escalated': return facts.escalationsAnswered?.has(id) === true;
+    default: return false; // blocked, boarded, archived, skipped
+  }
+}
+
+// Rule 4a: a boarded change of any run, no live train claim, and the train's hold null, or `github` and due, or `owner` with its line gone.
+function trainReady(facts, now) {
+  if (!facts.boarded) return false;
+  const train = facts.train ?? { claim: null, hold: null };
+  if (liveClaim(train.claim, now)) return false;
+  const hold = train.hold;
+  if (hold === null) return true;
+  if (hold.kind === 'github') return due(hold.recheckAt, now);
+  return hold.kind === 'owner' && facts.trainOwnerWait !== true;
+}
+
+// The queue items, in order, that a run could hand now (D-3 rule 5): not archived, no live claim, and a hold that is ready or none.
+export function readyIds(run, facts, now = Date.now()) {
+  const at = timeOf(now);
+  const out = [];
+  for (const id of run.queue.filter(isChangeId)) {
+    if (facts.archived.has(id) || liveClaim(run.claims[id], at)) continue;
+    const hold = run.holds[id];
+    if (!hold || holdReady(id, hold, run, facts, at)) out.push(id);
+  }
+  return out;
+}
+
+// The one rule the hook and the `tick` verb share, judged on one run file: `{ ready: <id> | '@train' | null, why }`, `why` one of `no-task`, `stopping-busy`,
+// `stopping`, `done`, `helpers-full`, `ready`, `train`, `nothing-ready`.
+export function tickReady(run, facts, now = Date.now()) {
+  const at = timeOf(now);
+  if (!run.task) return { ready: null, why: 'no-task' };
+  const live = Object.values(run.claims).filter((c) => liveClaim(c, at));
+  if (run.stopping) return { ready: null, why: live.length || liveClaim(facts.train?.claim, at) ? 'stopping-busy' : 'stopping' };
+  const queue = run.queue.filter(isChangeId);
+  const over = (id) => facts.archived.has(id) || run.holds[id]?.kind === 'archived' || run.holds[id]?.kind === 'skipped';
+  if (queue.every(over)) return { ready: null, why: 'done' };
+  if (live.length >= run.places) return { ready: null, why: 'helpers-full' };
+  if (trainReady(facts, at)) return { ready: '@train', why: 'train' };
+  const [first] = readyIds(run, facts, at);
+  return first === undefined ? { ready: null, why: 'nothing-ready' } : { ready: first, why: 'ready' };
+}
+
+// ---------------------------------------------------------------- the owner's lines and the end of a run (D-6, D-8)
+
+// One line for the owner (D-2): its gate, its questions, the request that holds them, the summary of an approval, when it was written, the sessions that showed it and when it was pushed.
+export const ownerLine = (gate, now, { questions = [], request = null, summary = null } = {}) => ({ gate, questions, request, summary, at: now, shown: [], pushedAt: null });
+
+// The end of a run (D-6 rule 3), in the run the caller holds under its lock: `ended`, `task` null, `stopping` cleared and, when `line` says so (no other run file
+// records the task), the `@run` line that tells the owner to delete the task in the app. Returns the id of the task that was left.
+export function endRun(run, why, now, { line }) {
+  const task = run.task?.id ?? null;
+  if (task === null) return null;
+  run.ended = { why, at: now, task };
+  run.task = null;
+  run.stopping = false;
+  if (line) run.ownerWaits['@run'] = ownerLine('task-left', now, { questions: [task] });
+  return task;
 }

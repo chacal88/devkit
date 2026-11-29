@@ -814,7 +814,8 @@ test('roadmap-loop run: U4 the same session keeps what is under way and changes 
   assert.ok(!events(again.stdout).some((l) => l.includes('Resumed a')), 'a was announced before: not again');
   const kept = stateOf(root);
   assert.deepEqual([kept.places, kept.stopping, kept.declared, kept.holding, Object.keys(kept.inflight)], [3, false, {}, WATCH, ['a']]);
-  assert.deepEqual(jsonOf(again.stdout).actions.map((x) => [x.change, x.kind]), [['b', 'start'], ['c', 'start']], 'a stays in flight; the cleared declared change is handed again');
+  assert.deepEqual(jsonOf(again.stdout).actions.map((x) => x.kind), ['install-task'], 'a run decides nothing (helper-conductor D-5): it asks for the project\'s one scheduled task');
+  assert.deepEqual(jsonOf(doNext(root, ['--turn', 'typed']).stdout).actions.map((x) => [x.change, x.kind]), [['b', 'start'], ['c', 'start']], 'a stays in flight; the cleared declared change is handed again by the decision core');
   assert.ok(!events(doRun(root, '3').stdout).some((l) => l.includes('changes at once')), 'the same number says nothing');
   assert.deepEqual([stateOf(root).tickets, stateOf(root).occupied, stateOf(root).queued, stateOf(root).waits, stateOf(root).check], [under.tickets, under.occupied, under.queued, under.waits, check], 'the same session keeps them all');
 
@@ -1695,12 +1696,15 @@ test('fresh-base-check 14: status, status --json and the stop lock never fetch',
   assert.equal(git(t.main, 'rev-parse', 'origin/main'), stale);
 });
 
-test('fresh-base-check 15: roadmap run fetches the base once', () => {
+// helper-conductor D-5: a typed `run` records the run and decides nothing, so it fetches nothing; the one command call that decides, `next`, fetches the base once.
+test('fresh-base-check 15: roadmap next fetches the base once', () => {
   const { t } = staleRoadmap();
   const shim = gitShim();
-  const r = doRun(t.main, '', { env: shim.env(cleanEnv) });
+  const r = doNext(t.main, [], { env: shim.env(cleanEnv) });
   assert.notEqual(r.code, 3, r.stderr);
   assert.equal(shim.fetches().length, 1);
+  assert.equal(doRun(t.main, '', { env: shim.env(cleanEnv) }).code, 0);
+  assert.equal(shim.fetches().length, 1, 'a typed run fetches nothing');
 });
 
 test('fresh-base-check 18: a remote that cannot be reached leaves every change decided from the local copy, and the failure is read once', () => {

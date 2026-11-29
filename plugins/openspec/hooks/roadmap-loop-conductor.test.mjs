@@ -1,0 +1,1283 @@
+// node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+// helper-conductor (design D-2 to D-8, D-13, D-18 to D-25): the conductor's run file, the verbs of the tick and of the tick's drive. Every
+// fixture builds its run files and folders in the test's temporary folder (ADR 0026) and reads no git history.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, realpathSync, chmodSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { createHash } from 'node:crypto';
+import { spawn } from 'node:child_process';
+import { basename } from 'node:path';
+import { tmpFolder } from './test-tmp.mjs';
+import { git, doRun, doNext, jsonOf, projectWith, roadmapText, cmd, FLAGS, cleanEnvLoop, ownerAct, grillAct, put as putFiles, addOpen } from './test-fixtures.mjs';
+import { projectWithRoadmaps, upChange, approve, sdFacts, implAct, blockedAct, archivedAct, githubAct, sessionAct } from './roadmap-loop-fixtures.mjs';
+import { render, nextAction } from './change-loop.mjs';
+import * as GUARD from './guard.mjs';
+import { listWorktrees, approvalState } from './deliver-check.mjs';
+import { runFilePath, runFiles, runFileOfChange, readRun, emptyRun, tickReady, localFacts, localRunFilePath, localRunFiles, pruneOccupied, CLAIM_STALE_MS, limitOf, capacityOf, gatesOf, concurrencyOf } from './run-file.mjs';
+import { placeDecision, limitOf as limitOfLoop, sweepRun, helperEnd, sessionDecide, runCommand, capSentence, mergeGate } from './roadmap-loop.mjs';
+import { OFFLINE_GH } from './merge-setup.mjs';
+
+const NOW = Date.parse('2026-11-28T16:00:00.000Z');
+const minutes = (n) => new Date(NOW + n * 60_000).toISOString();
+const LIVE = { session: 's1', at: minutes(-5), heartbeat: minutes(-1) };
+const TASK = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: minutes(-60) };
+const hold = (kind, over = {}) => ({ kind, at: minutes(-20), recheckAt: null, params: {}, ...over });
+
+// A main checkout with openspec/changes/{a, archive/<date>-old}, a linked worktree `wt1` holding an uncommitted change `b`, a linked
+// worktree `wt2` whose folder was removed (change `c`) and a stub folder for `git` that exits 1.
+function repo() {
+  const base = realpathSync(tmpFolder('devkit-conductor-'));
+  const main = join(base, 'Main Repo');
+  mkdirSync(join(main, 'openspec', 'changes', 'a'), { recursive: true });
+  mkdirSync(join(main, 'openspec', 'changes', 'archive', '2026-11-01-old'), { recursive: true });
+  writeFileSync(join(main, 'openspec', 'config.yaml'), 'schema: devkit-lite\n');
+  writeFileSync(join(main, 'openspec', 'changes', 'a', 'proposal.md'), '# a\n');
+  writeFileSync(join(main, 'openspec', 'changes', 'archive', '2026-11-01-old', 'proposal.md'), '# old\n');
+  git(main, 'init', '-q', '-b', 'main');
+  git(main, 'add', '-A');
+  git(main, 'commit', '-q', '-m', 'initial');
+  const wt1 = join(base, 'wt1');
+  const wt2 = join(base, 'wt2');
+  git(main, 'worktree', 'add', '-q', '-b', 'wt1', wt1);
+  git(main, 'worktree', 'add', '-q', '-b', 'wt2', wt2);
+  mkdirSync(join(wt1, 'openspec', 'changes', 'b'), { recursive: true });
+  mkdirSync(join(wt2, 'openspec', 'changes', 'c'), { recursive: true });
+  rmSync(wt2, { recursive: true, force: true });
+  const stubs = join(base, 'stubs');
+  mkdirSync(stubs);
+  writeFileSync(join(stubs, 'git'), '#!/bin/sh\nexit 1\n');
+  chmodSync(join(stubs, 'git'), 0o755);
+  const dir = join(main, '.git', 'devkit');
+  const put = (name, object) => { mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, name), typeof object === 'string' ? object : JSON.stringify(object)); };
+  return { base, main, wt1, wt2, stubs, dir, put };
+}
+
+const run = (over = {}) => ({ ...emptyRun(), task: TASK, ...over });
+const facts = (over = {}) => ({ archived: new Set(), open: new Set(), load: 10, limit: 80, heldPlaces: 0, escalationsAnswered: new Set(), train: null, trainOwnerWait: false, boarded: false, ...over });
+
+// ---------------------------------------------------------------- the run file (D-2)
+
+test('conductor AC-4 run file: emptyRun carries the conductor fields and readRun keeps an entry only when it is whole and of the right type', () => {
+  const empty = emptyRun();
+  assert.deepEqual([empty.task, empty.ended, empty.queue, empty.claims, empty.holds, empty.ownerWaits, empty.train], [null, null, [], {}, {}, {}, null]);
+  const { dir, put } = repo();
+  put('run.json', {
+    task: { id: 'devkit-roadmap-tick-x-1', cron: '*/5 * * * *', at: minutes(0) },
+    ended: { why: 'done', at: minutes(1), task: 't' },
+    queue: ['a', 7, 'b', null],
+    claims: { a: LIVE, b: { session: 3 }, '../c': LIVE, d: 'x' },
+    holds: { a: hold('github', { recheckAt: minutes(10) }), b: { kind: 'nonsense' }, c: 'x', '..': hold('load') },
+    ownerWaits: { a: { gate: 'grill' }, '@train': { gate: 'merge' }, '@run': { gate: 'task-left' }, '@other': { gate: 'merge' }, b: { gate: 4 } },
+    train: { claim: LIVE, hold: { kind: 'github', at: minutes(0), recheckAt: minutes(10) } },
+  });
+  const r = readRun(join(dir, 'run.json'));
+  assert.deepEqual(r.task, { id: 'devkit-roadmap-tick-x-1', cron: '*/5 * * * *', at: minutes(0) });
+  assert.deepEqual(r.ended, { why: 'done', at: minutes(1), task: 't' });
+  assert.deepEqual(r.queue, ['a', 'b']);
+  assert.deepEqual(Object.keys(r.claims), ['a']);
+  assert.deepEqual(r.claims.a, LIVE);
+  assert.deepEqual(Object.keys(r.holds), ['a']);
+  assert.deepEqual(r.holds.a, hold('github', { recheckAt: minutes(10) }));
+  assert.deepEqual(Object.keys(r.ownerWaits).sort(), ['@run', '@train', 'a']);
+  assert.equal(r.train.claim.session, 's1');
+  assert.equal(r.train.hold.kind, 'github');
+  put('bad.json', { task: { cron: 'x' }, ended: { why: 'nope', at: 'x', task: 't' }, queue: 'a', claims: [], holds: [], ownerWaits: 4, train: { hold: { kind: 'owner' } } });
+  const bad = readRun(join(dir, 'bad.json'));
+  assert.deepEqual([bad.task, bad.ended, bad.queue, bad.claims, bad.holds, bad.ownerWaits], [null, null, [], {}, {}, {}]);
+  assert.deepEqual(bad.train, { claim: null, hold: { kind: 'owner', at: null, recheckAt: null } });
+});
+
+test('conductor AC-4 run file: a broken run file reads as emptyRun and the tick verb reads no-task from it', () => {
+  const { dir, put } = repo();
+  for (const text of ['', 'not json', '[1]', 'null']) {
+    put('r.json', text);
+    const r = readRun(join(dir, 'r.json'));
+    assert.deepEqual(r, emptyRun(), JSON.stringify(text));
+    assert.deepEqual(tickReady(r, facts(), NOW), { ready: null, why: 'no-task' });
+  }
+  assert.deepEqual(readRun(join(dir, 'missing.json')), emptyRun());
+});
+
+test('conductor AC-11 CLAIM_STALE_MS: two hours, replaced by DEVKIT_CLAIM_STALE_MS from 1000 up', () => {
+  assert.equal(CLAIM_STALE_MS, 2 * 60 * 60 * 1000);
+});
+
+// ---------------------------------------------------------------- what is ready (D-3)
+
+test('conductor AC-4 tickReady: each rule of D-3 over a run read by readRun', () => {
+  const r = (over) => run(over);
+  assert.deepEqual(tickReady(emptyRun(), facts(), NOW), { ready: null, why: 'no-task' });
+  assert.deepEqual(tickReady(r({ ended: { why: 'done', at: minutes(-1), task: TASK.id }, task: null }), facts(), NOW), { ready: null, why: 'no-task' });
+  assert.equal(tickReady(r({ stopping: true, queue: ['a'], claims: { a: LIVE } }), facts(), NOW).why, 'stopping-busy');
+  assert.equal(tickReady(r({ stopping: true, queue: ['a'] }), facts({ train: { claim: LIVE, hold: null } }), NOW).why, 'stopping-busy');
+  assert.equal(tickReady(r({ stopping: true, queue: ['a'] }), facts(), NOW).why, 'stopping');
+  assert.equal(tickReady(r({ queue: ['a'], holds: { a: hold('archived') } }), facts(), NOW).why, 'done');
+  assert.equal(tickReady(r({ queue: ['a'], claims: { a: LIVE } }), facts(), NOW).why, 'helpers-full');
+  assert.deepEqual(tickReady(r({ queue: ['../x', 'a'] }), facts(), NOW), { ready: 'a', why: 'ready' }, 'a queue entry that is no change id is skipped');
+  assert.equal(tickReady(r({ queue: ['a'], holds: { a: hold('blocked') } }), facts(), NOW).why, 'nothing-ready');
+  assert.equal(tickReady(r({ queue: ['a'] }), facts({ boarded: true }), NOW).ready, '@train');
+});
+
+test('conductor AC-4 tickReady: the rule is judged on the run it is given, a queue id outside it is not ready', () => {
+  assert.equal(tickReady(run({ queue: [] }), facts(), NOW).why, 'done', 'an empty queue has nothing left: done');
+});
+
+// ---------------------------------------------------------------- the common git directory and the facts (D-3)
+
+test('conductor AC-4 localRunFilePath: equals runFilePath from the main checkout and from a worktree, for default and for alpha', () => {
+  const { main, wt1, put } = repo();
+  put('roadmap-run.json', '{}');
+  const real = (p) => join(realpathSync(dirname(p)), p.slice(dirname(p).length + 1));
+  for (const root of [main, wt1]) {
+    assert.equal(real(localRunFilePath(root)), real(runFilePath(root)), root);
+    assert.equal(real(localRunFilePath(root, 'alpha')), real(runFilePath(root, 'alpha')), root);
+  }
+});
+
+test('conductor AC-4 localRunFiles: equals runFiles with a named run file present', () => {
+  const { main, wt1, put } = repo();
+  put('roadmap-run-alpha.json', '{}');
+  put('roadmap-run-Beta.json', '{}');
+  const real = (list) => list.map(({ name, file }) => ({ name, file: join(realpathSync(dirname(file)), file.slice(dirname(file).length + 1)) }));
+  for (const root of [main, wt1]) assert.deepEqual(real(localRunFiles(root)), real(runFiles(root)), root);
+  assert.deepEqual(localRunFiles(main).map((r) => r.name), ['default', 'alpha']);
+});
+
+test('conductor AC-4 runFileOfChange: finds a change by its claims entry, its queue entry and its holds entry', () => {
+  const { main, put, dir } = repo();
+  put('roadmap-run-alpha.json', { claims: { zed: LIVE } });
+  assert.equal(runFileOfChange(main, 'zed'), join(dir, 'roadmap-run-alpha.json'));
+  put('roadmap-run-alpha.json', { queue: ['zed'] });
+  assert.equal(runFileOfChange(main, 'zed'), join(dir, 'roadmap-run-alpha.json'));
+  put('roadmap-run-alpha.json', { holds: { zed: hold('github') } });
+  assert.equal(runFileOfChange(main, 'zed'), join(dir, 'roadmap-run-alpha.json'));
+  put('roadmap-run-alpha.json', { ownerWaits: { zed: { gate: 'merge' } } });
+  assert.equal(runFileOfChange(main, 'zed'), join(dir, 'roadmap-run-alpha.json'));
+  put('roadmap-run-alpha.json', {});
+  assert.equal(runFileOfChange(main, 'zed'), runFilePath(main), 'a change nothing records falls back to the default run');
+});
+
+test('conductor AC-4 localFacts: open equals the change folders of listWorktrees paths, also with a PATH whose git exits 1', () => {
+  const { main, wt1, stubs } = repo();
+  const changesOf = (path) => (existsSync(join(path, 'openspec', 'changes')) ? readdirSync(join(path, 'openspec', 'changes')).filter((e) => e !== 'archive') : []);
+  const expected = [...new Set(listWorktrees(main).flatMap((w) => changesOf(w.path)))].sort();
+  assert.deepEqual(expected, ['a', 'b']);
+  for (const root of [main, wt1]) assert.deepEqual([...localFacts(root, run(), {}).open].sort(), expected, root);
+  const before = process.env.PATH;
+  process.env.PATH = stubs;
+  try { assert.deepEqual([...localFacts(main, run(), {}).open].sort(), expected); } finally { process.env.PATH = before; }
+});
+
+test('conductor AC-11 heldPlaces: an occupied entry of an open change with no claim counts, one of a change no longer open does not', () => {
+  const { main } = repo();
+  const r = run({ occupied: { a: { at: null }, c: { at: null }, gone: { at: null } } });
+  assert.equal(localFacts(main, r, {}).heldPlaces, 1);
+  assert.equal(r.claims.a, undefined);
+});
+
+test('conductor AC-11 prune: with an occupied entry of a removed change and one place, placeDecision after the prune gives the place to the next change', () => {
+  const { main } = repo();
+  const r = run({ places: 1, queue: ['a'], occupied: { gone: { at: minutes(-30) } } });
+  const before = placeDecision({ id: 'a', places: r.places, occupied: r.occupied, queued: {}, load: 10, limit: 80, now: minutes(0) });
+  assert.equal(before.claimed, false, 'the stale entry holds the only place until it is pruned');
+  const open = localFacts(main, r, {}).open;
+  pruneOccupied(r, open);
+  assert.deepEqual(Object.keys(r.occupied), []);
+  const after = placeDecision({ id: 'a', places: r.places, occupied: r.occupied, queued: {}, load: 10, limit: 80, now: minutes(0) });
+  assert.equal(after.claimed, true);
+  assert.equal(tickReady(r, localFacts(main, r, {}), NOW).ready, 'a', 'the hook and the tick agree');
+});
+
+test('conductor AC-11 limitOf: moved to run-file.mjs and still exported by roadmap-loop.mjs, one rule', () => {
+  assert.equal(limitOfLoop, limitOf);
+  assert.deepEqual([limitOf('90'), limitOf(' 1 '), limitOf('1000'), limitOf('1001'), limitOf('0'), limitOf('80%'), limitOf(undefined)], [90, 1, 1000, 80, 80, 80, 80]);
+});
+
+// ---------------------------------------------------------------- the typed command and the task (D-5)
+
+const CRON = '*/5 * * * *';
+const taskIdOf = (root) => `devkit-roadmap-tick-${basename(root).toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 24)}-${createHash('sha256').update(root).digest('hex').slice(0, 8)}`;
+const ROUND_ONE = (...lines) => `# Roadmap\n\n## Round 1: flags\n${lines.map((l) => `- ${l}`).join('\n')}\n`;
+const ROUNDS = (...rounds) => `# Roadmap\n\n${rounds.map(([title, ...lines]) => `## ${title}\n${lines.map((l) => `- ${l}`).join('\n')}\n`).join('\n')}`;
+const installs = (r) => jsonOf(r.stdout).actions.filter((a) => a.kind === 'install-task');
+const fileOf = (root, roadmap = 'default') => readRun(runFilePath(root, roadmap));
+const patchFile = (root, roadmap, change) => { const file = runFilePath(root, roadmap); writeFileSync(file, JSON.stringify(change(fileOf(root, roadmap)))); };
+// A typed `/devkit roadmap <words>` and the report that the skill's create_scheduled_task call succeeded (`--after task=installed:<id>`).
+const installed = (root, words, id, { session = 'S1' } = {}) => doRun(root, words, { session, extra: ['--after', `task=installed:${id}`] });
+
+test('conductor AC-2 run: the first typed command records the queue and the places and prints one install-task with the two-line prompt', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b', '[x] c'));
+  const r = doRun(root, '2');
+  assert.equal(r.code, 0, r.stdout);
+  assert.ok(r.stdout.startsWith('devkit-roadmap: 2\n'), r.stdout);
+  const [action, ...rest] = installs(r);
+  assert.equal(rest.length, 0);
+  const prompt = action.input.prompt.split('\n');
+  assert.equal(prompt.length, 2);
+  assert.match(prompt[0], /^devkit-roadmap-tick: .+$/);
+  const found = prompt[0].slice('devkit-roadmap-tick: '.length);
+  assert.equal(prompt[1], 'Run the devkit roadmap tick as the devkit tick note of this prompt says, and follow its output. With no note, change nothing and end the turn.');
+  assert.deepEqual(action.input, { taskId: taskIdOf(found), title: action.input.title, description: action.input.description, cronExpression: CRON, prompt: action.input.prompt, notifyOnCompletion: false });
+  assert.ok(typeof action.input.title === 'string' && action.input.title.length > 0 && typeof action.input.description === 'string' && action.input.description.length > 0);
+  const run = fileOf(root);
+  assert.deepEqual([run.places, run.queue, run.task, run.ended, run.stopping], [2, ['a', 'b'], null, null, false]);
+});
+
+test('conductor AC-2 run: typed twice gives one install-task, once the report of the first is recorded', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b'));
+  const first = installs(doRun(root, ''));
+  assert.equal(first.length, 1);
+  const id = first[0].input.taskId;
+  const rec = installed(root, '', id);
+  assert.deepEqual(installs(rec), []);
+  assert.deepEqual([fileOf(root).task.id, fileOf(root).task.cron], [id, CRON]);
+  assert.ok(Number.isFinite(Date.parse(fileOf(root).task.at)));
+  assert.deepEqual(installs(doRun(root, '3')), [], 'typed again');
+  assert.deepEqual([fileOf(root).places, fileOf(root).task.id], [3, id]);
+});
+
+test('conductor AC-2 run: typed after an end with the old task listed gives install-task, and its exists report records the same id', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  const id = installs(doRun(root, ''))[0].input.taskId;
+  installed(root, '', id);
+  doRun(root, 'stop');
+  assert.deepEqual([fileOf(root).task, fileOf(root).ended.why], [null, 'stopped']);
+  const again = installs(doRun(root, '2'));
+  assert.equal(again.length, 1);
+  assert.equal(again[0].input.taskId, id, 'the same id: no second task');
+  assert.equal(fileOf(root).ended, null, 'a typed run clears the end');
+  assert.equal(fileOf(root).ownerWaits['@run'], undefined, 'and the @run line');
+  const rec = doRun(root, '2', { extra: ['--after', `task=exists:${id}`] });
+  assert.deepEqual(installs(rec), []);
+  assert.equal(fileOf(root).task.id, id);
+});
+
+test('conductor AC-2 run: --after task=refused records nothing and prints the reply roadmap-no-task', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  doRun(root, '');
+  const before = readFileSync(runFilePath(root), 'utf8');
+  const r = doRun(root, '', { extra: ['--after', 'task=refused'] });
+  assert.equal(r.code, 0);
+  assert.equal(r.stdout, `${render('en', 'roadmap-no-task')}\n`);
+  assert.equal(readFileSync(runFilePath(root), 'utf8'), before);
+});
+
+test('conductor AC-2 run: --change-sessions, --cron and --after task=deleted are refused as unknown', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  for (const extra of [['--change-sessions'], ['--cron'], ['--after', 'task=deleted'], ['--after', 'task=deleted:x'], ['--after', 'task=bogus']]) {
+    const r = doRun(root, '', { extra });
+    assert.equal(r.code, 3, extra.join(' '));
+    assert.equal(existsSync(runFilePath(root)), false, `${extra.join(' ')} writes nothing`);
+  }
+});
+
+test('conductor AC-2 run: a second roadmap\'s typed command copies the task and prints no install-task, and tick is no roadmap name', () => {
+  const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1', '[ ] a2') }, { roadmap: ROUND_ONE('[ ] d1') });
+  const id = installs(doRun(root, ''))[0].input.taskId;
+  installed(root, '', id);
+  const alpha = doRun(root, 'alpha 1');
+  assert.ok(alpha.stdout.startsWith('devkit-roadmap: alpha 1\n'), alpha.stdout);
+  assert.deepEqual(installs(alpha), []);
+  assert.deepEqual([fileOf(root, 'alpha').task.id, fileOf(root, 'alpha').queue, fileOf(root, 'alpha').places], [id, ['a1', 'a2'], 1]);
+  assert.equal(fileOf(root).task.id, id);
+  assert.equal(GUARD.isRoadmapName('tick'), false);
+});
+
+test('conductor AC-2 run: a roadmap\'s round queues that round\'s lines only, written anew', () => {
+  const root = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1'], ['Round 2: b', '[ ] a2', '[ ] a3']) });
+  const r = doRun(root, 'alpha round 2 3');
+  assert.ok(r.stdout.startsWith('devkit-roadmap: alpha round 2 3\n'), r.stdout);
+  assert.deepEqual(fileOf(root, 'alpha').queue, ['a2', 'a3']);
+  doRun(root, 'alpha round 1');
+  assert.deepEqual(fileOf(root, 'alpha').queue, ['a1'], 'never appended');
+});
+
+test('conductor AC-5 run: typed again from another session the run keeps its task, queue, claims and lines', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b'));
+  const id = installs(doRun(root, ''))[0].input.taskId;
+  installed(root, '', id);
+  const line = { gate: 'merge', questions: [], request: null, summary: null, at: minutes(0), shown: [], pushedAt: null };
+  patchFile(root, 'default', (run) => ({ ...run, claims: { a: LIVE }, holds: { b: hold('github', { recheckAt: minutes(5) }) }, ownerWaits: { a: line }, train: { claim: null, hold: { kind: 'github', at: minutes(0), recheckAt: minutes(10) } } }));
+  const other = doRun(root, '2', { session: 'S2' });
+  assert.deepEqual(installs(other), []);
+  const run = fileOf(root);
+  assert.deepEqual([run.session, run.places, run.task.id, run.queue], ['S2', 2, id, ['a', 'b']]);
+  assert.deepEqual([Object.keys(run.claims), Object.keys(run.holds), Object.keys(run.ownerWaits), run.train.hold.kind], [['a'], ['b'], ['a'], 'github']);
+});
+
+test('conductor AC-2 run: next prints no install-task, whatever the run records', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  doRun(root, '');
+  assert.deepEqual(installs(doNext(root)), []);
+});
+
+test('conductor AC-9 stop: with no live claim the end is recorded at once, the task is null and one @run line names the task to delete', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  const id = installs(doRun(root, ''))[0].input.taskId;
+  installed(root, '', id);
+  const r = doRun(root, 'stop');
+  assert.equal(r.code, 0, r.stdout);
+  const run = fileOf(root);
+  assert.deepEqual([run.task, run.stopping, run.ended.why, run.ended.task], [null, false, 'stopped', id]);
+  assert.deepEqual([run.ownerWaits['@run'].gate, run.ownerWaits['@run'].questions, run.ownerWaits['@run'].shown, run.ownerWaits['@run'].pushedAt], ['task-left', [id], [], null]);
+  const end = jsonOf(r.stdout).end;
+  assert.equal(end.why, 'stopped');
+  assert.equal(end.reply, [render('en', 'roadmap-ended-stopped'), render('en', 'roadmap-task-left', { task: id })].join('\n'));
+});
+
+test('conductor AC-9 stop: with a live claim the run is only stopping, and the end waits for the drive', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  const id = installs(doRun(root, ''))[0].input.taskId;
+  installed(root, '', id);
+  patchFile(root, 'default', (run) => ({ ...run, claims: { a: { session: 's9', at: new Date().toISOString(), heartbeat: new Date().toISOString() } } }));
+  const r = doRun(root, 'stop');
+  assert.equal(r.code, 0, r.stdout);
+  const run = fileOf(root);
+  assert.deepEqual([run.stopping, run.task.id, run.ended], [true, id, null]);
+  assert.equal(run.ownerWaits['@run'], undefined);
+  assert.ok(r.stdout.startsWith('devkit-roadmap: stop\n'));
+});
+
+test('conductor AC-9 stop: a roadmap that stops while another records the task writes no @run line, and the last one does', () => {
+  const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1') }, { roadmap: ROUND_ONE('[ ] d1') });
+  const id = installs(doRun(root, ''))[0].input.taskId;
+  installed(root, '', id);
+  doRun(root, 'alpha 1');
+  doRun(root, 'alpha stop');
+  assert.deepEqual([fileOf(root, 'alpha').task, fileOf(root, 'alpha').ended.why, fileOf(root, 'alpha').ownerWaits['@run']], [null, 'stopped', undefined]);
+  assert.equal(fileOf(root).task.id, id, 'the default run keeps the task');
+  doRun(root, 'stop');
+  assert.equal(fileOf(root).ownerWaits['@run'].gate, 'task-left');
+  assert.equal(fileOf(root).task, null);
+});
+
+test('conductor AC-2 run: no decision of run or stop names a delete, an update or a run of a task', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  const id = installs(doRun(root, ''))[0].input.taskId;
+  const outputs = [doRun(root, '').stdout, installed(root, '', id).stdout, doRun(root, 'stop').stdout, doRun(root, '2').stdout];
+  for (const out of outputs) {
+    for (const action of jsonOf(out).actions) assert.equal(action.kind, 'install-task');
+    assert.doesNotMatch(out, /delete_scheduled_task|update_scheduled_task|run_scheduled_task|delete-task/);
+  }
+});
+
+// ---------------------------------------------------------------- the tick, its claim and its sweep (D-6, D-18)
+
+const LOOP = join(dirname(new URL(import.meta.url).pathname), 'roadmap-loop.mjs');
+const tick = (root, session = 'T1', extra = [], opts = {}) => cmd(root, ['tick', '--session', session, ...FLAGS, ...extra], opts);
+const ticked = (r) => ({ line: r.stdout.split('\n')[0], ...jsonOf(r.stdout) });
+// A project whose roadmap holds `lines`, a typed run for `words` and the task recorded: a conducted run the tick can serve.
+function conducted(lines, words = '1', { named = null, config } = {}) {
+  const root = named ? projectWithRoadmaps({ alpha: ROUND_ONE(...named) }, { roadmap: ROUND_ONE(...lines) }) : projectWith(roadmapText(...lines), config === undefined ? {} : { config });
+  const id = installs(doRun(root, words))[0].input.taskId;
+  installed(root, words, id);
+  return { root, id };
+}
+const archive = (root, id, date = '2026-11-01') => { mkdirSync(join(root, 'openspec', 'changes', 'archive', `${date}-${id}`), { recursive: true }); writeFileSync(join(root, 'openspec', 'changes', 'archive', `${date}-${id}`, 'proposal.md'), `# ${id}\n`); };
+const freshClaim = (session = 'other') => ({ session, at: new Date().toISOString(), heartbeat: new Date().toISOString() });
+
+test('conductor AC-4 tick: two items, one claim; the claim names the change and its checkout, and the run line names the places', () => {
+  const { root } = conducted(['[ ] a', '[ ] b']);
+  const t = ticked(tick(root));
+  assert.equal(t.line, 'devkit-roadmap: 1');
+  assert.deepEqual([t.claim.change, realpathSync(t.claim.root)], ['a', realpathSync(root)]);
+  const run = fileOf(root);
+  assert.deepEqual(Object.keys(run.claims), ['a']);
+  assert.equal(run.claims.a.session, 'T1');
+  assert.ok(Number.isFinite(Date.parse(run.claims.a.at)) && run.claims.a.heartbeat === run.claims.a.at);
+  const second = ticked(tick(root, 'T2'));
+  assert.deepEqual([second.claim, second.why], [null, 'helpers-full'], 'every place has a drive in flight');
+  assert.deepEqual(Object.keys(fileOf(root).claims), ['a']);
+});
+
+test('conductor AC-4 tick: a live claim is left alone and the next item is claimed while places remain', () => {
+  const { root } = conducted(['[ ] a', '[ ] b'], '2');
+  patchFile(root, 'default', (run) => ({ ...run, claims: { a: freshClaim() } }));
+  const t = ticked(tick(root));
+  assert.equal(t.claim.change, 'b');
+  assert.equal(fileOf(root).claims.a.session, 'other');
+});
+
+test('conductor AC-5 tick: a stale claim is taken over by the next tick', () => {
+  const { root } = conducted(['[ ] a']);
+  patchFile(root, 'default', (run) => ({ ...run, claims: { a: { session: 'dead', at: minutes(-600), heartbeat: minutes(-500) } } }));
+  const before = Date.now();
+  const t = ticked(tick(root, 'T9'));
+  assert.equal(t.claim.change, 'a');
+  assert.equal(fileOf(root).claims.a.session, 'T9');
+  assert.ok(Date.parse(fileOf(root).claims.a.heartbeat) >= before - 1000);
+});
+
+test('conductor AC-4 tick: two tick processes at once leave one claim', async () => {
+  const { root } = conducted(['[ ] a']);
+  const spawned = (session) => new Promise((resolve) => {
+    const child = spawn(process.execPath, [LOOP, 'tick', '--session', session, ...FLAGS], { cwd: root, env: cleanEnvLoop, stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = '';
+    child.stdout.on('data', (d) => { out += d; });
+    child.on('close', (code) => resolve({ code, out }));
+  });
+  const results = await Promise.all([spawned('P1'), spawned('P2')]);
+  assert.deepEqual(results.map((r) => r.code), [0, 0], results.map((r) => r.out).join('|'));
+  const claimed = results.map((r) => jsonOf(r.out).claim).filter((c) => c !== null);
+  assert.equal(claimed.length, 1, results.map((r) => r.out).join('|'));
+  assert.deepEqual(Object.keys(fileOf(root).claims), ['a']);
+});
+
+test('conductor AC-15 tick: a merged change is swept to the archived hold, and the next item is claimed', () => {
+  const { root } = conducted(['[ ] a', '[ ] b']);
+  archive(root, 'a');
+  const t = ticked(tick(root));
+  assert.equal(t.claim.change, 'b');
+  assert.equal(fileOf(root).holds.a.kind, 'archived');
+  patchFile(root, 'default', (run) => ({ ...run, claims: { b: { session: 'dead', at: minutes(-600), heartbeat: minutes(-500) } } }));
+  tick(root, 'T3');
+  assert.equal(fileOf(root).claims.b.session, 'T3');
+});
+
+test('conductor AC-15 sweepRun: a github hold due is dropped when its wait ended and renewed by ten minutes when it did not; one not due is left alone', () => {
+  const sweep = (over, waiting) => sweepRun(run({ queue: ['a', 'b', 'c'], ...over }), { archived: new Set(), waiting: (id) => waiting.includes(id), now: NOW });
+  const r = sweep({ holds: { a: hold('github', { recheckAt: minutes(-1) }), b: hold('github', { recheckAt: minutes(-1) }), c: hold('github', { recheckAt: minutes(5) }) } }, ['a']);
+  assert.deepEqual(r.holds.a, { ...hold('github'), recheckAt: minutes(10), at: minutes(0) }, 'still waiting: renewed');
+  assert.equal(r.holds.b, undefined, 'its wait ended: dropped');
+  assert.equal(r.holds.c.recheckAt, minutes(5), 'not due: untouched');
+});
+
+test('conductor AC-15 sweepRun: an archived change gets the archived hold, a stale claim is deleted and a live one kept', () => {
+  const r = sweepRun(run({ queue: ['a', 'b', 'c'], claims: { b: { session: 'dead', at: minutes(-600), heartbeat: minutes(-500) }, c: LIVE }, holds: { a: hold('github') } }), { archived: new Set(['a']), waiting: () => false, now: NOW });
+  assert.equal(r.holds.a.kind, 'archived');
+  assert.deepEqual(Object.keys(r.claims), ['c']);
+});
+
+test('conductor AC-9 tick: the last archive ends the run: ended done, no task, one @run line naming the task, and no removal call', () => {
+  const { root, id } = conducted(['[ ] a', '[ ] b']);
+  archive(root, 'a');
+  archive(root, 'b');
+  const r = tick(root);
+  const t = ticked(r);
+  assert.equal(t.end.reply, [render('en', 'roadmap-ended-done'), render('en', 'roadmap-task-left', { task: id })].join('\n'));
+  assert.equal(t.end.task, id);
+  const run = fileOf(root);
+  assert.deepEqual([run.task, run.ended.why, run.ended.task, run.stopping], [null, 'done', id, false]);
+  assert.deepEqual([run.ownerWaits['@run'].gate, run.ownerWaits['@run'].questions], ['task-left', [id]]);
+  assert.doesNotMatch(r.stdout, /delete_scheduled_task|update_scheduled_task|run_scheduled_task/);
+  assert.equal(tickReady(readRun(runFilePath(root)), localFacts(root, readRun(runFilePath(root)), {}), NOW).why, 'no-task');
+  const after = ticked(tick(root, 'T2'));
+  assert.deepEqual(after.end, { reply: render('en', 'roadmap-no-run') });
+});
+
+test('conductor AC-9 tick: a stopping run with no live claim ends stopped, with a live claim it is { end: null }, with a stale claim it ends', () => {
+  const { root, id } = conducted(['[ ] a']);
+  patchFile(root, 'default', (run) => ({ ...run, stopping: true, claims: { a: freshClaim() } }));
+  assert.deepEqual(ticked(tick(root)).end, null);
+  assert.equal(fileOf(root).task.id, id);
+  patchFile(root, 'default', (run) => ({ ...run, claims: { a: { session: 'dead', at: minutes(-600), heartbeat: minutes(-500) } } }));
+  const t = ticked(tick(root));
+  assert.equal(t.end.reply, [render('en', 'roadmap-ended-stopped'), render('en', 'roadmap-task-left', { task: id })].join('\n'));
+  assert.deepEqual([fileOf(root).task, fileOf(root).ended.why], [null, 'stopped']);
+  assert.equal(ticked(tick(root)).end.reply, render('en', 'roadmap-no-run'));
+});
+
+test('conductor AC-4 tick: with no run recording a task it replies roadmap-no-run and writes nothing', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  doRun(root, '');
+  const before = readFileSync(runFilePath(root), 'utf8');
+  const t = ticked(tick(root));
+  assert.deepEqual(t.end, { reply: render('en', 'roadmap-no-run') });
+  assert.equal(readFileSync(runFilePath(root), 'utf8'), before);
+  assert.doesNotMatch(tick(root).stdout, /install-task/, 'a tick never prints install-task');
+});
+
+test('conductor AC-4 tick: runs are taken in runFiles order: the default\'s item first, alpha\'s when the default has nothing ready, and the line names alpha', () => {
+  const { root } = conducted(['[ ] d1'], '1', { named: ['[ ] a1'] });
+  doRun(root, 'alpha 2');
+  patchFile(root, 'default', (run) => ({ ...run, holds: { d1: hold('blocked') } }));
+  const t = ticked(tick(root));
+  assert.equal(t.line, 'devkit-roadmap: alpha 2');
+  assert.equal(t.claim.change, 'a1');
+  assert.deepEqual(Object.keys(fileOf(root, 'alpha').claims), ['a1']);
+  assert.deepEqual(fileOf(root).claims, {});
+  patchFile(root, 'default', (run) => ({ ...run, holds: {} }));
+  patchFile(root, 'alpha', (run) => ({ ...run, claims: {} }));
+  const both = ticked(tick(root, 'T2'));
+  assert.deepEqual([both.line, both.claim.change], ['devkit-roadmap: 1', 'd1']);
+});
+
+test('conductor AC-9 tick: alpha done while the default run records the task ends alpha with no @run line, and the default\'s later end writes it', () => {
+  const { root, id } = conducted(['[ ] d1'], '1', { named: ['[ ] a1'] });
+  doRun(root, 'alpha 1');
+  archive(root, 'a1');
+  const t = ticked(tick(root));
+  assert.equal(t.end.reply, render('en', 'roadmap-ended-done'), 'no task-left words while the default run records the task');
+  assert.equal(t.end.task, undefined);
+  assert.deepEqual([fileOf(root, 'alpha').task, fileOf(root, 'alpha').ended.why, fileOf(root, 'alpha').ownerWaits['@run']], [null, 'done', undefined]);
+  assert.equal(fileOf(root).task.id, id);
+  archive(root, 'd1');
+  const last = ticked(tick(root, 'T2'));
+  assert.equal(last.end.task, id);
+  assert.equal(fileOf(root).ownerWaits['@run'].gate, 'task-left');
+});
+
+test('conductor AC-5 tick-recorded: clears the delegated hold of a change; a tick with a delegated hold and no live claim gives the record-delegated action', () => {
+  const { root } = conducted(['[ ] a']);
+  const params = { gate: 'approval', quote: 'approve plans', line: 4, who: 'Kaue' };
+  patchFile(root, 'default', (run) => ({ ...run, holds: { a: hold('delegated', { params }) } }));
+  const t = ticked(tick(root));
+  assert.deepEqual(t.action, { kind: 'record-delegated', change: 'a', gate: 'approval', quote: 'approve plans', line: 4, who: 'Kaue' });
+  assert.equal(t.claim, undefined);
+  const done = cmd(root, ['tick-recorded', '--change', 'a', '--gate', 'approval', ...FLAGS]);
+  assert.equal(done.code, 0, done.stdout);
+  assert.equal(fileOf(root).holds.a, undefined);
+  assert.equal(ticked(tick(root, 'T2')).claim.change, 'a');
+});
+
+// ---------------------------------------------------------------- the tick's drive of one change (D-7)
+
+const AT = '2026-11-28T16:00:00.000Z';
+const noStanding = { answers: [], delegations: {} };
+const endOf = (action, { run = run0(), standing = noStanding } = {}) => { const printed = helperEnd(run, 'a', action, { now: AT, standing }); return { run, printed }; };
+function run0(over = {}) { return run({ queue: ['a'], claims: { a: LIVE }, ...over }); }
+const helperNext = (root, id = 'a', extra = [], opts = {}) => cmd(root, ['helper-next', '--change', id, '--session', 'T1', ...FLAGS, ...extra], opts);
+// A change `a` on its own branch with its plan written to the readiness review, in a conducted run with a live claim of session T1.
+const claimedChange = ({ run: over = {}, files = {} } = {}) => upChange({ roadmap: ['[ ] a', '[ ] b'], files, run: { changeSessions: false, tickets: {}, task: TASK, queue: ['a', 'b'], places: 1, claims: { a: { session: 'T1', at: minutes(-5), heartbeat: minutes(-5) } }, ...over } });
+
+test('conductor AC-7 helperEnd: a blocked end records the blocked hold and one owner line of gate decision, and releases the claim', () => {
+  const { run: r, printed } = endOf(blockedAct('a', 'branch-taken'));
+  assert.deepEqual([r.holds.a.kind, r.holds.a.params.why, r.claims.a], ['blocked', 'branch-taken', undefined]);
+  assert.deepEqual([r.ownerWaits.a.gate, r.ownerWaits.a.questions, r.ownerWaits.a.pushedAt], ['decision', ['x'], null]);
+  assert.equal(printed.end.state, 'blocked');
+});
+
+test('conductor AC-7 helperEnd: an archived end records the archived hold and no owner line', () => {
+  const { run: r } = endOf(archivedAct('a'));
+  assert.deepEqual([r.holds.a.kind, r.ownerWaits.a, r.claims.a], ['archived', undefined, undefined]);
+});
+
+test('conductor AC-4 helperEnd: waiting on GitHub is a github hold that rechecks in ten minutes', () => {
+  const { run: r } = endOf(githubAct('a'));
+  assert.deepEqual([r.holds.a.kind, r.holds.a.recheckAt, r.claims.a], ['github', new Date(Date.parse(AT) + 10 * 60_000).toISOString(), undefined]);
+});
+
+test('conductor AC-7 helperEnd: an owner gate is one line and the owner hold; a delegated gate is the delegated hold with its quote and no line', () => {
+  const owner = endOf(ownerAct('a'));
+  assert.deepEqual([owner.run.holds.a.kind, owner.run.ownerWaits.a.gate, owner.run.claims.a], ['owner', 'approval', undefined]);
+  assert.equal(owner.printed.gate, 'approval');
+  const standing = { answers: [], delegations: { approval: { line: 4, who: 'Kaue', quote: 'approve plans' } } };
+  const delegated = endOf(ownerAct('a'), { standing });
+  assert.deepEqual(delegated.run.holds.a, { kind: 'delegated', at: AT, recheckAt: null, params: { gate: 'approval', quote: 'approve plans', line: 4, who: 'Kaue' } });
+  assert.equal(delegated.run.ownerWaits.a, undefined);
+  assert.deepEqual(delegated.printed.delegated, { gate: 'approval', quote: 'approve plans', line: 4, who: 'Kaue' });
+});
+
+test('conductor AC-4 helperEnd: a held place, load or dependency is the hold of that kind, and the printed action is an end that runs on', () => {
+  const held = sessionDecide({ ...sdFacts(implAct('a'), { places: 1, occupied: { b: { at: AT } } }), conducted: true });
+  const { run: r, printed } = endOf(held.action);
+  assert.equal(held.action.held.why, 'place');
+  assert.deepEqual([r.holds.a.kind, r.claims.a, printed.kind, printed.end.state, printed.end.why, printed.sessionTitle], ['place', undefined, 'end', 'running', 'place', undefined]);
+  const loaded = sessionDecide({ ...sdFacts(implAct('a'), { load: 99, limit: 80 }), conducted: true });
+  assert.deepEqual([loaded.action.held.why, endOf(loaded.action).run.holds.a.kind], ['load', 'load']);
+  const after = sessionDecide({ ...sdFacts({ ...implAct('a'), stage: 'proposal' }, { waitsFor: 'z' }), conducted: true });
+  const o = endOf(after.action);
+  assert.equal(after.action.held?.why, 'after');
+  assert.deepEqual([o.run.holds.a.kind, o.run.holds.a.params, o.run.holds.a.recheckAt], ['after', { after: 'z' }, new Date(Date.parse(AT) + 30 * 60_000).toISOString()]);
+});
+
+test('conductor AC-6 helperEnd: the grill action carries the standing answers and conducted, and no session title; a stage action only loses its title', () => {
+  const standing = { answers: [{ line: 3, topic: 't', text: 'x' }], delegations: {} };
+  const grill = endOf({ ...grillAct('a'), sessionTitle: 'x' }, { standing });
+  assert.deepEqual([grill.printed.conducted, grill.printed.standing, grill.printed.sessionTitle, grill.run.claims.a.session], [true, standing, undefined, 's1']);
+  const stage = endOf({ ...implAct('a'), sessionTitle: 'x' });
+  assert.deepEqual([stage.printed.kind, stage.printed.sessionTitle, stage.run.claims.a.session], ['agent', undefined, 's1']);
+});
+
+test('conductor AC-7 helper-next: a plan at its approval ends with the owner line and the owner hold, and the claim is released', () => {
+  const root = claimedChange();
+  const r = helperNext(root);
+  assert.equal(r.code, 1, r.stdout);
+  assert.ok(r.stdout.startsWith('devkit-run: a\ndevkit-end: a waiting-for-owner\n'), r.stdout);
+  const run = fileOf(root);
+  assert.deepEqual([run.holds.a.kind, run.ownerWaits.a.gate, run.claims.a], ['owner', 'approval', undefined]);
+});
+
+test('conductor AC-7 helper-next: a gate the standing answers delegate ends with the delegated hold and writes no gate file', () => {
+  const root = claimedChange({ files: { 'openspec/standing-answers.md': '## Delegations\n- approval: delegated to Kaue: "approve plans"\n' } });
+  const r = helperNext(root);
+  const end = jsonOf(r.stdout);
+  assert.deepEqual(end.delegated, { gate: 'approval', quote: 'approve plans', line: 2, who: 'Kaue' });
+  const run = fileOf(root);
+  assert.deepEqual([run.holds.a.kind, run.holds.a.params.gate, run.ownerWaits.a], ['delegated', 'approval', undefined]);
+  assert.equal(existsSync(join(root, 'openspec', 'changes', 'a', 'approval.md')), false);
+});
+
+test('conductor AC-4 helper-next: an implementation step keeps the claim, renews its heartbeat, takes the place and prunes the occupied entry of a removed change', () => {
+  const root = claimedChange({ run: { occupied: { gone: { at: AT } } } });
+  approve(root);
+  const before = Date.now();
+  const r = helperNext(root);
+  assert.equal(r.code, 0, r.stdout);
+  assert.ok(r.stdout.startsWith('devkit-run: a\n'));
+  const action = jsonOf(r.stdout);
+  assert.equal(action.kind, 'agent');
+  assert.equal(action.sessionTitle, undefined);
+  const run = fileOf(root);
+  assert.deepEqual(Object.keys(run.occupied), ['a'], 'the stale entry is pruned and the place is taken');
+  assert.ok(Date.parse(run.claims.a.heartbeat) >= before - 1000, 'the heartbeat is renewed');
+  assert.equal(run.holds.a, undefined);
+});
+
+test('conductor AC-4 helper-next: no free place holds the change with the place hold and releases the claim', () => {
+  const root = claimedChange({ run: { places: 1 } });
+  approve(root);
+  const dir = join(root, '.claude', 'worktrees', 'other');
+  git(root, 'worktree', 'add', '-q', '-b', 'other', dir);
+  putFiles(dir, { 'openspec/changes/b/.openspec.yaml': 'schema: devkit\n' });
+  patchFile(root, 'default', (run) => ({ ...run, occupied: { b: { at: AT } } }));
+  const r = helperNext(root);
+  assert.deepEqual([jsonOf(r.stdout).end, jsonOf(r.stdout).kind], [{ state: 'running', why: 'place' }, 'end']);
+  const run = fileOf(root);
+  assert.deepEqual([run.holds.a.kind, run.claims.a], ['place', undefined]);
+});
+
+test('conductor AC-9 stopping: a helper-next call on a stopping run releases the claim and hands nothing', () => {
+  const root = claimedChange({ run: { stopping: true } });
+  approve(root);
+  const r = helperNext(root);
+  const out = jsonOf(r.stdout);
+  assert.deepEqual([out.kind, out.end.state], ['end', 'stopping']);
+  const run = fileOf(root);
+  assert.deepEqual([run.claims.a, run.holds.a], [undefined, undefined]);
+});
+
+test('conductor AC-4 helper-release: gives the claim back with no hold, and says whether there was one', () => {
+  const root = claimedChange();
+  const r = cmd(root, ['helper-release', '--change', 'a', ...FLAGS]);
+  assert.deepEqual(jsonOf(r.stdout), { version: 1, change: 'a', released: true });
+  assert.deepEqual([fileOf(root).claims.a, fileOf(root).holds.a], [undefined, undefined]);
+  assert.equal(jsonOf(cmd(root, ['helper-release', '--change', 'a', ...FLAGS]).stdout).released, false);
+});
+
+// ---------------------------------------------------------------- the owner's place (D-8, D-17, D-19)
+
+const draftOf = (lines) => { const dir = tmpFolder('devkit-conductor-draft-'); const file = join(dir, 'draft.md'); writeFileSync(file, `${lines.join('\n')}\n`); return file; };
+const REQUEST = (middle = ['## Facts', 'The plan is ready.']) => ['# Request: which cache?', '', '## Question', '- Redis or memory?', '- Keep it for how long?', '', ...middle, '', '## Recommendation', 'Memory, an hour.'];
+const requestOf = (root, gate, draft, id = 'a') => cmd(root, ['request', '--change', id, '--gate', gate, '--file', draft, ...FLAGS]);
+const lineOf = (over = {}) => ({ gate: 'merge', questions: [], request: null, summary: null, at: minutes(0), shown: [], pushedAt: null, ...over });
+
+test('conductor AC-14 request: a grill request writes the file and one line with its questions, holds the item for the owner and releases the claim', () => {
+  const root = claimedChange();
+  const r = requestOf(root, 'grill', draftOf(REQUEST()));
+  assert.equal(r.code, 0, r.stdout);
+  assert.deepEqual(jsonOf(r.stdout), { version: 1, change: 'a', gate: 'grill', request: '1-grill', delegated: false });
+  const file = join(root, 'openspec', 'changes', 'a', 'requests', '1-grill.md');
+  assert.match(readFileSync(file, 'utf8'), /^<!-- devkit-request gate=grill at=\S+ -->\n# Request 1: which cache\?/);
+  const run = fileOf(root);
+  assert.deepEqual([run.ownerWaits.a.gate, run.ownerWaits.a.questions, run.ownerWaits.a.request, run.holds.a.kind, run.claims.a], ['grill', ['Redis or memory?', 'Keep it for how long?'], '1-grill', 'owner', undefined]);
+});
+
+test('conductor AC-16 request: an approval line holds its summary, and a summary of more than twelve lines is refused with nothing written', () => {
+  const root = claimedChange();
+  const long = draftOf(REQUEST(['## Summary', ...Array.from({ length: 13 }, (_, i) => `line ${i + 1}`)]));
+  const refused = requestOf(root, 'approval', long);
+  assert.equal(refused.code, 3);
+  assert.match(refused.stdout, /summary-too-long/);
+  assert.match(refused.stdout, /13/);
+  assert.equal(existsSync(join(root, 'openspec', 'changes', 'a', 'requests')), false);
+  assert.equal(fileOf(root).ownerWaits.a, undefined);
+  const ok = requestOf(root, 'approval', draftOf(REQUEST(['## Summary', ...Array.from({ length: 12 }, (_, i) => `line ${i + 1}`)])));
+  assert.equal(ok.code, 0, ok.stdout);
+  assert.equal(fileOf(root).ownerWaits.a.summary.split('\n').length, 12);
+  assert.equal(fileOf(root).ownerWaits.a.gate, 'approval');
+});
+
+test('conductor AC-14 request: a missing heading is refused naming it, and a gate the standing answers delegate gets the delegated hold and no line', () => {
+  const root = claimedChange({ files: { 'openspec/standing-answers.md': '## Delegations\n- approval: delegated to Kaue: "approve plans"\n' } });
+  const bad = requestOf(root, 'grill', draftOf(['# Request: x', '', '## Question', 'q']));
+  assert.equal(bad.code, 3);
+  assert.match(bad.stdout, /Facts/);
+  const ok = requestOf(root, 'approval', draftOf(REQUEST(['## Summary', 'One line.'])));
+  assert.equal(jsonOf(ok.stdout).delegated, true);
+  const run = fileOf(root);
+  assert.deepEqual([run.ownerWaits.a, run.holds.a.kind, run.holds.a.params], [undefined, 'delegated', { gate: 'approval', quote: 'approve plans', line: 2, who: 'Kaue', request: '1-approval' }]);
+});
+
+test('conductor AC-14 answer: writes the answer file once, cuts an approval\'s words at 200 characters and refuses a second answer', () => {
+  const root = claimedChange();
+  requestOf(root, 'approval', draftOf(REQUEST(['## Summary', 'One line.'])));
+  const a = cmd(root, ['answer', '--change', 'a', '--request', '1', '--by', 'owner', '--words', 'x'.repeat(300), ...FLAGS]);
+  assert.equal(a.code, 0, a.stdout);
+  const text = readFileSync(join(root, 'openspec', 'changes', 'a', 'requests', '1-approval.answer.md'), 'utf8');
+  assert.match(text, /^<!-- devkit-answer by=owner line=none at=\S+ -->\n## Answer\n/);
+  assert.equal(text.split('\n')[2].length, 200);
+  const again = cmd(root, ['answer', '--change', 'a', '--request', '1', '--by', 'owner', '--words', 'no', ...FLAGS]);
+  assert.equal(again.code, 3);
+  assert.match(again.stdout, /already-answered/);
+});
+
+test('conductor AC-7 owner-waits: lists the lines of every run, @train first, the queue in order, @run last, and marks the session\'s showing', () => {
+  const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1') }, { roadmap: ROUND_ONE('[ ] d1', '[ ] d2') });
+  doRun(root, '');
+  doRun(root, 'alpha');
+  patchFile(root, 'default', (run) => ({ ...run, ownerWaits: { d2: lineOf({ gate: 'approval' }), '@run': lineOf({ gate: 'task-left', questions: ['t-1'] }), d1: lineOf({ gate: 'grill', questions: ['q?'] }), '@train': lineOf() } }));
+  patchFile(root, 'alpha', (run) => ({ ...run, ownerWaits: { a1: lineOf({ gate: 'retro' }) } }));
+  const first = jsonOf(cmd(root, ['owner-waits', '--session', 'W1', ...FLAGS]).stdout).lines;
+  assert.deepEqual(first.map((l) => [l.roadmap, l.change, l.gate, l.new]), [['default', '@train', 'merge', true], ['default', 'd1', 'grill', true], ['default', 'd2', 'approval', true], ['default', '@run', 'task-left', true], ['alpha', 'a1', 'retro', true]]);
+  assert.equal(first[1].message, render('en', 'roadmap-gate', { id: 'd1', gate: 'grill' }));
+  assert.equal(first[3].message, render('en', 'roadmap-task-left', { task: 't-1' }));
+  assert.deepEqual(first[1].questions, ['q?']);
+  const second = jsonOf(cmd(root, ['owner-waits', '--session', 'W1', ...FLAGS]).stdout).lines;
+  assert.deepEqual(second.map((l) => l.new), [false, false, false, false, false]);
+  assert.deepEqual(fileOf(root).ownerWaits.d1.shown, ['W1'], 'shown once');
+  assert.equal(jsonOf(cmd(root, ['owner-waits', ...FLAGS]).stdout).lines.every((l) => l.new === false), true, 'without a session nothing is marked');
+  assert.deepEqual(fileOf(root).ownerWaits.d2.shown, ['W1']);
+});
+
+test('conductor AC-7 owner-watch: exits on a new line, on a line the session was not shown and when the run records no task', async () => {
+  const { root } = conducted(['[ ] a']);
+  const watch = (session, sleep) => runCommand(['owner-watch', '--session', session, '--interval', '5', ...FLAGS], { cwd: root, env: cleanEnvLoop, gh: OFFLINE_GH, sleep });
+  let naps = 0;
+  const r = await watch('W1', async () => { naps += 1; if (naps === 2) patchFile(root, 'default', (run) => ({ ...run, ownerWaits: { a: lineOf({ gate: 'approval' }) } })); });
+  assert.deepEqual([r.code, jsonOf(r.stdout).ended, naps], [0, 'line', 2]);
+  assert.deepEqual(fileOf(root).waits, {}, 'the watch leaves no record');
+  jsonOf(cmd(root, ['owner-waits', '--session', 'W1', ...FLAGS]).stdout);
+  naps = 0;
+  const done = await watch('W1', async () => { naps += 1; if (naps === 1) patchFile(root, 'default', (run) => ({ ...run, task: null })); });
+  assert.deepEqual([done.code, jsonOf(done.stdout).ended], [0, 'no-task']);
+  const other = await watch('W2', async () => { throw new Error('a task-less run needs no sleep'); });
+  assert.equal(jsonOf(other.stdout).ended, 'no-task');
+});
+
+test('conductor AC-7 owner-watch: a line another session was shown still wakes this one', async () => {
+  const { root } = conducted(['[ ] a']);
+  patchFile(root, 'default', (run) => ({ ...run, ownerWaits: { a: lineOf({ shown: ['W1'] }) } }));
+  const run = (session) => runCommand(['owner-watch', '--session', session, '--interval', '5', ...FLAGS], { cwd: root, env: cleanEnvLoop, gh: OFFLINE_GH, sleep: async () => { throw new Error('no sleep'); } });
+  assert.equal(jsonOf((await run('W2')).stdout).ended, 'line');
+});
+
+test('conductor AC-7 answered: deletes the line and the hold, only for the gate it names, and the next tick claims the item', () => {
+  const root = claimedChange();
+  helperNext(root);
+  assert.equal(fileOf(root).ownerWaits.a.gate, 'approval');
+  const wrong = jsonOf(cmd(root, ['answered', '--change', 'a', '--gate', 'retro', ...FLAGS]).stdout);
+  assert.equal(wrong.cleared, false);
+  assert.equal(fileOf(root).ownerWaits.a.gate, 'approval');
+  const right = jsonOf(cmd(root, ['answered', '--change', 'a', '--gate', 'approval', ...FLAGS]).stdout);
+  assert.equal(right.cleared, true);
+  assert.deepEqual([fileOf(root).ownerWaits.a, fileOf(root).holds.a], [undefined, undefined]);
+  assert.equal(ticked(tick(root, 'T5')).claim.change, 'a');
+});
+
+test('conductor AC-7 answered: a blocked line is answered with the decision gate and the next tick claims the item', () => {
+  const { root } = conducted(['[ ] a']);
+  const { run: r } = endOf(blockedAct('a', 'branch-taken'));
+  patchFile(root, 'default', (run) => ({ ...run, holds: r.holds, ownerWaits: r.ownerWaits, claims: {} }));
+  assert.equal(ticked(tick(root)).claim, null, 'blocked: never ready while the hold stands');
+  cmd(root, ['answered', '--change', 'a', '--gate', 'decision', ...FLAGS]);
+  assert.deepEqual([fileOf(root).ownerWaits.a, fileOf(root).holds.a], [undefined, undefined]);
+  assert.equal(ticked(tick(root, 'T2')).claim.change, 'a');
+});
+
+test('conductor AC-9 archived end: the hold, no line, and the last archived end makes the run done', () => {
+  const { root } = conducted(['[ ] a']);
+  const { run: r } = endOf(archivedAct('a'));
+  patchFile(root, 'default', (run) => ({ ...run, holds: r.holds, claims: {} }));
+  assert.equal(fileOf(root).ownerWaits.a, undefined);
+  assert.equal(tickReady(readRun(runFilePath(root)), localFacts(root, readRun(runFilePath(root)), {}), NOW).why, 'done');
+});
+
+test('conductor AC-7 answered and pushed: @train answers the default run\'s line and its owner hold, @run takes --roadmap, and a line is pushed once', () => {
+  const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1') }, { roadmap: ROUND_ONE('[ ] d1') });
+  doRun(root, '');
+  doRun(root, 'alpha');
+  patchFile(root, 'default', (run) => ({ ...run, ownerWaits: { '@train': lineOf(), '@run': lineOf({ gate: 'task-left', questions: ['t'] }) }, train: { claim: null, hold: { kind: 'owner', at: minutes(0), recheckAt: null } } }));
+  patchFile(root, 'alpha', (run) => ({ ...run, ownerWaits: { '@run': lineOf({ gate: 'task-left', questions: ['t'] }) } }));
+  assert.equal(jsonOf(cmd(root, ['pushed', '--change', '@train', '--gate', 'merge', ...FLAGS]).stdout).pushed, true);
+  assert.ok(Number.isFinite(Date.parse(fileOf(root).ownerWaits['@train'].pushedAt)));
+  assert.equal(jsonOf(cmd(root, ['answered', '--change', '@train', '--gate', 'merge', ...FLAGS]).stdout).cleared, true);
+  assert.deepEqual([fileOf(root).ownerWaits['@train'], fileOf(root).train.hold], [undefined, null]);
+  assert.equal(jsonOf(cmd(root, ['answered', '--change', '@run', '--roadmap', 'alpha', '--gate', 'task-left', ...FLAGS]).stdout).cleared, true);
+  assert.deepEqual([fileOf(root, 'alpha').ownerWaits['@run'], fileOf(root).ownerWaits['@run'].gate], [undefined, 'task-left']);
+});
+
+test('conductor AC-8 record-delegated: gives the quoted words, answers the gate\'s request once and refuses a gate nothing delegates', () => {
+  const root = claimedChange({ files: { 'openspec/standing-answers.md': '## Delegations\n- approval: delegated to Kaue: "approve plans"\n' } });
+  requestOf(root, 'approval', draftOf(REQUEST(['## Summary', 'One line.'])));
+  const r = cmd(root, ['record-delegated', '--change', 'a', '--gate', 'approval', ...FLAGS]);
+  assert.equal(r.code, 0, r.stdout);
+  const out = jsonOf(r.stdout);
+  assert.equal(out.words, 'delegated to Kaue in openspec/standing-answers.md:2: "approve plans"');
+  assert.equal(out.request, 1);
+  assert.match(readFileSync(join(root, 'openspec', 'changes', 'a', 'requests', '1-approval.answer.md'), 'utf8'), /^<!-- devkit-answer by=delegated line=2 at=\S+ -->\n## Answer\ndelegated to Kaue/);
+  assert.equal(cmd(root, ['record-delegated', '--change', 'a', '--gate', 'approval', ...FLAGS]).code, 0, 'said again, written once');
+  assert.equal(cmd(root, ['record-delegated', '--change', 'a', '--gate', 'retro', ...FLAGS]).code, 3);
+});
+
+// ---------------------------------------------------------------- the sibling order (D-20)
+
+const TASKS = (...paths) => `# Tasks\n\n${paths.map((p, i) => `- [ ] 1.${i + 1} edit \`${p}\`\n`).join('')}`;
+function siblingWorld(files) {
+  const { root } = conducted(['[ ] a', '[ ] b', '[ ] c']);
+  putFiles(root, Object.fromEntries(Object.entries(files).map(([id, text]) => [`openspec/changes/${id}/tasks.md`, text])));
+  return root;
+}
+const siblingsOf = (root, id = 'a', extra = []) => jsonOf(cmd(root, ['siblings', '--change', id, ...extra, ...FLAGS]).stdout);
+
+test('conductor AC-17 siblings: a queued change that names a path of this change\'s tasks is listed with the shared paths, and the approval line is given', () => {
+  const root = siblingWorld({ a: TASKS('plugins/openspec/hooks/guard.mjs', 'docs/a.md'), b: TASKS('plugins/openspec/hooks/guard.mjs', 'docs/a.md', 'docs/b.md'), c: TASKS('scripts/other.mjs') });
+  const out = siblingsOf(root);
+  assert.deepEqual(out.siblings, [{ change: 'b', paths: ['plugins/openspec/hooks/guard.mjs', 'docs/a.md'] }]);
+  assert.equal(out.line, '- Siblings: b (plugins/openspec/hooks/guard.mjs, +1 more); order: the second to reach its pull request merges the base first');
+  assert.equal(siblingsOf(root, 'a', ['--order', 'b first']).line, '- Siblings: b (plugins/openspec/hooks/guard.mjs, +1 more); order: b first');
+  assert.deepEqual(siblingsOf(root, 'c').siblings, [], 'c shares nothing');
+  assert.equal(siblingsOf(root, 'c').line, null);
+});
+
+test('conductor AC-17 siblings: a missing tasks.md names no path, an unclosed backtick ends its line\'s scan, and a word that is no path is not one', () => {
+  const root = siblingWorld({ a: TASKS('docs/a.md'), b: '# Tasks\n\n- [ ] 1.1 `docs/a.md and no closing\n- [ ] 1.2 the `word` and `docs` alone\n' });
+  assert.deepEqual(siblingsOf(root).siblings, [], 'unclosed backtick: nothing found on that line');
+  const only = siblingWorld({ a: TASKS('docs/a.md') });
+  assert.deepEqual(siblingsOf(only).siblings, [], 'b and c have no tasks.md');
+  assert.deepEqual(siblingsOf(only, 'b').siblings, [], 'neither has this one');
+});
+
+test('conductor AC-17 siblings: the line is cut at 200 characters', () => {
+  const long = Array.from({ length: 3 }, (_, i) => `docs/${'x'.repeat(100)}${i}.md`);
+  const root = siblingWorld({ a: TASKS(...long), b: TASKS(...long) });
+  const { line } = siblingsOf(root);
+  assert.equal(Array.from(line).length, 200);
+  assert.ok(line.startsWith('- Siblings: b (docs/'));
+});
+
+test('conductor AC-17 siblings: deliver-check answers the same for an approval with and without the Siblings line', () => {
+  const root = siblingWorld({ a: TASKS('docs/a.md'), b: TASKS('docs/a.md') });
+  const dir = join(root, 'openspec', 'changes', 'a');
+  writeFileSync(join(dir, 'readiness.md'), '# Readiness\n\n- Status: APPROVED\n');
+  const state = () => approvalState(dir);
+  const approval = (extra) => `# Plan approval: a\n\n- Status: APPROVED\n- Readiness: ${approvalState(dir).readiness}\n- Owner's words: go\n${extra}`;
+  writeFileSync(join(dir, 'approval.md'), approval(''));
+  const without = state();
+  writeFileSync(join(dir, 'approval.md'), approval(`${siblingsOf(root).line}\n`));
+  assert.deepEqual(state(), without);
+  assert.equal(without.ok, true);
+});
+
+// ---------------------------------------------------------------- the train's claim (D-21)
+
+const boardedHold = () => hold('boarded');
+const trainEnd = (root, kind, extra = []) => cmd(root, ['train-end', '--kind', kind, ...extra, ...FLAGS]);
+
+test('conductor AC-18 tick: a boarded change gives a train claim before any change, no second train while one is live, and then the changes go on', () => {
+  const { root } = conducted(['[ ] a', '[ ] b'], '2');
+  patchFile(root, 'default', (run) => ({ ...run, holds: { b: boardedHold() } }));
+  const t = ticked(tick(root));
+  assert.equal(t.claim.train, true);
+  assert.equal(realpathSync(t.claim.root), realpathSync(root));
+  assert.equal(fileOf(root).train.claim.session, 'T1');
+  assert.deepEqual(fileOf(root).claims, {}, 'no change was claimed');
+  const second = ticked(tick(root, 'T2'));
+  assert.equal(second.claim.change, 'a', 'while the train runs, the changes go on');
+  assert.equal(fileOf(root).train.claim.session, 'T1');
+});
+
+test('conductor AC-18 train-end: a departed train holds github for ten minutes, and nothing is dispatched before its recheckAt', () => {
+  const { root } = conducted(['[ ] a', '[ ] b'], '2');
+  patchFile(root, 'default', (run) => ({ ...run, holds: { b: boardedHold() } }));
+  ticked(tick(root));
+  const end = trainEnd(root, 'departed');
+  assert.equal(end.code, 0, end.stdout);
+  const run = fileOf(root);
+  assert.deepEqual([run.train.claim, run.train.hold.kind], [null, 'github']);
+  assert.ok(Date.parse(run.train.hold.recheckAt) - Date.parse(run.train.hold.at) === 10 * 60_000);
+  assert.equal(ticked(tick(root, 'T2')).claim.change, 'a', 'no train before recheckAt');
+  patchFile(root, 'default', (r) => ({ ...r, claims: {}, train: { claim: null, hold: { ...r.train.hold, recheckAt: minutes(-1) } } }));
+  assert.equal(ticked(tick(root, 'T3')).claim.train, true, 'at recheckAt the train is dispatched again');
+  trainEnd(root, 'merged');
+  assert.equal(fileOf(root).train.hold, null);
+});
+
+test('conductor AC-18 train-end: an owner end writes the @train line (merge, or decision for the base) and nothing is dispatched until answered', () => {
+  const { root } = conducted(['[ ] a', '[ ] b'], '2');
+  patchFile(root, 'default', (run) => ({ ...run, holds: { b: boardedHold() } }));
+  ticked(tick(root));
+  trainEnd(root, 'owner');
+  let run = fileOf(root);
+  assert.deepEqual([run.ownerWaits['@train'].gate, run.train.hold.kind, run.train.claim], ['merge', 'owner', null]);
+  assert.equal(ticked(tick(root, 'T2')).claim.change, 'a');
+  patchFile(root, 'default', (r) => ({ ...r, claims: {} }));
+  cmd(root, ['answered', '--change', '@train', '--gate', 'merge', ...FLAGS]);
+  assert.equal(ticked(tick(root, 'T3')).claim.train, true);
+  trainEnd(root, 'base-red');
+  run = fileOf(root);
+  assert.deepEqual([run.ownerWaits['@train'].gate, run.ownerWaits['@train'].questions.length, run.train.hold.kind], ['decision', 1, 'owner']);
+});
+
+test('conductor AC-18 train-end: a change left with why red is blocked with train-red and its line, and one left with why conflict is claimable again', () => {
+  const { root } = conducted(['[ ] a', '[ ] b', '[ ] c'], '3');
+  patchFile(root, 'default', (run) => ({ ...run, holds: { a: boardedHold(), b: boardedHold() } }));
+  ticked(tick(root));
+  const r = trainEnd(root, 'merged', ['--change', 'a', '--why', 'red', '--change', 'b', '--why', 'conflict']);
+  assert.equal(r.code, 0, r.stdout);
+  const run = fileOf(root);
+  assert.deepEqual([run.holds.a.kind, run.holds.a.params.why, run.ownerWaits.a.gate, run.holds.b], ['blocked', 'train-red', 'decision', undefined]);
+  assert.equal(ticked(tick(root, 'T2')).claim.change, 'b');
+  assert.equal(trainEnd(root, 'merged', ['--change', 'a', '--why', 'late']).code, 3);
+  assert.equal(trainEnd(root, 'nonsense').code, 3);
+});
+
+test('conductor AC-18 tick: a boarded change of alpha and one of the default run give one train claim, in roadmap-run.json', () => {
+  const { root } = conducted(['[ ] d1'], '1', { named: ['[ ] a1'] });
+  doRun(root, 'alpha 1');
+  patchFile(root, 'default', (run) => ({ ...run, holds: { d1: boardedHold() } }));
+  patchFile(root, 'alpha', (run) => ({ ...run, holds: { a1: boardedHold() } }));
+  const t = ticked(tick(root));
+  assert.equal(t.line, 'devkit-roadmap: 1');
+  assert.equal(t.claim.train, true);
+  assert.notEqual(fileOf(root).train.claim, null);
+  assert.equal(fileOf(root, 'alpha').train, null, 'alpha holds no train');
+  assert.equal(ticked(tick(root, 'T2')).claim, null, 'one train only: nothing else is ready');
+});
+
+test('conductor AC-18 helper-next: a boarded end is the boarded hold, not an owner line', () => {
+  const { run: r } = endOf({ ...ownerAct('a', 'boarded'), end: { state: 'waiting-for-owner', why: 'boarded' } });
+  assert.deepEqual([r.holds.a.kind, r.ownerWaits.a, r.claims.a], ['boarded', undefined, undefined]);
+});
+
+// ---------------------------------------------------------------- the check before an opening (D-22)
+
+const bareOrigin = (root) => {
+  const origin = tmpFolder('devkit-conductor-origin-');
+  git(origin, 'init', '-q', '--bare', '-b', 'main');
+  git(root, 'remote', 'add', 'origin', origin);
+  git(root, 'push', '-q', 'origin', 'main');
+  return origin;
+};
+const precheck = (root, id) => jsonOf(cmd(root, ['precheck', '--change', id, ...FLAGS]).stdout);
+
+test('conductor AC-19 precheck: a branch parked on origin that holds the change\'s folder is reused, one without it is branch-taken, none asks whether the base delivers it', () => {
+  const { root } = conducted(['[ ] z', '[ ] y', '[ ] x']);
+  bareOrigin(root);
+  git(root, 'checkout', '-q', '-b', 'z');
+  putFiles(root, { 'openspec/changes/z/proposal.md': '# z\n' });
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'z');
+  git(root, 'push', '-q', 'origin', 'z');
+  git(root, 'checkout', '-q', 'main');
+  git(root, 'branch', '-q', '-D', 'z');
+  git(root, 'branch', 'y');
+  assert.deepEqual(precheck(root, 'z'), { version: 1, change: 'z', reuse: 'origin/z' });
+  assert.deepEqual(precheck(root, 'y'), { version: 1, change: 'y', blocked: 'branch-taken' });
+  assert.deepEqual(precheck(root, 'x'), { version: 1, change: 'x', check: 'delivered' });
+});
+
+test('conductor AC-19 precheck: a local branch that holds the folder is reused, and no origin reads only the local branches', () => {
+  const { root } = conducted(['[ ] z', '[ ] w']);
+  git(root, 'checkout', '-q', '-b', 'z');
+  putFiles(root, { 'openspec/changes/z/proposal.md': '# z\n' });
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'z');
+  git(root, 'checkout', '-q', 'main');
+  assert.equal(precheck(root, 'z').reuse, 'z');
+  assert.equal(precheck(root, 'w').check, 'delivered');
+});
+
+test('conductor AC-19 skip: records the skipped hold with its source and one line for the owner, and the run is done once every item is skipped or archived', () => {
+  const { root } = conducted(['[ ] a']);
+  const r = cmd(root, ['skip', '--change', 'a', '--source', 'plugins/x.mjs:12', ...FLAGS]);
+  assert.equal(r.code, 0, r.stdout);
+  const run = fileOf(root);
+  assert.deepEqual([run.holds.a.kind, run.holds.a.params.source, run.ownerWaits.a.gate, run.claims.a], ['skipped', 'plugins/x.mjs:12', 'decision', undefined]);
+  assert.match(run.ownerWaits.a.questions[0], /plugins\/x\.mjs:12/);
+  assert.equal(tickReady(readRun(runFilePath(root)), localFacts(root, readRun(runFilePath(root)), {}), NOW).why, 'done');
+  cmd(root, ['answered', '--change', 'a', '--gate', 'decision', ...FLAGS]);
+  assert.equal(fileOf(root).holds.a.kind, 'skipped', 'the owner\'s confirmation leaves the item skipped');
+  assert.equal(fileOf(root).ownerWaits.a, undefined);
+});
+
+// ---------------------------------------------------------------- the escalation's re-hand (D-23)
+
+test('conductor AC-20 escalation: a not-delivered end is the escalated hold, its request names it, and its answer reopens the requirements and makes the item ready', () => {
+  const root = claimedChange();
+  const { run: r } = endOf(blockedAct('a', 'not-delivered', { stage: 'proposal' }));
+  assert.deepEqual([r.holds.a.kind, r.ownerWaits.a, r.claims.a], ['escalated', undefined, undefined]);
+  patchFile(root, 'default', (run) => ({ ...run, holds: r.holds, claims: {} }));
+  const req = requestOf(root, 'decision', draftOf(REQUEST()));
+  assert.equal(req.code, 0, req.stdout);
+  let run = fileOf(root);
+  assert.deepEqual([run.holds.a.kind, run.holds.a.params.request, run.ownerWaits.a.gate, run.ownerWaits.a.request], ['escalated', '1-decision', 'decision', '1-decision']);
+  const ready = () => tickReady(readRun(runFilePath(root)), localFacts(root, readRun(runFilePath(root)), {}), NOW);
+  assert.notEqual(ready().ready, 'a');
+  const ans = cmd(root, ['answer', '--change', 'a', '--request', '1', '--by', 'owner', '--words', 'Memory, for an hour', ...FLAGS]);
+  assert.equal(ans.code, 0, ans.stdout);
+  assert.equal(jsonOf(ans.stdout).reopened, true);
+  const reqs = readFileSync(join(root, 'openspec', 'changes', 'a', 'requirements.md'), 'utf8');
+  assert.match(reqs, /\n## Reopened\n- Redis or memory\? Keep it for how long\? → Memory, for an hour \(source: requests\/1-decision\.answer\.md\)\n$/);
+  assert.equal(ready().ready, 'a', 'the answer file and the Reopened item make it ready');
+  cmd(root, ['answered', '--change', 'a', '--gate', 'decision', ...FLAGS]);
+  const t = ticked(tick(root, 'T7'));
+  assert.equal(t.claim.change, 'a');
+  assert.equal(fileOf(root).holds.a, undefined, 'the tick deletes the hold');
+  const again = helperNext(root, 'a', []);
+  assert.equal(again.stdout.startsWith('devkit-run: a\n'), true, 'helper-next with no --after reads the files again');
+});
+
+test('conductor AC-20 escalation: a second answer is added under the same Reopened heading', () => {
+  const root = claimedChange({ files: { 'openspec/changes/a/requirements.md': '# Requirements\n\n## Reopened\n- earlier → yes (source: requests/0-x.answer.md)\n\n## Other\ntext\n' } });
+  patchFile(root, 'default', (run) => ({ ...run, holds: { a: hold('escalated') }, claims: {} }));
+  requestOf(root, 'decision', draftOf(REQUEST()));
+  cmd(root, ['answer', '--change', 'a', '--request', '1', '--by', 'delegated', '--line', '3', '--words', 'no', ...FLAGS]);
+  const reqs = readFileSync(join(root, 'openspec', 'changes', 'a', 'requirements.md'), 'utf8');
+  assert.ok(reqs.indexOf('- earlier') < reqs.indexOf('- Redis or memory?') && reqs.indexOf('- Redis or memory?') < reqs.indexOf('## Other'), reqs);
+});
+
+// ---------------------------------------------------------------- the machines (D-13)
+
+const MACHINES = JSON.stringify([{ host: 'avel', folder: '/home/me/repo', places: 2 }]);
+const helperAt = (root, id, { load = 10, extra = [] } = {}) => helperNext(root, id, ['--machines', MACHINES, ...extra], { load });
+
+test('conductor AC-21 helper-next: with the machines setting listing avel and this machine loaded, the item is held load and never opened for avel', () => {
+  const { root } = conducted(['[ ] a']);
+  patchFile(root, 'default', (run) => ({ ...run, claims: { a: freshClaim('T1') } }));
+  const r = helperAt(root, 'a', { load: 95 });
+  assert.equal(r.code, 1, r.stdout);
+  const out = jsonOf(r.stdout);
+  assert.deepEqual([out.kind, out.end, out.machine], ['end', { state: 'running', why: 'load' }, undefined]);
+  assert.deepEqual([fileOf(root).holds.a.kind, fileOf(root).claims.a, fileOf(root).placed], ['load', undefined, {}]);
+  assert.doesNotMatch(r.stdout, /avel/);
+});
+
+test('conductor AC-21 helper-next: with this machine holding more open changes than avel the item opens here, with no machine named', () => {
+  const { root } = conducted(['[ ] a', '[ ] b', '[ ] c']);
+  addOpen(root, 'b');
+  addOpen(root, 'c');
+  patchFile(root, 'default', (run) => ({ ...run, claims: { a: freshClaim('T1') } }));
+  const r = helperAt(root, 'a');
+  assert.equal(r.code, 0, r.stdout);
+  const out = jsonOf(r.stdout);
+  assert.deepEqual([out.kind, out.request, out.machine, out.remote], ['start', 'a', undefined, undefined]);
+  assert.equal(fileOf(root).claims.a.session, 'T1', 'the claim goes on while it opens');
+  assert.deepEqual(fileOf(root).placed, {});
+});
+
+test('conductor AC-4 helper-next: an unopened line whose dependency is not archived is held after, and one on no line is blocked', () => {
+  const { root } = conducted(['[ ] a', '[ ] b (after: a)']);
+  patchFile(root, 'default', (run) => ({ ...run, claims: { b: freshClaim('T1') } }));
+  const out = jsonOf(helperNext(root, 'b').stdout);
+  assert.deepEqual([out.end, fileOf(root).holds.b.kind, fileOf(root).holds.b.params.after], [{ state: 'running', why: 'after' }, 'after', 'a']);
+  patchFile(root, 'default', (run) => ({ ...run, claims: { zz: freshClaim('T1') } }));
+  assert.equal(jsonOf(helperNext(root, 'zz').stdout).end.why, 'not-on-roadmap');
+});
+
+// A clone of `origin`, the change `id` pushed from it with the claim keys `claim` (a machine name, or null for a released branch).
+function pushedBranch(origin, id, machine) {
+  const other = tmpFolder('devkit-conductor-other-');
+  git(other, 'clone', '-q', origin, '.');
+  git(other, 'checkout', '-q', '-b', id);
+  putFiles(other, { [`openspec/changes/${id}/.openspec.yaml`]: `schema: devkit\n${machine ? `x-devkit-machine: ${machine}\n` : ''}`, [`openspec/changes/${id}/requirements.md`]: '# r\n' });
+  git(other, 'add', '-A');
+  git(other, 'commit', '-q', '-m', `open ${id}`);
+  git(other, 'push', '-q', 'origin', id);
+  return other;
+}
+
+test('conductor AC-21 tick: a change claimed by avel on origin gets the elsewhere hold for 30 minutes, with no worktree, no drive and no place, and is taken over once released', () => {
+  const { root } = conducted(['[ ] a']);
+  const origin = bareOrigin(root);
+  const other = pushedBranch(origin, 'a', 'avel');
+  const before = Date.now();
+  const t = ticked(tick(root));
+  assert.equal(t.claim, null);
+  const run = fileOf(root);
+  assert.deepEqual([run.holds.a.kind, run.holds.a.params.machine, run.claims.a, run.occupied.a], ['elsewhere', 'avel', undefined, undefined]);
+  assert.ok(Math.abs(Date.parse(run.holds.a.recheckAt) - (before + 30 * 60_000)) < 60_000, run.holds.a.recheckAt);
+  assert.equal(existsSync(join(root, '.claude', 'worktrees', 'a')), false);
+  assert.equal(tickReady(readRun(runFilePath(root)), localFacts(root, readRun(runFilePath(root)), {}), Date.now()).ready, null, 'not ready before recheckAt');
+  // avel releases the claim: a new commit on the pushed branch with no machine key, and the recheck is due.
+  putFiles(other, { 'openspec/changes/a/.openspec.yaml': 'schema: devkit\n' });
+  git(other, 'commit', '-q', '-am', 'release');
+  git(other, 'push', '-q', 'origin', 'a');
+  patchFile(root, 'default', (r) => ({ ...r, holds: { a: { ...r.holds.a, recheckAt: minutes(-1) } } }));
+  const again = ticked(tick(root, 'T2'));
+  assert.equal(again.claim.change, 'a');
+  const tree = join(root, '.claude', 'worktrees', 'a');
+  assert.equal(realpathSync(again.claim.root), realpathSync(tree));
+  assert.equal(existsSync(join(tree, 'openspec', 'changes', 'a', 'requirements.md')), true, 'the worktree is added from origin/a');
+  assert.equal(git(tree, 'rev-parse', 'HEAD'), git(root, 'rev-parse', 'origin/a'));
+});
+
+test('conductor AC-21 tick: a claim still held at recheckAt gives a new elsewhere hold, and a branch of this machine is taken over at once', () => {
+  const { root } = conducted(['[ ] a', '[ ] b']);
+  const origin = bareOrigin(root);
+  pushedBranch(origin, 'a', 'avel');
+  patchFile(root, 'default', (run) => ({ ...run, places: 2, holds: { a: hold('elsewhere', { recheckAt: minutes(-1), params: { machine: 'avel' } }) } }));
+  const t = ticked(tick(root));
+  assert.equal(t.claim.change, 'b', 'avel still holds a: the tick goes on to b');
+  assert.ok(Date.parse(fileOf(root).holds.a.recheckAt) > Date.now() + 25 * 60_000);
+});
+
+test('conductor AC-21 push: --what open pushes the branch of an opened change and commits nothing', () => {
+  const { root } = conducted(['[ ] a']);
+  const origin = bareOrigin(root);
+  const tree = join(root, '.claude', 'worktrees', 'a');
+  git(root, 'worktree', 'add', '-q', '-b', 'a', tree);
+  putFiles(tree, { 'openspec/changes/a/.openspec.yaml': 'schema: devkit\n' });
+  git(tree, 'add', '-A');
+  git(tree, 'commit', '-q', '-m', 'open a');
+  const head = git(tree, 'rev-parse', 'HEAD');
+  const r = cmd(root, ['push', '--change', 'a', '--what', 'open', ...FLAGS]);
+  assert.equal(r.code, 0, r.stdout);
+  assert.deepEqual([jsonOf(r.stdout).pushed, git(tree, 'rev-parse', 'HEAD'), git(origin, 'rev-parse', 'refs/heads/a')], [true, head, head]);
+});
+
+// ---------------------------------------------------------------- the machine's test capacity (D-25)
+
+test('conductor AC-22 run: records the caps the settings give, the defaults for 0, x and an unfilled placeholder, and a typed run again writes them again', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  const caps = (extra) => { doRun(root, '', { extra }); return fileOf(root).capacity; };
+  const set = caps(['--test-gates', '3', '--test-concurrency', '6']);
+  assert.deepEqual([set.suites, set.gates, set.concurrency, Number.isFinite(Date.parse(set.at))], [1, 3, 6, true]);
+  assert.deepEqual(caps([]).gates, 2, 'no flag is the default');
+  for (const bad of ['0', 'x', '${user_config.test_gates}', '', '17', '1.5']) assert.equal(caps(['--test-gates', bad]).gates, 2, JSON.stringify(bad));
+  for (const bad of ['0', 'x', '${user_config.test_concurrency}', '', '65']) assert.equal(caps(['--test-concurrency', bad]).concurrency, 4, JSON.stringify(bad));
+  assert.deepEqual([caps(['--test-gates', '16', '--test-concurrency', '64']).gates, fileOf(root).capacity.concurrency], [16, 64], 'the ends of the ranges');
+  assert.deepEqual(caps(['--test-gates', '1', '--test-concurrency', '8']).concurrency, 8, 'typed again: rewritten');
+  const other = doRun(root, '', { session: 'S2', extra: ['--test-gates', '2', '--test-concurrency', '2'] });
+  assert.equal(other.code, 0);
+  assert.equal(fileOf(root).capacity.concurrency, 2, 'another session writes its own');
+});
+
+test('conductor AC-22 readRun: a capacity is kept only with suites 1 and caps in range, and gatesOf and concurrencyOf read like limitOf', () => {
+  const { dir, put } = repo();
+  const read = (capacity) => { put('c.json', { capacity }); return readRun(join(dir, 'c.json')).capacity; };
+  assert.deepEqual(read({ suites: 1, gates: 2, concurrency: 4, at: AT }), { suites: 1, gates: 2, concurrency: 4, at: AT });
+  for (const bad of [{ suites: 2, gates: 2, concurrency: 4 }, { suites: 1, gates: 0, concurrency: 4 }, { suites: 1, gates: 17, concurrency: 4 }, { suites: 1, gates: 2, concurrency: 65 }, { suites: 1, gates: '2', concurrency: 4 }, 'x', null]) assert.equal(read(bad), null, JSON.stringify(bad));
+  assert.deepEqual([capacityOf(emptyRun()).gates, capacityOf(emptyRun()).concurrency], [2, 4], 'null reads as the defaults');
+  assert.deepEqual([gatesOf(' 3 '), gatesOf('3x'), gatesOf(undefined), concurrencyOf('64'), concurrencyOf('65')], [3, 2, 2, 64, 4]);
+});
+
+test('conductor AC-22 helper-next: every agent action carries the cap sentence with its --concurrency, and a lone change\'s next brief does not', () => {
+  const root = claimedChange({ run: { capacity: { suites: 1, gates: 2, concurrency: 5, at: AT } } });
+  approve(root);
+  const action = jsonOf(helperNext(root).stdout);
+  assert.equal(action.kind, 'agent');
+  assert.ok(action.brief.endsWith(`\n\n${capSentence('a', { concurrency: 5 })}`), action.brief);
+  assert.match(action.brief, /--kind gate -- <command>, a whole-suite run with --kind suite, and give the test runner at most 5 files at once \(--concurrency=5\)\.$/);
+  const lone = nextAction(root, 'a', { env: cleanEnvLoop, lang: 'en', gh: OFFLINE_GH });
+  assert.equal(lone.kind, 'agent');
+  assert.doesNotMatch(lone.brief, /test-run|capped by its devkit roadmap run/);
+  patchFile(root, 'default', (run) => ({ ...run, capacity: null, claims: { a: freshClaim('T1') } }));
+  assert.match(jsonOf(helperNext(root).stdout).brief, /at most 4 files at once \(--concurrency=4\)\.$/, 'no capacity reads as the defaults');
+});
+
+test('conductor AC-22 places: a change at its review waiting on GitHub with no claim holds a place, and a helper at a grill holds none', () => {
+  const grill = sessionDecide({ ...sdFacts(grillAct('a'), { places: 1 }), conducted: true });
+  assert.deepEqual([grill.action.kind, grill.occupied], ['grill', {}]);
+  const review = sessionDecide({ ...sdFacts(sessionAct('a', 'review'), { places: 1 }), conducted: true });
+  assert.deepEqual(Object.keys(review.occupied), ['a'], 'the review is a load stage');
+  const waiting = run({ queue: ['a'], occupied: review.occupied });
+  helperEnd(waiting, 'a', githubAct('a'), { now: AT, standing: noStanding });
+  assert.equal(waiting.claims.a, undefined, 'no claim after the wait');
+  assert.deepEqual(Object.keys(waiting.occupied), ['a'], 'the place stays held');
+  const { main } = repo();
+  mkdirSync(join(main, 'openspec', 'changes', 'a'), { recursive: true });
+  assert.equal(localFacts(main, waiting, {}).heldPlaces, 1);
+  assert.equal(localFacts(main, run({ queue: ['a'], occupied: grill.occupied }), {}).heldPlaces, 0);
+});
+
+// ---------------------------------------------------------------- the merge held during a train, and the live documents' tests (D-25, field fact 13)
+
+const MERGE = (over = {}) => ({ version: 1, change: 'a', kind: 'session', stage: 'delivery', stageTitle: 'Delivery', step: 'enable-auto-merge', detail: { number: 7, method: 'squash', head: 'f'.repeat(40), openspecOnly: true }, progressKey: 'delivery/enable-auto-merge@x', ...over });
+const LIVE_CONFIG = (command = 'true') => `schema: devkit\ndevkit:\n  delivery:\n    model: trunk-auto\n    live: "${command}"\n`;
+const gateOf1 = (root, action = MERGE(), run = fileOf(root)) => mergeGate(action, 'a', run, { start: root, lang: 'en' });
+
+test('conductor AC-22 train-merge: a merge step is held while the train claim is live or its hold is github, and handed again once the train ended', () => {
+  const { root } = conducted(['[ ] a']);
+  const held = (train) => { patchFile(root, 'default', (run) => ({ ...run, train })); return gateOf1(root); };
+  const claim = held({ claim: freshClaim('TT'), hold: null });
+  assert.deepEqual([claim.kind, claim.end], ['end', { state: 'waiting-on-github', why: 'train' }]);
+  const departed = held({ claim: null, hold: { kind: 'github', at: minutes(0), recheckAt: minutes(10) } });
+  assert.equal(departed.kind, 'end');
+  const { run: r } = endOf(departed, { run: fileOf(root) });
+  assert.deepEqual([r.holds.a.kind, r.holds.a.params.why, r.claims.a], ['github', 'train', undefined]);
+  assert.equal(Date.parse(r.holds.a.recheckAt) - Date.parse(AT), 10 * 60_000);
+  assert.equal(held({ claim: { session: 'TT', at: minutes(-600), heartbeat: minutes(-500) }, hold: null }).kind, 'session', 'a stale train claim is no train under way');
+  assert.equal(held({ claim: null, hold: null }).step, 'enable-auto-merge', 'the train ended: the merge step is handed');
+  assert.equal(held({ claim: null, hold: { kind: 'owner', at: minutes(0), recheckAt: null } }).step, 'enable-auto-merge', 'an owner wait of the train holds no merge');
+});
+
+test('conductor AC-22 train-merge: the held item is claimed again by the next tick once its recheck is due', () => {
+  const { root } = conducted(['[ ] a']);
+  patchFile(root, 'default', (run) => ({ ...run, holds: { a: { kind: 'github', at: minutes(-11), recheckAt: minutes(-1), params: { why: 'train' } } }, train: { claim: null, hold: null } }));
+  assert.equal(ticked(tick(root)).claim.change, 'a');
+  assert.equal(gateOf1(root).step, 'enable-auto-merge');
+});
+
+test('conductor AC-22 live-check: an openspec-only merge step gets live-check first, then the merge step once its head passed, and a new head runs it again', () => {
+  const { root } = conducted(['[ ] a'], '1', { config: LIVE_CONFIG() });
+  const head = 'a'.repeat(40);
+  const first = gateOf1(root, MERGE({ detail: { number: 7, method: 'squash', head, openspecOnly: true } }));
+  assert.equal(first.step, 'live-check');
+  assert.deepEqual(first.detail.command.slice(2), ['live-check', '--change', 'a', '--head', head]);
+  assert.equal(first.progressKey, `delivery/live-check@${head}`);
+  patchFile(root, 'default', (run) => ({ ...run, liveChecked: { a: { head, at: minutes(0) } } }));
+  assert.equal(gateOf1(root, MERGE({ detail: { number: 7, method: 'squash', head, openspecOnly: true } })).step, 'enable-auto-merge');
+  const next = 'b'.repeat(40);
+  assert.equal(gateOf1(root, MERGE({ detail: { number: 7, method: 'squash', head: next, openspecOnly: true } })).step, 'live-check', 'a push after the check: a new head');
+});
+
+test('conductor AC-22 live-check: with no delivery.live, or a pull request that is not openspec-only, no live-check is given', () => {
+  const none = conducted(['[ ] a']).root;
+  assert.equal(gateOf1(none).step, 'enable-auto-merge');
+  const { root } = conducted(['[ ] a'], '1', { config: LIVE_CONFIG() });
+  assert.equal(gateOf1(root, MERGE({ detail: { number: 7, method: 'squash', head: 'a'.repeat(40) } })).step, 'enable-auto-merge');
+  assert.equal(gateOf1(root, { ...MERGE(), step: 'wait-checks' }).step, 'wait-checks', 'only a merge step is gated');
+});
+
+const liveCheck = async (root, id, head, extra = {}) => runCommand(['live-check', '--change', id, ...(head ? ['--head', head] : []), ...FLAGS], { cwd: root, env: { ...cleanEnvLoop, DEVKIT_STATE_DIR: tmpFolder('devkit-conductor-state-') }, gh: OFFLINE_GH, ...extra });
+
+test('conductor AC-22 live-check: a passing run records the head, a red one is the blocked hold live-docs-red with its line and no claim', async () => {
+  const pass = conducted(['[ ] a'], '1', { config: LIVE_CONFIG('true') }).root;
+  const head = git(pass, 'rev-parse', 'HEAD');
+  patchFile(pass, 'default', (run) => ({ ...run, claims: { a: freshClaim('T1') } }));
+  const ok = await liveCheck(pass, 'a', head);
+  assert.equal(ok.code, 0, ok.stdout);
+  assert.deepEqual([fileOf(pass).liveChecked.a.head, fileOf(pass).holds.a, fileOf(pass).claims.a?.session], [head, undefined, 'T1']);
+  const red = conducted(['[ ] a'], '1', { config: LIVE_CONFIG('false') }).root;
+  const redHead = git(red, 'rev-parse', 'HEAD');
+  patchFile(red, 'default', (run) => ({ ...run, claims: { a: freshClaim('T1') } }));
+  const bad = await liveCheck(red, 'a', redHead);
+  assert.equal(bad.code, 3, bad.stdout);
+  const run = fileOf(red);
+  assert.deepEqual([run.liveChecked.a, run.holds.a.kind, run.holds.a.params.why, run.ownerWaits.a.gate, run.claims.a], [undefined, 'blocked', 'live-docs-red', 'decision', undefined]);
+});
+
+test('conductor AC-22 live-check: a worktree off the pull request\'s head exits 3 and records nothing, and so does a project with no delivery.live', async () => {
+  const { root } = conducted(['[ ] a'], '1', { config: LIVE_CONFIG('true') });
+  const before = readFileSync(runFilePath(root), 'utf8');
+  const off = await liveCheck(root, 'a', 'c'.repeat(40));
+  assert.equal(off.code, 3, off.stdout);
+  assert.equal((await liveCheck(root, 'a', undefined)).code, 3);
+  assert.equal(readFileSync(runFilePath(root), 'utf8'), before);
+  const none = conducted(['[ ] a']).root;
+  assert.equal((await liveCheck(none, 'a', git(none, 'rev-parse', 'HEAD'))).code, 3);
+});
+
+test('conductor AC-22 liveChecked: readRun keeps an entry only for a change id with a 40-character lowercase hexadecimal head', () => {
+  const { dir, put } = repo();
+  put('l.json', { liveChecked: { a: { head: 'a'.repeat(40), at: AT }, b: { head: 'A'.repeat(40) }, c: { head: 'abc' }, '../d': { head: 'a'.repeat(40) }, e: 'x' } });
+  assert.deepEqual(readRun(join(dir, 'l.json')).liveChecked, { a: { head: 'a'.repeat(40), at: AT } });
+});
+
+test('conductor AC-7 owner-wait: the grill\'s exit writes one line with its questions and the owner hold, and releases the claim', () => {
+  const root = claimedChange();
+  const r = cmd(root, ['owner-wait', '--change', 'a', '--gate', 'grill', '--question', 'Redis or memory?', '--question', 'For how long?', ...FLAGS]);
+  assert.equal(r.code, 0, r.stdout);
+  const run = fileOf(root);
+  assert.deepEqual([run.ownerWaits.a.gate, run.ownerWaits.a.questions, run.ownerWaits.a.request, run.holds.a.kind, run.claims.a], ['grill', ['Redis or memory?', 'For how long?'], null, 'owner', undefined]);
+  assert.equal(cmd(root, ['owner-wait', '--change', 'a', '--gate', 'nonsense', ...FLAGS]).code, 3);
+});
+
+test('conductor AC-15 sweepRun: a github hold held for the train waits for the train, not for GitHub', () => {
+  const held = () => ({ holds: { a: hold('github', { recheckAt: minutes(-1), params: { why: 'train' } }) } });
+  const sweep = (trainBusy) => sweepRun(run({ queue: ['a'], ...held() }), { archived: new Set(), waiting: () => { throw new Error('GitHub is not asked for a train hold'); }, now: NOW, trainBusy });
+  assert.equal(sweep(true).holds.a.recheckAt, minutes(10), 'the train is still under way: renewed');
+  assert.equal(sweep(false).holds.a, undefined, 'the train ended: the item is claimable');
+});

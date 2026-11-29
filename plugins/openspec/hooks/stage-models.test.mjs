@@ -981,13 +981,15 @@ function switchWorld({ model = 'opus[1m]', run = {}, entry = {} } = {}) {
 test('stage-models AC-6 a new change session starts on the model of its grill, the start input holding it beside context fresh', () => {
   const root = projectWith(roadmapText('[ ] a'));
   addOpen(root, 'a');
-  const r = doRun(root, 'roadmap', { extra: ['--change-sessions'] });
+  putRun(root, { changeSessions: true, places: 1, turn: 'typed' }); // `run` takes no --change-sessions since helper-conductor task 2.4 (class R, deleted with the session starts in task 5.3)
+  const r = doNext(root, ['--turn', 'typed']);
   assert.equal(r.code, 0, r.stdout);
   const start = jsonOf(r.stdout).actions[0];
   assert.deepEqual([start.kind, start.input.model, start.input.context], ['session-start', 'opus', 'fresh']);
   const table = projectWith(roadmapText('[ ] a'), { config: `schema: devkit\n${tableText({ requirements: 'sonnet' })}` });
   addOpen(table, 'a');
-  assert.equal(jsonOf(doRun(table, 'roadmap', { extra: ['--change-sessions'] }).stdout).actions[0].input.model, 'sonnet', 'the project table sets the start model');
+  putRun(table, { changeSessions: true, places: 1, turn: 'typed' });
+  assert.equal(jsonOf(doNext(table, ['--turn', 'typed']).stdout).actions[0].input.model, 'sonnet', 'the project table sets the start model');
 });
 
 test('stage-models AC-6 a change resumed at its implementation starts on sonnet, and an action with no model adds no model field', () => {

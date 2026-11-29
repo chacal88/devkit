@@ -198,7 +198,7 @@ export const doSessionNext = (cwd, extra = [], opts = {}) => cmd(cwd, ['session-
 
 // A clone with an origin. Change `b` (line `after: a`) works in its own worktree on branch b, which has its own commit; `a` is archived on
 // the default branch (and pushed) only when asked; `conflict` makes both sides change the same file.
-export function upBase({ archive = true, conflict = false } = {}) {
+export function upBase({ archive = true, conflict = false, conducted = false } = {}) {
   const origin = tmpFolder('devkit-upfront-origin-');
   git(origin, 'init', '-q', '--bare', '-b', 'main');
   const root = projectWith(roadmapText('[x] a', '[ ] b (after: a)'));
@@ -222,10 +222,21 @@ export function upBase({ archive = true, conflict = false } = {}) {
     commitAll(root, 'archive a');
     git(root, 'push', '-q', 'origin', 'main');
   }
-  putRun(root, { changeSessions: true, places: 2, tickets: upTickets('b', { claimedBy: 'S-b' }) });
+  putRun(root, conducted ? conductedRun(['b'], { places: 2 }) : { changeSessions: true, places: 2, tickets: upTickets('b', { claimedBy: 'S-b' }) });
   return { root, wt };
 }
 export const sessionNextOf = (cwd, id, opts = {}) => jsonOf(cmd(cwd, ['session-next', '--change', id, ...FLAGS], opts).stdout);
+
+// The run record of a conducted run (helper-conductor D-2): its task, its queue and one live claim of the tick session T1 for each id; `over` replaces any of it.
+export const conductedRun = (ids = ['a'], over = {}) => {
+  const now = new Date().toISOString();
+  return {
+    changeSessions: false, tickets: {}, places: 1, queue: ids, task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: now },
+    claims: Object.fromEntries(ids.map((id) => [id, { session: 'T1', at: now, heartbeat: now }])), ...over,
+  };
+};
+// What `helper-next` prints for a change of a conducted run, as JSON (`session-next`'s successor, helper-conductor D-7).
+export const helperNextOf = (cwd, id, opts = {}) => jsonOf(cmd(cwd, ['helper-next', '--change', id, '--session', 'T1', ...FLAGS], opts).stdout);
 
 // The change session of `a`, held at its stop: the transcript of a started session that ran session-next, and the hook's input.
 export const upStopInput = (root, { session = LK_SESSION } = {}) => ({

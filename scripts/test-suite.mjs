@@ -9,6 +9,7 @@
 // `--own-files` (ADR 0036) runs only the tests the branch's own files map to, by
 // scripts/test-map.json, and prints each choice before the first `start` line; it runs the whole suite when it cannot tell, and on a
 // train branch. Without it, nothing of this runs and the map is never read.
+// `DEVKIT_TEST_CONCURRENCY` (a whole number from 1) is a ceiling on the files at once: a conducted roadmap run sets it through `roadmap-loop.mjs test-run` (helper-conductor D-25); any other value is ignored.
 // Exit codes: 0 green, or no test selected; 1 a failed file, a leftover, a refused import, a refused map or no test file; 2 a usage error;
 // 130 after SIGINT; 143 after SIGTERM.
 import { execFileSync, spawn } from 'node:child_process';
@@ -300,6 +301,9 @@ function parseArgs(argv, root, files) {
     }
   }
   if (options.ownFiles && options.only.length) throw new UsageError('--own-files takes no file argument');
+  // A conducted roadmap run caps the files at once of every test run on its machine (helper-conductor D-25): a whole number from 1 is a ceiling, any other value is ignored.
+  const ceiling = process.env.DEVKIT_TEST_CONCURRENCY ?? '';
+  if (/^[1-9][0-9]*$/.test(ceiling)) options.concurrency = Math.min(options.concurrency, Number(ceiling));
   return options;
 }
 

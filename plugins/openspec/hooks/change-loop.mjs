@@ -342,6 +342,9 @@ export const MESSAGES = {
     'roadmap-ended-done': 'Every change of the roadmap is archived. The run is over.',
     'roadmap-ended-stopped': 'The run stopped. Call /devkit roadmap to go on from where each change stayed.',
     'roadmap-ended-stuck': 'Nothing more can start or run on its own. Each open change needs: {list}.',
+    'roadmap-no-task': 'The app refused the run\'s scheduled task: nothing was started.',
+    'roadmap-no-run': 'No roadmap run is under way here: type /devkit roadmap to start one.',
+    'roadmap-task-left': 'The run is over. Delete its scheduled task {task} with one click in the app\'s scheduled tasks; until then each of its firings is refused before the model and costs nothing.',
     'need.owner': '{id}, {gate}',
     'need.blocked': '{id}, a fix: {why}',
     'need.after': '{id}, {after} archived first',
@@ -357,6 +360,7 @@ export const MESSAGES = {
     'gate.stage': 'your result for an unfinished file',
     'gate.by-hand': 'your delivery by hand',
     'gate.budget': 'a higher token budget',
+    'gate.task-left': 'the run\'s scheduled task, to delete in the app',
     'status-count': 'Roadmap: {open} open of {places} · {queue} in the queue · {archived} archived',
     'status-held': 'Starts held: processor at {load}% (limit {limit}%)',
     'status-owner': 'Waiting for you',
@@ -655,6 +659,9 @@ export const MESSAGES = {
     'roadmap-ended-done': 'Todas as changes do roadmap estão arquivadas. A rodada terminou.',
     'roadmap-ended-stopped': 'A rodada parou. Chame /devkit roadmap para seguir de onde cada change ficou.',
     'roadmap-ended-stuck': 'Nada mais pode começar ou rodar sozinho. Cada change aberta precisa de: {list}.',
+    'roadmap-no-task': 'O app recusou a tarefa agendada da rodada: nada foi começado.',
+    'roadmap-no-run': 'Nenhuma rodada de roadmap está em andamento aqui: digite /devkit roadmap para começar uma.',
+    'roadmap-task-left': 'A rodada terminou. Apague a tarefa agendada {task} com um clique nas tarefas agendadas do app; até lá cada disparo dela é recusado antes do modelo e não custa nada.',
     'need.owner': '{id}, {gate}',
     'need.blocked': '{id}, uma correção: {why}',
     'need.after': '{id}, que {after} seja arquivada antes',
@@ -670,6 +677,7 @@ export const MESSAGES = {
     'gate.stage': 'o resultado de um arquivo inacabado',
     'gate.by-hand': 'a sua entrega à mão',
     'gate.budget': 'um orçamento de tokens maior',
+    'gate.task-left': 'a tarefa agendada da rodada, para apagar no app',
     'status-count': 'Roadmap: {open} abertas de {places} · {queue} na fila · {archived} arquivadas',
     'status-held': 'Começos segurados: processador em {load}% (limite {limit}%)',
     'status-owner': 'Esperando você',
@@ -885,7 +893,8 @@ export function gateOf(action) {
 }
 
 // What a new coordinating session keeps of the run file: what outlives the session that started it (D-1, D-9; `placed` is the changes opened for another machine, remote-worker D-8).
-export const OUTLIVES = ['startedSessions', 'tickets', 'occupied', 'placed', 'queued', 'waits'];
+// The conductor's task, queue, claims, holds, owner lines and train outlive it too (helper-conductor D-5): a run typed again from another session keeps them.
+export const OUTLIVES = ['startedSessions', 'tickets', 'occupied', 'placed', 'queued', 'waits', 'task', 'queue', 'claims', 'holds', 'ownerWaits', 'train', 'capacity', 'liveChecked'];
 
 // The run file's shape and its reading live in run-file.mjs (remote-worker D-9); this module and its callers read them from here.
 export { emptyRun, readRun, runFilePath };

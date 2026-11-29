@@ -106,7 +106,7 @@ function unclosedQuote(raw) {
   return (quote === '"' || quote === "'") && text.indexOf(quote, 1) === -1;
 }
 
-const DELIVERY_KEYS = ['model', 'base', 'test_branch', 'train'];
+const DELIVERY_KEYS = ['model', 'base', 'test_branch', 'train', 'live'];
 
 // The `devkit:` block of openspec/config.yaml, read with one level of nesting (delivery-models D-1, D-11):
 // { driver, language, budget, release_tag, delivery: { model, base, test_branch, train, trainUnclosed? }, models } (`budget` from change-budget,
@@ -138,6 +138,7 @@ export function parseDevkitBlock(text, key = 'devkit') {
       if (inDelivery && DELIVERY_KEYS.includes(m[2])) {
         block.delivery[m[2]] = value;
         if (m[2] === 'train') block.delivery.trainUnclosed = unclosedQuote(m[3]);
+        if (m[2] === 'live') block.delivery.liveUnclosed = unclosedQuote(m[3]);
       }
       if (inModels) {
         if (modelsIndent === null) modelsIndent = m[1].length;
@@ -210,6 +211,20 @@ export function trainSetting(block) {
   if (trainUnclosed) return { suite: null, problem: { kind: 'unknown', setting: 'delivery-train', value: train } };
   if (model === 'trunk' || model === 'trunk-auto') return { suite: train, problem: null };
   return { suite: null, problem: { kind: 'train-model', model: model === 'two-prs' ? model : null } };
+}
+
+// { command, problem } from a parsed block (helper-conductor D-25): the command of the live documents' tests an `openspec/`-only pull request runs before it merges, read as
+// `trainSetting` reads the train; `problem` is { kind: 'unknown', setting: 'delivery-live', value } for a value that opens a quote it never closes. Without the key both are null.
+export function liveSetting(block) {
+  const { live, liveUnclosed } = block?.delivery ?? {};
+  if (!live) return { command: null, problem: null };
+  if (liveUnclosed) return { command: null, problem: { kind: 'unknown', setting: 'delivery-live', value: live } };
+  return { command: live, problem: null };
+}
+
+// The live-documents command of the project at `root`; no file, or one that cannot be read, is no command.
+export function readLiveSetting(root) {
+  try { return liveSetting(parseDevkitBlock(readFileSync(join(root, 'openspec', 'config.yaml'), 'utf8'))); } catch { return liveSetting(null); }
 }
 
 // The train setting of the project at `root`; no file, or one that cannot be read, is no train.
@@ -1514,7 +1529,7 @@ export const ROADMAPS_DIR = 'openspec/roadmaps';
 const DEFAULT_ROADMAP_FILE = 'openspec/roadmap.md';
 // The one round-label pattern: `isRoundLabel`, `roundLabelOf`, `roadmapRunOf` and the loop's command words all build their match from it.
 export const ROUND_LABEL = '[a-z0-9][\\w.-]*';
-const NOT_A_NAME = new Set(['stop', 'round', 'default']);
+const NOT_A_NAME = new Set(['stop', 'round', 'default', 'tick']);
 
 // A roadmap's name: lower-case letters, digits and hyphens, that no command word or round number can be mistaken for.
 export const isRoadmapName = (name) => typeof name === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(name) && !NOT_A_NAME.has(name) && !/^\d+$/.test(name);
@@ -1674,6 +1689,48 @@ export function mainCheckout(root) {
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     return common ? dirname(common) : null;
   } catch { return null; }
+}
+
+// The common git directory of a checkout, read with `node:fs` only and no process (helper-conductor D-3): `<root>/.git` a folder → that folder; a file
+// `gitdir: <path>` → `<path>/commondir` resolved against `<path>` when it exists, else `<path>`; anything unreadable → null.
+export function commonDirOf(root) {
+  const dotGit = join(root, '.git');
+  try {
+    if (statSync(dotGit).isDirectory()) return dotGit;
+    const pointer = readFileSync(dotGit, 'utf8').match(/^gitdir:\s*(.+?)\s*$/m)?.[1];
+    if (!pointer) return null;
+    const gitdir = resolve(root, pointer);
+    try { return resolve(gitdir, readFileSync(join(gitdir, 'commondir'), 'utf8').trim()); } catch { return statSync(gitdir).isDirectory() ? gitdir : null; }
+  } catch { return null; }
+}
+
+// Whether the clone has a conducted roadmap run (helper-conductor D-25): some run file of `localRunFiles(root)` parses and holds an object `task`. Files only; any error reads as false for that file.
+export function conductedOf(root) {
+  for (const { file } of localRunFiles(root)) {
+    try {
+      const parsed = JSON.parse(readFileSync(file, 'utf8'));
+      if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.task !== null && typeof parsed.task === 'object' && !Array.isArray(parsed.task)) return true;
+    } catch { /* a missing or broken run file is no run */ }
+  }
+  return false;
+}
+
+// The run file of a roadmap, as `runFilePath` names it but read from the files only: `<common dir>/devkit/roadmap-run.json` for `default`,
+// `roadmap-run-<name>.json` for a named roadmap, null with no common dir.
+export function localRunFilePath(root, roadmap = 'default') {
+  const common = commonDirOf(root);
+  return common === null ? null : join(common, 'devkit', roadmap === 'default' ? 'roadmap-run.json' : `roadmap-run-${roadmap}.json`);
+}
+
+// `runFiles` with `node:fs` only: [{ name, file }], the default always (its file existing or not), then every `roadmap-run-<name>.json` of that folder whose
+// name passes `isRoadmapName`, sorted by name; [] with no common dir.
+export function localRunFiles(root) {
+  const defaultFile = localRunFilePath(root);
+  if (defaultFile === null) return [];
+  let names = [];
+  try { names = readdirSync(dirname(defaultFile)); } catch { /* no folder: only the default run */ }
+  const named = names.map((n) => /^roadmap-run-(.+)\.json$/.exec(n)?.[1]).filter((n) => n !== undefined && isRoadmapName(n)).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return [{ name: 'default', file: defaultFile }, ...named.map((name) => ({ name, file: localRunFilePath(root, name) }))];
 }
 
 // The range of @fission-ai/openspec a package.json declares, or null (also when the file is unreadable).

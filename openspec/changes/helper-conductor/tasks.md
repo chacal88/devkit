@@ -117,7 +117,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
 `89bb20fd` (`runFilePath(cwd, roadmap)`, `runLockPath`, `runFiles`, `runFileOfChange`,
 `parseRoadmapArgs`); every other task of phases 2 to 6 starts on the coordinator's word, on that code.
 
-- [ ] 2.1 The run file (D-2, D-3): in `plugins/openspec/hooks/run-file.mjs`, `emptyRun` and `readRun`
+- [x] 2.1 The run file (D-2, D-3): in `plugins/openspec/hooks/run-file.mjs`, `emptyRun` and `readRun`
   with `task`, `ended`, `queue`, `claims` (`{ session, at, heartbeat }`), `holds` (`elsewhere` with
   its 30-minute `recheckAt`, `delegated` with its gate and quote), `ownerWaits` (the `@train` and
   `@run` keys kept), `train` (its `hold` with `recheckAt`); the removed fields not read;
@@ -181,7 +181,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   12-line summary refusal, the answer file, the 200-character cut of an approval's words) and
   `plugins/openspec/hooks/request-file.test.mjs`. Map: its `files` key. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^request "` passes.
-- [ ] 2.4 The typed command and the task (D-5): `run` reads `multi-roadmaps`' words
+- [x] 2.4 The typed command and the task (D-5): `run` reads `multi-roadmaps`' words
   (`parseRoadmapArgs`, `[<name>] [round <k>] [<n> | stop]`) and writes that roadmap's run file
   (`runFilePath(start, <name>)`), records its queue (round `<k>`'s lines only when named, written anew,
   never appended) and prints `install-task` (only `run` prints it) only when no run file of `runFiles`
@@ -203,7 +203,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   `alpha round 2` queues round 2's lines only; `tick` and `next` never print
   `install-task`; stop with no live claim records `ended` and `task: null`; no decision of `run`,
   `stop` or `tick` names a delete, an update or a run of a task. Check: as in 2.1.
-- [ ] 2.5 The tick, its claim and its sweep (D-6, D-18): `tick --session`, `tick-recorded`, over the
+- [x] 2.5 The tick, its claim and its sweep (D-6, D-18): `tick --session`, `tick-recorded`, over the
   run files of `runFiles` (the default first, then the named ones by name), acting on the first run
   each rule matches and printing that run's line (`devkit-roadmap: <places>`, or `devkit-roadmap:
   <name> <places>` for a named run); the sweep; the claim under that run file's `updateRun` and
@@ -220,7 +220,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   `devkit-roadmap: alpha <places>`; with both ready it claims the default's item; `alpha` done while the
   default run records the task ends `alpha` with no `@run` line, and the default's later end writes it.
   Check: as in 2.1.
-- [ ] 2.6 The drive's verbs (D-7, D-14): `helper-next` from `session-next`'s place, load, dependency,
+- [x] 2.6 The drive's verbs (D-7, D-14): `helper-next` from `session-next`'s place, load, dependency,
   merge-base and budget logic, on the run file of its change (`runFileOfChange`, a named run's
   included), with D-7's table of ends (a `blocked` end writes its hold and the
   owner line of gate `decision`; an `archived` end its hold and no line; a `delegated` end its hold
@@ -234,7 +234,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   `roadmap-loop-followups.test.mjs`, `roadmap-loop-upfront.test.mjs`, `change-loop-remote-state.test.mjs`,
   `change-loop-declared.test.mjs`), each keeping its invariant. Check: as in 2.1, and
   `node scripts/test-suite.mjs --test-name-pattern="^upfront AC-(8|9|10) "` passes.
-- [ ] 2.7 The owner's place (D-8, D-17, D-19): `request`, `answer`, `owner-waits [--session]`,
+- [x] 2.7 The owner's place (D-8, D-17, D-19): `request`, `answer`, `owner-waits [--session]`,
   `owner-watch`, `answered` (`--change @run --roadmap <name> --gate task-left` included), `pushed`,
   `record-delegated`, each `--change <id>` verb on `runFileOfChange`'s file; `owner-waits` over every
   run file of `runFiles` (each line with its `roadmap`) and `owner-watch` exiting on a line of any run
@@ -243,10 +243,10 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   pushed once. Tests `conductor AC-7 `, `AC-8 `, `AC-9 line`, `AC-14 `, `AC-16 `: `owner-watch` exits
   on a new `@run` line and when `task` is null; `owner-waits --session` marks it shown. Check: as in
   2.1.
-- [ ] 2.8 The siblings (D-20): `siblings --change`, and the `- Siblings:` line the approval adds. Tests
+- [x] 2.8 The siblings (D-20): `siblings --change`, and the `- Siblings:` line the approval adds. Tests
   `conductor AC-17 `, with a test that `deliver-check.mjs` answers the same with and without the line.
   Check: as in 2.1.
-- [ ] 2.9 The train's claim (D-21, its CLI part): the `boarded` hold, `@train` readiness (rule 4a with
+- [x] 2.9 The train's claim (D-21, its CLI part): the `boarded` hold, `@train` readiness (rule 4a with
   `facts.train.hold`), the train's claim (`{ claim: { train: true, root } }`) and `ownerWaits['@train']`
   in the default run file only, and `train-end` with every row of D-21's table of ends, a left
   change's hold written in its own run file; `answered`
@@ -257,12 +257,12 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   gets `blocked` with `train-red` and its line, one with `why: conflict` loses its hold and is
   claimable; a boarded change of `alpha` and one of the default run give one train claim, in
   `roadmap-run.json`. Check: as in 2.1.
-- [ ] 2.10 The check before an opening (D-22): `precheck`, `skip`. Tests `conductor AC-19 `: a parked
+- [x] 2.10 The check before an opening (D-22): `precheck`, `skip`. Tests `conductor AC-19 `: a parked
   branch on a local bare `origin` fixture is reused, a branch with no folder is `branch-taken`, a skip
   records `skipped` and its request. Check: as in 2.1.
-- [ ] 2.11 The escalation's re-hand (D-23): the `escalated` hold, its request, readiness on the
+- [x] 2.11 The escalation's re-hand (D-23): the `escalated` hold, its request, readiness on the
   answer file, the plain `helper-next`. Tests `conductor AC-20 `. Check: as in 2.1.
-- [ ] 2.12 The machines (D-13, conservative): in a conducted run `open` never takes `--machine` and
+- [x] 2.12 The machines (D-13, conservative): in a conducted run `open` never takes `--machine` and
   a loaded machine holds the item; the push after `open` (`push --what open`); the `elsewhere` hold;
   the takeover of a released or stale claim by a fetch and a worktree from the pushed branch;
   `remoteSessionStartOf` no longer called. Tests `conductor AC-21 ` with two clones of one bare
@@ -274,7 +274,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   added from `origin/<id>`. The class M tests of D-15 that place a change on `avel` in a run with a
   task are rewritten to the same rule (the legacy run file with no task keeps ADR 0020's placement).
   Check: as in 2.1.
-- [ ] 2.13 ADR 0013's Note (D-2) and the class M test "followups AC-3 run file" reading it. Grep the
+- [x] 2.13 ADR 0013's Note (D-2) and the class M test "followups AC-3 run file" reading it. Grep the
   tests for `0013-the-roadmap-coordinator-is-the-owners-session.md` first (D-15's pin rule). Check:
   `node scripts/test-suite.mjs --test-name-pattern="^followups (AC-3|ADR 0014) "` passes.
 - [x] 2.14a The test-slot ledger, add-only part of D-25: the new
@@ -303,7 +303,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   `test-slots.mjs` linking `test-slots.test.mjs`; `change-loop.mjs`'s list is left as it is, because
   the test-map-hub-links AC-3 test (`plugins/openspec/hooks/test-suite.test.mjs:1171`) pins it to its kept readers. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^capacity AC-22 "` passes.
-- [ ] 2.14 The test capacity (D-25), the rest once 2.14a is done: `capacity` in `emptyRun`/`readRun`
+- [x] 2.14 The test capacity (D-25), the rest once 2.14a is done: `capacity` in `emptyRun`/`readRun`
   with `gatesOf` and `concurrencyOf` in `plugins/openspec/hooks/run-file.mjs`; `run --test-gates
   --test-concurrency`; the two `userConfig` settings in `plugins/openspec/.claude-plugin/plugin.json`;
   the `test-run` verb of `roadmap-loop.mjs`, which calls 2.14a's `waitForSlot` with
@@ -332,7 +332,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   `test-slots.mjs` key is 2.14a's). Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(capacity |conductor AC-22 |suite-capacity |roadmap-loop setting:)"`
   passes.
-- [ ] 2.15 The `openspec/`-only pull request (D-25): `conductedOf(root)` in
+- [x] 2.15 The `openspec/`-only pull request (D-25): `conductedOf(root)` in
   `plugins/openspec/hooks/guard.mjs` (`node:fs` only, true when some run file of `localRunFiles(root)`
   parses and holds an object `task`); in
   `plugins/openspec/hooks/deliver-check.mjs` `collectState` leaves the `train` facts out and records

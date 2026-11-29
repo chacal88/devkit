@@ -1,13 +1,15 @@
 // node scripts/test-suite.mjs plugins/openspec/hooks/test-slots.test.mjs
 // helper-conductor D-25 (AC-22): the machine's test-slot ledger, `test-slots.json` in the state folder. It drives the module's
 // exports with `DEVKIT_STATE_DIR` a folder of the test, `gates` passed in, an injected `alive` and `sleep` and a recording `log`.
-// The `test-run` verb that calls the module is a later task's.
+// The `test-run` verb of `roadmap-loop.mjs`, which is the module's one caller, is driven below as a process on a fixture clone.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync, readFileSync, existsSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
-import { join } from 'node:path';
+import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { join, dirname } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
+import { gitRepo, putRun, runFileOf, cleanEnvLoop } from './test-fixtures.mjs';
 import { SLOTS_LOCK, SLOT_STEP_MS, slotsPaths, readSlots, tryTakeSlot, releaseSlots, waitForSlot } from './test-slots.mjs';
 
 const NOW = new Date('2026-11-28T16:00:00.000Z');
@@ -186,4 +188,102 @@ test('capacity AC-22 ledger: a ledger written by a take is the version-1 shape o
   const disk = JSON.parse(readFileSync(file, 'utf8'));
   assert.deepEqual(Object.keys(disk).sort(), ['gates', 'suite', 'trainWaiting', 'version']);
   assert.equal(disk.version, 1);
+});
+
+// ---------------------------------------------------------------- the test-run verb (D-25)
+
+const LOOP = fileURLToPath(new URL('./roadmap-loop.mjs', import.meta.url));
+const TASK = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: NOW.toISOString() };
+const sleepMs = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+// A clone with a run file that records a task and the caps `capacity`, and a state folder of its own for the ledger.
+function clone(options = {}) {
+  const task = 'task' in options ? options.task : TASK; // `task: undefined` is no run file at all, `task: null` a run file with no task
+  const capacity = 'capacity' in options ? options.capacity : { suites: 1, gates: 2, concurrency: 3, at: NOW.toISOString() };
+  const root = gitRepo({ config: 'schema: devkit\n', files: { 'openspec/roadmap.md': '# Roadmap\n\n## Round 1: x\n- [ ] a\n' } });
+  if (task !== undefined) putRun(root, { task, capacity, queue: ['a'] });
+  const state = tmpFolder('devkit-slots-state-');
+  return { root, state, env: { ...cleanEnvLoop, DEVKIT_STATE_DIR: state }, out: tmpFolder('devkit-slots-out-') };
+}
+
+function testRun(world, args, { cwd = world.root } = {}) {
+  const child = spawn(process.execPath, [LOOP, 'test-run', ...args], { cwd, env: world.env, stdio: ['ignore', 'pipe', 'pipe'] });
+  let stderr = '';
+  let stdout = '';
+  child.stderr.on('data', (d) => { stderr += d; });
+  child.stdout.on('data', (d) => { stdout += d; });
+  const done = new Promise((resolve) => { child.on('close', (code, signal) => resolve({ code, signal, stdout, stderr })); });
+  return { child, done };
+}
+
+async function until(check, what) {
+  for (let i = 0; i < 200; i++) { if (check()) return; await sleepMs(50); }
+  assert.fail(`timed out waiting for ${what}`);
+}
+
+test('capacity AC-22 test-run: no run file, or no task in any run file, runs the command at once with no slot', async () => {
+  for (const world of [clone({ task: undefined }), clone({ task: null })]) {
+    const { done } = testRun(world, ['--change', 'a', '--kind', 'gate', '--', 'echo', 'ran', '>', join(world.out, 'ran')]);
+    const r = await done;
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(readFileSync(join(world.out, 'ran'), 'utf8'), 'ran\n');
+    assert.equal(existsSync(join(world.state, 'test-slots.json')), false, 'no ledger was made');
+  }
+});
+
+test('capacity AC-22 test-run: with a task it takes its slot, the child sees the files cap, and the exit code is the child\'s', async () => {
+  const world = clone();
+  const seen = join(world.out, 'seen');
+  const r = await testRun(world, ['--change', 'a', '--kind', 'gate', '--', `echo $DEVKIT_TEST_CONCURRENCY > ${seen}; exit 7`]).done;
+  assert.equal(r.code, 7, r.stderr);
+  assert.equal(readFileSync(seen, 'utf8'), '3\n');
+  assert.deepEqual(readSlots({ env: world.env }).gates, [], 'the slot is given back');
+});
+
+test('capacity AC-22 test-run: a whole suite takes the suite slot while it runs, and a train\'s suite takes it with owner @train', async () => {
+  const world = clone();
+  const marks = join(world.out, 'held');
+  const probe = `node -e "const l=JSON.parse(require('fs').readFileSync('${join(world.state, 'test-slots.json')}','utf8')); require('fs').writeFileSync('${marks}', JSON.stringify(l.suite))"`;
+  assert.equal((await testRun(world, ['--change', 'a', '--kind', 'suite', '--', probe]).done).code, 0);
+  const held = JSON.parse(readFileSync(marks, 'utf8'));
+  assert.deepEqual([held.owner, typeof held.pid], ['a', 'number']);
+  assert.equal((await testRun(world, ['--train', '--kind', 'suite', '--', probe]).done).code, 0);
+  assert.equal(JSON.parse(readFileSync(marks, 'utf8')).owner, '@train');
+  assert.equal(readSlots({ env: world.env }).suite, null);
+});
+
+test('capacity AC-22 test-run: with only roadmap-run-alpha.json recording a task, a default change\'s gate is capped by alpha\'s caps', async () => {
+  const world = clone({ task: undefined });
+  mkdirSync(dirname(runFileOf(world.root)), { recursive: true });
+  writeFileSync(join(dirname(runFileOf(world.root)), 'roadmap-run-alpha.json'), JSON.stringify({ version: 1, task: TASK, capacity: { suites: 1, gates: 1, concurrency: 5, at: NOW.toISOString() } }));
+  const seen = join(world.out, 'seen');
+  const r = await testRun(world, ['--change', 'a', '--kind', 'gate', '--', `echo $DEVKIT_TEST_CONCURRENCY > ${seen}`]).done;
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(readFileSync(seen, 'utf8'), '5\n');
+});
+
+test('capacity AC-22 test-run: a run whose capacity is null is capped at the defaults of two gates and four files', async () => {
+  const world = clone({ capacity: null });
+  const seen = join(world.out, 'seen');
+  await testRun(world, ['--change', 'a', '--kind', 'gate', '--', `echo $DEVKIT_TEST_CONCURRENCY > ${seen}`]).done;
+  assert.equal(readFileSync(seen, 'utf8'), '4\n');
+});
+
+test('capacity AC-22 test-run: SIGTERM frees the slot and ends the child, and the process exits 143', async () => {
+  const world = clone();
+  const { child, done } = testRun(world, ['--change', 'a', '--kind', 'gate', '--', 'sleep 30']);
+  await until(() => readSlots({ env: world.env }).gates.some((g) => g.pid === child.pid), 'the slot to be taken');
+  child.kill('SIGTERM');
+  const r = await done;
+  assert.equal(r.code, 143, r.stderr);
+  assert.deepEqual(readSlots({ env: world.env }).gates.filter((g) => g.pid === child.pid), []);
+});
+
+test('capacity AC-22 test-run: no -- or an empty command exits 3 with nothing taken, and so does a missing kind', async () => {
+  const world = clone();
+  for (const args of [['--change', 'a', '--kind', 'gate'], ['--change', 'a', '--kind', 'gate', '--'], ['--change', 'a', '--kind', 'other', '--', 'true'], ['--kind', 'gate', '--', 'true'], ['--train', '--change', 'a', '--kind', 'suite', '--', 'true']]) {
+    const r = await testRun(world, args).done;
+    assert.equal(r.code, 3, `${args.join(' ')}: ${r.stdout}`);
+  }
+  assert.equal(existsSync(join(world.state, 'test-slots.json')), false);
 });
