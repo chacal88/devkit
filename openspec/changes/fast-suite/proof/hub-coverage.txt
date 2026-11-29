@@ -1,0 +1,138 @@
+fast-suite task 3.3: the coverage run of D-8 (the method of test-map-hub-links D-4) on head 663f9d22
+command: node <scratch>/coverage.mjs <worktree root> /var/tmp/devkit-fast-suite/cov   (script verbatim below)
+before: 21:42  up 2 days, 11 mins, 1 user, load averages: 4.77 6.58 7.85
+exit 0
+after: 21:58  up 2 days, 28 mins, 1 user, load averages: 41.78 33.21 21.99
+method: NODE_V8_COVERAGE per suite test file run alone (node --test --test-reporter=dot <file>), at most 6 at once, a fresh TMPDIR under /var/tmp;
+"beyond load" = functions of the hub with a count above 0 (the test's own process and the processes it spawns), less the baseline of a run that only imports the hub.
+baseline functions: {"plugins/openspec/hooks/change-loop.mjs":10,"plugins/openspec/hooks/deliver-check.mjs":3,"plugins/openspec/hooks/guard.mjs":2,"plugins/openspec/hooks/flow-check.mjs":2,"plugins/openspec/hooks/train-loop.mjs":2,"plugins/openspec/hooks/conduct-check.mjs":2}
+One test file exited 1 in this run, under six at once: plugins/openspec/hooks/change-loop-remote-state.test.mjs (a timing guard under load, task 1.7's one listed
+load-sensitive timer); its counts are those of the part that ran.
+
+Per file, seconds and beyond-load counts for the six hubs:
+plugins/compozy/kit/scripts/adoption.test.mjs | 0.1 s | exit 0 | change-loop 0, deliver-check 0, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/compozy/kit/scripts/devkit-kit.test.mjs | 4.4 s | exit 0 | change-loop 0, deliver-check 0, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/compozy/kit/scripts/gen-agents.test.mjs | 2.7 s | exit 0 | change-loop 0, deliver-check 0, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/compozy/kit/scripts/install-kit.test.mjs | 2.3 s | exit 0 | change-loop 0, deliver-check 0, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/compozy/kit/scripts/loop-templates.test.mjs | 0.2 s | exit 0 | change-loop 0, deliver-check 0, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/core/skills/review-change/scripts/review-round.test.mjs | 5.5 s | exit 0 | change-loop 0, deliver-check 0, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/change-loop-compozy.test.mjs | 259.9 s | exit 0 | change-loop 234, deliver-check 167, guard 82, flow-check 94, train-loop 0, conduct-check 11
+plugins/openspec/hooks/change-loop-declared.test.mjs | 199.8 s | exit 0 | change-loop 158, deliver-check 212, guard 57, flow-check 92, train-loop 0, conduct-check 11
+plugins/openspec/hooks/change-loop-guard-modes.test.mjs | 97.5 s | exit 0 | change-loop 123, deliver-check 129, guard 93, flow-check 90, train-loop 0, conduct-check 11
+plugins/openspec/hooks/change-loop-next.test.mjs | 80.9 s | exit 0 | change-loop 137, deliver-check 126, guard 37, flow-check 93, train-loop 0, conduct-check 15
+plugins/openspec/hooks/change-loop-open.test.mjs | 63.3 s | exit 0 | change-loop 157, deliver-check 125, guard 52, flow-check 88, train-loop 0, conduct-check 11
+plugins/openspec/hooks/change-loop-post-merge.test.mjs | 49.2 s | exit 0 | change-loop 85, deliver-check 124, guard 33, flow-check 71, train-loop 0, conduct-check 11
+plugins/openspec/hooks/change-loop-release-note.test.mjs | 102.3 s | exit 0 | change-loop 125, deliver-check 178, guard 53, flow-check 90, train-loop 0, conduct-check 64
+plugins/openspec/hooks/change-loop-remote-state.test.mjs | 197.2 s | exit 1 | change-loop 169, deliver-check 132, guard 68, flow-check 96, train-loop 0, conduct-check 11
+plugins/openspec/hooks/change-loop-remote.test.mjs | 178.7 s | exit 0 | change-loop 177, deliver-check 129, guard 59, flow-check 83, train-loop 0, conduct-check 14
+plugins/openspec/hooks/change-state-listing.test.mjs | 48.2 s | exit 0 | change-loop 95, deliver-check 31, guard 28, flow-check 53, train-loop 0, conduct-check 0
+plugins/openspec/hooks/change-state-stages.test.mjs | 52.7 s | exit 0 | change-loop 108, deliver-check 125, guard 38, flow-check 88, train-loop 0, conduct-check 11
+plugins/openspec/hooks/compozy-driver.test.mjs | 3.2 s | exit 0 | change-loop 1, deliver-check 0, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/conduct-check-release.test.mjs | 44.4 s | exit 0 | change-loop 0, deliver-check 269, guard 32, flow-check 0, train-loop 0, conduct-check 84
+plugins/openspec/hooks/conduct-check-rows.test.mjs | 100.4 s | exit 0 | change-loop 0, deliver-check 200, guard 33, flow-check 0, train-loop 0, conduct-check 107
+plugins/openspec/hooks/conduct-check-sessions.test.mjs | 64.2 s | exit 0 | change-loop 0, deliver-check 236, guard 33, flow-check 0, train-loop 0, conduct-check 113
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs | 94.3 s | exit 0 | change-loop 0, deliver-check 180, guard 24, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs | 191.2 s | exit 0 | change-loop 61, deliver-check 335, guard 40, flow-check 63, train-loop 0, conduct-check 11
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs | 74.5 s | exit 0 | change-loop 0, deliver-check 261, guard 30, flow-check 4, train-loop 0, conduct-check 0
+plugins/openspec/hooks/deliver-check-cli.test.mjs | 207.6 s | exit 0 | change-loop 0, deliver-check 272, guard 29, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/deliver-check-items.test.mjs | 114.1 s | exit 0 | change-loop 0, deliver-check 200, guard 63, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs | 112.9 s | exit 0 | change-loop 0, deliver-check 177, guard 24, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/deliver-check-own-files.test.mjs | 118.8 s | exit 0 | change-loop 0, deliver-check 226, guard 28, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/deliver-check-records.test.mjs | 81.2 s | exit 0 | change-loop 0, deliver-check 238, guard 26, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/deliver-check-update-step.test.mjs | 187.5 s | exit 0 | change-loop 0, deliver-check 217, guard 26, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/delivery-models-archive.test.mjs | 94.8 s | exit 0 | change-loop 47, deliver-check 222, guard 29, flow-check 3, train-loop 0, conduct-check 3
+plugins/openspec/hooks/delivery-models-rows.test.mjs | 101.2 s | exit 0 | change-loop 77, deliver-check 237, guard 55, flow-check 40, train-loop 0, conduct-check 3
+plugins/openspec/hooks/delivery-models-support.test.mjs | 88.5 s | exit 0 | change-loop 0, deliver-check 138, guard 25, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/delivery-train-after.test.mjs | 240.7 s | exit 0 | change-loop 26, deliver-check 333, guard 53, flow-check 3, train-loop 101, conduct-check 67
+plugins/openspec/hooks/delivery-train-archives.test.mjs | 44.9 s | exit 0 | change-loop 47, deliver-check 196, guard 34, flow-check 3, train-loop 8, conduct-check 72
+plugins/openspec/hooks/delivery-train-boarding.test.mjs | 130.3 s | exit 0 | change-loop 18, deliver-check 218, guard 32, flow-check 3, train-loop 0, conduct-check 11
+plugins/openspec/hooks/delivery-train-depart.test.mjs | 92.2 s | exit 0 | change-loop 14, deliver-check 165, guard 29, flow-check 3, train-loop 81, conduct-check 0
+plugins/openspec/hooks/delivery-train-next.test.mjs | 61.0 s | exit 0 | change-loop 14, deliver-check 154, guard 28, flow-check 3, train-loop 54, conduct-check 0
+plugins/openspec/hooks/flow-check.test.mjs | 121.0 s | exit 0 | change-loop 0, deliver-check 221, guard 66, flow-check 216, train-loop 0, conduct-check 66
+plugins/openspec/hooks/guard.test.mjs | 39.3 s | exit 0 | change-loop 64, deliver-check 101, guard 152, flow-check 64, train-loop 0, conduct-check 0
+plugins/openspec/hooks/jira-task.test.mjs | 0.1 s | exit 0 | change-loop 0, deliver-check 0, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/merge-setup.test.mjs | 12.0 s | exit 0 | change-loop 0, deliver-check 0, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/project-loop-documents.test.mjs | 50.2 s | exit 0 | change-loop 61, deliver-check 56, guard 57, flow-check 57, train-loop 0, conduct-check 0
+plugins/openspec/hooks/project-loop-next.test.mjs | 124.7 s | exit 0 | change-loop 47, deliver-check 57, guard 36, flow-check 69, train-loop 0, conduct-check 0
+plugins/openspec/hooks/project-loop-rounds.test.mjs | 100.1 s | exit 0 | change-loop 62, deliver-check 93, guard 78, flow-check 61, train-loop 0, conduct-check 0
+plugins/openspec/hooks/project-loop-start.test.mjs | 71.6 s | exit 0 | change-loop 84, deliver-check 99, guard 94, flow-check 66, train-loop 0, conduct-check 0
+plugins/openspec/hooks/release-merge.test.mjs | 138.0 s | exit 0 | change-loop 0, deliver-check 98, guard 6, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/release-note.test.mjs | 103.0 s | exit 0 | change-loop 0, deliver-check 212, guard 26, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/release-tags.test.mjs | 47.6 s | exit 0 | change-loop 26, deliver-check 123, guard 19, flow-check 4, train-loop 0, conduct-check 3
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs | 204.3 s | exit 0 | change-loop 125, deliver-check 85, guard 100, flow-check 70, train-loop 0, conduct-check 11
+plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs | 162.9 s | exit 0 | change-loop 157, deliver-check 87, guard 85, flow-check 85, train-loop 0, conduct-check 11
+plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs | 116.8 s | exit 0 | change-loop 132, deliver-check 28, guard 68, flow-check 69, train-loop 0, conduct-check 0
+plugins/openspec/hooks/roadmap-loop.test.mjs | 268.4 s | exit 0 | change-loop 156, deliver-check 123, guard 112, flow-check 95, train-loop 0, conduct-check 11
+plugins/openspec/hooks/stage-models-retry.test.mjs | 83.5 s | exit 0 | change-loop 81, deliver-check 78, guard 58, flow-check 78, train-loop 0, conduct-check 10
+plugins/openspec/hooks/stage-models-roadmap.test.mjs | 108.0 s | exit 0 | change-loop 94, deliver-check 30, guard 50, flow-check 65, train-loop 0, conduct-check 0
+plugins/openspec/hooks/stage-models-spend.test.mjs | 34.6 s | exit 0 | change-loop 69, deliver-check 31, guard 72, flow-check 82, train-loop 0, conduct-check 0
+plugins/openspec/hooks/stage-models-table.test.mjs | 50.4 s | exit 0 | change-loop 118, deliver-check 30, guard 52, flow-check 68, train-loop 0, conduct-check 0
+plugins/openspec/hooks/status-line.test.mjs | 25.6 s | exit 0 | change-loop 75, deliver-check 27, guard 24, flow-check 61, train-loop 0, conduct-check 0
+plugins/openspec/hooks/test-suite.test.mjs | 22.7 s | exit 0 | change-loop 0, deliver-check 14, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/test-tmp.test.mjs | 0.3 s | exit 0 | change-loop 0, deliver-check 0, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/validate-type.test.mjs | 3.5 s | exit 0 | change-loop 0, deliver-check 0, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/hooks/version-pin.test.mjs | 70.5 s | exit 0 | change-loop 140, deliver-check 120, guard 86, flow-check 96, train-loop 0, conduct-check 64
+plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs | 13.8 s | exit 0 | change-loop 61, deliver-check 86, guard 32, flow-check 23, train-loop 0, conduct-check 0
+plugins/openspec/skills/devkit/scripts/gh-version.test.mjs | 0.9 s | exit 0 | change-loop 0, deliver-check 0, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/skills/devkit/scripts/github-setup.test.mjs | 43.2 s | exit 0 | change-loop 0, deliver-check 0, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/skills/devkit/scripts/install-schemas.test.mjs | 2.1 s | exit 0 | change-loop 0, deliver-check 0, guard 4, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs | 0.6 s | exit 0 | change-loop 0, deliver-check 0, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/skills/devkit/scripts/project-settings.test.mjs | 0.8 s | exit 0 | change-loop 0, deliver-check 0, guard 0, flow-check 0, train-loop 0, conduct-check 0
+plugins/openspec/skills/devkit/scripts/setup-block.test.mjs | 4.7 s | exit 0 | change-loop 6, deliver-check 10, guard 10, flow-check 3, train-loop 0, conduct-check 0
+plugins/openspec/skills/devkit/scripts/ship-entry.test.mjs | 0.8 s | exit 0 | change-loop 0, deliver-check 6, guard 0, flow-check 0, train-loop 0, conduct-check 0
+
+--- script: coverage.mjs ---
+// coverage.mjs <root> <out dir>: D-8's coverage run. Each suite test file runs alone under NODE_V8_COVERAGE (node --test --test-reporter=dot),
+// at most 6 at once, with a fresh real-path TMPDIR under /var/tmp. For each of the six hub scripts it writes, per test file, the count of the hub's
+// functions that ran (count above 0) beyond what merely loading the hub runs (the baseline of a run that only imports it).
+import { execFile, execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+const [root, out] = process.argv.slice(2);
+const HUBS = ['change-loop', 'deliver-check', 'guard', 'flow-check', 'train-loop', 'conduct-check'].map((n) => `plugins/openspec/hooks/${n}.mjs`);
+const ts = await import(pathToFileURL(join(root, 'scripts/test-suite.mjs')).href);
+const files = ts.suiteFiles(root);
+rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
+const ran = (dir, hub) => {
+  const set = new Set();
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+    let data; try { data = JSON.parse(readFileSync(join(dir, f), 'utf8')); } catch { continue; }
+    for (const r of data.result ?? []) {
+      if (!r.url.endsWith('/' + hub)) continue;
+      for (const fn of r.functions) {
+        if (fn.functionName === '' && fn.ranges.length === 1 && fn.ranges[0].startOffset === 0) continue;
+        if (fn.ranges[0].count > 0) set.add(`${fn.functionName}@${fn.ranges[0].startOffset}`);
+      }
+    }
+  }
+  return set;
+};
+const run = (args, dir, tmp) => new Promise((resolve) => {
+  execFile('node', args, { cwd: root, env: { ...process.env, NODE_V8_COVERAGE: dir, TMPDIR: tmp }, maxBuffer: 1 << 28 }, (error) => resolve(error ? (error.code ?? 1) : 0));
+});
+const baseline = {};
+for (const hub of HUBS) {
+  const dir = join(out, 'base-' + hub.split('/').pop()); mkdirSync(dir, { recursive: true });
+  await run(['-e', `import(${JSON.stringify(pathToFileURL(join(root, hub)).href)}).then(() => {}, () => {})`], dir, mkdtempSync('/var/tmp/devkit-cov-'));
+  baseline[hub] = ran(dir, hub);
+}
+const rows = [];
+let next = 0;
+async function worker() {
+  while (next < files.length) {
+    const file = files[next++];
+    const dir = join(out, file.replace(/[\/.]/g, '_')); mkdirSync(dir, { recursive: true });
+    const tmp = mkdtempSync('/var/tmp/devkit-cov-');
+    const t0 = Date.now();
+    const exit = await run(['--test', '--test-reporter=dot', file], dir, tmp);
+    const beyond = {};
+    for (const hub of HUBS) beyond[hub] = [...ran(dir, hub)].filter((x) => !baseline[hub].has(x)).length;
+    rows.push({ file, exit, seconds: ((Date.now() - t0) / 1000).toFixed(1), beyond });
+    rmSync(dir, { recursive: true, force: true }); rmSync(tmp, { recursive: true, force: true });
+    console.error(`done ${rows.length}/${files.length} ${file} exit ${exit}`);
+  }
+}
+await Promise.all(Array.from({ length: 6 }, worker));
+rows.sort((a, b) => a.file.localeCompare(b.file));
+writeFileSync(join(out, 'coverage.json'), JSON.stringify({ baseline: Object.fromEntries(HUBS.map((h) => [h, baseline[h].size])), rows }, null, 1));

@@ -1,0 +1,377 @@
+fast-suite task 3.3: the classes of D-8, one row per test and script (rule: direct = the test file names the hub's path to import, spawn, read or link it; fixture = it imports a module that names the hub and runs its functions beyond load; otherwise through a product module = dropped)
+head 663f9d22; coverage from proof/hub-coverage.txt; script classes.mjs below
+
+== plugins/openspec/hooks/change-loop.mjs: 42 tests in the key today
+test | class | how decided | beyond load | link
+plugins/compozy/kit/scripts/gen-agents.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 0 | kept
+plugins/openspec/hooks/change-loop-compozy.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 234 | kept
+plugins/openspec/hooks/change-loop-declared.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 158 | kept
+plugins/openspec/hooks/change-loop-guard-modes.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 123 | kept
+plugins/openspec/hooks/change-loop-next.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 137 | kept
+plugins/openspec/hooks/change-loop-open.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 157 | kept
+plugins/openspec/hooks/change-loop-post-merge.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 85 | kept
+plugins/openspec/hooks/change-loop-release-note.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 125 | kept
+plugins/openspec/hooks/change-loop-remote-state.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 169 | kept
+plugins/openspec/hooks/change-loop-remote.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 177 | kept
+plugins/openspec/hooks/change-state-listing.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 95 | kept
+plugins/openspec/hooks/change-state-stages.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 108 | kept
+plugins/openspec/hooks/compozy-driver.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 1 | kept
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 61 | kept
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs | through a product module | imports plugins/openspec/hooks/guard.mjs, which names change-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/delivery-models-archive.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 47 | kept
+plugins/openspec/hooks/delivery-models-rows.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 77 | kept
+plugins/openspec/hooks/delivery-models-support.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names change-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/delivery-train-after.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 26 | kept
+plugins/openspec/hooks/delivery-train-archives.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 47 | kept
+plugins/openspec/hooks/delivery-train-boarding.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 18 | kept
+plugins/openspec/hooks/delivery-train-depart.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 14 | kept
+plugins/openspec/hooks/delivery-train-next.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 14 | kept
+plugins/openspec/hooks/guard.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 64 | kept
+plugins/openspec/hooks/jira-task.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 0 | kept
+plugins/openspec/hooks/project-loop-documents.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 61 | kept
+plugins/openspec/hooks/project-loop-next.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 47 | kept
+plugins/openspec/hooks/project-loop-rounds.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 62 | kept
+plugins/openspec/hooks/project-loop-start.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 84 | kept
+plugins/openspec/hooks/release-tags.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 26 | kept
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 125 | kept
+plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 157 | kept
+plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 132 | kept
+plugins/openspec/hooks/roadmap-loop.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 156 | kept
+plugins/openspec/hooks/stage-models-retry.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 81 | kept
+plugins/openspec/hooks/stage-models-roadmap.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 94 | kept
+plugins/openspec/hooks/stage-models-spend.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 69 | kept
+plugins/openspec/hooks/stage-models-table.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 118 | kept
+plugins/openspec/hooks/status-line.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 75 | kept
+plugins/openspec/hooks/version-pin.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 140 | kept
+plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 61 | kept
+plugins/openspec/skills/devkit/scripts/setup-block.test.mjs | direct | the test file names change-loop.mjs (import, spawn, read or link) | 6 | kept
+-> 40 kept of 42
+
+== plugins/openspec/hooks/deliver-check.mjs: 53 tests in the key today
+test | class | how decided | beyond load | link
+plugins/openspec/hooks/change-loop-compozy.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 167 | kept
+plugins/openspec/hooks/change-loop-declared.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 212 | kept
+plugins/openspec/hooks/change-loop-guard-modes.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 129 of its functions beyond loading | 129 | kept
+plugins/openspec/hooks/change-loop-next.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 126 | kept
+plugins/openspec/hooks/change-loop-open.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 125 of its functions beyond loading | 125 | kept
+plugins/openspec/hooks/change-loop-post-merge.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 124 | kept
+plugins/openspec/hooks/change-loop-release-note.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 178 | kept
+plugins/openspec/hooks/change-loop-remote-state.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 132 of its functions beyond loading | 132 | kept
+plugins/openspec/hooks/change-loop-remote.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 129 of its functions beyond loading | 129 | kept
+plugins/openspec/hooks/change-state-stages.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 125 of its functions beyond loading | 125 | kept
+plugins/openspec/hooks/conduct-check-release.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 269 of its functions beyond loading | 269 | kept
+plugins/openspec/hooks/conduct-check-rows.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 200 of its functions beyond loading | 200 | kept
+plugins/openspec/hooks/conduct-check-sessions.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 236 of its functions beyond loading | 236 | kept
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 180 | kept
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 335 | kept
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 261 | kept
+plugins/openspec/hooks/deliver-check-cli.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 272 | kept
+plugins/openspec/hooks/deliver-check-items.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 200 | kept
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 177 | kept
+plugins/openspec/hooks/deliver-check-own-files.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 226 | kept
+plugins/openspec/hooks/deliver-check-records.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 238 | kept
+plugins/openspec/hooks/deliver-check-update-step.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 217 | kept
+plugins/openspec/hooks/delivery-models-archive.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 222 | kept
+plugins/openspec/hooks/delivery-models-rows.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 237 | kept
+plugins/openspec/hooks/delivery-models-support.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 138 | kept
+plugins/openspec/hooks/delivery-train-after.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 333 | kept
+plugins/openspec/hooks/delivery-train-archives.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 196 | kept
+plugins/openspec/hooks/delivery-train-boarding.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 218 | kept
+plugins/openspec/hooks/delivery-train-depart.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 165 | kept
+plugins/openspec/hooks/delivery-train-next.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 154 of its functions beyond loading | 154 | kept
+plugins/openspec/hooks/flow-check.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 221 | kept
+plugins/openspec/hooks/guard.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 101 | kept
+plugins/openspec/hooks/merge-setup.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 0 | kept
+plugins/openspec/hooks/project-loop-documents.test.mjs | fixture | imports plugins/openspec/hooks/guard.mjs, which names deliver-check.mjs, and runs 56 of its functions beyond loading | 56 | kept
+plugins/openspec/hooks/project-loop-next.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names deliver-check.mjs, and runs 57 of its functions beyond loading | 57 | kept
+plugins/openspec/hooks/project-loop-rounds.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 93 | kept
+plugins/openspec/hooks/project-loop-start.test.mjs | fixture | imports plugins/openspec/hooks/guard.mjs, which names deliver-check.mjs, and runs 99 of its functions beyond loading | 99 | kept
+plugins/openspec/hooks/release-merge.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 98 | kept
+plugins/openspec/hooks/release-note.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 212 | kept
+plugins/openspec/hooks/release-tags.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 123 | kept
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 85 of its functions beyond loading | 85 | kept
+plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 87 of its functions beyond loading | 87 | kept
+plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 28 of its functions beyond loading | 28 | kept
+plugins/openspec/hooks/roadmap-loop.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 123 of its functions beyond loading | 123 | kept
+plugins/openspec/hooks/stage-models-retry.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 78 of its functions beyond loading | 78 | kept
+plugins/openspec/hooks/stage-models-roadmap.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 30 of its functions beyond loading | 30 | kept
+plugins/openspec/hooks/stage-models-spend.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 31 of its functions beyond loading | 31 | kept
+plugins/openspec/hooks/stage-models-table.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 30 of its functions beyond loading | 30 | kept
+plugins/openspec/hooks/status-line.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names deliver-check.mjs, and runs 27 of its functions beyond loading | 27 | kept
+plugins/openspec/hooks/test-suite.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 14 | kept
+plugins/openspec/hooks/version-pin.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 120 | kept
+plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 86 | kept
+plugins/openspec/skills/devkit/scripts/setup-block.test.mjs | direct | the test file names deliver-check.mjs (import, spawn, read or link) | 10 | kept
+-> 53 kept of 53
+
+== plugins/openspec/hooks/guard.mjs: 55 tests in the key today
+test | class | how decided | beyond load | link
+plugins/openspec/hooks/change-loop-compozy.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 82 | kept
+plugins/openspec/hooks/change-loop-declared.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 57 | kept
+plugins/openspec/hooks/change-loop-guard-modes.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 93 | kept
+plugins/openspec/hooks/change-loop-next.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 37 of its functions beyond loading | 37 | kept
+plugins/openspec/hooks/change-loop-open.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 52 | kept
+plugins/openspec/hooks/change-loop-post-merge.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 33 of its functions beyond loading | 33 | kept
+plugins/openspec/hooks/change-loop-release-note.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 53 of its functions beyond loading | 53 | kept
+plugins/openspec/hooks/change-loop-remote-state.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 68 | kept
+plugins/openspec/hooks/change-loop-remote.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 59 of its functions beyond loading | 59 | kept
+plugins/openspec/hooks/change-state-stages.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 38 of its functions beyond loading | 38 | kept
+plugins/openspec/hooks/compozy-driver.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/conduct-check-release.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 32 of its functions beyond loading | 32 | kept
+plugins/openspec/hooks/conduct-check-rows.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 33 | kept
+plugins/openspec/hooks/conduct-check-sessions.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 33 of its functions beyond loading | 33 | kept
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs | fixture | imports plugins/openspec/hooks/deliver-check.mjs, which names guard.mjs, and runs 24 of its functions beyond loading | 24 | kept
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs | fixture | imports plugins/openspec/hooks/deliver-check.mjs, which names guard.mjs, and runs 40 of its functions beyond loading | 40 | kept
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 30 | kept
+plugins/openspec/hooks/deliver-check-cli.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 29 | kept
+plugins/openspec/hooks/deliver-check-items.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 63 | kept
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs | fixture | imports plugins/openspec/hooks/deliver-check.mjs, which names guard.mjs, and runs 24 of its functions beyond loading | 24 | kept
+plugins/openspec/hooks/deliver-check-own-files.test.mjs | fixture | imports plugins/openspec/hooks/deliver-check.mjs, which names guard.mjs, and runs 28 of its functions beyond loading | 28 | kept
+plugins/openspec/hooks/deliver-check-records.test.mjs | fixture | imports plugins/openspec/hooks/deliver-check.mjs, which names guard.mjs, and runs 26 of its functions beyond loading | 26 | kept
+plugins/openspec/hooks/deliver-check-update-step.test.mjs | fixture | imports plugins/openspec/hooks/deliver-check.mjs, which names guard.mjs, and runs 26 of its functions beyond loading | 26 | kept
+plugins/openspec/hooks/delivery-models-archive.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 29 of its functions beyond loading | 29 | kept
+plugins/openspec/hooks/delivery-models-rows.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 55 | kept
+plugins/openspec/hooks/delivery-models-support.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 25 of its functions beyond loading | 25 | kept
+plugins/openspec/hooks/delivery-train-after.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 53 | kept
+plugins/openspec/hooks/delivery-train-archives.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 34 of its functions beyond loading | 34 | kept
+plugins/openspec/hooks/delivery-train-boarding.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 32 | kept
+plugins/openspec/hooks/delivery-train-depart.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 29 of its functions beyond loading | 29 | kept
+plugins/openspec/hooks/delivery-train-next.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 28 of its functions beyond loading | 28 | kept
+plugins/openspec/hooks/flow-check.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 66 | kept
+plugins/openspec/hooks/guard.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 152 | kept
+plugins/openspec/hooks/merge-setup.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 0 | kept
+plugins/openspec/hooks/project-loop-documents.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 57 | kept
+plugins/openspec/hooks/project-loop-next.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names guard.mjs, and runs 36 of its functions beyond loading | 36 | kept
+plugins/openspec/hooks/project-loop-rounds.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 78 | kept
+plugins/openspec/hooks/project-loop-start.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 94 | kept
+plugins/openspec/hooks/release-merge.test.mjs | fixture | imports plugins/openspec/hooks/deliver-check.mjs, which names guard.mjs, and runs 6 of its functions beyond loading | 6 | kept
+plugins/openspec/hooks/release-note.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 26 | kept
+plugins/openspec/hooks/release-tags.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 19 | kept
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 100 | kept
+plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 85 | kept
+plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 68 of its functions beyond loading | 68 | kept
+plugins/openspec/hooks/roadmap-loop.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 112 | kept
+plugins/openspec/hooks/stage-models-retry.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 58 | kept
+plugins/openspec/hooks/stage-models-roadmap.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 50 of its functions beyond loading | 50 | kept
+plugins/openspec/hooks/stage-models-spend.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 72 | kept
+plugins/openspec/hooks/stage-models-table.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 52 | kept
+plugins/openspec/hooks/status-line.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 24 of its functions beyond loading | 24 | kept
+plugins/openspec/hooks/version-pin.test.mjs | direct | the test file names guard.mjs (import, spawn, read or link) | 86 | kept
+plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, and runs 32 of its functions beyond loading | 32 | kept
+plugins/openspec/skills/devkit/scripts/gh-version.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/skills/devkit/scripts/github-setup.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names guard.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/skills/devkit/scripts/setup-block.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names guard.mjs, and runs 10 of its functions beyond loading | 10 | kept
+-> 52 kept of 55
+
+== plugins/openspec/hooks/flow-check.mjs: 55 tests in the key today
+test | class | how decided | beyond load | link
+plugins/openspec/hooks/change-loop-compozy.test.mjs | direct | the test file names flow-check.mjs (import, spawn, read or link) | 94 | kept
+plugins/openspec/hooks/change-loop-declared.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names flow-check.mjs, and runs 92 of its functions beyond loading | 92 | kept
+plugins/openspec/hooks/change-loop-guard-modes.test.mjs | direct | the test file names flow-check.mjs (import, spawn, read or link) | 90 | kept
+plugins/openspec/hooks/change-loop-next.test.mjs | direct | the test file names flow-check.mjs (import, spawn, read or link) | 93 | kept
+plugins/openspec/hooks/change-loop-open.test.mjs | fixture | imports plugins/openspec/hooks/guard.mjs, which names flow-check.mjs, and runs 88 of its functions beyond loading | 88 | kept
+plugins/openspec/hooks/change-loop-post-merge.test.mjs | direct | the test file names flow-check.mjs (import, spawn, read or link) | 71 | kept
+plugins/openspec/hooks/change-loop-release-note.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names flow-check.mjs, and runs 90 of its functions beyond loading | 90 | kept
+plugins/openspec/hooks/change-loop-remote-state.test.mjs | fixture | imports plugins/openspec/hooks/guard.mjs, which names flow-check.mjs, and runs 96 of its functions beyond loading | 96 | kept
+plugins/openspec/hooks/change-loop-remote.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names flow-check.mjs, and runs 83 of its functions beyond loading | 83 | kept
+plugins/openspec/hooks/change-state-stages.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names flow-check.mjs, and runs 88 of its functions beyond loading | 88 | kept
+plugins/openspec/hooks/compozy-driver.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names flow-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/conduct-check-release.test.mjs | through a product module | imports plugins/openspec/hooks/conduct-check.mjs, which names flow-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/conduct-check-rows.test.mjs | through a product module | imports plugins/openspec/hooks/guard.mjs, which names flow-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/conduct-check-sessions.test.mjs | through a product module | imports plugins/openspec/hooks/conduct-check.mjs, which names flow-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs | through a product module | names flow-check.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names flow-check.mjs, and runs 63 of its functions beyond loading | 63 | kept
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs | direct | the test file names flow-check.mjs (import, spawn, read or link) | 4 | kept
+plugins/openspec/hooks/deliver-check-cli.test.mjs | through a product module | names flow-check.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/deliver-check-items.test.mjs | through a product module | names flow-check.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs | through a product module | names flow-check.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/deliver-check-own-files.test.mjs | through a product module | names flow-check.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/deliver-check-records.test.mjs | through a product module | names flow-check.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/deliver-check-update-step.test.mjs | through a product module | names flow-check.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/delivery-models-archive.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names flow-check.mjs, and runs 3 of its functions beyond loading | 3 | kept
+plugins/openspec/hooks/delivery-models-rows.test.mjs | direct | the test file names flow-check.mjs (import, spawn, read or link) | 40 | kept
+plugins/openspec/hooks/delivery-models-support.test.mjs | through a product module | names flow-check.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/delivery-train-after.test.mjs | fixture | imports plugins/openspec/hooks/guard.mjs, which names flow-check.mjs, and runs 3 of its functions beyond loading | 3 | kept
+plugins/openspec/hooks/delivery-train-archives.test.mjs | fixture | imports plugins/openspec/hooks/conduct-check.mjs, which names flow-check.mjs, and runs 3 of its functions beyond loading | 3 | kept
+plugins/openspec/hooks/delivery-train-boarding.test.mjs | fixture | imports plugins/openspec/hooks/conduct-check.mjs, which names flow-check.mjs, and runs 3 of its functions beyond loading | 3 | kept
+plugins/openspec/hooks/delivery-train-depart.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names flow-check.mjs, and runs 3 of its functions beyond loading | 3 | kept
+plugins/openspec/hooks/delivery-train-next.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names flow-check.mjs, and runs 3 of its functions beyond loading | 3 | kept
+plugins/openspec/hooks/flow-check.test.mjs | direct | the test file names flow-check.mjs (import, spawn, read or link) | 216 | kept
+plugins/openspec/hooks/guard.test.mjs | direct | the test file names flow-check.mjs (import, spawn, read or link) | 64 | kept
+plugins/openspec/hooks/merge-setup.test.mjs | through a product module | names flow-check.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/project-loop-documents.test.mjs | direct | the test file names flow-check.mjs (import, spawn, read or link) | 57 | kept
+plugins/openspec/hooks/project-loop-next.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names flow-check.mjs, and runs 69 of its functions beyond loading | 69 | kept
+plugins/openspec/hooks/project-loop-rounds.test.mjs | direct | the test file names flow-check.mjs (import, spawn, read or link) | 61 | kept
+plugins/openspec/hooks/project-loop-start.test.mjs | direct | the test file names flow-check.mjs (import, spawn, read or link) | 66 | kept
+plugins/openspec/hooks/release-merge.test.mjs | through a product module | names flow-check.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/release-note.test.mjs | through a product module | imports plugins/openspec/hooks/conduct-check.mjs, which names flow-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/release-tags.test.mjs | fixture | imports plugins/openspec/hooks/guard.mjs, which names flow-check.mjs, and runs 4 of its functions beyond loading | 4 | kept
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs | fixture | imports plugins/openspec/hooks/guard.mjs, which names flow-check.mjs, and runs 70 of its functions beyond loading | 70 | kept
+plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs | fixture | imports plugins/openspec/hooks/guard.mjs, which names flow-check.mjs, and runs 85 of its functions beyond loading | 85 | kept
+plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names flow-check.mjs, and runs 69 of its functions beyond loading | 69 | kept
+plugins/openspec/hooks/roadmap-loop.test.mjs | direct | the test file names flow-check.mjs (import, spawn, read or link) | 95 | kept
+plugins/openspec/hooks/stage-models-retry.test.mjs | fixture | imports plugins/openspec/hooks/guard.mjs, which names flow-check.mjs, and runs 78 of its functions beyond loading | 78 | kept
+plugins/openspec/hooks/stage-models-roadmap.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names flow-check.mjs, and runs 65 of its functions beyond loading | 65 | kept
+plugins/openspec/hooks/stage-models-spend.test.mjs | direct | the test file names flow-check.mjs (import, spawn, read or link) | 82 | kept
+plugins/openspec/hooks/stage-models-table.test.mjs | fixture | imports plugins/openspec/hooks/guard.mjs, which names flow-check.mjs, and runs 68 of its functions beyond loading | 68 | kept
+plugins/openspec/hooks/status-line.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names flow-check.mjs, and runs 61 of its functions beyond loading | 61 | kept
+plugins/openspec/hooks/version-pin.test.mjs | direct | the test file names flow-check.mjs (import, spawn, read or link) | 96 | kept
+plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs | direct | the test file names flow-check.mjs (import, spawn, read or link) | 23 | kept
+plugins/openspec/skills/devkit/scripts/gh-version.test.mjs | through a product module | names flow-check.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/skills/devkit/scripts/github-setup.test.mjs | through a product module | names flow-check.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/skills/devkit/scripts/setup-block.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names flow-check.mjs, and runs 3 of its functions beyond loading | 3 | kept
+-> 38 kept of 55
+
+== plugins/openspec/hooks/train-loop.mjs: 55 tests in the key today
+test | class | how decided | beyond load | link
+plugins/openspec/hooks/change-loop-compozy.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/change-loop-declared.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/change-loop-guard-modes.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/change-loop-next.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/change-loop-open.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/change-loop-post-merge.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/change-loop-release-note.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/change-loop-remote-state.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/change-loop-remote.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/change-state-stages.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/compozy-driver.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/conduct-check-release.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/conduct-check-rows.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/conduct-check-sessions.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/deliver-check-cli.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/deliver-check-items.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/deliver-check-own-files.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/deliver-check-records.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/deliver-check-update-step.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/delivery-models-archive.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/delivery-models-rows.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/delivery-models-support.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/delivery-train-after.test.mjs | direct | the test file names train-loop.mjs (import, spawn, read or link) | 101 | kept
+plugins/openspec/hooks/delivery-train-archives.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, and runs 8 of its functions beyond loading | 8 | kept
+plugins/openspec/hooks/delivery-train-boarding.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/delivery-train-depart.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, and runs 81 of its functions beyond loading | 81 | kept
+plugins/openspec/hooks/delivery-train-next.test.mjs | direct | the test file names train-loop.mjs (import, spawn, read or link) | 54 | kept
+plugins/openspec/hooks/flow-check.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/guard.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/merge-setup.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/project-loop-documents.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/project-loop-next.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/project-loop-rounds.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/project-loop-start.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/release-merge.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/release-note.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/hooks/release-tags.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/roadmap-loop.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/stage-models-retry.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/stage-models-roadmap.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/stage-models-spend.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/stage-models-table.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/status-line.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/version-pin.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/skills/devkit/scripts/gh-version.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/skills/devkit/scripts/github-setup.test.mjs | through a product module | names train-loop.mjs nowhere in its own imports | 0 | dropped
+plugins/openspec/skills/devkit/scripts/setup-block.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names train-loop.mjs, but runs none of its functions beyond loading | 0 | dropped
+-> 4 kept of 55
+
+== plugins/openspec/hooks/conduct-check.mjs: 56 tests in the key today
+test | class | how decided | beyond load | link
+plugins/compozy/kit/scripts/devkit-kit.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 0 | kept
+plugins/openspec/hooks/change-loop-compozy.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, and runs 11 of its functions beyond loading | 11 | kept
+plugins/openspec/hooks/change-loop-declared.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, and runs 11 of its functions beyond loading | 11 | kept
+plugins/openspec/hooks/change-loop-guard-modes.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 11 | kept
+plugins/openspec/hooks/change-loop-next.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 15 | kept
+plugins/openspec/hooks/change-loop-open.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, and runs 11 of its functions beyond loading | 11 | kept
+plugins/openspec/hooks/change-loop-post-merge.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, and runs 11 of its functions beyond loading | 11 | kept
+plugins/openspec/hooks/change-loop-release-note.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 64 | kept
+plugins/openspec/hooks/change-loop-remote-state.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, and runs 11 of its functions beyond loading | 11 | kept
+plugins/openspec/hooks/change-loop-remote.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, and runs 14 of its functions beyond loading | 14 | kept
+plugins/openspec/hooks/change-state-stages.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, and runs 11 of its functions beyond loading | 11 | kept
+plugins/openspec/hooks/compozy-driver.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/conduct-check-release.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 84 | kept
+plugins/openspec/hooks/conduct-check-rows.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 107 | kept
+plugins/openspec/hooks/conduct-check-sessions.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 113 | kept
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs | through a product module | imports plugins/openspec/hooks/deliver-check.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs | fixture | imports plugins/openspec/hooks/deliver-check.mjs, which names conduct-check.mjs, and runs 11 of its functions beyond loading | 11 | kept
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs | through a product module | imports plugins/openspec/hooks/deliver-check.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/deliver-check-cli.test.mjs | through a product module | imports plugins/openspec/hooks/deliver-check.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/deliver-check-items.test.mjs | through a product module | imports plugins/openspec/hooks/deliver-check.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs | through a product module | imports plugins/openspec/hooks/deliver-check.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/deliver-check-own-files.test.mjs | through a product module | imports plugins/openspec/hooks/deliver-check.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/deliver-check-records.test.mjs | through a product module | imports plugins/openspec/hooks/deliver-check.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/deliver-check-update-step.test.mjs | through a product module | imports plugins/openspec/hooks/deliver-check.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/delivery-models-archive.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 3 | kept
+plugins/openspec/hooks/delivery-models-rows.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 3 | kept
+plugins/openspec/hooks/delivery-models-support.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/delivery-train-after.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 67 | kept
+plugins/openspec/hooks/delivery-train-archives.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 72 | kept
+plugins/openspec/hooks/delivery-train-boarding.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 11 | kept
+plugins/openspec/hooks/delivery-train-depart.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/delivery-train-next.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/flow-check.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 66 | kept
+plugins/openspec/hooks/guard.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 0 | kept
+plugins/openspec/hooks/merge-setup.test.mjs | through a product module | imports plugins/openspec/hooks/deliver-check.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/project-loop-documents.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/project-loop-next.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/project-loop-rounds.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/project-loop-start.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/release-merge.test.mjs | through a product module | imports plugins/openspec/hooks/deliver-check.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/release-note.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 0 | kept
+plugins/openspec/hooks/release-tags.test.mjs | direct | the test file names conduct-check.mjs (import, spawn, read or link) | 3 | kept
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, and runs 11 of its functions beyond loading | 11 | kept
+plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, and runs 11 of its functions beyond loading | 11 | kept
+plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/roadmap-loop.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, and runs 11 of its functions beyond loading | 11 | kept
+plugins/openspec/hooks/stage-models-retry.test.mjs | fixture | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, and runs 10 of its functions beyond loading | 10 | kept
+plugins/openspec/hooks/stage-models-roadmap.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/stage-models-spend.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/stage-models-table.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/status-line.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/hooks/version-pin.test.mjs | fixture | imports plugins/openspec/hooks/change-loop.mjs, which names conduct-check.mjs, and runs 64 of its functions beyond loading | 64 | kept
+plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/skills/devkit/scripts/gh-version.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/skills/devkit/scripts/github-setup.test.mjs | through a product module | imports plugins/openspec/hooks/test-fixtures.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+plugins/openspec/skills/devkit/scripts/setup-block.test.mjs | through a product module | imports plugins/openspec/hooks/change-loop.mjs, which names conduct-check.mjs, but runs none of its functions beyond loading | 0 | dropped
+-> 29 kept of 56
+
+--- script: classes.mjs ---
+// classes.mjs <root> <coverage.json>: D-8's classes for the six hub scripts, over the tests each hub key lists on the head's map.
+import { readFileSync, existsSync } from 'node:fs';
+import { join, dirname, resolve, relative } from 'node:path';
+const [root, covFile] = process.argv.slice(2);
+const cov = JSON.parse(readFileSync(covFile, 'utf8'));
+const map = JSON.parse(readFileSync(join(root, 'scripts/test-map.json'), 'utf8'));
+const HUBS = ['change-loop', 'deliver-check', 'guard', 'flow-check', 'train-loop', 'conduct-check'];
+const beyond = new Map(cov.rows.map((r) => [r.file, r.beyond]));
+const text = (p) => (existsSync(join(root, p)) ? readFileSync(join(root, p), 'utf8') : '');
+const localImports = (file) => [...text(file).matchAll(/from\s+['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]/g)].map((m) => relative(root, resolve(dirname(join(root, file)), m[1] ?? m[2])));
+for (const hub of HUBS) {
+  const path = `plugins/openspec/hooks/${hub}.mjs`;
+  const key = map.files[path] ?? [];
+  const name = new RegExp(`${hub.replace(/-/g, '[-]')}\\.mjs`);
+  console.log(`\n== ${path}: ${key.length} tests in the key today`);
+  console.log('test | class | how decided | beyond load | link');
+  let kept = 0;
+  for (const t of key) {
+    const b = beyond.get(t)?.[path] ?? 'n/a';
+    const own = name.test(text(t));
+    const mods = localImports(t);
+    const viaFixture = mods.find((m) => name.test(text(m)));
+    let cls; let how;
+    if (own) { cls = 'direct'; how = `the test file names ${hub}.mjs (import, spawn, read or link)`; }
+    else if (viaFixture && b > 0) { cls = 'fixture'; how = `imports ${viaFixture}, which names ${hub}.mjs, and runs ${b} of its functions beyond loading`; }
+    else if (viaFixture) { cls = 'through a product module'; how = `imports ${viaFixture}, which names ${hub}.mjs, but runs none of its functions beyond loading`; }
+    else { cls = 'through a product module'; how = `names ${hub}.mjs nowhere in its own imports${b > 0 ? `; ${b} functions run through another product module` : ''}`; }
+    const link = cls === 'through a product module' ? 'dropped' : 'kept';
+    if (link === 'kept') kept++;
+    console.log(`${t} | ${cls} | ${how} | ${b} | ${link}`);
+  }
+  console.log(`-> ${kept} kept of ${key.length}`);
+}

@@ -28,7 +28,7 @@
     "agents/spec-reviewer/AGENT.md": "sha256:1be2c6ba288f38f491b66a2221a4df13d11d49f6e718033fe3785df83ecb4272",
     "agents/tdd-implementer/AGENT.md": "sha256:fc5e96efb1150334bc1e721f75c3a7b213ac1908e0014bc499c936b7c87945a8",
     "agents/test-coverage-reviewer/AGENT.md": "sha256:674d9992c15a335dd3f33602d237d18993af0154b1337281c4c07d0ed77460c2",
-    "agents/test-runner/AGENT.md": "sha256:cc67ac107a978016e78e5120ce53ef51212a87300a6f204b400182f326a9d563",
+    "agents/test-runner/AGENT.md": "sha256:eaeedd5ec44d6c4d40e4a044e46402dde69189c14f2b45b24c33869882efbcdb",
     "bin/devkit-kit": "sha256:ddeaaccab9b989f408ed2a9004b9d6b637c14ee43a0fe1ef6c359805f8a945de",
     "config.toml": "sha256:de248695964f249ac1dd65562a8938380f58417e9c9c02c1679f0845d65a0ae7",
     "loops/devkit-change/loop.yaml": "sha256:3cad042dcfafde528b3406abd1f368465596720bd7a92f8e54606894e56ff77f",

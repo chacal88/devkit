@@ -1,7 +1,7 @@
 // What the two parts of delivery-train.test.mjs share (suite-speed D-11, second round): paths, builders and helpers both use. No test lives here and nothing is made when the module is
 // imported: a folder, a spawn or a git call happens only when one of its functions runs. The one load at import is `train`, the departure script, imported the way the original file imported it. A test file never imports another test file.
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, utimesSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -207,3 +207,15 @@ export const noScratch = (p) => {
 export const liveTrain = (p, n = 4, record = {}, ending = {}) => launchTrain(p, n, { boarded: [boardedOf(p, 'alpha')], ranAt: p.t.originSha(), baseSha: p.t.originSha(), ...record }, ending);
 export const trainLoopFile = join(dirname(fileURLToPath(import.meta.url)), 'train-loop.mjs');
 export const endOf = (r) => [r.code, r.action.kind, r.action.end.state, r.action.end.why];
+
+// ---- moved from delivery-train.test.mjs by fast-suite D-6 (what more than one of its parts uses)
+
+export const lockOf = (p) => join(gitOf(p, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'devkit', 'train.lock');
+export function holdLock(p, hoursAgo) {
+  const file = lockOf(p);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${process.pid}\n`);
+  const when = new Date(Date.now() - hoursAgo * 3_600_000);
+  utimesSync(file, when, when);
+  return file;
+}

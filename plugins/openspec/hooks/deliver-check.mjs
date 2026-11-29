@@ -6,7 +6,7 @@
 
 import { readFileSync, existsSync, readdirSync, statSync, realpathSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, basename, dirname, resolve, sep } from 'node:path';
+import { join, basename, dirname, resolve, sep, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -411,9 +411,78 @@ function ownWalk(root, facts, full, tip) {
     cache.set(full, {
       line: set(['rev-list', '--first-parent', `${full}..${facts.head}`]),
       offBase: set(['rev-list', `${full}..${facts.head}`, `^${tip}`]),
+      bringer: null,
     });
   }
   return cache.get(full);
+}
+
+// The merge of the base that brought commit `c` into the branch (own-files-by-content D-4): the oldest merge of the base on the
+// branch's line whose first parent is off the base and whose other parents are in it, and that holds `c` in `<first parent>..<other parent>`.
+// A merge of the base is its own bringer. Null when no such merge holds it. The map is built once per recorded sha, on `walk`.
+function bringerOf(root, walk, full, facts, c, inBase) {
+  if (!walk.bringer) {
+    const bringer = new Map();
+    const oldestFirst = git(root, ['rev-list', '--first-parent', '--reverse', '--parents', `${full}..${facts.head}`]).split('\n').filter(Boolean);
+    for (const line of oldestFirst) {
+      const [m, ...parents] = line.split(' ');
+      if (parents.length < 2 || inBase(parents[0]) || !parents.slice(1).every(inBase)) continue;
+      if (!bringer.has(m)) bringer.set(m, m);
+      for (const other of parents.slice(1)) {
+        for (const brought of git(root, ['rev-list', `${parents[0]}..${other}`]).split('\n').filter(Boolean)) if (!bringer.has(brought)) bringer.set(brought, m);
+      }
+    }
+    walk.bringer = bringer;
+  }
+  return walk.bringer.get(c) ?? null;
+}
+
+// ---- the content rule (ADR 0038): a merge of the base stales an own file only when it changed the text the
+// branch wrote there, or cannot be compared.
+
+// The line ranges of a `git diff -U0` text, on the `old` or the `new` side: closed intervals of line numbers; a side with no line (a pure
+// insertion on the old side, a pure deletion on the new one) is the point between two lines, [n + 0.5, n + 0.5].
+export function hunkRanges(diff, side) {
+  const ranges = [];
+  for (const m of String(diff).matchAll(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm)) {
+    const [start, count] = side === 'old' ? [Number(m[1]), m[2] === undefined ? 1 : Number(m[2])] : [Number(m[3]), m[4] === undefined ? 1 : Number(m[4])];
+    ranges.push(count === 0 ? [start + 0.5, start + 0.5] : [start, start + count - 1]);
+  }
+  return ranges;
+}
+
+// Whether a range of the merge's change overlaps a range of the branch's lines or holds the point of one of its deletions.
+export function rangesTouch(branchRanges, mergeRanges) {
+  return branchRanges.some(([bs, be]) => mergeRanges.some(([ms, me]) => bs <= me && ms <= be));
+}
+
+// Whether merge `merge` counts as touching own path `path` (own-files-by-content D-4). True when the merge cannot be compared (git fails,
+// the automatic merge conflicts on the path, the path is missing, binary or moved, or the merge's blob is not the automatic merge's: it was
+// resolved or edited by hand); otherwise whether the merge's change overlaps the lines the branch changed in the path.
+export function contentTouched(root, merge, path) {
+  try {
+    const [, first, second] = git(root, ['rev-list', '--parents', '-n', '1', merge]).trim().split(' ');
+    if (!first || !second) return true;
+    let auto;
+    try {
+      auto = git(root, ['merge-tree', '--write-tree', '--name-only', first, second]).split('\n')[0].trim();
+    } catch (error) {
+      if (error.status !== 1 || !error.stdout) return true;
+      const [tree, ...rest] = String(error.stdout).split('\n');
+      if (rest.slice(0, rest.indexOf('') < 0 ? rest.length : rest.indexOf('')).includes(path)) return true;
+      auto = tree.trim();
+    }
+    if (git(root, ['rev-parse', `${merge}:${path}`]).trim() !== git(root, ['rev-parse', `${auto}:${path}`]).trim()) return true;
+    const mergeBase = git(root, ['merge-base', first, second]).split('\n')[0].trim();
+    const branchDiff = git(root, ['diff', '-U0', '--no-renames', mergeBase, first, '--', path]);
+    const mergeDiff = git(root, ['diff', '-U0', '--no-renames', first, merge, '--', path]);
+    if (/^-\t-\t/m.test(git(root, ['diff', '--numstat', '--no-renames', mergeBase, first, '--', path]) + git(root, ['diff', '--numstat', '--no-renames', first, merge, '--', path]))) return true;
+    const moved = git(root, ['diff', '--find-renames', '--name-status', first, merge]).split('\n').map((line) => line.split('\t'));
+    if (moved.some(([status, from, to]) => status.startsWith('R') && (from === path || to === path))) return true;
+    return rangesTouch(hunkRanges(branchDiff, 'new'), hunkRanges(mergeDiff, 'old'));
+  } catch {
+    return true;
+  }
 }
 
 // Why a recorded Commit is not current at HEAD, or null when it is: it
@@ -422,7 +491,7 @@ function ownWalk(root, facts, full, tip) {
 // uncommitted, and the working tree has no change outside openspec/ and .claude/.
 // A merge commit counts what it brought into the branch (its first-parent diff);
 // every commit in the range is still checked. With `own` (ownFiles), a merge of the base and
-// the base commits it brings in count only the change's own files; every other commit is judged as before. With `release` (a noted change's
+// the base commits it brings in count only the change's own files; every other commit is judged as before, and an own file counts only when the merge that brought it changed the lines the branch changed there (`contentTouched`). With `release` (a noted change's
 // releaseEditOf: release-at-merge D-5), a path it accepts for a commit and its first parent counts as not touched, in a plain commit as in a merge.
 export function staleness(root, recorded, facts = gitFacts(root), { allowed = isOpenspec, own = null, release = null } = {}) {
   if (!recorded) return 'no Commit: line';
@@ -440,7 +509,17 @@ export function staleness(root, recorded, facts = gitFacts(root), { allowed = is
     const [c, ...parents] = line.split(' ');
     const fromBase = walk && ((!walk.line.has(c) && !walk.offBase.has(c))
       || (walk.line.has(c) && parents.length > 1 && !inBase(parents[0]) && parents.slice(1).every(inBase)));
-    const product = touchedPaths(root, c, parents).find((f) => !allowed(f) && (!fromBase || own.isOwn(f)) && !(release && release(parents[0], c, f)));
+    const judge = fromBase ? bringerOf(root, walk, full, facts, c, inBase) : null;
+    const counts = (f) => {
+      if (!fromBase) return true;
+      if (!own.isOwn(f)) return false;
+      if (!judge) return true;
+      const memo = (facts.contentCache ??= new Map());
+      const key = `${judge}:${f}`;
+      if (!memo.has(key)) memo.set(key, contentTouched(root, judge, f));
+      return memo.get(key);
+    };
+    const product = touchedPaths(root, c, parents).find((f) => !allowed(f) && counts(f) && !(release && release(parents[0], c, f)));
     if (product) return `${short} is behind ${c.slice(0, 7)}, which touches ${product}`;
   }
   return null;
@@ -2730,21 +2809,53 @@ function specFiles(dir) {
 
 // The one digest of the plan (coordinator-loop-fixes D-7): SHA-256 over proposal.md, design.md, tasks.md and every .md file
 // under specs/ sorted by its path, each entry `<relative path>\0<bytes>\0` and a missing file `<relative path>\0<missing>\0`,
-// with every checkbox of tasks.md read as `[ ]` (a tick is no plan edit). `sha256:<first 12 hex>`.
-export function planDigest(dir) {
+// with every checkbox of tasks.md read as `[ ]` (a tick is no plan edit). `sha256:<first 12 hex>`. `read(rel)` answers a Buffer or
+// null (missing); `specs` is the sorted list of 'specs/<...>.md' paths.
+function digestPlan(read, specs) {
   const hash = createHash('sha256');
   const entry = (rel, bytes) => {
     hash.update(`${rel}\0`);
     hash.update(bytes ?? '<missing>');
     hash.update('\0');
   };
-  const read = (rel) => (existsSync(join(dir, rel)) ? readFileSync(join(dir, rel)) : null);
   entry('proposal.md', read('proposal.md'));
   entry('design.md', read('design.md'));
   const tasks = read('tasks.md');
   entry('tasks.md', tasks === null ? null : Buffer.from(tasks.toString('utf8').replace(/^(\s*[-*]\s+\[)[^\]\n]*(\])/gm, '$1 $2')));
-  for (const rel of specFiles(dir)) entry(rel, read(rel));
+  for (const rel of specs) entry(rel, read(rel));
   return `sha256:${hash.digest('hex').slice(0, 12)}`;
+}
+
+export function planDigest(dir) {
+  return digestPlan((rel) => (existsSync(join(dir, rel)) ? readFileSync(join(dir, rel)) : null), specFiles(dir));
+}
+
+// The same digest over the plan files as committed at `rev` (readiness-after-plan-fix); null when `rev` names no commit.
+export function planDigestAt(root, dir, rev) {
+  const rel = relative(root, dir).split(sep).join('/');
+  const git = (...args) => execFileSync('git', ['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  try {
+    git('rev-parse', '--verify', '-q', `${rev}^{commit}`);
+    const specs = git('ls-tree', '-r', '--name-only', rev, '--', `${rel}/specs/`).toString('utf8').split('\n')
+      .filter((p) => p.endsWith('.md')).map((p) => p.slice(rel.length + 1)).sort();
+    const read = (r) => { try { return git('cat-file', 'blob', `${rev}:${rel}/${r}`); } catch { return null; } };
+    return digestPlan(read, specs);
+  } catch { return null; }
+}
+
+// Whether the plan files committed at HEAD differ from those at the commit that last changed `file` (relative to `dir`), which must be
+// committed as it is on disk; false on any git error, an uncommitted or missing file, or no commit of it (readiness-after-plan-fix).
+export function planRevisedSince(root, dir, file) {
+  try {
+    const rel = relative(root, dir).split(sep).join('/');
+    const git = (...args) => execFileSync('git', ['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+    if (!git('cat-file', 'blob', `HEAD:${rel}/${file}`).equals(readFileSync(join(dir, file)))) return false;
+    const base = git('log', '--topo-order', '-1', '--format=%H', '--', `${rel}/${file}`).toString('utf8').trim();
+    if (base === '') return false;
+    const then = planDigestAt(root, dir, base);
+    const now = planDigestAt(root, dir, 'HEAD');
+    return then !== null && now !== null && then !== now;
+  } catch { return false; }
 }
 
 // The plan the owner approved against the plan files now (D-7): { plan, recorded, changed }. `recorded` is approval.md's
