@@ -1,5 +1,5 @@
 # hook-diff: every changed line of the production scripts of the four folders against the base (AC-10, D-12)
-base: e1a8a7b7  head: 6e7ee0a1  command: git diff -U0 e1a8a7b7..HEAD -- <four folders> (test files, fixtures modules and test-tmp.mjs excluded)
+base: e1a8a7b7  head: 7978314c  command: git diff -U0 e1a8a7b7..HEAD -- <four folders> (test files, fixtures modules and test-tmp.mjs excluded)
 uncommitted changes to those files: none
 classes (D-12): "import of the seam" (an import line that gains spawnGit/execGit and loses the raw spawn names no call uses any more, or a removed import whose names are all unused);
   "seam call" (a removed execFileSync('git', / spawnSync('git', line with execGit( / spawnGit( in its place and the same arguments and options, the rest of the line unchanged);
@@ -9,7 +9,7 @@ Every added and removed line is tagged; a line in no class is tagged DEFECT and 
 
 plugins/core/skills/review-change/scripts/git-seam.mjs
  @@ -0,0 +1,20 @@
-  + [seam block] // ---- git seam (ADR [git-seam-tests]): every git spawn of the pack goes through here; keep each copy equal
+  + [seam block] // ---- git seam (ADR 0041): every git spawn of the pack goes through here; keep each copy equal
   + [seam block] const GIT_RUNNER = Symbol.for('devkit.git-runner');
   + [seam block] export function spawnGit(args, options) {
   + [seam block]   const runner = globalThis[GIT_RUNNER];
@@ -25,7 +25,7 @@ plugins/core/skills/review-change/scripts/git-seam.mjs
   + [seam block]   return () => { globalThis[GIT_RUNNER] = before; };
   + [seam block] }
   + [seam block] // ---- end of the git seam
-  + [seam block] // The git seam of devkit-core (ADR [git-seam-tests]): the same block as plugins/openspec/hooks/guard.mjs, because the packs install apart.
+  + [seam block] // The git seam of devkit-core (ADR 0041): the same block as plugins/openspec/hooks/guard.mjs, because the packs install apart.
   + [seam block] // git-seam.test.mjs of devkit-openspec holds the copies equal.
   + [seam block] import { execFileSync, spawnSync } from 'node:child_process';
   + [seam block] 
@@ -125,7 +125,7 @@ plugins/openspec/hooks/guard.mjs
   - [seam block] import { execFileSync } from 'node:child_process';
   + [seam block] import { execFileSync, spawnSync } from 'node:child_process';   (the block's own child_process names)
  @@ -60,0 +61,17 @@ import { fileURLToPath } from 'node:url';
-  + [seam block] // ---- git seam (ADR [git-seam-tests]): every git spawn of the pack goes through here; keep each copy equal
+  + [seam block] // ---- git seam (ADR 0041): every git spawn of the pack goes through here; keep each copy equal
   + [seam block] const GIT_RUNNER = Symbol.for('devkit.git-runner');
   + [seam block] export function spawnGit(args, options) {
   + [seam block]   const runner = globalThis[GIT_RUNNER];
@@ -156,7 +156,7 @@ plugins/openspec/hooks/guard.mjs
   + [seam call] const common = execGit(['-C', root, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
 plugins/openspec/hooks/machine-probe.mjs
  @@ -16 +16,18 @@ import { join } from 'node:path';
-  + [seam block] // ---- git seam (ADR [git-seam-tests]): every git spawn of the pack goes through here; keep each copy equal
+  + [seam block] // ---- git seam (ADR 0041): every git spawn of the pack goes through here; keep each copy equal
   + [seam block] const GIT_RUNNER = Symbol.for('devkit.git-runner');
   + [seam block] export function spawnGit(args, options) {
   + [seam block]   const runner = globalThis[GIT_RUNNER];

@@ -1,0 +1,38 @@
+git-seam-tests: the ADR is numbered by hand (0041), so the train's join has no ADR to rename and no citation outside
+the change folder to rewrite.
+
+Rename: docs/adr/<change id>.md -> docs/adr/0041-git-seam-tests.md; title "# ADR 0041: ..."; "Relies on" now cites
+ADR 0037 (docs/adr/0037-fast-suite.md, which exists).
+
+Files rewritten (ADR [<change id>] -> ADR 0041; ADR [fast-suite] -> ADR 0037 in test-fixtures.mjs's comment):
+  CONTRIBUTING.md, docs/openspec-flow.md, scripts/test-suite.mjs, scripts/git-fake.mjs, scripts/git-fake-preload.mjs,
+  plugins/openspec/hooks/guard.mjs, machine-probe.mjs, test-fixtures.mjs,
+  plugins/core/skills/review-change/scripts/git-seam.mjs  (the three seam blocks stay byte-equal, checked with diff)
+Test: plugins/openspec/hooks/git-seam.test.mjs: MARK_START is the numbered line; MARK_START_PLACEHOLDER derives from it;
+  MARK_START_LINE still accepts the bracketed id or any four digits; C-12 covers numbered, placeholder and renumbered (0042) blocks.
+openspec/config.yaml has no entry for this ADR; an entry at the line's end breaks guard.test.mjs D-14 (it pins the line's end), so none was added.
+
+Simulated train head (scratch worktree at origin/main e1a8a7b7; the branch's changes committed in a separate scratch worktree
+with probe identity; node plugins/openspec/hooks/release-merge.mjs --merge <sha> --json):
+  1. branch + this patch only: refused, "release lines edited by hand" (decisions.md still lists docs/adr/<change id>.md,
+     so the join expects an unnumbered ADR).
+  2. + decisions.md ADR line -> docs/adr/0041-git-seam-tests.md: refused, "ADR [<change id>] is cited but has not landed".
+  3. + every placeholder citation in openspec/changes/git-seam-tests/ rewritten (ADR [<change id>] -> ADR 0041,
+     docs/adr/<change id>.md -> docs/adr/0041-git-seam-tests.md): resolved, adrs [], citations [].
+  So the change folder MUST be edited too (list: scratchpad adr-change-folder-cites.txt, plus decisions.md line 4).
+  git diff --stat HEAD^2 HEAD of the join commit (what the join itself adds on top of the branch):
+     .claude-plugin/marketplace.json, CHANGELOG.md, docs/openspec-flow.md, plugins/core/.claude-plugin/plugin.json,
+     plugins/openspec/.claude-plugin/plugin.json   (5 files, 24 insertions, 8 deletions)
+  On that head: git-seam.test.mjs, fake: suite: 1 files, 18 tests, 18 pass, 0 fail, 0.9s, concurrency 10
+                                real:  suite: 1 files, 18 tests, 18 pass, 0 fail, 0.8s, concurrency 10
+
+On the branch (env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs <files>):
+  fake, 13 files (git-seam, git-fake, test-suite, guard, archive-links, change-loop-compozy, change-loop-remote-state,
+    deliver-check-archive-summary, delivery-models-archive, flow-check, deliver-check-records, project-loop-documents,
+    conduct-check-release): suite: 13 files, 1215 tests, 1214 pass, 1 fail (guard D-14, caused by the config.yaml entry, since removed)
+  fake, guard.test.mjs after removing it: suite: 1 files, 176 tests, 176 pass, 0 fail, 28.5s, concurrency 10
+  real (DEVKIT_SUITE_GIT=real), git-seam, git-fake, test-suite, guard: suite: 4 files, 369 tests, 369 pass, 0 fail, 29.9s, concurrency 10
+  python3 scripts/check.py: all checks passed; python3 scripts/gen-catalog.py --check: exit 0
+
+The placeholder forms are written here as `ADR [<change id>]` and `docs/adr/<change id>.md`, so that the join
+finds nothing to rewrite in this change folder.

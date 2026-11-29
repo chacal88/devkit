@@ -4,7 +4,7 @@ How the simulated train head was built (the join train-loop.mjs build() runs)
   git worktree add --detach /var/tmp/devkit-git-seam/train32 origin/main        # origin/main e1a8a7b7
   (in it) node plugins/openspec/hooks/release-merge.mjs --merge d80600cf3ceef7dc0d56babce2cfb75fed175d25 --json
   -> exit 0, new head 5b2562da "chore(train): join d80600c and renumber its release above the train"
-     adrs: docs/adr/git-seam-tests.md -> docs/adr/0041-git-seam-tests.md
+     adrs: docs/adr/<change id>.md -> docs/adr/0041-git-seam-tests.md
      citations rewritten: CHANGELOG.md, CONTRIBUTING.md, docs/openspec-flow.md, git-seam.mjs, guard.mjs, machine-probe.mjs,
        scripts/git-fake-preload.mjs, scripts/git-fake.mjs, scripts/test-suite.mjs and the change's own files.
      NOT rewritten: plugins/openspec/hooks/git-seam.test.mjs (a test file) and test-fixtures.mjs (a comment).
@@ -12,7 +12,7 @@ How the simulated train head was built (the join train-loop.mjs build() runs)
 
 Root cause
   On that head guard.mjs, machine-probe.mjs and git-seam.mjs read "// ---- git seam (ADR 0041): ..." while the test's MARK_START
-  pinned "(ADR [git-seam-tests])" with an exact line match, so blockLines() found no block and C-1 reported every spawn and
+  pinned "(ADR [<change id>])" with an exact line match, so blockLines() found no block and C-1 reported every spawn and
   runner symbol of the three copies as outside the seam. The join renumbers the citation (the bracketed id becomes the number,
   no brackets) in the copies and cannot rewrite the test file's pin.
 
@@ -36,7 +36,7 @@ not ok 5 - git-seam-tests C-1 the repository's production scripts, copies and fa
     +   'plugins/core/skills/review-change/scripts/git-seam.mjs:16: names the runner symbol outside the seam block',
     ... (the other hits are the same two kinds of line for guard.mjs and machine-probe.mjs)
 
-Fix: MARK_START_LINE, a regex that accepts "ADR [git-seam-tests]" or "ADR <four digits>", used by blockLines(); new test C-12
+Fix: MARK_START_LINE, a regex that accepts "ADR [<change id>]" or "ADR <four digits>", used by blockLines(); new test C-12
 renders the train's rewrite as a pure function (renumbered) and checks the block is found, the three copies compare equal and
 the runner symbol is allowed inside it. Red first, on the exact-line matcher:
 not ok 12 - git-seam-tests C-12 the block is found, and the copies compare equal, after the train renumbers the ADR citation in them
@@ -49,3 +49,7 @@ After the fix
   train head (test file copied in), fake: suite: 1 files, 18 tests, 18 pass, 0 fail, 0.8s, concurrency 10
   train head, DEVKIT_SUITE_GIT=real:      suite: 1 files, 18 tests, 18 pass, 0 fail, 0.8s, concurrency 10
   python3 scripts/check.py: all checks passed
+
+Note (after the ADR was numbered by hand, 7978314c): the placeholder citation is written here as
+`ADR [<change id>]` so that the join finds nothing to rewrite in this change folder; the runs above
+are those of the unnumbered record.

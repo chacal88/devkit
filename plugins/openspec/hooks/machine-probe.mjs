@@ -15,7 +15,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 
-// ---- git seam (ADR [git-seam-tests]): every git spawn of the pack goes through here; keep each copy equal
+// ---- git seam (ADR 0041): every git spawn of the pack goes through here; keep each copy equal
 const GIT_RUNNER = Symbol.for('devkit.git-runner');
 export function spawnGit(args, options) {
   const runner = globalThis[GIT_RUNNER];

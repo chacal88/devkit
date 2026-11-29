@@ -8,7 +8,7 @@ packs:
 
 - **devkit-openspec**: every hook and skill script of the pack spawns git through one seam, a marked
   block of `guard.mjs` (a copy in `machine-probe.mjs`, which runs alone on another machine), with the
-  same arguments and options as before (ADR [git-seam-tests]). No output, exit code or side effect
+  same arguments and options as before (ADR 0041). No output, exit code or side effect
   of a hook changes, and the CI download set stays `guard.mjs`, `deliver-check.mjs` and
   `merge-setup.mjs`.
 - **devkit-core**: `review-round.mjs` reaches git through the same seam, copied in

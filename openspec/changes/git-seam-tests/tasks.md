@@ -37,10 +37,10 @@ R-release, R-train and the new R-unreadable). The tasks below that are done keep
 tree they ran on. The proofs still to run (4.6, 4.7 and the evidence gate 4.9) take `e1a8a7b7` as
 the base: main's archive commit after `f334fca0`, which changes only files under `openspec/`.
 
-The record is `docs/adr/git-seam-tests.md`, cited `ADR [git-seam-tests]`. No task numbers it, renames
-it, edits its decisions or edits `decisions.md`. The release follows the note rule: `release.md`
-states it, and no task bumps a version, edits a `CHANGELOG.md` line or a CI pin line, or numbers an
-ADR; the delivery writes them at the merge.
+The record is `docs/adr/0041-git-seam-tests.md`, cited `ADR 0041`: it was numbered by hand before the train (0041, reserved by the coordinator; 0040 is the last on `main`), because the train's CI refuses a train commit that touches a change folder, so the join cannot rewrite the citations inside this one. No task
+renumbers it, renames it, edits its decisions or edits `decisions.md`. The release follows the note rule: `release.md`
+states it, and no task bumps a version, edits a `CHANGELOG.md` line or a CI pin line, or numbers any
+other ADR; the delivery writes them at the merge.
 
 Work only in this change's worktree, on its branch. Test first in every task that adds a test: write
 it, see it fail on the code before the task, then make it pass. Before a test is changed, the commit

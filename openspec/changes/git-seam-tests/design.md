@@ -6,8 +6,8 @@ Change: `git-seam-tests` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / 
 `proof/classification.txt`). Base: `origin/main` at `f334fca0` (train 31), merged into this
 branch after task 4.5; before it `1ec70d1e` (train 30), merged after task 4.5 too; the earlier base `3fd7c900` (train 28, `fast-suite`'s head `8ee89e99` in it)
 was merged at `51ae6d1a` by task 1.1. "The record" is
-`docs/adr/git-seam-tests.md`, cited `ADR [git-seam-tests]`, the adr-author's draft that
-`decisions.md` lists; this plan cites it and edits none of its decisions.
+`docs/adr/0041-git-seam-tests.md`, cited `ADR 0041`, the adr-author's draft that
+`decisions.md` lists, numbered by hand before the train (0041, reserved by the coordinator; 0040 is the last on `main`), because the train's CI refuses a train commit that touches a change folder, so the join cannot rewrite the citations inside this one; this plan cites it and edits none of its decisions.
 
 **Re-checked after `fast-suite` (task 1.1).** Every path, line number and helper name below is the
 one the tree holds at `51ae6d1a`. The merge brought `fast-suite`: it split nine test files into
@@ -49,7 +49,7 @@ whose name it changed (R-train), and one `round-29 AC-4` test of `roadmap-named.
 new rule, R-unreadable; `roadmap-named.test.mjs` now holds 202 tests (`grep -cE '^\s*test\('`), 188
 of them at the top level. The D-7 counts were counted again on the merged tree. It brought ADR 0040
 (`docs/adr/0040-round-29-link-and-criteria-fixes.md`), on which no decision of this plan rests; the
-record of this change still takes the next free number on the base at the merge. Proofs already run
+record of this change is numbered by hand before the train (0041, reserved by the coordinator; 0040 is the last on `main`), because the train's CI refuses a train commit that touches a change folder, so the join cannot rewrite the citations inside this one. Proofs already run
 keep the base they name (`proof/hook-diff.txt`'s second record on `1ec70d1e` among them). The proofs
 still to run (tasks 4.6 and 4.7, and the evidence gate 4.9) take `e1a8a7b7` as the base: main's
 archive commit after `f334fca0`, which changes only files under `openspec/`, so its production
@@ -163,13 +163,15 @@ other than git; making the fake a complete git; changing what any test asserts.
 
 ## Decisions
 
-### D-1 The seam: a block of `guard.mjs` (AC-2, AC-10; `ADR [git-seam-tests]` decisions 1 and 2)
+### D-1 The seam: a block of `guard.mjs` (AC-2, AC-10; `ADR 0041` decisions 1 and 2)
 
 The seam is a block of `plugins/openspec/hooks/guard.mjs`, between the two marker lines
-`// ---- git seam (ADR [git-seam-tests]): every git spawn of the pack goes through here; keep each copy equal`
+`// ---- git seam (ADR 0041): every git spawn of the pack goes through here; keep each copy equal`
 and `// ---- end of the git seam`. The check (D-4) reads the first marker line with the citation as
-`ADR [git-seam-tests]` or as `ADR` and four digits, because the delivery train's join renumbers the
-ADR and writes its bare number in every copy of the block. It exports three functions and holds no
+the bracketed change id (`ADR [<change id>]`) or as `ADR` and four digits, because the delivery
+train's join renumbers an unnumbered ADR and writes its bare number in every copy of the block. The
+marker line reads `ADR 0041`: the record was numbered by hand before the train, because the train's
+CI refuses the join's rewrite inside a change folder. It exports three functions and holds no
 state of its own:
 
 - `spawnGit(args, options)`: what `spawnSync('git', args, options)` returns.
@@ -284,7 +286,7 @@ program (`delivery-train-fixtures.mjs` `perform`, line 156, which dispatches by 
 element, D-8; `conduct-check-fixtures.mjs` `runStep`, line 190, a `node` command) is in the
 non-literal table of rule 3 with its reason.
 
-### D-5 The fake (AC-5; `ADR [git-seam-tests]` decision 3)
+### D-5 The fake (AC-5; `ADR 0041` decision 3)
 
 `scripts/git-fake.mjs`, in the repository and in no pack, so no installed plugin holds it. It is a
 runner for `useGit` (D-1) that keeps repositories in memory:
@@ -727,9 +729,10 @@ One test per guard:
 - C-12 `git-seam-tests C-12 the block is found, and the copies compare equal, after the train renumbers the ADR citation in them`,
   added after train 32 failed C-1 on its head (`proof/train-head.txt`), red first. Invariant: the
   seam scan and the copy equality hold on the train's head, where the join renumbers the ADR
-  reference in the marker line (`ADR [git-seam-tests]` becomes `ADR` and its number in `guard.mjs`,
+  reference in the marker line (the bracketed change id becomes `ADR` and its number in `guard.mjs`,
   `machine-probe.mjs` and the review-change `git-seam.mjs`), and a marker with another text or a
-  number that is not four digits is no block; layer: the seam check's marker match, as a pure
+  number that is not four digits is no block (the copies now read `ADR 0041`, numbered by hand, D-1,
+  and the match still accepts either form); layer: the seam check's marker match, as a pure
   function on the renumbered copies (no join is run); suite: `git-seam.test.mjs`.
 
 `plugins/openspec/hooks/git-fake.test.mjs` (the fake and the switch):
@@ -988,7 +991,7 @@ conversions carry the spread).
   (`docs/adr/0039-multi-roadmaps.md`) and `f334fca0` ADR 0040
   (`docs/adr/0040-round-29-link-and-criteria-fixes.md`), neither a decision this plan rests on.
 
-**Dependencies**: `fast-suite` on `origin/main` (merged, task 1.1); `ADR [git-seam-tests]`, decisions
+**Dependencies**: `fast-suite` on `origin/main` (merged, task 1.1); `ADR 0041`, decisions
 1 to 6; ADR 0026 decisions 1, 4 and 5; ADR 0036 decisions 4 to 6; ADR 0037 decisions 3 to 5 (the
 documents' figures and the direct tier of the phase gates; the record `fast-suite` drafted as
 `ADR [fast-suite]`); ADR 0022 decision 7; ADR 0034 decision 3 (the unnumbered record).
