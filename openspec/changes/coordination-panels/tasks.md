@@ -348,7 +348,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `plugin validate plugins/panel` report's `calls:` line names none of `$.prompt.fill`, `$.prompt.submit`,
   `$.prompt.read`, `$.tool.call`, `$.session.messages`, `$.fs.write`, `$.store`, `$.clock.after`,
   `$.session.send` (saved to `proof/validate.txt`).
-- [ ] 5.3 The documents of D-16: rewrite `plugins/panel/README.md`; the panel section and the reads of
+- [x] 5.3 The documents of D-16: rewrite `plugins/panel/README.md`; the panel section and the reads of
   `docs/openspec-flow.md` (`## The panel: devkit-panel`), both naming `/devkit-panel status
   [roadmap|change|stage|help]` with what each word prints and the per-change state reads; the `devkit-panel` row of `README.md` (`:14`) and the
   `panel` row of `docs/conventions.md` (`:23`); no pack manifest is edited (the description in
@@ -412,7 +412,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   "D-8 #12 #13 the agents…in pt-BR") and `:782` (test `:780` "D-8 #13 unfolded…") change from
   `› 3 que já entregou` to `› 3 que já entregaram`; `:776` (test `:771`, English) and `:787` stay. Then
   change `text.ts`. Done when the binary's `plugin test plugins/panel` passes.
-- [ ] 5.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
+- [x] 5.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
   exits 0 (the evidence gate); AC-8, AC-9, AC-11, AC-14, AC-16 and every AC its earlier phases covered.
 
 ## 6. Validation
