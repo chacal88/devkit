@@ -219,7 +219,7 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
 
 ## 8. Validation
 
-- [ ] 8.1 Conductor: real-run proof in a scratch repository under `$TMPDIR` (a clone with `origin`, the
+- [x] 8.1 Conductor: real-run proof in a scratch repository under `$TMPDIR` (a clone with `origin`, the
   default roadmap and `openspec/roadmaps/alpha.md` with two rounds, `openspec/roadmaps/Beta.md`), with the
   worktree's `node plugins/openspec/hooks/roadmap-loop.mjs` and `guard.mjs`. Cases, each printed with its
   command: `run` of `roadmap 2` in a copy without `openspec/roadmaps/` (the run line, the JSON, the file,
