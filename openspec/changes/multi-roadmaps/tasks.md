@@ -171,7 +171,7 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
 
 ## 6. The readers that tick or count an item done
 
-- [ ] 6.1 Add to `roadmap-named.test.mjs`: `deliver-check.mjs <id>` answers `tick-roadmap` with
+- [x] 6.1 Add to `roadmap-named.test.mjs`: `deliver-check.mjs <id>` answers `tick-roadmap` with
   `next.file` `openspec/roadmaps/alpha.md` and the line, with `next.file` `openspec/roadmap.md` for a default
   line, nothing for a ticked line or an unlisted change (AC-12); `unnamedFiles` lets
   `openspec/roadmaps/alpha.md` pass and names `openspec/roadmaps/Beta.md`; the train check passes a join
@@ -181,45 +181,45 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   slice's `rounds --write` in a project holding `openspec/roadmaps/alpha.md` appends to
   `openspec/roadmap.md` only, leaving `alpha.md` byte for byte (AC-13, passes on the base as a guard). Done
   when `proof/red-6.txt` fails only on the new cases.
-- [ ] 6.2 Implement D-13 in `plugins/openspec/hooks/deliver-check.mjs` (`roadmapFacts`, the `tick-roadmap`
+- [x] 6.2 Implement D-13 in `plugins/openspec/hooks/deliver-check.mjs` (`roadmapFacts`, the `tick-roadmap`
   step, `isArchiveRecord`, the train's `allowed` and its message); done when 6.1's delivery cases and
   `deliver-check-archive.test.mjs:580-598,880` pass.
-- [ ] 6.3 Implement D-13 in `plugins/openspec/hooks/conduct-check.mjs` (`tickedAt`, the round mode's
+- [x] 6.3 Implement D-13 in `plugins/openspec/hooks/conduct-check.mjs` (`tickedAt`, the round mode's
   `ticked`, `afterIdOf` in `dependencyStep` and the audit); done when 6.1's conduct cases and
   `conduct-check.test.mjs` pass.
-- [ ] 6.4 Edit the `tick-roadmap` and `open-archive-pr` rows of `plugins/openspec/skills/ship-change/SKILL.md`
+- [x] 6.4 Edit the `tick-roadmap` and `open-archive-pr` rows of `plugins/openspec/skills/ship-change/SKILL.md`
   and the archive guidance line of `openspec/config.yaml:75` and
   `plugins/openspec/skills/devkit/templates/config.yaml:69` as D-13 says, after grepping
   `deliver-check-cli.test.mjs:608`, `guard.test.mjs:1573`, `setup-block.test.mjs` and
   `github-setup.test.mjs:345` for an assertion on that line (none is expected; one found is a row of the
   test table and stops the task for a plan revision); add to `guard.test.mjs` a pin of both rows and of both
   guidance lines. Done when those tests pass and `change-loop-compozy.test.mjs:1649-1652` still finds both rows.
-- [ ] 6.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-8, AC-12,
+- [x] 6.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-8, AC-12,
   AC-13.
 
 ## 7. Documentation, the skill and the record's line
 
-- [ ] 7.1 Edit `plugins/openspec/skills/devkit/SKILL.md` as D-14 says (description, `argument-hint`, the
+- [x] 7.1 Edit `plugins/openspec/skills/devkit/SKILL.md` as D-14 says (description, `argument-hint`, the
   Roadmap section with the order of the words, the flags of every call after `run`, the three new replies,
   the run-line sentence kept word for word plus the new one, the Status section); edit the hint pin at
   `guard.test.mjs:2034` (the table's **changed** row: invariant "the hint lists each verb's arguments",
   layer skill text, suite guard) and add pins of the Roadmap section's flags and replies there. Done when
   `guard.test.mjs` and `roadmap-loop-followups.test.mjs:90` pass.
-- [ ] 7.2 Edit `docs/openspec-flow.md` (the roadmap section, `P11`, `P13`, the file check, the step table)
+- [x] 7.2 Edit `docs/openspec-flow.md` (the roadmap section, `P11`, `P13`, the file check, the step table)
   and `plugins/openspec/README.md:31` as D-14 says, keeping every heading and paragraph opening a test finds;
   add a pin of the named-roadmap paragraph to `guard.test.mjs`. Done when `guard.test.mjs`,
   `roadmap-loop-followups.test.mjs` and `python3 scripts/check.py` pass.
-- [ ] 7.3 Append `ADR [multi-roadmaps]`'s entry (D-14's text) before the closing `)` of the `ADRs:` line of
+- [x] 7.3 Append `ADR [multi-roadmaps]`'s entry (D-14's text) before the closing `)` of the `ADRs:` line of
   `openspec/config.yaml`, after grepping the tests of design.md's table for that line; add a pin of the entry
   to `guard.test.mjs`. Done when `release-note.test.mjs` and every `ADRs:` test of the table pass.
-- [ ] 7.4 Run `python3 scripts/gen-catalog.py` and commit `docs/catalog.md`; done when
+- [x] 7.4 Run `python3 scripts/gen-catalog.py` and commit `docs/catalog.md`; done when
   `python3 scripts/gen-catalog.py --check` exits 0.
-- [ ] 7.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
+- [x] 7.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
   exit 0; AC-7, AC-11, AC-12 (documented parts).
 
 ## 8. Validation
 
-- [ ] 8.1 Conductor: real-run proof in a scratch repository under `$TMPDIR` (a clone with `origin`, the
+- [x] 8.1 Conductor: real-run proof in a scratch repository under `$TMPDIR` (a clone with `origin`, the
   default roadmap and `openspec/roadmaps/alpha.md` with two rounds, `openspec/roadmaps/Beta.md`), with the
   worktree's `node plugins/openspec/hooks/roadmap-loop.mjs` and `guard.mjs`. Cases, each printed with its
   command: `run` of `roadmap 2` in a copy without `openspec/roadmaps/` (the run line, the JSON, the file,

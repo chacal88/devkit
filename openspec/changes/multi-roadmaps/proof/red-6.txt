@@ -1,0 +1,703 @@
+start plugins/openspec/hooks/roadmap-named.test.mjs
+=== plugins/openspec/hooks/roadmap-named.test.mjs
+✔ D-1 isRoadmapName accepts alpha (1.340375ms)
+✔ D-1 isRoadmapName accepts a-1 (0.118666ms)
+✔ D-1 isRoadmapName accepts 18c (0.07675ms)
+✔ D-1 isRoadmapName refuses "stop" (0.102542ms)
+✔ D-1 isRoadmapName refuses "round" (0.068041ms)
+✔ D-1 isRoadmapName refuses "default" (0.046417ms)
+✔ D-1 isRoadmapName refuses "12" (0.043834ms)
+✔ D-1 isRoadmapName refuses "Beta" (0.039875ms)
+✔ D-1 isRoadmapName refuses "-a" (0.051708ms)
+✔ D-1 isRoadmapName refuses "a_b" (0.078584ms)
+✔ D-1 isRoadmapName refuses "" (0.044ms)
+✔ D-1 the roadmaps folder is openspec/roadmaps (0.047209ms)
+✔ D-1 roadmapPath of the default roadmap is openspec/roadmap.md (0.045ms)
+✔ D-1 roadmapPath of a named roadmap is its file under openspec/roadmaps (0.036583ms)
+✔ D-1 isRoadmapFile of openspec/roadmap.md is true (the default file) (0.046083ms)
+✔ D-1 isRoadmapFile of openspec/roadmaps/alpha.md is true (a valid named file) (0.054291ms)
+✔ D-1 isRoadmapFile of openspec/roadmaps/Beta.md is false (an invalid name) (0.048083ms)
+✔ D-1 isRoadmapFile of openspec/roadmaps/x/y.md is false (a file in a sub-folder) (0.034833ms)
+✔ D-1 isRoadmapFile of openspec/roadmaps/a.txt is false (not a markdown file) (0.029292ms)
+✔ D-1 isRoundLabel accepts 2 (0.052083ms)
+✔ D-1 isRoundLabel accepts 18c (0.047583ms)
+✔ D-1 isRoundLabel accepts 2.1-b (0.030333ms)
+✔ D-1 isRoundLabel refuses "2/3" (0.041791ms)
+✔ D-1 isRoundLabel refuses "é" (0.030083ms)
+✔ D-1 isRoundLabel refuses "-a" (0.030333ms)
+✔ D-1 isRoundLabel refuses "" (0.049875ms)
+✔ D-1 roundLabelOf "Round 18c: x" is 18c (0.063625ms)
+✔ D-1 roundLabelOf "round 2: x" is 2 (0.045875ms)
+✔ D-1 roundLabelOf "Round 2.1-b: x" is 2.1-b (0.035833ms)
+✔ D-1 roundLabelOf "Round 2" is null (0.035167ms)
+✔ D-1 roundLabelOf "Round 2/3: x" is null (0.0305ms)
+✔ D-1 roundLabelOf "Round é: x" is null (0.034958ms)
+✔ D-1 roundLabelOf "Notes" is null (0.02775ms)
+✔ D-1 afterIdOf and afterRoadmapOf read x (0.05175ms)
+✔ D-1 afterIdOf and afterRoadmapOf read default/x (0.0295ms)
+✔ D-1 afterIdOf and afterRoadmapOf read alpha/x (0.030792ms)
+✔ D-2 parseRoadmap keeps a qualified after token as written (0.699125ms)
+✔ D-2 parseRoadmap drops a token whose roadmap name is invalid (guard of today, stays so) (0.112875ms)
+✔ D-2 parseRoadmap keeps an unclosed after list as text with no dependency (guard of today, stays so) (0.102834ms)
+✔ D-2 parseRoadmap of a bare after token is as before (guard of today, stays so) (0.081ms)
+✔ D-2 the session-start line waits on the bare id of a qualified after token (147.728666ms)
+✔ D-1 listRoadmaps lists the default first, then the named roadmaps by code point (102.229291ms)
+✔ D-1 listRoadmaps names a file with an invalid name and ignores other files and sub-folders (101.796292ms)
+✔ D-1 listRoadmaps names a file it cannot read (101.534583ms)
+✔ D-1 listRoadmaps lists an empty file as a roadmap with no round (107.097292ms)
+✔ D-1 listRoadmaps of a project with no folder lists the default alone (109.153917ms)
+✔ D-1 listRoadmaps of a project with named files and no default file lists the named ones (116.329416ms)
+✔ D-1 listRoadmaps of a project with no roadmap at all lists nothing (110.139958ms)
+✔ D-1 listRoadmapsAt reads the committed roadmaps, not the working tree (149.495834ms)
+✔ D-1 listRoadmapsAt of a revision with neither file gives empty lists (133.852ms)
+✔ D-1 listRoadmapsAt of a revision with the default file and no folder lists the default alone (130.209291ms)
+✔ D-1 readRoadmap(root) is unchanged (guard of today, stays so) and readRoadmap(root, default) is the same read (102.552583ms)
+✔ D-1 readRoadmap(root, name) reads the named roadmap (101.796916ms)
+✔ D-1 readRoadmap of a named roadmap that is absent or has an invalid name is null, not the default (199.874209ms)
+✔ D-1 crossProblems names the other roadmap of a duplicate id on both (0.282834ms)
+✔ D-1 crossProblems names the first other roadmap of a duplicate, the default first (0.09875ms)
+✔ D-1 crossProblems names an after token whose roadmap is not listed (0.214625ms)
+✔ D-1 crossProblems names an after token whose roadmap lists no such id (0.061459ms)
+✔ D-1 crossProblems gives no problem to a qualified token that resolves, nor to a bare id found in another roadmap (0.070375ms)
+✔ D-1 crossProblems of a clean set has an empty map per roadmap (0.069875ms)
+✔ D-1 roadmapOfId gives the first roadmap that holds the id, and null for an id no roadmap holds (0.06525ms)
+✔ D-5 roadmapRunOf of a default whole-roadmap line is exactly { command, stopping } (guard of today, stays so) (0.904667ms)
+✔ D-5 roadmapRunOf of a default stop line is exactly { command, stopping } (guard of today, stays so) (0.468ms)
+✔ D-5 roadmapRunOf reads the roadmap of a named line (0.320417ms)
+✔ D-5 roadmapRunOf reads the roadmap and the round of a named round line (0.340667ms)
+✔ D-5 roadmapRunOf reads the round of a default round line (0.282292ms)
+✔ D-5 roadmapRunOf reads a round label with a dot and a hyphen (0.313416ms)
+✔ D-5 roadmapRunOf reads a named stop line with its roadmap (0.274167ms)
+✔ D-5 roadmapRunOf reads a named round stop line with its roadmap and round (0.355292ms)
+✔ D-5 roadmapRunOf: the newest line naming the default run after an alpha run carries no roadmap (guard of today, stays so) (0.310208ms)
+✔ D-5 roadmapRunOf: the newest line naming alpha after a default run carries alpha (0.296417ms)
+✔ D-5 roadmapRunOf: a newer typed roadmap command drops the roadmap of the older run (guard of today, stays so) (0.27425ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: stop 2" (guard of today, stays so) (0.281542ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: default 2" (guard of today, stays so) (0.258708ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: Beta 2" (guard of today, stays so) (0.2855ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: many" (guard of today, stays so) (0.275583ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: alpha round é 2" (guard of today, stays so) (0.257375ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: alpha round 2/3 2" (guard of today, stays so) (0.276458ms)
+✔ D-3 runFilePath without a roadmap, or of default, is roadmap-run.json (guard of today, passes on the base) (140.713041ms)
+✔ D-3 runFilePath of alpha is roadmap-run-alpha.json in the folder of the default file (129.617334ms)
+✔ D-3 runLockPath swaps .json for .lock, for the default and a named file (127.178208ms)
+✔ D-3 updateRun on the alpha file takes roadmap-run-alpha.lock and creates no default file or lock (guard of today, passes on the base) (135.46925ms)
+✔ D-3 updateRun on the alpha file is not blocked by a held default lock (140.941125ms)
+✔ D-3 updateRun on the default file still waits for the held default lock (guard of today) (130.982875ms)
+✔ D-3 a write of the alpha run leaves the default file byte for byte (guard of today, passes on the base) (149.957ms)
+✔ D-3 runFiles lists default and the existing valid named files only (183.153834ms)
+✔ D-3 runFiles lists default even when no file exists (115.602958ms)
+✔ D-3 runFileOfChange finds an id recorded in tickets of the alpha run (147.37825ms)
+✔ D-3 runFileOfChange finds an id recorded in startedSessions of the alpha run (161.599042ms)
+✔ D-3 runFileOfChange finds an id recorded in occupied of the alpha run (186.409833ms)
+✔ D-3 runFileOfChange finds an id recorded in queued of the alpha run (157.01575ms)
+✔ D-3 runFileOfChange finds an id recorded in inflight of the alpha run (152.441709ms)
+✔ D-3 runFileOfChange finds an id recorded in declared of the alpha run (168.086417ms)
+✔ D-3 runFileOfChange finds an id recorded in starting of the alpha run (168.690375ms)
+✔ D-3 runFileOfChange finds an id recorded in placed of the alpha run (175.267ms)
+✔ D-3 runFileOfChange finds an id recorded in waits of the alpha run (162.534083ms)
+✔ D-3 runFileOfChange: the record wins over the roadmap file (142.510167ms)
+✔ D-3 runFileOfChange falls back to the run file of the roadmap that holds the line (219.055583ms)
+✔ D-3 runFileOfChange falls back to the default run file for an id nothing names (161.251041ms)
+✔ D-3 runFileOfChange: two run files naming the id, the default first (186.882208ms)
+✔ D-3 entryDecision claims a ticket minted in the alpha run file (171.601208ms)
+✔ D-3 entryDecision refuses a ticket recorded in no run file (guard of today, passes on the base) (140.03325ms)
+✔ D-3 entryDecision refuses a ticket that is not the one the alpha run minted (134.346084ms)
+✔ D-3 session-next of a change on the alpha run reads the alpha run: held for a place (1872.28675ms)
+✔ D-3 session-next of a change on the alpha run records its place in the alpha file only (1868.331334ms)
+✔ D-3 the stop of a claimed change session held for a place reads the alpha run (1919.810542ms)
+✔ D-3 reply blocked records the declared end in the change's run (296.354875ms)
+✔ D-3 wait writes the change's run (marked and cleared there), never the default (1717.953458ms)
+✔ D-3 session-wait records and clears its wait in the change's run (3559.958ms)
+✔ D-3 placeFacts takes the places of the change's own run: 2 places in alpha, one held, so take-place (4641.1315ms)
+✔ D-3 placeFacts with 1 place in the alpha run and one held ends waiting for a place (guard of today, passes on the base) (4688.7265ms)
+✔ D-3 placeChange counts the places of the change's own run (2977.987ms)
+✔ D-3 stateEntries names the changes of two run files, each with its own run's facts (1913.996209ms)
+✔ D-3 status-line coordinates is true for a session recorded by the alpha run (348.511791ms)
+✔ D-3 status-line coordinates is false for a session no run file records (guard of today, passes on the base) (299.6175ms)
+✔ D-4 parseRoadmapArgs "many" with no named roadmap (0.234292ms)
+✔ D-4 parseRoadmapArgs "many" with the named roadmap alpha (0.112292ms)
+✔ D-4 parseRoadmapArgs "roadmap roadmap" with no named roadmap (0.050167ms)
+✔ D-4 parseRoadmapArgs "roadmap roadmap" with the named roadmap alpha (0.051458ms)
+✔ D-4 parseRoadmapArgs "2 3" with no named roadmap (0.030667ms)
+✔ D-4 parseRoadmapArgs "2 3" with the named roadmap alpha (0.035625ms)
+✔ D-4 parseRoadmapArgs "stop" with no named roadmap (0.029583ms)
+✔ D-4 parseRoadmapArgs "stop" with the named roadmap alpha (0.029375ms)
+✔ D-4 parseRoadmapArgs "Roadmap 3" with no named roadmap (0.032541ms)
+✔ D-4 parseRoadmapArgs "Roadmap 3" with the named roadmap alpha (0.033792ms)
+✔ D-4 parseRoadmapArgs "" with no named roadmap (0.028834ms)
+✔ D-4 parseRoadmapArgs "" with the named roadmap alpha (0.030417ms)
+✔ D-4 parseRoadmapArgs "default 2" with no named roadmap (0.03025ms)
+✔ D-4 parseRoadmapArgs "default 2" with the named roadmap alpha (0.031208ms)
+✔ D-4 parseRoadmapArgs "alpha" with no named roadmap (0.027958ms)
+✔ D-4 parseRoadmapArgs "alpha" with the named roadmap alpha (0.029083ms)
+✔ D-4 parseRoadmapArgs "alpha 2" with no named roadmap (0.028834ms)
+✔ D-4 parseRoadmapArgs "alpha 2" with the named roadmap alpha (0.037584ms)
+✔ D-4 parseRoadmapArgs "alpha round 2 3" with no named roadmap (0.035333ms)
+✔ D-4 parseRoadmapArgs "alpha round 2 3" with the named roadmap alpha (0.032417ms)
+✔ D-4 parseRoadmapArgs "alpha round 2 x" with no named roadmap (0.027209ms)
+✔ D-4 parseRoadmapArgs "alpha round 2 x" with the named roadmap alpha (0.057875ms)
+✔ D-4 parseRoadmapArgs "round 18C" with no named roadmap (0.030458ms)
+✔ D-4 parseRoadmapArgs "round 18C" with the named roadmap alpha (0.026042ms)
+✔ D-4 parseRoadmapArgs "default round 2 2" with no named roadmap (0.028875ms)
+✔ D-4 parseRoadmapArgs "default round 2 2" with the named roadmap alpha (0.029208ms)
+✔ D-4 parseRoadmapArgs "alpha round" with no named roadmap (0.027792ms)
+✔ D-4 parseRoadmapArgs "alpha round" with the named roadmap alpha (0.037833ms)
+✔ D-4 parseRoadmapArgs "round" with no named roadmap (0.026125ms)
+✔ D-4 parseRoadmapArgs "round" with the named roadmap alpha (0.033208ms)
+✔ D-4 parseRoadmapArgs "alpha round 2/3" with no named roadmap (0.025042ms)
+✔ D-4 parseRoadmapArgs "alpha round 2/3" with the named roadmap alpha (0.02625ms)
+✔ D-4 parseRoadmapArgs "round 2/3" with no named roadmap (0.025125ms)
+✔ D-4 parseRoadmapArgs "round 2/3" with the named roadmap alpha (0.024667ms)
+✔ D-4 parseRoadmapArgs "alpha stop" with no named roadmap (0.024875ms)
+✔ D-4 parseRoadmapArgs "alpha stop" with the named roadmap alpha (0.042333ms)
+✔ D-4 parseRoadmapArgs "Alpha" with no named roadmap (0.026708ms)
+✔ D-4 parseRoadmapArgs "Alpha" with the named roadmap alpha (0.025083ms)
+✔ D-4 parseRoadmapArgs "nosuch" with no named roadmap (0.024625ms)
+✔ D-4 parseRoadmapArgs "nosuch" with the named roadmap alpha (0.02925ms)
+✔ D-4 run of an unknown roadmap lists default and alpha and writes no file (213.118583ms)
+✔ D-4 run of an unknown roadmap lists alpha alone when there is no default file (227.807875ms)
+✔ D-4 run of an unknown round lists the labels of alpha and not the round with no label (332.473208ms)
+✔ D-4 run of a malformed round label is the invalid word and writes no file (254.189542ms)
+✔ D-4 run of a round of a roadmap with no round label gives roadmap-round-none (196.554875ms)
+✔ D-4 run of an unknown round of the default roadmap names default (233.146167ms)
+✔ D-4 run of a default run with no default file answers roadmap-none even when alpha exists (238.164959ms)
+✔ D-4 run of `roadmap many` in a project with no named roadmap is the invalid word (guard of today, passes on the base) (273.987583ms)
+✔ AC-14 a default run prints, returns and writes what it did before this change (guard of today, passes on the base) (747.315875ms)
+✔ AC-1 run of alpha starts only the line of alpha and writes roadmap-run-alpha.json only (682.788958ms)
+✔ AC-1 run with no name starts only the line of the default roadmap (guard of today, passes on the base) (613.293417ms)
+✔ AC-1 run of the word default starts only the line of the default roadmap (666.209ms)
+✔ AC-3 run of alpha round 2 3 starts three of the four ready lines of round 2 (669.07275ms)
+✔ AC-3 run of alpha 2 starts two lines of the whole roadmap, in file order (660.636208ms)
+✔ AC-4 alpha stop with both runs under way leaves roadmap-run.json byte for byte (1520.561458ms)
+✔ D-5 the run line of alpha 1 names alpha (635.119917ms)
+✔ D-5 the run line of alpha round 2 3 names the roadmap and the round (701.467042ms)
+✔ D-5 the run line of a round of the default roadmap names the round only (570.379541ms)
+✔ D-5 the run line of alpha stop names alpha (624.390084ms)
+✔ D-5 the run line of default 2 is the default line (734.672584ms)
+✔ D-5 the run line of a plain default run is today's (guard of today, passes on the base) (728.27075ms)
+✔ D-6 next with --roadmap alpha acts on the alpha run and prints its run line (1267.058917ms)
+✔ D-6 next with --roadmap alpha --round 2 prints the round in the run line (1051.605458ms)
+✔ D-6 next without flags acts on the default run (guard of today, passes on the base) (1152.431042ms)
+✔ D-6 check with --roadmap alpha acts on the alpha run (965.7455ms)
+✔ D-6 hold with --roadmap alpha watches the alpha run and leaves the default file alone (895.825708ms)
+✔ D-6 next with an unknown roadmap is a usage error and writes no file (258.894292ms)
+✔ D-6 next with an unknown round is a usage error and writes no file (232.592292ms)
+✔ D-6 next with a malformed round is a usage error and writes no file (203.038667ms)
+✔ D-6 check with an unknown roadmap is a usage error and writes no file (191.456208ms)
+✔ D-6 check with an unknown round is a usage error and writes no file (218.943833ms)
+✔ D-6 hold with an unknown roadmap is a usage error and writes no file (352.871292ms)
+✔ D-6 next without --roadmap is not refused when the project has no named roadmap, whatever the session recorded (1000.73775ms)
+✔ D-6 next without --roadmap in a session recorded on alpha is refused naming the flag and writes no file (721.945667ms)
+✔ D-6 next with --roadmap alpha in a session recorded on alpha is not refused (945.399625ms)
+✔ D-6 next without --roadmap in a session recorded on the default run acts on the default run (guard of today, passes on the base) (1142.7145ms)
+✔ D-6 next without --roadmap in a session with no run line acts on the default run (guard of today, passes on the base) (1115.572209ms)
+✔ D-6 check without --roadmap in a session recorded on alpha is refused naming the flag and writes no file (652.448167ms)
+✔ D-6 check with --roadmap alpha in a session recorded on alpha is not refused (970.006292ms)
+✔ D-6 check without --roadmap in a session recorded on the default run acts on the default run (guard of today, passes on the base) (1096.76775ms)
+✔ D-6 check without --roadmap in a session with no run line acts on the default run (guard of today, passes on the base) (1237.958208ms)
+✔ D-6 hold without --roadmap in a session recorded on alpha is refused naming the flag and writes no file (695.88725ms)
+✔ D-6 hold with --roadmap alpha in a session recorded on alpha is not refused (658.740917ms)
+✔ D-6 hold without --roadmap in a session recorded on the default run acts on the default run (guard of today, passes on the base) (794.18ms)
+✔ D-6 hold without --roadmap in a session with no run line acts on the default run (guard of today, passes on the base) (640.466917ms)
+✔ D-6 checkPrompt of a default run is today's prompt (guard of today, passes on the base) (0.1225ms)
+✔ D-6 checkPrompt with the default roadmap named adds no flag (0.062417ms)
+✔ D-6 checkPrompt of alpha adds --roadmap alpha only (0.044333ms)
+✔ D-6 checkPrompt of a round of alpha adds both flags (0.057916ms)
+✔ D-6 checkPrompt of a round of the default roadmap adds --round only (0.043125ms)
+✔ D-6 the scheduled check of an alpha run carries --roadmap alpha (627.695416ms)
+✔ D-6 the scheduled check of a default run has today's prompt (guard of today, passes on the base) (752.928458ms)
+✔ D-7 a round run never starts a line of another round (687.092084ms)
+✔ D-7 a round run does not count a change open in another round (756.528917ms)
+✔ D-7 a line with a dependency outside the round waits, the dependency is not started, and the line starts once it is archived (1142.216167ms)
+✔ D-7 a round run ends done when its lines are archived while another round has unticked lines (711.651083ms)
+✔ D-7 the whole roadmap is not done while another round has unticked lines (guard of today, passes on the base) (779.402458ms)
+✔ D-7 a round of the default roadmap starts only that round's lines (667.657583ms)
+✔ D-7 a round title with no label belongs to the whole roadmap run and to no round run (1383.778292ms)
+✔ D-2 classifyLines: a qualified after waits on its bare id and keeps the token as written (0.179625ms)
+✔ D-2 classifyLines: a qualified after on an archived id is ready (0.061084ms)
+✔ D-2 classifyLines: a bare after has no waitsToken (guard of today, passes on the base) (0.049209ms)
+✔ D-8 classifyLines: a line with a problem is unresolved with its problem (0.067417ms)
+✔ D-8 classifyLines: an unresolved line with an unmet dependency is unresolved, not waiting (0.04275ms)
+✔ D-8 classifyLines: an open line keeps its class over unresolved (0.040083ms)
+✔ D-8 classifyLines: an archived line keeps its class over unresolved (0.028625ms)
+✔ D-8 classifyLines: a line the previous script has keeps its class over unresolved (0.139292ms)
+✔ D-8 classifyLines: a line open on another machine keeps its class over unresolved (0.073208ms)
+✔ D-8 classifyLines: a declared line keeps its class over unresolved (0.040291ms)
+✔ D-8 classifyLines: a ticked line keeps its class over unresolved (0.077875ms)
+✔ D-8 classifyLines: a line the problems do not name stays ready (0.046833ms)
+✔ AC-8 a line after default/x waits while x is not archived and starts once it is (1198.751208ms)
+✔ AC-8 a line after beta/x with no beta is blocked saying so and never started (535.32425ms)
+✔ AC-8 a line after beta/x with beta not listing x is blocked saying so and never started (710.903334ms)
+✔ AC-8 a line after beta/x with beta listing x is not blocked by the roadmaps (it waits) (609.174208ms)
+✔ AC-9 an id on two roadmaps is blocked on both runs, naming the other, and neither starts it (1094.905208ms)
+✔ AC-9 the blocked line is said once: the next call prints no second event (1215.064083ms)
+✔ AC-9 a change of the duplicated id that is already open stays open and is not announced as blocked (4016.805708ms)
+✔ AC-9 the board lists the blocked line in the blocked block (516.943208ms)
+✔ AC-6 a load above the limit holds both runs (987.987584ms)
+✔ AC-6 the number of one run caps only its own changes (4192.156125ms)
+✔ AC-6 two places on a listed machine filled by one change of each roadmap leave none for the third (guard of today, passes on the base) (2538.117709ms)
+✔ AC-6 one change of one roadmap on a listed machine of two places leaves one free (guard of today, passes on the base) (2423.788958ms)
+✔ AC-6 the claims a run reads include the claims of the other roadmap's changes (3272.644083ms)
+✔ AC-6 otherOpen counts, per machine, the claims of changes another roadmap lists, and not the run's own (3543.280041ms)
+✔ AC-6 otherOpen counts this clone's unfinished changes that another roadmap lists, on this machine (495.355125ms)
+✔ AC-6 otherOpen is absent when no other roadmap has an open change (422.768ms)
+✔ AC-6 the fewest-open choice counts the open changes of the other roadmaps (otherOpen) (0.37275ms)
+✔ AC-6 without otherOpen the choice is today's: the tie goes to this machine, then to the other (guard of today, passes on the base) (0.073916ms)
+✔ AC-6 otherOpen on this machine moves the first start to the other machine, and the tie goes back to this one (0.060167ms)
+✔ D-2 session-next holds the plan of a change of alpha for a dependency written default/a (2996.28275ms)
+✔ D-2 session-next holds the plan of a change of alpha for a bare dependency (2295.370542ms)
+✔ D-2 session-next does not hold a change of alpha whose dependency is archived (2180.244792ms)
+✔ AC-11 the stop of an alpha session with a stage ready is refused once, naming the change and --roadmap alpha (2028.5525ms)
+✔ AC-11 the stop of an alpha session whose file says stopping is let through (272.037834ms)
+✔ AC-11 the stop of an alpha session with no alpha run file is let through (a lock does not guess; passes on the base) (288.130833ms)
+✔ AC-11 the stop of the default session is let through while only alpha has work ready (guard of today, passes on the base) (627.345875ms)
+✔ AC-11 the stop of the default session with default work ready is refused and its reason carries no --roadmap (guard of today, passes on the base) (2037.595167ms)
+✔ AC-11 the stop of an alpha round 2 session is let through while only a line of round 3 could start (586.824458ms)
+✔ AC-11 the stop of an alpha round 3 session with that round ready is refused and names --roadmap alpha --round 3 (1950.801208ms)
+✔ AC-11 a hand-off of the alpha session for a change of the default roadmap is refused as not open (470.610958ms)
+✔ AC-11 a hand-off of the alpha session for an alpha change is recorded in flight in roadmap-run-alpha.json only (1914.658459ms)
+✔ AC-11 a hand-off of the default session for an alpha change is refused as not open (guard of today, passes on the base) (454.375333ms)
+✔ AC-11 a hand-off of an alpha round 2 session for a change of round 3 is refused as not open (406.275917ms)
+✔ AC-11 the subagent stop of an alpha session clears the entry in flight in roadmap-run-alpha.json (1598.355792ms)
+✔ AC-14 status with no named roadmap file prints exactly today's board (guard of today, passes on the base) (916.2375ms)
+✔ AC-7 status with the default roadmap (12 of 40) and alpha (0 of 3) opens with the header, default, alpha, then the board (561.361ms)
+✔ AC-7 the board that follows the roadmap rows is the one a project with only that default roadmap prints (519.762125ms)
+✔ AC-7 an invalid file is listed after the named roadmaps, and names its file (489.158375ms)
+✔ AC-7 with no default file status lists alpha and then today's no-roadmap board (446.829166ms)
+✔ AC-7 a roadmap's archived line counts as done (565.711166ms)
+✖ AC-12 tick-roadmap names openspec/roadmaps/alpha.md and the line when alpha lists the change unticked (761.064083ms)
+✖ AC-12 tick-roadmap names openspec/roadmap.md for a line of the default roadmap (781.524167ms)
+✖ AC-12 a line of alpha that is ticked asks for no tick-roadmap (1276.251042ms)
+✔ AC-12 a change no roadmap lists asks for no tick-roadmap (1267.387208ms)
+✔ AC-12 a line of an invalid file (Beta.md) is not read as a roadmap line (800.645875ms)
+✖ AC-12 unnamedFiles lets openspec/roadmaps/alpha.md pass (0.237416ms)
+✔ AC-12 unnamedFiles names openspec/roadmaps/Beta.md (0.050083ms)
+✔ AC-12 unnamedFiles still names a file under openspec/roadmaps/ in a sub-folder (guard of today, passes on the base) (0.038292ms)
+✖ AC-12 the train check passes a join resolution in openspec/roadmaps/alpha.md (3257.4895ms)
+✔ AC-12 the train check fails a join resolution in openspec/roadmaps/Beta.md and names the file (3201.895958ms)
+✔ AC-12 the train check still fails a join resolution in a product path (guard of today, passes on the base) (3198.286958ms)
+✔ AC-8 dependencyStep waits on default/x until x is ticked (0.215042ms)
+✖ AC-8 dependencyStep does not wait on default/x once x is ticked (0.135875ms)
+✖ AC-8 dependencyStep asks for a rebase when x is ticked on the base and not at the head (0.132583ms)
+✔ AC-8 dependencyStep waits on a plain id until it is ticked (guard of today, passes on the base) (0.051083ms)
+✖ AC-8 a line of the default roadmap after alpha/a goes on to the audit when alpha ticks a at origin/main (572.211042ms)
+✔ AC-8 the same line waits while alpha holds a unticked (589.417625ms)
+ℹ tests 283
+ℹ suites 0
+ℹ pass 275
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 136389.960583
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1292:1
+✖ AC-12 tick-roadmap names openspec/roadmaps/alpha.md and the line when alpha lists the change unticked (761.064083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'stop-archive',
+  +   undefined,
+  +   undefined
+  -   'tick-roadmap',
+  -   'openspec/roadmaps/alpha.md',
+  -   '- [ ] feat (after: x)'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/red6/plugins/openspec/hooks/roadmap-named.test.mjs:1295:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'stop-archive', undefined, undefined ],
+    expected: [ 'tick-roadmap', 'openspec/roadmaps/alpha.md', '- [ ] feat (after: x)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1298:1
+✖ AC-12 tick-roadmap names openspec/roadmap.md for a line of the default roadmap (781.524167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'tick-roadmap',
+  +   undefined,
+  -   'openspec/roadmap.md',
+      '- [ ] feat'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/red6/plugins/openspec/hooks/roadmap-named.test.mjs:1301:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'tick-roadmap', undefined, '- [ ] feat' ],
+    expected: [ 'tick-roadmap', 'openspec/roadmap.md', '- [ ] feat' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1303:1
+✖ AC-12 a line of alpha that is ticked asks for no tick-roadmap (1276.251042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   listed: false,
+  +   ticked: false
+  -   listed: true,
+  -   ticked: true
+    }
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/red6/plugins/openspec/hooks/roadmap-named.test.mjs:1306:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { listed: false, ticked: false },
+    expected: { listed: true, ticked: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1319:1
+✖ AC-12 unnamedFiles lets openspec/roadmaps/alpha.md pass (0.237416ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'openspec/roadmaps/alpha.md'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/red6/plugins/openspec/hooks/roadmap-named.test.mjs:1319:78)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'openspec/roadmaps/alpha.md' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1336:1
+✖ AC-12 the train check passes a join resolution in openspec/roadmaps/alpha.md (3257.4895ms)
+  AssertionError [ERR_ASSERTION]: devkit-reviews: train 1 (openspec/trains/1.md, 1 boarded)
+    change alpha (#11, head bed98c7): pass
+    343fb0b (chore(train): a roadmap resolution) changes openspec/roadmaps/alpha.md: the train's own commits change only release files, the CI pin, openspec/roadmap.md and openspec/trains/1.md
+  fail: 343fb0b (chore(train): a roadmap resolution) changes openspec/roadmaps/alpha.md: the train's own commits change only release files, the CI pin, openspec/roadmap.md and openspec/trains/1.md
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/red6/plugins/openspec/hooks/roadmap-named.test.mjs:1338:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "devkit-reviews: train 1 (openspec/trains/1.md, 1 boarded)\n  change alpha (#11, head bed98c7): pass\n  343fb0b (chore(train): a roadmap resolution) changes openspec/roadmaps/alpha.md: the train's own commits change only release files, the CI pin, openspec/roadmap.md and openspec/trains/1.md\nfail: 343fb0b (chore(train): a roadmap resolution) changes openspec/roadmaps/alpha.md: the train's own commits change only release files, the CI pin, openspec/roadmap.md and openspec/trains/1.md\n",
+    expected: /changes [^\n]*openspec\/roadmaps\/alpha\.md/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1358:1
+✖ AC-8 dependencyStep does not wait on default/x once x is ticked (0.135875ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  'wait-dependencies'
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/red6/plugins/openspec/hooks/roadmap-named.test.mjs:1359:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'wait-dependencies',
+    expected: 'wait-dependencies',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1361:1
+✖ AC-8 dependencyStep asks for a rebase when x is ticked on the base and not at the head (0.132583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'wait-dependencies'
+  - 'rebase'
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/red6/plugins/openspec/hooks/roadmap-named.test.mjs:1362:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'wait-dependencies',
+    expected: 'rebase',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1374:1
+✖ AC-8 a line of the default roadmap after alpha/a goes on to the audit when alpha ticks a at origin/main (572.211042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'wait-dependencies'
+  - 'audit'
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/red6/plugins/openspec/hooks/roadmap-named.test.mjs:1377:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'wait-dependencies',
+    expected: 'audit',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/roadmap-named.test.mjs: FAIL 136.4s
+FAIL 136.4s plugins/openspec/hooks/roadmap-named.test.mjs
+suite: 1 files, 283 tests, 275 pass, 8 fail, 136.4s, concurrency 5
+
+=== second run: plugins/openspec/hooks/guard.test.mjs (the three D-13 pins) on the old code
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✔ readValue: unfilled template line is not a value; full token kept (38.275917ms)
+✔ forced-merge-path 1: V1 valueIn reads a text as readValue reads the same file, and an empty text is null (28.783208ms)
+✔ sanitize drops heredoc bodies and quoted text (0.341584ms)
+✔ bashWrites finds redirections, tee, sed -i, cp/mv (0.8835ms)
+✔ no open change: nothing gated (85.831625ms)
+✔ devkit: code closed until readiness APPROVED; planning always open (154.986458ms)
+✔ devkit: after approval, only tdd-implementer writes code (144.01075ms)
+✔ devkit-lite: no readiness, main session may code (62.520958ms)
+✔ shell writes are gated like Write (205.415541ms)
+✔ readiness.md is written only by plan-readiness-reviewer (172.066917ms)
+✔ each reviewer writes only its own verdict file (207.667583ms)
+✔ evidence.md is written only by pr-verifier (132.523083ms)
+✔ several changes: branch selects, otherwise code is blocked (192.991042ms)
+✔ resolveChange: DEVKIT_CHANGE, then GITHUB_HEAD_REF (26.960584ms)
+✔ reviewConsensus needs the required reviewers, all approved (29.2825ms)
+✔ gh pr create needs approved reviews and evidence (175.552583ms)
+✔ AC-5 guards-kept: gh pr create is refused with evidence first and no reviews, and with approved reviews and no evidence (design D4) (162.937333ms)
+✔ destructive git is refused, quoted mentions are not (1.132167ms)
+✔ bypass only from the hook process env (92.493125ms)
+✔ ci mode runs the devkit-reviews check: current reviews and evidence pass, a later product commit makes them stale, bypass is ignored (AC-5) (2012.756709ms)
+✔ ci mode: a repository without openspec/ passes with a note, so the devkit-reviews job never breaks a repo that has not adopted OpenSpec (R-3) (74.230708ms)
+✔ ci mode: guard.mjs alone fails closed naming deliver-check.mjs; a symlinked guard.mjs works (design D3) (537.270292ms)
+✔ ci mode passes its arguments on: --json prints the deliver-check report (497.997792ms)
+✔ readRoadmap parses rounds, ticks and dependencies, skipping junk (53.181125ms)
+✔ session prints the current round with one state per pending change (AC-1) (770.109875ms)
+✔ a pending change waiting on a dependency is reported as waiting, even if open (694.238416ms)
+✔ roadmap is printed with no change, one change, or several (AC-1) (796.91925ms)
+✔ without a roadmap the session output is unchanged; all ticked adds one line (AC-2) (1405.001417ms)
+✔ the roadmap never blocks and never breaks the hook (AC-3) (4772.327625ms)
+✔ archived means the exact id after the date prefix, never a suffix match (63.824542ms)
+✔ an unreadable roadmap prints nothing and keeps the change report (695.4685ms)
+✔ guard run through a symlinked path still gates code (exit 2) (65.508791ms)
+✔ importing guard.mjs runs no mode: no exit, no output, even with DEVKIT_BYPASS=1 and argv ci (24.61625ms)
+✔ guard exports findRoot, changeSchema and changeDir (27.122917ms)
+✔ archiveBranchChange: chore/archive-<x> names x while x is active or archived, an exact suffix only (51.788458ms)
+✔ resolveChange on an archive branch: the change while active, null once it moved, never another change (102.084709ms)
+✔ hooks on an archive branch: another open change gates neither gh pr create nor product edits (AC-7) (148.394875ms)
+✔ before the move, the archive branch still gates its change: product code to tdd-implementer, gh pr create to reviews (AC-7) (150.776875ms)
+✔ ADR 0003 exists with Status: accepted, ADR 0002 points to it and has no "until round 3", and the places that list ADRs name it (3.6, 3.7, AC-8) (2.553958ms)
+✔ not opted in: a folder with no openspec/ and a spec-driven repo are silent in every mode (AC-1) (403.743333ms)
+✔ not opted in: no config.yaml, a custom schema name, and a comment-only devkit are silent (AC-1) (581.263417ms)
+✔ spec-driven: the main session writes the gate files and opens a PR; session prints no [devkit] line (AC-2) (118.420958ms)
+✔ opted in with a quoted schema and a change on another schema: still gated (AC-3) (232.57025ms)
+✔ opted in: a subdirectory cwd is gated, and so is a repo with no active change (AC-3) (119.031333ms)
+✔ a nested checkout with its own spec-driven config is judged by its own config, not the outer repo (AC-3) (216.386167ms)
+✔ optedIn and projectSchema read the config.yaml next to openspec/changes (D2, D3) (6.996875ms)
+✔ DEVKIT_BYPASS and ci keep their meaning in an opted-in project (D3) (23.399584ms)
+✔ ADR 0004 exists with its sections and the places that list ADRs name it (1.6) (0.934666ms)
+✔ the hook docs say where the hooks act (1.7) (1.043917ms)
+✔ setup skill: the Setup section teaches the per-project opt-in (2.4) (0.569708ms)
+✔ this repository opts in through .claude/settings.json (2.5, ADR 0004) (25.784083ms)
+✔ install-scope lint: a user-scope install passes only in the migration doc (111.423959ms)
+✔ install-scope lint: the migration doc itself needs --scope user (38.123459ms)
+✔ install-scope lint: /plugin install and no scope fail, --scope project passes, fenced blocks count (149.158667ms)
+✔ install-scope lint: change folders, worktrees, generated skills and commands are ignored (40.528041ms)
+✔ changelog lint: the marketplace version needs a "## <version>" heading in CHANGELOG.md (75.659709ms)
+✔ language lint: a pt-BR marker inside backticks or a fenced block is a quotation; outside them it is refused, with the line number kept (150.053125ms)
+✔ README and getting-started say the packs load only in the projects that chose them and link the migration doc (3.1) (0.49925ms)
+✔ migration doc: rule, preconditions, four items with Command/Check/Undo (3.3) (0.625417ms)
+✔ migration doc: it passes the install-scope lint (3.3) (872.555709ms)
+✔ migration doc: every fenced bash block parses, and the jq filters work on fixtures (3.4) (121.373375ms)
+✔ migration items 3 and 4 keep the first backup (cp -n) and write through a temp file then mv (0.270875ms)
+✔ commandSegments: yields text and dir per segment, following cd; bashWrites output is unchanged (0.121542ms)
+✔ worktree: an Edit of a file in a worktree is gated by the worktree change, whatever the session cwd (D5) (251.541166ms)
+✔ worktree: a shell write through cd <wt> is gated by the worktree change (D5) (270.91475ms)
+✔ worktree: gh pr create after cd <wt> is checked against the worktree change (D5) (296.831208ms)
+✔ worktree: with readiness APPROVED the tdd-implementer may edit and the main session may not (D5) (453.72225ms)
+✔ worktree: a devkit-lite change refuses nothing to a child session with no agent_type (conduct-sessions D4) (201.413959ms)
+✔ worktree + opt-in: the opt-in check applies to each target root, not to the session cwd (D5, ADR 0004) (473.992417ms)
+✔ approval.md: classify gives a gate with no agent owner (0.29ms)
+✔ approval.md: only the main session writes it, by Write and by shell redirect (D7) (344.113334ms)
+✔ approval.md: main-session only even with several active changes or in another change folder (D7) (497.062334ms)
+✔ guard compozy approval: the Write tool of the main session is refused in a CompozyOS session (61.883875ms)
+✔ guard compozy approval: a Bash redirect of the main session is refused in a CompozyOS session (64.002ms)
+✔ guard compozy approval: a subagent is refused in a CompozyOS session with the same reason (60.983375ms)
+✔ guard compozy approval: the main session outside a CompozyOS session still writes it (95.090458ms)
+✔ guard compozy approval: a subagent outside a CompozyOS session is refused with the reason of the main-session rule (61.590459ms)
+✔ gh pr create after cd to a directory with no project still meets the session root gate (D5) (75.24075ms)
+✔ readRoadmap keeps the description as text and the indented lines as notes (26.851958ms)
+✔ ship-change SKILL.md pins the stop-plan-approval row: only the owner's own message writes approval.md (0.171959ms)
+✔ README and the pack README describe how one change runs, with no cron (0.282666ms)
+✔ ADR 0010 is accepted, supersedes ADR 0001 and ADR 0007, and the config names it (0.421542ms)
+✔ config.yaml rules: no list item is an unquoted string holding ": " (YAML would read a mapping) (0.23725ms)
+✔ ADR 0006 supersedes ADR 0005, and ADR 0001 and the config point to it (0.673625ms)
+✔ ADR 0008 records the reviewer round as a Workflow script; ADR 0001 and the config point to it (0.14875ms)
+✔ no test env blanks DEVKIT_BRANCH without also blanking GITHUB_HEAD_REF (12.653541ms)
+✔ suite-speed AC-3 the branch-blank scan reads test-fixtures.mjs and every *-fixtures.mjs (0.78825ms)
+✔ field-fixes 6 cli: a checkout's node_modules/.bin/openspec wins over the one on PATH (39.012459ms)
+✔ field-fixes 6 cli: a worktree with none finds the main checkout's (146.145625ms)
+✔ field-fixes 6 cli: a package.json declaring the pin with nothing installed is an error naming the file, the range and the install (37.610166ms)
+✔ field-fixes 6 cli: no pin gives the openspec on PATH (36.627833ms)
+✔ field-fixes 6 cli: the session text runs the pinned CLI, never the one on PATH (361.886125ms)
+✔ field-fixes 6 cli: the session text over a pinned 1.16.0 is one line naming the version, the path and the move to 2.x (348.561875ms)
+✔ field-fixes 6 cli: the session text over a declared, uninstalled pin is one line naming the install and starts no openspec (74.759834ms)
+✔ field-fixes 12 roadmap: the round 17b line is read before round 18 (0.364167ms)
+✔ field-fixes 10 verdict: readValue returns the first Verdict line whichever order the two come in (AC-3) (26.574833ms)
+✔ field-fixes 10 verdict: reviewConsensus passes on approved then rejected and fails on the reverse, naming the reviewer (AC-3) (27.357042ms)
+✔ field-fixes 10 verdict: gh pr create is not refused for a reviewer whose first Verdict line approves, and is refused naming one whose first rejects (AC-3) (152.925916ms)
+✔ delivery-models P11 classify: reviews/resolution/<name>.md belongs to the reviewer <name> (0.191916ms)
+✔ delivery-models P11 classify: another path under reviews/ keeps its rule (neg) (0.064333ms)
+✔ delivery-models P11 the hook: a reviewer writes its own resolution verdict only (135.43475ms)
+✔ stage-roles guard: isDecisionRecord holds for a Markdown file in an adr, adrs or decisions folder in any letter case (0.397709ms)
+✔ stage-roles guard: isTestFile holds for a test folder or a test file name (0.247458ms)
+✔ stage-roles guard: adr-author is allowed a decision record before the readiness review and after the approval, on both scripts (503.111584ms)
+✔ stage-roles guard: adr-author is refused a product file, naming what it writes (186.819791ms)
+✔ stage-roles guard: adr-author is refused a file that is not Markdown in the folder (97.837166ms)
+✔ stage-roles guard: adr-author keeps writing the change's own files and is refused the gate files of others (96.924667ms)
+✔ stage-roles guard: shell writes of adr-author follow the same rule (99.088375ms)
+✔ stage-roles guard: e2e-tester is allowed a test file past the approved readiness, in each folder name and each file form (605.225625ms)
+✔ stage-roles guard: e2e-tester is refused a product file past the approved readiness, naming the implementer (65.719375ms)
+✔ stage-roles guard: e2e-tester is refused a test file before the approved readiness, with the reason product code is refused today (128.961584ms)
+✔ stage-roles guard: e2e-tester is unrestricted on devkit-lite, as every agent is (105.98325ms)
+✔ stage-roles guard: shell writes of e2e-tester follow the same rule (104.288334ms)
+✔ stage-roles guard: the test runner and the screen designer are refused a code path past the approval, naming the implementer (197.436917ms)
+✔ stage-roles guard: the test runner and the screen designer keep writing the change's own folder (142.184959ms)
+✔ stage-roles guard: the implementer is unchanged, and the main session is still refused code past the approval (165.323708ms)
+✔ stage-roles setup: step 5 fills the four test keys from the repository and asks the owner to confirm each (0.232542ms)
+✔ stage-roles setup: step 5 keeps every value the block already holds and says that a stage with no command does not run (0.087166ms)
+✔ stage-roles setup: the starting config shows the four test keys as a commented block with its heading (0.420042ms)
+✔ stage-roles gates: the stop-mockup-approval row comes after stop-plan-approval and is written only from the owner's own message (0.117334ms)
+✔ stage-roles gates: the mock-up row shows each file mockup.md lists, an .html one by its path (0.229959ms)
+✔ stage-roles gates: an approved mock-up sets result=passed with the same attempt and the current commit, and records the owner's words (0.079458ms)
+✔ stage-roles gates: changes asked for set result=failed with the same attempt and append the owner's notes (0.062292ms)
+✔ stage-roles gates: an approved mock-up adds what it revealed to the requirements (0.065084ms)
+✔ stage-roles gates: the stop-plan-approval row names the records the approval accepts and the loop's accept-decisions step, keeping what it pinned (0.08025ms)
+✔ stage-roles gates: the verify row allows no pull-request comment (0.070708ms)
+✔ stage-roles gates: the devkit skill names the mock-up among the owner's gates and the accept-decisions step (0.118417ms)
+✔ upfront AC-2 guard: startedTaskOf and firstMessageOf read only the first message's started form (2.074541ms)
+✔ upfront AC-2 guard: namesEntrySkill reads the entry skill's name from any string field and nothing else (0.084792ms)
+✔ upfront AC-1 guard: startedTaskOf skips the host's leading notes and nothing else (0.125167ms)
+✔ upfront AC-6 guard: approval.md refuses a write by devkit-core:requirements-triage (143.782209ms)
+✔ upfront AC-5 skill: the grill rule of config.yaml and of the four schema files names the triage and forbids answering yourself (1.833416ms)
+✔ upfront AC-5 docs: the flow doc names the released flow versions, the 0.37.0 entry names flow version 2, and ADR 0021's Note names flow 1 (0.549791ms)
+✔ coordinator-loop-fixes AC-1 T18 a subagent write of the active change's declared.json is refused, by edit and by shell redirect (102.949209ms)
+✔ coordinator-loop-fixes AC-1 T19 declared.json is a main-session gate, and the main session's write of it is allowed (101.104ms)
+✔ coordinator-loop-fixes AC-2 T20 runOf: an end line naming the run's change sets ended (0.40475ms)
+✔ coordinator-loop-fixes AC-2 T21 runOf: an end line naming another change leaves ended null (0.10175ms)
+✔ coordinator-loop-fixes AC-1 T98 guardBash: a subagent running change-loop.mjs declare is refused, naming the main session (55.7ms)
+✔ coordinator-loop-fixes AC-1 T99 guardBash: a quoted plugin path, a node option and a cd before the call are refused too, and the main session's are allowed (277.350833ms)
+✔ coordinator-loop-fixes AC-1 T100 guardBash: the main session's declare commands are allowed (80.035083ms)
+✔ coordinator-loop-fixes AC-1 T101 guardBash: a subagent running next or reply of change-loop.mjs is allowed (82.953958ms)
+✔ coordinator-loop-fixes AC-1 T102 guardBash: a commit message and a heredoc body naming the declare command are allowed (88.340291ms)
+✔ coordinator-loop-fixes AC-1 T103 guardBash: in a project with no devkit schema a subagent's declare command is allowed (55.41525ms)
+✔ coordinator-loop-fixes AC-1 T104 another change's declared.json is refused to a subagent, and declareViolation lets the main session through (102.028458ms)
+✔ coordinator-loop-fixes AC-12 T70 pr-verifier writes proof/run.txt and proof/runs/a.jsonl of the active change: allowed (99.198834ms)
+✔ coordinator-loop-fixes AC-12 T71 pr-verifier redirects into proof/out.txt: allowed; into design.md: refused (99.427167ms)
+✔ coordinator-loop-fixes AC-12 T72 pr-verifier writes proposal.md, other/proof/a.txt and src/a.ts: each refused (168.375ms)
+✔ coordinator-loop-fixes AC-12 T73 tdd-implementer and the main session write under proof/ as before; change-planner writing evidence.md is still refused (203.162667ms)
+✔ coordinator-loop-fixes AC-19 T135 changeDevkitBlock reads the x-devkit block, else the devkit block, and the flat keys open none (0.632833ms)
+✔ setup AC-1 guard: a typed /devkit setup ends a /devkit change run (1.212708ms)
+✔ setup AC-1 guard: a typed /devkit setup ends a /devkit roadmap run and /devkit status does not (1.066625ms)
+✔ setup AC-1 skill: the hint lists setup right after status, the description names /devkit setup, the skill stays not model-invocable, and Start sends setup to the Setup section on every driver (0.216791ms)
+✔ setup AC-6 skill: step 8 asks the kit apart from the driver, runs kit-installer on yes and enables devkit-compozy, writes nothing on no, and the compozy driver installs the kit (0.107625ms)
+✔ setup AC-5 skill: the Setup section copies no checker, names the version, the packs not enabled and a CI pin that differs (0.183959ms)
+✔ setup AC-7 skill: step 5 asks the ship mode with merge suggested and step 7 asks one question per item (0.092875ms)
+✔ setup AC-7 skill: a blocked ruleset tells the owner the written ship map stays merge and is changed to pr or plan by hand (0.074959ms)
+✔ setup AC-8 old project: the configuration the old skill wrote opens a change with no setup step and its readout reads (2710.955167ms)
+✔ setup AC-4 skill: step 5 writes schema, context, rules and operations only where fill names them, and the block only through setup-block.mjs apply (0.212125ms)
+✔ setup AC-2 records: ADR 0026 notes the two moved suite folders and is amended by the setup record (0.309042ms)
+✔ setup AC-2 tree: no file outside the history names the removed setup skills, and neither skill folder exists (76.672833ms)
+✖ multi-roadmaps D-13: the tick-roadmap row ticks the line in next.file (0.425ms)
+✖ multi-roadmaps D-13: the open-archive-pr row stages the roadmap file tick-roadmap changed, openspec/roadmap.md when none (0.109125ms)
+✖ multi-roadmaps D-13: both config files carry the archive guidance line that names the named roadmaps (0.23825ms)
+ℹ tests 163
+ℹ suites 0
+ℹ pass 160
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29816.493333
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/guard.test.mjs:2214:1
+✖ multi-roadmaps D-13: the tick-roadmap row ticks the line in next.file (0.425ms)
+  AssertionError [ERR_ASSERTION]: | `tick-roadmap` | In `openspec/roadmap.md`, change `- [ ] <id>` to `- [x] <id>` on `next.line`. |
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/red6/plugins/openspec/hooks/guard.test.mjs:2217:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:2220:1
+✖ multi-roadmaps D-13: the open-archive-pr row stages the roadmap file tick-roadmap changed, openspec/roadmap.md when none (0.109125ms)
+  AssertionError [ERR_ASSERTION]: | `open-archive-pr` | Dispatch `devkit-core:commit-and-pr` with an archive call: "Archive change <id>: stage by name the moved folder (both paths), `openspec/roadmap.md` and the applied files; commit and open the PR titled `next.title`; push `next.branch`, or reuse its open PR." End the prompt with the attribution block (Attribution, above). |
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/red6/plugins/openspec/hooks/guard.test.mjs:2223:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:2225:1
+✖ multi-roadmaps D-13: both config files carry the archive guidance line that names the named roadmaps (0.23825ms)
+  AssertionError [ERR_ASSERTION]: openspec/config.yaml has the new guidance line
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/red6/plugins/openspec/hooks/guard.test.mjs:2228:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/guard.test.mjs: FAIL 29.8s
+FAIL 29.8s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 163 tests, 160 pass, 3 fail, 29.8s, concurrency 5

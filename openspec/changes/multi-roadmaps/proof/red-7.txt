@@ -1,0 +1,296 @@
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✔ readValue: unfilled template line is not a value; full token kept (29.236709ms)
+✔ forced-merge-path 1: V1 valueIn reads a text as readValue reads the same file, and an empty text is null (25.098167ms)
+✔ sanitize drops heredoc bodies and quoted text (0.344208ms)
+✔ bashWrites finds redirections, tee, sed -i, cp/mv (0.797375ms)
+✔ no open change: nothing gated (58.701791ms)
+✔ devkit: code closed until readiness APPROVED; planning always open (125.945666ms)
+✔ devkit: after approval, only tdd-implementer writes code (126.029042ms)
+✔ devkit-lite: no readiness, main session may code (58.271083ms)
+✔ shell writes are gated like Write (189.052791ms)
+✔ readiness.md is written only by plan-readiness-reviewer (157.472542ms)
+✔ each reviewer writes only its own verdict file (197.994209ms)
+✔ evidence.md is written only by pr-verifier (127.343958ms)
+✔ several changes: branch selects, otherwise code is blocked (174.19075ms)
+✔ resolveChange: DEVKIT_CHANGE, then GITHUB_HEAD_REF (23.735167ms)
+✔ reviewConsensus needs the required reviewers, all approved (24.967875ms)
+✔ gh pr create needs approved reviews and evidence (157.019375ms)
+✔ AC-5 guards-kept: gh pr create is refused with evidence first and no reviews, and with approved reviews and no evidence (design D4) (147.070583ms)
+✔ destructive git is refused, quoted mentions are not (0.572334ms)
+✔ bypass only from the hook process env (72.963208ms)
+✔ ci mode runs the devkit-reviews check: current reviews and evidence pass, a later product commit makes them stale, bypass is ignored (AC-5) (1915.510208ms)
+✔ ci mode: a repository without openspec/ passes with a note, so the devkit-reviews job never breaks a repo that has not adopted OpenSpec (R-3) (70.494958ms)
+✔ ci mode: guard.mjs alone fails closed naming deliver-check.mjs; a symlinked guard.mjs works (design D3) (472.049917ms)
+✔ ci mode passes its arguments on: --json prints the deliver-check report (452.701ms)
+✔ readRoadmap parses rounds, ticks and dependencies, skipping junk (47.152625ms)
+✔ session prints the current round with one state per pending change (AC-1) (804.354917ms)
+✔ a pending change waiting on a dependency is reported as waiting, even if open (738.572542ms)
+✔ roadmap is printed with no change, one change, or several (AC-1) (849.922125ms)
+✔ without a roadmap the session output is unchanged; all ticked adds one line (AC-2) (1496.063333ms)
+✔ the roadmap never blocks and never breaks the hook (AC-3) (4828.937709ms)
+✔ archived means the exact id after the date prefix, never a suffix match (62.023083ms)
+✔ an unreadable roadmap prints nothing and keeps the change report (684.324375ms)
+✔ guard run through a symlinked path still gates code (exit 2) (74.296167ms)
+✔ importing guard.mjs runs no mode: no exit, no output, even with DEVKIT_BYPASS=1 and argv ci (24.664375ms)
+✔ guard exports findRoot, changeSchema and changeDir (25.227ms)
+✔ archiveBranchChange: chore/archive-<x> names x while x is active or archived, an exact suffix only (47.324709ms)
+✔ resolveChange on an archive branch: the change while active, null once it moved, never another change (92.855042ms)
+✔ hooks on an archive branch: another open change gates neither gh pr create nor product edits (AC-7) (134.143708ms)
+✔ before the move, the archive branch still gates its change: product code to tdd-implementer, gh pr create to reviews (AC-7) (145.184875ms)
+✔ ADR 0003 exists with Status: accepted, ADR 0002 points to it and has no "until round 3", and the places that list ADRs name it (3.6, 3.7, AC-8) (2.508333ms)
+✔ not opted in: a folder with no openspec/ and a spec-driven repo are silent in every mode (AC-1) (371.568791ms)
+✔ not opted in: no config.yaml, a custom schema name, and a comment-only devkit are silent (AC-1) (524.98325ms)
+✔ spec-driven: the main session writes the gate files and opens a PR; session prints no [devkit] line (AC-2) (109.405417ms)
+✔ opted in with a quoted schema and a change on another schema: still gated (AC-3) (220.883041ms)
+✔ opted in: a subdirectory cwd is gated, and so is a repo with no active change (AC-3) (114.388583ms)
+✔ a nested checkout with its own spec-driven config is judged by its own config, not the outer repo (AC-3) (201.691791ms)
+✔ optedIn and projectSchema read the config.yaml next to openspec/changes (D2, D3) (6.991875ms)
+✔ DEVKIT_BYPASS and ci keep their meaning in an opted-in project (D3) (20.96025ms)
+✔ ADR 0004 exists with its sections and the places that list ADRs name it (1.6) (0.928917ms)
+✔ the hook docs say where the hooks act (1.7) (1.016625ms)
+✔ setup skill: the Setup section teaches the per-project opt-in (2.4) (0.564917ms)
+✔ this repository opts in through .claude/settings.json (2.5, ADR 0004) (26.781833ms)
+✔ install-scope lint: a user-scope install passes only in the migration doc (71.57775ms)
+✔ install-scope lint: the migration doc itself needs --scope user (36.786041ms)
+✔ install-scope lint: /plugin install and no scope fail, --scope project passes, fenced blocks count (141.415958ms)
+✔ install-scope lint: change folders, worktrees, generated skills and commands are ignored (40.153041ms)
+✔ changelog lint: the marketplace version needs a "## <version>" heading in CHANGELOG.md (71.613875ms)
+✔ language lint: a pt-BR marker inside backticks or a fenced block is a quotation; outside them it is refused, with the line number kept (139.65775ms)
+✔ README and getting-started say the packs load only in the projects that chose them and link the migration doc (3.1) (0.608333ms)
+✔ migration doc: rule, preconditions, four items with Command/Check/Undo (3.3) (0.587166ms)
+✔ migration doc: it passes the install-scope lint (3.3) (812.96875ms)
+✔ migration doc: every fenced bash block parses, and the jq filters work on fixtures (3.4) (110.61025ms)
+✔ migration items 3 and 4 keep the first backup (cp -n) and write through a temp file then mv (0.248625ms)
+✔ commandSegments: yields text and dir per segment, following cd; bashWrites output is unchanged (0.114791ms)
+✔ worktree: an Edit of a file in a worktree is gated by the worktree change, whatever the session cwd (D5) (304.22225ms)
+✔ worktree: a shell write through cd <wt> is gated by the worktree change (D5) (256.526625ms)
+✔ worktree: gh pr create after cd <wt> is checked against the worktree change (D5) (258.883667ms)
+✔ worktree: with readiness APPROVED the tdd-implementer may edit and the main session may not (D5) (406.375167ms)
+✔ worktree: a devkit-lite change refuses nothing to a child session with no agent_type (conduct-sessions D4) (208.208333ms)
+✔ worktree + opt-in: the opt-in check applies to each target root, not to the session cwd (D5, ADR 0004) (472.710875ms)
+✔ approval.md: classify gives a gate with no agent owner (0.163208ms)
+✔ approval.md: only the main session writes it, by Write and by shell redirect (D7) (308.271292ms)
+✔ approval.md: main-session only even with several active changes or in another change folder (D7) (480.125875ms)
+✔ guard compozy approval: the Write tool of the main session is refused in a CompozyOS session (59.304583ms)
+✔ guard compozy approval: a Bash redirect of the main session is refused in a CompozyOS session (62.818042ms)
+✔ guard compozy approval: a subagent is refused in a CompozyOS session with the same reason (62.409041ms)
+✔ guard compozy approval: the main session outside a CompozyOS session still writes it (96.713208ms)
+✔ guard compozy approval: a subagent outside a CompozyOS session is refused with the reason of the main-session rule (65.381083ms)
+✔ gh pr create after cd to a directory with no project still meets the session root gate (D5) (73.047166ms)
+✔ readRoadmap keeps the description as text and the indented lines as notes (25.298167ms)
+✔ ship-change SKILL.md pins the stop-plan-approval row: only the owner's own message writes approval.md (0.185458ms)
+✔ README and the pack README describe how one change runs, with no cron (0.284958ms)
+✔ ADR 0010 is accepted, supersedes ADR 0001 and ADR 0007, and the config names it (0.426542ms)
+✔ config.yaml rules: no list item is an unquoted string holding ": " (YAML would read a mapping) (0.220958ms)
+✔ ADR 0006 supersedes ADR 0005, and ADR 0001 and the config point to it (0.408917ms)
+✔ ADR 0008 records the reviewer round as a Workflow script; ADR 0001 and the config point to it (0.153958ms)
+✔ no test env blanks DEVKIT_BRANCH without also blanking GITHUB_HEAD_REF (13.053291ms)
+✔ suite-speed AC-3 the branch-blank scan reads test-fixtures.mjs and every *-fixtures.mjs (0.6595ms)
+✔ field-fixes 6 cli: a checkout's node_modules/.bin/openspec wins over the one on PATH (36.569209ms)
+✔ field-fixes 6 cli: a worktree with none finds the main checkout's (146.700792ms)
+✔ field-fixes 6 cli: a package.json declaring the pin with nothing installed is an error naming the file, the range and the install (35.799458ms)
+✔ field-fixes 6 cli: no pin gives the openspec on PATH (38.768917ms)
+✔ field-fixes 6 cli: the session text runs the pinned CLI, never the one on PATH (342.506792ms)
+✔ field-fixes 6 cli: the session text over a pinned 1.16.0 is one line naming the version, the path and the move to 2.x (340.854875ms)
+✔ field-fixes 6 cli: the session text over a declared, uninstalled pin is one line naming the install and starts no openspec (71.166833ms)
+✔ field-fixes 12 roadmap: the round 17b line is read before round 18 (0.378916ms)
+✔ field-fixes 10 verdict: readValue returns the first Verdict line whichever order the two come in (AC-3) (30.366083ms)
+✔ field-fixes 10 verdict: reviewConsensus passes on approved then rejected and fails on the reverse, naming the reviewer (AC-3) (28.144875ms)
+✔ field-fixes 10 verdict: gh pr create is not refused for a reviewer whose first Verdict line approves, and is refused naming one whose first rejects (AC-3) (152.814917ms)
+✔ delivery-models P11 classify: reviews/resolution/<name>.md belongs to the reviewer <name> (0.21475ms)
+✔ delivery-models P11 classify: another path under reviews/ keeps its rule (neg) (0.071208ms)
+✔ delivery-models P11 the hook: a reviewer writes its own resolution verdict only (134.760542ms)
+✔ stage-roles guard: isDecisionRecord holds for a Markdown file in an adr, adrs or decisions folder in any letter case (0.222ms)
+✔ stage-roles guard: isTestFile holds for a test folder or a test file name (0.184625ms)
+✔ stage-roles guard: adr-author is allowed a decision record before the readiness review and after the approval, on both scripts (502.933083ms)
+✔ stage-roles guard: adr-author is refused a product file, naming what it writes (238.520583ms)
+✔ stage-roles guard: adr-author is refused a file that is not Markdown in the folder (98.679458ms)
+✔ stage-roles guard: adr-author keeps writing the change's own files and is refused the gate files of others (101.985958ms)
+✔ stage-roles guard: shell writes of adr-author follow the same rule (104.428333ms)
+✔ stage-roles guard: e2e-tester is allowed a test file past the approved readiness, in each folder name and each file form (576.270542ms)
+✔ stage-roles guard: e2e-tester is refused a product file past the approved readiness, naming the implementer (63.089584ms)
+✔ stage-roles guard: e2e-tester is refused a test file before the approved readiness, with the reason product code is refused today (123.190541ms)
+✔ stage-roles guard: e2e-tester is unrestricted on devkit-lite, as every agent is (100.915625ms)
+✔ stage-roles guard: shell writes of e2e-tester follow the same rule (100.277542ms)
+✔ stage-roles guard: the test runner and the screen designer are refused a code path past the approval, naming the implementer (196.628958ms)
+✔ stage-roles guard: the test runner and the screen designer keep writing the change's own folder (129.248208ms)
+✔ stage-roles guard: the implementer is unchanged, and the main session is still refused code past the approval (128.653916ms)
+✔ stage-roles setup: step 5 fills the four test keys from the repository and asks the owner to confirm each (0.197125ms)
+✔ stage-roles setup: step 5 keeps every value the block already holds and says that a stage with no command does not run (0.074959ms)
+✔ stage-roles setup: the starting config shows the four test keys as a commented block with its heading (0.996375ms)
+✔ stage-roles gates: the stop-mockup-approval row comes after stop-plan-approval and is written only from the owner's own message (0.091334ms)
+✔ stage-roles gates: the mock-up row shows each file mockup.md lists, an .html one by its path (0.065334ms)
+✔ stage-roles gates: an approved mock-up sets result=passed with the same attempt and the current commit, and records the owner's words (0.053291ms)
+✔ stage-roles gates: changes asked for set result=failed with the same attempt and append the owner's notes (0.04725ms)
+✔ stage-roles gates: an approved mock-up adds what it revealed to the requirements (0.047041ms)
+✔ stage-roles gates: the stop-plan-approval row names the records the approval accepts and the loop's accept-decisions step, keeping what it pinned (0.063125ms)
+✔ stage-roles gates: the verify row allows no pull-request comment (0.060792ms)
+✔ stage-roles gates: the devkit skill names the mock-up among the owner's gates and the accept-decisions step (0.097125ms)
+✔ upfront AC-2 guard: startedTaskOf and firstMessageOf read only the first message's started form (1.748375ms)
+✔ upfront AC-2 guard: namesEntrySkill reads the entry skill's name from any string field and nothing else (0.061875ms)
+✔ upfront AC-1 guard: startedTaskOf skips the host's leading notes and nothing else (0.109708ms)
+✔ upfront AC-6 guard: approval.md refuses a write by devkit-core:requirements-triage (132.02975ms)
+✔ upfront AC-5 skill: the grill rule of config.yaml and of the four schema files names the triage and forbids answering yourself (1.956084ms)
+✔ upfront AC-5 docs: the flow doc names the released flow versions, the 0.37.0 entry names flow version 2, and ADR 0021's Note names flow 1 (0.558667ms)
+✔ coordinator-loop-fixes AC-1 T18 a subagent write of the active change's declared.json is refused, by edit and by shell redirect (102.918708ms)
+✔ coordinator-loop-fixes AC-1 T19 declared.json is a main-session gate, and the main session's write of it is allowed (97.465334ms)
+✔ coordinator-loop-fixes AC-2 T20 runOf: an end line naming the run's change sets ended (0.357708ms)
+✔ coordinator-loop-fixes AC-2 T21 runOf: an end line naming another change leaves ended null (0.113167ms)
+✔ coordinator-loop-fixes AC-1 T98 guardBash: a subagent running change-loop.mjs declare is refused, naming the main session (52.819166ms)
+✔ coordinator-loop-fixes AC-1 T99 guardBash: a quoted plugin path, a node option and a cd before the call are refused too, and the main session's are allowed (266.529208ms)
+✔ coordinator-loop-fixes AC-1 T100 guardBash: the main session's declare commands are allowed (71.769083ms)
+✔ coordinator-loop-fixes AC-1 T101 guardBash: a subagent running next or reply of change-loop.mjs is allowed (74.813875ms)
+✔ coordinator-loop-fixes AC-1 T102 guardBash: a commit message and a heredoc body naming the declare command are allowed (89.608708ms)
+✔ coordinator-loop-fixes AC-1 T103 guardBash: in a project with no devkit schema a subagent's declare command is allowed (50.2965ms)
+✔ coordinator-loop-fixes AC-1 T104 another change's declared.json is refused to a subagent, and declareViolation lets the main session through (96.460959ms)
+✔ coordinator-loop-fixes AC-12 T70 pr-verifier writes proof/run.txt and proof/runs/a.jsonl of the active change: allowed (94.688458ms)
+✔ coordinator-loop-fixes AC-12 T71 pr-verifier redirects into proof/out.txt: allowed; into design.md: refused (97.8465ms)
+✔ coordinator-loop-fixes AC-12 T72 pr-verifier writes proposal.md, other/proof/a.txt and src/a.ts: each refused (165.583333ms)
+✔ coordinator-loop-fixes AC-12 T73 tdd-implementer and the main session write under proof/ as before; change-planner writing evidence.md is still refused (202.637791ms)
+✔ coordinator-loop-fixes AC-19 T135 changeDevkitBlock reads the x-devkit block, else the devkit block, and the flat keys open none (0.479167ms)
+✔ setup AC-1 guard: a typed /devkit setup ends a /devkit change run (1.414583ms)
+✔ setup AC-1 guard: a typed /devkit setup ends a /devkit roadmap run and /devkit status does not (1.070125ms)
+✖ setup AC-1 skill: the hint lists setup right after status, the description names /devkit setup, the skill stays not model-invocable, and Start sends setup to the Setup section on every driver (0.34125ms)
+✔ setup AC-6 skill: step 8 asks the kit apart from the driver, runs kit-installer on yes and enables devkit-compozy, writes nothing on no, and the compozy driver installs the kit (0.141625ms)
+✔ setup AC-5 skill: the Setup section copies no checker, names the version, the packs not enabled and a CI pin that differs (0.179167ms)
+✔ setup AC-7 skill: step 5 asks the ship mode with merge suggested and step 7 asks one question per item (0.218584ms)
+✔ setup AC-7 skill: a blocked ruleset tells the owner the written ship map stays merge and is changed to pr or plan by hand (0.076208ms)
+✔ setup AC-8 old project: the configuration the old skill wrote opens a change with no setup step and its readout reads (2728.777583ms)
+✔ setup AC-4 skill: step 5 writes schema, context, rules and operations only where fill names them, and the block only through setup-block.mjs apply (0.195084ms)
+✔ setup AC-2 records: ADR 0026 notes the two moved suite folders and is amended by the setup record (0.289875ms)
+✔ setup AC-2 tree: no file outside the history names the removed setup skills, and neither skill folder exists (70.710958ms)
+✔ multi-roadmaps D-13: the tick-roadmap row ticks the line in next.file (0.110333ms)
+✔ multi-roadmaps D-13: the open-archive-pr row stages the roadmap file tick-roadmap changed, openspec/roadmap.md when none (0.069583ms)
+✔ multi-roadmaps D-13: both config files carry the archive guidance line that names the named roadmaps (0.212416ms)
+✖ multi-roadmaps D-14 skill: the description names the roadmap name and round (0.161292ms)
+✖ multi-roadmaps D-14 skill: the Roadmap section names the files, the flags, the replies and the run line (0.340917ms)
+✖ multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph and the file rows name roadmap files (0.40325ms)
+✖ multi-roadmaps D-14 config: the ADRs line ends with the multi-roadmaps entry (0.097083ms)
+ℹ tests 167
+ℹ suites 0
+ℹ pass 162
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29145.185
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/guard.test.mjs:2032:1
+✖ setup AC-1 skill: the hint lists setup right after status, the description names /devkit setup, the skill stays not model-invocable, and Start sends setup to the Setup section on every driver (0.34125ms)
+  AssertionError [ERR_ASSERTION]: the hint
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red7/plugins/openspec/hooks/guard.test.mjs:2034:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:2240:1
+✖ multi-roadmaps D-14 skill: the description names the roadmap name and round (0.161292ms)
+  AssertionError [ERR_ASSERTION]: the roadmap sentence
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red7/plugins/openspec/hooks/guard.test.mjs:2242:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:2248:1
+✖ multi-roadmaps D-14 skill: the Roadmap section names the files, the flags, the replies and the run line (0.340917ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^`\/devkit roadmap \[<name>\] \[round <k>\] \[<n> \| stop\]` runs the changes of `openspec\/roadmap\.md` or of `openspec\/roadmaps\/<name>\.md`/m. Input:
+  
+  '\n' +
+    '## Roadmap\n' +
+    '\n' +
+    "`/devkit roadmap [<n> | stop]` runs the changes of `openspec/roadmap.md` whose `after:` dependencies are archived, up to `<n>` at once (one when no number is given), each in its own worktree. This session is the coordinator of the roadmap: it carries out what `roadmap-loop.mjs` says, and every change's own decisions still come from `change-loop.mjs`. In the desktop app each change runs in a session of its own (the first part below); where the host cannot start a session, this session carries out every change (the second part). Every call below carries `--lang ${user_config.language} --load-limit ${user_config.load_limit}`; a setting that arrives unfilled is used at its default without a word to the owner.\n" +
+    '\n' +
+    "1. Run the call below with the owner's arguments on standard input (`roadmap 2`, `roadmap stop`, `roadmap` or the word alone: the call reads any of them), through the same quoted heredoc as `start` and its terminator rule. Before it, load the host's session-start tool with the ToolSearch query `select:mcp__ccd_session__start_session`; when it loads the tool, add `--change-sessions` to the first line of the call, else leave it out. Load the host's schedule tool the same way, with the ToolSearch query `select:CronCreate`; when it loads, add `--cron` to the first line of the call too, else leave it out. `roadmap-invalid`: say it and end the turn. `roadmap-none`: ask it with AskUserQuestion; on yes run `node <skill-dir>/../../hooks/roadmap-loop.mjs draft --lang ${user_config.language} --load-limit ${user_config.load_limit}` and say its reply, on no run `node <skill-dir>/../../hooks/roadmap-loop.mjs reply roadmap-draft-declined --lang ${user_config.language} --load-limit ${user_config.load_limit}` and say its reply; end the turn. A `draft` that exits 3 says its generic reply (the file exists already): say it and end the turn.\n" +
+    '\n' +
+    '```\n' +
+    "node <skill-dir>/../../hooks/roadmap-loop.mjs run --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines '${user_config.machines}' --session ${CLAUDE_SESSION_ID} <<'DEVKIT_ARGS'\n" +
+    '$ARGUMENTS\n' +
+    'DEVKIT_ARGS\n' +
+    '```\n' +
+    '\n' +
+    "   The first line printed is `devkit-roadmap: <n>` (or `stop`); it is the record the locks read: never show it. What follows is plain lines for the owner, then one JSON decision, whose `check` field is the job id of the run's periodic check (null when it has none). `run` with `stop` prints the rows of the changes that stay (one line each) before the JSON, and the JSON's `end.reply` may repeat them: show them once.\n" +
+    '\n' +
+    '### A session per change\n' +
+    '\n' +
+    "The run had `--change-sessions`: each change runs in a session of its own, started by this session in the change's worktree. With the JSON of `run` or `next`, carry out its `actions` in this order, all in this turn:\n" +
+    '\n' +
+    "- every `next` names its turn: run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines '${user_config.machines}' --turn <typed|event>`. `typed` when the turn began with the owner's own message; `event` otherwise (a background task's end, the hold's end, another session's message or end-of-turn report) and when in doubt. A call with no `--turn` reads as `event`.\n" +
+    "- while the run goes on, on a turn the owner typed, first load `select:CronList` and call `CronList`; when the job the last decision's `check` field names is not in its list (a recurring job expires after 7 days), add `--check-gone` to the call below. Then run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines '${user_config.machines}' --turn typed` before anything else, and carry out its `actions`.\n" +
+    '- `start` and `hold`: as the `start` and `hold` items of the second part say.\n' +
+    '- `session-start`: only on a turn the owner typed, one session start at a time, by host calls only; its `--after` keys are `session-start`, `session-found` and `session-refused`. Before its first call of a tool in the turn, load it with the ToolSearch query `select:mcp__ccd_session_mgmt__list_sessions` or `select:mcp__ccd_session__start_session`.\n' +
+    "  - When the action has a `checkout` (the change is placed on another machine), run that command first, in Bash, alone: on exit 0 go on with the steps below; on any other exit declare it with `node <skill-dir>/../../hooks/roadmap-loop.mjs reply blocked --param id=<id> --param why=cannot-check-out --param machine=<the action's machine> --param error=<the reply of the checkout> --lang ${user_config.language} --load-limit ${user_config.load_limit}`, keep its lines for the message that ends the turn, and start no session for it.\n" +
+    '  - First call `mcp__ccd_session_mgmt__list_sessions` with `{ "linked": true }`. When a row whose `isArchived` is not true has a `cwd` equal to the action\'s `cwd`, or a `title` ending in the change id, start none: run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines \'${user_config.machines}\' --turn typed --after <id>=session-found`: the session is found running, not started by you.\n' +
+    "  - Else call `mcp__ccd_session__start_session` with the action's `input` exactly as given, no field added, changed or left out.\n" +
+    "  - When the call returns a session id, run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines '${user_config.machines}' --turn typed --after <id>=session-start`; when the call returns anything but a session id (a refusal of any wording, an error or a missing tool), run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines '${user_config.machines}' --turn event --after <id>=session-refused`, and start no other session on that turn.\n" +
+    '- `session-model`: on any turn, one switch at a time, only the model the action names, by host calls only; its two `--after` keys are `session-model` and `session-model-refused`. Before its first call of a tool in the turn, load it with the ToolSearch query `select:mcp__ccd_session_mgmt__list_sessions` or `select:mcp__ccd_session_mgmt__set_session_model`.\n' +
+    '  - Call `mcp__ccd_session_mgmt__list_sessions` with `{ "linked": true }` and take the row whose `isArchived` is not true and whose `cwd` equals the action\'s `cwd`.\n' +
+    "  - When a row matches, call `mcp__ccd_session_mgmt__set_session_model` with that row's `sessionId` as `session_id` and the action's `model` as `model`. When the call succeeds, run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines '${user_config.machines}' --turn <the --turn of the call that returned the action> --after <id>=session-model`.\n" +
+    '  - When no row matches, or the call returns anything but success (a refusal of any wording, an error, a missing tool or a question the owner declined), run the same call with `--after <id>=session-model-refused`.\n' +
+    '- `wake`: a change waiting for a place on its machine, told to go on. One at a time: load the tool with the ToolSearch query `select:mcp__ccd_session_mgmt__list_sessions` and call it with `{ "linked": true }`, find the change\'s session (a row whose `isArchived` is not true and whose `title` ends in the change id), load `SendMessage` with the ToolSearch query `select:SendMessage` and send it the action\'s `message` exactly as given, then run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines \'${user_config.machines}\' --turn event --after <id>=wake`. When no session is found, run the same `next` call all the same: nothing else is sent.\n' +
+    "- the session hands no stage but the grill's triage, asks the grills, the plan approvals and the retro answers, and starts no wait on GitHub: each change's own session does that, and asks the owner every other gate there. `ask` names the change at the head of the owner's queue: ask it as item 4 of the second part says, with that change's absolute paths (`ask.action.root`, `ask.action.detail.readiness`, `ask.action.detail.plan`): the grill through the `requirements-grill` skill for that change only, the plan approval as the `ship-change` row `stop-plan-approval` says, the retro answers as the row `stop-retro-answers` says, each answer written into that change's folder under `ask.action.root` and only from the owner's own typed message. The change session goes on by itself when its wait sees the file.\n" +
+    "- `push`: run the action's `command`, which commits the grill's or the plan's files on the change's branch and pushes the branch, then `next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines '${user_config.machines}' --after <id>=push`; an exit 3 says its `reply` in one line, and the next decision that asks the push again is a later one.\n" +
+    "- `schedule-check`: call `CronCreate` with the action's `input` exactly as given, no field added, changed or left out. When it returns a job id, run `next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines '${user_config.machines}' --check-id <job id>`; when it returns anything else (a refusal of any wording, an error or a missing tool), run the same call with `--check-refused`, and create no other.\n" +
+    "- `delete-check`: call `CronDelete` with `{ id }`, the id the action's `input` gives, then run `next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines '${user_config.machines}'` with `--check-deleted`. A job already gone (it expired, or this session's list lacks it) is no error: run the same call all the same.\n" +
+    '- `archive-session`: only for the change of the action; load `select:mcp__ccd_session_mgmt__list_sessions` and `select:mcp__ccd_session_mgmt__archive_session`, call `mcp__ccd_session_mgmt__list_sessions` with `{ "linked": true }`, take the row whose `isArchived` is not true and whose `cwd` equals the acti'... 9331 more characters
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red7/plugins/openspec/hooks/guard.test.mjs:2250:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '\n## Roadmap\n\n`/devkit roadmap [<n> | stop]` runs the changes of `openspec/roadmap.md` whose `after:` dependencies are archived, up to `<n>` at once (one when no number is given), each in its own worktree. This session is the coordinator of the roadmap: it carries out what `roadmap-loop.mjs` says, and every change\'s own decisions still come from `change-loop.mjs`. In the desktop app each change runs in a session of its own (the first part below); where the host cannot start a session, this session carries out every change (the second part). Every call below carries `--lang ${user_config.language} --load-limit ${user_config.load_limit}`; a setting that arrives unfilled is used at its default without a word to the owner.\n\n1. Run the call below with the owner\'s arguments on standard input (`roadmap 2`, `roadmap stop`, `roadmap` or the word alone: the call reads any of them), through the same quoted heredoc as `start` and its terminator rule. Before it, load the host\'s session-start tool with the ToolSearch query `select:mcp__ccd_session__start_session`; when it loads the tool, add `--change-sessions` to the first line of the call, else leave it out. Load the host\'s schedule tool the same way, with the ToolSearch query `select:CronCreate`; when it loads, add `--cron` to the first line of the call too, else leave it out. `roadmap-invalid`: say it and end the turn. `roadmap-none`: ask it with AskUserQuestion; on yes run `node <skill-dir>/../../hooks/roadmap-loop.mjs draft --lang ${user_config.language} --load-limit ${user_config.load_limit}` and say its reply, on no run `node <skill-dir>/../../hooks/roadmap-loop.mjs reply roadmap-draft-declined --lang ${user_config.language} --load-limit ${user_config.load_limit}` and say its reply; end the turn. A `draft` that exits 3 says its generic reply (the file exists already): say it and end the turn.\n\n```\nnode <skill-dir>/../../hooks/roadmap-loop.mjs run --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines \'${user_config.machines}\' --session ${CLAUDE_SESSION_ID} <<\'DEVKIT_ARGS\'\n$ARGUMENTS\nDEVKIT_ARGS\n```\n\n   The first line printed is `devkit-roadmap: <n>` (or `stop`); it is the record the locks read: never show it. What follows is plain lines for the owner, then one JSON decision, whose `check` field is the job id of the run\'s periodic check (null when it has none). `run` with `stop` prints the rows of the changes that stay (one line each) before the JSON, and the JSON\'s `end.reply` may repeat them: show them once.\n\n### A session per change\n\nThe run had `--change-sessions`: each change runs in a session of its own, started by this session in the change\'s worktree. With the JSON of `run` or `next`, carry out its `actions` in this order, all in this turn:\n\n- every `next` names its turn: run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines \'${user_config.machines}\' --turn <typed|event>`. `typed` when the turn began with the owner\'s own message; `event` otherwise (a background task\'s end, the hold\'s end, another session\'s message or end-of-turn report) and when in doubt. A call with no `--turn` reads as `event`.\n- while the run goes on, on a turn the owner typed, first load `select:CronList` and call `CronList`; when the job the last decision\'s `check` field names is not in its list (a recurring job expires after 7 days), add `--check-gone` to the call below. Then run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines \'${user_config.machines}\' --turn typed` before anything else, and carry out its `actions`.\n- `start` and `hold`: as the `start` and `hold` items of the second part say.\n- `session-start`: only on a turn the owner typed, one session start at a time, by host calls only; its `--after` keys are `session-start`, `session-found` and `session-refused`. Before its first call of a tool in the turn, load it with the ToolSearch query `select:mcp__ccd_session_mgmt__list_sessions` or `select:mcp__ccd_session__start_session`.\n  - When the action has a `checkout` (the change is placed on another machine), run that command first, in Bash, alone: on exit 0 go on with the steps below; on any other exit declare it with `node <skill-dir>/../../hooks/roadmap-loop.mjs reply blocked --param id=<id> --param why=cannot-check-out --param machine=<the action\'s machine> --param error=<the reply of the checkout> --lang ${user_config.language} --load-limit ${user_config.load_limit}`, keep its lines for the message that ends the turn, and start no session for it.\n  - First call `mcp__ccd_session_mgmt__list_sessions` with `{ "linked": true }`. When a row whose `isArchived` is not true has a `cwd` equal to the action\'s `cwd`, or a `title` ending in the change id, start none: run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines \'${user_config.machines}\' --turn typed --after <id>=session-found`: the session is found running, not started by you.\n  - Else call `mcp__ccd_session__start_session` with the action\'s `input` exactly as given, no field added, changed or left out.\n  - When the call returns a session id, run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines \'${user_config.machines}\' --turn typed --after <id>=session-start`; when the call returns anything but a session id (a refusal of any wording, an error or a missing tool), run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines \'${user_config.machines}\' --turn event --after <id>=session-refused`, and start no other session on that turn.\n- `session-model`: on any turn, one switch at a time, only the model the action names, by host calls only; its two `--after` keys are `session-model` and `session-model-refused`. Before its first call of a tool in the turn, load it with the ToolSearch query `select:mcp__ccd_session_mgmt__list_sessions` or `select:mcp__ccd_session_mgmt__set_session_model`.\n  - Call `mcp__ccd_session_mgmt__list_sessions` with `{ "linked": true }` and take the row whose `isArchived` is not true and whose `cwd` equals the action\'s `cwd`.\n  - When a row matches, call `mcp__ccd_session_mgmt__set_session_model` with that row\'s `sessionId` as `session_id` and the action\'s `model` as `model`. When the call succeeds, run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines \'${user_config.machines}\' --turn <the --turn of the call that returned the action> --after <id>=session-model`.\n  - When no row matches, or the call returns anything but success (a refusal of any wording, an error, a missing tool or a question the owner declined), run the same call with `--after <id>=session-model-refused`.\n- `wake`: a change waiting for a place on its machine, told to go on. One at a time: load the tool with the ToolSearch query `select:mcp__ccd_session_mgmt__list_sessions` and call it with `{ "linked": true }`, find the change\'s session (a row whose `isArchived` is not true and whose `title` ends in the change id), load `SendMessage` with the ToolSearch query `select:SendMessage` and send it the action\'s `message` exactly as given, then run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines \'${user_config.machines}\' --turn event --after <id>=wake`. When no session is found, run the same `next` call all the same: nothing else is sent.\n- the session hands no stage but the grill\'s triage, asks the grills, the plan approvals and the retro answers, and starts no wait on GitHub: each change\'s own session does that, and asks the owner every other gate there. `ask` names the change at the head of the owner\'s queue: ask it as item 4 of the second part says, with that change\'s absolute paths (`ask.action.root`, `ask.action.detail.readiness`, `ask.action.detail.plan`): the grill through the `requirements-grill` skill for that change only, the plan approval as the `ship-change` row `stop-plan-approval` says, the retro answers as the row `stop-retro-answers` says, each answer written into that change\'s folder under `ask.action.root` and only from the owner\'s own typed message. The change session goes on by itself when its wait sees the file.\n- `push`: run the action\'s `command`, which commits the grill\'s or the plan\'s files on the change\'s branch and pushes the branch, then `next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines \'${user_config.machines}\' --after <id>=push`; an exit 3 says its `reply` in one line, and the next decision that asks the push again is a later one.\n- `schedule-check`: call `CronCreate` with the action\'s `input` exactly as given, no field added, changed or left out. When it returns a job id, run `next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines \'${user_config.machines}\' --check-id <job id>`; when it returns anything else (a refusal of any wording, an error or a missing tool), run the same call with `--check-refused`, and create no other.\n- `delete-check`: call `CronDelete` with `{ id }`, the id the action\'s `input` gives, then run `next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines \'${user_config.machines}\'` with `--check-deleted`. A job already gone (it expired, or this session\'s list lacks it) is no error: run the same call all the same.\n- `archive-session`: only for the change of the action; load `select:mcp__ccd_session_mgmt__list_sessions` and `select:mcp__ccd_session_mgmt__archive_session`, call `mcp__ccd_session_mgmt__list_sessions` with `{ "linked": true }`, take the row whose `isArchived` is not true and whose `cwd` equals the acti'... 9331 more characters,
+    expected: /^`\/devkit roadmap \[<name>\] \[round <k>\] \[<n> \| stop\]` runs the changes of `openspec\/roadmap\.md` or of `openspec\/roadmaps\/<name>\.md`/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:2261:1
+✖ multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph and the file rows name roadmap files (0.40325ms)
+  AssertionError [ERR_ASSERTION]: the paragraph "Named roadmaps."
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red7/plugins/openspec/hooks/guard.test.mjs:2264:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:2276:1
+✖ multi-roadmaps D-14 config: the ADRs line ends with the multi-roadmaps entry (0.097083ms)
+  AssertionError [ERR_ASSERTION]: lease step's commits record the lines they wrote, so a branch merged by hand is numbered again, amends ADR 0034; ADR 0036 a change runs only the tests its own files map to, amends 0022, 0025 and 0026)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red7/plugins/openspec/hooks/guard.test.mjs:2278:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/guard.test.mjs: FAIL 29.2s
+FAIL 29.2s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 167 tests, 162 pass, 5 fail, 29.2s, concurrency 5
