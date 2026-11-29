@@ -1,153 +1,179 @@
-<!-- devkit-stage readiness result=passed attempt=24 commit=86a460212f2d709848774153527d6c0fd3f16ec8 -->
+<!-- devkit-stage readiness result=failed attempt=25 commit=5d32eceab403ea34372b76c691416cf0b090217b -->
 # Readiness review: coordination-panels
 
-Round 24, on HEAD `86a46021`. Since round 23 (`45bb87ac`), commit `77404d24` did tasks 5.6 and 5.7, and
-HEAD revised the plan to attempt 19. The revision rewords AC-18's `status --board` clause to what the test
-shows, in `requirements.md`, the proposal, task 5.7, D-21, D-15 and the roadmap-coordination scenario. It
-also adds task 5.7b, a test of the catch's other side. What is left: 5.7b, the 5.8 gate, phase 6, and one
-more merge of the base.
+Round 25, on HEAD `5d32ecea`. Since round 24 (`86a46021`), commit `ff54f027` did task 5.7b. HEAD revised the
+plan to attempt 20 after run B missed AC-13's 15 s bound. The revision adds D-22 (the board's in-progress
+rows carry each change's state entry, built by a new `stateEntryOf`), the second step of D-18, and tasks
+5.7c, 5.7d and 5.7e. It also updates 5.8, 6.1, the ADR's decisions 1 and 2, the spec deltas,
+`requirements.md` and `release.md`.
 
 What I read:
-- `git diff 45bb87ac HEAD -- openspec/changes/coordination-panels ':!…/proof'`.
-- The fix and its two tests in `77404d24`.
-- Tasks 5.6 to 6.9 and the Workflow follow-up (`tasks.md:417-506`).
-- `openspec/config.yaml`: no readiness rule was added since round 23.
+- `git diff 86a46021 HEAD -- openspec/changes/coordination-panels docs/adr ':!…/proof'`.
+- `change-loop.mjs:2110-2152` (`stateEntries`), `:936-948` (`runFactsOf`), `:984` (`changeState`), `:1612`
+  and `:1700` (`nextAction`'s `stages`), `:2338-2357` (`remoteClaims`).
+- `roadmap-loop.mjs` `boardPlaces`, `boardJsonOf`, `stateRow`, `collectRoadmap` and `statusBoard`.
+- `roadmap-board.test.mjs` (every `inProgress` assertion, T-18b, T-20 with its helpers).
+- All 113 `^test(` cases of `panel.test.tsx` that assert state runs (`stateRuns`, `stateIds`, `nodeRuns`).
+- `model.test.tsx:52-80`, `model.ts:141`, `register.tsx:130-150`, `fixtures/board.ts`.
+- `docs/openspec-flow.md:412` and `plugins/panel/README.md:30-36`.
+- `openspec/config.yaml`: the only readiness rule is the writer rule; I also applied the context rule
+  "Existing tests".
 
 What I ran:
 - `openspec validate coordination-panels --type change --strict --no-interactive`: valid.
-- `node plugins/openspec/hooks/roadmap-loop.mjs status --lang pt-BR`: exit 0. It exited 3 in round 23.
-- `node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en`: exit 0. `groups.stuck` holds
-  `compozy-driver-gaps` (board `compozy`) and `helper-conductor` (board `coordinator`), each with the reason
-  "its folder is on a branch with another name". This is what D-21's new sentence states.
 - `python3 scripts/check.py`, before finishing.
+- No test file: I could settle every claim by reading the code.
 
-An implementer is editing `roadmap-board.test.mjs`, so I ran no test file and no suite. The caller gave
-facts and suggested no verdict.
+The caller gave facts and suggested no verdict.
 
 ## 1. Decision
-- Status: APPROVED
+- Status: NEEDS-REVISION
 - Confidence: high
-- Ready to implement: yes. What remains: 5.7b, then 5.8, then phase 6. The later base merge gets its own
-  task when it happens (section 10).
+- Ready to implement: no. Two narrow fixes to the test lists of D-15 and task 5.7d/5.7e (section 9). The
+  design itself holds against the code.
 
 ## 2. Scope validation
-Classification: correct. The revision changes no behaviour. It rewords AC-18's JSON clause to what the code
-does with and without the fix, and it adds one guard test. No findings.
+Classification: correct. D-22 removes the second derivation the pane ran in series. It does not change what
+the state command prints and it adds no read. `requirements.md:103` records the coordinator's decision under
+the owner's delegation. No findings.
 
 ## 3. Proposal review
-AC-18 in `proposal.md:82` matches `requirements.md:61` word for word. No findings.
+The proposal, AC-12 (`proposal.md:75`, `requirements.md:54`) and the delivery's bound sentence agree with D-22
+and D-12. No findings.
 
 ## 4. Design review
-I re-derived the claims against the code at HEAD:
-- **The fix.** `roadmap-loop.mjs:1011` catches `LoopUsageError` and `FlowUsageError` and rethrows anything
-  else. The import is at `:48`. This matches D-21 and task 5.7 ("nothing else").
-- **The board's existing rule.** `blocked-why.wrong-branch` is "its folder is on a branch with another name"
-  (`change-loop.mjs:421`). It comes from `end: { state: 'blocked', why: 'wrong-branch' }` (`:2080`). It is
-  what the JSON board shows under stuck, before and after the fix. I confirmed this on the real repository.
-- **`status --board` is unchanged by the fix.** `statusBoard` calls `collectRoadmap` with `wheres: 'none'`
-  (`roadmap-loop.mjs:1822-1825`), so the `heldBy` loop (`:1004`, `wheres === 'board'`) never runs there.
-- **5.7b's path.**
-  - Text `status` collects only the default roadmap, with `wheres: 'board'` (`:1841`).
-  - With no open line on the default roadmap, the first loop (`:968-984`) calls no `nextAction`.
-  - `whereFor` (`:928-932`) calls `whereOf`. `whereOf` wraps any failure of `collectFlow` as
-    `LoopUsageError` (`change-loop.mjs:2094-2096`), and `whereFor` turns that into `''`. So an injected
-    `openspec` that throws a `TypeError` does not stop the run there.
-  - `nextAction` calls `collectFlow` unwrapped (`change-loop.mjs:1641`). `openspecJson` calls the runner
-    with no catch (`flow-check.mjs:66`). The `TypeError` therefore reaches the `heldBy` catch, which
-    rethrows it.
-  - The test tells the two catches apart. After `collectRoadmap`, `statusCmd` calls `spendBlock` and
-    `roadmapRows` (`roadmap-loop.mjs:1799-1809`), and neither calls `openspec`. A catch widened to every
-    error would exit 0, and the guard would then fail.
-- **Injection.** The fixture `cmd` passes extra options through to `main` (`test-fixtures.mjs:885`), and
-  `contextOf` keeps `openspec` (`roadmap-loop.mjs:2200`).
+I checked D-22 against the code. It holds:
+- **Extraction.** `stateEntries` builds the entry at `change-loop.mjs:2151` as
+  `{ change: cid, ...changeState(action, facts, { lang: l }), script, root, branch, stages: action.stages ?? null }`.
+  Taking it out as `stateEntryOf(action, facts, { lang })` with `change` from `action.change` keeps the output:
+  every action path at `:2139-2145` sets `change` to `cid`.
+- **No new read.** The board's open lines get their action at `roadmap-loop.mjs` `collectRoadmap`
+  (`unplacedAction(...) ?? nextAction(...)`, into `actions`). `status --board` passes no `after`, no
+  `handOffs` (`retry` false) and no `fetchBase`, so the call has the same arguments as `stateEntries`' call at
+  `:2142`, except `stages`. `stages: true` only adds `appliedStages(facts, flow)` at `:1700`, from facts it
+  already holds.
+- **Facts.** `stateRow` already derives `runFactsOf(f, e.id, { onRoadmap: true })`. Every field
+  `runFactsOf` reads (`changeSessions`, `startedSessions`, `after`, `inflight`, `declared`, `starting`,
+  `announced`, `queued`, `occupied`, `waitsFor`) is in what `collectRoadmap` returns. So `boardJsonOf(f)` can
+  build the entry with no read.
+- **`stages` option.** The option is threaded only by `statusBoard`, so the text `status` and `run` keep their
+  actions as they are.
+- **D-18's second step.** `remoteClaims` reads `archivedOnDefault` itself (`change-loop.mjs:2351`) while
+  `sharedReads` already reads `archivedDates`, so the repeated read the plan names exists.
+- **Docs.** `docs/openspec-flow.md:412` and `plugins/panel/README.md:30-36` are the "What it reads"
+  passages that name the per-id reads, as cited.
 
-One finding (section 10, Low).
+Two points to settle, neither blocking (section 10):
+- **Which run file.** T-23's deep equality relies on the board's facts (the roadmap's own run) matching
+  `stateEntries`' `runOfId` (`runFileOfChange`, "the run that records the change, else its roadmap's").
+  They differ only when another run file records a line's change.
+- **Which entry wins.** D-5 (`design.md:310`) names two sources for `states`, the board row and the id's own
+  `state --change`, but not which one wins when the session's change or the shown change is also a board row.
+  Today `register.tsx:144-145` lets the own read win.
 
 ## 5. Specs review
-Valid under `--strict`. The roadmap-coordination scenario (`specs/roadmap-coordination/spec.md:61-63`) now
-says what the second 5.7 test asserts: `alpha` shows the change under stuck with that reason, and every
-other board is as without the worktree. No findings.
+The new roadmap-coordination scenario "The state entry on an in-progress row" and the devkit-panel scenarios
+"The board's rows carry the states" and "A row with no state" each have a WHEN/THEN, and each maps to T-23
+to T-25 and to 5.7e. No findings.
 
 ## 6. Tasks review
-- **5.6 and 5.7** are ticked. Their code and tests are in `77404d24`, and the two tests match the reworded
-  task.
-- **5.7b** names its file, its fixture shape, the injected failure, and why the `heldBy` loop is the only
-  caller of `nextAction`. Each of these claims holds (section 4). No file is new, so `test-map.json` is not
-  edited. Its Done-when runs one file. The AC table maps AC-18 to 5.7b.
-- **5.8** reruns 5.9's command on the final product state. 6.1 runs the text board (exit 0). 6.9 has no
-  second `--own-files` run.
-- **The release note** is unchanged since round 23. No task sets a version or numbers a record.
+5.7c, 5.7d and 5.7e are ordered (board, entry, pane), each with test-first steps and a done-when. 5.8 covers
+them, and the AC table lists 5.7d and 5.7e under AC-12 and AC-13. The test lists that 5.7d and 5.7e defer to
+(D-15) are wrong in two places. Section 9 has the details.
+- **The panel table.** It is the list each commit must name with its invariant (CLAUDE.md test rule; the
+  "Existing tests" rule of `openspec/config.yaml:40`).
+  - Five cases fail under D-22 but are marked unchanged or not listed.
+  - One case is listed as changed but does not change: `roadmap-board.test.mjs:308` (T-12 by shape) holds
+    only a row on another machine, so it gains no `state`.
+- **T-20's one-key-set test.** It is not listed, and it conflicts with D-22's "absent on a row open on
+  another machine".
 
-No mandatory findings.
+The fixture plan is sound. `fixtures/board.ts` has exactly one in-progress row (`coordination-panels` on
+`panels`, `:578-583`). Composing a real entry into it, with roots under `/w`, keeps every other value. The
+panel harness's fill overwrites that row's `state` from `w.state(id)`, so no panel drawing moves.
+`model.test.tsx:62` is the one check that changes. The T-20 type checks (`:512-518`) need the test worlds'
+actions (`impl`, `agentAct`) to give the entry the same types as the fixture's real one. Those types include
+`script`, `root` and `branch` as strings, `stages` as an array and `reason` as null. 5.7d should say so
+(part of fix 2).
 
 ## 7. Omission detection
-Error handling: both sides of the catch now have a test (5.7 and 5.7b), as the one-test-per-guard rule asks.
-No findings.
+Covered: validation (version 1 kept, null entry), error handling (a failed board read keeps the earlier
+board's entries, `:614`), idempotency (read-only), compatibility (`version` stays 1 before first release,
+D-22), test strategy and evidence (T-23 to T-26, runs A and B again). Missing: the two test-list entries of
+section 9.
 
 ## 8. Execution risks (top 5 failures)
-1. **5.7b asserts a throw from `RL.main`.**
-   - Cause: the task says the `TypeError` "reaches the caller".
-   - Impact: `main` catches every error in `failure` (`roadmap-loop.mjs:2221-2222`, `:2193-2197`), so an
-     `assert.throws` fails.
-   - Prevention: section 10.
-2. **The later base merge stales the evidence.**
-   - Cause: the merge lands after 5.8 or phase 6.
-   - Impact: the evidence gate and the live runs describe a product state that no longer exists.
-   - Prevention: section 10.
-3. **Phase 6 reuses the live runs made before the fix.**
-   - Cause: the untracked `proof/live-run-*.txt` files predate `77404d24`.
-   - Impact: the runs do not show the text `status` exiting 0.
-   - Prevention: 6.1 and 6.2 run after 5.8, as the task order says.
-4. **5.7b's fixture has an open default line.**
-   - Cause: the implementer reuses `unreadableRepo`, which opens `d1` on the default roadmap.
-   - Impact: the first loop throws the `TypeError` before the `heldBy` loop, so the test passes for the
-     wrong reason.
-   - Prevention: the task requires "no open line" on the default roadmap. Do not reuse that fixture as is.
-5. **The 15 s bound is read on a busy machine.**
-   - Cause: phase 6 runs while another suite is running.
-   - Impact: a false miss.
-   - Prevention: 6.1 records the load and allows one re-run.
+1. Cause: the five panel cases of fix 1 are edited without being named. Impact: the commit breaks the
+   CLAUDE.md test rule, and a review round rejects it. Prevention: fix 1.
+2. Cause: T-20's single-key-set assertion (`roadmap-board.test.mjs:520-527`) fails once local rows carry
+   `state` and remote rows do not. Impact: 5.7d's done-when cannot pass without an unplanned test edit, or
+   the implementer adds `state` to remote rows against D-22. Prevention: fix 2.
+3. Cause: the harness fill puts `state` on rows with a `machine`. Impact: tests draw dots for a remote line
+   the contract says has none. Prevention: fill only rows whose `machine` is null (section 10).
+4. Cause: own read and board row disagree for the session's change. Impact: the band and the roadmap line
+   draw different stages. Prevention: name the winner in D-5 (section 10).
+5. Cause: run B's bound misses again. Impact: the work stops at the coordinator. Prevention: already in the
+   plan (D-12, 6.1, 6.2). The board alone measured 9.9 to 10.5 s.
 
 ## 9. Mandatory fixes before implementation
-None.
+- [ ] High — `design.md:959-992` (D-15 "The panel cases the entry changes") and `tasks.md:473` (5.7e) — the
+  table marks as unchanged, or leaves out, five cases that fail under D-22. An implementer either edits
+  tests the plan says stay, or stops to ask. Smallest correction: add these five rows, each with its new
+  assertion.
+  - `panel.test.tsx:370` "AC-12 with the pack's language en…": `:374` expects two node runs; only the board
+    runs. Changed: one `['--lang', 'en']`.
+  - `:450` "D-4 no argv on any trigger is state without --change…": `:463` expects `stateRuns` of length 8
+    (two board ids over four triggers); it becomes 0. Changed, or moved onto `onFeat`.
+  - `:614` "D-4 a board read past its time limit…": `:622` expects one state run; it becomes 0. Changed.
+  - `:642` "D-4 a failed state read keeps that change's last good state…": it shares `keptAfter` with
+    `:643`. `:639` expects `stateIds` `['a', 'b', 'a', 'b']`, and the drawing keeps `b`'s old state under an
+    error line. It is not in the table. Changed or retired, as `:643` is.
+  - `:1599` "D-4 D-5 a pressed change that differs…": `:1621` expects `['coordination-panels', 'feat']`
+    after `› Roadmap` and Refresh; it becomes `['feat']`. Changed.
+
+  Also correct the row "the other 37 of the 54" to the new count.
+- [ ] High — `design.md:953-954` (D-15, T-20) and `tasks.md:459` (5.7d) — the test "T-20 every object of
+  fixtures/board.ts has exactly the keys boardJsonOf prints at its path" (`roadmap-board.test.mjs:520-527`)
+  asserts `expected.size === 1` for every path. `printedBoard()` (`:490-494`) includes `machinesWorld`,
+  whose `bbb` and `ccc` are remote in-progress rows (`:207-208`). Under D-22 `.roadmaps[].groups.inProgress[]`
+  then prints two key sets, `id,machine,phases,state` and `id,machine,phases`, so the test fails. It is not
+  in the plan's list of changed tests. Smallest correction: list this case as changed, with its invariant
+  restated (one key set per row kind: this clone, another machine). Also state that the test worlds' actions
+  carry `script`, `root`, `branch` and `stages`, so the entry's types match the composed fixture's. Drop
+  `:308` from the "changed" list: it holds only a remote row.
 
 ## 10. Optional improvements (within scope)
-- [ ] **Low, Fix during implementation.** `tasks.md` 5.7b says "the `TypeError` reaches the caller". But
-  `RL.main` turns every error into exit 3, with the message in the JSON `error` field
-  (`roadmap-loop.mjs:2193-2197`). So the case asserts `code === 3` and an `error` that holds the
-  `TypeError`'s message, not a throw. The task's "does not answer exit 0" already holds. Smallest
-  correction: replace "reaches the caller" with "reaches `main`, which answers exit 3 with its message".
-- [ ] **Low, Nice to have.** 5.8 (`tasks.md:451-452`) names "5.6, 5.7" and not 5.7b. 5.7b changes only a
-  test, and 5.8 follows it, so nobody is misled.
-- [ ] **Medium, Fix during implementation (carried from round 23).** The next base merge has no task yet.
-  When it lands, the merge commit adds a task like 5.6 (CLAUDE.md's merge rules). That task reruns 5.8's
-  command and 6.9. It also reruns 6.1 and 6.2 if the merge brings `roadmap-loop.mjs`, `change-loop.mjs` or
-  `plugins/panel/` files. The best order is to merge it before 5.8 if it lands in time.
+- [ ] `design.md:310` (D-5): say which entry `states` keeps for an id that is both a board row and the
+  session's or the shown change. Today's code lets the own read win (`register.tsx:144-145`).
+- [ ] `tasks.md:473` (5.7e) and `design.md:962`: the harness fills `state` only on rows whose `machine` is
+  null, as the contract says (D-22).
+- [ ] `design.md:592-604` (D-22): note that T-23's equality assumes the run file that records the change is
+  its roadmap's, which is where `stateEntries`' `runFileOfChange` and the board's facts can differ.
+- [ ] `tasks.md:473` (5.7e): name `model.ts#stateIdsOf` (`:141`; its one caller is `register.tsx:139`) as
+  removed or kept, since no board id is read any more.
 
 ## 11. Explicitly out of scope
-- [ ] `status --board` exiting 3 on a roadmap's own unreadable line (Workflow follow-up).
-- [ ] How the panes look on the desktop surface (Workflow follow-up).
-- [ ] A person's Escape, or the close mark (D-15).
+- [ ] A full recapture of `fixtures/board.ts` (5.7d gives the reason).
+- [ ] Any change to what `change-loop.mjs state` prints.
 
 ## 12. Mandatory review questions
-1. Is the problem objectively defined? Yes. Text `status` exited 3 on the base, and it exits 0 now.
-2. Is the result measurable? Yes: the two 5.7 tests, the 5.7b guard, and the real command in 6.1.
-3. Are error behaviors defined? Yes. Two usage errors are caught, and any other error stops the command.
-   5.7b tests the second half.
-4. Are edge cases covered? Yes: both languages, the JSON board with and without the worktree, and an
-   unexpected error.
-5. Are dependencies clear? Yes: 5.7b, then 5.8, then phase 6. The base merge is in section 10.
-6. Are contracts defined? Yes. Each board's JSON with that worktree is stated in AC-18 and the scenario.
-7. Can two developers interpret this differently? Only in how 5.7b asserts the failure (section 10). Both
-   readings fail on a widened catch.
-8. Are any decisions implicit instead of written? No.
-9. Do the tasks fully deliver the intended outcome? Yes.
-10. What will be discovered too late if implementation starts now? A base merge that lands after the
-    evidence gate (section 10).
+1. Is the problem objectively defined? Yes. Run B took 18.1 s and 17.2 s, and the cause is two derivations
+   in series (D-12).
+2. Is the result measurable? Yes. 15 s for runs A and B, by the stream's timestamps (D-12, 6.1, 6.2).
+3. Are error behaviors defined? Yes. A null entry draws as never read with no error line, and a failed board
+   keeps the earlier entries.
+4. Are edge cases covered? Yes, apart from which entry wins for an id with two sources (section 10).
+5. Are dependencies clear? Yes. 5.7c, then 5.7d, then 5.7e, then 5.8, then phase 6.
+6. Are contracts defined? Yes. The row's keys, `state` null or absent, and `version` 1.
+7. Can two developers interpret this differently? On the test lists, yes: section 9.
+8. Are any decisions implicit instead of written? The precedence of D-5, and the harness fill on remote rows.
+9. Do the tasks fully deliver the intended outcome? Yes, once the test lists are complete.
+10. What will be discovered too late if implementation starts now? T-20's key-set failure and the five
+    unlisted panel cases, at 5.7d's and 5.7e's first run.
 
 ## 13. Final conclusion
-- Can we start? Yes, with 5.7b.
-- What must be fixed? Nothing is mandatory. 5.7b asserts exit 3, not a throw. The next base merge gets its
-  own task.
-- Main risk if ignored? The evidence is recorded before the last base merge, and the gate must then run
-  again.
+- Can we start? Not yet.
+- What must be fixed? The two test-list corrections of section 9, in `design.md` D-15 and tasks 5.7d and
+  5.7e.
+- Main risk if ignored: tests are changed without being named, or D-22's absent `state` on remote rows is
+  dropped to make T-20 pass.

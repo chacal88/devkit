@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=20 commit=468659f5ce68d5e972380c789949210c8ca1db1a -->
+<!-- devkit-stage specs result=passed attempt=21 commit=5d32eceab403ea34372b76c691416cf0b090217b -->
 # Spec Delta
 
 ## Purpose
@@ -264,7 +264,7 @@ refresh; every command with `--lang` set to the pack's language; never `conduct-
 
 #### Scenario: The board's rows carry the states
 - **WHEN** the boards list `a` in progress on two roadmaps, `s` in progress on the machine `avell`, and `r` ready, in a session on no change's branch
-- **THEN** no `state --change` runs; `a`'s line draws from its row's state entry, and `s` draws with no state
+- **THEN** no `state --change` runs; `a`'s line draws from its row's state entry, and `s`, whose row carries `state` null, draws with no state
 
 #### Scenario: The shown change's files wait for its state
 - **WHEN** a change panel is shown for `feat`, whose worktree is not the session's

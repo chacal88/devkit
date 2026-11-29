@@ -52,13 +52,13 @@ form of the board with one classifier for text and JSON (question 6), and let th
    prints is not changed.
 2. **The roadmap panel reads a JSON board.** `roadmap-loop.mjs status --board` prints the board as
    JSON: per roadmap, its name, the archived and total counts, the run's places or none, the rounds
-   with their delivered and total counts, and the five groups. An in-progress row of this clone
-   carries its change's state entry (decision 1), `null` when the board holds no readable action for
-   it and absent on a row open on another machine; a waiting change carries the id it waits for and a
-   stuck one its reason. One classifier feeds the text board and the JSON board, so a change sits in
-   the same group in both. The JSON board is a contract between the openspec pack, which prints it,
-   and the panel pack, which reads it: the pane parses neither the text board nor a roadmap file nor
-   a run file, and the roadmap panel makes this one read.
+   with their delivered and total counts, and the five groups. An in-progress row carries its
+   change's state entry (decision 1), `null` when the board holds no readable action for it or the
+   row is open on another machine; a waiting change carries the id it waits for and a stuck one its
+   reason. One classifier feeds the text board and the JSON board, so a change sits in the same group
+   in both. The JSON board is a contract between the openspec pack, which prints it, and the panel
+   pack, which reads it: the pane parses neither the text board nor a roadmap file nor a run file,
+   and the roadmap panel makes this one read.
 3. **The change panel and the stage detail read more sources, for the change shown and the
    session's change.** On each refresh, for the change the change panel shows and for no other, the
    pane runs `flow-check.mjs <id> --json` for each stage's result, and reads

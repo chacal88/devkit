@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=20 commit=468659f5ce68d5e972380c789949210c8ca1db1a -->
+<!-- devkit-stage tasks result=passed attempt=21 commit=5d32eceab403ea34372b76c691416cf0b090217b -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -457,8 +457,11 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `roadmap-loop.mjs`; take back any other repeated read the timing shows only when the output stays
   identical. Done when T-9, T-18b, T-20 and the fixture comparison pass and the new numbers are appended.
 - [ ] 5.7d The state entry on the board's in-progress rows (D-22). Test first in `roadmap-board.test.mjs`
-  (red run appended to `proof/red-5.txt`): T-23 to T-26 of D-15, and the changed T-1, T-12 (`:207-210`,
-  `:308`), the phases case (`:323`), T-22 (`:573`) and T-20 (`:505`), each named in the commit message with its
+  (red run appended to `proof/red-5.txt`): T-23 to T-26 of D-15 (the test worlds' actions carry `script`,
+  `root`, `branch` and `stages`, so the entry's types match the composed fixture's real one, and each change is
+  recorded in its own roadmap's run file, T-23's precondition), and the changed T-1, T-12 (`:207-210` and
+  `:308`, rows on another machine now with `state: null`), the phases case (`:323`), T-22 (`:573`) and T-20
+  (`:505`; `:520-527` holds, every row having the same keys), each named in the commit message with its
   invariant, layer and suite. Then add `stateEntryOf` to `change-loop.mjs` (with `stateEntries` calling it),
   the `stages` option of `collectRoadmap` passed by `statusBoard`, and the `state` key in `boardJsonOf`. Then
   insert the entry into `plugins/panel/hooks/fixtures/board.ts`'s one in-progress row (`coordination-panels`
@@ -471,12 +474,14 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-state-stages.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs`
   passes.
 - [ ] 5.7e The pane reads the entries from the board (D-4 step 2, D-5, D-22). Tests first: the harness's
-  board answer fills each in-progress row's `state` from `w.state(id)` (null when that answer fails); then the
+  board answer fills the `state` of each in-progress row whose `machine` is null from `w.state(id)` (null when
+  that answer fails) and gives a row on another machine `state: null`; then the
   `panel.test.tsx` and `model.test.tsx` cases of D-15's table "The panel cases the entry changes", each changed
   or retired as that table says and named in the commit message with its invariant, layer and suite, and
   a case that a row with `state: null` draws without dots and with no error line. Then `model.ts#parseBoard`
-  reads `state`, `reads.ts` and `register.tsx` drop the `state --change` reads for board ids and take each
-  board id's entry from its row, and the reads of `docs/openspec-flow.md:412` and
+  reads `state`, `model.ts#stateIdsOf` is removed (its one caller `register.tsx:139`; no test names it),
+  `reads.ts` and `register.tsx` drop the `state --change` reads for board ids and take each board id's entry
+  from its row (the session's or shown change's own read winning for its id, D-5), and the reads of `docs/openspec-flow.md:412` and
   `plugins/panel/README.md:30-36` say so. Done when the binary's `plugin test plugins/panel` passes and
   `python3 scripts/check.py` passes.
 - [ ] 5.8 Gate again after the merge and 5.6, 5.7, 5.7b, 5.7c, 5.7d and 5.7e: the 5.9 command below, run on

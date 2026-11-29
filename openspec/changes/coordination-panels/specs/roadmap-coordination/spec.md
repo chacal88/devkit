@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=20 commit=468659f5ce68d5e972380c789949210c8ca1db1a -->
+<!-- devkit-stage specs result=passed attempt=21 commit=5d32eceab403ea34372b76c691416cf0b090217b -->
 # Spec Delta
 
 ## ADDED Requirements
@@ -24,7 +24,7 @@ progress (each row of this clone with its state entry), ready, waiting (with the
 
 #### Scenario: The state entry on an in-progress row
 - **WHEN** `status --board --lang en` and `change-loop.mjs state --change a --lang en` run on the same project, `a` under way on this clone
-- **THEN** `a`'s in-progress row carries `state`, the same object as the state command's entry for `a`; a row whose change has no readable action carries `state` null, and a row open on another machine carries no `state`
+- **THEN** `a`'s in-progress row carries `state`, the same object as the state command's entry for `a`; a row whose change has no readable action, and a row open on another machine, carry `state` null
 
 #### Scenario: A round with no line
 - **WHEN** a roadmap holds a round heading with no line under it
