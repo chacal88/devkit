@@ -47,7 +47,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
 
 ## 1. The seam and its check (phase 1; no test is converted)
 
-- [ ] 1.1 Conductor: once `fast-suite` is on `origin/main`, merge `origin/main` into this branch and
+- [x] 1.1 Conductor: once `fast-suite` is on `origin/main`, merge `origin/main` into this branch and
   re-check every path, test name, line number and helper this plan names (`design.md` D-3, D-7, D-8,
   D-11, D-13; `proposal.md` Impact; this file), the split names of the test files and `gitRepo()`'s
   template among them. Edit the three files in the same commit for each one the merge moved, split
