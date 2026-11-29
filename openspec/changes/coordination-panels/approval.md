@@ -1,9 +1,9 @@
-<!-- devkit-stage approval result=passed attempt=2 commit=dc20a46cd23d1c23f2916d7eab1a43f740482aa8 -->
+<!-- devkit-stage approval result=passed attempt=3 commit=81086bdb549b53487d228f63deafa8f5f461c89a -->
 # Plan approval: coordination-panels
 
 - Status: APPROVED
-- Readiness: sha256:96faa6fc3816
-- Plan: sha256:2a56bfb91f1a
+- Readiness: sha256:bab1894a4ff8
+- Plan: sha256:163e214aaa5b
 - Release note: sha256:a5abe2b98f96
 - Date: 2026-11-29
-- Owner's words: "`Você tem que responder. Eu não vou responder.`" (the owner's delegation of 2026-11-28). Re-approval given by the coordinator's session on that delegation on 2026-11-29, after two edits of the plan: no pack manifest is edited (the description goes to `coordination-cleanup`), and the JSON board's groups are nested under `groups` with the counts at the top; no behaviour, scope or screen changed. The same session pre-approved, in the same words, later plan corrections of form only (a key name, a function signature, a line number, a moved file) that pass readiness.
+- Owner's words: "`Você tem que responder. Eu não vou responder.`" (the owner's delegation of 2026-11-28). Re-approval given by the coordinator's session on that delegation on 2026-11-29, for three decisions it took that day and told this session to record without waiting once readiness passed: AC-17 is proven by a headless run of the app's binary with the worktree's pack (the look on the desktop surface is a follow-up for the owner); a refresh on the six roadmaps takes at most 15 s (AC-13), which brought the board's shared reads and the per-change state reads into the plan; and the pane also reads, on every refresh, the state and `tasks.md` of the session's own change (AC-12 and the record's decision 3), so the band matches the approved mock. The same session pre-approved, in the same words, later plan corrections of form only (a key name, a function signature, a line number, a moved file) that pass readiness.
