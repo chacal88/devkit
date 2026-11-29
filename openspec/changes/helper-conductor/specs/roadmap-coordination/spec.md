@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=4 commit=56502a1785405dde2e11721c8c9de1076474903f -->
+<!-- devkit-stage specs result=passed attempt=5 commit=cb27477100c0a3c5054da1404309153220775a73 -->
 # Spec Delta
 
 ## MODIFIED Requirements
@@ -402,9 +402,12 @@ roadmap run SHALL treat that line as any blocked change.
 - **THEN** the stop is refused once naming `a`'s drive, or let through because nothing was claimed
 
 ### Requirement: The roadmap's decisions are judged from a freshly fetched base
-The roadmap command's `run`, `next`, `tick` and `wait` SHALL fetch the base, as the change command's
-`next` does, before they decide the action of a change in its delivery part: at most once per base in
-one call, and again at each poll of a wait. A failed fetch SHALL NOT stop the decision. The status
+The roadmap command's `run`, `next`, `tick`, `helper-next` and `wait` SHALL fetch the base, as the
+change command's `next` does, before they decide the action of a change in its delivery part: at most
+once per base in one call, and again at each poll of a wait. `helper-next` SHALL also fetch it before
+it judges whether its change is open or done, and SHALL count a change as open or done when any
+checkout of the clone holds its folder, active or archived, or when the fetched base holds its folder
+or its archive. A failed fetch SHALL NOT stop the decision. The status
 command, its machine-readable form, the draft, the run's stop lock and the tick's prompt hook SHALL
 never fetch.
 
@@ -419,6 +422,10 @@ never fetch.
 #### Scenario: The status board on a stale base
 - **WHEN** the status command reads a change in delivery whose base's tracking ref is behind the remote
 - **THEN** no fetch runs and the tracking ref stays where it was
+
+#### Scenario: A change archived in its worktree after its merge
+- **WHEN** `a`'s pull request merged, its worktree on `chore/archive-a` moved its folder under the archive with nothing committed, the main checkout is behind `origin`, and the tick's session calls `helper-next --change a`
+- **THEN** the base is fetched once, `a` is not opened again, and the action is the change loop's for `a`'s archive
 
 #### Scenario: The remote cannot be reached during a run
 - **WHEN** `next` runs and the base cannot be fetched

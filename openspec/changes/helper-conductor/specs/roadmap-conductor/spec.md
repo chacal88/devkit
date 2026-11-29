@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=7 commit=89bb20fdc880e5915c6db24747431fb23566ae30 -->
+<!-- devkit-stage specs result=passed attempt=8 commit=cb27477100c0a3c5054da1404309153220775a73 -->
 # Spec Delta
 
 ## Purpose
@@ -257,11 +257,16 @@ SHALL be recorded and make the item ready.
 A gate the standing answers delegate by name SHALL be recorded by a tick's session in its sweep,
 never in the drive that reached the gate and never by a stage agent, with the quoted standing answer
 and its line as its words and who decides. A gate not delegated SHALL never be recorded by the
-conductor.
+conductor. A sweep's gate that a tick's session did not record SHALL NOT be handed again before the
+run claims an item, and the items ready meanwhile SHALL be claimed as if it were not there.
 
 #### Scenario: A delegated plan approval
 - **WHEN** the standing answers delegate the plan approval to the coordinator on line 12 and `a`'s plan is ready
 - **THEN** `a`'s drive ends with the gate waiting, a later tick's sweep writes `a`'s `approval.md` quoting line 12 and naming who decides, and no line for the owner is written for it
+
+#### Scenario: A delegated gate the session does not record
+- **WHEN** a tick hands `b`'s delegated plan approval, its session does not record it, and `c` is ready
+- **THEN** the next tick claims `c` and hands no gate, and a tick after that claim hands `b`'s gate again
 
 #### Scenario: A retro not delegated
 - **WHEN** the standing answers delegate only the plan approval and `a`'s retro waits for answers
@@ -613,3 +618,25 @@ way.
 #### Scenario: A train under way
 - **WHEN** `a`'s archive pull request of `openspec/` files only is ready while a train of the run has departed and its checks run
 - **THEN** the conductor enables no auto-merge and merges nothing for `a` until the train has ended, and `a` waits on GitHub
+
+### Requirement: An item whose id cannot be a change name is blocked at once
+An item whose id the opening refuses as a change name SHALL end blocked with the refusal's reason and
+a line for the owner before any stage is handed, its claim released in the same write, and SHALL
+not be opened.
+
+#### Scenario: An id the opening refuses
+- **WHEN** item `a`, an id of one letter, is claimed and its drive starts
+- **THEN** `a` is not opened, it ends blocked with the reason that `a` cannot be a change name, its claim is released in the same write, the owner's line names it, and the next tick claims the next ready item
+
+### Requirement: The tick's note says which pack settings it did not get
+The tick's note SHALL carry the pack's language, load limit and machines as the prompt hook's process
+receives them. For each one the process does not receive, the note SHALL name the default the tick
+then uses and where a project-scope install sets it.
+
+#### Scenario: A pack setting the hook does not receive
+- **WHEN** the task fires with an item ready and the hook's process has no load limit and no machines setting
+- **THEN** the note's call carries no load-limit and no machines flag, and the note names the load limit 80 and no other machine as the defaults used, and the project's settings `env` as where to set them
+
+#### Scenario: Every pack setting received
+- **WHEN** the task fires with an item ready and the hook's process has the language, the load limit and the machines settings
+- **THEN** the note's call carries the three flags, and the note names no default

@@ -1,4 +1,22 @@
-# Real run recipe: tasks 6.1 to 6.5, on the owner's Mac
+# Real run recipe: tasks 6.1 to 6.5, on the owner's Mac (round 3)
+
+Round 3 runs 6.1 to 6.4 again after phase 7 (design D-26 to D-31); 6.5 is proven (round 1,
+`run-5.md`) and is not run again. What round 2 taught, and this recipe now does (design D-31):
+
+- The roadmap ids are `item-a`, `item-b`, `item-c`: `open` refuses an id of one letter (D-27).
+- The items run on the full script: `openspec/config.yaml` says `schema: devkit`, checked before the
+  first firing (round 2's setup gave `devkit-lite`, which has no plan approval, so AC-7 and AC-8 had
+  nothing to prove).
+- The owner types `/devkit roadmap 1` (twice) in the scratch session, answers `item-a`'s plan approval
+  there, and writes the delegation line of `openspec/standing-answers.md` himself on a typed turn: a
+  tick's session rightly refuses a delegation an agent wrote (`run-3.md`).
+- A drive is ended mid-stage by killing a process: the stage agent's, or the tick session's.
+  `stop_session` stops only the session's turn; the running stage agent returns and wakes it
+  (`run-2.md`).
+- The first firings run with no `CLAUDE_PLUGIN_OPTION_*` in the project's `env`, to see the note's
+  line of defaults (D-30); the options are then put there.
+- The locks now read a real firing (D-26): look for a `stop` line with `decision: block` in a tick's
+  session, and judged `agent` and `subagent-stop` lines (not `why: no-run`).
 
 Written by the conducting session on `avel` for the coordinator, who runs it on the Mac (scheduled
 tasks run only there). Branch `helper-conductor`: packs `devkit-openspec` 0.54.0 and `devkit-core`
@@ -54,8 +72,10 @@ claude plugin disable devkit-openspec@devkit --scope project
 claude plugin disable devkit-core@devkit --scope project
 ```
 
-Pack settings: language `pt-BR`, load limit `80`, machines `[]` (changed at 6.4), test gates `2`,
-test concurrency `4`. Check: `claude plugin list` in the folder shows `devkit-openspec@devkit-hc`
+Pack settings: language `pt-BR`, load limit `400` on this Mac (round 2's tick held the item at the
+default 80 with the processor at 117%), machines `[]` (changed at 6.4), test gates `2`, test
+concurrency `4`. With a project-scope install the host may not pass them to the hooks (round 2): they
+go in the project's `env` after the first firings (section 3, step 3). Check: `claude plugin list` in the folder shows `devkit-openspec@devkit-hc`
 0.54.0 enabled and `devkit-openspec@devkit` disabled.
 
 The raw payload logger (it prints nothing, so the plugin's own `tick-gate.mjs` still decides) and the
@@ -77,40 +97,51 @@ EOF
 
 Open a session in the desktop app with its folder set to `$HOME/hc-run/hc-scratch` (a task runs in
 the project of the session that creates it; readiness F6). In it run `/devkit` and accept the setup
-(devkit schema). Then write `openspec/roadmap.md`, commit and push it:
+with the devkit schema. Check: `grep -n '^schema:' openspec/config.yaml` prints `schema: devkit`
+(not `devkit-lite`); fix it by hand and commit before going on. Then write `openspec/roadmap.md`,
+commit and push it:
 
 ```markdown
 # Roadmap
 
 ## Round 1: conductor real run
-- [ ] a
-- [ ] b (after: a)
-- [ ] c
+- [ ] item-a
+- [ ] item-b (after: item-a)
+- [ ] item-c
 ```
 
-Small items the grill settles quickly, for example: `a` adds `src/greet.mjs` exporting
-`greet(name)` and a `README.md` line; `b` adds a `--shout` flag to it; `c` adds a second `README.md`
-line (so `a` and `c` share `README.md` for 6.3's sibling line).
+Small items the grill settles quickly, for example: `item-a` adds `src/greet.mjs` exporting
+`greet(name)` and a `README.md` line; `item-b` adds a `--shout` flag to it; `item-c` adds a second
+`README.md` line (so `item-a` and `item-c` share `README.md` for 6.3's sibling line). No gate task
+of a plan may say that nothing outside the change folder differs from the base (round 2's `item-c`
+plan had one, which no implementation can pass).
 
 The run file is `.git/devkit/roadmap-run.json` in the scratch project; the hook log is
 `$HOME/hc-run/log/hook.jsonl`; the raw payloads are `$HOME/hc-run/log/prompt.jsonl`.
 
 ## 3. Task 6.1: `proof/run-1.md`, and `proof/p5-empty-tick.md` under "Scheduled firing"
 
-1. Type `/devkit roadmap 1`, then `/devkit roadmap 1` again: one task in `list_scheduled_tasks`
-   (AC-2). Copy the run file after each.
-2. Three firings with nothing ready (while `a`'s claim is live): per firing the `hook.jsonl` line
-   (`decision: block`), the run from `list_task_runs`, whether its session has any assistant message,
-   and the tokens the app shows (AC-3).
-3. One passing firing: its `allow` line, tokens, model, the `devkit tick note:` the session quotes,
-   and the pack settings the note's flags carry (`--lang`, `--load-limit`, `--machines`; a missing
-   one is recorded, not a stop).
-4. The tick's own session driving `a`: one claim per tick and never two live (AC-4, AC-11); each
-   stage handed one level below the tick's model; no question box and no `AskUserQuestion` (AC-6);
-   a `stop` line in `hook.jsonl` refusing the tick's stop once while its claim had no wait; each
-   drive turn ended after a background hand-off and woken by its notice; `a`'s review round as the
-   Workflow (`review.md` path line `workflow`).
-5. `a`'s plan approval: one line shown in the typed session and answered there (AC-7).
+1. The owner types `/devkit roadmap 1`, then `/devkit roadmap 1` again: one task in
+   `list_scheduled_tasks` (AC-2). Copy the run file after each. A script call does not count here.
+2. Three firings with nothing ready (while `item-a`'s claim is live): per firing the `hook.jsonl`
+   line (`decision: block`), the run from `list_task_runs`, whether its session has any assistant
+   message, and the tokens the app shows (AC-3).
+3. One passing firing, with no `CLAUDE_PLUGIN_OPTION_*` in the project's `env`: its `allow` line,
+   tokens, model, the `devkit tick note:` the session quotes, and the note's second line naming the
+   defaults used (D-30). Then add `"CLAUDE_PLUGIN_OPTION_LANGUAGE": "pt-BR"`,
+   `"CLAUDE_PLUGIN_OPTION_LOAD_LIMIT": "400"` and `"CLAUDE_PLUGIN_OPTION_MACHINES": "[]"` to the `env`
+   of `.claude/settings.local.json`, and copy the next passing firing's note with its flags and no
+   second line.
+4. The tick's own session driving `item-a`: one claim per tick and never two live (AC-4, AC-11);
+   each stage handed one level below the tick's model; no question box and no `AskUserQuestion`
+   (AC-6); a `stop` line in `hook.jsonl` with `decision: block` in the tick's session, refusing its
+   stop once while its claim had no wait (D-26); the `agent` and `subagent-stop` lines judged for
+   `item-a`, none with `why: no-run`; each drive turn ended after a background hand-off and woken by
+   its notice; `item-a`'s review round as the Workflow (`review.md` path line `workflow`). Copy one
+   line of a tick session's transcript, its first `user` line, to show its JSON shape (a string or a
+   list of text blocks).
+5. `item-a`'s plan approval (the full script): one line shown in the typed session and answered
+   there by the owner (AC-7).
 6. `/devkit roadmap stop`: `ended` in the run file, the next firing `block` with no model call, the
    `@run` line said once in the typed session, the task still listed until the owner deletes it with
    one click (AC-9).
@@ -118,8 +149,8 @@ The run file is `.git/devkit/roadmap-run.json` in the scratch project; the hook 
    refused (and the shortest interval accepted); whether a second run starts while one is in flight;
    `ToolSearch` `select:PushNotification`, else the query `notification` (the tool's name or none);
    any pause for a tool approval; the `prompt` field inside each `prompt.jsonl` line's `raw` (the
-   `<scheduled-task name=...>` envelope or the bare prompt, first 300 characters). Say which payload
-   form was seen: it decides D-4's regex commit.
+   `<scheduled-task name=...>` envelope or the bare prompt, first 300 characters). D-4 is decided
+   (both forms stay): record the form seen, no regex commit follows.
 
 Stop case (D-1, sends the plan back before 6.2): a scheduled firing does not pass through
 `UserPromptSubmit`, a blocked firing costs a model call as the app counts it, or the note does not
@@ -127,19 +158,26 @@ reach the task's session. Report it at once if seen.
 
 ## 4. Task 6.2: `proof/run-2.md`
 
-Before `b` starts, add `"DEVKIT_CLAIM_STALE_MS": "120000"` to the `env` of
-`.claude/settings.local.json`. While `b`'s tick run is mid-stage, stop that run in the app (or kill
-its session's process). Record: the claim's old heartbeat in the run file, the partial stage file
+Before `item-b` starts, add `"DEVKIT_CLAIM_STALE_MS": "120000"` to the `env` of
+`.claude/settings.local.json`. While `item-b`'s tick run has a stage agent running, end it by killing
+a process: the stage agent's, or the tick session's (`ps -axo pid,command | grep -i claude`, then
+`kill <pid>`; check first that the pid is that firing's). `stop_session` alone does not end the
+drive (round 2: the agent returned and woke the session). Record: the claim's old heartbeat in the run file, the partial stage file
 left, the next tick's prompt hook passing on the stale claim, the takeover, the stage handed again
 from the files, the re-handed stage agent's `subagent-stop` line in `hook.jsonl`, and a five-minute
 tick sweeping the run (AC-5, AC-15).
 
 ## 5. Task 6.3: `proof/run-3.md`
 
-Commit `openspec/standing-answers.md` delegating the plan approval before `c` reaches it. Copy `c`'s
+The owner writes `openspec/standing-answers.md` himself, on a typed turn of the scratch session,
+before `item-c` reaches its plan approval, under `## Delegations`, the lines
+`- approval: delegated to <who>: "<quote>"` and `- grill: delegated to <who>: "<quote>"` (the form
+`plugins/openspec/hooks/standing-answers.mjs` reads); he commits it. A line written by an agent
+session is refused by the tick's session and proves nothing (`run-3.md`). Copy `item-c`'s
 `approval.md` (the quoted line, its summary within 12 lines, its words within 200 characters), the
-sibling line `a` and `c` share (`README.md`), and one grill question answered through a request file,
-with its answer (AC-8, AC-14, AC-16, AC-17).
+`- Siblings:` line `item-a` and `item-c` share (`README.md`), and one grill question answered through
+a request file, with its answer (AC-8, AC-14, AC-16, AC-17). While the delegated gate waits for its
+sweep, a ready item is still claimed by the next tick (D-28).
 
 ## 6. Task 6.4: `proof/run-4.md`
 

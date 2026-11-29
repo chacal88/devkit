@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=11 commit=faf4bfe6eeb7a776a7f04f768ac19429082058ad -->
+<!-- devkit-stage design result=passed attempt=12 commit=cb27477100c0a3c5054da1404309153220775a73 -->
 # Design
 
 Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
@@ -8,6 +8,13 @@ the record `docs/adr/0040-helper-conductor.md` with its 13 decisions, cited `ADR
 `6f03a57`, with `origin/multi-roadmaps` (its phases 1 to 6) merged into the branch at `89bb20fd`. This is the revision
 that phase 1's decision point asked for (`proof/decision.md`, "Stop and revise"), brought in line with that merge
 (attempt 9).
+
+Attempt 12 revises it after task 6.1's second real run on the owner's Mac (`proof/run-1.md` to
+`proof/run-4.md`, `proof/p5-empty-tick.md` "Scheduled firing", the raw data in `proof/run-real-2/`;
+branch `origin/helper-conductor-mac-proof-2`, merged into this branch at `cb274771`), which found five
+defects of phases 2 to 5 and one of the recipe: D-26 to D-31, built in phase 7 before 6.1 to 6.4 run
+again. The coordinator took each fix's decision under the owner's delegation; this design records
+them, with D-4's regex commit decided by the payload form seen.
 
 ## Context
 
@@ -112,7 +119,7 @@ case by case:
 |---|---|---|---|
 | P-0: the session removes a task it created | false unattended: delete, pause and run need the owner's click in the app and are refused in auto and bypass mode; an SSH-host session creates nothing | `proof/p0-delete.md`, "What the host's tool descriptions state" | The task never removes itself: the run records its end, the hook blocks every later firing, and the owner list says once that the owner deletes the task with one click (D-5, D-6). A machine the app reaches as an SSH host holds no task and runs no conductor (D-13) |
 | P-1: a scheduled session loads the plugin and its hooks fire | true for `SessionStart`, the skills, the agents and the loop script | `proof/p1-hooks.md`, `session_start_hook`, `loop_script`; `proof/p2-result.md`, `session_start_seen` | The tick runs the loop scripts in the task's session |
-| P-2: the envelope of a task's prompt | the first user message holds the host's notes, then `[SCHEDULED TASK - AUTOMATED FIRING OF A CONFIGURED PROMPT]` and a short preamble, then `<scheduled-task name="<taskId>" file="<path>/SKILL.md">` wrapping a host sentence and the stored prompt | `proof/p2-result.md`, `envelope`, `envelope_tag` | D-4's regex and D-11's run detection read the tag and the line `devkit-roadmap-tick: <root>` inside it; the hook's own payload form on a scheduled firing is logged in task 6.1 (task 3.6's headless runs gave the hook both forms and it matched both) |
+| P-2: the envelope of a task's prompt | probe 2, a firing read by the model: the host's notes, then `[SCHEDULED TASK - AUTOMATED FIRING OF A CONFIGURED PROMPT]` and a short preamble, then `<scheduled-task name="<taskId>" file="<path>/SKILL.md">` wrapping a host sentence and the stored prompt. A real scheduled firing (task 6.1, round 2, 28 firings on the owner's Mac): the hook's `prompt` and the transcript's first user message start with the tag, then the host sentence, an empty line and the stored prompt, and hold **no header line**; the bare stored prompt was never seen | `proof/p2-result.md`, `envelope`, `envelope_tag`; `proof/run-1.md`, "Payload form" and "Defect 1"; `proof/run-real-2/prompt-ticks.jsonl` | D-4's regex and D-11's run detection read the tag and the line `devkit-roadmap-tick: <root>` inside it, with no header asked for (D-26: `tickRootOf` asked for it and read no real firing); D-4 keeps both payload forms, the envelope and the bare first line, decided after 6.1 (D-4) |
 | P-3: a slash command in a task's prompt runs as typed | false: it reaches the session as plain text inside the tag, and `devkit-openspec:devkit` is not model-invocable | `proof/p2-result.md`, `slash_command`, `slash_board: none` | Prompt form S-B, with no entry skill (below) |
 | P-4a: an agent dispatches an agent one level below | true (the nested validator answered `VERDICT: PASS`) | `proof/p2-result.md`, `nested_agent` | Not used: the tick's own session hands each stage one level below it (D-7); no agent helper |
 | P-4b: the Workflow tool in a task's session | true: it ran in the background and returned its result | `proof/p2-result.md`, `workflow_ran` | The review round takes the `workflow` path in a tick's session (D-7, task 4.1) |
@@ -378,6 +385,14 @@ that parses. A queue id that is not a change id is skipped.
   and task 6.1 drops the form a scheduled firing does not show, with its test case of
   `tick-gate.test.mjs`, in the same commit (both stay when both are seen). The test fixtures copy
   probe 2's text.
+  **Decided after task 6.1's real run** (`proof/run-1.md`, "Payload form"): the payload of each of
+  the 28 firings was the envelope, the tag first with no header (`proof/run-real-2/prompt-ticks.jsonl`);
+  the bare form was never seen. Both forms stay, and no regex commit drops one: the bare-first-line
+  case is one alternative of the match and its process cases, it matches only a first line naming
+  this project's root, which then still needs a run file that says something is ready, and it keeps
+  the hook working if the host ever passes the stored prompt alone (as `claude -p` with the stored
+  prompt did in task 3.6). `proof/decision.md` records it (task 7.7), which is 6.1's regex part. The
+  fixtures gain the real firing's text beside probe 2's (D-26).
 - Anything else, a payload that does not parse, a project that has not opted in, or a root that does
   not match: exit 0, print nothing.
 - For the envelope, the hook reads every run file of `localRunFiles(root)` itself, with `node:fs`, in
@@ -405,7 +420,8 @@ that parses. A queue id that is not a change id is skipped.
   anything.`, where `<l>`, `<x>` and `<m>` are the pack's settings as the hook's process receives
   them (`CLAUDE_PLUGIN_OPTION_LANGUAGE`, `CLAUDE_PLUGIN_OPTION_LOAD_LIMIT`,
   `CLAUDE_PLUGIN_OPTION_MACHINES`, each as `roadmap-loop.mjs:723` reads the load limit; an unset one
-  is left out of the call, and the script takes its default). The note is built from the hook's own
+  is left out of the call, and the script takes its default, which the note's second line then names
+  with where to set it, D-30). The note is built from the hook's own
   `CLAUDE_PLUGIN_ROOT`, so it names the installed pack version at each firing. Every prompt that is
   not the envelope still gets no output.
 - Its imports: Node built-ins at the top; `guard.mjs` (`findRoot`, `optedIn`) and `run-file.mjs`
@@ -528,7 +544,10 @@ locks read that run's file (`multi-roadmaps` D-10), then one JSON:
    --change <id> --gate <g>`, which clears the hold, and runs `tick` again. This sweep is the only
    place a tick writes a gate file or an answer: never in the drive that reached the gate
    (`ADR 0040` decision 3), so a drive that ends at a delegated gate ends there, and
-   a later tick records it.
+   a later tick records it. Since D-28, rule 2 hands each delegated hold once (its `params.handedAt`)
+   until the run gets a claim; a handed hold is passed over, the claim loop of rule 4 never claims a
+   delegated item, a claim clears the marks of its run file, and rule 4b hands a handed hold again
+   when nothing could be claimed.
 3. The end, for the first run whose `tickReady` says `done`, or `stopping` (no live claim left): in
    one `updateRun` of that run's file, `ended = { why: 'done' | 'stopped', at: now, task:
    run.task.id }`, `task = null`, `stopping` cleared, and, only when no other run file of `runFiles`
@@ -600,6 +619,11 @@ says (remove a taken branch, retry, drop the item from the roadmap) and runs `an
 `helper-next` reads its files again (a cause left in place gives a new `blocked` end and a new line).
 An `archived` end writes no line and no push: the tick's reply names it, `/devkit status` lists it,
 and once every queued item is archived or held `archived` the tick ends the run (D-6 rule 3).
+
+Two rules of phase 7 come before this table. An id `open` refuses as a change name ends `blocked`
+`cannot-open` with the `name-invalid` reply and its claim released, at `precheck` or at the first
+`helper-next` (D-27). And `helper-next` fetches the base and counts a change as open or done from
+every checkout and from the fetched `origin/<base>` before it decides an opening (D-29).
 
 `owner-wait --change <id> --gate grill --question <q>...` (repeatable) is the grill's exit for the
 questions nothing settles: it writes the owner line with those questions and the `owner` hold, and
@@ -764,10 +788,12 @@ as every lock does.
 
 - Run detection of a tick's session (prompt form S-B, D-1). `roadmapRunOf` (`guard.mjs:1475`) gains
   one event: the session's first user message, read as `firstMessageOf` reads the started form,
-  counts as a typed `/devkit roadmap tick` when it holds the scheduler's header line `[SCHEDULED TASK
-  - AUTOMATED FIRING OF A CONFIGURED PROMPT]`, then a `<scheduled-task name="devkit-roadmap-tick-…"`
-  tag, and inside it, at the start of a line, `devkit-roadmap-tick: <root>` with `<root>` the
-  session's own `findRoot(cwd)` (`proof/p2-result.md`, `envelope`). As for a typed command, the run
+  counts as a typed `/devkit roadmap tick` when it holds a `<scheduled-task
+  name="devkit-roadmap-tick-…"` tag and inside it, at the start of a line, `devkit-roadmap-tick:
+  <root>` with `<root>` the session's own `findRoot(cwd)`, with or without the scheduler's header line
+  before the tag: probe 2's first message had the header (`proof/p2-result.md`, `envelope`), a real
+  firing's has none and starts with the tag (`proof/run-1.md`, "Defect 1"; D-26). A first message
+  whose content is a list of text blocks is read as their joined text for the tag only (D-26). As for a typed command, the run
   starts only once the `devkit-roadmap:` line that `tick` prints follows it, in `multi-roadmaps`' form
   (`devkit-roadmap: [<name> ]<places>`, D-6), which names the run whose file the locks below read
   (`multi-roadmaps` D-10). Another scheduled task,
@@ -906,7 +932,7 @@ scripts linked; `slow` for `roadmap-loop-conductor.test.mjs`):
 | File | Covers | Names start |
 |---|---|---|
 | `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` | D-2, D-3 (with `localFacts` against `runFilePath` and `listWorktrees` on a fixture repository: a main checkout, two worktrees, one removed folder), D-5, D-6 (the end recorded, no removal call), D-7, D-8 (verbs), D-11 (the tick's stop and hand-off with `task`), D-13, D-14, D-18 to D-23, D-25 (the caps recorded, the brief sentence, the places, the train's hold of the gates) | `conductor AC-<n> ` |
-| `plugins/openspec/hooks/tick-gate.test.mjs` | D-4, the unit cases of D-3's functions on fixture run files (task 2.17's interim copy, then their D-3 homes after task 2.1), and the hook run as a process with a fixture payload copied from `proof/p2-result.md`, on a fixture repository with a main checkout and a linked worktree, with a `PATH` whose `git` and `gh` exit 1 | `tick-gate AC-3 ` |
+| `plugins/openspec/hooks/tick-gate.test.mjs` | D-4, the unit cases of D-3's functions on fixture run files (task 2.17's interim copy, then their D-3 homes after task 2.1), and the hook run as a process with a fixture payload copied from `proof/p2-result.md` and the real firing's of `proof/run-real-2/prompt-ticks.jsonl` (D-26), on a fixture repository with a main checkout and a linked worktree, with a `PATH` whose `git` and `gh` exit 1 | `tick-gate AC-3 ` |
 | `plugins/openspec/hooks/request-file.test.mjs` | D-17's shape, the refusals, the 12-line summary, the answer's parse | `request AC-14 `, `request AC-16 ` |
 | `plugins/openspec/hooks/standing-answers.test.mjs` | D-8's parser: no file, empty, two sections, an unknown gate, a delegation with no quote, a closed fence, an unclosed fence | `standing AC-6 `, `standing AC-8 ` |
 | `plugins/openspec/hooks/test-slots.test.mjs` | D-25's ledger and `test-run`: one whole suite at a time, the train first, the gates cap, a dead pid dropped, a broken ledger, two clones sharing the ledger, no slot outside a conducted run, the exit code and the release on a signal | `capacity AC-22 ` |
@@ -1288,6 +1314,48 @@ modules `request-file.mjs`, `standing-answers.mjs`, `test-slots.mjs` and `tick-g
 `direct` keys of `scripts/test-map.json`, each listing its own test file of the first table, and
 `DIRECT_ENTRIES` of `plugins/openspec/hooks/test-suite.test.mjs` names the four.
 
+The rows of phase 7 (the real-run fixes, D-26 to D-30). No test file is added or moved, so
+`scripts/test-map.json` is not edited: every row's file is already a key's test for the module the
+same commit edits (`guard.mjs` selects `guard.test.mjs`, `roadmap-loop-conductor.test.mjs` and
+`tick-gate.test.mjs`; `roadmap-loop.mjs` selects `roadmap-loop-conductor.test.mjs` and
+`roadmap-loop.test.mjs`; `tick-gate.mjs` selects `tick-gate.test.mjs` and
+`roadmap-loop-conductor.test.mjs`; `docs/openspec-flow.md` selects `guard.test.mjs`), and `roadmap-loop-fixtures.mjs` is edited in the commit that
+edits `guard.mjs`. The pins searched for each fix, by name and by field (CLAUDE.md): the header's
+text and `envelopeOf`'s `header` option (`guard.test.mjs`, `roadmap-loop-conductor.test.mjs`,
+`tick-gate.test.mjs`, `roadmap-loop-fixtures.mjs:240-241`); `record-delegated` and the `delegated`
+hold (`roadmap-loop-conductor.test.mjs`, `tick-gate.test.mjs`, `guard.test.mjs`); a `start` action of
+`helper-next` and the ids `precheck` reads (`roadmap-loop-conductor.test.mjs`); the note's text
+(`tick-gate.test.mjs`, `roadmap-loop-conductor.test.mjs:223`, `guard.test.mjs`); the fetch sentence
+(`change-loop-release-note.test.mjs`, `fresh-base-check 11`). A row is **new** (written first and
+seen failing on the code before its task, unless the row says it pins what passes), **E** (edited, as
+the class rule above) or **K** (kept, read and found to hold).
+
+| File | Test | Decision | Kind |
+|---|---|---|---|
+| `roadmap-loop-conductor.test.mjs` | `conductor locks envelope run: the real first message of a firing, the tag first with no scheduler header, makes a run in roadmap tick, and so do probe 2's form and a header of other words` | D-26 | new: red on `tickRootOf`'s header test (null for `firingOf`) |
+| `roadmap-loop-conductor.test.mjs` | `conductor locks envelope run: a first message whose content is a list of text blocks is read as their joined text, a list with a tool result is not, and the list form never reads a typed command` | D-26 | new: red (the array form gives no event today) |
+| `roadmap-loop-conductor.test.mjs` | `conductor locks envelope run: no run without the line, with another task's tag, another root, the line outside the tag, or the text typed later` | D-26 | E: its assertion `'no scheduler header'` (`runOfTick(root, undefined, { header: 'A normal message' })` is null) goes, since a header is no longer asked for; the first new row asserts that case is a run. Invariant: a first message is a tick only through its tag and root line; layer: `guard.mjs`'s run detection; suite: the conductor tests |
+| `roadmap-loop-conductor.test.mjs` | `conductor locks real firing: in a tick's session opened by the real first message, the stop with a live claim and no wait is refused once, a hand-off of each agent type round 2 recorded is judged for the claimed change, and a stage agent's stop without its file is refused once` | D-26 | new: red (each lock answers `no-run` today, as `proof/run-real-2/hook.jsonl` shows) |
+| `roadmap-loop-conductor.test.mjs` | `conductor locks envelope copies: guard's run detection and tick-gate's rootOfPrompt read the same root from the real firing, probe 2's form and the list form, and both refuse another task's tag` | D-26 | new: red on the real form and the list form for `guard.mjs` |
+| `tick-gate.test.mjs` | the eight tests of the loop `for (const form of ['envelope', 'stored prompt'])`, `tick-gate AC-3 hook (<form>): …` | D-26 | E: the loop gains the form `real firing` (the `FIRING` constant), so each of the eight runs three times; the names gain `(real firing)`. It pins what passes: `rootOfPrompt` already reads the real form, so these cases pass before the task and hold the hook to the payload 28 firings showed |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-19 precheck: an id open refuses (one letter, archive) is blocked cannot-open with the name-invalid reply, its owner line and its declared entry, and its claim released, in one write` | D-27 | new: red (`precheck` answers `check: delivered` today) |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-19 helper-next: a claimed id open refuses ends blocked cannot-open with the name-invalid reply and releases the claim in the same write, whatever its dependency, and the next tick claims the next item` | D-27 | new: red (`helper-next` gives `start` today) |
+| `roadmap-loop-conductor.test.mjs` | `conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run` | D-27 | new: red (the skill's `precheck` item names `reuse`, `branch-taken` and `delivered` only); it lands in the commit that edits `roadmap-loop.mjs` (task 7.3) |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-19 precheck: a branch parked on origin that holds the change's folder is reused, one without it is branch-taken, none asks whether the base delivers it` | D-27 | E: the ids `z`, `y`, `x` become `zz`, `yy`, `xx` (one letter is now `name-invalid` for `precheck`). Invariant unchanged: reuse, branch-taken, check; layer: `precheckCmd`; suite: the conductor tests |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-19 precheck: a local branch that holds the folder is reused, and no origin reads only the local branches` | D-27 | E: the ids `z`, `w` become `zz`, `ww`, as the row above |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-21 helper-next: with this machine holding more open changes than avel the item opens here, with no machine named` | D-27 | E: the roadmap `a`, `b`, `c` becomes `aa`, `bb`, `cc` (the `start` it asserts is for an id `open` accepts). Invariant unchanged: the opening is on this machine with no machine named; layer: `openingOf`; suite: the conductor tests |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-4 helper-next: an unopened line whose dependency is not archived is held after, and one on no line is blocked` | D-27 | E: the roadmap `a`, `b (after: a)` becomes `aa`, `bb (after: aa)`, since D-27's name test comes after the `not-on-roadmap` end and before the `after` hold (`zz` stays: it is on no line). Invariant unchanged: the dependency hold and the end of a line not on the roadmap; layer: `openingOf`; suite: the conductor tests |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-8 tick: a record-delegated action handed once and not carried out is not handed again before a ready item is claimed, the claim clears its mark, and the next tick hands it again` | D-28 | new: red (rule 2 hands it at every tick today) |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-8 tick: with nothing else claimable a record-delegated action not carried out is handed again, and a delegated item is never claimed` | D-28 | new: red on the second half once rule 2 skips a handed hold (rule 4 would claim the delegated item) |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-5 tick-recorded: clears the delegated hold of a change; a tick with a delegated hold and no live claim gives the record-delegated action` | D-28 | K: the printed action has no `handedAt` (it lives in the hold's `params`), and `tick-recorded` deletes the hold, so `T2` still claims `a` |
+| `roadmap-loop-conductor.test.mjs` | `conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more` | D-28 | new: red (the skill's item has no such sentence). The `plugins/openspec/skills/devkit/SKILL.md` key does not list this slow file, so the sentence lands in the commit that edits `roadmap-loop.mjs` (task 7.4), whose key selects it |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-19 helper-next: a change its worktree archived on chore/archive-<id> after its merge, with the main checkout behind origin, is not opened again, and one whose folder is only on the fetched origin is not opened either` | D-29 | new: red (`helper-next` gives `start` today, as `proof/run-4.md` saw) |
+| `roadmap-loop.test.mjs` | `fresh-base-check 20: helper-next fetches the base once per call before it judges its change, and a fetch that fails judges from the local copy` | D-29 | new: red (`helper-next` fetches nothing today); the `gitShim` of `fresh-base-check 12` counts the fetches |
+| `change-loop-release-note.test.mjs` | `fresh-base-check 11: the docs and the skills state the rule of the fetch` | D-29 | K: its sentence already names `helper-next`; the code now does what it says |
+| `tick-gate.test.mjs` | `tick-gate AC-3 hook (<form>): an unset setting is left out of the tick call` | D-30 | E: renamed `tick-gate AC-3 hook (<form>): an unset setting is left out of the tick call, and the note's second line names each default the tick then uses and where to set it`; red first: it asserts the line with all three left out and with only the language left out, and the defaults equal to `normalizeLang(undefined)` and `DEFAULT_LIMIT`. Invariant: the call carries only the settings the hook got; layer: `noteOf`; suite: the hook's tests |
+| `tick-gate.test.mjs` | `tick-gate AC-3 hook (<form>): an item ready, a run done and a run stopping with no live claim let the firing through with the tick's note` | D-30 | K: all three settings are set there, so the note has no second line and still ends `never ask anything.` |
+| `guard.test.mjs` | `conductor docs settings: the conductor paragraph of docs/openspec-flow.md says where the tick's options are read and that a project-scope install sets them in the project's settings env` | D-30 | new: red (the paragraph has no such sentence). In `guard.test.mjs`, which the `docs/openspec-flow.md` key of the map lists (a document key lists no slow test, and `roadmap-loop-conductor.test.mjs` is slow) |
+
 The pin rule for the records (D-16): before a task adds a `- Amended by` or `- Status:` line to an
 ADR, it greps the test files for that ADR's file name and for anchored patterns on its header
 (`^- Amended by`, `^- Status:`, a regex ending in `$`); the rows above are the result at `6f03a57`,
@@ -1625,6 +1693,252 @@ conducted run only.
   helper at a grill or a plan holds none. Decision 13 makes this count the capacity's count of
   changes; no field is added, and a conductor test pins both sides.
 
+### D-26 A real firing's first message: the tag with no header (defect 1, coordination-locks)
+
+Found by task 6.1's second real run (`proof/run-1.md`, "Defect 1"): every `stop`, `agent` and
+`subagent-stop` line of `proof/run-real-2/hook.jsonl` in a tick's session (28 firings, 120 and more
+lines) reads `decision: allow, why: no-run, change: null`, a live claim included, so the tick's stop
+was never refused and no stage agent's hand-off was judged. The cause is `tickRootOf`
+(`plugins/openspec/hooks/guard.mjs:1047-1056`): it returns null unless a line equal to
+`SCHEDULED_HEADER` (`guard.mjs:1037`, `[SCHEDULED TASK - AUTOMATED FIRING OF A CONFIGURED PROMPT]`)
+comes before the tag. Probe 2 saw that header in the first message it read (`proof/p2-result.md`,
+`envelope`); a real firing has none: each of the 28 lines of `proof/run-real-2/prompt-ticks.jsonl`
+starts with `<scheduled-task name="devkit-roadmap-tick-hc-scratch-8136f0e9" file=".../SKILL.md">`,
+then the host's sentence, an empty line and the stored prompt, and the transcript's first `user`
+line starts with the tag too. The prompt hook works because `rootOfPrompt`
+(`plugins/openspec/hooks/tick-gate.mjs:36-45`) never asked for the header.
+
+- **The rule.** `tickRootOf(content)` drops the header test: it takes the first
+  `<scheduled-task name="devkit-roadmap-tick-` of the content, cuts it at the next
+  `</scheduled-task>` (the rest of the content when none), and returns `rootOfTickPrompt` of that
+  slice, unchanged (the tag's name is `tickTaskId` of the root that the line `devkit-roadmap-tick:
+  <root>` names, at the start of a line inside the tag). A header line, when the host writes one, is
+  text before the tag and changes nothing, so probe 2's form is still read. `SCHEDULED_HEADER` leaves
+  `guard.mjs`. What still keeps any other message from being a tick: only the session's first user
+  message is read (`opening` in `transcriptEvents`), a typed slash command is read first and wins, the
+  tag's name must be the root's task id, the root line must be inside the tag, `roadmapRunOf` keeps
+  the root to the session's own `findRoot(cwd)` (D-11), and the run starts only once the tick's
+  `devkit-roadmap:` line follows.
+- **The array form.** The transcript line of a firing's first message was read for its text, not for
+  its JSON shape (`proof/run-1.md` quotes the text only). So `transcriptEvents`
+  (`guard.mjs:1067-1108`) also reads an opening user message whose `message.content` is an array with
+  no `tool_result` block: the `text` of its `type: 'text'` blocks, joined with `\n`, goes to
+  `tickRootOf` (never to `typedOf`: a typed command stays the string form it is today, so the change
+  locks of ADR 0011 read nothing new). An array with a `tool_result` block stays the tool-result
+  event it is today. A later message is never read for the tag, in either form.
+- **Every copy agrees.** `tick-gate.mjs`'s `rootOfPrompt` stays as it is (it already reads the tag
+  with no header) and `guard.mjs` keeps its own copy (it is downloaded alone in `ci` mode, the note of
+  phase 3 under D-15). The fixtures: `plugins/openspec/hooks/roadmap-loop-fixtures.mjs` gains
+  `firingOf(root, { name, body })`, the real form copied from `prompt-ticks.jsonl` (its first 300
+  characters) and `proof/run-1.md` ("Payload form", the rest): `<scheduled-task name="<name>"
+  file="/Users/x/.claude/scheduled-tasks/<name>/SKILL.md">\nThis is an automated run of a scheduled
+  task. The user is not present to answer questions. For implementation details, execute
+  autonomously without asking clarifying questions.\n\n<body></scheduled-task>`, `name` defaulting to
+  `taskIdOf(root)` and `body` to `promptOf(root)`. `SCHEDULED_HEADER` and `envelopeOf` stay in that
+  file as probe 2's form, which the tests keep reading. `plugins/openspec/hooks/tick-gate.test.mjs`
+  gains its own `FIRING` constant with the same text beside its `ENVELOPE`, and its loop of payload
+  forms gains `real firing`. A new conductor test holds `guard.mjs`'s detection and `tick-gate.mjs`'s
+  `rootOfPrompt` to the same root on the real form, probe 2's form and the array form, and to null on
+  another task's tag.
+- **What starts to apply.** With the run read, D-11's stop, hand-off and `subagent-stop` rules apply
+  in a real firing for the first time. A test runs them on a transcript opened by `firingOf`, with a
+  hand-off of each of the ten agent types `hook.jsonl` recorded in round 2 (`codebase-researcher`,
+  `requirements-triage`, `change-planner`, `adr-author`, `plan-readiness-reviewer`, `tdd-implementer`,
+  `pr-verifier`, `commit-and-pr`, `code-quality-reviewer`, `test-coverage-reviewer`) for the claimed
+  change. A type the hand-off rule refuses there is a finding the implementer brings back to the
+  planner, not a rule it changes.
+- **The record.** `ADR 0040` names the header in its context (the bullet on probe 2's envelope) and in
+  decision 2 (the locks detect a tick's session by "the scheduler's header, a `<scheduled-task ...>`
+  tag and ... the line"). Those words are the adr-author's to revise (task 7.1): the decision itself,
+  the first message read for the tag and the root, holds.
+
+### D-27 An item whose id `open` refuses is blocked, its claim released (defect 2, D-7, D-22)
+
+Found by the same run (`proof/run-1.md`, "Defect 2"): with the roadmap ids `a`, `b`, `c` the first
+claim on `a` ended `declared blocked cannot-open` with the reply `name-invalid` (its English text: `a cannot be a change name: use lowercase letters,
+digits and dashes.`), and the claim stayed live, so the next
+three firings were blocked `helpers-full` until `helper-release --change a` was run by hand. The
+queue, the claims and the locks take any `isChangeId` (`guard.mjs:1837`,
+`/^[A-Za-z0-9][\w.-]*$/`); `open` takes only `NAME` (`plugins/openspec/hooks/change-loop.mjs:2246`,
+`/^(?=.{2,48}$)[a-z0-9]+(?:-[a-z0-9]+)*$/`) and not `archive` (`change-loop.mjs:2433`, the
+refusal `name-invalid`). The session's own `reply blocked` writes `declared` and releases nothing.
+
+- **Where it is checked.** The first steps of a drive for a change not open yet: `precheck --change
+  <id>` (D-22, `roadmap-loop.mjs` `precheckCmd`), which the skill's drive runs right after the claim
+  and before any hand-off, and `openingOf` (the `helper-next` part for a change not open, D-13), for a
+  drive that reaches `helper-next` without it. Both test `!NAME.test(id) || id === 'archive'`, the
+  rule `open` uses, with `NAME` imported from `change-loop.mjs`, before anything else: in
+  `precheckCmd` before its branch reads, in `openingOf` right after the `not-on-roadmap` end and
+  before the `after` and `load` holds, so an id `open` refuses never opens whatever its dependencies.
+- **What is written, in one `updateRun` of the item's run file.** The hold `blocked` with `params: {
+  why: 'cannot-open' }`, `declared[id] = { state: 'blocked', why: 'cannot-open', params: { error:
+  <the name-invalid reply> } }` (the board's `blocked-why.cannot-open`, "it could not be opened
+  (<error>)"), the owner's line `ownerWaits[id] = ownerLine('decision', now, { questions: [<the
+  name-invalid reply>] })`, and `claims[id]` deleted. `openingOf`'s end goes through `helperEnd`'s
+  `blocked` row (D-7), which writes the hold, the line and the release; `helperNext` adds the
+  `declared` entry in the same write. `precheck` prints `{ version: 1, change, blocked:
+  'name-invalid', reply }` and exits 0; the skill's drive ends there (the claim is released, nothing
+  else is run): the `precheck` item of the skill's "A tick" part gains that answer. The reply is in the run's language (`--lang`). The `blocked` hold is never ready
+  (D-3's default row), so the next firing goes on to the next item; the owner's answer (rename the
+  line) is the `answered --gate decision` of D-7.
+- The roadmap-conductor delta's new requirement "An item whose id cannot be a change name is
+  blocked at once" states it.
+- **Why not in `isChangeId` or in the tick's claim.** `isChangeId` is the parse of every id the run
+  file, the status line and the locks read (`run-file.mjs:110-233`, `status-line.mjs:149`), and the
+  suite's fixtures use one-letter ids throughout: narrowing it drops entries of existing run files
+  and rewrites hundreds of tests for no gain. The tick's claim is one rule for every item (D-6 rule
+  4); the drive's first step is where the item's opening is decided and where the claim is released
+  today for every other end. The cost is one passing firing for such an item, once.
+
+### D-28 A sweep action the session did not carry out does not starve the queue (defect 3, D-6)
+
+Found by the same run (`proof/run-3.md`, "Defect 3"): a `delegated` hold of `item-b`'s plan approval,
+its delegation written by the proof session and not by the owner, was handed as `record-delegated`
+by the 12:51, 12:56 and 13:01 firings; each tick's session refused it ("the delegation in the
+standing answers was written by an agent session, not by you") and ended, and since D-6 rule 2 comes
+before the claim, no other item was claimed from 12:47 to 13:06 (`item-c` waited).
+
+The smaller design that keeps D-6's order: rule 2 still comes first, but hands each delegated hold
+once until the queue gets a claim. No new field of the run file is parsed: the mark lives in the
+hold's `params`, which `readRun` keeps as an object (`run-file.mjs:163`).
+
+- **Rule 2.** A `delegated` hold with no live claim and no `params.handedAt` → in one `updateRun` of
+  that run's file, `params.handedAt = now`; print the `record-delegated` action as today. A delegated
+  hold with `handedAt` set is passed over by rule 2.
+- **Rule 4.** The claim loop skips every item whose hold is `delegated` (before this decision rule 2
+  returned first, so rule 4 never met one; `holdReady` keeps `delegated` ready for the hook, D-3).
+  The `updateRun` that writes a claim (a change's, or the train's of rule 4a) deletes
+  `params.handedAt` from every `delegated` hold of that run file, so the next tick hands those gates
+  again.
+- **Rule 4b (new, before rule 5).** No claim was given and some run holds a `delegated` hold with no
+  live claim (each one handed already) → hand the first one again (rule 2's write and print). So a
+  queue with nothing else to do retries the gate at each firing, as before this decision.
+- **The skill.** The `record-delegated` item of the "A tick" part (`plugins/openspec/skills/devkit/SKILL.md`)
+  gains one sentence: a delegation the session does not record (it judges the standing answer is not
+  the owner's) is left as it is, with no `record-delegated` and no `tick-recorded` call, and the
+  session runs the tick once more, which goes on to the queue; if that tick hands the same action
+  again, the session ends its turn.
+- The roadmap-conductor delta's requirement "A delegated gate is recorded with the quoted standing
+  answer" gains the rule and its scenario.
+- `tick-recorded` deletes the hold as today, `handedAt` with it. A tick's session that records the
+  gate is unchanged.
+
+The other design weighed, rule 2 moved after rule 4 (claim first, sweep only when nothing is
+claimable), is rejected: it starves the delegated gate itself behind the whole queue, and it moves
+the sweep after the claim, against `ADR 0040` decision 3 ("Before the claim, a tick that is not empty
+sweeps the queue"). The kept design hands the sweep first on its first look and after every claim;
+the adr-author's revision (task 7.1) adds that a sweep action not carried out waits for the next
+claim.
+
+### D-29 `helper-next` judges its change from a freshly fetched base (defect 4, roadmap-coordination)
+
+Found by the same run (`proof/run-4.md`, "Possible defect 4"): after `item-a`'s pull request merged,
+the tick's session wrote the retro and ran `openspec archive` in `item-a`'s worktree on
+`chore/archive-item-a` (the folder moved under `archive/`, not committed), then `helper-next --change
+item-a` answered `start`: it would have opened a delivered change again. The cause, read in
+`helperNext` (`roadmap-loop.mjs`, the function under "`helper-next --change <id> --session <tick
+session>`"): `opening` is decided by `localFacts(start, emptyRun(), env).open`, the active change
+folders of the main checkout and the worktrees (`run-file.mjs:221-249`); the worktree's folder had
+moved under `archive/`, the main checkout had not been brought to `origin/main` (where `item-a`'s
+folder is), and `openingOf` classified the line `ready`. `helper-next` also calls `nextAction` with no
+`fetchBase`, while `docs/openspec-flow.md` already says `tick`, `helper-next` and `next` fetch the
+base (the sentence `fresh-base-check 11` reads).
+
+- **The fetch.** `helperNext` makes one `baseFetches()` record per call and runs `refreshBase(mainRoot(start),
+  defaultBase(mainRoot(start)), { env, memo })` (`change-loop.mjs:1553-1572`, imported) before it
+  judges whether its change is open; the same record goes to `nextAction` as `fetchBase`, so the
+  delivery part's checkers read the same fetched base and the base is fetched at most once per call.
+  A failed fetch judges from the local copy, as the requirement says, and the action carries the
+  failed fetch as `next`'s does.
+- **What counts as open or done.** `opening` is computed only when none of these holds: the id is in
+  `localFacts(...).open`; `knownChange(start, id)` (`change-loop.mjs:2045`, the checkout holding the change
+  as a folder, active or archived, or on `chore/archive-<id>`) is not null; `git ls-tree -d
+  --name-only refs/remotes/origin/<base> openspec/changes/<id>` prints the folder; the id is in
+  `archivedOnDefault(start, ...)` (read after the fetch, so from the fresh `origin/<base>` too).
+  Otherwise the change loop's `nextAction` answers for the change as for any open one (the archive's
+  steps on `chore/archive-<id>`, `unplacedAction`'s blocked end for a folder no checkout here holds,
+  or the archived end), and `helper-next` records its end by D-7's table.
+- **The main checkout is not moved.** A fast-forward of the main checkout is a write to the owner's
+  checkout from a tick (dirty files, a branch other than the base, an editor open on it), which no
+  other step of the conductor makes; reading `refs/remotes/origin/<base>` after the fetch is what the
+  fresh-base rule does elsewhere. The coordinator's either-or leaves the choice to the plan.
+- The roadmap-coordination delta's requirement "The roadmap's decisions are judged from a freshly
+  fetched base" names `helper-next` beside `run`, `next`, `tick` and `wait`, for the opening judgement
+  as well as the delivery part.
+
+### D-30 Where the pack's options are read, and the defaults the note shows (defect 5, D-4)
+
+Found by the same run (`proof/run-1.md`, "The passing firings, the note and the pack settings"): with
+the packs installed at project scope and no option set in the user's config, the first two firings'
+notes carried no `--lang`, `--load-limit` or `--machines`; the tick then used the load limit 80 and
+held `item-a` for load. From the third firing the flags were there, because the proof session had put
+`CLAUDE_PLUGIN_OPTION_LANGUAGE`, `CLAUDE_PLUGIN_OPTION_LOAD_LIMIT` and `CLAUDE_PLUGIN_OPTION_MACHINES`
+in the `env` of the project's `.claude/settings.local.json`. A host fact, not a defect of the pack;
+the decision is documentation and one visible line, no host fix.
+
+- **Where they are read.** The tick's options reach the conductor only through the prompt hook's
+  process environment: `noteOf` (`tick-gate.mjs:50-55`) copies `CLAUDE_PLUGIN_OPTION_LANGUAGE`,
+  `CLAUDE_PLUGIN_OPTION_LOAD_LIMIT` and `CLAUDE_PLUGIN_OPTION_MACHINES` into the tick's call as flags,
+  and the hook's own `localFacts` reads `CLAUDE_PLUGIN_OPTION_LOAD_LIMIT` for its limit
+  (`run-file.mjs:248`). `roadmap-loop.mjs tick` and `helper-next` read only their flags
+  (`settingsOf`, `roadmap-loop.mjs:1088`); with no flag each takes its default: the language
+  `normalizeLang(undefined)`, `pt-BR` (`change-loop.mjs:195`), the load limit `DEFAULT_LIMIT`, 80
+  (`run-file.mjs:36`), no other machine (`[]`).
+- **The note's line.** When one or more of the three is unset or empty in the hook's environment,
+  the note gains a second line, after its first one, naming each one left out with the default the
+  tick then uses and where to set it, in English as the note is: `devkit tick note: defaults used, not
+  in this hook's environment: <list>. With a project-scope install, set them in the env of the
+  project's .claude/settings.json or .claude/settings.local.json (docs/openspec-flow.md, "The
+  conductor").`, `<list>` being, joined with `, `, those of `language pt-BR
+  (CLAUDE_PLUGIN_OPTION_LANGUAGE)`, `load limit 80 (CLAUDE_PLUGIN_OPTION_LOAD_LIMIT)` and `machines
+  none (CLAUDE_PLUGIN_OPTION_MACHINES)` that are left out. With all three set the note is as before.
+  The line names no flag (`--lang`, `--load-limit`, `--machines`), so the call on the first line stays
+  the only place the session reads flags from. The defaults are literal in `tick-gate.mjs` (it imports
+  nothing before the envelope matched, D-4); a test holds them equal to `normalizeLang(undefined)` and
+  `DEFAULT_LIMIT`.
+- **The docs.** `docs/openspec-flow.md`'s paragraph "The conductor" gains two sentences: the tick's
+  options come from the pack's settings as the prompt hook's process gets them
+  (`CLAUDE_PLUGIN_OPTION_LANGUAGE`, `CLAUDE_PLUGIN_OPTION_LOAD_LIMIT`,
+  `CLAUDE_PLUGIN_OPTION_MACHINES`); with a project-scope install the host may pass none, so set them
+  in the `env` of the project's `.claude/settings.json` (or `.claude/settings.local.json`), and a
+  note that used a default says so in its second line.
+- D-4's note bullet and the Assumption on the pack settings (Implementation plan) are read with this
+  decision; the roadmap-conductor delta's new requirement "The tick's note says which pack settings
+  it did not get" states it.
+
+### D-31 The real-run recipe for the re-run of 6.1 to 6.4 (round 3)
+
+Round 2 (`proof/run-1.md` to `proof/run-4.md`) left AC-7, AC-8, AC-14, AC-16, AC-17 and the typed
+command's own parts unproven for reasons of the recipe, not of the code:
+
+- The scratch project's `openspec/config.yaml` said `schema: devkit-lite`, so the tick chose the short
+  script for `item-a` and `item-c`, which has no plan approval: AC-7 and AC-8 need items on the full
+  script (`schema: devkit`).
+- The delegation line of `openspec/standing-answers.md` was written by the proof session, and the
+  tick's session rightly refused to record it (`proof/run-3.md`): AC-8 needs a delegation line the
+  owner writes on his own typed turn.
+- The ids `a`, `b`, `c` are refused by `open` (D-27): the ids are `item-a`, `item-b` (after `item-a`)
+  and `item-c`, which `NAME` accepts.
+- `stop_session` stopped only the session's turn and the running stage agent returned and woke it
+  (`proof/run-2.md`, "A real mid-stage stop"): ending a drive mid-stage needs the stage agent's
+  process or the session's process killed.
+- The loop was started by a script call: the typed `/devkit roadmap 1` (twice), the typed session's
+  watch and the `@run` line need the owner's typed command.
+
+`proof/real-run-recipe.md` is rewritten for round 3 with each of these, in this revision (task 7.7
+brings its pack versions to the branch as built after phase 7): the scratch config
+on `schema: devkit` checked before the first firing; the roadmap `item-a`, `item-b (after: item-a)`,
+`item-c`, with `item-a` and `item-c` sharing `README.md`; the owner types `/devkit roadmap 1` twice
+and answers `item-a`'s plan approval in the typed session (AC-7); the owner writes the delegation line
+of the plan approval for `item-c` himself, committed on his typed turn, before `item-c` reaches it
+(AC-8, AC-16, AC-17), and a grill question delegated to a request file (AC-14); the first firings
+run with no `CLAUDE_PLUGIN_OPTION_*` in the project's `env`, to see D-30's line, which are then put
+there; the mid-stage end of `item-b` kills the stage agent's process or the tick session's process
+(`kill <pid>`, the pid read from `ps`), never `stop_session` alone; and the stop line of D-26 is
+looked for in `hook.jsonl` (a `stop` line with `decision: block` in a tick's session). Tasks 6.1 to
+6.4 keep their text; they run on this recipe after phase 7, their ids `a`, `b`, `c` read as
+`item-a`, `item-b`, `item-c`.
+
 ### Alternatives considered
 
 | Option | Why not |
@@ -1646,6 +1960,13 @@ conducted run only.
 | One scheduled task per roadmap's run | The request names one scheduled task of the project (coordinator's decision of 2026-11-28); one task whose hook passes when any run is ready costs no more firings than one run |
 | The map form: `scripts/test-map.json` links `openspec/roadmap.md` and `openspec/config.yaml` to the live documents' tests so `--own-files` selects them | Collides with `test-map-hub-links`' rule that a document key lists no slow test (`test-suite.test.mjs:1092`, that change's owner answer 1): every reader is in a slow file; moving 13 tests out of 8 files was the only way round it (coordinator's decision of 2026-11-28) |
 | A `bash` guard refusing a test command not run through `test-run` | A project's test command cannot be matched reliably in a shell line (prefixes, pipes, scripts); the wrapper, the brief and the runner's ceiling instead |
+| Keep the header and add the real firing's form as a second accepted header (D-26) | The header carries nothing the tag lacks: the tag's name is the root's task id and the root line is inside it; a second literal is one more host string to chase at the next host change |
+| Narrow `isChangeId` to `open`'s rule (D-27) | It is the parse of every id the run file, the status line and the locks read; existing run files and the suite's one-letter fixtures would lose their entries, for a check one verb needs |
+| The tick refuses to claim an id `open` refuses (D-27) | One more rule in the claim, and every tick fixture of the suite claims a one-letter id; `precheck` and `openingOf` are the drive's first steps and already release a claim with every other end |
+| The sweep moved after the claim (D-28) | Starves the delegated gate behind the whole queue, and moves the sweep after the claim against `ADR 0040` decision 3 |
+| A count of refusals per delegated hold, ending it `blocked` after N (D-28) | The tick cannot tell a refusal from a session that died; a mark cleared by the next claim needs no count and no new end |
+| Fast-forward the main checkout before `helper-next` judges (D-29) | A tick would write the owner's checkout (dirty files, another branch checked out); reading the fetched `origin/<base>` decides the same with no write |
+| A host fix or a pack-side copy of the options (D-30) | The options are the host's to pass; the pack reads them where the host puts them, says when it used a default, and the docs say where to set them |
 
 ## Risks / Trade-offs
 
@@ -1699,6 +2020,17 @@ conducted run only.
 - [The task fires in a project whose clone moved] → the hook compares the envelope's root with the
   payload's root and passes when they differ; the tick reply then says no run is under way.
 
+- [The locks start judging real firings (D-26), and a hand-off a tick's drive needs is refused] →
+  a test runs D-11's rules on the real first message with each agent type round 2 recorded; a type
+  refused there goes back to the planner before phase 7's gate, and the re-run of 6.1 reads every
+  `agent` line of `hook.jsonl` for a refusal.
+- [A delegated gate the tick's session never records keeps a firing passing every five minutes
+  (D-28)] → each such firing first claims any ready item; with nothing else to do the cost is the
+  same as before phase 7, the hold shows on `/devkit status`, and the session's refusal reason is in
+  the task run's summary.
+- [An id of the roadmap `open` refuses (D-27)] → one passing firing, then the `blocked` hold and the
+  owner's line naming the `name-invalid` reply; the queue goes on at the next firing.
+
 ## Migration Plan
 
 - A run file from before the change keeps working: its removed fields are not read (D-2), its stop
@@ -1715,11 +2047,15 @@ conducted run only.
 
 Order: the proof (phase 1, probe 2 still owed); the data and the verbs (phase 2); the hook, the locks
 and the blocked tick's headless run (phase 3); the tick's drive and the texts (phase 4); the removal
-(phase 5); the real run, with the scheduled firing's measurement, and the checks (phase 6).
+(phase 5); the real run, with the scheduled firing's measurement, and the checks (phase 6); the
+real-run fixes (phase 7, D-26 to D-31), built test first after round 2 of 6.1 to 6.4, which then run
+again on the rewritten recipe.
 
 **Per surface.**
 - `plugins/openspec/hooks`: D-2 to D-8, D-10 to D-14, D-25 (`test-slots.mjs`, `test-run`, the
-  `openspec/`-only pull request in `deliver-check.mjs`, `conductedOf` in `guard.mjs`).
+  `openspec/`-only pull request in `deliver-check.mjs`, `conductedOf` in `guard.mjs`); phase 7:
+  `guard.mjs` (D-26), `roadmap-loop.mjs` (D-27 to D-29), `tick-gate.mjs` (D-30),
+  `roadmap-loop-fixtures.mjs` (D-26).
 - `plugins/openspec/.claude-plugin/plugin.json`: the two settings of D-25.
 - `scripts/test-suite.mjs`: D-25's ceiling.
 - `plugins/openspec/skills`: D-9's skill text (the tick's drive of D-7), the removed
@@ -1747,13 +2083,23 @@ and the blocked tick's headless run (phase 3); the tick's drive and the texts (p
   `openspec/config.yaml`, `openspec/schemas/{devkit,devkit-lite}/schema.yaml`,
   `scripts/test-map.json`, `docs/openspec-flow.md`, `docs/coordination-design.md`, `docs/roles.md`,
   `docs/catalog.md`, the ADRs of D-16.
+- Modify in phase 7: `plugins/openspec/hooks/guard.mjs` (`tickRootOf`, `transcriptEvents`,
+  `SCHEDULED_HEADER` removed), `plugins/openspec/hooks/roadmap-loop.mjs` (`precheckCmd`,
+  `openingOf`, `helperNext`, `tickCmd`), `plugins/openspec/hooks/tick-gate.mjs` (`noteOf`),
+  `plugins/openspec/hooks/roadmap-loop-fixtures.mjs` (`firingOf`),
+  `plugins/openspec/skills/devkit/SKILL.md` (the `record-delegated` and `precheck` items of "A
+  tick"), `docs/openspec-flow.md` ("The conductor"), `docs/adr/0040-helper-conductor.md` (the
+  adr-author's revision), the tests of D-15's phase 7 rows, and under this change's folder
+  `proof/real-run-recipe.md` and `proof/decision.md`. No file is created or deleted.
 - Delete: `plugins/openspec/skills/devkit-session/SKILL.md`.
 
-**Estimate.** Optimistic 63 h · likely 96 h (the sum of the table below) · pessimistic 145 h (task
+**Estimate.** Optimistic 70 h · likely 107.5 h (the sum of the table below, phase 7's 11.5 h
+included) · pessimistic 160 h (task
 6.1's stop-and-revise case of D-1 found in phase 6 with phases 4 and 5 built: a revision round of the
 plan, D-4's hook moved off `UserPromptSubmit` and the note's carrier, the `devkit` skill's "A tick"
 part where it names the note, and phase 6 run again; or another host behaviour found only in phase
-6).
+6; phase 7 adds its own pessimistic case, a hand-off the locks refuse once they read real firings,
+which sends D-11's hand-off rule back to the planner).
 
 | Component | Hours | Type | Risk |
 |---|---|---|---|
@@ -1783,6 +2129,12 @@ part where it names the note, and phase 6 run again; or another host behaviour f
 | Machine split by the pushed branch (D-13) | 2 | Integration | MEDIUM |
 | Test capacity: settings, `capacity`, `test-slots.mjs`, `test-run` with the train's hold of the gates, the runner's ceiling, the brief's sentence (D-25) | 6 | Core | MEDIUM |
 | Phase 6 real run, with the scheduled firing moved from task 3.6 (the blocked firings' cost, the note in a task's session, the payload's form and its regex case dropped, two runs at once, cron, notification tool, model, approval pauses), and the whole suite | 8.5 | Integration | HIGH |
+| Phase 7: a real firing's first message read by the locks, the list form, the fixtures, the copies test, the locks on a real firing (D-26) | 3 | Core | MEDIUM |
+| Phase 7: an id `open` refuses, at `precheck` and `openingOf`, and the edited ids (D-27) | 1.5 | Core | LOW |
+| Phase 7: the sweep handed once until a claim, rule 4b, the skill's sentence (D-28) | 2 | Core | MEDIUM |
+| Phase 7: `helper-next`'s fetch and its open or done judgement (D-29) | 2 | Core | MEDIUM |
+| Phase 7: the note's defaults line and the docs (D-30) | 1 | Documentation | LOW |
+| Phase 7: the recipe for round 3, `decision.md`'s regex line, the gate (D-31, D-4) | 2 | Testing | LOW |
 
 **Risks** (probability × impact, mitigation):
 - Host behaviour differs from the plan (MEDIUM × HIGH): probe 2 settled the prompt form and the
@@ -1827,6 +2179,16 @@ part where it names the note, and phase 6 run again; or another host behaviour f
 - Loading `run-file.mjs`'s import graph in the hook is slow (LOW × LOW): it loads only for the
   envelope, once per five minutes; the hook's test records the envelope run's time under the
   10-second timeout.
+- Once the locks read real firings (D-26), a hand-off a tick's drive needs is refused (MEDIUM ×
+  HIGH: the drive stops at that stage): the phase 7 test runs each agent type round 2 recorded through
+  the hand-off rule on the real first message before the gate; a refused type goes back to the planner,
+  and the re-run of 6.1 reads every `agent` line of `hook.jsonl`.
+- A delegated gate the session never records keeps a firing passing every five minutes once nothing
+  else is claimable (LOW × LOW: one model call per firing, as before phase 7): every such firing
+  first claims a ready item (D-28), and the hold shows on `/devkit status`.
+- The real first message's JSON shape differs from both forms D-26 reads (LOW × HIGH: the locks stay
+  off in a real firing): the re-run of 6.1 looks for a `stop` line with `decision: block` in a
+  tick's session and copies one transcript line; none found is a finding sent back before 6.2.
 
 **Assumptions** (each the place the plan breaks if reality differs):
 - The scheduled-tasks tool's names are `mcp__scheduled-tasks__{create,list}_scheduled_task`, and
@@ -1840,10 +2202,13 @@ part where it names the note, and phase 6 run again; or another host behaviour f
   uses (`proof/p1-hooks.md`, host fact 2 and `permission_mode`); task 6.1 records it.
 - The host starts a firing of the task while an earlier run's session still waits on a notice (a
   run reads `succeeded` then, `proof/p2-result.md`; task 6.1 records it).
-- A `UserPromptSubmit` hook's `additionalContext` reaches a task's session, and a hook's process
-  gets every pack setting as `CLAUDE_PLUGIN_OPTION_<KEY>`, as it gets `load_limit` (task 3.6 saw the
-  note reach a headless session; the note in a task's session and the pack settings, since 3.6's
-  scratch hook is no plugin hook, are first seen in task 6.1's run on the installed packs).
+- A `UserPromptSubmit` hook's `additionalContext` reaches a task's session (task 3.6 headless; task
+  6.1's real run, `proof/p5-empty-tick.md` "Scheduled firing": it did). A hook's process gets the
+  pack settings as `CLAUDE_PLUGIN_OPTION_<KEY>` only when the host passes them: with a project-scope
+  install and no user config it passed none (`proof/run-1.md`), so D-30's note line and the docs
+  cover it, and the settings put in the project's `env` reached the hook.
+- The first user message of a real firing starts with the `<scheduled-task>` tag and holds no
+  header line (`proof/run-real-2/prompt-ticks.jsonl`, 28 firings); D-26 reads it with or without one.
 - `updateRun`'s lock serializes writers of one run file across processes of one clone
   (`roadmap-loop.mjs:541`, the lock `runLockPath(file)`: `roadmap-run.lock` beside the default's file,
   `roadmap-run-<name>.lock` beside a named one; requirements triage item 3); no conductor write spans
@@ -1878,12 +2243,18 @@ part where it names the note, and phase 6 run again; or another host behaviour f
 - Probe 2's result, `proof/p2-result.md` (task 1.3), run by the coordinator's session on the owner's
   Mac.
 - ADR 0034 and ADR 0035 (`release.md`, the merge numbering); ADR 0036 (the gates).
+- Round 2 of the real run, `origin/helper-conductor-mac-proof-2`, merged into the branch at
+  `cb274771`: the findings of D-26 to D-31.
+- The adr-author's revision of `ADR 0040` for D-26 and D-28 (task 7.1), before the plan's
+  re-approval is recorded.
 
 ## Open Questions
 
-- Whether a scheduled firing's hook payload holds the scheduler's tag or only the stored prompt:
-  task 6.1 logs it and drops the unseen form from the regex with its test; until then the regex keeps
-  both (D-4).
+- Settled by task 6.1's round 2: a scheduled firing's hook payload holds the tag (the envelope, with
+  no header); D-4 keeps both forms (decided, D-4) and D-26 reads the tag with no header.
+- Whether the transcript line of a firing's first message stores its content as a string or as a
+  list of text blocks: not captured in round 2; D-26 reads both, and the re-run of 6.1 copies one
+  line of a tick's transcript into `proof/run-1.md`.
 - The cron interval is `*/5` unless task 6.1 shows the host needs another; that would revise AC-15.
 - A blocked firing's cost and the note's arrival: measured headless in task 3.6 (no stop case held);
   on a scheduled firing they are measured in task 6.1, after phases 4 and 5, and either failing there

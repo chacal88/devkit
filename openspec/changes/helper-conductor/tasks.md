@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=11 commit=faf4bfe6eeb7a776a7f04f768ac19429082058ad -->
+<!-- devkit-stage tasks result=passed attempt=12 commit=cb27477100c0a3c5054da1404309153220775a73 -->
 # Tasks
 
 Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · Base: `origin/main` at
@@ -17,7 +17,7 @@ line or moves a CI pin line: the delivery writes them at the merge (`release.md`
 or fixture cites the record (they are outside the citation rewrite).
 
 Work only in this change's worktree, on its branch. Every name, text, field, rule and test is in
-`design.md` (D-1 to D-25); the implementer copies them and makes no design choice. Test first in
+`design.md` (D-1 to D-31); the implementer copies them and makes no design choice. Test first in
 every task that adds a test: write it, see it fail on the code before the task, then make it pass.
 Before a test is changed, its commit names its invariant, the layer that owns it and the suite it
 lives in (CLAUDE.md); D-15's table gives the class of each pinned test. A task that adds, moves or
@@ -615,6 +615,15 @@ the same commit edit this file's header (its base line) and any task the merge s
 
 ## 6. The real run and the checks (phase 6)
 
+Round 2 of 6.1 to 6.4 ran on the owner's Mac (`proof/run-1.md` to `proof/run-4.md`) and found the
+defects phase 7 fixes (design D-26 to D-31). Tasks 6.1 to 6.4 keep their text and run again after
+phase 7's gate (7.9), on the recipe `proof/real-run-recipe.md` as D-31 rewrote it: the ids `a`, `b`,
+`c` below read as `item-a`, `item-b`, `item-c` (ids `open` accepts, D-27), the items run on the full
+script (`schema: devkit`), the owner types the command and writes the delegation line, a mid-stage
+end kills the stage agent's or the session's process, and 6.1's regex part is the record of task 7.7
+(both forms stay, D-4). Tasks 6.6 and 6.7 stay ticked for round 2 and run again in 7.8; 6.8 runs after
+the re-run.
+
 - [ ] 6.1 Conductor (the coordinator's session on the owner's Mac, where scheduled tasks run): the
   real run, in a scratch project with a roadmap of three small items (`a`, `b` after `a`, `c`), on the
   installed packs built from this branch: type `/devkit roadmap 1` twice (one task, AC-2), see a
@@ -694,6 +703,80 @@ the same commit edit this file's header (its base line) and any task the merge s
   `0 fail`.
 - [ ] 6.8 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; every AC
   from AC-1 to AC-22 has its proof file or test named in `evidence.md` by the verifier.
+
+## 7. The real-run fixes (phase 7)
+
+Round 2 of tasks 6.1 to 6.4 on the owner's Mac (`proof/run-1.md` to `proof/run-4.md`, the raw data
+in `proof/run-real-2/`, merged at `cb274771`) found five defects and one fault of the recipe; design
+D-26 to D-31 decide them. Phase 7 starts once the re-approval of this revision is recorded (the
+coordinator records it, given in advance under the owner's delegation), and its gate (7.9) passes
+before 6.1 to 6.4 run again. Every task is test first: write the D-15 rows of its decision ("The rows
+of phase 7"), see each new one fail on the code before the task (a row that says it pins what passes
+is seen passing instead), then make them pass; each edited test's commit names its invariant, its
+layer and its suite. No test file is added or moved, so `scripts/test-map.json` is not edited (D-15).
+Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
+
+- [ ] 7.1 The record (D-26, D-28): hand `ADR 0040` to the adr-author with D-26 and D-28: its context
+  bullet on probe 2's envelope gains the real firing's form (the tag first, no header), decision 2's
+  detection reads "a `<scheduled-task name="devkit-roadmap-tick-...">` tag, with or without the
+  scheduler's header before it, and inside it the line `devkit-roadmap-tick: <root>`", and decision
+  3's sweep gains that a sweep action the tick's session did not carry out waits for the run's next
+  claim. The decisions themselves stay. Files: `docs/adr/0040-helper-conductor.md`. Check: the
+  adr-reviewer agent passes the record, and `python3 scripts/check.py` exits 0.
+- [ ] 7.2 A real firing's first message (D-26): the five D-26 rows first (four new tests in
+  `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`, the edited `conductor locks envelope
+  run: no run without the line …`, the `real firing` form of the loop in
+  `plugins/openspec/hooks/tick-gate.test.mjs` with its `FIRING` constant), with `firingOf` in
+  `plugins/openspec/hooks/roadmap-loop-fixtures.mjs`; then `tickRootOf` with no header test and the
+  list form in `transcriptEvents` (`plugins/openspec/hooks/guard.mjs`), `SCHEDULED_HEADER` removed
+  from `guard.mjs`. Check: `node scripts/test-suite.mjs --test-name-pattern="^(conductor locks|tick-gate AC-3 hook)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/tick-gate.test.mjs`
+  passes, and `grep -c SCHEDULED_HEADER plugins/openspec/hooks/guard.mjs` prints `0`. A hand-off the
+  `conductor locks real firing` test finds refused is brought back to the planner, not fixed here.
+- [ ] 7.3 An id `open` refuses (D-27): the D-27 rows first (the two new `conductor AC-19` tests, the
+  new `conductor skill tick: a precheck that answers name-invalid …`, and the edited ids of the two
+  `conductor AC-19 precheck` tests, `conductor AC-21 helper-next: … the item opens here …` and
+  `conductor AC-4 helper-next: …`); then `precheckCmd` and `openingOf` with `open`'s rule, the one
+  write of the hold, the `declared` entry, the owner line and the release (`helperNext`), in
+  `plugins/openspec/hooks/roadmap-loop.mjs`, and the `precheck` item of "A tick" in
+  `plugins/openspec/skills/devkit/SKILL.md`. Check: `node scripts/test-suite.mjs --test-name-pattern="^conductor (AC-19|AC-21|AC-4|skill tick)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
+  passes.
+- [ ] 7.4 The sweep that starves no queue (D-28): the D-28 rows first (the two new `conductor AC-8
+  tick` tests and the new `conductor skill tick: a record-delegated action the session does not
+  record …`; `conductor AC-5 tick-recorded …` read and kept); then rule 2's `handedAt`, rule 4's skip
+  of a delegated item and its clearing of the marks, and rule 4b in `tickCmd`
+  (`plugins/openspec/hooks/roadmap-loop.mjs`), and the `record-delegated` item's sentence in
+  `plugins/openspec/skills/devkit/SKILL.md`. Check: `node scripts/test-suite.mjs --test-name-pattern="^(conductor (AC-8|AC-5|skill tick)|tick-gate AC-3 rule 5 delegated)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/tick-gate.test.mjs`
+  passes.
+- [ ] 7.5 `helper-next` from a freshly fetched base (D-29): the D-29 rows first (the new `conductor
+  AC-19 helper-next: a change its worktree archived …` and `fresh-base-check 20` in
+  `plugins/openspec/hooks/roadmap-loop.test.mjs`; `fresh-base-check 11` read and kept); then the
+  fetch, the record passed to `nextAction` and the open or done judgement in `helperNext`
+  (`plugins/openspec/hooks/roadmap-loop.mjs`, `refreshBase` and `knownChange` imported from
+  `change-loop.mjs`). Check: `node scripts/test-suite.mjs --test-name-pattern="^(conductor AC-19|fresh-base-check)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/change-loop-release-note.test.mjs`
+  passes.
+- [ ] 7.6 The pack's options and their defaults (D-30): the D-30 rows first (the edited `tick-gate
+  AC-3 hook (<form>): an unset setting is left out of the tick call …` and the new `conductor docs
+  settings: …` in `plugins/openspec/hooks/guard.test.mjs`); then the note's second line in `noteOf`
+  (`plugins/openspec/hooks/tick-gate.mjs`) and the two sentences of "The conductor" in
+  `docs/openspec-flow.md`. Check: `node scripts/test-suite.mjs --test-name-pattern="^(tick-gate AC-3 hook|conductor docs settings)" plugins/openspec/hooks/tick-gate.test.mjs plugins/openspec/hooks/guard.test.mjs`
+  passes.
+- [ ] 7.7 Conductor: D-4's regex commit and the recipe (D-4, D-31): append to `proof/decision.md` a
+  section "Payload form (task 6.1, round 2)" saying the envelope was seen on all 28 firings, the bare
+  form never, and that both forms stay as D-4 decides (no regex commit; this is 6.1's regex part);
+  bring `proof/real-run-recipe.md` (rewritten for round 3 in this revision, D-31) to the pack
+  versions of the branch as built after 7.6; and put the Portuguese quotes round 2 copied into
+  `proof/run-1.md` (line 94) and `proof/run-real-2/item-c-request-1-decision.md` (lines 6, 10, 13,
+  14) in backticks, their words unchanged, since `scripts/check.py` reads a backticked string as a
+  quotation (it refuses those five lines at `cb274771`). Files: `proof/decision.md`,
+  `proof/real-run-recipe.md`, `proof/run-1.md`, `proof/run-real-2/item-c-request-1-decision.md`.
+  Check: `grep -n "Payload form (task 6.1, round 2)" openspec/changes/helper-conductor/proof/decision.md`
+  prints one line, and `python3 scripts/check.py` exits 0.
+- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.6's last commit, alone on the
+  machine: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
+  `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, then `node scripts/test-suite.mjs` as a
+  background command with `uptime`; `proof/checks-6.6.txt` and `proof/suite-6.7.txt` replaced with
+  the new runs. Check: each check exits 0, and the `suite:` line ends `0 fail`.
+- [ ] 7.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
 
 ## Workflow follow-up
 

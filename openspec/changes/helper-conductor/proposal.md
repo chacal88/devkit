@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=7 commit=89bb20fdc880e5915c6db24747431fb23566ae30 -->
+<!-- devkit-stage proposal result=passed attempt=8 commit=cb27477100c0a3c5054da1404309153220775a73 -->
 # Proposal
 
 Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
@@ -73,6 +73,14 @@ answer.
   `session-wait`, `check`, the `session-start` action, `--change-sessions`, `--cron`, the
   `devkit-session` skill and its entry guard, the session cron and the session-model switches.
   `placed` and `checkout` stay (ADR 0020).
+- **The real-run fixes** (phase 7, `design.md` D-26 to D-31, after round 2 of task 6.1 on the
+  owner's Mac): the locks read a real firing's first message, which starts with the
+  `<scheduled-task>` tag and has no scheduler's header; an item whose id `open` refuses ends blocked
+  with its claim released in the same write; a sweep's gate the tick's session did not record waits
+  for the run's next claim instead of starving the queue; `helper-next` judges its change from a
+  freshly fetched base and every checkout, so a change archived in its worktree is not opened again;
+  the tick's note names each pack option the hook did not get and the default used, and the docs say
+  where a project-scope install sets them. Tasks 6.1 to 6.4 run again after it.
 
 Unchanged: the CompozyOS verbs and `.compozy/` (decision 11); a lone `/devkit change`. Non-goals:
 capping a lone change's tests; parsing `<name>` and `round <k>` (`multi-roadmaps`); work on another
@@ -148,5 +156,5 @@ passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
   Workflow. Settled headless by task 3.6: a blocked tick costs no model call and the note reaches
   the session. Open decisions inherited: on a real scheduled firing, the cost of a blocked firing,
   the note's arrival, the hook's payload form, the cron and the notification tool, settled by task
-  6.1 after phases 4 and 5; its stop-and-revise case can still send the plan back (the residual risk
+  6.1 after phases 4 and 5 (round 2 settled the payload form: the envelope, both forms kept, D-4); its stop-and-revise case can still send the plan back (the residual risk
   `design.md` D-1 accepts).

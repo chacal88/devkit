@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=4 commit=89bb20fdc880e5915c6db24747431fb23566ae30 -->
+<!-- devkit-stage specs result=passed attempt=5 commit=cb27477100c0a3c5054da1404309153220775a73 -->
 # Spec Delta
 
 ## MODIFIED Requirements
@@ -62,7 +62,7 @@ names another change SHALL be read as if it were absent. Nothing else SHALL be r
 - **THEN** the prompt is no typed command
 
 #### Scenario: The tick's prompt
-- **WHEN** the scheduled task of a roadmap run fires, its first message holding the scheduler's header and the `<scheduled-task>` tag around the line `devkit-roadmap-tick: <root>`
+- **WHEN** the scheduled task of a roadmap run fires, its first message holding the `<scheduled-task>` tag around the line `devkit-roadmap-tick: <root>`, with or without the scheduler's header before the tag
 - **THEN** the session is in no run of a change, and is in the roadmap run once the tick's `devkit-roadmap:` line follows
 
 #### Scenario: An end naming another change
@@ -189,9 +189,11 @@ nothing SHALL be written.
 A session SHALL be in a roadmap run when the newest slash command typed in it, a typed `/devkit
 status` aside, is `/devkit roadmap` (bare or plugin-scoped, with any argument, `tick` included) and a
 line `devkit-roadmap: [<name> ][round <k> ]<number>` or `devkit-roadmap: [<name> ]stop` printed by the
-roadmap loop follows it, naming the run's roadmap (none: the default) and round. A first message that the run's scheduled task started (the scheduler's header, then a
+roadmap loop follows it, naming the run's roadmap (none: the default) and round. A first message that the run's scheduled task started (a
 `<scheduled-task>` tag of the run's task holding the line `devkit-roadmap-tick: <root>` for the
-session's own project) SHALL count as a typed `/devkit roadmap tick`. A typed `/devkit
+session's own project, with or without the scheduler's header line before the tag) SHALL count as a
+typed `/devkit roadmap tick`; a first message whose content is a list of text blocks SHALL be read
+for the tag as their joined text, and never as a typed command. A typed `/devkit
 status` SHALL neither start nor end a roadmap run. The run of `/devkit change` SHALL be read as before.
 
 #### Scenario: No roadmap run
@@ -212,6 +214,14 @@ status` SHALL neither start nor end a roadmap run. The run of `/devkit change` S
 
 #### Scenario: A tick's session
 - **WHEN** the session's first message is the scheduler's firing of the run's task, its tag holding `devkit-roadmap-tick: <root>` for this project, and a `devkit-roadmap: 2` line follows it
+- **THEN** the session is in the roadmap run
+
+#### Scenario: A real firing's first message
+- **WHEN** the session's first message starts with the `<scheduled-task>` tag of the run's task for this project, with no scheduler's header line, and a `devkit-roadmap: 1` line follows it
+- **THEN** the session is in the roadmap run, and its stop, hand-off and stage agents' stops are judged by the roadmap locks
+
+#### Scenario: A first message as a list of text blocks
+- **WHEN** the session's first message is a list of text blocks whose joined text is the scheduler's firing of the run's task for this project, and a `devkit-roadmap: 1` line follows it
 - **THEN** the session is in the roadmap run
 
 #### Scenario: A tick's session on a named roadmap's run
