@@ -360,7 +360,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   `plugins/openspec/hooks/test-suite.test.mjs`; `git grep -n "about 7 minutes for a change on" -- CLAUDE.md CONTRIBUTING.md docs/openspec-flow.md`
   prints one line per file, and `git grep -n "about 17 minutes" -- CLAUDE.md CONTRIBUTING.md docs/openspec-flow.md`
   one line per file; `python3 scripts/check.py` passes (AC-3, AC-7).
-- [ ] 3.12 Conductor: the selections after and the exit checks (D-8, D-10, D-13, D-15). Commit
+- [x] 3.12 Conductor: the selections after and the exit checks (D-8, D-10, D-13, D-15). Commit
   `openspec/changes/fast-suite/proof/after-selection.txt` in the form of `before-selection.txt`, plus
   one section per hub of D-8 for the direct tier (`selectTests` with `tier: 'direct'` for a branch
   whose only own file is that hub). The file opens with the six hub counts out of the suite's
