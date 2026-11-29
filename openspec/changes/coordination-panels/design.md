@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=4 commit=ac4169806f0ce0d8ce424083dbb8c8e689377f70 -->
+<!-- devkit-stage design result=passed attempt=5 commit=bbaadbbd0fdaa15da156c69149e6efe7c2cfc5aa -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -30,7 +30,10 @@ several-boards rule decides every count that spans roadmaps. Task 1.1 keeps its 
   `stateEntries`, `:2120`) prints `{ version: 1, changes: [{ change, state, reason: { code, text },
   stage, stageTitle, phase, stageIcon, stateIcon, title, script, root, branch, stages? }] }`. Measured at
   the plan base: `state --change coordination-panels` 3.2 s; the listing `state --offline` 15.9 s
-  (40 entries); `status` 12.7 s; `flow-check.mjs coordination-panels --json` 1.5 s. A change whose
+  (40 entries; 15.8 s and about 150 CPU-seconds at load 9 on the merged tree, about 20 worktrees);
+  `status` 12.95 s on the merged tree (the default board only); `flow-check.mjs coordination-panels --json`
+  1.5 s. `status --board` on the six roadmaps took 80.82 s in its first form and 6.36 s (load 2.6) and
+  6.6 s (load 9) after D-18 (`proof/board-timing.txt`). A change whose
   worktree branch is not its id (`compozy-driver-gaps` on `compozy-driver-gaps-mac-proof`) has
   `stage: null` and no `stages`.
 - **The stage results.** `flow-check.mjs <id> --json --lang <l>` prints `{ version: 1, change, schema,
@@ -206,24 +209,34 @@ run is `$.process.run(argv, { cwd: root, env: { DEVKIT_HOST: 'app' }, timeoutMs 
 
 | Read | argv after `node <dir>/` | When | Time limit | Measured |
 |---|---|---|---|---|
-| board | `roadmap-loop.mjs status --board --lang <l>` | every read | 120 s | 12.7 s for `status` |
-| states | `change-loop.mjs state --offline --lang <l>` | every read | 120 s | 15.9 s |
-| one change's state | `change-loop.mjs state --change <id> --lang <l>` | a change panel is shown, or the session is on a change's branch | 30 s | 3.2 s |
-| stage results | `flow-check.mjs <id> --json --lang <l>`, cwd the state's `root` of `<id>` | the same | 30 s | 1.5 s |
+| board | `roadmap-loop.mjs status --board --lang <l>` | every read | 120 s | 6.36 s (D-18) |
+| states | `change-loop.mjs state --change <id> --lang <l>`, once per id | every read, after the board lands: each id of every board's `groups.inProgress` whose `machine` is null, each id once across boards, plus the change the change panel shows or the session's change; at most 4 at a time | 30 s each | 3.2 s each |
+| stage results | `flow-check.mjs <id> --json --lang <l>`, cwd the state's `root` of `<id>` | a change panel is shown, or the session is on a change's branch | 30 s | 1.5 s |
 | the session's branch | `git -C <root> rev-parse --abbrev-ref HEAD` | when the pane opens | 10 s | n/a |
 
-The board and the listing run at once, then the two reads of one change at once (a read takes about
-the listing's time). The listing is `--offline` so that a 5-minute poll calls GitHub only through the
-board's own reads; the shown change's online state replaces its listing entry, so the change panel, its
-roadmap line and the band agree. The files read: `<root of id>/openspec/changes/<id>/tasks.md` and
+The pane does not run the listing (`state` with no `--change`, 15.8 s and about 150 CPU-seconds here): it
+reads every worktree of the clone, and the panels draw a state only for the in-progress lines and the shown
+change. The board runs first (its `groups.inProgress` names the ids), then the per-change state reads and,
+when a change is shown, its `flow-check`, all at once under one cap of 4 processes; the shown change's id,
+when it is also in progress, is read once. A line open on another machine (`machine` not null) has no
+state on this clone and gets no read. The state reads are online (no `--offline`): offline, GitHub reads as
+not answering for the whole read, so a change in delivery whose block only GitHub tells (its merge setup,
+`change-loop.mjs:1482-1483`; the `change-state` spec, "The state is read without GitHub on request")
+reads as a wait on GitHub, which would show "Claude acts" where the owner acts; online keeps `blocked` and `waiting-for-owner`
+right, at a few GitHub calls per in-progress change per refresh (three changes on this repository today),
+and a rate-limit line pauses the reads as below. The change panel, its roadmap line and the band read
+the same answer for one id. A refresh on the six roadmaps is then about the board's 6.4 s plus one round of
+state reads of about 4 s (D-12's bound). The files read: `<root of id>/openspec/changes/<id>/tasks.md` and
 `proposal.md` (the change shown only) and `<session root>/openspec/config.yaml`.
 
 A run that fails (exit not 0, unparsable JSON) is one error line, `checkerError`'s. A run past its time
-limit is the line "the read of <the roadmap / the states / the change> passed its <n> s limit"; in both
-cases the view keeps the last good answer of that read (its boards, its states or its change, with the
-time it was read) and draws it under the error line, so a slow or failed read never blanks a panel that
-had data; with no earlier answer only the line is drawn. Each read keeps its own last good answer: a
-timed-out board leaves the states of the same read drawn, and the reverse. A JSON
+limit is the line "the read of <the roadmap / the state of <id> / the change> passed its <n> s limit"; in
+both cases the view keeps the last good answer of that read (its boards, that id's state or its change,
+with the time it was read) and draws it under the error line, so a slow or failed read never blanks a
+panel that had data; with no earlier answer only the line is drawn, and an in-progress line whose state
+was never read keeps its line with no dots, no stage count and no who-acts text. Each read keeps its own
+last good answer: a timed-out board leaves the states of the same read drawn, and one failed state read
+leaves the others. With no board answer at all, no state read runs (there are no ids to read). A JSON
 `version` above 1 is the line "devkit-openspec is newer than this panel"; the board's exit 3 with a
 `usage:` text is the line "this devkit-openspec has no board: update it". A rate-limit line
 (`isRateLimited`) in any run's stdout, stderr or error starts the 15-minute pause (D-12). Nothing runs
@@ -234,8 +247,9 @@ timed-out board leaves the states of the same read drawn, and the reverse. A JSO
 
 `$.state` atoms (`register.tsx`): `view` (shape tag `panels-1`, so a stored old view is declined): `{
 kind: 'not-devkit' | 'no-scripts' | 'report', boards, invalid, states, change?: { id, isSession, state,
-flow, phases, summary }, project, refreshedAt?, nextAt?, pausedUntil?, errors: { board?, states?,
-change? } }`; `shown` (`{ kind: 'roadmap' } | { kind: 'change', id }`); `sessionChange` (the id of D-6, or
+flow, phases, summary }, project, refreshedAt?, nextAt?, pausedUntil?, errors: { board?, states: { <id>:
+line }, change? } }` where `states` is `{ <id>: entry }`, one entry per id read (the `changes[0]` of its
+`state --change` answer), each kept from its last good read; `shown` (`{ kind: 'roadmap' } | { kind: 'change', id }`); `sessionChange` (the id of D-6, or
 `null`); `unfolded` (`{ 'archived:<roadmap>': true, agents: true }`); `detail` (`{ kind: 'stage' } | {
 kind: 'help' } | null`); `isReading`. Each screen's builder returns `Row[]`, one model drawn twice:
 `renderRows` maps it to elements, `rowsText` to the plain lines of `/devkit-panel status`. A row is one
@@ -278,7 +292,7 @@ opened only on a press with `focus` and `closeOnEscape`; its `ui.close` clears `
 | 19 | Help link | none; press: the help panel | `› Como usar`, `comandos` | `› How to use`, `commands` |
 | 20 | Footer | `refreshedAt`, `nextAt`, `pausedUntil` (the pane's clock) | `Atualizado há <a> · próxima em <b>`; `Atualizando…`; `Leituras pausadas: o GitHub limitou as chamadas. Voltam em <m> min.` | `Updated <a> ago · next in <b>`; `Updating…`; `Reads paused: GitHub limited the calls. Back in <m> min.` |
 | n/a | No roadmap | `roadmaps` empty | `Este projeto não tem roadmap` | `This project has no roadmap` |
-| n/a | Error lines | `errors.board`, `errors.states` | `Não foi possível ler o roadmap: <line>`, `Não foi possível ler os estados: <line>` | `Could not read the roadmap: <line>`, `Could not read the states: <line>` |
+| n/a | Error lines | `errors.board`, `errors.states[id]` | `Não foi possível ler o roadmap: <line>`, `Não foi possível ler o estado de <id>: <line>` | `Could not read the roadmap: <line>`, `Could not read the state of <id>: <line>` |
 
 An acting line under In progress is tinted (`MOCK.stepBg`), as the mock's highlight. Every group's
 heading is drawn with its count; only Stuck draws an empty line. The wagons are chips (a Text with
@@ -386,7 +400,8 @@ is up (`$.ui.panes()`); session start reads nothing. A trigger during a read get
 runs a process and the footer says so. `refreshedAt`, `nextAt` (`refreshedAt + 5 min`) and `pausedUntil`
 are the pane's own clock (`$.clock.now()`), shown in whole minutes (`agora` / `now` under one minute).
 `/devkit-panel status [roadmap|change|stage|help]` prints `rowsText` of one screen from the last read and
-runs nothing: with no word the screen the pane shows; `roadmap` the roadmap panel; `change` the change
+runs nothing: with no word the screen the main pane shows (the roadmap panel or the change panel, also
+while the second pane shows the stage detail or the help panel: those are reached by their words); `roadmap` the roadmap panel; `change` the change
 panel of the shown change, else of the session's change; `stage` that change's stage detail; `help` the
 help panel. `change` and `stage` with no change read print one line, `Nenhuma change lida.` / `No change
 read.`; any other word prints the usage line `/devkit-panel [status [roadmap|change|stage|help]]`. The
@@ -395,13 +410,15 @@ reached where no pane is drawn, as in the headless run of D-17. The command's `a
 `[status [roadmap|change|stage|help]]`. The tool takes no argument and prints the shown screen.
 `/devkit-panel` alone toggles the pane.
 
-**The refresh target.** A refresh on this repository's six roadmaps (the board and the listing at once,
-D-4) takes about 15 s or less (the coordinator's decision of 2026-11-29 in `requirements.md`); the 120 s
-limits of D-4 only cut a read that hangs. It is measured from `/devkit-panel` to the first footer that
-reads `Atualizado` in the headless runs of tasks 1.7 and 6.1, on a machine with no suite running, and
-recorded with the load average. Task 1.4 measured `status --board` alone at 80.8 s
-(`proof/board-timing.txt`). A figure above the target with no design change stops the work and goes back
-to the coordinator with the numbers; this design does not choose the fix. No other time is drawn (AC-11): the state and flow-check carry
+**The refresh bound (pass or fail, AC-13).** A refresh of the roadmap panel on this repository's six
+roadmaps (the board, then the per-change state reads of D-4) takes **at most 15 s**, measured in the
+headless run of D-17 from the stream event that carries the `/devkit-panel` message to the first event
+whose text form reads that the read landed, by the events' own timestamps, with the 1-minute load average
+below the machine's core count at the start of the run (`uptime` and `sysctl -n hw.ncpu`, recorded). It
+passes at 15.0 s or less. Above it, the run is repeated once on a calmer machine (no suite running, a lower
+load average, both recorded); a second miss stops the work and goes to the coordinator with the numbers.
+The 120 s and 30 s limits of D-4 only cut a read that hangs. The board's part was cut from 80.82 s to
+6.36 s by D-18; the listing it replaced took 15.8 s at load 9 on its own, so it is not read (D-4). No other time is drawn (AC-11): the state and flow-check carry
 none, and no label holds one.
 
 ### D-13 Who acts, counts and both languages
@@ -411,6 +428,10 @@ no state entry: no who-acts text) Claude's. `stageCount(stages, stage)` is the i
 `stages` (the stages done before it); the roadmap line, the change panel heading, the stage detail's
 place and the band all call it. `stageMarks` gives `done` before, `now` at, `todo` after. `actingCount`
 counts unique ids of every board's `groups.inProgress` and `groups.stuck` whose state is the owner's.
+A stuck line counts as the owner's whatever its state: a change the board files stuck is `blocked`
+(`stateRow`'s block, D-2), and a line another roadmap blocks waits for the owner's edit; a stuck line gets
+no state read (D-4), and reads "you act". An in-progress id counts when its state read says
+`waiting-for-owner` or `blocked`, and not when its state was never read.
 `archivedCut(ids, 20)` gives the first 20 and the rest's count. `text.ts` holds `PT_BR` and `EN` of one
 type `PanelText`; `panelText(langOf(options))`.
 
@@ -434,6 +455,24 @@ reads the in-progress lines of every board and `69 de 86 arquivadas` (74 + 1 + 3
 | `Última execução: fase 5, verde.` | no command gives a gate's last run; the mock's phase was the open one | `Último portão verde: fase <n>.`, from the ticked `Gate:` task (D-9 #12) |
 | `Tarefas: sem Jira configurado` | the project keeps no Jira setting; the session reads Jira through its own connector (`docs/openspec-flow.md`, "A Jira task") | `Tarefas do Jira: pelo conector da sessão` |
 | the mock's times (`há 10h12`, `4 min`, `em 7 min`, `às 10h31`) | no command gives them (AC-11) | nothing; a follow-up line asks for a time in the state |
+
+### D-18 The board's shared reads (task 1.6b)
+
+`status --board` first ran `collectRoadmap` once per roadmap, each run making the repository-wide reads
+again and the where-text of every unfinished change off that roadmap: of the 80.82 s, about 50 s was
+`whereOf` (about 1.4 s per change, six or seven per roadmap, text the JSON never prints) and about 18 s the
+reads that do not depend on the roadmap (`unfinished`, `archivedDates`, `remoteClaims`, the machines'
+answers), made six times (`proof/board-timing.txt`). In `roadmap-loop.mjs`: `sharedReads(start, roadmaps,
+{ env, gh, lang, machines, ssh })` makes those four reads once; `collectRoadmap` takes them through a new
+`shared` option; `statusBoard` passes `wheres: 'none'` with a new `phases` option (so `phaseTotals` is still
+read and no `whereOf` runs); `askMachines` is the one mapping of the machines' answers, called by
+`sharedReads` and by `collectRoadmap` when no `shared` is given. With neither option `collectRoadmap`
+behaves as before, so `status`, `status --json`, `run`, `next` and the locks are unchanged. Invariant: the
+text of `status` and every value of the JSON board stay as they were (T-9's golden text, T-20's fixture,
+the six board test files). Test T-18b pins the call counts through the injected `gh`: a two-roadmap board
+makes the same calls as a one-roadmap board, and three roadmaps ask for the archive listing as often as
+one; no file moves, so `scripts/test-map.json` is unchanged by it. Measured after it: 6.36 s at load 2.6
+and 6.6 s at load 9, output identical to the fixture.
 
 ### D-15 Tests
 
@@ -461,7 +500,9 @@ the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--boar
   `invalid` files; T-15 no roadmap file: `roadmaps` empty, exit 0; T-16 `--board --json` exit 3;
   T-17 nothing written (`git status`, run files, worktrees); T-18 `version` 1 (and T-10 to T-14 run
   also on a world shaped as the merged tree: a default roadmap of 74 lines, 69 archived, 4 ticked but not
-  archived and 1 unticked, and named roadmaps holding the open lines); T-19 `withDates` false
+  archived and 1 unticked, and named roadmaps holding the open lines); T-18b the shared reads of D-18 (the injected `gh`'s
+  calls: two roadmaps make the calls one makes, three ask for the archive listing as often as one, and
+  `collectRoadmap` with neither `shared` nor `phases` makes the calls it made before); T-19 `withDates` false
   leaves the facts as before, true adds `archivedOn`; T-20 the fixture contract (D-1): every key path of `fixtures/board.ts` (`version`, `roadmaps[].name`,
   `.file`, `.archived`, `.total`, `.places`, `.rounds[].label`/`.title`/`.delivered`/`.total`,
   `.groups.inProgress[].id`/`.machine`/`.phases`, `.groups.ready[].id`, `.groups.waiting[].id`/`.waitsFor`,
@@ -490,9 +531,16 @@ the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--boar
   `panel.test.tsx` (through `register.tsx`: the pane, the band, the command, the tool, the refresh rule,
   the switches, read-only, the processes run and their argv, `/devkit-panel status` with each of
   `roadmap`, `change`, `stage` and `help`, with no word, with an unknown word and with no change read (each
-  printing from the last read, running no process and switching nothing), and a board read past its time limit and a
-  failed states read: each keeps its last good answer drawn under its error line, the other read's answer
-  stays, and with no earlier answer only the line is drawn).
+  printing from the last read, running no process and switching nothing), a screen word before any read
+  (the not-read line), the bare `status` while the second pane shows the stage detail (the main pane's
+  screen); the per-change state reads (one `state --change <id>` process per in-progress id of the board
+  fixture, none for a line with a `machine`, each id once when it is on two boards, the shown change read
+  once when it is also in progress, never more than 4 processes at once, none before the board lands and
+  none when the board read fails, and no argv anywhere that is `state` without `--change`); a board read
+  past its time limit and one failed state read: each keeps its last good answer drawn under its error
+  line, the other reads' answers stay, an in-progress line whose state was never read keeps its line with
+  no dots, no count and no who-acts text, and with no earlier answer only the line is drawn; the acting
+  count with a stuck line and with an in-progress line never read).
 
 **Tests that pin the rules this change touches, and what happens to each:**
 
@@ -531,7 +579,8 @@ the panel's `.test.tsx` files are not in the suite.
 ### D-16 Documents
 
 `plugins/panel/README.md` (rewritten for the five screens, the reads, the refresh rule, read-only and the
-validator's calls line; the catalog markers kept), `plugins/panel/types/index.d.ts`, the panel section of
+validator's calls line, and `/devkit-panel status [roadmap|change|stage|help]` with each word; the
+catalog markers kept), `plugins/panel/types/index.d.ts`, the panel section of
 `docs/openspec-flow.md` (`## The panel: devkit-panel`, `:400`) and its roadmap section (`status --board`),
 the `devkit-panel` row of `README.md` and of `docs/conventions.md` (`docs/catalog.md` does not change:
 it is generated from the pack manifests, skills and agents, none of which this change edits, and `python3 scripts/gen-catalog.py --check`
@@ -556,7 +605,9 @@ the checkout's own (`locateChecker`, D-4).
   `<binary> -p --input-format stream-json --output-format stream-json --verbose --plugin-dir <worktree>/plugins/panel --model haiku`,
   started in the checkout under test, with one user message per line on its standard input. It sends
   `/devkit-panel` (the open, which starts a read), then `/devkit-panel status` until the text's footer
-  reads `Atualizado` (each a turn of its own; a turn's end while the read runs joins it, D-12, and whether a headless pane counts as open, so that later turns read again, is recorded as found), then `/devkit-panel status
+  reads `Atualizado` (each a turn of its own; the refresh time of D-12's bound is taken from the
+  timestamps of the stream's events, from the one carrying the `/devkit-panel` message to the first whose
+  text says the read landed, never from a count of turns; a turn's end while the read runs joins it, D-12, and whether a headless pane counts as open, so that later turns read again, is recorded as found), then `/devkit-panel status
   roadmap`, `change`, `stage` and `help` (D-12's words), and closes its input. The stream's `result` and
   `assistant` events carry each command's text; they are kept whole in `proof/`.
 - **Run A**, in this change's worktree on branch `coordination-panels` (the session's change, D-6): the
@@ -573,10 +624,10 @@ the checkout's own (`locateChecker`, D-4).
   reaches the option headless, task 1.7 stops and goes back to the coordinator.
 - **What is recorded** (`proof/live-run.md`, `proof/live-run-en.md`; task 1.7's skeleton in
   `proof/live-skeleton.md`): per screen, the command sent, the text form printed, the time of the read
-  (D-12's target), and the reads behind it: right after the pane's read lands, in the same checkout, the
-  same commands the pane ran (`roadmap-loop.mjs status --board`, `change-loop.mjs state --offline`, and for
-  run A `state --change coordination-panels` and `flow-check.mjs coordination-panels --json`), with
-  `--lang` as the run's. The pr-verifier copies them into `evidence.md` before the first review round.
+  against D-12's bound with its two timestamps, the load average and the core count, and the reads behind
+  it: right after the pane's read lands, in the same checkout, the same commands the pane ran
+  (`roadmap-loop.mjs status --board`, `change-loop.mjs state --change <id>` for each in-progress id of this
+  board and, for run A, `flow-check.mjs coordination-panels --json`), with `--lang` as the run's. The pr-verifier copies them into `evidence.md` before the first review round.
 - **Not proven here:** the look on the desktop surface (colours, tints, the band above the prompt box).
   The owner opens the pane once in the desktop app and looks (Workflow follow-up).
 
@@ -597,16 +648,16 @@ of `openspec/config.yaml` is the one the old pane already made (`project.ts:22-2
 | Rewrite `pane.tsx` in place | the old builders feed `report.test.tsx`; rewriting them breaks 69 tests of files `coordination-cleanup` deletes anyway |
 | Keep the old pane beside the new one | ADR 0010 decision 7 and D-11: the new pane replaces it in this round; two panes would draw two answers |
 | A JSON board parsed from `status`'s text | translated and padded text (ADR [coordination-panels], alternatives) |
-| One `state --change` per board line | 3 s each, about 20 lines here: slower than one `--offline` listing |
-| `state` listing online | a GitHub call per change on every 5-minute poll; the shown change is read online anyway |
+| The `state --offline` listing for every line | 15.8 s and about 150 CPU-seconds at load 9 (every worktree of the clone), more than the bound alone; the panels draw a state only for in-progress lines and the shown change |
+| Per-change reads with `--offline` | no GitHub calls, but a change whose block only GitHub tells would read as a wait on GitHub and show "Claude acts" (D-4) |
 | Session start reads | AC-13 forbids a read while the pane is closed |
 | The band reads on its own | the same rule; the band shows the last read |
 
 ## Risks / Trade-offs
 
 - [The refactor of `boardRows` changes a word] → T-9's golden text, plus the five board test files unchanged.
-- [A read takes 15-25 s, longer on a loaded machine] → `Atualizando…` keeps the last read drawn; limits 120 s; one read at a time.
-- [`collectRoadmap` runs once per roadmap: six on the merged base; `status --board` took 80.8 s in task 1.4] → the refresh target of D-12 (about 15 s), measured in tasks 1.7 and 6.1; above it with no design change, back to the coordinator with the numbers; a read that times out in use keeps its last good answer (D-4).
+- [A read takes about 10 s, longer on a loaded machine] → `Atualizando…` keeps the last read drawn; limits 120 s and 30 s; one read at a time; at most 4 processes at once.
+- [`status --board` took 80.82 s in its first form] → D-18's shared reads (6.36 s, 6.6 s at load 9); D-12's pass/fail bound of 15 s, measured in tasks 1.7 and 6.1; a miss is run once more on a calmer machine and a second miss goes to the coordinator with the numbers.
 - [The manifest description stays false until `coordination-cleanup`] → the README and the guide say what the pane does; the follow-up is on that roadmap line (Workflow follow-up).
 - [The host's mod API differs from the old pane's assumptions] → the live skeleton of task 1.7, before any screen is built.
 - [`plugin test` refuses by its rollout switch] → task 1.1 checks `plugin test --help`, and the `-p "ok"` refresh of `CONTRIBUTING.md`.
@@ -650,6 +701,8 @@ Optimistic 30 h · likely 42 h · pessimistic 60 h.
 | `boardPlaces`, `boardJsonOf`, `--board` | 4 | Core | MEDIUM |
 | `roadmap-board.test.mjs` (T-1 to T-21) | 5 | Testing | MEDIUM |
 | Reads, wiring, refresh rule, skeleton | 5 | Integration | HIGH |
+| Board shared reads (D-18, done in the tree) | 2 | Core | LOW |
+| Per-change state reads (task 1.6c) | 3 | Integration | MEDIUM |
 | `panel.test.tsx` rewrite | 4 | Testing | MEDIUM |
 | Live skeleton (1.7) | 1 | Integration | HIGH |
 | Model, phases, config, fixtures | 4 | Core | LOW |
@@ -666,7 +719,7 @@ Optimistic 30 h · likely 42 h · pessimistic 60 h.
 | Risk | P | I | Mitigation |
 |---|---|---|---|
 | `boardRows` output drifts in the refactor | MEDIUM | HIGH | T-9 golden text; the existing board tests run at every gate |
-| A refresh above the 15 s target on six roadmaps (80.8 s measured for the board in 1.4) | HIGH | HIGH | measured in 1.7 and 6.1; above the target with no design change, back to the coordinator with the numbers; a timeout in use keeps the last good answer (D-4) |
+| A refresh above the 15 s bound on six roadmaps | LOW (6.36 s board plus about 4 s of state reads) | HIGH | D-18 and D-4's per-change reads; measured in 1.7 and 6.1; one rerun on a calmer machine, then the coordinator with the numbers; a timeout in use keeps the last good answer (D-4) |
 | Host API differs from the plan (`ui.open` options, `Link` file URLs) | LOW | HIGH | live skeleton in phase 1, before the screens |
 | `plugin test` unavailable (rollout switch) | MEDIUM | MEDIUM | 1.1 checks it; the refresh run of `CONTRIBUTING.md` |
 | Manifest description false until `coordination-cleanup` | HIGH | LOW | README and guide are right; follow-up on that roadmap line |

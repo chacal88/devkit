@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=4 commit=ac4169806f0ce0d8ce424083dbb8c8e689377f70 -->
+<!-- devkit-stage specs result=passed attempt=5 commit=bbaadbbd0fdaa15da156c69149e6efe7c2cfc5aa -->
 # Spec Delta
 
 ## Purpose
@@ -191,19 +191,27 @@ shown, unfold a list, open the stage detail or the help panel, open a document, 
 the pane.
 
 #### Scenario: Every trigger and every press
-- **WHEN** the session starts, the pane opens, a turn ends, the timer ticks, and every button and link of the five screens is pressed
+- **WHEN** the session starts, the pane opens, a turn ends, the timer ticks, `/devkit-panel status` is sent with no word and with each of `roadmap`, `change`, `stage` and `help`, and every button and link of the five screens is pressed
 - **THEN** no prompt is filled or submitted, no tool of the app is called, no file is written, and no pane opens except on the press that asks for it
 
 ### Requirement: The pane reads the state, the board and one change's files
-The pane SHALL read every change's state from `change-loop.mjs state`, every roadmap's board from
-`roadmap-loop.mjs status --board`, and, for the one change the change panel shows, its stage results
-from `flow-check.mjs <id> --json`, its `tasks.md` and its proposal's summary line, each command with
-`--lang` set to the pack's language. It SHALL run neither `conduct-check` nor `deliver-check` and read
-no transcript.
+The pane SHALL read the boards from `roadmap-loop.mjs status --board`, then, once per id, the state of
+each change in progress on this clone and of the shown change from `change-loop.mjs state --change
+<id>`, and for the shown change its `flow-check.mjs <id> --json`, `tasks.md` and proposal summary, every
+command with `--lang` set to the pack's language. It SHALL run neither `conduct-check` nor
+`deliver-check` and read no transcript.
 
 #### Scenario: The commands run
 - **WHEN** the pane reads in a session on the branch of `feat` with the pack's language `en`
-- **THEN** it runs `change-loop.mjs state --offline --lang en`, `change-loop.mjs state --change feat --lang en`, `roadmap-loop.mjs status --board --lang en` and `flow-check.mjs feat --json --lang en`, and no other checker
+- **THEN** it runs `roadmap-loop.mjs status --board --lang en`, then `change-loop.mjs state --change <id> --lang en` once for each in-progress id of the boards and for `feat`, and `flow-check.mjs feat --json --lang en`, and no other checker and no `state` without `--change`
+
+#### Scenario: Only the changes in progress are read
+- **WHEN** the boards list `a` in progress on two roadmaps, `s` in progress on the machine `avell`, and `r` ready
+- **THEN** `state --change a` runs once, and no state read runs for `s` or `r`
+
+#### Scenario: A failed state read
+- **WHEN** the state read of one in-progress change fails or passes its time limit
+- **THEN** its line keeps its last good state, or with none it shows no dots, no stage count and no who-acts text, under a line naming the change, and the other lines are drawn
 
 #### Scenario: The roadmap panel alone
 - **WHEN** the pane shows the roadmap panel
@@ -211,7 +219,7 @@ no transcript.
 
 #### Scenario: A read past its time limit
 - **WHEN** a board read passes its time limit after an earlier read succeeded
-- **THEN** the roadmap panel keeps the earlier boards drawn under a line saying the read passed its limit, and the states of the same read are drawn
+- **THEN** the roadmap panel keeps the earlier boards drawn under a line saying the read passed its limit, and the states read in the same refresh are drawn
 
 #### Scenario: An older devkit-openspec
 - **WHEN** the board command answers a usage error because the installed devkit-openspec has no `status --board`
@@ -221,7 +229,11 @@ no transcript.
 The pane SHALL read when it opens, on a press of Refresh, at the end of a main-loop turn and every 5
 minutes, each only while it is open, never two reads at once. After a line saying `gh` is rate
 limited, it SHALL run no read for 15 minutes and say so. The footer SHALL say how long ago it read and
-when it reads next.
+when it reads next. On this repository's six roadmaps a read of the roadmap panel SHALL land within 15 s.
+
+#### Scenario: The time of a refresh
+- **WHEN** the roadmap panel is read on this repository's six roadmaps with the 1-minute load average below the core count
+- **THEN** the read lands at most 15 s after the pane is opened
 
 #### Scenario: Closed
 - **WHEN** the pane is closed and a turn ends or the timer ticks
@@ -271,6 +283,14 @@ pane when it is closed and close it when it is open.
 #### Scenario: No change read
 - **WHEN** a session on no change's branch sends `/devkit-panel status change`
 - **THEN** it prints one line saying no change was read
+
+#### Scenario: A screen word before any read
+- **WHEN** a session that has not read yet sends `/devkit-panel status help`
+- **THEN** it prints the line saying nothing was read yet
+
+#### Scenario: The bare command while the detail is open
+- **WHEN** the second pane shows the stage detail and the session sends `/devkit-panel status`
+- **THEN** it prints the main pane's screen, and `/devkit-panel status stage` prints the stage detail
 
 #### Scenario: An unknown word
 - **WHEN** a session sends `/devkit-panel status board`

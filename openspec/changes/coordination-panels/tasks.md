@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=4 commit=ac4169806f0ce0d8ce424083dbb8c8e689377f70 -->
+<!-- devkit-stage tasks result=passed attempt=5 commit=bbaadbbd0fdaa15da156c69149e6efe7c2cfc5aa -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -33,8 +33,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
 | AC-9 | 1.5, 1.6, 5.1, 5.2, 6.1 |
 | AC-10 | 2.2, 2.3, 3.1, 3.2 |
 | AC-11 | 5.1, 5.2 |
-| AC-12 | 1.5, 1.6, 4.1, 4.2, 6.1 |
-| AC-13 | 1.5, 1.6, 6.1 |
+| AC-12 | 1.5, 1.6, 1.6c, 4.1, 4.2, 6.1 |
+| AC-13 | 1.5, 1.6, 1.6b, 1.6c, 1.7, 6.1, 6.2 (the 15 s bound of D-12) |
 | AC-14 | 5.1, 5.2, 6.1 |
 | AC-15 | 1.5, 1.6, 2.2, 3.1, 3.2 |
 | AC-16 | 2.2, 3.1, 4.1, 5.1, 6.2 |
@@ -72,9 +72,9 @@ record: `release.md` states the release and the delivery writes it at the merge.
   Add the `status --board` sentence to the roadmap section of `docs/openspec-flow.md` (after the
   `/devkit status` paragraph: the JSON form, its `version` 1, its groups, what reads it), grepping the test
   files for the sentences around it first. Record the run's time and the roadmap count in
-  `proof/board-timing.txt`. The time is the input of D-12's refresh target (about 15 s or less on the six
-  roadmaps, the coordinator's decision of 2026-11-29), which tasks 1.7 and 6.1 measure on the whole
-  refresh; a figure above the target with no design change goes back to the coordinator with the numbers.
+  `proof/board-timing.txt`. The time is the input of D-12's refresh bound (at most 15 s on the six roadmaps
+  with the 1-minute load average below the core count, the coordinator's decision of 2026-11-29), which
+  tasks 1.7 and 6.1 measure on the whole refresh; the cut of D-18 is task 1.6b.
   Done when T-20 passes, the time is recorded (80.8 s at the tick), the fixture holds six boards, and
   `python3 scripts/check.py` passes.
 - [x] 1.5 Rewrite `plugins/panel/hooks/panel.test.tsx` for the new wiring (D-15): retire the old-pane
@@ -98,30 +98,54 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `report.ts` re-exporting), `look.ts` (the palette moved from `pane.tsx`, which imports it), and rewrite
   `plugins/panel/hooks/register.tsx` (D-5, D-12): the registrations, the atoms with the `panels-1` shape,
   the reads, the refresh rule, the band's not-read line, and a skeleton screen of one line per board
-  (`<name> · <archived> de <total>`), one line with the number of states read, and the footer. It imports
+  (`<name> · <archived> de <total>`), one line with the number of states read (since 1.6c, one
+  `state --change` answer per in-progress id; first built on the listing), and the footer. It imports
   none of `pane.tsx`, `commands.ts`, `conducted.ts`, `detail.ts`, `steps.ts`, `report.ts`, `sessions.ts`.
   Done when the binary's `plugin test plugins/panel` passes and `git grep -n "from './\(pane\|commands\|conducted\|detail\|steps\|report\|sessions\)'" -- plugins/panel/hooks/register.tsx` prints nothing.
+- [x] 1.6b The board's shared reads of D-18, done in the working tree by the coordinator's order before
+  this revision: `sharedReads`, `askMachines`, and the `shared` and `phases` options of `collectRoadmap` in
+  `plugins/openspec/hooks/roadmap-loop.mjs`, `statusBoard` passing `wheres: 'none'` with `phases: true`,
+  T-18b in `roadmap-board.test.mjs`, and the second measurement in `proof/board-timing.txt` (6.36 s and
+  6.6 s). No file moves, so `scripts/test-map.json` does not change. The coordinating session reads
+  `git diff -- plugins/openspec/hooks/` against D-18 and ticks this task; nothing else is done here. Done
+  when T-9's golden text, T-18b and T-20 pass and
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/roadmap-loop-followups.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs plugins/openspec/hooks/roadmap-named.test.mjs plugins/openspec/hooks/project-loop-documents.test.mjs`
+  passes.
+- [ ] 1.6c The per-change state reads of D-4. First add to `plugins/panel/hooks/panel.test.tsx` (its red run
+  appended to `proof/red-1.txt`), replacing 1.5's listing cases: one `change-loop.mjs state --change <id>
+  --lang <l>` process per id of the boards' `groups.inProgress`, after the board lands; none for a line
+  whose `machine` is set; each id once when it is on two boards, and the shown or session's change read
+  once when it is also in progress; never more than 4 processes at once; none when the board read fails;
+  a failed or timed-out state read keeps that line's last good state, or with none the line without dots,
+  stage count or who-acts text, under its error line, while the other lines stay; the acting count with a
+  stuck line and with a line never read (D-13); no argv anywhere that is `state` without `--change`. Then
+  change `plugins/panel/hooks/reads.ts` and `register.tsx` from the listing to those reads (online, no
+  `--offline`, D-4) and the view's `states` to `{ <id>: entry }` (D-5). Done when the binary's
+  `plugin test plugins/panel` passes and
+  `git grep -n -e "'--offline'" -- plugins/panel/hooks/reads.ts plugins/panel/hooks/register.tsx` prints nothing.
 - [ ] 1.7 Conductor: the first live render on the real host, headless (D-17). In this change's worktree
   start one session of the bundled binary, `-p --input-format stream-json --output-format stream-json --verbose --plugin-dir <this worktree>/plugins/panel --model haiku`,
   send `/devkit-panel`, then `/devkit-panel status` until its footer reads that the read landed, and close
-  the input; record in `proof/live-skeleton.md` the skeleton's lines, the stream's events whole, the time
-  from `/devkit-panel` to the landed read with the load average (D-12's target, about 15 s or less on the
-  six roadmaps), whether the headless pane counts as open, and any host refusal. Then find how `en`
+  the input; record in `proof/live-skeleton.md` the skeleton's lines, the stream's events whole, the refresh time
+  from the timestamps of the event carrying `/devkit-panel` and of the first event saying the read landed,
+  with `uptime` and `sysctl -n hw.ncpu` at the start (D-12's bound: at most 15 s with the 1-minute load
+  average below the core count), whether the headless pane counts as open, and any host refusal. Then find how `en`
   reaches the pack headless (D-17, "Both languages": the settings key the host writes for the plugin's
   `language` option, the settings file restored after) and prove it with the English not-read line of
   `-p "/devkit-panel status" --settings <file> --plugin-dir <this worktree>/plugins/panel --max-turns 1 --model haiku`.
-  A host rule the plan did not foresee, no headless way to set `en`, or a refresh above the target with no
-  design change stops the phase and goes back to the coordinator with the numbers. Done when the file
+  A host rule the plan did not foresee or no headless way to set `en` stops the phase and goes back to
+  the coordinator. A refresh above 15 s is run once more on a calmer machine (no suite running, a lower
+  load average); a second miss stops the phase and goes to the coordinator with the numbers. Done when the file
   holds the run, the time and the `en` key.
 - [ ] 1.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
   exits 0; AC-3, AC-4, AC-9, AC-12, AC-13, AC-15, AC-17 (skeleton).
 
 ## 2. The panel model and its parsers
 
-- [ ] 2.1 Capture the fixtures from real output (D-3): `fixtures/state.ts` (`state --offline --lang pt-BR` on the merged tree, so its ids match `fixtures/board.ts`'s
-  six boards,
-  and one `state --change <id> --lang pt-BR` of a change with `stages`, every `root` rewritten to
-  `/w/<name>`), `fixtures/flow.ts` (`flow-check.mjs <id> --json --lang pt-BR` of the same change, and one
+- [ ] 2.1 Capture the fixtures from real output (D-3): `fixtures/state.ts` (one `state --change <id>
+  --lang pt-BR` answer per in-progress id of `fixtures/board.ts`'s six boards on the merged tree, keyed by
+  id as the view holds them, D-5, among them one change with `stages` and, when the tree has one, one with
+  no `stages`; every `root` rewritten to `/w/<name>`), `fixtures/flow.ts` (`flow-check.mjs <id> --json --lang pt-BR` of the same change, and one
   of a change with a not-applicable stage), `fixtures/phases.ts` (a real `tasks.md` with an open phase and
   a ticked `Gate:` task, from a change of this repository) and `fixtures/config.ts` (this repository's
   `openspec/config.yaml` and one with `tests.e2e` and `delivery.model: two-prs`). Done when
@@ -186,7 +210,9 @@ record: `release.md` states the release and the delivery writes it at the merge.
   open, nothing else (replacing `AC-9 band-shows-conducted-change` `:1805`'s toggle to `Fechar painel`); `/devkit-panel` toggles; `/devkit-panel status` and the tool print the shown
   screen's text from the last read, or the not-read line, and run no process; `/devkit-panel status`
   with `roadmap`, `change`, `stage` and `help` prints that screen, switching nothing, `change` and `stage`
-  with no change read print the no-change line, and an unknown word prints the usage line (D-12); the read-only sweep of the
+  with no change read print the no-change line, an unknown word prints the usage line, a screen word
+  before any read prints the not-read line, and the bare `status` while the second pane shows the stage
+  detail prints the main pane's screen (D-12); the read-only sweep of the
   spec (session start, open, turn end, tick, every press and link of the five screens: no `prompt.fill`,
   `prompt.submit`, `tool.call`, `fs.write`, and no `ui.open` but on the press that asks for it); no row of
   any screen holds a time of day or a duration but the footer (AC-11); none of the old buttons' labels is
@@ -197,7 +223,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `$.prompt.read`, `$.tool.call`, `$.session.messages`, `$.fs.write`, `$.store`, `$.clock.after`,
   `$.session.send` (saved to `proof/validate.txt`).
 - [ ] 5.3 The documents of D-16: rewrite `plugins/panel/README.md`; the panel section and the reads of
-  `docs/openspec-flow.md` (`## The panel: devkit-panel`); the `devkit-panel` rows of `README.md` and
+  `docs/openspec-flow.md` (`## The panel: devkit-panel`), both naming `/devkit-panel status
+  [roadmap|change|stage|help]` with what each word prints and the per-change state reads; the `devkit-panel` rows of `README.md` and
   `docs/conventions.md`; no pack manifest is edited (the description in
   `plugins/panel/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` is `coordination-cleanup`'s, so `docs/catalog.md` does not change and `python3 scripts/gen-catalog.py --check` stays green);
   the entry `ADR [coordination-panels] the panels read the change state, a JSON board of every roadmap and
@@ -223,11 +250,12 @@ record: `release.md` states the release and the delivery writes it at the merge.
   messages; its roadmap panel shows the six boards (`default`, `compozy`, `coordinator`, `panels`, `suite`,
   `train`) with the Now box above the first counting every board, and `change` prints the no-change
   line. For each screen record in `proof/live-run.md` the message sent, the text form printed, the read's
-  time against D-12's target with the load average, and, run right after the read in the same checkout,
-  `roadmap-loop.mjs status --board`, `change-loop.mjs state --offline` and, for run A,
-  `state --change coordination-panels` and `flow-check.mjs coordination-panels --json`, with the same
-  `--lang`. A refresh above the target with no design change goes back to the coordinator with the
-  numbers. Done when the file holds every screen of both runs.
+  time from the stream's timestamps against D-12's bound (at most 15 s, with `uptime` and
+  `sysctl -n hw.ncpu` at the start: the 1-minute load average below the core count), and, run right after
+  the read in the same checkout, `roadmap-loop.mjs status --board`, `change-loop.mjs state --change <id>`
+  for each in-progress id of that board and, for run A, `flow-check.mjs coordination-panels --json`, with
+  the same `--lang`. Run B's roadmap refresh is the bound's measurement; above 15 s it is run once more on
+  a calmer machine, and a second miss stops the work and goes to the coordinator with the numbers. Done when the file holds every screen of both runs.
 - [ ] 6.2 Conductor: runs A and B again with `language` set to `en` through `--settings <file>` (the key
   task 1.7 found), recorded in `proof/live-run-en.md` as 6.1 records, the commands run with `--lang en`;
   and the bundled binary's `plugin validate plugins/panel` report in `proof/validate.txt` if 5.2's is

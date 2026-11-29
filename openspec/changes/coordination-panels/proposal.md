@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=4 commit=ac4169806f0ce0d8ce424083dbb8c8e689377f70 -->
+<!-- devkit-stage proposal result=passed attempt=5 commit=bbaadbbd0fdaa15da156c69149e6efe7c2cfc5aa -->
 # Proposal
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
@@ -26,7 +26,9 @@ roadmap run, the named roadmaps of ADR 0039 and the change state of ADR 0017 are
   by element"): the roadmap coordinator's panel (one board per roadmap, with the count line, the train
   strip of rounds and the stage dots the coordinator's decision added), the change coordinator's panel,
   the stage detail, the help panel and the band above the prompt box, in pt-BR and en.
-- The pane reads `change-loop.mjs state`, the JSON board and, for the one change of the change panel,
+- The pane reads the JSON board, then `change-loop.mjs state --change <id>` for each change in progress
+  on this clone (not the whole listing, which reads every worktree of the clone), and, for the one change
+  of the change panel,
   `flow-check.mjs <id> --json`, that change's `tasks.md` and its proposal's summary line, and the
   project's `openspec/config.yaml` (ADR [coordination-panels], decision 3).
 - Several roadmaps: each board keeps its own counts, strip and groups; the Now box (drawn once, above
@@ -122,8 +124,9 @@ and parity tests of `plugins/openspec/hooks/roadmap-board.test.mjs` on the merge
 
 ## Impact
 
-- `devkit-openspec` (`plugins/openspec/hooks/roadmap-loop.mjs`): a new `status --board` output and one
-  placing function under the text board; `scripts/test-map.json` names the new test.
+- `devkit-openspec` (`plugins/openspec/hooks/roadmap-loop.mjs`): a new `status --board` output, one
+  placing function under the text board, and the repository-wide reads of the board made once for every
+  roadmap (design.md D-18); `scripts/test-map.json` names the new test.
 - `devkit-panel` (`plugins/panel/`): a new pane in new modules, `register.tsx` rewritten, the old files
   undrawn; `panel.test.tsx` rewritten; new fixtures from real output; README and types; no manifest
   is edited.
@@ -138,7 +141,12 @@ and parity tests of `plugins/openspec/hooks/roadmap-board.test.mjs` on the merge
 `node scripts/test-suite.mjs --own-files`; `python3 scripts/check.py`, `python3 scripts/gen-catalog.py --check`,
 `claude plugin validate .` and `openspec validate coordination-panels --type change --strict` pass;
 the desktop app's `plugin test plugins/panel` passes; the headless real run of AC-17 is in `evidence.md`
-before the first review round; a refresh on the six roadmaps takes about 15 s or less (design.md D-12).
+before the first review round; and the refresh bound under AC-13 (design.md D-12): a refresh of the
+roadmap panel on this repository's six roadmaps, measured in the headless run of tasks 1.7 and 6.1 from
+the `/devkit-panel` message to the landed read by the stream's timestamps, takes at most 15 s with the
+1-minute load average below the core count at the start of the run (recorded in `proof/live-skeleton.md`
+and `proof/live-run.md`); a miss is run once more on a calmer machine, and a second miss stops the work
+and goes to the coordinator with the numbers.
 
 **Decisions cited.** ADR [coordination-panels] (amends ADR 0017 decision 1); ADR 0010 decisions 3 and
 7; ADR 0017 decision 1; ADR 0020; ADR 0021; ADR 0034 decision 3 (the release note); ADR 0037 decision 5
