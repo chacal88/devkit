@@ -1,19 +1,36 @@
-fast-suite task 2.8: the same test names before and after (AC-2, AC-5; D-1 "Same test names")
+fast-suite task 3.15: the same test names before and after (AC-2, AC-5; D-1 "Same test names"), final run
 
-Names are the `ok` and `not ok` lines of the TAP output of the two whole runs (base e0d0fc00 at 4023 tests, head 28b29e85 at 4038),
-with their numbers and directives removed, sorted, compared as multisets (comm on sorted lists).
+Names are the `ok` and `not ok` lines of the TAP output of the two whole runs (base 4bf1ba8a at 4030 tests, head aad46a68 at 4063), numbers and directives removed, sorted, compared as multisets (comm on sorted lists).
 
 Base only (names the head lacks), 1:
 own-files AC-1 rule: the base commits a merge brings in are exempt unless they touch an own file
   -> D-9's "removed" column: the one test this change replaces by the pair of own-files rules below.
 
-Head only (names the base lacks), 16:
+Head only (names the base lacks), 34:
 fast-suite AC-1 the unit-tests stage and the test runner name the declared command, not the whole suite
+fast-suite AC-3 --direct needs --own-files and turns the direct tier on
+fast-suite AC-3 D-R1 an own test file selects itself in the direct tier
+fast-suite AC-3 D-R2 a folder key or a key with no direct entry keeps its files list in the direct tier
+fast-suite AC-3 D-R2 an own file with a direct entry selects only its direct tests, and only in the direct tier
+fast-suite AC-3 D-R3 the direct tier adds the scanners as the full tier does
+fast-suite AC-3 D-R4 an own file with no direct entry takes the rule it takes in the full tier
+fast-suite AC-3 a spawned --own-files --direct run prints the tier and runs only the direct tests; a train branch runs the whole suite
+fast-suite AC-3 the config and the documents put the direct tier on the phase gates and the full selection on the evidence gate
 fast-suite AC-4 --concurrency fixes the pool and turns the wait off
 fast-suite AC-4 a loaded machine slows the pool and never stalls it
 fast-suite AC-4 mayStart holds a start only for the cap or for the load while a file runs
 fast-suite AC-4 the default pool is three quarters of the cores, at least one
 fast-suite AC-4 the pool waits for the load to fall and prints one hold line
+fast-suite AC-8 S8 a fixtures module selects the scanners whichever rule it takes
+fast-suite AC-8 S8 a kept or deleted test file under plugins selects the scanners, each by that file
+fast-suite AC-8 S8 adds nothing when another own path gives the whole suite
+fast-suite AC-8 S8 selects no scanner for a path that is no test file or fixtures module under plugins
+fast-suite AC-8 a branch that adds a test file prints the scanners' selected lines and starts them
+fast-suite AC-8 mapProblems checks the direct entries (M7, M8)
+fast-suite AC-8 mapProblems checks the scanners list as it checks a links list
+fast-suite AC-8 the repository's map gives each hook script its direct entry
+fast-suite AC-8 the repository's map lists the scanners, the live files' readers and every agent file
+fast-suite AC-8 the six hub keys keep their direct tests and leave out the dropped ones
 own-files AC-1 rule: the base commits a merge brings in are exempt when they touch no own file
 own-files-by-content AC-6 a base commit counts through the merge that brings it
 own-files-by-content AC-6 a hand-resolved merge on an own file is stale
@@ -24,8 +41,8 @@ own-files-by-content AC-6 base commits that change an own file and put it back l
 own-files-by-content AC-6 ci: the check gives the local verdict for the content rule, from both entries
 own-files-by-content AC-6 contentTouched counts an overlap and a deletion point
 own-files-by-content AC-6 stages: a merge that edits other lines of an own file keeps unit-tests, evidence and review passed
-  -> D-9's "added" column: the tests this change adds (T-1 to T-16 and their guards); none comes from a split.
+  -> D-9's "added" column: the tests this change adds (T-1 to T-33 and their guards); none comes from a split.
 
 After removing the "removed" column from the base and the "added" column from the head the two sorted lists are equal:
-base only minus the removed column: 0 names; head only minus the added column: 0 names (the 16 above are exactly the added tests).
+base only minus the removed column: 0 names; head only minus the added column: 0 names (the head-only names above are exactly the added tests).
 No test is renamed or lost by a split: the nine split files' names are all in the head list (the diffs above hold no other name).

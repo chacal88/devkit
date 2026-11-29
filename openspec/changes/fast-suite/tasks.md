@@ -377,7 +377,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
 - [x] 3.13 The validation commands. Run `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, `claude plugin validate .` and
   `openspec validate fast-suite --strict`. Check: each exits 0.
-- [ ] 3.14 Conductor: the final AC-3 measure (D-10, coordinator decision 10), after the last merge of
+- [x] 3.14 Conductor: the final AC-3 measure (D-10, coordinator decision 10), after the last merge of
   the base and before the evidence stage, once. When a merge of the base came in after 3.9's head
   (`git rev-list --merges 97478afd..HEAD` prints a commit: the branch merges only its base), run the direct pair and
   the evidence-gate pair once more, as D-10 writes them, and add their sections to
@@ -391,7 +391,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   AC-3 the verifier writes cites this section and states the same plainly. Check: the closing
   section exists; a pair that ran exits 0 on both sides; the minutes in the three documents equal
   the final probe-a seconds rounded up; `python3 scripts/check.py` passes (AC-3, AC-7).
-- [ ] 3.15 Conductor: the final whole run (D-1), after the last merge of the base. Re-make the base
+- [x] 3.15 Conductor: the final whole run (D-1), after the last merge of the base. Re-make the base
   copy when the merge moved `origin/main`, run the base's names and the whole suite under one
   whole-suite lock, update `proof/head-whole.txt` and `proof/same-tests.txt`, and update the figures
   of 2.8 in the three documents when they moved. The proof file and the `evidence.md` rows of AC-2

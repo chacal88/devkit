@@ -213,3 +213,63 @@ suite: 53 files, 3613 tests, 3613 pass, 0 fail, 1261.4s, concurrency 10
   selected files: 53
 
 AC-3 measured on the direct tier: 394.9 s for a change on change-loop.mjs beside another gate, above the 300.0 s of decision 8's stop: the change stops before 3.10 and the four figures go to the coordinator (direct 394.9 s and 428.9 s; full 1001.9 s and 1261.4 s).
+
+=== 3.14: the final AC-3 measure, head aad46a68 (a merge of the base came in after 97478afd: aad46a68) ===
+probe3-a: 6b734789 test(openspec): probe a typical change on change-loop; probe3-b: dc1db94c test(openspec): probe a change on deliver-check; base ref GITHUB_BASE_REF=fast-suite-probe-base at the head. Each pair started 2 s apart under the whole-suite lock.
+(a first attempt of both pairs exited 127: a shell variable held the env prefix; it ran no test. The runs below are the repeat.)
+  direct pair before: 23:34  up 2 days,  2:03, 1 user, load averages: 4.16 8.56 10.24
+  direct a exit 0
+  direct b exit 0
+  direct pair after / full pair before: 23:41  up 2 days,  2:10, 1 user, load averages: 5.64 13.09 12.91
+  full a exit 0
+  full b exit 0
+  full pair after:  0:00  up 2 days,  2:29, 1 user, load averages: 4.27 12.63 15.56
+--- direct, probe3-a (change-loop.mjs) ---
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-declared.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-guard-modes.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-next.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-open.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-post-merge.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-release-note.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote-state.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-state-listing.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-state-stages.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs
+selected plugins/openspec/hooks/stage-models-retry.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/stage-models-table.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs
+selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/change-loop.mjs
+hold: load 24.6 at or above 14, 9 running
+hold: load 18.5 at or above 14, 9 running
+suite: 17 files, 1263 tests, 1263 pass, 0 fail, 398.8s, concurrency 10
+--- direct, probe3-b (deliver-check.mjs) ---
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+hold: load 27.3 at or above 14, 9 running
+suite: 14 files, 1026 tests, 1026 pass, 0 fail, 432.0s, concurrency 10
+  selected files: 14
+--- full --own-files, probe3-a ---
+hold: load 21.8 at or above 14, 9 running
+hold: load 18.2 at or above 14, 9 running
+hold: load 27.8 at or above 14, 9 running
+hold: load 16.1 at or above 14, 9 running
+suite: 42 files, 2660 tests, 2660 pass, 0 fail, 964.1s, concurrency 10
+  selected files: 42
+--- full --own-files, probe3-b ---
+hold: load 21.8 at or above 14, 9 running
+hold: load 18.2 at or above 14, 9 running
+hold: load 22.3 at or above 14, 9 running
+hold: load 21.2 at or above 14, 9 running
+hold: load 14.7 at or above 14, 9 running
+suite: 53 files, 3621 tests, 3621 pass, 0 fail, 1148.5s, concurrency 10
+  selected files: 53
+
+=== closing section (D-10, coordinator decision 10) ===
+Final figures (this run's): the direct tier for a change on change-loop.mjs 398.8 s (17 files), on deliver-check.mjs 432.0 s (14 files); the full --own-files selection (the evidence gate) 964.1 s (42 files) and 1148.5 s (53 files).
+AC-3's 120 s is NOT met. The reason: a run cannot end before its largest selected test file. In the final direct run for change-loop.mjs the largest files are change-loop-compozy 380.2 s, change-loop-declared 346.7 s, change-loop-remote-state 315.9 s and change-loop-remote 289.3 s, then change-loop-guard-modes 175.1 s.
+Coordinator decision 10 lifted 3.9's stop on the 300 s line (3.9 measured 394.9 s and 428.9 s; full 1001.9 s and 1261.4 s); the figures ship as measured.
+Follow-up: slow-files-split-2 (openspec/roadmap.md, task 3.10) splits those four files at their section headings so that the direct tier gets near 150 to 180 s.
+The documents keep 7 and 17 minutes: 398.8 s and 964.1 s round up to 7 and 17.
