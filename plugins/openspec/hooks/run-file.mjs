@@ -4,8 +4,7 @@
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { execFileSync } from 'node:child_process';
-import { isChangeId, isRoadmapName, listRoadmaps, roadmapOfId, mainCheckout } from './guard.mjs';
+import { isChangeId, isRoadmapName, listRoadmaps, roadmapOfId, mainCheckout, execGit } from './guard.mjs';
 import { LoopUsageError, MODEL_VALUES } from './change-loop.mjs'; // used only when a function runs, so the import cycle is harmless
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -23,7 +22,7 @@ const TICKET_FORM = /^[0-9a-f]{16}$/;
 export function runFilePath(cwd, roadmap = 'default') {
   let common;
   try {
-    common = execFileSync('git', ['-C', cwd, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    common = execGit(['-C', cwd, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch { throw new LoopUsageError(`${cwd} is not inside a git repository`); }
   return join(common, 'devkit', roadmap === 'default' ? 'roadmap-run.json' : `roadmap-run-${roadmap}.json`);
 }

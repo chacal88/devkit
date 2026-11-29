@@ -20,8 +20,7 @@
 import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
-import { findRoot, parseRoadmap, readValue, parseCommitLine, sliceReviewStale, parseStageHeader, archivedSliceOf } from './guard.mjs';
+import { findRoot, parseRoadmap, readValue, parseCommitLine, sliceReviewStale, parseStageHeader, archivedSliceOf, execGit } from './guard.mjs';
 import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, reasonText, readFlow } from './flow-check.mjs';
 import { shipConfig, locateChange, fetchPr, checksItem } from './deliver-check.mjs';
 import { mergeSetup, makeGh, withoutSetupPointer } from './merge-setup.mjs';
@@ -47,7 +46,7 @@ const ITEM = /^\s*[-*]\s+\[([ xX])\]\s+([A-Za-z0-9][\w.-]*)(?:\s+\(after:\s*([^)
 
 // ---------------------------------------------------------------- small readers
 
-const gitOut = (root, args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
+const gitOut = (root, args) => execGit(['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
 const headOf = (root) => tryGit(root, ['rev-parse', 'HEAD']);
 const sameCommit = (a, b) => Boolean(a) && Boolean(b) && (a.startsWith(b) || b.startsWith(a));
 

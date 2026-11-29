@@ -8,7 +8,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import * as guard from './guard.mjs';
@@ -18,6 +17,9 @@ import { deliveryStep } from './conduct-check.mjs';
 import { pinsIn } from './release-merge.mjs';
 import { pm, retroMd, writeRetro, mergedPr, archivePrJson, ARCHIVE_PRS, ARCHIVE_LISTING, fakeGh, scenario, archiving, TWO_PRS, put, commitAll } from './test-fixtures.mjs';
 import { makeGh } from './merge-setup.mjs';
+import { fakeGitFile, realGit, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const PLUGIN_JSON = 'plugins/openspec/.claude-plugin/plugin.json';
 const ACCEPTED = 'a path from the repository root to a JSON file, such as package.json';
@@ -168,7 +170,7 @@ const archivedRelease = ({ version, before, tag, changeTag, ...opts } = {}) => {
   return t;
 };
 const runCli = (t, args = []) => {
-  const r = spawnSync('node', [CLI, 'feat', ...args], { cwd: t.root, encoding: 'utf8', env: { ...t.env, DEVKIT_HOST: 'cli', CLAUDE_CODE_ENTRYPOINT: '' } });
+  const r = spawnNodeSync('node', [CLI, 'feat', ...args], { cwd: t.root, encoding: 'utf8', env: { ...t.env, DEVKIT_HOST: 'cli', CLAUDE_CODE_ENTRYPOINT: '' } });
   return { code: r.status, out: r.stdout, err: r.stderr };
 };
 const releaseCalls = (t) => t.gh.calls().filter((c) => c[0] === 'api' && /\/(pulls\/\d+|contents\/release\.json|git\/commits|git\/ref|git\/tags)\b/.test(c[1] ?? '') && !/\/files$/.test(c[1]));
@@ -468,7 +470,8 @@ function withReleases(s) {
 }
 const prOn = (s, base, head) => s.sim.prs().find((p) => p.base === base && p.head === head).number;
 
-test('release-tags 2: two-prs names tag-release for the merge into main and reads nothing of the test-branch change pull request', () => {
+test('release-tags 2: two-prs names tag-release for the merge into main and reads nothing of the test-branch change pull request', (t) => {
+  realGit(t);
   const s = scenario({ config: TWO_PRS_RELEASE });
   const { base, test } = s.openBoth();
   s.sim.merge(test);
@@ -482,7 +485,8 @@ test('release-tags 2: two-prs names tag-release for the merge into main and read
   assert.equal(r.routes().some((x) => x.includes(`pulls/${test}`)), false);
 });
 
-test('release-tags 2: two-prs names tag-release for the archive merge into main and reads nothing of the test-branch archive pull request', () => {
+test('release-tags 2: two-prs names tag-release for the archive merge into main and reads nothing of the test-branch archive pull request', (t) => {
+  realGit(t);
   const s = archiving({ config: TWO_PRS_RELEASE });
   const changeBase = prOn(s, 'main', 'feat');
   const changeTest = prOn(s, 'develop', 'feat');

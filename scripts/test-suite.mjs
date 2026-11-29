@@ -447,6 +447,7 @@ function runFile(file, place, options, root, runRoot, running, judged = false) {
   const folder = join(runRoot, String(place).padStart(2, '0')); // the place alone: a Unix socket path under it must stay short (runRootLimit)
   mkdirSync(folder);
   const env = { ...process.env, TMPDIR: folder };
+  if (options.realGit) env.DEVKIT_SUITE_GIT = 'real'; // a train branch's whole run is the real-git run (ADR [git-seam-tests] D-6, D-10)
   delete env.NODE_TEST_CONTEXT; // a nested `node --test` would otherwise act as a child runner and write serialized reports
   const ranFile = join(runRoot, `${String(place).padStart(2, '0')}.ran`); // beside the file's TMPDIR, so the leftover check does not see it
   const reporters = judged
@@ -584,7 +585,7 @@ function isEntry(argv1) {
 async function selectOwn(root, map, files, tier) {
   const deliver = await import(pathToFileURL(join(root, 'plugins/openspec/hooks/deliver-check.mjs')).href);
   const branch = deliver.currentBranch(root, process.env);
-  if (deliver.TRAIN_BRANCH.test(branch)) return { kind: 'whole', reason: `${branch} is a train branch` };
+  if (deliver.TRAIN_BRANCH.test(branch)) return { kind: 'whole', reason: `${branch} is a train branch`, train: true };
   let own;
   try {
     own = deliver.branchOwnPaths(root, deliver.gitFacts(root, { base: deliver.stalenessBase(root, process.env) }));
@@ -613,6 +614,8 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
   let tier = 'full';
   let judgedFiles = new Set();
   try {
+    const switched = process.env.DEVKIT_SUITE_GIT;
+    if (switched !== undefined && switched !== '' && switched !== 'real') throw new UsageError(`DEVKIT_SUITE_GIT takes real or nothing: ${switched}`); // ADR [git-seam-tests] D-6: before any file runs
     const files = suiteFiles(root);
     options = parseArgs(argv, root, files);
     const refused = testImports(root);
@@ -638,6 +641,7 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
         return 0;
       }
     }
+    options.realGit = selection?.train === true;
     judgedFiles = options.patterns.length === 0 ? new Set()
       : new Set(selection?.kind === 'files' ? selection.files.map(({ file }) => file) : options.only); // a whole-suite run is not judged (D-3)
     const chosen = selection?.kind === 'files' ? selection.files.map(({ file }) => file) : options.only.length ? options.only : files;

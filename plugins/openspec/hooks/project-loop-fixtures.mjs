@@ -6,6 +6,8 @@ import { tmpFolder } from './test-tmp.mjs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as PL from './project-loop.mjs';
+import { execGit } from './guard.mjs';
+import { spawnNodeSync } from '../../../scripts/git-fake.mjs';
 
 export const HERE = dirname(fileURLToPath(import.meta.url));
 export const PLUGIN_SCHEMAS = join(HERE, '..', 'schemas');
@@ -31,7 +33,8 @@ export const BASE_ROADMAP = '# Roadmap\n\n## Round 1\n- [ ] first\n';
 
 export const header = (stage, result = 'passed') => `<!-- devkit-stage ${stage} result=${result} attempt=1 commit=none -->\n# ${stage}\n`;
 
-export const gitq = (cwd, ...args) => run(cwd, 'git', '-c', 'user.name=t', '-c', 'user.email=t@t.t', ...args);
+// Git through the seam, with the identity the tests carry (the `-c` pair changes nothing for `init`).
+export const gitq = (cwd, ...args) => execGit(['-c', 'user.name=t', '-c', 'user.email=t@t.t', ...args], { cwd, encoding: 'utf8', env: ENV, stdio: ['pipe', 'pipe', 'pipe'] });
 export const put = (root, files) => {
   for (const [f, body] of Object.entries(files)) {
     mkdirSync(dirname(join(root, f)), { recursive: true });
@@ -48,7 +51,7 @@ export function ciEnv(root, env = {}) {
 }
 // The same check through both entries: deliver-check.mjs --ci and guard.mjs ci.
 export const bothCi = (root, env = {}) => [[DELIVER_FILE, '--ci'], [GUARD_FILE, 'ci']].map((argv) => {
-  const r = spawnSync(process.execPath, argv, { cwd: root, encoding: 'utf8', env: ciEnv(root, env) });
+  const r = spawnNodeSync(process.execPath, argv, { cwd: root, encoding: 'utf8', env: ciEnv(root, env) });
   return { code: r.status, out: r.stdout, err: r.stderr };
 });
 export const failsWith = (root, pattern, env) => {
@@ -59,7 +62,7 @@ export const failsWith = (root, pattern, env) => {
   }
 };
 export const hook = (mode, root, input, env = {}) => {
-  const r = spawnSync(process.execPath, [GUARD_FILE, mode], { cwd: root, encoding: 'utf8', env: { ...ENV, ...env }, input: JSON.stringify({ cwd: root, ...input }) });
+  const r = spawnNodeSync(process.execPath, [GUARD_FILE, mode], { cwd: root, encoding: 'utf8', env: { ...ENV, ...env }, input: JSON.stringify({ cwd: root, ...input }) });
   return { code: r.status, err: r.stderr, out: r.stdout };
 };
 export const prCreate = (root, env) => hook('bash', root, { tool_name: 'Bash', tool_input: { command: 'gh pr create --title t --body b' } }, env);

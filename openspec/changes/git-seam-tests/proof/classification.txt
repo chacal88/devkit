@@ -1,0 +1,282 @@
+git-seam-tests: the classification of the suite (AC-1), 2026-11-28
+
+Scope of the measurement (coordinator's decision, 2026-11-28: no whole-suite run; per-file time and git
+calls come from fast-suite's proof, and seven files are counted alone here):
+- snapshot: fast-suite's head 8ee89e99 (72 test files under the suite's four folders, 68 that the runner
+  runs), extracted with `git archive` into a scratch folder outside the repository.
+- each file ran alone, never while /var/tmp/devkit-suite/whole-suite.lock existed:
+    env TMPDIR=/var/tmp/gst-measure PATH=<shim>:$PATH node --import <preload.mjs> --test <file>
+  The shim is a `git` on PATH that appends "<running test>\t<subcommand>" to a log and execs /usr/bin/git.
+  The preload wraps node:test's `test` so each test writes its name to a file the shim reads (git calls of
+  child processes are attributed too), and logs every child Node process a test starts.
+- classes per test: "no git" (no git call), "facts only" (git calls, none of merge, rebase, push, fetch,
+  pull, clone, merge-tree, merge-file, cherry-pick), "merge or remote" (at least one of those). The last
+  class is an upper bound of AC-7's real layer: it also holds decision tests whose fixture fetches or merges.
+- all seven files passed (exit 0). The shim, the preload, the runner and the report are in
+  proof/classification-tools/ (FILES="<test files>" SCRATCH=<folder> sh measure.sh; node report.mjs <out>).
+
+Per file (seconds alone under load 6 to 13; tests; git calls by class):
+  plugins/openspec/hooks/change-loop-next.test.mjs | 102 s alone | 94 tests: 58 no git, 26 git for facts only, 10 run a merge or remote command | git calls 1876: facts-only tests 726 (38.7%), merge-or-remote tests 1149 (61.2%), module level 1 (0.1%) | 1 tests start 2 child node processes
+  plugins/openspec/hooks/conduct-check-rows.test.mjs | 165 s alone | 68 tests: 4 no git, 1 git for facts only, 63 run a merge or remote command | git calls 3798: facts-only tests 3 (0.1%), merge-or-remote tests 3794 (99.9%), module level 1 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/deliver-check-items.test.mjs | 146 s alone | 169 tests: 55 no git, 105 git for facts only, 9 run a merge or remote command | git calls 3587: facts-only tests 3282 (91.5%), merge-or-remote tests 304 (8.5%), module level 1 (0.0%) | 3 tests start 28 child node processes
+  plugins/openspec/hooks/delivery-train-depart.test.mjs | 106 s alone | 16 tests: 0 no git, 0 git for facts only, 16 run a merge or remote command | git calls 3374: facts-only tests 0 (0.0%), merge-or-remote tests 3373 (100.0%), module level 1 (0.0%) | 11 tests start 28 child node processes
+  plugins/openspec/hooks/guard.test.mjs | 36 s alone | 160 tests: 68 no git, 91 git for facts only, 1 run a merge or remote command | git calls 688: facts-only tests 643 (93.5%), merge-or-remote tests 44 (6.4%), module level 1 (0.1%) | 82 tests start 314 child node processes
+  plugins/openspec/hooks/release-merge.test.mjs | 238 s alone | 71 tests: 13 no git, 0 git for facts only, 58 run a merge or remote command | git calls 7707: facts-only tests 0 (0.0%), merge-or-remote tests 7706 (100.0%), module level 1 (0.0%) | 54 tests start 98 child node processes
+  plugins/openspec/hooks/status-line.test.mjs | 25 s alone | 50 tests: 27 no git, 23 git for facts only, 0 run a merge or remote command | git calls 590: facts-only tests 589 (99.8%), merge-or-remote tests 0 (0.0%), module level 1 (0.2%) | 19 tests start 58 child node processes
+  SAMPLE TOTAL | 628 tests: 225 no git (35.8%), 246 facts only (39.2%), 157 merge or remote command (25.0%) | git calls 21620: facts-only 5243 (24.3%), merge-or-remote 16370 (75.7%), module 7 (0.0%) | 170 tests start 528 child node processes
+
+Git calls of the sample by subcommand kind (21620 calls):
+   16954   78.4%  reads (rev-parse, symbolic-ref, status, merge-base, rev-list, diff-tree, ls-tree, show, diff, log, ...)
+    3319   15.4%  fixture or state writes (init, add, commit, checkout, switch, branch, config, remote, ...)
+     809    3.7%  merges and remotes (merge, merge-tree, merge-file, fetch, push, ...)
+     538    2.5%  worktree (list and add)
+
+Cost of one call on this machine (load 11 to 13, from a Node process holding a large heap):
+  node -> git rev-parse: 13.7 ms per call; node -> node -e 0: 20.6 ms per start.
+  Sample: 21620 git calls x 13.7 ms = 296 s of the 815 s the seven files took alone (36%). The shim adds a
+  shell and a cat per call (about 5 ms), so without it the share is nearer 296 / (815 - 108) = 42%.
+
+fast-suite's figures (read from openspec/changes/fast-suite/proof/ on fast-suite's branch, not re-measured here):
+  profile.txt: the nine slowest files make 5705 to 26249 git calls each (deliver-check.test.mjs 26249 in
+    1048.8 s; deliver-check-archive 13663; delivery-train 11897; project-loop 10672; delivery-models 10074;
+    change-loop 10002; conduct-check 8693; roadmap-loop-upfront 6467; change-loop-compozy 5705); the git
+    counts there are lower bounds (cleanEnv drops the profiler's variable).
+  after-l2.txt: the whole suite after the repository template (L2), 741 s at 14 files at once.
+  levers.txt: summed per-file time 6336.6 s; at most 10 files at once the run cannot end below 634 s.
+  gate-pair.txt: a change on change-loop.mjs selects 41 of 68 files and takes 1047.2 s; one on
+    deliver-check.mjs 53 files and 1314.5 s.
+
+What the sample says (for the design's targets):
+1. 225 of 628 sampled tests (35.8%) make no git call: they already decide without a repository.
+2. 246 tests (39.2%) call git only to build and read a fixture repository; they make 24.3% of the calls.
+3. 157 tests (25.0%) run a merge or remote command and make 75.7% of the calls; most of them are in
+   release-merge (58), conduct-check-rows (63) and delivery-train-depart (16). Only the train's and the
+   release's merge tests are AC-7's real layer by the request; conduct-check-rows' fetches and merges build
+   facts for a decision, so the plan classifies those by reading the tests.
+4. 78.4% of the calls are reads a fake can answer from recorded facts; fixture writes are 15.4%.
+5. Git spawns are about a third of a file's time. Converting every test outside the train's and the
+   release's merge tests (all sampled calls but release-merge's 7707 and delivery-train-depart's 3374,
+   10539 calls, 49% of the sample's calls) saves at most 10539 x 13.7 ms = 144 s of the sample's 815 s
+   (18%); converting only the facts-only class saves 5243 x 13.7 ms = 72 s (9%). The rest of a file's time
+   is not git: Node work per test, fixture folders, and child hook processes (170 tests start 528 Node
+   processes; a hook script's start costs more than 20.6 ms, as it loads a large module).
+6. So the targets the design sets from this sample are bounded: with git spawns at about 36% of the time,
+   the whole suite cannot fall below about 64% of its time from the fake alone (741 s -> about 475 s at the
+   same concurrency) even if every git call went away; the design states its target between that floor
+   and the converted share it plans.
+
+git-seam-tests: after the conversion (task 4.6), 2026-11-29
+
+Scope of the measurement (AC-1; D-12, "AC-3 and AC-1"):
+- snapshots: two detached worktrees of this repository, outside the change's own worktree, because the
+  R-checkout tests (`git ls-files` of the repository the suite runs in) need the snapshot to be a git
+  repository, which a `git archive` extract is not:
+    base: git worktree add --detach /var/tmp/devkit-git-seam/base e1a8a7b7 (72 suite test files)
+    head: git worktree add --detach /var/tmp/devkit-git-seam/head bae380ba (this branch's HEAD then, a
+          clean tree; 74 suite test files: the base's 72 plus git-seam.test.mjs and git-fake.test.mjs)
+    head again: after commits 8d448cda, de37d7e5 and eafff46f put 24 tests on the fake, a new detached
+          worktree of this branch's HEAD 4fb96614 (same path), and only the three test files those commits
+          changed measured again: setup-block.test.mjs, version-pin.test.mjs, change-loop-compozy.test.mjs.
+          Their runs replace bae380ba's in the head tables; the other 71 files' counts are bae380ba's.
+          `git diff --stat bae380ba 4fb96614 -- '*.test.mjs' '*fixtures*.mjs' scripts/git-fake*.mjs` shows
+          only those three files (3 files changed, 21 insertions, 9 deletions), and between the two commits
+          nothing else changed outside openspec/changes/git-seam-tests/ (design.md, proposal.md,
+          readiness.md), so no other test file, fixture, fake or product file differs.
+  The file lists are `suiteFiles()` of each snapshot's scripts/test-suite.mjs. Both worktrees were
+  removed with `git worktree remove` after the counts.
+- each file ran alone with proof/classification-tools/ (measure.sh, git-shim.sh as tool/bin/git,
+  preload.mjs), with DEVKIT_SUITE_GIT unset (`env -u DEVKIT_SUITE_GIT`; on the head that is the fake):
+    env -u DEVKIT_SUITE_GIT FILES="<list n>" SCRATCH=<scratch>/<base|head> sh measure.sh
+  Six lists per snapshot (files dealt largest first by size), the twelve lists at once as background
+  commands of the tool; measure.sh waited while /var/tmp/devkit-suite/whole-suite.lock existed (it never
+  did). Other sessions' gates may have run beside it: the machine had no exclusive window (the
+  coordinator's decision: counts do not depend on load). Load (1, 5, 15 min): 2.33 3.49 4.73 at the start
+  (12:46), up to 19.46 during the runs, 4.77 8.14 10.61 at the end of the twelve lists (13:11), 4.38 5.88
+  9.03 after the reruns below (13:15). The seconds below are under that load, twelve files at once.
+- exits: every file passed (exit 0) but two, in both snapshots, for reasons of the measurement and not of
+  the code; each was run again alone, and its rerun replaces it in the tables:
+    change-loop-remote-state.test.mjs (exit 1 in both): `change-budget AC-1 next at the cap ...` compares a
+      path under TMPDIR, and measure.sh's TMPDIR=/var/tmp/gst-measure is a symbolic link
+      (/private/var/tmp/...); rerun with TMPDIR=/private/var/tmp/gst-measure, exit 0.
+    install-schemas.test.mjs (exit 1 in both): the test builds its PATH from the folders of `bash` and
+      `git`; with the shim, `git`'s folder is the shim's, so the script found no `dirname`; rerun with a
+      shim folder that also links every program of /usr/bin and /bin, exit 0.
+  flow-check.test.mjs was also run again alone (exit 0 in both runs): its `flow-check AC-9` test runs the
+  CLI on a lean environment that drops the shim's variables, so 20 calls had no test; the rerun's shim
+  (git-shim2.sh in the scratch folder, not committed) reads the variables from the nearest ancestor
+  process that has them, and the 20 calls are that test's.
+- the three files measured again at 4fb96614 ran with the same measure.sh and preload.mjs and git-shim2.sh as
+  tool/bin/git, DEVKIT_SUITE_GIT unset, measure.sh's lock wait kept (the lock never existed), as two
+  background commands of the tool (change-loop-compozy alone; version-pin then setup-block). All three passed
+  (exit 0). Load (1, 5, 15 min): 12.08 20.22 14.79 at the start (13:33), up to 46.08 27.25 18.51 at the end
+  of change-loop-compozy, 17.69 22.72 17.50 after the worktree was removed (13:39); other sessions' gates ran
+  beside it.
+- classes per test are report.mjs's: "no git", "facts only" (git calls, none of merge, rebase, push,
+  fetch, pull, clone, merge-tree, merge-file, cherry-pick), "real-layer command" (at least one of those).
+  On the head every call the shim counts is a real git process: the fake never starts git, so on the
+  head "facts only" and "real-layer command" are both real calls (proof/fake-count.txt sorts them by
+  D-7 rule).
+- test names are those of node:test's top-level `test` (the preload wraps only that); a subtest's calls
+  count for its top-level test.
+
+Per file, the base (e1a8a7b7, real git everywhere):
+  plugins/compozy/kit/scripts/adoption.test.mjs | 0 s alone | 32 tests: 32 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/compozy/kit/scripts/devkit-kit.test.mjs | 4 s alone | 24 tests: 24 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/compozy/kit/scripts/gen-agents.test.mjs | 2 s alone | 23 tests: 23 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 7 tests start 29 child node processes
+  plugins/compozy/kit/scripts/install-kit.test.mjs | 2 s alone | 15 tests: 12 no git, 3 git for facts only, 0 run a real-layer command | git calls 3: facts-only tests 3 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 14 tests start 43 child node processes
+  plugins/compozy/kit/scripts/loop-templates.test.mjs | 0 s alone | 36 tests: 36 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/core/skills/review-change/scripts/review-round.test.mjs | 5 s alone | 130 tests: 126 no git, 4 git for facts only, 0 run a real-layer command | git calls 28: facts-only tests 28 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 43 tests start 151 child node processes
+  plugins/openspec/hooks/archive-links.test.mjs | 1 s alone | 13 tests: 13 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 5 tests start 9 child node processes
+  plugins/openspec/hooks/change-loop-compozy.test.mjs | 323 s alone | 201 tests: 114 no git, 69 git for facts only, 18 run a real-layer command | git calls 5580: facts-only tests 3437 (61.6%), real-layer tests 2142 (38.4%), module level 1 (0.0%) | 22 tests start 56 child node processes
+  plugins/openspec/hooks/change-loop-declared.test.mjs | 296 s alone | 72 tests: 34 no git, 17 git for facts only, 21 run a real-layer command | git calls 6740: facts-only tests 721 (10.7%), real-layer tests 6018 (89.3%), module level 1 (0.0%) | 7 tests start 8 child node processes
+  plugins/openspec/hooks/change-loop-guard-modes.test.mjs | 133 s alone | 46 tests: 4 no git, 41 git for facts only, 1 run a real-layer command | git calls 1615: facts-only tests 1509 (93.4%), real-layer tests 105 (6.5%), module level 1 (0.1%) | 39 tests start 194 child node processes
+  plugins/openspec/hooks/change-loop-next.test.mjs | 102 s alone | 94 tests: 58 no git, 26 git for facts only, 10 run a real-layer command | git calls 1876: facts-only tests 726 (38.7%), real-layer tests 1149 (61.2%), module level 1 (0.1%) | 1 tests start 2 child node processes
+  plugins/openspec/hooks/change-loop-open.test.mjs | 86 s alone | 43 tests: 24 no git, 5 git for facts only, 14 run a real-layer command | git calls 1342: facts-only tests 226 (16.8%), real-layer tests 1115 (83.1%), module level 1 (0.1%) | 6 tests start 11 child node processes
+  plugins/openspec/hooks/change-loop-post-merge.test.mjs | 49 s alone | 22 tests: 10 no git, 1 git for facts only, 11 run a real-layer command | git calls 1543: facts-only tests 46 (3.0%), real-layer tests 1496 (97.0%), module level 1 (0.1%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/change-loop-release-note.test.mjs | 142 s alone | 22 tests: 4 no git, 2 git for facts only, 16 run a real-layer command | git calls 3550: facts-only tests 59 (1.7%), real-layer tests 3490 (98.3%), module level 1 (0.0%) | 1 tests start 2 child node processes
+  plugins/openspec/hooks/change-loop-remote-state.test.mjs | 186 s alone | 159 tests: 97 no git, 24 git for facts only, 38 run a real-layer command | git calls 4737: facts-only tests 1678 (35.4%), real-layer tests 3058 (64.6%), module level 1 (0.0%) | 4 tests start 5 child node processes
+  plugins/openspec/hooks/change-loop-remote.test.mjs | 247 s alone | 40 tests: 0 no git, 4 git for facts only, 36 run a real-layer command | git calls 4382: facts-only tests 106 (2.4%), real-layer tests 4275 (97.6%), module level 1 (0.0%) | 4 tests start 8 child node processes
+  plugins/openspec/hooks/change-state-listing.test.mjs | 60 s alone | 13 tests: 2 no git, 7 git for facts only, 4 run a real-layer command | git calls 1842: facts-only tests 423 (23.0%), real-layer tests 1418 (77.0%), module level 1 (0.1%) | 4 tests start 11 child node processes
+  plugins/openspec/hooks/change-state-stages.test.mjs | 54 s alone | 13 tests: 1 no git, 8 git for facts only, 4 run a real-layer command | git calls 1339: facts-only tests 441 (32.9%), real-layer tests 897 (67.0%), module level 1 (0.1%) | 2 tests start 7 child node processes
+  plugins/openspec/hooks/compozy-driver.test.mjs | 3 s alone | 16 tests: 16 no git, 0 git for facts only, 0 run a real-layer command | git calls 1: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 1 (100.0%) | 6 tests start 10 child node processes
+  plugins/openspec/hooks/conduct-check-release.test.mjs | 85 s alone | 17 tests: 1 no git, 0 git for facts only, 16 run a real-layer command | git calls 2352: facts-only tests 0 (0.0%), real-layer tests 2351 (100.0%), module level 1 (0.0%) | 2 tests start 3 child node processes
+  plugins/openspec/hooks/conduct-check-rows.test.mjs | 105 s alone | 68 tests: 4 no git, 1 git for facts only, 63 run a real-layer command | git calls 4087: facts-only tests 3 (0.1%), real-layer tests 4083 (99.9%), module level 1 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/conduct-check-sessions.test.mjs | 85 s alone | 39 tests: 5 no git, 0 git for facts only, 34 run a real-layer command | git calls 2656: facts-only tests 0 (0.0%), real-layer tests 2655 (100.0%), module level 1 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/deliver-check-archive-phase.test.mjs | 156 s alone | 50 tests: 5 no git, 45 git for facts only, 0 run a real-layer command | git calls 3062: facts-only tests 3061 (100.0%), real-layer tests 0 (0.0%), module level 1 (0.0%) | 22 tests start 80 child node processes
+  plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs | 266 s alone | 129 tests: 24 no git, 104 git for facts only, 1 run a real-layer command | git calls 7312: facts-only tests 7284 (99.6%), real-layer tests 27 (0.4%), module level 1 (0.0%) | 5 tests start 9 child node processes
+  plugins/openspec/hooks/deliver-check-archive-summary.test.mjs | 116 s alone | 84 tests: 33 no git, 48 git for facts only, 3 run a real-layer command | git calls 3249: facts-only tests 2697 (83.0%), real-layer tests 551 (17.0%), module level 1 (0.0%) | 15 tests start 29 child node processes
+  plugins/openspec/hooks/deliver-check-cli.test.mjs | 292 s alone | 108 tests: 38 no git, 67 git for facts only, 3 run a real-layer command | git calls 9158: facts-only tests 8410 (91.8%), real-layer tests 747 (8.2%), module level 1 (0.0%) | 67 tests start 157 child node processes
+  plugins/openspec/hooks/deliver-check-items.test.mjs | 163 s alone | 174 tests: 55 no git, 110 git for facts only, 9 run a real-layer command | git calls 3645: facts-only tests 3340 (91.6%), real-layer tests 304 (8.3%), module level 1 (0.0%) | 3 tests start 28 child node processes
+  plugins/openspec/hooks/deliver-check-merge-mode.test.mjs | 119 s alone | 34 tests: 10 no git, 24 git for facts only, 0 run a real-layer command | git calls 4734: facts-only tests 4733 (100.0%), real-layer tests 0 (0.0%), module level 1 (0.0%) | 12 tests start 34 child node processes
+  plugins/openspec/hooks/deliver-check-own-files.test.mjs | 139 s alone | 42 tests: 0 no git, 2 git for facts only, 40 run a real-layer command | git calls 4927: facts-only tests 77 (1.6%), real-layer tests 4849 (98.4%), module level 1 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/deliver-check-records.test.mjs | 108 s alone | 53 tests: 21 no git, 10 git for facts only, 22 run a real-layer command | git calls 3107: facts-only tests 251 (8.1%), real-layer tests 2855 (91.9%), module level 1 (0.0%) | 4 tests start 6 child node processes
+  plugins/openspec/hooks/deliver-check-update-step.test.mjs | 200 s alone | 9 tests: 0 no git, 0 git for facts only, 9 run a real-layer command | git calls 9570: facts-only tests 0 (0.0%), real-layer tests 9569 (100.0%), module level 1 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/delivery-models-archive.test.mjs | 98 s alone | 36 tests: 5 no git, 0 git for facts only, 31 run a real-layer command | git calls 3200: facts-only tests 0 (0.0%), real-layer tests 3199 (100.0%), module level 1 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/delivery-models-rows.test.mjs | 136 s alone | 163 tests: 82 no git, 23 git for facts only, 58 run a real-layer command | git calls 3120: facts-only tests 66 (2.1%), real-layer tests 3036 (97.3%), module level 18 (0.6%) | 30 tests start 39 child node processes
+  plugins/openspec/hooks/delivery-models-support.test.mjs | 80 s alone | 8 tests: 1 no git, 0 git for facts only, 7 run a real-layer command | git calls 3657: facts-only tests 0 (0.0%), real-layer tests 3656 (100.0%), module level 1 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/delivery-train-after.test.mjs | 296 s alone | 42 tests: 9 no git, 0 git for facts only, 33 run a real-layer command | git calls 10227: facts-only tests 0 (0.0%), real-layer tests 10226 (100.0%), module level 1 (0.0%) | 28 tests start 116 child node processes
+  plugins/openspec/hooks/delivery-train-archives.test.mjs | 44 s alone | 31 tests: 18 no git, 0 git for facts only, 13 run a real-layer command | git calls 1629: facts-only tests 0 (0.0%), real-layer tests 1628 (99.9%), module level 1 (0.1%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/delivery-train-boarding.test.mjs | 199 s alone | 83 tests: 28 no git, 2 git for facts only, 53 run a real-layer command | git calls 5486: facts-only tests 72 (1.3%), real-layer tests 5413 (98.7%), module level 1 (0.0%) | 25 tests start 41 child node processes
+  plugins/openspec/hooks/delivery-train-depart.test.mjs | 144 s alone | 17 tests: 0 no git, 0 git for facts only, 17 run a real-layer command | git calls 3719: facts-only tests 0 (0.0%), real-layer tests 3718 (100.0%), module level 1 (0.0%) | 12 tests start 33 child node processes
+  plugins/openspec/hooks/delivery-train-next.test.mjs | 65 s alone | 24 tests: 0 no git, 0 git for facts only, 24 run a real-layer command | git calls 1930: facts-only tests 0 (0.0%), real-layer tests 1929 (99.9%), module level 1 (0.1%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/flow-check.test.mjs | 143 s alone | 175 tests: 85 no git, 77 git for facts only, 13 run a real-layer command | git calls 5165: facts-only tests 3990 (77.3%), real-layer tests 1164 (22.5%), module level 11 (0.2%) | 11 tests start 22 child node processes
+  plugins/openspec/hooks/guard.test.mjs | 43 s alone | 176 tests: 81 no git, 94 git for facts only, 1 run a real-layer command | git calls 701: facts-only tests 656 (93.6%), real-layer tests 44 (6.3%), module level 1 (0.1%) | 86 tests start 325 child node processes
+  plugins/openspec/hooks/jira-task.test.mjs | 0 s alone | 22 tests: 22 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/merge-setup.test.mjs | 11 s alone | 25 tests: 13 no git, 11 git for facts only, 1 run a real-layer command | git calls 364: facts-only tests 115 (31.6%), real-layer tests 248 (68.1%), module level 1 (0.3%) | 3 tests start 5 child node processes
+  plugins/openspec/hooks/project-loop-documents.test.mjs | 53 s alone | 19 tests: 2 no git, 0 git for facts only, 17 run a real-layer command | git calls 1304: facts-only tests 0 (0.0%), real-layer tests 1304 (100.0%), module level 0 (0.0%) | 2 tests start 3 child node processes
+  plugins/openspec/hooks/project-loop-next.test.mjs | 125 s alone | 32 tests: 0 no git, 0 git for facts only, 32 run a real-layer command | git calls 3357: facts-only tests 0 (0.0%), real-layer tests 3357 (100.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/project-loop-rounds.test.mjs | 134 s alone | 33 tests: 14 no git, 0 git for facts only, 19 run a real-layer command | git calls 2992: facts-only tests 0 (0.0%), real-layer tests 2992 (100.0%), module level 0 (0.0%) | 2 tests start 10 child node processes
+  plugins/openspec/hooks/project-loop-start.test.mjs | 95 s alone | 74 tests: 17 no git, 38 git for facts only, 19 run a real-layer command | git calls 3112: facts-only tests 1942 (62.4%), real-layer tests 1169 (37.6%), module level 1 (0.0%) | 39 tests start 80 child node processes
+  plugins/openspec/hooks/release-merge.test.mjs | 254 s alone | 80 tests: 20 no git, 0 git for facts only, 60 run a real-layer command | git calls 8201: facts-only tests 0 (0.0%), real-layer tests 8200 (100.0%), module level 1 (0.0%) | 56 tests start 100 child node processes
+  plugins/openspec/hooks/release-note.test.mjs | 208 s alone | 99 tests: 36 no git, 10 git for facts only, 53 run a real-layer command | git calls 6237: facts-only tests 379 (6.1%), real-layer tests 5857 (93.9%), module level 1 (0.0%) | 26 tests start 40 child node processes
+  plugins/openspec/hooks/release-tags.test.mjs | 57 s alone | 47 tests: 14 no git, 31 git for facts only, 2 run a real-layer command | git calls 1479: facts-only tests 1305 (88.2%), real-layer tests 173 (11.7%), module level 1 (0.1%) | 4 tests start 7 child node processes
+  plugins/openspec/hooks/roadmap-loop-followups.test.mjs | 260 s alone | 123 tests: 52 no git, 66 git for facts only, 5 run a real-layer command | git calls 4729: facts-only tests 4020 (85.0%), real-layer tests 708 (15.0%), module level 1 (0.0%) | 22 tests start 38 child node processes
+  plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs | 223 s alone | 36 tests: 9 no git, 19 git for facts only, 8 run a real-layer command | git calls 3682: facts-only tests 2066 (56.1%), real-layer tests 1615 (43.9%), module level 1 (0.0%) | 6 tests start 17 child node processes
+  plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs | 157 s alone | 45 tests: 17 no git, 17 git for facts only, 11 run a real-layer command | git calls 2962: facts-only tests 1676 (56.6%), real-layer tests 1285 (43.4%), module level 1 (0.0%) | 10 tests start 31 child node processes
+  plugins/openspec/hooks/roadmap-loop.test.mjs | 349 s alone | 118 tests: 61 no git, 52 git for facts only, 5 run a real-layer command | git calls 5931: facts-only tests 4324 (72.9%), real-layer tests 1606 (27.1%), module level 1 (0.0%) | 6 tests start 69 child node processes
+  plugins/openspec/hooks/roadmap-named.test.mjs | 261 s alone | 293 tests: 131 no git, 147 git for facts only, 15 run a real-layer command | git calls 5437: facts-only tests 4205 (77.3%), real-layer tests 1231 (22.6%), module level 1 (0.0%) | 8 tests start 11 child node processes
+  plugins/openspec/hooks/stage-models-retry.test.mjs | 84 s alone | 15 tests: 0 no git, 15 git for facts only, 0 run a real-layer command | git calls 1054: facts-only tests 1053 (99.9%), real-layer tests 0 (0.0%), module level 1 (0.1%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/stage-models-roadmap.test.mjs | 111 s alone | 25 tests: 14 no git, 11 git for facts only, 0 run a real-layer command | git calls 1765: facts-only tests 1764 (99.9%), real-layer tests 0 (0.0%), module level 1 (0.1%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/stage-models-spend.test.mjs | 35 s alone | 24 tests: 19 no git, 5 git for facts only, 0 run a real-layer command | git calls 574: facts-only tests 573 (99.8%), real-layer tests 0 (0.0%), module level 1 (0.2%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/stage-models-table.test.mjs | 67 s alone | 55 tests: 43 no git, 8 git for facts only, 4 run a real-layer command | git calls 751: facts-only tests 701 (93.3%), real-layer tests 49 (6.5%), module level 1 (0.1%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/status-line.test.mjs | 32 s alone | 50 tests: 27 no git, 23 git for facts only, 0 run a real-layer command | git calls 596: facts-only tests 595 (99.8%), real-layer tests 0 (0.0%), module level 1 (0.2%) | 19 tests start 58 child node processes
+  plugins/openspec/hooks/test-suite.test.mjs | 30 s alone | 105 tests: 51 no git, 54 git for facts only, 0 run a real-layer command | git calls 712: facts-only tests 712 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 42 tests start 84 child node processes
+  plugins/openspec/hooks/test-tmp.test.mjs | 1 s alone | 12 tests: 12 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 5 tests start 5 child node processes
+  plugins/openspec/hooks/validate-type.test.mjs | 3 s alone | 11 tests: 11 no git, 0 git for facts only, 0 run a real-layer command | git calls 1: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 1 (100.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/version-pin.test.mjs | 89 s alone | 76 tests: 30 no git, 35 git for facts only, 11 run a real-layer command | git calls 1052: facts-only tests 540 (51.3%), real-layer tests 448 (42.6%), module level 64 (6.1%) | 20 tests start 31 child node processes
+  plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs | 14 s alone | 9 tests: 0 no git, 8 git for facts only, 1 run a real-layer command | git calls 356: facts-only tests 277 (77.8%), real-layer tests 78 (21.9%), module level 1 (0.3%) | 8 tests start 23 child node processes
+  plugins/openspec/skills/devkit/scripts/gh-version.test.mjs | 1 s alone | 3 tests: 3 no git, 0 git for facts only, 0 run a real-layer command | git calls 1: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 1 (100.0%) | 1 tests start 6 child node processes
+  plugins/openspec/skills/devkit/scripts/github-setup.test.mjs | 58 s alone | 49 tests: 4 no git, 45 git for facts only, 0 run a real-layer command | git calls 354: facts-only tests 353 (99.7%), real-layer tests 0 (0.0%), module level 1 (0.3%) | 45 tests start 87 child node processes
+  plugins/openspec/skills/devkit/scripts/install-schemas.test.mjs | 2 s alone | 11 tests: 0 no git, 11 git for facts only, 0 run a real-layer command | git calls 19: facts-only tests 19 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs | 1 s alone | 5 tests: 5 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 5 tests start 11 child node processes
+  plugins/openspec/skills/devkit/scripts/project-settings.test.mjs | 1 s alone | 14 tests: 13 no git, 1 git for facts only, 0 run a real-layer command | git calls 1: facts-only tests 1 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 13 tests start 18 child node processes
+  plugins/openspec/skills/devkit/scripts/setup-block.test.mjs | 4 s alone | 21 tests: 2 no git, 19 git for facts only, 0 run a real-layer command | git calls 59: facts-only tests 59 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 21 tests start 74 child node processes
+  plugins/openspec/skills/devkit/scripts/ship-entry.test.mjs | 1 s alone | 10 tests: 10 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 10 tests start 18 child node processes
+  BASE TOTAL | 4117 tests: 1787 no git (43.4%), 1444 facts only (35.1%), 886 real-layer command (21.5%) | git calls 188353: facts-only 70722 (37.5%), real-layer 117487 (62.4%), module 144 (0.1%) | 860 tests start 2294 child node processes
+
+Per file, the head (4fb96614; DEVKIT_SUITE_GIT unset: the fake in every converted file; three files measured at
+4fb96614 and the other 71 at bae380ba, as "the head" in the scope above says):
+  plugins/compozy/kit/scripts/adoption.test.mjs | 0 s alone | 32 tests: 32 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/compozy/kit/scripts/devkit-kit.test.mjs | 6 s alone | 24 tests: 24 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/compozy/kit/scripts/gen-agents.test.mjs | 3 s alone | 23 tests: 23 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 7 tests start 29 child node processes
+  plugins/compozy/kit/scripts/install-kit.test.mjs | 2 s alone | 15 tests: 12 no git, 3 git for facts only, 0 run a real-layer command | git calls 3: facts-only tests 3 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 14 tests start 43 child node processes
+  plugins/compozy/kit/scripts/loop-templates.test.mjs | 1 s alone | 36 tests: 36 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/core/skills/review-change/scripts/review-round.test.mjs | 5 s alone | 130 tests: 130 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 43 tests start 151 child node processes
+  plugins/openspec/hooks/archive-links.test.mjs | 0 s alone | 13 tests: 13 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 5 tests start 9 child node processes
+  plugins/openspec/hooks/change-loop-compozy.test.mjs | 160 s alone | 201 tests: 198 no git, 3 git for facts only, 0 run a real-layer command | git calls 5: facts-only tests 5 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 22 tests start 56 child node processes
+  plugins/openspec/hooks/change-loop-declared.test.mjs | 140 s alone | 72 tests: 70 no git, 0 git for facts only, 2 run a real-layer command | git calls 1270: facts-only tests 0 (0.0%), real-layer tests 1270 (100.0%), module level 0 (0.0%) | 7 tests start 8 child node processes
+  plugins/openspec/hooks/change-loop-guard-modes.test.mjs | 71 s alone | 46 tests: 46 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 39 tests start 194 child node processes
+  plugins/openspec/hooks/change-loop-next.test.mjs | 52 s alone | 94 tests: 83 no git, 11 git for facts only, 0 run a real-layer command | git calls 22: facts-only tests 22 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 1 tests start 2 child node processes
+  plugins/openspec/hooks/change-loop-open.test.mjs | 66 s alone | 43 tests: 31 no git, 2 git for facts only, 10 run a real-layer command | git calls 759: facts-only tests 20 (2.6%), real-layer tests 739 (97.4%), module level 0 (0.0%) | 6 tests start 11 child node processes
+  plugins/openspec/hooks/change-loop-post-merge.test.mjs | 23 s alone | 22 tests: 22 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/change-loop-release-note.test.mjs | 99 s alone | 22 tests: 13 no git, 0 git for facts only, 9 run a real-layer command | git calls 1709: facts-only tests 0 (0.0%), real-layer tests 1709 (100.0%), module level 0 (0.0%) | 1 tests start 2 child node processes
+  plugins/openspec/hooks/change-loop-remote-state.test.mjs | 103 s alone | 159 tests: 156 no git, 3 git for facts only, 0 run a real-layer command | git calls 5: facts-only tests 5 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 4 tests start 5 child node processes
+  plugins/openspec/hooks/change-loop-remote.test.mjs | 133 s alone | 40 tests: 16 no git, 9 git for facts only, 15 run a real-layer command | git calls 750: facts-only tests 51 (6.8%), real-layer tests 699 (93.2%), module level 0 (0.0%) | 4 tests start 8 child node processes
+  plugins/openspec/hooks/change-state-listing.test.mjs | 35 s alone | 13 tests: 13 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 4 tests start 11 child node processes
+  plugins/openspec/hooks/change-state-stages.test.mjs | 29 s alone | 13 tests: 13 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 2 tests start 7 child node processes
+  plugins/openspec/hooks/compozy-driver.test.mjs | 7 s alone | 16 tests: 16 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 6 tests start 10 child node processes
+  plugins/openspec/hooks/conduct-check-release.test.mjs | 6 s alone | 17 tests: 17 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 2 tests start 3 child node processes
+  plugins/openspec/hooks/conduct-check-rows.test.mjs | 29 s alone | 68 tests: 62 no git, 0 git for facts only, 6 run a real-layer command | git calls 198: facts-only tests 0 (0.0%), real-layer tests 198 (100.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/conduct-check-sessions.test.mjs | 25 s alone | 39 tests: 38 no git, 1 git for facts only, 0 run a real-layer command | git calls 1: facts-only tests 1 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/deliver-check-archive-phase.test.mjs | 40 s alone | 50 tests: 50 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 22 tests start 80 child node processes
+  plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs | 41 s alone | 129 tests: 128 no git, 1 git for facts only, 0 run a real-layer command | git calls 42: facts-only tests 42 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 5 tests start 9 child node processes
+  plugins/openspec/hooks/deliver-check-archive-summary.test.mjs | 17 s alone | 84 tests: 84 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 15 tests start 29 child node processes
+  plugins/openspec/hooks/deliver-check-cli.test.mjs | 29 s alone | 108 tests: 106 no git, 1 git for facts only, 1 run a real-layer command | git calls 25: facts-only tests 1 (4.0%), real-layer tests 24 (96.0%), module level 0 (0.0%) | 67 tests start 157 child node processes
+  plugins/openspec/hooks/deliver-check-items.test.mjs | 44 s alone | 174 tests: 172 no git, 1 git for facts only, 1 run a real-layer command | git calls 74: facts-only tests 44 (59.5%), real-layer tests 30 (40.5%), module level 0 (0.0%) | 3 tests start 28 child node processes
+  plugins/openspec/hooks/deliver-check-merge-mode.test.mjs | 15 s alone | 34 tests: 34 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 12 tests start 34 child node processes
+  plugins/openspec/hooks/deliver-check-own-files.test.mjs | 41 s alone | 42 tests: 37 no git, 1 git for facts only, 4 run a real-layer command | git calls 1011: facts-only tests 35 (3.5%), real-layer tests 976 (96.5%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/deliver-check-records.test.mjs | 11 s alone | 53 tests: 50 no git, 0 git for facts only, 3 run a real-layer command | git calls 207: facts-only tests 0 (0.0%), real-layer tests 207 (100.0%), module level 0 (0.0%) | 4 tests start 6 child node processes
+  plugins/openspec/hooks/deliver-check-update-step.test.mjs | 9 s alone | 9 tests: 9 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/delivery-models-archive.test.mjs | 134 s alone | 36 tests: 9 no git, 0 git for facts only, 27 run a real-layer command | git calls 3075: facts-only tests 0 (0.0%), real-layer tests 3075 (100.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/delivery-models-rows.test.mjs | 120 s alone | 163 tests: 118 no git, 0 git for facts only, 45 run a real-layer command | git calls 2813: facts-only tests 0 (0.0%), real-layer tests 2813 (100.0%), module level 0 (0.0%) | 30 tests start 39 child node processes
+  plugins/openspec/hooks/delivery-models-support.test.mjs | 146 s alone | 8 tests: 1 no git, 0 git for facts only, 7 run a real-layer command | git calls 3657: facts-only tests 0 (0.0%), real-layer tests 3657 (100.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/delivery-train-after.test.mjs | 357 s alone | 42 tests: 10 no git, 0 git for facts only, 32 run a real-layer command | git calls 9980: facts-only tests 0 (0.0%), real-layer tests 9980 (100.0%), module level 0 (0.0%) | 28 tests start 116 child node processes
+  plugins/openspec/hooks/delivery-train-archives.test.mjs | 60 s alone | 31 tests: 24 no git, 0 git for facts only, 7 run a real-layer command | git calls 1430: facts-only tests 0 (0.0%), real-layer tests 1430 (100.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/delivery-train-boarding.test.mjs | 207 s alone | 83 tests: 28 no git, 2 git for facts only, 53 run a real-layer command | git calls 5486: facts-only tests 72 (1.3%), real-layer tests 5414 (98.7%), module level 0 (0.0%) | 25 tests start 41 child node processes
+  plugins/openspec/hooks/delivery-train-depart.test.mjs | 135 s alone | 17 tests: 0 no git, 0 git for facts only, 17 run a real-layer command | git calls 3719: facts-only tests 0 (0.0%), real-layer tests 3719 (100.0%), module level 0 (0.0%) | 12 tests start 33 child node processes
+  plugins/openspec/hooks/delivery-train-next.test.mjs | 73 s alone | 24 tests: 0 no git, 0 git for facts only, 24 run a real-layer command | git calls 1930: facts-only tests 0 (0.0%), real-layer tests 1930 (100.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/flow-check.test.mjs | 45 s alone | 175 tests: 169 no git, 2 git for facts only, 4 run a real-layer command | git calls 404: facts-only tests 49 (12.1%), real-layer tests 353 (87.4%), module level 2 (0.5%) | 11 tests start 22 child node processes
+  plugins/openspec/hooks/git-fake.test.mjs | 36 s alone | 66 tests: 59 no git, 7 git for facts only, 0 run a real-layer command | git calls 127: facts-only tests 127 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 16 tests start 32 child node processes
+  plugins/openspec/hooks/git-seam.test.mjs | 1 s alone | 17 tests: 12 no git, 5 git for facts only, 0 run a real-layer command | git calls 26: facts-only tests 26 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 1 tests start 1 child node processes
+  plugins/openspec/hooks/guard.test.mjs | 45 s alone | 176 tests: 80 no git, 95 git for facts only, 1 run a real-layer command | git calls 708: facts-only tests 664 (93.8%), real-layer tests 44 (6.2%), module level 0 (0.0%) | 86 tests start 325 child node processes
+  plugins/openspec/hooks/jira-task.test.mjs | 0 s alone | 22 tests: 22 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/merge-setup.test.mjs | 5 s alone | 25 tests: 25 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 3 tests start 5 child node processes
+  plugins/openspec/hooks/project-loop-documents.test.mjs | 35 s alone | 19 tests: 17 no git, 0 git for facts only, 2 run a real-layer command | git calls 167: facts-only tests 0 (0.0%), real-layer tests 167 (100.0%), module level 0 (0.0%) | 2 tests start 3 child node processes
+  plugins/openspec/hooks/project-loop-next.test.mjs | 61 s alone | 32 tests: 32 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/project-loop-rounds.test.mjs | 46 s alone | 33 tests: 33 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 2 tests start 10 child node processes
+  plugins/openspec/hooks/project-loop-start.test.mjs | 14 s alone | 74 tests: 74 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 39 tests start 80 child node processes
+  plugins/openspec/hooks/release-merge.test.mjs | 231 s alone | 80 tests: 20 no git, 0 git for facts only, 60 run a real-layer command | git calls 8200: facts-only tests 0 (0.0%), real-layer tests 8200 (100.0%), module level 0 (0.0%) | 56 tests start 100 child node processes
+  plugins/openspec/hooks/release-note.test.mjs | 66 s alone | 99 tests: 87 no git, 7 git for facts only, 5 run a real-layer command | git calls 1860: facts-only tests 142 (7.6%), real-layer tests 1718 (92.4%), module level 0 (0.0%) | 26 tests start 40 child node processes
+  plugins/openspec/hooks/release-tags.test.mjs | 32 s alone | 47 tests: 45 no git, 0 git for facts only, 2 run a real-layer command | git calls 174: facts-only tests 0 (0.0%), real-layer tests 174 (100.0%), module level 0 (0.0%) | 4 tests start 7 child node processes
+  plugins/openspec/hooks/roadmap-loop-followups.test.mjs | 138 s alone | 123 tests: 119 no git, 2 git for facts only, 2 run a real-layer command | git calls 489: facts-only tests 4 (0.8%), real-layer tests 485 (99.2%), module level 0 (0.0%) | 22 tests start 38 child node processes
+  plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs | 104 s alone | 36 tests: 35 no git, 1 git for facts only, 0 run a real-layer command | git calls 2: facts-only tests 2 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 6 tests start 17 child node processes
+  plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs | 67 s alone | 45 tests: 45 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 10 tests start 31 child node processes
+  plugins/openspec/hooks/roadmap-loop.test.mjs | 223 s alone | 118 tests: 111 no git, 2 git for facts only, 5 run a real-layer command | git calls 1611: facts-only tests 4 (0.2%), real-layer tests 1607 (99.8%), module level 0 (0.0%) | 6 tests start 69 child node processes
+  plugins/openspec/hooks/roadmap-named.test.mjs | 110 s alone | 293 tests: 289 no git, 1 git for facts only, 3 run a real-layer command | git calls 586: facts-only tests 72 (12.3%), real-layer tests 514 (87.7%), module level 0 (0.0%) | 8 tests start 11 child node processes
+  plugins/openspec/hooks/stage-models-retry.test.mjs | 67 s alone | 15 tests: 14 no git, 1 git for facts only, 0 run a real-layer command | git calls 4: facts-only tests 4 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/stage-models-roadmap.test.mjs | 82 s alone | 25 tests: 25 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/stage-models-spend.test.mjs | 26 s alone | 24 tests: 24 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/stage-models-table.test.mjs | 36 s alone | 55 tests: 55 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/status-line.test.mjs | 12 s alone | 50 tests: 50 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 19 tests start 58 child node processes
+  plugins/openspec/hooks/test-suite.test.mjs | 30 s alone | 105 tests: 51 no git, 54 git for facts only, 0 run a real-layer command | git calls 712: facts-only tests 712 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 42 tests start 84 child node processes
+  plugins/openspec/hooks/test-tmp.test.mjs | 0 s alone | 12 tests: 12 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 5 tests start 5 child node processes
+  plugins/openspec/hooks/validate-type.test.mjs | 3 s alone | 11 tests: 10 no git, 1 git for facts only, 0 run a real-layer command | git calls 7: facts-only tests 7 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/version-pin.test.mjs | 49 s alone | 76 tests: 74 no git, 2 git for facts only, 0 run a real-layer command | git calls 4: facts-only tests 4 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 20 tests start 31 child node processes
+  plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs | 7 s alone | 9 tests: 8 no git, 1 git for facts only, 0 run a real-layer command | git calls 1: facts-only tests 1 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 8 tests start 23 child node processes
+  plugins/openspec/skills/devkit/scripts/gh-version.test.mjs | 1 s alone | 3 tests: 3 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 1 tests start 6 child node processes
+  plugins/openspec/skills/devkit/scripts/github-setup.test.mjs | 56 s alone | 49 tests: 49 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 45 tests start 87 child node processes
+  plugins/openspec/skills/devkit/scripts/install-schemas.test.mjs | 3 s alone | 11 tests: 0 no git, 11 git for facts only, 0 run a real-layer command | git calls 19: facts-only tests 19 (100.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs | 1 s alone | 5 tests: 5 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 5 tests start 11 child node processes
+  plugins/openspec/skills/devkit/scripts/project-settings.test.mjs | 2 s alone | 14 tests: 14 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 13 tests start 18 child node processes
+  plugins/openspec/skills/devkit/scripts/setup-block.test.mjs | 3 s alone | 21 tests: 21 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 21 tests start 74 child node processes
+  plugins/openspec/skills/devkit/scripts/ship-entry.test.mjs | 1 s alone | 10 tests: 10 no git, 0 git for facts only, 0 run a real-layer command | git calls 0: facts-only tests 0 (0.0%), real-layer tests 0 (0.0%), module level 0 (0.0%) | 10 tests start 18 child node processes
+  HEAD TOTAL | 4200 tests: 3623 no git (86.3%), 230 facts only (5.5%), 347 real-layer command (8.3%) | git calls 53272: facts-only 2138 (4.0%), real-layer 51132 (96.0%), module 2 (0.0%) | 877 tests start 2327 child node processes
+
+Totals:
+  base: 72 files, 4117 tests, 188353 real git calls (2330 tests make at least one; 144 at module level).
+  head: 74 files, 4200 tests, 53272 real git calls (577 tests make at least one; 2 at module level, in
+        flow-check.test.mjs), 28.3% of the base's calls; 3623 of 4200 tests (86.3%) make no real call,
+        against 1787 of 4117 (43.4%) on the base.
+  At bae380ba alone the head made 53344 real calls in 601 tests; the three files measured again at 4fb96614
+  account for the 72 fewer (setup-block 59 -> 0, change-loop-compozy 17 -> 5, version-pin 5 -> 4).
+  The head's real calls by D-7 rule, and the tests with no rule, are in proof/fake-count.txt.

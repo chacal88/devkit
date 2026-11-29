@@ -3,7 +3,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, utimesSync, realpathSync } from 'node:fs';
-import { spawn } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
@@ -24,6 +23,9 @@ import {
   lkAgentInput, BRIEF, PLANNER_TYPE, UP_TO_TASKS, UP_TO_READINESS, lkProject, LK_ENV, lkOpts, withTmp, recordOf, nothingRecorded, stopOf, agentOf,
   lkHook, lkEdit, lkBash,
 } from './roadmap-loop-fixtures.mjs';
+import { fakeGitFile, realGit, spawnNode } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- the previous-script fixtures (design D-4)
 
@@ -906,7 +908,7 @@ test('roadmap-loop run file: two writers at once both land under the lock', asyn
 const [file, id] = process.argv.slice(1);
 for (let i = 0; i < 5; i++) updateRun(file, (run) => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25); run.inflight[id + i] = { kind: 'agent' }; });`;
   const writer = (id) => new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, ['--input-type=module', '-e', script, file, id], { stdio: 'ignore' });
+    const child = spawnNode(process.execPath, ['--input-type=module', '-e', script, file, id], { stdio: 'ignore' });
     child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`writer ${id} exited ${code}`))));
   });
   await Promise.all([writer('x'), writer('y')]);
@@ -1699,7 +1701,8 @@ function staleRoadmap() {
 }
 const MISSING_ORIGIN = (t) => join(t.originDir, 'no-such-folder');
 
-test('fresh-base-check 12: roadmap next fetches the base once for the changes it reads', () => {
+test('fresh-base-check 12: roadmap next fetches the base once for the changes it reads', (ctx) => {
+  realGit(ctx);
   const { t, remote } = staleRoadmap();
   const shim = gitShim();
   const r = doNext(t.main, [], { env: shim.env(cleanEnv) });
@@ -1708,7 +1711,8 @@ test('fresh-base-check 12: roadmap next fetches the base once for the changes it
   assert.equal(git(t.main, 'rev-parse', 'origin/main'), remote);
 });
 
-test('fresh-base-check 13: the roadmap wait fetches the base at every poll', async () => {
+test('fresh-base-check 13: the roadmap wait fetches the base at every poll', async (ctx) => {
+  realGit(ctx);
   const { t, wt, gh, env } = deliveredChange();
   const shim = gitShim();
   const sleeps = [];
@@ -1721,7 +1725,8 @@ test('fresh-base-check 13: the roadmap wait fetches the base at every poll', asy
   assert.equal(shim.fetches().length, 3, 'three polls, three fetches');
 });
 
-test('fresh-base-check 14: status, status --json and the stop lock never fetch', () => {
+test('fresh-base-check 14: status, status --json and the stop lock never fetch', (ctx) => {
+  realGit(ctx);
   const { t, stale } = staleRoadmap();
   const shim = gitShim();
   const env = shim.env(cleanEnv);
@@ -1734,7 +1739,8 @@ test('fresh-base-check 14: status, status --json and the stop lock never fetch',
   assert.equal(git(t.main, 'rev-parse', 'origin/main'), stale);
 });
 
-test('fresh-base-check 15: roadmap run fetches the base once', () => {
+test('fresh-base-check 15: roadmap run fetches the base once', (ctx) => {
+  realGit(ctx);
   const { t } = staleRoadmap();
   const shim = gitShim();
   const r = doRun(t.main, '', { env: shim.env(cleanEnv) });
@@ -1742,7 +1748,8 @@ test('fresh-base-check 15: roadmap run fetches the base once', () => {
   assert.equal(shim.fetches().length, 1);
 });
 
-test('fresh-base-check 18: a remote that cannot be reached leaves every change decided from the local copy, and the failure is read once', () => {
+test('fresh-base-check 18: a remote that cannot be reached leaves every change decided from the local copy, and the failure is read once', (ctx) => {
+  realGit(ctx);
   const { t, stale } = staleRoadmap();
   git(t.main, 'remote', 'set-url', 'origin', MISSING_ORIGIN(t));
   const shim = gitShim();

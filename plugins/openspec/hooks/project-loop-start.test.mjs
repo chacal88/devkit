@@ -15,6 +15,9 @@ import {
   HERE, PLUGIN_SCHEMAS, REPO_ROOT, IDENT, ENV, flowOf, run, BASE_ROADMAP, header, gitq, put, commitAll, headOf, bothCi, failsWith, hook, prCreate,
   OFFLINE, DESIGN_ON, body, lp, startP, state, loopProject, openIn, settle, archivedSlice,
 } from './project-loop-fixtures.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
 
@@ -34,7 +37,7 @@ let sliceCache = null;
 function scratchSlice() {
   if (sliceCache) return sliceCache;
   const root = realpathSync(tmpFolder('devkit-slice-'));
-  run(root, 'git', 'init', '-q');
+  gitq(root, 'init', '-q');
   run(root, 'openspec', 'init', '--tools', 'none', '--no-animation', '.');
   mkdirSync(join(root, 'openspec', 'schemas'), { recursive: true });
   cpSync(join(PLUGIN_SCHEMAS, 'devkit-project'), join(root, 'openspec', 'schemas', 'devkit-project'), { recursive: true });

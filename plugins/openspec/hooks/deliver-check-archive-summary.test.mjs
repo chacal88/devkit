@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync, cpSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawnSync } from 'node:child_process';
 import { archiveBranchChange, resolveChange } from './guard.mjs';
 import {
   parseCommitLine, gitFacts, staleness, tasksItem, parseTasks, readPhases, makeGh, nextStep, collectState, findChangePr, readRetro, RELEASE_FILE,
@@ -27,6 +26,9 @@ import {
   archiveFolder, ticked, onArchiveBranch, merges, AUTO, findRepo, pinArchive, shipSkill, skillRow, FEAT_TASKS, SIX, TEST_READERS, staleOf, sixRepo,
   testOnlyCommit, OKRUN, RUNOF, rollupFx, FLOW_PATH,
 } from './deliver-check-archive-fixtures.mjs';
+import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---- summary, exit codes and JSON (2.8, design D7)
 
@@ -61,7 +63,7 @@ test('deliver-check on an id that is only archived does not exit 3; an id in nei
   const missing = runCli(t, ['nope', '--json']);
   assert.equal(missing.code, 3);
   assert.equal(JSON.parse(missing.out).error, 'unknown change "nope": no openspec/changes/nope/ and no openspec/changes/archive/<date>-nope/ in this checkout; switch to the default branch and pull, or to the change\'s branch');
-  const ci = spawnSync('node', [cli, '--ci', 'feat'], { cwd: t.root, encoding: 'utf8', env: { ...t.env, DEVKIT_BRANCH: '', DEVKIT_CHANGE: '', GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_EVENT_PATH: '' } });
+  const ci = spawnNodeSync('node', [cli, '--ci', 'feat'], { cwd: t.root, encoding: 'utf8', env: { ...t.env, DEVKIT_BRANCH: '', DEVKIT_CHANGE: '', GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_EVENT_PATH: '' } });
   assert.equal(ci.status, 3, 'an archived change is not selectable by --ci');
   assert.match(ci.stderr, /archived changes do not count/);
 });
@@ -524,7 +526,7 @@ test('archive-release-pin 9: --ci from only the three downloaded files passes a 
   const dir = tmpFolder('devkit-downloaded-');
   for (const n of ['guard.mjs', 'deliver-check.mjs', 'merge-setup.mjs']) cpSync(join(here, n), join(dir, n));
   const env = { ...process.env, ...CI_ENV, GITHUB_BASE_REF: 'main' };
-  const from = (root) => spawnSync(process.execPath, [join(dir, 'deliver-check.mjs'), '--ci', '--json'], { cwd: root, encoding: 'utf8', env });
+  const from = (root) => spawnNodeSync(process.execPath, [join(dir, 'deliver-check.mjs'), '--ci', '--json'], { cwd: root, encoding: 'utf8', env });
   const ok = from(archivePrRepo({ base: PIN_BASE, files: PIN_EDITS }));
   assert.equal(ok.status, 0, ok.stdout + ok.stderr);
   assert.deepEqual(JSON.parse(ok.stdout).archive.unnamed, [], 'pin-only');

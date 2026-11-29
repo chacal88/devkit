@@ -14,6 +14,9 @@ import {
 } from './test-fixtures.mjs';
 import { head, OLD_FLAG, versionsOf, runCi, archivePrRepo } from './deliver-check-fixtures.mjs';
 import { archiveFolder, ticked, onArchiveBranch, merges, AUTO, AUTO_ARCHIVE, AUTO_DOCS, findRepo } from './deliver-check-archive-fixtures.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ================================================================ after the merge: the archive steps (archive-after-merge phase 2)
 

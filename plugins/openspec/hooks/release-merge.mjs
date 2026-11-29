@@ -20,6 +20,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { RELEASE_FILE, pinsIn, setPins, ReleaseError, bumpKind, applyBump, resolveManifest, withoutVersions, PIN_FILE, PIN_PACK, PIN_PACK_NAME, ADR_DIRS, RELEASE_NOTE, ShipConfigError, parseReleaseNote, repoReader, computeRelease, changeAdrs, releaseStateAt, releaseTagOf, withReleaseVersion, CITATION_PATHSPEC, adrFileRe, adrNumberRe, maskCitations, stepRecord, ownCitationPathspec, ADR_LINES } from './deliver-check.mjs';
+import { spawnGit } from './guard.mjs';
 // The pin definition (ADR 0027) and the helpers every consumer CI needs live in deliver-check.mjs, which it downloads alone (release-at-merge D-3a);
 // each name stays importable from here as the same object.
 export { pinsIn, setPins, ReleaseError, bumpKind, applyBump, resolveManifest, PIN_FILE, PIN_PACK, PIN_PACK_NAME };
@@ -135,7 +136,7 @@ function mergeTexts(base, ours, theirs, prefix) {
     writeFileSync(paths.base, base);
     writeFileSync(paths.ours, ours);
     writeFileSync(paths.theirs, theirs);
-    const r = spawnSync('git', ['merge-file', '-p', paths.ours, paths.base, paths.theirs], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    const r = spawnGit(['merge-file', '-p', paths.ours, paths.base, paths.theirs], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     return r.status === 0 ? r.stdout : null;
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -208,7 +209,7 @@ export function classifyConflict(paths, stagesOf, { roadmap = null } = {}) {
 const MANIFEST = /(^|\/)(plugin\.json|marketplace\.json)$/;
 
 function sh(root, args, opts = {}) {
-  const r = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', env: { ...process.env, GIT_EDITOR: 'true' }, maxBuffer: 64 * 1024 * 1024, ...opts });
+  const r = spawnGit(['-C', root, ...args], { encoding: 'utf8', env: { ...process.env, GIT_EDITOR: 'true' }, maxBuffer: 64 * 1024 * 1024, ...opts });
   return { ok: r.status === 0, out: (r.stdout ?? '').trim(), err: (r.stderr ?? '').trim() };
 }
 function gitOut(root, args) {
@@ -218,7 +219,7 @@ function gitOut(root, args) {
 }
 // File text at a revision, or null when the file is not there.
 function show(root, rev, path) {
-  const r = spawnSync('git', ['-C', root, 'show', `${rev}:${path}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnGit(['-C', root, 'show', `${rev}:${path}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
   return r.status === 0 ? r.stdout : null;
 }
 // The index stages of a conflicted path during a merge: :1 the common base, :2 the branch (HEAD), :3 the merged revision.
@@ -230,7 +231,7 @@ const mergeStages = (root, merging = false) => (path) => (merging
 const mergeInProgress = (root) => sh(root, ['rev-parse', '-q', '--verify', 'MERGE_HEAD']).ok;
 // Tracked files outside openspec/ with uncommitted changes (porcelain -z; a rename names two paths).
 function dirtyOutsideOpenspec(root) {
-  const r = spawnSync('git', ['-C', root, 'status', '--porcelain', '-z', '--untracked-files=no'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnGit(['-C', root, 'status', '--porcelain', '-z', '--untracked-files=no'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const parts = (r.stdout ?? '').split('\0').filter(Boolean);
   const paths = [];
   for (let i = 0; i < parts.length; i++) {
@@ -615,7 +616,7 @@ export function numberRelease(root, { side, target, id, file, merging = false, l
     const citations = [];
     if (numbers.size) {
       const patterns = [...numbers.keys()].flatMap((slug) => ['-e', `ADR [${slug}]`, '-e', `${slug}.md`]);
-      const hits = spawnSync('git', ['-C', root, 'grep', '-I', '-l', '-z', '-F', ...patterns, '--', ...CITATION_PATHSPEC], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+      const hits = spawnGit(['-C', root, 'grep', '-I', '-l', '-z', '-F', ...patterns, '--', ...CITATION_PATHSPEC], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
       if (hits.status !== 0 && hits.status !== 1) throw new ReleaseError(`git grep failed: ${(hits.stderr ?? '').trim()}`);
       const renamed = new Set(computed.adrs.map((a) => a.to));
       for (const path of (hits.stdout ?? '').split('\0').filter(Boolean)) {
@@ -633,7 +634,7 @@ export function numberRelease(root, { side, target, id, file, merging = false, l
     const ownNumbersToWrite = new Map(computed.adrs.map((a) => [a.slug, a.number]));
     if (ownNumbersToWrite.size) {
       const patterns = [...ownNumbersToWrite.keys()].flatMap((slug) => ['-e', `ADR [${slug}]`, '-e', `${slug}.md`]);
-      const hits = spawnSync('git', ['-C', root, 'grep', '-I', '-l', '-z', '-F', ...patterns, '--', ...ownCitationPathspec(id)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+      const hits = spawnGit(['-C', root, 'grep', '-I', '-l', '-z', '-F', ...patterns, '--', ...ownCitationPathspec(id)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
       if (hits.status !== 0 && hits.status !== 1) throw new ReleaseError(`git grep failed: ${(hits.stderr ?? '').trim()}`);
       const adrLine = new RegExp(ADR_LINES.source);
       for (const path of (hits.stdout ?? '').split('\0').filter(Boolean)) {

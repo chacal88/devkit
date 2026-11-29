@@ -39,8 +39,8 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, rea
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { availableParallelism, hostname, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { findRoot, optedIn, schemaFile, runOf, changeFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES } from './guard.mjs';
+import { spawn, spawnSync } from 'node:child_process';
+import { findRoot, optedIn, schemaFile, runOf, changeFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES, execGit, spawnGit } from './guard.mjs';
 import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classificationFlags, readTestSettings, appliedStages } from './flow-check.mjs';
 import { collectState, buildReport, locateChange, approvalState, planDigest, planRevision, makeGh, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
@@ -1524,7 +1524,7 @@ export function cleanOf(env) {
 }
 
 function git(root, args) {
-  return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
+  return execGit(['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
 }
 export const tryGit = (root, args) => { try { return git(root, args).trim(); } catch { return ''; } };
 
@@ -1579,7 +1579,7 @@ export function refreshBase(root, base, { env = process.env, memo = new Map(), t
   let result = null;
   if (gitPasses(root, ['remote', 'get-url', 'origin'])) {
     try {
-      execFileSync('git', ['-C', root, 'fetch', '--no-tags', '--quiet', '--no-write-fetch-head', 'origin', `+refs/heads/${base}:refs/remotes/origin/${base}`], {
+      execGit(['-C', root, 'fetch', '--no-tags', '--quiet', '--no-write-fetch-head', 'origin', `+refs/heads/${base}:refs/remotes/origin/${base}`], {
         env: { ...env, GIT_TERMINAL_PROMPT: '0' }, timeout: timeoutMs, stdio: ['ignore', 'ignore', 'pipe'], encoding: 'utf8',
       });
       result = { ok: true, base };
@@ -2279,7 +2279,7 @@ const otherScript = (script) => SCRIPTS.find((s) => s !== script);
 
 function gitRun(root, args) {
   try {
-    return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 }).trim();
+    return execGit(['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 }).trim();
   } catch (e) {
     throw new LoopUsageError(`git ${args[0]} failed: ${String(e?.stderr || e?.message || e).trim()}`);
   }
@@ -2327,7 +2327,7 @@ export function parseClaim(text) {
 }
 
 const gitPasses = (root, args) => {
-  try { execFileSync('git', ['-C', root, ...args], { stdio: 'ignore' }); return true; } catch { return false; }
+  try { execGit(['-C', root, ...args], { stdio: 'ignore' }); return true; } catch { return false; }
 };
 
 // The claim of change `id` held by `ref` (after a fetch, from local objects only): null when the ref has no folder of it.
@@ -2347,7 +2347,7 @@ export function remoteClaims(start, { env = process.env, gh, ids } = {}) {
   const none = { readable: false, origin: true, claims: new Map() };
   let listing;
   try {
-    listing = execFileSync('git', ['-C', main, 'ls-remote', '--heads', 'origin'], { encoding: 'utf8', timeout: LS_REMOTE_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
+    listing = execGit(['-C', main, 'ls-remote', '--heads', 'origin'], { encoding: 'utf8', timeout: LS_REMOTE_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
   } catch { return none; }
   const began = Date.now();
   const run = gh ?? makeGh(main, cleanOf(env));
@@ -3262,7 +3262,8 @@ export function runGate(cwd, id, { lang, env, openspec, gh } = {}) {
 // Runs the argv the checker built, in `cwd`, no shell: { ok: true } on exit 0, else { ok: false, reply } with the `reply` field of its
 // JSON output when it prints one, else the blocked reply with why role-failed.
 export function runViewCommand(command, { cwd, lang, id, stageTitle, env = process.env }) {
-  const r = spawnSync(command[0], command.slice(1), { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const options = { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 };
+  const r = command[0] === 'git' ? spawnGit(command.slice(1), options) : spawnSync(command[0], command.slice(1), options);
   if (!r.error && r.status === 0) return { ok: true, reply: '' };
   let reply = '';
   try { const out = JSON.parse(r.stdout); if (typeof out?.reply === 'string') reply = out.reply; } catch { /* no JSON: the generic reply */ }

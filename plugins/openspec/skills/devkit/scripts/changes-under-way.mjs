@@ -8,9 +8,8 @@
 
 import { existsSync, readFileSync, writeFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { changeSchemaAt, readValue, DEVKIT_SCHEMAS } from '../../../hooks/guard.mjs';
+import { changeSchemaAt, readValue, DEVKIT_SCHEMAS, spawnGit } from '../../../hooks/guard.mjs';
 import { unfinished } from '../../../hooks/change-loop.mjs';
 import { parseTasks } from '../../../hooks/deliver-check.mjs';
 import { isPreviousScript, readFlowFile, stageFiles } from '../../../hooks/flow-check.mjs';
@@ -84,7 +83,7 @@ function listChanges(root) {
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 function approvalNotApplicable(row, answer) {
-  const sha = spawnSync('git', ['-C', row.checkout.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' });
+  const sha = spawnGit(['-C', row.checkout.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' });
   const commit = sha.status === 0 && /^[0-9a-f]{7,40}$/.test(sha.stdout.trim()) ? sha.stdout.trim() : 'none';
   const words = answer.replace(/\s+/g, ' ').trim().slice(0, ANSWER_MAX);
   return [

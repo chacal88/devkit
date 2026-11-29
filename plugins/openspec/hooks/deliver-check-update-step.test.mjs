@@ -3,10 +3,13 @@
 // The header of the file before the split: Tests for deliver-check.mjs, part 1 of 3 (suite-speed D-11; the others are deliver-check-cli.test.mjs and deliver-check-archive.test.mjs): the ship config, the staleness, the eight items, the next step and the summary, the resume and the walkthrough, the plan approval on disk and the merge mode up to the stops and the carry-over. What the three parts share is in deliver-check-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnGit } from './guard.mjs';
 import { nextStep, collectState } from './deliver-check.mjs';
 import { git, commitAll, GIT_ENV } from './test-fixtures.mjs';
 import { releaseLayout, stepCommit, baseReleases, noteReady, setPrHead, relNext, STEP_COMMAND } from './deliver-check-fixtures.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---- N5, N6: the step stands where the update and the last step stood
 
@@ -63,7 +66,7 @@ test('release-note AC-4 row N6: a branch merged by hand after the step is handed
     'docs/adr/0002-other.md': '# ADR 0002: other\n',
     'src/other.ts': 'other\n',
   }, 'ship/feat');
-  spawnSync('git', ['-C', t.root, 'merge', '--no-ff', '--no-commit', 'main'], { encoding: 'utf8', env: GIT_ENV });
+  spawnGit(['-C', t.root, 'merge', '--no-ff', '--no-commit', 'main'], { encoding: 'utf8', env: GIT_ENV });
   git(t.root, 'checkout', 'main', '--', ...Object.keys(releaseLayout()).filter((p) => !p.startsWith('docs/adr/')));
   commitAll(t.root, 'merge main by hand');
   setPrHead(t);
