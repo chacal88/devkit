@@ -189,7 +189,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   commands, outputs, run ids and node states, and commit it before the first review round. Check: the
   file has one section per case, each with its outputs, and the removal is recorded; a case that did
   not happen as planned is written as not proven and run again.
-- [ ] 5.2 Conductor: the evidence. Hand `evidence.md` to `pr-verifier`, whose rows for AC-2 to AC-6
+- [x] 5.2 Conductor: the evidence. Hand `evidence.md` to `pr-verifier`, whose rows for AC-2 to AC-6
   cite only `proof/real-run.md`, and whose row for the selective gate copies the `selected` lines and
   the `suite:` line of `node scripts/test-suite.mjs --own-files` (or names the file under `proof/`
   that holds them) (AC-8). Check: `evidence.md` exists with its stage header `result=passed`.
