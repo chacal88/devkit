@@ -524,7 +524,9 @@ test('release-note AC-3 join: two noted heads bumping the same pack join with no
   headsKept(root, heads);
 });
 
-test('release-note AC-3 join: two unnumbered ADRs take the next numbers on the train in boarding order, their citations follow and the change folders do not change', () => {
+// round-29-link-and-criteria-fixes AC-1 (train-renumber-links): the invariant of this test is "a join writes no file of a change folder but
+// the joined change's own citations"; the layer that owns it is the join (release-merge.mjs --merge); its suite is this file.
+test('release-note AC-3 join: two unnumbered ADRs take the next numbers on the train in boarding order, their citations follow and each change\'s own design.md is the only file of its folder that changes', () => {
   const { root, heads } = notedJoinRepo({
     alpha: { 'openspec/changes/alpha/release.md': 'packs: []\n', ...unnumberedAdr('alpha') },
     beta: { 'openspec/changes/beta/release.md': 'packs: []\n', ...unnumberedAdr('beta') },
@@ -539,12 +541,42 @@ test('release-note AC-3 join: two unnumbered ADRs take the next numbers on the t
   assert.ok(!existsSync(join(root, 'docs/adr/alpha.md')) && !existsSync(join(root, 'docs/adr/beta.md')));
   assert.equal(read(root, 'docs/alpha.md'), 'See ADR 0027 (adr/0027-alpha.md).\n');
   assert.equal(read(root, 'docs/beta.md'), 'See ADR 0028 (adr/0028-beta.md).\n');
-  assert.equal(read(root, 'openspec/changes/alpha/design.md'), 'See ADR [alpha].\n');
+  assert.equal(read(root, 'openspec/changes/alpha/design.md'), 'See ADR 0027.\n');
+  assert.equal(read(root, 'openspec/changes/beta/design.md'), 'See ADR 0028.\n');
   for (const id of ['alpha', 'beta']) {
-    assert.equal(git(root, 'diff', '--name-only', heads[id], 'HEAD', '--', `openspec/changes/${id}`), '', `openspec/changes/${id}/ is as the change wrote it`);
+    assert.equal(git(root, 'diff', '--name-only', heads[id], 'HEAD', '--', `openspec/changes/${id}`), `openspec/changes/${id}/design.md`, `openspec/changes/${id}/ changes in design.md only`);
+    assert.equal(read(root, `openspec/changes/${id}/decisions.md`), `# Decisions\n\n- ADR: \`docs/adr/${id}.md\`\n`, 'the - ADR: line is as written');
+    assert.equal(read(root, `openspec/changes/${id}/release.md`), 'packs: []\n');
   }
   assert.equal(git(root, 'diff', '--name-only', tip, 'HEAD', '--', 'docs/adr/0026-base.md', 'README.md'), '');
   headsKept(root, heads);
+});
+
+// round-29-link-and-criteria-fixes AC-1: the invariant is "the link a boarded change's design writes to its own record resolves on the
+// train's head, and the join changes no other change's folder"; the layer that owns it is the join (release-merge.mjs --merge); its suite is
+// this file.
+test('release-note AC-3 join: a join rewrites the boarded change\'s own link to its record so it resolves, and changes no other change\'s folder', () => {
+  const { root, heads } = notedJoinRepo({
+    alpha: { 'openspec/changes/alpha/release.md': 'packs: []\n', ...unnumberedAdr('alpha'), 'openspec/changes/alpha/design.md': 'See [the record](../../../docs/adr/alpha.md) and ADR [alpha].\n' },
+  }, { initial: { 'docs/adr/0026-base.md': '# ADR 0026: base\n', 'openspec/changes/gamma/design.md': 'Builds on ADR [alpha] (docs/adr/alpha.md).\n' } });
+  const tip = git(root, 'rev-parse', 'HEAD');
+  const r = run(root, '--merge', heads.alpha, '--json');
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(read(root, 'openspec/changes/alpha/design.md'), 'See [the record](../../../docs/adr/0027-alpha.md) and ADR 0027.\n');
+  assert.ok(existsSync(join(root, 'openspec/changes/alpha', '../../../docs/adr/0027-alpha.md')), 'the link resolves on the train\'s head');
+  assert.equal(git(root, 'diff', '--name-only', tip, 'HEAD', '--', 'openspec/changes/gamma'), '', 'another change\'s folder is as it was');
+  assert.equal(git(root, 'diff', '--name-only', heads.alpha, 'HEAD', '--', 'openspec/changes/alpha'), 'openspec/changes/alpha/design.md');
+});
+
+// Guard of today (passes on the base): openspec/config.yaml is outside openspec/changes/, so the join already rewrites its citation.
+// Invariant: a citation in a file that holds citations follows the number; layer: the join; suite: this file.
+test('release-note AC-3 join: a citation in openspec/config.yaml follows the number at the join (guard of today)', () => {
+  const { root, heads } = notedJoinRepo({
+    alpha: { 'openspec/changes/alpha/release.md': 'packs: []\n', ...unnumberedAdr('alpha') },
+  }, { config: `${releaseConfig('plugins/a/.claude-plugin/plugin.json')}# the rule is ADR [alpha]\n`, initial: { 'docs/adr/0026-base.md': '# ADR 0026: base\n' } });
+  const r = run(root, '--merge', heads.alpha, '--json');
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.match(read(root, 'openspec/config.yaml'), /# the rule is ADR 0027\n$/);
 });
 
 test('release-note AC-10 join: a noted head and an old-rule head on one train, in both orders, are numbered from the note and by the kind of the old one\'s bump', () => {

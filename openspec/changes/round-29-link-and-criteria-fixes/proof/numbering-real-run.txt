@@ -1,0 +1,217 @@
+# Real run of task 1.6 (D-1, D-2): scratch repository under the session scratch folder (r29-fix1), bare origin.git, the branch's hooks.
+# Setup: /var/tmp/r29-real-setup.sh (change scratch-a: schema devkit, an approved plan, release.md packs: []; another change and an archived folder cite ADR [scratch-a])
+
+### before the numbering
+--- check.py
+all checks passed
+check.py exit: 0
+--- deliver-check scratch-a --json (approval) and planRevision (plan)
+{
+ "approval": {
+  "status": "APPROVED",
+  "recorded": "sha256:58e435ec2041",
+  "readiness": "sha256:58e435ec2041",
+  "release": "sha256:6dee432fad1b",
+  "recordedRelease": "sha256:6dee432fad1b",
+  "ok": true
+ }
+}
+{
+ "plan": {
+  "plan": "sha256:7653be31a68b",
+  "recorded": "sha256:7653be31a68b",
+  "changed": false
+ }
+}
+
+### (a) --assign --base main
+{
+  "resolved": true,
+  "oldHead": "356cb932c325cc2e4f2e9ac5a260b52549889028",
+  "newHead": "985d66a13285ac00be6ead478c81eff08cbbba7b",
+  "versions": {
+    "packs": {}
+  },
+  "files": [],
+  "change": "scratch-a",
+  "adrs": [
+    {
+      "from": "docs/adr/scratch-a.md",
+      "to": "docs/adr/0040-scratch-a.md"
+    }
+  ],
+  "citations": [
+    "docs/scratch-use.md",
+    "openspec/changes/scratch-a/decisions.md",
+    "openspec/changes/scratch-a/design.md",
+    "openspec/changes/scratch-a/proposal.md",
+    "openspec/changes/scratch-a/readiness.md"
+  ],
+  "mode": "assign"
+}
+
+--- diff of openspec/ since 356cb932c325cc2e4f2e9ac5a260b52549889028
+ openspec/changes/scratch-a/decisions.md | 2 +-
+ openspec/changes/scratch-a/design.md    | 2 +-
+ openspec/changes/scratch-a/proposal.md  | 2 +-
+ openspec/changes/scratch-a/readiness.md | 2 +-
+ 4 files changed, 4 insertions(+), 4 deletions(-)
+-See ADR [scratch-a].
++See ADR 0040.
+-The rule is ADR [scratch-a] (docs/adr/scratch-a.md).
++The rule is ADR 0040 (docs/adr/0040-scratch-a.md).
+-Cites ADR [scratch-a]; the record is [here](../../../docs/adr/scratch-a.md).
++Cites ADR 0040; the record is [here](../../../docs/adr/0040-scratch-a.md).
+-Reviewed ADR [scratch-a].
++Reviewed ADR 0040.
+--- files outside openspec/changes changed
+docs/adr/0040-scratch-a.md
+docs/scratch-use.md
+--- check.py
+all checks passed
+check.py exit: 0
+--- deliver-check scratch-a --json (approval) and planRevision (plan)
+{
+ "approval": {
+  "status": "APPROVED",
+  "recorded": "sha256:58e435ec2041",
+  "readiness": "sha256:58e435ec2041",
+  "release": "sha256:6dee432fad1b",
+  "recordedRelease": "sha256:6dee432fad1b",
+  "ok": true
+ }
+}
+{
+ "plan": {
+  "plan": "sha256:7653be31a68b",
+  "recorded": "sha256:7653be31a68b",
+  "changed": false
+ }
+}
+
+### (b) the base numbers another record with that number, then --assign again
+{
+  "resolved": true,
+  "oldHead": "985d66a13285ac00be6ead478c81eff08cbbba7b",
+  "newHead": "51b34e94b0ec9e372d1c9ac320d64b63676308b4",
+  "versions": {
+    "packs": {}
+  },
+  "files": [],
+  "change": "scratch-a",
+  "adrs": [
+    {
+      "from": "docs/adr/scratch-a.md",
+      "to": "docs/adr/0041-scratch-a.md"
+    }
+  ],
+  "citations": [
+    "docs/scratch-use.md",
+    "openspec/changes/scratch-a/decisions.md",
+    "openspec/changes/scratch-a/design.md",
+    "openspec/changes/scratch-a/proposal.md",
+    "openspec/changes/scratch-a/readiness.md"
+  ],
+  "mode": "assign"
+}
+
+--- diff of openspec/ since 985d66a13285ac00be6ead478c81eff08cbbba7b
+ openspec/changes/scratch-a/decisions.md | 2 +-
+ openspec/changes/scratch-a/design.md    | 2 +-
+ openspec/changes/scratch-a/proposal.md  | 2 +-
+ openspec/changes/scratch-a/readiness.md | 2 +-
+ 4 files changed, 4 insertions(+), 4 deletions(-)
+-See ADR 0040.
++See ADR 0041.
+-The rule is ADR 0040 (docs/adr/0040-scratch-a.md).
++The rule is ADR 0041 (docs/adr/0041-scratch-a.md).
+-Cites ADR 0040; the record is [here](../../../docs/adr/0040-scratch-a.md).
++Cites ADR 0041; the record is [here](../../../docs/adr/0041-scratch-a.md).
+-Reviewed ADR 0040.
++Reviewed ADR 0041.
+--- check.py
+all checks passed
+check.py exit: 0
+--- deliver-check scratch-a --json (approval) and planRevision (plan)
+{
+ "approval": {
+  "status": "APPROVED",
+  "recorded": "sha256:58e435ec2041",
+  "readiness": "sha256:58e435ec2041",
+  "release": "sha256:6dee432fad1b",
+  "recordedRelease": "sha256:6dee432fad1b",
+  "ok": true
+ }
+}
+{
+ "plan": {
+  "plan": "sha256:7653be31a68b",
+  "recorded": "sha256:7653be31a68b",
+  "changed": false
+ }
+}
+
+### (c) the base takes the number again, then --merge on a scratch train/1 cut from the base
+{
+  "resolved": true,
+  "oldHead": "615c4ac487643bddbad4dfbe05f693b167865fda",
+  "newHead": "d0553488c64dfdc68cdfd8a02824d63bc9a231c0",
+  "versions": {
+    "packs": {}
+  },
+  "files": [],
+  "conflicts": [],
+  "change": "scratch-a",
+  "adrs": [
+    {
+      "from": "docs/adr/scratch-a.md",
+      "to": "docs/adr/0042-scratch-a.md"
+    }
+  ],
+  "citations": [
+    "docs/scratch-use.md",
+    "openspec/changes/scratch-a/decisions.md",
+    "openspec/changes/scratch-a/design.md",
+    "openspec/changes/scratch-a/proposal.md",
+    "openspec/changes/scratch-a/readiness.md"
+  ],
+  "mode": "merge"
+}
+
+--- diff of openspec/ between the change head and the train head
+ openspec/changes/scratch-a/decisions.md | 2 +-
+ openspec/changes/scratch-a/design.md    | 2 +-
+ openspec/changes/scratch-a/proposal.md  | 2 +-
+ openspec/changes/scratch-a/readiness.md | 2 +-
+ 4 files changed, 4 insertions(+), 4 deletions(-)
+-See ADR 0041.
++See ADR 0042.
+-The rule is ADR 0041 (docs/adr/0041-scratch-a.md).
++The rule is ADR 0042 (docs/adr/0042-scratch-a.md).
+-Cites ADR 0041; the record is [here](../../../docs/adr/0041-scratch-a.md).
++Cites ADR 0042; the record is [here](../../../docs/adr/0042-scratch-a.md).
+-Reviewed ADR 0041.
++Reviewed ADR 0042.
+--- the other change and the archive are as the change head has them
+(empty above: the other change and the archive are as the change head has them)
+--- check.py
+all checks passed
+check.py exit: 0
+--- deliver-check scratch-a --json (approval) and planRevision (plan)
+{
+ "approval": {
+  "status": "APPROVED",
+  "recorded": "sha256:58e435ec2041",
+  "readiness": "sha256:58e435ec2041",
+  "release": "sha256:6dee432fad1b",
+  "recordedRelease": "sha256:6dee432fad1b",
+  "ok": true
+ }
+}
+{
+ "plan": {
+  "plan": "sha256:7653be31a68b",
+  "recorded": "sha256:7653be31a68b",
+  "changed": false
+ }
+}

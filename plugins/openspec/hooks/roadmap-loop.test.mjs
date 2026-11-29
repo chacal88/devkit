@@ -693,6 +693,45 @@ test('roadmap-loop status: the outside block lists a ticked line, an unticked ar
   assert.match(text, /^Roadmap: 0 open of 3 · 1 in the queue · 1 archived\n/, 'u counts as archived, r is in the queue');
 });
 
+// Invariant (round-29 AC-4): a change a named roadmap lists and that is open in this clone is a row of its state's block, its text ending
+// `· roadmap <name>`; the default roadmap's rows do not change beside it. Layer: roadmap-loop.mjs#boardOf (the facts `heldBy`, `otherActions`,
+// `otherRuns`, `phaseTotals`). Suite: roadmap-loop.
+test('roadmap-loop status: a named roadmap\'s open change is a row of its state\'s block, naming the roadmap (owner, running, blocked)', () => {
+  const out = boardOf(world({
+    lines: ['[ ] d1'], actions: { d1: agentAct('d1') },
+    unfinished: [{ id: 'a-own', where: 'x' }, { id: 'a-run', where: 'x' }, { id: 'a-blk', where: 'x' }],
+    heldBy: { 'a-own': 'alpha', 'a-run': 'alpha', 'a-blk': 'alpha' },
+    otherActions: { 'a-own': ownerAct('a-own'), 'a-run': agentAct('a-run', 'implementation', { stageTitle: 'Implementation', detail: { phase: 2 } }), 'a-blk': blockedAct('a-blk', 'tests-red', { phase: 1 }) },
+    otherRuns: { alpha: {} }, phaseTotals: { 'a-run': 4 },
+  }));
+  const rows = out.split('\n').map((l) => l.trim().replace(/\s+/g, ' '));
+  assert.ok(rows.includes('a-own your approval of the plan · roadmap alpha'), out);
+  assert.ok(rows.includes('a-run Implementation, phase 2 of 4 · roadmap alpha'), out);
+  assert.ok(rows.includes('a-blk the tests of phase 1 failed · roadmap alpha'), out);
+  assert.doesNotMatch(out, /Outside the roadmap/, 'none of them is outside');
+  assert.ok(out.indexOf('Waiting for you') < out.indexOf('a-own') && out.indexOf('a-own') < out.indexOf('Under way'), 'the owner row sits in its block');
+});
+
+test('roadmap-loop status: a named roadmap\'s row reads in Brazilian Portuguese with "do roadmap"', () => {
+  const out = boardOf(world({
+    lang: 'pt-BR', lines: [], unfinished: [{ id: 'a1', where: 'x' }], heldBy: { a1: 'alpha' }, otherActions: { a1: agentAct('a1', 'design', { stageTitle: 'Desenho' }) }, otherRuns: { alpha: {} },
+  }));
+  assert.match(out, /Em andamento\n  a1 +Desenho · do roadmap alpha$/m, out);
+});
+
+test('roadmap-loop status: a change no roadmap lists stays outside, and a default roadmap\'s row is the same beside a named one (guard of today, passes on the base)', () => {
+  const alone = boardOf(world({ lines: ['[ ] d1'], actions: { d1: agentAct('d1') }, unfinished: [{ id: 'loose', where: 'next is the proposal' }] }));
+  const beside = boardOf(world({
+    lines: ['[ ] d1'], actions: { d1: agentAct('d1') }, unfinished: [{ id: 'loose', where: 'next is the proposal' }, { id: 'a1', where: 'x' }],
+    heldBy: { a1: 'alpha' }, otherActions: { a1: agentAct('a1') }, otherRuns: { alpha: {} },
+  }));
+  assert.match(alone, /loose +not on the roadmap: next is the proposal/);
+  assert.match(beside, /loose +not on the roadmap: next is the proposal/);
+  const rowOf = (text, id) => text.split('\n').find((l) => l.trim().startsWith(`${id} `)).trim().replace(/\s+/g, ' ');
+  assert.equal(rowOf(beside, 'd1'), rowOf(alone, 'd1'));
+  assert.match(beside, /^Roadmap: 1 open of 3 /, 'the count line counts the default roadmap only');
+});
+
 test('roadmap-loop status: no roadmap lists the unfinished changes, or says there are none', () => {
   const none = { lang: 'en', hasRoadmap: false, unfinished: [] };
   assert.equal(boardOf(none), render('en', 'status-nothing'));
