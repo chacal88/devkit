@@ -1,9 +1,9 @@
-<!-- devkit-stage approval result=passed attempt=12 commit=86b413036a70ac2f84b0b5a54461e172c5efb287 -->
+<!-- devkit-stage approval result=passed attempt=13 commit=94654db92eb8645969abc35d9ccb34547f7d3177 -->
 # Plan approval: coordination-panels
 
 - Status: APPROVED
-- Readiness: sha256:336e6a7dc03a
-- Plan: sha256:35779a5b3dc6
+- Readiness: sha256:1c343c4aa6a2
+- Plan: sha256:6278e7d80a27
 - Release note: sha256:797f8f993145
 - Date: 2026-11-29
 - Owner's words: "`Você tem que responder. Eu não vou responder.`" (the owner's delegation of 2026-11-28). Re-approval given by the coordinator's session on that delegation on 2026-11-29, for three decisions it took that day and told this session to record without waiting once readiness passed: AC-17 is proven by a headless run of the app's binary with the worktree's pack (the look on the desktop surface is a follow-up for the owner); a refresh on the six roadmaps takes at most 15 s (AC-13), which brought the board's shared reads and the per-change state reads into the plan; and the pane also reads, on every refresh, the state and `tasks.md` of the session's own change (AC-12 and the record's decision 3), so the band matches the approved mock. The same session pre-approved, in the same words, later plan corrections of form only (a key name, a function signature, a line number, a moved file) that pass readiness.
@@ -16,3 +16,4 @@
 - Behaviour decision of the coordinator's session on 2026-11-29, approved in the same words: the text status of `roadmap-loop.mjs` survives a change a named roadmap lists that is open in a worktree whose branch is not its id (AC-18): a defect of the base that breaks `/devkit status` for the owner today, brought into this change because it is the same board code; with it, the plan follows the merge of the base e1a8a7b7 (readiness attempt 23).
 - Design decision of the coordinator's session on 2026-11-29, approved in the same words: the JSON board's in-progress rows carry the change's state entry, built by the one function the state command prints with, so the roadmap panel makes one read (the real run of the roadmap panel had missed AC-13's 15 s bound at 18.1 s, the board and then each state being read in series); the bound stays 15 s and is measured again for both runs; with it, a form correction of AC-18's clause about the JSON board and the rethrow's test (readiness attempt 26).
 - Decisions of the coordinator's session on 2026-11-29, approved in the same words: the JSON board builds each in-progress row's state entry from the run file that records the change, with the one lookup the state command makes, so the two entries are always equal (the row's own roadmap's run file could give a different state and with it a different who-acts); the record is numbered ADR 0042 by hand, a written exception to the release-note rule, because the train's citation rewrite leaves test files out and T-21 pins the citation; the plan follows the stack on the head of pull request 204 (readiness attempt 31).
+- Form-only correction recorded under that pre-approval: tasks 5.9c and 5.9d written as built, the end of the stack on the other change (it landed with train 33 and main 1a1994d0 is merged), the numbered citation of ADR 0041, the rule for captured fixtures and task 6.3 for the simulated train join (2026-11-29, readiness attempt 32).
