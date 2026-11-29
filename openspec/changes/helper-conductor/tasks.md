@@ -561,6 +561,15 @@ the same commit edit this file's header (its base line) and any task the merge s
   passes, `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-named.test.mjs` passes, and
   `node scripts/test-suite.mjs plugins/openspec/hooks/change-state-listing.test.mjs` passes (its
   `listingIds main side` and `roadmap side` tests name ids through `starting`, class K).
+  As built (`9191dc3a`, design D-12 "What phase 5 did"): two behaviours are new, each written red
+  first: `next --start-anyway` on a conducted run records in `anyway` the changes the load holds now
+  (`upfront AC-9 next: start anyway records the changes held by the load now, …`), and the board's
+  places taken in a conducted run count the run's `occupied` (the two `upfront D-18 place` tests).
+  The push action leaves `next` with `unpushedOf` and `filesPushed`; the `push` verb stays, and the
+  three `upfront AC-12` tests of `next` are rewritten onto it (`upfront AC-12 push: …`). The held end
+  of a conducted run builds the state's S13 facts from the hold, and the `owner` held branch goes.
+  D-15's table gains the rows of the tests the phase deleted or rewrote (the `roadmap-named.test.mjs`
+  ones of the note included) and the Class cells of the rows it reclassified.
 - [x] 5.2 The session cron (D-12 row 4): `CHECK_CRON`, the prompt, `schedule-check`, `delete-check`,
   `checkCmd`, `check`, the `--check-*` flags; the class R tests `upfront AC-13`, `AC-14`, `AC-15`,
   `AC-16 skill`. Check: as in 5.1.
@@ -580,6 +589,11 @@ the same commit edit this file's header (its base line) and any task the merge s
   `grep -rn 'devkit-start:\|ticket-unknown\|devkit-roadmap-check:' plugins/` prints nothing, and
   `grep -rn 'roadmap-session-\|roadmap-waits-turn\|roadmap-check-\|session-held-owner\|roadmap-woken' plugins/`
   prints nothing, and `grep -rln 'devkit-session' plugins/` prints nothing.
+  As built (`9191dc3a`): `docs/openspec-flow.md` loses its three Troubleshooting rows of the removed
+  modes (the turn wait, the step-down, the host-default model), and its model paragraph and its state
+  paragraph are rewritten without the change sessions (design D-12, D-14); the tests
+  `stage-models AC-1 the flow document …` and `stage-models AC-10 … the two model rows` assert it, and
+  the `next --start-anyway`, places-taken, push and held-end changes of 5.1 are the same commit's.
 - [x] 5.6 The records (D-16): ADR 0021's status line, the `- Amended by ADR [helper-conductor]` lines
   of ADR 0004, 0006, 0008, 0010, 0011, 0013, 0014, 0017, 0020,
   0022, 0023 and 0026, after the pin rule's grep; the class E test "upfront ADR 0021: the documents follow";
@@ -589,7 +603,10 @@ the same commit edit this file's header (its base line) and any task the merge s
   `node scripts/test-suite.mjs --test-name-pattern="^(upfront ADR 0021|followups ADR 0014|setup AC-2 records|release-note AC-14) "`
   passes.
 - [x] 5.7 The map and CompozyOS: `scripts/test-map.json` has no entry for a deleted file and links
-  every new test; the CompozyOS tests run unchanged. Check: `node scripts/test-suite.mjs --own-files`
+  every new test; the CompozyOS tests run unchanged. As built: `9191dc3a` drops the
+  `plugins/openspec/skills/devkit-session/SKILL.md` key, and the merge `ce6a9466` adds the `direct`
+  keys `request-file.mjs`, `standing-answers.mjs`, `test-slots.mjs` and `tick-gate.mjs` (each listing
+  its own test file) with their `DIRECT_ENTRIES` lines in `plugins/openspec/hooks/test-suite.test.mjs`. Check: `node scripts/test-suite.mjs --own-files`
   refuses no map entry, and `node scripts/test-suite.mjs --test-name-pattern="^compozy"` passes
   (AC-13).
 - [x] 5.8 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-10,
@@ -649,7 +666,10 @@ the same commit edit this file's header (its base line) and any task the merge s
   file and its answer (AC-8, AC-14, AC-16, AC-17). `proof/run-3.md`. Check: `approval.md`, the request
   and its answer are copied in the file.
 - [ ] 6.4 Conductor: a boarded change dispatched by the next tick (AC-18); an archive pull request
-  of the run (`openspec/` files only) merged on its required checks with no train (AC-22); a parked branch reused and
+  of the run (`openspec/` files only) merged on its required checks with no train (AC-22), after the
+  drive's `live-check` step (design D-25: `helper-next` gives it while `liveChecked[<id>].head` of the
+  run file is not the pull request's head) ran `delivery.live` and recorded the head in the run
+  file's `liveChecked`, both copied into the proof (readiness round 14, L4); a parked branch reused and
   an already-delivered item skipped (AC-19); a planner escalation answered and re-handed (AC-20); the
   machine split, conservatively (AC-21, D-13): with the machines setting listing `avel` (an SSH host,
   which holds no task), every item opens on the Mac and its branch is on `origin` after `open`; a

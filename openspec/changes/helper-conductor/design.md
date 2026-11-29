@@ -233,13 +233,13 @@ names that single task, and every run file of a run under way that records a tas
 `{ id, cron, at }` (D-5). The delivery train is the clone's, not a roadmap's: `train` and
 `ownerWaits['@train']` are read and written only in the default run file, `runFilePath(cwd)`, which
 `runFiles` always lists first, whatever runs are under way (D-21). `RECORD_FIELDS` of `runFileOfChange`
-(`run-file.mjs:86`) gains `claims`, `holds` and `ownerWaits`, and `records` (`:87`) also reads
+(`run-file.mjs:84`) gains `claims`, `holds` and `ownerWaits`, and `records` (`:85`) also reads
 `run.queue.includes(id)`, so every conductor verb that takes `--change <id>` finds the run file of its
 change with `runFileOfChange`; the fields D-12 removes leave that list in phase 5 (task 5.1).
 
-Writes go through the existing `updateRun` (`roadmap-loop.mjs:741`) and its lock, `runLockPath` of the
+Writes go through the existing `updateRun` (`roadmap-loop.mjs:541`) and its lock, `runLockPath` of the
 run file written (`roadmap-run.lock` beside the default's file, `roadmap-run-<name>.lock` beside a named
-one; `LOCK = { stepMs: 100, waitMs: 3_000, staleMs: 60_000 }`, `roadmap-loop.mjs:728`): a claim, a
+one; `LOCK = { stepMs: 100, waitMs: 3_000, staleMs: 60_000 }`, `roadmap-loop.mjs:527`): a claim, a
 heartbeat, a hold, a release and an owner line are each one `updateRun` call on the run file of its
 change, read and written under that file's lock, so two ticks claiming the last item of one run at
 once leave one claim (the spec's "Two ticks at once"); a train claim is one `updateRun` on the default
@@ -278,7 +278,7 @@ hook and the tick build the same facts:
   as `git worktree list --porcelain` minus prunable and bare entries (`listWorktrees`,
   `deliver-check.mjs:246`), which the tick keeps using for everything but these facts.
 - `load` from `os.loadavg()[0] / os.cpus().length * 100`; `limit` from
-  `limitOf(env.CLAUDE_PLUGIN_OPTION_LOAD_LIMIT)`, as `roadmap-loop.mjs:967` reads it. `limitOf` and
+  `limitOf(env.CLAUDE_PLUGIN_OPTION_LOAD_LIMIT)`, as `roadmap-loop.mjs:723` reads it. `limitOf` and
   `DEFAULT_LIMIT` move from `roadmap-loop.mjs:64-73` to `run-file.mjs`, and `roadmap-loop.mjs`
   re-exports `limitOf` as it re-exports `readRun` and `runFilePath` (`roadmap-loop.mjs:60`), so its
   importers are unchanged. Until task 2.1, D-4's interim copy in `tick-gate.mjs` holds its own
@@ -404,7 +404,7 @@ that parses. A queue id that is not a change id is skipped.
   <CLAUDE_PLUGIN_ROOT>/skills/devkit/SKILL.md and carry out the tick's output as it says; never ask
   anything.`, where `<l>`, `<x>` and `<m>` are the pack's settings as the hook's process receives
   them (`CLAUDE_PLUGIN_OPTION_LANGUAGE`, `CLAUDE_PLUGIN_OPTION_LOAD_LIMIT`,
-  `CLAUDE_PLUGIN_OPTION_MACHINES`, each as `roadmap-loop.mjs:967` reads the load limit; an unset one
+  `CLAUDE_PLUGIN_OPTION_MACHINES`, each as `roadmap-loop.mjs:723` reads the load limit; an unset one
   is left out of the call, and the script takes its default). The note is built from the hook's own
   `CLAUDE_PLUGIN_ROOT`, so it names the installed pack version at each firing. Every prompt that is
   not the envelope still gets no output.
@@ -468,14 +468,14 @@ that parses. A queue id that is not a change id is skipped.
   continuation or a task notification.
 - `roadmap-loop.mjs run --test-gates <g> --test-concurrency <c>` (no `--change-sessions`, no
   `--cron`; both flags are now unknown options) reads the owner's words on standard input with
-  `multi-roadmaps`' `parseRoadmapArgs` (`roadmap-loop.mjs:102`, `[<name>] [round <k>] [<n> | stop]`) and
+  `multi-roadmaps`' `parseRoadmapArgs` (`roadmap-loop.mjs:89`, `[<name>] [round <k>] [<n> | stop]`) and
   writes the run file of that roadmap, `runFilePath(start, <name>)` (`multi-roadmaps` D-3, D-4): it
   records `places`, `queue` (from `classifyLines` of that roadmap: the unticked, unarchived lines, in
   file order, kept to round `<k>`'s lines when the words name a round, as `collectRoadmap` keeps them,
   `multi-roadmaps` D-7; a typed `run` writes the queue anew, never appends to it), `session` and
   `capacity` (D-25), every typed `run` writing `capacity` again from the settings, as it writes
   `places`, and clears `ended` and the `@run` line of that run's file when it ended. `OUTLIVES`
-  (`change-loop.mjs:901`, the fields a typed `run` from another session keeps, `roadmap-loop.mjs:1668`)
+  (`change-loop.mjs:881`, the fields a typed `run` from another session keeps, `roadmap-loop.mjs:1198`)
   gains `task`, `queue`, `claims`, `holds`, `ownerWaits`, `train` and `capacity`, so a run typed again
   from another session keeps its task, its claims and its lines. It prints the run line
   `multi-roadmaps` prints (`devkit-roadmap: [<name> ][round <k> ]<n>`) then the decision JSON with one
@@ -486,7 +486,7 @@ that parses. A queue id that is not a change id is skipped.
   task is created. `--after task=installed:<id>` or `--after task=exists:<id>` (a new key of `run`'s
   `--after`) records `task: { id, cron, at }` in the run file of the words' roadmap; `--after
   task=refused` records nothing and prints the reply `roadmap-no-task`.
-- `tick` is a reserved word of `/devkit roadmap`, beside `stop`: `NOT_A_NAME` (`guard.mjs:1771`) gains
+- `tick` is a reserved word of `/devkit roadmap`, beside `stop`: `NOT_A_NAME` (`guard.mjs:1740`) gains
   `tick`, so `isRoadmapName('tick')` is false, a file `openspec/roadmaps/tick.md` is listed invalid
   (`{ why: 'name' }`, `multi-roadmaps` D-1) and `/devkit roadmap tick` always means the tick (D-6,
   D-9).
@@ -709,8 +709,9 @@ the "A tick" part of the skill (D-9):
   the `Never` item about crons becomes: "Create a cron or any scheduled wake-up, except the one
   scheduled task of a roadmap run that `roadmap-loop.mjs run` asks for on the owner's typed
   `/devkit roadmap`; never delete, pause or run a task: at the run's end the owner deletes it in the
-  app." The frontmatter's `argument-hint` (`SKILL.md:4`, today `roadmap [<n> | stop]`) reads
-  `roadmap [<name>] [round <k>] [<n> | stop] | roadmap tick`, `multi-roadmaps`' words with the tick.
+  app." The frontmatter's `argument-hint` (`SKILL.md:4`, `roadmap [<name>] [round <k>] [<n> | stop]`
+  since `multi-roadmaps`) reads `roadmap [<name>] [round <k>] [<n> | stop] | roadmap tick`,
+  `multi-roadmaps`' words with the tick.
 - `plugins/core/skills/review-change/SKILL.md`, "Which path runs" (`:77`; probe 2's step 4 ran the
   Workflow, D-1): the condition "the current turn began with the owner's own typed message
   (not ... a scheduled prompt)" gains "or with the scheduled prompt of a conducted `/devkit roadmap`
@@ -745,8 +746,10 @@ the "A tick" part of the skill (D-9):
   the app's scheduled tasks; until then each of its firings is refused before the model and costs
   nothing."), `gate.task-left` ("the run's scheduled task, to delete in the app"), `roadmap-owner-line` ("{id} waits for {gate}:
   answer here, and the run goes on."),
-  `status-owner-here` ("answer in the session the run was typed in"), each with its `pt-BR` text
-  written in the same plain register as its neighbours.
+  `status-owner-here` ("answer in the session the run was typed in"), and `running.next-tick` ("goes
+  on at the next tick of the run": the board's row of an open change of a conducted run that no tick
+  claims, readiness round 14 M1), each with its `pt-BR` text written in the same plain register as
+  its neighbours; `running.next-tick`'s is `segue no próximo disparo da rodada`.
 
 ### D-10 A tick's session never asks (AC-6)
 
@@ -759,7 +762,7 @@ as every lock does.
 
 ### D-11 The locks (coordination-locks)
 
-- Run detection of a tick's session (prompt form S-B, D-1). `roadmapRunOf` (`guard.mjs:1479`) gains
+- Run detection of a tick's session (prompt form S-B, D-1). `roadmapRunOf` (`guard.mjs:1475`) gains
   one event: the session's first user message, read as `firstMessageOf` reads the started form,
   counts as a typed `/devkit roadmap tick` when it holds the scheduler's header line `[SCHEDULED TASK
   - AUTOMATED FIRING OF A CONFIGURED PROMPT]`, then a `<scheduled-task name="devkit-roadmap-tick-…"`
@@ -823,6 +826,29 @@ as every lock does.
 plugins/` (today: `roadmap-loop.mjs`, `guard.mjs`, `roadmap-loop-fixtures.mjs`, `README.md`, the
 devkit skill, the `devkit-session` skill and four test files, each a row above, of D-9, D-15 or D-16).
 
+What phase 5 (`9191dc3a`) did beside the table above, as built:
+
+- Two behaviours are new, each tested red first. `next --start-anyway` on a conducted run records in
+  `anyway` the changes the load holds now (D-3 rule 5 reads `run.anyway` for the `load` hold), and a
+  change held later is held again (test `upfront AC-9 next: start anyway records the changes held by
+  the load now, and a change held later is held again`, `roadmap-loop-upfront-check.test.mjs`). The
+  board's places taken, in a conducted run, count the run's `occupied` (the places the drives hold,
+  D-3), not the change sessions (the two `upfront D-18 place` tests of
+  `roadmap-loop-upfront-board.test.mjs`).
+- The push action leaves `next`, with `unpushedOf` and `filesPushed`: a run with a session per change
+  was the only one that got it, and the tick's drive pushes with the `push` verb itself (D-13). The
+  `push` verb stays, with `--what grill|plan|open`; the three `upfront AC-12` tests of `next` are
+  rewritten onto it as `upfront AC-12 push: …` (class M, D-15).
+- The held end of a conducted run (`sessionDecide`'s held end, reached through `helper-next`) builds
+  the state's S13 facts from the change's hold (D-2), so `changeState` reads a held change as the
+  board does; the `owner` branch of the held end, which held a gate for the coordinating session,
+  goes.
+- `docs/openspec-flow.md` loses three Troubleshooting rows (the turn wait, the step-down, the
+  host-default model), and its model paragraph and its state paragraph are rewritten without the
+  change sessions (D-14, D-16).
+- `scripts/test-map.json` drops the `plugins/openspec/skills/devkit-session/SKILL.md` key with the
+  skill (task 5.7).
+
 ### D-13 The machines: the split by the pushed branch (ADR 0020, AC-21)
 
 Conservative by design (`ADR [helper-conductor]` decision 10 as revised; `proof/p0-delete.md`): a
@@ -866,6 +892,11 @@ record, and nothing phases 2 to 5 build depends on it. Each stage agent it hands
 the action, as a lone change's Loop passes it, with any `[1m]` dropped on the Agent call (ADR 0023
 decision 5's retry a model up unchanged). No action of a conducted run switches a session's model.
 `SESSION_RUN_STAGES`' comment stays as it is.
+Phase 5 (`9191dc3a`) deleted the step-down's rows of the Troubleshooting table of
+`docs/openspec-flow.md` (the step-down and the host-default model) and rewrote its model paragraph
+with no step-down and no floor; `stage-models AC-1 the flow document …` and `stage-models AC-10 the
+flow document Troubleshooting table has the two model rows` (`stage-models-spend.test.mjs`, class E
+in D-15) pin the text left and assert the removed rows absent.
 
 ### D-15 Tests
 
@@ -893,7 +924,8 @@ two runs). D-25's live check and its hold of the merge during a train are `condu
 and `conductor AC-22 train-merge` in `roadmap-loop-conductor.test.mjs`.
 
 D-25's pull request whose files are all under `openspec/` is tested in the existing
-`plugins/openspec/hooks/delivery-train.test.mjs` (names `train AC-22 openspec-only `), on its
+`plugins/openspec/hooks/delivery-train.test.mjs` (names `train AC-22 openspec-only `; the base split
+the file at `ce6a9466`, and the four tests are in `plugins/openspec/hooks/delivery-train-next.test.mjs`), on its
 fixtures of a train project, and D-9's `review-change` sentence in
 `plugins/core/skills/review-change/scripts/review-round.test.mjs` (names `review-round conductor `),
 after a grep of that file for the "Which path runs" sentence it may pin.
@@ -927,181 +959,181 @@ that commit. "D-1 isRoadmapName refuses …" gains the case `tick` (E, task 2.4)
 
 | File | Test | Class |
 |---|---|---|
-| `roadmap-loop-upfront.test.mjs` | upfront AC-14 check: a stale wait is killed and the newest of each kind kept | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-14 check: a freed place goes to the first queued change, and one with no live wait gets its idle line | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-14 check: its actions are only triage, archive-session, push and delete-check, and it starts no session on its event turn | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-14 check: nothing changed prints no line and no end reply | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-14 decide: an archived line with a recorded session kills its recorded waits, then gives archive-session with its reason until session-archived is reported | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-14 next: --after <id>=session-archive-later keeps the entry, asks no second archive in that decision, says the line once, and a later decision asks again | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-15 decide: the end done gives delete-check, archive-session per kept session and stop-own-tasks, and decide kills every recorded wait | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-15 decide: a stop kills only stale waits and keeps the sessions of changes that go on | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-15 lock stop: a cleanup action left refuses the end of the turn once | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-9 next: start anyway records the changes queued by the load now, and a change queued later is held again | M |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-13 skill: the periodic check names CronCreate, CronList, CronDelete, archive_session and TaskStop, re-creates a missing check, and approves nothing | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-16 skill: no section before the Roadmap names a scheduling tool | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-4 lock agent: the coordinating session may hand requirements-triage with a brief naming an open change, and marks nothing under way | E |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-4 lock agent: a helper of the requirements stage is read from the flow the change is pinned to | E |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-4 lock agent: the triage with no brief is refused own-sessions | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-4 lock agent: the triage for a change not open is refused not-open | E |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-4 lock agent: the coordinating session's triage for a change on flow 1 is refused own-sessions | R |
-| `roadmap-loop-upfront.test.mjs` | remote AC-12 probe: the probe itself answers with an error and exit 3 when the pack is missing, the file unreadable or the status fails | E |
-| `roadmap-loop-upfront.test.mjs` | remote AC-8 next: this machine is skipped while loaded, and a start is held only when nothing can take it | M |
-| `roadmap-loop-upfront.test.mjs` | remote AC-9 next: a placed change gets a session-start with its checkout, target ssh, host and the remote cwd, only on a typed turn | R |
-| `roadmap-loop-upfront.test.mjs` | remote AC-9 next: the run file keeps placed, which another session keeps and --fresh clears | M |
-| `roadmap-loop-upfront.test.mjs` | remote AC-11 next: a freed place gives one wake per state for the first waiting change | R |
-| `roadmap-loop-upfront.test.mjs` | remote AC-11 next: no wake without session mode | R |
-| `roadmap-loop-upfront.test.mjs` | remote AC-12 next: a silent machine gets no change, and its placed change no session | M |
-| `roadmap-loop-upfront.test.mjs` | remote locks stop: no ssh from the stop hook, and a start only another machine could take does not refuse the stop | E |
-| `roadmap-loop-upfront.test.mjs` | change-state AC-6 board parity: every entry kind of entriesOf keeps its block and its words | E |
-| `roadmap-loop-upfront.test.mjs` | change-state AC-7 start: a change session starts with its state's title | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-10 session-next: every held action carries the state changeState derives, and its title and icon come from it | M |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-10 status: a held row is placed by the state's reason, in the queue with its words | M |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-10 command: the state command, session-next and the board agree on a change held for a place and one held for a dependency | M |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-12 next: ticks of tasks.md after the plan was pushed ask no second plan push, and an approval written again does | M |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-2 guard: guard.mjs skill lets another skill through without loading roadmap-loop.mjs, and refuses devkit-session when it cannot load | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-14 isWaitProcess: only a process started as roadmap-loop.mjs wait or session-wait is a wait loop | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-14 check: a live process that is not a wait loop, recorded as a stale wait, is spared and forgotten | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-15 decide: the end done spares a recorded pid that is not a wait loop and forgets it | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-9 check: a change that left the roadmap or was archived frees its place and its queue entry, and the change queued behind it takes the place | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-9 next: a coordinating decision prunes the places and queue entries of lines no longer open, and a run without a session per change keeps them | M |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-14 check: a triage heading inside a fence or with words after it gives the triage action, and a plain heading does not | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-14 check: a grill of a change on flow 1 gives no triage action, and one on flow 2 does | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-9 lock stop: guard.mjs stop lets a claimed change session held for a place stop with a held log line, and refuses a session that did not claim the ticket | R |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-9 session-next: the place is decided again on the run file as read under its lock, so of two sessions only one takes the last place | M |
-| `roadmap-loop-upfront.test.mjs` | upfront AC-1 entry: the real first message of a started session is read through its host note, background, Task line and task, refused for its hand-written task, and with the run's task put in refused for want of a start line and claimed with one | R |
-| `roadmap-loop-upfront.test.mjs` | upfront ADR 0021: the documents follow | E |
-| `roadmap-loop-upfront.test.mjs` | upfront merge placement: with the machines setting set a run with a session per change opens the waiting lines with the ready ones, a loaded machine opens none | M |
-| `roadmap-loop-upfront.test.mjs` | upfront merge ticket: a session start for a change opened on another machine carries no ticket and the run records none | R |
-| `roadmap-loop-upfront.test.mjs` | upfront merge check: the periodic check carries the machines setting it was scheduled with and refuses an unreadable one | R |
-| `roadmap-loop-upfront.test.mjs` | upfront D-18 place: a change session of this machine on the run's ticket takes its place from occupied only, before and after its plan push | R |
-| `roadmap-loop-upfront.test.mjs` | upfront D-18 place: a place of this machine frees when its change leaves the load stages, whatever its claim on origin, and nothing of it counts once archived | M |
-| `roadmap-loop-upfront.test.mjs` | upfront D-18 place: a change of this machine whose ticket no session claimed keeps the remote-worker gate | R |
-| `roadmap-loop-upfront.test.mjs` | upfront D-18 place: a claimed change does not wait for an unclaimed one, and the board's row then reads above the number | M |
-| `roadmap-loop-upfront.test.mjs` | upfront D-18 docs: ADR 0021 names ADR 0020 in its Amends and a Note, ADR 0020 is amended by ADR 0021, and ADR 0010's Note and the config rule qualify the triage by flow | E |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-14 check: a stale wait is killed and the newest of each kind kept | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-14 check: a freed place goes to the first queued change, and one with no live wait gets its idle line | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-14 check: its actions are only triage, archive-session, push and delete-check, and it starts no session on its event turn | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-14 check: nothing changed prints no line and no end reply | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-14 decide: an archived line with a recorded session kills its recorded waits, then gives archive-session with its reason until session-archived is reported | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-14 next: --after <id>=session-archive-later keeps the entry, asks no second archive in that decision, says the line once, and a later decision asks again | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-15 decide: the end done gives delete-check, archive-session per kept session and stop-own-tasks, and decide kills every recorded wait | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-15 decide: a stop kills only stale waits and keeps the sessions of changes that go on | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-15 lock stop: a cleanup action left refuses the end of the turn once | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-check.test.mjs`, split by the base, `ce6a9466`) | upfront AC-9 next: start anyway records the changes queued by the load now, and a change queued later is held again | M (`9191dc3a`): renamed `upfront AC-9 next: start anyway records the changes held by the load now, and a change held later is held again`; written red first: on a conducted run `next --start-anyway` records in `anyway` the changes the load holds (D-12) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-13 skill: the periodic check names CronCreate, CronList, CronDelete, archive_session and TaskStop, re-creates a missing check, and approves nothing | R (`60c65243`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-16 skill: no section before the Roadmap names a scheduling tool | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-check.test.mjs`, split by the base, `ce6a9466`) | upfront AC-4 lock agent: the coordinating session may hand requirements-triage with a brief naming an open change, and marks nothing under way | E (`9191dc3a`): renamed `upfront AC-4 lock agent: the coordinating session may hand requirements-triage with a brief naming an open change, and it is marked under way as any role of the script`; the expected record is `script-role` |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-check.test.mjs`, split by the base, `ce6a9466`) | upfront AC-4 lock agent: a helper of the requirements stage is read from the flow the change is pinned to | E |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-4 lock agent: the triage with no brief is refused own-sessions | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-check.test.mjs`, split by the base, `ce6a9466`) | upfront AC-4 lock agent: the triage for a change not open is refused not-open | E |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-4 lock agent: the coordinating session's triage for a change on flow 1 is refused own-sessions | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-check.test.mjs`, split by the base, `ce6a9466`) | remote AC-12 probe: the probe itself answers with an error and exit 3 when the pack is missing, the file unreadable or the status fails | E |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-check.test.mjs`, split by the base, `ce6a9466`) | remote AC-8 next: this machine is skipped while loaded, and a start is held only when nothing can take it | M |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | remote AC-9 next: a placed change gets a session-start with its checkout, target ssh, host and the remote cwd, only on a typed turn | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-check.test.mjs`, split by the base, `ce6a9466`) | remote AC-9 next: the run file keeps placed, which another session keeps and --fresh clears | M |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | remote AC-11 next: a freed place gives one wake per state for the first waiting change | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | remote AC-11 next: no wake without session mode | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-check.test.mjs`, split by the base, `ce6a9466`) | remote AC-12 next: a silent machine gets no change, and its placed change no session | M (`9191dc3a`): the session start and the run that waits on a machine go (D-13); the name stays |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-check.test.mjs`, split by the base, `ce6a9466`) | remote locks stop: no ssh from the stop hook, and a start only another machine could take does not refuse the stop | E |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-check.test.mjs`, split by the base, `ce6a9466`) | change-state AC-6 board parity: every entry kind of entriesOf keeps its block and its words | E |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | change-state AC-7 start: a change session starts with its state's title | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-board.test.mjs`, split by the base, `ce6a9466`) | upfront AC-10 session-next: every held action carries the state changeState derives, and its title and icon come from it | M (`9191dc3a`): renamed `upfront AC-10 helper-next: every held end carries the state changeState derives, and its title and icon come from it`; the held end builds its S13 facts from the hold (D-12) |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-board.test.mjs`, split by the base, `ce6a9466`) | upfront AC-10 status: a held row is placed by the state's reason, in the queue with its words | M |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-board.test.mjs`, split by the base, `ce6a9466`) | upfront AC-10 command: the state command, session-next and the board agree on a change held for a place and one held for a dependency | M |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-board.test.mjs`, split by the base, `ce6a9466`) | upfront AC-12 next: ticks of tasks.md after the plan was pushed ask no second plan push, and an approval written again does | M (`9191dc3a`): renamed `upfront AC-12 push: the plan push carries the ticks of tasks.md, and an approval written again is pushed again`; the `push` verb in place of `next`'s push action (D-12) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-2 guard: guard.mjs skill lets another skill through without loading roadmap-loop.mjs, and refuses devkit-session when it cannot load | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-14 isWaitProcess: only a process started as roadmap-loop.mjs wait or session-wait is a wait loop | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-14 check: a live process that is not a wait loop, recorded as a stale wait, is spared and forgotten | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-15 decide: the end done spares a recorded pid that is not a wait loop and forgets it | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-9 check: a change that left the roadmap or was archived frees its place and its queue entry, and the change queued behind it takes the place | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-board.test.mjs`, split by the base, `ce6a9466`) | upfront AC-9 next: a coordinating decision prunes the places and queue entries of lines no longer open, and a run without a session per change keeps them | M (`9191dc3a`): renamed `upfront AC-9 helper-next: a call prunes the places of changes no longer open before the place rule, and keeps the anyway` |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-14 check: a triage heading inside a fence or with words after it gives the triage action, and a plain heading does not | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-14 check: a grill of a change on flow 1 gives no triage action, and one on flow 2 does | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-9 lock stop: guard.mjs stop lets a claimed change session held for a place stop with a held log line, and refuses a session that did not claim the ticket | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-board.test.mjs`, split by the base, `ce6a9466`) | upfront AC-9 session-next: the place is decided again on the run file as read under its lock, so of two sessions only one takes the last place | M |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront AC-1 entry: the real first message of a started session is read through its host note, background, Task line and task, refused for its hand-written task, and with the run's task put in refused for want of a start line and claimed with one | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-board.test.mjs`, split by the base, `ce6a9466`) | upfront ADR 0021: the documents follow | E (`60c65243`, in part): of the documents it reads, `docs/coordination-design.md` only follows (its paragraph keeps a Superseded line); the status line is the next row's edit, `9191dc3a` |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-board.test.mjs`, split by the base, `ce6a9466`) | upfront merge placement: with the machines setting set a run with a session per change opens the waiting lines with the ready ones, a loaded machine opens none | M (`9191dc3a`): renamed `upfront merge placement: with the machines setting set a loaded machine opens none and its start is held, whatever the listed machines answer` |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront merge ticket: a session start for a change opened on another machine carries no ticket and the run records none | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront merge check: the periodic check carries the machines setting it was scheduled with and refuses an unreadable one | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront D-18 place: a change session of this machine on the run's ticket takes its place from occupied only, before and after its plan push | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-board.test.mjs`, split by the base, `ce6a9466`) | upfront D-18 place: a place of this machine frees when its change leaves the load stages, whatever its claim on origin, and nothing of it counts once archived | M (`9191dc3a`): renamed `upfront D-18 place: a place of this machine frees when its change leaves the load stages, whatever its claim on origin`; written red first: the board's places taken count the run's `occupied` in a conducted run (D-12) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | upfront D-18 place: a change of this machine whose ticket no session claimed keeps the remote-worker gate | R (`9191dc3a`, deleted) |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-board.test.mjs`, split by the base, `ce6a9466`) | upfront D-18 place: a claimed change does not wait for an unclaimed one, and the board's row then reads above the number | M (`9191dc3a`): renamed `upfront D-18 place: a change of the run does not wait for one another claimed on origin, and the board's row reads the run's places only`; written red first, as the row above (D-12) |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-board.test.mjs`, split by the base, `ce6a9466`) | upfront D-18 docs: ADR 0021 names ADR 0020 in its Amends and a Note, ADR 0020 is amended by ADR 0021, and ADR 0010's Note and the config rule qualify the triage by flow | E |
 | `roadmap-loop-followups.test.mjs` | followups AC-8 next: start anyway starts what is held now, and a change ready later is held and said again | M |
-| `roadmap-loop-followups.test.mjs` | followups F-3 decide: with a session per change the coordinator hands no stage and starts each open change's session in its worktree | R |
+| `roadmap-loop-followups.test.mjs` | followups F-3 decide: with a session per change the coordinator hands no stage and starts each open change's session in its worktree | R (`9191dc3a`, deleted) |
 | `roadmap-loop-followups.test.mjs` | followups AC-13 run: --change-sessions is recorded, and a run without it keeps the stages in the session | R (`fbb5aa47`, deleted): `run` takes no `--change-sessions` (task 2.4); covered by `conductor AC-2 run: --change-sessions, --cron and --after task=deleted are refused as unknown` |
-| `roadmap-loop-followups.test.mjs` | followups AC-13 run: a run from another session keeps the started change sessions and gives them no second session, and --fresh forgets them | E |
-| `roadmap-loop-followups.test.mjs` | followups AC-13 next: a reported session start is recorded once, said once and never started again, and a change no longer open leaves the record | E |
-| `roadmap-loop-followups.test.mjs` | followups AC-13 decide: a change in its own session counts as under way for the end of the run, and a stop ends the run with each change staying in its session | E |
-| `roadmap-loop-followups.test.mjs` | followups AC-13 decide: a change archived in its session frees its place, and on the event turn its report starts, the next ready line gets its line and waits for the owner's next message | M |
-| `roadmap-loop-followups.test.mjs` | followups AC-13 background: the brief names the change, its worktree and branch, the coordinating session, the person's language, the title rule and the archive line, and has at least 80 characters | R |
-| `test-fixtures.mjs` | `putRun` (`test-fixtures.mjs:790-796`, a `shared` file of `scripts/test-map.json`): its run carries `changeSessions`, `startedSessions` and `turn` | E |
-| `roadmap-loop-fixtures.mjs` | `SESSION_SKILL_PATH` and `SKILL_INPUT` (`roadmap-loop-fixtures.mjs:126`, `:145`), which name `devkit-session` for the class R tests only | E |
-| `roadmap-loop-followups.test.mjs` | followups AC-13 lock agent: in a run with a session per change every hand-off of the coordinating session is refused and nothing is marked under way | E |
-| `roadmap-loop-followups.test.mjs` | followups AC-13 lock stop: a change session to start on a typed turn is refused once, and every change in its own session lets the stop through | R |
-| `roadmap-loop-followups.test.mjs` | followups AC-15 decide: on a turn nobody typed a start and a session start become one line each, said once, and on the owner's next turn they start | R |
-| `roadmap-loop-followups.test.mjs` | followups AC-15 decide: the load eases on a turn nobody typed and the held change waits for the owner's next message with its line | R |
-| `roadmap-loop-followups.test.mjs` | followups AC-15 next: a refused session start gives its line, records the turn as event and asks for no other start on that turn | E |
-| `roadmap-loop-followups.test.mjs` | followups AC-15 next: a start that gave no session id is reported as session-refused, the line shows once and the change starts on the owner's next typed turn | R |
-| `roadmap-loop-followups.test.mjs` | followups AC-15 next: --turn takes typed or event, refuses any other word (message and an empty word included) with exit 3 and the run file's bytes unchanged, and no --turn reads as event | R |
-| `roadmap-loop-followups.test.mjs` | followups AC-15 decide: every withheld start has its line in the same decision or an announced one | M |
-| `roadmap-loop-followups.test.mjs` | followups AC-15 lock stop: after a decision on a turn nobody typed the stop is let through | R |
-| `roadmap-loop-followups.test.mjs` | followups AC-15 status: a line left for the owner's next message reads so in the queue, and an open change with no session says it starts at the next message | E |
-| `roadmap-loop-followups.test.mjs` | followups AC-13 skill: the session-per-change part names the tools, the list check, the session keys and the turn, and hands nothing | E |
-| `roadmap-loop-followups.test.mjs` | followups AC-14 skill: a change session renames its title from the sessionTitle of each next | K |
-| `roadmap-loop-followups.test.mjs` | followups AC-15 skill: the turn's two words, event when in doubt or on another session's note, and next first on a typed turn | R |
+| `roadmap-loop-followups.test.mjs` | followups AC-13 run: a run from another session keeps the started change sessions and gives them no second session, and --fresh forgets them | E (`9191dc3a`): renamed `followups AC-13 run: a run from another session keeps the places the run holds, and --fresh forgets them` |
+| `roadmap-loop-followups.test.mjs` | followups AC-13 next: a reported session start is recorded once, said once and never started again, and a change no longer open leaves the record | R (`9191dc3a`, deleted; the table said E): the session start it records is gone |
+| `roadmap-loop-followups.test.mjs` | followups AC-13 decide: a change in its own session counts as under way for the end of the run, and a stop ends the run with each change staying in its session | E (`9191dc3a`): renamed `followups AC-13 decide: a change under way counts for the end of the run, and a stop ends the run with each change staying where it is` |
+| `roadmap-loop-followups.test.mjs` | followups AC-13 decide: a change archived in its session frees its place, and on the event turn its report starts, the next ready line gets its line and waits for the owner's next message | M (`9191dc3a`): renamed `followups AC-13 decide: a change archived frees its place, and the next ready line gets its start` |
+| `roadmap-loop-followups.test.mjs` | followups AC-13 background: the brief names the change, its worktree and branch, the coordinating session, the person's language, the title rule and the archive line, and has at least 80 characters | R (`9191dc3a`, deleted) |
+| `test-fixtures.mjs` | `putRun` (`test-fixtures.mjs:790-796`, a `shared` file of `scripts/test-map.json`): its run carries `changeSessions`, `startedSessions` and `turn` | E (`9191dc3a`): `changeSessions`, `startedSessions` and `turn` leave its defaults |
+| `roadmap-loop-fixtures.mjs` | `SESSION_SKILL_PATH` and `SKILL_INPUT` (`roadmap-loop-fixtures.mjs:126`, `:145`), which name `devkit-session` for the class R tests only | E (`9191dc3a`): `SESSION_SKILL_PATH`, `SKILL_INPUT` and `sessionSkillMd` leave the file with the class R tests and the E halves that read them |
+| `roadmap-loop-followups.test.mjs` | followups AC-13 lock agent: in a run with a session per change every hand-off of the coordinating session is refused and nothing is marked under way | R (`9191dc3a`, deleted; the table said E): the refusal it pins was the session-per-change rule; the conducted refusal is `conductor locks` (D-11) |
+| `roadmap-loop-followups.test.mjs` | followups AC-13 lock stop: a change session to start on a typed turn is refused once, and every change in its own session lets the stop through | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | followups AC-15 decide: on a turn nobody typed a start and a session start become one line each, said once, and on the owner's next turn they start | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | followups AC-15 decide: the load eases on a turn nobody typed and the held change waits for the owner's next message with its line | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | followups AC-15 next: a refused session start gives its line, records the turn as event and asks for no other start on that turn | R (`9191dc3a`, deleted; the table said E); `60c65243` had dropped its skill sentence first (E in part) |
+| `roadmap-loop-followups.test.mjs` | followups AC-15 next: a start that gave no session id is reported as session-refused, the line shows once and the change starts on the owner's next typed turn | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | followups AC-15 next: --turn takes typed or event, refuses any other word (message and an empty word included) with exit 3 and the run file's bytes unchanged, and no --turn reads as event | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | followups AC-15 decide: every withheld start has its line in the same decision or an announced one | M (`9191dc3a`): rewritten as `followups AC-15 decide: a start held by the load has its line in the decision that holds it, said once, and starts when the load eases` (the one withheld start left is the load's) |
+| `roadmap-loop-followups.test.mjs` | followups AC-15 lock stop: after a decision on a turn nobody typed the stop is let through | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | followups AC-15 status: a line left for the owner's next message reads so in the queue, and an open change with no session says it starts at the next message | E (`9191dc3a`): renamed `followups AC-15 status: a ready line reads ready to start in the queue, and an open change shows its stage or its gate` |
+| `roadmap-loop-followups.test.mjs` | followups AC-13 skill: the session-per-change part names the tools, the list check, the session keys and the turn, and hands nothing | E (`60c65243`): renamed `followups AC-13 skill: the typed command part names the one place the owner answers in and hands nothing` |
+| `roadmap-loop-followups.test.mjs` | followups AC-14 skill: a change session renames its title from the sessionTitle of each next | R (`9191dc3a`, deleted; the table said K): the change session that renamed its title is gone |
+| `roadmap-loop-followups.test.mjs` | followups AC-15 skill: the turn's two words, event when in doubt or on another session's note, and next first on a typed turn | R (`60c65243`, deleted) |
 | `roadmap-loop-followups.test.mjs` | followups AC-3 run file: every field the run file holds is named in ADR 0013 decision 4, and every field named there is held | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-1 entry: the run's own start of the change is claimed by the first session | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-1 entry: the session that claimed the ticket is let through again | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-2 entry: another skill is let through | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-2 entry: a started session with no start line for its change is refused | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-2 entry: a ticket the run does not record is refused | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-2 entry: a ticket another session claimed is refused | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-2 entry: an unreadable transcript or run file is refused | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-2 guard: guard.mjs skill exits 2 on a refusal, 0 on a claim, 0 under DEVKIT_BYPASS=1, and logs one line under DEVKIT_HOOK_LOG | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-1 ticket: decide gives each session start a fresh ticket recorded before it prints, keeps a claimed one, and withTicket adds the start line | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-1 run file: readRun reads tickets, occupied, queued, anyway, waits, cron and check, and drops a field of the wrong type | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-1 run file: decide keeps the tickets and started sessions of an archived line, and drops those of a line that left the roadmap | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-1 skill: devkit-session is model-invocable, names its change from the start line, and keeps the title rule and the archive line | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-7 session-next: the grill, the plan approval and the retro answers are held for the coordinating session with their stage icon | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-7 session-next: every other gate stays in the change session | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-7 session-next: the held approval goes on once approval.md is written | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-8 session-next: a plan stage waits for an unarchived dependency with ⏳ | M |
+| `roadmap-loop-followups.test.mjs` | upfront AC-1 entry: the run's own start of the change is claimed by the first session | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-1 entry: the session that claimed the ticket is let through again | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-2 entry: another skill is let through | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-2 entry: a started session with no start line for its change is refused | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-2 entry: a ticket the run does not record is refused | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-2 entry: a ticket another session claimed is refused | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-2 entry: an unreadable transcript or run file is refused | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-2 guard: guard.mjs skill exits 2 on a refusal, 0 on a claim, 0 under DEVKIT_BYPASS=1, and logs one line under DEVKIT_HOOK_LOG | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-1 ticket: decide gives each session start a fresh ticket recorded before it prints, keeps a claimed one, and withTicket adds the start line | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-1 run file: readRun reads tickets, occupied, queued, anyway, waits, cron and check, and drops a field of the wrong type | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-1 run file: decide keeps the tickets and started sessions of an archived line, and drops those of a line that left the roadmap | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-1 skill: devkit-session is model-invocable, names its change from the start line, and keeps the title rule and the archive line | R (`9191dc3a`, deleted); `60c65243` had edited it in part (E) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-7 session-next: the grill, the plan approval and the retro answers are held for the coordinating session with their stage icon | M (`9191dc3a`): renamed `upfront AC-7 helper-next: the grill, the plan approval and the retro answers take no place and come back as the change loop gave them` |
+| `roadmap-loop-followups.test.mjs` | upfront AC-7 session-next: every other gate stays in the change session | M (`9191dc3a`): renamed `upfront AC-7 helper-next: every other gate stays as the change loop gave it` |
+| `roadmap-loop-followups.test.mjs` | upfront AC-7 session-next: the held approval goes on once approval.md is written | M (`9191dc3a`): renamed `upfront AC-7 helper-next: the plan approval waits with no place and the drive goes on once approval.md is written` |
+| `roadmap-loop-followups.test.mjs` | upfront AC-8 session-next: a plan stage waits for an unarchived dependency with ⏳ | M (`9191dc3a`): renamed `upfront AC-8 helper-next: a plan stage waits for an unarchived dependency with ⏳` |
 | `roadmap-loop-followups.test.mjs` | upfront AC-8 session-next: the roadmap of the main checkout says which dependency is still unarchived | M |
 | `roadmap-loop-followups.test.mjs` | upfront AC-8 session-next: once the dependency is archived and not merged, the step merges the default branch | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-9 session-next: an implementation step claims a place and the delivery releases it | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-9 session-next: a blocked change in its implementation keeps its place | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-9 session-next: the archived end releases the place | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-9 session-next: no free place or a loaded machine holds the change with why place or load | M |
-| `roadmap-loop-followups.test.mjs` | upfront budget session-next: at the cap a change session's session-next prints the budget end and keeps its place | M |
+| `roadmap-loop-followups.test.mjs` | upfront AC-9 session-next: an implementation step claims a place and the delivery releases it | M (`9191dc3a`): renamed `upfront AC-9 helper-next: an implementation step claims a place and the delivery releases it` |
+| `roadmap-loop-followups.test.mjs` | upfront AC-9 session-next: a blocked change in its implementation keeps its place | M (`9191dc3a`): renamed `upfront AC-9 helper-next: a blocked change in its implementation keeps its place` |
+| `roadmap-loop-followups.test.mjs` | upfront AC-9 session-next: the archived end releases the place | M (`9191dc3a`): renamed `upfront AC-9 helper-next: the archived end releases the place` |
+| `roadmap-loop-followups.test.mjs` | upfront AC-9 session-next: no free place or a loaded machine holds the change with why place or load | M (`9191dc3a`): renamed `upfront AC-9 helper-next: no free place or a loaded machine holds the change with why place or load` |
+| `roadmap-loop-followups.test.mjs` | upfront budget session-next: at the cap a change session's session-next prints the budget end and keeps its place | M (`9191dc3a`): renamed `upfront budget helper-next: at the cap the budget end is printed and the place is kept` |
 | `roadmap-loop-followups.test.mjs` | upfront AC-9 session-next: a change outside a session-mode run gets the change loop's action unchanged | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-10 session-next: a held change is titled ⏳ <id> and a claimed one its stage icon again | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-1 session-next: prints devkit-run first, so runOf reads a change run | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-9 session-wait: exits with the new action when a place frees, records and clears its wait | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-9 lock stop: a claimed change session held for a place may stop | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-9 lock stop: with its place and a stage ready the stop is refused once | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-9 lock stop: a session that did not claim the ticket is judged as any change run | R |
+| `roadmap-loop-followups.test.mjs` | upfront AC-10 session-next: a held change is titled ⏳ <id> and a claimed one its stage icon again | M (`9191dc3a`): renamed `upfront AC-10 helper-next: a held change is titled ⏳ <id> and a claimed one its stage icon again` |
+| `roadmap-loop-followups.test.mjs` | upfront AC-1 session-next: prints devkit-run first, so runOf reads a change run | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-9 session-wait: exits with the new action when a place frees, records and clears its wait | R (`9191dc3a`, deleted; the table said M): `session-wait` is gone (D-12) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-9 lock stop: a claimed change session held for a place may stop | R (`9191dc3a`, deleted; the table said M): the change session's stop is gone; the tick's stop is `conductor locks stop` (D-11) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-9 lock stop: with its place and a stage ready the stop is refused once | R (`9191dc3a`, deleted; the table said M): as the row above |
+| `roadmap-loop-followups.test.mjs` | upfront AC-9 lock stop: a session that did not claim the ticket is judged as any change run | R (`9191dc3a`, deleted) |
 | `roadmap-loop-followups.test.mjs` | upfront AC-9 messages: the held and base-conflict messages exist in both languages and name no stage or step | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-3 decide: every pending line opens on a typed turn whatever the number, the load and the dependencies, each with its session | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-3 decide: on a turn nobody typed a pending line not open waits for the owner's next message with its line | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-3 decide: the line of a session just started names no count of places | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-3 status: the board lists every opened change, with held-place, held-load and held-after rows | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-4 decide: the grills of change sessions are asked in roadmap order, one change at a time, with their gate line | E |
-| `roadmap-loop-followups.test.mjs` | upfront AC-7 decide: a plan approval and the retro answers of a change session are asked here, and a merge left to the owner is not | E |
-| `roadmap-loop-followups.test.mjs` | upfront AC-12 next: a passed grill not on origin gives a push, the push commits and pushes requirements.md, and a plan approved gives the push of the plan files | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-12 next: after --after <id>=push the same decision asks no push, and a failed push exits 3 with its reply | M |
-| `roadmap-loop-followups.test.mjs` | upfront AC-13 decide: with cron and no check the decision asks for one, on any turn, and none while stopping or after a refusal | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-13 decide: the check's cron expression avoids minutes 00 and 30, recurring is true and no durable field is passed | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-13 decide: every end and a stop give delete-check when a check is recorded | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-13 next: --check-id records the check, --check-refused records the refusal with its line, --check-deleted clears it, also for a job already gone | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-13 next: --check-gone clears a recorded check and the same decision asks for a new one, but not after a refusal | R |
+| `roadmap-loop-followups.test.mjs` | upfront AC-3 decide: every pending line opens on a typed turn whatever the number, the load and the dependencies, each with its session | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-3 decide: on a turn nobody typed a pending line not open waits for the owner's next message with its line | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-3 decide: the line of a session just started names no count of places | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-3 status: the board lists every opened change, with held-place, held-load and held-after rows | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-4 decide: the grills of change sessions are asked in roadmap order, one change at a time, with their gate line | E (`9191dc3a`): renamed `upfront AC-4 decide: the grills of the run are asked in roadmap order, one change at a time, with their gate line` |
+| `roadmap-loop-followups.test.mjs` | upfront AC-7 decide: a plan approval and the retro answers of a change session are asked here, and a merge left to the owner is not | E (`9191dc3a`): renamed `upfront AC-7 decide: a plan approval and the retro answers are asked here, in roadmap order, one change at a time` |
+| `roadmap-loop-followups.test.mjs` | upfront AC-12 next: a passed grill not on origin gives a push, the push commits and pushes requirements.md, and a plan approved gives the push of the plan files | M (`9191dc3a`): renamed `upfront AC-12 push: the push commits and pushes requirements.md, and a plan approved is pushed with the plan files`; the `push` verb in place of `next`'s push action (D-12) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-12 next: after --after <id>=push the same decision asks no push, and a failed push exits 3 with its reply | M (`9191dc3a`): renamed `upfront AC-12 push: a failed push exits 3 with its reply, and a push names grill, plan or open` |
+| `roadmap-loop-followups.test.mjs` | upfront AC-13 decide: with cron and no check the decision asks for one, on any turn, and none while stopping or after a refusal | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-13 decide: the check's cron expression avoids minutes 00 and 30, recurring is true and no durable field is passed | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-13 decide: every end and a stop give delete-check when a check is recorded | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-13 next: --check-id records the check, --check-refused records the refusal with its line, --check-deleted clears it, also for a job already gone | R (`9191dc3a`, deleted) |
+| `roadmap-loop-followups.test.mjs` | upfront AC-13 next: --check-gone clears a recorded check and the same decision asks for a new one, but not after a refusal | R (`9191dc3a`, deleted) |
 | `roadmap-loop-followups.test.mjs` | upfront AC-13 run: --cron is recorded and asks for the check, and a run from another session asks for its own | R |
-| `roadmap-loop-followups.test.mjs` | upfront AC-13 messages: the check's messages exist in both languages and name no mechanism | R |
-| `stage-models.test.mjs` | stage-models AC-9 no action of the change loop has a kind that switches a session, and the loop names no session-model tool | R |
-| `stage-models.test.mjs` | stage-models AC-9 the skill change sections name no session-model tool | R |
-| `stage-models.test.mjs` | stage-models AC-10 with a session per change next reads no subagent folder and no transcript | R |
-| `stage-models.test.mjs` | stage-models AC-6 a new change session starts on the model of its grill, the start input holding it beside context fresh | R |
-| `stage-models.test.mjs` | stage-models AC-6 a change resumed at its implementation starts on sonnet, and an action with no model adds no model field | R |
-| `stage-models.test.mjs` | stage-models AC-6 a reported session start records the model of the change stage, a reported found session records none | R |
-| `stage-models.test.mjs` | stage-models AC-6 a session found running is the change own: no second start, no stage of its, one started line, at the three sites | R |
-| `stage-models.test.mjs` | stage-models AC-6 a run file entry written before this change reads back as { at }, a model or a refused one is kept only when it is a model | R |
-| `stage-models.test.mjs` | stage-models AC-7 a session on opus with its change at the approval gets one session-model to sonnet, on an event turn and on a typed one | R |
-| `stage-models.test.mjs` | stage-models AC-7 after a reported switch the record holds the target and no switch follows, after a refused one the same target is not returned again | R |
-| `stage-models.test.mjs` | stage-models AC-7 a session whose record holds no model is never switched | R |
-| `stage-models.test.mjs` | stage-models AC-7 collectRoadmap reads the stage, the table and the script order of a change recorded with a model, only when asked to | R |
-| `stage-models.test.mjs` | stage-models AC-7 next returns one switch for a session recorded on opus[1m] at its grill, takes the report as done and the refusal as final | R |
-| `stage-models.test.mjs` | stage-models AC-7 a stopping run and the stop lock return no switch | R |
-| `stage-models.test.mjs` | stage-models AC-7 the session-per-change part of the skill names session-model, session-found, session-model-refused and set_session_model | R |
-| `stage-models.test.mjs` | stage-models AC-10 the flow document Troubleshooting table has the four model rows | E |
-| `guard.test.mjs` | upfront AC-2 guard: startedTaskOf and firstMessageOf read only the first message's started form | R |
-| `guard.test.mjs` | upfront AC-2 guard: namesEntrySkill reads the entry skill's name from any string field and nothing else | R |
+| `roadmap-loop-followups.test.mjs` | upfront AC-13 messages: the check's messages exist in both languages and name no mechanism | R (`9191dc3a`, deleted) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-9 no action of the change loop has a kind that switches a session, and the loop names no session-model tool | R (`9191dc3a`, deleted) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-9 the skill change sections name no session-model tool | R (`9191dc3a`, deleted) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-10 with a session per change next reads no subagent folder and no transcript | R (`9191dc3a`, deleted) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-6 a new change session starts on the model of its grill, the start input holding it beside context fresh | R (`9191dc3a`, deleted) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-6 a change resumed at its implementation starts on sonnet, and an action with no model adds no model field | R (`9191dc3a`, deleted) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-6 a reported session start records the model of the change stage, a reported found session records none | R (`9191dc3a`, deleted) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-6 a session found running is the change own: no second start, no stage of its, one started line, at the three sites | R (`9191dc3a`, deleted) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-6 a run file entry written before this change reads back as { at }, a model or a refused one is kept only when it is a model | R (`9191dc3a`, deleted) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 a session on opus with its change at the approval gets one session-model to sonnet, on an event turn and on a typed one | R (`9191dc3a`, deleted) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 after a reported switch the record holds the target and no switch follows, after a refused one the same target is not returned again | R (`9191dc3a`, deleted) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 a session whose record holds no model is never switched | R (`9191dc3a`, deleted) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 collectRoadmap reads the stage, the table and the script order of a change recorded with a model, only when asked to | R (`9191dc3a`, deleted) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 next returns one switch for a session recorded on opus[1m] at its grill, takes the report as done and the refusal as final | R (`9191dc3a`, deleted) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 a stopping run and the stop lock return no switch | R (`9191dc3a`, deleted) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 the session-per-change part of the skill names session-model, session-found, session-model-refused and set_session_model | R (`60c65243`, deleted) |
+| `stage-models.test.mjs` (now `stage-models-spend.test.mjs`, split by the base, `ce6a9466`) | stage-models AC-10 the flow document Troubleshooting table has the four model rows | E (`9191dc3a`): renamed `stage-models AC-10 the flow document Troubleshooting table has the two model rows`; it asserts the step-down and host-default rows absent (D-14) |
+| `guard.test.mjs` | upfront AC-2 guard: startedTaskOf and firstMessageOf read only the first message's started form | R (`9191dc3a`, deleted) |
+| `guard.test.mjs` | upfront AC-2 guard: namesEntrySkill reads the entry skill's name from any string field and nothing else | R (`9191dc3a`, deleted) |
 | `change-loop-compozy.test.mjs` | change-loop skill: the sections of D-3 to D-9 and the modes of start | E |
-| `change-loop-compozy.test.mjs` | upfront AC-1 guard: a started task followed by a start line still makes a change run | R |
-| `change-loop-compozy.test.mjs` | upfront AC-1 guard: a started task after a note of the host makes a change run | R |
+| `change-loop-compozy.test.mjs` | upfront AC-1 guard: a started task followed by a start line still makes a change run | R (`9191dc3a`, deleted) |
+| `change-loop-compozy.test.mjs` | upfront AC-1 guard: a started task after a note of the host makes a change run | R (`9191dc3a`, deleted) |
 | `change-loop-compozy.test.mjs` | followups AC-14 next: every action of change-loop next carries the icon of its stage and its session title | K |
 | `change-loop-compozy.test.mjs` | followups AC-14 title: sessionTitle is the icon and the id, cut under 60 code points | K |
 | `change-loop-compozy.test.mjs` | upfront AC-16 next: no action of a change run asks for a schedule | E |
 | `change-loop-compozy.test.mjs` | upfront AC-5 skill: the grill skill and the devkit skill hand the triage only when the grill action's helpers name it | E |
-| `change-loop-declared.test.mjs` | coordinator-loop-fixes AC-1 T12 the skills name reply waiting-pause and waiting-owner-decision, the decision never as what | E |
+| `change-loop-declared.test.mjs` | coordinator-loop-fixes AC-1 T12 the skills name reply waiting-pause and waiting-owner-decision, the decision never as what | E (`60c65243`): it reads the tick part (`### A tick`) for the decision request; `9191dc3a` drops the `devkit-session` half of its loop, so the devkit skill alone passes no `--param what=` |
 | `change-loop-declared.test.mjs` | coordinator-loop-fixes AC-6 T81 next with the unsubstituted language gives the pt-BR reply of the same action | E |
-| `change-loop-declared.test.mjs` | coordinator-loop-fixes AC-11 T82 Waiting on GitHub holds the host-monitor paragraph after its first one; devkit-session item 3 the same exception | M |
-| `roadmap-loop.test.mjs` | roadmap-loop run: U4 the same session keeps what is under way and changes the number; another session or --fresh starts from empty | E |
+| `change-loop-declared.test.mjs` | coordinator-loop-fixes AC-11 T82 Waiting on GitHub holds the host-monitor paragraph after its first one; devkit-session item 3 the same exception | M (`9191dc3a`): renamed `coordinator-loop-fixes AC-11 T82 Waiting on GitHub holds the host-monitor paragraph after its first one`; the session skill's item 3 half goes with the skill |
+| `roadmap-loop.test.mjs` | roadmap-loop run: U4 the same session keeps what is under way and changes the number; another session or --fresh starts from empty | E (`9191dc3a`): its run file loses `tickets`, the session wait and `check` (the wait kind is `watch`), and `next` takes no `--turn` |
 | `change-loop-remote-state.test.mjs` | change-budget AC-10 docs/openspec-flow.md describes the budget | K |
-| `change-loop-remote-state.test.mjs` | change-state AC-4 facts: runFactsOf reads each field of the run file | E (`148827a7`): two subtests added (`conducted`; `claimed`, `hold` and `line`); the `sessionMode` and `started` subtests stay until task 5.5 |
+| `change-loop-remote-state.test.mjs` | change-state AC-4 facts: runFactsOf reads each field of the run file | E (`148827a7`): two subtests added (`conducted`; `claimed`, `hold` and `line`); the `sessionMode` and `started` subtests stay until task 5.5; `9191dc3a` drops the `sessionMode` and `started` subtests, and `waits` reads a start handed and not yet open |
 | `change-loop-remote-state.test.mjs` | change-state AC-7 next: every action carries its state and its sessionTitle is the state's title | K |
 | `change-loop-remote-state.test.mjs` | change-state AC-1 command: nothing is written | M (`148827a7`): its run file records `task: TASK_REC` (a conducted run) in place of `changeSessions: true` |
 | `change-loop-remote-state.test.mjs` | change-state AC-4 command: a roadmap change with no session of its own is running, ready | M (`148827a7`): renamed `… a roadmap change of a conducted run is running, ready, until a tick claims it`; a recorded task replaces `changeSessions: true`, a claim replaces `startedSessions`, and a line for the owner is asserted |
 | `change-loop-remote-state.test.mjs` | change-state AC-4 command: a change off the roadmap gets no ready reason in a session-per-change run | M (`148827a7`): renamed `… in a conducted run`; a recorded task replaces `changeSessions: true` |
-| `change-loop-remote-state.test.mjs` | change-state AC-4 state: S1 to S8 each give their state | E (`148827a7`): gains the S10 to S13 subtests (a conducted run's line, claim, hold and plain ready); the `sessionMode` and `started` cases stay until task 5.5, which edits them again |
-| `change-loop-remote-state.test.mjs` | upfront AC-10 facts: runFactsOf reads the change's queue entry, its place and its waitsFor, and no other change's | M |
-| `change-loop-remote-state.test.mjs` | upfront AC-10 state: outside a run with a session per change a queue entry or a waitsFor gives no held reason | M |
+| `change-loop-remote-state.test.mjs` | change-state AC-4 state: S1 to S8 each give their state | E (`148827a7`): gains the S10 to S13 subtests (a conducted run's line, claim, hold and plain ready); the `sessionMode` and `started` cases stay until task 5.5, which edits them again; `9191dc3a` drops S2 and S3 (the session mode) and the `sessionMode` and `started` fields of every case |
+| `change-loop-remote-state.test.mjs` | upfront AC-10 facts: runFactsOf reads the change's queue entry, its place and its waitsFor, and no other change's | M (`9191dc3a`): renamed `upfront AC-10 facts: runFactsOf reads the change's hold, and no other change's` |
+| `change-loop-remote-state.test.mjs` | upfront AC-10 state: outside a run with a session per change a queue entry or a waitsFor gives no held reason | M (`9191dc3a`): renamed `upfront AC-10 state: outside a conducted run a hold gives no held reason` |
 | `change-loop-remote.test.mjs` | remote AC-10 next: with no free place the change ends waiting for a place, icon ⏳ | K |
 | `guard.test.mjs` | upfront AC-5 skill: the grill rule of config.yaml and of the four schema files names the triage and forbids answering yourself | E: its `RULE` becomes D-9's rule; the grill skill's `- Answer a question yourself` assertion stays, the line now ending with D-9's words |
-| `roadmap-loop-upfront.test.mjs` | upfront ADR 0021: the documents follow | E: `^- Status: accepted$` becomes `^- Status: superseded by ADR `, with no number (test files are outside the citation rewrite, `CITATION_PATHSPEC`) |
-| `roadmap-loop-upfront.test.mjs` | the test at line 1715 that reads ADR 0021's two Notes and ADR 0020 | K: the Notes stay as written |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-board.test.mjs`, split by the base, `ce6a9466`) | upfront ADR 0021: the documents follow | E (`9191dc3a`): `^- Status: accepted$` becomes `^- Status: superseded by ADR `, with no number (test files are outside the citation rewrite, `CITATION_PATHSPEC`) |
+| `roadmap-loop-upfront.test.mjs` (split by the base, `ce6a9466`; the test is now in `roadmap-loop-upfront-board.test.mjs`) | the test at line 1715 that reads ADR 0021's two Notes and ADR 0020 | K: the Notes stay as written |
 | `roadmap-loop-followups.test.mjs` | followups ADR 0014: the documents follow | K: the new `- Amended by` lines go after the existing ones, so its line matches hold; checked by running it |
 | `roadmap-loop.test.mjs` | every `roadmap-loop lock stop: RS…` and `roadmap-loop lock agent: RH…` test | K: their run files record no task, so the legacy rules hold (D-11) |
 | `change-loop-compozy.test.mjs` | every test of `compozy-start`, `compozy-tick`, `compozy-state` | K (AC-13): unchanged and run in the phase 5 gate |
 | `guard.test.mjs` | stage-roles gates: an approved mock-up sets result=passed with the same attempt and the current commit, and records the owner's words | K: D-19 edits the `stop-plan-approval` and `stop-retro-answers` rows, not the mock-up row it reads; grepped for `up to 200 characters` and `cron-started run` at `6f03a57`, this is the one test that reads a `ship-change` row's words |
-| `roadmap-loop-followups.test.mjs` | roadmap-loop setting: the load_limit user setting | E (D-25): the `userConfig` key list becomes `['language', 'load_limit', 'machines', 'test_gates', 'test_concurrency']`, and the two new entries are asserted as `load_limit` is (type, default `2` and `4`, a title, a description naming a whole number, `gatesOf`/`concurrencyOf` of the default); the skill-uses-a-declared-key loop holds |
+| `roadmap-loop-followups.test.mjs` | roadmap-loop setting: the load_limit user setting | E (D-25): the `userConfig` key list becomes `['language', 'load_limit', 'machines', 'test_gates', 'test_concurrency']`, and the two new entries are asserted as `load_limit` is (type, default `2` and `4`, a title, a description naming a whole number, `gatesOf`/`concurrencyOf` of the default); the skill-uses-a-declared-key loop holds; deleted by `60c65243` in the hunk that deleted `roadmap-loop skill: background hand-offs …`, outside this table's rule: no test reads the `userConfig` keys of `plugin.json` now (task 2.14's check pattern `roadmap-loop setting:` selects only `roadmap-loop.test.mjs`'s `limitOf` test); restored verbatim in `roadmap-loop-followups.test.mjs` at the plan upkeep after phase 5 |
 | `test-suite.test.mjs` | the `BLANK_ENV` of `start` (every test that runs the script) | E (D-25): `BLANK_ENV` gains `DEVKIT_TEST_CONCURRENCY: ''`, so a suite run capped from outside changes no inner run; an empty value is ignored by the ceiling's rule |
 | `test-suite.test.mjs` | suite-speed AC-1 files run at the same time up to --concurrency | K: with `BLANK_ENV` blanking the ceiling, `--concurrency=2` and `=1` behave as before |
 | `guard.test.mjs` | setup AC-2 records: ADR 0026 notes the two moved suite folders and is amended by the setup record | K: the new `- Amended by ADR [helper-conductor]` line of ADR 0026 goes after its two lines; the test looks the setup line up among the header's lines, and the record's Amends line it matches is the setup record's |
 | `release-note.test.mjs` | release-note AC-14 texts: …, its subtest "records: ADR 0022 and ADR 0025 are amended, ADR 0003, 0027 and 0030 are not" | K: its `^- Amended by <ADR 0034> \(...\)$` match is multiline over the header and finds its line among the others |
 | `roadmap-named.test.mjs` | D-6 the scheduled check of an alpha run carries --roadmap alpha | R (`fbb5aa47`, deleted): `run` takes no `--cron` and schedules no check (task 2.4); replaced by `conductor AC-2 run: a second roadmap's typed command copies the task and prints no install-task, and tick is no roadmap name` and `conductor AC-2 run: --change-sessions, --cron and --after task=deleted are refused as unknown`; `checkPrompt` and its own D-6 tests stay until task 5.2 |
 | `roadmap-named.test.mjs` | D-6 the scheduled check of a default run has today's prompt (guard of today, passes on the base) | R (`fbb5aa47`, deleted): as the row above; replaced by `conductor AC-2 run: the first typed command records the queue and the places and prints one install-task with the two-line prompt` |
-| `roadmap-named.test.mjs` | AC-14 a default run prints, returns and writes what it did before this change (guard of today, passes on the base) | M (`fbb5aa47`): `DEFAULT_RUN_STDOUT` is compared with `decided(root, 'roadmap 2')` (the decision of `next` on the run `run` recorded), and the run file is `DEFAULT_RUN_FILE` with the conductor's fields `task`, `ended`, `queue`, `claims`, `holds`, `ownerWaits`, `train`, `liveChecked` appended and `capacity` asserted at its defaults (D-2, D-25) |
+| `roadmap-named.test.mjs` | AC-14 a default run prints, returns and writes what it did before this change (guard of today, passes on the base) | M (`fbb5aa47`): `DEFAULT_RUN_STDOUT` is compared with `decided(root, 'roadmap 2')` (the decision of `next` on the run `run` recorded), and the run file is `DEFAULT_RUN_FILE` with the conductor's fields `task`, `ended`, `queue`, `claims`, `holds`, `ownerWaits`, `train`, `liveChecked` appended and `capacity` asserted at its defaults (D-2, D-25); `9191dc3a` edits the two constants again (E): the fields D-12 removes leave `DEFAULT_RUN_STDOUT` and `DEFAULT_RUN_FILE` |
 | `roadmap-named.test.mjs` | AC-1 run of alpha starts only the line of alpha and writes roadmap-run-alpha.json only | M (`fbb5aa47`): its `doRun` becomes `decided()`, the file's helper that types `run` and then reads the decision of `next --turn typed` on the run `run` recorded (same roadmap, same round); the assertions on the starts, events and end stay |
 | `roadmap-named.test.mjs` | AC-1 run with no name starts only the line of the default roadmap (guard of today, passes on the base) | M (`fbb5aa47`): its `doRun` becomes `decided()`, the file's helper that types `run` and then reads the decision of `next --turn typed` on the run `run` recorded (same roadmap, same round); the assertions on the starts, events and end stay |
 | `roadmap-named.test.mjs` | AC-1 run of the word default starts only the line of the default roadmap | M (`fbb5aa47`): its `doRun` becomes `decided()`, the file's helper that types `run` and then reads the decision of `next --turn typed` on the run `run` recorded (same roadmap, same round); the assertions on the starts, events and end stay |
@@ -1123,10 +1155,69 @@ that commit. "D-1 isRoadmapName refuses …" gains the case `tick` (E, task 2.4)
 | `roadmap-named.test.mjs` | AC-9 a change of the duplicated id that is already open stays open and is not announced as blocked | M (`fbb5aa47`): its `doRun` becomes `decided()`, the file's helper that types `run` and then reads the decision of `next --turn typed` on the run `run` recorded (same roadmap, same round); the assertions on the starts, events and end stay |
 | `roadmap-named.test.mjs` | AC-6 a load above the limit holds both runs | M (`fbb5aa47`): its `doRun` becomes `decided()`, the file's helper that types `run` and then reads the decision of `next --turn typed` on the run `run` recorded (same roadmap, same round); the assertions on the starts, events and end stay |
 | `roadmap-named.test.mjs` | AC-6 the number of one run caps only its own changes | M (`fbb5aa47`): its `doRun` becomes `decided()`, the file's helper that types `run` and then reads the decision of `next --turn typed` on the run `run` recorded (same roadmap, same round); the assertions on the starts, events and end stay |
-| `roadmap-loop-upfront.test.mjs` | remote AC-6 next: a line claimed on origin is never started, and its dependent waits | M (`fbb5aa47`): `doRun(t.main, '3')` only records the run; the decision it pins is read from `doNext(t.main, ['--turn', 'typed'])` (D-5) |
+| `roadmap-loop-upfront.test.mjs` (now `roadmap-loop-upfront-check.test.mjs`, split by the base, `ce6a9466`) | remote AC-6 next: a line claimed on origin is never started, and its dependent waits | M (`fbb5aa47`): `doRun(t.main, '3')` only records the run; the decision it pins is read from `doNext(t.main, ['--turn', 'typed'])` (D-5) |
 | `roadmap-loop.test.mjs` | fresh-base-check 15: roadmap run fetches the base once | M (`fbb5aa47`): renamed `fresh-base-check 15: roadmap next fetches the base once`; `next` fetches the base once, and a typed `run`, which decides nothing (D-5), fetches nothing |
-| `change-loop.test.mjs` | change-loop lock hooks.json: Stop, SubagentStop without a matcher and PreToolUse Agent and Skill call guard.mjs | E (`148827a7`): renamed `… PreToolUse Agent, Skill and AskUserQuestion call guard.mjs`; the PreToolUse matcher list ends with `AskUserQuestion` and the header regex includes `ask` |
-| `change-loop.test.mjs` | the `SAMPLE` parameter table that renders every message | E (`fbb5aa47`): gains `task: 'devkit-roadmap-tick-repo-1a2b3c4d'` for the replies that name the scheduled task |
+| `change-loop.test.mjs` (now `change-loop-guard-modes.test.mjs`, split by the base, `ce6a9466`) | change-loop lock hooks.json: Stop, SubagentStop without a matcher and PreToolUse Agent and Skill call guard.mjs | E (`148827a7`): renamed `… PreToolUse Agent, Skill and AskUserQuestion call guard.mjs`; the PreToolUse matcher list ends with `AskUserQuestion` and the header regex includes `ask`; `9191dc3a` renames it `… PreToolUse Agent and AskUserQuestion call guard.mjs` (E): the `Skill` entry goes with the entry skill, so `ask` is `PreToolUse[3]` |
+| `change-loop.test.mjs` (now `change-loop-next.test.mjs`, split by the base, `ce6a9466`) | the `SAMPLE` parameter table that renders every message | E (`fbb5aa47`): gains `task: 'devkit-roadmap-tick-repo-1a2b3c4d'` for the replies that name the scheduled task |
+| `roadmap-loop-followups.test.mjs` | roadmap-loop skill: background hand-offs, one change per question, and the message that ends a turn | R (`60c65243`, deleted): its rules are the tick part's, pinned by `conductor skill tick` and `conductor skill never` (`roadmap-loop-conductor.test.mjs`) |
+| `guard.test.mjs` | setup AC-1 skill: the hint lists setup right after status, the description names /devkit setup, the skill stays not model-invocable, and Start sends setup to the Setup section on every driver | E (`60c65243`): the hint it matches carries `roadmap tick` (D-9) |
+| `guard.test.mjs` | multi-roadmaps D-14 skill: the Roadmap section names the files, the flags, the replies and the run line | E (`60c65243`): after `run` only the `@run` line's verbs name the roadmap (`answered --change @run --gate task-left`, with `--roadmap <name>` for a named run), and no call carries `--round` |
+| `roadmap-loop-followups.test.mjs` | roadmap-loop skill: every roadmap-loop command carries the person's language and the load limit | E (`60c65243`): the calls it reads are the typed command's (`run`, `next`, `status`, `draft`, `reply`, `owner-watch`, `owner-waits`, `answered`); the tick's own calls name `<pack>` and take their settings from the note |
+| `roadmap-loop-followups.test.mjs` | roadmap-loop skill: the frontmatter and the start modes name the roadmap and the status | E (`60c65243`): the hint it matches carries `roadmap tick` (D-9) |
+| `change-loop-declared.test.mjs` | coordinator-loop-fixes AC-10 T31 the skill's gate item and the roadmap item 3 name declare gate-red and the exit-3 fallback | E (`60c65243`): the two commands are read from the tick's `gate` item in `### A tick`, not the old roadmap item 3 |
+| `change-loop-declared.test.mjs` | coordinator-loop-fixes AC-8 T61 ship-change's stop-plan-approval row writes - Plan: <next.plan>; the devkit skill names ask.action.detail.plan | E (`60c65243`): renamed `… the devkit skill names detail.plan`; the typed command part names the plan digest, `ask.action` being gone |
+| `change-loop-remote-state.test.mjs` | commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent | E (`60c65243`): the line it reads is the tick's own `agent` item, the one Agent call with `run_in_background: true` |
+| `stage-models.test.mjs` (now `stage-models-table.test.mjs`, split by the base, `ce6a9466`) | stage-models AC-5 the skill step 2 agent item of a session of its own says the same | E (`60c65243`): it reads `### A tick` (the tick's drive) in place of `### Every change in this session` |
+| `version-pin.test.mjs` | version-pin AC-1 skill: the roadmap opens with the same open command | E (`60c65243`): it reads the tick's own `start` item (`open the change, one at a time`) |
+| `delivery-train-after.test.mjs` | delivery-train docs: the documents follow | E (`60c65243`): the hint it matches carries `roadmap tick` (D-9) |
+| `change-loop.test.mjs` (now `change-loop-release-note.test.mjs`, split by the base, `ce6a9466`) | fresh-base-check 11: the docs and the skills state the rule of the fetch | E (`60c65243`): the flow document's sentence names `tick`, `helper-next` and `next` as the verbs that fetch the base; the merge `ce6a9466` carried the edit into the split file |
+| `roadmap-loop-followups.test.mjs` | followups AC-13 name: sessionName gives the start's name, [a-z0-9-] and at most 24 characters | R (`9191dc3a`, deleted): `sessionName` went with the session starts |
+| `roadmap-loop-followups.test.mjs` | upfront AC-2 entry: a session whose first message is typed is refused | R (`9191dc3a`, deleted): `entryDecision` is gone |
+| `roadmap-loop-followups.test.mjs` | upfront AC-13 guard: the check's prompt reads as no typed command and the roadmap run goes on | R (`9191dc3a`, deleted): the periodic check is gone; the tick's envelope is `conductor locks` and `tick-gate AC-3 ` |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | remote AC-8 next: each ready line goes to the answering machine with the fewest open changes | R (`9191dc3a`, deleted): a conducted run opens every item on this machine (D-13) |
+| `roadmap-loop-upfront.test.mjs` (split by the base into `roadmap-loop-upfront-{check,board}.test.mjs`, `ce6a9466`) | blocked-why-held AC-5 a freed place wakes no change whose hold the run file records | R (`9191dc3a`, deleted): it came with the base and asserts the session `wake` action, which D-12 removes; the merge `ce6a9466` keeps it deleted |
+| `roadmap-named.test.mjs` | D-3 entryDecision claims a ticket minted in the alpha run file | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | D-3 entryDecision refuses a ticket recorded in no run file (guard of today, passes on the base) | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | D-3 entryDecision refuses a ticket that is not the one the alpha run minted | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | D-3 the stop of a claimed change session held for a place reads the alpha run | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | D-3 session-wait records and clears its wait in the change's run | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | D-6 check with --roadmap alpha acts on the alpha run | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | D-6 check with an unknown roadmap is a usage error and writes no file | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | D-6 check with an unknown round is a usage error and writes no file | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | D-6 checkPrompt of a default run is today's prompt (guard of today, passes on the base) | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | D-6 checkPrompt with the default roadmap named adds no flag | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | D-6 checkPrompt of alpha adds --roadmap alpha only | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | D-6 checkPrompt of a round of alpha adds both flags | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | D-6 checkPrompt of a round of the default roadmap adds --round only | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | AC-6 the fewest-open choice counts the open changes of the other roadmaps (otherOpen) | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | AC-6 without otherOpen the choice is today's: the tie goes to this machine, then to the other (guard of today, passes on the base) | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | AC-6 otherOpen on this machine moves the first start to the other machine, and the tie goes back to this one | R (`9191dc3a`, deleted) |
+| `roadmap-named.test.mjs` | D-6 <verb> without --roadmap in a session recorded on alpha is refused naming the flag and writes no file (the loop over the verbs) | E (`9191dc3a`): its `check` case goes with the verb (R for that case); the `next` and `hold` cases stay (K) |
+| `roadmap-named.test.mjs` | D-3 runFileOfChange finds an id recorded in <field> of the alpha run (the loop over `RECORDS`) | E (`9191dc3a`): `tickets` and `startedSessions` leave `RECORDS`; `claims`, `holds` and `ownerWaits` join it |
+| `roadmap-named.test.mjs` | D-3 session-next of a change on the alpha run reads the alpha run: held for a place | M (`9191dc3a`): renamed `D-3 helper-next of a change on the alpha run reads the alpha run: held for a place`; the dependency or place rule is kept |
+| `roadmap-named.test.mjs` | D-3 session-next of a change on the alpha run records its place in the alpha file only | M (`9191dc3a`): renamed `D-3 helper-next of a change on the alpha run records its place in the alpha file only`; the dependency or place rule is kept |
+| `roadmap-named.test.mjs` | D-2 session-next holds the plan of a change of alpha for a dependency written default/a | M (`9191dc3a`): renamed `D-2 helper-next holds the plan of a change of alpha for a dependency written default/a`; the dependency or place rule is kept |
+| `roadmap-named.test.mjs` | D-2 session-next holds the plan of a change of alpha for a bare dependency | M (`9191dc3a`): renamed `D-2 helper-next holds the plan of a change of alpha for a bare dependency`; the dependency or place rule is kept |
+| `roadmap-named.test.mjs` | D-2 session-next does not hold a change of alpha whose dependency is archived | M (`9191dc3a`): renamed `D-2 helper-next does not hold a change of alpha whose dependency is archived`; the dependency or place rule is kept |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 stepDownOf, with every session-run stage on the stage model, gives that model only when it is cheaper than the session and not the refused one | R (`9191dc3a`, deleted): the step-down goes (D-14) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 stepDownOf with the default table never gives haiku: from opus it gives sonnet or nothing at each stage of each script, and sonnet at the unit tests and the delivery | R (`9191dc3a`, deleted): the step-down goes (D-14) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 stepDownOf gives haiku once no session-run stage ahead needs more, and nothing while one does | R (`9191dc3a`, deleted): the step-down goes (D-14) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 stepDownOf gives nothing for a null stage, a stage with no valid model, and a refused floor | R (`9191dc3a`, deleted): the step-down goes (D-14) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 stepDownOf counts the approval only in the script that has it | R (`9191dc3a`, deleted): the step-down goes (D-14) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 a session on sonnet with its change at its unit tests or its delivery gets no switch, the retro ahead being on sonnet | R (`9191dc3a`, deleted): the step-down goes (D-14) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 a session on opus at its unit tests with review on opus in the table gets no switch, and with retro on haiku at the delivery from sonnet it gets haiku | R (`9191dc3a`, deleted): the step-down goes (D-14) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 no session is switched to haiku by the default table, whichever stage its change is at | R (`9191dc3a`, deleted): the step-down goes (D-14) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 a session on sonnet with its change at its retro and retro on opus in the table gets no switch, and no upward floor gives one | R (`9191dc3a`, deleted): the step-down goes (D-14) |
+| `stage-models.test.mjs` (split by the base into `stage-models-{roadmap,table,spend,retry}.test.mjs`, `ce6a9466`) | stage-models AC-7 a stopping run returns no switch | R (`9191dc3a`, deleted): the step-down goes (D-14) |
+| `stage-models.test.mjs` (now `stage-models-spend.test.mjs`, split by the base, `ce6a9466`) | stage-models AC-1 the flow document says what the model of each stage is: the key, the values, [1m], the retry, the step-down and its floor, the readout | E (`9191dc3a`): renamed `… the retry, the session-run stages, the readout`; the flow document names no step-down and no floor (D-14) |
+| `change-loop-remote-state.test.mjs` | upfront AC-10 state: a running change queued for a place reads held-place with its board words and the title ⏳ <id> | M (`9191dc3a`): renamed `upfront AC-10 state: a change held for a place reads held-place with its board words and the title ⏳ <id>`; the state reads the change's hold (D-2) in place of `queued` and `waitsFor` |
+| `change-loop-remote-state.test.mjs` | upfront AC-10 state: a running change queued by the load reads held-load | M (`9191dc3a`): renamed `upfront AC-10 state: a change held by the load reads held-load`; the state reads the change's hold (D-2) in place of `queued` and `waitsFor` |
+| `change-loop-remote-state.test.mjs` | upfront AC-10 state: a plan stage whose dependency is not archived reads held-after naming it | M (`9191dc3a`): renamed `upfront AC-10 state: a plan stage held for a dependency not archived reads held-after naming it`; the state reads the change's hold (D-2) in place of `queued` and `waitsFor` |
+| `change-loop-remote-state.test.mjs` | upfront AC-10 state: a change that holds a place, or has no queue entry and no waitsFor, gets no held reason | M (`9191dc3a`): renamed `upfront AC-10 state: a change with no hold, or a claim that runs it, gets no held reason`; the state reads the change's hold (D-2) in place of `queued` and `waitsFor` |
+| `change-loop-remote-state.test.mjs` | upfront AC-10 state: a change waiting for the owner, blocked or waiting on GitHub keeps its state and title over a queue entry or a waitsFor | M (`9191dc3a`): renamed `upfront AC-10 state: a change waiting for the owner, blocked or waiting on GitHub keeps its state and title while a drive claims it`; the state reads the change's hold (D-2) in place of `queued` and `waitsFor` |
+| `change-loop-remote-state.test.mjs` | change-state AC-3 state: the drawn mock-up waits for the owner with its gate phrase, as an end and as a declared wait | E (`9191dc3a`): its facts lose `sessionMode` and `started` |
+| `change-loop-remote-state.test.mjs` | change-budget AC-1 state: the budget end waits for the owner with its gate phrase, as an end and as a declared wait | E (`9191dc3a`): its facts lose `sessionMode` and `started` |
+| `change-loop-declared.test.mjs` | blocked-why-held AC-6 the devkit and devkit-session skills declare a hold with reply blocked why=held | M (`9191dc3a`): renamed `blocked-why-held AC-6 the devkit skill declares a hold with reply blocked why=held`; the session skill's half goes with the skill |
 
 Rows above that `fbb5aa47` (phase 2) changed: the rewritten tests now carry new names, given here
 against the name each row lists. `upfront AC-8 session-next: the roadmap of the main checkout says
@@ -1154,6 +1245,48 @@ and the task-id hash (`ci` mode downloads `guard.mjs` alone, so it cannot import
 `guard.test.mjs` test holds the two copies equal to `tick-gate.mjs`'s. `sessionMode` is still read by
 `runFactsOf` until task 5.5 removes it. The reply phrases of the gates `review-round` (the dispute) and
 `pr-decision` (the decision) show the dispute and the decision phrases in the state's reason (`S10` to `S13`).
+
+Rows above that `60c65243` (phase 4) changed or added: each Class cell names the edit and the commit;
+the twelve tests the table lacked (the skill and document tests that read the rewritten `## Roadmap`,
+the hint with `roadmap tick` and the fetch sentence) are rows of their own. Phase 4 departed from the
+plan in these places: `plugins/openspec/README.md` kept its `devkit-session` and `Skill` hook rows
+until task 5.4 removed the skill; the devkit skill's `Never` item about crons is rewritten as D-9
+quotes it, with the items about change sessions gone; the start-anyway stays in the typed command;
+`roadmap-owner-line` has one use, the typed session's line; `openspec/config.yaml`'s grill rule is
+D-9's text, quoted; `docs/openspec-flow.md`'s "A session per change" paragraph is rewritten for the
+conductor and kept, because `followups ADR 0014: the documents follow` reads it; and
+`docs/coordination-design.md`'s paragraph "Opening every change at the start" is kept with its
+Superseded line (D-16).
+
+Rows above that `9191dc3a` (phase 5) changed: the tests it deleted are class R with `deleted`; the
+ones the table classed E, M or K and the phase deleted say `the table said …` (`followups AC-13 next:
+a reported session start …`, `followups AC-13 lock agent`, `followups AC-15 next: a refused session
+start …`, `followups AC-14 skill`, `upfront AC-9 session-wait` and the two `upfront AC-9 lock stop`
+rows of class M); the rewritten ones carry their new names. The `roadmap-named.test.mjs` tests that
+the note above leaves to tasks 5.1 and 5.2, the ten `stage-models AC-7` tests of `stepDownOf` and the
+session switch, and the other tests the phase deleted or rewrote are rows of their own. `decided()`
+of `roadmap-named.test.mjs` and the `doNext` calls of the `fbb5aa47` rows read `next` with no
+`--turn` since `9191dc3a` (the flag is gone, D-12). The conductor's own `conductor skill never` test
+spells the removed skill's name in parts (`['devkit', 'session'].join('-')`), so the removal's `grep
+-rln 'devkit-session' plugins/` prints nothing (task 5.5). The departures of phase 5 are under D-12.
+
+The merge `ce6a9466` (`origin/multi-roadmaps` at its review round 1, carrying `main`) split four test
+files this table names: `stage-models.test.mjs` into `stage-models-{roadmap,table,spend,retry}.test.mjs`,
+`change-loop.test.mjs` into `change-loop-{next,guard-modes,release-note,open,post-merge}.test.mjs`,
+`delivery-train.test.mjs` into `delivery-train-{next,boarding,depart,archives}.test.mjs` and
+`roadmap-loop-upfront.test.mjs` into `roadmap-loop-upfront-{check,board}.test.mjs`, with fixture
+modules beside them. A row whose test lives on names its file now beside the file it named; a row
+whose test was deleted names the old file with the split. The merge's resolution kept this change's
+side of each pinned test: the `train AC-22 openspec-only` tests (four) moved into
+`delivery-train-next.test.mjs`, the hooks.json test of `change-loop-guard-modes.test.mjs` keeps the
+`AskUserQuestion` matcher and `guard.mjs ask` with no `Skill` entry, the fresh-base-check 11 sentence
+of `change-loop-release-note.test.mjs` names `tick` and `helper-next`, and the tests the phase
+deleted that the base still carried (`upfront AC-4 lock agent: the coordinating session's triage for a
+change on flow 1 is refused own-sessions`, the `stage-models AC-6` and `AC-7` tests of the session
+model, the step-down and the switch, and `blocked-why-held AC-5`) stay deleted. Since the merge the new
+modules `request-file.mjs`, `standing-answers.mjs`, `test-slots.mjs` and `tick-gate.mjs` are also
+`direct` keys of `scripts/test-map.json`, each listing its own test file of the first table, and
+`DIRECT_ENTRIES` of `plugins/openspec/hooks/test-suite.test.mjs` names the four.
 
 The pin rule for the records (D-16): before a task adds a `- Amended by` or `- Status:` line to an
 ADR, it greps the test files for that ADR's file name and for anchored patterns on its header
@@ -1430,8 +1563,8 @@ conducted run only.
 - **An `openspec/`-only pull request boards no train.** In a conducted run of a project with a
   delivery train, a pull request whose every changed file is under `openspec/` (an archive, a roadmap
   edit, a change with no file outside `openspec/`) does not board: `collectState` of
-  `plugins/openspec/hooks/deliver-check.mjs` leaves the `train` facts out (`deliver-check.mjs:3188`
-  for the archive, `:3243` for the change) when the run is conducted and `prFiles` (`:788`, paginated)
+  `plugins/openspec/hooks/deliver-check.mjs` leaves the `train` facts out (`deliver-check.mjs:3247`
+  for the archive, `:3299` for the change) when the run is conducted and `prFiles` (`:867`, paginated)
   of the open pull request lists no path outside `openspec/`, and records `openspecOnly: true`. The
   conducted fact is `conductedOf(root)`, new in `guard.mjs`: some run file of `localRunFiles(root)`
   (D-3) parses and holds an object `task`, read with `node:fs` only; any error is `false` for that
@@ -1448,10 +1581,10 @@ conducted run only.
   (`openspec/roadmap.md`, `openspec/config.yaml` and its `ADRs:` list, the ADR index) passed on its
   head, run by the conductor itself through its test slot. Its required `check` does not do it:
   `--own-files` maps no slow test to a document key (`test-map-hub-links`, `slowDocumentLinks`
-  asserted empty at `test-suite.test.mjs:1124`), and every such reader is in a slow file. The command
+  asserted empty at `test-suite.test.mjs:1146`), and every such reader is in a slow file. The command
   is the project's: a new key `delivery.live` of the `devkit` block of `openspec/config.yaml`, read as
-  `delivery.train` is (`DELIVERY_KEYS`, `guard.mjs:111`, gains `live`; `parseDevkitBlock`, `:122`, applies
-  the same unclosed-quote refusal; `liveSetting(block)` beside `trainSetting`, `guard.mjs:210`); a
+  `delivery.train` is (`DELIVERY_KEYS`, `guard.mjs:110`, gains `live`; `parseDevkitBlock`, `:121`, applies
+  the same unclosed-quote refusal; `liveSetting(block)` (`guard.mjs:219`) beside `trainSetting`, `guard.mjs:209`); a
   project without it gets no live check. This repository's value runs the 8 files a grep at
   `89bb20fd` finds reading those documents from the checkout (`grep -nE "read(Repo)?\('openspec',
   '(roadmap\.md|config\.yaml)'\)|REPO_ROOT, 'openspec', '(config\.yaml|roadmap\.md)'"` over the slow
@@ -1632,7 +1765,7 @@ part where it names the note, and phase 6 run again; or another host behaviour f
 | The live check: `delivery.live`, `liveSetting`, `liveChecked`, `live-check`, its tests (D-25, field fact 13) | 1.5 | Core | LOW |
 | Every roadmap's run: `localRunFilePath(root, roadmap)`, `localRunFiles`, the hook and the tick over the listed runs, the one task copied, the train in the default file, `tick` reserved (D-2 to D-8) | 2.5 | Core | MEDIUM |
 | Grill skill, rule in five files, messages, status board, change-state facts (D-9) | 3 | Core | LOW |
-| Removal and the pinned tests of D-15 (198 rows) | 8 | Migration | HIGH |
+| Removal and the pinned tests of D-15 (259 rows after phase 5) | 8 | Migration | HIGH |
 | Docs and records (D-16), catalog, test map | 2 | Documentation | LOW |
 | Request files, `request`, `answer`, guard class (D-17) | 3 | Core | MEDIUM |
 | The sweep (D-18) | 2 | Core | MEDIUM |
@@ -1706,7 +1839,7 @@ part where it names the note, and phase 6 run again; or another host behaviour f
   note reach a headless session; the note in a task's session and the pack settings, since 3.6's
   scratch hook is no plugin hook, are first seen in task 6.1's run on the installed packs).
 - `updateRun`'s lock serializes writers of one run file across processes of one clone
-  (`roadmap-loop.mjs:742`, the lock `runLockPath(file)`: `roadmap-run.lock` beside the default's file,
+  (`roadmap-loop.mjs:541`, the lock `runLockPath(file)`: `roadmap-run.lock` beside the default's file,
   `roadmap-run-<name>.lock` beside a named one; requirements triage item 3); no conductor write spans
   two run files under one lock (D-2).
 - The phases of this repository's own changes stay under two hours each (the evidence files of the
@@ -1716,7 +1849,7 @@ part where it names the note, and phase 6 run again; or another host behaviour f
   process ends, which only delays a run.
 - The pack's `userConfig` strings reach the skill as `${user_config.<key>}`, as `load_limit` does
   (`plugins/openspec/skills/devkit/SKILL.md:17`), and a hook's process as
-  `CLAUDE_PLUGIN_OPTION_LOAD_LIMIT`, which `roadmap-loop.mjs:967` already reads.
+  `CLAUDE_PLUGIN_OPTION_LOAD_LIMIT`, which `roadmap-loop.mjs:723` already reads.
 - A linked worktree's `.git` file is `gitdir: <common>/worktrees/<name>`, and that folder holds
   `commondir` and `gitdir` (git's documented layout since 2.5, `git help repository-layout`); the
   conductor test checks `commonDirOf` against `git rev-parse --git-common-dir` on the machine, and

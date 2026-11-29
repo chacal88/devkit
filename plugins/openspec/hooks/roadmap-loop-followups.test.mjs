@@ -61,6 +61,36 @@ test('roadmap-loop skill: the frontmatter and the start modes name the roadmap a
   assert.match(start, /- `status`: the Status section/);
 });
 
+test('roadmap-loop setting: the load_limit user setting', () => {
+  const plugin = JSON.parse(readFileSync(join(HERE, '..', '.claude-plugin', 'plugin.json'), 'utf8'));
+  assert.deepEqual(Object.keys(plugin.userConfig), ['language', 'load_limit', 'machines', 'test_gates', 'test_concurrency']); // the two test caps of helper-conductor D-25 (class E)
+  const { load_limit: limit, language } = plugin.userConfig;
+  assert.deepEqual(language, { type: 'string', title: 'Language', description: 'Language of the /devkit replies and of the stage readout: pt-BR or en', default: 'pt-BR' });
+  assert.equal(limit.type, 'string');
+  assert.equal(limit.default, '80');
+  assert.ok(typeof limit.title === 'string' && limit.title.length > 0, 'a title');
+  assert.match(limit.description, /whole number/);
+  assert.equal(limitOf(limit.default), 80, 'the default reads as the default limit');
+  assert.deepEqual(plugin.userConfig.machines, {
+    type: 'string', title: 'Machines',
+    description: 'Other machines /devkit roadmap may open changes on, as a JSON list: [{"host": "<the app\'s SSH connection name>", "folder": "<the repository folder there>", "places": <how many changes may implement there at once>}]. Empty runs every change on this machine',
+    default: '[]',
+  });
+  assert.deepEqual(loopModule.parseMachines(plugin.userConfig.machines.default), { machines: [] }, 'the default reads as unset');
+  const { test_gates: gates, test_concurrency: concurrency } = plugin.userConfig;
+  for (const [setting, fallback, read] of [[gates, '2', gatesOf], [concurrency, '4', concurrencyOf]]) {
+    assert.equal(setting.type, 'string');
+    assert.equal(setting.default, fallback);
+    assert.ok(typeof setting.title === 'string' && setting.title.length > 0, 'a title');
+    assert.match(setting.description, /whole number/);
+    assert.equal(read(setting.default), Number(fallback), 'the default reads as the default cap');
+  }
+  const used = new Set([...skillMd().matchAll(/\$\{user_config\.(\w+)\}/g)].map((m) => m[1]));
+  for (const key of used) assert.ok(key in plugin.userConfig, `the skill uses ${key}, which the plugin declares`);
+  assert.ok(used.has('load_limit'));
+});
+
+
 test('roadmap-loop skill: every hand-off of a roadmap run starts with the change\'s brief line, and an unfilled setting is used silently', () => {
   const roadmap = sectionOf(skillMd(), '## Roadmap', '## Status');
   assert.match(roadmap, /every hand-off, the reviewers and verifiers of a review round included, starts with the line of the change's brief that names the change and its script \(`Change <id> \(<script> script\), stage \.\.\.`\)/);
