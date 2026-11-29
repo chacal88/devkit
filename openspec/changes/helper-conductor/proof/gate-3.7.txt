@@ -3,3 +3,6 @@ suite: 50 files, 4433 tests, 4430 pass, 0 fail, 1915.6s, concurrency 2
 suite exit 0
 all checks passed
 check exit 0
+skipped: ﹣ compozy-loops devkit-change: compozy loop validate accepts the raw template (skipped without a reachable daemon) (2.695656ms) # compozy is not on PATH
+skipped: ﹣ compozy-loops devkit-review: compozy loop validate accepts the raw template (skipped without a reachable daemon) (1.388269ms) # compozy is not on PATH
+skipped: ﹣ compozy-loops devkit-roadmap: compozy loop validate accepts the raw template (skipped without a reachable daemon) (1.514541ms) # compozy is not on PATH
