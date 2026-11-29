@@ -232,13 +232,13 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
 
 ## 3. The map: hub links, scanners, live files and agent files, the direct tier, and the final measures (phase 3, after `test-map-hub-links` is archived)
 
-- [ ] 3.1 Conductor: the dependency. Fetch and merge `origin/main`, then run
+- [x] 3.1 Conductor: the dependency. Fetch and merge `origin/main`, then run
   `ls openspec/changes/archive | grep -- '-test-map-hub-links$'`. When it prints nothing, stop
   phase 3 and tell the coordinator that `test-map-hub-links` is not archived yet. When the merge
   moved or split a file this plan names, edit `proposal.md` and `tasks.md` in the same commit
   (CLAUDE.md). Check: the archive folder exists; `git status --short` is clean after the merge
   commit (AC-8).
-- [ ] 3.2 Conductor: the selections before (D-10, D-13). For each of the six scripts of D-8, and for
+- [x] 3.2 Conductor: the selections before (D-10, D-13). For each of the six scripts of D-8, and for
   each of the four probes of D-13 (a new suite test file, `openspec/roadmap.md`,
   `openspec/config.yaml`, an agent file with no key), run `selectTests` for a branch whose only own
   file is that path, on the head, and commit `openspec/changes/fast-suite/proof/before-selection.txt`
