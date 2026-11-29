@@ -45,7 +45,7 @@ import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 import { runFileOfChange, runLockPath } from './run-file.mjs';
 import { findRoot, readRoadmap, listRoadmaps, crossProblems, roundLabelOf, afterIdOf, isRoadmapName, isRoundLabel, changeFlow, changeSchemaAt, readFlow, roadmapRunOf, runOf, isChangeId, firstMessageOf, startedTaskOf, parseStageHeader, START_LINE, ENTRY_SKILL, namesEntrySkill, sessionTranscript, handOffsOf, typedSince, STAGE_OF } from './guard.mjs';
-import { collectFlow, computeFlow, makeOpenspec, spendBlock } from './flow-check.mjs';
+import { collectFlow, computeFlow, makeOpenspec, spendBlock, FlowUsageError } from './flow-check.mjs';
 import { locateChange, readPhases } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import {
@@ -1008,8 +1008,10 @@ export function collectRoadmap(cwd, {
       if (!found) continue;
       const name = all.find((r) => r.name !== roadmap && idsOf(r).includes(id))?.name;
       let action = null;
-      try { action = nextAction(start, id, { env, lang: l, openspec, gh }); } catch (e) { if (!(e instanceof LoopUsageError)) throw e; }
-      if (!name || !action || isPrevious(action)) continue; // no owner, no readable action (LoopUsageError) or the previous script: the row stays outside
+      try { action = nextAction(start, id, { env, lang: l, openspec, gh }); } catch (e) { if (!(e instanceof LoopUsageError) && !(e instanceof FlowUsageError)) throw e; }
+      // No owner, no readable action (LoopUsageError, or FlowUsageError for a change this clone cannot read, as one open in a worktree whose
+      // branch is not its id: AC-18) or the previous script: the row stays outside.
+      if (!name || !action || isPrevious(action)) continue;
       heldBy[id] = name;
       otherActions[id] = action;
       otherRuns[name] ??= readRun(runFilePath(start, name));

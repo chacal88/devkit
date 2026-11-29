@@ -2425,3 +2425,19 @@ suite: 1 files, 59 tests, 57 pass, 2 fail, 35.5s, concurrency 10
  415 pass
  1 fail
 Ran 416 tests across 4 files.
+
+=== 5.7 red: env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="AC-18" plugins/openspec/hooks/roadmap-board.test.mjs, before the FlowUsageError catch in collectRoadmap's heldBy loop ===
+# The fixture: a roundRepo whose default roadmap lists d1 and whose named roadmap alpha lists a1, a1 opened only in the worktree
+# .claude/worktrees/a1 on the branch a1-proof. The first test fails as D-21 says (exit 3, the usage error). The second is the guard:
+# it passes before the catch (status --board passes wheres: 'none', so it reads no action).
+✖ AC-18 status prints every board with a change it cannot read as a row of "Outside the roadmap", exit 0, in English and pt-BR (3713.854333ms)
+✔ AC-18 status --board prints the same boards with and without a worktree holding a change on a branch that is not its id, but for the stuck line of the roadmap that lists it (guard, passes before and after) (3910.123417ms)
+ℹ tests 2
+ℹ pass 1
+ℹ fail 1
+✖ AC-18 status prints every board with a change it cannot read as a row of "Outside the roadmap", exit 0, in English and pt-BR (3713.854333ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"no change named a1, active or archived","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: no change named a1, active or archived
+  3 !== 0
+    actual: 3,
+    expected: 0,

@@ -414,7 +414,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   "D-8 #12 #13 the agents…in pt-BR") and `:782` (test `:780` "D-8 #13 unfolded…") change from
   `› 3 que já entregou` to `› 3 que já entregaram`; `:776` (test `:771`, English) and `:787` stay. Then
   change `text.ts`. Done when the binary's `plugin test plugins/panel` passes.
-- [ ] 5.6 The merge of origin/main `e1a8a7b7` (D-21), done by the merge itself; the conducting session
+- [x] 5.6 The merge of origin/main `e1a8a7b7` (D-21), done by the merge itself; the conducting session
   ticks it after reading the merge's diff. `boardPlaces` carries the base's rule for a change another
   roadmap lists (`stateRow`'s block, the text `status-roadmap-row`, no JSON group here; one that cannot be
   read stays outside); `collectRoadmap` returns both sides' fields; T-22's six tests in
@@ -424,7 +424,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   so `scripts/test-map.json` does not change. Done when
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/roadmap-named.test.mjs`
   passes (run when the suite lock frees).
-- [ ] 5.7 The `heldBy` loop survives a change it cannot read (D-21, AC-18; coordinator decision of
+- [x] 5.7 The `heldBy` loop survives a change it cannot read (D-21, AC-18; coordinator decision of
   2026-11-29). Test first in `plugins/openspec/hooks/roadmap-board.test.mjs` (red run saved to
   `proof/red-5.txt`, appended): a `roundRepo` repository whose named roadmap `alpha` lists a change open
   in a worktree whose branch is not the change's id; `RL.main(['status', ...])` exits 0 and prints every

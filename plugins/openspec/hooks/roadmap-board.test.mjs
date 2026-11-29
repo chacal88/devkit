@@ -603,6 +603,50 @@ test('T-22 status prints the alpha change in its state\'s block naming alpha, an
   assert.deepEqual(groupedIds(roadmapOf(b, 'alpha')), ['a1']);
 });
 
+// Invariant (AC-18): the text board survives a change it cannot read. A change a named roadmap lists that is open only in a worktree
+// whose branch is not its id cannot be read from the main checkout (collectFlow's FlowUsageError); `status` still prints every board, with
+// that change a row of the "Outside the roadmap" block, and `status --board` (wheres: 'none') reads none of it. Layer:
+// roadmap-loop.mjs#collectRoadmap through #main. Suite: roadmap-board.
+const unreadableRepo = () => {
+  const t = boardRepo('plain', { text: ROUND_ONE('[ ] d1'), named: { alpha: ROUND_ONE('[ ] a1') } });
+  put(t.main, { 'openspec/changes/d1/.openspec.yaml': 'schema: devkit\n' });
+  commitAll(t.main, 'open d1');
+  return t;
+};
+const openOnOtherBranch = (t) => {
+  const wt = t.addWt('a1', { branch: 'a1-proof' });
+  put(wt, { 'openspec/changes/a1/.openspec.yaml': 'schema: devkit\n' });
+  commitAll(wt, 'open a1');
+  return wt;
+};
+
+test('AC-18 status prints every board with a change it cannot read as a row of "Outside the roadmap", exit 0, in English and pt-BR', () => {
+  const t = unreadableRepo();
+  openOnOtherBranch(t);
+  for (const [lang, heading, row] of [['en', 'Outside the roadmap \\(the roadmap does not touch them\\)', 'not on the roadmap: '], ['pt-BR', 'Fora do roadmap \\(o roadmap não toca\\)', 'fora do roadmap: ']]) {
+    const r = cmd(t.main, ['status', '--lang', lang]);
+    assert.equal(r.code, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, new RegExp(`${heading}\\n(?: {2}.*\\n)*? {2}a1 +${row}`), r.stdout);
+  }
+  assert.equal(groupedIds(roadmapOf(board(t.main), 'default')).includes('a1'), false);
+});
+
+// The roadmap that lists the change files it stuck on its own board, with or without the catch (its existing rule for a folder on a branch
+// with another name); every other board is the same as without the worktree.
+test('AC-18 status --board prints the same boards with and without a worktree holding a change on a branch that is not its id, but for the stuck line of the roadmap that lists it (guard, passes before and after)', () => {
+  const t = unreadableRepo();
+  const before = board(t.main);
+  openOnOtherBranch(t);
+  const after = board(t.main);
+  assert.deepEqual(roadmapOf(after, 'default'), roadmapOf(before, 'default'));
+  assert.deepEqual([after.version, after.invalid, after.roadmaps.map((r) => r.name)], [before.version, before.invalid, before.roadmaps.map((r) => r.name)]);
+  const [was, now] = [roadmapOf(before, 'alpha'), roadmapOf(after, 'alpha')];
+  assert.deepEqual([was.groups.ready.map((x) => x.id), was.groups.stuck], [['a1'], []]);
+  assert.deepEqual([now.groups.ready, now.groups.stuck.map((x) => [x.id, x.reason])], [[], [['a1', 'its folder is on a branch with another name']]]);
+  const rest = (r) => ({ ...r, groups: { ...r.groups, ready: [], stuck: [] } });
+  assert.deepEqual(rest(now), rest(was));
+});
+
 const REPO = join(HERE, '..', '..', '..');
 const repoText = (...parts) => readFileSync(join(REPO, ...parts), 'utf8');
 
