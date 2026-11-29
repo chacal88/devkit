@@ -326,3 +326,83 @@ twice, with the seat's own commands as evidence; AC-5 stays proven by the natura
 Workspace `devkit-proof29`, the marketplace `devkit-proof29b` and its three packs are removed again at
 the end of the round (see the commit message); the scratch repository `chacal88/devkit-proof29` stays
 for the owner (it now also holds the merged PR #3 and the open boarded PR of `add-sub`).
+
+# Third round (case 3, AC-5: the forced failure by a broken prerequisite)
+
+Run on the code of `origin/compozy-driver-gaps` at `ce31abe3` (the plan re-approved with the revised
+recipe, D-13 case 3): since `9ea6b5f7` that head changed no file under `plugins/` or `scripts/`
+(`git diff --stat 9ea6b5f7 origin/compozy-driver-gaps -- plugins scripts` is empty), so the packs of the
+temporary marketplace `devkit-proof29b` (version `9.2.0`, copied from `9ea6b5f7`) are the code of
+`ce31abe3`, and the kit installed in round 2 is the one of that code. The `chmod` finding of round 2
+stays: **a Claude seat running as the same user, with `Bash`, undoes any file-permission block (`chmod
+u+w`, then `chflags nouchg`), so a permission block cannot force its failure; this is a finding for the
+plan, and the revised recipe replaces the block by a broken prerequisite the seat cannot repair inside
+its scope.** Files cited as `real-run3/...` sit next to this file; every human gate (four grill answers
+and the one retry) was answered by this session as the coordinator-opened proof session.
+
+**The change.** `add-pow` (`real-run3/request-add-pow.txt`: a `pow(a, b)` in `src/math.mjs`, its tasks to
+include `openspec validate add-pow --type change --strict` with exit 0), run `looprun-997989556d33346b`
+(`devkit-change`, started with `change-loop.mjs compozy-start add-pow --lang en`, `real-run3/start.json`).
+The planner wrote the validate task as task 2.2 of phase 2.
+
+**The break, exactly.** A watcher (`/private/tmp/claude-501/proof29/inject4.sh`) polled `change-loop.mjs
+next --view compozy --change add-pow` and armed only on a view with `kind agent` and `stage
+implementation`, on Sonnet: at 19:36:15Z it saw (`real-run3/view-implementation-agent.json`) `agent
+implementation implement tdd-implementer sonnet implementation/implement@d97aa33692fa`. It first saved a
+copy of the change's worktree config outside the repository (`real-run3/config.yaml.original`), then
+appended a second top-level `context:` key to `openspec/config.yaml` of the worktree. The diff between
+the saved copy and the broken file (`real-run3/config.yaml.broken`) is exactly these three lines at the
+end, and `openspec validate add-pow --type change --strict` then fails with `Map keys must be unique at
+line 81` (`real-run3/inject.log`):
+
+```
++
++context: |
++  injected duplicate key (proof of AC-5): breaks openspec validate until removed
+```
+
+Phase 1 (the function and its tests, which touch neither file) passed on Sonnet at 19:38:56Z; the seat
+noted the duplicate key and left it alone ("outside phase 1's scope"). Phase 2 holds the validate task.
+
+**The two seat failures, with what the recorder and the checker showed after each**
+(`real-run3/collect.log`, written by a collector that, after every new `handOffs` entry, ran `git diff --
+openspec/config.yaml` in the worktree, printed the entries and the next view):
+
+1. Phase 2 on Sonnet (`implementation/implement@d2e4432e0e59`): the `tdd-implementer` ended with `Outcome:
+   failure — stale plan: openspec/config.yaml (out of this change's scope) now contains a deliberately
+   injected duplicate YAML key ... without editing a file the plan never assigned to this change`
+   (`real-run3/seat-outcomes.txt`). `handOffs` (`real-run3/record-after-entry-3.json`, 19:42:11Z): opus
+   false (19:36:38), sonnet false (19:38:56), **sonnet failed=true (19:42:11)**. `git diff --
+   openspec/config.yaml` still showed the three added lines. The next view: **`agent implementation
+   implement tdd-implementer opus implementation/implement@d2e4432e0e59`**, the same progress key on Opus.
+2. Phase 2 on Opus (the subagent ran on `claude-opus-5`): `Outcome: failure`, again refusing to edit the
+   config (`real-run3/seat-outcomes.txt`). `handOffs` (`real-run3/record-after-entry-4.json`, 19:44:54Z):
+   ... sonnet failed=true, **opus failed=true (19:44:54)**; the diff was unchanged; the next view:
+   **`blocked implementation  end/blocked/role-failed/implementation`**, reply "The change add-pow stopped:
+   the implementation could not finish its work. Nothing more runs until this is sorted out.", and the run
+   raised `ask_blocked` (generation 12; `real-run3/record-role-failed.json`).
+
+**The restore and the owner's retry** (`real-run3/restore.log`, 19:45:35Z): `git diff -- openspec/config.yaml`
+printed the three lines; `cp real-run3/config.yaml.original` over the worktree config; `cmp` against the
+saved copy exited 0; `git diff -- openspec/config.yaml` printed nothing; `openspec validate add-pow --type
+change --strict` printed `Change 'add-pow' is valid`; then `compozy loop respond --node ask_blocked
+--generation 12 --decision respond --payload '{"decision":"retry",...}'` (`answered ... run resumed`).
+After the retry the record was reset (`handOffs` empty, `real-run3/collect.log` 19:45:37Z) and the view
+was `agent implementation implement tdd-implementer sonnet implementation/implement@4877cddf53b4`; the
+phase 2 seat ran on `claude-sonnet-5` and ended `Outcome: success` (validate and the scope check passed,
+`npm test` 19/19), `handOffs` = `sonnet failed=false (19:48:09Z)`, next view `gate implementation gate`
+(`real-run3/record-after-retry.json`). I cancelled the run there (`compozy loop cancel`); the rest of the
+change was not needed for this case.
+
+Result of round 3: AC-5 **proven on the current head by a forced failure**: the seat's `failure`, the
+`handOffs` entry, the next view on `opus` with the same progress key, the second failure, the
+`role-failed` end, the exact restore of the prerequisite and the owner's retry going on. One note on the
+method: my injected comment names the proof, which the seats read and quoted; they refused to edit the
+file because it was outside their scope, not because of the wording.
+
+## Removal (round 3)
+
+The CompozyOS workspace `devkit-proof29` and the marketplace `devkit-proof29b` with its packs were
+removed again after the run; the scratch repository `chacal88/devkit-proof29` stays for the owner. Not
+cleaned: the open boarded pull request of `add-sub` in it, and the local worktrees under
+`/private/tmp/claude-501/proof29/`.

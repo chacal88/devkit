@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "kind": "agent",
+  "change": "add-pow",
+  "root": "/private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-pow",
+  "stage": "implementation",
+  "stage_title": "Implementation",
+  "agent": "tdd-implementer",
+  "step": "implement",
+  "brief": "Change add-pow (devkit-lite script), stage implementation: step implement {\"step\":\"implement\",\"reason\":\"phase 1 has unticked tasks: 1.1, 1.2\",\"phase\":1}. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-pow on branch add-pow; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-pow && ; do not fetch. Write the change's files in English. Then add the dispatch sentence of the `ship-change` row of step `implement`.",
+  "progress_key": "implementation/implement@d97aa33692fa",
+  "question": "",
+  "reply": "",
+  "model": "sonnet",
+  "helpers": []
+}
