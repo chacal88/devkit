@@ -851,9 +851,10 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   `node scripts/test-suite.mjs --test-name-pattern="^conductor (AC-18|AC-4|AC-7|AC-15 sweepRun|AC-19|AC-20|AC-22 train-merge)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
   passes, `grep -c "why === 'boarded'" plugins/openspec/hooks/roadmap-loop.mjs` prints `0`,
   `grep -c "why: 'boarded'" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` prints `0`, and
-  `grep -cE "^test\('conductor AC-(4|7|18) helperEnd: the loop's" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
+  `grep -cE "^test\([\"']conductor AC-(4|7|18) helperEnd: the loop's" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
   prints `4`: the new rows keep the `AC-4`, `AC-7` and `AC-18` prefixes D-15 gives them, so the run
-  pattern above selects them and this count proves they exist.
+  pattern above selects them and this count proves they exist; the pattern takes either quote,
+  since these titles hold an apostrophe (`the loop's`) and are written `test("…")`.
 - [x] 7.13 A merged train lets its changes go on (D-34, defect 10): the D-34 rows of this task first,
   test first: the new `conductor AC-18 train-end: a merged train deletes the boarded hold of every run
   file's changes …`, seen red at 9fa54e09 (the holds stay `boarded` and the tick claims a train
@@ -865,10 +866,14 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   --kind merged` to the next ticks, which claim `alpha` and then `beta` (never the train), and on to
   `helper-next`, whose action for `alpha` is the retro session (`kind` `session`, `step` and `stage`
   `retro`) and for `beta` `close-boarded-pr`. A test that stops at the deleted hold does not close
-  this task. In the same commit, `bothOnTrain` (with its new `roadmap` option) and `mergeTrain` move
-  unchanged from `plugins/openspec/hooks/delivery-train-after.test.mjs` to
-  `plugins/openspec/hooks/delivery-train-fixtures.mjs`, exported, and `delivery-train-after.test.mjs`
-  imports them (its tests kept, K); and the key `plugins/openspec/hooks/delivery-train-fixtures.mjs`
+  this task. In the same commit, `bothOnTrain` (with its new `roadmap` and `staged` options) and
+  `mergeTrain` move from `plugins/openspec/hooks/delivery-train-after.test.mjs` to
+  `plugins/openspec/hooks/delivery-train-fixtures.mjs`, exported, unchanged apart from those two
+  options, and `delivery-train-after.test.mjs` imports them (its tests kept, K); the opt-in
+  `staged` option (default `false`, so every existing caller builds the same files) is passed by
+  `bothOnTrain` to `addChange` and by `addChange` to `prove`, and gives each change the stage files
+  of its devkit-lite flow with their headers (D-34), so `helper-next` reaches the retro rather than
+  the grill; and the key `plugins/openspec/hooks/delivery-train-fixtures.mjs`
   of `scripts/test-map.json` gains `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`. The
   three `conductor AC-18 train-end` K rows are read and kept. Then, in `trainEndCmd`
   (`plugins/openspec/hooks/roadmap-loop.mjs`), `--kind merged` deletes the `boarded` hold of every
@@ -883,7 +888,8 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   prints `1`, and
   `node -e "const m=require('./scripts/test-map.json');process.exit(m.files['plugins/openspec/hooks/delivery-train-fixtures.mjs'].includes('plugins/openspec/hooks/roadmap-loop-conductor.test.mjs')?0:1)"`
   exits 0.
-- [ ] 7.14 Conductor: the follow-up lines of D-34's two smaller findings, after the merge of
+- [ ] 7.14 Conductor: the follow-up lines of D-34's two smaller findings; it waits for the next
+  merge of `origin/main`, as planned, and is not done with 7.12, 7.13 and 7.15: after the merge of
   `origin/main` that brings `openspec/roadmaps/coordinator.md` into the branch (it is on `main`, not
   on this branch at 9fa54e09; the merge is the one 7.8's whole suite runs after): append the round
   heading and the two lines D-34 gives, verbatim, with the next round label free in that file at the
@@ -897,8 +903,10 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   kept. Then, in `plugins/openspec/hooks/guard.mjs`, one scan `quotedValue(text)` giving `{ value,
   closed }` (inside double quotes `\"` a quote and `\\` a backslash, inside single quotes `''` a
   quote, any other backslash kept as written), used by `plainValue` and `unclosedQuote`;
-  `plugins/openspec/hooks/flow-check.mjs`'s copy of `plainValue` replaced by `export { plainValue }
-  from './guard.mjs'`; no key added to either `MESSAGES` table of `change-loop.mjs` (an escaped quote
+  `plugins/openspec/hooks/flow-check.mjs`'s copy of `plainValue` replaced by guard's, imported in
+  its existing `import { … } from './guard.mjs'` line and exported again with `export { plainValue }`
+  (a bare `export { plainValue } from './guard.mjs'` binds no local name, and `readTestSettings`
+  calls `plainValue` in that file); no key added to either `MESSAGES` table of `change-loop.mjs` (an escaped quote
   at the end is the unclosed quote's existing `setting-unknown`); and `docs/openspec-flow.md` ("The
   delivery train", the paragraph on the key's refusals) gains D-35's sentence on the quoting and its
   limit. Files: `plugins/openspec/hooks/guard.mjs`, `plugins/openspec/hooks/flow-check.mjs`,

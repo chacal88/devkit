@@ -1421,7 +1421,7 @@ the class rule above) or **K** (kept, read and found to hold).
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-18 tick: after helperEnd records the loop's waiting-train end in the run file, localFacts reads boarded, tickReady gives @train and the next tick claims the train, not the next item` | D-34 | new: red at 9fa54e09 (`boarded` false, the tick claims `b`). A conducted run of `[ ] a`, `[ ] b` with two places and `a` claimed; the decide-built end recorded through `helperEnd` inside `patchFile`; then `localFacts(root, …).boarded`, `tickReady(…).ready` and the tick's `claim.train` |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-18 train-end: a merged train deletes the boarded hold of every run file's changes, and the next tick claims the carried change and dispatches no train` | D-34 | new: red at 9fa54e09 (the holds stay `boarded`, the tick claims a train again). A default run and an `alpha` run, each with one change held `boarded`; `train-end --kind merged`; both holds gone, `localFacts(…).boarded` false, the tick's claim a change |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-18 train-end: a change a merged train carried is claimed by the next tick, and its drive reaches its retro, or the close of its pull request GitHub left open` | D-34 (defect 10) | new: red at af6cb407 (the next tick claims the train again). The whole way of D-34's "Defect 10's test goes the whole way": `bothOnTrain` and `mergeTrain` of `delivery-train-fixtures.mjs` on its simulated GitHub, the conducted run on `p.t.main`, `alpha` and `beta` held `boarded`, the train's claim, its merge, `train-end --kind merged`; then no `boarded` hold, the ticks claim `alpha` and `beta`, and `helper-next` prints `alpha`'s retro session (`kind` `session`, `step` and `stage` `retro`) and `beta`'s `close-boarded-pr` |
-| `delivery-train-after.test.mjs` | every test that calls `bothOnTrain` or `mergeTrain` (the P3 `delivered`, P4 `trainFacts` and phase 5 tests) | D-34 (defect 10) | K: the two helpers move unchanged to `delivery-train-fixtures.mjs` (exported, with `bothOnTrain`'s new `roadmap` option defaulting to `project`'s `# Roadmap`), and the file imports them; no assertion changes |
+| `delivery-train-after.test.mjs` | every test that calls `bothOnTrain` or `mergeTrain` (the P3 `delivered`, P4 `trainFacts` and phase 5 tests) | D-34 (defect 10) | K: the two helpers move to `delivery-train-fixtures.mjs` (exported), unchanged apart from `bothOnTrain`'s new `roadmap` option (defaulting to `project`'s `# Roadmap`) and its new `staged` option (default `false`, passed to `addChange` and `prove`, which write the same files as before when it is off), and the file imports them; no assertion changes |
 | `guard.test.mjs` | `conductor AC-18 settings: a double-quoted value reads \" as a quote and \\ as a backslash, so the train is the whole command` | D-35 | new: red at af6cb407 (`node -e \`) |
 | `guard.test.mjs` | `conductor AC-18 settings: an escaped quote closes no value, so a train ending in \" is refused, and a single-quoted value reads '' as a quote` | D-35 | new: red at af6cb407 (the suite `npm test \` with no problem; `it`) |
 | `guard.test.mjs` | `conductor AC-18 settings: flow-check reads with guard's plainValue, and the file's train reaches readTrainSetting and readDevkitSettings whole` | D-35 | new: red at af6cb407 (two functions; `node -e \`) |
@@ -2265,7 +2265,17 @@ another item instead of dispatching the train. Read again at `9fa54e09`:
   train carries two changes and merges, and the test follows them from the `boarded` hold through
   `train-end --kind merged` and the next ticks to each drive's next step. On `delivery-train-fixtures.mjs`'s
   simulated GitHub, `bothOnTrain` (moved there from `delivery-train-after.test.mjs`, with a new
-  `roadmap` option passed to `project`) departs a train of `alpha` and `beta` with green checks; the
+  `roadmap` option passed to `project` and a new `staged` option, both passed as
+  `bothOnTrain('trunk-auto', { roadmap: roadmapOfIds('alpha', 'beta'), staged: true })`) departs a
+  train of `alpha` and `beta` with green checks. **The `staged` option** is opt-in and defaults to
+  `false`, so every existing caller of `bothOnTrain`, `addChange` and `prove` builds the same files
+  as before: `bothOnTrain` passes it to `addChange` for each change, and `addChange` writes
+  `requirements.md`, `specs/s/spec.md` and `tasks.md` each under a stage header of result `passed`
+  (`test-fixtures.mjs`'s `head`, commit `none`) and passes it to `prove`, which writes
+  `evidence.md` under its stage header and a `review.md` (`Consensus: PASS (round 1/2)`) under its
+  own, both at the change's head. Without them a change of the devkit-lite flow has no stage file
+  past the proposal, so its drive's next step is the grill, and `helper-next` never shows the
+  retro or `close-boarded-pr` the test asserts; the
   conducted run is typed on `p.t.main` with the words `2` and its task recorded, as `conducted` does
   (`doRun`, then `installed`), over the roadmap `roadmapOfIds('alpha', 'beta')`; both changes are
   held `boarded` (the hold the fixed `helperEnd` writes, D-34's rule); the first tick claims the
@@ -2391,9 +2401,12 @@ again at `af6cb407`:
   scan, `quotedValue(text)` in `guard.mjs`, returns `{ value, closed }` for a text that starts with a
   quote; `plainValue` returns its `value` (then, as today, nothing after the closing quote is read,
   a trailing `# comment` included), and `unclosedQuote` returns `!closed`. The copy in
-  `flow-check.mjs` becomes a re-export of guard's (`export { plainValue } from './guard.mjs'`;
-  `flow-check.mjs:10` already imports from `guard.mjs`), so the tests' commands are read by the same
-  rule and `FC.plainValue` stays exported for its test (`flow-check.test.mjs:2062`).
+  `flow-check.mjs` is replaced by guard's: `plainValue` is added to the file's existing
+  `import { … } from './guard.mjs'` line (`flow-check.mjs:10`) and exported again with
+  `export { plainValue }`. A bare `export { plainValue } from './guard.mjs'` binds no local name, so
+  `readTestSettings`, which calls `plainValue` in that file, would not find it. The tests' commands
+  are read by the same rule and `FC.plainValue` stays exported for its test
+  (`flow-check.test.mjs:2062`).
 - **Why the fix, not a refusal.** The reader is one this change already edits (`guard.mjs`: D-26,
   D-32, D-33), and it reads this change's own key `delivery.live` (D-25) through the same two
   functions. The fix is one function of about fifteen lines in place of two. A refusal would make the
@@ -2591,9 +2604,10 @@ the rewritten recipe.
   `roadmap-task-id-unread` key; D-34's exported `OWNER_STEP`), `tick-gate.mjs` (D-30, D-33's
   `isTaskIdOf`, `unreadTaskOf` and the block), `roadmap-loop-fixtures.mjs` (D-26); D-34 in
   `roadmap-loop.mjs` (`helperEnd`, `mergeGate`, `sweepRun`, `trainEndCmd`), with
-  `delivery-train-fixtures.mjs` (`bothOnTrain`, `mergeTrain` moved in) for defect 10's test; D-35 in
+  `delivery-train-fixtures.mjs` (`bothOnTrain`, `mergeTrain` moved in; the opt-in `staged` option of
+  `bothOnTrain`, `addChange` and `prove`) for defect 10's test; D-35 in
   `guard.mjs` (`quotedValue`, `plainValue`, `unclosedQuote`) and `flow-check.mjs` (its `plainValue`
-  a re-export of guard's).
+  guard's, imported and exported again).
 - `openspec/roadmaps/coordinator.md`: D-34's two follow-up lines (task 7.14).
 - `docs/openspec-flow.md`: D-35's sentence on the quoting of a value and its limit (task 7.15).
 - `plugins/openspec/.claude-plugin/plugin.json`: the two settings of D-25.
@@ -2634,8 +2648,9 @@ the rewritten recipe.
   D-34 `roadmap-loop.mjs` (`helperEnd`, `mergeGate`, `sweepRun`, `trainEndCmd`, `HELD_FOR_TRAIN`),
   `change-loop.mjs` (`OWNER_STEP` exported, frozen) and `openspec/roadmaps/coordinator.md` (task
   7.14, after the merge of the base that brings it); for D-34's defect 10
-  `plugins/openspec/hooks/delivery-train-fixtures.mjs` (`bothOnTrain` with its `roadmap` option and
-  `mergeTrain`, moved in), `plugins/openspec/hooks/delivery-train-after.test.mjs` (imports them) and
+  `plugins/openspec/hooks/delivery-train-fixtures.mjs` (`bothOnTrain` with its `roadmap` and
+  `staged` options and `mergeTrain`, moved in; `addChange` and `prove` gain the same opt-in
+  `staged` option), `plugins/openspec/hooks/delivery-train-after.test.mjs` (imports them) and
   `scripts/test-map.json` (the conductor file under the fixtures' key); for D-35
   `plugins/openspec/hooks/guard.mjs`, `plugins/openspec/hooks/flow-check.mjs`,
   `plugins/openspec/hooks/guard.test.mjs` and `docs/openspec-flow.md` ("The delivery train");
@@ -2693,7 +2708,7 @@ which sends D-11's hand-off rule back to the planner).
 | Phase 7: the boarded end held `boarded`, `OWNER_STEP` exported, `HELD_FOR_TRAIN`, one test per value of D-34's table fed the loop's real end (D-34, task 7.12) | 2.5 | Core | MEDIUM |
 | Phase 7: a merged train deletes every `boarded` hold, and defect 10's whole-way test with `bothOnTrain` and `mergeTrain` moved to the fixtures and the map's line (D-34, task 7.13) | 2 | Testing | MEDIUM |
 | Phase 7: the two follow-up lines in `openspec/roadmaps/coordinator.md` (D-34, task 7.14) | 0.5 | Documentation | LOW |
-| Phase 7: a quoted value read to its unescaped closing quote, `quotedValue`, flow-check's re-export, the docs' sentence (D-35, task 7.15) | 1.5 | Core | LOW |
+| Phase 7: a quoted value read to its unescaped closing quote, `quotedValue`, flow-check's import and export of guard's `plainValue`, the docs' sentence (D-35, task 7.15) | 1.5 | Core | LOW |
 
 **Risks** (probability × impact, mitigation):
 - Host behaviour differs from the plan (MEDIUM × HIGH): probe 2 settled the prompt form and the
