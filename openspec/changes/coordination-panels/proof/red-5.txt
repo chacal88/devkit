@@ -2417,3 +2417,11 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:545:1
 === plugins/openspec/hooks/roadmap-board.test.mjs: FAIL 35.5s
 FAIL 35.5s plugins/openspec/hooks/roadmap-board.test.mjs
 suite: 1 files, 59 tests, 57 pass, 2 fail, 35.5s, concurrency 10
+
+=== 5.5 red: plugin test plugins/panel, model.test.tsx foldDelivered plural, before text.ts ===
+(fail) D-8 #13 the agents fold counts the roles beyond the three newest, in the singular and the plural, in both languages
+  Expected: "› 3 que já entregaram"
+  Received: "› 3 que já entregou"
+ 415 pass
+ 1 fail
+Ran 416 tests across 4 files.

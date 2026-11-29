@@ -760,11 +760,11 @@ test('D-8 #12 #13 the agents: the three newest roles with their stage and state,
     '● tdd-implementer · implementação · rodando ›',
     '✓ plan-readiness-reviewer · revisão do plano · aprovou na 2ª',
     '✓ change-planner · tarefas · entregou',
-    '› 3 que já entregou',
+    '› 3 que já entregaram',
   ])
   expect(rowsText(rows).some(l => l.includes('owner ·'))).toBe(false)
   expect(lineOf(rows, 'tdd-implementer · implementação')?.press?.action).toEqual({ kind: 'stage' })
-  const fold = rows.find(r => r.kind === 'heading' && r.text === '› 3 que já entregou')
+  const fold = rows.find(r => r.kind === 'heading' && r.text === '› 3 que já entregaram')
   expect(fold?.kind === 'heading' ? fold.press?.action : undefined).toEqual({ kind: 'unfold', key: 'agents' })
 })
 
@@ -779,7 +779,7 @@ test('D-8 #12 #13 the agents in English', () => {
 
 test('D-8 #13 unfolded, the agents beyond the three newest are listed: a role whose stages do not apply reads so, in both languages', () => {
   const ctx = { ...CTX, unfolded: { agents: true } }
-  expect(between(changeText(changeView(), PT_BR, ctx), '› 3 que já entregou', '')).toEqual([
+  expect(between(changeText(changeView(), PT_BR, ctx), '› 3 que já entregaram', '')).toEqual([
     '✓ adr-author · decisões e ADRs · entregou',
     '– screen-designer · mock-up de tela · não se aplica',
     '✓ change-coordinator · requisitos · entregou',

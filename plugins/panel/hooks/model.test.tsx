@@ -428,3 +428,10 @@ test('the label tables hold the five screens\' labels (D-7 to D-11)', () => {
   expect(PT_BR.status.noChange).toBe('Nenhuma change lida.')
   expect(EN.status.usage).toBe('/devkit-panel [status [roadmap|change|stage|help]]')
 })
+
+test('D-8 #13 the agents fold counts the roles beyond the three newest, in the singular and the plural, in both languages', () => {
+  expect(PT_BR.change.foldDelivered(1)).toBe('› 1 que já entregou')
+  expect(PT_BR.change.foldDelivered(3)).toBe('› 3 que já entregaram')
+  expect(EN.change.foldDelivered(1)).toBe('› 1 that already delivered')
+  expect(EN.change.foldDelivered(3)).toBe('› 3 that already delivered')
+})

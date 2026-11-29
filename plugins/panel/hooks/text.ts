@@ -254,7 +254,7 @@ export const PT_BR: PanelText = {
     delivered: 'entregou',
     approvedOn: n => `aprovou na ${n}ª`,
     notApplicable: 'não se aplica',
-    foldDelivered: n => `› ${n} que já entregou`,
+    foldDelivered: n => (n === 1 ? `› ${n} que já entregou` : `› ${n} que já entregaram`),
     documents: 'Documentos',
     docs: { requirements: 'Requisitos', decisions: 'Decisões', proposal: 'Proposta', design: 'Design', tasks: 'Tarefas' },
     roadmapLink: '› Roadmap',

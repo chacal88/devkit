@@ -400,7 +400,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   checks an English count line of one left (`1 left.` reads as before). Every suite here is
   `plugin test plugins/panel`.
   Done when the binary's `plugin test plugins/panel` passes.
-- [ ] 5.5 The agents' fold in the plural (a wording defect seen in phase 5's run). `text.ts` has
+- [x] 5.5 The agents' fold in the plural (a wording defect seen in phase 5's run). `text.ts` has
   `change.foldDelivered` with the same Portuguese form for every count, `› <n> que já entregou` (`:257`), and
   the English `› <n> that already delivered` (`:422`).
   Test first in `plugins/panel/hooks/model.test.tsx` (red run appended to `proof/red-5.txt`):
