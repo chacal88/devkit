@@ -24,7 +24,7 @@ import {
   devkitRepo, freshProject, WAIT, runOf, plainLine, skillBodyLine, runTranscript, hook, subInput, PLAN_UP_TO_TASKS, editInput, bashInput, liteChange,
   approvedChange, agentInput, REPO_ROOT, readRepo, SKILL_FILE, skillText, LANG_FLAG, section, IDENT, pmvFacts,
 } from './change-loop-fixtures.mjs';
-import { fakeGitFile, realGit, spawnNode, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+import { fakeGitFile, realGit, spawnNode, spawnNodeSync, fakeGitEnv, afterChild } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
 
@@ -1924,6 +1924,14 @@ test('change-loop compozy confirm: each recorded answer is cleared once the view
 // ---------------------------------------------------------------- the record steps (D-4)
 
 const step = (cwd, argv, { env = cleanEnv, stdin = '' } = {}) => main([...argv, '--lang', 'en'], { cwd, env, stdin });
+// A run-step starts the step's command as a child process: the child gets the fake's repositories, and what it changed is read back after it.
+const stepChild = (cwd, argv) => {
+  try {
+    return step(cwd, argv, { env: fakeGitEnv(cleanEnv) });
+  } finally {
+    afterChild();
+  }
+};
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const changeFile = (root, f) => join(root, 'openspec', 'changes', 'feat', f);
 
@@ -2078,7 +2086,7 @@ test('change-loop compozy run-step: a command step runs the checker\'s argv in t
   const view = JSON.parse(viewOf(root).stdout);
   assert.deepEqual([view.kind, view.step], ['command', 'accept-decisions'], JSON.stringify(view));
   put(root, { '.git/devkit-compozy/feat.json': JSON.stringify({ ...emptyRec(), failed: { key: 'old/key', reply: 'earlier', at: 't' } }) });
-  const r = step(root, ['run-step', '--change', 'feat']);
+  const r = stepChild(root, ['run-step', '--change', 'feat']);
   assert.equal(r.code, 0, r.stdout + r.stderr);
   assert.match(readFileSync(join(root, ADR_FOLDER, '0001-a.md'), 'utf8'), /Status: accepted/i);
   assert.equal(readRec(root).failed, null);
@@ -2089,7 +2097,7 @@ test('change-loop compozy run-step: a refused command changes no file, records i
   const before = treeOf(root);
   const view = JSON.parse(viewOf(root).stdout);
   assert.equal(view.kind, 'command');
-  const r = step(root, ['run-step', '--change', 'feat']);
+  const r = stepChild(root, ['run-step', '--change', 'feat']);
   assert.equal(r.code, 1, r.stdout + r.stderr);
   assert.equal(treeOf(root).replace(/"[^"]*devkit-compozy[^"]*":"[^"]*",?/g, ''), before.replace(/"[^"]*devkit-compozy[^"]*":"[^"]*",?/g, ''), 'no listed file changed');
   const failed = readRec(root).failed;
@@ -2130,7 +2138,7 @@ test('change-loop compozy run-step: switch-script runs the script subcommand and
   commitAll(root, 'a flagged short change');
   const view = JSON.parse(viewOf(root).stdout);
   assert.deepEqual([view.kind, view.step], ['command', 'switch-script'], JSON.stringify(view));
-  const r = step(root, ['run-step', '--change', 'feat']);
+  const r = stepChild(root, ['run-step', '--change', 'feat']);
   assert.equal(r.code, 0, r.stdout + r.stderr);
   assert.match(readFileSync(changeFile(root, '.openspec.yaml'), 'utf8'), /^schema: devkit$/m);
 });
@@ -2217,7 +2225,7 @@ test('change-loop compozy handed key: run-step runs the command of the step the 
   const view = JSON.parse(viewOf(root).stdout);
   assert.deepEqual([view.kind, view.step], ['command', 'accept-decisions']);
   handedAs(root, view);
-  const r = step(root, ['run-step', '--change', 'feat']);
+  const r = stepChild(root, ['run-step', '--change', 'feat']);
   assert.equal(r.code, 0, r.stdout + r.stderr);
   assert.match(readFileSync(join(root, ADR_FOLDER, '0001-a.md'), 'utf8'), /Status: accepted/i);
 });
