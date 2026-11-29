@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=10 commit=f4e817e70005a9778cfdf837c8953d311981f26f -->
+<!-- devkit-stage design result=passed attempt=11 commit=6d2887f4b1de18cd0ccbce142fc2834e022e5243 -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -346,7 +346,7 @@ language; the dots are one Text per run of equal marks, coloured as the mock (`M
 | 8 | Now headline and text | `stageTitle`, `phase` (state); phases total (`readPhases`); current stage's `role` and the next three stage titles (flow-check, state's `stages` order) | `<stage>[, fase <p> de <P>]`; `O <role> está nesta etapa. Depois: <a>, <b> e <c>.` / the state's `reason.text` | `<stage>[, phase <p> of <P>]`; `The <role> is at this stage. Then: <a>, <b> and <c>.` / the reason |
 | 9 | Now foot | `whoActs` | `Nada espera você agora.` / `Responda na conversa. O painel só mostra.` | `Nothing waits for you now.` / `Answer in the conversation. The panel only shows.` |
 | 10 | Stages heading | `stageCount(stages, stage)` (state) | `Etapas`, `<k> de <m>` | `Stages`, `<k> of <m>` |
-| 11 | Stage rows | one per state `stages` id; mark from flow-check `state` (✓ `passed`, – `not-applicable`, ● the state's `stage`, ○ every other); title from flow-check `title`, a trailing `(x)` drawn as the fact `x`; facts: `not-applicable` its `reason`, `tasks` `<P> fases, <t> tarefas`, a passed stage with `attempt` > 1 `na <n>ª tentativa`, `failed`/`stale` its state word, the current implementation stage `fase <p> de <P> · <d> de <t> tarefas ›` (press: stage detail) | as said | `<P> phases, <t> tasks`; `on attempt <n>`; `phase <p> of <P> · <d> of <t> tasks ›` |
+| 11 | Stage rows | one per state `stages` id; mark from flow-check `state` (✓ `passed`, – `not-applicable`, ● the state's `stage`, ○ every other); title from flow-check `titleText` (D-19; `title` when it is absent), a trailing `(x)` drawn as the fact `x`; facts: `not-applicable` its `reasonText` (D-19; `reason` when absent), `tasks` `<P> fases, <t> tarefas`, a passed stage with `attempt` > 1 `na <n>ª tentativa`, `failed`/`stale` its state word, the current implementation stage `fase <p> de <P> · <d> de <t> tarefas ›` (press: stage detail) | as said | `<P> phases, <t> tasks`; `on attempt <n>`; `phase <p> of <P> · <d> of <t> tasks ›` |
 | n/a | No stage list | state has no `stages` | `As etapas desta change não podem ser lidas: o branch do worktree não é o id dela.` | `This change's stages cannot be read: its worktree's branch is not its id.` |
 | n/a | The change's state not read | its `state --change` failed, timed out or gave `root: null` (D-4 step 3); no stage rows, no flow-check | `Não foi possível ler a change <id>: <line>` / `A change <id> não tem worktree neste clone.` | `Could not read the change <id>: <line>` / `The change <id> has no worktree on this clone.` |
 | 12 | Subagents heading | 1 when the current stage's role is not `owner` and the state is `running` | `Subagentes`, `<n> rodando` | `Subagents`, `<n> running` |
@@ -357,6 +357,16 @@ language; the dots are one Text per run of equal marks, coloured as the mock (`M
 | 17 | Footer | as D-7 #20 | | |
 
 The current stage row is tinted (`MOCK.stepBg`). The Now box is a Box with `backgroundColor: MOCK.nowBg`.
+The Now box's `Depois:` names and the agents' stage labels take flow-check's `titleText` (D-19).
+
+**As built in phase 4, where the design was silent** (`plugins/panel/hooks/change-panel.ts`, `proof/red-4.txt`):
+- A state read of the shown change that times out or answers a `version` above 1 is a failed read: the
+  panel shows the line naming the change ("The change's state not read") and no stage rows.
+- A stage row with several facts shows one, the first that applies in this order: the current
+  implementation stage's phase and tasks; not applicable with its reason; failed or stale; the `tasks`
+  totals; an attempt above 1; the title's trailing parenthesis.
+- The agents are counted up to the current stage; each role is labelled by its newest stage that
+  applies; the fold counts every role beyond the three newest.
 
 ### D-9 The stage detail (`mock/Stage.dc.html`, task 4.2)
 
@@ -368,17 +378,17 @@ stage is `implementation`; any other stage shows its place, title, who is in it,
 |---|---|---|---|---|
 | 1 | Back link, hint | `change.id`; press closes the detail | `‹ <id>`, `Esc fecha` | `‹ <id>`, `Esc closes` |
 | 2 | Place | `stageCount` + 1 of `stages.length` (state) | `Etapa <k> de <m>` | `Stage <k> of <m>` |
-| 3 | Title | flow-check `title` of the current stage | the title | the title |
+| 3 | Title | flow-check `titleText` of the current stage (D-19; `title` when absent) | the title | the title |
 | 4 | Phase and tasks | `phase` (state), `readPhases` totals | `Fase <p> de <P> · <d> de <t> tarefas` | `Phase <p> of <P> · <d> of <t> tasks` |
 | 5 | Bar | `round(100 * d / t)` %, two Boxes (`MOCK.done`, `MOCK.rule`) | `<d> de <t> tarefas feitas` (its label) | `<d> of <t> tasks done` |
 | 6 | Phases heading | closed phases (every task ticked) | `Fases`, `<c> de <P> fechadas` | `Phases`, `<c> of <P> closed` |
-| 7 | Phase rows | `readPhases`: `<n> · <title>` (the file's words), `<d> de <t>`; closed `portão verde`, current (state `phase`, else the first with an open task) `em andamento`, later none | as said | `<d> of <t>`, `gate green`, `in progress` |
+| 7 | Phase rows | `readPhases`: `<n> · <title>` (the file's words), `<d> de <t>`; closed `portão verde`, current (the state's `phase` when `tasks.md` has that phase, else the first phase with a task left; as built in phase 4) `em andamento`, later none | as said | `<d> of <t>`, `gate green`, `in progress` |
 | 8 | Who heading | none | `Quem está nesta etapa` | `Who is at this stage` |
 | 9 | Who row | flow-check current `role`, `skills` | `<role>`, `rodando`; `skills: <a>, <b>` | `<role>`, `running`; `skills: <a>, <b>` |
 | 10 | Gate heading and text | none | `Portão desta etapa`, `O comando de teste de cada fase precisa sair verde.` | `This stage's gate`, `Each phase's test command must exit green.` |
 | 11 | Gate command | the current phase's first backticked text after `Gate:` (`readPhases`), a Code element | the command | the command |
 | 12 | Last green gate | the newest phase whose `Gate:` task is ticked; none: no line | `Último portão verde: fase <n>.` | `Last green gate: phase <n>.` |
-| 13 | Open tasks | the current phase's unticked tasks, `<id> <text>` clipped to one line | `Tarefas abertas da fase <p>` | `Open tasks of phase <p>` |
+| 13 | Open tasks | the current phase's unticked tasks, `<id> <text>` clipped to 80 characters (as built in phase 4) | `Tarefas abertas da fase <p>` | `Open tasks of phase <p>` |
 | 14 | Stage file | flow-check `file` (`tasks.md` for `implementation`, whose `file` is null; the folder for `specs/**/*.md`), a Link; no section for another stage whose `file` is null (`open`, `delivery`) | `Arquivo desta etapa`, the document's label | `This stage's file`, the label |
 | 15 | Footer | as D-7 #20 | | |
 
@@ -515,7 +525,52 @@ one; its third case (task 1.6d) pins the guard on the new options: with neither 
 `collectRoadmap` makes the calls and returns the facts it did before them; no file moves, so `scripts/test-map.json` is unchanged by it. Measured after it: 6.36 s at load 2.6
 and 6.6 s at load 9, output identical to the fixture.
 
+### D-19 Stage titles and reasons in the panel's language (task 4.3)
+
+`flow-check.mjs --json` prints each stage's `title` from `s.title.en` always (`flow-check.mjs:614`) and its
+`reason` from `reasonText('en', ...)` (`:616`, and `next.reason` at `:627`), while the text readout uses
+`s.title[lang] ?? s.title.en` (`:767`) and `reasonText(lang, ...)` (`:758`, `:784`): on a pt-BR panel the
+stage names and the reasons came out in English (`2 tasks pending (5.1, 5.2)`, `passed`). Decision of the
+coordinator, 2026-11-29: the JSON gains, beside the fields it has, `titleText` on each stage (the script's
+`flow.json` title in the `--lang` language, else the English one) and `reasonText` on each stage and on
+`next` (the sentence of its `reasonCode` in that language, stage names inside it in that language too, as
+the readout builds them). `title` and `reason` stay as they are. A new pure `inLanguage(report, flow,
+lang)` adds them on the `--json` path of `main` only, so `computeFlow`'s report, which `change-loop.mjs`
+(`:1640`, `:2091`, `:2832`), `project-loop.mjs` (`:333`, `:571`) and `roadmap-loop.mjs` (`:1086`) read,
+does not change. Alternative rejected: the pane builds its own labels from `reasonCode`, a copy of
+flow-check's message table (`TEXT`, both languages, every code) inside the panel pack that drifts from it.
+The pane reads `titleText` and `reasonText`, falling back to `title` and `reason` (an older devkit-openspec).
+They feed the stage rows' titles and not-applicable facts (D-8 #11), the Now box's `Depois:` names and the
+agents' labels (D-8 #8, #13), the stage detail's title and its next reason (D-9 #3, a non-implementation
+stage). The state's own `stageTitle` already follows `--lang`.
+
+**Tests and readers that pin flow-check's JSON, and what happens to each** (searched by field and key
+names across every suite):
+
+| Test or reader | Pins | Fate |
+|---|---|---|
+| `flow-check.test.mjs:1297` | the report's top-level keys | unchanged: no top-level key is added |
+| `flow-check.test.mjs:1300` | the CLI's JSON equals `computeFlow`'s report (`liveReport`) | changed (4.3): equals `inLanguage(liveReport(root), flow, 'pt-BR')`; invariant: the CLI prints the computed report and only the language fields beside it |
+| `flow-check.test.mjs:1301` | a stage's keys, `['n', 'id', 'title', ... 'reason']` | changed (4.3): `titleText` and `reasonText` appended |
+| `flow-check.test.mjs:1302` | `next`'s keys | changed (4.3): `reasonText` appended |
+| `flow-check.test.mjs:1285-1288`, `:1477-1516`, `:1568-1571`, `:1623-1625` | the JSON's `version`, `error`, `schema` | unchanged |
+| `flow-check.test.mjs:1423-1447` | the message table's keys in both languages | unchanged (no code added) |
+| `change-loop-compozy.test.mjs:2026` | one stage's `state` from the CLI's JSON | unchanged |
+| `stage-models-spend.test.mjs:145` | `flowCheck.main(['feat', '--json'])` | unchanged (reads no stage key list); in 4.3's check |
+| `change-loop.mjs`, `project-loop.mjs`, `roadmap-loop.mjs` (readers of `computeFlow`) | the report's fields | unchanged: the fields are added on the CLI path only |
+| `plugins/openspec/README.md:24`, `docs/openspec-flow.md` (the `--json` sentence), `docs/adr/coordination-panels.md` | no field list | no edit needed; the ADR's decision 3 gains one sentence (the coordinator's) |
+| `plugins/panel/hooks/fixtures/flow.ts`, `model.ts#parseFlow` | the panel's fixture and parser | recaptured and extended in 4.3 |
+| `scripts/test-map.json` | `flow-check.mjs`'s `files` and `direct` entries | unchanged: no file moves; `flow-check.test.mjs` is already its direct test |
+
 ### D-15 Tests
+
+Esc is the host's: the test engine's `$.ui` offers render, scroll, focus, press, input, select and mount,
+and no way to raise a person's Esc, so `closeOnEscape` is asserted as an option of `$.ui.open` and the
+close that clears the subject is tested through the stage detail's back link `‹ <id>` (task 5.1); Esc
+itself is not simulated. The `register.tsx` cases that need a change panel drawn (D-6's first panel, the
+press on a line, "› Roadmap") are task 5.1's, not 4.1's: phase 4 tests the three screens as builders in
+`screens.test.tsx`, the help panel's second pane opened from the roadmap panel, and the band reading
+`change` or `own`.
 
 Test first: each phase's test task lands its tests failing on the code as the phase finds it, the red run
 saved to `openspec/changes/coordination-panels/proof/red-<phase>.txt` (the `plugin test` output for

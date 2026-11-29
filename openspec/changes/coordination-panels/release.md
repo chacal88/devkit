@@ -20,6 +20,7 @@ packs:
   search and its child-session rows are gone. Record: `ADR [coordination-panels]`.
 - **devkit-openspec**: `roadmap-loop.mjs status --board` prints every roadmap's board as JSON
   (`version` 1: counts, places, rounds and groups), placed by the same function as the text board of
-  `/devkit status`, whose output does not change.
+  `/devkit status`, whose output does not change. `flow-check.mjs --json` adds to each stage `titleText`
+  and `reasonText` in the `--lang` language, and `reasonText` to `next`; `title` and `reason` stay English.
 - Repository: `docs/openspec-flow.md`, `README.md` and `docs/conventions.md` describe the new pane;
   `openspec/config.yaml` lists the new record; ADR 0017 names it as amending.

@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=10 commit=f4e817e70005a9778cfdf837c8953d311981f26f -->
+<!-- devkit-stage specs result=passed attempt=11 commit=6d2887f4b1de18cd0ccbce142fc2834e022e5243 -->
 # Spec Delta
 
 ## Purpose
@@ -301,6 +301,10 @@ of the pack's `language` option, `pt-BR` when it is absent or unknown.
 #### Scenario: English
 - **WHEN** the pack's `language` is `en`
 - **THEN** the five screens read in English and every command the pane runs gets `--lang en`
+
+#### Scenario: Stage names in Portuguese
+- **WHEN** the pack's `language` is `pt-BR` and the change panel shows a change at its implementation
+- **THEN** its stage rows, the Now box's next stages, the agents' stage labels and the stage detail's title read the stages' Portuguese titles, and a not-applicable stage's fact reads in Portuguese
 
 #### Scenario: The tables agree
 - **WHEN** the label tables of both languages are compared

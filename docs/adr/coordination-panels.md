@@ -61,7 +61,10 @@ form of the board with one classifier for text and JSON (question 6), and let th
    own change (the change whose id is the branch of the session's worktree), whose state it also
    reads on every refresh: the band above the prompt box shows that change's phase and task counts
    whatever panel is open. The pane reads the project's `openspec/config.yaml` for the help panel's
-   "This project" lines and for the driver and ship mode in the change panel's header. These are
+   "This project" lines and for the driver and ship mode in the change panel's header. `flow-check.mjs <id> --json` gives each stage's name and
+   reason in the pack's language through its `titleText` and `reasonText` fields (and
+   `next.reasonText`), which this change adds beside the unchanged English `title` and `reason`; the
+   pane draws those, falling back to `title` and `reason`. These are
    facts the change's files already hold, read on each refresh and stored nowhere; they never
    decide a change's state, which stays decision 1's. The exception is written in the spec delta of
    the panels' capability.

@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=10 commit=f4e817e70005a9778cfdf837c8953d311981f26f -->
+<!-- devkit-stage proposal result=passed attempt=11 commit=6d2887f4b1de18cd0ccbce142fc2834e022e5243 -->
 # Proposal
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
@@ -85,6 +85,9 @@ Copied from [requirements.md](requirements.md), with their ids.
 
 - `roadmap-coordination`: `/devkit status` gains a JSON form of every roadmap's board, placed alike with
   the text board.
+- `change-stages`: `flow-check.mjs --json` adds, per stage, `titleText` and `reasonText` in the `--lang`
+  language (and `reasonText` on `next`), so the panels draw stage names and reasons in the person's
+  language; `title` and `reason` stay English (design.md D-19).
 - `change-coordination`: the requirement "The conduct command is no longer shipped" loses its two
   panel scenarios (the panel's buttons, the panel finding the conducted change); OpenSpec cannot drop a
   scenario under MODIFIED, so it is REMOVED and ADDED again as "The conduct command is not shipped".
@@ -126,7 +129,8 @@ and parity tests of `plugins/openspec/hooks/roadmap-board.test.mjs` on the merge
 
 - `devkit-openspec` (`plugins/openspec/hooks/roadmap-loop.mjs`): a new `status --board` output, one
   placing function under the text board, and the repository-wide reads of the board made once for every
-  roadmap (design.md D-18); `scripts/test-map.json` names the new test.
+  roadmap (design.md D-18); `plugins/openspec/hooks/flow-check.mjs`: the `--json` output's `titleText` and
+  `reasonText` (design.md D-19); `scripts/test-map.json` names the new test.
 - `devkit-panel` (`plugins/panel/`): a new pane in new modules, `register.tsx` rewritten, the old files
   undrawn; `panel.test.tsx` rewritten; new fixtures from real output; README and types; no manifest
   is edited.

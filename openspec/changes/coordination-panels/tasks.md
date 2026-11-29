@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=10 commit=f4e817e70005a9778cfdf837c8953d311981f26f -->
+<!-- devkit-stage tasks result=passed attempt=11 commit=6d2887f4b1de18cd0ccbce142fc2834e022e5243 -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -26,18 +26,18 @@ record: `release.md` states the release and the delivery writes it at the merge.
 | AC-2 | 2.2, 2.3, 3.1, 3.2, 5.4, 6.1 |
 | AC-3 | 1.2, 1.3, 3.1, 3.2, 6.1 |
 | AC-4 | 1.2, 1.3, 1.4 |
-| AC-5 | 4.1, 4.2, 6.1 |
-| AC-6 | 4.1, 4.2, 6.1 |
+| AC-5 | 4.1, 4.2, 5.1, 5.2, 6.1 |
+| AC-6 | 4.1, 4.2, 5.1, 5.2, 6.1 |
 | AC-7 | 4.1, 4.2, 6.1 |
 | AC-8 | 3.1, 3.2, 5.1, 5.2, 6.1 |
 | AC-9 | 1.5, 1.6, 5.1, 5.2, 6.1 |
 | AC-10 | 1.6c, 2.2, 2.3, 3.1, 3.2 |
 | AC-11 | 5.1, 5.2 |
-| AC-12 | 1.5, 1.6, 1.6c, 4.1, 4.2, 6.1 |
+| AC-12 | 1.5, 1.6, 1.6c, 4.1, 4.2, 4.3, 5.1, 5.2, 6.1 |
 | AC-13 | 1.5, 1.6, 1.6b, 1.6c, 1.6d, 1.7, 6.1, 6.2 (the 15 s bound of D-12) |
 | AC-14 | 5.1, 5.2, 6.1 |
 | AC-15 | 1.5, 1.6, 2.2, 3.1, 3.2 |
-| AC-16 | 2.2, 3.1, 4.1, 5.1, 6.2 |
+| AC-16 | 2.2, 3.1, 4.1, 4.3, 5.1, 6.2 |
 | AC-17 | 1.7, 5.1, 5.2, 6.1, 6.2 |
 
 ## 1. The JSON board and a first live render of the new pane
@@ -202,31 +202,42 @@ record: `release.md` states the release and the delivery writes it at the merge.
 ## 4. The change panel, the stage detail and the help panel
 
 - [ ] 4.1 Add to `screens.test.tsx` the change panel's, stage detail's and help panel's cases of D-15
-  (every element of D-8, D-9 and D-10, each conditional branch, both languages), and to `panel.test.tsx`:
-  the change panel's "› Roadmap" with `archivedSum` of `totalSum` on the six boards; the shown
-  change's reads in D-4's order: its `state --change <id>` first (for the session's change, started with
-  the board; for a pressed change, on the press), then `flow-check.mjs <id> --json` with cwd that answer's
-  `root` and `tasks.md` and `proposal.md` read under it, none started before that answer lands, for a
-  pressed change whose worktree is not the session's too; a state read that fails, times out or gives
-  `root: null` starts none of them and draws the failed-read line with no stage rows (the spec scenario
-  "The shown change's files wait for its state"); `flow-check` and `proposal.md` only for the change the change panel
-  shows, and none of the three reads for a session on no change's branch with the roadmap panel shown; a
-  session on a change's branch with the roadmap panel shown reads its own change's state and `tasks.md` on
-  each refresh, runs no `flow-check` and reads no `proposal.md` for it, and the band shows its phase and
-  task counts from `own` (the spec scenario "The session's change behind the roadmap panel"); a pressed
-  change that differs from the session's gets `flow-check`, `tasks.md` and `proposal.md` while its panel is
-  shown, the session's change meanwhile only its state and `tasks.md` (`change` and `own` held at once,
-  D-5), and after "› Roadmap" the pressed change is read no more ("A pressed change is read while it is
-  shown"); a failed state read of the session's change not shown draws the band's line without the phase
-  and task part; the second pane opened only on a press, with `focus` and
-  `closeOnEscape`, its close clearing the subject; the stage detail's bar as two Boxes with a percentage
-  width; documents as `file://` Links. Done when the red run is in `proof/red-4.txt`.
-  Moved here from 1.6c: the shown or the session's change is read once on a refresh when it is also in the boards' `groups.inProgress`.
-- [ ] 4.2 Implement `plugins/panel/hooks/change-panel.ts`, `stage-detail.ts` and `help-panel.ts`, the one
-  change's reads in `reads.ts`, and their drawing in `register.tsx` (the `devkit-panel-detail` pane and its
-  `ui.close`). Done when the binary's `plugin test plugins/panel` passes.
+  (every element of D-8, D-9 and D-10 as their builders `changeRows`, `stageRows` and `helpRows` draw them
+  from the fixtures, each conditional branch, both languages, and D-8's and D-9's "as built" rules), and
+  to `panel.test.tsx` only what phase 4's `register.tsx` can reach without a shown change panel: "› Como
+  usar" on the roadmap panel opens the help panel in the second pane (`devkit-panel-detail`, with `focus`
+  and `closeOnEscape`) only on that press, and no refresh, tick or render opens it; the band's change line
+  reads `change` when the session's change is shown and `own` otherwise (D-5, D-11 #1), and a failed
+  state read of the session's change not shown draws the band's line without the phase and task part.
+  Moved here from 1.6c: the shown or the session's change is read once on a refresh when it is also in the
+  boards' `groups.inProgress`. The cases that need a change panel drawn by `register.tsx` (D-6's first
+  panel and the press on a line, both task 5.2's) are task 5.1's. Done when the red run is in
+  `proof/red-4.txt`.
+- [ ] 4.2 Implement `plugins/panel/hooks/change-panel.ts`, `stage-detail.ts` and `help-panel.ts` (the
+  builders), the help panel's second pane in `register.tsx` (the `devkit-panel-detail` pane and its
+  `ui.close`), and the band's `change` or `own` reading. Done when the binary's
+  `plugin test plugins/panel` passes.
+- [ ] 4.3 The stage titles and reasons in the panel's language (the coordinator's decision of
+  2026-11-29, design.md D-19, the `change-stages` delta). Test first in
+  `plugins/openspec/hooks/flow-check.test.mjs` (red run saved to `proof/red-4.txt`, appended): with
+  `--json --lang pt-BR` each stage's `titleText` is the script's Portuguese title (`Requisitos (grill)`)
+  and its `reasonText` the Portuguese sentence of its `reasonCode` (a stage title inside it in Portuguese),
+  and `next.reasonText` likewise; with `--lang en`, and for a stage whose `flow.json` title has no
+  `pt-BR`, `titleText` is the English one; `title` and `reason` stay English and unchanged; `computeFlow`'s
+  report has neither field. Change the three checks of that file D-19 names (`:1300`, `:1301`, `:1302`),
+  each named in the commit message with its invariant, layer (the CLI's JSON) and suite (`flow-check`).
+  Then add `inLanguage(report, flow, lang)` to `plugins/openspec/hooks/flow-check.mjs` and call it on the
+  `--json` path only. Then recapture `plugins/panel/hooks/fixtures/flow.ts` (both changes of task 2.1,
+  `--lang pt-BR`, roots rewritten to `/w/<name>`), make `parseFlow` in `model.ts` read `titleText` and
+  `reasonText` (falling back to `title` and `reason`) with a `model.test.tsx` case for each and for the
+  fallback, and draw them where D-19 says (stage rows, the Now box's `Depois:` names, the agents' stage
+  labels, the stage detail's title, a not-applicable stage's fact, the stage detail's next reason), with
+  `screens.test.tsx` cases on the pt-BR fixture. No file moves, so `scripts/test-map.json` does not change.
+  Done when `node scripts/test-suite.mjs plugins/openspec/hooks/flow-check.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/stage-models-spend.test.mjs`
+  and the binary's `plugin test plugins/panel` pass.
 - [ ] 4.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
-  exits 0; AC-5, AC-6, AC-7, AC-12, AC-16 (change panel, detail, help).
+  exits 0; AC-5, AC-6, AC-7, AC-12, AC-16 (change panel, detail and help as builders, the help panel's
+  second pane, the band, the stage titles in the panel's language).
 
 ## 5. Which panel a session sees, the switches, the text form and the documents
 
@@ -244,8 +255,24 @@ record: `release.md` states the release and the delivery writes it at the merge.
   spec (session start, open, turn end, tick, every press and link of the five screens: no `prompt.fill`,
   `prompt.submit`, `tool.call`, `fs.write`, and no `ui.open` but on the press that asks for it); no row of
   any screen holds a time of day or a duration but the footer (AC-11); none of the old buttons' labels is
-  drawn. Done when the red run is in `proof/red-5.txt`.
-- [ ] 5.2 Implement D-6's first panel and switches, the band's button, the command (its screen words and
+  drawn. And, moved from 4.1 because they need a change panel drawn by `register.tsx` (D-6's first panel
+  and the press on a line): the change panel's "› Roadmap" with `archivedSum` of `totalSum` on the six
+  boards; the shown change's reads in D-4's order (its `state --change <id>` first, for the session's
+  change with the board, for a pressed change on the press; then `flow-check.mjs <id> --json` in that
+  answer's `root` and `tasks.md` and `proposal.md` under it, none before the answer lands, for a pressed
+  change in another worktree too); a state read that fails, times out, gives a newer `version` or gives
+  `root: null` starting none of them and drawing the failed-read line with no stage rows ("The shown
+  change's files wait for its state"); `flow-check` and `proposal.md` only for the change the change panel
+  shows, none of the three reads for a session on no change's branch with the roadmap panel shown; a
+  session on a change's branch switched to the roadmap panel reading its own change's state and
+  `tasks.md` only, the band drawing its counts from `own` ("The session's change behind the roadmap
+  panel"); a pressed change that differs read while shown, `change` and `own` held at once, and no longer
+  after "› Roadmap" ("A pressed change is read while it is shown"); the stage detail opened from the
+  current stage row, its bar two Boxes with a percentage width, its close through its back link `‹ <id>`
+  clearing the subject (Esc itself is the host's and is not simulated, D-15); documents as `file://`
+  Links. Done when the red run is in `proof/red-5.txt`.
+- [ ] 5.2 Implement D-6's first panel and switches, the change panel and the stage detail drawn by
+  `register.tsx` with the shown change's reads of D-4, the band's button, the command (its screen words and
   `argumentHint`, D-12) and the tool's text form in `register.tsx`. Done when the binary's `plugin test plugins/panel` passes, and its
   `plugin validate plugins/panel` report's `calls:` line names none of `$.prompt.fill`, `$.prompt.submit`,
   `$.prompt.read`, `$.tool.call`, `$.session.messages`, `$.fs.write`, `$.store`, `$.clock.after`,
