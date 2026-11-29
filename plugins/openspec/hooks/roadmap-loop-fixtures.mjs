@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  put, commitAll, git, FLOWS, SET_LOOP as SET, cleanEnvLoop as cleanEnv, base, agentAct, endAct, world, OFFLINE, FLAGS, roadmapText, projectWith, cmd,
+  put, commitAll, git, FLOWS, SET_LOOP as SET, cleanEnvLoop as cleanEnv, base, agentAct, endAct, OFFLINE, FLAGS, roadmapText, projectWith, cmd,
   jsonOf, runFileOf, putRun, gitRepo,
 } from './test-fixtures.mjs';
 import * as guardModule from './guard.mjs';
@@ -124,8 +124,6 @@ export const lkBash = (root, command, transcript, role) => ({
 
 export const SKILL_PATH = join(HERE, '..', 'skills', 'devkit', 'SKILL.md');
 export const skillMd = () => readFileSync(SKILL_PATH, 'utf8');
-export const SESSION_SKILL_PATH = join(HERE, '..', 'skills', 'devkit-session', 'SKILL.md');
-export const sessionSkillMd = () => readFileSync(SESSION_SKILL_PATH, 'utf8');
 export const sectionOf = (md, from, to) => {
   const a = md.indexOf(from);
   assert.ok(a >= 0, `section ${from}`);
@@ -137,31 +135,6 @@ export const deadPid = () => spawnSync(process.execPath, ['-e', '']).pid;
 export const lockFileOf = (root) => join(dirname(runFileOf(root)), 'roadmap-run.lock');
 
 export const AT = '2026-11-21T10:00:00.000Z';
-export const START_FIELDS = ['background', 'context', 'cwd', 'initiation', 'model', 'name', 'prompt', 'title', 'use_worktree'];
-// The facts of a run with a session per change (design D-3): the coordinating session `S-main`, the turn named by the caller.
-export const sessionWorld = (over = {}) => world({ changeSessions: true, coordinator: 'S-main', turn: 'typed', startedSessions: {}, ...over });
-
-export const UP_SESSION = 'session-upfront-0001';
-export const UP_TICKET = '0123456789abcdef';
-export const SKILL_INPUT = { skill: 'devkit-openspec:devkit-session' };
-
-// The first message of a session the run started, in the host's form: the background line, a paragraph, `Task:`, the task and its start line.
-export const upStarted = (id, over = {}) => [
-  over.first ?? guardModule.STARTED_BY_SESSION, 'This session runs the devkit change for a roadmap run. Work only in its worktree.', '', 'Task:',
-  over.task ?? `/devkit-openspec:devkit change ${id}`, ...(over.start === null ? [] : [over.start ?? `devkit-start: ${id} ${over.ticket ?? UP_TICKET}`]),
-  '', 'Notes: say who started this session before your first question.',
-].join('\n');
-export const upTickets = (id = 'a', over = {}) => ({ [id]: { ticket: UP_TICKET, at: AT, claimedBy: null, ...over } });
-// A project whose run file records `tickets`, and the transcript of a session whose first message is `first` (or the given lines).
-export function upEntry({ first = upStarted('a'), tickets = upTickets(), lines } = {}) {
-  const root = projectWith(roadmapText('[ ] a'));
-  if (tickets !== null) putRun(root, { tickets });
-  return { root, transcript: lkTranscript(lines ?? [lkPlain(first), lkAssistant()]) };
-}
-export const upInput = (root, transcript, { tool_input = SKILL_INPUT, session = UP_SESSION } = {}) => ({ session_id: session, transcript_path: transcript, cwd: root, tool_name: 'Skill', tool_input });
-export const entryOf = (e, over) => loopModule.entryDecision(upInput(e.root, e.transcript, over), { env: cleanEnv });
-export const labelOf = (d) => [d.decision, d.why];
-
 export const UP_GIT = { GIT_AUTHOR_NAME: 'devkit test', GIT_AUTHOR_EMAIL: 'test@devkit.invalid', GIT_COMMITTER_NAME: 'devkit test', GIT_COMMITTER_EMAIL: 'test@devkit.invalid', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
 export const upGitEnv = { ...cleanEnv, ...UP_GIT };
 export const PLAN_FILES = { requirements: 'requirements.md', decisions: 'decisions.md', proposal: 'proposal.md', specs: 'specs/s/spec.md', design: 'design.md', tasks: 'tasks.md', readiness: 'readiness.md' };
@@ -174,7 +147,7 @@ export const sdFacts = (action, over = {}) => ({
 export const sd = (action, over) => loopModule.sessionDecide(sdFacts(action, over));
 export const implAct = (id = 'a', over = {}) => agentAct(id, 'implementation', { stageTitle: 'Implementation', role: 'tdd-implementer', agent: 'devkit-core:tdd-implementer', ...over });
 
-// A change `a` (or the `id` given) of the default script on its own branch of a scratch project, its plan written up to the readiness review, in a run with a session per change.
+// A change `a` (or the `id` given) of the default script on its own branch of a scratch project, its plan written up to the readiness review; `run` is the run file it records (`conductedRun` for a conducted one).
 export function upChange({ roadmap = ['[ ] a', '[ ] b'], run = {}, files = {}, id = 'a' } = {}) {
   const root = projectWith(roadmapText(...roadmap), { config: 'schema: devkit\nship:\n  devkit: pr\n' });
   git(root, 'checkout', '-q', '-b', id);
@@ -187,7 +160,7 @@ export function upChange({ roadmap = ['[ ] a', '[ ] b'], run = {}, files = {}, i
   }
   put(root, { ...planned, ...files });
   commitAll(root, `plan ${id}`);
-  putRun(root, { changeSessions: true, places: 1, tickets: upTickets(id, { claimedBy: `S-${id}` }), ...run });
+  putRun(root, { places: 1, ...run });
   return root;
 }
 export const approve = (root, id = 'a') => {
@@ -195,11 +168,10 @@ export const approve = (root, id = 'a') => {
   put(root, { [`openspec/changes/${id}/approval.md`]: `<!-- devkit-stage approval result=passed attempt=1 commit=none -->\n# Plan approval: ${id}\n\n- Status: APPROVED\n- Readiness: ${approvalState(dir).readiness}\n` });
   commitAll(root, `approve ${id}`);
 };
-export const doSessionNext = (cwd, extra = [], opts = {}) => cmd(cwd, ['session-next', '--change', 'a', ...FLAGS, ...extra], opts);
 
 // A clone with an origin. Change `b` (line `after: a`) works in its own worktree on branch b, which has its own commit; `a` is archived on
 // the default branch (and pushed) only when asked; `conflict` makes both sides change the same file.
-export function upBase({ archive = true, conflict = false, conducted = false } = {}) {
+export function upBase({ archive = true, conflict = false } = {}) {
   const origin = tmpFolder('devkit-upfront-origin-');
   git(origin, 'init', '-q', '--bare', '-b', 'main');
   const root = projectWith(roadmapText('[x] a', '[ ] b (after: a)'));
@@ -223,33 +195,25 @@ export function upBase({ archive = true, conflict = false, conducted = false } =
     commitAll(root, 'archive a');
     git(root, 'push', '-q', 'origin', 'main');
   }
-  putRun(root, conducted ? conductedRun(['b'], { places: 2 }) : { changeSessions: true, places: 2, tickets: upTickets('b', { claimedBy: 'S-b' }) });
+  putRun(root, conductedRun(['b'], { places: 2 }));
   return { root, wt };
 }
-export const sessionNextOf = (cwd, id, opts = {}) => jsonOf(cmd(cwd, ['session-next', '--change', id, ...FLAGS], opts).stdout);
 
 // The run record of a conducted run (helper-conductor D-2): its task, its queue and one live claim of the tick session T1 for each id; `over` replaces any of it.
 export const conductedRun = (ids = ['a'], over = {}) => {
   const now = new Date().toISOString();
   return {
-    changeSessions: false, tickets: {}, places: 1, queue: ids, task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: now },
+    places: 1, queue: ids, task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: now },
     claims: Object.fromEntries(ids.map((id) => [id, { session: 'T1', at: now, heartbeat: now }])), ...over,
   };
 };
-// What `helper-next` prints for a change of a conducted run, as JSON (`session-next`'s successor, helper-conductor D-7).
+// What `helper-next` prints for a change of a conducted run, as JSON (helper-conductor D-7).
 export const helperNextOf = (cwd, id, opts = {}) => jsonOf(cmd(cwd, ['helper-next', '--change', id, '--session', 'T1', ...FLAGS], opts).stdout);
 
-// The change session of `a`, held at its stop: the transcript of a started session that ran session-next, and the hook's input.
-export const upStopInput = (root, { session = LK_SESSION } = {}) => ({
-  session_id: session, cwd: root, permission_mode: 'bypassPermissions', hook_event_name: 'Stop', stop_hook_active: false, last_assistant_message: 'Waiting.', background_tasks: [], session_crons: [],
-  transcript_path: lkTranscript([lkPlain(upStarted('a')), lkAssistant(), lkChangeMarker('a')]),
-});
-
 export const AT2 = '2026-11-21T11:00:00.000Z';
-export const JOB = { id: 'job-1', at: AT };
 export const gateLine = (id, gate, others = false) => say(others ? 'roadmap-gate-others' : 'roadmap-gate', { id, gate });
 
-// A change `a` on its own branch with its grill and plan committed, an `origin` that has only main (or no repository at that address), a run that claimed its ticket.
+// A change `a` on its own branch with its grill and plan committed, and an `origin` that has only main (or no repository at that address).
 export function upPushed({ remote = 'ok' } = {}) {
   const root = upChange({ roadmap: ['[ ] a'] });
   const origin = tmpFolder('devkit-upfront-push-');
@@ -260,7 +224,6 @@ export function upPushed({ remote = 'ok' } = {}) {
   } else git(root, 'remote', 'add', 'origin', join(origin, 'nowhere'));
   return { root, origin };
 }
-export const pushesOf = (r) => jsonOf(r.stdout).actions.filter((a) => a.kind === 'push');
 export const PUSH_OPTS = { env: upGitEnv };
 
 // A project with named roadmaps (multi-roadmaps D-15): `named` maps a file stem to the text of `openspec/roadmaps/<stem>.md` (the stem is

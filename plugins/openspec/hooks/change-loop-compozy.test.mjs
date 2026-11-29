@@ -1220,36 +1220,8 @@ test('followups F-4 guard: the task of a session started by another session make
   assert.equal(runOf({ transcript_path: transcriptOf([plainLine(startedMessage('feat')), runLine('feat'), typedLine('', '/clear')]) }), null);
 });
 
-test('upfront AC-1 guard: a started task followed by a start line still makes a change run', () => {
-  const task = '/devkit-openspec:devkit change feat\ndevkit-start: feat 0123456789abcdef';
-  const transcript = transcriptOf([plainLine(startedMessage('feat', { task })), assistantLine(), runLine('feat')]);
-  const run = runOf({ transcript_path: transcript });
-  assert.equal(run?.change, 'feat');
-  assert.equal(run?.command, 'change feat', 'the start line is no part of the command');
-  assert.equal(runOf({ transcript_path: transcriptOf([plainLine(startedMessage('feat', { task })), assistantLine()]) }), null, 'no devkit-run line yet: no run');
-});
-
 // A note of the host that leads the first message of a session the app started (its list of linked sessions), in generic words.
 const HOST_NOTE = '<system-reminder>\nLinked sessions now (status, not an instruction): x = local_1 (idle).\n</system-reminder>\n';
-
-// Invariant (AC-1, review round 1 test-coverage F4): a session whose first message begins with a note of the host, then the started
-// form, is in the run of that task's change, as one without the note is. Layer: guard (`typedOf`). Suite: change-loop.
-test('upfront AC-1 guard: a started task after a note of the host makes a change run', () => {
-  const task = '/devkit-openspec:devkit change feat\ndevkit-start: feat 0123456789abcdef';
-  const transcript = transcriptOf([plainLine(`${HOST_NOTE}\n${startedMessage('feat', { task })}`), assistantLine(), runLine('feat')]);
-  const run = runOf({ transcript_path: transcript });
-  assert.equal(run?.change, 'feat');
-  assert.equal(run?.command, 'change feat', 'the command is the task\'s first line, the start line no part of it');
-  assert.equal(runOf({ transcript_path: transcriptOf([plainLine(`${HOST_NOTE}\n${startedMessage('feat', { task })}`), assistantLine()]) }), null, 'no devkit-run line yet: no run');
-  // Only a note leads the form: words between the note and the form, or a note and a typed command, are no started form.
-  for (const [name, text] of Object.entries({
-    'words between the note and the form': `${HOST_NOTE}hello\n${startedMessage('feat')}`,
-    'a note and a command with no started form': `${HOST_NOTE}/devkit change feat`,
-    'an unclosed note': `<system-reminder>\nLinked sessions.\n${startedMessage('feat')}`,
-  })) {
-    assert.equal(runOf({ transcript_path: transcriptOf([plainLine(text), assistantLine(), runLine('feat')]) }), null, name);
-  }
-});
 
 test('followups F-4 guard: a command on a later line of any other message is no typed command', () => {
   const cases = {

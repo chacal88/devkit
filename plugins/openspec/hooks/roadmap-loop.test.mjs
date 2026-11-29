@@ -799,14 +799,14 @@ test('roadmap-loop run: U4 the same session keeps what is under way and changes 
   addOpen(root, 'a');
   doRun(root, '2');
   assert.deepEqual([stateOf(root).session, stateOf(root).places], ['S1', 2]);
+  // Class E (helper-conductor D-15): the tickets, the session waits and the periodic check are gone; the places, the queue and the waits that outlive a session remain.
   const under = {
-    tickets: { a: { ticket: '0123456789abcdef', at: '2026-11-21T10:00:00.000Z', claimedBy: 'S-a' } }, occupied: { a: { at: '2026-11-21T10:00:00.000Z' } },
-    queued: { b: { at: '2026-11-21T10:00:00.000Z', why: 'place' } }, waits: { a: [{ pid: process.pid, kind: 'session', at: '2026-11-21T10:00:00.000Z', session: 'S-a' }] },
+    occupied: { a: { at: '2026-11-21T10:00:00.000Z' } },
+    queued: { b: { at: '2026-11-21T10:00:00.000Z', why: 'place' } }, waits: { a: [{ pid: process.pid, kind: 'watch', at: '2026-11-21T10:00:00.000Z', session: 'S-a' }] },
   };
-  const check = { id: 'job-1', at: '2026-11-21T10:00:00.000Z' };
   putRun(root, {
     session: 'S1', places: 2, stopping: true, held: true, holding: WATCH, inflight: { a: inFlight() }, announced: { a: 'resumed' },
-    declared: { c: { state: 'blocked', why: 'cannot-open', params: { error: 'x' } } }, ...under, check,
+    declared: { c: { state: 'blocked', why: 'cannot-open', params: { error: 'x' } } }, ...under,
   });
   const again = doRun(root, '3');
   assert.equal(again.stdout.split('\n')[0], 'devkit-roadmap: 3');
@@ -815,20 +815,19 @@ test('roadmap-loop run: U4 the same session keeps what is under way and changes 
   const kept = stateOf(root);
   assert.deepEqual([kept.places, kept.stopping, kept.declared, kept.holding, Object.keys(kept.inflight)], [3, false, {}, WATCH, ['a']]);
   assert.deepEqual(jsonOf(again.stdout).actions.map((x) => x.kind), ['install-task'], 'a run decides nothing (helper-conductor D-5): it asks for the project\'s one scheduled task');
-  assert.deepEqual(jsonOf(doNext(root, ['--turn', 'typed']).stdout).actions.map((x) => [x.change, x.kind]), [['b', 'start'], ['c', 'start']], 'a stays in flight; the cleared declared change is handed again by the decision core');
+  assert.deepEqual(jsonOf(doNext(root).stdout).actions.map((x) => [x.change, x.kind]), [['b', 'start'], ['c', 'start']], 'a stays in flight; the cleared declared change is handed again by the decision core');
   assert.ok(!events(doRun(root, '3').stdout).some((l) => l.includes('changes at once')), 'the same number says nothing');
-  assert.deepEqual([stateOf(root).tickets, stateOf(root).occupied, stateOf(root).queued, stateOf(root).waits, stateOf(root).check], [under.tickets, under.occupied, under.queued, under.waits, check], 'the same session keeps them all');
+  assert.deepEqual([stateOf(root).occupied, stateOf(root).queued, stateOf(root).waits], [under.occupied, under.queued, under.waits], 'the same session keeps them all');
 
   const other = doRun(root, '2', { session: 'S2' });
   assert.ok(!events(other.stdout).some((l) => l.includes('changes at once')));
   assert.deepEqual([stateOf(root).session, stateOf(root).places, stateOf(root).inflight, stateOf(root).holding], ['S2', 2, {}, null]);
   const survived = stateOf(root);
-  assert.deepEqual([survived.tickets, survived.occupied, survived.queued, survived.waits], [under.tickets, under.occupied, under.queued, under.waits], 'another session keeps what outlives the one that started it');
-  assert.equal(survived.check, null, 'a session cron dies with its session');
-  putRun(root, { session: 'S2', places: 2, inflight: { a: inFlight() }, holding: WATCH, ...under, check });
+  assert.deepEqual([survived.occupied, survived.queued, survived.waits], [under.occupied, under.queued, under.waits], 'another session keeps what outlives the one that started it');
+  putRun(root, { session: 'S2', places: 2, inflight: { a: inFlight() }, holding: WATCH, ...under });
   doRun(root, '2', { session: 'S2', extra: ['--fresh'] });
   assert.deepEqual([stateOf(root).inflight, stateOf(root).holding], [{}, null], '--fresh starts from empty in the same session');
-  assert.deepEqual([stateOf(root).tickets, stateOf(root).occupied, stateOf(root).queued, stateOf(root).waits, stateOf(root).check], [{}, {}, {}, {}, null], '--fresh empties them');
+  assert.deepEqual([stateOf(root).occupied, stateOf(root).queued, stateOf(root).waits], [{}, {}, {}], '--fresh empties them');
 });
 
 // ---------------------------------------------------------------- the run file (D-5)

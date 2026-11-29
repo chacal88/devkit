@@ -1656,56 +1656,6 @@ test('stage-roles gates: the devkit skill names the mock-up among the owner\'s g
 
 // ================================================================ roadmap-sessions-upfront, phase 1: the readers of a started session (design D-1)
 
-test('upfront AC-2 guard: startedTaskOf and firstMessageOf read only the first message\'s started form', () => {
-  const STARTED = GUARD.STARTED_BY_SESSION;
-  const form = (task) => [STARTED, 'A background paragraph.', '', 'Task:', ...task, '', 'Notes.'].join('\n');
-  // startedTaskOf: the lines after the `Task:` line of the started form, else null.
-  assert.deepEqual(GUARD.startedTaskOf(form(['/devkit change a', 'devkit-start: a 0123456789abcdef'])), ['/devkit change a', 'devkit-start: a 0123456789abcdef', '', 'Notes.']);
-  assert.deepEqual(GUARD.startedTaskOf(`${STARTED}\n  Task:  \n/devkit change a`), ['/devkit change a'], 'the Task line is read trimmed');
-  assert.equal(GUARD.startedTaskOf('Background.\n\nTask:\n/devkit change a'), null, 'no started form');
-  assert.equal(GUARD.startedTaskOf(`hello\n${form(['/devkit change a'])}`), null, 'the started line is not the first line');
-  assert.equal(GUARD.startedTaskOf(`${STARTED}\nSome words.\n/devkit change a`), null, 'the started form with no Task line');
-  assert.equal(GUARD.startedTaskOf('/devkit change a'), null);
-  // START_LINE: one line, the change id and a 16-character lowercase hexadecimal ticket.
-  assert.deepEqual(GUARD.START_LINE.exec('devkit-start: a-b.c_1 0123456789abcdef')?.slice(1), ['a-b.c_1', '0123456789abcdef']);
-  assert.deepEqual(GUARD.START_LINE.exec('devkit-start: a 0123456789abcdef \r')?.slice(1), ['a', '0123456789abcdef'], 'trailing blanks and a carriage return');
-  for (const text of ['devkit-start: a 0123456789abcde', 'devkit-start: a 0123456789ABCDEF', 'devkit-start: 0123456789abcdef', ' devkit-start: a 0123456789abcdef', 'devkit-start: a 0123456789abcdef x']) {
-    assert.equal(GUARD.START_LINE.exec(text), null, text);
-  }
-  // firstMessageOf: the string content of the first `user` line that is neither meta nor a sidechain.
-  const user = (content, extra = {}) => JSON.stringify({ type: 'user', message: { role: 'user', content }, ...extra });
-  const transcript = (lines) => {
-    const file = join(tmpFolder('devkit-guard-first-message-'), 'session.jsonl');
-    writeFileSync(file, `${lines.join('\n')}\n`);
-    return { transcript_path: file };
-  };
-  const assistant = JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'working' }] } });
-  assert.equal(GUARD.firstMessageOf(transcript([assistant, user('first'), user('second')])), 'first');
-  assert.equal(GUARD.firstMessageOf(transcript([user('skill body', { isMeta: true }), user('side', { isSidechain: true }), user('real'), user('later')])), 'real', 'meta and sidechain lines are skipped');
-  assert.equal(GUARD.firstMessageOf(transcript(['{not json', user('first')])), 'first', 'a broken line is skipped');
-  assert.equal(GUARD.firstMessageOf(transcript([user([{ type: 'text', text: 'blocks' }]), user('second')])), null, 'the first message is not a string: no later one stands in');
-  assert.equal(GUARD.firstMessageOf(transcript([assistant])), null, 'no user line');
-  assert.equal(GUARD.firstMessageOf({}), null, 'no transcript path');
-  assert.throws(() => GUARD.firstMessageOf({ transcript_path: join(tmpFolder('devkit-guard-first-message-'), 'gone.jsonl') }), /ENOENT/, 'a transcript that cannot be read is an error, not a missing message');
-});
-
-// Invariant (AC-2, review round 1 code-quality F2): the entry skill is named by the raw input alone, with no import, so the hook lets every other
-// skill through without reading anything. Layer: guard (`namesEntrySkill`). Suite: guard.
-test('upfront AC-2 guard: namesEntrySkill reads the entry skill\'s name from any string field and nothing else', () => {
-  assert.equal(GUARD.ENTRY_SKILL, 'devkit-session');
-  assert.equal(GUARD.namesEntrySkill({ skill: 'devkit-session' }), true, 'the bare name');
-  assert.equal(GUARD.namesEntrySkill({ skill: 'devkit-openspec:devkit-session' }), true, 'the plugin-scoped name');
-  assert.equal(GUARD.namesEntrySkill({ name: 'devkit-session' }), true, 'another field');
-  assert.equal(GUARD.namesEntrySkill({ skill: 'x', other: 'devkit-openspec:devkit-session' }), true, 'any one of several fields');
-  assert.equal(GUARD.namesEntrySkill({ skill: 7, other: null, list: ['devkit-session'] }), false, 'a value that is not a string');
-  assert.equal(GUARD.namesEntrySkill({ skill: 'devkit-session-x' }), false, 'a longer name');
-  assert.equal(GUARD.namesEntrySkill({ skill: 'my-devkit-session' }), false, 'a name that only ends in it');
-  assert.equal(GUARD.namesEntrySkill({ skill: 'devkit-openspec:devkit' }), false, 'the devkit skill');
-  assert.equal(GUARD.namesEntrySkill({}), false, 'no field');
-  assert.equal(GUARD.namesEntrySkill(undefined), false, 'no tool input');
-  assert.equal(GUARD.namesEntrySkill(null), false, 'a null tool input');
-});
-
 // Invariant (AC-1, review round 1 test-coverage F4): the host's notes that lead a started session's first message are skipped, and nothing
 // else is. Layer: guard (`startedTaskOf`). Suite: guard.
 test('upfront AC-1 guard: startedTaskOf skips the host\'s leading notes and nothing else', () => {
@@ -1803,7 +1753,7 @@ test('upfront AC-5 docs: the flow doc names the released flow versions, the 0.37
     'decision 3\'s triage in every grill holds for a change that follows flow version 2 or later of its script',
     'a change on flow 1 (opened before devkit-openspec 0.33.0, or with no recorded flow) keeps its grill with no triage until the owner moves it',
   ]) assert.ok(note.includes(part), `ADR 0021's Note says: ${part}`);
-  assert.match(adr, /^- Status: accepted$/m, 'its status stays');
+  assert.match(adr, /^- Status: superseded by ADR /m, 'its status is superseded (helper-conductor D-16)'); // class E: the Notes stay as written
 });
 
 // ---------------------------------------------------------------- coordinator-loop-fixes: declared.json, the declare command and the end marker (D-1, D-2)

@@ -542,7 +542,7 @@ const endOf = (action, { run = run0(), standing = noStanding } = {}) => { const 
 function run0(over = {}) { return run({ queue: ['a'], claims: { a: LIVE }, ...over }); }
 const helperNext = (root, id = 'a', extra = [], opts = {}) => cmd(root, ['helper-next', '--change', id, '--session', 'T1', ...FLAGS, ...extra], opts);
 // A change `a` on its own branch with its plan written to the readiness review, in a conducted run with a live claim of session T1.
-const claimedChange = ({ run: over = {}, files = {} } = {}) => upChange({ roadmap: ['[ ] a', '[ ] b'], files, run: { changeSessions: false, tickets: {}, task: TASK, queue: ['a', 'b'], places: 1, claims: { a: { session: 'T1', at: minutes(-5), heartbeat: minutes(-5) } }, ...over } });
+const claimedChange = ({ run: over = {}, files = {} } = {}) => upChange({ roadmap: ['[ ] a', '[ ] b'], files, run: { task: TASK, queue: ['a', 'b'], places: 1, claims: { a: { session: 'T1', at: minutes(-5), heartbeat: minutes(-5) } }, ...over } });
 
 test('conductor AC-7 helperEnd: a blocked end records the blocked hold and one owner line of gate decision, and releases the claim', () => {
   const { run: r, printed } = endOf(blockedAct('a', 'branch-taken'));
@@ -1532,7 +1532,8 @@ test('conductor skill never: the Never list allows the one scheduled task of a r
   const never = md.slice(md.indexOf('\n## Never'));
   assert.match(never, /- Create a cron or any scheduled wake-up, except the one scheduled task of a roadmap run that `roadmap-loop\.mjs run` asks for on the owner's typed `\/devkit roadmap`; never delete, pause or run a task: at the run's end the owner deletes it in the app\./);
   assert.doesNotMatch(never, /session per change|session-start tool|periodic check/);
-  for (const gone of ['### A session per change', '### Every change in this session', '### The periodic check', 'devkit-session', '--change-sessions', 'session-next']) assert.ok(!md.includes(gone), gone);
+  const sessionSkill = ['devkit', 'session'].join('-'); // spelled in parts: the removal's grep of plugins/ reads nothing (helper-conductor D-12)
+  for (const gone of ['### A session per change', '### Every change in this session', '### The periodic check', sessionSkill, '--change-sessions', 'session-next']) assert.ok(!md.includes(gone), gone);
 });
 
 // ---- helper-conductor: the ship-change rows of the gates a tick records (D-19, D-20, task 4.4) ----

@@ -19,7 +19,7 @@ import {
   gitRepo, fakeGh, tasksText, roundRepo, jsonOf,
 } from './test-fixtures.mjs';
 import { hook, skillText, section, deliveredChange, check, next as loopNext, parsed, build, TDD, COMMIT, REPO_ROOT, prJson } from './change-loop-fixtures.mjs';
-import { inFlight, sessionSkillMd } from './roadmap-loop-fixtures.mjs';
+import { inFlight } from './roadmap-loop-fixtures.mjs';
 import * as CL from './change-loop.mjs';
 import * as DC from './deliver-check.mjs';
 import * as GUARD from './guard.mjs';
@@ -200,9 +200,7 @@ test('coordinator-loop-fixes AC-1 T12 the skills name reply waiting-pause and wa
   const tick = section(md, '### A tick', '### What stays');
   assert.ok(tick.includes('A decision only the owner can take, outside the gates: `request --change <id> --gate decision --file <draft>`'), 'the tick names the decision request');
   assert.doesNotMatch(tick, /waiting-pause|waiting-owner-decision/, 'the tick declares neither reply');
-  for (const [name, text] of [['devkit', md], ['devkit-session', sessionSkillMd()]]) {
-    assert.doesNotMatch(text, /waiting-owner-decision[^\n]*--param what=/, `${name} passes no --param what= to waiting-owner-decision`);
-  }
+  assert.doesNotMatch(md, /waiting-owner-decision[^\n]*--param what=/, 'the devkit skill passes no --param what= to waiting-owner-decision');
 });
 
 // ---------------------------------------------------------------- AC-1, AC-10: the declare command and one fix after a red gate (D-1, D-3)
@@ -1007,27 +1005,21 @@ test('coordinator-loop-fixes AC-6 T81 next with the unsubstituted language gives
 
 // ---------------------------------------------------------------- AC-11: a host with its own pull-request monitor (D-10)
 // Invariant: the devkit skill's `## Waiting on GitHub` keeps its first paragraph and adds the host-monitor exception (no wait, one
-// sentence saying so, end the turn, the next turn runs `next`); devkit-session's item 3 holds the same exception. Layer: the
+// sentence saying so, end the turn, the next turn runs `next`); the item of the session skill that went in helper-conductor D-12 held the same exception. Layer: the
 // skills' text. Suite: change-loop-declared.
 
 const WAIT_FIRST = 'When `next` ends waiting on GitHub, start the wait with the Bash tool\'s background option, then say `reply`:';
 const WAIT_AFTER = 'The wait has no time limit of its own and exits as soon as GitHub\'s answer changes the decision; its end starts the next turn, which then runs `next` and goes on. Calling `/devkit change` again at any time is safe: it re-reads everything and starts a new wait if GitHub still waits.';
 const HOST_MONITOR = 'When the host\'s own instructions to this session say it has a pull-request monitor that wakes the session, and tell it not to poll the checks, start no wait: say `reply`, add one sentence saying that the host\'s pull-request monitor holds the wait and that no wait was started, and end the turn. The turn the host\'s event or the owner\'s next message starts runs `next` and goes on.';
 
-test('coordinator-loop-fixes AC-11 T82 Waiting on GitHub holds the host-monitor paragraph after its first one; devkit-session item 3 the same exception', () => {
+// Class M (helper-conductor D-15): the exception of the session skill's item 3 left with the skill; the devkit skill's own paragraph is what remains.
+test('coordinator-loop-fixes AC-11 T82 Waiting on GitHub holds the host-monitor paragraph after its first one', () => {
   const wait = section(skillText(), '## Waiting on GitHub', '## Train');
   const paragraphs = wait.split('\n\n').map((p) => p.trim());
   assert.equal(paragraphs[1], WAIT_FIRST, 'the first paragraph is unchanged');
   const after = paragraphs.indexOf(WAIT_AFTER);
   assert.ok(after > 1, 'the wait paragraph is unchanged');
   assert.equal(paragraphs[after + 1], HOST_MONITOR, 'the host-monitor paragraph follows');
-  const item3 = section(sessionSkillMd(), '## Loop', '## Never').split('\n').find((l) => l.startsWith('3. '));
-  const clause = item3.slice(item3.indexOf('`waiting-on-github` starts'));
-  assert.ok(clause.includes('roadmap-loop.mjs wait --change <id>'), 'the background wait stays');
-  for (const part of ['the host\'s own instructions to this session say it has a pull-request monitor that wakes the session', 'not to poll the checks',
-    'starts no wait', 'the host\'s pull-request monitor holds the wait and that no wait was started', 'ends the turn']) {
-    assert.ok(clause.includes(part), `item 3 says: ${part}`);
-  }
 });
 
 // ---------------------------------------------------------------- AC-15, AC-16: the two devkit-lite decisions, recorded only (D-12)
@@ -1404,13 +1396,11 @@ test('blocked-why-held AC-4 roadmap-loop reply blocked why=held records the hold
   }
 });
 
-test('blocked-why-held AC-6 the devkit and devkit-session skills declare a hold with reply blocked why=held', () => {
+// The session skill's half of this test left with the skill (helper-conductor D-12); a tick's hold is the drive's own record.
+test('blocked-why-held AC-6 the devkit skill declares a hold with reply blocked why=held', () => {
   const command = 'change-loop.mjs reply blocked --param id=<id> --param why=held --lang ${user_config.language}';
   const loop = section(skillText(), '## Loop', '## Owner gates');
   const line = loop.split('\n').find((l) => l.includes(command));
   assert.ok(line, 'the Loop of the devkit skill holds the command');
   assert.ok(line.includes('coordinator') && line.includes('end the turn'), line);
-  const item3 = section(sessionSkillMd(), '## Loop', '## Never').split('\n').find((l) => l.startsWith('3. '));
-  for (const part of [command, '`why=held`', 'apart from the `held` action kind']) assert.ok(item3.includes(part), `item 3 holds: ${part}`);
-  assert.ok(item3.includes('`held`: start') && item3.includes('roadmap-loop.mjs session-wait'), 'the held clause stays');
 });

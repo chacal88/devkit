@@ -791,7 +791,7 @@ export const putRun = (cwd, patch) => {
   mkdirSync(dirname(runFileOf(cwd)), { recursive: true });
   writeFileSync(runFileOf(cwd), JSON.stringify({
     version: 1, session: 'S1', places: 1, stopping: false, asking: null, inflight: {}, declared: {}, announced: {}, starting: [], held: false, holding: false,
-    changeSessions: false, startedSessions: {}, turn: null, ...patch,
+    ...patch,
   }));
 };
 // The event lines a command shows: the ones it printed itself, then the `lines` of its decision.

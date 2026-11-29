@@ -9,13 +9,12 @@
 // The conductor's verbs (helper-conductor D-5 to D-25): `tick --session <id>`, `tick-recorded`, `helper-next`, `helper-release`, `request`, `answer`, `owner-waits`, `owner-watch`, `answered`, `pushed`,
 // `record-delegated`, `siblings`, `train-end`, `precheck`, `skip`, `live-check` and `test-run`; see their functions below.
 //
-// Subcommands: `run` (the owner's arguments on standard input), `next [--after <id>=<key>]... [--turn typed|event] [--start-anyway]`, `status`, `draft`,
-// `reply <key>`, `wait --change <id> [--interval <s>]`, `hold [--interval <s>]`, `checkout --change <id> --machines <json>` (the worktree of a change placed on another machine, remote-worker D-8) and, for a change session a run started (roadmap-sessions-upfront D-6),
-// `session-next --change <id> [--after <key>]`, `session-wait --change <id> [--interval <s>] [--session <id>]` and `merge-base --change <id>`, and for the coordinating
-// session `push --change <id> --what grill|plan` and `check` (the periodic check, design D-5 and D-9); each takes `--lang <l>` and `--load-limit <p>`; `run`, `next`, `check` and `status`
-// also `--machines <json>` (the person's machines, design remote-worker D-4), `run` also `--session <id> [--fresh] [--after task=installed:<id>|task=exists:<id>|task=refused]`, `next` `[--check-id <job>] [--check-refused] [--check-deleted] [--check-gone]`. `run`, `next` and
-// `check` print `devkit-roadmap: [<roadmap> ][round <k> ]<places>` (or `stop`) and then the decision as JSON; exit 0, or 3 with `{ version, error, reply }`. A named roadmap's run is named by `run`'s words
-// (`[<name>] [round <k>] [<n>|stop]`) and by `--roadmap <name>` (`next`, `check`, `hold`) and `--round <k>` (`next`, `check`), multi-roadmaps D-4 to D-6. `status` writes nothing; `status --json` is what another machine's probe runs (remote-worker D-6).
+// Subcommands: `run` (the owner's arguments on standard input), `next [--after <id>=<key>]... [--start-anyway]` (the decision of a run that records no task), `status`, `draft`,
+// `reply <key>`, `wait --change <id> [--interval <s>]`, `hold [--interval <s>]`, `checkout --change <id> --machines <json>` (the worktree of a change placed on another machine, remote-worker D-8),
+// `merge-base --change <id>` and `push --change <id> --what grill|plan|open`; each takes `--lang <l>` and `--load-limit <p>`; `run`, `next` and `status`
+// also `--machines <json>` (the person's machines, design remote-worker D-4), `run` also `--session <id> [--fresh] [--after task=installed:<id>|task=exists:<id>|task=refused]`.
+// `run` and `next` print `devkit-roadmap: [<roadmap> ][round <k> ]<places>` (or `stop`) and then the decision as JSON; exit 0, or 3 with `{ version, error, reply }`. A named roadmap's run is named by `run`'s words
+// (`[<name>] [round <k>] [<n>|stop]`) and by `--roadmap <name>` (`next`, `hold`) and `--round <k>` (`next`), multi-roadmaps D-4 to D-6. `status` writes nothing; `status --json` is what another machine's probe runs (remote-worker D-6).
 //
 // The facts of one decision (`decideRoadmap`, `boardOf`):
 //   lang, places, stopping, holding, load, limit, hasRoadmap,
@@ -24,18 +23,9 @@
 //   inflight   - { <id>: { kind: 'agent' | 'wait', stage, agentType, at } } the stages and waits under way,
 //   declared   - { <id>: { state: 'blocked' | 'waiting-for-owner', why, params } } the ends the session declared,
 //   announced  - { <id>: <event key> }, starting - [ids], held, asking - the run's bookkeeping,
-//   after      - { <id>: <progress key> } the stages that just came back (their `actions` were read with that key), and the
-//                `session-start`, `session-found` and `session-refused` keys of a change session the host started, found running or refused,
-//                and the `session-model` and `session-model-refused` keys of a switch of its model done or refused,
-//   tickets, occupied, queued, waits, cron, check, waitsFor, unpushed - a run that opens every change at its start (ADR 0021): the start tickets, the places held, the
-//                changes waiting for one, the wait loops, whether the host offers a session cron, the periodic check ({ id } or { refused }), { <id>: the dependency a
-//                plan waits for } and { <id>: 'grill' | 'plan' } what is not on origin yet,
-//   changeSessions, startedSessions, coordinator, turn - a run with a session per change (ADR 0014): whether each change runs in a session
-//                of its own, { <id>: { at, model?, refused? } } the change sessions started with the model each runs on (stage-models D-6),
-//                the coordinating session's id and what started this turn (`typed` for a message the owner typed, else `event`),
-//   stageModels - { <id>: { stage, models, stages, root } } for each change session recorded with a model (and the one just reported started):
-//                the stage its change is at, the table of its stage models, its script's stage order and its checkout (`collectRoadmap`'s
-//                `models` option); `stepDownOf` turns it into the one switch a session may get, down only,
+//   after      - { <id>: <progress key> } the stages that just came back (their `actions` were read with that key),
+//   occupied, queued, waits - the places held, the changes waiting for one and the wait loops of the run's file,
+//   coordinator - the id of the session that typed the run,
 //   wheres     - { <id>: where it stopped } and phaseTotals - { <id>: phases of tasks.md } for the lines that name them,
 //   unfinished - [{ id, where }] every unfinished change, for the board's "outside the roadmap".
 
@@ -45,26 +35,24 @@ import { basename, dirname, join, relative } from 'node:path';
 import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { randomBytes } from 'node:crypto';
 import { runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied } from './run-file.mjs';
 import { taskIdOf, promptOf } from './tick-gate.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { waitForSlot, releaseSlots } from './test-slots.mjs';
 import { writeRequest, parseRequest, writeAnswer, readAnswer, RequestError } from './request-file.mjs';
-import { readLiveSetting, findRoot, readRoadmap, listRoadmaps, crossProblems, roundLabelOf, afterIdOf, isRoadmapName, isRoundLabel, changeFlow, changeSchemaAt, readFlow, roadmapRunOf, runOf, isChangeId, firstMessageOf, startedTaskOf, parseStageHeader, START_LINE, ENTRY_SKILL, namesEntrySkill, sessionTranscript, handOffsOf, typedSince, STAGE_OF } from './guard.mjs';
+import { readLiveSetting, findRoot, readRoadmap, listRoadmaps, crossProblems, roundLabelOf, afterIdOf, isRoadmapName, isRoundLabel, changeFlow, roadmapRunOf, isChangeId, sessionTranscript, handOffsOf, typedSince, STAGE_OF } from './guard.mjs';
 import { collectFlow, computeFlow, makeOpenspec, spendBlock } from './flow-check.mjs';
 import { locateChange, readPhases } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import {
-  render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, runFactsOf, PLAN_NOT_HELD, partOfStage, isPlanStage,
-  HOOKS_DIR, PACKS, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, withLockFile, HELD_TEXT,
-  loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, stopDecision, hasTasks, hasTriageSection, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction,
-  modelsOf, MODEL_STAGES, MODEL_VALUES, SESSION_RUN_STAGES, cheaper, strongest,
+  render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, runFactsOf, PLAN_NOT_HELD, partOfStage,
+  HOOKS_DIR, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, withLockFile, HELD_TEXT,
+  loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction,
 } from './change-loop.mjs';
 import { readiness, liveRuns, startRun, pauseRun, resumeRun, cancelRun, pendingRequests, CHANGE_LOOP } from './compozy-driver.mjs';
 
 // The run file's reader and the gate of an owner wait live in change-loop.mjs (change-state D-2); the callers of this module keep importing them from here.
-export { runFilePath, readRun, gateOf, ENTRY_SKILL };
+export { runFilePath, readRun, gateOf };
 
 // ---------------------------------------------------------------- the setting, the load and the word (D-6, D-3)
 
@@ -217,8 +205,7 @@ export function classifyLines(rounds, { archived, open, previous, declared, else
 const ARCHIVED_CLASSES = ['archived', 'archived-unticked'];
 
 // One entry per line that fills a place (class open or blocked): { id, state, ... } with the state `running` (N1), `agent`,
-// `session`, `wait` (N3 to N5), `owner` (N6, with `gate`), `blocked` (N2 and N7, with `why` and `params`), `archived` (N8) or, in a run with
-// a session per change, `own` (the change runs in a session of its own; its action only when it was read). A line open on another
+// `session`, `wait` (N3 to N5), `owner` (N6, with `gate`), `blocked` (N2 and N7, with `why` and `params`) or `archived` (N8). A line open on another
 // machine is `remote` (with its `machine` and, when that machine answered, its `where` and `waitsForPlace`): it fills no place of this run.
 function entriesOf(f) {
   const inflight = { ...(f.inflight ?? {}) };
@@ -239,9 +226,6 @@ function entriesOf(f) {
     if (line.cls !== 'open') continue;
     const action = f.actions?.[id] ?? null;
     const d = f.declared?.[id];
-    // A change in a session of its own (ADR 0014): recorded as started, or just reported started by this call.
-    const claimed = Boolean(f.tickets?.[id]?.claimedBy); // a session that claimed the run's ticket is the change's own
-    if (f.changeSessions && !d && (f.startedSessions?.[id] || isSessionStart(f.after?.[id]) || claimed)) { entries.push({ id, state: 'own', action, line }); continue; }
     if (inflight[id]) { entries.push({ id, state: 'running', inflight: inflight[id], action, line }); continue; }
     if (d) {
       if (d.state === 'waiting-for-owner') {
@@ -267,87 +251,7 @@ function entriesOf(f) {
 
 const waitKey = (action) => `${action.stage ?? 'delivery'}/${action.end.why}`;
 
-// The name of a change session (the start tool's `name`): the id lowercased, each run of characters outside [a-z0-9-] one `-`, cut to
-// 24 characters, the dashes at both ends removed; `change` when nothing is left (D-3).
-export function sessionName(id) {
-  const name = String(id).toLowerCase().replace(/[^a-z0-9-]+/g, '-').slice(0, 24).replace(/^-+|-+$/g, '');
-  return name === '' ? 'change' : name;
-}
-
-// The brief a change session starts with (the start tool's `background`, at least 80 characters): what it is, where it works, how it starts
-// with no message from the owner, where the owner's gates are asked, what it says first, how it keeps its title and how it ends the turn that
-// archives the change (design roadmap-sessions-upfront D-6).
-export function sessionBackground({ id, root, branch, coordinator, lang }) {
-  return `This session runs the devkit change \`${id}\` for a \`/devkit roadmap\` run. The owner typed that command in the session \`${coordinator ?? 'unknown'}\`, `
-    + 'which started this one: in the desktop app every change of a roadmap run has a session of its own (ADR 0014, ADR 0021). '
-    + 'Start at once, with no message from the owner: call the Skill tool with `devkit-openspec:devkit-session`; the devkit skill itself runs only from the owner\'s typed command. '
-    + `Work only in \`${root}\`, the change's worktree, on branch \`${branch}\`. `
-    + 'The grill, the plan approval and the retro answers are asked in the session that started this one. '
-    + `Before your first question to the owner, say in two or three plain sentences, in the owner's language (${normalizeLang(lang)}), who started this session, why and what it will do. `
-    + "Keep this session's title as the `sessionTitle` of each step, renaming it yourself as the skill says. "
-    + 'The report that ends each of your turns returns to the session that started this one: when the change is archived, '
-    + `end that turn with the line \`devkit roadmap: ${id} archived\`.`;
-}
-
-// The `session-start` action of an open change with no session of its own: the exact input of the host's start tool, and nothing else (D-3).
-function sessionStartOf(e, f, lang) {
-  const a = e.action;
-  if (!a?.root) throw new LoopUsageError(`the open change ${e.id} has no worktree to start a session in`);
-  const title = changeState(a, null, { lang, id: e.id }).title ?? sessionTitle('❓', e.id);
-  return {
-    change: e.id, kind: 'session-start', cwd: a.root, title, progressKey: 'session-start',
-    input: {
-      initiation: 'user_asked', context: 'fresh', title, name: sessionName(e.id), cwd: a.root, use_worktree: false,
-      prompt: `/devkit-openspec:devkit change ${e.id}`,
-      background: sessionBackground({ id: e.id, root: a.root, branch: a.branch, coordinator: f.coordinator, lang }),
-      ...(a.model ? { model: a.model } : {}), // the model of the stage the change is at (stage-models D-6)
-    },
-  };
-}
-
-// The `session-start` action of a change placed on another machine: the exact input of the start tool (on that machine's SSH connection, in the
-// worktree `checkout` makes there), and the command that makes the worktree first (remote-worker D-8).
-function remoteSessionStartOf(e, machine, f, lang) {
-  const cwd = `${machine.folder.replace(/\/+$/, '')}/.claude/worktrees/${e.id}`;
-  const title = sessionTitle('❓', e.id);
-  return {
-    change: e.id, kind: 'session-start', machine: machine.host, cwd, title, progressKey: 'session-start',
-    checkout: ['node', join(HOOKS_DIR, 'roadmap-loop.mjs'), 'checkout', '--change', e.id, '--machines', f.machinesText ?? '', '--lang', lang],
-    input: {
-      initiation: 'user_asked', context: 'fresh', title, name: sessionName(e.id), cwd, use_worktree: false,
-      prompt: `/devkit-openspec:devkit change ${e.id}`,
-      background: sessionBackground({ id: e.id, root: cwd, branch: e.id, coordinator: f.coordinator, lang }),
-      target: 'ssh', host: machine.host,
-    },
-  };
-}
 const requestOf = (line) => [line.text, line.notes].filter(Boolean).join('\n') || line.id;
-
-// The model a change session is switched to, or null for no switch (ADR 0023 decision 4 and the owner's floor of 2026-11-23, stage-models
-// D-6). The one place that says whether a session is switched and to what. `current` is the model the run recorded for the session,
-// `stage` the stage its change is at, `models` the table of the change, `stages` its script's stage order and `refused` the switch the
-// host refused. A session never steps below the strongest model among the stage it is at and the session-run stages still ahead
-// (the stage itself included; every stage of the script when `stage` is not one of them), and it only ever steps down.
-export function stepDownOf({ current, stage, models, stages, refused }) {
-  if (typeof stage !== 'string' || !MODEL_VALUES.includes(models?.[stage])) return null;
-  const at = stages.indexOf(stage);
-  const ahead = (at < 0 ? stages : stages.slice(at)).filter((s) => SESSION_RUN_STAGES.includes(s));
-  const floor = strongest([models[stage], ...ahead.map((s) => models[s])]);
-  return cheaper(floor, current) && refused !== floor ? floor : null;
-}
-
-// The model the start of a change session carries, from the stage its change is at: the table's model of that stage, when it is one.
-const startModelOf = (sm) => (MODEL_VALUES.includes(sm?.models?.[sm.stage]) ? sm.models[sm.stage] : undefined);
-
-// The periodic check of a run (D-9): about every thirty minutes, at minutes the host's other schedules rarely use, with a prompt that is no typed command.
-const CHECK_CRON = '13,43 * * * *';
-// A named roadmap and a round add `--roadmap` and `--round` to the call, so the check acts on the run it belongs to (multi-roadmaps D-6); a default whole run adds nothing.
-export function checkPrompt(lang, limit, machinesText = '', { roadmap = 'default', round = null } = {}) {
-  const machines = machinesText === '' ? '' : ` --machines ${shellWord(machinesText)}`; // the person's machines setting, as the typed calls pass it (remote-worker D-4)
-  const target = `${roadmap && roadmap !== 'default' ? ` --roadmap ${roadmap}` : ''}${round ? ` --round ${round}` : ''}`;
-  return `devkit-roadmap-check: the periodic check of this roadmap run, started by its schedule and not typed by the owner. Run \`node ${join(HOOKS_DIR, 'roadmap-loop.mjs')} check --lang ${normalizeLang(lang)} --load-limit ${limit}${target}${machines}\` `
-    + 'and carry out its actions as the devkit skill\'s "The periodic check" says; approve no plan, answer no retro, hand no stage and start no session.';
-}
 
 // The words' parameters of the line a roadmap blocks: the other roadmap of an id on two, the token of an `after:` that no roadmap answers.
 const problemParams = (line) => (line.problem.why === 'duplicate' ? { id: line.id, name: line.problem.params.other } : { id: line.id, after: line.problem.params.after });
@@ -358,11 +262,6 @@ export function decideRoadmap(f) {
   const lang = normalizeLang(f.lang);
   const say = (key, params) => render(lang, key, params);
   const { entries, inflight } = entriesOf(f);
-  const sessionMode = Boolean(f.changeSessions);
-  // A session starts only on a turn the owner typed, and not on the turn the host just refused one (D-6).
-  const refused = new Set(Object.entries(f.after ?? {}).filter(([, key]) => key === 'session-refused').map(([id]) => id));
-  const mayStart = f.turn === 'typed' && refused.size === 0;
-  const withhold = sessionMode && !mayStart;
   const stopping = Boolean(f.stopping);
   const places = f.places;
   const placed = entries.filter((e) => e.state !== 'archived' && e.state !== 'remote'); // a change open on another machine fills no place here
@@ -381,26 +280,17 @@ export function decideRoadmap(f) {
   let actions = [];
   if (!stopping) {
     for (const e of entries) {
-      if (sessionMode) { // a change's own session hands its stages, carries out its steps and waits on GitHub (D-3)
-        const machine = e.state === 'remote' ? machineOf(e.machine) : null;
-        if (machine) {
-          if (machine.answered && placedIds.has(e.id) && !f.startedSessions?.[e.id] && f.after?.[e.id] !== 'session-start') actions.push(remoteSessionStartOf(e, machine, f, lang));
-        } else if (e.state !== 'own' && e.state !== 'archived' && e.state !== 'remote' && !e.declared) actions.push(sessionStartOf(e, f, lang));
-      } else if (e.state === 'agent' || e.state === 'session') actions.push({ ...e.action, change: e.id });
+      if (e.state === 'agent' || e.state === 'session') actions.push({ ...e.action, change: e.id });
       else if (e.state === 'wait') actions.push({ ...e.action, change: e.id, kind: 'wait', progressKey: waitKey(e.action) });
     }
   }
   const ready = f.lines.filter((l) => l.cls === 'ready');
   const loaded = f.load >= f.limit && !f.startAnyway;
   const startable = !stopping && free > 0 && ready.length > 0;
-  // In a run with a session per change every pending line opens, whatever the number, the load and the dependencies; the load holds a place, not an opening (D-2).
-  const pending = sessionMode ? (stopping ? [] : f.lines.filter((l) => l.cls === 'ready' || l.cls === 'waiting')) : ready;
-  let holdNow = !sessionMode && startable && loaded;
-  let wanted = sessionMode ? pending : (startable && !loaded ? ready.slice(0, free) : []);
+  let holdNow = startable && loaded;
+  let wanted = startable && !loaded ? ready.slice(0, free) : [];
   // With the machines setting set a line goes to the machine with the fewest open changes, this one first on a tie; this machine is not a
-  // candidate while loaded, a listed one only when it answered and the host starts a session there; a start is held only when no machine is a
-  // candidate (remote-worker D-7). The machines setting is where the load picks the machine, so it also holds an opening of a run with a session
-  // per change when no machine can take it; the lines waiting for a dependency open with the ready ones (D-2).
+  // candidate while loaded; a start is held only when no machine is a candidate (remote-worker D-7).
   const placement = new Map();
   if (machinesOn) {
     const openOn = (name) => remote.filter((e) => e.machine === name).length;
@@ -410,41 +300,18 @@ export function decideRoadmap(f) {
     const candidates = loaded ? [] : [{ machine: f.thisMachine, remote: false, places: 'run' }];
     for (const m of f.machines) {
       counts.set(m.host, openOn(m.host) + elsewhereOf(m.host));
-      if (sessionMode && m.answered) candidates.push({ machine: m.host, remote: true, places: m.places });
     }
     holdNow = !stopping && ready.length > 0 && candidates.length === 0;
-    wanted = !stopping && candidates.length > 0 ? (sessionMode ? pending : ready) : [];
+    wanted = !stopping && candidates.length > 0 ? ready : [];
     for (const l of wanted) {
       const target = candidates.reduce((best, c) => (counts.get(c.machine) < counts.get(best.machine) ? c : best));
       counts.set(target.machine, counts.get(target.machine) + 1);
       placement.set(l.id, target);
     }
   }
-  // On a turn nobody typed every start and session start is taken out: a line says it starts at the owner's next message (D-6).
-  const withheld = withhold ? [...actions.map((a) => a.change), ...wanted.map((l) => l.id)] : [];
-  if (withhold) actions = [];
-  const starts = withhold ? [] : wanted;
+  const starts = wanted;
   for (const l of starts) actions.push({ change: l.id, kind: 'start', request: requestOf(l), progressKey: 'start', ...placement.get(l.id) });
   if (holdNow && !f.holding) actions.push({ change: ready[0].id, kind: 'hold', load: f.load, limit: f.limit, progressKey: 'hold' });
-
-  // The switch of a change session's model (stage-models D-6), after the withholding so that it is carried out on any turn: down only,
-  // never while stopping, never for a session reported started in this call or recorded with no model. A reported switch or refusal of it
-  // is what the run records; the target is the one the facts give now.
-  const sessionModels = [];
-  const modelsRefused = [];
-  if (sessionMode) {
-    for (const e of entries) {
-      const sm = f.stageModels?.[e.id];
-      const record = f.startedSessions?.[e.id];
-      if (e.state !== 'own' || !sm || !record?.model || isSessionStart(f.after?.[e.id])) continue;
-      const to = stepDownOf({ ...sm, current: record.model, refused: record.refused });
-      if (to === null) continue;
-      const key = f.after?.[e.id];
-      if (key === 'session-model') sessionModels.push({ id: e.id, model: to });
-      else if (key === 'session-model-refused') modelsRefused.push({ id: e.id, model: to });
-      else if (!stopping) actions.push({ change: e.id, kind: 'session-model', cwd: sm.root, model: to, progressKey: 'session-model' });
-    }
-  }
 
   // The starts handed and not yet open stay in `starting`; a change that is open now was started.
   const opened = new Set(entries.filter((e) => e.line.cls === 'open').map((e) => e.id));
@@ -452,12 +319,9 @@ export function decideRoadmap(f) {
   const starting = [...new Set([...(f.starting ?? []).filter((id) => ['ready', 'waiting'].includes(lineOf(id)?.cls)), ...starts.map((l) => l.id)])];
 
   // The owner's queue: the entries waiting at a gate in roadmap order; the head is the one being asked while it stays there.
-  // In a run with a session per change the grill, the plan approval and the retro answers are asked here; every other gate in the change's session (D-3).
-  const gateAt = (e) => (sessionMode && e.action ? roadmapGateOf(e.action) : null);
-  const queue = sessionMode ? entries.filter((e) => !e.declared && gateAt(e) !== null) : entries.filter((e) => e.state === 'owner' && !e.declared);
+  const queue = entries.filter((e) => e.state === 'owner' && !e.declared);
   const head = queue.find((e) => e.id === f.asking) ?? queue[0] ?? null;
-  const headGate = head ? (head.gate ?? gateAt(head)) : null;
-  const ask = head && !stopping ? { change: head.id, kind: headGate === 'grill' ? 'grill' : 'gate', ...(sessionMode ? { gate: headGate } : {}), action: head.action } : null;
+  const ask = head && !stopping ? { change: head.id, kind: head.gate === 'grill' ? 'grill' : 'gate', action: head.action } : null;
 
   // The events, one line each, in the order of the table; each only when the change's announced state differs.
   const announced = { ...(f.announced ?? {}) };
@@ -469,76 +333,31 @@ export function decideRoadmap(f) {
   };
   // A started or resumed line counts the open changes up to its own change, in the order the lines print: the changes already
   // open and announced count first.
-  // In a run with a session per change the started and resumed lines are one line per change session just started.
-  const begun = sessionMode ? [] : entries.filter((e) => startedNow.includes(e.id) && e.line.cls === 'open' && announced[e.id] !== 'started');
-  const resumes = sessionMode ? [] : entries.filter((e) => e.line.cls === 'open' && e.state !== 'archived' && announced[e.id] === undefined && !begun.includes(e));
-  const sessionsStarted = sessionMode ? entries.filter((e) => e.state === 'own' && isSessionStart(f.after?.[e.id])) : [];
-  const sessionsNew = sessionsStarted.filter((e) => announced[e.id] !== 'session');
-  let counted = open.length - begun.length - resumes.length - sessionsNew.length;
+  const begun = entries.filter((e) => startedNow.includes(e.id) && e.line.cls === 'open' && announced[e.id] !== 'started');
+  const resumes = entries.filter((e) => e.line.cls === 'open' && e.state !== 'archived' && announced[e.id] === undefined && !begun.includes(e));
+  let counted = open.length - begun.length - resumes.length;
   for (const e of begun) emit(e.id, 'started', 'roadmap-started', { id: e.id, open: ++counted, places });
   for (const e of resumes) emit(e.id, 'resumed', 'roadmap-resumed', { id: e.id, where: f.wheres?.[e.id] ?? '', open: ++counted, places });
-  for (const e of sessionsNew) emit(e.id, 'session', 'roadmap-session-opened', { id: e.id });
-  const remoteStarted = sessionMode ? remote.filter((e) => f.after?.[e.id] === 'session-start') : [];
-  for (const e of remoteStarted) emit(e.id, 'session', 'roadmap-session-started-on', { id: e.id, machine: e.machine });
   // The others go on only when another change is under way: one that runs, or has a stage, step, wait or start in this decision.
   const othersGoOn = (id) => entries.some((e) => e.id !== id && e.state === 'running')
     || actions.some((a) => a.change !== id && ['agent', 'session', 'wait', 'start'].includes(a.kind));
-  if (sessionMode) { // a change session at a roadmap gate: its question is asked here; the others go on when another session is not at one
-    const goesOn = (id) => entries.some((e) => e.id !== id && e.state === 'own' && gateAt(e) === null);
-    for (const e of entries) if (e.state === 'own' && gateAt(e) !== null) emit(e.id, `gate:${gateAt(e)}`, goesOn(e.id) ? 'roadmap-gate-others' : 'roadmap-gate', { id: e.id, gate: gateAt(e) });
-  } else {
-    for (const e of entries) if (e.state === 'owner') emit(e.id, `gate:${e.gate}`, othersGoOn(e.id) ? 'roadmap-gate-others' : 'roadmap-gate', { id: e.id, gate: e.gate });
-    for (const e of entries) if (e.state === 'blocked') emit(e.id, `blocked:${e.why}`, othersGoOn(e.id) ? 'roadmap-blocked-others' : 'roadmap-blocked', e.params);
-  }
+  for (const e of entries) if (e.state === 'owner') emit(e.id, `gate:${e.gate}`, othersGoOn(e.id) ? 'roadmap-gate-others' : 'roadmap-gate', { id: e.id, gate: e.gate });
+  for (const e of entries) if (e.state === 'blocked') emit(e.id, `blocked:${e.why}`, othersGoOn(e.id) ? 'roadmap-blocked-others' : 'roadmap-blocked', e.params);
   for (const l of f.lines) if (l.cls === 'unresolved') emit(l.id, `unresolved:${l.problem.why}`, `line.${l.problem.why}`, problemParams(l));
   for (const l of f.lines) {
     const archivedEntry = entries.some((e) => e.id === l.id && e.state === 'archived');
     if (archivedEntry || (ARCHIVED_CLASSES.includes(l.cls) && announced[l.id] !== undefined)) emit(l.id, 'archived', 'roadmap-archived', { id: l.id });
   }
   for (const l of f.lines) if (l.cls === 'previous') emit(l.id, 'skipped', 'roadmap-skipped', { id: l.id });
-  for (const id of withheld) { // a refused change keeps its line until it starts: a later turn nobody typed does not say another
-    const far = remote.find((e) => e.id === id);
-    if (refused.has(id) || announced[id] === 'waits-refused') emit(id, 'waits-refused', 'roadmap-waits-refused', { id });
-    else if (far) emit(id, 'waits-turn', 'roadmap-waits-turn-on', { id, machine: far.machine });
-    else emit(id, 'waits-turn', 'roadmap-waits-turn', { id });
-  }
   // A listed machine that does not answer is said once while it stays silent; the record goes when it answers (D-10).
   for (const m of f.machines ?? []) {
     if (m.answered) delete announced[`machine:${m.host}`];
     else emit(`machine:${m.host}`, 'silent', 'roadmap-machine-silent', { machine: m.host });
   }
-  // A freed place tells the first change waiting for one on each machine to go on, once per state of that machine's places (D-10). Only in
-  // a run with a session per change: the message goes to that change's session, and it starts no session, so no turn rule holds it back.
-  if (sessionMode && machinesOn && !stopping) {
-    const waitingOn = (name) => entries.filter((e) => (name === f.thisMachine
-      ? e.state === 'own' && e.action?.kind === 'end' && e.action.end?.why === 'no-place'
-      : e.state === 'remote' && e.machine === name && e.waitsForPlace));
-    for (const name of [f.thisMachine, ...f.machines.map((m) => m.host)]) {
-      const c = waitingOn(name)[0];
-      if (!c) continue;
-      const claimed = f.claims?.[c.id]?.places;
-      const total = claimed === 'run' ? places : claimed;
-      if (!Number.isInteger(total)) continue;
-      const held = Object.values(f.claims ?? {}).filter((x) => x.machine === name && x.placed === true).length;
-      if (total - held <= 0) { if (String(announced[c.id]).startsWith('woken:')) delete announced[c.id]; continue; }
-      if (announced[c.id] === `woken:${held}`) continue;
-      actions.push({ change: c.id, kind: 'wake', machine: name, message: `/devkit-openspec:devkit change ${c.id}`, progressKey: 'wake' });
-      emit(c.id, `woken:${held}`, 'roadmap-woken', { id: c.id, machine: name });
-    }
-  }
   if (holdNow && !f.held) lines.push(`▸ ${say('roadmap-held', { id: ready[0].id, load: f.load, limit: f.limit })}`);
-  // What the session reported about the periodic check and the sessions it archives: one line each, once per state (D-9).
-  if (f.check?.refused) emit('*check', 'refused', 'roadmap-check-refused', {}, '*check');
-  for (const [id, key] of Object.entries(f.after ?? {})) {
-    if (key === 'session-archived') { emit(id, 'archived', 'roadmap-check-session-archived', { id }, `~archived:${id}`); delete announced[`~later:${id}`]; }
-    if (key === 'session-archive-later') emit(id, 'later', 'roadmap-check-archive-later', { id }, `~later:${id}`);
-  }
-
   // The end of the run (D-7 E1 to E3): nothing in flight (while stopping a wait does not count), no action, no hold watched.
-  // A change in a session of its own counts as under way, except while stopping; a start waiting for the owner's next message is no end.
-  const flying = sessionMode ? 0 : Object.values(inflight).filter((e) => !(stopping && e.kind === 'wait')).length;
-  const underWay = sessionMode && !stopping ? entries.filter((e) => e.state === 'own' || (e.state === 'remote' && machineOf(e.machine))).length : 0;
-  const idle = flying === 0 && underWay === 0 && withheld.length === 0 && actions.length === 0 && !f.holding && !entries.some((e) => e.state === 'archived');
+  const flying = Object.values(inflight).filter((e) => !(stopping && e.kind === 'wait')).length;
+  const idle = flying === 0 && actions.length === 0 && !f.holding && !entries.some((e) => e.state === 'archived');
   let end = null;
   if (idle && stopping) {
     end = { why: 'stopped', reply: [say('roadmap-ended-stopped'), ...placed.map((e) => say('roadmap-stayed', { id: e.id, where: f.wheres?.[e.id] ?? '' }))].join('\n') };
@@ -557,29 +376,11 @@ export function decideRoadmap(f) {
     end = { why: 'stuck', reply: say('roadmap-ended-stuck', { list: needs.join('; ') }) };
   }
 
-  // Beside the actions of the changes: the push of a grill or a plan, the periodic check and the cleanup (D-5, D-9). The end is computed without them.
-  const kept = sessionMode ? f.lines.filter((l) => ARCHIVED_CLASSES.includes(l.cls) && f.tickets?.[l.id]) : [];
-  const extras = [];
-  if (!end && !stopping) {
-    for (const [id, what] of Object.entries(f.unpushed ?? {})) {
-      if (f.after?.[id] !== 'push') extras.push({ change: id, kind: 'push', what, command: ['node', join(HOOKS_DIR, 'roadmap-loop.mjs'), 'push', '--change', id, '--what', what, '--lang', lang], progressKey: 'push' });
-    }
-    if (f.cron && !f.check) extras.push({ change: null, kind: 'schedule-check', input: { cron: CHECK_CRON, prompt: checkPrompt(lang, f.limit, f.machinesText ?? '', { roadmap: f.roadmap, round: f.round }), recurring: true }, progressKey: 'schedule-check' });
-  }
-  if ((end || stopping) && f.check?.id) extras.push({ change: null, kind: 'delete-check', input: { id: f.check.id }, progressKey: 'delete-check' });
-  for (const l of kept) {
-    if (['session-archive-later', 'session-archived'].includes(f.after?.[l.id])) continue;
-    extras.push({ change: l.id, kind: 'archive-session', cwd: f.actions?.[l.id]?.root ?? null, title: sessionTitle('📦', l.id), input: { reason: `devkit roadmap: ${l.id} is archived` }, progressKey: 'session-archived' });
-  }
-  if (end && ['done', 'stuck'].includes(end.why) && (f.check?.id || kept.length > 0)) extras.push({ change: null, kind: 'stop-own-tasks', progressKey: 'stop-own-tasks' });
-
   return {
-    version: 1, places, open, stopping, lines, actions: [...actions, ...extras], ask, end, check: f.check?.id ?? null,
+    version: 1, places, open, stopping, lines, actions, ask, end,
     state: {
       asking: head?.id ?? null, announced, starting, held: holdNow, clearInflight: Object.keys(f.after ?? {}).filter((id) => f.inflight?.[id]),
       clearDeclared: f.lines.filter((l) => l.cls === 'elsewhere' && f.declared?.[l.id]).map((l) => l.id),
-      sessionsStarted: [...sessionsStarted, ...remoteStarted].map((e) => ({ id: e.id, model: f.after?.[e.id] === 'session-start' ? startModelOf(f.stageModels?.[e.id]) : undefined })),
-      sessionModels, modelsRefused, turn: mayStart ? 'typed' : 'event',
       openLines: f.lines.filter((l) => l.cls === 'open' || l.cls === 'elsewhere').map((l) => l.id), elsewhere: remote.map((e) => e.id),
       archivedLines: f.lines.filter((l) => ARCHIVED_CLASSES.includes(l.cls)).map((l) => l.id),
       placed: Object.fromEntries(handed.map((e) => [e.id, e.machine])),
@@ -626,15 +427,12 @@ function boardRows(f) {
   const free = f.places - placed.length;
   const ready = f.lines.filter((l) => l.cls === 'ready');
   // With machines set a ready line is held only when no machine can take it: this one is loaded and none of the others answers (remote-worker D-5, D-7).
-  // In a run with a session per change, every pending line opens and no start is held; a line left for the owner's next message says so (D-2, D-6, D-11).
-  const sessionMode = Boolean(f.changeSessions);
-  const noMachine = machinesOn && ready.length > 0 && f.load >= f.limit && !(f.changeSessions && f.machines.some((m) => m.answered));
-  const held = machinesOn ? noMachine : !sessionMode && free > 0 && ready.length > 0 && f.load >= f.limit;
+  const noMachine = machinesOn && ready.length > 0 && f.load >= f.limit;
+  const held = machinesOn ? noMachine : free > 0 && ready.length > 0 && f.load >= f.limit;
   const takes = new Set(ready.slice(0, Math.max(free, 0)).map((l) => l.id));
-  const waitsTurn = (id) => sessionMode && ['waits-turn', 'waits-refused'].includes(f.announced?.[id]);
   const readyKey = (id) => {
-    if (machinesOn) return noMachine ? 'queue.no-machine' : waitsTurn(id) ? 'queue.turn' : 'queue.ready';
-    return sessionMode ? (waitsTurn(id) ? 'queue.turn' : 'queue.ready') : !takes.has(id) ? 'queue.place' : held ? 'queue.load' : 'queue.ready';
+    if (machinesOn) return noMachine ? 'queue.no-machine' : 'queue.ready';
+    return !takes.has(id) ? 'queue.place' : held ? 'queue.load' : 'queue.ready';
   };
   const entryOf = (id) => placed.find((e) => e.id === id);
   // The row of an open change names its machine whenever another machine is listed or holds a change (D-5).
@@ -646,7 +444,7 @@ function boardRows(f) {
     if (far) rows.running.push({ id: l.id, text: tagged(far, remoteText(far, f, say)) });
     else if (e) { const [block, text] = stateRow(e, f, say, lang); rows[block].push({ id: l.id, text: tagged(e, text) }); }
     else if (l.cls === 'ready') rows.queue.push({ id: l.id, text: say(readyKey(l.id)) });
-    else if (l.cls === 'waiting') rows.queue.push({ id: l.id, text: waitsTurn(l.id) ? say('queue.turn') : say('queue.after', { after: l.waitsToken ?? l.waitsFor }) });
+    else if (l.cls === 'waiting') rows.queue.push({ id: l.id, text: say('queue.after', { after: l.waitsToken ?? l.waitsFor }) });
     else if (l.cls === 'unresolved') rows.blocked.push({ id: l.id, text: say(`line.${l.problem.why}`, problemParams(l)) });
     else if (l.cls === 'archived-unticked') rows.outside.push({ id: l.id, text: say('outside.unticked') });
     else if (l.cls === 'ticked') rows.outside.push({ id: l.id, text: say('outside.ticked') });
@@ -667,14 +465,8 @@ function boardRows(f) {
   const intro = [count, ...(f.claimsReadable === false ? [say('status-claims-unreadable')] : []), ...(held ? [say('status-held', { load: f.load, limit: f.limit })] : [])];
   // This machine first, then each listed one: the places its changes took (a claim whose branch holds the approved plan) and its open changes.
   const takenBy = (name) => Object.values(f.claims ?? {}).filter((c) => c.machine === name && c.placed === true).length;
-  // In a run with a session per change this machine's places are the run's own count (roadmap-sessions-upfront D-18): the changes in `occupied` (the ones on the
-  // run's ticket) and the placed claims of this machine whose ticket no session claimed, each change once.
-  const takenHere = () => {
-    if (!f.changeSessions) return takenBy(f.thisMachine);
-    const held = new Set(Object.keys(f.occupied ?? {}));
-    for (const [id, c] of Object.entries(f.claims ?? {})) if (c.machine === f.thisMachine && c.placed === true && !f.tickets?.[id]?.claimedBy) held.add(id);
-    return held.size;
-  };
+  // A conducted run counts its own places on this machine: the changes in its `occupied`; the claims on `origin` of changes it does not hold fill none (helper-conductor D-13).
+  const takenHere = () => (f.run?.task ? Object.keys(f.occupied ?? {}).length : takenBy(f.thisMachine));
   const openOn = (name) => remote.filter((e) => e.machine === name).length;
   const machineRows = machinesOn ? [
     { id: say('machine.this', { name: f.thisMachine }), text: say('machine.row', { taken: takenHere(), places: f.places, open: placed.length + openOn(f.thisMachine) }) },
@@ -700,7 +492,7 @@ function remoteText(e, f, say) {
 
 // The block and the words of a placed change's row, from its state (change-state D-6): the owner and blocked rows say the state's
 // reason, a wait on GitHub says what it waits for, and under way is the stage's title with its phase when the action names one and
-// tasks.md's phases are known (or the change has no session of its own yet).
+// tasks.md's phases are known.
 // The gates the message table has no phrase of their own for say the nearest one (as `change-loop.mjs` does for a line).
 const GATE_PHRASE_OF = { 'review-round': 'dispute', 'pr-decision': 'decision' };
 const BLOCK_OF_STATE = { 'waiting-for-owner': 'owner', blocked: 'blocked', running: 'running', 'waiting-on-github': 'running' };
@@ -713,7 +505,6 @@ function stateRow(e, f, say, lang) {
   if (block === 'owner' || block === 'blocked') return [block, s.reason.text];
   if (block === 'running' && Object.hasOwn(HELD_TEXT, s.reason?.code ?? '')) return ['queue', s.reason.text];
   if (s.state === 'waiting-on-github') return [block, say('running.github', { what: s.reason.code })];
-  if (s.reason?.code === 'ready' && facts.sessionMode) return [block, say('running.no-session')];
   if (s.reason?.code === 'ready' && facts.conducted) return [block, say('running.next-tick')];
   const title = s.stageTitle ?? '';
   const total = f.phaseTotals?.[e.id];
@@ -770,13 +561,6 @@ export function updateRun(file, change, { sleep } = {}) {
 
 // ---------------------------------------------------------------- the facts of a run (D-4, D-7)
 
-// The `--after` keys of a step the session carried out that is no stage: a change session the host started, found running or refused, a switch of its
-// model done or refused (ADR 0014, stage-models D-6), the push of a grill or a plan, and the archive of a change's session or its refusal (ADR 0021):
-// no stage came back.
-const SESSION_KEYS = ['session-start', 'session-found', 'session-model', 'session-model-refused', 'session-refused', 'push', 'session-archived', 'session-archive-later'];
-// A change session the host just started or found already running: the change runs in a session of its own either way.
-const isSessionStart = (key) => key === 'session-start' || key === 'session-found';
-
 // The title of `stage` in the language of the person, from the change's own script; the id when it cannot be read.
 export function stageTitleOf(found, stage, lang) {
   try {
@@ -785,38 +569,18 @@ export function stageTitleOf(found, stage, lang) {
   } catch { return stage; }
 }
 
-// What the switch of a change session's model reads of the change `found` (an item of `unfinished`): { stage, models, stages, root }, the
-// stage its change is at (`null` when the action names none), its table of stage models (lenient: a bad table is ignored whole), its
-// script's stage order (every stage of the table when the script cannot be read) and its checkout. Null when the action cannot be read.
-function stageModelsOf(start, found, { env, lang, openspec, gh }) {
-  try {
-    const action = nextAction(start, found.id, { env, lang, openspec, gh });
-    const dir = locateChange(found.root, found.id)?.dir ?? join(found.root, 'openspec', 'changes', found.id);
-    let stages = null;
-    try { stages = changeFlow(found.root, dir).flow?.stages.map((s) => s.id) ?? null; } catch { /* the table's own order answers */ }
-    return { stage: action.stage ?? null, models: modelsOf(found.root, dir, { strict: false }), stages: stages ?? [...MODEL_STAGES], root: action.root };
-  } catch (e) {
-    if (e instanceof LoopUsageError) return null;
-    throw e;
-  }
-}
-
 // The rounds a run reads: all of the roadmap's, or the one whose label is `round`; null when the roadmap does not exist.
 const roundsOfRun = (mine, round) => (mine === null ? null : round === null ? mine.rounds : mine.rounds.filter((r) => roundLabelOf(r.title) === round));
 
 // Every fact `decideRoadmap` and `boardOf` need, read from the roadmap, the checkouts, the run file and the load. `after` is
 // { <id>: <progress key> }; `wheres` is `new` (the open changes never announced), `open` (every open change) or `board` (the
-// unfinished changes that are not on the roadmap); `readFlying` also reads the action of a change in flight (the board shows it); `readOwn` (the default) reads
-// the action of every open change in a session of its own too, the Stop hook leaving that to the decisions that follow (D-3), unless machines are listed
-// (the ones waiting for a place are told, remote-worker D-10).
+// unfinished changes that are not on the roadmap); `readFlying` also reads the action of a change in flight (the board shows it).
 // `retry` (`run` and `next` only: a lock and the board pass none) reads the session's stage hand-offs once for every change when the
-// coordinating session hands the stages, so a failed one is handed again a model up (stage-models D-5). `models` (`run` and `next` only)
-// reads, for each change session recorded with a model and the one just reported started, the stage its change is at, its table and its
-// script's stage order, so that `decideRoadmap` can switch the session down (`stageModels`, stage-models D-6).
+// coordinating session hands the stages, so a failed one is handed again a model up (stage-models D-5).
 // `fetchBase` is a `baseFetches()` record: given, each change's action fetches the base before it judges (once per record); `status` and the locks leave it out.
 export function collectRoadmap(cwd, {
-  env = process.env, lang = 'pt-BR', load = 0, limit = DEFAULT_LIMIT, openspec, gh, after = {}, wheres = 'new', readFlying = false, readOwn = true, turn,
-  machines = [], machinesText = '', probe = true, ssh, claimsGh, retry = false, models = false, fetchBase = false, roadmap = 'default', round = null,
+  env = process.env, lang = 'pt-BR', load = 0, limit = DEFAULT_LIMIT, openspec, gh, after = {}, wheres = 'new', readFlying = false,
+  machines = [], machinesText = '', probe = true, ssh, claimsGh, retry = false, fetchBase = false, roadmap = 'default', round = null,
 } = {}) {
   const l = normalizeLang(lang);
   const start = findRoot(cwd);
@@ -836,14 +600,10 @@ export function collectRoadmap(cwd, {
     if (flying?.kind === 'agent') return render(l, 'where.finishing', { stage: stageTitleOf(u, flying.stage, l) });
     try { return whereOf(u, u.id, { lang: l, env, openspec, gh }); } catch (e) { if (e instanceof LoopUsageError) return ''; throw e; }
   };
-  // The turn is the one the caller names, else the one the last decision recorded; a turn never recorded is one nobody typed.
   const common = {
     lang: l, places: run.places, stopping: run.stopping, holding: watchAlive(run.holding), load, limit, run,
-    changeSessions: run.changeSessions, startedSessions: run.startedSessions, coordinator: run.session, turn: turn ?? run.turn ?? 'event',
-    tickets: run.tickets, occupied: run.occupied, queued: run.queued, waits: run.waits, cron: run.cron, check: run.check,
+    coordinator: run.session, occupied: run.occupied, queued: run.queued, waits: run.waits,
   };
-  // A change in a session of its own: recorded as started, just reported started, or whose session claimed the run's ticket (D-1, D-3).
-  const ownOf = (id) => Boolean(run.changeSessions && (run.startedSessions[id] || isSessionStart(after[id]) || run.tickets[id]?.claimedBy));
   if (rounds === null) return { ...common, hasRoadmap: false, lines: [], unfinished: list.map((u) => ({ id: u.id, where: whereFor(u) })) };
 
   const archived = archivedOnDefault(start, { env, gh });
@@ -867,28 +627,16 @@ export function collectRoadmap(cwd, {
   // First every open line, to read each one's action (a change in flight or declared is not read: N1 and N2 come first), then
   // the classes again with the changes on the previous script known.
   const actions = {};
-  const stageModels = {};
   const previous = new Set();
   let handOffs;
-  if (retry && !run.changeSessions) {
+  if (retry) {
     const path = sessionTranscript(env);
     handOffs = path ? handOffsOf(path, typedSince(path)) : undefined;
   }
   for (const line of classifyLines(rounds, { archived, open, previous, declared: run.declared, elsewhere, unresolved })) {
     if (line.cls !== 'open' || run.declared[line.id]) continue;
-    if (run.changeSessions) {
-      // The action of a change in a session of its own is read for its gates (D-3) and, for the Stop hook, left unread unless machines are listed (the ones
-      // waiting for a place are told, remote-worker D-10); every other open change is read. The stage and the models of a change session recorded with a
-      // model are read for the switch of its model (stage-models D-6).
-      if (ownOf(line.id) && !readFlying) {
-        if (models && (run.startedSessions[line.id]?.model || after[line.id] === 'session-start')) {
-          const read = stageModelsOf(start, byId.get(line.id), { env, lang: l, openspec, gh });
-          if (read) stageModels[line.id] = read;
-        }
-        if (!readOwn && machines.length === 0) continue;
-      }
-    } else if (run.inflight[line.id] && !(line.id in after) && !readFlying) continue;
-    const progress = SESSION_KEYS.includes(after[line.id]) ? null : (after[line.id] ?? null); // the session keys are no progress key of a stage
+    if (run.inflight[line.id] && !(line.id in after) && !readFlying) continue;
+    const progress = after[line.id] ?? null;
     const action = unplacedAction(start, line.id) ?? nextAction(start, line.id, { env, lang: l, after: progress, openspec, gh, ...(handOffs ? { handOffs } : {}), fetchBase });
     if (isPrevious(action)) previous.add(line.id); else actions[line.id] = action;
   }
@@ -906,23 +654,10 @@ export function collectRoadmap(cwd, {
       } catch { /* a tasks.md that cannot be read shows no phase */ }
     }
   }
-  // What each change session waits for before its plan (D-11) and what of its grill or plan is not on origin yet (D-5).
-  const waitsFor = {};
-  const unpushed = {};
-  if (run.changeSessions) {
-    for (const l of lines) {
-      if (l.cls !== 'open') continue;
-      const dep = l.after.find((d) => !archived.has(afterIdOf(d)));
-      if (dep && isPlanStage(start, l.id, actions[l.id])) waitsFor[l.id] = afterIdOf(dep);
-      const what = ownOf(l.id) && !(l.id in run.declared) ? unpushedOf(byId.get(l.id)?.root, l.id) : null;
-      if (what) unpushed[l.id] = what;
-    }
-  }
   return {
-    ...common, hasRoadmap: true, roadmap, round, ...(Object.keys(otherOpen).length ? { otherOpen } : {}), lines, actions, ...(models ? { stageModels } : {}), machines: asked, thisMachine: thisMachine(), machinesText, placed: run.placed, claims: Object.fromEntries(read.claims), claimsReadable: !read.origin || read.readable,
+    ...common, hasRoadmap: true, roadmap, round, ...(Object.keys(otherOpen).length ? { otherOpen } : {}), lines, actions, machines: asked, thisMachine: thisMachine(), machinesText, placed: run.placed, claims: Object.fromEntries(read.claims), claimsReadable: !read.origin || read.readable,
     inflight: run.inflight, declared: run.declared, announced: run.announced, starting: run.starting,
     held: run.held, asking: run.asking, after, wheres: wheresMap, phaseTotals, unfinished: list.map((u) => ({ id: u.id, where: wheresMap[u.id] ?? '' })),
-    waitsFor, unpushed,
   };
 }
 
@@ -950,14 +685,7 @@ export function readyText(action) {
   if (action.kind === 'agent') return `the change ${c} has the stage ${action.stage} ready (${action.agent})`;
   if (action.kind === 'session') return `the change ${c} has the stage ${action.stage ?? action.step} ready (${action.step})`;
   if (action.kind === 'wait') return `the change ${c} waits on GitHub: start its wait`;
-  if (action.kind === 'session-start') return `the change ${c} has no session of its own yet: start it`;
-  if (action.kind === 'push') return `the ${action.what} of the change ${c} is not on its branch on origin: push it`;
-  if (action.kind === 'schedule-check') return 'the periodic check of the run is not scheduled: create it';
-  if (action.kind === 'delete-check') return 'the periodic check of the run is still scheduled: delete it';
-  if (action.kind === 'archive-session') return `the session of the archived change ${c} is still open: archive it`;
-  if (action.kind === 'stop-own-tasks') return 'the run is over: stop the background tasks this session started for it';
   if (action.kind === 'start') return `the change ${c} is ready to start: open it`;
-  if (action.kind === 'wake') return `the change ${c} waits for a place that is free now: tell it to go on`;
   return `the start of ${c} is held by the load: watch it with hold`;
 }
 
@@ -1025,21 +753,6 @@ export const isPreviousScript = (start, id, env) => {
 
 const refusal = (why, change, reason) => ({ decision: 'refuse', why, change, reason });
 
-// Whether `type` (a role, with no prefix or the prefix of the pack that ships its agent) is a helper of the `requirements` stage of the
-// flow `change` follows (its pin); false with no change or a role it does not name.
-function isRequirementsHelper(start, change, type) {
-  if (!change || typeof type !== 'string') return false;
-  const colon = type.indexOf(':');
-  const role = colon === -1 ? type : type.slice(colon + 1);
-  if (colon !== -1 && PACKS[role] !== type.slice(0, colon)) return false;
-  const found = locate(start, change);
-  const own = locateChange(found.root, change)?.dir;
-  // A change with no folder has no pin: it is no change of a flow, so the installed flow of the project's script answers (the flow an open would record), and the
-  // caller can still say the change is not open (design D-17).
-  const flow = own ? changeFlow(found.root, own).flow : readFlow(found.root, changeSchemaAt(found.root, join(found.root, 'openspec', 'changes', change)));
-  return (flow?.stages.find((x) => x.id === 'requirements')?.helpers ?? []).includes(role);
-}
-
 // The hand-offs of a conducted run (D-11): the typed session hands nothing; a tick's session hands only a role of its claimed change's script, or the read-only
 // researcher of the check before an opening, with the brief naming that change; with no live claim it hands nothing.
 const RESEARCHER = 'codebase-researcher';
@@ -1073,14 +786,6 @@ export function roadmapAgentDecision(input, { env = process.env, run, gh = OFFLI
     change = typeof prompt === 'string' ? (BRIEF_OF.exec(prompt)?.[1] ?? null) : null;
     if (readRun(file).task) return conductedAgent(input, current.command === 'roadmap tick', readRun(file), change, file); // a conducted run (D-11)
     const notOpen = (open) => refusal('not-open', change, `in a /devkit roadmap run a hand-off names a change open on the roadmap: ${change} is not one; the open changes are: ${open.join(', ') || 'none'}`); // RH2
-    if (readRun(file).changeSessions) { // RH6: every change has a session of its own, which hands its stages
-      // The one exception: a helper of the change's requirements stage (the grill's triage), for a change open on the roadmap; it marks nothing under way.
-      if (!isRequirementsHelper(start, change, input.tool_input?.subagent_type)) {
-        return refusal('own-sessions', change, 'in this /devkit roadmap run each change runs in a session of its own: its stages are handed in that session, not here');
-      }
-      const open = openOnRoadmap(start, env, gh, { roadmap, round });
-      return !open.includes(change) || isPreviousScript(start, change, env) ? notOpen(open) : allow('grill-helper', change);
-    }
     if (!change) return refusal('no-brief', null, 'in a /devkit roadmap run every hand-off starts with the brief the loop gave, which names its change'); // RH1
     const open = openOnRoadmap(start, env, gh, { roadmap, round });
     if (!open.includes(change) || isPreviousScript(start, change, env)) return notOpen(open); // RH2
@@ -1126,18 +831,8 @@ export function roadmapSubagentStopDecision(input, { env = process.env, run } = 
 
 // ---------------------------------------------------------------- the change session's loop and its places (roadmap-sessions-upfront D-6 to D-8)
 
-// The owner's gates a change session leaves to the coordinating session: the grill, the plan approval and the retro answers.
-export const ROADMAP_GATES = ['grill', 'approval', 'retro'];
 // The parts of a script whose stages load the machine: a change holds a place while its stage is in one of them (D-7).
 const LOAD_PARTS = ['build', 'after'];
-
-// The roadmap gate an action waits at, or null (any action that is not one of them, a wait the table does not know included).
-export function roadmapGateOf(action) {
-  try {
-    const gate = gateOf(action);
-    return ROADMAP_GATES.includes(gate) ? gate : null;
-  } catch { return null; }
-}
 
 const entriesCount = (record) => Object.keys(record).length;
 const timeOf = (at) => Date.parse(at) || 0;
@@ -1172,7 +867,7 @@ export function sessionDecide(f) {
   const given = (action) => ({ action, ...records });
   // The held action carries the state changeState derives for the change after this decision (D-11): its title and icon are the state's.
   const held = (why, extra, key, params) => {
-    const heldRun = { changeSessions: true, startedSessions: { [f.id]: { at: f.now } }, occupied: records.occupied, queued: records.queued, waitsFor: { [f.id]: f.waitsFor ?? null } };
+    const heldRun = { task: { id: 'held', cron: null, at: f.now }, holds: { [f.id]: { kind: why, at: f.now, recheckAt: null, params: extra } } }; // the hold the drive records (S13)
     const state = changeState(a, runFactsOf(heldRun, f.id, { onRoadmap: true }), { lang, id: f.id });
     const icon = Object.hasOwn(HELD_TEXT, state.reason?.code ?? '') ? state.stateIcon : state.stageIcon;
     return given({
@@ -1180,8 +875,6 @@ export function sessionDecide(f) {
       stage: a.stage ?? null, stageTitle: a.stageTitle ?? null, icon, sessionTitle: state.title, state, reply: say(key, params), progressKey: `held/${why}`,
     });
   };
-  const gate = roadmapGateOf(a);
-  if (gate && !f.conducted) return held('owner', { gate }, 'session-held-owner', { gate }); // a conducted run ends at the gate instead: its owner line (helper-conductor D-7)
   const stage = (a.kind === 'agent' || a.kind === 'session') && f.part === 'plan' && !PLAN_NOT_HELD.includes(a.stage);
   if (stage && f.waitsFor) return held('after', { after: f.waitsFor }, 'session-held-after', { after: f.waitsFor });
   if (stage && f.notInHead && !f.hasProposal) {
@@ -1234,84 +927,12 @@ function sessionFacts(start, id, action, { env, openspec, gh }) {
   return facts;
 }
 
-// The next action of change `id` for its own session (D-6): the change loop's action, then the places and the holds of `sessionDecide`. A change that is
-// not in a run with a session per change, or whose ticket no session claimed, gets the change loop's action unchanged. With `write` the places are
-// recorded (decided again on the run file as read under its lock); without it nothing is written. With `budget` (only `session-next`) the token
-// budget is read as `next` reads it; the poll of `session-wait` and the stop lock never count it (change-budget D-4).
-export function sessionNext(cwd, id, { env = process.env, lang = 'pt-BR', after = null, load = 0, limit = DEFAULT_LIMIT, openspec, gh, write = false, budget = false, lockSleep, now = new Date().toISOString() } = {}) {
-  const l = normalizeLang(lang);
-  const action = nextAction(cwd, id, { env, lang: l, after, openspec, gh, budget });
-  const start = findRoot(cwd);
-  if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
-  const file = runFileOfChange(start, id);
-  const run = readRun(file);
-  if (!run.changeSessions || !run.tickets[id]?.claimedBy) return action;
-  const facts = sessionFacts(start, id, action, { env, openspec, gh });
-  const decide = (state) => sessionDecide({ id, action, ...facts, places: state.places, occupied: state.occupied, queued: state.queued, anyway: state.anyway, load, limit, now, lang: l });
-  const places = (r) => JSON.stringify([r.occupied, r.queued, r.anyway]);
-  const first = decide(run);
-  if (!write || places(first) === places(run)) return first.action;
-  let result = first;
-  updateRun(file, (current) => {
-    result = decide(current);
-    Object.assign(current, { occupied: result.occupied, queued: result.queued, anyway: result.anyway });
-    return current;
-  }, { sleep: lockSleep });
-  return result.action;
-}
-
-// `guard.mjs stop` for a change run when no roadmap run was found (D-6): a change session that claimed its ticket may stop while its decision is to wait
-// (`held`); every other session, and any error, is judged by the change loop's own lock. Read-only: a stop decision claims no place.
-export function changeSessionStopDecision(input, { env = process.env, events, gh, openspec, load = () => readLoad() } = {}) {
-  try {
-    const run = runOf(input, events);
-    const session = input?.session_id;
-    const start = run && typeof session === 'string' && session !== '' ? findRoot(input.cwd ?? process.cwd()) : null;
-    if (start && readRun(runFileOfChange(start, run.change)).tickets[run.change]?.claimedBy === session) {
-      const lang = normalizeLang(env.CLAUDE_PLUGIN_OPTION_LANGUAGE);
-      const action = sessionNext(input.cwd ?? process.cwd(), run.change, { env, lang, load: load(), limit: limitOf(env.CLAUDE_PLUGIN_OPTION_LOAD_LIMIT), openspec, gh, write: false });
-      if (action.kind === 'held') return allow('held', run.change);
-    }
-  } catch { /* the change loop's lock judges what this one cannot read */ }
-  return stopDecision(input, { env, events });
-}
-
-// ---------------------------------------------------------------- the push of a grill and a plan (roadmap-sessions-upfront D-5)
+// ---------------------------------------------------------------- the files a push commits (roadmap-sessions-upfront D-5)
 
 // The files of a change's plan, as written in its folder: the grill's, the proposal, the design, the tasks, the review, the approval and the specs.
 export const PLAN_FILES = ['requirements.md', 'proposal.md', 'design.md', 'tasks.md', 'readiness.md', 'approval.md', 'specs'];
 
 const gitIn = (root, args, env) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] });
-const gitOk = (root, args) => { try { gitIn(root, args, process.env); return true; } catch { return false; } };
-
-// Pure git, no network: every path has no change in the tree, and `origin`'s ref of the branch holds the last commit that touched it. With no `origin`, committed is pushed.
-export function filesPushed(root, branch, paths) {
-  if (paths.some((path) => tryGit(root, ['status', '--porcelain', '--', path]) !== '')) return false;
-  if (!tryGit(root, ['remote']).split('\n').includes('origin')) return true;
-  const ref = `refs/remotes/origin/${branch}`;
-  if (!gitOk(root, ['rev-parse', '--verify', '--quiet', ref])) return false;
-  return paths.every((path) => {
-    const last = tryGit(root, ['log', '-1', '--format=%H', '--', path]);
-    return last === '' || gitOk(root, ['merge-base', '--is-ancestor', last, ref]);
-  });
-}
-
-const readOr = (file) => { try { return readFileSync(file, 'utf8'); } catch { return ''; } };
-
-// What of change `id` is not on origin yet in its checkout `root`: `plan` once its approval passed, else `grill` once its requirements did; null when both are
-// pushed, the branch is the default branch (nothing the run pushes goes there) or the checkout has none. `approval.md` on origin is the record of the plan push
-// (D-5): only the coordinating session writes it and the push carries it with the plan files, so a later edit of a plan file (the implementer's tick of
-// `tasks.md`) asks no second push, and an approval written again, which origin does not hold, asks one.
-function unpushedOf(root, id) {
-  const dir = root ? locateChange(root, id)?.dir : null;
-  const branch = dir ? tryGit(root, ['symbolic-ref', '--short', '-q', 'HEAD']) : '';
-  if (!dir || !branch || branch === defaultBase(root)) return null;
-  const inRoot = (file) => relative(root, join(dir, file));
-  const passed = (file) => parseStageHeader(readOr(join(dir, file)))?.result === 'passed';
-  if (passed('approval.md') && !filesPushed(root, branch, [inRoot('approval.md')])) return 'plan';
-  if (passed('requirements.md') && !filesPushed(root, branch, [inRoot('requirements.md')])) return 'grill';
-  return null;
-}
 
 // ---------------------------------------------------------------- the wait loops of a run (roadmap-sessions-upfront D-9)
 
@@ -1332,8 +953,8 @@ export function staleWaits(waits, { open, archived }) {
   return stale;
 }
 
-// The command line of a wait loop the skills start (`roadmap-loop.mjs wait` or `session-wait`), as `ps` prints it.
-const WAIT_COMMAND = /roadmap-loop\.mjs\s+(?:session-)?wait(?:\s|$)/;
+// The command line of a wait loop the skills start (`roadmap-loop.mjs wait`), as `ps` prints it.
+const WAIT_COMMAND = /roadmap-loop\.mjs\s+wait(?:\s|$)/;
 
 // True when `pid` is a process whose command line is a wait loop of the run (D-9 step 1): after a reboot or a long run the system may hand a recorded number
 // to an unrelated process, which must never be signalled. Any error of `ps` (no such process, no `ps` on the system) gives false.
@@ -1344,9 +965,6 @@ export function isWaitProcess(pid) {
   } catch { return false; }
 }
 
-// A recorded wait whose process lives and is still a wait loop (`watchAlive` keeps the load watch's own reading).
-export const waitAlive = (w) => watchAlive(w) && isWaitProcess(w.pid);
-
 // Stops the processes of `entries` that are still wait loops with SIGTERM (never this one); a process that is none is spared, one already gone counts as
 // stopped. Returns how many were signalled. A caller drops from its record every entry it passed, signalled or spared.
 export function killWaits(entries) {
@@ -1356,15 +974,6 @@ export function killWaits(entries) {
     try { process.kill(w.pid, 'SIGTERM'); stopped += 1; } catch { /* already gone */ }
   }
   return stopped;
-}
-
-// A change no longer open holds no place (D-7): in a run with a session per change, deletes the `occupied` and `queued` entries of every id that is not in
-// `openIds`. Its session is gone, so it never reaches the branch of `sessionDecide` that releases the place. `anyway` is not pruned: it gives no place by itself
-// and a claim uses it up. A run without a session per change keeps its records as they are. Changes `run` in place.
-export function pruneRecords(run, openIds) {
-  if (!run.changeSessions) return;
-  const open = new Set(openIds);
-  for (const key of ['occupied', 'queued']) for (const id of Object.keys(run[key])) if (!open.has(id)) delete run[key][id];
 }
 
 const sameWait = (a, b) => a.pid === b.pid && a.kind === b.kind && a.at === b.at;
@@ -1378,80 +987,12 @@ function withoutWaits(waits, gone) {
   return out;
 }
 
-// ---------------------------------------------------------------- the entry of a started change session (roadmap-sessions-upfront D-1)
-
-// The one-use ticket of a session start: 16 lowercase hexadecimal characters.
-export const mintTicket = () => randomBytes(8).toString('hex');
-
-// The `session-start` action with its task in two lines: the command, then the run's `devkit-start:` line. `typedOf` still reads the first line.
-export function withTicket(action, ticket) {
-  return { ...action, input: { ...action.input, prompt: `${action.input.prompt}\ndevkit-start: ${action.change} ${ticket}` } };
-}
-
-// The first non-blank line of the task of a started session. The skill it runs first, `ENTRY_SKILL`, lives in guard.mjs beside the test of a call's input.
-const TASK_OF = /^\s*\/(?:[\w-]+:)?devkit[ \t]+change[ \t]+([A-Za-z0-9][\w.-]*)[ \t]*\r?$/;
-const TYPING = (id) => `the owner can run this change by typing /devkit change ${id} in this session`;
-
-// What a ticket in the run file says about the call of a session: the label, first match wins.
-function ticketLabel(run, id, ticket, session) {
-  const entry = run.tickets[id];
-  if (!entry || entry.ticket !== ticket) return 'ticket-unknown';
-  if (entry.claimedBy === null) return 'claimed';
-  return entry.claimedBy === session ? 'same-session' : 'ticket-claimed';
-}
-
-const ENTRY_REFUSALS = {
-  'not-started': 'devkit-session runs only in a session a /devkit roadmap run started: the first message of this session is not that form with a /devkit change task',
-  'no-ticket': (id) => `the first message of this session carries no devkit-start line for ${id}`,
-  'ticket-unknown': 'the run does not record the ticket of this session\'s start',
-  'ticket-claimed': 'another session already claimed the ticket of this change',
-  unreadable: 'the entry could not be checked: the transcript or the run file could not be read',
-};
-
-// `guard.mjs skill` (design D-1): the decision on a call of the Skill tool, { decision, why, change, reason }. A call that names no
-// `devkit-session` in any string field of its input is let through (`not-entry`). The entry runs only when the session's first message is
-// the host's started form whose task is `/devkit change <id>` and a `devkit-start: <id> <ticket>` line, and the run file records that ticket
-// for the change, unclaimed or claimed by this very session; the first session claims it, under the run file's lock. Any other call is refused,
-// and so is any error (`unreadable`): the owner's typed `/devkit change <id>` still runs the change.
-export function entryDecision(input, { env = process.env } = {}) {
-  let id = null;
-  const refuse = (why, detail) => {
-    const said = typeof detail === 'function' ? detail(id) : detail;
-    return { decision: 'refuse', why, change: id, reason: `${said}; ${TYPING(id ?? '<id>')}` };
-  };
-  try {
-    if (!namesEntrySkill(input?.tool_input)) return allow('not-entry');
-    const first = firstMessageOf(input);
-    const task = first === null ? null : startedTaskOf(first);
-    const command = task?.find((line) => line.trim() !== '');
-    id = command === undefined ? null : (TASK_OF.exec(command)?.[1] ?? null);
-    if (id === null) return refuse('not-started', ENTRY_REFUSALS['not-started']);
-    const start = task.map((line) => START_LINE.exec(line)).find((m) => m?.[1] === id);
-    if (!start) return refuse('no-ticket', ENTRY_REFUSALS['no-ticket']);
-    const session = input.session_id;
-    if (typeof session !== 'string' || session === '') throw new LoopUsageError('the call names no session');
-    const root = findRoot(input.cwd ?? process.cwd());
-    const { file } = strictRunFile(input.cwd ?? process.cwd(), root === null ? null : runFileOfChange(root, id));
-    let label = ticketLabel(readRun(file), id, start[2], session);
-    if (label === 'claimed') {
-      updateRun(file, (run) => { // again under the lock: two sessions can ask at once, and only the first claims
-        label = ticketLabel(run, id, start[2], session);
-        if (label === 'claimed') run.tickets[id].claimedBy = session;
-        return run;
-      });
-    }
-    if (label === 'claimed' || label === 'same-session') return allow(label, id);
-    return refuse(label, ENTRY_REFUSALS[label]);
-  } catch { return refuse('unreadable', ENTRY_REFUSALS.unreadable); }
-}
-
 // ---------------------------------------------------------------- the command line
 
-const USAGE = 'usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency <c>] [--after task=installed:<id>|task=exists:<id>|task=refused] (the owner\'s arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] '
+const USAGE = 'usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency <c>] [--after task=installed:<id>|task=exists:<id>|task=refused] (the owner\'s arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--start-anyway] [--roadmap <name>] [--round <k>] '
   + '| status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] '
-  + '| hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] '
-  + '| session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> '
-  + '| push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] '
+  + '| hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | merge-base --change <id> --lang <l> '
+  + '| push --change <id> --what grill|plan|open --lang <l> '
   + '| tick --session <id> [--lang <l>] [--load-limit <p>] | tick-recorded --change <id> --gate <g> | owner-wait --change <id> --gate <g> --question <q>... | helper-next --change <id> --session <id> [--after <progress key>] | helper-release --change <id> '
   + '| request --change <id> --gate <g> --file <draft> | answer --change <id> --request <n> --by owner|delegated [--line <k>] --words <text> | owner-waits [--session <id>] | owner-watch --session <id> [--interval <seconds>] '
   + '| answered --change <id>|@train|@run --gate <g> [--roadmap <name>] | pushed --change <id>|@train|@run --gate <g> [--roadmap <name>] | record-delegated --change <id> --gate <g> | siblings --change <id> [--order <text>] '
@@ -1501,13 +1042,13 @@ const rootOf = (cwd) => {
 // What `run` and `next` print: the run line, then the decision as JSON.
 // A named roadmap and a round are named on the line, before the word: `devkit-roadmap: alpha round 2 3` (multi-roadmaps D-5).
 const decisionText = (d) => `devkit-roadmap: ${d.roadmap && d.roadmap !== 'default' ? `${d.roadmap} ` : ''}${d.round ? `round ${d.round} ` : ''}${d.stopping ? 'stop' : d.places}\n`;
-const decisionJson = (d) => json({ version: 1, places: d.places, open: d.open, stopping: d.stopping, lines: d.lines, actions: d.actions, ask: d.ask, end: d.end, check: d.check ?? null });
+const decisionJson = (d) => json({ version: 1, places: d.places, open: d.open, stopping: d.stopping, lines: d.lines, actions: d.actions, ask: d.ask, end: d.end });
 
 // The wait loops this decision no longer leaves running (D-9): at the end of a run (done or stuck) every one; at a stop the stale ones; otherwise, in a run with a
 // session per change, those of an archived change, which would keep the app from archiving its session. Their entries leave the record.
 function tidyWaits(run, decision, facts) {
   const why = decision.end?.why;
-  if (!facts.changeSessions && why !== 'done' && why !== 'stuck' && why !== 'stopped') return;
+  if (why !== 'done' && why !== 'stuck' && why !== 'stopped') return;
   const stale = staleWaits(run.waits, { open: decision.state.openLines, archived: decision.state.archivedLines });
   const every = Object.entries(run.waits).flatMap(([id, list]) => list.map((w) => ({ id, ...w })));
   const doomed = why === 'done' || why === 'stuck' ? every : why === 'stopped' ? stale : stale.filter((w) => decision.state.archivedLines.includes(w.id));
@@ -1520,42 +1061,22 @@ function tidyWaits(run, decision, facts) {
 // announced, the starts handed, the hold and the stages that came back.
 function decide(start, facts, ctx) {
   const decision = decideRoadmap(facts);
-  const tickets = {};
   updateRun(runFilePath(start, facts.roadmap), (run) => {
     run.asking = decision.state.asking;
     run.announced = decision.state.announced;
     run.starting = decision.state.starting;
     run.held = decision.state.held;
-    run.turn = decision.state.turn;
     for (const id of decision.state.clearInflight) delete run.inflight[id];
     for (const id of decision.state.clearDeclared) delete run.declared[id]; // a line open on another machine is no cannot-open end (remote-worker D-5)
-    // The change sessions reported started are recorded; a change whose line is neither open nor archived leaves the record (D-3, D-9).
-    for (const { id, model } of decision.state.sessionsStarted) run.startedSessions[id] = { at: new Date().toISOString(), ...(model ? { model } : {}) };
-    // A switch of a session's model reported done is its new model; one reported refused is remembered, so it is not returned again (stage-models D-6).
-    for (const { id, model } of decision.state.sessionModels) if (run.startedSessions[id]) { run.startedSessions[id].model = model; delete run.startedSessions[id].refused; }
-    for (const { id, model } of decision.state.modelsRefused) if (run.startedSessions[id]) run.startedSessions[id].refused = model;
     // The changes opened for another machine are recorded; both records leave with the line, unless the claims could not be read (then
     // no line reads as open elsewhere, and nothing is forgotten).
     for (const [id, machine] of Object.entries(decision.state.placed)) run.placed[id] = { machine, at: new Date().toISOString() };
     const forgotten = (id) => facts.claimsReadable === false && id in run.placed;
-    const stays = new Set([...decision.state.openLines, ...decision.state.archivedLines]);
-    for (const key of ['startedSessions', 'tickets']) for (const id of Object.keys(run[key])) if (!stays.has(id) && !forgotten(id)) delete run[key][id];
     for (const id of Object.keys(run.placed)) if (!decision.state.openLines.includes(id) && !forgotten(id)) delete run.placed[id];
-    pruneRecords(run, decision.state.openLines); // a change that left the roadmap, was ticked, archived or moved to the previous script holds no place (D-7)
-    // The session of an archived change was archived: its entries leave the record (D-9).
-    for (const [id, key] of Object.entries(facts.after ?? {})) if (key === 'session-archived') { delete run.startedSessions[id]; delete run.tickets[id]; }
     tidyWaits(run, decision, facts);
-    // Each session start gets a fresh ticket recorded before it is printed; an unclaimed ticket of the same change is replaced, a claimed one never (D-1).
-    // A change opened on another machine gets none: that machine's hook cannot read this run file, so its session starts with the typed form (remote-worker D-8).
-    for (const a of decision.actions) {
-      if (a.kind !== 'session-start' || a.machine) continue;
-      const held = run.tickets[a.change];
-      if (held?.claimedBy == null) run.tickets[a.change] = { ticket: mintTicket(), at: new Date().toISOString(), claimedBy: null };
-      tickets[a.change] = run.tickets[a.change].ticket;
-    }
     return run;
   }, { sleep: ctx.lockSleep });
-  return { ...decision, roadmap: facts.roadmap, round: facts.round, actions: decision.actions.map((a) => (a.kind === 'session-start' && tickets[a.change] ? withTicket(a, tickets[a.change]) : a)) };
+  return { ...decision, roadmap: facts.roadmap, round: facts.round };
 }
 
 // The machines setting of a command, or the reply that refuses it (nothing is read or written then, D-4).
@@ -1568,7 +1089,7 @@ const settingsOf = (ctx, opts) => ({ lang: normalizeLang(opts.value['--lang']), 
 
 function hasRoadmapFile(start, roadmap = 'default') { return readRoadmap(start, roadmap) !== null; }
 
-// The run a `next`, `check` or `hold` call acts on (multi-roadmaps D-6): `--roadmap <name>` (absent: default) and, for the two that take it, `--round <k>`. A roadmap
+// The run a `next` or `hold` call acts on (multi-roadmaps D-6): `--roadmap <name>` (absent: default) and, for the two that take it, `--round <k>`. A roadmap
 // that does not exist or a label no round has is a usage error; so is a call without `--roadmap` from a session whose run line names a named roadmap, so a forgotten
 // flag never turns the session's run into the default one.
 function targetOf(opts, ctx, start, { rounds = true } = {}) {
@@ -1673,11 +1194,11 @@ function runCmd(args, ctx) {
     }
     const same = run.session === session && !opts.flag['--fresh'];
     if (same) placesBefore = run.places; // U4
-    else { // U5: the change sessions, their tickets, places, queue and waits, the conductor's records and the changes placed on other machines outlive the session that started them; the session cron and the anyway do not
+    else { // U5: the places, queue and waits, the conductor's records and the changes placed on other machines outlive the session that started them; the anyway does not
       const kept = opts.flag['--fresh'] ? {} : Object.fromEntries(OUTLIVES.map((key) => [key, run[key]]));
       Object.assign(run, emptyRun(), { session }, kept);
     }
-    Object.assign(run, { changeSessions: false, cron: false, places: word.places, stopping: false, held: false, declared: {}, ended: null, queue });
+    Object.assign(run, { places: word.places, stopping: false, held: false, declared: {}, ended: null, queue });
     run.capacity = { suites: 1, gates: gatesOf(opts.value['--test-gates']), concurrency: concurrencyOf(opts.value['--test-concurrency']), at: now }; // every typed run writes the caps again (D-25)
     delete run.ownerWaits['@run'];
     if (report) run.task = { id: report.id, cron: TICK_CRON, at: now };
@@ -1686,7 +1207,7 @@ function runCmd(args, ctx) {
   }, { sleep: ctx.lockSleep });
   const say = (key, params) => render(lang, key, params);
   const actions = word.kind === 'stop' || runFiles(start).some((r) => readRun(r.file).task) ? [] : [installTaskAction(start)];
-  const decision = { roadmap, round, places: word.places, stopping: word.kind === 'stop', open, lines: [], actions, ask: null, end: null, check: null };
+  const decision = { roadmap, round, places: word.places, stopping: word.kind === 'stop', open, lines: [], actions, ask: null, end: null };
   let preface = '';
   if (word.kind === 'stop') {
     if (end) decision.end = { ...end, reply: [say('roadmap-ended-stopped'), ...(end.task ? [say('roadmap-task-left', { task: end.task })] : [])].join('\n') };
@@ -1699,7 +1220,7 @@ function runCmd(args, ctx) {
 function legacyStop(ctx, { opts, start, lang, listed, roadmap, round }) {
   const { limit, load } = settingsOf(ctx, opts);
   updateRun(runFilePath(start, roadmap), (run) => { run.stopping = true; return run; }, { sleep: ctx.lockSleep }); // U3: nothing is reset
-  const facts = collectRoadmap(ctx.cwd, { env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, wheres: 'open', turn: 'typed', machines: listed.machines, machinesText: listed.text, ssh: ctx.ssh, retry: true, fetchBase: baseFetches(), models: true, roadmap, round }); // `run` is a message the owner typed
+  const facts = collectRoadmap(ctx.cwd, { env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, wheres: 'open', machines: listed.machines, machinesText: listed.text, ssh: ctx.ssh, retry: true, fetchBase: baseFetches(), roadmap, round }); // `run` is a message the owner typed
   const decision = decide(start, facts, ctx);
   const say = (key, params) => render(lang, key, params);
   const stayed = decision.entries.filter((e) => e.state !== 'archived').map((e) => say('roadmap-stayed', { id: e.id, where: facts.wheres[e.id] ?? '' }));
@@ -1987,7 +1508,7 @@ function openingOf(start, id, file, { env, load, limit, gh, run }) {
   return { action: { ...base, kind: 'start', request: requestOf(line), progressKey: 'start' } };
 }
 
-// `helper-next --change <id> --session <tick session> [--after <key>]` (D-7): `session-next`'s reading of the change loop for a claimed change, on the run
+// `helper-next --change <id> --session <tick session> [--after <key>]` (D-7): the change loop's reading for a claimed change, on the run
 // file of its change, with every end recorded as a hold or an owner line and the claim released. Every call renews the claim's heartbeat and prunes `occupied`
 // to the open ids before the place rule runs.
 export function helperNext(cwd, id, { env = process.env, lang = 'pt-BR', after = null, load = 0, limit = DEFAULT_LIMIT, openspec, gh, lockSleep, now = new Date().toISOString() } = {}) {
@@ -2017,7 +1538,7 @@ export function helperNext(cwd, id, { env = process.env, lang = 'pt-BR', after =
       printed = opening.hold ? helperEnd(run, id, opening.hold, { now, standing }) : action;
       return run;
     }
-    const r = sessionDecide({ id, action, ...facts, places: run.places, occupied: run.occupied, queued: run.queued, anyway: run.anyway, load, limit, now, lang: l, conducted: true });
+    const r = sessionDecide({ id, action, ...facts, places: run.places, occupied: run.occupied, queued: run.queued, anyway: run.anyway, load, limit, now, lang: l });
     Object.assign(run, { occupied: r.occupied, queued: r.queued, anyway: r.anyway });
     printed = withCaps(helperEnd(run, id, mergeGate(r.action, id, run, { start, lang: l }), { now, standing }), id, run);
     return run;
@@ -2434,33 +1955,22 @@ async function testRunCmd(args, ctx) {
   }
 }
 
-// What the session reports about the periodic check and the owner's start anyway, written before the facts are read (D-7, D-9): `--check-id` the job
-// created, `--check-refused` the host's refusal, `--check-deleted` the job deleted (also one already gone), `--check-gone` the job the host's list lacks
-// (a recorded refusal stays); `--start-anyway`, in a run with a session per change, records the changes the load holds now. Returns the run as written.
-function recordFlags(start, opts, ctx, roadmap = 'default') {
-  const file = runFilePath(start, roadmap);
-  const id = opts.value['--check-id'];
-  const flag = opts.flag;
-  if (id === undefined && !flag['--check-refused'] && !flag['--check-deleted'] && !flag['--check-gone'] && !flag['--start-anyway']) return readRun(file);
-  if (id === '') throw new LoopUsageError('--check-id needs the job id');
-  return updateRun(file, (run) => {
-    const at = new Date().toISOString();
-    if (id !== undefined) run.check = { id, at };
-    if (flag['--check-refused']) run.check = { refused: true, at };
-    if (flag['--check-deleted'] || (flag['--check-gone'] && run.check?.id)) run.check = null;
-    if (flag['--start-anyway'] && run.changeSessions) run.anyway = Object.entries(run.queued).filter(([, q]) => q.why === 'load').map(([other]) => other);
+// `--start-anyway` (the owner's own message): in a conducted run, records the changes the load holds now, a `load` hold or a `load` queue entry, which the tick reads as
+// ready whatever the load (D-6 rule 5); a change held later is held again, and a run that records no task keeps no permission.
+function recordStartAnyway(start, roadmap, ctx) {
+  updateRun(runFilePath(start, roadmap), (run) => {
+    if (!run.task) return run;
+    const byLoad = [...Object.entries(run.holds).filter(([, hold]) => hold.kind === 'load'), ...Object.entries(run.queued).filter(([, entry]) => entry.why === 'load')];
+    run.anyway = [...new Set(byLoad.map(([id]) => id))];
     return run;
   }, { sleep: ctx.lockSleep });
 }
 
 function nextCmd(args, ctx) {
-  const opts = parseOpts(args, { values: ['--lang', '--load-limit', '--turn', '--check-id', '--machines', '--roadmap', '--round'], multi: ['--after'], flags: ['--start-anyway', '--check-refused', '--check-deleted', '--check-gone'] });
+  const opts = parseOpts(args, { values: ['--lang', '--load-limit', '--machines', '--roadmap', '--round'], multi: ['--after'], flags: ['--start-anyway'] });
   if (opts.positional.length) throw new LoopUsageError(USAGE);
   const listed = machinesOf(opts, normalizeLang(opts.value['--lang']));
   if (listed.reply) return listed.reply;
-  // The turn the session names: one the owner typed or not; no word is a turn nobody typed (D-6).
-  const turn = opts.value['--turn'] ?? 'event';
-  if (turn !== 'typed' && turn !== 'event') throw new LoopUsageError(`--turn takes typed or event: got ${turn}`);
   const after = {};
   for (const pair of opts.many['--after'] ?? []) {
     const eq = pair.indexOf('=');
@@ -2471,9 +1981,9 @@ function nextCmd(args, ctx) {
   const start = rootOf(ctx.cwd);
   const { roadmap, round } = targetOf(opts, ctx, start);
   if (!hasRoadmapFile(start, roadmap)) return plain(render(lang, 'roadmap-none'));
-  const run = recordFlags(start, opts, ctx, roadmap);
-  const stopping = run.stopping;
-  const facts = collectRoadmap(ctx.cwd, { env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, after, wheres: stopping ? 'open' : 'new', turn, machines: listed.machines, machinesText: listed.text, ssh: ctx.ssh, retry: true, models: true, fetchBase: baseFetches(), roadmap, round });
+  if (opts.flag['--start-anyway']) recordStartAnyway(start, roadmap, ctx);
+  const stopping = readRun(runFilePath(start, roadmap)).stopping;
+  const facts = collectRoadmap(ctx.cwd, { env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, after, wheres: stopping ? 'open' : 'new', machines: listed.machines, machinesText: listed.text, ssh: ctx.ssh, retry: true, fetchBase: baseFetches(), roadmap, round });
   facts.startAnyway = Boolean(opts.flag['--start-anyway']);
   const decision = decide(start, facts, ctx);
   return { code: 0, stdout: `${decisionText(decision)}${decisionJson(decision)}`, stderr: '' };
@@ -2762,16 +2272,6 @@ async function holdCmd(args, ctx) {
   }
 }
 
-// `session-next` (D-6): what `change-loop.mjs next` prints, for a change in a session of its own: `devkit-run: <id>`, the end line of an end, the JSON action.
-function sessionNextCmd(args, ctx) {
-  const opts = parseOpts(args, { values: ['--change', '--lang', '--load-limit', '--after'] });
-  if (!opts.value['--change'] || opts.positional.length) throw new LoopUsageError(USAGE);
-  const id = changeIdOf('--change', opts.value['--change']);
-  const { lang, limit, load } = settingsOf(ctx, opts);
-  const action = sessionNext(ctx.cwd, id, { env: ctx.env, lang, after: opts.value['--after'] ?? null, load, limit, openspec: ctx.openspec, gh: ctx.gh, write: true, budget: true, lockSleep: ctx.lockSleep });
-  return { code: exitCodeOf(action), stdout: loopOutput(id, action), stderr: '' };
-}
-
 // `merge-base` (D-6, D-8): merges origin's default branch into the change's branch, in its checkout. A conflict is undone and ends exit 3 with the reason.
 function mergeBaseCmd(args, ctx) {
   const opts = parseOpts(args, { values: ['--change', '--lang'] });
@@ -2791,26 +2291,6 @@ function mergeBaseCmd(args, ctx) {
     return { code: 3, stdout: json({ version: 1, error, why: 'base-conflict', reply }), stderr: `roadmap-loop: ${error}\n` };
   }
   return { code: 0, stdout: json({ version: 1, merged: base }), stderr: '' };
-}
-
-// `session-wait` (D-6): the wait of a held change session. Ends when its decision changes and prints it as `session-next` does; recorded in `waits` while it
-// lasts, cleared at its end, also on error.
-async function sessionWaitCmd(args, ctx) {
-  const opts = parseOpts(args, { values: ['--change', '--lang', '--load-limit', '--interval', '--session'] });
-  if (!opts.value['--change'] || opts.positional.length) throw new LoopUsageError(USAGE);
-  const id = changeIdOf('--change', opts.value['--change']);
-  const interval = intervalOf(opts.value['--interval']);
-  const { lang, limit } = settingsOf(ctx, opts);
-  const file = runFileOfChange(rootOf(ctx.cwd), id);
-  const entry = { pid: process.pid, kind: 'session', at: new Date().toISOString(), session: opts.value['--session'] ?? null };
-  updateRun(file, (run) => { run.waits[id] = [...(run.waits[id] ?? []), entry]; return run; }, { sleep: ctx.lockSleep });
-  try {
-    const poll = async () => sessionNext(ctx.cwd, id, { env: ctx.env, lang, load: ctx.load(), limit, openspec: ctx.openspec, gh: ctx.gh, write: true, lockSleep: ctx.lockSleep });
-    const action = await waitLoop({ poll, sleep: ctx.sleep ?? realSleep, interval, id, lang, waiting: (a) => a.kind === 'held', failWhy: 'unreadable' });
-    return { code: exitCodeOf(action), stdout: loopOutput(id, action), stderr: '' };
-  } finally {
-    updateRun(file, (run) => { run.waits = withoutWaits(run.waits, [{ id, ...entry }]); return run; }, { sleep: ctx.lockSleep });
-  }
 }
 
 // `push` (D-5): commits the grill's or the plan's files on the change's branch and pushes the branch to origin. A git failure is a refusal with its reply, exit 3.
@@ -2842,54 +2322,6 @@ function pushCmd(args, ctx) {
   return { code: 0, stdout: json({ version: 1, change: id, what, pushed }), stderr: '' };
 }
 
-// `check` (D-9): what the periodic check does at each firing. It stops the wait loops no change needs, hands a freed place to the first change queued for one,
-// decides as `next` does on a turn nobody typed (so it starts no session) and adds the triage of the grills not being asked. It writes no approval and no retro
-// answer and hands no stage; what it prints is empty when nothing changed.
-function checkCmd(args, ctx) {
-  const opts = parseOpts(args, { values: ['--lang', '--load-limit', '--machines', '--roadmap', '--round'], flags: ['--check-gone'] });
-  if (opts.positional.length) throw new LoopUsageError(USAGE);
-  const { lang, limit, load } = settingsOf(ctx, opts);
-  const listed = machinesOf(opts, lang);
-  if (listed.reply) return listed.reply;
-  const start = rootOf(ctx.cwd);
-  const { roadmap, round } = targetOf(opts, ctx, start);
-  if (!hasRoadmapFile(start, roadmap)) return plain(render(lang, 'roadmap-none'));
-  const file = runFilePath(start, roadmap);
-  const run = recordFlags(start, opts, ctx, roadmap);
-  const facts = collectRoadmap(ctx.cwd, { env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, wheres: run.stopping ? 'open' : 'new', turn: 'event', machines: listed.machines, machinesText: listed.text, ssh: ctx.ssh, roadmap, round });
-  const say = (key, params) => `▸ ${render(lang, key, params)}`;
-  const openIds = facts.lines.filter((l) => l.cls === 'open').map((l) => l.id);
-  const archivedIds = facts.lines.filter((l) => ARCHIVED_CLASSES.includes(l.cls)).map((l) => l.id);
-  let stopped = 0;
-  const given = [];
-  updateRun(file, (current) => {
-    pruneRecords(current, openIds); // before a place is handed: the place of a change no longer open is free already (D-7)
-    // The waits whose process is gone or is no wait loop, then the stale ones, leave the record; a place freed goes to the first change that queued for it (D-9 steps 1 and 2).
-    const alive = Object.fromEntries(Object.entries(current.waits).map(([id, list]) => [id, list.filter((w) => waitAlive(w))]).filter(([, list]) => list.length));
-    const stale = staleWaits(alive, { open: openIds, archived: archivedIds });
-    stopped = killWaits(stale);
-    current.waits = withoutWaits(alive, stale);
-    if (current.changeSessions) {
-      const waiting = Object.entries(current.queued).filter(([id]) => openIds.includes(id)).sort((a, b) => timeOf(a[1].at) - timeOf(b[1].at)).map(([id]) => id);
-      const now = new Date().toISOString();
-      for (const id of waiting) {
-        const r = placeDecision({ id, places: current.places, occupied: current.occupied, queued: current.queued, load, limit, anyway: current.anyway, now });
-        Object.assign(current, { occupied: r.occupied, queued: r.queued, anyway: r.anyway });
-        if (r.claimed && !(current.waits[id]?.length)) given.push(id);
-      }
-    }
-    return current;
-  }, { sleep: ctx.lockSleep });
-  const decision = decide(start, facts, ctx);
-  const asked = decision.ask?.change;
-  const triage = facts.hasRoadmap === false ? [] : Object.entries(facts.actions)
-    .filter(([id, action]) => action?.kind === 'grill' && action.helpers?.includes('requirements-triage') && id !== asked && !hasTriageSection(readOr(join(locateChange(action.root, id)?.dir ?? action.root, 'requirements.md'))))
-    .map(([id, action]) => ({ change: id, kind: 'triage', root: action.root, progressKey: 'triage' }));
-  const own = [...(stopped > 0 ? [say('roadmap-check-stopped-waits', { n: stopped })] : []), ...given.map((id) => say('roadmap-check-idle', { id }))];
-  const shown = { ...decision, lines: [...own, ...decision.lines], actions: [...decision.actions, ...triage] };
-  return { code: 0, stdout: `${decisionText(shown)}${decisionJson(shown)}`, stderr: '' };
-}
-
 // The usage-error form of every subcommand: exit 3 with `{ version: 1, error, reply }`, nothing run.
 function failure(argv, e) {
   const message = e instanceof Error ? e.message : String(e);
@@ -2914,10 +2346,8 @@ export function main(argv, opts = {}) {
     if (sub === 'compozy-start') return compozyStartCmd(rest, ctx);
     if (sub === 'compozy-tick') return compozyTickCmd(rest, ctx);
     if (sub === 'compozy-state') return compozyStateCmd(rest, ctx);
-    if (sub === 'session-next') return sessionNextCmd(rest, ctx);
     if (sub === 'merge-base') return mergeBaseCmd(rest, ctx);
     if (sub === 'push') return pushCmd(rest, ctx);
-    if (sub === 'check') return checkCmd(rest, ctx);
     if (sub === 'tick') return tickCmd(rest, ctx);
     if (sub === 'precheck') return precheckCmd(rest, ctx);
     if (sub === 'skip') return skipCmd(rest, ctx);
@@ -2939,8 +2369,8 @@ export function main(argv, opts = {}) {
   }
 }
 
-// `main`, and `wait`, `hold` and `session-wait` too: the one entry point of the command line.
-const WAITING = { wait: waitCmd, hold: holdCmd, 'session-wait': sessionWaitCmd, 'owner-watch': ownerWatchCmd, 'test-run': testRunCmd, 'live-check': liveCheckCmd };
+// `main`, and `wait`, `hold` and the others that wait too: the one entry point of the command line.
+const WAITING = { wait: waitCmd, hold: holdCmd, 'owner-watch': ownerWatchCmd, 'test-run': testRunCmd, 'live-check': liveCheckCmd };
 export async function runCommand(argv, opts = {}) {
   const [sub, ...rest] = argv;
   if (!Object.hasOwn(WAITING, sub)) return main(argv, opts);

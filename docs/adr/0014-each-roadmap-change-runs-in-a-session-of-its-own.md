@@ -5,6 +5,7 @@
 - Amended by ADR 0020 (0020-a-change-can-run-on-another-machine.md)
 - Amended by ADR 0021 (0021-a-roadmap-run-opens-every-change-at-its-start.md)
 - Amended by ADR 0023 (0023-the-model-is-chosen-by-stage.md)
+- Amended by ADR [helper-conductor] (helper-conductor.md)
 - Date: 2026-11-21
 - Change: roadmap-coordinator-followups
 - Supersedes: ADR 0013 (0013-the-roadmap-coordinator-is-the-owners-session.md), decision 1 where

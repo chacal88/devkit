@@ -35,12 +35,6 @@
         ]
       },
       {
-        "matcher": "Skill",
-        "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.mjs\" skill", "timeout": 10 }
-        ]
-      },
-      {
         "matcher": "AskUserQuestion",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.mjs\" ask", "timeout": 10 }

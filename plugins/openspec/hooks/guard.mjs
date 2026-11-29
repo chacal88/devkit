@@ -9,7 +9,6 @@
 //   node guard.mjs stop          Stop: in a `/devkit change` run, the session does not end its turn while a stage is ready
 //   node guard.mjs subagent-stop SubagentStop: a stage agent does not stop before its stage file is delivered
 //   node guard.mjs agent         PreToolUse on Agent: in a run, work goes only to the roles of the change's script
-//   node guard.mjs skill         PreToolUse on Skill: devkit-session runs only on the ticket a roadmap run wrote for its change
 //   node guard.mjs ask           PreToolUse on AskUserQuestion: a roadmap tick's session never asks the owner
 //
 // It only vetoes (exit 2 + reason on stderr). The flow lives in the OpenSpec
@@ -1417,16 +1416,13 @@ function commandOfLine(line) {
 }
 
 // The lines after the `Task:` line of a message in the started form (`STARTED_BY_SESSION` first line, after the host's leading notes), else null: the one
-// reader of that form (roadmap-sessions-upfront D-1). A session's task may be followed by lines of its own, such as the run's `devkit-start:` line.
+// reader of that form (roadmap-sessions-upfront D-1). A session's task may be followed by lines of its own.
 export function startedTaskOf(content) {
   const lines = withoutLeadingNotes(String(content).split('\n'));
   if (lines === null || lines[0]?.trim() !== STARTED_BY_SESSION) return null;
   const task = lines.findIndex((line) => line.trim() === 'Task:');
   return task < 0 ? null : lines.slice(task + 1);
 }
-
-// The line a roadmap run writes below the task of a change session it starts: the change id and the run's ticket for it.
-export const START_LINE = /^devkit-start: ([A-Za-z0-9][\w.-]*) ([0-9a-f]{16})[ \t]*\r?$/;
 
 // The string `message.content` of the first `user` line of the transcript that is neither `isMeta` nor a sidechain; null when that line's
 // content is no string, when there is no such line or no transcript path. A transcript that cannot be read throws (the entry fails closed).
@@ -1684,30 +1680,6 @@ function logDecision(mode, input, d) {
   } catch { /* a log that cannot be written never blocks anything */ }
 }
 
-// The entry skill of a change session a roadmap run started (roadmap-sessions-upfront D-1), and whether the input of a Skill call names it: some string value
-// of `tool_input` is that name or ends in `:devkit-session`. The host's field name for the skill is not documented, so any string field counts.
-export const ENTRY_SKILL = 'devkit-session';
-export function namesEntrySkill(toolInput) {
-  return Object.values(toolInput ?? {}).some((v) => typeof v === 'string' && (v === ENTRY_SKILL || v.endsWith(`:${ENTRY_SKILL}`)));
-}
-
-// `skill`: PreToolUse on the Skill tool. The entry skill of a change session a roadmap run started runs only on the run's ticket
-// (`entryDecision` of roadmap-loop.mjs); every other skill is let through. The raw input is tested first, with no import, so a roadmap-loop.mjs that cannot
-// load never refuses another skill (review round 1, code-quality F2); a call of the entry skill fails closed on any error, the import included: the owner's
-// typed `/devkit change` still runs the change. It does not depend on the project's opt-in.
-async function skillEntry(input) {
-  let d;
-  if (!namesEntrySkill(input?.tool_input)) d = { decision: 'allow', why: 'not-entry' };
-  else {
-    try {
-      const loop = await import('./roadmap-loop.mjs');
-      d = loop.entryDecision(input, { env: process.env });
-    } catch { d = { decision: 'refuse', why: 'unreadable', reason: 'the entry could not be checked; the owner can run this change by typing /devkit change <id> in this session' }; }
-  }
-  logDecision('skill', input, d);
-  if (d.decision === 'refuse') block(d.reason);
-}
-
 // `stop`, `subagent-stop` and `agent`: the decision is roadmap-loop.mjs's in a `/devkit roadmap` run (`roadmapRunOf`), else
 // change-loop.mjs's, which gets the scanned `events` and does not read the transcript again (each imported dynamically, as `ci` imports deliver-check.mjs), refusing with exit 2 and the reason on stderr.
 // Any error of the lock lets the action through; each decision is logged as `logDecision` says.
@@ -1721,9 +1693,6 @@ async function lock(mode, input) {
     if (run) {
       const loop = await import('./roadmap-loop.mjs');
       d = loop[ROADMAP_LOCKS[mode]](input, { env: process.env, run });
-    } else if (mode === 'stop') { // a change session a roadmap run started may stop while it waits; any other is the change loop's (roadmap-sessions-upfront D-6)
-      const loop = await import('./roadmap-loop.mjs');
-      d = loop.changeSessionStopDecision(input, { env: process.env, events });
     } else {
       const loop = await import('./change-loop.mjs');
       d = loop[LOCKS[mode]](input, { env: process.env, events });
@@ -2094,7 +2063,6 @@ if (isMain()) {
   else if (mode === 'edit') guardEdit(readStdin());
   else if (mode === 'bash') guardBash(readStdin());
   else if (mode === 'session') session(readStdin());
-  else if (mode === 'skill') skillEntry(readStdin());
   else if (mode === 'ask') ask(readStdin());
   else if (Object.hasOwn(LOCKS, mode)) lock(mode, readStdin());
 }

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import {
   put, gitRepo, commitAll, git, roundRepo, FLOWS, cleanEnvLoop as cleanEnv, planChange, actionOf, run, nextOf, endOf, rowOf, reportOf,
-  typedLine, runLine, transcriptOf, stopInput, assistantLine, doNext, doStatus, putRun, jsonOf, addOpen, world, agentAct, doRun, stateOf, projectWith, roadmapText, events,
+  typedLine, runLine, transcriptOf, stopInput, assistantLine, doNext, doStatus, putRun, jsonOf, addOpen, world, doRun, events,
 } from './test-fixtures.mjs';
 import * as guard from './guard.mjs';
 import * as loop from './change-loop.mjs';
@@ -455,20 +455,6 @@ test('stage-models AC-8 a design hand-off carries opus whatever the session runs
     const action = actionOf(nextIn(root, { env: sessionEnv(sessionModel) }).stdout);
     assert.deepEqual([action.kind, action.stage, action.model], ['agent', 'design', 'opus'], sessionModel);
   }
-});
-
-test('stage-models AC-9 no action of the change loop has a kind that switches a session, and the loop names no session-model tool', () => {
-  const models = defaultModels();
-  const kinds = new Set(STAGES.map((stage) => decideAt(stage, models).kind));
-  for (const kind of kinds) assert.ok(['agent', 'session', 'grill', 'end'].includes(kind), kind);
-  const source = readFileSync(join(HERE, 'change-loop.mjs'), 'utf8');
-  assert.doesNotMatch(source, /set_session_model|session-model|start_session/);
-});
-
-test('stage-models AC-9 the skill change sections name no session-model tool', () => {
-  const change = SKILL.slice(0, SKILL.indexOf('\n## Roadmap'));
-  assert.match(change, /its `model` set to the action's `model`/, 'the sections speak of the Agent call model only');
-  assert.doesNotMatch(change, /set_session_model|session-model|start_session|session_model/);
 });
 
 test('stage-models AC-9 decide without models prints no model on any action (kept)', () => {
@@ -942,258 +928,7 @@ test('stage-models AC-10 the stop lock and /devkit status decide and print the s
   assert.equal(reads[file], 0, 'the lock reads no hand-off');
 });
 
-test('stage-models AC-10 with a session per change next reads no subagent folder and no transcript', () => {
-  const { root, w } = roadmapWorld();
-  const brief = loop.nextAction(root, 'feat', { env: w.env, lang: 'en' }).brief;
-  putRun(root, { session: 'S1', places: 2, changeSessions: true, startedSessions: { feat: { at: at(1) } } });
-  const file = w.handOff(1, { prompt: brief, model: 'claude-haiku-5-5', text: FAILED, start: 10 });
-  let r;
-  const reads = countReads([file, w.transcript], () => { r = doNext(root, ['--turn', 'typed'], { env: w.env }); });
-  assert.equal(r.code, 0, r.stdout);
-  assert.deepEqual([reads[file], reads[w.transcript]], [0, 0]);
-});
-
-// ---------------------------------------------------------------- the roadmap's session models (D-6)
-
-const AT0 = '2026-11-23T10:00:00.000Z';
-const ORDER = { devkit: devkit.stages.map((s) => s.id), 'devkit-lite': lite.stages.map((s) => s.id) };
-const sayAs = (key, params) => `▸ ${loop.render('en', key, params)}`;
-// The facts of a run with a session per change (the coordinating session `S-main`).
-const sessionFacts = (over = {}) => world({ changeSessions: true, coordinator: 'S-main', turn: 'event', startedSessions: {}, ...over });
-// An own-session change `a` recorded on `model` (the record's other fields from `entry`), at `stage` of the script `order`, its table the default over `table`.
-function ownFacts({ model, stage, table = {}, order = 'devkit', entry = {}, ...over }) {
-  return sessionFacts({
-    lines: ['[ ] a'], actions: { a: null }, startedSessions: { a: { at: AT0, model, ...entry } },
-    stageModels: { a: { stage, models: { ...DEFAULTS, ...table }, stages: ORDER[order], root: '/w/a' } }, ...over,
-  });
-}
-const switchesOf = (r) => r.actions.filter((a) => a.kind === 'session-model');
-const startsOf = (r) => r.actions.filter((a) => a.kind === 'session-start');
-
-// A project of the roadmap `a` (open, at its grill) in a run with a session per change, recorded on `model`.
-function switchWorld({ model = 'opus[1m]', run = {}, entry = {} } = {}) {
-  const root = projectWith(roadmapText('[ ] a'));
-  addOpen(root, 'a');
-  putRun(root, { places: 1, changeSessions: true, turn: 'typed', startedSessions: { a: { at: AT0, model, ...entry } }, ...run });
-  return root;
-}
-
-test('stage-models AC-6 a new change session starts on the model of its grill, the start input holding it beside context fresh', () => {
-  const root = projectWith(roadmapText('[ ] a'));
-  addOpen(root, 'a');
-  putRun(root, { changeSessions: true, places: 1, turn: 'typed' }); // `run` takes no --change-sessions since helper-conductor task 2.4 (class R, deleted with the session starts in task 5.3)
-  const r = doNext(root, ['--turn', 'typed']);
-  assert.equal(r.code, 0, r.stdout);
-  const start = jsonOf(r.stdout).actions[0];
-  assert.deepEqual([start.kind, start.input.model, start.input.context], ['session-start', 'opus', 'fresh']);
-  const table = projectWith(roadmapText('[ ] a'), { config: `schema: devkit\n${tableText({ requirements: 'sonnet' })}` });
-  addOpen(table, 'a');
-  putRun(table, { changeSessions: true, places: 1, turn: 'typed' });
-  assert.equal(jsonOf(doNext(table, ['--turn', 'typed']).stdout).actions[0].input.model, 'sonnet', 'the project table sets the start model');
-});
-
-test('stage-models AC-6 a change resumed at its implementation starts on sonnet, and an action with no model adds no model field', () => {
-  const facts = (act) => sessionFacts({ lines: ['[ ] b'], actions: { b: act }, turn: 'typed' });
-  const resumed = roadmap.decideRoadmap(facts(agentAct('b', 'implementation', { model: 'sonnet' })));
-  assert.deepEqual([resumed.actions[0].kind, resumed.actions[0].input.model], ['session-start', 'sonnet']);
-  const plain = roadmap.decideRoadmap(facts(agentAct('b', 'implementation', { model: undefined })));
-  assert.ok(!('model' in plain.actions[0].input), 'no model on the action, none in the start input');
-});
-
-test('stage-models AC-6 a reported session start records the model of the change stage, a reported found session records none', () => {
-  const root = projectWith(roadmapText('[ ] a', '[ ] b'));
-  addOpen(root, 'a');
-  addOpen(root, 'b');
-  putRun(root, { places: 2, changeSessions: true, turn: 'typed' });
-  const r = doNext(root, ['--turn', 'typed', '--after', 'a=session-start', '--after', 'b=session-found']);
-  assert.equal(r.code, 0, r.stdout);
-  const recorded = stateOf(root).startedSessions;
-  assert.equal(recorded.a.model, 'opus');
-  assert.deepEqual(Object.keys(recorded.b), ['at'], 'a found session has no known model');
-});
-
-test('stage-models AC-6 a session found running is the change own: no second start, no stage of its, one started line, at the three sites', () => {
-  // entriesOf (the own entry) and decideRoadmap (the record and the announcement), on facts.
-  const facts = sessionFacts({ lines: ['[ ] a'], actions: { a: agentAct('a', 'proposal', { model: 'opus' }) }, turn: 'typed', after: { a: 'session-found' } });
-  const r = roadmap.decideRoadmap(facts);
-  assert.deepEqual(r.actions, [], 'no second session start and no stage');
-  assert.deepEqual(r.state.sessionsStarted.map((e) => [e.id, e.model]), [['a', undefined]]);
-  assert.deepEqual(r.lines, [sayAs('roadmap-session-opened', { id: 'a' })]);
-  // collectRoadmap (the skip of a started change's action, where the caller reads no own change: the Stop hook, roadmap-sessions-upfront D-3), on files.
-  const root = projectWith(roadmapText('[ ] a'));
-  addOpen(root, 'a');
-  putRun(root, { places: 1, changeSessions: true, turn: 'typed' });
-  const collected = roadmap.collectRoadmap(root, { env: cleanEnv, lang: 'en', gh: OFFLINE, after: { a: 'session-found' }, turn: 'typed', readOwn: false });
-  assert.equal(collected.actions.a, undefined, 'the change of a found session is not read for a stage');
-  // and the whole call.
-  const first = doNext(root, ['--turn', 'typed', '--after', 'a=session-found']);
-  assert.equal(first.code, 0, first.stdout);
-  assert.deepEqual(events(first.stdout), [sayAs('roadmap-session-opened', { id: 'a' }), sayAs('roadmap-gate', { id: 'a', gate: 'grill' })], 'one opened line, then the grill asked here (roadmap-sessions-upfront)');
-  assert.ok(!jsonOf(first.stdout).actions.some((a) => a.change === 'a'));
-  const again = doNext(root, ['--turn', 'typed']);
-  assert.deepEqual(events(again.stdout), [], 'said once');
-  assert.deepEqual(jsonOf(again.stdout).actions, []);
-});
-
-test('stage-models AC-6 a run file entry written before this change reads back as { at }, a model or a refused one is kept only when it is a model', () => {
-  const root = projectWith(roadmapText('[ ] a'));
-  putRun(root, { startedSessions: { a: { at: AT0 }, b: { at: AT0, model: 'sonnet', refused: 'haiku' }, c: { at: AT0, model: 'gpt', refused: 4 } } });
-  assert.deepEqual(loop.readRun(loop.runFilePath(root)).startedSessions, { a: { at: AT0 }, b: { at: AT0, model: 'sonnet', refused: 'haiku' }, c: { at: AT0 } });
-});
-
-// ---------------------------------------------------------------- the step-down rule (D-6)
-
-test('stage-models AC-7 stepDownOf, with every session-run stage on the stage model, gives that model only when it is cheaper than the session and not the refused one', () => {
-  for (const m of VALUES) {
-    const models = Object.fromEntries(STAGES.map((stage) => [stage, m]));
-    for (const current of VALUES) {
-      for (const stage of STAGES) {
-        assert.equal(roadmap.stepDownOf({ current, stage, models, stages: STAGES, refused: undefined }), loop.cheaper(m, current) ? m : null, `${current} to ${m} at ${stage}`);
-        assert.equal(roadmap.stepDownOf({ current, stage, models, stages: STAGES, refused: m }), null, `${m} refused at ${stage}`);
-      }
-    }
-  }
-});
-
-test('stage-models AC-7 stepDownOf with the default table never gives haiku: from opus it gives sonnet or nothing at each stage of each script, and sonnet at the unit tests and the delivery', () => {
-  for (const [script, order] of Object.entries(ORDER)) {
-    for (const stage of STAGES.filter((s) => order.includes(s))) {
-      const fromOpus = roadmap.stepDownOf({ current: 'opus', stage, models: DEFAULTS, stages: order });
-      assert.equal(fromOpus, DEFAULTS[stage] === 'opus' ? null : 'sonnet', `${script} ${stage} from opus`);
-      assert.equal(roadmap.stepDownOf({ current: 'sonnet', stage, models: DEFAULTS, stages: order }), null, `${script} ${stage} from sonnet never goes to haiku`);
-    }
-    for (const stage of ['unit-tests', 'delivery']) assert.equal(roadmap.stepDownOf({ current: 'opus', stage, models: DEFAULTS, stages: order }), 'sonnet', `${script} ${stage}`);
-  }
-  // A stage the script does not have: every session-run stage of the script is ahead, the grill's Opus included.
-  assert.equal(roadmap.stepDownOf({ current: 'opus', stage: 'mockup', models: DEFAULTS, stages: ORDER['devkit-lite'] }), null);
-});
-
-test('stage-models AC-7 stepDownOf gives haiku once no session-run stage ahead needs more, and nothing while one does', () => {
-  assert.equal(roadmap.stepDownOf({ current: 'sonnet', stage: 'delivery', models: { ...DEFAULTS, retro: 'haiku' }, stages: ORDER.devkit }), 'haiku');
-  assert.equal(roadmap.stepDownOf({ current: 'opus', stage: 'unit-tests', models: { ...DEFAULTS, review: 'opus' }, stages: ORDER.devkit }), null);
-});
-
-test('stage-models AC-7 stepDownOf gives nothing for a null stage, a stage with no valid model, and a refused floor', () => {
-  assert.equal(roadmap.stepDownOf({ current: 'opus', stage: null, models: DEFAULTS, stages: ORDER.devkit }), null);
-  assert.equal(roadmap.stepDownOf({ current: 'opus', stage: 'approval', models: { ...DEFAULTS, approval: 'gpt' }, stages: ORDER.devkit }), null);
-  assert.equal(roadmap.stepDownOf({ current: 'opus', stage: 'approval', models: DEFAULTS, stages: ORDER.devkit }), 'sonnet');
-  assert.equal(roadmap.stepDownOf({ current: 'opus', stage: 'approval', models: DEFAULTS, stages: ORDER.devkit, refused: 'sonnet' }), null);
-});
-
-test('stage-models AC-7 stepDownOf counts the approval only in the script that has it', () => {
-  const table = { ...DEFAULTS, tasks: 'sonnet', approval: 'opus' };
-  assert.equal(roadmap.stepDownOf({ current: 'opus', stage: 'tasks', models: table, stages: ORDER['devkit-lite'] }), 'sonnet', 'devkit-lite has no approval');
-  assert.equal(roadmap.stepDownOf({ current: 'opus', stage: 'tasks', models: table, stages: ORDER.devkit }), null, 'the approval is ahead in devkit');
-  assert.equal(roadmap.stepDownOf({ current: 'opus', stage: 'implementation', models: table, stages: ORDER.devkit }), 'sonnet', 'the approval is behind');
-});
-
-// ---------------------------------------------------------------- the switch, in the decision (D-6)
-
-test('stage-models AC-7 a session on opus with its change at the approval gets one session-model to sonnet, on an event turn and on a typed one', () => {
-  for (const turn of ['event', 'typed']) {
-    const r = roadmap.decideRoadmap(ownFacts({ model: 'opus', stage: 'approval', turn }));
-    assert.deepEqual(switchesOf(r), [{ change: 'a', kind: 'session-model', cwd: '/w/a', model: 'sonnet', progressKey: 'session-model' }], turn);
-    assert.deepEqual(startsOf(r), []);
-  }
-});
-
-test('stage-models AC-7 a session on sonnet with its change at its unit tests or its delivery gets no switch, the retro ahead being on sonnet', () => {
-  for (const stage of ['unit-tests', 'delivery']) {
-    assert.deepEqual(switchesOf(roadmap.decideRoadmap(ownFacts({ model: 'sonnet', stage }))), [], stage);
-    assert.deepEqual(switchesOf(roadmap.decideRoadmap(ownFacts({ model: 'opus', stage }))).map((a) => a.model), ['sonnet'], `${stage}: the same stage switches a session on opus to the floor`);
-  }
-  const model = 'haiku';
-  assert.deepEqual(switchesOf(roadmap.decideRoadmap(ownFacts({ model, stage: 'delivery' }))), [], 'a session on haiku is never switched up');
-});
-
-test('stage-models AC-7 a session on opus at its unit tests with review on opus in the table gets no switch, and with retro on haiku at the delivery from sonnet it gets haiku', () => {
-  assert.deepEqual(switchesOf(roadmap.decideRoadmap(ownFacts({ model: 'opus', stage: 'unit-tests', table: { review: 'opus' } }))), []);
-  const r = roadmap.decideRoadmap(ownFacts({ model: 'sonnet', stage: 'delivery', table: { retro: 'haiku' } }));
-  assert.deepEqual(switchesOf(r).map((a) => a.model), ['haiku']);
-});
-
-test('stage-models AC-7 no session is switched to haiku by the default table, whichever stage its change is at', () => {
-  let switched = 0;
-  for (const order of Object.keys(ORDER)) {
-    for (const stage of STAGES.filter((s) => ORDER[order].includes(s))) {
-      for (const model of ['opus', 'opus[1m]', 'sonnet']) {
-        const models = switchesOf(roadmap.decideRoadmap(ownFacts({ model, stage, order }))).map((a) => a.model);
-        assert.ok(!models.includes('haiku'), `${order} ${stage} from ${model}`);
-        switched += models.length;
-      }
-    }
-  }
-  assert.ok(switched > 0, 'the walk does switch sessions to sonnet');
-});
-
-test('stage-models AC-7 a session on sonnet with its change at its retro and retro on opus in the table gets no switch, and no upward floor gives one', () => {
-  assert.deepEqual(switchesOf(roadmap.decideRoadmap(ownFacts({ model: 'sonnet', stage: 'retro', table: { retro: 'opus' } }))), []);
-  for (const [model, stage] of [['sonnet', 'design'], ['sonnet', 'approval'], ['haiku', 'approval'], ['opus', 'design'], ['opus[1m]', 'design']]) {
-    const to = switchesOf(roadmap.decideRoadmap(ownFacts({ model, stage }))).map((a) => a.model);
-    assert.deepEqual(to, model === 'opus[1m]' ? ['opus'] : [], `${model} at ${stage}`);
-  }
-});
-
-test('stage-models AC-7 after a reported switch the record holds the target and no switch follows, after a refused one the same target is not returned again', () => {
-  const done = roadmap.decideRoadmap(ownFacts({ model: 'opus', stage: 'approval', after: { a: 'session-model' } }));
-  assert.deepEqual(switchesOf(done), []);
-  assert.deepEqual(done.state.sessionModels, [{ id: 'a', model: 'sonnet' }]);
-  const refused = roadmap.decideRoadmap(ownFacts({ model: 'opus', stage: 'approval', after: { a: 'session-model-refused' } }));
-  assert.deepEqual(switchesOf(refused), []);
-  assert.deepEqual(refused.state.modelsRefused, [{ id: 'a', model: 'sonnet' }]);
-  assert.deepEqual(switchesOf(roadmap.decideRoadmap(ownFacts({ model: 'opus', stage: 'approval', entry: { refused: 'sonnet' } }))), [], 'the refused target is not returned again');
-  assert.deepEqual(switchesOf(roadmap.decideRoadmap(ownFacts({ model: 'opus[1m]', stage: 'approval', entry: { refused: 'sonnet' } }))).map((a) => a.model), [], 'a refused floor stays refused');
-});
-
-test('stage-models AC-7 a stopping run returns no switch', () => {
-  assert.equal(switchesOf(roadmap.decideRoadmap(ownFacts({ model: 'opus', stage: 'approval' }))).length, 1, 'the same facts switch while the run goes on');
-  assert.deepEqual(switchesOf(roadmap.decideRoadmap(ownFacts({ model: 'opus', stage: 'approval', stopping: true }))), []);
-});
-
-test('stage-models AC-7 a session whose record holds no model is never switched', () => {
-  const facts = ownFacts({ model: 'opus', stage: 'approval' });
-  assert.equal(switchesOf(roadmap.decideRoadmap(facts)).length, 1, 'a recorded model is switched');
-  facts.startedSessions = { a: { at: AT0 } };
-  assert.deepEqual(switchesOf(roadmap.decideRoadmap(facts)), []);
-});
-
-test('stage-models AC-7 collectRoadmap reads the stage, the table and the script order of a change recorded with a model, only when asked to', () => {
-  const root = projectWith(roadmapText('[ ] a', '[ ] b'), { config: `schema: devkit\n${tableText({ design: 'sonnet' })}` });
-  addOpen(root, 'a');
-  addOpen(root, 'b');
-  putRun(root, { places: 2, changeSessions: true, turn: 'typed', startedSessions: { a: { at: AT0, model: 'opus[1m]' }, b: { at: AT0 } } });
-  const ask = (over = {}) => roadmap.collectRoadmap(root, { env: cleanEnv, lang: 'en', gh: OFFLINE, wheres: 'none', turn: 'typed', ...over });
-  assert.equal(ask().stageModels, undefined, 'the stop lock and the board read none');
-  const facts = ask({ models: true });
-  assert.deepEqual(Object.keys(facts.stageModels), ['a'], 'b has no recorded model');
-  const a = facts.stageModels.a;
-  assert.deepEqual([a.stage, a.models.design, a.models.requirements, a.stages, a.root], ['requirements', 'sonnet', 'opus', ORDER.devkit, realpathSync(root)]);
-});
-
-test('stage-models AC-7 next returns one switch for a session recorded on opus[1m] at its grill, takes the report as done and the refusal as final', () => {
-  const root = switchWorld();
-  const first = doNext(root, ['--turn', 'event']);
-  assert.equal(first.code, 0, first.stdout);
-  assert.deepEqual(jsonOf(first.stdout).actions, [{ change: 'a', kind: 'session-model', cwd: realpathSync(root), model: 'opus', progressKey: 'session-model' }]);
-  const done = doNext(root, ['--turn', 'event', '--after', 'a=session-model']);
-  assert.deepEqual(jsonOf(done.stdout).actions, []);
-  assert.deepEqual(stateOf(root).startedSessions.a, { at: AT0, model: 'opus' });
-  assert.deepEqual(jsonOf(doNext(root, ['--turn', 'event']).stdout).actions, []);
-  const refusing = switchWorld();
-  const refused = doNext(refusing, ['--turn', 'event', '--after', 'a=session-model-refused']);
-  assert.deepEqual(jsonOf(refused.stdout).actions, []);
-  assert.deepEqual(stateOf(refusing).startedSessions.a, { at: AT0, model: 'opus[1m]', refused: 'opus' });
-  assert.deepEqual(jsonOf(doNext(refusing, ['--turn', 'event']).stdout).actions, [], 'the refused switch is not returned again');
-});
-
-test('stage-models AC-7 a stopping run and the stop lock return no switch', () => {
-  const stopping = switchWorld({ run: { stopping: true } });
-  assert.deepEqual(jsonOf(doNext(stopping, ['--turn', 'event']).stdout).actions, []);
-  const root = switchWorld();
-  assert.equal(jsonOf(doNext(switchWorld(), ['--turn', 'event']).stdout).actions.length, 1, 'a run that goes on is switched');
-  const d = withTmpDir(() => roadmap.roadmapStopDecision({ session_id: 'S-stage-models', cwd: root }, { env: cleanEnv, run: { command: 'roadmap', stopping: false }, gh: OFFLINE, load: () => 10 }));
-  assert.equal(d.decision, 'allow', 'no switch is work the stop lock holds the session for');
-});
+// The roadmap's session models and the step-down rule (D-6) left with the session per change (helper-conductor D-12, D-14): a tick's session runs on the model the host gives it.
 
 // ---------------------------------------------------------------- the spend readout (D-7)
 
@@ -1401,19 +1136,21 @@ test('stage-models AC-2 the settings comment names the optional models table and
   assert.match(adrs, /0023 the model chosen by stage, sessions only step down and never below the stages they still run, a failed stage retried once a model up, amends 0014/);
 });
 
-test('stage-models AC-1 the flow document says what the model of each stage is: the key, the values, [1m], the retry, the step-down and its floor, the readout', () => {
+// Class E (helper-conductor D-15): the step-down and its floor are gone with the session per change.
+test('stage-models AC-1 the flow document says what the model of each stage is: the key, the values, [1m], the retry, the session-run stages, the readout', () => {
   const text = modelParagraph();
   assert.ok(text, 'the paragraph exists');
-  for (const word of ['models:', 'openspec/config.yaml', '.openspec.yaml', 'setting-unknown', '[1m]', 'retr', 'step', 'floor', 'session-run', 'Haiku', 'flow-check', '/devkit status', ...STAGES]) assert.ok(text.includes(word), word);
+  for (const word of ['models:', 'openspec/config.yaml', '.openspec.yaml', 'setting-unknown', '[1m]', 'retr', 'session-run', 'Haiku', 'flow-check', '/devkit status', ...STAGES]) assert.ok(text.includes(word), word);
   assert.ok(textOf('docs', 'openspec-flow.md').indexOf('**The token budget.**') < textOf('docs', 'openspec-flow.md').indexOf('**The model of each stage.**'), 'it follows the token budget paragraph');
 });
 
-test('stage-models AC-10 the flow document Troubleshooting table has the four model rows', () => {
+// Class E (helper-conductor D-15): the two rows about a change session's model went with the session per change.
+test('stage-models AC-10 the flow document Troubleshooting table has the two model rows', () => {
   const rows = textOf('docs', 'openspec-flow.md').split('\n').filter((l) => l.startsWith('| '));
   assert.ok(rows.some((r) => /setting-unknown/.test(r) && /models/.test(r)), 'a models setting-unknown row');
   assert.ok(rows.some((r) => /another model than the table/.test(r) && /ignores `model`/.test(r)), 'a stage on another model');
-  assert.ok(rows.some((r) => /never stepped down/.test(r) && /floor/.test(r) && /session-model-refused|refused switch/.test(r)), 'a change session that never stepped down');
-  assert.ok(rows.some((r) => /started on the host's default/.test(r) && /coordinating session/.test(r)), 'a change session on the host default');
+  assert.equal(rows.some((r) => /never stepped down/.test(r) || /session-model-refused/.test(r)), false, 'no row about a session that never stepped down');
+  assert.equal(rows.some((r) => /started on the host's default/.test(r) && /coordinating session/.test(r)), false, 'no row about a change session on the host default');
 });
 
 test('stage-models AC-1 the flow document Cost section states the table, not the old one-Opus claim', () => {

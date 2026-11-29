@@ -543,7 +543,7 @@ the same commit edit this file's header (its base line) and any task the merge s
 
 ## 5. The removal (phase 5)
 
-- [ ] 5.1 The tickets and the change sessions in `roadmap-loop.mjs` and `run-file.mjs` (D-12 rows 1,
+- [x] 5.1 The tickets and the change sessions in `roadmap-loop.mjs` and `run-file.mjs` (D-12 rows 1,
   2, 3, 5, `sessionBackground` included; `tickets` and `startedSessions` leave `RECORD_FIELDS`,
   `run-file.mjs:86`, `OUTLIVES`, `change-loop.mjs:901`, and `startedSessions` in `namedByRun`, which the
   state listing's `listingIds` reads, D-3): delete them and every class R test of
@@ -556,25 +556,25 @@ the same commit edit this file's header (its base line) and any task the merge s
   passes, `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-named.test.mjs` passes, and
   `node scripts/test-suite.mjs plugins/openspec/hooks/change-state-listing.test.mjs` passes (its
   `listingIds main side` and `roadmap side` tests name ids through `starting`, class K).
-- [ ] 5.2 The session cron (D-12 row 4): `CHECK_CRON`, the prompt, `schedule-check`, `delete-check`,
+- [x] 5.2 The session cron (D-12 row 4): `CHECK_CRON`, the prompt, `schedule-check`, `delete-check`,
   `checkCmd`, `check`, the `--check-*` flags; the class R tests `upfront AC-13`, `AC-14`, `AC-15`,
   `AC-16 skill`. Check: as in 5.1.
-- [ ] 5.3 The session models (D-12, D-14): the step-down actions and their keys; the class R tests of
+- [x] 5.3 The session models (D-12, D-14): the step-down actions and their keys; the class R tests of
   `stage-models.test.mjs` (`AC-6`, `AC-7`, `AC-10 with a session per change`), the stage-models
   delta's new scenario as `conductor AC-11 model` in the conductor file. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^stage-models "` passes.
-- [ ] 5.4 The entry (D-12 rows 8, 9): `ENTRY_SKILL`, `namesEntrySkill`, `skillEntry`, `START_LINE`,
+- [x] 5.4 The entry (D-12 rows 8, 9): `ENTRY_SKILL`, `namesEntrySkill`, `skillEntry`, `START_LINE`,
   mode `skill`, the `Skill` entry of `hooks.json`, `changeSessionStopDecision`'s branch; delete
   `plugins/openspec/skills/devkit-session/`; the class R tests of `guard.test.mjs` and
   `change-loop-compozy.test.mjs` ("upfront AC-1 guard: …"), the class E tests of
   `change-loop-declared.test.mjs` that name `devkit-session`, and `SESSION_SKILL_PATH` and
   `SKILL_INPUT` of `plugins/openspec/hooks/roadmap-loop-fixtures.mjs`. Regenerate `docs/catalog.md` with
   `python3 scripts/gen-catalog.py`. Check: `python3 scripts/gen-catalog.py --check` exits 0.
-- [ ] 5.5 The messages (D-9's removed keys) and `runFactsOf`'s `sessionMode`/`started`. Check:
+- [x] 5.5 The messages (D-9's removed keys) and `runFactsOf`'s `sessionMode`/`started`. Check:
   `grep -rn 'devkit-start:\|ticket-unknown\|devkit-roadmap-check:' plugins/` prints nothing, and
   `grep -rn 'roadmap-session-\|roadmap-waits-turn\|roadmap-check-\|session-held-owner\|roadmap-woken' plugins/`
   prints nothing, and `grep -rln 'devkit-session' plugins/` prints nothing.
-- [ ] 5.6 The records (D-16): ADR 0021's status line, the `- Amended by ADR [helper-conductor]` lines
+- [x] 5.6 The records (D-16): ADR 0021's status line, the `- Amended by ADR [helper-conductor]` lines
   of ADR 0004, 0006, 0008, 0010, 0011, 0013, 0014, 0017, 0020,
   0022, 0023 and 0026, after the pin rule's grep; the class E test "upfront ADR 0021: the documents follow";
   the class K tests of ADR 0022 and ADR 0026 (`guard.test.mjs` "setup AC-2 records",
@@ -582,7 +582,7 @@ the same commit edit this file's header (its base line) and any task the merge s
   run unchanged. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(upfront ADR 0021|followups ADR 0014|setup AC-2 records|release-note AC-14) "`
   passes.
-- [ ] 5.7 The map and CompozyOS: `scripts/test-map.json` has no entry for a deleted file and links
+- [x] 5.7 The map and CompozyOS: `scripts/test-map.json` has no entry for a deleted file and links
   every new test; the CompozyOS tests run unchanged. Check: `node scripts/test-suite.mjs --own-files`
   refuses no map entry, and `node scripts/test-suite.mjs --test-name-pattern="^compozy"` passes
   (AC-13).
