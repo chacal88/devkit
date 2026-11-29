@@ -90,7 +90,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   seam". A hit the table lacks goes into it with its reason in this commit. Check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/git-seam.test.mjs` passes, and C-2 to C-11 each
   fail when their guard is removed (seen before the guard is written).
-- [ ] 1.6 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green;
+- [x] 1.6 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green;
   AC-2, AC-10 (phase 1 part).
 
 ## 2. The fake, the switch and child processes (phase 2; no test file turns the fake on)
