@@ -181,8 +181,10 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   `/opt/homebrew/bin/compozy`), run the six cases of design D-13 on one scratch project with a GitHub
   remote: the grill with one question answered by the triage and one passed on to the owner (AC-6);
   the model of an Opus and a Sonnet stage as the views and the Claude subagent transcripts show it
-  (AC-4); the forced failure on a Sonnet stage, its retry on Opus, the second failure and the
-  `role-failed` end (AC-5); the change's run ending at `end_boarded` (AC-1); `/devkit train` typed in
+  (AC-4); the forced failure on the Sonnet `implementation` stage by a broken prerequisite outside
+  the change's scope (a second `context:` key in the scratch `openspec/config.yaml`, never a file
+  permission, design D-13 case 3), its retry on Opus, the second failure and the `role-failed` end,
+  then the saved config put back and the owner's retry (AC-5); the change's run ending at `end_boarded` (AC-1); `/devkit train` typed in
   a Claude Code session before the boarding (`train-nothing`, no run) and after it
   (`compozy-train-started`) (AC-2); the `devkit-train` run departing the one boarded change through
   every step to done (AC-3). First check `gh auth status` shows `delete_repo`; remove the scratch

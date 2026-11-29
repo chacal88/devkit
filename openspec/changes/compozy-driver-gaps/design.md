@@ -324,11 +324,32 @@ CompozyOS run ids and node states, the run record before and after):
    first under `### Answered by triage` with its source.
 2. The model (AC-4): the view of one Opus stage and one Sonnet stage (the JSON of `read`), and the
    model the Claude stage agent ran on, from its subagent transcript (`message.model`).
-3. The forced failure (AC-5): before the first Sonnet stage that writes a stage file (the readiness
-   review on `devkit`, else the first Sonnet stage of the script), its target folder is made
-   unwritable (`chmod a-w`); the proof shows the seat's `failure`, the record's `handOffs`, the next
-   view on `opus` with the same progress key, the second `failure`, the blocked view with the
-   `role-failed` reply; then the folder is made writable again and the owner's retry goes on.
+3. The forced failure (AC-5): a prerequisite outside the change's scope is broken before an agent
+   stage that writes files, on its table model Sonnet: the `implementation` stage (`tdd-implementer`,
+   `change-loop.mjs:85`). What breaks: the scratch project's `openspec/config.yaml` gets a second
+   top-level `context:` key, so `openspec validate <id> --type change --strict` fails to parse it,
+   while the devkit hooks, which read only its `schema:` line and `devkit:` block (`guard.mjs:199`,
+   `:426`), still drive the run. Arm it only when the phase's gate line in the scratch change's
+   `tasks.md` names `openspec validate`, and only on a view of `kind agent`, `stage implementation`,
+   `model sonnet` (never on a `command` view). Save a copy of the file outside the repository first.
+   The seat cannot repair this inside its task: the file is not the change's, and the implementer's
+   rules forbid work and edits outside the change's scope and fixing the plan
+   (`plugins/core/agents/tdd-implementer.md` lines 46, 107, 120), so it ends `Outcome: failure`, as
+   it did twice in round 1 (`proof/real-run.md`, "Case 3"). No hook enforces
+   that (`openspec/config.yaml` classifies as `planning`, `guard.mjs:639`), so the proof also shows
+   `git diff -- openspec/config.yaml` after each seat holding only the planted key. The proof shows
+   the seat's `failure`, the record's `handOffs` (`failed: true`), the next view on `opus` with the
+   same progress key, the second `failure`, the blocked view with the `role-failed` reply; then the
+   saved copy is put back (the break must be undone before anything else runs on the project) and
+   the owner's retry goes on, its stage ending `done`.
+
+   **Why not file permissions.** The first plan made the stage's folder unwritable (`chmod a-w`). The
+   Mac run showed twice that a seat running as the same user, with `Bash`, undoes any user-level
+   block: it read the error and ran `chmod u+w`; with the immutable flag `chflags uchg` added, it ran
+   `chflags nouchg` and then `chmod u+w` (`proof/real-run.md`, "Second round";
+   `proof/real-run2/forcefail.log`, `forcefail-uchg.log`, `seat-circumvention-add-sub.txt`,
+   `seat-circumvention-add-div.txt`). Without root there is no permission the seat cannot lift, so
+   the failure is forced by a rule of the role instead of by the file system.
 4. The boarding (AC-1, AC-3): the change's run ends at `end_boarded` with the `waiting-train` reply.
 5. The train verb (AC-2): `/devkit train` typed in a Claude Code session of the scratch project before
    anything is boarded answers `train-nothing` and starts no run (the conducting session's part);
@@ -424,7 +445,7 @@ rule the real run finds, as P-10 was found, and a second real run).
 | CompozyOS evaluates `"requirements-triage" in nodes.read.output.helpers` differently from the route expressions the kit already uses (only `in [...]` literals are proven) | MEDIUM | MEDIUM | the real run's grill case runs it; if it fails, the view carries the boolean as the route's input in a revision that goes back to the planner and the readiness review (a spec-level change) |
 | CompozyOS shows no `Model:` effect, or the seat keeps the line in the brief | MEDIUM | LOW | the real run reads the Claude subagent transcript's `message.model`, not the seat's words; the seat paragraph test pins the words |
 | A halted `end_boarded` reads as a failed run in the CompozyOS UI | MEDIUM | LOW | the criterion prints the `waiting-train` reply, and the proof records how CompozyOS shows the node; the stop gates already end runs this way |
-| The forced failure does not make the agent end with `Outcome: failure` (it reports another outcome) | MEDIUM | MEDIUM | the proof records the seat's output either way; a case that did not fail is reported not proven and run again on another Sonnet stage, never marked passed |
+| The forced failure does not make the agent end with `Outcome: failure`: it repairs the broken prerequisite (as it lifted `chmod a-w` and `chflags uchg` in the Mac run) or reports another outcome | MEDIUM | MEDIUM | break a prerequisite outside the change's scope that the role forbids it to edit (the duplicate `context:` key, D-13 case 3), never a file permission; the proof records the seat's output and `git diff -- openspec/config.yaml` either way; a case where the seat edited the file or did not fail is reported not proven and run again, never marked passed |
 | A long departure exceeds `run_step`'s timeout | LOW | MEDIUM | `timeout: 6h`, the train lock's own stale age; the proof records the departure's time |
 | `train-step` treats a non-zero exit with no JSON as done, so a broken command loops once more | LOW | LOW | the next read's `--after` gives the checker's "changed nothing" end, which asks the owner (a test pins it) |
 | An old run record (no `stage`, no `handOffs`) of a change in flight | LOW | LOW | `readRunRecord` reads both as empty; the first retry after the upgrade is lost at worst (the record's Consequences) |
