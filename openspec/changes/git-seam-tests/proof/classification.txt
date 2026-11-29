@@ -1,0 +1,66 @@
+git-seam-tests: the classification of the suite (AC-1), 2026-11-28
+
+Scope of the measurement (coordinator's decision, 2026-11-28: no whole-suite run; per-file time and git
+calls come from fast-suite's proof, and seven files are counted alone here):
+- snapshot: fast-suite's head 8ee89e99 (72 test files under the suite's four folders, 68 that the runner
+  runs), extracted with `git archive` into a scratch folder outside the repository.
+- each file ran alone, never while /var/tmp/devkit-suite/whole-suite.lock existed:
+    env TMPDIR=/var/tmp/gst-measure PATH=<shim>:$PATH node --import <preload.mjs> --test <file>
+  The shim is a `git` on PATH that appends "<running test>\t<subcommand>" to a log and execs /usr/bin/git.
+  The preload wraps node:test's `test` so each test writes its name to a file the shim reads (git calls of
+  child processes are attributed too), and logs every child Node process a test starts.
+- classes per test: "no git" (no git call), "facts only" (git calls, none of merge, rebase, push, fetch,
+  pull, clone, merge-tree, merge-file, cherry-pick), "merge or remote" (at least one of those). The last
+  class is an upper bound of AC-7's real layer: it also holds decision tests whose fixture fetches or merges.
+- all seven files passed (exit 0). The shim, the preload, the runner and the report are in
+  proof/classification-tools/ (FILES="<test files>" SCRATCH=<folder> sh measure.sh; node report.mjs <out>).
+
+Per file (seconds alone under load 6 to 13; tests; git calls by class):
+  plugins/openspec/hooks/change-loop-next.test.mjs | 102 s alone | 94 tests: 58 no git, 26 git for facts only, 10 run a merge or remote command | git calls 1876: facts-only tests 726 (38.7%), merge-or-remote tests 1149 (61.2%), module level 1 (0.1%) | 1 tests start 2 child node processes
+  plugins/openspec/hooks/conduct-check-rows.test.mjs | 165 s alone | 68 tests: 4 no git, 1 git for facts only, 63 run a merge or remote command | git calls 3798: facts-only tests 3 (0.1%), merge-or-remote tests 3794 (99.9%), module level 1 (0.0%) | 0 tests start 0 child node processes
+  plugins/openspec/hooks/deliver-check-items.test.mjs | 146 s alone | 169 tests: 55 no git, 105 git for facts only, 9 run a merge or remote command | git calls 3587: facts-only tests 3282 (91.5%), merge-or-remote tests 304 (8.5%), module level 1 (0.0%) | 3 tests start 28 child node processes
+  plugins/openspec/hooks/delivery-train-depart.test.mjs | 106 s alone | 16 tests: 0 no git, 0 git for facts only, 16 run a merge or remote command | git calls 3374: facts-only tests 0 (0.0%), merge-or-remote tests 3373 (100.0%), module level 1 (0.0%) | 11 tests start 28 child node processes
+  plugins/openspec/hooks/guard.test.mjs | 36 s alone | 160 tests: 68 no git, 91 git for facts only, 1 run a merge or remote command | git calls 688: facts-only tests 643 (93.5%), merge-or-remote tests 44 (6.4%), module level 1 (0.1%) | 82 tests start 314 child node processes
+  plugins/openspec/hooks/release-merge.test.mjs | 238 s alone | 71 tests: 13 no git, 0 git for facts only, 58 run a merge or remote command | git calls 7707: facts-only tests 0 (0.0%), merge-or-remote tests 7706 (100.0%), module level 1 (0.0%) | 54 tests start 98 child node processes
+  plugins/openspec/hooks/status-line.test.mjs | 25 s alone | 50 tests: 27 no git, 23 git for facts only, 0 run a merge or remote command | git calls 590: facts-only tests 589 (99.8%), merge-or-remote tests 0 (0.0%), module level 1 (0.2%) | 19 tests start 58 child node processes
+  SAMPLE TOTAL | 628 tests: 225 no git (35.8%), 246 facts only (39.2%), 157 merge or remote command (25.0%) | git calls 21620: facts-only 5243 (24.3%), merge-or-remote 16370 (75.7%), module 7 (0.0%) | 170 tests start 528 child node processes
+
+Git calls of the sample by subcommand kind (21620 calls):
+   16954   78.4%  reads (rev-parse, symbolic-ref, status, merge-base, rev-list, diff-tree, ls-tree, show, diff, log, ...)
+    3319   15.4%  fixture or state writes (init, add, commit, checkout, switch, branch, config, remote, ...)
+     809    3.7%  merges and remotes (merge, merge-tree, merge-file, fetch, push, ...)
+     538    2.5%  worktree (list and add)
+
+Cost of one call on this machine (load 11 to 13, from a Node process holding a large heap):
+  node -> git rev-parse: 13.7 ms per call; node -> node -e 0: 20.6 ms per start.
+  Sample: 21620 git calls x 13.7 ms = 296 s of the 815 s the seven files took alone (36%). The shim adds a
+  shell and a cat per call (about 5 ms), so without it the share is nearer 296 / (815 - 108) = 42%.
+
+fast-suite's figures (read from openspec/changes/fast-suite/proof/ on fast-suite's branch, not re-measured here):
+  profile.txt: the nine slowest files make 5705 to 26249 git calls each (deliver-check.test.mjs 26249 in
+    1048.8 s; deliver-check-archive 13663; delivery-train 11897; project-loop 10672; delivery-models 10074;
+    change-loop 10002; conduct-check 8693; roadmap-loop-upfront 6467; change-loop-compozy 5705); the git
+    counts there are lower bounds (cleanEnv drops the profiler's variable).
+  after-l2.txt: the whole suite after the repository template (L2), 741 s at 14 files at once.
+  levers.txt: summed per-file time 6336.6 s; at most 10 files at once the run cannot end below 634 s.
+  gate-pair.txt: a change on change-loop.mjs selects 41 of 68 files and takes 1047.2 s; one on
+    deliver-check.mjs 53 files and 1314.5 s.
+
+What the sample says (for the design's targets):
+1. 225 of 628 sampled tests (35.8%) make no git call: they already decide without a repository.
+2. 246 tests (39.2%) call git only to build and read a fixture repository; they make 24.3% of the calls.
+3. 157 tests (25.0%) run a merge or remote command and make 75.7% of the calls; most of them are in
+   release-merge (58), conduct-check-rows (63) and delivery-train-depart (16). Only the train's and the
+   release's merge tests are AC-7's real layer by the request; conduct-check-rows' fetches and merges build
+   facts for a decision, so the plan classifies those by reading the tests.
+4. 78.4% of the calls are reads a fake can answer from recorded facts; fixture writes are 15.4%.
+5. Git spawns are about a third of a file's time. Converting every test outside the train's and the
+   release's merge tests (all sampled calls but release-merge's 7707 and delivery-train-depart's 3374,
+   10539 calls, 49% of the sample's calls) saves at most 10539 x 13.7 ms = 144 s of the sample's 815 s
+   (18%); converting only the facts-only class saves 5243 x 13.7 ms = 72 s (9%). The rest of a file's time
+   is not git: Node work per test, fixture folders, and child hook processes (170 tests start 528 Node
+   processes; a hook script's start costs more than 20.6 ms, as it loads a large module).
+6. So the targets the design sets from this sample are bounded: with git spawns at about 36% of the time,
+   the whole suite cannot fall below about 64% of its time from the fake alone (741 s -> about 475 s at the
+   same concurrency) even if every git call went away; the design states its target between that floor
+   and the converted share it plans.
