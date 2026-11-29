@@ -484,7 +484,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   from its row (the session's or shown change's own read winning for its id, D-5), and the reads of `docs/openspec-flow.md:412` and
   `plugins/panel/README.md:30-36` say so. Done when the binary's `plugin test plugins/panel` passes and
   `python3 scripts/check.py` passes.
-- [ ] 5.8 Gate again after the merge and 5.6, 5.7, 5.7b, 5.7c, 5.7d and 5.7e: the 5.9 command below, run on
+- [x] 5.8 Gate again after the merge and 5.6, 5.7, 5.7b, 5.7c, 5.7d and 5.7e: the 5.9 command below, run on
   the merged head (the evidence gate, since those tasks came after 5.9's green run). Done when it exits 0;
   AC-4, AC-12, AC-13, AC-18.
 - [x] 5.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
