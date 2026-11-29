@@ -1152,7 +1152,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   passes, and
   `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-next.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs --test-name-pattern="replies" --concurrency=2`
   passes.
-- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.17's to 7.22's commits, alone on the
+- [x] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.17's to 7.22's commits, alone on the
   machine: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, then `node scripts/test-suite.mjs` as a
   background command with `uptime`; `proof/checks-6.6.txt` and `proof/suite-6.7.txt` replaced with
