@@ -1,6 +1,7 @@
 # ADR [coordination-panels]: The panels read the change state, a JSON board of every roadmap and, for the one change shown, its stage results, tasks and stage headers
 
-- Status: proposed
+- Status: accepted
+- Accepted by: the owner, on 2026-11-29, in the approval of the plan of change coordination-panels (openspec/changes/coordination-panels/approval.md)
 - Date: 2026-11-29
 - Change: coordination-panels
 - Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
