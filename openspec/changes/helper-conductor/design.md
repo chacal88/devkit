@@ -30,7 +30,13 @@ which D-35 decides and task 7.15 builds; its finding (b), the merge setup judged
 head, stays out of scope with the reason D-34 gives. The merge of `origin/main` at `e1a8a7b` joined
 `round-29-link-and-criteria-fixes`' board rows of a named roadmap's change with the conducted run's
 facts in one condition, and dropped main's session-per-change keys `waitsFor` and `unpushed` of the
-board's facts: D-36 records both, and task 7.16 tests each side of the condition.
+board's facts: D-36 records both, and task 7.16 tests each side of the condition. The Mac's round 2b on
+`9fa54e09` (`proof/run-real-3.md`, "Round 2b", merged into the branch from
+`origin/helper-conductor-mac-proof-3`) confirmed defect 7 and the task id fixed and reported its
+table of fourteen: D-37 maps each row to this branch's decision and commit, and decides its three
+open ones, `test-run`'s split of an inline command (task 7.17), a re-hand that changed nothing
+because its open tasks are not the implementer's (task 7.18), and the planner's tasks instruction
+(task 7.19), built before 7.8 and 7.9.
 
 ## Context
 
@@ -1330,7 +1336,7 @@ modules `request-file.mjs`, `standing-answers.mjs`, `test-slots.mjs` and `tick-g
 `direct` keys of `scripts/test-map.json`, each listing its own test file of the first table, and
 `DIRECT_ENTRIES` of `plugins/openspec/hooks/test-suite.test.mjs` names the four.
 
-The rows of phase 7 (the real-run fixes, D-26 to D-30, D-32 to D-35; D-36's rows are in D-36 itself). No test file is added or moved. `scripts/test-map.json`
+The rows of phase 7 (the real-run fixes, D-26 to D-30, D-32 to D-35; D-36's and D-37's rows are in those decisions themselves). No test file is added or moved. `scripts/test-map.json`
 gets one edit, task 7.13's (below); before it, the map is not edited: every row's file is already a key's test for the module the
 same commit edits (`guard.mjs` selects `guard.test.mjs`, `roadmap-loop-conductor.test.mjs` and
 `tick-gate.test.mjs`; `roadmap-loop.mjs` selects `roadmap-loop-conductor.test.mjs` and
@@ -2525,6 +2531,207 @@ its state's block`, its Brazilian Portuguese row, `a change no roadmap lists sta
 7.16 runs them with its own rows. No spec delta changes: the rule is round-29 AC-4's, which the
 conducted run now keeps too, and `ADR 0041` names no board row, so no record changes.
 
+### D-37 The Mac round-2b defect table, row by row (defects 11, 13 and 14 of that table, AC-22, change-coordination)
+
+The owner's Mac ran round 2b on the packs of `9fa54e09` (tasks 7.10 and 7.11 built), 2026-11-29
+17:08 to 17:44 UTC, with two `devkit-lite` items, `item-i` and `item-j` (`proof/run-real-3.md`,
+section "Round 2b", its data in `proof/run-real-3/round-2b/`). Its one table numbers fourteen
+defects its own way: 1 to 6 are round 1's, 7 to 14 its own, and the column "relay 7/8" names this
+branch's defects 7 and 8 (D-32, D-33). Its rows 8 to 10 were fixed on this branch after the packs
+it ran (`b6837969`), so it reports them "not re-tested".
+
+| Its # | Its defect | This branch | The commit, or why not | Status, and the recipe step (`proof/real-run-recipe.md`) |
+|---|---|---|---|---|
+| 1 | `tickRootOf` needs the scheduler's header | defect 1, D-26, task 7.2 | `0d8c4764` | fixed; round 2 and 2b show the change on the `agent` and `stop` lines |
+| 2 | one-letter ids | defect 2, D-27, task 7.3 | `0d8c4764` | fixed (`name-invalid`, no live claim) |
+| 3 | a refused sweep starves the queue | defect 3, D-28, task 7.4 | `0d8c4764` | fixed; the extra `tick` calls per firing are D-28's accepted cost (Risks, "A delegated gate the tick's session never records") |
+| 4 | the archive leaves the main checkout behind | defect 4, D-29, tasks 7.5 and 7.5b | `0d8c4764` (7.5), `50d79b2d` (7.5b) | not re-exercised (no archive pull request in round 2b): section 6 (task 6.4), the archive pull request's bullet, which this revision makes read `helper-next` after the archive's merge with the main checkout left as it is |
+| 5 | the pack options are not in the note | defect 5, D-30, task 7.6 | `0d8c4764` | fixed as to the note (it names each default used). That a project-scope install gets no `CLAUDE_PLUGIN_OPTION_*` is out of scope: it is the host's, and D-30 has the docs say where to set them; no roadmap line, nothing in the packs can change it |
+| 6 | the default schema `devkit-lite` (no plan approval) | the recipe fault of round 2, D-31 | the recipe rewritten at `2c9bc358`, brought to the packs by task 7.7 at `5d16c21c` | not re-exercised as such (round 2b set `schema: devkit` by hand for 6.1): section 2, its `grep -n '^schema:' openspec/config.yaml` check. `/devkit setup` offering `devkit-lite` and that script having no plan approval are by design |
+| 7 (relay 7) | the guard loses the run in a worktree cwd | defect 7, D-32, task 7.10 | `9fa54e09` | fixed (0 `no-run` of 41 lines; the replay names the change) |
+| 8 | a boarded change recorded as an owner wait | defect 9, D-34, task 7.12 | `b6837969` | not re-exercised (round 2b ran `9fa54e09`): section 6, the boarded bullet (`holds.<id>.kind` is `boarded`, no `ownerWaits.<id>`) |
+| 9 | the settings reader cuts a value at `\"` | finding (a), D-35, task 7.15 | `b6837969` | not re-exercised: section 6, its first bullet (`readTrainSetting` prints the whole command, the train record's `Suite:` line names it) |
+| 10 | a merged train's change keeps its `boarded` hold | defect 10, D-34, task 7.13 | `b6837969` | not re-exercised: section 6, the boarded bullet after `train-end --kind merged` (no `boarded` hold, the next tick claims the carried change) |
+| 11 | `test-run` mis-splits an inline command | new: D-37 (a), task 7.17 | not built yet | open until 7.17; section 3, step 4's `test-run` lines (added by this revision) |
+| 12 (relay 8) | the task id with the app's `-<n>` suffix; the task folder left | defect 8, D-33, task 7.11 | `9fa54e09` | fixed for the suffix. The folder a deleted task leaves under `~/.claude/scheduled-tasks/` is out of scope: it is the app's, and D-33 reads the id the app then gives; no roadmap line, nothing in the packs can change it |
+| 13 | the planner's phase 2 needs a commit | D-34's smaller finding (a), its line `lite-task-checks-before-commit` written by task 7.14 at `4e9e9734`; now D-37 (c), tasks 7.18 and 7.19 | not built yet | open until 7.18 and 7.19, which deliver the roadmap line, so 7.19 ticks it; section 6's `tasks.md` read of a `devkit-lite` item (added by this revision) |
+| 14 | `no-progress` on a re-hand with the work done | new: D-37 (b), task 7.18 | not built yet | open until 7.18; section 6's same read, and a re-hand of an item whose only open task is a mis-written gate (added by this revision) |
+
+**What round 2b's items actually held** (read with this branch's `readPhases` on the files as the
+Mac copied them; this branch then fenced six copied files, these two among them, so that the
+language check reads their Portuguese and their links as a quotation, each line kept):
+`item-i`'s plan had two phases, each with a well-formed `Gate:` task, and no check that reads a
+commit (its 1.3 compares `git diff --name-only origin/main` and the untracked files, the working
+tree); its second implementer was still running phase 2, the validation, when the run was stopped.
+`item-j`'s plan had the same two phases, but its gates read `- [ ] 1.9 Gate (no test command is
+declared; ...): ...`: the description starts with `Gate (`, not `Gate:`, so `parseTasks`
+(`deliver-check.mjs:636-651`) reads an ordinary task and `readPhases` gives phase 1 `open: ['1.9']`
+and `gate: null`. The implementer ticked 1.1 to 1.3, left 1.9 as a gate (its contract, "Never tick a
+task whose text starts with `Gate:`", `plugins/core/agents/tdd-implementer.md`, "Stop at the phase
+gate", read loosely), the delivery checker handed `implement` phase 1 again, nothing changed, and
+`decide`'s guard ended the run `no-progress` (`change-loop.mjs:1271`). So the Mac's row 14 is a
+mis-written gate, not a check that needs a commit; the commit case (row 13, round 2's `item-c`) is
+real too and has no other way out. Both are fixed below.
+
+**(a) `test-run` keeps a command's words (its 11, task 7.17).** `testRunCmd`
+(`roadmap-loop.mjs:2018-2054`) joins every argument after `--` with one space (`:2020`) and runs the
+result under `sh -c` (`:2045`). A command given as words loses its quoting: `test-run --change a
+--kind gate -- sh -c 'printf "%s\n" a | grep a'` runs `sh -c printf "%s\n" a | grep a`, whose inner
+shell gets `printf` alone (`printf: usage`), and `-- node -e 'process.exit(5)'` gives `sh` the text
+`node -e process.exit(5)`, a syntax error (both reproduced under `sh` while planning).
+- **The rule.** Exactly one argument after `--`: it runs under `sh -c <that argument>`, as today, so
+  a pipe, `&&` or a redirection written in one quoted string works (`liveCheckCmd`, `:1525`, passes
+  `delivery.live`'s command as one string; so do the `test-slots.test.mjs` tests at `:237`, `:260`,
+  `:268`, `:274`). Two or more: `spawn(args[0], args.slice(1))`, no shell, so each word reaches the
+  program as written. An empty first word, or a single argument that is empty once trimmed, is the
+  usage error it is today (exit 3, nothing taken). The rest is unchanged: `detached: true`, the group
+  kill on a signal, `DEVKIT_TEST_CONCURRENCY`, the exit code (`127` when the program is not found,
+  the `error` event).
+- **The test that relied on the join.** `capacity AC-22 test-run: no run file, or no task in any run
+  file, runs the command at once with no slot` (`test-slots.test.mjs:224-232`) passes `'echo', 'ran',
+  '>', <file>`: four words that work only because they are joined into one shell line, the defect
+  itself. Its invariant (no run file, or no task: the command runs at once with no slot taken) is the
+  verb's, its layer the verb as a process on a fixture clone, its suite test-slots; the edit gives it
+  the one string `` `echo ran > ${file}` ``, and nothing else in it changes. A carve-out (join when a
+  word is a shell operator) is rejected: it guesses at the caller's meaning, and a word `>` that is a
+  real argument (a `grep` pattern) would be read as a redirection.
+- **The texts.** The usage line (`roadmap-loop.mjs:1030`) reads `test-run (--change <id> | --train)
+  --kind suite|gate -- <command> | -- <program> <arg>...`; `capSentence` (`:1490`) keeps its words
+  up to `(--concurrency=${caps.concurrency}).` and adds `Give the command as one quoted argument to
+  run it under sh -c (a pipe, && or a redirection), or as separate words to run that program with no
+  shell.`; the `devkit` skill's step 5 of "A tick" (`plugins/openspec/skills/devkit/SKILL.md:309`)
+  gains the same sentence, and its train item (`:307`) says `detail.command` goes as one quoted
+  argument; `docs/openspec-flow.md` ("The test capacity", `:378`) says "runs the command, one quoted
+  argument under `sh -c`, several words as that program with no shell". The pins searched by text
+  and by name: `roadmap-loop-conductor.test.mjs:1420` matches the cap sentence's end with a regex
+  ending in `$` (edited: the new last sentence), `:1895` and `:1940` match `test-run --train --kind
+  suite -- <detail\.command>` and `test-run --change <id> --kind gate -- <command>` in the skill (K:
+  both literals stay), and no test pins the usage line or the docs' sentence.
+- **The roadmap-conductor delta** gains the requirement "The run's test command keeps a command's
+  words", with the scenarios "An inline command" and "An empty first word".
+
+**(b) A re-hand that changed nothing, read by its open tasks (its 14 and 13, task 7.18).** Today the
+guard of `decide` (`change-loop.mjs:1267-1279`) ends the run `no-progress` whenever the action's
+progress key (`${stage}/${step}@${fingerprint}`, `:1257`; the fingerprint is `flow-check.mjs`'s
+`fingerprint`, `:157-171`: the head, the status, the diff and the untracked files' bytes) equals the
+previous one. For an `implement` hand-off that is right only when the implementer could have done
+something. Which open tasks it cannot do:
+- **A `Conductor:` task** never reaches this guard: the delivery checker gives `conductor-task`
+  when such a task leads the phase and stops an `implement` hand-off before the first one (`stopAt`,
+  `deliver-check.mjs:3035-3046`, the change-delivery requirement "A task marked for the conducting
+  session is not the implementer's"), so the handed tasks hold none, and the session's step has
+  another progress key. Pinned as it passes.
+- **The next phase** is already named: the row carries `phase: <n>` and the brief `step implement
+  {"phase":<n>}`; going from phase 1 to 2 ticks phase 1's tasks and gate in `tasks.md`, which moves
+  the fingerprint, so the key differs and the hand is not judged no-progress. Pinned as it passes.
+- **A task whose check reads a commit.** The implementer never commits (`tdd-implementer.md`, "You
+  don't commit"), so a check that reads `origin/<base>...HEAD` cannot pass in its stage. Recognised by
+  the task's text alone, observable and simple: `needsCommit(text)` (exported, pure) is true when the
+  text holds `...HEAD` or `..HEAD`, `HEAD~` or `HEAD^`, or `origin/<name>..` / `origin/<name>...` with
+  nothing after the dots (the range git ends at `HEAD`): the regex
+  `/\.\.\.?HEAD\b|\bHEAD[~^]|\borigin\/[\w./-]+?\.\.\.?(?![\w.\/-])/`. `git diff origin/main`,
+  `git status` and `git ls-files --others` read the working tree and are not matched.
+- **A task that reads as a gate and is not one**: its description starts with the word `Gate` but
+  not with `Gate:` (`/^Gate\b(?!:)/`), as `item-j`'s 1.9. The implementer leaves it, as a gate; the
+  checker hands it as work. Widening `parseTasks` to take `Gate (…):` as a gate is rejected: the gate
+  form is change-delivery's contract (its scenarios read `Gate:`), and a consumer's CI downloads
+  `deliver-check.mjs`; the plan names the mis-written task instead, and 7.19's schema sentence keeps
+  planners from writing one.
+
+The rule, in the guard, only for the `implement` step and only when `after` equals the action's key
+(every other step, the gate's session step of `change-loop-compozy.test.mjs:2248` included, keeps
+today's rule): `facts.handed` (below) lists the tasks the hand-off gave the implementer. When none
+is plain work (every one `needsCommit` or gate-like):
+1. one gate-like task among them: the run ends `blocked` with the new reason `gate-form`, naming the
+   first such task (`blocked-why.gate-form`: en `{stage} cannot finish task {task}: it reads as a
+   gate, but its text does not start with "Gate:", so the plan needs that task fixed`; pt-BR
+   `{stage} não consegue concluir a tarefa {task}: ela parece uma verificação de fase, mas seu texto não começa com "Gate:", então o plano precisa corrigir essa tarefa`);
+2. else (every one needs a commit) with uncommitted paths outside `openspec/` (`facts.handed.dirty`,
+   the delivery checker's `state.dirty`): the hand-off of the delivery's own `commit` step
+   (`agent('delivery', 'commit-and-pr', 'commit', …)`, the `ROWS.commit` role and the ship-change
+   `commit` row's commit-and-push with no pull request), with `detail: { paths: <dirty>, phase,
+   tasks: <the handed ids> }`; after it the head moves, the next `implement` hand-off has a new key,
+   and the implementer runs the checks on the commit and ticks them;
+3. else (nothing to commit): `no-progress`, as today.
+With one plain task among them, `no-progress` as today. The facts: `nextAction` reads them only when
+the row's step is `implement` and an `after` is given (no other caller pays the read):
+`facts.handed = { tasks: [{ id, text }], dirty }`, the tasks being `parseTasks` of the change's
+`tasks.md` in the row's phase, open, not a gate, before `stopAt` when the row carries one;
+`parseTasks` gains the field `text` (the description; its callers read fields by name, so no pin
+moves: `deliver-check-items.test.mjs:496` and `deliver-check-records.test.mjs:505` map `id`,
+`isGate`, `command`, `isConductor`). With no `facts.handed` (`decide`'s own tests, the CompozyOS
+view) the guard is today's.
+
+The change-coordination delta modifies "The loop does not repeat a stage that made no progress"
+(copied whole from `openspec/specs/change-coordination/spec.md`, its two scenarios kept) with the
+sentence and four scenarios. The message tables gain one key, so the pins by key were searched: the
+`change-loop replies` tests of `change-loop-next.test.mjs` render every key and every `blocked-why.`
+code of both tables (`renderings`, `:84-100`, its `SAMPLE` already has `task` and `stage`) and refuse
+a hyphenated id in a text (`:105-111`): the new text holds none; `BLOCKED_OF` (`:1045`) maps a
+stage agent's failure and is not involved.
+
+**(c) The planner's tasks instruction (its 13, task 7.19).** The `tasks` instruction of
+`plugins/openspec/schemas/devkit-lite/schema.yaml` (`:244-327`), and its copy
+`openspec/schemas/devkit-lite/schema.yaml`, gains after "End each group with a gate task, e.g. …":
+`A small item is one phase: use as few phases as the work needs, since every phase is a separate
+agent run, and split only where one part must be green before the next can start.` The full script's
+instruction (`plugins/openspec/schemas/devkit/schema.yaml:400-410` and its copy) already has the
+phases sentence. All four gain: `The implementer never commits, so every task's check passes on the
+uncommitted working tree: no check reads a commit or a range ending at HEAD (origin/<base>...HEAD,
+HEAD~1); compare with git diff origin/<base> and git status instead. A gate task's description starts
+with exactly Gate: and then its command in backticks; any other first word makes it an ordinary
+task.` `openspec/config.yaml`'s `rules.tasks` (`:60-64`, "One "## N." group per phase, each ending
+with a gate task that names the test command") is left as it is: it is this repository's rule for
+its own changes, which always declare a test command and are rarely small, and it does not contradict
+the schema (one group is one phase, and a small item has one). The schema text is pinned only by
+`change-loop-declared.test.mjs` (T69's `SCHEMA_SENTENCE`, which stays, and `guard.test.mjs`'s
+grill rule, another stage); the new sentences get their own test beside T69. Then the line
+`lite-task-checks-before-commit` of `openspec/roadmaps/coordinator.md` (Round 30) is delivered by
+this change: 7.19 ticks it `- [x]` and ends it with ` Delivered by helper-conductor (design D-37,
+tasks 7.18 and 7.19).`, the roadmaps' convention for a done line (`openspec/roadmaps/train.md:4-5`);
+`merge-setup-at-base` stays open.
+
+**The `place` holds (its observation, not a defect).** With `places 1`, `item-i` and `item-j` were
+held `place` until the run was given `places 9`. That is by design: a change takes a place on
+entering a stage that loads the tests and frees it on leaving that stage (`ADR 0041` decision 13, its
+last sentence; decision 9 keeps the count), whether a helper runs for it or not (the
+roadmap-conductor delta, "A run's places count the changes that load the tests", scenario "Places
+count test load"); the code is `LOAD_PARTS` (`roadmap-loop.mjs:865`), `sessionDecide`'s claim and
+release (`:919-928`) and `localFacts`' `heldPlaces` (`run-file.mjs:240`). The run file before the stop
+(`round-2b/run-file-before-stop.json`) records `occupied` for `item-c` and `item-h`, older items
+waiting for the owner at a load stage, so the one place was taken twice over; the "seven
+owner-waiting items" of the report are the run's owner lines, of which those two hold places. A
+change waiting for the owner at its review resumes at once on the answer, and freeing its place
+would let the answered change and a new one load the machine together, which the places exist to
+prevent. It stays, with no follow-up line; the recipe's round 3 starts from a new scratch project
+(section 2), which holds no old occupied item.
+
+**The rows of D-37** (no test file is added or moved, so `scripts/test-map.json` is not edited:
+`roadmap-loop.mjs`'s key selects `test-slots.test.mjs` and `roadmap-loop-conductor.test.mjs`;
+`change-loop.mjs`'s selects `change-loop-next.test.mjs` and `change-loop-declared.test.mjs`;
+`deliver-check.mjs`'s and the schemas' select `change-loop-declared.test.mjs`; the roadmap file
+selects no test):
+
+| Test file | Test | Task | Expected before the task |
+|---|---|---|---|
+| `test-slots.test.mjs` | `capacity AC-22 test-run: a command given as several words runs as that program with no shell, each word whole` (`-- sh -c 'printf "%s\n" a > <out>'` leaves `a` and a newline in `<out>` and exits 0; `-- <node> -e 'process.exit(5)'` exits 5) | 7.17 | new, red (`printf: usage`, exit 1; a syntax error, exit 2) |
+| `test-slots.test.mjs` | `capacity AC-22 test-run: one argument after -- runs under sh -c, its pipe and redirection kept` (`'printf "%s\n" a \| grep a > <out>'`) | 7.17 | new: pins what passes, seen passing |
+| `test-slots.test.mjs` | `capacity AC-22 test-run: no run file, or no task in any run file, runs the command at once with no slot` | 7.17 | edited: the one string `echo ran > <file>` (invariant, layer and suite above) |
+| `test-slots.test.mjs` | `capacity AC-22 test-run: no -- or an empty command exits 3 with nothing taken, and so does a missing kind` | 7.17 | edited: one more case, `-- '' true` (an empty first word), exit 3; red (today it runs ` true`) |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-22 helper-next: every agent action carries the cap sentence with its --concurrency, and a lone change's next brief does not` | 7.17 | edited: its regex ends with the new last sentence; red until `capSentence` has it |
+| `change-loop-next.test.mjs` | `change-loop decide: K1 an implement re-hand whose handed tasks all read a commit, with work left uncommitted, hands the commit` | 7.18 | new, red (no-progress) |
+| `change-loop-next.test.mjs` | `change-loop decide: K1 an implement re-hand whose handed tasks all read a commit, with nothing uncommitted, still ends no-progress` | 7.18 | new: pins what passes, seen passing |
+| `change-loop-next.test.mjs` | `change-loop decide: K1 an implement re-hand with one plain task among the handed ones still ends no-progress` | 7.18 | new: pins what passes, seen passing |
+| `change-loop-next.test.mjs` | `change-loop decide: K1 an implement re-hand whose open task starts with Gate but not Gate: ends blocked gate-form, naming the task` | 7.18 | new, red (no-progress) |
+| `change-loop-next.test.mjs` | `change-loop decide: K1 a conductor-task row, or an implement row of the next phase at a new fingerprint, after an implement hand-off is not no-progress` | 7.18 | new: pins what passes, seen passing |
+| `change-loop-next.test.mjs` | `change-loop needsCommit: ranges and ancestors of HEAD read a commit; git diff origin/main, git status and the untracked files do not` | 7.18 | new, red (no export) |
+| `change-loop-declared.test.mjs` | `helper-conductor D-37 next --after on a phase whose one open task reads origin/main...HEAD, with an untracked product file, hands the commit` (a `devkit-lite` git fixture, `gitRepo`, phase 1's other tasks ticked, `next --after implementation/implement@<fingerprint>`) | 7.18 | new, red (no-progress) |
+| `change-loop-declared.test.mjs` | `helper-conductor D-37 the four schemas' tasks instruction: checks on the uncommitted tree, the exact Gate: form, and the lite one phase` | 7.19 | new, red |
+| `change-loop-declared.test.mjs` | `coordinator-loop-fixes AC-9 T69 …` | 7.19 | K: `SCHEMA_SENTENCE` stays word for word |
+| `change-loop-compozy.test.mjs` | `change-loop compozy handed key: next --view compozy with the key of the gate and nothing changed is still blocked with no-progress` (`:2248`) | 7.18 | K: a gate is a session step, not `implement` |
+| `change-loop-next.test.mjs` | `change-loop decide: K1 the same action back with nothing changed ends blocked` (`:600-610`) | 7.18 | K: no `handed` fact, today's rule |
+
+
 ### Alternatives considered
 
 | Option | Why not |
@@ -2568,6 +2775,12 @@ conducted run now keeps too, and `ADR 0041` names no board row, so no record cha
 | Keep the board's own run as `f.run` for a named roadmap's change (D-36) | The conducted test would read the board's task, claims, holds and owner line for another roadmap's change, against round-29 AC-4 |
 | Restore main's `waitsFor` and `unpushed` keys (D-36) | Both are computed only under `changeSessions`, which phase 5 removed; no reader is left |
 | Decode every YAML escape of a double-quoted value (D-35) | `\n`, `\t` and `\u…` serve no one-line command a setting takes; a backslash kept as written is the documented limit, and a command that needs them is a script |
+| Join the words after `--` only when one of them is a shell operator (D-37 (a)) | It guesses at the caller's meaning: a word `>` that is a real argument (a `grep` pattern) would be read as shell syntax, which is the defect again |
+| Always run the words with no shell, a one-string command included (D-37 (a)) | `liveCheckCmd` and every brief's gate pass a shell line as one string (`&&`, pipes); they would need a shell of their own each |
+| Count a re-hand's open tasks in the delivery checker and hand the commit before the first re-hand (D-37 (b)) | It would commit a half-done phase on the first return and change the delivery checker's contract, which a consumer's CI downloads; the rule belongs where the repeat is judged, and only when nothing changed |
+| Take `Gate (…):` as a gate in `parseTasks` (D-37 (b)) | The gate form is change-delivery's contract and its scenarios read `Gate:`; a wider form moves every consumer's gates and evidence rows; the plan names the mis-written task and the schema sentence prevents it |
+| Recognise a commit-needing task by a marker the planner writes (D-37 (b)) | A planner that writes the wrong check would not write the marker either; the check's own text is what the implementer runs, so reading it needs no new convention |
+| Free a change's place while it waits for the owner at a load stage (D-37, the `place` holds) | The answer resumes the change at once, so the answered change and the one that took its place would load the machine together, which `ADR 0041` decision 13 counts places to prevent |
 
 ## Risks / Trade-offs
 
@@ -2643,6 +2856,16 @@ conducted run now keeps too, and `ADR 0041` names no board row, so no record cha
 - [Another reader of the loop's ends compares a value the loop does not emit (D-34)] → D-34's table
   checks every value `helperEnd` and its callers branch on at `9fa54e09`, and task 7.12's rows feed
   each the end `decide` builds, so a renamed key turns a row red.
+- [A caller passes a shell line as several words and loses its operators (D-37 (a))] → the skill, the
+  cap sentence and the docs say both forms; an unquoted `&&` is split by the caller's own shell
+  before `test-run` sees it, as today, so only the joined form changes, and it was the broken one.
+- [`needsCommit` matches a task that only mentions a range in prose (D-37 (b))] → the task is still
+  handed first; only a re-hand that changed nothing with uncommitted work hands the commit, a
+  pre-review commit the delivery makes anyway, and the next hand-off goes on from the new head.
+- [The commit hand-off in the implementation leaves the run's place for one step (D-37 (b))] → it is
+  the delivery's own `commit` step, whose stage is no load stage, as at the end of every
+  implementation; the next `implement` hand-off takes a place again through `placeDecision`, with
+  its queue time kept.
 
 ## Migration Plan
 
@@ -2663,7 +2886,8 @@ and the blocked tick's headless run (phase 3); the tick's drive and the texts (p
 (phase 5); the real run, with the scheduled firing's measurement, and the checks (phase 6); the
 real-run fixes (phase 7, D-26 to D-31, then D-32 and D-33 from the Mac's run on `5d16c21c`, then
 D-34 from its re-run of 6.4 and D-35 from its round 2 on a real train, then D-36 from the merge of
-`origin/main` at `e1a8a7b`), built test first after round 2 of 6.1 to 6.4, which then run again on
+`origin/main` at `e1a8a7b`, then D-37 from its round 2b on `9fa54e09`: tasks 7.17 to 7.19 before 7.8
+and 7.9), built test first after round 2 of 6.1 to 6.4, which then run again on
 the rewritten recipe.
 
 **Per surface.**
@@ -2678,8 +2902,14 @@ the rewritten recipe.
   `bothOnTrain`, `addChange` and `prove`) for defect 10's test; D-35 in
   `guard.mjs` (`quotedValue`, `plainValue`, `unclosedQuote`) and `flow-check.mjs` (its `plainValue`
   guard's, imported and exported again); D-36 in `roadmap-loop.mjs` (`boardRows`, only if task
-  7.16's rows show it red) with its rows in `roadmap-named.test.mjs`.
-- `openspec/roadmaps/coordinator.md`: D-34's two follow-up lines (task 7.14).
+  7.16's rows show it red) with its rows in `roadmap-named.test.mjs`; D-37 in `roadmap-loop.mjs`
+  (`testRunCmd`, `USAGE`, `capSentence`, task 7.17), `change-loop.mjs` (`decide`'s guard,
+  `needsCommit`, the `handed` fact in `nextAction`, the `blocked-why.gate-form` key, task 7.18) and
+  `deliver-check.mjs` (`parseTasks`' `text` field, task 7.18).
+- `openspec/roadmaps/coordinator.md`: D-34's two follow-up lines (task 7.14); the line
+  `lite-task-checks-before-commit` ticked as delivered (D-37, task 7.19).
+- `plugins/openspec/schemas/{devkit,devkit-lite}/schema.yaml` and `openspec/schemas/{devkit,devkit-lite}/schema.yaml`:
+  D-37 (c)'s sentences in the `tasks` instruction (task 7.19).
 - `docs/openspec-flow.md`: D-35's sentence on the quoting of a value and its limit (task 7.15).
 - `plugins/openspec/.claude-plugin/plugin.json`: the two settings of D-25.
 - `scripts/test-suite.mjs`: D-25's ceiling.
@@ -2726,20 +2956,29 @@ the rewritten recipe.
   `plugins/openspec/hooks/guard.mjs`, `plugins/openspec/hooks/flow-check.mjs`,
   `plugins/openspec/hooks/guard.test.mjs` and `docs/openspec-flow.md` ("The delivery train"); for
   D-36 `plugins/openspec/hooks/roadmap-named.test.mjs` (its four rows) and
-  `plugins/openspec/hooks/roadmap-loop.mjs` (`boardRows`, only for a red row);
+  `plugins/openspec/hooks/roadmap-loop.mjs` (`boardRows`, only for a red row); for D-37
+  `plugins/openspec/hooks/roadmap-loop.mjs`, `plugins/openspec/hooks/change-loop.mjs`,
+  `plugins/openspec/hooks/deliver-check.mjs`, `plugins/openspec/hooks/test-slots.test.mjs`,
+  `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`,
+  `plugins/openspec/hooks/change-loop-next.test.mjs`,
+  `plugins/openspec/hooks/change-loop-declared.test.mjs`, `plugins/openspec/skills/devkit/SKILL.md`,
+  `docs/openspec-flow.md` ("The test capacity"), the four `schema.yaml` files and
+  `openspec/roadmaps/coordinator.md`;
   `docs/openspec-flow.md` ("The conductor"), `docs/adr/0041-helper-conductor.md` (the
   adr-author's revision, made at `dd27f311`; edited again only if task 7.1's review asks), the tests of D-15's phase 7 rows, and under this change's folder
   `proof/real-run-recipe.md` and `proof/decision.md`. No product or test file is created or
-  deleted; the plan gains the delta `specs/delivery-train/spec.md` (D-35).
+  deleted; the plan gains the delta `specs/delivery-train/spec.md` (D-35), and D-37 edits the deltas
+  `specs/change-coordination/spec.md` and `specs/roadmap-conductor/spec.md`.
 - Delete: `plugins/openspec/skills/devkit-session/SKILL.md`.
 
-**Estimate.** Optimistic 76 h · likely 121 h (the sum of the table below, phase 7's 25 h
-included) · pessimistic 169 h (task
+**Estimate.** Optimistic 79 h · likely 126 h (the sum of the table below, phase 7's 30 h
+included) · pessimistic 175 h (task
 6.1's stop-and-revise case of D-1 found in phase 6 with phases 4 and 5 built: a revision round of the
 plan, D-4's hook moved off `UserPromptSubmit` and the note's carrier, the `devkit` skill's "A tick"
 part where it names the note, and phase 6 run again; or another host behaviour found only in phase
 6; phase 7 adds its own pessimistic case, a hand-off the locks refuse once they read real firings,
-which sends D-11's hand-off rule back to the planner).
+which sends D-11's hand-off rule back to the planner; and D-37's, a commit hand-off the tick's drive
+or a lock refuses mid-implementation, which sends rule (b)2 back to the planner).
 
 | Component | Hours | Type | Risk |
 |---|---|---|---|
@@ -2783,6 +3022,9 @@ which sends D-11's hand-off rule back to the planner).
 | Phase 7: the two follow-up lines in `openspec/roadmaps/coordinator.md` (D-34, task 7.14) | 0.5 | Documentation | LOW |
 | Phase 7: the board's joined condition, D-36's four rows and `boardRows`' `run` for a red row (task 7.16) | 1.5 | Testing | LOW |
 | Phase 7: a quoted value read to its unescaped closing quote, `quotedValue`, flow-check's import and export of guard's `plainValue`, the docs' sentence (D-35, task 7.15) | 1.5 | Core | LOW |
+| Phase 7: `test-run`'s two forms, the usage line, the cap sentence, the skill's and the docs' sentences, the edited tests (D-37 (a), task 7.17) | 1.5 | Core | LOW |
+| Phase 7: the re-hand read by its open tasks, `needsCommit`, the `handed` fact, `parseTasks`' `text`, the `gate-form` key, the delta (D-37 (b), task 7.18) | 2.5 | Core | MEDIUM |
+| Phase 7: the schemas' tasks sentences, their test, the roadmap line ticked (D-37 (c), task 7.19) | 1 | Documentation | LOW |
 
 **Risks** (probability × impact, mitigation):
 - Host behaviour differs from the plan (MEDIUM × HIGH): probe 2 settled the prompt form and the
@@ -2860,6 +3102,12 @@ which sends D-11's hand-off rule back to the planner).
   differently after an update): only a quoted value holding `\"`, `\\` or `''` reads differently,
   the values cut today; D-35's K rows pin every other form, and `docs/openspec-flow.md` states the rule
   and its limit.
+- `test-run`'s two forms change a caller that relied on the join (LOW × MEDIUM: a gate that ran
+  before fails to start): the only caller found relying on it is the test D-37 edits; `liveCheckCmd`
+  and the briefs pass one string, and the docs, the skill and the cap sentence say both forms.
+- The re-hand's new ends hide a real no-progress (LOW × MEDIUM: a loop of commits): rule (b)2 hands
+  the commit only with uncommitted paths outside `openspec/`, so a second re-hand with nothing new
+  ends `no-progress` as today; each side of the condition has its row in D-37.
 
 **Assumptions** (each the place the plan breaks if reality differs):
 - The scheduled-tasks tool's names are `mcp__scheduled-tasks__{create,list}_scheduled_task`, and
@@ -2903,6 +3151,13 @@ which sends D-11's hand-off rule back to the planner).
   (`roadmap-loop.mjs:541`, the lock `runLockPath(file)`: `roadmap-run.lock` beside the default's file,
   `roadmap-run-<name>.lock` beside a named one; requirements triage item 3); no conductor write spans
   two run files under one lock (D-2).
+- The delivery's `commit` step hands `devkit-core:commit-and-pr` a commit and push with no pull
+  request at any point of the delivery part (`ROWS.commit`, `change-loop.mjs:1089`; the ship-change
+  `commit` row), and the hand-off lock allows that agent in a conducted drive as a role of the script
+  (`change-loop.mjs:2880`, `script-role`): D-37 (b)2 hands it during the implementation.
+- A planner's check that reads a commit names it with the forms `needsCommit` reads (`...HEAD`,
+  `..HEAD`, `HEAD~`, `HEAD^`, a bare `origin/<name>..`): round 2's `item-c` (`origin/main...HEAD`,
+  D-34's finding (a)); a check written otherwise is handed and ends `no-progress` as today.
 - The phases of this repository's own changes stay under two hours each (the evidence files of the
   archived changes).
 - `process.kill(pid, 0)` tells a live process from a dead one on the machines that run the

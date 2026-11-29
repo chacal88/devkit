@@ -77,7 +77,7 @@ answer.
   `session-wait`, `check`, the `session-start` action, `--change-sessions`, `--cron`, the
   `devkit-session` skill and its entry guard, the session cron and the session-model switches.
   `placed` and `checkout` stay (ADR 0020).
-- **The real-run fixes** (phase 7, `design.md` D-26 to D-36, after round 2 of task 6.1 on the
+- **The real-run fixes** (phase 7, `design.md` D-26 to D-37, after round 2 of task 6.1 on the
   owner's Mac): the locks read a real firing's first message, which starts with the
   `<scheduled-task>` tag and has no scheduler's header; an item whose id `open` refuses ends blocked
   with its claim released in the same write; a sweep's gate the tick's session did not record waits
@@ -107,8 +107,17 @@ answer.
   strict ruleset and a workflow run from the merge commit) and its follow-up line naming the better
   answer, a merge of the base as the next step (D-34). From the merge of `origin/main` at `e1a8a7b`
   (D-36): `/devkit status` lists a named roadmap's open change from that roadmap's own run file,
-  its claims, holds and owner line included, whichever roadmap's run is conducted. Tasks 6.1 to 6.4
-  run again after it.
+  its claims, holds and owner line included, whichever roadmap's run is conducted. From the Mac's
+  round 2b on `9fa54e09` (`proof/run-real-3.md`, its table of fourteen mapped row by row in D-37):
+  `test-run` runs a command given as several words as that program with no shell, so a quoted
+  argument such as `sh -c 'printf "%s\n" a | grep a'` keeps its grouping, and one argument still runs
+  under `sh -c` (its defect 11); an implementation handed again with nothing changed is read by its
+  open tasks before it ends `no-progress`: a task that reads as a gate but does not start with
+  `Gate:` ends the run blocked naming it (round 2b's `item-j`, its defect 14), and tasks whose checks
+  all read a commit get the commit of the uncommitted work instead (its defect 13); the planner's
+  `tasks` instruction says every check passes on the uncommitted working tree, a gate starts with
+  exactly `Gate:`, and a small `devkit-lite` item is one phase, which delivers the roadmap line
+  `lite-task-checks-before-commit`. Tasks 6.1 to 6.4 run again after it.
 
 Unchanged: the CompozyOS verbs and `.compozy/` (decision 11); a lone `/devkit change`. Non-goals:
 capping a lone change's tests; parsing `<name>` and `round <k>` (`multi-roadmaps`); work on another
@@ -156,7 +165,8 @@ passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
 - Modified: `roadmap-coordination` (session-per-change, periodic check and session models removed;
   places, stop, end, resume, board, machines restated); `coordination-locks` (the entry guard
   removed; stop and hand-off locks for the typed and tick sessions); `change-state` (claims, queue and
-  owner lines as run facts); `change-coordination` (a conducted grill); `stage-models` (a helper's
+  owner lines as run facts); `change-coordination` (a conducted grill; a re-hand that changed
+  nothing read by its open tasks, D-37); `stage-models` (a helper's
   model); `delivery-train` (a quoted train value read with its escaped quotes, D-35).
 
 ## Impact
@@ -171,7 +181,8 @@ passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
 - `plugins/core`: `skills/requirements-grill/SKILL.md`; `skills/review-change/SKILL.md` ("Which path
   runs"). Repository: `scripts/test-suite.mjs`,
   `scripts/test-map.json`, `openspec/config.yaml`, `openspec/schemas/*/schema.yaml`,
-  `openspec/roadmaps/coordinator.md` (D-34's two follow-up lines), `docs/`
+  `openspec/roadmaps/coordinator.md` (D-34's two follow-up lines; the first ticked as delivered,
+  D-37), `docs/`
   (flow, coordination design, roles, generated catalog), the ADRs of D-16. None: `plugins/compozy`,
   `.compozy/`, `plugins/panel`.
 - Dependencies: `multi-roadmaps` (phases 1 to 6 merged into the branch at `89bb20fd`: the words,

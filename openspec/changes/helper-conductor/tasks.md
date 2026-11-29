@@ -723,7 +723,12 @@ double-quoted settings value cut at its first escaped quote), which D-35 decides
 builds, and finding (b) again, which D-34 answers and leaves to its follow-up line. The merge of
 `origin/main` at `e1a8a7b` joined `round-29-link-and-criteria-fixes`' board rows of a named roadmap's
 change with the conductor's run facts in one condition (`boardRows` and `stateRow`), which D-36
-records and task 7.16 tests on each side. Phase 7 starts once the re-approval of this revision is recorded (the
+records and task 7.16 tests on each side. The Mac's round 2b on `9fa54e09` (`proof/run-real-3.md`,
+"Round 2b", its data in `proof/run-real-3/round-2b/`) reported one table of fourteen defects in its
+own numbering, which D-37 maps row by row to this branch's decisions and commits; its three open
+rows are decided there and built by tasks 7.17 (`test-run` keeps an inline command's words), 7.18 (a
+re-hand that changed nothing, read by its open tasks) and 7.19 (the planner's tasks instruction, and
+the roadmap line `lite-task-checks-before-commit` ticked as delivered). Phase 7 starts once the re-approval of this revision is recorded (the
 coordinator records it, given in advance under the owner's delegation), and its gate (7.9) passes
 before 6.1 to 6.4 run again. Every task is test first: write the D-15 rows of its decision ("The rows
 of phase 7"), see each new one fail on the code before the task (a row that says it pins what passes
@@ -731,7 +736,7 @@ is seen passing instead), then make them pass; each edited test's commit names i
 layer and its suite. No test file is added or moved; `scripts/test-map.json` gets one edit, in task
 7.13's commit (D-15); task 7.16's tests go in `roadmap-named.test.mjs`, already a test of
 `roadmap-loop.mjs` in the map. The tasks run in the order listed (7.10 to 7.13 and 7.15, then 7.14 and
-7.16, before 7.8, and 7.9 last). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
+7.16, then 7.17 to 7.19, before 7.8, and 7.9 last). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
 
 - [x] 7.1 The record (D-26, D-28): the adr-author already revised `ADR 0041` at `dd27f311` (its context
   bullet on probe 2's envelope names the real firing's form, the tag first with no header; decision
@@ -949,12 +954,75 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop.test.mjs --test-name-pattern="^roadmap-loop status: a (named roadmap|change no roadmap lists)" --concurrency=2`
   passes, and `grep -cE "^test\('conductor AC-(7|10) board: " plugins/openspec/hooks/roadmap-named.test.mjs`
   prints `4`.
-- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.14's and 7.16's commits, alone on the
+- [ ] 7.17 `test-run` keeps an inline command's words (D-37 (a), the Mac's defect 11): D-37's 7.17 rows
+  first, test first (the new several-words test and the empty-first-word case seen red, the
+  one-string test seen passing). In `testRunCmd` (`roadmap-loop.mjs`), one argument after `--` runs
+  under `sh -c` as today; two or more run as `spawn(args[0], args.slice(1))` with no shell, the same
+  `detached`, signal, `DEVKIT_TEST_CONCURRENCY` and exit-code handling; an empty first word or an
+  empty single argument is the usage error. The test `capacity AC-22 test-run: no run file, or no
+  task in any run file, runs the command at once with no slot` passes the one string
+  `echo ran > <file>` instead of four words; its commit names its invariant (no run file, or no task:
+  the command runs at once with no slot), its layer (the `test-run` verb as a process on a fixture
+  clone) and its suite (test-slots). The usage line and `capSentence` say both forms, and so do the
+  `devkit` skill's "A tick" step 5 and its train item (`detail.command` as one quoted argument) and
+  `docs/openspec-flow.md` ("The test capacity"); the cap sentence's regex in
+  `roadmap-loop-conductor.test.mjs` (the `conductor AC-22 helper-next: every agent action carries the
+  cap sentence …` test) is edited for the new last sentence, and the skill's literals that
+  `roadmap-loop-conductor.test.mjs` matches (`test-run --change <id> --kind gate -- <command>`,
+  `test-run --train --kind suite -- <detail.command>`) stay word for word. No test file is added;
+  `scripts/test-map.json` is not edited (`roadmap-loop.mjs`'s key selects both test files). Files:
+  `plugins/openspec/hooks/roadmap-loop.mjs`, `plugins/openspec/hooks/test-slots.test.mjs`,
+  `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`, `plugins/openspec/skills/devkit/SKILL.md`,
+  `docs/openspec-flow.md`. Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/test-slots.test.mjs --test-name-pattern="^capacity AC-22 test-run" --concurrency=2`
+  passes,
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs --test-name-pattern="^conductor (AC-22 (helper-next: every agent action|skill: the settings list)|skill tick: the tick part)" --concurrency=2`
+  passes, and `grep -c "as separate words to run that program with no shell" plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/skills/devkit/SKILL.md`
+  prints `1` for each file.
+- [ ] 7.18 A re-hand that changed nothing, read by its open tasks (D-37 (b), the Mac's defects 14 and 13):
+  D-37's 7.18 rows first, test first (each red row seen red, each row that pins what passes seen
+  passing). `parseTasks` (`deliver-check.mjs`) gains the field `text`; `change-loop.mjs` exports the
+  pure `needsCommit(text)` with D-37's regex; `nextAction` reads `facts.handed` (the row's phase's
+  open, non-gate tasks before `stopAt`, with their text, and the delivery checker's dirty paths) only
+  when the row's step is `implement` and an `after` is given; `decide`'s guard, for that step when
+  the key repeats, gives `blocked` `gate-form` naming the first gate-like task, else the `commit`
+  hand-off with `paths`, `phase` and `tasks` when every handed task needs a commit and paths are
+  uncommitted, else `no-progress`; the key `blocked-why.gate-form` is added to both `MESSAGES` tables
+  with D-37's texts. Before the edit, grep the tests for `blocked-why.` key lists and sample tables
+  (`change-loop-next.test.mjs`'s `renderings` and its no-internal-term test) and for `parseTasks`'
+  fields; each edited test's commit names its invariant, layer and suite. The change-coordination
+  delta's scenarios are the rows' cases. No test file is added; `scripts/test-map.json` is not
+  edited. Files: `plugins/openspec/hooks/change-loop.mjs`, `plugins/openspec/hooks/deliver-check.mjs`,
+  `plugins/openspec/hooks/change-loop-next.test.mjs`,
+  `plugins/openspec/hooks/change-loop-declared.test.mjs`. Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-next.test.mjs --test-name-pattern="^change-loop (decide: K1|needsCommit|replies)" --concurrency=2`
+  passes,
+  `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-declared.test.mjs --test-name-pattern="^helper-conductor D-37 next --after" --concurrency=2`
+  passes,
+  `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs --test-name-pattern="^change-loop compozy handed key" --concurrency=2`
+  passes, and
+  `node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-items.test.mjs plugins/openspec/hooks/deliver-check-records.test.mjs --test-name-pattern="parseTasks|Conductor" --concurrency=2`
+  passes.
+- [ ] 7.19 The planner's tasks instruction (D-37 (c), the Mac's defect 13): D-37's 7.19 row first, seen
+  red. The `tasks` instruction of `plugins/openspec/schemas/devkit-lite/schema.yaml` and
+  `openspec/schemas/devkit-lite/schema.yaml` gains D-37's one-phase sentence, and all four
+  `schema.yaml` files (both scripts, both copies) gain its working-tree and `Gate:` sentences, word
+  for word as D-37 writes them; T69's `SCHEMA_SENTENCE` stays. `openspec/config.yaml` is not edited
+  (D-37 (c)). The line `lite-task-checks-before-commit` of `openspec/roadmaps/coordinator.md` (Round
+  30) is ticked `- [x]` and ends with ` Delivered by helper-conductor (design D-37, tasks 7.18 and
+  7.19).`; `merge-setup-at-base` is not touched. No test file is added; `scripts/test-map.json` is not
+  edited. Files: the four `schema.yaml` files, `plugins/openspec/hooks/change-loop-declared.test.mjs`,
+  `openspec/roadmaps/coordinator.md`. Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-declared.test.mjs --test-name-pattern="^(helper-conductor D-37 the four schemas|coordinator-loop-fixes AC-9 T69)" --concurrency=2`
+  passes, `grep -c "^- \[x\] lite-task-checks-before-commit " openspec/roadmaps/coordinator.md` prints
+  `1`, `grep -c "^- \[ \] merge-setup-at-base " openspec/roadmaps/coordinator.md` prints `1`, and
+  `python3 scripts/check.py` exits 0.
+- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.17's to 7.19's commits, alone on the
   machine: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, then `node scripts/test-suite.mjs` as a
   background command with `uptime`; `proof/checks-6.6.txt` and `proof/suite-6.7.txt` replaced with
   the new runs. Check: each check exits 0, and the `suite:` line ends `0 fail`.
-- [ ] 7.9 Gate, after 7.10 to 7.16 and 7.8: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
+- [ ] 7.9 Gate, after 7.10 to 7.19 and 7.8: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
 
 ## Workflow follow-up
 

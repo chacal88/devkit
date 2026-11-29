@@ -578,6 +578,19 @@ helper hands to a stage agent SHALL carry the cap. Outside a conducted run nothi
 - **WHEN** a lone `/devkit change` runs its gate in a project with no conducted run
 - **THEN** the gate starts at once, with no slot and no cap
 
+### Requirement: The run's test command keeps a command's words
+The run's test command SHALL run a command given as one argument under `sh -c`, and a command given
+as several arguments as that program with those arguments and no shell, each argument as written.
+Every brief that carries the cap SHALL say both forms.
+
+#### Scenario: An inline command
+- **WHEN** a stage agent runs `test-run --change a --kind gate -- sh -c 'printf "%s\n" a | grep a'`, and then the same command as the one argument `'printf "%s\n" a | grep a'`
+- **THEN** both print `a` and exit 0, and the brief the agent got says both forms
+
+#### Scenario: An empty first word
+- **WHEN** `test-run --change a --kind gate -- '' true` is run
+- **THEN** it exits 3 and takes no slot
+
 ### Requirement: A run's places count the changes that load the tests
 A conducted run's places SHALL count the changes whose current stage loads the tests (the
 implementation, a test stage, the evidence or the review), whether a helper runs for them or not, and

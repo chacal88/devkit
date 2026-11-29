@@ -140,7 +140,12 @@ The run file is `.git/devkit/roadmap-run.json` in the scratch project; the hook 
    `item-a`, none with `why: no-run`; each drive turn ended after a background hand-off and woken by
    its notice; `item-a`'s review round as the Workflow (`review.md` path line `workflow`). Copy one
    line of a tick session's transcript, its first `user` line, to show its JSON shape (a string or a
-   list of text blocks).
+   list of text blocks). In `item-a`'s worktree, while its claim is live, run both forms of the
+   run's test command and copy their output and exit codes (design D-37 (a), the Mac's defect 11):
+   `node "$HOME/hc-run/devkit/plugins/openspec/hooks/roadmap-loop.mjs" test-run --change item-a --kind gate -- sh -c 'printf "%s\n" a | grep a'`
+   and the same with the one argument `'printf "%s\n" a | grep a'`: each prints `a` and exits 0
+   (round 2b: `printf: usage`). Copy the cap sentence of one brief the drive handed: it names both
+   forms.
 5. `item-a`'s plan approval (the full script): one line shown in the typed session and answered
    there by the owner (AC-7).
 6. `/devkit roadmap stop`: `ended` in the run file, the next firing `block` with no model call, the
@@ -208,8 +213,17 @@ branch after task 7.15 (design D-34, defects 9 and 10; D-35), in a scratch proje
   copied;
 - the run's archive pull request (`openspec/` files only) merged on its checks with no train, after
   the drive's `live-check` step ran `delivery.live` and wrote `liveChecked[<id>].head` in the run
-  file; copy both (AC-22);
+  file; copy both (AC-22). Do not pull the main checkout by hand after that merge: the next
+  `helper-next --change <id>` answers the change's archived end (its claim released), never `start`
+  (design D-29, defect 4, tasks 7.5 and 7.5b); copy its output and `git -C <the scratch clone> log -1
+  --format=%h` beside `git rev-parse origin/main`;
 - a parked branch reused and an already-delivered item skipped (AC-19);
+- the `tasks.md` each `devkit-lite` item's planner wrote (design D-37 (c), the Mac's defects 13 and
+  14): one phase, every gate starting with exactly `Gate:`, no check reading `...HEAD`, `..HEAD`,
+  `HEAD~` or `HEAD^`; copy the file. Where a plan still holds a gate in another form, its drive ends
+  `blocked` naming that task (not `no-progress`); where a check still reads a commit, the drive hands
+  the commit once the implementer returns with that task open, and the next implementer ticks it;
+  copy the run file and the drive's actions either way;
 - a planner escalation answered and re-handed (AC-20);
 - the machine split (AC-21): machines set to
   `[{"host":"avel","folder":"<the scratch clone's path on avel>","places":1}]`; every item opens on

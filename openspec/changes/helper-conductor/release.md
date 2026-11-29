@@ -34,6 +34,15 @@ marketplace: minor
   `train: "node -e \"process.exit(0)\""` is the whole command instead of `node -e \`; a value whose
   only closing quote is escaped is refused as an unclosed quote is, and any other backslash is kept
   as written.
+- **devkit-openspec**: `roadmap-loop.mjs test-run` runs a command given as several words after `--`
+  as that program with no shell, each word as written, so `-- sh -c 'printf "%s\n" a | grep a'` keeps
+  its quoting; a command given as one argument still runs under `sh -c`.
+- **devkit-openspec**: an implementation handed again with nothing changed is read by its open tasks
+  before the run ends `no-progress`: a task that reads as a gate but does not start with `Gate:` ends
+  the run blocked naming it, and when every open task's check reads a commit (a range or an ancestor
+  of `HEAD`) the uncommitted work is committed first, so the checks can pass. The `tasks` instruction
+  of both scripts says every check passes on the uncommitted working tree and a gate task starts with
+  exactly `Gate:`, and the `devkit-lite` one adds that a small item is one phase.
 - **devkit-openspec (breaking)**: the change sessions go: the start tickets, the `devkit-session`
   skill and its entry guard, the `session-start` action, `session-next`, `session-wait`, the
   `--change-sessions` and `--cron` flags, the session cron and its `check` verb, and the session-model
