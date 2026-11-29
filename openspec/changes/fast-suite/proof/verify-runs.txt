@@ -69,3 +69,9 @@ python3 scripts/check.py: all checks passed
 python3 scripts/gen-catalog.py --check: exit 0, no output
 node plugins/compozy/kit/scripts/gen-agents.mjs --check: 21 CompozyOS agents are up to date
 openspec validate fast-suite --strict: Change 'fast-suite' is valid
+
+=== env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs --test-name-pattern="^jira-entry AC-10" --concurrency=1 (head 0f83919f, AC-8 part b, D-13)
+exit: 0
+✔ jira-entry AC-10 the roadmap has the live-proof follow-up after jira-entry
+pass 0.1s plugins/openspec/hooks/change-loop-remote-state.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 1
