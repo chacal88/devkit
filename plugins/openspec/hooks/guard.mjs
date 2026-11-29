@@ -1032,9 +1032,9 @@ export function runOf(input, events = transcriptEvents(input)) {
   return command && change ? { change, command: `change ${command.args.replace(/^change\s*/, '')}`.trim(), ended } : null;
 }
 
-// The root a scheduled tick's first message names (helper-conductor D-11): the scheduler's header line, then a `<scheduled-task name="devkit-roadmap-tick-…">` tag
-// and, inside it, at the start of a line, `devkit-roadmap-tick: <root>` (`rootOfPrompt` also checks that the tag's name is that root's task id); null for any other message.
-const SCHEDULED_HEADER = '[SCHEDULED TASK - AUTOMATED FIRING OF A CONFIGURED PROMPT]';
+// The root a scheduled tick's first message names (helper-conductor D-11, D-26): a `<scheduled-task name="devkit-roadmap-tick-…">` tag, with or without the
+// scheduler's header before it (a real firing starts with the tag), and, inside it, at the start of a line, `devkit-roadmap-tick: <root>` (`rootOfPrompt`
+// also checks that the tag's name is that root's task id); null for any other message.
 const TICK_TAG = /<scheduled-task name="(devkit-roadmap-tick-[^"]*)"/;
 // `tick-gate.mjs` computes the same task id (D-5) and reads the same line: a copy, because `guard.mjs` is also downloaded alone (ci mode) and loads no sibling at the top.
 const tickTaskId = (root) => `devkit-roadmap-tick-${basename(root).toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 24)}-${createHash('sha256').update(root).digest('hex').slice(0, 8)}`;
@@ -1045,14 +1045,11 @@ function rootOfTickPrompt(prompt) {
   return line && tickTaskId(line[1]) === tag[1] ? line[1] : null;
 }
 function tickRootOf(content) {
-  const lines = String(content).split('\n');
-  const header = lines.findIndex((line) => line.trim() === SCHEDULED_HEADER);
-  if (header < 0) return null;
-  const rest = lines.slice(header + 1).join('\n');
-  const open = rest.indexOf('<scheduled-task name="devkit-roadmap-tick-');
+  const text = String(content);
+  const open = text.indexOf('<scheduled-task name="devkit-roadmap-tick-');
   if (open < 0) return null;
-  const close = rest.indexOf('</scheduled-task>', open);
-  return rootOfTickPrompt(close < 0 ? rest.slice(open) : rest.slice(open, close));
+  const close = text.indexOf('</scheduled-task>', open);
+  return rootOfTickPrompt(close < 0 ? text.slice(open) : text.slice(open, close));
 }
 
 // The one scan of a transcript (`input.transcript_path`), shared by `runOf` and `roadmapRunOf`: the events of its `user` lines in
@@ -1097,6 +1094,11 @@ export function transcriptEvents(input, { usage = false } = {}) {
       if (typed) events.push({ typed, ...at });
       else if (tickRoot !== null) events.push({ typed: { name: 'devkit', args: 'roadmap tick' }, tickRoot, ...at });
     } else if (Array.isArray(content)) {
+      // A first message that is a list of text blocks (no tool result) is a tick's too, read as the blocks' joined text; never as a typed command (D-26).
+      const tickRoot = opening && !content.some((block) => block?.type === 'tool_result')
+        ? tickRootOf(content.filter((block) => block?.type === 'text' && typeof block.text === 'string').map((block) => block.text).join('\n'))
+        : null;
+      if (tickRoot !== null) { events.push({ typed: { name: 'devkit', args: 'roadmap tick' }, tickRoot, ...at }); continue; }
       events.push({
         texts: content.filter((block) => block?.type === 'tool_result').map(textOf),
         stdout: typeof rec.toolUseResult?.stdout === 'string' ? rec.toolUseResult.stdout : '',

@@ -47,7 +47,7 @@ import { OFFLINE_GH } from './merge-setup.mjs';
 import {
   render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, runFactsOf, PLAN_NOT_HELD, partOfStage,
   HOOKS_DIR, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, withLockFile, HELD_TEXT,
-  loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction,
+  loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction, NAME, refreshBase, knownChange,
 } from './change-loop.mjs';
 import { readiness, liveRuns, startRun, pauseRun, resumeRun, cancelRun, pendingRequests, CHANGE_LOOP } from './compozy-driver.mjs';
 
@@ -1286,6 +1286,9 @@ const CLAIMABLE_CLASSES = ['ready', 'open', 'previous'];
 
 const spent = (r) => `devkit-roadmap: ${r.name !== 'default' ? `${r.name} ` : ''}${r.run.places}\n`;
 
+// The next claim of a run file lets its delegated holds be handed again (D-28): the mark of a hand-off goes.
+const clearHandedMarks = (run) => { for (const h of Object.values(run.holds)) if (h.kind === 'delegated' && h.params) delete h.params.handedAt; };
+
 // `tick --session <id>` (D-6): serves every run of the clone and acts on one. Prints that run's line and one JSON: a claim, the record-delegated action of the sweep, the end of a run, or nothing to claim.
 function tickCmd(args, ctx) {
   const opts = parseOpts(args, { values: ['--session', '--lang', '--load-limit', '--machines'] });
@@ -1314,10 +1317,16 @@ function tickCmd(args, ctx) {
   }
   runs = read();
   const withTask = runs.filter((r) => r.run.task);
-  // Rule 2: a delegated hold whose item has no live claim is recorded by this session.
+  // Rule 2: a delegated hold whose item has no live claim and was not handed since the queue last gave a claim is recorded by this session; the hand-off marks the hold
+  // (`params.handedAt`, D-28), so a session that does not record it does not starve the queue behind it.
+  const handDelegated = (r, id, h) => {
+    updateRun(r.file, (cur) => { if (cur.holds[id]?.kind === 'delegated') cur.holds[id].params = { ...cur.holds[id].params, handedAt: now }; return cur; }, { sleep: ctx.lockSleep });
+    return print(r, { action: { kind: 'record-delegated', change: id, gate: h.params.gate, quote: h.params.quote, line: h.params.line, who: h.params.who } });
+  };
+  const unhandedDelegated = (r, id, h) => h.kind === 'delegated' && !liveClaim(r.run.claims[id], at);
   for (const r of withTask) {
     for (const [id, h] of Object.entries(r.run.holds)) {
-      if (h.kind === 'delegated' && !liveClaim(r.run.claims[id], at)) return print(r, { action: { kind: 'record-delegated', change: id, gate: h.params.gate, quote: h.params.quote, line: h.params.line, who: h.params.who } });
+      if (unhandedDelegated(r, id, h) && !h.params?.handedAt) return handDelegated(r, id, h);
     }
   }
   // Rule 3: the end of the first run that is done or stopping with no live claim.
@@ -1338,6 +1347,7 @@ function tickCmd(args, ctx) {
     updateRun(standing.file, (cur) => {
       if (liveClaim(cur.train?.claim, at)) return cur;
       cur.train = { claim: { session, at: now, heartbeat: now }, hold: null };
+      clearHandedMarks(cur);
       claimed = true;
       return cur;
     }, { sleep: ctx.lockSleep });
@@ -1350,6 +1360,7 @@ function tickCmd(args, ctx) {
     const open = factsOf(r.run).open;
     const classes = new Map(classifyLines(mine.rounds, { archived: new Set([...archived, ...factsOf(r.run).archived]), open, previous: new Set(), declared: {} }).map((l) => [l.id, l.cls]));
     for (const id of readyIds(r.run, factsOf(r.run), at)) {
+      if (r.run.holds[id]?.kind === 'delegated') continue; // a delegated item waits for its gate to be recorded: the sweep's, never a claim (D-28)
       if (!CLAIMABLE_CLASSES.includes(classes.get(id))) continue;
       if (!open.has(id)) { // no folder here: a change claimed by another machine is left to it, one it released is taken over from its pushed branch (D-13)
         const where = remoteVerdict(start, id, ctx);
@@ -1366,10 +1377,17 @@ function tickCmd(args, ctx) {
         if (liveClaim(cur.claims[id], at) || live >= cur.places) return cur;
         cur.claims[id] = { session, at: now, heartbeat: now };
         delete cur.holds[id];
+        clearHandedMarks(cur);
         claimed = true;
         return cur;
       }, { sleep: ctx.lockSleep });
       if (claimed) return print(r, { claim: { change: id, root: locate(start, id).root } });
+    }
+  }
+  // Rule 4b (D-28): nothing was claimed and a delegated hold was handed already: hand the first one again, so a queue with nothing else to do retries the gate at each firing.
+  for (const r of withTask) {
+    for (const [id, h] of Object.entries(r.run.holds)) {
+      if (unhandedDelegated(r, id, h)) return handDelegated(r, id, h);
     }
   }
   // Rule 5.
@@ -1490,9 +1508,22 @@ const LIVE_RED = {
   'pt-BR': (id) => `Os testes que leem os documentos vivos falharam no pull request de ${id}. Diga o que fazer antes do merge.`,
 };
 
+// An id `open` refuses (`change-loop.mjs open`: its `NAME` rule, and `archive`) can never be opened; the roadmap, the claims and the locks take any `isChangeId` (D-27). The end it
+// is given: blocked `cannot-open` with `open`'s own `name-invalid` reply, the owner's line and `declared` entry the session's `reply blocked` would write, and the claim released.
+const refusedByOpen = (id) => !NAME.test(id) || id === 'archive';
+const nameInvalidEnd = (id, lang, root) => ({
+  version: 1, change: id, script: null, root, branch: null, kind: 'end', stage: null, stageTitle: null, end: { state: 'blocked', why: 'cannot-open' }, params: { id }, reply: render(lang, 'name-invalid', { id }),
+});
+// In the run `run` (held under its lock): the hold, the owner's line and the release of `helperEnd`'s blocked row, and the `declared` entry; returns the printed end.
+function recordNameInvalid(run, id, end, now) {
+  helperEnd(run, id, end, { now, standing: null });
+  run.declared[id] = { state: 'blocked', why: 'cannot-open', params: { error: end.reply } };
+  return end;
+}
+
 // What a conducted run does with a change that is not open yet (D-13, D-22): its opening on this machine, as a `start` action carrying the line's request, or a hold: the
 // dependency not archived (`after`) or a loaded machine (`load`), the owner's start-anyway aside. The machines setting places nothing: a loaded machine holds the item.
-function openingOf(start, id, file, { env, load, limit, gh, run }) {
+function openingOf(start, id, file, { env, load, limit, gh, run, lang = 'en' }) {
   const name = runFiles(start).find((r) => r.file === file)?.name ?? 'default';
   const mine = listRoadmaps(start).roadmaps.find((r) => r.name === name);
   const archived = archivedOnDefault(start, { env, gh });
@@ -1503,6 +1534,7 @@ function openingOf(start, id, file, { env, load, limit, gh, run }) {
   const waits = (action) => ({ action, hold: action });
   const held = (why, extra) => waits({ ...base, kind: 'held', held: { why, ...extra }, reply: render('en', why === 'load' ? 'session-held-load' : 'session-held-after', why === 'load' ? { id, load, limit } : { id, after: extra.after }), progressKey: `held/${why}` });
   if (line === undefined) return waits({ ...base, kind: 'end', end: { state: 'blocked', why: 'not-on-roadmap' }, params: { id }, reply: `${id} is on no roadmap line.` });
+  if (refusedByOpen(id)) return waits(nameInvalidEnd(id, lang, root)); // before the `after` and `load` holds: an id `open` refuses never opens (D-27)
   if (line.cls === 'waiting') return held('after', { after: line.waitsFor });
   if (load >= limit && !run.anyway.includes(id)) return held('load', {});
   return { action: { ...base, kind: 'start', request: requestOf(line), progressKey: 'start' } };
@@ -1525,9 +1557,18 @@ export function helperNext(cwd, id, { env = process.env, lang = 'pt-BR', after =
     updateRun(file, (run) => { delete run.claims[id]; return run; }, { sleep: lockSleep });
     return stoppingEnd();
   }
+  // The base is fetched once per call, before the change is judged (D-29): the main checkout is not moved, the fetched `origin/<base>` is read.
+  const fetchBase = baseFetches();
+  const base = mainRoot(start);
+  refreshBase(base, defaultBase(base), { env: cleanOf(env), memo: fetchBase });
   const open = localFacts(start, emptyRun(), env).open;
-  const opening = open.has(id) ? null : openingOf(start, id, file, { env, load, limit, gh, run: readRun(file) });
-  const action = opening?.action ?? nextAction(cwd, id, { env, lang: l, after, openspec, gh, budget: true });
+  // A change is open, or done, when a checkout holds its folder (active or archived) or its archive branch, the fetched base holds its folder, or the base archived it: only
+  // a change none of these knows is opened (`openingOf`); any other is read by the change loop, which ends an archived one.
+  const known = open.has(id) || knownChange(start, id) !== null
+    || tryGit(base, ['ls-tree', '-d', '--name-only', `refs/remotes/origin/${defaultBase(base)}`, `openspec/changes/${id}`]) !== ''
+    || archivedOnDefault(start, { env, gh }).has(id);
+  const opening = known ? null : openingOf(start, id, file, { env, load, limit, gh, run: readRun(file), lang: l });
+  const action = opening?.action ?? nextAction(cwd, id, { env, lang: l, after, openspec, gh, budget: true, fetchBase });
   const facts = opening ? { part: null, waitsFor: null, notInHead: false, hasProposal: false } : sessionFacts(start, id, action, { env, openspec, gh });
   let printed = action;
   updateRun(file, (run) => {
@@ -1535,7 +1576,7 @@ export function helperNext(cwd, id, { env = process.env, lang = 'pt-BR', after =
     pruneOccupied(run, open);
     if (run.claims[id]) run.claims[id].heartbeat = now;
     if (opening) { // the change is not open yet: its opening, or the hold that says why not (D-13: always on this machine, never `--machine`)
-      printed = opening.hold ? helperEnd(run, id, opening.hold, { now, standing }) : action;
+      printed = !opening.hold ? action : opening.hold.end?.why === 'cannot-open' ? recordNameInvalid(run, id, opening.hold, now) : helperEnd(run, id, opening.hold, { now, standing });
       return run;
     }
     const r = sessionDecide({ id, action, ...facts, places: run.places, occupied: run.occupied, queued: run.queued, anyway: run.anyway, load, limit, now, lang: l });
@@ -1875,6 +1916,11 @@ function precheckCmd(args, ctx) {
   const opts = parseOpts(args, { values: ['--change', '--lang', '--load-limit'] });
   if (!opts.value['--change'] || opts.positional.length) throw new LoopUsageError(USAGE);
   const id = changeIdOf('--change', opts.value['--change']);
+  if (refusedByOpen(id)) { // an id `open` refuses is blocked at once, its claim released, in one write (D-27)
+    const end = nameInvalidEnd(id, normalizeLang(opts.value['--lang']), mainRoot(rootOf(ctx.cwd)));
+    updateRun(runFileOfChange(rootOf(ctx.cwd), id), (run) => recordNameInvalid(run, id, end, new Date().toISOString()) && run, { sleep: ctx.lockSleep });
+    return { code: 0, stdout: json({ version: 1, change: id, blocked: 'name-invalid', reply: end.reply }), stderr: '' };
+  }
   const main = mainRoot(rootOf(ctx.cwd));
   const refs = [];
   if (gitOut(main, ['branch', '--list', id], ctx.env)) refs.push(id);

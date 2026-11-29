@@ -239,3 +239,6 @@ export const projectWithRoadmaps = (named = {}, { roadmap = null, config = 'sche
 // The first message of a scheduled tick's session in the shape probe 2 recorded (`proof/p2-result.md`, `envelope`).
 export const SCHEDULED_HEADER = '[SCHEDULED TASK - AUTOMATED FIRING OF A CONFIGURED PROMPT]';
 export const envelopeOf = (root, { name = taskIdOf(root), body = promptOf(root), header = SCHEDULED_HEADER, outside = '' } = {}) => `<system-reminder>\nContents of CLAUDE.md\n</system-reminder>\n${header}\nThis turn was started automatically by a schedule, not typed live by the user.\n${outside}<scheduled-task name="${name}" file="/Users/x/.claude/scheduled-tasks/${name}/SKILL.md">\nThis is an automated run of a scheduled task.\n${body}\n</scheduled-task>`;
+// The first message of a real firing (`proof/run-real-2/prompt-ticks.jsonl`, `proof/run-1.md` "Payload form"): the tag first, no scheduler header, the host's
+// sentence, an empty line and the stored prompt (helper-conductor D-26).
+export const firingOf = (root, { name = taskIdOf(root), body = promptOf(root) } = {}) => `<scheduled-task name="${name}" file="/Users/x/.claude/scheduled-tasks/${name}/SKILL.md">\nThis is an automated run of a scheduled task. The user is not present to answer questions. For implementation details, execute autonomously without asking clarifying questions.\n\n${body}</scheduled-task>`;

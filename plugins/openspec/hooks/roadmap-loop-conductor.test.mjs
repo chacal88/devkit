@@ -17,9 +17,9 @@ import { listWorktrees, approvalState } from './deliver-check.mjs';
 import { runFilePath, runFiles, runFileOfChange, readRun, emptyRun, tickReady, localFacts, localRunFilePath, localRunFiles, pruneOccupied, CLAIM_STALE_MS, limitOf, capacityOf, gatesOf, concurrencyOf } from './run-file.mjs';
 import { placeDecision, limitOf as limitOfLoop, sweepRun, helperEnd, sessionDecide, runCommand, capSentence, mergeGate, boardOf } from './roadmap-loop.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
-import { lkProject, lkStopInput, lkAgentInput, lkOpts, withTmp, recordOf, nothingRecorded, lkTranscript, lkPlain, lkAssistant, lkResult, lkTyped, lkMarker, lkRun, envelopeOf, BRIEF, PLANNER_TYPE, LK_SESSION } from './roadmap-loop-fixtures.mjs';
-import { promptOf } from './tick-gate.mjs';
-import { roadmapStopDecision, roadmapAgentDecision } from './roadmap-loop.mjs';
+import { lkProject, lkStopInput, lkAgentInput, lkOpts, withTmp, recordOf, nothingRecorded, lkTranscript, lkPlain, lkAssistant, lkResult, lkTyped, lkMarker, lkRun, envelopeOf, firingOf, lkCommandText, lkBase, lkSandbox, lkStored, BRIEF, PLANNER_TYPE, LK_SESSION } from './roadmap-loop-fixtures.mjs';
+import { promptOf, rootOfPrompt } from './tick-gate.mjs';
+import { roadmapStopDecision, roadmapAgentDecision, roadmapSubagentStopDecision } from './roadmap-loop.mjs';
 
 const NOW = Date.parse('2026-11-28T16:00:00.000Z');
 const minutes = (n) => new Date(NOW + n * 60_000).toISOString();
@@ -534,6 +534,34 @@ test('conductor AC-5 tick-recorded: clears the delegated hold of a change; a tic
   assert.equal(ticked(tick(root, 'T2')).claim.change, 'a');
 });
 
+// Invariant (D-28): rule 2 hands each delegated hold once until the queue gets a claim (its mark lives in the hold's `params.handedAt`), a delegated item is never claimed,
+// and with nothing else to claim the sweep action is handed again. Layer: `tickCmd`. Suite: the conductor tests.
+const delegatedA = () => ({ gate: 'approval', quote: 'approve plans', line: 4, who: 'Kaue' });
+
+test('conductor AC-8 tick: a record-delegated action handed once and not carried out is not handed again before a ready item is claimed, the claim clears its mark, and the next tick hands it again', () => {
+  const { root } = conducted(['[ ] a', '[ ] b']);
+  patchFile(root, 'default', (run) => ({ ...run, holds: { a: hold('delegated', { params: delegatedA() }) } }));
+  assert.equal(ticked(tick(root, 'T1')).action.kind, 'record-delegated', 'handed the first time');
+  assert.equal(typeof fileOf(root).holds.a.params.handedAt, 'string', 'the mark is written with the hand-off');
+  const second = ticked(tick(root, 'T2'));
+  assert.equal(second.action, undefined, 'not handed again before a ready item is claimed');
+  assert.equal(second.claim.change, 'b', 'the ready item is claimed');
+  assert.equal(fileOf(root).holds.a.params.handedAt, undefined, 'the claim clears the mark');
+  assert.equal(fileOf(root).holds.a.params.gate, 'approval', 'and nothing else of the hold');
+  assert.equal(ticked(tick(root, 'T3')).action.change, 'a', 'the next tick hands it again');
+});
+
+test('conductor AC-8 tick: with nothing else claimable a record-delegated action not carried out is handed again, and a delegated item is never claimed', () => {
+  const { root } = conducted(['[ ] a']);
+  patchFile(root, 'default', (run) => ({ ...run, holds: { a: hold('delegated', { params: delegatedA() }) } }));
+  for (const session of ['T1', 'T2', 'T3']) {
+    const t = ticked(tick(root, session));
+    assert.deepEqual([t.action?.kind, t.action?.change, t.claim], ['record-delegated', 'a', undefined], session);
+    assert.equal(fileOf(root).claims.a, undefined, `${session}: the delegated item is not claimed`);
+    assert.equal(typeof fileOf(root).holds.a.params.handedAt, 'string', `${session}: the mark is on the hold`);
+  }
+});
+
 // ---------------------------------------------------------------- the tick's drive of one change (D-7)
 
 const AT = '2026-11-28T16:00:00.000Z';
@@ -953,33 +981,94 @@ const bareOrigin = (root) => {
   git(root, 'push', '-q', 'origin', 'main');
   return origin;
 };
+const gitOut = (root, args) => git(root, ...args);
 const precheck = (root, id) => jsonOf(cmd(root, ['precheck', '--change', id, ...FLAGS]).stdout);
 
 test('conductor AC-19 precheck: a branch parked on origin that holds the change\'s folder is reused, one without it is branch-taken, none asks whether the base delivers it', () => {
-  const { root } = conducted(['[ ] z', '[ ] y', '[ ] x']);
+  const { root } = conducted(['[ ] zz', '[ ] yy', '[ ] xx']);
   bareOrigin(root);
-  git(root, 'checkout', '-q', '-b', 'z');
-  putFiles(root, { 'openspec/changes/z/proposal.md': '# z\n' });
+  git(root, 'checkout', '-q', '-b', 'zz');
+  putFiles(root, { 'openspec/changes/zz/proposal.md': '# zz\n' });
   git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', 'z');
-  git(root, 'push', '-q', 'origin', 'z');
+  git(root, 'commit', '-q', '-m', 'zz');
+  git(root, 'push', '-q', 'origin', 'zz');
   git(root, 'checkout', '-q', 'main');
-  git(root, 'branch', '-q', '-D', 'z');
-  git(root, 'branch', 'y');
-  assert.deepEqual(precheck(root, 'z'), { version: 1, change: 'z', reuse: 'origin/z' });
-  assert.deepEqual(precheck(root, 'y'), { version: 1, change: 'y', blocked: 'branch-taken' });
-  assert.deepEqual(precheck(root, 'x'), { version: 1, change: 'x', check: 'delivered' });
+  git(root, 'branch', '-q', '-D', 'zz');
+  git(root, 'branch', 'yy');
+  assert.deepEqual(precheck(root, 'zz'), { version: 1, change: 'zz', reuse: 'origin/zz' });
+  assert.deepEqual(precheck(root, 'yy'), { version: 1, change: 'yy', blocked: 'branch-taken' });
+  assert.deepEqual(precheck(root, 'xx'), { version: 1, change: 'xx', check: 'delivered' });
 });
 
 test('conductor AC-19 precheck: a local branch that holds the folder is reused, and no origin reads only the local branches', () => {
-  const { root } = conducted(['[ ] z', '[ ] w']);
-  git(root, 'checkout', '-q', '-b', 'z');
-  putFiles(root, { 'openspec/changes/z/proposal.md': '# z\n' });
+  const { root } = conducted(['[ ] zz', '[ ] ww']);
+  git(root, 'checkout', '-q', '-b', 'zz');
+  putFiles(root, { 'openspec/changes/zz/proposal.md': '# zz\n' });
   git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', 'z');
+  git(root, 'commit', '-q', '-m', 'zz');
   git(root, 'checkout', '-q', 'main');
-  assert.equal(precheck(root, 'z').reuse, 'z');
-  assert.equal(precheck(root, 'w').check, 'delivered');
+  assert.equal(precheck(root, 'zz').reuse, 'zz');
+  assert.equal(precheck(root, 'ww').check, 'delivered');
+});
+
+// Invariant (D-29): `helper-next` judges whether its change is open or done from a freshly fetched base: a change its worktree archived on `chore/archive-<id>` (the folder moved
+// under `archive/`, not committed) or whose folder is only on the fetched `origin/<base>` is never opened again. Layer: `helperNext`. Suite: the conductor tests.
+test('conductor AC-19 helper-next: a change its worktree archived on chore/archive-<id> after its merge, with the main checkout behind origin, is not opened again, and one whose folder is only on the fetched origin is not opened either', () => {
+  const { root } = conducted(['[ ] item-a', '[ ] item-b']);
+  const origin = bareOrigin(root);
+  // item-a: merged, then archived in its worktree on chore/archive-item-a; the main checkout holds no folder of it
+  const wt = join(tmpFolder('devkit-conductor-archive-'), 'wt');
+  git(root, 'worktree', 'add', '-q', '-b', 'chore/archive-item-a', wt, 'main');
+  putFiles(wt, { 'openspec/changes/archive/2026-11-29-item-a/proposal.md': '# item-a\n' });
+  // item-b: its folder came in with a merge the main checkout has not fetched
+  const other = tmpFolder('devkit-conductor-other-');
+  git(other, 'clone', '-q', origin, '.');
+  putFiles(other, { 'openspec/changes/item-b/.openspec.yaml': 'schema: devkit\n', 'openspec/changes/item-b/proposal.md': '# item-b\n' });
+  git(other, 'add', '-A');
+  git(other, 'commit', '-q', '-m', 'merge item-b');
+  git(other, 'push', '-q', 'origin', 'main');
+  assert.equal(gitOut(root, ['ls-tree', '-d', '--name-only', 'refs/remotes/origin/main', 'openspec/changes/item-b']), '', 'the clone has not fetched it');
+  for (const id of ['item-a', 'item-b']) {
+    patchFile(root, 'default', (run) => ({ ...run, claims: { [id]: freshClaim('T1') } }));
+    const r = helperNext(root, id);
+    const out = JSON.parse(r.stdout.slice(r.stdout.indexOf('{'))); // an action, or the error of a change no checkout holds
+    assert.notEqual(out.kind, 'start', `${id}: ${r.stdout}`);
+    assert.equal(out.request, undefined, `${id}: nothing is opened`);
+  }
+});
+
+// Invariant (D-27): an id `open` refuses (one letter, `archive`) is blocked `cannot-open` with `open`'s own reply, its owner line and its `declared` entry, and its claim
+// released, in one write; the next tick goes on to the next item. Layer: `precheckCmd` and `openingOf`/`helperNext`. Suite: the conductor tests.
+const refusedReply = (id, lang = 'en') => render(lang, 'name-invalid', { id });
+const blockedCannotOpen = (root, id) => {
+  const run = fileOf(root);
+  return [run.holds[id].kind, run.holds[id].params, run.ownerWaits[id].gate, run.ownerWaits[id].questions, run.declared[id], run.claims[id]];
+};
+
+test('conductor AC-19 precheck: an id open refuses (one letter, archive) is blocked cannot-open with the name-invalid reply, its owner line and its declared entry, and its claim released, in one write', () => {
+  const { root } = conducted(['[ ] a', '[ ] archive', '[ ] bb']);
+  patchFile(root, 'default', (run) => ({ ...run, claims: { a: freshClaim('T1'), archive: freshClaim('T2') } }));
+  for (const id of ['a', 'archive']) {
+    const r = cmd(root, ['precheck', '--change', id, ...FLAGS]);
+    assert.equal(r.code, 0, r.stdout);
+    assert.deepEqual(jsonOf(r.stdout), { version: 1, change: id, blocked: 'name-invalid', reply: refusedReply(id) });
+    assert.deepEqual(blockedCannotOpen(root, id), ['blocked', { why: 'cannot-open' }, 'decision', [refusedReply(id)], { state: 'blocked', why: 'cannot-open', params: { error: refusedReply(id) } }, undefined]);
+  }
+  const pt = cmd(root, ['precheck', '--change', 'a', '--lang', 'pt-BR', '--load-limit', '80']);
+  assert.equal(jsonOf(pt.stdout).reply, refusedReply('a', 'pt-BR'), 'the reply is in the run\'s language');
+  assert.equal(jsonOf(cmd(root, ['precheck', '--change', 'bb', ...FLAGS]).stdout).check, 'delivered', 'an id open accepts is checked as before');
+  assert.equal(fileOf(root).holds.bb, undefined, 'and nothing is written for it');
+});
+
+test('conductor AC-19 helper-next: a claimed id open refuses ends blocked cannot-open with the name-invalid reply and releases the claim in the same write, whatever its dependency, and the next tick claims the next item', () => {
+  const { root } = conducted(['[ ] bb', '[ ] a (after: bb)', '[ ] archive']);
+  patchFile(root, 'default', (run) => ({ ...run, claims: { a: freshClaim('T1') } }));
+  const out = jsonOf(helperNext(root, 'a').stdout);
+  assert.deepEqual([out.kind, out.end.state, out.end.why, out.reply], ['end', 'blocked', 'cannot-open', refusedReply('a')], 'its dependency is not archived, and it is still no `after` hold');
+  assert.deepEqual(blockedCannotOpen(root, 'a'), ['blocked', { why: 'cannot-open' }, 'decision', [refusedReply('a')], { state: 'blocked', why: 'cannot-open', params: { error: refusedReply('a') } }, undefined]);
+  patchFile(root, 'default', (run) => ({ ...run, claims: { archive: freshClaim('T1') } }));
+  assert.equal(jsonOf(helperNext(root, 'archive').stdout).end.why, 'cannot-open', 'archive too');
+  assert.equal(ticked(tick(root, 'T2')).claim.change, 'bb', 'the next tick claims the next item');
 });
 
 test('conductor AC-19 skip: records the skipped hold with its source and one line for the owner, and the run is done once every item is skipped or archived', () => {
@@ -1037,34 +1126,34 @@ const MACHINES = JSON.stringify([{ host: 'avel', folder: '/home/me/repo', places
 const helperAt = (root, id, { load = 10, extra = [] } = {}) => helperNext(root, id, ['--machines', MACHINES, ...extra], { load });
 
 test('conductor AC-21 helper-next: with the machines setting listing avel and this machine loaded, the item is held load and never opened for avel', () => {
-  const { root } = conducted(['[ ] a']);
-  patchFile(root, 'default', (run) => ({ ...run, claims: { a: freshClaim('T1') } }));
-  const r = helperAt(root, 'a', { load: 95 });
+  const { root } = conducted(['[ ] aa']);
+  patchFile(root, 'default', (run) => ({ ...run, claims: { aa: freshClaim('T1') } }));
+  const r = helperAt(root, 'aa', { load: 95 });
   assert.equal(r.code, 1, r.stdout);
   const out = jsonOf(r.stdout);
   assert.deepEqual([out.kind, out.end, out.machine], ['end', { state: 'running', why: 'load' }, undefined]);
-  assert.deepEqual([fileOf(root).holds.a.kind, fileOf(root).claims.a, fileOf(root).placed], ['load', undefined, {}]);
+  assert.deepEqual([fileOf(root).holds.aa.kind, fileOf(root).claims.aa, fileOf(root).placed], ['load', undefined, {}]);
   assert.doesNotMatch(r.stdout, /avel/);
 });
 
 test('conductor AC-21 helper-next: with this machine holding more open changes than avel the item opens here, with no machine named', () => {
-  const { root } = conducted(['[ ] a', '[ ] b', '[ ] c']);
-  addOpen(root, 'b');
-  addOpen(root, 'c');
-  patchFile(root, 'default', (run) => ({ ...run, claims: { a: freshClaim('T1') } }));
-  const r = helperAt(root, 'a');
+  const { root } = conducted(['[ ] aa', '[ ] bb', '[ ] cc']);
+  addOpen(root, 'bb');
+  addOpen(root, 'cc');
+  patchFile(root, 'default', (run) => ({ ...run, claims: { aa: freshClaim('T1') } }));
+  const r = helperAt(root, 'aa');
   assert.equal(r.code, 0, r.stdout);
   const out = jsonOf(r.stdout);
-  assert.deepEqual([out.kind, out.request, out.machine, out.remote], ['start', 'a', undefined, undefined]);
-  assert.equal(fileOf(root).claims.a.session, 'T1', 'the claim goes on while it opens');
+  assert.deepEqual([out.kind, out.request, out.machine, out.remote], ['start', 'aa', undefined, undefined]);
+  assert.equal(fileOf(root).claims.aa.session, 'T1', 'the claim goes on while it opens');
   assert.deepEqual(fileOf(root).placed, {});
 });
 
 test('conductor AC-4 helper-next: an unopened line whose dependency is not archived is held after, and one on no line is blocked', () => {
-  const { root } = conducted(['[ ] a', '[ ] b (after: a)']);
-  patchFile(root, 'default', (run) => ({ ...run, claims: { b: freshClaim('T1') } }));
-  const out = jsonOf(helperNext(root, 'b').stdout);
-  assert.deepEqual([out.end, fileOf(root).holds.b.kind, fileOf(root).holds.b.params.after], [{ state: 'running', why: 'after' }, 'after', 'a']);
+  const { root } = conducted(['[ ] aa', '[ ] bb (after: aa)']);
+  patchFile(root, 'default', (run) => ({ ...run, claims: { bb: freshClaim('T1') } }));
+  const out = jsonOf(helperNext(root, 'bb').stdout);
+  assert.deepEqual([out.end, fileOf(root).holds.bb.kind, fileOf(root).holds.bb.params.after], [{ state: 'running', why: 'after' }, 'after', 'aa']);
   patchFile(root, 'default', (run) => ({ ...run, claims: { zz: freshClaim('T1') } }));
   assert.equal(jsonOf(helperNext(root, 'zz').stdout).end.why, 'not-on-roadmap');
 });
@@ -1315,14 +1404,89 @@ test('conductor locks envelope run: no run without the line, with another task\'
   assert.equal(runOfTick(root, undefined, { body: promptOf(other), name: taskIdOf(other) }), null, 'a line naming another root');
   assert.equal(runOfTick(root, undefined, { body: 'nothing here', outside: `${promptOf(root)}\n` }), null, 'the line before the tag');
   assert.equal(GUARD.roadmapRunOf({ transcript_path: lkTranscript([lkPlain(`${envelopeOf(root, { body: 'nothing here' })}\n${promptOf(root)}`), lkAssistant(), lkMarker(1)]), cwd: root }), null, 'the line after the tag closes');
-  assert.equal(runOfTick(root, undefined, { header: 'A normal message' }), null, 'no scheduler header');
   assert.equal(GUARD.roadmapRunOf({ transcript_path: lkTranscript([lkPlain('hello'), lkAssistant(), lkPlain(envelopeOf(root)), lkMarker(1)]), cwd: root }), null, 'the text typed in a later message');
+});
+
+test('conductor locks envelope run: the real first message of a firing, the tag first with no scheduler header, makes a run in roadmap tick, and so do probe 2\'s form and a header of other words', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const other = lkProject(['[ ] a'], { a: {} });
+  const run = (first) => GUARD.roadmapRunOf({ transcript_path: lkTranscript([lkPlain(first), lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}')]), cwd: root });
+  const tick = { command: 'roadmap tick', stopping: false };
+  assert.deepEqual(run(firingOf(root)), tick, 'the real form: the tag is the first thing');
+  assert.deepEqual(run(envelopeOf(root)), tick, 'probe 2\'s form, the scheduler\'s header before the tag');
+  assert.deepEqual(run(envelopeOf(root, { header: 'A normal message' })), tick, 'a header of other words is text before the tag and changes nothing');
+  assert.equal(run(firingOf(root, { name: taskIdOf(other) })), null, 'a tag whose id is not the root\'s');
+  assert.equal(run(firingOf(root, { body: 'nothing here' })), null, 'no devkit-roadmap-tick line');
+  assert.equal(run(firingOf(root, { body: promptOf(other), name: taskIdOf(other) })), null, 'a line naming another root');
+});
+
+const listLine = (blocks) => lkStored({ type: 'user', message: { role: 'user', content: blocks } });
+const textBlocks = (text) => text.split('\n').map((line) => ({ type: 'text', text: line }));
+
+test('conductor locks envelope run: a first message whose content is a list of text blocks is read as their joined text, a list with a tool result is not, and the list form never reads a typed command', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const run = (...lines) => GUARD.roadmapRunOf({ transcript_path: lkTranscript([...lines, lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}')]), cwd: root });
+  const tick = { command: 'roadmap tick', stopping: false };
+  assert.deepEqual(run(listLine([{ type: 'text', text: firingOf(root) }])), tick, 'one text block');
+  assert.deepEqual(run(listLine(textBlocks(firingOf(root)))), tick, 'one block a line: joined with a newline they are the message');
+  assert.deepEqual(run(listLine(textBlocks(envelopeOf(root)))), tick, 'probe 2\'s form as a list');
+  assert.equal(run(listLine([{ type: 'text', text: firingOf(root) }, { type: 'tool_result', tool_use_id: 'toolu-1', content: 'x' }])), null, 'a list with a tool result');
+  assert.equal(run(listLine([{ type: 'text', text: lkCommandText('/devkit', 'roadmap tick') }])), null, 'the list form never reads a typed command');
+  assert.equal(run(lkPlain('hello'), lkAssistant(), listLine([{ type: 'text', text: firingOf(root) }])), null, 'a list that is not the first message');
 });
 
 test('conductor locks envelope run: an unreadable transcript is no run, and an owner\'s typed roadmap tick is read as before', () => {
   const root = lkProject(['[ ] a'], { a: {} });
   assert.equal(GUARD.roadmapRunOf({ transcript_path: join(root, 'missing.jsonl'), cwd: root }), null);
   assert.deepEqual(GUARD.roadmapRunOf({ transcript_path: lkTranscript([lkTyped('roadmap tick'), lkAssistant(), lkMarker(1)]), cwd: root }), { command: 'roadmap tick', stopping: false });
+});
+
+test('conductor locks envelope copies: guard\'s run detection and tick-gate\'s rootOfPrompt read the same root from the real firing, probe 2\'s form and the list form, and both refuse another task\'s tag', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const other = lkProject(['[ ] a'], { a: {} });
+  const guardReads = (blocks) => GUARD.roadmapRunOf({ transcript_path: lkTranscript([listLine(blocks), lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}')]), cwd: root }) !== null;
+  const forms = (name) => [['real firing', firingOf(root, { name })], ['probe 2\'s form', envelopeOf(root, { name })]];
+  for (const [form, text] of forms(taskIdOf(root))) {
+    assert.equal(rootOfPrompt(text), root, `rootOfPrompt, ${form}`);
+    assert.ok(guardReads(textBlocks(text)), `guard, ${form}, as a list`);
+    assert.ok(guardReads([{ type: 'text', text }]), `guard, ${form}, as one block`);
+  }
+  for (const [form, text] of forms(taskIdOf(other))) {
+    assert.equal(rootOfPrompt(text), null, `rootOfPrompt, ${form}, another task's tag`);
+    assert.equal(guardReads(textBlocks(text)), false, `guard, ${form}, another task's tag`);
+  }
+});
+
+// Invariant: in a tick's session opened by the real first message the three locks of a conducted run apply (they answered `no-run` through all of round 2's firings).
+// Layer: guard.mjs's run detection read by roadmap-loop.mjs's stop, agent and subagent-stop decisions. Suite: the conductor tests.
+const ROUND_2_TYPES = ['codebase-researcher', 'requirements-triage', 'change-planner', 'adr-author', 'plan-readiness-reviewer', 'tdd-implementer', 'pr-verifier', 'commit-and-pr', 'code-quality-reviewer', 'test-coverage-reviewer'].map((role) => `devkit-core:${role}`);
+test('conductor locks real firing: in a tick\'s session opened by the real first message, the stop with a live claim and no wait is refused once, a hand-off of each agent type round 2 recorded is judged for the claimed change, and a stage agent\'s stop without its file is refused once', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  putFiles(root, { 'openspec/changes/a/.openspec.yaml': 'schema: devkit\nx-devkit-flow: 2\n' }); // a change as `open` makes it today: the flow that lists the triage helper
+  lockRun(root, { claims: { a: mine() } });
+  const transcript = lkTranscript([lkPlain(firingOf(root)), lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}')]);
+  withTmp((tmp) => {
+    const input = lkStopInput(root, transcript, quiet);
+    const first = roadmapStopDecision(input, lkOpts());
+    assert.deepEqual([first.decision, first.why, first.change], ['refuse', 'claim-open', 'a']);
+    assert.match(recordOf(tmp).key, /^tick:a:/);
+    assert.deepEqual([roadmapStopDecision(input, lkOpts()).decision, roadmapStopDecision(input, lkOpts()).why], ['allow', 'same-state'], 'refused once');
+  });
+  const judged = ROUND_2_TYPES.map((type) => {
+    const d = roadmapAgentDecision(lkAgentInput(root, transcript, type, BRIEF('a')), lkOpts());
+    return { type, decision: d.decision, why: d.why, change: d.change };
+  });
+  assert.deepEqual(judged.filter((d) => d.decision !== 'allow' || d.why === 'no-run' || d.change !== 'a'), [], 'every type is judged for a, and none is refused');
+  assert.equal(fileOf(root).inflight.a.agentType, ROUND_2_TYPES[ROUND_2_TYPES.length - 1], 'the last hand-off is marked under way');
+  lockRun(root, { claims: { a: mine() }, inflight: {} });
+  const agentFile = join(lkSandbox(), 'agent-0001.jsonl');
+  writeFileSync(agentFile, `${lkStored({ type: 'user', isSidechain: true, agentId: 'agent-0001', message: { role: 'user', content: BRIEF('a') } })}\n${lkAssistant()}\n`);
+  const sub = lkBase(root, transcript, { hook_event_name: 'SubagentStop', stop_hook_active: false, agent_id: 'agent-0001', agent_type: PLANNER_TYPE, agent_transcript_path: agentFile, last_assistant_message: 'done', background_tasks: [], session_crons: [] });
+  withTmp(() => {
+    const refused = roadmapSubagentStopDecision(sub, lkOpts());
+    assert.deepEqual([refused.decision, refused.why, refused.change], ['refuse', 'no-file', 'a']);
+    assert.equal(roadmapSubagentStopDecision(sub, lkOpts()).decision, 'allow', 'refused once');
+  });
 });
 
 test('conductor locks stop: the typed session is allowed once the run file records the task, and after the run\'s end', () => {
@@ -1488,6 +1652,18 @@ test('conductor skill tick: the tick part runs tick, carries out its output and 
   assert.match(part, /requirements-grill/);
   assert.match(part, /Workflow/);
   assert.match(part, /devkit-roadmap-tick:/);
+});
+
+test('conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run', () => {
+  const item = tickPart().split('\n').find((l) => l.includes('run `precheck --change <id>'));
+  assert.ok(item, 'the precheck item');
+  assert.match(item, /`\{ blocked: 'name-invalid' \}`: the claim is released and the owner's line written; end the drive, running nothing more/);
+});
+
+test('conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more', () => {
+  const item = tickPart().split('\n').find((l) => l.includes('`action.kind` `record-delegated`'));
+  assert.ok(item, 'the record-delegated item');
+  assert.match(item, /A delegation the session does not record \(it judges the standing answer is not the owner's\) is left as it is, with no `record-delegated` and no `tick-recorded` call: run the tick once more, which goes on to the queue; if that tick hands the same action again, end the turn\./);
 });
 
 test('conductor skill tick: the tick part reads whole as a file at the note\'s path, with no skill-dir or setting placeholder', () => {

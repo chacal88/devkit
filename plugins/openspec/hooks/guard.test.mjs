@@ -2264,6 +2264,17 @@ test('multi-roadmaps D-14 skill: the Roadmap section names the files, the flags,
   assert.match(skillPart('\n## Status\n', '\n## Project\n'), /the roadmaps lines come first when named roadmaps exist/);
 });
 
+// Invariant (helper-conductor D-30): the conductor paragraph says where the tick's options are read and that a project-scope install sets them in the project's settings env,
+// and that a note which used a default says so. Layer: docs text. Suite: guard.
+test('conductor docs settings: the conductor paragraph of docs/openspec-flow.md says where the tick\'s options are read and that a project-scope install sets them in the project\'s settings env', () => {
+  const para = namedRead('docs', 'openspec-flow.md').split('\n').find((l) => l.startsWith('**The conductor'));
+  assert.ok(para, 'the paragraph "The conductor"');
+  for (const name of ['CLAUDE_PLUGIN_OPTION_LANGUAGE', 'CLAUDE_PLUGIN_OPTION_LOAD_LIMIT', 'CLAUDE_PLUGIN_OPTION_MACHINES']) assert.ok(para.includes(`\`${name}\``), name);
+  assert.match(para, /The tick's options come from the pack's settings as the prompt hook's process gets them/);
+  assert.match(para, /with a project-scope install the host may pass none, so set them in the `env` of the project's `\.claude\/settings\.json` \(or `\.claude\/settings\.local\.json`\)/);
+  assert.match(para, /a note that used a default says so in its second line/);
+});
+
 // Invariant: the flow page's roadmap section says what a named roadmap is: its file, its own run file, the shared pool.
 // Layer: docs text. Suite: guard.
 test('multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph and the file rows name roadmap files', () => {

@@ -716,7 +716,7 @@ is seen passing instead), then make them pass; each edited test's commit names i
 layer and its suite. No test file is added or moved, so `scripts/test-map.json` is not edited (D-15).
 Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
 
-- [ ] 7.1 The record (D-26, D-28): the adr-author already revised `ADR 0040` at `dd27f311` (its context
+- [x] 7.1 The record (D-26, D-28): the adr-author already revised `ADR 0040` at `dd27f311` (its context
   bullet on probe 2's envelope names the real firing's form, the tag first with no header; decision
   2's detection reads the `<scheduled-task name="devkit-roadmap-tick-...">` tag with or without the
   scheduler's header and the line `devkit-roadmap-tick: <root>` inside it; decision 3's sweep says a
@@ -726,7 +726,7 @@ Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
   `docs/adr/0040-helper-conductor.md` (only on a finding). Check: the adr-reviewer agent passes the
   record, and `python3 scripts/check.py` exits 0 (green since this plan revision put round 2's
   Portuguese quotes in backticks).
-- [ ] 7.2 A real firing's first message (D-26): the six D-26 rows first (four new tests in
+- [x] 7.2 A real firing's first message (D-26): the six D-26 rows first (four new tests in
   `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`, the edited `conductor locks envelope
   run: no run without the line …`, the `real firing` form of the loop in
   `plugins/openspec/hooks/tick-gate.test.mjs` with its `FIRING` constant), with `firingOf` in
@@ -735,7 +735,7 @@ Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
   from `guard.mjs`. Check: `node scripts/test-suite.mjs --test-name-pattern="^(conductor locks|tick-gate AC-3 hook)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/tick-gate.test.mjs`
   passes, and `grep -c SCHEDULED_HEADER plugins/openspec/hooks/guard.mjs` prints `0`. A hand-off the
   `conductor locks real firing` test finds refused is brought back to the planner, not fixed here.
-- [ ] 7.3 An id `open` refuses (D-27): the D-27 rows first (the two new `conductor AC-19` tests, the
+- [x] 7.3 An id `open` refuses (D-27): the D-27 rows first (the two new `conductor AC-19` tests, the
   new `conductor skill tick: a precheck that answers name-invalid …`, and the edited ids of the two
   `conductor AC-19 precheck` tests, `conductor AC-21 helper-next: … the item opens here …` and
   `conductor AC-4 helper-next: …`); then `precheckCmd` and `openingOf` with `open`'s rule, the one
@@ -743,21 +743,21 @@ Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
   `plugins/openspec/hooks/roadmap-loop.mjs`, and the `precheck` item of "A tick" in
   `plugins/openspec/skills/devkit/SKILL.md`. Check: `node scripts/test-suite.mjs --test-name-pattern="^conductor (AC-19|AC-21|AC-4|skill tick)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
   passes.
-- [ ] 7.4 The sweep that starves no queue (D-28): the D-28 rows first (the two new `conductor AC-8
+- [x] 7.4 The sweep that starves no queue (D-28): the D-28 rows first (the two new `conductor AC-8
   tick` tests and the new `conductor skill tick: a record-delegated action the session does not
   record …`; `conductor AC-5 tick-recorded …` read and kept); then rule 2's `handedAt`, rule 4's skip
   of a delegated item and its clearing of the marks, and rule 4b in `tickCmd`
   (`plugins/openspec/hooks/roadmap-loop.mjs`), and the `record-delegated` item's sentence in
   `plugins/openspec/skills/devkit/SKILL.md`. Check: `node scripts/test-suite.mjs --test-name-pattern="^(conductor (AC-8|AC-5|skill tick)|tick-gate AC-3 rule 5 delegated)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/tick-gate.test.mjs`
   passes.
-- [ ] 7.5 `helper-next` from a freshly fetched base (D-29): the D-29 rows first (the new `conductor
+- [x] 7.5 `helper-next` from a freshly fetched base (D-29): the D-29 rows first (the new `conductor
   AC-19 helper-next: a change its worktree archived …` and `fresh-base-check 21` in
   `plugins/openspec/hooks/roadmap-loop.test.mjs`; `fresh-base-check 11` read and kept); then the
   fetch, the record passed to `nextAction` and the open or done judgement in `helperNext`
   (`plugins/openspec/hooks/roadmap-loop.mjs`, `refreshBase` and `knownChange` imported from
   `change-loop.mjs`). Check: `node scripts/test-suite.mjs --test-name-pattern="^(conductor AC-19|fresh-base-check)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/change-loop-release-note.test.mjs`
   passes.
-- [ ] 7.6 The pack's options and their defaults (D-30): the D-30 rows first (the edited `tick-gate
+- [x] 7.6 The pack's options and their defaults (D-30): the D-30 rows first (the edited `tick-gate
   AC-3 hook (<form>): an unset setting is left out of the tick call …` and the new `conductor docs
   settings: …` in `plugins/openspec/hooks/guard.test.mjs`); then the note's second line in `noteOf`
   (`plugins/openspec/hooks/tick-gate.mjs`) and the two sentences of "The conductor" in

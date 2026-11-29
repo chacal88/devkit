@@ -46,12 +46,22 @@ export function rootOfPrompt(prompt) {
 
 const shellQuote = (text) => `'${text.replace(/'/g, `'\\''`)}'`;
 
-// The tick's note (prompt form S-B): the call of the tick and where its drive is written. A setting left unset is left out.
+// The tick's note (prompt form S-B): the call of the tick and where its drive is written. A setting left unset is left out of the call; the note's second line then names each
+// one with the default the tick uses and where to set it (D-30). The defaults are literal here, as this module imports nothing before the prompt matched (D-4); a test holds them
+// equal to `normalizeLang(undefined)` and `DEFAULT_LIMIT`.
+const SETTINGS = [
+  { flag: '--lang', variable: 'CLAUDE_PLUGIN_OPTION_LANGUAGE', fmt: (v) => v, left: 'language pt-BR' },
+  { flag: '--load-limit', variable: 'CLAUDE_PLUGIN_OPTION_LOAD_LIMIT', fmt: (v) => v, left: 'load limit 80' },
+  { flag: '--machines', variable: 'CLAUDE_PLUGIN_OPTION_MACHINES', fmt: shellQuote, left: 'machines none' },
+];
 function noteOf(session, env) {
   const pack = env.CLAUDE_PLUGIN_ROOT ?? '';
-  const flags = [['--lang', env.CLAUDE_PLUGIN_OPTION_LANGUAGE, (v) => v], ['--load-limit', env.CLAUDE_PLUGIN_OPTION_LOAD_LIMIT, (v) => v], ['--machines', env.CLAUDE_PLUGIN_OPTION_MACHINES, shellQuote]]
-    .filter(([, value]) => typeof value === 'string' && value.trim() !== '').map(([flag, value, fmt]) => ` ${flag} ${fmt(value)}`).join('');
-  return `devkit tick note: session ${session}. Run: node "${pack}/hooks/roadmap-loop.mjs" tick --session ${session}${flags}. Then read the part "A tick" of ${pack}/skills/devkit/SKILL.md and carry out the tick's output as it says; never ask anything.`;
+  const given = SETTINGS.map((setting) => ({ ...setting, value: env[setting.variable] })).map((setting) => ({ ...setting, set: typeof setting.value === 'string' && setting.value.trim() !== '' }));
+  const flags = given.filter((setting) => setting.set).map((setting) => ` ${setting.flag} ${setting.fmt(setting.value)}`).join('');
+  const first = `devkit tick note: session ${session}. Run: node "${pack}/hooks/roadmap-loop.mjs" tick --session ${session}${flags}. Then read the part "A tick" of ${pack}/skills/devkit/SKILL.md and carry out the tick's output as it says; never ask anything.`;
+  const left = given.filter((setting) => !setting.set).map((setting) => `${setting.left} (${setting.variable})`);
+  if (left.length === 0) return first;
+  return `${first}\ndevkit tick note: defaults used, not in this hook's environment: ${left.join(', ')}. With a project-scope install, set them in the env of the project's .claude/settings.json or .claude/settings.local.json (docs/openspec-flow.md, "The conductor").`;
 }
 
 function logDecision(env, session, decision, why) {

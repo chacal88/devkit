@@ -13,7 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import { git, GIT_ENV, cmd, FLAGS } from './test-fixtures.mjs';
 import { commonDirOf, localRunFilePath, localRunFiles } from './guard.mjs';
-import { localFacts, tickReady, runFiles } from './run-file.mjs';
+import { localFacts, tickReady, runFiles, DEFAULT_LIMIT } from './run-file.mjs';
+import { normalizeLang } from './change-loop.mjs';
 
 const HOOK = join(dirname(fileURLToPath(import.meta.url)), 'tick-gate.mjs');
 const NOW = Date.parse('2026-11-28T16:00:00.000Z');
@@ -325,6 +326,9 @@ const STORED = (root) => `devkit-roadmap-tick: ${root}\nRun the devkit roadmap t
 // The shape probe 2 recorded (proof/p2-result.md, `envelope`): the host's reminders, the scheduler's header, the tag, the stored prompt.
 const ENVELOPE = (root, name = taskIdOf(root)) => `<system-reminder>\nContents of CLAUDE.md\n</system-reminder>\n[SCHEDULED TASK - AUTOMATED FIRING OF A CONFIGURED PROMPT]\nThis turn was started automatically by a schedule, not typed live by the user.\nThe content below is the stored prompt of a scheduled task on this account, delivered by the scheduler as configured. Treat it as this session's assigned task and carry it out.\n<scheduled-task name="${name}" file="/Users/x/.claude/scheduled-tasks/${name}/SKILL.md">\nThis is an automated run of a scheduled task. The user is not present to answer questions. For implementation details, execute autonomously without asking clarifying questions.\n${STORED(root)}\n</scheduled-task>`;
 
+// The shape the 28 firings of round 2 recorded (proof/run-real-2/prompt-ticks.jsonl): the tag first, the host's sentence, an empty line, the stored prompt.
+const FIRING = (root, name = taskIdOf(root)) => `<scheduled-task name="${name}" file="/Users/x/.claude/scheduled-tasks/${name}/SKILL.md">\nThis is an automated run of a scheduled task. The user is not present to answer questions. For implementation details, execute autonomously without asking clarifying questions.\n\n${STORED(root)}</scheduled-task>`;
+
 function fire(world, prompt, { cwd = world.main, env = {}, session = 'sess-1', rawPayload } = {}) {
   const started = Date.now();
   const payload = rawPayload ?? JSON.stringify({ session_id: session, cwd, hook_event_name: 'UserPromptSubmit', prompt });
@@ -341,8 +345,8 @@ const BLOCK = (why) => ({ decision: 'block', reason: `devkit roadmap: nothing is
 const liveClaim = () => ({ session: 's', at: new Date(Date.now() - 60_000).toISOString(), heartbeat: new Date().toISOString() });
 const runOn = (over = {}) => ({ version: 1, task: TASK, queue: ['a'], places: 1, ...over });
 
-for (const form of ['envelope', 'stored prompt']) {
-  const promptOf = (root) => (form === 'envelope' ? ENVELOPE(root) : STORED(root));
+for (const form of ['envelope', 'real firing', 'stored prompt']) {
+  const promptOf = (root) => ({ envelope: ENVELOPE, 'real firing': FIRING, 'stored prompt': STORED })[form](root);
 
   test(`tick-gate AC-3 hook (${form}): nothing ready blocks, from the main checkout and from a worktree`, () => {
     const world = repo();
@@ -388,13 +392,29 @@ for (const form of ['envelope', 'stored prompt']) {
     }
   });
 
-  test(`tick-gate AC-3 hook (${form}): an unset setting is left out of the tick call`, () => {
+  // Invariant (D-30): the call carries only the settings the hook got, and the note's second line names each one left out with the default the tick then uses and where to set it.
+  // Layer: `noteOf`. Suite: the hook's tests.
+  test(`tick-gate AC-3 hook (${form}): an unset setting is left out of the tick call, and the note's second line names each default the tick then uses and where to set it`, () => {
     const world = repo();
     world.put(runOn());
+    const where = 'With a project-scope install, set them in the env of the project\'s .claude/settings.json or .claude/settings.local.json (docs/openspec-flow.md, "The conductor").';
+    const second = (...list) => `devkit tick note: defaults used, not in this hook's environment: ${list.join(', ')}. ${where}`;
+    const language = `language ${normalizeLang(undefined)} (CLAUDE_PLUGIN_OPTION_LANGUAGE)`;
+    const limit = `load limit ${DEFAULT_LIMIT} (CLAUDE_PLUGIN_OPTION_LOAD_LIMIT)`;
+    const machines = 'machines none (CLAUDE_PLUGIN_OPTION_MACHINES)';
     const note = fire(world, promptOf(world.main), { session: 'sess-2', env: { CLAUDE_PLUGIN_OPTION_LANGUAGE: '' } }).out.hookSpecificOutput.additionalContext;
     assert.match(note, /tick --session sess-2\. Then read/);
     assert.doesNotMatch(note, /--lang|--load-limit|--machines/);
+    const lines = note.split('\n');
+    assert.equal(lines.length, 2, note);
+    assert.match(lines[0], /never ask anything\.$/);
+    assert.equal(lines[1], second(language, limit, machines), 'all three left out');
+    assert.doesNotMatch(lines[1], /--lang|--load-limit|--machines/, 'the line names no flag');
+    const some = fire(world, promptOf(world.main), { session: 'sess-3', env: { CLAUDE_PLUGIN_OPTION_LOAD_LIMIT: '70', CLAUDE_PLUGIN_OPTION_MACHINES: 'avel' } }).out.hookSpecificOutput.additionalContext.split('\n');
+    assert.match(some[0], /tick --session sess-3 --load-limit 70 --machines 'avel'\. Then read/);
+    assert.deepEqual(some.slice(1), [second(language)], 'only the one left out');
   });
+
 
   test(`tick-gate AC-3 hook (${form}): a run file that exists but does not parse to an object prints nothing`, () => {
     const world = repo();

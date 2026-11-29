@@ -1669,6 +1669,26 @@ test('fresh-base-check 12: roadmap next fetches the base once for the changes it
   assert.equal(git(t.main, 'rev-parse', 'origin/main'), remote);
 });
 
+// helper-conductor D-29: the tick's drive of one change judges its change (open, delivered or archived) from the base it fetched, once per call.
+// Invariant: one fetch per `helper-next` call, before the judgement, and a fetch that fails judges from the local copy. Layer: `helperNext`. Suite: roadmap-loop.
+test('fresh-base-check 21: helper-next fetches the base once per call before it judges its change, and a fetch that fails judges from the local copy', () => {
+  const { t, remote, stale } = staleRoadmap();
+  putRun(t.main, { task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: new Date().toISOString() }, queue: ['a'], places: 1, claims: { a: { session: 'T1', at: new Date().toISOString(), heartbeat: new Date().toISOString() } } });
+  const shim = gitShim();
+  const next = () => cmd(t.main, ['helper-next', '--change', 'a', '--session', 'T1', ...FLAGS], { env: shim.env(cleanEnv) });
+  assert.notEqual(next().code, 3);
+  assert.equal(shim.fetches().length, 1, 'one fetch for the call');
+  assert.equal(git(t.main, 'rev-parse', 'origin/main'), remote, 'the base is the fetched one');
+  git(t.main, 'update-ref', 'refs/remotes/origin/main', stale);
+  git(t.main, 'remote', 'set-url', 'origin', MISSING_ORIGIN(t));
+  shim.clear();
+  const r = next();
+  assert.notEqual(r.code, 3, r.stdout + r.stderr);
+  assert.equal(shim.fetches().length, 1, 'the failed fetch is tried once');
+  assert.equal(jsonOf(r.stdout).baseFetch?.ok, false, 'the action carries the failed fetch');
+  assert.equal(git(t.main, 'rev-parse', 'origin/main'), stale, 'judged from the local copy');
+});
+
 test('fresh-base-check 13: the roadmap wait fetches the base at every poll', async () => {
   const { t, wt, gh, env } = deliveredChange();
   const shim = gitShim();
