@@ -187,8 +187,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `$.session.send` (saved to `proof/validate.txt`).
 - [ ] 5.3 The documents of D-16: rewrite `plugins/panel/README.md`; the panel section and the reads of
   `docs/openspec-flow.md` (`## The panel: devkit-panel`); the `devkit-panel` rows of `README.md` and
-  `docs/conventions.md`; the description in `plugins/panel/.claude-plugin/plugin.json` and
-  `.claude-plugin/marketplace.json` (same text, `userConfig` untouched); `python3 scripts/gen-catalog.py`;
+  `docs/conventions.md`; no pack manifest is edited (the description in
+  `plugins/panel/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` is `coordination-cleanup`'s); `python3 scripts/gen-catalog.py`;
   the entry `ADR [coordination-panels] the panels read the change state, a JSON board of every roadmap and
   the shown change's stage results and tasks, amends 0017` at the end of the `ADRs:` line of
   `openspec/config.yaml`; the line `- Amended by ADR [coordination-panels] (coordination-panels.md)` in
@@ -233,7 +233,9 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `phases.ts`, so the file (or its two expressions and their parity check) stays; `lines.ts` and `look.ts`
   hold the helpers the old files re-export; `report.test.tsx` and the old fixtures go with the old files.
 - The PR's own CI (`check`, `devkit-reviews`) is proven on the pull request only.
-- The manifest descriptions edited in 5.3 make the delivery train's join refuse this head: when it is
-  clean and green, merge the PR through GitHub (`gh pr merge <n> --merge --match-head-commit <sha>`).
+- At the archive, add to the `coordination-cleanup` roadmap line: the description of `devkit-panel` in
+  `plugins/panel/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` still names buttons
+  that fill the prompt; this change edits no manifest so its pull request rides the delivery train
+  (the coordinator's decision of 2026-11-29).
 - Archive the change after the review bench and the delivery; the tick lands in the roadmap file that
   lists it.

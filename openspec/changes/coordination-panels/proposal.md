@@ -39,8 +39,8 @@ roadmap run, the named roadmaps of ADR 0039 and the change state of ADR 0017 are
   and its conducted-change search are no longer drawn. `register.tsx` stops importing `commands.ts`,
   `conducted.ts`, `detail.ts`, `steps.ts`, `report.ts`, `sessions.ts` and the old `pane.tsx`; the files
   stay on disk for `coordination-cleanup` to delete.
-- The panel-button scenarios of the `change-coordination` spec go; the pack's README, types, manifest
-  description and the guide's panel section follow.
+- The panel-button scenarios of the `change-coordination` spec go; the pack's README, types and the guide's panel
+  section follow; the manifest description is left to `coordination-cleanup`.
 
 **Non-goals.** No change to `change-loop.mjs state` (no stage results, time, session or who acts in it);
 the study's board A extras (the five counts, the machine on every card, an Open link to a session, the
@@ -120,8 +120,8 @@ and parity tests of `plugins/openspec/hooks/roadmap-board.test.mjs` on the merge
 - `devkit-openspec` (`plugins/openspec/hooks/roadmap-loop.mjs`): a new `status --board` output and one
   placing function under the text board; `scripts/test-map.json` names the new test.
 - `devkit-panel` (`plugins/panel/`): a new pane in new modules, `register.tsx` rewritten, the old files
-  undrawn; `panel.test.tsx` rewritten; new fixtures from real output; README, types and manifest
-  description.
+  undrawn; `panel.test.tsx` rewritten; new fixtures from real output; README and types; no manifest
+  is edited.
 - Repository docs: `docs/openspec-flow.md` (the panel section and `status --board`), `README.md`,
   `docs/conventions.md`, `docs/catalog.md` (generated), `openspec/config.yaml` (the ADR list) and
   ADR 0017's header.

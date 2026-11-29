@@ -498,9 +498,10 @@ the panel's `.test.tsx` files are not in the suite.
 `plugins/panel/README.md` (rewritten for the five screens, the reads, the refresh rule, read-only and the
 validator's calls line; the catalog markers kept), `plugins/panel/types/index.d.ts`, the panel section of
 `docs/openspec-flow.md` (`## The panel: devkit-panel`, `:400`) and its roadmap section (`status --board`),
-the `devkit-panel` row of `README.md` and of `docs/conventions.md`, the description in
-`plugins/panel/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (the old one names
-buttons that fill the prompt, false after this change), `docs/catalog.md` by `python3 scripts/gen-catalog.py`,
+the `devkit-panel` row of `README.md` and of `docs/conventions.md`, `docs/catalog.md` by `python3 scripts/gen-catalog.py`
+(the description in `plugins/panel/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` names
+buttons that fill the prompt, false after this change; no manifest is edited here, so the pull request rides
+the delivery train, and the description is `coordination-cleanup`'s),
 the `ADR [coordination-panels]` entry at the end of the `ADRs:` line of `openspec/config.yaml`, and `-
 Amended by ADR [coordination-panels] (coordination-panels.md)` in ADR 0017's header. No version, no
 `CHANGELOG.md` line, no ADR number (`release.md`).
@@ -547,7 +548,7 @@ of `openspec/config.yaml` is the one the old pane already made (`project.ts:22-2
 - [The refactor of `boardRows` changes a word] → T-9's golden text, plus the five board test files unchanged.
 - [A read takes 15-25 s, longer on a loaded machine] → `Atualizando…` keeps the last read drawn; limits 120 s; one read at a time.
 - [`collectRoadmap` runs once per roadmap: six on the merged base] → measured in task 1.4; a `status --board` above 100 s there (the limit 120 s less a margin for a loaded machine) stops the phase for a plan revision, so AC-17 is never recorded on a timed-out read; a read that times out in use keeps its last good answer (D-4).
-- [The manifest description edit trips the delivery train's join] → the PR merges through GitHub when clean and green (Workflow follow-up).
+- [The manifest description stays false until `coordination-cleanup`] → the README and the guide say what the pane does; the follow-up is on that roadmap line (Workflow follow-up).
 - [The host's mod API differs from the old pane's assumptions] → the live skeleton of task 1.7, before any screen is built.
 - [`plugin test` refuses by its rollout switch] → task 1.1 checks `plugin test --help`, and the `-p "ok"` refresh of `CONTRIBUTING.md`.
 
@@ -576,7 +577,7 @@ documents → the real run.
   `openspec/changes/coordination-panels/proof/`.
 - Modify: `plugins/openspec/hooks/roadmap-loop.mjs`; `scripts/test-map.json`;
   `plugins/panel/hooks/{register.tsx,panel.test.tsx,project.ts,detail.ts,report.ts,pane.tsx}`;
-  `plugins/panel/{README.md,types/index.d.ts,.claude-plugin/plugin.json}`; `.claude-plugin/marketplace.json`;
+  `plugins/panel/{README.md,types/index.d.ts}`;
   `docs/openspec-flow.md`; `README.md`; `docs/conventions.md`; `docs/catalog.md`; `openspec/config.yaml`;
   `docs/adr/0017-a-change-state-is-derived-in-one-place.md`; `plugins/openspec/hooks/guard.test.mjs`.
 - Delete: none.
@@ -609,7 +610,7 @@ Optimistic 30 h · likely 42 h · pessimistic 60 h.
 | A read past 120 s with six roadmaps | MEDIUM | MEDIUM | measured in 1.4, above 100 s stops the phase for a plan revision; a timeout in use keeps the last good answer under its line (D-4) |
 | Host API differs from the plan (`ui.open` options, `Link` file URLs) | LOW | HIGH | live skeleton in phase 1, before the screens |
 | `plugin test` unavailable (rollout switch) | MEDIUM | MEDIUM | 1.1 checks it; the refresh run of `CONTRIBUTING.md` |
-| Manifest edit refused by the train | HIGH | LOW | merge through GitHub, Workflow follow-up |
+| Manifest description false until `coordination-cleanup` | HIGH | LOW | README and guide are right; follow-up on that roadmap line |
 | A sibling merges `roadmap-loop.mjs` | LOW | MEDIUM | `helper-conductor`'s note in the proposal; re-run T-9 on a merged base |
 
 ### Assumptions
