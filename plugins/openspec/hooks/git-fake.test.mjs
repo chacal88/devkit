@@ -48,7 +48,10 @@ function world() {
   const exec = (side, args, { cwd = '$R', input, extra } = {}) => {
     const realArgs = args.map((arg) => swap(side, arg));
     const options = { cwd: swap(side, cwd), env: env(extra), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] };
-    if (input !== undefined) options.input = input;
+    if (input !== undefined) {
+      options.input = input;
+      options.stdio = ['pipe', 'pipe', 'pipe'];
+    }
     const result = side === 'real' ? spawnSync('git', realArgs, options) : fake.runner.spawnSync(realArgs, options);
     return { status: result.status, stdout: back(side, result.stdout), stderr: back(side, result.stderr) };
   };
@@ -434,6 +437,28 @@ test('git-seam-tests F-1 remotes: push, ls-remote and fetch answer as git does b
   w.git(['-C', '$clone', 'rev-parse', 'origin/pinned']);
 });
 
+test('git-seam-tests F-1 remotes: push --force-with-lease=<ref>:<expected> answers as git does for a new branch, an expected value and a stale one', () => {
+  const w = world();
+  origin(w);
+  w.git(['-C', '$R', 'push', '-q', 'origin', 'main']);
+  w.git(['-C', '$R', 'branch', 'feat']);
+  w.git(['-C', '$R', 'push', '-q', '--force-with-lease=refs/heads/feat:', 'origin', 'feat:refs/heads/feat']);
+  w.git(['-C', '$R', 'ls-remote', 'origin']);
+  w.git(['-C', '$R', 'ls-remote', 'origin', 'refs/heads/feat']);
+  w.git(['-C', '$R', 'ls-remote', 'origin', 'refs/heads/none']);
+  w.git(['-C', '$R', 'ls-remote', '--heads', 'origin']);
+  w.git(['-C', '$R', 'push', '-q', '--force-with-lease=refs/heads/feat:', 'origin', 'feat:refs/heads/feat'], { stderr: false });
+  w.tick();
+  w.write('$R/f.txt', 'f\n');
+  w.git(['-C', '$R', 'switch', '-q', 'feat']);
+  w.git(['-C', '$R', 'add', 'f.txt']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'feat work']);
+  const before = w.git(['-C', '$R', 'rev-parse', 'origin/feat']).stdout.trim();
+  w.git(['-C', '$R', 'push', '-q', `--force-with-lease=refs/heads/feat:${before}`, 'origin', 'feat:refs/heads/feat']);
+  w.git(['-C', '$R', 'ls-remote', '--heads', 'origin']);
+  w.git(['-C', '$R', 'push', '-q', `--force-with-lease=refs/heads/feat:${before}`, 'origin', 'feat:refs/heads/feat'], { stderr: false });
+});
+
 test('git-seam-tests F-1 remotes: a rejected push, a forced lease and the checked out branch answer as git does', () => {
   const w = world();
   origin(w);
@@ -657,6 +682,301 @@ test('git-seam-tests F-1 worktree: add, list, remove and prune answer as git doe
 
 // ---------------------------------------------------------------- F-2 to F-10 and the process shape
 
+// ---------------------------------------------------------------- F-1 forms the batch-1 conversions added (git-seam-tests task 3.2)
+
+// A repository on `main` with two commits and a folder, as the forms below read it.
+const twoCommits = (w) => {
+  init(w);
+  w.write('$R/a.txt', 'one\ntwo\nthree\n');
+  w.write('$R/dir/b.txt', 'b\n');
+  w.git(['-C', '$R', 'add', '-A']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'first']);
+  w.tick();
+  w.write('$R/a.txt', 'one\ntwo\nthree\nfour\n');
+  w.git(['-C', '$R', 'add', '-A']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'second']);
+  w.tick();
+};
+
+test('git-seam-tests F-1 repository: a folder with no repository, symbolic-ref of another name and the shallow and git-path reads answer as git does', () => {
+  const w = world();
+  w.folder('plain');
+  w.git(['-C', '$plain', 'rev-parse', '--show-toplevel'], { stderr: true });
+  w.git(['-C', '$plain', 'symbolic-ref', '--short', '-q', 'HEAD'], { stderr: true });
+  w.git(['-C', '$plain', 'status', '--porcelain'], { stderr: true });
+  twoCommits(w);
+  w.git(['-C', '$R', 'symbolic-ref', '--short', '-q', 'refs/remotes/origin/HEAD']);
+  w.git(['-C', '$R', 'symbolic-ref', 'refs/remotes/origin/HEAD'], { stderr: true });
+  w.git(['-C', '$R', 'rev-parse', '--is-shallow-repository']);
+  w.git(['-C', '$R', 'rev-parse', '--git-path', 'rebase-merge']);
+  w.git(['-C', '$R', 'rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD']);
+  w.git(['-C', '$R', 'worktree', 'add', '-q', '-b', 'wt', '$R/_wt']);
+  w.git(['-C', '$R/_wt', 'rev-parse', '--git-path', 'rebase-merge']);
+});
+
+test('git-seam-tests F-1 refs: branch --all, branch -m and checkout -B answer as git does', () => {
+  const w = world();
+  w.folder('origin');
+  twoCommits(w);
+  w.git(['init', '-q', '--bare', '$origin']);
+  w.git(['-C', '$R', 'remote', 'add', 'origin', '$origin']);
+  w.git(['-C', '$R', 'push', '-q', 'origin', 'main']);
+  w.git(['-C', '$R', 'fetch', '-q', 'origin']);
+  w.git(['-C', '$R', 'branch', 'side']);
+  w.git(['-C', '$R', 'branch', '--list', '--all']);
+  w.git(['-C', '$R', 'branch', '-a']);
+  w.git(['-C', '$R', 'branch', '-m', 'side', 'renamed']);
+  w.git(['-C', '$R', 'branch', '--list']);
+  w.git(['-C', '$R', 'branch', '-m', 'main', 'trunk']);
+  w.git(['-C', '$R', 'branch', '--show-current']);
+  w.git(['-C', '$R', 'branch', '-m', 'trunk', 'renamed'], { stderr: false });
+  w.git(['-C', '$R', 'checkout', '-q', '-B', 'renamed']);
+  w.git(['-C', '$R', 'checkout', '-q', '-B', 'fresh']);
+  w.git(['-C', '$R', 'branch', '--show-current']);
+  w.git(['-C', '$R', 'remote']);
+  w.git(['-C', '$R', 'remote', '-v']);
+});
+
+test('git-seam-tests F-1 reads: status with --porcelain=v1 and a pathspec, and diff of the working folder against a revision with --binary', () => {
+  const w = world();
+  twoCommits(w);
+  w.write('$R/a.txt', 'one\n2\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\neleven\n');
+  w.write('$R/dir/c.txt', 'new file\n');
+  w.write('$R/untracked.txt', 'u\n');
+  w.git(['-C', '$R', 'add', 'dir/c.txt']);
+  w.git(['-C', '$R', 'status', '--porcelain=v1', '-z', '-uall']);
+  w.git(['-C', '$R', 'status', '--porcelain', '-z', '-uall', '--', 'dir']);
+  w.git(['-C', '$R', 'status', '--porcelain', '--', 'a.txt', 'untracked.txt']);
+  w.git(['-C', '$R', 'status', '--porcelain', '--', 'nothing-here']);
+  w.git(['-C', '$R', 'diff', 'HEAD', '--binary']);
+  w.write('$R/a.txt', 'one\ntwo\nthree\nfour\n');
+  w.git(['-C', '$R', 'diff', 'HEAD', '--binary']);
+  w.write('$R/dir/b.txt', 'b\nmore\n');
+  w.write('$R/empty.txt', '');
+  w.git(['-C', '$R', 'add', 'empty.txt']);
+  w.git(['-C', '$R', 'diff', 'HEAD', '--binary']);
+  w.remove('$R/dir/b.txt');
+  w.git(['-C', '$R', 'rm', '-q', '--cached', 'a.txt']);
+  w.git(['-C', '$R', 'diff', 'HEAD', '--binary']);
+  w.write('$R/mode.sh', 'echo\n', { mode: 0o755 });
+  w.git(['-C', '$R', 'add', 'mode.sh']);
+  w.git(['-C', '$R', 'diff', 'HEAD', '--binary']);
+  const refused = w.fakeOnly(['-C', '$R', 'diff', 'HEAD']);
+  assert.equal(refused.status, 129);
+});
+
+test('git-seam-tests F-1 reads: rev-list --parents, --max-parents, --merges and -n, merge-base of two revisions, cat-file blob and log with a pathspec answer as git does', () => {
+  const w = world();
+  twoCommits(w);
+  w.git(['-C', '$R', 'switch', '-q', '-c', 'side', 'HEAD~1']);
+  w.write('$R/side.txt', 'side\n');
+  w.git(['-C', '$R', 'add', 'side.txt']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'side work']);
+  w.tick();
+  w.git(['-C', '$R', 'switch', '-q', 'main']);
+  w.git(['-C', '$R', 'merge', '-q', '--no-ff', '-m', 'merge side', 'side']);
+  w.tick();
+  w.write('$R/dir/b.txt', 'b2\n');
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'third', '--', 'dir/b.txt']);
+  w.git(['-C', '$R', 'rev-list', '--parents', 'HEAD']);
+  w.git(['-C', '$R', 'rev-list', '--parents', 'HEAD~2..HEAD']);
+  w.git(['-C', '$R', 'rev-list', '--max-parents=0', 'HEAD']);
+  w.git(['-C', '$R', 'rev-list', '--first-parent', '--merges', '-n', '1', 'HEAD', '^side']);
+  w.git(['-C', '$R', 'rev-list', '--merges', 'HEAD']);
+  w.git(['-C', '$R', 'rev-list', '-n', '2', 'HEAD']);
+  w.git(['-C', '$R', 'rev-list', '--reverse', '-n', '2', 'HEAD']);
+  w.git(['-C', '$R', 'merge-base', 'main', 'side']);
+  w.git(['-C', '$R', 'merge-base', 'HEAD', 'HEAD~1']);
+  w.git(['-C', '$R', 'cat-file', 'blob', 'HEAD:a.txt']);
+  w.git(['-C', '$R', 'cat-file', 'blob', 'HEAD:nothing.txt'], { stderr: false });
+  w.git(['-C', '$R', 'log', '--topo-order', '--format=%H', '--', 'a.txt']);
+  w.git(['-C', '$R', 'log', '--topo-order', '-1', '--format=%H', '--', 'dir/b.txt']);
+  w.git(['-C', '$R', 'log', '--topo-order', '--format=%H', '--', 'side.txt']);
+  w.git(['-C', '$R', 'log', '--topo-order', '--format=%H', '--', 'dir']);
+});
+
+test('git-seam-tests F-1 reads: cat-file --batch, diff --diff-filter, rev-list --all and remote set-url answer as git does', () => {
+  const w = world();
+  twoCommits(w);
+  w.write('$R/dir/c.txt', 'c\n');
+  w.git(['-C', '$R', 'rm', '-q', 'dir/b.txt']);
+  w.git(['-C', '$R', 'add', '-A']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'third']);
+  const first = w.git(['-C', '$R', 'rev-list', '--max-parents=0', 'HEAD']).stdout.trim();
+  const head = w.git(['-C', '$R', 'rev-parse', 'HEAD']).stdout.trim();
+  w.git(['-C', '$R', 'cat-file', '--batch'], { input: `${first}:./a.txt\n${head}:./a.txt\n${head}:./nothing.txt\n${head}:./dir/c.txt\n` });
+  w.git(['-C', '$R/dir', 'cat-file', '--batch'], { input: `${head}:./c.txt\n` });
+  w.git(['-C', '$R', 'diff', '--name-only', '--diff-filter=A', first, 'HEAD']);
+  w.git(['-C', '$R', 'diff', '--cached', '--quiet']);
+  w.write('$R/staged.txt', 's\n');
+  w.git(['-C', '$R', 'add', 'staged.txt']);
+  w.git(['-C', '$R', 'diff', '--cached', '--quiet']);
+  w.git(['-C', '$R', 'diff', '--cached', '--name-only', '--exit-code']);
+  w.git(['-C', '$R', 'rm', '-q', '--cached', 'staged.txt']);
+  w.git(['-C', '$R', 'diff', '-U0', '--no-renames', first, 'HEAD', '--', 'a.txt']);
+  w.git(['-C', '$R', 'diff', '-U0', '--no-renames', first, 'HEAD']);
+  w.git(['-C', '$R', 'diff', '--numstat', '--no-renames', first, 'HEAD']);
+  w.git(['-C', '$R', 'diff', '--numstat', '--no-renames', first, 'HEAD', '--', 'a.txt']);
+  w.git(['-C', '$R', 'diff', '--find-renames', '--name-status', first, 'HEAD']);
+  w.git(['-C', '$R', 'diff', '--name-only', '--no-renames', '--diff-filter=AM', first, 'HEAD', '--', 'dir']);
+  w.git(['-C', '$R', 'diff', '--name-only', '--diff-filter=D', first, 'HEAD']);
+  w.git(['-C', '$R', 'switch', '-q', '-c', 'side', 'HEAD~1']);
+  w.write('$R/s.txt', 's\n');
+  w.git(['-C', '$R', 'add', 's.txt']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'side']);
+  w.git(['-C', '$R', 'rev-list', '--count', '--all']);
+  w.git(['-C', '$R', 'rev-list', '--all']);
+  w.git(['-C', '$R', 'remote', 'add', 'origin', '/nowhere/one']);
+  w.git(['-C', '$R', 'remote', 'set-url', 'origin', '/nowhere/two']);
+  w.git(['-C', '$R', 'remote', 'get-url', 'origin']);
+  w.git(['-C', '$R', 'remote', 'set-url', 'nope', '/nowhere/two'], { stderr: true });
+});
+
+test('git-seam-tests F-1 worktree: add of a name only a remote-tracking branch has makes a local branch that tracks it', () => {
+  const w = world();
+  w.folder('origin');
+  w.git(['init', '-q', '-b', 'main', '$origin']);
+  w.write('$origin/a.txt', 'one\n');
+  w.git(['-C', '$origin', 'add', '-A']);
+  w.git(['-C', '$origin', 'commit', '-q', '-m', 'first']);
+  w.git(['-C', '$origin', 'branch', 'rrr']);
+  w.git(['clone', '-q', '$origin', '$R']);
+  w.git(['-C', '$R', 'worktree', 'add', '-q', '$R/_wt', 'rrr']);
+  w.git(['-C', '$R/_wt', 'rev-parse', '--abbrev-ref', 'HEAD']);
+  w.git(['-C', '$R', 'config', 'branch.rrr.remote']);
+  w.git(['-C', '$R', 'config', 'branch.rrr.merge']);
+  w.git(['-C', '$R', 'worktree', 'list', '--porcelain']);
+});
+
+test('git-seam-tests F-1 index: mv, rm and checkout of paths answer as git does', () => {
+  const w = world();
+  twoCommits(w);
+  w.git(['-C', '$R', 'mv', 'a.txt', 'moved.txt']);
+  w.git(['-C', '$R', 'status', '--porcelain']);
+  w.git(['-C', '$R', 'mv', 'dir', 'other']);
+  w.git(['-C', '$R', 'status', '--porcelain']);
+  w.git(['-C', '$R', 'ls-files']);
+  w.git(['-C', '$R', 'mv', 'nothing.txt', 'x.txt'], { stderr: true });
+  w.git(['-C', '$R', 'mv', 'moved.txt', 'other']);
+  w.git(['-C', '$R', 'ls-files']);
+  w.git(['-C', '$R', 'rm', 'other/moved.txt']);
+  w.git(['-C', '$R', 'rm', '-q', '-r', '--', 'other']);
+  w.git(['-C', '$R', 'status', '--porcelain']);
+  w.git(['-C', '$R', 'rm', '-q', 'nothing.txt'], { stderr: true });
+  w.git(['-C', '$R', 'rm', '-q', '--cached', '--ignore-unmatch', '--', 'nothing.txt']);
+  w.git(['-C', '$R', 'checkout', 'HEAD', '--', 'a.txt', 'dir']);
+  w.git(['-C', '$R', 'status', '--porcelain']);
+  w.write('$R/a.txt', 'changed\n');
+  w.git(['-C', '$R', 'checkout', '-q', 'HEAD~1', '--', 'a.txt']);
+  assert.equal(w.read('fake', '$R/a.txt'), w.read('real', '$R/a.txt'));
+  w.git(['-C', '$R', 'status', '--porcelain']);
+  w.git(['-C', '$R', 'checkout', 'HEAD', '--', 'nothing.txt'], { stderr: true });
+});
+
+test('git-seam-tests F-1 remotes: clone answers as git does for the refs, the config and the files it makes', () => {
+  const w = world();
+  w.folder('origin');
+  w.folder('clone');
+  w.git(['init', '-q', '-b', 'main', '$origin']);
+  w.write('$origin/a.txt', 'one\n');
+  w.git(['-C', '$origin', 'add', '-A']);
+  w.git(['-C', '$origin', 'commit', '-q', '-m', 'first']);
+  w.git(['-C', '$origin', 'branch', 'other']);
+  w.git(['clone', '-q', '$origin', '$clone/c']);
+  w.git(['-C', '$clone/c', 'branch', '--list', '--all']);
+  w.git(['-C', '$clone/c', 'symbolic-ref', '--short', '-q', 'refs/remotes/origin/HEAD']);
+  w.git(['-C', '$clone/c', 'status', '--porcelain', '-b']);
+  w.git(['-C', '$clone/c', 'remote', '-v']);
+  w.git(['-C', '$clone/c', 'config', 'branch.main.remote']);
+  w.git(['-C', '$clone/c', 'log', '--format=%H %s']);
+  w.git(['-C', '$clone/c', 'ls-files']);
+  assert.equal(w.read('fake', '$clone/c/a.txt'), 'one\n');
+  w.git(['clone', '-q', '$origin', '$clone/c'], { stderr: false });
+  w.git(['clone', '-q', '$clone/nothing', '$clone/d'], { stderr: false });
+});
+
+test('git-seam-tests F-1 merge: a line-by-line merge, a conflict, its resolution, --no-commit and --abort answer as git does', () => {
+  const w = world();
+  init(w);
+  w.write('$R/a.txt', '1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n');
+  w.write('$R/b.txt', 'b\n');
+  w.git(['-C', '$R', 'add', '-A']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'base']);
+  w.tick();
+  w.git(['-C', '$R', 'switch', '-q', '-c', 'side']);
+  w.write('$R/a.txt', '1\n2\n3 side\n4\n5\n6\n7\n8\n9\n10 side\n');
+  w.write('$R/b.txt', 'b side\n');
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'side', '--', 'a.txt', 'b.txt']);
+  w.tick();
+  w.git(['-C', '$R', 'switch', '-q', 'main']);
+  w.write('$R/a.txt', '1 main\n2\n3\n4\n5\n6 main\n7\n8\n9\n10\n');
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'main', '--', 'a.txt']);
+  w.tick();
+  w.git(['-C', '$R', 'merge-tree', '--write-tree', 'main', 'side']);
+  // Changes in different places of one file merge on their own.
+  w.git(['-C', '$R', 'switch', '-q', '-c', 'clean']);
+  w.git(['-C', '$R', 'merge', '--no-ff', '-m', 'clean merge', 'side'], { stderr: false });
+  w.git(['-C', '$R', 'show', 'HEAD:a.txt']);
+  w.git(['-C', '$R', 'log', '--format=%P %s', '-n', '1']);
+  w.git(['-C', '$R', 'switch', '-q', 'main']);
+  w.git(['-C', '$R', 'merge', '-q', '--no-ff', '-m', 'quiet clean merge', 'side']);
+  w.git(['-C', '$R', 'show', 'HEAD:b.txt']);
+  // The same lines changed on both sides conflict.
+  w.git(['-C', '$R', 'switch', '-q', '-c', 'left', 'side~0']);
+  w.write('$R/c.txt', 'c left\n');
+  w.write('$R/a.txt', '1\n2\n3 left\n4\n5\n6\n7\n8\n9\n10 side\n');
+  w.git(['-C', '$R', 'add', '-A']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'left']);
+  w.tick();
+  w.git(['-C', '$R', 'switch', '-q', 'side']);
+  w.write('$R/a.txt', '1\n2\n3 right\n4\n5\n6\n7\n8\n9\n10 side\n');
+  w.write('$R/c.txt', 'c right\n');
+  w.git(['-C', '$R', 'add', '-A']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'right']);
+  w.tick();
+  w.git(['-C', '$R', 'merge-tree', '--write-tree', 'side', 'left']);
+  w.git(['-C', '$R', 'merge-tree', '--write-tree', '--name-only', '--no-messages', 'side', 'left']);
+  w.git(['-C', '$R', 'merge', '--no-ff', '-m', 'conflicting', 'left']);
+  w.git(['-C', '$R', 'status', '--porcelain']);
+  w.git(['-C', '$R', 'diff', '--name-only', '--diff-filter=U']);
+  assert.equal(w.read('fake', '$R/a.txt'), w.read('real', '$R/a.txt'));
+  assert.equal(w.read('fake', '$R/c.txt'), w.read('real', '$R/c.txt'));
+  w.git(['-C', '$R', 'merge', '--abort']);
+  w.git(['-C', '$R', 'status', '--porcelain']);
+  assert.equal(w.read('fake', '$R/a.txt'), w.read('real', '$R/a.txt'));
+  w.git(['-C', '$R', 'merge', '--abort'], { stderr: true });
+  w.git(['-C', '$R', 'merge', '-q', '--no-ff', '-m', 'conflicting', 'left']);
+  w.write('$R/a.txt', '1\n2\n3 both\n4\n5\n6\n7\n8\n9\n10 side\n');
+  w.write('$R/c.txt', 'c both\n');
+  w.git(['-C', '$R', 'add', '-A']);
+  w.git(['-C', '$R', 'status', '--porcelain']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'resolved']);
+  w.git(['-C', '$R', 'log', '--format=%P %s', '-n', '1']);
+  w.git(['-C', '$R', 'show', 'HEAD:a.txt']);
+  // A merge that stops before the commit, then the commit by hand.
+  w.git(['-C', '$R', 'switch', '-q', '-c', 'stop', 'main~1']);
+  w.write('$R/stop.txt', 'stop\n');
+  w.git(['-C', '$R', 'add', 'stop.txt']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'stop work']);
+  w.git(['-C', '$R', 'merge', '--no-ff', '--no-commit', 'left']);
+  w.git(['-C', '$R', 'status', '--porcelain']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'by hand']);
+  w.git(['-C', '$R', 'log', '--format=%P %s', '-n', '1']);
+});
+
+test('git-seam-tests F-1 reads: grep answers as git does for the magic pathspecs exclude and glob', () => {
+  const w = world();
+  init(w);
+  for (const path of ['x.test.mjs', 'x-fixtures.mjs', 'docs/x.md', 'openspec/changes/f/design.md', 'plugins/a/hooks/x.mjs', 'plugins/a/test/c.md']) w.write(`$R/${path}`, 'ADR [x]\n');
+  w.git(['-C', '$R', 'add', '-A']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'files']);
+  w.git(['-C', '$R', 'grep', '-I', '-l', '-F', '-e', 'ADR [x]', '--', '.', ':(exclude)openspec/changes', ':(exclude,glob)**/*.test.*', ':(exclude,glob)**/*-fixtures.*', ':(exclude,glob)**/test/**']);
+  w.git(['-C', '$R', 'grep', '-l', '-F', '-e', 'ADR [x]', '--', ':!docs']);
+  w.git(['-C', '$R', 'grep', '-l', '-F', '-e', 'ADR [x]', 'HEAD', '--', ':(glob)plugins/**/*.mjs']);
+  const refused = w.fakeOnly(['-C', '$R', 'grep', '-l', '-F', '-e', 'ADR [x]', '--', ':(icase)DOCS']);
+  assert.equal(refused.status, 129);
+});
+
 test('git-seam-tests F-2 an unknown subcommand is refused with status 129, an empty output and the message of the table', () => {
   const w = world();
   init(w);
@@ -675,7 +995,7 @@ test('git-seam-tests F-3 an unknown flag of a known subcommand is refused', () =
   w.write('$R/a.txt', 'a');
   w.git(['-C', '$R', 'add', '-A']);
   w.git(['-C', '$R', 'commit', '-q', '-m', 'one']);
-  for (const args of [['status', '--short'], ['commit', '-a', '-m', 'x'], ['add', '--patch'], ['branch', '-m', 'renamed'], ['log', '--oneline'], ['rev-parse', '--symbolic'], ['merge', '--squash', 'main']]) {
+  for (const args of [['status', '--short'], ['commit', '-a', '-m', 'x'], ['add', '--patch'], ['branch', '--set-upstream-to=main'], ['log', '--oneline'], ['rev-parse', '--symbolic'], ['merge', '--squash', 'main']]) {
     const result = w.fakeOnly(['-C', '$R', ...args]);
     assert.equal(result.status, 129, args.join(' '));
     assert.equal(result.stdout, '');
@@ -686,7 +1006,7 @@ test('git-seam-tests F-3 an unknown flag of a known subcommand is refused', () =
 test('git-seam-tests F-4 a GIT_ variable outside the allowed list is refused, and the allowed ones are read', () => {
   const w = world();
   init(w);
-  for (const extra of [{ GIT_DIR: '/nowhere' }, { GIT_INDEX_FILE: '/x' }, { GIT_WORK_TREE: '/y' }, { GIT_CEILING_DIRECTORIES: '/' }]) {
+  for (const extra of [{ GIT_DIR: '/nowhere' }, { GIT_INDEX_FILE: '/x' }, { GIT_WORK_TREE: '/y' }, { GIT_OBJECT_DIRECTORY: '/z' }]) {
     const result = w.fakeOnly(['-C', '$R', 'rev-parse', '--show-toplevel'], { extra });
     assert.equal(result.status, 129, JSON.stringify(extra));
     assert.equal(result.stdout, '');
@@ -696,9 +1016,10 @@ test('git-seam-tests F-4 a GIT_ variable outside the allowed list is refused, an
   assert.equal(ok.status, 0);
 });
 
-test('git-seam-tests F-5 a folder that holds no fake repository is refused', () => {
+test('git-seam-tests F-5 a folder that holds a git folder the fake did not make is refused, naming the folder', () => {
   const w = world();
   w.folder('plain');
+  w.write('$plain/.git/HEAD', 'ref: refs/heads/main\n');
   const result = w.fakeOnly(['-C', '$plain', 'rev-parse', '--show-toplevel']);
   assert.equal(result.status, 129);
   assert.equal(result.stdout, '');
@@ -746,7 +1067,7 @@ test('git-seam-tests F-8 the fake gives Buffers without an encoding, null for an
   assert.equal(withInput.stdout, 'main\n');
 });
 
-test('git-seam-tests F-9 a merge and a cherry-pick with a path changed on both sides are refused, and merge-tree names that path', () => {
+test('git-seam-tests F-9 a merge with a file deleted on one side and changed on the other, and a cherry-pick with a path changed on both sides, are refused, and merge-tree names that path', () => {
   const w = world();
   init(w);
   w.write('$R/shared.txt', 'base\n');
@@ -762,9 +1083,16 @@ test('git-seam-tests F-9 a merge and a cherry-pick with a path changed on both s
   w.git(['-C', '$R', 'switch', '-q', 'main']);
   w.write('$R/shared.txt', 'right\n');
   w.git(['-C', '$R', 'commit', '-q', '-m', 'main changes shared', '--', 'shared.txt']);
-  const merge = w.fakeOnly(['-C', '$R', 'merge', '-q', '--no-edit', 'left']);
+  // A line-by-line merge conflicts as git does (F-1 merge); a file one side deleted and the other changed is refused.
+  w.git(['-C', '$R', 'switch', '-q', '-c', 'gone', 'main~1']);
+  w.git(['-C', '$R', 'rm', '-q', 'other.txt']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'gone deletes other']);
+  w.git(['-C', '$R', 'switch', '-q', 'main']);
+  w.write('$R/other.txt', 'changed\n');
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'main changes other', '--', 'other.txt']);
+  const merge = w.fakeOnly(['-C', '$R', 'merge', '-q', '--no-edit', 'gone']);
   assert.equal(merge.status, 129);
-  assert.match(merge.stderr, /a path changed on both sides: shared\.txt\]/);
+  assert.match(merge.stderr, /a path changed on both sides: other\.txt\]/);
   const pick = w.fakeOnly(['-C', '$R', 'cherry-pick', leftSha]);
   assert.equal(pick.status, 129);
   assert.match(pick.stderr, /a path changed on both sides: shared\.txt\]/);
