@@ -73,7 +73,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   flow-1 change names none; a recorded triage answer appears in the next brief with its source and
   the heading; `--source` with `--gate approval` exits 3 and writes nothing. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(compozy-driver-gaps AC-6|change-loop compozy record-answer)"` passes.
-- [x] 1.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exits 0
+- [x] 1.9 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` exits 0
   (AC-1, AC-4, AC-5, AC-6 for the checker's part; AC-7: every existing test of `next` without
   `--view compozy` passes unchanged).
 
@@ -107,7 +107,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
 - [x] 2.3 The skill (D-12). In `plugins/openspec/skills/devkit/SKILL.md`, "On the CompozyOS driver",
   add the `train` bullet of D-12. Check: `python3 scripts/check.py` passes and
   `grep -n "compozy-driver.mjs train-start" plugins/openspec/skills/devkit/SKILL.md` prints one line.
-- [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exits 0
+- [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` exits 0
   (AC-2, AC-3 for the commands; AC-7: `git diff --stat main -- plugins/openspec/hooks/train-loop.mjs plugins/openspec/hooks/roadmap-loop.mjs` prints nothing).
 
 ## 3. The kit and its docs (devkit-compozy)
@@ -155,7 +155,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   `adoption.test.mjs` (`:74`, four loops). Check:
   `node scripts/test-suite.mjs plugins/compozy/kit/scripts/adoption.test.mjs` passes, and
   `.compozy/kit-manifest.json` lists `loops/devkit-train/loop.yaml`.
-- [x] 3.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && python3 scripts/gen-catalog.py --check && claude plugin validate .`
+- [x] 3.9 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && python3 scripts/gen-catalog.py --check && claude plugin validate .`
   exits 0 (AC-1, AC-3, AC-4, AC-5, AC-6 for the kit; AC-7 as in 2.9).
 
 ## 4. The records and the config
@@ -172,7 +172,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   typed yes, edit those two lines only; without it, leave `CLAUDE.md` as it is and record in
   `evidence.md` that its sentence is stale and that the owner decided it. Check: `python3 scripts/check.py`
   passes, and `git diff main -- CLAUDE.md` is empty or those two lines only.
-- [x] 4.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exits 0 (AC-7 as in 2.9).
+- [x] 4.9 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` exits 0 (AC-7 as in 2.9).
 
 ## 5. Validation
 

@@ -100,7 +100,7 @@ reaches the owner because no loop dispatches the `requirements-triage` seat. The
 
 ## Exit criteria
 
-- `node scripts/test-suite.mjs --own-files` and `python3 scripts/check.py` pass at each phase gate.
+- `node scripts/test-suite.mjs --own-files --direct` and `python3 scripts/check.py` pass at each phase gate except the last; the evidence gate names `node scripts/test-suite.mjs --own-files`.
 - `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, `python3 scripts/gen-catalog.py --check`
   and `claude plugin validate .` pass.
 - `openspec validate compozy-driver-gaps --type change --strict` passes.
