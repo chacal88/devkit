@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:net';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { tmpFolder } from './test-tmp.mjs';
 import { mkdirSync, cpSync, writeFileSync, chmodSync, rmSync as fsRm, existsSync, readFileSync, readdirSync, realpathSync, renameSync } from 'node:fs';
 import * as deliver from './deliver-check.mjs';
@@ -15,7 +15,8 @@ import { conductState } from './conduct-check.mjs';
 import { decide } from './change-loop.mjs';
 import * as loopModule from './roadmap-loop.mjs';
 import { classifyLines } from './roadmap-loop.mjs';
-import { parseRoadmap } from './guard.mjs';
+import { parseRoadmap, execGit, spawnGit } from './guard.mjs';
+import { fakeGitActive, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 
 // ---------------------------------------------------------------- from deliver-check.test.mjs
 
@@ -31,23 +32,32 @@ export const GIT_ENV = {
 };
 
 export function git(root, ...args) {
-  return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', env: GIT_ENV, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  return execGit(['-C', root, ...args], { encoding: 'utf8', env: GIT_ENV, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 
-// The repository template (ADR [fast-suite], D-5 L2): `git init`, the archive folder and the schemas, made once per
-// process at module level (a fixture shared by several tests is never made inside the first test that needs it).
+// The repository template (ADR [fast-suite], D-5 L2; ADR [git-seam-tests], D-6): the archive folder and the schemas, made
+// once per process at module level (a fixture shared by several tests is never made inside the first test that needs it).
+// No git call runs at import: the real `git init` of the template waits for the first `gitRepo()` made on real git, and a
+// `gitRepo()` made on the fake copies the working files and lets the fake record the repository.
 // Nothing is staged or committed in it, so each `gitRepo()` makes its own first commit and sha.
 const template = tmpFolder('devkit-repo-template-');
-git(template, 'init', '-q', '-b', 'main');
 mkdirSync(join(template, 'openspec', 'changes', 'archive'), { recursive: true });
 cpSync(schemas, join(template, 'openspec', 'schemas'), { recursive: true });
+let templateIsRepo = false;
 
 // A repo with openspec/, the schemas, an optional config and change files,
 // and (unless commit is false) one initial commit. Returns the root.
 export function gitRepo({ config = 'schema: devkit-lite\n', changes = {}, files = {}, branch = 'main', commit = true } = {}) {
   const root = tmpFolder('devkit-deliver-');
-  cpSync(template, root, { recursive: true });
-  if (branch !== 'main') writeFileSync(join(root, '.git', 'HEAD'), `ref: refs/heads/${branch}\n`);
+  if (fakeGitActive()) {
+    const templateGit = join(template, '.git');
+    cpSync(template, root, { recursive: true, filter: (src) => src !== templateGit });
+    git(root, 'init', '-q', '-b', branch);
+  } else {
+    if (!templateIsRepo) { git(template, 'init', '-q', '-b', 'main'); templateIsRepo = true; }
+    cpSync(template, root, { recursive: true });
+    if (branch !== 'main') writeFileSync(join(root, '.git', 'HEAD'), `ref: refs/heads/${branch}\n`);
+  }
   if (config !== null) writeFileSync(join(root, 'openspec', 'config.yaml'), config);
   for (const [name, fs] of Object.entries(changes)) put(root, Object.fromEntries(Object.entries(fs).map(([f, b]) => [`openspec/changes/${name}/${f}`, b])));
   put(root, files);
@@ -304,7 +314,7 @@ export function shipRepo({ ship = 'pr', method = '', extra = '' } = {}) {
 
 export const cli = join(here, 'deliver-check.mjs');
 export function runCli(t, args, { env = {}, cwd = t.root } = {}) {
-  const r = spawnSync('node', [cli, ...args], { cwd, encoding: 'utf8', env: { ...t.env, DEVKIT_HOST: 'cli', CLAUDE_CODE_ENTRYPOINT: '', ...env } });
+  const r = spawnNodeSync('node', [cli, ...args], { cwd, encoding: 'utf8', env: { ...t.env, DEVKIT_HOST: 'cli', CLAUDE_CODE_ENTRYPOINT: '', ...env } });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
 
@@ -340,7 +350,7 @@ export function pm({ ship = 'merge', branch = 'main', onDefault = 'active', arch
   commitAll(t.root, 'roadmap');
   git(t.root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   if (branch !== 'main') {
-    const exists = spawnSync('git', ['-C', t.root, 'rev-parse', '--verify', '-q', `refs/heads/${branch}`]).status === 0;
+    const exists = spawnGit(['-C', t.root, 'rev-parse', '--verify', '-q', `refs/heads/${branch}`]).status === 0;
     git(t.root, 'switch', '-q', ...(exists ? [] : ['-c']), branch);
   }
   presetSetup(t.gh);
@@ -723,7 +733,7 @@ export function archiving(options) {
   s.cutTest = ({ pick = true } = {}) => {
     git(s.main, 'worktree', 'add', '-q', '-b', TEST_ARCHIVE, s.testWt, 'origin/develop');
     if (!pick) return null;
-    return spawnSync('git', ['-C', s.testWt, '-c', 'user.name=t', '-c', 'user.email=t@t.invalid', 'cherry-pick', ...s.commits], { encoding: 'utf8' });
+    return spawnGit(['-C', s.testWt, '-c', 'user.name=t', '-c', 'user.email=t@t.invalid', 'cherry-pick', ...s.commits], { encoding: 'utf8' });
   };
   s.testPr = () => { git(s.testWt, 'push', '-q', 'origin', TEST_ARCHIVE); return s.sim.create({ base: 'develop', head: TEST_ARCHIVE, body: 'archive' }); };
   return s;

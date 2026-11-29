@@ -118,7 +118,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
 
 ## 3. The conversions (phase 3, by the batches of D-8)
 
-- [ ] 3.1 Batch 0, the twelve fixtures modules of D-8 row 0 (`test-fixtures.mjs`,
+- [x] 3.1 Batch 0, the twelve fixtures modules of D-8 row 0 (`test-fixtures.mjs`,
   `change-loop-fixtures.mjs`, `change-loop-remote-fixtures.mjs`, `conduct-check-fixtures.mjs`,
   `deliver-check-archive-fixtures.mjs`, `deliver-check-fixtures.mjs`, `delivery-models-fixtures.mjs`,
   `delivery-train-fixtures.mjs`, `project-loop-fixtures.mjs`, `roadmap-loop-fixtures.mjs`,

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawnSync } from 'node:child_process';
+import { spawnNodeSync } from '../../../scripts/git-fake.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -109,7 +109,7 @@ export const stopOf = (root, transcript, { opts, extra } = {}) => withTmp((tmp) 
 export const agentOf = (input, opts) => loopModule.roadmapAgentDecision(input, lkOpts(opts));
 
 export function lkHook(mode, input, env = {}) {
-  const r = spawnSync(process.execPath, [GUARD, mode], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...SET, ...env } });
+  const r = spawnNodeSync(process.execPath, [GUARD, mode], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...SET, ...env } });
   return { code: r.status, err: r.stderr, out: r.stdout };
 }
 export const lkEdit = (root, file, transcript, role) => ({
@@ -132,7 +132,7 @@ export const sectionOf = (md, from, to) => {
   return md.slice(a, b < 0 ? md.length : b);
 };
 // A process that has ended: its pid names no live process.
-export const deadPid = () => spawnSync(process.execPath, ['-e', '']).pid;
+export const deadPid = () => spawnNodeSync(process.execPath, ['-e', '']).pid;
 export const lockFileOf = (root) => join(dirname(runFileOf(root)), 'roadmap-run.lock');
 
 export const AT = '2026-11-21T10:00:00.000Z';

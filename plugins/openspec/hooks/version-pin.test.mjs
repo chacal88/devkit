@@ -14,6 +14,7 @@ import * as ROADMAP from './roadmap-loop.mjs';
 import * as PL from './project-loop.mjs';
 import * as DC from './deliver-check.mjs';
 import { tmpFolder } from './test-tmp.mjs';
+import { copyRepo } from '../../../scripts/git-fake.mjs';
 import { gitRepo, put, commitAll, git, fakeGh, roundRepo } from './test-fixtures.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -157,7 +158,7 @@ const shared = (opts) => {
 // A copy of `root` with `edit(copy)` applied, for a test that changes a file.
 function variant(root, edit) {
   const copy = tmpFolder('devkit-version-pin-');
-  cpSync(root, copy, { recursive: true });
+  copyRepo(root, copy);
   edit(copy);
   return copy;
 }

@@ -7,7 +7,7 @@
 // Layer: scripts/git-fake.mjs and scripts/git-fake-preload.mjs. Suite: this file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync, chmodSync, symlinkSync, readdirSync, copyFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync, chmodSync, symlinkSync, readdirSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -1106,6 +1106,56 @@ test('copy', () => {
     const result = scratch({ 'main.test.mjs': body }, { mode });
     assert.equal(result.status, 0, `mode ${JSON.stringify(mode)}\n${result.output}`);
   }
+});
+
+const FIXTURES_URL = pathToFileURL(join(HERE, 'test-fixtures.mjs')).href;
+
+test('git-seam-tests X-3 importing test-fixtures.mjs makes no git call, whatever the switch says', () => {
+  const bin = tmpFolder('devkit-gitfake-bin-');
+  const log = join(bin, 'calls.log');
+  const real = process.env.PATH.split(':').map((dir) => join(dir, 'git')).find((file) => existsSync(file));
+  writeFileSync(join(bin, 'git'), `#!/bin/sh\necho "$@" >> '${log}'\nexec '${real}' "$@"\n`, { mode: 0o755 });
+  for (const mode of ['', 'real']) {
+    const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, DEVKIT_SUITE_GIT: mode };
+    const done = spawnSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(FIXTURES_URL)});`], { encoding: 'utf8', env });
+    assert.equal(done.status, 0, `mode ${JSON.stringify(mode)}: ${done.stderr}`);
+    assert.equal(existsSync(log) ? readFileSync(log, 'utf8') : '', '', `mode ${JSON.stringify(mode)}: the counting git saw a call at import`);
+  }
+});
+
+test('git-seam-tests X-4 gitRepo on a branch gives the same branch, files and commit on the fake and on real git, and the fake folder holds only devkit-git-fake', () => {
+  const answers = {};
+  for (const mode of ['', 'real']) {
+    const out = join(tmpFolder('devkit-gitfake-out-'), 'answer.json');
+    const body = `${PRELUDE}
+import { readdirSync } from 'node:fs';
+import { gitRepo, git as fixtureGit, put, commitAll } from '${FIXTURES_URL}';
+fakeGitFile();
+test('repository', () => {
+  const first = gitRepo({ branch: 'feat' });
+  const other = gitRepo();
+  put(first, { 'src/a.ts': 'a\\n' });
+  commitAll(first, 'second');
+  writeFileSync(${JSON.stringify(out)}, JSON.stringify({
+    branch: fixtureGit(first, 'branch', '--show-current'),
+    main: fixtureGit(other, 'branch', '--show-current'),
+    files: fixtureGit(first, 'ls-files'),
+    commits: fixtureGit(first, 'log', '--format=%s').split('\\n'),
+    folder: readdirSync(join(first, '.git')),
+  }));
+});
+`;
+    const result = scratch({ 'main.test.mjs': body }, { mode });
+    assert.equal(result.status, 0, `mode ${JSON.stringify(mode)}\n${result.output}`);
+    answers[mode || 'fake'] = JSON.parse(readFileSync(out, 'utf8'));
+  }
+  const { folder: fakeFolder, ...fake } = answers.fake;
+  const { folder: realFolder, ...real } = answers.real;
+  assert.deepEqual(fake, real);
+  assert.equal(fake.branch, 'feat');
+  assert.deepEqual(fake.commits, ['second', 'initial']);
+  assert.deepEqual(fakeFolder, ['devkit-git-fake']);
+  assert.ok(realFolder.includes('HEAD'), 'the real folder is a git folder');
 });
 
 // ---------------------------------------------------------------- the runner and the switch (D-6)

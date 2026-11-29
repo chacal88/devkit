@@ -34,7 +34,7 @@ let sliceCache = null;
 function scratchSlice() {
   if (sliceCache) return sliceCache;
   const root = realpathSync(tmpFolder('devkit-slice-'));
-  run(root, 'git', 'init', '-q');
+  gitq(root, 'init', '-q');
   run(root, 'openspec', 'init', '--tools', 'none', '--no-animation', '.');
   mkdirSync(join(root, 'openspec', 'schemas'), { recursive: true });
   cpSync(join(PLUGIN_SCHEMAS, 'devkit-project'), join(root, 'openspec', 'schemas', 'devkit-project'), { recursive: true });
