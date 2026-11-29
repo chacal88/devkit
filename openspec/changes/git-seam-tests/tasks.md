@@ -206,7 +206,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   table of every suite file to `proof/classification.txt` (AC-1) and write `proof/fake-count.txt`
   (AC-3, AC-7): the head's real calls by test beside their D-7 rule. Check: `proof/fake-count.txt`
   ends `tests with real calls and no D-7 rule: 0`.
-- [ ] 4.7 Conductor: under one lock (D-12), the base copy's whole suite (`e1a8a7b7`), the head's whole suite under
+- [x] 4.7 Conductor: under one lock (D-12), the base copy's whole suite (`e1a8a7b7`), the head's whole suite under
   the switch and on the fake, each with `--reporter=tap`, then the gate pair in both tiers
   (`--own-files --direct` and `--own-files`), each on the fake and under the switch, one run at a
   time (D-12): `proof/times.txt` (each figure against D-9's targets, as measured; it states that D-9's converted
@@ -214,7 +214,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   `proof/same-tests.txt` (AC-9, both diffs empty). Before the runs, ask the coordinator to hold
   merges of `main` for their length. Check: both whole runs on the head end `0 fail`, and
   `proof/same-tests.txt` says both diffs are empty.
-- [ ] 4.8 The suite and gate times `CONTRIBUTING.md` (lines 42 and 44: the whole run in the
+- [x] 4.8 The suite and gate times `CONTRIBUTING.md` (lines 42 and 44: the whole run in the
   `about <n> minutes on an idle <n>-core machine; <m:ss> observed on <sha>` form, the direct tier and
   the full `--own-files`) and `docs/openspec-flow.md` (line 347, the same three) state become 4.7's
   figures on the fake, with the real-git whole run beside them; if the whole run rounds to 10
