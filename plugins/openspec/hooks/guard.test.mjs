@@ -2275,7 +2275,8 @@ test('multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph an
 // Invariant: the config's ADRs line ends with the multi-roadmaps entry inside its closing parenthesis. Layer: config text. Suite: guard.
 test('multi-roadmaps D-14 config: the ADRs line ends with the multi-roadmaps entry', () => {
   const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
-  assert.ok(line.endsWith('; ADR [multi-roadmaps] several named roadmaps, each run on its own bookkeeping file and all runs sharing one pool, amends 0003, 0010 and 0013)'), line.slice(-200));
+  // The ADR carries the placeholder on the branch and a number after the train renumbers it.
+  assert.match(line, /; ADR (\[multi-roadmaps\]|\d{4}) several named roadmaps, each run on its own bookkeeping file and all runs sharing one pool, amends 0003, 0010 and 0013\)$/, line.slice(-200));
 });
 
 // ---------------------------------------------------------------- loop-place-and-evidence-followups: the guard reads `patch`
