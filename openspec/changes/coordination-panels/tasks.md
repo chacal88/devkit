@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=14 commit=b0f7134fb0496da66f29ca1819e757fe176b61ce -->
+<!-- devkit-stage tasks result=passed attempt=15 commit=d6011e8b99f380bb2c132f643fdbbf6e70eb4ec9 -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -215,7 +215,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `proof/red-4.txt`.
 - [x] 4.2 Implement `plugins/panel/hooks/change-panel.ts`, `stage-detail.ts` and `help-panel.ts` (the
   builders), the help panel's second pane in `register.tsx` (the `devkit-panel-detail` pane; the
-  `ui.close` hook that clears its subject is task 5.2's, tested in 5.1 through the stage detail's back link), and the band's `change` or `own` reading. Done when the binary's
+  `ui.close` hook is task 5.2's, for a close the person raises; the back link's press is tested in 5.1), and the band's `change` or `own` reading. Done when the binary's
   `plugin test plugins/panel` passes.
 - [x] 4.3 The stage titles and reasons in the panel's language (the coordinator's decision of
   2026-11-29, design.md D-19, the `change-stages` delta). Test first in
@@ -315,15 +315,24 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `tasks.md` only, the band drawing its counts from `own` ("The session's change behind the roadmap
   panel"); a pressed change that differs read while shown, `change` and `own` held at once, and no longer
   after "› Roadmap" ("A pressed change is read while it is shown"); the stage detail opened from the
-  current stage row, its bar two Boxes with a percentage width, its back link `‹ <id>` calling
-  `$.ui.close({ id: 'devkit-panel-detail' })`, and the subject cleared by the `ui.close` hook, whatever
-  raised the event (the press handler does not clear it itself; Esc is the host's and is not simulated,
-  D-15); documents as `file://`
-  Links. Done when the red run is in `proof/red-5.txt`.
+  current stage row, its bar two Boxes with a percentage width, its back link `‹ <id>` whose press
+  clears the subject and closes the pane with `$.ui.close({ id: 'devkit-panel-detail' })` (the panel's
+  `ui.close` hook does not hear the pane's own call and the engine cannot raise a person's close, so the
+  hook is not tested, D-6, D-15); the document screen of D-20 (each of the five documents opened from the
+  change panel with its text drawn with the Markdown element and its path as text in the footer, the
+  stage file opened from the stage detail in its place with the back link returning to the detail, a
+  400-line file with no cut line and a 401-line one cut with `… continua em <path>` / `… continues in
+  <path>`, an unreadable file's one line with its path, no `fs.read` of a document without its press or
+  on a refresh or a tick, the read under the shown change's `root`, no `file://` href in any tree on the
+  desktop or the terminal surface, the specs folder with no press). Done when the red run is in
+  `proof/red-5.txt`.
 - [ ] 5.2 Implement D-6's first panel and switches (in `rows.tsx` a press `Action` kind that carries the
   change's id, `{ kind: 'change', id }`, and in `roadmap-panel.ts` that press on each in-progress line of
   this clone; a line on another machine gets none), the change panel and the stage detail drawn by
-  `register.tsx` with the shown change's reads of D-4, the second pane's `ui.close` hook that clears its subject (D-6), the band's button, the command (its screen words and
+  `register.tsx` with the shown change's reads of D-4, the back links' press that clears the subject and closes the second pane, the `ui.close` hook that
+  clears it for a close the person raises (D-6), the document screen of D-20 (`document-screen.ts`, its
+  labels in `text.ts`, the presses in `change-panel.ts` and `stage-detail.ts`, the read in `reads.ts`; the
+  Link elements with a `file://` href removed from `rows.tsx` and the builders), the band's button, the command (its screen words and
   `argumentHint`, D-12) and the tool's text form in `register.tsx`. Done when the binary's `plugin test plugins/panel` passes, and its
   `plugin validate plugins/panel` report's `calls:` line names none of `$.prompt.fill`, `$.prompt.submit`,
   `$.prompt.read`, `$.tool.call`, `$.session.messages`, `$.fs.write`, `$.store`, `$.clock.after`,
@@ -342,7 +351,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   Done when `python3 scripts/check.py`, `python3 scripts/gen-catalog.py --check` and
   `node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs`
   pass.
-- [ ] 5.4 The strip of rounds and the count line, as the coordinator's decision of 2026-11-29 narrows them
+- [x] 5.4 The strip of rounds and the count line, as the coordinator's decision of 2026-11-29 narrows them
   (`requirements.md`, AC-2; design.md D-7 #4 and #9). First add to `plugins/panel/hooks/screens.test.tsx`,
   its red run saved to `proof/red-5.txt` (appended): on `fixtures/board.ts` the `default` board's strip
   holds 4 wagons (`17i`, `25d`, `20b`, `28j`, in file order) under the title `54 de 58 completas`, and no

@@ -64,7 +64,10 @@ form of the board with one classifier for text and JSON (question 6), and let th
    "This project" lines and for the driver and ship mode in the change panel's header. `flow-check.mjs <id> --json` gives each stage's name and
    reason in the pack's language through its `titleText` and `reasonText` fields (and
    `next.reasonText`), which this change adds beside the unchanged English `title` and `reason`; the
-   pane draws those, falling back to `title` and `reason`. These are
+   pane draws those, falling back to `title` and `reason`. At a press on a document's name, the pane also reads that one
+   file of the change shown (`openspec/changes/<id>/<file>` under the root its state names) and
+   draws it in the second pane; it is read at the press only, never on a refresh or a timer, and
+   dropped when the pane closes. These are
    facts the change's files already hold, read on each refresh and stored nowhere; they never
    decide a change's state, which stays decision 1's. The exception is written in the spec delta of
    the panels' capability.

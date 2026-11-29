@@ -97,7 +97,7 @@ elements the coordinator's decision on question 3 adds; **[required]** an elemen
 11. **[mock, edited]** One row per stage of the state's 15 stages: ✓ `Abrir a change`; ✓ `Requisitos` with `grill` (the answer count is gone: no source names it); – `Mock-up` with `não se aplica, sem tela`; ✓ `Decisões e ADRs` with `1 ADR proposta`; ✓ `Proposta`; ✓ `Specs`; ✓ `Design`; ✓ `Tarefas` with `5 fases, 23 tarefas`; ✓ `Prontidão` with `aprovada na 2ª tentativa`; ✓ `Sua aprovação` (the date is gone); ● `Implementação`, highlighted, `fase 5 de 5 · 21 de 23 tarefas ›`, a link to the stage detail; ○ `Demonstração`; ○ `Code review`; ○ `Entrega`; ○ `Retro e arquivo`. The mock's single plan row is four rows, and its unit and E2E test rows are gone: the state lists neither stage for this repository.
 12. **[mock]** `Subagentes` with `1 rodando`.
 13. **[mock, edited]** Agent entries, the agent the flow names for each stage with the stage's state and no time (assumption 27): ● `tdd-implementer · implementação` with `rodando ›` (a link to the stage detail); ✓ `plan-readiness-reviewer · prontidão` with `aprovou na 2ª`; ✓ `change-planner · plano` with `entregou`; ✓ `adr-author · decisões` with `entregou`; › `1 que já entregou` (`change-coordinator`). The mock's two durations are gone.
-14. **[mock]** `Documentos` links: `Requisitos`, `Decisões`, `Proposta`, `Design`, `Tarefas`.
+14. **[mock]** `Documentos`: `Requisitos`, `Decisões`, `Proposta`, `Design`, `Tarefas`; each name is a press that opens the file's text in the second pane (the mock draws them as links; the host draws no `file://` link, decided on 2026-11-29, design.md D-20).
 15. **[mock, edited]** Link `› Roadmap` with `68 de 86 arquivadas`.
 16. **[mock]** Link `› Como usar` with `comandos`.
 17. **[mock, edited]** Footer `Atualizado há 2 min · próxima em 3 min`.
@@ -117,7 +117,7 @@ elements the coordinator's decision on question 3 adds; **[required]** an elemen
 11. **[mock, edited]** Code block with phase 5's gate command: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check`.
 12. **[mock, edited]** `Última execução: fase 5, verde.` (the time of day is gone).
 13. **[mock, edited]** `Tarefas abertas da fase 5`: ○ `5.1 Conductor: real run on CompozyOS.` and ○ `5.2 Conductor: the evidence.`
-14. **[mock]** `Arquivo desta etapa` with the `Tarefas` link.
+14. **[mock]** `Arquivo desta etapa` with `Tarefas`, a press that opens the file's text in the second pane in the detail's place (design.md D-20).
 15. **[mock, edited]** Footer `Atualizado há 2 min · próxima em 3 min`.
 
 ### `mock/Help.dc.html`: the help panel

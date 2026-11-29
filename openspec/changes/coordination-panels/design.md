@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=14 commit=b0f7134fb0496da66f29ca1819e757fe176b61ce -->
+<!-- devkit-stage design result=passed attempt=15 commit=d6011e8b99f380bb2c132f643fdbbf6e70eb4ec9 -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -52,8 +52,10 @@ several-boards rule decides every count that spans roadmaps. Task 1.1 keeps its 
   It registers `$.command.register('devkit-panel')`, `$.tool.register('status')` (tool id
   `mcp__devkit-panel__status`) and `$.clock.every`, and hooks `session.start`, `turn.complete`,
   `command.run`, `tool.call`, `ui.render` (`Pane` by requestId `devkit-panel` and `devkit-panel-detail`,
-  `AbovePrompt` for the band) and `ui.close`. The elements are Box, Text, Button, Link, Code, Markdown; a
-  document opens through `<Link href="file://<path>">`; a second pane opens with `$.ui.open({ id, title,
+  `AbovePrompt` for the band) and `ui.close`. The elements are Box, Text, Button, Link, Code, Markdown. On
+  the desktop surface the host draws a `file://` Link as plain text (it delivers only https links; the
+  kit's `LinkProps` says the same for remote surfaces), so the pane draws no `file://` link: a document
+  opens in the second pane (D-20); a second pane opens with `$.ui.open({ id, title,
   focus: true, closeOnEscape: true })`. On the desktop a Box takes `backgroundColor`, a one-row Box is a
   full line tall, nothing clips: dividers are spacing and bars are Boxes with a percentage width
   (`CONTRIBUTING.md`, "Testing a mod pack"; the old pane's bar, `pane.tsx:1211-1213`).
@@ -174,6 +176,7 @@ where a helper moves (one helper per mechanism):
 | `text.ts` (new) | `panelText(lang)`: every label of the five screens in pt-BR and en (D-13) |
 | `rows.tsx` (new) | the row model, `renderRows` (elements) and `rowsText` (plain lines), one view model per screen |
 | `roadmap-panel.ts`, `change-panel.ts`, `stage-detail.ts`, `help-panel.ts`, `band.tsx` (new) | the five screens' builders (D-7 to D-11) |
+| `document-screen.ts` (new, task 5.2) | the document screen's builder (D-20) |
 | `lines.ts` (new) | `clip`, `summaryOf` (moved from `detail.ts`), `isRateLimited`, `checkerError`, `CheckerRun` (moved from `report.ts`); `detail.ts` and `report.ts` re-export them, so `report.test.tsx` and the old files keep working and the pane calls the same functions |
 | `look.ts` (new) | the mock's palette `MOCK` and `paneColor` (moved from `pane.tsx:70-92`); `pane.tsx` imports them |
 | `project.ts` | kept, plus `readProject(configText)` (D-10) and `changeOfBranch(branch, exists)` (D-6) |
@@ -253,7 +256,7 @@ the same state answer for one id, and the band of a session's change behind anot
 change's own state and `tasks.md` (`own`, D-5). A refresh on the six roadmaps is then about the board's 6.4 s plus one round of
 state reads of about 4 s (D-12's bound). The files read: `<root>/openspec/changes/<id>/tasks.md` and
 `proposal.md` of the change the change panel shows, the `tasks.md` of the session's change when it is not
-shown, `<root>` from each one's state answer, and
+shown, `<root>` from each one's state answer, a document of the change shown at its press only (D-20), and
 `<session root>/openspec/config.yaml`.
 
 A run that fails (exit not 0, unparsable JSON) is one error line, `checkerError`'s. A run past its time
@@ -283,7 +286,8 @@ shown in a session on a change's branch, both are held at once. The band's chang
 `change` when `change.isSession`, else `own`. `states` is `{ <id>: entry }`, one entry per id read (the `changes[0]` of its
 `state --change` answer), each kept from its last good read; `shown` (`{ kind: 'roadmap' } | { kind: 'change', id }`); `sessionChange` (the id of D-6, or
 `null`); `unfolded` (`{ 'archived:<roadmap>': true, agents: true }`); `detail` (`{ kind: 'stage' } | {
-kind: 'help' } | null`); `isReading`. Each screen's builder returns `Row[]`, one model drawn twice:
+kind: 'help' } | { kind: 'document', file, from: 'change' | 'stage', text?, error? } | null`, the document's
+text read at its press and held only while the second pane shows it, D-20); `isReading`. Each screen's builder returns `Row[]`, one model drawn twice:
 `renderRows` maps it to elements, `rowsText` to the plain lines of `/devkit-panel status`. A row is one
 of `title`, `caption`, `heading` (left text, right text), `line` (glyph, text, right text, optional
 press or link, optional tint), `dots` (marks), `wagons` (chips), `bar` (percent), `code`, `box` (rows on
@@ -295,9 +299,13 @@ On open the pane reads the branch (D-4) and calls `changeOfBranch(branch, exists
 `isChangeId(branch)` holds and `<root>/openspec/changes/<branch>/` exists (an archived change's folder is
 under `archive/`, so it is not there), else `null`. `HEAD` (detached) and a read that fails are `null`.
 `shown` starts on that change, else on the roadmap. A press on an in-progress line sets `shown` to that
-change and reads it; "› Roadmap" sets it back; neither calls any tool. A line open on another machine
-has no press. The stage detail and the help panel are subjects of the second pane `devkit-panel-detail`,
-opened only on a press with `focus` and `closeOnEscape`; its `ui.close` clears `detail`.
+change and reads it; a press while a read runs waits for that read and then reads again (as built in
+phase 5); "› Roadmap" sets it back; neither calls any tool. A line open on another machine has no press.
+The stage detail, the help panel and a document (D-20) are subjects of the second pane
+`devkit-panel-detail`, opened only on a press with `focus` and `closeOnEscape`. A back link's press clears
+`detail` itself and closes the pane with `$.ui.close` (the panel's own `ui.close` hook does not hear the
+pane's own call); the `ui.close` hook clears `detail` for a close the person raises (Esc, the pane's own
+close mark).
 
 ### D-7 The roadmap panel, element by element (`mock/Manager.dc.html`, task 3.2)
 
@@ -351,7 +359,7 @@ language; the dots are one Text per run of equal marks, coloured as the mock (`M
 | n/a | The change's state not read | its `state --change` failed, timed out or gave `root: null` (D-4 step 3); no stage rows, no flow-check | `Não foi possível ler a change <id>: <line>` / `A change <id> não tem worktree neste clone.` | `Could not read the change <id>: <line>` / `The change <id> has no worktree on this clone.` |
 | 12 | Subagents heading | 1 when the current stage's role is not `owner` and the state is `running` | `Subagentes`, `<n> rodando` | `Subagents`, `<n> running` |
 | 13 | Agent entries | one per role (flow-check `role`, `owner` left out), newest stage first, labelled by its newest stage's inline title: current `rodando ›` (press: stage detail), passed `entregou` (`aprovou na <n>ª` when `attempt` > 1), all `not-applicable` `não se aplica`; beyond the three newest: `› <n> que já entregou` (press unfolds) | as said | `running ›`, `delivered`, `approved on attempt <n>`, `does not apply`, `› <n> that already delivered` |
-| 14 | Documents | flow-check stages `requirements`, `decisions`, `proposal`, `design`, `tasks` whose `result` is not null; `<Link href="file://<root>/openspec/changes/<id>/<file>">` | `Documentos`: `Requisitos`, `Decisões`, `Proposta`, `Design`, `Tarefas` | `Documents`: `Requirements`, `Decisions`, `Proposal`, `Design`, `Tasks` |
+| 14 | Documents | flow-check stages `requirements`, `decisions`, `proposal`, `design`, `tasks` whose `result` is not null; each name a press that opens the document screen (D-20) on `<root>/openspec/changes/<id>/<file>`, no `file://` link | `Documentos`: `Requisitos`, `Decisões`, `Proposta`, `Design`, `Tarefas` | `Documents`: `Requirements`, `Decisions`, `Proposal`, `Design`, `Tasks` |
 | 15 | Roadmap link | `archivedSum` of `totalSum` over every board (D-13); press: roadmap panel | `› Roadmap`, `<a> de <t> arquivadas` / `sem roadmap` | `› Roadmap`, `<a> of <t> archived` / `no roadmap` |
 | 16 | Help link | as D-7 #19 | | |
 | 17 | Footer | as D-7 #20 | | |
@@ -368,6 +376,9 @@ The Now box's `Depois:` names and the agents' stage labels take flow-check's `ti
   totals; an attempt above 1; the title's trailing parenthesis.
 - The agents are counted up to the current stage; each role is labelled by its newest stage that
   applies; the fold counts every role beyond the three newest.
+- When the shown change's `flow-check` fails, its last good stage results are kept; with none, the stage
+  rows come from the state alone, titled by their ids (as built in phase 5).
+- The stage detail's second pane is titled with the change's id (as built in phase 5).
 
 ### D-9 The stage detail (`mock/Stage.dc.html`, task 4.2)
 
@@ -390,7 +401,7 @@ stage is `implementation`; any other stage shows its place, title, who is in it,
 | 11 | Gate command | the current phase's first backticked text after `Gate:` (`readPhases`), a Code element | the command | the command |
 | 12 | Last green gate | the newest phase whose `Gate:` task is ticked; none: no line | `Último portão verde: fase <n>.` | `Last green gate: phase <n>.` |
 | 13 | Open tasks | the current phase's unticked tasks, `<id> <text>` clipped to 80 characters (as built in phase 4) | `Tarefas abertas da fase <p>` | `Open tasks of phase <p>` |
-| 14 | Stage file | flow-check `file` (`tasks.md` for `implementation`, whose `file` is null; the folder for `specs/**/*.md`), a Link; no section for another stage whose `file` is null (`open`, `delivery`) | `Arquivo desta etapa`, the document's label | `This stage's file`, the label |
+| 14 | Stage file | flow-check `file` (`tasks.md` for `implementation`, whose `file` is null), its name a press that opens the document screen (D-20) and replaces the detail; the folder of `specs/**/*.md` is no one document, so the specs stage draws its folder's path as text with no press; no section for another stage whose `file` is null (`open`, `delivery`) | `Arquivo desta etapa`, the document's label | `This stage's file`, the label |
 | 15 | Footer | as D-7 #20 | | |
 
 ### D-10 The help panel (`mock/Help.dc.html`, task 4.2)
@@ -583,12 +594,43 @@ file; `panel.test.tsx` reads no flow fixture and draws no stage name):
 | `plugins/openspec/hooks/version-pin.test.mjs:169-172` (`readoutJson`), `:186-199`, `:295-297` (`json.next.stage`, `reasonCode`, `params`), `:375` (the last two top-level keys) | the CLI's JSON | unchanged: no top-level key is added and the fields they read stay |
 | `scripts/test-map.json` | `flow-check.mjs`'s `files` and `direct` entries | unchanged: no file moves; `flow-check.test.mjs` is already its direct test |
 
+### D-20 The document screen (tasks 5.1, 5.2)
+
+Coordinator decision, 2026-11-29: the host draws a `file://` Link as plain text on the desktop, so a press
+on a document's name (the change panel's Documents, D-8 #14; the stage detail's file, D-9 #14) opens the
+second pane `devkit-panel-detail` (`focus`, `closeOnEscape`) on a `document` subject (D-5), the same on the
+terminal surface. The file is `<root>/openspec/changes/<id>/<file>` of the change shown, `<root>` from its
+state answer (D-4); it is read once, at the press (`$.fs.read`), and nowhere else: no refresh, timer or
+render reads it again, and the text is dropped when the pane closes. No `file://` href is drawn anywhere.
+
+| # | Element | Source | pt-BR | en |
+|---|---|---|---|---|
+| 1 | Back link, hint | `change.id`; press: from the change panel closes the second pane (back to the change panel), from the stage detail shows the stage detail again | `‹ <id>`, `Esc fecha` | `‹ <id>`, `Esc closes` |
+| 2 | Title | the document's label (D-8 #14's names, or the stage file's name) | `Requisitos`, `Decisões`, `Proposta`, `Design`, `Tarefas` | `Requirements`, `Decisions`, `Proposal`, `Design`, `Tasks` |
+| 3 | Body | the file's first 400 lines, drawn with the Markdown element | the file's words | the file's words |
+| 4 | Cut line | when the file has more than 400 lines | `… continua em <path>` | `… continues in <path>` |
+| 5 | Unreadable | the read failed (no file, a refusal) | `Não foi possível ler <path>.` | `Could not read <path>.` |
+| 6 | Footer | the file's path, as text | `<path>` | `<path>` |
+
+The second pane's title is `<id> · <label>`. A press on a document from the stage detail replaces the
+detail (the subject's `from` is `stage`); its back link returns to the stage detail. From the change
+panel (`from: 'change'`) the back link closes the pane. Esc closes the pane in both cases.
+
 ### D-15 Tests
 
 Esc is the host's: the test engine's `$.ui` offers render, scroll, focus, press, input, select and mount,
-and no way to raise a person's Esc, so `closeOnEscape` is asserted as an option of `$.ui.open` and the
-close that clears the subject is tested through the stage detail's back link `‹ <id>` (task 5.1); Esc
-itself is not simulated. The `register.tsx` cases that need a change panel drawn (D-6's first panel, the
+and no `$.ui.close` that raises a person's close, so `closeOnEscape` is asserted as an option of
+`$.ui.open`, and the back links (`‹ <id>` of the stage detail and of the document screen) are tested by
+their press: it clears the subject and closes the pane. The `ui.close` hook, for a close the person
+raises, is not simulated.
+
+The document screen's cases (D-20, task 5.1): each of the five documents opens from the change panel with
+its text drawn with the Markdown element, and the stage file from the stage detail, replacing it, with
+its back link returning to the detail; a file of 400 lines or fewer has no cut line, one of 401 lines is
+cut at 400 with `… continua em <path>` / `… continues in <path>`; an unreadable file draws its one line
+with the path; no `fs.read` of a document happens without its press, on a refresh or on a timer tick; the
+read path is under the shown change's `root` (a pressed change in another worktree too); no tree on the
+desktop or the terminal surface holds a `file://` href; the stage detail's specs folder has no press. The `register.tsx` cases that need a change panel drawn (D-6's first panel, the
 press on a line, "› Roadmap") are task 5.1's, not 4.1's: phase 4 tests the three screens as builders in
 `screens.test.tsx`, the help panel's second pane opened from the roadmap panel, and the band reading
 `change` or `own`.
@@ -888,7 +930,7 @@ Optimistic 30 h · likely 42 h · pessimistic 60 h.
 |---|---|---|---|
 | `boardRows` output drifts in the refactor | MEDIUM | HIGH | T-9 golden text; the existing board tests run at every gate |
 | A refresh above the 15 s bound on six roadmaps | LOW (6.36 s board plus about 4 s of state reads) | HIGH | D-18 and D-4's per-change reads; measured in 1.7 and 6.1; one rerun on a calmer machine, then the coordinator with the numbers; a timeout in use keeps the last good answer (D-4) |
-| Host API differs from the plan (`ui.open` options, `Link` file URLs) | LOW | HIGH | live skeleton in phase 1, before the screens |
+| Host API differs from the plan (`ui.open` options, a `file://` Link drawn as plain text on the desktop) | MEDIUM (found in phase 5) | HIGH | live skeleton in phase 1; documents open in the second pane (D-20) |
 | `plugin test` unavailable (rollout switch) | MEDIUM | MEDIUM | 1.1 checks it; the refresh run of `CONTRIBUTING.md` |
 | Manifest description false until `coordination-cleanup` | HIGH | LOW | README and guide are right; follow-up on that roadmap line |
 | A sibling merges `roadmap-loop.mjs` | LOW | MEDIUM | `helper-conductor`'s note in the proposal; re-run T-9 on a merged base |

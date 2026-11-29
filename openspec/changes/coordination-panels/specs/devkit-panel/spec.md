@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=14 commit=b0f7134fb0496da66f29ca1819e757fe176b61ce -->
+<!-- devkit-stage specs result=passed attempt=15 commit=d6011e8b99f380bb2c132f643fdbbf6e70eb4ec9 -->
 # Spec Delta
 
 ## Purpose
@@ -135,7 +135,7 @@ other state "Claude acts". A change open only on another machine SHALL read "ope
 The change panel SHALL show the change's id, the summary line of its proposal, the repository and
 branch, the driver and the ship mode, a Now box with who acts, one row per stage of the state's
 `stages` marked ✓ passed, – not applicable, ● current or ○ other, "N of M" counted as on the roadmap
-panel, the agents the flow names per stage with that stage's state, the documents present and "›
+panel, the agents the flow names per stage with that stage's state, the documents present (each a press that opens its text) and "›
 Roadmap" with the archived and total counts of every roadmap.
 
 #### Scenario: The stage rows
@@ -176,6 +176,32 @@ command, its open tasks and the stage's file as a link.
 - **WHEN** the person presses Esc in the stage detail
 - **THEN** the detail closes and the main pane stays as it was
 
+### Requirement: A document opens in the second pane
+A press on a document's name SHALL open the second pane with that file of the shown change, read at the
+press and drawn as Markdown, its first 400 lines and a line saying where it continues when longer, its
+path in the footer, the same on every surface. No `file://` link SHALL be drawn. A refresh or a timer
+tick SHALL NOT read the document.
+
+#### Scenario: A document from the change panel
+- **WHEN** the change panel of `feat` shows its Documents and the person presses `Proposta`
+- **THEN** the second pane opens on `feat`'s `proposal.md` under the worktree its state names, drawn as Markdown, with the file's path as text in the footer, and Esc closes it
+
+#### Scenario: A long document
+- **WHEN** the pressed file has 401 lines
+- **THEN** the pane draws its first 400 and the line "… continues in <path>"; a file of 400 lines has no such line
+
+#### Scenario: An unreadable document
+- **WHEN** the pressed file cannot be read
+- **THEN** the pane draws one line saying it could not be read, with the path
+
+#### Scenario: From the stage detail
+- **WHEN** the stage detail shows `Tarefas` as its stage's file and the person presses it
+- **THEN** the document replaces the stage detail in the second pane, and its back link shows the stage detail again
+
+#### Scenario: No read without a press, and no file link
+- **WHEN** the pane refreshes, the timer ticks and every screen is drawn on the desktop and the terminal surface
+- **THEN** no document is read, and no drawn element carries a `file://` address
+
 ### Requirement: The help panel lists the commands that work
 The help panel SHALL list `/devkit change <task key or link>`, `/devkit change <text>`, `/devkit
 roadmap [<name>] [<n>]`, `/devkit project <slice>`, `/devkit status`, `/devkit train` and `/devkit
@@ -215,7 +241,7 @@ nothing else.
 ### Requirement: The pane is read-only
 No press, refresh, timer tick or render of the pane SHALL submit a prompt, fill the prompt box, start,
 list or open a session, call another tool or write a file. A press SHALL only refresh, switch the panel
-shown, unfold a list, open the stage detail or the help panel, open a document, or, on the band, open
+shown, unfold a list, open the stage detail, the help panel or a document's text in the second pane, or, on the band, open
 the pane.
 
 #### Scenario: Every trigger and every press
@@ -223,11 +249,10 @@ the pane.
 - **THEN** no prompt is filled or submitted, no tool of the app is called, no file is written, and no pane opens except on the press that asks for it
 
 ### Requirement: The pane reads the state, the board and the files of the shown and the session's change
-The pane SHALL read the boards (`roadmap-loop.mjs status --board`) and, once per id, from
-`change-loop.mjs state --change <id>` the state of each change in progress on this clone, of the shown
-change and of the session's change; the shown change's `flow-check.mjs <id> --json`, `tasks.md` and
-proposal summary; and the session's change's `tasks.md` on every refresh. Every command gets `--lang`
-set to the pack's language. It SHALL run neither `conduct-check` nor `deliver-check`.
+The pane SHALL read the boards and, once per id, `change-loop.mjs state --change <id>` of each change in
+progress on this clone, the shown change and the session's change; the shown change's `flow-check`,
+`tasks.md`, proposal summary and, at a press, one document; the session's change's `tasks.md` on each
+refresh; every command with `--lang` set to the pack's language; never `conduct-check` or `deliver-check`.
 
 #### Scenario: The commands run
 - **WHEN** the pane reads in a session on the branch of `feat`, its change panel shown, with the pack's language `en`
