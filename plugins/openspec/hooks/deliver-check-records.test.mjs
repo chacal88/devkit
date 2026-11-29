@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, cpSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawnSync } from 'node:child_process';
+import { spawnGit } from './guard.mjs';
 import {
   gitFacts, reviewsItem, tasksItem, parseTasks, readPhases, acceptanceItem, prItem, nextStep, collectState, approvalState, RELEASE_FILE, readReviewMd,
 } from './deliver-check.mjs';
@@ -17,6 +17,9 @@ import {
   here, review, base, head, readinessHash, approvalMd, planRepo, state, open, rejectedState, BOTH, CI_ENV, ownFilesRepo, REL_FILE, REL_CONFIG,
   NOTE_TEXT, releaseLayout, noteRepo, stepCommit, baseReleases, noteShip, tickAll, ciProve, flowPage, ownFacts, relNext, relNote, STEP_COMMAND,
 } from './deliver-check-fixtures.mjs';
+import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---- N7: no base to compute from
 test('release-note AC-2 row N7: without origin/<base> the release is never judged and the reason names the fetch', () => {
@@ -190,7 +193,7 @@ test('release-note AC-4 staleness: a change with no note is judged as before, th
 // own record (0002 to 0003) and its citations; that is a release edit too, and the old number reads as the change's own record.
 test('release-note AC-4 staleness: the step run again after the base numbered another ADR renumbers the change\'s record and leaves the records current', () => {
   const root = provedNote();
-  const step = () => spawnSync(STEP_COMMAND[0], STEP_COMMAND.slice(1), { cwd: root, encoding: 'utf8', env: { ...GIT_ENV, ...CI_ENV } });
+  const step = () => spawnNodeSync(STEP_COMMAND[0], STEP_COMMAND.slice(1), { cwd: root, encoding: 'utf8', env: { ...GIT_ENV, ...CI_ENV } });
   const first = step();
   assert.equal(first.status, 0, first.stderr + first.stdout);
   assert.deepEqual([recordsOf(root).tasks, recordsOf(root).acceptance, recordsOf(root).reviews.status], ['current', 'current', 'met']);
@@ -209,12 +212,12 @@ test('release-note AC-4 staleness: the step run again after the base numbered an
 const LIST = (entries) => `  ADRs: docs/adr/ (0001 start${entries})\n`;
 function listMergedByHand(merged) {
   const root = noteRepo({ files: { ...releaseLayout(), 'docs/context.yaml': LIST('') }, extra: { 'docs/context.yaml': LIST('; ADR [feat] the rule') } });
-  const step = () => spawnSync(STEP_COMMAND[0], STEP_COMMAND.slice(1), { cwd: root, encoding: 'utf8', env: { ...GIT_ENV, ...CI_ENV } });
+  const step = () => spawnNodeSync(STEP_COMMAND[0], STEP_COMMAND.slice(1), { cwd: root, encoding: 'utf8', env: { ...GIT_ENV, ...CI_ENV } });
   const first = step();
   assert.equal(first.status, 0, first.stderr + first.stdout);
   const other = '# Changelog\n\n## 1.1.0 — other\n\n- **devkit-openspec**: other\n\n## 1.0.0 — first\n\n- **devkit-openspec**: start\n';
   baseReleases(root, { ...releaseLayout({ openspec: '1.1.0', market: '1.1.0', changelog: other }), 'docs/adr/0002-other.md': '# ADR 0002: other\n', 'docs/context.yaml': LIST('; ADR 0002 other') });
-  spawnSync('git', ['-C', root, 'merge', '--no-ff', '--no-commit', 'main'], { encoding: 'utf8', env: GIT_ENV });
+  spawnGit(['-C', root, 'merge', '--no-ff', '--no-commit', 'main'], { encoding: 'utf8', env: GIT_ENV });
   git(root, 'checkout', 'main', '--', ...Object.keys(releaseLayout()).filter((f) => !f.startsWith('docs/adr/')));
   put(root, { 'docs/context.yaml': LIST(merged) });
   commitAll(root, 'merge main by hand');
@@ -252,7 +255,7 @@ test('release-note AC-4 staleness: a consumer\'s step commit leaves tasks, accep
   const facts = DC.releaseFacts(root, 'feat', relFacts(root));
   assert.deepEqual([facts.applies, facts.noted, facts.file], [true, true, 'package.json']);
   assert.deepEqual([recordsOf(root).tasks, recordsOf(root).acceptance, recordsOf(root).reviews.status], ['current', 'current', 'met']);
-  const step = spawnSync(STEP_COMMAND[0], STEP_COMMAND.slice(1), { cwd: root, encoding: 'utf8', env: { ...GIT_ENV, ...CI_ENV } });
+  const step = spawnNodeSync(STEP_COMMAND[0], STEP_COMMAND.slice(1), { cwd: root, encoding: 'utf8', env: { ...GIT_ENV, ...CI_ENV } });
   assert.equal(step.status, 0, step.stderr + step.stdout);
   assert.equal(readFileSync(join(root, 'package.json'), 'utf8'), consumerPkg('1.5.0'), 'the step wrote the release file');
   assert.deepEqual(git(root, 'diff', '--name-only', 'HEAD^', 'HEAD').split('\n').sort(), ['CHANGELOG.md', 'package.json']);
@@ -666,7 +669,8 @@ test('selective-tests-by-map-2 AC-4 T-27 ownDiffPaths is the committed diff off 
   assert.ok([...paths].every((p) => !RELEASE_FILE.test(p)));
 });
 
-test('selective-tests-by-map-2 AC-4 T-27 branchOwnPaths gives the committed and the dirty paths together, release files out, sorted', () => {
+test('selective-tests-by-map-2 AC-4 T-27 branchOwnPaths gives the committed and the dirty paths together, release files out, sorted', (t) => {
+  realGit(t);
   const { root } = ownFilesRepo();
   put(root, { 'src/b.ts': 'b dirty\n', 'src/new.ts': 'new\n', 'CHANGELOG.md': 'dirty release file\n', 'openspec/changes/feat/untracked.md': 'x\n' });
   const result = DC.branchOwnPaths(root, ownFacts(root));
@@ -677,7 +681,8 @@ test('selective-tests-by-map-2 AC-4 T-27 branchOwnPaths gives the committed and 
   for (const p of ['CHANGELOG.md', 'plugins/p/.claude-plugin/plugin.json', 'src/other.ts', 'openspec/changes/feat/untracked.md']) assert.ok(!result.paths.includes(p), `${p} is not own`);
 });
 
-test('selective-tests-by-map-2 AC-4 T-27 branchOwnPaths of a head inside origin/<base> is the dirty paths only', () => {
+test('selective-tests-by-map-2 AC-4 T-27 branchOwnPaths of a head inside origin/<base> is the dirty paths only', (t) => {
+  realGit(t);
   const { root } = ownFilesRepo({ origin: 'head' });
   put(root, { 'src/b.ts': 'b dirty\n', 'CHANGELOG.md': 'dirty release file\n' });
   assert.deepEqual(DC.branchOwnPaths(root, ownFacts(root)), { base: 'main', paths: ['src/b.ts'] });
@@ -685,7 +690,8 @@ test('selective-tests-by-map-2 AC-4 T-27 branchOwnPaths of a head inside origin/
   assert.deepEqual(DC.branchOwnPaths(clean.root, ownFacts(clean.root)), { base: 'main', paths: [] });
 });
 
-test('selective-tests-by-map-2 AC-4 T-27 branchOwnPaths gives its reason when no base branch, no origin/<base>, no commit or no merge base', () => {
+test('selective-tests-by-map-2 AC-4 T-27 branchOwnPaths gives its reason when no base branch, no origin/<base>, no commit or no merge base', (t) => {
+  realGit(t);
   const { root } = ownFilesRepo();
   assert.deepEqual(DC.branchOwnPaths(root, gitFacts(root, { base: null })), { base: null, why: 'no base branch' });
 
