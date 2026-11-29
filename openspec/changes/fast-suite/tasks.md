@@ -251,7 +251,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   `openspec/changes/fast-suite/proof/hub-classes.txt` (one row per test and script: class, how
   decided, beyond-load count, link). Check: every test of the six hub sections of
   `before-selection.txt` has a row (AC-8).
-- [ ] 3.4 The hub keys (D-8). Write T-15 in `plugins/openspec/hooks/test-suite.test.mjs` (red on
+- [x] 3.4 The hub keys (D-8). Write T-15 in `plugins/openspec/hooks/test-suite.test.mjs` (red on
   the current map), then edit the six keys of `scripts/test-map.json` to the kept links of
   `proof/hub-classes.txt`, and the hub-key sentence of `CONTRIBUTING.md:44`. In the same commit,
   edit the two lists of `KEPT_HUB_READERS` in `plugins/openspec/hooks/test-suite.test.mjs`
@@ -265,7 +265,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   `node scripts/test-suite.mjs --test-name-pattern="^(fast-suite AC-8|test-map-hub-links)"` passes;
   `node scripts/test-suite.mjs --own-files` refuses no map; `python3 scripts/check.py` passes (AC-8,
   AC-7).
-- [ ] 3.5 The scanners (D-12, coordinator decision 6). First run the greps of D-12's "Pinned
+- [x] 3.5 The scanners (D-12, coordinator decision 6). First run the greps of D-12's "Pinned
   selection rules" and add to D-9 a row for any test that pins a selection rule or the map's keys
   and that D-9 lacks, before editing one. Write T-17 to T-21 and T-23 in
   `plugins/openspec/hooks/test-suite.test.mjs` and see each fail; then, in `scripts/test-suite.mjs`,
@@ -277,7 +277,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   `node scripts/test-suite.mjs --test-name-pattern="^(fast-suite AC-8|selective-tests-by-map-2|test-map-hub-links|suite-speed AC-3|test-fixture-cleanup AC-3)"`
   passes; `node scripts/test-suite.mjs --own-files` prints a `selected` line for each of the three
   scanners by a test file of the branch; `python3 scripts/check.py` passes (AC-8, AC-7).
-- [ ] 3.6 The live files and the agent files (D-13, coordinator decisions 6 and 7). Run the two
+- [x] 3.6 The live files and the agent files (D-13, coordinator decisions 6 and 7). Run the two
   greps of D-13 and commit `openspec/changes/fast-suite/proof/live-readers.txt` and
   `openspec/changes/fast-suite/proof/agent-readers.txt` (the greps verbatim, the head sha, one row
   per hit: file and line, live or scratch for the first, literal, computed or folder-wide for the
@@ -290,7 +290,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   `node scripts/test-suite.mjs --test-name-pattern="^(fast-suite AC-8|test-map-hub-links|selective-tests-by-map-2 AC-9)"`
   passes; `node scripts/test-suite.mjs --own-files` refuses no map; `python3 scripts/check.py`
   passes (AC-8, AC-7).
-- [ ] 3.7 The direct tier (D-14, coordinator decision 8). First run the greps of D-14's "Pinned
+- [x] 3.7 The direct tier (D-14, coordinator decision 8). First run the greps of D-14's "Pinned
   selection rules" and add to D-9 a row for any test that pins a selection rule, the map's keys, the
   arguments or `USAGE` and that D-9 lacks, before editing one. Write T-24 to T-31 in
   `plugins/openspec/hooks/test-suite.test.mjs` (the helper `pick` gains its optional `tier` and the
@@ -306,7 +306,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   passes; `node scripts/test-suite.mjs --own-files --direct` runs and prints its `tier: direct` line
   before its `selected` lines; `node scripts/test-suite.mjs --direct` exits 2 and prints
   `--direct needs --own-files`; `python3 scripts/check.py` passes (AC-3, AC-8, AC-7).
-- [ ] 3.8 The direct entries (D-15). Derive the entries again on the head by D-15's rule and commit
+- [x] 3.8 The direct entries (D-15). Derive the entries again on the head by D-15's rule and commit
   `openspec/changes/fast-suite/proof/direct-entries.txt` as D-15 writes it (the rule, the head sha,
   the hook scripts, one row per test file of `plugins/openspec/hooks/` with its rule, its script, its
   subject line and the reference counts, and the counting script verbatim). When a test file or a

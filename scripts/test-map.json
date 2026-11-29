@@ -144,10 +144,24 @@
       "plugins/openspec/hooks/status-line.test.mjs"
     ],
     "openspec/config.yaml": [
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/change-loop-declared.test.mjs",
+      "plugins/openspec/hooks/change-loop-remote-state.test.mjs",
+      "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
+      "plugins/openspec/hooks/delivery-models-archive.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
+      "plugins/openspec/hooks/project-loop-documents.test.mjs",
+      "plugins/openspec/hooks/release-note.test.mjs",
+      "plugins/openspec/hooks/release-tags.test.mjs",
+      "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
+      "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
+      "plugins/openspec/hooks/stage-models-spend.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "openspec/roadmap.md": [
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/change-loop-post-merge.test.mjs",
+      "plugins/openspec/hooks/change-loop-remote-state.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs"
     ],
     "plugins/compozy/kit/scripts/gen-agents.mjs": [
@@ -213,53 +227,151 @@
     "plugins/core/README.md": [
       "plugins/core/skills/review-change/scripts/review-round.test.mjs"
     ],
-    "plugins/core/agents/adr-author.md": [
+    "plugins/core/agents/": [
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
-      "plugins/openspec/hooks/release-note.test.mjs"
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
+    ],
+    "plugins/core/agents/adr-author.md": [
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/release-note.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "plugins/core/agents/adr-reviewer.md": [
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
+      "plugins/core/skills/review-change/scripts/review-round.test.mjs",
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-phase.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
-      "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs"
+      "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
+      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/release-note.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
+    ],
+    "plugins/core/agents/architecture-reviewer.md": [
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
+      "plugins/core/skills/review-change/scripts/review-round.test.mjs",
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "plugins/core/agents/change-planner.md": [
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
       "plugins/openspec/hooks/release-note.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs",
       "plugins/openspec/hooks/validate-type.test.mjs"
     ],
     "plugins/core/agents/code-quality-reviewer.md": [
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
+      "plugins/core/skills/review-change/scripts/review-round.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-phase.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
-      "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs"
+      "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
+      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "plugins/core/agents/commit-and-pr.md": [
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
       "plugins/openspec/hooks/change-loop-remote-state.test.mjs",
-      "plugins/openspec/hooks/delivery-models-archive.test.mjs"
+      "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
+      "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
+      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
+      "plugins/openspec/hooks/delivery-models-archive.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "plugins/core/agents/e2e-tester.md": [
-      "plugins/openspec/hooks/change-loop-compozy.test.mjs"
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "plugins/core/agents/finding-verifier.md": [
-      "plugins/core/skills/review-change/scripts/review-round.test.mjs"
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
+      "plugins/core/skills/review-change/scripts/review-round.test.mjs",
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "plugins/core/agents/plan-readiness-reviewer.md": [
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs",
       "plugins/openspec/hooks/validate-type.test.mjs"
     ],
     "plugins/core/agents/pr-verifier.md": [
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
       "plugins/openspec/hooks/deliver-check-records.test.mjs",
-      "plugins/openspec/hooks/delivery-train-after.test.mjs"
+      "plugins/openspec/hooks/delivery-train-after.test.mjs",
+      "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "plugins/core/agents/requirements-triage.md": [
-      "plugins/openspec/hooks/change-loop-compozy.test.mjs"
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
+    ],
+    "plugins/core/agents/screen-designer.md": [
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
+    ],
+    "plugins/core/agents/security-reviewer.md": [
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
+      "plugins/core/skills/review-change/scripts/review-round.test.mjs",
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
+    ],
+    "plugins/core/agents/spec-reviewer.md": [
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
+      "plugins/core/skills/review-change/scripts/review-round.test.mjs",
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "plugins/core/agents/tdd-implementer.md": [
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
       "plugins/openspec/hooks/change-loop-declared.test.mjs",
-      "plugins/openspec/hooks/release-note.test.mjs"
+      "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
+      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/release-note.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
+    ],
+    "plugins/core/agents/test-coverage-reviewer.md": [
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
+      "plugins/core/skills/review-change/scripts/review-round.test.mjs",
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "plugins/core/agents/test-runner.md": [
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "plugins/core/skills/adr-authoring/SKILL.md": [
@@ -397,10 +509,8 @@
       "plugins/openspec/hooks/change-state-stages.test.mjs",
       "plugins/openspec/hooks/compozy-driver.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
-      "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
       "plugins/openspec/hooks/delivery-models-archive.test.mjs",
       "plugins/openspec/hooks/delivery-models-rows.test.mjs",
-      "plugins/openspec/hooks/delivery-models-support.test.mjs",
       "plugins/openspec/hooks/delivery-train-after.test.mjs",
       "plugins/openspec/hooks/delivery-train-archives.test.mjs",
       "plugins/openspec/hooks/delivery-train-boarding.test.mjs",
@@ -500,51 +610,24 @@
       "plugins/openspec/hooks/change-loop-remote-state.test.mjs",
       "plugins/openspec/hooks/change-loop-remote.test.mjs",
       "plugins/openspec/hooks/change-state-stages.test.mjs",
-      "plugins/openspec/hooks/compozy-driver.test.mjs",
       "plugins/openspec/hooks/conduct-check-release.test.mjs",
       "plugins/openspec/hooks/conduct-check-rows.test.mjs",
       "plugins/openspec/hooks/conduct-check-sessions.test.mjs",
-      "plugins/openspec/hooks/deliver-check-archive-phase.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
-      "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
-      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
-      "plugins/openspec/hooks/deliver-check-items.test.mjs",
-      "plugins/openspec/hooks/deliver-check-merge-mode.test.mjs",
-      "plugins/openspec/hooks/deliver-check-own-files.test.mjs",
-      "plugins/openspec/hooks/deliver-check-records.test.mjs",
-      "plugins/openspec/hooks/deliver-check-update-step.test.mjs",
       "plugins/openspec/hooks/delivery-models-archive.test.mjs",
       "plugins/openspec/hooks/delivery-models-rows.test.mjs",
-      "plugins/openspec/hooks/delivery-models-support.test.mjs",
       "plugins/openspec/hooks/delivery-train-after.test.mjs",
       "plugins/openspec/hooks/delivery-train-archives.test.mjs",
       "plugins/openspec/hooks/delivery-train-boarding.test.mjs",
-      "plugins/openspec/hooks/delivery-train-depart.test.mjs",
-      "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
-      "plugins/openspec/hooks/merge-setup.test.mjs",
-      "plugins/openspec/hooks/project-loop-documents.test.mjs",
-      "plugins/openspec/hooks/project-loop-next.test.mjs",
-      "plugins/openspec/hooks/project-loop-rounds.test.mjs",
-      "plugins/openspec/hooks/project-loop-start.test.mjs",
-      "plugins/openspec/hooks/release-merge.test.mjs",
       "plugins/openspec/hooks/release-note.test.mjs",
       "plugins/openspec/hooks/release-tags.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
-      "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
       "plugins/openspec/hooks/stage-models-retry.test.mjs",
-      "plugins/openspec/hooks/stage-models-roadmap.test.mjs",
-      "plugins/openspec/hooks/stage-models-spend.test.mjs",
-      "plugins/openspec/hooks/stage-models-table.test.mjs",
-      "plugins/openspec/hooks/status-line.test.mjs",
-      "plugins/openspec/hooks/version-pin.test.mjs",
-      "plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs",
-      "plugins/openspec/skills/devkit/scripts/gh-version.test.mjs",
-      "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs",
-      "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
+      "plugins/openspec/hooks/version-pin.test.mjs"
     ],
     "plugins/openspec/hooks/deliver-check-archive-fixtures.mjs": [
       "plugins/openspec/hooks/deliver-check-archive-phase.test.mjs",
@@ -708,22 +791,10 @@
       "plugins/openspec/hooks/change-loop-remote-state.test.mjs",
       "plugins/openspec/hooks/change-loop-remote.test.mjs",
       "plugins/openspec/hooks/change-state-stages.test.mjs",
-      "plugins/openspec/hooks/compozy-driver.test.mjs",
-      "plugins/openspec/hooks/conduct-check-release.test.mjs",
-      "plugins/openspec/hooks/conduct-check-rows.test.mjs",
-      "plugins/openspec/hooks/conduct-check-sessions.test.mjs",
-      "plugins/openspec/hooks/deliver-check-archive-phase.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
-      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
-      "plugins/openspec/hooks/deliver-check-items.test.mjs",
-      "plugins/openspec/hooks/deliver-check-merge-mode.test.mjs",
-      "plugins/openspec/hooks/deliver-check-own-files.test.mjs",
-      "plugins/openspec/hooks/deliver-check-records.test.mjs",
-      "plugins/openspec/hooks/deliver-check-update-step.test.mjs",
       "plugins/openspec/hooks/delivery-models-archive.test.mjs",
       "plugins/openspec/hooks/delivery-models-rows.test.mjs",
-      "plugins/openspec/hooks/delivery-models-support.test.mjs",
       "plugins/openspec/hooks/delivery-train-after.test.mjs",
       "plugins/openspec/hooks/delivery-train-archives.test.mjs",
       "plugins/openspec/hooks/delivery-train-boarding.test.mjs",
@@ -731,13 +802,10 @@
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
-      "plugins/openspec/hooks/merge-setup.test.mjs",
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
       "plugins/openspec/hooks/project-loop-next.test.mjs",
       "plugins/openspec/hooks/project-loop-rounds.test.mjs",
       "plugins/openspec/hooks/project-loop-start.test.mjs",
-      "plugins/openspec/hooks/release-merge.test.mjs",
-      "plugins/openspec/hooks/release-note.test.mjs",
       "plugins/openspec/hooks/release-tags.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
@@ -750,8 +818,6 @@
       "plugins/openspec/hooks/status-line.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs",
       "plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs",
-      "plugins/openspec/skills/devkit/scripts/gh-version.test.mjs",
-      "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs",
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
     ],
     "plugins/openspec/hooks/guard.mjs": [
@@ -765,7 +831,6 @@
       "plugins/openspec/hooks/change-loop-remote-state.test.mjs",
       "plugins/openspec/hooks/change-loop-remote.test.mjs",
       "plugins/openspec/hooks/change-state-stages.test.mjs",
-      "plugins/openspec/hooks/compozy-driver.test.mjs",
       "plugins/openspec/hooks/conduct-check-release.test.mjs",
       "plugins/openspec/hooks/conduct-check-rows.test.mjs",
       "plugins/openspec/hooks/conduct-check-sessions.test.mjs",
@@ -807,8 +872,6 @@
       "plugins/openspec/hooks/status-line.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs",
       "plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs",
-      "plugins/openspec/skills/devkit/scripts/gh-version.test.mjs",
-      "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs",
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
     ],
     "plugins/openspec/hooks/hooks.json": [
@@ -1243,61 +1306,10 @@
       "plugins/openspec/hooks/status-line.test.mjs"
     ],
     "plugins/openspec/hooks/train-loop.mjs": [
-      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
-      "plugins/openspec/hooks/change-loop-declared.test.mjs",
-      "plugins/openspec/hooks/change-loop-guard-modes.test.mjs",
-      "plugins/openspec/hooks/change-loop-next.test.mjs",
-      "plugins/openspec/hooks/change-loop-open.test.mjs",
-      "plugins/openspec/hooks/change-loop-post-merge.test.mjs",
-      "plugins/openspec/hooks/change-loop-release-note.test.mjs",
-      "plugins/openspec/hooks/change-loop-remote-state.test.mjs",
-      "plugins/openspec/hooks/change-loop-remote.test.mjs",
-      "plugins/openspec/hooks/change-state-stages.test.mjs",
-      "plugins/openspec/hooks/compozy-driver.test.mjs",
-      "plugins/openspec/hooks/conduct-check-release.test.mjs",
-      "plugins/openspec/hooks/conduct-check-rows.test.mjs",
-      "plugins/openspec/hooks/conduct-check-sessions.test.mjs",
-      "plugins/openspec/hooks/deliver-check-archive-phase.test.mjs",
-      "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
-      "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
-      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
-      "plugins/openspec/hooks/deliver-check-items.test.mjs",
-      "plugins/openspec/hooks/deliver-check-merge-mode.test.mjs",
-      "plugins/openspec/hooks/deliver-check-own-files.test.mjs",
-      "plugins/openspec/hooks/deliver-check-records.test.mjs",
-      "plugins/openspec/hooks/deliver-check-update-step.test.mjs",
-      "plugins/openspec/hooks/delivery-models-archive.test.mjs",
-      "plugins/openspec/hooks/delivery-models-rows.test.mjs",
-      "plugins/openspec/hooks/delivery-models-support.test.mjs",
       "plugins/openspec/hooks/delivery-train-after.test.mjs",
       "plugins/openspec/hooks/delivery-train-archives.test.mjs",
-      "plugins/openspec/hooks/delivery-train-boarding.test.mjs",
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
-      "plugins/openspec/hooks/delivery-train-next.test.mjs",
-      "plugins/openspec/hooks/flow-check.test.mjs",
-      "plugins/openspec/hooks/guard.test.mjs",
-      "plugins/openspec/hooks/merge-setup.test.mjs",
-      "plugins/openspec/hooks/project-loop-documents.test.mjs",
-      "plugins/openspec/hooks/project-loop-next.test.mjs",
-      "plugins/openspec/hooks/project-loop-rounds.test.mjs",
-      "plugins/openspec/hooks/project-loop-start.test.mjs",
-      "plugins/openspec/hooks/release-merge.test.mjs",
-      "plugins/openspec/hooks/release-note.test.mjs",
-      "plugins/openspec/hooks/release-tags.test.mjs",
-      "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
-      "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
-      "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",
-      "plugins/openspec/hooks/roadmap-loop.test.mjs",
-      "plugins/openspec/hooks/stage-models-retry.test.mjs",
-      "plugins/openspec/hooks/stage-models-roadmap.test.mjs",
-      "plugins/openspec/hooks/stage-models-spend.test.mjs",
-      "plugins/openspec/hooks/stage-models-table.test.mjs",
-      "plugins/openspec/hooks/status-line.test.mjs",
-      "plugins/openspec/hooks/version-pin.test.mjs",
-      "plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs",
-      "plugins/openspec/skills/devkit/scripts/gh-version.test.mjs",
-      "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs",
-      "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
+      "plugins/openspec/hooks/delivery-train-next.test.mjs"
     ],
     "plugins/openspec/schemas/": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
@@ -1514,6 +1526,94 @@
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs",
       "plugins/openspec/hooks/test-tmp.test.mjs"
+    ]
+  },
+  "scanners": [
+    "plugins/openspec/hooks/guard.test.mjs",
+    "plugins/openspec/hooks/test-suite.test.mjs",
+    "plugins/openspec/hooks/test-tmp.test.mjs"
+  ],
+  "direct": {
+    "plugins/openspec/hooks/change-loop.mjs": [
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/change-loop-declared.test.mjs",
+      "plugins/openspec/hooks/change-loop-guard-modes.test.mjs",
+      "plugins/openspec/hooks/change-loop-next.test.mjs",
+      "plugins/openspec/hooks/change-loop-open.test.mjs",
+      "plugins/openspec/hooks/change-loop-post-merge.test.mjs",
+      "plugins/openspec/hooks/change-loop-release-note.test.mjs",
+      "plugins/openspec/hooks/change-loop-remote-state.test.mjs",
+      "plugins/openspec/hooks/change-loop-remote.test.mjs",
+      "plugins/openspec/hooks/change-state-listing.test.mjs",
+      "plugins/openspec/hooks/change-state-stages.test.mjs",
+      "plugins/openspec/hooks/stage-models-retry.test.mjs",
+      "plugins/openspec/hooks/stage-models-table.test.mjs",
+      "plugins/openspec/hooks/version-pin.test.mjs"
+    ],
+    "plugins/openspec/hooks/compozy-driver.mjs": [
+      "plugins/openspec/hooks/compozy-driver.test.mjs"
+    ],
+    "plugins/openspec/hooks/conduct-check.mjs": [
+      "plugins/openspec/hooks/conduct-check-release.test.mjs",
+      "plugins/openspec/hooks/conduct-check-rows.test.mjs",
+      "plugins/openspec/hooks/conduct-check-sessions.test.mjs"
+    ],
+    "plugins/openspec/hooks/deliver-check.mjs": [
+      "plugins/openspec/hooks/deliver-check-archive-phase.test.mjs",
+      "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
+      "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
+      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
+      "plugins/openspec/hooks/deliver-check-items.test.mjs",
+      "plugins/openspec/hooks/deliver-check-merge-mode.test.mjs",
+      "plugins/openspec/hooks/deliver-check-own-files.test.mjs",
+      "plugins/openspec/hooks/deliver-check-records.test.mjs",
+      "plugins/openspec/hooks/deliver-check-update-step.test.mjs",
+      "plugins/openspec/hooks/delivery-models-archive.test.mjs",
+      "plugins/openspec/hooks/delivery-models-rows.test.mjs",
+      "plugins/openspec/hooks/delivery-models-support.test.mjs",
+      "plugins/openspec/hooks/release-note.test.mjs",
+      "plugins/openspec/hooks/release-tags.test.mjs"
+    ],
+    "plugins/openspec/hooks/flow-check.mjs": [
+      "plugins/openspec/hooks/flow-check.test.mjs"
+    ],
+    "plugins/openspec/hooks/guard.mjs": [
+      "plugins/openspec/hooks/guard.test.mjs",
+      "plugins/openspec/hooks/stage-models-spend.test.mjs"
+    ],
+    "plugins/openspec/hooks/jira-task.mjs": [
+      "plugins/openspec/hooks/jira-task.test.mjs"
+    ],
+    "plugins/openspec/hooks/machine-probe.mjs": [
+      "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs"
+    ],
+    "plugins/openspec/hooks/merge-setup.mjs": [
+      "plugins/openspec/hooks/merge-setup.test.mjs"
+    ],
+    "plugins/openspec/hooks/project-loop.mjs": [
+      "plugins/openspec/hooks/project-loop-documents.test.mjs",
+      "plugins/openspec/hooks/project-loop-next.test.mjs",
+      "plugins/openspec/hooks/project-loop-rounds.test.mjs",
+      "plugins/openspec/hooks/project-loop-start.test.mjs"
+    ],
+    "plugins/openspec/hooks/release-merge.mjs": [
+      "plugins/openspec/hooks/release-merge.test.mjs"
+    ],
+    "plugins/openspec/hooks/roadmap-loop.mjs": [
+      "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
+      "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
+      "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",
+      "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/stage-models-roadmap.test.mjs"
+    ],
+    "plugins/openspec/hooks/status-line.mjs": [
+      "plugins/openspec/hooks/status-line.test.mjs"
+    ],
+    "plugins/openspec/hooks/train-loop.mjs": [
+      "plugins/openspec/hooks/delivery-train-after.test.mjs",
+      "plugins/openspec/hooks/delivery-train-archives.test.mjs",
+      "plugins/openspec/hooks/delivery-train-depart.test.mjs",
+      "plugins/openspec/hooks/delivery-train-next.test.mjs"
     ]
   }
 }

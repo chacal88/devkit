@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The devkit test suite: `node scripts/test-suite.mjs [--concurrency=<n>] [--reporter=<name>]
-// [--test-name-pattern=<re>] [--test-skip-pattern=<re>] [--own-files] [<test file>...]` (ADR 0026).
+// [--test-name-pattern=<re>] [--test-skip-pattern=<re>] [--own-files [--direct]] [<test file>...]` (ADR 0026).
 //
 // Runs every `*.test.mjs` of the suite's four folders, each file in a process of its own (`node --test <file>`),
 // several at once, each with its own empty real-path TMPDIR under one run root (made under the real TMPDIR when a Unix socket
@@ -11,7 +11,10 @@
 // `--concurrency=<n>` fixes the pool at <n> and turns the wait off.
 // `--own-files` (ADR 0036) runs only the tests the branch's own files map to, by
 // scripts/test-map.json, and prints each choice before the first `start` line; it runs the whole suite when it cannot tell, and on a
-// train branch. Without it, nothing of this runs and the map is never read.
+// train branch. S8, after the rule a path took: a test file or a fixtures module under plugins/, kept or deleted, also selects every test
+// of the map's `scanners`. `--direct`, given with `--own-files`, is the phase gates' tier (ADR [fast-suite] decision 5): an own file whose
+// exact key has a `direct` entry of the map selects only those tests, and every other own path takes the rule it takes without it; a
+// `tier: direct` line comes before the selected lines. Without `--own-files`, nothing of this runs and the map is never read.
 // Exit codes: 0 green, or no test selected; 1 a failed file (a named file, or a selected one of --own-files, where a name or skip pattern leaves no
 // test to run is one), a leftover, a refused import, a refused map or no test file; 2 a usage error;
 // 130 after SIGINT; 143 after SIGTERM.
@@ -35,8 +38,9 @@ const TEST_FILE = /\.test\.mjs$/;
 const FIXTURES_FILE = /(?:^|-)fixtures\.mjs$/; // test-fixtures.mjs and every <name>-fixtures.mjs
 const IMPORTED_TEST_FILE = /(?:\bfrom\s*|^\s*import\s*|\bimport\s*\(\s*)['"]([^'"]*\.test\.mjs)['"]/;
 const FIXTURES = 'plugins/openspec/hooks/test-fixtures.mjs';
-const USAGE = 'usage: node scripts/test-suite.mjs [--concurrency=<n>] [--reporter=<name>] [--test-name-pattern=<re>] [--test-skip-pattern=<re>] [--own-files] [<test file>...]\n'
-  + '  by default three quarters of the cores run at once and a new file waits while the load average is at or above the core count; --concurrency=<n> fixes the pool and turns the wait off';
+const USAGE = 'usage: node scripts/test-suite.mjs [--concurrency=<n>] [--reporter=<name>] [--test-name-pattern=<re>] [--test-skip-pattern=<re>] [--own-files [--direct]] [<test file>...]\n'
+  + '  by default three quarters of the cores run at once and a new file waits while the load average is at or above the core count; --concurrency=<n> fixes the pool and turns the wait off\n'
+  + '  --direct (with --own-files): the phase gates\' tier, an own file with a direct entry of the map runs only its own tests';
 const LOAD_POLL_MS = 1000; // how often a held start reads the load again, when no file ends first
 const STOP_WAIT_MS = 10_000;
 const LEFT_NAMES_SHOWN = 10;
@@ -99,6 +103,10 @@ const underSuiteFolder = (path) => SUITE_FOLDERS.some((folder) => path.startsWit
 const hasKey = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const byPath = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
+// Whether an own path makes the scanners run (S8): under plugins/ (G1), not under node_modules (G2), a test file (G3) or a fixtures
+// module (G4), kept or deleted.
+const scanned = (path) => path.startsWith('plugins/') && !path.split('/').includes('node_modules') && (TEST_FILE.test(path) || FIXTURES_FILE.test(path.split('/').pop()));
+
 // The map key that covers `path`: the exact key, else the longest folder key (one that ends in `/`) that is a prefix of it; null when none.
 function coveringKey(files, path) {
   if (hasKey(files, path)) return path;
@@ -113,7 +121,11 @@ function coveringKey(files, path) {
 // [{ file, by }] }`, `{ kind: 'whole', reason }` or `{ kind: 'none', count }`. `own` is the sorted own paths, `exists(path)` tells whether
 // a path is on disk and `uses` maps each shared helper to the suite tests that use it (sharedUses). Each own path takes the first rule
 // that matches: S1 a suite test, S2 a deleted one, S3 a shared helper, S4 a map entry, S5 openspec/, S6 docs, S7 anything else.
-export function selectTests({ own, map, suite, exists, uses }) {
+// S8, after the rule a path took: a test file or a fixtures module under plugins/, kept or deleted, also selects every test of the map's
+// `scanners` (ADR [fast-suite]: the tests that read every test file and fixtures module under plugins/). `tier` is 'full' (the default) or
+// 'direct' (ADR [fast-suite] decision 5): in the direct tier, D-R2, a path whose S4 key is its own exact key with a `direct` entry selects
+// only that entry's tests; every other rule is the full tier's.
+export function selectTests({ own, map, suite, exists, uses, tier = 'full' }) {
   const slow = new Set(map.slow);
   const picked = new Map(); // test file -> the own paths that selected it
   const add = (file, path) => {
@@ -130,7 +142,9 @@ export function selectTests({ own, map, suite, exists, uses }) {
       for (const file of uses.get(path) ?? []) if (!slow.has(file)) add(file, path);
       for (const file of map.shared[path]) add(file, path);
     } else if (coveringKey(map.files, path) !== null) { // S4
-      const tests = map.files[coveringKey(map.files, path)];
+      const key = coveringKey(map.files, path);
+      const narrowed = tier === 'direct' && key === path && hasKey(map.direct ?? {}, path); // D-R2: G5, G6, G7
+      const tests = narrowed ? map.direct[path] : map.files[key];
       if (tests.length === 0) uncovered.push(path); // a key that covers no test covers nothing
       for (const file of tests) add(file, path);
     } else if (path.startsWith('openspec/')) { // S5
@@ -140,6 +154,7 @@ export function selectTests({ own, map, suite, exists, uses }) {
     } else { // S7
       uncovered.push(path);
     }
+    if (scanned(path)) for (const file of map.scanners ?? []) add(file, path); // S8
   }
   if (uncovered.length) return { kind: 'whole', reason: `no entry of scripts/test-map.json covers ${uncovered.join(', ')}` };
   if (picked.size === 0) return { kind: 'none', count: own.length };
@@ -185,7 +200,7 @@ export function sharedUses(root, map, suite) {
 }
 
 export const MAP_FILE = 'scripts/test-map.json';
-const MAP_KEYS = ['slow', 'shared', 'files'];
+const MAP_KEYS = ['slow', 'shared', 'files', 'scanners', 'direct'];
 
 // The parsed map of `root`, `{ map }`, or `{ error }` when the file cannot be read or is not JSON (what it is, an object or not, is `mapProblems`'s).
 export function readTestMap(root = ROOT) {
@@ -221,7 +236,7 @@ function trackedSuitePaths(root, env) {
   return found.length ? found : null;
 }
 
-// `[{ entry, why }]`, one per fault of the map (M1 to M7 of the design), none when it holds. `suite` is the suiteFiles() list; the paths the
+// `[{ entry, why }]`, one per fault of the map (M1 to M8 of the design), none when it holds. `suite` is the suiteFiles() list; the paths the
 // map names are looked up under `root`. A map of the wrong shape (M7) gives only the shape's faults: the other checks need the shape. `env`
 // reaches only the git calls of M5.
 export function mapProblems(root, map, suite, env = process.env) {
@@ -229,11 +244,11 @@ export function mapProblems(root, map, suite, env = process.env) {
   const problems = [];
   const problem = (entry, why) => problems.push({ entry, why });
   for (const key of Object.keys(map)) if (!MAP_KEYS.includes(key)) problem(key, `is not a key of the map (${MAP_KEYS.join(', ')})`);
-  if (hasKey(map, 'slow') && !isStrings(map.slow)) problem('slow', 'is not an array of strings');
-  for (const name of ['shared', 'files']) {
+  for (const name of ['slow', 'scanners']) if (hasKey(map, name) && !isStrings(map[name])) problem(name, 'is not an array of strings');
+  for (const name of ['shared', 'files', 'direct']) {
     if (!hasKey(map, name)) continue;
     if (!isObject(map[name])) problem(name, 'is not an object');
-    else for (const [key, value] of Object.entries(map[name])) if (!isStrings(value)) problem(key, 'is not an array of strings');
+    else for (const [key, value] of Object.entries(map[name])) if (!isStrings(value)) problem(name === 'direct' ? `direct ${key}` : key, 'is not an array of strings');
   }
   if (problems.length) return problems;
 
@@ -268,6 +283,13 @@ export function mapProblems(root, map, suite, env = process.env) {
     checkLinks(key, tests);
   }
   checkLinks('slow', slow, false);
+  checkLinks('scanners', map.scanners ?? []);
+  // M8: a direct entry narrows an exact `files` key (a script, never a folder key) to some of its tests, and links nothing of its own.
+  for (const [key, tests] of Object.entries(map.direct ?? {})) {
+    if (!hasKey(files, key) || key.endsWith('/')) problem(`direct ${key}`, 'is not an exact key of files');
+    else if (tests.length === 0) problem(`direct ${key}`, 'is empty');
+    else for (const test of tests) if (!files[key].includes(test)) problem(`direct ${key}`, `names ${test}, which files ${key} does not list`);
+  }
   for (const key of [...Object.keys(files), ...Object.keys(shared)]) {
     if (suite.includes(key)) problem(key, 'is a test file of the suite: it selects itself');
   }
@@ -294,7 +316,7 @@ export function mayStart({ active, cap, load, limit, wait }) {
 
 // The arguments, one by one; anything else is a usage error. `wait` is on with the default pool and off with a given --concurrency.
 export function parseArgs(argv, root, files) {
-  const options = { concurrency: defaultConcurrency(availableParallelism()), wait: true, reporter: 'spec', patterns: [], only: [], ownFiles: false };
+  const options = { concurrency: defaultConcurrency(availableParallelism()), wait: true, reporter: 'spec', patterns: [], only: [], ownFiles: false, direct: false };
   for (const arg of argv) {
     const hit = /^(--[a-z-]+)=(.*)$/s.exec(arg);
     if (!arg.startsWith('--')) {
@@ -313,11 +335,14 @@ export function parseArgs(argv, root, files) {
       options.patterns.push(arg);
     } else if (arg === '--own-files') {
       options.ownFiles = true;
+    } else if (arg === '--direct') {
+      options.direct = true;
     } else {
       throw new UsageError(`unknown argument: ${arg}`);
     }
   }
   if (options.ownFiles && options.only.length) throw new UsageError('--own-files takes no file argument');
+  if (options.direct && !options.ownFiles) throw new UsageError('--direct needs --own-files');
   return options;
 }
 
@@ -554,8 +579,9 @@ function isEntry(argv1) {
 }
 
 // What `--own-files` runs: the result of selectTests, or `whole` when the branch is a train branch or git cannot tell the own files. The own
-// files, the branch and the train pattern come from deliver-check.mjs, loaded here only: a whole run never loads it.
-async function selectOwn(root, map, files) {
+// files, the branch and the train pattern come from deliver-check.mjs, loaded here only: a whole run never loads it. `tier` is selectTests's;
+// a train branch or a git failure gives the whole suite in both tiers.
+async function selectOwn(root, map, files, tier) {
   const deliver = await import(pathToFileURL(join(root, 'plugins/openspec/hooks/deliver-check.mjs')).href);
   const branch = deliver.currentBranch(root, process.env);
   if (deliver.TRAIN_BRANCH.test(branch)) return { kind: 'whole', reason: `${branch} is a train branch` };
@@ -566,14 +592,17 @@ async function selectOwn(root, map, files) {
     own = { base: null, why: `git cannot tell the own files: ${String(error.message).split('\n')[0]}` };
   }
   if (own.why) return { kind: 'whole', reason: own.why };
-  return selectTests({ own: own.paths, map: { slow: [], shared: {}, files: {}, ...map }, suite: files, exists: (path) => existsSync(join(root, path)), uses: sharedUses(root, { shared: {}, ...map }, files) });
+  return selectTests({ own: own.paths, map: { slow: [], shared: {}, files: {}, scanners: [], direct: {}, ...map }, suite: files, exists: (path) => existsSync(join(root, path)), uses: sharedUses(root, { shared: {}, ...map }, files), tier });
 }
 
-// The lines that say what a selection runs (D-6); `none` has its own line and no run.
-function selectionLines(selection) {
-  if (selection.kind === 'whole') return [`selected the whole suite: ${selection.reason}`];
-  if (selection.kind === 'none') return [selection.count === 0 ? 'selected no test file: no own file' : `selected no test file: ${selection.count} own files, none maps to a test`];
-  return selection.files.map(({ file, by }) => `selected ${file} by ${by.join(', ')}`);
+const DIRECT_TIER_LINE = 'tier: direct (the phase gates; the full --own-files runs at the evidence gate)';
+
+// The lines that say what a selection runs (D-6); `none` has its own line and no run. The direct tier puts its `tier:` line first.
+function selectionLines(selection, tier = 'full') {
+  const head = tier === 'direct' ? [DIRECT_TIER_LINE] : [];
+  if (selection.kind === 'whole') return [...head, `selected the whole suite: ${selection.reason}`];
+  if (selection.kind === 'none') return [...head, selection.count === 0 ? 'selected no test file: no own file' : `selected no test file: ${selection.count} own files, none maps to a test`];
+  return [...head, ...selection.files.map(({ file, by }) => `selected ${file} by ${by.join(', ')}`)];
 }
 
 export async function main(argv, root = ROOT, short = SHORT_TMP) {
@@ -581,6 +610,7 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
   let order;
   let made;
   let selection = null;
+  let tier = 'full';
   let judgedFiles = new Set();
   try {
     const files = suiteFiles(root);
@@ -601,9 +631,10 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
         process.stderr.write(`refused: ${problems.length} test map problems\n`);
         return 1;
       }
-      selection = await selectOwn(root, found.map, files);
+      tier = options.direct ? 'direct' : 'full';
+      selection = await selectOwn(root, found.map, files, tier);
       if (selection.kind === 'none') {
-        process.stdout.write(`${selectionLines(selection).join('\n')}\n`);
+        process.stdout.write(`${selectionLines(selection, tier).join('\n')}\n`);
         return 0;
       }
     }
@@ -626,7 +657,7 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
 
   const { runRoot, line } = made;
   if (line) process.stdout.write(`${line}\n`);
-  if (selection) process.stdout.write(`${selectionLines(selection).join('\n')}\n`);
+  if (selection) process.stdout.write(`${selectionLines(selection, tier).join('\n')}\n`);
   const running = new Map(); // file -> child
   const state = { signal: null };
   let stillRunning = [];
