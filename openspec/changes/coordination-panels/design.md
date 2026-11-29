@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=25 commit=befcf66abfa205b1c1e89d53840267cc856b9b30 -->
+<!-- devkit-stage design result=passed attempt=26 commit=7c42e09b6d297c52b3b8f3037a3bcb1847432cae -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -14,8 +14,8 @@ several-boards rule decides every count that spans roadmaps. Task 1.1 keeps its 
 After phase 5, origin/main `e1a8a7b7` (train 31, `round-29-link-and-criteria-fixes`, ADR 0040) is merged:
 the roadmaps hold 74 + 1 + 3 + 2 + 6 + 3 = 89 lines, 69 archived (`suite.md` 6, `train.md` 3;
 `status-roadmap-of-open-change`, `train-renumber-links` and `archive-rewrite-links` now ticked), and the
-base changed the text board (D-21). On the coordinator's order the branch then merged the head of `git-seam-tests` (`a948641f`, pull request 204, not yet on main) in `a415a994`, so the evidence and review run once on the base this change will land on; when pull request 204 lands, one more merge of main is expected to bring only that change's ADR number and release lines. The stack puts every script's git calls behind one seam
-(`plugins/openspec/hooks/guard.mjs`, ADR [git-seam-tests], `CONTRIBUTING.md`) and runs most test files on a
+base changed the text board (D-21). On the coordinator's order the branch then merged the head of `git-seam-tests` (`a948641f`, pull request 204) in `a415a994`, so the evidence and review run once on the base this change will land on, and its updated head `1f40885e` (that change's record numbered by hand, `docs/adr/0041-git-seam-tests.md`, ADR 0041) in `fee40503`; pull request 204 has since landed on main with train 33 (`1a1994d0`), merged into the branch in `7c42e09b`, so nothing of the stack is left to land. The stack puts every script's git calls behind one seam
+(`plugins/openspec/hooks/guard.mjs`, ADR 0041, `CONTRIBUTING.md`) and runs most test files on a
 fake git by default, the real one with `DEVKIT_SUITE_GIT=real`; `roadmap-board.test.mjs` turns the fake on
 with `fakeGitFile()` (`scripts/git-fake.mjs`), its tests fitting none of the real-git rules, and passes in
 both modes. This branch adds no direct git call: its one conflict with the stack was the import block of
@@ -131,7 +131,7 @@ facts' `lines` carry only each line's round title, so a heading with no line exi
 
 - `state` on a `groups.inProgress` row of this clone (D-22): the change's state entry, built by the same
   `stateEntryOf` the state command prints with, the same object the state command prints for that change, its facts read from the run file that records the change (`stateFactsOf`, D-22); its texts in the board's `--lang`;
-  `null` when the board holds no readable action for that change (the row keeps its place, and the pane
+  `null` when the board holds no readable action for that change or no facts for it in `f.stateFacts` (the row keeps its place, and the pane
   draws it without dots, no count and no who-acts text, the never-read rule of D-13), and `null` on a row
   open on another machine (no state on this clone). Every row has the same keys, `id`, `machine`, `phases`
   and `state`: one key set per path (T-20) and one parser rule. `version` stays 1: the board has not shipped in a release, so a field added before the
@@ -615,8 +615,15 @@ extracted as `stateFactsOf(start, id, action, { roadmapIds, archived })` in `cha
 `stateEntries` calls, so there is one lookup. `collectRoadmap`, given the `stages` option, calls it for each
 open line with an action and returns `stateFacts: { <id>: facts }`, and `boardJsonOf` (pure) puts
 `stateEntryOf(f.actions[id], f.stateFacts[id], { lang })` on each `groups.inProgress` row of this clone as
-`state` (D-1); `null` when the line has no action in `f.actions`, and `null` on a row open on another
-machine. So the row's entry equals the state command's for that change, always (T-23).
+`state` (D-1); `null` when the line has no action in `f.actions`, when `f.stateFacts` holds no facts for it,
+and on a row open on another machine. As built (task 5.9c): the entry is built only from `f.stateFacts[id]`,
+with no fallback to the board's own run facts (an earlier draft had one that only tests reached; it was
+removed with two T-24 cases, red first); the pure cases of `roadmap-board.test.mjs` get `stateFacts` through
+one helper, `withStateFacts` in `jsonOf`, which makes the call production makes for a change recorded in its
+own roadmap's run. The board calls `stateFactsOf` once per row and shares nothing across rows (D-22 allows
+either); `status --board` measured 9.2 to 9.9 s after it (`proof/board-timing.txt`). On this repository the
+`coordination-panels` row's entry now deep-equals `change-loop.mjs state --change coordination-panels`'s. So
+the row's entry equals the state command's for that change, always (T-23).
 
 Why the recording run file (coordinator decision of 2026-11-29, replacing attempt 23's): with the row's own
 roadmap's run file, the entry could differ from the state command's in `state` itself, not only in
@@ -1055,7 +1062,21 @@ id checks a row drawn without dots and no error line.
 
 **The stack of `git-seam-tests`** (task 5.9b). The suite's gates run on the fake git by default; this
 change's own test files were also run once with `DEVKIT_SUITE_GIT=real` (`roadmap-board.test.mjs` and the
-eight other files of its map: 1029 tests, 1029 pass in each mode). No test of this change was edited by the
+eight other files of its map: 1029 tests, 1029 pass in each mode; after task 5.9c the six files of its
+Done command: 779 tests, 779 pass on the fake and with `DEVKIT_SUITE_GIT=real`). The stack is over:
+`git-seam-tests` landed on main with train 33 (pull request 207, `1a1994d0`), and the branch merged that main
+in `7c42e09b`, a clean merge that brought only release files (`.claude-plugin/marketplace.json`,
+`CHANGELOG.md`, the CI pin of `docs/openspec-flow.md`, `openspec/trains/33.md` and two pack manifests'
+versions).
+
+**Captured files and the train's citation scan.** The train's join reads every file of the change for
+citations of an ADR not yet numbered on main and refuses the head when it finds one: a simulated join
+(`release-merge.mjs --merge <head>` in a detached worktree of origin/main, `proof/train-sim.txt`) refused this
+change for a placeholder of another change's record inside `plugins/panel/hooks/fixtures/phases.ts`, whose
+captured `tasks.md` text held four such placeholders; the implementer reworded them to the record's plain
+name. A captured file is now searched for the `ADR [` placeholder form before it is committed (tasks 2.1,
+4.3 and 5.7d's captures), and every citation of another change's record in this change's files is the
+numbered one (`ADR 0041`, `docs/adr/0041-git-seam-tests.md`). No test of this change was edited by the
 stack beyond `roadmap-board.test.mjs`'s `fakeGitFile()` line; the anchors above name both the plan-base and
 the stacked lines.
 

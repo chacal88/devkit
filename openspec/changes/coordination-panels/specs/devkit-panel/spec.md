@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=25 commit=befcf66abfa205b1c1e89d53840267cc856b9b30 -->
+<!-- devkit-stage specs result=passed attempt=26 commit=7c42e09b6d297c52b3b8f3037a3bcb1847432cae -->
 # Spec Delta
 
 ## Purpose
@@ -271,7 +271,7 @@ refresh; every command with `--lang` set to the pack's language; never `conduct-
 - **THEN** `flow-check.mjs feat --json` runs, and `tasks.md` and `proposal.md` are read, only after `state --change feat` answered, in the worktree that answer names; when that read fails or names no worktree, none of them runs and the panel shows one line saying the change could not be read, with no stage rows
 
 #### Scenario: A row with no state
-- **WHEN** an in-progress row of the board carries `state` null
+- **WHEN** an in-progress row of the board carries `state` null (no readable action or no run facts for its change, or a row open on another machine)
 - **THEN** its line shows no dots, no stage count and no who-acts text, with no error line, and the other lines are drawn
 
 #### Scenario: The roadmap panel alone

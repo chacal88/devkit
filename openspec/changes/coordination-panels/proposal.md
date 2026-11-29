@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=25 commit=befcf66abfa205b1c1e89d53840267cc856b9b30 -->
+<!-- devkit-stage proposal result=passed attempt=26 commit=7c42e09b6d297c52b3b8f3037a3bcb1847432cae -->
 # Proposal
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
@@ -8,8 +8,9 @@ Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · I
 `docs/coordination-design.md`. PRD: n/a. Plan base: `100d2730`; revised at `e8caf4fa` (origin/main
 `1ec70d1e`, split-roadmaps, merged), after readiness attempt 1, and with origin/main `e1a8a7b7` (train 31,
 `round-29-link-and-criteria-fixes`, ADR 0040) merged after phase 5, and the head of `git-seam-tests`
-(`a948641f`, pull request 204, not yet on main) stacked on it in `a415a994`; when pull request 204 lands, one
-more merge of main is expected to bring only that change's ADR number and release lines.
+(`a948641f`, pull request 204) stacked on it in `a415a994`, then its updated head (`1f40885e`, which numbers
+that change's record `docs/adr/0041-git-seam-tests.md` by hand) merged in `fee40503`; pull request 204 has
+since landed on main with train 33 (`1a1994d0`), merged into the branch in `7c42e09b`.
 
 ## Why
 

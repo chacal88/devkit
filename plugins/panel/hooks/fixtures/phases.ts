@@ -1,6 +1,7 @@
 // A real `tasks.md` of this repository (task 2.1): `openspec/changes/compozy-driver-gaps/tasks.md` in its worktree on 2026-11-29, five
 // phases, 21 of 23 tasks ticked, phase 5 open (5.1 and 5.2) with its `Gate:` task 5.9 ticked. Written as one template literal with
 // its backticks, backslashes and `${` escaped, so the value is the file's text.
+// The capture's placeholder citations of that change's record were reworded, so the delivery's citation scan does not read them as this change's.
 export const TASKS_TEXT = `<!-- devkit-stage tasks result=passed attempt=1 commit=00482f8ce9c65560be890373f2dac9336e19d93d -->
 # Tasks
 
@@ -15,7 +16,7 @@ and makes no design choice. \`plugins/openspec/hooks/roadmap-loop.mjs\` and
 
 The release follows the note rule (ADR 0034): \`release.md\` names the packs, and no task bumps a
 version, edits a \`CHANGELOG.md\` line or a CI pin line, or numbers an ADR; the record is cited
-\`ADR [compozy-driver-gaps]\`. No script or test file is added or moved under the suite's folders, so
+\`the record of compozy-driver-gaps\`. No script or test file is added or moved under the suite's folders, so
 \`scripts/test-map.json\` is not edited; a task that splits a test file adds its map entry in the same
 commit (\`CLAUDE.md\`, working rules).
 
@@ -164,12 +165,12 @@ on the machine; on this machine (Linux host \`avell\`) prefix it with \`TMPDIR=/
 ## 4. The records and the config
 
 - [x] 4.1 The ADR list and the headers (D-12). Append the entry of D-12 to the \`ADRs:\` line of
-  \`openspec/config.yaml\` after the \`ADR 0036 …\` entry; add the \`Amended by ADR [compozy-driver-gaps]\`
+  \`openspec/config.yaml\` after the \`ADR 0036 …\` entry; add the \`Amended by the record of compozy-driver-gaps\`
   line to the headers of \`docs/adr/0023-the-model-is-chosen-by-stage.md\` (after its 0033 line) and
   \`docs/adr/0024-compozy-runs-the-short-loop.md\`. Check:
   \`node scripts/test-suite.mjs --test-name-pattern="^(release-note AC-14 texts|setup AC-2 records)"\` passes,
   and \`git grep -n -F "compozy-driver-gaps" -- docs/adr openspec/config.yaml\` shows the record's own
-  file, the two \`Amended by\` lines and the config entry, each in the form \`ADR [compozy-driver-gaps]\`.
+  file, the two \`Amended by\` lines and the config entry, each in the form \`the record of compozy-driver-gaps\`.
 - [x] 4.2 Conductor: at the plan approval, ask the owner whether \`CLAUDE.md:62-63\` ("the three loops
   (\`devkit-change\`, \`devkit-review\`, \`devkit-roadmap\`)") may name the four loops. With the owner's own
   typed yes, edit those two lines only; without it, leave \`CLAUDE.md\` as it is and record in
@@ -204,7 +205,7 @@ on the machine; on this machine (Linux host \`avell\`) prefix it with \`TMPDIR=/
 
 ## Workflow follow-up
 
-- The review round (\`review-change\`) after the evidence; the delivery numbers ADR [compozy-driver-gaps]
+- The review round (\`review-change\`) after the evidence; the delivery numbers the record of compozy-driver-gaps
   and writes the versions from \`release.md\` at the merge.
 - If \`helper-conductor\` lands first, merge it, re-run \`change-loop-compozy.test.mjs\`,
   \`change-loop.test.mjs\` and \`compozy-driver.test.mjs\`, and edit \`proposal.md\` and \`tasks.md\` in the

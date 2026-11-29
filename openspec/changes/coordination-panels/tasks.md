@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=25 commit=befcf66abfa205b1c1e89d53840267cc856b9b30 -->
+<!-- devkit-stage tasks result=passed attempt=26 commit=7c42e09b6d297c52b3b8f3037a3bcb1847432cae -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -6,9 +6,9 @@ Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · P
 (`docs/adr/0042-coordination-panels.md`). Plan base `100d2730`; revised at `e8caf4fa` (origin/main `1ec70d1e`
 merged in `84451766`) after readiness attempt 1; origin/main `e1a8a7b7` (train 31,
 `round-29-link-and-criteria-fixes`, ADR 0040) merged after phase 5; the head of `git-seam-tests`
-(`a948641f`, pull request 204, not yet on main) stacked on it in `a415a994`, the evidence gate and phase 6's
-runs taken on that stacked head; when pull request 204 lands, one more merge of main is expected to bring
-only that change's ADR number and release lines.
+(`a948641f`, pull request 204) stacked on it in `a415a994`, then its updated head `1f40885e` (ADR 0041,
+numbered by hand) merged in `fee40503`, the evidence gate and phase 6's runs taken on that stacked head; pull
+request 204 has since landed on main with train 33 (`1a1994d0`), merged into the branch in `7c42e09b`.
 
 Rules for every phase. Test first: each phase's test task comes before its code tasks, its new tests fail
 on the code as the phase finds it, and that failing run is saved to
@@ -497,7 +497,9 @@ delivery numbers nothing for it. No new file names
 - [x] 5.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
   exits 0 (the evidence gate); AC-8, AC-9, AC-11, AC-14, AC-16 and every AC its earlier phases covered.
 
-- [x] 5.9b The stack of `git-seam-tests` (`a948641f`, pull request 204, not yet on main), merged in
+- [x] 5.9b The stack of `git-seam-tests` (`a948641f`, pull request 204; its updated head `1f40885e`, ADR 0041,
+  merged in `fee40503`; the stack is over: the change landed on main with train 33, pull request 207, and the
+  branch sits on main `1a1994d0`, merged in `7c42e09b`, a clean merge of release files only), merged in
   `a415a994` on the coordinator's order and done by that merge; the conducting session ticks it after
   reading the merge's diff. Verified: the one conflict, the import block of
   `plugins/openspec/hooks/roadmap-loop.mjs`, takes `execGit` from the seam beside `FlowUsageError`; this
@@ -514,7 +516,9 @@ delivery numbers nothing for it. No new file names
   which has no run file, while the default roadmap's run file records `a`, the row's entry in `alpha`'s board
   deep-equals the `changes[0]` of `change-loop.mjs state --change a` on the same repository, in four kinds of
   record, each run file's mode stated (the records of the reviewer's comparison): (1) session mode
-  (`changeSessions: true`), the default run naming `a` only by a ticket (`tickets: { a: { claimedBy: null } }`),
+  (`changeSessions: true`), the default run naming `a` only by a ticket (as built:
+  `tickets: { a: { ticket: '0123456789abcdef', at: AT, claimedBy: null } }`, since `readRun` drops a ticket that is
+  not 16 hex digits, `run-file.mjs:98`),
   no place, queue, flight or declaration: fails first in `reason` only (`null` against `ready`, this
   repository's `coordination-panels` case); (2) session mode, `a` queued for a place
   (`queued: { a: { why: 'place' } }`): fails first in `reason`, `stateIcon` and `title`; (3) plain mode
@@ -532,7 +536,12 @@ delivery numbers nothing for it. No new file names
   `proof/board-timing.txt`. No file is new, so `scripts/test-map.json` does not change. Done when
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-state-stages.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/roadmap-named.test.mjs plugins/openspec/hooks/change-loop-release-note.test.mjs`
   passes on the fake git and once more with `DEVKIT_SUITE_GIT=real` (`roadmap-named` and
-  `change-loop-release-note` also call `stateEntries`).
+  `change-loop-release-note` also call `stateEntries`). As built: `boardJsonOf` builds the entry only from `f.stateFacts[id]`
+  (`null` with no action, no facts or a row on another machine; no fallback to the board's own run facts,
+  removed with two T-24 cases, red first), the pure cases reach `stateFacts` through `withStateFacts` in
+  `jsonOf`, the board calls `stateFactsOf` once per row, `status --board` measured 9.2 to 9.9 s, the
+  `coordination-panels` row deep-equals the state command's entry, and the six files ran 779 tests, 779 pass
+  in each git mode.
 - [x] 5.9d The guide's `status --board` sentence names the rows' `state` (`docs/openspec-flow.md:380`): each
   in-progress row carries its change's state entry, `null` on a row with no readable action or open on
   another machine. First grep the tests that pin that sentence (`git grep -n "status --board" -- '*.test.mjs'`):
@@ -564,6 +573,14 @@ delivery numbers nothing for it. No new file names
   task 1.7 found), recorded in `proof/live-run-en.md` as 6.1 records, the commands run with `--lang en`;
   and the bundled binary's `plugin validate plugins/panel` report in `proof/validate.txt` if 5.2's is
   older than the last panel commit. Done when both files are current.
+- [ ] 6.3 Conductor: the simulated train join. In a detached worktree of origin/main, run this change's
+  `node plugins/openspec/hooks/release-merge.mjs --merge <head> --json` with the change's head, then list the
+  files where the joined tree differs from the head. Done when `proof/train-sim.txt` holds a run that exits 0
+  and touches only release files, and shows that none of this change's tests pins a text the join rewrites
+  (the plan's citations are numbered, no captured fixture holds an unnumbered ADR placeholder). The run of
+  2026-11-29 19:35 recorded there was refused for a placeholder in `fixtures/phases.ts`, since reworded; that
+  proof file itself still quotes the refusal in the placeholder form, and the scan reads it, so it must be
+  reworded in words before the run is taken again.
 - [ ] 6.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && claude plugin validate . && openspec validate coordination-panels --type change --strict`
   exits 0; AC-17. A verification-only section: no second `--own-files` run.
 
@@ -576,9 +593,9 @@ delivery numbers nothing for it. No new file names
   `roadmap-board.test.mjs`, and the session tells the coordinator. Propose in the retro whether the train's
   citation rewrite should reach test files.
 
-- The pull request opens only after pull request 204 (`git-seam-tests`) is on main; then one more merge of
-  main is expected to bring only that change's ADR number and release lines, and the evidence and review
-  are refreshed as the delivery rules ask.
+- The pull request opens only after pull request 204 (`git-seam-tests`) is on main: met, it landed with train
+  33 (`1a1994d0`) and is merged into the branch in `7c42e09b`; the evidence and review are taken on that head
+  as the delivery rules ask.
 
 - At the archive, add to `openspec/roadmaps/panels.md`: `status --board` exits 3 when a roadmap's own open
   line cannot be read (its `nextAction` throws a usage error inside `collectRoadmap`), so the pane draws
