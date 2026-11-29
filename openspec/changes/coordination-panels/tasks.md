@@ -178,7 +178,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
 
 ## 3. The roadmap panel and the band
 
-- [ ] 3.1 Create `plugins/panel/hooks/screens.test.tsx` with the roadmap panel's and the band's cases of
+- [x] 3.1 Create `plugins/panel/hooks/screens.test.tsx` with the roadmap panel's and the band's cases of
   D-15 (every element of D-7 and D-11 from the fixtures, each conditional branch, both languages), and add
   to `panel.test.tsx`: the rendered tree has the Now box as a Box with `backgroundColor`, the wagons as
   chips in a wrapping row, dividers as spacing and no glyph run sized to a column count; the band's line
@@ -193,7 +193,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   line of `default` with the board's reason), plus an in-progress line before a stuck line on the same
   board, each with its own reason. Done when the red run is in `proof/red-3.txt`.
   Moved here from 1.6c: an in-progress line whose state was never read is drawn without dots, stage count or who-acts text.
-- [ ] 3.2 Implement `plugins/panel/hooks/rows.tsx`, `roadmap-panel.ts` and `band.tsx`, and draw them from
+- [x] 3.2 Implement `plugins/panel/hooks/rows.tsx`, `roadmap-panel.ts` and `band.tsx`, and draw them from
   `register.tsx` in place of the skeleton (D-5, D-7, D-11). Done when the binary's
   `plugin test plugins/panel` passes.
 - [ ] 3.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`

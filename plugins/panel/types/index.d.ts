@@ -311,6 +311,10 @@ declare module 'claude-code' {
       isRefreshing: boolean
       /** The new pane's read under way (coordination-panels D-5). */
       isReading: boolean
+      /** The change of the session's branch, read when the pane opens; null on no change's branch (coordination-panels D-5, D-6). */
+      sessionChange: string | null
+      /** The lists a press unfolded, by key (`archived:<roadmap>`, coordination-panels D-5); absent = folded. */
+      unfolded: Record<string, boolean>
       /** The owner button whose text sits in the prompt box (design D10). */
       filled: { key: string; text: string } | null
       /** The detail pane's subject, with its two marks (design D20); null while the pane is closed. */

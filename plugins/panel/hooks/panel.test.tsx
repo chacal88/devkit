@@ -1,14 +1,17 @@
-// The pane through register.tsx and the mod harness (coordination-panels D-4, D-5, D-12, D-15). Suite: `plugin test plugins/panel`
-// under the desktop app's bundled binary. Invariants: the pane draws only in a devkit project and runs nothing elsewhere; it runs the
-// board, then one `state --change <id>` per in-progress id of the boards on this clone (each once, at most 4 at once, none without a
-// board), with the pack's language and nothing else of the old pane (`conduct-check`, `deliver-check`, a tool, the prompt, the
-// transcript); it reads on open, on Refresh, at a main-loop turn's end and every 5 minutes, each only while open, one read at a time,
-// and pauses 15 minutes after a rate-limit line; a read that fails or passes its time limit keeps that read's last good answer.
+// The pane through register.tsx and the mod harness (coordination-panels D-4 to D-7, D-11 to D-13, D-15). Suite: `plugin test
+// plugins/panel` under the desktop app's bundled binary. Invariants: the pane draws only in a devkit project and runs nothing
+// elsewhere; on open it reads the session's branch; it runs the session's change's state with the board, then one `state --change
+// <id>` per in-progress id of the boards on this clone (each once, at most 4 processes at once, none without a board), and the
+// session's change's `tasks.md` under the root its state names, with the pack's language and nothing else of the old pane
+// (`conduct-check`, `deliver-check`, a tool, the prompt, the transcript); it reads on open, on Refresh, at a main-loop turn's end and
+// every 5 minutes, each only while open, one read at a time, and pauses 15 minutes after a rate-limit line; a read that fails or
+// passes its time limit keeps that read's last good answer; the roadmap panel and the band draw from the last read.
 
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine, MockClock, TestBody } from 'claude-code/testing'
 
 import { BOARD_STDOUT } from './fixtures/board'
+import { MOCK } from './look'
 
 type On = Parameters<TestBody>[1]
 
@@ -40,22 +43,22 @@ type Answer = Run | { reject: string }
 const MARKET = JSON.stringify({ name: 'devkit', plugins: [{ name: 'devkit-openspec', source: './plugins/openspec' }] })
 const SCRIPTS = '/w/plugins/openspec/hooks'
 /** One change's state, in the shape of `change-loop.mjs state --change <id>` (the real ones are captured in task 2.1). */
-const stateOf = (id: string, state = 'running'): string =>
+const stateOf = (id: string, state = 'running', fields: Record<string, unknown> = {}): string =>
   JSON.stringify({
     version: 1,
-    changes: [{ change: id, state, reason: null, stage: 'implementation', stageTitle: 'Implementation', phase: 1, title: 'x', script: 'devkit', root: `/w/.claude/worktrees/${id}`, branch: id, stages: ['requirements', 'implementation'] }],
+    changes: [{ change: id, state, reason: null, stage: 'implementation', stageTitle: 'Implementation', phase: 1, title: 'x', script: 'devkit', root: `/w/.claude/worktrees/${id}`, branch: id, stages: ['requirements', 'implementation'], ...fields }],
   })
 const ok = (stdout: string): Run => ({ exitCode: 0, stdout, stderr: '' })
 const timedOut = (ms = READ_LIMIT_MS): Answer => ({ reject: `timed out after ${ms} ms` })
 /** A board of version 1 whose roadmaps hold these in-progress lines (and, when given, ready and stuck ones). */
-const boardWith = (roadmaps: { name: string; inProgress?: { id: string; machine?: string }[]; ready?: string[]; stuck?: string[] }[]): string =>
+const boardWith = (roadmaps: { name: string; inProgress?: { id: string; machine?: string }[]; ready?: string[]; stuck?: string[]; archived?: number; total?: number }[]): string =>
   JSON.stringify({
     version: 1,
     roadmaps: roadmaps.map(r => ({
       name: r.name,
       file: r.name === 'default' ? 'openspec/roadmap.md' : `openspec/roadmaps/${r.name}.md`,
-      archived: 0,
-      total: 1,
+      archived: r.archived ?? 0,
+      total: r.total ?? 1,
       places: null,
       rounds: [],
       groups: {
@@ -75,6 +78,8 @@ type World = {
   clock: MockClock
   /** Every `$.process.run`: its argv and init. */
   runs: { argv: readonly string[]; cwd?: string; env?: Record<string, string>; timeoutMs?: number }[]
+  /** What the branch read (`git rev-parse --abbrev-ref HEAD`) answers. */
+  branch: Answer
   /** What the board answers, and what `state --change <id>` answers for each id. */
   board: Answer
   state: (id: string) => Answer
@@ -108,6 +113,7 @@ const world = (on: On, { devkit = true, scripts = true, schema = 'devkit-lite' }
     dirs: new Set(['/w', '/w/openspec', '/w/openspec/changes']),
     clock,
     runs: [],
+    branch: ok('main\n'),
     board: ok(BOARD_STDOUT),
     state: id => ok(stateOf(id)),
     active: 0,
@@ -152,6 +158,7 @@ const world = (on: On, { devkit = true, scripts = true, schema = 'devkit-lite' }
       if (held !== undefined) await held
       const script = String(e.argv[1] ?? '')
       const ran = (answer: Answer) => ('reject' in answer ? { deny: answer.reject } : { value: { ...answer, isStdoutTruncated: false, isStderrTruncated: false } })
+      if (e.argv[0] === 'git') return ran(w.branch)
       if (script.endsWith('/roadmap-loop.mjs')) return ran(w.board)
       const at = e.argv.indexOf('--change')
       if (script.endsWith('/change-loop.mjs') && at > 0) return ran(w.state(String(e.argv[at + 1])))
@@ -278,9 +285,22 @@ const paneLines = async ($: Engine, surface: (typeof SURFACES)[number] = 'deskto
 }
 const statusLines = async ($: Engine): Promise<string[]> => String((await command($, 'status')).text ?? '').split('\n')
 
-/** The skeleton of the six boards of fixtures/board.ts (the merged tree). */
-const SIX_BOARDS = ['default · 69 de 74', 'compozy · 0 de 1', 'coordinator · 0 de 3', 'panels · 0 de 2', 'suite · 0 de 4', 'train · 0 de 2']
-const SKELETON = ['devkit ↻ Atualizar', ...SIX_BOARDS, 'Estados lidos: 1', 'Atualizado agora · próxima em 5 min']
+/** The six boards of fixtures/board.ts (the merged tree), by the line of each board's name, and their count lines. */
+const BOARD_NAMES = ['default', 'compozy', 'coordinator', 'panels', 'suite', 'train']
+const COUNT_LINES = ['69 de 74 changes arquivadas. Faltam 5.', '0 de 1 changes arquivadas. Faltam 1.', '0 de 3 changes arquivadas. Faltam 3.', '0 de 2 changes arquivadas. Faltam 2.', '0 de 4 changes arquivadas. Faltam 4.', '0 de 2 changes arquivadas. Faltam 2.']
+const TITLE = 'devkit · manager ↻ Atualizar'
+const FOOTER = 'Atualizado agora · próxima em 5 min'
+/** The lines of a list that are one of `wanted`, in order. */
+const only = (lines: readonly string[], wanted: readonly string[]): string[] => lines.filter(l => wanted.includes(l))
+/** The lines after the one that equals `from` up to the next one that equals `to`. */
+const between = (lines: readonly string[], from: string, to: string): string[] => {
+  const start = lines.indexOf(from)
+  return lines.slice(start + 1, lines.indexOf(to, start + 1))
+}
+/** The line after the one that equals `line`. */
+const after = (lines: readonly string[], line: string): string | undefined => lines[lines.indexOf(line) + 1]
+/** The roadmap panel of a read that gave no board: the title, the one line and the footer. */
+const oneLine = (line: string): string[] => [TITLE, line, '', FOOTER]
 
 // ---------------------------------------------------------------- where the pane draws (D4, changed: devkit-panel spec, "The pane draws only in a devkit project")
 
@@ -321,12 +341,13 @@ test('D4 a devkit project with no scripts folder (no repository hooks, no instal
 
 // ---------------------------------------------------------------- what the pane runs (AC-12, D-4)
 
-test('AC-12 on open the pane runs the board, then the state of its one in-progress change, online, in pt-BR by default, from the session root, and nothing else', async ($, on) => {
+test('AC-12 on open the pane reads the branch, then runs the board, then the state of its one in-progress change, online, in pt-BR by default, from the session root, and nothing else', async ($, on) => {
   const w = world(on)
   await start($)
   expect(w.registered).toEqual(['/devkit-panel', 'tool:status'])
   await openPane($, w)
   expect(w.runs).toEqual([
+    { argv: ['git', '-C', '/w', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd: '/w', env: { DEVKIT_HOST: 'app' }, timeoutMs: 10_000 },
     { argv: ['node', `${SCRIPTS}/roadmap-loop.mjs`, 'status', '--board', '--lang', 'pt-BR'], cwd: '/w', env: { DEVKIT_HOST: 'app' }, timeoutMs: READ_LIMIT_MS },
     { argv: ['node', `${SCRIPTS}/change-loop.mjs`, 'state', '--change', 'coordination-panels', '--lang', 'pt-BR'], cwd: '/w', env: { DEVKIT_HOST: 'app' }, timeoutMs: STATE_LIMIT_MS },
   ])
@@ -368,7 +389,6 @@ test('D-4 a board with no in-progress line runs no state read', async ($, on) =>
   await start($)
   await openPane($, w)
   expect(stateRuns(w)).toEqual([])
-  expect(await paneLines($)).toEqual(['devkit ↻ Atualizar', 'default · 0 de 1', 'Estados lidos: 0', 'Atualizado agora · próxima em 5 min'])
 })
 
 test('D-4 the state reads start only after the board lands', async ($, on) => {
@@ -396,7 +416,7 @@ test('D-4 never more than 4 processes at once: six in-progress ids start four, t
   await settle(w)
   expect(stateIds(w)).toEqual(['a', 'b', 'c', 'd', 'e', 'f'])
   expect(w.maxActive).toBe(4)
-  expect(await statusLines($)).toContain('Estados lidos: 6')
+  expect((await statusLines($)).filter(l => l === '  implementation · Claude age')).toHaveLength(6)
 })
 
 /** A board read that gives no board answer runs no state read. */
@@ -524,7 +544,7 @@ test('AC-13 while a read is under way the footer reads Atualizando… and the la
   await ui.redraw()
   const all = await lines(ui)
   expect(all.at(-1)).toBe('Atualizando…')
-  expect(all.slice(1, 7)).toEqual(SIX_BOARDS)
+  expect(only(all, BOARD_NAMES)).toEqual(BOARD_NAMES)
   w.hold = undefined
   held.release()
   await settle(w)
@@ -586,7 +606,10 @@ test('D-4 a board read past its time limit keeps the earlier boards and the earl
   await settle(w)
   expect(boardRuns(w)).toHaveLength(2)
   expect(stateRuns(w)).toHaveLength(1)
-  expect(await paneLines($)).toEqual(['devkit ↻ Atualizar', 'A leitura do roadmap passou do limite de 120 s', ...SIX_BOARDS, 'Estados lidos: 1', 'Atualizado agora · próxima em 5 min'])
+  const lines = await statusLines($)
+  expect(lines.slice(0, 2)).toEqual([TITLE, 'A leitura do roadmap passou do limite de 120 s'])
+  expect(only(lines, COUNT_LINES)).toEqual(COUNT_LINES)
+  expect(after(lines, '◐ coordination-panels · 1 de 2 etapas ›')).toBe('  implementation, fase 1 de 6 · Claude age')
 })
 
 /** Two in-progress lines read once, then `b`'s read answers `failure`: its line names `b`, `b` keeps its last good state, `a` is read again. */
@@ -595,41 +618,41 @@ const keptAfter = (failure: Answer, line: string): TestBody => async ($, on) => 
   w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 'b' }] }]))
   await start($)
   await openPane($, w)
-  expect(await paneLines($)).toEqual(['devkit ↻ Atualizar', 'default · 0 de 1', 'Estados lidos: 2', 'Atualizado agora · próxima em 5 min'])
+  expect(between(await statusLines($), 'Em andamento · 2', '')).toEqual(['◐ a · 1 de 2 etapas ›', '  implementation · Claude age', '  ✓●', '◐ b · 1 de 2 etapas ›', '  implementation · Claude age', '  ✓●'])
   w.state = id => (id === 'b' ? failure : ok(stateOf(id, 'blocked')))
   await turn($)
   await settle(w)
   expect(stateIds(w)).toEqual(['a', 'b', 'a', 'b'])
-  expect(await paneLines($)).toEqual(['devkit ↻ Atualizar', 'default · 0 de 1', line, 'Estados lidos: 2', 'Atualizado agora · próxima em 5 min'])
+  expect(between(await statusLines($), 'Em andamento · 2', '')).toEqual(['◐ a · 1 de 2 etapas ›', '  implementation · você age', '  ✓●', line, '◐ b · 1 de 2 etapas ›', '  implementation · Claude age', '  ✓●'])
 }
 test('D-4 a failed state read keeps that change\'s last good state under a line naming it, and the other states stay', keptAfter({ exitCode: 1, stdout: '', stderr: 'boom\n' }, 'Não foi possível ler o estado de b: boom'))
 test('D-4 a state read past its time limit keeps that change\'s last good state under a line naming it and the 30 s limit', keptAfter(timedOut(STATE_LIMIT_MS), 'A leitura do estado de b passou do limite de 30 s'))
 
-test('D-4 with no earlier answer a failed state read draws only its line: that change counts as no state read', async ($, on) => {
+test('D-4 D-13 with no earlier answer a failed state read draws its line above that change\'s line, which has no dots, no stage count and no who-acts text', async ($, on) => {
   const w = world(on)
   w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 'b' }] }]))
   w.state = id => (id === 'b' ? { reject: 'spawn node ENOENT' } : ok(stateOf(id)))
   await start($)
   await openPane($, w)
-  expect(await paneLines($)).toEqual([
-    'devkit ↻ Atualizar',
-    'default · 0 de 1',
-    // the host names the noun of a rejected run before its message
-    'Não foi possível ler o estado de b: devkit-panel: $.process.run: spawn node ENOENT',
-    'Estados lidos: 1',
-    'Atualizado agora · próxima em 5 min',
-  ])
+  // the host names the noun of a rejected run before its message
+  const error = 'Não foi possível ler o estado de b: devkit-panel: $.process.run: spawn node ENOENT'
+  const text = await statusLines($)
+  expect(text.slice(text.indexOf(error), text.indexOf(error) + 3)).toEqual([error, '◐ b', ''])
+  // in the pane a divider is spacing, so the next row is the next group's heading
+  const pane = await paneLines($)
+  expect(pane.slice(pane.indexOf(error), pane.indexOf(error) + 3)).toEqual([error, '◐ b', 'Prontas para começar 0'])
 })
 
-test('D-4 with no earlier answer a timed-out board draws only its line: no states line, no state read', async ($, on) => {
+test('D-4 with no earlier answer a timed-out board draws only its line: no board, no state read', async ($, on) => {
   const w = world(on)
   w.board = timedOut()
   await start($)
   await openPane($, w)
-  expect(await paneLines($)).toEqual(['devkit ↻ Atualizar', 'A leitura do roadmap passou do limite de 120 s', 'Atualizado agora · próxima em 5 min'])
+  expect(await statusLines($)).toEqual(oneLine('A leitura do roadmap passou do limite de 120 s'))
+  expect(stateRuns(w)).toEqual([])
 })
 
-test('D-4 a change no longer in progress is no longer counted among the states read', async ($, on) => {
+test('D-4 a change no longer in progress is no longer drawn', async ($, on) => {
   const w = world(on)
   w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 'b' }] }]))
   await start($)
@@ -637,7 +660,7 @@ test('D-4 a change no longer in progress is no longer counted among the states r
   w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }] }]))
   await turn($)
   await settle(w)
-  expect(await statusLines($)).toContain('Estados lidos: 1')
+  expect((await statusLines($)).filter(l => l.startsWith('◐ '))).toEqual(['◐ a · 1 de 2 etapas ›'])
 })
 
 test('D-4 a board answer of version 2 is one line saying devkit-openspec is newer than the panel', async ($, on) => {
@@ -645,7 +668,7 @@ test('D-4 a board answer of version 2 is one line saying devkit-openspec is newe
   w.board = ok(JSON.stringify({ version: 2, roadmaps: [] }))
   await start($)
   await openPane($, w)
-  expect(await paneLines($)).toEqual(['devkit ↻ Atualizar', 'O devkit-openspec é mais novo que este painel.', 'Atualizado agora · próxima em 5 min'])
+  expect(await statusLines($)).toEqual(oneLine('O devkit-openspec é mais novo que este painel.'))
 })
 
 test('D-4 a state answer of version 2 is the same one line', async ($, on) => {
@@ -669,7 +692,7 @@ test('D-4 the board\'s usage error (an older devkit-openspec) is one line saying
   w.board = { exitCode: 3, stdout: '{"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run ...","reply":"x"}', stderr: 'roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run ...\n' }
   await start($)
   await openPane($, w)
-  expect(await paneLines($)).toEqual(['devkit ↻ Atualizar', 'Este devkit-openspec não tem o quadro: atualize-o.', 'Atualizado agora · próxima em 5 min'])
+  expect(await statusLines($)).toEqual(oneLine('Este devkit-openspec não tem o quadro: atualize-o.'))
 })
 
 test('D-4 in English a failed and a timed-out state read each name their change', { options: { language: 'en' } }, async ($, on) => {
@@ -678,14 +701,7 @@ test('D-4 in English a failed and a timed-out state read each name their change'
   w.state = id => (id === 'a' ? { exitCode: 1, stdout: '', stderr: 'boom\n' } : timedOut(STATE_LIMIT_MS))
   await start($)
   await openPane($, w)
-  expect(await paneLines($)).toEqual([
-    'devkit ↻ Refresh',
-    'default · 0 of 1',
-    'Could not read the state of a: boom',
-    'The read of the state of b passed its 30 s limit',
-    'States read: 0',
-    'Updated now · next in 5 min',
-  ])
+  expect(between(await statusLines($), 'In progress · 2', '')).toEqual(['Could not read the state of a: boom', '◐ a', 'The read of the state of b passed its 30 s limit', '◐ b'])
 })
 
 test('D-4 a board answer that is not JSON is the error line of the run', async ($, on) => {
@@ -696,31 +712,322 @@ test('D-4 a board answer that is not JSON is the error line of the run', async (
   expect(await paneLines($)).toContain('Não foi possível ler o roadmap: the answer is not JSON')
 })
 
-// ---------------------------------------------------------------- the skeleton (D-5, task 1.6)
+// ---------------------------------------------------------------- the roadmap panel through register.tsx (D-5, D-7, D-13, task 3.1)
 
-test('D-5 the skeleton draws one line per board, default first, the number of states read and the footer, on both surfaces', async ($, on) => {
+/** The first lines of the roadmap panel on the fixture's six boards: the title, the default board's header and the Now box. */
+const HEAD = [
+  TITLE,
+  'Esta conversa cuida do roadmap',
+  'default',
+  '69 de 74 changes arquivadas. Faltam 5.',
+  'até 4 changes ao mesmo tempo, nesta execução',
+  'Agora · você age',
+  '2 changes esperam você',
+  'compozy-driver-gaps: a pasta dela está num branch com outro nome',
+  'Responda na conversa. O painel só mostra.',
+]
+
+test('D-7 the roadmap panel replaces the skeleton: the title, the first board\'s header, the Now box, every board in order and the footer, on both surfaces', async ($, on) => {
   const w = world(on)
   await start($)
   await openPane($, w)
-  for (const surface of SURFACES) expect(await paneLines($, surface)).toEqual(SKELETON)
+  const text = await statusLines($)
+  expect(text.slice(0, HEAD.length)).toEqual(HEAD)
+  expect(only(text, BOARD_NAMES)).toEqual(BOARD_NAMES)
+  expect(text.at(-1)).toBe(FOOTER)
+  for (const surface of SURFACES) {
+    const pane = await paneLines($, surface)
+    // a row of the pane joins its texts with a space where the text form puts ` · `
+    expect(pane.slice(0, HEAD.length)).toEqual(HEAD.map(l => (l === 'Agora · você age' ? 'Agora você age' : l)))
+    expect(only(pane, BOARD_NAMES)).toEqual(BOARD_NAMES)
+    expect(pane.at(-1)).toBe(FOOTER)
+  }
 })
 
-test('D-5 in English the skeleton reads in English', { options: { language: 'en' } }, async ($, on) => {
+test('D-7 in English the roadmap panel reads in English', { options: { language: 'en' } }, async ($, on) => {
   const w = world(on)
   await start($)
   await openPane($, w)
-  expect(await paneLines($)).toEqual(['devkit ↻ Refresh', 'default · 69 of 74', 'compozy · 0 of 1', 'coordinator · 0 of 3', 'panels · 0 of 2', 'suite · 0 of 4', 'train · 0 of 2', 'States read: 1', 'Updated now · next in 5 min'])
+  const text = await statusLines($)
+  expect(text.slice(0, 7)).toEqual([
+    'devkit · manager ↻ Refresh',
+    'This conversation looks after the roadmap',
+    'default',
+    '69 of 74 changes archived. 5 left.',
+    'up to 4 changes at a time, in this run',
+    'Now · you act',
+    '2 changes wait for you',
+  ])
+  expect(text.at(-1)).toBe('Updated now · next in 5 min')
 })
 
-test('D-5 a project with no roadmap file reads that it has no roadmap', async ($, on) => {
+test('D-7 a project with no roadmap file reads that it has no roadmap', async ($, on) => {
   const w = world(on)
   w.board = ok(JSON.stringify({ version: 1, roadmaps: [], invalid: [] }))
   await start($)
   await openPane($, w)
-  expect(await paneLines($)).toEqual(['devkit ↻ Atualizar', 'Este projeto não tem roadmap', 'Estados lidos: 0', 'Atualizado agora · próxima em 5 min'])
+  expect((await paneLines($)).slice(0, 2)).toEqual([TITLE, 'Este projeto não tem roadmap'])
 })
 
-test('D-5 the footer counts whole minutes since the read and until the next one', async ($, on) => {
+test('D-13 several boards: the Now box once above the first board with every board\'s counts, each board\'s own count line, and the band\'s sums', async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  const pane = await paneLines($)
+  expect(pane.filter(l => l === 'Agora você age')).toHaveLength(1)
+  expect(pane.indexOf('Agora você age')).toBeLessThan(pane.indexOf('Rodadas 54 de 65 completas'))
+  expect(pane.indexOf('2 changes esperam você')).toBe(6)
+  expect(only(pane, COUNT_LINES)).toEqual(COUNT_LINES)
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect(await lines(band)).toEqual(['◐ roadmap · 1 em andamento · 2 esperam você · 69 de 86 arquivadas Abrir painel'])
+  await band.unmount()
+})
+
+test('D-13 a stuck line and a line never read: two wait for you, the never-read line counts for nobody, and the box names the stuck line of default', async ($, on) => {
+  const w = world(on)
+  w.board = ok(boardWith([
+    { name: 'default', inProgress: [{ id: 'unread' }], stuck: ['k'] },
+    { name: 'named', inProgress: [{ id: 'w' }] },
+  ]))
+  w.state = id => (id === 'unread' ? { reject: 'spawn node ENOENT' } : ok(stateOf(id, 'waiting-for-owner', { reason: { code: 'x', text: 'waits for the plan' } })))
+  await start($)
+  await openPane($, w)
+  const text = await statusLines($)
+  expect(text.slice(5, 8)).toEqual(['Agora · você age', '2 changes esperam você', 'k: a step of the archive failed'])
+  expect(after(text, '◐ unread')).toBe('')
+  expect(after(text, '◐ w · 1 de 2 etapas ›')).toBe('  implementation · você age')
+})
+
+test('D-13 on one board an in-progress line waiting for you comes before a stuck line, each with its own reason', async ($, on) => {
+  const w = world(on)
+  w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'w' }], stuck: ['k'] }]))
+  w.state = id => ok(stateOf(id, 'blocked', { reason: { code: 'x', text: 'the merge setup is missing' } }))
+  await start($)
+  await openPane($, w)
+  const text = await statusLines($)
+  expect(text.slice(5, 8)).toEqual(['Agora · você age', '2 changes esperam você', 'w: the merge setup is missing'])
+  expect(between(text, 'Travadas · 1', '')).toEqual(['◐ k', '  a step of the archive failed'])
+})
+
+test('D-7 the Archived press unfolds that board\'s 20 newest ids and its rest, folds again, and runs nothing', async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  const before = w.runs.length
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'fold:archived:default' })
+  await ui.redraw()
+  const unfolded = await lines(ui)
+  expect(after(unfolded, '› Arquivadas 69')).toBe('✓ split-roadmaps')
+  expect(unfolded).toContain('… e 49 mais')
+  await ui.press({ key: 'fold:archived:default' })
+  await ui.redraw()
+  expect(await lines(ui)).not.toContain('… e 49 mais')
+  await ui.unmount()
+  expect(w.runs).toHaveLength(before)
+  expect(w.opens).toEqual(['devkit-panel'])
+})
+
+type Node = { type?: string; props?: Record<string, unknown>; children?: unknown[] }
+/** Every node of a drawn tree, in document order. */
+const nodesOf = (n: unknown): Node[] => (isNode(n) ? [n, ...(n.children ?? []).flatMap(nodesOf)] : [])
+/** The drawn tree of the pane on the desktop at this body width. */
+const treeAt = async ($: Engine, bodyColumns: number): Promise<Node[]> => {
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop', props: { ...PANE.props, bodyColumns } })
+  const all = nodesOf(await ui.drawn())
+  await ui.unmount()
+  return all
+}
+
+test('AC-3 AC-12 the drawn roadmap panel: the Now box a Box with its tint, the wagons chips in a wrapping row, dividers spacing, nothing sized to the width', async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  const tree = await treeAt($, 100)
+  const now = tree.filter(n => n.type === 'Box' && n.props?.backgroundColor === MOCK.nowBg)
+  expect(now).toHaveLength(1)
+  expect(leaves(now[0])).toContain('Agora')
+  const isChip = (c: unknown): boolean => isNode(c) && c.type === 'Text' && c.props?.backgroundColor === MOCK.chipBg
+  const strips = tree.filter(n => n.type === 'Box' && n.props?.flexWrap === 'wrap' && (n.children ?? []).length > 0 && (n.children ?? []).every(isChip))
+  expect(strips.map(s => (s.children ?? []).length)).toEqual([65, 1, 2, 2, 2, 1])
+  const spaces = tree.filter(n => n.type === 'Box' && typeof n.props?.key === 'string' && String(n.props.key).startsWith('space:'))
+  expect(spaces.length).toBeGreaterThan(0)
+  expect(spaces.every(n => (n.children ?? []).length === 0 && typeof n.props?.height === 'number')).toBe(true)
+  // no divider drawn as a run of glyphs, and the same tree at any width: nothing is sized to a column count
+  expect(tree.filter(n => n.type === 'Text').flatMap(leaves).filter(t => /[─━—_=-]{3,}/.test(t))).toEqual([])
+  // a press's handle is new on every mount, so the trees are compared without it
+  const shape = (tree: Node[]): string => JSON.stringify(tree, (k, v: unknown) => (k === 'press' ? undefined : v))
+  expect(shape(await treeAt($, 40))).toBe(shape(await treeAt($, 140)))
+})
+
+// ---------------------------------------------------------------- the band through register.tsx (D-4 step 3, D-6, D-11, task 3.1)
+
+/** A `tasks.md` of two phases, 3 of 5 tasks done. */
+const TASKS = '## 1. One\n\n- [x] 1.1 a\n- [x] 1.2 b\n- [x] 1.9 Gate: `x`\n\n## 2. Two\n\n- [ ] 2.1 c\n- [ ] 2.9 Gate: `y`\n'
+const FEAT_TASKS = '/w/.claude/worktrees/feat/openspec/changes/feat/tasks.md'
+/** The session's worktree on branch `feat`, whose folder is there, and `feat`'s `tasks.md` under the root its state names. */
+const onFeat = (w: World): void => {
+  w.branch = ok('feat\n')
+  w.dirs.add('/w/openspec/changes/feat')
+  w.files.set(FEAT_TASKS, TASKS)
+}
+const bandLines = async ($: Engine): Promise<string[]> => {
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  const all = await lines(band)
+  await band.unmount()
+  return all
+}
+/** The colour of the band's glyph. */
+const bandGlyphColor = async ($: Engine): Promise<unknown> => {
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  const glyph = nodesOf(await band.drawn()).find(n => n.type === 'Text' && leaves(n).join('') === '◐')
+  await band.unmount()
+  return glyph?.props?.color
+}
+
+test('D-11 #1 a session on a change\'s branch: the band reads its change line with its phase and tasks from its own tasks.md, its glyph green', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  expect(await bandLines($)).toEqual(['◐ feat · implementation, fase 1 de 2 · 3 de 5 tarefas · Claude age Abrir painel'])
+  expect(await bandGlyphColor($)).toBe(MOCK.done)
+})
+
+test('D-11 #1 in English the change line reads in English', { options: { language: 'en' } }, async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  expect(await bandLines($)).toEqual(['◐ feat · implementation, phase 1 of 2 · 3 of 5 tasks · Claude acts Open panel'])
+})
+
+test('D-4 step 3 the session\'s change behind the roadmap panel: its state and tasks.md on every refresh, no flow-check, no proposal.md', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'refresh' })
+  await settle(w)
+  await ui.unmount()
+  expect(stateIds(w).filter(id => id === 'feat')).toHaveLength(2)
+  expect(w.reads.filter(p => p === FEAT_TASKS)).toHaveLength(2)
+  expect(nodeRuns(w).some(r => String(r.argv[1]).endsWith('/flow-check.mjs'))).toBe(false)
+  expect(w.reads.some(p => p.endsWith('/proposal.md'))).toBe(false)
+  // the branch is read when the pane opens, not on every refresh
+  expect(w.runs.filter(r => r.argv[0] === 'git')).toHaveLength(1)
+})
+
+test('D-4 step 1 the session\'s change is read with the board, before the board lands, and once when it is also in progress', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'feat' }, { id: 'a' }] }]))
+  const held = gate()
+  w.hold = argv => (String(argv[1]).endsWith('/roadmap-loop.mjs') ? held.promise : undefined)
+  await start($)
+  await openPane($, w)
+  expect(stateIds(w)).toEqual(['feat'])
+  w.hold = undefined
+  held.release()
+  await settle(w)
+  expect(stateIds(w)).toEqual(['feat', 'a'])
+  expect(after(await statusLines($), '◐ feat · 1 de 2 etapas ›')).toBe('  implementation · Claude age')
+})
+
+test('D-4 the session\'s change and the board share the cap of 4 processes at once', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  w.board = ok(boardWith([{ name: 'default', inProgress: ['a', 'b', 'c', 'd', 'e'].map(id => ({ id })) }]))
+  const held = gate()
+  w.hold = argv => (String(argv[1]).endsWith('/change-loop.mjs') ? held.promise : undefined)
+  await start($)
+  await openPane($, w)
+  expect(w.maxActive).toBe(4)
+  held.release()
+  await settle(w)
+  expect(stateIds(w)).toEqual(['feat', 'a', 'b', 'c', 'd', 'e'])
+  expect(w.maxActive).toBe(4)
+})
+
+test('D-11 #1 a state answer with no root reads no tasks.md, and the change line leaves the phase and task part out', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  w.state = id => ok(stateOf(id, 'running', { root: null }))
+  await start($)
+  await openPane($, w)
+  expect(w.reads.some(p => p.endsWith('/tasks.md'))).toBe(false)
+  expect(await bandLines($)).toEqual(['◐ feat · implementation · Claude age Abrir painel'])
+})
+
+test('D-11 #1 a failed state read of the session\'s change keeps the last good stage and who acts, without the phase and task part', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  w.state = id => ok(stateOf(id, 'waiting-for-owner'))
+  await start($)
+  await openPane($, w)
+  expect(await bandLines($)).toEqual(['◐ feat · implementation, fase 1 de 2 · 3 de 5 tarefas · você age Abrir painel'])
+  expect(await bandGlyphColor($)).toBe(MOCK.accent)
+  w.state = () => ({ exitCode: 1, stdout: '', stderr: 'boom\n' })
+  await turn($)
+  await settle(w)
+  expect(await bandLines($)).toEqual(['◐ feat · implementation · você age Abrir painel'])
+})
+
+test('D-11 #1 a failed state read of the session\'s change with no earlier answer shows ◐ and its id alone', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  w.state = () => timedOut(STATE_LIMIT_MS)
+  await start($)
+  await openPane($, w)
+  expect(await bandLines($)).toEqual(['◐ feat Abrir painel'])
+})
+
+test('D-11 #2 a session on a branch with no change folder: the roadmap line, and no state read for the branch', async ($, on) => {
+  const w = world(on)
+  w.branch = ok('feat\n')
+  await start($)
+  await openPane($, w)
+  expect(stateIds(w)).toEqual(['coordination-panels'])
+  expect(await bandLines($)).toEqual(['◐ roadmap · 1 em andamento · 2 esperam você · 69 de 86 arquivadas Abrir painel'])
+  expect(await bandGlyphColor($)).toBe(MOCK.accent)
+})
+
+test('D-11 #2 a branch read that exits non-zero names no change, even when its stdout is a change folder\'s name', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  w.branch = { exitCode: 128, stdout: 'feat\n', stderr: 'fatal: bad revision\n' }
+  await start($)
+  await openPane($, w)
+  expect(stateIds(w)).toEqual(['coordination-panels'])
+  expect(await bandLines($)).toEqual(['◐ roadmap · 1 em andamento · 2 esperam você · 69 de 86 arquivadas Abrir painel'])
+})
+
+test('D-11 #2 a failed branch read: the roadmap line, in English', { options: { language: 'en' } }, async ($, on) => {
+  const w = world(on)
+  w.branch = { reject: 'fatal: not a git repository' }
+  await start($)
+  await openPane($, w)
+  expect(await bandLines($)).toEqual(['◐ roadmap · 1 in progress · 2 wait for you · 69 of 86 archived Open panel'])
+})
+
+test('D-11 #2 with nothing waiting the roadmap line says so, its glyph green', async ($, on) => {
+  const w = world(on)
+  w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }], archived: 68, total: 86 }]))
+  await start($)
+  await openPane($, w)
+  expect(await bandLines($)).toEqual(['◐ roadmap · 1 em andamento · nada espera você · 68 de 86 arquivadas Abrir painel'])
+  expect(await bandGlyphColor($)).toBe(MOCK.done)
+})
+
+test('D-11 before any read the band is ◐ devkit with its button, in English', { options: { language: 'en' } }, async ($, on) => {
+  const w = world(on)
+  await start($)
+  expect(await bandLines($)).toEqual(['◐ devkit Open panel'])
+  expect(w.runs).toEqual([])
+})
+
+test('D-12 the footer counts whole minutes since the read and until the next one', async ($, on) => {
   const w = world(on)
   await start($)
   await openPane($, w)
@@ -728,17 +1035,17 @@ test('D-5 the footer counts whole minutes since the read and until the next one'
   expect((await paneLines($)).at(-1)).toBe('Atualizado há 2 min · próxima em 3 min')
 })
 
-test('D-5 /devkit-panel status prints the skeleton of the last read and runs nothing; before any read, the not-read line', async ($, on) => {
+test('D-12 /devkit-panel status prints the roadmap panel of the last read and runs nothing; before any read, the not-read line', async ($, on) => {
   const w = world(on)
   await start($)
   expect(await statusLines($)).toEqual(['Nada lido ainda.'])
   await openPane($, w)
   const before = w.runs.length
-  expect(await statusLines($)).toEqual(SKELETON)
+  expect((await statusLines($)).slice(0, HEAD.length)).toEqual(HEAD)
   expect(w.runs).toHaveLength(before)
 })
 
-test('D-5 the status tool answers the same text and runs nothing, with the pane closed', async ($, on) => {
+test('D-12 the status tool answers the same text and runs nothing, with the pane closed', async ($, on) => {
   const w = world(on)
   await start($)
   const answer = await $.tool.call({ tool: 'mcp__devkit-panel__status' })

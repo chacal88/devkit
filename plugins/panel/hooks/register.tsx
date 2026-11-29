@@ -1,18 +1,23 @@
-// devkit-panel: the read-only panels of the devkit flow (coordination-panels, ADR [coordination-panels]). Phase 1 draws a skeleton from
-// the real reads: one line per board, the number of states read and the footer (D-5); the screens come in later phases. It reads the
-// board, then the state of each in-progress change of the boards on this clone (D-4), on open, on Refresh, at a main-loop turn's end
-// and every 5 minutes, each only while the pane is open, one read at a time, and pauses 15 minutes after a rate-limit line (D-12). Nothing here submits or fills a prompt, calls a tool,
-// reads a transcript, opens a session or writes a file; nothing is kept outside `$.state`.
+// devkit-panel: the read-only panels of the devkit flow (coordination-panels, ADR [coordination-panels]). It draws the roadmap panel
+// (D-7) and the band (D-11) from the reads of D-4: on open the session's branch; then, every read, the session's change's state with
+// the board, the state of each in-progress change of the boards on this clone once the board lands, and the session's change's
+// `tasks.md` once its state lands; on open, on Refresh, at a main-loop turn's end and every 5 minutes, each only while the pane is
+// open, one read at a time, under one cap of 4 processes, and paused 15 minutes after a rate-limit line (D-12). Nothing here submits
+// or fills a prompt, calls a tool, reads a transcript, opens a session or writes a file; nothing is kept outside `$.state`.
 
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { PanelsReadError as ReadError, PanelsView as PanelView } from '../types'
+import type { PanelsView as PanelView } from '../types'
+import { bandLine, renderBand } from './band'
 import { langOf } from './i18n'
 import type { Lang } from './i18n'
 import { stateIdsOf } from './model'
 import { isDevkitProject, locateChecker } from './project'
-import { readBoard, readStates } from './reads'
+import { READS_AT_ONCE, readBoard, readChangePhases, readSessionChange, readState, readStates, slotsOf } from './reads'
+import { roadmapRows } from './roadmap-panel'
+import { renderRows, rowsText } from './rows'
+import type { Press, Row } from './rows'
 import { panelText } from './text'
 import type { PanelText } from './text'
 
@@ -21,13 +26,16 @@ const PANE = 'devkit-panel'
 const TICK_MS = 5 * 60_000
 /** A rate-limit line pauses the reads for a quarter of GitHub's hourly window (D-12). */
 const PAUSE_MS = 15 * 60_000
-const MINUTE_MS = 60_000
 
 const EMPTY: PanelView = { kind: 'report', errors: { states: {} } }
 
 // Change the tag when the view's fields change: it declines what an earlier version stored (the old pane's `view-4` included).
 const view = atom({ plugin: 'devkit-panel', key: 'view' } as const, EMPTY, { shape: 'panels-1' })
 const isReading = atom({ plugin: 'devkit-panel', key: 'isReading' } as const, false)
+/** The change of the session's branch, read when the pane opens (D-6); null on no change's branch. */
+const sessionChange = atom({ plugin: 'devkit-panel', key: 'sessionChange' } as const, null)
+/** The lists a press unfolded (`archived:<roadmap>`, D-5). */
+const unfolded = atom({ plugin: 'devkit-panel', key: 'unfolded' } as const, {})
 
 /** The read under way, if any: a trigger during it gets its promise (D-12). Reset by a reload. */
 let inFlight: Promise<void> | undefined
@@ -43,8 +51,12 @@ const isDevkitRoot = async ($: EngineInterface, root: string): Promise<boolean> 
 
 const isPaneUp = async ($: EngineInterface): Promise<boolean> => (await $.ui.panes()).some(pane => pane.id === PANE)
 
-/** One read (D-4): the opt-in, the scripts' folder, the board, then the state of each in-progress id; nothing runs during a pause. */
-const readOnce = async ($: EngineInterface, lang: Lang): Promise<void> => {
+/**
+ * One read (D-4): the opt-in, the scripts' folder, then, unless paused, the branch when the pane opens, the session's change's state
+ * with the board (step 1), each other in-progress id's state once the board lands (step 2), and the session's change's `tasks.md` once
+ * its state lands (step 3), every process in one cap of 4.
+ */
+const readOnce = async ($: EngineInterface, lang: Lang, isOpening: boolean): Promise<void> => {
   const root = await $.session.root()
   if (!(await isDevkitRoot($, root))) {
     await update($, view, (): PanelView => ({ kind: 'not-devkit', errors: { states: {} } }))
@@ -59,12 +71,29 @@ const readOnce = async ($: EngineInterface, lang: Lang): Promise<void> => {
   if (before.pausedUntil !== undefined && (await $.clock.now()) < before.pausedUntil) return
   await update($, isReading, () => true)
   try {
-    const board = await readBoard($, scripts.dir, root, lang)
-    // with no board answer there are no ids to read (D-4)
+    if (isOpening) {
+      const found = await readSessionChange($, root)
+      await update($, sessionChange, () => found)
+    }
+    const own = await read($, sessionChange)
+    const slots = slotsOf(READS_AT_ONCE)
+    // step 1 and step 3: the session's change's state, started with the board, then its tasks.md under the root it names
+    const ownRead =
+      own === null
+        ? undefined
+        : readState($, scripts.dir, root, own, lang, slots).then(async answer => {
+            const stateRoot = answer.value?.root ?? null
+            // a failed read, or one that names no root, reads no file (D-4 step 3)
+            return { answer, phases: stateRoot === null ? undefined : await readChangePhases($, stateRoot, own) }
+          })
+    const board = await readBoard($, scripts.dir, root, lang, slots)
+    // step 2: with no board answer there are no ids to read; the session's change is read once
     const ids = board.value !== undefined ? stateIdsOf(board.value) : []
-    const answers = board.value !== undefined ? await readStates($, scripts.dir, root, ids, lang) : undefined
+    const answers = board.value !== undefined ? await readStates($, scripts.dir, root, ids.filter(id => id !== own), lang, slots) : undefined
+    const ownDone = ownRead === undefined ? undefined : await ownRead
+    if (answers !== undefined && own !== null && ownDone !== undefined && ids.includes(own)) answers[own] = ownDone.answer
     const at = await $.clock.now()
-    const isLimited = board.isLimited || Object.values(answers ?? {}).some(a => a.isLimited)
+    const isLimited = board.isLimited || Object.values(answers ?? {}).some(a => a.isLimited) || ownDone?.answer.isLimited === true
     await update($, view, (prev): PanelView => {
       const boards = board.value !== undefined ? { at, value: board.value } : prev.boards
       // each id read keeps its last good state; an id no longer in progress is dropped; with no board the last states stay
@@ -79,11 +108,17 @@ const readOnce = async ($: EngineInterface, lang: Lang): Promise<void> => {
           if (answer?.error !== undefined) stateErrors[id] = answer.error
         }
       }
+      // the session's change: its last good state kept; its phases only from this read (a failed read draws no phase part)
+      const lastOwn = prev.own?.id === own ? prev.own?.state : undefined
+      const ownState = ownDone?.answer.value !== undefined ? { at, value: ownDone.answer.value } : lastOwn
+      const ownPhases = ownDone?.phases
+      const ownError = ownDone?.answer.error
       return {
         kind: 'report',
         ...(boards !== undefined ? { boards } : {}),
         ...(states !== undefined ? { states } : {}),
-        errors: { ...(board.error !== undefined ? { board: board.error } : {}), states: stateErrors },
+        ...(own !== null ? { own: { id: own, ...(ownState !== undefined ? { state: ownState } : {}), ...(ownPhases !== undefined ? { phases: ownPhases } : {}) } } : {}),
+        errors: { ...(board.error !== undefined ? { board: board.error } : {}), states: stateErrors, ...(ownError !== undefined ? { own: ownError } : {}) },
         refreshedAt: at,
         nextAt: at + TICK_MS,
         ...(isLimited ? { pausedUntil: at + PAUSE_MS } : {}),
@@ -94,10 +129,10 @@ const readOnce = async ($: EngineInterface, lang: Lang): Promise<void> => {
   }
 }
 
-/** A read now, or the one under way (D-12: one read at a time). */
-const readNow = ($: EngineInterface, lang: Lang): Promise<void> => {
+/** A read now, or the one under way (D-12: one read at a time). `isOpening`: the pane opens, so the branch is read first. */
+const readNow = ($: EngineInterface, lang: Lang, isOpening = false): Promise<void> => {
   if (inFlight !== undefined) return inFlight
-  const promise = readOnce($, lang)
+  const promise = readOnce($, lang, isOpening)
   inFlight = promise
   const free = (): void => {
     if (inFlight === promise) inFlight = undefined
@@ -115,7 +150,7 @@ const readIfUp = async ($: EngineInterface, lang: Lang): Promise<void> => {
 const openPane = async ($: EngineInterface, text: PanelText, lang: Lang): Promise<'opened' | 'waiting' | 'open'> => {
   if (await isPaneUp($)) return 'open'
   const opened = await $.ui.open({ id: PANE, title: text.title })
-  void readNow($, lang)
+  void readNow($, lang, true)
   return opened.isPlaced ? 'opened' : 'waiting'
 }
 
@@ -129,51 +164,26 @@ const togglePane = async ($: EngineInterface, text: PanelText, lang: Lang): Prom
   return answer === 'open' ? 'opened' : answer
 }
 
-// ---------------------------------------------------------------- the skeleton (D-5, task 1.6)
-
-/** One line of the skeleton: its key, its text and, on the title line, the Refresh button. */
-type Row = { key: string; text: string; tone?: 'dim'; button?: { key: string; label: string } }
-
-/** A read's error line: the board's, or with `id` that change's state read's. */
-const errorLine = (text: PanelText, error: ReadError, id?: string): string => {
-  if (error.kind === 'timeout') return id === undefined ? text.timeout.board(error.seconds) : text.timeout.state(id, error.seconds)
-  if (error.kind === 'failed') return id === undefined ? text.failed.board(error.line) : text.failed.state(id, error.line)
-  return error.kind === 'newer' ? text.newer : text.noBoard
+/** A press of the pane: a read, or unfolding a list; nothing else (read-only). */
+const pressed = ($: EngineInterface, press: Press, lang: Lang): void => {
+  const action = press.action
+  if (action.kind === 'refresh') void readNow($, lang)
+  else void update($, unfolded, (prev): Record<string, boolean> => ({ ...prev, [action.key]: prev[action.key] !== true }))
 }
 
-/** The footer from the pane's own clock, in whole minutes (D-12). */
-const footerLine = (v: PanelView, text: PanelText, now: number, busy: boolean): string => {
-  if (busy) return text.footer.reading
-  if (v.pausedUntil !== undefined && now < v.pausedUntil) return text.footer.paused(Math.ceil((v.pausedUntil - now) / MINUTE_MS))
-  if (v.refreshedAt === undefined) return text.footer.notRead
-  const next = v.nextAt ?? v.refreshedAt + TICK_MS
-  return text.footer.updated(Math.floor((now - v.refreshedAt) / MINUTE_MS), Math.max(0, Math.ceil((next - now) / MINUTE_MS)))
+/** The main pane's rows: one line outside a devkit project or with no scripts, else the roadmap panel (D-7). */
+const mainRows = async ($: EngineInterface, text: PanelText): Promise<Row[]> => {
+  const [current, busy, now, open] = await Promise.all([read($, view), read($, isReading), $.clock.now(), read($, unfolded)])
+  if (current.kind === 'not-devkit') return [{ kind: 'text', key: 'not-devkit', text: text.notDevkit }]
+  if (current.kind === 'no-scripts') return [{ kind: 'text', key: 'no-scripts', text: text.noScripts }]
+  return roadmapRows(current, text, { now, busy, unfolded: open })
 }
 
-/** The skeleton's rows: the title with Refresh, each read's error line above its last good answer, and the footer. */
-const skeletonRows = (v: PanelView, text: PanelText, now: number, busy: boolean): Row[] => {
-  if (v.kind === 'not-devkit') return [{ key: 'not-devkit', text: text.notDevkit }]
-  if (v.kind === 'no-scripts') return [{ key: 'no-scripts', text: text.noScripts }]
-  const rows: Row[] = [{ key: 'title', text: text.title, button: { key: 'refresh', label: text.refresh } }]
-  if (v.errors.board !== undefined) rows.push({ key: 'error:board', text: errorLine(text, v.errors.board) })
-  if (v.boards !== undefined) {
-    const { roadmaps } = v.boards.value
-    if (roadmaps.length === 0) rows.push({ key: 'no-roadmap', text: text.noRoadmap })
-    for (const r of roadmaps) rows.push({ key: `board:${r.name}`, text: text.board(r.name, r.archived, r.total) })
-  }
-  for (const [id, error] of Object.entries(v.errors.states)) rows.push({ key: `error:state:${id}`, text: errorLine(text, error, id) })
-  if (v.states !== undefined) rows.push({ key: 'states', text: text.states(Object.keys(v.states).length) })
-  rows.push({ key: 'footer', text: footerLine(v, text, now, busy), tone: 'dim' })
-  return rows
-}
-
-/** The text of `/devkit-panel status` and the tool: the same rows as plain lines; before any read, the one not-read line. */
+/** The text of `/devkit-panel status` and the tool: the shown screen as plain lines; before any read, the one not-read line. */
 const statusText = async ($: EngineInterface, text: PanelText): Promise<string> => {
-  const [current, busy, now] = await Promise.all([read($, view), read($, isReading), $.clock.now()])
+  const [current, busy] = await Promise.all([read($, view), read($, isReading)])
   if (current.kind === 'report' && current.refreshedAt === undefined && !busy) return text.footer.notRead
-  return skeletonRows(current, text, now, busy)
-    .map(r => (r.button === undefined ? r.text : `${r.text} ${r.button.label}`))
-    .join('\n')
+  return rowsText(await mainRows($, text)).join('\n')
 }
 
 export const register: Register = (on, options) => {
@@ -215,18 +225,7 @@ export const register: Register = (on, options) => {
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button } = $.ui.resolve(e)
-    const [current, busy, now] = await Promise.all([read($, view), read($, isReading), $.clock.now()])
-    const rows = skeletonRows(current, text, now, busy)
-    return (
-      <Box flexDirection="column" rowGap={0}>
-        {rows.map(r => (
-          <Box key={`row:${r.key}`} flexDirection="row" columnGap={1}>
-            <Text dimColor={r.tone === 'dim'}>{r.text}</Text>
-            {r.button !== undefined && <Button key={r.button.key} plain label={r.button.label} onPress={() => void readNow($, lang)} />}
-          </Box>
-        ))}
-      </Box>
-    )
+    return renderRows({ Box, Text, Button }, await mainRows($, text), press => pressed($, press, lang))
   })
 
   // the band (D-11): the engine's under a survey and outside a devkit project; else its line and the button that only opens the pane
@@ -234,11 +233,6 @@ export const register: Register = (on, options) => {
     if (e.props.hasSurvey) return next(e)
     if (!(await isDevkitRoot($, await $.session.root()))) return next(e)
     const { Box, Text, Button } = $.ui.resolve(e)
-    return (
-      <Box key="row:band" flexDirection="row" columnGap={1}>
-        <Text dimColor>{text.band.line}</Text>
-        <Button key="band:open" plain dimColor label={text.band.open} onPress={() => void openPane($, text, lang)} />
-      </Box>
-    )
+    return renderBand({ Box, Text, Button }, bandLine(await read($, view), text), text.band.open, () => void openPane($, text, lang))
   })
 }

@@ -1,6 +1,5 @@
-// Every label the new pane draws, in pt-BR and en (coordination-panels D-7 to D-13): one type, two tables. The skeleton's labels
-// of phase 1 stay beside the five screens' until the screens replace the skeleton. A line's glyph is drawn apart from its label (its
-// colour says who acts), so no label here starts with one but the skeleton's band line. Pure.
+// Every label the new pane draws, in pt-BR and en (coordination-panels D-7 to D-13): one type, two tables. A line's glyph is drawn
+// apart from its label (its colour says who acts), so no label here starts with one but the band's line before any read. Pure.
 
 import type { Lang } from './i18n'
 
@@ -21,10 +20,8 @@ export type PanelText = {
   /** The one line outside a devkit project, and in one with no devkit-openspec scripts. */
   notDevkit: string
   noScripts: string
-  /** The skeleton (task 1.6): one line per board, the line of a project with no roadmap, the number of states read. */
-  board: (name: string, archived: number, total: number) => string
+  /** The line of a project with no roadmap (D-7). */
   noRoadmap: string
-  states: (n: number) => string
   /** A read that failed (its error line), passed its time limit, is newer than the panel, or found no board; a state read names its change. */
   failed: { board: (line: string) => string; state: (id: string, line: string) => string }
   timeout: { board: (seconds: number) => string; state: (id: string, seconds: number) => string }
@@ -155,7 +152,7 @@ export type PanelText = {
   drivers: { claude: string; compozy: string; script: string }
   /** The languages' names (D-10 #13); any other tag is drawn as written. */
   languages: { en: string; 'pt-BR': string }
-  /** The band above the prompt box (D-11): the skeleton's line, its one button, the change line and the roadmap line. */
+  /** The band above the prompt box (D-11): its line before any read, its one button, the change line and the roadmap line. */
   band: {
     line: string
     open: string
@@ -182,9 +179,7 @@ export const PT_BR: PanelText = {
   refresh: '↻ Atualizar',
   notDevkit: 'Não é um projeto OpenSpec devkit.',
   noScripts: 'Sem devkit-openspec: instale devkit-openspec@devkit --scope project.',
-  board: (name, archived, total) => `${name} · ${archived} de ${total}`,
   noRoadmap: 'Este projeto não tem roadmap',
-  states: n => `Estados lidos: ${n}`,
   failed: { board: line => `Não foi possível ler o roadmap: ${line}`, state: (id, line) => `Não foi possível ler o estado de ${id}: ${line}` },
   timeout: { board: s => `A leitura do roadmap passou do limite de ${s} s`, state: (id, s) => `A leitura do estado de ${id} passou do limite de ${s} s` },
   newer: 'O devkit-openspec é mais novo que este painel.',
@@ -347,9 +342,7 @@ export const EN: PanelText = {
   refresh: '↻ Refresh',
   notDevkit: 'Not an OpenSpec devkit project.',
   noScripts: 'No devkit-openspec: install devkit-openspec@devkit --scope project.',
-  board: (name, archived, total) => `${name} · ${archived} of ${total}`,
   noRoadmap: 'This project has no roadmap',
-  states: n => `States read: ${n}`,
   failed: { board: line => `Could not read the roadmap: ${line}`, state: (id, line) => `Could not read the state of ${id}: ${line}` },
   timeout: { board: s => `The read of the roadmap passed its ${s} s limit`, state: (id, s) => `The read of the state of ${id} passed its ${s} s limit` },
   newer: 'devkit-openspec is newer than this panel.',
