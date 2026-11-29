@@ -103,10 +103,14 @@ export const parseState = (stdout: string): Parsed<StateEntry> => {
   }
 }
 
+/** The text drawn for a field: flow-check's `<field>Text` in the panel's language when it is there, else the English field (an older
+ * devkit-openspec, D-19). */
+const drawn = (o: Json, text: string, field: string): string => (typeof o[text] === 'string' ? str(o[text]) : str(o[field]))
+
 const flowStageOf = (s: Json): FlowStage => ({
   n: num(s.n),
   id: str(s.id),
-  title: str(s.title),
+  title: drawn(s, 'titleText', 'title'),
   file: strOrNull(s.file),
   state: str(s.state),
   result: strOrNull(s.result),
@@ -114,10 +118,10 @@ const flowStageOf = (s: Json): FlowStage => ({
   role: str(s.role),
   skills: strings(s.skills),
   reasonCode: str(s.reasonCode),
-  reason: str(s.reason),
+  reason: drawn(s, 'reasonText', 'reason'),
 })
 
-/** `flow-check.mjs <id> --json` (version 1). */
+/** `flow-check.mjs <id> --json` (version 1): a stage's `title` and `reason`, and `next.reason`, are the text of the panel's language. */
 export const parseFlow = (stdout: string): Parsed<Flow> => {
   const read = readObject(stdout)
   if (!read.isRead) return read
@@ -128,7 +132,7 @@ export const parseFlow = (stdout: string): Parsed<Flow> => {
       change: str(read.value.change),
       schema: str(read.value.schema),
       stages: objects(read.value.stages).map(flowStageOf),
-      next: next === undefined ? null : { stage: str(next.stage), role: str(next.role), skills: strings(next.skills), reason: str(next.reason) },
+      next: next === undefined ? null : { stage: str(next.stage), role: str(next.role), skills: strings(next.skills), reason: drawn(next, 'reasonText', 'reason') },
     },
   }
 }

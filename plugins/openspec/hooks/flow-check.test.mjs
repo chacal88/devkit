@@ -1297,13 +1297,88 @@ test('flow-check readout: --json carries the same facts', () => {
   assert.deepEqual(Object.keys(json), ['version', 'change', 'schema', 'script', 'head', 'stages', 'next', 'end', 'previous', 'flow']);
   assert.equal(json.version, 1);
   assert.equal(Boolean(json.next) !== Boolean(json.end), true);
-  assert.deepEqual(json, JSON.parse(JSON.stringify(liveReport(root))));
-  assert.deepEqual(Object.keys(json.stages[0]), ['n', 'id', 'title', 'file', 'state', 'result', 'attempt', 'commit', 'role', 'skills', 'reasonCode', 'params', 'reason']);
-  assert.deepEqual(Object.keys(json.next), ['n', 'stage', 'role', 'skills', 'reasonCode', 'params', 'reason', 'progressKey']);
+  // the CLI prints the computed report and only the language fields beside it (coordination-panels D-19; the default --lang is pt-BR)
+  assert.deepEqual(json, JSON.parse(JSON.stringify(FC.inLanguage(liveReport(root), readFlow(root, 'devkit'), 'pt-BR'))));
+  assert.deepEqual(Object.keys(json.stages[0]), ['n', 'id', 'title', 'file', 'state', 'result', 'attempt', 'commit', 'role', 'skills', 'reasonCode', 'params', 'reason', 'titleText', 'reasonText']);
+  assert.deepEqual(Object.keys(json.next), ['n', 'stage', 'role', 'skills', 'reasonCode', 'params', 'reason', 'progressKey', 'reasonText']);
   // --after with the key just printed stops the run.
   const again = JSON.parse(cli(root, ['feat', '--json', '--after', json.next.progressKey]).stdout);
   assert.equal(again.end.reasonCode, 'no-progress');
   assert.equal(cli(root, ['feat', '--json', '--after', json.next.progressKey]).code, 2);
+});
+
+// Invariant (coordination-panels D-19, the CLI's JSON, flow-check): beside the English `title` and `reason`, `--json` gives each stage
+// its title and reason, and `next` its reason, in the `--lang` language, the stage names inside a reason in that language too.
+const PAST_PT = 'a change já tinha passado da etapa proposta quando esta etapa chegou';
+const PAST_EN = 'the change was already past the proposal when this stage arrived';
+const ptNames = Object.fromEntries(FLOW_DEVKIT.stages.map((s) => [s.id, FC.inSentence(s.title['pt-BR'])]));
+
+test('flow-check --json --lang pt-BR: each stage\'s titleText is its Portuguese title', () => {
+  const json = JSON.parse(cli(liveChange({ review: 'failed' }), ['feat', '--json', '--lang', 'pt-BR']).stdout);
+  assert.equal(stageOf(json, 'requirements').titleText, 'Requisitos (grill)');
+  assert.deepEqual(json.stages.map((s) => s.titleText), json.stages.map((s) => FLOW_DEVKIT.stages.find((x) => x.id === s.id).title['pt-BR']));
+});
+
+test('flow-check --json --lang pt-BR: each stage\'s reasonText is the Portuguese sentence of its reasonCode, a stage title inside it in Portuguese', () => {
+  const json = JSON.parse(cli(liveChange({ review: 'failed' }), ['feat', '--json', '--lang', 'pt-BR']).stdout);
+  assert.equal(stageOf(json, 'mockup').state, 'not-applicable');
+  assert.equal(stageOf(json, 'mockup').reasonText, PAST_PT);
+  for (const s of json.stages) assert.equal(s.reasonText, reasonText('pt-BR', s.reasonCode, s.params, ptNames), s.id);
+});
+
+test('flow-check --json --lang pt-BR: next.reasonText is the Portuguese sentence of its reasonCode', () => {
+  const json = JSON.parse(cli(liveChange({ review: 'failed' }), ['feat', '--json', '--lang', 'pt-BR']).stdout);
+  assert.notEqual(json.next, null);
+  assert.equal(json.next.reasonText, reasonText('pt-BR', json.next.reasonCode, json.next.params, ptNames));
+  assert.notEqual(json.next.reasonText, json.next.reason);
+});
+
+test('flow-check --json --lang pt-BR: title and reason stay English and unchanged', () => {
+  const root = liveChange({ review: 'failed' });
+  const json = JSON.parse(cli(root, ['feat', '--json', '--lang', 'pt-BR']).stdout);
+  const report = JSON.parse(JSON.stringify(liveReport(root)));
+  assert.equal(stageOf(json, 'requirements').title, 'Requirements (grill)');
+  assert.equal(stageOf(json, 'mockup').reason, PAST_EN);
+  assert.deepEqual(json.stages.map((s) => [s.title, s.reason]), report.stages.map((s) => [s.title, s.reason]));
+  assert.equal(json.next.reason, report.next.reason);
+});
+
+test('flow-check --json --lang en: titleText and reasonText are the English ones', () => {
+  const json = JSON.parse(cli(liveChange({ review: 'failed' }), ['feat', '--json', '--lang', 'en']).stdout);
+  assert.equal(stageOf(json, 'requirements').titleText, 'Requirements (grill)');
+  assert.equal(stageOf(json, 'mockup').reasonText, PAST_EN);
+  for (const s of json.stages) assert.deepEqual([s.titleText, s.reasonText], [s.title, s.reason], s.id);
+  assert.equal(json.next.reasonText, json.next.reason);
+});
+
+test('flow-check inLanguage: a stage whose flow.json title has no pt-BR takes the English title', () => {
+  const root = liveChange({ review: 'failed' });
+  const flow = readFlow(root, 'devkit');
+  const bare = { ...flow, stages: flow.stages.map((s) => (s.id === 'requirements' ? { ...s, title: { en: s.title.en } } : s)) };
+  const out = FC.inLanguage(liveReport(root), bare, 'pt-BR');
+  assert.equal(stageOf(out, 'requirements').titleText, 'Requirements (grill)');
+  assert.equal(stageOf(out, 'proposal').titleText, 'Proposta');
+});
+
+test('flow-check computeFlow\'s report has no titleText and no reasonText', () => {
+  const report = liveReport(liveChange({ review: 'failed' }));
+  for (const s of report.stages) assert.equal('titleText' in s || 'reasonText' in s, false, s.id);
+  assert.equal('reasonText' in report.next, false);
+});
+
+test('flow-check inLanguage leaves its report as it was', () => {
+  const root = liveChange({ review: 'failed' });
+  const report = liveReport(root);
+  const before = JSON.stringify(report);
+  FC.inLanguage(report, readFlow(root, 'devkit'), 'pt-BR');
+  assert.equal(JSON.stringify(report), before);
+});
+
+test('flow-check inLanguage on a report with no next (an end) adds no next', () => {
+  const root = gitRepo({ config: 'schema: devkit\n', changes: { 'archive/2026-11-19-feat': { '.openspec.yaml': 'schema: devkit\n' } } });
+  const json = JSON.parse(cli(root, ['feat', '--json', '--lang', 'pt-BR']).stdout);
+  assert.equal(json.next, null);
+  assert.deepEqual(json.stages, []);
 });
 
 // ---- the readout in both languages

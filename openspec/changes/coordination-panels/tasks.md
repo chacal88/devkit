@@ -201,7 +201,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
 
 ## 4. The change panel, the stage detail and the help panel
 
-- [ ] 4.1 Add to `screens.test.tsx` the change panel's, stage detail's and help panel's cases of D-15
+- [x] 4.1 Add to `screens.test.tsx` the change panel's, stage detail's and help panel's cases of D-15
   (every element of D-8, D-9 and D-10 as their builders `changeRows`, `stageRows` and `helpRows` draw them
   from the fixtures, each conditional branch, both languages, and D-8's and D-9's "as built" rules), and
   to `panel.test.tsx` only what phase 4's `register.tsx` can reach without a shown change panel: "› Como
@@ -213,11 +213,11 @@ record: `release.md` states the release and the delivery writes it at the merge.
   boards' `groups.inProgress`. The cases that need a change panel drawn by `register.tsx` (D-6's first
   panel and the press on a line, both task 5.2's) are task 5.1's. Done when the red run is in
   `proof/red-4.txt`.
-- [ ] 4.2 Implement `plugins/panel/hooks/change-panel.ts`, `stage-detail.ts` and `help-panel.ts` (the
-  builders), the help panel's second pane in `register.tsx` (the `devkit-panel-detail` pane and its
-  `ui.close`), and the band's `change` or `own` reading. Done when the binary's
+- [x] 4.2 Implement `plugins/panel/hooks/change-panel.ts`, `stage-detail.ts` and `help-panel.ts` (the
+  builders), the help panel's second pane in `register.tsx` (the `devkit-panel-detail` pane; the
+  `ui.close` hook that clears its subject is task 5.2's, tested in 5.1 through the stage detail's back link), and the band's `change` or `own` reading. Done when the binary's
   `plugin test plugins/panel` passes.
-- [ ] 4.3 The stage titles and reasons in the panel's language (the coordinator's decision of
+- [x] 4.3 The stage titles and reasons in the panel's language (the coordinator's decision of
   2026-11-29, design.md D-19, the `change-stages` delta). Test first in
   `plugins/openspec/hooks/flow-check.test.mjs` (red run saved to `proof/red-4.txt`, appended): with
   `--json --lang pt-BR` each stage's `titleText` is the script's Portuguese title (`Requisitos (grill)`)
@@ -290,7 +290,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   clearing the subject (Esc itself is the host's and is not simulated, D-15); documents as `file://`
   Links. Done when the red run is in `proof/red-5.txt`.
 - [ ] 5.2 Implement D-6's first panel and switches, the change panel and the stage detail drawn by
-  `register.tsx` with the shown change's reads of D-4, the band's button, the command (its screen words and
+  `register.tsx` with the shown change's reads of D-4, the second pane's `ui.close` hook that clears its subject (D-6), the band's button, the command (its screen words and
   `argumentHint`, D-12) and the tool's text form in `register.tsx`. Done when the binary's `plugin test plugins/panel` passes, and its
   `plugin validate plugins/panel` report's `calls:` line names none of `$.prompt.fill`, `$.prompt.submit`,
   `$.prompt.read`, `$.tool.call`, `$.session.messages`, `$.fs.write`, `$.store`, `$.clock.after`,

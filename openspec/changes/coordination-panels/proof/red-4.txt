@@ -469,3 +469,116 @@ Ran 348 tests across 4 files. [3.09s]
 # the other seven in one run, 349 pass, 7 fail). "D-8 #12 #13 before the stage results are read there is no agent section" kept
 # passing with agentRows' no-flow check taken out: that check was redundant (no stage results, no role) and was removed.
 # With the guards back: 356 pass, 0 fail.
+
+
+# Red run of task 4.3, part 1 (the CLI's JSON in the --lang language, D-19), on the code as task 4.3 found it.
+# Command: env TMPDIR=/var/tmp/devkit-suite node --test plugins/openspec/hooks/flow-check.test.mjs (the one file; the task's
+# test-suite.mjs run is its green check). The changed check of :1300-1302 and six new cases fail: inLanguage does not exist and the
+# JSON has no titleText or reasonText. Three new cases pass on this code, each the negative side of the guard: title and reason stay
+# English, computeFlow's report has neither field, and an ended report gets no next.
+
+✖ flow-check readout: --json carries the same facts (516.431375ms)
+✖ flow-check --json --lang pt-BR: each stage's titleText is its Portuguese title (330.892792ms)
+✖ flow-check --json --lang pt-BR: each stage's reasonText is the Portuguese sentence of its reasonCode, a stage title inside it in Portuguese (326.893125ms)
+✖ flow-check --json --lang pt-BR: next.reasonText is the Portuguese sentence of its reasonCode (327.277958ms)
+✔ flow-check --json --lang pt-BR: title and reason stay English and unchanged (560.0005ms)
+✖ flow-check --json --lang en: titleText and reasonText are the English ones (318.21675ms)
+✖ flow-check inLanguage: a stage whose flow.json title has no pt-BR takes the English title (339.965834ms)
+✔ flow-check computeFlow's report has no titleText and no reasonText (325.515583ms)
+✖ flow-check inLanguage leaves its report as it was (315.87775ms)
+✔ flow-check inLanguage on a report with no next (an end) adds no next (74.056083ms)
+✖ flow-check readout: --json carries the same facts (516.431375ms)
+✖ flow-check --json --lang pt-BR: each stage's titleText is its Portuguese title (330.892792ms)
+✖ flow-check --json --lang pt-BR: each stage's reasonText is the Portuguese sentence of its reasonCode, a stage title inside it in Portuguese (326.893125ms)
+✖ flow-check --json --lang pt-BR: next.reasonText is the Portuguese sentence of its reasonCode (327.277958ms)
+✖ flow-check --json --lang en: titleText and reasonText are the English ones (318.21675ms)
+✖ flow-check inLanguage: a stage whose flow.json title has no pt-BR takes the English title (339.965834ms)
+✖ flow-check inLanguage leaves its report as it was (315.87775ms)
+✖ failing tests:
+✖ flow-check readout: --json carries the same facts (516.431375ms)
+  TypeError [Error]: FC.inLanguage is not a function
+✖ flow-check --json --lang pt-BR: each stage's titleText is its Portuguese title (330.892792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: undefined,
+    expected: 'Requisitos (grill)',
+✖ flow-check --json --lang pt-BR: each stage's reasonText is the Portuguese sentence of its reasonCode, a stage title inside it in Portuguese (326.893125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: undefined,
+    expected: 'a change já tinha passado da etapa proposta quando esta etapa chegou',
+✖ flow-check --json --lang pt-BR: next.reasonText is the Portuguese sentence of its reasonCode (327.277958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: undefined,
+    expected: 'a revisão de código falhou na tentativa 1 (falhas seguidas: 1 de 2) e nada mudou no código desde então; a correção vem antes de uma nova revisão',
+✖ flow-check --json --lang en: titleText and reasonText are the English ones (318.21675ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: undefined,
+    expected: 'Requirements (grill)',
+✖ flow-check inLanguage: a stage whose flow.json title has no pt-BR takes the English title (339.965834ms)
+  TypeError [Error]: FC.inLanguage is not a function
+✖ flow-check inLanguage leaves its report as it was (315.87775ms)
+  TypeError [Error]: FC.inLanguage is not a function
+ℹ tests 192
+ℹ pass 185
+ℹ fail 7
+
+
+# Red run of task 4.3, part 2 (the panel draws the stage titles and reasons of its language, D-19), on fixtures/flow.ts recaptured
+# (four captures, each change twice back to back with the same answer) and the code as task 4.3 found it: parseFlow does not fold
+# titleText and reasonText yet.
+# Command: "$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel
+# The changed model checks (:112-122 the title Proposta, :128-131 the capture's own reasonText) and the new next-reason case fail on
+# the English title and reason; 12 of the 13 changed screens cases fail on English stage names, reasons and agent labels on a pt-BR
+# panel. Pass on this code, as the negative side of the guard: the 13th, `:645-648`'s absence check (no Testes unitários or Testes
+# E2E row); the English not-applicable case on the _EN capture; the fallback case on an answer with titleText and reasonText removed;
+# and the 21 English renders moved to the _EN capture with their expectations unchanged.
+
+(fail) parseFlow reads version 1: its 17 stages with title, file, state, result, attempt, role and skills, and its next stage [0.34ms]
+(fail) parseFlow reads a not-applicable stage with its reason, in the panel's language [0.21ms]
+(pass) parseFlow reads a not-applicable stage with its reason, in English [0.14ms]
+(fail) parseFlow reads the next stage's reason in the panel's language [0.14ms]
+  Expected: "2 tarefas pendentes (5.1, 5.2)"
+  Received: "2 tasks pending (5.1, 5.2)"
+(pass) parseFlow of an answer with no titleText and no reasonText (an older devkit-openspec) reads title and reason [0.23ms]
+(pass) parseFlow declines a version 2 answer as newer [0.11ms]
+(pass) parseFlow declines broken JSON as not JSON [0.09ms]
+(fail) D-8 #7 to #9 the Now box when Claude acts: the stage with its phase, the role and the next three stages, nothing waits, in pt-BR [0.23ms]
+(fail) D-8 #10 #11 one stage row per stage of the state: ✓ passed, – not applicable with its reason, ● the current with its phase and tasks, ○ the rest [0.14ms]
+(fail) D-8 #11 the current stage row is tinted, its glyph the accent, and its press opens the stage detail; the others are not pressable [0.15ms]
+(fail) D-8 #11 a current stage that is not the implementation has no phase fact, and its row still opens the stage detail [0.14ms]
+  Expected: "● Revisão de código"
+  Received: "● Code review"
+(fail) D-8 #12 #13 the agents: the three newest roles with their stage and state, the rest folded, the owner never listed, in pt-BR [0.15ms]
+(fail) D-8 #13 unfolded, the agents beyond the three newest are listed: a role whose stages do not apply reads so, in both languages [0.15ms]
+(fail) D-8 #13 three roles or fewer have no fold [0.14ms]
+(fail) D-8 #13 a role whose newest stage failed reads its state word; one whose newest stage has not passed reads none [0.15ms]
+(fail) D-8 #12 the Subagents heading has no running count when the current stage is the owner's, and the owner is not an agent [0.11ms]
+  Expected: "✓ plan-readiness-reviewer · revisão do plano · aprovou na 2ª"
+  Received: "✓ plan-readiness-reviewer · plan readiness · aprovou na 2ª"
+(fail) D-9 #2 to #5 the place, the title, the phase and tasks and the bar of the implementation stage, in both languages [0.11ms]
+(fail) D-9 an empty tasks.md: the place, the title, who and the file, and no phase, gate or open-task section [0.10ms]
+(fail) D-9 another stage: its place, title, who, the stage results' next reason and its file, and no phase, gate or open task [0.10ms]
+ 344 pass
+ 15 fail
+
+
+# Green step of task 4.3. flow-check.mjs gains inLanguage on the --json path: the four readers D-19 names pass
+# (env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/flow-check.test.mjs
+# plugins/openspec/hooks/version-pin.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs
+# plugins/openspec/hooks/stage-models-spend.test.mjs: "suite: 4 files, 493 tests, 493 pass, 0 fail, 228.4s, concurrency 10").
+# parseFlow folds titleText and reasonText. One case the list missed: D-8 #14 (`:805-811`, listed as an English render only) passed
+# before the fold and failed after it, because its pt part looked the document line up by text and the pt-BR stage row `Requisitos`
+# (fact `grill`) now comes first. Its expectation is unchanged; the lookup takes the line with a link (`docLineOf`), by the rule of
+# task 4.3. Two new English cases (the not-applicable stage's title and reason on a stage row, and another stage's title and next
+# reason in the stage detail, both on the _EN capture) pass at once, being the English side; run with `flowIn` taken out (every
+# English render over the pt-BR capture) they fail with the other English renders, then it was put back:
+
+(fail) D-8 #7 to #9 the Now box when Claude acts, in English [0.24ms]
+(fail) D-8 #10 #11 the stage rows in English [0.14ms]
+(fail) D-8 #11 D-19 in English a not-applicable stage reads the English capture's title and reason [0.13ms]
+(fail) D-8 #12 #13 the agents in English [0.16ms]
+(fail) D-8 #13 unfolded, the agents beyond the three newest are listed: a role whose stages do not apply reads so, in both languages [0.20ms]
+(fail) D-9 #2 to #5 the place, the title, the phase and tasks and the bar of the implementation stage, in both languages [0.20ms]
+(fail) D-9 D-19 in English another stage reads the English capture's title and next reason [0.10ms]
+ 354 pass
+ 7 fail
+# With `flowIn` back: 361 pass, 0 fail.

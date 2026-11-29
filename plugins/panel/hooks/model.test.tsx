@@ -9,7 +9,7 @@ import { expect, test } from 'claude-code/testing'
 
 import { BOARD_STDOUT } from './fixtures/board'
 import { CONFIG_E2E_TWO_PRS_TEXT, CONFIG_TEXT } from './fixtures/config'
-import { FLOW_NOT_APPLICABLE_STDOUT, FLOW_STDOUT } from './fixtures/flow'
+import { FLOW_NOT_APPLICABLE_STDOUT, FLOW_NOT_APPLICABLE_STDOUT_EN, FLOW_STDOUT } from './fixtures/flow'
 import { TASKS_TEXT } from './fixtures/phases'
 import { STATE_STDOUT } from './fixtures/state'
 import {
@@ -112,7 +112,9 @@ test('parseFlow reads version 1: its 17 stages with title, file, state, result, 
   const flow = valueOf(parseFlow(FLOW_STDOUT))
   expect(flow.change).toBe('coordination-panels')
   expect(flow.stages).toHaveLength(17)
-  expect(flow.stages[4]).toMatchObject({ n: 5, id: 'proposal', title: 'Proposal', file: 'proposal.md', state: 'passed', result: 'passed', attempt: 8, role: 'change-planner' })
+  // the title in the panel's language (D-19); the attempt is the capture's own
+  const attempt: unknown = JSON.parse(FLOW_STDOUT).stages[4].attempt
+  expect(flow.stages[4]).toMatchObject({ n: 5, id: 'proposal', title: 'Proposta', file: 'proposal.md', state: 'passed', result: 'passed', attempt, role: 'change-planner' })
   expect(flow.stages[10]).toMatchObject({
     id: 'implementation',
     file: null,
@@ -125,10 +127,34 @@ test('parseFlow reads version 1: its 17 stages with title, file, state, result, 
   expect(flow.next).toMatchObject({ stage: 'implementation', role: 'tdd-implementer' })
 })
 
-test('parseFlow reads a not-applicable stage with its reason', () => {
+test('parseFlow reads a not-applicable stage with its reason, in the panel\'s language', () => {
   const flow = valueOf(parseFlow(FLOW_NOT_APPLICABLE_STDOUT))
-  expect(flow.stages[2]).toMatchObject({ id: 'mockup', state: 'not-applicable', reason: 'the change was already past the proposal when this stage arrived' })
+  const reason: unknown = JSON.parse(FLOW_NOT_APPLICABLE_STDOUT).stages[2].reasonText
+  expect(reason).toBe('a change já tinha passado da etapa proposta quando esta etapa chegou')
+  expect(flow.stages[2]).toMatchObject({ id: 'mockup', state: 'not-applicable', reason })
   expect(flow.stages[8]).toMatchObject({ id: 'readiness', attempt: 2 })
+})
+
+test('parseFlow reads a not-applicable stage with its reason, in English', () => {
+  const flow = valueOf(parseFlow(FLOW_NOT_APPLICABLE_STDOUT_EN))
+  expect(flow.stages[2]).toMatchObject({ id: 'mockup', title: 'Screen mock-up', state: 'not-applicable', reason: 'the change was already past the proposal when this stage arrived' })
+})
+
+test('parseFlow reads the next stage\'s reason in the panel\'s language', () => {
+  const next: unknown = JSON.parse(FLOW_NOT_APPLICABLE_STDOUT).next.reasonText
+  expect(valueOf(parseFlow(FLOW_NOT_APPLICABLE_STDOUT)).next?.reason).toBe(next)
+})
+
+test('parseFlow of an answer with no titleText and no reasonText (an older devkit-openspec) reads title and reason', () => {
+  const json = JSON.parse(FLOW_NOT_APPLICABLE_STDOUT) as { stages: Record<string, unknown>[]; next: Record<string, unknown> }
+  const older = {
+    ...json,
+    stages: json.stages.map(({ titleText: _t, reasonText: _r, ...s }) => s),
+    next: (({ reasonText: _r, ...n }) => n)(json.next),
+  }
+  const flow = valueOf(parseFlow(JSON.stringify(older)))
+  expect(flow.stages[2]).toMatchObject({ id: 'mockup', title: 'Screen mock-up', reason: 'the change was already past the proposal when this stage arrived' })
+  expect(flow.next?.reason).toBe(String(json.next.reason))
 })
 
 test('parseFlow declines a version 2 answer as newer', () => {
