@@ -1,0 +1,107 @@
+# review-1 fix: tests for the board's named-roadmap seam (round-29 AC-4, D-5)
+# Command: node scripts/test-suite.mjs --test-name-pattern="round-29 AC-4" plugins/openspec/hooks/roadmap-named.test.mjs
+
+## RED 0: the new tests on the unmodified code (the unreadable-action test shows a defect: an empty-text row under "Under way")
+✔ round-29 AC-4 status lists a named roadmap's open change in its state's block, naming the roadmap (7713.068005ms)
+✔ round-29 AC-4 status names the roadmap in Brazilian Portuguese with "do roadmap" (8349.273476ms)
+✔ round-29 AC-4 a change declared blocked in the alpha run file lands under "Blocked" with its roadmap named, though the default run declares nothing (7733.845426ms)
+✔ round-29 AC-4 the same declaration in the default run file does not move the alpha change (the board reads the roadmap's own run) (8242.292217ms)
+✔ round-29 AC-4 an alpha change with nothing declared lands under "Waiting for you" from its own action (the grill), naming the roadmap (8876.277232ms)
+✔ round-29 AC-4 an alpha change that began under the previous script stays under "Outside the roadmap" with today's text (4306.500719ms)
+✖ round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints (2518.515876ms)
+✔ round-29 AC-4 an open change no roadmap lists is under "Outside the roadmap" and names no roadmap (8656.788508ms)
+✔ round-29 AC-4 a change no roadmap lists stays outside, and status --json keeps its fields (guard of today, passes on the base) (21007.952972ms)
+✖ failing tests:
+✖ round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints (2518.515876ms)
+    actual: 'Under way',
+    expected: /^Outside the roadmap/,
+suite: 1 files, 9 tests, 8 pass, 1 fail, 77.9s, concurrency 6
+-    const [block, text] = stateRow(own, { ...f, ...f.otherRuns?.[name], actions: f.otherActions }, say, lang);
++    const [block, text] = stateRow(own, { ...f, actions: f.otherActions }, say, lang);
+
+## MUTATION 1: spread the default run, not f.otherRuns[name]
+✖ round-29 AC-4 a change declared blocked in the alpha run file lands under "Blocked" with its roadmap named, though the default run declares nothing (8414.726265ms)
+✖ round-29 AC-4 the same declaration in the default run file does not move the alpha change (the board reads the roadmap's own run) (7871.813561ms)
+✖ failing tests:
+✖ round-29 AC-4 a change declared blocked in the alpha run file lands under "Blocked" with its roadmap named, though the default run declares nothing (8414.726265ms)
+    actual: 'Waiting for you',
+    expected: /^Blocked/,
+✖ round-29 AC-4 the same declaration in the default run file does not move the alpha change (the board reads the roadmap's own run) (7871.813561ms)
+    actual: 'Blocked',
+    expected: /^Waiting for you/,
+suite: 1 files, 9 tests, 7 pass, 2 fail, 72.3s, concurrency 6
+
+## MUTATION 2: ignore otherActions
+✖ round-29 AC-4 status lists a named roadmap's open change in its state's block, naming the roadmap (7403.93571ms)
+✖ round-29 AC-4 status names the roadmap in Brazilian Portuguese with "do roadmap" (7499.835414ms)
+✖ round-29 AC-4 the same declaration in the default run file does not move the alpha change (the board reads the roadmap's own run) (7879.180651ms)
+✖ round-29 AC-4 an alpha change with nothing declared lands under "Waiting for you" from its own action (the grill), naming the roadmap (7785.957331ms)
+✖ failing tests:
+✖ round-29 AC-4 status lists a named roadmap's open change in its state's block, naming the roadmap (7403.93571ms)
+    actual: false,
+    expected: true,
+✖ round-29 AC-4 status names the roadmap in Brazilian Portuguese with "do roadmap" (7499.835414ms)
+    actual: false,
+    expected: true,
+✖ round-29 AC-4 the same declaration in the default run file does not move the alpha change (the board reads the roadmap's own run) (7879.180651ms)
+    actual: 'Under way',
+    expected: /^Waiting for you/,
+✖ round-29 AC-4 an alpha change with nothing declared lands under "Waiting for you" from its own action (the grill), naming the roadmap (7785.957331ms)
+    actual: 'Under way',
+    expected: /^Waiting for you/,
+suite: 1 files, 9 tests, 5 pass, 4 fail, 72.4s, concurrency 6
+
+## MUTATION 3: drop the isPrevious skip
+✖ round-29 AC-4 an alpha change that began under the previous script stays under "Outside the roadmap" with today's text (4935.557232ms)
+✖ failing tests:
+✖ round-29 AC-4 an alpha change that began under the previous script stays under "Outside the roadmap" with today's text (4935.557232ms)
+    actual: 'Blocked',
+    expected: /^Outside the roadmap/,
+suite: 1 files, 9 tests, 8 pass, 1 fail, 79.4s, concurrency 6
+
+## MUTATION 4: drop the unreadable-action skip (the defect fixed here)
+✖ round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints (2769.344228ms)
+✖ failing tests:
+✖ round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints (2769.344228ms)
+    actual: 'Under way',
+    expected: /^Outside the roadmap/,
+suite: 1 files, 9 tests, 8 pass, 1 fail, 72.8s, concurrency 6
+
+## MUTATION 5: every unlisted open change takes a roadmap name
+✖ round-29 AC-4 status lists a named roadmap's open change in its state's block, naming the roadmap (7831.446803ms)
+✖ round-29 AC-4 an alpha change that began under the previous script stays under "Outside the roadmap" with today's text (4957.732628ms)
+✖ round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints (2654.375877ms)
+✖ round-29 AC-4 an open change no roadmap lists is under "Outside the roadmap" and names no roadmap (9621.864654ms)
+✖ round-29 AC-4 a change no roadmap lists stays outside, and status --json keeps its fields (guard of today, passes on the base) (21964.682276ms)
+✖ failing tests:
+✖ round-29 AC-4 status lists a named roadmap's open change in its state's block, naming the roadmap (7831.446803ms)
+    actual: '\n',
+    expected: /loose +not on the roadmap: /,
+✖ round-29 AC-4 an alpha change that began under the previous script stays under "Outside the roadmap" with today's text (4957.732628ms)
+    actual: 'Under way',
+    expected: /^Outside the roadmap/,
+✖ round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints (2654.375877ms)
+    actual: 'Under way',
+    expected: /^Outside the roadmap/,
+✖ round-29 AC-4 an open change no roadmap lists is under "Outside the roadmap" and names no roadmap (9621.864654ms)
+    actual: 'Under way',
+    expected: /^Outside the roadmap/,
+✖ round-29 AC-4 a change no roadmap lists stays outside, and status --json keeps its fields (guard of today, passes on the base) (21964.682276ms)
+    actual: '\n',
+    expected: /loose +not on the roadmap: /,
+suite: 1 files, 9 tests, 4 pass, 5 fail, 81.2s, concurrency 6
+
+## GREEN: the fixed code, whole file (node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-named.test.mjs)
+✔ round-29 AC-4 status lists a named roadmap's open change in its state's block, naming the roadmap (9073.503238ms)
+✔ round-29 AC-4 status names the roadmap in Brazilian Portuguese with "do roadmap" (8134.472027ms)
+✔ round-29 AC-4 a change declared blocked in the alpha run file lands under "Blocked" with its roadmap named, though the default run declares nothing (8715.981732ms)
+✔ round-29 AC-4 the same declaration in the default run file does not move the alpha change (the board reads the roadmap's own run) (8663.88515ms)
+✔ round-29 AC-4 an alpha change with nothing declared lands under "Waiting for you" from its own action (the grill), naming the roadmap (8237.56073ms)
+✔ round-29 AC-4 an alpha change that began under the previous script stays under "Outside the roadmap" with today's text (5004.655454ms)
+✔ round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints (2723.851372ms)
+✔ round-29 AC-4 an open change no roadmap lists is under "Outside the roadmap" and names no roadmap (8934.05752ms)
+✔ round-29 AC-4 a change no roadmap lists stays outside, and status --json keeps its fields (guard of today, passes on the base) (21339.904973ms)
+ℹ tests 293
+ℹ pass 293
+ℹ fail 0
+suite: 1 files, 293 tests, 293 pass, 0 fail, 184.4s, concurrency 6

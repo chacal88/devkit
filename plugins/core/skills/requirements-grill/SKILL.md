@@ -100,7 +100,7 @@ Classification: domain=<..> type=<..> flags=[..] (<confirmed | strict-assumed>)
 - REQUIRES HUMAN DECISION — <collision with ADR NNN / scope beyond the request>
 ```
 
-Each acceptance criterion gets `AC-<n>` (numbered in order; `deliver-check` reads `/\bAC-\d+/`) and a stable kebab-case slug from its first words, so later plan revisions and evidence can refer to it even if the prose is reworded.
+Each acceptance criterion gets `AC-<n>` (numbered in order; `deliver-check` reads the id that starts each list item of the section) and a stable kebab-case slug from its first words, so later plan revisions and evidence can refer to it even if the prose is reworded.
 
 On opt-out, return one line: `Requirements grill skipped (owner opt-out): <reason>.`
 

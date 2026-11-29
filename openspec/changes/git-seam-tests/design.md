@@ -3,8 +3,8 @@
 
 Change: `git-seam-tests` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
 (`proposal.md`, `requirements.md`, `decisions.md`, `release.md`, `specs/test-suite/spec.md`,
-`proof/classification.txt`). Base: `origin/main` at `1ec70d1e` (train 30), merged into this
-branch after task 4.5; the earlier base `3fd7c900` (train 28, `fast-suite`'s head `8ee89e99` in it)
+`proof/classification.txt`). Base: `origin/main` at `f334fca0` (train 31), merged into this
+branch after task 4.5; before it `1ec70d1e` (train 30), merged after task 4.5 too; the earlier base `3fd7c900` (train 28, `fast-suite`'s head `8ee89e99` in it)
 was merged at `51ae6d1a` by task 1.1. "The record" is
 `docs/adr/git-seam-tests.md`, cited `ADR [git-seam-tests]`, the adr-author's draft that
 `decisions.md` lists; this plan cites it and edits none of its decisions.
@@ -31,7 +31,37 @@ row 0). On the merged tree `run-file.mjs` and `conduct-check.mjs` import nothing
 `node:child_process`, and `status-line.mjs` keeps only `spawn`. The D-7 counts were counted again
 on the merged tree and none moved. Proofs already run keep the base they name (`proof/gate-*.txt`,
 `proof/seam-scan.txt`, and `proof/hook-diff.txt` on `3fd7c900`); the proofs still to run (D-12) take
-`1ec70d1e`, or the base of a later merge.
+the base the next paragraph names.
+
+**Re-checked after the merge of `f334fca0` (train 31, `round-29-link-and-criteria-fixes`).** That
+merge added one git spawn site: `release-merge.mjs` line 636, a `git grep` of the change's own folder
+(`ownCitationPathspec(id)`, in `numberRelease`), which the branch routes through `spawnGit` like the
+five sites before it (D-3); no other git spawn moved to another file or was added. It shifted the
+lines of `change-loop.mjs` (by 2, from its `MESSAGES` table on), `deliver-check.mjs` and `roadmap-loop.mjs`; the
+Context, D-1 to D-4 and D-11 now give the lines of `f334fca0`, and the other production scripts did
+not move. It added one hook script, `plugins/openspec/hooks/archive-links.mjs`, which spawns nothing,
+and its test `archive-links.test.mjs`, which calls no git (it starts only `node archive-links.mjs` on
+temporary folders): 72 test files under the suite's four folders, the new one among the files that
+call no git (D-8). It added tests on real git to three converted files, all marked `realGit(t)` and
+listed in D-7 as "added at the merge of `f334fca0`": two `release-note AC-5 renumber:` tests
+(R-release), two `release-note AC-3 join:` tests in `delivery-train-boarding.test.mjs` beside a third
+whose name it changed (R-train), and one `round-29 AC-4` test of `roadmap-named.test.mjs` under a
+new rule, R-unreadable; `roadmap-named.test.mjs` now holds 202 tests (`grep -cE '^\s*test\('`), 188
+of them at the top level. The D-7 counts were counted again on the merged tree. It brought ADR 0040
+(`docs/adr/0040-round-29-link-and-criteria-fixes.md`), on which no decision of this plan rests; the
+record of this change still takes the next free number on the base at the merge. Proofs already run
+keep the base they name (`proof/hook-diff.txt`'s second record on `1ec70d1e` among them). The proofs
+still to run (tasks 4.6 and 4.7, and the evidence gate 4.9) take `e1a8a7b7` as the base: main's
+archive commit after `f334fca0`, which changes only files under `openspec/`, so its production
+scripts and test files are those of `f334fca0`.
+The two conditions the merge joins each have a test on both sides: the new `git grep` under the seam
+rule fails C-1 of `git-seam.test.mjs` unrouted and passes routed, while main's `AC-3 join:` and
+`AC-5 renumber:` tests run that `git grep` through the real join; the `files` entry of
+`archive-links.mjs` is pinned on the branch's side by M-1 and on main's side, its `direct` entry, by
+`fast-suite AC-8 the repository's map gives each hook script its direct entry`. Main's
+`release-note AC-5 citation scope: ownCitationPathspec ...` test, in a file this branch converts,
+greps through the fixtures' `git()` instead of its own `spawnSync('git', ...)` (D-8) and runs on the
+fake; its name and assertions are main's.
 
 ## Context
 
@@ -39,15 +69,16 @@ See `proposal.md`, "Why". The facts the approach rests on, read on the base:
 
 - **Where git is spawned today.** The production scripts of the suite's four folders (ADR 0026
   decisions 1 and 6) spawn `git` at these places, each with its own options:
-  `change-loop.mjs` 1519 (`git`), 1574 (`fetch`), 2274 (`gitRun`), 2322 (`gitPasses`), 2342
-  (`ls-remote`), and 3236 (`runViewCommand`, the checker's argv, which can be a `git` command);
-  `conduct-check.mjs` 32 (`git`), 34 (`gitOk`), 364 (`merge-tree`); `deliver-check.mjs` 223 (`git`,
-  which `gitOk` at 226 calls), 1419, 1747, 2187, 2455, 2478, 2525, 2836 (the local `git` arrow of
-  `planDigestAt`) and 2851 (the local `git` arrow of `planRevisedSince`), the last two brought by
+  `change-loop.mjs` 1521 (`git`), 1576 (`fetch`), 2276 (`gitRun`), 2324 (`gitPasses`), 2344
+  (`ls-remote`), and 3238 (`runViewCommand`, the checker's argv, which can be a `git` command);
+  `conduct-check.mjs` 32 (`git`), 34 (`gitOk`), 364 (`merge-tree`); `deliver-check.mjs` 232 (`git`,
+  which `gitOk` at 235 calls), 1442, 1770, 2210, 2515, 2538, 2585, 2904 (the local `git` arrow of
+  `planDigestAt`) and 2919 (the local `git` arrow of `planRevisedSince`), the last two brought by
   `readiness-after-plan-fix`; `flow-check.mjs` 167, 187; `guard.mjs` 231 (`gitBranch`), 321
   (`gitRead`), 938 (`gitOut`), 1810; `machine-probe.mjs` 48 (`gitIn`); `merge-setup.mjs` 128;
-  `project-loop.mjs` 50; `release-merge.mjs` 138 (`merge-file`), 211, 221, 233, 618; `roadmap-loop.mjs`
-  1235 (`gitIn`), 1743; `run-file.mjs` 26 (in `runFilePath`); `status-line.mjs` 130; `train-loop.mjs` 50 (`gitRun`
+  `project-loop.mjs` 50; `release-merge.mjs` 138 (`merge-file`), 211, 221, 233, 618 and 636 (the
+  `git grep` of the change's own folder the merge of `f334fca0` added): 6 sites; `roadmap-loop.mjs`
+  1265 (`gitIn`), 1773; `run-file.mjs` 26 (in `runFilePath`); `status-line.mjs` 130; `train-loop.mjs` 50 (`gitRun`
   through `run`, line 46); `skills/devkit/scripts/changes-under-way.mjs` 87, `github-setup.mjs` 42,
   `project-settings.mjs` 45; devkit-core's `review-round.mjs` 195 and 216; devkit-compozy's
   `install-kit.mjs` 114 (`git diff --no-index`); `skills/devkit/scripts/install-schemas.sh` 30 (a
@@ -91,13 +122,13 @@ See `proposal.md`, "Why". The facts the approach rests on, read on the base:
   a lean `PATH`. Hooks are often started as child Node processes (`runCli`, `test-fixtures.mjs` line
   306; `project-loop-fixtures.mjs` lines 51 and 62; `roadmap-loop-upfront-fixtures.mjs` line 48; and
   direct `spawnSync(process.execPath, ...)` or `spawnSync('node', ...)` calls in test files). The env
-  cleaners (`change-loop.mjs` `cleanOf`, line 1512; `conduct-check.mjs` `cleanOf`, line 322, with
+  cleaners (`change-loop.mjs` `cleanOf`, line 1514; `conduct-check.mjs` `cleanOf`, line 322, with
   `CLEAN_KEYS` at 321) drop five named
   variables and keep every other one.
 - **The runner.** `scripts/test-suite.mjs` starts each file as `node --test <file>` with
   `{ ...process.env, TMPDIR }` (`runFile`, line 449); `--own-files`, with or without `--direct`,
   selects the whole suite on a train branch (`selectOwn`, line 584, its train check at 587,
-  `TRAIN_BRANCH` of `deliver-check.mjs` line 1248); its usage line (line 41) ends
+  `TRAIN_BRANCH` of `deliver-check.mjs` line 1271); its usage line (line 41) ends
   `[--own-files [--direct]] [<test file>...]`. CI's `check` job runs
   `node scripts/test-suite.mjs` with `--own-files` on a pull request only (`.github/workflows/ci.yml`
   line 28); the train's command is `node scripts/test-suite.mjs && python3 scripts/check.py`
@@ -150,7 +181,7 @@ so every output, error object, message, exit status, timeout and buffer limit is
 is the only code that names the symbol in production. A global symbol, not a module variable, so
 that a fake installed once reaches every copy of the block in the process (D-2) and every copy of
 `guard.mjs` a test makes (`cpSync` of hook files in `deliver-check-archive-summary.test.mjs` line
-497, test `archive-release-pin 9:`, and in `guard.test.mjs` line 287, the lone guard; `copyFileSync`
+525 at `f334fca0` (497 before it), test `archive-release-pin 9:`, and in `guard.test.mjs` line 287, the lone guard; `copyFileSync`
 in `merge-setup.test.mjs` lines 190, 207, 223). Each of those copies runs as a child Node process,
 so it reaches the fake through the preload (D-6), whose runner sits on the same global symbol.
 
@@ -197,8 +228,12 @@ names and bodies but for that call. `train-loop.mjs` `gitRun` calls `spawnGit(ar
 encoding: 'utf8', maxBuffer: MAX_BUFFER })` and keeps `run`'s `TrainError` on `r.error`; `run` stays
 for its two Node children (lines 327 and 440). `change-loop.mjs` `runViewCommand` calls
 `spawnGit(command.slice(1), options)` when `command[0] === 'git'` and `spawnSync` as today otherwise.
-`deliver-check.mjs`'s two local arrows (`planDigestAt` line 2836, `planRevisedSince` line 2851) keep
-their name `git` and their options and call `execGit(['-C', root, ...args], options)`. Each host file
+`deliver-check.mjs`'s two local arrows (`planDigestAt` line 2904, `planRevisedSince` line 2919) keep
+their name `git` and their options and call `execGit(['-C', root, ...args], options)`.
+`release-merge.mjs`'s `git grep` of the change's own folder (line 636, added by the merge of
+`f334fca0`) calls `spawnGit` with the same argument array (`['-C', root, 'grep', '-I', '-l', '-z',
+'-F', ...patterns, '--', ...ownCitationPathspec(id)]`) and the same options, as its line 618 does;
+`spawnSync` stays imported there for the two `python3` spawns. Each host file
 adds the import of the two functions it uses. Nothing else in a hook's source changes;
 task 4.5's diff check proves it (D-12).
 
@@ -226,7 +261,7 @@ folders: each `*.mjs` and `*.js` that is not a `*.test.mjs`, not `test-fixtures.
    session is shown, such as `command: ['git', 'push', ...]`) passes;
 3. a call of one of those functions whose first argument is neither a string nor `process.execPath`,
    unless the file and the call are in the check's table of non-literal programs, each with its
-   reason: `compozy-driver.mjs` `defaultExec` (the compozy CLI), `change-loop.mjs` line 3223 (`/bin/sh`
+   reason: `compozy-driver.mjs` `defaultExec` (the compozy CLI), `change-loop.mjs` line 3225 (`/bin/sh`
    for a declared gate part) and `runViewCommand` (git through the seam, D-3), `train-loop.mjs` `run`
    (the Node children), `status-line.mjs` `spawn(program` (the state command). Task 2.x's first scan
    lists any further hit in `proof/seam-scan.txt` and the table gets it, with its reason, in the same
@@ -443,7 +478,7 @@ so.
 | R-guard, the guard's git readings | `guard.test.mjs` | Every test that calls git (92 of 160 in the sample: 91 facts-only, 1 merge); the file never turns the fake on |
 | R-release, the release's merges | `release-merge.test.mjs` | Every test that calls git (58 of 71 in the sample: the `release-merge:` runs of the script, `release-merge-conflict 1:` to `7:`, `release-merge-manifest-fields AC-5 --base`, `release-merge-manifest-fields whole entry: --base ...`, `release-note AC-4 assign:`, `AC-5 assign:`, `AC-9 assign:`, `archive-release-pin 10:`); the file never turns the fake on |
 | R-train, the train's merges, bisection and worktrees | `delivery-train-depart.test.mjs` | Every test, 17 (the sample's 16 merge or remote tests, among them `delivery-train P8:` (3) and `delivery-train P9 depart:` (4), and `train-empty-failure-text AC-4: a train emptied only by a conflict writes its record, and its left entry carries no failure`, which the main merge put in it and which runs a real departure); the file never turns the fake on |
-| R-train | `delivery-train-boarding.test.mjs` | `delivery-train join:` (8), `release-note AC-3 join:` (2), `release-note AC-7 join:` (4), `release-note AC-9 join:` (1), `release-note AC-10 join:` (1), and the five tests that run `release-merge.mjs --merge` on a join repository as those do: `release-merge-manifest-fields AC-1 AC-6 the join keeps ...`, `AC-2 the join keeps ...`, `AC-3 the join refuses ...`, `AC-4 the join keeps ...` and `release-merge-manifest-fields whole entry: the join refuses a pack the head added and keeps a pack the train added` (line 368) |
+| R-train | `delivery-train-boarding.test.mjs` | `delivery-train join:` (8), `release-note AC-3 join:` (4: `two noted heads bumping the same pack join with no conflict, the first boarded takes the next version and the second the one after`, and the three the merge of `f334fca0` touched, each running `release-merge.mjs --merge` on a join repository and added at the merge of `f334fca0`: `release-note AC-3 join: two unnumbered ADRs take the next numbers on the train in boarding order, their citations follow and each change's own design.md is the only file of its folder that changes` (its name changed from `... and the change folders do not change`), `release-note AC-3 join: a join rewrites the boarded change's own link to its record so it resolves, and changes no other change's folder` and `release-note AC-3 join: a citation in openspec/config.yaml follows the number at the join (guard of today)`), `release-note AC-7 join:` (4), `release-note AC-9 join:` (1), `release-note AC-10 join:` (1), and the five tests that run `release-merge.mjs --merge` on a join repository as those do: `release-merge-manifest-fields AC-1 AC-6 the join keeps ...`, `AC-2 the join keeps ...`, `AC-3 the join refuses ...`, `AC-4 the join keeps ...` and `release-merge-manifest-fields whole entry: the join refuses a pack the head added and keeps a pack the train added` (line 368) |
 | R-train | `delivery-train-archives.test.mjs` | `delivery-train P8 bisect:` (3), `delivery-train depart fixture:` (1) |
 | R-train | `delivery-train-next.test.mjs` | `delivery-train P9 N13:` (4); with R-external below, every test of the file, which never turns the fake on |
 | R-train | `delivery-train-after.test.mjs` | `delivery-train P9 depart --update:` (3), `release-note AC-5 departure:` (1) |
@@ -465,7 +500,7 @@ so.
 | R-collectors | `flow-check.test.mjs` | `stage-ceiling-consecutive AC-4 F-2: no git on PATH reads as no history` (the collector's own contract with a missing `git`; the fake takes no `PATH`), added by task 3.2 |
 | R-external | `flow-check.test.mjs` | `stage-ceiling-consecutive AC-4 F-3: a depth-1 clone gives today's rule` and `stage-ceiling-consecutive AC-4 H-3: a depth-2 clone shows the last pass` (a shallow `git clone`, which the fake does not make), added by task 3.2 |
 | R-external | `deliver-check-cli.test.mjs` | `--ci preflight: a shallow clone is exit 3 naming fetch-depth: 0` (a shallow `git clone`), added by task 3.2 |
-| R-release | `release-note.test.mjs` | `release-note AC-2 state: a changelog body that cites the change's own ADR is assigned after the step, and the step runs again after the base moved`, `release-note AC-8 consumer: run again after the base released, the release file takes the note's bump above the base's` and `release-note AC-4 record: a line equal to both the merge base's value and the record's is unassigned and outside reassign, and a version kept from the record is left to step 3` (each runs the delivery step's `release-merge.mjs` on a merge of the base that both sides changed), added by task 3.2 |
+| R-release | `release-note.test.mjs` | `release-note AC-2 state: a changelog body that cites the change's own ADR is assigned after the step, and the step runs again after the base moved`, `release-note AC-8 consumer: run again after the base released, the release file takes the note's bump above the base's` and `release-note AC-4 record: a line equal to both the merge base's value and the record's is unassigned and outside reassign, and a version kept from the record is left to step 3` (each runs the delivery step's `release-merge.mjs` on a merge of the base that both sides changed), added by task 3.2; and `release-note AC-5 renumber: a second assign after the base took the number gives the own folder back and renumbers it, with a merge` and `..., with no merge` (one declaration in a `for`, two tests; each runs `release-merge.mjs --assign` on a merge of the base and reads `git rev-list --parents`, a form the fake does not answer), added at the merge of `f334fca0`. With the `AC-6 check:` seven, 12 tests of the file on real git, 11 `realGit(t)` declarations |
 | R-checkout, a read of this checkout's own file list, which the fake does not hold (a rule task 3.2 adds; the design named no rule for it) | `deliver-check-cli.test.mjs`, `change-loop-compozy.test.mjs` | `AC-6 instructions-follow: no tracked file outside the records still says review before evidence` (`deliver-check-cli`: `git ls-files`, the tracked files) and `change-loop retire: /conduct is not shipped and nothing points at it` (`change-loop-compozy`: `git ls-files --cached --others --exclude-standard`, the tracked files and the untracked ones git does not ignore): each lists the files of the repository the suite runs in |
 | R-rebase, a rebase left in progress, whose folder the fake does not hold (a rule task 3.3 adds; the design named no rule for it) | `conduct-check-rows.test.mjs` | `conduct: a rebase left in progress is blocked, and the worktree is still found` (a `git rebase origin/main` that stops on a path both sides changed and leaves its rebase folder in the git directory, which the checker reads; the fake refuses that rebase and keeps no rebase in progress), added by task 3.3 |
 | R-gitdir, a read or a write of the repository's own git folder on disk, which the fake keeps in memory (a rule task 3.3 adds; the design named no rule for it) | `change-loop-release-note.test.mjs` | `fresh-base-check 4: a ref that is locked fails the fetch, and the action is the local copy's` (writes `refs/remotes/origin/main.lock` into the git common directory so git fails the fetch) and `fresh-base-check 5: the fetch writes the one ref and nothing else` (checks that the git directory's `FETCH_HEAD` is not written, and makes a tag with `git tag`), added by task 3.3 |
@@ -477,7 +512,8 @@ so.
 | R-external | `delivery-train-archives.test.mjs` | `delivery-train AC-9: two archives at the archive step both go on in a train project, and one waits for the other without the key` (the file's `atArchive()` builds `simGitHub()`), added by task 3.3 |
 | R-external | `delivery-train-after.test.mjs` | `delivery-train P3 delivered: looked up from the default branch, the train's merged pull request is not the change's own`, `delivery-train P3 delivered: a pull request GitHub marked merged is delivered by its train and nothing is posted on it`, `delivery-train P3 delivered: a pull request GitHub left open at the head the train carried is delivered, and the next step closes it with the comment`, `delivery-train P3 delivered: a head the train did not carry is not delivered by it` and `delivery-train AC-10: after the merge every boarded change is delivered, merged or closed with a comment; trunk-auto enables auto-merge with --merge, trunk waits for the owner` (the file's `bothOnTrain()` builds `delivery-train-fixtures.mjs` `project()`), added by task 3.3 |
 | R-train, R-external | `roadmap-named.test.mjs` | `AC-12 the train check passes a join resolution in openspec/roadmaps/alpha.md`; `AC-12 the train check fails a join resolution in openspec/roadmaps/Beta.md and names the file (guard of today, passes on the base)`; `AC-12 the train check still fails a join resolution in a product path (guard of today, passes on the base)` (each through the file's `trainWith()`: `delivery-train-fixtures.mjs` `project({ train: 'true' })` builds the fake `gh` of `simGitHub`, `departIn()` runs a real departure, then `ciIn()` runs `deliver-check.mjs --ci` in the train worktree), added at the merge of `1ec70d1e` |
-| R-external | every converted file that uses them | Every test that builds `simGitHub()` (its `gh` runs real `git --git-dir`), directly or through `scenario()`, `archiving()` or `delivery-train-fixtures.mjs` `project()`, every test that uses `gitShim()` (D-6, "Programs other than the test's Node process"), and every test that makes a shallow `git clone` (`--depth`), which the fake does not make (the `flow-check` and `deliver-check-cli` rows above). By a count of those calls (and of `delivery-models-fixtures.mjs` `conflicting()`) in each test's body at `51ae6d1a`, D-7 rows above included, counted again on the merged tree of `1ec70d1e` (the tests of each file that start with `realGit(` and build one of them; no count moved): `delivery-models-archive` (27 of 36 tests), `delivery-models-rows` (45 of 135), `delivery-models-support` (7 of 8), `delivery-train-after` (32 of 41: 26 by the body scan, and the six that reach `project()` through the file's `bothOnTrain()`, the five R-external tests task 3.3 added above and `delivery-train P4 trainFacts:` of the R-collectors row; `ciIn` is the fixtures' since the merge of `1ec70d1e`, and the count is the same), `delivery-train-archives` (7 of 31), `delivery-train-boarding` (30 of 81), `delivery-train-next` (24 of 24), `delivery-train-depart` (17 of 17), `change-loop-release-note` (7 of 22), `roadmap-loop` (5 of 115), `change-loop-declared` (2 of 72), `release-tags` (2 of 47), `roadmap-named` (3 of 193, the row above); a test that reaches them through a helper of its own file is found by its conversion's first run (F-10) and marked in that commit, which names every test it marks under this row |
+| R-unreadable, a working-tree file real git does not read on `status` (the fake reads the working-tree files on `status`, in `workingEntry` of `scripts/git-fake.mjs`, where git answers from its stat cache; a file of mode 000 throws `EACCES` on the fake only; a rule the merge of `f334fca0` adds, the design named none for it) | `roadmap-named.test.mjs` | `round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints` (it makes `openspec/changes/a1/.openspec.yaml` mode 000; on the fake the hook exits 3, `3 !== 0`, on real git the board prints and exits 0), added at the merge of `f334fca0` |
+| R-external | every converted file that uses them | Every test that builds `simGitHub()` (its `gh` runs real `git --git-dir`), directly or through `scenario()`, `archiving()` or `delivery-train-fixtures.mjs` `project()`, every test that uses `gitShim()` (D-6, "Programs other than the test's Node process"), and every test that makes a shallow `git clone` (`--depth`), which the fake does not make (the `flow-check` and `deliver-check-cli` rows above). By a count of those calls (and of `delivery-models-fixtures.mjs` `conflicting()`) in each test's body at `51ae6d1a`, D-7 rows above included, counted again on the merged tree of `1ec70d1e` (the tests of each file that start with `realGit(` and build one of them; no count moved) and again on that of `f334fca0` (no such count moved; only the files' totals did, by main's new tests): `delivery-models-archive` (27 of 36 tests), `delivery-models-rows` (45 of 135), `delivery-models-support` (7 of 8), `delivery-train-after` (32 of 42: 26 by the body scan, and the six that reach `project()` through the file's `bothOnTrain()`, the five R-external tests task 3.3 added above and `delivery-train P4 trainFacts:` of the R-collectors row; `ciIn` is the fixtures' since the merge of `1ec70d1e`, and the count is the same), `delivery-train-archives` (7 of 31), `delivery-train-boarding` (30 of 83), `delivery-train-next` (24 of 24), `delivery-train-depart` (17 of 17), `change-loop-release-note` (7 of 22), `roadmap-loop` (5 of 118), `change-loop-declared` (2 of 72), `release-tags` (2 of 47), `roadmap-named` (3 of 202, the AC-12 row above); a test that reaches them through a helper of its own file is found by its conversion's first run (F-10) and marked in that commit, which names every test it marks under this row |
 
 `delivery-train-depart.test.mjs` and `delivery-train-next.test.mjs` hold no test the fake can take,
 so they join the real files that never call `fakeGitFile()`.
@@ -506,7 +542,7 @@ hook module(s) under test; the suite is the file itself in `node scripts/test-su
 | 1 | `release-note.test.mjs` | The note reader, state and citations (but R-external) |
 | 1 | `merge-setup.test.mjs` | The merge setup facts and the CI download set |
 | 1 | `flow-check.test.mjs` | The flow walk and its stage facts (but R-collectors, R-external) |
-| 1 | `roadmap-loop.test.mjs`, `roadmap-loop-upfront-check.test.mjs`, `roadmap-loop-upfront-board.test.mjs` (`roadmap-loop-upfront.test.mjs`), `roadmap-loop-followups.test.mjs`, `roadmap-named.test.mjs` (brought by the merge of `1ec70d1e`; its git calls build facts) | The roadmap loop's decisions, named roadmaps included (but R-worktree, R-train, R-external) |
+| 1 | `roadmap-loop.test.mjs`, `roadmap-loop-upfront-check.test.mjs`, `roadmap-loop-upfront-board.test.mjs` (`roadmap-loop-upfront.test.mjs`), `roadmap-loop-followups.test.mjs`, `roadmap-named.test.mjs` (brought by the merge of `1ec70d1e`; its git calls build facts; the merge of `f334fca0` added 9 tests to it, all on the fake but the R-unreadable one of D-7) | The roadmap loop's decisions, named roadmaps included (but R-worktree, R-train, R-external) |
 | 1 | `deliver-check-cli.test.mjs` | The checker's CLI and watch |
 | 1 | `change-loop-declared.test.mjs`, `change-loop-compozy.test.mjs`, `change-loop-remote-state.test.mjs` | The change loop's declared decisions, the CompozyOS driver, budgets and remote state (but R-external) |
 | 1 | `skills/devkit/scripts/changes-under-way.test.mjs`, `github-setup.test.mjs`, `project-settings.test.mjs` | The setup scripts' readings |
@@ -519,7 +555,8 @@ hook module(s) under test; the suite is the file itself in `node scripts/test-su
 | 2 | `project-loop-start.test.mjs`, `project-loop-next.test.mjs`, `project-loop-rounds.test.mjs`, `project-loop-documents.test.mjs` (`project-loop.test.mjs`) | The project slice loop (but R-worktree) |
 
 Unchanged: the files that call no git (`compozy-driver`, `jira-task`, `validate-type`, `test-tmp`,
-the compozy kit's five, `gh-version`, `kit-installer`, `setup-block`, `ship-entry`: 13) and the real
+the compozy kit's five, `gh-version`, `kit-installer`, `setup-block`, `ship-entry`, and
+`archive-links`, which the merge of `f334fca0` added: 14) and the real
 files of D-7 (`guard.test.mjs`, `release-merge.test.mjs`, `test-suite.test.mjs`,
 `install-schemas.test.mjs`, and, after the split, `delivery-train-depart.test.mjs` and
 `delivery-train-next.test.mjs`: 6). Batch 1 holds the files whose git calls in the sample are mostly
@@ -527,7 +564,9 @@ reads (the facts-only class); batch 2 the files whose decision tests fetch, push
 their facts, which need the fake's remote and merge forms. That is 51 test files converted at
 `51ae6d1a` (24 in batch 1, 27 in batch 2), the 29 files of the list before the split, and 52 after
 the merge of `1ec70d1e`, which brought `roadmap-named.test.mjs` into batch 1 (25 in batch 1, 27 in
-batch 2); 52 + 13 + 6 = the 71 test files of the suite's four folders. `stage-models-roadmap.test.mjs` shows
+batch 2); 52 + 14 + 6 = the 72 test files of the suite's four folders after the merge of `f334fca0`
+(71 before it), which put no file in a batch. The runner's `suiteFiles()` lists 74 on the branch: those
+72, `git-seam.test.mjs` and `git-fake.test.mjs`. `stage-models-roadmap.test.mjs` shows
 no git call in its own text and reaches git only through the fixtures' `world()` and `planChange()`;
 if its run on the fake makes no git call at all, its commit says so and the file still calls
 `fakeGitFile()`, which then changes nothing.
@@ -554,7 +593,7 @@ From `proof/classification.txt`, the only measurement the plan rests on:
   `simGitHub()` or use `gitShim()` (D-6). Weighted by their share of each file's tests and that file's
   time in `fast-suite`'s `head-whole.txt`, they take about 472 s of the 6,124.1 s the 70 files take
   added together (`fast-suite`'s 70; `roadmap-named.test.mjs`, which the merge of `1ec70d1e` added
-  with three R-external tests of its 193, is outside that figure) (7.7%; about 138 s of them in `delivery-train-after.test.mjs`). With git at 36 to 42%
+  with three R-external tests, four real-layer tests of its 202 with the R-unreadable one the merge of `f334fca0` added, is outside that figure) (7.7%; about 138 s of them in `delivery-train-after.test.mjs`). With git at 36 to 42%
   of that time, the suite-wide saving falls by about 2.8 to 3.2 points: about **13.8 to 15.9%**. The
   weighting is an estimate (a test on the simulated GitHub is likely heavier than its file's
   average); task 4.6 measures the real calls by test, and 4.7 the times.
@@ -665,7 +704,7 @@ One test per guard:
 Pinned tests this changes, beyond D-3's: `test-suite.test.mjs`,
 `selective-tests-by-map-2 AC-5 T-30 the config names the selective command as the test command and the gate, and the train keeps the whole command`
 asserts the train line `train: "node scripts/test-suite.mjs && python3 scripts/check.py"`
-(line 1627 at `1ec70d1e`; the test starts at 1618). Invariant: the train runs the whole command; layer: the text of
+(line 1627 at `1ec70d1e` and at `f334fca0`; the test starts at 1618; 1628 and 1619 on the branch after its own edit). Invariant: the train runs the whole command; layer: the text of
 `openspec/config.yaml`; suite: `test-suite.test.mjs`. Its expected line becomes D-10's, nothing else
 in it changes.
 
@@ -673,9 +712,9 @@ The map's three pins in `test-suite.test.mjs`, edited in the commit of the map e
 
 | Test | Invariant | Layer | Edit |
 |---|---|---|---|
-| `fast-suite AC-8 the repository's map lists the scanners, the live files' readers and every agent file` (line 1970 at `1ec70d1e`) | the map's `scanners` are exactly the tests that read every test file and fixtures module under `plugins/` | the data of `scripts/test-map.json` | its `deepEqual` of `map.scanners` (line 1975) gains `${HOOKS}/git-seam${TEST_EXT}`, in sorted place; nothing else changes |
-| `fast-suite AC-8 the repository's map gives each hook script its direct entry` (line 2142 at `1ec70d1e`) | each hook script's `direct` entry is exactly the tests written for it | the data of `scripts/test-map.json` | `DIRECT_ENTRIES` gains `'git-seam'` in the entries of `guard.mjs` and `machine-probe.mjs`; `NO_DIRECT` and the checks are unchanged (no hook script is added under `plugins/openspec/hooks/`) |
-| `test-map-hub-links AC-3 the map links plugins/openspec/hooks/change-loop.mjs to exactly its kept readers` and `test-map-hub-links AC-4 the map links plugins/openspec/hooks/deliver-check.mjs to exactly its kept readers` (one loop, through `hubLinkProblems`; `KEPT_HUB_READERS` at line 1155) | each hub's `files` entry links exactly its kept readers | the data of `scripts/test-map.json` | the `KEPT_HUB_READERS` lists of `change-loop.mjs` and `deliver-check.mjs` gain `'git-seam'` (task 4.3); `hubLinkProblems` and the loop are unchanged |
+| `fast-suite AC-8 the repository's map lists the scanners, the live files' readers and every agent file` (line 1970 at `1ec70d1e` and at `f334fca0`) | the map's `scanners` are exactly the tests that read every test file and fixtures module under `plugins/` | the data of `scripts/test-map.json` | its `deepEqual` of `map.scanners` (line 1975) gains `${HOOKS}/git-seam${TEST_EXT}`, in sorted place; nothing else changes |
+| `fast-suite AC-8 the repository's map gives each hook script its direct entry` (line 2142 at `1ec70d1e`, 2143 at `f334fca0`; `DIRECT_ENTRIES` at 2111, where the merge of `f334fca0` added `'archive-links.mjs': ['archive-links']`) | each hook script's `direct` entry is exactly the tests written for it | the data of `scripts/test-map.json` | `DIRECT_ENTRIES` gains `'git-seam'` in the entries of `guard.mjs` and `machine-probe.mjs`; `NO_DIRECT` and the checks are unchanged (no hook script is added by this change; main's `archive-links.mjs` keeps its entry as main has it) |
+| `test-map-hub-links AC-3 the map links plugins/openspec/hooks/change-loop.mjs to exactly its kept readers` and `test-map-hub-links AC-4 the map links plugins/openspec/hooks/deliver-check.mjs to exactly its kept readers` (one loop, through `hubLinkProblems`; `KEPT_HUB_READERS` at line 1154 at `f334fca0`, 1155 on the branch) | each hub's `files` entry links exactly its kept readers | the data of `scripts/test-map.json` | the `KEPT_HUB_READERS` lists of `change-loop.mjs` and `deliver-check.mjs` gain `'git-seam'` (task 4.3); `hubLinkProblems` and the loop are unchanged |
 
 Task 4.1
 greps every suite file for the old train line, for `DEVKIT_SUITE_GIT` and for the `Test suite` step's
@@ -690,8 +729,9 @@ own train value and stays.
   shell `&`; `uptime`; remove the lock whatever the exit.
 - **AC-3 and AC-1** (`proof/fake-count.txt`, the AC-1 table appended to `proof/classification.txt`):
   `proof/classification-tools/measure.sh` over every suite file, of the base copy
-  (`git worktree add --detach /var/tmp/devkit-git-seam/base origin/main`, `1ec70d1e` after the merge
-  of train 30, or the base of a later merge) and of the head with the
+  (`git worktree add --detach /var/tmp/devkit-git-seam/base e1a8a7b7`: main's archive commit after
+  the merge of train 31, `f334fca0`, whose production scripts and test files it holds unchanged; or
+  the base of a later merge) and of the head with the
   switch unset, in six parallel lists of files (each file keeps its own log), then `report.mjs`. The
   head's real calls come only from D-7's tests, the module level of real files and the runner; the file
   lists each test that made a real call beside its D-7 rule, and a test with no rule is a defect.
@@ -707,7 +747,8 @@ own train value and stays.
   their subtest path of the three TAP outputs, compared as sorted multisets after removing the
   `git-seam-tests ` names from the head's two lists; both diffs empty.
 - **AC-10** (`proof/hook-diff.txt`): `git diff <base>..HEAD` (the base of the last merge: task
-  4.5's record on `3fd7c900` is taken again on `1ec70d1e`, because main's changes to the hooks would
+  4.5's record on `3fd7c900` was taken again on `1ec70d1e`, and is taken again on `f334fca0`, whose
+  production scripts `e1a8a7b7` holds unchanged, because main's changes to the hooks would
   otherwise read as the branch's) of every production script of the four
   folders, each changed line classified: an import of the seam, a seam call that replaces a removed
   `execFileSync('git'`/`spawnSync('git'` line with the same arguments and options, the seam block
@@ -730,7 +771,11 @@ own train value and stays.
   `review-round.test.mjs`. The merge of `1ec70d1e` kept both sides of the map: `files` of
   `plugins/openspec/hooks/status-line.mjs` lists `git-seam.test.mjs`, `roadmap-named.test.mjs` and
   `status-line.test.mjs`, and `roadmap-named.test.mjs` stays in `slow` and in the `files` lists of the
-  hooks and fixtures modules it reads, in no `direct` entry, as main has it. `git-seam.test.mjs` also joins `scanners` (it reads every test file and
+  hooks and fixtures modules it reads, in no `direct` entry, as main has it. The merge of `f334fca0` added the production script
+`plugins/openspec/hooks/archive-links.mjs`, whose `files` entry (`archive-links.test.mjs`,
+`deliver-check-archive-summary.test.mjs`) M-1 refused until it listed `git-seam.test.mjs` too, as
+every production script the scan reads does; its `direct` entry stays `archive-links.test.mjs`, as
+main has it. `git-seam.test.mjs` also joins `scanners` (it reads every test file and
   fixtures module under `plugins/` that turns the fake on, C-11), so a phase gate on a conversion
   commit selects it through S8. In `direct` it joins the entries of `guard.mjs` (the seam's host) and
   `machine-probe.mjs` (its inline copy), after `files` lists it for both keys (M8); the other scripts'
@@ -766,7 +811,7 @@ own train value and stays.
   of the whole-suite row (`MEASURED`, line 548), which line 33 holds ("about 12 minutes on an idle
   14-core machine, as measured"), and
   `selective-tests-by-map-2 AC-5 T-30 CLAUDE.md has the selective row after the whole one, ...`
-  (line 1634 at `1ec70d1e`) checks the order of the Commands rows and the map rule, which this change does not
+  (line 1634 at `1ec70d1e` and at `f334fca0`) checks the order of the Commands rows and the map rule, which this change does not
   move. The `CONTRIBUTING.md` half of the AC-8 test is the one task 4.8's figure must keep passing.
 - **The owner's items in `proof/claude-md-stale.txt`.** No `retro.md` is written before the retro
   stage. Task 4.10 writes `openspec/changes/git-seam-tests/proof/claude-md-stale.txt`, read after
@@ -816,7 +861,7 @@ conversions carry the spread).
 
 | Component | Hours | Type | Risk |
 |---|---|---|---|
-| 1.1 base merge and path re-check (done: merge `51ae6d1a`, this re-check; again at the merge of `1ec70d1e`) | 4 | Integration | HIGH |
+| 1.1 base merge and path re-check (done: merge `51ae6d1a`, this re-check; again at the merges of `1ec70d1e` and `f334fca0`) | 4 | Integration | HIGH |
 | Seam block, copies, call sites (D-1 to D-3) | 10 | Core | MEDIUM |
 | Seam check and its tests (D-4, S/C/H tests) | 9 | Testing | MEDIUM |
 | The fake's model and table (D-5) | 34 | Core | HIGH |
@@ -861,7 +906,8 @@ conversions carry the spread).
 
 **Assumptions** (where the plan breaks if reality differs):
 - A suite file runs its tests one at a time: no suite file passes a `concurrency` option to `test`
-  (searched at `51ae6d1a`, and in `roadmap-named.test.mjs` at the merge of `1ec70d1e`; the hits in `test-suite.test.mjs` are the runner's flag and the one in
+  (searched at `51ae6d1a`, in `roadmap-named.test.mjs` at the merge of `1ec70d1e`, and in the test
+  files the merge of `f334fca0` added or changed; the hits in `test-suite.test.mjs` are the runner's flag and the one in
   `loop-templates.test.mjs` a YAML key). If one does, the
   per-file fake needs a lock per test.
 - Node 22 (CI's `check` job, `ci.yml` line 13) takes `--import` inside `NODE_OPTIONS`.
@@ -870,8 +916,9 @@ conversions carry the spread).
 - The costs of D-9 hold suite-wide as in the sample (`proof/classification.txt`), less the
   R-external share D-9 estimates; task 4.6 measures every file.
 - `fast-suite` is on the base as merged at `3fd7c900` (task 1.1, done); its record is ADR 0037. The
-  base is now `1ec70d1e` (train 30), which brought ADR 0039 (`docs/adr/0039-multi-roadmaps.md`) and
-  no decision this plan rests on.
+  base is now `f334fca0` (train 31); `1ec70d1e` (train 30) brought ADR 0039
+  (`docs/adr/0039-multi-roadmaps.md`) and `f334fca0` ADR 0040
+  (`docs/adr/0040-round-29-link-and-criteria-fixes.md`), neither a decision this plan rests on.
 
 **Dependencies**: `fast-suite` on `origin/main` (merged, task 1.1); `ADR [git-seam-tests]`, decisions
 1 to 6; ADR 0026 decisions 1, 4 and 5; ADR 0036 decisions 4 to 6; ADR 0037 decisions 3 to 5 (the

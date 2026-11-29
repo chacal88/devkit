@@ -2,7 +2,8 @@
 # Tasks
 
 Change: `git-seam-tests` · Date: 2026-11-28 · Owner: Kaue (chacal88) · Base: `origin/main` at
-`1ec70d1e` (train 30), merged after task 4.5; earlier `3fd7c900` (train 28, `fast-suite` in it),
+`f334fca0` (train 31), merged after task 4.5; before it `1ec70d1e` (train 30), merged after task 4.5
+too; earlier `3fd7c900` (train 28, `fast-suite` in it),
 merged at `51ae6d1a` (task 1.1) · PRD / tech spec: n/a
 (`proposal.md`, `design.md`, `decisions.md`, `release.md`, `specs/test-suite/spec.md`)
 
@@ -23,8 +24,18 @@ of phases 1 to 3 below run it; the last phase's gate, the evidence gate (4.9), k
 **`1ec70d1e` is merged.** The merge moved the line numbers of the hooks' git sites, brought
 `roadmap-named.test.mjs` (converted in batch 1, its three `AC-12 the train check ...` tests on real
 git, `design.md` D-7, D-8) and moved `ciIn` and `reviewsCli` into `delivery-train-fixtures.mjs`; the
-tasks below that are done keep the lines of the tree they ran on, and the proofs still to run take
-`1ec70d1e` as the base.
+tasks below that are done keep the lines of the tree they ran on.
+
+**`f334fca0` is merged** (`design.md`, "Re-checked after the merge of `f334fca0`"). The merge added
+one git spawn site, `release-merge.mjs` line 636 (the `git grep` of the change's own folder), routed
+through `spawnGit` in the merge's commit as task 1.4 routed the others; the hook script
+`archive-links.mjs`, linked to `git-seam.test.mjs` in `files` of `scripts/test-map.json` in the same
+commit (M-1), and its test `archive-links.test.mjs`, which calls no git (72 test files); and tests
+on real git in `release-note.test.mjs`, `delivery-train-boarding.test.mjs` and
+`roadmap-named.test.mjs`, marked `realGit(t)` in the merge's commit (`design.md` D-7, rules
+R-release, R-train and the new R-unreadable). The tasks below that are done keep the lines of the
+tree they ran on. The proofs still to run (4.6, 4.7 and the evidence gate 4.9) take `e1a8a7b7` as
+the base: main's archive commit after `f334fca0`, which changes only files under `openspec/`.
 
 The record is `docs/adr/git-seam-tests.md`, cited `ADR [git-seam-tests]`. No task numbers it, renames
 it, edits its decisions or edits `decisions.md`. The release follows the note rule: `release.md`
@@ -67,7 +78,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   in `scripts/test-map.json` (D-13): linked in `files` from `plugins/openspec/hooks/guard.mjs`, added
   to `direct` of `guard.mjs` and to `scanners`; in the same commit the map's two pins of
   `test-suite.test.mjs` (D-11: the `scanners` list of the test at line 1968, the `guard.mjs` entry of
-  `DIRECT_ENTRIES` of the test at line 2140; 1970 and 2142 at `1ec70d1e`), invariant, layer and suite in the commit message.
+  `DIRECT_ENTRIES` of the test at line 2140; 1970 and 2142 at `1ec70d1e`, 1970 and 2143 at `f334fca0`), invariant, layer and suite in the commit message.
   Check: `node scripts/test-suite.mjs plugins/openspec/hooks/git-seam.test.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/test-suite.test.mjs`
   passes (the lone-guard test and the map's pins).
 - [x] 1.3 The copies (D-2): the block inline in `plugins/openspec/hooks/machine-probe.mjs` (its
@@ -80,7 +91,8 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   passes (the second file holds the machine-probe tests, the map's `direct` entry of
   `machine-probe.mjs`).
 - [x] 1.4 Route every call site of D-3 through the seam with its arguments and options unchanged, the
-  imports of D-1 included, `deliver-check.mjs`'s two local arrows at lines 2836 and 2851 among them
+  imports of D-1 included, `deliver-check.mjs`'s two local arrows at lines 2836 and 2851 among them (2904 and 2919 at
+  `f334fca0`, whose merge also brought `release-merge.mjs`'s line 636, routed in the merge's commit)
   (`change-loop.mjs`, `conduct-check.mjs`, `deliver-check.mjs`,
   `flow-check.mjs`, `guard.mjs`, `merge-setup.mjs`, `project-loop.mjs`, `release-merge.mjs`,
   `roadmap-loop.mjs`, `run-file.mjs`, `status-line.mjs`, `train-loop.mjs`,
@@ -187,13 +199,14 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   the production scripts of the four folders against the base, classified; no line outside the
   classes. Check: the file ends `defects: 0`. Its record was taken on `3fd7c900`; after the merge of
   `1ec70d1e` the proof is redone on the new base (`git diff 1ec70d1e..HEAD`), and again on the base
-  of any later merge.
-- [ ] 4.6 Conductor: after the last merge of the base, the counts of D-12 on the base copy and on the
+  of any later merge: after the merge of `f334fca0`, `git diff f334fca0..HEAD` (the production
+  scripts of `e1a8a7b7` are those of `f334fca0`).
+- [ ] 4.6 Conductor: after the last merge of the base, the counts of D-12 on the base copy (`e1a8a7b7`, D-12) and on the
   head with the switch unset, six parallel lists, never while another suite runs: append the per-file
   table of every suite file to `proof/classification.txt` (AC-1) and write `proof/fake-count.txt`
   (AC-3, AC-7): the head's real calls by test beside their D-7 rule. Check: `proof/fake-count.txt`
   ends `tests with real calls and no D-7 rule: 0`.
-- [ ] 4.7 Conductor: under one lock (D-12), the base copy's whole suite, the head's whole suite under
+- [ ] 4.7 Conductor: under one lock (D-12), the base copy's whole suite (`e1a8a7b7`), the head's whole suite under
   the switch and on the fake, each with `--reporter=tap`, then the gate pair in both tiers
   (`--own-files --direct` and `--own-files`), each on the fake and under the switch, one run at a
   time (D-12): `proof/times.txt` (each figure against D-9's targets, as measured) and

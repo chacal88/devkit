@@ -866,6 +866,9 @@ const at = (root, rev, f) => { try { return git(root, 'show', `${rev}:${f}`); } 
 const parentsOf = (root, rev = 'HEAD') => git(root, 'rev-list', '--parents', '-n', '1', rev).split(' ').slice(1);
 const changedBy = (root, from, to = 'HEAD') => git(root, 'diff', '--name-only', '--no-renames', from, to).split('\n').filter(Boolean).sort();
 
+// Changed by round-29-link-and-criteria-fixes (AC-1): the commit also holds the numbering of the change's own design.md. Invariant: the
+// step's commit holds the release lines, the numbered ADR and the citations, the change's own folder included; layer: the step
+// (release-merge.mjs --assign); suite: this file.
 test('release-note AC-4 assign: a branch up to date with the base gets one plain commit holding only the release lines and the numbered ADR', () => {
   const { root, origin } = notedRepo();
   const oldHead = sha(root);
@@ -882,14 +885,15 @@ test('release-note AC-4 assign: a branch up to date with the base gets one plain
   assert.ok(!existsSync(join(root, 'docs/adr/feat.md')));
   assert.equal(read(root, 'docs/adr/0002-feat.md'), '# ADR 0002: the rule\n\n- Status: proposed\n- Change: `feat`\n');
   assert.equal(read(root, 'docs/feat.md'), 'See ADR 0002 in docs/adr/0002-feat.md.\n');
-  assert.deepEqual(changedBy(root, oldHead), ['.claude-plugin/marketplace.json', 'CHANGELOG.md', 'docs/adr/0002-feat.md', 'docs/adr/feat.md', 'docs/feat.md', PIN_FILE, PIN_PACK].sort());
+  assert.deepEqual(changedBy(root, oldHead), ['.claude-plugin/marketplace.json', 'CHANGELOG.md', 'docs/adr/0002-feat.md', 'docs/adr/feat.md', 'docs/feat.md', 'openspec/changes/feat/design.md', PIN_FILE, PIN_PACK].sort());
+  assert.equal(read(root, 'openspec/changes/feat/design.md'), '# Design\n\nSee ADR 0002.\n', 'the change\'s own folder is numbered');
   assert.equal(r.out.mode, 'assign');
   assert.equal(r.out.change, 'feat');
   assert.equal(r.out.resolved, true);
   assert.equal(r.out.oldHead, oldHead);
   assert.equal(r.out.newHead, sha(root));
   assert.deepEqual(r.out.adrs, [{ from: 'docs/adr/feat.md', to: 'docs/adr/0002-feat.md' }]);
-  assert.deepEqual(r.out.citations, ['docs/feat.md']);
+  assert.deepEqual(r.out.citations, ['docs/feat.md', 'openspec/changes/feat/design.md']);
   assert.equal(git(root, 'status', '--porcelain'), '');
   assert.throws(() => git(origin, 'rev-parse', '--verify', 'feat'), 'the step never pushes');
   const s = D.releaseState(root, 'feat', D.gitFacts(root, { base: 'main' }));
@@ -1231,6 +1235,7 @@ test('release-note AC-4 assign: the step\'s commit ends with its record', () => 
     `Release-line: ${PIN_FILE}`,
     'Release-adr: docs/adr/feat.md -> docs/adr/0002-feat.md',
     'Release-citation: docs/feat.md',
+    'Release-citation: openspec/changes/feat/design.md',
   ].join('\n');
   const plain = notedRepo().root;
   assert.equal(assign(plain).code, 0);

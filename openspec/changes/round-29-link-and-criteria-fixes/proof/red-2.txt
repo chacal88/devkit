@@ -1,0 +1,182 @@
+start plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+start plugins/openspec/hooks/archive-links.test.mjs
+=== plugins/openspec/hooks/archive-links.test.mjs
+node:internal/modules/esm/resolve:241
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/archive-links.mjs' imported from /home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/archive-links.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+    at #resolve (node:internal/modules/esm/loader:690:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:277:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:389:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/archive-links.mjs'
+}
+
+Node.js v26.13.1
+✖ plugins/openspec/hooks/archive-links.test.mjs (76.107235ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.153181
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/archive-links.test.mjs:1:1
+✖ plugins/openspec/hooks/archive-links.test.mjs (76.107235ms)
+  'test failed'
+=== plugins/openspec/hooks/archive-links.test.mjs: FAIL 0.2s
+=== plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+✔ JSON: the archive object appears only after the merge, version stays 1, and merged is never a next.step (1692.573325ms)
+✔ human output: a post-merge run shows the next archive step (design D7) (712.27631ms)
+✔ deliver-check on an id that is only archived does not exit 3; an id in neither place does, with the new message; --ci ignores archived changes (AC-6) (380.952638ms)
+✔ the schema of an archived change comes from its own folder: a devkit change in a devkit-lite project reads ship.devkit (D3) (214.393368ms)
+✔ --watch at wait-merge on the archive PR polls gh pr view <archive PR> until MERGED, then reports archived once the listing has the folder (AC-5, AC-6) (390.491946ms)
+✔ --watch at wait-merge on the archive PR: at the cap it reports "archive PR open: waiting for <what>" (AC-5) (1592.463665ms)
+✔ --watch at wait-merge on the archive PR: merged but the default branch does not list the folder yet is P4, not archived (R1) (411.51313ms)
+✔ walkthrough (merge): enable at 8/8, merged, retro, owner answers, archive, tick, apply, open the archive PR, enable, wait, archived (AC-1..AC-7, AC-9 pre-merge) (1908.850124ms)
+✖ the archive step names archive-links as its command, the pattern of assign-release (1046.48232ms)
+✖ the ship-change archive row runs next.command after openspec archive and stops on a non-zero exit (0.781315ms)
+✔ walkthrough (pr): the same run ends at archive-pr-ready, then archived after the owner merges it (AC-5, AC-6) (316.780422ms)
+✔ format: ship-change archive rows name the commands and the owner-answer rule (3.1, AC-2, AC-3, AC-4) (0.622544ms)
+✔ forced-merge-path 2: D2 the ship-change retro row names next.forced, Went wrong, items and the files' language (0.380158ms)
+✔ format: ship-change reused merge rows say next.number is the archive PR after the merge, and the enable command stays verbatim (3.1, AC-5) (0.448434ms)
+✔ format: ship-change Start takes the id from a chore/archive-<id> branch, Stops, Never and Hosts cover the archive (3.1, AC-6, AC-7) (0.549507ms)
+✔ round trip: on chore/archive-x with x moved, archiveBranchChange finds x, resolveChange returns null, and deliver-check x answers (3.1, AC-6) (248.802049ms)
+✔ format: the retro Output example, parsed by readRetro, yields the proposals, targets, kinds, answers and applied flags it shows (3.2, AC-2, AC-3) (1.262261ms)
+✔ format: retro says every changed file is a proposal target, the caller writes Answer, whoever applies writes Applied, and names ship-change (3.2) (0.284869ms)
+✔ format: commit-and-pr has an archive call: precondition 1 kept, 3 waived, the title form and the body contents (3.3, AC-4, AC-7) (0.414966ms)
+✔ format: tdd-implementer has an apply-proposals call: exactly the approved proposals, Applied: yes, no phase and no tasks.md (3.4, AC-3) (0.253117ms)
+✔ collectState: pr facts carry the PR head, state and mergeable in pr mode too (conduct-check reads them) (149.489056ms)
+✔ release list: RELEASE_FILE is unchanged and unnamedFiles still reports docs/openspec-flow.md (AC-7) (0.92182ms)
+✔ archive-release-pin 1: pinLinesOnly passes a flow page whose only change is its CI pins, and the real c561553 hunks (0.490781ms)
+✔ archive-release-pin 2: pinLinesOnly names a flow page changed beyond its pins (0.386689ms)
+✔ archive-release-pin 3: pinLinesOnly names a test file whose only changed lines are the old pin forms (0.305226ms)
+✔ archive-release-pin 5: a flow page missing or unreadable on either side, another path, a CRLF pin line or a changed final newline is never pin-only, and an empty base is a text (0.215618ms)
+✔ archive-release-pin 6: unnamedFiles takes the pin rule from the texts, and c561553's file list names only its test file when no proposal names the flow page (0.618599ms)
+✔ archive-release-pin 7: the local archive stop: pin-only edits open the archive PR, an edit beyond the pin stops on apply-proposals, committed or in the tree, and a deleted pin file stops (1772.634704ms)
+✔ archive-release-pin 8: --ci on an archive branch applies the same pin rule (761.279426ms)
+✔ archive-release-pin 9: --ci from only the three downloaded files passes a pin-only archive and fails one beyond the pin (414.218299ms)
+✔ archive-release-pin 11: the flow page, ADR 0003 and the config state the pin-line rule (2.804483ms)
+✔ archive-release-pin 12: the pin test reads the manifest and holds no release version literal and no change name outside the v0.20.0 floor (3.611752ms)
+✔ field-fixes 4 fake gh: an unset pull request files or tasks key fails loudly naming the key (178.097537ms)
+✔ field-fixes 4 delivered: isArchiveHead is true for every change's archive head and for nothing else (2.601596ms)
+✔ field-fixes 4 delivered: isOwnPr needs a file of the change folder, no file of its own archive folder and no archive head (0.622038ms)
+✔ field-fixes 4 own archive 1: the change's own archive folder refuses its pull request (9.197891ms)
+✔ field-fixes 4 own archive 2: another change's archived files do not refuse its pull request (0.435586ms)
+✔ field-fixes 4 own archive 3: an id that starts another change's id is not confused with it (0.402757ms)
+✔ field-fixes 4 own archive 4: an archive head is refused whatever its files (0.413319ms)
+✔ field-fixes 4 own archive 5: a path in no change's archive folder does not refuse its pull request (0.542972ms)
+✔ field-fixes 4 delivered: prFiles reads the files of a pull request by number, paginated, and a failure is an error (82.259119ms)
+✔ field-fixes 4 delivered: tasksOnDefault reads the tasks left on the default branch, absent on a 404 and an error otherwise (63.291107ms)
+✔ field-fixes 4 delivered: a body that links the evidence is not the change's own pull request (154.367225ms)
+✔ field-fixes 4 delivered: another change's archive pull request that names the change is not its own (105.938264ms)
+✔ field-fixes 4 delivered: an unrelated head that ends in the id and touches no file of the change is not its own (101.141749ms)
+✔ field-fixes 4 delivered: a head that does not name the change is its own when it changes a file of the change folder (88.696403ms)
+✔ field-fixes 4 delivered: among several own pull requests the newest mergedAt wins, and a body link is not proof (88.894478ms)
+✔ field-fixes 4 delivered: a files read that fails is an error, never a silent miss (93.04893ms)
+✔ field-fixes 4 own archive 6: findChangePr finds the change's own merged pull request that also edits another change's archive (193.436235ms)
+✔ field-fixes 4 delivered: with tasks left on the default branch the change's own merged PR leads to no archive step, and stop-branch names the PR, the tasks and the branch (601.293581ms)
+✔ field-fixes 4 delivered: a pull request that only links the evidence leads to no archive step (154.992586ms)
+✔ field-fixes 4 delivered: another change's archive pull request that names the change leads to no archive step (255.921063ms)
+✔ field-fixes 4 delivered: on the change's branch with the work ticked and no open pull request the step is open-pr (1120.168635ms)
+✔ field-fixes 4 delivered: a further open pull request on the same head after a merge with tasks left is the pull request, not open-pr (1092.243921ms)
+✔ field-fixes 4 delivered: with no open pull request on the head after a merge with tasks left, the answer names the merged one and the tasks (927.27631ms)
+✔ field-fixes 4 delivered: with every task ticked on the default branch the change's own merged PR answers the retro, even a further PR whose head does not name the change (147.193709ms)
+✔ field-fixes 4 delivered: a tasks.md absent on the default branch is not delivered, and one that cannot be read blocks the pull request item (361.464173ms)
+✔ field-fixes 10 verdict: item 2 counts the first Verdict line, approved then rejected, and prints nothing about the second (AC-3) (406.671343ms)
+✔ field-fixes 10 verdict: item 2 counts the first Verdict line, rejected then approved, and reports the reviewer as rejected (AC-3) (231.05812ms)
+✔ field-fixes 10 verdict: the devkit-reviews check from both entries passes on approved then rejected and fails on the reverse naming the reviewer (AC-3) (834.134421ms)
+✔ review-writer-prompt AC-9 an unticked checkbox inside a backtick fence is not a task of the delivery checker (34.55703ms)
+✔ review-writer-prompt AC-9 a gate inside a fence has no command to run and is not a gate of any phase (37.281193ms)
+✔ review-writer-prompt AC-9 a tilde fence hides the checkbox too, and a fenced heading does not start a phase (0.381417ms)
+✔ review-writer-prompt AC-9 a checkbox after the closing fence is counted (0.353276ms)
+✔ review-writer-prompt AC-9 a fenced unticked line on the default branch still answers the retro (209.549317ms)
+✔ review-writer-prompt AC-9 fencedLines is exported by deliver-check.mjs and flow-check.mjs holds no copy (0.705212ms)
+✔ review-writer-prompt AC-9 fencedLines: an opening line with no closing line opens no fence (0.225773ms)
+✔ review-writer-prompt AC-9 fencedLines: a closed fence after an unclosed one still hides its own lines (0.170891ms)
+✔ review-writer-prompt AC-9 parseTasks counts the task and the gate after an unclosed fence (0.314568ms)
+✔ review-writer-prompt AC-9 readPhases gives the gate after an unclosed fence to its phase (35.630549ms)
+✔ review-writer-prompt AC-9 tasksItem lists the tasks after an unclosed fence as unticked (47.351243ms)
+✔ review-writer-prompt AC-9 nextStep is implement and names 1.2 after an unclosed fence (94.048478ms)
+✔ review-writer-prompt AC-9 the stage checker counts the tasks after an unclosed fence as pending (0.804886ms)
+✔ review-writer-prompt AC-8 isTestFile names the test paths of the spec and refuses the others (0.826965ms)
+✔ review-writer-prompt AC-8 a commit of tests only stales only the two reviewers that read tests (193.089989ms)
+✔ review-writer-prompt AC-8 after a test-only commit the evidence goes stale first, then the review step names the two reviewers (1246.13412ms)
+✔ review-writer-prompt AC-8 the evidence keeps the default rule and goes stale after a test-only commit (228.625269ms)
+✔ review-writer-prompt AC-8 a product commit later in the range stales all six reviewers (214.096436ms)
+✔ review-writer-prompt AC-8 a commit that mixes a test file and a product file stales all six (161.437335ms)
+✔ review-writer-prompt AC-8 an uncommitted product edit stales all six after a test-only commit (75.693712ms)
+✔ review-writer-prompt AC-8 a reviewer outside the six keeps the default rule (100.284542ms)
+✔ review-writer-prompt AC-8 staleness takes an allowed option and keeps the default without it (75.59128ms)
+✔ review-writer-prompt AC-8 a merge whose first-parent diff is only test files is current with allowed and stale without it (154.122215ms)
+✔ review-writer-prompt AC-8 the devkit-reviews check from both entries names only the two reviewers after a test-only commit (623.959274ms)
+ℹ tests 84
+ℹ suites 0
+ℹ pass 82
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23093.174963
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:188:1
+✖ the archive step names archive-links as its command, the pattern of assign-release (1046.48232ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - [
+  -   'node',
+  -   '/home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/archive-links.mjs',
+  -   '--change',
+  -   'feat',
+  -   '--json'
+  - ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:205:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [ 'node', '/home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/archive-links.mjs', '--change', 'feat', '--json' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:208:1
+✖ the ship-change archive row runs next.command after openspec archive and stops on a non-zero exit (0.781315ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /openspec archive <id> --yes`?, then `?next\.command/. Input:
+  
+  "| `archive` | `git fetch origin <next.base>`; `git switch -c <next.branch> origin/<next.base>` (`git switch <next.branch>` when `next.create` is false); `openspec archive <id> --yes`. A non-zero exit stops as `blocked: archive (archive): <stderr's first line>`. |"
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:210:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "| `archive` | `git fetch origin <next.base>`; `git switch -c <next.branch> origin/<next.base>` (`git switch <next.branch>` when `next.create` is false); `openspec archive <id> --yes`. A non-zero exit stops as `blocked: archive (archive): <stderr's first line>`. |",
+    expected: /openspec archive <id> --yes`?, then `?next\.command/,
+    operator: 'match',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/deliver-check-archive-summary.test.mjs: FAIL 23.2s
+FAIL 0.2s plugins/openspec/hooks/archive-links.test.mjs
+FAIL 23.2s plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+suite: 2 files, 85 tests, 82 pass, 3 fail, 23.2s, concurrency 6

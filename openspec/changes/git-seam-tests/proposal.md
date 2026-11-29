@@ -3,8 +3,8 @@
 
 Change: `git-seam-tests` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
 (sources: `requirements.md`, `decisions.md`, `proof/classification.txt`, `release.md`). Base:
-`origin/main` at `1ec70d1e` (train 30), merged into the branch after task 4.5; the earlier base
-`3fd7c900` (train 28) was merged at `51ae6d1a` by task 1.1. The record
+`origin/main` at `f334fca0` (train 31), merged into the branch after task 4.5; before it `1ec70d1e`
+(train 30), merged after task 4.5 too, and `3fd7c900` (train 28), merged at `51ae6d1a` by task 1.1. The record
 is `docs/adr/git-seam-tests.md`, cited `ADR [git-seam-tests]`, the adr-author's draft that
 `decisions.md` lists. The merge brought the sibling change `fast-suite` (its head `8ee89e99`): it
 split the test files this plan converts (46 test files under the suite's four folders before it, 70
@@ -13,6 +13,11 @@ plan names to the merged tree. The merge of `1ec70d1e` brought main's named road
 file, `roadmap-named.test.mjs` (71 test files under the four folders), converted in batch 1 with three
 real-layer tests (`design.md` D-7, D-8), `ciIn` and `reviewsCli` moved into
 `delivery-train-fixtures.mjs`, and new line numbers for the hooks' git sites (`design.md` Context).
+The merge of `f334fca0` (`round-29-link-and-criteria-fixes`) added one git spawn site,
+`release-merge.mjs`'s `git grep` of the change's own folder, routed through `spawnGit` like the
+others; one hook script, `archive-links.mjs`, and its test `archive-links.test.mjs`, which calls no
+git (72 test files under the four folders); and tests on real git in `release-note.test.mjs`,
+`delivery-train-boarding.test.mjs` and `roadmap-named.test.mjs` (`design.md` D-7).
 
 ## Why
 

@@ -453,19 +453,27 @@ const NOTED_TRAIN = `${projectConfig('trunk-auto', 'true')}  release_tag: plugin
 const notedFiles = (id) => ({
   [`openspec/changes/${id}/release.md`]: `packs:\n- a: minor\n\n## ${id}\n\n- **a**: ${id}\n`,
   [`openspec/changes/${id}/decisions.md`]: `# Decisions\n\n- ADR: \`docs/adr/${id}.md\`\n`,
+  [`openspec/changes/${id}/design.md`]: `See ADR [${id}] in docs/adr/${id}.md.\n`,
   [`docs/adr/${id}.md`]: `# ADR [${id}]: ${id}\n`,
   [`docs/${id}.md`]: `See ADR [${id}].\n`,
 });
 // A train cut from origin/main by hand whose one join numbers `id`'s ADR 0001 and rewrites its citation, as the join does; with
-// `sentence` the join also rewords the cited sentence. Then the record, at the join.
-function numberingTrain(p, n, id, { sentence = false } = {}) {
+// `sentence` the join also rewords the cited sentence. With `own` the join also numbers the citation in the change's own design.md (and
+// with `ownSentence` rewords it there), with `foreign` it also rewrites the citation in the folder of the unboarded change `gamma`.
+// Then the record, at the join.
+function numberingTrain(p, n, id, { sentence = false, own = false, ownSentence = false, foreign = false } = {}) {
   const wt = join(tmpFolder('devkit-train-hand-'), 'w');
   const branch = `train/${n}`;
   git(p.t.main, 'worktree', 'add', '-q', '-b', branch, wt, 'origin/main');
   const boarded = [entryOf(p, id)];
   git(wt, 'merge', '--no-ff', '--no-commit', '-q', boarded[0].head);
   git(wt, 'mv', `docs/adr/${id}.md`, `docs/adr/0001-${id}.md`);
-  put(wt, { [`docs/adr/0001-${id}.md`]: `# ADR 0001: ${id}\n`, [`docs/${id}.md`]: sentence ? 'See ADR 0001, reworded on the train.\n' : 'See ADR 0001.\n' });
+  put(wt, {
+    [`docs/adr/0001-${id}.md`]: `# ADR 0001: ${id}\n`,
+    [`docs/${id}.md`]: sentence ? 'See ADR 0001, reworded on the train.\n' : 'See ADR 0001.\n',
+    ...(own || ownSentence ? { [`openspec/changes/${id}/design.md`]: ownSentence ? `See ADR 0001 in docs/adr/0001-${id}.md, reworded on the train.\n` : `See ADR 0001 in docs/adr/0001-${id}.md.\n` } : {}),
+    ...(foreign ? { 'openspec/changes/gamma/design.md': `Builds on ADR 0001 (docs/adr/0001-${id}.md).\n` } : {}),
+  });
   git(wt, 'add', '-A');
   git(wt, 'commit', '-q', '-m', `chore(train): join ${boarded[0].head.slice(0, 7)} and renumber its release above the train`);
   const ranAt = git(wt, 'rev-parse', 'HEAD');
@@ -485,6 +493,24 @@ test('release-note AC-3 trainCheck: a join that numbers an ADR passes the train\
   assert.equal(bad.code, 1, bad.out);
   assert.match(bad.out, new RegExp(`${edited.ranAt.slice(0, 7)} \\(chore\\(train\\): join [0-9a-f]{7} and renumber its release above the train\\) changes docs/alpha\\.md:`));
   assert.doesNotMatch(bad.out, /changes [^\n]*docs\/adr\/0001-alpha\.md/, 'the numbered record itself is the numbering');
+});
+
+// round-29-link-and-criteria-fixes AC-1: the invariant is "the train's own-commit rule accepts the numbering of a boarded change's own
+// folder and nothing else under openspec/changes/"; the layer that owns it is trainCheck (deliver-check.mjs); its suite is this file.
+test('release-note AC-3 trainCheck: an own-folder rewrite of a boarded change passes, a sentence edited there fails, and a rewrite in an unboarded change\'s folder fails', () => {
+  const p = project({ train: 'true', config: NOTED_TRAIN, files: { ...RELEASE_BASE, 'openspec/changes/gamma/design.md': 'Builds on ADR [alpha] (docs/adr/alpha.md).\n' } });
+  addChange(p, 'alpha', { files: notedFiles('alpha') });
+  const ok = ciOf(numberingTrain(p, 1, 'alpha', { own: true }));
+  assert.equal(ok.code, 0, ok.out + ok.err);
+  const edited = numberingTrain(p, 2, 'alpha', { ownSentence: true });
+  const bad = ciOf(edited);
+  assert.equal(bad.code, 1, bad.out);
+  assert.match(bad.out, new RegExp(`${edited.ranAt.slice(0, 7)} \\([^\n]*changes [^\n]*openspec/changes/alpha/design\\.md`));
+  const other = numberingTrain(p, 3, 'alpha', { own: true, foreign: true });
+  const wrong = ciOf(other);
+  assert.equal(wrong.code, 1, wrong.out);
+  assert.match(wrong.out, new RegExp(`${other.ranAt.slice(0, 7)} \\([^\n]*changes [^\n]*openspec/changes/gamma/design\\.md`));
+  assert.doesNotMatch(wrong.out, /changes [^\n]*openspec\/changes\/alpha\/design\.md/, 'the boarded change\'s own folder is the numbering');
 });
 
 // Review round 1 (test-coverage F3): in a consumer project the join writes the file devkit.release_tag names, which is no release file of

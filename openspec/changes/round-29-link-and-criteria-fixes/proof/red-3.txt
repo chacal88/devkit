@@ -1,0 +1,278 @@
+start plugins/openspec/hooks/deliver-check-items.test.mjs
+=== plugins/openspec/hooks/deliver-check-items.test.mjs
+✔ test helpers: commits work without a global git identity and return the head sha (60.935829ms)
+✔ parseShip: no key, empty key and unrelated keys give an empty map (2.060379ms)
+✔ parseShip: block map (1.22649ms)
+✔ parseShip: flow map (1.08185ms)
+✔ parseShip: quotes, comments and blank lines are ignored (0.589573ms)
+✔ parseShip: tolerates CRLF line endings (0.44481ms)
+✔ parseShip: merge is a mode now, in block and flow maps, for both schemas (AC-1) (0.571773ms)
+✔ parseMergeMethod: no key or an empty one is squash; the three methods are read with quotes and comments (AC-8) (0.592466ms)
+✔ parseMergeMethod: an unknown value or a nested value is a ShipConfigError naming the key (AC-1) (1.139366ms)
+✔ shipConfig: reads the mode for the schema and the method, and validates both keys whatever the schema (design D2) (98.441489ms)
+✔ parseShip: unknown mode names the key and the allowed values (0.644735ms)
+✔ parseShip: scalar, nested map and duplicate key are errors naming the key (0.55677ms)
+✔ shipMode: no config file, no key or a schema absent from the map give plan (AC-1) (122.357071ms)
+✔ shipMode: reads the mode for the schema (30.931063ms)
+✔ shipMode: an invalid entry fails the whole config, whatever the schema asked for (27.656381ms)
+✔ guard session, edit, bash and ci behave identically with and without ship (AC-1) (4125.600981ms)
+✔ parseCommitLine: reads the header only, with the uncommitted marker (0.833256ms)
+✔ staleness: the head, and later commits touching only openspec/, are current (AC-7) (94.975338ms)
+✔ staleness: a later commit touching src/ or openspecx/ makes it stale (AC-7) (374.377642ms)
+✔ staleness: a commit mixing openspec/ and src/ is stale (80.405743ms)
+✔ staleness: a merge from the base branch that brings product code is stale; openspec-only is current (260.414167ms)
+✔ staleness: an unresolvable, non-ancestor or non-sha value is stale (107.868616ms)
+✔ staleness: uncommitted work outside openspec/ and .claude/ makes everything stale (336.726157ms)
+✔ merge-staleness 1: a merge of main that brings only openspec/ into a branch with product commits before the record is current (283.466107ms)
+✔ merge-staleness 2: a merge of main that brings a product file is stale and names it (196.096067ms)
+✔ merge-staleness 3: a merge commit that changes a product file while resolving is stale and names it (153.814698ms)
+✔ merge-staleness 4: a merge that moves a product file under openspec/ is stale and names the old path (137.186097ms)
+✔ merge-staleness 5: a product commit the merge brings in is stale even when the merge itself brings only openspec/ (179.229349ms)
+✔ merge-staleness 6: a merge whose first parent is the base is read against that parent (150.116627ms)
+✔ merge-staleness 7: a root commit a merge brings in is judged by its own files (188.124604ms)
+✔ merge-staleness 8: a plain product commit after an openspec-only merge is still stale (197.483974ms)
+✔ item 2: met when both required reviewers are approved at the head (83.014704ms)
+✔ item 2: reviews written before an openspec/-only commit are still met (122.395113ms)
+✔ item 2: a product commit after the reviews lists the stale reviewers (AC-7) (170.684097ms)
+✔ item 2: missing required reviewers, a rejected review and a missing Commit: line are open (131.099855ms)
+✔ item 2: no reviews directory means both required reviewers are missing (47.205075ms)
+✔ item 2: declined is accepted when its Commit: is current, and stale otherwise (186.40273ms)
+✔ item 2: uncommitted product work makes every review stale (62.024357ms)
+✔ item 1: unticked task ids are listed (53.74671ms)
+✔ item 1: met when everything is ticked and each gate sub-command has a passing row at a current commit (76.598761ms)
+✔ item 1: a gate sub-command without a passing row is open (missing, failing, or no row at all) (204.504049ms)
+✔ item 1: missing or stale evidence is open (143.546032ms)
+✔ item 1: no tasks.md, or a gate task without a backticked command, is blocked (70.848254ms)
+✔ item 1: lines that are not checkbox tasks never count (69.751619ms)
+✔ parseTasks: only a description that starts with Gate: is a gate; a mid-sentence `Gate:` is not (0.407785ms)
+✔ item 1: a task describing the Gate: rule yields no stray command, and repeated gates are listed once (87.444002ms)
+✔ readPhases: each phase reports its real gate, not a task that merely mentions Gate: (49.839822ms)
+✔ item 3: blocking and important findings need a fixed-in sha or a refutation; nits and praise are ignored (56.443875ms)
+✔ item 3: an undisposed finding lists reviewer and excerpt; a fix sha outside history does not count (61.963065ms)
+✔ item 3: no reviews, or reviews without findings, are met (53.339783ms)
+✔ item 4: met when every id has a pass or verified row at a current commit (59.598512ms)
+✔ item 4: ids come only from the Acceptance criteria section of the proposal (61.741603ms)
+✔ item 4: falls back to requirements.md when the proposal has no ids or no file (136.558357ms)
+✔ item 4: AC-1 is not proven by a row for AC-12, and AC-12 is not proven by AC-1 (76.256023ms)
+✔ item 4: a fail or defect row is open even beside a pass row (122.671003ms)
+✔ item 4: an id with only "no proof" rows is blocked; a pass row beside it clears it (77.616889ms)
+✔ item 4: missing or stale evidence is open (128.806116ms)
+✔ item 4: no AC ids anywhere is blocked (72.612214ms)
+✖ item 4: a test name quoted in a criterion is no id, so it asks no proof row (73.128482ms)
+✔ item 4: the bold form gives its id, and a letter after the digits still gives the id (56.989399ms)
+✖ item 4: an id inside a fence or at the start of a table row is no id (56.072011ms)
+✖ item 4: an unterminated fence hides every later line, and with no id before it the item is blocked (55.010678ms)
+✖ item 8: the quoted id is not asked in the body (96.941025ms)
+✔ fake gh: answers from a fixture with stdout, stderr and exit code (9.532889ms)
+✔ fake gh: a per-call fixture wins for that call, then the default applies (12.732688ms)
+✔ fake gh: a missing fixture fails loudly (exit 99, names the key) (97.240416ms)
+✔ fake gh: api fixtures are keyed by method and path with / { } ? replaced by _ (auto-merge 2.1) (13.305812ms)
+✔ fake gh: api graphql keeps its key, and a missing api fixture fails loudly naming the key (auto-merge 2.1) (61.601966ms)
+✔ fake gh: pr list calls get their own keys by --head and --state, and an existing pr-list fixture still answers them (archive-after-merge 2.1) (111.288699ms)
+✔ fake gh: a pr list call with no fixture fails loudly naming its most specific key (archive-after-merge 2.1) (187.990343ms)
+✔ fake gh: sleep delays the answer (310.964013ms)
+✔ locateChange: active folder, newest dated archive folder with the exact id, or null (D3) (34.574835ms)
+✔ schemaOf: an archived change reads its own .openspec.yaml, so a devkit change in a devkit-lite project keeps ship.devkit (D3) (34.68475ms)
+✔ item 5: no pull request for the branch is open, not blocked (41.081303ms)
+✔ item 5: an OPEN PR whose head is the local head is met; asks gh for the documented fields (55.498119ms)
+✔ item 5: local commits ahead of the PR head are open (89.812133ms)
+✔ item 5: a PR head missing from local history is blocked, whether unknown or on another branch (112.972336ms)
+✔ item 5: a CLOSED or MERGED PR, or a merge conflict, is blocked (145.449434ms)
+✔ item 5: gh missing, not authenticated or failing is blocked with the error text (140.023934ms)
+✔ item 5: uncommitted files in the change folder are open even when the heads match (59.733488ms)
+✔ item 6: asks for --required first; all pass or skipping is met (58.145993ms)
+✔ item 6: with no required checks, falls back to all checks (104.691155ms)
+✔ item 6: no checks at all is met, and says so (52.57994ms)
+✔ item 6: pending checks are open and named (gh exit 8) (55.782946ms)
+✔ item 6: fail and cancel are open with names and links, even when gh exits 1 with the list (51.247288ms)
+✔ item 6: a gh error, an unknown bucket or unreadable output is blocked; no PR is open, not blocked (198.706011ms)
+✔ gh-version 5: an unknown --json flag on gh 2.46.0 is blocked with its own reason (AC-1) (49.870783ms)
+✔ gh-version 6: an unknown --required flag is told apart the same way (AC-1) (50.634725ms)
+✔ gh-version 7: an unreadable version still names the old gh, as an unknown version (AC-5) (180.208313ms)
+✔ gh-version 8: every other failure keeps today's reason and asks for no version (AC-6) (174.436612ms)
+✔ gh-version 9: a readable answer asks for no version (AC-6) (164.062253ms)
+✔ item 7: nothing to answer is met; the query asks for the viewer and the PR number (54.612652ms)
+✔ item 7: an unresolved thread whose last comment is not the viewer is open; resolved or viewer-last is met (179.32956ms)
+✔ item 7: a bot's unresolved review thread counts like a person's (43.28945ms)
+✔ item 7: a person's top-level comment or review body newer than the viewer's latest is open (297.343241ms)
+✔ item 7: a viewer reply inside a thread does not answer earlier top-level comments or review bodies (59.222582ms)
+✔ item 7: a later top-level viewer comment or review answers a person's top-level comment (99.854496ms)
+✔ item 7: only OWNER, MEMBER and COLLABORATOR people count; outside authors are ignored (1106.528323ms)
+✔ item 7: the query asks for authorAssociation (40.908867ms)
+✔ item 7: a bot's top-level comment and review body are ignored, however new (40.634615ms)
+✔ item 7: CHANGES_REQUESTED is open before a reply and blocked after, for people and bots (229.283641ms)
+✔ item 7: a later approval or dismissal by the same reviewer clears CHANGES_REQUESTED (95.131427ms)
+✔ item 7: more than 100 threads is blocked (45.015579ms)
+✔ item 7: a gh error is blocked and no PR is open (102.313999ms)
+✔ item 8: a body naming the change id, every AC id and the evidence link is met (45.418282ms)
+✔ item 8: lists what the body misses; AC-1 is not covered by AC-12 (92.029583ms)
+✔ item 8: no PR is open and a gh error is blocked (49.879482ms)
+✔ nextStep: all eight met is ready (row 21) (1.871119ms)
+✔ nextStep row 1: a schema whose ship mode is plan stops, before anything else (AC-1) (0.208235ms)
+✔ nextStep row 1: a merge-mode change does not stop as plan mode (design D2) (0.205524ms)
+✔ nextStep row 2: a branch that does not select the change stops (0.149727ms)
+✔ nextStep row 3: a devkit change without APPROVED readiness stops (AC-3); devkit-lite is not asked (0.4328ms)
+✔ nextStep row 4: the first phase with an unticked non-gate task is implemented, never a later one (0.209305ms)
+✔ nextStep row 5: a phase whose tasks are ticked but whose gate is not runs the gate (0.153366ms)
+✔ nextStep row 6: uncommitted changes outside openspec/ are committed first (0.200859ms)
+✔ nextStep row 8: a rejected review at a current commit goes to fix-review with its findings (0.370989ms)
+✔ jira-entry-followups AC-3 nextStep: planDirty with a fix gives commit, without a fix or without planDirty it does not (0.348984ms)
+✔ nextStep row 7: FAIL (round 2/2) with a current rejected review stops (AC-4) (0.25472ms)
+✔ nextStep rows 7 and 9: after a later product commit the rejected review is stale, so the run resumes as round 1 (AC-5) (0.255702ms)
+✔ nextStep row 9: after FAIL (round 1/2) and a fix commit the rejected reviewer is re-run as round 2 (0.238216ms)
+✔ nextStep row 9: reviewers stale only after an approval re-run at round 1, and only the stale ones (AC-7) (0.323644ms)
+✔ nextStep row 9: missing reviewers and approved reviewers with undisposed findings are reviewed (0.280726ms)
+✔ nextStep: an approved review at the current commit with an undisposed important finding goes to fix-review with that finding (AC-6) (67.835003ms)
+✔ nextStep: a rejected review and an approved one with an open finding give one fix-review with both reviewers and both findings (33.75469ms)
+✔ nextStep: an approved but stale review with an undisposed finding is still reviewed (33.994532ms)
+✔ review round: findingsItem reads findingLine's refuted line as refuted and its open line as undisposed (33.533562ms)
+✔ review round: readReviewMd reads consolidate's Consensus line and round (28.076787ms)
+✔ nextStep row 10: a fail or defect row at current evidence goes to fix-defect (0.311556ms)
+✔ nextStep row 11: missing or stale evidence, or a missing gate or AC row, goes to verify (0.255194ms)
+✔ nextStep row 11 before row 10: a defect row on stale evidence is verified again, not fixed (0.15425ms)
+✔ AC-1 evidence-first: missing or stale evidence with both reviewers missing or stale goes to verify, not review (0.311484ms)
+✔ AC-1 evidence-first: current evidence with no defect and the reviewers missing goes to review with both, round 1 (0.205294ms)
+✔ AC-2 defect-before-review: a defect row at current evidence goes to fix-defect with the reviewers missing, stale, or approved (0.201791ms)
+✔ D2: a current rejected review beside a current defect gives fix-review, before fix-defect (0.156147ms)
+✔ D2: a round-2 deadlock stays first, with the evidence missing (0.175447ms)
+✔ D2: a no-proof criterion at current evidence still reviews, then blocks at item 4 (0.233485ms)
+✔ nextStep row 12: a blocked item 1 to 4 stops with that item (0.299609ms)
+✔ nextStep row 13: no PR opens one (item 5 none) (0.203425ms)
+✔ nextStep row 14: a blocked item 5 stops (0.222823ms)
+✔ nextStep row 15: local ahead or uncommitted change files push (0.214683ms)
+✔ nextStep row 16: an incomplete PR body is edited (0.156788ms)
+✔ nextStep row 17: failing checks go to fix-checks with names and links, before open conversation (0.180816ms)
+✔ nextStep row 18: an open conversation is answered, listing threads and comments (0.203005ms)
+✔ nextStep row 19: a blocked item 6 or 7 stops (0.263552ms)
+✔ nextStep row 20: pending checks wait (0.208125ms)
+✔ nextStep: open work on a blocked-and-open item 7 is answered before the stop (0.173797ms)
+✔ summarize: ready only at 8/8, else the lowest blocked item, else the lowest open item (AC-8) (0.295196ms)
+✔ AC-3: a devkit change without readiness.md stops as not approved (78.580288ms)
+✔ AC-3: a devkit change whose readiness Status is not APPROVED stops as not approved (313.92249ms)
+✔ AC-3: an APPROVED readiness lets a devkit change proceed past the stop (91.759208ms)
+✔ AC-3: a schema without a readiness artifact never asks for readiness.md (107.48641ms)
+✔ CLI --json: a devkit change reports next.step stop-not-approved, then moves on when APPROVED (358.851792ms)
+✔ stop-plan-approval: APPROVED readiness with no approval.md waits for the owner, naming the readiness hash (AC-5) (133.686196ms)
+✔ stop-plan-approval: the row sits after stop-not-approved and before the merge setup stop (163.968906ms)
+✔ stop-plan-approval: a current approval.md lets implement start (AC-5) (84.355851ms)
+✔ stop-plan-approval: an approval of an earlier readiness.md asks the owner again (AC-5) (205.317305ms)
+✔ stop-plan-approval: a change with a ticked task keeps running without approval.md (the started exemption) (174.357168ms)
+✔ stop-plan-approval: devkit-lite never gets this row, and its JSON has no approval object (95.182006ms)
+✔ stop-plan-approval: the CLI exits 1 with the summary and the approval object (317.691143ms)
+✔ approvalState: no file, a current file and a stale file (34.827315ms)
+✔ --ci output is unchanged by the approval row: no approval object, same pass or fail (AC-5) (65.1539ms)
+✔ branchOk: the default branch and an unrelated branch stop with stop-branch; the change branch does not (221.938059ms)
+✔ currentBranch: DEVKIT_BRANCH wins over GITHUB_HEAD_REF, which wins over the git branch (225.45464ms)
+✔ resume: phase 1 gate ticked and phase 2 half done continues phase 2 and never redoes phase 1 (AC-5) (129.551392ms)
+✔ resume: code committed with one review current runs only the other reviewer (AC-5, AC-7) (617.665319ms)
+✔ resume: reviews and evidence current and no PR opens the PR (AC-5) (231.708339ms)
+✔ walkthrough: a devkit-lite change goes from no ticked task to ready without a stop step (AC-2) (958.064524ms)
+✔ resume: a round-2 deadlock on disk stops while current and re-reviews as round 1 after the owner's product commit (AC-4, AC-5) (694.537422ms)
+✔ AC-3 fix-restales-both (a): after a rejected review and its fix commit, verify comes first and then review at round 2 (1734.694831ms)
+✔ AC-3 fix-restales-both (b): after a fail row and its fix commit, verify comes first and then review (1494.186075ms)
+✔ AC-3 fix-restales-both (c): after a failing check and its fix commit, verify, then review, then push (1632.433342ms)
+✔ AC-4 no-mutual-staleness: reviews written after the evidence leave the evidence current, uncommitted and committed (353.015176ms)
+✔ AC-4 no-mutual-staleness: evidence written after the reviews leave item 2 met, uncommitted and committed (445.956864ms)
+✔ AC-4 no-mutual-staleness: control, a product commit in between does make them stale (347.362276ms)
+ℹ tests 174
+ℹ suites 0
+ℹ pass 170
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27011.691934
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/deliver-check-items.test.mjs:694:1
+✖ item 4: a test name quoted in a criterion is no id, so it asks no proof row (73.128482ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'AC-1',
+  +   'AC-10',
+      'AC-2',
+  +   'AC-11'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/deliver-check-items.test.mjs:699:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'AC-1', 'AC-10', 'AC-2', 'AC-11' ],
+    expected: [ 'AC-1', 'AC-2' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-items.test.mjs:711:1
+✖ item 4: an id inside a fence or at the start of a table row is no id (56.072011ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'AC-1',
+  +   'AC-7',
+  +   'AC-8',
+  +   'AC-9',
+      'AC-2'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/deliver-check-items.test.mjs:715:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'AC-1', 'AC-7', 'AC-8', 'AC-9', 'AC-2' ],
+    expected: [ 'AC-1', 'AC-2' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-items.test.mjs:718:1
+✖ item 4: an unterminated fence hides every later line, and with no id before it the item is blocked (55.010678ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'AC-1',
+  +   'AC-2'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/deliver-check-items.test.mjs:722:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'AC-1', 'AC-2' ],
+    expected: [ 'AC-1' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-items.test.mjs:731:1
+✖ item 8: the quoted id is not asked in the body (96.941025ms)
+  AssertionError [ERR_ASSERTION]: PR body is missing AC-10
+  
+  'open' !== 'met'
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/deliver-check-items.test.mjs:737:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'open',
+    expected: 'met',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/deliver-check-items.test.mjs: FAIL 27.1s
+FAIL 27.1s plugins/openspec/hooks/deliver-check-items.test.mjs
+suite: 1 files, 174 tests, 170 pass, 4 fail, 27.1s, concurrency 6

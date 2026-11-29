@@ -31,14 +31,23 @@ export const ADR_LINES = /^[ \t]*(?:[-*][ \t]+)?ADR:[ \t]*`([^`\n]+)`/gm;
 // tests), whose literals are test data and name no record. CITATION_PATHSPEC is read with `git grep -I`, which skips binary files; a caller
 // that reads a file's text through holdsCitations skips a text holding a NUL byte the same way. The scan (citationsOf), the "still cited"
 // check (citedAt), the rewrite of the step and the join, their give-back and the ADR part of maskRelease all read this one rule.
-export const CITATION_PATHSPEC = ['.', ':(exclude)openspec/changes', ':(exclude,glob)**/*.test.*', ':(exclude,glob)**/*-fixtures.*', ':(exclude,glob)**/test/**', ':(exclude,glob)**/tests/**'];
-export function holdsCitations(path) {
-  if (path.startsWith('openspec/changes/')) return false;
+//
+// The folder of the change being delivered is the one exception (round-29-link-and-criteria-fixes D-1): with the change's id, holdsCitations
+// is true for a file of `openspec/changes/<id>/` other than its `release.md` (the note's hash is the approval's and its citations reach the
+// changelog), and ownCitationPathspec(id) is the pathspec of the same files. Only the numbering step and the readers that mask it pass the
+// id: citationsOf and citedAt keep the one-argument scope, so a slug quoted only in a plan neither refuses the step nor counts as "still cited".
+const TEST_PATHSPEC_EXCLUDES = [':(exclude,glob)**/*.test.*', ':(exclude,glob)**/*-fixtures.*', ':(exclude,glob)**/test/**', ':(exclude,glob)**/tests/**'];
+export const CITATION_PATHSPEC = ['.', ':(exclude)openspec/changes', ...TEST_PATHSPEC_EXCLUDES];
+export const ownCitationPathspec = (id) => [`openspec/changes/${id}`, `:(exclude)openspec/changes/${id}/release.md`, ...TEST_PATHSPEC_EXCLUDES];
+export function holdsCitations(path, change = null) {
+  if (path.startsWith('openspec/changes/') && !(change !== null && path.startsWith(`openspec/changes/${change}/`) && path !== `openspec/changes/${change}/release.md`)) return false;
   const folders = path.split('/');
   const name = folders.pop();
   return !name.includes('.test.') && !name.includes('-fixtures.') && !folders.some((f) => f === 'test' || f === 'tests');
 }
-const holdsCitationText = (path, text) => holdsCitations(path) && !text.includes('\0');
+const holdsCitationText = (path, text, change = null) => holdsCitations(path, change) && !text.includes('\0');
+// The id in `changes` whose folder holds `path`, or null.
+const ownChangeOf = (path, changes = []) => changes.find((id) => path.startsWith(`openspec/changes/${id}/`)) ?? null;
 
 export class ShipConfigError extends Error {
   constructor(message) {
@@ -772,12 +781,26 @@ function acceptanceSection(file) {
   return out.join('\n');
 }
 
+// The criterion ids of an "## Acceptance criteria" section (round-29 D-4): the id that starts each list item (bold allowed),
+// once, in order. A line inside a fence (``` or ~~~) is not read; a fence never closed hides every line after it.
+export function criteriaIds(section) {
+  const ids = [];
+  let fenced = false;
+  for (const line of section.split(/\r?\n/)) {
+    if (/^(```|~~~)/.test(line)) { fenced = !fenced; continue; }
+    if (fenced) continue;
+    const m = /^[-*][ \t]+(?:\*\*)?(AC-\d+)(?![0-9])/.exec(line);
+    if (m && !ids.includes(m[1])) ids.push(m[1]);
+  }
+  return ids;
+}
+
 // Item 4: every acceptance criterion has proof in evidence.md.
 export function acceptanceItem(root, id, facts = gitFacts(root)) {
   const dir = changeDir(root, id);
   let ids = [];
   for (const f of ['proposal.md', 'requirements.md']) {
-    ids = [...new Set(acceptanceSection(join(dir, f)).match(/\bAC-\d+/g) || [])];
+    ids = criteriaIds(acceptanceSection(join(dir, f)));
     if (ids.length) break;
   }
   const evFile = join(dir, 'evidence.md');
@@ -2302,7 +2325,7 @@ export function releaseFacts(root, id, facts) {
   if (file) {
     const noteFile = join(changeDir(root, id), RELEASE_NOTE);
     found = existsSync(noteFile)
-      ? { applies: true, noted: true, file, note: parseReleaseNote(readFileSync(noteFile, 'utf8')), edit: releaseEdit(root, file) }
+      ? { applies: true, noted: true, file, note: parseReleaseNote(readFileSync(noteFile, 'utf8')), edit: releaseEdit(root, file, id) }
       : { applies: true, noted: false, file };
   }
   cache.set(id, found);
@@ -2320,6 +2343,35 @@ export function changeAdrs(root, rev, id) {
   if (!text) return [];
   const paths = [...new Set([...text.matchAll(ADR_LINES)].map((m) => m[1].trim()))];
   return paths.filter((p) => ADR_DIRS.some((d) => p.startsWith(`${d}/`) && !p.slice(d.length + 1).includes('/')) && p.endsWith('.md') && !/^\d{4}-/.test(basename(p)));
+}
+
+// The records of change folder `dir` that the numbering has numbered (round-29-link-and-criteria-fixes D-2): for each unnumbered path the
+// `- ADR:` lines of `<dir>/decisions.md` list (at `rev`, or on disk with none), `{ number, slug }` when its folder holds no `<slug>.md` and
+// exactly one `<NNNN>-<slug>.md`; none otherwise, and none for a folder that is not `<root>/openspec/changes/<id>` or with no `root`. The
+// numbers the plan digest and the readiness hash mask, so a numbering of the plan's own citations is no edit of the plan.
+export function ownNumbers(dir, { root, rev = null } = {}) {
+  if (!root) return [];
+  const id = basename(dir);
+  if (relative(root, dir).split(sep).join('/') !== `openspec/changes/${id}`) return [];
+  const reader = repoReader(root);
+  const listing = (folder) => {
+    if (rev) return reader.dir(rev, folder);
+    try { return readdirSync(join(root, folder)); } catch { return []; }
+  };
+  return changeAdrs(root, rev, id).flatMap((path) => {
+    const folder = path.slice(0, path.lastIndexOf('/'));
+    const slug = path.slice(folder.length + 1).replace(/\.md$/, '');
+    const names = listing(folder);
+    if (names.includes(`${slug}.md`)) return [];
+    const numbered = names.filter((n) => new RegExp(`^\\d{4}-${esc(slug)}\\.md$`).test(n));
+    return numbered.length === 1 ? [{ number: numbered[0].slice(0, 4), slug }] : [];
+  });
+}
+
+// `bytes` with the numbers of `numbers` masked back to the unnumbered citations, as bytes; the bytes as they are with no number or a NUL byte.
+function maskedBytes(bytes, path, numbers) {
+  if (bytes === null || !numbers.length || bytes.includes(0)) return bytes;
+  return Buffer.from(maskNumbers(bytes.toString('utf8'), path, numbers));
 }
 
 // The numbered records of the ADR folders at `rev`: [{ number, slug }].
@@ -2350,11 +2402,18 @@ export function adrNumberRe(number) {
 
 // The ADR part of maskRelease (D-5, D-18, D-19), on its own for the give-back of the step and the join: in a text of a file that holds
 // citations (holdsCitations, no NUL byte), `ADR <NNNN>` back to `ADR [<slug>]` and, where adrFileRe matches, `<NNNN>-<slug>.md` back to
-// `<slug>.md`, for each numbered record { number, slug } of `adrs`. Any other text is returned as it is.
-export function maskCitations(text, path, adrs) {
-  if (!holdsCitationText(path, text)) return text;
+// `<slug>.md`, for each numbered record { number, slug } of `adrs`. Any other text is returned as it is. With `change`, the files of that
+// change's folder (holdsCitations) are in scope too.
+export function maskCitations(text, path, adrs, change = null) {
+  if (!holdsCitationText(path, text, change)) return text;
+  return maskNumbers(text, path, adrs);
+}
+
+// The loop of maskCitations with no scope check, for a caller that has settled the scope itself (the plan digest, whose files are the
+// change's own): `ADR <NNNN>` back to `ADR [<slug>]` and, where adrFileRe matches, `<NNNN>-<slug>.md` back to `<slug>.md`.
+export function maskNumbers(text, path, numbers) {
   let out = text;
-  for (const { number, slug } of adrs) {
+  for (const { number, slug } of numbers) {
     out = out.replace(adrNumberRe(number), `ADR [${slug}]`);
     out = out.replace(adrFileRe(`${number}-${slug}`, path), (_, dir = '') => `${dir}${slug}.md`);
   }
@@ -2363,13 +2422,14 @@ export function maskCitations(text, path, adrs) {
 
 // The text with the edits a delivery writes taken out (D-5), the same way on both sides of a comparison: manifests and the release file
 // without their version fields; the flow page with its CI pins at 0.0.0 (the mask of pinLinesOnly); and maskCitations for each numbered
-// record in `map.adrs`. `map` is { adrs, file }, `file` the release file the project names.
+// record in `map.adrs`. `map` is { adrs, file, changes }, `file` the release file the project names and `changes` the ids whose own folder is
+// in the scope of the numbering (none by default).
 export function maskRelease(text, path, map = { adrs: [], file: null }) {
   let out = text;
   if ((RELEASE_FILE.test(path) && path.endsWith('.json')) || path === map.file) {
     try { out = JSON.stringify(withoutVersions(JSON.parse(text))); } catch { /* not JSON: compared as it is */ }
   } else if (path === PIN_FILE) out = setPins(out, '0.0.0');
-  return maskCitations(out, path, map.adrs);
+  return maskCitations(out, path, map.adrs, ownChangeOf(path, map.changes));
 }
 
 // true when `path` differs between revisions `before` and `after` only in release lines (D-5): CHANGELOG.md and docs/catalog.md; a path whose
@@ -2383,8 +2443,8 @@ export function releaseOnlyEdit(root, before, after, path, ctx = releaseContext(
   if (!before || !after) return false;
   if (path === CHANGELOG || path === 'docs/catalog.md') return true;
   const { reader } = ctx;
-  const was = { rev: before, map: { adrs: ctx.adrsAt(before), file: ctx.file } };
-  const now = { rev: after, map: { adrs: ctx.adrsAt(after), file: ctx.file } };
+  const was = { rev: before, map: { adrs: ctx.adrsAt(before), file: ctx.file, changes: ctx.changes } };
+  const now = { rev: after, map: { adrs: ctx.adrsAt(after), file: ctx.file, changes: ctx.changes } };
   const masked = (side, p) => { const text = reader.file(side.rev, p); return text === null ? null : maskRelease(text, p, side.map); };
   const wasText = masked(was, path);
   const nowText = masked(now, path);
@@ -2412,7 +2472,7 @@ function sharedNumberMatch(raw, path, map, nowText) {
   const slugsOf = new Map();
   for (const { number, slug } of map.adrs) slugsOf.set(number, [...(slugsOf.get(number) ?? []), slug]);
   const shared = [...slugsOf].filter(([, slugs]) => slugs.length > 1);
-  if (!shared.length || !holdsCitationText(path, raw)) return false;
+  if (!shared.length || !holdsCitationText(path, raw, ownChangeOf(path, map.changes))) return false;
   const alts = [];
   let text = raw;
   for (const [number, slugs] of shared) {
@@ -2423,11 +2483,11 @@ function sharedNumberMatch(raw, path, map, nowText) {
   return new RegExp(`^${pattern}$`).test(nowText);
 }
 
-function releaseContext(root, file = null, reader = repoReader(root)) {
+function releaseContext(root, file = null, reader = repoReader(root), changes = []) {
   const cache = new Map();
-  return { file, reader, adrsAt: (rev) => { if (!cache.has(rev)) cache.set(rev, numberedAdrs(reader, rev)); return cache.get(rev); } };
+  return { file, reader, changes, adrsAt: (rev) => { if (!cache.has(rev)) cache.set(rev, numberedAdrs(reader, rev)); return cache.get(rev); } };
 }
-const releaseEdit = (root, file) => { const ctx = releaseContext(root, file); return (before, after, path) => releaseOnlyEdit(root, before, after, path, ctx); };
+const releaseEdit = (root, file, id) => { const ctx = releaseContext(root, file, undefined, id ? [id] : []); return (before, after, path) => releaseOnlyEdit(root, before, after, path, ctx); };
 
 // ---- the state of a noted branch
 
@@ -2756,7 +2816,10 @@ function archiveNext(state) {
   }
   if (!a.retro.readable) return stopArchive('retro', 'retro.md has no "## Proposed updates" section');
   if (unanswered.length) return answersStop();
-  if (a.local === 'active') return step('archive', 'archive the change on its own branch', { branch: a.branch, base: a.base, create: !a.branchExists });
+  if (a.local === 'active') return step('archive', 'archive the change on its own branch', {
+    branch: a.branch, base: a.base, create: !a.branchExists,
+    command: ['node', fileURLToPath(new URL('./archive-links.mjs', import.meta.url)), '--change', state.id, '--json'],
+  });
   if (state.branch !== a.branch) return stopArchive('archive', `the change is archived in the working tree of ${state.branch || '(detached)'}, not on ${a.branch}`);
   if (a.roadmap.listed && !a.roadmap.ticked) return step('tick-roadmap', `${a.roadmap.file} lists the change unticked`, { line: a.roadmap.line, file: a.roadmap.file });
   const toApply = a.retro.proposals.filter((p) => p.answer === 'approved' && !p.applied);
@@ -2776,8 +2839,10 @@ function archiveNext(state) {
 export function approvalState(dir, { release } = {}) {
   const withNote = release ?? namesReleaseTag(changeRoot(dir));
   const readinessFile = join(dir, 'readiness.md');
+  // The bytes of readiness.md with the numbers of the change's own records masked (ownNumbers), so the numbering is no new readiness round.
+  const root = changeRoot(dir);
   const readiness = existsSync(readinessFile)
-    ? `sha256:${createHash('sha256').update(readFileSync(readinessFile)).digest('hex').slice(0, 12)}`
+    ? `sha256:${createHash('sha256').update(maskedBytes(readFileSync(readinessFile), `${relative(root ?? dir, dir).split(sep).join('/')}/readiness.md`, ownNumbers(dir, { root }))).digest('hex').slice(0, 12)}`
     : null;
   const file = join(dir, 'approval.md');
   const status = readValue(file, 'Status');
@@ -2810,11 +2875,12 @@ function specFiles(dir) {
 // under specs/ sorted by its path, each entry `<relative path>\0<bytes>\0` and a missing file `<relative path>\0<missing>\0`,
 // with every checkbox of tasks.md read as `[ ]` (a tick is no plan edit). `sha256:<first 12 hex>`. `read(rel)` answers a Buffer or
 // null (missing); `specs` is the sorted list of 'specs/<...>.md' paths.
-function digestPlan(read, specs) {
+// `masking` is { numbers, prefix }: each entry's bytes go through maskedBytes with the repository path `<prefix>/<rel>` (round-29 D-2).
+function digestPlan(read, specs, masking = { numbers: [], prefix: '' }) {
   const hash = createHash('sha256');
   const entry = (rel, bytes) => {
     hash.update(`${rel}\0`);
-    hash.update(bytes ?? '<missing>');
+    hash.update(maskedBytes(bytes, `${masking.prefix}/${rel}`, masking.numbers) ?? '<missing>');
     hash.update('\0');
   };
   entry('proposal.md', read('proposal.md'));
@@ -2826,7 +2892,9 @@ function digestPlan(read, specs) {
 }
 
 export function planDigest(dir) {
-  return digestPlan((rel) => (existsSync(join(dir, rel)) ? readFileSync(join(dir, rel)) : null), specFiles(dir));
+  const root = changeRoot(dir);
+  const masking = { numbers: ownNumbers(dir, { root }), prefix: root ? relative(root, dir).split(sep).join('/') : '' };
+  return digestPlan((rel) => (existsSync(join(dir, rel)) ? readFileSync(join(dir, rel)) : null), specFiles(dir), masking);
 }
 
 // The same digest over the plan files as committed at `rev` (readiness-after-plan-fix); null when `rev` names no commit.
@@ -2838,7 +2906,7 @@ export function planDigestAt(root, dir, rev) {
     const specs = git('ls-tree', '-r', '--name-only', rev, '--', `${rel}/specs/`).toString('utf8').split('\n')
       .filter((p) => p.endsWith('.md')).map((p) => p.slice(rel.length + 1)).sort();
     const read = (r) => { try { return git('cat-file', 'blob', `${rev}:${rel}/${r}`); } catch { return null; } };
-    return digestPlan(read, specs);
+    return digestPlan(read, specs, { numbers: ownNumbers(dir, { root, rev }), prefix: rel });
   } catch { return null; }
 }
 
@@ -3809,7 +3877,7 @@ function trainCheck(root, n, env, facts, parts) {
     // releaseOnlyEdit accepts between Git's own merge (or the parent) and the commit.
     let releaseFile = null;
     try { releaseFile = releaseTagOf(root); } catch (e) { if (!(e instanceof ShipConfigError)) throw e; }
-    const ctx = releaseContext(root, releaseFile);
+    const ctx = releaseContext(root, releaseFile, undefined, record.boarded.filter((b) => b.kind === 'change').map((b) => b.id));
     for (const line of git(root, ['rev-list', '--parents', 'HEAD', `^${ref}`, ...known.map((b) => `^${b.head}`)]).split('\n').filter(Boolean)) {
       const [c, ...parents] = line.split(' ');
       let paths;

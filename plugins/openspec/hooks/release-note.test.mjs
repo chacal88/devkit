@@ -451,7 +451,10 @@ test('release-note AC-5 rewrite: the step numbers the ADR, its title and both ci
   assert.equal(git(root, 'diff', '--name-only', 'by-hand', 'feat'), '', 'the step wrote exactly the lines written out by hand');
 });
 
-test('release-note AC-5 rewrite: no file under openspec/changes/ changes, in the change\'s folder, another change\'s or the archive', () => {
+// round-29-link-and-criteria-fixes AC-1 (changed from "no file under openspec/changes/ changes"): the invariant is "the step writes no file of
+// another change's folder or of the archive, and in the change's own folder only the numbering of its citations"; the layer that owns it is
+// the step (release-merge.mjs --assign); its suite is this file.
+test('release-note AC-5 rewrite: no file of another change\'s folder or of the archive changes, and the change\'s own design.md says its number', () => {
   const inChanges = {
     'openspec/changes/feat/design.md': 'See ADR [feat] in docs/adr/feat.md.\n',
     'openspec/changes/other/notes.md': 'Builds on ADR [feat].\n',
@@ -461,9 +464,96 @@ test('release-note AC-5 rewrite: no file under openspec/changes/ changes, in the
   const oldHead = headOf(root);
   const r = assignIn(root);
   assert.equal(r.code, 0, r.text);
-  assert.deepEqual(changedSince(root, oldHead, 'openspec'), []);
-  for (const [path, text] of Object.entries(inChanges)) assert.equal(readIn(root, path), text, path);
+  assert.deepEqual(changedSince(root, oldHead, 'openspec'), ['openspec/changes/feat/design.md']);
+  assert.equal(readIn(root, 'openspec/changes/feat/design.md'), 'See ADR 0002 in docs/adr/0002-feat.md.\n');
+  for (const path of ['openspec/changes/other/notes.md', 'openspec/changes/archive/2026-01-01-old/notes.md']) assert.equal(readIn(root, path), inChanges[path], path);
   assert.equal(readIn(root, 'docs/x.md'), 'See ADR 0002 for the rule.\n', 'outside openspec/changes/ the citation is rewritten');
+  assert.ok(r.out.citations.includes('openspec/changes/feat/design.md'), 'the own-folder path is recorded as a citation');
+});
+
+// The step's two inputs stay as written (round-29 D-1): the `- ADR:` lines of decisions.md and the file release.md.
+test('release-note AC-5 rewrite: the own folder keeps the - ADR: lines of decisions.md and release.md as written, and rewrites the other lines', () => {
+  const releaseMd = note('packs:', '- devkit-openspec: minor', '', '## the rule lands', '', '- **devkit-openspec**: the rule (ADR [feat])');
+  const decisions = '# Decisions\n\n- ADR: `docs/adr/feat.md`\n\nThe rule is ADR [feat] (docs/adr/feat.md).\n';
+  const root = noteRepo({ note: releaseMd, extra: { 'openspec/changes/feat/decisions.md': decisions, 'openspec/changes/feat/design.md': 'The record: [ADR](../../../docs/adr/feat.md).\n' } });
+  const r = assignIn(root);
+  assert.equal(r.code, 0, r.text);
+  assert.equal(readIn(root, 'openspec/changes/feat/decisions.md'), '# Decisions\n\n- ADR: `docs/adr/feat.md`\n\nThe rule is ADR 0002 (docs/adr/0002-feat.md).\n');
+  assert.equal(readIn(root, 'openspec/changes/feat/release.md'), releaseMd);
+  assert.equal(readIn(root, 'openspec/changes/feat/design.md'), 'The record: [ADR](../../../docs/adr/0002-feat.md).\n');
+  assert.deepEqual(r.out.citations.filter((p) => p.startsWith('openspec/')), ['openspec/changes/feat/decisions.md', 'openspec/changes/feat/design.md']);
+  assert.match(readIn(root, 'CHANGELOG.md'), /the rule \(ADR 0002\)/, 'release.md\'s citation reaches the changelog numbered');
+});
+
+// round-29 D-2. Invariant: the plan digest and the readiness hash a numbering leaves current are those of the plan the owner approved;
+// layer: the digest readers of deliver-check.mjs; suite: this file.
+const OWN_PLAN = {
+  'openspec/changes/feat/design.md': 'The rule is ADR [feat] (docs/adr/feat.md).\n',
+  'openspec/changes/feat/readiness.md': '# Readiness\n\n- Status: APPROVED\n\nReviewed ADR [feat].\n',
+};
+test('release-note AC-5 digest: the plan digest and the readiness hash of a numbered change equal those before the numbering', () => {
+  const root = noteRepo({ extra: OWN_PLAN });
+  const dir = join(root, 'openspec', 'changes', 'feat');
+  const before = { plan: D.planDigest(dir), readiness: D.approvalState(dir).readiness, at: D.planDigestAt(root, dir, 'HEAD') };
+  const r = assignIn(root);
+  assert.equal(r.code, 0, r.text);
+  assert.match(readIn(root, 'openspec/changes/feat/design.md'), /ADR 0002/, 'the step numbered the plan');
+  assert.deepEqual({ plan: D.planDigest(dir), readiness: D.approvalState(dir).readiness, at: D.planDigestAt(root, dir, 'HEAD') }, before);
+});
+
+test('release-note AC-5 digest: a sentence edited beside the numbers changes the digest and the readiness hash (guard of today, passes on the base)', () => {
+  const root = noteRepo({ extra: OWN_PLAN });
+  const dir = join(root, 'openspec', 'changes', 'feat');
+  const before = { plan: D.planDigest(dir), readiness: D.approvalState(dir).readiness };
+  assert.equal(assignIn(root).code, 0);
+  put(root, { 'openspec/changes/feat/design.md': 'The rule is ADR 0002 (docs/adr/0002-feat.md), reworded.\n' });
+  assert.notEqual(D.planDigest(dir), before.plan);
+  put(root, { 'openspec/changes/feat/readiness.md': '# Readiness\n\n- Status: APPROVED\n\nReviewed ADR 0002, reworded.\n' });
+  assert.notEqual(D.approvalState(dir).readiness, before.readiness);
+});
+
+// round-29 D-1, D-2. Invariant: a second run of the step gives the own folder's old number back and numbers it again; layers: the step's
+// give-back with a merge (step 2) and without one (the record of ADR 0035); suite: this file.
+for (const merging of [true, false]) {
+  test(`release-note AC-5 renumber: a second assign after the base took the number gives the own folder back and renumbers it, ${merging ? 'with a merge' : 'with no merge'}`, (t) => {
+    realGit(t);
+    const root = noteRepo({ extra: OWN_PLAN });
+    const dir = join(root, 'openspec', 'changes', 'feat');
+    const planned = D.planDigest(dir);
+    const first = assignIn(root);
+    assert.equal(first.code, 0, first.text);
+    assert.match(readIn(root, 'openspec/changes/feat/design.md'), /ADR 0002/);
+    baseReleases(root, { 'docs/adr/0002-other.md': '# ADR 0002: other\n' });
+    if (!merging) mergeByHand(root);
+    const oldHead = headOf(root);
+    const again = assignIn(root);
+    assert.equal(again.code, 0, again.text);
+    assert.equal(git(root, 'rev-list', '--parents', '-1', 'HEAD').split(' ').length - 1, merging ? 2 : 1, merging ? 'a merge commit' : 'a plain commit');
+    assert.notEqual(headOf(root), oldHead);
+    assert.equal(readIn(root, 'openspec/changes/feat/design.md'), 'The rule is ADR 0003 (docs/adr/0003-feat.md).\n');
+    assert.equal(readIn(root, 'openspec/changes/feat/readiness.md'), '# Readiness\n\n- Status: APPROVED\n\nReviewed ADR 0003.\n');
+    assert.equal(readIn(root, 'docs/x.md'), 'See ADR 0003 for the rule.\n');
+    assert.equal(D.planDigest(dir), planned, 'the plan digest is the approved one');
+  });
+}
+
+// round-29 D-2. Invariant: the scope the step greps and the scope the readers mask are one rule; layer: deliver-check.mjs's scope
+// (ownCitationPathspec, holdsCitations); suite: this file. Compare the test of CITATION_PATHSPEC above.
+test('release-note AC-5 citation scope: ownCitationPathspec(id) and holdsCitations(path, id) name the same files', () => {
+  const paths = [
+    'openspec/changes/feat/design.md', 'openspec/changes/feat/decisions.md', 'openspec/changes/feat/specs/a/spec.md', 'openspec/changes/feat/release.md',
+    'openspec/changes/feat/x.test.mjs', 'openspec/changes/feat/x-fixtures.mjs', 'openspec/changes/feat/test/a.md', 'openspec/changes/feat/tests/b.md',
+    'openspec/changes/feat2/design.md', 'openspec/changes/other/design.md', 'openspec/changes/archive/2026-01-01-feat/design.md', 'openspec/config.yaml', 'docs/x.md',
+  ];
+  const root = tmpFolder('devkit-release-note-own-scope-');
+  git(root, 'init', '-q', '-b', 'main');
+  put(root, Object.fromEntries(paths.map((p) => [p, 'ADR [x]\n'])));
+  commitAll(root, 'every kind of file');
+  const grepped = git(root, 'grep', '-I', '-l', '-F', '-e', 'ADR [x]', '--', ...D.ownCitationPathspec('feat')).split('\n').filter(Boolean).sort();
+  const expected = ['openspec/changes/feat/decisions.md', 'openspec/changes/feat/design.md', 'openspec/changes/feat/specs/a/spec.md'];
+  assert.deepEqual(grepped, expected);
+  assert.deepEqual(paths.filter((p) => D.holdsCitations(p, 'feat') && p.startsWith('openspec/changes/')).sort(), expected);
+  assert.equal(D.holdsCitations('openspec/changes/feat/design.md'), false, 'the one-argument scope still leaves openspec/changes/ out');
 });
 
 test('release-note AC-5 rewrite: a binary file that holds the citation bytes is skipped', () => {
