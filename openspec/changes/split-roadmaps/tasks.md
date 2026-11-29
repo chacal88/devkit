@@ -130,7 +130,7 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
   Check: `node scripts/test-suite.mjs --concurrency=2 plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/change-loop-post-merge.test.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/change-loop-declared.test.mjs`
   exits 0 with 0 failing tests; `git diff origin/main HEAD --stat -- plugins scripts` lists only the
   files `multi-roadmaps` brought and nothing of this change (AC-6).
-- [ ] 2.4 Gate: the command of 2.3, `node scripts/test-suite.mjs --own-files --concurrency=2`,
+- [x] 2.4 Gate: the command of 2.3, `node scripts/test-suite.mjs --own-files --concurrency=2`,
   `python3 scripts/check.py`, the placement check, the listRoadmaps check and
   `openspec validate split-roadmaps --type change --strict` exit 0 (AC-1 to AC-6). Before
   `multi-roadmaps` is on `main` the own files include its code, so `--own-files` selects its tests too;
