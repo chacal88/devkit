@@ -1350,7 +1350,7 @@ the class rule above) or **K** (kept, read and found to hold).
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-5 tick-recorded: clears the delegated hold of a change; a tick with a delegated hold and no live claim gives the record-delegated action` | D-28 | K: the printed action has no `handedAt` (it lives in the hold's `params`), and `tick-recorded` deletes the hold, so `T2` still claims `a` |
 | `roadmap-loop-conductor.test.mjs` | `conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more` | D-28 | new: red (the skill's item has no such sentence). The `plugins/openspec/skills/devkit/SKILL.md` key does not list this slow file, so the sentence lands in the commit that edits `roadmap-loop.mjs` (task 7.4), whose key selects it |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-19 helper-next: a change its worktree archived on chore/archive-<id> after its merge, with the main checkout behind origin, is not opened again, and one whose folder is only on the fetched origin is not opened either` | D-29 | new: red (`helper-next` gives `start` today, as `proof/run-4.md` saw) |
-| `roadmap-loop.test.mjs` | `fresh-base-check 20: helper-next fetches the base once per call before it judges its change, and a fetch that fails judges from the local copy` | D-29 | new: red (`helper-next` fetches nothing today); the `gitShim` of `fresh-base-check 12` counts the fetches |
+| `roadmap-loop.test.mjs` | `fresh-base-check 21: helper-next fetches the base once per call before it judges its change, and a fetch that fails judges from the local copy` | D-29 | new: red (`helper-next` fetches nothing today); the `gitShim` of `fresh-base-check 12` counts the fetches |
 | `change-loop-release-note.test.mjs` | `fresh-base-check 11: the docs and the skills state the rule of the fetch` | D-29 | K: its sentence already names `helper-next`; the code now does what it says |
 | `tick-gate.test.mjs` | `tick-gate AC-3 hook (<form>): an unset setting is left out of the tick call` | D-30 | E: renamed `tick-gate AC-3 hook (<form>): an unset setting is left out of the tick call, and the note's second line names each default the tick then uses and where to set it`; red first: it asserts the line with all three left out and with only the language left out, and the defaults equal to `normalizeLang(undefined)` and `DEFAULT_LIMIT`. Invariant: the call carries only the settings the hook got; layer: `noteOf`; suite: the hook's tests |
 | `tick-gate.test.mjs` | `tick-gate AC-3 hook (<form>): an item ready, a run done and a run stopping with no live claim let the firing through with the tick's note` | D-30 | K: all three settings are set there, so the note has no second line and still ends `never ask anything.` |
@@ -1749,7 +1749,8 @@ line starts with the tag too. The prompt hook works because `rootOfPrompt`
   planner, not a rule it changes.
 - **The record.** `ADR 0040` names the header in its context (the bullet on probe 2's envelope) and in
   decision 2 (the locks detect a tick's session by "the scheduler's header, a `<scheduled-task ...>`
-  tag and ... the line"). Those words are the adr-author's to revise (task 7.1): the decision itself,
+  tag and ... the line"). The adr-author revised those words at `dd27f311` (task 7.1 has the
+  adr-reviewer pass that revision): the decision itself,
   the first message read for the tag and the root, holds.
 
 ### D-27 An item whose id `open` refuses is blocked, its claim released (defect 2, D-7, D-22)
@@ -1827,8 +1828,12 @@ The other design weighed, rule 2 moved after rule 4 (claim first, sweep only whe
 claimable), is rejected: it starves the delegated gate itself behind the whole queue, and it moves
 the sweep after the claim, against `ADR 0040` decision 3 ("Before the claim, a tick that is not empty
 sweeps the queue"). The kept design hands the sweep first on its first look and after every claim;
-the adr-author's revision (task 7.1) adds that a sweep action not carried out waits for the next
-claim.
+the adr-author's revision at `dd27f311` (reviewed by task 7.1) adds that a sweep action not carried
+out waits for the next claim.
+- **A refused delegation leaves the owner no line**: the tick's session has no way to turn a
+  `delegated` hold into an owner line (`owner-wait` is the grill's exit only), so none is written, the
+  hold shows on `/devkit status`, and the owner corrects the standing answer; no behaviour changes, so
+  no test row.
 
 ### D-29 `helper-next` judges its change from a freshly fetched base (defect 4, roadmap-coordination)
 
@@ -2089,7 +2094,7 @@ again on the rewritten recipe.
   `plugins/openspec/hooks/roadmap-loop-fixtures.mjs` (`firingOf`),
   `plugins/openspec/skills/devkit/SKILL.md` (the `record-delegated` and `precheck` items of "A
   tick"), `docs/openspec-flow.md` ("The conductor"), `docs/adr/0040-helper-conductor.md` (the
-  adr-author's revision), the tests of D-15's phase 7 rows, and under this change's folder
+  adr-author's revision, made at `dd27f311`; edited again only if task 7.1's review asks), the tests of D-15's phase 7 rows, and under this change's folder
   `proof/real-run-recipe.md` and `proof/decision.md`. No file is created or deleted.
 - Delete: `plugins/openspec/skills/devkit-session/SKILL.md`.
 
@@ -2245,8 +2250,8 @@ which sends D-11's hand-off rule back to the planner).
 - ADR 0034 and ADR 0035 (`release.md`, the merge numbering); ADR 0036 (the gates).
 - Round 2 of the real run, `origin/helper-conductor-mac-proof-2`, merged into the branch at
   `cb274771`: the findings of D-26 to D-31.
-- The adr-author's revision of `ADR 0040` for D-26 and D-28 (task 7.1), before the plan's
-  re-approval is recorded.
+- The adr-author's revision of `ADR 0040` for D-26 and D-28, made at `dd27f311`; task 7.1 has the
+  adr-reviewer pass it before the plan's re-approval is recorded.
 
 ## Open Questions
 

@@ -255,10 +255,10 @@ SHALL be recorded and make the item ready.
 
 ### Requirement: A delegated gate is recorded with the quoted standing answer
 A gate the standing answers delegate by name SHALL be recorded by a tick's session in its sweep,
-never in the drive that reached the gate and never by a stage agent, with the quoted standing answer
-and its line as its words and who decides. A gate not delegated SHALL never be recorded by the
-conductor. A sweep's gate that a tick's session did not record SHALL NOT be handed again before the
-run claims an item, and the items ready meanwhile SHALL be claimed as if it were not there.
+never by the drive that reached it or a stage agent, quoting the standing answer and its line and
+naming who decides; a gate not delegated SHALL never be recorded by the conductor. A gate the
+session did not record SHALL NOT be handed again while another item can be claimed, SHALL be handed
+again by a tick that finds nothing else to claim, and its item SHALL never be claimed.
 
 #### Scenario: A delegated plan approval
 - **WHEN** the standing answers delegate the plan approval to the coordinator on line 12 and `a`'s plan is ready
@@ -267,6 +267,14 @@ run claims an item, and the items ready meanwhile SHALL be claimed as if it were
 #### Scenario: A delegated gate the session does not record
 - **WHEN** a tick hands `b`'s delegated plan approval, its session does not record it, and `c` is ready
 - **THEN** the next tick claims `c` and hands no gate, and a tick after that claim hands `b`'s gate again
+
+#### Scenario: A delegated gate with nothing else to claim
+- **WHEN** a tick hands `b`'s delegated plan approval, its session does not record it, and no other item can be claimed
+- **THEN** the next tick hands `b`'s gate again and claims nothing
+
+#### Scenario: A delegated item is never claimed
+- **WHEN** `b`'s plan approval is delegated and handed already, and a tick looks for an item to claim
+- **THEN** that tick does not claim `b`, whether or not another item is claimed
 
 #### Scenario: A retro not delegated
 - **WHEN** the standing answers delegate only the plan approval and `a`'s retro waits for answers

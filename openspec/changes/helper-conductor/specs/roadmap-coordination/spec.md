@@ -427,6 +427,14 @@ never fetch.
 - **WHEN** `a`'s pull request merged, its worktree on `chore/archive-a` moved its folder under the archive with nothing committed, the main checkout is behind `origin`, and the tick's session calls `helper-next --change a`
 - **THEN** the base is fetched once, `a` is not opened again, and the action is the change loop's for `a`'s archive
 
+#### Scenario: A change whose folder is only on the fetched base
+- **WHEN** no checkout of the clone holds `a`'s folder, the fetched `origin/<base>` holds it, and the tick's session calls `helper-next --change a`
+- **THEN** the base is fetched once, `a` is not opened again, and the action is the change loop's for `a`
+
+#### Scenario: `helper-next` cannot fetch the base
+- **WHEN** the tick's session calls `helper-next --change a` and the base cannot be fetched
+- **THEN** whether `a` is open or done is judged from the local copy, and the action carries the failed fetch as `next`'s does
+
 #### Scenario: The remote cannot be reached during a run
 - **WHEN** `next` runs and the base cannot be fetched
 - **THEN** the decision is made from the local copy, and each change in delivery records the failed fetch

@@ -716,14 +716,17 @@ is seen passing instead), then make them pass; each edited test's commit names i
 layer and its suite. No test file is added or moved, so `scripts/test-map.json` is not edited (D-15).
 Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
 
-- [ ] 7.1 The record (D-26, D-28): hand `ADR 0040` to the adr-author with D-26 and D-28: its context
-  bullet on probe 2's envelope gains the real firing's form (the tag first, no header), decision 2's
-  detection reads "a `<scheduled-task name="devkit-roadmap-tick-...">` tag, with or without the
-  scheduler's header before it, and inside it the line `devkit-roadmap-tick: <root>`", and decision
-  3's sweep gains that a sweep action the tick's session did not carry out waits for the run's next
-  claim. The decisions themselves stay. Files: `docs/adr/0040-helper-conductor.md`. Check: the
-  adr-reviewer agent passes the record, and `python3 scripts/check.py` exits 0.
-- [ ] 7.2 A real firing's first message (D-26): the five D-26 rows first (four new tests in
+- [ ] 7.1 The record (D-26, D-28): the adr-author already revised `ADR 0040` at `dd27f311` (its context
+  bullet on probe 2's envelope names the real firing's form, the tag first with no header; decision
+  2's detection reads the `<scheduled-task name="devkit-roadmap-tick-...">` tag with or without the
+  scheduler's header and the line `devkit-roadmap-tick: <root>` inside it; decision 3's sweep says a
+  sweep action the tick's session did not carry out waits for the run's next claim). This task is the
+  adr-reviewer agent's pass on the record as revised there; the adr-author is handed it again only
+  for a finding of that review. The decisions themselves stay. Files:
+  `docs/adr/0040-helper-conductor.md` (only on a finding). Check: the adr-reviewer agent passes the
+  record, and `python3 scripts/check.py` exits 0 (green since this plan revision put round 2's
+  Portuguese quotes in backticks).
+- [ ] 7.2 A real firing's first message (D-26): the six D-26 rows first (four new tests in
   `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`, the edited `conductor locks envelope
   run: no run without the line …`, the `real firing` form of the loop in
   `plugins/openspec/hooks/tick-gate.test.mjs` with its `FIRING` constant), with `firingOf` in
@@ -748,7 +751,7 @@ Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
   `plugins/openspec/skills/devkit/SKILL.md`. Check: `node scripts/test-suite.mjs --test-name-pattern="^(conductor (AC-8|AC-5|skill tick)|tick-gate AC-3 rule 5 delegated)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/tick-gate.test.mjs`
   passes.
 - [ ] 7.5 `helper-next` from a freshly fetched base (D-29): the D-29 rows first (the new `conductor
-  AC-19 helper-next: a change its worktree archived …` and `fresh-base-check 20` in
+  AC-19 helper-next: a change its worktree archived …` and `fresh-base-check 21` in
   `plugins/openspec/hooks/roadmap-loop.test.mjs`; `fresh-base-check 11` read and kept); then the
   fetch, the record passed to `nextAction` and the open or done judgement in `helperNext`
   (`plugins/openspec/hooks/roadmap-loop.mjs`, `refreshBase` and `knownChange` imported from
@@ -764,11 +767,10 @@ Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
   section "Payload form (task 6.1, round 2)" saying the envelope was seen on all 28 firings, the bare
   form never, and that both forms stay as D-4 decides (no regex commit; this is 6.1's regex part);
   bring `proof/real-run-recipe.md` (rewritten for round 3 in this revision, D-31) to the pack
-  versions of the branch as built after 7.6; and put the Portuguese quotes round 2 copied into
-  `proof/run-1.md` (line 94) and `proof/run-real-2/item-c-request-1-decision.md` (lines 6, 10, 13,
-  14) in backticks, their words unchanged, since `scripts/check.py` reads a backticked string as a
-  quotation (it refuses those five lines at `cb274771`). Files: `proof/decision.md`,
-  `proof/real-run-recipe.md`, `proof/run-1.md`, `proof/run-real-2/item-c-request-1-decision.md`.
+  versions of the branch as built after 7.6. (Round 2's Portuguese quotes in `proof/run-1.md` and
+  `proof/run-real-2/item-c-request-1-decision.md` were put in single-line backtick spans by the plan
+  revision that answered readiness round 18.) Files: `proof/decision.md`,
+  `proof/real-run-recipe.md`.
   Check: `grep -n "Payload form (task 6.1, round 2)" openspec/changes/helper-conductor/proof/decision.md`
   prints one line, and `python3 scripts/check.py` exits 0.
 - [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.6's last commit, alone on the

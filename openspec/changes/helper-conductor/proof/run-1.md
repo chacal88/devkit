@@ -91,8 +91,8 @@ with or without the header line in `tickRootOf` (and add a process case with the
 
 ## Defect 2 (real, small): a roadmap id the loop accepts but `open` refuses
 
-`a`, `b`, `c` as roadmap ids: the first claim on `a` ended `declared blocked cannot-open` ("a não serve como nome de change: use letras
-minúsculas, números e hífens", reply key `name-invalid`), and the claim stayed live, blocking every later firing with `helpers-full`
+`a`, `b`, `c` as roadmap ids: the first claim on `a` ended `declared blocked cannot-open` ("`a não serve como nome de change: use letras`
+`minúsculas, números e hífens`", reply key `name-invalid`), and the claim stayed live, blocking every later firing with `helpers-full`
 (the three AC-3 blocks above). The recipe's ids are therefore invalid; the scratch roadmap was renamed `item-a`, `item-b`, `item-c`.
 `isChangeId` (`guard.mjs`) accepts one letter, the OpenSpec name check does not. The run's `helper-release --change a` cleared the claim.
 
