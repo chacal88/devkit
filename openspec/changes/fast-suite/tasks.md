@@ -244,7 +244,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   file is that path, on the head, and commit `openspec/changes/fast-suite/proof/before-selection.txt`
   with the selected files (or the whole-suite reason) and their count out of the suite's files.
   Check: ten sections, each with a count or a reason (AC-8).
-- [ ] 3.3 Conductor: the classes (D-8). Run the coverage method of D-8 for the six scripts and
+- [x] 3.3 Conductor: the classes (D-8). Run the coverage method of D-8 for the six scripts and
   commit `openspec/changes/fast-suite/proof/hub-coverage.txt` (with the script verbatim) and
   `openspec/changes/fast-suite/proof/hub-classes.txt` (one row per test and script: class, how
   decided, beyond-load count, link). Check: every test of the six hub sections of
