@@ -1,4 +1,4 @@
-<!-- devkit-stage review result=failed attempt=1 commit=984a459c6853957057b8849208e6f7b68d41fa49 -->
+<!-- devkit-stage review result=passed attempt=2 commit=6b995cb354e0d1231bd9571e904520cf1460f6bd -->
 # Review: round-29-link-and-criteria-fixes, round 1
 
 Path: agents · range `origin/main...HEAD` · structural: PASS
@@ -21,3 +21,26 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: round-29-link-and-criteria-fixes, round 2
+
+Path: agents · range `984a459c6853957057b8849208e6f7b68d41fa49..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 6b995cb |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 6b995cb |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Both reviewers ran no test in this round because /var/tmp/devkit-suite/whole-suite.lock was held by another session's whole suite; they read the diff and proof/review-1-fix.txt, and the gate at 0a879789 is proof/gate-5.9-review-1.txt.
+
+## Next
+Ready to ship.

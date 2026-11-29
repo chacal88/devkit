@@ -1,13 +1,15 @@
 Verdict: approved
-Commit: 984a459c6853957057b8849208e6f7b68d41fa49
+Commit: 6b995cb354e0d1231bd9571e904520cf1460f6bd
 
-## Quality review — round-29-link-and-criteria-fixes (round 1)
+## Quality review — round-29-link-and-criteria-fixes (round 2)
 
 ### Findings
-- [praise] plugins/openspec/hooks/deliver-check.mjs:785 — criteriaIds fails closed (no ids gives a blocked item 4) and, run over all 156 proposals and requirements in the repo, yields the same id set as the old regex except the intended fast-suite AC-10 quote case.
-- [praise] plugins/openspec/hooks/archive-links.mjs:55 — Rewrite reads links as check_links does, blanks fences and spans offset-preserving, only touches links that left the folder and existed before the move; idempotent, exit 2 on zero or many folders; 13 tests pass.
-- [nit] plugins/openspec/hooks/roadmap-loop.mjs:909 — The board now calls nextAction once per open change held by another roadmap on every status; cost grows with the number of open changes, though only on the board path.
-- [nit] plugins/openspec/hooks/deliver-check.mjs:787 — criteriaIds reads only column-0 list items with a bold or plain id; a criterion written as a table row, a numbered item or an indented item is silently not counted when other items are, so a partially listed section passes with fewer criteria. Consider noting the accepted shapes in the grill skill.
+- [praise] plugins/openspec/hooks/deliver-check.mjs:785 — criteriaIds fails closed and yields the same id set as the old regex except the intended AC-10 quote case.
+- [praise] plugins/openspec/hooks/archive-links.mjs:55 — Rewrite is offset-preserving, idempotent, touches only links that left the folder; exit 2 on zero or many folders.
+- [nit] plugins/openspec/hooks/roadmap-loop.mjs:909 — The board calls nextAction once per open change held by another roadmap on every status; cost grows with open changes.
+- [nit] plugins/openspec/hooks/deliver-check.mjs:787 — criteriaIds reads only column-0 list items; table rows, numbered or indented criteria are silently not counted.
+- [praise] plugins/openspec/hooks/roadmap-named.test.mjs:1325 — Six new tests pin the run-file seam (own run vs default run, previous-script and unreadable-action skips) with a recorded RED run (5 of 9 fail on the base) and GREEN 293/293.
+- [nit] plugins/openspec/hooks/roadmap-named.test.mjs:1373 — The unreadable-action test relies on chmod 000, which a root runner ignores, so it would fail there; guard with a uid check or skip.
 
 ### Summary
-- 2 findings (0 blocking, 0 important, 2 nit) + 2 praise; open: F3, F4; fixed: none; refuted: none
+- 3 findings (0 blocking, 0 important, 3 nit) + 3 praise; open: F3, F4, F6; fixed: none; refuted: none
