@@ -1,12 +1,12 @@
-# ADR [compozy-driver-gaps]: The CompozyOS driver carries the delivery train, the stage model with its one retry up, and the grill's triage
+# ADR 0043: The CompozyOS driver carries the delivery train, the stage model with its one retry up, and the grill's triage
 
 - Status: accepted
 - Accepted by: the owner, on 2026-11-28, in the approval of the plan of change compozy-driver-gaps (openspec/changes/compozy-driver-gaps/approval.md)
 - Date: 2026-11-28
 - Change: compozy-driver-gaps
-- Number: none; this record follows the release-note rule (ADR 0034
-  (0034-release-at-merge.md), decision 3), so the delivery of its change gives it the next free number
-  on the base and rewrites its citations outside `openspec/changes/`
+- Number: 0043, given by hand before the train: the train's join would renumber an unnumbered record
+  and rewrite its citations, which `devkit-reviews` refuses on a train commit (ADR 0034
+  (0034-release-at-merge.md), decision 3, ADR 0040)
 - Relies on: ADR 0022 (0022-reviewed-changes-leave-on-a-delivery-train.md), decision 4, a train
   departs on request, one at a time, with no timer and no cron; ADR 0023
   (0023-the-model-is-chosen-by-stage.md), decisions 1 and 3, the stage-to-model table and the model

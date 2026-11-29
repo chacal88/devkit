@@ -12,7 +12,7 @@ and makes no design choice. `plugins/openspec/hooks/roadmap-loop.mjs` and
 
 The release follows the note rule (ADR 0034): `release.md` names the packs, and no task bumps a
 version, edits a `CHANGELOG.md` line or a CI pin line, or numbers an ADR; the record is cited
-`ADR [compozy-driver-gaps]`. The change adds the new `.compozy/loops/devkit-train/loop.yaml` and
+`ADR 0043`. The change adds the new `.compozy/loops/devkit-train/loop.yaml` and
 touches `.compozy/loops/devkit-change/loop.yaml` and `plugins/compozy/README.md`, so
 `scripts/test-map.json` gains an entry for each, mapped to the tests that cover it, in the same
 commit as the files (`CLAUDE.md`, working rules).
@@ -162,12 +162,12 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
 ## 4. The records and the config
 
 - [x] 4.1 The ADR list and the headers (D-12). Append the entry of D-12 to the `ADRs:` line of
-  `openspec/config.yaml` after the `ADR 0036 …` entry; add the `Amended by ADR [compozy-driver-gaps]`
+  `openspec/config.yaml` after the `ADR 0036 …` entry; add the `Amended by ADR 0043`
   line to the headers of `docs/adr/0023-the-model-is-chosen-by-stage.md` (after its 0033 line) and
   `docs/adr/0024-compozy-runs-the-short-loop.md`. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(release-note AC-14 texts|setup AC-2 records)"` passes,
   and `git grep -n -F "compozy-driver-gaps" -- docs/adr openspec/config.yaml` shows the record's own
-  file, the two `Amended by` lines and the config entry, each in the form `ADR [compozy-driver-gaps]`.
+  file, the two `Amended by` lines and the config entry, each in the form `ADR 0043`.
 - [x] 4.2 Conductor: at the plan approval, ask the owner whether `CLAUDE.md:62-63` ("the three loops
   (`devkit-change`, `devkit-review`, `devkit-roadmap`)") may name the four loops. With the owner's own
   typed yes, edit those two lines only; without it, leave `CLAUDE.md` as it is and record in
@@ -204,7 +204,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
 
 ## Workflow follow-up
 
-- The review round (`review-change`) after the evidence; the delivery numbers ADR [compozy-driver-gaps]
+- The review round (`review-change`) after the evidence; the delivery numbers ADR 0043
   and writes the versions from `release.md` at the merge.
 - If `helper-conductor` lands first, merge it, re-run `change-loop-compozy.test.mjs`,
   `change-loop.test.mjs` and `compozy-driver.test.mjs`, and edit `proposal.md` and `tasks.md` in the

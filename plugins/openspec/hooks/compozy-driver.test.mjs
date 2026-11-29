@@ -445,7 +445,7 @@ test('compozy-driver-gaps config: the ADRs line names the compozy-driver-gaps en
   const line = config.split('\n').find((l) => l.trimStart().startsWith('ADRs:'));
   assert.ok(line, 'config.yaml has an ADRs: line');
   const entries = line.split('; ');
-  const at = entries.findIndex((e) => e.startsWith('ADR [compozy-driver-gaps]'));
+  const at = entries.findIndex((e) => e.startsWith('ADR 0043'));
   assert.ok(at >= 0, 'the ADRs line has the compozy-driver-gaps entry');
   assert.match(entries[at], /amends 0023 and 0024/);
   assert.ok(at < entries.length - 1, 'a later entry (multi-roadmaps) still ends the line');

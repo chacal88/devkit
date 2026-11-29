@@ -3,7 +3,7 @@
 
 Change: `compozy-driver-gaps` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
 (sources: `requirements.md`, `decisions.md`, the proposed record
-[`docs/adr/compozy-driver-gaps.md`](../../../docs/adr/compozy-driver-gaps.md), `release.md`). Base:
+[`docs/adr/0043-compozy-driver-gaps.md`](../../../docs/adr/0043-compozy-driver-gaps.md), `release.md`). Base:
 `main` at `b8624bb9` (pull request #179); the branch was opened on it (`16c479d5`) and has merged
 nothing since.
 
@@ -22,7 +22,7 @@ reaches the owner because no loop dispatches the `requirements-triage` seat. The
   `helpers`, and a fifteenth kind, `boarded`: a boarded change ends its run saying it waits for the
   train, not as an owner question (`on-train` and `wait-train` stay the `github` kind). **BREAKING**
   for a project that edited its installed `devkit-change` loop: its `read` schema lacks the two
-  fields until the kit is installed again (ADR [compozy-driver-gaps], Consequences).
+  fields until the kit is installed again (ADR 0043, Consequences).
 - The run record (`<git common dir>/devkit-compozy/<id>.json`) records each stage seat's outcome; the
   view hands a stage whose seat failed on Haiku or Sonnet once more a model up, and ends the run
   blocked with `role-failed` after a second failure or a failure on Opus. A new record step,
@@ -109,7 +109,7 @@ reaches the owner because no loop dispatches the `requirements-triage` seat. The
 
 ## Decisions cited
 
-- ADR [compozy-driver-gaps] (`docs/adr/compozy-driver-gaps.md`, proposed, listed in `decisions.md`).
+- ADR 0043 (`docs/adr/0043-compozy-driver-gaps.md`, proposed, listed in `decisions.md`).
 - ADR 0022 decision 4 (a train departs on request, one at a time, no timer, no cron); ADR 0023
   decisions 1, 3 and 5; ADR 0024 decisions 1 to 6 and its three CompozyOS rules; ADR 0021 decision 3
   and ADR 0010 (the triage); ADR 0017 (one place derives a change's state); ADR 0034 (the release

@@ -2,7 +2,7 @@
 # Design
 
 Change: `compozy-driver-gaps` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
-(see `proposal.md`, `requirements.md`, ADR [compozy-driver-gaps]). Line numbers are those of
+(see `proposal.md`, `requirements.md`, ADR 0043). Line numbers are those of
 `main` at `b8624bb9`.
 
 ## Context
@@ -31,7 +31,7 @@ See `proposal.md` (Why). The facts the approach rests on, read at the base:
   `after_role` to `turn_end` (`plugins/compozy/kit/templates/loops/devkit-change/loop.yaml:158-164`),
   and the next view, read with the handed key as `--after`, is K2's `no-progress` blocked end
   (`:1259`). The requirements' assumption on the retry ("field `failed` written by the `failure`
-  path") says otherwise. The Context of ADR [compozy-driver-gaps] said so too after the first plan;
+  path") says otherwise. The Context of ADR 0043 said so too after the first plan;
   its author corrected it before the plan approval (readiness round 1, finding 1): at the base a
   seat's `Outcome: failure` is not written to the run record and ends with the `no-progress` blocked
   end, and this change adds the recording (D-7, D-8). Decision 5 of the record leaves the field shape
@@ -130,7 +130,7 @@ bullets, before the Outcome bullets:
 
 The twenty-one generated agents under `plugins/compozy/kit/templates/agents/` are generated again
 (`node plugins/compozy/kit/scripts/gen-agents.mjs`), and this repository's `.compozy/` is installed
-again (D-11). No `model:` key is written to any agent file (ADR [compozy-driver-gaps] decision 4).
+again (D-11). No `model:` key is written to any agent file (ADR 0043 decision 4).
 
 ### D-5 The grill view carries the helpers (AC-6)
 
@@ -299,10 +299,10 @@ reports as edited is not accepted blindly: its difference is read first (task 3.
   and stays. `CLAUDE.md:62-63` also says "the three loops"; the owner's own word is needed to edit
   `CLAUDE.md` (the retro of `review-owner-rounds`), so task 4.2 asks it at the plan approval.
 - `openspec/config.yaml` `ADRs:` gains, after the `ADR 0036 …` entry,
-  `; ADR [compozy-driver-gaps] the CompozyOS driver carries the delivery train, the stage model with its one retry up, and the grill's triage, amends 0023 and 0024`.
+  `; ADR 0043 the CompozyOS driver carries the delivery train, the stage model with its one retry up, and the grill's triage, amends 0023 and 0024`.
   The headers of `docs/adr/0023-the-model-is-chosen-by-stage.md` and
   `docs/adr/0024-compozy-runs-the-short-loop.md` gain
-  `- Amended by ADR [compozy-driver-gaps] (compozy-driver-gaps.md)`. The delivery numbers the record
+  `- Amended by ADR 0043 (0043-compozy-driver-gaps.md)`. The delivery numbers the record
   and rewrites these citations at the merge (ADR 0034 decision 3); no task numbers it.
 
 ### D-13 The real run on CompozyOS (AC-2 to AC-6, AC-8)
@@ -463,7 +463,7 @@ rule the real run finds, as P-10 was found, and a second real run).
 
 ## Dependencies
 
-- ADR [compozy-driver-gaps] (`decisions.md`), accepted by the loop's `accept-decisions` after the
+- ADR 0043 (`decisions.md`), accepted by the loop's `accept-decisions` after the
   owner's approval.
 - `train-loop.mjs` as it is at the base (the delivery train, ADR 0022; the change
   `train-empty-failure-text` gave the departure's JSON `reply` for an empty train).

@@ -26,5 +26,5 @@ packs:
   project reinstalls the kit with `/devkit setup`; an edited `devkit-change` loop keeps its old
   schema until the owner accepts the new one.
 - Repository: `.compozy/` installed again; `docs/compozy-kit.md` describes the four loops, the model
-  and the triage seat, and its "Not carried yet" section is gone; ADR [compozy-driver-gaps] amends
+  and the triage seat, and its "Not carried yet" section is gone; ADR 0043 amends
   ADR 0023 and ADR 0024.
