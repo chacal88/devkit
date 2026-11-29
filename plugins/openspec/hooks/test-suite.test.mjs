@@ -544,7 +544,7 @@ test('suite-speed AC-7 the docs and the agents context name the one command, and
 // figures. The figure is evidence (measure.md), never a constant here: the test recognises the form it is written in.
 // Layer: the documents. Suite: test-suite.test.mjs.
 // The old figures are joined from pieces, so this file does not hold them itself.
-const OLD_FIGURES = ['13 to 21 ' + 'minutes', 'about 13 ' + 'minutes'];
+const OLD_FIGURES = ['13 to 21 ' + 'minutes', 'about 13 ' + 'minutes', 'about 10 ' + 'minutes'];
 const MEASURED = /about \d+ minutes on an idle \d+-core machine/;
 const MEASURED_AT = /about \d+ minutes on an idle \d+-core machine; \d+:\d{2} observed on [0-9a-f]{7,40}\b/;
 

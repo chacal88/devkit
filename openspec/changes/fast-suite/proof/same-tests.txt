@@ -1,0 +1,31 @@
+fast-suite task 2.8: the same test names before and after (AC-2, AC-5; D-1 "Same test names")
+
+Names are the `ok` and `not ok` lines of the TAP output of the two whole runs (base e0d0fc00 at 4023 tests, head 28b29e85 at 4038),
+with their numbers and directives removed, sorted, compared as multisets (comm on sorted lists).
+
+Base only (names the head lacks), 1:
+own-files AC-1 rule: the base commits a merge brings in are exempt unless they touch an own file
+  -> D-9's "removed" column: the one test this change replaces by the pair of own-files rules below.
+
+Head only (names the base lacks), 16:
+fast-suite AC-1 the unit-tests stage and the test runner name the declared command, not the whole suite
+fast-suite AC-4 --concurrency fixes the pool and turns the wait off
+fast-suite AC-4 a loaded machine slows the pool and never stalls it
+fast-suite AC-4 mayStart holds a start only for the cap or for the load while a file runs
+fast-suite AC-4 the default pool is three quarters of the cores, at least one
+fast-suite AC-4 the pool waits for the load to fall and prints one hold line
+own-files AC-1 rule: the base commits a merge brings in are exempt when they touch no own file
+own-files-by-content AC-6 a base commit counts through the merge that brings it
+own-files-by-content AC-6 a hand-resolved merge on an own file is stale
+own-files-by-content AC-6 a merge that edits other lines of an own file leaves the records current
+own-files-by-content AC-6 a merge that re-brings the branch's text leaves the records current
+own-files-by-content AC-6 a moved, binary or deleted own file is stale
+own-files-by-content AC-6 base commits that change an own file and put it back leave the records current
+own-files-by-content AC-6 ci: the check gives the local verdict for the content rule, from both entries
+own-files-by-content AC-6 contentTouched counts an overlap and a deletion point
+own-files-by-content AC-6 stages: a merge that edits other lines of an own file keeps unit-tests, evidence and review passed
+  -> D-9's "added" column: the tests this change adds (T-1 to T-16 and their guards); none comes from a split.
+
+After removing the "removed" column from the base and the "added" column from the head the two sorted lists are equal:
+base only minus the removed column: 0 names; head only minus the added column: 0 names (the 16 above are exactly the added tests).
+No test is renamed or lost by a split: the nine split files' names are all in the head list (the diffs above hold no other name).

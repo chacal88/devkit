@@ -1,0 +1,92 @@
+fast-suite task 2.8: the whole run of the head (D-1, D-7), with every merge of main in
+
+Base: origin/main e0d0fc000571407fc5e6e8f692d21bc40a5d9340 (merged into the head at 28b29e85); the head is
+28b29e856789018ea84a487a809453a979d9a70f (phase 2 up to 2.7 plus the merge of the base; tasks 2.8 and the figures edit follow).
+Command, under the whole-suite lock (no other suite run on the machine):
+  env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --reporter=tap
+head before: 20:52  up 1 day, 23:21, 1 user, load averages: 4.01 8.39 9.82
+head exit 0
+after: 21:03  up 1 day, 23:33, 1 user, load averages: 5.69 9.39 10.06
+suite: 70 files, 4038 tests, 4035 pass, 0 fail, 703.7s, concurrency 10
+(the same command on the base copy, run earlier under the same lock at 20:07, load 3.4: suite: 46 files, 4023 tests, 4020 pass, 0 fail, 772.1s, concurrency 14)
+
+Per file (seconds, descending):
+pass 292.8s plugins/openspec/hooks/roadmap-loop.test.mjs
+pass 289.3s plugins/openspec/hooks/change-loop-compozy.test.mjs
+pass 264.3s plugins/openspec/hooks/delivery-train-after.test.mjs
+pass 237.7s plugins/openspec/hooks/change-loop-declared.test.mjs
+pass 222.8s plugins/openspec/hooks/roadmap-loop-followups.test.mjs
+pass 218.4s plugins/openspec/hooks/change-loop-remote-state.test.mjs
+pass 214.0s plugins/openspec/hooks/deliver-check-cli.test.mjs
+pass 199.2s plugins/openspec/hooks/change-loop-remote.test.mjs
+pass 195.0s plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs
+pass 179.8s plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs
+pass 168.7s plugins/openspec/hooks/release-merge.test.mjs
+pass 145.2s plugins/openspec/hooks/delivery-train-boarding.test.mjs
+pass 136.1s plugins/openspec/hooks/flow-check.test.mjs
+pass 135.9s plugins/openspec/hooks/release-note.test.mjs
+pass 132.6s plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
+pass 125.5s plugins/openspec/hooks/change-loop-release-note.test.mjs
+pass 125.0s plugins/openspec/hooks/project-loop-next.test.mjs
+pass 121.4s plugins/openspec/hooks/conduct-check-rows.test.mjs
+pass 118.5s plugins/openspec/hooks/deliver-check-update-step.test.mjs
+pass 116.3s plugins/openspec/hooks/deliver-check-items.test.mjs
+pass 109.6s plugins/openspec/hooks/project-loop-rounds.test.mjs
+pass 109.1s plugins/openspec/hooks/deliver-check-own-files.test.mjs
+pass 109.0s plugins/openspec/hooks/stage-models-roadmap.test.mjs
+pass 106.6s plugins/openspec/hooks/delivery-models-rows.test.mjs
+pass 105.5s plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+pass 105.2s plugins/openspec/hooks/change-loop-guard-modes.test.mjs
+pass 105.0s plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+pass 94.7s plugins/openspec/hooks/delivery-train-depart.test.mjs
+pass 93.5s plugins/openspec/hooks/delivery-models-archive.test.mjs
+pass 90.6s plugins/openspec/hooks/change-loop-next.test.mjs
+pass 88.5s plugins/openspec/hooks/project-loop-start.test.mjs
+pass 83.8s plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+pass 83.2s plugins/openspec/hooks/stage-models-retry.test.mjs
+pass 80.2s plugins/openspec/hooks/version-pin.test.mjs
+pass 77.7s plugins/openspec/hooks/deliver-check-records.test.mjs
+pass 75.7s plugins/openspec/hooks/conduct-check-sessions.test.mjs
+pass 72.2s plugins/openspec/hooks/change-loop-open.test.mjs
+pass 67.5s plugins/openspec/hooks/delivery-models-support.test.mjs
+pass 64.5s plugins/openspec/hooks/delivery-train-next.test.mjs
+pass 61.4s plugins/openspec/hooks/change-loop-post-merge.test.mjs
+pass 60.7s plugins/openspec/hooks/release-tags.test.mjs
+pass 56.2s plugins/openspec/hooks/stage-models-table.test.mjs
+pass 55.9s plugins/openspec/hooks/conduct-check-release.test.mjs
+pass 54.4s plugins/openspec/hooks/project-loop-documents.test.mjs
+pass 53.5s plugins/openspec/skills/devkit/scripts/github-setup.test.mjs
+pass 51.6s plugins/openspec/hooks/change-state-stages.test.mjs
+pass 51.1s plugins/openspec/hooks/change-state-listing.test.mjs
+pass 50.2s plugins/openspec/hooks/delivery-train-archives.test.mjs
+pass 41.0s plugins/openspec/hooks/guard.test.mjs
+pass 36.7s plugins/openspec/hooks/stage-models-spend.test.mjs
+pass 32.1s plugins/openspec/hooks/status-line.test.mjs
+pass 24.0s plugins/openspec/hooks/test-suite.test.mjs
+pass 14.3s plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs
+pass 14.3s plugins/openspec/hooks/merge-setup.test.mjs
+pass 6.1s plugins/compozy/kit/scripts/devkit-kit.test.mjs
+pass 4.7s plugins/core/skills/review-change/scripts/review-round.test.mjs
+pass 4.2s plugins/openspec/skills/devkit/scripts/setup-block.test.mjs
+pass 3.9s plugins/openspec/hooks/validate-type.test.mjs
+pass 3.3s plugins/openspec/hooks/compozy-driver.test.mjs
+pass 2.6s plugins/compozy/kit/scripts/gen-agents.test.mjs
+pass 2.2s plugins/compozy/kit/scripts/install-kit.test.mjs
+pass 1.9s plugins/openspec/skills/devkit/scripts/install-schemas.test.mjs
+pass 1.2s plugins/openspec/skills/devkit/scripts/gh-version.test.mjs
+pass 0.7s plugins/openspec/skills/devkit/scripts/project-settings.test.mjs
+pass 0.6s plugins/openspec/skills/devkit/scripts/ship-entry.test.mjs
+pass 0.5s plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs
+pass 0.3s plugins/openspec/hooks/test-tmp.test.mjs
+pass 0.2s plugins/compozy/kit/scripts/loop-templates.test.mjs
+pass 0.1s plugins/openspec/hooks/jira-task.test.mjs
+pass 0.1s plugins/compozy/kit/scripts/adoption.test.mjs
+
+Summed per-file seconds: 6050.6. Floor at the run's concurrency 10: 6050.6 / 10 = 605.1 s; at 14: 6050.6 / 14 = 432.2 s.
+The run took 703.7 s (11:44). The owner's 5 minutes is not reached with these levers (coordinator decision 7).
+Files and parts above 180.0 s in this run (9), with their seconds: see the lines above 180 in the list (roadmap-loop 292.8,
+change-loop-compozy 289.3, delivery-train-after 264.3, change-loop-declared 237.7, roadmap-loop-followups 222.8,
+change-loop-remote-state 218.4, deliver-check-cli 214.0, change-loop-remote 199.2, deliver-check-archive-review-fix 195.0
+(a part of the split deliver-check-archive: one section above 120 s that cannot be cut, D-6)). None of the nine files of AC-5
+stays whole above 180 s: each is now parts, and the largest part of them is deliver-check-archive-review-fix at 195.0 s.
+The 180 s per-file bound of AC-5 therefore holds for the nine files except that one part, which is reported as measured.

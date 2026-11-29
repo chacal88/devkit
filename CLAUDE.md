@@ -30,7 +30,7 @@ code closed until the plan is ready, reviewer agents, checkers and a side panel.
 | Catalog is up to date | `python3 scripts/gen-catalog.py --check` |
 | CompozyOS agents are up to date | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` |
 | Names, descriptions, links, language | `python3 scripts/check.py` |
-| The suite's test files, each in its own process, several at once (about 10 minutes on an idle 8-core machine; run it as a background command of the tool, never with a shell `&`) | `node scripts/test-suite.mjs` |
+| The suite's test files, each in its own process, several at once, no more than three quarters of the cores and holding new files while the machine's load is at or above its core count (about 12 minutes on an idle 14-core machine, as measured; the train and `main` run it, a change runs it only where `CONTRIBUTING.md` asks; run it as a background command of the tool, never with a shell `&`) | `node scripts/test-suite.mjs` |
 | The tests the change's own files map to (gates, proof, after a base merge; `scripts/test-map.json`; the `unit-tests` stage runs the declared `devkit.tests.unit`, none here) | `node scripts/test-suite.mjs --own-files` |
 | Validate the marketplace | `claude plugin validate .` |
 

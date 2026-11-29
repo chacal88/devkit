@@ -212,7 +212,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   commit `openspec/changes/fast-suite/proof/gate-pair.txt` (the probe section). Check: the file holds
   both runs' `selected`, `hold:` and `suite:` lines; when the `change-loop.mjs` run is above 120.0 s,
   the conductor reports the two times to the coordinator before phase 3 (AC-3).
-- [ ] 2.8 Conductor: the whole run and the figures (D-1, D-7, AC-2, AC-5, AC-7). Under one
+- [x] 2.8 Conductor: the whole run and the figures (D-1, D-7, AC-2, AC-5, AC-7). Under one
   whole-suite lock, run the base copy's names (D-1, "Same test names") and the head's whole suite,
   commit `openspec/changes/fast-suite/proof/head-whole.txt` (the command, both shas, `uptime` before
   and after, the per-file lines, the `suite:` line, the summed seconds and the floor at the run's
