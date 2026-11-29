@@ -7,7 +7,7 @@ Change: `git-seam-tests` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / 
 branch after task 4.5; before it `1ec70d1e` (train 30), merged after task 4.5 too; the earlier base `3fd7c900` (train 28, `fast-suite`'s head `8ee89e99` in it)
 was merged at `51ae6d1a` by task 1.1. "The record" is
 `docs/adr/0041-git-seam-tests.md`, cited `ADR 0041`, the adr-author's draft that
-`decisions.md` lists, numbered by hand before the train (0041, reserved by the coordinator; 0040 is the last on `main`), because the train's CI refuses a train commit that touches a change folder, so the join cannot rewrite the citations inside this one; this plan cites it and edits none of its decisions.
+`decisions.md` lists, numbered by hand before the train (0041, the number the coordinator assigned on 2026-11-29: git-seam-tests 0041, coordination-panels 0042, compozy-driver-gaps 0043, helper-conductor 0044; 0040 is the last on `main`; the record `docs/adr/0041-helper-conductor.md` on `origin/helper-conductor` is renumbered to 0044 by that change when it merges this branch, it lands last, and this change renumbers nothing of it), because the train's CI refuses a train commit that touches a change folder, so the join cannot rewrite the citations inside this one; this plan cites it and edits none of its decisions.
 
 **Re-checked after `fast-suite` (task 1.1).** Every path, line number and helper name below is the
 one the tree holds at `51ae6d1a`. The merge brought `fast-suite`: it split nine test files into
@@ -49,7 +49,7 @@ whose name it changed (R-train), and one `round-29 AC-4` test of `roadmap-named.
 new rule, R-unreadable; `roadmap-named.test.mjs` now holds 202 tests (`grep -cE '^\s*test\('`), 188
 of them at the top level. The D-7 counts were counted again on the merged tree. It brought ADR 0040
 (`docs/adr/0040-round-29-link-and-criteria-fixes.md`), on which no decision of this plan rests; the
-record of this change is numbered by hand before the train (0041, reserved by the coordinator; 0040 is the last on `main`), because the train's CI refuses a train commit that touches a change folder, so the join cannot rewrite the citations inside this one. Proofs already run
+record of this change is numbered by hand before the train (0041, the number the coordinator assigned on 2026-11-29: git-seam-tests 0041, coordination-panels 0042, compozy-driver-gaps 0043, helper-conductor 0044; 0040 is the last on `main`; the record `docs/adr/0041-helper-conductor.md` on `origin/helper-conductor` is renumbered to 0044 by that change when it merges this branch, it lands last, and this change renumbers nothing of it), because the train's CI refuses a train commit that touches a change folder, so the join cannot rewrite the citations inside this one. Proofs already run
 keep the base they name (`proof/hook-diff.txt`'s second record on `1ec70d1e` among them). The proofs
 still to run (tasks 4.6 and 4.7, and the evidence gate 4.9) take `e1a8a7b7` as the base: main's
 archive commit after `f334fca0`, which changes only files under `openspec/`, so its production
@@ -970,7 +970,7 @@ conversions carry the spread).
   the same arguments and options object (S-1, S-2); the whole suite under the switch (AC-10) and
   `proof/hook-diff.txt`.
 - The scan's rules flag a line that is no spawn, or miss one (MEDIUM × LOW): the non-literal table
-  with reasons, one test per rule (C-2 to C-11), and the first scan's output in `proof/seam-scan.txt`.
+  with reasons, one test per rule (C-2 to C-12), and the first scan's output in `proof/seam-scan.txt`.
 - A consumer reaches the fake (LOW × HIGH): the fake is in `scripts/`, which no pack ships; C-9 and H-1.
 - `merge-setup.mjs` and `project-settings.mjs` now load `guard.mjs` (LOW × LOW): `guard.mjs` does no
   work at import, and every caller of `merge-setup.mjs` already loads it through `deliver-check.mjs`.
