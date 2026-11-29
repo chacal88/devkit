@@ -2182,6 +2182,23 @@ test('conductor AC-22 live setting: liveSetting reads the key, an unclosed quote
   assert.deepEqual(GUARD.readLiveSetting(join(root, 'nowhere')), { command: null, problem: null });
 });
 
+// Invariant: every file this repository's own `delivery.live` command runs exists and is a test file of the suite's map (helper-conductor D-25, field fact 13): a base merge that splits a file must edit the command.
+// Layer: openspec/config.yaml `devkit.delivery.live`, read by guard.mjs#readLiveSetting. Suite: guard.
+test('conductor AC-22 live-check: every file of this repository\'s delivery.live command exists and is mapped in scripts/test-map.json', () => {
+  const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+  const { command, problem } = GUARD.readLiveSetting(repo);
+  assert.equal(problem, null);
+  assert.ok(command, 'this repository sets delivery.live');
+  const files = command.split(/\s+/).filter((word) => word.endsWith('.test.mjs'));
+  assert.ok(files.length > 0, 'the command names test files');
+  const map = JSON.parse(readFileSync(join(repo, 'scripts', 'test-map.json'), 'utf8'));
+  const mapped = new Set(map.slow);
+  const missing = files.filter((file) => !existsSync(join(repo, file)));
+  const unmapped = files.filter((file) => !mapped.has(file));
+  assert.deepEqual(missing, [], 'every file of delivery.live exists');
+  assert.deepEqual(unmapped, [], 'every file of delivery.live is in scripts/test-map.json');
+});
+
 test('conductor AC-22 conductedOf: some run file of the clone parses and holds an object task', () => {
   const root = gitRepo({ config: 'schema: devkit\n' });
   const dir = join(root, '.git', 'devkit');

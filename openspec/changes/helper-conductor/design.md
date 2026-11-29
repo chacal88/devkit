@@ -1590,10 +1590,16 @@ conducted run only.
   '(roadmap\.md|config\.yaml)'\)|REPO_ROOT, 'openspec', '(config\.yaml|roadmap\.md)'"` over the slow
   files of `scripts/test-map.json`; 13 tests): `live: "node scripts/test-suite.mjs
   plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/change-loop-declared.test.mjs
-  plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-loop.test.mjs
-  plugins/openspec/hooks/delivery-models.test.mjs plugins/openspec/hooks/project-loop.test.mjs
-  plugins/openspec/hooks/roadmap-loop-followups.test.mjs plugins/openspec/hooks/roadmap-loop-upfront.test.mjs"`
-  (the fast readers, `guard.test.mjs` and `test-suite.test.mjs`, already run in `check`). In a conducted
+  plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-loop-post-merge.test.mjs
+  plugins/openspec/hooks/delivery-models-archive.test.mjs plugins/openspec/hooks/project-loop-documents.test.mjs
+  plugins/openspec/hooks/roadmap-loop-followups.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs"`
+  (the fast readers, `guard.test.mjs` and `test-suite.test.mjs`, already run in `check`). At `89bb20fd`
+  the list named `change-loop.test.mjs`, `delivery-models.test.mjs`, `project-loop.test.mjs` and
+  `roadmap-loop-upfront.test.mjs`; the base split them, and after phase 5 the value names the parts the
+  same grep finds (`change-loop-post-merge`, `delivery-models-archive`, `project-loop-documents`,
+  `roadmap-loop-upfront-board`; the other parts read none of those documents). The test
+  `conductor AC-22 live-check: every file of this repository's delivery.live command exists and is
+  mapped in scripts/test-map.json` (`guard.test.mjs`) keeps the value in step with the files. In a conducted
   run, when `collectState` records `openspecOnly: true` and the next step is a merge step
   (`enable-auto-merge`, `merge`), `helper-next` hands it only when `liveChecked[id].head` is the pull
   request's head; otherwise, with `delivery.live` set, it gives the session step `live-check` (`detail.command`
