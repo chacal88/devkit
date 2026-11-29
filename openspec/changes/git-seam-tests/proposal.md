@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=1 commit=a1615ef6335b012ce12028842e5122ab8a8ae083 -->
+<!-- devkit-stage proposal result=passed attempt=2 commit=fc6f9ed5a0abf1df192f58d4413abf55c1f5bf39 -->
 # Proposal
 
 Change: `git-seam-tests` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
