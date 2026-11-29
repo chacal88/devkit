@@ -173,7 +173,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `readProject` and `changeOfBranch` in `project.ts`, and the new view's types in `types/index.d.ts` (the
   old ones marked as the old pane's). Done when the binary's `plugin test plugins/panel` passes and
   `python3 scripts/check.py` passes (`check_panel_parity` included).
-- [ ] 2.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
+- [x] 2.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
   exits 0; AC-2, AC-10, AC-15, AC-16 (model).
 
 ## 3. The roadmap panel and the band
