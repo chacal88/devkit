@@ -573,7 +573,7 @@ delivery numbers nothing for it. No new file names
   task 1.7 found), recorded in `proof/live-run-en.md` as 6.1 records, the commands run with `--lang en`;
   and the bundled binary's `plugin validate plugins/panel` report in `proof/validate.txt` if 5.2's is
   older than the last panel commit. Done when both files are current.
-- [ ] 6.3 Conductor: the simulated train join. In a detached worktree of origin/main, run this change's
+- [x] 6.3 Conductor: the simulated train join. In a detached worktree of origin/main, run this change's
   `node plugins/openspec/hooks/release-merge.mjs --merge <head> --json` with the change's head, then list the
   files where the joined tree differs from the head. Done when `proof/train-sim.txt` holds a run that exits 0
   and touches only release files, and shows that none of this change's tests pins a text the join rewrites
