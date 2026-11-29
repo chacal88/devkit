@@ -1,0 +1,5 @@
+selected the whole suite: no entry of scripts/test-map.json covers plugins/openspec/skills/devkit/templates/config.yaml
+suite: 50 files, 4433 tests, 4430 pass, 0 fail, 1915.6s, concurrency 2
+suite exit 0
+all checks passed
+check exit 0

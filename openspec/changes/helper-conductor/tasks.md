@@ -481,7 +481,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   names the stop-and-revise case; the scratch folder is removed after checking this session created
   it; `git status --short` in this worktree lists nothing of it. The measurement on a real scheduled
   firing (the observations this task held before the move) is task 6.1's.
-- [ ] 3.7 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-1,
+- [x] 3.7 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-1,
   AC-3, AC-6, AC-8, AC-14.
 
 ## 4. The tick's drive and the texts (phase 4)
