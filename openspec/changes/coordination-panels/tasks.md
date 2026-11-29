@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=9 commit=2b0382c0f166b8f025922c7c933fe715538655aa -->
+<!-- devkit-stage tasks result=passed attempt=10 commit=f4e817e70005a9778cfdf837c8953d311981f26f -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -275,10 +275,31 @@ record: `release.md` states the release and the delivery writes it at the merge.
   draws neither title nor strip; the count line reads `Falta 1.` with one line left, `Faltam <n>.`
   otherwise, and `1 left.` in English (the spec scenario "The count line with one left"); both languages.
   Then change `plugins/panel/hooks/roadmap-panel.ts`, `rows.tsx` (only if the wagon row needs it) and
-  `text.ts` (the new label in `PT_BR` and `EN`, and the singular). The phase 3 cases on the strip that
-  expected a wagon per round change with them, each named in the commit message with its invariant
-  (the strip's wagons), layer (the roadmap panel's builder) and suite (`plugin test plugins/panel`). Done
-  when the binary's `plugin test plugins/panel` passes.
+  `text.ts` (the new label in `PT_BR` and `EN`, and the singular). The red run also adds to
+  `model.test.tsx` `count(73, 74)` reading `Falta 1.` and `1 left.`. With the code change, the existing checks this changes, each named in the commit message with its invariant, its layer and
+  its suite (found by `git grep -n -e Faltam -e completas -e complete -e "left\." -e wagons -- plugins/panel/hooks/panel.test.tsx plugins/panel/hooks/screens.test.tsx plugins/panel/hooks/model.test.tsx` at `f4e817e7`):
+  (1) `panel.test.tsx:290` `COUNT_LINES`, read by the test at `:772` ("D-13 several boards"): its
+  `'0 de 1 changes arquivadas. Faltam 1.'` becomes `'0 de 1 changes arquivadas. Falta 1.'` (invariant: each
+  board draws its own count line; layer `register.tsx` through the mod harness); (2) `panel.test.tsx:778`,
+  same test: `'Rodadas 54 de 65 completas'` becomes `'Rodadas 54 de 58 completas'` (invariant: the Now box is
+  drawn above the first board's strip; same layer); (3) `panel.test.tsx:852`, test `:842` ("AC-3 AC-12 the
+  drawn roadmap panel"): the chip counts `[65, 1, 2, 2, 2, 1]` become `[4, 1, 2, 2, 2, 1]` (invariant: the
+  wagons are chips in a wrapping row, one row per board with an open round; same layer); (4)
+  `screens.test.tsx:106`, test `:101` ("D-7 #6 the Now box is drawn once"): `'Rodadas · 54 de 65 completas'`
+  becomes `'Rodadas · 54 de 58 completas'` (invariant: the Now box sits before the first board's rounds;
+  layer the roadmap panel's builder `roadmapRows`); (5) `screens.test.tsx:168-179`, test "D-7 #9 the rounds
+  strip", renamed for the open rounds: `toHaveLength(65)` becomes 4, the chips are
+  `['◐ 17i 1/2', '◐ 25d 4/6', '○ 20b 0/1', '○ 28j 0/1']` (its `✓ 1 1/1`, `chips[38]` `– 22 0/0` checks go:
+  no complete or empty round is a chip), and the titles become `Rodadas · 54 de 58 completas` and
+  `Rounds · 54 of 58 complete` (invariant: one chip per open round with its glyph and counts; layer
+  `roadmapRows`); (6) `screens.test.tsx:181-185`, test "D-7 #9 a board with no round draws the heading and
+  no chip row": it becomes "draws neither heading nor chip row", no `Rodadas · 0 de 0 completas` line
+  (invariant: a board with no round with lines draws no strip; layer `roadmapRows`). Unchanged and still
+  passing: `model.test.tsx:390-391` (`count(68, 86)`, `Faltam 18.` / `18 left.`), `screens.test.tsx:83-85`
+  (`Faltam 5.`, `Faltam 3.`, `5 left.`), `panel.test.tsx:722` and `:756` (`Faltam 5.`, `5 left.`); no test
+  checks an English count line of one left (`1 left.` reads as before). Every suite here is
+  `plugin test plugins/panel`.
+  Done when the binary's `plugin test plugins/panel` passes.
 - [ ] 5.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
   exits 0 (the evidence gate); AC-8, AC-9, AC-11, AC-14, AC-16 and every AC its earlier phases covered.
 

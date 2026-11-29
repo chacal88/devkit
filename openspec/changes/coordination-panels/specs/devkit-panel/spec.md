@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=9 commit=2b0382c0f166b8f025922c7c933fe715538655aa -->
+<!-- devkit-stage specs result=passed attempt=10 commit=f4e817e70005a9778cfdf837c8953d311981f26f -->
 # Spec Delta
 
 ## Purpose
@@ -62,6 +62,10 @@ progress, Ready to start, Waiting for another change, Stuck and a folded Archive
 #### Scenario: Only the open rounds are wagons
 - **WHEN** a board has 65 rounds, 54 of them with every line archived, 4 with lines not all archived and 7 with no line
 - **THEN** its strip's title reads "54 of 58 complete" and 4 wagons are drawn, one per round with lines not yet complete in file order, and the 7 rounds with no line are neither wagons nor counted
+
+#### Scenario: A board with no round
+- **WHEN** a roadmap file has no `## ` heading, so its board has no round
+- **THEN** the board draws neither the strip's title nor a wagon, and its count line and groups are still drawn
 
 #### Scenario: Only rounds with no line
 - **WHEN** every round of a board has no line

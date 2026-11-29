@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=9 commit=2b0382c0f166b8f025922c7c933fe715538655aa -->
+<!-- devkit-stage design result=passed attempt=10 commit=f4e817e70005a9778cfdf837c8953d311981f26f -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -571,7 +571,10 @@ the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--boar
   `20b`, `28j`, under the title `54 de 58 completas`, no wagon for a complete round, a round with no line
   neither a wagon nor counted in either number, a board whose every round with lines is complete drawing
   `Todas as rodadas completas.` / `Every round complete.` and no wagon, a board with no round and a board
-  whose rounds all have no line each drawing neither title nor strip), the count line's
+  whose rounds all have no line each drawing neither title nor strip; the six existing checks it changes,
+  `panel.test.tsx:290`, `:778`, `:852` and `screens.test.tsx:106`, `:168-179`, `:181-185`, are named with
+  their new values, invariants and layers in task 5.4, the table below gets no row for them since phase 3
+  wrote them), the count line's
   `Falta 1.` with one line left and `Faltam <n>.` otherwise, the Now box drawn once above the first board with every board's counts, the
   change panel's "› Roadmap" and the band's roadmap line with the sums on the merged tree's board fixture
   (each sum its own case), a change with no stage list, a not-applicable and a failed stage, the fold of the
