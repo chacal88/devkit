@@ -168,6 +168,6 @@ suite: 67 files, 4361 tests, 4361 pass, 0 fail, 730.6s, concurrency 10
 ## the other parts (same commit)
 python3 scripts/check.py: all checks passed
 python3 scripts/gen-catalog.py --check: exit 0
-node plugins/compozy/kit/scripts/gen-agents.mjs --check: exit 0
-claude plugin validate .: exit 0
+node plugins/compozy/kit/scripts/gen-agents.mjs --check: 21 CompozyOS agents are up to date
+claude plugin validate . (claude of the active Node, v24.21.0): Validation passed
 openspec validate git-seam-tests --type change --strict: valid
