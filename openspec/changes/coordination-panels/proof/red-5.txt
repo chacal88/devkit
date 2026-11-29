@@ -2441,3 +2441,34 @@ Ran 416 tests across 4 files.
   3 !== 0
     actual: 3,
     expected: 0,
+
+=== 5.7b red: env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="neither LoopUsageError" plugins/openspec/hooks/roadmap-board.test.mjs ===
+# A guard of the code as 5.7 left it: on the tree it passes (exit 3, the injected TypeError's message in "error").
+# To see it fail, the heldBy loop's catch in collectRoadmap was widened by hand, for this run only, from
+#   catch (e) { if (!(e instanceof LoopUsageError) && !(e instanceof FlowUsageError)) throw e; }
+# to a catch of every error; the test then fails as below (status answers exit 0, a1 a row of "Outside the roadmap").
+# The file was then restored byte for byte from a copy: git diff -- plugins/openspec/hooks/roadmap-loop.mjs is empty.
+# The fixture: a roundRepo whose default roadmap lists d1, not open, and whose named roadmap alpha lists a1, open in the main
+# checkout, so the heldBy loop is the only caller of nextAction; the injected openspec throws TypeError('injected openspec failure').
+On the tree:
+✔ AC-18 status stops with an error of nextAction that is neither LoopUsageError nor FlowUsageError in the heldBy loop (guard, passes on the tree) (707.003292ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+With the catch widened to every error:
+✖ AC-18 status stops with an error of nextAction that is neither LoopUsageError nor FlowUsageError in the heldBy loop (guard, passes on the tree) (889.086792ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: Roadmaps in this project
+    default   0 of 1 done
+    alpha     0 of 1 done
+
+  Roadmap: 0 open of 1 · 1 in the queue · 0 archived
+
+  In the queue
+    d1   ready to start
+  Outside the roadmap (the roadmap does not touch them)
+    a1   not on the roadmap: 
+
+  0 !== 3

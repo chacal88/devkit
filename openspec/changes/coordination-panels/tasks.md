@@ -439,7 +439,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `./flow-check.mjs`) beside `LoopUsageError`, and nothing else. No file is new, so `scripts/test-map.json`
   does not change. Done when `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs`
   passes and `node plugins/openspec/hooks/roadmap-loop.mjs status --lang pt-BR` exits 0 in this repository.
-- [ ] 5.7b The other side of 5.7's guard (D-15, the one-test-per-guard rule): an error that is neither
+- [x] 5.7b The other side of 5.7's guard (D-15, the one-test-per-guard rule): an error that is neither
   `LoopUsageError` nor `FlowUsageError` still stops `status`. In `plugins/openspec/hooks/roadmap-board.test.mjs`,
   on a `roundRepo` repository whose default roadmap has no open line and whose only unfinished change is
   listed by the named roadmap `alpha` (so the `heldBy` loop is the only caller of `nextAction`; `whereOf`

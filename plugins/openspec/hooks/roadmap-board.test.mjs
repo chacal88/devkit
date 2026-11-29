@@ -647,6 +647,21 @@ test('AC-18 status --board prints the same boards with and without a worktree ho
   assert.deepEqual(rest(now), rest(was));
 });
 
+// The other side of the catch (D-15, one test per guard): the `heldBy` loop survives only LoopUsageError and FlowUsageError, so any other
+// error of `nextAction` still stops `status`. The default roadmap has no open line (d1 is not open) and the only unfinished change, a1, is
+// listed by `alpha`, so that loop is the only caller of `nextAction`. A guard of the code as task 5.7 left it: it passes on the tree.
+test('AC-18 status stops with an error of nextAction that is neither LoopUsageError nor FlowUsageError in the heldBy loop (guard, passes on the tree)', () => {
+  const t = boardRepo('plain', { text: ROUND_ONE('[ ] d1'), named: { alpha: ROUND_ONE('[ ] a1') } });
+  put(t.main, { 'openspec/changes/a1/.openspec.yaml': 'schema: devkit\n' });
+  commitAll(t.main, 'open a1');
+  let calls = 0;
+  const openspec = () => { calls += 1; throw new TypeError('injected openspec failure'); };
+  const r = cmd(t.main, ['status', '--lang', 'en'], { openspec });
+  assert.ok(calls > 0, 'the injected openspec was never called');
+  assert.equal(r.code, 3, r.stdout + r.stderr);
+  assert.equal(JSON.parse(r.stdout).error, 'injected openspec failure', r.stdout);
+});
+
 const REPO = join(HERE, '..', '..', '..');
 const repoText = (...parts) => readFileSync(join(REPO, ...parts), 'utf8');
 
