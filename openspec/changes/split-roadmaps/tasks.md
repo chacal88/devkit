@@ -161,8 +161,8 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
   byte. Check: the placement check prints `placement: ok` and the listRoadmaps check exits 0, both with
   `BASE` unset after 3.1's fetch; the `moved` lines are the table of 2.1 less the lines ticked on
   `main` plus the lines opened there (AC-1 to AC-4).
-- [x] 3.3 Gate: the gate of 2.4 green after 3.1, and
-  `node plugins/openspec/hooks/roadmap-loop.mjs status --lang en` exits 0 and prints a `Roadmaps in
+- [x] 3.3 Gate: `node scripts/test-suite.mjs --own-files --concurrency=2 && node scripts/test-suite.mjs --concurrency=2 plugins/openspec/hooks/change-loop-declared.test.mjs && python3 scripts/check.py && openspec validate split-roadmaps --type change --strict && node plugins/openspec/hooks/roadmap-loop.mjs status --lang en`
+  (the gate of 2.4 green after 3.1, and the status command) exits 0 and prints a `Roadmaps in
   this project` table before the board, with one row `default` first and one row per named file by
   name, each `<done> of <total> done`, no `invalid` row (after the final merge the totals are 74, 1, 3, 2, 4 and
   2 for `default`, `compozy`, `coordinator`, `panels`, `suite` and `train`, and 0 done in each named file); the
