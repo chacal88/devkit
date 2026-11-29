@@ -52,8 +52,9 @@ I re-derived each claim of D-2 and D-21 against the code at HEAD:
     `null`.
 - **The texts.** `status-roadmap-row` reads `{where} · roadmap {name}` / `{where} · do roadmap {name}`
   (`change-loop.mjs:393`, `:709`). `outside.other` reads `not on the roadmap: {where}` /
-  `fora do roadmap: {where}` (`:392`, `:708`). The heading reads `Outside the roadmap (the roadmap does not
-  touch them)` / `Fora do roadmap (o roadmap não toca)` (`:367`, `:683`). All match D-21.
+  `fora do roadmap: {where}` (`:392`, `:708`). The heading reads
+  `Outside the roadmap (the roadmap does not touch them)` /
+  `Fora do roadmap (o roadmap não toca)` (`:367`, `:683`). All match D-21.
 - **`collectRoadmap`'s fields.** `heldBy`, `otherActions` and `otherRuns` are built only under
   `wheres === 'board'` (`roadmap-loop.mjs:1002-1015`). They are returned with `archivedOn` (`:1038-1039`).
 - **The defect.** `:1011` catches only `LoopUsageError`.

@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=18 commit=f1136d4a0124c073f26d55274b816ffa13bd214f -->
+<!-- devkit-stage specs result=passed attempt=19 commit=77404d2403024b92eded25f52c33ae4a0ff17250 -->
 # Spec Delta
 
 ## ADDED Requirements
@@ -59,7 +59,7 @@ JSON board of the roadmap that lists it.
 
 #### Scenario: A change another roadmap lists that cannot be read here
 - **WHEN** a change the named roadmap `alpha` lists is open in a worktree whose branch is not its id, and `status` and `status --board` run
-- **THEN** `status` exits 0 with every board, that change a row of "Outside the roadmap", and `status --board` prints the same boards as without that worktree
+- **THEN** `status` exits 0 with every board and that change a row of "Outside the roadmap"; `status --board` exits 0, its board of `alpha` shows the change under stuck with the reason that its folder is on a branch with another name, and every other board is as without that worktree
 
 #### Scenario: A waiting line in a run with a session per change
 - **WHEN** in a run with a session per change, line `b` names `after: a`, `a` is not archived, and the last decision left `b` for the owner's next message

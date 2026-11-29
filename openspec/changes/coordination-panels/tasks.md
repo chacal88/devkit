@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=18 commit=f1136d4a0124c073f26d55274b816ffa13bd214f -->
+<!-- devkit-stage tasks result=passed attempt=19 commit=77404d2403024b92eded25f52c33ae4a0ff17250 -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -42,7 +42,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
 | AC-15 | 1.5, 1.6, 2.2, 3.1, 3.2 |
 | AC-16 | 2.2, 3.1, 4.1, 4.3, 5.1, 5.5, 6.2 |
 | AC-17 | 1.7, 5.1, 5.2, 6.1, 6.2 |
-| AC-18 | 5.7, 5.8, 6.1 |
+| AC-18 | 5.7, 5.7b, 5.8, 6.1 |
 
 ## 1. The JSON board and a first live render of the new pane
 
@@ -430,12 +430,24 @@ record: `release.md` states the release and the delivery writes it at the merge.
   in a worktree whose branch is not the change's id; `RL.main(['status', ...])` exits 0 and prints every
   board with that change a row of "Outside the roadmap" (`not on the roadmap: <where>` /
   `fora do roadmap: <where>`) and in no JSON group of the default board (it exits 3 with
-  `no change named <id>, active or archived` before the catch); `status --board` prints the same boards with
-  and without that worktree (a guard, passing before and after). Then, in `collectRoadmap` of
+  `no change named <id>, active or archived` before the catch); `status --board` exits 0 and prints the same boards
+  before and after the fix (a guard, passing on both); with that worktree the listing roadmap's board has
+  the change under `groups.stuck` with the reason "its folder is on a branch with another name" (the
+  board's existing rule), and every other board, the `version`, `invalid` and the roadmap names are as
+  without the worktree. Then, in `collectRoadmap` of
   `plugins/openspec/hooks/roadmap-loop.mjs`, the `heldBy` loop catches `FlowUsageError` (imported from
   `./flow-check.mjs`) beside `LoopUsageError`, and nothing else. No file is new, so `scripts/test-map.json`
   does not change. Done when `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs`
   passes and `node plugins/openspec/hooks/roadmap-loop.mjs status --lang pt-BR` exits 0 in this repository.
+- [ ] 5.7b The other side of 5.7's guard (D-15, the one-test-per-guard rule): an error that is neither
+  `LoopUsageError` nor `FlowUsageError` still stops `status`. In `plugins/openspec/hooks/roadmap-board.test.mjs`,
+  on a `roundRepo` repository whose default roadmap has no open line and whose only unfinished change is
+  listed by the named roadmap `alpha` (so the `heldBy` loop is the only caller of `nextAction`; `whereOf`
+  turns its own failure into a `LoopUsageError` that `whereFor` catches), `RL.main(['status', ...])` with an
+  injected `openspec` whose call throws a `TypeError` does not answer exit 0: the `TypeError` reaches the
+  caller (a guard of the code as 5.7 left it, so it passes on the tree and its name says so). No file is
+  new, so `scripts/test-map.json` does not change. Done when
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs` passes with the case in it.
 - [ ] 5.8 Gate again after the merge and 5.6, 5.7: the 5.9 command below, run on the merged head (the
   evidence gate, since 5.6 and 5.7 came after 5.9's green run). Done when it exits 0; AC-4, AC-18.
 - [x] 5.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`

@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=18 commit=f1136d4a0124c073f26d55274b816ffa13bd214f -->
+<!-- devkit-stage design result=passed attempt=19 commit=77404d2403024b92eded25f52c33ae4a0ff17250 -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -665,7 +665,11 @@ does not read, a row of the "Outside the roadmap" block (`Fora do roadmap (o roa
 roadmap: <where>`, `<where>` being `whereOf`'s text in its own worktree (`whereFor` already turns a failure of
 it into an empty text), and no JSON group on this board. Only the two usage errors are caught, the ones that
 mean "this change cannot be read here"; any other error (a bug, a broken file system) still stops the
-command, as everywhere else in the loop. `status --board` does not run the loop (D-18) and is unchanged.
+command, as everywhere else in the loop. `status --board` does not run the loop (D-18) and is unchanged by
+the fix: it exits 0 before and after it. With such a worktree its board of the roadmap that lists the change
+shows it under `groups.stuck` with the reason "its folder is on a branch with another name" (the board's
+existing rule; on this repository `compozy-driver-gaps` and `helper-conductor`), and every other board is as
+without the worktree.
 
 ### D-15 Tests
 
@@ -873,10 +877,16 @@ T-21 "the config's ADRs line ends with the coordination-panels entry" holds: `op
 line ends with ADR 0040's entry and then this change's. Task 5.7's test (D-21, AC-18), in
 `roadmap-board.test.mjs` on a `roundRepo` repository with a worktree whose branch is not its change's id and
 that change listed by a named roadmap: `status` exits 0 with every board and that change's row under
-"Outside the roadmap" (it exits 3 with the usage error before the catch), and `status --board` prints the same
-boards with and without that worktree (a guard of `wheres: 'none'`, passing before and after); invariant:
+"Outside the roadmap" (it exits 3 with the usage error before the catch), and `status --board` exits 0 and prints
+the same boards before and after the fix (a guard of `wheres: 'none'`, passing on both), the listing
+roadmap's board showing the change under stuck with "its folder is on a branch with another name" and every
+other board, the `version`, `invalid` and the roadmap names as without the worktree; invariant:
 the text board survives a change it cannot read; layer `collectRoadmap` through `RL.main`; suite
-`roadmap-board`. No file is new, so `scripts/test-map.json` does not change.
+`roadmap-board`. The guard's other side, an error that is neither usage error still stopping the
+command, gets its own case under the one-test-per-guard rule, task 5.7b: an injected `openspec` that throws
+a `TypeError` on a repository where the `heldBy` loop is the only caller of `nextAction`, so the case proves
+the loop rethrows (a guard of the tree, passing on it). No file is new, so `scripts/test-map.json` does not
+change.
 
 **Map edits** (`scripts/test-map.json`, same commit as the test, task 1.2): `roadmap-board.test.mjs`
 added to `files["plugins/openspec/hooks/roadmap-loop.mjs"]`, `direct["plugins/openspec/hooks/roadmap-loop.mjs"]`

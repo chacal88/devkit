@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=18 commit=f1136d4a0124c073f26d55274b816ffa13bd214f -->
+<!-- devkit-stage proposal result=passed attempt=19 commit=77404d2403024b92eded25f52c33ae4a0ff17250 -->
 # Proposal
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
@@ -76,7 +76,7 @@ Copied from [requirements.md](requirements.md), with their ids.
 - AC-15 `edges`: outside a devkit project the pane shows one line and runs no command; with no roadmap file the roadmap panel reads "This project has no roadmap"; a change open only on another machine reads "open on <machine>" with no dots; "› Archived N" unfolds into at most 20 ids and "… and N more".
 - AC-16 `both-languages`: every label of the five screens exists in `pt-BR` and `en`, and the pane draws the language of the pack's `language` option.
 - AC-17 `real-run`: a headless session of the desktop app's bundled binary, loading the pack from this worktree on this repository's real roadmaps, opens the pane with `/devkit-panel`, lets the real reads run, and the text form of each screen (the roadmap panel, a change panel, the stage detail and the help panel, in `pt-BR` and in `en`) is recorded in `evidence.md` with the board JSON and the states behind it.
-- AC-18 `status-survives-an-unreadable-change`: with a worktree holding a change on a branch that is not its id, and that change listed by a named roadmap, `/devkit status` (the text board) prints every roadmap's board with that change in the "Outside the roadmap" block, exit 0; `status --board` prints the same boards as without that worktree.
+- AC-18 `status-survives-an-unreadable-change`: with a worktree holding a change on a branch that is not its id, and that change listed by a named roadmap, `/devkit status` (the text board) prints every roadmap's board with that change in the "Outside the roadmap" block, exit 0; `status --board` exits 0 and prints its boards before and after the fix, unchanged by it: with that worktree the JSON board of the roadmap that lists the change shows it under stuck with the reason "its folder is on a branch with another name", and every other board is as without the worktree.
 
 ## Capabilities
 
