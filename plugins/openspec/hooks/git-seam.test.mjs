@@ -99,9 +99,10 @@ const REPO_ROOT = join(HERE, '..', '..', '..');
 const FOUR_FOLDERS = ['plugins/openspec/hooks', 'plugins/openspec/skills/devkit/scripts', 'plugins/core/skills/review-change/scripts', 'plugins/compozy/kit/scripts'];
 const GUARD = 'plugins/openspec/hooks/guard.mjs';
 const COPIES = ['plugins/openspec/hooks/machine-probe.mjs', 'plugins/core/skills/review-change/scripts/git-seam.mjs'];
-const MARK_START = '// ---- git seam (ADR [git-seam-tests]): every git spawn of the pack goes through here; keep each copy equal';
-// The delivery train's join renumbers the ADR citation in the copies (`ADR [git-seam-tests]` becomes `ADR 0041`), so the marker line
-// is matched with either, and MARK_START is the line as the branch writes it.
+const MARK_START = '// ---- git seam (ADR 0041): every git spawn of the pack goes through here; keep each copy equal';
+// The ADR is numbered by hand, so MARK_START is the line the copies carry. A record that was still unnumbered carried `ADR [git-seam-tests]`
+// there and the train's join renumbered it, so the marker line is matched with the bracketed id or with any four-digit number.
+const MARK_START_PLACEHOLDER = MARK_START.replace('ADR 0041', 'ADR [git-seam-tests]');
 const MARK_START_LINE = /^\/\/ ---- git seam \(ADR (?:\[git-seam-tests\]|\d{4})\): every git spawn of the pack goes through here; keep each copy equal$/;
 const MARK_END = '// ---- end of the git seam';
 const SPAWNERS = new Set(['spawn', 'spawnSync', 'execFile', 'execFileSync', 'exec', 'execSync', 'fork']);
@@ -410,21 +411,26 @@ test('git-seam-tests C-7 a copy of the block that differs from guard.mjs\'s is n
   assert.deepEqual(copyProblems('no block\n', {}), [`${GUARD}: holds no seam block`]);
 });
 
-// What the delivery train's join does to a change's citations: `ADR [git-seam-tests]` becomes `ADR 0041` (the bracketed id is dropped
-// for the ADR's number) in the files it rewrites, the three copies of the block among them (train 32's head, proof/train-head.txt).
+// What the delivery train's join does to a placeholder citation: `ADR [git-seam-tests]` becomes `ADR <number>` (the bracketed id is dropped
+// for the ADR's number). The ADR is numbered by hand now, so the join finds nothing to rewrite; the rule stays pinned so that a renumbered
+// copy (the number taken by another change, a record numbered again) is still a block.
 const renumbered = (text, number) => text.replaceAll('[git-seam-tests]', number);
 
-test('git-seam-tests C-12 the block is found, and the copies compare equal, after the train renumbers the ADR citation in them', () => {
+test('git-seam-tests C-12 the block is found, and the copies compare equal, with the numbered citation, the placeholder one and a renumbered one', () => {
   const block = `${MARK_START}\nexport const x = 1;\n${MARK_END}\n`;
-  const train = renumbered(block, '0041');
-  assert.notEqual(train, block, 'the join rewrote the marker line');
-  assert.ok(train.includes('(ADR 0041)') && !train.includes('[git-seam-tests]'));
-  assert.equal(blockLines(train)?.text, train, 'a renumbered block is still a block');
-  assert.equal(blockLines(`import a from 'a';\n${block}`)?.text, block, 'and the placeholder one');
+  const placeholder = `${MARK_START_PLACEHOLDER}\nexport const x = 1;\n${MARK_END}\n`;
+  assert.ok(block.includes('(ADR 0041)') && !block.includes('[git-seam-tests]'), 'the copies carry the number');
+  assert.equal(blockLines(block)?.text, block, 'the numbered block is a block');
+  assert.equal(blockLines(`import a from 'a';\n${placeholder}`)?.text, placeholder, 'and the placeholder one');
+  const train = renumbered(placeholder, '0042');
+  assert.ok(train.includes('(ADR 0042)') && !train.includes('[git-seam-tests]'));
+  assert.equal(blockLines(train)?.text, train, 'a block renumbered to another number is still a block');
   const guard = `import a from 'a';\n${train}rest();\n`;
   assert.deepEqual(copyProblems(guard, { 'plugins/openspec/hooks/machine-probe.mjs': `// probe\n${train}more\n`, 'plugins/core/skills/review-change/scripts/git-seam.mjs': `import b;\n${train}` }), [], 'three renumbered copies are equal');
-  assert.deepEqual(scanSource('plugins/openspec/hooks/x.mjs', `${renumbered(MARK_START, '0041')}\nconst GIT_RUNNER = Symbol.for('devkit.git-runner');\n${MARK_END}\n`), [], 'a renumbered block may name its symbol');
-  assert.equal(blockLines(renumbered(block, '41')), null, 'a number that is no four digits is no ADR number');
+  assert.notDeepEqual(copyProblems(`${block}x\n`, { 'plugins/openspec/hooks/machine-probe.mjs': train, 'plugins/core/skills/review-change/scripts/git-seam.mjs': block }), [], 'a copy renumbered alone differs from the others');
+  assert.deepEqual(scanSource('plugins/openspec/hooks/x.mjs', `${MARK_START}\nconst GIT_RUNNER = Symbol.for('devkit.git-runner');\n${MARK_END}\n`), [], 'a numbered block may name its symbol');
+  assert.deepEqual(scanSource('plugins/openspec/hooks/x.mjs', `${renumbered(MARK_START_PLACEHOLDER, '0042')}\nconst GIT_RUNNER = Symbol.for('devkit.git-runner');\n${MARK_END}\n`), [], 'a renumbered block may name its symbol');
+  assert.equal(blockLines(renumbered(placeholder, '41')), null, 'a number that is no four digits is no ADR number');
   assert.equal(blockLines(block.replace('every git spawn', 'some git spawn')), null, 'another marker text is no block');
 });
 

@@ -1,4 +1,4 @@
-# ADR [git-seam-tests]: The hooks reach git through one seam, the suite's tests run on a fake git by default, and the whole-suite runs switch them to real git
+# ADR 0041: The hooks reach git through one seam, the suite's tests run on a fake git by default, and the whole-suite runs switch them to real git
 
 - Status: accepted
 - Accepted by: the owner, on 2026-11-28, in the approval of the plan of change git-seam-tests (openspec/changes/git-seam-tests/approval.md)
@@ -10,7 +10,7 @@
 - Relies on: ADR 0036 (0036-a-change-runs-only-the-tests-its-files-map-to.md), decisions 4 to 6, which
   runs select the change's own tests and which run the whole suite; ADR 0022
   (0022-reviewed-changes-leave-on-a-delivery-train.md), decision 7, the bisection of a red train;
-  ADR [fast-suite] (`docs/adr/fast-suite.md`, not yet on the base when this record was drafted),
+  ADR 0037 (`docs/adr/0037-fast-suite.md`),
   decision 3 and its review trigger, which name fewer `git` starts per test as the later lever below
   the suite's floor
 - Amends: ADR 0026 (0026-the-devkit-test-suite-runs-by-file-in-parallel.md), decision 1: the one

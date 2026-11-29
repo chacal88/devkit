@@ -43,7 +43,7 @@ export function setIdentity(root) {
   git(root, 'config', 'user.email', REPO_IDENTITY.email);
 }
 
-// The repository template (ADR [fast-suite], D-5 L2; ADR [git-seam-tests], D-6): the archive folder and the schemas, made
+// The repository template (ADR 0037, D-5 L2; ADR 0041, D-6): the archive folder and the schemas, made
 // once per process at module level (a fixture shared by several tests is never made inside the first test that needs it).
 // No git call runs at import: the real `git init` of the template waits for the first `gitRepo()` made on real git, and a
 // `gitRepo()` made on the fake copies the working files and lets the fake record the repository.
