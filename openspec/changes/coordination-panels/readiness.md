@@ -1,111 +1,177 @@
-<!-- devkit-stage readiness result=passed attempt=14 commit=09250df57e265436f0f150097e212e0e938f0479 -->
+<!-- devkit-stage readiness result=failed attempt=15 commit=22c5de546d7dda49762cd4bd7af8aa68e349df05 -->
 # Readiness review: coordination-panels
 
-Round 14, on HEAD `09250df5` (plan revision attempt 10). This revision answers round 13's only blocker. I re-read the
-whole plan and checked the revision's code claims against the test files at HEAD. `git diff f4e817e7 HEAD -- plugins`
-is empty, so the cited line numbers are current. The caller's brief suggested no verdict.
+Round 15, on HEAD `22c5de54` (plan revision, artifacts at attempt 11) over the phase 4 code of `6d2887f4`.
+Read: the whole package as it stands, `git diff 09250df5 HEAD` of the plan and the ADR, the code of
+`6d2887f4` (`change-panel.ts`, `stage-detail.ts`, `band.tsx`, `roadmap-panel.ts`, `text.ts`, the tests),
+`flow-check.mjs`, `flow-check.test.mjs`, and every reader of flow-check's JSON found by
+`git grep -n flow-check` over `plugins/` and `scripts/`.
+The caller's message gave facts only and suggested no verdict.
 
 ## 1. Decision
-- Status: APPROVED
+- Status: NEEDS-REVISION
 - Confidence: high
-- Ready to implement: yes (one Low note, nothing Mandatory)
+- Ready to implement: no (phase 4's task 4.3 only; tasks 4.1 and 4.2 and the moves to 5.1 and 5.2 are ready)
 
 ## 2. Scope validation
-Classification: correct
-
-The revision adds no behaviour. Task 5.4 and D-15 now name the six existing checks that phase 5's strip and count-line
-change alters. The spec gains the scenario "A board with no round", which carries an outcome D-7 #9 and task 5.4
-already stated (it was round 13's Low optional item).
+Classification: correct.
+The coordinator's decision (requirements.md, "Stage names in the panel's language") is carried into
+proposal.md (capability `change-stages`, impact on `flow-check.mjs`), design.md D-19, the new
+`specs/change-stages/spec.md`, a devkit-panel scenario, the ADR's decision 3 and release.md. The added
+scope is two fields on one CLI path, and the delta says the other readers stay as they are. Nothing
+outside the decision was added.
 
 ## 3. Proposal review
-No findings. The header bump is the only edit to `proposal.md`.
+No findings. The `change-stages` line (proposal.md:161-163) and the `devkit-openspec` impact line
+(:171-173) match D-19.
 
 ## 4. Design review
-No findings. `design.md:574-577` (D-15, the `screens.test.tsx` part) names the six checks and points to task 5.4 for
-their new values, invariants and layers. The design says that the "Tests that pin the rules this change touches" table
-(`design.md:605`) gets no row for them, because phase 3 of this change wrote them. Section 10 has a Low note on that.
+Code claims re-derived:
+- `flow-check.mjs:614` `title: s.title.en`, `:616` `reason: reasonText('en', …)`, `:767` the readout's
+  `s.title[lang] ?? s.title.en`, `:758` and `:784` `reasonText(lang, …)`: true.
+- `:627` is the `note` helper; `next` takes its `reason` from it at `:700`. The anchor is close enough.
+- `main` (`:856-873`) prints `computeFlow`'s report as is on `--json`, and `--lang` defaults to `pt-BR`
+  (`:824`), so `inLanguage(liveReport(root), flow, 'pt-BR')` is the right new expectation for `:1300`.
+- Readers of `computeFlow`: `change-loop.mjs:1640`, `:2091`, `:2832`, `project-loop.mjs:333`, `:571`,
+  `roadmap-loop.mjs:1086`: true; a `--json`-only addition leaves them unchanged.
+- `flow-check.test.mjs:1297`, `:1300`, `:1301`, `:1302`: the top-level keys, the deep equality with
+  `liveReport`, the stage keys and `next`'s keys: true. `:1285-1288`, `:1477-1516`, `:1568-1571`,
+  `:1623-1625`: only `version`, `error`, `schema`, `end.state`, `stages: []` and stdout equality of two
+  runs of the same code: unaffected, as D-19 says.
+- `change-loop-compozy.test.mjs:2026` (one stage's `state`) and `stage-models-spend.test.mjs:145` (stdout
+  of two `--json` runs compared): unaffected.
+- Every stage of the three shipped `flow.json` files has a `pt-BR` title (`devkit` 17, `devkit-lite` 12,
+  `devkit-project` 8); the "no translation" scenario needs a fixture flow, which `flow-check.test.mjs`
+  can write. `requirements` is `Requisitos (grill)` in `devkit` and `devkit-lite`: the spec example holds.
+
+Phase 4 "as built" statements against `6d2887f4`:
+- D-8, the stage row's single fact and its order: `change-panel.ts:93-102` checks, in order, the current
+  implementation's phase and tasks, not applicable, failed or stale, the `tasks` totals, an attempt above 1,
+  the title's parenthesis: matches.
+- D-8, the agents: `change-panel.ts:135` counts up to the current stage, `:142` labels a role by its
+  newest stage that applies, `:155` folds every role beyond three: matches.
+- D-8, a state read that times out or answers a newer `version` is a failed read with no stage rows:
+  `change-panel.ts:54-57` and `:207-208` draw one line and no rows for both. The timeout line names the
+  change (`roadmap-panel.ts:28`); the newer line does not (`text.ts:185`, `:348`, "devkit-openspec is newer
+  than this panel."), while design.md:363-364 says "the line naming the change". Low, see section 10.
+- D-9 #7: `stage-detail.ts:23-24` takes the state's phase when `tasks.md` has it, else the first with a
+  task left, else the last; the design states the first two. Low.
+- D-9 #13: `stage-detail.ts:18`, `:60` clip to 80: matches.
+- D-15: the back link presses `{ kind: 'close' }` (`stage-detail.ts:71`): the close path 5.1 tests exists.
+- The band: `band.tsx` reads `change` when it is the session's change, `own` otherwise: matches D-5 and
+  task 4.2.
+
+One failed re-derivation, the D-19 test table's completeness (section 9, the blocker): the table says it
+was "searched by field and key names across every suite", but it leaves out the panel tests that pin
+what the recapture and the new drawing change, and one reader of the JSON.
 
 ## 5. Specs review
-`openspec validate coordination-panels --type change --strict --no-interactive`: "Change 'coordination-panels' is
-valid". `python3 scripts/check.py`: "all checks passed".
-
-`specs/devkit-panel/spec.md:66-68`, the new scenario "A board with no round", reads: WHEN a roadmap file has no `## `
-heading, THEN the board draws neither title nor wagon, and its count line and groups are still drawn. It agrees with
-D-7 #9 and task 5.4, and with the existing `ONE({})` fixture used at `screens.test.tsx:182`. D-7 #9 now has a scenario
-for every branch: open rounds only, no round, only rounds with no line, every round complete. The count line with one
-left has its own scenario.
+`openspec validate coordination-panels --type change --strict --no-interactive`: "Change
+'coordination-panels' is valid", no errors.
+`specs/change-stages/spec.md` has one ADDED requirement with three scenarios (Portuguese; English and an
+untranslated title; the other readers unchanged), each testable by task 4.3's cases. The devkit-panel
+scenario "Stage names in Portuguese" covers every place D-19 names. No findings.
 
 ## 6. Tasks review
-No findings. I checked task 5.4 (`tasks.md:267-302`) against the code at HEAD:
-
-- (1) `panel.test.tsx:290`: `COUNT_LINES` holds `'0 de 1 changes arquivadas. Faltam 1.'`. The test that reads it
-  through `only(pane, COUNT_LINES)` is `:772` ("D-13 several boards"), at `:780`. Confirmed.
-- (2) `panel.test.tsx:778`: `pane.indexOf('Rodadas 54 de 65 completas')`. Same test. Confirmed.
-- (3) `panel.test.tsx:852`: `[65, 1, 2, 2, 2, 1]`, in test `:842` ("AC-3 AC-12 the drawn roadmap panel"). Confirmed.
-  The new value `[4, 1, 2, 2, 2, 1]` matches the fixture counts I re-derived in round 13.
-- (4) `screens.test.tsx:106`: `'Rodadas · 54 de 65 completas'`, in test `:101` ("D-7 #6"). Confirmed.
-- (5) `screens.test.tsx:168-179`: `toHaveLength(65)`, `✓ 1 1/1`, `chips[20]`, `chips[36]`, `chips[38]` `– 22 0/0`,
-  and the pt-BR and English titles. Confirmed. The new chip list (`17i`, `25d`, `20b`, `28j`) replaces every
-  index check.
-- (6) `screens.test.tsx:181-185`: "a board with no round draws the heading and no chip row", with
-  `Rodadas · 0 de 0 completas`. Confirmed.
-- The "unchanged" list is also confirmed: `model.test.tsx:390-391`, `screens.test.tsx:83-85`, and `panel.test.tsx:722`
-  and `:756`.
-
-I re-ran the task's grep (`Faltam|completas|complete|left\.|wagons`) over the three panel test files at HEAD. Every hit
-is either one of the six checks, an item on the unchanged list, or unrelated (`turn.complete` at `panel.test.tsx:220`
-and `:229`, and the test name at `:842`). A wider grep over `plugins/panel` for `de 65`, `of 65`, `0 de 0`, `'✓ ` and
-`'– ` found nothing else in the panel tests. `report.test.tsx` holds only `✓ Copiado` and `✓ Copied`, which are
-unrelated. No test pins `1 left`, so the plan's claim that English reads as before holds.
-
-Each check names its invariant, its layer and its suite (`plugin test plugins/panel`), which satisfies `rules.tasks`
-("names each test file that asserts the old text"). The red run adds `model.test.tsx` `count(73, 74)`. The order still
-holds: 5.4 comes before the gate 5.9, its red run goes to `proof/red-5.txt`, and AC-1 and AC-2 map to it. `release.md`
-is present, and no task bumps a version or numbers an ADR.
+- 4.1 and 4.2 now hold what `register.tsx` can reach in phase 4. The cases that need a drawn change panel
+  are in 5.1 (tasks.md:258-273) and their code in 5.2 (:274-275). The AC table (:29-30, :36, :40) follows
+  the move. Most of 4.1 is already in `6d2887f4` (`screens.test.tsx` D-8, D-9 and D-10 cases;
+  `panel.test.tsx` the help pane's press and "opens only on a press" cases; `proof/red-4.txt`).
+- 4.3 (tasks.md:220-237): the flow-check part is executable, its red run and the three named checks
+  match the code. Its panel part has the gap in section 9.
+- 4.9's gate: `python3 scripts/check.py` ("all checks passed") and the binary's
+  `plugin test plugins/panel` (356 pass, 0 fail, 4 files) were run on HEAD in this round.
+  `node scripts/test-suite.mjs --own-files --direct` was not run here (several minutes; none of the
+  caller's results were handed over).
+- release.md: the `packs:` lines are unchanged, the devkit-openspec body gains the fields (release.md:186-187).
+  No task bumps a version or numbers an ADR. No findings.
 
 ## 7. Omission detection
-No findings. The revision adds no parser, no read and no contract. The JSON board still emits empty rounds (T-11).
+- Test strategy: the panel tests that pin today's fixture and titles are not in the plan (section 9).
+- Compatibility: the fallback to `title` and `reason` for an older devkit-openspec is stated (D-19) and
+  tested (4.3's `model.test.tsx` fallback case). `end` and `previous` carry no `reasonText`. The panel draws
+  neither, so leaving them out is consistent with the delta.
+- Contract: `plugins/panel/types/index.d.ts:228-247` (`PanelsFlowStage`, `PanelsFlow.next`) is the
+  parsed shape. 4.3 changes `parseFlow` but does not say whether the type gains `titleText` and
+  `reasonText` or `parseFlow` folds them into `title` and `reason`. Low, see section 10.
+- The rest (validation, errors, idempotency, rollback, migration) have no new findings.
 
 ## 8. Execution risks (top 5 failures)
-1. Cause: the complete-round count keeps `r.rounds.length` (`roadmap-panel.ts:134-136`). Impact: the title reads
-   `54 de 65`. Prevention: task 5.4's "neither a wagon nor counted in either number" case and check (5).
-2. Cause: the singular is added in `PT_BR` only, with its signature changed. Impact: the label-table key-equality test
-   in `model.test.tsx` fails. Prevention: task 5.4 names both tables, and `count(73, 74)` checks both languages.
-3. Cause: the "every round complete" line is drawn together with the title. Impact: the screen contradicts the spec.
-   Prevention: the scenario "Every round complete" and the 5.4 case.
-4. Cause: check (6) is renamed but still asserts a title line. Impact: a stale assertion. Prevention: task 5.4 item
-   (6) says there is no `Rodadas · 0 de 0 completas` line.
-5. Cause: `roundGlyph` keeps `✓` and `–`, which can no longer be reached. Impact: dead branches only. Prevention: the
-   D-7 #9 glyph list.
+1. Cause: the recapture of `fixtures/flow.ts` at today's HEAD changes attempts and pending tasks
+   (`proposal.md` is now at attempt 11, the fixture says 8). Impact: `model.test.tsx:115` (`attempt: 8`)
+   and every test built on the fixture's values goes red with no plan row. Prevention: the blocker's fix.
+2. Cause: drawing `titleText` turns the pt-BR screens' stage names to Portuguese. Impact: about twenty
+   `screens.test.tsx` expectations of English names on a pt-BR panel fail (`:560`, `:593-607`, `:620`,
+   `:626`, `:633-634`, `:878`, `:972`, `:982-986`). Prevention: list them and their new values.
+3. Cause: the fixture is captured with `--lang pt-BR` only. Impact: the English screen tests
+   (`:611-616`, `:880`, and the English agents' cases) draw Portuguese `titleText` from it, so either
+   they fail or an implementer invents an English fixture or a stripping helper. Prevention: the plan
+   says which.
+4. Cause: `:1300`'s new expectation needs the `flow` that `liveReport` (`flow-check.test.mjs:824-827`)
+   discards. Impact: small; the implementer reads `collectFlow` again in the test. Prevention: none needed.
+5. Cause: a later reader adds a top-level key to the CLI's JSON. Impact: `version-pin.test.mjs:375`
+   pins the last two top-level keys. Prevention: the D-19 table names it (section 10).
 
 ## 9. Mandatory fixes before implementation
-None.
+- [ ] High: `openspec/changes/coordination-panels/design.md:562` (the D-19 table's
+  `fixtures/flow.ts` row) and `tasks.md:230-235` (task 4.3's recapture and drawing). The project's rule
+  (`openspec/config.yaml` context "Existing tests" and `rules.tasks` "names each test file that asserts the
+  old text") requires every test that pins the changed output to be a row of the plan's test table. Two
+  sets are missing:
+  (a) the tests that read the recaptured fixture's values: `model.test.tsx:112-122`
+  (`attempt: 8`, which the recapture at HEAD changes) and `:128-131` (the not-applicable `reason`);
+  (b) the `screens.test.tsx` cases that draw English stage names or the English not-applicable reason on a
+  pt-BR panel: `:560`, `:591-609`, `:620`, `:626`, `:633-634`, `:878`, `:972`, `:982-986`.
+  The plan also does not say what the English screen tests (`:611-616`, `:880`, the English agents' cases
+  from `:716`) read once the only fixture carries pt-BR `titleText`. Two implementers would split here
+  (a second `--lang en` capture, a helper that drops the new fields, or editing the expectations to
+  Portuguese). Smallest correction: add rows to the D-19 table for `model.test.tsx` and
+  `screens.test.tsx`, each with its invariant and fate. In task 4.3, name those test files, say whether
+  the recapture keeps the other values (or that the listed expectations are updated to the new capture),
+  and say what the English cases read: for example, a second capture with `--lang en`, or the pt-BR
+  fixture with `titleText` and `reasonText` removed to prove the fallback.
 
 ## 10. Optional improvements (within scope)
-- Low, Nice to have. The `openspec/config.yaml` `context` rule "Existing tests" asks that every test asserting a changed
-  text be a row of the plan's test table. `design.md:576` instead names the six checks in D-15's prose and in task 5.4,
-  and gives them no row in the table at `design.md:605`, on the grounds that this change's phase 3 wrote them. The
-  rule's purpose is met: the grep was run and each check is named with its fate. A one-row entry in the table would
-  satisfy the rule's wording too.
+- [ ] Low: `design.md:362-364`: "the line naming the change" is true of a timeout
+  (`roadmap-panel.ts:28`) but not of a newer `version` (`text.ts:185`, `:348`). Say "its one line (for a
+  newer answer, the newer line)".
+- [ ] Low: `design.md:382` (D-9 #7): add the code's last fallback, the last phase when every phase is
+  closed (`stage-detail.ts:24`).
+- [ ] Low: the D-19 table (`design.md:551-563`) leaves out `version-pin.test.mjs:169-172`, `:375`, which
+  reads the CLI's JSON and pins its last two top-level keys. The outcome is unchanged. Add the row so the
+  "every suite" claim holds.
+- [ ] Low: task 4.3: say whether `plugins/panel/types/index.d.ts` (`PanelsFlowStage`, `PanelsFlow.next`)
+  gains `titleText` and `reasonText` or `parseFlow` folds them into `title` and `reason`.
 
 ## 11. Explicitly out of scope
-- Filtering empty rounds out of the board JSON (T-11 keeps them, by design).
+- [ ] `end.reasonText` and `previous.reasonText`: no panel element draws them, and the delta does not
+  ask for them.
+- [ ] The look on the desktop surface (AC-17's follow-up line), unchanged by this revision.
 
 ## 12. Mandatory review questions
-1. Is the problem objectively defined? Yes (`requirements.md:108`, AC-2).
-2. Is the result measurable? Yes: 4 wagons, `54 de 58`, `[4, 1, 2, 2, 2, 1]`, `Falta 1.`.
-3. Are error behaviors defined? Yes. The revision adds none.
-4. Are edge cases covered? Yes. No round, only empty rounds, every round complete and one left each have a scenario and
-   a 5.4 case.
-5. Are dependencies clear? Yes. Task 5.4 touches only the panel's own files.
-6. Are contracts defined? Yes. The board JSON is unchanged, and the labels are in D-7.
-7. Can two developers interpret this differently? No. Every changed check has its new value.
-8. Are any decisions implicit instead of written? No.
-9. Do the tasks fully deliver the intended outcome? Yes.
-10. What will be discovered too late if implementation starts now? Nothing found. No other test pins the old strip or
-    count text.
+1. Is the problem objectively defined? Yes: English stage names and reasons on a pt-BR panel, with the
+   cause at `flow-check.mjs:614`, `:616`.
+2. Is the result measurable? Yes, on the CLI (the delta's three scenarios) and on the panel (the
+   devkit-panel scenario).
+3. Are error behaviors defined? Yes: an older devkit-openspec without the fields falls back to `title` and
+   `reason`.
+4. Are edge cases covered? On the CLI, yes (an untranslated title, `--lang en`). In the panel's tests, the
+   English cases on a pt-BR fixture are not (section 9).
+5. Are dependencies clear? Yes: 4.3 changes flow-check first, then the fixture, the parser and the drawing.
+6. Are contracts defined? The JSON fields, yes. The parsed type, not quite (section 10).
+7. Can two developers interpret this differently? Yes, in how the English screen tests and the
+   recaptured values are handled (section 9).
+8. Are any decisions implicit instead of written? The fate of the existing panel tests under the
+   recapture is implicit.
+9. Do the tasks fully deliver the intended outcome? Yes, once the panel test rows are written.
+10. What will be discovered too late if implementation starts now? About twenty red panel expectations
+    and a choice about the English fixture, made in the middle of 4.3 with no plan row.
 
 ## 13. Final conclusion
-- Can we start? Yes.
-- What must be fixed? Nothing mandatory.
-- Main risk if ignored? None open. The Low table-row note does not affect implementation.
+- Can we start? Tasks 4.1 and 4.2 can be finished as written. Task 4.3 waits for one plan correction.
+- What must be fixed? The D-19 test table and task 4.3 must name the `model.test.tsx` and
+  `screens.test.tsx` expectations the recapture and the pt-BR titles change, and say what the English
+  screen cases read.
+- Main risk if ignored? An implementer rewrites about twenty pinned panel expectations, and picks an
+  English fixture strategy, outside the approved plan. A review then reads those edits as behaviour the
+  plan never stated.

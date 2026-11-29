@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=11 commit=6d2887f4b1de18cd0ccbce142fc2834e022e5243 -->
+<!-- devkit-stage tasks result=passed attempt=12 commit=22c5de546d7dda49762cd4bd7af8aa68e349df05 -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -227,13 +227,23 @@ record: `release.md` states the release and the delivery writes it at the merge.
   report has neither field. Change the three checks of that file D-19 names (`:1300`, `:1301`, `:1302`),
   each named in the commit message with its invariant, layer (the CLI's JSON) and suite (`flow-check`).
   Then add `inLanguage(report, flow, lang)` to `plugins/openspec/hooks/flow-check.mjs` and call it on the
-  `--json` path only. Then recapture `plugins/panel/hooks/fixtures/flow.ts` (both changes of task 2.1,
-  `--lang pt-BR`, roots rewritten to `/w/<name>`), make `parseFlow` in `model.ts` read `titleText` and
-  `reasonText` (falling back to `title` and `reason`) with a `model.test.tsx` case for each and for the
-  fallback, and draw them where D-19 says (stage rows, the Now box's `Depois:` names, the agents' stage
+  `--json` path only. Then recapture `plugins/panel/hooks/fixtures/flow.ts`: each of task 2.1's two changes
+  twice back to back, `FLOW_STDOUT` and `FLOW_NOT_APPLICABLE_STDOUT` with `--lang pt-BR`, `FLOW_STDOUT_EN`
+  and `FLOW_NOT_APPLICABLE_STDOUT_EN` with `--lang en`, roots rewritten to `/w/<name>`. Make `parseFlow` in
+  `model.ts` fold the fields: the parsed stage's `title` and `reason` (and `next.reason`) are `titleText`
+  and `reasonText` when present, else the old fields, so `plugins/panel/types/index.d.ts` gains no field;
+  prove the fallback with one `parseFlow` case on an answer with `titleText` and `reasonText` removed. Change
+  the existing panel checks D-19's table names, each in the commit message with its invariant, layer and
+  suite (`plugin test plugins/panel`): `model.test.tsx:112-122` (the title `Proposta`, the proposal's
+  attempt read from the fixture's own JSON instead of the literal `8`) and `:128-131` (the not-applicable
+  reason the fixture's own `reasonText`, plus an English case on the `_EN` capture); `screens.test.tsx`
+  `:560`, `:591-609`, `:620`, `:626`, `:633-634`, `:878`, `:972`, `:982-986` (Portuguese stage names and
+  reasons on the pt-BR captures); `:611-616`, `:880` and the agents' cases from `:716` read the `_EN`
+  captures with their English expectations; `version-pin.test.mjs:169-172`, `:375` stay unchanged. Draw
+  them where D-19 says (stage rows, the Now box's `Depois:` names, the agents' stage
   labels, the stage detail's title, a not-applicable stage's fact, the stage detail's next reason), with
-  `screens.test.tsx` cases on the pt-BR fixture. No file moves, so `scripts/test-map.json` does not change.
-  Done when `node scripts/test-suite.mjs plugins/openspec/hooks/flow-check.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/stage-models-spend.test.mjs`
+  new `screens.test.tsx` cases on the pt-BR captures, the English ones on the `_EN` captures. No file moves, so `scripts/test-map.json` does not change.
+  Done when `node scripts/test-suite.mjs plugins/openspec/hooks/flow-check.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/stage-models-spend.test.mjs plugins/openspec/hooks/version-pin.test.mjs`
   and the binary's `plugin test plugins/panel` pass.
 - [ ] 4.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
   exits 0; AC-5, AC-6, AC-7, AC-12, AC-16 (change panel, detail and help as builders, the help panel's

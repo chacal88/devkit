@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=11 commit=6d2887f4b1de18cd0ccbce142fc2834e022e5243 -->
+<!-- devkit-stage design result=passed attempt=12 commit=22c5de546d7dda49762cd4bd7af8aa68e349df05 -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -361,7 +361,8 @@ The Now box's `Depois:` names and the agents' stage labels take flow-check's `ti
 
 **As built in phase 4, where the design was silent** (`plugins/panel/hooks/change-panel.ts`, `proof/red-4.txt`):
 - A state read of the shown change that times out or answers a `version` above 1 is a failed read: the
-  panel shows the line naming the change ("The change's state not read") and no stage rows.
+  panel shows its one line and no stage rows; for a timeout that line names the change (`roadmap-panel.ts:28`),
+  for a newer answer it is the newer-version line (`text.ts:185`, `:348`), which names no change.
 - A stage row with several facts shows one, the first that applies in this order: the current
   implementation stage's phase and tasks; not applicable with its reason; failed or stale; the `tasks`
   totals; an attempt above 1; the title's trailing parenthesis.
@@ -382,7 +383,7 @@ stage is `implementation`; any other stage shows its place, title, who is in it,
 | 4 | Phase and tasks | `phase` (state), `readPhases` totals | `Fase <p> de <P> · <d> de <t> tarefas` | `Phase <p> of <P> · <d> of <t> tasks` |
 | 5 | Bar | `round(100 * d / t)` %, two Boxes (`MOCK.done`, `MOCK.rule`) | `<d> de <t> tarefas feitas` (its label) | `<d> of <t> tasks done` |
 | 6 | Phases heading | closed phases (every task ticked) | `Fases`, `<c> de <P> fechadas` | `Phases`, `<c> of <P> closed` |
-| 7 | Phase rows | `readPhases`: `<n> · <title>` (the file's words), `<d> de <t>`; closed `portão verde`, current (the state's `phase` when `tasks.md` has that phase, else the first phase with a task left; as built in phase 4) `em andamento`, later none | as said | `<d> of <t>`, `gate green`, `in progress` |
+| 7 | Phase rows | `readPhases`: `<n> · <title>` (the file's words), `<d> de <t>`; closed `portão verde`, current (the state's `phase` when `tasks.md` has that phase, else the first phase with a task left, else the last phase when every phase is closed; as built in phase 4, `stage-detail.ts:24`) `em andamento`, later none | as said | `<d> of <t>`, `gate green`, `in progress` |
 | 8 | Who heading | none | `Quem está nesta etapa` | `Who is at this stage` |
 | 9 | Who row | flow-check current `role`, `skills` | `<role>`, `rodando`; `skills: <a>, <b>` | `<role>`, `running`; `skills: <a>, <b>` |
 | 10 | Gate heading and text | none | `Portão desta etapa`, `O comando de teste de cada fase precisa sair verde.` | `This stage's gate`, `Each phase's test command must exit green.` |
@@ -539,13 +540,22 @@ lang)` adds them on the `--json` path of `main` only, so `computeFlow`'s report,
 (`:1640`, `:2091`, `:2832`), `project-loop.mjs` (`:333`, `:571`) and `roadmap-loop.mjs` (`:1086`) read,
 does not change. Alternative rejected: the pane builds its own labels from `reasonCode`, a copy of
 flow-check's message table (`TEXT`, both languages, every code) inside the panel pack that drifts from it.
-The pane reads `titleText` and `reasonText`, falling back to `title` and `reason` (an older devkit-openspec).
+The pane reads `titleText` and `reasonText`, falling back to `title` and `reason` (an older devkit-openspec):
+`parseFlow` folds them, so the parsed stage's `title` and `reason` are the drawn text and the pack's types
+(`PanelsFlowStage`, `PanelsFlow.next`) gain no field.
 They feed the stage rows' titles and not-applicable facts (D-8 #11), the Now box's `Depois:` names and the
 agents' labels (D-8 #8, #13), the stage detail's title and its next reason (D-9 #3, a non-implementation
 stage). The state's own `stageTitle` already follows `--lang`.
 
 **Tests and readers that pin flow-check's JSON, and what happens to each** (searched by field and key
-names across every suite):
+names: `model.test.tsx`, `screens.test.tsx` and `panel.test.tsx` for `FLOW_STDOUT`, `FLOW_NOT_APPLICABLE`,
+`fixtures/flow` and the English stage names; every `*.test.mjs` naming `flow-check.mjs`, `flowCheck.main`
+or `readoutJson`: `change-loop-compozy`, `change-loop-guard-modes`, `change-loop-next`,
+`change-loop-post-merge`, `deliver-check-archive-summary`, `delivery-models-rows`, `flow-check`, `guard`,
+`project-loop-documents`, `project-loop-rounds`, `project-loop-start`, `roadmap-loop`, `stage-models-spend`,
+`test-suite`, `version-pin` and `changes-under-way`; only `flow-check`, `change-loop-compozy`,
+`stage-models-spend` and `version-pin` read the CLI's JSON, the others import its functions or name the
+file; `panel.test.tsx` reads no flow fixture and draws no stage name):
 
 | Test or reader | Pins | Fate |
 |---|---|---|
@@ -559,7 +569,13 @@ names across every suite):
 | `stage-models-spend.test.mjs:145` | `flowCheck.main(['feat', '--json'])` | unchanged (reads no stage key list); in 4.3's check |
 | `change-loop.mjs`, `project-loop.mjs`, `roadmap-loop.mjs` (readers of `computeFlow`) | the report's fields | unchanged: the fields are added on the CLI path only |
 | `plugins/openspec/README.md:24`, `docs/openspec-flow.md` (the `--json` sentence), `docs/adr/coordination-panels.md` | no field list | no edit needed; the ADR's decision 3 gains one sentence (the coordinator's) |
-| `plugins/panel/hooks/fixtures/flow.ts`, `model.ts#parseFlow` | the panel's fixture and parser | recaptured and extended in 4.3 |
+| `plugins/panel/hooks/fixtures/flow.ts` | `FLOW_STDOUT` and `FLOW_NOT_APPLICABLE_STDOUT`, one English capture each | changed (4.3): four captures, each change taken twice back to back, `FLOW_STDOUT` and `FLOW_NOT_APPLICABLE_STDOUT` with `--lang pt-BR`, `FLOW_STDOUT_EN` and `FLOW_NOT_APPLICABLE_STDOUT_EN` with `--lang en`, roots rewritten to `/w/<name>` |
+| `model.ts#parseFlow`, `types/index.d.ts` | the parsed stage's `title`, `reason`, `next.reason` | changed (4.3): `parseFlow` folds, the parsed `title` and `reason` (and `next.reason`) being `titleText` and `reasonText` when present, else the old fields; `PanelsFlowStage` and `PanelsFlow.next` gain no field |
+| `model.test.tsx:112-122` (parseFlow reads version 1) | today's capture: `title: 'Proposal'`, `attempt: 8` and the rest | changed (4.3): on the recaptured pt-BR `FLOW_STDOUT` the title is `Proposta` and the proposal's attempt is whatever the recapture holds, read from the fixture's own JSON (`JSON.parse(FLOW_STDOUT).stages[4].attempt`), not a literal; invariant: parseFlow keeps every field of a version-1 stage; layer `model.ts`; suite `plugin test plugins/panel` |
+| `model.test.tsx:128-131` (a not-applicable stage with its reason) | the English reason `the change was already past the proposal when this stage arrived` | changed (4.3): on `FLOW_NOT_APPLICABLE_STDOUT` (pt-BR) the reason is the fixture's own `reasonText` of that stage; one new case on `FLOW_NOT_APPLICABLE_STDOUT_EN` keeps the English sentence; one new case on an answer with `titleText` and `reasonText` removed proves the fallback to `title` and `reason`; same invariant, layer and suite |
+| `screens.test.tsx:560` (Now box text), `:591-609` (the stage rows), `:620`, `:626`, `:633-634` (the current row, the not-applicable row, the row press), `:878` (stage detail's title), `:972`, `:982-986` (the detail of a non-implementation stage) | English stage names (`Implementation`, `Screen mock-up`, `Code review`, `demonstration`, `delivery`) and the English not-applicable reason on a pt-BR panel | changed (4.3): on the pt-BR captures they expect the Portuguese names and reasons (`Implementação`, `Mock-up de tela`, `Revisão de código`, the fixture's `reasonText`); invariant: the change panel and the stage detail draw the stage names and reasons of the panel's language; layer the builders `changeRows`, `stageRows`; suite `plugin test plugins/panel` |
+| `screens.test.tsx:611-616` (the stage rows in English), `:880` (the stage detail in English), the agents' cases from `:716` | English labels from the English capture | changed (4.3): they read the `_EN` captures, their expectations unchanged; same invariant, layer and suite |
+| `plugins/openspec/hooks/version-pin.test.mjs:169-172` (`readoutJson`), `:186-199`, `:295-297` (`json.next.stage`, `reasonCode`, `params`), `:375` (the last two top-level keys) | the CLI's JSON | unchanged: no top-level key is added and the fields they read stay |
 | `scripts/test-map.json` | `flow-check.mjs`'s `files` and `direct` entries | unchanged: no file moves; `flow-check.test.mjs` is already its direct test |
 
 ### D-15 Tests
