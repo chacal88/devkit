@@ -689,7 +689,7 @@ the same commit edit this file's header (its base line) and any task the merge s
 - [x] 6.6 The checks: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, and the AC-10 greps of 5.5. Check: each
   exits 0 or prints nothing.
-- [ ] 6.7 Conductor: the whole suite after the last merge of the base, alone on the machine:
+- [x] 6.7 Conductor: the whole suite after the last merge of the base, alone on the machine:
   `node scripts/test-suite.mjs`, as a background command, with `uptime`. Check: its `suite:` line ends
   `0 fail`.
 - [ ] 6.8 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; every AC
