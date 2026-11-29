@@ -73,7 +73,7 @@ answer.
   `session-wait`, `check`, the `session-start` action, `--change-sessions`, `--cron`, the
   `devkit-session` skill and its entry guard, the session cron and the session-model switches.
   `placed` and `checkout` stay (ADR 0020).
-- **The real-run fixes** (phase 7, `design.md` D-26 to D-31, after round 2 of task 6.1 on the
+- **The real-run fixes** (phase 7, `design.md` D-26 to D-33, after round 2 of task 6.1 on the
   owner's Mac): the locks read a real firing's first message, which starts with the
   `<scheduled-task>` tag and has no scheduler's header; an item whose id `open` refuses ends blocked
   with its claim released in the same write; a sweep's gate the tick's session did not record waits
@@ -81,7 +81,12 @@ answer.
   freshly fetched base and every checkout, so a change archived in its worktree is not opened again, and one only the fetched base holds
   ends archived (its archive) or blocked naming its folder on `origin/<base>`, its claim released;
   the tick's note names each pack option the hook did not get and the default used, and the docs say
-  where a project-scope install sets them. Tasks 6.1 to 6.4 run again after it.
+  where a project-scope install sets them. From the Mac's run of that recipe on `5d16c21c` (D-32,
+  D-33): a tick's session stays the root's run once its drive works in the change's linked worktree,
+  and the project's scheduled task may carry the id the app gave it, the computed id followed by
+  `-<n>` when a deleted task's folder holds the id, which the install records and both hooks read,
+  while a firing of this project whose task id neither reads is blocked with its reason, never let
+  through silently. Tasks 6.1 to 6.4 run again after it.
 
 Unchanged: the CompozyOS verbs and `.compozy/` (decision 11); a lone `/devkit change`. Non-goals:
 capping a lone change's tests; parsing `<name>` and `round <k>` (`multi-roadmaps`); work on another

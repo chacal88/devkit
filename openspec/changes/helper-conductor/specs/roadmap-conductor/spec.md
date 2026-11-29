@@ -648,3 +648,31 @@ then uses and where a project-scope install sets it.
 #### Scenario: Every pack setting received
 - **WHEN** the task fires with an item ready and the hook's process has the language, the load limit and the machines settings
 - **THEN** the note's call carries the three flags, and the note names no default
+
+### Requirement: The run's scheduled task is the id the app gave
+The run SHALL record the id the app gave its scheduled task: the project's task id, or that id
+followed by `-<n>` (`<n>` a whole number of one to four digits with no leading zero) when the app does
+not take the id again. For any other id nothing SHALL be recorded, and one line SHALL say that the
+hooks cannot read that id and that the owner deletes the task and types the command again.
+
+#### Scenario: The task's id taken by a deleted task
+- **WHEN** the owner deleted the run's task in the app, its folder still holds the id, the owner types `/devkit roadmap 2`, and the app creates the task as the project's task id followed by `-2`
+- **THEN** the run file records that id as the run's task, its firings are read as the run's ticks, and the run's end names that id to delete
+
+#### Scenario: An id the hooks cannot read
+- **WHEN** the session reports a created or listed task whose id is neither the project's task id nor that id followed by `-<n>`
+- **THEN** the run file records no task, and one line says the hooks cannot read that id and that the owner deletes the task in the app and types `/devkit roadmap` again
+
+### Requirement: A firing is read by its task's id or that id with the app's suffix
+The prompt hook SHALL read a firing as the project's tick when its tag's name is the project's task
+id or that id followed by `-<n>`. A firing whose tag names a `devkit-roadmap-tick-` task that is
+neither, its line naming this project, SHALL be blocked with a reason naming the task and the ids the
+hook reads, and SHALL be logged with that reason when the hook's decisions are logged.
+
+#### Scenario: The task's id with the app's suffix
+- **WHEN** the project's task, named the project's task id followed by `-2`, fires while one queued item has no claim and no wait
+- **THEN** the hook adds the tick's note and the prompt reaches the model, as for the task named the project's task id
+
+#### Scenario: A task of this project whose id the hook cannot read
+- **WHEN** a task whose name starts with `devkit-roadmap-tick-` but is neither the project's task id nor that id followed by `-<n>` fires with its line naming this project
+- **THEN** the hook prints `{"decision":"block"}` with a reason naming the task and the ids it reads, the decision log records the reason `task-id-unread`, and no model call is made

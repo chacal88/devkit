@@ -14,7 +14,11 @@ Attempt 12 revises it after task 6.1's second real run on the owner's Mac (`proo
 branch `origin/helper-conductor-mac-proof-2`, merged into this branch at `cb274771`), which found five
 defects of phases 2 to 5 and one of the recipe: D-26 to D-31, built in phase 7 before 6.1 to 6.4 run
 again. The coordinator took each fix's decision under the owner's delegation; this design records
-them, with D-4's regex commit decided by the payload form seen.
+them, with D-4's regex commit decided by the payload form seen. The owner's Mac ran round 2's recipe
+again on `5d16c21c` (tasks 7.1 to 7.7 built): defects 1 and 5 were gone, and two new ones were found,
+D-32 (a tick's session read as another root's once its drive works in the change's worktree) and
+D-33 (a scheduled task whose id the app gave with a `-<n>` suffix), built in phase 7 as tasks 7.10
+and 7.11 before its last checks.
 
 ## Context
 
@@ -1314,7 +1318,7 @@ modules `request-file.mjs`, `standing-answers.mjs`, `test-slots.mjs` and `tick-g
 `direct` keys of `scripts/test-map.json`, each listing its own test file of the first table, and
 `DIRECT_ENTRIES` of `plugins/openspec/hooks/test-suite.test.mjs` names the four.
 
-The rows of phase 7 (the real-run fixes, D-26 to D-30). No test file is added or moved, so
+The rows of phase 7 (the real-run fixes, D-26 to D-30, D-32 and D-33). No test file is added or moved, so
 `scripts/test-map.json` is not edited: every row's file is already a key's test for the module the
 same commit edits (`guard.mjs` selects `guard.test.mjs`, `roadmap-loop-conductor.test.mjs` and
 `tick-gate.test.mjs`; `roadmap-loop.mjs` selects `roadmap-loop-conductor.test.mjs` and
@@ -1322,13 +1326,23 @@ same commit edits (`guard.mjs` selects `guard.test.mjs`, `roadmap-loop-conductor
 `roadmap-loop-conductor.test.mjs`; `docs/openspec-flow.md` selects `guard.test.mjs`; `change-loop.mjs`,
 edited by task 7.5b in the commit that edits `roadmap-loop.mjs`, selects `roadmap-loop.test.mjs` and
 `project-loop-rounds.test.mjs` but not the slow conductor file, which `roadmap-loop.mjs`'s key selects), and `roadmap-loop-fixtures.mjs` is edited in the commit that
-edits `guard.mjs`. The pins searched for each fix, by name and by field (CLAUDE.md): the header's
+edits `guard.mjs`. Tasks 7.10 and 7.11 add no file either: `guard.mjs`, `tick-gate.mjs`,
+`roadmap-loop.mjs` and `change-loop.mjs` select their rows' files as above (`change-loop.mjs` also
+selects `change-loop-next.test.mjs`), and the `devkit` skill's sentence of D-33 lands in the commit
+that edits `roadmap-loop.mjs`. The pins searched for each fix, by name and by field (CLAUDE.md): the header's
 text and `envelopeOf`'s `header` option (`guard.test.mjs`, `roadmap-loop-conductor.test.mjs`,
 `tick-gate.test.mjs`, `roadmap-loop-fixtures.mjs:240-241`); `record-delegated` and the `delegated`
 hold (`roadmap-loop-conductor.test.mjs`, `tick-gate.test.mjs`, `guard.test.mjs`); a `start` action of
 `helper-next` and the ids `precheck` reads (`roadmap-loop-conductor.test.mjs`); the note's text
 (`tick-gate.test.mjs`, `roadmap-loop-conductor.test.mjs:223`, `guard.test.mjs`); the fetch sentence
-(`change-loop-release-note.test.mjs`, `fresh-base-check 11`). A row is **new** (written first and
+(`change-loop-release-note.test.mjs`, `fresh-base-check 11`); for D-32, `sameRoot`, `tickRoot`,
+`findRoot` with a worktree and "another root" (`roadmap-loop-conductor.test.mjs`, `tick-gate.test.mjs`,
+`guard.test.mjs`: no `guard.test.mjs` test reads `roadmapRunOf` from a worktree); for D-33,
+`taskIdOf`, `tickTaskId`, `task=installed:`, `task=exists:`, `task.id` and `roadmap-task-left`
+(`roadmap-loop-conductor.test.mjs`, `tick-gate.test.mjs`; the `task.id` values of
+`roadmap-loop.test.mjs:1676` and `guard.test.mjs:2213` are run-file fixtures no tag reader reads),
+and the tests that render every message key (`change-loop-next.test.mjs`,
+`project-loop-rounds.test.mjs`). A row is **new** (written first and
 seen failing on the code before its task, unless the row says it pins what passes), **E** (edited, as
 the class rule above) or **K** (kept, read and found to hold).
 
@@ -1362,6 +1376,21 @@ the class rule above) or **K** (kept, read and found to hold).
 | `tick-gate.test.mjs` | `tick-gate AC-3 hook (<form>): an unset setting is left out of the tick call` | D-30 | E: renamed `tick-gate AC-3 hook (<form>): an unset setting is left out of the tick call, and the note's second line names each default the tick then uses and where to set it`; red first: it asserts the line with all three left out and with only the language left out, and the defaults equal to `normalizeLang(undefined)` and `DEFAULT_LIMIT`. Invariant: the call carries only the settings the hook got; layer: `noteOf`; suite: the hook's tests |
 | `tick-gate.test.mjs` | `tick-gate AC-3 hook (<form>): an item ready, a run done and a run stopping with no live claim let the firing through with the tick's note` | D-30 | K: all three settings are set there, so the note has no second line and still ends `never ask anything.` |
 | `guard.test.mjs` | `conductor docs settings: the conductor paragraph of docs/openspec-flow.md says where the tick's options are read and that a project-scope install sets them in the project's settings env` | D-30 | new: red (the paragraph has no such sentence). In `guard.test.mjs`, which the `docs/openspec-flow.md` key of the map lists (a document key lists no slow test, and `roadmap-loop-conductor.test.mjs` is slow) |
+| `roadmap-loop-conductor.test.mjs` | `conductor locks envelope run: a tick's session whose hook payload's cwd is a linked worktree of the root, as after the drive's cd, is the same run, and a linked worktree of another root is not` | D-32 | new: red at 5d16c21c (`roadmapRunOf` is null from the worktree). The worktree is added with `git worktree add` under `<root>/.claude/worktrees/a`, the other root's under its own `.claude/worktrees/`; both cwd forms, the main checkout and the worktree, give `{ command: 'roadmap tick', stopping: false }` |
+| `roadmap-loop-conductor.test.mjs` | `conductor locks real firing: from the claimed change's worktree, the payload's cwd after the drive's cd, the stop with a live claim and no wait is refused claim-open once and a hand-off is judged for the claimed change` | D-32 | new: red at 5d16c21c (`allow no-run`, the offline reproduction of defect 7: the same `Stop` payload from the main checkout gives `refuse claim-open`) |
+| `roadmap-loop-conductor.test.mjs` | `conductor locks envelope run: no run without the line, with another task's tag, another root, the line outside the tag, or the text typed later` | D-32, D-33 | K: another root is another repository (another common dir), and `taskIdOf(other)` and `other-task-1` fail `isTaskIdOf` for `root` |
+| `tick-gate.test.mjs` | `tick-gate AC-3 hook (<form>): nothing ready blocks, from the main checkout and from a worktree` | D-32 | K: `tick-gate.mjs`'s `sameFolder` is not changed (the prompt hook reads only the firing's first prompt, at the task's working directory); the prompt names the folder it is fired from |
+| `roadmap-loop-conductor.test.mjs` | `conductor locks envelope copies: guard's run detection and tick-gate's rootOfPrompt both read a tag named the root's task id followed by -<n> (one to four digits, no leading zero), from the real firing and probe 2's form, and both refuse -0, -02, five digits and that suffix on another root's id` | D-33 | new: red at 5d16c21c (both readers are null for `<taskIdOf(root)>-2`) |
+| `tick-gate.test.mjs` | `tick-gate AC-3 hook: a tag named the root's task id followed by -2 lets a ready firing through with the tick's note, in the envelope and the real firing, as the id itself does` | D-33 | new: red at 5d16c21c (the hook prints nothing) |
+| `tick-gate.test.mjs` | `tick-gate AC-3 hook: a tag of another task's name prints nothing` | D-33 | E: renamed `tick-gate AC-3 hook: a devkit-roadmap-tick tag whose name is neither this root's task id nor it with -<n>, its line naming this root, blocks with the reason naming the task and logs task-id-unread; a tag of another task's name or a line of another root prints nothing`. Its first case, `ENVELOPE(world.main, 'devkit-roadmap-tick-other-12345678')`, now asserts the block and its reason, and, with `DEVKIT_HOOK_LOG`, the line `{ mode: 'prompt', decision: 'block', why: 'task-id-unread' }`; `some-other-task` and a `devkit-roadmap-tick-other-12345678` tag whose line names `join(world.base, 'elsewhere')` print nothing and log nothing. Red first on the block. Invariant: a firing of this project's tick envelope is never let through silently, and any other prompt prints nothing; layer: `gate`; suite: the hook's tests |
+| `tick-gate.test.mjs` | `tick-gate AC-3 hook: DEVKIT_HOOK_LOG gets one JSON line per decision, none for a prompt it ignores` | D-33 | K: its prompts are the computed id's envelope and `hello` |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-2 run: --after task=installed:<taskId>-2 records the id the app gave, and the run's end names that id to delete` | D-33 | new: it pins what passes (`taskReportOf` and `runCmd` already record the reported id, and `roadmap-task-left` names `run.task.id`), seen passing at 5d16c21c, so the next rule keeps it |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-2 run: --after task=installed:<id> or task=exists:<id> with an id that is neither the action's taskId nor it with -<n> records nothing and prints the reply roadmap-task-id-unread` | D-33 | new: red at 5d16c21c (the id is recorded). Asserts exit 0, the stdout equal to `render('en', 'roadmap-task-id-unread', { id, task })` and the run file unchanged, for `devkit-roadmap-tick-other-12345678`, `<taskId>-02` and `<taskId>x` |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-2 run: typed after an end with the old task listed gives install-task, and its exists report records the same id` and the other `installed(root, …, id)` callers | D-33 | K: each reports the action's own `input.taskId` |
+| `roadmap-loop-conductor.test.mjs` | `conductor skill typed: a listed task with the taskId or the taskId followed by -<n> is the run's task, and a taskId the app gives as taken is created once with the id it offers and reported as given` | D-33 | new: red (the skill's `install-task` item names only `input.taskId` and "exactly as given"). The `plugins/openspec/skills/devkit/SKILL.md` key does not list this slow file, so the sentence lands in the commit that edits `roadmap-loop.mjs` (task 7.11), whose key selects it |
+| `roadmap-loop-conductor.test.mjs` | `conductor skill typed: the typed command loads the scheduled-task tools, installs the one task, watches the owner list and says the @run line once` | D-33 | K: its patterns (`--after task=exists:<id>`, `--after task=installed:<id>`, `--after task=refused`) stay in the item |
+| `change-loop-next.test.mjs` | `change-loop replies: no internal term in either language` | D-33 | K: it renders `roadmap-task-id-unread` with the sample `id` and `task`; the text names no file, option, internal word or backtick, and the two languages differ |
+| `project-loop-rounds.test.mjs` | `project-loop start: every new message key renders in both languages with no internal term` | D-33 | K: `roadmap-task-id-unread` is not one of its `NEW_KEYS`; the same keys in `en` and `pt-BR` hold with the key in both tables |
 
 The pin rule for the records (D-16): before a task adds a `- Amended by` or `- Status:` line to an
 ADR, it greps the test files for that ADR's file name and for anchored patterns on its header
@@ -1997,6 +2026,125 @@ looked for in `hook.jsonl` (a `stop` line with `decision: block` in a tick's ses
 6.4 keep their text; they run on this recipe after phase 7, their ids `a`, `b`, `c` read as
 `item-a`, `item-b`, `item-c`.
 
+### D-32 A tick's session is the root's from its change's worktree too (defect 7, coordination-locks, D-11)
+
+Found by the owner's Mac running round 2's recipe again on `5d16c21c` (phase 7's tasks 7.1 to 7.7
+built; defects 1 and 5 seen gone): once the tick's drive runs `cd <root>/.claude/worktrees/<change>`,
+as every drive does to work in the change's worktree, the hook payload's `cwd` is that worktree, and
+every later `stop`, `agent` and `subagent-stop` line of the session reads `allow no-run` while the
+claim is live. The cause is `roadmapRunOf` (`plugins/openspec/hooks/guard.mjs:1485`): it keeps a tick
+event only when `sameRoot(findRoot(input.cwd), event.tickRoot)`, and `findRoot` of a path in the
+worktree stops at the worktree (it holds `openspec/changes`), whose real path is not the root the
+tag's line names. Reproduced offline: a `Stop` payload with `cwd` the main checkout gives `refuse
+claim-open`; with `cwd` `<root>/.claude/worktrees/item-d` it gives `allow no-run`.
+
+- **The rule.** The tick event is the session's own when the session's root and the tick's root are
+  the same folder or two checkouts of one repository: `sameClone(a, b)` in `guard.mjs`, true when
+  `sameRoot(a, b)` holds, or when `a` is not null, `commonDirOf(a)` is not null and
+  `sameRoot(commonDirOf(a), commonDirOf(b))` holds. `roadmapRunOf` calls `sameClone` where it calls
+  `sameRoot` today; nothing else of the run detection changes (the first message only, the tag's
+  name, the root line inside the tag, the `devkit-roadmap:` line after it, D-26).
+- **Why `commonDirOf`.** It is already in `guard.mjs` (`guard.mjs:1906`, D-3): it reads `<root>/.git`
+  with `node:fs` only, a folder giving itself and a linked worktree's file `gitdir: <path>` giving
+  `<path>/commondir` resolved against `<path>`. So the check starts no process, which keeps the
+  locks' cost where it is on every hook call, and needs no sibling module: `guard.mjs` is also
+  downloaded alone in `ci` mode and loads no sibling at the top (D-26). `mainCheckout`
+  (`guard.mjs:1896`) would run `git rev-parse` on every `stop`, `agent` and `subagent-stop` call of
+  every session, and `run-file.mjs`'s readers are a sibling; neither is used. The run files the locks
+  then read are the common dir's already (`runFilePath`, `run-file.mjs:64`, through
+  `strictRunFile`), so a lock judged from the worktree reads the same run file as from the main
+  checkout.
+- **What stays apart.** A worktree of another repository has another common dir, and so does a
+  submodule (its `.git` file names `<super>/.git/modules/<name>`, with no `commondir`): neither is
+  the root's. A root with no readable `.git` (no git checkout) falls back to `sameRoot` alone, as
+  today. The scenario "Another scheduled task, or another project" of the coordination-locks delta
+  holds unchanged.
+- **The other places of the same shape.** `tick-gate.mjs`'s `gate` compares `findRoot(payload.cwd)`
+  with the prompt's root through `sameFolder` (`tick-gate.mjs:72`, `:83`). It is not changed: the
+  prompt hook reads only the firing's own prompt, which is the session's first, at the working
+  directory the task was created from (`proof/p1-hooks.md`, `start_cwd`), before any drive's `cd`;
+  no later prompt of the session carries the tag. Its test `tick-gate AC-3 hook (<form>): nothing
+  ready blocks, from the main checkout and from a worktree` is kept. `roadmap-loop.mjs` compares no
+  tick root with a `cwd`: its lock decisions (`roadmapStopDecision`, `roadmapAgentDecision`,
+  `roadmapSubagentStopDecision`) read the run file through `strictRunFile(input.cwd)`, git's common
+  dir, and its verbs work from `mainRoot(start)` (`change-loop.mjs:1512`), so neither needs the fix.
+- **The record.** `ADR 0040` decision 2 says the line names `<root>` "for the session's own root"; a
+  linked worktree of the project is a checkout of that root (decision 3 has the tick's session drive
+  the change "in the change's own worktree"), so this decision reads the record and does not change
+  it. The coordination-locks delta's requirement "A roadmap run is known from the session's own
+  record" names the worktree and gains two scenarios.
+
+### D-33 The scheduled task's id is the one the app gave (defect 8, D-5, D-4, coordination-locks)
+
+Found by the same run: a scheduled task the owner deleted in the app leaves its folder in
+`~/.claude/scheduled-tasks/<id>/`, so the app does not create the same id again and offers
+`<id>-2`. The session created `<taskId>-2`; then `taskIdOf(root)` (`tick-gate.mjs:25`) is not the
+tag's name, so `rootOfPrompt` (`tick-gate.mjs:36-45`) returns null and the prompt hook prints nothing
+for every firing, with nothing logged, and `guard.mjs`'s `rootOfTickPrompt` (`guard.mjs:1041-1046`,
+`tickTaskId(line[1]) === tag[1]`) reads no tick either. The run file records the id the session
+reported: `run`'s `--after task=installed:<id>` already writes `task.id` as given
+(`roadmap-loop.mjs:1204`, `taskReportOf` at `:1118-1126`).
+
+- **The rule both readers use: the computed id or that id with `-<n>`.** A tag's name `name` is the
+  task of the root `r` its line names when `name === taskIdOf(r)`, or when `name` is `taskIdOf(r)`
+  followed by `-` and a whole number of one to four digits with no leading zero (`-2`, `-17`; not
+  `-0`, `-02`, `-12345`). `isTaskIdOf(name, root)` is exported by `tick-gate.mjs`, used by its
+  `rootOfPrompt` and imported by `roadmap-loop.mjs`; `guard.mjs` keeps its own copy beside
+  `tickTaskId` for `rootOfTickPrompt` (downloaded alone in `ci` mode, D-26), and a conductor test
+  holds the two copies to the same answers.
+- **Why it is safe.** The computed id ends in the first 8 hexadecimal digits of the root's SHA-256;
+  a suffix comes after them, so another root's tag matches only through a hash collision, as today.
+  A suffix of one to four digits is never 8 characters long, so `<id>-<n>` is never another root's
+  computed id. The tag must still hold the line `devkit-roadmap-tick: <root>` of this project and
+  the session's root must be that root (D-11, D-32).
+- **Why not the recorded `task.id`.** Reading the run files' `task.id` to accept a tag would make
+  both readers read files before they know the prompt is a tick (D-4: `tick-gate.mjs` imports and
+  reads nothing before the raw match) and would make a tick of a run file someone edited or lost
+  unreadable. The rule is a pure function of the prompt; the recorded `task.id` stays what names the
+  task to the owner (`roadmap-task-left` at the run's end, D-5) and what `run`'s report check below
+  refuses when it is outside the rule.
+- **The install step takes the id the app gave.** The `install-task` item of the skill's typed
+  command (`plugins/openspec/skills/devkit/SKILL.md`, "The typed command") gains: a listed task whose
+  id is the action's `input.taskId` or `input.taskId` followed by `-<n>` is the run's task
+  (`--after task=exists:<that id>`); when the app does not create `input.taskId` because the id is
+  taken and offers or uses `input.taskId` followed by `-<n>`, the session creates the task once with
+  that id as `taskId` (the one field changed) and reports `--after task=installed:<the id the app
+  gave>`; any other id is reported `--after task=refused` with the app's reply said. In `runCmd`
+  (`roadmap-loop.mjs`), a report `installed` or `exists` whose id fails `isTaskIdOf(id, start)`
+  records nothing and prints the reply `roadmap-task-id-unread`, exit 0, as `task=refused` does.
+- **The reply's text**, a new key of `MESSAGES` in `change-loop.mjs` in both languages:
+  `'roadmap-task-id-unread': 'The app gave the run\'s scheduled task the id {id}, which the hooks do not read as this project\'s task ({task}, or {task} followed by a dash and a number): nothing was started; delete that task in the app and type /devkit roadmap again.'`,
+  and its pt-BR twin,
+  `'O app deu à tarefa agendada da rodada o id {id}, que os hooks não leem como a tarefa deste projeto ({task}, ou {task} seguido de um traço e um número): nada foi começado; apague essa tarefa no app e digite /devkit roadmap de novo.'`
+  The pins of a new key, searched by key name and by the tests that render every key (CLAUDE.md):
+  `change-loop replies: no internal term in either language` (`change-loop-next.test.mjs`, renders
+  every key with its sample parameters, `id` and `task` among them) and `project-loop start: every
+  new message key renders …` (`project-loop-rounds.test.mjs`, the same keys in both tables); both
+  hold with the key in both tables (K rows of D-15).
+- **A firing never silently ignored.** In `tick-gate.mjs`'s `gate`, a prompt whose
+  `<scheduled-task name="devkit-roadmap-tick-…">` tag holds the line `devkit-roadmap-tick: <root>`,
+  whose name fails `isTaskIdOf(name, root)`, and whose root is the payload's own root (`findRoot` of
+  its `cwd`, `sameFolder`) in an opted-in project, is blocked: `logDecision(env, session, 'block',
+  'task-id-unread')` when `DEVKIT_HOOK_LOG` is set, and `{ decision: 'block', reason: 'devkit
+  roadmap: this scheduled task is <name>, which is not this project\'s task (<taskIdOf(root)>, or it
+  followed by -<n>); delete it in the app and type /devkit roadmap again' }`. A block costs no model
+  call (task 3.6) and its reason is the one channel a firing has besides the note, as the run's end
+  uses it (`devkit roadmap: the run is over; delete its scheduled task in the app`). A tag whose name
+  does not start with `devkit-roadmap-tick-`, or whose line names another root, prints nothing as
+  today (another task, another project). `rootOfPrompt` keeps its answer (the root, or null); the
+  unread case is found by a second reader, `unreadTaskOf(prompt)` (`{ name, root }` or null), called
+  only after `rootOfPrompt` gave null and the raw match held. `guard.mjs` needs no unread case: such
+  a firing never reaches the model, so its session has no hook calls to judge.
+- **AC-3 read with it.** AC-3's "any other prompt … gets no output" is read as before: a firing whose
+  tag and line are this project's is a tick's envelope, not another prompt; the bare stored prompt,
+  another task's tag and another root's line still print nothing.
+- **The record.** `ADR 0040` decision 2 describes the tag as `<scheduled-task
+  name="devkit-roadmap-tick-...">`, which holds `<id>-<n>`, and decision 1 names one task of the
+  project with no id rule; D-5 is the plan's, so no record changes. The roadmap-conductor delta's
+  new requirements "The run's scheduled task is the id the app gave" and "A firing is read by its
+  task's id or that id with the app's suffix" and the coordination-locks delta's "A roadmap run is
+  known from the session's own record" state it, each with its scenarios.
+
 ### Alternatives considered
 
 | Option | Why not |
@@ -2025,6 +2173,10 @@ looked for in `hook.jsonl` (a `stop` line with `decision: block` in a tick's ses
 | A count of refusals per delegated hold, ending it `blocked` after N (D-28) | The tick cannot tell a refusal from a session that died; a mark cleared by the next claim needs no count and no new end |
 | Fast-forward the main checkout before `helper-next` judges (D-29) | A tick would write the owner's checkout (dirty files, another branch checked out); reading the fetched `origin/<base>` decides the same with no write |
 | A host fix or a pack-side copy of the options (D-30) | The options are the host's to pass; the pack reads them where the host puts them, says when it used a default, and the docs say where to set them |
+| The worktree's root compared through `mainCheckout` or `git rev-parse` (D-32) | A process on every `stop`, `agent` and `subagent-stop` call of every session; `commonDirOf` reads the same answer from `.git` with `node:fs`, already in `guard.mjs` |
+| The skill never changes into the worktree, running every command with `git -C` and absolute paths (D-32) | Every stage agent and every change-loop step works in the worktree; the locks must read the session wherever its drive works |
+| The readers accept the run files' recorded `task.id` (D-33) | Both readers would read files before they know the prompt is a tick (D-4), and a lost or edited run file would make the firings unreadable; the suffix rule is a pure function of the prompt and stays safe through the root's hash |
+| The skill asks the owner to delete the task's folder and create the id again (D-33) | The folder is the host's; the owner's step is one more chore at every run after a deletion, and the app already offers an id the rule can read |
 
 ## Risks / Trade-offs
 
@@ -2088,6 +2240,12 @@ looked for in `hook.jsonl` (a `stop` line with `decision: block` in a tick's ses
   the task run's summary.
 - [An id of the roadmap `open` refuses (D-27)] → one passing firing, then the `blocked` hold and the
   owner's line naming the `name-invalid` reply; the queue goes on at the next firing.
+- [A drive's working directory outside the root and its worktrees (D-32)] → the locks read no run
+  there, as before; the skill's drive works in the main checkout and the change's worktree only, and
+  the re-run of 6.1 reads every `stop` line of `hook.jsonl` after the drive's `cd`.
+- [The app gives an id outside the `-<n>` rule (D-33)] → the skill reports it `task=refused` and
+  `run` refuses it with `roadmap-task-id-unread` anyway, so no run records a task its firings cannot
+  name; a task of such an id that fires is blocked with the reason, never let through silently.
 
 ## Migration Plan
 
@@ -2106,14 +2264,16 @@ looked for in `hook.jsonl` (a `stop` line with `decision: block` in a tick's ses
 Order: the proof (phase 1, probe 2 still owed); the data and the verbs (phase 2); the hook, the locks
 and the blocked tick's headless run (phase 3); the tick's drive and the texts (phase 4); the removal
 (phase 5); the real run, with the scheduled firing's measurement, and the checks (phase 6); the
-real-run fixes (phase 7, D-26 to D-31), built test first after round 2 of 6.1 to 6.4, which then run
-again on the rewritten recipe.
+real-run fixes (phase 7, D-26 to D-31, then D-32 and D-33 from the Mac's run on `5d16c21c`), built
+test first after round 2 of 6.1 to 6.4, which then run again on the rewritten recipe.
 
 **Per surface.**
 - `plugins/openspec/hooks`: D-2 to D-8, D-10 to D-14, D-25 (`test-slots.mjs`, `test-run`, the
   `openspec/`-only pull request in `deliver-check.mjs`, `conductedOf` in `guard.mjs`); phase 7:
-  `guard.mjs` (D-26), `roadmap-loop.mjs` (D-27 to D-29), `change-loop.mjs` (D-29's
-  `blocked-why.base-only` key, task 7.5b), `tick-gate.mjs` (D-30), `roadmap-loop-fixtures.mjs` (D-26).
+  `guard.mjs` (D-26, D-32's `sameClone`, D-33's copy of the id rule), `roadmap-loop.mjs` (D-27 to
+  D-29, D-33's report check), `change-loop.mjs` (D-29's `blocked-why.base-only` key, task 7.5b; D-33's
+  `roadmap-task-id-unread` key), `tick-gate.mjs` (D-30, D-33's `isTaskIdOf`, `unreadTaskOf` and the
+  block), `roadmap-loop-fixtures.mjs` (D-26).
 - `plugins/openspec/.claude-plugin/plugin.json`: the two settings of D-25.
 - `scripts/test-suite.mjs`: D-25's ceiling.
 - `plugins/openspec/skills`: D-9's skill text (the tick's drive of D-7), the removed
@@ -2146,12 +2306,14 @@ again on the rewritten recipe.
   `openingOf`, `helperNext`, `tickCmd`), `plugins/openspec/hooks/tick-gate.mjs` (`noteOf`),
   `plugins/openspec/hooks/roadmap-loop-fixtures.mjs` (`firingOf`),
   `plugins/openspec/skills/devkit/SKILL.md` (the `record-delegated` and `precheck` items of "A
-  tick"), `docs/openspec-flow.md` ("The conductor"), `docs/adr/0040-helper-conductor.md` (the
+  tick"; D-33's `install-task` item of "The typed command"); for D-32 and D-33 also `guard.mjs`
+  (`sameClone`, `roadmapRunOf`, `rootOfTickPrompt`), `tick-gate.mjs` (`isTaskIdOf`, `rootOfPrompt`,
+  `unreadTaskOf`, `gate`), `roadmap-loop.mjs` (`runCmd`) and `change-loop.mjs` (`MESSAGES`), `docs/openspec-flow.md` ("The conductor"), `docs/adr/0040-helper-conductor.md` (the
   adr-author's revision, made at `dd27f311`; edited again only if task 7.1's review asks), the tests of D-15's phase 7 rows, and under this change's folder
   `proof/real-run-recipe.md` and `proof/decision.md`. No file is created or deleted.
 - Delete: `plugins/openspec/skills/devkit-session/SKILL.md`.
 
-**Estimate.** Optimistic 70 h · likely 109 h (the sum of the table below, phase 7's 13 h
+**Estimate.** Optimistic 72 h · likely 113 h (the sum of the table below, phase 7's 17 h
 included) · pessimistic 160 h (task
 6.1's stop-and-revise case of D-1 found in phase 6 with phases 4 and 5 built: a revision round of the
 plan, D-4's hook moved off `UserPromptSubmit` and the note's carrier, the `devkit` skill's "A tick"
@@ -2194,6 +2356,8 @@ which sends D-11's hand-off rule back to the planner).
 | Phase 7: a change no checkout holds, its archived or `base-only` end with the claim released, the message key (D-29, task 7.5b) | 1.5 | Core | LOW |
 | Phase 7: the note's defaults line and the docs (D-30) | 1 | Documentation | LOW |
 | Phase 7: the recipe for round 3, `decision.md`'s regex line, the gate (D-31, D-4) | 2 | Testing | LOW |
+| Phase 7: a tick's session read from the change's worktree, `sameClone` (D-32, task 7.10) | 1.5 | Core | LOW |
+| Phase 7: the task id the app gave, the readers' `-<n>` rule, the report check, the unread block, the skill's item, the message key (D-33, task 7.11) | 2.5 | Core | MEDIUM |
 
 **Risks** (probability × impact, mitigation):
 - Host behaviour differs from the plan (MEDIUM × HIGH): probe 2 settled the prompt form and the
@@ -2248,6 +2412,15 @@ which sends D-11's hand-off rule back to the planner).
 - The real first message's JSON shape differs from both forms D-26 reads (LOW × HIGH: the locks stay
   off in a real firing): the re-run of 6.1 looks for a `stop` line with `decision: block` in a
   tick's session and copies one transcript line; none found is a finding sent back before 6.2.
+- A linked worktree's `.git` file is not the layout `commonDirOf` reads (LOW × HIGH: the locks stay
+  off once the drive works in the worktree): `commonDirOf` is already tested against `git rev-parse
+  --git-common-dir` from a worktree (`tick-gate AC-3 commonDirOf`), and task 7.10's test runs the
+  locks from a worktree `git worktree add` made; the re-run of 6.1 reads the `stop` lines after the
+  drive's `cd`.
+- The app names a taken id another way than `<id>-<n>` (LOW × MEDIUM: the run starts with no task):
+  the skill reports `task=refused` with the app's reply and `run` refuses an unreadable id with
+  `roadmap-task-id-unread`, so the owner reads why and deletes the task; the re-run of 6.1 records the
+  id the app gave.
 
 **Assumptions** (each the place the plan breaks if reality differs):
 - The scheduled-tasks tool's names are `mcp__scheduled-tasks__{create,list}_scheduled_task`, and
@@ -2268,6 +2441,12 @@ which sends D-11's hand-off rule back to the planner).
   cover it, and the settings put in the project's `env` reached the hook.
 - The first user message of a real firing starts with the `<scheduled-task>` tag and holds no
   header line (`proof/run-real-2/prompt-ticks.jsonl`, 28 firings); D-26 reads it with or without one.
+- The tag's name is the task's id as created, and a task id the app takes over from a deleted task's
+  folder comes back as `<id>-<n>` (the Mac's run on `5d16c21c`, the coordinator's report: the app
+  offered `<id>-2`); D-33 reads `-<n>` of one to four digits.
+- A tick's drive works only in the main checkout and in the change's linked worktree under
+  `<root>/.claude/worktrees/` (the `devkit` skill's drive, D-7; the Mac's run on `5d16c21c`); D-32
+  reads both as the root's.
 - `updateRun`'s lock serializes writers of one run file across processes of one clone
   (`roadmap-loop.mjs:541`, the lock `runLockPath(file)`: `roadmap-run.lock` beside the default's file,
   `roadmap-run-<name>.lock` beside a named one; requirements triage item 3); no conductor write spans
@@ -2306,6 +2485,8 @@ which sends D-11's hand-off rule back to the planner).
   `cb274771`: the findings of D-26 to D-31.
 - The adr-author's revision of `ADR 0040` for D-26 and D-28, made at `dd27f311`; task 7.1 has the
   adr-reviewer pass it before the plan's re-approval is recorded.
+- The owner's Mac's run of round 2's recipe on `5d16c21c`, reported by the coordinator: the findings
+  of D-32 and D-33.
 
 ## Open Questions
 

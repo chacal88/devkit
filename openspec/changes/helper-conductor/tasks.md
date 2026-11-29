@@ -616,7 +616,7 @@ the same commit edit this file's header (its base line) and any task the merge s
 ## 6. The real run and the checks (phase 6)
 
 Round 2 of 6.1 to 6.4 ran on the owner's Mac (`proof/run-1.md` to `proof/run-4.md`) and found the
-defects phase 7 fixes (design D-26 to D-31). Tasks 6.1 to 6.4 keep their text and run again after
+defects phase 7 fixes (design D-26 to D-31; D-32 and D-33 from the Mac's run on `5d16c21c`). Tasks 6.1 to 6.4 keep their text and run again after
 phase 7's gate (7.9), on the recipe `proof/real-run-recipe.md` as D-31 rewrote it: the ids `a`, `b`,
 `c` below read as `item-a`, `item-b`, `item-c` (ids `open` accepts, D-27), the items run on the full
 script (`schema: devkit`), the owner types the command and writes the delegation line, a mid-stage
@@ -708,13 +708,15 @@ the re-run.
 
 Round 2 of tasks 6.1 to 6.4 on the owner's Mac (`proof/run-1.md` to `proof/run-4.md`, the raw data
 in `proof/run-real-2/`, merged at `cb274771`) found five defects and one fault of the recipe; design
-D-26 to D-31 decide them. Phase 7 starts once the re-approval of this revision is recorded (the
+D-26 to D-31 decide them. The owner's Mac then ran round 2's recipe again on `5d16c21c` (7.1 to 7.7
+built): defects 1 and 5 were gone, and defects 7 and 8 were found, which D-32 and D-33 decide and
+tasks 7.10 and 7.11 build, before 7.8 and 7.9. Phase 7 starts once the re-approval of this revision is recorded (the
 coordinator records it, given in advance under the owner's delegation), and its gate (7.9) passes
 before 6.1 to 6.4 run again. Every task is test first: write the D-15 rows of its decision ("The rows
 of phase 7"), see each new one fail on the code before the task (a row that says it pins what passes
 is seen passing instead), then make them pass; each edited test's commit names its invariant, its
 layer and its suite. No test file is added or moved, so `scripts/test-map.json` is not edited (D-15).
-Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
+The tasks run in the order listed (7.10 and 7.11 before 7.8). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
 
 - [x] 7.1 The record (D-26, D-28): the adr-author already revised `ADR 0040` at `dd27f311` (its context
   bullet on probe 2's envelope names the real firing's form, the tag first with no header; decision
@@ -790,12 +792,43 @@ Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
   `proof/real-run-recipe.md`.
   Check: `grep -n "Payload form (task 6.1, round 2)" openspec/changes/helper-conductor/proof/decision.md`
   prints one line, and `python3 scripts/check.py` exits 0.
-- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.5b's last commit, alone on the
+- [ ] 7.10 A tick's session from its change's worktree (D-32, defect 7): the D-32 rows first, test
+  first (the new `conductor locks envelope run: a tick's session whose hook payload's cwd is a linked
+  worktree of the root …` and `conductor locks real firing: from the claimed change's worktree …` in
+  `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`), each seen red at 5d16c21c (null from the
+  worktree; `allow no-run` where the main checkout's payload gives `refuse claim-open`);
+  `conductor locks envelope run: no run without the line, … another root …` and `tick-gate AC-3 hook
+  (<form>): nothing ready blocks, from the main checkout and from a worktree` read and kept. Then
+  `sameClone` (`sameRoot`, or the same `commonDirOf` of both, with `node:fs` only) in
+  `plugins/openspec/hooks/guard.mjs`, called by `roadmapRunOf` where it calls `sameRoot` today;
+  `tick-gate.mjs` and `roadmap-loop.mjs` unchanged (D-32 says why). Files:
+  `plugins/openspec/hooks/guard.mjs`, `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`.
+  Check: `node scripts/test-suite.mjs --test-name-pattern="^(conductor locks|tick-gate AC-3 hook)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/tick-gate.test.mjs`
+  passes, and `grep -c "sameRoot(findRoot" plugins/openspec/hooks/guard.mjs` prints `0`.
+- [ ] 7.11 The task id the app gave (D-33, defect 8): the D-33 rows first, test first (the new
+  `conductor locks envelope copies: … followed by -<n> …`, the two new `conductor AC-2 run: --after
+  task=installed:<taskId>-2 …` and `… records nothing and prints the reply roadmap-task-id-unread`,
+  the new `conductor skill typed: a listed task with the taskId or the taskId followed by -<n> …` in
+  `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`; the new `tick-gate AC-3 hook: a tag named
+  the root's task id followed by -2 …` and the edited `tick-gate AC-3 hook: a devkit-roadmap-tick tag
+  whose name is neither …` in `plugins/openspec/hooks/tick-gate.test.mjs`), each new or edited one
+  seen red at 5d16c21c except the `-2` record row, which pins what passes and is seen passing; the K
+  rows of D-33 read and kept. Then `isTaskIdOf`, its use in `rootOfPrompt`, `unreadTaskOf` and the
+  unread block with its log line in `gate` (`plugins/openspec/hooks/tick-gate.mjs`); the same rule in
+  `rootOfTickPrompt` beside `tickTaskId` (`plugins/openspec/hooks/guard.mjs`); the report check in
+  `runCmd` (`plugins/openspec/hooks/roadmap-loop.mjs`, `isTaskIdOf` imported from `tick-gate.mjs`);
+  the key `roadmap-task-id-unread` in both tables of `MESSAGES`
+  (`plugins/openspec/hooks/change-loop.mjs`), the texts D-33 gives; and, in the commit that edits
+  `roadmap-loop.mjs`, the `install-task` sentence of "The typed command" in
+  `plugins/openspec/skills/devkit/SKILL.md`. Files: those five, and the two test files. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(conductor (locks|AC-2|skill typed)|tick-gate AC-3 hook|change-loop replies|project-loop start)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/tick-gate.test.mjs plugins/openspec/hooks/change-loop-next.test.mjs plugins/openspec/hooks/project-loop-rounds.test.mjs`
+  passes.
+- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.11's last commit, alone on the
   machine: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, then `node scripts/test-suite.mjs` as a
   background command with `uptime`; `proof/checks-6.6.txt` and `proof/suite-6.7.txt` replaced with
   the new runs. Check: each check exits 0, and the `suite:` line ends `0 fail`.
-- [ ] 7.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
+- [ ] 7.9 Gate, after 7.10, 7.11 and 7.8: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
 
 ## Workflow follow-up
 

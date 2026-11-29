@@ -192,7 +192,10 @@ line `devkit-roadmap: [<name> ][round <k> ]<number>` or `devkit-roadmap: [<name>
 roadmap loop follows it, naming the run's roadmap (none: the default) and round. A first message that the run's scheduled task started (a
 `<scheduled-task>` tag of the run's task holding the line `devkit-roadmap-tick: <root>` for the
 session's own project, with or without the scheduler's header line before the tag) SHALL count as a
-typed `/devkit roadmap tick`; a first message whose content is a list of text blocks SHALL be read
+typed `/devkit roadmap tick`; the tag SHALL be the run's task's when its name is the project's task
+id or that id followed by `-<n>`, `<n>` a whole number of one to four digits with no leading zero,
+and the project SHALL be the session's own when the hook's working directory is in its root or in a
+linked worktree of the same repository; a first message whose content is a list of text blocks SHALL be read
 for the tag as their joined text, and never as a typed command. A typed `/devkit
 status` SHALL neither start nor end a roadmap run. The run of `/devkit change` SHALL be read as before.
 
@@ -231,6 +234,18 @@ status` SHALL neither start nor end a roadmap run. The run of `/devkit change` S
 #### Scenario: Another scheduled task, or another project
 - **WHEN** the session's first message is the scheduler's firing of a task of another name, or its line names another project's root
 - **THEN** the session is in no roadmap run
+
+#### Scenario: A tick's session working in its change's worktree
+- **WHEN** the session's first message is the scheduler's firing of the run's task for this project, the tick's `devkit-roadmap: 1` line follows it, and the session's stop comes from the claimed change's linked worktree of the project while its claim is live
+- **THEN** the session is in the roadmap run, and its stop is refused once as it is from the project's root
+
+#### Scenario: A linked worktree of another project
+- **WHEN** the session's first message is the scheduler's firing of a task for one project, and the hook's working directory is a linked worktree of another repository
+- **THEN** the session is in no roadmap run
+
+#### Scenario: The task's id with the app's suffix
+- **WHEN** the session's first message is the scheduler's firing of a task named the project's task id followed by `-2`, its line naming this project, and a `devkit-roadmap: 1` line follows it
+- **THEN** the session is in the roadmap run
 
 #### Scenario: The words typed later
 - **WHEN** the owner types the line `devkit-roadmap-tick: <root>` in a later message of a session
