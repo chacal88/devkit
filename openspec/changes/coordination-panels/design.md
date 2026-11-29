@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=2 commit=e8caf4fadeb43f6d42b0bcb914bd96aa00307da9 -->
+<!-- devkit-stage design result=passed attempt=3 commit=afab2127a9a191cd7401580da1ff2fd171036bc9 -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -6,8 +6,8 @@ Motivation: [proposal.md](proposal.md), "Why". Behaviour: the three deltas under
 `ADR [coordination-panels]` ([docs/adr/coordination-panels.md](../../../docs/adr/coordination-panels.md)).
 Screens: [mockup.md](mockup.md) and [mock/](mock/). Plan base `100d2730`; every line number below was
 read there and holds at `e8caf4fa`, the branch with `origin/main` `1ec70d1e` (split-roadmaps) merged in
-`84451766`. That merge touched no code, but it moved the work: `openspec/roadmap.md` now holds 1 open
-line of 74 (`jira-entry-live`), and the other 12 open lines are in five named roadmaps
+`84451766`. That merge touched no code, but it moved the work: `openspec/roadmap.md` now holds 1 unticked
+line of 74 (`jira-entry-live`; 69 lines archived, 4 ticked but not archived), and the other 12 open lines are in five named roadmaps
 (`openspec/roadmaps/compozy.md` 1, `coordinator.md` 3, `panels.md` 2, this change's line among them,
 `suite.md` 4, `train.md` 2). So no total of the pane may read the default board alone: D-13's
 several-boards rule decides every count that spans roadmaps. Task 1.1 keeps its ancestor check.
@@ -81,32 +81,41 @@ session still sees its change panel (D-6).
 them). `--board` with `--json` is the usage error (exit 3). For every valid roadmap of
 `listRoadmaps(start).roadmaps` (`guard.mjs:1697`), `default` first then by name, it runs
 `collectRoadmap(cwd, { ...statusCmd's options, roadmap: name, withDates: true })` and maps the facts with
-`boardJsonOf(facts, { name, file, runExists })`. It prints:
+`boardJsonOf(facts, { name, file, rounds, runExists })`, where `rounds` is that roadmap's parsed rounds as
+the same `listRoadmaps(start).roadmaps` entry gives them (`{ title, items }[]`, `parseRoadmap`): the
+facts' `lines` carry only each line's round title, so a heading with no line exists only there.
+`collectRoadmap`'s return is not widened for it. It prints:
 
 ```json
 { "version": 1,
   "roadmaps": [
-    { "name": "default", "file": "openspec/roadmap.md", "archived": 68, "total": 86, "places": 4,
-      "rounds": [{ "label": "29", "title": "Round 29: ...", "delivered": 2, "total": 11 }],
-      "inProgress": [{ "id": "a", "machine": null, "phases": 5 }, { "id": "s", "machine": "avell", "phases": null }],
-      "ready": [{ "id": "r" }],
-      "waiting": [{ "id": "w", "waitsFor": "a" }],
-      "stuck": [{ "id": "b", "reason": "a step of the archive failed" }],
-      "archived": ["newest-id", "older-id"] } ],
+    { "name": "default", "file": "openspec/roadmap.md", "archived": 69, "total": 74, "places": 4,
+      "rounds": [{ "label": "29", "title": "Round 29: ...", "delivered": 2, "total": 11 },
+                 { "label": "Notes", "title": "Notes", "delivered": 0, "total": 0 }],
+      "groups": {
+        "inProgress": [{ "id": "a", "machine": null, "phases": 5 }, { "id": "s", "machine": "avell", "phases": null }],
+        "ready": [{ "id": "r" }],
+        "waiting": [{ "id": "w", "waitsFor": "a" }],
+        "stuck": [{ "id": "b", "reason": "a step of the archive failed" }],
+        "archived": ["newest-id", "older-id"] } } ],
   "invalid": ["openspec/roadmaps/Beta.md"] }
 ```
 
+- Keys: a roadmap object holds `name`, `file`, `archived`, `total`, `places`, `rounds` and `groups`, each
+  once; `groups` holds the five groups and nothing else. `archived` is always the count and
+  `groups.archived` always the id list.
 - `archived` and `total`: lines of the classes `archived` and `archived-unticked`, and all lines, of
   `classifyLines`. `places`: `run.places` when `runFilePath(start, name)` exists (`run-file.mjs:23`),
   else `null` (`readRun` gives one place for a missing file, so existence is checked first).
-- `rounds`: every `## ` heading of the file in order (`parseRoadmap`, `guard.mjs:1754`), `label` from
+- `rounds`: every `## ` heading of the `rounds` argument in order (`parseRoadmap`, `guard.mjs:1754`), `label` from
   `roundLabelOf(title)` (`guard.mjs:1667`, the heading's title when it gives `null`), `delivered` its archived lines, `total` its lines (an id
-  counts at its first line, as `classifyLines` does). A heading with no line has `total` 0.
-- `archived` (ids): newest archive date first, from `archivedDates` (`change-loop.mjs:1999`), ties in
+  counts at its first line, as `classifyLines` does: a later duplicate counts in no round). `delivered` reads
+  each line's class from the facts' `lines` by id. A heading with no line has `total` 0.
+- `groups.archived` (ids): newest archive date first, from `archivedDates` (`change-loop.mjs:1999`), ties in
   reverse file order. `collectRoadmap` gains `withDates = false`: when true it reads `archivedDates` once
   (its keys are the `archived` set it reads today) and returns `archivedOn` (`{ id: 'YYYY-MM-DD' }`);
   without it the facts are what they are today.
-- `phases` on an in-progress item: `f.phaseTotals[id]` (`:891-900`, read because `wheres` is `board`), or
+- `phases` on a `groups.inProgress` item: `f.phaseTotals[id]` (`:891-900`, read because `wheres` is `board`), or
   `null`. `machine`: the remote entry's machine (ADR 0020), `null` for this clone.
 - The reasons are in `--lang`: a stuck change's is the text `stateRow` gives; a line blocked by another
   roadmap carries the `line.<why>` message (`:651`).
@@ -122,25 +131,25 @@ them). `--board` with `--json` is the usage error (exit 3). For every valid road
 it walks `f.lines` and the unfinished changes exactly as `boardRows` does today and returns, per line,
 `{ id, group, block, text, waitsFor?, machine?, reason?, phases? }`:
 
-| Line or entry (today's branch in `boardRows`) | `block` (text) | `group` (JSON) |
+| Line or entry (today's branch in `boardRows`) | `block` (text) | `group` (the JSON's key under `groups`) |
 |---|---|---|
-| remote entry (`far`) | `running` | `inProgress` with `machine` |
-| placed entry, `stateRow` block `owner` or `running` | `owner` / `running` | `inProgress` |
-| placed entry, `stateRow` block `blocked` | `blocked` | `stuck`, `reason` = the row's text |
-| placed entry, `stateRow` block `queue`, reason `held-place` or `held-load` | `queue` | `ready` |
-| placed entry, `stateRow` block `queue`, reason `held-after` | `queue` | `waiting`, `waitsFor` = `f.waitsFor[id]` |
-| class `ready` | `queue` | `ready` |
-| class `waiting` | `queue` | `waiting`, `waitsFor` = `waitsToken ?? waitsFor` |
-| class `unresolved` | `blocked` | `stuck`, `reason` = the row's text |
-| class `archived` | none | `archived` |
-| class `archived-unticked` | `outside` | `archived` |
+| remote entry (`far`) | `running` | `groups.inProgress` with `machine` |
+| placed entry, `stateRow` block `owner` or `running` | `owner` / `running` | `groups.inProgress` |
+| placed entry, `stateRow` block `blocked` | `blocked` | `groups.stuck`, `reason` = the row's text |
+| placed entry, `stateRow` block `queue`, reason `held-place` or `held-load` | `queue` | `groups.ready` |
+| placed entry, `stateRow` block `queue`, reason `held-after` | `queue` | `groups.waiting`, `waitsFor` = `f.waitsFor[id]` |
+| class `ready` | `queue` | `groups.ready` |
+| class `waiting` | `queue` | `groups.waiting`, `waitsFor` = `waitsToken ?? waitsFor` |
+| class `unresolved` | `blocked` | `groups.stuck`, `reason` = the row's text |
+| class `archived` | none | `groups.archived` |
+| class `archived-unticked` | `outside` | `groups.archived` |
 | class `ticked`, `previous`; unfinished not on the roadmap | `outside` | none |
 | class `open` whose entry is `archived` (N8) | none | none |
 
 `boardRows` keeps its intro, counts, machines block, padding and every word: it builds `rows[block]`
 from `boardPlaces(f)` instead of its own loop (`:644-657`), so the text output is byte-identical (the
 existing board tests named in "Tests that pin the rules" pin it). `boardJsonOf` groups the same places.
-The waiting line of the Context keeps its text row; the JSON puts it under `waiting`; test T-9 pins
+The waiting line of the Context keeps its text row; the JSON puts it under `groups.waiting`; test T-9 pins
 both. Alternative rejected: a second loop in `boardJsonOf` (two classifiers that can drift, the split
 ADR 0017 removed); rewording `queue.turn` for a waiting line (the `roadmap-coordination` requirement "The
 board places each open change by its state" keeps every row's words; a follow-up line asks for it).
@@ -257,14 +266,14 @@ opened only on a press with `focus` and `closeOnEscape`; its `ui.close` clears `
 | 7 | Now box text | `inProgressSum` over every board (D-13); the first acting change's `reason.text` (state) | `As <k> changes em andamento seguem sozinhas. Quando uma precisar de você, ela aparece aqui.` / the reason | `The <k> changes in progress go on by themselves. When one needs you, it shows here.` / the reason |
 | 8 | Now box foot | none | `Responda na conversa. O painel só mostra.` | `Answer in the conversation. The panel only shows.` |
 | 9 | Train strip | `rounds` (board); glyph ✓ all delivered, ◐ some, ○ none, – no line | `Rodadas`, `<c> de <r> completas`; wagon `<glyph> <label> <d>/<t>` | `Rounds`, `<c> of <r> complete`; the same wagon |
-| 10 | In progress heading | `inProgress.length`, `places` | `Em andamento`, `<n> de <p>` or `<n>` | `In progress`, `<n> of <p>` or `<n>` |
-| 11 | In-progress line | `inProgress[j].id` (board); `stageTitle`, `phase`, `state` (state); `phases` (board); `stageCount` | `<id>`, `<k> de <m> etapas ›`; `<stage>[, fase <p> de <P>] · <who>` | `<id>`, `<k> of <m> stages ›`; `<stage>[, phase <p> of <P>] · <who>` |
+| 10 | In progress heading | `groups.inProgress.length`, `places` | `Em andamento`, `<n> de <p>` or `<n>` | `In progress`, `<n> of <p>` or `<n>` |
+| 11 | In-progress line | `groups.inProgress[j].id` (board); `stageTitle`, `phase`, `state` (state); `phases` (board); `stageCount` | `<id>`, `<k> de <m> etapas ›`; `<stage>[, fase <p> de <P>] · <who>` | `<id>`, `<k> of <m> stages ›`; `<stage>[, phase <p> of <P>] · <who>` |
 | 12 | Stage dots | `stageMarks(stages, stage)` (state) | ✓ ● ○ glyphs | the same |
-| 13 | Line on another machine | `machine` (board) | `aberta em <machine>` / `aberta em outra máquina` | `open on <machine>` / `open on another machine` |
-| 14 | Ready group | `ready` (board) | `Prontas para começar`, `<n>`; first line `próxima da fila` | `Ready to start`, `<n>`; `next in line` |
-| 15 | Waiting group | `waiting[j].waitsFor` (board) | `Esperando outra change`, `<n>`; `depois de <id>` | `Waiting for another change`, `<n>`; `after <id>` |
-| 16 | Stuck group | `stuck[j].reason` (board) | `Travadas`, `<n>`; empty: `Nenhuma. Uma change travada aparece aqui com o motivo.` | `Stuck`, `<n>`; `None. A stuck change shows here with its reason.` |
-| 17 | Archived fold | `archived` ids (board), `archivedCut(ids, 20)` | `› Arquivadas`, `<n>`; unfolded `… e <n> mais` | `› Archived`, `<n>`; `… and <n> more` |
+| 13 | Line on another machine | `groups.inProgress[j].machine` (board) | `aberta em <machine>` / `aberta em outra máquina` | `open on <machine>` / `open on another machine` |
+| 14 | Ready group | `groups.ready` (board) | `Prontas para começar`, `<n>`; first line `próxima da fila` | `Ready to start`, `<n>`; `next in line` |
+| 15 | Waiting group | `groups.waiting[j].waitsFor` (board) | `Esperando outra change`, `<n>`; `depois de <id>` | `Waiting for another change`, `<n>`; `after <id>` |
+| 16 | Stuck group | `groups.stuck[j].reason` (board) | `Travadas`, `<n>`; empty: `Nenhuma. Uma change travada aparece aqui com o motivo.` | `Stuck`, `<n>`; `None. A stuck change shows here with its reason.` |
+| 17 | Archived fold | the count `archived` and the ids `groups.archived` (board), `archivedCut(ids, 20)` | `› Arquivadas`, `<n>`; unfolded `… e <n> mais` | `› Archived`, `<n>`; `… and <n> more` |
 | 18 | Next boards | the other `roadmaps[i]`, each with its own header count, places line, strip and groups; no second Now box; a two-row space before each | caption `Roadmap` | caption `Roadmap` |
 | 19 | Help link | none; press: the help panel | `› Como usar`, `comandos` | `› How to use`, `commands` |
 | 20 | Footer | `refreshedAt`, `nextAt`, `pausedUntil` (the pane's clock) | `Atualizado há <a> · próxima em <b>`; `Atualizando…`; `Leituras pausadas: o GitHub limitou as chamadas. Voltam em <m> min.` | `Updated <a> ago · next in <b>`; `Updating…`; `Reads paused: GitHub limited the calls. Back in <m> min.` |
@@ -386,14 +395,14 @@ none, and no label holds one.
 no state entry: no who-acts text) Claude's. `stageCount(stages, stage)` is the index of `stage` in
 `stages` (the stages done before it); the roadmap line, the change panel heading, the stage detail's
 place and the band all call it. `stageMarks` gives `done` before, `now` at, `todo` after. `actingCount`
-counts unique ids of every board's in-progress and stuck groups whose state is the owner's.
+counts unique ids of every board's `groups.inProgress` and `groups.stuck` whose state is the owner's.
 `archivedCut(ids, 20)` gives the first 20 and the rest's count. `text.ts` holds `PT_BR` and `EN` of one
 type `PanelText`; `panelText(langOf(options))`.
 
 **Several boards: one rule.** Each board keeps its own header count, places line, strip and groups. Every
 figure that speaks for the whole project sums every board of the read, the named ones included:
-`inProgressSum` (unique ids of every board's in-progress group), `actingCount` (above), `archivedSum` and
-`totalSum` (the sums of each board's `archived` and `total`). They feed the Now box, drawn once above the
+`inProgressSum` (unique ids of every board's `groups.inProgress`), `actingCount` (above), `archivedSum` and
+`totalSum` (the sums of each board's top-level `archived` and `total` counts). They feed the Now box, drawn once above the
 first board (D-7 #6, #7), the change panel's "› Roadmap" (D-8 #15) and the band's roadmap line (D-11 #2);
 nothing reads the first or the default board alone. With one roadmap the sums are that board's own
 figures and the screen is the mock's. On the merged tree the default board has nothing in progress and
@@ -420,20 +429,29 @@ included. Node tests (new `plugins/openspec/hooks/roadmap-board.test.mjs`, suite
 the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--board', ...])` on
 `roundRepo` repositories of `test-fixtures.mjs`; worlds from `world` and, in `roadmap-loop-fixtures.mjs`, `sessionWorld`):
 
-- T-1 a line under way, T-2 a held-place and a held-load change in `ready`, T-3 a held-after change in
-  `waiting` with its dependency, T-4 a ready line, T-5 a waiting line with `waitsFor` and with a
-  `<roadmap>/<id>` token, T-6 a blocked change and an unresolved line in `stuck` with their reasons, T-7
-  archived and archived-unticked in `archived`, newest date first, ties reverse file order, T-8 ticked,
+- T-1 a line under way in `groups.inProgress`, T-2 a held-place and a held-load change in `groups.ready`,
+  T-3 a held-after change in `groups.waiting` with its dependency, T-4 a ready line, T-5 a waiting line
+  with `waitsFor` and with a `<roadmap>/<id>` token, T-6 a blocked change and an unresolved line in
+  `groups.stuck` with their reasons, T-7 archived and archived-unticked lines: their ids in
+  `groups.archived`, newest date first, ties reverse file order, and the top-level `archived` their count
+  (a number, never a list), the roadmap object's keys exactly `name`, `file`, `archived`, `total`,
+  `places`, `rounds`, `groups` and `groups`' keys exactly the five, T-8 ticked,
   previous and off-roadmap changes in no group; T-9 parity on the same world (non-session, session mode
   with the waiting `waits-turn` line, machines listed): every id's text block matches its group as the
   spec says, and `boardOf`'s text equals the text before the refactor (a golden string taken from the
   base); T-10 `places` from a run file and `null` without one (two roadmaps, `default` first); T-11 a
-  round with no line, its `total` 0, and `label`; T-12 a remote line's `machine`; T-13 `phases`; T-14
+  round heading with no line, from the `rounds` argument (`listRoadmaps`' parsed rounds), listed in file
+  order with `total` 0 and `delivered` 0, a duplicate id counted only in its first round, and `label`
+  from `roundLabelOf` or the title when it gives `null`; T-12 a remote line's `machine`; T-13 `phases`; T-14
   `invalid` files; T-15 no roadmap file: `roadmaps` empty, exit 0; T-16 `--board --json` exit 3;
   T-17 nothing written (`git status`, run files, worktrees); T-18 `version` 1 (and T-10 to T-14 run
-also on a world shaped as the merged tree: a default roadmap with every line archived but one, and one more ticked but not archived and named
-roadmaps holding the open lines); T-19 `withDates` false
-  leaves the facts as before, true adds `archivedOn`; T-20 the fixture contract (D-1); T-21 the docs
+  also on a world shaped as the merged tree: a default roadmap of 74 lines, 69 archived, 4 ticked but not
+  archived and 1 unticked, and named roadmaps holding the open lines); T-19 `withDates` false
+  leaves the facts as before, true adds `archivedOn`; T-20 the fixture contract (D-1): every key path of `fixtures/board.ts` (`version`, `roadmaps[].name`,
+  `.file`, `.archived`, `.total`, `.places`, `.rounds[].label`/`.title`/`.delivered`/`.total`,
+  `.groups.inProgress[].id`/`.machine`/`.phases`, `.groups.ready[].id`, `.groups.waiting[].id`/`.waitsFor`,
+  `.groups.stuck[].id`/`.reason`, `.groups.archived[]`, `invalid[]`) is one `boardJsonOf` prints, and the
+  reverse, each with the same JSON type; T-21 the docs
   follow (the config's ADR entry, ADR 0017's `Amended by` line, the guide's `status --board` sentence).
 - Panel tests, under `plugin test plugins/panel`: `model.test.tsx` (pure: each parser with version 1, a
   version 2, broken JSON; `whoActs` for each of the five states and a missing entry; `stageCount` and
@@ -498,8 +516,9 @@ the panel's `.test.tsx` files are not in the suite.
 `plugins/panel/README.md` (rewritten for the five screens, the reads, the refresh rule, read-only and the
 validator's calls line; the catalog markers kept), `plugins/panel/types/index.d.ts`, the panel section of
 `docs/openspec-flow.md` (`## The panel: devkit-panel`, `:400`) and its roadmap section (`status --board`),
-the `devkit-panel` row of `README.md` and of `docs/conventions.md`, `docs/catalog.md` by `python3 scripts/gen-catalog.py`
-(the description in `plugins/panel/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` names
+the `devkit-panel` row of `README.md` and of `docs/conventions.md` (`docs/catalog.md` does not change:
+it is generated from the pack manifests, skills and agents, none of which this change edits, and `python3 scripts/gen-catalog.py --check`
+stays green; the description in `plugins/panel/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` names
 buttons that fill the prompt, false after this change; no manifest is edited here, so the pull request rides
 the delivery train, and the description is `coordination-cleanup`'s),
 the `ADR [coordination-panels]` entry at the end of the `ADRs:` line of `openspec/config.yaml`, and `-
@@ -578,7 +597,7 @@ documents → the real run.
 - Modify: `plugins/openspec/hooks/roadmap-loop.mjs`; `scripts/test-map.json`;
   `plugins/panel/hooks/{register.tsx,panel.test.tsx,project.ts,detail.ts,report.ts,pane.tsx}`;
   `plugins/panel/{README.md,types/index.d.ts}`;
-  `docs/openspec-flow.md`; `README.md`; `docs/conventions.md`; `docs/catalog.md`; `openspec/config.yaml`;
+  `docs/openspec-flow.md`; `README.md`; `docs/conventions.md`; `openspec/config.yaml`;
   `docs/adr/0017-a-change-state-is-derived-in-one-place.md`; `plugins/openspec/hooks/guard.test.mjs`.
 - Delete: none.
 

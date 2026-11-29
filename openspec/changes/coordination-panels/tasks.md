@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=2 commit=e8caf4fadeb43f6d42b0bcb914bd96aa00307da9 -->
+<!-- devkit-stage tasks result=passed attempt=3 commit=afab2127a9a191cd7401580da1ff2fd171036bc9 -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -42,7 +42,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
 
 ## 1. The JSON board and a first live render of the new pane
 
-- [ ] 1.1 Before this task the coordinating session commits the plan files (this folder and
+- [x] 1.1 Before this task the coordinating session commits the plan files (this folder and
   `docs/adr/coordination-panels.md`). `1ec70d1e` is already merged (`84451766`); when
   `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing more is merged; otherwise run
   `git merge --no-ff origin/main`, resolving nothing by hand outside `openspec/`, and re-read what it
@@ -188,7 +188,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
 - [ ] 5.3 The documents of D-16: rewrite `plugins/panel/README.md`; the panel section and the reads of
   `docs/openspec-flow.md` (`## The panel: devkit-panel`); the `devkit-panel` rows of `README.md` and
   `docs/conventions.md`; no pack manifest is edited (the description in
-  `plugins/panel/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` is `coordination-cleanup`'s); `python3 scripts/gen-catalog.py`;
+  `plugins/panel/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` is `coordination-cleanup`'s, so `docs/catalog.md` does not change and `python3 scripts/gen-catalog.py --check` stays green);
   the entry `ADR [coordination-panels] the panels read the change state, a JSON board of every roadmap and
   the shown change's stage results and tasks, amends 0017` at the end of the `ADRs:` line of
   `openspec/config.yaml`; the line `- Amended by ADR [coordination-panels] (coordination-panels.md)` in

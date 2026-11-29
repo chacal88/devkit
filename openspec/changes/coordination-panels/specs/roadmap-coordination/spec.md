@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=2 commit=e8caf4fadeb43f6d42b0bcb914bd96aa00307da9 -->
+<!-- devkit-stage specs result=passed attempt=3 commit=afab2127a9a191cd7401580da1ff2fd171036bc9 -->
 # Spec Delta
 
 ## ADDED Requirements
@@ -17,6 +17,10 @@ nothing.
 #### Scenario: The groups
 - **WHEN** a roadmap holds one change under way, one ready line, one line after a change not archived, one blocked change and two archived lines
 - **THEN** each id is in its group once, the waiting one with the id it waits for, the blocked one with the reason in the person's language, and the archived ids newest first
+
+#### Scenario: One key per field
+- **WHEN** the board of any roadmap is printed
+- **THEN** its object holds `name`, `file`, `archived` and `total` (the two counts), `places`, `rounds` and one `groups` object holding `inProgress`, `ready`, `waiting`, `stuck` and `archived` (the archived ids), and no key appears twice
 
 #### Scenario: A round with no line
 - **WHEN** a roadmap holds a round heading with no line under it

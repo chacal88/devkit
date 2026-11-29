@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=2 commit=e8caf4fadeb43f6d42b0bcb914bd96aa00307da9 -->
+<!-- devkit-stage proposal result=passed attempt=3 commit=afab2127a9a191cd7401580da1ff2fd171036bc9 -->
 # Proposal
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
@@ -31,8 +31,9 @@ roadmap run, the named roadmaps of ADR 0039 and the change state of ADR 0017 are
   project's `openspec/config.yaml` (ADR [coordination-panels], decision 3).
 - Several roadmaps: each board keeps its own counts, strip and groups; the Now box (drawn once, above
   the first board), the change panel's "› Roadmap" and the band's roadmap line count every roadmap. On
-  this repository the default roadmap now holds 1 open line of 74 and the open work is in five named
-  roadmaps, so no figure for the whole project reads the default board alone. It runs neither
+  this repository the default roadmap now holds 1 unticked line of 74 (69 archived) and the open work
+  is in five named roadmaps, so no figure for the whole project reads the default board alone. The pane
+  runs neither
   `conduct-check` nor `deliver-check`, reads no transcript, lists no session and opens none.
 - **BREAKING** for the pane's users: the old pane's buttons (`Conduzir`, `Continuar aqui`, `Aprovar
   plano`, `Responder retro`), its detail pane of documents and delivery items, its child-session rows
@@ -123,7 +124,7 @@ and parity tests of `plugins/openspec/hooks/roadmap-board.test.mjs` on the merge
   undrawn; `panel.test.tsx` rewritten; new fixtures from real output; README and types; no manifest
   is edited.
 - Repository docs: `docs/openspec-flow.md` (the panel section and `status --board`), `README.md`,
-  `docs/conventions.md`, `docs/catalog.md` (generated), `openspec/config.yaml` (the ADR list) and
+  `docs/conventions.md`, `openspec/config.yaml` (the ADR list) and
   ADR 0017's header.
 - Dependencies: `roadmap-coordinator`, `change-state`, `roadmap-panel-study` (archived) and
   `multi-roadmaps` (ADR 0039, archived on the base); `split-roadmaps` (archived on the base: this
