@@ -875,11 +875,33 @@ const roundsOfRun = (mine, round) => (mine === null ? null : round === null ? mi
 // reads, for each change session recorded with a model and the one just reported started, the stage its change is at, its table and its
 // script's stage order, so that `decideRoadmap` can switch the session down (`stageModels`, stage-models D-6).
 // `fetchBase` is a `baseFetches()` record: given, each change's action fetches the base before it judges (once per record); `status` and the locks leave it out.
+// Each listed machine with what its probe answered (remote-worker D-4): its changes when it answered, none when it did not or `probe` is off.
+function askMachines(machines, lang, { probe = true, ssh } = {}) {
+  return machines.map((m) => {
+    const answer = probe ? askMachine(m, 'state', [m.folder, lang], { ssh }) : { ok: false };
+    return { name: m.host, host: m.host, folder: m.folder, places: m.places, answered: answer.ok, changes: answer.ok && Array.isArray(answer.data.changes) ? answer.data.changes : [] };
+  });
+}
+
+// The reads of a board that do not depend on the roadmap (coordination-panels D-1): the unfinished changes, the archive dates, the claims
+// on `origin` of every roadmap's lines and the listed machines' answers, made once and handed to each roadmap's `collectRoadmap`.
+function sharedReads(start, roadmaps, { env, gh, lang, machines, ssh }) {
+  const ids = roadmaps.flatMap((r) => r.rounds.flatMap((x) => x.items.map((i) => i.id)));
+  return {
+    list: unfinished(start, { env, gh }),
+    dates: archivedDates(start, { env, gh }),
+    claims: remoteClaims(start, { env, gh, ids }),
+    asked: askMachines(machines, lang, { ssh }),
+  };
+}
+
 // `withDates` (`status --board` only) also returns `archivedOn`, { <id>: 'YYYY-MM-DD' } of every archived id, from the same one read (coordination-panels D-1).
+// `phases` reads `phaseTotals` whatever `wheres` is; `shared` (`status --board` only, a `sharedReads` record) hands in the reads that do not
+// depend on the roadmap, so a board of several roadmaps makes each of them once.
 export function collectRoadmap(cwd, {
   env = process.env, lang = 'pt-BR', load = 0, limit = DEFAULT_LIMIT, openspec, gh, after = {}, wheres = 'new', readFlying = false, readOwn = true, turn,
   machines = [], machinesText = '', probe = true, ssh, claimsGh, retry = false, models = false, fetchBase = false, roadmap = 'default', round = null,
-  withDates = false,
+  withDates = false, phases = false, shared = null,
 } = {}) {
   const l = normalizeLang(lang);
   const start = findRoot(cwd);
@@ -893,7 +915,7 @@ export function collectRoadmap(cwd, {
   const mineIds = new Set(mine ? idsOf(mine) : []);
   const otherIds = new Set(all.filter((r) => r.name !== roadmap).flatMap(idsOf).filter((id) => !mineIds.has(id)));
   const unresolved = crossProblems(all).get(roadmap);
-  const list = unfinished(start, { env, gh });
+  const list = shared?.list ?? unfinished(start, { env, gh });
   const whereFor = (u) => {
     const flying = run.inflight[u.id];
     if (flying?.kind === 'agent') return render(l, 'where.finishing', { stage: stageTitleOf(u, flying.stage, l) });
@@ -909,14 +931,14 @@ export function collectRoadmap(cwd, {
   const ownOf = (id) => Boolean(run.changeSessions && (run.startedSessions[id] || isSessionStart(after[id]) || run.tickets[id]?.claimedBy));
   if (rounds === null) return { ...common, hasRoadmap: false, lines: [], unfinished: list.map((u) => ({ id: u.id, where: whereFor(u) })) };
 
-  const dates = withDates ? archivedDates(start, { env, gh }) : null;
+  const dates = withDates ? (shared?.dates ?? archivedDates(start, { env, gh })) : null;
   const archived = dates ? new Set(dates.keys()) : archivedOnDefault(start, { env, gh });
   const onRoadmap = mineIds;
   const open = new Set(list.map((u) => u.id));
   const byId = new Map(list.map((u) => [u.id, u]));
   // The branches on `origin` that hold a roadmap line's change: a change not open in this clone is open on another machine (D-5). The claims of every roadmap's
   // lines are read: the runs share one pool, so a place on a machine is counted over all of them (D-9).
-  const read = remoteClaims(start, { env, gh: claimsGh ?? gh, ids: [...mineIds, ...otherIds] });
+  const read = shared?.claims ?? remoteClaims(start, { env, gh: claimsGh ?? gh, ids: [...mineIds, ...otherIds] });
   const elsewhere = new Map([...read.claims].filter(([id]) => !open.has(id) && !archived.has(id)));
   // The changes another roadmap lists that are open on each machine, claimed on `origin` or unfinished in this clone: they count in the fewest-open choice.
   const heldElsewhere = new Map();
@@ -924,10 +946,7 @@ export function collectRoadmap(cwd, {
   for (const [id, claim] of read.claims) if (otherIds.has(id) && !archived.has(id) && claim.machine) hold(claim.machine, id);
   for (const u of list) if (otherIds.has(u.id)) hold(thisMachine(), u.id);
   const otherOpen = Object.fromEntries([...heldElsewhere].map(([machine, ids]) => [machine, ids.size]));
-  const asked = machines.map((m) => {
-    const answer = probe ? askMachine(m, 'state', [m.folder, l], { ssh }) : { ok: false };
-    return { name: m.host, host: m.host, folder: m.folder, places: m.places, answered: answer.ok, changes: answer.ok && Array.isArray(answer.data.changes) ? answer.data.changes : [] };
-  });
+  const asked = shared?.asked ?? askMachines(machines, l, { probe, ssh });
   // First every open line, to read each one's action (a change in flight or declared is not read: N1 and N2 come first), then
   // the classes again with the changes on the previous script known.
   const actions = {};
@@ -961,7 +980,7 @@ export function collectRoadmap(cwd, {
   const wanted = (u) => wheres !== 'none' && (wheres === 'board' ? !onRoadmap.has(u.id) : openLines.has(u.id) && (wheres === 'open' || run.announced[u.id] === undefined));
   const wheresMap = Object.fromEntries(list.filter(wanted).map((u) => [u.id, whereFor(u)]));
   const phaseTotals = {};
-  if (wheres === 'board') {
+  if (wheres === 'board' || phases) {
     for (const id of openLines) {
       try {
         const dir = locateChange(byId.get(id).root, id)?.dir;
@@ -1757,16 +1776,19 @@ function roadmapRows(start, ctx) {
 }
 
 // `status --board` (coordination-panels D-1): every valid roadmap's board as JSON, `default` first then by name, and the invalid files by
-// path. It reads what `status` reads, per roadmap, and writes nothing.
+// path. It reads what `status` reads, the reads that do not depend on the roadmap once for every roadmap, and no where-text of a change
+// off a roadmap (the JSON draws none); it writes nothing.
 function statusBoard(ctx, opts) {
   const listed = machinesOf(opts, normalizeLang(opts.value['--lang']));
   if (listed.reply) return listed.reply;
   const { lang, limit, load } = settingsOf(ctx, opts);
   const start = rootOf(ctx.cwd);
   const { roadmaps, invalid } = listRoadmaps(start);
+  const shared = roadmaps.length ? sharedReads(start, roadmaps, { env: ctx.env, gh: ctx.gh, lang, machines: listed.machines, ssh: ctx.ssh }) : null;
   const boards = roadmaps.map((r) => {
     const facts = collectRoadmap(ctx.cwd, {
-      env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, wheres: 'board', readFlying: true, machines: listed.machines, ssh: ctx.ssh, roadmap: r.name, withDates: true,
+      env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, wheres: 'none', phases: true, readFlying: true, machines: listed.machines, ssh: ctx.ssh,
+      roadmap: r.name, withDates: true, shared,
     });
     return boardJsonOf(facts, { name: r.name, file: r.file, rounds: r.rounds, runExists: existsSync(runFilePath(start, r.name)) });
   });

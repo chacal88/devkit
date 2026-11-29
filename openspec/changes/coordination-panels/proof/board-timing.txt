@@ -16,3 +16,28 @@ Per board (archived / total, places, rounds; groups):
   train         0 / 2    places null   1 round    ready train-renumber-links, archive-rewrite-links
 
 The stdout is plugins/panel/hooks/fixtures/board.ts (BOARD_STDOUT), its two backticks written as `.
+
+---------------------------------------------------------------- second measurement, after sharing the repository-wide reads
+
+Where the 80.82 s went (each part timed alone, 2026-11-29 10:00, load about 4.6, no suite running):
+  collectRoadmap per roadmap, as the first statusBoard ran it (wheres 'board', withDates):
+    default 11.69 s, compozy 13.06 s, coordinator 11.85 s, panels 17.24 s, suite 12.65 s, train 13.13 s   (sum 79.62 s)
+  inside each of them:
+    whereOf of each unfinished change off that roadmap   about 1.4 s each, 6 or 7 per roadmap           about 50 s over the six
+      (the where-text only fills the text board's "outside the roadmap" rows; the JSON board draws none)
+    unfinished 0.96 s + archivedDates 0.50 s + remoteClaims 1.25 s, plus the rest of the fixed part      about 3 s per roadmap, about 18 s over the six
+    nextAction of the open lines (coordination-panels 5.41 s; compozy-driver-gaps 0.31 s; helper-conductor 0.26 s)   about 6 s, once each
+  (collectRoadmap with wheres 'none': panels 8.22 s, train 2.95 s)
+
+What changed (roadmap-loop.mjs, statusBoard only; status, status --json and every other caller unchanged):
+  - sharedReads: the unfinished changes, the archive dates, the claims on origin of every roadmap's lines and the machines' answers are
+    read once and handed to each roadmap's collectRoadmap (its new `shared` option);
+  - statusBoard passes wheres 'none' with the new `phases` option, so phaseTotals are still read and no where-text is.
+  Pinned by roadmap-board.test.mjs T-18b (the injected gh's calls: a two-roadmap board makes the same calls as a one-roadmap board;
+  three roadmaps ask for the archive listing as often as one).
+
+Command:  node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang pt-BR
+Run at:   2026-11-29 10:05 (local), no suite running; load averages 2.56 3.77 4.50 before, 2.83 3.80 4.51 after
+Result:   exit 0, real 6.36 s, user 1.85 s, sys 1.49 s (first measurement: real 80.82 s, user 18.60 s)
+Output:   identical to fixtures/board.ts (every JSON path compared; no value moved)
+What is left: about 2.7 s of shared reads once, and the open lines' nextAction (coordination-panels about 5 s with GitHub's answers).

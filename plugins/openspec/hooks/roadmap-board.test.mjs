@@ -379,6 +379,42 @@ test('T-18 merged shape: the default board counts 69 of 74 and holds its unticke
   assert.deepEqual(roadmapOf(b, 'work').groups.ready, [{ id: 'm1' }, { id: 'm2' }]);
 });
 
+// ---------------------------------------------------------------- T-18b: the repository-wide reads are made once per `status --board`
+
+// Invariant: `status --board` reads what does not depend on the roadmap (the unfinished changes, the archive dates, the claims on
+// `origin`) once and shares it across the roadmaps, and reads no where-text of a change off a roadmap (the JSON board draws none), so a
+// second roadmap whose lines open no change adds no GitHub call. Layer: roadmap-loop.mjs#statusBoard through `main`, the injected gh
+// counted. Suite: roadmap-board.
+const ghCallsOfBoard = (named) => {
+  const t = boardRepo('plain', { text: ROUND_ONE('[ ] ph'), named });
+  const c0 = git(t.main, 'rev-parse', 'HEAD');
+  const head = (stage) => `<!-- devkit-stage ${stage} result=passed attempt=1 commit=${c0} -->\n`;
+  put(t.main, {
+    'openspec/changes/ph/.openspec.yaml': 'schema: devkit\n',
+    'openspec/changes/ph/requirements.md': `${head('requirements')}# requirements\n`,
+    'openspec/changes/ph/decisions.md': `${head('decisions')}# decisions\n`,
+  });
+  commitAll(t.main, 'open ph');
+  const calls = [];
+  const gh = (args, ...rest) => { calls.push(args.join(' ')); return OFFLINE(args, ...rest); };
+  const r = cmd(t.main, ['status', '--board', '--lang', 'en'], { gh });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  return { calls, board: JSON.parse(r.stdout) };
+};
+
+test('T-18b a second roadmap whose lines open no change adds no GitHub call to status --board', () => {
+  const one = ghCallsOfBoard({});
+  const two = ghCallsOfBoard({ alpha: ROUND_ONE('[ ] a1', '[ ] a2') });
+  assert.deepEqual(two.board.roadmaps.map((r) => r.name), ['default', 'alpha']);
+  assert.ok(one.calls.length > 0, 'the one-roadmap board calls GitHub');
+  assert.deepEqual(two.calls, one.calls);
+});
+
+test('T-18b three roadmaps ask GitHub for the archive listing as often as one does', () => {
+  const listings = ({ calls }) => calls.filter((c) => c.includes('contents/openspec/changes/archive')).length;
+  assert.equal(listings(ghCallsOfBoard({ alpha: ROUND_ONE('[ ] a1'), beta: ROUND_ONE('[ ] b1') })), listings(ghCallsOfBoard({})));
+});
+
 // ---------------------------------------------------------------- T-19: collectRoadmap's withDates
 
 test('T-19 withDates false leaves the facts as they are without it (guard of today, passes on the base)', () => {
