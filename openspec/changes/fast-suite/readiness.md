@@ -1,87 +1,82 @@
-<!-- devkit-stage readiness result=passed attempt=7 commit=d319e9ade4d97db83ead671e65251dbc6fd2b005 -->
-# Readiness review: fast-suite (round 7)
+<!-- devkit-stage readiness result=passed attempt=8 commit=171d5cec16a4fbafe33e95f7c8b3a7d1d5adaaff -->
+# Readiness review: fast-suite (round 8)
 
 ## 1. Decision
 - Status: APPROVED
 - Confidence: high
 - Ready to implement: yes
 
-Round 6 approved the plan at `a9b9415d`. Since then the plan changed for coordinator decision 8 (the direct
-tier, phase 3 only: D-14, D-15, D-16, tasks 3.7 to 3.10, ADR decision 5). This round reviews that delta.
+Round 7 approved the plan at `d319e9ad`. Since then the plan changed for coordinator decision 9
+(`requirements.md` item 9): AC-8 is restated as measured with the kept counts, the exit check of task 3.11
+records counts instead of stopping on more than half, and the ADR carries the sentences. Phase 1, tasks 2.1 to
+2.9 and 3.1 to 3.3 are implemented and out of this review's scope except for their proof files.
 `openspec validate fast-suite --strict` passes and `python3 scripts/check.py` passes. The tree is clean. No
 test file was run.
 
 ## 2. Scope validation
-Classification: correct. Decision 8 sits inside AC-3 and AC-8 as the coordinator wrote it. The tier is a
-modifier of the one command, it narrows only where a hand-written `direct` entry exists, and every other
-path keeps the full selection (D-R4). This change's own gates (1.8, 2.9, 3.15) keep the full `--own-files`.
+Classification: correct. Decision 9 narrows no behaviour: it changes what AC-8 promises (counts as measured,
+not "no longer most of the suite") and what task 3.11 does with a count above half (record it). The map
+narrowing, the direct tier and the stop rules (300 s) are as in round 7.
 
 ## 3. Proposal review
-Clear. The "Why" now carries the probe (41 of 68 files, 1047.2 s; 53 files, 1314.5 s), and AC-3 and AC-8 are
-restated on the direct tier with a 300 s stop rule. `release.md` still reads and now names the direct tier. No
-task bumps a version, edits a CHANGELOG or CI pin, or numbers an ADR. `decisions.md` lists both records
-unnumbered, and `docs/adr/fast-suite.md` decision 5 records the tier.
+Clear. The "Why" adds the task 3.3 result; the AC-8 line states the six counts and says the direct tier, not
+the map, brings a phase gate down; the ADR paragraph (`proposal.md:199`) lists the new record sentences.
+`release.md` still reads and now says four of the six hub keys still list more than half the suite. No task
+bumps a version, edits a CHANGELOG or CI pin, or numbers an ADR; `decisions.md` lists the records unnumbered.
 
 ## 4. Design review
-Re-derived against the code and files at `d319e9ad`:
-- `scripts/test-suite.mjs`: `selectTests({ own, map, suite, exists, uses })` at `:115` with S1 to S4 as D-14
-  describes; `MAP_KEYS` is `['slow','shared','files']` at `:187`; `mapProblems` at `:226`; `parseArgs` at
-  `:295`; `selectOwn` at `:521` and `selectionLines` at `:536`; `USAGE` at `:37`. Each is a place task 3.7 edits.
-  `test-map.json` has no `direct` key yet, as 3.7 says.
-- D-15 table: I checked every stem it names. All 52 files exist under `plugins/openspec/hooks/`, each is in its
-  script's current `files` list (so M8 holds today), and all 14 hook scripts with tests have a row. The two
-  unplaced test files are `test-suite.test.mjs` and `test-tmp.test.mjs`, which D-15 declares as scanners.
-  `run-file.mjs` and `test-tmp.mjs` have no direct key, as written.
-- Only `scripts/test-suite.mjs` and its test read `test-map.json`, so a fifth key breaks no other reader.
-- D-16 anchors check out: `CLAUDE.md:52`, `CONTRIBUTING.md:44`, `ci.yml:28`, the `Gates:` and `Test command:`
-  lines of `openspec/config.yaml`, `ship-change/SKILL.md:56`, `devkit/SKILL.md:115`, the template's
-  `Test command:` line, the schemas' `N.9 Gate` text and `pr-verifier.md:57` (one row per `&&` part).
-- The existing `T-24` name belongs to `selective-tests-by-map-2 AC-1`. The new T-24 to T-31 carry the
-  `fast-suite AC-3` or `AC-8` prefix, so the names do not collide.
+Re-derived the counts the plan states against `proof/hub-classes.txt` (committed at `663f9d22`, counts text
+at `171d5cec`): the `-> N kept of M` lines read 40 of 42 (`change-loop.mjs`, line 48), 53 of 53
+(`deliver-check.mjs`, 105), 52 of 55 (`guard.mjs`, 164), 38 of 55 (`flow-check.mjs`, 223), 4 of 55
+(`train-loop.mjs`, 282) and 29 of 56 (`conduct-check.mjs`, 342). They equal the 40, 53, 52, 38, 4 and 29 that
+`proposal.md`, `design.md` (Context, D-8, risks), `tasks.md` 3.11, `release.md` and `docs/adr/fast-suite.md`
+(Context bullet, decision 5, a new Negative consequence) state. Four of the six exceed 35 of 70, which is
+what "above half" says. D-8 (`design.md:481-486`) has no stop on a count above half and keeps a stop for a
+count that differs from the kept rows; the two do not conflict. D-7 lists the record's sentences, and the ADR
+holds them. No stale "at most half" or "no longer selects most of the suite" assertion remains in the
+proposal, design, tasks, specs or ADR (grep), and design.md:431 says the record states none.
 
 ## 5. Specs review
-No finding. The three deltas cover the stage text and the content rule. The direct tier is repository tooling,
-as the runner's pace and the map already were in earlier rounds, and it carries its own tests (T-24 to T-33).
+No finding. The three deltas do not mention AC-8 or the hub counts; they cover the stage text and the content
+rule. T-15 (`design.md:514`) asserts the kept and dropped tests, not a count, so the restated AC-8 needs no
+new test; the counts are checked by task 3.11 against the committed classes.
 
 ## 6. Tasks review
-Ordered by dependency: 3.7 (code and tests), 3.8 (entries and their proof), 3.9 (probe and stop rule), 3.10
-(texts, with D and E from 3.9), 3.11 (selections), 3.12, 3.13, 3.14, 3.15. Each task names its check and its
-stop point. Every AC id appears in a task. The 300 s stop is the same in AC-3, D-10, 3.9 and 3.13. The tasks
-renumbering note at the top matches the list.
+No task is added or renumbered. 3.4 (map edit) still precedes 3.11. 3.11's check is concrete: each hub count
+equals its kept rows of `hub-classes.txt`, recorded as measured, the file opens with the six counts, and the
+verifier's `evidence.md` row of AC-8 says the same. 3.2 and 3.3 are ticked and their proof files exist.
 
 ## 7. Omission detection
-No open gap. A direct entry missing from the table, a hub narrowing that drops a direct test, and a test that
-pins a changed text each have a stop in a task (3.4, 3.7, 3.8, 3.10).
+No open gap. A count differing from the classes has a stop (3.11); a count above half has a record, not a
+stop (decision 9).
 
 ## 8. Execution risks (top 5 failures)
-1. The direct tier for `change-loop.mjs` (13 tests plus the three scanners) may still exceed 120 s. 3.9 writes
-   it as measured and stops above 300 s.
-2. A hand-written entry narrows a gate and misses a reader. The evidence gate and the train keep the full
-   selection (D-R5, ADR consequences).
-3. Task 3.4's hub narrowing drops a test a direct entry names. 3.8 stops and reports the pair.
-4. A test pins a text that 3.10 edits. The grep in 3.10 and in 3.7 adds a D-9 row before an edit.
-5. Whole-suite floor stays above 300 s, accepted and recorded as measured (decision 7).
+1. The direct tier for `change-loop.mjs` may exceed 120 s; 3.9 records it and stops above 300 s.
+2. A reader of AC-8 expects "at most half" from the old wording. Prevention: the proposal, the ADR and the
+   evidence row all say four of six stay above half.
+3. The full selection at the evidence gate runs 40 to 53 files for four hubs; accepted, measured beside the
+   direct figure in 3.9 and 3.13.
+4. A hand-written direct entry misses a reader; the train's whole run is the backstop.
+5. The whole-suite floor stays above 300 s; accepted by decision 7.
 
 ## 9. Mandatory fixes before implementation
 None.
 
 ## 10. Optional improvements (within scope)
-
-**F-1. Low, Nice to have.** Cited line numbers in `tasks.md` and `design.md` (`docs/openspec-flow.md:347`, test
-line numbers) drift as earlier tasks edit those files. Tasks name the tests and sentences as well, so no one is
-misled. The round 6 finding F-1 (AC-3 with no path above 120 s) is closed by decision 8.
+- F-1. Low, Nice to have. Line numbers cited in `tasks.md` and `design.md` drift as tasks edit those files;
+  the tasks also name the tests and sentences.
 
 ## 11. Explicitly out of scope
-The CI runner's speed, declaring `devkit.tests.unit` here, running the gate parts (the caller's), and moving
-this change's own gates to the direct tier.
+The CI runner's speed, declaring `devkit.tests.unit` here, running the gate parts (the caller's), and
+re-narrowing the hub classes to move a count.
 
 ## 12. Mandatory review questions
 1. Objectively defined problem? Yes.
-2. Measurable result? Yes: the direct and evidence-gate seconds, the 120 s and 300 s bounds, the floor.
-3. Error behaviours defined? Yes (`--direct` refusals, M7 and M8 faults, whole-suite fallbacks, stop rules).
-4. Edge cases covered? Yes (folder keys, shared helpers, no entry, train branch, unreadable git).
-5. Dependencies clear? Yes, as in round 6.
-6. Contracts defined? Yes (flag, map key, rules D-R1 to D-R5).
+2. Measurable result? Yes: six counts of 70, the 120 s and 300 s bounds.
+3. Error behaviours defined? Yes.
+4. Edge cases covered? Yes.
+5. Dependencies clear? Yes.
+6. Contracts defined? Yes.
 7. Can two developers interpret this differently? Not on a material point.
 8. Implicit decisions? None found.
 9. Do the tasks deliver the outcome? Yes, as measured.
@@ -90,4 +85,4 @@ this change's own gates to the direct tier.
 ## 13. Final conclusion
 - Can we start? Yes.
 - What must be fixed? Nothing before implementation.
-- Main risk if ignored? The direct figure above 120 s, reported as measured or sent to the coordinator.
+- Main risk if ignored? Reading AC-8 as "at most half"; the plan says plainly that it is not.
