@@ -431,7 +431,7 @@ the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--boar
   round with no line, its `total` 0, and `label`; T-12 a remote line's `machine`; T-13 `phases`; T-14
   `invalid` files; T-15 no roadmap file: `roadmaps` empty, exit 0; T-16 `--board --json` exit 3;
   T-17 nothing written (`git status`, run files, worktrees); T-18 `version` 1 (and T-10 to T-14 run
-also on a world shaped as the merged tree: a default roadmap with every line archived but one and named
+also on a world shaped as the merged tree: a default roadmap with every line archived but one, and one more ticked but not archived and named
 roadmaps holding the open lines); T-19 `withDates` false
   leaves the facts as before, true adds `archivedOn`; T-20 the fixture contract (D-1); T-21 the docs
   follow (the config's ADR entry, ADR 0017's `Amended by` line, the guide's `status --board` sentence).
