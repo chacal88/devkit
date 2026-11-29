@@ -149,7 +149,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
 
 ## 2. The panel model and its parsers
 
-- [ ] 2.1 Capture the fixtures from real output (D-3): `fixtures/state.ts` (one `state --change <id>
+- [x] 2.1 Capture the fixtures from real output (D-3): `fixtures/state.ts` (one `state --change <id>
   --lang pt-BR` answer per in-progress id of `fixtures/board.ts`'s six boards on the merged tree, keyed by
   id as the view holds them, D-5, among them one change with `stages` and, when the tree has one, one with
   no `stages`; every `root` rewritten to `/w/<name>`), `fixtures/flow.ts` (`flow-check.mjs <id> --json --lang pt-BR` of the same change, and one
@@ -157,7 +157,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   a ticked `Gate:` task, from a change of this repository) and `fixtures/config.ts` (this repository's
   `openspec/config.yaml` and one with `tests.e2e` and `delivery.model: two-prs`). Done when
   `git grep -n "/Users/" -- plugins/panel/hooks/fixtures` prints nothing.
-- [ ] 2.2 Create `plugins/panel/hooks/model.test.tsx` with D-15's model cases (each parser with version 1,
+- [x] 2.2 Create `plugins/panel/hooks/model.test.tsx` with D-15's model cases (each parser with version 1,
   2 and broken JSON; `whoActs` per state and a missing entry; `stageCount` and `stageMarks` at the first,
   a middle and the last stage and with no `stages`; `actingCount` with an id on two boards; `archivedCut`
   at 0, 20 and 21; `readPhases`; `readProject` per key present and absent; `changeOfBranch` per case;
@@ -168,7 +168,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   fence closed by a longer run; `readProject` on an empty text, a non-YAML text, an unclosed quote, a
   mapping where a word is expected, a block scalar and a trailing comment. Done when the red run is in
   `proof/red-2.txt`.
-- [ ] 2.3 Implement `plugins/panel/hooks/model.ts`, `phases.ts` (importing `SECTION_RE` and `TASK_RE` from
+- [x] 2.3 Implement `plugins/panel/hooks/model.ts`, `phases.ts` (importing `SECTION_RE` and `TASK_RE` from
   `grammar.ts`), `text.ts` (the `PanelText` type and both tables, the keys D-7 to D-11 name),
   `readProject` and `changeOfBranch` in `project.ts`, and the new view's types in `types/index.d.ts` (the
   old ones marked as the old pane's). Done when the binary's `plugin test plugins/panel` passes and

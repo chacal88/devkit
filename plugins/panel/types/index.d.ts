@@ -2,6 +2,10 @@
 // the pack keeps for the session (design D5, D11). Parsed tolerantly from the
 // checkers' JSON: every field optional, unknown values kept as text.
 
+// ---------------------------------------------------------------- the old pane's (pane.tsx, report.ts, steps.ts, sessions.ts)
+// The types below, down to the new pane's section, are the old pane's: register.tsx no longer uses them; they stay for the old
+// modules and report.test.tsx until coordination-cleanup deletes them (coordination-panels D-3).
+
 /** `conduct-check --json` (version 2): the parse target of a `--change <id>` run (one row). */
 export type RoundReport = {
   version: number
@@ -182,18 +186,101 @@ export type PanelView = {
 
 // ---------------------------------------------------------------- the new pane (coordination-panels D-5)
 
-/** One line of a board's `groups.inProgress`: its id, and the machine it is open on (`null` for this clone). */
-export type PanelsInProgress = { id: string; machine: string | null }
-/** One roadmap of `status --board`: its name, its file, its archived and total line counts and its in-progress lines. */
-export type PanelsRoadmap = { name: string; file: string; archived: number; total: number; groups: { inProgress: PanelsInProgress[] } }
+/** One line of a board's `groups.inProgress`: its id, the machine it is open on (`null` for this clone) and its phase count, if known. */
+export type PanelsInProgress = { id: string; machine: string | null; phases: number | null }
+/** One round of a roadmap (one `## ` heading): its label, its title, its archived lines and all its lines. */
+export type PanelsRound = { label: string; title: string; delivered: number; total: number }
+/** A roadmap's lines by group (D-2): in progress, ready, waiting for another change, stuck with a reason, and the archived ids, newest first. */
+export type PanelsGroups = {
+  inProgress: PanelsInProgress[]
+  ready: { id: string }[]
+  waiting: { id: string; waitsFor: string }[]
+  stuck: { id: string; reason: string }[]
+  archived: string[]
+}
+/** One roadmap of `status --board` (D-1): its name and file, its archived and total line counts, the run's places (`null`: no run), its rounds and groups. */
+export type PanelsRoadmap = {
+  name: string
+  file: string
+  archived: number
+  total: number
+  places: number | null
+  rounds: PanelsRound[]
+  groups: PanelsGroups
+}
 /** The board: every valid roadmap, `default` first, and the invalid roadmap files by path. */
 export type PanelsBoard = { roadmaps: PanelsRoadmap[]; invalid: string[] }
-/** One change of `change-loop.mjs state --change <id>`: its id and its state. */
-export type PanelsState = { change: string; state: string }
+/** One change of `change-loop.mjs state --change <id>` (version 1): its state and reason, its stage, phase, worktree root and branch, and its stages (`null` when they cannot be read). */
+export type PanelsState = {
+  change: string
+  state: string
+  reason: { code: string; text: string }
+  stage: string | null
+  stageTitle: string | null
+  phase: number | null
+  title: string | null
+  script: string | null
+  root: string | null
+  branch: string | null
+  stages: string[] | null
+}
+/** One stage of `flow-check.mjs <id> --json` (version 1). */
+export type PanelsFlowStage = {
+  n: number
+  id: string
+  title: string
+  file: string | null
+  state: string
+  result: string | null
+  attempt: number | null
+  role: string
+  skills: string[]
+  reasonCode: string
+  reason: string
+}
+/** `flow-check.mjs <id> --json` (version 1), the part the change panel and the stage detail draw: every stage, and the next one. */
+export type PanelsFlow = {
+  change: string
+  schema: string
+  stages: PanelsFlowStage[]
+  next: { stage: string; role: string; skills: string[]; reason: string } | null
+}
+/** One phase of `tasks.md` as `readPhases` reads it (D-3): its tasks done and total (its gate task included), its open tasks and its first gate task. */
+export type PanelsPhase = {
+  n: number
+  title: string
+  done: number
+  total: number
+  open: { id: string; text: string }[]
+  gate: { id: string; done: boolean; command: string | null } | null
+}
+/** `readPhases`' answer: the phases in order, and the tasks done and total over all of them. */
+export type PanelsPhases = { phases: PanelsPhase[]; done: number; total: number }
+/** The project settings of `openspec/config.yaml` the pane draws (D-10); a key it cannot read is its default or absent. */
+export type PanelsProject = {
+  schema?: string
+  ship: Record<string, string>
+  language: string
+  driver: string
+  deliveryModel?: string
+  e2e?: string
+}
 /** Why a read gave no answer (D-4): its time limit, its one error line, a newer devkit-openspec, or no board in an older one. */
 export type PanelsReadError = { kind: 'timeout'; seconds: number } | { kind: 'failed'; line: string } | { kind: 'newer' } | { kind: 'no-board' }
 /** A read's last good answer and when it was read (D-4). */
 export type PanelsKept<T> = { at: number; value: T }
+
+/** The reads of the change the change panel shows (D-4 step 3, D-5): its state, stage results, `tasks.md` phases and proposal summary. */
+export type PanelsChange = {
+  id: string
+  isSession: boolean
+  state?: PanelsKept<PanelsState>
+  flow?: PanelsKept<PanelsFlow>
+  phases?: PanelsPhases
+  summary?: string
+}
+/** The session's own change while another panel is shown (D-5): its state and `tasks.md` phases, for the band. */
+export type PanelsOwn = { id: string; state?: PanelsKept<PanelsState>; phases?: PanelsPhases }
 
 /** The view the new pane, the band and the `status` text draw from (D-5), stored under the `panels-1` shape. */
 export type PanelsView = {
@@ -201,8 +288,13 @@ export type PanelsView = {
   boards?: PanelsKept<PanelsBoard>
   /** One entry per id read, by id, each kept from its last good read (absent before the first board answer). */
   states?: Record<string, PanelsKept<PanelsState>>
-  /** The board's error, and each state read's by id. */
-  errors: { board?: PanelsReadError; states: Record<string, PanelsReadError> }
+  /** The change the change panel shows, and the session's change when it is not the one shown (later phases fill them). */
+  change?: PanelsChange
+  own?: PanelsOwn
+  /** The session root's `openspec/config.yaml`, as `readProject` reads it. */
+  project?: PanelsProject
+  /** The board's error, each state read's by id, and the shown change's and the session's change's failed-read lines. */
+  errors: { board?: PanelsReadError; states: Record<string, PanelsReadError>; change?: PanelsReadError; own?: PanelsReadError }
   /** The pane's own clock: the last read, the next one due, and the end of a rate-limit pause (D-12). */
   refreshedAt?: number
   nextAt?: number

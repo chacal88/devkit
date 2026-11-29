@@ -1,0 +1,475 @@
+# Red run of task 2.2 (coordination-panels phase 2): model.test.tsx on the code as phase 2 found it.
+# Command: "$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel
+# Run 1: the test file before any module it imports exists (phases.ts missing): the file does not load.
+
+
+hooks/model.test.tsx:
+(fail) the file did not load
+  hooks/model.test.tsx: cannot import "./phases" (from hooks/model.test.tsx): no such file under ~/Documents/devkit/.claude/worktrees/coordination-panels/plugins/panel
+
+hooks/panel.test.tsx:
+(pass) D4 outside a devkit project the pane is one line and no process runs on any trigger [57.05ms]
+(pass) D4 a project whose config selects another schema is the same one line, no process, and the engine band [38.12ms]
+(pass) D4 a devkit project with no scripts folder (no repository hooks, no installed devkit-openspec) is one line and no process [29.91ms]
+(pass) AC-12 on open the pane runs the board, then the state of its one in-progress change, online, in pt-BR by default, from the session root, and nothing else [32.52ms]
+(pass) AC-12 with the pack's language en every process the pane runs gets --lang en [39.35ms]
+(pass) AC-12 the roadmap panel alone runs no flow-check and reads no tasks.md or proposal.md [29.37ms]
+(pass) D-4 one state read per in-progress id of every board, in board order: a line on two boards once, none for a line on another machine, a ready or a stuck line [26.12ms]
+(pass) D-4 a board with no in-progress line runs no state read [33.17ms]
+(pass) D-4 the state reads start only after the board lands [50.18ms]
+(pass) D-4 never more than 4 processes at once: six in-progress ids start four, the rest as those answer [64.88ms]
+(pass) D-4 no state read when the board read fails [27.62ms]
+(pass) D-4 no state read when the board read passes its time limit [34.14ms]
+(pass) D-4 no state read when the board answer is of version 2 [27.74ms]
+(pass) D-4 no state read when the board answers its usage error [30.80ms]
+(pass) D-4 no argv on any trigger is state without --change, and none is offline [55.23ms]
+(pass) AC-12 AC-9 no conduct-check, no deliver-check, no tool call, no prompt and no transcript on any trigger or press [56.70ms]
+(pass) AC-13 session start reads nothing; a turn end and the tick read nothing while the pane is closed [35.89ms]
+(pass) AC-13 the pane reads on open, on Refresh, at a main-loop turn's end and at the 5-minute tick while open; never for a subagent's turn [49.39ms]
+(pass) AC-13 two triggers during a read make one read: Refresh twice, then a turn end, while the board is held [89.89ms]
+(pass) AC-13 while a read is under way the footer reads Atualizando… and the last read stays drawn [71.30ms]
+(pass) AC-13 a rate-limit line in a state read's stdout pauses the reads for 15 minutes [39.48ms]
+(pass) AC-13 a rate-limit line in a state read's error pauses the reads for 15 minutes [35.05ms]
+(pass) AC-13 a rate-limit line in a read's stderr pauses the reads for 15 minutes [32.99ms]
+(pass) AC-13 a rate-limit line in a run's error pauses the reads for 15 minutes [33.12ms]
+(pass) D-4 a board read past its time limit keeps the earlier boards and the earlier states drawn under its line, and runs no state read [25.45ms]
+(pass) D-4 a failed state read keeps that change's last good state under a line naming it, and the other states stay [36.94ms]
+(pass) D-4 a state read past its time limit keeps that change's last good state under a line naming it and the 30 s limit [29.44ms]
+(pass) D-4 with no earlier answer a failed state read draws only its line: that change counts as no state read [23.13ms]
+(pass) D-4 with no earlier answer a timed-out board draws only its line: no states line, no state read [22.19ms]
+(pass) D-4 a change no longer in progress is no longer counted among the states read [25.22ms]
+(pass) D-4 a board answer of version 2 is one line saying devkit-openspec is newer than the panel [23.98ms]
+(pass) D-4 a state answer of version 2 is the same one line [22.49ms]
+(pass) D-4 a state answer that names no change is the failed line of that change [34.30ms]
+(pass) D-4 the board's usage error (an older devkit-openspec) is one line saying to update it [27.15ms]
+(pass) D-4 in English a failed and a timed-out state read each name their change [25.90ms]
+(pass) D-4 a board answer that is not JSON is the error line of the run [33.73ms]
+(pass) D-5 the skeleton draws one line per board, default first, the number of states read and the footer, on both surfaces [26.36ms]
+(pass) D-5 in English the skeleton reads in English [31.62ms]
+(pass) D-5 a project with no roadmap file reads that it has no roadmap [27.56ms]
+(pass) D-5 the footer counts whole minutes since the read and until the next one [27.93ms]
+(pass) D-5 /devkit-panel status prints the skeleton of the last read and runs nothing; before any read, the not-read line [23.32ms]
+(pass) D-5 the status tool answers the same text and runs nothing, with the pane closed [23.23ms]
+(pass) the band passes to the engine outside a devkit project [21.91ms]
+(pass) the band passes to the engine under a survey; before any read it draws ◐ devkit with its button [30.39ms]
+
+hooks/report.test.tsx:
+(pass) the --change fixture parses into one row with its step, actor, worktree and sessionPrefix [1.48ms]
+(pass) the round parser tolerates missing fields and refuses what is not a report [0.34ms]
+(pass) the deliver fixture parses into its 8 items with ids, the summary, met, the next step, no PR and 4 phases [0.63ms]
+(pass) AC-2 phase-progress: the current phase, the total and the finished phases come from phases [0.47ms]
+(pass) AC-3 pr-and-checks: pr is null or { number, url }; item 6 maps to green, red, running or unreadable from its status and details [0.60ms]
+(pass) a report whose JSON version is newer than the one read is refused by the parser and named by one error line (design D5) [0.32ms]
+(pass) a checker error is the JSON error of exit 3, else the first stderr line, else the exit code [0.19ms]
+(pass) D5: a rate-limit line is any of the checker lines GitHub and gh word that way [0.21ms]
+(pass) langOf maps en to en, and anything else (fr, empty, absent) to pt-BR [0.16ms]
+(pass) a project opts in with a top-level schema of devkit or devkit-lite, as guard.mjs reads it [0.21ms]
+(pass) the repository's own hooks come first: a marketplace naming devkit-openspec [0.33ms]
+(pass) then the installed pack at project scope, the root or the project above its worktree [0.19ms]
+(pass) then the user scope, else no checker [0.19ms]
+(pass) the worktree listing fixture parses into paths and branches; a detached head has no branch [0.37ms]
+(pass) AC-6 other-changes-collapsed: the candidates follow the conduct skill: folders of every worktree minus archive, plus branches that are change ids, deduplicated [0.58ms]
+(pass) AC-6 other-changes-collapsed: an id with an archived folder is not open, whatever its source; the date prefix must match exactly [0.19ms]
+(pass) AC-6 other-changes-collapsed: claude/<name>, a detached head and the main checkout branch are not candidates; with no listing the root alone is used [0.23ms]
+(pass) AC-6 other-changes-collapsed: the checker version gate: repo and an unreadable label are ok, below 0.10.0 is old-checker [0.24ms]
+(pass) the session rows are read defensively: a row without sessionId is dropped, bad text is no row [0.30ms]
+(pass) children are the rows named <prefix><n>: add-x and add-x-pagination never cross [0.25ms]
+(pass) a child is running, archived or idle [0.13ms]
+(pass) the session list may be read only when the tool is listed and the check answers allow, asked with { tool, input } [0.29ms]
+(pass) D9: the list is asked for the linked family with the archived children, up to 100 [0.10ms]
+(pass) AC-5 child-sessions-with-icons: a family seen from the conducting session gives its children as own children; seen from a child it gives none [0.17ms]
+(pass) the phase of a child is the number after its prefix, none for any other name [0.17ms]
+(pass) D13: one helper makes every app tool call and accepts only list_sessions and open_session_in [0.43ms]
+(pass) AC-1 conducted-change-on-top: the three forms of /conduct <id> give the id, newest first [0.33ms]
+(pass) AC-1 conducted-change-on-top: /devkit change <id> gives the id as command tags, as a first line and with a plugin prefix; the old /conduct forms still count [0.18ms]
+(pass) AC-1 conducted-change-on-top: /devkit with free text, no id or several words names no change, and it ends the older id [0.16ms]
+(pass) AC-1 conducted-change-on-top: a trailing sentence period (or other punctuation, quotes, backticks) is trimmed in each of the three forms [0.31ms]
+(pass) AC-1 conducted-change-on-top: an ARGS that is no change id after trimming gives no signal 1, so the own children decide [0.28ms]
+(pass) AC-1 conducted-change-on-top: round 5, empty ARGS, many ids and an older single id behind a newer round give none [0.19ms]
+(pass) AC-5 child-sessions-with-icons: a prefix the stored rows of two candidates carry is ambiguous [0.15ms]
+(pass) AC-5 child-sessions-with-icons: the conducted change follows the D3 order; children match the stored prefixes only [0.27ms]
+(pass) AC-5 child-sessions-with-icons: two ids sharing a 20-character prefix never claim each other's children; signal 1 keeps its id with sharedWith [0.16ms]
+(pass) AC-5 child-sessions-with-icons: a stored entry with an error and a last good row still matches; one with no row takes no part [0.15ms]
+(pass) AC-5 child-sessions-with-icons: the previous children-found id is kept only when a fetch failed in this run and it is still a candidate [0.20ms]
+(pass) AC-8 buttons-visibly-fill: Continue here is always /devkit change <id>; Approve plan and Answer retro come on their steps only; there is no Ship button [0.54ms]
+(pass) uiText: pt-BR and en carry the same keys, the pane, detail, band, toast, command and fill texts included [0.94ms]
+(pass) the three fill texts match design D24 in each language: Conduct is always /devkit change <id> [0.15ms]
+(pass) AC-17 sections-say-what-they-are: every text of design D12 is written as the table says, in pt-BR and en [1.21ms]
+(pass) AC-17 sections-say-what-they-are: every button label and step name is at most four words, in both languages [0.48ms]
+(pass) 2.1: every step of actorOf has a short label of at most four words in both languages; an unknown step falls back to its id [2.79ms]
+(pass) 2.1: the eight delivery item names are written in both languages [0.35ms]
+(pass) AC-4 delivery-items: the gate commands of the captured report give short labels and no label holds $HOME [0.54ms]
+(pass) AC-4 delivery-items: an unknown command keeps its first word and the next, cut to 28 cells [0.13ms]
+(pass) AC-4 delivery-items: item 1 has two parts that share no line: the tasks part is its unticked ids, the proofs part the evidence state and each gate without a proof [0.55ms]
+(pass) AC-4 delivery-items: a stale evidence file reads stale; a current one adds no line [0.12ms]
+(pass) AC-4 delivery-items: the cap is eight lines, then +N; the summary counts per word [0.54ms]
+(pass) AC-4 delivery-items: item 2 reads its reviewers, item 4 its criteria, item 6 its checks [0.29ms]
+(pass) AC-4 delivery-items: an item without details, or of another number, splits its reason on "; " [0.19ms]
+(pass) AC-4 delivery-items: the report parser reads details of every item, each field only with its expected type [0.13ms]
+(pass) AC-15 summary-and-documents: the summary is the Summary: line, else the first sentence of ## Why, else none, cut to 200 characters [0.68ms]
+(pass) AC-20 pending-list: the open ids and section titles of readTasks on tasks.md equal what deliver-check reports for the same file [2.50ms]
+(pass) AC-20 pending-list: short titles are at most 40 cells and hold no backtick; a section short title drops its trailing parenthesis and is at most 32 cells [2.86ms]
+(pass) AC-20 pending-list: an owner-run task or section is tagged owner, a gate gate, the rest claude [2.85ms]
+(pass) AC-2 phase-progress: the progress phrase of another change reads k de n tarefas, plano pronto · 0 de n, or the step label without a tasks.md [0.32ms]
+(pass) AC-14 flow-steps-you-are-here: the planning row has Requirements and Plan done, Readiness current and the rest pending [0.60ms]
+(pass) AC-14 flow-steps-you-are-here: the mid-implementation row has Requirements to Your approval done and Implementation current with k de n tarefas [0.52ms]
+(pass) AC-14 flow-steps-you-are-here, AC-3 pr-and-checks: the delivery row has Implementation to Proofs done and PR and checks current with PR #n and its checks word [0.38ms]
+(pass) AC-14 flow-steps-you-are-here: Implementation with an unticked task and Proofs with an unproven criterion are partly done once the flow is past them [0.38ms]
+(pass) AC-14 flow-steps-you-are-here: fix-review makes Review current; blocked with item 6 makes PR and checks current; fix-defect makes Proofs current [0.43ms]
+(pass) AC-7 panel-order: with next.step verify, Proofs is current and Review is pending, and Depois reads revisão, PR e checks, merge [0.31ms]
+(pass) AC-14 flow-steps-you-are-here: a change with no tasks.md has Implementation pending and no fact; stop-merge-setup falls back to the facts [0.54ms]
+(pass) AC-14 flow-steps-you-are-here: every step id of the i18n step table is placed, in a step of the ladder or in the short list of the not-in-the-table rule [0.85ms]
+(pass) AC-14 flow-steps-you-are-here: each row is given its files as a literal set: Your approval reads 18 set / Sep 18 for the Date, aprovada / approved with no readable date, nothing without the file [0.53ms]
+(pass) AC-19 now-box: the Now lines of implement are Implementar a fase n: <title>, Faltam k tarefas nesta fase. and Depois: the next three steps [0.97ms]
+(pass) AC-18 owner-run-actor: a phase whose title holds owner-run gives the owner on implement and on gate; one without it keeps the checker's actor [0.35ms]
+(pass) D7 view-4: a stored view-3-shaped value (no docs, tasks, folder or progress on conducted) draws the pane, the text form and the band without throwing [1.29ms]
+
+ 113 pass
+ 1 fail
+Ran 114 tests across 3 files. [1.72s]
+
+# Run 2: with signature stubs that throw "not built yet" (phases.ts readPhases; model.ts parseFlow, whoActs, stageCount,
+# stageMarks, actingCount, inProgressSum, archivedSum, totalSum, archivedCut, inlineTitle; project.ts readProject, changeOfBranch),
+# so each case fails on its own. The six cases that pass already test phase 1 behaviour: parseBoard and parseState decline a
+# version 2 answer and broken JSON, and the skeleton tables have equal keys and no empty value.
+
+
+hooks/model.test.tsx:
+(fail) parseBoard reads version 1: six roadmaps, default first, with their counts, places, rounds and groups [1.27ms]
+  AssertionError: expect(received).toMatchObject()
+  
+  Expected: {
+    name: "default",
+    file: "openspec/roadmap.md",
+    archived: 69,
+    total: 74,
+    places: 4
+  }
+  Received: {
+    name: "default",
+    file: "openspec/roadmap.md",
+    archived: 69,
+    total: 74,
+    groups: { inProgress: [] }
+  }
+(fail) parseBoard reads a line on another machine with its machine and no phases [0.26ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [{ id: "s", machine: "avell", phases: null }]
+  Received: [{ id: "s", machine: "avell" }]
+(pass) parseBoard declines a version 2 answer as newer [0.20ms]
+(pass) parseBoard declines broken JSON as not JSON [0.15ms]
+(fail) parseState reads version 1: the state, reason, stage, phase, root, branch and the 15 stages [0.15ms]
+  AssertionError: expect(received).toMatchObject()
+  
+  Expected: {
+    change: "coordination-panels",
+    state: "running",
+    reason: {
+      code: "ready",
+      text: "pronta, esperando alguém continuar"
+    },
+    stage: "implementation",
+    stageTitle: "Implementação",
+    phase: 2,
+    script: "devkit",
+    root: "/w/coordination-panels",
+    branch: "coordination-panels"
+  }
+  Received: { change: "coordination-panels", state: "running" }
+(fail) parseState reads a change with no stages as null stages, null stage and null phase [0.14ms]
+  AssertionError: expect(received).toMatchObject()
+  
+  Expected: {
+    change: "compozy-driver-gaps",
+    stage: null,
+    stageTitle: null,
+    phase: null,
+    stages: null,
+    root: "/w/compozy-driver-gaps-mac-proof"
+  }
+  Received: { change: "compozy-driver-gaps", state: "running" }
+(pass) parseState declines a version 2 answer as newer [0.13ms]
+(pass) parseState declines broken JSON as not JSON [0.13ms]
+(fail) parseFlow reads version 1: its 17 stages with title, file, state, result, attempt, role and skills, and its next stage [0.10ms]
+  Error: parseFlow: not built yet
+(fail) parseFlow reads a not-applicable stage with its reason [0.08ms]
+  Error: parseFlow: not built yet
+(fail) parseFlow declines a version 2 answer as newer [0.07ms]
+  Error: parseFlow: not built yet
+(fail) parseFlow declines broken JSON as not JSON [0.07ms]
+  Error: parseFlow: not built yet
+(fail) whoActs: waiting-for-owner is the owner [0.10ms]
+  Error: whoActs: not built yet
+(fail) whoActs: blocked is the owner [0.08ms]
+  Error: whoActs: not built yet
+(fail) whoActs: running is Claude [0.08ms]
+  Error: whoActs: not built yet
+(fail) whoActs: waiting-on-github is Claude [0.08ms]
+  Error: whoActs: not built yet
+(fail) whoActs: archived is Claude [0.08ms]
+  Error: whoActs: not built yet
+(fail) whoActs: an id with no state entry has no who-acts text [0.09ms]
+  Error: whoActs: not built yet
+(fail) stageCount at the first stage is 0 [0.08ms]
+  Error: stageCount: not built yet
+(fail) stageCount at a middle stage is the stages done before it [0.08ms]
+  Error: stageCount: not built yet
+(fail) stageCount at the last stage is the stage count less one [0.08ms]
+  Error: stageCount: not built yet
+(fail) stageCount with no stages is undefined [0.08ms]
+  Error: stageCount: not built yet
+(fail) stageCount with a stage the list does not hold is undefined [0.08ms]
+  Error: stageCount: not built yet
+(fail) stageMarks at the first stage: one now, then todo [0.08ms]
+  Error: stageMarks: not built yet
+(fail) stageMarks at a middle stage: done before, now at, todo after [0.08ms]
+  Error: stageMarks: not built yet
+(fail) stageMarks at the last stage: done before it, now at it [0.08ms]
+  Error: stageMarks: not built yet
+(fail) stageMarks with no stages is no mark [0.08ms]
+  Error: stageMarks: not built yet
+(fail) actingCount counts an id on two boards once [0.09ms]
+  Error: actingCount: not built yet
+(fail) actingCount counts an in-progress id whose state is blocked [0.09ms]
+  Error: actingCount: not built yet
+(fail) actingCount counts no in-progress id whose state is Claude's [0.13ms]
+  Error: actingCount: not built yet
+(fail) actingCount counts an in-progress line never read for nobody [0.08ms]
+  Error: actingCount: not built yet
+(fail) actingCount counts every stuck line, whatever its state, each id once [0.10ms]
+  Error: actingCount: not built yet
+(fail) actingCount counts an id stuck on one board and waiting for the owner on another once [0.09ms]
+  Error: actingCount: not built yet
+(fail) actingCount on the six boards of the fixture: the two stuck lines [0.08ms]
+  Error: actingCount: not built yet
+(fail) inProgressSum on one board is its in-progress lines, another machine's included [0.07ms]
+  Error: inProgressSum: not built yet
+(fail) inProgressSum on the six boards of the fixture is not 0: the default board has none [0.06ms]
+  Error: inProgressSum: not built yet
+(fail) inProgressSum counts an id on two boards once [0.06ms]
+  Error: inProgressSum: not built yet
+(fail) archivedSum on one board is its archived count [0.06ms]
+  Error: archivedSum: not built yet
+(fail) archivedSum on the six boards of the fixture sums every board [0.06ms]
+  Error: archivedSum: not built yet
+(fail) archivedSum with an id on two boards sums each board's count [0.06ms]
+  Error: archivedSum: not built yet
+(fail) totalSum on one board is its total [0.07ms]
+  Error: totalSum: not built yet
+(fail) totalSum on the six boards of the fixture sums every board: 74 + 1 + 3 + 2 + 4 + 2 [0.09ms]
+  Error: totalSum: not built yet
+(fail) totalSum with an id on two boards sums each board's total [0.07ms]
+  Error: totalSum: not built yet
+(fail) archivedCut at 0: nothing shown, nothing more [0.06ms]
+  Error: archivedCut: not built yet
+(fail) archivedCut at 20: every id, nothing more [0.08ms]
+  Error: archivedCut: not built yet
+(fail) archivedCut at 21: the first 20, one more [0.07ms]
+  Error: archivedCut: not built yet
+(fail) inlineTitle lowers the first letter [0.06ms]
+  Error: inlineTitle: not built yet
+(fail) inlineTitle keeps the rest of the title [0.06ms]
+  Error: inlineTitle: not built yet
+(fail) inlineTitle of an empty title is empty [0.06ms]
+  Error: inlineTitle: not built yet
+(fail) readPhases on the real fixture: five phases, 21 of 23 tasks, phase 5 open with its ticked gate [0.09ms]
+  Error: readPhases: not built yet
+(fail) readPhases on a file with no Gate: task gives the phase no gate [0.06ms]
+  Error: readPhases: not built yet
+(fail) readPhases files a task before any heading under phase 1 [0.06ms]
+  Error: readPhases: not built yet
+(fail) readPhases on an empty text gives no phases [0.06ms]
+  Error: readPhases: not built yet
+(fail) readPhases on a whitespace-only text gives no phases [0.06ms]
+  Error: readPhases: not built yet
+(fail) readPhases skips a checkbox and a ## N. line inside a backtick fence [0.07ms]
+  Error: readPhases: not built yet
+(fail) readPhases skips the lines inside a tilde fence [0.06ms]
+  Error: readPhases: not built yet
+(fail) readPhases reads the lines after a fence that never closes [0.06ms]
+  Error: readPhases: not built yet
+(fail) readPhases closes a fence on a longer run of the same character [0.06ms]
+  Error: readPhases: not built yet
+(fail) readProject on this repository's config: devkit-lite, its ship map, en, claude, trunk-auto, no E2E command [0.06ms]
+  Error: readProject: not built yet
+(fail) readProject on a config with tests.e2e and two-prs: each key present [0.06ms]
+  Error: readProject: not built yet
+(fail) readProject with no schema: key has no schema [0.05ms]
+  Error: readProject: not built yet
+(fail) readProject with no ship: map has an empty ship map [0.05ms]
+  Error: readProject: not built yet
+(fail) readProject with no language: key reads en [0.05ms]
+  Error: readProject: not built yet
+(fail) readProject with no driver: key reads claude [0.06ms]
+  Error: readProject: not built yet
+(fail) readProject with no delivery.model has no delivery model [0.05ms]
+  Error: readProject: not built yet
+(fail) readProject with no tests.e2e has no E2E command [0.05ms]
+  Error: readProject: not built yet
+(fail) readProject on an empty text gives every default [0.05ms]
+  Error: readProject: not built yet
+(fail) readProject on a text that is not YAML gives every default [0.05ms]
+  Error: readProject: not built yet
+(fail) readProject reads a quote that never closes as that key's default, and the other keys [0.06ms]
+  Error: readProject: not built yet
+(fail) readProject reads a mapping where a word is expected as that key's default [0.06ms]
+  Error: readProject: not built yet
+(fail) readProject reads a flow mapping where a word is expected as that key's default [0.05ms]
+  Error: readProject: not built yet
+(fail) readProject reads a tab-indented block as its keys' defaults [0.05ms]
+  Error: readProject: not built yet
+(fail) readProject reads no key inside a block scalar [0.05ms]
+  Error: readProject: not built yet
+(fail) readProject ends a value at a # after a space [0.05ms]
+  Error: readProject: not built yet
+(fail) changeOfBranch names the branch when its change folder exists [0.05ms]
+  Error: changeOfBranch: not built yet
+(fail) changeOfBranch names no change for main with no folder [0.05ms]
+  Error: changeOfBranch: not built yet
+(fail) changeOfBranch names no change for a detached head (HEAD) [0.05ms]
+  Error: changeOfBranch: not built yet
+(fail) changeOfBranch names no change for a branch with no folder [0.05ms]
+  Error: changeOfBranch: not built yet
+(fail) changeOfBranch names no change for archive, which is no change id [0.05ms]
+  Error: changeOfBranch: not built yet
+(fail) changeOfBranch names no change when the branch read failed [0.05ms]
+  Error: changeOfBranch: not built yet
+(pass) the two label tables have the same keys [0.27ms]
+(pass) no label of either table is empty [0.14ms]
+(fail) the label tables hold the five screens' labels (D-7 to D-11) [0.11ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: []
+  Received: [
+    "roadmap",
+    "now",
+    "change",
+    "stage",
+    "help",
+    "delivery",
+    "drivers",
+    "languages",
+    "status"
+  ]
+
+hooks/panel.test.tsx:
+(pass) D4 outside a devkit project the pane is one line and no process runs on any trigger [51.51ms]
+(pass) D4 a project whose config selects another schema is the same one line, no process, and the engine band [36.53ms]
+(pass) D4 a devkit project with no scripts folder (no repository hooks, no installed devkit-openspec) is one line and no process [25.61ms]
+(pass) AC-12 on open the pane runs the board, then the state of its one in-progress change, online, in pt-BR by default, from the session root, and nothing else [22.85ms]
+(pass) AC-12 with the pack's language en every process the pane runs gets --lang en [28.79ms]
+(pass) AC-12 the roadmap panel alone runs no flow-check and reads no tasks.md or proposal.md [24.64ms]
+(pass) D-4 one state read per in-progress id of every board, in board order: a line on two boards once, none for a line on another machine, a ready or a stuck line [24.12ms]
+(pass) D-4 a board with no in-progress line runs no state read [24.96ms]
+(pass) D-4 the state reads start only after the board lands [50.04ms]
+(pass) D-4 never more than 4 processes at once: six in-progress ids start four, the rest as those answer [50.82ms]
+(pass) D-4 no state read when the board read fails [24.37ms]
+(pass) D-4 no state read when the board read passes its time limit [24.05ms]
+(pass) D-4 no state read when the board answer is of version 2 [28.53ms]
+(pass) D-4 no state read when the board answers its usage error [28.68ms]
+(pass) D-4 no argv on any trigger is state without --change, and none is offline [38.84ms]
+(pass) AC-12 AC-9 no conduct-check, no deliver-check, no tool call, no prompt and no transcript on any trigger or press [40.89ms]
+(pass) AC-13 session start reads nothing; a turn end and the tick read nothing while the pane is closed [26.22ms]
+(pass) AC-13 the pane reads on open, on Refresh, at a main-loop turn's end and at the 5-minute tick while open; never for a subagent's turn [36.10ms]
+(pass) AC-13 two triggers during a read make one read: Refresh twice, then a turn end, while the board is held [82.94ms]
+(pass) AC-13 while a read is under way the footer reads Atualizando… and the last read stays drawn [66.73ms]
+(pass) AC-13 a rate-limit line in a state read's stdout pauses the reads for 15 minutes [34.72ms]
+(pass) AC-13 a rate-limit line in a state read's error pauses the reads for 15 minutes [32.10ms]
+(pass) AC-13 a rate-limit line in a read's stderr pauses the reads for 15 minutes [52.59ms]
+(pass) AC-13 a rate-limit line in a run's error pauses the reads for 15 minutes [34.94ms]
+(pass) D-4 a board read past its time limit keeps the earlier boards and the earlier states drawn under its line, and runs no state read [27.95ms]
+(pass) D-4 a failed state read keeps that change's last good state under a line naming it, and the other states stay [27.78ms]
+(pass) D-4 a state read past its time limit keeps that change's last good state under a line naming it and the 30 s limit [31.77ms]
+(pass) D-4 with no earlier answer a failed state read draws only its line: that change counts as no state read [23.23ms]
+(pass) D-4 with no earlier answer a timed-out board draws only its line: no states line, no state read [21.50ms]
+(pass) D-4 a change no longer in progress is no longer counted among the states read [22.01ms]
+(pass) D-4 a board answer of version 2 is one line saying devkit-openspec is newer than the panel [29.21ms]
+(pass) D-4 a state answer of version 2 is the same one line [21.00ms]
+(pass) D-4 a state answer that names no change is the failed line of that change [22.96ms]
+(pass) D-4 the board's usage error (an older devkit-openspec) is one line saying to update it [22.69ms]
+(pass) D-4 in English a failed and a timed-out state read each name their change [26.80ms]
+(pass) D-4 a board answer that is not JSON is the error line of the run [30.53ms]
+(pass) D-5 the skeleton draws one line per board, default first, the number of states read and the footer, on both surfaces [43.08ms]
+(pass) D-5 in English the skeleton reads in English [58.40ms]
+(pass) D-5 a project with no roadmap file reads that it has no roadmap [23.30ms]
+(pass) D-5 the footer counts whole minutes since the read and until the next one [22.99ms]
+(pass) D-5 /devkit-panel status prints the skeleton of the last read and runs nothing; before any read, the not-read line [24.97ms]
+(pass) D-5 the status tool answers the same text and runs nothing, with the pane closed [16.51ms]
+(pass) the band passes to the engine outside a devkit project [25.18ms]
+(pass) the band passes to the engine under a survey; before any read it draws ◐ devkit with its button [32.58ms]
+
+hooks/report.test.tsx:
+(pass) the --change fixture parses into one row with its step, actor, worktree and sessionPrefix [1.48ms]
+(pass) the round parser tolerates missing fields and refuses what is not a report [0.38ms]
+(pass) the deliver fixture parses into its 8 items with ids, the summary, met, the next step, no PR and 4 phases [0.69ms]
+(pass) AC-2 phase-progress: the current phase, the total and the finished phases come from phases [0.50ms]
+(pass) AC-3 pr-and-checks: pr is null or { number, url }; item 6 maps to green, red, running or unreadable from its status and details [0.70ms]
+(pass) a report whose JSON version is newer than the one read is refused by the parser and named by one error line (design D5) [0.37ms]
+(pass) a checker error is the JSON error of exit 3, else the first stderr line, else the exit code [0.20ms]
+(pass) D5: a rate-limit line is any of the checker lines GitHub and gh word that way [0.22ms]
+(pass) langOf maps en to en, and anything else (fr, empty, absent) to pt-BR [0.16ms]
+(pass) a project opts in with a top-level schema of devkit or devkit-lite, as guard.mjs reads it [0.21ms]
+(pass) the repository's own hooks come first: a marketplace naming devkit-openspec [0.32ms]
+(pass) then the installed pack at project scope, the root or the project above its worktree [0.20ms]
+(pass) then the user scope, else no checker [0.22ms]
+(pass) the worktree listing fixture parses into paths and branches; a detached head has no branch [0.40ms]
+(pass) AC-6 other-changes-collapsed: the candidates follow the conduct skill: folders of every worktree minus archive, plus branches that are change ids, deduplicated [0.61ms]
+(pass) AC-6 other-changes-collapsed: an id with an archived folder is not open, whatever its source; the date prefix must match exactly [0.19ms]
+(pass) AC-6 other-changes-collapsed: claude/<name>, a detached head and the main checkout branch are not candidates; with no listing the root alone is used [0.23ms]
+(pass) AC-6 other-changes-collapsed: the checker version gate: repo and an unreadable label are ok, below 0.10.0 is old-checker [0.24ms]
+(pass) the session rows are read defensively: a row without sessionId is dropped, bad text is no row [0.31ms]
+(pass) children are the rows named <prefix><n>: add-x and add-x-pagination never cross [0.24ms]
+(pass) a child is running, archived or idle [0.15ms]
+(pass) the session list may be read only when the tool is listed and the check answers allow, asked with { tool, input } [0.31ms]
+(pass) D9: the list is asked for the linked family with the archived children, up to 100 [0.11ms]
+(pass) AC-5 child-sessions-with-icons: a family seen from the conducting session gives its children as own children; seen from a child it gives none [0.19ms]
+(pass) the phase of a child is the number after its prefix, none for any other name [0.19ms]
+(pass) D13: one helper makes every app tool call and accepts only list_sessions and open_session_in [0.44ms]
+(pass) AC-1 conducted-change-on-top: the three forms of /conduct <id> give the id, newest first [0.34ms]
+(pass) AC-1 conducted-change-on-top: /devkit change <id> gives the id as command tags, as a first line and with a plugin prefix; the old /conduct forms still count [0.20ms]
+(pass) AC-1 conducted-change-on-top: /devkit with free text, no id or several words names no change, and it ends the older id [0.21ms]
+(pass) AC-1 conducted-change-on-top: a trailing sentence period (or other punctuation, quotes, backticks) is trimmed in each of the three forms [0.41ms]
+(pass) AC-1 conducted-change-on-top: an ARGS that is no change id after trimming gives no signal 1, so the own children decide [0.32ms]
+(pass) AC-1 conducted-change-on-top: round 5, empty ARGS, many ids and an older single id behind a newer round give none [0.22ms]
+(pass) AC-5 child-sessions-with-icons: a prefix the stored rows of two candidates carry is ambiguous [0.17ms]
+(pass) AC-5 child-sessions-with-icons: the conducted change follows the D3 order; children match the stored prefixes only [0.33ms]
+(pass) AC-5 child-sessions-with-icons: two ids sharing a 20-character prefix never claim each other's children; signal 1 keeps its id with sharedWith [0.17ms]
+(pass) AC-5 child-sessions-with-icons: a stored entry with an error and a last good row still matches; one with no row takes no part [0.15ms]
+(pass) AC-5 child-sessions-with-icons: the previous children-found id is kept only when a fetch failed in this run and it is still a candidate [0.19ms]
+(pass) AC-8 buttons-visibly-fill: Continue here is always /devkit change <id>; Approve plan and Answer retro come on their steps only; there is no Ship button [0.55ms]
+(pass) uiText: pt-BR and en carry the same keys, the pane, detail, band, toast, command and fill texts included [1.10ms]
+(pass) the three fill texts match design D24 in each language: Conduct is always /devkit change <id> [0.15ms]
+(pass) AC-17 sections-say-what-they-are: every text of design D12 is written as the table says, in pt-BR and en [1.24ms]
+(pass) AC-17 sections-say-what-they-are: every button label and step name is at most four words, in both languages [0.49ms]
+(pass) 2.1: every step of actorOf has a short label of at most four words in both languages; an unknown step falls back to its id [2.48ms]
+(pass) 2.1: the eight delivery item names are written in both languages [0.30ms]
+(pass) AC-4 delivery-items: the gate commands of the captured report give short labels and no label holds $HOME [0.55ms]
+(pass) AC-4 delivery-items: an unknown command keeps its first word and the next, cut to 28 cells [0.12ms]
+(pass) AC-4 delivery-items: item 1 has two parts that share no line: the tasks part is its unticked ids, the proofs part the evidence state and each gate without a proof [0.55ms]
+(pass) AC-4 delivery-items: a stale evidence file reads stale; a current one adds no line [0.11ms]
+(pass) AC-4 delivery-items: the cap is eight lines, then +N; the summary counts per word [0.55ms]
+(pass) AC-4 delivery-items: item 2 reads its reviewers, item 4 its criteria, item 6 its checks [0.29ms]
+(pass) AC-4 delivery-items: an item without details, or of another number, splits its reason on "; " [0.17ms]
+(pass) AC-4 delivery-items: the report parser reads details of every item, each field only with its expected type [0.13ms]
+(pass) AC-15 summary-and-documents: the summary is the Summary: line, else the first sentence of ## Why, else none, cut to 200 characters [0.67ms]
+(pass) AC-20 pending-list: the open ids and section titles of readTasks on tasks.md equal what deliver-check reports for the same file [2.53ms]
+(pass) AC-20 pending-list: short titles are at most 40 cells and hold no backtick; a section short title drops its trailing parenthesis and is at most 32 cells [2.83ms]
+(pass) AC-20 pending-list: an owner-run task or section is tagged owner, a gate gate, the rest claude [2.12ms]
+(pass) AC-2 phase-progress: the progress phrase of another change reads k de n tarefas, plano pronto · 0 de n, or the step label without a tasks.md [0.30ms]
+(pass) AC-14 flow-steps-you-are-here: the planning row has Requirements and Plan done, Readiness current and the rest pending [0.62ms]
+(pass) AC-14 flow-steps-you-are-here: the mid-implementation row has Requirements to Your approval done and Implementation current with k de n tarefas [0.51ms]
+(pass) AC-14 flow-steps-you-are-here, AC-3 pr-and-checks: the delivery row has Implementation to Proofs done and PR and checks current with PR #n and its checks word [0.40ms]
+(pass) AC-14 flow-steps-you-are-here: Implementation with an unticked task and Proofs with an unproven criterion are partly done once the flow is past them [0.33ms]
+(pass) AC-14 flow-steps-you-are-here: fix-review makes Review current; blocked with item 6 makes PR and checks current; fix-defect makes Proofs current [0.45ms]
+(pass) AC-7 panel-order: with next.step verify, Proofs is current and Review is pending, and Depois reads revisão, PR e checks, merge [0.33ms]
+(pass) AC-14 flow-steps-you-are-here: a change with no tasks.md has Implementation pending and no fact; stop-merge-setup falls back to the facts [0.53ms]
+(pass) AC-14 flow-steps-you-are-here: every step id of the i18n step table is placed, in a step of the ladder or in the short list of the not-in-the-table rule [0.52ms]
+(pass) AC-14 flow-steps-you-are-here: each row is given its files as a literal set: Your approval reads 18 set / Sep 18 for the Date, aprovada / approved with no readable date, nothing without the file [0.45ms]
+(pass) AC-19 now-box: the Now lines of implement are Implementar a fase n: <title>, Faltam k tarefas nesta fase. and Depois: the next three steps [0.95ms]
+(pass) AC-18 owner-run-actor: a phase whose title holds owner-run gives the owner on implement and on gate; one without it keeps the checker's actor [0.35ms]
+(pass) D7 view-4: a stored view-3-shaped value (no docs, tasks, folder or progress on conducted) draws the pane, the text form and the band without throwing [1.25ms]
+
+ 119 pass
+ 77 fail
+Ran 196 tests across 3 files. [1.59s]
