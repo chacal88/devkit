@@ -1101,3 +1101,538 @@ hooks/report.test.tsx:
  73 pass
  26 fail
 Ran 99 tests across 2 files. [1.42s]
+
+===== task 1.6c: plugin test plugins/panel on the listing register.tsx (the desktop app bundled binary 2.1.331), panel.test.tsx with the per-change state read cases =====
+
+hooks/panel.test.tsx:
+(pass) D4 outside a devkit project the pane is one line and no process runs on any trigger [47.85ms]
+(pass) D4 a project whose config selects another schema is the same one line, no process, and the engine band [32.58ms]
+(pass) D4 a devkit project with no scripts folder (no repository hooks, no installed devkit-openspec) is one line and no process [20.84ms]
+(fail) AC-12 on open the pane runs the board, then the state of its one in-progress change, online, in pt-BR by default, from the session root, and nothing else [19.23ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    {
+      argv: [
+        "node",
+        "/w/plugins/openspec/hooks/roadmap-loop.mjs",
+        "status",
+        "--board",
+        "--lang",
+        "pt-BR"
+      ],
+      cwd: "/w",
+      env: { DEVKIT_HOST: "app" },
+      timeoutMs: 120000
+    },
+    {
+      argv: [
+        "node",
+        "/w/plugins/openspec/hooks/change-loop.mjs",
+        "state",
+        "--change",
+        "coordination-panels",
+        "--lang",
+        "pt-BR"
+      ],
+      cwd: "/w",
+      env: { DEVKIT_HOST: "app" },
+      timeoutMs: 30000
+    }
+  ]
+  Received: [
+    {
+      argv: [
+        "node",
+        "/w/plugins/openspec/hooks/roadmap-loop.mjs",
+        "status",
+        "--board",
+        "--lang",
+        "pt-BR"
+      ],
+      cwd: "/w",
+      env: { DEVKIT_HOST: "app" },
+      timeoutMs: 120000
+    },
+    {
+      argv: [
+        "node",
+        "/w/plugins/openspec/hooks/change-loop.mjs",
+        "state",
+        "--offline",
+        "--lang",
+        "pt-BR"
+      ],
+      cwd: "/w",
+      env: { DEVKIT_HOST: "app" },
+      timeoutMs: 120000
+    }
+  ]
+(pass) AC-12 with the pack's language en every process the pane runs gets --lang en [24.42ms]
+(pass) AC-12 the roadmap panel alone runs no flow-check and reads no tasks.md or proposal.md [18.59ms]
+(fail) D-4 one state read per in-progress id of every board, in board order: a line on two boards once, none for a line on another machine, a ready or a stuck line [17.96ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: ["a", "b", "c"]
+  Received: ["node"]
+(fail) D-4 a board with no in-progress line runs no state read [16.74ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: []
+  Received: [
+    {
+      argv: [
+        "node",
+        "/w/plugins/openspec/hooks/change-loop.mjs",
+        "state",
+        "--offline",
+        "--lang",
+        "pt-BR"
+      ],
+      cwd: "/w",
+      env: { DEVKIT_HOST: "app" },
+      timeoutMs: 120000
+    }
+  ]
+(fail) D-4 the state reads start only after the board lands [46.08ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: []
+  Received: [
+    {
+      argv: [
+        "node",
+        "/w/plugins/openspec/hooks/change-loop.mjs",
+        "state",
+        "--offline",
+        "--lang",
+        "pt-BR"
+      ],
+      cwd: "/w",
+      env: { DEVKIT_HOST: "app" },
+      timeoutMs: 120000
+    }
+  ]
+(fail) D-4 never more than 4 processes at once: six in-progress ids start four, the rest as those answer [43.87ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: ["a", "b", "c", "d"]
+  Received: ["node"]
+(fail) D-4 no state read when the board read fails [20.88ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: []
+  Received: [
+    {
+      argv: [
+        "node",
+        "/w/plugins/openspec/hooks/change-loop.mjs",
+        "state",
+        "--offline",
+        "--lang",
+        "pt-BR"
+      ],
+      cwd: "/w",
+      env: { DEVKIT_HOST: "app" },
+      timeoutMs: 120000
+    }
+  ]
+(fail) D-4 no state read when the board read passes its time limit [18.59ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: []
+  Received: [
+    {
+      argv: [
+        "node",
+        "/w/plugins/openspec/hooks/change-loop.mjs",
+        "state",
+        "--offline",
+        "--lang",
+        "pt-BR"
+      ],
+      cwd: "/w",
+      env: { DEVKIT_HOST: "app" },
+      timeoutMs: 120000
+    }
+  ]
+(fail) D-4 no state read when the board answer is of version 2 [17.79ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: []
+  Received: [
+    {
+      argv: [
+        "node",
+        "/w/plugins/openspec/hooks/change-loop.mjs",
+        "state",
+        "--offline",
+        "--lang",
+        "pt-BR"
+      ],
+      cwd: "/w",
+      env: { DEVKIT_HOST: "app" },
+      timeoutMs: 120000
+    }
+  ]
+(fail) D-4 no state read when the board answers its usage error [17.82ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: []
+  Received: [
+    {
+      argv: [
+        "node",
+        "/w/plugins/openspec/hooks/change-loop.mjs",
+        "state",
+        "--offline",
+        "--lang",
+        "pt-BR"
+      ],
+      cwd: "/w",
+      env: { DEVKIT_HOST: "app" },
+      timeoutMs: 120000
+    }
+  ]
+(fail) D-4 no argv on any trigger is state without --change, and none is offline [31.46ms]
+  AssertionError: expect(received).toHaveLength()
+  
+  Expected: length 8
+  Received: length 4
+(pass) AC-12 AC-9 no conduct-check, no deliver-check, no tool call, no prompt and no transcript on any trigger or press [34.98ms]
+(pass) AC-13 session start reads nothing; a turn end and the tick read nothing while the pane is closed [15.53ms]
+(pass) AC-13 the pane reads on open, on Refresh, at a main-loop turn's end and at the 5-minute tick while open; never for a subagent's turn [33.07ms]
+(pass) AC-13 two triggers during a read make one read: Refresh twice, then a turn end, while the board is held [82.17ms]
+(pass) AC-13 while a read is under way the footer reads Atualizando… and the last read stays drawn [60.11ms]
+(fail) AC-13 a rate-limit line in a state read's stdout pauses the reads for 15 minutes [29.95ms]
+  AssertionError: expect(received).toHaveLength()
+  
+  Expected: length 1
+  Received: length 4
+(fail) AC-13 a rate-limit line in a state read's error pauses the reads for 15 minutes [27.06ms]
+  AssertionError: expect(received).toHaveLength()
+  
+  Expected: length 1
+  Received: length 4
+(pass) AC-13 a rate-limit line in a read's stderr pauses the reads for 15 minutes [30.55ms]
+(pass) AC-13 a rate-limit line in a run's error pauses the reads for 15 minutes [27.29ms]
+(fail) D-4 a board read past its time limit keeps the earlier boards and the earlier states drawn under its line, and runs no state read [22.81ms]
+  AssertionError: expect(received).toHaveLength()
+  
+  Expected: length 1
+  Received: length 2
+(fail) D-4 a failed state read keeps that change's last good state under a line naming it, and the other states stay [18.99ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "default · 0 de 1",
+    "Estados lidos: 2",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "default · 0 de 1",
+    "Não foi possível ler os estados: devkit-panel: $.process.run: unexpected command: node /w/plugins/openspec/hooks/change-loop.mjs state --offline --lang pt-BR",
+    "Atualizado agora · próxima em 5 min"
+  ]
+(fail) D-4 a state read past its time limit keeps that change's last good state under a line naming it and the 30 s limit [22.97ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "default · 0 de 1",
+    "Estados lidos: 2",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "default · 0 de 1",
+    "Não foi possível ler os estados: devkit-panel: $.process.run: unexpected command: node /w/plugins/openspec/hooks/change-loop.mjs state --offline --lang pt-BR",
+    "Atualizado agora · próxima em 5 min"
+  ]
+(fail) D-4 with no earlier answer a failed state read draws only its line: that change counts as no state read [17.43ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "default · 0 de 1",
+    "Não foi possível ler o estado de b: devkit-panel: $.process.run: spawn node ENOENT",
+    "Estados lidos: 1",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "default · 0 de 1",
+    "Não foi possível ler os estados: devkit-panel: $.process.run: unexpected command: node /w/plugins/openspec/hooks/change-loop.mjs state --offline --lang pt-BR",
+    "Atualizado agora · próxima em 5 min"
+  ]
+(fail) D-4 with no earlier answer a timed-out board draws only its line: no states line, no state read [16.77ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "A leitura do roadmap passou do limite de 120 s",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "A leitura do roadmap passou do limite de 120 s",
+    "Não foi possível ler os estados: devkit-panel: $.process.run: unexpected command: node /w/plugins/openspec/hooks/change-loop.mjs state --offline --lang pt-BR",
+    "Atualizado agora · próxima em 5 min"
+  ]
+(fail) D-4 a change no longer in progress is no longer counted among the states read [20.10ms]
+  AssertionError: expect(received).toContain()
+  
+  Expected: containing "Estados lidos: 1"
+  Received: [
+    "devkit ↻ Atualizar",
+    "default · 0 de 1",
+    "Não foi possível ler os estados: devkit-panel: $.process.run: unexpected command: node /w/plugins/openspec/hooks/change-loop.mjs state --offline --lang pt-BR",
+    "Atualizado agora · próxima em 5 min"
+  ]
+(fail) D-4 a board answer of version 2 is one line saying devkit-openspec is newer than the panel [17.01ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "O devkit-openspec é mais novo que este painel.",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "O devkit-openspec é mais novo que este painel.",
+    "Não foi possível ler os estados: devkit-panel: $.process.run: unexpected command: node /w/plugins/openspec/hooks/change-loop.mjs state --offline --lang pt-BR",
+    "Atualizado agora · próxima em 5 min"
+  ]
+(fail) D-4 a state answer of version 2 is the same one line [18.01ms]
+  AssertionError: expect(received).toContain()
+  
+  Expected: containing "O devkit-openspec é mais novo que este painel."
+  Received: [
+    "devkit ↻ Atualizar",
+    "default · 69 de 74",
+    "compozy · 0 de 1",
+    "coordinator · 0 de 3",
+    "panels · 0 de 2",
+    "suite · 0 de 4",
+    "train · 0 de 2",
+    "Não foi possível ler os estados: devkit-panel: $.process.run: unexpected command: node /w/plugins/openspec/hooks/change-loop.mjs state --offline --lang pt-BR",
+    "Atualizado agora · próxima em 5 min"
+  ]
+(fail) D-4 a state answer that names no change is the failed line of that change [23.87ms]
+  AssertionError: expect(received).toContain()
+  
+  Expected: containing "Não foi possível ler o estado de coordination-panels: the answer names no change"
+  Received: [
+    "devkit ↻ Atualizar",
+    "default · 69 de 74",
+    "compozy · 0 de 1",
+    "coordinator · 0 de 3",
+    "panels · 0 de 2",
+    "suite · 0 de 4",
+    "train · 0 de 2",
+    "Não foi possível ler os estados: devkit-panel: $.process.run: unexpected command: node /w/plugins/openspec/hooks/change-loop.mjs state --offline --lang pt-BR",
+    "Atualizado agora · próxima em 5 min"
+  ]
+(fail) D-4 the board's usage error (an older devkit-openspec) is one line saying to update it [17.69ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "Este devkit-openspec não tem o quadro: atualize-o.",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "Este devkit-openspec não tem o quadro: atualize-o.",
+    "Não foi possível ler os estados: devkit-panel: $.process.run: unexpected command: node /w/plugins/openspec/hooks/change-loop.mjs state --offline --lang pt-BR",
+    "Atualizado agora · próxima em 5 min"
+  ]
+(fail) D-4 in English a failed and a timed-out state read each name their change [17.32ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Refresh",
+    "default · 0 of 1",
+    "Could not read the state of a: boom",
+    "The read of the state of b passed its 30 s limit",
+    "States read: 0",
+    "Updated now · next in 5 min"
+  ]
+  Received: [
+    "devkit ↻ Refresh",
+    "default · 0 of 1",
+    "Could not read the states: devkit-panel: $.process.run: unexpected command: node /w/plugins/openspec/hooks/change-loop.mjs state --offline --lang en",
+    "Updated now · next in 5 min"
+  ]
+(pass) D-4 a board answer that is not JSON is the error line of the run [17.18ms]
+(fail) D-5 the skeleton draws one line per board, default first, the number of states read and the footer, on both surfaces [20.54ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "default · 69 de 74",
+    "compozy · 0 de 1",
+    "coordinator · 0 de 3",
+    "panels · 0 de 2",
+    "suite · 0 de 4",
+    "train · 0 de 2",
+    "Estados lidos: 1",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "default · 69 de 74",
+    "compozy · 0 de 1",
+    "coordinator · 0 de 3",
+    "panels · 0 de 2",
+    "suite · 0 de 4",
+    "train · 0 de 2",
+    "Não foi possível ler os estados: devkit-panel: $.process.run: unexpected command: node /w/plugins/openspec/hooks/change-loop.mjs state --offline --lang pt-BR",
+    "Atualizado agora · próxima em 5 min"
+  ]
+(fail) D-5 in English the skeleton reads in English [17.99ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Refresh",
+    "default · 69 of 74",
+    "compozy · 0 of 1",
+    "coordinator · 0 of 3",
+    "panels · 0 of 2",
+    "suite · 0 of 4",
+    "train · 0 of 2",
+    "States read: 1",
+    "Updated now · next in 5 min"
+  ]
+  Received: [
+    "devkit ↻ Refresh",
+    "default · 69 of 74",
+    "compozy · 0 of 1",
+    "coordinator · 0 of 3",
+    "panels · 0 of 2",
+    "suite · 0 of 4",
+    "train · 0 of 2",
+    "Could not read the states: devkit-panel: $.process.run: unexpected command: node /w/plugins/openspec/hooks/change-loop.mjs state --offline --lang en",
+    "Updated now · next in 5 min"
+  ]
+(fail) D-5 a project with no roadmap file reads that it has no roadmap [17.13ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "Este projeto não tem roadmap",
+    "Estados lidos: 0",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "Este projeto não tem roadmap",
+    "Não foi possível ler os estados: devkit-panel: $.process.run: unexpected command: node /w/plugins/openspec/hooks/change-loop.mjs state --offline --lang pt-BR",
+    "Atualizado agora · próxima em 5 min"
+  ]
+(pass) D-5 the footer counts whole minutes since the read and until the next one [19.43ms]
+(fail) D-5 /devkit-panel status prints the skeleton of the last read and runs nothing; before any read, the not-read line [15.69ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "default · 69 de 74",
+    "compozy · 0 de 1",
+    "coordinator · 0 de 3",
+    "panels · 0 de 2",
+    "suite · 0 de 4",
+    "train · 0 de 2",
+    "Estados lidos: 1",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "default · 69 de 74",
+    "compozy · 0 de 1",
+    "coordinator · 0 de 3",
+    "panels · 0 de 2",
+    "suite · 0 de 4",
+    "train · 0 de 2",
+    "Não foi possível ler os estados: devkit-panel: $.process.run: unexpected command: node /w/plugins/openspec/hooks/change-loop.mjs state --offline --lang pt-BR",
+    "Atualizado agora · próxima em 5 min"
+  ]
+(pass) D-5 the status tool answers the same text and runs nothing, with the pane closed [12.11ms]
+(pass) the band passes to the engine outside a devkit project [16.39ms]
+(pass) the band passes to the engine under a survey; before any read it draws ◐ devkit with its button [26.79ms]
+
+hooks/report.test.tsx:
+(pass) the --change fixture parses into one row with its step, actor, worktree and sessionPrefix [1.53ms]
+(pass) the round parser tolerates missing fields and refuses what is not a report [0.37ms]
+(pass) the deliver fixture parses into its 8 items with ids, the summary, met, the next step, no PR and 4 phases [0.66ms]
+(pass) AC-2 phase-progress: the current phase, the total and the finished phases come from phases [0.49ms]
+(pass) AC-3 pr-and-checks: pr is null or { number, url }; item 6 maps to green, red, running or unreadable from its status and details [0.65ms]
+(pass) a report whose JSON version is newer than the one read is refused by the parser and named by one error line (design D5) [0.49ms]
+(pass) a checker error is the JSON error of exit 3, else the first stderr line, else the exit code [0.24ms]
+(pass) D5: a rate-limit line is any of the checker lines GitHub and gh word that way [0.24ms]
+(pass) langOf maps en to en, and anything else (fr, empty, absent) to pt-BR [0.15ms]
+(pass) a project opts in with a top-level schema of devkit or devkit-lite, as guard.mjs reads it [0.20ms]
+(pass) the repository's own hooks come first: a marketplace naming devkit-openspec [0.44ms]
+(pass) then the installed pack at project scope, the root or the project above its worktree [0.23ms]
+(pass) then the user scope, else no checker [0.21ms]
+(pass) the worktree listing fixture parses into paths and branches; a detached head has no branch [0.40ms]
+(pass) AC-6 other-changes-collapsed: the candidates follow the conduct skill: folders of every worktree minus archive, plus branches that are change ids, deduplicated [0.63ms]
+(pass) AC-6 other-changes-collapsed: an id with an archived folder is not open, whatever its source; the date prefix must match exactly [0.20ms]
+(pass) AC-6 other-changes-collapsed: claude/<name>, a detached head and the main checkout branch are not candidates; with no listing the root alone is used [0.23ms]
+(pass) AC-6 other-changes-collapsed: the checker version gate: repo and an unreadable label are ok, below 0.10.0 is old-checker [0.22ms]
+(pass) the session rows are read defensively: a row without sessionId is dropped, bad text is no row [0.47ms]
+(pass) children are the rows named <prefix><n>: add-x and add-x-pagination never cross [0.29ms]
+(pass) a child is running, archived or idle [0.13ms]
+(pass) the session list may be read only when the tool is listed and the check answers allow, asked with { tool, input } [0.32ms]
+(pass) D9: the list is asked for the linked family with the archived children, up to 100 [0.10ms]
+(pass) AC-5 child-sessions-with-icons: a family seen from the conducting session gives its children as own children; seen from a child it gives none [0.18ms]
+(pass) the phase of a child is the number after its prefix, none for any other name [0.17ms]
+(pass) D13: one helper makes every app tool call and accepts only list_sessions and open_session_in [0.48ms]
+(pass) AC-1 conducted-change-on-top: the three forms of /conduct <id> give the id, newest first [0.28ms]
+(pass) AC-1 conducted-change-on-top: /devkit change <id> gives the id as command tags, as a first line and with a plugin prefix; the old /conduct forms still count [0.16ms]
+(pass) AC-1 conducted-change-on-top: /devkit with free text, no id or several words names no change, and it ends the older id [0.16ms]
+(pass) AC-1 conducted-change-on-top: a trailing sentence period (or other punctuation, quotes, backticks) is trimmed in each of the three forms [0.29ms]
+(pass) AC-1 conducted-change-on-top: an ARGS that is no change id after trimming gives no signal 1, so the own children decide [0.27ms]
+(pass) AC-1 conducted-change-on-top: round 5, empty ARGS, many ids and an older single id behind a newer round give none [0.16ms]
+(pass) AC-5 child-sessions-with-icons: a prefix the stored rows of two candidates carry is ambiguous [0.15ms]
+(pass) AC-5 child-sessions-with-icons: the conducted change follows the D3 order; children match the stored prefixes only [0.25ms]
+(pass) AC-5 child-sessions-with-icons: two ids sharing a 20-character prefix never claim each other's children; signal 1 keeps its id with sharedWith [0.16ms]
+(pass) AC-5 child-sessions-with-icons: a stored entry with an error and a last good row still matches; one with no row takes no part [0.16ms]
+(pass) AC-5 child-sessions-with-icons: the previous children-found id is kept only when a fetch failed in this run and it is still a candidate [0.20ms]
+(pass) AC-8 buttons-visibly-fill: Continue here is always /devkit change <id>; Approve plan and Answer retro come on their steps only; there is no Ship button [0.57ms]
+(pass) uiText: pt-BR and en carry the same keys, the pane, detail, band, toast, command and fill texts included [1.03ms]
+(pass) the three fill texts match design D24 in each language: Conduct is always /devkit change <id> [0.14ms]
+(pass) AC-17 sections-say-what-they-are: every text of design D12 is written as the table says, in pt-BR and en [1.20ms]
+(pass) AC-17 sections-say-what-they-are: every button label and step name is at most four words, in both languages [0.41ms]
+(pass) 2.1: every step of actorOf has a short label of at most four words in both languages; an unknown step falls back to its id [1.93ms]
+(pass) 2.1: the eight delivery item names are written in both languages [0.26ms]
+(pass) AC-4 delivery-items: the gate commands of the captured report give short labels and no label holds $HOME [0.66ms]
+(pass) AC-4 delivery-items: an unknown command keeps its first word and the next, cut to 28 cells [0.16ms]
+(pass) AC-4 delivery-items: item 1 has two parts that share no line: the tasks part is its unticked ids, the proofs part the evidence state and each gate without a proof [0.57ms]
+(pass) AC-4 delivery-items: a stale evidence file reads stale; a current one adds no line [0.12ms]
+(pass) AC-4 delivery-items: the cap is eight lines, then +N; the summary counts per word [0.64ms]
+(pass) AC-4 delivery-items: item 2 reads its reviewers, item 4 its criteria, item 6 its checks [0.32ms]
+(pass) AC-4 delivery-items: an item without details, or of another number, splits its reason on "; " [0.17ms]
+(pass) AC-4 delivery-items: the report parser reads details of every item, each field only with its expected type [0.13ms]
+(pass) AC-15 summary-and-documents: the summary is the Summary: line, else the first sentence of ## Why, else none, cut to 200 characters [0.66ms]
+(pass) AC-20 pending-list: the open ids and section titles of readTasks on tasks.md equal what deliver-check reports for the same file [2.46ms]
+(pass) AC-20 pending-list: short titles are at most 40 cells and hold no backtick; a section short title drops its trailing parenthesis and is at most 32 cells [2.49ms]
+(pass) AC-20 pending-list: an owner-run task or section is tagged owner, a gate gate, the rest claude [2.20ms]
+(pass) AC-2 phase-progress: the progress phrase of another change reads k de n tarefas, plano pronto · 0 de n, or the step label without a tasks.md [0.39ms]
+(pass) AC-14 flow-steps-you-are-here: the planning row has Requirements and Plan done, Readiness current and the rest pending [0.66ms]
+(pass) AC-14 flow-steps-you-are-here: the mid-implementation row has Requirements to Your approval done and Implementation current with k de n tarefas [0.68ms]
+(pass) AC-14 flow-steps-you-are-here, AC-3 pr-and-checks: the delivery row has Implementation to Proofs done and PR and checks current with PR #n and its checks word [0.45ms]
+(pass) AC-14 flow-steps-you-are-here: Implementation with an unticked task and Proofs with an unproven criterion are partly done once the flow is past them [0.32ms]
+(pass) AC-14 flow-steps-you-are-here: fix-review makes Review current; blocked with item 6 makes PR and checks current; fix-defect makes Proofs current [0.43ms]
+(pass) AC-7 panel-order: with next.step verify, Proofs is current and Review is pending, and Depois reads revisão, PR e checks, merge [0.31ms]
+(pass) AC-14 flow-steps-you-are-here: a change with no tasks.md has Implementation pending and no fact; stop-merge-setup falls back to the facts [0.53ms]
+(pass) AC-14 flow-steps-you-are-here: every step id of the i18n step table is placed, in a step of the ladder or in the short list of the not-in-the-table rule [0.41ms]
+(pass) AC-14 flow-steps-you-are-here: each row is given its files as a literal set: Your approval reads 18 set / Sep 18 for the Date, aprovada / approved with no readable date, nothing without the file [0.42ms]
+(pass) AC-19 now-box: the Now lines of implement are Implementar a fase n: <title>, Faltam k tarefas nesta fase. and Depois: the next three steps [0.89ms]
+(pass) AC-18 owner-run-actor: a phase whose title holds owner-run gives the owner on implement and on gate; one without it keeps the checker's actor [0.31ms]
+(pass) D7 view-4: a stored view-3-shaped value (no docs, tasks, folder or progress on conducted) draws the pane, the text form and the band without throwing [1.21ms]
+
+ 86 pass
+ 27 fail
+Ran 113 tests across 2 files. [1.24s]

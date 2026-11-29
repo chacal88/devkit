@@ -15,9 +15,9 @@ export type PanelText = {
   board: (name: string, archived: number, total: number) => string
   noRoadmap: string
   states: (n: number) => string
-  /** A read that failed (its error line), passed its time limit, is newer than the panel, or found no board. */
-  failed: { board: (line: string) => string; states: (line: string) => string }
-  timeout: { board: (seconds: number) => string; states: (seconds: number) => string }
+  /** A read that failed (its error line), passed its time limit, is newer than the panel, or found no board; a state read names its change. */
+  failed: { board: (line: string) => string; state: (id: string, line: string) => string }
+  timeout: { board: (seconds: number) => string; state: (id: string, seconds: number) => string }
   newer: string
   noBoard: string
   /** The footer: the pane's own clock in whole minutes. */
@@ -36,8 +36,8 @@ export const PT_BR: PanelText = {
   board: (name, archived, total) => `${name} · ${archived} de ${total}`,
   noRoadmap: 'Este projeto não tem roadmap',
   states: n => `Estados lidos: ${n}`,
-  failed: { board: line => `Não foi possível ler o roadmap: ${line}`, states: line => `Não foi possível ler os estados: ${line}` },
-  timeout: { board: s => `A leitura do roadmap passou do limite de ${s} s`, states: s => `A leitura dos estados passou do limite de ${s} s` },
+  failed: { board: line => `Não foi possível ler o roadmap: ${line}`, state: (id, line) => `Não foi possível ler o estado de ${id}: ${line}` },
+  timeout: { board: s => `A leitura do roadmap passou do limite de ${s} s`, state: (id, s) => `A leitura do estado de ${id} passou do limite de ${s} s` },
   newer: 'O devkit-openspec é mais novo que este painel.',
   noBoard: 'Este devkit-openspec não tem o quadro: atualize-o.',
   footer: {
@@ -58,8 +58,8 @@ export const EN: PanelText = {
   board: (name, archived, total) => `${name} · ${archived} of ${total}`,
   noRoadmap: 'This project has no roadmap',
   states: n => `States read: ${n}`,
-  failed: { board: line => `Could not read the roadmap: ${line}`, states: line => `Could not read the states: ${line}` },
-  timeout: { board: s => `The read of the roadmap passed its ${s} s limit`, states: s => `The read of the states passed its ${s} s limit` },
+  failed: { board: line => `Could not read the roadmap: ${line}`, state: (id, line) => `Could not read the state of ${id}: ${line}` },
+  timeout: { board: s => `The read of the roadmap passed its ${s} s limit`, state: (id, s) => `The read of the state of ${id} passed its ${s} s limit` },
   newer: 'devkit-openspec is newer than this panel.',
   noBoard: 'This devkit-openspec has no board: update it.',
   footer: {

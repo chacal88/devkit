@@ -182,11 +182,13 @@ export type PanelView = {
 
 // ---------------------------------------------------------------- the new pane (coordination-panels D-5)
 
-/** One roadmap of `status --board`: its name, its file and its archived and total line counts. */
-export type PanelsRoadmap = { name: string; file: string; archived: number; total: number }
+/** One line of a board's `groups.inProgress`: its id, and the machine it is open on (`null` for this clone). */
+export type PanelsInProgress = { id: string; machine: string | null }
+/** One roadmap of `status --board`: its name, its file, its archived and total line counts and its in-progress lines. */
+export type PanelsRoadmap = { name: string; file: string; archived: number; total: number; groups: { inProgress: PanelsInProgress[] } }
 /** The board: every valid roadmap, `default` first, and the invalid roadmap files by path. */
 export type PanelsBoard = { roadmaps: PanelsRoadmap[]; invalid: string[] }
-/** One change of `change-loop.mjs state`: its id and its state. */
+/** One change of `change-loop.mjs state --change <id>`: its id and its state. */
 export type PanelsState = { change: string; state: string }
 /** Why a read gave no answer (D-4): its time limit, its one error line, a newer devkit-openspec, or no board in an older one. */
 export type PanelsReadError = { kind: 'timeout'; seconds: number } | { kind: 'failed'; line: string } | { kind: 'newer' } | { kind: 'no-board' }
@@ -197,8 +199,10 @@ export type PanelsKept<T> = { at: number; value: T }
 export type PanelsView = {
   kind: 'not-devkit' | 'no-scripts' | 'report'
   boards?: PanelsKept<PanelsBoard>
-  states?: PanelsKept<PanelsState[]>
-  errors: { board?: PanelsReadError; states?: PanelsReadError }
+  /** One entry per id read, by id, each kept from its last good read (absent before the first board answer). */
+  states?: Record<string, PanelsKept<PanelsState>>
+  /** The board's error, and each state read's by id. */
+  errors: { board?: PanelsReadError; states: Record<string, PanelsReadError> }
   /** The pane's own clock: the last read, the next one due, and the end of a rate-limit pause (D-12). */
   refreshedAt?: number
   nextAt?: number

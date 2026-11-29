@@ -1,7 +1,7 @@
 // devkit-panel: the read-only panels of the devkit flow (coordination-panels, ADR [coordination-panels]). Phase 1 draws a skeleton from
 // the real reads: one line per board, the number of states read and the footer (D-5); the screens come in later phases. It reads the
-// board and the state listing (D-4) on open, on Refresh, at a main-loop turn's end and every 5 minutes, each only while the pane is
-// open, one read at a time, and pauses 15 minutes after a rate-limit line (D-12). Nothing here submits or fills a prompt, calls a tool,
+// board, then the state of each in-progress change of the boards on this clone (D-4), on open, on Refresh, at a main-loop turn's end
+// and every 5 minutes, each only while the pane is open, one read at a time, and pauses 15 minutes after a rate-limit line (D-12). Nothing here submits or fills a prompt, calls a tool,
 // reads a transcript, opens a session or writes a file; nothing is kept outside `$.state`.
 
 import { atom, read, update } from 'claude-code'
@@ -10,6 +10,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { PanelsReadError as ReadError, PanelsView as PanelView } from '../types'
 import { langOf } from './i18n'
 import type { Lang } from './i18n'
+import { stateIdsOf } from './model'
 import { isDevkitProject, locateChecker } from './project'
 import { readBoard, readStates } from './reads'
 import { panelText } from './text'
@@ -22,7 +23,7 @@ const TICK_MS = 5 * 60_000
 const PAUSE_MS = 15 * 60_000
 const MINUTE_MS = 60_000
 
-const EMPTY: PanelView = { kind: 'report', errors: {} }
+const EMPTY: PanelView = { kind: 'report', errors: { states: {} } }
 
 // Change the tag when the view's fields change: it declines what an earlier version stored (the old pane's `view-4` included).
 const view = atom({ plugin: 'devkit-panel', key: 'view' } as const, EMPTY, { shape: 'panels-1' })
@@ -42,33 +43,47 @@ const isDevkitRoot = async ($: EngineInterface, root: string): Promise<boolean> 
 
 const isPaneUp = async ($: EngineInterface): Promise<boolean> => (await $.ui.panes()).some(pane => pane.id === PANE)
 
-/** One read (D-4): the opt-in, the scripts' folder, then the board and the listing at once; nothing runs during a pause. */
+/** One read (D-4): the opt-in, the scripts' folder, the board, then the state of each in-progress id; nothing runs during a pause. */
 const readOnce = async ($: EngineInterface, lang: Lang): Promise<void> => {
   const root = await $.session.root()
   if (!(await isDevkitRoot($, root))) {
-    await update($, view, (): PanelView => ({ kind: 'not-devkit', errors: {} }))
+    await update($, view, (): PanelView => ({ kind: 'not-devkit', errors: { states: {} } }))
     return
   }
   const scripts = await locateChecker($, root)
   if (scripts === undefined) {
-    await update($, view, (): PanelView => ({ kind: 'no-scripts', errors: {} }))
+    await update($, view, (): PanelView => ({ kind: 'no-scripts', errors: { states: {} } }))
     return
   }
   const before = await read($, view)
   if (before.pausedUntil !== undefined && (await $.clock.now()) < before.pausedUntil) return
   await update($, isReading, () => true)
   try {
-    const [board, states] = await Promise.all([readBoard($, scripts.dir, root, lang), readStates($, scripts.dir, root, lang)])
+    const board = await readBoard($, scripts.dir, root, lang)
+    // with no board answer there are no ids to read (D-4)
+    const ids = board.value !== undefined ? stateIdsOf(board.value) : []
+    const answers = board.value !== undefined ? await readStates($, scripts.dir, root, ids, lang) : undefined
     const at = await $.clock.now()
-    const isLimited = board.isLimited || states.isLimited
+    const isLimited = board.isLimited || Object.values(answers ?? {}).some(a => a.isLimited)
     await update($, view, (prev): PanelView => {
       const boards = board.value !== undefined ? { at, value: board.value } : prev.boards
-      const kept = states.value !== undefined ? { at, value: states.value } : prev.states
+      // each id read keeps its last good state; an id no longer in progress is dropped; with no board the last states stay
+      const states: PanelView['states'] = answers === undefined ? prev.states : {}
+      const stateErrors: PanelView['errors']['states'] = {}
+      if (answers !== undefined && states !== undefined) {
+        for (const id of ids) {
+          const answer = answers[id]
+          const last = prev.states?.[id]
+          if (answer?.value !== undefined) states[id] = { at, value: answer.value }
+          else if (last !== undefined) states[id] = last
+          if (answer?.error !== undefined) stateErrors[id] = answer.error
+        }
+      }
       return {
         kind: 'report',
         ...(boards !== undefined ? { boards } : {}),
-        ...(kept !== undefined ? { states: kept } : {}),
-        errors: { ...(board.error !== undefined ? { board: board.error } : {}), ...(states.error !== undefined ? { states: states.error } : {}) },
+        ...(states !== undefined ? { states } : {}),
+        errors: { ...(board.error !== undefined ? { board: board.error } : {}), states: stateErrors },
         refreshedAt: at,
         nextAt: at + TICK_MS,
         ...(isLimited ? { pausedUntil: at + PAUSE_MS } : {}),
@@ -119,9 +134,10 @@ const togglePane = async ($: EngineInterface, text: PanelText, lang: Lang): Prom
 /** One line of the skeleton: its key, its text and, on the title line, the Refresh button. */
 type Row = { key: string; text: string; tone?: 'dim'; button?: { key: string; label: string } }
 
-const errorLine = (text: PanelText, read: 'board' | 'states', error: ReadError): string => {
-  if (error.kind === 'timeout') return text.timeout[read](error.seconds)
-  if (error.kind === 'failed') return text.failed[read](error.line)
+/** A read's error line: the board's, or with `id` that change's state read's. */
+const errorLine = (text: PanelText, error: ReadError, id?: string): string => {
+  if (error.kind === 'timeout') return id === undefined ? text.timeout.board(error.seconds) : text.timeout.state(id, error.seconds)
+  if (error.kind === 'failed') return id === undefined ? text.failed.board(error.line) : text.failed.state(id, error.line)
   return error.kind === 'newer' ? text.newer : text.noBoard
 }
 
@@ -139,14 +155,14 @@ const skeletonRows = (v: PanelView, text: PanelText, now: number, busy: boolean)
   if (v.kind === 'not-devkit') return [{ key: 'not-devkit', text: text.notDevkit }]
   if (v.kind === 'no-scripts') return [{ key: 'no-scripts', text: text.noScripts }]
   const rows: Row[] = [{ key: 'title', text: text.title, button: { key: 'refresh', label: text.refresh } }]
-  if (v.errors.board !== undefined) rows.push({ key: 'error:board', text: errorLine(text, 'board', v.errors.board) })
+  if (v.errors.board !== undefined) rows.push({ key: 'error:board', text: errorLine(text, v.errors.board) })
   if (v.boards !== undefined) {
     const { roadmaps } = v.boards.value
     if (roadmaps.length === 0) rows.push({ key: 'no-roadmap', text: text.noRoadmap })
     for (const r of roadmaps) rows.push({ key: `board:${r.name}`, text: text.board(r.name, r.archived, r.total) })
   }
-  if (v.errors.states !== undefined) rows.push({ key: 'error:states', text: errorLine(text, 'states', v.errors.states) })
-  if (v.states !== undefined) rows.push({ key: 'states', text: text.states(v.states.value.length) })
+  for (const [id, error] of Object.entries(v.errors.states)) rows.push({ key: `error:state:${id}`, text: errorLine(text, error, id) })
+  if (v.states !== undefined) rows.push({ key: 'states', text: text.states(Object.keys(v.states).length) })
   rows.push({ key: 'footer', text: footerLine(v, text, now, busy), tone: 'dim' })
   return rows
 }

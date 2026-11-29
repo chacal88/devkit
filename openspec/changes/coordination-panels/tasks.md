@@ -111,19 +111,19 @@ record: `release.md` states the release and the delivery writes it at the merge.
   when T-9's golden text, T-18b and T-20 pass and
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/roadmap-loop-followups.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs plugins/openspec/hooks/roadmap-named.test.mjs plugins/openspec/hooks/project-loop-documents.test.mjs`
   passes.
-- [ ] 1.6c The per-change state reads of D-4. First add to `plugins/panel/hooks/panel.test.tsx` (its red run
+- [x] 1.6c The per-change state reads of D-4. First add to `plugins/panel/hooks/panel.test.tsx` (its red run
   appended to `proof/red-1.txt`), replacing 1.5's listing cases: one `change-loop.mjs state --change <id>
   --lang <l>` process per id of the boards' `groups.inProgress`, after the board lands; none for a line
-  whose `machine` is set; each id once when it is on two boards, and the shown or session's change read
-  once when it is also in progress; never more than 4 processes at once; none when the board read fails;
-  a failed or timed-out state read keeps that line's last good state, or with none the line without dots,
-  stage count or who-acts text, under its error line, while the other lines stay; the acting count with a
-  stuck line and with a line never read (D-13); no argv anywhere that is `state` without `--change`. Then
+  whose `machine` is set; each id once when it is on two boards (the shown or session's change read once when it is also in
+  progress is 4.1's case, with the branch read of 2.3); never more than 4 processes at once; none when the board read fails;
+  a failed or timed-out state read keeps that change's last good state, or with none only its error line naming the change, while the
+  other states stay (the line without dots, stage count or who-acts text and the acting count with a
+  stuck line and a line never read, D-13, are 3.1's cases, with the screen of 3.2); no argv anywhere that is `state` without `--change`. Then
   change `plugins/panel/hooks/reads.ts` and `register.tsx` from the listing to those reads (online, no
   `--offline`, D-4) and the view's `states` to `{ <id>: entry }` (D-5). Done when the binary's
   `plugin test plugins/panel` passes and
   `git grep -n -e "'--offline'" -- plugins/panel/hooks/reads.ts plugins/panel/hooks/register.tsx` prints nothing.
-- [ ] 1.6d Write T-18b's third case in `plugins/openspec/hooks/roadmap-board.test.mjs` (D-15, D-18): with
+- [x] 1.6d Write T-18b's third case in `plugins/openspec/hooks/roadmap-board.test.mjs` (D-15, D-18): with
   neither `shared` nor `phases`, `collectRoadmap` makes the same calls through the injected `gh` and returns
   the same facts as before those options (compared with a call that passes neither on the same world, and
   with the `wheres: 'board'` path giving its `phaseTotals` and where-texts). It is a guard test of
@@ -192,6 +192,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   never read" as one case (two waiting, the never-read line counting for nobody, the box naming the stuck
   line of `default` with the board's reason), plus an in-progress line before a stuck line on the same
   board, each with its own reason. Done when the red run is in `proof/red-3.txt`.
+  Moved here from 1.6c: an in-progress line whose state was never read is drawn without dots, stage count or who-acts text.
 - [ ] 3.2 Implement `plugins/panel/hooks/rows.tsx`, `roadmap-panel.ts` and `band.tsx`, and draw them from
   `register.tsx` in place of the skeleton (D-5, D-7, D-11). Done when the binary's
   `plugin test plugins/panel` passes.
@@ -220,6 +221,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   and task part; the second pane opened only on a press, with `focus` and
   `closeOnEscape`, its close clearing the subject; the stage detail's bar as two Boxes with a percentage
   width; documents as `file://` Links. Done when the red run is in `proof/red-4.txt`.
+  Moved here from 1.6c: the shown or the session's change is read once on a refresh when it is also in the boards' `groups.inProgress`.
 - [ ] 4.2 Implement `plugins/panel/hooks/change-panel.ts`, `stage-detail.ts` and `help-panel.ts`, the one
   change's reads in `reads.ts`, and their drawing in `register.tsx` (the `devkit-panel-detail` pane and its
   `ui.close`). Done when the binary's `plugin test plugins/panel` passes.

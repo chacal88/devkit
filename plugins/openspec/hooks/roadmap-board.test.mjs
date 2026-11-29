@@ -415,6 +415,39 @@ test('T-18b three roadmaps ask GitHub for the archive listing as often as one do
   assert.equal(listings(ghCallsOfBoard({ alpha: ROUND_ONE('[ ] a1'), beta: ROUND_ONE('[ ] b1') })), listings(ghCallsOfBoard({})));
 });
 
+// The guard on the new options (task 1.6d): with neither `shared` nor `phases` given, `collectRoadmap` makes its own reads, so `status`,
+// `status --json`, `run`, `next` and the locks are unchanged. Layer: roadmap-loop.mjs#collectRoadmap, the injected gh counted.
+test('T-18b with neither shared nor phases collectRoadmap makes the calls and returns the facts it did before them (guard of today, passes on the tree)', () => {
+  const t = boardRepo('plain', { text: ROUND_ONE('[ ] ph') });
+  const c0 = git(t.main, 'rev-parse', 'HEAD');
+  const head = (stage) => `<!-- devkit-stage ${stage} result=passed attempt=1 commit=${c0} -->\n`;
+  put(t.main, {
+    'openspec/changes/ph/.openspec.yaml': 'schema: devkit\n',
+    'openspec/changes/ph/requirements.md': `${head('requirements')}# requirements\n`,
+    'openspec/changes/ph/decisions.md': `${head('decisions')}# decisions\n`,
+    'openspec/changes/ph/tasks.md': '# Tasks\n\n## 1. One\n\n- [ ] 1.1 a\n\n## 2. Two\n\n- [ ] 2.1 b\n',
+    // an unfinished change off the roadmap: the `board` path reads its where-text
+    'openspec/changes/off/.openspec.yaml': 'schema: devkit\n',
+    'openspec/changes/off/requirements.md': `${head('requirements')}# requirements\n`,
+  });
+  commitAll(t.main, 'open ph and off');
+  const read = (over) => {
+    const calls = [];
+    const gh = (args, ...rest) => { calls.push(args.join(' ')); return OFFLINE(args, ...rest); };
+    const facts = RL.collectRoadmap(t.main, { env: cleanEnvLoop, lang: 'en', gh, wheres: 'board', readFlying: true, ...over });
+    return { calls, facts };
+  };
+  const neither = read({});
+  const defaults = read({ shared: null, phases: false });
+  assert.ok(neither.calls.length > 0, 'collectRoadmap makes its own GitHub calls');
+  assert.deepEqual(defaults.calls, neither.calls);
+  assert.deepEqual(defaults.facts, neither.facts);
+  // the `board` path still gives its phase totals and the where-text of a change off the roadmap
+  assert.deepEqual(neither.facts.phaseTotals, { ph: 2 });
+  assert.deepEqual(Object.keys(neither.facts.wheres), ['off']);
+  assert.notEqual(neither.facts.wheres.off, '');
+});
+
 // ---------------------------------------------------------------- T-19: collectRoadmap's withDates
 
 test('T-19 withDates false leaves the facts as they are without it (guard of today, passes on the base)', () => {
