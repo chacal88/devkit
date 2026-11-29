@@ -6,6 +6,7 @@ import { join, dirname } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { spawnNodeSync } from '../../../scripts/git-fake.mjs';
 import {
   gitRepo, put, commitAll, git, sandbox, roundRepo, SET_LOOP as SET, cleanEnvLoop as cleanEnv, FLOWS, stageOf, nextOf, rowOf, run, PLAN_FILES, head,
   planChange, actionOf, stored, typedLine, runLine, assistantLine, transcriptOf, stopInput, toolResultLine,
@@ -215,7 +216,7 @@ export const skillBodyLine = (args) => stored({ type: 'user', isMeta: true, mess
 export const runTranscript = (id = 'feat', args = 'change add the feature') => transcriptOf([typedLine(args), skillBodyLine(args), assistantLine(), runLine(id)]);
 
 export function hook(mode, input, env = {}) {
-  const r = spawnSync(process.execPath, [GUARD, mode], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...SET, ...env } });
+  const r = spawnNodeSync(process.execPath, [GUARD, mode], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...SET, ...env } });
   return { code: r.status, err: r.stderr, out: r.stdout };
 }
 export const subInput = (root, transcript, role, extra = {}) => stopInput(root, transcript, { agent_type: `devkit-core:${role}`, agent_id: 'agent-0001', agent_transcript_path: join(sandbox(), 'agent.jsonl'), ...extra });
@@ -278,7 +279,7 @@ export const withCreated = (wt, id, created) => put(wt, { [`openspec/changes/${i
 export const READINESS = 'devkit-core:plan-readiness-reviewer';
 export const VERIFIER = 'devkit-core:pr-verifier';
 
-export const sh = (cwd, args, input = '') => spawnSync(process.execPath, [LOOP, ...args], { cwd, env: cleanEnv, input, encoding: 'utf8' });
+export const sh = (cwd, args, input = '') => spawnNodeSync(process.execPath, [LOOP, ...args], { cwd, env: cleanEnv, input, encoding: 'utf8' });
 
 // A command that ended the run: `next` or `wait` (the run line first, then the end line, then the action) or the session's own
 // `reply` of an end key (the end line alone, then the reply).

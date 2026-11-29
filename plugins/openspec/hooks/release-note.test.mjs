@@ -17,6 +17,9 @@ import { tmpFolder } from './test-tmp.mjs';
 import {
   REL_FILE, REL_CONFIG, NOTE_TEXT, ASSIGNED_CHANGELOG, CHANGELOG0, START_ADR, releaseLayout, noteRepo, stepCommit, baseReleases, noteShip, tickAll, driveToReady,
 } from './deliver-check-fixtures.mjs';
+import { fakeGitFile, realGit, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const here = dirname(fileURLToPath(import.meta.url));
 // The branch variables a run of the checker must not inherit from the machine it runs on.
@@ -364,7 +367,7 @@ test('release-note AC-11 no release: a pack file changed with no note and no bum
 const stepScript = join(here, 'release-merge.mjs');
 // The delivery step as the session runs it, in the change's worktree.
 const assignIn = (root) => {
-  const r = spawnSync(process.execPath, [stepScript, '--assign', '--base', 'main', '--json'], { cwd: root, encoding: 'utf8', env: { ...GIT_ENV, ...BLANK } });
+  const r = spawnNodeSync(process.execPath, [stepScript, '--assign', '--base', 'main', '--json'], { cwd: root, encoding: 'utf8', env: { ...GIT_ENV, ...BLANK } });
   let out = null;
   try { out = JSON.parse(r.stdout); } catch { /* human output */ }
   return { code: r.status, out, text: r.stderr + r.stdout };
@@ -512,7 +515,8 @@ test('release-note AC-5 digest: a sentence edited beside the numbers changes the
 // round-29 D-1, D-2. Invariant: a second run of the step gives the own folder's old number back and numbers it again; layers: the step's
 // give-back with a merge (step 2) and without one (the record of ADR 0035); suite: this file.
 for (const merging of [true, false]) {
-  test(`release-note AC-5 renumber: a second assign after the base took the number gives the own folder back and renumbers it, ${merging ? 'with a merge' : 'with no merge'}`, () => {
+  test(`release-note AC-5 renumber: a second assign after the base took the number gives the own folder back and renumbers it, ${merging ? 'with a merge' : 'with no merge'}`, (t) => {
+    realGit(t);
     const root = noteRepo({ extra: OWN_PLAN });
     const dir = join(root, 'openspec', 'changes', 'feat');
     const planned = D.planDigest(dir);
@@ -545,10 +549,9 @@ test('release-note AC-5 citation scope: ownCitationPathspec(id) and holdsCitatio
   git(root, 'init', '-q', '-b', 'main');
   put(root, Object.fromEntries(paths.map((p) => [p, 'ADR [x]\n'])));
   commitAll(root, 'every kind of file');
-  const r = spawnSync('git', ['-C', root, 'grep', '-I', '-l', '-F', '-e', 'ADR [x]', '--', ...D.ownCitationPathspec('feat')], { encoding: 'utf8' });
-  const grepped = r.stdout.split('\n').filter(Boolean).sort();
+  const grepped = git(root, 'grep', '-I', '-l', '-F', '-e', 'ADR [x]', '--', ...D.ownCitationPathspec('feat')).split('\n').filter(Boolean).sort();
   const expected = ['openspec/changes/feat/decisions.md', 'openspec/changes/feat/design.md', 'openspec/changes/feat/specs/a/spec.md'];
-  assert.deepEqual(grepped, expected, r.stderr);
+  assert.deepEqual(grepped, expected);
   assert.deepEqual(paths.filter((p) => D.holdsCitations(p, 'feat') && p.startsWith('openspec/changes/')).sort(), expected);
   assert.equal(D.holdsCitations('openspec/changes/feat/design.md'), false, 'the one-argument scope still leaves openspec/changes/ out');
 });
@@ -685,16 +688,16 @@ test('release-note AC-5 citation scope: holdsCitations and CITATION_PATHSPEC nam
   git(root, 'init', '-q', '-b', 'main');
   put(root, Object.fromEntries(paths.map((p) => [p, 'ADR [x]\n'])));
   commitAll(root, 'every kind of file');
-  const r = spawnSync('git', ['-C', root, 'grep', '-I', '-l', '-F', '-e', 'ADR [x]', '--', ...D.CITATION_PATHSPEC], { encoding: 'utf8' });
-  const grepped = r.stdout.split('\n').filter(Boolean).sort();
+  const grepped = git(root, 'grep', '-I', '-l', '-F', '-e', 'ADR [x]', '--', ...D.CITATION_PATHSPEC).split('\n').filter(Boolean).sort();
   const expected = ['docs/x.md', 'openspec/config.yaml', 'plugins/a/hooks/x.mjs', 'scripts/x.py'];
-  assert.deepEqual(grepped, expected, r.stderr);
+  assert.deepEqual(grepped, expected);
   assert.deepEqual(paths.filter(D.holdsCitations).sort(), expected);
 });
 
 // Found by the real-run proof (task 6.2, P-1): the step rewrites the citations in every tracked text outside openspec/changes/, CHANGELOG.md
 // included, so a changelog body that cites an ADR is written numbered and the state must read it so.
-test('release-note AC-2 state: a changelog body that cites the change\'s own ADR is assigned after the step, and the step runs again after the base moved', () => {
+test('release-note AC-2 state: a changelog body that cites the change\'s own ADR is assigned after the step, and the step runs again after the base moved', (t) => {
+  realGit(t);
   const root = noteRepo({ note: note('packs:', '- devkit-openspec: minor', '', '## the rule lands', '', '- **devkit-openspec**: the rule (ADR [feat])') });
   const first = assignIn(root);
   assert.equal(first.code, 0, first.text);
@@ -738,7 +741,8 @@ test('release-note AC-8 consumer: the release file gets the note\'s bump and CHA
 
 // Review round 1 (test-coverage F2): the step's merge of a base that released the consumer's release file merges that file with the version
 // line set to the base's on both sides (D-6 step 2), then step 3 writes the note's bump above the base's.
-test('release-note AC-8 consumer: run again after the base released, the release file takes the note\'s bump above the base\'s', () => {
+test('release-note AC-8 consumer: run again after the base released, the release file takes the note\'s bump above the base\'s', (t) => {
+  realGit(t);
   const root = noteRepo({ config: CONSUMER, files: { 'package.json': pkgJson('1.4.0'), 'CHANGELOG.md': '# Changelog\n\n## 1.4.0 — old\n\n- x\n' }, adr: false, note: CONSUMER_NOTE });
   assert.equal(assignIn(root).code, 0);
   assert.equal(readIn(root, 'package.json'), pkgJson('1.5.0'));
@@ -821,7 +825,8 @@ function onFeat(root, files) {
   return root;
 }
 
-test('release-note AC-6 check: on a change branch an unnumbered ADR its change lists is tolerated', () => {
+test('release-note AC-6 check: on a change branch an unnumbered ADR its change lists is tolerated', (t) => {
+  realGit(t);
   const branch = onFeat(adrRepo(), UNNUMBERED_FEAT);
   const r = runCheckPy(branch);
   assert.equal(r.code, 0, r.out);
@@ -832,7 +837,8 @@ test('release-note AC-6 check: on a change branch an unnumbered ADR its change l
   assert.equal(detached.code, 0, `a detached merge ref with no default branch is a branch: ${detached.out}`);
 });
 
-test('release-note AC-6 check: on main, and on a fresh branch at main\'s tip, an unnumbered ADR is refused as the base\'s', () => {
+test('release-note AC-6 check: on main, and on a fresh branch at main\'s tip, an unnumbered ADR is refused as the base\'s', (t) => {
+  realGit(t);
   const main = adrRepo(UNNUMBERED_FEAT);
   const r = runCheckPy(main);
   assert.equal(r.code, 1, r.out);
@@ -847,7 +853,8 @@ test('release-note AC-6 check: on main, and on a fresh branch at main\'s tip, an
   assert.equal(numbered.code, 0, `numbered records pass on the base: ${numbered.out}`);
 });
 
-test('release-note AC-6 check: a train/<n> pull request is the base, and an unnumbered ADR on it is refused', () => {
+test('release-note AC-6 check: a train/<n> pull request is the base, and an unnumbered ADR on it is refused', (t) => {
+  realGit(t);
   const root = onFeat(adrRepo(), UNNUMBERED_FEAT);
   const r = runCheckPy(root, { GITHUB_HEAD_REF: 'train/1' });
   assert.equal(r.code, 1, r.out);
@@ -855,7 +862,8 @@ test('release-note AC-6 check: a train/<n> pull request is the base, and an unnu
   assert.equal(runCheckPy(root, { GITHUB_HEAD_REF: 'train-notes' }).code, 0, 'only train/<n> is a train');
 });
 
-test('release-note AC-6 check: an unnumbered ADR no active change lists is refused, on a branch too', () => {
+test('release-note AC-6 check: an unnumbered ADR no active change lists is refused, on a branch too', (t) => {
+  realGit(t);
   for (const [label, files] of [
     ['no decisions.md', { 'docs/adr/feat.md': adrText('feat') }],
     ['listed only by an archived change', { 'docs/adr/feat.md': adrText('feat'), ...listedBy('openspec/changes/archive/2026-11-01-feat', 'docs/adr/feat.md') }],
@@ -868,7 +876,8 @@ test('release-note AC-6 check: an unnumbered ADR no active change lists is refus
   }
 });
 
-test('release-note AC-6 check: two records with one slug are refused, across the two folders and numbered or not', () => {
+test('release-note AC-6 check: two records with one slug are refused, across the two folders and numbered or not', (t) => {
+  realGit(t);
   const both = runCheckPy(onFeat(adrRepo(), { ...UNNUMBERED_FEAT, 'docs/decisions/0002-feat.md': '# ADR 0002: A decision\n' }));
   assert.equal(both.code, 1, both.out);
   assert.match(both.out, /a second ADR with the slug feat: docs\/adr\/feat\.md, docs\/decisions\/0002-feat\.md/);
@@ -877,7 +886,8 @@ test('release-note AC-6 check: two records with one slug are refused, across the
   assert.match(numbered.out, /a second ADR with the slug feat: docs\/adr\/0002-feat\.md, docs\/adr\/0003-feat\.md/);
 });
 
-test('release-note AC-6 check: a README.md and a file whose first line is not an ADR title are ignored; blank lines before the title are not', () => {
+test('release-note AC-6 check: a README.md and a file whose first line is not an ADR title are ignored; blank lines before the title are not', (t) => {
+  realGit(t);
   const ignored = runCheckPy(adrRepo({ 'docs/adr/README.md': '# Decision records\n\nOne file per decision.\n', 'docs/decisions/notes.md': '\n\nSome notes.\n' }));
   assert.equal(ignored.code, 0, ignored.out);
   const titled = runCheckPy(adrRepo({ 'docs/adr/feat.md': `\n\n${adrText('feat')}`, ...listedBy('openspec/changes/feat', 'docs/adr/feat.md') }));
@@ -885,7 +895,8 @@ test('release-note AC-6 check: a README.md and a file whose first line is not an
   assert.match(titled.out, ON_BASE);
 });
 
-test('release-note AC-6 check: a root that is not a git repository is the base', () => {
+test('release-note AC-6 check: a root that is not a git repository is the base', (t) => {
+  realGit(t);
   const root = tmpFolder('devkit-release-note-nogit-');
   put(root, UNNUMBERED_FEAT);
   const r = runCheckPy(root);
@@ -900,7 +911,7 @@ const RELEASE_PATHS = [REL_FILE, 'plugins/core/.claude-plugin/plugin.json', '.cl
 // A merge of origin/main by hand: every release file of releaseLayout takes the base's side but those of `ours`, which keep the branch's;
 // `files` are written as the person resolves them; one merge commit.
 function mergeByHand(root, { files = {}, ours = [] } = {}) {
-  spawnSync('git', ['-C', root, 'merge', '--no-ff', '--no-commit', 'origin/main'], { encoding: 'utf8', env: GIT_ENV });
+  try { git(root, 'merge', '--no-ff', '--no-commit', 'origin/main'); } catch { /* the release files conflict; each takes a side below */ }
   for (const path of RELEASE_PATHS) git(root, 'checkout', ours.includes(path) ? 'HEAD' : 'origin/main', '--', path);
   put(root, files);
   commitAll(root, 'merge origin/main by hand');
@@ -945,7 +956,8 @@ test('release-note AC-4 record: stepRecord reads each key from the newest record
   assert.equal(recordOf(), null, 'a recorded commit the tip holds is not read');
 });
 
-test('release-note AC-4 record: a line equal to both the merge base\'s value and the record\'s is unassigned and outside reassign, and a version kept from the record is left to step 3', () => {
+test('release-note AC-4 record: a line equal to both the merge base\'s value and the record\'s is unassigned and outside reassign, and a version kept from the record is left to step 3', (t) => {
+  realGit(t);
   // The reproduction: the base released devkit-openspec 1.1.0 and devkit-core 1.0.1, as the step had, and took ADR 0002.
   const root = noteRepo({ extra: { 'src/a.ts': 'mine\n' } });
   assert.equal(assignIn(root).code, 0);

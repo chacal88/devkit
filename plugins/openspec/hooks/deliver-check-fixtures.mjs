@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { spawnNodeSync } from '../../../scripts/git-fake.mjs';
 import { fileURLToPath } from 'node:url';
 import { nextStep, collectState, makeGh, prItem, fetchPr, gitFacts } from './deliver-check.mjs';
 import { createHash } from 'node:crypto';
@@ -191,7 +192,7 @@ export const coreAgent = (name) => readFileSync(join(repoRoot, 'plugins', 'core'
 export const CI_TASKS = '## 1. First\n- [x] 1.1 code\n- [x] 1.2 Gate: `node -e 0` green\n';
 export const CI_ENV = { DEVKIT_BRANCH: '', DEVKIT_CHANGE: '', GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_EVENT_PATH: '', DEVKIT_BYPASS: '' };
 export function runCi(root, args = [], env = {}) {
-  const r = spawnSync(process.execPath, [cli, '--ci', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, ...CI_ENV, ...env } });
+  const r = spawnNodeSync(process.execPath, [cli, '--ci', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, ...CI_ENV, ...env } });
   return { code: r.status, out: r.stdout, err: r.stderr, json: () => JSON.parse(r.stdout) };
 }
 export const ciGate = (cmd = 'node -e 0') => `${gateRow(cmd, 'pass: ok')}`;
@@ -234,7 +235,7 @@ export const GUARD_FILE = join(here, 'guard.mjs');
 // The same check through both entries: deliver-check.mjs --ci and guard.mjs ci.
 export function bothEntries(root, args = [], env = {}) {
   const viaDeliver = runCi(root, args, env);
-  const r = spawnSync(process.execPath, [GUARD_FILE, 'ci', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, ...CI_ENV, ...env } });
+  const r = spawnNodeSync(process.execPath, [GUARD_FILE, 'ci', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, ...CI_ENV, ...env } });
   return [viaDeliver, { code: r.status, out: r.stdout, err: r.stderr, json: () => JSON.parse(r.stdout) }];
 }
 

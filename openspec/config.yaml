@@ -27,7 +27,7 @@ devkit:
   # runs this whole-suite command once and merges one pull request.
   delivery:
     model: trunk-auto
-    train: "node scripts/test-suite.mjs && python3 scripts/check.py"
+    train: "DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs && python3 scripts/check.py"
 
 # Shown to the agent in every artifact and in apply. Fill in for this project.
 context: |

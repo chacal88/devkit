@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, realpathSync } from 'node:fs';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawn } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import {
   gitRepo, put, commitAll, git, readCounter, fakeCompozy, cleanEnvLoop as cleanEnv, agentAct, grillAct, endAct, ownerAct, world, OFFLINE, FLAGS,
@@ -22,6 +21,9 @@ import {
   lockFileOf, AT, START_FIELDS, sessionWorld, UP_SESSION, UP_TICKET, upStarted, upTickets, upEntry, upInput, entryOf, labelOf, upGitEnv, sd, implAct,
   upChange, approve, doSessionNext, upBase, sessionNextOf, upStopInput, AT2, JOB, gateLine, upPushed, pushesOf, PUSH_OPTS,
 } from './roadmap-loop-fixtures.mjs';
+import { fakeGitFile, realGit, spawnNode } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- the skill and the setting (design D-13, D-6)
 const SK_LANG = '--lang ${user_config.language}';
@@ -172,7 +174,7 @@ test('roadmap-loop docs: the documents follow', () => {
 test('roadmap-loop run: a word written to the pipe after a delay is still read', async () => {
   const root = projectWith(roadmapText('[ ] a'));
   const late = await new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [LOOP_FILE, 'run', ...FLAGS, '--session', 'S1'], { cwd: root, env: cleanEnv, stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawnNode(process.execPath, [LOOP_FILE, 'run', ...FLAGS, '--session', 'S1'], { cwd: root, env: cleanEnv, stdio: ['pipe', 'pipe', 'pipe'] });
     let stdout = '';
     child.stdout.on('data', (d) => { stdout += d; });
     child.on('error', reject);
@@ -284,7 +286,7 @@ test('followups AC-7 next: a hold whose process ended asks for a new hold while 
 
 test('followups AC-7 hold: a killed hold process leaves a mark the next next does not trust', async () => {
   const root = heldRoot();
-  const child = spawn(process.execPath, [LOOP_FILE, 'hold', '--lang', 'en', '--load-limit', '1', '--interval', '5'], { cwd: root, env: cleanEnv, stdio: 'ignore' });
+  const child = spawnNode(process.execPath, [LOOP_FILE, 'hold', '--lang', 'en', '--load-limit', '1', '--interval', '5'], { cwd: root, env: cleanEnv, stdio: 'ignore' });
   const ended = new Promise((resolve) => { child.on('exit', resolve); });
   try {
     let named = false;
@@ -1893,7 +1895,8 @@ test('upfront AC-7 decide: a plan approval and the retro answers of a change ses
   assert.equal(decideRoadmap(facts({ actions: { a: again, b: retroAct('b'), c: merge } })).ask.gate, 'approval');
 });
 
-test('upfront AC-12 next: a passed grill not on origin gives a push, the push commits and pushes requirements.md, and a plan approved gives the push of the plan files', () => {
+test('upfront AC-12 next: a passed grill not on origin gives a push, the push commits and pushes requirements.md, and a plan approved gives the push of the plan files', (t) => {
+  realGit(t);
   const { root, origin } = upPushed();
   const grill = pushesOf(doNext(root, ['--turn', 'typed'], PUSH_OPTS));
   assert.equal(grill.length, 1);
@@ -1917,7 +1920,8 @@ test('upfront AC-12 next: a passed grill not on origin gives a push, the push co
   assert.deepEqual(pushesOf(doNext(root, ['--turn', 'typed'], PUSH_OPTS)), []);
 });
 
-test('upfront AC-12 next: after --after <id>=push the same decision asks no push, and a failed push exits 3 with its reply', () => {
+test('upfront AC-12 next: after --after <id>=push the same decision asks no push, and a failed push exits 3 with its reply', (t) => {
+  realGit(t);
   const { root } = upPushed({ remote: 'missing' });
   assert.equal(pushesOf(doNext(root, ['--turn', 'typed'], PUSH_OPTS)).length, 1);
   const failed = cmd(root, ['push', '--change', 'a', '--what', 'grill', '--lang', 'en'], PUSH_OPTS);

@@ -17,12 +17,16 @@ import {
   SET, trainEnv, git, SUITE, H, projectConfig, WORKFLOW, PROPOSAL, bodyOf, GREEN, PENDING, PARTS, project, DEFAULT_TASKS, addChange, SPEC, train,
   roadmapOfIds, addArchive,
 } from './delivery-train-fixtures.mjs';
+import { fakeGitFile, realGit } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- AC-5, the tasks item (half)
 
 const GATE_TASKS = `# Tasks\n\n## 1. Phase\n\n- [x] 1.1 code\n- [x] 1.2 Gate: \`${SUITE}\`\n`;
 
-test('delivery-train AC-5: the tasks item skips the parts of the train and says how many the train proves', () => {
+test('delivery-train AC-5: the tasks item skips the parts of the train and says how many the train proves', (t) => {
+  realGit(t);
   const root = project().t.main;
   const dir = join(root, 'openspec', 'changes', 'g');
   put(root, { 'openspec/changes/g/tasks.md': GATE_TASKS, 'openspec/changes/g/evidence.md': `Commit: ${git(root, 'rev-parse', 'HEAD')}\n\n| gate | command | result |\n|---|---|---|\n| 1.2 | \`${PARTS[0]}\` | pass: green |\n` });
@@ -37,7 +41,8 @@ test('delivery-train AC-5: the tasks item skips the parts of the train and says 
   assert.deepEqual(item.details.missingGates, []);
 });
 
-test('delivery-train AC-5: a part the train does not run still needs its row, and a train row ending in train: is no pass', () => {
+test('delivery-train AC-5: a part the train does not run still needs its row, and a train row ending in train: is no pass', (t) => {
+  realGit(t);
   const root = project().t.main;
   put(root, { 'openspec/changes/g/tasks.md': GATE_TASKS, 'openspec/changes/g/evidence.md': `Commit: ${git(root, 'rev-parse', 'HEAD')}\n\n| gate | command | result |\n|---|---|---|\n| 1.2 | \`${PARTS[0]}\` | pass: green |\n| 1.2 | \`${PARTS[1]}\` | train: proven by the train record |\n` });
   const none = deliver.tasksItem(root, 'g', deliver.gitFacts(root));
@@ -51,7 +56,8 @@ test('delivery-train AC-5: a part the train does not run still needs its row, an
   assert.deepEqual(both.details.trainParts, [PARTS[1]], 'a train part that has its pass row is not skipped, so it is not listed');
 });
 
-test('delivery-train AC-5: collectState passes the train parts to the tasks item, and a project without the key does not', () => {
+test('delivery-train AC-5: collectState passes the train parts to the tasks item, and a project without the key does not', (t) => {
+  realGit(t);
   const p = project();
   addChange(p, 'feat', { tasks: GATE_TASKS, gates: [PARTS[0]] });
   const on = p.state('feat');
@@ -68,7 +74,8 @@ test('delivery-train AC-5: collectState passes the train parts to the tasks item
 
 // Invariant: the selective gate part is not a part of the train's whole-suite command, so it needs its own pass row; the check part is the train's.
 // Layer: the tasks item (`tasksItem`). Suite: delivery-train.test.mjs.
-test('selective-tests-by-map-2 AC-6: a gate naming the selective command needs its own row, and the train still proves the check part', () => {
+test('selective-tests-by-map-2 AC-6: a gate naming the selective command needs its own row, and the train still proves the check part', (t) => {
+  realGit(t);
   const SELECTIVE = 'node scripts/test-suite.mjs --own-files';
   const gate = `${SELECTIVE} && ${PARTS[1]}`;
   const tasks = `# Tasks\n\n## 1. Phase\n\n- [x] 1.1 code\n- [x] 1.2 Gate: \`${gate}\`\n`;
@@ -280,7 +287,8 @@ function atArchive({ train = SUITE, ids = ['a', 'b'] } = {}) {
 }
 const archiveRows = (p) => Object.fromEntries(conductState(p.t.main, { env: p.env, ghFor: p.sim.gh }).changes.map((c) => [c.id, c.next.step]));
 
-test('delivery-train AC-9: two archives at the archive step both go on in a train project, and one waits for the other without the key', () => {
+test('delivery-train AC-9: two archives at the archive step both go on in a train project, and one waits for the other without the key', (t) => {
+  realGit(t);
   assert.deepEqual(archiveRows(atArchive()), { a: 'archive', b: 'archive' });
   assert.deepEqual(archiveRows(atArchive({ train: null })), { a: 'archive', b: 'wait-dependencies' });
   assert.deepEqual(archiveRows(atArchive({ train: '' })), { a: 'archive', b: 'wait-dependencies' });
@@ -290,7 +298,8 @@ test('delivery-train AC-9: two archives at the archive step both go on in a trai
 
 const SHIP_MERGE = `schema: devkit-lite\nship:\n  devkit-lite: merge\nmerge_method: squash\n`;
 
-test('delivery-train AC-1: without the key the delivery rows give the JSON and the exit code they gave, whatever the model and the ship map', () => {
+test('delivery-train AC-1: without the key the delivery rows give the JSON and the exit code they gave, whatever the model and the ship map', (t) => {
+  realGit(t);
   const configs = { 'ship: merge': SHIP_MERGE, 'trunk-auto': projectConfig('trunk-auto'), 'trunk-auto with an empty train': projectConfig('trunk-auto', '') };
   const p = project({ train: null });
   const { number, wt } = addChange(p, 'feat');
@@ -404,7 +413,8 @@ test('delivery-train P13: a checkout on train/<n> holding a change folder never 
 // ================================================================ phase 3: the departure, the verb and the skill
 const archiveNext = (p, id) => deliver.nextStep(deliver.collectState(p.archives[id].wt, id, { env: p.env }));
 
-test('delivery-train depart fixture: a proven change and a ready archive both board where the departure will judge them', () => {
+test('delivery-train depart fixture: a proven change and a ready archive both board where the departure will judge them', (t) => {
+  realGit(t);
   const p = project({ roadmap: roadmapOfIds('gamma') });
   addChange(p, 'alpha');
   addArchive(p, 'gamma');
@@ -435,21 +445,24 @@ test('delivery-train record: the record the departure writes parses back to what
 
 // ---------------------------------------------------------------- P8 the bisection
 
-test('delivery-train P8 bisect: the culprit last of three is found with one probe, in the order the design gives', () => {
+test('delivery-train P8 bisect: the culprit last of three is found with one probe, in the order the design gives', (t) => {
+  realGit(t);
   const probes = [];
   const found = train.findCulprit(3, (mid) => { probes.push(mid); return { ok: mid < 2, output: `red at ${mid}` }; }, 'full red');
   assert.deepEqual(probes, [1]);
   assert.deepEqual([found.index, found.output], [2, 'full red']);
 });
 
-test('delivery-train P8 bisect: the culprit in the middle of four is found with two probes and its smallest red prefix is the failure', () => {
+test('delivery-train P8 bisect: the culprit in the middle of four is found with two probes and its smallest red prefix is the failure', (t) => {
+  realGit(t);
   const probes = [];
   const found = train.findCulprit(4, (mid) => { probes.push(mid); return { ok: mid < 2, output: `red at ${mid}` }; }, 'full red');
   assert.deepEqual(probes, [1, 2]);
   assert.deepEqual([found.index, found.output], [2, 'red at 2']);
 });
 
-test('delivery-train P8 bisect: the culprit first is the one prefix of one change, and a single change needs no probe', () => {
+test('delivery-train P8 bisect: the culprit first is the one prefix of one change, and a single change needs no probe', (t) => {
+  realGit(t);
   const probes = [];
   const first = train.findCulprit(3, (mid) => { probes.push(mid); return { ok: false, output: `red at ${mid}` }; }, 'full red');
   assert.deepEqual(probes, [1, 0]);

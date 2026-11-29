@@ -13,7 +13,24 @@
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+
+// ---- git seam (ADR 0041): every git spawn of the pack goes through here; keep each copy equal
+const GIT_RUNNER = Symbol.for('devkit.git-runner');
+export function spawnGit(args, options) {
+  const runner = globalThis[GIT_RUNNER];
+  return runner ? runner.spawnSync(args, options) : spawnSync('git', args, options);
+}
+export function execGit(args, options) {
+  const runner = globalThis[GIT_RUNNER];
+  return runner ? runner.execFileSync(args, options) : execFileSync('git', args, options);
+}
+export function useGit(runner) {
+  const before = globalThis[GIT_RUNNER];
+  globalThis[GIT_RUNNER] = runner;
+  return () => { globalThis[GIT_RUNNER] = before; };
+}
+// ---- end of the git seam
 
 const PACK = 'devkit-openspec@';
 const STATE_TIMEOUT_MS = 15_000;
@@ -45,7 +62,7 @@ function state(folder, lang) {
   return undefined;
 }
 
-const gitIn = (folder, argv) => spawnSync('git', ['-C', folder, ...argv], { encoding: 'utf8', timeout: CHECKOUT_TIMEOUT_MS });
+const gitIn = (folder, argv) => spawnGit(['-C', folder, ...argv], { encoding: 'utf8', timeout: CHECKOUT_TIMEOUT_MS });
 const firstLine = (r) => (r.stderr || r.stdout || r.error?.message || `exit ${r.status}`).trim().split('\n')[0];
 
 // The path of the worktree of `folder`'s clone that is on branch `id`, or null.

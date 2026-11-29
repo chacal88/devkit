@@ -21,6 +21,9 @@ import {
   onArchiveBranch, AUTO, AUTO_ARCHIVE, AUTO_DOCS, findRepo, shipSkill, skillRow, FEAT_TASKS, SIX, TEST_READERS, staleOf, sixRepo, testOnlyCommit,
   OKRUN, RUNOF, rollupFx, FLOW_PATH,
 } from './deliver-check-archive-fixtures.mjs';
+import { fakeGitFile, realGit } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---- review-openspec-fix: a rejected verdict and the change's review record (spec verdict-files)
 
@@ -1623,7 +1626,8 @@ test('loop-evidence 13: a round recorded after the commit step is current; one m
   assert.deepEqual([...two.details.stale].sort(), BOTH);
 });
 
-test('loop-evidence 14: collectState lists the folder\'s modified, staged, untracked and renamed paths', () => {
+test('loop-evidence 14: collectState lists the folder\'s modified, staged, untracked and renamed paths', (ctx) => {
+  realGit(ctx);
   const t = committedChange();
   fullEvidence(t.root, t.env);
   commitAll(t.root, 'evidence');

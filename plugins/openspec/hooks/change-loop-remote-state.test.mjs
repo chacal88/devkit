@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, realpathSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import {
   gitRepo, put, commitAll, git, sandbox, readCounter, roundRepo, cleanEnvLoop as cleanEnv, FLOWS, stageOf, nextOf, endOf, reportOf, rowOf, run,
   planChange, actionOf, SESSION, stored, typedLine, toolResultLine, runLine, transcriptOf, stopInput,
@@ -19,6 +19,9 @@ import {
   addChange, runTranscript, archiveGh, archivedFolder, archiveOnOrigin, withCreated,
 } from './change-loop-fixtures.mjs';
 import { TASK_REQUIREMENTS, recordFile, asked, usageLine, budgetEnv } from './change-loop-remote-fixtures.mjs';
+import { fakeGitFile, fakeGitEnv, afterChild, spawnNode, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // The same git identity the whole file had when it was one file (see IDENT in change-loop-fixtures.mjs).
 for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
@@ -313,7 +316,7 @@ test('jira-entry-followups AC-8 reply --stdin removes one final line break, \\r\
 });
 
 test('jira-entry-followups AC-8 reply without --stdin reads no standard input', async () => {
-  const child = spawn(process.execPath, [LOOP, 'reply', 'write-back-failed', '--param', 'key=PROJ-482', '--param', 'error=x', '--lang', 'en'], { stdio: ['pipe', 'pipe', 'pipe'], env: cleanEnv });
+  const child = spawnNode(process.execPath, [LOOP, 'reply', 'write-back-failed', '--param', 'key=PROJ-482', '--param', 'error=x', '--lang', 'en'], { stdio: ['pipe', 'pipe', 'pipe'], env: cleanEnv });
   let out = '';
   child.stdout.on('data', (d) => { out += d; });
   // The input is left open and empty: a read of it would wait up to 10 s. The guard is 4 s.
@@ -329,7 +332,8 @@ test('jira-entry-followups AC-8 a spawned reply --stdin reads the error from a h
   const dir = tmpFolder('devkit-reply-stdin-');
   const error = 'it said "no" and \'never\'\n$(rm -rf x) $(touch x) and `touch y` and $HOME';
   const script = `node '${LOOP}' reply write-back-failed --param key=PROJ-482 --stdin error --lang en <<'DEVKIT_ARGS'\n${error}\nDEVKIT_ARGS\n`;
-  const r = spawnSync('bash', ['-c', script], { cwd: dir, encoding: 'utf8', env: cleanEnv });
+  const r = spawnSync('bash', ['-c', script], { cwd: dir, encoding: 'utf8', env: fakeGitEnv(cleanEnv) });
+  afterChild();
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.equal(r.stdout, failedReply(error));
   assert.deepEqual(readdirSync(dir), [], 'no command of the error ran: no file x or y appeared');
@@ -772,7 +776,7 @@ test('change-budget AC-4 with no budget next prints the same output with and wit
   const t = cappedRun({ cap: null, spent: 5000000 });
   const spy = readCounter();
   const transcript = join(t.env.CLAUDE_CONFIG_DIR, 'projects', 'p', 'sess-budget.jsonl');
-  const run = (env) => spawnSync(process.execPath, [LOOP, 'next', '--change', 'feat', '--lang', 'en'], { cwd: t.root, env, encoding: 'utf8' });
+  const run = (env) => spawnNodeSync(process.execPath, [LOOP, 'next', '--change', 'feat', '--lang', 'en'], { cwd: t.root, env, encoding: 'utf8' });
   const withTranscript = run({ ...t.env, ...spy.env(transcript) });
   const without = run(cleanEnv);
   assert.equal(withTranscript.status, 0, withTranscript.stderr);

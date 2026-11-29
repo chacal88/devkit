@@ -1,0 +1,55 @@
+Train 32 (PR 204 alone): git-seam.test.mjs failed 1 test of 4483 on the train's head only.
+
+How the simulated train head was built (the join train-loop.mjs build() runs)
+  git worktree add --detach /var/tmp/devkit-git-seam/train32 origin/main        # origin/main e1a8a7b7
+  (in it) node plugins/openspec/hooks/release-merge.mjs --merge d80600cf3ceef7dc0d56babce2cfb75fed175d25 --json
+  -> exit 0, new head 5b2562da "chore(train): join d80600c and renumber its release above the train"
+     adrs: docs/adr/<change id>.md -> docs/adr/0041-git-seam-tests.md
+     citations rewritten: CHANGELOG.md, CONTRIBUTING.md, docs/openspec-flow.md, git-seam.mjs, guard.mjs, machine-probe.mjs,
+       scripts/git-fake-preload.mjs, scripts/git-fake.mjs, scripts/test-suite.mjs and the change's own files.
+     NOT rewritten: plugins/openspec/hooks/git-seam.test.mjs (a test file) and test-fixtures.mjs (a comment).
+  Runs: env -i PATH=$PATH HOME=$HOME TMPDIR=/var/tmp/devkit-suite [DEVKIT_SUITE_GIT=real] node scripts/test-suite.mjs plugins/openspec/hooks/git-seam.test.mjs --reporter=tap
+
+Root cause
+  On that head guard.mjs, machine-probe.mjs and git-seam.mjs read "// ---- git seam (ADR 0041): ..." while the test's MARK_START
+  pinned "(ADR [<change id>])" with an exact line match, so blockLines() found no block and C-1 reported every spawn and
+  runner symbol of the three copies as outside the seam. The join renumbers the citation (the bracketed id becomes the number,
+  no brackets) in the copies and cannot rewrite the test file's pin.
+
+Before the fix, on the train head (fake git): suite: 1 files, 17 tests, 16 pass, 1 fail, 0.9s, concurrency 10; real git: suite: 1 files, 17 tests, 16 pass, 1 fail, 0.8s, concurrency 10
+not ok 5 - git-seam-tests C-1 the repository's production scripts, copies and fake-served files have no hit
+  ---
+  duration_ms: 94.641417
+  type: 'test'
+  location: '/private/var/tmp/devkit-git-seam/train32/plugins/openspec/hooks/git-seam.test.mjs:360:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'plugins/core/skills/review-change/scripts/git-seam.mjs:9: spawns git outside the seam',
+    +   'plugins/core/skills/review-change/scripts/git-seam.mjs:13: spawns git outside the seam',
+    +   'plugins/core/skills/review-change/scripts/git-seam.mjs:6: names the runner symbol outside the seam block',
+    +   'plugins/core/skills/review-change/scripts/git-seam.mjs:8: names the runner symbol outside the seam block',
+    +   'plugins/core/skills/review-change/scripts/git-seam.mjs:12: names the runner symbol outside the seam block',
+    +   'plugins/core/skills/review-change/scripts/git-seam.mjs:16: names the runner symbol outside the seam block',
+    ... (the other hits are the same two kinds of line for guard.mjs and machine-probe.mjs)
+
+Fix: MARK_START_LINE, a regex that accepts "ADR [<change id>]" or "ADR <four digits>", used by blockLines(); new test C-12
+renders the train's rewrite as a pure function (renumbered) and checks the block is found, the three copies compare equal and
+the runner symbol is allowed inside it. Red first, on the exact-line matcher:
+not ok 12 - git-seam-tests C-12 the block is found, and the copies compare equal, after the train renumbers the ADR citation in them
+  ---
+    a renumbered block is still a block ... suite: 1 files, 18 tests, 17 pass, 1 fail, 0.8s, concurrency 10
+
+After the fix
+  branch, fake:                suite: 1 files, 18 tests, 18 pass, 0 fail, 0.8s, concurrency 10
+  branch, DEVKIT_SUITE_GIT=real: suite: 1 files, 18 tests, 18 pass, 0 fail, 0.8s, concurrency 10
+  train head (test file copied in), fake: suite: 1 files, 18 tests, 18 pass, 0 fail, 0.8s, concurrency 10
+  train head, DEVKIT_SUITE_GIT=real:      suite: 1 files, 18 tests, 18 pass, 0 fail, 0.8s, concurrency 10
+  python3 scripts/check.py: all checks passed
+
+Note (after the ADR was numbered by hand, 7978314c): the placeholder citation is written here as
+`ADR [<change id>]` so that the join finds nothing to rewrite in this change folder; the runs above
+are those of the unnumbered record.

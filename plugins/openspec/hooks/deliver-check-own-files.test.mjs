@@ -12,6 +12,9 @@ import {
   review, head, s7, changeFilesOf, CI_ENV, OWN_REVIEWERS, ownLines, ownReviews, ownEvidence, ownUnrelated, ownMergeMain, ownFilesRepo, ownBrings,
   ownMergeResolved, ownClash, ownResolve, REL_FILE, releaseLayout, noteShip, tickAll, ownFacts, relNext, relNote,
 } from './deliver-check-fixtures.mjs';
+import { fakeGitFile, realGit } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- own-files (stale-only-on-own-files D-8)
 // A merge of the base stales the evidence and the approved or declined reviews only when it brings one of the
@@ -143,7 +146,8 @@ test('own-files-by-content AC-6 a hand-resolved merge on an own file is stale', 
   assert.equal(reviewWhys(root, ownFacts(root))['security-reviewer'], why);
 });
 
-test('own-files-by-content AC-6 a moved, binary or deleted own file is stale', () => {
+test('own-files-by-content AC-6 a moved, binary or deleted own file is stale', (t) => {
+  realGit(t);
   const moved = ownFilesRepo({ onMain: (r) => { git(r, 'mv', 'src/a.ts', 'src/moved.ts'); commitAll(r, 'main moves the file'); } });
   assert.equal(evWhy(moved.root, ownFacts(moved.root)), `${s7(moved.R)} is behind ${s7(moved.merged)}, which touches src/moved.ts`, 'moved: the file the merge brings is the new path, the old one is no longer a difference from the base');
   const deleted = ownFilesRepo({ onMain: ownBrings({ 'src/a.ts': ownLines('line 1', 'main 12') }), merge: ownMergeDeleting });
@@ -328,7 +332,8 @@ test('own-files AC-7 rule: histories with no merge base give ownFiles null and t
   assert.deepEqual(reviewWhys(root, ownFacts(root)), reviewWhys(root, gitFacts(root)));
 });
 
-test('own-files AC-7 base: stalenessBase reads GITHUB_BASE_REF, then the configured base, then origin/HEAD, then main or master, else null', () => {
+test('own-files AC-7 base: stalenessBase reads GITHUB_BASE_REF, then the configured base, then origin/HEAD, then main or master, else null', (t) => {
+  realGit(t);
   const repo = (refs = []) => {
     const root = gitRepo();
     for (const r of refs) git(root, 'update-ref', `refs/remotes/origin/${r}`, 'HEAD');
@@ -363,20 +368,23 @@ const ownStateOf = (root, env = {}) => {
 };
 const OWN_JUDGED_CURRENT = { evidence: 'current', staleReviews: [] };
 
-test('own-files AC-7 collectState: the configured base (two-prs) is the branch whose merges the rule exempts, not main', () => {
+test('own-files AC-7 collectState: the configured base (two-prs) is the branch whose merges the rule exempts, not main', (t) => {
+  realGit(t);
   assert.deepEqual(ownStateOf(ownDevelopRepo(OWN_TWO_PRS)), OWN_JUDGED_CURRENT, 'base develop: the unrelated merge stays current');
   const viaMain = ownStateOf(ownDevelopRepo('schema: devkit-lite\n'));
   assert.equal(viaMain.evidence, 'stale', 'without the configured base the main fallback judges the same repository stale');
   assert.deepEqual(viaMain.staleReviews, [...OWN_REVIEWERS].sort());
 });
 
-test('own-files AC-7 collectState: GITHUB_BASE_REF is the base, ahead of main', () => {
+test('own-files AC-7 collectState: GITHUB_BASE_REF is the base, ahead of main', (t) => {
+  realGit(t);
   const root = ownDevelopRepo('schema: devkit-lite\n');
   assert.deepEqual(ownStateOf(root, { GITHUB_BASE_REF: 'develop' }), OWN_JUDGED_CURRENT, 'GITHUB_BASE_REF=develop');
   assert.equal(ownStateOf(root, {}).evidence, 'stale', 'the same repository without it falls back to main');
 });
 
-test('own-files AC-7 collectState: GITHUB_BASE_REF wins over the configured base', () => {
+test('own-files AC-7 collectState: GITHUB_BASE_REF wins over the configured base', (t) => {
+  realGit(t);
   const root = ownDevelopRepo(OWN_TWO_PRS);
   git(root, 'update-ref', 'refs/remotes/origin/trunk', git(root, 'rev-parse', 'refs/remotes/origin/main'));
   assert.equal(ownStateOf(root, { GITHUB_BASE_REF: 'trunk' }).evidence, 'stale', 'the pull request base trunk is judged, not the configured develop');
