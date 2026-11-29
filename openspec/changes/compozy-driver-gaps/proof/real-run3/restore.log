@@ -1,0 +1,21 @@
+=== 19:45:35Z blocked request at role-failed (before the restore)
+--- git diff -- openspec/config.yaml (still broken)
+diff --git a/openspec/config.yaml b/openspec/config.yaml
+index 900b864..dab1bcd 100644
+--- a/openspec/config.yaml
++++ b/openspec/config.yaml
+@@ -77,3 +77,6 @@ context: |
+   Test command: npm test
+   ADRs: docs/adr/ (0001: numbers are plain JavaScript numbers)
+   Default branch: main
++
++context: |
++  injected duplicate key (proof of AC-5): breaks openspec validate until removed
+--- restore: cp config.yaml.original over the worktree config
+cmp: EOF on /private/tmp/claude-501/proof29/logs4/config.yaml.original
+cmp exit (1 = differs, as expected before the restore): 1
+cmp exit after restore (0 = identical): 0
+--- git diff -- openspec/config.yaml after the restore (empty = restored)
+Change 'add-pow' is valid
+--- retry
+answered · ask_blocked · run looprun-997989556d33346b resumed

@@ -29,6 +29,7 @@ checker names each turn (`change-planner`, `tdd-implementer`, `commit-and-pr`, `
 | `devkit-change` | carries one change from its request to archived. Every turn it asks the devkit checker what is next (`change-loop next`), has the checker confirm what it read, and runs that one step: a role, the review loop, a phase gate, a command, or a question to you. It ends when the checker says the change is archived. |
 | `devkit-review` | the review round of the `review-change` skill: the bench of reviewers in parallel, three verifiers for every finding that needs one, the writers of the verdict files, and the consolidated `review.md`. `devkit-change` starts it; it needs no input from you. |
 | `devkit-roadmap` | starts the changes of `openspec/roadmap.md` in roadmap order while there are free places and the machine is not loaded, and ends when every line is archived or nothing can start. |
+| `devkit-train` | carries the changes that boarded the delivery train through its steps, one change at a time, from the departure to the merge, and ends when nothing is left to carry. `/devkit train` starts it; it asks you only to do what only you can (a merge, a dispute). |
 
 You answer in CompozyOS, in the request the loop opens: the grill's questions, the approval of the
 plan, the approval of the mock-up, the answers to the retro's proposals, and a choice to retry or
@@ -39,6 +40,6 @@ stop when a step is blocked. Nothing else asks for you, and no agent can answer 
 On a project whose `openspec/config.yaml` says `driver: compozy` in its `devkit:` block,
 `/devkit change <request>` in Claude Code starts `devkit-change` for the change and replies with
 where to follow it; `/devkit roadmap <n>` starts `devkit-roadmap` for `n` places, and `/devkit
-roadmap stop` stops it. Nothing starts a loop on its own, and a loop never needs Claude Code to stay
+roadmap stop` stops it; `/devkit train` starts `devkit-train`. Nothing starts a loop on its own, and a loop never needs Claude Code to stay
 open. The checkers run through `.compozy/bin/devkit-kit`, which finds them in a repository checkout
 or in the installed devkit packs, so no loop names a path that exists in only one repository.

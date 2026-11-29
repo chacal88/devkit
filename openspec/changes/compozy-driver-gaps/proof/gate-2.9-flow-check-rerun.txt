@@ -1,0 +1,1074 @@
+TAP version 13
+# Subtest: flow-check header: a well-formed line is read
+ok 1 - flow-check header: a well-formed line is read
+  ---
+  duration_ms: 3.73357
+  type: 'test'
+  ...
+# Subtest: flow-check header: a malformed line, another first line and no line
+ok 2 - flow-check header: a malformed line, another first line and no line
+  ---
+  duration_ms: 0.444933
+  type: 'test'
+  ...
+# Subtest: flow-check declaration: readFlow refuses a malformed flow.json
+ok 3 - flow-check declaration: readFlow refuses a malformed flow.json
+  ---
+  duration_ms: 8.351333
+  type: 'test'
+  ...
+# Subtest: flow-check tasks: a checkbox inside a fenced block is not a task
+ok 4 - flow-check tasks: a checkbox inside a fenced block is not a task
+  ---
+  duration_ms: 1.066742
+  type: 'test'
+  ...
+# Subtest: flow-check schema: AC-1 a new devkit change lists every stage in order
+ok 5 - flow-check schema: AC-1 a new devkit change lists every stage in order
+  ---
+  duration_ms: 0.246473
+  type: 'test'
+  ...
+# Subtest: flow-check schema: AC-8 a new devkit-lite change lists the short script
+ok 6 - flow-check schema: AC-8 a new devkit-lite change lists the short script
+  ---
+  duration_ms: 0.272862
+  type: 'test'
+  ...
+# Subtest: flow-check schema: flow.json matches the schema
+ok 7 - flow-check schema: flow.json matches the schema
+  ---
+  duration_ms: 1.081305
+  type: 'test'
+  ...
+# Subtest: flow-check schema: AC-3 every template starts with its stage header
+ok 8 - flow-check schema: AC-3 every template starts with its stage header
+  ---
+  duration_ms: 1.540901
+  type: 'test'
+  ...
+# Subtest: flow-check schema: the openspec/schemas copies are byte-identical
+ok 9 - flow-check schema: the openspec/schemas copies are byte-identical
+  ---
+  duration_ms: 3.314331
+  type: 'test'
+  ...
+# Subtest: flow-check AC-2: no schema text names a platform tool
+ok 10 - flow-check AC-2: no schema text names a platform tool
+  ---
+  duration_ms: 6.313421
+  type: 'test'
+  ...
+# Subtest: flow-check AC-2: the role document covers every role
+ok 11 - flow-check AC-2: the role document covers every role
+  ---
+  duration_ms: 0.717771
+  type: 'test'
+  ...
+# Subtest: flow-check AC-2: the session hook names the checker and the roles
+ok 12 - flow-check AC-2: the session hook names the checker and the roles
+  ---
+  duration_ms: 875.228725
+  type: 'test'
+  ...
+# Subtest: flow-check AC-6: deliver-check gives the same step with and without stage headers
+ok 13 - flow-check AC-6: deliver-check gives the same step with and without stage headers
+  ---
+  duration_ms: 3863.010981
+  type: 'test'
+  ...
+# Subtest: flow-check AC-6: the readiness gate reads Status under a header
+ok 14 - flow-check AC-6: the readiness gate reads Status under a header
+  ---
+  duration_ms: 118.316136
+  type: 'test'
+  ...
+# Subtest: flow-check AC-6: approvalState reads a headed approval.md
+ok 15 - flow-check AC-6: approvalState reads a headed approval.md
+  ---
+  duration_ms: 59.115194
+  type: 'test'
+  ...
+# Subtest: flow-check AC-6: conduct-check gives the same planning step with headers
+ok 16 - flow-check AC-6: conduct-check gives the same planning step with headers
+  ---
+  duration_ms: 1640.999716
+  type: 'test'
+  ...
+# Subtest: flow-check stages: a failed header does not pass its stage
+ok 17 - flow-check stages: a failed header does not pass its stage
+  ---
+  duration_ms: 3.033742
+  type: 'test'
+  ...
+# Subtest: flow-check stages: not applicable counts as passed
+ok 18 - flow-check stages: not applicable counts as passed
+  ---
+  duration_ms: 0.589554
+  type: 'test'
+  ...
+# Subtest: flow-check stages: a stage whose role is not shipped and has no file does not apply
+ok 19 - flow-check stages: a stage whose role is not shipped and has no file does not apply
+  ---
+  duration_ms: 0.581682
+  type: 'test'
+  ...
+# Subtest: flow-check stages: no stage after the implementation while a task is pending
+ok 20 - flow-check stages: no stage after the implementation while a task is pending
+  ---
+  duration_ms: 0.786993
+  type: 'test'
+  ...
+# Subtest: flow-check stages: uncommitted product changes keep the implementation pending
+ok 21 - flow-check stages: uncommitted product changes keep the implementation pending
+  ---
+  duration_ms: 101.55253
+  type: 'test'
+  ...
+# Subtest: flow-check stages: a fenced example in tasks.md does not hold the implementation
+ok 22 - flow-check stages: a fenced example in tasks.md does not hold the implementation
+  ---
+  duration_ms: 110.255157
+  type: 'test'
+  ...
+# Subtest: flow-check stages: a stale stage is the only one offered again
+ok 23 - flow-check stages: a stale stage is the only one offered again
+  ---
+  duration_ms: 146.007792
+  type: 'test'
+  ...
+# Subtest: flow-check stages: a plan file newer than readiness makes readiness stale
+ok 24 - flow-check stages: a plan file newer than readiness makes readiness stale
+  ---
+  duration_ms: 1.242666
+  type: 'test'
+  ...
+# Subtest: flow-check stages: ticking tasks after the plan review does not make the plan stale
+ok 25 - flow-check stages: ticking tasks after the plan review does not make the plan stale
+  ---
+  duration_ms: 0.673628
+  type: 'test'
+  ...
+# Subtest: flow-check stages: a failed stage past its ceiling ends blocked
+ok 26 - flow-check stages: a failed stage past its ceiling ends blocked
+  ---
+  duration_ms: 0.869367
+  type: 'test'
+  ...
+# Subtest: flow-check stages: a failed stage offers its fix, then itself after the fix
+ok 27 - flow-check stages: a failed stage offers its fix, then itself after the fix
+  ---
+  duration_ms: 0.892292
+  type: 'test'
+  ...
+# Subtest: flow-check stages: the same stage with nothing changed ends blocked
+ok 28 - flow-check stages: the same stage with nothing changed ends blocked
+  ---
+  duration_ms: 489.393088
+  type: 'test'
+  ...
+# Subtest: flow-check stages: the owner's approval and an unanswered retro wait for the owner
+ok 29 - flow-check stages: the owner's approval and an unanswered retro wait for the owner
+  ---
+  duration_ms: 1.20473
+  type: 'test'
+  ...
+# Subtest: flow-check stages: a stale approval waits for the owner
+ok 30 - flow-check stages: a stale approval waits for the owner
+  ---
+  duration_ms: 0.511148
+  type: 'test'
+  ...
+# Subtest: flow-check stages: a stage file with no header, a bad header or another stage's header is pending
+ok 31 - flow-check stages: a stage file with no header, a bad header or another stage's header is pending
+  ---
+  duration_ms: 0.768827
+  type: 'test'
+  ...
+# Subtest: flow-check stages: a stage of several files takes the worst result of its files
+ok 32 - flow-check stages: a stage of several files takes the worst result of its files
+  ---
+  duration_ms: 0.87007
+  type: 'test'
+  ...
+# Subtest: flow-check stages: staleness is read for every file of a stage, not the first
+ok 33 - flow-check stages: staleness is read for every file of a stage, not the first
+  ---
+  duration_ms: 0.522933
+  type: 'test'
+  ...
+# Subtest: flow-check stages: after a merged pull request a newer plan file does not make a stage stale
+ok 34 - flow-check stages: after a merged pull request a newer plan file does not make a stage stale
+  ---
+  duration_ms: 0.498748
+  type: 'test'
+  ...
+# Subtest: flow-check stages: an artifact that OpenSpec reports skipped does not apply
+ok 35 - flow-check stages: an artifact that OpenSpec reports skipped does not apply
+  ---
+  duration_ms: 0.611217
+  type: 'test'
+  ...
+# Subtest: flow-check stages: a code-bound stage whose header records no commit is stale
+ok 36 - flow-check stages: a code-bound stage whose header records no commit is stale
+  ---
+  duration_ms: 126.731003
+  type: 'test'
+  ...
+# Subtest: flow-check parity: each stage file of flow.json is the generates of its artifact in schema.yaml
+ok 37 - flow-check parity: each stage file of flow.json is the generates of its artifact in schema.yaml
+  ---
+  duration_ms: 2.226762
+  type: 'test'
+  ...
+# Subtest: flow-check stages: a pending file of an unshipped role waits for the owner
+ok 38 - flow-check stages: a pending file of an unshipped role waits for the owner
+  ---
+  duration_ms: 3.123194
+  type: 'test'
+  ...
+# Subtest: flow-check stages: an archived change ends archived
+ok 39 - flow-check stages: an archived change ends archived
+  ---
+  duration_ms: 0.453616
+  type: 'test'
+  ...
+# Subtest: flow-check stages: a schema that is neither shipped nor declared is a usage error
+ok 40 - flow-check stages: a schema that is neither shipped nor declared is a usage error
+  ---
+  duration_ms: 41.206363
+  type: 'test'
+  ...
+# Subtest: flow-check AC-7: a folder in the previous form is recognised
+ok 41 - flow-check AC-7: a folder in the previous form is recognised
+  ---
+  duration_ms: 60.862096
+  type: 'test'
+  ...
+# Subtest: flow-check AC-7: a schema without flow.json is the previous script
+ok 42 - flow-check AC-7: a schema without flow.json is the previous script
+  ---
+  duration_ms: 0.30597
+  type: 'test'
+  ...
+# Subtest: flow-check delivery: ship plan waits for the owner
+ok 43 - flow-check delivery: ship plan waits for the owner
+  ---
+  duration_ms: 132.250643
+  type: 'test'
+  ...
+# Subtest: flow-check delivery: a gh error blocks
+ok 44 - flow-check delivery: a gh error blocks
+  ---
+  duration_ms: 186.048268
+  type: 'test'
+  ...
+# Subtest: flow-check delivery: no pull request offers the delivery
+ok 45 - flow-check delivery: no pull request offers the delivery
+  ---
+  duration_ms: 216.85162
+  type: 'test'
+  ...
+# Subtest: flow-check delivery: a head that is not local HEAD offers the delivery
+ok 46 - flow-check delivery: a head that is not local HEAD offers the delivery
+  ---
+  duration_ms: 155.257654
+  type: 'test'
+  ...
+# Subtest: flow-check delivery: unreadable checks block
+ok 47 - flow-check delivery: unreadable checks block
+  ---
+  duration_ms: 183.736634
+  type: 'test'
+  ...
+# Subtest: flow-check delivery: a failing check offers the implementation
+ok 48 - flow-check delivery: a failing check offers the implementation
+  ---
+  duration_ms: 196.375416
+  type: 'test'
+  ...
+# Subtest: flow-check delivery: a pending check waits on GitHub
+ok 49 - flow-check delivery: a pending check waits on GitHub
+  ---
+  duration_ms: 200.786603
+  type: 'test'
+  ...
+# Subtest: flow-check delivery: a green pull request in pr mode waits for the owner to merge
+ok 50 - flow-check delivery: a green pull request in pr mode waits for the owner to merge
+  ---
+  duration_ms: 190.773902
+  type: 'test'
+  ...
+# Subtest: flow-check delivery: a green pull request with auto-merge on waits on GitHub
+ok 51 - flow-check delivery: a green pull request with auto-merge on waits on GitHub
+  ---
+  duration_ms: 214.714319
+  type: 'test'
+  ...
+# Subtest: flow-check delivery: a green pull request with auto-merge off offers the delivery
+ok 52 - flow-check delivery: a green pull request with auto-merge off offers the delivery
+  ---
+  duration_ms: 192.874088
+  type: 'test'
+  ...
+# Subtest: flow-check delivery: a merged pull request passes the delivery and the walk goes to the archive
+ok 53 - flow-check delivery: a merged pull request passes the delivery and the walk goes to the archive
+  ---
+  duration_ms: 303.024881
+  type: 'test'
+  ...
+# Subtest: flow-check delivery: a closed pull request blocks
+ok 54 - flow-check delivery: a closed pull request blocks
+  ---
+  duration_ms: 174.654985
+  type: 'test'
+  ...
+# Subtest: gh-version 10: an old gh ends blocked gh-too-old and the readout names both versions (AC-4)
+ok 55 - gh-version 10: an old gh ends blocked gh-too-old and the readout names both versions (AC-4)
+  ---
+  duration_ms: 228.889044
+  type: 'test'
+  ...
+# Subtest: gh-version 11: an unreadable gh version reads as unknown in both languages (AC-5)
+ok 56 - gh-version 11: an unreadable gh version reads as unknown in both languages (AC-5)
+  ---
+  duration_ms: 227.751321
+  type: 'test'
+  ...
+# Subtest: flow-check delivery: after a squash merge the walk resumes at the retro
+ok 57 - flow-check delivery: after a squash merge the walk resumes at the retro
+  ---
+  duration_ms: 330.790875
+  type: 'test'
+  ...
+# Subtest: flow-check delivery: a merged pull request seen from the change's own branch keeps the staleness checks
+ok 58 - flow-check delivery: a merged pull request seen from the change's own branch keeps the staleness checks
+  ---
+  duration_ms: 301.306039
+  type: 'test'
+  ...
+# Subtest: merge-staleness 9: the stage readout keeps evidence and review passed after a merge of main that brings only openspec/
+ok 59 - merge-staleness 9: the stage readout keeps evidence and review passed after a merge of main that brings only openspec/
+  ---
+  duration_ms: 175.305087
+  type: 'test'
+  ...
+# Subtest: merge-staleness 10: the stage readout reports evidence stale after a merge of main that brings a product file
+ok 60 - merge-staleness 10: the stage readout reports evidence stale after a merge of main that brings a product file
+  ---
+  duration_ms: 180.692225
+  type: 'test'
+  ...
+# Subtest: own-files AC-1 stages: an unrelated merge of origin/main keeps unit-tests, evidence and review passed
+ok 61 - own-files AC-1 stages: an unrelated merge of origin/main keeps unit-tests, evidence and review passed
+  ---
+  duration_ms: 246.908476
+  type: 'test'
+  ...
+# Subtest: own-files AC-7 stages: the configured base (two-prs) is the branch collectFlow exempts the merge of, not main
+ok 62 - own-files AC-7 stages: the configured base (two-prs) is the branch collectFlow exempts the merge of, not main
+  ---
+  duration_ms: 534.782915
+  type: 'test'
+  ...
+# Subtest: own-files AC-7 stages: GITHUB_BASE_REF is the base collectFlow exempts the merge of, ahead of main
+ok 63 - own-files AC-7 stages: GITHUB_BASE_REF is the base collectFlow exempts the merge of, ahead of main
+  ---
+  duration_ms: 485.310602
+  type: 'test'
+  ...
+# Subtest: own-files AC-2 stages: an own-file merge reports the first code-bound stage stale-code naming the merge
+ok 64 - own-files AC-2 stages: an own-file merge reports the first code-bound stage stale-code naming the merge
+  ---
+  duration_ms: 271.150945
+  type: 'test'
+  ...
+# Subtest: release-note AC-4 stages: the evidence and review headers stay passed after the delivery step's commit, and stale for a change with no note
+ok 65 - release-note AC-4 stages: the evidence and review headers stay passed after the delivery step's commit, and stale for a change with no note
+  ---
+  duration_ms: 546.181159
+  type: 'test'
+  ...
+# Subtest: release-note AC-16 stages: a note newer than readiness.md makes it stale
+ok 66 - release-note AC-16 stages: a note newer than readiness.md makes it stale
+  ---
+  duration_ms: 211.78925
+  type: 'test'
+  ...
+# Subtest: release-note AC-16 stages: a readiness failed on the note is offered again after a note-only revision
+ok 67 - release-note AC-16 stages: a readiness failed on the note is offered again after a note-only revision
+  ---
+  duration_ms: 162.574324
+  type: 'test'
+  ...
+# Subtest: release-note AC-16 stages: without devkit.release_tag the note stales nothing
+ok 68 - release-note AC-16 stages: without devkit.release_tag the note stales nothing
+  ---
+  duration_ms: 102.307885
+  type: 'test'
+  ...
+# Subtest: release-note AC-16 stages: once a task is ticked the note stales nothing
+ok 69 - release-note AC-16 stages: once a task is ticked the note stales nothing
+  ---
+  duration_ms: 97.97937
+  type: 'test'
+  ...
+# Subtest: field-fixes 4 delivered: a merged pull request with tasks left is not delivered; the next stage is the implementation naming the pull request and the tasks
+ok 70 - field-fixes 4 delivered: a merged pull request with tasks left is not delivered; the next stage is the implementation naming the pull request and the tasks
+  ---
+  duration_ms: 382.568803
+  type: 'test'
+  ...
+# Subtest: forced-merge-path 1: a forced merge read that fails ends the readout blocked gh-error, quoting the error
+ok 71 - forced-merge-path 1: a forced merge read that fails ends the readout blocked gh-error, quoting the error
+  ---
+  duration_ms: 808.967091
+  type: 'test'
+  ...
+# Subtest: field-fixes 4 delivered: a pull request that only links the evidence does not switch to the walk after the merge
+ok 72 - field-fixes 4 delivered: a pull request that only links the evidence does not switch to the walk after the merge
+  ---
+  duration_ms: 203.471596
+  type: 'test'
+  ...
+# Subtest: flow-check stages: termination simulation: every run ends in one of four states or names one next stage
+ok 73 - flow-check stages: termination simulation: every run ends in one of four states or names one next stage
+  ---
+  duration_ms: 3.277792
+  type: 'test'
+  ...
+# Subtest: flow-check readout: exit codes
+ok 74 - flow-check readout: exit codes
+  ---
+  duration_ms: 543.746624
+  type: 'test'
+  ...
+# Subtest: flow-check readout: --json carries the same facts
+ok 75 - flow-check readout: --json carries the same facts
+  ---
+  duration_ms: 273.635921
+  type: 'test'
+  ...
+# Subtest: flow-check readout: the sample change prints the approved text
+ok 76 - flow-check readout: the sample change prints the approved text
+  ---
+  duration_ms: 5468.945945
+  type: 'test'
+  ...
+# Subtest: flow-check readout: a previous-script change prints one paragraph
+ok 77 - flow-check readout: a previous-script change prints one paragraph
+  ---
+  duration_ms: 59.966518
+  type: 'test'
+  ...
+# Subtest: flow-check readout: both languages cover every reason code
+ok 78 - flow-check readout: both languages cover every reason code
+  ---
+  duration_ms: 1.986269
+  type: 'test'
+  ...
+# Subtest: flow-check readout: an archived change ends archived without asking OpenSpec for its status
+ok 79 - flow-check readout: an archived change ends archived without asking OpenSpec for its status
+  ---
+  duration_ms: 5109.501702
+  type: 'test'
+  ...
+# Subtest: flow-check readout: an OpenSpec answer without artifacts exits 3
+ok 80 - flow-check readout: an OpenSpec answer without artifacts exits 3
+  ---
+  duration_ms: 266.065588
+  type: 'test'
+  ...
+# Subtest: flow-check readout: no openspec command on PATH exits 3 and names the cause
+ok 81 - flow-check readout: no openspec command on PATH exits 3 and names the cause
+  ---
+  duration_ms: 194.946647
+  type: 'test'
+  ...
+# Subtest: flow-check readout: an OpenSpec other than 2.x exits 3
+ok 82 - flow-check readout: an OpenSpec other than 2.x exits 3
+  ---
+  duration_ms: 124.955647
+  type: 'test'
+  ...
+# Subtest: flow-check AC-9: it imports only node built-ins and the pack's hook modules
+ok 83 - flow-check AC-9: it imports only node built-ins and the pack's hook modules
+  ---
+  duration_ms: 4.583706
+  type: 'test'
+  ...
+# Subtest: flow-check AC-9: it runs with only node, git, openspec and a fake gh on PATH
+ok 84 - flow-check AC-9: it runs with only node, git, openspec and a fake gh on PATH
+  ---
+  duration_ms: 3709.35464
+  type: 'test'
+  ...
+# Subtest: flow-check AC-3: every writer of a stage file names the stage header
+ok 85 - flow-check AC-3: every writer of a stage file names the stage header
+  ---
+  duration_ms: 1.394908
+  type: 'test'
+  ...
+# Subtest: field-fixes 6 flow-check: a pinned 1.16.0 and a 2.x on PATH exits 3 naming the version, the path and the move, and the PATH one never runs
+ok 86 - field-fixes 6 flow-check: a pinned 1.16.0 and a 2.x on PATH exits 3 naming the version, the path and the move, and the PATH one never runs
+  ---
+  duration_ms: 275.106402
+  type: 'test'
+  ...
+# Subtest: field-fixes 6 flow-check: a declared pin that is not installed exits 3 and the PATH one never runs
+ok 87 - field-fixes 6 flow-check: a declared pin that is not installed exits 3 and the PATH one never runs
+  ---
+  duration_ms: 162.746844
+  type: 'test'
+  ...
+# Subtest: field-fixes 6 flow-check: a pinned 2.x answers the status calls, never the one on PATH
+ok 88 - field-fixes 6 flow-check: a pinned 2.x answers the status calls, never the one on PATH
+  ---
+  duration_ms: 202.745292
+  type: 'test'
+  ...
+# Subtest: field-fixes 2 previous-script: a headed evidence.md over a headerless plan is still the previous script
+ok 89 - field-fixes 2 previous-script: a headed evidence.md over a headerless plan is still the previous script
+  ---
+  duration_ms: 71.914651
+  type: 'test'
+  ...
+# Subtest: field-fixes 2 previous-script: a headed readiness.md over a headerless plan is still the previous script
+ok 90 - field-fixes 2 previous-script: a headed readiness.md over a headerless plan is still the previous script
+  ---
+  duration_ms: 59.599132
+  type: 'test'
+  ...
+# Subtest: field-fixes 2 previous-script: a headed reviews file over a headerless plan is still the previous script
+ok 91 - field-fixes 2 previous-script: a headed reviews file over a headerless plan is still the previous script
+  ---
+  duration_ms: 61.954236
+  type: 'test'
+  ...
+# Subtest: field-fixes 2 previous-script: a headed requirements.md with a headerless proposal.md stays current and reports no-header
+ok 92 - field-fixes 2 previous-script: a headed requirements.md with a headerless proposal.md stays current and reports no-header
+  ---
+  duration_ms: 96.506779
+  type: 'test'
+  ...
+# Subtest: field-fixes 2 previous-script: isPreviousScript reads only the earliest stage file the flow lists
+ok 93 - field-fixes 2 previous-script: isPreviousScript reads only the earliest stage file the flow lists
+  ---
+  duration_ms: 0.460704
+  type: 'test'
+  ...
+# Subtest: stage-roles flow declaration: appliesWhen holds exactly one of a flag or a setting, each a non-empty string
+ok 94 - stage-roles flow declaration: appliesWhen holds exactly one of a flag or a setting, each a non-empty string
+  ---
+  duration_ms: 7.332048
+  type: 'test'
+  ...
+# Subtest: stage-roles flow declaration: notAfter names an artifact stage after this one
+ok 95 - stage-roles flow declaration: notAfter names an artifact stage after this one
+  ---
+  duration_ms: 4.33746
+  type: 'test'
+  ...
+# Subtest: stage-roles flow declaration: ceiling is a whole number from 1 or the string owner
+ok 96 - stage-roles flow declaration: ceiling is a whole number from 1 or the string owner
+  ---
+  duration_ms: 6.18237
+  type: 'test'
+  ...
+# Subtest: stage-roles flow declaration: both shipped declarations carry no shipped key and match the four stages of the design
+ok 97 - stage-roles flow declaration: both shipped declarations carry no shipped key and match the four stages of the design
+  ---
+  duration_ms: 0.678218
+  type: 'test'
+  ...
+# Subtest: stage-roles flow declaration: the lite status lists no mock-up and no decisions, read live through OpenSpec
+ok 98 - stage-roles flow declaration: the lite status lists no mock-up and no decisions, read live through OpenSpec
+  ---
+  duration_ms: 0.217428
+  type: 'test'
+  ...
+# Subtest: stage-roles flow declaration: every schema instruction states the stage condition, not the old not-shipped sentence
+ok 99 - stage-roles flow declaration: every schema instruction states the stage condition, not the old not-shipped sentence
+  ---
+  duration_ms: 2.633717
+  type: 'test'
+  ...
+# Subtest: stage-roles flow rules: (2) a stage past its point is not applicable, naming the stage it was past
+ok 100 - stage-roles flow rules: (2) a stage past its point is not applicable, naming the stage it was past
+  ---
+  duration_ms: 0.932366
+  type: 'test'
+  ...
+# Subtest: stage-roles flow rules: (2) off, a stage not past its point is offered
+ok 101 - stage-roles flow rules: (2) off, a stage not past its point is offered
+  ---
+  duration_ms: 0.520315
+  type: 'test'
+  ...
+# Subtest: stage-roles flow rules: (3) a flag stage with no file applies only when its flag is listed
+ok 102 - stage-roles flow rules: (3) a flag stage with no file applies only when its flag is listed
+  ---
+  duration_ms: 0.587118
+  type: 'test'
+  ...
+# Subtest: stage-roles flow rules: (3) the facts hold no flags at all and the stage does not apply
+ok 103 - stage-roles flow rules: (3) the facts hold no flags at all and the stage does not apply
+  ---
+  duration_ms: 0.291051
+  type: 'test'
+  ...
+# Subtest: stage-roles flow rules: (4) a setting stage with no file applies only when its setting is declared
+ok 104 - stage-roles flow rules: (4) a setting stage with no file applies only when its setting is declared
+  ---
+  duration_ms: 0.91338
+  type: 'test'
+  ...
+# Subtest: stage-roles flow rules: (5) a stage marked not shipped and with no file is reported as such, where no condition decides first
+ok 105 - stage-roles flow rules: (5) a stage marked not shipped and with no file is reported as such, where no condition decides first
+  ---
+  duration_ms: 1.256127
+  type: 'test'
+  ...
+# Subtest: stage-roles flow rules: (1) a stage OpenSpec skips does not apply, whatever its conditions say
+ok 106 - stage-roles flow rules: (1) a stage OpenSpec skips does not apply, whatever its conditions say
+  ---
+  duration_ms: 0.297042
+  type: 'test'
+  ...
+# Subtest: stage-roles flow rules: a file present wins over each condition and is read from its header
+ok 107 - stage-roles flow rules: a file present wins over each condition and is read from its header
+  ---
+  duration_ms: 1.248764
+  type: 'test'
+  ...
+# Subtest: stage-roles flow rules: a change past the point of a stage is never sent back to it
+ok 108 - stage-roles flow rules: a change past the point of a stage is never sent back to it
+  ---
+  duration_ms: 0.394923
+  type: 'test'
+  ...
+# Subtest: stage-roles flow rules: the decisions of a change not past its proposal are the next stage
+ok 109 - stage-roles flow rules: the decisions of a change not past its proposal are the next stage
+  ---
+  duration_ms: 0.276644
+  type: 'test'
+  ...
+# Subtest: stage-roles flow owner: a mock-up the owner sent back at attempt 1 is drawn again, with no ceiling
+ok 110 - stage-roles flow owner: a mock-up the owner sent back at attempt 1 is drawn again, with no ceiling
+  ---
+  duration_ms: 0.335449
+  type: 'test'
+  ...
+# Subtest: stage-roles flow owner: a mock-up sent back at attempt 3 and at attempt 40 is never blocked by a ceiling
+ok 111 - stage-roles flow owner: a mock-up sent back at attempt 3 and at attempt 40 is never blocked by a ceiling
+  ---
+  duration_ms: 0.508514
+  type: 'test'
+  ...
+# Subtest: stage-roles flow owner: the no-progress rule still ends a mock-up that came back with nothing changed
+ok 112 - stage-roles flow owner: the no-progress rule still ends a mock-up that came back with nothing changed
+  ---
+  duration_ms: 0.626368
+  type: 'test'
+  ...
+# Subtest: stage-roles flow owner: a drawn mock-up waits for the owner and no next stage is given
+ok 113 - stage-roles flow owner: a drawn mock-up waits for the owner and no next stage is given
+  ---
+  duration_ms: 1.106825
+  type: 'test'
+  ...
+# Subtest: stage-roles flow owner: the readout says the owner asked for changes at the attempt, in both languages, and names no ceiling
+ok 114 - stage-roles flow owner: the readout says the owner asked for changes at the attempt, in both languages, and names no ceiling
+  ---
+  duration_ms: 1.348519
+  type: 'test'
+  ...
+# Subtest: stage-roles flow readout: the stage that does not apply says why, in both languages
+ok 115 - stage-roles flow readout: the stage that does not apply says why, in both languages
+  ---
+  duration_ms: 1.952855
+  type: 'test'
+  ...
+# Subtest: stage-roles flow stale: a mock-up or a decisions file newer than the readiness makes the readiness stale, naming it
+ok 116 - stage-roles flow stale: a mock-up or a decisions file newer than the readiness makes the readiness stale, naming it
+  ---
+  duration_ms: 0.856553
+  type: 'test'
+  ...
+# Subtest: stage-roles flow facts: the flags are read from the classification line, lower-cased
+ok 117 - stage-roles flow facts: the flags are read from the classification line, lower-cased
+  ---
+  duration_ms: 1.153471
+  type: 'test'
+  ...
+# Subtest: stage-roles flow facts: no flag comes from a missing file, a missing line or a skipped grill
+ok 118 - stage-roles flow facts: no flag comes from a missing file, a missing line or a skipped grill
+  ---
+  duration_ms: 0.843942
+  type: 'test'
+  ...
+# Subtest: stage-roles flow facts: only the classification line changes the flags
+ok 119 - stage-roles flow facts: only the classification line changes the flags
+  ---
+  duration_ms: 0.497859
+  type: 'test'
+  ...
+# Subtest: stage-roles flow settings: the nested tests block is read, quoted or not, with comments dropped
+ok 120 - stage-roles flow settings: the nested tests block is read, quoted or not, with comments dropped
+  ---
+  duration_ms: 0.802622
+  type: 'test'
+  ...
+# Subtest: stage-roles flow settings: a CRLF tests block is read as its LF twin
+ok 121 - stage-roles flow settings: a CRLF tests block is read as its LF twin
+  ---
+  duration_ms: 1.217111
+  type: 'test'
+  ...
+# Subtest: stage-roles flow settings: a key after the tests block closes it, and keys outside the devkit block are not read
+ok 122 - stage-roles flow settings: a key after the tests block closes it, and keys outside the devkit block are not read
+  ---
+  duration_ms: 0.661041
+  type: 'test'
+  ...
+# Subtest: stage-roles flow settings: no file, no block or no tests key gives null values and no path
+ok 123 - stage-roles flow settings: no file, no block or no tests key gives null values and no path
+  ---
+  duration_ms: 2.004581
+  type: 'test'
+  ...
+# Subtest: stage-roles flow settings: a target is a whole number from 0 to 100, else null and named in unknown
+ok 124 - stage-roles flow settings: a target is a whole number from 0 to 100, else null and named in unknown
+  ---
+  duration_ms: 3.882902
+  type: 'test'
+  ...
+# Subtest: stage-roles flow settings: an empty value is not declared
+ok 125 - stage-roles flow settings: an empty value is not declared
+  ---
+  duration_ms: 0.738668
+  type: 'test'
+  ...
+# Subtest: stage-roles flow settings: plainValue is the rule of the devkit block, moved to the checker
+ok 126 - stage-roles flow settings: plainValue is the rule of the devkit block, moved to the checker
+  ---
+  duration_ms: 0.181094
+  type: 'test'
+  ...
+# Subtest: stage-roles flow facts: collectFlow reads the flags and the settings and the walk offers the unit tests with their role
+ok 127 - stage-roles flow facts: collectFlow reads the flags and the settings and the walk offers the unit tests with their role
+  ---
+  duration_ms: 97.78031
+  type: 'test'
+  ...
+# Subtest: stage-roles flow facts: a change with no classification line and no settings reads empty facts
+ok 128 - stage-roles flow facts: a change with no classification line and no settings reads empty facts
+  ---
+  duration_ms: 75.810757
+  type: 'test'
+  ...
+# Subtest: review-writer-prompt AC-8 a commit of test files only after the review makes the review stage stale
+ok 129 - review-writer-prompt AC-8 a commit of test files only after the review makes the review stage stale
+  ---
+  duration_ms: 231.522783
+  type: 'test'
+  ...
+# Subtest: review-writer-prompt AC-8 a stale reviewer under a current header makes the review stage stale and names it
+ok 130 - review-writer-prompt AC-8 a stale reviewer under a current header makes the review stage stale and names it
+  ---
+  duration_ms: 165.821751
+  type: 'test'
+  ...
+# Subtest: review-writer-prompt AC-8 every reviewer current under a current header leaves the review stage passed
+ok 131 - review-writer-prompt AC-8 every reviewer current under a current header leaves the review stage passed
+  ---
+  duration_ms: 172.150467
+  type: 'test'
+  ...
+# Subtest: jira-entry-followups AC-4 the stage readout offers the review again after an approved verdict's finding is fixed in the plan
+ok 132 - jira-entry-followups AC-4 the stage readout offers the review again after an approved verdict's finding is fixed in the plan
+  ---
+  duration_ms: 263.787243
+  type: 'test'
+  ...
+# Subtest: review-writer-prompt AC-8 the review stage without a staleReviewers fact keeps today's result
+ok 133 - review-writer-prompt AC-8 the review stage without a staleReviewers fact keeps today's result
+  ---
+  duration_ms: 0.566134
+  type: 'test'
+  ...
+# Subtest: review-writer-prompt AC-8 after the merge the review stage is read from its header alone
+ok 134 - review-writer-prompt AC-8 after the merge the review stage is read from its header alone
+  ---
+  duration_ms: 261.56747
+  type: 'test'
+  ...
+# Subtest: review-openspec-fix 19: the stage readout offers the review again after a failed review is fixed by an openspec/-only commit
+ok 135 - review-openspec-fix 19: the stage readout offers the review again after a failed review is fixed by an openspec/-only commit
+  ---
+  duration_ms: 266.108765
+  type: 'test'
+  ...
+# Subtest: review-openspec-fix 20: the stage readout keeps the fix after a commit of the rejecting round's record only
+ok 136 - review-openspec-fix 20: the stage readout keeps the fix after a commit of the rejecting round's record only
+  ---
+  duration_ms: 280.049872
+  type: 'test'
+  ...
+# Subtest: run-status-bar AC-3 helper: notApplicableOf gives skipped for a skipped stage, file or not
+ok 137 - run-status-bar AC-3 helper: notApplicableOf gives skipped for a skipped stage, file or not
+  ---
+  duration_ms: 0.345967
+  type: 'test'
+  ...
+# Subtest: run-status-bar AC-3 helper: notApplicableOf gives past-point for a stage with no file whose notAfter file exists
+ok 138 - run-status-bar AC-3 helper: notApplicableOf gives past-point for a stage with no file whose notAfter file exists
+  ---
+  duration_ms: 0.174289
+  type: 'test'
+  ...
+# Subtest: run-status-bar AC-3 helper: notApplicableOf gives flag-absent for a flag the flags lack and null when they hold it
+ok 139 - run-status-bar AC-3 helper: notApplicableOf gives flag-absent for a flag the flags lack and null when they hold it
+  ---
+  duration_ms: 0.158483
+  type: 'test'
+  ...
+# Subtest: run-status-bar AC-3 helper: notApplicableOf gives setting-absent for a setting not set and null when set
+ok 140 - run-status-bar AC-3 helper: notApplicableOf gives setting-absent for a setting not set and null when set
+  ---
+  duration_ms: 0.172793
+  type: 'test'
+  ...
+# Subtest: run-status-bar AC-3 helper: notApplicableOf gives role-not-shipped for shipped false
+ok 141 - run-status-bar AC-3 helper: notApplicableOf gives role-not-shipped for shipped false
+  ---
+  duration_ms: 0.159566
+  type: 'test'
+  ...
+# Subtest: run-status-bar AC-3 helper: notApplicableOf gives null for a stage with a file, whatever its condition
+ok 142 - run-status-bar AC-3 helper: notApplicableOf gives null for a stage with a file, whatever its condition
+  ---
+  duration_ms: 0.164232
+  type: 'test'
+  ...
+# Subtest: run-status-bar AC-3 helper: appliedStages keeps flow order, drops exactly the stages flagged, keeps a header not-applicable stage
+ok 143 - run-status-bar AC-3 helper: appliedStages keeps flow order, drops exactly the stages flagged, keeps a header not-applicable stage
+  ---
+  duration_ms: 0.36621
+  type: 'test'
+  ...
+# Subtest: run-status-bar AC-3 helper: appliedStages is null for an archived change, no flow and a previous-script change
+ok 144 - run-status-bar AC-3 helper: appliedStages is null for an archived change, no flow and a previous-script change
+  ---
+  duration_ms: 0.17059
+  type: 'test'
+  ...
+# Subtest: stage-ceiling-consecutive AC-1: a failure after two passed takes is offered its fix
+ok 145 - stage-ceiling-consecutive AC-1: a failure after two passed takes is offered its fix
+  ---
+  duration_ms: 194.906175
+  type: 'test'
+  ...
+# Subtest: stage-ceiling-consecutive AC-2: failures in a row still end blocked
+ok 146 - stage-ceiling-consecutive AC-2: failures in a row still end blocked
+  ---
+  duration_ms: 511.137934
+  type: 'test'
+  ...
+# Subtest: stage-ceiling-consecutive AC-3: a pass between failures resets the count
+ok 147 - stage-ceiling-consecutive AC-3: a pass between failures resets the count
+  ---
+  duration_ms: 562.236231
+  type: 'test'
+  ...
+# Subtest: stage-ceiling-consecutive AC-4: history that cannot be read keeps the attempt
+    # Subtest: stage-ceiling-consecutive AC-4 F-1: a folder that is not a repository reads as no history
+    ok 1 - stage-ceiling-consecutive AC-4 F-1: a folder that is not a repository reads as no history
+      ---
+      duration_ms: 3.162318
+      type: 'test'
+      ...
+    # Subtest: stage-ceiling-consecutive AC-4 F-2: no git on PATH reads as no history
+    ok 2 - stage-ceiling-consecutive AC-4 F-2: no git on PATH reads as no history
+      ---
+      duration_ms: 112.666078
+      type: 'test'
+      ...
+    # Subtest: stage-ceiling-consecutive AC-4 F-3: a depth-1 clone gives today's rule
+    ok 3 - stage-ceiling-consecutive AC-4 F-3: a depth-1 clone gives today's rule
+      ---
+      duration_ms: 204.00318
+      type: 'test'
+      ...
+    # Subtest: stage-ceiling-consecutive AC-4 F-4: a stage file never committed gives today's rule
+    ok 4 - stage-ceiling-consecutive AC-4 F-4: a stage file never committed gives today's rule
+      ---
+      duration_ms: 108.414503
+      type: 'test'
+      ...
+    # Subtest: stage-ceiling-consecutive AC-4 no history fact: the walk blocks exactly when attempt reaches the ceiling
+    ok 5 - stage-ceiling-consecutive AC-4 no history fact: the walk blocks exactly when attempt reaches the ceiling
+      ---
+      duration_ms: 0.52146
+      type: 'test'
+      ...
+    1..5
+ok 148 - stage-ceiling-consecutive AC-4: history that cannot be read keeps the attempt
+  ---
+  duration_ms: 429.668779
+  type: 'test'
+  ...
+# Subtest: stage-ceiling-consecutive AC-4: what the history shows is counted
+    # Subtest: stage-ceiling-consecutive AC-4 H-3: a depth-2 clone shows the last pass
+    ok 1 - stage-ceiling-consecutive AC-4 H-3: a depth-2 clone shows the last pass
+      ---
+      duration_ms: 190.162889
+      type: 'test'
+      ...
+    # Subtest: stage-ceiling-consecutive AC-4 H-4: a pass whose commit is not in the history still counts as a pass
+    ok 2 - stage-ceiling-consecutive AC-4 H-4: a pass whose commit is not in the history still counts as a pass
+      ---
+      duration_ms: 175.027835
+      type: 'test'
+      ...
+    # Subtest: stage-ceiling-consecutive AC-4 H-5: a take overwritten without a commit is not counted
+    ok 3 - stage-ceiling-consecutive AC-4 H-5: a take overwritten without a commit is not counted
+      ---
+      duration_ms: 167.170998
+      type: 'test'
+      ...
+    1..3
+ok 149 - stage-ceiling-consecutive AC-4: what the history shows is counted
+  ---
+  duration_ms: 532.885264
+  type: 'test'
+  ...
+# Subtest: stage-ceiling-consecutive AC-7: takes retaken after merges of main do not count
+ok 150 - stage-ceiling-consecutive AC-7: takes retaken after merges of main do not count
+  ---
+  duration_ms: 618.688806
+  type: 'test'
+  ...
+# Subtest: stage-ceiling-consecutive: failuresInARow counts the distinct failed headers since the last pass
+ok 151 - stage-ceiling-consecutive: failuresInARow counts the distinct failed headers since the last pass
+  ---
+  duration_ms: 0.438308
+  type: 'test'
+  ...
+# Subtest: stage-ceiling-consecutive: the history is read only for a failed stage with a numeric ceiling
+ok 152 - stage-ceiling-consecutive: the history is read only for a failed stage with a numeric ceiling
+  ---
+  duration_ms: 0.55582
+  type: 'test'
+  ...
+# Subtest: stage-ceiling-consecutive AC-6: the readout says the failures in a row in both languages
+ok 153 - stage-ceiling-consecutive AC-6: the readout says the failures in a row in both languages
+  ---
+  duration_ms: 322.038317
+  type: 'test'
+  ...
+# Subtest: coordinator-loop-fixes AC-7 T105 computeFlow: with no record a review failed at attempt 2 ends blocked at its ceiling 2
+ok 154 - coordinator-loop-fixes AC-7 T105 computeFlow: with no record a review failed at attempt 2 ends blocked at its ceiling 2
+  ---
+  duration_ms: 0.516669
+  type: 'test'
+  ...
+# Subtest: coordinator-loop-fixes AC-7 T106 computeFlow: one authorized round lets a review failed at attempt 2 be fixed and run again
+ok 155 - coordinator-loop-fixes AC-7 T106 computeFlow: one authorized round lets a review failed at attempt 2 be fixed and run again
+  ---
+  duration_ms: 0.596866
+  type: 'test'
+  ...
+# Subtest: coordinator-loop-fixes AC-7 T107 computeFlow: one authorized round, the authorized round failed: blocked at the ceiling 3
+ok 156 - coordinator-loop-fixes AC-7 T107 computeFlow: one authorized round, the authorized round failed: blocked at the ceiling 3
+  ---
+  duration_ms: 0.210171
+  type: 'test'
+  ...
+# Subtest: coordinator-loop-fixes AC-7 T108 computeFlow: each authorization adds one round, whichever ceiling the flow sets
+ok 157 - coordinator-loop-fixes AC-7 T108 computeFlow: each authorization adds one round, whichever ceiling the flow sets
+  ---
+  duration_ms: 0.612043
+  type: 'test'
+  ...
+# Subtest: coordinator-loop-fixes AC-7 T109 computeFlow: an authorized round lifts no other stage and no review of another role
+ok 158 - coordinator-loop-fixes AC-7 T109 computeFlow: an authorized round lifts no other stage and no review of another role
+  ---
+  duration_ms: 0.621281
+  type: 'test'
+  ...
+# Subtest: coordinator-loop-fixes AC-7 T110 collectFlow: authorizedReviewRounds counts the review-scope rounds of declared.json
+ok 159 - coordinator-loop-fixes AC-7 T110 collectFlow: authorizedReviewRounds counts the review-scope rounds of declared.json
+  ---
+  duration_ms: 265.282019
+  type: 'test'
+  ...
+# Subtest: coordinator-loop-fixes AC-7 T132 computeFlow: the failures in a row since the last pass meet the lifted ceiling
+ok 160 - coordinator-loop-fixes AC-7 T132 computeFlow: the failures in a row since the last pass meet the lifted ceiling
+  ---
+  duration_ms: 0.718787
+  type: 'test'
+  ...
+# Subtest: coordinator-loop-fixes AC-8 T57 flow-check: started, approval ok, plan changed: the readiness is stale with plan-revised and comes next
+ok 161 - coordinator-loop-fixes AC-8 T57 flow-check: started, approval ok, plan changed: the readiness is stale with plan-revised and comes next
+  ---
+  duration_ms: 142.351349
+  type: 'test'
+  ...
+# Subtest: release-note AC-12 stages: a started noted change whose plan files and release.md both changed after the approval is stale with plan-revised, and the note alone is not
+ok 162 - release-note AC-12 stages: a started noted change whose plan files and release.md both changed after the approval is stale with plan-revised, and the note alone is not
+  ---
+  duration_ms: 308.901718
+  type: 'test'
+  ...
+# Subtest: coordinator-loop-fixes AC-8 T58 flow-check: started, approval ok, only a tick since: the readiness passed
+ok 163 - coordinator-loop-fixes AC-8 T58 flow-check: started, approval ok, only a tick since: the readiness passed
+  ---
+  duration_ms: 152.057338
+  type: 'test'
+  ...
+# Subtest: coordinator-loop-fixes AC-8 T59 flow-check: started, evidence written since: the readiness passed
+ok 164 - coordinator-loop-fixes AC-8 T59 flow-check: started, evidence written since: the readiness passed
+  ---
+  duration_ms: 150.835284
+  type: 'test'
+  ...
+# Subtest: coordinator-loop-fixes AC-8 T93 flow-check on a devkit-lite change: a tick, another plan recorded and an edited design leave no stage stale
+ok 165 - coordinator-loop-fixes AC-8 T93 flow-check on a devkit-lite change: a tick, another plan recorded and an edited design leave no stage stale
+  ---
+  duration_ms: 95.550728
+  type: 'test'
+  ...
+# Subtest: coordinator-loop-fixes AC-8 T133 flow-check: a spec delta edit (a merge-defect fix) and a design edit give the same readiness and approval entries
+ok 166 - coordinator-loop-fixes AC-8 T133 flow-check: a spec delta edit (a merge-defect fix) and a design edit give the same readiness and approval entries
+  ---
+  duration_ms: 177.98236
+  type: 'test'
+  ...
+# Subtest: coordinator-loop-fixes AC-18 T127 flow-check: a change delivered by a merged pull request, its own branch advanced into the base, walks after the merge
+ok 167 - coordinator-loop-fixes AC-18 T127 flow-check: a change delivered by a merged pull request, its own branch advanced into the base, walks after the merge
+  ---
+  duration_ms: 280.398912
+  type: 'test'
+  ...
+# Subtest: coordinator-loop-fixes AC-18 T128 flow-check: the own branch not advanced, with a commit of its own after the reviewed head, judges staleness as today
+ok 168 - coordinator-loop-fixes AC-18 T128 flow-check: the own branch not advanced, with a commit of its own after the reviewed head, judges staleness as today
+  ---
+  duration_ms: 188.725772
+  type: 'test'
+  ...
+# Subtest: coordinator-loop-fixes AC-18 T129 flow-check: an advanced branch of a change not delivered, or in plan mode, does not switch
+ok 169 - coordinator-loop-fixes AC-18 T129 flow-check: an advanced branch of a change not delivered, or in plan mode, does not switch
+  ---
+  duration_ms: 527.297901
+  type: 'test'
+  ...
+1..169
+# tests 177
+# suites 0
+# pass 177
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50593.553759

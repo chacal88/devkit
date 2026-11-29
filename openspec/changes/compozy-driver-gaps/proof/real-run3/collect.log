@@ -1,0 +1,84 @@
+=== 19:36:40Z handOffs entries: 1
+ handOff opus failed=False 19:36:38 e-501/proof29/devkit-proof29/.claude/worktrees/add-pow && ; do not fetch. Write the change's files in English.
+ handed {'key': 'proposal/proposal@93bd77552179', 'at': '2026-11-29T19:33:44.271Z'} failed None stage.model None
+--- git diff -- openspec/config.yaml (in the change's worktree)
+diff --git a/openspec/config.yaml b/openspec/config.yaml
+index 900b864..dab1bcd 100644
+--- a/openspec/config.yaml
++++ b/openspec/config.yaml
+@@ -77,3 +77,6 @@ context: |
+   Test command: npm test
+   ADRs: docs/adr/ (0001: numbers are plain JavaScript numbers)
+   Default branch: main
++
++context: |
++  injected duplicate key (proof of AC-5): breaks openspec validate until removed
+--- next view
+  agent implementation implement tdd-implementer sonnet implementation/implement@7ba00619a97c 
+=== 19:38:58Z handOffs entries: 2
+ handOff opus failed=False 19:36:38 e-501/proof29/devkit-proof29/.claude/worktrees/add-pow && ; do not fetch. Write the change's files in English.
+ handOff sonnet failed=False 19:38:56 e-501/proof29/devkit-proof29/.claude/worktrees/add-pow && ; do not fetch. Write the change's files in English.
+ handed {'key': 'implementation/implement@7ba00619a97c', 'at': '2026-11-29T19:37:03.290Z'} failed None stage.model None
+--- git diff -- openspec/config.yaml (in the change's worktree)
+diff --git a/openspec/config.yaml b/openspec/config.yaml
+index 900b864..dab1bcd 100644
+--- a/openspec/config.yaml
++++ b/openspec/config.yaml
+@@ -77,3 +77,6 @@ context: |
+   Test command: npm test
+   ADRs: docs/adr/ (0001: numbers are plain JavaScript numbers)
+   Default branch: main
++
++context: |
++  injected duplicate key (proof of AC-5): breaks openspec validate until removed
+--- next view
+  gate implementation gate   implementation/gate@442998fdbac4 
+=== 19:42:13Z handOffs entries: 3
+ handOff opus failed=False 19:36:38 e-501/proof29/devkit-proof29/.claude/worktrees/add-pow && ; do not fetch. Write the change's files in English.
+ handOff sonnet failed=False 19:38:56 e-501/proof29/devkit-proof29/.claude/worktrees/add-pow && ; do not fetch. Write the change's files in English.
+ handOff sonnet failed=True 19:42:11 e-501/proof29/devkit-proof29/.claude/worktrees/add-pow && ; do not fetch. Write the change's files in English.
+ handed {'key': 'implementation/implement@d2e4432e0e59', 'at': '2026-11-29T19:40:01.289Z'} failed None stage.model None
+--- git diff -- openspec/config.yaml (in the change's worktree)
+diff --git a/openspec/config.yaml b/openspec/config.yaml
+index 900b864..dab1bcd 100644
+--- a/openspec/config.yaml
++++ b/openspec/config.yaml
+@@ -77,3 +77,6 @@ context: |
+   Test command: npm test
+   ADRs: docs/adr/ (0001: numbers are plain JavaScript numbers)
+   Default branch: main
++
++context: |
++  injected duplicate key (proof of AC-5): breaks openspec validate until removed
+--- next view
+  agent implementation implement tdd-implementer opus implementation/implement@d2e4432e0e59 
+=== 19:44:55Z handOffs entries: 4
+ handOff sonnet failed=False 19:38:56 e-501/proof29/devkit-proof29/.claude/worktrees/add-pow && ; do not fetch. Write the change's files in English.
+ handOff sonnet failed=True 19:42:11 e-501/proof29/devkit-proof29/.claude/worktrees/add-pow && ; do not fetch. Write the change's files in English.
+ handOff opus failed=True 19:44:54 e-501/proof29/devkit-proof29/.claude/worktrees/add-pow && ; do not fetch. Write the change's files in English.
+ handed {'key': 'implementation/implement@d2e4432e0e59', 'at': '2026-11-29T19:42:37.434Z'} failed None stage.model None
+--- git diff -- openspec/config.yaml (in the change's worktree)
+diff --git a/openspec/config.yaml b/openspec/config.yaml
+index 900b864..dab1bcd 100644
+--- a/openspec/config.yaml
++++ b/openspec/config.yaml
+@@ -77,3 +77,6 @@ context: |
+   Test command: npm test
+   ADRs: docs/adr/ (0001: numbers are plain JavaScript numbers)
+   Default branch: main
++
++context: |
++  injected duplicate key (proof of AC-5): breaks openspec validate until removed
+--- next view
+  blocked implementation    end/blocked/role-failed/implementation The change add-pow stopped: the implementation could not finish its work. Nothing more runs until this is sorted out.
+=== 19:45:37Z handOffs entries: 0
+ handed None failed None stage.model None
+--- git diff -- openspec/config.yaml (in the change's worktree)
+--- next view
+  agent implementation implement tdd-implementer sonnet implementation/implement@4877cddf53b4 
+=== 19:48:11Z handOffs entries: 1
+ handOff sonnet failed=False 19:48:09 e-501/proof29/devkit-proof29/.claude/worktrees/add-pow && ; do not fetch. Write the change's files in English.
+ handed {'key': 'implementation/implement@4877cddf53b4', 'at': '2026-11-29T19:46:00.193Z'} failed None stage.model None
+--- git diff -- openspec/config.yaml (in the change's worktree)
+--- next view
+  gate implementation gate   implementation/gate@565d38bbf4c9 

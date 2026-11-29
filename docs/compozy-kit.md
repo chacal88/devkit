@@ -1,7 +1,7 @@
 # The CompozyOS kit: devkit-compozy
 
 `devkit-compozy` (`plugins/compozy/`) ships the CompozyOS driver of the devkit flow as a pack: twenty-one
-agents, three loops, the `bin/devkit-kit` resolver, a workspace `config.toml`, and the
+agents, four loops, the `bin/devkit-kit` resolver, a workspace `config.toml`, and the
 kit installer (`kit/scripts/install-kit.mjs`) that `/devkit setup` runs to install them into a project
 as `.compozy/`. CompozyOS runs the loops and
 holds the owner's questions; the devkit itself (OpenSpec change files, the hooks that keep product
@@ -13,13 +13,14 @@ The design is [ADR 0024](adr/0024-compozy-runs-the-short-loop.md), which amends
 [ADR 0009](adr/0009-compozy-loop-as-a-second-driver.md): the twelve-stage loop and its four role
 shells of the first kit are gone.
 
-## The three loops
+## The four loops
 
 | Loop | Does |
 |---|---|
-| `devkit-change` | carries one change from its request to archived. Every turn is one generation: `read` asks the devkit checker what is next (`change-loop.mjs next --view compozy`), `confirm` has the checker agree with what was read, and one step runs: a role, the review loop, a phase gate, a command, or a question to the owner. It ends when the checker says the change is archived. |
+| `devkit-change` | carries one change from its request to archived. Every turn is one generation: `read` asks the devkit checker what is next (`change-loop.mjs next --view compozy`), `confirm` has the checker agree with what was read, and one step runs: a role, the review loop, a phase gate, a command, or a question to the owner. It ends when the checker says the change is archived, or when the change boards the delivery train (`boarded`): that run ends without being done, the reply stays in its last gate, and the train carries the change on. |
 | `devkit-review` | the review round of the `review-change` skill as parallel sessions: the bench of reviewers, three verifiers for each finding that needs them, the writers of the verdict files and the consolidated `review.md`, all through `review-round.mjs`. `devkit-change` starts it. |
 | `devkit-roadmap` | starts the changes of `openspec/roadmap.md` in roadmap order while there are free places and the machine is not loaded, and ends when every line is finished or nothing can start. It merges nothing. |
+| `devkit-train` | carries the changes that boarded the delivery train ([ADR 0022](adr/0022-reviewed-changes-leave-on-a-delivery-train.md)) through their steps. Every turn `read` asks the train checker through `compozy-driver.mjs train-view`, `confirm` has it agree, and one step runs: the departure of the next boarded change (`train-step`, a command with no agent), a wait on GitHub, or a question to the owner. It ends when nothing is left to carry. `/devkit train` starts it. |
 
 Nothing in a loop knows a stage, a role or a rule: the checker's view names the step, and every gate
 (the plan's readiness, the tests of each phase, the review, the delivery, the archive) is decided by
@@ -38,6 +39,20 @@ devkit hooks therefore judge the work exactly as they do in Claude Code. The age
 from the Claude agent files by `plugins/compozy/kit/scripts/gen-agents.mjs`, and CI
 fails when one is out of date, so a change goes into the Claude agent, never into the copy. A
 description is shortened to the 280 characters CompozyOS accepts; the body is the source's.
+
+The seat passes the model of the stage. The view carries a `model` field (`opus`, `sonnet` or `haiku`,
+empty when the step has no stage subagent), `devkit-change`'s `run_role` writes it as a line `Model: <name>`
+after the brief, and the seat sets the Agent call's `model` to that name; no agent file has a `model:`
+key ([ADR 0023](adr/0023-the-model-is-chosen-by-stage.md)). The seat also records the outcome of an
+`agent` stage with `change-loop record-outcome`: a failure on a Haiku or Sonnet stage hands the same stage
+again one model up, a second failure in a row, or one on Opus, blocks the step with the `role-failed` reply
+(the same retry the Claude driver makes).
+
+The grill has a triage node. When the grill view lists the helper `requirements-triage`, a question the
+grill returns goes first to the `requirements-triage` agent (`run_triage`): a question it answers from
+what is written is recorded with its source (`record-answer --source`), and one it passes on, or one
+whose triage failed, is asked to the owner. A node whose shape has no `outcome` field, the triage, takes
+the agent's report in the shape it names.
 
 The default agent of the workspace is `change-coordinator`, the hands of the loops: it opens a change,
 runs one turn of the requirements grill, carries out the delivery and retro steps of the
@@ -65,7 +80,8 @@ Accepting the plan's decision records is not a question: the loop runs the check
 On a project whose `openspec/config.yaml` says `driver: compozy` in its `devkit:` block,
 `/devkit change <request>` in Claude Code starts `devkit-change` for the change and replies with
 where to follow it; `/devkit roadmap <n>` starts `devkit-roadmap` for `n` places, and `/devkit
-roadmap stop` stops it. The session runs no loop and asks nothing of the change. Nothing starts a loop
+roadmap stop` stops it; `/devkit train` starts `devkit-train` (it says so when nothing has boarded, and
+starts no second run while one is live). The session runs no loop and asks nothing of the change. Nothing starts a loop
 on its own, and a loop never needs Claude Code to stay open. Without CompozyOS installed or its daemon
 running, or without the workspace or the kit, the call says which of them is missing and starts
 nothing.
@@ -84,7 +100,7 @@ See [the pack's README](../plugins/compozy/README.md) for the contract.
 
 1. **Install the pack and type `/devkit setup`.** On the owner's yes to the kit, or with the driver
    `compozy`, it runs the kit installer, which writes `.compozy/` into the project: `config.toml`,
-   `README.md`, the twenty-one agents (`agents/<role>/AGENT.md`), the three loops
+   `README.md`, the twenty-one agents (`agents/<role>/AGENT.md`), the four loops
    (`loops/<name>/loop.yaml`) and the resolver `bin/devkit-kit`; the `design:` block of
    `openspec/config.yaml` is set by hand, only when the project has screens. It never starts a run or writes
    product code. A loop file in the workspace's `.compozy/loops/` is listed and run by name; there is
@@ -105,7 +121,7 @@ A project on the first kit (four role shells and the `openspec-change` loop) typ
 again, which runs the kit installer again. Each file of the old kit that is still equal to its recorded digest is removed (`remove`); one
 the project edited is kept and named (`kept`), and is removed only when it is named in `--accept`. The
 inputs the old templates recorded and the new ones no longer have are dropped from the manifest
-(`dropped`). The twenty-one agents and the three loops are created. Runs of the old loop under way finish
+(`dropped`). The twenty-one agents and the four loops are created. Runs of the old loop under way finish
 on the loop definition CompozyOS already holds. A workspace whose default agent was `tech-lead` needs
 another one: `compozy workspace edit <name> --default-agent change-coordinator`.
 
@@ -130,20 +146,6 @@ at a red gate and stops its review at two rounds); the dated Note of
 [ADR 0032](adr/0032-the-loop-declares-the-decisions-outside-the-stage-gates.md) records this limit. It does
 carry the plan digest in the approval: its `record-approval` writes the `- Plan:` line, so a plan revised after
 the start goes back to its gates there too.
-
-### Not carried yet
-
-What the Claude driver gained after the kit's loops were written, and the CompozyOS driver does not
-run yet. Each line is a later change (`compozy-driver-gaps` in `openspec/roadmap.md`):
-
-- The delivery train: the steps `on-train` and `wait-train`, the `boarded` end and the `train` verb
-  ([ADR 0022](adr/0022-reviewed-changes-leave-on-a-delivery-train.md)). The view turns the first two
-  into the `github` kind and `boarded` into an owner question; no loop departs a train.
-- The model chosen by stage and the retry one model up
-  ([ADR 0023](adr/0023-the-model-is-chosen-by-stage.md)): the CompozyOS agents choose their own
-  models, and the view has no `model` field.
-- The `requirements-triage` seat is installed with the other agents, but no loop dispatches it, so
-  every grill question goes to the owner.
 
 ## Checker portability
 

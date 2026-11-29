@@ -78,6 +78,16 @@
       "plugins/compozy/kit/scripts/install-kit.test.mjs",
       "plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs"
     ],
+    ".compozy/loops/devkit-change/loop.yaml": [
+      "plugins/compozy/kit/scripts/adoption.test.mjs",
+      "plugins/compozy/kit/scripts/install-kit.test.mjs",
+      "plugins/compozy/kit/scripts/loop-templates.test.mjs"
+    ],
+    ".compozy/loops/devkit-train/loop.yaml": [
+      "plugins/compozy/kit/scripts/adoption.test.mjs",
+      "plugins/compozy/kit/scripts/install-kit.test.mjs",
+      "plugins/compozy/kit/scripts/loop-templates.test.mjs"
+    ],
     ".github/workflows/ci.yml": [
       "plugins/openspec/hooks/test-tmp.test.mjs"
     ],
@@ -170,6 +180,9 @@
       "plugins/openspec/hooks/change-loop-post-merge.test.mjs",
       "plugins/openspec/hooks/change-loop-remote-state.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs"
+    ],
+    "plugins/compozy/README.md": [
+      "plugins/compozy/kit/scripts/install-kit.test.mjs"
     ],
     "plugins/compozy/kit/scripts/gen-agents.mjs": [
       "plugins/compozy/kit/scripts/gen-agents.test.mjs",
