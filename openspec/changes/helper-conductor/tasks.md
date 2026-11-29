@@ -685,7 +685,7 @@ the same commit edit this file's header (its base line) and any task the merge s
   the next one takes. The failure path names what sees it (the next `test-run`'s read drops the dead
   pid) and the file left (the ledger with the dead entry). `proof/run-5.md`, with the ledger at each
   step and `uptime` beside each run. Check: the file shows each observation (AC-22).
-- [ ] 6.6 The checks: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
+- [x] 6.6 The checks: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, and the AC-10 greps of 5.5. Check: each
   exits 0 or prints nothing.
 - [ ] 6.7 Conductor: the whole suite after the last merge of the base, alone on the machine:
