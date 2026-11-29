@@ -238,7 +238,7 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   <worktree>/plugins/openspec` with `/devkit roadmap alpha`, then with `/devkit status`; save both replies,
   the `devkit-roadmap: alpha 1` line found in the session's transcript and `ls` of the run folder to
   `openspec/changes/multi-roadmaps/proof/live-session.txt` (AC-5, AC-7). Done when the file holds them.
-- [ ] 8.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate multi-roadmaps --strict`
+- [x] 8.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate multi-roadmaps --strict`
   exit 0; every AC.
 
 ## Workflow follow-up
