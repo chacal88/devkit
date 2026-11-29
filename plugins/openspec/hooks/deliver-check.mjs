@@ -9,14 +9,13 @@ import { tmpdir } from 'node:os';
 import { join, basename, dirname, resolve, sep, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { execFileSync, spawnSync } from 'node:child_process';
 import { mergeSetup, readRepoSettings, requiredChecks, makeGh, ghError, ghVersion, GH_MIN_VERSION, GH_TIMEOUT_MS, DEVKIT_REVIEWS_CHECK } from './merge-setup.mjs';
 
 // The shared gh runner (merge-setup.mjs), kept importable from here.
 export { makeGh };
 // The `Commit:` line reader moved to guard.mjs, which the slice contract reads it from; still importable from here.
 export { parseCommitLine };
-import { conductedOf, archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, REQUIRED_REVIEWERS, listRoadmaps, isRoadmapFile } from './guard.mjs';
+import { conductedOf, archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, REQUIRED_REVIEWERS, listRoadmaps, isRoadmapFile, execGit, spawnGit } from './guard.mjs';
 
 // ---------------------------------------------------------------- ship config
 
@@ -229,7 +228,7 @@ export function changeRoot(dir) {
 // ---------------------------------------------------------------- git facts and staleness
 
 function git(root, args) {
-  return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  return execGit(['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 function gitOk(root, args) {
@@ -1439,7 +1438,7 @@ export function supportState(root, id, testBranch) {
 
 // Git's automatic merge of two commits as a tree (conflict markers included), or null when it cannot be computed.
 function autoMergeTree(root, a, b) {
-  const r = spawnSync('git', ['-C', root, 'merge-tree', '--write-tree', a, b], { encoding: 'utf8' });
+  const r = spawnGit(['-C', root, 'merge-tree', '--write-tree', a, b], { encoding: 'utf8' });
   const tree = (r.stdout ?? '').split('\n')[0].trim();
   return (r.status === 0 || r.status === 1) && /^[0-9a-f]{40,64}$/.test(tree) ? tree : null;
 }
@@ -1767,7 +1766,7 @@ function changedInTree(root) {
 // A file as it is at `rev`, or null when git cannot show it (absent there, or unreadable).
 function textAt(root, rev, path) {
   try {
-    return execFileSync('git', ['-C', root, 'show', `${rev}:${path}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
+    return execGit(['-C', root, 'show', `${rev}:${path}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
   } catch {
     return null;
   }
@@ -2207,7 +2206,7 @@ export function releaseNoteHash(dir) {
 // A reader of the files of a repository at a revision, the one `computeRelease` and the state read through (pure over it):
 // `file(rev, path)` is the text or null, `dir(rev, path)` the names in a folder ([] when there is none).
 export function repoReader(root) {
-  const run = (args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
+  const run = (args) => spawnGit(['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
   return {
     file(rev, path) { const r = run(['show', `${rev}:${path}`]); return r.status === 0 ? r.stdout : null; },
     dir(rev, path) {
@@ -2512,7 +2511,7 @@ function linesOf(read, packPaths, file) {
 
 // Whether `ADR [<slug>]` remains in a file that holds citations (CITATION_PATHSPEC) at `rev`.
 function citedAt(root, rev, slug) {
-  const r = spawnSync('git', ['-C', root, 'grep', '-I', '-q', '-F', '-e', `ADR [${slug}]`, rev, '--', ...CITATION_PATHSPEC], { stdio: 'ignore' });
+  const r = spawnGit(['-C', root, 'grep', '-I', '-q', '-F', '-e', `ADR [${slug}]`, rev, '--', ...CITATION_PATHSPEC], { stdio: 'ignore' });
   return r.status === 0;
 }
 
@@ -2535,7 +2534,7 @@ function adrValue(root, reader, head, adr) {
 // releaseStateAt masks it; `adrs` are the { from, to, commit } renames and `citations` the { path, commit } rewrites, each with the commit that
 // wrote it (the give-back reads that commit's text).
 export function stepRecord(root, { head, tip, id }) {
-  const log = spawnSync('git', ['-C', root, 'log', '--first-parent', '--format=%H%x00%B%x1e', `${tip}..${head}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
+  const log = spawnGit(['-C', root, 'log', '--first-parent', '--format=%H%x00%B%x1e', `${tip}..${head}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
   if (log.status !== 0) return null;
   const recorded = [];
   for (const entry of log.stdout.split('\x1e')) {
@@ -2582,7 +2581,7 @@ export function stepRecord(root, { head, tip, id }) {
 // changelog title and body (the step writes them into CHANGELOG.md) for a slug `x` that is not `own`: { cited, unlanded }; a citation is
 // unlanded when no `<dir>/<NNNN>-<x>.md` is on `tip`.
 function citationsOf(root, reader, { mergeBase, head, tip, own, noteText = '' }) {
-  const changed = spawnSync('git', ['-C', root, 'diff', '--name-only', '-z', '--no-renames', mergeBase, head], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout.split('\0').filter((p) => p && holdsCitations(p));
+  const changed = spawnGit(['-C', root, 'diff', '--name-only', '-z', '--no-renames', mergeBase, head], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout.split('\0').filter((p) => p && holdsCitations(p));
   const cited = [];
   const texts = [...changed.map((path) => reader.file(head, path) ?? '').filter((text) => !text.includes('\0')), noteText];
   for (const text of texts) for (const m of text.matchAll(/ADR \[([A-Za-z0-9][A-Za-z0-9._-]*)\]/g)) if (!own.has(m[1]) && !cited.includes(m[1])) cited.push(m[1]);
@@ -2901,7 +2900,7 @@ export function planDigest(dir) {
 // The same digest over the plan files as committed at `rev` (readiness-after-plan-fix); null when `rev` names no commit.
 export function planDigestAt(root, dir, rev) {
   const rel = relative(root, dir).split(sep).join('/');
-  const git = (...args) => execFileSync('git', ['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  const git = (...args) => execGit(['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
   try {
     git('rev-parse', '--verify', '-q', `${rev}^{commit}`);
     const specs = git('ls-tree', '-r', '--name-only', rev, '--', `${rel}/specs/`).toString('utf8').split('\n')
@@ -2916,7 +2915,7 @@ export function planDigestAt(root, dir, rev) {
 export function planRevisedSince(root, dir, file) {
   try {
     const rel = relative(root, dir).split(sep).join('/');
-    const git = (...args) => execFileSync('git', ['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+    const git = (...args) => execGit(['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
     if (!git('cat-file', 'blob', `HEAD:${rel}/${file}`).equals(readFileSync(join(dir, file)))) return false;
     const base = git('log', '--topo-order', '-1', '--format=%H', '--', `${rel}/${file}`).toString('utf8').trim();
     if (base === '') return false;

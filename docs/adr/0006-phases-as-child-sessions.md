@@ -3,7 +3,7 @@
 - Status: accepted
 - Amended by ADR 0007 (0007-one-change-on-request.md) (superseded by ADR 0010)
 - Amended by ADR 0021 (0021-a-roadmap-run-opens-every-change-at-its-start.md)
-- Amended by ADR 0041 (0041-helper-conductor.md)
+- Amended by ADR 0044 (0044-helper-conductor.md)
 - Date: 2026-11-10
 - Change: conduct-sessions
 

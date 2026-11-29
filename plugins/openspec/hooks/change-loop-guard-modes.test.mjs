@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawnSync } from 'node:child_process';
 import {
   gitRepo, put, commitAll, git, sandbox, readCounter, SET_LOOP as SET, cleanEnvLoop as cleanEnv, FLOWS, endOf, rowOf, run, PLAN_FILES, head,
   planChange, SESSION, typedLine, toolResultLine, runLine, assistantLine, transcriptOf, stopInput,
@@ -19,6 +18,9 @@ import {
   read, build, next, parsed, check, deliveredChange, GUARD, runTranscript, hook, subInput, PLAN_UP_TO_TASKS, editInput, bashInput, liteChange,
   approvedChange, agentInput, readRepo, IDENT, nextEndLine, endLine, NOTED_KEY, NOTE_OK, notedPlan, noteHash,
 } from './change-loop-fixtures.mjs';
+import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // The same git identity the whole file had when it was one file (see IDENT in change-loop-fixtures.mjs).
 for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
@@ -159,7 +161,7 @@ test('change-loop lock stop: T7 an unreadable transcript or a checker error lets
   assert.equal(hook('stop', stopInput(root, join(sandbox(), 'gone.jsonl')), { TMPDIR: tmp }).code, 0);
   assert.equal(hook('stop', stopInput(root, runTranscript('nope')), { TMPDIR: tmp }).code, 0, 'a change the checker does not know');
   assert.equal(hook('stop', stopInput(root, runTranscript()), { TMPDIR: tmp, PATH: '/nonexistent' }).code, 0, 'no openspec CLI');
-  const r = spawnSync(process.execPath, [GUARD, 'stop'], { input: 'not json', encoding: 'utf8', env: { ...process.env, ...SET, TMPDIR: tmp } });
+  const r = spawnNodeSync(process.execPath, [GUARD, 'stop'], { input: 'not json', encoding: 'utf8', env: { ...process.env, ...SET, TMPDIR: tmp } });
   assert.equal(r.status, 0);
   assert.equal(existsSync(join(tmp, 'devkit-stop')), false, 'nothing was refused, nothing recorded');
 });

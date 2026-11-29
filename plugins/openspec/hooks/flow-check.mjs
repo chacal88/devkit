@@ -6,8 +6,8 @@ import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'n
 import { dirname, join, relative, delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { findRoot, DEVKIT_SCHEMAS, openspecCli, openspecRefusal, STAGE_HEADER, parseStageHeader, FlowUsageError, readFlow, readFlowFile, FLOW_LANGS, changeFlow, changeSchemaAt, parseDevkitBlock, plainValue, changeDevkitBlock, budgetValue, spendOf, spendSources, spendLines } from './guard.mjs';
+import { spawnSync } from 'node:child_process';
+import { findRoot, DEVKIT_SCHEMAS, openspecCli, openspecRefusal, STAGE_HEADER, parseStageHeader, FlowUsageError, readFlow, readFlowFile, FLOW_LANGS, changeFlow, changeSchemaAt, parseDevkitBlock, plainValue, changeDevkitBlock, budgetValue, spendOf, spendSources, spendLines, execGit } from './guard.mjs';
 import { gitFacts, staleness, ownFiles, stalenessBase, fencedLines, readReviews, locateChange, schemaOf, deliveryConfig, ShipConfigError, deliveryOf, findTestPr, checksItem, waitingFor, currentBranch, defaultBranches, archiveHeads, trainFacts, isDevkitScript, releaseEditOf, namesReleaseTag, RELEASE_NOTE, authorizedRounds, approvalState, planRevision, planRevisedSince, headInBase } from './deliver-check.mjs';
 import { makeGh } from './merge-setup.mjs';
 
@@ -156,7 +156,7 @@ export function isPreviousScript(files, flow) {
 // outside .claude/ (design D-6, no progress). Twelve hex characters.
 export function fingerprint(root, head) {
   const git = (args) => {
-    try { return execFileSync('git', ['-C', root, ...args], { maxBuffer: MAX_BUFFER, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return Buffer.alloc(0); }
+    try { return execGit(['-C', root, ...args], { maxBuffer: MAX_BUFFER, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return Buffer.alloc(0); }
   };
   const h = createHash('sha256');
   h.update(`${head ?? ''}\0`);
@@ -176,7 +176,7 @@ export function fingerprint(root, head) {
 // a malformed one `{ malformed: true }`); a commit where the file is absent is skipped. Any failure (git missing, not
 // a repository, no commit yet, an output that cannot be walked) is `[]`, never a throw.
 export function stageHistory(root, rel, env = process.env) {
-  const git = (args, input) => execFileSync('git', ['-C', root, ...args], { env, input, maxBuffer: MAX_BUFFER, stdio: ['pipe', 'pipe', 'ignore'] });
+  const git = (args, input) => execGit(['-C', root, ...args], { env, input, maxBuffer: MAX_BUFFER, stdio: ['pipe', 'pipe', 'ignore'] });
   let out;
   try {
     const shas = git(['log', '--topo-order', '--format=%H', '--', rel]).toString('utf8').split('\n').filter(Boolean);

@@ -9,9 +9,9 @@
 import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { homedir } from 'node:os';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { execGit } from '../../../hooks/guard.mjs';
 
 export const PACKS = ['devkit-core', 'devkit-openspec', 'devkit-design', 'devkit-stack', 'devkit-ai-engineering', 'devkit-panel', 'devkit-compozy'];
 export const DEFAULT_PACKS = ['devkit-core', 'devkit-openspec'];
@@ -42,7 +42,7 @@ export function parseArgs(argv) {
 function resolveRoot(arg) {
   if (arg) return resolve(arg);
   try {
-    return execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return execGit(['rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
     throw new RefusedError('not in a git repository: pass the project path');
   }

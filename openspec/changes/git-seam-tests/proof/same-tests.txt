@@ -1,0 +1,20 @@
+git-seam-tests task 4.7: the same tests on the base and on the head, on real git and on the fake (AC-9, D-12)
+
+Runs (one whole-suite lock, one at a time, 2026-11-29, TMPDIR=/var/tmp/devkit-suite, --reporter=tap):
+  base copy e1a8a7b7 (detached worktree): node scripts/test-suite.mjs --reporter=tap
+    suite: 72 files, 4396 tests, 4393 pass, 0 fail, 752.6s, concurrency 10
+  head ba238e5b, DEVKIT_SUITE_GIT=real: node scripts/test-suite.mjs --reporter=tap
+    suite: 74 files, 4479 tests, 4479 pass, 0 fail, 759.4s, concurrency 10
+  head ba238e5b, the fake (switch unset): node scripts/test-suite.mjs --reporter=tap
+    suite: 74 files, 4479 tests, 4479 pass, 0 fail, 360.5s, concurrency 10
+
+Method: every `ok` and `not ok` line of each TAP output, with its subtest depth (indentation / 4) and its
+name, numbers and SKIP/TODO directives removed, sorted, compared as multisets (diff of sorted lists). The
+head's two lists drop the names that open with `git-seam-tests ` (this change's own tests: the seam's,
+the fake's and the runner's new tests); all 83 head-only names are such names.
+
+Counts: base 4396 names, head real 4479, head fake 4479; `not ok` lines: base 0, head real 0, head fake 0.
+Base only (names the head lacks): 0
+
+diff base vs head real (git-seam-tests names removed): empty
+diff head real vs head fake (git-seam-tests names removed): empty

@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, symlinkSync, mkdirSync, writeFileSync, readFileSync, existsSync, renameSync, readdirSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as GUARD from './guard.mjs';
 import { typedLine, toolResultLine, transcriptOf, gitRepo } from './test-fixtures.mjs';
@@ -22,6 +21,9 @@ import { pm, retroMd, retroPath, ARCHIVED_DIR } from './test-fixtures.mjs';
 import * as DC from './deliver-check.mjs';
 import * as CC from './conduct-check.mjs';
 import { project, addChange, departIn, ciIn } from './delivery-train-fixtures.mjs';
+import { fakeGitFile, realGit, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROUND_ONE = (...lines) => `# Roadmap\n\n## Round 1: flags\n${lines.map((l) => `- ${l}`).join('\n')}\n`;
@@ -103,7 +105,7 @@ test('D-2 parseRoadmap of a bare after token is as before (guard of today, stays
 // Layer: guard.mjs#roadmapReport (the session-start line). Suite: roadmap-named.
 test('D-2 the session-start line waits on the bare id of a qualified after token', () => {
   const root = projectWithRoadmaps({}, { roadmap: ROUND_ONE('[ ] x', '[ ] y (after: alpha/x)') });
-  const r = spawnSync('node', [join(here, 'guard.mjs'), 'session'], { input: JSON.stringify({ cwd: root }), encoding: 'utf8', env: process.env });
+  const r = spawnNodeSync('node', [join(here, 'guard.mjs'), 'session'], { input: JSON.stringify({ cwd: root }), encoding: 'utf8', env: process.env });
   assert.match(r.stdout, /- y: waiting on alpha\/x\n/);
   assert.match(r.stdout, /- x: not started\n/);
 });
@@ -1285,7 +1287,8 @@ test('round-29 AC-4 an alpha change that began under the previous script stays u
   assert.ok(!rowsOf(out).some((r) => /^a1 .*· roadmap alpha$/.test(r)), out);
 });
 
-test('round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints', () => {
+test('round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints', (t) => {
+  realGit(t); // R-unreadable: the file is mode 000; the fake's working-tree reads open it (EACCES), real git answers from its stat cache
   const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1') }, { roadmap: ROUND_ONE('[ ] d1') });
   addOpen(root, 'a1');
   addOpen(root, 'd1');
@@ -1408,17 +1411,20 @@ const trainWith = (files) => {
   commitAll(wt, 'chore(train): a roadmap resolution');
   return ciIn(wt, { head: 'train/1' });
 };
-test('AC-12 the train check passes a join resolution in openspec/roadmaps/alpha.md', () => {
+test('AC-12 the train check passes a join resolution in openspec/roadmaps/alpha.md', (t) => {
+  realGit(t); // R-train: a real departure of a train, and R-external: `project()` builds the fake `gh`
   const r = trainWith({ 'openspec/roadmaps/alpha.md': '## Round 1\n- [x] alpha\n' });
   assert.doesNotMatch(r.out, /changes [^\n]*openspec\/roadmaps\/alpha\.md/, r.out);
   assert.equal(r.code, 0, r.out + r.err);
 });
-test('AC-12 the train check fails a join resolution in openspec/roadmaps/Beta.md and names the file (guard of today, passes on the base)', () => {
+test('AC-12 the train check fails a join resolution in openspec/roadmaps/Beta.md and names the file (guard of today, passes on the base)', (t) => {
+  realGit(t); // R-train: a real departure of a train, and R-external: `project()` builds the fake `gh`
   const r = trainWith({ 'openspec/roadmaps/Beta.md': '## Round 1\n- [x] alpha\n' });
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /changes [^\n]*openspec\/roadmaps\/Beta\.md/);
 });
-test('AC-12 the train check still fails a join resolution in a product path (guard of today, passes on the base)', () => {
+test('AC-12 the train check still fails a join resolution in a product path (guard of today, passes on the base)', (t) => {
+  realGit(t); // R-train: a real departure of a train, and R-external: `project()` builds the fake `gh`
   const r = trainWith({ 'plugins/x/hooks/a.mjs': 'export {};\n' });
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /changes [^\n]*plugins\/x\/hooks\/a\.mjs/);

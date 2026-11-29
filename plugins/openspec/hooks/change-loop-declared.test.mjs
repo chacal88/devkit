@@ -23,6 +23,9 @@ import { inFlight } from './roadmap-loop-fixtures.mjs';
 import * as CL from './change-loop.mjs';
 import * as DC from './deliver-check.mjs';
 import * as GUARD from './guard.mjs';
+import { fakeGitFile, realGit, fakeGitEnv, afterChild } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const LANGS = ['en', 'pt-BR'];
 const reply = (argv, lang = 'en') => CL.main(['reply', ...argv, '--lang', lang], { cwd: tmpFolder('devkit-declared-reply-'), env: cleanEnv });
@@ -422,7 +425,8 @@ test('coordinator-loop-fixes AC-7 T143 declare review-round --stdin words record
 test('coordinator-loop-fixes AC-7 T144 a spawned declare review-round --stdin words reads the words from a quoted heredoc', () => {
   const { t, wt, env } = deadlocked();
   const script = `node '${join(REPO_ROOT, 'plugins', 'openspec', 'hooks', 'change-loop.mjs')}' declare feat review-round --stdin words --lang en <<'DEVKIT_ARGS'\n${SHELL_WORDS}\nDEVKIT_ARGS\n`;
-  const r = spawnSync('bash', ['-c', script], { cwd: t.main, encoding: 'utf8', env });
+  const r = spawnSync('bash', ['-c', script], { cwd: t.main, encoding: 'utf8', env: fakeGitEnv(env) });
+  afterChild();
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.equal(linesOf({ stdout: r.stdout })[0], 'devkit-run: feat');
   assert.equal(stepsOf(wt)[0].words, SHELL_WORDS);
@@ -527,7 +531,8 @@ function resolutionDeadlock() {
   return s;
 }
 
-test('coordinator-loop-fixes AC-7 T96 declare review-round answers the deadlock in front of the owner: the resolution\'s, or the code review\'s', () => {
+test('coordinator-loop-fixes AC-7 T96 declare review-round answers the deadlock in front of the owner: the resolution\'s, or the code review\'s', (t) => {
+  realGit(t);
   const s = resolutionDeadlock();
   const stuck = parsed(loopNext(s.wt, [], s.env)).action;
   assert.deepEqual([stuck.kind, stuck.end?.why, stuck.detail], ['end', 'waiting-review-dispute', { resolution: true }], JSON.stringify(stuck));
@@ -550,7 +555,8 @@ test('coordinator-loop-fixes AC-7 T96 declare review-round answers the deadlock 
   assert.deepEqual(stepsOf(code.wt).map((x) => [x.scope, x.round]), [['review', 3]]);
 });
 
-test('coordinator-loop-fixes AC-7 T97 collectState on a two-prs change: the resolution\'s limit counts only its own authorized rounds', () => {
+test('coordinator-loop-fixes AC-7 T97 collectState on a two-prs change: the resolution\'s limit counts only its own authorized rounds', (t) => {
+  realGit(t);
   const s = scenario();
   s.openBoth();
   const write = (scope) => writeFileSync(recordOf(s.wt), JSON.stringify({ version: 1, steps: [{ key: 'review-round', scope, round: 3, words: WORDS, at: '2026-11-24T10:00:00.000Z' }] }));

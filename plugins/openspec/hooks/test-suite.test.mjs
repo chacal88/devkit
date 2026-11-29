@@ -1180,7 +1180,8 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
 });
 
 // fast-suite D-8: the tests each hub keeps, the rows of openspec/changes/fast-suite/proof/hub-classes.txt marked `kept` for the hub (the
-// same lists the map's two keys hold). A file that fast-suite D-6 split is written as its part stems, not through SPLIT_PARTS.
+// same lists the map's two keys hold), and git-seam, which git-seam-tests D-13 links from every production script its scan reads. A file that
+// fast-suite D-6 split is written as its part stems, not through SPLIT_PARTS.
 const KEPT_HUB_READERS = {
   'plugins/openspec/hooks/change-loop.mjs': [
     'gen-agents', 'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
@@ -1189,7 +1190,7 @@ const KEPT_HUB_READERS = {
     'delivery-train-after', 'delivery-train-archives', 'delivery-train-boarding', 'delivery-train-depart', 'delivery-train-next', 'guard',
     'jira-task', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start', 'release-tags',
     'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry',
-    'stage-models-roadmap', 'stage-models-spend', 'stage-models-table', 'status-line', 'version-pin', 'changes-under-way', 'setup-block',
+    'stage-models-roadmap', 'stage-models-spend', 'stage-models-table', 'status-line', 'version-pin', 'changes-under-way', 'setup-block', 'git-seam',
     'roadmap-named',
   ],
   'plugins/openspec/hooks/deliver-check.mjs': [
@@ -1202,7 +1203,7 @@ const KEPT_HUB_READERS = {
     'delivery-train-depart', 'delivery-train-next', 'flow-check', 'guard', 'merge-setup', 'project-loop-documents', 'project-loop-next',
     'project-loop-rounds', 'project-loop-start', 'release-merge', 'release-note', 'release-tags', 'roadmap-loop-followups',
     'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry', 'stage-models-roadmap',
-    'stage-models-spend', 'stage-models-table', 'status-line', 'test-suite', 'version-pin', 'changes-under-way', 'setup-block',
+    'stage-models-spend', 'stage-models-table', 'status-line', 'test-suite', 'version-pin', 'changes-under-way', 'setup-block', 'git-seam',
     'roadmap-named',
   ],
 };
@@ -1654,7 +1655,7 @@ test('selective-tests-by-map-2 AC-5 T-30 the config names the selective command 
   assert.ok(gates.includes('`node scripts/test-suite.mjs --own-files`'), 'the Gates line does not name the selective command');
   assert.ok(gates.includes('`python3 scripts/check.py`'), 'the Gates line does not name the check part');
   assert.ok(gates.includes('--test-name-pattern="^<name>"'), 'the Gates line lost the sentence on --test-name-pattern');
-  assert.ok(config.includes('    train: "node scripts/test-suite.mjs && python3 scripts/check.py"'), 'devkit.delivery.train is not the whole command');
+  assert.ok(config.includes('    train: "DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs && python3 scripts/check.py"'), 'devkit.delivery.train is not the whole command on real git');
   const history = line('  Test history: ');
   assert.ok(history.includes("CI's push run checks out at depth 1"), 'the Test history line does not say the depth is the push run');
 });
@@ -2002,7 +2003,7 @@ test('fast-suite AC-8 the repository\'s map lists the scanners, the live files\'
   assert.equal(found.error, undefined, found.error);
   const { map } = found;
   const listed = suiteFiles(REPO_ROOT);
-  assert.deepEqual(map.scanners, [`${HOOKS}/guard${TEST_EXT}`, `${HOOKS}/test-suite${TEST_EXT}`, `${HOOKS}/test-tmp${TEST_EXT}`]);
+  assert.deepEqual(map.scanners, [`${HOOKS}/git-seam${TEST_EXT}`, `${HOOKS}/guard${TEST_EXT}`, `${HOOKS}/test-suite${TEST_EXT}`, `${HOOKS}/test-tmp${TEST_EXT}`]);
   for (const name of ['change-loop-remote-state', 'guard']) {
     assert.ok((map.files['openspec/roadmap.md'] ?? []).includes(suiteStem(listed, name)), `openspec/roadmap.md lists ${name}`);
   }
@@ -2153,9 +2154,9 @@ const DIRECT_ENTRIES = {
     'delivery-models-rows', 'delivery-models-support', 'release-note', 'release-tags',
   ],
   'flow-check.mjs': ['flow-check'],
-  'guard.mjs': ['guard', 'stage-models-spend'],
+  'guard.mjs': ['git-seam', 'guard', 'stage-models-spend'],
   'jira-task.mjs': ['jira-task'],
-  'machine-probe.mjs': ['roadmap-loop-upfront-check'],
+  'machine-probe.mjs': ['git-seam', 'roadmap-loop-upfront-check'],
   'merge-setup.mjs': ['merge-setup'],
   'project-loop.mjs': ['project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start'],
   'release-merge.mjs': ['release-merge'],

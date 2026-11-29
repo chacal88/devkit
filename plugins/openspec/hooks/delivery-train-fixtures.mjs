@@ -3,7 +3,9 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, utimesSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { spawnSync, execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
+import { spawnNodeSync } from '../../../scripts/git-fake.mjs';
+import { execGit, spawnGit } from './guard.mjs';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import { put, commitAll, roundRepo, simGitHub, head as stageHead } from './test-fixtures.mjs';
@@ -20,7 +22,7 @@ export const GIT_ENV = {
   GIT_COMMITTER_NAME: 'devkit test', GIT_COMMITTER_EMAIL: 'test@devkit.invalid',
   GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', GIT_EDITOR: 'true',
 };
-export const git = (root, ...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', env: GIT_ENV, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+export const git = (root, ...args) => execGit(['-C', root, ...args], { encoding: 'utf8', env: GIT_ENV, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 export const SUITE = 'node scripts/test-suite.mjs && python3 scripts/check.py';
 export const block = (delivery, extra = '') => `devkit:\n  delivery:\n${delivery}${extra}`;
@@ -77,7 +79,7 @@ export function recordText({ n = 4, base = 'main', baseSha = H('a'), suite = SUI
 export function commitAt(wt, message, at = null) {
   if (!at) return commitAll(wt, message);
   git(wt, 'add', '-A');
-  execFileSync('git', ['-C', wt, 'commit', '-q', '--allow-empty', '-m', message], { encoding: 'utf8', env: { ...GIT_ENV, GIT_COMMITTER_DATE: at, GIT_AUTHOR_DATE: at }, stdio: ['ignore', 'pipe', 'pipe'] });
+  execGit(['-C', wt, 'commit', '-q', '--allow-empty', '-m', message], { encoding: 'utf8', env: { ...GIT_ENV, GIT_COMMITTER_DATE: at, GIT_AUTHOR_DATE: at }, stdio: ['ignore', 'pipe', 'pipe'] });
   return git(wt, 'rev-parse', 'HEAD');
 }
 
@@ -157,7 +159,14 @@ export const train = await import('./train-loop.mjs').catch(() => ({}));
 export const IDENT = Object.fromEntries(Object.entries(GIT_ENV).filter(([k]) => k.startsWith('GIT_')));
 // The env of a departure: the simulated GitHub on PATH, a git identity, and a TMPDIR of the project's own scratch folder.
 // Runs the command of a session action the way the session does, in the main checkout, against the simulated GitHub.
-export const perform = (p, action) => spawnSync(action.detail.command[0], action.detail.command.slice(1), { cwd: p.t.main, env: depEnv(p), encoding: 'utf8' });
+// A `git` command goes through the seam, a `node` one through the wrapper that carries the fake, any other as it did.
+export const perform = (p, action) => {
+  const [program, ...args] = action.detail.command;
+  const options = { cwd: p.t.main, env: depEnv(p), encoding: 'utf8' };
+  if (program === 'git') return spawnGit(args, options);
+  if (program === 'node' || program === process.execPath) return spawnNodeSync(program, args, options);
+  return spawnSync(program, args, options);
+};
 export const depEnv = (p) => ({ ...p.env, ...IDENT, TMPDIR: p.scratch });
 export const departIn = (p, opts = {}) => train.depart(p.t.main, { env: depEnv(p), tmp: p.scratch, lang: 'en', ...opts });
 export const nextIn = (p, opts = {}) => train.next(p.t.main, { env: depEnv(p), tmp: p.scratch, lang: 'en', ...opts });
@@ -219,7 +228,7 @@ export const reviewsCli = join(dirname(fileURLToPath(import.meta.url)), 'deliver
 // worktree the check makes must be gone when it returns, in the folder and in the repository's list.
 export function ciIn(cwd, { head, base = 'main', json = false, cli = reviewsCli, env = {} } = {}) {
   const tmp = tmpFolder('devkit-train-ci-tmp-');
-  const r = spawnSync(process.execPath, [cli, '--ci', ...(json ? ['--json'] : [])], { cwd, encoding: 'utf8', env: { ...GIT_ENV, TMPDIR: tmp, GITHUB_HEAD_REF: head, GITHUB_BASE_REF: base, ...env } });
+  const r = spawnNodeSync(process.execPath, [cli, '--ci', ...(json ? ['--json'] : [])], { cwd, encoding: 'utf8', env: { ...GIT_ENV, TMPDIR: tmp, GITHUB_HEAD_REF: head, GITHUB_BASE_REF: base, ...env } });
   assert.deepEqual(readdirSync(tmp), [], 'the check removes every scratch worktree it makes');
   assert.deepEqual(git(cwd, 'worktree', 'list', '--porcelain').split('\n').filter((l) => l.startsWith('worktree ') && l.includes(tmp)), [], 'no scratch worktree stays registered');
   return { code: r.status, out: r.stdout, err: r.stderr, json: () => JSON.parse(r.stdout) };

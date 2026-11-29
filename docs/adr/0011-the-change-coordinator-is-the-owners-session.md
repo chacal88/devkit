@@ -5,7 +5,7 @@
 - Amended by ADR 0014 (0014-each-roadmap-change-runs-in-a-session-of-its-own.md)
 - Amended by ADR 0016 (0016-stage-roles-write-their-own-files.md)
 - Amended by ADR 0021 (0021-a-roadmap-run-opens-every-change-at-its-start.md)
-- Amended by ADR 0041 (0041-helper-conductor.md)
+- Amended by ADR 0044 (0044-helper-conductor.md)
 - Date: 2026-11-20
 - Change: change-coordinator
 - Amends: ADR 0010 (0010-openspec-as-the-harness.md), one sentence of decision 8

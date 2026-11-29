@@ -1,0 +1,50 @@
+git-seam-tests task 4.7: the suite and gate times on the fake and on real git (AC-8, D-9, D-12), 2026-11-29
+
+Machine: 14 cores, shared. The absolute seconds were measured on a shared machine: other sessions and, for a
+while, another project ran on it, so the targets are judged as ratios of runs taken back to back under similar
+load, and `uptime` (1-, 5-, 15-minute load) is given before and after each run. All runs: TMPDIR=/var/tmp/devkit-suite,
+GITHUB_* and DEVKIT_* unset except as shown, one run at a time, under the whole-suite lock.
+D-9's converted share (and its floor of 405 s for the whole suite) was an estimate from the pre-4.6 sample;
+these measured figures replace it.
+
+## Batch a: the three whole runs, one lock (taken 16:42:22Z, released 17:42:09Z)
+base copy e1a8a7b7 (detached worktree), real git (the base has no fake):
+  node scripts/test-suite.mjs --reporter=tap   before 3.05 12.95 14.39   after 10.37 12.23 13.36
+  suite: 72 files, 4396 tests, 4393 pass, 0 fail, 752.6s, concurrency 10
+head ba238e5b, DEVKIT_SUITE_GIT=real:
+  node scripts/test-suite.mjs --reporter=tap   before 7.91 11.55 13.09   after 4.25 9.63 11.78
+  suite: 74 files, 4479 tests, 4479 pass, 0 fail, 759.4s, concurrency 10
+head ba238e5b, the fake (switch unset):
+  node scripts/test-suite.mjs --reporter=tap   before 4.25 9.63 11.78    after 7.32 9.27 10.93
+  suite: 74 files, 4479 tests, 4479 pass, 0 fail, 360.5s, concurrency 10
+The three ran back to back at a 1-minute load of 3 to 10; the foreign load began after them (about 17:30Z).
+
+Batch a's four gate runs are not used: its probe put the comment line in change-loop.mjs's module header,
+which `change-loop lock: the module header names the lock decisions ...` reads (1 fail in each run), and its
+last run overlapped the foreign load (982.3 s at load 53). Batch b was redone: batch a's exit trap removed the
+lock batch b had just taken, so batch b's first run overlapped another session's gate; its figures are
+discarded. Batch c was stopped while it waited. Batch d below is the one used.
+
+## Batch d: the gate pair, one lock (taken 17:52:19Z, held through the evidence gate)
+Probe: a detached worktree of the head ba238e5b with one comment line appended at the end of
+plugins/openspec/hooks/change-loop.mjs, committed (6fe042b2); GITHUB_BASE_REF=git-seam-probe-base, a scratch
+ref at the head, so the run's own files are only the probe commit (as fast-suite's gate-pair.txt).
+--own-files --direct, fake:   before 4.89 12.31 17.67  after 6.63 10.52 16.07
+  suite: 14 files, 977 tests, 977 pass, 0 fail, 158.0s, concurrency 10
+--own-files --direct, real:   before 6.63 10.52 16.07  after 5.00 9.04 14.12
+  suite: 14 files, 977 tests, 977 pass, 0 fail, 252.0s, concurrency 10
+--own-files, fake:            before 5.00 9.04 14.12   after 6.76 8.90 12.69
+  suite: 42 files, 2867 tests, 2867 pass, 0 fail, 287.2s, concurrency 10
+--own-files, real:            before 6.76 8.90 12.69   after 7.64 9.83 11.71
+  suite: 42 files, 2867 tests, 2867 pass, 0 fail, 466.9s, concurrency 10
+
+## Against D-9's targets (ratios of runs back to back under similar load)
+whole suite, fake / real on the head:       360.5 / 759.4 = 47.5%   target at most 86%   met
+full --own-files gate, fake / real:          287.2 / 466.9 = 61.5%   target at most 86%   met
+--own-files --direct gate, fake / real:      158.0 / 252.0 = 62.7%   target at most 86%   met
+whole suite, head real / base:               759.4 / 752.6 = 100.9%  target at most 105%  met
+Against fast-suite's figures (context, not the base): the fake's whole run 360.5 s against about 601 s, the full
+gate 287.2 s against about 829 s, the direct tier 158.0 s against about 343 s. The whole run on the fake is under
+D-9's estimated floor of 405 s: the floor took the pre-4.6 sample's share of git calls, and the measured
+fake answers more of them than the sample counted. The owner's 5 minutes for the whole suite stays out of reach
+(360.5 s), and fast-suite's 2 minutes for a gate as well (158.0 s for the direct tier).

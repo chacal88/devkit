@@ -3,7 +3,7 @@
 
 Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
 (`proposal.md`, `requirements.md` at attempt 8 with its field facts 1 to 13 and AC-14 to AC-22, `decisions.md`, `release.md`,
-the record `docs/adr/0041-helper-conductor.md` with its 13 decisions, cited `ADR 0041`, and the phase 1 proof:
+the record `docs/adr/0044-helper-conductor.md` with its 13 decisions, cited `ADR 0044`, and the phase 1 proof:
 `proof/p0-delete.md`, `proof/p1-hooks.md`, `proof/decision.md`, `proof/probe-2-prompt.md`). Base: `origin/main` at
 `6f03a57`, with `origin/multi-roadmaps` (its phases 1 to 6) merged into the branch at `89bb20fd`, and `origin/main` merged
 since, last at `e1a8a7b` (D-36). This is the revision
@@ -157,7 +157,7 @@ case by case:
 | The task keeps the creating session's permission mode | false: a task created on a turn the owner did not type runs in the default mode; the task is created on the owner's typed turn and its approvals live on the task; no permission prompt held either probe | `proof/p1-hooks.md`, "Host facts known before the probe"; `proof/p2-result.md`, consequences | `install-task` is given only on a typed `run` (D-5) |
 | A task's session can start sessions | false (`mcp__ccd_session__start_session` absent) | `proof/p1-hooks.md`, `tools` | Nothing starts a session (decision 8) |
 
-**The pick (coordinator's decision of 2026-11-28, `ADR 0041` decision 3).** The helper
+**The pick (coordinator's decision of 2026-11-28, `ADR 0044` decision 3).** The helper
 is the tick's own session: it drives its claimed change through `change-loop.mjs` and hands each
 stage to its role as an agent one level below it, as a lone `/devkit change` session does today, and
 runs the review bench as the `review-change` Workflow (D-7). No agent sits between the tick's session
@@ -182,7 +182,7 @@ typed command (D-11). An owner who types `/devkit roadmap tick` gets the same ti
 cannot be pointed at a scratch project (`create_scheduled_task` takes no working folder, and a task
 runs in the project of the session that created it), and installing the hook in this repository's
 settings is ruled out, so the decision point is split (`proof/decision.md`, "Phase 3 measurement and
-the tick gate's footing"; `ADR 0041`):
+the tick gate's footing"; `ADR 0044`):
 
 - Task 3.6, before phase 4, is the headless half. It stops and revises (no later phase starts; the
   plan goes back to the planner, the readiness review and the owner's approval) when a headless block
@@ -212,7 +212,7 @@ skill (task 4.2) is edited only where it names the note. The pessimistic estimat
 
 ### D-2 The run file of a conducted run
 
-`plugins/openspec/hooks/run-file.mjs`. `emptyRun()` loses the six fields `ADR 0041`
+`plugins/openspec/hooks/run-file.mjs`. `emptyRun()` loses the six fields `ADR 0044`
 decision 8 removes (`tickets`, `changeSessions`, `startedSessions`, `turn`, `cron`, `check`) and
 gains:
 
@@ -246,7 +246,7 @@ liveChecked: {},   // { <id>: { head, at } } the pull request head whose live do
   `Date.now() - Date.parse(heartbeat) < CLAIM_STALE_MS`; a heartbeat that does not parse is stale.
 - ADR 0013 decision 4 lists the run file's fields, and `roadmap-loop-followups.test.mjs` "followups
   AC-3 run file" compares that list with the file's keys. A dated Note is added under ADR 0013's
-  Decision: `Note (helper-conductor, <the date of the task>): ADR 0041 decisions 8 and
+  Decision: `Note (helper-conductor, <the date of the task>): ADR 0044 decisions 8 and
   13 remove the fields `tickets`, `changeSessions`, `startedSessions`, `turn`, `cron` and `check`,
   and add `task`, `ended`, `queue`, `claims`, `holds`, `ownerWaits`, `train`, `capacity` and `liveChecked`.` The test reads
   decision 4's list, removes the Note's removed fields and adds its added ones before it compares.
@@ -494,7 +494,7 @@ that parses. A queue id that is not a change id is skipped.
 ### D-5 The typed command and the scheduled task (AC-2, AC-9)
 
 - Task id: `devkit-roadmap-tick-<basename of root, lowercased, outside [a-z0-9-] made `-`, cut to 24>-<first
-  8 hex of sha256(root)>`. Cron: `*/5 * * * *` (`ADR 0041` decision 1, AC-15), unless
+  8 hex of sha256(root)>`. Cron: `*/5 * * * *` (`ADR 0044` decision 1, AC-15), unless
   task 6.1 shows the host refuses it: then the shortest interval it accepts, recorded in
   `decision.md` and brought to the owner as a revision of AC-15 before the delivery. Phases 2 to 5
   build and test `*/5 * * * *`; a revision changes only this constant and the texts that state it.
@@ -569,7 +569,7 @@ locks read that run's file (`multi-roadmaps` D-10), then one JSON:
    change, gate, quote, line, who } }`: this tick's session records it (D-8), calls `tick-recorded
    --change <id> --gate <g>`, which clears the hold, and runs `tick` again. This sweep is the only
    place a tick writes a gate file or an answer: never in the drive that reached the gate
-   (`ADR 0041` decision 3), so a drive that ends at a delegated gate ends there, and
+   (`ADR 0044` decision 3), so a drive that ends at a delegated gate ends there, and
    a later tick records it. Since D-28, rule 2 hands each delegated hold once (its `params.handedAt`)
    until the run gets a claim; a handed hold is passed over, the claim loop of rule 4 never claims a
    delegated item, a claim clears the marks of its run file, and rule 4b hands a handed hold again
@@ -656,7 +656,7 @@ questions nothing settles: it writes the owner line with those questions and the
 releases the claim. `helper-release --change <id>` releases a claim with no hold: the stop lock names
 it (D-11) for a drive that cannot go on (its worktree unreadable, the loop exiting 3).
 
-**The drive.** There is no helper agent (`proof/decision.md`, "Pick"; `ADR 0041`
+**The drive.** There is no helper agent (`proof/decision.md`, "Pick"; `ADR 0044`
 decision 3). The tick's session carries out the loop of `## Loop` item 2 of the devkit skill for its
 one claimed change, as a lone `/devkit change` session does, with these differences, written into
 the "A tick" part of the skill (D-9):
@@ -903,7 +903,7 @@ What phase 5 (`9191dc3a`) did beside the table above, as built:
 
 ### D-13 The machines: the split by the pushed branch (ADR 0020, AC-21)
 
-Conservative by design (`ADR 0041` decision 10 as revised; `proof/p0-delete.md`): a
+Conservative by design (`ADR 0044` decision 10 as revised; `proof/p0-delete.md`): a
 machine the app reaches as an SSH host (`avel`) cannot hold a scheduled task, so it runs no
 conductor. Its changes are claimed and driven by the conductor on the owner's machine through the
 pushed branch, or not at all; no step ever runs on another machine from this one.
@@ -1181,7 +1181,7 @@ that commit. "D-1 isRoadmapName refuses …" gains the case `tick` (E, task 2.4)
 | `roadmap-loop-followups.test.mjs` | roadmap-loop setting: the load_limit user setting | E (D-25): the `userConfig` key list becomes `['language', 'load_limit', 'machines', 'test_gates', 'test_concurrency']`, and the two new entries are asserted as `load_limit` is (type, default `2` and `4`, a title, a description naming a whole number, `gatesOf`/`concurrencyOf` of the default); the skill-uses-a-declared-key loop holds; deleted by `60c65243` in the hunk that deleted `roadmap-loop skill: background hand-offs …`, outside this table's rule: no test reads the `userConfig` keys of `plugin.json` now (task 2.14's check pattern `roadmap-loop setting:` selects only `roadmap-loop.test.mjs`'s `limitOf` test); restored verbatim in `roadmap-loop-followups.test.mjs` at the plan upkeep after phase 5 |
 | `test-suite.test.mjs` | the `BLANK_ENV` of `start` (every test that runs the script) | E (D-25): `BLANK_ENV` gains `DEVKIT_TEST_CONCURRENCY: ''`, so a suite run capped from outside changes no inner run; an empty value is ignored by the ceiling's rule |
 | `test-suite.test.mjs` | suite-speed AC-1 files run at the same time up to --concurrency | K: with `BLANK_ENV` blanking the ceiling, `--concurrency=2` and `=1` behave as before |
-| `guard.test.mjs` | setup AC-2 records: ADR 0026 notes the two moved suite folders and is amended by the setup record | K: the new `- Amended by ADR 0041` line of ADR 0026 goes after its two lines; the test looks the setup line up among the header's lines, and the record's Amends line it matches is the setup record's |
+| `guard.test.mjs` | setup AC-2 records: ADR 0026 notes the two moved suite folders and is amended by the setup record | K: the new `- Amended by ADR 0044` line of ADR 0026 goes after its two lines; the test looks the setup line up among the header's lines, and the record's Amends line it matches is the setup record's |
 | `release-note.test.mjs` | release-note AC-14 texts: …, its subtest "records: ADR 0022 and ADR 0025 are amended, ADR 0003, 0027 and 0030 are not" | K: its `^- Amended by <ADR 0034> \(...\)$` match is multiline over the header and finds its line among the others |
 | `roadmap-named.test.mjs` | D-6 the scheduled check of an alpha run carries --roadmap alpha | R (`fbb5aa47`, deleted): `run` takes no `--cron` and schedules no check (task 2.4); replaced by `conductor AC-2 run: a second roadmap's typed command copies the task and prints no install-task, and tick is no roadmap name` and `conductor AC-2 run: --change-sessions, --cron and --after task=deleted are refused as unknown`; `checkPrompt` and its own D-6 tests stay until task 5.2 |
 | `roadmap-named.test.mjs` | D-6 the scheduled check of a default run has today's prompt (guard of today, passes on the base) | R (`fbb5aa47`, deleted): as the row above; replaced by `conductor AC-2 run: the first typed command records the queue and the places and prints one install-task with the two-line prompt` |
@@ -1461,8 +1461,8 @@ delivery's, once the record has its number), so the guard test that reads ADR 00
 ### D-16 The records and the docs (AC-12)
 
 - `docs/adr/0021-a-roadmap-run-opens-every-change-at-its-start.md`: `- Status: superseded by ADR
-  0041 (0041-helper-conductor.md)`.
-- `- Amended by ADR 0041 (0041-helper-conductor.md)`, after the last `- Amended by` line of
+  0044 (0044-helper-conductor.md)`.
+- `- Amended by ADR 0044 (0044-helper-conductor.md)`, after the last `- Amended by` line of
   the header, in ADR 0004, 0006, 0010, 0011, 0013, 0014, 0017, 0020, 0022, 0023 and 0026 (the
   record's Amends list), and in ADR 0008 (decision 1 for a roadmap run: the review round's Workflow
   from the tick's session, D-1); ADR 0013 also
@@ -1473,7 +1473,7 @@ delivery's, once the record has its number), so the guard test that reads ADR 00
   check and the cleanup", "What it decides and says" and "The locks" are rewritten for the conductor
   (the task, the tick, the gate, the tick's drive, the lines, the standing answers, the end the owner
   deletes the task at); `docs/coordination-design.md`'s
-  paragraph "Opening every change at the start" gets a dated line saying `ADR 0041`
+  paragraph "Opening every change at the start" gets a dated line saying `ADR 0044`
   supersedes it and how a run goes now; `docs/roles.md`'s coordinator row names the tick's session
   and its drive of one claimed change; `plugins/openspec/README.md` drops the `devkit-session` rows and the `Skill` hook row and
   adds `tick-gate.mjs`, `standing-answers.mjs`, `test-slots.mjs`, the two settings of D-25 and the
@@ -1576,7 +1576,7 @@ with `train-end --kind <k> [--change <id> --why <w>]...` and releases the claim 
 train ready (D-3's `facts.boarded`), and `train-end` writes the `blocked` or deleted hold of a left
 change in that change's own run file (`runFileOfChange`), in its own `updateRun`. The tick
 dispatches a train only while no `train.claim` is live, so "a change that boards while a train runs
-waits for the next" (ADR 0022 decision 4) holds. `ADR 0041` decision 12 amends ADR 0022
+waits for the next" (ADR 0022 decision 4) holds. `ADR 0044` decision 12 amends ADR 0022
 decision 4 for a conducted run only: a run file with no `task` dispatches nothing, and outside a
 conducted run the train departs only on a typed `/devkit train`. The train's `depart` and
 `update-train` commands run inside the whole-suite slot of D-25 with the train's priority: the tick's
@@ -1608,7 +1608,7 @@ question, the facts it cites and the planner's recommendation; the hold names th
 (the owner's, or a delegated one) is written by the answering session into the answer file and, as a
 new item, into `requirements.md` under `## Reopened` (`- <question> → <answer> (source: requests/<n>-…
 .answer.md)`), both in one `answer` call. `tickReady` makes the item ready once the answer file exists and
-`requirements.md` holds the `## Reopened` item that names it (`ADR 0041` decision 3); the tick deletes the hold
+`requirements.md` holds the `## Reopened` item that names it (`ADR 0044` decision 3); the tick deletes the hold
 and its helper's first call is `helper-next` with no `--after`, which hands the stage again from the
 files (the loop's plain `next`, as the field fact 9 observed).
 
@@ -1626,7 +1626,7 @@ Nothing else of D-17 to D-23 and D-25 depends on the host.
 
 ### D-25 The machine's test capacity (AC-22)
 
-`ADR 0041` decision 13 (field fact 11: load 124 on a 14-core machine, from two whole
+`ADR 0044` decision 13 (field fact 11: load 124 on a 14-core machine, from two whole
 suites at concurrency 14 and four gates; field fact 12: train 22 ran two 25-minute whole suites for an
 archive pull request of `openspec/` files only, ended red with no failure text while five gates
 loaded the machine; field fact 13: such a pull request merged on its required checks and broke
@@ -1847,7 +1847,7 @@ line starts with the tag too. The prompt hook works because `rootOfPrompt`
   writes it today, because `requirements-triage` is a helper of flow 2 only and the hand-off rule
   refuses it for a change with no pin (flow 1). No lock rule changed; the pin makes the fixture the
   change a real run opens.
-- **The record.** `ADR 0041` names the header in its context (the bullet on probe 2's envelope) and in
+- **The record.** `ADR 0044` names the header in its context (the bullet on probe 2's envelope) and in
   decision 2 (the locks detect a tick's session by "the scheduler's header, a `<scheduled-task ...>`
   tag and ... the line"). The adr-author revised those words at `dd27f311` (task 7.1 has the
   adr-reviewer pass that revision): the decision itself,
@@ -1926,7 +1926,7 @@ hold's `params`, which `readRun` keeps as an object (`run-file.mjs:163`).
 
 The other design weighed, rule 2 moved after rule 4 (claim first, sweep only when nothing is
 claimable), is rejected: it starves the delegated gate itself behind the whole queue, and it moves
-the sweep after the claim, against `ADR 0041` decision 3 ("Before the claim, a tick that is not empty
+the sweep after the claim, against `ADR 0044` decision 3 ("Before the claim, a tick that is not empty
 sweeps the queue"). The kept design hands the sweep first on its first look and after every claim;
 the adr-author's revision at `dd27f311` (reviewed by task 7.1) adds that a sweep action not carried
 out waits for the next claim.
@@ -2127,7 +2127,7 @@ claim-open`; with `cwd` `<root>/.claude/worktrees/item-d` it gives `allow no-run
   tick root with a `cwd`: its lock decisions (`roadmapStopDecision`, `roadmapAgentDecision`,
   `roadmapSubagentStopDecision`) read the run file through `strictRunFile(input.cwd)`, git's common
   dir, and its verbs work from `mainRoot(start)` (`change-loop.mjs:1512`), so neither needs the fix.
-- **The record.** `ADR 0041` decision 2 says the line names `<root>` "for the session's own root"; a
+- **The record.** `ADR 0044` decision 2 says the line names `<root>` "for the session's own root"; a
   linked worktree of the project is a checkout of that root (decision 3 has the tick's session drive
   the change "in the change's own worktree"), so this decision reads the record and does not change
   it. The coordination-locks delta's requirement "A roadmap run is known from the session's own
@@ -2197,7 +2197,7 @@ reported: `run`'s `--after task=installed:<id>` already writes `task.id` as give
 - **AC-3 read with it.** AC-3's "any other prompt … gets no output" is read as before: a firing whose
   tag and line are this project's is a tick's envelope, not another prompt; the bare stored prompt,
   another task's tag and another root's line still print nothing.
-- **The record.** `ADR 0041` decision 2 describes the tag as `<scheduled-task
+- **The record.** `ADR 0044` decision 2 describes the tag as `<scheduled-task
   name="devkit-roadmap-tick-...">`, which holds `<id>-<n>`, and decision 1 names one task of the
   project with no id rule; D-5 is the plan's, so no record changes. The roadmap-conductor delta's
   new requirements "The run's scheduled task is the id the app gave" and "A firing is read by its
@@ -2371,7 +2371,7 @@ another item instead of dispatching the train. Read again at `9fa54e09`:
     `## Round <next free label>: follow-ups of helper-conductor's real run`:
     - `- [ ] lite-task-checks-before-commit (after: helper-conductor) — found by helper-conductor's real run (2026-11-29): the planner writes phase tasks whose check reads origin/main...HEAD, which shows only committed work, while the tdd-implementer never commits, so the check cannot pass inside its own stage and a small devkit-lite item ends blocked no-progress. Make the planner's checks read the working tree (git diff origin/main, git status), or say in the implementer's contract how a check that needs a commit runs, with a test on the planner's or the schema's tasks instruction.`
     - `- [ ] merge-setup-at-base (after: helper-conductor) — found by helper-conductor's real run (2026-11-29): mergeSetup (plugins/openspec/hooks/merge-setup.mjs) checks the reviews workflow at the change branch's HEAD, so a /devkit setup done on main while an item is open blocks that item merge-setup until its branch merges main. Reading the file from the base is not the fix: the strict ruleset merges the item only once its branch holds the base, and the pull_request workflow runs from the merge commit, which a conflicting branch does not get. When the file is missing at HEAD and present on origin/<base>, give update-branch (merge the base, as for a branch behind it) instead of stop-merge-setup; the other three items read the repository's settings and stay blocking. With a deliver-check test.`
-- **The record.** `ADR 0041` decision 12 says the tick dispatches the train when a change has
+- **The record.** `ADR 0044` decision 12 says the tick dispatches the train when a change has
   boarded and names no reason key or hold; this decision builds it and changes no record. The
   roadmap-conductor delta's requirement "A boarded change gets its train dispatched" gains two
   SHALL sentences (a boarded end is recorded boarded with no owner line; a merged train's carried
@@ -2533,7 +2533,7 @@ Main's side stays covered unchanged: the six `round-29 AC-4` tests of `roadmap-n
 the three named-roadmap rows of `roadmap-loop.test.mjs` (`a named roadmap's open change is a row of
 its state's block`, its Brazilian Portuguese row, `a change no roadmap lists stays outside`); task
 7.16 runs them with its own rows. No spec delta changes: the rule is round-29 AC-4's, which the
-conducted run now keeps too, and `ADR 0041` names no board row, so no record changes.
+conducted run now keeps too, and `ADR 0044` names no board row, so no record changes.
 
 ### D-37 The Mac round-2b defect table, row by row (defects 11, 13 and 14 of that table, AC-22, change-coordination)
 
@@ -2697,7 +2697,7 @@ tasks 7.18 and 7.19).`, the roadmaps' convention for a done line (`openspec/road
 
 **The `place` holds (its observation, not a defect).** With `places 1`, `item-i` and `item-j` were
 held `place` until the run was given `places 9`. That is by design: a change takes a place on
-entering a stage that loads the tests and frees it on leaving that stage (`ADR 0041` decision 13, its
+entering a stage that loads the tests and frees it on leaving that stage (`ADR 0044` decision 13, its
 last sentence; decision 9 keeps the count), whether a helper runs for it or not (the
 roadmap-conductor delta, "A run's places count the changes that load the tests", scenario "Places
 count test load"); the code is `LOAD_PARTS` (`roadmap-loop.mjs:865`), `sessionDecide`'s claim and
@@ -2841,7 +2841,7 @@ The rules:
      `trainClaimBusy(train, facts, now)`: true while the claim is live and either its heartbeat is
      younger than `TRAIN_IDLE_MS` (15 minutes; `DEVKIT_TRAIN_IDLE_MS`, a whole number from 1000 up,
      replaces it, as `claimStaleMs` reads `DEVKIT_CLAIM_STALE_MS`) or `facts.trainAtWork` holds.
-     `trainAtWork` is read from files only (the hook starts no process, `ADR 0041` decision 2): the
+     `trainAtWork` is read from files only (the hook starts no process, `ADR 0044` decision 2): the
      departure's lock `<git common dir>/devkit/train.lock` younger than `LOCK_STALE_MS`
      (`train-loop.mjs:39`, `:153-163`), or the machine's test ledger (`readSlots`,
      `test-slots.mjs:58`) holding a live `suite` of owner `@train` or a live `trainWaiting`. Every
@@ -2858,9 +2858,9 @@ The rules:
    the train's pull request") for a pull request GitHub already reports mergeable, and stands beside
    ADR 0002's rejected alternative "the skill merges directly at 8/8": that option was rejected
    because the session's word would be the gate; here the ruleset still gates the merge and the
-   step is taken only when GitHub says the pull request can merge now. Rule 3 amends `ADR 0041`
+   step is taken only when GitHub says the pull request can merge now. Rule 3 amends `ADR 0044`
    decision 12's "the same live and stale rules as a change's claim" for an idle train claim. Both
-   are the adr-author's revision of `ADR 0041` (its Amends line and decision 12), reviewed by the
+   are the adr-author's revision of `ADR 0044` (its Amends line and decision 12), reviewed by the
    adr-reviewer agent, before the plan's re-approval is recorded, as task 7.1 was. The revision
    names rule 1's five bounds; the uncommitted revision of 2026-11-29 already names bounds 1 to 5,
    and its bound 4 now names the merge commit's body (`gh pr merge --body`, the text of rule 1)
@@ -2884,7 +2884,7 @@ refusal there becomes a follow-up line in `openspec/roadmaps/coordinator.md`, no
 `<id>` and `retro` (`recordedDelegation`, `:1545-1552`). The `retro` row of `ship-change`
 (`plugins/openspec/skills/ship-change/SKILL.md:74`) has that same session write `retro.md` with the
 proposals, no `- Answer:` line and the header `result=pending`; the owner's gate is the answers,
-`stop-retro-answers` (`:75`), which `ADR 0041` decision 6 keeps the owner's ("Plan approval and retro
+`stop-retro-answers` (`:75`), which `ADR 0044` decision 6 keeps the owner's ("Plan approval and retro
 answers"). `913fb492` does not touch either. The run: `retro-guard-refusal.txt` (the tick's own
 words: the guard refused `openspec/changes/item-k/retro.md`).
 
@@ -2903,7 +2903,7 @@ session's, a stale one, the claim of another change), a text that writes or remo
 line or passes the header, a write through the shell (the guard does not see its text; the refusal
 then says to write the proposals with the Write tool), `approval.md`, and an answer file
 (`requests/<n>-<slug>.answer.md`). After `record-delegated` the session writes the answers as today.
-The claim gives no other write: `openspec/standing-answers.md` stays the owner's file (`ADR 0041`
+The claim gives no other write: `openspec/standing-answers.md` stays the owner's file (`ADR 0044`
 decision 6; the guard's `standing` kind, `guard.mjs:663`), so neither the tick's session holding the
 claim nor a stage agent writes a delegation of the retro; a delegation reaches `retro.md` only
 through `record-delegated`, which quotes a line the owner wrote. The coordinator's bounds of
@@ -3035,8 +3035,8 @@ rule 1's sim, is a `shared` key, so `--own-files` selects every test file that i
 | A nested agent helper (`roadmap-helper`) between the tick and the stage agents | Nesting works (`proof/p2-result.md`, `nested_agent`) but is not needed, and every hop is one more background notice: the tick's session hands each stage one level below it, as a lone change session does (`proof/decision.md`) |
 | A Workflow helper driving the whole change | ADR 0008 keeps the Workflow tool to the review bench; a long-lived script would hold the change's state in one session |
 | The task deletes or pauses itself at the end | The host refuses an unattended delete, pause or run (`proof/p0-delete.md`); the hook's block after the end costs nothing, and the owner deletes the task with one click |
-| Every `openspec/`-only pull request skips the train, conducted or not | `ADR 0041` decision 13 scopes it to a conducted run; outside one ADR 0022 decision 2 stands |
-| The hook writes a "tick passed" record that the `tick` verb checks | `ADR 0041` decision 2: the hook reads only; the `tick` verb's rules (no task, no claim) already make an owner-typed tick harmless |
+| Every `openspec/`-only pull request skips the train, conducted or not | `ADR 0044` decision 13 scopes it to a conducted run; outside one ADR 0022 decision 2 stands |
+| The hook writes a "tick passed" record that the `tick` verb checks | `ADR 0044` decision 2: the hook reads only; the `tick` verb's rules (no task, no claim) already make an owner-typed tick harmless |
 | A background keepalive process renewing the heartbeat | A process that outlives a killed helper keeps its claim live; a heartbeat per `helper-next` call with a two-hour bound is simpler and loses at most two hours |
 | Remove `decideRoadmap`, `next` and the legacy locks now | The tick reuses the decision core; the legacy rules serve a run file from before the change; removing them doubles the test churn |
 | The typed session runs the first tick itself | The tick's session is the one place hooks scope a claim to; the first firing comes within five minutes |
@@ -3050,7 +3050,7 @@ rule 1's sim, is a `shared` key, so `--own-files` selects every test file that i
 | Keep the header and add the real firing's form as a second accepted header (D-26) | The header carries nothing the tag lacks: the tag's name is the root's task id and the root line is inside it; a second literal is one more host string to chase at the next host change |
 | Narrow `isChangeId` to `open`'s rule (D-27) | It is the parse of every id the run file, the status line and the locks read; existing run files and the suite's one-letter fixtures would lose their entries, for a check one verb needs |
 | The tick refuses to claim an id `open` refuses (D-27) | One more rule in the claim, and every tick fixture of the suite claims a one-letter id; `precheck` and `openingOf` are the drive's first steps and already release a claim with every other end |
-| The sweep moved after the claim (D-28) | Starves the delegated gate behind the whole queue, and moves the sweep after the claim against `ADR 0041` decision 3 |
+| The sweep moved after the claim (D-28) | Starves the delegated gate behind the whole queue, and moves the sweep after the claim against `ADR 0044` decision 3 |
 | A count of refusals per delegated hold, ending it `blocked` after N (D-28) | The tick cannot tell a refusal from a session that died; a mark cleared by the next claim needs no count and no new end |
 | Fast-forward the main checkout before `helper-next` judges (D-29) | A tick would write the owner's checkout (dirty files, another branch checked out); reading the fetched `origin/<base>` decides the same with no write |
 | A host fix or a pack-side copy of the options (D-30) | The options are the host's to pass; the pack reads them where the host puts them, says when it used a default, and the docs say where to set them |
@@ -3074,14 +3074,14 @@ rule 1's sim, is a `shared` key, so `--own-files` selects every test file that i
 | Count a re-hand's open tasks in the delivery checker and hand the commit before the first re-hand (D-37 (b)) | It would commit a half-done phase on the first return and change the delivery checker's contract, which a consumer's CI downloads; the rule belongs where the repeat is judged, and only when nothing changed |
 | Take `Gate (…):` as a gate in `parseTasks` (D-37 (b)) | The gate form is change-delivery's contract and its scenarios read `Gate:`; a wider form moves every consumer's gates and evidence rows; the plan names the mis-written task and the schema sentence prevents it |
 | Recognise a commit-needing task by a marker the planner writes (D-37 (b)) | A planner that writes the wrong check would not write the marker either; the check's own text is what the implementer runs, so reading it needs no new convention |
-| Free a change's place while it waits for the owner at a load stage (D-37, the `place` holds) | The answer resumes the change at once, so the answered change and the one that took its place would load the machine together, which `ADR 0041` decision 13 counts places to prevent |
+| Free a change's place while it waits for the owner at a load stage (D-37, the `place` holds) | The answer resumes the change at once, so the answered change and the one that took its place would load the machine together, which `ADR 0044` decision 13 counts places to prevent |
 | Record a wait when GitHub refuses auto-merge on a clean train pull request (D-38 (a)) | Nothing would ever merge it: GitHub merges on auto-merge only, which it will not enable on that pull request, so the wait would end at the claim's staleness, the defect itself |
 | Merge every clean pull request directly, the change's and the archive's too (D-38 (a)) | That is ADR 0002's Decision for every project and `ship-change`'s contract, not this change's; in a train project a change's own pull request never merges by auto-merge, and the round 4 recipe records whether the archive's path meets the refusal |
 | Record the direct merge in `openspec/trains/<n>.md` before the merge, in a commit on the train branch (D-38 (a), bound 4 as first written) | The commit moves the head, the required checks run again, and while they run bound 5 kept literally would enable auto-merge on a record that says "direct"; it needed bound 5 narrowed for that state, which the coordinator declined (option C) |
 | Write the direct-merge line after the merge, carried onto the base by the next train's departure (D-38 (a), bound 4) | Keeps bound 5 literal, but the record lands a whole train late, or never when no train follows; the merge commit's body lands with the merge |
 | Run the train's merge through `gh pr merge --auto` and read its stderr for "clean status" (D-38 (a)) | It depends on GitHub's wording; `mergeStateStatus` is a field the loop already reads, and the same read covers the race |
 | Let the train claim go stale as a change's does, and lower `CLAIM_STALE_MS` (D-38 (a)) | A change's helper can legitimately work for an hour between `helper-next` calls (a review round, a long gate); the train's work is a whole suite that its lock and the ledger already show, so only the train's bound can be short |
-| Allow every write of `retro.md` by the session that holds the claim (D-38 (b)) | The answers are the owner's gate (`ADR 0041` decision 6); the claim alone would let a tick write them, which the guard exists to refuse |
+| Allow every write of `retro.md` by the session that holds the claim (D-38 (b)) | The answers are the owner's gate (`ADR 0044` decision 6); the claim alone would let a tick write them, which the guard exists to refuse |
 | Re-hand once a stage whose write was refused (D-38 (c)) | The guard is deterministic: the same write is refused again, so a re-hand only costs a tick before the same end, and still names nothing |
 | Read the refusal from `DEVKIT_HOOK_LOG` (D-38 (c)) | That log is set only for a proof run and records only the locks' decisions, never an edit's refusal |
 
@@ -3281,8 +3281,8 @@ the rewritten recipe.
   `plugins/openspec/hooks/delivery-train-after.test.mjs`, `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`,
   `plugins/openspec/hooks/tick-gate.test.mjs`, `plugins/openspec/hooks/guard.test.mjs`,
   `plugins/openspec/skills/devkit/SKILL.md` ("A tick" steps 2 and 3, the `## Train` list of steps),
-  `docs/openspec-flow.md` ("The conductor") and `docs/adr/0041-helper-conductor.md` (task 7.20a);
-  `docs/openspec-flow.md` ("The conductor"), `docs/adr/0041-helper-conductor.md` (the
+  `docs/openspec-flow.md` ("The conductor") and `docs/adr/0044-helper-conductor.md` (task 7.20a);
+  `docs/openspec-flow.md` ("The conductor"), `docs/adr/0044-helper-conductor.md` (the
   adr-author's revision, made at `dd27f311`; edited again only if task 7.1's review asks), the tests of D-15's phase 7 rows, and under this change's folder
   `proof/real-run-recipe.md` and `proof/decision.md`. No product or test file is created or
   deleted; the plan gains the delta `specs/delivery-train/spec.md` (D-35), and D-37 edits the deltas
@@ -3542,7 +3542,7 @@ review of the record that refuses the direct merge of a clean train pull request
   merged; phase 4's preamble merges the base again.
 - `test-map-hub-links` (merged at `6f03a57`): the rule that a document key lists no slow test, why
   the live check is the conductor's and not the map's (D-25).
-- `ADR 0041` (13 decisions): revised by the adr-author with this revision's decisions
+- `ADR 0044` (13 decisions): revised by the adr-author with this revision's decisions
   (decision 1, the task that does not remove itself; decision 3, the tick's own session as the
   helper; decision 13, field fact 12; the ADR 0008 and ADR 0022 amendments) before the plan's approval
   is recorded again. Attempt 9 needs one more revision of it, the adr-author's: decision 13's guard of
@@ -3554,7 +3554,7 @@ review of the record that refuses the direct merge of a clean train pull request
 - ADR 0034 and ADR 0035 (`release.md`, the merge numbering); ADR 0036 (the gates).
 - Round 2 of the real run, `origin/helper-conductor-mac-proof-2`, merged into the branch at
   `cb274771`: the findings of D-26 to D-31.
-- The adr-author's revision of `ADR 0041` for D-26 and D-28, made at `dd27f311`; task 7.1 has the
+- The adr-author's revision of `ADR 0044` for D-26 and D-28, made at `dd27f311`; task 7.1 has the
   adr-reviewer pass it before the plan's re-approval is recorded.
 - The owner's Mac's run of round 2's recipe on `5d16c21c`, reported by the coordinator: the findings
   of D-32 and D-33; its re-run of task 6.4, reported the same way: defect 9 and the two smaller
@@ -3567,9 +3567,9 @@ review of the record that refuses the direct merge of a clean train pull request
 - The owner's Mac's round 3 on `55c1c467`, pushed as `origin/helper-conductor-mac-proof-4`
   (`proof/run-real-4.md` and `proof/run-real-4/`, brought into the branch with this revision): the
   findings of D-38.
-- The adr-author's revision of `ADR 0041` for D-38 (a) (task 7.20a), reviewed by the adr-reviewer
+- The adr-author's revision of `ADR 0044` for D-38 (a) (task 7.20a), reviewed by the adr-reviewer
   agent before the plan's re-approval is recorded; without it rule (a)1 contradicts ADR 0022
-  decision 9 and rule (a)3 `ADR 0041` decision 12.
+  decision 9 and rule (a)3 `ADR 0044` decision 12.
 
 ## Open Questions
 

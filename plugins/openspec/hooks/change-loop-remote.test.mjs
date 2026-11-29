@@ -7,7 +7,6 @@ import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { hostname } from 'node:os';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawn } from 'node:child_process';
 import {
   put, commitAll, git, sandbox, roundRepo, SET_LOOP as SET, cleanEnvLoop as cleanEnv, PLAN_FILES, head, actionOf, typedLine, runLine, assistantLine,
   transcriptOf, stopInput,
@@ -19,6 +18,9 @@ import {
   skillBodyLine, hook, IDENT,
 } from './change-loop-fixtures.mjs';
 import { TASK_LINK, TASK_REQUIREMENTS, recordFile, asked, usageLine, budgetEnv } from './change-loop-remote-fixtures.mjs';
+import { fakeGitFile, spawnNode, realGit } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- remote-worker: the claim at open (phase 1)
 for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
@@ -44,7 +46,8 @@ const localLeft = (t, id) => ({
 });
 const refusal = (e) => e?.name === 'LoopRefusal';
 
-test('remote AC-1 open: a branch on origin with a claim refuses the open, naming its machine, and creates nothing', () => {
+test('remote AC-1 open: a branch on origin with a claim refuses the open, naming its machine, and creates nothing', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const clone = otherClone(t);
   openOn(clone, 'shared-thing', 'avel');
@@ -62,7 +65,8 @@ test('remote AC-1 open: a branch on origin with a claim refuses the open, naming
   assert.equal(body(openRun(t.main, 'shared-thing', { lang: 'pt-BR' })).reply, render('pt-BR', 'claimed', { id: 'shared-thing', machine: 'avel' }));
 });
 
-test('remote AC-1 open: a claim with no machine says another machine', () => {
+test('remote AC-1 open: a claim with no machine says another machine', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const clone = otherClone(t);
   git(clone, 'checkout', '-q', '-b', 'old-claim');
@@ -79,7 +83,8 @@ test('remote AC-1 open: a claim with no machine says another machine', () => {
   assert.equal(git(t.main, 'branch', '--list', 'old-claim'), '');
 });
 
-test('remote AC-2 open: the claim on origin holds requirements.md and the machine, with machines unset', () => {
+test('remote AC-2 open: the claim on origin holds requirements.md and the machine, with machines unset', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const r = openRun(t.main, 'claim-me', { script: 'devkit-lite', why: 'small' });
   assert.equal(r.code, 0, r.stdout + r.stderr);
@@ -97,7 +102,8 @@ test('remote AC-2 open: the claim on origin holds requirements.md and the machin
   assert.equal(git(wt, 'status', '--porcelain'), '', 'the claim left nothing uncommitted');
 });
 
-test('remote AC-2 open: a remote open claims for that machine and leaves no local worktree or branch', () => {
+test('remote AC-2 open: a remote open claims for that machine and leaves no local worktree or branch', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const r = openRun(t.main, 'for-avel', { args: ['--script', 'devkit', '--why', 'doubt', '--machine', 'avel', '--places', '2', '--remote'] });
   assert.equal(r.code, 0, r.stdout + r.stderr);
@@ -116,7 +122,8 @@ test('remote AC-2 open: a remote open claims for that machine and leaves no loca
   assert.equal(existsSync(join(t.main, 'openspec', 'changes', 'for-avel')), false);
 });
 
-test('remote AC-2 open: a machine name or a places value that is not valid is a usage error and creates nothing', () => {
+test('remote AC-2 open: a machine name or a places value that is not valid is a usage error and creates nothing', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const base = ['--script', 'devkit', '--why', 'doubt'];
   const cases = {
@@ -141,7 +148,8 @@ test('remote AC-2 open: a machine name or a places value that is not valid is a 
   assert.equal(openRun(t.main, 'good-claim', { args: [...base, '--machine', 'a'.repeat(64), '--places', 'run'] }).code, 0, '64 characters and places run are valid');
 });
 
-test('remote AC-3 open: the clone that pushes second is refused and leaves nothing', () => {
+test('remote AC-3 open: the clone that pushes second is refused and leaves nothing', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const clone = otherClone(t);
   let winner;
@@ -156,7 +164,7 @@ test('remote AC-3 open: the clone that pushes second is refused and leaves nothi
 });
 
 const openChildOn = (cwd, id, machine) => new Promise((resolve, reject) => {
-  const child = spawn(process.execPath, [LOOP, 'open', id, '--script', 'devkit', '--why', 'doubt', '--lang', 'en', '--machine', machine], { cwd, env: { ...cleanEnv, ...IDENT }, stdio: ['pipe', 'pipe', 'pipe'] });
+  const child = spawnNode(process.execPath, [LOOP, 'open', id, '--script', 'devkit', '--why', 'doubt', '--lang', 'en', '--machine', machine], { cwd, env: { ...cleanEnv, ...IDENT }, stdio: ['pipe', 'pipe', 'pipe'] });
   let stdout = '';
   child.stdout.on('data', (d) => { stdout += d; });
   child.on('error', reject);
@@ -164,7 +172,8 @@ const openChildOn = (cwd, id, machine) => new Promise((resolve, reject) => {
   child.stdin.end('Add a thing\n');
 });
 
-test('remote AC-3 open: two clones opening one id at once, exactly one wins', async () => {
+test('remote AC-3 open: two clones opening one id at once, exactly one wins', async (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const clone = otherClone(t);
   const [a, b] = await Promise.all([openChildOn(t.main, 'same-moment', 'mac'), openChildOn(clone, 'same-moment', 'avel')]);
@@ -179,7 +188,8 @@ test('remote AC-3 open: two clones opening one id at once, exactly one wins', as
   assert.equal(git(loseRoot, 'branch', '--list', 'same-moment'), '');
 });
 
-test('remote AC-4 open: with no origin nothing is committed or pushed', () => {
+test('remote AC-4 open: with no origin nothing is committed or pushed', (t) => {
+  realGit(t);
   const root = devkitRepo();
   const before = git(root, 'rev-parse', 'HEAD');
   assert.equal(git(root, 'remote'), '');
@@ -405,14 +415,15 @@ test('remote AC-10 next: a place already taken is not checked again', () => {
 });
 
 const placeChild = (f, id) => new Promise((resolve, reject) => {
-  const child = spawn(process.execPath, [LOOP, 'place', id, '--lang', 'en'], { cwd: wtOf(f.t, id), env: { ...f.env, ...IDENT }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawnNode(process.execPath, [LOOP, 'place', id, '--lang', 'en'], { cwd: wtOf(f.t, id), env: { ...f.env, ...IDENT }, stdio: ['ignore', 'pipe', 'pipe'] });
   let stdout = '';
   child.stdout.on('data', (d) => { stdout += d; });
   child.on('error', reject);
   child.on('exit', (code) => resolve({ code, stdout }));
 });
 
-test('remote AC-10 place: two changes of one machine at once, one takes the place', async () => {
+test('remote AC-10 place: two changes of one machine at once, one takes the place', async (t) => {
+  realGit(t);
   const f = placedChange({ id: 'first-one' });
   placedChange({ id: 'second-one', project: f.t });
   const [a, b] = await Promise.all([placeChild(f, 'first-one'), placeChild(f, 'second-one')]);
@@ -541,7 +552,7 @@ const taskOpen = (cwd, id, task = FAKE_TASK, { key = 'PROJ-482', raw } = {}) => 
   ['open', id, '--script', 'devkit', '--why', 'doubt', '--task', key, '--lang', 'en'], { cwd, env: cleanEnv, stdin: raw ?? JSON.stringify(task) });
 // `openChild` of change-loop.test.mjs with `--task PROJ-482` and the task as JSON on standard input.
 const openTaskChild = (cwd, id) => new Promise((resolve, reject) => {
-  const child = spawn(process.execPath, [LOOP, 'open', id, '--script', 'devkit', '--why', 'doubt', '--task', 'PROJ-482', '--lang', 'en'], { cwd, env: { ...cleanEnv, ...IDENT }, stdio: ['pipe', 'pipe', 'pipe'] });
+  const child = spawnNode(process.execPath, [LOOP, 'open', id, '--script', 'devkit', '--why', 'doubt', '--task', 'PROJ-482', '--lang', 'en'], { cwd, env: { ...cleanEnv, ...IDENT }, stdio: ['pipe', 'pipe', 'pipe'] });
   let stdout = '';
   child.stdout.on('data', (d) => { stdout += d; });
   child.on('error', reject);
@@ -550,7 +561,8 @@ const openTaskChild = (cwd, id) => new Promise((resolve, reject) => {
 });
 const requestSection = (t, id) => /## Request\n([\s\S]*?)\n## /.exec(readFileSync(join(wtOf(t, id), 'openspec', 'changes', id, 'requirements.md'), 'utf8'))[1];
 
-test('jira-entry AC-1 open --task writes the key line and the three quoted parts under Request, and nothing else of the task', () => {
+test('jira-entry AC-1 open --task writes the key line and the three quoted parts under Request, and nothing else of the task', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const noise = { comments: ['secret comment text'], subtasks: [{ key: 'PROJ-483', summary: 'secret subtask text' }], issuelinks: ['secret link text'] };
   const r = taskOpen(t.main, 'proj-482-login-timeout', { ...FAKE_TASK, ...noise });
@@ -569,7 +581,8 @@ test('jira-entry AC-1 open --task writes the key line and the three quoted parts
   assert.equal(body(startRun(t.main, 'change PROJ-482')).mode, 'resume', 'the key now resumes the change');
 });
 
-test('jira-entry AC-1 open --task without an acceptance-criteria field writes the key line, the title and the description', () => {
+test('jira-entry AC-1 open --task without an acceptance-criteria field writes the key line, the title and the description', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const { acceptanceCriteria: _dropped, ...noField } = FAKE_TASK;
   assert.equal(taskOpen(t.main, 'proj-482-login', noField).code, 0);
@@ -580,7 +593,8 @@ test('jira-entry AC-1 open --task without an acceptance-criteria field writes th
   assert.doesNotMatch(section, /Acceptance criteria field/);
 });
 
-test('jira-entry AC-1 open --task refuses an id that does not start with the key, and creates nothing', () => {
+test('jira-entry AC-1 open --task refuses an id that does not start with the key, and creates nothing', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const before = snapshot(t.main);
   for (const id of ['login-timeout', 'proj-48-login', 'proj-4820-login']) {
@@ -592,7 +606,8 @@ test('jira-entry AC-1 open --task refuses an id that does not start with the key
   }
 });
 
-test('jira-entry AC-3 open --task refuses a task answer it cannot read, and creates nothing', () => {
+test('jira-entry AC-3 open --task refuses a task answer it cannot read, and creates nothing', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const before = snapshot(t.main);
   const answers = {
@@ -611,7 +626,8 @@ test('jira-entry AC-3 open --task refuses a task answer it cannot read, and crea
   assert.equal(snapshot(t.main), before);
 });
 
-test('jira-entry AC-5 open --task refuses a second change for a key whose change is unfinished', () => {
+test('jira-entry AC-5 open --task refuses a second change for a key whose change is unfinished', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   assert.equal(taskOpen(t.main, 'proj-482-login-timeout').code, 0);
   const before = snapshot(t.main);
@@ -622,7 +638,8 @@ test('jira-entry AC-5 open --task refuses a second change for a key whose change
   assert.equal(snapshot(t.main), before);
 });
 
-test('jira-entry-followups AC-9 two open --task calls for one key at once create one change', async () => {
+test('jira-entry-followups AC-9 two open --task calls for one key at once create one change', async (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const lock = join(t.main, '.git', 'devkit-open.lock');
   writeFileSync(lock, `${JSON.stringify({ pid: 1, at: new Date().toISOString() })}\n`);
@@ -654,7 +671,8 @@ test("jira-entry-followups AC-9 open --task on the id of the key's own unfinishe
   assert.equal(snapshot(t.main), before, 'nothing was created');
 });
 
-test('jira-entry AC-8 open without --task writes the request byte for byte as before', () => {
+test('jira-entry AC-8 open without --task writes the request byte for byte as before', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   assert.equal(openRun(t.main, 'plain-request', { request: 'Add a CSV export\nwith two lines\n' }).code, 0);
   assert.equal(requestSection(t, 'plain-request'), '\n> Add a CSV export\n> with two lines\n');

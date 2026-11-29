@@ -22,6 +22,9 @@ import {
   HERE, LOOP, TDD, COMMIT, PLANNER, read, configRepo, shape, says, build, next, parsed, check, deliveredChange, startRun, body, titleEn, whereNext,
   snapshot, addChange, devkitRepo, WAIT, waited, PLAN_UP_TO_TASKS, IDENT, READINESS, VERIFIER,
 } from './change-loop-fixtures.mjs';
+import { fakeGitFile, spawnNodeSync, fakeGitEnv, afterChild } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // The same git identity the whole file had when it was one file (see IDENT in change-loop-fixtures.mjs).
 for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
@@ -769,10 +772,10 @@ test('change-loop next and wait: an end prints devkit-end as the second line, af
 });
 
 test('change-loop reply: the script runs from its file and prints nothing when imported', () => {
-  const r = spawnSync(process.execPath, [LOOP, 'reply', 'waiting-approval', '--lang', 'en', '--param', 'id=x'], { env: cleanEnv, encoding: 'utf8' });
+  const r = spawnNodeSync(process.execPath, [LOOP, 'reply', 'waiting-approval', '--lang', 'en', '--param', 'id=x'], { env: cleanEnv, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.stdout, 'The plan of x is written and reviewed. Read it and tell me whether you approve it; I go on as soon as you answer.\n');
-  assert.equal(spawnSync(process.execPath, [LOOP, 'next'], { env: cleanEnv, encoding: 'utf8' }).status, 3);
+  assert.equal(spawnNodeSync(process.execPath, [LOOP, 'next'], { env: cleanEnv, encoding: 'utf8' }).status, 3);
 });
 
 // ---------------------------------------------------------------- next, on real repositories (D-5)
@@ -1198,7 +1201,8 @@ test('change-loop start: S6 one token naming a change resumes it and says where 
   assert.deepEqual([spaced.mode, spaced.change], ['resume', 'feat']);
   assert.equal(body(startRun(root, 'change two words')).mode, 'ask-unfinished', 'two tokens are a request, not an id');
   // Through the form the skill uses: a quoted heredoc on standard input.
-  const viaSkill = spawnSync('/bin/sh', ['-c', `${JSON.stringify(process.execPath)} ${JSON.stringify(LOOP)} start --lang en <<'DEVKIT_ARGS'\nchange feat\nDEVKIT_ARGS\n`], { cwd: root, env: cleanEnv, encoding: 'utf8' });
+  const viaSkill = spawnSync('/bin/sh', ['-c', `${JSON.stringify(process.execPath)} ${JSON.stringify(LOOP)} start --lang en <<'DEVKIT_ARGS'\nchange feat\nDEVKIT_ARGS\n`], { cwd: root, env: fakeGitEnv(cleanEnv), encoding: 'utf8' });
+  afterChild();
   assert.equal(viaSkill.status, 0, viaSkill.stderr);
   assert.deepEqual([JSON.parse(viaSkill.stdout).mode, JSON.parse(viaSkill.stdout).change], ['resume', 'feat']);
 });
@@ -1281,7 +1285,8 @@ test('change-loop start: S11 a request with quotes, backticks and a command subs
   const root = devkitRepo();
   const request = 'fix $(touch PWNED) `touch PWNED2` "double" \'single\' ; echo $HOME\nand a second line';
   const script = `${JSON.stringify(process.execPath)} ${JSON.stringify(LOOP)} start --lang en <<'DEVKIT_ARGS'\nchange ${request}\nDEVKIT_ARGS\n`;
-  const r = spawnSync('/bin/sh', ['-c', script], { cwd: root, env: cleanEnv, encoding: 'utf8' });
+  const r = spawnSync('/bin/sh', ['-c', script], { cwd: root, env: fakeGitEnv(cleanEnv), encoding: 'utf8' });
+  afterChild();
   assert.equal(r.status, 0, r.stderr);
   const b = JSON.parse(r.stdout);
   assert.deepEqual([b.mode, b.text], ['new', request]);

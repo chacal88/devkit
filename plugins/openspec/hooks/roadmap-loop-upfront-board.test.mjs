@@ -19,6 +19,9 @@ import {
 import {
   avelSilent, machinesWorld, startsOf, placedOn,
 } from './roadmap-loop-upfront-fixtures.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- state-skips-unlocated: the board (phase 2, design D-4, D-7)
 

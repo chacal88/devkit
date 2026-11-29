@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import {
   put, commitAll, git, cleanEnvLoop as cleanEnv, agentAct, grillAct, ownerAct, ROUND, world, OFFLINE, FLAGS, roadmapText, projectWith, cmd, doRun, doNext, doStatus, jsonOf, runFileOf, stateOf, putRun, events, pinLine, addOpen,
@@ -20,6 +19,9 @@ import {
 import {
   remoteProject, MACHINES_AVEL, silentSsh, localSsh, avelAnswers, avelSilent, machinesWorld, startsOf, placedOn, claimOf,
 } from './roadmap-loop-upfront-fixtures.mjs';
+import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const pinFlow = (root, id, flow) => { put(root, { [`openspec/changes/${id}/.openspec.yaml`]: `schema: devkit\n${pinLine(flow)}` }); commitAll(root, `${id} follows flow ${flow}`); };
 
@@ -323,7 +325,7 @@ function probeState({ installed, folder }) {
   const home = tmpFolder('devkit-probe-home-');
   mkdirSync(join(home, '.claude', 'plugins'), { recursive: true });
   if (installed !== null) writeFileSync(join(home, '.claude', 'plugins', 'installed_plugins.json'), typeof installed === 'string' ? installed : JSON.stringify(installed));
-  const r = spawnSync(process.execPath, [join(HERE, 'machine-probe.mjs'), 'state', folder, 'en'], { encoding: 'utf8', env: { ...cleanEnv, HOME: home }, cwd: HERE });
+  const r = spawnNodeSync(process.execPath, [join(HERE, 'machine-probe.mjs'), 'state', folder, 'en'], { encoding: 'utf8', env: { ...cleanEnv, HOME: home }, cwd: HERE });
   return { status: r.status, out: JSON.parse(r.stdout) };
 }
 function fakePack(script) {

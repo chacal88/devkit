@@ -1,7 +1,7 @@
 // What the parts of roadmap-loop-upfront.test.mjs share (fast-suite D-6, the split at its section headings): 11 helpers and constants that more than one part uses. No test lives here and nothing is made when the module is imported: a folder, a spawn or a git call happens only when one of its functions runs. A test file never imports another test file; what two test files share is moved to a module like this one.
 import { writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawnSync } from 'node:child_process';
+import { spawnNodeSync } from '../../../scripts/git-fake.mjs';
 import { join } from 'node:path';
 import { git, roundRepo, cleanEnvLoop as cleanEnv, ROUND, world, roadmapText } from './test-fixtures.mjs';
 import { render, openChange } from './change-loop.mjs';
@@ -35,7 +35,7 @@ export function localSsh(calls = []) {
   }));
   return (host, argv, { input, timeout } = {}) => {
     calls.push({ host, argv, timeout });
-    const r = spawnSync(process.execPath, argv.slice(1), { input, encoding: 'utf8', env: { ...cleanEnv, HOME: home }, cwd: HERE });
+    const r = spawnNodeSync(process.execPath, argv.slice(1), { input, encoding: 'utf8', env: { ...cleanEnv, HOME: home }, cwd: HERE });
     return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
   };
 }

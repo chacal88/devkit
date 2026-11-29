@@ -9,12 +9,12 @@ Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · Base
 ADR 0039), then `origin/main` at `e1a8a7b` (`git rev-parse MERGE_HEAD` of that merge:
 `round-29-link-and-criteria-fixes` landed with ADR 0040, `split-roadmaps` moved the roadmap lines to
 `openspec/roadmaps/`, devkit-openspec 0.55.0 and devkit-core 0.18.7; this record numbered 0041 at
-`af6cb407`, the next free number; the joined board condition is D-36) · PRD / tech spec: n/a (`proposal.md`, `design.md`, `requirements.md` at attempt 8,
+`af6cb407`, the next free number, and 0044 by the coordinator's assignment after the merge of `git-seam-tests` (its record takes 0041); the joined board condition is D-36) · PRD / tech spec: n/a (`proposal.md`, `design.md`, `requirements.md` at attempt 8,
 `decisions.md`, `release.md`, the phase 1 proof under `proof/`). This is the revision phase 1's
 decision point asked for (`proof/decision.md`), brought in line with that merge: one run file and lock
 per roadmap, one scheduled task per project (design D-2 to D-8), and field fact 13 (D-25, task 2.15).
 
-"The record" is `docs/adr/0041-helper-conductor.md`, cited `ADR 0041` everywhere outside
+"The record" is `docs/adr/0044-helper-conductor.md`, cited `ADR 0044` everywhere outside
 test and fixture files; no task numbers it, renames it, bumps a version, writes a `CHANGELOG.md`
 line or moves a CI pin line: the delivery writes them at the merge (`release.md`, ADR 0034). No test
 or fixture cites the record (they are outside the citation rewrite).
@@ -598,7 +598,7 @@ the same commit edit this file's header (its base line) and any task the merge s
   paragraph are rewritten without the change sessions (design D-12, D-14); the tests
   `stage-models AC-1 the flow document …` and `stage-models AC-10 … the two model rows` assert it, and
   the `next --start-anyway`, places-taken, push and held-end changes of 5.1 are the same commit's.
-- [x] 5.6 The records (D-16): ADR 0021's status line, the `- Amended by ADR 0041` lines
+- [x] 5.6 The records (D-16): ADR 0021's status line, the `- Amended by ADR 0044` lines
   of ADR 0004, 0006, 0008, 0010, 0011, 0013, 0014, 0017, 0020,
   0022, 0023 and 0026, after the pin rule's grep; the class E test "upfront ADR 0021: the documents follow";
   the class K tests of ADR 0022 and ADR 0026 (`guard.test.mjs` "setup AC-2 records",
@@ -743,14 +743,14 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
 `roadmap-loop.mjs` in the map. The tasks run in the order listed (7.10 to 7.13 and 7.15, then 7.14 and
 7.16, then 7.17 to 7.19, then 7.20a, 7.20, 7.20b, 7.21 and 7.22, before 7.8, and 7.9 last). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
 
-- [x] 7.1 The record (D-26, D-28): the adr-author already revised `ADR 0041` at `dd27f311` (its context
+- [x] 7.1 The record (D-26, D-28): the adr-author already revised `ADR 0044` at `dd27f311` (its context
   bullet on probe 2's envelope names the real firing's form, the tag first with no header; decision
   2's detection reads the `<scheduled-task name="devkit-roadmap-tick-...">` tag with or without the
   scheduler's header and the line `devkit-roadmap-tick: <root>` inside it; decision 3's sweep says a
   sweep action the tick's session did not carry out waits for the run's next claim). This task is the
   adr-reviewer agent's pass on the record as revised there; the adr-author is handed it again only
   for a finding of that review. The decisions themselves stay. Files:
-  `docs/adr/0041-helper-conductor.md` (only on a finding). Check: the adr-reviewer agent passes the
+  `docs/adr/0044-helper-conductor.md` (only on a finding). Check: the adr-reviewer agent passes the
   record, and `python3 scripts/check.py` exits 0 (green since this plan revision put round 2's
   Portuguese quotes in backticks).
 - [x] 7.2 A real firing's first message (D-26): the six D-26 rows first (four new tests in
@@ -1022,7 +1022,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   passes, `grep -c "^- \[x\] lite-task-checks-before-commit " openspec/roadmaps/coordinator.md` prints
   `1`, `grep -c "^- \[ \] merge-setup-at-base " openspec/roadmaps/coordinator.md` prints `1`, and
   `python3 scripts/check.py` exits 0.
-- [x] 7.20a The record (D-38 (a)4): hand the adr-author the revision of `ADR 0041`: its Amends line and
+- [x] 7.20a The record (D-38 (a)4): hand the adr-author the revision of `ADR 0044`: its Amends line and
   a note that rule (a)1 amends ADR 0022 decision 9 for a train pull request GitHub reports `CLEAN`
   (merged by `gh pr merge --merge --match-head-commit --body`, which the ruleset still gates, never
   `--admin`), and why that is not ADR 0002's rejected "the skill merges directly at 8/8"; decision
@@ -1032,10 +1032,10 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   its reason in the merge commit's body (`--body`, the text of D-38 (a)1), not in
   `openspec/trains/<n>.md`, and bound 5 literal (anything not `CLEAN` keeps auto-merge and the wait).
   Then the adr-reviewer agent passes the record. The coordinator records the plan's re-approval only
-  after that pass. Files: `docs/adr/0041-helper-conductor.md`. Check: the adr-reviewer agent passes
-  the record, `grep -c "match-head-commit" docs/adr/0041-helper-conductor.md` and
-  `grep -c "idle train claim" docs/adr/0041-helper-conductor.md` each print at least `1` (both `0`
-  before), `grep -c -- "--body" docs/adr/0041-helper-conductor.md` prints at least `1`, and
+  after that pass. Files: `docs/adr/0044-helper-conductor.md`. Check: the adr-reviewer agent passes
+  the record, `grep -c "match-head-commit" docs/adr/0044-helper-conductor.md` and
+  `grep -c "idle train claim" docs/adr/0044-helper-conductor.md` each print at least `1` (both `0`
+  before), `grep -c -- "--body" docs/adr/0044-helper-conductor.md` prints at least `1`, and
   `python3 scripts/check.py` exits 0.
 - [x] 7.20 A clean train pull request is merged directly, within the five bounds (D-38 (a)1, the Mac's
   defect 15): D-38's 7.20 rows first, test first (the clean row, the bound 3 row, the bound 4 rows of

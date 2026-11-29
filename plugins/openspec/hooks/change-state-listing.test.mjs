@@ -3,7 +3,8 @@
 // and prints what reading them one after another prints. What the parts share is in test-fixtures.mjs and change-loop-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
+import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -12,6 +13,8 @@ import * as changeLoopModule from './change-loop.mjs';
 import { main, runFilePath } from './change-loop.mjs';
 import { LOOP, IDENT, addChange } from './change-loop-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
+
+fakeGitFile();
 
 for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
 
@@ -74,7 +77,7 @@ function listing() {
   return t;
 }
 
-const realLoop = (cwd, env, extra) => spawnSync(process.execPath, [LOOP, 'state', ...extra], { cwd, env: { ...env, ...SET }, encoding: 'utf8' });
+const realLoop = (cwd, env, extra) => spawnNodeSync(process.execPath, [LOOP, 'state', ...extra], { cwd, env: { ...env, ...SET }, encoding: 'utf8' });
 
 // Invariant (AC-1, AC-3, D-2): the listing's reads overlap, never beyond the bound, and no child takes the index lock.
 test('state-listing-speed AC-1 the reads of the listing overlap', () => {

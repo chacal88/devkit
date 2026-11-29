@@ -1,0 +1,38 @@
+git-seam-tests task 4.10: the CLAUDE.md lines this change makes stale (D-13), for the retro
+
+CLAUDE.md is not edited by this change (`git diff --quiet e1a8a7b7 -- CLAUDE.md` exits 0). Each entry quotes the
+line verbatim as it stands at e1a8a7b7 (the same text on the head), proposes its replacement and names the figure
+of proof/times.txt it rests on. The retro stage copies each entry into retro.md as a doc-update proposal for the
+owner; no retro.md is written here.
+
+## CLAUDE.md line 33
+Current:
+| The suite's test files, each in its own process, several at once, no more than three quarters of the cores and holding new files while the machine's load is at or above its core count (about 12 minutes on an idle 14-core machine, as measured; the train and `main` run it, a change runs it only where `CONTRIBUTING.md` asks; run it as a background command of the tool, never with a shell `&`) | `node scripts/test-suite.mjs` |
+Proposed:
+| The suite's test files, each in its own process, several at once, no more than three quarters of the cores and holding new files while the machine's load is at or above its core count (about 6 minutes on an idle 14-core machine on the fake git, as measured; 12:39 on real git, which the train and `main` use; the seconds were measured on a shared machine) | `node scripts/test-suite.mjs` |
+Figures (proof/times.txt): whole suite on the fake 360.5 s; on real git 759.4 s (head ba238e5b, batch a)
+
+## CLAUDE.md line 34
+Current:
+| The tests the change's own files map to (the last phase's gate, which is the evidence gate, the proof, after a base merge; about 17 minutes for a change on `change-loop.mjs` beside another gate; `scripts/test-map.json`; the `unit-tests` stage runs the declared `devkit.tests.unit`, none here) | `node scripts/test-suite.mjs --own-files` |
+Proposed:
+| The tests the change's own files map to (the last phase's gate, which is the evidence gate, the proof, after a base merge; about 5 minutes for a change on `change-loop.mjs` on the fake git, about 8 on real git; `scripts/test-map.json`; the `unit-tests` stage runs the declared `devkit.tests.unit`, none here) | `node scripts/test-suite.mjs --own-files` |
+Figures (proof/times.txt): full --own-files gate on the fake 287.2 s, on real git 466.9 s (probe on change-loop.mjs, batch d)
+
+## CLAUDE.md line 35
+Current:
+| The own tests of the change's own files, the map's `direct` entries (every phase gate but the last; about 7 minutes for a change on `change-loop.mjs` beside another gate, as measured: a run cannot end before its largest selected test file; `scripts/test-map.json`) | `node scripts/test-suite.mjs --own-files --direct` |
+Proposed:
+| The own tests of the change's own files, the map's `direct` entries (every phase gate but the last; about 3 minutes for a change on `change-loop.mjs` on the fake git, about 4 on real git, as measured: a run cannot end before its largest selected test file; `scripts/test-map.json`) | `node scripts/test-suite.mjs --own-files --direct` |
+Figures (proof/times.txt): --own-files --direct on the fake 158.0 s, on real git 252.0 s (the same probe, batch d)
+
+## CLAUDE.md line 53
+Current:
+- Each selective gate part (`node scripts/test-suite.mjs --own-files --direct` at a phase gate, `node scripts/test-suite.mjs --own-files` at the evidence gate) is its own `pass` row in `evidence.md`, never a whole-suite pass: the row's summary copies the run's `selected` lines, or names the file under `proof/` that holds them, together with the `suite:` line. A run that selected nothing reads `pass: selected no test file (<n> own files)`.
+Proposed:
+- Each selective gate part (`node scripts/test-suite.mjs --own-files --direct` at a phase gate, `node scripts/test-suite.mjs --own-files` at the evidence gate) is its own `pass` row in `evidence.md`, never a whole-suite pass: the row's summary copies the run's `selected` lines, or names the file under `proof/` that holds them, together with the `suite:` line. A run that selected nothing reads `pass: selected no test file (<n> own files)`. A gate part run with `DEVKIT_SUITE_GIT=real` is its own row too, with its own `selected` and `suite:` lines.
+Figures (proof/times.txt): none (a rule, not a time)
+
+## Proposed new Commands row (after line 35)
+| The same selection or the whole suite on real git instead of the fake (the train and a push to `main` set it; a change runs it only where the plan asks) | `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs [--own-files [--direct]]` |
+Figures (proof/times.txt): whole suite on real git 759.4 s, 100.9% of the base (752.6 s).

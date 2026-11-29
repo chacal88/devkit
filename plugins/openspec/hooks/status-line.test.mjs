@@ -7,12 +7,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync, existsSync, realpathSync, symlinkSync, appendFileSync, chmodSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
+import { fakeGitFile, spawnNode, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 import { gitRepo, git, planChange, fakeGh, putRun, runFileOf, SET_LOOP as SET } from './test-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { HERE, LOOP } from './change-loop-fixtures.mjs';
 import { MESSAGES } from './change-loop.mjs';
 import { main, inputOf, lineOfChange, countsLine, columns } from './status-line.mjs';
+
+fakeGitFile();
 
 const BAR = join(HERE, 'status-line.mjs');
 
@@ -380,14 +383,14 @@ test('run-status-bar AC-5 calls: a plan-stage state --change in a real process m
   };
   await t.test('the state command', () => {
     const p = planned();
-    const r = spawnSync(process.execPath, [LOOP, 'state', '--change', 'feat', '--lang', 'en'], { cwd: p.root, env: p.env, encoding: 'utf8' });
+    const r = spawnNodeSync(process.execPath, [LOOP, 'state', '--change', 'feat', '--lang', 'en'], { cwd: p.root, env: p.env, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.equal(JSON.parse(r.stdout).changes[0].change, 'feat');
     assert.deepEqual(p.gh.calls(), []);
   });
   await t.test('the bar', () => {
     const p = planned();
-    const r = spawnSync(process.execPath, [BAR, '--lang', 'en'], { cwd: p.root, env: p.env, input: JSON.stringify({ session_id: 'S-x', cwd: p.root }), encoding: 'utf8' });
+    const r = spawnNodeSync(process.execPath, [BAR, '--lang', 'en'], { cwd: p.root, env: p.env, input: JSON.stringify({ session_id: 'S-x', cwd: p.root }), encoding: 'utf8' });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.match(r.stdout, /^.+ feat · .+ · \d+ of \d+\n$/u, 'the bar drew the change\'s line from the real state');
     assert.deepEqual(p.gh.calls(), []);
@@ -501,7 +504,7 @@ test('run-status-bar AC-5 failure: SIGTERM, SIGINT and SIGHUP end the real bar a
       writeFileSync(join(shim, 'bin', 'openspec'), `#!/bin/sh\necho $$ > ${JSON.stringify(pidFile)}\nexec sleep 300\n`);
       chmodSync(join(shim, 'bin', 'openspec'), 0o755);
       const env = { ...process.env, ...SET, PATH: `${join(shim, 'bin')}:${process.env.PATH}` };
-      const child = spawn(process.execPath, [BAR, '--lang', 'en'], { cwd: root, env, stdio: ['pipe', 'pipe', 'pipe'] });
+      const child = spawnNode(process.execPath, [BAR, '--lang', 'en'], { cwd: root, env, stdio: ['pipe', 'pipe', 'pipe'] });
       let out = '';
       child.stdout.on('data', (d) => { out += d; });
       child.stdin.end(JSON.stringify({ session_id: 'S-x', cwd: root }));
@@ -827,11 +830,13 @@ test('run-status-bar AC-5 read-only: the source writes nothing, spawns only node
     assert.doesNotMatch(bare, /\b(?:write|append|mkdir|rm|rmdir|unlink|rename|copyFile|truncate|chmod|chown|symlink|link|utimes|createWriteStream|open)\w*\s*\(/);
   });
   await t.test('every spawned program is node, git or the injected state command', () => {
-    const calls = [...source.matchAll(/\b(spawn|spawnSync|execFile|execFileSync|exec|execSync|fork)\s*\(\s*([^,)]+)/g)].filter((m) => !/^(?:import|function)/.test(m[0]));
+    // execGit(args, options) is the git spawn of the seam (git-seam-tests D-3): its program is git by name, its first argument the argv.
+    const calls = [...source.matchAll(/\b(spawn|spawnSync|execFile|execFileSync|exec|execSync|fork|execGit)\s*\(\s*([^,)]+)/g)].filter((m) => !/^(?:import|function)/.test(m[0]));
     assert.ok(calls.length >= 2, 'it spawns git and the state command');
     for (const [, fn, first] of calls) {
-      assert.ok(['spawn', 'execFileSync'].includes(fn), `no ${fn}`);
-      assert.ok(["'git'", 'process.execPath', 'program'].includes(first.trim()), `${fn} of ${first}`);
+      assert.ok(['spawn', 'execFileSync', 'execGit'].includes(fn), `no ${fn}`);
+      if (fn === 'execGit') assert.ok(first.trim().startsWith('['), `execGit of ${first}`);
+      else assert.ok(["'git'", 'process.execPath', 'program'].includes(first.trim()), `${fn} of ${first}`);
     }
     assert.doesNotMatch(source, /shell\s*:/);
     assert.doesNotMatch(source, /['"](?:gh|claude|curl|sh|bash)['"]/);
@@ -916,7 +921,7 @@ test('run-status-bar AC-1 usage: an unknown option prints nothing on standard ou
 // Invariant (B-46): the real process stops waiting for an input that stays open after 1 second (the 10-second default would fail this).
 test('run-status-bar AC-1 input: a standard input left open is read as no fields after one second and the process exits 0', async () => {
   const folder = tmpFolder('devkit-bar-open-');
-  const child = spawn(process.execPath, [BAR, '--lang', 'en'], { cwd: folder, stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, ...SET } });
+  const child = spawnNode(process.execPath, [BAR, '--lang', 'en'], { cwd: folder, stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, ...SET } });
   child.stdin.on('error', () => {});
   let out = '';
   let err = '';

@@ -4,9 +4,8 @@
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { loadavg, cpus } from 'node:os';
-import { isChangeId, isRoadmapName, listRoadmaps, roadmapOfId, mainCheckout, commonDirOf, localRunFilePath, localRunFiles, CLAIM_STALE_MS, claimStaleMs } from './guard.mjs';
+import { isChangeId, isRoadmapName, listRoadmaps, roadmapOfId, mainCheckout, commonDirOf, localRunFilePath, localRunFiles, CLAIM_STALE_MS, claimStaleMs, execGit } from './guard.mjs';
 import { LoopUsageError } from './change-loop.mjs'; // used only when a function runs, so the import cycle is harmless
 import { readSlots } from './test-slots.mjs'; // the machine's test ledger, read-only
 
@@ -69,7 +68,7 @@ export function limitOf(value) {
 export function runFilePath(cwd, roadmap = 'default') {
   let common;
   try {
-    common = execFileSync('git', ['-C', cwd, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    common = execGit(['-C', cwd, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch { throw new LoopUsageError(`${cwd} is not inside a git repository`); }
   return join(common, 'devkit', roadmap === 'default' ? 'roadmap-run.json' : `roadmap-run-${roadmap}.json`);
 }

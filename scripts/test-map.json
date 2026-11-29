@@ -54,7 +54,13 @@
     "plugins/compozy/skills/test-tmp.mjs": [],
     "plugins/core/skills/review-change/scripts/test-tmp.mjs": [],
     "plugins/openspec/hooks/test-fixtures.mjs": [],
-    "plugins/openspec/hooks/test-tmp.mjs": []
+    "plugins/openspec/hooks/test-tmp.mjs": [],
+    "scripts/git-fake-preload.mjs": [
+      "plugins/openspec/hooks/git-fake.test.mjs"
+    ],
+    "scripts/git-fake.mjs": [
+      "plugins/openspec/hooks/git-fake.test.mjs"
+    ]
   },
   "files": {
     ".claude-plugin/marketplace.json": [
@@ -167,10 +173,12 @@
       "plugins/openspec/hooks/guard.test.mjs"
     ],
     "plugins/compozy/kit/scripts/gen-agents.mjs": [
-      "plugins/compozy/kit/scripts/gen-agents.test.mjs"
+      "plugins/compozy/kit/scripts/gen-agents.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs"
     ],
     "plugins/compozy/kit/scripts/install-kit.mjs": [
       "plugins/compozy/kit/scripts/install-kit.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs"
     ],
     "plugins/compozy/kit/templates/": [
@@ -385,21 +393,32 @@
     "plugins/core/skills/plan-readiness-review/templates/report.md": [
       "plugins/openspec/hooks/flow-check.test.mjs"
     ],
+    "plugins/core/skills/requirements-grill/SKILL.md": [
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/change-loop-remote-state.test.mjs",
+      "plugins/openspec/hooks/guard.test.mjs"
+    ],
     "plugins/core/skills/review-change/SKILL.md": [
       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
       "plugins/openspec/hooks/validate-type.test.mjs"
+    ],
+    "plugins/core/skills/review-change/scripts/git-seam.mjs": [
+      "plugins/core/skills/review-change/scripts/review-round.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs"
     ],
     "plugins/core/skills/review-change/scripts/review-round.mjs": [
       "plugins/compozy/kit/scripts/devkit-kit.test.mjs",
       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
       "plugins/openspec/hooks/deliver-check-items.test.mjs",
       "plugins/openspec/hooks/deliver-check-merge-mode.test.mjs",
-      "plugins/openspec/hooks/deliver-check-records.test.mjs"
+      "plugins/openspec/hooks/deliver-check-records.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs"
     ],
     "plugins/core/skills/review-change/scripts/review-round.workflow.js": [
       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
       "plugins/openspec/hooks/deliver-check-items.test.mjs",
-      "plugins/openspec/hooks/deliver-check-merge-mode.test.mjs"
+      "plugins/openspec/hooks/deliver-check-merge-mode.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs"
     ],
     "plugins/design/skills/design-business-discovery/templates/STATE.md": [
       "plugins/openspec/hooks/change-loop-declared.test.mjs",
@@ -479,7 +498,8 @@
     ],
     "plugins/openspec/hooks/archive-links.mjs": [
       "plugins/openspec/hooks/archive-links.test.mjs",
-      "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs"
+      "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs"
     ],
     "plugins/openspec/hooks/change-loop-fixtures.mjs": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
@@ -523,6 +543,7 @@
       "plugins/openspec/hooks/delivery-train-boarding.test.mjs",
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/jira-task.test.mjs",
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
@@ -577,6 +598,7 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/merge-setup.test.mjs",
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
@@ -628,6 +650,7 @@
       "plugins/openspec/hooks/delivery-train-archives.test.mjs",
       "plugins/openspec/hooks/delivery-train-boarding.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/release-note.test.mjs",
       "plugins/openspec/hooks/release-tags.test.mjs",
@@ -692,6 +715,7 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/merge-setup.test.mjs",
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
@@ -813,6 +837,7 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
       "plugins/openspec/hooks/project-loop-next.test.mjs",
@@ -864,6 +889,7 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/merge-setup.test.mjs",
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
@@ -928,6 +954,7 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/jira-task.test.mjs",
       "plugins/openspec/hooks/merge-setup.test.mjs",
@@ -986,6 +1013,7 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/merge-setup.test.mjs",
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
@@ -1043,6 +1071,7 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/merge-setup.test.mjs",
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
@@ -1106,6 +1135,7 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/merge-setup.test.mjs",
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
@@ -1163,6 +1193,7 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/merge-setup.test.mjs",
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
@@ -1188,6 +1219,7 @@
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
     ],
     "plugins/openspec/hooks/request-file.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/request-file.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-conductor.test.mjs"
     ],
@@ -1236,6 +1268,7 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/merge-setup.test.mjs",
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
@@ -1296,6 +1329,7 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/merge-setup.test.mjs",
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
@@ -1331,18 +1365,22 @@
       "plugins/openspec/hooks/stage-models-table.test.mjs"
     ],
     "plugins/openspec/hooks/standing-answers.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-conductor.test.mjs",
       "plugins/openspec/hooks/standing-answers.test.mjs"
     ],
     "plugins/openspec/hooks/status-line.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs"
     ],
     "plugins/openspec/hooks/test-slots.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-conductor.test.mjs",
       "plugins/openspec/hooks/test-slots.test.mjs"
     ],
     "plugins/openspec/hooks/tick-gate.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-conductor.test.mjs",
       "plugins/openspec/hooks/tick-gate.test.mjs"
     ],
@@ -1350,7 +1388,8 @@
       "plugins/openspec/hooks/delivery-train-after.test.mjs",
       "plugins/openspec/hooks/delivery-train-archives.test.mjs",
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
-      "plugins/openspec/hooks/delivery-train-next.test.mjs"
+      "plugins/openspec/hooks/delivery-train-next.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs"
     ],
     "plugins/openspec/schemas/": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
@@ -1413,6 +1452,7 @@
       "plugins/openspec/hooks/flow-check.test.mjs"
     ],
     "plugins/openspec/skills/devkit/scripts/changes-under-way.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs"
     ],
     "plugins/openspec/skills/devkit/scripts/fixtures/": [
@@ -1421,6 +1461,7 @@
       "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs"
     ],
     "plugins/openspec/skills/devkit/scripts/gh-version.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/skills/devkit/scripts/gh-version.test.mjs"
     ],
     "plugins/openspec/skills/devkit/scripts/github-setup.mjs": [
@@ -1431,6 +1472,7 @@
       "plugins/openspec/hooks/delivery-train-boarding.test.mjs",
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs",
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
     ],
@@ -1442,17 +1484,21 @@
       "plugins/openspec/skills/devkit/scripts/install-schemas.test.mjs"
     ],
     "plugins/openspec/skills/devkit/scripts/kit-installer.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs"
     ],
     "plugins/openspec/skills/devkit/scripts/project-settings.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/skills/devkit/scripts/project-settings.test.mjs"
     ],
     "plugins/openspec/skills/devkit/scripts/setup-block.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
     ],
     "plugins/openspec/skills/devkit/scripts/ship-entry.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/skills/devkit/scripts/ship-entry.test.mjs"
     ],
     "plugins/openspec/skills/ship-change/SKILL.md": [
@@ -1560,11 +1606,13 @@
       "plugins/openspec/hooks/delivery-train-boarding.test.mjs",
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
+      "plugins/openspec/hooks/git-fake.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs",
       "plugins/openspec/hooks/test-tmp.test.mjs"
     ]
   },
   "scanners": [
+    "plugins/openspec/hooks/git-seam.test.mjs",
     "plugins/openspec/hooks/guard.test.mjs",
     "plugins/openspec/hooks/test-suite.test.mjs",
     "plugins/openspec/hooks/test-tmp.test.mjs"
@@ -1617,6 +1665,7 @@
       "plugins/openspec/hooks/flow-check.test.mjs"
     ],
     "plugins/openspec/hooks/guard.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/stage-models-spend.test.mjs"
     ],
@@ -1624,6 +1673,7 @@
       "plugins/openspec/hooks/jira-task.test.mjs"
     ],
     "plugins/openspec/hooks/machine-probe.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs"
     ],
     "plugins/openspec/hooks/merge-setup.mjs": [

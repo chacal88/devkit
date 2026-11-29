@@ -1,7 +1,7 @@
 # ADR 0008: The reviewer round may run as one Workflow script
 
 - Status: accepted
-- Amended by ADR 0041 (0041-helper-conductor.md)
+- Amended by ADR 0044 (0044-helper-conductor.md)
 - Date: 2026-11-11
 - Change: review-workflow
 

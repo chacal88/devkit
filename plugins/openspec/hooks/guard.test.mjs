@@ -2324,13 +2324,13 @@ test('multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph an
   assert.match(namedRead('plugins', 'openspec', 'README.md'), /`\/devkit roadmap \[<name>\] \[round <k>\] \[<n>\]` runs a roadmap's ready changes/);
 });
 
-// Invariant: the config's ADRs line carries the multi-roadmaps entry (0039, with its amends), then the entry of round-29-link-and-criteria-fixes (0040), and ends with the helper-conductor entry (0041, superseding 0021). Layer: config text. Suite: guard.
-// class E (helper-conductor, ADR 0041 numbered at the merge of origin/main)
+// Invariant: the config's ADRs line carries the multi-roadmaps entry (0039, with its amends), then the entry of round-29-link-and-criteria-fixes (0040), and ends with the helper-conductor entry (0044, superseding 0021). Layer: config text. Suite: guard.
+// class E (helper-conductor, ADR 0044 numbered at the merge of origin/main)
 test('multi-roadmaps D-14 config: the ADRs line carries the multi-roadmaps and round-29 entries, and ends with the helper-conductor entry', () => {
   const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
   assert.match(line, /; ADR 0039 several named roadmaps, each run on its own bookkeeping file and all runs sharing one pool, amends 0003, 0010 and 0013; /, line.slice(-500));
-  assert.match(line, /; ADR 0040 the numbering of an unnumbered ADR also rewrites its citations in the folder of the change being delivered, amends 0034; ADR 0041 /, line.slice(-500));
-  assert.match(line, /; ADR 0041 a roadmap run conducted by one scheduled task of the project, [^;]*supersedes 0021[^;]*\)$/, line.slice(-500));
+  assert.match(line, /; ADR 0040 the numbering of an unnumbered ADR also rewrites its citations in the folder of the change being delivered, amends 0034; ADR 0044 /, line.slice(-500));
+  assert.match(line, /; ADR 0044 a roadmap run conducted by one scheduled task of the project, [^;]*supersedes 0021[^;]*\)$/, line.slice(-500));
 });
 
 // ---------------------------------------------------------------- a tick never asks (helper-conductor D-10, AC-6)

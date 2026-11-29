@@ -18,10 +18,14 @@ import {
   cleanEnv, project, withTestBranch, CHECK, SUPPORT, OWN, PENDING, verdictAt, OPEN_FINDING, withTwo, HERE, decideRow, sayOf, eventFile, ON_MAIN, ci,
   TWO_PRS_LINE, pushBranch, NOT_DEFAULT, conflicting,
 } from './delivery-models-fixtures.mjs';
+import { fakeGitFile, realGit } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---- supportState and resolutionState on real Git
 
-test('delivery-models support state: no support branch, then one with a merge in progress, then a resolved one', () => {
+test('delivery-models support state: no support branch, then one with a merge in progress, then a resolved one', (t) => {
+  realGit(t);
   const { s } = conflicting();
   const none = s.state().twoPrs.support;
   assert.deepEqual(none, { branch: SUPPORT_BRANCH, exists: false, worktree: null, path: s.wtPath(SUPPORT_BRANCH), merging: null, head: null, hasTask: false, hasTest: false, pushed: false });
@@ -38,7 +42,8 @@ test('delivery-models support state: no support branch, then one with a merge in
   assert.equal(s.state().twoPrs.support.hasTask, false, 'the task branch moved past the support branch');
 });
 
-test('delivery-models resolution state: own commits are the resolution and the fixes, never what the test branch brought or a clean merge', () => {
+test('delivery-models resolution state: own commits are the resolution and the fixes, never what the test branch brought or a clean merge', (t) => {
+  realGit(t);
   const { s } = conflicting();
   mergeIntoSupport(s, s.next());
   const resolved = resolveSupport(s.next());
@@ -54,7 +59,8 @@ test('delivery-models resolution state: own commits are the resolution and the f
   assert.ok(r.commits.every((c) => typeof c.diff === 'string' && c.diff.startsWith('git ')), 'each own commit has the command that prints its diff');
 });
 
-test('delivery-models resolution state: no support branch, or only clean merges, is approved with no verdict (neg)', () => {
+test('delivery-models resolution state: no support branch, or only clean merges, is approved with no verdict (neg)', (t) => {
+  realGit(t);
   const s = scenario();
   assert.deepEqual([s.state().twoPrs.resolution.approved, s.state().twoPrs.resolution.commits], [true, []]);
   const o = s.addWt('other', { from: 'origin/develop' });
@@ -67,7 +73,8 @@ test('delivery-models resolution state: no support branch, or only clean merges,
   assert.deepEqual([r.commits, r.approved, r.missing], [[], true, []]);
 });
 
-test('delivery-models resolution state: a verdict that is missing, stale, rejected or holds an undisposed finding is named', () => {
+test('delivery-models resolution state: a verdict that is missing, stale, rejected or holds an undisposed finding is named', (t) => {
+  realGit(t);
   const { s } = conflicting();
   mergeIntoSupport(s, s.next());
   const resolved = resolveSupport(s.next());
@@ -82,7 +89,8 @@ test('delivery-models resolution state: a verdict that is missing, stale, reject
   assert.deepEqual(r.rejected, [], 'a stale rejection is not a current one');
 });
 
-test('delivery-models resolution state: a finding fixed in a commit of the support branch is disposed; one fixed in nothing is not', () => {
+test('delivery-models resolution state: a finding fixed in a commit of the support branch is disposed; one fixed in nothing is not', (t) => {
+  realGit(t);
   const { s } = conflicting();
   mergeIntoSupport(s, s.next());
   const resolved = resolveSupport(s.next());
@@ -92,7 +100,8 @@ test('delivery-models resolution state: a finding fixed in a commit of the suppo
   assert.equal(s.state().twoPrs.resolution.undisposed.length, 0);
 });
 
-test('delivery-models resolution state: refs that cannot be read give an error and no approval, never a throw', () => {
+test('delivery-models resolution state: refs that cannot be read give an error and no approval, never a throw', (t) => {
+  realGit(t);
   const { s } = conflicting();
   mergeIntoSupport(s, s.next());
   const r = deliver.resolutionState(s.wt, 'feat', { taskRef: 'refs/heads/nope', supportRef: `refs/heads/${SUPPORT_BRANCH}` });
@@ -103,7 +112,8 @@ test('delivery-models resolution state: refs that cannot be read give an error a
 
 const judgedOn = (base) => new RegExp(`the delivery contract of feat is judged on the pull request to ${base}`);
 
-test('delivery-models P6: a pull request to the test branch from the task branch says where the contract is judged and judges no item', () => {
+test('delivery-models P6: a pull request to the test branch from the task branch says where the contract is judged and judges no item', (t) => {
+  realGit(t);
   const s = scenario();
   put(s.wt, { 'src/a.ts': 'later\n' });
   commitAll(s.wt, 'a commit after the proof: items 2 and 4 would be stale');
@@ -132,7 +142,8 @@ function supportWithResolution(s, review) {
   return resolved;
 }
 
-test('delivery-models P6: from the support branch with both verdicts approved at the newest own commit, the check passes', () => {
+test('delivery-models P6: from the support branch with both verdicts approved at the newest own commit, the check passes', (t) => {
+  realGit(t);
   const { s } = conflicting();
   supportWithResolution(s, {});
   const r = supportCi(s);
@@ -141,7 +152,8 @@ test('delivery-models P6: from the support branch with both verdicts approved at
   assert.doesNotMatch(r.out, TWO_PRS_LINE);
 });
 
-test('delivery-models P6: from the support branch with a verdict missing, the check fails naming it', () => {
+test('delivery-models P6: from the support branch with a verdict missing, the check fails naming it', (t) => {
+  realGit(t);
   const { s } = conflicting();
   supportWithResolution(s, null);
   const r = supportCi(s);
@@ -149,7 +161,8 @@ test('delivery-models P6: from the support branch with a verdict missing, the ch
   assert.match(TWO_PRS_LINE.exec(r.out)[1], /missing code-quality-reviewer, test-coverage-reviewer/);
 });
 
-test('delivery-models P6: from the support branch with a stale verdict, the check fails naming the reviewer', () => {
+test('delivery-models P6: from the support branch with a stale verdict, the check fails naming the reviewer', (t) => {
+  realGit(t);
   const { s } = conflicting();
   supportWithResolution(s, {});
   put(s.wtPath(SUPPORT_BRANCH), { 'src/a.ts': 'kept\n' });
@@ -159,7 +172,8 @@ test('delivery-models P6: from the support branch with a stale verdict, the chec
   assert.match(TWO_PRS_LINE.exec(r.out)[1], /stale code-quality-reviewer, test-coverage-reviewer/);
 });
 
-test('delivery-models P6: from the support branch with a rejected verdict or an undisposed blocking finding, the check fails naming them', () => {
+test('delivery-models P6: from the support branch with a rejected verdict or an undisposed blocking finding, the check fails naming them', (t) => {
+  realGit(t);
   const { s } = conflicting();
   supportWithResolution(s, { verdict: { 'code-quality-reviewer': 'rejected' }, findings: { 'code-quality-reviewer': '- [blocking] F1 src/a.ts:1 lost a line\n' }, consensus: 'FAIL (round 1/2)' });
   const r = supportCi(s);
@@ -171,7 +185,8 @@ test('delivery-models P6: from the support branch with a rejected verdict or an 
   assert.deepEqual([j.pass, j.twoPrs.pass, j.twoPrs.resolution.rejected, j.twoPrs.resolution.approved], [false, false, ['code-quality-reviewer'], false]);
 });
 
-test('delivery-models P6: a support branch that holds only clean merges has no resolution to review (neg)', () => {
+test('delivery-models P6: a support branch that holds only clean merges has no resolution to review (neg)', (t) => {
+  realGit(t);
   const s = scenario();
   const o = s.addWt('other', { from: 'origin/develop' });
   put(o, { 'src/c.ts': 'c\n' });
@@ -184,7 +199,8 @@ test('delivery-models P6: a support branch that holds only clean merges has no r
   assert.deepEqual([r.json().twoPrs.resolution.commits, r.json().twoPrs.resolution.approved], [[], true]);
 });
 
-test('delivery-models P6: the test branch\'s own config names no model while the default branch\'s says two-prs: still judged, by the default branch\'s copy', () => {
+test('delivery-models P6: the test branch\'s own config names no model while the default branch\'s says two-prs: still judged, by the default branch\'s copy', (t) => {
+  realGit(t);
   const { s } = conflicting();
   const o = s.addWt('lagging', { from: 'origin/develop' });
   put(o, { 'openspec/config.yaml': 'schema: devkit-lite\n' });
@@ -200,7 +216,8 @@ test('delivery-models P6: the test branch\'s own config names no model while the
   assert.match(TWO_PRS_LINE.exec(fromSupport.out)[1], /missing code-quality-reviewer/);
 });
 
-test('delivery-models P6: with the base branch not the default branch the test-branch pull request fails naming both, and no resolution rule runs', () => {
+test('delivery-models P6: with the base branch not the default branch the test-branch pull request fails naming both, and no resolution rule runs', (t) => {
+  realGit(t);
   const s = scenario();
   pushBranch(s, 'trunk');
   const r = ci(s, { base: 'develop', event: eventFile({ repository: { default_branch: 'trunk' } }) });
@@ -212,7 +229,8 @@ test('delivery-models P6: with the base branch not the default branch the test-b
 
 const noWrites = (s, before) => assert.equal(s.sim.writes().length, before, 'no create, close, merge or reopen is recorded');
 
-test('delivery-models AC-9 archive: the base archive pull request open and no test one opens it from the archive commits', () => {
+test('delivery-models AC-9 archive: the base archive pull request open and no test one opens it from the archive commits', (t) => {
+  realGit(t);
   const s = archiving();
   const before = s.sim.writes().length;
   const n = s.next();
@@ -221,7 +239,8 @@ test('delivery-models AC-9 archive: the base archive pull request open and no te
   noWrites(s, before);
 });
 
-test('delivery-models AC-9 archive: the base archived and no test archive pull request opens it too', () => {
+test('delivery-models AC-9 archive: the base archived and no test archive pull request opens it too', (t) => {
+  realGit(t);
   const s = archiving();
   s.sim.merge(s.basePr);
   const state = s.state();
@@ -231,20 +250,23 @@ test('delivery-models AC-9 archive: the base archived and no test archive pull r
   assert.deepEqual([n.step, n.branch, n.base, n.from, n.exists], ['open-test-archive-pr', TEST_ARCHIVE, 'develop', 'chore/archive-feat', false]);
 });
 
-test('delivery-models AC-9 archive: a test branch that is not archived keeps the change from archived even when the base is', () => {
+test('delivery-models AC-9 archive: a test branch that is not archived keeps the change from archived even when the base is', (t) => {
+  realGit(t);
   const s = archiving();
   s.sim.merge(s.basePr);
   assert.notEqual(s.next().step, 'archived');
 });
 
-test('delivery-models AC-9 archive: the owner finished the cherry-pick, so the branch is taken as it is (exists: true)', () => {
+test('delivery-models AC-9 archive: the owner finished the cherry-pick, so the branch is taken as it is (exists: true)', (t) => {
+  realGit(t);
   const s = archiving();
   assert.equal(s.cutTest().status, 0);
   const n = s.next();
   assert.deepEqual([n.step, n.exists, n.branch], ['open-test-archive-pr', true, TEST_ARCHIVE]);
 });
 
-test('delivery-models AC-9 archive: a cherry-pick conflict left in the worktree stops naming its paths and the worktree', () => {
+test('delivery-models AC-9 archive: a cherry-pick conflict left in the worktree stops naming its paths and the worktree', (t) => {
+  realGit(t);
   const s = archiving();
   // develop already has a file at a path the archive adds
   const o = s.addWt('lagging', { from: 'origin/develop' });
@@ -261,7 +283,8 @@ test('delivery-models AC-9 archive: a cherry-pick conflict left in the worktree 
   noWrites(s, before);
 });
 
-test('delivery-models AC-9 archive: a test archive pull request closed without merging stops and is never reopened', () => {
+test('delivery-models AC-9 archive: a test archive pull request closed without merging stops and is never reopened', (t) => {
+  realGit(t);
   const s = archiving();
   s.cutTest();
   const testPr = s.testPr();
@@ -273,7 +296,8 @@ test('delivery-models AC-9 archive: a test archive pull request closed without m
   noWrites(s, before);
 });
 
-test('delivery-models AC-9 archive: a test archive pull request with failing checks stops naming them', () => {
+test('delivery-models AC-9 archive: a test archive pull request with failing checks stops naming them', (t) => {
+  realGit(t);
   const s = archiving();
   s.cutTest();
   const testPr = s.testPr();
@@ -285,7 +309,8 @@ test('delivery-models AC-9 archive: a test archive pull request with failing che
   noWrites(s, before);
 });
 
-test('delivery-models AC-9 archive: a test archive pull request merged while the test branch lacks the archive stops', () => {
+test('delivery-models AC-9 archive: a test archive pull request merged while the test branch lacks the archive stops', (t) => {
+  realGit(t);
   const s = archiving();
   git(s.main, 'worktree', 'add', '-q', '-b', TEST_ARCHIVE, s.testWt, 'origin/develop'); // the branch carries nothing
   const testPr = s.testPr();
@@ -295,7 +320,8 @@ test('delivery-models AC-9 archive: a test archive pull request merged while the
   assert.equal(n.reason, `archive pull request #${testPr} to develop is merged but develop still has openspec/changes/feat/; run again`);
 });
 
-test('delivery-models AC-9 archive: both archive pull requests open are ready, named together, and nothing is merged', () => {
+test('delivery-models AC-9 archive: both archive pull requests open are ready, named together, and nothing is merged', (t) => {
+  realGit(t);
   const s = archiving();
   s.cutTest();
   const testPr = s.testPr();
@@ -305,7 +331,8 @@ test('delivery-models AC-9 archive: both archive pull requests open are ready, n
   noWrites(s, before);
 });
 
-test('delivery-models AC-9 archive: the base archive merged and the test one open is ready, naming only the open one', () => {
+test('delivery-models AC-9 archive: the base archive merged and the test one open is ready, naming only the open one', (t) => {
+  realGit(t);
   const s = archiving();
   s.cutTest();
   const testPr = s.testPr();
@@ -314,7 +341,8 @@ test('delivery-models AC-9 archive: the base archive merged and the test one ope
   assert.deepEqual([n.step, n.list], ['archive-prs-ready', `#${testPr} to develop`]);
 });
 
-test('delivery-models AC-9 archive: both merged is archived', () => {
+test('delivery-models AC-9 archive: both merged is archived', (t) => {
+  realGit(t);
   const s = archiving();
   s.cutTest();
   const testPr = s.testPr();
@@ -324,14 +352,16 @@ test('delivery-models AC-9 archive: both merged is archived', () => {
   assert.deepEqual([n.step, n.folder], ['archived', '2026-11-09-feat']);
 });
 
-test('delivery-models AC-9 archive: a failing base archive pull request still stops as before, before the test one is opened (neg)', () => {
+test('delivery-models AC-9 archive: a failing base archive pull request still stops as before, before the test one is opened (neg)', (t) => {
+  realGit(t);
   const s = archiving();
   s.sim.setChecks(s.basePr, [CHECK('check', 'fail')]);
   const n = s.next();
   assert.deepEqual([n.step, n.archiveStep], ['stop-archive', 'archive-pr']);
 });
 
-test('delivery-models AC-9 archive: the summary names both archive pull requests as ready', () => {
+test('delivery-models AC-9 archive: the summary names both archive pull requests as ready', (t) => {
+  realGit(t);
   const s = archiving();
   s.cutTest();
   s.testPr();

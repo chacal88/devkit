@@ -3,7 +3,7 @@
 - Status: accepted
 - Amended by ADR 0021 (0021-a-roadmap-run-opens-every-change-at-its-start.md)
 - Amended by ADR 0029 (0029-a-project-slice-is-claimed-on-github-when-it-opens.md)
-- Amended by ADR 0041 (0041-helper-conductor.md)
+- Amended by ADR 0044 (0044-helper-conductor.md)
 - Date: 2026-11-22
 - Change: remote-worker
 - Amends: ADR 0013 (0013-the-roadmap-coordinator-is-the-owners-session.md), the hold of a start by

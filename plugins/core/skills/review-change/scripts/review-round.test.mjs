@@ -4,15 +4,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
+import { execGit } from './git-seam.mjs';
 import {
   loadRules, validateArgs, validateStage1, needsVerification, isRefutation, decide, oneLine, findingLine,
   outcomeOf, consensusOf, reviewerPrompt, verifierPrompt, writerPrompt, consolidate,
   VERIFIERS, verifyJobs, groupVotes, writeMismatch,
   STAGE1_SCHEMA, VOTE_SCHEMA, WRITE_SCHEMA, writeJobs, isHeaderLine, withoutHeaderLines, withoutSummary, summaryLine,
 } from './review-round.mjs';
+import { fakeGitFile, spawnNodeSync } from '../../../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(here, 'review-round.workflow.js');
@@ -538,7 +541,7 @@ let seq = 0;
 function cli(sub, input, { raw = false, cwd, env } = {}) {
   const file = join(scratch, `in-${seq += 1}.json`);
   writeFileSync(file, raw ? input : JSON.stringify(input));
-  const r = spawnSync(process.execPath, [CLI, sub, '--input', file], { encoding: 'utf8', cwd, env });
+  const r = spawnNodeSync(process.execPath, [CLI, sub, '--input', file], { encoding: 'utf8', cwd, env });
   let json = null;
   try { json = JSON.parse(r.stdout); } catch { /* not JSON */ }
   return { status: r.status, stdout: r.stdout, stderr: r.stderr, json };
@@ -605,16 +608,16 @@ test('review round: cli consolidate returns the consensus and the review.md sect
 });
 
 test('review round: cli usage errors exit 3 with the review usage prefix', () => {
-  const unknown = spawnSync(process.execPath, [CLI, 'explode', '--input', 'x.json'], { encoding: 'utf8' });
+  const unknown = spawnNodeSync(process.execPath, [CLI, 'explode', '--input', 'x.json'], { encoding: 'utf8' });
   assert.equal(unknown.status, 3);
   assert.match(unknown.stderr, /^review usage: /);
-  const none = spawnSync(process.execPath, [CLI], { encoding: 'utf8' });
+  const none = spawnNodeSync(process.execPath, [CLI], { encoding: 'utf8' });
   assert.equal(none.status, 3);
   assert.match(none.stderr, /^review usage: /);
-  const noInput = spawnSync(process.execPath, [CLI, 'stage1'], { encoding: 'utf8' });
+  const noInput = spawnNodeSync(process.execPath, [CLI, 'stage1'], { encoding: 'utf8' });
   assert.equal(noInput.status, 3);
   assert.match(noInput.stderr, /^review usage: .*--input/);
-  const missing = spawnSync(process.execPath, [CLI, 'stage1', '--input', join(scratch, 'nope.json')], { encoding: 'utf8' });
+  const missing = spawnNodeSync(process.execPath, [CLI, 'stage1', '--input', join(scratch, 'nope.json')], { encoding: 'utf8' });
   assert.equal(missing.status, 3);
   assert.match(missing.stderr, /^review usage: /);
 });
@@ -1141,7 +1144,7 @@ const GIT_ENV = {
   GIT_COMMITTER_NAME: 'devkit test', GIT_COMMITTER_EMAIL: 'test@devkit.invalid',
   GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null',
 };
-const gitIn = (root, ...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', env: GIT_ENV, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const gitIn = (root, ...args) => execGit(['-C', root, ...args], { encoding: 'utf8', env: GIT_ENV, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const putFiles = (root, files) => {
   for (const [f, body] of Object.entries(files)) {
     mkdirSync(dirname(join(root, f)), { recursive: true });
