@@ -1309,6 +1309,18 @@ function cmdRemote(ctx, args) {
     if (ctx.config(handle, `remote.${name}.url`) === undefined) throw new GitFailure(2, `error: No such remote '${name}'\n`);
     setConfig(handle, flags.has('--push') ? `remote.${name}.pushurl` : `remote.${name}.url`, url);
     ctx.changed = true;
+  } else if (sub === 'remove' || sub === 'rm') {
+    const { operands } = parseFlags(rest, {});
+    if (operands.length !== 1) throw refuse(`remote ${sub} with other arguments`);
+    const [name] = operands;
+    if (ctx.config(handle, `remote.${name}.url`) === undefined) throw new GitFailure(2, `error: No such remote: '${name}'\n`);
+    // git drops the remote's own keys, the remote-tracking branches, and the upstream of the branches that tracked it.
+    const tracking = handle.common.config.filter(([key, value]) => /^branch\..+\.remote$/.test(key) && value === name).map(([key]) => key.slice(0, -'.remote'.length));
+    unsetConfigPrefix(handle, `remote.${name}.`);
+    handle.common.config = handle.common.config.filter(([key]) => !tracking.some((branch) => key === `${branch}.remote` || key === `${branch}.merge`));
+    for (const ref of [...handle.common.refs.keys()]) if (ref.startsWith(`refs/remotes/${name}/`)) handle.common.refs.delete(ref);
+    for (const ref of [...handle.common.symrefs.keys()]) if (ref.startsWith(`refs/remotes/${name}/`)) handle.common.symrefs.delete(ref);
+    ctx.changed = true;
   } else if (sub === undefined || sub === '-v') {
     if (rest.length) throw refuse('remote with other arguments');
     const names = [...new Set(handle.common.config.map(([key]) => /^remote\.(.+)\.url$/.exec(key)?.[1]).filter(Boolean))].sort(byteOrder);
@@ -1577,7 +1589,22 @@ const checkedOutAt = (handle, name) => handle.common.handles.find((other) => oth
 function cmdBranch(ctx, args) {
   const handle = ctx.handle();
   const { fake } = ctx;
-  const { flags, operands } = parseFlags(args, { '--show-current': 'bool', '--list': 'bool', '-d': 'bool', '-D': 'bool', '-q': 'bool', '--quiet': 'bool', '--all': 'bool', '-a': 'bool', '-m': 'bool', '-M': 'bool' });
+  const { flags, operands } = parseFlags(args, { '--show-current': 'bool', '--list': 'bool', '-d': 'bool', '-D': 'bool', '-q': 'bool', '--quiet': 'bool', '--all': 'bool', '-a': 'bool', '-r': 'bool', '--remotes': 'bool', '-m': 'bool', '-M': 'bool', '--set-upstream-to': 'value', '-u': 'value' });
+  if (flags.has('--set-upstream-to') || flags.has('-u')) {
+    if (operands.length > 1) throw refuse('branch --set-upstream-to with two branches');
+    const upstream = (flags.get('--set-upstream-to') ?? flags.get('-u')).at(-1);
+    const name = operands[0] ?? branchOf(handle);
+    if (!name) throw fatal('HEAD does not point to a branch');
+    if (!handle.common.refs.has(`refs/heads/${name}`)) throw fatal(`branch '${name}' does not exist`);
+    const track = trackingOf(handle, upstream);
+    if (!track) {
+      if (handle.common.refs.has(`refs/heads/${upstream}`)) throw refuse('an upstream that is a local branch');
+      throw fatal(`the requested upstream branch '${upstream}' does not exist`);
+    }
+    setUpstream(ctx, handle, name, track.remote, track.branch);
+    if (!flags.has('-q') && !flags.has('--quiet')) ctx.print(`branch '${name}' set up to track '${upstream}'.\n`);
+    return;
+  }
   if (flags.has('-m') || flags.has('-M')) {
     if (operands.length < 1 || operands.length > 2) throw refuse('branch -m with other arguments');
     const [from, to] = operands.length === 2 ? operands : [branchOf(handle), operands[0]];
@@ -1634,10 +1661,12 @@ function cmdBranch(ctx, args) {
     return;
   }
   if (flags.has('--list') || !operands.length) {
-    const names = branchNames(handle);
-    const patterns = operands.map((pattern) => globRegex(pattern));
+    const remotesOnly = (flags.has('-r') || flags.has('--remotes')) && !flags.has('--all') && !flags.has('-a');
+    const names = remotesOnly ? [] : branchNames(handle);
+    // git matches a branch pattern without the path rule: `*` crosses a slash.
+    const patterns = operands.map((pattern) => new RegExp(`^${pattern.replace(/[.+^${}()|\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`));
     const lines = [];
-    if (!handle.head.ref) {
+    if (!handle.head.ref && !remotesOnly) {
       const sha = headSha(handle);
       const typed = handle.head.from;
       const moved = typed ? handle.common.refs.get(typed) !== sha : handle.head.fromSha !== sha;
@@ -1648,13 +1677,14 @@ function cmdBranch(ctx, args) {
       const here = checkedOutAt(handle, name);
       lines.push(`${here === handle ? '*' : here ? '+' : ' '} ${name}`);
     }
-    if (flags.has('--all') || flags.has('-a')) {
+    if (flags.has('--all') || flags.has('-a') || remotesOnly) {
       const remotes = sortedPaths([...handle.common.refs.keys(), ...handle.common.symrefs.keys()].filter((ref) => ref.startsWith('refs/remotes/')));
       for (const ref of remotes) {
         const name = ref.slice(13);
-        if (patterns.length && !patterns.some((regex) => regex.test(`remotes/${name}`))) continue;
+        const shown = remotesOnly ? name : `remotes/${name}`;
+        if (patterns.length && !patterns.some((regex) => regex.test(shown))) continue;
         const target = handle.common.symrefs.get(ref);
-        lines.push(target ? `  remotes/${name} -> ${target.slice(13)}` : `  remotes/${name}`);
+        lines.push(target ? `  ${shown} -> ${target.slice(13)}` : `  ${shown}`);
       }
     }
     if (lines.length) ctx.print(`${lines.join('\n')}\n`);
@@ -1885,6 +1915,7 @@ function cmdRevParse(ctx, args) {
   let verify = false;
   let quiet = false;
   let abbrev = false;
+  let symbolic = false;
   const lines = [];
   const items = [];
   for (let at = 0; at < args.length; at += 1) {
@@ -1896,6 +1927,7 @@ function cmdRevParse(ctx, args) {
       items.push({ flag: arg, name: args[(at += 1)], absolute });
     }
     else if (arg === '--abbrev-ref') abbrev = true;
+    else if (arg === '--symbolic-full-name') symbolic = true;
     else if (arg.startsWith('--path-format=')) {
       const value = arg.slice(14);
       if (value !== 'absolute' && value !== 'relative') throw fatal(`unknown argument to --path-format: ${value}`);
@@ -1939,6 +1971,16 @@ function cmdRevParse(ctx, args) {
       const found = resolveObject(fake, handle, spec);
       if (!found) throw new GitFailure(quiet ? 1 : 128, quiet ? '' : 'fatal: Needed a single revision\n');
       lines.push(found.sha);
+      continue;
+    }
+    if (symbolic) {
+      // only the upstream of the checked-out branch: its full name, or its short name with --abbrev-ref
+      if (!/^@\{(?:u|upstream)\}$/.test(spec)) throw refuse('--symbolic-full-name of a name other than @{u}');
+      if (!handle.head.ref) throw fatal('HEAD does not point to a branch');
+      const upstream = upstreamOf(ctx, handle);
+      if (!upstream) throw fatal(`no upstream configured for branch '${branchOf(handle)}'`);
+      if (!handle.common.refs.has(upstream.ref)) throw refuse('an upstream with no remote-tracking branch');
+      lines.push(abbrev ? upstream.label : upstream.ref);
       continue;
     }
     if (abbrev) {
@@ -2326,7 +2368,7 @@ function cmdStatus(ctx, args) {
   const given = dashAt === -1 ? args : args.slice(0, dashAt);
   const specs = dashAt === -1 ? [] : pathspecs(ctx, handle, args.slice(dashAt + 1));
   for (const arg of given) {
-    if (arg === '--porcelain' || arg === '--porcelain=v1' || arg === '--porcelain=1') porcelain = true;
+    if (arg === '--porcelain' || arg === '--porcelain=v1' || arg === '--porcelain=1' || arg === '--short' || arg === '-s') porcelain = true;
     else if (arg === '-z') nul = true;
     else if (arg === '-b') branchLine = true;
     else if (arg === '-uall') mode = 'all';
@@ -2771,9 +2813,9 @@ function cmdGrep(ctx, args) {
 const NO_REPOSITORY = (what) => new GitFailure(128, `fatal: '${what}' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n`);
 
 // A remote by name or by path: { name, url, remote } where `remote` is the handle of the repository it names.
-function resolveRemote(ctx, handle, given) {
+function resolveRemote(ctx, handle, given, { push = false } = {}) {
   const configured = ctx.config(handle, `remote.${given}.url`);
-  const url = configured ?? given;
+  const url = (push ? ctx.config(handle, `remote.${given}.pushurl`) : undefined) ?? configured ?? given;
   let path = url.startsWith('file://') ? url.slice(7) : url;
   if (!isAbsolute(path)) path = resolve(handle.common.bare ? handle.dir : handle.common.dir, path);
   let dir = realOf(path);
@@ -2932,7 +2974,7 @@ function cmdPush(ctx, args) {
   const { flags, operands } = parseFlags(plain, { '-q': 'bool', '--quiet': 'bool', '-u': 'bool', '--set-upstream': 'bool', '--force-with-lease': 'bool' });
   const quiet = flags.has('-q') || flags.has('--quiet');
   const [given = defaultRemote(ctx, handle), ...specs] = operands;
-  const target = resolveRemote(ctx, handle, given);
+  const target = resolveRemote(ctx, handle, given, { push: true });
   const remoteCommon = target.remote.common;
   const pairs = [];
   if (!specs.length) {
@@ -3081,6 +3123,7 @@ function mergeText(baseData, oursData, theirsData, labels) {
   for (let i = 0; i < base.length; i += 1) if (inOurs.has(i) && inTheirs.has(i)) stable.push(i);
   let out = '';
   let conflicted = false;
+  let conflicts = 0;
   let b0 = 0;
   let o0 = 0;
   let t0 = 0;
@@ -3100,6 +3143,7 @@ function mergeText(baseData, oursData, theirsData, labels) {
       out += `<<<<<<< ${labels.ours}\n${o.slice(top, o.length - bottom).join('')}=======\n${t.slice(top, t.length - bottom).join('')}>>>>>>> ${labels.theirs}\n`;
       out += o.slice(o.length - bottom).join('');
       conflicted = true;
+      conflicts += 1;
     }
   };
   for (const i of stable) {
@@ -3110,7 +3154,7 @@ function mergeText(baseData, oursData, theirsData, labels) {
     t0 = inTheirs.get(i) + 1;
   }
   region(base.length, ours.length, theirs.length);
-  return { data: Buffer.from(out, 'latin1'), conflicted };
+  return { data: Buffer.from(out, 'latin1'), conflicted, conflicts };
 }
 
 // The three-way merge of flat trees by path: a path changed on both sides to different contents is a conflict; with
@@ -3291,6 +3335,114 @@ function dateText({ ts, tz }) {
   return `${DAYS[date.getUTCDay()]} ${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()} ${String(date.getUTCHours()).padStart(2, '0')}:${String(date.getUTCMinutes()).padStart(2, '0')}:${String(date.getUTCSeconds()).padStart(2, '0')} ${date.getUTCFullYear()} ${tz}`;
 }
 
+// `git hash-object [-t blob|tree] [-w] <file>`: the id of a file's bytes as a blob, or of the empty tree (a tree built from
+// bytes is refused); -w also stores it.
+function cmdHashObject(ctx, args) {
+  const { flags, operands } = parseFlags(args, { '-t': 'value', '-w': 'bool' });
+  const type = (flags.get('-t') ?? ['blob']).at(-1);
+  if (operands.length !== 1 || !['blob', 'tree'].includes(type)) throw refuse('hash-object other than one file as a blob or the empty tree');
+  const file = resolve(ctx.cwd, operands[0]);
+  if (!existsSync(file)) throw fatal(`could not open '${operands[0]}' for reading: No such file or directory`);
+  const data = readFileSync(file);
+  if (type === 'tree' && data.length) throw refuse('a tree built from bytes');
+  const id = hashObject(type, data);
+  if (flags.has('-w')) ctx.fake.put(type, data);
+  ctx.print(`${id}\n`);
+}
+
+// `git commit-tree <tree> [-p <parent>]... -m <message>...`: a commit of the tree, by the author and committer git would name.
+function cmdCommitTree(ctx, args) {
+  const handle = ctx.handle();
+  const { fake } = ctx;
+  const { flags, operands } = parseFlags(args, { '-p': 'value', '-m': 'value' });
+  if (operands.length !== 1) throw refuse('commit-tree with other than one tree');
+  if (!flags.has('-m')) throw refuse('commit-tree without -m');
+  const tree = resolveRev(fake, handle, operands[0]);
+  if (!tree || fake.object(tree).type !== 'tree') throw fatal(`not a valid object name ${operands[0]}`);
+  const parents = (flags.get('-p') ?? []).map((spec) => {
+    const sha = resolveCommit(fake, handle, spec);
+    if (!sha) throw fatal(`not a valid object name ${spec}`);
+    return sha;
+  });
+  const id = fake.makeCommit({ tree, parents, author: ctx.identity(handle, 'author'), committer: ctx.identity(handle, 'committer'), message: `${flags.get('-m').join('\n\n')}\n` });
+  ctx.changed = true;
+  ctx.print(`${id}\n`);
+}
+
+// `git reset [-q] [--hard | --soft | --mixed] [<commit>]`: the branch (or the detached HEAD) moves to the commit; --hard also
+// puts the index and every tracked file as the commit has them (untracked files stay), --mixed resets the index only. A
+// reset of paths, and --mixed without -q (which lists the unstaged changes it leaves), are refused.
+function cmdReset(ctx, args) {
+  const handle = ctx.handle();
+  const { fake } = ctx;
+  const { flags, operands, dashes } = parseFlags(args, { '-q': 'bool', '--quiet': 'bool', '--hard': 'bool', '--soft': 'bool', '--mixed': 'bool' });
+  if (dashes || operands.length > 1) throw refuse('a reset of paths');
+  if (handle.common.bare) throw fatal('this operation must be run in a work tree');
+  const modes = ['--hard', '--soft', '--mixed'].filter((flag) => flags.has(flag));
+  if (modes.length > 1) throw new GitFailure(128, `fatal: options '${modes[0]}' and '${modes[1]}' cannot be used together\n`);
+  const mode = modes[0] ?? '--mixed';
+  const quiet = flags.has('-q') || flags.has('--quiet');
+  if (mode === '--mixed' && !quiet) throw refuse('a --mixed reset without -q');
+  const spec = operands[0] ?? 'HEAD';
+  const target = resolveCommit(fake, handle, spec);
+  if (!target) throw fatal(`ambiguous argument '${spec}': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'`);
+  const from = headFlat(fake, handle);
+  const to = flatOfCommit(fake, target);
+  if (mode === '--hard') {
+    for (const path of new Set([...from.keys(), ...handle.index.keys()])) {
+      if (to.has(path)) continue;
+      const abs = join(handle.dir, path);
+      if (lstatOrNull(abs)) {
+        rmSync(abs, { force: true });
+        pruneEmpty(handle, dirname(abs));
+      }
+    }
+    for (const [path, entry] of to) if (!workingMatches(handle, path, entry)) writeBlob(fake, handle, path, entry);
+    handle.merging = null;
+  }
+  if (mode !== '--soft') handle.index = indexFromFlat(to);
+  advanceHead(handle, target);
+  ctx.changed = true;
+  if (mode === '--hard' && !quiet) ctx.print(`HEAD is now at ${short(target)} ${subjectOf(fake.commit(target).message)}\n`);
+}
+
+// `git for-each-ref [--format=<format>] [<pattern>...]`: every ref (a remote's HEAD included, not HEAD itself) sorted by name,
+// a pattern matching a ref's name, a leading run of its path components, or as a glob. The format reads `%(refname)`,
+// `%(refname:short)`, `%(refname:strip=<n>)` and `%(objectname)`.
+function cmdForEachRef(ctx, args) {
+  const handle = ctx.handle();
+  const { flags, operands } = parseFlags(args, { '--format': 'value' });
+  const format = (flags.get('--format') ?? ['%(objectname) %(objecttype)\t%(refname)']).at(-1);
+  const patterns = operands.map((pattern) => ({ prefix: pattern.replace(/\/+$/, ''), glob: /[*?[]/.test(pattern) ? globRegex(pattern) : null }));
+  const matches = (ref) => !patterns.length || patterns.some(({ prefix, glob }) => (glob ? glob.test(ref) : ref === prefix || ref.startsWith(`${prefix}/`)));
+  const shortName = (ref) => (/^refs\/remotes\/[^/]+\/HEAD$/.test(ref) ? ref.slice(13, -5) : ref.replace(/^refs\/(?:heads|tags|remotes)\//, ''));
+  const shas = new Map(handle.common.refs);
+  for (const [ref, target] of handle.common.symrefs) if (handle.common.refs.has(target)) shas.set(ref, handle.common.refs.get(target));
+  for (const ref of sortedPaths([...shas.keys()])) {
+    if (!matches(ref)) continue;
+    const line = format.replace(/%\((refname|objectname|objecttype)(?::(short|strip=\d+))?\)/g, (all, name, how) => {
+      if (name === 'objectname') return how ? all : shas.get(ref);
+      if (name === 'objecttype') return how ? all : 'commit';
+      if (!how) return ref;
+      if (how === 'short') return shortName(ref);
+      return ref.split('/').slice(Number(how.slice(6))).join('/');
+    });
+    ctx.print(`${line}\n`);
+  }
+}
+
+// `git pull [-q] --ff-only <remote> <branch>`: the fetch of that branch, then the fast-forward of the checked-out branch to
+// the remote-tracking branch it updated. A pull that merges or rebases is refused.
+function cmdPull(ctx, args) {
+  const { flags, operands } = parseFlags(args, { '--ff-only': 'bool', '-q': 'bool', '--quiet': 'bool' });
+  if (!flags.has('--ff-only') || operands.length !== 2) throw refuse('pull other than --ff-only of one branch of a named remote');
+  const [remote, branch] = operands;
+  if (ctx.config(ctx.handle(), `remote.${remote}.url`) === undefined) throw refuse('a pull from something other than a configured remote');
+  const quiet = flags.has('-q') || flags.has('--quiet') ? ['-q'] : [];
+  cmdFetch(ctx, [...quiet, remote, branch]);
+  cmdMerge(ctx, ['--ff-only', ...quiet, `refs/remotes/${remote}/${branch}`]);
+}
+
 function cmdCherryPick(ctx, args) {
   const handle = ctx.handle();
   const { fake } = ctx;
@@ -3320,6 +3472,73 @@ function cmdCherryPick(ctx, args) {
   if (commit.author.name !== committer.name || commit.author.email !== committer.email) extra.push(` Author: ${commit.author.name} <${commit.author.email}>\n`);
   extra.push(` Date: ${dateText(commit.author)}\n`);
   ctx.print(`[${handle.head.ref ? branchOf(handle) : 'detached HEAD'} ${short(id)}] ${subjectOf(commit.message)}\n${extra.join('')}${stat}`);
+}
+
+// `git rebase [--autostash] <upstream>` of the checked-out branch: its commits not in the upstream are replayed on it one
+// by one (a commit that becomes empty is dropped, as git does). A path changed on both sides, a merge commit in the range, a
+// detached HEAD and a tree with changes git would stash are refused: the fake keeps no rebase in progress and no stash.
+function cmdRebase(ctx, args) {
+  const handle = ctx.handle();
+  const { fake } = ctx;
+  const { flags, operands } = parseFlags(args, { '--autostash': 'bool', '-q': 'bool', '--quiet': 'bool' });
+  if (operands.length !== 1) throw refuse('rebase with other than one upstream');
+  if (handle.common.bare) throw fatal('this operation must be run in a work tree');
+  if (!handle.head.ref) throw refuse('a rebase of a detached HEAD');
+  const quiet = flags.has('-q') || flags.has('--quiet');
+  const upstream = resolveCommit(fake, handle, operands[0]);
+  if (!upstream) throw new GitFailure(128, `fatal: invalid upstream '${operands[0]}'\n`);
+  const head = headSha(handle);
+  if (!head) throw refuse('a rebase on an unborn branch');
+  const ours = headFlat(fake, handle);
+  const dirty = !sameIndexAsHead(handle, ours) || [...handle.index].some(([path, entry]) => !workingMatches(handle, path, entry));
+  if (dirty) {
+    if (flags.has('--autostash')) throw refuse('a rebase with --autostash on a tree with changes');
+    throw new GitFailure(1, `${sameIndexAsHead(handle, ours) ? 'error: cannot rebase: You have unstaged changes.\n' : 'error: cannot rebase: Your index contains uncommitted changes.\n'}error: Please commit or stash them.\n`);
+  }
+  const branch = branchOf(handle);
+  if (closure(fake, [head], false).has(upstream)) {
+    if (!quiet) ctx.print(`Current branch ${branch} is up to date.\n`);
+    return;
+  }
+  const range = walk(fake, [head], [upstream]).reverse();
+  let tip = upstream;
+  let flat = flatOfCommit(fake, upstream);
+  const committer = ctx.identity(handle, 'committer');
+  for (const sha of range) {
+    const commit = fake.commit(sha);
+    if (commit.parents.length !== 1) throw refuse('a rebase over a merge commit or a root commit');
+    const parent = flatOfCommit(fake, commit.parents[0]);
+    const picked = flatOfCommit(fake, sha);
+    if (fake.writeTree(picked) === fake.writeTree(parent)) throw refuse('a rebase over an empty commit');
+    const { result, conflicts } = threeWay(parent, flat, picked);
+    if (conflicts.length) throw bothSides(conflicts);
+    const tree = fake.writeTree(result);
+    if (tree === fake.commit(tip).tree) continue;
+    tip = fake.makeCommit({ tree, parents: [tip], author: commit.author, committer, message: commit.message });
+    flat = result;
+  }
+  guardLocalChanges(ctx, handle, ours, flat, 'merge');
+  applyResult(ctx, handle, ours, flat);
+  advanceHead(handle, tip);
+  ctx.changed = true;
+  if (!quiet) ctx.warn(`Successfully rebased and updated refs/heads/${branch}.\n`);
+}
+
+// `git merge-file -p <ours> <base> <theirs>`: the three-way merge of three files, which need no repository. The exit status
+// is the number of conflicts, as git gives it.
+function cmdMergeFile(ctx, args) {
+  const { flags, operands } = parseFlags(args, { '-p': 'bool' });
+  if (!flags.has('-p') || operands.length !== 3) throw refuse('merge-file other than -p with three files');
+  const [ours, base, theirs] = operands.map((name) => {
+    const file = resolve(ctx.cwd, name);
+    if (!existsSync(file) || !statSync(file).isFile()) throw new GitFailure(255, `error: Could not stat ${name}: No such file or directory\n`);
+    const data = readFileSync(file);
+    if (data.includes(0)) throw refuse('a merge of a binary file');
+    return data;
+  });
+  const { data, conflicts } = mergeText(base, ours, theirs, { ours: operands[0], theirs: operands[2] });
+  if (conflicts) throw new GitFailure(Math.min(conflicts, 127), '', data);
+  ctx.print(data);
 }
 
 function cmdMergeTree(ctx, args) {
@@ -3722,6 +3941,13 @@ const COMMANDS = {
   rm: cmdRm,
   'cherry-pick': cmdCherryPick,
   'merge-tree': cmdMergeTree,
+  rebase: cmdRebase,
+  pull: cmdPull,
+  'for-each-ref': cmdForEachRef,
+  reset: cmdReset,
+  'hash-object': cmdHashObject,
+  'commit-tree': cmdCommitTree,
+  'merge-file': cmdMergeFile,
   worktree: cmdWorktree,
 };
 

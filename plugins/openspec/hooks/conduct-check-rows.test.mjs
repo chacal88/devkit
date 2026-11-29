@@ -16,6 +16,9 @@ import {
   prJson, check, headOf, writeReviews, readyChange, openPr, conflictRepo, ARCHIVE_PR, archiveGh, RETRO_NONE, archiveRepo, lites, waitingOnChecks,
   watchEnv, FLIP_CAP, cli,
 } from './conduct-check-fixtures.mjs';
+import { fakeGitFile, realGit } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- fixture harness (task 2.1)
 
@@ -119,7 +122,8 @@ test('conduct: plan files come from the stage declaration', () => {
   assert.deepEqual(missing('devkit-lite', flow), ['proposal.md', 'extra.md']);
 });
 
-test('conduct: a worktree at a non-standard path is reused: no worktree or create step (AC-11)', () => {
+test('conduct: a worktree at a non-standard path is reused: no worktree or create step (AC-11)', (ctx) => {
+  realGit(ctx);
   const t = roundRepo({ roadmap: roadmapOf(['Round 1: x', '- [ ] b']) });
   const odd = join(tmpFolder('devkit-odd-'), 'random-name');
   t.addWt('b', { path: odd });
@@ -130,7 +134,8 @@ test('conduct: a worktree at a non-standard path is reused: no worktree or creat
   assert.equal(b.next.step, 'new-change');
 });
 
-test('conduct: a worktree on chore/archive-<id> is found', () => {
+test('conduct: a worktree on chore/archive-<id> is found', (ctx) => {
+  realGit(ctx);
   const t = roundRepo({ roadmap: roadmapOf(['Round 1: x', '- [ ] b']) });
   const wt = t.addWt('chore-b', { branch: 'chore/archive-b' });
   const b = byId(t.state(), 'b');
@@ -173,7 +178,8 @@ test('conduct: nothing at all gives create', () => {
   assert.equal(b.worktree, t.wtPath('b'));
 });
 
-test('conduct: a prunable worktree entry is ignored', () => {
+test('conduct: a prunable worktree entry is ignored', (ctx) => {
+  realGit(ctx);
   const t = roundRepo({ roadmap: roadmapOf(['Round 1: x', '- [ ] b']) });
   const wt = t.addWt('b');
   rmSync(wt, { recursive: true, force: true });
@@ -182,7 +188,8 @@ test('conduct: a prunable worktree entry is ignored', () => {
   assert.equal(b.next.step, 'worktree', 'the entry is not reused');
 });
 
-test('conduct: the creation path is <main>/.claude/worktrees/<id> when run from a linked worktree', () => {
+test('conduct: the creation path is <main>/.claude/worktrees/<id> when run from a linked worktree', (ctx) => {
+  realGit(ctx);
   const t = roundRepo({ roadmap: roadmapOf(['Round 1: x', '- [ ] b', '- [ ] c']) });
   const c = t.addWt('c');
   const res = t.state({}, c);
@@ -409,7 +416,8 @@ test('conduct: UNVERIFIABLE waits for the owner', () => {
   assert.equal(c.state, 'waiting for the owner: plan audit UNVERIFIABLE');
 });
 
-test('conduct: a rebase left in progress is blocked, and the worktree is still found', () => {
+test('conduct: a rebase left in progress is blocked, and the worktree is still found', (ctx) => {
+  realGit(ctx);
   const t = roundRepo({ roadmap: DEPS, files: { 'src/x.txt': 'base\n' } });
   const b = t.addWt('b');
   planFiles(b, 'b');
@@ -971,7 +979,8 @@ test('conduct: exit 3 for no openspec/, an unreadable default branch, a missing 
   assert.match(r.stderr, /round 9/);
 });
 
-test('conduct: the checker never writes: status, refs and worktrees are unchanged after a run', () => {
+test('conduct: the checker never writes: status, refs and worktrees are unchanged after a run', (ctx) => {
+  realGit(ctx);
   const { t } = waitingOnChecks();
   const snapshot = () => [git(t.main, 'status', '--porcelain'), git(t.main, 'for-each-ref'), git(t.main, 'worktree', 'list', '--porcelain'),
     git(t.wtPath('b'), 'status', '--porcelain')].join('\n--\n');
