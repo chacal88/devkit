@@ -1,0 +1,26 @@
+--- runs before
+looprun-560edf1395c4780e devkit-change running complete gen 1 add-sub 2026-11-29T17:42:43.678199Z
+--- compozy-driver.mjs train-start --lang en (the call /devkit train makes on the compozy driver)
+{
+  "version": 1,
+  "mode": "train-nothing",
+  "runId": null,
+  "url": null,
+  "reply": "Nothing is boarded: no change or archive is waiting for a train. Nothing was created."
+}
+exit=3
+--- runs after
+looprun-560edf1395c4780e devkit-change running complete gen 1 add-sub 2026-11-29T17:42:43.678199Z
+--- train-loop.mjs next --lang en (what the checker sees)
+{
+  "version": 1,
+  "kind": "end",
+  "step": "train-nothing",
+  "detail": {
+    "skipped": []
+  },
+  "reply": "Nothing is boarded: no change or archive is waiting for a train. Nothing was created.",
+  "end": {
+    "state": "waiting-for-owner",
+    "why": "train-nothing"
+  },
