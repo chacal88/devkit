@@ -14,8 +14,10 @@ import * as ROADMAP from './roadmap-loop.mjs';
 import * as PL from './project-loop.mjs';
 import * as DC from './deliver-check.mjs';
 import { tmpFolder } from './test-tmp.mjs';
-import { copyRepo } from '../../../scripts/git-fake.mjs';
 import { gitRepo, put, commitAll, git, fakeGh, roundRepo } from './test-fixtures.mjs';
+import { fakeGitFile, copyRepo, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..', '..');
@@ -165,7 +167,7 @@ function variant(root, edit) {
 const withYaml = (root, text) => variant(root, (c) => writeFileSync(join(c, 'openspec', 'changes', 'feat', '.openspec.yaml'), text));
 const changeDirOf = (root, id = 'feat') => join(root, 'openspec', 'changes', id);
 
-const spawn = (script, cwd, args, input) => spawnSync(process.execPath, [SCRIPT(script), ...args], { cwd, env: ENV, encoding: 'utf8', ...(input === undefined ? {} : { input }) });
+const spawn = (script, cwd, args, input) => spawnNodeSync(process.execPath, [SCRIPT(script), ...args], { cwd, env: ENV, encoding: 'utf8', ...(input === undefined ? {} : { input }) });
 const readout = (root, ...args) => spawn('flow-check.mjs', root, ['feat', ...args]);
 const readoutJson = (root, lang = 'en') => {
   const r = readout(root, '--lang', lang, '--json');
@@ -874,9 +876,9 @@ test('version-pin AC-6 flow: next, wait, another open, a setup re-run and a pack
   assert.equal(setup.status, 0, setup.stdout + setup.stderr);
   assert.ok(existsSync(join(t.main, 'openspec', 'schemas', 'devkit', 'flows', '2.json')), 'the re-run installed version 2');
   same('a setup re-run');
-  const updated = spawnSync(process.execPath, [join(pack, 'hooks', 'change-loop.mjs'), 'next', '--change', 'feat', '--lang', 'en'], { cwd: t.main, env: ENV, encoding: 'utf8' });
+  const updated = spawnNodeSync(process.execPath, [join(pack, 'hooks', 'change-loop.mjs'), 'next', '--change', 'feat', '--lang', 'en'], { cwd: t.main, env: ENV, encoding: 'utf8' });
   assert.equal(updated.status, 0, updated.stdout + updated.stderr);
-  const readout = spawnSync(process.execPath, [join(pack, 'hooks', 'flow-check.mjs'), 'feat', '--lang', 'en'], { cwd: t.main, env: ENV, encoding: 'utf8' });
+  const readout = spawnNodeSync(process.execPath, [join(pack, 'hooks', 'flow-check.mjs'), 'feat', '--lang', 'en'], { cwd: t.main, env: ENV, encoding: 'utf8' });
   assert.equal(readout.status, 0, readout.stdout + readout.stderr);
   assert.match(readout.stdout, /version 1 of the devkit script; version 2 is installed/);
   same('a pack update');
