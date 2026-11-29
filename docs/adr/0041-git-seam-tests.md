@@ -4,9 +4,9 @@
 - Accepted by: the owner, on 2026-11-28, in the approval of the plan of change git-seam-tests (openspec/changes/git-seam-tests/approval.md)
 - Date: 2026-11-28
 - Change: git-seam-tests
-- Number: none; this record follows the release-note rule (ADR 0034
-  (0034-release-at-merge.md), decision 3), so the delivery of its change gives it the next free number
-  on the base and rewrites its citations outside `openspec/changes/`
+- Number: 0041, numbered by hand before the delivery train, on the coordinator's assignment
+  (git-seam-tests 0041, coordination-panels 0042, compozy-driver-gaps 0043, helper-conductor 0044),
+  because the train's CI refuses a join commit that rewrites citations inside a change folder
 - Relies on: ADR 0036 (0036-a-change-runs-only-the-tests-its-files-map-to.md), decisions 4 to 6, which
   runs select the change's own tests and which run the whole suite; ADR 0022
   (0022-reviewed-changes-leave-on-a-delivery-train.md), decision 7, the bisection of a red train;
