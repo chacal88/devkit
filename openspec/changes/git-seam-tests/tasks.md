@@ -226,7 +226,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
 - [x] 4.9 Gate: `node scripts/test-suite.mjs --own-files && DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate git-seam-tests --type change --strict`
   green, and the two new test files pass with `GITHUB_HEAD_REF=git-seam-tests GITHUB_BASE_REF=main`
   set as CI sets them; AC-4, AC-8, AC-9, AC-10 (with 4.7's whole runs).
-- [ ] 4.10 Conductor: after 4.7 and the last merge of the base, write
+- [x] 4.10 Conductor: after 4.7 and the last merge of the base, write
   `openspec/changes/git-seam-tests/proof/claude-md-stale.txt` as D-13 states: one entry per
   `CLAUDE.md` line the change makes stale (at `51ae6d1a`: line 33, the whole-suite row; line 34, the
   `--own-files` row; line 35, the `--own-files --direct` row; line 53, the rule on the selective gate
