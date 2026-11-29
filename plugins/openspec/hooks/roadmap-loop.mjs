@@ -49,7 +49,7 @@ import { collectFlow, computeFlow, makeOpenspec, spendBlock, FlowUsageError } fr
 import { locateChange, readPhases } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import {
-  render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, archivedDates, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, stateEntryOf, runFactsOf, PLAN_NOT_HELD, partOfStage, isPlanStage,
+  render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, archivedDates, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, stateEntryOf, stateFactsOf, runFactsOf, PLAN_NOT_HELD, partOfStage, isPlanStage,
   HOOKS_DIR, PACKS, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, withLockFile, HELD_TEXT,
   loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, stopDecision, hasTriageSection, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction,
   modelsOf, MODEL_STAGES, MODEL_VALUES, SESSION_RUN_STAGES, cheaper, strongest,
@@ -688,12 +688,12 @@ export function boardPlaces(f) {
 
 // The JSON board of one roadmap (coordination-panels D-1): its name and file, the archived and total line counts, the run's places (null
 // with no run file), one entry per heading of `rounds` (the roadmap's parsed rounds) and the five groups of `boardPlaces` under `groups`.
-// An in-progress row of this clone carries its change's state entry (D-22), built by `stateEntryOf` from the action and the run facts
-// `stateRow` reads; null when the line has no action, and on a row open on another machine.
+// An in-progress row of this clone carries its change's state entry (D-22), built by `stateEntryOf` from the action and `f.stateFacts`,
+// the facts of the run file that records the change; null when the line has no action or no facts, and on a row open on another machine.
 export function boardJsonOf(f, { name, file, rounds = [], runExists }) {
   const classOf = new Map(f.lines.map((l) => [l.id, l.cls]));
   const lang = normalizeLang(f.lang);
-  const stateOf = (p) => (p.machine === null && f.actions?.[p.id] ? stateEntryOf(f.actions[p.id], runFactsOf(f, p.id, { onRoadmap: true }), { lang }) : null);
+  const stateOf = (p) => (p.machine === null && f.actions?.[p.id] && f.stateFacts?.[p.id] ? stateEntryOf(f.actions[p.id], f.stateFacts[p.id], { lang }) : null);
   const groups = { inProgress: [], ready: [], waiting: [], stuck: [], archived: [] };
   const archivedIds = [];
   for (const p of boardPlaces(f)) {
@@ -913,7 +913,8 @@ function sharedReads(start, roadmaps, { env, gh, lang, machines, ssh }) {
 // `withDates` (`status --board` only) also returns `archivedOn`, { <id>: 'YYYY-MM-DD' } of every archived id, from the same one read (coordination-panels D-1).
 // `phases` reads `phaseTotals` whatever `wheres` is; `shared` (`status --board` only, a `sharedReads` record) hands in the reads that do not
 // depend on the roadmap, so a board of several roadmaps makes each of them once. `stages` (`status --board` only) reads each open line's
-// action with its stage list, as the state command does, for the row's state entry (D-22).
+// action with its stage list, as the state command does, and returns `stateFacts`, { <id>: facts } of each open line with an action, from
+// the run file that records the change (`stateFactsOf`), for the row's state entry (D-22).
 export function collectRoadmap(cwd, {
   env = process.env, lang = 'pt-BR', load = 0, limit = DEFAULT_LIMIT, openspec, gh, after = {}, wheres = 'new', readFlying = false, readOwn = true, turn,
   machines = [], machinesText = '', probe = true, ssh, claimsGh, retry = false, models = false, fetchBase = false, roadmap = 'default', round = null,
@@ -991,6 +992,12 @@ export function collectRoadmap(cwd, {
     const action = unplacedAction(start, line.id) ?? nextAction(start, line.id, { env, lang: l, after: progress, openspec, gh, ...(handOffs ? { handOffs } : {}), fetchBase, ...(stages ? { stages } : {}) });
     if (isPrevious(action)) previous.add(line.id); else actions[line.id] = action;
   }
+  // The run facts of each open line with an action, from the run file that records the change, as the state command reads them (D-22).
+  const stateFacts = {};
+  if (stages) {
+    const roadmapIds = new Set(all.flatMap(idsOf));
+    for (const id of Object.keys(actions)) stateFacts[id] = stateFactsOf(start, id, actions[id], { roadmapIds, archived: () => archived });
+  }
   const lines = classifyLines(rounds, { archived, open, previous, declared: run.declared, elsewhere, unresolved });
   const openLines = new Set(lines.filter((x) => x.cls === 'open').map((x) => x.id));
   const wanted = (u) => wheres !== 'none' && (wheres === 'board' ? !onRoadmap.has(u.id) : openLines.has(u.id) && (wheres === 'open' || run.announced[u.id] === undefined));
@@ -1045,7 +1052,7 @@ export function collectRoadmap(cwd, {
     ...common, hasRoadmap: true, roadmap, round, ...(Object.keys(otherOpen).length ? { otherOpen } : {}), lines, actions, ...(models ? { stageModels } : {}), machines: asked, thisMachine: thisMachine(), machinesText, placed: run.placed, claims: Object.fromEntries(read.claims), claimsReadable: !read.origin || read.readable,
     inflight: run.inflight, declared: run.declared, announced: run.announced, starting: run.starting,
     held: run.held, asking: run.asking, after, wheres: wheresMap, phaseTotals, ...(Object.keys(heldBy).length ? { heldBy, otherActions, otherRuns } : {}), unfinished: list.map((u) => ({ id: u.id, where: wheresMap[u.id] ?? '' })),
-    waitsFor, unpushed, ...(dates ? { archivedOn: Object.fromEntries(dates) } : {}),
+    waitsFor, unpushed, ...(dates ? { archivedOn: Object.fromEntries(dates) } : {}), ...(stages ? { stateFacts } : {}),
   };
 }
 

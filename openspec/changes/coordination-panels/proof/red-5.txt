@@ -2556,3 +2556,192 @@ suite: 1 files, 76 tests, 59 pass, 17 fail, 67.3s, concurrency 10
  397 pass
  20 fail
 Ran 417 tests across 4 files. [6.18s]
+
+=== 5.9c red: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-state-stages.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/roadmap-named.test.mjs plugins/openspec/hooks/change-loop-release-note.test.mjs (fake git, 2026-11-29 19:03) ===
+# T-23's four cases of task 5.9c on the tree: a's line on alpha (no run file), the default run recording a. The board's entry reads
+# alpha's empty run; the state command reads the default run. Each fails in the fields the task names: (1) reason (null against
+# ready); (2) reason, stateIcon and title; (3) and (4) state, reason, stateIcon and title. The two guards (a recorded in alpha's own
+# run file; in none) pass. Case 1's ticket is in the form readRun keeps ({ ticket: 16 hex digits, at, claimedBy: null }): with the
+# bare { claimedBy: null } readRun drops the ticket, the default run records nothing and the case passed on the tree. Every failing test:
+✖ T-23 (1) session mode, the default run naming a only by a ticket: alpha has no run file, and alpha's row of a carries the entry state --change prints, read from the default run that records a (2450.088ms)
+  AssertionError [ERR_ASSERTION]: en
+  + actual - expected
+  
+    {
+      branch: 'main',
+      change: 'a',
+      phase: null,
+  +   reason: null,
+  -   reason: {
+  -     code: 'ready',
+  -     text: 'ready, waiting for someone to continue'
+  -   },
+      root: '/private/var/tmp/devkit-suite/devkit-suite-zio97l/52/devkit-deliver-xENFRT',
+      script: 'devkit',
+      stage: 'proposal',
+      stageIcon: '📝',
+      stageTitle: 'Proposal',
+  
+✖ T-23 (2) session mode, a queued for a place: alpha has no run file, and alpha's row of a carries the entry state --change prints, read from the default run that records a (2421.788208ms)
+  AssertionError [ERR_ASSERTION]: en
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      branch: 'main',
+      change: 'a',
+      phase: null,
+  +   reason: null,
+  -   reason: {
+  -     code: 'held-place',
+  -     text: 'open, waits for a place'
+  -   },
+      root: '/private/var/tmp/devkit-suite/devkit-suite-zio97l/52/devkit-deliver-D6skSG',
+      script: 'devkit',
+      stage: 'proposal',
+      stageIcon: '📝',
+      stageTitle: 'Proposal',
+  ...
+      state: 'running',
+  +   stateIcon: null,
+  +   title: '📝 a'
+  -   stateIcon: '⏳',
+  -   title: '⏳ a'
+    }
+  
+✖ T-23 (3) plain mode, a declared blocked end with its params: alpha has no run file, and alpha's row of a carries the entry state --change prints, read from the default run that records a (2474.748209ms)
+  AssertionError [ERR_ASSERTION]: en
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      branch: 'main',
+      change: 'a',
+      phase: null,
+  +   reason: null,
+  -   reason: {
+  -     code: 'no-progress',
+  -     text: 'the implementation came back with nothing changed'
+  -   },
+      root: '/private/var/tmp/devkit-suite/devkit-suite-zio97l/52/devkit-deliver-UqPqkO',
+      script: 'devkit',
+      stage: 'proposal',
+      stageIcon: '📝',
+      stageTitle: 'Proposal',
+  ...
+      ],
+  +   state: 'running',
+  +   stateIcon: null,
+  +   title: '📝 a'
+  -   state: 'blocked',
+  -   stateIcon: '⛔',
+  -   title: '⛔ 📝 a'
+    }
+  
+✖ T-23 (4) plain mode, an in-flight wait on GitHub: alpha has no run file, and alpha's row of a carries the entry state --change prints, read from the default run that records a (2371.250667ms)
+  AssertionError [ERR_ASSERTION]: en
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      branch: 'main',
+      change: 'a',
+      phase: null,
+  +   reason: null,
+  -   reason: {
+  -     code: 'merge',
+  -     text: 'the merge of the pull request'
+  -   },
+      root: '/private/var/tmp/devkit-suite/devkit-suite-zio97l/52/devkit-deliver-Hcse6Y',
+      script: 'devkit',
+      stage: 'proposal',
+      stageIcon: '📝',
+      stageTitle: 'Proposal',
+  ...
+      ],
+  +   state: 'running',
+  +   stateIcon: null,
+  +   title: '📝 a'
+  -   state: 'waiting-on-github',
+  -   stateIcon: '⏳',
+  -   title: '⏳ 📝 a'
+    }
+  
+pass 69.1s plugins/openspec/hooks/change-loop-release-note.test.mjs
+pass 99.5s plugins/openspec/hooks/change-loop-remote-state.test.mjs
+pass 27.6s plugins/openspec/hooks/change-state-stages.test.mjs
+FAIL 67.5s plugins/openspec/hooks/roadmap-board.test.mjs
+pass 184.1s plugins/openspec/hooks/roadmap-loop.test.mjs
+pass 99.4s plugins/openspec/hooks/roadmap-named.test.mjs
+suite: 6 files, 777 tests, 773 pass, 4 fail, 184.1s, concurrency 10
+
+=== 5.9c red, the fallback removed (coordinator, 2026-11-29): env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs (fake git, 2026-11-29 19:27) ===
+# boardJsonOf on the tree still falls back to the board's own runFactsOf when the facts hold no stateFacts, and builds an entry from
+# undefined facts when stateFacts holds none for the line. The two new T-24 cases expect state null and fail. Every other case passes
+# with the pure worlds' facts given stateFacts by the test file's jsonOf (withStateFacts): their expected values unchanged. Every failing test:
+✖ T-24 an in-progress row with an action but facts that hold no stateFacts carries state null (0.791708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        id: 'a',
+        machine: null,
+        phases: null,
+  +     state: {
+  +       branch: 'a',
+  +       change: 'a',
+  +       phase: null,
+  +       reason: null,
+  +       root: '/w/a',
+  +       script: 'devkit',
+  +       stage: 'implementation',
+  +       stageIcon: '🛠️',
+  +       stageTitle: 'Implementation',
+  +       stages: [
+  +         'open',
+  +         'requirements',
+  +         'implementation'
+  +       ],
+  +       state: 'running',
+  +       stateIcon: null,
+  +       title: '🛠️ a'
+  +     }
+  -     state: null
+      }
+    ]
+  
+✖ T-24 an in-progress row with an action but no stateFacts of its own carries state null (0.216958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        id: 'a',
+        machine: null,
+        phases: null,
+  +     state: {
+  +       branch: 'a',
+  +       change: 'a',
+  +       phase: null,
+  +       reason: null,
+  +       root: '/w/a',
+  +       script: 'devkit',
+  +       stage: 'implementation',
+  +       stageIcon: '🛠️',
+  +       stageTitle: 'Implementation',
+  +       stages: [
+  +         'open',
+  +         'requirements',
+  +         'implementation'
+  +       ],
+  +       state: 'running',
+  +       stateIcon: null,
+  +       title: '🛠️ a'
+  +     }
+  -     state: null
+      }
+    ]
+  
+FAIL 79.0s plugins/openspec/hooks/roadmap-board.test.mjs
+suite: 1 files, 84 tests, 82 pass, 2 fail, 79.0s, concurrency 10

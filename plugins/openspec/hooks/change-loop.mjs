@@ -2125,6 +2125,17 @@ export function stateEntryOf(action, facts, { lang } = {}) {
   return { change: action.change, ...changeState(action, facts, { lang }), script: action.script, root: action.root, branch: action.branch, stages: action.stages ?? null };
 }
 
+// The run facts of change `id` for its state entry (coordination-panels D-22), the one lookup the state command and the JSON board make:
+// the run file that records the change, else its roadmap's, else the default's; in session mode the line's first `after:` not archived
+// while the change is at its plan. `roadmapIds` is the set of every roadmap's line ids; `archived` a getter of the archived ids (the
+// caller's cached read, called only when a line with an `after:` is at its plan).
+export function stateFactsOf(start, id, action, { roadmapIds, archived }) {
+  const run = readRun(runFileOfChange(start, id));
+  const line = run.changeSessions === true && roadmapIds.has(id) ? listRoadmaps(mainRoot(start)).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items)).find((item) => item.id === id) : null;
+  const dependency = line && line.after.length > 0 && isPlanStage(start, id, action) ? line.after.find((d) => !archived().has(afterIdOf(d))) ?? null : null;
+  return runFactsOf(dependency ? { ...run, waitsFor: { [id]: dependency } } : run, id, { onRoadmap: roadmapIds.has(id) });
+}
+
 // The state of each change in play (every unfinished change and every change the run file names, or just `id`), in id order.
 // Reads only; calls `nextAction` per change and never `updateRun`.
 export function stateEntries(cwd, { id = null, lang, env = process.env, openspec, gh } = {}) {
@@ -2132,11 +2143,11 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
   const runs = runFiles(start).map(({ file }) => readRun(file));
-  const runOfId = (cid) => readRun(runFileOfChange(start, cid)); // the run that records the change, else its roadmap's, else the default's
   const roadmapIds = new Set(listRoadmaps(start).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items.map((item) => item.id))));
   const named = new Set(runs.flatMap((r) => [...namedByRun(r)]));
   const ids = id !== null ? [id] : listingIds(start, runs, { env, gh });
   let archived = null;
+  const archivedIds = () => (archived ??= archivedOnDefault(start, { env, gh })); // read at most once per command, only when asked
   let days = null; // archivedDates(start, ...), read at most once per command, only when an id is unplaced
   const archivedStandIn = (cid) => ({ kind: 'end', change: cid, script: null, root: null, branch: null, stage: null, stageTitle: null, end: { state: 'archived', why: 'archived' }, params: { id: cid } });
   const openTitle = () => {
@@ -2148,15 +2159,10 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
     if (unplaced && (days ??= archivedDates(start, { env, gh })).has(cid) && !createdAfter(unplaced.root, cid, days.get(cid))) action = archivedStandIn(cid);
     else if (unplaced) action = unplaced;
     else if (knownChange(start, cid)) action = nextAction(start, cid, { env, lang: l, openspec, gh, stages: true });
-    else if ((archived ??= archivedOnDefault(start, { env, gh })).has(cid)) action = archivedStandIn(cid);
+    else if (archivedIds().has(cid)) action = archivedStandIn(cid);
     else if (named.has(cid)) action = { kind: 'none', change: cid, script: null, root: null, branch: null, stage: 'open', stageTitle: openTitle() };
     else throw new LoopUsageError(`no change named ${cid}`);
-    const run = runOfId(cid);
-    const changeSessions = run.changeSessions === true;
-    const line = changeSessions && roadmapIds.has(cid) ? listRoadmaps(mainRoot(start)).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items)).find((item) => item.id === cid) : null;
-    const dependency = line && line.after.length > 0 && isPlanStage(start, cid, action) ? line.after.find((d) => !(archived ??= archivedOnDefault(start, { env, gh })).has(afterIdOf(d))) ?? null : null;
-    const facts = runFactsOf(dependency ? { ...run, waitsFor: { [cid]: dependency } } : run, cid, { onRoadmap: roadmapIds.has(cid) });
-    return stateEntryOf(action, facts, { lang: l });
+    return stateEntryOf(action, stateFactsOf(start, cid, action, { roadmapIds, archived: archivedIds }), { lang: l });
   });
 }
 

@@ -89,7 +89,11 @@ const GOLDEN = {
 };
 
 const META = (lines, over = {}) => ({ name: 'default', file: 'openspec/roadmap.md', rounds: ROUND(...lines), runExists: true, ...over });
-const jsonOf = (f, lines, over) => RL.boardJsonOf(f, META(lines, over));
+// The facts of a world as `collectRoadmap` returns them with `stages` (D-22): `stateFacts` of each line with an action, the run facts
+// `stateFactsOf` gives a change recorded in its own roadmap's run (`runFactsOf` of that run, on the roadmap). Facts that already carry
+// `stateFacts` keep them.
+const withStateFacts = (f) => (f.stateFacts ? f : { ...f, stateFacts: Object.fromEntries(Object.keys(f.actions ?? {}).map((id) => [id, runFactsOf(f, id, { onRoadmap: true })])) });
+const jsonOf = (f, lines, over) => RL.boardJsonOf(withStateFacts(f), META(lines, over));
 const ROADMAP_KEYS = ['archived', 'file', 'groups', 'name', 'places', 'rounds', 'total'];
 const GROUP_KEYS = ['archived', 'inProgress', 'ready', 'stuck', 'waiting'];
 
@@ -648,8 +652,8 @@ test('T-22 status prints the alpha change in its state\'s block naming alpha, an
 // repositories). Suite: roadmap-board.
 
 // A repository whose default roadmap lists ph (its requirements and decisions passed, three phases) and whose roadmap alpha lists a1 (its
-// folder only: the grill), each recorded in its own roadmap's run file (ph in flight, a1 holding a place), so the state command reads the
-// run the board reads.
+// folder only: the grill), each recorded in its own roadmap's run file (ph in flight, a1 holding a place). The row's entry equals the
+// state command's whichever run file records the change (task 5.9c's cases below).
 const stateRepo = () => {
   const t = boardRepo('plain', { text: ROUND_ONE('[ ] ph'), named: { alpha: ROUND_ONE('[ ] a1') } });
   const c0 = git(t.main, 'rev-parse', 'HEAD');
@@ -680,11 +684,72 @@ for (const lang of ['en', 'pt-BR']) {
   });
 }
 
+// Task 5.9c (D-22, the coordinator decision of 2026-11-29): the row's entry reads the facts of the run file that records the change, the
+// one lookup of the state command (`stateFactsOf`), not the board's own run. A repository whose default roadmap lists d1 (not open) and
+// whose roadmap alpha lists a (its requirements and decisions passed: an agent stage), alpha's run file written only when `own` is given,
+// the default's always. Invariant: alpha's row of a carries the entry `state --change a` prints, whatever run file records a. Layer:
+// `status --board` through roadmap-loop.mjs#main beside change-loop.mjs#main `state --change`. Suite: roadmap-board.
+const recordRepo = ({ onDefault = null, own = null } = {}) => {
+  const t = boardRepo('plain', { text: ROUND_ONE('[ ] d1'), named: { alpha: ROUND_ONE('[ ] a') } });
+  const c0 = git(t.main, 'rev-parse', 'HEAD');
+  const head = (stage) => `<!-- devkit-stage ${stage} result=passed attempt=1 commit=${c0} -->\n`;
+  put(t.main, {
+    'openspec/changes/a/.openspec.yaml': 'schema: devkit\n',
+    'openspec/changes/a/requirements.md': `${head('requirements')}# requirements\n`,
+    'openspec/changes/a/decisions.md': `${head('decisions')}# decisions\n`,
+    'openspec/changes/a/tasks.md': '# Tasks\n\n## 1. One\n\n- [ ] 1.1 a\n',
+  });
+  commitAll(t.main, 'open a');
+  writeRunFile(t.main, 'default', 2, onDefault ?? {});
+  if (own) writeRunFile(t.main, 'alpha', 1, own);
+  return t;
+};
+const alphaRowOfA = (root, lang) => {
+  const rows = roadmapOf(board(root, lang), 'alpha').groups.inProgress;
+  assert.deepEqual(rows.map((r) => r.id), ['a'], JSON.stringify(rows));
+  return rows[0].state;
+};
+const RECORD_CASES = [
+  // The ticket in the form readRun keeps (run-file.mjs#readRun drops a ticket whose `ticket` is not 16 hex digits).
+  ['(1) session mode, the default run naming a only by a ticket', { changeSessions: true, tickets: { a: { ticket: '0123456789abcdef', at: AT, claimedBy: null } } }],
+  ['(2) session mode, a queued for a place', { changeSessions: true, queued: { a: { why: 'place' } } }],
+  ['(3) plain mode, a declared blocked end with its params', { changeSessions: false, declared: { a: { state: 'blocked', why: 'no-progress', params: { stage: 'implementation' } } } }],
+  ['(4) plain mode, an in-flight wait on GitHub', { changeSessions: false, inflight: { a: { kind: 'wait', what: 'merge' } } }],
+];
+for (const [name, onDefault] of RECORD_CASES) {
+  test(`T-23 ${name}: alpha has no run file, and alpha's row of a carries the entry state --change prints, read from the default run that records a`, () => {
+    const t = recordRepo({ onDefault });
+    for (const lang of ['en', 'pt-BR']) assert.deepEqual(alphaRowOfA(t.main, lang), stateOfCmd(t.main, 'a', lang), lang);
+  });
+}
+test('T-23 a recorded in its own roadmap\'s run file: alpha\'s row of a carries the entry state --change prints (guard, passes before and after)', () => {
+  const t = recordRepo({ own: { inflight: { a: { kind: 'agent', stage: 'proposal', at: AT } } } });
+  for (const lang of ['en', 'pt-BR']) assert.deepEqual(alphaRowOfA(t.main, lang), stateOfCmd(t.main, 'a', lang), lang);
+});
+test('T-23 a recorded in no run file: alpha\'s row of a carries the entry state --change prints (guard, passes before and after)', () => {
+  const t = recordRepo();
+  for (const lang of ['en', 'pt-BR']) assert.deepEqual(alphaRowOfA(t.main, lang), stateOfCmd(t.main, 'a', lang), lang);
+});
+
 test('T-24 an in-progress row whose line has no readable action carries state null', () => {
   const lines = ['[ ] q', '[ ] a'];
   const f = facts({ lines, actions: { a: impl('a') }, inflight: { q: { kind: 'agent', stage: 'proposal' } } });
   assert.equal(Object.hasOwn(f.actions, 'q'), false, 'q has no action');
   assert.deepEqual(jsonOf(f, lines).groups.inProgress, [{ id: 'q', machine: null, phases: null, state: null }, { id: 'a', machine: null, phases: null, state: entryOf(f, 'a') }]);
+});
+
+// The entry is built only from the facts of the run that records the change (D-22): facts with no `stateFacts`, or none for the line,
+// give no entry. Layer: roadmap-loop.mjs#boardJsonOf (pure). Suite: roadmap-board.
+test('T-24 an in-progress row with an action but facts that hold no stateFacts carries state null', () => {
+  const lines = ['[ ] a'];
+  const f = facts({ lines, actions: { a: impl('a') } });
+  assert.equal(Object.hasOwn(f, 'stateFacts'), false, 'the world holds no stateFacts');
+  assert.deepEqual(RL.boardJsonOf(f, META(lines)).groups.inProgress, [{ id: 'a', machine: null, phases: null, state: null }]);
+});
+test('T-24 an in-progress row with an action but no stateFacts of its own carries state null', () => {
+  const lines = ['[ ] a'];
+  const f = { ...facts({ lines, actions: { a: impl('a') } }), stateFacts: {} };
+  assert.deepEqual(RL.boardJsonOf(f, META(lines)).groups.inProgress, [{ id: 'a', machine: null, phases: null, state: null }]);
 });
 
 test('T-25 an in-progress row open on another machine carries state null, even with an action of that id in the facts', () => {

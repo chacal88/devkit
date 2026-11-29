@@ -508,7 +508,7 @@ delivery numbers nothing for it. No new file names
   times in `proof/board-timing.txt` and `proof/gate-1*.txt` to `proof/gate-5*.txt` were measured before the
   stack, on real git. The counts are in `proof/stack-runs.txt`. No file is new, so `scripts/test-map.json` does not change.
 
-- [ ] 5.9c The board reads the run file that records the change (D-22, AC-4, AC-12; coordinator decision of
+- [x] 5.9c The board reads the run file that records the change (D-22, AC-4, AC-12; coordinator decision of
   2026-11-29). Test first in `plugins/openspec/hooks/roadmap-board.test.mjs` (fake git by default; red run
   appended to `proof/red-5.txt`): on `roundRepo` repositories where `a`'s line is on the roadmap `alpha`,
   which has no run file, while the default roadmap's run file records `a`, the row's entry in `alpha`'s board
@@ -533,7 +533,7 @@ delivery numbers nothing for it. No new file names
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-state-stages.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/roadmap-named.test.mjs plugins/openspec/hooks/change-loop-release-note.test.mjs`
   passes on the fake git and once more with `DEVKIT_SUITE_GIT=real` (`roadmap-named` and
   `change-loop-release-note` also call `stateEntries`).
-- [ ] 5.9d The guide's `status --board` sentence names the rows' `state` (`docs/openspec-flow.md:380`): each
+- [x] 5.9d The guide's `status --board` sentence names the rows' `state` (`docs/openspec-flow.md:380`): each
   in-progress row carries its change's state entry, `null` on a row with no readable action or open on
   another machine. First grep the tests that pin that sentence (`git grep -n "status --board" -- '*.test.mjs'`):
   T-21 (`roadmap-board.test.mjs:787-788`) pins its start only, which stays. Done when
