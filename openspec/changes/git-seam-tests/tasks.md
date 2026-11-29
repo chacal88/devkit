@@ -174,7 +174,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   message; a pinned text changes only with its test, in the same commit. Check:
   `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` passes, and
   `git diff --quiet <base> -- CLAUDE.md` exits 0.
-- [ ] 4.5 `openspec/changes/git-seam-tests/proof/hook-diff.txt` (D-12, AC-10): every changed line of
+- [x] 4.5 `openspec/changes/git-seam-tests/proof/hook-diff.txt` (D-12, AC-10): every changed line of
   the production scripts of the four folders against the base, classified; no line outside the
   classes. Check: the file ends `defects: 0`.
 - [ ] 4.6 Conductor: after the last merge of the base, the counts of D-12 on the base copy and on the
