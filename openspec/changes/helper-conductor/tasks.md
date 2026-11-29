@@ -896,7 +896,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   prints `1`, and
   `node -e "const m=require('./scripts/test-map.json');process.exit(m.files['plugins/openspec/hooks/delivery-train-fixtures.mjs'].includes('plugins/openspec/hooks/roadmap-loop-conductor.test.mjs')?0:1)"`
   exits 0.
-- [ ] 7.14 Conductor: the follow-up lines of D-34's two smaller findings, now that the merge of
+- [x] 7.14 Conductor: the follow-up lines of D-34's two smaller findings, now that the merge of
   `origin/main` at `e1a8a7b` brought `openspec/roadmaps/coordinator.md` into the branch: append the
   round heading and the two lines D-34 gives, verbatim, with the next round label free in that file
   at the time. Files: `openspec/roadmaps/coordinator.md`. Check:
@@ -928,7 +928,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   passes, `grep -cE "^test\('conductor AC-18 settings: " plugins/openspec/hooks/guard.test.mjs` prints
   `3`, `grep -c "indexOf(quote, 1)" plugins/openspec/hooks/guard.mjs plugins/openspec/hooks/flow-check.mjs`
   prints `0` for both files, and `python3 scripts/check.py` exits 0.
-- [ ] 7.16 The board's joined condition, each side tested (D-36): the D-36 rows first, test first.
+- [x] 7.16 The board's joined condition, each side tested (D-36): the D-36 rows first, test first.
   The four new `conductor AC-7 board: …` and `conductor AC-10 board: …` tests in
   `plugins/openspec/hooks/roadmap-named.test.mjs` (the branch side: a conducted run's board row of
   a named roadmap's change read from that roadmap's own run file), each run on the merge commit

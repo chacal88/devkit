@@ -461,7 +461,7 @@ function boardRows(f) {
     if (!name) { rows.outside.push({ id: u.id, text: say('outside.other', { where: u.where }) }); continue; }
     // A change a named roadmap lists is a row of its state's block, from that roadmap's own run file (round-29 D-5).
     const own = { id: u.id };
-    const [block, text] = stateRow(own, { ...f, ...f.otherRuns?.[name], actions: f.otherActions }, say, lang);
+    const [block, text] = stateRow(own, { ...f, ...f.otherRuns?.[name], run: f.otherRuns?.[name] ?? {}, actions: f.otherActions }, say, lang);
     rows[block].push({ id: u.id, text: tagged(own, say('status-roadmap-row', { where: text, name })) });
   }
 
