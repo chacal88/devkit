@@ -242,29 +242,56 @@ runner for `useGit` (D-1) that keeps repositories in memory:
   reads the record's "the fake answers only the commands a test gave it": the facts come only from
   what the test's own commands put there, and the answers come only from the forms of the table
   below.
-- **The table** (each form with the flags the suite's callers use): `init` (`-q`, `-b`, `--bare`);
-  `config` (get and set of plain keys); `remote add`, `remote get-url`; `add` (`-A`, paths); `commit`
-  (`-q`, `-m`, `--allow-empty`, `--no-edit`, `-- <paths>`); `branch` (create, `-d`, `-D`,
-  `--show-current`, `--list`); `switch` and `checkout` (`-c`, `-C`, `-b`, `-q`, `--detach`);
-  `symbolic-ref` (`--short`, `-q`); `update-ref`; `rev-parse` (`HEAD`, `--verify`, `-q`,
-  `--show-toplevel`, `--abbrev-ref`, `--git-dir`, `--git-common-dir`, `--absolute-git-dir`,
-  `--path-format=absolute`, `<rev>^{commit}`); `rev-list` (ranges, `^<rev>`, `--first-parent`,
-  `--reverse`, `--count`); `merge-base` (`--is-ancestor`); `diff` and `diff-tree` (`--name-only`,
-  `-z`, `-r`, `-m`, `--root`, `--no-commit-id`, `--no-renames`, `--cached`, `A B`, `A..B`, `A...B`);
-  `show <rev>:<path>`; `cat-file` (`-e`, `-t`, `-p`); `ls-files` (`-z`, `--cached`, `--others`,
-  `--exclude-standard`); `ls-tree`; `log` (`--first-parent`, `-n`, `--format` with `%H %h %P %s %B
-  %x00 %x1e`); `status` (`--porcelain`, `-z`, `-b`, `-uall`, `--untracked-files=`); `grep` (`-I`, `-l`,
-  `-q`, `-z`, `-F`, `-e`, a rev, `-- <pathspec>`); `ls-remote --heads`; `fetch` and `push` between
-  in-memory repositories (refspecs, `--prune`, `-q`, `-u`, `--no-tags`, `--no-write-fetch-head`,
-  `--force-with-lease`); `merge` (`--no-ff`, `--ff-only`, `--no-edit`) and `cherry-pick` when no path
-  was changed on both sides; `merge-tree --write-tree` (`--name-only`, `--no-messages`), whose
-  conflicts are the paths changed on both sides to different contents; `worktree add`, `list
-  --porcelain`, `remove`, `prune`. Leading `-C <dir>` and `-c <key>=<value>` are read as git reads
-  them. The table grows in phase 3 only by a form a converted test needs, with a test of it (D-11).
-- **Refusals.** Any other subcommand, flag or form; a merge or cherry-pick with a path changed on both
-  sides; a `GIT_*` environment variable outside `GIT_AUTHOR_*`, `GIT_COMMITTER_*`,
-  `GIT_CONFIG_GLOBAL`, `GIT_CONFIG_SYSTEM`, `GIT_OPTIONAL_LOCKS`, `GIT_EDITOR` and
-  `GIT_TERMINAL_PROMPT`; a folder that holds no fake repository. A refusal returns status 129, an
+- **The table** (each form with the flags the suite's callers use): `init` (`-q`, `-b`,
+  `--initial-branch`, `--bare`); `config` (get and set of plain keys, `--get`); `remote` (list, `-v`,
+  `add`, `get-url` with `--push`, `set-url`, `remove`, `rm`); `clone` (`-q`, of a repository with
+  commits); `add` (`-A`, `--all`, paths); `commit` (`-q`, `-m`, `--allow-empty`, `--no-edit`,
+  `-- <paths>`; one that concludes a merge); `mv` (`-f`); `rm` (`-q`, `--cached`, `-f`, `-r`,
+  `--ignore-unmatch`); `branch` (create, `-d`, `-D`, `-m`, `-M`, `--show-current`, `--list`, `--all`,
+  `-a`, `--remotes`, `-r` with a pattern, `--set-upstream-to`, `-u`); `switch` (`-c`, `-C`, `-q`,
+  `--detach`) and `checkout` (`-b`, `-B`, `-q`, `--detach`, `[<rev>] -- <paths>`); `symbolic-ref`
+  (`--short`, `-q`, `HEAD` and `refs/remotes/<remote>/HEAD`, which `clone` and a default `fetch`
+  write as git 2.48 and later do); `update-ref` (`-d`); `rev-parse` (`HEAD`, `--verify`, `-q`,
+  `--show-toplevel`, `--abbrev-ref`, `--symbolic-full-name @{u}`, `--git-dir`, `--git-common-dir`,
+  `--absolute-git-dir`, `--path-format=absolute`, `--git-path` of a merge or rebase state name,
+  `--is-shallow-repository`, `--is-bare-repository`, `<rev>^{commit}`); `rev-list` (ranges, `^<rev>`,
+  `--first-parent`, `--reverse`, `--count`, `--parents`, `--max-parents`, `--merges`, `-n`, `--all`);
+  `merge-base` (`A B`, `--is-ancestor`); `diff` and `diff-tree` (`--name-only`, `-z`, `-r`, `-m`,
+  `--root`, `--no-commit-id`, `--no-renames`, `--cached`, `A B`, `A..B`, `A...B`; `diff` also
+  `--binary`, `-U<n>`, `--numstat`, `--name-status`, `--find-renames`, `--diff-filter`, `--quiet`,
+  `--exit-code`: a patch of text files by line diff, refusing binary files, links and renames);
+  `show <rev>:<path>`; `cat-file` (`-e`, `-t`, `-p`, `blob`, `--batch`); `ls-files` (`-z`,
+  `--cached`, `--others`, `--exclude-standard`); `ls-tree`; `log` (`--first-parent`, `-n`,
+  `--max-count=`, `--topo-order`, `-- <pathspec>`, `--format` or `--pretty=format:` with `%H %h %P
+  %s %B %x00 %x1e`); `status` (`--porcelain`, `--porcelain=v1`, `--short`, `-s`, `-z`, `-b`, `-uall`,
+  `-uno`, `-unormal`, `--untracked-files=`, a pathspec); `grep` (`-I`, `-l`, `-q`, `-z`, `-F`, `-e`, a
+  rev, `-- <pathspec>`, the magic pathspecs `:(exclude)` and `:(glob)`); `ls-remote` (with or
+  without `--heads`); `fetch`, `push` and `pull --ff-only <remote> <branch>` between in-memory
+  repositories (refspecs, `--prune`, `-q`, `-u`, `--no-tags`, `--no-write-fetch-head`,
+  `--force-with-lease`, `--force-with-lease=<ref>:<expected>`; `push` honours
+  `remote.<name>.pushurl`); `merge` (`--no-ff`, `--ff-only`, `--no-edit`, `--no-commit`, `--abort`,
+  `-m`, `-q`), merged line by line, its conflicts written as git writes them; `cherry-pick` and
+  `rebase [--autostash] <upstream>` of a clean branch (its commits replayed, one that becomes empty
+  dropped) when no path was changed on both sides; `merge-tree --write-tree` (`--name-only`,
+  `--no-messages`) on the same merge as `merge`; `merge-file -p`; `for-each-ref` (`--format`,
+  patterns); `reset` (`--hard`, `--soft`, `--mixed`); `hash-object` (`-t`, `-w`) and `commit-tree`
+  (`-p`, `-m`); `worktree add` (a remote-tracking name included), `list --porcelain`, `remove`,
+  `prune`. Leading `-C <dir>` and `-c <key>=<value>` are read as git reads them; a commit with no
+  configured identity takes the login and `login@host` as git does. The table grows in phase 3 only by
+  a form a converted test needs, with a test of it (D-11); phase 3's batch 1 and batch 2 added the
+  forms past the first tip's (each named in its batch's first commit, with its F-1 case).
+- **Refusals.** Any other subcommand (`stash`, `bisect`, `tag`, `clean` among them), flag (among them
+  `switch --orphan`, `merge --allow-unrelated-histories`, `clone --depth`) or form; a merge with a
+  path one side deleted and the other changed, a cherry-pick or rebase with a path changed on both
+  sides, and a merge of a binary file both sides changed; a `GIT_*` environment variable outside
+  `GIT_AUTHOR_*`, `GIT_COMMITTER_*`, `GIT_CONFIG_GLOBAL`, `GIT_CONFIG_SYSTEM`, `GIT_OPTIONAL_LOCKS`,
+  `GIT_EDITOR` and `GIT_TERMINAL_PROMPT`; a folder that holds a `.git` the fake did not make. A folder
+  with no `.git` up its path is no refusal: it answers status 128 and `fatal: not a git repository`,
+  as git does, and so do unrelated histories without the flag (`refusing to merge unrelated
+  histories`). Batch 1 changed two earlier refusals into answers: a folder with no repository (F-5)
+  and a merge of a text file both sides changed, which now conflicts line by line (F-9); batch 2's
+  `reset` and `branch --set-upstream-to` left F-2's and F-3's examples to other unknown subcommands
+  and flags. A refusal returns status 129, an
   empty standard output and the standard error
   `git fake: no answer for git <args> (in <cwd>); add the form to scripts/git-fake.mjs or mark the test realGit(t)`,
   `execGit` throws as `execFileSync` would (`Command failed: git <args>` first), and the refusal is
@@ -414,15 +441,24 @@ are those of `51ae6d1a`, after `fast-suite`'s split.
 | R-worktree | `roadmap-loop-followups.test.mjs` | `upfront AC-12 next: a passed grill not on origin gives a push, the push commits and pushes requirements.md ...`; `upfront AC-12 next: after --after <id>=push the same decision asks no push, and a failed push exits 3 ...` |
 | R-worktree | `project-loop-documents.test.mjs` | `slice-claim AC-8 delivery: the claimed slice reaches its pull request by a fast-forward push and passes the slice contract` |
 | R-runner, the runner's own reads | `test-suite.test.mjs` | Every test that calls git (the runner is exception 1 of D-2); the file never turns the fake on |
-| R-external, a repository a program other than the test's Node process reads | `release-note.test.mjs` | `release-note AC-6 check:` (7, `python3 scripts/check.py` on a fixture root) |
+| R-external, a repository a program other than the test's Node process reads, or one built by a git form the fake does not make (a shallow `git clone`) | `release-note.test.mjs` | `release-note AC-6 check:` (7, `python3 scripts/check.py` on a fixture root) |
 | R-external | `install-schemas.test.mjs` | Every test that calls git; the file never turns the fake on |
 | R-external | `flow-check.test.mjs` | `flow-check AC-9: it runs with only node, git, openspec and a fake gh on PATH` (the real `git` linked into a lean `PATH`, line 1563) |
 | R-collectors | `flow-check.test.mjs` | `stage-ceiling-consecutive AC-4 F-2: no git on PATH reads as no history` (the collector's own contract with a missing `git`; the fake takes no `PATH`), added by task 3.2 |
 | R-external | `flow-check.test.mjs` | `stage-ceiling-consecutive AC-4 F-3: a depth-1 clone gives today's rule` and `stage-ceiling-consecutive AC-4 H-3: a depth-2 clone shows the last pass` (a shallow `git clone`, which the fake does not make), added by task 3.2 |
 | R-external | `deliver-check-cli.test.mjs` | `--ci preflight: a shallow clone is exit 3 naming fetch-depth: 0` (a shallow `git clone`), added by task 3.2 |
 | R-release | `release-note.test.mjs` | `release-note AC-2 state: a changelog body that cites the change's own ADR is assigned after the step, and the step runs again after the base moved`, `release-note AC-8 consumer: run again after the base released, the release file takes the note's bump above the base's` and `release-note AC-4 record: a line equal to both the merge base's value and the record's is unassigned and outside reassign, and a version kept from the record is left to step 3` (each runs the delivery step's `release-merge.mjs` on a merge of the base that both sides changed), added by task 3.2 |
-| R-checkout, a read of this checkout's own tracked list, which the fake does not hold (a rule task 3.2 adds; the design named no rule for it) | `deliver-check-cli.test.mjs`, `change-loop-compozy.test.mjs` | `AC-6 instructions-follow: no tracked file outside the records still says review before evidence` (`deliver-check-cli`) and `change-loop retire: /conduct is not shipped and nothing points at it` (`change-loop-compozy`): each lists `git ls-files` of the repository the suite runs in |
-| R-external | every converted file that uses them | Every test that builds `simGitHub()` (its `gh` runs real `git --git-dir`), directly or through `scenario()`, `archiving()` or `delivery-train-fixtures.mjs` `project()`, and every test that uses `gitShim()` (D-6, "Programs other than the test's Node process"). By a count of those calls (and of `delivery-models-fixtures.mjs` `conflicting()`) in each test's body at `51ae6d1a`, D-7 rows above included: `delivery-models-archive` (27 of 36 tests), `delivery-models-rows` (45 of 135), `delivery-models-support` (7 of 8), `delivery-train-after` (26 of 41), `delivery-train-archives` (7 of 31), `delivery-train-boarding` (30 of 81), `delivery-train-next` (24 of 24), `delivery-train-depart` (17 of 17), `change-loop-release-note` (7 of 22), `roadmap-loop` (5 of 115), `change-loop-declared` (2 of 72), `release-tags` (2 of 47); a test that reaches them through a helper of its own file is found by its conversion's first run (F-10) and marked in that commit, which names every test it marks under this row |
+| R-checkout, a read of this checkout's own file list, which the fake does not hold (a rule task 3.2 adds; the design named no rule for it) | `deliver-check-cli.test.mjs`, `change-loop-compozy.test.mjs` | `AC-6 instructions-follow: no tracked file outside the records still says review before evidence` (`deliver-check-cli`: `git ls-files`, the tracked files) and `change-loop retire: /conduct is not shipped and nothing points at it` (`change-loop-compozy`: `git ls-files --cached --others --exclude-standard`, the tracked files and the untracked ones git does not ignore): each lists the files of the repository the suite runs in |
+| R-rebase, a rebase left in progress, whose folder the fake does not hold (a rule task 3.3 adds; the design named no rule for it) | `conduct-check-rows.test.mjs` | `conduct: a rebase left in progress is blocked, and the worktree is still found` (a `git rebase origin/main` that stops on a path both sides changed and leaves its rebase folder in the git directory, which the checker reads; the fake refuses that rebase and keeps no rebase in progress), added by task 3.3 |
+| R-gitdir, a read or a write of the repository's own git folder on disk, which the fake keeps in memory (a rule task 3.3 adds; the design named no rule for it) | `change-loop-release-note.test.mjs` | `fresh-base-check 4: a ref that is locked fails the fetch, and the action is the local copy's` (writes `refs/remotes/origin/main.lock` into the git common directory so git fails the fetch) and `fresh-base-check 5: the fetch writes the one ref and nothing else` (checks that the git directory's `FETCH_HEAD` is not written, and makes a tag with `git tag`), added by task 3.3 |
+| R-merge-shape, a merge the fake refuses (F-9): a modify/delete conflict or unrelated histories (a rule task 3.3 adds; the design named no rule for it) | `deliver-check-items.test.mjs` | `merge-staleness 7: a root commit a merge brings in is judged by its own files` (`switch --orphan` and `merge --allow-unrelated-histories`), added by task 3.3 |
+| R-merge-shape | `deliver-check-own-files.test.mjs` | `own-files-by-content AC-6 a moved, binary or deleted own file is stale` (`ownMergeDeleting`: main edited `src/a.ts`, the merge leaves the file in a modify/delete conflict and the test resolves it with `git rm`), added by task 3.3 |
+| R-train | `delivery-train-boarding.test.mjs` | `delivery-train roadmap: --merge resolves a tick conflict by rule and a reworded line is blocking`, `delivery-train roadmap: --base resolves a tick conflict only under --roadmap-ticks, and exits 2 without it` and `delivery-train roadmap: --base keeps its resolved JSON keys as they are` (each runs `release-merge.mjs --merge` or `--base` on a repository whose `openspec/roadmap.md` tick lines conflict, as the join tests of the R-train row above do), added by task 3.3 |
+| R-worktree | `project-loop-documents.test.mjs` | `slice-claim AC-4 open: two clones opening one slice at once, exactly one wins` (two Node children race to push one remote; the fake gives each child its own copy of the repositories, so exactly one winner cannot be seen), added by task 3.3 |
+| R-worktree | `change-loop-remote.test.mjs` | `remote AC-10 place: two changes of one machine at once, one takes the place` (the same race of two children on one remote), added by task 3.3 |
+| R-external | `delivery-train-archives.test.mjs` | `delivery-train AC-9: two archives at the archive step both go on in a train project, and one waits for the other without the key` (the file's `atArchive()` builds `simGitHub()`), added by task 3.3 |
+| R-external | `delivery-train-after.test.mjs` | `delivery-train P3 delivered: looked up from the default branch, the train's merged pull request is not the change's own`, `delivery-train P3 delivered: a pull request GitHub marked merged is delivered by its train and nothing is posted on it`, `delivery-train P3 delivered: a pull request GitHub left open at the head the train carried is delivered, and the next step closes it with the comment`, `delivery-train P3 delivered: a head the train did not carry is not delivered by it` and `delivery-train AC-10: after the merge every boarded change is delivered, merged or closed with a comment; trunk-auto enables auto-merge with --merge, trunk waits for the owner` (the file's `bothOnTrain()` builds `delivery-train-fixtures.mjs` `project()`), added by task 3.3 |
+| R-external | every converted file that uses them | Every test that builds `simGitHub()` (its `gh` runs real `git --git-dir`), directly or through `scenario()`, `archiving()` or `delivery-train-fixtures.mjs` `project()`, every test that uses `gitShim()` (D-6, "Programs other than the test's Node process"), and every test that makes a shallow `git clone` (`--depth`), which the fake does not make (the `flow-check` and `deliver-check-cli` rows above). By a count of those calls (and of `delivery-models-fixtures.mjs` `conflicting()`) in each test's body at `51ae6d1a`, D-7 rows above included: `delivery-models-archive` (27 of 36 tests), `delivery-models-rows` (45 of 135), `delivery-models-support` (7 of 8), `delivery-train-after` (32 of 41: 26 by the body scan, and the six that reach `project()` through the file's `bothOnTrain()`, the five R-external tests task 3.3 added above and `delivery-train P4 trainFacts:` of the R-collectors row), `delivery-train-archives` (7 of 31), `delivery-train-boarding` (30 of 81), `delivery-train-next` (24 of 24), `delivery-train-depart` (17 of 17), `change-loop-release-note` (7 of 22), `roadmap-loop` (5 of 115), `change-loop-declared` (2 of 72), `release-tags` (2 of 47); a test that reaches them through a helper of its own file is found by its conversion's first run (F-10) and marked in that commit, which names every test it marks under this row |
 
 `delivery-train-depart.test.mjs` and `delivery-train-next.test.mjs` hold no test the fake can take,
 so they join the real files that never call `fakeGitFile()`.
@@ -570,12 +606,14 @@ One test per guard:
 `plugins/openspec/hooks/git-fake.test.mjs` (the fake and the switch):
 - F-1 per form family of D-5, the fake and a real repository built by the same fixture calls give the
   same standard output and status (a differential test, run in both modes); F-2 an unknown subcommand,
-  F-3 an unknown flag of a known one, F-4 an unlisted `GIT_*` variable, F-5 a folder with no fake
-  repository: each refused with the D-5 message and a non-zero status and empty output; F-6 a refusal
+  F-3 an unknown flag of a known one, F-4 an unlisted `GIT_*` variable, F-5 a folder that holds a
+  `.git` the fake did not make: each refused with the D-5 message and a non-zero status and empty output; F-6 a refusal
   caught by the code under test still fails the test (a nested `node --test` of a scratch file, whose
   output names the command); F-7 `execGit` on the fake throws with `Command failed: git <args>` first;
-  F-8 Buffers without `encoding`, `null` for an ignored stream, `input` read; F-9 a merge and a
-  cherry-pick with a path changed on both sides are refused, and `merge-tree` names that path; F-10 a
+  F-8 Buffers without `encoding`, `null` for an ignored stream, `input` read; F-9 a merge with a
+  path one side deleted and the other changed, and a cherry-pick with a path changed on both sides,
+  are refused, and `merge-tree` names that path (a text file both sides changed merges line by line,
+  F-1); F-10 a
   real `git` in a fake repository fails with "not a git repository".
 - P-1 a hook started through `spawnNodeSync` answers from the parent's repositories, and what it
   committed is seen by the parent after; P-2 a grandchild started by that hook reaches the same fake;

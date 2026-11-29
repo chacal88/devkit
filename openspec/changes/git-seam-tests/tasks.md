@@ -143,7 +143,9 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   `node scripts/test-suite.mjs <file>` and `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs <file>`
   pass, and C-11 passes.
 - [x] 3.3 Batch 2 (D-8 rows 2), the same way, with the remote and merge forms of D-5 each added with
-  its F-1 case when the first file needs it. Check, per file: the two commands of 3.2 pass, and C-11
+  its F-1 case when the first file needs it. The D-7 rows batch 2 found (each test marked with
+  `realGit(t)` and named in its file's commit message) land in one `design.md` edit after the batch,
+  each row saying "added by task 3.3". Check, per file: the two commands of 3.2 pass, and C-11
   passes.
 - [ ] 3.4 Gate: `node scripts/test-suite.mjs --own-files --direct && DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
   green; AC-3, AC-4, AC-6, AC-7 (phase 3 part).

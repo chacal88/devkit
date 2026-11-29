@@ -42,8 +42,8 @@ for the whole suite and for both tiers of a hook-script change's gate (`design.m
 - **A real-git switch**, `DEVKIT_SUITE_GIT=real`, read only by the fake and the test runner. The
   train's command, CI on a push to `main` and the runner's whole-suite fallback on a train branch set
   it; a change's own pull request and a local `--own-files` gate run on the fake.
-- **The suite converted** file by file to the fake; the real layer (the guard's readings, the
-  collectors' contract, the train's and the release's merges, worktree creation and the change's
+- **The suite converted** file by file to the fake; the real layer (among them the guard's readings,
+  the collectors' contract, the train's and the release's merges, worktree creation and the change's
   open and push) stays on real git, listed by file and test in `design.md` D-7, together with the
   tests whose repository a program other than the test's Node process reads (`check.py`, the
   simulated GitHub's `gh`, a counting `git` on `PATH`).
