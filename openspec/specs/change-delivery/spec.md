@@ -153,7 +153,7 @@ same exemption for a commit of the base. The stage checker SHALL report the same
 - **THEN** the rejected review is stale and the reason names the merge commit and the first file it brought, as the rule for a rejected verdict says (`verdict-files`)
 
 #### Scenario: The base brings a product file
-- **WHEN** the same merge brings a file outside `openspec/` from the base, and `origin/<base>` is not available or that file is one of the change's own files
+- **WHEN** the same merge brings a file outside `openspec/` from the base, and `origin/<base>` is not available, or that file is one of the change's own files and the merge changed the lines the branch changed in it
 - **THEN** the record is stale with the reason `<recorded short> is behind <merge short>, which touches <that file>`, and the stage checker reports the evidence stage stale
 
 #### Scenario: A product edit made while resolving the merge
@@ -165,7 +165,7 @@ same exemption for a commit of the base. The stage checker SHALL report the same
 - **THEN** the record is stale and the reason names the merge commit and the file's old path
 
 #### Scenario: A product commit the merge brings in
-- **WHEN** a commit of the base adds a file outside `openspec/` and a later commit of the base removes it, so the merge itself brings only files under `openspec/`, and `origin/<base>` is not available or that file is one of the change's own files
+- **WHEN** a commit of the base adds a file outside `openspec/` and a later commit of the base removes it, so the merge itself brings only files under `openspec/`, and `origin/<base>` is not available
 - **THEN** the record is stale and the reason names a commit of the base, not the merge
 
 #### Scenario: The branch's head is a merge made on the base
@@ -351,23 +351,24 @@ not need a passing row in `evidence.md`; every other gate part SHALL, as before.
 The change's own files SHALL be the paths that differ between the merge base of `origin/<base>` and
 the head, and the head, plus every path under `openspec/changes/<id>/`; a release file SHALL never
 be one. A merge of the base, and each commit of the base it brings in, SHALL leave the recorded
-evidence and the approved or declined reviews current when none of its files is one of them, and
-SHALL make them stale when one is, the reason naming that commit and that file.
+evidence and the approved or declined reviews current when none of its files is one of them, or
+when the merge left the lines the branch changed in each such file present and unchanged, and
+SHALL make them stale otherwise, the reason naming that commit and that file.
 
 #### Scenario: The base brings only unrelated files
 - **WHEN** `evidence.md` and the approved reviews record commit R, and a merge of `origin/<base>` after R brings `src/other.ts` and `openspec/changes/other/tasks.md`, none of which the branch changed
 - **THEN** the delivery checker reads the evidence and every approved review as current, it hands no `verify` and no `review` step because of that merge, and the stage checker reports the evidence and review stages passed
 
 #### Scenario: The base brings a file the branch changed
-- **WHEN** the branch changed `src/a.ts` and a merge of `origin/<base>` after R brings a change to `src/a.ts`
+- **WHEN** the branch changed the first line of `src/a.ts` and a merge of `origin/<base>` after R, resolved by hand, changes that first line
 - **THEN** the evidence and every review are stale with the reason `<R short> is behind <merge short>, which touches src/a.ts`
 
 #### Scenario: The base brings a test file the branch changed
-- **WHEN** the branch changed `src/a.test.ts` and a merge of `origin/<base>` after R brings a change to it
+- **WHEN** the branch changed the first line of `src/a.test.ts` and a merge of `origin/<base>` after R, resolved by hand, changes that first line
 - **THEN** the evidence is stale and the reason names the merge commit and `src/a.test.ts`
 
 #### Scenario: One own file among unrelated ones
-- **WHEN** a merge of `origin/<base>` after R brings `src/other.ts`, which the branch did not change, and `src/a.ts`, which it did
+- **WHEN** a merge of `origin/<base>` after R brings `src/other.ts`, which the branch did not change, and changes the line the branch changed in `src/a.ts`
 - **THEN** the evidence and the reviews are stale and the reason names `src/a.ts`
 
 #### Scenario: The base brings only release files
@@ -377,6 +378,18 @@ SHALL make them stale when one is, the reason naming that commit and that file.
 #### Scenario: A file the branch changed then restored
 - **WHEN** the branch changed `src/b.ts` in an early commit and restored it later, so it no longer differs from the base, and a merge of `origin/<base>` after R brings a change to `src/b.ts`
 - **THEN** `src/b.ts` is not one of the change's own files and that merge leaves the records current
+
+#### Scenario: The base edits other lines of a file the branch changed
+- **WHEN** the branch changed the first line of `src/a.ts`, and a merge of `origin/<base>` after R brings, with no conflict, a change to its last line only
+- **THEN** the evidence and every approved review are current, and the delivery checker hands no `verify` and no `review` step because of that merge
+
+#### Scenario: The base re-brings the branch's own text
+- **WHEN** the base already holds the branch's change to `src/a.ts` (a stack's merge commit) and a merge of `origin/<base>` after R brings it, leaving `src/a.ts` as the branch had it
+- **THEN** the evidence and every approved review are current
+
+#### Scenario: Base commits that change an own file and put it back
+- **WHEN** a commit of the base changes the last line of `src/a.ts`, a later commit of the base puts it back, and the merge of `origin/<base>` after R leaves `src/a.ts` as the branch had it
+- **THEN** the evidence and every approved review are current
 
 ### Requirement: The own-files exemption fails safe
 A merge SHALL be exempted only when it is a merge of the base: a merge on the branch's own line,
@@ -1120,3 +1133,29 @@ across `docs/adr/` and `docs/decisions/`, and an unnumbered record that no activ
 #### Scenario: Two records with one slug
 - **WHEN** `docs/adr/feat.md` and `docs/adr/0031-feat.md` are both records, on a change branch or on the base
 - **THEN** `scripts/check.py` exits 1 with `a second ADR with the slug feat:` naming both paths
+
+### Requirement: The content comparison fails safe
+When the delivery checker cannot compare the lines the branch changed in an own file that a merge of
+the base brings, it SHALL count that file as touched, and the reason SHALL name the merge commit and
+that file. It cannot compare a moved, binary or deleted file, a file the merge resolved by hand, or
+any file when a git read of the comparison fails.
+
+#### Scenario: A binary own file
+- **WHEN** the branch changed the binary file `assets/a.png` and a merge of `origin/<base>` after R brings another change to it
+- **THEN** the evidence and the reviews are stale and the reason names the merge commit and `assets/a.png`
+
+#### Scenario: An own file the base deletes
+- **WHEN** the branch changed `src/a.ts` and a merge of `origin/<base>` after R deletes it
+- **THEN** the records are stale and the reason names the merge commit and `src/a.ts`
+
+#### Scenario: An own file the base moves
+- **WHEN** the branch changed `src/a.ts` and a merge of `origin/<base>` after R moves it to `src/c.ts`
+- **THEN** the records are stale and the reason names the merge commit and `src/a.ts`
+
+#### Scenario: A hand-resolved merge that keeps the branch's lines
+- **WHEN** a merge of `origin/<base>` after R conflicts on `src/a.ts` and is resolved by hand with the branch's lines kept and another line rewritten
+- **THEN** the records are stale and the reason names the merge commit and `src/a.ts`
+
+#### Scenario: Locally and in CI
+- **WHEN** `deliver-check.mjs <id>` and `deliver-check.mjs --ci` judge the same merge of `origin/<base>` after R
+- **THEN** both give the same verdict and the same reason
