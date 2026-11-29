@@ -30,8 +30,9 @@ code closed until the plan is ready, reviewer agents, checkers and a side panel.
 | Catalog is up to date | `python3 scripts/gen-catalog.py --check` |
 | CompozyOS agents are up to date | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` |
 | Names, descriptions, links, language | `python3 scripts/check.py` |
-| The suite's test files, each in its own process, several at once (about 10 minutes on an idle 8-core machine; run it as a background command of the tool, never with a shell `&`) | `node scripts/test-suite.mjs` |
-| The tests the change's own files map to (gates, proof, after a base merge; `scripts/test-map.json`) | `node scripts/test-suite.mjs --own-files` |
+| The suite's test files, each in its own process, several at once, no more than three quarters of the cores and holding new files while the machine's load is at or above its core count (about 12 minutes on an idle 14-core machine, as measured; the train and `main` run it, a change runs it only where `CONTRIBUTING.md` asks; run it as a background command of the tool, never with a shell `&`) | `node scripts/test-suite.mjs` |
+| The tests the change's own files map to (the last phase's gate, which is the evidence gate, the proof, after a base merge; about 17 minutes for a change on `change-loop.mjs` beside another gate; `scripts/test-map.json`; the `unit-tests` stage runs the declared `devkit.tests.unit`, none here) | `node scripts/test-suite.mjs --own-files` |
+| The own tests of the change's own files, the map's `direct` entries (every phase gate but the last; about 7 minutes for a change on `change-loop.mjs` beside another gate, as measured: a run cannot end before its largest selected test file; `scripts/test-map.json`) | `node scripts/test-suite.mjs --own-files --direct` |
 | Validate the marketplace | `claude plugin validate .` |
 
 ## Working rules
@@ -49,7 +50,7 @@ code closed until the plan is ready, reviewer agents, checkers and a side panel.
 - When a merge of the base supersedes a decision the plan states (a moved file, a renamed helper), the same commit edits `proposal.md` and `tasks.md`: the review reads those files as claims about the code.
 - When a merge of the base joins a rule of the branch and a rule of the base into one condition (a guard one side adds to a rule the other brought), a test for each side of that condition lands before the next review round: the review reads the joined condition as new behaviour.
 - A plan rule that reacts to a stage agent's failure names the hook that sees the failure (the stop hook refuses a first stop without a stage file) and the files the agent leaves, and its real run proves the failure path as well as the success path.
-- The selective gate part (`node scripts/test-suite.mjs --own-files`) is its own `pass` row in `evidence.md`, never a whole-suite pass: the row's summary copies the run's `selected` lines, or names the file under `proof/` that holds them, together with the `suite:` line. A run that selected nothing reads `pass: selected no test file (<n> own files)`.
+- Each selective gate part (`node scripts/test-suite.mjs --own-files --direct` at a phase gate, `node scripts/test-suite.mjs --own-files` at the evidence gate) is its own `pass` row in `evidence.md`, never a whole-suite pass: the row's summary copies the run's `selected` lines, or names the file under `proof/` that holds them, together with the `suite:` line. A run that selected nothing reads `pass: selected no test file (<n> own files)`.
 - A change that adds or moves a script or a test under the suite's folders edits `scripts/test-map.json` in the same commit: `node scripts/test-suite.mjs --own-files` refuses a map that misses the file, so the gate of that change fails until the map is edited.
 
 ## Gates

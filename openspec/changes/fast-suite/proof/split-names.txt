@@ -1,0 +1,1703 @@
+fast-suite task 2.6: the sorted test names before and after each split (D-6, AC-5)
+
+Proof of "no test renamed, none dropped, none added" for the nine files that proof/after-l2.txt names above 180.0 s.
+Since the merge of origin/main at e0d0fc00 (merge base 6f03a57c), the names of the parts also include main's additions: main edited five of the nine old files (change-loop, deliver-check, deliver-check-archive, delivery-train, roadmap-loop-upfront) after the split, and each edit was applied in place to the part that holds its section (a section main appended at the end of a file went to the last part). The lists below, per file, are the names at the split; the section "Main's additions at the merge of e0d0fc00" at the end lists the new names and the two names main replaced, with the part of each.
+
+
+How it was made (a scratch script outside the tree; the tool reads the old file with `git show HEAD:<path>` and the parts from disk, both with the acorn parser, so a name with a quote or a template is read as the source writes it):
+  - the "before" list is every top-level `test('...')` first argument of the old file at HEAD (2d77a04f), plus one `[dynamic statement]` line for each top-level statement that registers tests in a loop or through a helper (the names of those are built when the file runs);
+  - the "after" list is the same extraction over the parts of the file;
+  - the lists are sorted and compared as whole lists (equal for the nine files, below);
+  - the stronger check: every top-level statement of the old file (helpers, constants, loops, tests), as source text, is found in the parts or in the fixtures module in the same number (the module-level `for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;` of change-loop and project-loop is repeated in every part, as the one process of each part needs it); no statement is lost and none is added that the old file lacked (the `export ` prefix of a moved helper is the only change to its text);
+  - the run check: the old file's test count in the whole run of proof/after-l2.txt (/var/tmp/devkit-fast-suite/whole-2.5.txt) against the sum of the counts of its parts in the run of the parts alone (below). A TAP run of the old file was not made: the old files are gone from the tree and a run of each took 4 to 8 minutes under the machine's load.
+
+Run of the 33 parts, `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs <the 33 parts> --concurrency=5`:
+  suite: 33 files, 1642 tests, 1642 pass, 0 fail, 784.1s, concurrency 5   (load average 17 during the run, other sessions running)
+
+Counts, old file against its parts:
+  deliver-check.test.mjs: 305 tests before (proof/after-l2.txt's run), 305 after = 169 + 34 + 42 + 9 + 51
+    parts: deliver-check-items 137.6 s; deliver-check-merge-mode 123.9 s; deliver-check-own-files 129.4 s; deliver-check-update-step 139.4 s; deliver-check-records 83.2 s
+  deliver-check-archive.test.mjs: 251 tests before (proof/after-l2.txt's run), 251 after = 50 + 82 + 119
+    parts: deliver-check-archive-phase 108.8 s; deliver-check-archive-summary 103.4 s; deliver-check-archive-review-fix 229 s
+  change-loop.test.mjs: 224 tests before (proof/after-l2.txt's run), 224 after = 94 + 43 + 44 + 22 + 21
+    parts: change-loop-next 103.1 s; change-loop-open 73 s; change-loop-guard-modes 105.2 s; change-loop-release-note 142.4 s; change-loop-post-merge 56.4 s
+  project-loop.test.mjs: 157 tests before (proof/after-l2.txt's run), 157 after = 74 + 32 + 32 + 19
+    parts: project-loop-start 97.5 s; project-loop-next 149.2 s; project-loop-rounds 116.1 s; project-loop-documents 57 s
+  delivery-train.test.mjs: 147 tests before (proof/after-l2.txt's run), 147 after = 76 + 31 + 16 + 24
+    parts: delivery-train-boarding 164.2 s; delivery-train-archives 51.7 s; delivery-train-depart 84 s; delivery-train-next 72.6 s
+  delivery-models.test.mjs: 207 tests before (proof/after-l2.txt's run), 207 after = 163 + 8 + 36
+    parts: delivery-models-rows 129.2 s; delivery-models-support 81.2 s; delivery-models-archive 114.9 s
+  conduct-check.test.mjs: 124 tests before (proof/after-l2.txt's run), 124 after = 68 + 39 + 17
+    parts: conduct-check-rows 141.3 s; conduct-check-sessions 83.4 s; conduct-check-release 61.1 s
+  roadmap-loop-upfront.test.mjs: 108 tests before (proof/after-l2.txt's run), 108 after = 71 + 37
+    parts: roadmap-loop-upfront-check 147.1 s; roadmap-loop-upfront-board 191.5 s
+  stage-models.test.mjs: 119 tests before (proof/after-l2.txt's run), 119 after = 55 + 15 + 25 + 24
+    parts: stage-models-table 55.5 s; stage-models-retry 85.8 s; stage-models-roadmap 117.8 s; stage-models-spend 37 s
+  COUNTS EQUAL
+
+Parts above 120 s in that run (the machine's load average was 17 and other sessions ran, so the figures are higher than the 120 s plan of proof/after-l2.txt, taken at a load of 6 to 10; task 2.8's run measures them again):
+  one section above 120 s in proof/after-l2.txt, so the part stays whole (D-6): deliver-check-update-step 139.4 s (N5, N6: 182.3 s there), change-loop-release-note 142.4 s (122.1 s there), project-loop-next 149.2 s (126.6 s there), roadmap-loop-upfront-board 191.5 s (146.9 s there);
+  grouped parts planned at 120 s or less that read above it under this load: deliver-check-items 137.6 s, deliver-check-merge-mode 123.9 s, deliver-check-own-files 129.4 s, deliver-check-archive-review-fix 229.0 s, delivery-train-boarding 164.2 s, delivery-models-rows 129.2 s, conduct-check-rows 141.3 s, roadmap-loop-upfront-check 147.1 s.
+
+Names and statements, old file against its parts:
+  == deliver-check: 295 test( names + 3 dynamic statements before; 295 + 3 after; sorted lists equal: true; statements lost: 0; statements added: 0
+  == deliver-check-archive: 243 test( names + 3 dynamic statements before; 243 + 3 after; sorted lists equal: true; statements lost: 0; statements added: 0
+  == change-loop: 224 test( names + 0 dynamic statements before; 224 + 0 after; sorted lists equal: true; statements lost: 0; statements added: 0
+  == project-loop: 149 test( names + 2 dynamic statements before; 149 + 2 after; sorted lists equal: true; statements lost: 0; statements added: 0
+  == delivery-train: 147 test( names + 0 dynamic statements before; 147 + 0 after; sorted lists equal: true; statements lost: 0; statements added: 0
+  == delivery-models: 179 test( names + 4 dynamic statements before; 179 + 4 after; sorted lists equal: true; statements lost: 0; statements added: 0
+  == conduct-check: 124 test( names + 0 dynamic statements before; 124 + 0 after; sorted lists equal: true; statements lost: 0; statements added: 0
+  == roadmap-loop-upfront: 80 test( names + 0 dynamic statements before; 80 + 0 after; sorted lists equal: true; statements lost: 0; statements added: 0
+  == stage-models: 119 test( names + 0 dynamic statements before; 119 + 0 after; sorted lists equal: true; statements lost: 0; statements added: 0
+  ALL EQUAL
+
+The sorted names, per file (the same list stands for the old file and for its parts together):
+
+## deliver-check.test.mjs (HEAD) -> deliver-check-items, deliver-check-merge-mode, deliver-check-own-files, deliver-check-update-step, deliver-check-records
+before: 298 entries; after: 298 entries; sorted lists equal: true
+sorted names (identical before and after):
+  --ci output is unchanged by the approval row: no approval object, same pass or fail (AC-5)
+  AC-1 evidence-first: current evidence with no defect and the reviewers missing goes to review with both, round 1
+  AC-1 evidence-first: missing or stale evidence with both reviewers missing or stale goes to verify, not review
+  AC-2 defect-before-review: a defect row at current evidence goes to fix-defect with the reviewers missing, stale, or approved
+  AC-2: with any one of items 1-8 open or blocked and the other seven met, auto-merge is never enabled
+  AC-3 fix-restales-both (a): after a rejected review and its fix commit, verify comes first and then review at round 2
+  AC-3 fix-restales-both (b): after a fail row and its fix commit, verify comes first and then review
+  AC-3 fix-restales-both (c): after a failing check and its fix commit, verify, then review, then push
+  AC-3: a devkit change whose readiness Status is not APPROVED stops as not approved
+  AC-3: a devkit change without readiness.md stops as not approved
+  AC-3: a schema without a readiness artifact never asks for readiness.md
+  AC-3: an APPROVED readiness lets a devkit change proceed past the stop
+  AC-4 no-mutual-staleness: control, a product commit in between does make them stale
+  AC-4 no-mutual-staleness: evidence written after the reviews leave item 2 met, uncommitted and committed
+  AC-4 no-mutual-staleness: reviews written after the evidence leave the evidence current, uncommitted and committed
+  CLI --json: a devkit change reports next.step stop-not-approved, then moves on when APPROVED
+  D2: a current rejected review beside a current defect gives fix-review, before fix-defect
+  D2: a no-proof criterion at current evidence still reviews, then blocks at item 4
+  D2: a round-2 deadlock stays first, with the evidence missing
+  [dynamic statement] for (const [label, line, stale] of [
+  [dynamic statement] for (const [label, line, stale] of [
+  [dynamic statement] for (const [label, opts, pattern] of N1) {
+  approvalState: no file, a current file and a stale file
+  branchOk: the default branch and an unrelated branch stop with stop-branch; the change branch does not
+  carry-over: after an immediate merge the branch no longer finds the PR; it is looked up by head branch among merged PRs and leads to the retro (AC-4, AC-1)
+  carry-over: once the number is known the PR is read by number, so a changed or deleted branch cannot hide it
+  carry-over: pr mode with a MERGED PR leads to the archive steps (R-3), plan mode still stops, and plan mode never looks the PR up by branch
+  carry-over: the head-branch lookup prefers an open PR over an older merged or closed one
+  coordinator-loop-fixes AC-1 T13 readDeclared: a missing file gives no steps and no error
+  coordinator-loop-fixes AC-1 T14 readDeclared: an empty file gives no steps and an error
+  coordinator-loop-fixes AC-1 T15 readDeclared: unparsable JSON, a non-object, version 2 and a non-array steps each give an error
+  coordinator-loop-fixes AC-1 T16 readDeclared: an entry with an unknown key is skipped, the others kept
+  coordinator-loop-fixes AC-12 T74 pr-verifier.md names the proof/ folder and no longer says "the only file you write"
+  coordinator-loop-fixes AC-18 T125 headInBase: a head equal to or behind origin/main is in the base; a head of its own, or no head, base or ref, is not
+  coordinator-loop-fixes AC-18 T126 ownFiles with the head in the base is null, as before; with the head ahead it is the own-files object
+  coordinator-loop-fixes AC-18 T131 prItem (merge): a merged pull request on a branch advanced into the base is met; a head of its own still blocks
+  coordinator-loop-fixes AC-7 T113 REVIEW_ROUNDS is the review ceiling of both shipped flows
+  coordinator-loop-fixes AC-7 T141 collectState: an uncommitted declared.json is no plan fix but still a dirty change folder
+  coordinator-loop-fixes AC-7 T32 nextStep: FAIL (round 2/2) with a current rejection and a limit of 3 is fixed, not a deadlock
+  coordinator-loop-fixes AC-7 T33 nextStep: with a limit of 3 the rejected review, stale after the fix, runs as round 3 with its limit
+  coordinator-loop-fixes AC-7 T34 nextStep: FAIL (round 3/3) with a current rejection is the deadlock, after round 3
+  coordinator-loop-fixes AC-7 T35 nextStep: with no roundLimit a review after round 1 carries no limit key, and the deadlock says round 2
+  coordinator-loop-fixes AC-7 T37 collectState: the round limit counts only the review-scope rounds the owner authorized
+  coordinator-loop-fixes AC-8 T51 planDigest: ticking a task ([x], [X], [ x]) leaves it equal
+  coordinator-loop-fixes AC-8 T52 planDigest: an edit of design.md, of proposal.md, of a spec delta, and a new task line each change it
+  coordinator-loop-fixes AC-8 T53 planDigest: evidence.md, review.md, reviews/x.md and declared.json leave it equal
+  coordinator-loop-fixes AC-8 T54 planDigest: a missing design.md and an empty one differ; no specs/ folder adds nothing
+  coordinator-loop-fixes AC-8 T55 planRevision: no - Plan: line gives changed false; an equal one false; a different one true
+  coordinator-loop-fixes AC-8 T56 nextStep: a started change whose approval records another plan stops for the approval, with its plan
+  coordinator-loop-fixes AC-8 T94 nextStep on a devkit-lite change: state.plan is null and no stop-plan-approval is given
+  coordinator-loop-fixes AC-9 T62 parseTasks: Conductor: at the start is marked; mid-sentence is not; a Gate: task is not
+  coordinator-loop-fixes AC-9 T63 readPhases: conductor lists the open marked ids; [] when none
+  coordinator-loop-fixes AC-9 T64 nextStep: a phase whose first open task is marked gives conductor-task with the leading marked ids
+  coordinator-loop-fixes AC-9 T65 nextStep: an unmarked task before a marked one gives implement with stopAt
+  coordinator-loop-fixes AC-9 T66 nextStep: no marked task gives implement with exactly { phase }
+  coordinator-loop-fixes AC-9 T67 an unticked marked task holds the gate and is listed unticked by tasksItem; ticked, the gate follows
+  currentBranch: DEVKIT_BRANCH wins over GITHUB_HEAD_REF, which wins over the git branch
+  fake gh: a missing fixture fails loudly (exit 99, names the key)
+  fake gh: a per-call fixture wins for that call, then the default applies
+  fake gh: a pr list call with no fixture fails loudly naming its most specific key (archive-after-merge 2.1)
+  fake gh: answers from a fixture with stdout, stderr and exit code
+  fake gh: api fixtures are keyed by method and path with / { } ? replaced by _ (auto-merge 2.1)
+  fake gh: api graphql keeps its key, and a missing api fixture fails loudly naming the key (auto-merge 2.1)
+  fake gh: pr list calls get their own keys by --head and --state, and an existing pr-list fixture still answers them (archive-after-merge 2.1)
+  fake gh: sleep delays the answer
+  gh-version 5: an unknown --json flag on gh 2.46.0 is blocked with its own reason (AC-1)
+  gh-version 6: an unknown --required flag is told apart the same way (AC-1)
+  gh-version 7: an unreadable version still names the old gh, as an unknown version (AC-5)
+  gh-version 8: every other failure keeps today's reason and asks for no version (AC-6)
+  gh-version 9: a readable answer asks for no version (AC-6)
+  guard session, edit, bash and ci behave identically with and without ship (AC-1)
+  item 1: a gate sub-command without a passing row is open (missing, failing, or no row at all)
+  item 1: a task describing the Gate: rule yields no stray command, and repeated gates are listed once
+  item 1: lines that are not checkbox tasks never count
+  item 1: met when everything is ticked and each gate sub-command has a passing row at a current commit
+  item 1: missing or stale evidence is open
+  item 1: no tasks.md, or a gate task without a backticked command, is blocked
+  item 1: unticked task ids are listed
+  item 2: a product commit after the reviews lists the stale reviewers (AC-7)
+  item 2: declined is accepted when its Commit: is current, and stale otherwise
+  item 2: met when both required reviewers are approved at the head
+  item 2: missing required reviewers, a rejected review and a missing Commit: line are open
+  item 2: no reviews directory means both required reviewers are missing
+  item 2: reviews written before an openspec/-only commit are still met
+  item 2: uncommitted product work makes every review stale
+  item 3: an undisposed finding lists reviewer and excerpt; a fix sha outside history does not count
+  item 3: blocking and important findings need a fixed-in sha or a refutation; nits and praise are ignored
+  item 3: no reviews, or reviews without findings, are met
+  item 4: AC-1 is not proven by a row for AC-12, and AC-12 is not proven by AC-1
+  item 4: a fail or defect row is open even beside a pass row
+  item 4: an id with only "no proof" rows is blocked; a pass row beside it clears it
+  item 4: falls back to requirements.md when the proposal has no ids or no file
+  item 4: ids come only from the Acceptance criteria section of the proposal
+  item 4: met when every id has a pass or verified row at a current commit
+  item 4: missing or stale evidence is open
+  item 4: no AC ids anywhere is blocked
+  item 5 (merge): OPEN and BEHIND is open with details.behind; in pr mode BEHIND is not read and MERGED stays blocked
+  item 5 (merge): a MERGED PR at the local head is met; at another head it is blocked naming both shas
+  item 5: a CLOSED or MERGED PR, or a merge conflict, is blocked
+  item 5: a PR head missing from local history is blocked, whether unknown or on another branch
+  item 5: an OPEN PR whose head is the local head is met; asks gh for the documented fields
+  item 5: gh missing, not authenticated or failing is blocked with the error text
+  item 5: local commits ahead of the PR head are open
+  item 5: no pull request for the branch is open, not blocked
+  item 5: uncommitted files in the change folder are open even when the heads match
+  item 6: a gh error, an unknown bucket or unreadable output is blocked; no PR is open, not blocked
+  item 6: asks for --required first; all pass or skipping is met
+  item 6: fail and cancel are open with names and links, even when gh exits 1 with the list
+  item 6: no checks at all is met, and says so
+  item 6: pending checks are open and named (gh exit 8)
+  item 6: with no required checks, falls back to all checks
+  item 7: CHANGES_REQUESTED is open before a reply and blocked after, for people and bots
+  item 7: a bot's top-level comment and review body are ignored, however new
+  item 7: a bot's unresolved review thread counts like a person's
+  item 7: a gh error is blocked and no PR is open
+  item 7: a later approval or dismissal by the same reviewer clears CHANGES_REQUESTED
+  item 7: a later top-level viewer comment or review answers a person's top-level comment
+  item 7: a person's top-level comment or review body newer than the viewer's latest is open
+  item 7: a viewer reply inside a thread does not answer earlier top-level comments or review bodies
+  item 7: an unresolved thread whose last comment is not the viewer is open; resolved or viewer-last is met
+  item 7: more than 100 threads is blocked
+  item 7: nothing to answer is met; the query asks for the viewer and the PR number
+  item 7: only OWNER, MEMBER and COLLABORATOR people count; outside authors are ignored
+  item 7: the query asks for authorAssociation
+  item 8: a body naming the change id, every AC id and the evidence link is met
+  item 8: lists what the body misses; AC-1 is not covered by AC-12
+  item 8: no PR is open and a gh error is blocked
+  jira-entry-followups AC-1 a round with only openspec files uncommitted writes plain Commit lines that deliver-check reads as current
+  jira-entry-followups AC-1 the round's tree rule is the delivery check's
+  jira-entry-followups AC-2 a round with a product file uncommitted writes the marker and deliver-check lists it stale
+  jira-entry-followups AC-3 nextStep: planDirty with a fix gives commit, without a fix or without planDirty it does not
+  locateChange: active folder, newest dated archive folder with the exact id, or null (D3)
+  merge facts: fetchPr asks for autoMergeRequest and mergeStateStatus only in merge mode
+  merge mode keeps the human plan gate: a devkit change without APPROVED readiness stops as not approved, even with a prepared repository (AC-3 of round 1)
+  merge mode through the collector: a MERGED PR at the head meets items 5, 6 and 7 and asks gh for neither checks nor the conversation
+  merge mode through the collector: the settings are read and state carries setup, method and the PR merge facts
+  merge mode: 8/8 with auto-merge off is exit 0, step enable-auto-merge, summary ready, and the merge object (AC-2, AC-8)
+  merge mode: 8/8 with auto-merge on is exit 0 and "auto-merge on: waiting for ..." with the reason from mergeStateStatus (AC-4)
+  merge mode: a MERGED PR is the first archive step (retro), exit 0, and the merge object says so (AC-1)
+  merge mode: a PR behind its base is update-branch with the item 5 reason
+  merge mode: an unresolved thread and a failing check, read by the collector, answer / fix-checks and never enable-auto-merge (R-2, AC-3)
+  merge mode: auto-merge already on with an unresolved thread or a failing check disables it first (R-2, AC-3)
+  merge mode: merge_method rebase reaches the step (AC-8)
+  merge setup stops: an unreadable repository fails closed as a stop, not as a pass (AC-6)
+  merge setup stops: each missing piece goes through collectState and the CLI to stop-merge-setup, exit 2, and gh pr merge is never called (AC-6)
+  merge setup stops: merge_method rebase with rebase merges off goes through the collector to stop-merge-setup, naming the method (AC-6, AC-8)
+  merge-staleness 1: a merge of main that brings only openspec/ into a branch with product commits before the record is current
+  merge-staleness 2: a merge of main that brings a product file is stale and names it
+  merge-staleness 3: a merge commit that changes a product file while resolving is stale and names it
+  merge-staleness 4: a merge that moves a product file under openspec/ is stale and names the old path
+  merge-staleness 5: a product commit the merge brings in is stale even when the merge itself brings only openspec/
+  merge-staleness 6: a merge whose first parent is the base is read against that parent
+  merge-staleness 7: a root commit a merge brings in is judged by its own files
+  merge-staleness 8: a plain product commit after an openspec-only merge is still stale
+  nextStep row 0b: auto-merge on and any item not met disables it first, ahead of every stop and of push (AC-3)
+  nextStep row 0b: auto-merge on at 8/8 waits; auto-merge off never disables; a closed PR does not disable
+  nextStep row 0b: outside merge mode the auto-merge flag is never read
+  nextStep row 10: a fail or defect row at current evidence goes to fix-defect
+  nextStep row 11 before row 10: a defect row on stale evidence is verified again, not fixed
+  nextStep row 11: missing or stale evidence, or a missing gate or AC row, goes to verify
+  nextStep row 12: a blocked item 1 to 4 stops with that item
+  nextStep row 13: no PR opens one (item 5 none)
+  nextStep row 14: a blocked item 5 stops
+  nextStep row 15: local ahead or uncommitted change files push
+  nextStep row 15a: behind the base, and nothing else open, updates the branch; ahead as well pushes first
+  nextStep row 16: an incomplete PR body is edited
+  nextStep row 17: failing checks go to fix-checks with names and links, before open conversation
+  nextStep row 17a: devkit-reviews failing while items 1-4 are met stops as blocked item 6, in every mode (R-7)
+  nextStep row 18: an open conversation is answered, listing threads and comments
+  nextStep row 19: a blocked item 6 or 7 stops
+  nextStep row 1: a merge-mode change does not stop as plan mode (design D2)
+  nextStep row 1: a schema whose ship mode is plan stops, before anything else (AC-1)
+  nextStep row 20: pending checks wait
+  nextStep row 2: a branch that does not select the change stops
+  nextStep row 3: a devkit change without APPROVED readiness stops (AC-3); devkit-lite is not asked
+  nextStep row 3a: merge setup missing stops after the approval stops and before any work (AC-6)
+  nextStep row 4: the first phase with an unticked non-gate task is implemented, never a later one
+  nextStep row 5: a phase whose tasks are ticked but whose gate is not runs the gate
+  nextStep row 6: uncommitted changes outside openspec/ are committed first
+  nextStep row 7: FAIL (round 2/2) with a current rejected review stops (AC-4)
+  nextStep row 8: a rejected review at a current commit goes to fix-review with its findings
+  nextStep row 9: after FAIL (round 1/2) and a fix commit the rejected reviewer is re-run as round 2
+  nextStep row 9: missing reviewers and approved reviewers with undisposed findings are reviewed
+  nextStep row 9: reviewers stale only after an approval re-run at round 1, and only the stale ones (AC-7)
+  nextStep rows 21, 21a, 21b: ready for pr; enable-auto-merge with number, method and head; wait-merge with what it waits for (AC-2, AC-8)
+  nextStep rows 7 and 9: after a later product commit the rejected review is stale, so the run resumes as round 1 (AC-5)
+  nextStep: a merged PR leads to the archive steps and never to a final "merged" step, before every other row (archive-after-merge R-9)
+  nextStep: a rejected review and an approved one with an open finding give one fix-review with both reviewers and both findings
+  nextStep: all eight met is ready (row 21)
+  nextStep: an approved but stale review with an undisposed finding is still reviewed
+  nextStep: an approved review at the current commit with an undisposed important finding goes to fix-review with that finding (AC-6)
+  nextStep: open work on a blocked-and-open item 7 is answered before the stop
+  own-files AC-1 next: collectState hands open-pr, not verify or review, after an unrelated merge
+  own-files AC-1 rule: a merge of origin/main that brings only unrelated files leaves the evidence and every approved review current
+  own-files AC-1 rule: the base commits a merge brings in are exempt when they touch no own file
+  own-files AC-2 rule: a merge that brings a product file the branch changed is stale and names the merge and the file
+  own-files AC-2 rule: a merge that brings a test file the branch changed stales the evidence
+  own-files AC-3 rule: one own file among unrelated ones is enough and is the one named
+  own-files AC-4 rule: a merge that brings only release files, the bumped CHANGELOG.md resolved in the merge included, leaves the records current
+  own-files AC-5 rule: a plain product commit after an exempt merge is stale
+  own-files AC-6 rule: a rejected verdict is stale after an exempt merge; the approved ones are current
+  own-files AC-6 rule: a test-only commit after an exempt merge keeps the four test-spared reviewers current
+  own-files AC-7 base: stalenessBase reads GITHUB_BASE_REF, then the configured base, then origin/HEAD, then main or master, else null
+  own-files AC-7 collectState: GITHUB_BASE_REF is the base, ahead of main
+  own-files AC-7 collectState: GITHUB_BASE_REF wins over the configured base
+  own-files AC-7 collectState: the configured base (two-prs) is the branch whose merges the rule exempts, not main
+  own-files AC-7 own: ownFiles leaves out release files, keeps the change folder and both sides of a move
+  own-files AC-7 rule: a file the branch changed then restored is not own
+  own-files AC-7 rule: a head that is a merge made on the base, both parents already in origin/<base>, is judged as without a base
+  own-files AC-7 rule: histories with no merge base give ownFiles null and today's verdict
+  own-files AC-7 rule: no origin/<base>, an unfetched base, a merge of another branch and a head inside the base each give today's verdict
+  own-files-by-content AC-6 a base commit counts through the merge that brings it
+  own-files-by-content AC-6 a hand-resolved merge on an own file is stale
+  own-files-by-content AC-6 a merge that edits other lines of an own file leaves the records current
+  own-files-by-content AC-6 a merge that re-brings the branch's text leaves the records current
+  own-files-by-content AC-6 a moved, binary or deleted own file is stale
+  own-files-by-content AC-6 base commits that change an own file and put it back leave the records current
+  own-files-by-content AC-6 contentTouched counts an overlap and a deletion point
+  parseCommitLine: reads the header only, with the uncommitted marker
+  parseMergeMethod: an unknown value or a nested value is a ShipConfigError naming the key (AC-1)
+  parseMergeMethod: no key or an empty one is squash; the three methods are read with quotes and comments (AC-8)
+  parseShip: block map
+  parseShip: flow map
+  parseShip: merge is a mode now, in block and flow maps, for both schemas (AC-1)
+  parseShip: no key, empty key and unrelated keys give an empty map
+  parseShip: quotes, comments and blank lines are ignored
+  parseShip: scalar, nested map and duplicate key are errors naming the key
+  parseShip: tolerates CRLF line endings
+  parseShip: unknown mode names the key and the allowed values
+  parseTasks: only a description that starts with Gate: is a gate; a mid-sentence `Gate:` is not
+  plan and pr modes: the PR is asked with the 0.4.0 fields, no settings are read and the JSON has no merge facts (design D6)
+  readPhases: each phase reports its real gate, not a task that merely mentions Gate:
+  release-note AC-11 row N2: a change with no note and a bump of its own is not refused, the old rule is kept
+  release-note AC-11 row N2: a change with no note that changes a pack file and no version of its own is refused naming the pack
+  release-note AC-11 row N2: a note of packs: [] is never refused for a pack file it leaves alone
+  release-note AC-11 row N2: an unnumbered ADR listed with no note is refused naming its path
+  release-note AC-12 approval: approvalState reads devkit.release_tag itself, and a folder outside a project gets no note keys
+  release-note AC-12 row A1: a change with no note keeps its approval object and its steps, with or without the key
+  release-note AC-12 row A1: a note added after an approval that recorded none asks the owner again
+  release-note AC-12 row A1: a note changed after the approval asks the owner again, with no task ticked and with tasks ticked
+  release-note AC-2 row N3: a train project is refused for a hand edit too, the train rows follow otherwise
+  release-note AC-2 row N3: a version edited by hand blocks the delivery naming the manifest
+  release-note AC-2 row N7: without origin/<base> the release is never judged and the reason names the fetch
+  release-note AC-4 row N5: a branch behind the base is given assign-release in place of update-branch
+  release-note AC-4 row N5: a pull request in conflict with the base is given assign-release in place of the conflict stop
+  release-note AC-4 row N5: the assign-release that stands in place of the conflict stop carries conflict true, and the one for a branch behind carries none
+  release-note AC-4 row N6: a branch merged by hand after the step is handed assign-release, not refused
+  release-note AC-4 row N6: a train project is never answered assign-release
+  release-note AC-4 row N6: assign-release comes last, before enable-auto-merge, and after the step's commit enable-auto-merge follows
+  release-note AC-4 row N6: before ready-base in a two-prs project
+  release-note AC-4 row N6: in ship mode pr the step comes before ready
+  release-note AC-4 row N6: with auto-merge on, a base that released another change gives assign-release, not wait-merge
+  release-note AC-4 staleness: a change with no note is judged as before, the same commit stales its records
+  release-note AC-4 staleness: a consumer's step commit leaves tasks, acceptance and approved reviews current
+  release-note AC-4 staleness: a rejected review stays stale across the step's commit, an approved one does not
+  release-note AC-4 staleness: a test literal renumbered by hand stales the evidence
+  release-note AC-4 staleness: the step run again after the base numbered another ADR renumbers the change's record and leaves the records current
+  release-note AC-4 staleness: the step run on a merge by hand holding two records numbered 0002, the base citing its own in the step's form on the line of the change's, leaves the records current
+  release-note AC-4 staleness: the step's commit leaves the evidence and the approved reviews current
+  release-note AC-4 staleness: without the setting the same commit stales the records
+  release-note AC-5 staleness: a citation a person changes on a merge by hand holding two records numbered 0002 still stales the records
+  release-note AC-5 staleness: a citation changed to another ADR's number stales the records, the masked text differs
+  release-note AC-5 staleness: a citation of the change's own record moved to another record's number on the base merge still stales
+  release-note AC-5 staleness: a commit that numbers the ADR and also edits a sentence stales the records naming the file
+  release-note AC-7 row N4: a citation of an ADR the base has not numbered blocks the delivery naming the slug and the base
+  release-note AC-7 row N4: once the base numbers the cited ADR the checker no longer blocks it
+  resume: a round-2 deadlock on disk stops while current and re-reviews as round 1 after the owner's product commit (AC-4, AC-5)
+  resume: code committed with one review current runs only the other reviewer (AC-5, AC-7)
+  resume: phase 1 gate ticked and phase 2 half done continues phase 2 and never redoes phase 1 (AC-5)
+  resume: reviews and evidence current and no PR opens the PR (AC-5)
+  review round: findingsItem reads findingLine's refuted line as refuted and its open line as undisposed
+  review round: readReviewMd reads consolidate's Consensus line and round
+  schemaOf: an archived change reads its own .openspec.yaml, so a devkit change in a devkit-lite project keeps ship.devkit (D3)
+  selective-tests-by-map-2 AC-4 T-27 branchOwnPaths gives its reason when no base branch, no origin/<base>, no commit or no merge base
+  selective-tests-by-map-2 AC-4 T-27 branchOwnPaths gives the committed and the dirty paths together, release files out, sorted
+  selective-tests-by-map-2 AC-4 T-27 branchOwnPaths of a head inside origin/<base> is the dirty paths only
+  selective-tests-by-map-2 AC-4 T-27 ownDiffPaths is the committed diff off the base, the release files out
+  shipConfig: reads the mode for the schema and the method, and validates both keys whatever the schema (design D2)
+  shipMode: an invalid entry fails the whole config, whatever the schema asked for
+  shipMode: no config file, no key or a schema absent from the map give plan (AC-1)
+  shipMode: reads the mode for the schema
+  staleness: a commit mixing openspec/ and src/ is stale
+  staleness: a later commit touching src/ or openspecx/ makes it stale (AC-7)
+  staleness: a merge from the base branch that brings product code is stale; openspec-only is current
+  staleness: an unresolvable, non-ancestor or non-sha value is stale
+  staleness: the head, and later commits touching only openspec/, are current (AC-7)
+  staleness: uncommitted work outside openspec/ and .claude/ makes everything stale
+  stop-plan-approval: APPROVED readiness with no approval.md waits for the owner, naming the readiness hash (AC-5)
+  stop-plan-approval: a change with a ticked task keeps running without approval.md (the started exemption)
+  stop-plan-approval: a current approval.md lets implement start (AC-5)
+  stop-plan-approval: an approval of an earlier readiness.md asks the owner again (AC-5)
+  stop-plan-approval: devkit-lite never gets this row, and its JSON has no approval object
+  stop-plan-approval: the CLI exits 1 with the summary and the approval object
+  stop-plan-approval: the row sits after stop-not-approved and before the merge setup stop
+  summarize: ready only at 8/8, else the lowest blocked item, else the lowest open item (AC-8)
+  test helpers: commits work without a global git identity and return the head sha
+  waitingFor: the wait text per mergeStateStatus (design D6)
+  walkthrough: a devkit-lite change goes from no ticked task to ready without a stop step (AC-2)
+
+## deliver-check-archive.test.mjs (HEAD) -> deliver-check-archive-phase, deliver-check-archive-summary, deliver-check-archive-review-fix
+before: 246 entries; after: 246 entries; sorted lists equal: true
+sorted names (identical before and after):
+  ${FMP}: E1 a tasks read that fails sets no unreadMerge and keeps item 5 blocked and today's step
+  ${FMP}: F1 devkit-reviews FAILURE beside a green check is forced by devkit-reviews (FAILURE)
+  ${FMP}: F10 forcedChecks answers an error for a missing rollup, a rules read that fails and a rollup read that fails
+  ${FMP}: F10 from the default branch a failed forced read blocks naming pull request 12 and reports no mergedLeft
+  ${FMP}: F11 on the change's own branch the same failed read blocks and never answers implement
+  ${FMP}: F2 check FAILURE alone is forced by check (FAILURE)
+  ${FMP}: F3 a required check with no entry is absent
+  ${FMP}: F4 a required devkit-reviews with no entry is absent
+  ${FMP}: F5 every required check SUCCESS is not forced
+  ${FMP}: F6 devkit-reviews that no rule requires counts only when it reported and is not green
+  ${FMP}: F7 a status context entry is read like a check run of that name
+  ${FMP}: F8 two entries of one name are green only when both are SUCCESS
+  ${FMP}: F9 SKIPPED, NEUTRAL and an empty conclusion are not green
+  ${FMP}: F9 notGreen lists the required checks in rule order, then devkit-reviews when no rule requires it
+  ${FMP}: G0 a passed evidence and both required reviews approved at the head are no open gate
+  ${FMP}: G1 a missing evidence.md is one gate item
+  ${FMP}: G10 on the change's own branch an unreadable gate file blocks and never answers implement
+  ${FMP}: G11 an approved verdict that lists an undisposed finding is stale behind a commit outside the review record, and the count includes it
+  ${FMP}: G12 the same verdict with the finding disposed (fixed in a sha in history, or refuted) is current as before
+  ${FMP}: G13 a fixed-in sha that is behind, diverged from or unknown to the merged head leaves the finding undisposed
+  ${FMP}: G14 a fixed-in sha whose compare fails with anything but a 404 blocks, quoting the error
+  ${FMP}: G15 forced-merge-release-edit: a noted change behind only the assign-release step's files names evidence.md and each approved review as open
+  ${FMP}: G2 an evidence.md whose stage header result is failed is one gate item naming the result
+  ${FMP}: G3 a passed evidence with no Commit line, or recorded with uncommitted changes, is one gate item
+  ${FMP}: G3 an evidence.md with no stage header, or a malformed one, is one gate item
+  ${FMP}: G4 an evidence Commit equal to the head, or that the head starts with, is current with no compare call
+  ${FMP}: G5 an older Commit behind only openspec/ files is current, and one compare answers every file recorded at that sha
+  ${FMP}: G6 an older Commit behind a product file is stale and names the file
+  ${FMP}: G7 a Commit that is not an ancestor of the head, one too far behind and one that does not resolve are stale
+  ${FMP}: G8 a missing required reviewer, a REJECTED one and an approved one behind a product file are three gate items; a test-spared reviewer behind a test file only is current
+  ${FMP}: G8 a review with no Verdict line, a DECLINED one and a non-md entry
+  ${FMP}: G9 from the default branch an unreadable gate file blocks naming pull request 12 and never forces
+  ${FMP}: G9 gatesAtHead answers an error for a contents read that fails, a folder where a file is expected and a file where the folder is expected
+  ${FMP}: L1 a full list of 100 with none of the change's own is searched by the commits that changed its tasks.md
+  ${FMP}: L1 the commit arm takes the default branch from the repository settings, and the configured base in two-prs
+  ${FMP}: L2 the commit arm skips an archive head, another base and an unmerged pull request, then answers none
+  ${FMP}: L3 an unreadable commit arm blocks from the default branch and from another change's branch, and never answers stop-branch
+  ${FMP}: L3 findChangePr answers an error naming the commit arm when either commit route fails
+  ${FMP}: L4 a list of three with none of the change's own reads no commit
+  ${FMP}: L5 a pull request found by the commit arm with a task left and devkit-reviews FAILURE answers the retro with the real count, from the default branch and another change's branch
+  ${FMP}: L6 a pull request found by the commit arm with a task left and every required check green stops at the branch, with no forced fact
+  ${FMP}: L7 a pull request found by the commit arm with every task ticked is delivered, answers today's retro row and is never forced
+  ${FMP}: N1 PR 88 from the default branch answers the retro with its exact reason, count and items in order
+  ${FMP}: N10 a run on a forced merge leaves tasks.md, readiness.md, approval.md, evidence.md and reviews/ byte-identical
+  ${FMP}: N2 PR 88 on the change's own branch with no open pull request answers the retro, never implement
+  ${FMP}: N3 PR 88 from another change's branch answers the retro
+  ${FMP}: N4 PR 88 found with its branch deleted, from its own branch, answers the retro
+  ${FMP}: N5 a forced merge opens items 1 and 6 only, exits 1 and says merged: archive step retro
+  ${FMP}: N6 every task ticked with devkit-reviews FAILURE stays delivered with today's reason and reads no check
+  ${FMP}: N7 a forced merge that bumped the release with no tag asks tag-release before the retro
+  ${FMP}: N8 a forced merge with every proposal answered archives, then ticks the roadmap, then opens the archive pull request
+  ${FMP}: N9 a forced merge whose retro has an unanswered proposal stops for the owner's answers
+  ${FMP}: R1 the archive check passes with an archived tasks.md that has an unticked task and no evidence, and fails on an unanswered proposal
+  ${FMP}: forcedMerge is not forced with every required check green, and forced lists tasks, then checks, then gates
+  --ci on an archive branch: the canonical spec of a delta the archived folder holds passes; a canonical spec it has no delta for fails, naming it (archive record)
+  --watch at wait-merge on the archive PR polls gh pr view <archive PR> until MERGED, then reports archived once the listing has the folder (AC-5, AC-6)
+  --watch at wait-merge on the archive PR: at the cap it reports "archive PR open: waiting for <what>" (AC-5)
+  --watch at wait-merge on the archive PR: merged but the default branch does not list the folder yet is P4, not archived (R1)
+  AC-1: a merged change PR with the folder still on the default branch is "retro", in pr and merge mode, with all eight items met and nothing read from tasks or reviews
+  JSON: the archive object appears only after the merge, version stays 1, and merged is never a next.step
+  P0: archived on the default branch is "archived" from main, from the change branch and from chore/archive-<id>, exit 0 (AC-6)
+  P0: archived on the default branch needs no merged PR and no retro, and wins over everything below it
+  P10: archived in the working tree of another branch is stop-archive archive (AC-7)
+  P11, AC-4: tick-roadmap only when the roadmap lists the change unticked; nothing when it is not listed or already ticked
+  P12, AC-3: apply-proposals lists only the approved and unapplied proposals
+  P13 passes to open-archive-pr when the archived change has a delta and the tree changes its canonical spec; any other canonical file stops (archive record)
+  P13 passes to open-archive-pr: an exact path, ./path normalised, a regression gate with both files, the release files, and openspec/changes/** and openspec/roadmap.md (AC-3)
+  P13 stops with stop-archive apply-proposals listing every offending path (AC-3)
+  P13: a file named only by a rejected proposal stops; so do uncommitted and untracked product files (AC-3)
+  P13: origin/<base> that does not resolve stops with the fetch hint (AC-3)
+  P14: everything answered, applied and committed is open-archive-pr with branch, base and title (AC-4)
+  P1: an unreadable default branch is stop-archive, summary "blocked: archive (read-default-branch)", exit 2 (AC-7)
+  P1b: on the change branch, a PR merged at another head than the local head is blocked item 5 (design D4)
+  P2: merge mode with the repository not prepared stops at stop-merge-setup after the default branch is read (design D7)
+  P3a: an open archive PR with auto-merge on is disabled first when it conflicts, fails a check, is not at the local head or has uncommitted files (design D7)
+  P3b, P3c, P3e: an open archive PR that conflicts, is not in local history or fails a check is stop-archive archive-pr, exit 2 (AC-7)
+  P3d: an open archive PR with the local branch ahead of it, or uncommitted files, goes back to open-archive-pr (push) (design D7)
+  P3f, P3g, P3h: merge mode — BEHIND updates the branch, clean enables auto-merge with method and head, auto-merge on waits (AC-5)
+  P3i: pr mode with the archive PR open is archive-pr-ready and no pr merge is ever called (AC-5)
+  P3j: an open archive PR is held to the file check at the same head, with local ahead and with a dirty tree (review blocker 1)
+  P3j: an open archive PR whose folder is not archived locally, or whose archived retro is unreadable, never reaches enable-auto-merge (review round 2, security)
+  P3j: an open archive PR with an unanswered proposal is stop-retro-answers, and a rejected proposal does not name its file (review blocker 1)
+  P3j: with auto-merge on, an unnamed file disables it first, in every case; a named file does not (review blocker 1)
+  P4, P5: a merged archive PR whose folder is not on the default branch, and a closed one, are stop-archive archive-pr (AC-7)
+  P6, P7: no retro.md is "retro"; a retro.md without ## Proposed updates is stop-archive retro (AC-1, AC-7)
+  P8 / AC-2: any proposal without an Answer: stops at stop-retro-answers listing it, and no archive PR is ever opened or merged, whichever one is left out
+  P9: a change still active locally, all answered, is "archive" with the branch, base and whether to create it (AC-1)
+  [dynamic statement] for (const [file, content] of Object.entries(RECORD_EDITS)) {
+  [dynamic statement] for (const [kind, line] of [['fixed in a commit of the history', (A) => `- [important] x · fixed in 
+  [dynamic statement] for (const [n, step] of [[33, 'commit'], [34, 'open-pr'], [35, 'open-archive-pr']]) {
+  archive-release-pin 11: the flow page, ADR 0003 and the config state the pin-line rule
+  archive-release-pin 12: the pin test reads the manifest and holds no release version literal and no change name outside the v0.20.0 floor
+  archive-release-pin 1: pinLinesOnly passes a flow page whose only change is its CI pins, and the real c561553 hunks
+  archive-release-pin 2: pinLinesOnly names a flow page changed beyond its pins
+  archive-release-pin 3: pinLinesOnly names a test file whose only changed lines are the old pin forms
+  archive-release-pin 5: a flow page missing or unreadable on either side, another path, a CRLF pin line or a changed final newline is never pin-only, and an empty base is a text
+  archive-release-pin 6: unnamedFiles takes the pin rule from the texts, and c561553's file list names only its test file when no proposal names the flow page
+  archive-release-pin 7: the local archive stop: pin-only edits open the archive PR, an edit beyond the pin stops on apply-proposals, committed or in the tree, and a deleted pin file stops
+  archive-release-pin 8: --ci on an archive branch applies the same pin rule
+  archive-release-pin 9: --ci from only the three downloaded files passes a pin-only archive and fails one beyond the pin
+  collectState: pr facts carry the PR head, state and mergeable in pr mode too (conduct-check reads them)
+  commit-attribution AC-1 T36 the ship-change Attribution section holds the block and names no model
+  commit-attribution AC-2 T26 the agent's Receives names the attribution block
+  commit-attribution AC-2 T27 with lines given the agent writes exactly those and no other
+  commit-attribution AC-2 T28 with none the agent writes no attribution line
+  commit-attribution AC-2 T29 with no block the agent keeps its earlier rule
+  commit-attribution AC-2 T30 the caller's block wins over the agent's environment
+  commit-attribution AC-2 T31 Method steps 3 and 5 point to Attribution and drop the environment rule
+  commit-attribution AC-2 T32 Never forbids a line the block does not give
+  coordinator-loop-fixes AC-17 T119 foreignArchiveHead: every row of the D-20 table, and an absent head is false
+  coordinator-loop-fixes AC-17 T120 isOwnPr: a change named archive-x owns the pull request of its own head; its archive heads do not
+  coordinator-loop-fixes AC-17 T121 isOwnPr: the archive heads of change x stay foreign, and ship/x stays its own
+  coordinator-loop-fixes AC-17 T122 isOwnPr: a foreign archive head is never own, and the own head still needs a file of the change
+  coordinator-loop-fixes AC-17 T123 findChangePr (merge): the merged pull request of head archive-x is the change archive-x's, from main and on its branch
+  coordinator-loop-fixes AC-17 T142 findChangePr (merge): the commit lookup answers the pull request of head archive-x for the change archive-x, and skips its archive heads unread
+  deliver-check on an id that is only archived does not exit 3; an id in neither place does, with the new message; --ci ignores archived changes (AC-6)
+  field-fixes 10 verdict: item 2 counts the first Verdict line, approved then rejected, and prints nothing about the second (AC-3)
+  field-fixes 10 verdict: item 2 counts the first Verdict line, rejected then approved, and reports the reviewer as rejected (AC-3)
+  field-fixes 10 verdict: the devkit-reviews check from both entries passes on approved then rejected and fails on the reverse naming the reviewer (AC-3)
+  field-fixes 4 delivered: a body that links the evidence is not the change's own pull request
+  field-fixes 4 delivered: a files read that fails is an error, never a silent miss
+  field-fixes 4 delivered: a further open pull request on the same head after a merge with tasks left is the pull request, not open-pr
+  field-fixes 4 delivered: a head that does not name the change is its own when it changes a file of the change folder
+  field-fixes 4 delivered: a pull request that only links the evidence leads to no archive step
+  field-fixes 4 delivered: a tasks.md absent on the default branch is not delivered, and one that cannot be read blocks the pull request item
+  field-fixes 4 delivered: among several own pull requests the newest mergedAt wins, and a body link is not proof
+  field-fixes 4 delivered: an unrelated head that ends in the id and touches no file of the change is not its own
+  field-fixes 4 delivered: another change's archive pull request that names the change is not its own
+  field-fixes 4 delivered: another change's archive pull request that names the change leads to no archive step
+  field-fixes 4 delivered: isArchiveHead is true for every change's archive head and for nothing else
+  field-fixes 4 delivered: isOwnPr needs a file of the change folder, no file of its own archive folder and no archive head
+  field-fixes 4 delivered: on the change's branch with the work ticked and no open pull request the step is open-pr
+  field-fixes 4 delivered: prFiles reads the files of a pull request by number, paginated, and a failure is an error
+  field-fixes 4 delivered: tasksOnDefault reads the tasks left on the default branch, absent on a 404 and an error otherwise
+  field-fixes 4 delivered: with every task ticked on the default branch the change's own merged PR answers the retro, even a further PR whose head does not name the change
+  field-fixes 4 delivered: with no open pull request on the head after a merge with tasks left, the answer names the merged one and the tasks
+  field-fixes 4 delivered: with tasks left on the default branch the change's own merged PR leads to no archive step, and stop-branch names the PR, the tasks and the branch
+  field-fixes 4 fake gh: an unset pull request files or tasks key fails loudly naming the key
+  field-fixes 4 own archive 1: the change's own archive folder refuses its pull request
+  field-fixes 4 own archive 2: another change's archived files do not refuse its pull request
+  field-fixes 4 own archive 3: an id that starts another change's id is not confused with it
+  field-fixes 4 own archive 4: an archive head is refused whatever its files
+  field-fixes 4 own archive 5: a path in no change's archive folder does not refuse its pull request
+  field-fixes 4 own archive 6: findChangePr finds the change's own merged pull request that also edits another change's archive
+  findChangePr: a failing list is an error, never a silent none (D4)
+  findChangePr: a files read that cannot be read is an error, never a silent miss (review finding 4, field-fixes D-4)
+  findChangePr: a head name is never proof of ownership; the files are (D4, field-fixes D-4)
+  findChangePr: among several own PRs the newest mergedAt wins; a body link is not proof (D4, field-fixes D-4)
+  findChangePr: lists light fields only and reads the files of one candidate at a time, newest first, so 100 long bodies never overflow the buffer (review finding 4, field-fixes D-4)
+  findChangePr: on a branch that names neither the change nor an archive head the merged PR is still found by its files, never reported as none (compozy-loop-v2 retro, field-fixes D-4)
+  findChangePr: on the change branch a MERGED PR is found by pr view, and by pr list --head --state all once the branch is deleted, in pr mode too (D4)
+  findChangePr: plan mode makes no list call, and a number reads the PR by number (D4)
+  findChangePr: this repository's history — id auto-merge is PR #5, never the archive PR #6 nor feat/auto-merge-docs, from main and from chore/archive-auto-merge (D4)
+  forced-merge-path 2: D2 the ship-change retro row names next.forced, Went wrong, items and the files' language
+  forced-merge-path T1: a train project reads a merged own pull request with a task left and devkit-reviews FAILURE as a forced merge, from every checkout
+  forced-merge-path T2: a change a merged train carried is delivered with every task ticked, and is never forced with a task left
+  forced-merge-path T3: change-loop next in a train project answers the retro session step with the reply naming the pull request and the count
+  format: commit-and-pr has an archive call: precondition 1 kept, 3 waived, the title form and the body contents (3.3, AC-4, AC-7)
+  format: retro says every changed file is a proposal target, the caller writes Answer, whoever applies writes Applied, and names ship-change (3.2)
+  format: ship-change Start takes the id from a chore/archive-<id> branch, Stops, Never and Hosts cover the archive (3.1, AC-6, AC-7)
+  format: ship-change archive rows name the commands and the owner-answer rule (3.1, AC-2, AC-3, AC-4)
+  format: ship-change reused merge rows say next.number is the archive PR after the merge, and the enable command stays verbatim (3.1, AC-5)
+  format: tdd-implementer has an apply-proposals call: exactly the approved proposals, Applied: yes, no phase and no tasks.md (3.4, AC-3)
+  format: the retro Output example, parsed by readRetro, yields the proposals, targets, kinds, answers and applied flags it shows (3.2, AC-2, AC-3)
+  gh-version 20: an old gh on the open archive PR is named in the collected checks error, not reported as an unreadable GitHub (AC-1)
+  human output: a post-merge run shows the next archive step (design D7)
+  jira-entry-followups AC-3 a plan edit after the round-2 stop still stops
+  jira-entry-followups AC-3 a plan edit with nothing to fix is not a commit step
+  jira-entry-followups AC-3 a plan fix edited after a rejecting round is handed to commit, not fix-review
+  jira-entry-followups AC-3 an approved verdict's undisposed finding fixed in the plan is handed to commit
+  jira-entry-followups AC-4 a test-spared reviewer's approved verdict with an undisposed finding goes stale after a test-only commit
+  jira-entry-followups AC-4 an approved verdict with an undisposed finding goes stale after a plan commit, and its record alone keeps it
+  jira-entry-followups AC-4 the committed plan fix gets review at round 2, never fix-review again
+  jira-entry-followups docs: the ship-change commit row and the flow document name the commit of a plan fix
+  loop-evidence 10: an untracked file, then the same file staged, answer commit and are named
+  loop-evidence 11: product code dirty with the folder: the product commit, verify, the folder commit, then review
+  loop-evidence 12: paths outside the change folder do not count
+  loop-evidence 13: a round recorded after the commit step is current; one marked uncommitted is not
+  loop-evidence 14: collectState lists the folder's modified, staged, untracked and renamed paths
+  loop-evidence 1: a dirty change folder before review answers commit with no paths
+  loop-evidence 2: with the folder clean or the field absent the review answer is unchanged
+  loop-evidence 3: product paths dirty with the folder answer the product commit once
+  loop-evidence 4: a dirty folder never comes before verify, fix-defect, fix-review or the round-2 stop
+  loop-evidence 5: a dirty folder with no reviewer to run changes nothing
+  loop-evidence 6: the reason names at most three folder paths
+  loop-evidence 7: evidence.md uncommitted alone answers commit, and once committed review with the same reviewers and round
+  loop-evidence 8: a modified evidence.md alone answers commit
+  loop-evidence 9: a ticked tasks.md uncommitted alone answers commit
+  makeGh/ghError: output past maxBuffer is named, not a bare exit code (review finding 4)
+  plan mode with a merged PR still stops at stop-plan-mode and reads nothing after the merge (design D7)
+  post-merge: any other read error, or a stalled gh, is stop-archive read-default-branch naming the first stderr line or "gh timed out" (D4, AC-7)
+  post-merge: the archive PR is the OPEN one, else the newest MERGED, else the newest CLOSED; an OPEN one carries its checks (D4)
+  post-merge: the archive listing on the default branch makes the change archived; else the folder is active (200) or absent (HTTP 404) (D4)
+  post-merge: the default branch name comes from repos/{owner}/{repo}, read once in merge mode (D4)
+  readRetro: None. is zero proposals; no ## Proposed updates is unreadable; a missing file does not exist (D6)
+  readRetro: diff lines are never read as answers, and headings outside the section are not proposals (D6, AC-2)
+  readRetro: proposals are the ### headings under ## Proposed updates, with targets, kind, answer and applied (D6)
+  readRetro: the last Answer: and the last Applied: line of a block count; unknown answers are unanswered (D6)
+  release list: RELEASE_FILE is unchanged and unnamedFiles still reports docs/openspec-flow.md (AC-7)
+  review-openspec-fix 10: approved and declined verdicts stay current after an openspec/-only commit outside the record
+  review-openspec-fix 11: a test-spared reviewer's approved verdict stays current after a commit of test files only
+  review-openspec-fix 12: a plan fix written and not committed leaves a rejected verdict current and hands it to commit
+  review-openspec-fix 13: a merge of main that brings only openspec/ makes a rejected verdict stale and names the merge
+  review-openspec-fix 14: a rejected round fixed by an openspec/-only commit gets review at round 2 naming only the rejecting reviewer
+  review-openspec-fix 15: committing a rejecting round's record alone, twice, keeps fix-review
+  review-openspec-fix 16: a round-2 rejection committed with its record stops on stop-review-deadlock
+  review-openspec-fix 17: after the round-2 stop, an openspec/-only commit opens a review at round 1, as a product commit does
+  review-openspec-fix 18: the devkit-reviews check fails a rejected review after an openspec/-only fix and names it stale
+  review-openspec-fix 1: a rejected verdict is stale after a commit that touches only openspec/ outside the change's review record
+  review-openspec-fix 2: a commit of the change's reviews/ folder only leaves a rejected verdict current
+  review-openspec-fix 3: a commit of review.md only leaves a rejected verdict current
+  review-openspec-fix 4: a commit of evidence.md only leaves a rejected verdict current
+  review-openspec-fix 5: a commit of the record together with another openspec/ file makes a rejected verdict stale and names that file
+  review-openspec-fix 6: paths that only look like the change's review record make a rejected verdict stale
+  review-openspec-fix 7: a test-spared reviewer's rejected verdict is stale after a commit of test files only, and its approved peers stay current
+  review-openspec-fix 8: a verdict file with no Verdict line is stale after an openspec/-only commit
+  review-openspec-fix 9: a rejecting reviewer outside the six is stale after an openspec/-only commit
+  review-writer-prompt AC-8 a commit of tests only stales only the two reviewers that read tests
+  review-writer-prompt AC-8 a commit that mixes a test file and a product file stales all six
+  review-writer-prompt AC-8 a merge whose first-parent diff is only test files is current with allowed and stale without it
+  review-writer-prompt AC-8 a product commit later in the range stales all six reviewers
+  review-writer-prompt AC-8 a reviewer outside the six keeps the default rule
+  review-writer-prompt AC-8 after a test-only commit the evidence goes stale first, then the review step names the two reviewers
+  review-writer-prompt AC-8 an uncommitted product edit stales all six after a test-only commit
+  review-writer-prompt AC-8 isTestFile names the test paths of the spec and refuses the others
+  review-writer-prompt AC-8 staleness takes an allowed option and keeps the default without it
+  review-writer-prompt AC-8 the devkit-reviews check from both entries names only the two reviewers after a test-only commit
+  review-writer-prompt AC-8 the evidence keeps the default rule and goes stale after a test-only commit
+  review-writer-prompt AC-9 a checkbox after the closing fence is counted
+  review-writer-prompt AC-9 a fenced unticked line on the default branch still answers the retro
+  review-writer-prompt AC-9 a gate inside a fence has no command to run and is not a gate of any phase
+  review-writer-prompt AC-9 a tilde fence hides the checkbox too, and a fenced heading does not start a phase
+  review-writer-prompt AC-9 an unticked checkbox inside a backtick fence is not a task of the delivery checker
+  review-writer-prompt AC-9 fencedLines is exported by deliver-check.mjs and flow-check.mjs holds no copy
+  review-writer-prompt AC-9 fencedLines: a closed fence after an unclosed one still hides its own lines
+  review-writer-prompt AC-9 fencedLines: an opening line with no closing line opens no fence
+  review-writer-prompt AC-9 nextStep is implement and names 1.2 after an unclosed fence
+  review-writer-prompt AC-9 parseTasks counts the task and the gate after an unclosed fence
+  review-writer-prompt AC-9 readPhases gives the gate after an unclosed fence to its phase
+  review-writer-prompt AC-9 tasksItem lists the tasks after an unclosed fence as unticked
+  review-writer-prompt AC-9 the stage checker counts the tasks after an unclosed fence as pending
+  round trip: on chore/archive-x with x moved, archiveBranchChange finds x, resolveChange returns null, and deliver-check x answers (3.1, AC-6)
+  the schema of an archived change comes from its own folder: a devkit change in a devkit-lite project reads ship.devkit (D3)
+  unnamedFiles: the canonical spec of a capability the archived folder has a delta for is part of the archive record; nothing else under openspec/specs/ is
+  walkthrough (merge): enable at 8/8, merged, retro, owner answers, archive, tick, apply, open the archive PR, enable, wait, archived (AC-1..AC-7, AC-9 pre-merge)
+  walkthrough (pr): the same run ends at archive-pr-ready, then archived after the owner merges it (AC-5, AC-6)
+
+## change-loop.test.mjs (HEAD) -> change-loop-next, change-loop-open, change-loop-guard-modes, change-loop-release-note, change-loop-post-merge
+before: 224 entries; after: 224 entries; sorted lists equal: true
+sorted names (identical before and after):
+  change-loop brief: names the role, the change and the stage and holds no skill text
+  change-loop decide: A0 an archived change with no archive branch ends archived and reads nothing more
+  change-loop decide: B0 the blocked ends of the stage checker win over the delivery step
+  change-loop decide: B1 implementation and fixes go to the implementer
+  change-loop decide: B10 a review deadlock waits for the owner
+  change-loop decide: B11 the retro answers wait for the owner
+  change-loop decide: B12 the plan approval at the delivery checker waits for the owner, with the hash
+  change-loop decide: B13 a project that delivers by hand waits for the owner
+  change-loop decide: B14 the stops of the delivery checker end blocked with the matching reason
+  change-loop decide: B14b offline, only the merge-setup stop reads as GitHub silent; the other stops stay blocked
+  change-loop decide: B15 an archived change at the delivery checker ends archived
+  change-loop decide: B16 a step with no row ends blocked as unknown
+  change-loop decide: B17 a delivery checker that throws ends blocked and exits 3
+  change-loop decide: B1a a conflict elsewhere ends blocked, a clean merge in merge mode is the session step update-branch
+  change-loop decide: B1a a conflict only in release files goes to the implementer with the command and the paths
+  change-loop decide: B2 commits and pull requests go to the commit agent
+  change-loop decide: B3 the demonstration goes to the verifier
+  change-loop decide: B4 the code review is a session step
+  change-loop decide: B5 a phase gate is a session step with its command and task
+  change-loop decide: B6 the pull request and archive steps of the session
+  change-loop decide: B7 pending checks end waiting on GitHub
+  change-loop decide: B8 a merge on GitHub, or the archive pull request's merge, ends waiting on GitHub
+  change-loop decide: B9 a pull request ready is the owner's to merge
+  change-loop decide: K1 the same action back with nothing changed ends blocked
+  change-loop decide: K2 a stage handed to its agent that is still missing or pending ends blocked as not delivered
+  change-loop decide: P1 a folder that was never opened ends blocked
+  change-loop decide: P10 a change begun under the previous script ends blocked
+  change-loop decide: P2 the requirements, whatever the reason, and a wait for the owner there, are the grill
+  change-loop decide: P3 a flag found by the grill on the short script switches to the full one
+  change-loop decide: P4 a plan stage with a missing, unjudged or stale file goes to the role the declaration names
+  change-loop decide: P5 a stage offered because the readiness failed goes to the planner, naming the failure
+  change-loop decide: P6 the approval awaited ends waiting for the owner with the readiness hash
+  change-loop decide: P7 an approval gone stale is asked again
+  change-loop decide: P8 a stage no shipped role can finish waits for the owner
+  change-loop decide: P9 a ceiling and the other blocked ends of the plan
+  change-loop decide: the B rows are exactly the steps the checkers can return
+  change-loop decide: the agent of a delivery hand-off is the one the checker's row names, and the loop's own map only when the row names none
+  change-loop decide: the loop's step agents match conduct-check's actorOf
+  change-loop lock agent: H1 a subagent's own hand-off is allowed
+  change-loop lock agent: H2 no run allows any agent
+  change-loop lock agent: H3 a role or a helper of the script is allowed, the owner, the coordinator and the review bench are not agents
+  change-loop lock agent: H4 any other agent is refused naming the script and the roles
+  change-loop lock agent: H4a no agent type, or an empty one, is refused naming the script and the roles
+  change-loop lock agent: H5 an error lets the hand-off through
+  change-loop lock agent: a change in its own worktree, the session in the main checkout
+  change-loop lock agent: change-coordinator is refused with either pack prefix
+  change-loop lock agent: the accepted packs are the ones docs/roles.md names
+  change-loop lock edit: in a run the session's edit of product code is refused by Write and by a shell redirect, on both scripts
+  change-loop lock edit: planning files and approval.md follow the existing rules in a run
+  change-loop lock edit: the implementer on the approved devkit change passes in a run, and every subagent follows the existing rules
+  change-loop lock edit: with no run the edit follows the existing rules as today
+  change-loop lock hooks.json: Stop, SubagentStop without a matcher and PreToolUse Agent and Skill call guard.mjs
+  change-loop lock log: one JSON line per decision with DEVKIT_HOOK_LOG, none without
+  change-loop lock run: a first line /devkit change in plain text is a run too
+  change-loop lock run: a newer typed command of another name ends the run, and a newer /devkit change starts another
+  change-loop lock run: an owner message that is not a slash command leaves the run under way, a /devkit with another verb is no run
+  change-loop lock run: an unreadable transcript scans to null and never throws
+  change-loop lock run: api-request-blob lines and the skill body are not the typed command nor the run line
+  change-loop lock run: both readers interpret events already scanned, without reading the file again
+  change-loop lock run: no devkit-run line after the command is no run
+  change-loop lock run: no transcript, an unreadable one or a broken line is no run, and never throws
+  change-loop lock run: one scan of the transcript yields the typed commands and the tool results in order, and no more
+  change-loop lock run: the marker is found in each stored form of a tool result (string, stdout only, list of text blocks)
+  change-loop lock run: the plugin-scoped command with its arguments is a run too
+  change-loop lock run: the run's last recorded action is an end while the newest marker is an end line
+  change-loop lock run: the typed command and the printed line give the change of the run
+  change-loop lock run: two lines, the later wins
+  change-loop lock stop: T1 no run in the session lets the stop through
+  change-loop lock stop: T2 a background task running lets the stop through
+  change-loop lock stop: T2 background_tasks given as an object lets the stop through, an empty one does not
+  change-loop lock stop: T3 an end state of the loop lets the stop through
+  change-loop lock stop: T3a an end the session declared or the loop printed lets the stop through at the first attempt, until a later run line
+  change-loop lock stop: T3a reads a real no-progress end of next --after, the other locks still refuse after an end
+  change-loop lock stop: T4 the grill, waiting for the owner, lets the stop through
+  change-loop lock stop: T5 a stage ready is refused once, naming the change, the stage and the command, and the key is recorded
+  change-loop lock stop: T5 a stage ready of a delivery step names the step
+  change-loop lock stop: T6 the same state a second time is let through, a changed state is refused again
+  change-loop lock stop: T7 an unreadable transcript or a checker error lets the stop through
+  change-loop lock subagent-stop: U1 no run lets the stop through
+  change-loop lock subagent-stop: U2 a role with no stage file lets the stop through
+  change-loop lock subagent-stop: U3 the next stage belongs to another role lets the stop through
+  change-loop lock subagent-stop: U4 the stage file does not exist, refused naming the file
+  change-loop lock subagent-stop: U5 a pending or headerless stage file is refused naming the file
+  change-loop lock subagent-stop: U6 the same state a second time is let through
+  change-loop lock subagent-stop: U7 an error lets the stop through
+  change-loop lock subagent-stop: a change in its own worktree, the session in the main checkout
+  change-loop lock: a hook call in a change run reads the transcript once on every lock, and decides as before
+  change-loop lock: bypass and a project not opted in refuse nothing
+  change-loop lock: the module header names the lock decisions and their refusal record, and the command line banner sits on its code
+  change-loop next and wait: an end prints devkit-end as the second line, after the run line, with the end's state
+  change-loop next: DEVKIT_BRANCH in the caller's environment does not stop the loop with stop-branch
+  change-loop next: a blocked change called again ends blocked again
+  change-loop next: a change with no stage header exits 2 as begun under the previous script
+  change-loop next: a plan stage is handed to its agent, and its key ends the run when nothing changed
+  change-loop next: a pull request conflicting in another file hands resolve-base-conflict to the implementer
+  change-loop next: a pull request conflicting only in release files hands resolve-release-conflict to the implementer
+  change-loop next: a readiness failed at its ceiling exits 2
+  change-loop next: an archived change exits 0 and reads no GitHub
+  change-loop next: an unknown change, an unknown option and a missing change exit 3 with no run line
+  change-loop next: checks pending on the pull request exit 1 as waiting on GitHub
+  change-loop next: the approval awaited exits 1 and carries the readiness hash
+  change-loop next: the change is found in its worktree whatever the working directory, and the brief points at it
+  change-loop open: O1 an id that cannot be a change name creates nothing
+  change-loop open: O2 an id already in use creates nothing and says the name is taken
+  change-loop open: O3 refuses in a project not set up or with an unknown or unbuilt driver
+  change-loop open: O4 starts from origin/<default> after a fetch
+  change-loop open: O4 with no remote starts from HEAD
+  change-loop open: O5 a requirements template that is missing or has no request section leaves nothing behind and the same id opens afterwards
+  change-loop open: O5 an OpenSpec command that fails leaves nothing behind and the same id opens afterwards
+  change-loop open: O5 each cleanup step is tried on its own: a worktree removal that fails does not leave the branch behind
+  change-loop open: a lock held by another call is waited for, and one older than ten minutes is taken over
+  change-loop open: a missing request, an unknown script or an unknown reason is a usage error and creates nothing
+  change-loop open: two opens at once for two ids both open their change, and for one id open it once
+  change-loop replies: a stage reads as a noun phrase in each language
+  change-loop replies: an unset or unknown language is Brazilian Portuguese, en stays English
+  change-loop replies: no internal term in either language
+  change-loop replies: the owner's settings, English files and replies in Portuguese
+  change-loop reply: renders a key in both languages and an unknown key exits 3
+  change-loop reply: the keys that end the run print the end line first, every other key the reply alone
+  change-loop reply: the script runs from its file and prints nothing when imported
+  change-loop resume: the same files give the same action before and after a kill
+  change-loop script: C1 before any proposal the schema line is rewritten and the reply says why
+  change-loop script: C2 once the proposal exists nothing changes and the reply says the plan is written
+  change-loop script: C3 the script already in use changes nothing and gives no reply
+  change-loop script: the P3 trigger hands the switch to the session and its command moves the change to the full script
+  change-loop settings: a block with both keys, quoted and with a comment
+  change-loop settings: an unknown driver and a value that is not a language tag are flagged
+  change-loop settings: no block gives en and claude
+  change-loop settings: other keys of the block and keys of other blocks are ignored
+  change-loop settings: shipConfig of deliver-check gives the same with and without the block
+  change-loop start: S0 a usage error exits 3 and creates nothing
+  change-loop start: S1 a verb of a later round says its round and creates nothing
+  change-loop start: S10 a new request while a change is unfinished asks first and creates nothing
+  change-loop start: S11 a request with no unfinished change is new and carries no reply
+  change-loop start: S11 a request with quotes, backticks and a command substitution is read as text through the quoted heredoc
+  change-loop start: S2 no verb or an unknown verb names the commands that exist
+  change-loop start: S3 a folder with no openspec, or another schema, is not set up
+  change-loop start: S4 an unknown driver or a language that is not a tag names the setting
+  change-loop start: S5 the script driver is not built and runs nothing
+  change-loop start: S6 a change that lives only in a worktree resumes there
+  change-loop start: S6 one token naming a change resumes it and says where it stopped
+  change-loop start: S7 no text and one unfinished change resumes it
+  change-loop start: S8 no text and several unfinished changes lists each with where it stopped
+  change-loop start: S9 no text and nothing unfinished says there is nothing to continue
+  change-loop wait: W1 nothing new keeps polling with no limit of its own
+  change-loop wait: W2 the checks pass in merge mode, it ends with enable-auto-merge
+  change-loop wait: W3 the checks pass in pr mode, it ends with the owner to merge
+  change-loop wait: W4 a check fails, it ends with the fix for the implementer
+  change-loop wait: W5 the pull request merges, it ends with the retro
+  change-loop wait: W6 the archive pull request merges, it ends archived
+  change-loop wait: W7 the pull request is closed, it ends blocked naming the pull request
+  change-loop wait: W8 two failed reads keep waiting, three in a row end blocked quoting the error
+  change-loop wait: W9 a comment asks something, it ends with the answer step
+  change-loop wait: a different wait is a different decision, and a first decision that is not a wait ends at once
+  change-loop wait: the CLI exits at once with the next action when the change is not waiting
+  change-loop wait: the CLI polls through the fake gh and ends when the checks pass (W1, W3)
+  forced-merge-path 2: C1 a retro row with forced is a session step carrying the forced object and its reply, in both languages
+  forced-merge-path 2: C2 a unit-tests stage next does not replace a forced retro row
+  forced-merge-path 2: C3 a retro row without forced carries no reply, as before
+  fresh-base-check 10: a wait that only gains the failed-fetch line goes on waiting
+  fresh-base-check 11: the docs and the skills state the rule of the fetch
+  fresh-base-check 16: a repository with no remote fetches nothing and decides as it did
+  fresh-base-check 17: a change before its delivery fetches nothing
+  fresh-base-check 19: a wait whose fetch really fails keeps waiting, and ends on the real change of decision
+  fresh-base-check 19b: a reply that is only the failed-fetch line is no new decision either
+  fresh-base-check 1: next fetches the base before it judges, and a call with no record judges from the stale copy
+  fresh-base-check 20: a failed fetch appends its line to a reply the local action already has
+  fresh-base-check 2: a fetch that fails decides from the local copy, records it and says it in one line, in both languages
+  fresh-base-check 3: a fetch that outlives its timeout fails with a plain line and writes nothing
+  fresh-base-check 4: a ref that is locked fails the fetch, and the action is the local copy's
+  fresh-base-check 5: the fetch writes the one ref and nothing else
+  fresh-base-check 6: a wait fetches the base at every poll
+  fresh-base-check 7: state, the stop lock and a call with no record never fetch
+  fresh-base-check 8: a record of fetched bases lets one call fetch a base once, and each next call fetches again
+  fresh-base-check 9: the two checkers never fetch, and their headers say so
+  gh-version 12: a blocked gh-too-old names both versions and the way out in either language (AC-2, AC-5)
+  gh-version 13: next over a delivered change with an old gh exits 2 with the own reason (AC-2)
+  gh-version 14: waitLoop ends at once on a gh-too-old poll
+  jira-entry AC-3 the replies for no connector and an unreadable task name the key, ask for text and hold no internal term, in both languages
+  loop-evidence 15: a commit row with no paths goes to the commit agent, as one with paths does
+  post-merge-validate 1: a change that shares its name with a canonical spec is checked as the change: green, or red on a bad delta, never cannot-run
+  post-merge-validate 1: a check that cannot run is cannot-run with its cause, never green, and keeps the count of reds
+  post-merge-validate 1: a merge that brings a scenario the delta drops is red, counted by merge, and green once the delta carries it
+  post-merge-validate 1: a red with more issues than fit is cut at 4000 characters of errors, ending in an ellipsis
+  post-merge-validate 1: baseMergeOf gives the newest merge on the branch that origin/<base> does not hold, else null
+  post-merge-validate 1: baseMergeOf sees a merge made in another clone and brought by git pull --ff-only
+  post-merge-validate 1: mergeCheckFile is in the git common directory and readMergeCheck takes only a whole record of the change
+  post-merge-validate 1: the command on a valid change after a merge answers green, records it and changes no file
+  post-merge-validate 1: the command with no merge says none and writes nothing; an unknown change or a missing id exits 3
+  post-merge-validate 2: a check that could not run ends blocked after its step, and is offered again on a fresh call
+  post-merge-validate 2: a green record of the merge gives the action without the check; a green record of another merge does not
+  post-merge-validate 2: a plan edit made as a merge-defect fix leaves the plan gate where an ordinary design edit does
+  post-merge-validate 2: a red record of the same files goes to the planner as a merge defect; other files offer the check again
+  post-merge-validate 2: a step outside the list, the archive branch, no merge and a flow without evidence get no merge-check step
+  post-merge-validate 2: next end to end offers the check, hands the red to the planner, spends no header, and goes on once the delta is fixed
+  post-merge-validate 2: next end to end, a check that cannot run ends blocked naming the CLI; with no CLI at all next exits 3
+  post-merge-validate 2: three reds in a row on one merge end blocked, the ceiling is the flow default, the evidence stage is not read
+  post-merge-validate 2: with a merge and no record every step that pushes or waits on the pull request gets the merge-check step
+  post-merge-validate 3: the devkit skill names the merge-check step among the session steps, run whatever its exit code
+  post-merge-validate 3: the flow document names the merge-check step, its two Troubleshooting rows and no longer asks the session to run the check by hand
+  post-merge-validate 3: the roadmap line names the merge check and the sibling that counts evidence attempts
+  release-merge-conflict 14: a push row with a plain command goes to the commit agent
+  release-note AC-1 planner stop: a malformed release.md is refused once with the reader's message
+  release-note AC-1 planner stop: another role, a plan with no tasks.md yet and a project with no release_tag are not asked for the note
+  release-note AC-1 planner stop: no release.md is refused once naming the file, the same state goes through, a changed plan is refused again, a written note goes through
+  release-note AC-12 accept: accept-decisions refuses a note changed after the approval
+  release-note AC-12 approval: approvalText writes the release note line only when given, and record-approval records the note's hash
+  release-note AC-12 approval: the waiting-approval details carry release beside readiness, and only with a note
+  release-note AC-16 loop: after a note-only revision of a failed readiness the next action is the readiness review
+  release-note AC-4 fetch: a base that moved on the remote hands assign-release, not resolve-release-conflict, to a noted change
+  release-note AC-4 fetch: a base that moved on the remote with a conflict outside the release files hands resolve-base-conflict to the implementer for a noted change
+  release-note AC-4 loop: assign-release is a session step of the delivery with the number, the base, the branch and the command
+  release-note AC-5 decisions: a listed record the release step numbered is read from its numbered file; two numbered files are unreadable, naming both
+  setup AC-1 start: setup in a folder with no openspec answers the setup mode with the git root and creates nothing
+  setup AC-1 start: setup in a git repository nested in a folder holding openspec/changes answers the inner repository as root
+  setup AC-1 start: setup in a subfolder holding openspec/changes inside the repository answers that subfolder as root
+  setup AC-1 start: setup outside a git repository answers setup-no-repo in both languages and runs nothing
+  setup AC-1 start: setup with an openspec/config.yaml that cannot be read ends with the usage error and exit 3, as the other verbs do
+  setup AC-1 start: setup with an unknown setting, a missing delivery setting or a driver not built still answers the setup mode
+  setup AC-1 start: setups is an unknown verb
+  setup AC-2 replies: no reply key renders ${REMOVED_SETUP_SKILLS[0]} or ${REMOVED_SETUP_SKILLS[1]} in either language, and not-set-up, design-pack-missing and both merge-setup reasons name /devkit setup
+  setup AC-6 drivers: BUILT_DRIVERS is claude and compozy and holds no driver with a round
+  stage-ceiling-consecutive AC-6 loop: a report with no failures falls back to the attempt in the plan brief
+  stage-ceiling-consecutive AC-6 loop: the ceiling reply says the failures in a row, in both languages
+
+## project-loop.test.mjs (HEAD) -> project-loop-start, project-loop-next, project-loop-rounds, project-loop-documents
+before: 151 entries; after: 151 entries; sorted lists equal: true
+sorted names (identical before and after):
+  [dynamic statement] for (const folder of ['docs/design/billing/2-domain-model.md', 'docs/adr/0002-later.md', 'docs/decis
+  [dynamic statement] for (const name of DESIGN_SKILLS) {
+  commit-attribution AC-1 T21 the S8 commit before the review ends with the attribution request after the commit rule
+  commit-attribution AC-1 T22 the S13 commit in plan ship mode ends with the attribution request
+  commit-attribution AC-1 T23 the S16 open-pr ends with the attribution request
+  commit-attribution AC-1 T24 the S17 push ends with the attribution request
+  commit-attribution AC-1 T25 the S10 ADR reviewer hand-off does not carry the attribution request
+  gh-version 15: an old gh ends the slice blocked with its own reason and merges nothing (AC-3)
+  gh-version 16: another failure of the checks still ends github-unreadable (AC-6)
+  project-loop archive: it is refused while a stage is unsettled and leaves the folder active
+  project-loop archive: with every stage settled it archives the folder on the branch
+  project-loop ci: a complete slice passes the slice contract from both entries
+  project-loop ci: a file outside the slice's paths is named
+  project-loop ci: a flat docs/design file is outside the slice's paths
+  project-loop ci: a merge of a base with an unrelated product commit keeps the review current
+  project-loop ci: a missing ADR verdict file is named
+  project-loop ci: a phase record that says pending is named with its result
+  project-loop ci: a record that opens with another stage's header is named
+  project-loop ci: a rejected first Verdict line is named even when a later line approves
+  project-loop ci: a roadmap absent at the base passes when the slice adds it
+  project-loop ci: a selected active slice fails saying it reaches the default branch archived
+  project-loop ci: a slice record missing is named
+  project-loop ci: a slice that deletes the roadmap is refused, not thrown
+  project-loop ci: a slice touched among several changes is a note, not judged
+  project-loop ci: a spec-driven archived folder is still a note
+  project-loop ci: an ADR verdict whose commit is not an ancestor of the head is named
+  project-loop ci: an ADR verdict with no Commit line is named
+  project-loop ci: an existing roadmap line rewritten is refused
+  project-loop ci: followups 10: a merge of a base that brings an ADR makes the review stale
+  project-loop ci: followups 1: an ADR verdict whose Commit resolves to no commit is named
+  project-loop ci: followups 2: a record whose first line is not a stage header is named
+  project-loop ci: followups 3: a record whose first line starts like a stage header and is not one is named malformed
+  project-loop ci: followups 4: the slice contract with no base ref names it and does not throw
+  project-loop ci: followups 6: an ADR verdict recorded with uncommitted changes is named, whatever its commit
+  project-loop ci: review.md that is not passed is named
+  project-loop ci: rounds appended after the base's bytes pass
+  project-loop ci: the roadmap touched while roadmap.md is not applicable is refused
+  project-loop compozy start answers driver-no-project and creates nothing
+  project-loop design skills: the STATE template links the project ADR index and names the slice
+  project-loop design skills: the pack README shows the slice layout and /devkit project
+  project-loop design skills: the plan skill hands off to /devkit project and the architecture skill defaults to docs/adr
+  project-loop docs: the documents follow
+  project-loop hook: followups 5: gh pr create is refused when the default branch shares no history with the slice
+  project-loop hook: followups 7: gh pr create is refused for an ADR verdict recorded with uncommitted changes
+  project-loop hook: gh pr create in the slice's checkout is refused naming review.md when it is missing
+  project-loop hook: gh pr create in the slice's checkout passes the contract while another change is active
+  project-loop hook: gh pr create is refused when the slice deletes the roadmap
+  project-loop hook: the adr-reviewer agent writing its archived verdict file is not refused
+  project-loop hook: the session writing an archived ADR verdict file is refused with another change active
+  project-loop hook: the session writing an archived ADR verdict file is refused with no active change
+  project-loop hook: the session writing an archived ADR verdict file through the shell is refused
+  project-loop locks: a typed project command after a change run leaves no change run
+  project-loop locks: a typed project command after a roadmap run leaves no roadmap run
+  project-loop locks: the session writes a phase document in the slice's checkout and no lock refuses it
+  project-loop locks: the stop and hand-off hooks refuse nothing in a project run
+  project-loop next: S1 a slice found in no checkout, or a change, exits 3
+  project-loop next: S10 a clean slice with no current verdict hands the review to the ADR reviewer
+  project-loop next: S11 a settled review archives the slice
+  project-loop next: S12 a review at its ceiling ends blocked
+  project-loop next: S13 and S14 ship plan stops at the archive commit
+  project-loop next: S15 a review behind a later ADR change goes back to the ADR reviewer, a verdict for HEAD is recorded
+  project-loop next: S16 an archived slice with no pull request opens one
+  project-loop next: S17 a pull request whose head is not the local head, or with something uncommitted, is pushed
+  project-loop next: S18 a failing check ends blocked and names the check and its link
+  project-loop next: S19 a conflicting pull request ends blocked naming the pull request and its base
+  project-loop next: S2 a slice archived on the default branch ends delivered, with or without rounds
+  project-loop next: S20 a pull request behind its base is updated by the session
+  project-loop next: S21 pending checks or auto-merge on wait on GitHub
+  project-loop next: S22 ship pr waits for the owner to merge a green pull request
+  project-loop next: S23 ship merge with the repository not prepared ends blocked and names what is missing
+  project-loop next: S24 ship merge with a green pull request enables auto-merge at the head commit
+  project-loop next: S25 a merged pull request ends delivered and S26 a closed one ends blocked
+  project-loop next: S3 a folder without its metadata file ends blocked, not opened
+  project-loop next: S4 a pending record waits for the owner's approval, a passed or not applicable one moves on
+  project-loop next: S4 a phase with no record is an interview with absolute paths under the slice's worktree
+  project-loop next: S5 a failed ADR review sends the owner back to the architecture, with the findings file
+  project-loop next: S6 the roadmap stage proposes and asks for approval, with absolute paths
+  project-loop next: S7 an approved roadmap record with rounds not on the roadmap is written by the loop
+  project-loop next: S8 uncommitted files outside openspec ask for a commit by name, nothing pushed
+  project-loop next: S9 a verdict for the current commit is recorded by the loop
+  project-loop next: followups 9: a verdict for HEAD recorded with uncommitted changes goes back to the ADR reviewer, active or archived
+  project-loop next: the action prints one JSON object with exit 0 for an action, no run line
+  project-loop next: the progress guard ends a repeated action blocked and a review not delivered
+  project-loop review: a verdict that is missing, has no verdict word, no commit or another commit is refused
+  project-loop review: an approved or declined verdict for HEAD is recorded as passed, any other as failed
+  project-loop review: followups 8: a verdict recorded with uncommitted changes is refused and nothing is recorded
+  project-loop review: the attempt is one more than the replaced header's
+  project-loop rounds: --write adds a newline when the file lacks one and creates the file when absent
+  project-loop rounds: --write appends the block keeping every old byte, and a second --write writes nothing
+  project-loop rounds: --write is refused while the record is pending
+  project-loop rounds: a record that is missing, not applicable or without markers is exit 3
+  project-loop rounds: a valid block is checked and nothing is written
+  project-loop rounds: an after that names the roadmap, an archived change or an earlier line is accepted
+  project-loop rounds: each refusal of the grammar exits 2 and writes nothing
+  project-loop schema: PROJECT_STAGE_FILES are the artifact files of the declaration
+  project-loop schema: a failing check on the delivery ends blocked naming the implementation stage and the check
+  project-loop schema: a new slice created with the shipped schema has the six artifacts in order and skips the specs
+  project-loop schema: an active slice with every stage passed ends blocked on the retro stage its script does not declare
+  project-loop schema: devkit and devkit-lite still offer the retro after every stage passed
+  project-loop schema: docs/roles.md has a section for every role and helper of the declaration
+  project-loop schema: each artifact generates the file of its stage
+  project-loop schema: each instruction opens with the role of its stage and carries the stage header paragraph of the other scripts
+  project-loop schema: each template starts with the pending header of its stage
+  project-loop schema: no file of the schema names a platform tool
+  project-loop schema: the agents of the shipped roles list exactly their stages' skills and only project-coordinator has no agent file
+  project-loop schema: the declaration lists open, the six stages and the delivery, the review at ceiling 2 and back to architecture
+  project-loop schema: the stage header reader of guard.mjs and flow-check.mjs is one function
+  project-loop schema: the two copies of the schema are byte-identical
+  project-loop schema: the undeclared-stage sentence exists in both languages
+  project-loop scripted: a slice from its name to the merge
+  project-loop scripted: a slice whose roadmap does not apply
+  project-loop skill: each action kind and each end state is carried
+  project-loop skill: the Never section holds the project items of D-14
+  project-loop skill: the end names /devkit roadmap and never starts it
+  project-loop skill: the section sits between Status and Never and every call carries the language
+  project-loop skill: the start reads the words through the quoted heredoc and carries every start mode
+  project-loop start: /devkit change <slice> says it is a slice and runs nothing
+  project-loop start: /devkit change start routes project to the project gate and runs nothing
+  project-loop start: a usage error exits 3 and creates nothing
+  project-loop start: every new message key renders in both languages with no internal term
+  project-loop start: open makes the slice's worktree, branch and change on the project script
+  project-loop start: open refuses a taken or invalid name and a failed open leaves nothing
+  project-loop start: step 1 the project gate answers first, as for /devkit change
+  project-loop start: step 2 without the design pack nothing runs and the reply names the pack
+  project-loop start: step 3 no words resumes the one unfinished slice, lists several, asks for a name with none
+  project-loop start: step 4 a text that is not one valid name, or is archive, is refused
+  project-loop start: step 5 the name of an unfinished slice resumes it, and the slice's own checkout is not needed
+  project-loop start: step 6 a slice archived on the default branch is done already
+  project-loop start: step 7 a change of that name is named as a change
+  project-loop start: step 8 a design folder of that name on the default branch is refused
+  project-loop start: step 9 a new name gives new and creates nothing
+  project-loop start: unfinished leaves a slice out of /devkit change and of the roadmap board, and keeps it on request
+  project-loop start: unfinishedSlices lists an active slice and one archived on its branch, not one archived on the default branch
+  project-loop status: one line per stage with passed, not applicable, ready and blocked, and nothing after the five
+  project-loop status: the line after the five names the ADR review, the pull request or delivered
+  project-loop wait: it ends when the decision changes and holds no state
+  setup AC-2 project: the S23 reply lists the missing facts without the setup pointer
+  slice-claim AC-1 open: a push the remote refuses fails the open with the unreadable reply and leaves nothing
+  slice-claim AC-1 open: the claim on origin holds the slice's metadata with this machine, in the open commit, and the worktree stays
+  slice-claim AC-2 open: the machine line comes before the pin, which ends the file
+  slice-claim AC-3 open: a slice branch with no machine says another machine, and one with no folder is a taken name
+  slice-claim AC-3 open: a slice claimed on origin is refused naming its machine, and creates nothing
+  slice-claim AC-4 open: the clone that pushes second is refused and leaves nothing
+  slice-claim AC-4 open: two clones opening one slice at once, exactly one wins
+  slice-claim AC-5 open: with no origin nothing is committed or pushed and no claim key is written
+  slice-claim AC-6 status: a slice with no machine key, or one that is not a name, has no machine line
+  slice-claim AC-6 status: the readout names the machine of the claim after its title, in both languages
+  slice-claim AC-7 board: a slice claimed on origin, here or on another clone, is on no row of the status board or its JSON
+  slice-claim AC-8 delivery: the claimed slice reaches its pull request by a fast-forward push and passes the slice contract
+  slice-claim AC-9 code: project-loop.mjs takes the claim from openCheckout and holds no claim step of its own
+  stage-ceiling-consecutive AC-6 project-loop: the ceiling reply says the failures in a row, not the attempt
+
+## delivery-train.test.mjs (HEAD) -> delivery-train-boarding, delivery-train-archives, delivery-train-depart, delivery-train-next
+before: 147 entries; after: 147 entries; sorted lists equal: true
+sorted names (identical before and after):
+  delivery-train AC-1: without the key the delivery rows give the JSON and the exit code they gave, whatever the model and the ship map
+  delivery-train AC-2: a change approved at its head is boarded behind main, with pending checks, and waits for the owner
+  delivery-train AC-3: a sibling's merge into main leaves the boarded change's evidence, reviews and action as they were
+  delivery-train AC-4: nothing boarded creates nothing; a project without the key is blocked; a closed train is not under way
+  delivery-train AC-4: one departure cuts train/<n>, joins in order, renumbers on the train only, opens one pull request; a second request starts none
+  delivery-train AC-4: the boarding order is the time of the newest review commit, ties by pull request number, an archive by its head
+  delivery-train AC-5: a part the train does not run still needs its row, and a train row ending in train: is no pass
+  delivery-train AC-5: collectState passes the train parts to the tasks item, and a project without the key does not
+  delivery-train AC-5: the suite runs once at the train's head, into the record committed on the train branch
+  delivery-train AC-5: the tasks item skips the parts of the train and says how many the train proves
+  delivery-train AC-7: two changes that pass alone and fail together: the later leaves with the failure, the rest departs after one more run
+  delivery-train AC-8: a conflict between two boarded changes names the one that came later, and the train still runs the suite once
+  delivery-train AC-8: a release-only conflict is resolved by rule; a product conflict takes the change off with its path
+  delivery-train AC-9: two archives at the archive step both go on in a train project, and one waits for the other without the key
+  delivery-train P13: a checkout on train/<n> holding a change folder never reports that change, and its own worktree still does
+  delivery-train P3 A rows: a conflicting or behind archive pull request boards, and is never told to update its branch
+  delivery-train P3 A rows: auto-merge on an archive pull request is disabled, and the archive boards after it
+  delivery-train P3 A rows: the retro answers and the file check still hold an archive back, and an unpushed one is pushed first
+  delivery-train P3 A1: an archive left while its train is open waits on GitHub and is never boarded
+  delivery-train P3 A2: an archive left on a red train stops for the owner naming the train and the failure
+  delivery-train P3 A3: an archive left for a conflict on a train that ended rejoins with the paths
+  delivery-train P3 A4: an archive on an open train ends on GitHub naming it
+  delivery-train P3 A5: an open archive pull request that passes its checks boards, in trunk-auto and in trunk
+  delivery-train P3 A5: pending checks board an archive, and a failing check does not
+  delivery-train P3 T1: auto-merge found on a change of a train project is disabled first, in trunk-auto and in trunk
+  delivery-train P3 T1: auto-merge on disables even before the contract is met
+  delivery-train P3 T2: GitHub silent on a train record is a blocked read, never a boarding
+  delivery-train P3 T2: a change left by an open train waits on GitHub naming that pull request
+  delivery-train P3 T3: a change left by a train that merged or closed goes back to the implementer with the record's facts
+  delivery-train P3 T3: a red leaver carries the failure to the implementer
+  delivery-train P3 T4: a change with no pull request opens one, as before the train
+  delivery-train P3 T5: a failing check does not board, and the next step fixes it
+  delivery-train P3 T5: a pull request behind the base boards, and one in conflict with it boards too
+  delivery-train P3 T5: in trunk a conflict boards too and a project without the train still stops on it
+  delivery-train P3 T5: pending checks board
+  delivery-train P3 T6: a closed pull request is blocked, as before the train
+  delivery-train P3 T6: local commits not pushed, and uncommitted files of the change folder, push
+  delivery-train P3 T7: an incomplete body, a failing check and a conversation to answer come before boarding
+  delivery-train P3 T8: a change on an open train ends on GitHub naming the train's pull request
+  delivery-train P3 T9: a change of a train project is never told to enable auto-merge, update its branch or wait for a merge
+  delivery-train P3 T9: a change with all its items met boards, in trunk-auto and in trunk
+  delivery-train P3 T9: a closed train that carried the change is not under way, so the change boards again
+  delivery-train P3 T9: a push after boarding unboards, and the next step records the evidence again
+  delivery-train P3 T9: a train that left the change at an older head does not apply, and it boards again
+  delivery-train P3 fields: a trunk project without the key makes exactly the gh calls it made before the train
+  delivery-train P3 fields: trunk-auto asks the merge fields with and without the key
+  delivery-train P3 fields: with the key a trunk project asks the merge fields and can see auto-merge on; without it, today's
+  delivery-train P3b: a canonical spec edited on both sides stops for the owner with the path, and nothing is merged
+  delivery-train P3b: a change row, and any other step of an archive, is left alone
+  delivery-train P3b: a clean merge with the base gives rejoin-archive with the roadmap-ticks command
+  delivery-train P3b: a merge made here and not pushed yet is pushed, never with force, and not merged again
+  delivery-train P3b: release files and a roadmap tick in the way give the same step
+  delivery-train P3b: the actors of the six new steps
+  delivery-train P4 trainFacts: GitHub silent is an error, and a train with no record or a bad one lists nobody
+  delivery-train P4 trainFacts: a pull request that is not a train, and no pull request head, make no train reads
+  delivery-train P4 trainFacts: a record at another head, another kind or another change lists nobody
+  delivery-train P4 trainFacts: on an open train, carried by a merged one, left on an open one and left on a closed one
+  delivery-train P4 trainFacts: the newest train wins, only train heads are read and only five of them
+  delivery-train P8 bisect: the culprit first is the one prefix of one change, and a single change needs no probe
+  delivery-train P8 bisect: the culprit in the middle of four is found with two probes and its smallest red prefix is the failure
+  delivery-train P8 bisect: the culprit last of three is found with one probe, in the order the design gives
+  delivery-train P8: a culprit first with a green base leaves red and the others depart
+  delivery-train P8: a culprit first with a red base blocks, nobody leaves and nothing is created
+  delivery-train P8: a train that empties leaves every change with its failure and creates nothing
+  delivery-train P9 N0: a project with no train, or a refused one, ends blocked with the setting's reply, in both languages
+  delivery-train P9 N10 and N11: trunk waits on GitHub while checks run, then for the owner, and never enables auto-merge
+  delivery-train P9 N12: a merged train with a boarded pull request still open at the listed head closes it with the comment
+  delivery-train P9 N12: a pull request that moved after the record is not the boarded one and is left alone
+  delivery-train P9 N13: a merged train's worktree is removed, then its local branch deleted, and nothing else
+  delivery-train P9 N13: a train branch its upstream does not hold (the owner squashed the merge) is left, and the run goes on
+  delivery-train P9 N13: next fetches origin before the branch step, so a stale origin/<base> does not make git refuse the deletion
+  delivery-train P9 N13: the worktree step and the branch step carry different progress keys, so --after never blocks the second
+  delivery-train P9 N14: with nothing boarded the run ends waiting for the owner and creates nothing
+  delivery-train P9 N15: a closed train is not under way, so its boarded changes depart again
+  delivery-train P9 N15: boarded changes and archives give the departure as a session step, run in the background
+  delivery-train P9 N1: a departure under way ends waiting for the owner with the lock file, a lock older than six hours is not under way
+  delivery-train P9 N2: a local train that moved ahead of its open pull request is pushed too
+  delivery-train P9 N2: a train branch with its record that is not on origin is pushed from its worktree
+  delivery-train P9 N3: a train on origin with no checkout to read the record from ends blocked
+  delivery-train P9 N3: a train on origin with no pull request opens one from the branch with the record as its body
+  delivery-train P9 N4: an open train behind the base is brought up to date by the departure, run in the background
+  delivery-train P9 N5: a failing check of the open train ends blocked naming the check and its link
+  delivery-train P9 N6: a record that did not pass, is not current at the head or cannot be read ends blocked naming it
+  delivery-train P9 N7: a project whose repository does not allow merge commits ends blocked naming the setup, only in trunk-auto
+  delivery-train P9 N8: trunk-auto with auto-merge off enables it with --merge, pinned to the train head
+  delivery-train P9 N9: trunk-auto with auto-merge on waits on GitHub for the merge
+  delivery-train P9 boarded set: a branch whose name holds two active change ids and equals neither is skipped and listed; the id equal to the last segment wins
+  delivery-train P9 boarded set: a change that is not boarded, a train head and a branch of two change names are left out
+  delivery-train P9 depart: GitHub silent fails the departure with the error, and the lock is released
+  delivery-train P9 depart: a lock younger than six hours stops the departure and names the file; one older is taken over and released
+  delivery-train P9 depart: the train after a merged one takes the next number, counting branches and records
+  delivery-train P9 depart: the train branch tracks origin/<base>, so git branch -d accepts it once the base holds the merged train
+  delivery-train P9 next: the same session step twice in a row ends blocked, and a different one goes on
+  delivery-train config: a quoted command keeps its && and #, an unquoted one ends at a # comment
+  delivery-train config: a refused train setting stops change, roadmap, status and project in both languages
+  delivery-train config: a train key nested under another key is not the setting
+  delivery-train config: a valid train does not stop the verbs
+  delivery-train config: a value with no model, or an unknown one, is a train-model problem with no model
+  delivery-train config: a value with trunk or trunk-auto is the whole-suite command
+  delivery-train config: a value with two-prs is a train-model problem naming the model
+  delivery-train config: an unclosed double or single quote is refused, never read as the rest of the line
+  delivery-train config: an unknown driver is reported before a refused train
+  delivery-train config: both languages carry the same train keys
+  delivery-train config: deliveryConfig adds the suite, null without the key
+  delivery-train config: deliveryConfig refuses the three train problems with their messages
+  delivery-train config: deliverySettings keeps its shape with a train set
+  delivery-train config: no key and an empty value are no train and no problem
+  delivery-train config: readDevkitSettings holds the train only when the key is set
+  delivery-train config: readTrainSetting reads the file, and no file is no train
+  delivery-train depart fixture: a proven change and a ready archive both board where the departure will judge them
+  delivery-train join: a change with no release file merges into the train as one commit with the train message
+  delivery-train join: a missing revision, both modes together and a lone --roadmap-ticks are setup errors
+  delivery-train join: a patch of the change above a minor of the train is renumbered above it
+  delivery-train join: a product conflict exits 2 with the path and leaves the train as it was
+  delivery-train join: a revision already in the train is nothing to do
+  delivery-train join: a spawned release-merge makes its temporary folders in a folder of its own, never the shared one
+  delivery-train join: the CI pin of both sides is merged and set to the renumbered devkit-openspec version
+  delivery-train join: two identical minor bumps become 0.8.0 above 0.7.0, with the CHANGELOG in order
+  delivery-train loop: a boarded change ends waiting for the owner with the waiting-train reply, in both languages
+  delivery-train loop: a change on a train, or left by an open one, ends waiting on GitHub for the train
+  delivery-train loop: a change that left a train goes to the implementer with the base and the record's facts
+  delivery-train loop: an archive that rejoins is a session step of the delivery stage
+  delivery-train record: a bad head, kind, order or why is an error naming it
+  delivery-train record: a fence that opens and never closes is an error
+  delivery-train record: a full record parses into its facts, its tables and the failure of a red change
+  delivery-train record: a record with no left entries has an empty left list
+  delivery-train record: an empty file, a missing header and a wrong header are errors
+  delivery-train record: no Boarded table, or an empty one, is an error
+  delivery-train record: the record the departure writes parses back to what was written, with a fence of four backticks in a failure
+  delivery-train roadmap: --base keeps its resolved JSON keys as they are
+  delivery-train roadmap: --base resolves a tick conflict only under --roadmap-ticks, and exits 2 without it
+  delivery-train roadmap: --merge resolves a tick conflict by rule and a reworded line is blocking
+  delivery-train roadmap: a missing final newline is kept as the base has it
+  delivery-train roadmap: a reworded, added, removed, unticked or unknown line throws
+  delivery-train roadmap: a tick of a line the base already ticked changes nothing
+  delivery-train roadmap: classifyConflict resolves a tick conflict only with the resolver, and returns roadmapMerged
+  delivery-train roadmap: two neighbouring ticks of the change are written onto the base
+  release-note AC-10 join: a noted head and an old-rule head on one train, in both orders, are numbered from the note and by the kind of the old one's bump
+  release-note AC-3 join: two noted heads bumping the same pack join with no conflict, the first boarded takes the next version and the second the one after
+  release-note AC-3 join: two unnumbered ADRs take the next numbers on the train in boarding order, their citations follow and the change folders do not change
+  release-note AC-7 join: a citation of an ADR an earlier join of the train numbered is rewritten to that number
+  release-note AC-7 join: a citation of an ADR neither the base nor an earlier join numbered exits 2 naming the slug and leaves the train as it was
+  release-note AC-7 join: a head numbered before the train is renumbered in its Markdown citations, and its test-file literals stay as written
+  release-note AC-7 join: a source file's citation of a head numbered before the train is given back and renumbered
+  release-note AC-9 join: with no devkit.release_tag a head carrying release.md joins by the old rule
+  selective-tests-by-map-2 AC-6: a gate naming the selective command needs its own row, and the train still proves the check part
+  setup AC-2 train: the blocked train reply lists the missing merge facts without the setup pointer
+
+## delivery-models.test.mjs (HEAD) -> delivery-models-rows, delivery-models-support, delivery-models-archive
+before: 183 entries; after: 183 entries; sorted lists equal: true
+sorted names (identical before and after):
+  [dynamic statement] const allowed = (name, command, where = 'task') => test(`delivery-models P3 ${name}: allowed`, () =>
+  [dynamic statement] const otherConfig = (name, config, command = 'git merge develop') => test(`delivery-models P3 ${name
+  [dynamic statement] const refused = (name, command, where = 'task', branchOf = where) => test(`delivery-models P3 ${name
+  [dynamic statement] for (const label of ['devkit-reviews.yml']) {
+  coordinator-loop-fixes AC-7 T36 nextStep: the resolution review runs a round 3 under a limit of 3, then deadlocks after it
+  delivery-models AC-2: a body that misses the evidence is edited on the test-branch pull request too
+  delivery-models AC-2: both pull requests open together from the task branch and the state names both
+  delivery-models AC-2: with only one of the two open, the missing one is opened next
+  delivery-models AC-3: a base check that failed after the test-branch merge is not run again
+  delivery-models AC-3: only run ids the failing check names are read, one gh run view each
+  delivery-models AC-3: the owner merges the test-branch pull request first, then the base one; auto-merge is never enabled
+  delivery-models AC-4: the base pull request's check fails naming the test-branch pull request until it merges, then passes
+  delivery-models AC-5: the check fails a base pull request that holds a test-branch commit, naming it
+  delivery-models AC-5: the hook refuses bringing the test branch into the task branch
+  delivery-models AC-6: a clean merge of the test branch needs no resolution round
+  delivery-models AC-6: a conflict goes to the support branch, the pull request moves, the task branch and the base pull request stay
+  delivery-models AC-6: the merge left in the support worktree names its paths, and checkout-support brings the branch back to a worktree
+  delivery-models AC-7: a rejection that survives round 2 ends waiting for the owner, with nothing pushed or moved
+  delivery-models AC-7: the resolution is reviewed on its own before the support branch is pushed; a blocking finding holds it
+  delivery-models AC-7: the review skill and the two required reviewers name the resolution call and its verdict folder
+  delivery-models AC-8: a fix on the task branch reaches both pull requests, with a support branch
+  delivery-models AC-8: a fix on the task branch reaches both pull requests, without a support branch
+  delivery-models AC-8: a fix that conflicts with the resolution goes through the resolution round again
+  delivery-models AC-9 archive: a cherry-pick conflict left in the worktree stops naming its paths and the worktree
+  delivery-models AC-9 archive: a failing base archive pull request still stops as before, before the test one is opened (neg)
+  delivery-models AC-9 archive: a test archive pull request closed without merging stops and is never reopened
+  delivery-models AC-9 archive: a test archive pull request merged while the test branch lacks the archive stops
+  delivery-models AC-9 archive: a test archive pull request with failing checks stops naming them
+  delivery-models AC-9 archive: a test branch that is not archived keeps the change from archived even when the base is
+  delivery-models AC-9 archive: both archive pull requests open are ready, named together, and nothing is merged
+  delivery-models AC-9 archive: both merged is archived
+  delivery-models AC-9 archive: the base archive merged and the test one open is ready, naming only the open one
+  delivery-models AC-9 archive: the base archive pull request open and no test one opens it from the archive commits
+  delivery-models AC-9 archive: the base archived and no test archive pull request opens it too
+  delivery-models AC-9 archive: the owner finished the cherry-pick, so the branch is taken as it is (exists: true)
+  delivery-models AC-9 archive: the summary names both archive pull requests as ready
+  delivery-models AC-9 delivered: a merged test-branch pull request alone does not deliver the change
+  delivery-models AC-9 delivered: both merged with every task ticked is delivered and reads the archive
+  delivery-models AC-9 delivered: the merged-list path drops a pull request to the test branch
+  delivery-models P10: a trunk project's archived ids stay the base branch's (neg)
+  delivery-models P10: in two-prs an id archived on the base branch only is still unfinished, on both it is not
+  delivery-models P10: the base archive branch wins over the test archive branch for the same change
+  delivery-models P10: the test archive branch is the archive of its change, in two-prs only
+  delivery-models P12: a closed test-branch pull request ends blocked
+  delivery-models P12: readDelivery asks for the test-branch pull request, then for the owner's merges
+  delivery-models P12: the three new codes read in both languages
+  delivery-models P3 DEVKIT_BYPASS=1 through the CLI: allowed
+  delivery-models P3 the reason names the support branch of the current branch, feat-develop
+  delivery-models P4 testBranchCommit: a branch rebased onto develop names the commit
+  delivery-models P4 testBranchCommit: a branch that merged develop names the commit
+  delivery-models P4 testBranchCommit: a clean branch holds no commit of the test branch
+  delivery-models P4 testBranchCommit: a missing remote branch answers null instead of throwing (neg)
+  delivery-models P4 testBranchCommit: develop equal to main holds nothing to bring in (neg)
+  delivery-models P4 testBranchCommit: the test pull request merged into develop with a merge commit is not a foreign commit (neg)
+  delivery-models P4 testBranchCommit: the test pull request squash-merged into develop is not a foreign commit (neg)
+  delivery-models P5 S1: a default branch with no origin/ ref falls to S2 (neg)
+  delivery-models P5 S1: pull_request.base.repo.default_branch is read when repository lacks it
+  delivery-models P5 S1: repository.default_branch of the event names the ref the settings are read from
+  delivery-models P5 S2: origin/HEAD names the ref when there is no payload
+  delivery-models P5 S3: with neither, the base ref is read as before this change (neg: a test-branch pull request whose own copy names no model)
+  delivery-models P5: a GitHub error names the permission and the token
+  delivery-models P5: a base that is not the default branch read through S1 fails naming both, and neither rule runs
+  delivery-models P5: a commit of the test branch in the task branch fails naming it
+  delivery-models P5: a pull request to another base is not judged by the two-prs rules (neg)
+  delivery-models P5: a test-branch pull request merged from the support branch after the first was closed passes
+  delivery-models P5: model trunk-auto on the base is judged as today, with no GitHub call and the same JSON keys (neg)
+  delivery-models P5: no test-branch pull request fails naming both heads it looked for
+  delivery-models P5: the head's config switched to trunk is still judged as two-prs
+  delivery-models P5: the same configuration read through S3 has no such line (neg)
+  delivery-models P5: with several judged changes the rules run once per change
+  delivery-models P6: a pull request to the test branch from the task branch says where the contract is judged and judges no item
+  delivery-models P6: a support branch that holds only clean merges has no resolution to review (neg)
+  delivery-models P6: from the support branch with a rejected verdict or an undisposed blocking finding, the check fails naming them
+  delivery-models P6: from the support branch with a stale verdict, the check fails naming the reviewer
+  delivery-models P6: from the support branch with a verdict missing, the check fails naming it
+  delivery-models P6: from the support branch with both verdicts approved at the newest own commit, the check passes
+  delivery-models P6: the test branch's own config names no model while the default branch's says two-prs: still judged, by the default branch's copy
+  delivery-models P6: with the base branch not the default branch the test-branch pull request fails naming both, and no resolution rule runs
+  delivery-models P7 T0: a base branch that is not GitHub's default stops the run and writes nothing
+  delivery-models P7 T0: a base branch that is not the default branch blocks and names both
+  delivery-models P7 T0: an unreadable default branch blocks and says so
+  delivery-models P7 T10: a pull request already from the support branch that still conflicts is merged into again, even with a stale test-branch ref
+  delivery-models P7 T10: a pull request with a conflict with the test branch is merged into a new support branch
+  delivery-models P7 T10: an existing support branch is merged into again, without create, only while it lacks the test branch
+  delivery-models P7 T11: a support branch that is not pushed is pushed
+  delivery-models P7 T12: a test-branch pull request still from the task branch moves to the support branch
+  delivery-models P7 T13: a test-branch pull request body that lacks something is edited
+  delivery-models P7 T14: failing checks on the test-branch pull request are fixed
+  delivery-models P7 T14: unreadable checks on the test-branch pull request block
+  delivery-models P7 T15: pending checks on the test-branch pull request wait
+  delivery-models P7 T16: a green test-branch pull request is the owner's to merge, first
+  delivery-models P7 T17: a base check that failed after the test-branch merge is the existing blocked row
+  delivery-models P7 T17: a base check that failed before the test-branch merge is run again
+  delivery-models P7 T18: after the test-branch merge the base checks are still read (existing rows)
+  delivery-models P7 T18: with the test-branch pull request merged and everything met the base one is the owner's
+  delivery-models P7 T1: a clean branch has no foreign commit and reaches the pull-request rows
+  delivery-models P7 T1: a test-branch commit in the task branch blocks, naming it
+  delivery-models P7 T1: the state reads origin/develop as fetched and blocks, writing nothing
+  delivery-models P7 T2: no base pull request and no test-branch pull request opens both
+  delivery-models P7 T3: no base pull request while the test-branch one exists opens the base one only
+  delivery-models P7 T4: no test-branch pull request opens it from the task branch
+  delivery-models P7 T4: with a pushed support branch the test-branch pull request opens from it
+  delivery-models P7 T5: a closed test-branch pull request blocks before editing an incomplete base pull request body
+  delivery-models P7 T5: a closed test-branch pull request blocks before opening the missing base pull request
+  delivery-models P7 T5: a closed test-branch pull request blocks before pushing an unpushed base branch
+  delivery-models P7 T5: a closed test-branch pull request stops the run and writes nothing more
+  delivery-models P7 T5: a test-branch pull request closed without merging blocks
+  delivery-models P7 T5: an unreadable test-branch pull request blocks
+  delivery-models P7 T6: a merge in progress comes before the review of the resolution
+  delivery-models P7 T6: a merge in progress with every conflict staged still goes to the resolver, with no path left
+  delivery-models P7 T6: a merge left in the support worktree is resolved there, naming the paths
+  delivery-models P7 T7: a support branch with no worktree is checked out
+  delivery-models P7 T8: a rejection after round 2 stops for the owner, naming the reviewers and the resolution
+  delivery-models P7 T8: a rejection at the newest commit is fixed on the support branch, with its findings
+  delivery-models P7 T8: a resolution that cannot be read blocks with the reason
+  delivery-models P7 T8: a resolution with no verdict yet is reviewed, in the task worktree, naming the commit and the diffs
+  delivery-models P7 T8: a verdict at an older commit is reviewed again, and round 2 follows a rejected round 1
+  delivery-models P7 T8: an approval that still lists an undisposed finding is fixed, not reviewed again
+  delivery-models P7 T8: an approved resolution is not reviewed (neg), and a clean merge has no own commit
+  delivery-models P7 T8: an unreviewed or blocked resolution is never pushed and the pull request never moves (the hold)
+  delivery-models P7 T9: a support branch that lacks the task branch gets it merged in
+  delivery-models P7: a project outside two-prs keeps its rows (ready, no two-prs step)
+  delivery-models P7: a test-branch pull request from the task branch is found, an open one before a merged one
+  delivery-models P7: findTestPr answers none, and an error when GitHub cannot be read
+  delivery-models P7: ready and the merge rows are never returned in two-prs
+  delivery-models P7: with no support branch none of the support rows fires (neg)
+  delivery-models conduct: actorOf and the final state name each new step
+  delivery-models conduct: actorOf and the final state name the archive steps
+  delivery-models config: a CRLF block is read as its LF twin
+  delivery-models config: a settings problem is a ShipConfigError
+  delivery-models config: a ship entry of plan disagrees with trunk and trunk-auto
+  delivery-models config: an empty value is unset
+  delivery-models config: an unknown model is a problem naming it
+  delivery-models config: merge_method is still validated and read
+  delivery-models config: names under trunk are ignored
+  delivery-models config: nested keys never set driver or language
+  delivery-models config: no devkit block gives no model and no problem
+  delivery-models config: no model gives the ship entry of the schema, as shipConfig does
+  delivery-models config: quoted values and trailing comments are read as the other settings are
+  delivery-models config: readDeliverySettings reads the file and answers no model without one
+  delivery-models config: the block keeps the budget at its own level, never one nested under delivery
+  delivery-models config: trunk alone is pr
+  delivery-models config: trunk is a model with no names
+  delivery-models config: trunk with a ship entry of merge disagrees
+  delivery-models config: trunk with a ship entry of pr agrees
+  delivery-models config: trunk-auto alone is merge
+  delivery-models config: trunk-auto is a model with no names
+  delivery-models config: trunk-auto with a ship entry of merge agrees
+  delivery-models config: trunk-auto with a ship entry of pr disagrees
+  delivery-models config: two-prs alone is pr, with the model and both names
+  delivery-models config: two-prs with any ship entry disagrees
+  delivery-models config: two-prs with both names is that model with both names
+  delivery-models config: two-prs with the same name twice is an unknown delivery-test-branch
+  delivery-models config: two-prs without base is a missing delivery-base
+  delivery-models config: two-prs without test_branch is a missing delivery-test-branch
+  delivery-models decide: both archive pull requests ready ends waiting for the owner, naming them
+  delivery-models decide: every new step has a row, so none stops the change as unknown
+  delivery-models decide: opening the test archive pull request is a commit-and-pr hand-off in the task worktree
+  delivery-models decide: running the failed check again, and the support branch steps, stay in the session
+  delivery-models decide: the agent steps of the two-pull-request delivery go to their agents
+  delivery-models decide: the brief of a support-branch hand-off names the support worktree, the others the task worktree
+  delivery-models decide: the owner ends read in both languages with their parameters
+  delivery-models decide: the owner's merges end waiting, each with its own reply
+  delivery-models docs: the documents follow
+  delivery-models fetchPr: with a base it lists by head and base and never asks pr view
+  delivery-models fetchPr: with a base only the pull requests to that base are read, an open newer one to another base is not taken
+  delivery-models open: a base that is not the default branch creates nothing
+  delivery-models open: a missing test branch on the remote creates nothing
+  delivery-models open: a repository with no remote is not checked and starts from HEAD
+  delivery-models open: a trunk project opens as today, with no test branch needed
+  delivery-models open: a two-prs change starts from origin/<base>
+  delivery-models open: a two-prs project without base or test_branch is refused as missing, in both ways in
+  delivery-models open: an id ending in another word is fine in two-prs
+  delivery-models open: an id ending in the test branch name creates nothing
+  delivery-models open: an unknown model or a test branch equal to the base is refused as unknown
+  delivery-models open: the new replies exist in both languages and name no internal word
+  delivery-models resolution state: a finding fixed in a commit of the support branch is disposed; one fixed in nothing is not
+  delivery-models resolution state: a verdict that is missing, stale, rejected or holds an undisposed finding is named
+  delivery-models resolution state: no support branch, or only clean merges, is approved with no verdict (neg)
+  delivery-models resolution state: own commits are the resolution and the fixes, never what the test branch brought or a clean merge
+  delivery-models resolution state: refs that cannot be read give an error and no approval, never a throw
+  delivery-models support state: no support branch, then one with a merge in progress, then a resolved one
+  forced-merge-path 1: N11 two-prs: the base pull request merged with a task left and devkit-reviews FAILURE answers the retro, and the test-branch pull request is never read as forced
+
+## conduct-check.test.mjs (HEAD) -> conduct-check-rows, conduct-check-sessions, conduct-check-release
+before: 124 entries; after: 124 entries; sorted lists equal: true
+sorted names (identical before and after):
+  conduct pin: a change PR whose only conflicts are release files and the CI pin is resolve-release-conflict, and nothing is touched (AC-1)
+  conduct pin: an archive PR conflicting in the CI pin only is resolve-release-conflict, beyond the pin it is resolve-base-conflict (AC-3)
+  conduct pin: both sides editing one paragraph of docs/openspec-flow.md is resolve-base-conflict (AC-2)
+  conduct: --busy and --round are read from the command line
+  conduct: --change <id> --watch returns the recomputed single row when the checks flip (AC-2)
+  conduct: --change gives the same single row as the round mode, without a round (AC-1)
+  conduct: --change keeps the three worktree rows, a local branch without the folder included (AC-2)
+  conduct: --change of a change archived on origin/main with no worktree reads archived (AC-2)
+  conduct: --change of a worktree with no folder is exit 3 "change <id> has a worktree without a folder:" (AC-2)
+  conduct: --change of an id that exists nowhere is exit 3 "no change <id>:" and never create (AC-2)
+  conduct: --change of the active folder in a checkout on another branch is exit 3 "is on another branch" naming git switch -c (AC-2)
+  conduct: --change reads a chore/archive-<id> worktree that holds only the archived folder (D2)
+  conduct: --change reads no roadmap: a repository without one on origin/main still exits 0 (AC-1)
+  conduct: --change through the CLI: --change=<id>, the usage line, and exit 3 for --round or a bad id (AC-1)
+  conduct: --json prints version 2 with the D2 fields, no wake and a sessionPrefix per change
+  conduct: --round 2 skips an unticked round 1 into skipped; --round 9 is a usage error
+  conduct: --watch on a result that is not at end does not wait
+  conduct: --watch returns when a per-call fixture flips the checks, and at the cap with watch.timedOut
+  conduct: A blocked makes B (after: A) read waiting on A while independent C is dispatched (AC-7)
+  conduct: B (after: A): early planning rows still come up while A is unticked, then B waits on A and never implements (AC-3)
+  conduct: DEVKIT_BRANCH in the parent env does not change a worktree's selection
+  conduct: OUTDATED is revise-plan with audit.md as findings; once a plan file is touched, devkit B gives readiness, then approve, then audit
+  conduct: UNVERIFIABLE waits for the owner
+  conduct: a PR head that is not in the local reflog stays blocked, not in local history (override 2e)
+  conduct: a change PR in conflict only in release files is resolve-release-conflict with the paths (AC-6)
+  conduct: a change folder on origin/main gives worktree -b <id> <path> origin/main
+  conduct: a conflict that also has README.md is resolve-base-conflict, and an independent change in the round is still dispatched
+  conduct: a deliver-check error in one worktree blocks that change while another still gets its row
+  conduct: a deliver-check step with no actor mapping stops the change with "unknown step <name>"
+  conduct: a dispatch of two sessions and one subagent is capped at three; a fourth waits
+  conduct: a local branch only gives worktree with git worktree add <path> <id>
+  conduct: a prunable worktree entry is ignored
+  conduct: a rebase left in progress is blocked, and the worktree is still found
+  conduct: a round with one change of each kind at end gives exactly one of the five AC-7 forms per change
+  conduct: a ticked task skips every planning row
+  conduct: a worktree at a non-standard path is reused: no worktree or create step (AC-11)
+  conduct: a worktree on chore/archive-<id> is found
+  conduct: a worktree with no change folder gives new-change, askable, with proposedSchema and the openspec command
+  conduct: after A's tick lands on origin/main, B's worktree without the tick gives rebase; after the rebase, audit
+  conduct: an after: id that is missing from the roadmap or in a skipped round keeps its dependent waiting
+  conduct: an archive PR in conflict only in release files is resolve-release-conflict; a README conflict is resolve-base-conflict (P3b)
+  conduct: an audit whose Base lacks the tick, or older than a plan file by more than 2 s, is audited again
+  conduct: app host: a change at implement has next.actor session, and running when its id is in --busy
+  conduct: app host: a change with phase 1 ticked and phase 2 open describes phase 2 (name, title, phase, brief)
+  conduct: app host: the session descriptor has title, name, cwd, branch, phase, brief and background
+  conduct: audit.md ACCURATE with a Base that has the tick goes to delivery
+  conduct: deliveryStep maps every deliver-check step to its actor, agent and final state (design D9 table)
+  conduct: dependencyStep: rows over the facts it is given
+  conduct: devkit-lite: with its requirements written, proposal and tasks go straight to delivery; the grill is its only owner row (AC-4)
+  conduct: devkit: APPROVED without approval.md asks the owner to approve; with a current approval it goes to delivery
+  conduct: devkit: NEEDS-REVISION is revise-plan with readiness.md as findings; BLOCKED waits for the owner
+  conduct: devkit: all plan files and no readiness.md is a readiness review; a readiness older than tasks.md by more than 2 s is too
+  conduct: devkit: no requirements.md is a grill for the owner
+  conduct: devkit: requirements.md but no design.md is a plan for change-planner with the requirements path
+  conduct: every new change asks the schema as an askable owner row, with proposedSchema and reason (AC-1)
+  conduct: every round ticked gives roadmapDone and nothing to conduct
+  conduct: exit 3 for no openspec/, an unreadable default branch, a missing origin/<base>, an unknown option and --round out of range
+  conduct: four runnable changes give three in dispatch; with --busy x it gives two and x is running
+  conduct: git merge-tree exit 0 (GitHub is stale) keeps what deliver-check says in pr mode
+  conduct: git merge-tree exit 0 gives update-branch in merge mode (GitHub's conflict view is stale)
+  conduct: harness: two worktrees read different pr-view fixtures through ghFor
+  conduct: human output has one line per change, then dispatch, owner and github
+  conduct: main steps are not capped by the three-at-a-time limit
+  conduct: nothing at all gives create
+  conduct: one id extending another gets a distinct prefix that the shorter one cannot match
+  conduct: origin/<id> only gives worktree --track
+  conduct: parseRoadmap reads text and readRoadmap is the same parse of the file
+  conduct: plan files come from the stage declaration
+  conduct: planningStep is pure: it reads the facts it is given
+  conduct: sessionPrefix is on every change row of the round, whatever its step
+  conduct: sessionPrefixes: a collision of the cut ids gives both the 18-cut plus two SHA-1 hex characters
+  conduct: sessionPrefixes: plain, cut at 20, a two-digit phase keeps the prefix
+  conduct: the checker never writes: status, refs and worktrees are unchanged after a run
+  conduct: the creation path is <main>/.claude/worktrees/<id> when run from a linked worktree
+  conduct: the current round is the first with an unticked line
+  conduct: the roadmap is read from origin/main, not the working tree
+  conduct: two changes at archive: the first in roadmap order keeps it, the second waits on it
+  conduct: two independent changes at implement and plan are both dispatched, each in its own worktree on its own branch (AC-2)
+  conduct: under the app host implement is a session row of tdd-implementer; under cli it is the subagent
+  conduct: under two-prs, a change PR in conflict only in release files is resolve-release-conflict on the base branch, never the test branch (release-merge-leftovers AC-3)
+  conduct: under two-prs, a conflict that also has README.md is resolve-base-conflict on the base branch (release-merge-leftovers AC-3)
+  conduct: unfinished is null on a clean worktree and on rows without a worktree, in both modes (AC-3)
+  conduct: unfinished names the dirty paths and the half-done phase together (AC-3)
+  conduct: unfinished.dirty lists product files, not files under openspec/changes/<id>/ (AC-3)
+  conduct: unfinished.phases is [2] for a half-done phase 2 with phase 1 fully ticked, and [1] when only the gate is open (AC-3)
+  conduct: version 2 in the report and in the exit-3 error object; wake is gone
+  conduct: with another change's archive PR open, a change at archive waits on it, and its retro is not held (override 3)
+  conduct: with round 1 fully ticked on origin/main, round 2 is conducted in the same call (AC-8)
+  coordinator-loop-fixes AC-13 T117 an archive that left a train keeps its blocked stop-archive for a conflict outside the release files
+  coordinator-loop-fixes AC-13 T118 a change that left a train keeps rejoin-train with the base, whatever it conflicts in
+  coordinator-loop-fixes AC-13 T45 a pull request conflicting outside the release files is resolve-base-conflict for the implementer
+  coordinator-loop-fixes AC-13 T46 a conflict in release files and in another file lists both in paths and the other alone in others
+  coordinator-loop-fixes AC-13 T47 a conflict in release files only is still resolve-release-conflict
+  coordinator-loop-fixes AC-13 T48 an archive pull request that never left a train, conflicting outside the release files, is resolve-base-conflict
+  coordinator-loop-fixes AC-9 T146 conductor-task is the main session's step: actor main, a runnable row with deliver-check's reason
+  field-fixes 10 verdict: an audit with ACCURATE first and OUTDATED later is not revise-plan, and the reverse is (AC-3)
+  release-merge-conflict 10: a local commit ahead of the PR head without origin/<base> is not pushed by the override
+  release-merge-conflict 11: a PR head that is not in the local history is stopped, neither pushed nor updated, in pr and in merge mode
+  release-merge-conflict 12: an archive PR after its release merge hands open-archive-pr with a plain push; a foreign head stays stopped
+  release-merge-conflict 13: auto-merge still on is switched off before the push, on a change PR and on an archive PR
+  release-merge-conflict 8: after a release merge that is not pushed, the records stay current and push hands a plain git push
+  release-merge-conflict 8b: after a release merge that also brings a file the branch changed, verify and review run again, then push hands a plain git push
+  release-merge-conflict 9: a merge already pushed while GitHub still reports the conflict keeps update-branch in merge mode
+  release-note AC-10 conduct: an old-rule change, and a numbered ADR a noted change lists, still get resolve-release-conflict and renumber-adr
+  release-note AC-12 conduct: a note changed after the approval answers approve with that reason
+  release-note AC-16 conduct: a note newer than readiness.md hands readiness
+  release-note AC-4 conduct: a noted change behind its base, whose merge would conflict outside the release files, gets resolve-base-conflict before the step runs
+  release-note AC-4 conduct: a noted change in a release-only conflict gets assign-release for the main session, never resolve-release-conflict
+  release-note AC-4 conduct: a noted change in conflict in the release files and the CI pins of the flow page keeps assign-release
+  release-note AC-4 conduct: a noted change in conflict outside the release files gets resolve-base-conflict for the implementer, with noted, the base, every conflicting path and the others
+  release-note AC-4 conduct: a noted change whose ADR the step numbered 0016, a number the base then took, gets no renumber-adr
+  release-note AC-4 conduct: a noted change whose base extended the one-line list holding its own citation gets resolve-base-conflict naming that file, and after the merge keeping both entries and its push, assign-release numbers the branch above the base
+  release-note AC-4 conduct: a noted change whose merge of the base is committed and not pushed, while GitHub still reports the conflict, gets a plain push
+  release-note AC-4 conduct: a noted consumer change in conflict only in its release file and the changelog keeps assign-release
+  release-note AC-4 conduct: actorOf gives assign-release to the main session
+  stage-roles flow conduct-check: a full-script change before its proposal is asked for decisions.md and never for mockup.md
+  stage-roles flow conduct-check: the short script is asked for no decisions file
+  stage-roles flow conduct-check: with proposal.md present the change is past the decisions and is never asked for them
+  upfront AC-11 adr: a number the base gave another file is renumbered to the next free one
+  upfront AC-11 adr: an unresolvable base gives no step
+  upfront AC-11 adr: no clash gives no step
+  upfront AC-11 adr: the folder docs/decisions is read like docs/adr
+  upfront AC-11 adr: the same file on both gives no step
+  upfront AC-11 adr: two clashes take the next two numbers in order
+
+## roadmap-loop-upfront.test.mjs (HEAD) -> roadmap-loop-upfront-check, roadmap-loop-upfront-board
+before: 80 entries; after: 80 entries; sorted lists equal: true
+sorted names (identical before and after):
+  change-state AC-6 board parity: every entry kind of entriesOf keeps its block and its words
+  change-state AC-6 board: each state's row sits in its block
+  change-state AC-6 status and state agree: each open roadmap change's block is its state's
+  change-state AC-7 start: a change session starts with its state's title
+  remote AC-11 next: a freed place gives one wake per state for the first waiting change
+  remote AC-11 next: no wake without session mode
+  remote AC-12 next: a silent machine gets no change, and its placed change no session
+  remote AC-12 probe: state through the injected ssh returns the other clone's changes, and a failing ssh is no answer
+  remote AC-12 probe: the installation is the project-scoped one at or above the folder, else the user-scoped one
+  remote AC-12 probe: the probe itself answers with an error and exit 3 when the pack is missing, the file unreadable or the status fails
+  remote AC-12 status: a silent machine and its changes read no answer
+  remote AC-5 status: GitHub unreadable prints the board with its line
+  remote AC-5 status: a line open only on another machine is listed under way with its machine, never in the queue
+  remote AC-5 status: the machines block and the machine of each row
+  remote AC-6 next: a declared cannot-open of a line claimed elsewhere is dropped
+  remote AC-6 next: a line claimed on origin is never started, and its dependent waits
+  remote AC-7 machines: an entry without a field is refused naming it, and nothing is written
+  remote AC-7 machines: unset, empty, [] and a placeholder read as unset
+  remote AC-7 next: with machines unset the decision is today's
+  remote AC-8 next: each ready line goes to the answering machine with the fewest open changes
+  remote AC-8 next: this machine is skipped while loaded, and a start is held only when nothing can take it
+  remote AC-9 checkout: the worktree is made on the other clone from its branch
+  remote AC-9 next: a placed change gets a session-start with its checkout, target ssh, host and the remote cwd, only on a typed turn
+  remote AC-9 next: the run file keeps placed, which another session keeps and --fresh clears
+  remote locks stop: no ssh from the stop hook, and a start only another machine could take does not refuse the stop
+  unlocated 2: a placed roadmap line reads as before
+  unlocated 2: a roadmap decision says once that x stopped and hands a's stage
+  unlocated 2: the board and the state command agree on every open roadmap change, and on x's words
+  unlocated 2: the board follows the run file first for an unplaced line, as the state command does
+  unlocated 2: the board in Brazilian Portuguese
+  unlocated 2: the board lists an unplaced roadmap line under Blocked and the others as before
+  unlocated 2: the roadmap stop lock lets the stop through when x is the only open line
+  unlocated 2: the roadmap stop lock refuses for a's ready stage with x unplaced
+  upfront AC-1 entry: the real first message of a started session is read through its host note, background, Task line and task, refused for its hand-written task, and with the run's task put in refused for want of a start line and claimed with one
+  upfront AC-10 command: the state command, session-next and the board agree on a change held for a place and one held for a dependency
+  upfront AC-10 session-next: every held action carries the state changeState derives, and its title and icon come from it
+  upfront AC-10 status: a held row is placed by the state's reason, in the queue with its words
+  upfront AC-12 next: ticks of tasks.md after the plan was pushed ask no second plan push, and an approval written again does
+  upfront AC-13 skill: the periodic check names CronCreate, CronList, CronDelete, archive_session and TaskStop, re-creates a missing check, and approves nothing
+  upfront AC-14 check: a freed place goes to the first queued change, and one with no live wait gets its idle line
+  upfront AC-14 check: a grill of a change on flow 1 gives no triage action, and one on flow 2 does
+  upfront AC-14 check: a live process that is not a wait loop, recorded as a stale wait, is spared and forgotten
+  upfront AC-14 check: a stale wait is killed and the newest of each kind kept
+  upfront AC-14 check: a triage heading inside a fence or with words after it gives the triage action, and a plain heading does not
+  upfront AC-14 check: its actions are only triage, archive-session, push and delete-check, and it starts no session on its event turn
+  upfront AC-14 check: nothing changed prints no line and no end reply
+  upfront AC-14 decide: an archived line with a recorded session kills its recorded waits, then gives archive-session with its reason until session-archived is reported
+  upfront AC-14 isWaitProcess: only a process started as roadmap-loop.mjs wait or session-wait is a wait loop
+  upfront AC-14 next: --after <id>=session-archive-later keeps the entry, asks no second archive in that decision, says the line once, and a later decision asks again
+  upfront AC-14 staleWaits: a wait of a change that is not open is stale
+  upfront AC-14 staleWaits: a wait of an archived change is stale, though its line is open
+  upfront AC-14 staleWaits: of one kind of one change every wait older than the newest is stale, and another kind is not a duplicate
+  upfront AC-15 decide: a stop kills only stale waits and keeps the sessions of changes that go on
+  upfront AC-15 decide: the end done gives delete-check, archive-session per kept session and stop-own-tasks, and decide kills every recorded wait
+  upfront AC-15 decide: the end done spares a recorded pid that is not a wait loop and forgets it
+  upfront AC-15 lock stop: a cleanup action left refuses the end of the turn once
+  upfront AC-16 skill: no section before the Roadmap names a scheduling tool
+  upfront AC-2 guard: guard.mjs skill lets another skill through without loading roadmap-loop.mjs, and refuses devkit-session when it cannot load
+  upfront AC-4 lock agent: a helper of the requirements stage is read from the flow the change is pinned to
+  upfront AC-4 lock agent: the coordinating session may hand requirements-triage with a brief naming an open change, and marks nothing under way
+  upfront AC-4 lock agent: the coordinating session's triage for a change on flow 1 is refused own-sessions
+  upfront AC-4 lock agent: the triage for a change not open is refused not-open
+  upfront AC-4 lock agent: the triage with no brief is refused own-sessions
+  upfront AC-8 skill: after a merge-base exit 3 the change session declares the end blocked with base-conflict and ends the run
+  upfront AC-9 check: a change that left the roadmap or was archived frees its place and its queue entry, and the change queued behind it takes the place
+  upfront AC-9 lock stop: guard.mjs stop lets a claimed change session held for a place stop with a held log line, and refuses a session that did not claim the ticket
+  upfront AC-9 next: a coordinating decision prunes the places and queue entries of lines no longer open, and a run without a session per change keeps them
+  upfront AC-9 next: start anyway records the changes queued by the load now, and a change queued later is held again
+  upfront AC-9 session-next: the place is decided again on the run file as read under its lock, so of two sessions only one takes the last place
+  upfront ADR 0021: the documents follow
+  upfront D-18 docs: ADR 0021 names ADR 0020 in its Amends and a Note, ADR 0020 is amended by ADR 0021, and ADR 0010's Note and the config rule qualify the triage by flow
+  upfront D-18 place: a change of this machine whose ticket no session claimed keeps the remote-worker gate
+  upfront D-18 place: a change session of this machine on the run's ticket takes its place from occupied only, before and after its plan push
+  upfront D-18 place: a claimed change does not wait for an unclaimed one, and the board's row then reads above the number
+  upfront D-18 place: a place of this machine frees when its change leaves the load stages, whatever its claim on origin, and nothing of it counts once archived
+  upfront merge check: the periodic check carries the machines setting it was scheduled with and refuses an unreadable one
+  upfront merge placement: with the machines setting set a run with a session per change opens the waiting lines with the ready ones, a loaded machine opens none
+  upfront merge run file: occupied and placed are two records that readRun keeps apart, and both outlive a session
+  upfront merge ticket: a session start for a change opened on another machine carries no ticket and the run records none
+  upfront partOfStage: the part of a stage is read from the flow the change is pinned to
+
+## stage-models.test.mjs (HEAD) -> stage-models-table, stage-models-retry, stage-models-roadmap, stage-models-spend
+before: 119 entries; after: 119 entries; sorted lists equal: true
+sorted names (identical before and after):
+  coordinator-loop-fixes AC-19 T138 the spend block names the cap of the change's x-devkit block, and of a devkit block alone
+  stage-models AC-1 DEFAULT_MODELS holds the table of the design for every stage, frozen
+  stage-models AC-1 MODEL_STAGES equals the union of the two flows stage ids minus open, in flow order
+  stage-models AC-1 every entry of SESSION_RUN_STAGES is in MODEL_STAGES, in flow order
+  stage-models AC-1 next at the plan stages of a real change carries the default, the approval end included
+  stage-models AC-1 the ADR the change adds is numbered 0023 and no other file of docs/adr takes that number
+  stage-models AC-1 the action at each stage of a devkit change carries the default, with no table anywhere
+  stage-models AC-1 the action at the unit tests and the delivery of a devkit-lite change carries the default
+  stage-models AC-1 the flow document Cost section states the table, not the old one-Opus claim
+  stage-models AC-1 the flow document says what the model of each stage is: the key, the values, [1m], the retry, the step-down and its floor, the readout
+  stage-models AC-10 a /devkit status typed between a failure and the next call keeps the retry
+  stage-models AC-10 a failure is a line that starts with Outcome: failure, and only in the newest message that holds text
+  stage-models AC-10 a failure of the same brief before the newest typed command is not read
+  stage-models AC-10 a failure on haiku gives the same stage on sonnet, marked, with the same brief and key, and the call passes that key
+  stage-models AC-10 a failure on opus ends the run blocked, and no retry is handed
+  stage-models AC-10 a failure on sonnet[1m] gives opus[1m], and on sonnet gives opus
+  stage-models AC-10 a failure with a written result=failed file takes the fix path and no retry, at a test stage and at a plan stage, ends blocked at the stage ceiling, and the same failure with no file takes the retry
+  stage-models AC-10 a new typed /devkit change after two failures hands the table model as a first hand-off
+  stage-models AC-10 a next with no --after after a failed hand-off, with no budget set, reads neither the transcript nor the subagent folder and hands the table model, while the same call with --after reads them and hands the retry
+  stage-models AC-10 a success between two failures gives one retry again
+  stage-models AC-10 another change's subagents between a failure and the next call do not break the chain
+  stage-models AC-10 familyOfId names the family a model id holds, whatever its case, and null for any other
+  stage-models AC-10 handOffKey is the brief, cut off before whatever the session appended to it
+  stage-models AC-10 handOffKey keys a brief whose files language is a raw tag, and gives null for a text that is no brief
+  stage-models AC-10 handOffsOf lists the subagents in the order they started, each with its key, from the time asked
+  stage-models AC-10 in a one-session roadmap run next after a failed hand-off returns the retry, reading the subagent folder once for every change
+  stage-models AC-10 in a one-session roadmap run two failures end that change blocked, and no other hand-off follows for it
+  stage-models AC-10 nextAction reads the subagent folder only when asked to retry, and next asks only with --after
+  stage-models AC-10 subagentRun gives the start, the prompt, the family of the newest model, whether it failed, and the usage of each message
+  stage-models AC-10 subagentRun joins the text blocks of a prompt given as a list
+  stage-models AC-10 subagentRun reads an empty file as not failed, and null for a file it cannot read
+  stage-models AC-10 subagentRun skips a cut-off last line and a broken one, and reads the rest
+  stage-models AC-10 the family a failed run recorded gives the retry, and the table model when it recorded none
+  stage-models AC-10 the flow document Troubleshooting table has the four model rows
+  stage-models AC-10 the flow document and ADR 0023 say the retry reaches only an agent that writes no stage file
+  stage-models AC-10 the stop lock and /devkit status decide and print the same with a failed hand-off in the folder, and the lock reads no hand-off (kept)
+  stage-models AC-10 the usage scan of a transcript carries the model of each message, null when it has none or none that is text
+  stage-models AC-10 two failures in a row end the run blocked with role-failed, exit 2 and the end line
+  stage-models AC-10 typedSince gives the time of the newest /devkit command, and a /devkit status typed after it does not move it
+  stage-models AC-10 with a session per change next reads no subagent folder and no transcript
+  stage-models AC-10 with no readable transcript the progress key ends the run for no progress (kept)
+  stage-models AC-11 a retry at the cap is held by the budget, and the retry counts its tokens
+  stage-models AC-11 a retry is listed with its families and its tokens, and the stage shows both models
+  stage-models AC-12 a session message with no stage on the run line counts under the null stage, and a model it cannot tell under other
+  stage-models AC-12 a transcript or a subagent that cannot be read adds nothing, and a cut-off last line adds its whole lines only
+  stage-models AC-12 another change run line and the lines before the first run line do not count, and a message id counts once
+  stage-models AC-12 budgetValue is one function whether it is imported from guard or from change-loop, and reads as it always did
+  stage-models AC-12 every spend row of either language is the text render gives it, and a stage line reads Stage Design or Etapa Design with no doubled stage phrase
+  stage-models AC-12 flow-check prints the spend block after the readout, with the cap of the project, and its --json is unchanged
+  stage-models AC-12 neither command writes a file, a branch or the run file
+  stage-models AC-12 roadmap status prints one spend block for the open change that counted tokens, and none for the other
+  stage-models AC-12 spendSources names the session transcript and every transcript of the change folder of the host, each once
+  stage-models AC-12 the spend of a change is read per stage and per model: the known numbers give 3210 and 1105, 4315 in all
+  stage-models AC-12 the total line holds the cap when there is one and says no budget is set when there is none, and nothing is printed for no token
+  stage-models AC-12 with no transcript, or one that counts no token for the change, both outputs are what they were (kept)
+  stage-models AC-2 a model written under the table never sets the delivery, the budget, the driver or the language
+  stage-models AC-2 a quoted value and a comment read the model
+  stage-models AC-2 an empty value is absent: the next layer answers
+  stage-models AC-2 modelsOf reads a change with no folder of its own and a project with no file as the default
+  stage-models AC-2 next at the design stage carries the project entry, and the change entry over it
+  stage-models AC-2 the change entry wins for that change and another change keeps the project entry
+  stage-models AC-2 the coordination design names devkit.models as final, decided by stage-models
+  stage-models AC-2 the parser gives a models map in file order, a later duplicate winning
+  stage-models AC-2 the parser ignores an entry nested deeper than the table and a table nested under another key
+  stage-models AC-2 the parser reads an empty value as undefined, a quoted value and a comment as the value
+  stage-models AC-2 the parser reads no table without a block, a models line or a file
+  stage-models AC-2 the parser reads the delivery and the budget as before with a models table beside them (kept for the delivery part)
+  stage-models AC-2 the parser records an inline models value under the empty key
+  stage-models AC-2 the project entry changes one stage and the others keep the default
+  stage-models AC-2 the settings comment names the optional models table and the ADRs line names 0023
+  stage-models AC-3 a bad change table makes next exit 3 with the reply in both languages and no hand-off
+  stage-models AC-3 a bad project table makes /devkit roadmap, /devkit status and /devkit project answer setting-unknown and start nothing
+  stage-models AC-3 a bad project table makes next exit 3 too
+  stage-models AC-3 a bad project table makes start answer setting-unknown naming the setting and the accepted values, and open create nothing
+  stage-models AC-3 a lenient read ignores a bad change table whole and takes the project table or the default
+  stage-models AC-3 modelProblems lists an unknown stage and an unknown value, in map order
+  stage-models AC-3 nextAction and the stop lock read a bad change table leniently and the roadmap too
+  stage-models AC-3 readDevkitSettings lists the table problems after the budget and before the tests
+  stage-models AC-3 strict reads the change table first, then the project table
+  stage-models AC-3 the same reply in Brazilian Portuguese names the setting in its own words
+  stage-models AC-4 MODEL_VALUES holds the five values, cheapest first
+  stage-models AC-4 familyOf drops the 1M suffix and oneUp gives the next family up, keeping it
+  stage-models AC-4 modelRank and cheaper order every pair of values, and know no other value
+  stage-models AC-4 no default value ends in [1m]
+  stage-models AC-4 opus[1m] and sonnet[1m] are returned as written, by modelsOf and on the action
+  stage-models AC-4 strongest gives the highest known value, and null for an unknown or an empty list
+  stage-models AC-4 the flow document and ADR 0023 say the 1M opt-in never reaches a stage subagent
+  stage-models AC-5 an end at a stage with a row carries the model, and an end with no stage carries none
+  stage-models AC-5 every action next prints over the plan stages of a real change carries a model, the hand-offs included
+  stage-models AC-5 every agent action decide gives at a stage with an agent carries the stage model
+  stage-models AC-5 the skill Loop agent item sets the Agent call model from the action, without the 1M suffix
+  stage-models AC-5 the skill step 2 agent item of a session of its own says the same
+  stage-models AC-6 a change resumed at its implementation starts on sonnet, and an action with no model adds no model field
+  stage-models AC-6 a new change session starts on the model of its grill, the start input holding it beside context fresh
+  stage-models AC-6 a reported session start records the model of the change stage, a reported found session records none
+  stage-models AC-6 a run file entry written before this change reads back as { at }, a model or a refused one is kept only when it is a model
+  stage-models AC-6 a session found running is the change own: no second start, no stage of its, one started line, at the three sites
+  stage-models AC-7 a session on opus at its unit tests with review on opus in the table gets no switch, and with retro on haiku at the delivery from sonnet it gets haiku
+  stage-models AC-7 a session on opus with its change at the approval gets one session-model to sonnet, on an event turn and on a typed one
+  stage-models AC-7 a session on sonnet with its change at its retro and retro on opus in the table gets no switch, and no upward floor gives one
+  stage-models AC-7 a session on sonnet with its change at its unit tests or its delivery gets no switch, the retro ahead being on sonnet
+  stage-models AC-7 a session whose record holds no model is never switched
+  stage-models AC-7 a stopping run and the stop lock return no switch
+  stage-models AC-7 a stopping run returns no switch
+  stage-models AC-7 after a reported switch the record holds the target and no switch follows, after a refused one the same target is not returned again
+  stage-models AC-7 collectRoadmap reads the stage, the table and the script order of a change recorded with a model, only when asked to
+  stage-models AC-7 next returns one switch for a session recorded on opus[1m] at its grill, takes the report as done and the refusal as final
+  stage-models AC-7 no session is switched to haiku by the default table, whichever stage its change is at
+  stage-models AC-7 stepDownOf counts the approval only in the script that has it
+  stage-models AC-7 stepDownOf gives haiku once no session-run stage ahead needs more, and nothing while one does
+  stage-models AC-7 stepDownOf gives nothing for a null stage, a stage with no valid model, and a refused floor
+  stage-models AC-7 stepDownOf with the default table never gives haiku: from opus it gives sonnet or nothing at each stage of each script, and sonnet at the unit tests and the delivery
+  stage-models AC-7 stepDownOf, with every session-run stage on the stage model, gives that model only when it is cheaper than the session and not the refused one
+  stage-models AC-7 the ADR 0014 header says it is amended by ADR 0023 and a Note gives the amendment
+  stage-models AC-7 the session-per-change part of the skill names session-model, session-found, session-model-refused and set_session_model
+  stage-models AC-8 a design hand-off carries opus whatever the session runs on, and no action switches the session
+  stage-models AC-9 decide without models prints no model on any action (kept)
+  stage-models AC-9 no action of the change loop has a kind that switches a session, and the loop names no session-model tool
+  stage-models AC-9 the skill change sections name no session-model tool
+
+## Main's additions at the merge of e0d0fc00
+
+How it was made (a scratch script outside the tree, the acorn parser as above): for each old file, the top-level `test(` names at the merge base 6f03a57c and at origin/main (e0d0fc00); a name main added is looked up in the parts on disk after the merge, and a name main replaced is looked up there too (it must be gone). The statement check of the split was run again on main's edits: every top-level statement main added or changed in an old file is found in its parts or fixtures module, and none main removed is left (change-loop 3 added; deliver-check 2; deliver-check-archive 25 added, 2 removed; delivery-train 14 added, 1 removed; roadmap-loop-upfront 1). The helper `claimOf` of roadmap-loop-upfront moved from the check part to roadmap-loop-upfront-fixtures.mjs, as main's new test in the board part uses it; the constant `FLOW_PATH` of deliver-check-archive moved from the summary part to deliver-check-archive-fixtures.mjs, as main's new tests in the review-fix part use it. The count line compares main's old file with the parts; for deliver-check the parts also hold this branch's own seven net additions of phase 1 (own-files-by-content), so the lists differ by those names only.
+
+## change-loop.test.mjs: main's 3 new names, 0 names main replaced
+  + 'loop-place-and-evidence-followups AC-5 change-loop lock edit: in a run a patch whose diff writes product code is refused by the run rule'  -> change-loop-guard-modes.test.mjs
+  + 'loop-place-and-evidence-followups AC-6 change-loop lock edit: in a run a patch the guard cannot read is refused by the run rule'  -> change-loop-guard-modes.test.mjs
+  + 'blocked-why-held AC-2 both tables hold blocked-why.held with no parameter, and the blocked reply renders it'  -> change-loop-post-merge.test.mjs
+  test( names: main's old file 227, the parts 227; sorted lists equal: true
+## deliver-check.test.mjs: main's 2 new names, 0 names main replaced
+  + 'review-owner-rounds AC-3 the owner command reads declared.json as readDeclared does'  -> deliver-check-records.test.mjs
+  + "review-owner-rounds AC-1 readReviewMd reads the section's own Consensus line, not the owner's words"  -> deliver-check-records.test.mjs
+  test( names: main's old file 290, the parts 297; sorted lists equal: false
+## deliver-check-archive.test.mjs: main's 11 new names, 1 names main replaced
+  + `${FMRE} AC-1 a noted change behind only the assign-release step's files opens no gate, and forcedMerge counts only the red check`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-2 a step's commit that also edits a sentence of docs/openspec-flow.md opens the evidence and each approved review, naming that file`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-3 a product commit after the step's opens the evidence naming plugins/x.mjs`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-4 no note, no config, no release_tag or a refused one: the same items as before, naming the first step file`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-4 a compare of only openspec/ files reads no release note`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-5 a REJECTED review and an approved one with an undisposed finding stay open across the step's commit`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-5 a declined review with no undisposed finding stays current across the step's commit`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-5 a declined review with an undisposed finding stays open across the step's commit`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} AC-1 the compare's base_commit sha is the recorded side's ref, and the recorded sha is without it`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} blocked a failed or empty read of the release comparison ends gatesAtHead with the error`  -> deliver-check-archive-review-fix.test.mjs
+  + `${FMRE} blocked from the default branch a failed release read blocks naming pull request 12 and never forces`  -> deliver-check-archive-review-fix.test.mjs
+  - `${FMP}: G15 forced-merge-release-edit: a noted change behind only the assign-release step's files names evidence.md and each approved review as open`  -> still in: none
+  test( names: main's old file 253, the parts 253; sorted lists equal: true
+## delivery-train.test.mjs: main's 7 new names, 1 names main replaced
+  + 'release-merge-manifest-fields AC-1 AC-6 the join keeps the head\'s description in both manifests and regenerates the catalog from it'  -> delivery-train-boarding.test.mjs
+  + 'release-merge-manifest-fields AC-2 the join keeps the train\'s description with the renumbered version'  -> delivery-train-boarding.test.mjs
+  + 'release-merge-manifest-fields AC-3 the join refuses a description both sides edited to the same value and leaves the train as it was'  -> delivery-train-boarding.test.mjs
+  + 'release-merge-manifest-fields AC-4 the join keeps the head\'s description and the train\'s homepage in one plugin.json'  -> delivery-train-boarding.test.mjs
+  + 'release-merge-manifest-fields whole entry: the join refuses a pack the head added and keeps a pack the train added'  -> delivery-train-boarding.test.mjs
+  + 'delivery-train P8: a train that empties leaves every change with its failure, writes its record outside the checkout and creates no train branch'  -> delivery-train-depart.test.mjs
+  + 'train-empty-failure-text AC-4: a train emptied only by a conflict writes its record, and its left entry carries no failure'  -> delivery-train-depart.test.mjs
+  - 'delivery-train P8: a train that empties leaves every change with its failure and creates nothing'  -> still in: none
+  test( names: main's old file 153, the parts 153; sorted lists equal: true
+## roadmap-loop-upfront.test.mjs: main's 1 new names, 0 names main replaced
+  + 'blocked-why-held AC-5 a freed place wakes no change whose hold the run file records'  -> roadmap-loop-upfront-board.test.mjs
+  test( names: main's old file 81, the parts 81; sorted lists equal: true
