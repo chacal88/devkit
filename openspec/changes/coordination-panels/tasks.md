@@ -144,7 +144,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   the coordinator. A refresh above 15 s is run once more on a calmer machine (no suite running, a lower
   load average); a second miss stops the phase and goes to the coordinator with the numbers. Done when the file
   holds the run, the time and the `en` key.
-- [ ] 1.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
+- [x] 1.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
   exits 0; AC-3, AC-4, AC-9, AC-12, AC-13, AC-15, AC-17 (skeleton).
 
 ## 2. The panel model and its parsers
