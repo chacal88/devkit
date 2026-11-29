@@ -74,8 +74,8 @@ band's roadmap line SHALL sum every roadmap's changes in progress, changes waiti
 archived and total lines. With one roadmap these are that board's own figures.
 
 #### Scenario: The work is on the named roadmaps
-- **WHEN** the default roadmap has 73 of 74 lines archived and nothing in progress, and named roadmaps holding 12 more lines have 3 changes in progress, one of them `waiting-for-owner`
-- **THEN** the Now box, above the `default` board, reads one change waiting for the owner; the band reads 3 in progress, 1 waiting for the owner and 73 of 86 archived; the change panel's "› Roadmap" reads 73 of 86 archived; and the `default` board's own count line still reads 73 of 74
+- **WHEN** the default roadmap has 69 of 74 lines archived, 4 ticked but not archived, and nothing in progress, and named roadmaps holding 12 more lines have 3 changes in progress, one of them `waiting-for-owner`
+- **THEN** the Now box, above the `default` board, reads one change waiting for the owner; the band reads 3 in progress, 1 waiting for the owner and 69 of 86 archived; the change panel's "› Roadmap" reads 69 of 86 archived; and the `default` board's own count line still reads 73 of 74
 
 #### Scenario: One roadmap
 - **WHEN** the project has only `openspec/roadmap.md`
@@ -158,9 +158,9 @@ roadmap [<name>] [<n>]`, `/devkit project <slice>`, `/devkit status`, `/devkit t
 setup`, and SHALL NOT list `/devkit help`. Its "This project" section SHALL show the driver, the
 delivery, the files' language and the E2E command of the project's `openspec/config.yaml`.
 
-#### Scenario: An empty or unreadable config
-- **WHEN** a value in `openspec/config.yaml` has a quote that never closes, or the file cannot be read as YAML
-- **THEN** that value, or every value, reads as its default, and the other values are drawn
+#### Scenario: A config value that cannot be read
+- **WHEN** a value in `openspec/config.yaml` has a quote that never closes
+- **THEN** that value reads as its default, and the other values are drawn
 
 #### Scenario: The commands
 - **WHEN** the person presses "› How to use"

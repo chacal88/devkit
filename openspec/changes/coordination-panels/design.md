@@ -397,8 +397,9 @@ figure that speaks for the whole project sums every board of the read, the named
 first board (D-7 #6, #7), the change panel's "› Roadmap" (D-8 #15) and the band's roadmap line (D-11 #2);
 nothing reads the first or the default board alone. With one roadmap the sums are that board's own
 figures and the screen is the mock's. On the merged tree the default board has nothing in progress and
-73 of its 74 lines archived, while `panels`, `coordinator` and the others hold the open lines: the band
-reads the in-progress lines of every board and `73 de 86 arquivadas` (74 + 1 + 3 + 2 + 4 + 2 lines), not
+69 of its 74 lines archived (4 more are ticked on the roadmap but not archived: such a line counts in the
+total and not as archived, as `/devkit status` counts it), while `panels`, `coordinator` and the others hold the open lines: the band
+reads the in-progress lines of every board and `69 de 86 arquivadas` (74 + 1 + 3 + 2 + 4 + 2 lines), not
 `0 em andamento`.
 
 ### D-14 Texts with no source
@@ -417,7 +418,7 @@ saved to `openspec/changes/coordination-panels/proof/red-<phase>.txt` (the `plug
 `.test.tsx`, `node scripts/test-suite.mjs <file>` for `.test.mjs`). One test per guard, negatives
 included. Node tests (new `plugins/openspec/hooks/roadmap-board.test.mjs`, suite `roadmap-board`, layer
 the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--board', ...])` on
-`roundRepo` repositories of `test-fixtures.mjs`; worlds from `world` and `sessionWorld`):
+`roundRepo` repositories of `test-fixtures.mjs`; worlds from `world` and, in `roadmap-loop-fixtures.mjs`, `sessionWorld`):
 
 - T-1 a line under way, T-2 a held-place and a held-load change in `ready`, T-3 a held-after change in
   `waiting` with its dependency, T-4 a ready line, T-5 a waiting line with `waitsFor` and with a

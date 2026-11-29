@@ -1,4 +1,4 @@
-<!-- devkit-stage readiness result=failed attempt=1 commit=e8caf4fadeb43f6d42b0bcb914bd96aa00307da9 -->
+<!-- devkit-stage readiness result=failed attempt=2 commit=86c3bdd2ad2c599ea12fcd386fc78c525332ecef -->
 # Readiness review: coordination-panels
 
 ## 1. Decision
@@ -6,105 +6,88 @@
 - Confidence: high
 - Ready to implement: no
 
-Four narrow Mandatory findings (section 9). All four can be fixed in the plan files without changing the scope. The caller's message suggested no verdict, and none was taken from it. The facts it gave (HEAD, the merge of `1ec70d1e`, the widened ADR decision 3) were checked against the tree.
+All four blockers of attempt 1 are fixed. This round found one new Mandatory finding (section 9). It is a wrong figure in D-13's worked example, which the revision added. The fix is a few words in design.md. The caller suggested no verdict. The facts it gave (HEAD `86c3bdd2`, ADR decision 3 widened, `check.py` passing, `plugin test plugins/panel` at 170 pass and 0 fail) were checked against the tree where they could be. The whole plan was reviewed again.
 
-Checks run at `e8caf4fa` on the branch (origin/main `1ec70d1e` merged, `git merge-base --is-ancestor 1ec70d1e HEAD` exits 0):
+Checks run at `86c3bdd2`:
 - `openspec validate coordination-panels --type change --strict --no-interactive`: valid, 0 errors.
-- `python3 scripts/check.py`: all checks passed.
-- `node scripts/test-suite.mjs --own-files --direct` (TMPDIR=/var/tmp/devkit-suite): `selected no test file: 18 own files, none maps to a test`.
-- The bundled binary (`2.1.331`): `plugin test --help` prints `Run a mod's tests`. `plugin test plugins/panel` gives 170 pass, 0 fail, 2 files.
-- `node plugins/openspec/hooks/roadmap-loop.mjs status --lang en` on the merged tree took 12.95 s (default board only).
-- `flow-check.mjs coordination-panels --json` and `change-loop.mjs state --change coordination-panels` print the keys design.md Context names: 17 stages against 15 `stages`, with `role`, `skills`, `attempt`, `file` and `result` present.
+- `git merge-base --is-ancestor origin/main HEAD` exits 0 (local `origin/main` is `1ec70d1e`; no fetch was made).
+- `git diff e8caf4fa HEAD --stat`: only the plan files, `readiness.md` and `docs/adr/coordination-panels.md` changed. No code changed, so every code anchor that attempt 1 verified still holds.
+- `node plugins/openspec/hooks/roadmap-loop.mjs status --lang en`: 12.8 s. It prints `default 73 of 74 done` and the count line `0 open of 4 · 1 in the queue · 69 archived`, and lists 4 lines as "ticked on the roadmap but not archived".
+
+Status of the attempt-1 blockers:
+1. Several boards: fixed. D-13 "Several boards: one rule" (design.md:393-402), D-7 #6/#7, D-8 #15, D-11 #2, the new spec requirement "The figures for the whole project count every roadmap" with three scenarios (spec devkit-panel:70-86), and tasks 2.2, 3.1, 4.1 and 6.1.
+2. Test table: fixed. All 101 `test(` lines of `panel.test.tsx` appear in the table rows design.md:465-480, with no line left out and none extra. The group names match the file (`AC-5 child-sessions-with-icons` :618, `AC-8 buttons-visibly-fill` :1323-1409, `AC-9 band-shows-conducted-change` :1805/:1830/:1881, each with a fate). Task 1.5 removes the band cases, and 3.1 and 5.1 replace them.
+3. Record and proposal: fixed. proposal.md:141-144 says "None" and cites decision 3. docs/adr/coordination-panels.md decision 3 now covers the config read for the change panel header's driver and ship mode.
+4. Parsers: fixed. D-3 (design.md:175-182) states `readPhases`' fence rule, and it matches `fencedLines`/`parseTasks` (`plugins/openspec/hooks/deliver-check.mjs:591-638`) line for line: three or more backticks or tildes; closed by at least as many of the same character; an unclosed opener opens no fence and the scan resumes after it. An empty text gives no phases. D-10 (design.md:351-356) covers empty, non-YAML, an unclosed quote, a mapping, a block scalar and a comment. D-15 and task 2.2 carry each case. Spec scenarios "Tasks inside a fenced block", "An empty tasks file" and "An empty or unreadable config" were added.
 
 ## 2. Scope validation
 Classification: correct
 
-The five screens, the JSON board with one placing function, the undrawn old pane and the removed panel scenarios match requirements.md and the approved mock. The non-goals (proposal.md:39-43) are tight. Nothing in support docs adds scope.
+The scope is unchanged from attempt 1. The new non-goal (design.md:71-74: an unfinished change on no roadmap is on no board) and its Workflow follow-up line (tasks.md:230-231) close the earlier Low finding.
 
 ## 3. Proposal review
-- proposal.md:134-137 still says that ADR [coordination-panels] decision 3 "does not list" the reads of the proposal summary and `openspec/config.yaml`, and calls that reading provisional. After the widening, the ADR lists both (docs/adr/coordination-panels.md:55-62), and design.md:460-466 calls them settled. The proposal contradicts the record and the design, and the review reads the proposal as claims (CLAUDE.md). This is Mandatory 3.
-- Everything else: no findings. Problem, ACs, capabilities (one new, two modified) and impact are explicit.
+No findings. proposal.md:32-36 states the several-roadmaps rule, and :34-35's "1 open line of 74" matches the tree.
 
 ## 4. Design review
-Verified against live code (all anchors read at the merged HEAD; the merge touched no code):
-- `roadmap-loop.mjs`: `boardOf` :597, `boardRows` :613 (blocks :643-655, waiting row :650, unresolved :651), `stateRow` :702 (held to `queue` :707), `classifyLines` :188, `entriesOf` :224, `collectRoadmap` :809 (phaseTotals :891-900), `roadmapRows` :1675, `statusJson` :1638, `statusCmd` :1687. All hold.
-- `HELD_TEXT` (`change-loop.mjs:930`) has exactly `held-place`, `held-load` and `held-after`, as D-2's table assumes. `archivedOnDefault` is `new Set(archivedDates(...).keys())` (`change-loop.mjs:2025`), so D-1's "its keys are the `archived` set it reads today" holds.
-- `listRoadmaps` (`guard.mjs:1697`), `roundLabelOf` (:1667), `parseRoadmap` (:1754) and `runFilePath` (`run-file.mjs:23`) hold. With no `openspec/roadmap.md`, `roadmapsFrom` leaves the default out, which fits the spec's "Only named roadmaps" scenario.
-- Panel: `locateChecker` `project.ts:84`; `MOCK`/`paneColor` `pane.tsx:70-92`; bar `pane.tsx:1211-1213`; `runProcess` with `env`/`timeoutMs` `register.tsx:66`; `$.ui.open({ focus, closeOnEscape })` `register.tsx:488`; `$.ui.panes()`, `e.agentId`, `e.props.hasSurvey` used today. `summaryOf` and `clip` are in `detail.ts`. `isRateLimited`, `checkerError` and `CheckerRun` are in `report.ts`. All hold.
-- Map and suite: `scripts/test-map.json:1442-1447` (`plugins/panel/`, 4 tests) and `:1614-1620` (5 direct tests) hold; `TEST_FILE` `scripts/test-suite.mjs:37` holds. `check_panel_parity` `scripts/check.py:211` holds. `guard.test.mjs:2276` anchors `\)$` and the `ADRs:` line of `openspec/config.yaml:37` ends with the multi-roadmaps entry, so task 5.3's anchor change is needed and planned.
+Verified again at `86c3bdd2`:
+- The `roadmap-loop.mjs` anchors hold: `classifyLines` :188, `entriesOf` :224, `boardOf` :597, `boardRows` :613 (rows :643-655, unfinished :656-657), `stateRow` :702, `collectRoadmap` :809, phaseTotals :891-897, `statusJson` :1638, `roadmapRows` :1675, `statusCmd` :1687, `main` :2056.
+- D-2's table covers every class `classifyLines` produces. Classes `blocked` and `elsewhere` are not table rows, but `entriesOf` (:230-239) turns them into placed and remote entries, so they reach the table's "placed entry" and "remote entry (`far`)" rows, as `boardRows` :646-648 does.
+- `ARCHIVED_CLASSES` is `['archived', 'archived-unticked']` (`roadmap-loop.mjs:218`), as D-1's `archived` count says. `archivedDates` is at `change-loop.mjs:1999` and `archivedOnDefault` at :2023.
+- `SCHEMA_RE` is at `plugins/panel/hooks/project.ts:22`, as D-10 cites, and `locateChecker` is at :84.
+- The `scripts/test-map.json` keys `files["plugins/panel/"]` :1442, `files["plugins/openspec/hooks/roadmap-loop.mjs"]` :1193 and `direct[...]` :1614 exist.
+- `guard.test.mjs:2276-2280` anchors the end of the line with `\)$`, so the change task 5.3 plans is needed.
+- `roundRepo` (`test-fixtures.mjs:368`) and `world` (:870) exist.
 
-Failed against the merged tree:
-- **The first board is no longer where the work is.** Mandatory 1. On the merged tree `openspec/roadmap.md` has 1 open line out of 74 (`jira-entry-live`). The other 12 open lines are in five named roadmaps (`compozy` 1, `coordinator` 3, `panels` 2, `suite` 4, `train` 2). `status` prints `coordination-panels`, `helper-conductor` and `compozy-driver-gaps` under the default board's "Outside the roadmap". Several elements read "the first board" or "the default board" only:
-  - the Now box text's in-progress count (design.md:237, D-7 #7);
-  - the band's roadmap line (design.md:335, D-11 #2);
-  - the change panel's "› Roadmap" count (design.md:279, D-8 #15; spec `devkit-panel`, "The change panel shows the change and its stages", "› Roadmap with the default board's count").
-
-  On this repository's real run (AC-17) the band would read `◐ roadmap · 0 em andamento · … · 69 de 74 arquivadas` while 12 lines are open. The change panel of `coordination-panels` would count a roadmap the change is not on. `actingCount` already spans every board (D-13), so the Now box would count changes its own text says are not in progress. mockup.md:160-163 foresaw this split ("once it merges the default roadmap keeps only done rounds"), but the design never decides it, and design.md:8-10 says the merge touches "no file this design names".
-- Timing: design.md:484 and :544 measure `collectRoadmap` once (12.7 s, now 12.95 s on the merged tree). They do not say what happens if the six-roadmap `status --board` measured in task 1.4 is above the 120 s limit. A "follow-up" leaves AC-17 unprovable. This is a non-blocking finding (section 10).
-- Record: ADR decision 3 (docs/adr/coordination-panels.md:57-60) covers `openspec/config.yaml` only "for its 'This project' lines" (the help panel). Decision 4 then says "No other source". D-8 #6 (design.md:269) also reads the config for the change panel's "driver and ship mode" header, and design.md:462-464 says so. That read has no line in the record. This is part of Mandatory 3.
+Failed against the tree:
+- **D-13's worked example misstates the default board's archived count.** design.md:399-402 says "the default board has nothing in progress and 73 of its 74 lines archived", and that the band reads `73 de 86 arquivadas`. D-1 (design.md:99-100) and `boardRows` (`roadmap-loop.mjs:660`) count `archived` and `archived-unticked` lines only. On the tree, 4 default lines are `ticked` but not archived (`evidence-attempts-by-failure`, `own-files-by-content`, `release-pin-is-a-release-file`, `test-private-tmpdir`). `status` prints `69 archived`. The `73` is `roadmapRows`' "done" (ticked) count, a different figure. So D-13's rule yields `69 de 86` and the default board's own line `69 of 74 changes archived. 5 left.`, not the stated `73`. This is Mandatory 1.
+- D-15 places `sessionWorld` in `test-fixtures.mjs` (design.md:419-420). It is in `roadmap-loop-fixtures.mjs:141`. This is Low (section 10).
 
 ## 5. Specs review
-- The deltas are normative, every requirement has scenarios, the REMOVED/ADDED pair of `change-coordination` keeps the three non-panel scenarios word for word, and the base header "The conduct command is no longer shipped" (`openspec/specs/change-coordination/spec.md:503`) matches. No test pins the removed scenarios' names (git grep: none).
-- `devkit-panel` spec, "The change panel shows the change and its stages" (lines 93-97) and "The band shows one line" (lines 144-147) inherit Mandatory 1: they name the default board, or "the roadmap", with no rule for several boards.
-- Outside Mandatory 1: no findings.
+- No findings that block. The new requirement "The figures for the whole project count every roadmap" has testable scenarios. Its "73 of 74" (spec devkit-panel:77-78) is a hypothetical WHEN, so it stays valid whatever the tree holds.
+- Low: the scenario "An empty or unreadable config" (spec devkit-panel:161-163) says that for an unreadable file "every value reads as its default, and the other values are drawn". D-10 (design.md:352-353) says that with every default no schema is read, so the pane draws its one line and the help panel is never drawn. The "every value" half therefore cannot be observed on the help panel. The model test of D-15 covers it at the `readProject` level (section 10).
 
 ## 6. Tasks review
-- Every AC has a task (tasks.md:22-40). Every phase ends with a gate task that names the commands config.yaml asks for. `release.md` reads (two `minor` packs, a title and a body). No task bumps a version or numbers the record, and decisions.md lists the record unnumbered.
-- **Test table.** Mandatory 2. Design.md:414-420, the table tasks.md:13-15 makes binding ("An existing test changes only where design.md's table … says changed or retired"), misnames the old `panel.test.tsx` groups and leaves one out:
-  - it names "AC-9 `child-sessions`" (the real group is `AC-5 child-sessions-with-icons`; AC-9 is another group);
-  - it names "AC-10 buttons" (no AC-10 test exists; the fill tests are `AC-8 buttons-visibly-fill`, 8 tests, `panel.test.tsx:1323-1409`);
-  - it has no row for `AC-9 band-shows-conducted-change` (3 tests, `panel.test.tsx:1805`, `:1830`, `:1881`). Those tests pin the band's conducted-change line and its toggle to `Fechar painel`. The new spec replaces that toggle ("the pane is open after each press"), a behaviour change of a pinned test.
-
-  The implementer of task 1.5 must name each retired group in the commit message, and the band group has no fate to name.
-- The task numbering 1.7 → 1.9 is deliberate (the gate is `.9`). No findings.
+- Every AC has a task (tasks.md:23-41). The phase gates name `--own-files --direct` and `check.py`. 5.9 is the evidence gate with `--own-files`, and 6.9 is verification only, with no second selective run. This follows config.yaml `Gates`.
+- `release.md` reads (two `minor` packs, a title and a body). No task bumps a version or numbers the record. decisions.md lists the record unnumbered.
+- Task 1.4 now has the stop rule for a `status --board` above 100 s (the earlier optional item).
+- No findings.
 
 ## 7. Omission detection
-- Validation and error handling: D-4 defines a failed run, version above 1, the usage error and the rate limit. Covered.
-- Parsers: Mandatory 4. config.yaml `Parsers` asks the plan to decide what unterminated input does. Three new parsers miss that:
-  - `readPhases` (design.md:153): D-15 (design.md:399-400) covers the real fixture, a file with no `Gate:` and a task before any heading, but not an empty file, a fenced block holding checkbox lines, or an unclosed fence;
-  - `readProject` (design.md:159, :322-328): only "per key present and absent", nothing on an empty or malformed config;
-  - `summaryOf` moves unchanged, so it is out of this finding.
-- Idempotency, permissions, rollback, migration: covered (D-12 one read at a time; read-only spec; Migration Plan).
-- Observability: the footer and error lines. Covered.
-- Not stated: unfinished changes on no roadmap (`git-seam-tests`, `release-merge-live-check`, `roadmap-live-checks` on the merged tree) appear on no board, since D-2 gives them no group. This is a Low finding (section 10).
+- Parsers, validation, error handling, a read past its limit (D-4: each read keeps its last good answer), idempotency, read-only, rollback and migration: covered.
+- No new omissions.
 
 ## 8. Execution risks (top 5 failures)
-1. Cause: band, Now box and "› Roadmap" count only the default board / Impact: the owner reads "0 in progress" during a run of 12 open lines; AC-17's real run records a misleading screen / Prevention: Mandatory 1.
-2. Cause: `status --board` runs `collectRoadmap` six times, each one reading `unfinished`, `archivedDates` and `remoteClaims` again / Impact: a read near or past the 120 s limit shows only the error line / Prevention: a stop rule in task 1.4 (section 10).
-3. Cause: the `boardRows` refactor onto `boardPlaces` changes a padded row or block order / Impact: `/devkit status` text drifts / Prevention: T-9's golden text from the base and the five board test files in task 1.3 (planned).
-4. Cause: `readPhases` counts checkbox lines inside a fenced block differently from how `deliver-check` and `flow-check` count them / Impact: the stage detail's "d of t tasks" disagrees with the delivery checker / Prevention: Mandatory 4.
-5. Cause: the host refuses an element the design assumes (`Link file://`, percentage-width Box, `ui.open` options) / Impact: screens drawn wrong after the screens are built / Prevention: live skeleton of task 1.7 before phase 2 (planned).
+1. Cause: D-13's `73` example is followed instead of D-1's rule, by counting ticked lines as archived / Impact: the panels' archived count drifts from `/devkit status`'s `69 archived`, or the real run of AC-17 is recorded as a mismatch with the design / Prevention: Mandatory 1.
+2. Cause: six `collectRoadmap` runs in one `status --board` (one `status` takes 12.8 s here, so about 77 s for six) beside the 15.9 s listing on a loaded machine / Impact: the 100 s stop rule of task 1.4 trips, or reads time out in use / Prevention: task 1.4's measurement and stop rule, and D-4's last-good answer (planned).
+3. Cause: the `boardRows` refactor onto `boardPlaces` changes a padded row or the block order / Impact: `/devkit status` text drifts / Prevention: T-9's golden constant and the board test files in task 1.3 (planned).
+4. Cause: the host refuses an element the design assumes (`Link file://`, a percentage-width Box, `ui.open` options) / Impact: screens drawn wrong / Prevention: the live skeleton of task 1.7 before phase 2 (planned).
+5. Cause: a base merge before the real run changes the roadmap files (lines archived, or a board added) / Impact: `fixtures/board.ts` and the "six boards" of tasks 1.4 and 6.1 no longer match the tree / Prevention: the fixture is a constant (config.yaml `Live roadmap`), and 6.1 records the tree it ran on. No finding.
 
 ## 9. Mandatory fixes before implementation
-- [ ] High — design.md:237 (D-7 #7), :279 (D-8 #15), :335 (D-11 #2); specs/devkit-panel/spec.md:93-97 and :144-147; design.md:8-10 — On the merged tree the default roadmap holds 1 open line of 74 and the other 12 open lines are in five named roadmaps. The band, the Now box text and "› Roadmap" read only the first or default board, so on the real run they say nothing is in progress. Two implementers would pick different aggregations. — Smallest correction: state one rule in D-7 #7, D-8 #15 and D-11 #2, and the matching spec scenario. Either sum the in-progress, archived and total counts over every board, as `actingCount` already does, or name the board of the shown change's line for "› Roadmap". Add one scenario with two boards where the work is on the named one. Correct design.md:8-10's "no file this design names".
-- [ ] Medium — design.md:414-420 (test table), tasks.md:13-15 and task 1.5 — The table names groups that do not exist ("AC-10 buttons", "AC-9 `child-sessions`"). It has no row for `AC-9 band-shows-conducted-change` (`panel.test.tsx:1805`, `:1830`, `:1881`), which pins the band's `Fechar painel` toggle that the new spec replaces. Task 1.5 cannot name each retired group's invariant. — Smallest correction: rename the rows to the real groups (`AC-5 child-sessions-with-icons`, `AC-8 buttons-visibly-fill`). Add a row for `AC-9 band-shows-conducted-change` with its fate (changed: the band's new line and open-only button, task 3.1 or 5.1).
-- [ ] Medium — proposal.md:134-137; docs/adr/coordination-panels.md:57-60 against design.md:269 and :462-464 — The proposal still calls the summary and config reads provisional and absent from the record, which the widened ADR and the design contradict. The ADR covers the config read for the help panel only, while D-8 #6 also reads it for the change panel header, and decision 4 says "No other source". — Smallest correction: replace proposal.md:134-137 with "None", or cite decision 3. Widen decision 3's config sentence to the change panel header's driver and ship mode (and the opt-in the pane already reads), or drop the header read from D-8 #6.
-- [ ] Medium — design.md:153, :159, :322-328, :399-400 (D-3, D-10, D-15) — config.yaml `Parsers` asks the plan to decide unterminated input. `readPhases` has no rule for an empty file, a fenced block with checkbox lines, or an unclosed fence. `readProject` has none for an empty or malformed config. — Smallest correction: one sentence each in D-3 and D-10 (for example, `readPhases` skips lines inside a fence as `deliver-check` does, or counts them as it does, and an unclosed fence runs to the end; an empty file gives no phases; `readProject` on an empty or unreadable file gives every default). Add the matching model cases to D-15 and task 2.2.
+- [ ] Medium — design.md:399-402 (D-13, "Several boards: one rule") — The worked example says the default board has "73 of its 74 lines archived" and that the band reads `73 de 86 arquivadas`. By D-1's own definition (design.md:99-100; `ARCHIVED_CLASSES`, `roadmap-loop.mjs:218`; `boardRows` :660) the tree gives 69: 4 default lines are ticked but not archived, and `status` prints `69 archived`. An implementer or the pr-verifier who checks the fixture and the real run against D-13 meets a figure the code never produces, and may "fix" the count to include ticked lines, which would split the panels from the text board's archived count. CLAUDE.md has reviews read the plan files as claims about the code. — Smallest correction: state the tree's figures (`69 de 86`; the default board's own line `69 of 74`, `5 left`), and add one clause that a line ticked but not archived counts in `total` and not in `archived`, as `status-count` does. An alternative is to drop the literal figures and keep the rule.
 
 ## 10. Optional improvements (within scope)
-- [ ] Medium, Fix during implementation — design.md:484, :544; task 1.4 — Say what a measured `status --board` above the 120 s limit does. A suggested rule: it stops the phase for a plan revision, like task 1.7's host rule, so AC-17 is never recorded on an error line.
-- [ ] Low — docs/adr/coordination-panels.md title and :57-58 — The record allows reading the stage header, but design.md:465-466 reads none (the attempt comes from `flow-check`). Either keep the record as the wider permission or trim it.
-- [ ] Low — design.md:306 (D-9 #14) — The stage file link for a current stage whose `file` is null other than `implementation` (`open`, `delivery`) is undefined. Say "no link".
-- [ ] Low — design.md:131 (D-2) — State as a non-goal that an unfinished change on no roadmap is on no board.
-- [ ] Low — design.md:7-10, :558; tasks.md:44-47 — "task 1.1 merges it" is already done (`84451766`). The ancestor check of 1.1 makes it a no-op, but the Context sentence is stale.
+- [ ] Low, Fix during implementation — design.md:419-420 (D-15) — `sessionWorld` is exported by `plugins/openspec/hooks/roadmap-loop-fixtures.mjs:141`, not by `test-fixtures.mjs`. Name the right module.
+- [ ] Low, Nice to have — specs/devkit-panel/spec.md:161-163 — Split the scenario. One case is an unclosed quote: that value is its default and the others are drawn. The other is an unreadable file: no schema, so the pane's one line. This matches D-10 (design.md:352-353).
+- [ ] Low — docs/adr/coordination-panels.md decision 3 — It still permits reading the stage header, which design.md:527-529 says no task does (carried from attempt 1, accepted in the design as a wider permission).
 
 ## 11. Explicitly out of scope
-- [ ] Board A extras, times in the state, stage results in the state, remote change state (proposal non-goals; Workflow follow-up).
+- [ ] Board A extras, times in the state, stage results in the state, remote change state, the waiting line's text row, changes on no roadmap (proposal non-goals; Workflow follow-up).
 - [ ] Deleting the old files and `check_panel_parity` (`coordination-cleanup`).
 
 ## 12. Mandatory review questions
 1. Is the problem objectively defined? Yes (proposal "Why"; the five mocks).
-2. Is the result measurable? Yes, by 17 ACs. AC-8 and AC-1's Now box are not measurable on several boards until Mandatory 1 is fixed.
-3. Are error behaviors defined? Yes for runs (D-4). The parsers' edge input is not (Mandatory 4).
-4. Are edge cases covered? Mostly (no roadmap, other machine, no `stages`, 20/21 archived). The work living only on named roadmaps is not covered (Mandatory 1).
-5. Are dependencies clear? Yes (archived dependencies; the `helper-conductor` note).
-6. Are contracts defined? Yes: the JSON board `version` 1 with a fixture contract test (T-20).
-7. Can two developers interpret this differently? Yes, on which board feeds the band, the Now box text and "› Roadmap".
-8. Are any decisions implicit instead of written? The several-board aggregation; the parsers' unterminated input; the fate of the band tests.
-9. Do the tasks fully deliver the intended outcome? Yes once the four fixes land.
-10. What will be discovered too late if implementation starts now? At the real run of task 6.1, a band and Now box that report no work on this repository's split roadmaps.
+2. Is the result measurable? Yes, by 17 ACs. D-13's example figure is wrong (Mandatory 1), but the rule it illustrates is measurable.
+3. Are error behaviors defined? Yes: D-4 (failure, timeout, version, usage error, rate limit), and D-3 and D-10 for the parsers.
+4. Are edge cases covered? Yes: no roadmap, only named roadmaps, the work on named boards, an id on two boards, another machine, no `stages`, 20/21 archived, fences, empty files.
+5. Are dependencies clear? Yes (the archived dependencies; the `helper-conductor` note).
+6. Are contracts defined? Yes: the JSON board `version` 1, with the fixture contract test T-20.
+7. Can two developers interpret this differently? Only on whether a ticked, unarchived line counts as archived, because D-13's example contradicts D-1 (Mandatory 1).
+8. Are any decisions implicit instead of written? No.
+9. Do the tasks fully deliver the intended outcome? Yes.
+10. What will be discovered too late if implementation starts now? At the real run of task 6.1, the band reads `69 de 86` where the design promised `73 de 86`.
 
 ## 13. Final conclusion
-- Can we start? No. Revise the plan files and run readiness again.
-- What must be fixed? The four items of section 9, all in proposal.md, design.md, the `devkit-panel` spec, tasks.md 1.5/2.2 and the ADR's decision 3.
-- Main risk if ignored? On this repository the panels report the default roadmap, which now holds almost no work, so the read-only view the owner asked for misleads during every run.
+- Can we start? No. One narrow fix in design.md, then readiness again.
+- What must be fixed? D-13's worked example (design.md:399-402): use the tree's archived figure, and say how a ticked but unarchived line counts.
+- Main risk if ignored? The panels' archived count is "corrected" to the example, so the panels and `/devkit status` disagree on the same roadmap, or the AC-17 evidence is recorded against a figure the code cannot give.
