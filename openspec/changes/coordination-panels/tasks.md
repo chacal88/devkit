@@ -547,7 +547,7 @@ delivery numbers nothing for it. No new file names
   another machine. First grep the tests that pin that sentence (`git grep -n "status --board" -- '*.test.mjs'`):
   T-21 (`roadmap-board.test.mjs:787-788`) pins its start only, which stays. Done when
   `python3 scripts/check.py` and `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs` pass.
-- [ ] 5.9e Gate on the stacked head after 5.9b, 5.9c and 5.9d: the 5.9 command above, the evidence gate the
+- [x] 5.9e Gate on the stacked head after 5.9b, 5.9c and 5.9d: the 5.9 command above, the evidence gate the
   coordinator runs once the delivery train frees the suite lock. Done when it exits 0; AC-4, AC-12, AC-13,
   AC-18. Then the runs of 6.1 and 6.2 (ticked) are taken again on the final head by the conducting session,
   which refreshes `proof/live-run.md` and `proof/live-run-en.md` and measures the bound of AC-13 again.
@@ -581,7 +581,7 @@ delivery numbers nothing for it. No new file names
   2026-11-29 at 19:35, was refused for a placeholder in `fixtures/phases.ts`, reworded in `fa87f09f`; the run
   the proof file holds, at 19:38 on that head, resolved and touched only release files, and the proof file
   holds no placeholder.
-- [ ] 6.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && claude plugin validate . && openspec validate coordination-panels --type change --strict`
+- [x] 6.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && claude plugin validate . && openspec validate coordination-panels --type change --strict`
   exits 0; AC-17. A verification-only section: no second `--own-files` run.
 
 ## Workflow follow-up
