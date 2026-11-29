@@ -167,7 +167,10 @@ other than git; making the fake a complete git; changing what any test asserts.
 
 The seam is a block of `plugins/openspec/hooks/guard.mjs`, between the two marker lines
 `// ---- git seam (ADR [git-seam-tests]): every git spawn of the pack goes through here; keep each copy equal`
-and `// ---- end of the git seam`. It exports three functions and holds no state of its own:
+and `// ---- end of the git seam`. The check (D-4) reads the first marker line with the citation as
+`ADR [git-seam-tests]` or as `ADR` and four digits, because the delivery train's join renumbers the
+ADR and writes its bare number in every copy of the block. It exports three functions and holds no
+state of its own:
 
 - `spawnGit(args, options)`: what `spawnSync('git', args, options)` returns.
 - `execGit(args, options)`: what `execFileSync('git', args, options)` returns or throws.
@@ -721,6 +724,13 @@ One test per guard:
   copy of the seam, selects `git-seam.test.mjs` in the full `--own-files` tier, and the fake's files
   list `git-fake.test.mjs`; layer: the data of `scripts/test-map.json` (its `files` and `shared`
   keys); suite: `git-seam.test.mjs`.
+- C-12 `git-seam-tests C-12 the block is found, and the copies compare equal, after the train renumbers the ADR citation in them`,
+  added after train 32 failed C-1 on its head (`proof/train-head.txt`), red first. Invariant: the
+  seam scan and the copy equality hold on the train's head, where the join renumbers the ADR
+  reference in the marker line (`ADR [git-seam-tests]` becomes `ADR` and its number in `guard.mjs`,
+  `machine-probe.mjs` and the review-change `git-seam.mjs`), and a marker with another text or a
+  number that is not four digits is no block; layer: the seam check's marker match, as a pure
+  function on the renumbered copies (no join is run); suite: `git-seam.test.mjs`.
 
 `plugins/openspec/hooks/git-fake.test.mjs` (the fake and the switch):
 - F-1 per form family of D-5, the fake and a real repository built by the same fixture calls give the

@@ -108,7 +108,9 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   head, every non-literal call and every exception with its reason, and "no git spawn outside the
   seam". A hit the table lacks goes into it with its reason in this commit. Check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/git-seam.test.mjs` passes, and C-2 to C-11 each
-  fail when their guard is removed (seen before the guard is written).
+  fail when their guard is removed (seen before the guard is written). C-12 (D-11), added after
+  train 32 failed C-1 on its head, holds the marker match on a renumbered ADR citation; it was seen
+  red before the match accepted the number.
 - [x] 1.6 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green;
   AC-2, AC-10 (phase 1 part).
 
