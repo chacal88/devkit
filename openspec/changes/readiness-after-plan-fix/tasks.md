@@ -179,7 +179,7 @@ git, and T-5 pins the disk and git digests equal on the same bytes. Estimate: 3 
   `node scripts/test-suite.mjs --own-files --test-name-pattern="^readiness-after-plan-fix "` prints no
   `refused:` line. Files: `openspec/changes/readiness-after-plan-fix/specs/change-stages/spec.md`,
   `openspec/changes/readiness-after-plan-fix/release.md` (edited only if a check fails).
-- [ ] 1.6 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1,
+- [x] 1.6 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1,
   AC-2, AC-3, AC-4, AC-5, AC-6).
 
 ## 2. The real run
