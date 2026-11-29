@@ -182,7 +182,7 @@ paths outside it are written in backticks.
   `python3 -c` over `openspec/changes/round-29-link-and-criteria-fixes/**/*.md` listing every inline
   link target that leaves the folder, read as `check_links` reads them. Check: the list, printed to
   `proof/no-outside-links.txt`, is empty.
-- [ ] 5.3 Conductor: for the Workflow follow-up (no acceptance criterion), print `git grep -n -E "^- \[[ x]\] (train-renumber-links|archive-rewrite-links|acceptance-ids-from-list-items|status-roadmap-of-open-change) " -- openspec/roadmap.md`
+- [ ] 5.3 Conductor: for the Workflow follow-up (no acceptance criterion), print `git grep -n -E "^- \[[ x]\] (train-renumber-links|archive-rewrite-links|acceptance-ids-from-list-items|status-roadmap-of-open-change) " -- openspec/roadmap.md openspec/roadmaps`
   to `proof/roadmap-lines.txt`. Check: the four lines are listed once each; their tick is the archive's
   (Workflow follow-up), and no evidence row is written for it.
 - [ ] 5.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0 (the
@@ -192,8 +192,9 @@ paths outside it are written in backticks.
 
 - After the merge, on the archive branch, after `openspec archive round-29-link-and-criteria-fixes --yes`
   and the link rewrite, tick the four lines `train-renumber-links`, `archive-rewrite-links`,
-  `acceptance-ids-from-list-items` and `status-roadmap-of-open-change` of `openspec/roadmap.md`,
-  changing no other line; the archive pull request stages `openspec/roadmap.md` (a step of the archive, no acceptance
-  criterion).
+  `acceptance-ids-from-list-items` and `status-roadmap-of-open-change` where the merge of the base
+  left them (split-roadmaps moved the open lines): `openspec/roadmaps/train.md` (`train-renumber-links`, `archive-rewrite-links`), `openspec/roadmaps/suite.md` (`acceptance-ids-from-list-items`) and `openspec/roadmaps/panels.md` (`status-roadmap-of-open-change`),
+  changing no other line; the archive pull request stages those three files (a step of the archive,
+  no acceptance criterion).
 - Flag a roadmap line for the archive of a `/devkit project` slice, whose `openspec archive` call in
   `project-loop.mjs` does not run the link rewrite (proposal, Non-goals).

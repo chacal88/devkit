@@ -11,8 +11,9 @@ the code of the base, break no link of it (design, Risks).
 
 ## Why
 
-Four defects that multi-roadmaps and fast-suite met on their way out are lines of
-`openspec/roadmap.md` (Round 29): `train-renumber-links` (the train numbered an ADR and the change's
+Four defects that multi-roadmaps and fast-suite met on their way out are roadmap lines (Round 29
+of `openspec/roadmap.md` at the plan base; since the merge of the base that brought split-roadmaps,
+lines of `openspec/roadmaps/train.md`, `openspec/roadmaps/suite.md` and `openspec/roadmaps/panels.md`): `train-renumber-links` (the train numbered an ADR and the change's
 own links to it broke, so `scripts/check.py` failed three times on the train's head),
 `archive-rewrite-links` (`openspec archive` moved the folder one level deeper and its relative links
 broke the archive pull request), `acceptance-ids-from-list-items` (`deliver-check` item 4 took a

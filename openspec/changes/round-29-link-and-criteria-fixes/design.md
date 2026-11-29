@@ -334,7 +334,7 @@ that needs a second real run).
 | A join's rewrite fails the train's own-commit rule on a boarded change not passed to the context | LOW × HIGH | `trainCheck` passes every boarded id; `delivery-train-after.test.mjs:491` and the new train test cover it |
 | A give-back path misses an own-folder file, leaving an old number after a renumber | MEDIUM × MEDIUM | Tests for both give-back paths (with and without a merge) and the real run of task 1.7 |
 | `archive-links.mjs` and `check_links` drift apart | LOW × MEDIUM | D-3 reads exactly `check_links`' rules; the real run of task 2.5 runs `scripts/check.py` before and after |
-| The four roadmap ticks are done at the archive, after the evidence | HIGH × LOW | They are no acceptance criterion but a step of the archive (Workflow follow-up); task 5.3 checks before the merge that the four lines exist once each, and the archive PR stages `openspec/roadmap.md` |
+| The four roadmap ticks are done at the archive, after the evidence | HIGH × LOW | They are no acceptance criterion but a step of the archive (Workflow follow-up); task 5.3 checks before the merge that the four lines exist once each, and the archive PR stages the roadmap files that hold them (`openspec/roadmaps/train.md`, `openspec/roadmaps/suite.md`, `openspec/roadmaps/panels.md` since the merge of the base) |
 
 ### Assumptions
 
