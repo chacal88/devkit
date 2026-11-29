@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=5 commit=bbaadbbd0fdaa15da156c69149e6efe7c2cfc5aa -->
+<!-- devkit-stage specs result=passed attempt=6 commit=f3db94c51eeaed4c9752a2cd23b597579dadcecf -->
 # Spec Delta
 
 ## Purpose
@@ -102,6 +102,10 @@ other state "Claude acts". A change open only on another machine SHALL read "ope
 #### Scenario: Who acts
 - **WHEN** one change is `waiting-for-owner`, one `blocked`, one `running` and one `waiting-on-github`
 - **THEN** the first two read "you act", the others "Claude acts", and the roadmap panel's Now box counts two changes waiting for the owner
+
+#### Scenario: A stuck line and a line never read
+- **WHEN** the `default` board has one in-progress change whose state was never read and one stuck line with the reason "a step of the archive failed", and a named board has one in-progress change `waiting-for-owner`
+- **THEN** the Now box counts two changes waiting for the owner, the never-read line counts for nobody and reads no who-acts text, and the box names the stuck line of `default` with the board's reason, since boards come in drawn order and, inside one, in-progress lines before stuck lines
 
 #### Scenario: Another machine
 - **WHEN** the board lists a change open only on the machine `avell`
@@ -208,6 +212,10 @@ command with `--lang` set to the pack's language. It SHALL run neither `conduct-
 #### Scenario: Only the changes in progress are read
 - **WHEN** the boards list `a` in progress on two roadmaps, `s` in progress on the machine `avell`, and `r` ready
 - **THEN** `state --change a` runs once, and no state read runs for `s` or `r`
+
+#### Scenario: The shown change's files wait for its state
+- **WHEN** a change panel is shown for `feat`, whose worktree is not the session's
+- **THEN** `flow-check.mjs feat --json` runs, and `tasks.md` and `proposal.md` are read, only after `state --change feat` answered, in the worktree that answer names; when that read fails or names no worktree, none of them runs and the panel shows one line saying the change could not be read, with no stage rows
 
 #### Scenario: A failed state read
 - **WHEN** the state read of one in-progress change fails or passes its time limit

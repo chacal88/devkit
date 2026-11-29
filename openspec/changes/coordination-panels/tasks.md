@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=5 commit=bbaadbbd0fdaa15da156c69149e6efe7c2cfc5aa -->
+<!-- devkit-stage tasks result=passed attempt=6 commit=f3db94c51eeaed4c9752a2cd23b597579dadcecf -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -31,10 +31,10 @@ record: `release.md` states the release and the delivery writes it at the merge.
 | AC-7 | 4.1, 4.2, 6.1 |
 | AC-8 | 3.1, 3.2, 5.1, 5.2, 6.1 |
 | AC-9 | 1.5, 1.6, 5.1, 5.2, 6.1 |
-| AC-10 | 2.2, 2.3, 3.1, 3.2 |
+| AC-10 | 1.6c, 2.2, 2.3, 3.1, 3.2 |
 | AC-11 | 5.1, 5.2 |
 | AC-12 | 1.5, 1.6, 1.6c, 4.1, 4.2, 6.1 |
-| AC-13 | 1.5, 1.6, 1.6b, 1.6c, 1.7, 6.1, 6.2 (the 15 s bound of D-12) |
+| AC-13 | 1.5, 1.6, 1.6b, 1.6c, 1.6d, 1.7, 6.1, 6.2 (the 15 s bound of D-12) |
 | AC-14 | 5.1, 5.2, 6.1 |
 | AC-15 | 1.5, 1.6, 2.2, 3.1, 3.2 |
 | AC-16 | 2.2, 3.1, 4.1, 5.1, 6.2 |
@@ -123,6 +123,13 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `--offline`, D-4) and the view's `states` to `{ <id>: entry }` (D-5). Done when the binary's
   `plugin test plugins/panel` passes and
   `git grep -n -e "'--offline'" -- plugins/panel/hooks/reads.ts plugins/panel/hooks/register.tsx` prints nothing.
+- [ ] 1.6d Write T-18b's third case in `plugins/openspec/hooks/roadmap-board.test.mjs` (D-15, D-18): with
+  neither `shared` nor `phases`, `collectRoadmap` makes the same calls through the injected `gh` and returns
+  the same facts as before those options (compared with a call that passes neither on the same world, and
+  with the `wheres: 'board'` path giving its `phaseTotals` and where-texts). It is a guard test of
+  today's behaviour, so it passes on the tree; its name says so. No file moves, so `scripts/test-map.json`
+  does not change. Done when
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs` passes with the case in it.
 - [ ] 1.7 Conductor: the first live render on the real host, headless (D-17). In this change's worktree
   start one session of the bundled binary, `-p --input-format stream-json --output-format stream-json --verbose --plugin-dir <this worktree>/plugins/panel --model haiku`,
   send `/devkit-panel`, then `/devkit-panel status` until its footer reads that the read landed, and close
@@ -178,8 +185,11 @@ record: `release.md` states the release and the delivery writes it at the merge.
   for a session on a change's branch and for one that is not, and its before-any-read line, in both
   languages (replacing the `AC-9 band-shows-conducted-change` cases `:1830` and `:1881`); the
   several-boards rule of D-13 on `fixtures/board.ts`: the Now box drawn once above the first board with
-  every board's counts, the band's roadmap line with the sums (not `0`), each board's own count line. Done when the
-  red run is in `proof/red-3.txt`.
+  every board's counts, the band's roadmap line with the sums (not `0`), each board's own count line; the
+  waiting-for-owner count and its first change of D-13, with the spec scenario "A stuck line and a line
+  never read" as one case (two waiting, the never-read line counting for nobody, the box naming the stuck
+  line of `default` with the board's reason), plus an in-progress line before a stuck line on the same
+  board, each with its own reason. Done when the red run is in `proof/red-3.txt`.
 - [ ] 3.2 Implement `plugins/panel/hooks/rows.tsx`, `roadmap-panel.ts` and `band.tsx`, and draw them from
   `register.tsx` in place of the skeleton (D-5, D-7, D-11). Done when the binary's
   `plugin test plugins/panel` passes.
@@ -191,7 +201,12 @@ record: `release.md` states the release and the delivery writes it at the merge.
 - [ ] 4.1 Add to `screens.test.tsx` the change panel's, stage detail's and help panel's cases of D-15
   (every element of D-8, D-9 and D-10, each conditional branch, both languages), and to `panel.test.tsx`:
   the change panel's "› Roadmap" with `archivedSum` of `totalSum` on the six boards; the shown
-  change's two reads with their argv and cwd, `tasks.md` and `proposal.md` read for that change
+  change's reads in D-4's order: its `state --change <id>` first (for the session's change, started with
+  the board; for a pressed change, on the press), then `flow-check.mjs <id> --json` with cwd that answer's
+  `root` and `tasks.md` and `proposal.md` read under it, none started before that answer lands, for a
+  pressed change whose worktree is not the session's too; a state read that fails, times out or gives
+  `root: null` starts none of them and draws the failed-read line with no stage rows (the spec scenario
+  "The shown change's files wait for its state"); `tasks.md` and `proposal.md` read for that change
   only and never on the roadmap panel; the second pane opened only on a press, with `focus` and
   `closeOnEscape`, its close clearing the subject; the stage detail's bar as two Boxes with a percentage
   width; documents as `file://` Links. Done when the red run is in `proof/red-4.txt`.

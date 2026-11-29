@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=5 commit=bbaadbbd0fdaa15da156c69149e6efe7c2cfc5aa -->
+<!-- devkit-stage design result=passed attempt=6 commit=f3db94c51eeaed4c9752a2cd23b597579dadcecf -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -107,6 +107,8 @@ facts' `lines` carry only each line's round title, so a heading with no line exi
 - Keys: a roadmap object holds `name`, `file`, `archived`, `total`, `places`, `rounds` and `groups`, each
   once; `groups` holds the five groups and nothing else. `archived` is always the count and
   `groups.archived` always the id list.
+- `invalid`: the path of each invalid roadmap file, sorted (`listRoadmaps`' `{ file, why }` reduced to
+  `file`; the pane draws only that the file is invalid).
 - `archived` and `total`: lines of the classes `archived` and `archived-unticked`, and all lines, of
   `classifyLines`. `places`: `run.places` when `runFilePath(start, name)` exists (`run-file.mjs:23`),
   else `null` (`readRun` gives one place for a missing file, so existence is checked first).
@@ -216,9 +218,21 @@ run is `$.process.run(argv, { cwd: root, env: { DEVKIT_HOST: 'app' }, timeoutMs 
 
 The pane does not run the listing (`state` with no `--change`, 15.8 s and about 150 CPU-seconds here): it
 reads every worktree of the clone, and the panels draw a state only for the in-progress lines and the shown
-change. The board runs first (its `groups.inProgress` names the ids), then the per-change state reads and,
-when a change is shown, its `flow-check`, all at once under one cap of 4 processes; the shown change's id,
-when it is also in progress, is read once. A line open on another machine (`machine` not null) has no
+change. The order of one refresh, every process under one cap of 4 at once:
+
+1. When a change panel is shown, or the session is on a change's branch (D-6), that change's own
+   `state --change <id>` is the first read, started with the board and needing nothing from it (the
+   session's change is known from its branch, the pressed one from its line).
+2. The board. When it lands, `state --change <id>` for each id of the boards' `groups.inProgress` whose
+   `machine` is null, the shown change's id left out when it is among them (it is read once, by step 1).
+3. When the shown change's state read lands, its `flow-check.mjs <id> --json` runs with cwd that answer's
+   `root`, and its `tasks.md` and `proposal.md` are read under `<root>/openspec/changes/<id>/`. These
+   start only then, because only that answer gives the root (the change's worktree, which differs from
+   the session's root for a pressed change and for a change open in another worktree). A state read that
+   fails, times out or gives `root: null` starts none of them: the change panel draws its failed-read line
+   (D-8's row "The change's state not read", both languages: one line for a failed read, one for no
+   root) and no stage rows, and a stage detail opened on it shows the same line.
+ A line open on another machine (`machine` not null) has no
 state on this clone and gets no read. The state reads are online (no `--offline`): offline, GitHub reads as
 not answering for the whole read, so a change in delivery whose block only GitHub tells (its merge setup,
 `change-loop.mjs:1482-1483`; the `change-state` spec, "The state is read without GitHub on request")
@@ -226,8 +240,9 @@ reads as a wait on GitHub, which would show "Claude acts" where the owner acts; 
 right, at a few GitHub calls per in-progress change per refresh (three changes on this repository today),
 and a rate-limit line pauses the reads as below. The change panel, its roadmap line and the band read
 the same answer for one id. A refresh on the six roadmaps is then about the board's 6.4 s plus one round of
-state reads of about 4 s (D-12's bound). The files read: `<root of id>/openspec/changes/<id>/tasks.md` and
-`proposal.md` (the change shown only) and `<session root>/openspec/config.yaml`.
+state reads of about 4 s (D-12's bound). The files read: `<root>/openspec/changes/<id>/tasks.md` and
+`proposal.md` of the shown change only, `<root>` from its state answer (step 3), and
+`<session root>/openspec/config.yaml`.
 
 A run that fails (exit not 0, unparsable JSON) is one error line, `checkerError`'s. A run past its time
 limit is the line "the read of <the roadmap / the state of <id> / the change> passed its <n> s limit"; in
@@ -277,7 +292,7 @@ opened only on a press with `focus` and `closeOnEscape`; its `ui.close` clears `
 | 4 | Count line | `archived`, `total` (board) | `<a> de <t> changes arquivadas. Faltam <t-a>.` | `<a> of <t> changes archived. <t-a> left.` |
 | 5 | Places line | `places` (board), `null` when no run file | `até <p> changes ao mesmo tempo, nesta execução` / `sem execução em andamento` | `up to <p> changes at a time, in this run` / `no run under way` |
 | 6 | Now box: caption, pill, headline (drawn once, above the first board) | `actingCount` over every board (D-13), `whoActs(state)` (state) | `Agora`; `Claude age` / `você age`; `Nada espera a sua aprovação` / `<id> espera você` / `<n> changes esperam você` | `Now`; `Claude acts` / `you act`; `Nothing waits for your approval` / `<id> waits for you` / `<n> changes wait for you` |
-| 7 | Now box text | `inProgressSum` over every board (D-13); the first acting change's `reason.text` (state) | `As <k> changes em andamento seguem sozinhas. Quando uma precisar de você, ela aparece aqui.` / the reason | `The <k> changes in progress go on by themselves. When one needs you, it shows here.` / the reason |
+| 7 | Now box text | `inProgressSum` over every board (D-13); the first waiting change by D-13's order, with its reason: the state's `reason.text` for an in-progress change, the board's `groups.stuck[].reason` for a stuck line | `As <k> changes em andamento seguem sozinhas. Quando uma precisar de você, ela aparece aqui.` / the reason | `The <k> changes in progress go on by themselves. When one needs you, it shows here.` / the reason |
 | 8 | Now box foot | none | `Responda na conversa. O painel só mostra.` | `Answer in the conversation. The panel only shows.` |
 | 9 | Train strip | `rounds` (board); glyph ✓ all delivered, ◐ some, ○ none, – no line | `Rodadas`, `<c> de <r> completas`; wagon `<glyph> <label> <d>/<t>` | `Rounds`, `<c> of <r> complete`; the same wagon |
 | 10 | In progress heading | `groups.inProgress.length`, `places` | `Em andamento`, `<n> de <p>` or `<n>` | `In progress`, `<n> of <p>` or `<n>` |
@@ -316,6 +331,7 @@ language; the dots are one Text per run of equal marks, coloured as the mock (`M
 | 10 | Stages heading | `stageCount(stages, stage)` (state) | `Etapas`, `<k> de <m>` | `Stages`, `<k> of <m>` |
 | 11 | Stage rows | one per state `stages` id; mark from flow-check `state` (✓ `passed`, – `not-applicable`, ● the state's `stage`, ○ every other); title from flow-check `title`, a trailing `(x)` drawn as the fact `x`; facts: `not-applicable` its `reason`, `tasks` `<P> fases, <t> tarefas`, a passed stage with `attempt` > 1 `na <n>ª tentativa`, `failed`/`stale` its state word, the current implementation stage `fase <p> de <P> · <d> de <t> tarefas ›` (press: stage detail) | as said | `<P> phases, <t> tasks`; `on attempt <n>`; `phase <p> of <P> · <d> of <t> tasks ›` |
 | n/a | No stage list | state has no `stages` | `As etapas desta change não podem ser lidas: o branch do worktree não é o id dela.` | `This change's stages cannot be read: its worktree's branch is not its id.` |
+| n/a | The change's state not read | its `state --change` failed, timed out or gave `root: null` (D-4 step 3); no stage rows, no flow-check | `Não foi possível ler a change <id>: <line>` / `A change <id> não tem worktree neste clone.` | `Could not read the change <id>: <line>` / `The change <id> has no worktree on this clone.` |
 | 12 | Subagents heading | 1 when the current stage's role is not `owner` and the state is `running` | `Subagentes`, `<n> rodando` | `Subagents`, `<n> running` |
 | 13 | Agent entries | one per role (flow-check `role`, `owner` left out), newest stage first, labelled by its newest stage's inline title: current `rodando ›` (press: stage detail), passed `entregou` (`aprovou na <n>ª` when `attempt` > 1), all `not-applicable` `não se aplica`; beyond the three newest: `› <n> que já entregou` (press unfolds) | as said | `running ›`, `delivered`, `approved on attempt <n>`, `does not apply`, `› <n> that already delivered` |
 | 14 | Documents | flow-check stages `requirements`, `decisions`, `proposal`, `design`, `tasks` whose `result` is not null; `<Link href="file://<root>/openspec/changes/<id>/<file>">` | `Documentos`: `Requisitos`, `Decisões`, `Proposta`, `Design`, `Tarefas` | `Documents`: `Requirements`, `Decisions`, `Proposal`, `Design`, `Tasks` |
@@ -428,6 +444,13 @@ no state entry: no who-acts text) Claude's. `stageCount(stages, stage)` is the i
 `stages` (the stages done before it); the roadmap line, the change panel heading, the stage detail's
 place and the band all call it. `stageMarks` gives `done` before, `now` at, `todo` after. `actingCount`
 counts unique ids of every board's `groups.inProgress` and `groups.stuck` whose state is the owner's.
+**The waiting-for-owner count and its first change.** `actingCount` is the in-progress ids whose state read
+says `waiting-for-owner` or `blocked`, plus every stuck line, each id once; an in-progress line whose state
+was never read counts for nobody (neither the owner nor Claude). The Now box names the first waiting change
+in this order: the boards in drawn order (`default`, then by name), inside a board its in-progress lines
+before its stuck lines, each in the board's own order; its reason is the state's `reason.text` for an
+in-progress change and the board's `reason` for a stuck line. The band's `<n> esperam você` is the same
+count.
 A stuck line counts as the owner's whatever its state: a change the board files stuck is `blocked`
 (`stateRow`'s block, D-2), and a line another roadmap blocks waits for the owner's edit; a stuck line gets
 no state read (D-4), and reads "you act". An in-progress id counts when its state read says
@@ -471,7 +494,8 @@ behaves as before, so `status`, `status --json`, `run`, `next` and the locks are
 text of `status` and every value of the JSON board stay as they were (T-9's golden text, T-20's fixture,
 the six board test files). Test T-18b pins the call counts through the injected `gh`: a two-roadmap board
 makes the same calls as a one-roadmap board, and three roadmaps ask for the archive listing as often as
-one; no file moves, so `scripts/test-map.json` is unchanged by it. Measured after it: 6.36 s at load 2.6
+one; its third case (task 1.6d) pins the guard on the new options: with neither `shared` nor `phases`,
+`collectRoadmap` makes the calls and returns the facts it did before them; no file moves, so `scripts/test-map.json` is unchanged by it. Measured after it: 6.36 s at load 2.6
 and 6.6 s at load 9, output identical to the fixture.
 
 ### D-15 Tests
@@ -497,12 +521,14 @@ the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--boar
   round heading with no line, from the `rounds` argument (`listRoadmaps`' parsed rounds), listed in file
   order with `total` 0 and `delivered` 0, a duplicate id counted only in its first round, and `label`
   from `roundLabelOf` or the title when it gives `null`; T-12 a remote line's `machine`; T-13 `phases`; T-14
-  `invalid` files; T-15 no roadmap file: `roadmaps` empty, exit 0; T-16 `--board --json` exit 3;
+  `invalid` files (printed as their paths, `listRoadmaps`' `{ file, why }` reduced to `file`, sorted; the
+  `why` is not printed, since the pane draws only that the file is invalid); T-15 no roadmap file: `roadmaps` empty, exit 0; T-16 `--board --json` exit 3;
   T-17 nothing written (`git status`, run files, worktrees); T-18 `version` 1 (and T-10 to T-14 run
   also on a world shaped as the merged tree: a default roadmap of 74 lines, 69 archived, 4 ticked but not
   archived and 1 unticked, and named roadmaps holding the open lines); T-18b the shared reads of D-18 (the injected `gh`'s
-  calls: two roadmaps make the calls one makes, three ask for the archive listing as often as one, and
-  `collectRoadmap` with neither `shared` nor `phases` makes the calls it made before); T-19 `withDates` false
+  calls: two roadmaps make the calls one makes, three ask for the archive listing as often as one, both in
+  the tree with 1.6b; and `collectRoadmap` with neither `shared` nor `phases` makes the calls and returns the
+  facts it did before, the third case, task 1.6d); T-19 `withDates` false
   leaves the facts as before, true adds `archivedOn`; T-20 the fixture contract (D-1): every key path of `fixtures/board.ts` (`version`, `roadmaps[].name`,
   `.file`, `.archived`, `.total`, `.places`, `.rounds[].label`/`.title`/`.delivered`/`.total`,
   `.groups.inProgress[].id`/`.machine`/`.phases`, `.groups.ready[].id`, `.groups.waiting[].id`/`.waitsFor`,
@@ -540,7 +566,11 @@ the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--boar
   past its time limit and one failed state read: each keeps its last good answer drawn under its error
   line, the other reads' answers stay, an in-progress line whose state was never read keeps its line with
   no dots, no count and no who-acts text, and with no earlier answer only the line is drawn; the acting
-  count with a stuck line and with an in-progress line never read).
+  count with a stuck line and with an in-progress line never read, and the Now box's first waiting change
+  by D-13's order: a stuck line on `default` before an in-progress one on a named board, an in-progress
+  line before a stuck line on the same board, each with its own reason; the shown change's reads in D-4's
+  order: its state read first, flow-check and the two file reads only after it lands and in its `root`,
+  none when it fails, times out or gives `root: null`, the failed-read line and no stage rows then).
 
 **Tests that pin the rules this change touches, and what happens to each:**
 
