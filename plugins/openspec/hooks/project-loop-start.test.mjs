@@ -15,6 +15,9 @@ import {
   HERE, PLUGIN_SCHEMAS, REPO_ROOT, IDENT, ENV, flowOf, run, BASE_ROADMAP, header, gitq, put, commitAll, headOf, bothCi, failsWith, hook, prCreate,
   OFFLINE, DESIGN_ON, body, lp, startP, state, loopProject, openIn, settle, archivedSlice,
 } from './project-loop-fixtures.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
 
