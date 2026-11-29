@@ -1,0 +1,594 @@
+start plugins/openspec/hooks/roadmap-named.test.mjs
+=== plugins/openspec/hooks/roadmap-named.test.mjs
+✔ D-1 isRoadmapName accepts alpha (1.205833ms)
+✔ D-1 isRoadmapName accepts a-1 (0.101625ms)
+✔ D-1 isRoadmapName accepts 18c (0.071709ms)
+✔ D-1 isRoadmapName refuses "stop" (0.097417ms)
+✔ D-1 isRoadmapName refuses "round" (0.055333ms)
+✔ D-1 isRoadmapName refuses "default" (0.038584ms)
+✔ D-1 isRoadmapName refuses "12" (0.039459ms)
+✔ D-1 isRoadmapName refuses "Beta" (0.047ms)
+✔ D-1 isRoadmapName refuses "-a" (0.049708ms)
+✔ D-1 isRoadmapName refuses "a_b" (0.054708ms)
+✔ D-1 isRoadmapName refuses "" (0.032917ms)
+✔ D-1 the roadmaps folder is openspec/roadmaps (0.036791ms)
+✔ D-1 roadmapPath of the default roadmap is openspec/roadmap.md (0.045792ms)
+✔ D-1 roadmapPath of a named roadmap is its file under openspec/roadmaps (0.044083ms)
+✔ D-1 isRoadmapFile of openspec/roadmap.md is true (the default file) (0.045875ms)
+✔ D-1 isRoadmapFile of openspec/roadmaps/alpha.md is true (a valid named file) (0.044959ms)
+✔ D-1 isRoadmapFile of openspec/roadmaps/Beta.md is false (an invalid name) (0.042125ms)
+✔ D-1 isRoadmapFile of openspec/roadmaps/x/y.md is false (a file in a sub-folder) (0.026958ms)
+✔ D-1 isRoadmapFile of openspec/roadmaps/a.txt is false (not a markdown file) (0.023584ms)
+✔ D-1 isRoundLabel accepts 2 (0.045041ms)
+✔ D-1 isRoundLabel accepts 18c (0.035958ms)
+✔ D-1 isRoundLabel accepts 2.1-b (0.025625ms)
+✔ D-1 isRoundLabel refuses "2/3" (0.034917ms)
+✔ D-1 isRoundLabel refuses "é" (0.032083ms)
+✔ D-1 isRoundLabel refuses "-a" (0.026667ms)
+✔ D-1 isRoundLabel refuses "" (0.029375ms)
+✔ D-1 roundLabelOf "Round 18c: x" is 18c (0.078959ms)
+✔ D-1 roundLabelOf "round 2: x" is 2 (0.044125ms)
+✔ D-1 roundLabelOf "Round 2.1-b: x" is 2.1-b (0.028625ms)
+✔ D-1 roundLabelOf "Round 2" is null (0.025583ms)
+✔ D-1 roundLabelOf "Round 2/3: x" is null (0.035583ms)
+✔ D-1 roundLabelOf "Round é: x" is null (0.033667ms)
+✔ D-1 roundLabelOf "Notes" is null (0.026208ms)
+✔ D-1 afterIdOf and afterRoadmapOf read x (0.04725ms)
+✔ D-1 afterIdOf and afterRoadmapOf read default/x (0.028709ms)
+✔ D-1 afterIdOf and afterRoadmapOf read alpha/x (0.028667ms)
+✔ D-2 parseRoadmap keeps a qualified after token as written (0.501916ms)
+✔ D-2 parseRoadmap drops a token whose roadmap name is invalid (guard of today, stays so) (0.063875ms)
+✔ D-2 parseRoadmap keeps an unclosed after list as text with no dependency (guard of today, stays so) (0.075042ms)
+✔ D-2 parseRoadmap of a bare after token is as before (guard of today, stays so) (0.058584ms)
+✔ D-2 the session-start line waits on the bare id of a qualified after token (136.002625ms)
+✔ D-1 listRoadmaps lists the default first, then the named roadmaps by code point (88.666458ms)
+✔ D-1 listRoadmaps names a file with an invalid name and ignores other files and sub-folders (88.267083ms)
+✔ D-1 listRoadmaps names a file it cannot read (85.359083ms)
+✔ D-1 listRoadmaps lists an empty file as a roadmap with no round (94.175333ms)
+✔ D-1 listRoadmaps of a project with no folder lists the default alone (88.318417ms)
+✔ D-1 listRoadmaps of a project with named files and no default file lists the named ones (85.865042ms)
+✔ D-1 listRoadmaps of a project with no roadmap at all lists nothing (83.334042ms)
+✔ D-1 listRoadmapsAt reads the committed roadmaps, not the working tree (119.850667ms)
+✔ D-1 listRoadmapsAt of a revision with neither file gives empty lists (104.34ms)
+✔ D-1 listRoadmapsAt of a revision with the default file and no folder lists the default alone (104.369125ms)
+✔ D-1 readRoadmap(root) is unchanged (guard of today, stays so) and readRoadmap(root, default) is the same read (86.010833ms)
+✔ D-1 readRoadmap(root, name) reads the named roadmap (85.345375ms)
+✔ D-1 readRoadmap of a named roadmap that is absent or has an invalid name is null, not the default (170.738417ms)
+✔ D-1 crossProblems names the other roadmap of a duplicate id on both (0.320958ms)
+✔ D-1 crossProblems names the first other roadmap of a duplicate, the default first (0.102ms)
+✔ D-1 crossProblems names an after token whose roadmap is not listed (0.082958ms)
+✔ D-1 crossProblems names an after token whose roadmap lists no such id (0.067958ms)
+✔ D-1 crossProblems gives no problem to a qualified token that resolves, nor to a bare id found in another roadmap (0.063709ms)
+✔ D-1 crossProblems of a clean set has an empty map per roadmap (0.075875ms)
+✔ D-1 roadmapOfId gives the first roadmap that holds the id, and null for an id no roadmap holds (0.072375ms)
+✔ D-5 roadmapRunOf of a default whole-roadmap line is exactly { command, stopping } (guard of today, stays so) (1.144958ms)
+✔ D-5 roadmapRunOf of a default stop line is exactly { command, stopping } (guard of today, stays so) (0.454542ms)
+✔ D-5 roadmapRunOf reads the roadmap of a named line (0.39025ms)
+✔ D-5 roadmapRunOf reads the roadmap and the round of a named round line (0.569375ms)
+✔ D-5 roadmapRunOf reads the round of a default round line (0.919875ms)
+✔ D-5 roadmapRunOf reads a round label with a dot and a hyphen (0.536625ms)
+✔ D-5 roadmapRunOf reads a named stop line with its roadmap (0.3795ms)
+✔ D-5 roadmapRunOf reads a named round stop line with its roadmap and round (0.376833ms)
+✔ D-5 roadmapRunOf: the newest line naming the default run after an alpha run carries no roadmap (guard of today, stays so) (0.511125ms)
+✔ D-5 roadmapRunOf: the newest line naming alpha after a default run carries alpha (0.47425ms)
+✔ D-5 roadmapRunOf: a newer typed roadmap command drops the roadmap of the older run (guard of today, stays so) (0.419666ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: stop 2" (guard of today, stays so) (0.445458ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: default 2" (guard of today, stays so) (0.389625ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: Beta 2" (guard of today, stays so) (0.482375ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: many" (guard of today, stays so) (0.494708ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: alpha round é 2" (guard of today, stays so) (0.573292ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: alpha round 2/3 2" (guard of today, stays so) (0.330042ms)
+✔ D-3 runFilePath without a roadmap, or of default, is roadmap-run.json (guard of today, passes on the base) (157.852334ms)
+✔ D-3 runFilePath of alpha is roadmap-run-alpha.json in the folder of the default file (122.420916ms)
+✔ D-3 runLockPath swaps .json for .lock, for the default and a named file (108.467708ms)
+✔ D-3 updateRun on the alpha file takes roadmap-run-alpha.lock and creates no default file or lock (guard of today, passes on the base) (116.756041ms)
+✔ D-3 updateRun on the alpha file is not blocked by a held default lock (121.860708ms)
+✔ D-3 updateRun on the default file still waits for the held default lock (guard of today) (106.810708ms)
+✔ D-3 a write of the alpha run leaves the default file byte for byte (guard of today, passes on the base) (126.720291ms)
+✔ D-3 runFiles lists default and the existing valid named files only (156.088375ms)
+✔ D-3 runFiles lists default even when no file exists (97.47575ms)
+✔ D-3 runFileOfChange finds an id recorded in tickets of the alpha run (125.567666ms)
+✔ D-3 runFileOfChange finds an id recorded in startedSessions of the alpha run (124.502333ms)
+✔ D-3 runFileOfChange finds an id recorded in occupied of the alpha run (123.895542ms)
+✔ D-3 runFileOfChange finds an id recorded in queued of the alpha run (123.665583ms)
+✔ D-3 runFileOfChange finds an id recorded in inflight of the alpha run (123.251375ms)
+✔ D-3 runFileOfChange finds an id recorded in declared of the alpha run (122.897375ms)
+✔ D-3 runFileOfChange finds an id recorded in starting of the alpha run (123.172666ms)
+✔ D-3 runFileOfChange finds an id recorded in placed of the alpha run (124.901959ms)
+✔ D-3 runFileOfChange finds an id recorded in waits of the alpha run (123.740667ms)
+✔ D-3 runFileOfChange: the record wins over the roadmap file (124.707292ms)
+✔ D-3 runFileOfChange falls back to the run file of the roadmap that holds the line (160.89175ms)
+✔ D-3 runFileOfChange falls back to the default run file for an id nothing names (124.89375ms)
+✔ D-3 runFileOfChange: two run files naming the id, the default first (151.020916ms)
+✔ D-3 entryDecision claims a ticket minted in the alpha run file (143.502625ms)
+✔ D-3 entryDecision refuses a ticket recorded in no run file (guard of today, passes on the base) (117.530834ms)
+✔ D-3 entryDecision refuses a ticket that is not the one the alpha run minted (125.021042ms)
+✔ D-3 session-next of a change on the alpha run reads the alpha run: held for a place (1792.536375ms)
+✔ D-3 session-next of a change on the alpha run records its place in the alpha file only (1946.831291ms)
+✔ D-3 the stop of a claimed change session held for a place reads the alpha run (1881.325667ms)
+✔ D-3 reply blocked records the declared end in the change's run (235.811042ms)
+✔ D-3 wait writes the change's run (marked and cleared there), never the default (1671.091625ms)
+✔ D-3 session-wait records and clears its wait in the change's run (3541.9765ms)
+✔ D-3 placeFacts takes the places of the change's own run: 2 places in alpha, one held, so take-place (3608.224667ms)
+✔ D-3 placeFacts with 1 place in the alpha run and one held ends waiting for a place (guard of today, passes on the base) (3426.660333ms)
+✔ D-3 placeChange counts the places of the change's own run (1915.100417ms)
+✔ D-3 stateEntries names the changes of two run files, each with its own run's facts (914.914541ms)
+✔ D-3 status-line coordinates is true for a session recorded by the alpha run (145.019916ms)
+✔ D-3 status-line coordinates is false for a session no run file records (guard of today, passes on the base) (153.944666ms)
+✔ D-4 parseRoadmapArgs "many" with no named roadmap (0.223292ms)
+✔ D-4 parseRoadmapArgs "many" with the named roadmap alpha (0.112834ms)
+✔ D-4 parseRoadmapArgs "roadmap roadmap" with no named roadmap (0.041166ms)
+✔ D-4 parseRoadmapArgs "roadmap roadmap" with the named roadmap alpha (0.043375ms)
+✔ D-4 parseRoadmapArgs "2 3" with no named roadmap (0.026833ms)
+✔ D-4 parseRoadmapArgs "2 3" with the named roadmap alpha (0.027958ms)
+✔ D-4 parseRoadmapArgs "stop" with no named roadmap (0.031166ms)
+✔ D-4 parseRoadmapArgs "stop" with the named roadmap alpha (0.026ms)
+✔ D-4 parseRoadmapArgs "Roadmap 3" with no named roadmap (0.056083ms)
+✔ D-4 parseRoadmapArgs "Roadmap 3" with the named roadmap alpha (0.031875ms)
+✔ D-4 parseRoadmapArgs "" with no named roadmap (0.039208ms)
+✔ D-4 parseRoadmapArgs "" with the named roadmap alpha (0.036584ms)
+✔ D-4 parseRoadmapArgs "default 2" with no named roadmap (0.03ms)
+✔ D-4 parseRoadmapArgs "default 2" with the named roadmap alpha (0.029833ms)
+✔ D-4 parseRoadmapArgs "alpha" with no named roadmap (0.024209ms)
+✔ D-4 parseRoadmapArgs "alpha" with the named roadmap alpha (0.023416ms)
+✔ D-4 parseRoadmapArgs "alpha 2" with no named roadmap (0.021375ms)
+✔ D-4 parseRoadmapArgs "alpha 2" with the named roadmap alpha (0.036208ms)
+✔ D-4 parseRoadmapArgs "alpha round 2 3" with no named roadmap (0.026209ms)
+✔ D-4 parseRoadmapArgs "alpha round 2 3" with the named roadmap alpha (0.025584ms)
+✔ D-4 parseRoadmapArgs "alpha round 2 x" with no named roadmap (0.022208ms)
+✔ D-4 parseRoadmapArgs "alpha round 2 x" with the named roadmap alpha (0.04825ms)
+✔ D-4 parseRoadmapArgs "round 18C" with no named roadmap (0.02875ms)
+✔ D-4 parseRoadmapArgs "round 18C" with the named roadmap alpha (0.025667ms)
+✔ D-4 parseRoadmapArgs "default round 2 2" with no named roadmap (0.026708ms)
+✔ D-4 parseRoadmapArgs "default round 2 2" with the named roadmap alpha (0.021916ms)
+✔ D-4 parseRoadmapArgs "alpha round" with no named roadmap (0.022792ms)
+✔ D-4 parseRoadmapArgs "alpha round" with the named roadmap alpha (0.026333ms)
+✔ D-4 parseRoadmapArgs "round" with no named roadmap (0.02075ms)
+✔ D-4 parseRoadmapArgs "round" with the named roadmap alpha (0.020375ms)
+✔ D-4 parseRoadmapArgs "alpha round 2/3" with no named roadmap (0.020916ms)
+✔ D-4 parseRoadmapArgs "alpha round 2/3" with the named roadmap alpha (0.022834ms)
+✔ D-4 parseRoadmapArgs "round 2/3" with no named roadmap (0.0225ms)
+✔ D-4 parseRoadmapArgs "round 2/3" with the named roadmap alpha (0.023292ms)
+✔ D-4 parseRoadmapArgs "alpha stop" with no named roadmap (0.021916ms)
+✔ D-4 parseRoadmapArgs "alpha stop" with the named roadmap alpha (0.022916ms)
+✔ D-4 parseRoadmapArgs "Alpha" with no named roadmap (0.021292ms)
+✔ D-4 parseRoadmapArgs "Alpha" with the named roadmap alpha (0.022625ms)
+✔ D-4 parseRoadmapArgs "nosuch" with no named roadmap (0.021417ms)
+✔ D-4 parseRoadmapArgs "nosuch" with the named roadmap alpha (0.022875ms)
+✔ D-4 run of an unknown roadmap lists default and alpha and writes no file (109.989292ms)
+✔ D-4 run of an unknown roadmap lists alpha alone when there is no default file (86.73875ms)
+✔ D-4 run of an unknown round lists the labels of alpha and not the round with no label (105.365375ms)
+✔ D-4 run of a malformed round label is the invalid word and writes no file (105.635375ms)
+✔ D-4 run of a round of a roadmap with no round label gives roadmap-round-none (111.626333ms)
+✔ D-4 run of an unknown round of the default roadmap names default (132.497042ms)
+✔ D-4 run of a default run with no default file answers roadmap-none even when alpha exists (135.933833ms)
+✔ D-4 run of `roadmap many` in a project with no named roadmap is the invalid word (guard of today, passes on the base) (98.420167ms)
+✔ AC-14 a default run prints, returns and writes what it did before this change (guard of today, passes on the base) (373.723208ms)
+✔ AC-1 run of alpha starts only the line of alpha and writes roadmap-run-alpha.json only (389.106875ms)
+✔ AC-1 run with no name starts only the line of the default roadmap (guard of today, passes on the base) (405.229708ms)
+✔ AC-1 run of the word default starts only the line of the default roadmap (351.730834ms)
+✔ AC-3 run of alpha round 2 3 starts three of the four ready lines of round 2 (333.691041ms)
+✔ AC-3 run of alpha 2 starts two lines of the whole roadmap, in file order (341.289417ms)
+✔ AC-4 alpha stop with both runs under way leaves roadmap-run.json byte for byte (871.693791ms)
+✔ D-5 the run line of alpha 1 names alpha (327.58275ms)
+✔ D-5 the run line of alpha round 2 3 names the roadmap and the round (321.114042ms)
+✔ D-5 the run line of a round of the default roadmap names the round only (323.235583ms)
+✔ D-5 the run line of alpha stop names alpha (312.913125ms)
+✔ D-5 the run line of default 2 is the default line (311.935375ms)
+✔ D-5 the run line of a plain default run is today's (guard of today, passes on the base) (375.737791ms)
+✔ D-6 next with --roadmap alpha acts on the alpha run and prints its run line (581.637292ms)
+✔ D-6 next with --roadmap alpha --round 2 prints the round in the run line (544.477167ms)
+✔ D-6 next without flags acts on the default run (guard of today, passes on the base) (547.816375ms)
+✔ D-6 check with --roadmap alpha acts on the alpha run (532.801833ms)
+✔ D-6 hold with --roadmap alpha watches the alpha run and leaves the default file alone (357.2035ms)
+✔ D-6 next with an unknown roadmap is a usage error and writes no file (105.286041ms)
+✔ D-6 next with an unknown round is a usage error and writes no file (105.408959ms)
+✔ D-6 next with a malformed round is a usage error and writes no file (116.190084ms)
+✔ D-6 check with an unknown roadmap is a usage error and writes no file (109.413ms)
+✔ D-6 check with an unknown round is a usage error and writes no file (107.20775ms)
+✔ D-6 hold with an unknown roadmap is a usage error and writes no file (118.451542ms)
+✔ D-6 next without --roadmap is not refused when the project has no named roadmap, whatever the session recorded (544.925ms)
+✔ D-6 next without --roadmap in a session recorded on alpha is refused naming the flag and writes no file (347.198875ms)
+✔ D-6 next with --roadmap alpha in a session recorded on alpha is not refused (518.653875ms)
+✔ D-6 next without --roadmap in a session recorded on the default run acts on the default run (guard of today, passes on the base) (587.239333ms)
+✔ D-6 next without --roadmap in a session with no run line acts on the default run (guard of today, passes on the base) (515.937334ms)
+✔ D-6 check without --roadmap in a session recorded on alpha is refused naming the flag and writes no file (358.964667ms)
+✔ D-6 check with --roadmap alpha in a session recorded on alpha is not refused (615.065708ms)
+✔ D-6 check without --roadmap in a session recorded on the default run acts on the default run (guard of today, passes on the base) (554.211458ms)
+✔ D-6 check without --roadmap in a session with no run line acts on the default run (guard of today, passes on the base) (620.730583ms)
+✔ D-6 hold without --roadmap in a session recorded on alpha is refused naming the flag and writes no file (349.634959ms)
+✔ D-6 hold with --roadmap alpha in a session recorded on alpha is not refused (368.151625ms)
+✔ D-6 hold without --roadmap in a session recorded on the default run acts on the default run (guard of today, passes on the base) (361.988292ms)
+✔ D-6 hold without --roadmap in a session with no run line acts on the default run (guard of today, passes on the base) (341.479875ms)
+✔ D-6 checkPrompt of a default run is today's prompt (guard of today, passes on the base) (0.107959ms)
+✔ D-6 checkPrompt with the default roadmap named adds no flag (0.059458ms)
+✔ D-6 checkPrompt of alpha adds --roadmap alpha only (0.041125ms)
+✔ D-6 checkPrompt of a round of alpha adds both flags (0.039667ms)
+✔ D-6 checkPrompt of a round of the default roadmap adds --round only (0.04325ms)
+✔ D-6 the scheduled check of an alpha run carries --roadmap alpha (314.334375ms)
+✔ D-6 the scheduled check of a default run has today's prompt (guard of today, passes on the base) (384.546ms)
+✔ D-7 a round run never starts a line of another round (337.047625ms)
+✔ D-7 a round run does not count a change open in another round (366.735875ms)
+✔ D-7 a line with a dependency outside the round waits, the dependency is not started, and the line starts once it is archived (632.270125ms)
+✔ D-7 a round run ends done when its lines are archived while another round has unticked lines (361.004458ms)
+✔ D-7 the whole roadmap is not done while another round has unticked lines (guard of today, passes on the base) (362.755208ms)
+✔ D-7 a round of the default roadmap starts only that round's lines (320.547667ms)
+✔ D-7 a round title with no label belongs to the whole roadmap run and to no round run (649.124583ms)
+✔ D-2 classifyLines: a qualified after waits on its bare id and keeps the token as written (0.140541ms)
+✔ D-2 classifyLines: a qualified after on an archived id is ready (0.048541ms)
+✔ D-2 classifyLines: a bare after has no waitsToken (guard of today, passes on the base) (0.0425ms)
+✔ D-8 classifyLines: a line with a problem is unresolved with its problem (0.058916ms)
+✔ D-8 classifyLines: an unresolved line with an unmet dependency is unresolved, not waiting (0.035916ms)
+✔ D-8 classifyLines: an open line keeps its class over unresolved (0.034959ms)
+✔ D-8 classifyLines: an archived line keeps its class over unresolved (0.021208ms)
+✔ D-8 classifyLines: a line the previous script has keeps its class over unresolved (0.022791ms)
+✔ D-8 classifyLines: a line open on another machine keeps its class over unresolved (0.043042ms)
+✔ D-8 classifyLines: a declared line keeps its class over unresolved (0.02575ms)
+✔ D-8 classifyLines: a ticked line keeps its class over unresolved (0.038667ms)
+✔ D-8 classifyLines: a line the problems do not name stays ready (0.031542ms)
+✔ AC-8 a line after default/x waits while x is not archived and starts once it is (649.222667ms)
+✔ AC-8 a line after beta/x with no beta is blocked saying so and never started (352.282667ms)
+✔ AC-8 a line after beta/x with beta not listing x is blocked saying so and never started (321.005208ms)
+✔ AC-8 a line after beta/x with beta listing x is not blocked by the roadmaps (it waits) (346.242042ms)
+✔ AC-9 an id on two roadmaps is blocked on both runs, naming the other, and neither starts it (608.807917ms)
+✔ AC-9 the blocked line is said once: the next call prints no second event (556.431792ms)
+✔ AC-9 a change of the duplicated id that is already open stays open and is not announced as blocked (3195.632334ms)
+✔ AC-9 the board lists the blocked line in the blocked block (262.1345ms)
+✔ AC-6 a load above the limit holds both runs (606.935459ms)
+✔ AC-6 the number of one run caps only its own changes (3405.156709ms)
+✔ AC-6 two places on a listed machine filled by one change of each roadmap leave none for the third (guard of today, passes on the base) (2007.049958ms)
+✔ AC-6 one change of one roadmap on a listed machine of two places leaves one free (guard of today, passes on the base) (1731.889584ms)
+✔ AC-6 the claims a run reads include the claims of the other roadmap's changes (2486.527417ms)
+✔ AC-6 otherOpen counts, per machine, the claims of changes another roadmap lists, and not the run's own (2763.559667ms)
+✔ AC-6 otherOpen counts this clone's unfinished changes that another roadmap lists, on this machine (302.29475ms)
+✔ AC-6 otherOpen is absent when no other roadmap has an open change (271.117958ms)
+✔ AC-6 the fewest-open choice counts the open changes of the other roadmaps (otherOpen) (0.323792ms)
+✔ AC-6 without otherOpen the choice is today's: the tie goes to this machine, then to the other (guard of today, passes on the base) (0.062667ms)
+✔ AC-6 otherOpen on this machine moves the first start to the other machine, and the tie goes back to this one (0.053542ms)
+✔ D-2 session-next holds the plan of a change of alpha for a dependency written default/a (1935.068042ms)
+✔ D-2 session-next holds the plan of a change of alpha for a bare dependency (1891.112458ms)
+✔ D-2 session-next does not hold a change of alpha whose dependency is archived (1863.13525ms)
+✖ AC-11 the stop of an alpha session with a stage ready is refused once, naming the change and --roadmap alpha (208.932292ms)
+✖ AC-11 the stop of an alpha session whose file says stopping is let through (200.849041ms)
+✔ AC-11 the stop of an alpha session with no alpha run file is let through (a lock does not guess; passes on the base) (436.839542ms)
+✔ AC-11 the stop of the default session is let through while only alpha has work ready (guard of today, passes on the base) (493.767875ms)
+✔ AC-11 the stop of the default session with default work ready is refused and its reason carries no --roadmap (guard of today, passes on the base) (1887.628959ms)
+✖ AC-11 the stop of an alpha round 2 session is let through while only a line of round 3 could start (201.730417ms)
+✖ AC-11 the stop of an alpha round 3 session with that round ready is refused and names --roadmap alpha --round 3 (192.833417ms)
+✖ AC-11 a hand-off of the alpha session for a change of the default roadmap is refused as not open (1839.337375ms)
+✖ AC-11 a hand-off of the alpha session for an alpha change is recorded in flight in roadmap-run-alpha.json only (382.072084ms)
+✔ AC-11 a hand-off of the default session for an alpha change is refused as not open (guard of today, passes on the base) (438.724375ms)
+✖ AC-11 a hand-off of an alpha round 2 session for a change of round 3 is refused as not open (202.967708ms)
+✖ AC-11 the subagent stop of an alpha session clears the entry in flight in roadmap-run-alpha.json (207.93775ms)
+✔ AC-14 status with no named roadmap file prints exactly today's board (guard of today, passes on the base) (451.624042ms)
+✖ AC-7 status with the default roadmap (12 of 40) and alpha (0 of 3) opens with the header, default, alpha, then the board (259.021875ms)
+✖ AC-7 the board that follows the roadmap rows is the one a project with only that default roadmap prints (334.799375ms)
+✖ AC-7 an invalid file is listed after the named roadmaps, and names its file (261.694792ms)
+✖ AC-7 with no default file status lists alpha and then today's no-roadmap board (194.366792ms)
+✖ AC-7 a roadmap's archived line counts as done (303.86225ms)
+ℹ tests 266
+ℹ suites 0
+ℹ pass 253
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78937.981959
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1141:1
+✖ AC-11 the stop of an alpha session with a stage ready is refused once, naming the change and --roadmap alpha (208.932292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'allow',
+  +   'error',
+  +   null
+  -   'refuse',
+  -   'stage-ready',
+  -   'a1'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red5/plugins/openspec/hooks/roadmap-named.test.mjs:1146:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'allow', 'error', null ],
+    expected: [ 'refuse', 'stage-ready', 'a1' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1150:1
+✖ AC-11 the stop of an alpha session whose file says stopping is let through (200.849041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'error'
+  - 'stopping'
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red5/plugins/openspec/hooks/roadmap-named.test.mjs:1153:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'error',
+    expected: 'stopping',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1175:1
+✖ AC-11 the stop of an alpha round 2 session is let through while only a line of round 3 could start (201.730417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'allow',
+  +   'error'
+  -   'nothing-ready'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red5/plugins/openspec/hooks/roadmap-named.test.mjs:1179:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'allow', 'error' ],
+    expected: [ 'allow', 'nothing-ready' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1181:1
+✖ AC-11 the stop of an alpha round 3 session with that round ready is refused and names --roadmap alpha --round 3 (192.833417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'allow',
+  +   null
+  -   'refuse',
+  -   'a3'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red5/plugins/openspec/hooks/roadmap-named.test.mjs:1185:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'allow', null ],
+    expected: [ 'refuse', 'a3' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1189:1
+✖ AC-11 a hand-off of the alpha session for a change of the default roadmap is refused as not open (1839.337375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'allow',
+  +   'script-role',
+  -   'refuse',
+  -   'not-open',
+      'd1'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red5/plugins/openspec/hooks/roadmap-named.test.mjs:1194:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'allow', 'script-role', 'd1' ],
+    expected: [ 'refuse', 'not-open', 'd1' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1199:1
+✖ AC-11 a hand-off of the alpha session for an alpha change is recorded in flight in roadmap-run-alpha.json only (382.072084ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'refuse',
+  -   'allow',
+      'a1'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red5/plugins/openspec/hooks/roadmap-named.test.mjs:1204:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'refuse', 'a1' ],
+    expected: [ 'allow', 'a1' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1214:1
+✖ AC-11 a hand-off of an alpha round 2 session for a change of round 3 is refused as not open (202.967708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'error'
+  - 'not-open'
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red5/plugins/openspec/hooks/roadmap-named.test.mjs:1217:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'error',
+    expected: 'not-open',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1220:1
+✖ AC-11 the subagent stop of an alpha session clears the entry in flight in roadmap-run-alpha.json (207.93775ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'allow',
+  +   'error',
+  +   null
+  -   'delivered',
+  -   'a1'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red5/plugins/openspec/hooks/roadmap-named.test.mjs:1228:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'allow', 'error', null ],
+    expected: [ 'allow', 'delivered', 'a1' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1248:1
+✖ AC-7 status with the default roadmap (12 of 40) and alpha (0 of 3) opens with the header, default, alpha, then the board (259.021875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'Roadmap: 0 open of 1 · 28 in the queue · 0 archived',
+  +   '',
+  +   'In the queue'
+  -   'Roadmaps in this project',
+  -   '  default   12 of 40 done',
+  -   '  alpha     0 of 3 done'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red5/plugins/openspec/hooks/roadmap-named.test.mjs:1251:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Roadmap: 0 open of 1 · 28 in the queue · 0 archived', '', 'In the queue' ],
+    expected: [ 'Roadmaps in this project', '  default   12 of 40 done', '  alpha     0 of 3 done' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1254:1
+✖ AC-7 the board that follows the roadmap rows is the one a project with only that default roadmap prints (334.799375ms)
+  AssertionError [ERR_ASSERTION]: Roadmap: 0 open of 1 · 1 in the queue · 0 archived
+  
+  In the queue
+    d2   ready to start
+  Outside the roadmap (the roadmap does not touch them)
+    d1   ticked on the roadmap but not archived
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red5/plugins/openspec/hooks/roadmap-named.test.mjs:1257:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1259:1
+✖ AC-7 an invalid file is listed after the named roadmaps, and names its file (261.694792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '',
+  +   'Outside the roadmap (the roadmap does not touch them)',
+  +   '  d1   ticked on the roadmap but not archived'
+  -   '  default   1 of 1 done',
+  -   '  alpha     0 of 3 done',
+  -   '  Beta.md   invalid: the file name is not allowed or the file cannot be read'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red5/plugins/openspec/hooks/roadmap-named.test.mjs:1262:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '', 'Outside the roadmap (the roadmap does not touch them)', '  d1   ticked on the roadmap but not archived' ],
+    expected: [ '  default   1 of 1 done', '  alpha     0 of 3 done', '  Beta.md   invalid: the file name is not allowed or the file cannot be read' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1264:1
+✖ AC-7 with no default file status lists alpha and then today's no-roadmap board (194.366792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'This project has no roadmap and no unfinished change.\n'
+  - 'Roadmaps in this project\n' +
+  -   '  alpha     0 of 3 done\n' +
+  -   '\n' +
+  -   'This project has no roadmap and no unfinished change.\n'
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red5/plugins/openspec/hooks/roadmap-named.test.mjs:1266:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'This project has no roadmap and no unfinished change.\n',
+    expected: 'Roadmaps in this project\n  alpha     0 of 3 done\n\nThis project has no roadmap and no unfinished change.\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1268:1
+✖ AC-7 a roadmap's archived line counts as done (303.86225ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(statusOf(root).includes(row('alpha', say('status-roadmap', { done: 1, total: 3 }))))
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/red5/plugins/openspec/hooks/roadmap-named.test.mjs:1272:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/roadmap-named.test.mjs: FAIL 79.0s
+FAIL 79.0s plugins/openspec/hooks/roadmap-named.test.mjs
+suite: 1 files, 266 tests, 253 pass, 13 fail, 79.0s, concurrency 5

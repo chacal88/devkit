@@ -91,7 +91,7 @@ In `docs/coordination-design.md` this role is the team's `tech-lead` for a new p
 
 ## test-runner
 
-- Does: Runs the whole unit suite and the coverage command the project declares and records the result, only when the project declares `devkit.tests.unit`.
+- Does: Runs the unit command and the coverage command the project declares and records the result, only when the project declares `devkit.tests.unit`.
 - Delivers: `unit-tests.md`, with each command, its exit code and its summary, and the coverage against the target.
 - Never: Changes a file but `unit-tests.md` or masks an exit code.
 - Stages: `unit-tests`.

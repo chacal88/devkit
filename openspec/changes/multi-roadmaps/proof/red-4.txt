@@ -1,0 +1,1578 @@
+start plugins/openspec/hooks/roadmap-named.test.mjs
+=== plugins/openspec/hooks/roadmap-named.test.mjs
+✔ D-1 isRoadmapName accepts alpha (1.141917ms)
+✔ D-1 isRoadmapName accepts a-1 (0.116ms)
+✔ D-1 isRoadmapName accepts 18c (0.066459ms)
+✔ D-1 isRoadmapName refuses "stop" (0.102833ms)
+✔ D-1 isRoadmapName refuses "round" (0.05775ms)
+✔ D-1 isRoadmapName refuses "default" (0.044167ms)
+✔ D-1 isRoadmapName refuses "12" (0.046833ms)
+✔ D-1 isRoadmapName refuses "Beta" (0.045125ms)
+✔ D-1 isRoadmapName refuses "-a" (0.041917ms)
+✔ D-1 isRoadmapName refuses "a_b" (0.054125ms)
+✔ D-1 isRoadmapName refuses "" (0.033208ms)
+✔ D-1 the roadmaps folder is openspec/roadmaps (0.037917ms)
+✔ D-1 roadmapPath of the default roadmap is openspec/roadmap.md (0.044542ms)
+✔ D-1 roadmapPath of a named roadmap is its file under openspec/roadmaps (0.034084ms)
+✔ D-1 isRoadmapFile of openspec/roadmap.md is true (the default file) (0.039458ms)
+✔ D-1 isRoadmapFile of openspec/roadmaps/alpha.md is true (a valid named file) (0.047209ms)
+✔ D-1 isRoadmapFile of openspec/roadmaps/Beta.md is false (an invalid name) (0.044792ms)
+✔ D-1 isRoadmapFile of openspec/roadmaps/x/y.md is false (a file in a sub-folder) (0.032041ms)
+✔ D-1 isRoadmapFile of openspec/roadmaps/a.txt is false (not a markdown file) (0.028541ms)
+✔ D-1 isRoundLabel accepts 2 (0.055833ms)
+✔ D-1 isRoundLabel accepts 18c (0.042125ms)
+✔ D-1 isRoundLabel accepts 2.1-b (0.035333ms)
+✔ D-1 isRoundLabel refuses "2/3" (0.036917ms)
+✔ D-1 isRoundLabel refuses "é" (0.043583ms)
+✔ D-1 isRoundLabel refuses "-a" (0.029291ms)
+✔ D-1 isRoundLabel refuses "" (0.0285ms)
+✔ D-1 roundLabelOf "Round 18c: x" is 18c (0.058875ms)
+✔ D-1 roundLabelOf "round 2: x" is 2 (0.04425ms)
+✔ D-1 roundLabelOf "Round 2.1-b: x" is 2.1-b (0.029917ms)
+✔ D-1 roundLabelOf "Round 2" is null (0.046125ms)
+✔ D-1 roundLabelOf "Round 2/3: x" is null (0.026959ms)
+✔ D-1 roundLabelOf "Round é: x" is null (0.032667ms)
+✔ D-1 roundLabelOf "Notes" is null (0.029792ms)
+✔ D-1 afterIdOf and afterRoadmapOf read x (0.044166ms)
+✔ D-1 afterIdOf and afterRoadmapOf read default/x (0.026792ms)
+✔ D-1 afterIdOf and afterRoadmapOf read alpha/x (0.0255ms)
+✔ D-2 parseRoadmap keeps a qualified after token as written (0.494875ms)
+✔ D-2 parseRoadmap drops a token whose roadmap name is invalid (guard of today, stays so) (0.078417ms)
+✔ D-2 parseRoadmap keeps an unclosed after list as text with no dependency (guard of today, stays so) (0.079583ms)
+✔ D-2 parseRoadmap of a bare after token is as before (guard of today, stays so) (0.06225ms)
+✔ D-2 the session-start line waits on the bare id of a qualified after token (132.375417ms)
+✔ D-1 listRoadmaps lists the default first, then the named roadmaps by code point (93.336167ms)
+✔ D-1 listRoadmaps names a file with an invalid name and ignores other files and sub-folders (94.606292ms)
+✔ D-1 listRoadmaps names a file it cannot read (90.202125ms)
+✔ D-1 listRoadmaps lists an empty file as a roadmap with no round (99.78875ms)
+✔ D-1 listRoadmaps of a project with no folder lists the default alone (103.862166ms)
+✔ D-1 listRoadmaps of a project with named files and no default file lists the named ones (107.0235ms)
+✔ D-1 listRoadmaps of a project with no roadmap at all lists nothing (102.359041ms)
+✔ D-1 listRoadmapsAt reads the committed roadmaps, not the working tree (140.65ms)
+✔ D-1 listRoadmapsAt of a revision with neither file gives empty lists (123.608209ms)
+✔ D-1 listRoadmapsAt of a revision with the default file and no folder lists the default alone (119.803667ms)
+✔ D-1 readRoadmap(root) is unchanged (guard of today, stays so) and readRoadmap(root, default) is the same read (99.250166ms)
+✔ D-1 readRoadmap(root, name) reads the named roadmap (94.972833ms)
+✔ D-1 readRoadmap of a named roadmap that is absent or has an invalid name is null, not the default (187.119208ms)
+✔ D-1 crossProblems names the other roadmap of a duplicate id on both (0.278625ms)
+✔ D-1 crossProblems names the first other roadmap of a duplicate, the default first (0.100917ms)
+✔ D-1 crossProblems names an after token whose roadmap is not listed (0.082542ms)
+✔ D-1 crossProblems names an after token whose roadmap lists no such id (0.063375ms)
+✔ D-1 crossProblems gives no problem to a qualified token that resolves, nor to a bare id found in another roadmap (0.069416ms)
+✔ D-1 crossProblems of a clean set has an empty map per roadmap (0.058125ms)
+✔ D-1 roadmapOfId gives the first roadmap that holds the id, and null for an id no roadmap holds (0.066958ms)
+✔ D-5 roadmapRunOf of a default whole-roadmap line is exactly { command, stopping } (guard of today, stays so) (0.777875ms)
+✔ D-5 roadmapRunOf of a default stop line is exactly { command, stopping } (guard of today, stays so) (0.388125ms)
+✔ D-5 roadmapRunOf reads the roadmap of a named line (0.299292ms)
+✔ D-5 roadmapRunOf reads the roadmap and the round of a named round line (0.309667ms)
+✔ D-5 roadmapRunOf reads the round of a default round line (0.288875ms)
+✔ D-5 roadmapRunOf reads a round label with a dot and a hyphen (0.280625ms)
+✔ D-5 roadmapRunOf reads a named stop line with its roadmap (0.291041ms)
+✔ D-5 roadmapRunOf reads a named round stop line with its roadmap and round (0.343709ms)
+✔ D-5 roadmapRunOf: the newest line naming the default run after an alpha run carries no roadmap (guard of today, stays so) (0.661416ms)
+✔ D-5 roadmapRunOf: the newest line naming alpha after a default run carries alpha (0.302416ms)
+✔ D-5 roadmapRunOf: a newer typed roadmap command drops the roadmap of the older run (guard of today, stays so) (0.259542ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: stop 2" (guard of today, stays so) (0.249625ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: default 2" (guard of today, stays so) (0.289625ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: Beta 2" (guard of today, stays so) (0.25725ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: many" (guard of today, stays so) (0.304709ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: alpha round é 2" (guard of today, stays so) (0.303042ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: alpha round 2/3 2" (guard of today, stays so) (0.259166ms)
+✔ D-3 runFilePath without a roadmap, or of default, is roadmap-run.json (guard of today, passes on the base) (124.001583ms)
+✔ D-3 runFilePath of alpha is roadmap-run-alpha.json in the folder of the default file (124.552958ms)
+✔ D-3 runLockPath swaps .json for .lock, for the default and a named file (113.229666ms)
+✔ D-3 updateRun on the alpha file takes roadmap-run-alpha.lock and creates no default file or lock (guard of today, passes on the base) (125.150042ms)
+✔ D-3 updateRun on the alpha file is not blocked by a held default lock (126.315917ms)
+✔ D-3 updateRun on the default file still waits for the held default lock (guard of today) (116.3455ms)
+✔ D-3 a write of the alpha run leaves the default file byte for byte (guard of today, passes on the base) (140.837042ms)
+✔ D-3 runFiles lists default and the existing valid named files only (171.13125ms)
+✔ D-3 runFiles lists default even when no file exists (103.520958ms)
+✔ D-3 runFileOfChange finds an id recorded in tickets of the alpha run (142.252042ms)
+✔ D-3 runFileOfChange finds an id recorded in startedSessions of the alpha run (169.013292ms)
+✔ D-3 runFileOfChange finds an id recorded in occupied of the alpha run (158.1255ms)
+✔ D-3 runFileOfChange finds an id recorded in queued of the alpha run (152.4445ms)
+✔ D-3 runFileOfChange finds an id recorded in inflight of the alpha run (151.768083ms)
+✔ D-3 runFileOfChange finds an id recorded in declared of the alpha run (161.9825ms)
+✔ D-3 runFileOfChange finds an id recorded in starting of the alpha run (164.4805ms)
+✔ D-3 runFileOfChange finds an id recorded in placed of the alpha run (172.050208ms)
+✔ D-3 runFileOfChange finds an id recorded in waits of the alpha run (148.101375ms)
+✔ D-3 runFileOfChange: the record wins over the roadmap file (140.015166ms)
+✔ D-3 runFileOfChange falls back to the run file of the roadmap that holds the line (180.499709ms)
+✔ D-3 runFileOfChange falls back to the default run file for an id nothing names (125.511834ms)
+✔ D-3 runFileOfChange: two run files naming the id, the default first (144.897917ms)
+✔ D-3 entryDecision claims a ticket minted in the alpha run file (159.663292ms)
+✔ D-3 entryDecision refuses a ticket recorded in no run file (guard of today, passes on the base) (124.675334ms)
+✔ D-3 entryDecision refuses a ticket that is not the one the alpha run minted (127.414417ms)
+✔ D-3 session-next of a change on the alpha run reads the alpha run: held for a place (1972.8195ms)
+✔ D-3 session-next of a change on the alpha run records its place in the alpha file only (1912.036584ms)
+✔ D-3 the stop of a claimed change session held for a place reads the alpha run (1975.610667ms)
+✔ D-3 reply blocked records the declared end in the change's run (273.146625ms)
+✔ D-3 wait writes the change's run (marked and cleared there), never the default (1678.844167ms)
+✔ D-3 session-wait records and clears its wait in the change's run (3572.62425ms)
+✔ D-3 placeFacts takes the places of the change's own run: 2 places in alpha, one held, so take-place (3582.717209ms)
+✔ D-3 placeFacts with 1 place in the alpha run and one held ends waiting for a place (guard of today, passes on the base) (3533.716958ms)
+✔ D-3 placeChange counts the places of the change's own run (1983.601834ms)
+✔ D-3 stateEntries names the changes of two run files, each with its own run's facts (953.617458ms)
+✔ D-3 status-line coordinates is true for a session recorded by the alpha run (140.494542ms)
+✔ D-3 status-line coordinates is false for a session no run file records (guard of today, passes on the base) (140.8385ms)
+✖ D-4 parseRoadmapArgs "many" with no named roadmap (0.13575ms)
+✖ D-4 parseRoadmapArgs "many" with the named roadmap alpha (0.051167ms)
+✖ D-4 parseRoadmapArgs "roadmap roadmap" with no named roadmap (0.03125ms)
+✖ D-4 parseRoadmapArgs "roadmap roadmap" with the named roadmap alpha (0.030959ms)
+✖ D-4 parseRoadmapArgs "2 3" with no named roadmap (0.033459ms)
+✖ D-4 parseRoadmapArgs "2 3" with the named roadmap alpha (0.030084ms)
+✖ D-4 parseRoadmapArgs "stop" with no named roadmap (0.032375ms)
+✖ D-4 parseRoadmapArgs "stop" with the named roadmap alpha (0.028667ms)
+✖ D-4 parseRoadmapArgs "Roadmap 3" with no named roadmap (0.044ms)
+✖ D-4 parseRoadmapArgs "Roadmap 3" with the named roadmap alpha (0.035291ms)
+✖ D-4 parseRoadmapArgs "" with no named roadmap (0.032583ms)
+✖ D-4 parseRoadmapArgs "" with the named roadmap alpha (0.027042ms)
+✖ D-4 parseRoadmapArgs "default 2" with no named roadmap (0.023958ms)
+✖ D-4 parseRoadmapArgs "default 2" with the named roadmap alpha (0.026792ms)
+✖ D-4 parseRoadmapArgs "alpha" with no named roadmap (0.026625ms)
+✖ D-4 parseRoadmapArgs "alpha" with the named roadmap alpha (0.026333ms)
+✖ D-4 parseRoadmapArgs "alpha 2" with no named roadmap (0.026959ms)
+✖ D-4 parseRoadmapArgs "alpha 2" with the named roadmap alpha (0.028833ms)
+✖ D-4 parseRoadmapArgs "alpha round 2 3" with no named roadmap (0.028958ms)
+✖ D-4 parseRoadmapArgs "alpha round 2 3" with the named roadmap alpha (0.026875ms)
+✖ D-4 parseRoadmapArgs "alpha round 2 x" with no named roadmap (0.033125ms)
+✖ D-4 parseRoadmapArgs "alpha round 2 x" with the named roadmap alpha (0.048459ms)
+✖ D-4 parseRoadmapArgs "round 18C" with no named roadmap (0.032333ms)
+✖ D-4 parseRoadmapArgs "round 18C" with the named roadmap alpha (0.032541ms)
+✖ D-4 parseRoadmapArgs "default round 2 2" with no named roadmap (0.028542ms)
+✖ D-4 parseRoadmapArgs "default round 2 2" with the named roadmap alpha (0.028042ms)
+✖ D-4 parseRoadmapArgs "alpha round" with no named roadmap (0.0325ms)
+✖ D-4 parseRoadmapArgs "alpha round" with the named roadmap alpha (0.026666ms)
+✖ D-4 parseRoadmapArgs "round" with no named roadmap (0.025834ms)
+✖ D-4 parseRoadmapArgs "round" with the named roadmap alpha (0.025625ms)
+✖ D-4 parseRoadmapArgs "alpha round 2/3" with no named roadmap (0.025458ms)
+✖ D-4 parseRoadmapArgs "alpha round 2/3" with the named roadmap alpha (0.025125ms)
+✖ D-4 parseRoadmapArgs "round 2/3" with no named roadmap (0.036ms)
+✖ D-4 parseRoadmapArgs "round 2/3" with the named roadmap alpha (0.030583ms)
+✖ D-4 parseRoadmapArgs "alpha stop" with no named roadmap (0.025958ms)
+✖ D-4 parseRoadmapArgs "alpha stop" with the named roadmap alpha (0.02575ms)
+✖ D-4 parseRoadmapArgs "Alpha" with no named roadmap (0.025334ms)
+✖ D-4 parseRoadmapArgs "Alpha" with the named roadmap alpha (0.025667ms)
+✖ D-4 parseRoadmapArgs "nosuch" with no named roadmap (0.02875ms)
+✖ D-4 parseRoadmapArgs "nosuch" with the named roadmap alpha (0.023208ms)
+✖ D-4 run of an unknown roadmap lists default and alpha and writes no file (87.463208ms)
+✖ D-4 run of an unknown roadmap lists alpha alone when there is no default file (85.826333ms)
+✖ D-4 run of an unknown round lists the labels of alpha and not the round with no label (88.836875ms)
+✖ D-4 run of a malformed round label is the invalid word and writes no file (89.761833ms)
+✖ D-4 run of a round of a roadmap with no round label gives roadmap-round-none (91.682084ms)
+✖ D-4 run of an unknown round of the default roadmap names default (94.963916ms)
+✔ D-4 run of a default run with no default file answers roadmap-none even when alpha exists (111.103375ms)
+✔ D-4 run of `roadmap many` in a project with no named roadmap is the invalid word (guard of today, passes on the base) (95.1595ms)
+✔ AC-14 a default run prints, returns and writes what it did before this change (guard of today, passes on the base) (385.444375ms)
+✖ AC-1 run of alpha starts only the line of alpha and writes roadmap-run-alpha.json only (99.290542ms)
+✔ AC-1 run with no name starts only the line of the default roadmap (guard of today, passes on the base) (362.752083ms)
+✖ AC-1 run of the word default starts only the line of the default roadmap (90.397583ms)
+✖ AC-3 run of alpha round 2 3 starts three of the four ready lines of round 2 (87.101083ms)
+✖ AC-3 run of alpha 2 starts two lines of the whole roadmap, in file order (87.892458ms)
+✖ AC-4 alpha stop with both runs under way leaves roadmap-run.json byte for byte (347.044458ms)
+✖ D-5 the run line of alpha 1 names alpha (88.366084ms)
+✖ D-5 the run line of alpha round 2 3 names the roadmap and the round (87.188125ms)
+✖ D-5 the run line of a round of the default roadmap names the round only (90.897333ms)
+✖ D-5 the run line of alpha stop names alpha (88.061834ms)
+✖ D-5 the run line of default 2 is the default line (85.597667ms)
+✔ D-5 the run line of a plain default run is today's (guard of today, passes on the base) (316.215167ms)
+✖ D-6 next with --roadmap alpha acts on the alpha run and prints its run line (100.9705ms)
+✖ D-6 next with --roadmap alpha --round 2 prints the round in the run line (86.752417ms)
+✔ D-6 next without flags acts on the default run (guard of today, passes on the base) (614.483833ms)
+✖ D-6 check with --roadmap alpha acts on the alpha run (105.32675ms)
+✖ D-6 hold with --roadmap alpha watches the alpha run and leaves the default file alone (98.895375ms)
+✔ D-6 next with an unknown roadmap is a usage error and writes no file (112.686583ms)
+✔ D-6 next with an unknown round is a usage error and writes no file (107.367458ms)
+✔ D-6 next with a malformed round is a usage error and writes no file (111.137041ms)
+✔ D-6 check with an unknown roadmap is a usage error and writes no file (118.299958ms)
+✔ D-6 check with an unknown round is a usage error and writes no file (132.524708ms)
+✔ D-6 hold with an unknown roadmap is a usage error and writes no file (121.488625ms)
+✖ D-6 next without --roadmap in a session recorded on alpha is refused naming the flag and writes no file (102.556417ms)
+✖ D-6 next with --roadmap alpha in a session recorded on alpha is not refused (88.976666ms)
+✔ D-6 next without --roadmap in a session recorded on the default run acts on the default run (guard of today, passes on the base) (522.136ms)
+✔ D-6 next without --roadmap in a session with no run line acts on the default run (guard of today, passes on the base) (629.685667ms)
+✖ D-6 check without --roadmap in a session recorded on alpha is refused naming the flag and writes no file (125.335125ms)
+✖ D-6 check with --roadmap alpha in a session recorded on alpha is not refused (97.92675ms)
+✔ D-6 check without --roadmap in a session recorded on the default run acts on the default run (guard of today, passes on the base) (611.0125ms)
+✔ D-6 check without --roadmap in a session with no run line acts on the default run (guard of today, passes on the base) (724.899917ms)
+✖ D-6 hold without --roadmap in a session recorded on alpha is refused naming the flag and writes no file (109.991167ms)
+✖ D-6 hold with --roadmap alpha in a session recorded on alpha is not refused (98.056083ms)
+✔ D-6 hold without --roadmap in a session recorded on the default run acts on the default run (guard of today, passes on the base) (381.106458ms)
+✔ D-6 hold without --roadmap in a session with no run line acts on the default run (guard of today, passes on the base) (368.803167ms)
+✔ D-6 checkPrompt of a default run is today's prompt (guard of today, passes on the base) (0.133042ms)
+✔ D-6 checkPrompt with the default roadmap named adds no flag (0.049083ms)
+✖ D-6 checkPrompt of alpha adds --roadmap alpha only (0.140125ms)
+✖ D-6 checkPrompt of a round of alpha adds both flags (3.469583ms)
+✖ D-6 checkPrompt of a round of the default roadmap adds --round only (0.103708ms)
+✖ D-6 the scheduled check of an alpha run carries --roadmap alpha (97.09025ms)
+✔ D-6 the scheduled check of a default run has today's prompt (guard of today, passes on the base) (397.125875ms)
+✖ D-7 a round run never starts a line of another round (93.296917ms)
+✖ D-7 a round run does not count a change open in another round (141.940959ms)
+✖ D-7 a line with a dependency outside the round waits, the dependency is not started, and the line starts once it is archived (94.035ms)
+✖ D-7 a round run ends done when its lines are archived while another round has unticked lines (130.099417ms)
+✔ D-7 the whole roadmap is not done while another round has unticked lines (guard of today, passes on the base) (444.227375ms)
+✖ D-7 a round of the default roadmap starts only that round's lines (99.48525ms)
+✖ D-7 a round title with no label belongs to the whole roadmap run and to no round run (93.634417ms)
+✖ D-2 classifyLines: a qualified after waits on its bare id and keeps the token as written (0.254833ms)
+✖ D-2 classifyLines: a qualified after on an archived id is ready (0.082542ms)
+✔ D-2 classifyLines: a bare after has no waitsToken (guard of today, passes on the base) (0.046375ms)
+✖ D-8 classifyLines: a line with a problem is unresolved with its problem (0.180042ms)
+✖ D-8 classifyLines: an unresolved line with an unmet dependency is unresolved, not waiting (0.063583ms)
+✔ D-8 classifyLines: an open line keeps its class over unresolved (0.037833ms)
+✔ D-8 classifyLines: an archived line keeps its class over unresolved (0.023667ms)
+✔ D-8 classifyLines: a line the previous script has keeps its class over unresolved (0.024375ms)
+✔ D-8 classifyLines: a line open on another machine keeps its class over unresolved (0.029708ms)
+✔ D-8 classifyLines: a declared line keeps its class over unresolved (0.038875ms)
+✔ D-8 classifyLines: a ticked line keeps its class over unresolved (0.035375ms)
+✔ D-8 classifyLines: a line the problems do not name stays ready (0.031125ms)
+✖ AC-8 a line after default/x waits while x is not archived and starts once it is (92.912042ms)
+✖ AC-8 a line after beta/x with no beta is blocked saying so and never started (90.20975ms)
+✖ AC-8 a line after beta/x with beta not listing x is blocked saying so and never started (94.653ms)
+✖ AC-8 a line after beta/x with beta listing x is not blocked by the roadmaps (it waits) (90.739792ms)
+✖ AC-9 an id on two roadmaps is blocked on both runs, naming the other, and neither starts it (326.791375ms)
+✔ AC-9 the blocked line is said once: the next call prints no second event (615.936459ms)
+✖ AC-9 a change of the duplicated id that is already open stays open and is not announced as blocked (3254.697833ms)
+✖ AC-9 the board lists the blocked line in the blocked block (312.298875ms)
+✖ AC-6 a load above the limit holds both runs (332.347084ms)
+✖ AC-6 the number of one run caps only its own changes (134.987834ms)
+✔ AC-6 two places on a listed machine filled by one change of each roadmap leave none for the third (guard of today, passes on the base) (2007.96475ms)
+✔ AC-6 one change of one roadmap on a listed machine of two places leaves one free (guard of today, passes on the base) (1812.219875ms)
+✖ AC-6 the claims a run reads include the claims of the other roadmap's changes (2496.747417ms)
+✖ AC-6 otherOpen counts, per machine, the claims of changes another roadmap lists, and not the run's own (2556.596625ms)
+✖ AC-6 otherOpen counts this clone's unfinished changes that another roadmap lists, on this machine (305.062125ms)
+✔ AC-6 otherOpen is absent when no other roadmap has an open change (260.552625ms)
+✖ AC-6 the fewest-open choice counts the open changes of the other roadmaps (otherOpen) (0.413ms)
+✔ AC-6 without otherOpen the choice is today's: the tie goes to this machine, then to the other (guard of today, passes on the base) (0.071708ms)
+✖ AC-6 otherOpen on this machine moves the first start to the other machine, and the tie goes back to this one (0.1005ms)
+✖ D-2 session-next holds the plan of a change of alpha for a dependency written default/a (1817.121417ms)
+✖ D-2 session-next holds the plan of a change of alpha for a bare dependency (1897.503334ms)
+✔ D-2 session-next does not hold a change of alpha whose dependency is archived (1896.58975ms)
+ℹ tests 247
+ℹ suites 0
+ℹ pass 151
+ℹ fail 96
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57482.904625
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "many" with no named roadmap (0.13575ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "many" with the named roadmap alpha (0.051167ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "roadmap roadmap" with no named roadmap (0.03125ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "roadmap roadmap" with the named roadmap alpha (0.030959ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "2 3" with no named roadmap (0.033459ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "2 3" with the named roadmap alpha (0.030084ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "stop" with no named roadmap (0.032375ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "stop" with the named roadmap alpha (0.028667ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "Roadmap 3" with no named roadmap (0.044ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "Roadmap 3" with the named roadmap alpha (0.035291ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "" with no named roadmap (0.032583ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "" with the named roadmap alpha (0.027042ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "default 2" with no named roadmap (0.023958ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "default 2" with the named roadmap alpha (0.026792ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "alpha" with no named roadmap (0.026625ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "alpha" with the named roadmap alpha (0.026333ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "alpha 2" with no named roadmap (0.026959ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "alpha 2" with the named roadmap alpha (0.028833ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "alpha round 2 3" with no named roadmap (0.028958ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "alpha round 2 3" with the named roadmap alpha (0.026875ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "alpha round 2 x" with no named roadmap (0.033125ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "alpha round 2 x" with the named roadmap alpha (0.048459ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "round 18C" with no named roadmap (0.032333ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "round 18C" with the named roadmap alpha (0.032541ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "default round 2 2" with no named roadmap (0.028542ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "default round 2 2" with the named roadmap alpha (0.028042ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "alpha round" with no named roadmap (0.0325ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "alpha round" with the named roadmap alpha (0.026666ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "round" with no named roadmap (0.025834ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "round" with the named roadmap alpha (0.025625ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "alpha round 2/3" with no named roadmap (0.025458ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "alpha round 2/3" with the named roadmap alpha (0.025125ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "round 2/3" with no named roadmap (0.036ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "round 2/3" with the named roadmap alpha (0.030583ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "alpha stop" with no named roadmap (0.025958ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "alpha stop" with the named roadmap alpha (0.02575ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "Alpha" with no named roadmap (0.025334ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "Alpha" with the named roadmap alpha (0.025667ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:587:3
+✖ D-4 parseRoadmapArgs "nosuch" with no named roadmap (0.02875ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:587:106)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:588:3
+✖ D-4 parseRoadmapArgs "nosuch" with the named roadmap alpha (0.023208ms)
+  TypeError [Error]: LOOP.parseRoadmapArgs is not a function
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:588:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:596:1
+✖ D-4 run of an unknown roadmap lists default and alpha and writes no file (87.463208ms)
+  Error [LoopUsageError]: unknown reply key roadmap-unknown
+      at render (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/change-loop.mjs:829:37)
+      at say (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:550:30)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:599:47)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:602:1
+✖ D-4 run of an unknown roadmap lists alpha alone when there is no default file (85.826333ms)
+  Error [LoopUsageError]: unknown reply key roadmap-unknown
+      at render (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/change-loop.mjs:829:37)
+      at say (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:550:30)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:604:49)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:606:1
+✖ D-4 run of an unknown round lists the labels of alpha and not the round with no label (88.836875ms)
+  Error [LoopUsageError]: unknown reply key roadmap-round-unknown
+      at render (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/change-loop.mjs:829:37)
+      at say (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:550:30)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:609:29)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:613:1
+✖ D-4 run of a malformed round label is the invalid word and writes no file (89.761833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '/devkit roadmap takes a whole number from 1 up, or stop: "alpha round 2/3" is neither. Nothing was started.\n'
+  - '/devkit roadmap takes a whole number from 1 up, or stop: "round 2/3" is neither. Nothing was started.\n'
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:615:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/devkit roadmap takes a whole number from 1 up, or stop: "alpha round 2/3" is neither. Nothing was started.\n',
+    expected: '/devkit roadmap takes a whole number from 1 up, or stop: "round 2/3" is neither. Nothing was started.\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:618:1
+✖ D-4 run of a round of a roadmap with no round label gives roadmap-round-none (91.682084ms)
+  Error [LoopUsageError]: unknown reply key roadmap-round-none
+      at render (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/change-loop.mjs:829:37)
+      at say (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:550:30)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:620:56)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:623:1
+✖ D-4 run of an unknown round of the default roadmap names default (94.963916ms)
+  Error [LoopUsageError]: unknown reply key roadmap-round-unknown
+      at render (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/change-loop.mjs:829:37)
+      at say (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:550:30)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:625:50)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:658:1
+✖ AC-1 run of alpha starts only the line of alpha and writes roadmap-run-alpha.json only (99.290542ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at startsOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:544:25)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:661:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:669:1
+✖ AC-1 run of the word default starts only the line of the default roadmap (90.397583ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at startsOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:544:25)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:671:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:675:1
+✖ AC-3 run of alpha round 2 3 starts three of the four ready lines of round 2 (87.101083ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at startsOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:544:25)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:677:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:679:1
+✖ AC-3 run of alpha 2 starts two lines of the whole roadmap, in file order (87.892458ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at startsOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:544:25)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:681:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:683:1
+✖ AC-4 alpha stop with both runs under way leaves roadmap-run.json byte for byte (347.044458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '/devkit roadmap takes a whole number from 1 up, or stop: "alpha stop" is neither. Nothing was started.'
+  - 'devkit-roadmap: alpha stop'
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:689:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/devkit roadmap takes a whole number from 1 up, or stop: "alpha stop" is neither. Nothing was started.',
+    expected: 'devkit-roadmap: alpha stop',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:699:1
+✖ D-5 the run line of alpha 1 names alpha (88.366084ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '/devkit roadmap takes a whole number from 1 up, or stop: "alpha" is neither. Nothing was started.'
+  - 'devkit-roadmap: alpha 1'
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:699:62)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/devkit roadmap takes a whole number from 1 up, or stop: "alpha" is neither. Nothing was started.',
+    expected: 'devkit-roadmap: alpha 1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:700:1
+✖ D-5 the run line of alpha round 2 3 names the roadmap and the round (87.188125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '/devkit roadmap takes a whole number from 1 up, or stop: "alpha round 2 3" is neither. Nothing was started.'
+  - 'devkit-roadmap: alpha round 2 3'
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:700:90)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/devkit roadmap takes a whole number from 1 up, or stop: "alpha round 2 3" is neither. Nothing was started.',
+    expected: 'devkit-roadmap: alpha round 2 3',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:701:1
+✖ D-5 the run line of a round of the default roadmap names the round only (90.897333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '/devkit roadmap takes a whole number from 1 up, or stop: "round 18C" is neither. Nothing was started.'
+  - 'devkit-roadmap: round 18c 1'
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:703:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/devkit roadmap takes a whole number from 1 up, or stop: "round 18C" is neither. Nothing was started.',
+    expected: 'devkit-roadmap: round 18c 1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:705:1
+✖ D-5 the run line of alpha stop names alpha (88.061834ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '/devkit roadmap takes a whole number from 1 up, or stop: "alpha stop" is neither. Nothing was started.'
+  - 'devkit-roadmap: alpha stop'
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:705:65)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/devkit roadmap takes a whole number from 1 up, or stop: "alpha stop" is neither. Nothing was started.',
+    expected: 'devkit-roadmap: alpha stop',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:706:1
+✖ D-5 the run line of default 2 is the default line (85.597667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '/devkit roadmap takes a whole number from 1 up, or stop: "default 2" is neither. Nothing was started.'
+  - 'devkit-roadmap: 2'
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:706:72)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/devkit roadmap takes a whole number from 1 up, or stop: "default 2" is neither. Nothing was started.',
+    expected: 'devkit-roadmap: 2',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:722:1
+✖ D-6 next with --roadmap alpha acts on the alpha run and prints its run line (100.9705ms)
+  Error: ENOENT: no such file or directory, open '/private/var/tmp/devkit-suite/devkit-suite-S31iW9/31/devkit-deliver-qEL4ow/.git/devkit/roadmap-run-alpha.json'
+      at readFileSync (node:fs:483:20)
+      at stateAt (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:547:56)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:725:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/private/var/tmp/devkit-suite/devkit-suite-S31iW9/31/devkit-deliver-qEL4ow/.git/devkit/roadmap-run-alpha.json'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:730:1
+✖ D-6 next with --roadmap alpha --round 2 prints the round in the run line (86.752417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + `{"version":1,"error":"unknown option --roadmap; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}`
+  - 'devkit-roadmap: alpha round 2 2'
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:733:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `{"version":1,"error":"unknown option --roadmap; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}`,
+    expected: 'devkit-roadmap: alpha round 2 2',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:740:1
+✖ D-6 check with --roadmap alpha acts on the alpha run (105.32675ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   3,
+  +   `{"version":1,"error":"unknown option --roadmap; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}`
+  -   0,
+  -   'devkit-roadmap: alpha 2'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:744:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 3, `{"version":1,"error":"unknown option --roadmap; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}` ],
+    expected: [ 0, 'devkit-roadmap: alpha 2' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:747:1
+✖ D-6 hold with --roadmap alpha watches the alpha run and leaves the default file alone (98.895375ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --roadmap; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  
+  
+  3 !== 0
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:751:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:793:3
+✖ D-6 next without --roadmap in a session recorded on alpha is refused naming the flag and writes no file (102.556417ms)
+  Error: ENOENT: no such file or directory, open '/private/var/tmp/devkit-suite/devkit-suite-S31iW9/31/devkit-deliver-oZsgDA/.git/devkit/roadmap-run-alpha.json'
+      at Object.openSync (node:fs:621:18)
+      at readFileSync (node:fs:487:35)
+      at shaOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:548:53)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:796:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/private/var/tmp/devkit-suite/devkit-suite-S31iW9/31/devkit-deliver-oZsgDA/.git/devkit/roadmap-run-alpha.json'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:802:3
+✖ D-6 next with --roadmap alpha in a session recorded on alpha is not refused (88.976666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  3 !== 0
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:805:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:793:3
+✖ D-6 check without --roadmap in a session recorded on alpha is refused naming the flag and writes no file (125.335125ms)
+  Error: ENOENT: no such file or directory, open '/private/var/tmp/devkit-suite/devkit-suite-S31iW9/31/devkit-deliver-Cuko20/.git/devkit/roadmap-run-alpha.json'
+      at Object.openSync (node:fs:621:18)
+      at readFileSync (node:fs:487:35)
+      at shaOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:548:53)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:796:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/private/var/tmp/devkit-suite/devkit-suite-S31iW9/31/devkit-deliver-Cuko20/.git/devkit/roadmap-run-alpha.json'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:802:3
+✖ D-6 check with --roadmap alpha in a session recorded on alpha is not refused (97.92675ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  3 !== 0
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:805:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:793:3
+✖ D-6 hold without --roadmap in a session recorded on alpha is refused naming the flag and writes no file (109.991167ms)
+  Error: ENOENT: no such file or directory, open '/private/var/tmp/devkit-suite/devkit-suite-S31iW9/31/devkit-deliver-ejTjyV/.git/devkit/roadmap-run-alpha.json'
+      at Object.openSync (node:fs:621:18)
+      at readFileSync (node:fs:487:35)
+      at shaOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:548:53)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:796:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/private/var/tmp/devkit-suite/devkit-suite-S31iW9/31/devkit-deliver-ejTjyV/.git/devkit/roadmap-run-alpha.json'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:802:3
+✖ D-6 hold with --roadmap alpha in a session recorded on alpha is not refused (98.056083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  3 !== 0
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:805:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:827:1
+✖ D-6 checkPrompt of alpha adds --roadmap alpha only (0.140125ms)
+  AssertionError [ERR_ASSERTION]: devkit-roadmap-check: the periodic check of this roadmap run, started by its schedule and not typed by the owner. Run `node /private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-loop.mjs check --lang en --load-limit 80` and carry out its actions as the devkit skill's "The periodic check" says; approve no plan, answer no retro, hand no stage and start no session.
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:829:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:832:1
+✖ D-6 checkPrompt of a round of alpha adds both flags (3.469583ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(LOOP.checkPrompt('en', 80, '', { roadmap: 'alpha', round: '2' }).includes('--load-limit 80 --roadmap alpha --round 2`'))
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:832:74)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:833:1
+✖ D-6 checkPrompt of a round of the default roadmap adds --round only (0.103708ms)
+  AssertionError [ERR_ASSERTION]: devkit-roadmap-check: the periodic check of this roadmap run, started by its schedule and not typed by the owner. Run `node /private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-loop.mjs check --lang en --load-limit 80` and carry out its actions as the devkit skill's "The periodic check" says; approve no plan, answer no retro, hand no stage and start no session.
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:835:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:837:1
+✖ D-6 the scheduled check of an alpha run carries --roadmap alpha (97.09025ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:840:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:853:1
+✖ D-7 a round run never starts a line of another round (93.296917ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at startsOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:544:25)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:856:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:858:1
+✖ D-7 a round run does not count a change open in another round (141.940959ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at startsOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:544:25)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:862:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:865:1
+✖ D-7 a line with a dependency outside the round waits, the dependency is not started, and the line starts once it is archived (94.035ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at startsOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:544:25)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:868:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:872:1
+✖ D-7 a round run ends done when its lines are archived while another round has unticked lines (130.099417ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at startsOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:544:25)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:876:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:883:1
+✖ D-7 a round of the default roadmap starts only that round's lines (99.48525ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at startsOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:544:25)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:885:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:887:1
+✖ D-7 a round title with no label belongs to the whole roadmap run and to no round run (93.634417ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at startsOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:544:25)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:889:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:900:1
+✖ D-2 classifyLines: a qualified after waits on its bare id and keeps the token as written (0.254833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'waiting',
+  -   'x',
+      'default/x',
+  +   undefined
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:902:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'waiting', 'default/x', undefined ],
+    expected: [ 'waiting', 'x', 'default/x' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:904:1
+✖ D-2 classifyLines: a qualified after on an archived id is ready (0.082542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'waiting' !== 'ready'
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:906:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'waiting',
+    expected: 'ready',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:916:1
+✖ D-8 classifyLines: a line with a problem is unresolved with its problem (0.180042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'ready',
+  +   undefined
+  -   'unresolved',
+  -   {
+  -     params: {
+  -       other: 'alpha'
+  -     },
+  -     why: 'duplicate'
+  -   }
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:918:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'ready', undefined ],
+    expected: [ 'unresolved', { why: 'duplicate', params: [Object] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:920:1
+✖ D-8 classifyLines: an unresolved line with an unmet dependency is unresolved, not waiting (0.063583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'waiting'
+  - 'unresolved'
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:922:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'waiting',
+    expected: 'unresolved',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:948:1
+✖ AC-8 a line after default/x waits while x is not archived and starts once it is (92.912042ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at startsOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:544:25)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:950:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:955:1
+✖ AC-8 a line after beta/x with no beta is blocked saying so and never started (90.20975ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at startsOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:544:25)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:958:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:962:1
+✖ AC-8 a line after beta/x with beta not listing x is blocked saying so and never started (94.653ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at startsOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:544:25)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:965:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:968:1
+✖ AC-8 a line after beta/x with beta listing x is not blocked by the roadmaps (it waits) (90.739792ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at events (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:798:96)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:971:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:973:1
+✖ AC-9 an id on two roadmaps is blocked on both runs, naming the other, and neither starts it (326.791375ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at startsOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:544:25)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:977:34)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:988:1
+✖ AC-9 a change of the duplicated id that is already open stays open and is not announced as blocked (3254.697833ms)
+  AssertionError [ERR_ASSERTION]: the open change keeps its action
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:992:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:995:1
+✖ AC-9 the board lists the blocked line in the blocked block (312.298875ms)
+  Error [LoopUsageError]: unknown reply key line.duplicate
+      at render (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/change-loop.mjs:829:37)
+      at say (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:550:30)
+      at LINE_TEXT (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:947:36)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:998:72)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1005:1
+✖ AC-6 a load above the limit holds both runs (332.347084ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:1009:44)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1011:1
+✖ AC-6 the number of one run caps only its own changes (134.987834ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at jsonOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/test-fixtures.mjs:787:83)
+      at startsOf (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:544:25)
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:1015:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1061:1
+✖ AC-6 the claims a run reads include the claims of the other roadmap's changes (2496.747417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   'a1',
+      'd2'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:1063:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'd2' ],
+    expected: [ 'a1', 'd2' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1065:1
+✖ AC-6 otherOpen counts, per machine, the claims of changes another roadmap lists, and not the run's own (2556.596625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   avel: 1
+  - }
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:1067:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { avel: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1070:1
+✖ AC-6 otherOpen counts this clone's unfinished changes that another roadmap lists, on this machine (305.062125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   'MacBook-Pro-2': 1
+  - }
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:1073:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { 'MacBook-Pro-2': 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1084:1
+✖ AC-6 the fewest-open choice counts the open changes of the other roadmaps (otherOpen) (0.413ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'r1',
+        'mac'
+      ],
+      [
+        'r2',
+  +     'avel'
+  -     'mac'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:1085:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'r1', 'mac' ], [ 'r2', 'avel' ] ],
+    expected: [ [ 'r1', 'mac' ], [ 'r2', 'mac' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1090:1
+✖ AC-6 otherOpen on this machine moves the first start to the other machine, and the tie goes back to this one (0.1005ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'r1',
+  +     'mac'
+  -     'avel'
+      ],
+      [
+        'r2',
+  +     'avel'
+  -     'mac'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:1091:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'r1', 'mac' ], [ 'r2', 'avel' ] ],
+    expected: [ [ 'r1', 'avel' ], [ 'r2', 'mac' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1101:1
+✖ D-2 session-next holds the plan of a change of alpha for a dependency written default/a (1817.121417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'agent',
+  +   undefined,
+  +   undefined
+  -   'held',
+  -   'after',
+  -   'a'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:1104:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'agent', undefined, undefined ],
+    expected: [ 'held', 'after', 'a' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1106:1
+✖ D-2 session-next holds the plan of a change of alpha for a bare dependency (1897.503334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   undefined
+  -   'after'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/devkit-named-red/plugins/openspec/hooks/roadmap-named.test.mjs:1108:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ undefined ],
+    expected: [ 'after' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/roadmap-named.test.mjs: FAIL 57.5s
+FAIL 57.5s plugins/openspec/hooks/roadmap-named.test.mjs
+suite: 1 files, 247 tests, 151 pass, 96 fail, 57.5s, concurrency 5

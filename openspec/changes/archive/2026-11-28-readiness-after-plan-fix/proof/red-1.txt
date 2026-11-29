@@ -1,0 +1,118 @@
+start plugins/openspec/hooks/flow-check.test.mjs
+start plugins/openspec/hooks/change-loop-declared.test.mjs
+=== plugins/openspec/hooks/change-loop-declared.test.mjs
+✖ readiness-after-plan-fix AC-1 AC-2 loop: after a failed readiness, the committed fix hands the readiness reviewer, and its pass asks the owner again (4174.938242ms)
+✔ readiness-after-plan-fix AC-3 loop: a tick alone after a failed readiness keeps handing the planner (1910.185595ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6336.579523
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-declared.test.mjs:717:1
+✖ readiness-after-plan-fix AC-1 AC-2 loop: after a failed readiness, the committed fix hands the readiness reviewer, and its pass asks the owner again (4174.938242ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'agent',
+  +   'devkit-core:change-planner',
+  +   'proposal'
+  -   'devkit-core:plan-readiness-reviewer',
+  -   'readiness'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/objective-mayer-193147/plugins/openspec/hooks/change-loop-declared.test.mjs:726:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'agent', 'devkit-core:change-planner', 'proposal' ],
+    expected: [ 'agent', 'devkit-core:plan-readiness-reviewer', 'readiness' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-declared.test.mjs: FAIL 6.4s
+=== plugins/openspec/hooks/flow-check.test.mjs
+✖ readiness-after-plan-fix AC-1 flow-check: a committed plan fix after a readiness that failed after the start hands the readiness again (339.2163ms)
+✔ readiness-after-plan-fix AC-3 flow-check: no committed plan fix since the failure keeps the planner (831.887238ms)
+✖ readiness-after-plan-fix AC-4 flow-check: the fix hands the readiness again with no approval, with an approval with no plan line, and in a devkit-lite flow with a readiness stage (473.376354ms)
+✔ readiness-after-plan-fix AC-5 flow-check: a passed readiness under an approval with no plan line, and a change not started, keep today's rules (687.398906ms)
+✖ readiness-after-plan-fix AC-1 planDigestAt and planRevisedSince read the plan as committed (118.747123ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14310.003793
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/flow-check.test.mjs:2695:1
+✖ readiness-after-plan-fix AC-1 flow-check: a committed plan fix after a readiness that failed after the start hands the readiness again (339.2163ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   next: 'proposal',
+  +   reasonCode: 'fix-after-failure'
+  -   next: 'readiness',
+  -   reasonCode: 'rerun-after-fix'
+    }
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/objective-mayer-193147/plugins/openspec/hooks/flow-check.test.mjs:2703:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { next: 'proposal', reasonCode: 'fix-after-failure' },
+    expected: { next: 'readiness', reasonCode: 'rerun-after-fix' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/flow-check.test.mjs:2724:1
+✖ readiness-after-plan-fix AC-4 flow-check: the fix hands the readiness again with no approval, with an approval with no plan line, and in a devkit-lite flow with a readiness stage (473.376354ms)
+  AssertionError [ERR_ASSERTION]: none
+  + actual - expected
+  
+    {
+  +   next: 'proposal',
+  +   reasonCode: 'fix-after-failure'
+  -   next: 'readiness',
+  -   reasonCode: 'rerun-after-fix'
+    }
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/objective-mayer-193147/plugins/openspec/hooks/flow-check.test.mjs:2729:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { next: 'proposal', reasonCode: 'fix-after-failure' },
+    expected: { next: 'readiness', reasonCode: 'rerun-after-fix' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/flow-check.test.mjs:2781:1
+✖ readiness-after-plan-fix AC-1 planDigestAt and planRevisedSince read the plan as committed (118.747123ms)
+  TypeError [Error]: DC.planDigestAt is not a function
+      at at (file:///home/kaue/repos/devkit/.claude/worktrees/objective-mayer-193147/plugins/openspec/hooks/flow-check.test.mjs:2783:26)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/objective-mayer-193147/plugins/openspec/hooks/flow-check.test.mjs:2784:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+=== plugins/openspec/hooks/flow-check.test.mjs: FAIL 14.4s
+FAIL 6.4s plugins/openspec/hooks/change-loop-declared.test.mjs
+FAIL 14.4s plugins/openspec/hooks/flow-check.test.mjs
+suite: 2 files, 7 tests, 3 pass, 4 fail, 14.4s, concurrency 8

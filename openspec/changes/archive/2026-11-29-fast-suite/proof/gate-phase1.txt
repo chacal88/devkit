@@ -1,0 +1,43 @@
+fast-suite gate 1.8 (phase 1), head 3a0e10cd
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --concurrency=4 && python3 scripts/check.py
+exit: 0
+selected plugins/compozy/kit/scripts/adoption.test.mjs by .compozy/kit-manifest.json, plugins/compozy/kit/templates/agents/test-runner/AGENT.md
+selected plugins/compozy/kit/scripts/devkit-kit.test.mjs by plugins/compozy/kit/templates/agents/test-runner/AGENT.md
+selected plugins/compozy/kit/scripts/gen-agents.test.mjs by plugins/compozy/kit/templates/agents/test-runner/AGENT.md
+selected plugins/compozy/kit/scripts/install-kit.test.mjs by .compozy/kit-manifest.json, plugins/compozy/kit/templates/agents/test-runner/AGENT.md
+selected plugins/compozy/kit/scripts/loop-templates.test.mjs by plugins/compozy/kit/templates/agents/test-runner/AGENT.md
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md, plugins/core/README.md
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/core/agents/test-runner.md, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/change-loop-declared.test.mjs by plugins/openspec/hooks/deliver-check.mjs, plugins/openspec/schemas/devkit-lite/schema.yaml, plugins/openspec/schemas/devkit/schema.yaml
+selected plugins/openspec/hooks/change-loop-remote-state.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/change-loop-remote.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/change-loop.test.mjs by plugins/compozy/kit/templates/agents/test-runner/AGENT.md, plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/change-state-stages.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/conduct-check.test.mjs by plugins/openspec/hooks/conduct-check.test.mjs, plugins/openspec/hooks/deliver-check-fixtures.mjs, plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-archive.test.mjs by plugins/openspec/hooks/deliver-check-fixtures.mjs, plugins/openspec/hooks/deliver-check.mjs, scripts/test-suite.mjs
+selected plugins/openspec/hooks/deliver-check-cli.test.mjs by plugins/compozy/kit/templates/agents/test-runner/AGENT.md, plugins/openspec/hooks/deliver-check-cli.test.mjs, plugins/openspec/hooks/deliver-check-fixtures.mjs, plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check.test.mjs by plugins/openspec/hooks/deliver-check-fixtures.mjs, plugins/openspec/hooks/deliver-check.mjs, plugins/openspec/hooks/deliver-check.test.mjs
+selected plugins/openspec/hooks/delivery-models.test.mjs by plugins/compozy/kit/templates/agents/test-runner/AGENT.md, plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by plugins/openspec/hooks/deliver-check.mjs, plugins/openspec/hooks/delivery-train-after.test.mjs, scripts/test-suite.mjs
+selected plugins/openspec/hooks/delivery-train.test.mjs by plugins/openspec/hooks/deliver-check.mjs, scripts/test-suite.mjs
+selected plugins/openspec/hooks/flow-check.test.mjs by plugins/compozy/kit/templates/agents/test-runner/AGENT.md, plugins/openspec/hooks/deliver-check-fixtures.mjs, plugins/openspec/hooks/deliver-check.mjs, plugins/openspec/hooks/flow-check.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by CONTRIBUTING.md, docs/adr/0026-the-devkit-test-suite-runs-by-file-in-parallel.md, docs/openspec-flow.md, openspec/config.yaml, openspec/roadmap.md, plugins/compozy/kit/templates/agents/test-runner/AGENT.md, plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/merge-setup.test.mjs by plugins/compozy/kit/templates/agents/test-runner/AGENT.md, plugins/openspec/hooks/deliver-check-fixtures.mjs, plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/project-loop.test.mjs by plugins/compozy/kit/templates/agents/test-runner/AGENT.md, plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/release-merge.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/release-note.test.mjs by plugins/compozy/kit/templates/agents/test-runner/AGENT.md, plugins/openspec/hooks/deliver-check-fixtures.mjs, plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/release-tags.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/roadmap-loop-followups.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/roadmap-loop-upfront.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/roadmap-loop.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/stage-models.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/status-line.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by CLAUDE.md, CONTRIBUTING.md, openspec/config.yaml, plugins/compozy/kit/templates/agents/test-runner/AGENT.md, plugins/core/agents/test-runner.md, plugins/openspec/hooks/deliver-check.mjs, plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/schemas/devkit-lite/schema.yaml, plugins/openspec/schemas/devkit/schema.yaml, scripts/test-map.json, scripts/test-suite.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by scripts/test-suite.mjs
+selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/compozy/kit/templates/agents/test-runner/AGENT.md, plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/compozy/kit/templates/agents/test-runner/AGENT.md
+selected plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs by .compozy/kit-manifest.json
+selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/compozy/kit/templates/agents/test-runner/AGENT.md, plugins/openspec/hooks/deliver-check.mjs
+suite: 38 files, 3842 tests, 3839 pass, 0 fail, 2444.3s, concurrency 4
+check.py: all checks passed

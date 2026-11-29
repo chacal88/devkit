@@ -1,0 +1,459 @@
+// node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-archives.test.mjs
+// delivery-train.test.mjs, part 2 of 4 (fast-suite D-6): its sections "AC-5, the tasks item (half)" to "P8 the bisection", lines 1092 to 1531 of the file before the split, in the same order, no test renamed and none moved out of its section. What more than one part uses is in delivery-train-fixtures.mjs.
+// The header of the file before the split: delivery-train: reviewed changes leave together on a delivery train (ADR 0022), part 1 of 2 (suite-speed D-11; the other part is delivery-train-after.test.mjs).
+// Tests of the setting, the join (`release-merge.mjs --merge`), the roadmap tick, the train record, the train facts, boarding, the bisection, the departure scenarios and the rows of `next`. Run by
+// `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-archives.test.mjs`.
+// Every scenario runs on real Git in a temporary folder; the env blanks every variable a pull-request run on CI sets. Every test name starts `delivery-train `. What the two parts share is in delivery-train-fixtures.mjs.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { put, commitAll, roundRepo, simGitHub } from './test-fixtures.mjs';
+import { deliveryRow, actorOf, conductState } from './conduct-check.mjs';
+import * as deliver from './deliver-check.mjs';
+import { MESSAGES, render, decide, exitCodeOf, gateOf, unfinished } from './change-loop.mjs';
+import {
+  SET, trainEnv, git, SUITE, H, projectConfig, WORKFLOW, PROPOSAL, bodyOf, GREEN, PENDING, PARTS, project, DEFAULT_TASKS, addChange, SPEC, train,
+  roadmapOfIds, addArchive,
+} from './delivery-train-fixtures.mjs';
+
+// ---------------------------------------------------------------- AC-5, the tasks item (half)
+
+const GATE_TASKS = `# Tasks\n\n## 1. Phase\n\n- [x] 1.1 code\n- [x] 1.2 Gate: \`${SUITE}\`\n`;
+
+test('delivery-train AC-5: the tasks item skips the parts of the train and says how many the train proves', () => {
+  const root = project().t.main;
+  const dir = join(root, 'openspec', 'changes', 'g');
+  put(root, { 'openspec/changes/g/tasks.md': GATE_TASKS, 'openspec/changes/g/evidence.md': `Commit: ${git(root, 'rev-parse', 'HEAD')}\n\n| gate | command | result |\n|---|---|---|\n| 1.2 | \`${PARTS[0]}\` | pass: green |\n` });
+  assert.ok(dir);
+  const none = deliver.tasksItem(root, 'g', deliver.gitFacts(root));
+  assert.equal(none.status, 'open');
+  assert.deepEqual(none.details.missingGates, [PARTS[1]], 'without the train the second part needs a row');
+  const item = deliver.tasksItem(root, 'g', deliver.gitFacts(root), { trainParts: [PARTS[1]] });
+  assert.equal(item.status, 'met');
+  assert.deepEqual(item.details.trainParts, [PARTS[1]]);
+  assert.match(item.reason, /1 proven by the train/);
+  assert.deepEqual(item.details.missingGates, []);
+});
+
+test('delivery-train AC-5: a part the train does not run still needs its row, and a train row ending in train: is no pass', () => {
+  const root = project().t.main;
+  put(root, { 'openspec/changes/g/tasks.md': GATE_TASKS, 'openspec/changes/g/evidence.md': `Commit: ${git(root, 'rev-parse', 'HEAD')}\n\n| gate | command | result |\n|---|---|---|\n| 1.2 | \`${PARTS[0]}\` | pass: green |\n| 1.2 | \`${PARTS[1]}\` | train: proven by the train record |\n` });
+  const none = deliver.tasksItem(root, 'g', deliver.gitFacts(root));
+  assert.equal(none.status, 'open', 'the train: cell is never a pass');
+  assert.deepEqual(none.details.missingGates, [PARTS[1]]);
+  const other = deliver.tasksItem(root, 'g', deliver.gitFacts(root), { trainParts: ['npm run something-else'] });
+  assert.deepEqual(other.details.missingGates, [PARTS[1]]);
+  assert.deepEqual(other.details.trainParts, []);
+  const both = deliver.tasksItem(root, 'g', deliver.gitFacts(root), { trainParts: PARTS });
+  assert.equal(both.status, 'met');
+  assert.deepEqual(both.details.trainParts, [PARTS[1]], 'a train part that has its pass row is not skipped, so it is not listed');
+});
+
+test('delivery-train AC-5: collectState passes the train parts to the tasks item, and a project without the key does not', () => {
+  const p = project();
+  addChange(p, 'feat', { tasks: GATE_TASKS, gates: [PARTS[0]] });
+  const on = p.state('feat');
+  assert.equal(on.items[0].status, 'met');
+  assert.deepEqual(on.items[0].details.trainParts, [PARTS[1]]);
+  const off = project({ train: null });
+  addChange(off, 'feat', { tasks: GATE_TASKS, gates: [PARTS[0]] });
+  const state = off.state('feat');
+  assert.equal(state.items[0].status, 'open');
+  assert.deepEqual(state.items[0].details.missingGates, [PARTS[1]]);
+  assert.equal('trainParts' in state.items[0].details, false);
+  assert.equal(deliver.nextStep(state).step, 'verify');
+});
+
+// Invariant: the selective gate part is not a part of the train's whole-suite command, so it needs its own pass row; the check part is the train's.
+// Layer: the tasks item (`tasksItem`). Suite: delivery-train.test.mjs.
+test('selective-tests-by-map-2 AC-6: a gate naming the selective command needs its own row, and the train still proves the check part', () => {
+  const SELECTIVE = 'node scripts/test-suite.mjs --own-files';
+  const gate = `${SELECTIVE} && ${PARTS[1]}`;
+  const tasks = `# Tasks\n\n## 1. Phase\n\n- [x] 1.1 code\n- [x] 1.2 Gate: \`${gate}\`\n`;
+  const root = project().t.main;
+  const evidence = (rows) => `Commit: ${git(root, 'rev-parse', 'HEAD')}\n\n| gate | command | result |\n|---|---|---|\n${rows}`;
+  put(root, { 'openspec/changes/g/tasks.md': tasks, 'openspec/changes/g/evidence.md': evidence('') });
+  const none = deliver.tasksItem(root, 'g', deliver.gitFacts(root), { trainParts: PARTS });
+  assert.equal(none.status, 'open');
+  assert.deepEqual(none.details.missingGates, [SELECTIVE], 'the selective part is not a train part, so it is listed');
+  assert.deepEqual(none.details.trainParts, [PARTS[1]], 'the check part is the train\'s');
+  put(root, { 'openspec/changes/g/evidence.md': evidence(`| 1.2 | \`${SELECTIVE}\` | pass: selected 2 test files, suite: 2 files, 20 tests, 20 pass |\n`) });
+  const item = deliver.tasksItem(root, 'g', deliver.gitFacts(root), { trainParts: PARTS });
+  assert.equal(item.status, 'met');
+  assert.deepEqual(item.details.missingGates, []);
+});
+
+// ---------------------------------------------------------------- the archive rows A1-A5 (P3), pure
+
+const URL = (n) => `https://github.com/o/r/pull/${n}`;
+const metItem = (id, name, details = {}) => ({ id, name, status: 'met', reason: `item ${id} met`, details });
+
+// A state after the merge in a train project: the change archived in this checkout, its archive pull request open and clean.
+function archiveState({ pr = {}, train = {}, ship = 'merge', retro = {} } = {}) {
+  return {
+    id: 'gamma', schema: 'devkit-lite', ship, mergeMethod: 'squash', branch: 'chore/archive-gamma', head: H('a'), dirty: [], mergedLeft: null, setup: { ok: true, missing: [] },
+    pr: { number: 5, url: URL(5), state: 'MERGED', headRefOid: H('a'), mergeable: null },
+    items: [metItem(1, 'tasks'), metItem(2, 'reviews'), metItem(3, 'findings'), metItem(4, 'acceptance'), metItem(5, 'pr', { pr: { number: 5, url: URL(5) }, merged: true }), metItem(6, 'checks'), metItem(7, 'conversation'), metItem(8, 'body')],
+    archive: {
+      branch: 'chore/archive-gamma', base: 'main', onDefault: 'active', changePr: { number: 5, url: URL(5) }, local: 'archived', folder: '2026-11-23-gamma',
+      retro: { exists: true, readable: true, proposals: [], ...retro }, roadmap: { listed: true, ticked: true, line: '- [x] gamma' }, branchExists: true, dirty: [], waitingFor: null, changed: { paths: [] },
+      pr: { number: 30, url: URL(30), state: 'OPEN', mergeable: 'MERGEABLE', autoMerge: false, mergeStateStatus: 'CLEAN', headRefOid: H('a'), headRel: 'same', checks: { failing: [], pending: [], error: null }, ...pr },
+    },
+    train: { suite: SUITE, parts: PARTS, kind: 'archive', records: [], onTrain: null, carried: null, left: null, ...train },
+  };
+}
+const LEFT = (over = {}) => ({ n: 4, number: 40, state: 'OPEN', why: 'conflict', detail: '`openspec/specs/x/spec.md`', failure: null, ...over });
+
+test('delivery-train P3 A5: an open archive pull request that passes its checks boards, in trunk-auto and in trunk', () => {
+  for (const ship of ['merge', 'pr']) {
+    const next = deliver.nextStep(archiveState({ ship }));
+    assert.equal(next.step, 'boarded', ship);
+  }
+});
+
+test('delivery-train P3 A5: pending checks board an archive, and a failing check does not', () => {
+  assert.equal(deliver.nextStep(archiveState({ pr: { checks: { failing: [], pending: ['check'], error: null } } })).step, 'boarded');
+  const failing = deliver.nextStep(archiveState({ pr: { checks: { failing: [{ name: 'check', link: 'https://ci/check' }], pending: [], error: null } } }));
+  assert.deepEqual([failing.step, failing.archiveStep], ['stop-archive', 'archive-pr']);
+});
+
+test('delivery-train P3 A4: an archive on an open train ends on GitHub naming it', () => {
+  const next = deliver.nextStep(archiveState({ train: { onTrain: { n: 4, number: 40, url: URL(40) } } }));
+  assert.deepEqual([next.step, next.number, next.train], ['on-train', 40, 4]);
+});
+
+test('delivery-train P3 A1: an archive left while its train is open waits on GitHub and is never boarded', () => {
+  const next = deliver.nextStep(archiveState({ train: { left: LEFT() } }));
+  assert.deepEqual([next.step, next.number, next.train], ['wait-train', 40, 4]);
+});
+
+test('delivery-train P3 A2: an archive left on a red train stops for the owner naming the train and the failure', () => {
+  for (const state of ['MERGED', 'CLOSED']) {
+    const next = deliver.nextStep(archiveState({ train: { left: LEFT({ why: 'red', state, detail: 'Failure of `gamma`, below', failure: 'not ok 3 - spec' }) } }));
+    assert.deepEqual([next.step, next.archiveStep], ['stop-archive', 'train-left'], state);
+    assert.match(next.reason, /train 4/);
+    assert.match(next.reason, /not ok 3 - spec/);
+  }
+});
+
+test('delivery-train P3 A3: an archive left for a conflict on a train that ended rejoins with the paths', () => {
+  const next = deliver.nextStep(archiveState({ train: { left: LEFT({ state: 'MERGED', detail: '`openspec/specs/x/spec.md`, `openspec/roadmap.md`' }) } }));
+  assert.equal(next.step, 'rejoin-archive');
+  assert.deepEqual([next.number, next.branch, next.base, next.train], [30, 'chore/archive-gamma', 'main', 4]);
+  assert.deepEqual(next.paths, ['openspec/specs/x/spec.md', 'openspec/roadmap.md']);
+});
+
+test('delivery-train P3 A rows: a conflicting or behind archive pull request boards, and is never told to update its branch', () => {
+  assert.equal(deliver.nextStep(archiveState({ pr: { mergeable: 'CONFLICTING' } })).step, 'boarded');
+  assert.equal(deliver.nextStep(archiveState({ pr: { mergeStateStatus: 'BEHIND' } })).step, 'boarded');
+  const off = archiveState({ pr: { mergeStateStatus: 'BEHIND' } });
+  delete off.train;
+  assert.equal(deliver.nextStep(off).step, 'update-branch', 'without the train it still updates');
+  const conflict = archiveState({ pr: { mergeable: 'CONFLICTING' } });
+  delete conflict.train;
+  assert.equal(deliver.nextStep(conflict).step, 'stop-archive', 'without the train a conflict still stops');
+});
+
+test('delivery-train P3 A rows: auto-merge on an archive pull request is disabled, and the archive boards after it', () => {
+  for (const ship of ['merge', 'pr']) {
+    const on = archiveState({ ship, pr: { autoMerge: true } });
+    const next = deliver.nextStep(on);
+    assert.deepEqual([next.step, next.number], ['disable-auto-merge', 30], ship);
+    assert.equal(deliver.nextStep(archiveState({ ship })).step, 'boarded', ship);
+  }
+});
+
+test('delivery-train P3 A rows: the retro answers and the file check still hold an archive back, and an unpushed one is pushed first', () => {
+  const unanswered = deliver.nextStep(archiveState({ retro: { proposals: [{ n: 1, targets: ['README.md'], kind: 'x', answer: null }] } }));
+  assert.equal(unanswered.step, 'stop-retro-answers');
+  const ahead = deliver.nextStep(archiveState({ pr: { headRel: 'ahead' } }));
+  assert.equal(ahead.step, 'open-archive-pr');
+});
+
+// ---------------------------------------------------------------- P3b override 4: an archive that left a train
+
+const roadmapOf = (gamma, delta) => `# Roadmap\n\n## Round 1\n- [${gamma}] gamma\n- [${delta}] delta\n- [ ] epsilon\n`;
+
+// A project whose archive branch `chore/archive-delta` ticks `delta`, in a worktree, with origin/main moved by `originFiles`.
+function archiveBranch({ archiveFiles = {}, originFiles = {}, files = {} } = {}) {
+  const t = roundRepo({ roadmap: roadmapOf(' ', ' '), config: projectConfig('trunk-auto', SUITE), files: { ...WORKFLOW, [SPEC]: '# spec\n\nline 1\nline 2\nline 3\n', ...files } });
+  const wt = t.addWt('archive-delta', { branch: 'chore/archive-delta' });
+  put(wt, { 'openspec/roadmap.md': roadmapOf(' ', 'x'), ...archiveFiles });
+  const head = commitAll(wt, 'archive delta');
+  t.commitOrigin(originFiles, 'origin moves');
+  return { t, wt, head };
+}
+
+function rejoinRow({ t, wt, head }, over = {}) {
+  const ctx = { root: t.main, env: trainEnv, ref: 'origin/main', base: 'main', ghFor: t.ghFor, ...over.ctx };
+  const row = { id: 'delta', worktree: wt };
+  const state = { id: 'delta', branch: 'chore/archive-delta', ship: 'merge', archive: { pr: { number: 30, state: 'OPEN', headRefOid: head } } };
+  const next = { step: 'rejoin-archive', reason: 'archive of delta left train 4', number: 30, branch: 'chore/archive-delta', base: 'main', paths: ['openspec/roadmap.md'], train: 4, ...over.next };
+  return deliveryRow(ctx, row, { state: over.state ?? state, report: { summary: 'in progress', met: 8, next } });
+}
+
+test('delivery-train P3b: a clean merge with the base gives rejoin-archive with the roadmap-ticks command', () => {
+  const r = archiveBranch({ originFiles: { 'README.md': 'origin\n' } });
+  const row = rejoinRow(r);
+  assert.deepEqual([row.next.step, row.next.actor], ['rejoin-archive', 'main']);
+  assert.deepEqual(row.next.command.slice(2), ['--base', 'main', '--roadmap-ticks', '--json']);
+  assert.match(row.next.command[1], /release-merge\.mjs$/);
+  assert.equal(row.next.root, r.wt);
+  assert.equal(git(r.wt, 'rev-parse', 'HEAD'), r.head, 'nothing was touched');
+});
+
+test('delivery-train P3b: release files and a roadmap tick in the way give the same step', () => {
+  const r = archiveBranch({
+    files: { 'CHANGELOG.md': '# c\n' },
+    archiveFiles: { 'CHANGELOG.md': '# c\narchive edit\n', 'openspec/roadmap.md': roadmapOf(' ', 'x') },
+    originFiles: { 'CHANGELOG.md': '# c\norigin edit\n', 'openspec/roadmap.md': roadmapOf('x', ' ') },
+  });
+  const row = rejoinRow(r);
+  assert.equal(row.next.step, 'rejoin-archive');
+  assert.deepEqual(row.next.command.slice(2), ['--base', 'main', '--roadmap-ticks', '--json']);
+});
+
+test('delivery-train P3b: a canonical spec edited on both sides stops for the owner with the path, and nothing is merged', () => {
+  const r = archiveBranch({
+    archiveFiles: { [SPEC]: '# spec\n\nline 1\narchive line 2\nline 3\n' },
+    originFiles: { [SPEC]: '# spec\n\nline 1\norigin line 2\nline 3\n' },
+  });
+  const row = rejoinRow(r);
+  assert.deepEqual([row.next.step, row.next.archiveStep, row.next.actor], ['stop-archive', 'train-left', 'stop']);
+  assert.match(row.next.reason, new RegExp(`archive of delta left train 4 and conflicts with main in ${SPEC.replace(/[.]/g, '\\.')}; resolve them on chore/archive-delta`));
+  assert.equal(git(r.wt, 'rev-parse', 'HEAD'), r.head);
+  assert.equal(git(r.wt, 'status', '--porcelain'), '');
+});
+
+test('delivery-train P3b: a merge made here and not pushed yet is pushed, never with force, and not merged again', () => {
+  const r = archiveBranch({ originFiles: { 'README.md': 'origin\n' } });
+  git(r.wt, 'merge', '-q', '--no-ff', '-m', 'merge main', 'origin/main');
+  const row = rejoinRow(r);
+  assert.equal(row.next.step, 'open-archive-pr');
+  assert.deepEqual(row.next.command, ['git', 'push', 'origin', 'chore/archive-delta']);
+  assert.doesNotMatch(JSON.stringify(row.next), /--force/);
+});
+
+test('delivery-train P3b: a change row, and any other step of an archive, is left alone', () => {
+  const r = archiveBranch({ originFiles: { 'README.md': 'origin\n' } });
+  for (const step of ['boarded', 'on-train', 'wait-train', 'rejoin-train']) {
+    assert.equal(rejoinRow(r, { next: { step } }).next.step, step, step);
+  }
+});
+
+test('delivery-train P3b: the actors of the six new steps', () => {
+  assert.deepEqual(actorOf('boarded'), { actor: 'owner', askable: false });
+  assert.deepEqual(actorOf('on-train'), { actor: 'github' });
+  assert.deepEqual(actorOf('wait-train'), { actor: 'github' });
+  assert.deepEqual(actorOf('rejoin-train'), { actor: 'subagent', agent: 'devkit-core:tdd-implementer' });
+  assert.deepEqual(actorOf('close-boarded-pr'), { actor: 'main' });
+  assert.deepEqual(actorOf('rejoin-archive'), { actor: 'main' });
+});
+
+// ---------------------------------------------------------------- AC-9 boarding: two archives at once
+
+const RETRO_NONE = '# Retro: x\n\n## Proposed updates\n\nNone.\n';
+const roadmapIds = (...ids) => `# Roadmap\n\n## Round 1\n${ids.map((i) => `- [ ] ${i}`).join('\n')}\n`;
+
+// Changes `ids` finished, their pull requests merged by the simulated GitHub, each at its archive step (the retro answered).
+function atArchive({ train = SUITE, ids = ['a', 'b'] } = {}) {
+  const t = roundRepo({ roadmap: roadmapIds(...ids), config: projectConfig('trunk-auto', train), files: WORKFLOW });
+  const sim = simGitHub({ origin: t.originDir });
+  const env = { ...process.env, ...sim.env, ...SET };
+  const p = { t, sim, env, changes: {} };
+  for (const id of ids) {
+    const wt = t.addWt(id);
+    put(wt, {
+      [`openspec/changes/${id}/.openspec.yaml`]: 'schema: devkit-lite\n', [`openspec/changes/${id}/proposal.md`]: PROPOSAL,
+      [`openspec/changes/${id}/tasks.md`]: DEFAULT_TASKS, [`openspec/changes/${id}/retro.md`]: RETRO_NONE, [`src/${id}.txt`]: `${id}\n`,
+    });
+    commitAll(wt, `work of ${id}`);
+    git(wt, 'push', '-q', 'origin', id);
+    const number = sim.create({ base: 'main', head: id, body: bodyOf(id) });
+    sim.merge(number);
+    p.changes[id] = { wt, number };
+  }
+  git(t.main, 'fetch', '-q', 'origin');
+  return p;
+}
+const archiveRows = (p) => Object.fromEntries(conductState(p.t.main, { env: p.env, ghFor: p.sim.gh }).changes.map((c) => [c.id, c.next.step]));
+
+test('delivery-train AC-9: two archives at the archive step both go on in a train project, and one waits for the other without the key', () => {
+  assert.deepEqual(archiveRows(atArchive()), { a: 'archive', b: 'archive' });
+  assert.deepEqual(archiveRows(atArchive({ train: null })), { a: 'archive', b: 'wait-dependencies' });
+  assert.deepEqual(archiveRows(atArchive({ train: '' })), { a: 'archive', b: 'wait-dependencies' });
+});
+
+// ---------------------------------------------------------------- AC-1 the rows without the key
+
+const SHIP_MERGE = `schema: devkit-lite\nship:\n  devkit-lite: merge\nmerge_method: squash\n`;
+
+test('delivery-train AC-1: without the key the delivery rows give the JSON and the exit code they gave, whatever the model and the ship map', () => {
+  const configs = { 'ship: merge': SHIP_MERGE, 'trunk-auto': projectConfig('trunk-auto'), 'trunk-auto with an empty train': projectConfig('trunk-auto', '') };
+  const p = project({ train: null });
+  const { number, wt } = addChange(p, 'feat');
+  addChange(p, 'solo', { pr: false });
+  const fixtures = [
+    ['solo', 'open-pr', () => {}],
+    ['feat', 'enable-auto-merge', () => {}],
+    ['feat', 'wait-checks', () => p.sim.setChecks(number, PENDING)],
+    ['feat', 'update-branch', () => { p.sim.setChecks(number, GREEN); p.sim.setPr(number, { mergeStateStatus: 'BEHIND' }); }],
+    ['feat', 'wait-merge', () => { p.sim.setPr(number, { mergeStateStatus: 'CLEAN' }); p.sim.setAutoMerge(number, 'squash'); }],
+    ['feat', 'disable-auto-merge', () => { put(wt, { 'src/feat.txt': 'changed\n' }); commitAll(wt, 'code after evidence'); }],
+  ];
+  for (const [id, step, mutate] of fixtures) {
+    mutate();
+    const root = p.changes[id].wt;
+    const answers = Object.entries(configs).map(([name, text]) => {
+      put(root, { 'openspec/config.yaml': text });
+      const r = deliver.main([id, '--json'], p.env, root);
+      return [name, r.code, r.stdout];
+    });
+    assert.equal(JSON.parse(answers[0][2]).next.step, step, `${id} ${step}`);
+    assert.equal('train' in JSON.parse(answers[0][2]), false);
+    for (const [name, code, stdout] of answers.slice(1)) {
+      assert.equal(code, answers[0][1], `${step} ${name}: exit code`);
+      assert.equal(stdout, answers[0][2], `${step} ${name}: JSON`);
+    }
+  }
+});
+
+// ---------------------------------------------------------------- the loop's ends and hand-offs for the new steps (2.5)
+
+const FLOW = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'schemas', 'devkit', 'flow.json'), 'utf8'));
+// A decision inside the delivery stage, as `nextAction` builds it from the delivery checker's row.
+function decideRow(step, extra = {}, { lang = 'en', archiving = false } = {}) {
+  const at = FLOW.stages.find((s) => s.id === 'delivery');
+  const report = {
+    version: 1, change: 'feat', schema: 'devkit', script: 'current', head: 'h', previous: null, end: null,
+    stages: FLOW.stages.map((st, i) => ({ n: i + 1, id: st.id, title: st.title.en, state: 'passed', reasonCode: 'passed', params: {} })),
+    next: { n: FLOW.stages.indexOf(at) + 1, stage: 'delivery', role: at.role, skills: at.skills ?? [], reasonCode: 'not-pushed', params: { number: 12 }, reason: 'x', progressKey: 'delivery@abc123' },
+  };
+  return decide({
+    ctx: { id: 'feat', script: 'devkit', root: '/w/feat', branch: 'feat', lang, filesLanguage: 'en' }, flow: FLOW, report, after: null, fingerprint: 'abc123',
+    approval: { status: null, recorded: null, readiness: 'sha256:abcdef012345', ok: false }, hasProposal: false, flags: [], archiving,
+    row: { next: { step, reason: 'r', actor: 'x', ...extra }, state: 's', delivered: {} },
+  });
+}
+
+test('delivery-train loop: a boarded change ends waiting for the owner with the waiting-train reply, in both languages', () => {
+  for (const lang of ['en', 'pt-BR']) {
+    const a = decideRow('boarded', { number: 12 }, { lang });
+    assert.deepEqual([a.kind, a.end.state, a.end.why, exitCodeOf(a)], ['end', 'waiting-for-owner', 'waiting-train', 1], lang);
+    assert.equal(a.reply, render(lang, 'waiting-train', { id: 'feat' }), lang);
+    assert.match(a.reply, /\/devkit train/);
+    assert.equal(gateOf(a), 'train');
+    assert.ok(MESSAGES[lang]['gate.train'] && MESSAGES[lang]['what.train'], lang);
+  }
+  assert.match(render('en', 'waiting-train', { id: 'feat' }), /boarded/);
+});
+
+test('delivery-train loop: a change on a train, or left by an open one, ends waiting on GitHub for the train', () => {
+  for (const step of ['on-train', 'wait-train']) {
+    const a = decideRow(step, { number: 40, train: 4 });
+    assert.deepEqual([a.kind, a.end.state, a.end.why, exitCodeOf(a)], ['end', 'waiting-on-github', 'waiting-github', 1], step);
+    assert.equal(a.params.what, 'train', step);
+    assert.equal(a.reply, render('en', 'waiting-github', { id: 'feat', what: 'train' }), step);
+    assert.match(a.reply, /pull request of its train/, step);
+    assert.equal(decideRow(step, { number: 40, train: 4 }, { archiving: true }).params.what, 'train', `${step} of an archive`);
+  }
+});
+
+test('delivery-train loop: a change that left a train goes to the implementer with the base and the record\'s facts', () => {
+  const a = decideRow('rejoin-train', { number: 40, train: 4, why: 'red', paths: [], failure: 'not ok 7 - feat', base: 'main' });
+  assert.deepEqual([a.kind, a.agent, a.step, a.stage, a.role], ['agent', 'devkit-core:tdd-implementer', 'rejoin-train', 'implementation', 'tdd-implementer']);
+  assert.match(a.brief, /node release-merge\.mjs --base main/);
+  assert.match(a.brief, /git merge origin\/main/);
+  assert.match(a.brief, /not ok 7 - feat/);
+  assert.match(a.brief, /test first/);
+  const conflict = decideRow('rejoin-train', { number: 40, train: 4, why: 'conflict', paths: ['src/a.mjs'], failure: null, base: 'main' });
+  assert.match(conflict.brief, /resolve src\/a\.mjs/);
+});
+
+test('delivery-train loop: an archive that rejoins is a session step of the delivery stage', () => {
+  const command = ['node', '/hooks/release-merge.mjs', '--base', 'main', '--roadmap-ticks', '--json'];
+  const rejoin = decideRow('rejoin-archive', { number: 30, branch: 'chore/archive-feat', base: 'main', paths: [], train: 4, command });
+  assert.deepEqual([rejoin.kind, rejoin.step, rejoin.stage, exitCodeOf(rejoin)], ['session', 'rejoin-archive', 'delivery', 0]);
+  assert.deepEqual(rejoin.detail.command, command);
+});
+
+// ---------------------------------------------------------------- unfinished skips the checkout of a train (2.5, P13)
+
+const OFFLINE = () => ({ status: 1, stdout: '', stderr: 'offline', missing: false, timedOut: false, overflowed: false });
+const changeFiles = (id) => ({ [`openspec/changes/${id}/.openspec.yaml`]: 'schema: devkit-lite\n', [`openspec/changes/${id}/proposal.md`]: PROPOSAL });
+
+test('delivery-train P13: a checkout on train/<n> holding a change folder never reports that change, and its own worktree still does', () => {
+  const t = roundRepo({ roadmap: '# Roadmap\n', config: projectConfig('trunk-auto', SUITE), files: WORKFLOW });
+  const own = t.addWt('feat');
+  put(own, changeFiles('feat'));
+  const train = t.addWt('train-4', { branch: 'train/4' });
+  put(train, { ...changeFiles('carried'), ...changeFiles('feat') });
+  const found = unfinished(t.main, { env: trainEnv, gh: OFFLINE }).map((u) => [u.id, u.branch]);
+  assert.deepEqual(found, [['feat', 'feat']], 'carried lives only in the train\'s checkout and is not unfinished; feat is read from its own worktree');
+  const lone = roundRepo({ roadmap: '# Roadmap\n', config: projectConfig('trunk-auto', SUITE), files: WORKFLOW });
+  put(lone.addWt('train-4', { branch: 'train/4' }), changeFiles('carried'));
+  put(lone.addWt('other-work'), changeFiles('other-work'));
+  assert.deepEqual(unfinished(lone.main, { env: trainEnv, gh: OFFLINE }).map((u) => u.id), ['other-work']);
+  const feature = roundRepo({ roadmap: '# Roadmap\n', config: projectConfig('trunk-auto', SUITE), files: WORKFLOW });
+  put(feature.addWt('trainer', { branch: 'feature/train/4' }), changeFiles('kept'));
+  assert.deepEqual(unfinished(feature.main, { env: trainEnv, gh: OFFLINE }).map((u) => u.id), ['kept'], 'a branch that only contains train/4 is not a train');
+});
+
+// ================================================================ phase 3: the departure, the verb and the skill
+const archiveNext = (p, id) => deliver.nextStep(deliver.collectState(p.archives[id].wt, id, { env: p.env }));
+
+test('delivery-train depart fixture: a proven change and a ready archive both board where the departure will judge them', () => {
+  const p = project({ roadmap: roadmapOfIds('gamma') });
+  addChange(p, 'alpha');
+  addArchive(p, 'gamma');
+  assert.equal(p.next('alpha').step, 'boarded');
+  assert.equal(archiveNext(p, 'gamma').step, 'boarded');
+});
+
+// ---------------------------------------------------------------- P5 writeTrainRecord
+
+test('delivery-train record: the record the departure writes parses back to what was written, with a fence of four backticks in a failure', () => {
+  const r = {
+    n: 4, base: 'main', result: 'passed', baseSha: H('a'), suite: SUITE, ranAt: H('b'),
+    boarded: [{ order: 1, kind: 'change', id: 'alpha', number: 81, head: H('1'), at: '2026-11-23T10:00:00Z' }, { order: 2, kind: 'archive', id: 'gamma', number: 85, head: H('2'), at: '2026-11-23T10:05:00Z' }],
+    left: [
+      { kind: 'change', id: 'delta', number: 84, head: H('4'), why: 'red', detail: 'Failure of `delta`, below', failure: 'not ok 1\n````\n## Boarded\n| 9 | nope |\n```\nmore' },
+      { kind: 'change', id: 'beta', number: 83, head: H('3'), why: 'conflict', detail: '`plugins/x/hooks/a.mjs`', failure: null },
+    ],
+  };
+  const text = train.writeTrainRecord({ ...r, runs: [{ changes: 'alpha, gamma, delta', head: H('5'), result: 'failed' }] });
+  assert.deepEqual(deliver.parseTrainRecord(text), r);
+  assert.match(text, /^<!-- devkit-train n=4 base=main result=passed -->\n# Train 4\n/);
+  assert.match(text, /\n`````text\n/, 'the fence is one backtick longer than the longest run that starts a line');
+  assert.match(text, /\n\| 1 \| alpha, gamma, delta \| `[0-9a-f]{40}` \| failed \|\n/);
+  const plain = train.writeTrainRecord({ ...r, left: [] });
+  assert.doesNotMatch(plain, /## Left|## Runs|## Failure/);
+  assert.deepEqual(deliver.parseTrainRecord(plain).left, []);
+});
+
+// ---------------------------------------------------------------- P8 the bisection
+
+test('delivery-train P8 bisect: the culprit last of three is found with one probe, in the order the design gives', () => {
+  const probes = [];
+  const found = train.findCulprit(3, (mid) => { probes.push(mid); return { ok: mid < 2, output: `red at ${mid}` }; }, 'full red');
+  assert.deepEqual(probes, [1]);
+  assert.deepEqual([found.index, found.output], [2, 'full red']);
+});
+
+test('delivery-train P8 bisect: the culprit in the middle of four is found with two probes and its smallest red prefix is the failure', () => {
+  const probes = [];
+  const found = train.findCulprit(4, (mid) => { probes.push(mid); return { ok: mid < 2, output: `red at ${mid}` }; }, 'full red');
+  assert.deepEqual(probes, [1, 2]);
+  assert.deepEqual([found.index, found.output], [2, 'red at 2']);
+});
+
+test('delivery-train P8 bisect: the culprit first is the one prefix of one change, and a single change needs no probe', () => {
+  const probes = [];
+  const first = train.findCulprit(3, (mid) => { probes.push(mid); return { ok: false, output: `red at ${mid}` }; }, 'full red');
+  assert.deepEqual(probes, [1, 0]);
+  assert.deepEqual([first.index, first.output], [0, 'red at 0']);
+  const lone = train.findCulprit(1, () => assert.fail('no probe for one change'), 'only red');
+  assert.deepEqual([lone.index, lone.output], [0, 'only red']);
+});

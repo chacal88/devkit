@@ -13,7 +13,7 @@ import { GIT_ENV, git, gitRepo, put, commitAll, proposalWith, fakeGh, check, pre
 import {
   here, review, reviews, withReviews, head, gateRow, ev, acRow, prJson, reviewAt, fullEvidence, PR_BODY, driveToReady, MERGE_FIELDS, noMergeCall,
   mergeReady, presetArchiveReads, repoRoot, coreAgent, CI_TASKS, CI_ENV, runCi, ciGate, ciProve, changeFilesOf, ciRepo, X_RETRO, archivePrRepo,
-  bothEntries, GUARD_FILE, s7, ownFilesRepo, ownBrings, ownLines,
+  bothEntries, GUARD_FILE, s7, ownFilesRepo, ownBrings, ownLines, ownClash, ownResolve,
 } from './deliver-check-fixtures.mjs';
 
 // ---- the wait: --watch at wait-merge (AC-4)
@@ -843,20 +843,32 @@ test('AC-5 guards-kept: --ci with only the evidence re-recorded at a later produ
   assert.match(r.out, /^fail: item 2$/m);
 });
 
+// --ci from both entries (deliver-check and the guard's `ci`) on a repository ownFilesRepo built.
+const runOwnCi = (root) => {
+  const event = join(tmpFolder('devkit-event-'), 'event.json');
+  writeFileSync(event, JSON.stringify({ pull_request: { head: { sha: head(root) } } }));
+  const env = { ...process.env, ...CI_ENV, GITHUB_BASE_REF: 'main', GITHUB_HEAD_REF: 'feat', GITHUB_EVENT_PATH: event };
+  const a = spawnSync(process.execPath, [cli, '--ci'], { cwd: root, encoding: 'utf8', env });
+  const b = spawnSync(process.execPath, [GUARD_FILE, 'ci'], { cwd: root, encoding: 'utf8', env, input: '{}' });
+  return { deliver: a, guard: b };
+};
+
 test('own-files AC-8 ci: the check passes after an unrelated merge and fails naming the merge after an own-file merge, from both entries', () => {
-  const run = (root) => {
-    const event = join(tmpFolder('devkit-event-'), 'event.json');
-    writeFileSync(event, JSON.stringify({ pull_request: { head: { sha: head(root) } } }));
-    const env = { ...process.env, ...CI_ENV, GITHUB_BASE_REF: 'main', GITHUB_HEAD_REF: 'feat', GITHUB_EVENT_PATH: event };
-    const a = spawnSync(process.execPath, [cli, '--ci'], { cwd: root, encoding: 'utf8', env });
-    const b = spawnSync(process.execPath, [GUARD_FILE, 'ci'], { cwd: root, encoding: 'utf8', env, input: '{}' });
-    return { deliver: a, guard: b };
-  };
-  const ok = run(ownFilesRepo().root);
+  const ok = runOwnCi(ownFilesRepo().root);
   for (const [entry, r] of Object.entries(ok)) assert.equal(r.status, 0, `${entry}: ${r.stdout}${r.stderr}`);
-  const bad = ownFilesRepo({ onMain: ownBrings({ 'src/a.ts': ownLines('line 1', 'main 12') }) });
-  const failed = run(bad.root);
+  const bad = ownFilesRepo({ onMain: ownClash('src/a.ts'), merge: ownResolve('src/a.ts') });
+  const failed = runOwnCi(bad.root);
   for (const [entry, r] of Object.entries(failed)) {
+    assert.equal(r.status, 1, `${entry}: ${r.stdout}${r.stderr}`);
+    assert.match(r.stdout, new RegExp(`${s7(bad.R)} is behind ${s7(bad.merged)}, which touches src/a\\.ts`), entry);
+  }
+});
+
+test('own-files-by-content AC-6 ci: the check gives the local verdict for the content rule, from both entries', () => {
+  const ok = runOwnCi(ownFilesRepo({ onMain: ownBrings({ 'src/a.ts': ownLines('line 1', 'main 12') }) }).root);
+  for (const [entry, r] of Object.entries(ok)) assert.equal(r.status, 0, `${entry}: ${r.stdout}${r.stderr}`);
+  const bad = ownFilesRepo({ onMain: ownClash('src/a.ts'), merge: ownResolve('src/a.ts') });
+  for (const [entry, r] of Object.entries(runOwnCi(bad.root))) {
     assert.equal(r.status, 1, `${entry}: ${r.stdout}${r.stderr}`);
     assert.match(r.stdout, new RegExp(`${s7(bad.R)} is behind ${s7(bad.merged)}, which touches src/a\\.ts`), entry);
   }

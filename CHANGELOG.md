@@ -1,5 +1,65 @@
 # Changelog
 
+## 0.59.0 — a repository holds several named roadmaps, each run on its own
+
+- **devkit-openspec** 0.54.0: a repository may hold named roadmaps, `openspec/roadmaps/<name>.md`, beside the
+  default `openspec/roadmap.md`. `/devkit roadmap [<name>] [round <k>] [<n> | stop]` runs one roadmap,
+  whole or one round, up to `<n>` changes at once, and stops only that roadmap's run; an unknown name or
+  round label is answered with the ones that exist. Each named roadmap's run keeps its own bookkeeping
+  file and lock (`roadmap-run-<name>.json`, `roadmap-run-<name>.lock`) beside the default's, with the same
+  fields; runs of two roadmaps go on at once in two sessions and share the load limit and the places of
+  each listed machine. The run line names the roadmap and the round, so the locks hold a session only on
+  its own roadmap. `after:` may name `<roadmap>/<id>`; an unknown roadmap, an id it does not list, or an id
+  on two roadmaps blocks the line with the reason. `/devkit status` lists every roadmap with its done and
+  total counts before the board. The archive's `tick-roadmap` step ticks the line in the file that lists
+  the change, and the archive and train file rules admit a named roadmap file. A repository without
+  `openspec/roadmaps/` behaves as before. Record: `ADR 0039`.
+- Repository: `openspec/config.yaml` lists the new record; `docs/openspec-flow.md` documents named
+  roadmaps.
+
+## 0.58.0 — a merge of the base stales only on the branch's own lines, and the suite holds its pace
+
+- **devkit-openspec** 0.53.0: a merge of the base, and the base commits it brings in, stale the evidence
+  and the reviews on an own file only when the merge changed the lines the branch changed there
+  (ADR 0038, amending ADR 0025). A base edit to other lines of a shared
+  document, a stack's merge that re-brings the branch's text, or base commits that change a line and
+  put it back no longer restart the evidence and the review. A moved, binary or deleted own file, a
+  file resolved by hand, or a failed git read still stales them. `deliver-check` and its `--ci` entry
+  give the same verdict. The `unit-tests` stage of the `devkit` and `devkit-lite` scripts runs the
+  project's declared `devkit.tests.unit` command, not "the whole suite" (ADR 0037).
+- **devkit-core** 0.18.6: the test runner runs the declared unit command as the project declares it.
+- **devkit-compozy** 0.6.4: the CompozyOS test-runner agent regenerated from that text.
+- Repository: `node scripts/test-suite.mjs` runs at most three quarters of the cores at once and
+  holds the next file while the load average is at or above the core count (`--concurrency=<n>`
+  fixes the pool), the fake `gh` of the tests answers without a Node start, `gitRepo()` copies one
+  repository template, the slowest test files are split, and the keys of the six hub scripts in
+  `scripts/test-map.json` list only the tests that import or run them (four of the six still
+  list more than half the suite's files, so the direct tier below is what shortens a phase gate). A
+  change to a test file or a
+  fixtures module also runs the map's new `scanners`, a change to `openspec/roadmap.md` or
+  `openspec/config.yaml` runs every test that reads it, and every agent file maps to its readers.
+  A phase gate runs `node scripts/test-suite.mjs --own-files --direct`, the direct tier: an own file
+  with a `direct` entry in the map runs only the test files written for it, an own test file runs
+  itself and the scanners, and any other own file runs what `--own-files` runs (ADR 0037).
+  The last phase's gate, the evidence and a run after a base merge run the full `--own-files`, and
+  the train still runs the whole suite. `openspec/config.yaml`'s `Gates:` line tells each plan which
+  command each gate names.
+  The whole suite, a typical change's direct gate and its evidence gate take the minutes the
+  documents state; the whole
+  suite stays above 5 minutes, whose floor at the runner's cap `CONTRIBUTING.md` gives, and the
+  direct gate of a change on `change-loop.mjs` stays above 2 minutes, since it cannot end before its
+  largest test file (a later change, `slow-files-split-2`, splits the four slowest).
+
+## 0.57.1 — a readiness that failed after the work started runs again once the plan is fixed
+
+- **devkit-openspec** 0.52.1: once a task of `tasks.md` is ticked, a plan readiness that ran again and
+  failed is counted as fixed when a commit since the commit of the failed `readiness.md` changes the
+  plan digest (proposal, design, tasks with every checkbox blanked, spec deltas), whatever the
+  owner's approval records. `change-loop.mjs next` then hands the readiness reviewer again instead of
+  the planner on every call, and once that readiness passes the owner is asked to approve the plan
+  again. A tick alone, a plan edit not yet committed, or a failed `readiness.md` not yet committed
+  is no fix, as before. The passed-readiness rule and the rule before the start are unchanged.
+
 ## 0.57.0 — a run held by the coordinator ends blocked with its own reason
 
 - **devkit-openspec** 0.52.0: the loop's blocked reasons gain `held`, with its text in English and in
