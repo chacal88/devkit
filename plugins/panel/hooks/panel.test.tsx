@@ -5,7 +5,8 @@
 // session's change's `tasks.md` under the root its state names, with the pack's language and nothing else of the old pane
 // (`conduct-check`, `deliver-check`, a tool, the prompt, the transcript); it reads on open, on Refresh, at a main-loop turn's end and
 // every 5 minutes, each only while open, one read at a time, and pauses 15 minutes after a rate-limit line; a read that fails or
-// passes its time limit keeps that read's last good answer; the roadmap panel and the band draw from the last read.
+// passes its time limit keeps that read's last good answer; the roadmap panel and the band draw from the last read; the second pane
+// opens only on a press, focused and closed by Esc, and draws the help panel from the project's config.
 
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine, MockClock, TestBody } from 'claude-code/testing'
@@ -1051,6 +1052,73 @@ test('D-12 the status tool answers the same text and runs nothing, with the pane
   const answer = await $.tool.call({ tool: 'mcp__devkit-panel__status' })
   expect(String(answer.result)).toBe('Nada lido ainda.')
   expect(w.runs).toEqual([])
+})
+
+// ---------------------------------------------------------------- the second pane: the help panel (D-6, D-10, task 4.1)
+
+const DETAIL = 'devkit-panel-detail'
+const DETAIL_PANE = { ...PANE, requestId: DETAIL } as const
+/** The lines of the second pane as it is drawn now. */
+const detailLines = async ($: Engine): Promise<string[]> => {
+  const ui = await $.ui.mount({ ...DETAIL_PANE, surface: 'desktop' })
+  const all = await lines(ui)
+  await ui.unmount()
+  return all
+}
+/** Presses `› Como usar` on the roadmap panel. */
+const pressHelp = async ($: Engine): Promise<void> => {
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'help' })
+  await ui.unmount()
+}
+
+test('D-6 D-10 a press on › Como usar opens the help panel in the second pane with focus and closeOnEscape, from the project\'s config, and runs nothing', async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  const before = w.runs.length
+  await pressHelp($)
+  expect(w.openArgs.at(-1)).toMatchObject({ id: DETAIL, title: 'devkit · como usar', focus: true, closeOnEscape: true })
+  const all = await detailLines($)
+  expect(all[0]).toBe('devkit · como usar Esc fecha')
+  // the world's config: devkit-lite shipped by merge, no devkit block (files in English, the default)
+  expect(all.slice(all.indexOf('Este projeto') + 1)).toEqual([
+    'Motor: Claude',
+    'Entrega: com merge automático',
+    'Arquivos em inglês, conversa em português',
+    'Tarefas do Jira: pelo conector da sessão',
+    'Testes E2E: não roda',
+  ])
+  expect(w.runs).toHaveLength(before)
+  expect(w.forbidden).toEqual([])
+})
+
+test('D-10 in English the help panel reads in English, the conversation in English', { options: { language: 'en' } }, async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  await pressHelp($)
+  const all = await detailLines($)
+  expect(all[0]).toBe('devkit · how to use Esc closes')
+  expect(all).toContain('Files in English, conversation in English')
+})
+
+test('D-6 the second pane opens only on a press: no read, Refresh, turn end, tick or render of either pane opens it', async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'refresh' })
+  await settle(w)
+  await turn($)
+  await w.clock.advance(TICK_MS)
+  await settle(w)
+  await ui.redraw()
+  await ui.unmount()
+  // drawn with no subject, the second pane holds nothing
+  expect(await detailLines($)).toEqual([])
+  await bandLines($)
+  expect(w.opens).toEqual(['devkit-panel'])
 })
 
 // ---------------------------------------------------------------- the band (D-11; the engine's band kept)

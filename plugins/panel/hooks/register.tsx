@@ -1,5 +1,5 @@
 // devkit-panel: the read-only panels of the devkit flow (coordination-panels, ADR [coordination-panels]). It draws the roadmap panel
-// (D-7) and the band (D-11) from the reads of D-4: on open the session's branch; then, every read, the session's change's state with
+// (D-7), the band (D-11) and, in the second pane opened only on a press, the help panel (D-10) from the reads of D-4: on open the session's branch; then, every read, the session's change's state with
 // the board, the state of each in-progress change of the boards on this clone once the board lands, and the session's change's
 // `tasks.md` once its state lands; on open, on Refresh, at a main-loop turn's end and every 5 minutes, each only while the pane is
 // open, one read at a time, under one cap of 4 processes, and paused 15 minutes after a rate-limit line (D-12). Nothing here submits
@@ -8,12 +8,13 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { PanelsView as PanelView } from '../types'
+import type { PanelsDetail, PanelsView as PanelView } from '../types'
 import { bandLine, renderBand } from './band'
+import { helpRows } from './help-panel'
 import { langOf } from './i18n'
 import type { Lang } from './i18n'
 import { stateIdsOf } from './model'
-import { isDevkitProject, locateChecker } from './project'
+import { isDevkitProject, locateChecker, readProject } from './project'
 import { READS_AT_ONCE, readBoard, readChangePhases, readSessionChange, readState, readStates, slotsOf } from './reads'
 import { roadmapRows } from './roadmap-panel'
 import { renderRows, rowsText } from './rows'
@@ -22,6 +23,8 @@ import { panelText } from './text'
 import type { PanelText } from './text'
 
 const PANE = 'devkit-panel'
+/** The second pane: the stage detail or the help panel, opened only on a press (D-6). */
+const DETAIL = 'devkit-panel-detail'
 /** The tick, and how long after a read the next one is due (D-12). */
 const TICK_MS = 5 * 60_000
 /** A rate-limit line pauses the reads for a quarter of GitHub's hourly window (D-12). */
@@ -36,18 +39,25 @@ const isReading = atom({ plugin: 'devkit-panel', key: 'isReading' } as const, fa
 const sessionChange = atom({ plugin: 'devkit-panel', key: 'sessionChange' } as const, null)
 /** The lists a press unfolded (`archived:<roadmap>`, D-5). */
 const unfolded = atom({ plugin: 'devkit-panel', key: 'unfolded' } as const, {})
+/** The second pane's subject (D-5, D-6): set by the press that opens it, cleared by its close. */
+const detail = atom({ plugin: 'devkit-panel', key: 'detail' } as const, null, { shape: 'panels-1' })
 
 /** The read under way, if any: a trigger during it gets its promise (D-12). Reset by a reload. */
 let inFlight: Promise<void> | undefined
 
-const isDevkitRoot = async ($: EngineInterface, root: string): Promise<boolean> => {
+/** The session root's `openspec/config.yaml` when it selects a devkit schema (the opt-in); undefined anywhere else. */
+const devkitConfig = async ($: EngineInterface, root: string): Promise<string | undefined> => {
   const config = `${root}/openspec/config.yaml`
   try {
-    return (await $.fs.exists(config)) && isDevkitProject(await $.fs.read(config))
+    if (!(await $.fs.exists(config))) return undefined
+    const configText = await $.fs.read(config)
+    return isDevkitProject(configText) ? configText : undefined
   } catch {
-    return false
+    return undefined
   }
 }
+
+const isDevkitRoot = async ($: EngineInterface, root: string): Promise<boolean> => (await devkitConfig($, root)) !== undefined
 
 const isPaneUp = async ($: EngineInterface): Promise<boolean> => (await $.ui.panes()).some(pane => pane.id === PANE)
 
@@ -58,7 +68,8 @@ const isPaneUp = async ($: EngineInterface): Promise<boolean> => (await $.ui.pan
  */
 const readOnce = async ($: EngineInterface, lang: Lang, isOpening: boolean): Promise<void> => {
   const root = await $.session.root()
-  if (!(await isDevkitRoot($, root))) {
+  const configText = await devkitConfig($, root)
+  if (configText === undefined) {
     await update($, view, (): PanelView => ({ kind: 'not-devkit', errors: { states: {} } }))
     return
   }
@@ -118,6 +129,8 @@ const readOnce = async ($: EngineInterface, lang: Lang, isOpening: boolean): Pro
         ...(boards !== undefined ? { boards } : {}),
         ...(states !== undefined ? { states } : {}),
         ...(own !== null ? { own: { id: own, ...(ownState !== undefined ? { state: ownState } : {}), ...(ownPhases !== undefined ? { phases: ownPhases } : {}) } } : {}),
+        // the project's settings, for the help panel's "This project" (D-10)
+        project: readProject(configText),
         errors: { ...(board.error !== undefined ? { board: board.error } : {}), states: stateErrors, ...(ownError !== undefined ? { own: ownError } : {}) },
         refreshedAt: at,
         nextAt: at + TICK_MS,
@@ -164,11 +177,18 @@ const togglePane = async ($: EngineInterface, text: PanelText, lang: Lang): Prom
   return answer === 'open' ? 'opened' : answer
 }
 
-/** A press of the pane: a read, or unfolding a list; nothing else (read-only). */
-const pressed = ($: EngineInterface, press: Press, lang: Lang): void => {
+/** Opens the second pane on a subject, on a press only (D-6): focused, closed by Esc. Nothing else opens it. */
+async function openDetail($: EngineInterface, subject: PanelsDetail, title: string): Promise<void> {
+  await update($, detail, () => subject)
+  await $.ui.open({ id: DETAIL, title, focus: true, closeOnEscape: true })
+}
+
+/** A press of the pane: a read, unfolding a list, or the help panel in the second pane; nothing else (read-only). */
+const pressed = ($: EngineInterface, press: Press, lang: Lang, text: PanelText): void => {
   const action = press.action
   if (action.kind === 'refresh') void readNow($, lang)
-  else void update($, unfolded, (prev): Record<string, boolean> => ({ ...prev, [action.key]: prev[action.key] !== true }))
+  else if (action.kind === 'unfold') void update($, unfolded, (prev): Record<string, boolean> => ({ ...prev, [action.key]: prev[action.key] !== true }))
+  else if (action.kind === 'help') void openDetail($, { kind: 'help' }, text.help.title)
 }
 
 /** The main pane's rows: one line outside a devkit project or with no scripts, else the roadmap panel (D-7). */
@@ -224,8 +244,16 @@ export const register: Register = (on, options) => {
   )
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button } = $.ui.resolve(e)
-    return renderRows({ Box, Text, Button }, await mainRows($, text), press => pressed($, press, lang))
+    const { Box, Text, Button, Link, Code } = $.ui.resolve(e)
+    return renderRows({ Box, Text, Button, Link, Code }, await mainRows($, text), press => pressed($, press, lang, text))
+  })
+
+  // the second pane (D-6): the help panel from the last read's project settings; with no subject (closed) it holds nothing
+  on('ui.render', { component: 'Pane', requestId: DETAIL }, async ($, e) => {
+    const { Box, Text, Button, Link, Code } = $.ui.resolve(e)
+    const [subject, current] = await Promise.all([read($, detail), read($, view)])
+    const rows = subject?.kind === 'help' && current.project !== undefined ? helpRows(current.project, text, lang) : []
+    return renderRows({ Box, Text, Button, Link, Code }, rows, press => pressed($, press, lang, text))
   })
 
   // the band (D-11): the engine's under a survey and outside a devkit project; else its line and the button that only opens the pane

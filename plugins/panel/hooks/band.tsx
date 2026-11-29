@@ -1,6 +1,6 @@
 // The band above the prompt box (coordination-panels D-11, `mock/Band.dc.html`): one line and the button that only opens the pane.
 // On a change's branch the change line, from the session's change's own state and `tasks.md` (`own`, D-5; while the change panel
-// shows that change, `change`, later phases); elsewhere the roadmap line with the figures of every board (D-13); before any read
+// shows that change, `change`); elsewhere the roadmap line with the figures of every board (D-13); before any read
 // `◐ devkit`. The glyph is drawn apart from the line: green when Claude acts, the accent when the owner does.
 
 import type { BoxProps, ButtonProps, ElementConstructor, RenderElement, TextProps } from 'claude-code'
@@ -20,7 +20,8 @@ const GLYPH = '◐'
 /** The band's line from the last read (D-11). */
 export const bandLine = (v: PanelsView, text: PanelText): BandLine => {
   if (v.kind !== 'report' || v.refreshedAt === undefined) return { text: text.band.line }
-  const own = v.own
+  // the session's change: the change panel's reads while it shows that change, else its own reads behind another panel (D-5)
+  const own = v.change?.isSession === true ? v.change : v.own
   if (own !== undefined) {
     const state = own.state?.value
     // the session's change with no state read: its glyph and id alone

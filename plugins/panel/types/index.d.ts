@@ -282,6 +282,9 @@ export type PanelsChange = {
 /** The session's own change while another panel is shown (D-5): its state and `tasks.md` phases, for the band. */
 export type PanelsOwn = { id: string; state?: PanelsKept<PanelsState>; phases?: PanelsPhases }
 
+/** What the second pane `devkit-panel-detail` shows (D-5, D-6): the stage detail of the change shown, or the help panel. */
+export type PanelsDetail = { kind: 'stage' } | { kind: 'help' }
+
 /** The view the new pane, the band and the `status` text draw from (D-5), stored under the `panels-1` shape. */
 export type PanelsView = {
   kind: 'not-devkit' | 'no-scripts' | 'report'
@@ -317,8 +320,8 @@ declare module 'claude-code' {
       unfolded: Record<string, boolean>
       /** The owner button whose text sits in the prompt box (design D10). */
       filled: { key: string; text: string } | null
-      /** The detail pane's subject, with its two marks (design D20); null while the pane is closed. */
-      detail: Shaped<{ subject: DetailSubject; full: boolean; copied: boolean; copyFailed?: boolean } | null>
+      /** The second pane's subject (coordination-panels D-5, D-6): the stage detail or the help panel; null while it is closed. */
+      detail: Shaped<PanelsDetail | null>
     }
   }
 }

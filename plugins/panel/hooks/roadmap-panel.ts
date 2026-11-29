@@ -171,7 +171,7 @@ export const roadmapRows = (v: PanelsView, text: PanelText, ctx: RoadmapCtx): Ro
     if (board.roadmaps.length === 0) rows.push({ kind: 'text', key: 'no-roadmap', text: text.noRoadmap })
     const states = statesOf(v)
     board.roadmaps.forEach((r, i) => rows.push(...boardRows(r, i, board, v, states, text, ctx)))
-    rows.push(space('help', 2), { kind: 'heading', key: 'help', text: text.helpLink.label, right: text.helpLink.hint, dim: true })
+    rows.push(space('help', 2), { kind: 'heading', key: 'help', text: text.helpLink.label, right: text.helpLink.hint, dim: true, press: { key: 'help', action: { kind: 'help' } } })
   }
   rows.push(space('footer'), { kind: 'foot', key: 'footer', text: footerLine(v, text, ctx.now, ctx.busy) })
   return rows

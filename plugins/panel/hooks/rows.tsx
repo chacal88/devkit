@@ -4,7 +4,7 @@
 // of one or two rows, never a run of glyphs sized to a column count (CONTRIBUTING.md, "Testing a mod pack"). Text on a tint carries
 // its own ink, so a dark theme stays readable.
 
-import type { BoxProps, ButtonProps, ElementConstructor, RenderElement, TextProps } from 'claude-code'
+import type { BoxProps, ButtonProps, CodeProps, ElementConstructor, LinkProps, RenderElement, TextProps } from 'claude-code'
 
 import { MOCK } from './look'
 import type { StageMark } from './model'
@@ -12,23 +12,41 @@ import type { Who } from './text'
 
 /** A glyph and its colour (who acts, or a mark's state). */
 export type Glyph = { char: string; color: string }
-/** What a press does: a read, or unfolding a list. Nothing else is pressable (the pane is read-only). */
-export type Action = { kind: 'refresh' } | { kind: 'unfold'; key: string }
+/**
+ * What a press does: a read, unfolding a list, opening the help panel or the stage detail in the second pane, closing it, or showing
+ * the roadmap panel. Nothing else is pressable (the pane is read-only).
+ */
+export type Action = { kind: 'refresh' } | { kind: 'unfold'; key: string } | { kind: 'help' } | { kind: 'stage' } | { kind: 'close' } | { kind: 'roadmap' }
 /** A press: the element's key and its action. */
 export type Press = { key: string; action: Action }
 
 /**
  * One row of a screen. `title` the title bar with its button; `caption` a dim line; `text` a body line; `heading` a left and a right
- * text (a pill, or a press); `line` a glyph, a text, a right text, a line under it and the stage marks, on a tint when it is acting;
- * `wagons` chips in a wrapping row; `box` rows on the Now box's tint; `space` a divider of `rows` rows; `foot` the footer.
+ * text (a pill, or a press); `line` a glyph, a text, a right text, a line under it and the stage marks, on a tint when it is acting,
+ * its text a press or a `file://` link; `wagons` chips in a wrapping row; `bar` a share done as two Boxes, with its label; `code` a
+ * command; `box` rows on the Now box's tint; `space` a divider of `rows` rows; `foot` the footer.
  */
 export type Row =
   | { kind: 'title'; key: string; text: string; button?: { label: string; press: Press } }
   | { kind: 'caption'; key: string; text: string }
   | { kind: 'text'; key: string; text: string; strong?: boolean; size?: 'heading' }
   | { kind: 'heading'; key: string; text: string; right?: string; pill?: { text: string; who: Who }; press?: Press; dim?: boolean }
-  | { kind: 'line'; key: string; glyph?: Glyph; text: string; strong?: boolean; right?: string; sub?: string; marks?: StageMark[]; tint?: boolean }
+  | {
+      kind: 'line'
+      key: string
+      glyph?: Glyph
+      text: string
+      strong?: boolean
+      right?: string
+      sub?: string
+      marks?: StageMark[]
+      tint?: boolean
+      press?: Press
+      link?: string
+    }
   | { kind: 'wagons'; key: string; chips: string[] }
+  | { kind: 'bar'; key: string; percent: number; label: string }
+  | { kind: 'code'; key: string; text: string }
   | { kind: 'box'; key: string; rows: Row[] }
   | { kind: 'space'; key: string; rows: number }
   | { kind: 'foot'; key: string; text: string }
@@ -71,6 +89,10 @@ const rowText = (row: Row): string[] => {
     }
     case 'wagons':
       return [row.chips.join(' · ')]
+    case 'bar':
+      return [row.label]
+    case 'code':
+      return [row.text]
     case 'box':
       return row.rows.flatMap(rowText)
     case 'space':
@@ -82,10 +104,16 @@ const rowText = (row: Row): string[] => {
 export const rowsText = (rows: readonly Row[]): string[] => rows.flatMap(rowText)
 
 /** The elements `renderRows` draws with. */
-export type RowElements = { Box: ElementConstructor<BoxProps>; Text: ElementConstructor<TextProps>; Button: ElementConstructor<ButtonProps> }
+export type RowElements = {
+  Box: ElementConstructor<BoxProps>
+  Text: ElementConstructor<TextProps>
+  Button: ElementConstructor<ButtonProps>
+  Link: ElementConstructor<LinkProps>
+  Code: ElementConstructor<CodeProps>
+}
 
 /** A screen's rows as the mod's elements; a press calls `onPress` with the row's press. */
-export const renderRows = ({ Box, Text, Button }: RowElements, rows: readonly Row[], onPress: (press: Press) => void): RenderElement => {
+export const renderRows = ({ Box, Text, Button, Link, Code }: RowElements, rows: readonly Row[], onPress: (press: Press) => void): RenderElement => {
   /** A dim text: the theme's dim off a tint, the mock's ink on one. */
   const dim = (isOnTint: boolean): TextProps => (isOnTint ? { color: MOCK.dim } : { dimColor: true })
   const ink = (isOnTint: boolean): TextProps => (isOnTint ? { color: MOCK.ink } : {})
@@ -145,14 +173,24 @@ export const renderRows = ({ Box, Text, Button }: RowElements, rows: readonly Ro
       case 'line': {
         const isTint = row.tint === true
         const onTint = isOnTint || isTint
+        const press = row.press
+        // the line's text: a press (the stage detail), a document's `file://` link, or plain text
+        const label =
+          press !== undefined ? (
+            <Button key={press.key} plain label={row.text} onPress={() => onPress(press)} />
+          ) : row.link !== undefined ? (
+            <Link href={row.link} label={row.text} />
+          ) : (
+            <Text wrap="truncate-end" {...ink(onTint)} {...(row.strong === true ? { weight: 'semibold' as const } : {})}>
+              {row.text}
+            </Text>
+          )
         return (
           <Box key={`line:${row.key}`} flexDirection="column" width="100%" minWidth={0} {...(isTint ? { backgroundColor: MOCK.stepBg, paddingX: 1 } : {})}>
             <Box key={key} flexDirection="row" justifyContent="space-between" alignItems="center" columnGap={1} width="100%" minWidth={0}>
               <Box flexDirection="row" columnGap={1} flexShrink={1} minWidth={0}>
                 {row.glyph !== undefined && <Text color={row.glyph.color}>{row.glyph.char}</Text>}
-                <Text wrap="truncate-end" {...ink(onTint)} {...(row.strong === true ? { weight: 'semibold' as const } : {})}>
-                  {row.text}
-                </Text>
+                {label}
               </Box>
               {row.right !== undefined && (
                 <Text size="caption" {...dim(onTint)}>
@@ -187,6 +225,20 @@ export const renderRows = ({ Box, Text, Button }: RowElements, rows: readonly Ro
                 {` ${chip} `}
               </Text>
             ))}
+          </Box>
+        )
+      case 'bar':
+        // no glyph run: a filled Box as wide as the share done, then a Box that takes the rest, in a row that never wraps
+        return (
+          <Box key={key} flexDirection="row" flexWrap="nowrap" width="100%" height={1} overflow="hidden" flexShrink={0}>
+            <Box width={`${row.percent}%`} height={1} flexShrink={0} backgroundColor={MOCK.done} />
+            <Box flexGrow={1} height={1} backgroundColor={MOCK.rule} />
+          </Box>
+        )
+      case 'code':
+        return (
+          <Box key={key} flexDirection="row" width="100%" minWidth={0}>
+            <Code source={row.text} />
           </Box>
         )
       case 'box':
