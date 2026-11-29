@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=8 commit=6285ecc341d99094f2772cd59935cde872e02b7a -->
+<!-- devkit-stage proposal result=passed attempt=9 commit=2b0382c0f166b8f025922c7c933fe715538655aa -->
 # Proposal
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
@@ -56,7 +56,7 @@ status line.
 Copied from [requirements.md](requirements.md), with their ids.
 
 - AC-1 `roadmap-panel-from-the-mock`: in a session whose worktree branch is no change, the pane shows the roadmap coordinator's panel with every element of `mock/Manager.dc.html`: the title bar with Refresh, the header (roadmap name, "N of M changes archived. K left.", the run's places), the "Now" box with who acts, the groups In progress, Ready to start, Waiting for another change (each naming the change it waits for) and Stuck (with the reason, or the empty line), the folded Archived with its count, "› How to use" and the footer.
-- AC-2 `train-strip-and-dots`: the roadmap panel draws, above the groups, one wagon per round of the roadmap with its delivered count out of its total, and each line under In progress carries a row of stage dots, one per stage of the change's `stages`, with the stages before the current one marked done and the current one marked now.
+- AC-2 `train-strip-and-dots`: the roadmap panel draws, above the groups, one wagon per round of the roadmap that has lines and is not yet complete, with its delivered count out of its total (a round with no line is not drawn; a board whose every round with lines is complete says so in one line), and each line under In progress carries a row of stage dots, one per stage of the change's `stages`, with the stages before the current one marked done and the current one marked now.
 - AC-3 `one-board-per-roadmap`: with `openspec/roadmap.md` and `openspec/roadmaps/alpha.md`, the roadmap panel draws two boards, `default` first, each with its own name, counts, strip and groups; the board of a roadmap with no run file reads "no run under way"; with only the default roadmap one board is drawn.
 - AC-4 `board-json`: `roadmap-loop.mjs` prints the board as JSON, per roadmap: name, archived and total counts, the run's places or none, the rounds with their counts, and the five groups with, for a waiting change, the id it waits for and, for a stuck one, the reason; the text board and the JSON board put every change in the same group.
 - AC-5 `change-panel-from-the-mock`: in a session whose worktree branch is an unarchived change, the pane shows that change's panel with every element of `mock/Main.dc.html`: the header (id, the proposal's one-line summary, repository and branch, driver and ship mode), the "Now" box with who acts, the stages with ✓, ●, ○ or – and "N of M", the Subagents section, the Documents links, "› Roadmap" with its count, "› How to use" and the footer.

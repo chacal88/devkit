@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=8 commit=6285ecc341d99094f2772cd59935cde872e02b7a -->
+<!-- devkit-stage design result=passed attempt=9 commit=2b0382c0f166b8f025922c7c933fe715538655aa -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -306,12 +306,12 @@ opened only on a press with `focus` and `closeOnEscape`; its `ui.close` clears `
 | 1 | Title bar, Refresh | none; press: a read | `devkit · manager`, `↻ Atualizar` | `devkit · manager`, `↻ Refresh` |
 | 2 | Header caption (first board) | none | `Esta conversa cuida do roadmap` | `This conversation looks after the roadmap` |
 | 3 | Board title | `roadmaps[i].name` (board) | the name | the name |
-| 4 | Count line | `archived`, `total` (board) | `<a> de <t> changes arquivadas. Faltam <t-a>.` | `<a> of <t> changes archived. <t-a> left.` |
+| 4 | Count line | `archived`, `total` (board) | `<a> de <t> changes arquivadas. Faltam <t-a>.`, `Falta 1.` when one is left | `<a> of <t> changes archived. <t-a> left.` (`1 left.` reads the same) |
 | 5 | Places line | `places` (board), `null` when no run file | `até <p> changes ao mesmo tempo, nesta execução` / `sem execução em andamento` | `up to <p> changes at a time, in this run` / `no run under way` |
 | 6 | Now box: caption, pill, headline (drawn once, above the first board) | `actingCount` over every board (D-13), `whoActs(state)` (state) | `Agora`; `Claude age` / `você age`; `Nada espera a sua aprovação` / `<id> espera você` / `<n> changes esperam você` | `Now`; `Claude acts` / `you act`; `Nothing waits for your approval` / `<id> waits for you` / `<n> changes wait for you` |
-| 7 | Now box text | `inProgressSum` over every board (D-13); the first waiting change by D-13's order, with its reason: the state's `reason.text` for an in-progress change, the board's `groups.stuck[].reason` for a stuck line | `As <k> changes em andamento seguem sozinhas. Quando uma precisar de você, ela aparece aqui.` / the reason | `The <k> changes in progress go on by themselves. When one needs you, it shows here.` / the reason |
+| 7 | Now box text | `inProgressSum` over every board (D-13); the first waiting change by D-13's order, with its reason: the state's `reason.text` for an in-progress change, the board's `groups.stuck[].reason` for a stuck line | nothing waits: `As <k> changes em andamento seguem sozinhas. Quando uma precisar de você, ela aparece aqui.`; one waits (the headline names it): its reason; several wait (the headline gives the count): `<id>: <reason>` of the first waiting change (as built in phase 3, `roadmap-panel.ts`) | `The <k> changes in progress go on by themselves. When one needs you, it shows here.`; its reason; `<id>: <reason>` |
 | 8 | Now box foot | none | `Responda na conversa. O painel só mostra.` | `Answer in the conversation. The panel only shows.` |
-| 9 | Train strip | `rounds` (board); glyph ✓ all delivered, ◐ some, ○ none, – no line | `Rodadas`, `<c> de <r> completas`; wagon `<glyph> <label> <d>/<t>` | `Rounds`, `<c> of <r> complete`; the same wagon |
+| 9 | Train strip | `rounds` (board), filtered by the pane: a round with no line (`total` 0) is a note and is dropped; the title counts complete rounds (every line archived) out of the rounds left; a wagon is drawn only for each round left not yet complete, in file order (glyph ◐ some delivered, ○ none); when every round left is complete, one line instead of the wagons; a board with no round left (no round, or only rounds with no line) draws neither title nor strip. The JSON keeps emitting the empty rounds (T-11); the pane filters | `Rodadas`, `<c> de <r> completas`; wagon `<glyph> <label> <d>/<t>`; `Todas as rodadas completas.` | `Rounds`, `<c> of <r> complete`; the same wagon; `Every round complete.` |
 | 10 | In progress heading | `groups.inProgress.length`, `places` | `Em andamento`, `<n> de <p>` or `<n>` | `In progress`, `<n> of <p>` or `<n>` |
 | 11 | In-progress line | `groups.inProgress[j].id` (board); `stageTitle`, `phase`, `state` (state); `phases` (board); `stageCount` | `<id>`, `<k> de <m> etapas ›`; `<stage>[, fase <p> de <P>] · <who>` | `<id>`, `<k> of <m> stages ›`; `<stage>[, phase <p> of <P>] · <who>` |
 | 12 | Stage dots | `stageMarks(stages, stage)` (state) | ✓ ● ○ glyphs | the same |
@@ -415,7 +415,7 @@ space ends the value.
 
 | # | Element | Source | pt-BR | en |
 |---|---|---|---|---|
-| 1 | Change line (session on a change's branch, whatever panel is shown) | `own` or, when the session's change is shown, `change` (D-5): its state read and `readPhases` of its `tasks.md`, both read on every refresh (D-4 step 3); without the phases (a failed or rootless read) the bracket is left out | `◐ <id> · <stage>[, fase <p> de <P> · <d> de <t> tarefas] · <who>` | `◐ <id> · <stage>[, phase <p> of <P> · <d> of <t> tasks] · <who>` |
+| 1 | Change line (session on a change's branch, whatever panel is shown) | `own` or, when the session's change is shown, `change` (D-5): its state read and `readPhases` of its `tasks.md`, both read on every refresh (D-4 step 3); without the phases (a failed or rootless read) the bracket is left out, the last good stage and who-acts kept; with no state answer at all, the id alone (as built in phase 3) | `◐ <id> · <stage>[, fase <p> de <P> · <d> de <t> tarefas] · <who>` | `◐ <id> · <stage>[, phase <p> of <P> · <d> of <t> tasks] · <who>` |
 | 2 | Roadmap line | `inProgressSum`, `actingCount`, `archivedSum` of `totalSum` over every board (D-13) | `◐ roadmap · <k> em andamento · nada espera você` / `<n> esperam você` `· <a> de <t> arquivadas` | `◐ roadmap · <k> in progress · nothing waits for you` / `<n> wait for you` `· <a> of <t> archived` |
 | 3 | Button | press: `$.ui.open({ id: 'devkit-panel' })` and a read when it was closed | `Abrir painel` | `Open panel` |
 | n/a | Before any read | none | `◐ devkit` with the button | the same |
@@ -567,7 +567,12 @@ the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--boar
   equal and no value empty), `screens.test.tsx` (each screen's rows and text from the fixtures: every
   element of D-7 to D-11 and each conditional branch: a run file or none, an empty and a non-empty Stuck,
   an acting and a non-acting Now box, a line on another machine, a line with no `stages`, the first ready
-  line, 20/21 archived, the Now box drawn once above the first board with every board's counts, the
+  line, 20/21 archived, the strip of rounds (task 5.4: on the real board fixture's `default` 4 wagons, `17i`, `25d`,
+  `20b`, `28j`, under the title `54 de 58 completas`, no wagon for a complete round, a round with no line
+  neither a wagon nor counted in either number, a board whose every round with lines is complete drawing
+  `Todas as rodadas completas.` / `Every round complete.` and no wagon, a board with no round and a board
+  whose rounds all have no line each drawing neither title nor strip), the count line's
+  `Falta 1.` with one line left and `Faltam <n>.` otherwise, the Now box drawn once above the first board with every board's counts, the
   change panel's "› Roadmap" and the band's roadmap line with the sums on the merged tree's board fixture
   (each sum its own case), a change with no stage list, a not-applicable and a failed stage, the fold of the
   agents at three, a non-implementation current stage, a missing gate, both languages) and

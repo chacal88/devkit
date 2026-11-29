@@ -1,0 +1,48 @@
+gate of phase 3 at 2b0382c0, 2026-11-29 11:36, load averages: 5.75 5.16 5.65
+== plugin test plugins/panel
+(pass) D-11 after a read that gave no board, with no session change, the band stays ◐ devkit [0.08ms]
+
+ 267 pass
+ 0 fail
+Ran 267 tests across 4 files. [2.48s]
+exit 0
+== node scripts/test-suite.mjs --own-files --direct
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/panel/hooks/band.tsx, plugins/panel/hooks/detail.ts, plugins/panel/hooks/fixtures/board.ts, plugins/panel/hooks/fixtures/config.ts, plugins/panel/hooks/fixtures/flow.ts, plugins/panel/hooks/fixtures/phases.ts, plugins/panel/hooks/fixtures/state.ts, plugins/panel/hooks/lines.ts, plugins/panel/hooks/look.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/pane.tsx, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/phases.ts, plugins/panel/hooks/project.ts, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/report.ts, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/text.ts, plugins/panel/types/index.d.ts
+selected plugins/openspec/hooks/deliver-check-archive-summary.test.mjs by plugins/panel/hooks/band.tsx, plugins/panel/hooks/detail.ts, plugins/panel/hooks/fixtures/board.ts, plugins/panel/hooks/fixtures/config.ts, plugins/panel/hooks/fixtures/flow.ts, plugins/panel/hooks/fixtures/phases.ts, plugins/panel/hooks/fixtures/state.ts, plugins/panel/hooks/lines.ts, plugins/panel/hooks/look.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/pane.tsx, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/phases.ts, plugins/panel/hooks/project.ts, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/report.ts, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/text.ts, plugins/panel/types/index.d.ts
+selected plugins/openspec/hooks/deliver-check-cli.test.mjs by plugins/panel/hooks/band.tsx, plugins/panel/hooks/detail.ts, plugins/panel/hooks/fixtures/board.ts, plugins/panel/hooks/fixtures/config.ts, plugins/panel/hooks/fixtures/flow.ts, plugins/panel/hooks/fixtures/phases.ts, plugins/panel/hooks/fixtures/state.ts, plugins/panel/hooks/lines.ts, plugins/panel/hooks/look.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/pane.tsx, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/phases.ts, plugins/panel/hooks/project.ts, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/report.ts, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/text.ts, plugins/panel/types/index.d.ts
+selected plugins/openspec/hooks/guard.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/roadmap-board.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/roadmap-board.test.mjs by plugins/openspec/hooks/roadmap-board.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/panel/hooks/band.tsx, plugins/panel/hooks/detail.ts, plugins/panel/hooks/fixtures/board.ts, plugins/panel/hooks/fixtures/config.ts, plugins/panel/hooks/fixtures/flow.ts, plugins/panel/hooks/fixtures/phases.ts, plugins/panel/hooks/fixtures/state.ts, plugins/panel/hooks/lines.ts, plugins/panel/hooks/look.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/pane.tsx, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/phases.ts, plugins/panel/hooks/project.ts, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/report.ts, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/text.ts, plugins/panel/types/index.d.ts
+selected plugins/openspec/hooks/roadmap-loop-followups.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/stage-models-roadmap.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/status-line.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/roadmap-board.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, plugins/panel/hooks/band.tsx, plugins/panel/hooks/detail.ts, plugins/panel/hooks/fixtures/board.ts, plugins/panel/hooks/fixtures/config.ts, plugins/panel/hooks/fixtures/flow.ts, plugins/panel/hooks/fixtures/phases.ts, plugins/panel/hooks/fixtures/state.ts, plugins/panel/hooks/lines.ts, plugins/panel/hooks/look.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/pane.tsx, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/phases.ts, plugins/panel/hooks/project.ts, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/report.ts, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/text.ts, plugins/panel/types/index.d.ts, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/roadmap-board.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+✔ selective-tests-by-map-2 AC-1 T-2 two own files linking one test: both are in its by, and the test is selected once (0.092125ms)
+✔ selective-tests-by-map-2 AC-4 T-22 when the own files cannot be told, the whole suite runs: no origin/main, no git repository, no commit; release files only select nothing (1534.241583ms)
+✔ stage-roles guard: adr-author keeps writing the change's own files and is refused the gate files of others (122.412291ms)
+✔ followups AC-10 draft: an unknown files' language writes the draft in English (1886.866459ms)
+pass 5.0s plugins/core/skills/review-change/scripts/review-round.test.mjs
+pass 249.6s plugins/openspec/hooks/change-loop-compozy.test.mjs
+pass 75.6s plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+pass 166.6s plugins/openspec/hooks/deliver-check-cli.test.mjs
+pass 40.4s plugins/openspec/hooks/guard.test.mjs
+pass 37.6s plugins/openspec/hooks/roadmap-board.test.mjs
+pass 198.9s plugins/openspec/hooks/roadmap-loop-followups.test.mjs
+pass 163.3s plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs
+pass 119.4s plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
+pass 258.5s plugins/openspec/hooks/roadmap-loop.test.mjs
+pass 105.1s plugins/openspec/hooks/stage-models-roadmap.test.mjs
+pass 29.9s plugins/openspec/hooks/status-line.test.mjs
+pass 26.3s plugins/openspec/hooks/test-suite.test.mjs
+pass 0.3s plugins/openspec/hooks/test-tmp.test.mjs
+suite: 14 files, 1426 tests, 1426 pass, 0 fail, 258.5s, concurrency 10
+exit 0
+== python3 scripts/check.py
+all checks passed
+exit 0
+gate: pass

@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=8 commit=6285ecc341d99094f2772cd59935cde872e02b7a -->
+<!-- devkit-stage tasks result=passed attempt=9 commit=2b0382c0f166b8f025922c7c933fe715538655aa -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -22,8 +22,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
 
 | AC | Tasks |
 |---|---|
-| AC-1 | 3.1, 3.2, 6.1 |
-| AC-2 | 2.2, 2.3, 3.1, 3.2, 6.1 |
+| AC-1 | 3.1, 3.2, 5.4, 6.1 |
+| AC-2 | 2.2, 2.3, 3.1, 3.2, 5.4, 6.1 |
 | AC-3 | 1.2, 1.3, 3.1, 3.2, 6.1 |
 | AC-4 | 1.2, 1.3, 1.4 |
 | AC-5 | 4.1, 4.2, 6.1 |
@@ -196,7 +196,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
 - [x] 3.2 Implement `plugins/panel/hooks/rows.tsx`, `roadmap-panel.ts` and `band.tsx`, and draw them from
   `register.tsx` in place of the skeleton (D-5, D-7, D-11). Done when the binary's
   `plugin test plugins/panel` passes.
-- [ ] 3.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
+- [x] 3.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
   exits 0; AC-1, AC-2, AC-3, AC-8, AC-10, AC-15, AC-16 (roadmap panel and band).
 
 ## 4. The change panel, the stage detail and the help panel
@@ -264,6 +264,21 @@ record: `release.md` states the release and the delivery writes it at the merge.
   Done when `python3 scripts/check.py`, `python3 scripts/gen-catalog.py --check` and
   `node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs`
   pass.
+- [ ] 5.4 The strip of rounds and the count line, as the coordinator's decision of 2026-11-29 narrows them
+  (`requirements.md`, AC-2; design.md D-7 #4 and #9). First add to `plugins/panel/hooks/screens.test.tsx`,
+  its red run saved to `proof/red-5.txt` (appended): on `fixtures/board.ts` the `default` board's strip
+  holds 4 wagons (`17i`, `25d`, `20b`, `28j`, in file order) under the title `54 de 58 completas`, and no
+  wagon of a complete round; a round with no line (`total` 0, which the JSON board still emits, T-11) is
+  neither a wagon nor counted in either number of the title; a board whose rounds all have no line draws
+  neither title nor strip; a board whose every round with lines is complete draws `Todas as rodadas completas.` /
+  `Every round complete.` and no wagon (the spec scenario "Every round complete"); a board with no round
+  draws neither title nor strip; the count line reads `Falta 1.` with one line left, `Faltam <n>.`
+  otherwise, and `1 left.` in English (the spec scenario "The count line with one left"); both languages.
+  Then change `plugins/panel/hooks/roadmap-panel.ts`, `rows.tsx` (only if the wagon row needs it) and
+  `text.ts` (the new label in `PT_BR` and `EN`, and the singular). The phase 3 cases on the strip that
+  expected a wagon per round change with them, each named in the commit message with its invariant
+  (the strip's wagons), layer (the roadmap panel's builder) and suite (`plugin test plugins/panel`). Done
+  when the binary's `plugin test plugins/panel` passes.
 - [ ] 5.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
   exits 0 (the evidence gate); AC-8, AC-9, AC-11, AC-14, AC-16 and every AC its earlier phases covered.
 

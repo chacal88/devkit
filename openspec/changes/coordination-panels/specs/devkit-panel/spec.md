@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=8 commit=6285ecc341d99094f2772cd59935cde872e02b7a -->
+<!-- devkit-stage specs result=passed attempt=9 commit=2b0382c0f166b8f025922c7c933fe715538655aa -->
 # Spec Delta
 
 ## Purpose
@@ -48,7 +48,7 @@ SHALL show the roadmap panel again; neither SHALL open a session.
 ### Requirement: The roadmap panel draws one board per roadmap
 The roadmap panel SHALL draw one board per roadmap, `default` first, then the named roadmaps by name.
 Each board SHALL have its name, "N of M changes archived. K left.", the run's places or "no run under
-way", a strip of one wagon per round with its delivered count out of its total, and the groups In
+way", a strip of one wagon per round with lines not yet complete with its delivered count out of its total, and the groups In
 progress, Ready to start, Waiting for another change, Stuck and a folded Archived.
 
 #### Scenario: Two roadmaps
@@ -58,6 +58,22 @@ progress, Ready to start, Waiting for another change, Stuck and a folded Archive
 #### Scenario: Only the default roadmap
 - **WHEN** the project has only `openspec/roadmap.md`
 - **THEN** one board is drawn
+
+#### Scenario: Only the open rounds are wagons
+- **WHEN** a board has 65 rounds, 54 of them with every line archived, 4 with lines not all archived and 7 with no line
+- **THEN** its strip's title reads "54 of 58 complete" and 4 wagons are drawn, one per round with lines not yet complete in file order, and the 7 rounds with no line are neither wagons nor counted
+
+#### Scenario: Only rounds with no line
+- **WHEN** every round of a board has no line
+- **THEN** the board draws neither the strip's title nor a wagon
+
+#### Scenario: Every round complete
+- **WHEN** every round of a board that has lines has them all archived
+- **THEN** the strip's title reads "N of N complete" and one line "Every round complete." stands where the wagons would be
+
+#### Scenario: The count line with one left
+- **WHEN** a board has 73 of 74 lines archived
+- **THEN** its count line reads "73 of 74 changes archived. 1 left.", in Portuguese "73 de 74 changes arquivadas. Falta 1."
 
 #### Scenario: The groups
 - **WHEN** a board holds a change waiting for `a` and a stuck change with a reason
@@ -180,6 +196,10 @@ phase, tasks done out of total and who acts; elsewhere the changes in progress, 
 for the owner and the archived count out of the total, each over every roadmap. Its one button SHALL open the pane and do
 nothing else.
 
+#### Scenario: The session's change could not be read
+- **WHEN** the session is on the branch of a change whose state read fails or passes its time limit
+- **THEN** the band reads the change's id with its last good stage and who acts, without the phase and task part; with no earlier answer it reads the change's id alone, with "Open panel"
+
 #### Scenario: The change line
 - **WHEN** the session is on the branch of a change in phase 5 of 5 of its implementation with 21 of 23 tasks done, running
 - **THEN** the band reads the change's id, "implementation, phase 5 of 5 · 21 of 23 tasks · Claude acts" and "Open panel"
@@ -198,7 +218,7 @@ the pane.
 - **WHEN** the session starts, the pane opens, a turn ends, the timer ticks, `/devkit-panel status` is sent with no word and with each of `roadmap`, `change`, `stage` and `help`, and every button and link of the five screens is pressed
 - **THEN** no prompt is filled or submitted, no tool of the app is called, no file is written, and no pane opens except on the press that asks for it
 
-### Requirement: The pane reads the state, the board and one change's files
+### Requirement: The pane reads the state, the board and the files of the shown and the session's change
 The pane SHALL read the boards (`roadmap-loop.mjs status --board`) and, once per id, from
 `change-loop.mjs state --change <id>` the state of each change in progress on this clone, of the shown
 change and of the session's change; the shown change's `flow-check.mjs <id> --json`, `tasks.md` and
