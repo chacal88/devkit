@@ -2429,10 +2429,10 @@ test('conductor writers delegated: a tick\'s session writes approval.md, retro.m
 const RETRO = 'openspec/changes/a/retro.md';
 const ago = (m) => new Date(Date.now() - m * 60_000).toISOString();
 const claimOf = (session = 'S-w', heartbeat = ago(1)) => ({ session, at: ago(30), heartbeat });
-const putClaims = (root, claims, roadmap = 'default') => {
+const putClaims = (root, claims, roadmap = 'default', train) => {
   const file = GUARD.localRunFilePath(root, roadmap);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify({ version: 1, task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: ago(60) }, queue: ['a', 'b'], claims, holds: {}, ownerWaits: {} }));
+  writeFileSync(file, JSON.stringify({ version: 1, task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: ago(60) }, queue: ['a', 'b'], claims, ...(train === undefined ? {} : { train }), holds: {}, ownerWaits: {} }));
 };
 const writeTool = (root, file, transcript, tool, input, who, session = 'S-w') => run('edit', { cwd: root, tool_name: tool, tool_input: { file_path: join(root, file), ...input }, transcript_path: transcript, session_id: session, ...agent(who) });
 const PROPOSALS = '<!-- devkit-stage retro result=pending attempt=1 commit=none -->\n# Retro: a\n\n## Proposed updates\n\n- Proposal 1: tighten the guard.\n';
@@ -2508,6 +2508,84 @@ test('conductor writers delegated: with a\'s live claim, the tick\'s session and
   const answer = { content: `${PROPOSALS}\n- Answer: apply all\n` };
   assert.equal(writeTool(root, RETRO, tick, 'Write', answer).code, 2, 'an answer before the record-delegated action');
   assert.equal(writeTool(root, RETRO, tickWith(root, delegation('a', 'retro')), 'Write', answer).code, 0, 'after it, the answers are written as before');
+});
+
+// helper-conductor D-39: the tick's session that holds the train's live claim opens train/<n>'s pull request, whatever changes are active.
+const TRAIN_PR = 'gh pr create --base main --head train/3 --title "train 3: a, b" --body-file /x/openspec/trains/3.md';
+const TRAIN_REFUSAL = /the pull request of train\/3 is opened only by the tick's session that holds the train's live claim; this session does not hold it/;
+const prAs = (root, command, transcript, who, session = 'S-w') => run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command }, ...(transcript ? { transcript_path: transcript } : {}), session_id: session, ...agent(who) });
+const trainOf = (claim) => ({ claim, hold: null });
+
+test("conductor train pr: the tick's session holding the live train claim opens train/<n>'s pull request, the command exactly as open-train-pr gives it, with two active changes on the base, and with one active change that has no review", () => {
+  const two = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
+  const one = lkProject(['[ ] item-g'], { 'item-g': {} });
+  for (const root of [two, one]) putClaims(root, {}, 'default', trainOf(claimOf()));
+  assert.equal(prAs(two, TRAIN_PR, tickWith(two)).code, 0, 'two active changes');
+  assert.equal(prAs(one, TRAIN_PR, tickWith(one)).code, 0, 'one active change with no review');
+});
+
+test("conductor train pr: the head is read from --head, --head=, -H and <owner>:train/<n>, and from the checkout's branch train/<n> with no --head", () => {
+  const root = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
+  putClaims(root, {}, 'default', trainOf(claimOf()));
+  const tick = tickWith(root);
+  for (const head of ['--head train/3', '--head=train/3', '-H train/3', '--head octo:train/3', '-H octo:train/3']) {
+    assert.equal(prAs(root, `gh pr create --base main ${head} --title t --body b`, tick).code, 0, head);
+  }
+  assert.match(prAs(root, 'gh pr create --base main --head feat --title t --body b', tick).err, /several active OpenSpec changes \(item-g, item-k\)/, 'another head keeps the rule of today');
+  assert.match(prAs(root, 'gh pr create --base main --head=train/x --title t --body b', tick).err, /several active OpenSpec changes \(item-g, item-k\)/, 'train/x is no train');
+  gitIn(root, 'checkout', '-b', 'train/3');
+  assert.equal(prAs(root, 'gh pr create --base main --title t --body b', tick).code, 0, "the checkout's branch");
+});
+
+test("conductor train pr: train/<n>'s pull request is refused to another session and to an agent of the holder while the train claim is live, and to a tick's session with no train claim, a released one, a stale one or only a change's claim, with no active change too, naming the train's live claim", () => {
+  for (const changes of [{}, { 'item-g': {} }, { 'item-g': {}, 'item-k': {} }]) {
+    const names = Object.keys(changes);
+    const root = lkProject(names.map((n) => `[ ] ${n}`), changes);
+    const tick = tickWith(root);
+    const label = `${names.length} active`;
+    const refused = (what, r) => { assert.equal(r.code, 2, `${what}, ${label}`); assert.match(r.err, TRAIN_REFUSAL, `${what}, ${label}`); };
+    putClaims(root, {}, 'default', trainOf(claimOf()));
+    refused('another session in a tick', prAs(root, TRAIN_PR, tick, undefined, 'S-other'));
+    refused('a session of no run', prAs(root, TRAIN_PR, undefined, undefined, 'S-other'));
+    refused('an agent of the holder', prAs(root, TRAIN_PR, tick, 'tdd-implementer'));
+    putClaims(root, {}, 'default', trainOf(null));
+    refused('no train claim', prAs(root, TRAIN_PR, tick));
+    putClaims(root, {}, 'default', trainOf(claimOf('S-w', ago(600))));
+    refused('a stale claim', prAs(root, TRAIN_PR, tick));
+    putClaims(root, {});
+    refused('no train field', prAs(root, TRAIN_PR, tick));
+    putClaims(root, { 'item-g': claimOf() });
+    refused("only a change's claim", prAs(root, TRAIN_PR, tick));
+    putClaims(root, {}, 'alpha', trainOf(claimOf()));
+    refused("a train claim in a named roadmap's run file only", prAs(root, TRAIN_PR, tick));
+  }
+});
+
+test("conductor train pr: with no live train claim, a session that is no tick's keeps today's rule for train/<n>: refused naming the two active changes, judged by the one active change's reviews, let through with none", () => {
+  const two = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
+  const one = lkProject(['[ ] item-g'], { 'item-g': {} });
+  const none = lkProject([], {});
+  assert.match(prAs(two, TRAIN_PR).err, /several active OpenSpec changes \(item-g, item-k\)/);
+  assert.match(prAs(one, TRAIN_PR).err, /review not approved/);
+  assert.equal(prAs(none, TRAIN_PR).code, 0);
+});
+
+test("conductor train pr: a change branch's pull request is judged by its change's reviews and evidence as before while the train claim is live, the holder's included", () => {
+  const root = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
+  putClaims(root, {}, 'default', trainOf(claimOf()));
+  const tick = tickWith(root);
+  gitIn(root, 'checkout', '-b', 'item-g');
+  const plain = 'gh pr create --base main --title t --body b';
+  for (const [who, transcript, session] of [['the holder', tick, 'S-w'], ['another session', undefined, 'S-other']]) {
+    const r = prAs(root, plain, transcript, undefined, session);
+    assert.equal(r.code, 2, who);
+    assert.match(r.err, /change "item-g": review not approved/, who);
+  }
+  mkdirSync(join(root, 'openspec/changes/item-g/reviews'), { recursive: true });
+  for (const [f, b] of Object.entries(goodReviews)) writeFileSync(join(root, 'openspec/changes/item-g', f), b);
+  writeFileSync(join(root, 'openspec/changes/item-g/evidence.md'), evidence['evidence.md']);
+  assert.equal(prAs(root, plain, tick).code, 0, 'approved and with evidence');
+  assert.equal(prAs(root, plain, undefined, undefined, 'S-other').code, 0, 'approved and with evidence, another session');
 });
 
 // helper-conductor D-38 (c): every refusal a tick's session gets from the guard is also a line of tick-refusals.jsonl.

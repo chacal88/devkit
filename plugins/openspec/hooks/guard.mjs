@@ -1033,6 +1033,30 @@ export function testBranchViolation(cmd, cwd) {
   return null;
 }
 
+// The conducted train's own pull request (D-39). The head of a `gh pr create` segment: the value of `--head`, `--head=` or `-H` (cut after an `<owner>:` prefix), else `branch`;
+// a head the sanitizer blanked reads as ''.
+function prHead(text, branch) {
+  const words = text.split(/\s+/);
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    const value = w === '--head' || w === '-H' ? (words[i + 1] ?? '') : w.startsWith('--head=') ? w.slice(7) : null;
+    if (value !== null) return value.replace(/^[^:\/]*:/, '');
+  }
+  return branch;
+}
+
+// The live train claim of the clone's default run file, the only file that holds `train` (D-39): { session } while `train.claim` has a session and a heartbeat younger than the claim bound,
+// else null. Files only; a run file that cannot be read holds no claim.
+function liveTrainClaim(root) {
+  try {
+    const file = localRunFilePath(root);
+    const claim = file === null ? null : JSON.parse(readFileSync(file, 'utf8'))?.train?.claim;
+    const beat = Date.parse(claim?.heartbeat ?? '');
+    if (typeof claim?.session === 'string' && claim.session !== '' && Number.isFinite(beat) && Date.now() - beat < claimStaleMs()) return { session: claim.session };
+  } catch { /* a run file that cannot be read holds no claim */ }
+  return null;
+}
+
 function prViolation(root, ch) {
   if (ch.ambiguous) return `several active OpenSpec changes (${ch.ambiguous.join(', ')}); name the branch after the change before opening the PR.`;
   const dir = changeDir(root, ch.name);
@@ -1774,6 +1798,13 @@ function guardBash(input) {
       const problems = base ? sliceProblems(root, slice.folder, { base }) : ['no origin/<default branch> to compare the slice with'];
       if (problems.length) block(`slice ${slice.id} does not meet the slice contract: ${problems.join('; ')}`);
       continue;
+    }
+    // A train's pull request is the holder's of the train's live claim, whatever changes are active (design D-39).
+    const head = root && optedIn(root) ? prHead(text, process.env.DEVKIT_BRANCH || process.env.GITHUB_HEAD_REF || gitBranch(root)) : '';
+    if (/^train\/\d+$/.test(head)) {
+      const live = liveTrainClaim(root);
+      if (live?.session === input.session_id && role(input) === '') continue;
+      if (live || inTick(input)) block(`the pull request of ${head} is opened only by the tick's session that holds the train's live claim; this session does not hold it`);
     }
     const ch = root && optedIn(root) && changeAt(root);
     if (!ch) continue;
