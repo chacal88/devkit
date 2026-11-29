@@ -2655,19 +2655,19 @@ test('upfront AC-5 lock agent: a change run on flow 1 refuses devkit-core:requir
 // Invariant (AC-5, D-17): the skills hand the drafted questions to the triage only when the loop's grill action names it in `helpers`, each
 // naming where it reads the permission, and ask the owner every question otherwise. Layer: skill text. Suite: change-loop.
 test('upfront AC-5 skill: the grill skill and the devkit skill hand the triage only when the grill action\'s helpers name it', () => {
+  // helper-conductor D-9 (class E): the check's `triage` action and the coordinating session's `ask.action` are gone; the action is the one `next` (a lone change) or `helper-next` (a tick) printed.
   const grill = readRepo('plugins', 'core', 'skills', 'requirements-grill', 'SKILL.md');
-  const step = grill.slice(grill.indexOf('### 2b. Triage first'), grill.indexOf('### 3. Grill on the four axes')).replace(/\s+/g, ' ');
+  const step = grill.slice(grill.indexOf('### 2b. Triage first'), grill.indexOf('### 2c. A conducted grill')).replace(/\s+/g, ' ');
   const devkit = readRepo('plugins', 'openspec', 'skills', 'devkit', 'SKILL.md');
   const item = devkit.split('\n').find((l) => l.startsWith('- `grill`:')).replace(/\s+/g, ' ');
-  const triageItem = devkit.split('\n').find((l) => l.startsWith('- `triage`:')).replace(/\s+/g, ' ');
   for (const [name, text] of [['step 2b of the grill skill', step], ['the grill item of the devkit skill', item]]) {
     assert.match(text, /`helpers`[^.]*`requirements-triage`/, `${name}: the helpers name the triage`);
     assert.ok(text.includes('every question goes to the owner, one at a time'), `${name}: with no permission the owner is asked every question`);
-    assert.ok(text.includes('`ask.action`'), `${name}: the coordinating session reads ask.action`);
-    assert.match(text, /`next` \(or `session-next`\)/, `${name}: the action a lone change or a change session reads`);
+    assert.match(text, /the action `next` printed/, `${name}: the action a lone change reads`);
+    assert.doesNotMatch(text, /session-next|ask\.action/, `${name}: names no removed reader`);
   }
-  assert.match(step, /`triage` action[^.]*only for a grill whose `helpers` name/, 'step 2b: the check\'s triage action carries no helpers and is given only for a grill that names them');
-  assert.match(triageItem, /`helpers`/, 'the triage item says the check gives it only for a grill whose helpers name the triage');
+  assert.match(step, /`helper-next` printed, in a roadmap tick/, 'step 2b: a tick reads the action helper-next printed');
+  assert.doesNotMatch(devkit, /^- `triage`:/m, 'the check\'s triage item is gone');
 });
 
 test('upfront AC-11 next: a requirements file set back to pending after the proposal gives the grill', () => {

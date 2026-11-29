@@ -49,7 +49,7 @@ context: |
 
 rules:
   requirements:
-    - Ask the owner every question that nothing written settles; the requirements-triage agent answers the others first, each with its source. Never answer a question yourself. The triage answers first only in the grill of a change that follows flow version 2 or later of its script; in a change on flow 1 the owner answers every question.
+    - "Ask the owner every question that nothing written settles; the requirements-triage agent answers the others first, each with its source. Never answer a question yourself, except in a roadmap run: there a question the triage leaves goes to openspec/standing-answers.md, then to the run's line for the owner, and is answered by its most conservative reading only when the standing answers delegate the grill, each answer naming its source. The triage answers first only in the grill of a change that follows flow version 2 or later of its script; in a change on flow 1 the owner answers every question."
   proposal:
     - Keep it under two pages; the how belongs in design.md. When a sibling change has merged since the branch was cut, merge origin/main before the plan is written and before its first readiness round, so every claim about the base is true when the review reads it.
     - Every sentence stating a fact about the repository is true at the commit that ships it; a task that corrects such a claim names every file that repeats it

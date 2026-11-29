@@ -9,13 +9,13 @@ import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { basename } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
-import { git, doRun, doNext, jsonOf, projectWith, roadmapText, cmd, FLAGS, cleanEnvLoop, ownerAct, grillAct, put as putFiles, addOpen } from './test-fixtures.mjs';
-import { projectWithRoadmaps, upChange, approve, sdFacts, implAct, blockedAct, archivedAct, githubAct, sessionAct } from './roadmap-loop-fixtures.mjs';
+import { git, doRun, doNext, jsonOf, projectWith, roadmapText, cmd, FLAGS, cleanEnvLoop, ownerAct, grillAct, agentAct, world, put as putFiles, addOpen } from './test-fixtures.mjs';
+import { projectWithRoadmaps, upChange, approve, sdFacts, implAct, blockedAct, archivedAct, githubAct, sessionAct, skillMd, sectionOf } from './roadmap-loop-fixtures.mjs';
 import { render, nextAction } from './change-loop.mjs';
 import * as GUARD from './guard.mjs';
 import { listWorktrees, approvalState } from './deliver-check.mjs';
 import { runFilePath, runFiles, runFileOfChange, readRun, emptyRun, tickReady, localFacts, localRunFilePath, localRunFiles, pruneOccupied, CLAIM_STALE_MS, limitOf, capacityOf, gatesOf, concurrencyOf } from './run-file.mjs';
-import { placeDecision, limitOf as limitOfLoop, sweepRun, helperEnd, sessionDecide, runCommand, capSentence, mergeGate } from './roadmap-loop.mjs';
+import { placeDecision, limitOf as limitOfLoop, sweepRun, helperEnd, sessionDecide, runCommand, capSentence, mergeGate, boardOf } from './roadmap-loop.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { lkProject, lkStopInput, lkAgentInput, lkOpts, withTmp, recordOf, nothingRecorded, lkTranscript, lkPlain, lkAssistant, lkResult, lkTyped, lkMarker, lkRun, envelopeOf, BRIEF, PLANNER_TYPE, LK_SESSION } from './roadmap-loop-fixtures.mjs';
 import { promptOf } from './tick-gate.mjs';
@@ -1430,4 +1430,193 @@ test('conductor locks agent: a subagent\'s own hand-off stays allowed in a condu
   lockRun(root, { claims: { a: mine() } });
   const d = roadmapAgentDecision(lkAgentInput(root, tickRun(root), PLANNER_TYPE, BRIEF('a'), { agent_type: 'devkit-core:tdd-implementer', agent_id: 'agent-0001' }), lkOpts());
   assert.deepEqual([d.decision, d.why], ['allow', 'subagent']);
+});
+
+// ---- helper-conductor: the devkit skill's Roadmap part (D-7, D-9, D-25, task 4.2) ----
+// Invariant: the skill's text says each rule of the conductor, in three parts (the typed command, a tick, what stays), and the tick's part
+// reads whole as a file, forbids the question box and the scheduled-task verbs the conductor never calls, and no helper agent or tick skill exists.
+// Layer: the text of the devkit skill. Suite: roadmap-loop.
+const PACK_DIR = join(dirname(new URL(import.meta.url).pathname), '..');
+const roadmapPart = () => sectionOf(skillMd(), '## Roadmap', '\n## Status');
+const typedPart = () => sectionOf(roadmapPart(), '### The typed command', '### A tick');
+const tickPart = () => sectionOf(roadmapPart(), '### A tick', '### What stays');
+const staysPart = () => sectionOf(roadmapPart(), '### What stays', '\n## ');
+
+test('conductor skill typed: the typed command loads the scheduled-task tools, installs the one task, watches the owner list and says the @run line once', () => {
+  const part = typedPart();
+  assert.ok(part.includes('select:mcp__scheduled-tasks__list_scheduled_tasks,mcp__scheduled-tasks__create_scheduled_task'));
+  assert.match(part, /roadmap-loop\.mjs reply roadmap-no-scheduler/);
+  assert.match(part, /`install-task`/);
+  assert.match(part, /--after task=exists:<id>/);
+  assert.match(part, /--after task=installed:<id>/);
+  assert.match(part, /--after task=refused/);
+  assert.match(part, /roadmap-loop\.mjs owner-watch --session \$\{CLAUDE_SESSION_ID\}/);
+  assert.match(part, /owner-waits --session/);
+  assert.match(part, /answered --change <id> --gate <g>/);
+  assert.match(part, /`@run` line/);
+  assert.match(part, /roadmap-loop\.mjs reply roadmap-owner-line --param id=<change> --param gate=<gate>/);
+  assert.match(part, /reply roadmap-task-installed/);
+  assert.match(part, /--change @run --gate task-left/);
+  assert.match(part, /`stop`/);
+  assert.match(part, /--test-gates \$\{user_config\.test_gates\} --test-concurrency \$\{user_config\.test_concurrency\}/);
+  assert.doesNotMatch(part, /--change-sessions|--cron\b/);
+});
+
+test('conductor skill tick: the tick part runs tick, carries out its output and drives one claimed change with helper-next, in the background, ending the turn after each hand-off', () => {
+  const part = tickPart();
+  assert.match(part, /roadmap-loop\.mjs" tick --session|roadmap-loop\.mjs tick --session/);
+  assert.match(part, /record-delegated/);
+  assert.match(part, /tick-recorded --change <id> --gate <g>/);
+  assert.match(part, /helper-next --change <id> --session <session> --after <progressKey>/);
+  assert.match(part, /`end` of `helper-next`/);
+  assert.match(part, /background/);
+  assert.match(part, /end the turn/);
+  assert.match(part, /completion notice/);
+  assert.match(part, /the sweep/);
+  assert.match(part, /never write a gate file \(`approval\.md`, a retro answer\) or a request answer outside the sweep/i);
+  assert.match(part, /precheck --change <id>/);
+  assert.match(part, /skip --change <id> --source <file:line>/);
+  assert.match(part, /siblings --change <id>/);
+  assert.match(part, /- Siblings:/);
+  assert.match(part, /request --change <id> --gate <g> --file/);
+  assert.match(part, /owner-wait --change <id> --gate grill --question/);
+  assert.match(part, /helper-release --change <id>/);
+  assert.match(part, /pushed --change <id> --gate <g>/);
+  assert.match(part, /select:PushNotification/);
+  assert.match(part, /train-end --kind/);
+  assert.match(part, /test-run --train --kind suite -- <detail\.command>/);
+  assert.match(part, /requirements-grill/);
+  assert.match(part, /Workflow/);
+  assert.match(part, /devkit-roadmap-tick:/);
+});
+
+test('conductor skill tick: the tick part reads whole as a file at the note\'s path, with no skill-dir or setting placeholder', () => {
+  const part = tickPart();
+  assert.doesNotMatch(part, /<skill-dir>|\$\{user_config|\$\{CLAUDE_SESSION_ID\}|\$ARGUMENTS/);
+  assert.match(part, /<pack>\/hooks\/roadmap-loop\.mjs/);
+  assert.match(part, /the note's path/);
+});
+
+test('conductor AC-6 skill: the tick part names helper-next, request, helper-release and test-run, AskUserQuestion and the scheduled-task verbs only as forbidden, and no helper agent or tick skill exists', () => {
+  const part = tickPart();
+  for (const word of ['helper-next', 'request', 'helper-release', 'test-run']) assert.ok(part.includes(word), word);
+  for (const word of ['AskUserQuestion', 'delete_scheduled_task', 'update_scheduled_task', 'run_scheduled_task']) {
+    const lines = part.split('\n').filter((l) => l.includes(word));
+    if (word === 'AskUserQuestion') assert.ok(lines.length > 0, word);
+    for (const line of lines) assert.match(line, /\bnever\b|\bNever\b|\bno\b/, `${word} appears only as forbidden: ${line}`);
+  }
+  assert.ok(!existsSync(join(PACK_DIR, 'agents', 'roadmap-helper.md')));
+  assert.ok(!readdirSync(join(PACK_DIR, 'agents')).some((f) => /roadmap-helper/.test(f)));
+  assert.ok(!existsSync(join(PACK_DIR, 'skills', 'devkit-tick')));
+  assert.match(skillMd(), /^disable-model-invocation: true$/m);
+  assert.match(skillMd(), /^argument-hint: ".*roadmap \[<name>\] \[round <k>\] \[<n> \| stop\] \| roadmap tick/m);
+});
+
+test('conductor AC-22 skill: the settings list holds test_gates and test_concurrency, the typed call carries them, and the tick sends its own test commands through test-run', () => {
+  const md = skillMd();
+  assert.match(md, /`test_gates` setting, `\$\{user_config\.test_gates\}`/);
+  assert.match(md, /`test_concurrency` setting, `\$\{user_config\.test_concurrency\}`/);
+  const part = tickPart();
+  assert.match(part, /test-run --change <id> --kind gate -- <command>/);
+  assert.match(part, /--kind suite/);
+  assert.match(part, /DEVKIT_TEST_CONCURRENCY/);
+  const stays = staysPart();
+  assert.match(stays, /test_gates/);
+  assert.match(stays, /test_concurrency/);
+  assert.match(stays, /load_limit/);
+  assert.match(stays, /machines/);
+});
+
+test('conductor skill never: the Never list allows the one scheduled task of a roadmap run and no other cron, task or change session', () => {
+  const md = skillMd();
+  const never = md.slice(md.indexOf('\n## Never'));
+  assert.match(never, /- Create a cron or any scheduled wake-up, except the one scheduled task of a roadmap run that `roadmap-loop\.mjs run` asks for on the owner's typed `\/devkit roadmap`; never delete, pause or run a task: at the run's end the owner deletes it in the app\./);
+  assert.doesNotMatch(never, /session per change|session-start tool|periodic check/);
+  for (const gone of ['### A session per change', '### Every change in this session', '### The periodic check', 'devkit-session', '--change-sessions', 'session-next']) assert.ok(!md.includes(gone), gone);
+});
+
+// ---- helper-conductor: the ship-change rows of the gates a tick records (D-19, D-20, task 4.4) ----
+// Invariant: the two gate rows say what a conducted run adds (the request's summary, the delegated words a tick's sweep writes after record-delegated, the
+// siblings line) and keep "the owner's own message" for every gate the standing answers do not delegate by name. Layer: the text of the ship-change skill. Suite: roadmap-loop.
+const shipRow = (step) => readFileSync(join(PACK_DIR, 'skills', 'ship-change', 'SKILL.md'), 'utf8').split('\n').find((l) => l.startsWith(`| \`${step}\` |`));
+
+test('conductor AC-16 rows: stop-plan-approval names the request summary, the delegated words of the sweep, the siblings line and the one exception', () => {
+  const row = shipRow('stop-plan-approval');
+  assert.ok(row, 'the row');
+  assert.match(row, /In a conducted roadmap run the summary is the request's `## Summary`/);
+  assert.ok(row.includes('delegated to <who> in openspec/standing-answers.md:<line>: "<quote>"'), 'the delegated words');
+  assert.match(row, /written by a tick's session in its sweep, after its `record-delegated` action, never in the drive that reached the gate/);
+  assert.match(row, /`- Siblings: <b> \(<first shared path>\[, \+<k> more\]\); order: <the owner's order, else "the second to reach its pull request merges the base first">`/);
+  assert.match(row, /after the `- Owner's words:` line/);
+  assert.match(row, /Never write it from your own reading, from a subagent's report or from a cron-started run without the owner's message, except a gate the standing answers delegate by name, recorded by the tick's session as above/);
+  assert.match(row, /up to 200 characters/);
+});
+
+test('conductor AC-16 rows: stop-retro-answers names the delegated words of the sweep and the one exception', () => {
+  const row = shipRow('stop-retro-answers');
+  assert.ok(row, 'the row');
+  assert.ok(row.includes('delegated to <who> in openspec/standing-answers.md:<line>: "<quote>"'), 'the delegated words');
+  assert.match(row, /written by a tick's session in its sweep, after its `record-delegated` action, never in the drive that reached the gate/);
+  assert.match(row, /Never answer for the owner, except a gate the standing answers delegate by name, recorded by the tick's session as above/);
+});
+
+// ---- helper-conductor: the board of a conducted run (D-8, D-9, task 4.5) ----
+// Invariant: in a run that records its task, the board's owner block lists each line for the owner of the run file with where to answer it (the typed session),
+// the train's line and the end's `@run` line with the task to delete; an open change nobody claimed reads that it goes on at the next tick. Every text exists in both
+// languages. Layer: boardOf and `status`. Suite: roadmap-loop.
+const BLOCKS = { 'status-owner': 'owner', 'status-running': 'running', 'status-blocked': 'blocked', 'status-queue': 'queue', 'status-outside': 'outside' };
+const boardPlaced = (text, lang) => {
+  const headings = Object.fromEntries(Object.entries(BLOCKS).map(([key, block]) => [render(lang, key), block]));
+  const out = {};
+  let block = null;
+  for (const line of text.split('\n')) {
+    if (headings[line]) { block = headings[line]; continue; }
+    const m = /^ {2}(\S+?) +(.*)$/.exec(line);
+    if (m && block) out[m[1]] = [block, m[2]];
+  }
+  return out;
+};
+const lineFor = (gate, over = {}) => ({ gate, questions: [], request: null, summary: null, at: minutes(-5), shown: [], pushedAt: null, ...over });
+
+test('conductor AC-7 board: an owner line, the train\'s line and the @run line sit in the owner block with where to answer, an unclaimed open change goes on at the next tick', () => {
+  const f = (lang) => ({
+    ...world({ lang, lines: ['[ ] a', '[ ] b', '[ ] c'], actions: { a: ownerAct('a'), b: agentAct('b'), c: agentAct('c') } }),
+    run: run({ queue: ['a', 'b', 'c'], claims: { b: { session: 's1', at: new Date().toISOString(), heartbeat: new Date().toISOString() } }, ownerWaits: { a: lineFor('approval'), '@train': lineFor('merge'), '@run': lineFor('task-left', { questions: [TASK.id] }) } }),
+  });
+  for (const lang of ['en', 'pt-BR']) {
+    const here = render(lang, 'status-owner-here');
+    const placed = boardPlaced(boardOf(f(lang)), lang);
+    assert.deepEqual(placed.a, ['owner', `${render(lang, 'gate.approval')} · ${here}`], `${lang}: a waits for the owner and says where`);
+    assert.deepEqual(placed['@train'], ['owner', `${render(lang, 'gate.merge')} · ${here}`], `${lang}: the train's line`);
+    assert.deepEqual(placed[TASK.id], ['owner', render(lang, 'gate.task-left')], `${lang}: the @run line names the task to delete`);
+    assert.deepEqual(placed.b, ['running', 'Proposal'], `${lang}: a claimed change reads its stage`);
+    assert.deepEqual(placed.c, ['running', render(lang, 'running.next-tick')], `${lang}: an unclaimed open change goes on at the next tick`);
+  }
+  assert.equal(render('en', 'status-owner-here'), 'answer in the session the run was typed in');
+  assert.equal(render('en', 'gate.task-left'), 'the run\'s scheduled task, to delete in the app');
+  assert.notEqual(render('pt-BR', 'running.next-tick'), render('en', 'running.next-tick'));
+});
+
+test('conductor AC-7 board: with no task recorded the board is the board it was, and a line of a run without its task shows nowhere else', () => {
+  const lines = ['[ ] a', '[ ] c'];
+  const plain = world({ lines, actions: { a: ownerAct('a'), c: agentAct('c') } });
+  const without = { ...plain, run: run({ task: null, queue: ['a', 'c'], ownerWaits: { a: lineFor('approval') } }) };
+  assert.equal(boardOf(without), boardOf(plain), 'no task: no conducted words');
+});
+
+test('conductor AC-7 board: the new texts exist in both languages and keep the register of their neighbours', () => {
+  for (const key of ['roadmap-no-scheduler', 'roadmap-task-installed', 'roadmap-owner-line', 'status-owner-here', 'running.next-tick']) {
+    for (const lang of ['en', 'pt-BR']) assert.ok(render(lang, key, { id: 'a', gate: 'approval' }).length > 0, `${lang} ${key}`);
+  }
+  assert.equal(render('en', 'roadmap-no-scheduler'), '/devkit roadmap needs the app\'s scheduled tasks, which this session does not have: nothing was started.');
+  assert.equal(render('en', 'roadmap-task-installed'), 'The run is under way: a scheduled task of this project moves each change by itself, and what needs you is asked here.');
+  assert.equal(render('en', 'roadmap-owner-line', { id: 'a', gate: 'approval' }), `a waits for ${render('en', 'gate.approval')}: answer here, and the run goes on.`);
+});
+
+test('conductor AC-7 board: status over a conducted project lists the owner line of its change with where to answer it', () => {
+  const root = claimedChange({ run: { claims: {}, ownerWaits: { a: lineFor('approval') } } });
+  const r = cmd(root, ['status', ...FLAGS]);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const placed = boardPlaced(r.stdout, 'en');
+  assert.deepEqual(placed.a, ['owner', `${render('en', 'gate.approval')} · ${render('en', 'status-owner-here')}`], r.stdout);
 });

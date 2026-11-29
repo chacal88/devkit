@@ -1741,7 +1741,7 @@ test('upfront AC-6 guard: approval.md refuses a write by devkit-core:requirement
 test('upfront AC-5 skill: the grill rule of config.yaml and of the four schema files names the triage and forbids answering yourself', () => {
   const root = join(here, '..', '..', '..');
   const read = (...p) => readFileSync(join(root, ...p), 'utf8').replace(/\s+/g, ' ');
-  const RULE = 'Ask the owner every question that nothing written settles; the requirements-triage agent answers the others first, each with its source. Never answer a question yourself.';
+  const RULE = 'Ask the owner every question that nothing written settles; the requirements-triage agent answers the others first, each with its source. Never answer a question yourself, except in a roadmap run: there a question the triage leaves goes to openspec/standing-answers.md, then to the run\'s line for the owner, and is answered by its most conservative reading only when the standing answers delegate the grill, each answer naming its source.'; // helper-conductor D-9 (class E)
   assert.ok(read('openspec', 'config.yaml').includes(RULE), 'openspec/config.yaml rules.requirements');
   for (const dir of [['plugins', 'openspec', 'schemas'], ['openspec', 'schemas']]) {
     for (const script of ['devkit', 'devkit-lite']) {
@@ -1758,7 +1758,10 @@ test('upfront AC-5 skill: the grill rule of config.yaml and of the four schema f
     assert.ok(skill.includes(part), `the grill skill holds: ${part}`);
   }
   assert.ok(skill.indexOf('### 2b. Triage first') > skill.indexOf('### 2. Gather the ammunition') && skill.indexOf('### 2b. Triage first') < skill.indexOf('### 3. Grill on the four axes'), 'step 2b sits between 2 and 3');
-  assert.match(skill, /- Answer a question yourself/, 'the Never list keeps it');
+  assert.match(skill, /- Answer a question yourself[^\n]*outside a conducted grill \(step 2c\)/, 'the Never list keeps it, ending with D-9\'s words');
+  const conducted = skill.slice(skill.indexOf('### 2c. A conducted grill'), skill.indexOf('### 3. Grill on the four axes')).replace(/\s+/g, ' ');
+  assert.ok(skill.indexOf('### 2c. A conducted grill') > skill.indexOf('### 2b. Triage first'), 'step 2c follows 2b');
+  for (const part of ['`conducted: true`', '`standing.answers`', '`openspec/standing-answers.md:<line>`', '`standing.delegations.grill`', '`owner-wait`', 'no question is asked with AskUserQuestion']) assert.ok(conducted.includes(part), `step 2c holds: ${part}`);
 });
 
 // Invariant (AC-5, D-17, D-14): the documents say that devkit and devkit-lite are at flow version 2 from devkit-openspec 0.33.0 on, with the triage added
@@ -2032,7 +2035,7 @@ function skillPart(from, to) {
 // section whatever the driver, so a re-run on the compozy driver runs the setup. Layer: skill text. Suite: guard.
 test('setup AC-1 skill: the hint lists setup right after status, the description names /devkit setup, the skill stays not model-invocable, and Start sends setup to the Setup section on every driver', () => {
   const fm = skillPart('---\n', '\n---\n').split('\n');
-  assert.ok(fm.includes('argument-hint: "change [<request> | <change-id> | <Jira key or link>] | roadmap [<name>] [round <k>] [<n> | stop] | status | setup | train | project [<name>]"'), 'the hint');
+  assert.ok(fm.includes('argument-hint: "change [<request> | <change-id> | <Jira key or link>] | roadmap [<name>] [round <k>] [<n> | stop] | roadmap tick | status | setup | train | project [<name>]"'), 'the hint'); // helper-conductor D-9: the tick joins the hint (class E)
   assert.ok(fm.includes('disable-model-invocation: true'), 'typed only');
   const description = /^description: "(.*)"$/m.exec(fm.join('\n'))?.[1] ?? '';
   assert.ok(description.includes('/devkit train departs the boarded changes of a project with a delivery train, together on one train. /devkit setup sets the project up for the devkit flow, or updates its setup.'), 'the setup sentence right after the train sentence');
@@ -2286,7 +2289,8 @@ test('multi-roadmaps D-14 skill: the Roadmap section names the files, the flags,
   const roadmap = skillPart('\n## Roadmap\n', '\n## Status\n');
   assert.match(roadmap, /^`\/devkit roadmap \[<name>\] \[round <k>\] \[<n> \| stop\]` runs the changes of `openspec\/roadmap\.md` or of `openspec\/roadmaps\/<name>\.md`/m);
   assert.match(roadmap, /The words come in this order: the name, `round <k>`, then the number or `stop`/);
-  assert.match(roadmap, /Every call after `run` carries `--roadmap <name>` when the owner typed a name, and `--round <k>` when the owner typed a round, exactly as typed/);
+  assert.match(roadmap, /`answered --change @run --gate task-left` \(with `--roadmap <name>` for a named run\)/); // helper-conductor (class E): after `run` only the `@run` line's verbs name the roadmap; no call carries `--round`
+  assert.doesNotMatch(roadmap, /--round <k>` when the owner typed a round/);
   assert.match(roadmap, /`roadmap-unknown`, `roadmap-round-unknown` and `roadmap-round-none`: say it and end the turn/);
   assert.match(roadmap, /The first line printed is `devkit-roadmap: <n>` \(or `stop`\); it is the record the locks read: never show it\./);
   assert.match(roadmap, /That line names the roadmap and the round of a named or round run \(`devkit-roadmap: alpha round 2 3`\)/);

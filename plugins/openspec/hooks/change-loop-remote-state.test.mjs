@@ -1871,7 +1871,7 @@ const BLOCK_SENTENCE = "the attribution block of the `ship-change` skill's Attri
 for (const [n, label, start] of [
   [16, 'Loop agent item', '- `agent`: one Agent call'],
   [17, 'Loop agent item (the plain push after a release merge)', '- `agent`: one Agent call'],
-  [18, 'roadmap agent item', '   - `agent`: hand every one'],
+  [18, 'roadmap agent item', '     - `agent`: one Agent call with `run_in_background: true`'], // helper-conductor D-9 (class E): the tick's own agent item
   [19, 'project agent item', '   - `agent`: as the Loop of the change sections says'],
 ]) {
   test(`commit-attribution AC-1 T${n} the ${label} of the devkit skill names the block for the commit agent`, () => {

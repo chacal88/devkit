@@ -491,7 +491,7 @@ it changed `plugins/core/skills/review-change/SKILL.md` and `review-round.*`, wh
 `multi-roadmaps`' later phases or its archive may be on it too), re-read `openspec/config.yaml`, and in
 the same commit edit this file's header (its base line) and any task the merge supersedes (CLAUDE.md).
 
-- [ ] 4.1 The review round in a tick's session (D-7, D-9; probe 2 ran the Workflow):
+- [x] 4.1 The review round in a tick's session (D-7, D-9; probe 2 ran the Workflow):
   `plugins/core/skills/review-change/SKILL.md` "Which path runs" gains D-9's sentence for the
   scheduled prompt of a conducted run. Grep
   `plugins/core/skills/review-change/scripts/review-round.test.mjs` and the other tests for that
@@ -500,7 +500,7 @@ the same commit edit this file's header (its base line) and any task the merge s
   tool for anything but this round" in `Never`. Map: `review-change/SKILL.md` already links
   `review-round.test.mjs`. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^review-round "` passes.
-- [ ] 4.2 The devkit skill and the tick's drive (D-7, D-9): `plugins/openspec/skills/devkit/SKILL.md`
+- [x] 4.2 The devkit skill and the tick's drive (D-7, D-9): `plugins/openspec/skills/devkit/SKILL.md`
   `## Roadmap` rewritten as "The typed command" (the task created on the typed turn, the `@run` line
   said once), "A tick" (the drive of D-7: every rule of "The drive", the precheck, the escalation,
   the push after open, the train with its `depart` through `test-run --train --kind suite` (D-21,
@@ -516,25 +516,25 @@ the same commit edit this file's header (its base line) and any task the merge s
   is named `roadmap-helper` and no `plugins/openspec/skills/devkit-tick/` exists; the `roadmap-loop setting` test's loop over `${user_config.*}` keys
   passes. Check: `claude plugin validate .` exits 0 and
   `node scripts/test-suite.mjs --test-name-pattern="^conductor (skill|AC-6 skill|AC-22 skill)"` passes.
-- [ ] 4.3 The grill and its rule (D-9): step 2c of `plugins/core/skills/requirements-grill/SKILL.md`;
+- [x] 4.3 The grill and its rule (D-9): step 2c of `plugins/core/skills/requirements-grill/SKILL.md`;
   the rule in `openspec/config.yaml`, `plugins/openspec/schemas/devkit/schema.yaml`,
   `plugins/openspec/schemas/devkit-lite/schema.yaml`, `openspec/schemas/devkit/schema.yaml`,
   `openspec/schemas/devkit-lite/schema.yaml`; the class E test "upfront AC-5 skill: the grill rule..."
   of `guard.test.mjs` and "upfront AC-5 skill: the grill skill and the devkit skill hand the triage..."
   of `change-loop-compozy.test.mjs`. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^upfront AC-5 "` passes.
-- [ ] 4.4 The `ship-change` rows (D-19, D-20): `plugins/openspec/skills/ship-change/SKILL.md`
+- [x] 4.4 The `ship-change` rows (D-19, D-20): `plugins/openspec/skills/ship-change/SKILL.md`
   `stop-plan-approval` and `stop-retro-answers`: the summary, the delegated words (written by a
   tick's session in its sweep, after its `record-delegated` action, never in the drive that reached
   the gate), the siblings line, the cron-started sentence. Tests `conductor AC-16 rows`. Check: as in 4.2, and the class K test
   "stage-roles gates: an approved mock-up..." passes unchanged.
-- [ ] 4.5 The messages and the board (D-9, the roadmap-coordination delta): the new keys in both
+- [x] 4.5 The messages and the board (D-9, the roadmap-coordination delta): the new keys in both
   languages in `change-loop.mjs` (before adding them, grep the tests for the key names and for the
   helpers and sample tables that render every key, CLAUDE.md); `boardOf`'s owner block from `ownerWaits` with
   `status-owner-here`, the `@run` line (`gate.task-left` with the task id), the "goes on at the next
   tick" row. Tests `conductor AC-7 board`; the
   message-table parity tests pass. Check: as in 4.2.
-- [ ] 4.6 The docs (D-16): `docs/openspec-flow.md` (with D-25's test capacity),
+- [x] 4.6 The docs (D-16): `docs/openspec-flow.md` (with D-25's test capacity),
   `docs/coordination-design.md`, `docs/roles.md`, `plugins/openspec/README.md` (with
   `test-slots.mjs` and the two settings). Grep the tests for each paragraph's old sentences first; an asserting
   test is a row of D-15 edited in this commit. Check: `python3 scripts/check.py` exits 0.

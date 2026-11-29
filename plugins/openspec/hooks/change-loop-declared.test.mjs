@@ -196,13 +196,10 @@ test('coordinator-loop-fixes AC-1 T12 the skills name reply waiting-pause and wa
   for (const key of ['reply waiting-pause --param id=<id>', 'reply waiting-owner-decision --param id=<id> --param decision=']) {
     assert.ok(loop.includes(key), `the Loop names ${key}`);
   }
-  const every = section(md, '### Every change in this session', '### The periodic check');
-  const item3 = every.split('\n').find((l) => l.startsWith('3. '));
-  assert.ok(item3, 'item 3 of Every change in this session');
-  for (const key of ['roadmap-loop.mjs reply waiting-pause --param id=<id>', 'roadmap-loop.mjs reply waiting-owner-decision --param id=<id> --param decision=']) {
-    assert.ok(item3.includes(key), `item 3 names ${key}`);
-  }
-  assert.ok(item3.includes('both flags'), 'item 3 asks for both flags');
+  // helper-conductor D-9 (class E): a tick never gets a pause, and a decision only the owner can take is a request of gate `decision` that ends the drive.
+  const tick = section(md, '### A tick', '### What stays');
+  assert.ok(tick.includes('A decision only the owner can take, outside the gates: `request --change <id> --gate decision --file <draft>`'), 'the tick names the decision request');
+  assert.doesNotMatch(tick, /waiting-pause|waiting-owner-decision/, 'the tick declares neither reply');
   for (const [name, text] of [['devkit', md], ['devkit-session', sessionSkillMd()]]) {
     assert.doesNotMatch(text, /waiting-owner-decision[^\n]*--param what=/, `${name} passes no --param what= to waiting-owner-decision`);
   }
@@ -333,9 +330,11 @@ test('coordinator-loop-fixes AC-10 T31 the skill\'s gate item and the roadmap it
   assert.ok(gate.includes('reply blocked --param id=<id> --param why=tests-red --param phase=<n>'), 'the exit-3 fallback');
   assert.match(gate, /exit 3/);
   assert.match(gate, /Declare once per red run of the gate/);
-  const item3 = section(md, '### Every change in this session', '### The periodic check').split('\n').find((l) => l.startsWith('3. '));
-  assert.ok(item3.includes('change-loop.mjs declare <id> gate-red --param phase=<n>'), item3);
-  assert.ok(item3.includes('roadmap-loop.mjs reply blocked --param id=<id> --param why=tests-red --param phase=<n>'), item3);
+  // helper-conductor D-9 (class E): the tick's `gate` item (in `### A tick`) holds the same two commands as the old roadmap item 3.
+  const tickGate = section(md, '### A tick', '### What stays').split('\n').find((l) => l.trimStart().startsWith('- `gate`:'));
+  assert.ok(tickGate, 'the tick has a gate item');
+  assert.ok(tickGate.includes('change-loop.mjs" declare <id> gate-red --param phase=<n>'), tickGate);
+  assert.ok(tickGate.includes('roadmap-loop.mjs" reply blocked --param id=<id> --param why=tests-red --param phase=<n>'), tickGate);
 });
 
 // ---------------------------------------------------------------- AC-7: one more review round on the owner's word (D-4)
@@ -660,7 +659,7 @@ test('coordinator-loop-fixes AC-8 T60 loop: the revised plan hands the readiness
   assert.equal(again.detail.plan, DC.planDigest(p.dir));
 });
 
-test('coordinator-loop-fixes AC-8 T61 ship-change\'s stop-plan-approval row writes - Plan: <next.plan>; the devkit skill names ask.action.detail.plan', () => {
+test('coordinator-loop-fixes AC-8 T61 ship-change\'s stop-plan-approval row writes - Plan: <next.plan>; the devkit skill names detail.plan', () => {
   const ship = readFileSync(join(REPO_ROOT, 'plugins', 'openspec', 'skills', 'ship-change', 'SKILL.md'), 'utf8');
   const row = ship.split('\n').find((l) => l.startsWith('| `stop-plan-approval` |'));
   assert.ok(row, 'the stop-plan-approval row');
@@ -669,8 +668,9 @@ test('coordinator-loop-fixes AC-8 T61 ship-change\'s stop-plan-approval row writ
   assert.ok(row.includes('`- Readiness: <next.readiness>`, `- Plan: <next.plan>` (omitted when `next.plan` is null), '), row);
   assert.ok(row.indexOf('`- Plan: <next.plan>`') < row.indexOf('`- Date: <YYYY-MM-DD>`'), 'the plan line comes before the date');
   assert.ok(ship.includes('A change whose tasks are already ticked is resumed without it, unless its approval records a plan the plan files no longer match.'));
-  const perChange = section(skillText(), '### A session per change', '### Every change in this session');
-  assert.ok(perChange.includes('`ask.action.detail.readiness`, `ask.action.detail.plan`'), 'A session per change names the plan digest beside the readiness hash');
+  // helper-conductor D-9 (class E): the typed command part names the plan digest beside the readiness hash of the change's own next.
+  const typed = section(skillText(), '### The typed command', '### A tick');
+  assert.ok(typed.includes('`detail.readiness` and `detail.plan`'), 'The typed command names the plan digest beside the readiness hash');
 });
 
 test('coordinator-loop-fixes AC-8 T115 approvalText writes the plan line right after the readiness line; record-approval writes the digest of the plan it approves', () => {

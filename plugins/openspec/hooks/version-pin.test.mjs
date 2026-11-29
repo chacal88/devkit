@@ -756,7 +756,7 @@ test('version-pin AC-1 writePin: append, replace, drop, collapse, keep', () => {
 
 test('version-pin AC-1 skill: the roadmap opens with the same open command', () => {
   const roadmap = SKILL.slice(SKILL.indexOf('## Roadmap'), SKILL.indexOf('## Status'));
-  assert.match(roadmap, /- `start`: open the changes one after the other[^\n]*change-loop\.mjs open /);
+  assert.match(roadmap, /- `start`: open the change, one at a time[^\n]*change-loop\.mjs" open /); // helper-conductor D-9 (class E): the tick's own start item
 });
 
 test('version-pin AC-3 open: a change opened after the upgrade records flow 2', () => {

@@ -255,36 +255,6 @@ test('upfront AC-9 next: start anyway records the changes queued by the load now
   assert.deepEqual(stateOf(plain).anyway, [], 'a run without a session per change records no permission');
 });
 
-test('upfront AC-13 skill: the periodic check names CronCreate, CronList, CronDelete, archive_session and TaskStop, re-creates a missing check, and approves nothing', () => {
-  const md = skillMd();
-  const roadmap = sectionOf(md, '## Roadmap', '## Status');
-  const first = roadmap.indexOf('### A session per change');
-  const second = roadmap.indexOf('### Every change in this session');
-  const one = roadmap.slice(roadmap.indexOf('1. Run the call below'), first);
-  assert.ok(one.includes('select:CronCreate'), 'step 1 loads the cron tool before run');
-  assert.ok(one.includes('`--cron`'), 'and adds the flag when it loads');
-  const part = roadmap.slice(first, second);
-  for (const text of [
-    'select:CronList', '`CronList`', '`--check-gone`', '`CronCreate` with the action\'s `input` exactly as given', '--check-id <job id>', '`--check-refused`', '`CronDelete` with `{ id }`', '`--check-deleted`',
-    'select:mcp__ccd_session_mgmt__archive_session', '`mcp__ccd_session_mgmt__archive_session` with `{ session_id, reason }`', '--after <id>=session-archived', '--after <id>=session-archive-later',
-    '`TaskStop`', '`push`', '`schedule-check`', '`delete-check`', '`archive-session`', '`stop-own-tasks`', '`triage`',
-  ]) assert.ok(part.includes(text), `the part says ${text}`);
-  const check = roadmap.slice(roadmap.indexOf('### The periodic check'));
-  assert.ok(check.startsWith('### The periodic check'), 'the subsection exists');
-  for (const text of ['`devkit-roadmap-check:`', 'roadmap-loop.mjs check --lang ${user_config.language} --load-limit ${user_config.load_limit}', '`CronList`', '`--check-gone`', '`schedule-check`', 'a job already gone is no error', 'ends the turn with no message']) {
-    assert.ok(check.includes(text), `the subsection says ${text}`);
-  }
-  assert.match(check, /write(s)? no `approval\.md` and no retro answer/);
-  assert.match(check, /hand(s)? no stage/);
-  assert.match(check, /start(s)? no session/);
-  const never = md.slice(md.indexOf('## Never'));
-  assert.ok(never.includes('Create a cron or any scheduled wake-up, except the one periodic check of a roadmap run that `roadmap-loop.mjs` asks for, which only the run\'s end deletes.'));
-  // The one message tool is remote-worker's `wake` item (a change waiting for a place on its machine, told to go on); the check sends no message of its own.
-  const wakeItem = md.split('\n').find((l) => l.startsWith('- `wake`:')) ?? '';
-  assert.doesNotMatch(md.replace(wakeItem, ''), /wake_when_done|SendMessage/, 'no wake-up field and no message tool outside the wake item');
-  assert.ok(check.includes('`wake`') && !/SendMessage/.test(check), 'the check carries out a wake as the part above says, and names no message tool itself');
-});
-
 test('upfront AC-16 skill: no section before the Roadmap names a scheduling tool', () => {
   const md = skillMd();
   const before = md.slice(0, md.indexOf('## Roadmap'));
@@ -1748,7 +1718,7 @@ test('upfront D-18 docs: ADR 0021 names ADR 0020 in its Amends and a Note, ADR 0
   const sentence = 'With the machines setting set, a change session of this machine on the run\'s ticket takes its place from the run\'s own count, and its plan on origin is no place taken; '
     + 'a change counted from origin (another machine\'s, or one of this machine whose session claimed no ticket) keeps ADR 0020\'s places, so with both kinds at once this machine can hold more places than the run\'s number, '
     + 'and the board\'s row of this machine then reads above it.';
-  for (const file of ['openspec-flow.md', 'coordination-design.md']) {
+  for (const file of ['coordination-design.md']) { // helper-conductor D-16 (class E): the flow page's paragraph is rewritten for the conductor; the design page keeps this one with a dated line
     const paragraph = plain(read('docs', file).split('\n').find((l) => l.startsWith('**Opening every change at the start')));
     assert.ok(paragraph.includes(sentence), `${file} holds the sentence in its paragraph "Opening every change at the start"`);
   }

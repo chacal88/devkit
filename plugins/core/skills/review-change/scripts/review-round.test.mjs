@@ -1761,3 +1761,20 @@ test('review-owner-rounds with review-writer-text: a round 3 quotes the owner an
   assert.ok(prompt.indexOf(summaryLine(o) + '\n') > prompt.indexOf('then a blank line, then the line: ### Summary\n'));
   assert.ok(!prompt.includes('F1 is open'));
 });
+
+// ---- helper-conductor: the review round in a tick's session (D-7, D-9) ----
+// Invariant: the Workflow path also runs on the scheduled prompt of a conducted /devkit roadmap run, in that run's tick session
+// (probe 2 ran the Workflow there), and the skill still uses the Workflow tool for nothing but this round. Layer: the review-change
+// skill's text. Suite: review-round.
+test('review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only', () => {
+  const s = readRoot('plugins/core/skills/review-change/SKILL.md');
+  const para = s.split('\n').find((l) => l.startsWith('**Which path runs.**'));
+  assert.ok(para);
+  assert.match(para, /scheduled prompt of a conducted `\/devkit roadmap` run/);
+  assert.match(para, /`devkit-roadmap-tick: <root>`/);
+  assert.match(para, /in that run's tick session/);
+  assert.match(para, /the owner's own typed message/);
+  const never = s.slice(s.indexOf('\n## Never'));
+  assert.ok(never.includes('- Use the Workflow tool for anything but this round.'));
+  assert.match(never, /- Run the `workflow` path on a turn the owner did not type, except the tick session of a conducted roadmap run\./);
+});

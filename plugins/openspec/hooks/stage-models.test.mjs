@@ -443,7 +443,7 @@ test('stage-models AC-5 the skill Loop agent item sets the Agent call model from
 });
 
 test('stage-models AC-5 the skill step 2 agent item of a session of its own says the same', () => {
-  const section = SKILL.slice(SKILL.indexOf('\n### Every change in this session'), SKILL.indexOf('\n## Status'));
+  const section = SKILL.slice(SKILL.indexOf('\n### A tick'), SKILL.indexOf('\n### What stays')); // helper-conductor D-9 (class E): the tick's drive
   const item = section.split('\n').find((l) => l.trimStart().startsWith('- `agent`:'));
   assert.ok(item, 'the section has an agent item');
   assert.match(item, /its `model` set to the action's `model` with any `\[1m\]` suffix removed/);
@@ -1377,11 +1377,6 @@ const textOf = (...path) => readFileSync(join(REPO, ...path), 'utf8');
 const ADR_FILE = '0023-the-model-is-chosen-by-stage.md';
 // The paragraph of the flow document that starts with `**The model of each stage.**`, up to the next blank line.
 const modelParagraph = () => textOf('docs', 'openspec-flow.md').split('\n\n').find((p) => p.startsWith('**The model of each stage.**')) ?? '';
-
-test('stage-models AC-7 the session-per-change part of the skill names session-model, session-found, session-model-refused and set_session_model', () => {
-  const part = SKILL.slice(SKILL.indexOf('A session per change'));
-  for (const word of ['session-model', 'session-found', 'session-model-refused', 'set_session_model']) assert.ok(part.includes(word), word);
-});
 
 test('stage-models AC-1 the ADR the change adds is numbered 0023 and no other file of docs/adr takes that number', () => {
   const files = readdirSync(join(REPO, 'docs', 'adr')).filter((f) => f.startsWith('0023-'));

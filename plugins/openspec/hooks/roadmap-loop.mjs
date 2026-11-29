@@ -652,6 +652,10 @@ function boardRows(f) {
     else if (l.cls === 'ticked') rows.outside.push({ id: l.id, text: say('outside.ticked') });
     else if (l.cls === 'previous') rows.outside.push({ id: l.id, text: say('outside.previous') });
   }
+  // The lines of the train and of the run's end are no change of the roadmap: the train's is answered in the typed session, the end's names the task to delete (helper-conductor D-8).
+  const ownerLines = f.run?.ownerWaits ?? {};
+  if (ownerLines['@train']) rows.owner.push({ id: '@train', text: `${say(`gate.${GATE_PHRASE_OF[ownerLines['@train'].gate] ?? ownerLines['@train'].gate}`)} · ${say('status-owner-here')}` });
+  if (ownerLines['@run']) rows.owner.push({ id: ownerLines['@run'].questions?.[0] ?? '@run', text: say('gate.task-left') });
   const onRoadmap = new Set(f.lines.map((l) => l.id));
   for (const u of unfinished) if (!onRoadmap.has(u.id)) rows.outside.push({ id: u.id, text: say('outside.other', { where: u.where }) });
 
@@ -697,15 +701,20 @@ function remoteText(e, f, say) {
 // The block and the words of a placed change's row, from its state (change-state D-6): the owner and blocked rows say the state's
 // reason, a wait on GitHub says what it waits for, and under way is the stage's title with its phase when the action names one and
 // tasks.md's phases are known (or the change has no session of its own yet).
+// The gates the message table has no phrase of their own for say the nearest one (as `change-loop.mjs` does for a line).
+const GATE_PHRASE_OF = { 'review-round': 'dispute', 'pr-decision': 'decision' };
 const BLOCK_OF_STATE = { 'waiting-for-owner': 'owner', blocked: 'blocked', running: 'running', 'waiting-on-github': 'running' };
 function stateRow(e, f, say, lang) {
-  const facts = runFactsOf(f, e.id, { onRoadmap: true });
+  // A run that records its scheduled task is conducted (helper-conductor D-2): its claims, holds and lines are the run file's, not the machine claims `f.claims` holds.
+  const facts = runFactsOf(f.run?.task ? { ...f, task: f.run.task, claims: f.run.claims, holds: f.run.holds, ownerWaits: f.run.ownerWaits } : f, e.id, { onRoadmap: true });
   const s = changeState(f.actions?.[e.id] ?? null, facts, { lang, id: e.id });
   const block = BLOCK_OF_STATE[s.state];
+  if (block === 'owner' && facts.conducted && facts.line) return [block, `${s.reason.text} · ${say('status-owner-here')}`]; // the line is answered in the session the run was typed in (D-8)
   if (block === 'owner' || block === 'blocked') return [block, s.reason.text];
   if (block === 'running' && Object.hasOwn(HELD_TEXT, s.reason?.code ?? '')) return ['queue', s.reason.text];
   if (s.state === 'waiting-on-github') return [block, say('running.github', { what: s.reason.code })];
   if (s.reason?.code === 'ready' && facts.sessionMode) return [block, say('running.no-session')];
+  if (s.reason?.code === 'ready' && facts.conducted) return [block, say('running.next-tick')];
   const title = s.stageTitle ?? '';
   const total = f.phaseTotals?.[e.id];
   if (s.phase !== null && total) return [block, say('running.phase', { title, phase: s.phase, phases: total })];

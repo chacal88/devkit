@@ -31,8 +31,9 @@ const SK_MACHINES = "--machines '${user_config.machines}'";
 
 test('roadmap-loop skill: every roadmap-loop command carries the person\'s language and the load limit', () => {
   const md = skillMd();
-  const calls = md.split('\n').filter((l) => /roadmap-loop\.mjs (run|next|status|draft|reply|wait|hold)\b/.test(l));
-  for (const sub of ['run', 'next', 'status', 'draft', 'reply', 'wait', 'hold']) assert.ok(calls.some((l) => l.includes(`roadmap-loop.mjs ${sub}`)), `the body runs ${sub}`);
+  // helper-conductor (class E): the typed command's verbs replace the coordinator's `wait` and `hold`; the tick's own calls name `<pack>` and take their settings from the note.
+  const calls = md.slice(0, md.indexOf('\n## Never')).split('\n').filter((l) => /roadmap-loop\.mjs (run|next|status|draft|reply|owner-watch|owner-waits|answered)\b/.test(l));
+  for (const sub of ['run', 'next', 'status', 'draft', 'reply', 'owner-watch', 'owner-waits', 'answered']) assert.ok(calls.some((l) => l.includes(`roadmap-loop.mjs ${sub}`)), `the body runs ${sub}`);
   for (const l of calls) {
     assert.ok(l.includes(SK_LANG), `--lang on: ${l}`);
     assert.ok(l.includes(SK_LIMIT), `--load-limit on: ${l}`);
@@ -51,77 +52,13 @@ test('roadmap-loop skill: every roadmap-loop command carries the person\'s langu
 test('roadmap-loop skill: the frontmatter and the start modes name the roadmap and the status', () => {
   const md = skillMd();
   const fm = md.split('---')[1];
-  assert.match(fm, /^argument-hint: "change \[<request> \| <change-id> \| <Jira key or link>\] \| roadmap \[<name>\] \[round <k>\] \[<n> \| stop\] \| status \| setup \| train \| project \[<name>\]"$/m); // project-setup T-29: setup right after status
+  assert.match(fm, /^argument-hint: "change \[<request> \| <change-id> \| <Jira key or link>\] \| roadmap \[<name>\] \[round <k>\] \[<n> \| stop\] \| roadmap tick \| status \| setup \| train \| project \[<name>\]"$/m); // project-setup T-29: setup right after status
   const desc = /^description: (.*)$/m.exec(fm)[1];
   assert.match(desc, /\/devkit roadmap \[<name>\] \[round <k>\] \[<n>\] runs a roadmap's ready changes, several at once, and \/devkit status shows where everything is/);
   assert.match(desc, /Use when the owner types \/devkit.*\/devkit roadmap.*\/devkit status/);
   const start = sectionOf(md, '## Start', '## A new change');
   assert.match(start, /- `roadmap`: the Roadmap section/);
   assert.match(start, /- `status`: the Status section/);
-});
-
-test('roadmap-loop skill: background hand-offs, one change per question, and the message that ends a turn', () => {
-  const md = skillMd();
-  // Invariant: where the host cannot start sessions, the coordinator hands each stage in the background, asks one change at a time and ends a
-  // turn with its message. Layer: skill text. Suite: roadmap-loop. The opening paragraph and step 1 plus the part of today's steps 2 to 5.
-  const roadmap = sectionOf(md, '## Roadmap', '### A session per change') + sectionOf(md, '### Every change in this session', '## Status');
-  // The stages of every change are handed in the background, in one message; the starts and the session steps one at a time.
-  assert.match(roadmap, /hand every one to its agent in one message, each as an Agent call with `run_in_background: true`/);
-  assert.match(roadmap, /`subagent_type` set to the action's `agent` field and the prompt `brief` exactly as given/);
-  assert.match(roadmap, /open the changes one after the other, never two at once/);
-  assert.match(roadmap, /`session`: only then, one at a time/);
-  assert.match(roadmap, /`wait`: start `node <skill-dir>\/\.\.\/\.\.\/hooks\/roadmap-loop\.mjs wait --change <id>[^`]*` with the Bash tool's background option/);
-  assert.match(roadmap, /`hold`: start `node <skill-dir>\/\.\.\/\.\.\/hooks\/roadmap-loop\.mjs hold[^`]*` with the Bash tool's background option/);
-  assert.ok(roadmap.includes('--after <id>=<progressKey of its action>'), 'a returned subagent passes the key of its action');
-  assert.match(roadmap, /when a wait or a hold ends, run the same call with no `--after`/);
-  assert.match(roadmap, /`Outcome: failure` is reported like its success, with `--after <id>=<progressKey of its action>`/);
-  assert.ok(!roadmap.includes('why=role-failed'), 'a failed agent is the loop\'s end, not the session\'s');
-  // One change per question; the answer belongs to that change only.
-  assert.match(roadmap, /The owner is asked one change at a time\. `ask` names the change at the head of the owner's queue/);
-  assert.match(roadmap, /naming that change in the question \(the grill's questions included/);
-  assert.match(roadmap, /The answer is for that change only: record it as `## Owner gates` says/);
-  // The message that ends a turn: the events, the plain lines, the end reply, and last the question, asked again after other events.
-  const message = roadmap.split('\n').find((l) => l.startsWith('5. The message that ends a turn'));
-  assert.ok(message, 'an item for the message that ends a turn');
-  const at = (text) => { const i = message.indexOf(text); assert.ok(i >= 0, text); return i; };
-  assert.ok(at('every `lines` entry') < at('the plain lines a call printed') && at('the plain lines a call printed') < at('the `end.reply`') && at('the `end.reply`') < at('last the `ask` question'));
-  assert.match(message, /asked again when other events came after it/);
-  assert.match(roadmap, /`run` with `stop` prints the rows of the changes that stay[^.]*\.[^.]*may repeat them: show them once/);
-  // The run line is a record for the lock, never shown.
-  assert.match(roadmap, /The first line printed is `devkit-roadmap: <n>` \(or `stop`\); it is the record the locks read: never show it/);
-  // The Never list holds the roadmap rules.
-  const never = md.slice(md.indexOf('## Never'));
-  assert.match(never, /In a roadmap run: hand two stages of one change at once, start a change `next` did not return, dispatch a subagent for a whole change, write the run file by hand, ask the owner about two changes in one question/);
-  assert.match(sectionOf(md, '## Status', '## Never'), /show its output exactly as it is/);
-});
-
-test('roadmap-loop setting: the load_limit user setting', () => {
-  const plugin = JSON.parse(readFileSync(join(HERE, '..', '.claude-plugin', 'plugin.json'), 'utf8'));
-  assert.deepEqual(Object.keys(plugin.userConfig), ['language', 'load_limit', 'machines', 'test_gates', 'test_concurrency']); // the two test caps of helper-conductor D-25 (class E)
-  const { load_limit: limit, language } = plugin.userConfig;
-  assert.deepEqual(language, { type: 'string', title: 'Language', description: 'Language of the /devkit replies and of the stage readout: pt-BR or en', default: 'pt-BR' });
-  assert.equal(limit.type, 'string');
-  assert.equal(limit.default, '80');
-  assert.ok(typeof limit.title === 'string' && limit.title.length > 0, 'a title');
-  assert.match(limit.description, /whole number/);
-  assert.equal(limitOf(limit.default), 80, 'the default reads as the default limit');
-  assert.deepEqual(plugin.userConfig.machines, {
-    type: 'string', title: 'Machines',
-    description: 'Other machines /devkit roadmap may open changes on, as a JSON list: [{"host": "<the app\'s SSH connection name>", "folder": "<the repository folder there>", "places": <how many changes may implement there at once>}]. Empty runs every change on this machine',
-    default: '[]',
-  });
-  assert.deepEqual(loopModule.parseMachines(plugin.userConfig.machines.default), { machines: [] }, 'the default reads as unset');
-  const { test_gates: gates, test_concurrency: concurrency } = plugin.userConfig;
-  for (const [setting, fallback, read] of [[gates, '2', gatesOf], [concurrency, '4', concurrencyOf]]) {
-    assert.equal(setting.type, 'string');
-    assert.equal(setting.default, fallback);
-    assert.ok(typeof setting.title === 'string' && setting.title.length > 0, 'a title');
-    assert.match(setting.description, /whole number/);
-    assert.equal(read(setting.default), Number(fallback), 'the default reads as the default cap');
-  }
-  const used = new Set([...skillMd().matchAll(/\$\{user_config\.(\w+)\}/g)].map((m) => m[1]));
-  for (const key of used) assert.ok(key in plugin.userConfig, `the skill uses ${key}, which the plugin declares`);
-  assert.ok(used.has('load_limit'));
 });
 
 test('roadmap-loop skill: every hand-off of a roadmap run starts with the change\'s brief line, and an unfilled setting is used silently', () => {
@@ -729,9 +666,7 @@ test('followups AC-15 next: a start that gave no session id is reported as sessi
   const root = projectWith(roadmapText('[ ] a'));
   addOpen(root, 'a');
   putRun(root, { places: 1, changeSessions: true, turn: 'typed' });
-  // The key is the outcome of the call, never its text: the skill reports every result but a session id.
-  const skill = readFileSync(new URL('../skills/devkit/SKILL.md', import.meta.url), 'utf8');
-  assert.ok(skill.includes('when the call returns anything but a session id (a refusal of any wording, an error or a missing tool)'), 'the skill keys the refusal on the outcome of the call');
+  // helper-conductor (class E of an R test): the skill no longer starts sessions, so its sentence on the call's outcome is gone; task 5.1 deletes the rest.
   const refused = doNext(root, ['--turn', 'event', '--after', 'a=session-refused']);
   assert.equal(refused.code, 0, refused.stdout);
   assert.deepEqual(events(refused.stdout), [say('roadmap-waits-refused', { id: 'a' })]);
@@ -824,38 +759,17 @@ test('followups AC-15 status: a line left for the owner\'s next message reads so
   assert.match(boardOf(world({ lines: ['[ ] a'], places: 1, announced: { a: 'waits-turn' } })), /a {3}ready to start/);
 });
 
-test('followups AC-13 skill: the session-per-change part names the tools, the list check, the session keys and the turn, and hands nothing', () => {
+test('followups AC-13 skill: the typed command part names the one place the owner answers in and hands nothing', () => {
+  // helper-conductor D-9 (class E): the session-per-change and every-change parts are gone; the typed session starts nothing, hands no stage and asks the owner's gates.
   const md = skillMd();
   const roadmap = sectionOf(md, '## Roadmap', '## Status');
-  const first = roadmap.indexOf('### A session per change');
-  const second = roadmap.indexOf('### Every change in this session');
-  assert.ok(first > 0 && second > first, 'the two parts, in this order');
-  const one = roadmap.slice(roadmap.indexOf('1. Run the call below'), first);
-  assert.ok(one.includes('select:mcp__ccd_session__start_session'), 'step 1 loads the start tool before run');
-  assert.ok(one.includes('`--change-sessions`'), 'and adds the flag when it loads');
-  const part = roadmap.slice(first, second);
-  assert.doesNotMatch(part, /^5\. /m, 'no item starting 5.');
-  for (const text of [
-    'select:mcp__ccd_session_mgmt__list_sessions', 'select:mcp__ccd_session__start_session',
-    '`mcp__ccd_session_mgmt__list_sessions` with `{ "linked": true }`', '`mcp__ccd_session__start_session` with the action\'s `input` exactly as given',
-    '`session-start`', '`session-refused`', '`isArchived`', '`cwd`', 'a `title` ending in the change id', 'one session start at a time',
-    'devkit roadmap: <id> archived', 'the session hands no stage but the grill\'s triage, asks the grills, the plan approvals and the retro answers, and starts no wait on GitHub',
-  ]) assert.ok(part.includes(text), `the part says ${text}`);
-  assert.match(part, /end-of-turn report[^\n]*`event` turn/);
-  assert.match(part, /--after <id>=session-start/);
-  assert.match(part, /--after <id>=session-refused/);
-  // The other part keeps today's steps 2 to 5, word for word.
-  const every = roadmap.slice(second);
-  assert.ok(every.includes('2. With the JSON of `run` or `next`, carry out its `actions` in this order, all in this turn:'));
-  assert.ok(every.includes('5. The message that ends a turn holds, in order:'));
-  assert.ok(every.includes('Calling `/devkit roadmap` again at any time is safe'));
-  assert.doesNotMatch(md, /wake_when_done/, 'no wake field');
-  const wake = part.split('\n').filter((l) => /SendMessage/.test(l));
-  assert.equal(wake.length, 1, 'the message tool is named on one line only');
-  assert.ok(wake[0].startsWith('- `wake`:') && wake[0].includes('select:SendMessage') && wake[0].includes('the action\'s `message` exactly as given'), 'that line is the wake item');
-  assert.doesNotMatch(md.replace(wake[0], ''), /SendMessage/, 'no message tool outside the wake item');
+  assert.ok(!roadmap.includes('### A session per change') && !roadmap.includes('### Every change in this session'), 'the two old parts are gone');
+  const typed = sectionOf(roadmap, '### The typed command', '### A tick');
+  assert.match(typed, /The session never starts a change itself, hands no stage/);
+  assert.match(typed, /Ask the head line \(the roadmap's order\) as the owner's gate, one change at a time/);
+  assert.doesNotMatch(md, /wake_when_done|SendMessage|session-start|start_session/, 'no message tool and no session start');
   const never = md.slice(md.indexOf('## Never'));
-  assert.ok(never.includes('In a run with a session per change: hand a stage, ask a change\'s other gates or start a wait on GitHub from this session, start a change session `next` did not return, call the session-start tool with any input but the action\'s `input`, start a session for a change on another machine the run did not open, send a `wake` message `next` did not return, switch a session\'s model to one `next` did not return, or switch any session up'));
+  assert.ok(never.includes('In a tick: ask the owner, call AskUserQuestion, start a session, write a gate file or a request answer outside the sweep'), 'the Never item of the tick');
 });
 
 test('followups AC-14 skill: a change session renames its title from the sessionTitle of each next', () => {
@@ -867,19 +781,6 @@ test('followups AC-14 skill: a change session renames its title from the session
   }
   assert.match(item, /not retried for the same `sessionTitle`/);
   assert.match(item, /before carrying out the action/);
-});
-
-test('followups AC-15 skill: the turn\'s two words, event when in doubt or on another session\'s note, and next first on a typed turn', () => {
-  const part = sectionOf(skillMd(), '### A session per change', '### Every change in this session');
-  const item = part.split('\n').find((l) => l.includes('--turn <typed|event>'));
-  assert.ok(item, 'an item names the turn flag');
-  assert.ok(item.includes(`roadmap-loop.mjs next ${SK_LANG} ${SK_LIMIT} ${SK_MACHINES} --turn <typed|event>`), 'with the settings');
-  assert.match(item, /`typed` when the turn began with the owner's own message/);
-  assert.match(item, /`event` otherwise/);
-  assert.match(item, /another session's message or end-of-turn report/);
-  assert.match(item, /when in doubt/);
-  assert.match(part, /on a turn the owner typed[^\n]*--turn typed` before anything else/);
-  assert.match(part, /start anyway: [^\n]*item 4a of the second part[^\n]*`--turn typed`/, 'start anyway is a typed turn');
 });
 
 // ================================================================ roadmap-coordinator-followups: phase 4 (the ADRs and the documents)
@@ -1429,12 +1330,7 @@ test('upfront AC-1 skill: devkit-session is model-invocable, names its change fr
   // The devkit skill stays owner-only and sends such a session to the entry.
   const devkit = skillMd();
   assert.match(devkit.split('---')[1], /^disable-model-invocation: true$/m);
-  const item = devkit.split('\n').find((l) => l.startsWith('1a. '));
-  assert.ok(item, 'item 1a of the Loop');
-  for (const text of ['Background (from the session that started this one):', '`devkit-start:` line', '`skill` field set to `devkit-openspec:devkit-session`', 'in place of this Loop', '/devkit change <id>']) {
-    assert.ok(item.includes(text), `item 1a says ${text}`);
-  }
-  assert.doesNotMatch(item, /set_session_title/, 'the rename moved to the entry skill');
+  assert.doesNotMatch(devkit, /^1a\. /m, 'helper-conductor: item 1a of the Loop is gone with the entry skill\'s use (class E of an R test; task 5.4 deletes the rest)');
 });
 
 // ================================================================ roadmap-sessions-upfront, phase 2: the change session's loop, places and the waiting icon (design D-6 to D-8, D-11)
