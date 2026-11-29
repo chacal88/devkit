@@ -2128,7 +2128,7 @@ const DIRECT_ENTRIES = {
   'merge-setup.mjs': ['merge-setup'],
   'project-loop.mjs': ['project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start'],
   'release-merge.mjs': ['release-merge'],
-  'roadmap-loop.mjs': ['roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'stage-models-roadmap'],
+  'roadmap-loop.mjs': ['roadmap-board', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'stage-models-roadmap'],
   'status-line.mjs': ['status-line'],
   // delivery-train-boarding runs none of train-loop.mjs's functions beyond loading: its class leaves it out of the key, so of every direct entry.
   'train-loop.mjs': ['delivery-train-after', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next'],
