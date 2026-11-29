@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=10 commit=89bb20fdc880e5915c6db24747431fb23566ae30 -->
+<!-- devkit-stage tasks result=passed attempt=11 commit=faf4bfe6eeb7a776a7f04f768ac19429082058ad -->
 # Tasks
 
 Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · Base: `origin/main` at
@@ -185,9 +185,9 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   (`parseRoadmapArgs`, `[<name>] [round <k>] [<n> | stop]`) and writes that roadmap's run file
   (`runFilePath(start, <name>)`), records its queue (round `<k>`'s lines only when named, written anew,
   never appended) and prints `install-task` (only `run` prints it) only when no run file of `runFiles`
-  records a task, else copies the recorded task into its own file; `OUTLIVES` (`change-loop.mjs:888`)
+  records a task, else copies the recorded task into its own file; `OUTLIVES` (`change-loop.mjs:901`)
   gains `task`, `queue`, `claims`, `holds`, `ownerWaits`, `train` and `capacity`; `NOT_A_NAME`
-  (`guard.mjs:1517`) gains `tick`, with the case `tick` added to `roadmap-named.test.mjs` "D-1
+  (`guard.mjs:1771`) gains `tick`, with the case `tick` added to `roadmap-named.test.mjs` "D-1
   isRoadmapName refuses …" (class E, D-15) and a `listRoadmaps` case listing `openspec/roadmaps/tick.md`
   invalid; `--after task=installed|exists|refused` on the words' run file; a typed `run` clears that
   file's `ended` and `@run` line; `[<name>] stop` sets `stopping` in that run file only, and with no live claim records the end at once (D-6 rule
@@ -301,7 +301,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   gate and `trainWaiting` entries and no other. The `test-run` verb, `capacity` in the run file, the
   settings, `DEVKIT_TEST_CONCURRENCY` and the brief's sentence are 2.14's. Map: a `files` key for
   `test-slots.mjs` linking `test-slots.test.mjs`; `change-loop.mjs`'s list is left as it is, because
-  the test-map-hub-links AC-3 test (`plugins/openspec/hooks/test-suite.test.mjs:1171`) pins it to its kept readers. Check:
+  the test-map-hub-links AC-3 test (`plugins/openspec/hooks/test-suite.test.mjs:1188`) pins it to its kept readers. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^capacity AC-22 "` passes.
 - [x] 2.14 The test capacity (D-25), the rest once 2.14a is done: `capacity` in `emptyRun`/`readRun`
   with `gatesOf` and `concurrencyOf` in `plugins/openspec/hooks/run-file.mjs`; `run --test-gates
@@ -352,7 +352,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   `enable-auto-merge` with a live train claim gets that hold and no merge step; with the train's hold
   `github` the same; with the train ended (claim and hold null) the next `tick` claims it and
   `helper-next` hands `enable-auto-merge`. The live check (D-25, field fact 13): `delivery.live` in
-  `DELIVERY_KEYS` (`guard.mjs:109`) with the unclosed-quote refusal and `liveSetting(block)` beside
+  `DELIVERY_KEYS` (`guard.mjs:111`) with the unclosed-quote refusal and `liveSetting(block)` beside
   `trainSetting`; `liveChecked` in `emptyRun`/`readRun` (D-2); `helper-next` gives the `live-check`
   step before a merge step of an `openspecOnly` pull request whose head is not `liveChecked[id].head`;
   the verb `live-check --change <id>` (the worktree at the pull request's head or exit 3; `delivery.live`
@@ -382,7 +382,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   object (empty, not JSON, an array) prints nothing (D-3's last paragraph, D-4). Since `localFacts`
   and `tickReady` are synchronous, the module holds its own unexported minimal copies of what they
   call: `limitOf` and `DEFAULT_LIMIT` (the same lines as `roadmap-loop.mjs:62-71`), `isChangeId`
-  (as `guard.mjs:1503`) and `CLAIM_STALE_MS` with its `DEVKIT_CLAIM_STALE_MS` override (D-2); it has
+  (as `guard.mjs:1868`) and `CLAIM_STALE_MS` with its `DEVKIT_CLAIM_STALE_MS` override (D-2); it has
   no import from `roadmap-loop.mjs` or `run-file.mjs`. Its imports follow D-4: Node built-ins at the
   top, and `findRoot` and `optedIn` from `guard.mjs` by the dynamic `import()` awaited on the hook's
   asynchronous main path after the raw match (no synchronous function calls them). Task 2.1 moves the
@@ -445,7 +445,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   helper agent allowed). Tests `conductor locks ` for each scenario of "A conducted run's sessions
   stop as its ticks need" and the hand-off scenarios of "In a roadmap run a hand-off names its
   change"; the class K `roadmap-loop lock stop: RS…` and `lock agent: RH…` tests pass unchanged.
-  The run detection of a tick's session (D-11): `roadmapRunOf` (`guard.mjs:1307`) reads the first
+  The run detection of a tick's session (D-11): `roadmapRunOf` (`guard.mjs:1479`) reads the first
   user message's scheduler header, `devkit-roadmap-tick-…` tag and `devkit-roadmap-tick: <root>` line
   as a typed `/devkit roadmap tick`, then `multi-roadmaps`' run line; tests `conductor locks envelope `:
   probe 2's first message plus the `devkit-roadmap:` line is a run in `roadmap tick`; with
@@ -545,14 +545,17 @@ the same commit edit this file's header (its base line) and any task the merge s
 
 - [ ] 5.1 The tickets and the change sessions in `roadmap-loop.mjs` and `run-file.mjs` (D-12 rows 1,
   2, 3, 5, `sessionBackground` included; `tickets` and `startedSessions` leave `RECORD_FIELDS`,
-  `run-file.mjs:43`, and `OUTLIVES`, `change-loop.mjs:888`): delete them and every class R test of
+  `run-file.mjs:86`, `OUTLIVES`, `change-loop.mjs:901`, and `startedSessions` in `namedByRun`, which the
+  state listing's `listingIds` reads, D-3): delete them and every class R test of
   D-15 that tests them (`followups F-3 decide` and `followups AC-13 background` among them, and the
   `roadmap-named.test.mjs` tests D-15's note names, classified and added to the table in this
   commit); edit the class E fixtures,
   `putRun` of `plugins/openspec/hooks/test-fixtures.mjs` (a `shared` file: its edit selects every
   test, so the 5.8 gate runs them all) included.
   Check: `node scripts/test-suite.mjs --test-name-pattern="^(upfront|followups|remote|stage-models) "`
-  passes, and `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-named.test.mjs` passes.
+  passes, `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-named.test.mjs` passes, and
+  `node scripts/test-suite.mjs plugins/openspec/hooks/change-state-listing.test.mjs` passes (its
+  `listingIds main side` and `roadmap side` tests name ids through `starting`, class K).
 - [ ] 5.2 The session cron (D-12 row 4): `CHECK_CRON`, the prompt, `schedule-check`, `delete-check`,
   `checkCmd`, `check`, the `--check-*` flags; the class R tests `upfront AC-13`, `AC-14`, `AC-15`,
   `AC-16 skill`. Check: as in 5.1.

@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=10 commit=fbb5aa4723dbf19baf6648a8eb32202eca066c1b -->
+<!-- devkit-stage design result=passed attempt=11 commit=faf4bfe6eeb7a776a7f04f768ac19429082058ad -->
 # Design
 
 Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
@@ -233,11 +233,11 @@ names that single task, and every run file of a run under way that records a tas
 `{ id, cron, at }` (D-5). The delivery train is the clone's, not a roadmap's: `train` and
 `ownerWaits['@train']` are read and written only in the default run file, `runFilePath(cwd)`, which
 `runFiles` always lists first, whatever runs are under way (D-21). `RECORD_FIELDS` of `runFileOfChange`
-(`run-file.mjs:43`) gains `claims`, `holds` and `ownerWaits`, and `records` (`:44`) also reads
+(`run-file.mjs:86`) gains `claims`, `holds` and `ownerWaits`, and `records` (`:87`) also reads
 `run.queue.includes(id)`, so every conductor verb that takes `--change <id>` finds the run file of its
 change with `runFileOfChange`; the fields D-12 removes leave that list in phase 5 (task 5.1).
 
-Writes go through the existing `updateRun` (`roadmap-loop.mjs:742`) and its lock, `runLockPath` of the
+Writes go through the existing `updateRun` (`roadmap-loop.mjs:741`) and its lock, `runLockPath` of the
 run file written (`roadmap-run.lock` beside the default's file, `roadmap-run-<name>.lock` beside a named
 one; `LOCK = { stepMs: 100, waitMs: 3_000, staleMs: 60_000 }`, `roadmap-loop.mjs:728`): a claim, a
 heartbeat, a hold, a release and an owner line are each one `updateRun` call on the run file of its
@@ -262,7 +262,7 @@ hook and the tick build the same facts:
   no common dir. `localRunFiles(root)` mirrors `runFiles(cwd)` (`run-file.mjs:35-41`) with `node:fs`
   only: `[{ name: 'default', file: localRunFilePath(root) }]` (always, existing or not), then one
   entry per file `roadmap-run-<name>.json` of that folder whose `<name>` passes `isRoadmapName`
-  (`guard.mjs:1520`), sorted by name as `runFiles` sorts; an unreadable folder lists the default only;
+  (`guard.mjs:1771`), sorted by name as `runFiles` sorts; an unreadable folder lists the default only;
   `[]` with no common dir. The three live in `plugins/openspec/hooks/guard.mjs`, which `run-file.mjs`
   (`run-file.mjs:8`) and `deliver-check.mjs` (`deliver-check.mjs:19`) already import, and `run-file.mjs`
   re-exports them, so `deliver-check.mjs` reads whether a run is conducted with no import cycle (D-25);
@@ -336,6 +336,19 @@ It returns `{ ready: <id> | null, why }`:
 (D-4) and blocks only when none does; the `tick` verb acts on the first run, in that list's order,
 whose result it can act on (D-6). The default run file is always listed; a named one only once it
 exists.
+
+**The state listing reads every run file.** Since the merge of `origin/main` at `4bf1ba8`
+(`state-listing-speed`), `change-loop.mjs`'s `listingIds(start, runs, { env, gh })` returns every
+unfinished change and every id any run file names (`namedByRun`), each once, in id order; `stateEntries`
+and `stateListing` pass it `runFiles(start)` read one by one, so a named run's changes are listed as the
+default's are (tests `listingIds main side` and `listingIds roadmap side`,
+`plugins/openspec/hooks/change-state-listing.test.mjs`). `namedByRun` reads `starting`, `inflight`,
+`declared`, `startedSessions` and the `announced` waits; task 5.1 drops `startedSessions` from it with
+the field (the two listing tests name their ids through `starting`, so they stay as they are, class K in D-15). The claims, holds
+and lines of a conducted run name changes that are already unfinished, so the listing needs no new
+source for them.
+`tick`'s sweep
+(D-18) reads one change through `changeState`, never the listing.
 
 Input that cannot be used, one rule for each reader. A missing run file reads as no run:
 `emptyRun()`, no task, rule 1 (`no-task`), for the hook (which then blocks unless another listed run
@@ -415,7 +428,7 @@ that parses. A queue id that is not a change id is skipped.
   and `tickReady` with D-3's rules of one run file. Since `localFacts` and `tickReady` are synchronous,
   the copy also holds its own unexported minimal copies of what they call: `limitOf` and
   `DEFAULT_LIMIT` (the same lines as `roadmap-loop.mjs:62-71` at `6f03a57`, `:64-73` since the merge),
-  `isChangeId` (the same line as `guard.mjs:1503` at `6f03a57`, `:1614` since the merge) and
+  `isChangeId` (the same line as `guard.mjs:1503` at `6f03a57`, `:1868` at phase 3) and
   `CLAIM_STALE_MS` with its `DEVKIT_CLAIM_STALE_MS` override (D-2); it imports nothing from
   `roadmap-loop.mjs` or `run-file.mjs`, and `findRoot` and `optedIn` come from `guard.mjs` only by
   the dynamic `import()` on the main path, as above. It reads the run file with the split above (a
@@ -462,7 +475,7 @@ that parses. A queue id that is not a change id is skipped.
   `multi-roadmaps` D-7; a typed `run` writes the queue anew, never appends to it), `session` and
   `capacity` (D-25), every typed `run` writing `capacity` again from the settings, as it writes
   `places`, and clears `ended` and the `@run` line of that run's file when it ended. `OUTLIVES`
-  (`change-loop.mjs:888`, the fields a typed `run` from another session keeps, `roadmap-loop.mjs:1569`)
+  (`change-loop.mjs:901`, the fields a typed `run` from another session keeps, `roadmap-loop.mjs:1668`)
   gains `task`, `queue`, `claims`, `holds`, `ownerWaits`, `train` and `capacity`, so a run typed again
   from another session keeps its task, its claims and its lines. It prints the run line
   `multi-roadmaps` prints (`devkit-roadmap: [<name> ][round <k> ]<n>`) then the decision JSON with one
@@ -473,7 +486,7 @@ that parses. A queue id that is not a change id is skipped.
   task is created. `--after task=installed:<id>` or `--after task=exists:<id>` (a new key of `run`'s
   `--after`) records `task: { id, cron, at }` in the run file of the words' roadmap; `--after
   task=refused` records nothing and prints the reply `roadmap-no-task`.
-- `tick` is a reserved word of `/devkit roadmap`, beside `stop`: `NOT_A_NAME` (`guard.mjs:1517`) gains
+- `tick` is a reserved word of `/devkit roadmap`, beside `stop`: `NOT_A_NAME` (`guard.mjs:1771`) gains
   `tick`, so `isRoadmapName('tick')` is false, a file `openspec/roadmaps/tick.md` is listed invalid
   (`{ why: 'name' }`, `multi-roadmaps` D-1) and `/devkit roadmap tick` always means the tick (D-6,
   D-9).
@@ -746,7 +759,7 @@ as every lock does.
 
 ### D-11 The locks (coordination-locks)
 
-- Run detection of a tick's session (prompt form S-B, D-1). `roadmapRunOf` (`guard.mjs:1307`) gains
+- Run detection of a tick's session (prompt form S-B, D-1). `roadmapRunOf` (`guard.mjs:1479`) gains
   one event: the session's first user message, read as `firstMessageOf` reads the started form,
   counts as a typed `/devkit roadmap tick` when it holds the scheduler's header line `[SCHEDULED TASK
   - AUTOMATED FIRING OF A CONFIGURED PROMPT]`, then a `<scheduled-task name="devkit-roadmap-tick-…"`
@@ -1065,11 +1078,12 @@ that commit. "D-1 isRoadmapName refuses …" gains the case `tick` (E, task 2.4)
 | `change-loop-declared.test.mjs` | coordinator-loop-fixes AC-11 T82 Waiting on GitHub holds the host-monitor paragraph after its first one; devkit-session item 3 the same exception | M |
 | `roadmap-loop.test.mjs` | roadmap-loop run: U4 the same session keeps what is under way and changes the number; another session or --fresh starts from empty | E |
 | `change-loop-remote-state.test.mjs` | change-budget AC-10 docs/openspec-flow.md describes the budget | K |
-| `change-loop-remote-state.test.mjs` | change-state AC-4 facts: runFactsOf reads each field of the run file | E |
+| `change-loop-remote-state.test.mjs` | change-state AC-4 facts: runFactsOf reads each field of the run file | E (`148827a7`): two subtests added (`conducted`; `claimed`, `hold` and `line`); the `sessionMode` and `started` subtests stay until task 5.5 |
 | `change-loop-remote-state.test.mjs` | change-state AC-7 next: every action carries its state and its sessionTitle is the state's title | K |
-| `change-loop-remote-state.test.mjs` | change-state AC-1 command: nothing is written | E |
-| `change-loop-remote-state.test.mjs` | change-state AC-4 command: a roadmap change with no session of its own is running, ready | E |
-| `change-loop-remote-state.test.mjs` | change-state AC-4 command: a change off the roadmap gets no ready reason in a session-per-change run | E |
+| `change-loop-remote-state.test.mjs` | change-state AC-1 command: nothing is written | M (`148827a7`): its run file records `task: TASK_REC` (a conducted run) in place of `changeSessions: true` |
+| `change-loop-remote-state.test.mjs` | change-state AC-4 command: a roadmap change with no session of its own is running, ready | M (`148827a7`): renamed `… a roadmap change of a conducted run is running, ready, until a tick claims it`; a recorded task replaces `changeSessions: true`, a claim replaces `startedSessions`, and a line for the owner is asserted |
+| `change-loop-remote-state.test.mjs` | change-state AC-4 command: a change off the roadmap gets no ready reason in a session-per-change run | M (`148827a7`): renamed `… in a conducted run`; a recorded task replaces `changeSessions: true` |
+| `change-loop-remote-state.test.mjs` | change-state AC-4 state: S1 to S8 each give their state | E (`148827a7`): gains the S10 to S13 subtests (a conducted run's line, claim, hold and plain ready); the `sessionMode` and `started` cases stay until task 5.5, which edits them again |
 | `change-loop-remote-state.test.mjs` | upfront AC-10 facts: runFactsOf reads the change's queue entry, its place and its waitsFor, and no other change's | M |
 | `change-loop-remote-state.test.mjs` | upfront AC-10 state: outside a run with a session per change a queue entry or a waitsFor gives no held reason | M |
 | `change-loop-remote.test.mjs` | remote AC-10 next: with no free place the change ends waiting for a place, icon ⏳ | K |
@@ -1111,6 +1125,7 @@ that commit. "D-1 isRoadmapName refuses …" gains the case `tick` (E, task 2.4)
 | `roadmap-named.test.mjs` | AC-6 the number of one run caps only its own changes | M (`fbb5aa47`): its `doRun` becomes `decided()`, the file's helper that types `run` and then reads the decision of `next --turn typed` on the run `run` recorded (same roadmap, same round); the assertions on the starts, events and end stay |
 | `roadmap-loop-upfront.test.mjs` | remote AC-6 next: a line claimed on origin is never started, and its dependent waits | M (`fbb5aa47`): `doRun(t.main, '3')` only records the run; the decision it pins is read from `doNext(t.main, ['--turn', 'typed'])` (D-5) |
 | `roadmap-loop.test.mjs` | fresh-base-check 15: roadmap run fetches the base once | M (`fbb5aa47`): renamed `fresh-base-check 15: roadmap next fetches the base once`; `next` fetches the base once, and a typed `run`, which decides nothing (D-5), fetches nothing |
+| `change-loop.test.mjs` | change-loop lock hooks.json: Stop, SubagentStop without a matcher and PreToolUse Agent and Skill call guard.mjs | E (`148827a7`): renamed `… PreToolUse Agent, Skill and AskUserQuestion call guard.mjs`; the PreToolUse matcher list ends with `AskUserQuestion` and the header regex includes `ask` |
 | `change-loop.test.mjs` | the `SAMPLE` parameter table that renders every message | E (`fbb5aa47`): gains `task: 'devkit-roadmap-tick-repo-1a2b3c4d'` for the replies that name the scheduled task |
 
 Rows above that `fbb5aa47` (phase 2) changed: the rewritten tests now carry new names, given here
@@ -1126,6 +1141,19 @@ lock …` (`roadmap-loop-upfront.test.mjs`, M) read `helper-next` in place of `s
 AC-3 run file: …` reads `… named in ADR 0013 decision 4 as its Notes amend it, and every field named
 there is held`; `followups AC-13 run: a run from another session …` (E) drops `and gives them no
 second session`.
+
+Rows above that `148827a7` (phase 3) changed: the `change-loop-remote-state.test.mjs` rows of the state
+command (`facts`, `AC-1 command`, the two `AC-4 command` tests that lose `changeSessions: true`, and
+`S1 to S8`) and the `change-loop.test.mjs` hooks.json row, each with the edit in its Class cell; the
+`sessionMode` and `started` cases they still pin stay until task 5.5, which edits those rows once
+more. The new tests of the phase (`conductor locks`, `conductor AC-6`, `conductor writers`,
+`tick-gate AC-3 hooks.json` and the held-place hook case, `guard.test.mjs` and
+`roadmap-loop-conductor.test.mjs` additions) belong to the new files of the first table of D-15.
+Phase 3 departed from the plan in three places. `guard.mjs` keeps its own copy of the envelope parsing
+and the task-id hash (`ci` mode downloads `guard.mjs` alone, so it cannot import `tick-gate.mjs`), and a
+`guard.test.mjs` test holds the two copies equal to `tick-gate.mjs`'s. `sessionMode` is still read by
+`runFactsOf` until task 5.5 removes it. The reply phrases of the gates `review-round` (the dispute) and
+`pr-decision` (the decision) show the dispute and the decision phrases in the state's reason (`S10` to `S13`).
 
 The pin rule for the records (D-16): before a task adds a `- Amended by` or `- Status:` line to an
 ADR, it greps the test files for that ADR's file name and for anchored patterns on its header
@@ -1402,8 +1430,8 @@ conducted run only.
 - **An `openspec/`-only pull request boards no train.** In a conducted run of a project with a
   delivery train, a pull request whose every changed file is under `openspec/` (an archive, a roadmap
   edit, a change with no file outside `openspec/`) does not board: `collectState` of
-  `plugins/openspec/hooks/deliver-check.mjs` leaves the `train` facts out (`deliver-check.mjs:3099`
-  for the archive, `:3152` for the change) when the run is conducted and `prFiles` (`:788`, paginated)
+  `plugins/openspec/hooks/deliver-check.mjs` leaves the `train` facts out (`deliver-check.mjs:3188`
+  for the archive, `:3243` for the change) when the run is conducted and `prFiles` (`:788`, paginated)
   of the open pull request lists no path outside `openspec/`, and records `openspecOnly: true`. The
   conducted fact is `conductedOf(root)`, new in `guard.mjs`: some run file of `localRunFiles(root)`
   (D-3) parses and holds an object `task`, read with `node:fs` only; any error is `false` for that
@@ -1411,7 +1439,7 @@ conducted run only.
   `enable-auto-merge` then `wait-merge`, so GitHub merges it on its required checks (`check`,
   `devkit-reviews`); under `trunk`, `archive-pr-ready` (or the change's merge step) for the owner, a
   line like any gate's. No step sends it to `update-branch` beyond what that path already does.
-  `boardedSet` (`train-loop.mjs:261`) reads each pull request's step through the same `nextStep`, in a
+  `boardedSet` (`train-loop.mjs:264`) reads each pull request's step through the same `nextStep`, in a
   scratch worktree of the same clone (so `localRunFiles` finds the same run files), and never
   boards one either. Outside a conducted run nothing changes: such a pull request boards as
   ADR 0022 decision 2 says.
@@ -1420,10 +1448,10 @@ conducted run only.
   (`openspec/roadmap.md`, `openspec/config.yaml` and its `ADRs:` list, the ADR index) passed on its
   head, run by the conductor itself through its test slot. Its required `check` does not do it:
   `--own-files` maps no slow test to a document key (`test-map-hub-links`, `slowDocumentLinks`
-  asserted empty at `test-suite.test.mjs:1092`), and every such reader is in a slow file. The command
+  asserted empty at `test-suite.test.mjs:1124`), and every such reader is in a slow file. The command
   is the project's: a new key `delivery.live` of the `devkit` block of `openspec/config.yaml`, read as
-  `delivery.train` is (`DELIVERY_KEYS`, `guard.mjs:109`, gains `live`; `parseDevkitBlock`, `:120`, applies
-  the same unclosed-quote refusal; `liveSetting(block)` beside `trainSetting`, `guard.mjs:207`); a
+  `delivery.train` is (`DELIVERY_KEYS`, `guard.mjs:111`, gains `live`; `parseDevkitBlock`, `:122`, applies
+  the same unclosed-quote refusal; `liveSetting(block)` beside `trainSetting`, `guard.mjs:210`); a
   project without it gets no live check. This repository's value runs the 8 files a grep at
   `89bb20fd` finds reading those documents from the checkout (`grep -nE "read(Repo)?\('openspec',
   '(roadmap\.md|config\.yaml)'\)|REPO_ROOT, 'openspec', '(config\.yaml|roadmap\.md)'"` over the slow
