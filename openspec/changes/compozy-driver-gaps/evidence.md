@@ -1,0 +1,65 @@
+<!-- devkit-stage evidence result=passed attempt=1 commit=eb866ef425f0240827b233c9a5fd939f3af6b5b4 -->
+Commit: eb866ef425f0240827b233c9a5fd939f3af6b5b4
+
+# Evidence: compozy-driver-gaps
+
+## Verification
+
+Verified at the commit above, branch `compozy-driver-gaps`, no uncommitted change outside `openspec/`
+(this file is the only new one). Rows for AC-1 to AC-6 come only from the real run on CompozyOS,
+`proof/real-run.md` (task 5.1, AC-8); its files sit under `proof/real-run/`. Nobody typed in that
+run: every human gate of it (the grill answer, the `ask_blocked` retries) was answered by the proof
+session the coordinator opened, with `compozy loop respond`.
+
+Scope of what the real run proves, stated plainly:
+
+- AC-5 is proven by two natural implementer failures (Sonnet, then Opus, then `role-failed`). The forced
+  `chmod` variant misfired on a command step and is **not proven**; the coordinator decided that the
+  natural failures are accepted as AC-5's proof.
+- AC-2: `train-start` after the boarding returned `compozy-train-started`. `train-nothing` was observed
+  with nothing boarded, after the train, not before the first boarding. The typed slash command was not
+  sent; the script call `compozy-driver.mjs train-start` was run (the coordinator's decision accepts this).
+- Every real-run case ran on a scratch patch identical to the D-1 fix (`find -L` in
+  `.compozy/bin/devkit-kit`), installed from `72462985`, not on commit `fd59843a` itself.
+- D-1: the run found a defect, a symlinked `~/.claude-ultra/plugins` made `find "$root"` find no pack, so
+  every seat answered `devkit-kit: no change-loop found`. It was fixed on the branch at `fd59843a` and
+  is covered by `proof/gate-d1.txt`. D-2 to D-4 are setup and environment notes (`proof/real-run.md`).
+- The scratch repository `chacal88/devkit-proof29` (private) is left for the owner to delete
+  (`gh repo delete chacal88/devkit-proof29 --yes`); the CompozyOS workspaces and the temporary
+  marketplace were removed (`proof/real-run.md`, "Removal").
+
+### Gates
+
+The train command on `origin/main` (`openspec/config.yaml`, `devkit.delivery.train`) is
+`node scripts/test-suite.mjs && python3 scripts/check.py`; this change edits `openspec/config.yaml`
+(the `ADRs:` line) but not that key. The selective part is not a part of the train, so it has its own row.
+
+| Gate | Command | Result |
+| --- | --- | --- |
+| 5.9 | `node scripts/test-suite.mjs --own-files` | pass: the run after the second merge of main (`3b4e19dd`), recorded in `proof/gate-5.9-final.txt` (its 67 `selected` lines, one per file, and the line `suite: 67 files, 4369 tests, 4364 pass, 1 fail, 2579.0s, concurrency 2`). The whole selected run had **1 fail**: `guard.test.mjs`, "multi-roadmaps D-14 config: the ADRs line ends with the multi-roadmaps entry". It was fixed afterwards in the commit that moves this change's `ADRs:` entry before the multi-roadmaps one (`eb866ef4`, with a new test in `compozy-driver.test.mjs`); the rerun of the two files gives `suite: 2 files, 212 tests, 212 pass, 0 fail` (`proof/gate-5.9-final-note.md`). The pass is that rerun of the two files; the fixed commit was not run again as a whole selection. |
+| 5.9 | `python3 scripts/check.py` | pass: `all checks passed` (run in this verification at the commit above; the train's command also holds this part) |
+| 5.9 | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date` (exit 0, run in this verification) |
+
+Other gate rows of the plan, kept in `proof/`: `gate-1.9.txt`, `gate-2.9.txt` with
+`gate-2.9-note.md` and `gate-2.9-flow-check-rerun.txt` (one failure from the PATH's `openspec` shim,
+rerun 177/177), `gate-3.9.txt`, `gate-4.9.txt`, `gate-5.9-after-merge.txt`, `gate-d1.txt`. Not rerun here.
+
+### Acceptance criteria
+
+| AC | Criterion | What was done and observed, and where the proof is | Result |
+| --- | --- | --- | --- |
+| AC-1 | `boarded-ends-run`: a change reaching `boarded` ends the run with the `waiting-train` reply, not an owner question | `proof/real-run.md` case 4 (`real-run/view-boarded.json`, `real-run/nodes-change-run.txt`, `real-run/events-change-run.json` seq 444 to 446): after the second review round and the delivery steps (PR #1, check `devkit-reviews` SUCCESS) the view was `kind boarded`, reply "add-mul is boarded: it leaves with the next train, which /devkit train departs." `end_boarded` halted (`gate_verdict revise`, run status `failed` after 30 rounds, the loop's own halt), and no request was opened. The task-5.1 verification point is resolved here: the `end_boarded` printf/newline works. | pass |
+| AC-2 | `train-verb-compozy`: the `train` verb starts a `devkit-train` run, or says `train-nothing` and starts nothing | `proof/real-run.md` case 5. Script call `compozy-driver.mjs train-start --lang en` after the boarding (`real-run/train-start.json`): `compozy-train-started`, run `looprun-0ca832ded074ce8d`, exit 0, one run started. `train-nothing` (`real-run/train-start-after.txt`, exit 3, no new run in `compozy loop runs`) was seen with nothing boarded **after the train**, not before the first boarding; a reproduction in a second clone gave `train-blocked`, not `train-nothing`. The typed slash command was not sent; the coordinator's decision accepts the script call. | pass: `compozy-train-started` and `train-nothing` after the train; the "before boarding" call and the typed command are not proven |
+| AC-3 | `train-loop-template`: the `devkit-train` loop departs one boarded change through every step | `proof/real-run.md` case 6 (`real-run/nodes-train-run.txt`, `real-run/nodes-train-run.json`, `real-run/events-train-run.json`, `real-run/train-views.tsv`, `real-run/prs-final.json`): run `looprun-0ca832ded074ce8d`, `depart` (suite on the joined head), `push-train@1`, `open-train-pr@1`, `enable-auto-merge@2`, the wait, `clean-train@2:worktree`, `clean-train@2:branch`, then `done train-nothing@`, run status `done`. PR #2 merged and PR #1 closed with it two seconds later. Two `HTTP 504` from GitHub were carried by `ask_blocked` and `retry` (D-4). The close of PR #1 is shown by its state, not by a node read apart. | pass |
+| AC-4 | `view-model`: each agent view and grill view carries `model`; the stage agent runs on it | `proof/real-run.md` case 2 (`real-run/read-views.tsv`, `real-run/subagents.tsv`): views grill `opus`, proposal `opus`, implement `sonnet`, commit `haiku`, verify `sonnet`; the subagent transcripts show the Opus stages on `claude-opus-5`, the Sonnet stages on `claude-sonnet-5`, the Haiku stage on Haiku, each equal to the view's `model`. The task-5.1 point on the `run_triage` prompt is resolved in case 1: it passes the guard. | pass |
+| AC-5 | `retry-model-up`: a failure on Sonnet gives the next view on `opus`; a second failure ends `role-failed` | `proof/real-run.md` case 3: two **natural** failures of the phase-2 implementer (cause D-2, a duplicate `context:` key in my scratch config): Sonnet `failed:true`, next view `opus` with the same progress key (`real-run/record-after-sonnet-failure-phase2.json`, `real-run/forcefail.log`); the second failure on Opus gave `blocked end/blocked/role-failed/implementation` and `ask_blocked` (`real-run/record-role-failed-implementation.json`); after the fix the owner's retry went on (`real-run/record-boarded.json`). The forced `chmod` variant misfired on a command step (`evidence/merge-check`) and is **not proven**; natural failures accepted as the proof by the coordinator's decision. | pass: natural failures only; the forced variant is not proven |
+| AC-6 | `triage-dispatch`: the triage answers a grill question from the files, one goes to the owner | `proof/real-run.md` case 1 (`real-run/read-views.tsv`, `real-run/nodes-change-run.txt`, `real-run/req1.json`, `real-run/requirements-add-mul.md`): the grill view carried `helpers ["codebase-researcher","requirements-triage"]`; `run_role`, `after_role`, `run_triage`, `triage_route`, `record_triage` ran in generation 2 and answered the non-number-arguments question from `docs/adr/0001-numbers-are-plain-js-numbers.md:7-9` with no request; generation 3 took the default route to `ask_grill_triaged` with one request (the scope question), answered by `compozy loop respond`. The premise of the route condition `"requirements-triage" in nodes.read.output.helpers` is confirmed. `requirements.md` of the run holds `### Answered by triage` and `### Questions asked (owner)`. | pass |
+| AC-7 | `scope-held`: no line of `roadmap-loop.mjs` or `train-loop.mjs` edited; the Claude driver's `next` output unchanged | `git diff origin/main --stat -- plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/hooks/train-loop.mjs CLAUDE.md` prints nothing (exit 0), run in this verification at the commit above. `openspec validate compozy-driver-gaps --type change --strict` prints `Change 'compozy-driver-gaps' is valid` (exit 0, with fnm's openspec first on PATH). The existing tests of `next` are in the selective gate row. | pass |
+| AC-8 | `real-run-named`: one task named "real run on CompozyOS" covers the real-run cases; evidence rows come only from that run | `tasks.md` task 5.1 reads "Conductor: real run on CompozyOS" and names the six cases of design D-13; the AC-1 to AC-6 rows above cite only `proof/real-run.md` and its `real-run/` files. | pass |
+
+## Stale lines for the retro
+
+- `CLAUDE.md` lines 63 to 64 say `.compozy/` holds "the three loops (`devkit-change`, `devkit-review`,
+  `devkit-roadmap`)"; it now holds four (`ls .compozy/loops`: `devkit-change`, `devkit-review`,
+  `devkit-roadmap`, `devkit-train`). `CLAUDE.md` was left unedited, by the decision of the owner's delegate
+  (`git diff origin/main -- CLAUDE.md` is empty).
