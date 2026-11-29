@@ -160,7 +160,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   `DEVKIT_SUITE_GIT`, and list the hits in the commit message (D-11). Check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs plugins/openspec/hooks/git-fake.test.mjs`
   passes.
-- [ ] 4.2 The `env:` of the `Test suite` step of `.github/workflows/ci.yml` (D-10), its command line
+- [x] 4.2 The `env:` of the `Test suite` step of `.github/workflows/ci.yml` (D-10), its command line
   unchanged; test W-7. Check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs plugins/openspec/hooks/git-fake.test.mjs`
   passes (the two `ci.yml` pins of `test-tmp.test.mjs` unchanged).

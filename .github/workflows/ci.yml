@@ -22,6 +22,8 @@ jobs:
       - name: Install OpenSpec (the hook tests and the schema step need it)
         run: npm i -g @fission-ai/openspec@2.0.0
       - name: Test suite
+        env:
+          DEVKIT_SUITE_GIT: "${{ github.event_name == 'push' && 'real' || '' }}"
         run: |
           git config --global user.email ci@example.com
           git config --global user.name ci

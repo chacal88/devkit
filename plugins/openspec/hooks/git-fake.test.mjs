@@ -3,7 +3,7 @@
 // Invariants: the fake answers every form of its table as real git does (F-1, a differential test that builds the same
 // repository with the fake and with the real program and compares status, standard output and, where the form's text is
 // settled, standard error), refuses every other form loudly and records the refusal so a caught refusal still fails the
-// test (F-2 to F-10), and carries its repositories to child Node processes (P-1 to P-6, X-1 to X-4, W-1 to W-6).
+// test (F-2 to F-10), and carries its repositories to child Node processes (P-1 to P-6, X-1 to X-4, W-1 to W-7).
 // Layer: scripts/git-fake.mjs and scripts/git-fake-preload.mjs. Suite: this file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -1874,4 +1874,22 @@ test('git-seam-tests W-6 the train command in openspec/config.yaml sets DEVKIT_S
   const [suite, check] = trains[0].slice('    train: "'.length, -1).split(' && ');
   assert.equal(suiteGitMode({ DEVKIT_SUITE_GIT: suite.split(' ')[0].split('=')[1] }), 'real', 'the value the train sets is the one the suite reads as real');
   assert.ok(!check.includes('DEVKIT_SUITE_GIT'), 'the check part carries no switch');
+});
+
+// Invariant: CI runs the whole suite on real git for a push to main and the fake for a pull request, and the one suite command line stays as it is.
+// Layer: the text of .github/workflows/ci.yml. Suite: this file.
+test('git-seam-tests W-7 the Test suite step of ci.yml sets DEVKIT_SUITE_GIT to real on a push only and keeps its command line', () => {
+  const text = readFileSync(join(HERE, '..', '..', '..', '.github', 'workflows', 'ci.yml'), 'utf8');
+  const start = text.indexOf('      - name: Test suite\n');
+  assert.notEqual(start, -1, 'ci.yml has no step named Test suite');
+  const rest = text.slice(start + 1);
+  const next = rest.indexOf('\n      - ');
+  const step = next === -1 ? rest : rest.slice(0, next);
+  const lines = step.split('\n');
+  const envAt = lines.indexOf('        env:');
+  assert.notEqual(envAt, -1, 'the Test suite step has no env: key');
+  assert.equal(lines[envAt + 1], `          DEVKIT_SUITE_GIT: "\${{ github.event_name == 'push' && 'real' || '' }}"`);
+  assert.ok(lines[envAt + 2] === undefined || !lines[envAt + 2].startsWith('          '), 'the env: of the Test suite step holds only the switch');
+  assert.ok(step.includes("node scripts/test-suite.mjs ${{ github.event_name == 'pull_request' && '--own-files' || '' }}"), 'the suite command line changed');
+  assert.equal(text.split('DEVKIT_SUITE_GIT').length - 1, 1, 'no other step of ci.yml sets the switch');
 });
