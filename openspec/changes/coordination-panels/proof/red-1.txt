@@ -1,0 +1,1103 @@
+start plugins/openspec/hooks/roadmap-board.test.mjs
+=== plugins/openspec/hooks/roadmap-board.test.mjs
+✖ T-1 a line under way is in groups.inProgress with no machine and its phases (1.307625ms)
+✖ T-2 a held-place and a held-load change are in groups.ready, with the ready line (0.198959ms)
+✖ T-3 a held-after change is in groups.waiting with the change it waits for (0.132875ms)
+✖ T-4 a ready line is in groups.ready (0.188459ms)
+✖ T-5 a waiting line names the id it waits for, and a <roadmap>/<id> token as written (0.124958ms)
+✖ T-6 a blocked change and an unresolved line are in groups.stuck with their reasons in the person's language (0.116375ms)
+✖ T-7 archived and archived-unticked ids are in groups.archived, newest first, ties in reverse file order (0.107625ms)
+✖ T-7 the top-level archived is the count of archived lines (a number) and total every line (0.50125ms)
+✖ T-7 a roadmap object holds exactly name, file, archived, total, places, rounds and groups, and groups the five groups (0.086834ms)
+✖ T-8 a ticked line, a line on the previous script and a change off the roadmap are in no group (0.138375ms)
+✔ T-9 plain (en): boardOf prints the text it printed at the plan base (0.78075ms)
+✔ T-9 plain (pt-BR): boardOf prints the text it printed at the plan base (0.158916ms)
+✖ T-9 plain: every id of a JSON group is in the text block the spec gives that group (0.273292ms)
+✖ T-9 plain: every id of the text's open blocks is in the JSON group of its block (0.097291ms)
+✖ T-9 plain: boardPlaces gives each placed line the block the text board files it in (0.156417ms)
+✔ T-9 session (en): boardOf prints the text it printed at the plan base (0.107541ms)
+✔ T-9 session (pt-BR): boardOf prints the text it printed at the plan base (0.082459ms)
+✖ T-9 session: every id of a JSON group is in the text block the spec gives that group (0.082541ms)
+✖ T-9 session: every id of the text's open blocks is in the JSON group of its block (0.058458ms)
+✖ T-9 session: boardPlaces gives each placed line the block the text board files it in (0.069125ms)
+✔ T-9 machines (en): boardOf prints the text it printed at the plan base (0.202208ms)
+✔ T-9 machines (pt-BR): boardOf prints the text it printed at the plan base (0.068833ms)
+✖ T-9 machines: every id of a JSON group is in the text block the spec gives that group (0.085333ms)
+✖ T-9 machines: every id of the text's open blocks is in the JSON group of its block (0.055875ms)
+✖ T-9 machines: boardPlaces gives each placed line the block the text board files it in (0.073875ms)
+✖ T-9 the waiting line a session-per-change run left for the next message is in groups.waiting, and its text row reads as before (0.07025ms)
+✖ T-12 a line open on another machine is in groups.inProgress with that machine (pure) (0.053917ms)
+✖ T-11 every heading of the rounds argument is listed in file order, a heading with no line with total 0 and delivered 0 (0.069042ms)
+✖ T-11 a duplicate id counts only in its first round (0.04925ms)
+✖ T-10 places is null when the roadmap has no run file (pure) (0.064541ms)
+✖ T-10 plain: places comes from the run file and is null without one, default first then by name (249.609458ms)
+✖ T-11 plain: a round heading with no line is listed with total 0, labelled by roundLabelOf or its title (225.893792ms)
+✖ T-12 plain: a line open only on another machine is in groups.inProgress with that machine (1237.814833ms)
+✖ T-13 plain: an open change's phases are the phases of its tasks.md (296.464ms)
+✖ T-14 plain: an invalid roadmap file is listed in invalid by its path (236.933791ms)
+✖ T-10 merged: places comes from the run file and is null without one, default first then by name (297.369833ms)
+✖ T-11 merged: a round heading with no line is listed with total 0, labelled by roundLabelOf or its title (281.522292ms)
+✖ T-12 merged: a line open only on another machine is in groups.inProgress with that machine (1374.302709ms)
+✖ T-13 merged: an open change's phases are the phases of its tasks.md (320.979583ms)
+✖ T-14 merged: an invalid roadmap file is listed in invalid by its path (257.307667ms)
+✖ T-15 with no roadmap file roadmaps is empty and the exit code is 0 (104.092375ms)
+✖ T-15 with only a named roadmap its board is the one drawn (85.819875ms)
+✖ T-16 status --board --json is the usage error, exit 3, and prints no board (86.745459ms)
+✖ T-16 the usage text names --board in the status part (90.490375ms)
+✖ T-17 status --board writes nothing: git status, the branches, the worktrees and the run file are the same (335.532792ms)
+✖ T-18 the board's version is 1 (273.210708ms)
+✖ T-18 merged shape: the default board counts 69 of 74 and holds its unticked line, the named board holds the open lines (261.902ms)
+✔ T-19 withDates false leaves the facts as they are without it (guard of today, passes on the base) (751.645333ms)
+✖ T-19 withDates true adds archivedOn, the archive day of each archived id, and nothing else (532.380791ms)
+✖ T-20 the printed board has every key path the contract names (0.219416ms)
+✖ T-20 every key path of fixtures/board.ts is one boardJsonOf prints, with a type it prints there (0.105917ms)
+✖ T-20 every object of fixtures/board.ts has exactly the keys boardJsonOf prints at its path (0.074292ms)
+✖ T-20 fixtures/board.ts holds no home path (0.123916ms)
+ℹ tests 53
+ℹ suites 0
+ℹ pass 7
+ℹ fail 46
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7413.372083
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:87:1
+✖ T-1 a line under way is in groups.inProgress with no machine and its phases (1.307625ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:88:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:92:1
+✖ T-2 a held-place and a held-load change are in groups.ready, with the ready line (0.198959ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:93:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:96:1
+✖ T-3 a held-after change is in groups.waiting with the change it waits for (0.132875ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:97:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:101:1
+✖ T-4 a ready line is in groups.ready (0.188459ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:102:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:105:1
+✖ T-5 a waiting line names the id it waits for, and a <roadmap>/<id> token as written (0.124958ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:106:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:109:1
+✖ T-6 a blocked change and an unresolved line are in groups.stuck with their reasons in the person's language (0.116375ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:110:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:123:1
+✖ T-7 archived and archived-unticked ids are in groups.archived, newest first, ties in reverse file order (0.107625ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:124:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:127:1
+✖ T-7 the top-level archived is the count of archived lines (a number) and total every line (0.50125ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:128:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:134:1
+✖ T-7 a roadmap object holds exactly name, file, archived, total, places, rounds and groups, and groups the five groups (0.086834ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:135:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:141:1
+✖ T-8 a ticked line, a line on the previous script and a change off the roadmap are in no group (0.138375ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:142:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:170:3
+✖ T-9 plain: every id of a JSON group is in the text block the spec gives that group (0.273292ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:173:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:181:3
+✖ T-9 plain: every id of the text's open blocks is in the JSON group of its block (0.097291ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:183:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:191:3
+✖ T-9 plain: boardPlaces gives each placed line the block the text board files it in (0.156417ms)
+  TypeError [Error]: RL.boardPlaces is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:194:23)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:170:3
+✖ T-9 session: every id of a JSON group is in the text block the spec gives that group (0.082541ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:173:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:181:3
+✖ T-9 session: every id of the text's open blocks is in the JSON group of its block (0.058458ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:183:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:191:3
+✖ T-9 session: boardPlaces gives each placed line the block the text board files it in (0.069125ms)
+  TypeError [Error]: RL.boardPlaces is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:194:23)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:170:3
+✖ T-9 machines: every id of a JSON group is in the text block the spec gives that group (0.085333ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:173:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:181:3
+✖ T-9 machines: every id of the text's open blocks is in the JSON group of its block (0.055875ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:183:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:191:3
+✖ T-9 machines: boardPlaces gives each placed line the block the text board files it in (0.073875ms)
+  TypeError [Error]: RL.boardPlaces is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:194:23)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:200:1
+✖ T-9 the waiting line a session-per-change run left for the next message is in groups.waiting, and its text row reads as before (0.07025ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:202:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:206:1
+✖ T-12 a line open on another machine is in groups.inProgress with that machine (pure) (0.053917ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:207:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:221:1
+✖ T-11 every heading of the rounds argument is listed in file order, a heading with no line with total 0 and delivered 0 (0.069042ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:223:23)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:230:1
+✖ T-11 a duplicate id counts only in its first round (0.04925ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:232:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:236:1
+✖ T-10 places is null when the roadmap has no run file (pure) (0.064541ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:237:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:281:3
+✖ T-10 plain: places comes from the run file and is null without one, default first then by name (249.609458ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>
+  
+  
+  3 !== 0
+  
+      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:284:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:290:3
+✖ T-11 plain: a round heading with no line is listed with total 0, labelled by roundLabelOf or its title (225.893792ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>
+  
+  
+  3 !== 0
+  
+      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:292:32)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:299:3
+✖ T-12 plain: a line open only on another machine is in groups.inProgress with that machine (1237.814833ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>
+  
+  
+  3 !== 0
+  
+      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:307:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:312:3
+✖ T-13 plain: an open change's phases are the phases of its tasks.md (296.464ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>
+  
+  
+  3 !== 0
+  
+      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:323:32)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:326:3
+✖ T-14 plain: an invalid roadmap file is listed in invalid by its path (236.933791ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>
+  
+  
+  3 !== 0
+  
+      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:328:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:281:3
+✖ T-10 merged: places comes from the run file and is null without one, default first then by name (297.369833ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>
+  
+  
+  3 !== 0
+  
+      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:284:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:290:3
+✖ T-11 merged: a round heading with no line is listed with total 0, labelled by roundLabelOf or its title (281.522292ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>
+  
+  
+  3 !== 0
+  
+      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:292:32)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:299:3
+✖ T-12 merged: a line open only on another machine is in groups.inProgress with that machine (1374.302709ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>
+  
+  
+  3 !== 0
+  
+      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:307:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:312:3
+✖ T-13 merged: an open change's phases are the phases of its tasks.md (320.979583ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>
+  
+  
+  3 !== 0
+  
+      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:323:32)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:326:3
+✖ T-14 merged: an invalid roadmap file is listed in invalid by its path (257.307667ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>
+  
+  
+  3 !== 0
+  
+      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:328:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:334:1
+✖ T-15 with no roadmap file roadmaps is empty and the exit code is 0 (104.092375ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>
+  
+  
+  3 !== 0
+  
+      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:336:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:339:1
+✖ T-15 with only a named roadmap its board is the one drawn (85.819875ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>
+  
+  
+  3 !== 0
+  
+      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:341:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:344:1
+✖ T-16 status --board --json is the usage error, exit 3, and prints no board (86.745459ms)
+  AssertionError [ERR_ASSERTION]: --board is an option status knows; it is refused only with --json
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:351:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>",
+    expected: /unknown option/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:354:1
+✖ T-16 the usage text names --board in the status part (90.490375ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\| status --lang <l> --load-limit <p> \[--machines <json>\] \[--json\] \[--board\] \|/. Input:
+  
+  "unknown option --nope; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>"
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:356:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "unknown option --nope; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>",
+    expected: /\| status --lang <l> --load-limit <p> \[--machines <json>\] \[--json\] \[--board\] \|/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:359:1
+✖ T-17 status --board writes nothing: git status, the branches, the worktrees and the run file are the same (335.532792ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>
+  
+  
+  3 !== 0
+  
+      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:363:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:368:1
+✖ T-18 the board's version is 1 (273.210708ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>
+  
+  
+  3 !== 0
+  
+      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:370:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:373:1
+✖ T-18 merged shape: the default board counts 69 of 74 and holds its unticked line, the named board holds the open lines (261.902ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  roadmap-loop: unknown option --board; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>
+  
+  
+  3 !== 0
+  
+      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:375:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:392:1
+✖ T-19 withDates true adds archivedOn, the archive day of each archived id, and nothing else (532.380791ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   d1: '2026-11-20'
+  - }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:396:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { d1: '2026-11-20' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:432:1
+✖ T-20 the printed board has every key path the contract names (0.219416ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at printedBoard (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:423:14)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:433:29)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:443:1
+✖ T-20 every key path of fixtures/board.ts is one boardJsonOf prints, with a type it prints there (0.105917ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at printedBoard (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:423:14)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:444:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:451:1
+✖ T-20 every object of fixtures/board.ts has exactly the keys boardJsonOf prints at its path (0.074292ms)
+  TypeError [Error]: RL.boardJsonOf is not a function
+      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at printedBoard (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:423:14)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:452:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-board.test.mjs:460:1
+✖ T-20 fixtures/board.ts holds no home path (0.123916ms)
+  AssertionError [ERR_ASSERTION]: the fixture exists
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:461:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/roadmap-board.test.mjs: FAIL 7.5s
+FAIL 7.5s plugins/openspec/hooks/roadmap-board.test.mjs
+suite: 1 files, 53 tests, 7 pass, 46 fail, 7.5s, concurrency 10
+
+
+===== task 1.5: plugin test plugins/panel on the old register.tsx (the desktop app bundled binary 2.1.331), panel.test.tsx rewritten =====
+
+hooks/panel.test.tsx:
+(pass) D4 outside a devkit project the pane is one line and no process runs on any trigger [79.36ms]
+(pass) D4 a project whose config selects another schema is the same one line, no process, and the engine band [50.37ms]
+(fail) D4 a devkit project with no scripts folder (no repository hooks, no installed devkit-openspec) is one line and no process [45.82ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "Sem devkit-openspec: instale devkit-openspec@devkit --scope project."
+  ]
+  Received: [
+    "Sem checker: instale devkit-openspec@devkit --scope project."
+  ]
+(fail) AC-12 on open the pane runs the board and the state listing, in pt-BR by default, from the session root, and nothing else [42.92ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    {
+      argv: [
+        "node",
+        "/w/plugins/openspec/hooks/roadmap-loop.mjs",
+        "status",
+        "--board",
+        "--lang",
+        "pt-BR"
+      ],
+      cwd: "/w",
+      env: { DEVKIT_HOST: "app" },
+      timeoutMs: 120000
+    },
+    {
+      argv: [
+        "node",
+        "/w/plugins/openspec/hooks/change-loop.mjs",
+        "state",
+        "--offline",
+        "--lang",
+        "pt-BR"
+      ],
+      cwd: "/w",
+      env: { DEVKIT_HOST: "app" },
+      timeoutMs: 120000
+    }
+  ]
+  Received: [
+    {
+      argv: ["git", "-C", "/w", "worktree", "list", "--porcelain"],
+      cwd: "/w",
+      env: undefined,
+      timeoutMs: 10000
+    }
+  ]
+(fail) AC-12 with the pack's language en every process the pane runs gets --lang en [50.43ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [["--lang", "en"], ["--lang", "en"]]
+  Received: []
+(pass) AC-12 the roadmap panel alone runs no flow-check, no one change's state, and reads no tasks.md or proposal.md [37.90ms]
+(fail) AC-12 AC-9 no conduct-check, no deliver-check, no tool call, no prompt and no transcript on any trigger or press [45.07ms]
+  HooksError: press: no Button of devkit-panel keyed "band:open" is drawn in this AbovePrompt on the desktop surface
+(fail) AC-13 session start reads nothing; a turn end and the tick read nothing while the pane is closed [46.38ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: []
+  Received: [
+    {
+      argv: ["git", "-C", "/w", "worktree", "list", "--porcelain"],
+      cwd: "/w",
+      env: undefined,
+      timeoutMs: 10000
+    },
+    {
+      argv: ["git", "-C", "/w", "worktree", "list", "--porcelain"],
+      cwd: "/w",
+      env: undefined,
+      timeoutMs: 10000
+    }
+  ]
+(fail) AC-13 the pane reads on open, on Refresh, at a main-loop turn's end and at the 5-minute tick while open; never for a subagent's turn [37.49ms]
+  AssertionError: expect(received).toHaveLength()
+  
+  Expected: length 1
+  Received: length 0
+(fail) AC-13 two triggers during a read make one read: Refresh twice, then a turn end, while the board is held [48.01ms]
+  AssertionError: expect(received).toHaveLength()
+  
+  Expected: length 1
+  Received: length 0
+(fail) AC-13 while a read is under way the footer reads Atualizando… and the last read stays drawn [79.92ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: "Atualizando…"
+  Received: "atualizando..."
+(fail) AC-13 a rate-limit line in a read's stdout pauses the reads for 15 minutes [35.80ms]
+  AssertionError: expect(received).toHaveLength()
+  
+  Expected: length 1
+  Received: length 0
+(fail) AC-13 a rate-limit line in a read's stderr pauses the reads for 15 minutes [41.95ms]
+  AssertionError: expect(received).toHaveLength()
+  
+  Expected: length 1
+  Received: length 0
+(fail) AC-13 a rate-limit line in a run's error pauses the reads for 15 minutes [33.14ms]
+  AssertionError: expect(received).toHaveLength()
+  
+  Expected: length 1
+  Received: length 0
+(fail) D-4 a board read past its time limit keeps the earlier boards drawn under its line, and the states of the same read are drawn [47.83ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "A leitura do roadmap passou do limite de 120 s",
+    "default · 69 de 74",
+    "compozy · 0 de 1",
+    "coordinator · 0 de 3",
+    "panels · 0 de 2",
+    "suite · 0 de 4",
+    "train · 0 de 2",
+    "Estados lidos: 0",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "! conduct-check: git worktree list: devkit-panel: $.process.run: unexpected command: git -C /w worktree list --porcelain",
+    "permita mcp__ccd_session_mgmt__list_sessions para ver as sessões filhas",
+    "Nenhuma change nesta conversa",
+    "Escolha uma abaixo para conduzir aqui. O botão põe o comando na caixa de texto; você aperta Enter.",
+    "Changes abertas em w 0",
+    "Atualizado há 0 s · próxima em 60 s"
+  ]
+(fail) D-4 a failed states read keeps the earlier states drawn under its line, and the boards of the same read are drawn [45.32ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "default · 1 de 2",
+    "Não foi possível ler os estados: boom",
+    "Estados lidos: 3",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "! conduct-check: git worktree list: devkit-panel: $.process.run: unexpected command: git -C /w worktree list --porcelain",
+    "permita mcp__ccd_session_mgmt__list_sessions para ver as sessões filhas",
+    "Nenhuma change nesta conversa",
+    "Escolha uma abaixo para conduzir aqui. O botão põe o comando na caixa de texto; você aperta Enter.",
+    "Changes abertas em w 0",
+    "Atualizado há 0 s · próxima em 60 s"
+  ]
+(fail) D-4 with no earlier answer a timed-out board and a failed states read draw only their lines [39.64ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "A leitura do roadmap passou do limite de 120 s",
+    "Não foi possível ler os estados: spawn node ENOENT",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "! conduct-check: git worktree list: devkit-panel: $.process.run: unexpected command: git -C /w worktree list --porcelain",
+    "permita mcp__ccd_session_mgmt__list_sessions para ver as sessões filhas",
+    "Nenhuma change nesta conversa",
+    "Escolha uma abaixo para conduzir aqui. O botão põe o comando na caixa de texto; você aperta Enter.",
+    "Changes abertas em w 0",
+    "Atualizado há 0 s · próxima em 60 s"
+  ]
+(fail) D-4 a states read past its time limit is its own line [35.38ms]
+  AssertionError: expect(received).toContain()
+  
+  Expected: containing "A leitura dos estados passou do limite de 120 s"
+  Received: [
+    "devkit ↻ Atualizar",
+    "! conduct-check: git worktree list: devkit-panel: $.process.run: unexpected command: git -C /w worktree list --porcelain",
+    "permita mcp__ccd_session_mgmt__list_sessions para ver as sessões filhas",
+    "Nenhuma change nesta conversa",
+    "Escolha uma abaixo para conduzir aqui. O botão põe o comando na caixa de texto; você aperta Enter.",
+    "Changes abertas em w 0",
+    "Atualizado há 0 s · próxima em 60 s"
+  ]
+(fail) D-4 a board answer of version 2 is one line saying devkit-openspec is newer than the panel [40.89ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "O devkit-openspec é mais novo que este painel.",
+    "Estados lidos: 3",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "! conduct-check: git worktree list: devkit-panel: $.process.run: unexpected command: git -C /w worktree list --porcelain",
+    "permita mcp__ccd_session_mgmt__list_sessions para ver as sessões filhas",
+    "Nenhuma change nesta conversa",
+    "Escolha uma abaixo para conduzir aqui. O botão põe o comando na caixa de texto; você aperta Enter.",
+    "Changes abertas em w 0",
+    "Atualizado há 0 s · próxima em 60 s"
+  ]
+(fail) D-4 a state answer of version 2 is the same one line [36.89ms]
+  AssertionError: expect(received).toContain()
+  
+  Expected: containing "O devkit-openspec é mais novo que este painel."
+  Received: [
+    "devkit ↻ Atualizar",
+    "! conduct-check: git worktree list: devkit-panel: $.process.run: unexpected command: git -C /w worktree list --porcelain",
+    "permita mcp__ccd_session_mgmt__list_sessions para ver as sessões filhas",
+    "Nenhuma change nesta conversa",
+    "Escolha uma abaixo para conduzir aqui. O botão põe o comando na caixa de texto; você aperta Enter.",
+    "Changes abertas em w 0",
+    "Atualizado há 0 s · próxima em 60 s"
+  ]
+(fail) D-4 the board's usage error (an older devkit-openspec) is one line saying to update it [33.43ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "Este devkit-openspec não tem o quadro: atualize-o.",
+    "Estados lidos: 3",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "! conduct-check: git worktree list: devkit-panel: $.process.run: unexpected command: git -C /w worktree list --porcelain",
+    "permita mcp__ccd_session_mgmt__list_sessions para ver as sessões filhas",
+    "Nenhuma change nesta conversa",
+    "Escolha uma abaixo para conduzir aqui. O botão põe o comando na caixa de texto; você aperta Enter.",
+    "Changes abertas em w 0",
+    "Atualizado há 0 s · próxima em 60 s"
+  ]
+(fail) D-4 a board answer that is not JSON is the error line of the run [37.53ms]
+  AssertionError: expect(received).toContain()
+  
+  Expected: containing "Não foi possível ler o roadmap: the answer is not JSON"
+  Received: [
+    "devkit ↻ Atualizar",
+    "! conduct-check: git worktree list: devkit-panel: $.process.run: unexpected command: git -C /w worktree list --porcelain",
+    "permita mcp__ccd_session_mgmt__list_sessions para ver as sessões filhas",
+    "Nenhuma change nesta conversa",
+    "Escolha uma abaixo para conduzir aqui. O botão põe o comando na caixa de texto; você aperta Enter.",
+    "Changes abertas em w 0",
+    "Atualizado há 0 s · próxima em 60 s"
+  ]
+(fail) D-5 the skeleton draws one line per board, default first, the number of states read and the footer, on both surfaces [43.67ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "default · 69 de 74",
+    "compozy · 0 de 1",
+    "coordinator · 0 de 3",
+    "panels · 0 de 2",
+    "suite · 0 de 4",
+    "train · 0 de 2",
+    "Estados lidos: 3",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "! conduct-check: git worktree list: devkit-panel: $.process.run: unexpected command: git -C /w worktree list --porcelain",
+    "permita mcp__ccd_session_mgmt__list_sessions para ver as sessões filhas",
+    "────────────────────────────────────────────────────────────────────────────────────────────────────",
+    "Nenhuma change nesta conversa",
+    "Escolha uma abaixo para conduzir aqui. O botão põe o comando na caixa de texto; você aperta Enter.",
+    "Changes abertas em w 0",
+    "────────────────────────────────────────────────────────────────────────────────────────────────────",
+    "Atualizado há 0 s · próxima em 60 s"
+  ]
+(fail) D-5 in English the skeleton reads in English [37.78ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Refresh",
+    "default · 69 of 74",
+    "compozy · 0 of 1",
+    "coordinator · 0 of 3",
+    "panels · 0 of 2",
+    "suite · 0 of 4",
+    "train · 0 of 2",
+    "States read: 3",
+    "Updated now · next in 5 min"
+  ]
+  Received: [
+    "devkit ↻ Refresh",
+    "! conduct-check: git worktree list: devkit-panel: $.process.run: unexpected command: git -C /w worktree list --porcelain",
+    "allow mcp__ccd_session_mgmt__list_sessions to see the child sessions",
+    "No change in this conversation",
+    "Pick one below to conduct here. The button puts the command in the text box; you press Enter.",
+    "Open changes in w 0",
+    "Updated 0 s ago · next in 60 s"
+  ]
+(fail) D-5 a project with no roadmap file reads that it has no roadmap [34.35ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [
+    "devkit ↻ Atualizar",
+    "Este projeto não tem roadmap",
+    "Estados lidos: 3",
+    "Atualizado agora · próxima em 5 min"
+  ]
+  Received: [
+    "devkit ↻ Atualizar",
+    "! conduct-check: git worktree list: devkit-panel: $.process.run: unexpected command: git -C /w worktree list --porcelain",
+    "permita mcp__ccd_session_mgmt__list_sessions para ver as sessões filhas",
+    "Nenhuma change nesta conversa",
+    "Escolha uma abaixo para conduzir aqui. O botão põe o comando na caixa de texto; você aperta Enter.",
+    "Changes abertas em w 0",
+    "Atualizado há 0 s · próxima em 60 s"
+  ]
+(fail) D-5 the footer counts whole minutes since the read and until the next one [39.57ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: "Atualizado há 2 min · próxima em 3 min"
+  Received: "Atualizado há 5 s · próxima em 55 s"
+(fail) D-5 /devkit-panel status prints the skeleton of the last read and runs nothing; before any read, the not-read line [36.26ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: ["Nada lido ainda."]
+  Received: ["Não é um projeto OpenSpec devkit."]
+(fail) D-5 the status tool answers the same text and runs nothing, with the pane closed [33.95ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: "Nada lido ainda."
+  Received: "devkit\n! conduct-check: git worktree list: devkit-panel: $.process.run: unexpected command: git -C /w work…\npermita mcp__ccd_session_mgmt__list_sessions para ver as sessões filhas\n────────────────────────────────────────────────────────────────────────────────────────────────────\nNenhuma change nesta conversa\nEscolha uma abaixo para conduzir aqui. O botão põe o comando na caixa de texto; você aperta Enter.\nChanges abertas em w 0\n────────────────────────────────────────────────────────────────────────────────────────────────────\nAtualizado há 0 s"
+(pass) the band passes to the engine outside a devkit project [33.49ms]
+(fail) the band passes to the engine under a survey; before any read it draws ◐ devkit with its button [38.15ms]
+  AssertionError: expect(received).toContain()
+  
+  Expected: containing "◐ devkit"
+  Received: ["devkit · nenhuma change aberta"]
+
+hooks/report.test.tsx:
+(pass) the --change fixture parses into one row with its step, actor, worktree and sessionPrefix [1.57ms]
+(pass) the round parser tolerates missing fields and refuses what is not a report [0.38ms]
+(pass) the deliver fixture parses into its 8 items with ids, the summary, met, the next step, no PR and 4 phases [0.75ms]
+(pass) AC-2 phase-progress: the current phase, the total and the finished phases come from phases [0.56ms]
+(pass) AC-3 pr-and-checks: pr is null or { number, url }; item 6 maps to green, red, running or unreadable from its status and details [0.67ms]
+(pass) a report whose JSON version is newer than the one read is refused by the parser and named by one error line (design D5) [0.43ms]
+(pass) a checker error is the JSON error of exit 3, else the first stderr line, else the exit code [0.23ms]
+(pass) D5: a rate-limit line is any of the checker lines GitHub and gh word that way [0.30ms]
+(pass) langOf maps en to en, and anything else (fr, empty, absent) to pt-BR [0.25ms]
+(pass) a project opts in with a top-level schema of devkit or devkit-lite, as guard.mjs reads it [0.27ms]
+(pass) the repository's own hooks come first: a marketplace naming devkit-openspec [0.36ms]
+(pass) then the installed pack at project scope, the root or the project above its worktree [0.20ms]
+(pass) then the user scope, else no checker [0.20ms]
+(pass) the worktree listing fixture parses into paths and branches; a detached head has no branch [0.36ms]
+(pass) AC-6 other-changes-collapsed: the candidates follow the conduct skill: folders of every worktree minus archive, plus branches that are change ids, deduplicated [0.60ms]
+(pass) AC-6 other-changes-collapsed: an id with an archived folder is not open, whatever its source; the date prefix must match exactly [0.18ms]
+(pass) AC-6 other-changes-collapsed: claude/<name>, a detached head and the main checkout branch are not candidates; with no listing the root alone is used [0.22ms]
+(pass) AC-6 other-changes-collapsed: the checker version gate: repo and an unreadable label are ok, below 0.10.0 is old-checker [0.21ms]
+(pass) the session rows are read defensively: a row without sessionId is dropped, bad text is no row [0.28ms]
+(pass) children are the rows named <prefix><n>: add-x and add-x-pagination never cross [0.22ms]
+(pass) a child is running, archived or idle [0.14ms]
+(pass) the session list may be read only when the tool is listed and the check answers allow, asked with { tool, input } [0.30ms]
+(pass) D9: the list is asked for the linked family with the archived children, up to 100 [0.10ms]
+(pass) AC-5 child-sessions-with-icons: a family seen from the conducting session gives its children as own children; seen from a child it gives none [0.17ms]
+(pass) the phase of a child is the number after its prefix, none for any other name [0.17ms]
+(pass) D13: one helper makes every app tool call and accepts only list_sessions and open_session_in [0.51ms]
+(pass) AC-1 conducted-change-on-top: the three forms of /conduct <id> give the id, newest first [0.34ms]
+(pass) AC-1 conducted-change-on-top: /devkit change <id> gives the id as command tags, as a first line and with a plugin prefix; the old /conduct forms still count [0.22ms]
+(pass) AC-1 conducted-change-on-top: /devkit with free text, no id or several words names no change, and it ends the older id [0.21ms]
+(pass) AC-1 conducted-change-on-top: a trailing sentence period (or other punctuation, quotes, backticks) is trimmed in each of the three forms [0.34ms]
+(pass) AC-1 conducted-change-on-top: an ARGS that is no change id after trimming gives no signal 1, so the own children decide [0.30ms]
+(pass) AC-1 conducted-change-on-top: round 5, empty ARGS, many ids and an older single id behind a newer round give none [0.19ms]
+(pass) AC-5 child-sessions-with-icons: a prefix the stored rows of two candidates carry is ambiguous [0.16ms]
+(pass) AC-5 child-sessions-with-icons: the conducted change follows the D3 order; children match the stored prefixes only [0.27ms]
+(pass) AC-5 child-sessions-with-icons: two ids sharing a 20-character prefix never claim each other's children; signal 1 keeps its id with sharedWith [0.17ms]
+(pass) AC-5 child-sessions-with-icons: a stored entry with an error and a last good row still matches; one with no row takes no part [0.20ms]
+(pass) AC-5 child-sessions-with-icons: the previous children-found id is kept only when a fetch failed in this run and it is still a candidate [0.21ms]
+(pass) AC-8 buttons-visibly-fill: Continue here is always /devkit change <id>; Approve plan and Answer retro come on their steps only; there is no Ship button [0.56ms]
+(pass) uiText: pt-BR and en carry the same keys, the pane, detail, band, toast, command and fill texts included [1.09ms]
+(pass) the three fill texts match design D24 in each language: Conduct is always /devkit change <id> [0.20ms]
+(pass) AC-17 sections-say-what-they-are: every text of design D12 is written as the table says, in pt-BR and en [1.30ms]
+(pass) AC-17 sections-say-what-they-are: every button label and step name is at most four words, in both languages [0.56ms]
+(pass) 2.1: every step of actorOf has a short label of at most four words in both languages; an unknown step falls back to its id [2.35ms]
+(pass) 2.1: the eight delivery item names are written in both languages [0.31ms]
+(pass) AC-4 delivery-items: the gate commands of the captured report give short labels and no label holds $HOME [0.52ms]
+(pass) AC-4 delivery-items: an unknown command keeps its first word and the next, cut to 28 cells [0.12ms]
+(pass) AC-4 delivery-items: item 1 has two parts that share no line: the tasks part is its unticked ids, the proofs part the evidence state and each gate without a proof [0.57ms]
+(pass) AC-4 delivery-items: a stale evidence file reads stale; a current one adds no line [0.12ms]
+(pass) AC-4 delivery-items: the cap is eight lines, then +N; the summary counts per word [0.53ms]
+(pass) AC-4 delivery-items: item 2 reads its reviewers, item 4 its criteria, item 6 its checks [0.30ms]
+(pass) AC-4 delivery-items: an item without details, or of another number, splits its reason on "; " [0.17ms]
+(pass) AC-4 delivery-items: the report parser reads details of every item, each field only with its expected type [0.13ms]
+(pass) AC-15 summary-and-documents: the summary is the Summary: line, else the first sentence of ## Why, else none, cut to 200 characters [0.67ms]
+(pass) AC-20 pending-list: the open ids and section titles of readTasks on tasks.md equal what deliver-check reports for the same file [2.51ms]
+(pass) AC-20 pending-list: short titles are at most 40 cells and hold no backtick; a section short title drops its trailing parenthesis and is at most 32 cells [2.69ms]
+(pass) AC-20 pending-list: an owner-run task or section is tagged owner, a gate gate, the rest claude [2.02ms]
+(pass) AC-2 phase-progress: the progress phrase of another change reads k de n tarefas, plano pronto · 0 de n, or the step label without a tasks.md [0.45ms]
+(pass) AC-14 flow-steps-you-are-here: the planning row has Requirements and Plan done, Readiness current and the rest pending [0.65ms]
+(pass) AC-14 flow-steps-you-are-here: the mid-implementation row has Requirements to Your approval done and Implementation current with k de n tarefas [0.53ms]
+(pass) AC-14 flow-steps-you-are-here, AC-3 pr-and-checks: the delivery row has Implementation to Proofs done and PR and checks current with PR #n and its checks word [0.40ms]
+(pass) AC-14 flow-steps-you-are-here: Implementation with an unticked task and Proofs with an unproven criterion are partly done once the flow is past them [0.32ms]
+(pass) AC-14 flow-steps-you-are-here: fix-review makes Review current; blocked with item 6 makes PR and checks current; fix-defect makes Proofs current [0.43ms]
+(pass) AC-7 panel-order: with next.step verify, Proofs is current and Review is pending, and Depois reads revisão, PR e checks, merge [0.32ms]
+(pass) AC-14 flow-steps-you-are-here: a change with no tasks.md has Implementation pending and no fact; stop-merge-setup falls back to the facts [0.59ms]
+(pass) AC-14 flow-steps-you-are-here: every step id of the i18n step table is placed, in a step of the ladder or in the short list of the not-in-the-table rule [0.50ms]
+(pass) AC-14 flow-steps-you-are-here: each row is given its files as a literal set: Your approval reads 18 set / Sep 18 for the Date, aprovada / approved with no readable date, nothing without the file [0.51ms]
+(pass) AC-19 now-box: the Now lines of implement are Implementar a fase n: <title>, Faltam k tarefas nesta fase. and Depois: the next three steps [0.95ms]
+(pass) AC-18 owner-run-actor: a phase whose title holds owner-run gives the owner on implement and on gate; one without it keeps the checker's actor [0.34ms]
+(pass) D7 view-4: a stored view-3-shaped value (no docs, tasks, folder or progress on conducted) draws the pane, the text form and the band without throwing [1.26ms]
+
+ 73 pass
+ 26 fail
+Ran 99 tests across 2 files. [1.42s]

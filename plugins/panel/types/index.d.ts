@@ -180,13 +180,41 @@ export type PanelView = {
   backoffUntil?: number
 }
 
+// ---------------------------------------------------------------- the new pane (coordination-panels D-5)
+
+/** One roadmap of `status --board`: its name, its file and its archived and total line counts. */
+export type PanelsRoadmap = { name: string; file: string; archived: number; total: number }
+/** The board: every valid roadmap, `default` first, and the invalid roadmap files by path. */
+export type PanelsBoard = { roadmaps: PanelsRoadmap[]; invalid: string[] }
+/** One change of `change-loop.mjs state`: its id and its state. */
+export type PanelsState = { change: string; state: string }
+/** Why a read gave no answer (D-4): its time limit, its one error line, a newer devkit-openspec, or no board in an older one. */
+export type PanelsReadError = { kind: 'timeout'; seconds: number } | { kind: 'failed'; line: string } | { kind: 'newer' } | { kind: 'no-board' }
+/** A read's last good answer and when it was read (D-4). */
+export type PanelsKept<T> = { at: number; value: T }
+
+/** The view the new pane, the band and the `status` text draw from (D-5), stored under the `panels-1` shape. */
+export type PanelsView = {
+  kind: 'not-devkit' | 'no-scripts' | 'report'
+  boards?: PanelsKept<PanelsBoard>
+  states?: PanelsKept<PanelsState[]>
+  errors: { board?: PanelsReadError; states?: PanelsReadError }
+  /** The pane's own clock: the last read, the next one due, and the end of a rate-limit pause (D-12). */
+  refreshedAt?: number
+  nextAt?: number
+  pausedUntil?: number
+}
+
 declare module 'claude-code' {
   interface PluginState {
     'devkit-panel': {
-      view: Shaped<PanelView>
+      /** The new pane's view (`panels-1`); the old pane's `PanelView` above is no longer stored. */
+      view: Shaped<PanelsView>
       /** Fold keys: `in-progress`, `more`, `archived`; absent = the default. */
       collapsed: Record<string, boolean>
       isRefreshing: boolean
+      /** The new pane's read under way (coordination-panels D-5). */
+      isReading: boolean
       /** The owner button whose text sits in the prompt box (design D10). */
       filled: { key: string; text: string } | null
       /** The detail pane's subject, with its two marks (design D20); null while the pane is closed. */

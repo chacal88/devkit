@@ -4,11 +4,12 @@
 import type { ChangeRow, DeliverItem, DeliverReport, Phase, RoundReport } from '../types'
 import { OWNER_RUN_RE } from './grammar'
 
+// `CheckerRun`, `isRateLimited` and `checkerError` live in lines.ts (coordination-panels D-3); this module re-exports them for the old
+// pane and its tests.
+export type { CheckerRun } from './lines'
+export { checkerError, isRateLimited } from './lines'
+
 type Json = Record<string, unknown>
-
-/** The exit, stdout and stderr of a checker run, as `$.process.run` answers them. */
-export type CheckerRun = { exitCode: number; stdout: string; stderr: string }
-
 const asObject = (value: unknown): Json | undefined =>
   typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Json) : undefined
 
@@ -201,17 +202,6 @@ export const phaseProgress = (phases: readonly Phase[]): PhaseProgress | undefin
   const finished = phases.filter(p => p.gate?.done === true && p.open.length === 0).map(p => p.n)
   const current = phases.find(p => !finished.includes(p.n))?.n ?? phases[phases.length - 1]?.n ?? 0
   return { current, total: phases.length, finished }
-}
-
-/** GitHub's `API rate limit exceeded`, `secondary rate limit` and `gh`'s `GraphQL: rate limited` (design D5). */
-export const isRateLimited = (line: string): boolean => /rate limit/i.test(line)
-
-/** The one error line of a failed run: exit 3's JSON `error`, else stderr's first line, else the exit code. */
-export const checkerError = (run: CheckerRun): string => {
-  const fromJson = str(parseJson(run.stdout)?.error)
-  if (fromJson !== undefined && fromJson !== '') return fromJson
-  const line = run.stderr.split('\n').map(l => l.trim()).find(l => l !== '')
-  return line ?? `exit ${run.exitCode}`
 }
 
 /**

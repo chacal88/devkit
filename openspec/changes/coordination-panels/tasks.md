@@ -52,7 +52,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   stops the phase for a plan revision (CLAUDE.md). Run the binary's `plugin test --help` and check it
   prints `Run a mod's tests` (else the one `-p "ok" --max-turns 1 --model haiku` run of `CONTRIBUTING.md`).
   Done when the ancestor check exits 0, the greps match, and `openspec validate coordination-panels --type change --strict` passes.
-- [ ] 1.2 Create `plugins/openspec/hooks/roadmap-board.test.mjs` with T-1 to T-20 of D-15 (T-21 lands in
+- [x] 1.2 Create `plugins/openspec/hooks/roadmap-board.test.mjs` with T-1 to T-20 of D-15 (T-21 lands in
   5.3), its header naming the invariant (one placing of the lines for both boards; the JSON board's
   fields), the layer (`boardPlaces`, `boardJsonOf` and `status --board` through `RL.main`) and the suite
   (`roadmap-board`). T-9's golden text is `boardOf` on its worlds at the plan base, written into the test
@@ -60,12 +60,12 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `files["plugins/openspec/hooks/roadmap-loop.mjs"]`, `direct["plugins/openspec/hooks/roadmap-loop.mjs"]` and
   `files["plugins/panel/"]` (D-15, "Map edits"). Done when the red run is in `proof/red-1.txt`, T-9's
   golden case passes on the base and the others fail, and `python3 scripts/check.py` passes.
-- [ ] 1.3 Implement D-1 and D-2 in `plugins/openspec/hooks/roadmap-loop.mjs`: `boardPlaces`, `boardRows`
+- [x] 1.3 Implement D-1 and D-2 in `plugins/openspec/hooks/roadmap-loop.mjs`: `boardPlaces`, `boardRows`
   built on it, `boardJsonOf`, `collectRoadmap`'s `withDates`, `statusCmd`'s `--board` (with `--json` the
   usage error) and `[--board]` in `USAGE`'s `status` part. Done when
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/roadmap-loop-followups.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs plugins/openspec/hooks/roadmap-named.test.mjs plugins/openspec/hooks/project-loop-documents.test.mjs`
   passes, T-20 excepted (its fixture comes in 1.4).
-- [ ] 1.4 Run `node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang pt-BR` in this worktree
+- [x] 1.4 Run `node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang pt-BR` in this worktree
   (the merged tree's six roadmaps: `openspec/roadmap.md` and `openspec/roadmaps/{compozy,coordinator,panels,suite,train}.md`),
   timing it, and commit its stdout as `plugins/panel/hooks/fixtures/board.ts`
   (`export const BOARD_STDOUT = String.raw` and the output in one template literal; no home path in it).
@@ -75,7 +75,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `proof/board-timing.txt`. A run above 100 s (the 120 s limit of D-4 less a margin) stops the phase for a
   plan revision. Done when T-20 passes, the run took at most 100 s, the fixture holds six boards, and
   `python3 scripts/check.py` passes.
-- [ ] 1.5 Rewrite `plugins/panel/hooks/panel.test.tsx` for the new wiring (D-15): retire the old-pane
+- [x] 1.5 Rewrite `plugins/panel/hooks/panel.test.tsx` for the new wiring (D-15): retire the old-pane
   groups the table marks retired, and change the ones it marks changed for this phase (`D4`, `D4, D6`,
   `D5`, `AC-11 read-only-kept`, the two band-passes cases), each group named in the commit message by its
   real name with its invariant, layer `register.tsx` through the mod harness, suite
@@ -92,7 +92,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   board's usage error each one line; the band passing to the engine outside a devkit project and under a
   survey; the skeleton's lines. Done when the red run is in `proof/red-1.txt` (appended) and
   `report.test.tsx` still passes under the binary.
-- [ ] 1.6 Create `plugins/panel/hooks/reads.ts` (D-4), `lines.ts` (the moves of D-3, with `detail.ts` and
+- [x] 1.6 Create `plugins/panel/hooks/reads.ts` (D-4), `lines.ts` (the moves of D-3, with `detail.ts` and
   `report.ts` re-exporting), `look.ts` (the palette moved from `pane.tsx`, which imports it), and rewrite
   `plugins/panel/hooks/register.tsx` (D-5, D-12): the registrations, the atoms with the `panels-1` shape,
   the reads, the refresh rule, the band's not-read line, and a skeleton screen of one line per board

@@ -1232,6 +1232,7 @@
       "plugins/openspec/hooks/release-merge.test.mjs",
       "plugins/openspec/hooks/release-note.test.mjs",
       "plugins/openspec/hooks/release-tags.test.mjs",
+      "plugins/openspec/hooks/roadmap-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",
@@ -1443,6 +1444,7 @@
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
       "plugins/openspec/hooks/deliver-check-cli.test.mjs",
+      "plugins/openspec/hooks/roadmap-board.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "plugins/panel/README.md": [
@@ -1612,6 +1614,7 @@
       "plugins/openspec/hooks/release-merge.test.mjs"
     ],
     "plugins/openspec/hooks/roadmap-loop.mjs": [
+      "plugins/openspec/hooks/roadmap-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",

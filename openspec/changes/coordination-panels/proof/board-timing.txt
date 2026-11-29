@@ -1,0 +1,18 @@
+Task 1.4: the time of `status --board` on the merged tree (coordination-panels D-4, the 100 s ceiling).
+
+Command:  node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang pt-BR
+Where:    this change's worktree, branch coordination-panels, HEAD 16e84084 (origin/main 1ec70d1e merged), working tree with tasks 1.2 and 1.3
+Run at:   2026-11-29 09:43 (local), no suite running; load averages 3.82 4.90 5.28 before, 5.54 5.20 5.36 after, 14 cores
+Timer:    /usr/bin/time -p
+Result:   exit 0, real 80.82 s, user 18.60 s, sys 10.53 s (at most 100 s: within the ceiling; D-4's limit is 120 s)
+Roadmaps: 6 (default, compozy, coordinator, panels, suite, train); invalid: none
+
+Per board (archived / total, places, rounds; groups):
+  default      69 / 74   places 4     65 rounds   ready jira-entry-live; archived 69
+  compozy       0 / 1    places null   1 round    stuck compozy-driver-gaps
+  coordinator   0 / 3    places null   2 rounds   ready roadmap-named-nits; waiting coordination-cleanup (after coordination-panels); stuck helper-conductor
+  panels        0 / 2    places null   2 rounds   in progress coordination-panels (6 phases); ready status-roadmap-of-open-change
+  suite         0 / 4    places null   2 rounds   ready own-files-scan-tests, slow-files-split-2, acceptance-ids-from-list-items, test-map-named-roadmaps
+  train         0 / 2    places null   1 round    ready train-renumber-links, archive-rewrite-links
+
+The stdout is plugins/panel/hooks/fixtures/board.ts (BOARD_STDOUT), its two backticks written as `.
