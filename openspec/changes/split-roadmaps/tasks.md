@@ -37,7 +37,7 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
 
 ## 1. The base (phase 1, the conducting session)
 
-- [ ] 1.1 Conductor: once `origin/multi-roadmaps` has merged `origin/main` (after `git fetch origin`,
+- [x] 1.1 Conductor: once `origin/multi-roadmaps` has merged `origin/main` (after `git fetch origin`,
   `git merge-base --is-ancestor <origin/main head> origin/multi-roadmaps` exits 0, the head being the
   one `multi-roadmaps` merged), merge into the branch, in this order, `origin/multi-roadmaps` and then
   `origin/main`, each with `git merge --no-ff`; any conflict goes to the tdd-implementer at once. Each
@@ -47,7 +47,7 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
   `git diff origin/main HEAD -- openspec/roadmap.md` prints nothing (no merged side edits that file:
   `multi-roadmaps` does not, and this branch has not yet);
   `openspec validate split-roadmaps --type change --strict` passes.
-- [ ] 1.2 Conductor: compare the open lines of the merged `openspec/roadmap.md`
+- [x] 1.2 Conductor: compare the open lines of the merged `openspec/roadmap.md`
   (`grep -nE '^- \[ \] ' openspec/roadmap.md`) with the table of 2.1. When they differ (a line ticked
   on `main`, a line opened there), edit the table of 2.1 to the merged lines by the rule of 2.1, and the
   fronts named in proposal.md and in [release.md](release.md) when a file is added or dropped, in one
@@ -60,22 +60,22 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
 - [ ] 2.1 Write the named roadmap files, one per front that receives a line, each starting with
   `# Roadmap: <front>`, then for each source round, in the order of the default file: one blank line,
   the round's heading copied byte for byte, and its moved lines in their order, each copied byte for
-  byte from the merged base; the file ends with a newline. Expected placement at the plan base (the
-  default file's order):
+  byte from the merged base; the file ends with a newline. Expected placement after the phase 1 merge of `origin/main` 9534776e (the
+  default file's order; task 1.2 dropped `own-files-by-content`, `test-private-tmpdir` and `fast-suite`,
+  ticked on `main`, and added `slow-files-split-2` and `acceptance-ids-from-list-items`, opened there):
 
   | Id | Roadmap file | Source round heading |
   |---|---|---|
-  | `own-files-by-content` | `openspec/roadmaps/suite.md` | `## Round 25d: one state per change` |
   | `compozy-driver-gaps` | `openspec/roadmaps/compozy.md` | `## Round 21b: the CompozyOS driver's dogfood` |
   | `coordination-panels` | `openspec/roadmaps/panels.md` | `## Round 23: the panels` |
   | `coordination-cleanup` | `openspec/roadmaps/coordinator.md` | `## Round 24: the cleanup` |
-  | `test-private-tmpdir` | `openspec/roadmaps/suite.md` | `## Round 28j: private temp folders in tests` |
   | `own-files-scan-tests` | `openspec/roadmaps/suite.md` | `## Round 28t: follow-ups of state-listing-speed` |
-  | `fast-suite` | `openspec/roadmaps/suite.md` | `## Round 29: a fast suite, named roadmaps, and a conductor that needs no session per change` |
+  | `slow-files-split-2` | `openspec/roadmaps/suite.md` | `## Round 29: a fast suite, named roadmaps, and a conductor that needs no session per change` |
+  | `acceptance-ids-from-list-items` | `openspec/roadmaps/suite.md` | `## Round 29: ...` (the same heading) |
   | `multi-roadmaps` | `openspec/roadmaps/coordinator.md` | `## Round 29: ...` (the same heading) |
   | `helper-conductor` | `openspec/roadmaps/coordinator.md` | `## Round 29: ...` (the same heading) |
 
-  So `suite.md` holds Rounds 25d, 28j, 28t and 29; `coordinator.md` Rounds 24 and 29; `panels.md`
+  So `suite.md` holds Rounds 28t and 29; `coordinator.md` Rounds 24 and 29; `panels.md`
   Round 23; `compozy.md` Round 21b. No file for `train`, `setup` or `loose`. Kept in the default:
   `jira-entry-live` (Round 20b) and `split-roadmaps` (Round 29). The rows follow requirements Q4, plus
   `multi-roadmaps` to `coordinator` by the same rule (its subject is the roadmap coordinator's runs).
@@ -87,13 +87,13 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
   and its kit), or `loose` when no front fits, under a copy of its own round's heading, at the place of
   that round in the default file's order; a line that is ticked on the base stays in the default.
   Check: the listRoadmaps check exits 0 and its `roadmaps:` line names `default` and each written file
-  (at the plan base: `default 69, compozy 1, coordinator 3, panels 1, suite 4`) (AC-1, AC-2).
+  (after the phase 1 merge: `default 73, compozy 1, coordinator 3, panels 1, suite 3`) (AC-1, AC-2).
 - [ ] 2.2 Edit `openspec/roadmap.md`: replace the note (from `> Order of the remaining work` through
   `> feature.`, lines 3 to 21 at the plan base) with the one line
   `` The open work lives in the named roadmaps under `openspec/roadmaps/`, one per front; this file keeps the done rounds as history, and the live proof of the Jira entry (Round 20b), which a test reads here. ``
   keeping one blank line before and after it; remove each line 2.1 moved; remove each round heading
-  whose every line moved (at the plan base Rounds 21b, 23, 24, 28j and 28t) together with the blank
-  line that separated it from the next round; leave every other line byte for byte (Round 25d and
+  whose every line moved (after the phase 1 merge Rounds 21b, 23, 24 and 28t; Round 28j keeps its ticked line) together with the blank
+  line that separated it from the next round; leave every other line byte for byte (Rounds 25d, 28j and
   Round 29 keep their headings, the empty headings of Rounds 22, 28b, 28f, 28h, 28i, 28o and 28m stay).
   No test pins the note (searched: `Order of the remaining`, `remaining work`, `live check of a
   feature` in every `*.mjs`, `*.md`, `*.yaml` and `*.py` outside the archive: only the roadmap itself).
@@ -155,8 +155,8 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
 - [ ] 3.3 Gate: the gate of 2.4 green after 3.1, and
   `node plugins/openspec/hooks/roadmap-loop.mjs status --lang en` exits 0 and prints a `Roadmaps in
   this project` table before the board, with one row `default` first and one row per named file by
-  name, each `<done> of <total> done`, no `invalid` row (at the plan base the totals are 69, 1, 3, 1 and
-  4 for `default`, `compozy`, `coordinator`, `panels` and `suite`, and 0 done in each named file); the
+  name, each `<done> of <total> done`, no `invalid` row (after the phase 1 merge the totals are 73, 1, 3, 1 and
+  3 for `default`, `compozy`, `coordinator`, `panels` and `suite`, and 0 done in each named file); the
   `--own-files` run's `selected` lines name only `plugins/openspec/hooks/guard.test.mjs` by
   `openspec/roadmap.md` (AC-1 to AC-7). The pr-verifier records in `evidence.md` the outputs of the
   listRoadmaps check, the placement check (its `moved` lines are the placement table as delivered) and
