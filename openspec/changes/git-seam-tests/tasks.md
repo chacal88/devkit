@@ -168,7 +168,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   `direct` entries). Check: `node scripts/test-suite.mjs --own-files` prints no `refused:` line and
   its `selected` lines name `git-seam.test.mjs` and `git-fake.test.mjs`, and
   `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs` passes (the map's two pins).
-- [ ] 4.4 The documents of D-13 (`CONTRIBUTING.md` lines 42 and 44, with the real-git command, and
+- [x] 4.4 The documents of D-13 (`CONTRIBUTING.md` lines 42 and 44, with the real-git command, and
   `docs/openspec-flow.md` line 347), their time figures left for 4.8; `CLAUDE.md` is not edited. Before each
   edit, grep every suite file for the sentence or row it rewrites and list the pins in the commit
   message; a pinned text changes only with its test, in the same commit. Check:
