@@ -1,4 +1,4 @@
-<!-- devkit-stage readiness result=passed attempt=4 commit=5b52afe6784e223ba31ab837d92ea9f15170c84c -->
+<!-- devkit-stage readiness result=passed attempt=5 commit=817313603c22c9a668ea4122bbb8a0223f23588c -->
 # Readiness review: coordination-panels
 
 ## 1. Decision
@@ -6,70 +6,83 @@
 - Confidence: high
 - Ready to implement: yes
 
-This is the fourth round. The caller suggested no verdict. I judged the whole plan as it stands at `5b52afe6`. Attempt 3's only blocker is fixed. I also searched every artifact of the change for a figure that disagrees with how `roadmap-loop.mjs` counts archived lines, and found none. The Low findings below do not block.
+This is the fifth round. The caller suggested no verdict. I judged the whole plan as it stands at `81731360`. The only commit since attempt 4's base (`5b52afe6`) besides the readiness record is HEAD. HEAD applies the coordinator's decision of 2026-11-29: this change edits no pack manifest, and the `devkit-panel` description goes to `coordination-cleanup`. No task, gate, file list or release note still depends on a manifest edit. Two Low items below do not block.
 
-Checks run at `5b52afe6`:
+Checks run at `81731360`:
 - `openspec validate coordination-panels --type change --strict --no-interactive`: `Change 'coordination-panels' is valid`, 0 errors.
-- `git diff --stat 4c656bd8 HEAD`: only `design.md` (one line, :434), `specs/devkit-panel/spec.md` (one line, :78) and `readiness.md` changed. No code changed, so every code anchor that attempts 1 to 3 verified still holds.
-- `node plugins/openspec/hooks/roadmap-loop.mjs status` gives `default 73 de 74 prontas` and `69 arquivadas`, and lists 4 lines as `marcada no roadmap, mas não arquivada`. It also gives `compozy 0 de 1`, `coordinator 0 de 3`, `panels 0 de 2`, `suite 0 de 4` and `train 0 de 2`. That makes 74 + 1 + 3 + 2 + 4 + 2 = 86 lines, 69 of them archived.
-- At the plan base `100d2730`, `openspec/roadmap.md` had 86 line ids, 72 of them ticked. 68 of those ids have a folder under `openspec/changes/archive/`.
+- `git diff --stat 5b52afe6 HEAD`: only `design.md`, `proposal.md`, `tasks.md` and `readiness.md` changed. No code changed, so every code anchor that attempts 1 to 4 verified still holds.
+- `python3 scripts/gen-catalog.py --check` on the base: exit 0.
+- I searched the change folder for `manifest`, `plugin.json`, `marketplace.json`, `gen-catalog`, `catalog.md`, `train` and `gh pr merge`. The results:
+  - tasks.md:189-191 (5.3) now says that no pack manifest is edited.
+  - tasks.md:236-239 is the Workflow follow-up line for the `coordination-cleanup` roadmap line. That line exists at `openspec/roadmaps/coordinator.md:4`.
+  - design.md:501-504 (D-16), :551 and :613 (the risks) and :580 (the Modify list, which no longer names `plugin.json` or `marketplace.json`) agree with it.
+  - proposal.md:42-43 and :122-123 agree with it.
+  - The old "merge the PR through GitHub" follow-up and the old "train refuses" risk are gone.
+- The delivery train: `release-merge.mjs:208,393` treats a `plugin.json` or `marketplace.json` that the side edited beyond its versions as blocking. With no manifest edit, that refusal cannot fire. The bumps in `release.md` (`devkit-openspec: minor`, `devkit-panel: minor`) are written by the delivery at the merge, not by a task (`deliver-check.mjs:2437-2449`, `:2584-2591`).
+- The gates: `gen-catalog.py --check` in 5.3, 5.9 and 6.9 (tasks.md:198, :201, :218) still has a job. It checks the generated tables between the markers of every pack's `README.md` (`scripts/gen-catalog.py:92-97`), and task 5.3 rewrites `plugins/panel/README.md`.
+- No test pins the old description. `git grep` of "buttons that put the owner" and "fill the prompt box" outside `openspec/changes` finds it only in the two manifests, `docs/catalog.md`, `README.md:14`, `docs/conventions.md:23`, `docs/openspec-flow.md:414` and `CHANGELOG.md`. The plan rewrites the README, conventions and guide rows (5.3), and none of these files is a test. `scripts/check.py` does not compare a README row with a manifest description.
 
-Status of attempt 3's findings:
-1. Mandatory, spec:78's count line: fixed. It now reads `still reads 69 of 74`, which matches its WHEN (:77), the count-line requirement (:50), D-7 #4 and `classifyLines` (`roadmap-loop.mjs:196,218`).
-2. Low, T-18's world: fixed. design.md:434 now adds "one more ticked but not archived" line, so T-10 to T-14 also cover the `ticked` class.
-3. Low, ADR decision 3's wider permission: carried, unchanged (section 10).
+Status of attempt 4's findings:
+1. Low, design.md:89, D-1's example totals: carried, unchanged (section 10).
+2. Low, proposal.md:34 and design.md:9-10, "open" means unticked: carried, unchanged.
+3. Low, ADR decision 3's wider permission: carried, unchanged.
 
 ## 2. Scope validation
-Classification: correct. No findings.
+Classification: correct. The manifest description is now explicitly out of scope and handed to a named roadmap line (tasks.md:236-239). No findings.
 
 ## 3. Proposal review
-Low (section 10): proposal.md:34 says "1 open line of 74". This is true if "open" means unticked (73 ticked, 1 unticked). It is not an archived count, and nothing derives a panel figure from it.
+Low (section 10): proposal.md:126 still lists `docs/catalog.md (generated)` among the repository docs that change. See section 4.
 
 ## 4. Design review
-I checked every archived figure in the plan against the archived-class rule (design.md:99-100; `roadmap-loop.mjs:196,218`):
-- design.md:399-402 (D-13): `69 of its 74`, `69 de 86 arquivadas`, with the sum `74 + 1 + 3 + 2 + 4 + 2` correct. Matches the live `status` output above.
-- design.md:9-12: "1 open line of 74" and "the other 12 open lines" in five named roadmaps, with the per-file counts 1, 3, 2, 4, 2. These are unticked counts and they match the files. They state no archived figure.
-- design.md:89 (D-1's JSON example): `"name": "default"`, `"archived": 68, "total": 86`. That is the pre-split default roadmap, and 68 of 86 is the archive count at `100d2730`. So the figure agrees with the archived rule, but not with today's default board (74 lines). It is an example of the JSON's shape, with placeholder ids. The fixture is captured from real output (task 1.4), so nothing builds on it (Low, section 10).
-- mockup.md:33-34, :67, :101, :142 (`68 de 86`, `Faltam 18`): dated `100d2730` and consistent with the archived count there (68 archived, 86 - 68 = 18 left).
-- specs/devkit-panel/spec.md:67 (`68 archived changes`) is a hypothetical WHEN, so there is nothing to check against the tree.
+Low (section 10): design.md:501 (D-16) and the Modify list at design.md:581 still name `docs/catalog.md`. `docs/catalog.md` is built only from each manifest's `description` and the packs' agents and skills (`scripts/gen-catalog.py:89-91`). The panel pack has neither agents nor skills, and its manifest is no longer edited. So running `python3 scripts/gen-catalog.py` in 5.3 leaves `docs/catalog.md` byte-for-byte unchanged. The step is harmless and the gate stays valid, but the file lists claim a modification that will not happen.
 
 ## 5. Specs review
-No findings. Spec:77-78 now agrees with D-13 and with D-7 #4.
+No findings. No spec delta names the manifest. Spec deltas and ACs are unchanged since attempt 4.
 
 ## 6. Tasks review
-No findings. Tasks 2.2, 3.1 and 4.1 test D-13 on the captured `fixtures/board.ts` (tasks.md:125, :147-148, :160). That follows the config's "Live roadmap" rule, because no test reads the tick of `openspec/roadmap.md`.
+No findings. 5.3 no longer edits a manifest. Its done-when (tasks.md:198) and gates 5.9 and 6.9 depend on nothing that a manifest edit would produce. With `release.md` present, no task bumps a version, edits `CHANGELOG.md` or numbers an ADR.
 
 ## 7. Omission detection
-No findings.
+Low (section 10): requirements.md:37 and :64 (the grill record) still say "the pack manifest ... follow". The coordinator's decision supersedes them, and the proposal, design and tasks state the new decision. No AC rests on those two lines.
 
 ## 8. Execution risks (top 5 failures)
-1. to 5.: unchanged from attempt 2 and covered by the plan: the fixtures captured from real output, T-20's fixture contract, D-4's failure handling, D-12's refresh rule, and D-13's sums tested on the six real boards. Attempt 3's count-line risk is gone now that spec:78 is fixed.
+1. to 5.: unchanged from attempt 4 and covered by the plan:
+   - fixtures captured from real output;
+   - T-20's fixture contract;
+   - D-4's failure handling;
+   - D-12's refresh rule;
+   - D-13's sums tested on the six real boards.
+
+   The manifest risk is now "description false until `coordination-cleanup`". It is mitigated by the README and guide rewrite and the follow-up line (design.md:613).
 
 ## 9. Mandatory fixes before implementation
 None.
 
 ## 10. Optional improvements (within scope)
-- [ ] Low, Nice to have — design.md:89 — D-1's example board reads `default ... "archived": 68, "total": 86`. That was the default roadmap before the split. Today's is 74 lines with 69 archived. A reader could take 86 as the default board's total. Smallest correction: use the merged tree's `69` and `74`, or mark the block as an illustration of the shape.
-- [ ] Low, Nice to have — proposal.md:34 and design.md:9-10 — "1 open line of 74" counts unticked lines. Five lines of the default roadmap are not archived. Smallest correction: "1 unticked line of 74 (69 archived)".
-- [ ] Low — docs/adr/coordination-panels.md decision 3 — It still permits reading the stage header, which design.md:527-529 says no task does. Carried from attempts 1 to 3, and the design accepts it as a wider permission.
+- [ ] Low, Nice to have — proposal.md:126, design.md:501 and design.md:581 — `docs/catalog.md` is listed as modified, but with no manifest edit the generator leaves it unchanged. Smallest correction: drop it from the Modify list and the impact line, or mark it "regenerated, expected unchanged".
+- [ ] Low, Nice to have — requirements.md:37 and :64 — they still say the pack manifest follows. Smallest correction: add a line that the coordinator's decision of 2026-11-29 moves the description to `coordination-cleanup`.
+- [ ] Low, Nice to have — design.md:89 — D-1's example board shows the pre-split totals `68` and `86`. Carried from attempt 4.
+- [ ] Low, Nice to have — proposal.md:34 and design.md:9-10 — "open" counts unticked lines. Carried from attempt 4.
+- [ ] Low — docs/adr/coordination-panels.md decision 3 — it still permits reading the stage header, which no task does. Carried from attempts 1 to 4.
 
 ## 11. Explicitly out of scope
-- [ ] Board A extras, times in the state, stage results in the state, remote change state, the waiting line's text row, changes on no roadmap (proposal non-goals; Workflow follow-up).
+- [ ] The `devkit-panel` description in `plugins/panel/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (`coordination-cleanup`; Workflow follow-up, tasks.md:236-239).
+- [ ] Board A extras, times in the state, stage results in the state, remote change state, the waiting line's text row, and changes on no roadmap (proposal non-goals; Workflow follow-up).
 - [ ] Deleting the old files and `check_panel_parity` (`coordination-cleanup`).
 
 ## 12. Mandatory review questions
 1. Is the problem objectively defined? Yes.
-2. Is the result measurable? Yes, by 17 ACs, and every scenario figure agrees with the code's counting.
+2. Is the result measurable? Yes, by 17 ACs. None of them depends on a manifest edit.
 3. Are error behaviors defined? Yes (D-4, D-3, D-10).
-4. Are edge cases covered? Yes, including the ticked but unarchived line in D-13 and T-18.
-5. Are dependencies clear? Yes.
+4. Are edge cases covered? Yes, as in attempt 4.
+5. Are dependencies clear? Yes. The description's owner is now a named roadmap line.
 6. Are contracts defined? Yes: board JSON `version` 1, tested by T-20.
-7. Can two developers interpret this differently? No material divergence. D-1's example totals are illustrative (section 10).
-8. Are any decisions implicit instead of written? No.
+7. Can two developers interpret this differently? No material divergence. One developer might expect a `docs/catalog.md` diff that will not appear (section 10).
+8. Are any decisions implicit instead of written? No. The manifest decision is written in the proposal, the design and the tasks.
 9. Do the tasks fully deliver the intended outcome? Yes.
-10. What will be discovered too late if implementation starts now? Nothing found. Host rules are covered by the live render in task 1.7.
+10. What will be discovered too late if implementation starts now? Nothing found. The train join cannot refuse this head on a manifest (`release-merge.mjs:393`).
 
 ## 13. Final conclusion
 - Can we start? Yes, once the owner approves the plan.
-- What must be fixed? Nothing mandatory. Three Low items are optional (section 10).
-- Main risk if ignored? Someone reads D-1's example `86` as the default board's total. The fixture captured from real output would catch that in tests.
+- What must be fixed? Nothing mandatory. Five Low items are optional (section 10).
+- Main risk if ignored? The catalog and the manifests keep the old button wording until `coordination-cleanup` lands. That is accepted and tracked.
