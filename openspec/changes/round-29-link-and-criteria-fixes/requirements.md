@@ -41,12 +41,12 @@
 
 1. [project rules] Which code numbers an unnumbered ADR at a join? → `release-merge.mjs --merge`, called by `joinHeads` of `train-loop.mjs`; `rewriteCitations` and the `git grep` over `CITATION_PATHSPEC`. (source: `plugins/openspec/hooks/train-loop.mjs:319`, `plugins/openspec/hooks/release-merge.mjs:322`, `plugins/openspec/hooks/release-merge.mjs:603`, `plugins/openspec/hooks/deliver-check.mjs:35`)
 2. [project rules] Do the specs allow a rewrite inside the change folder today? → No: "They SHALL change no file under `openspec/changes/`", so the change carries spec deltas. (source: `openspec/specs/change-delivery/spec.md`, `openspec/specs/delivery-train/spec.md`, `openspec/changes/archive/2026-11-26-release-at-merge/design.md:261`)
-3. [scope] Does fix 1 reach the change's folder and the config? → Yes, both are named by the roadmap line. (source: `openspec/roadmap.md:244`)
+3. [scope] Does fix 1 reach the change's folder and the config? → Yes, both are named by the roadmap line. (source: `openspec/roadmaps/train.md:4`)
 4. [end effect] Who runs `openspec archive` in the loop? → The session, from the `archive` row; the step carries no command. (source: `plugins/openspec/skills/ship-change/SKILL.md:76`, `plugins/openspec/hooks/deliver-check.mjs:2760`)
 5. [edges] Which links does the check read? → Inline Markdown links outside fences and backtick spans; reference links are not read. (source: `scripts/check.py:74`)
 6. [end effect] Where are the criterion ids read? → `acceptanceItem`, a bare match over the section, proposal first and then requirements. (source: `plugins/openspec/hooks/deliver-check.mjs:777`)
 7. [end effect] Where does the status board put a change of a named roadmap? → Under "Outside the roadmap", from the loop over the unfinished changes not among the default roadmap's lines. (source: `plugins/openspec/hooks/roadmap-loop.mjs:659`)
-8. [scope] What does the default roadmap show? → Nothing for the default roadmap. (source: `openspec/roadmap.md:245`)
+8. [scope] What does the default roadmap show? → Nothing for the default roadmap. (source: `openspec/roadmaps/panels.md:7`)
 9. [project rules] Does a change to the hooks need a version bump? → Yes, through the release note. (source: `CONTRIBUTING.md`, `openspec/config.yaml:45`)
 
 ### Questions asked

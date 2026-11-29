@@ -27,7 +27,7 @@ paths outside it are written in backticks.
 
 ## 1. The numbering follows into the change's own folder (fix 1, `train-renumber-links`)
 
-- [ ] 1.1 Conductor: commit the plan files (this folder and `docs/adr/round-29-link-and-criteria-fixes.md`).
+- [x] 1.1 Conductor: commit the plan files (this folder and `docs/adr/round-29-link-and-criteria-fixes.md`).
   When `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing is merged; otherwise run
   `git merge --no-ff origin/main` and, when it brings a file the design names, edit `proposal.md` and
   `tasks.md` in the same commit (CLAUDE.md). Done when the command exits 0 and
