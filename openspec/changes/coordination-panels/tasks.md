@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=22 commit=a415a9941bc535742d6c346c8df6b252991e262d -->
+<!-- devkit-stage tasks result=passed attempt=23 commit=ea10fcc0115fe41a4dbe18ab7b480cc502e23f66 -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -23,7 +23,9 @@ names its invariant, its layer and its suite. A task that adds or moves a test o
 folder edits `scripts/test-map.json` in the same commit. The panel's binary is
 `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")"`,
 named so in every gate. No task bumps a version, edits a `CHANGELOG.md` line or a CI pin, or numbers the
-record: `release.md` states the release and the delivery writes it at the merge. No new file names
+record: `release.md` states the release and the delivery writes it at the merge. The one exception: the
+record is numbered `ADR 0042` by hand on the coordinator's order of 2026-11-29 (proposal.md, "The record's
+number, an exception"), so the delivery numbers nothing for it. No new file names
 `/conduct`. End every task with `git status --short`, leaving no scratch file.
 
 | AC | Tasks |
@@ -31,7 +33,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
 | AC-1 | 3.1, 3.2, 5.4, 6.1 |
 | AC-2 | 2.2, 2.3, 3.1, 3.2, 5.4, 6.1 |
 | AC-3 | 1.2, 1.3, 3.1, 3.2, 6.1 |
-| AC-4 | 1.2, 1.3, 1.4 |
+| AC-4 | 1.2, 1.3, 1.4, 5.9c, 5.9e |
 | AC-5 | 4.1, 4.2, 5.1, 5.2, 6.1 |
 | AC-6 | 4.1, 4.2, 5.1, 5.2, 6.1 |
 | AC-7 | 4.1, 4.2, 6.1 |
@@ -503,7 +505,26 @@ record: `release.md` states the release and the delivery writes it at the merge.
   the panel pack's `git rev-parse` runs through the host's `$.process.run`, outside the seam's scan. The
   evidence gate and phase 6's runs are taken on this stacked head, the gates on the fake git by default. The
   times in `proof/board-timing.txt` and `proof/gate-1*.txt` to `proof/gate-5*.txt` were measured before the
-  stack, on real git. No file is new, so `scripts/test-map.json` does not change.
+  stack, on real git. The counts are in `proof/stack-runs.txt`. No file is new, so `scripts/test-map.json` does not change.
+
+- [ ] 5.9c The board's entry when another roadmap's run file records the change (D-22, AC-4; coordinator
+  decision of 2026-11-29). In `plugins/openspec/hooks/roadmap-board.test.mjs` (fake git by default), on a
+  `roundRepo` repository where `a`'s line is on the roadmap `alpha`, which has no run file, while the default
+  roadmap's run file still names `a`: `a`'s row in `alpha`'s board and `change-loop.mjs state --change a` on
+  the same repository differ in `reason` only, and agree in `state`, `stage`, `stages`, `phase` and who acts.
+  It is a guard that passes on the tree. It is shown to fail by one run with the default run file no longer
+  naming `a`: the two entries then agree, so the case's check that their `reason` differs fails, which shows
+  the difference comes from the run file; that run is appended to `proof/red-5.txt`. No file is new, so
+  `scripts/test-map.json` does not change. Done when
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs` passes with the case in it.
+- [ ] 5.9d The guide's `status --board` sentence names the rows' `state` (`docs/openspec-flow.md:380`): each
+  in-progress row carries its change's state entry, `null` on a row with no readable action or open on
+  another machine. First grep the tests that pin that sentence (`git grep -n "status --board" -- '*.test.mjs'`):
+  T-21 (`roadmap-board.test.mjs:787-788`) pins its start only, which stays. Done when
+  `python3 scripts/check.py` and `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs` pass.
+- [ ] 5.9e Gate on the stacked head after 5.9b to 5.9d: the 5.9 command above, the evidence gate the
+  coordinator runs once the delivery train frees the suite lock. Done when it exits 0; AC-4, AC-12, AC-13,
+  AC-18.
 
 ## 6. Validation
 
@@ -530,6 +551,13 @@ record: `release.md` states the release and the delivery writes it at the merge.
   exits 0; AC-17. A verification-only section: no second `--own-files` run.
 
 ## Workflow follow-up
+
+- At the archive, add to `openspec/roadmaps/panels.md`: the board reads, for each in-progress row, the run
+  file that records the change, as the state command does (`runFileOfChange`), so the row's entry and the
+  state command's are always equal (design.md D-22, task 5.9c's differing case).
+- The record was numbered `ADR 0042` by hand (proposal.md, "The record's number, an exception"): at the
+  delivery, check that no step renumbers it, and propose in the retro whether the train's join should
+  number an unnumbered record outside the change's folder.
 
 - The pull request opens only after pull request 204 (`git-seam-tests`) is on main; then one more merge of
   main is expected to bring only that change's ADR number and release lines, and the evidence and review

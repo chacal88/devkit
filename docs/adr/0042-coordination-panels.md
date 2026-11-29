@@ -57,7 +57,9 @@ form of the board with one classifier for text and JSON (question 6), and let th
    reason. One classifier feeds the text board and the JSON board, so a change sits in the same group
    in both. The JSON board is a contract between the openspec pack, which prints it, and the panel
    pack, which reads it: the pane parses neither the text board nor a roadmap file nor a run file,
-   and the roadmap panel makes this one read.
+   and the roadmap panel makes this one read. The board reads the run file of the row's own roadmap
+   and the state command the run file that records the change, so the two entries differ in `reason`
+   only when another roadmap's run file records the change.
 3. **The change panel and the stage detail read more sources, for the change shown and the
    session's change.** On each refresh, for the change the change panel shows and for no other, the
    pane runs `flow-check.mjs <id> --json` for each stage's result, and reads

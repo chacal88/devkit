@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=22 commit=a415a9941bc535742d6c346c8df6b252991e262d -->
+<!-- devkit-stage proposal result=passed attempt=23 commit=ea10fcc0115fe41a4dbe18ab7b480cc502e23f66 -->
 # Proposal
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
@@ -30,8 +30,9 @@ roadmap run, the named roadmaps of ADR 0039 and the change state of ADR 0017 are
   by element"): the roadmap coordinator's panel (one board per roadmap, with the count line, the train
   strip of rounds and the stage dots the coordinator's decision added), the change coordinator's panel,
   the stage detail, the help panel and the band above the prompt box, in pt-BR and en.
-- The pane reads the JSON board, whose in-progress rows carry each change's state entry (the same object
-  `change-loop.mjs state` prints, built by the same function, design.md D-22), and `change-loop.mjs state
+- The pane reads the JSON board, whose in-progress rows carry each change's state entry (built by the
+  function `change-loop.mjs state` prints with, equal to its entry unless another roadmap's run file records
+  the change, when only `reason` may differ; design.md D-22), and `change-loop.mjs state
   --change <id>` only for the session's change and the change shown (never the whole listing); for the one change the
   change panel shows, `flow-check.mjs <id> --json`, its `tasks.md` and its proposal's summary line; on
   every refresh, the state and `tasks.md` of the session's own change, for the band's phase and task
@@ -161,6 +162,16 @@ the `/devkit-panel` message to the landed read by the stream's timestamps, takes
 1-minute load average below the core count at the start of the run (recorded in `proof/live-skeleton.md`
 and `proof/live-run.md`); a miss is run once more on a calmer machine, and a second miss stops the work
 and goes to the coordinator with the numbers.
+
+**The record's number, an exception.** This change has a release note, and the project's rule is that
+such a change numbers no ADR (`openspec/config.yaml`, "Conventions" and the tasks rules; `CONTRIBUTING.md`,
+the release-note rule). Its record is numbered by hand, `ADR 0042` (`docs/adr/0042-coordination-panels.md`,
+`decisions.md`'s `Numbering:` line), on the coordinator's order of 2026-11-29: the delivery train's join
+renumbers an unnumbered record and rewrites its citations inside the change's folder, and the
+`devkit-reviews` check on the train's pull request refuses a train commit that touches anything but release
+files, the CI pin, roadmap files and `openspec/trains/<n>.md`. 0041 is `git-seam-tests`'. A numbered record is
+nothing to number for the delivery: `deliver-check.mjs#changeAdrs` (`:2340-2346`) keeps only `- ADR:` paths
+with no `NNNN-` prefix, and `decisions.md` names `docs/adr/0042-coordination-panels.md`.
 
 **Decisions cited.** ADR 0042 (amends ADR 0017 decision 1); ADR 0010 decisions 3 and
 7; ADR 0017 decision 1; ADR 0020; ADR 0021; ADR 0034 decision 3 (the release note); ADR 0037 decision 5
