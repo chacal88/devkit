@@ -17,7 +17,7 @@ packs:
   --json`, its `tasks.md` and its proposal's summary, on open, on Refresh, at a turn's end and every 5
   minutes while open, pausing 15 minutes on a GitHub rate limit. It is read-only: no button fills or
   sends a prompt, and no session is listed or opened. A press on a document's name opens its text in a second pane, read at that press only. The old pane's buttons, its conducted-change
-  search and its child-session rows are gone. Record: `ADR [coordination-panels]`.
+  search and its child-session rows are gone. Record: `ADR 0042`, numbered by hand on the coordinator's order of 2026-11-29 because the train's join cannot renumber it, so the delivery numbers no ADR for this change.
 - **devkit-openspec**: `roadmap-loop.mjs status --board` prints every roadmap's board as JSON
   (`version` 1: counts, places, rounds and groups, each in-progress row with its change's state entry, the
   same object `change-loop.mjs state` prints), placed by the same function as the text board of

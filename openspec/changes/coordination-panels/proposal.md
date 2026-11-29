@@ -3,7 +3,7 @@
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
 [requirements.md](requirements.md), [mockup.md](mockup.md) and [mock/](mock/),
-[decisions.md](decisions.md), `ADR [coordination-panels]` (`docs/adr/coordination-panels.md`), the study
+[decisions.md](decisions.md), `ADR 0042` (`docs/adr/0042-coordination-panels.md`), the study
 `openspec/changes/archive/2026-11-24-roadmap-panel-study/design.md`, D-6 and D-11 of
 `docs/coordination-design.md`. PRD: n/a. Plan base: `100d2730`; revised at `e8caf4fa` (origin/main
 `1ec70d1e`, split-roadmaps, merged), after readiness attempt 1, and with origin/main `e1a8a7b7` (train 31,
@@ -35,7 +35,7 @@ roadmap run, the named roadmaps of ADR 0039 and the change state of ADR 0017 are
   --change <id>` only for the session's change and the change shown (never the whole listing); for the one change the
   change panel shows, `flow-check.mjs <id> --json`, its `tasks.md` and its proposal's summary line; on
   every refresh, the state and `tasks.md` of the session's own change, for the band's phase and task
-  counts; and the project's `openspec/config.yaml` (ADR [coordination-panels], decision 3).
+  counts; and the project's `openspec/config.yaml` (ADR 0042, decision 3).
 - `roadmap-loop.mjs status` no longer exits 3 when a change a named roadmap lists is open in a worktree
   whose branch is not its id: the base's loop over those changes (merged from `e1a8a7b7`) also survives a
   `FlowUsageError`, and that change shows outside the roadmap (design.md D-21, AC-18).
@@ -162,11 +162,11 @@ the `/devkit-panel` message to the landed read by the stream's timestamps, takes
 and `proof/live-run.md`); a miss is run once more on a calmer machine, and a second miss stops the work
 and goes to the coordinator with the numbers.
 
-**Decisions cited.** ADR [coordination-panels] (amends ADR 0017 decision 1); ADR 0010 decisions 3 and
+**Decisions cited.** ADR 0042 (amends ADR 0017 decision 1); ADR 0010 decisions 3 and
 7; ADR 0017 decision 1; ADR 0020; ADR 0021; ADR 0034 decision 3 (the release note); ADR 0037 decision 5
 (the direct tier); ADR 0039 decision 1; D-6, D-9 and D-11 of `docs/coordination-design.md`.
 **Open decisions inherited.** None: the open points of `docs/coordination-design.md` do not touch the
-panels, and ADR [coordination-panels] decision 3 names every read beyond the state and the board (the
+panels, and ADR 0042 decision 3 names every read beyond the state and the board (the
 shown change's `flow-check`, `tasks.md` and proposal summary line, the session's change's state and
 `tasks.md` on every refresh for the band, and `openspec/config.yaml` for the help panel and the change
 panel's driver and ship mode).

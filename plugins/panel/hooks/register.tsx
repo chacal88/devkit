@@ -1,4 +1,4 @@
-// devkit-panel: the read-only panels of the devkit flow (coordination-panels, ADR [coordination-panels]). The main pane shows the
+// devkit-panel: the read-only panels of the devkit flow (coordination-panels, ADR 0042). The main pane shows the
 // roadmap panel (D-7) or the change panel of one change (D-8): on open the session's branch picks it (D-6), a press on a line of this
 // clone under In progress shows that change's panel and "› Roadmap" the roadmap panel again. The band (D-11) sits above the prompt
 // box; the second pane, opened only on a press, shows the stage detail (D-9), one document of the change shown read at its press

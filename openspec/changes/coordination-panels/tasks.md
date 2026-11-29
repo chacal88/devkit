@@ -2,8 +2,8 @@
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
-[design.md](design.md) (D-n below), [specs/](specs/), `ADR [coordination-panels]`
-(`docs/adr/coordination-panels.md`). Plan base `100d2730`; revised at `e8caf4fa` (origin/main `1ec70d1e`
+[design.md](design.md) (D-n below), [specs/](specs/), `ADR 0042`
+(`docs/adr/0042-coordination-panels.md`). Plan base `100d2730`; revised at `e8caf4fa` (origin/main `1ec70d1e`
 merged in `84451766`) after readiness attempt 1; origin/main `e1a8a7b7` (train 31,
 `round-29-link-and-criteria-fixes`, ADR 0040) merged after phase 5; the head of `git-seam-tests`
 (`a948641f`, pull request 204, not yet on main) stacked on it in `a415a994`, the evidence gate and phase 6's
@@ -50,7 +50,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
 ## 1. The JSON board and a first live render of the new pane
 
 - [x] 1.1 Before this task the coordinating session commits the plan files (this folder and
-  `docs/adr/coordination-panels.md`). `1ec70d1e` is already merged (`84451766`); when
+  `docs/adr/0042-coordination-panels.md`). `1ec70d1e` is already merged (`84451766`); when
   `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing more is merged; otherwise run
   `git merge --no-ff origin/main`, resolving nothing by hand outside `openspec/`, and re-read what it
   brought against design.md as below. Re-read design.md's Context against the merged
@@ -358,9 +358,9 @@ record: `release.md` states the release and the delivery writes it at the merge.
   [roadmap|change|stage|help]` with what each word prints and the per-change state reads; the `devkit-panel` row of `README.md` (`:14`) and the
   `panel` row of `docs/conventions.md` (`:23`); no pack manifest is edited (the description in
   `plugins/panel/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` is `coordination-cleanup`'s, so `docs/catalog.md` does not change and `python3 scripts/gen-catalog.py --check` stays green);
-  the entry `ADR [coordination-panels] the panels read the change state, a JSON board of every roadmap and
+  the entry `ADR 0042 the panels read the change state, a JSON board of every roadmap and
   the files of the change shown and of the session's own change, amends 0017` at the end of the `ADRs:` line of
-  `openspec/config.yaml`; the line `- Amended by ADR [coordination-panels] (coordination-panels.md)` in
+  `openspec/config.yaml`; the line `- Amended by ADR 0042 (0042-coordination-panels.md)` in
   ADR 0017's header after its other `Amended by` lines. Change `guard.test.mjs`'s
   `multi-roadmaps D-14 config` as D-15 says and add T-21 to `roadmap-board.test.mjs`. Grep the test files
   for every sentence replaced first (`git grep -n "<phrase>" -- '*.test.mjs' '*.test.tsx' scripts/check.py`).

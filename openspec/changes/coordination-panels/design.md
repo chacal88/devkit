@@ -3,7 +3,7 @@
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
 Motivation: [proposal.md](proposal.md), "Why". Behaviour: the three deltas under [specs/](specs/). Record:
-`ADR [coordination-panels]` ([docs/adr/coordination-panels.md](../../../docs/adr/coordination-panels.md)).
+`ADR 0042` ([docs/adr/0042-coordination-panels.md](../../../docs/adr/0042-coordination-panels.md)).
 Screens: [mockup.md](mockup.md) and [mock/](mock/). Plan base `100d2730`; every line number below was
 read there and holds at `e8caf4fa`, the branch with `origin/main` `1ec70d1e` (split-roadmaps) merged in
 `84451766`. That merge touched no code, but it moved the work: `openspec/roadmap.md` now holds 1 unticked
@@ -83,7 +83,7 @@ today's numbers.
 
 ## Goals / Non-Goals
 
-**Goals:** the five approved screens, element by element, from the sources of ADR [coordination-panels];
+**Goals:** the five approved screens, element by element, from the sources of ADR 0042;
 one placing of the roadmap's lines for the text and the JSON board; a pane that cannot submit, fill, open
 a session or write; tests for every guard; a real run on this repository's roadmaps.
 
@@ -156,7 +156,7 @@ facts' `lines` carry only each line's round title, so a heading with no line exi
   `null`. `machine`: the remote entry's machine (ADR 0020), `null` for this clone.
 - The reasons are in `--lang`: a stuck change's is the text `stateRow` gives; a line blocked by another
   roadmap carries the `line.<why>` message (`:651`).
-- `version` is 1 and the panel's tests read a fixture of it (ADR [coordination-panels], Consequences):
+- `version` is 1 and the panel's tests read a fixture of it (ADR 0042, Consequences):
   `plugins/panel/hooks/fixtures/board.ts` holds the real output (task 1.4), and
   `roadmap-board.test.mjs` checks that the fixture's key paths are the ones `boardJsonOf` prints, so a
   rename in one pack fails the other's test.
@@ -262,7 +262,7 @@ change and the session's change. The order of one refresh, every process under o
 2. The board, with each in-progress row's state entry inside it (D-22). No `state --change` runs for a
    board id; a row on another machine carries `state: null`, as it has no state here. The roadmap panel's
    refresh is this one read.
-3. When a state read of step 1 lands, the reads that need its `root` start (ADR [coordination-panels]
+3. When a state read of step 1 lands, the reads that need its `root` start (ADR 0042
    decision 3, AC-12):
    - for **the change the change panel shows** (the session's or a pressed one): `flow-check.mjs <id>
      --json` with cwd that `root`, and its `tasks.md` and `proposal.md` under
@@ -558,7 +558,7 @@ merged tree; `69 de 86` on the capture of `fixtures/board.ts`), not
 
 | Mock text | Why no source | Drawn instead |
 |---|---|---|
-| `1 ADR proposta` (decisions row) | no command counts ADRs; reading `decisions.md` is no source of ADR [coordination-panels] | no fact on the row |
+| `1 ADR proposta` (decisions row) | no command counts ADRs; reading `decisions.md` is no source of ADR 0042 | no fact on the row |
 | `Última execução: fase 5, verde.` | no command gives a gate's last run; the mock's phase was the open one | `Último portão verde: fase <n>.`, from the ticked `Gate:` task (D-9 #12) |
 | `Tarefas: sem Jira configurado` | the project keeps no Jira setting; the session reads Jira through its own connector (`docs/openspec-flow.md`, "A Jira task") | `Tarefas do Jira: pelo conector da sessão` |
 | the mock's times (`há 10h12`, `4 min`, `em 7 min`, `às 10h31`) | no command gives them (AC-11) | nothing; a follow-up line asks for a time in the state |
@@ -665,7 +665,7 @@ file; `panel.test.tsx` reads no flow fixture and draws no stage name):
 | `change-loop-compozy.test.mjs:2026` | one stage's `state` from the CLI's JSON | unchanged |
 | `stage-models-spend.test.mjs:145` | `flowCheck.main(['feat', '--json'])` | unchanged (reads no stage key list); in 4.3's check |
 | `change-loop.mjs`, `project-loop.mjs`, `roadmap-loop.mjs` (readers of `computeFlow`) | the report's fields | unchanged: the fields are added on the CLI path only |
-| `plugins/openspec/README.md:24`, `docs/openspec-flow.md` (the `--json` sentence), `docs/adr/coordination-panels.md` | no field list | no edit needed; the ADR's decision 3 gains one sentence (the coordinator's) |
+| `plugins/openspec/README.md:24`, `docs/openspec-flow.md` (the `--json` sentence), `docs/adr/0042-coordination-panels.md` | no field list | no edit needed; the ADR's decision 3 gains one sentence (the coordinator's) |
 | `plugins/panel/hooks/fixtures/flow.ts` | `FLOW_STDOUT` and `FLOW_NOT_APPLICABLE_STDOUT`, one English capture each | changed (4.3): four captures, each change taken twice back to back, `FLOW_STDOUT` and `FLOW_NOT_APPLICABLE_STDOUT` with `--lang pt-BR`, `FLOW_STDOUT_EN` and `FLOW_NOT_APPLICABLE_STDOUT_EN` with `--lang en`, roots rewritten to `/w/<name>` |
 | `model.ts#parseFlow`, `types/index.d.ts` | the parsed stage's `title`, `reason`, `next.reason` | changed (4.3): `parseFlow` folds, the parsed `title` and `reason` (and `next.reason`) being `titleText` and `reasonText` when present, else the old fields; `PanelsFlowStage` and `PanelsFlow.next` gain no field |
 | `model.test.tsx:112-122` (parseFlow reads version 1) | today's capture: `title: 'Proposal'`, `attempt: 8` and the rest | changed (4.3): on the recaptured pt-BR `FLOW_STDOUT` the title is `Proposta` and the proposal's attempt is whatever the recapture holds, read from the fixture's own JSON (`JSON.parse(FLOW_STDOUT).stages[4].attempt`), not a literal; invariant: parseFlow keeps every field of a version-1 stage; layer `model.ts`; suite `plugin test plugins/panel` |
@@ -1053,9 +1053,9 @@ it is generated from the pack manifests, skills and agents, none of which this c
 stays green; the description in `plugins/panel/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` names
 buttons that fill the prompt, false after this change; no manifest is edited here, so the pull request rides
 the delivery train, and the description is `coordination-cleanup`'s),
-the `ADR [coordination-panels]` entry at the end of the `ADRs:` line of `openspec/config.yaml`, and `-
-Amended by ADR [coordination-panels] (coordination-panels.md)` in ADR 0017's header. No version, no
-`CHANGELOG.md` line, no ADR number (`release.md`).
+the `ADR 0042` entry at the end of the `ADRs:` line of `openspec/config.yaml`, and `-
+Amended by ADR 0042 (0042-coordination-panels.md)` in ADR 0017's header. No version, no
+`CHANGELOG.md` line (`release.md`); the record is numbered 0042 by hand, on the coordinator's order of 2026-11-29, because the train's join cannot renumber it.
 
 ### D-17 The real run (AC-17)
 
@@ -1103,7 +1103,7 @@ The change panel reads, for the one change shown, its `proposal.md` summary line
 its `flow-check`; the pane reads `tasks.md` for the change shown and, on every refresh, the state and
 `tasks.md` of the session's own change (for the band), and nothing more of that change while it is not
 shown; and it reads the project's `openspec/config.yaml` (the opt-in, the help panel's "This project",
-AC-7, and the header's driver and ship mode). ADR [coordination-panels] decision 3 names each of these
+AC-7, and the header's driver and ship mode). ADR 0042 decision 3 names each of these
 reads, and AC-12 copies them; the stage attempt comes from `flow-check`'s
 `attempt` (which reads the stage header), so the pane parses no stage header itself: the record's
 permission to read that header stays wider than this design uses, and no task reads it. The opt-in read
@@ -1115,7 +1115,7 @@ of `openspec/config.yaml` is the one the old pane already made (`project.ts:22-2
 |---|---|
 | Rewrite `pane.tsx` in place | the old builders feed `report.test.tsx`; rewriting them breaks 69 tests of files `coordination-cleanup` deletes anyway |
 | Keep the old pane beside the new one | ADR 0010 decision 7 and D-11: the new pane replaces it in this round; two panes would draw two answers |
-| A JSON board parsed from `status`'s text | translated and padded text (ADR [coordination-panels], alternatives) |
+| A JSON board parsed from `status`'s text | translated and padded text (ADR 0042, alternatives) |
 | The `state --offline` listing for every line | 15.8 s and about 150 CPU-seconds at load 9 (every worktree of the clone), more than the bound alone; the panels draw a state only for in-progress lines, the shown change and the session's change |
 | Per-change reads with `--offline` | no GitHub calls, but a change whose block only GitHub tells would read as a wait on GitHub and show "Claude acts" (D-4) |
 | Session start reads | AC-13 forbids a read while the pane is closed |
@@ -1207,4 +1207,4 @@ Optimistic 30 h · likely 42 h · pessimistic 60 h.
 
 `change-state` (the state command and its `stages`, archived), `roadmap-coordinator` (the board),
 `multi-roadmaps` (ADR 0039, the named roadmaps), `roadmap-panel-study` (the old-file fates), the approved
-mock (`orchestrator-replan`, D-6), ADR [coordination-panels].
+mock (`orchestrator-replan`, D-6), ADR 0042.

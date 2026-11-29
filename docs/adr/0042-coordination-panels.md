@@ -1,12 +1,11 @@
-# ADR [coordination-panels]: The panels read the change state, a JSON board of every roadmap and the files of the change shown and of the session's own change
+# ADR 0042: The panels read the change state, a JSON board of every roadmap and the files of the change shown and of the session's own change
 
 - Status: accepted
 - Accepted by: the owner, on 2026-11-29, in the approval of the plan of change coordination-panels (openspec/changes/coordination-panels/approval.md)
 - Date: 2026-11-29
 - Change: coordination-panels
-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
-  decision 3), so the delivery of its change gives it the next free number on the base and rewrites
-  its citations outside `openspec/changes/`
+- Number: 0042, given by hand on the coordinator's order of 2026-11-29 because the delivery train's join
+  cannot renumber a record (ADR 0034 (0034-release-at-merge.md), decision 3), so the delivery numbers nothing for this change
 - Relies on: ADR 0010 (0010-openspec-as-the-harness.md), decision 3, a loop over files that keeps
   no stored state, and decision 7, the old panel stays until the round that replaces it; ADR 0039
   (0039-multi-roadmaps.md), decision 1, the named roadmaps and the name `default`

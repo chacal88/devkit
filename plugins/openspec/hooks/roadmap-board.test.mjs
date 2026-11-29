@@ -568,7 +568,7 @@ test('T-20 fixtures/board.ts holds no home path', () => {
 });
 
 // ---------------------------------------------------------------- T-21: the documents follow (D-16)
-// The record carries the placeholder `ADR [coordination-panels]` on the branch, and a number after the delivery numbers it.
+// The record is numbered 0042 by hand (the coordinator's order of 2026-11-29: the train's join cannot renumber it), so the config and ADR 0017 cite `ADR 0042`.
 
 // ---------------------------------------------------------------- T-22: a change another roadmap lists (the merge of round-29 D-5)
 
@@ -774,13 +774,13 @@ const repoText = (...parts) => readFileSync(join(REPO, ...parts), 'utf8');
 
 test('T-21 the config\'s ADRs line ends with the coordination-panels entry, amending 0017', () => {
   const line = repoText('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
-  assert.match(line, /; ADR (\[coordination-panels\]|\d{4}) the panels read the change state, a JSON board of every roadmap and the files of the change shown and of the session's own change, amends 0017\)$/, line.slice(-300));
+  assert.match(line, /; ADR 0042 the panels read the change state, a JSON board of every roadmap and the files of the change shown and of the session's own change, amends 0017\)$/, line.slice(-300));
 });
 
 test('T-21 ADR 0017\'s header is amended by the coordination-panels record, after its other Amended by lines', () => {
   const header = repoText('docs', 'adr', '0017-a-change-state-is-derived-in-one-place.md').split('\n').slice(0, 12);
   const amended = header.filter((l) => l.startsWith('- Amended by '));
-  assert.match(amended.at(-1) ?? '', /^- Amended by ADR (\[coordination-panels\]|\d{4}) \((coordination-panels|\d{4}-[a-z0-9-]+)\.md\)$/, amended.join('\n'));
+  assert.match(amended.at(-1) ?? '', /^- Amended by ADR 0042 \(0042-coordination-panels\.md\)$/, amended.join('\n'));
   assert.ok(amended.length >= 3, 'the earlier Amended by lines stay');
 });
 
