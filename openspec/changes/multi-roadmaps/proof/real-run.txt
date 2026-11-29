@@ -1,0 +1,1099 @@
+Real-run proof of the change multi-roadmaps (task 8.1)
+
+Setup. Scratch folder /var/tmp/devkit-real-run (outside the repository). Every project below is a fresh git
+clone with a bare `origin` (local), `openspec/schemas` copied from plugins/openspec, `openspec/config.yaml`
+(schema: devkit), the default roadmap `openspec/roadmap.md` and, where a case says so:
+  openspec/roadmaps/alpha.md   Round 1: first (a1, a2), Round 2: second (a3, a4, a5, a6), every item ready (no `after:`)
+  openspec/roadmaps/Beta.md    Round 1: b (b1)   (an invalid name on purpose)
+  openspec/roadmap.md          Round 1: flags (d1, d2), both ready
+Commands: `RL-wt <script> <args>` is `node <worktree>/plugins/openspec/hooks/<script>` and `RL-base <script>` is
+the same script of `main` (exported with `git archive main plugins/openspec`), both through a wrapper that
+sets the way the suite's cleanEnv does: DEVKIT_BYPASS, DEVKIT_BRANCH, DEVKIT_CHANGE, GITHUB_HEAD_REF,
+GITHUB_BASE_REF, GITHUB_EVENT_PATH, CLAUDE_CODE_SESSION_ID empty, CLAUDE_PLUGIN_OPTION_LANGUAGE=en,
+TMPDIR=/var/tmp/devkit-real-run/tmp, and PATH starting with a `gh` stub that exits 1 with "offline" (the
+suite's OFFLINE stand-in: no GitHub call is made). The owner's words are the standard input of `run`, as
+the loop reads them. `--load-limit 1000` is used because this machine's load was above 100% while the proof ran
+(with 80 the run holds every start, which is a valid reply but not what a case here wants to show).
+
+==================================================================
+AC-14 default-unchanged (spec: A repository without named roadmaps): run of '2' in a copy with no openspec/roadmaps/, base vs worktree
+==================================================================
+
+$ cd /var/tmp/devkit-real-run/plain-base && echo '2' | RL-base roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+[exit 0]
+devkit-roadmap: 2
+{
+  "version": 1,
+  "places": 2,
+  "open": [],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "d1",
+      "kind": "start",
+      "request": "d1",
+      "progressKey": "start"
+    },
+    {
+      "change": "d2",
+      "kind": "start",
+      "request": "d2",
+      "progressKey": "start"
+    }
+  ],
+  "ask": null,
+  "end": null,
+  "check": null
+}
+
+$ ls /var/tmp/devkit-real-run/plain-base/.git/devkit && cat /var/tmp/devkit-real-run/plain-base/.git/devkit/roadmap-run.json
+roadmap-run.json
+{
+  "version": 1,
+  "session": "S1",
+  "places": 2,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [
+    "d1",
+    "d2"
+  ],
+  "held": false,
+  "holding": null,
+  "changeSessions": false,
+  "startedSessions": {},
+  "placed": {},
+  "turn": "typed",
+  "updatedAt": "2026-11-29T01:07:21.188Z",
+  "tickets": {},
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "cron": false,
+  "check": null
+}
+
+
+$ cd /var/tmp/devkit-real-run/plain-wt && echo '2' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+[exit 0]
+devkit-roadmap: 2
+{
+  "version": 1,
+  "places": 2,
+  "open": [],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "d1",
+      "kind": "start",
+      "request": "d1",
+      "progressKey": "start"
+    },
+    {
+      "change": "d2",
+      "kind": "start",
+      "request": "d2",
+      "progressKey": "start"
+    }
+  ],
+  "ask": null,
+  "end": null,
+  "check": null
+}
+
+$ ls /var/tmp/devkit-real-run/plain-wt/.git/devkit && cat /var/tmp/devkit-real-run/plain-wt/.git/devkit/roadmap-run.json
+roadmap-run.json
+{
+  "version": 1,
+  "session": "S1",
+  "places": 2,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [
+    "d1",
+    "d2"
+  ],
+  "held": false,
+  "holding": null,
+  "changeSessions": false,
+  "startedSessions": {},
+  "placed": {},
+  "turn": "typed",
+  "updatedAt": "2026-11-29T01:07:22.896Z",
+  "tickets": {},
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "cron": false,
+  "check": null
+}
+
+
+--- comparison for word '2' ---
+stdout (run line + JSON): byte-identical
+stderr: byte-identical
+run file raw diff (only the updatedAt timestamp may differ):
+21c21
+<   "updatedAt": "2026-11-29T01:07:21.188Z",
+---
+>   "updatedAt": "2026-11-29T01:07:22.896Z",
+run file with the updatedAt line removed: byte-identical
+
+$ cd /var/tmp/devkit-real-run/plain-base && echo '' | RL-base roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+[exit 0]
+devkit-roadmap: 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "d1",
+      "kind": "start",
+      "request": "d1",
+      "progressKey": "start"
+    }
+  ],
+  "ask": null,
+  "end": null,
+  "check": null
+}
+
+$ ls /var/tmp/devkit-real-run/plain-base/.git/devkit && cat /var/tmp/devkit-real-run/plain-base/.git/devkit/roadmap-run.json
+roadmap-run.json
+{
+  "version": 1,
+  "session": "S1",
+  "places": 1,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [
+    "d1"
+  ],
+  "held": false,
+  "holding": null,
+  "changeSessions": false,
+  "startedSessions": {},
+  "placed": {},
+  "turn": "typed",
+  "updatedAt": "2026-11-29T01:07:24.897Z",
+  "tickets": {},
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "cron": false,
+  "check": null
+}
+
+
+$ cd /var/tmp/devkit-real-run/plain-wt && echo '' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+[exit 0]
+devkit-roadmap: 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "d1",
+      "kind": "start",
+      "request": "d1",
+      "progressKey": "start"
+    }
+  ],
+  "ask": null,
+  "end": null,
+  "check": null
+}
+
+$ ls /var/tmp/devkit-real-run/plain-wt/.git/devkit && cat /var/tmp/devkit-real-run/plain-wt/.git/devkit/roadmap-run.json
+roadmap-run.json
+{
+  "version": 1,
+  "session": "S1",
+  "places": 1,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [
+    "d1"
+  ],
+  "held": false,
+  "holding": null,
+  "changeSessions": false,
+  "startedSessions": {},
+  "placed": {},
+  "turn": "typed",
+  "updatedAt": "2026-11-29T01:07:26.744Z",
+  "tickets": {},
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "cron": false,
+  "check": null
+}
+
+
+--- comparison for word '' ---
+stdout (run line + JSON): byte-identical
+stderr: byte-identical
+run file raw diff (only the updatedAt timestamp may differ):
+20c20
+<   "updatedAt": "2026-11-29T01:07:24.897Z",
+---
+>   "updatedAt": "2026-11-29T01:07:26.744Z",
+run file with the updatedAt line removed: byte-identical
+
+$ cd /var/tmp/devkit-real-run/plain-base && echo 'stop' | RL-base roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+[exit 0]
+devkit-roadmap: stop
+Stopping: nothing new starts, and each change finishes the stage it is in.
+{
+  "version": 1,
+  "places": 1,
+  "open": [],
+  "stopping": true,
+  "lines": [],
+  "actions": [],
+  "ask": null,
+  "end": {
+    "why": "stopped",
+    "reply": "The run stopped. Call /devkit roadmap to go on from where each change stayed."
+  },
+  "check": null
+}
+
+$ ls /var/tmp/devkit-real-run/plain-base/.git/devkit && cat /var/tmp/devkit-real-run/plain-base/.git/devkit/roadmap-run.json
+roadmap-run.json
+{
+  "version": 1,
+  "session": null,
+  "places": 1,
+  "stopping": true,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [],
+  "held": false,
+  "holding": null,
+  "changeSessions": false,
+  "startedSessions": {},
+  "placed": {},
+  "turn": "typed",
+  "updatedAt": "2026-11-29T01:07:28.673Z",
+  "tickets": {},
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "cron": false,
+  "check": null
+}
+
+
+$ cd /var/tmp/devkit-real-run/plain-wt && echo 'stop' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+[exit 0]
+devkit-roadmap: stop
+Stopping: nothing new starts, and each change finishes the stage it is in.
+{
+  "version": 1,
+  "places": 1,
+  "open": [],
+  "stopping": true,
+  "lines": [],
+  "actions": [],
+  "ask": null,
+  "end": {
+    "why": "stopped",
+    "reply": "The run stopped. Call /devkit roadmap to go on from where each change stayed."
+  },
+  "check": null
+}
+
+$ ls /var/tmp/devkit-real-run/plain-wt/.git/devkit && cat /var/tmp/devkit-real-run/plain-wt/.git/devkit/roadmap-run.json
+roadmap-run.json
+{
+  "version": 1,
+  "session": null,
+  "places": 1,
+  "stopping": true,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [],
+  "held": false,
+  "holding": null,
+  "changeSessions": false,
+  "startedSessions": {},
+  "placed": {},
+  "turn": "typed",
+  "updatedAt": "2026-11-29T01:07:30.519Z",
+  "tickets": {},
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "cron": false,
+  "check": null
+}
+
+
+--- comparison for word 'stop' ---
+stdout (run line + JSON): byte-identical
+stderr: byte-identical
+run file raw diff (only the updatedAt timestamp may differ):
+18c18
+<   "updatedAt": "2026-11-29T01:07:28.673Z",
+---
+>   "updatedAt": "2026-11-29T01:07:30.519Z",
+run file with the updatedAt line removed: byte-identical
+
+$ a word that is no number and no stop ('beta'), no named roadmap folder, base vs worktree
+
+$ cd /var/tmp/devkit-real-run/plain-base && echo 'beta' | RL-base roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+[exit 0]
+/devkit roadmap takes a whole number from 1 up, or stop: "beta" is neither. Nothing was started.
+ls: /var/tmp/devkit-real-run/plain-base/.git/devkit: No such file or directory
+
+$ cd /var/tmp/devkit-real-run/plain-wt && echo 'beta' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+[exit 0]
+/devkit roadmap takes a whole number from 1 up, or stop: "beta" is neither. Nothing was started.
+ls: /var/tmp/devkit-real-run/plain-wt/.git/devkit: No such file or directory
+--- reply to a non-number word: byte-identical
+
+==================================================================
+AC-1 named-roadmap-runs-alone (spec: A named roadmap runs alone / No name runs the default roadmap): default + alpha each hold ready lines
+==================================================================
+
+$ cd /var/tmp/devkit-real-run/c-alpha && echo 'alpha' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SA
+devkit-roadmap: alpha 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "a1",
+      "kind": "start",
+      "request": "a1",
+      "progressKey": "start"
+    }
+  ],
+  "ask": null,
+  "end": null,
+  "check": null
+}
+[exit 0]
+
+$ cat /var/tmp/devkit-real-run/c-alpha/.git/devkit/roadmap-run-alpha.json
+{
+  "version": 1,
+  "session": "SA",
+  "places": 1,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [
+    "a1"
+  ],
+  "held": false,
+  "holding": null,
+  "changeSessions": false,
+  "startedSessions": {},
+  "placed": {},
+  "turn": "typed",
+  "updatedAt": "2026-11-29T01:07:34.445Z",
+  "tickets": {},
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "cron": false,
+  "check": null
+}
+
+
+$ ls /var/tmp/devkit-real-run/c-alpha/.git/devkit
+roadmap-run-alpha.json
+
+$ cd /var/tmp/devkit-real-run/c-default && echo '' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SD
+devkit-roadmap: 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "d1",
+      "kind": "start",
+      "request": "d1",
+      "progressKey": "start"
+    }
+  ],
+  "ask": null,
+  "end": null,
+  "check": null
+}
+[exit 0]
+
+$ cat /var/tmp/devkit-real-run/c-default/.git/devkit/roadmap-run.json
+{
+  "version": 1,
+  "session": "SD",
+  "places": 1,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [
+    "d1"
+  ],
+  "held": false,
+  "holding": null,
+  "changeSessions": false,
+  "startedSessions": {},
+  "placed": {},
+  "turn": "typed",
+  "updatedAt": "2026-11-29T01:07:36.337Z",
+  "tickets": {},
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "cron": false,
+  "check": null
+}
+
+
+$ ls /var/tmp/devkit-real-run/c-default/.git/devkit
+roadmap-run.json
+
+$ cd /var/tmp/devkit-real-run/c-default2 && echo 'default' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SD
+devkit-roadmap: 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "d1",
+      "kind": "start",
+      "request": "d1",
+      "progressKey": "start"
+    }
+  ],
+  "ask": null,
+  "end": null,
+  "check": null
+}
+[exit 0]
+
+$ cd /var/tmp/devkit-real-run/c-beta && echo 'Beta' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SB
+/devkit roadmap takes a whole number from 1 up, or stop: "Beta" is neither. Nothing was started.
+[exit 0]
+
+$ ls /var/tmp/devkit-real-run/c-beta/.git/devkit 2>&1
+ls: /var/tmp/devkit-real-run/c-beta/.git/devkit: No such file or directory
+
+==================================================================
+AC-2 / AC-3 round-run and places (spec: A round and a number): roadmap alpha round 2 3 (round 2 holds four ready lines)
+==================================================================
+
+$ cd /var/tmp/devkit-real-run/c-r23 && echo 'alpha round 2 3' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SR
+devkit-roadmap: alpha round 2 3
+{
+  "version": 1,
+  "places": 3,
+  "open": [],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "a3",
+      "kind": "start",
+      "request": "a3",
+      "progressKey": "start"
+    },
+    {
+      "change": "a4",
+      "kind": "start",
+      "request": "a4",
+      "progressKey": "start"
+    },
+    {
+      "change": "a5",
+      "kind": "start",
+      "request": "a5",
+      "progressKey": "start"
+    }
+  ],
+  "ask": null,
+  "end": null,
+  "check": null
+}
+[exit 0]
+
+$ cat /var/tmp/devkit-real-run/c-r23/.git/devkit/roadmap-run-alpha.json
+{
+  "version": 1,
+  "session": "SR",
+  "places": 3,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [
+    "a3",
+    "a4",
+    "a5"
+  ],
+  "held": false,
+  "holding": null,
+  "changeSessions": false,
+  "startedSessions": {},
+  "placed": {},
+  "turn": "typed",
+  "updatedAt": "2026-11-29T01:07:41.153Z",
+  "tickets": {},
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "cron": false,
+  "check": null
+}
+
+
+$ cd /var/tmp/devkit-real-run/c-a2 && echo 'alpha 2' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SR2
+devkit-roadmap: alpha 2
+{
+  "version": 1,
+  "places": 2,
+  "open": [],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "a1",
+      "kind": "start",
+      "request": "a1",
+      "progressKey": "start"
+    },
+    {
+      "change": "a2",
+      "kind": "start",
+      "request": "a2",
+      "progressKey": "start"
+    }
+  ],
+  "ask": null,
+  "end": null,
+  "check": null
+}
+[exit 0]
+
+$ cd /var/tmp/devkit-real-run/c-r2 && echo 'alpha round 2' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SR3
+devkit-roadmap: alpha round 2 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "a3",
+      "kind": "start",
+      "request": "a3",
+      "progressKey": "start"
+    }
+  ],
+  "ask": null,
+  "end": null,
+  "check": null
+}
+[exit 0]
+
+$ (round on the default roadmap)
+
+$ cd /var/tmp/devkit-real-run/c-dr && echo 'round 1' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SDR
+devkit-roadmap: round 1 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "d1",
+      "kind": "start",
+      "request": "d1",
+      "progressKey": "start"
+    }
+  ],
+  "ask": null,
+  "end": null,
+  "check": null
+}
+[exit 0]
+
+==================================================================
+AC-10 unknown-name-or-round (spec: unknown name / unknown round): nothing written, nothing started
+==================================================================
+
+$ cd /var/tmp/devkit-real-run/c-nosuch && echo 'nosuch' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SN
+There is no roadmap named "nosuch". The roadmaps here are: default, alpha. Nothing was started.
+[exit 0]
+
+$ ls /var/tmp/devkit-real-run/c-nosuch/.git/devkit 2>&1; git status --short
+ls: /var/tmp/devkit-real-run/c-nosuch/.git/devkit: No such file or directory
+[status end]
+
+$ cd /var/tmp/devkit-real-run/c-r9 && echo 'alpha round 9' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SN
+The roadmap alpha has no round "9". Its rounds are: 1, 2. Nothing was started.
+[exit 0]
+
+$ ls /var/tmp/devkit-real-run/c-r9/.git/devkit 2>&1; git status --short
+ls: /var/tmp/devkit-real-run/c-r9/.git/devkit: No such file or directory
+[status end]
+
+$ cd /var/tmp/devkit-real-run/c-r23x && echo 'alpha round 2/3' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SN
+/devkit roadmap takes a whole number from 1 up, or stop: "round 2/3" is neither. Nothing was started.
+[exit 0]
+
+$ ls /var/tmp/devkit-real-run/c-r23x/.git/devkit 2>&1
+ls: /var/tmp/devkit-real-run/c-r23x/.git/devkit: No such file or directory
+
+==================================================================
+AC-4 stop-one-roadmap (spec: stopping one roadmap): default run and alpha run under way, then 'alpha stop'
+==================================================================
+
+$ cd /var/tmp/devkit-real-run/c-stop && echo '' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SD
+devkit-roadmap: 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "d1",
+      "kind": "start",
+      "request": "d1",
+      "progressKey": "start"
+    }
+  ],
+  "ask": null,
+  "end": null,
+  "check": null
+}
+[exit 0]
+
+$ cd /var/tmp/devkit-real-run/c-stop && echo 'alpha' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SA
+devkit-roadmap: alpha 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "a1",
+      "kind": "start",
+      "request": "a1",
+      "progressKey": "start"
+    }
+  ],
+  "ask": null,
+  "end": null,
+  "check": null
+}
+[exit 0]
+
+$ ls -la /var/tmp/devkit-real-run/c-stop/.git/devkit
+total 16
+drwxr-xr-x@  4 kauesantos  wheel  128 Nov 28 22:07 .
+drwxr-xr-x@ 14 kauesantos  wheel  448 Nov 28 22:07 ..
+-rw-r--r--@  1 kauesantos  wheel  459 Nov 28 22:07 roadmap-run-alpha.json
+-rw-r--r--@  1 kauesantos  wheel  459 Nov 28 22:07 roadmap-run.json
+
+$ shasum /var/tmp/devkit-real-run/c-stop/.git/devkit/roadmap-run.json   # BEFORE
+6313aae5fa49fb3d46ecf3e35ba21032d0b61f57  /var/tmp/devkit-real-run/c-stop/.git/devkit/roadmap-run.json
+
+$ shasum /var/tmp/devkit-real-run/c-stop/.git/devkit/roadmap-run-alpha.json   # BEFORE
+d45ed9a5dca6ec5366d79e3b4f809bc34da09824  /var/tmp/devkit-real-run/c-stop/.git/devkit/roadmap-run-alpha.json
+
+$ cat /var/tmp/devkit-real-run/c-stop/.git/devkit/roadmap-run-alpha.json
+{
+  "version": 1,
+  "session": "SA",
+  "places": 1,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [
+    "a1"
+  ],
+  "held": false,
+  "holding": null,
+  "changeSessions": false,
+  "startedSessions": {},
+  "placed": {},
+  "turn": "typed",
+  "updatedAt": "2026-11-29T01:07:52.835Z",
+  "tickets": {},
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "cron": false,
+  "check": null
+}
+
+
+$ cd /var/tmp/devkit-real-run/c-stop && echo 'alpha stop' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SA
+devkit-roadmap: alpha stop
+Stopping: nothing new starts, and each change finishes the stage it is in.
+{
+  "version": 1,
+  "places": 1,
+  "open": [],
+  "stopping": true,
+  "lines": [],
+  "actions": [],
+  "ask": null,
+  "end": {
+    "why": "stopped",
+    "reply": "The run stopped. Call /devkit roadmap to go on from where each change stayed."
+  },
+  "check": null
+}
+[exit 0]
+
+$ shasum /var/tmp/devkit-real-run/c-stop/.git/devkit/roadmap-run.json   # AFTER
+6313aae5fa49fb3d46ecf3e35ba21032d0b61f57  /var/tmp/devkit-real-run/c-stop/.git/devkit/roadmap-run.json
+
+$ shasum /var/tmp/devkit-real-run/c-stop/.git/devkit/roadmap-run-alpha.json   # AFTER
+4e65d8d803c4cc7ba1ee80cf2bc8b388d7d4f88f  /var/tmp/devkit-real-run/c-stop/.git/devkit/roadmap-run-alpha.json
+
+$ cat /var/tmp/devkit-real-run/c-stop/.git/devkit/roadmap-run-alpha.json
+{
+  "version": 1,
+  "session": "SA",
+  "places": 1,
+  "stopping": true,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [
+    "a1"
+  ],
+  "held": false,
+  "holding": null,
+  "changeSessions": false,
+  "startedSessions": {},
+  "placed": {},
+  "turn": "typed",
+  "updatedAt": "2026-11-29T01:07:53.611Z",
+  "tickets": {},
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "cron": false,
+  "check": null
+}
+
+
+$ cat /var/tmp/devkit-real-run/c-stop/.git/devkit/roadmap-run.json
+{
+  "version": 1,
+  "session": "SD",
+  "places": 1,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [
+    "d1"
+  ],
+  "held": false,
+  "holding": null,
+  "changeSessions": false,
+  "startedSessions": {},
+  "placed": {},
+  "turn": "typed",
+  "updatedAt": "2026-11-29T01:07:51.952Z",
+  "tickets": {},
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "cron": false,
+  "check": null
+}
+
+
+==================================================================
+AC-5 run-file-per-roadmap (spec: The file of a named run): the common dir's devkit folder and git status after both runs
+==================================================================
+
+$ git -C /var/tmp/devkit-real-run/c-stop rev-parse --git-common-dir
+.git
+
+$ ls -la /var/tmp/devkit-real-run/c-stop/.git/devkit/
+total 16
+drwxr-xr-x@  4 kauesantos  wheel  128 Nov 28 22:07 .
+drwxr-xr-x@ 14 kauesantos  wheel  448 Nov 28 22:07 ..
+-rw-r--r--@  1 kauesantos  wheel  458 Nov 28 22:07 roadmap-run-alpha.json
+-rw-r--r--@  1 kauesantos  wheel  459 Nov 28 22:07 roadmap-run.json
+
+$ cd /var/tmp/devkit-real-run/c-stop && git status --short   # (empty: no run file in the tree)
+[status end]
+
+$ cd /var/tmp/devkit-real-run/c-stop && git log --all --stat --format=%s | grep -i roadmap-run
+[end: no commit holds a run file]
+
+$ cd /var/tmp/devkit-real-run/c-alpha && ls .git/devkit; git status --short  (alpha-only project: only the alpha file)
+roadmap-run-alpha.json
+[end]
+
+==================================================================
+AC-7 status-lists-every-roadmap (spec: Two roadmaps / An invalid file / Only the default roadmap)
+==================================================================
+
+$ cd /var/tmp/devkit-real-run/c-status && RL-wt roadmap-loop.mjs status --lang en --load-limit 1000
+Roadmaps in this project
+  default   0 of 2 done
+  alpha     0 of 6 done
+  Beta.md   invalid: the file name is not allowed or the file cannot be read
+
+Roadmap: 0 open of 1 · 2 in the queue · 0 archived
+
+In the queue
+  d1   ready to start
+  d2   ready, waits for a place
+[exit 0]
+
+$ status in a project with no openspec/roadmaps/: worktree vs base
+[exit 0]
+Roadmap: 0 open of 1 · 2 in the queue · 0 archived
+
+In the queue
+  d1   ready to start
+  d2   ready, waits for a place
+--- status with only the default roadmap: byte-identical to base
+
+==================================================================
+AC-11 hooks-follow-the-roadmap + R-7 (spec: the stop lock): guard.mjs stop with the transcript of an alpha session and of a default session
+==================================================================
+# Roadmap
+
+## Round 1: flags
+- [x] d1
+- [x] d2
+(default roadmap fully ticked; alpha's a1 is an open change at its proposal stage, so alpha has a stage ready and the default roadmap has nothing)
+
+$ cd /var/tmp/devkit-real-run/c-guard && echo '' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SD
+devkit-roadmap: 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [],
+  "stopping": false,
+  "lines": [],
+  "actions": [],
+  "ask": null,
+  "end": {
+    "why": "stuck",
+    "reply": "Nothing more can start or run on its own. Each open change needs: ."
+  },
+  "check": null
+}
+[exit 0]
+
+$ cd /var/tmp/devkit-real-run/c-guard && echo 'alpha' | RL-wt roadmap-loop.mjs run --lang en --load-limit 1000 --session SA
+devkit-roadmap: alpha 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [
+    "a1"
+  ],
+  "stopping": false,
+  "lines": [
+    "▸ Resumed a1, which was already open: next is the proposal (1 of 1 under way)."
+  ],
+  "actions": [
+    {
+      "version": 1,
+      "change": "a1",
+      "script": "devkit",
+      "root": "/private/var/tmp/devkit-real-run/c-guard",
+      "branch": "main",
+      "filesLanguage": "en",
+      "kind": "agent",
+      "stage": "proposal",
+      "stageTitle": "Proposal",
+      "role": "change-planner",
+      "skills": [],
+      "model": "opus",
+      "agent": "devkit-core:change-planner",
+      "brief": "Change a1 (devkit script), stage proposal: write the plan files the script still lacks, from proposal on, each from `openspec instructions <artifact> --change a1`. Work only in /private/var/tmp/devkit-real-run/c-guard on branch main; every file path is absolute under it; start every Bash command with cd /private/var/tmp/devkit-real-run/c-guard && ; do not fetch. Write the change's files in English.",
+      "progressKey": "proposal/proposal@722b0f5af322",
+      "icon": "📝",
+      "state": {
+        "state": "running",
+        "reason": null,
+        "stage": "proposal",
+        "stageTitle": "Proposal",
+        "phase": null,
+        "stageIcon": "📝",
+        "stateIcon": null,
+        "title": "📝 a1"
+      },
+      "sessionTitle": "📝 a1"
+    }
+  ],
+  "ask": null,
+  "end": null,
+  "check": null
+}
+[exit 0]
+
+$ ls /var/tmp/devkit-real-run/c-guard/.git/devkit
+roadmap-run-alpha.json
+roadmap-run.json
+
+$ cat /var/tmp/devkit-real-run/guard-in/alpha.jsonl   # transcript of the alpha session
+{"parentUuid":null,"isSidechain":false,"userType":"external","entrypoint":"claude-desktop","cwd":"/scratch/project","sessionId":"session-roadmap-0001","version":"2.1.326","gitBranch":"main","uuid":"uuid-0001","timestamp":"2026-11-21T10:00:00.000Z","type":"user","message":{"role":"user","content":"<command-message>devkit</command-message>\n<command-name>/devkit</command-name>\n<command-args>roadmap alpha</command-args
+{"parentUuid":null,"isSidechain":false,"userType":"external","entrypoint":"claude-desktop","cwd":"/scratch/project","sessionId":"session-roadmap-0001","version":"2.1.326","gitBranch":"main","uuid":"uuid-0001","timestamp":"2026-11-21T10:00:00.000Z","type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"working"}]}}
+{"parentUuid":null,"isSidechain":false,"userType":"external","entrypoint":"claude-desktop","cwd":"/scratch/project","sessionId":"session-roadmap-0001","version":"2.1.326","gitBranch":"main","uuid":"uuid-0001","timestamp":"2026-11-21T10:00:00.000Z","type":"user","message":{"role":"user","content":[{"tool_use_id":"toolu-0001","type":"tool_result","content":"devkit-roadmap: alpha 1\n{\"version\":1}","is_error":false}]},
+
+$ cat /var/tmp/devkit-real-run/guard-in/default.jsonl   # transcript of the default session
+{"parentUuid":null,"isSidechain":false,"userType":"external","entrypoint":"claude-desktop","cwd":"/scratch/project","sessionId":"session-roadmap-0001","version":"2.1.326","gitBranch":"main","uuid":"uuid-0001","timestamp":"2026-11-21T10:00:00.000Z","type":"user","message":{"role":"user","content":"<command-message>devkit</command-message>\n<command-name>/devkit</command-name>\n<command-args>roadmap</command-args>"}}
+{"parentUuid":null,"isSidechain":false,"userType":"external","entrypoint":"claude-desktop","cwd":"/scratch/project","sessionId":"session-roadmap-0001","version":"2.1.326","gitBranch":"main","uuid":"uuid-0001","timestamp":"2026-11-21T10:00:00.000Z","type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"working"}]}}
+{"parentUuid":null,"isSidechain":false,"userType":"external","entrypoint":"claude-desktop","cwd":"/scratch/project","sessionId":"session-roadmap-0001","version":"2.1.326","gitBranch":"main","uuid":"uuid-0001","timestamp":"2026-11-21T10:00:00.000Z","type":"user","message":{"role":"user","content":[{"tool_use_id":"toolu-0001","type":"tool_result","content":"devkit-roadmap: 1\n{\"version\":1}","is_error":false}]},"toolU
+
+$ cat /var/tmp/devkit-real-run/guard-in/alpha.stop.json   # the Stop hook input
+{"session_id":"session-roadmap-0001","transcript_path":"/var/tmp/devkit-real-run/guard-in/alpha.jsonl","cwd":"/var/tmp/devkit-real-run/c-guard","permission_mode":"bypassPermissions","hook_event_name":"Stop","stop_hook_active":false,"last_assistant_message":"Launched.","background_tasks":[{"id":"agent-0001","type":"subagent","status":"running","description":"Change a stage proposal","agent_type":"devkit-core:change-planner"}],"session_crons":[]}
+
+$ cd /var/tmp/devkit-real-run/c-guard && time RL-wt guard.mjs stop < /var/tmp/devkit-real-run/guard-in/alpha.stop.json     # alpha session: expected a refusal naming --roadmap alpha
+devkit guard: the change a1 has the stage proposal ready (devkit-core:change-planner); run it, or end the run as blocked and say why. The next actions come from: node /Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-loop.mjs next --lang en --load-limit 80 --roadmap alpha
+
+real	0m2.523s
+user	0m0.642s
+sys	0m0.756s
+[exit 2]
+
+$ cd /var/tmp/devkit-real-run/c-guard && time RL-wt guard.mjs stop < /var/tmp/devkit-real-run/guard-in/default.stop.json     # default session: expected a pass (alpha's work does not hold it)
+
+real	0m0.784s
+user	0m0.205s
+sys	0m0.400s
+[exit 0]
+
+--- timing (R-7): 7 calls each, a fresh TMPDIR each (the refusal is recorded per session), wall seconds ---
+alpha real 3.19
+alpha real 3.73
+alpha real 2.85
+alpha real 2.81
+alpha real 2.94
+alpha real 2.69
+alpha real 2.97
+default real 0.82
+default real 0.98
+default real 0.89
+default real 0.93
+default real 1.05
+default real 0.84
+default real 0.82
+--- base's guard.mjs stop on the default session, same project, for reference ---
+base-default real 1.64
+base-default real 0.73
+base-default real 0.86
+base-default real 0.78
+base-default real 0.70
+
+$ default session with work ready (default roadmap unticked, d1 an open change): refused, the reason carries no --roadmap
+devkit guard: the change d1 has the stage proposal ready (devkit-core:change-planner); run it, or end the run as blocked and say why. The next actions come from: node /Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-loop.mjs next --lang en --load-limit 80
+[exit 2]
+--- timing of the default session's refusal (same shape as alpha's), 5 calls each, worktree then base ---
+default-refusal-wt real 2.38
+default-refusal-wt real 2.81
+default-refusal-wt real 2.75
+default-refusal-wt real 3.03
+default-refusal-wt real 3.31
+default-refusal-base devkit guard: the change d1 has the stage proposal ready (devkit-core:change-planner); run it, or end the run as blocked and say why. The next actions come from: node /private/var/tmp/devkit-real-run/base/plugins/openspec/hooks/roadmap-loop.mjs next --lang en --load-limit 80
+default-refusal-base real 3.16
+default-refusal-base devkit guard: the change d1 has the stage proposal ready (devkit-core:change-planner); run it, or end the run as blocked and say why. The next actions come from: node /private/var/tmp/devkit-real-run/base/plugins/openspec/hooks/roadmap-loop.mjs next --lang en --load-limit 80
+default-refusal-base real 3.08
+default-refusal-base devkit guard: the change d1 has the stage proposal ready (devkit-core:change-planner); run it, or end the run as blocked and say why. The next actions come from: node /private/var/tmp/devkit-real-run/base/plugins/openspec/hooks/roadmap-loop.mjs next --lang en --load-limit 80
+default-refusal-base real 2.91
+default-refusal-base devkit guard: the change d1 has the stage proposal ready (devkit-core:change-planner); run it, or end the run as blocked and say why. The next actions come from: node /private/var/tmp/devkit-real-run/base/plugins/openspec/hooks/roadmap-loop.mjs next --lang en --load-limit 80
+default-refusal-base real 2.72
+default-refusal-base devkit guard: the change d1 has the stage proposal ready (devkit-core:change-planner); run it, or end the run as blocked and say why. The next actions come from: node /private/var/tmp/devkit-real-run/base/plugins/openspec/hooks/roadmap-loop.mjs next --lang en --load-limit 80
+default-refusal-base real 2.37
+
+==================================================================
+Notes
+==================================================================
+- The `.lock` files (roadmap-run.lock, roadmap-run-alpha.lock) are released when a command ends, so `ls` after a run shows only the
+  json files; which lock a run takes is pinned by the suite's tests (roadmap-named.test.mjs), not shown here.
+- The `gh` stub was used for every command (no GitHub call). `openspec` on PATH is the machine's own.
+- Timing (R-7): the alpha stop refusal took 2.4-2.8 s per call and the default session's refusal of the same shape took 2.7-3.3 s
+  with the worktree's script and 2.4-3.2 s with the base's script, on a machine whose load was above 100%. A call that allows at once
+  (default session, nothing ready) took 0.6-0.9 s with both scripts. The roadmap reading adds no measurable time.
+
+==================================================================
+Verdict per acceptance criterion
+==================================================================
+AC-1  pass  `run alpha` started a1 only (run file roadmap-run-alpha.json); `run ''` and `run default` started d1 only (roadmap-run.json).
+AC-2  pass  `alpha round 2` started a3 only (places 1, round 2); `round 1` on the default roadmap started d1 only.
+AC-3  pass  `alpha round 2 3` started a3, a4, a5 with a6 left in the queue; `alpha 2` started a1, a2 of the whole roadmap.
+AC-4  pass  `alpha stop` set stopping=true in roadmap-run-alpha.json; shasum of roadmap-run.json is 74ea0ab7... before and after.
+AC-5  pass  the alpha run wrote roadmap-run-alpha.json, the default run roadmap-run.json, both in <git-common-dir>/devkit/; `git status --short` is empty and no commit holds them.
+AC-7  pass  status prints default (0 of 2), alpha (0 of 6) and `Beta.md invalid`, before the board; with no roadmaps folder it is byte-identical to the base.
+AC-10 pass  `nosuch` and `alpha round 9` wrote no run file and replied with the roadmap names (default, alpha) and alpha's rounds (1, 2).
+AC-11 pass  the alpha session's stop was refused naming change a1 and `--roadmap alpha`; the default session's stop was let through while alpha had work ready; the default session's refusal carries no `--roadmap`.
+AC-14 pass  base and worktree gave byte-identical stdout and stderr and an identical run file for `2`, `` and `stop`, and for the reply to `beta`; the run file differs only in the updatedAt timestamp.

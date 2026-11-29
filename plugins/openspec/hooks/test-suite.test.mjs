@@ -1160,6 +1160,7 @@ const KEPT_HUB_READERS = {
     'jira-task', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start', 'release-tags',
     'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry',
     'stage-models-roadmap', 'stage-models-spend', 'stage-models-table', 'status-line', 'version-pin', 'changes-under-way', 'setup-block',
+    'roadmap-named',
   ],
   'plugins/openspec/hooks/deliver-check.mjs': [
     'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
@@ -1172,6 +1173,7 @@ const KEPT_HUB_READERS = {
     'project-loop-rounds', 'project-loop-start', 'release-merge', 'release-note', 'release-tags', 'roadmap-loop-followups',
     'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry', 'stage-models-roadmap',
     'stage-models-spend', 'stage-models-table', 'status-line', 'test-suite', 'version-pin', 'changes-under-way', 'setup-block',
+    'roadmap-named',
   ],
 };
 

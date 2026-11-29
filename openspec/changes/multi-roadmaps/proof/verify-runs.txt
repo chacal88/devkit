@@ -1,0 +1,85 @@
+Runs made by the verification of multi-roadmaps at HEAD 4b39635013341f8507471586eb275a6defd8cfd2 (2026-11-29).
+Each run waited for no whole-suite lock and fewer than two --own-files runs first, and ran with
+TMPDIR=/var/tmp/devkit-suite. Load average about 10 (one other session's --own-files --direct run was live).
+
+1. Real-run proof repeated after the merge of the base
+------------------------------------------------------
+The scripts of proof/real-run.txt (/var/tmp/devkit-real-run/proof.sh, mk.sh, rl.sh, mkguard.mjs, the gh stub)
+copied to /var/tmp/devkit-verify-run with only the scratch path changed, and the base refreshed:
+`git archive origin/main plugins/openspec` at e008116263670ca3ff91ef6bbc72a6b04e986999 (the base 4034cd98
+merged; the first real run used the base before that merge). The worktree's scripts are those of HEAD.
+
+$ cd /var/tmp/devkit-verify-run && env TMPDIR=/var/tmp/devkit-suite bash ./proof.sh > out.txt 2>&1
+exit=0, 1071 lines.
+
+Comparison with proof/real-run.txt, after replacing the scratch path and the ISO timestamps by one token:
+the only differences are (a) the dates of `ls -la` lines, (b) the shasums of the run files (they hold
+`updatedAt`), (c) one `progressKey` hash `proposal/proposal@<hash>` (it follows the scratch commit),
+(d) the times of the timing lines, (e) five `default-refusal-base` lines the first run's grep for `real`
+caught only because its scratch path held the word `real`, and (f) the closing Notes and Verdict sections
+the first file adds by hand. No reply, run line, JSON body, file list or exit code differs.
+
+Key lines of out.txt (this run):
+- AC-14, words '2', '' and 'stop' in a project with no openspec/roadmaps/, base vs worktree:
+  "stdout (run line + JSON): byte-identical", "stderr: byte-identical",
+  "run file with the updatedAt line removed: byte-identical" (three times);
+  word 'beta': "--- reply to a non-number word: byte-identical";
+  `status`: "--- status with only the default roadmap: byte-identical to base".
+- AC-1: `alpha` -> run line `devkit-roadmap: alpha 1`, one start, change a1; `.git/devkit` holds only
+  roadmap-run-alpha.json. '' -> `devkit-roadmap: 1`, one start, change d1. `Beta` -> the invalid-word reply,
+  nothing started, no run folder.
+- AC-2 / AC-3: `alpha round 2 3` -> `devkit-roadmap: alpha round 2 3`, starts a3, a4, a5 (three of the four
+  ready lines of round 2, none of round 1); `alpha 2` -> starts a1, a2; `alpha round 2` ->
+  `devkit-roadmap: alpha round 2 1`, starts a3; `round 1` on the default roadmap -> `devkit-roadmap: round 1 1`,
+  starts d1.
+- AC-10: `nosuch` -> "There is no roadmap named "nosuch". The roadmaps here are: default, alpha. Nothing was
+  started.", no .git/devkit folder, empty git status. `alpha round 9` -> "The roadmap alpha has no round "9".
+  Its rounds are: 1, 2. Nothing was started.", no .git/devkit folder, empty git status. `alpha round 2/3` ->
+  the invalid-word reply, no .git/devkit folder.
+- AC-4: default run then alpha run in one project; shasum of roadmap-run.json
+  65dd40bae2653034cd84ae14ad70dfd46da7b1c3 before and after `alpha stop`; roadmap-run-alpha.json changed
+  (058f0d32... -> 9ec102fc...); the stop reply: `devkit-roadmap: alpha stop`, "Stopping: nothing new starts,
+  and each change finishes the stage it is in.", JSON `"stopping": true`, end why `stopped`.
+- AC-5: `ls -la .git/devkit/` lists roadmap-run-alpha.json and roadmap-run.json; `git status --short` empty;
+  `git log --all --stat` names no roadmap-run file.
+- AC-7: `status` with default, alpha and Beta.md:
+    Roadmaps in this project
+      default   0 of 2 done
+      alpha     0 of 6 done
+      Beta.md   invalid: the file name is not allowed or the file cannot be read
+  then today's board.
+- AC-11: `guard.mjs stop` with the alpha session's transcript -> exit 2, "devkit guard: the change a1 has the
+  stage proposal ready (devkit-core:change-planner); ... roadmap-loop.mjs next --lang en --load-limit 80
+  --roadmap alpha"; with the default session's transcript (the default roadmap all ticked) -> exit 0. A
+  default session with d1 ready -> exit 2, the reason has no --roadmap. Timing: alpha refusal 2.14-2.31 s,
+  default pass 0.45-0.79 s (base 0.46-0.61 s), default refusal 1.89-2.08 s (base 2.13-2.50 s).
+
+2. Test files run alone
+-----------------------
+$ env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-named.test.mjs --concurrency=1
+exit=0
+pass 166.1s plugins/openspec/hooks/roadmap-named.test.mjs
+suite: 1 files, 284 tests, 284 pass, 0 fail, 166.1s, concurrency 1
+(skipped 0, todo 0.) Tests named by criterion: AC-1 3, AC-3 2, AC-4 1, AC-6 11, AC-7 5, AC-8 10, AC-9 4,
+AC-11 12, AC-12 11, AC-14 2; the round run (D-7, 7 tests), the unknown name or round (D-4 `run of ...`, 8 tests)
+and the run file per roadmap (D-3, among them `updateRun on the alpha file takes roadmap-run-alpha.lock and
+creates no default file or lock`) are named by their design decision.
+
+$ env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/project-loop-rounds.test.mjs --test-name-pattern="AC-13" --concurrency=1
+exit=0
+✔ project-loop rounds: --write with openspec/roadmaps/alpha.md present appends to openspec/roadmap.md and leaves alpha.md byte for byte (AC-13)
+pass 1.9s plugins/openspec/hooks/project-loop-rounds.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 1.9s, concurrency 1
+
+3. Checks
+---------
+$ python3 scripts/gen-catalog.py --check                     -> exit 0, no output
+$ node plugins/compozy/kit/scripts/gen-agents.mjs --check    -> "21 CompozyOS agents are up to date", exit 0
+$ claude plugin validate .                                   -> "Validation passed with warnings", exit 0; one warning:
+  "plugins[5] plugin.json -> types: Unknown field 'types'." plugins[5] is devkit-panel
+  (plugins/panel/.claude-plugin/plugin.json); the field came with c8bac970 (devkit-panel 0.11.0, on origin/main),
+  and the change's diff against origin/main touches no plugin.json or marketplace.json.
+$ openspec validate multi-roadmaps --strict                  -> "Change 'multi-roadmaps' is valid", exit 0
+$ cat <git-common-dir>/devkit/merge-check/multi-roadmaps.json -> merge 4034cd987ef88f20f0f0ae6955ff560211d09cbc,
+  result green, reds 0.
+$ python3 scripts/check.py (after evidence.md and this file were written) -> see evidence.md, Gates.

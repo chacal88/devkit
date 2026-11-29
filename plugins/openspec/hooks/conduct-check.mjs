@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { changeSchemaAt, changeFlow, changeDeclaresOrInstalled, findRoot, parseRoadmap, readValue, schemaFile, readTrainSetting } from './guard.mjs';
+import { changeSchemaAt, changeFlow, changeDeclaresOrInstalled, findRoot, parseRoadmap, readValue, schemaFile, readTrainSetting, listRoadmapsAt, afterIdOf } from './guard.mjs';
 import { readRepoSettings } from './merge-setup.mjs';
 import { FlowUsageError } from './flow-check.mjs';
 import {
@@ -36,11 +36,12 @@ function gitOk(root, args) {
 }
 const resolves = (root, ref) => gitOk(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
 
-// The ids ticked in the roadmap of `rev` (a commit or ref), or null when it has none.
+// The ids ticked in the roadmaps of `rev` (a commit or ref), the default and the named ones, or null when it has none.
 function tickedAt(root, rev) {
-  let text;
-  try { text = git(root, ['show', `${rev}:openspec/roadmap.md`]); } catch { return null; }
-  return new Set((parseRoadmap(text) ?? []).flatMap((r) => r.items).filter((i) => i.done).map((i) => i.id));
+  let found;
+  try { found = listRoadmapsAt(root, rev); } catch { return null; }
+  if (!found.roadmaps.length) return null;
+  return new Set(found.roadmaps.flatMap((r) => (r.rounds ?? []).flatMap((round) => round.items)).filter((i) => i.done).map((i) => i.id));
 }
 
 // ---------------------------------------------------------------- the actors (design D9)
@@ -239,7 +240,7 @@ function planFacts(ctx, item, entry) {
     ref: ctx.ref,
     audit: auditAt === null ? null : {
       verdict: readValue(auditFile, 'Verdict'),
-      baseTicked: Boolean(baseTicked) && item.after.every((d) => baseTicked.has(d)),
+      baseTicked: Boolean(baseTicked) && item.after.every((d) => baseTicked.has(afterIdOf(d))),
       fresh: newestPlan === null || auditAt >= newestPlan - FRESH_MS,
       file: auditFile,
     },
@@ -285,14 +286,14 @@ export function planningStep(f) {
 // Rows D-1 to D-5 (design D8): only while the work has not started and the change has `after:` ids.
 export function dependencyStep(f) {
   if (f.started || !f.after?.length) return null;
-  const waiting = f.after.filter((d) => !f.ticked.has(d));
+  const waiting = f.after.filter((d) => !f.ticked.has(afterIdOf(d)));
   if (waiting.length) return step('wait-dependencies', `waiting on ${waiting.join(', ')} (not ticked on ${f.ref ?? 'the default branch'})`, { ids: waiting });
   if (f.rebasing) {
     return step('blocked', `rebase of ${f.id} stopped: resolve or abort it in ${f.worktree}`, {
       blockedState: `blocked: rebase of ${f.id} stopped: resolve or abort it in ${f.worktree}`,
     });
   }
-  if (f.after.some((d) => !f.headTicked.has(d))) {
+  if (f.after.some((d) => !f.headTicked.has(afterIdOf(d)))) {
     return step('rebase', `${f.after.join(', ')} ticked on ${f.ref ?? 'the default branch'}; rebase ${f.id} onto it`, {
       command: ['git', '-C', f.worktree, 'rebase', '--autostash', f.ref ?? 'origin/main'],
     });
@@ -754,7 +755,7 @@ function compute(root, { env, ghFor, round, busy, change }) {
   const unticked = (r) => r.items.filter((i) => !i.done);
   const skipped = rounds.slice(0, startedAt - 1).map((r, i) => ({ n: i + 1, unticked: unticked(r).map((x) => x.id) })).filter((s) => s.unticked.length);
   const at = rounds.findIndex((r, i) => i >= startedAt - 1 && unticked(r).length > 0);
-  const ticked = new Set(rounds.flatMap((r) => r.items).filter((i) => i.done).map((i) => i.id));
+  const ticked = tickedAt(root, ref) ?? new Set();
   const current = at >= 0 ? rounds[at] : null;
   const result = { version: 2, base, mode: 'round', change: null, round: null, startedAt, skipped, roadmapDone: current === null, changes: [] };
   let ctx = null;

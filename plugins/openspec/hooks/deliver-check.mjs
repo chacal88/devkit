@@ -16,7 +16,7 @@ import { mergeSetup, readRepoSettings, requiredChecks, makeGh, ghError, ghVersio
 export { makeGh };
 // The `Commit:` line reader moved to guard.mjs, which the slice contract reads it from; still importable from here.
 export { parseCommitLine };
-import { archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, REQUIRED_REVIEWERS } from './guard.mjs';
+import { archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, REQUIRED_REVIEWERS, listRoadmaps, isRoadmapFile } from './guard.mjs';
 
 // ---------------------------------------------------------------- ship config
 
@@ -1771,7 +1771,7 @@ function archiveChanges(root, base) {
 
 // What an archive always changes without a proposal: the change folders (the move) and the
 // roadmap tick. Everything else under openspec/ (config.yaml, schemas/) needs a named proposal.
-const isArchiveRecord = (p) => p.startsWith('openspec/changes/') || p === 'openspec/roadmap.md';
+const isArchiveRecord = (p) => p.startsWith('openspec/changes/') || isRoadmapFile(p);
 const normalizePath = (p) => p.replace(/^(\.\/)+/, '');
 
 // ---------------------------------------------------------------- versions and manifests (moved from release-merge.mjs, release-at-merge D-3a)
@@ -1879,14 +1879,14 @@ function canonicalSpecs(paths) {
 
 const ARCHIVE_NAME = (id) => new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${id.replace(/[.]/g, '\\.')}$`);
 
-// The roadmap line of `id`: { listed, ticked, line }.
+// The roadmap line of `id`, in the first roadmap (the default, then the named ones) that lists it: { listed, ticked, line, file }.
 function roadmapFacts(root, id) {
-  const file = join(root, 'openspec', 'roadmap.md');
-  const none = { listed: false, ticked: false, line: null };
-  if (!existsSync(file)) return none;
-  for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*[-*]\s+\[([ xX])\]\s+([A-Za-z0-9][\w.-]*)/);
-    if (m && m[2] === id) return { listed: true, ticked: m[1] !== ' ', line };
+  const none = { listed: false, ticked: false, line: null, file: null };
+  for (const { file } of listRoadmaps(root).roadmaps) {
+    for (const line of readFileSync(join(root, file), 'utf8').split(/\r?\n/)) {
+      const m = line.match(/^\s*[-*]\s+\[([ xX])\]\s+([A-Za-z0-9][\w.-]*)/);
+      if (m && m[2] === id) return { listed: true, ticked: m[1] !== ' ', line, file };
+    }
   }
   return none;
 }
@@ -2759,7 +2759,7 @@ function archiveNext(state) {
   if (unanswered.length) return answersStop();
   if (a.local === 'active') return step('archive', 'archive the change on its own branch', { branch: a.branch, base: a.base, create: !a.branchExists });
   if (state.branch !== a.branch) return stopArchive('archive', `the change is archived in the working tree of ${state.branch || '(detached)'}, not on ${a.branch}`);
-  if (a.roadmap.listed && !a.roadmap.ticked) return step('tick-roadmap', 'openspec/roadmap.md lists the change unticked', { line: a.roadmap.line });
+  if (a.roadmap.listed && !a.roadmap.ticked) return step('tick-roadmap', `${a.roadmap.file} lists the change unticked`, { line: a.roadmap.line, file: a.roadmap.file });
   const toApply = a.retro.proposals.filter((p) => p.answer === 'approved' && !p.applied);
   if (toApply.length) return step('apply-proposals', `${toApply.length} approved proposal${toApply.length > 1 ? 's' : ''} not applied yet`, { proposals: brief(toApply) });
   const stopped = filesStop();
@@ -3805,7 +3805,7 @@ function trainCheck(root, n, env, facts, parts) {
       if (stale) problems.push(`the train record is not current at the pull request's head (${stale})`);
     }
     const known = record.boarded.filter((b) => gitOk(root, ['rev-parse', '--verify', '--quiet', `${b.head}^{commit}`]));
-    const allowed = (p) => RELEASE_FILE.test(p) || p === TRAIN_PIN_FILE || p === 'openspec/roadmap.md' || p === file;
+    const allowed = (p) => RELEASE_FILE.test(p) || p === TRAIN_PIN_FILE || isRoadmapFile(p) || p === file;
     // The numbering of a noted change's ADR and its citations, and the release file's version (release-at-merge D-5): an edit
     // releaseOnlyEdit accepts between Git's own merge (or the parent) and the commit.
     let releaseFile = null;
@@ -3820,7 +3820,7 @@ function trainCheck(root, n, env, facts, parts) {
         paths = git(root, ['diff', '--name-only', '-z', '--no-renames', before, c]).split('\0').filter(Boolean);
       } else paths = touchedPaths(root, c, parents);
       const outside = paths.filter((x) => !allowed(x) && !releaseOnlyEdit(root, before, c, x, ctx));
-      if (outside.length) problems.push(`${c.slice(0, 7)} (${git(root, ['log', '-1', '--format=%s', c]).trim()}) changes ${outside.join(', ')}: the train's own commits change only release files, the CI pin, openspec/roadmap.md and ${file}`);
+      if (outside.length) problems.push(`${c.slice(0, 7)} (${git(root, ['log', '-1', '--format=%s', c]).trim()}) changes ${outside.join(', ')}: the train's own commits change only release files, the CI pin, the roadmap files and ${file}`);
     }
     for (const b of record.boarded) {
       const own = [];
