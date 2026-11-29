@@ -402,7 +402,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   in-process git doubles, or repositories shared across files); and each AC-5 file or part above
   180.0 s with its seconds. Check: as in 2.8, and the proof file holds those five statements
   (AC-2, AC-5, AC-7).
-- [ ] 3.16 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-3,
+- [x] 3.16 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-3,
   AC-7, AC-8).
 
 ## Workflow follow-up
