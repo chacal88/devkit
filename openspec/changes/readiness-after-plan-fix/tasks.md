@@ -184,10 +184,10 @@ git, and T-5 pins the disk and git digests equal on the same bytes. Estimate: 3 
 
 ## 2. The real run
 
-- [ ] 2.1 Conductor: prove the failure path and the success path with the shipped `next` of this
+- [x] 2.1 Conductor: prove the failure path and the success path with the shipped `next` of this
   branch's worktree, in a scratch project under the session's scratchpad (outside the tree):
   `git init -q -b feat`; the worktree's `plugins/openspec/schemas` copied to `openspec/schemas`;
-  `openspec/config.yaml` `schema: devkit\nship:\n  devkit: plan\n`; a change `feat` (`.openspec.yaml`
+  `openspec/config.yaml` `schema: devkit\nship:\n  devkit: pr\n` (ship mode `pr`: under `plan` the loop ends at the implementation with the delivery by hand before it reads the approval, so step 5 could not show the approval asked again); a change `feat` (`.openspec.yaml`
   `schema: devkit\nx-devkit-flow: 2\n`) with passed `requirements.md`, `decisions.md`, `proposal.md`,
   `specs/s/spec.md`, `design.md`, `tasks.md` (1.1 ticked, 1.2 open), `readiness.md` (`- Status: APPROVED`)
   and `approval.md` recording the readiness hash and the plan digest (from `approvalState` and
