@@ -133,7 +133,7 @@ find_installed() {
       best_version="$version"
     fi
   done <<EOF
-$(find "$root" -type f -path '*/.claude-plugin/plugin.json' 2>/dev/null)
+$(find -L "$root" -type f -path '*/.claude-plugin/plugin.json' 2>/dev/null)
 EOF
 
   [ "$found" = "1" ] || return 1

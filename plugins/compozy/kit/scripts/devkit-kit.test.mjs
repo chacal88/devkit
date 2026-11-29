@@ -6,7 +6,7 @@
 // $DEVKIT_HOOKS (AC-8 portable-hooks).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, chmodSync, cpSync } from 'node:fs';
+import { mkdirSync, writeFileSync, chmodSync, cpSync, symlinkSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -312,4 +312,16 @@ test('compozy-resolver subcommands: the unknown-subcommand message lists all sev
   const r = run(['frobnicate-check']);
   assert.equal(r.status, 3);
   for (const sub of SEVEN) assert.ok(r.stderr.includes(sub), `the message names ${sub}: ${r.stderr}`);
+});
+
+test('compozy-resolver change-loop: an installed devkit-openspec is found when the plugins folder is a symlink', () => {
+  // The real plugins tree lives elsewhere; <configDir>/plugins is only a link to it (as
+  // ~/.claude-ultra/plugins is to ~/.claude/plugins), so `find` must follow the root link.
+  const realConfig = tmp('devkit-kit-real-config-');
+  installPack(realConfig, { pack: 'devkit-openspec', dirName: 'o', version: '1.0.0', marker: 'linked', exitCode: 6, script: ['hooks', 'change-loop.mjs'] });
+  const configDir = tmp('devkit-kit-link-config-');
+  symlinkSync(join(realConfig, 'plugins'), join(configDir, 'plugins'));
+  const r = run(['change-loop', '--change', 'x'], { claudeConfigDir: configDir });
+  assert.match(r.stdout, /MARKER:linked/);
+  assert.equal(r.status, 6);
 });

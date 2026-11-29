@@ -29,7 +29,7 @@
     "agents/tdd-implementer/AGENT.md": "sha256:8350bec1d94db6ebe4057dbd803e183f8b78894a40e4e66da5134fe617a929e9",
     "agents/test-coverage-reviewer/AGENT.md": "sha256:6b4d41ee9fee9c1491fbf2cfb111801742d8cbec85e0a11d85c070ca1f67a76c",
     "agents/test-runner/AGENT.md": "sha256:a43d7811e35727352a098afa496b0271b4b3e046f8982732b5e3b38ae47b539d",
-    "bin/devkit-kit": "sha256:835adb206eaacdde6a599acac3b0e123194f0c0e60dd92385ce7d49be18c5b5c",
+    "bin/devkit-kit": "sha256:0852b89424b942d7d3c99b1b6d50fb3851e92a7cc1f71a0a2774c95dac0bc54b",
     "config.toml": "sha256:de248695964f249ac1dd65562a8938380f58417e9c9c02c1679f0845d65a0ae7",
     "loops/devkit-change/loop.yaml": "sha256:324881eeae2d6083049c00c7922a53e8a4f3ad6dde6408e1cc27c31e0a97fdb2",
     "loops/devkit-review/loop.yaml": "sha256:d0f569e4fa32133133e638be440dd6163b8cdb30eefda0d517d67b9edb2ee6ed",
