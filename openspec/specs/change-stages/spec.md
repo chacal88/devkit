@@ -833,3 +833,23 @@ as before.
 #### Scenario: A merge-defect fix under an approval with no digest
 - **WHEN** the same fix is made and `approval.md` records no plan digest
 - **THEN** neither the plan readiness nor the approval is reported stale, and the check of the plan after the merge runs again
+
+#### Scenario: A readiness that failed after the start, then a committed plan revision
+- **WHEN** a task is ticked, the plan readiness ran again and its `readiness.md` records `result=failed`, committed, and a later commit changes the plan's digest (the planner's fix)
+- **THEN** the failed readiness counts as fixed and the readiness review is the next stage again, not the planner, whether `approval.md` is missing, records no plan digest, or approves an earlier readiness
+
+#### Scenario: The fixed readiness passes
+- **WHEN** after that revision the readiness review writes `readiness.md` again with `result=passed`, in a script with an approval stage
+- **THEN** the next action waits for the owner's approval again, carrying the new readiness hash and the new plan digest
+
+#### Scenario: A failed readiness with no committed revision since
+- **WHEN** a task is ticked, the plan readiness records `result=failed`, and nothing committed since the commit that last changed `readiness.md` changes the plan's digest (no edit, a tick alone, or a plan edit not yet committed)
+- **THEN** the readiness stays failed and the planner is handed the fix again, as before
+
+#### Scenario: A failed readiness not yet committed
+- **WHEN** a task is ticked and `readiness.md` records `result=failed` on disk while its committed copy differs
+- **THEN** no plan revision counts against that failure, and the planner is handed the fix
+
+#### Scenario: Any script with a readiness stage
+- **WHEN** the change follows a script that declares a plan readiness stage and no approval stage, a task is ticked, the readiness failed and a later commit changes the plan's digest
+- **THEN** the readiness review is the next stage again
