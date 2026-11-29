@@ -518,7 +518,7 @@ delivery numbers nothing for it. No new file names
   no place, queue, flight or declaration: fails first in `reason` only (`null` against `ready`, this
   repository's `coordination-panels` case); (2) session mode, `a` queued for a place
   (`queued: { a: { why: 'place' } }`): fails first in `reason`, `stateIcon` and `title`; (3) plain mode
-  (`changeSessions: false`), a declared blocked end (`declared: { a: { state: 'blocked', why: 'no-progress' } }`):
+  (`changeSessions: false`), a declared blocked end (`declared: { a: { state: 'blocked', why: 'no-progress', params: { stage: 'implementation' } } }`, the record with its `params` as the real writer stores it):
   fails first in `state`, `reason`, `stateIcon` and `title`; (4) plain mode, an in-flight wait on GitHub
   (`inflight: { a: { kind: 'wait', what: 'merge' } }`): fails first in `state`, `reason`, `stateIcon` and
   `title`; and two guards that pass before and after: `a` recorded in its own roadmap's run file, and in none. Then extract `stateFactsOf` in
