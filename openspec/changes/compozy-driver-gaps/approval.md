@@ -1,9 +1,9 @@
-<!-- devkit-stage approval result=passed attempt=3 commit=d0ca408da864b3ec5f8fa0b5d49c7ce142a1147f -->
+<!-- devkit-stage approval result=passed attempt=4 commit=82efbaa91944c955c46a9f84e7dd7caf9c3bd2cd -->
 # Plan approval: compozy-driver-gaps
 
 - Status: APPROVED
-- Readiness: sha256:7b72dc6e8974
-- Plan: sha256:6420f5d4f051
+- Readiness: sha256:d49df64cd136
+- Plan: sha256:b0dd956ce257
 - Release note: sha256:9d266d3a5dda
 - Date: 2026-11-29
-- Owner's words: "`Você tem que responder. Eu não vou responder.`"
+- Owner's words: "`Você tem que responder. Eu não vou responder.`" (revised AC-5 recipe, relayed by the coordinator)
