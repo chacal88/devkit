@@ -12,6 +12,9 @@ import {
   IDENT, BASE_ROADMAP, header, gitq, put, commitAll, FIVE, headOf2, body, lp, nextP, act, scriptedGh, GREEN, prOf, loopProject, openIn, rec,
   roadmapRecord, settle, verdictFor, readySlice, archivedSlice, archivedDirOf, abs, openPr,
 } from './project-loop-fixtures.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
 
