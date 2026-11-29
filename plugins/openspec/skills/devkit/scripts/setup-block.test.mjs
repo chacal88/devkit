@@ -6,11 +6,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, statSync, realpathSync, utimesSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { readDevkitSettings } from '../../../hooks/change-loop.mjs';
 import { deliveryConfig } from '../../../hooks/deliver-check.mjs';
 import { tmpFolder } from '../../../hooks/test-tmp.mjs';
+import { fakeGitFile, spawnNodeSync } from '../../../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(here, 'setup-block.mjs');
@@ -37,7 +39,7 @@ function project(config, files = {}) {
 const configFile = (root) => join(root, 'openspec', 'config.yaml');
 const configOf = (root) => readFileSync(configFile(root), 'utf8');
 function run(args, input = '') {
-  const r = spawnSync('node', [SCRIPT, ...args], { input, encoding: 'utf8', env: ENV });
+  const r = spawnNodeSync('node', [SCRIPT, ...args], { input, encoding: 'utf8', env: ENV });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
 function plan(root) {

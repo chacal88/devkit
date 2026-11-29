@@ -4,7 +4,7 @@
 import { readFileSync, existsSync, realpathSync } from 'node:fs';
 import { join, dirname, resolve, isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { execGit } from './git-seam.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const SCRIPT_FILE = join(here, 'review-round.workflow.js');
@@ -192,7 +192,7 @@ function checkFileCommand({ file, outcome }) {
 // installs alone, so this is a copy; deliver-check.test.mjs holds the two to the same trees): a tracked path outside
 // openspec/ (both paths of a rename or copy), an untracked path outside openspec/ and .claude/.
 function dirtyPaths(root) {
-  const entries = execFileSync('git', ['-C', root, 'status', '--porcelain', '-z', '-uall'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).split('\0').filter(Boolean);
+  const entries = execGit(['-C', root, 'status', '--porcelain', '-z', '-uall'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).split('\0').filter(Boolean);
   const dirty = [];
   for (let i = 0; i < entries.length; i++) {
     const xy = entries[i].slice(0, 2);
@@ -213,7 +213,7 @@ export function treeState(root) {
   const at = resolve(root);
   let head;
   try {
-    head = execFileSync('git', ['-C', at, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+    head = execGit(['-C', at, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   } catch {
     throw invalid(`${at} is not a git worktree with a commit`);
   }

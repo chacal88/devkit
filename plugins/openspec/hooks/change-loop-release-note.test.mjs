@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync, existsSync, rmSync, utimesSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawnSync } from 'node:child_process';
+import { spawnGit } from './guard.mjs';
 import {
   put, commitAll, git, sandbox, roundRepo, cleanEnvLoop as cleanEnv, FLOWS, nextOf, endOf, run, head, stopInput, MERGE_CONFIG, MERGE_FILES,
   presetMerge,
@@ -18,6 +18,9 @@ import {
   HERE, TDD, PLANNER, read, next, parsed, check, deliveredChange, runTranscript, PLAN_UP_TO_TASKS, readRepo, IDENT, prJson, gitShim, staleBase,
   implementingChange, PR_CONFIG, RELEASE, SKILL_FILE, READINESS, NOTE_OK, notedPlan, noteHash,
 } from './change-loop-fixtures.mjs';
+import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // The same git identity the whole file had when it was one file (see IDENT in change-loop-fixtures.mjs).
 for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
@@ -180,7 +183,8 @@ test('fresh-base-check 2: a fetch that fails decides from the local copy, record
   assert.match(pt.reply, /Não foi possível/);
 });
 
-test('fresh-base-check 3: a fetch that outlives its timeout fails with a plain line and writes nothing', () => {
+test('fresh-base-check 3: a fetch that outlives its timeout fails with a plain line and writes nothing', (ctx) => {
+  realGit(ctx);
   const { t } = deliveredChange();
   const before = git(t.main, 'rev-parse', 'origin/main');
   const shim = gitShim();
@@ -191,7 +195,8 @@ test('fresh-base-check 3: a fetch that outlives its timeout fails with a plain l
   assert.equal(git(t.main, 'rev-parse', 'origin/main'), before);
 });
 
-test('fresh-base-check 4: a ref that is locked fails the fetch, and the action is the local copy\'s', () => {
+test('fresh-base-check 4: a ref that is locked fails the fetch, and the action is the local copy\'s', (t) => {
+  realGit(t);
   const d = staleMergeFixture();
   const lock = join(git(d.t.main, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'refs', 'remotes', 'origin', 'main.lock');
   const local = localAction(d);
@@ -205,7 +210,8 @@ test('fresh-base-check 4: a ref that is locked fails the fetch, and the action i
   } finally { rmSync(lock, { force: true }); }
 });
 
-test('fresh-base-check 5: the fetch writes the one ref and nothing else', () => {
+test('fresh-base-check 5: the fetch writes the one ref and nothing else', (ctx) => {
+  realGit(ctx);
   const { t, wt, env } = deliveredChange();
   t.commitOrigin({ 'other.txt': 'o\n' }, 'origin moves');
   const { remote } = staleBase(t);
@@ -235,7 +241,8 @@ test('fresh-base-check 5: the fetch writes the one ref and nothing else', () => 
   assert.equal(existsSync(fetchHeadOf(wt)), true, 'self-check: a plain fetch does write FETCH_HEAD');
 });
 
-test('fresh-base-check 6: a wait fetches the base at every poll', async () => {
+test('fresh-base-check 6: a wait fetches the base at every poll', async (ctx) => {
+  realGit(ctx);
   const { t, gh, env } = deliveredChange();
   const shim = gitShim();
   const sleeps = [];
@@ -249,7 +256,8 @@ test('fresh-base-check 6: a wait fetches the base at every poll', async () => {
   assert.equal(shim.fetches().length, 3, 'three polls, three fetches');
 });
 
-test('fresh-base-check 7: state, the stop lock and a call with no record never fetch', () => {
+test('fresh-base-check 7: state, the stop lock and a call with no record never fetch', (t) => {
+  realGit(t);
   const d = staleMergeFixture();
   const shim = gitShim();
   const env = shim.env(d.env);
@@ -272,7 +280,8 @@ test('fresh-base-check 7: state, the stop lock and a call with no record never f
   assert.equal(git(d.t.main, 'rev-parse', 'origin/main'), d.stale);
 });
 
-test('fresh-base-check 8: a record of fetched bases lets one call fetch a base once, and each next call fetches again', () => {
+test('fresh-base-check 8: a record of fetched bases lets one call fetch a base once, and each next call fetches again', (ctx) => {
+  realGit(ctx);
   const { t, env: base } = deliveredChange();
   const shim = gitShim();
   const env = shim.env(base);
@@ -286,18 +295,19 @@ test('fresh-base-check 8: a record of fetched bases lets one call fetch a base o
   assert.equal(shim.fetches().length, 2, 'each next call has its own record');
 });
 
-test('fresh-base-check 9: the two checkers never fetch, and their headers say so', () => {
+test('fresh-base-check 9: the two checkers never fetch, and their headers say so', (t) => {
+  realGit(t);
   const d = staleMergeFixture();
   const shim = gitShim();
   const env = shim.env(d.env);
-  spawnSync(process.execPath, [join(HERE, 'conduct-check.mjs'), '--json', '--change', 'feat'], { cwd: d.t.main, env, encoding: 'utf8' });
-  spawnSync(process.execPath, [join(HERE, 'deliver-check.mjs'), 'feat', '--json'], { cwd: d.wt, env, encoding: 'utf8' });
+  spawnNodeSync(process.execPath, [join(HERE, 'conduct-check.mjs'), '--json', '--change', 'feat'], { cwd: d.t.main, env, encoding: 'utf8' });
+  spawnNodeSync(process.execPath, [join(HERE, 'deliver-check.mjs'), 'feat', '--json'], { cwd: d.wt, env, encoding: 'utf8' });
   assert.deepEqual(shim.fetches(), []);
   assert.equal(git(d.t.main, 'rev-parse', 'origin/main'), d.stale);
   for (const file of ['conduct-check.mjs', 'deliver-check.mjs']) {
     assert.match(read(file).split('\n').slice(0, 6).join('\n'), /never fetches|or fetches/, `${file} says it does not fetch`);
   }
-  spawnSync('git', ['-C', d.t.main, 'fetch', '-q', 'origin'], { env });
+  spawnGit(['-C', d.t.main, 'fetch', '-q', 'origin'], { env });
   assert.equal(shim.fetches().length, 1, 'self-check: a fetch through the shim is logged');
 });
 
@@ -362,7 +372,8 @@ test('fresh-base-check 20: a failed fetch appends its line to a reply the local 
   assert.deepEqual([action.kind, action.end.why, r.code], [local.kind, local.end.why, exitCodeOf(local)]);
 });
 
-test('fresh-base-check 16: a repository with no remote fetches nothing and decides as it did', () => {
+test('fresh-base-check 16: a repository with no remote fetches nothing and decides as it did', (t) => {
+  realGit(t);
   const d = deliveredChange();
   git(d.t.main, 'remote', 'remove', 'origin');
   const shim = gitShim();
@@ -379,7 +390,8 @@ test('fresh-base-check 16: a repository with no remote fetches nothing and decid
   assert.deepEqual(shim.fetches(), []);
 });
 
-test('fresh-base-check 17: a change before its delivery fetches nothing', () => {
+test('fresh-base-check 17: a change before its delivery fetches nothing', (ctx) => {
+  realGit(ctx);
   const t = roundRepo({ roadmap: '# Roadmap\n\n## Round 1: x\n- [ ] plan\n- [ ] impl\n', config: PR_CONFIG, files: RELEASE });
   const plan = t.addWt('plan');
   const c0 = git(plan, 'rev-parse', 'HEAD');

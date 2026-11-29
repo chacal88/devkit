@@ -18,6 +18,7 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { spawnGit } from './guard.mjs';
 import { collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, RELEASE_FILE, TRAIN_BRANCH } from './deliver-check.mjs';
 import { mergeSetup, ghError, withoutSetupPointer } from './merge-setup.mjs';
 import { readDevkitSettings, projectGate, render, normalizeLang, cleanOf, mainRoot, defaultBase, exitCodeOf } from './change-loop.mjs';
@@ -47,7 +48,11 @@ function run(cwd, command, args, env) {
   if (r.error) throw new TrainError(`${command} ${args.join(' ')} could not run: ${r.error.message}`);
   return r;
 }
-const gitRun = (cwd, env, ...args) => run(cwd, 'git', args, env);
+function gitRun(cwd, env, ...args) {
+  const r = spawnGit(args, { cwd, env, encoding: 'utf8', maxBuffer: MAX_BUFFER });
+  if (r.error) throw new TrainError(`git ${args.join(' ')} could not run: ${r.error.message}`);
+  return r;
+}
 function gitOut(cwd, env, ...args) {
   const r = gitRun(cwd, env, ...args);
   if (r.status !== 0) throw new TrainError(`git ${args.join(' ')} failed: ${(r.stderr || r.stdout).trim().split('\n')[0] || `exit ${r.status}`}`);

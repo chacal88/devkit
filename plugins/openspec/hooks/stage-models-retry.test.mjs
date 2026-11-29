@@ -14,6 +14,9 @@ import * as loop from './change-loop.mjs';
 import {
   tableText, featWith, nextIn, PLAN_OF, at, typedAt, resultAt, FAILED, DONE, subagentFile, sessionWorld, designWorld, nextAfter, markers, countReads,
 } from './stage-models-fixtures.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- the retry a model up (D-5)
 

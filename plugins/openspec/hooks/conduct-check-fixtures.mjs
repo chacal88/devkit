@@ -4,7 +4,9 @@ import { mkdirSync, readFileSync, existsSync, utimesSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { spawnNodeSync } from '../../../scripts/git-fake.mjs';
 import { createHash } from 'node:crypto';
+import { spawnGit } from './guard.mjs';
 import {
   put, commitAll, git, GIT_ENV, PR_FILES_KEY, TASKS_ON_KEY, filesFixture, tasksFixture, tasksText, CONFIG, cleanEnv, roundRepo, MERGE_FILES,
   presetMerge,
@@ -187,7 +189,13 @@ export const CONTEXT0 = '  ADRs: docs/adr/ (0001 start)\n';
 export const HOOKS = dirname(fileURLToPath(import.meta.url));
 export const STEP_ENV = { ...cleanEnv, ...Object.fromEntries(Object.entries(GIT_ENV).filter(([k]) => k.startsWith('GIT_'))) };
 // The step's command (`node <hooks>/release-merge.mjs --assign --base main --json`, or the one `next` hands) run in `wt`.
-export const runStep = (wt, command = ['node', join(HOOKS, 'release-merge.mjs'), '--assign', '--base', 'main', '--json']) => spawnSync(command[0] === 'node' ? process.execPath : command[0], command.slice(1), { cwd: wt, encoding: 'utf8', env: STEP_ENV });
+// A `node` command goes through the wrapper that carries the fake, a `git` command through the seam, any other as it did.
+export const runStep = (wt, command = ['node', join(HOOKS, 'release-merge.mjs'), '--assign', '--base', 'main', '--json']) => {
+  const options = { cwd: wt, encoding: 'utf8', env: STEP_ENV };
+  if (command[0] === 'node') return spawnNodeSync(process.execPath, command.slice(1), options);
+  if (command[0] === 'git') return spawnGit(command.slice(1), options);
+  return spawnSync(command[0], command.slice(1), options);
+};
 export function notedConflict({ also = [], record = false } = {}) {
   const t = roundRepo({
     roadmap: roadmapOf(['Round 1: x', '- [ ] b']), config: NOTED_ROUND,

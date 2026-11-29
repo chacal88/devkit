@@ -8,7 +8,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder, tmpRoot } from './test-tmp.mjs';
 import { put, commitAll } from './test-fixtures.mjs';
@@ -21,6 +20,9 @@ import {
   GIT_ENV, git, SUITE, block, trunkAuto, configRepo, startRun, optedIn, pluginJson, marketplace, entry, CL, H, CHECK, PENDING, PARTS, recordText,
   project, addChange, headOf, launchTrain, boardedOf, RELEASE_BASE, bumpFiles,
 } from './delivery-train-fixtures.mjs';
+import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const trainOf = (text) => guard.trainSetting(guard.parseDevkitBlock(text));
 
@@ -220,13 +222,14 @@ const ownTmp = tmpFolder('devkit-train-run-tmp-');
 const runEnv = () => ({ ...GIT_ENV, TMPDIR: ownTmp });
 
 const run = (root, ...args) => {
-  const r = spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8', env: runEnv() });
+  const r = spawnNodeSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8', env: runEnv() });
   let out = null;
   try { out = JSON.parse(r.stdout); } catch { /* human output */ }
   return { code: r.status, out, stdout: r.stdout, stderr: r.stderr };
 };
 
-test('delivery-train join: a spawned release-merge makes its temporary folders in a folder of its own, never the shared one', () => {
+test('delivery-train join: a spawned release-merge makes its temporary folders in a folder of its own, never the shared one', (t) => {
+  realGit(t);
   const own = runEnv().TMPDIR;
   assert.equal(typeof own, 'string');
   assert.notEqual(own, tmpRoot(), 'devkit-pin-* folders would appear in the folder other test files compare');
@@ -240,7 +243,8 @@ const metaOf = (root) => JSON.parse(read(root, '.claude-plugin/marketplace.json'
 const MINOR = { packs: { a: '0.7.0' }, metadata: '0.7.0', packsAll: { a: '0.7.0', b: '0.5.0' } };
 const PATCH = { packs: { a: '0.6.1' }, metadata: '0.6.1', packsAll: { a: '0.6.1', b: '0.5.0' } };
 
-test('delivery-train join: a change with no release file merges into the train as one commit with the train message', () => {
+test('delivery-train join: a change with no release file merges into the train as one commit with the train message', (t) => {
+  realGit(t);
   const { root, rev, tip } = joinRepo({ extraTrain: { 'src/a.txt': 'a\n' }, extraChange: { 'src/b.txt': 'b\n' } });
   const r = run(root, '--merge', rev, '--json');
   assert.equal(r.code, 0, r.stderr + r.stdout);
@@ -258,7 +262,8 @@ test('delivery-train join: a change with no release file merges into the train a
   assert.equal(git(root, 'status', '--porcelain'), '');
 });
 
-test('delivery-train join: two identical minor bumps become 0.8.0 above 0.7.0, with the CHANGELOG in order', () => {
+test('delivery-train join: two identical minor bumps become 0.8.0 above 0.7.0, with the CHANGELOG in order', (t) => {
+  realGit(t);
   const { root, rev } = joinRepo({
     train: { ...MINOR, title: 'theirs', body: '- theirs' },
     change: { ...MINOR, title: 'mine', body: '- mine' },
@@ -277,7 +282,8 @@ test('delivery-train join: two identical minor bumps become 0.8.0 above 0.7.0, w
   assert.equal(git(root, 'status', '--porcelain'), '');
 });
 
-test('delivery-train join: a patch of the change above a minor of the train is renumbered above it', () => {
+test('delivery-train join: a patch of the change above a minor of the train is renumbered above it', (t) => {
+  realGit(t);
   const { root, rev } = joinRepo({
     train: { ...MINOR, title: 'theirs', body: '- theirs' },
     change: { ...PATCH, title: 'mine', body: '- mine' },
@@ -300,7 +306,8 @@ const json = (obj) => `${JSON.stringify(obj, null, 2)}\n`;
 // A stub of scripts/gen-catalog.py: one `<name>: <description>` line per pack manifest, as the real one reads the descriptions.
 const GEN_STUB = "import glob, json\nfrom pathlib import Path\nlines = []\nfor f in sorted(glob.glob('plugins/*/.claude-plugin/plugin.json')):\n    d = json.load(open(f))\n    lines.append(d['name'] + ': ' + d['description'])\nPath('docs').mkdir(exist_ok=True)\nPath('docs/catalog.md').write_text('\\n'.join(lines) + '\\n')\n";
 
-test('release-merge-manifest-fields AC-1 AC-6 the join keeps the head\'s description in both manifests and regenerates the catalog from it', () => {
+test('release-merge-manifest-fields AC-1 AC-6 the join keeps the head\'s description in both manifests and regenerates the catalog from it', (t) => {
+  realGit(t);
   const { root, rev } = joinRepo({
     initial: { 'scripts/gen-catalog.py': GEN_STUB },
     train: { ...MINOR, title: 'theirs', body: '- theirs' },
@@ -320,7 +327,8 @@ test('release-merge-manifest-fields AC-1 AC-6 the join keeps the head\'s descrip
   assert.equal(git(root, 'status', '--porcelain'), '');
 });
 
-test('release-merge-manifest-fields AC-2 the join keeps the train\'s description with the renumbered version', () => {
+test('release-merge-manifest-fields AC-2 the join keeps the train\'s description with the renumbered version', (t) => {
+  realGit(t);
   const { root, rev } = joinRepo({
     train: { ...MINOR, title: 'theirs', body: '- theirs' },
     change: { ...PATCH, title: 'mine', body: '- mine' },
@@ -334,7 +342,8 @@ test('release-merge-manifest-fields AC-2 the join keeps the train\'s description
   assert.equal(JSON.parse(read(root, MARKET_JSON)).plugins.find((p) => p.name === 'a').description, 'the train\'s pack a');
 });
 
-test('release-merge-manifest-fields AC-3 the join refuses a description both sides edited to the same value and leaves the train as it was', () => {
+test('release-merge-manifest-fields AC-3 the join refuses a description both sides edited to the same value and leaves the train as it was', (t) => {
+  realGit(t);
   const { root, rev, tip } = joinRepo({
     train: { ...MINOR, title: 'theirs', body: '- theirs' },
     change: { ...PATCH, title: 'mine', body: '- mine' },
@@ -352,7 +361,8 @@ test('release-merge-manifest-fields AC-3 the join refuses a description both sid
   assert.equal(git(root, 'status', '--porcelain'), '');
 });
 
-test('release-merge-manifest-fields AC-4 the join keeps the head\'s description and the train\'s homepage in one plugin.json', () => {
+test('release-merge-manifest-fields AC-4 the join keeps the head\'s description and the train\'s homepage in one plugin.json', (t) => {
+  realGit(t);
   const { root, rev } = joinRepo({
     train: { ...MINOR, title: 'theirs', body: '- theirs' },
     change: { ...PATCH, title: 'mine', body: '- mine' },
@@ -365,7 +375,8 @@ test('release-merge-manifest-fields AC-4 the join keeps the head\'s description 
   assert.deepEqual(plugin, { name: 'a', version: '0.7.1', description: 'the head\'s pack a', homepage: 'https://train.example' });
 });
 
-test('release-merge-manifest-fields whole entry: the join refuses a pack the head added and keeps a pack the train added', () => {
+test('release-merge-manifest-fields whole entry: the join refuses a pack the head added and keeps a pack the train added', (t) => {
+  realGit(t);
   const C = { name: 'c', description: 'pack c', version: '0.1.0' };
   const refused = joinRepo({
     train: { ...MINOR, title: 'theirs', body: '- theirs' },
@@ -393,7 +404,8 @@ test('release-merge-manifest-fields whole entry: the join refuses a pack the hea
   assert.equal(JSON.parse(read(kept.root, A_JSON)).description, 'the head\'s pack a');
 });
 
-test('delivery-train join: a product conflict exits 2 with the path and leaves the train as it was', () => {
+test('delivery-train join: a product conflict exits 2 with the path and leaves the train as it was', (t) => {
+  realGit(t);
   const { root, rev, tip } = joinRepo({
     train: { ...MINOR, title: 'theirs' }, change: { ...PATCH, title: 'mine' },
     extraTrain: { 'README.md': 'train\n' }, extraChange: { 'README.md': 'change\n' },
@@ -418,7 +430,8 @@ const pinDoc = (version, { top = null, bottom = null } = {}) => [
   '## Notes', 'note 1', 'note 2', 'note 3', 'note 4', ...(bottom === null ? [] : ['', bottom]), '',
 ].join('\n');
 
-test('delivery-train join: the CI pin of both sides is merged and set to the renumbered devkit-openspec version', () => {
+test('delivery-train join: the CI pin of both sides is merged and set to the renumbered devkit-openspec version', (t) => {
+  realGit(t);
   const pack = (version) => ({ [release.PIN_PACK]: pluginJson(release.PIN_PACK_NAME, version) });
   const market = (meta, version) => marketplace(meta, { a: '0.6.0', b: '0.5.0', [release.PIN_PACK_NAME]: version });
   const initial = { ...pack('0.10.0'), [release.PIN_FILE]: pinDoc('0.10.0'), '.claude-plugin/marketplace.json': market('0.6.0', '0.10.0') };
@@ -438,7 +451,8 @@ test('delivery-train join: the CI pin of both sides is merged and set to the ren
   assert.equal(git(root, 'status', '--porcelain'), '');
 });
 
-test('delivery-train join: a revision already in the train is nothing to do', () => {
+test('delivery-train join: a revision already in the train is nothing to do', (t) => {
+  realGit(t);
   const { root, rev, tip } = joinRepo({ extraTrain: { 'src/a.txt': 'a\n' } });
   assert.equal(run(root, '--merge', rev, '--json').code, 0);
   const head = git(root, 'rev-parse', 'HEAD');
@@ -452,7 +466,8 @@ test('delivery-train join: a revision already in the train is nothing to do', ()
   assert.equal(git(root, 'rev-parse', 'HEAD'), head);
 });
 
-test('delivery-train join: a missing revision, both modes together and a lone --roadmap-ticks are setup errors', () => {
+test('delivery-train join: a missing revision, both modes together and a lone --roadmap-ticks are setup errors', (t) => {
+  realGit(t);
   const { root, rev } = joinRepo();
   const missing = run(root, '--merge', 'no-such-rev');
   assert.equal(missing.code, 3);
@@ -494,7 +509,8 @@ function notedJoinRepo(changes, { initial = {}, config = releaseConfig('plugins/
 const joinMessage = (rev) => `chore(train): join ${rev.slice(0, 7)} and renumber its release above the train`;
 const headsKept = (root, heads) => { for (const [id, h] of Object.entries(heads)) assert.equal(git(root, 'rev-parse', id), h, `${id}'s branch is unchanged`); };
 
-test('release-note AC-3 join: two noted heads bumping the same pack join with no conflict, the first boarded takes the next version and the second the one after', () => {
+test('release-note AC-3 join: two noted heads bumping the same pack join with no conflict, the first boarded takes the next version and the second the one after', (t) => {
+  realGit(t);
   const op = release.PIN_PACK_NAME;
   const initial = {
     [release.PIN_PACK]: pluginJson(op, '0.29.0'),
@@ -526,7 +542,8 @@ test('release-note AC-3 join: two noted heads bumping the same pack join with no
 
 // round-29-link-and-criteria-fixes AC-1 (train-renumber-links): the invariant of this test is "a join writes no file of a change folder but
 // the joined change's own citations"; the layer that owns it is the join (release-merge.mjs --merge); its suite is this file.
-test('release-note AC-3 join: two unnumbered ADRs take the next numbers on the train in boarding order, their citations follow and each change\'s own design.md is the only file of its folder that changes', () => {
+test('release-note AC-3 join: two unnumbered ADRs take the next numbers on the train in boarding order, their citations follow and each change\'s own design.md is the only file of its folder that changes', (t) => {
+  realGit(t);
   const { root, heads } = notedJoinRepo({
     alpha: { 'openspec/changes/alpha/release.md': 'packs: []\n', ...unnumberedAdr('alpha') },
     beta: { 'openspec/changes/beta/release.md': 'packs: []\n', ...unnumberedAdr('beta') },
@@ -555,7 +572,8 @@ test('release-note AC-3 join: two unnumbered ADRs take the next numbers on the t
 // round-29-link-and-criteria-fixes AC-1: the invariant is "the link a boarded change's design writes to its own record resolves on the
 // train's head, and the join changes no other change's folder"; the layer that owns it is the join (release-merge.mjs --merge); its suite is
 // this file.
-test('release-note AC-3 join: a join rewrites the boarded change\'s own link to its record so it resolves, and changes no other change\'s folder', () => {
+test('release-note AC-3 join: a join rewrites the boarded change\'s own link to its record so it resolves, and changes no other change\'s folder', (t) => {
+  realGit(t);
   const { root, heads } = notedJoinRepo({
     alpha: { 'openspec/changes/alpha/release.md': 'packs: []\n', ...unnumberedAdr('alpha'), 'openspec/changes/alpha/design.md': 'See [the record](../../../docs/adr/alpha.md) and ADR [alpha].\n' },
   }, { initial: { 'docs/adr/0026-base.md': '# ADR 0026: base\n', 'openspec/changes/gamma/design.md': 'Builds on ADR [alpha] (docs/adr/alpha.md).\n' } });
@@ -570,7 +588,8 @@ test('release-note AC-3 join: a join rewrites the boarded change\'s own link to 
 
 // Guard of today (passes on the base): openspec/config.yaml is outside openspec/changes/, so the join already rewrites its citation.
 // Invariant: a citation in a file that holds citations follows the number; layer: the join; suite: this file.
-test('release-note AC-3 join: a citation in openspec/config.yaml follows the number at the join (guard of today)', () => {
+test('release-note AC-3 join: a citation in openspec/config.yaml follows the number at the join (guard of today)', (t) => {
+  realGit(t);
   const { root, heads } = notedJoinRepo({
     alpha: { 'openspec/changes/alpha/release.md': 'packs: []\n', ...unnumberedAdr('alpha') },
   }, { config: `${releaseConfig('plugins/a/.claude-plugin/plugin.json')}# the rule is ADR [alpha]\n`, initial: { 'docs/adr/0026-base.md': '# ADR 0026: base\n' } });
@@ -579,7 +598,8 @@ test('release-note AC-3 join: a citation in openspec/config.yaml follows the num
   assert.match(read(root, 'openspec/config.yaml'), /# the rule is ADR 0027\n$/);
 });
 
-test('release-note AC-10 join: a noted head and an old-rule head on one train, in both orders, are numbered from the note and by the kind of the old one\'s bump', () => {
+test('release-note AC-10 join: a noted head and an old-rule head on one train, in both orders, are numbered from the note and by the kind of the old one\'s bump', (t) => {
+  realGit(t);
   const changes = { alpha: { 'openspec/changes/alpha/release.md': noteOf('alpha') }, beta: bumpFiles('0.6.1', 'beta') };
   const noted = notedJoinRepo(changes);
   for (const id of ['alpha', 'beta']) assert.equal(run(noted.root, '--merge', noted.heads[id], '--json').code, 0, id);
@@ -601,7 +621,8 @@ test('release-note AC-10 join: a noted head and an old-rule head on one train, i
 
 // Review round 1 (test-coverage nit F8): with no devkit.release_tag no note rule applies (AC-9), so a head that carries release.md and bumps
 // by hand is renumbered by the kind of its own bump, its note is not read and its unnumbered ADR is left as it is.
-test('release-note AC-9 join: with no devkit.release_tag a head carrying release.md joins by the old rule', () => {
+test('release-note AC-9 join: with no devkit.release_tag a head carrying release.md joins by the old rule', (t) => {
+  realGit(t);
   const { root, heads } = notedJoinRepo({
     alpha: bumpFiles('0.7.0', 'alpha'),
     beta: { ...bumpFiles('0.6.1', 'beta'), 'openspec/changes/beta/release.md': noteOf('beta', 'a', 'major'), ...unnumberedAdr('beta') },
@@ -623,7 +644,8 @@ test('release-note AC-9 join: with no devkit.release_tag a head carrying release
   headsKept(root, heads);
 });
 
-test('release-note AC-7 join: a citation of an ADR neither the base nor an earlier join numbered exits 2 naming the slug and leaves the train as it was', () => {
+test('release-note AC-7 join: a citation of an ADR neither the base nor an earlier join numbered exits 2 naming the slug and leaves the train as it was', (t) => {
+  realGit(t);
   const { root, heads } = notedJoinRepo({ beta: { 'openspec/changes/beta/release.md': noteOf('beta'), 'docs/beta.md': 'Amends ADR [gamma].\n' } });
   const tip = git(root, 'rev-parse', 'HEAD');
   const r = run(root, '--merge', heads.beta, '--json');
@@ -637,7 +659,8 @@ test('release-note AC-7 join: a citation of an ADR neither the base nor an earli
   assert.equal(git(root, 'status', '--porcelain'), '');
 });
 
-test('release-note AC-7 join: a citation of an ADR an earlier join of the train numbered is rewritten to that number', () => {
+test('release-note AC-7 join: a citation of an ADR an earlier join of the train numbered is rewritten to that number', (t) => {
+  realGit(t);
   const { root, heads } = notedJoinRepo({
     alpha: { 'openspec/changes/alpha/release.md': 'packs: []\n', ...unnumberedAdr('alpha') },
     beta: { 'openspec/changes/beta/release.md': 'packs: []\n', 'docs/beta.md': 'Amends ADR [alpha].\n' },
@@ -648,7 +671,8 @@ test('release-note AC-7 join: a citation of an ADR an earlier join of the train 
 
 // Found by the dogfood (task 8.1): a citation never lives in a test file or a fixture (D-18), so the join neither gives back nor renumbers an
 // `ADR <NNNN>` or `ADR [<x>]` literal in a test file or a fixture.
-test('release-note AC-7 join: a head numbered before the train is renumbered in its Markdown citations, and its test-file literals stay as written', () => {
+test('release-note AC-7 join: a head numbered before the train is renumbered in its Markdown citations, and its test-file literals stay as written', (t) => {
+  realGit(t);
   const src = "const a = 'ADR 0001';\nconst b = 'ADR [beta] in docs/adr/beta.md';\n";
   const { root, heads } = notedJoinRepo({
     alpha: { 'openspec/changes/alpha/release.md': 'packs: []\n', ...unnumberedAdr('alpha') },
@@ -671,7 +695,8 @@ test('release-note AC-7 join: a head numbered before the train is renumbered in 
 
 // Review round 1 (adr-reviewer F1, D-18): a source file holds citations as a Markdown file does, so the join gives its numbers back and
 // renumbers them; a binary file holds none and keeps its bytes.
-test('release-note AC-7 join: a source file\'s citation of a head numbered before the train is given back and renumbered', () => {
+test('release-note AC-7 join: a source file\'s citation of a head numbered before the train is given back and renumbered', (t) => {
+  realGit(t);
   const blob = Buffer.concat([Buffer.from('ADR 0001 (docs/adr/0001-beta.md)'), Buffer.from([0, 1, 2, 255])]);
   const { root, heads } = notedJoinRepo({
     alpha: { 'openspec/changes/alpha/release.md': 'packs: []\n', ...unnumberedAdr('alpha') },
@@ -745,7 +770,8 @@ test('delivery-train roadmap: classifyConflict resolves a tick conflict only wit
 
 const ticks = (a, b) => `# Roadmap\n\n## Round 1\n- [${a}] alpha\n- [${b}] beta\n- [ ] gamma\n`;
 
-test('delivery-train roadmap: --merge resolves a tick conflict by rule and a reworded line is blocking', () => {
+test('delivery-train roadmap: --merge resolves a tick conflict by rule and a reworded line is blocking', (t) => {
+  realGit(t);
   const ok = joinRepo({ extraTrain: { 'openspec/roadmap.md': ticks('x', ' ') }, extraChange: { 'openspec/roadmap.md': ticks(' ', 'x') } });
   const r = run(ok.root, '--merge', ok.rev, '--json');
   assert.equal(r.code, 0, r.stderr + r.stdout);
@@ -770,7 +796,8 @@ function baseRepo() {
   return { root, rev, tip };
 }
 
-test('delivery-train roadmap: --base resolves a tick conflict only under --roadmap-ticks, and exits 2 without it', () => {
+test('delivery-train roadmap: --base resolves a tick conflict only under --roadmap-ticks, and exits 2 without it', (t) => {
+  realGit(t);
   const without = baseRepo();
   const head = git(without.root, 'rev-parse', 'HEAD');
   const refused = run(without.root, '--base', 'main', '--json');
@@ -788,7 +815,8 @@ test('delivery-train roadmap: --base resolves a tick conflict only under --roadm
   assert.equal('mode' in r.out, false, '--base keeps its JSON');
 });
 
-test('delivery-train roadmap: --base keeps its resolved JSON keys as they are', () => {
+test('delivery-train roadmap: --base keeps its resolved JSON keys as they are', (t) => {
+  realGit(t);
   const { root } = baseRepo();
   const r = run(root, '--base', 'main', '--roadmap-ticks', '--json');
   assert.deepEqual(Object.keys(r.out), ['resolved', 'oldHead', 'newHead', 'versions', 'files']);
@@ -857,7 +885,8 @@ test('delivery-train record: a bad head, kind, order or why is an error naming i
 
 // ---------------------------------------------------------------- P3 boarding: the rows of a change
 
-test('delivery-train P3 T9: a change with all its items met boards, in trunk-auto and in trunk', () => {
+test('delivery-train P3 T9: a change with all its items met boards, in trunk-auto and in trunk', (t) => {
+  realGit(t);
   for (const model of ['trunk-auto', 'trunk']) {
     const p = project({ model });
     addChange(p, 'feat');
@@ -871,7 +900,8 @@ test('delivery-train P3 T9: a change with all its items met boards, in trunk-aut
   }
 });
 
-test('delivery-train P3 T1: auto-merge found on a change of a train project is disabled first, in trunk-auto and in trunk', () => {
+test('delivery-train P3 T1: auto-merge found on a change of a train project is disabled first, in trunk-auto and in trunk', (t) => {
+  realGit(t);
   for (const model of ['trunk-auto', 'trunk']) {
     const p = project({ model });
     const { number } = addChange(p, 'feat');
@@ -883,7 +913,8 @@ test('delivery-train P3 T1: auto-merge found on a change of a train project is d
   }
 });
 
-test('delivery-train P3 T1: auto-merge on disables even before the contract is met', () => {
+test('delivery-train P3 T1: auto-merge on disables even before the contract is met', (t) => {
+  realGit(t);
   const p = project();
   const { number, wt } = addChange(p, 'feat');
   p.sim.setAutoMerge(number, 'merge');
@@ -892,7 +923,8 @@ test('delivery-train P3 T1: auto-merge on disables even before the contract is m
   assert.equal(p.next('feat').step, 'disable-auto-merge');
 });
 
-test('delivery-train P3 T9: a change of a train project is never told to enable auto-merge, update its branch or wait for a merge', () => {
+test('delivery-train P3 T9: a change of a train project is never told to enable auto-merge, update its branch or wait for a merge', (t) => {
+  realGit(t);
   for (const model of ['trunk-auto', 'trunk']) {
     const p = project({ model });
     const { number } = addChange(p, 'feat');
@@ -905,20 +937,23 @@ test('delivery-train P3 T9: a change of a train project is never told to enable 
   }
 });
 
-test('delivery-train P3 T4: a change with no pull request opens one, as before the train', () => {
+test('delivery-train P3 T4: a change with no pull request opens one, as before the train', (t) => {
+  realGit(t);
   const p = project();
   addChange(p, 'feat', { pr: false });
   assert.equal(p.next('feat').step, 'open-pr');
 });
 
-test('delivery-train P3 T5: pending checks board', () => {
+test('delivery-train P3 T5: pending checks board', (t) => {
+  realGit(t);
   const p = project();
   const { number } = addChange(p, 'feat');
   p.sim.setChecks(number, PENDING);
   assert.equal(p.next('feat').step, 'boarded');
 });
 
-test('delivery-train P3 T5: a failing check does not board, and the next step fixes it', () => {
+test('delivery-train P3 T5: a failing check does not board, and the next step fixes it', (t) => {
+  realGit(t);
   const p = project();
   const { number } = addChange(p, 'feat');
   p.sim.setChecks(number, [CHECK('check', 'fail'), CHECK('devkit-reviews', 'pass')]);
@@ -927,7 +962,8 @@ test('delivery-train P3 T5: a failing check does not board, and the next step fi
   assert.deepEqual(next.failing.map((f) => f.name), ['check']);
 });
 
-test('delivery-train P3 T5: a pull request behind the base boards, and one in conflict with it boards too', () => {
+test('delivery-train P3 T5: a pull request behind the base boards, and one in conflict with it boards too', (t) => {
+  realGit(t);
   const p = project();
   const { number } = addChange(p, 'feat');
   p.sim.setPr(number, { mergeStateStatus: 'BEHIND' });
@@ -938,7 +974,8 @@ test('delivery-train P3 T5: a pull request behind the base boards, and one in co
   assert.equal(p.next('feat').step, 'boarded', 'behind and in conflict');
 });
 
-test('delivery-train P3 T5: in trunk a conflict boards too and a project without the train still stops on it', () => {
+test('delivery-train P3 T5: in trunk a conflict boards too and a project without the train still stops on it', (t) => {
+  realGit(t);
   const trunk = project({ model: 'trunk' });
   const a = addChange(trunk, 'feat');
   trunk.sim.setPr(a.number, { mergeable: 'CONFLICTING' });
@@ -950,7 +987,8 @@ test('delivery-train P3 T5: in trunk a conflict boards too and a project without
   assert.deepEqual([next.step, next.conflict], ['blocked', true]);
 });
 
-test('delivery-train P3 T6: local commits not pushed, and uncommitted files of the change folder, push', () => {
+test('delivery-train P3 T6: local commits not pushed, and uncommitted files of the change folder, push', (t) => {
+  realGit(t);
   const p = project();
   const { wt } = addChange(p, 'feat');
   put(wt, { 'openspec/changes/feat/notes.md': 'notes\n' });
@@ -959,7 +997,8 @@ test('delivery-train P3 T6: local commits not pushed, and uncommitted files of t
   assert.equal(p.next('feat').step, 'push', 'ahead of the pull request');
 });
 
-test('delivery-train P3 T6: a closed pull request is blocked, as before the train', () => {
+test('delivery-train P3 T6: a closed pull request is blocked, as before the train', (t) => {
+  realGit(t);
   const p = project();
   const { number } = addChange(p, 'feat');
   p.sim.close(number);
@@ -968,7 +1007,8 @@ test('delivery-train P3 T6: a closed pull request is blocked, as before the trai
   assert.match(next.reason, /closed/);
 });
 
-test('delivery-train P3 T7: an incomplete body, a failing check and a conversation to answer come before boarding', () => {
+test('delivery-train P3 T7: an incomplete body, a failing check and a conversation to answer come before boarding', (t) => {
+  realGit(t);
   const p = project();
   const { number } = addChange(p, 'feat');
   p.sim.setPr(number, { body: 'feat\n' });
@@ -979,7 +1019,8 @@ test('delivery-train P3 T7: an incomplete body, a failing check and a conversati
   assert.equal(deliver.nextStep(answering).step, 'answer');
 });
 
-test('delivery-train P3 T9: a push after boarding unboards, and the next step records the evidence again', () => {
+test('delivery-train P3 T9: a push after boarding unboards, and the next step records the evidence again', (t) => {
+  realGit(t);
   const p = project();
   const { wt } = addChange(p, 'feat');
   assert.equal(p.next('feat').step, 'boarded');
@@ -988,7 +1029,8 @@ test('delivery-train P3 T9: a push after boarding unboards, and the next step re
   assert.equal(p.next('feat').step, 'verify');
 });
 
-test('delivery-train P3 T2: a change left by an open train waits on GitHub naming that pull request', () => {
+test('delivery-train P3 T2: a change left by an open train waits on GitHub naming that pull request', (t) => {
+  realGit(t);
   const p = project();
   addChange(p, 'feat');
   const train = launchTrain(p, 4, { boarded: [{ id: 'x', number: 1, head: H('1') }], left: [{ id: 'feat', number: p.changes.feat.number, head: headOf(p, 'feat'), why: 'red' }], failures: { feat: 'boom' } });
@@ -998,7 +1040,8 @@ test('delivery-train P3 T2: a change left by an open train waits on GitHub namin
   assert.deepEqual(state.train.left, { n: 4, number: train.number, state: 'OPEN', why: 'red', detail: 'Failure of `feat`, below', failure: 'boom' });
 });
 
-test('delivery-train P3 T3: a change left by a train that merged or closed goes back to the implementer with the record\'s facts', () => {
+test('delivery-train P3 T3: a change left by a train that merged or closed goes back to the implementer with the record\'s facts', (t) => {
+  realGit(t);
   for (const ending of [{ merged: true }, { closed: true }]) {
     const p = project();
     addChange(p, 'feat');
@@ -1009,7 +1052,8 @@ test('delivery-train P3 T3: a change left by a train that merged or closed goes 
   }
 });
 
-test('delivery-train P3 T3: a red leaver carries the failure to the implementer', () => {
+test('delivery-train P3 T3: a red leaver carries the failure to the implementer', (t) => {
+  realGit(t);
   const p = project();
   addChange(p, 'feat');
   launchTrain(p, 4, { boarded: [{ id: 'x', number: 1, head: H('1') }], left: [{ id: 'feat', number: p.changes.feat.number, head: headOf(p, 'feat'), why: 'red' }], failures: { feat: 'not ok 7 - feat' } }, { merged: true });
@@ -1020,7 +1064,8 @@ test('delivery-train P3 T3: a red leaver carries the failure to the implementer'
   assert.deepEqual(next.paths, [], 'a red change has no conflicting paths');
 });
 
-test('delivery-train P3 T8: a change on an open train ends on GitHub naming the train\'s pull request', () => {
+test('delivery-train P3 T8: a change on an open train ends on GitHub naming the train\'s pull request', (t) => {
+  realGit(t);
   const p = project();
   addChange(p, 'feat');
   const train = launchTrain(p, 4, { boarded: [boardedOf(p, 'feat')] });
@@ -1030,7 +1075,8 @@ test('delivery-train P3 T8: a change on an open train ends on GitHub naming the 
   assert.deepEqual(state.train.onTrain, { n: 4, number: train.number, url: `https://github.com/o/r/pull/${train.number}` });
 });
 
-test('delivery-train P3 T9: a train that left the change at an older head does not apply, and it boards again', () => {
+test('delivery-train P3 T9: a train that left the change at an older head does not apply, and it boards again', (t) => {
+  realGit(t);
   const p = project();
   const { wt, number } = addChange(p, 'feat');
   launchTrain(p, 4, { boarded: [{ id: 'x', number: 1, head: H('1') }], left: [{ id: 'feat', number, head: H('9'), why: 'red' }], failures: { feat: 'boom' } });
@@ -1038,14 +1084,16 @@ test('delivery-train P3 T9: a train that left the change at an older head does n
   assert.equal(git(wt, 'rev-parse', 'HEAD').length, 40);
 });
 
-test('delivery-train P3 T9: a closed train that carried the change is not under way, so the change boards again', () => {
+test('delivery-train P3 T9: a closed train that carried the change is not under way, so the change boards again', (t) => {
+  realGit(t);
   const p = project();
   addChange(p, 'feat');
   launchTrain(p, 4, { boarded: [boardedOf(p, 'feat')] }, { closed: true });
   assert.equal(p.next('feat').step, 'boarded');
 });
 
-test('delivery-train P3 T2: GitHub silent on a train record is a blocked read, never a boarding', () => {
+test('delivery-train P3 T2: GitHub silent on a train record is a blocked read, never a boarding', (t) => {
+  realGit(t);
   const p = project();
   addChange(p, 'feat');
   launchTrain(p, 4, { boarded: [boardedOf(p, 'feat')] });
@@ -1057,7 +1105,8 @@ test('delivery-train P3 T2: GitHub silent on a train record is a blocked read, n
   assert.match(next.reason, /train/);
 });
 
-test('delivery-train P3 fields: with the key a trunk project asks the merge fields and can see auto-merge on; without it, today\'s', () => {
+test('delivery-train P3 fields: with the key a trunk project asks the merge fields and can see auto-merge on; without it, today\'s', (t) => {
+  realGit(t);
   const prFields = (log) => log.filter((c) => c[0] === 'pr' && (c[1] === 'view' || (c[1] === 'list' && c.includes('--head')))).map((c) => c[c.indexOf('--json') + 1]);
   const MERGE_FIELDS = 'number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus';
   const PR_FIELDS = 'number,url,state,headRefOid,baseRefName,mergeable,body';
@@ -1072,7 +1121,8 @@ test('delivery-train P3 fields: with the key a trunk project asks the merge fiel
   assert.deepEqual([...new Set(prFields(off.sim.calls()))], [PR_FIELDS]);
 });
 
-test('delivery-train P3 fields: trunk-auto asks the merge fields with and without the key', () => {
+test('delivery-train P3 fields: trunk-auto asks the merge fields with and without the key', (t) => {
+  realGit(t);
   const fields = (p) => [...new Set(p.sim.calls().filter((c) => c[0] === 'pr' && (c[1] === 'view' || (c[1] === 'list' && c.includes('--head')))).map((c) => c[c.indexOf('--json') + 1]))];
   const on = project();
   addChange(on, 'feat');
@@ -1084,7 +1134,8 @@ test('delivery-train P3 fields: trunk-auto asks the merge fields with and withou
   assert.match(fields(on)[0], /autoMergeRequest/);
 });
 
-test('delivery-train P3 fields: a trunk project without the key makes exactly the gh calls it made before the train', () => {
+test('delivery-train P3 fields: a trunk project without the key makes exactly the gh calls it made before the train', (t) => {
+  realGit(t);
   const off = project({ model: 'trunk', train: null });
   addChange(off, 'feat');
   const before = off.sim.calls().length;
@@ -1103,7 +1154,8 @@ test('delivery-train P3 fields: a trunk project without the key makes exactly th
 const ghOf = (p, id = 'feat') => p.sim.gh(p.changes[id].wt);
 const factsOf = (p, id = 'feat', extra = {}) => deliver.trainFacts(ghOf(p, id), p.changes[id].wt, id, { suite: SUITE, prHead: headOf(p, id), kind: 'change', ...extra });
 
-test('delivery-train P4 trainFacts: on an open train, carried by a merged one, left on an open one and left on a closed one', () => {
+test('delivery-train P4 trainFacts: on an open train, carried by a merged one, left on an open one and left on a closed one', (t) => {
+  realGit(t);
   const p = project();
   addChange(p, 'feat');
   const open = launchTrain(p, 4, { boarded: [boardedOf(p, 'feat')] });
@@ -1129,7 +1181,8 @@ test('delivery-train P4 trainFacts: on an open train, carried by a merged one, l
   assert.equal(factsOf(s).left.state, 'CLOSED');
 });
 
-test('delivery-train P4 trainFacts: a record at another head, another kind or another change lists nobody', () => {
+test('delivery-train P4 trainFacts: a record at another head, another kind or another change lists nobody', (t) => {
+  realGit(t);
   const p = project();
   addChange(p, 'feat');
   launchTrain(p, 4, { boarded: [{ id: 'feat', number: 1, head: H('9') }, { kind: 'archive', id: 'feat', number: 2, head: headOf(p, 'feat') }, { id: 'other', number: 3, head: headOf(p, 'feat') }] });
@@ -1138,7 +1191,8 @@ test('delivery-train P4 trainFacts: a record at another head, another kind or an
   assert.equal(factsOf(p, 'feat', { kind: 'archive' }).onTrain.n, 4, 'the archive kind reads the archive rows');
 });
 
-test('delivery-train P4 trainFacts: the newest train wins, only train heads are read and only five of them', () => {
+test('delivery-train P4 trainFacts: the newest train wins, only train heads are read and only five of them', (t) => {
+  realGit(t);
   const p = project();
   addChange(p, 'feat');
   for (const n of [1, 2, 3, 4, 5, 6]) launchTrain(p, n, { boarded: [n === 1 ? boardedOf(p, 'feat') : { id: 'x', number: 1, head: H('1') }] }, { closed: true });
@@ -1148,7 +1202,8 @@ test('delivery-train P4 trainFacts: the newest train wins, only train heads are 
   assert.equal(reads, 5);
 });
 
-test('delivery-train P4 trainFacts: a pull request that is not a train, and no pull request head, make no train reads', () => {
+test('delivery-train P4 trainFacts: a pull request that is not a train, and no pull request head, make no train reads', (t) => {
+  realGit(t);
   const p = project();
   addChange(p, 'feat');
   assert.deepEqual(factsOf(p, 'feat', { prHead: null }).records, []);
@@ -1161,7 +1216,8 @@ test('delivery-train P4 trainFacts: a pull request that is not a train, and no p
   assert.deepEqual(facts.parts, PARTS);
 });
 
-test('delivery-train P4 trainFacts: GitHub silent is an error, and a train with no record or a bad one lists nobody', () => {
+test('delivery-train P4 trainFacts: GitHub silent is an error, and a train with no record or a bad one lists nobody', (t) => {
+  realGit(t);
   const p = project();
   addChange(p, 'feat');
   const down = (args) => ({ status: 1, stdout: '', stderr: 'HTTP 502: bad gateway', missing: false, timedOut: false });
@@ -1187,7 +1243,8 @@ test('delivery-train P4 trainFacts: GitHub silent is an error, and a train with 
 
 // ---------------------------------------------------------------- AC-2, AC-3
 
-test('delivery-train AC-2: a change approved at its head is boarded behind main, with pending checks, and waits for the owner', () => {
+test('delivery-train AC-2: a change approved at its head is boarded behind main, with pending checks, and waits for the owner', (t) => {
+  realGit(t);
   const p = project();
   const { number } = addChange(p, 'feat');
   p.sim.setChecks(number, PENDING);
@@ -1204,7 +1261,8 @@ test('delivery-train AC-2: a change approved at its head is boarded behind main,
   assert.equal(flow.state, 'waiting for the owner: boarded');
 });
 
-test('delivery-train AC-3: a sibling\'s merge into main leaves the boarded change\'s evidence, reviews and action as they were', () => {
+test('delivery-train AC-3: a sibling\'s merge into main leaves the boarded change\'s evidence, reviews and action as they were', (t) => {
+  realGit(t);
   const p = project();
   const { number, wt } = addChange(p, 'feat');
   const sib = addChange(p, 'sib');

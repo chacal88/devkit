@@ -8,16 +8,20 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { spawnGit } from './guard.mjs';
 import {
   git, put, commitAll, BODY, prove, scenario, REQUIRED, SUPPORT_BRANCH, mergeIntoSupport, resolveSupport, reviewResolution,
 } from './test-fixtures.mjs';
 import * as deliver from './deliver-check.mjs';
 import { HERE, conflicting } from './delivery-models-fixtures.mjs';
+import { fakeGitFile, realGit } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- phase 4: the support branch and the resolution round (AC-6, AC-7, AC-8; P6, P7)
 
-const supportHead = (s) => spawnSync('git', ['--git-dir', s.originDir, 'rev-parse', '--verify', '-q', `refs/heads/${SUPPORT_BRANCH}`], { encoding: 'utf8' }).stdout.trim();
-const originTip = (s, branch) => spawnSync('git', ['--git-dir', s.originDir, 'rev-parse', `refs/heads/${branch}`], { encoding: 'utf8' }).stdout.trim();
+const supportHead = (s) => spawnGit(['--git-dir', s.originDir, 'rev-parse', '--verify', '-q', `refs/heads/${SUPPORT_BRANCH}`], { encoding: 'utf8' }).stdout.trim();
+const originTip = (s, branch) => spawnGit(['--git-dir', s.originDir, 'rev-parse', `refs/heads/${branch}`], { encoding: 'utf8' }).stdout.trim();
 const taskHead = (s) => git(s.wt, 'rev-parse', 'HEAD');
 
 // The session's loop: run the step deliver-check names the way an agent would, until one of `until`. Returns the steps seen.
@@ -43,7 +47,8 @@ function drive(s, { until = ['ready-test-branch'], handlers = {}, limit = 12 } =
   assert.fail(`no end after ${limit} steps: ${seen.join(' ')}`);
 }
 
-test('delivery-models AC-6: a conflict goes to the support branch, the pull request moves, the task branch and the base pull request stay', () => {
+test('delivery-models AC-6: a conflict goes to the support branch, the pull request moves, the task branch and the base pull request stay', (t) => {
+  realGit(t);
   const { s, base, test } = conflicting();
   assert.equal(s.sim.pr(test).mergeable ?? null, null);
   const before = { task: originTip(s, 'feat'), main: originTip(s, 'main') };
@@ -65,12 +70,13 @@ test('delivery-models AC-6: a conflict goes to the support branch, the pull requ
   assert.ok(s.ancestorOf(originTip(s, 'feat'), supportHead(s)), 'and the task branch');
   assert.deepEqual(s.sim.writes().map((c) => c[1]), ['create', 'create', 'create', 'close'], 'only the two creates of open-prs, then the move: a create and a close');
   assert.notEqual(originTip(s, 'feat'), before.task, 'the task branch only gained the review files');
-  assert.deepEqual(spawnSync('git', ['--git-dir', s.originDir, 'diff', '--name-only', before.task, originTip(s, 'feat')], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean).every((f) => f.startsWith('openspec/changes/feat/')), true);
+  assert.deepEqual(spawnGit(['--git-dir', s.originDir, 'diff', '--name-only', before.task, originTip(s, 'feat')], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean).every((f) => f.startsWith('openspec/changes/feat/')), true);
   const report = s.report();
   assert.deepEqual([report.twoPrs.support.branch, report.twoPrs.support.exists, report.twoPrs.support.pushed, report.twoPrs.testPr.head], [SUPPORT_BRANCH, true, true, SUPPORT_BRANCH]);
 });
 
-test('delivery-models AC-6: the merge left in the support worktree names its paths, and checkout-support brings the branch back to a worktree', () => {
+test('delivery-models AC-6: the merge left in the support worktree names its paths, and checkout-support brings the branch back to a worktree', (t) => {
+  realGit(t);
   const { s } = conflicting();
   const n = s.next();
   mergeIntoSupport(s, n);
@@ -84,7 +90,8 @@ test('delivery-models AC-6: the merge left in the support worktree names its pat
   assert.equal(s.next().step, 'review-resolution', 'the branch with its resolution is where it was');
 });
 
-test('delivery-models AC-6: a clean merge of the test branch needs no resolution round', () => {
+test('delivery-models AC-6: a clean merge of the test branch needs no resolution round', (t) => {
+  realGit(t);
   const s = scenario();
   s.openBoth();
   const o = s.addWt('other', { from: 'origin/develop' });
@@ -95,7 +102,8 @@ test('delivery-models AC-6: a clean merge of the test branch needs no resolution
   assert.equal(s.next().step, 'ready-test-branch', 'a pull request that merges cleanly is left alone');
 });
 
-test('delivery-models AC-7: the resolution is reviewed on its own before the support branch is pushed; a blocking finding holds it', () => {
+test('delivery-models AC-7: the resolution is reviewed on its own before the support branch is pushed; a blocking finding holds it', (t) => {
+  realGit(t);
   const { s } = conflicting();
   let n = s.next();
   mergeIntoSupport(s, n);
@@ -132,7 +140,8 @@ test('delivery-models AC-7: the resolution is reviewed on its own before the sup
   assert.deepEqual(seen, ['merge-into-support', 'push-support', 'move-test-pr', 'ready-test-branch']);
 });
 
-test('delivery-models AC-7: a rejection that survives round 2 ends waiting for the owner, with nothing pushed or moved', () => {
+test('delivery-models AC-7: a rejection that survives round 2 ends waiting for the owner, with nothing pushed or moved', (t) => {
+  realGit(t);
   const { s } = conflicting();
   mergeIntoSupport(s, s.next());
   const resolved = resolveSupport(s.next());
@@ -157,7 +166,8 @@ test('delivery-models AC-7: the review skill and the two required reviewers name
   }
 });
 
-test('delivery-models AC-8: a fix on the task branch reaches both pull requests, with a support branch', () => {
+test('delivery-models AC-8: a fix on the task branch reaches both pull requests, with a support branch', (t) => {
+  realGit(t);
   const { s, base } = conflicting();
   drive(s);
   const moved = s.sim.prs().find((p) => p.base === 'develop' && p.state === 'OPEN');
@@ -174,7 +184,8 @@ test('delivery-models AC-8: a fix on the task branch reaches both pull requests,
   assert.equal(s.sim.pr(moved.number).head, SUPPORT_BRANCH);
 });
 
-test('delivery-models AC-8: a fix that conflicts with the resolution goes through the resolution round again', () => {
+test('delivery-models AC-8: a fix that conflicts with the resolution goes through the resolution round again', (t) => {
+  realGit(t);
   const { s } = conflicting();
   drive(s);
   put(s.wt, { 'src/a.ts': 'fixed\n' });

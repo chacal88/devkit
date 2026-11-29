@@ -6,10 +6,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 import { gitRepo, put, commitAll, git, head, planChange, roundRepo, fakeGh, cleanEnvLoop as cleanEnv, SET_LOOP as SET } from './test-fixtures.mjs';
 import { main, runFilePath } from './change-loop.mjs';
 import { LOOP, IDENT, approvedChange, deliveredChange, next, parsed, read } from './change-loop-fixtures.mjs';
+
+fakeGitFile();
 
 for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
 
@@ -106,7 +108,7 @@ test('run-status-bar AC-3 stages: next prints no stages key', () => {
 });
 
 // The logging gh and a real process: what the status line's call looks like (design D-4).
-const realState = (cwd, env, extra) => spawnSync(process.execPath, [LOOP, 'state', '--lang', 'en', ...extra], { cwd, env: { ...env, ...SET }, encoding: 'utf8' });
+const realState = (cwd, env, extra) => spawnNodeSync(process.execPath, [LOOP, 'state', '--lang', 'en', ...extra], { cwd, env: { ...env, ...SET }, encoding: 'utf8' });
 
 // Invariant (S-7, GitHub silence of the flag): with --offline no gh process starts, listing or one change, plan stage or delivery.
 test('run-status-bar AC-5 offline: --offline makes no gh call, listing and --change, at a plan stage and at the delivery', async (t) => {

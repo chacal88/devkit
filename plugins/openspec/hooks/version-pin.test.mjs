@@ -15,6 +15,9 @@ import * as PL from './project-loop.mjs';
 import * as DC from './deliver-check.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { gitRepo, put, commitAll, git, fakeGh, roundRepo } from './test-fixtures.mjs';
+import { fakeGitFile, copyRepo, spawnNodeSync, fakeGitEnv, afterChild } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..', '..');
@@ -157,14 +160,14 @@ const shared = (opts) => {
 // A copy of `root` with `edit(copy)` applied, for a test that changes a file.
 function variant(root, edit) {
   const copy = tmpFolder('devkit-version-pin-');
-  cpSync(root, copy, { recursive: true });
+  copyRepo(root, copy);
   edit(copy);
   return copy;
 }
 const withYaml = (root, text) => variant(root, (c) => writeFileSync(join(c, 'openspec', 'changes', 'feat', '.openspec.yaml'), text));
 const changeDirOf = (root, id = 'feat') => join(root, 'openspec', 'changes', id);
 
-const spawn = (script, cwd, args, input) => spawnSync(process.execPath, [SCRIPT(script), ...args], { cwd, env: ENV, encoding: 'utf8', ...(input === undefined ? {} : { input }) });
+const spawn = (script, cwd, args, input) => spawnNodeSync(process.execPath, [SCRIPT(script), ...args], { cwd, env: ENV, encoding: 'utf8', ...(input === undefined ? {} : { input }) });
 const readout = (root, ...args) => spawn('flow-check.mjs', root, ['feat', ...args]);
 const readoutJson = (root, lang = 'en') => {
   const r = readout(root, '--lang', lang, '--json');
@@ -869,13 +872,15 @@ test('version-pin AC-6 flow: next, wait, another open, a setup re-run and a pack
   same('another open');
 
   const pack = packV2();
-  const setup = spawnSync('bash', [join(pack, 'skills', 'devkit', 'scripts', 'install-schemas.sh'), t.main], { env: ENV, encoding: 'utf8' });
+  // install-schemas.sh runs a node child that reads git (openspecCli): the shell gets the fake's repositories, and what the child did is read back after it.
+  const setup = spawnSync('bash', [join(pack, 'skills', 'devkit', 'scripts', 'install-schemas.sh'), t.main], { env: fakeGitEnv(ENV), encoding: 'utf8' });
+  afterChild();
   assert.equal(setup.status, 0, setup.stdout + setup.stderr);
   assert.ok(existsSync(join(t.main, 'openspec', 'schemas', 'devkit', 'flows', '2.json')), 'the re-run installed version 2');
   same('a setup re-run');
-  const updated = spawnSync(process.execPath, [join(pack, 'hooks', 'change-loop.mjs'), 'next', '--change', 'feat', '--lang', 'en'], { cwd: t.main, env: ENV, encoding: 'utf8' });
+  const updated = spawnNodeSync(process.execPath, [join(pack, 'hooks', 'change-loop.mjs'), 'next', '--change', 'feat', '--lang', 'en'], { cwd: t.main, env: ENV, encoding: 'utf8' });
   assert.equal(updated.status, 0, updated.stdout + updated.stderr);
-  const readout = spawnSync(process.execPath, [join(pack, 'hooks', 'flow-check.mjs'), 'feat', '--lang', 'en'], { cwd: t.main, env: ENV, encoding: 'utf8' });
+  const readout = spawnNodeSync(process.execPath, [join(pack, 'hooks', 'flow-check.mjs'), 'feat', '--lang', 'en'], { cwd: t.main, env: ENV, encoding: 'utf8' });
   assert.equal(readout.status, 0, readout.stdout + readout.stderr);
   assert.match(readout.stdout, /version 1 of the devkit script; version 2 is installed/);
   same('a pack update');

@@ -11,6 +11,9 @@ import {
   roadmapOf, byId, planStep, writeChange, at, cf, T0, PROPOSAL, TASKS, planFiles, oneChange, rebased, REPORT, TDD, headOf, readyChange, openPr,
   ARCHIVE_PR, archiveGh, archiveRepo, lites, waitingOnChecks, watchEnv, FLIP_CAP, cli, ADR_BODY, notedConflict,
 } from './conduct-check-fixtures.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- sessions (conduct-sessions phase 1)
 

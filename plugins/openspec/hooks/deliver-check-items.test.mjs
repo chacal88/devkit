@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, rmSync as fsRm, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawnSync } from 'node:child_process';
 import {
   parseShip, parseMergeMethod, shipConfig, SHIP_MODES, shipMode, ShipConfigError, parseCommitLine, gitFacts, staleness, reviewsItem, tasksItem,
   parseTasks, readPhases, findingsItem, acceptanceItem, makeGh, fetchPr, prItem, checksItem, conversationItem, bodyItem, nextStep, readReviewMd,
@@ -19,6 +18,9 @@ import {
   OLD_FLAG, versionsOf, conversation, tick, devkitRepo, readinessHash, approvalMd, planRepo, reviewAt, fullEvidence, driveToReady, readyRepo,
   committedChange, itemsOf, bothEvidenceCurrent, state, open, blocked, rejectedState, BOTH, withPr, pr5, who, assoc, thread, ann,
 } from './deliver-check-fixtures.mjs';
+import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 test('test helpers: commits work without a global git identity and return the head sha', () => {
   const root = gitRepo({ changes: { feat: { 'tasks.md': '- [ ] 1.1 a\n' } } });
@@ -148,7 +150,7 @@ test('guard session, edit, bash and ci behave identically with and without ship 
     ['ci', {}],
   ];
   const runAll = () => calls.map(([mode, input]) => {
-    const r = spawnSync('node', [guard, mode], { cwd: root, input: JSON.stringify(input), encoding: 'utf8', env });
+    const r = spawnNodeSync('node', [guard, mode], { cwd: root, input: JSON.stringify(input), encoding: 'utf8', env });
     return { mode, status: r.status, stdout: r.stdout, stderr: r.stderr };
   });
   const without = runAll();
@@ -318,7 +320,8 @@ test('merge-staleness 6: a merge whose first parent is the base is read against 
   assert.equal(stale(root, R), `${s7(R)} is behind ${s7(head(root))}, which touches src/a.ts`);
 });
 
-test('merge-staleness 7: a root commit a merge brings in is judged by its own files', () => {
+test('merge-staleness 7: a root commit a merge brings in is judged by its own files', (t) => {
+  realGit(t);
   let O;
   const { root, R } = mergeHistory(() => {}, (r) => {
     git(r, 'switch', '-q', '--orphan', 'other');
@@ -1709,7 +1712,8 @@ test('branchOk: the default branch and an unrelated branch stop with stop-branch
   assert.equal(own.branchOk, true);
 });
 
-test('currentBranch: DEVKIT_BRANCH wins over GITHUB_HEAD_REF, which wins over the git branch', () => {
+test('currentBranch: DEVKIT_BRANCH wins over GITHUB_HEAD_REF, which wins over the git branch', (ctx) => {
+  realGit(ctx);
   const t = devkitRepo({ branch: 'wip/other-thing', readiness: 'APPROVED', others: ['second'] });
   assert.equal(t.state().branch, 'wip/other-thing');
   assert.equal(t.state({ GITHUB_HEAD_REF: 'ci/feat' }).branch, 'ci/feat');

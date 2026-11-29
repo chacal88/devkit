@@ -14,6 +14,9 @@ import {
   ROUNDS_BLOCK, headOf2, body, lp, startP, act, scriptedGh, GREEN, prOf, loopProject, openIn, rec, roadmapRecord, settle, verdictFor, readySlice,
   abs, openPr, between,
 } from './project-loop-fixtures.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
 

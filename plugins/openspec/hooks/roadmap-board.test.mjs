@@ -17,6 +17,9 @@ import * as CL from './change-loop.mjs';
 import { world, agentAct as bareAgentAct, ownerAct as bareOwnerAct, ROUND, cmd, put, commitAll, git, roundRepo, gitRepo, cleanEnv, cleanEnvLoop, OFFLINE } from './test-fixtures.mjs';
 import { sessionWorld, blockedAct, AT, picture } from './roadmap-loop-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BOARD_FIXTURE = join(HERE, '..', '..', 'panel', 'hooks', 'fixtures', 'board.ts');
