@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, realpathSync, rmSync } from 'node:fs';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawn, spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import {
   put, commitAll, git, SET_LOOP as SET, cleanEnvLoop as cleanEnv, agentAct, grillAct, endAct, ownerAct, OFFLINE, roadmapText, projectWith, cmd,
@@ -25,6 +24,9 @@ import {
   sleeper, stranger, alive, reap, waitOf, doCheck, archiveOn, startedIn, remoteProject, silentSsh, localSsh, avelSilent, machinesWorld, startsOf,
   placedOn, avelAnswers, claimOf,
 } from './roadmap-loop-upfront-fixtures.mjs';
+import { fakeGitFile, spawnNode, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- state-skips-unlocated: the board (phase 2, design D-4, D-7)
 
@@ -260,7 +262,7 @@ test('upfront AC-2 guard: guard.mjs skill lets another skill through without loa
   writeFileSync(join(folder, 'guard.mjs'), readFileSync(GUARD));
   writeFileSync(join(folder, 'roadmap-loop.mjs'), 'throw new Error(\'this module cannot load\');\n');
   const log = join(folder, 'hooks.jsonl');
-  const call = (skill) => spawnSync(process.execPath, [join(folder, 'guard.mjs'), 'skill'], {
+  const call = (skill) => spawnNodeSync(process.execPath, [join(folder, 'guard.mjs'), 'skill'], {
     input: JSON.stringify({ session_id: UP_SESSION, cwd: folder, tool_name: 'Skill', tool_input: { skill } }), encoding: 'utf8', env: { ...process.env, ...SET, DEVKIT_HOOK_LOG: log },
   });
   const other = call('review-change');
@@ -276,7 +278,7 @@ test('upfront AC-2 guard: guard.mjs skill lets another skill through without loa
 // Invariant (AC-14, finding 3): only a process started as the run's wait loop is signalled. Layer: isWaitProcess. Suite: roadmap-loop.
 test('upfront AC-14 isWaitProcess: only a process started as roadmap-loop.mjs wait or session-wait is a wait loop', () => {
   const loop = join(HOOKS_DIR, 'roadmap-loop.mjs');
-  const started = (...args) => spawn(process.execPath, ['-e', 'setTimeout(() => {}, 120000)', ...args], { stdio: 'ignore' });
+  const started = (...args) => spawnNode(process.execPath, ['-e', 'setTimeout(() => {}, 120000)', ...args], { stdio: 'ignore' });
   const children = { session: started(loop, 'session-wait'), github: started(loop, 'wait'), plain: started(), check: started(loop, 'check'), other: started(join(HOOKS_DIR, 'other.mjs'), 'wait'), longer: started(loop, 'waiting') };
   try {
     assert.equal(loopModule.isWaitProcess(children.session.pid), true, 'a session-wait child');
