@@ -41,6 +41,7 @@
     "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
     "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",
     "plugins/openspec/hooks/roadmap-loop.test.mjs",
+    "plugins/openspec/hooks/roadmap-named.test.mjs",
     "plugins/openspec/hooks/stage-models-retry.test.mjs",
     "plugins/openspec/hooks/stage-models-roadmap.test.mjs",
     "plugins/openspec/hooks/stage-models-spend.test.mjs",
@@ -502,6 +503,7 @@
       "plugins/openspec/hooks/change-state-stages.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs"
     ],
     "plugins/openspec/hooks/change-loop-remote-fixtures.mjs": [
@@ -542,6 +544,7 @@
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/stage-models-retry.test.mjs",
       "plugins/openspec/hooks/stage-models-roadmap.test.mjs",
       "plugins/openspec/hooks/stage-models-spend.test.mjs",
@@ -643,6 +646,7 @@
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/stage-models-retry.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs"
     ],
@@ -714,6 +718,7 @@
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/stage-models-retry.test.mjs",
       "plugins/openspec/hooks/stage-models-roadmap.test.mjs",
       "plugins/openspec/hooks/stage-models-spend.test.mjs",
@@ -735,7 +740,8 @@
       "plugins/openspec/hooks/delivery-train-archives.test.mjs",
       "plugins/openspec/hooks/delivery-train-boarding.test.mjs",
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
-      "plugins/openspec/hooks/delivery-train-next.test.mjs"
+      "plugins/openspec/hooks/delivery-train-next.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs"
     ],
     "plugins/openspec/hooks/fixtures/": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
@@ -885,6 +891,7 @@
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/stage-models-retry.test.mjs",
       "plugins/openspec/hooks/stage-models-roadmap.test.mjs",
       "plugins/openspec/hooks/stage-models-spend.test.mjs",
@@ -1201,7 +1208,8 @@
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",
-      "plugins/openspec/hooks/roadmap-loop.test.mjs"
+      "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs"
     ],
     "plugins/openspec/hooks/roadmap-loop-upfront-fixtures.mjs": [
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
@@ -1254,6 +1262,7 @@
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/stage-models-retry.test.mjs",
       "plugins/openspec/hooks/stage-models-roadmap.test.mjs",
       "plugins/openspec/hooks/stage-models-spend.test.mjs",
@@ -1312,6 +1321,7 @@
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/stage-models-retry.test.mjs",
       "plugins/openspec/hooks/stage-models-roadmap.test.mjs",
       "plugins/openspec/hooks/stage-models-spend.test.mjs",
@@ -1331,6 +1341,7 @@
     ],
     "plugins/openspec/hooks/status-line.mjs": [
       "plugins/openspec/hooks/git-seam.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs"
     ],
     "plugins/openspec/hooks/train-loop.mjs": [
@@ -1461,7 +1472,8 @@
       "plugins/openspec/hooks/deliver-check-archive-phase.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
-      "plugins/openspec/hooks/flow-check.test.mjs"
+      "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/roadmap-named.test.mjs"
     ],
     "plugins/panel/": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",

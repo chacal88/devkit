@@ -17,9 +17,9 @@ import { MESSAGES, render } from './change-loop.mjs';
 import {
   GIT_ENV, git, SUITE, block, trunkAuto, configRepo, startRun, optedIn, GREEN, PENDING, PARTS, recordText, prove, project, addChange, headOf,
   launchTrain, boardedOf, SPEC, train, perform, depEnv, departIn, nextIn, roadmapOfIds, RELEASE_BASE, bumpFiles, gitOf, showOn, addArchive,
-  SUITE_COUNTER, countRuns, recordOn, noScratch, liveTrain, trainLoopFile, endOf, projectConfig,
+  SUITE_COUNTER, countRuns, recordOn, noScratch, liveTrain, trainLoopFile, endOf, projectConfig, reviewsCli, ciIn,
 } from './delivery-train-fixtures.mjs';
-import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
+import { fakeGitFile, realGit } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
 
@@ -216,7 +216,7 @@ test('delivery-train docs: the documents follow', () => {
   assert.equal(heads.indexOf('## Train'), heads.indexOf('## Waiting on GitHub') + 1, 'it sits right after Waiting on GitHub');
   const train = sliceOf(skill, '## Train', '## Roadmap');
   for (const re of [/train-loop\.mjs next/, /depart/, /update-train/, /background/, /`end`/, /wait/]) assert.match(train, re, String(re));
-  assert.match(skill, /argument-hint: "change \[<request> \| <change-id> \| <Jira key or link>\] \| roadmap \[<n> \| stop\] \| status \| setup \| train \| project \[<name>\]"/); // project-setup T-30: setup right after status
+  assert.match(skill, /argument-hint: "change \[<request> \| <change-id> \| <Jira key or link>\] \| roadmap \[<name>\] \[round <k>\] \[<n> \| stop\] \| status \| setup \| train \| project \[<name>\]"/); // project-setup T-30: setup right after status
   assert.match(skill, /\/devkit train departs the boarded changes of a project with a delivery train, together on one train\./);
   for (const mode of ['train', 'train-args']) assert.ok(sliceOf(skill, '## Start', '## A new change').includes(`\`${mode}\``), `the start mode ${mode}`);
 
@@ -227,17 +227,6 @@ test('delivery-train docs: the documents follow', () => {
 });
 
 // ---------------------------------------------------------------- 4: devkit-reviews on a train (P11, AC-6, AC-9)
-
-const reviewsCli = join(here, 'deliver-check.mjs');
-// `deliver-check.mjs --ci` as a pull-request run on CI starts it, in `cwd`, with a TMPDIR of the test's own: a scratch
-// worktree the check makes must be gone when it returns, in the folder and in the repository's list.
-function ciIn(cwd, { head, base = 'main', json = false, cli = reviewsCli, env = {} } = {}) {
-  const tmp = tmpFolder('devkit-train-ci-tmp-');
-  const r = spawnNodeSync(process.execPath, [cli, '--ci', ...(json ? ['--json'] : [])], { cwd, encoding: 'utf8', env: { ...GIT_ENV, TMPDIR: tmp, GITHUB_HEAD_REF: head, GITHUB_BASE_REF: base, ...env } });
-  assert.deepEqual(readdirSync(tmp), [], 'the check removes every scratch worktree it makes');
-  assert.deepEqual(git(cwd, 'worktree', 'list', '--porcelain').split('\n').filter((l) => l.startsWith('worktree ') && l.includes(tmp)), [], 'no scratch worktree stays registered');
-  return { code: r.status, out: r.stdout, err: r.stderr, json: () => JSON.parse(r.stdout) };
-}
 
 const entryOf = (p, e) => {
   const x = typeof e === 'string' ? { id: e } : e;

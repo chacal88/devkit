@@ -119,6 +119,18 @@ test('project-loop rounds: --write appends the block keeping every old byte, and
   assert.match(roadmap.stdout, /invoice-export/);
 });
 
+// multi-roadmaps AC-13. Invariant: a slice's rounds go to the default roadmap only, whatever named roadmaps the project holds. Layer: project-loop.mjs#roundsCommand. Suite: project-loop-rounds.
+test('project-loop rounds: --write with openspec/roadmaps/alpha.md present appends to openspec/roadmap.md and leaves alpha.md byte for byte (AC-13)', () => {
+  const alpha = '# Alpha\n\n## Round 1\n- [ ] a1\n';
+  const t = loopProject({ files: { 'openspec/roadmaps/alpha.md': alpha } });
+  const wt = roundsSlice(t);
+  const old = roadmapOf(wt);
+  const r = roundsRun(wt, ['--write']);
+  assert.equal(r.code, 0, r.stdout);
+  assert.equal(roadmapOf(wt), `${old}\n${ROUNDS_BLOCK}`);
+  assert.equal(readFileSync(join(wt, 'openspec', 'roadmaps', 'alpha.md'), 'utf8'), alpha);
+});
+
 test('project-loop rounds: --write adds a newline when the file lacks one and creates the file when absent', () => {
   const t = loopProject({ files: { 'openspec/roadmap.md': '# Roadmap\n\n## Round 1\n- [ ] first' } });
   const wt = roundsSlice(t);

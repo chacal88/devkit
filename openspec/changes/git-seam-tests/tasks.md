@@ -2,7 +2,8 @@
 # Tasks
 
 Change: `git-seam-tests` · Date: 2026-11-28 · Owner: Kaue (chacal88) · Base: `origin/main` at
-`3fd7c900` (train 28, `fast-suite` in it), merged at `51ae6d1a` (task 1.1) · PRD / tech spec: n/a
+`1ec70d1e` (train 30), merged after task 4.5; earlier `3fd7c900` (train 28, `fast-suite` in it),
+merged at `51ae6d1a` (task 1.1) · PRD / tech spec: n/a
 (`proposal.md`, `design.md`, `decisions.md`, `release.md`, `specs/test-suite/spec.md`)
 
 Every name, rule, form, message and test is in `design.md`: D-1 the seam, D-2 the copies and the
@@ -18,6 +19,12 @@ Working rules). The merged `Gates:` line of `openspec/config.yaml` names
 `node scripts/test-suite.mjs --own-files --direct` for every phase gate but the last, so the gates
 of phases 1 to 3 below run it; the last phase's gate, the evidence gate (4.9), keeps the full
 `--own-files`.
+
+**`1ec70d1e` is merged.** The merge moved the line numbers of the hooks' git sites, brought
+`roadmap-named.test.mjs` (converted in batch 1, its three `AC-12 the train check ...` tests on real
+git, `design.md` D-7, D-8) and moved `ciIn` and `reviewsCli` into `delivery-train-fixtures.mjs`; the
+tasks below that are done keep the lines of the tree they ran on, and the proofs still to run take
+`1ec70d1e` as the base.
 
 The record is `docs/adr/git-seam-tests.md`, cited `ADR [git-seam-tests]`. No task numbers it, renames
 it, edits its decisions or edits `decisions.md`. The release follows the note rule: `release.md`
@@ -60,7 +67,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   in `scripts/test-map.json` (D-13): linked in `files` from `plugins/openspec/hooks/guard.mjs`, added
   to `direct` of `guard.mjs` and to `scanners`; in the same commit the map's two pins of
   `test-suite.test.mjs` (D-11: the `scanners` list of the test at line 1968, the `guard.mjs` entry of
-  `DIRECT_ENTRIES` of the test at line 2140), invariant, layer and suite in the commit message.
+  `DIRECT_ENTRIES` of the test at line 2140; 1970 and 2142 at `1ec70d1e`), invariant, layer and suite in the commit message.
   Check: `node scripts/test-suite.mjs plugins/openspec/hooks/git-seam.test.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/test-suite.test.mjs`
   passes (the lone-guard test and the map's pins).
 - [x] 1.3 The copies (D-2): the block inline in `plugins/openspec/hooks/machine-probe.mjs` (its
@@ -121,7 +128,8 @@ gate pair runs under the lock of D-12, as a background command of the tool.
 - [x] 3.1 Batch 0, the twelve fixtures modules of D-8 row 0 (`test-fixtures.mjs`,
   `change-loop-fixtures.mjs`, `change-loop-remote-fixtures.mjs`, `conduct-check-fixtures.mjs`,
   `deliver-check-archive-fixtures.mjs`, `deliver-check-fixtures.mjs`, `delivery-models-fixtures.mjs`,
-  `delivery-train-fixtures.mjs`, `project-loop-fixtures.mjs`, `roadmap-loop-fixtures.mjs`,
+  `delivery-train-fixtures.mjs` (its `ciIn`, moved there by the merge of `1ec70d1e`, starts its Node
+  child through `spawnNodeSync`), `project-loop-fixtures.mjs`, `roadmap-loop-fixtures.mjs`,
   `roadmap-loop-upfront-fixtures.mjs`, `stage-models-fixtures.mjs`): git through the seam (`gitq` of
   `project-loop-fixtures.mjs` included, and `project-loop-start.test.mjs` line 37), the Node children
   D-8 lists through the wrappers, `perform` and `runStep` dispatched, `gitRepo()`'s template and
@@ -132,7 +140,8 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   `node scripts/test-suite.mjs --own-files --direct` passes (on real git, the suite as before),
   `node scripts/test-suite.mjs plugins/openspec/hooks/git-fake.test.mjs` passes, and the C-11 scan
   passes for the fixtures.
-- [x] 3.2 Batch 1 (D-8 rows 1), one commit per file: `fakeGitFile()`, the D-7 marks with
+- [x] 3.2 Batch 1 (D-8 rows 1; `roadmap-named.test.mjs`, which the merge of `1ec70d1e` brought, is
+  converted in that merge), one commit per file: `fakeGitFile()`, the D-7 marks with
   `realGit(t)`, git through the fixtures' `git()`, Node children through the wrappers, names and
   assertions unchanged; repository copies through `copyRepo`; every test of the file under D-7's
   R-external row (it builds `simGitHub()`, `scenario()`, `archiving()`, `project()` or `gitShim()`)
@@ -176,7 +185,9 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   `git diff --quiet <base> -- CLAUDE.md` exits 0.
 - [x] 4.5 `openspec/changes/git-seam-tests/proof/hook-diff.txt` (D-12, AC-10): every changed line of
   the production scripts of the four folders against the base, classified; no line outside the
-  classes. Check: the file ends `defects: 0`.
+  classes. Check: the file ends `defects: 0`. Its record was taken on `3fd7c900`; after the merge of
+  `1ec70d1e` the proof is redone on the new base (`git diff 1ec70d1e..HEAD`), and again on the base
+  of any later merge.
 - [ ] 4.6 Conductor: after the last merge of the base, the counts of D-12 on the base copy and on the
   head with the switch unset, six parallel lists, never while another suite runs: append the per-file
   table of every suite file to `proof/classification.txt` (AC-1) and write `proof/fake-count.txt`

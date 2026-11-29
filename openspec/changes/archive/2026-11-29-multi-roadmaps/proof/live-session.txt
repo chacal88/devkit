@@ -1,0 +1,169 @@
+Live host proof of the change multi-roadmaps (task 8.2; AC-5, AC-7)
+
+Run on 2026-11-29 on the avell machine (Linux), by the split-roadmaps session at the coordinator's request,
+from a worktree of origin/multi-roadmaps at ff9e3a6c (branch multi-roadmaps-live-proof).
+
+Login probe:
+$ cd /var/tmp && claude -p "Reply with the single word ok."
+ok
+[exit 0]
+
+Setup. Scratch project /var/tmp/devkit-live-8-2/proj (outside every repository): a git clone of a local bare origin
+(/var/tmp/devkit-live-8-2/origin.git), branch main, openspec/schemas copied from plugins/openspec, openspec/config.yaml (schema: devkit),
+  openspec/roadmap.md          Round 1: flags (d1, d2)
+  openspec/roadmaps/alpha.md   Round 1: first (a1, a2), Round 2: second (a3); no after:
+committed and pushed. Environment: PATH starts with a gh stub that exits 1 ("offline"), TMPDIR=/var/tmp/devkit-live-8-2/tmp,
+DEVKIT_BYPASS, DEVKIT_BRANCH, DEVKIT_CHANGE, CLAUDE_CODE_SESSION_ID unset. The session loads only the
+worktree's packs (--setting-sources project,local keeps the installed devkit packs out):
+  claude -p --setting-sources project,local --plugin-dir /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/core \
+    --plugin-dir /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec --permission-mode bypassPermissions --max-turns <n> "<command>"
+
+==================================================================
+1. /devkit roadmap alpha (session 2ab0914d-f612-43d1-bac3-fcb20861a112, --max-turns 40)
+==================================================================
+Reply (the person's language was pt-BR from the host; the reply is quoted as given):
+A change a1 está aberta no roteiro completo, e o roadmap alpha está em andamento: 1 change em andamento, a2 e a3 ainda esperam. Ela está parada no grill, porque o pedido ("alpha item one") não diz o que entregar. Preciso das suas respostas antes de seguir.
+
+**Pergunta 1 (escopo):** o que a change a1 deve entregar, concretamente? Diga o arquivo ou comportamento que deve existir ou mudar. Diga também o que fica de fora, se houver algo.
+
+O projeto só tem `openspec/`, sem código nem ADRs, então não há regra nem arquivo que responda isso por você. Depois da sua resposta sigo para o efeito final esperado e os casos de borda, e escrevo os critérios de aceite em `requirements.md`.
+
+A verificação periódica do roadmap foi removida, porque a run ficou parada esperando por você. Para retomar, digite `/devkit roadmap alpha` de novo depois de responder.
+[exit 0]
+
+The run file folder after the run (AC-5: a named roadmap's run keeps roadmap-run-alpha.json; no
+roadmap-run.json was written; the folder is under .git, never committed):
+$ ls /var/tmp/devkit-live-8-2/proj/.git/devkit
+roadmap-run-alpha.json
+$ cat /var/tmp/devkit-live-8-2/proj/.git/devkit/roadmap-run-alpha.json
+{
+  "version": 1,
+  "session": "2ab0914d-f612-43d1-bac3-fcb20861a112",
+  "places": 1,
+  "stopping": false,
+  "asking": "a1",
+  "inflight": {},
+  "declared": {},
+  "announced": {
+    "a1": "gate:grill"
+  },
+  "starting": [],
+  "held": false,
+  "holding": null,
+  "changeSessions": false,
+  "startedSessions": {},
+  "placed": {},
+  "turn": "typed",
+  "updatedAt": "2026-11-29T04:22:18.975Z",
+  "tickets": {},
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "cron": true,
+  "check": null
+}
+$ git -C /var/tmp/devkit-live-8-2/proj status --short
+?? .claude/
+(.claude/ holds the change worktree the run opened for a1: /var/tmp/devkit-live-8-2/proj/.claude/worktrees/a1 7af749d [a1])
+
+The run line in the session's transcript: "devkit-roadmap: alpha 1" is the first line of each
+roadmap-loop.mjs output (6 occurrences in the transcript, every one "devkit-roadmap: alpha 1"); each
+call after run carries --roadmap alpha.
+
+==================================================================
+2. /devkit status (session 916d6cbf-a4a9-4df9-a50f-3a3ca0d2ca90, --max-turns 15), same project, after 1
+==================================================================
+Reply:
+Roadmaps in this project
+
+| Roadmap | Done |
+|---|---|
+| default | 0 of 2 |
+| alpha | 0 of 3 |
+
+**Roadmap:** 0 open of 1 · 2 in the queue · 0 archived
+
+**In the queue**
+- `d1`: ready to start
+- `d2`: ready, waits for a place
+
+**Outside the roadmap** (the roadmap does not touch these)
+- `a1`: not on the roadmap, waiting for you at the requirements (grill)
+[exit 0]
+
+AC-7: one line per roadmap, default first, then alpha, each with its done and total counts.
+
+Observation (not an AC of this change): the board under the roadmap lines is the default roadmap's, so
+a1, started by the alpha run, is listed "Outside the roadmap ... not on the roadmap". Worth a follow-up
+item for the board to name the roadmap that holds an open change.
+
+==================================================================
+Key lines of both transcripts (roadmap-loop.mjs and change-loop.mjs calls, heredoc bodies cut, and the
+first lines of their outputs)
+==================================================================
+### transcript 916d6cbf-a4a9-4df9-a50f-3a3ca0d2ca90.jsonl
+$ node /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/change-loop.mjs start --lang en
+$ node /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/roadmap-loop.mjs status --lang en --load-limit 80 --machines '[]'
+Roadmaps in this project
+  default   0 of 2 done
+  alpha     0 of 3 done
+
+Roadmap: 0 open of 1 · 2 in the queue · 0 archived
+
+In the queue
+  d1   ready to start
+  d2   ready, waits for a place
+Outside the roadmap (the roadmap does not touch them)
+  a1   not on the roadmap: waiting for you at the requirements (grill)
+...
+### transcript 2ab0914d-f612-43d1-bac3-fcb20861a112.jsonl
+$ node /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/roadmap-loop.mjs run --cron --lang pt-BR --load-limit 80 --machines '[]' --session 2ab0914d-f612-43d1-bac3-fcb20861a112
+devkit-roadmap: alpha 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "a1",
+      "kind": "start",
+      "request": "alpha item one",
+      "progressKey": "start"
+    },
+...
+$ node /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/change-loop.mjs open a1 --script devkit --why doubt --lang pt-BR
+$ node /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/roadmap-loop.mjs next --lang pt-BR --load-limit 80 --roadmap alpha --machines '[]' --check-id aef50228 --after a1=start
+devkit-roadmap: alpha 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [
+    "a1"
+  ],
+  "stopping": false,
+  "lines": [
+    "▸ Comecei a1 (1 de 1 em andamento).",
+    "▸ a1 espera as suas respostas sobre o pedido."
+  ],
+  "actions": [
+    {
+...
+$ node /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/roadmap-loop.mjs next --lang pt-BR --load-limit 80 --roadmap alpha --machines '[]' --turn typed --check-deleted
+devkit-roadmap: alpha 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [
+    "a1"
+  ],
+  "stopping": false,
+  "lines": [],
+  "actions": [],
+  "ask": {
+    "change": "a1",
+    "kind": "grill",
+    "action": {
+...

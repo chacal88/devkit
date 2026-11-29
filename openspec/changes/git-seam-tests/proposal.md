@@ -3,12 +3,16 @@
 
 Change: `git-seam-tests` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
 (sources: `requirements.md`, `decisions.md`, `proof/classification.txt`, `release.md`). Base:
-`origin/main` at `3fd7c900` (train 28), merged into the branch at `51ae6d1a` by task 1.1. The record
+`origin/main` at `1ec70d1e` (train 30), merged into the branch after task 4.5; the earlier base
+`3fd7c900` (train 28) was merged at `51ae6d1a` by task 1.1. The record
 is `docs/adr/git-seam-tests.md`, cited `ADR [git-seam-tests]`, the adr-author's draft that
 `decisions.md` lists. The merge brought the sibling change `fast-suite` (its head `8ee89e99`): it
 split the test files this plan converts (46 test files under the suite's four folders before it, 70
 now) and added the direct tier of the phase gates, so task 1.1 moved every path, figure and gate this
-plan names to the merged tree.
+plan names to the merged tree. The merge of `1ec70d1e` brought main's named roadmaps: one new test
+file, `roadmap-named.test.mjs` (71 test files under the four folders), converted in batch 1 with three
+real-layer tests (`design.md` D-7, D-8), `ciIn` and `reviewsCli` moved into
+`delivery-train-fixtures.mjs`, and new line numbers for the hooks' git sites (`design.md` Context).
 
 ## Why
 
@@ -98,8 +102,9 @@ None.
 - `plugins/compozy/kit/scripts/` (devkit-compozy): nothing; `install-kit.mjs` is an exception.
 - Repository only: `scripts/git-fake.mjs`, `scripts/git-fake-preload.mjs`, `scripts/test-suite.mjs`,
   `scripts/test-map.json`, `openspec/config.yaml` (the train's command), `.github/workflows/ci.yml`,
-  `CONTRIBUTING.md`, `docs/openspec-flow.md`; 51 test files converted, the 29 files before
-  fast-suite's split, and the twelve fixtures modules scanned or routed (`design.md` D-8). `CLAUDE.md`
+  `CONTRIBUTING.md`, `docs/openspec-flow.md`; 52 test files converted, the 29 files before
+  fast-suite's split and `roadmap-named.test.mjs` from the merge of `1ec70d1e`, and the twelve
+  fixtures modules scanned or routed (`design.md` D-8). `CLAUDE.md`
   is not edited; `openspec/changes/git-seam-tests/proof/claude-md-stale.txt` lists its stale lines,
   which the retro stage proposes to the owner.
 - Consumer projects: nothing changes; the CI download set (`guard.mjs`, `deliver-check.mjs`,

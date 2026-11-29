@@ -345,10 +345,10 @@ ancestor of the pull request's head.
 
 ### Requirement: The train's own commits change only releases, the roadmap and its record
 Every commit of the train not reachable from a boarded head or from the base branch SHALL change, beyond
-what Git merges by itself, only release files, the CI pin, `openspec/roadmap.md` and the train's own
-record, and the numbering of a boarded change's unnumbered ADR: the file renamed to its number and
-citations that differ only by that number; any other path SHALL fail the check, naming the commit and
-the path.
+what Git merges by itself, only release files, the CI pin, `openspec/roadmap.md`, a named roadmap file
+`openspec/roadmaps/<name>.md` and the train's own record, and the numbering of a boarded change's
+unnumbered ADR: the file renamed to its number and citations that differ only by that number; any other
+path SHALL fail the check, naming the commit and the path.
 
 #### Scenario: A commit pushed onto the train
 - **WHEN** a commit on `train/4` that no boarded head holds edits `plugins/x/hooks/a.mjs`
@@ -365,6 +365,10 @@ the path.
 #### Scenario: A join that numbers an ADR and edits a sentence
 - **WHEN** the same join also changes a sentence of `docs/openspec-flow.md` that is not a citation
 - **THEN** the check fails naming the join commit and `docs/openspec-flow.md`
+
+#### Scenario: A join that resolves a named roadmap file
+- **WHEN** a join's resolution edits `openspec/roadmaps/alpha.md`
+- **THEN** this rule passes, and a resolution that edits `openspec/roadmaps/Beta.md` fails naming that path
 
 ### Requirement: A train passes only with a green, current record
 The check SHALL fail when the train record is missing or unreadable, says the suite did not pass, or

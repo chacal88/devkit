@@ -277,9 +277,9 @@ without it nothing SHALL be written.
 ### Requirement: A roadmap run is known from the session's own record
 A session SHALL be in a roadmap run when the newest slash command typed in it, a typed `/devkit
 status` aside, is `/devkit roadmap` (bare or plugin-scoped, with any argument) and a line
-`devkit-roadmap: <number>` or `devkit-roadmap: stop` printed by the roadmap loop follows it. A typed
-`/devkit status` SHALL neither start nor end a roadmap run. The run of `/devkit change` SHALL be read
-as before.
+`devkit-roadmap: [<name> ][round <k> ]<number>` or `devkit-roadmap: [<name> ]stop` printed by the
+roadmap loop follows it, naming the run's roadmap (none: the default) and round. A typed `/devkit
+status` SHALL neither start nor end a roadmap run. The run of `/devkit change` SHALL be read as before.
 
 #### Scenario: No roadmap run
 - **WHEN** the session's record holds no typed `/devkit roadmap`, or holds one with no `devkit-roadmap:` line after it
@@ -300,6 +300,18 @@ as before.
 #### Scenario: A change run is unchanged
 - **WHEN** `/devkit status` is typed after `/devkit change x` and its `devkit-run: x` line
 - **THEN** the session is in no change run, as before this change
+
+#### Scenario: The run of a named roadmap and round
+- **WHEN** the newest typed command is `/devkit roadmap alpha round 2 3` and its `devkit-roadmap: alpha round 2 3` line follows it
+- **THEN** the session is in the run of round 2 of `alpha`, not stopping
+
+#### Scenario: The newest roadmap command names the session's one run
+- **WHEN** `/devkit roadmap alpha` and its line come first, then `/devkit roadmap 2` and its `devkit-roadmap: 2` line
+- **THEN** the session is in the run of the default roadmap only
+
+#### Scenario: A line that names no roadmap or a reserved word
+- **WHEN** the line after `/devkit roadmap alpha` reads `devkit-roadmap: stop 2` or `devkit-roadmap: default 2`
+- **THEN** the session is in no roadmap run
 
 ### Requirement: The roadmap coordinator does not end its turn while work is ready
 When the session in a roadmap run tries to end its turn while the run's decision has a stage of an
@@ -623,3 +635,20 @@ of the Claude driver SHALL hold unchanged.
 #### Scenario: The kit's record step
 - **WHEN** the kit's record step writes `approval.md` from the owner's answer
 - **THEN** the file is written, because the step is a script the hooks do not judge
+
+### Requirement: The locks of a roadmap run judge only the session's roadmap
+The stop, hand-off and subagent locks of a roadmap run SHALL read the bookkeeping, the lines and the open
+changes of the roadmap and round the session's run names, and no other. A run of one roadmap SHALL never
+hold the session of another roadmap's run.
+
+#### Scenario: A named run with work ready
+- **WHEN** a session runs `alpha` and ends its turn while a change of `alpha` has a stage ready that is not under way
+- **THEN** the stop is refused once naming that change, and the command it names carries the roadmap `alpha`
+
+#### Scenario: Another roadmap's work does not hold the session
+- **WHEN** a session runs the default roadmap, nothing of the default roadmap is ready, and a change of `alpha` has a stage ready
+- **THEN** the stop is let through
+
+#### Scenario: A round run
+- **WHEN** a session runs `alpha round 2` and ends its turn while only a line of round 3 of `alpha` could start
+- **THEN** the stop is let through
