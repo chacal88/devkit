@@ -1,138 +1,110 @@
-<!-- devkit-stage readiness result=passed attempt=23 commit=45bb87ac849632957f4314f92d326de87f4ca95a -->
+<!-- devkit-stage readiness result=passed attempt=24 commit=86a460212f2d709848774153527d6c0fd3f16ec8 -->
 # Readiness review: coordination-panels
 
-Round 23, on HEAD `45bb87ac`. This HEAD merges origin/main `e1a8a7b7` (train 31,
-`round-29-link-and-criteria-fixes`, ADR 0040) and revises the plan to attempt 18: D-2, the new D-21, D-15,
-the roadmap-coordination spec delta, the counts, the new tasks 5.6 to 5.8, and AC-18. What is left: 5.6's
-owed runs, 5.7, 5.8 and phase 6.
+Round 24, on HEAD `86a46021`. Since round 23 (`45bb87ac`), commit `77404d24` did tasks 5.6 and 5.7, and
+HEAD revised the plan to attempt 19. The revision rewords AC-18's `status --board` clause to what the test
+shows, in `requirements.md`, the proposal, task 5.7, D-21, D-15 and the roadmap-coordination scenario. It
+also adds task 5.7b, a test of the catch's other side. What is left: 5.7b, the 5.8 gate, phase 6, and one
+more merge of the base.
 
 What I read:
-- `git diff 5b37b900 HEAD -- openspec/changes/coordination-panels ':!…/proof'`.
-- D-2's table, D-21 (`design.md:630-668`), D-15's merge paragraph (`:866-877`), tasks 5.6 to 6.9
-  (`tasks.md:417-466`), the Workflow follow-up, AC-18 in `requirements.md` and `proposal.md`, and
-  `release.md`.
-- `openspec/config.yaml` at HEAD. The merge changed only its `ADRs:` line, so no new readiness rule applies.
+- `git diff 45bb87ac HEAD -- openspec/changes/coordination-panels ':!…/proof'`.
+- The fix and its two tests in `77404d24`.
+- Tasks 5.6 to 6.9 and the Workflow follow-up (`tasks.md:417-506`).
+- `openspec/config.yaml`: no readiness rule was added since round 23.
 
 What I ran:
-- `openspec validate coordination-panels --type change --strict --no-interactive`: valid, no errors.
-- `python3 scripts/check.py`: "all checks passed".
-- `python3 scripts/gen-catalog.py --check`: exit 0.
-- `node plugins/openspec/hooks/roadmap-loop.mjs status --lang pt-BR`: exit 3, `no change named
-  compozy-driver-gaps, active or archived`. This confirms the defect AC-18 fixes.
-- `node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang pt-BR`: exit 0. It shows six boards
-  with 74 + 1 + 3 + 2 + 6 + 3 = 89 lines and 69 archived, the counts the plan states. It also confirms that
-  `status --board` is not hit (D-21's last sentence).
+- `openspec validate coordination-panels --type change --strict --no-interactive`: valid.
+- `node plugins/openspec/hooks/roadmap-loop.mjs status --lang pt-BR`: exit 0. It exited 3 in round 23.
+- `node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en`: exit 0. `groups.stuck` holds
+  `compozy-driver-gaps` (board `compozy`) and `helper-conductor` (board `coordinator`), each with the reason
+  "its folder is on a branch with another name". This is what D-21's new sentence states.
+- `python3 scripts/check.py`, before finishing.
 
-The caller said another change holds the suite lock, so I ran no test of any kind. The caller gave facts
-and suggested no verdict.
+An implementer is editing `roadmap-board.test.mjs`, so I ran no test file and no suite. The caller gave
+facts and suggested no verdict.
 
 ## 1. Decision
 - Status: APPROVED
 - Confidence: high
-- Ready to implement: yes. What remains: 5.6's runs, 5.7, the 5.8 gate, and phase 6, in that order.
+- Ready to implement: yes. What remains: 5.7b, then 5.8, then phase 6. The later base merge gets its own
+  task when it happens (section 10).
 
 ## 2. Scope validation
-Classification: correct.
-
-The merge's work (5.6) joins the base's rule to `boardPlaces` and adds no behaviour of its own. The one new
-behaviour is 5.7, one more caught error class. It is recorded as a coordinator decision under the owner's
-delegation (`requirements.md`, AC-18), and the proposal, the spec delta and `release.md` all carry it. No
-findings.
+Classification: correct. The revision changes no behaviour. It rewords AC-18's JSON clause to what the code
+does with and without the fix, and it adds one guard test. No findings.
 
 ## 3. Proposal review
-The proposal names the second merge and the new bullet for `status`. AC-18 is copied from
-`requirements.md` word for word. No findings.
+AC-18 in `proposal.md:82` matches `requirements.md:61` word for word. No findings.
 
 ## 4. Design review
-I re-derived each claim of D-2 and D-21 against the code at HEAD:
-- **The base's rule in `boardPlaces`.** `roadmap-loop.mjs:676-685` does what D-21 says:
-  - It skips lines on this roadmap.
-  - A change with no `f.heldBy` entry gets `outside.other`.
-  - A held change gets `stateRow` (`:780`) over that roadmap's run, with `status-roadmap-row` and group
-    `null`.
-- **The texts.** `status-roadmap-row` reads `{where} · roadmap {name}` / `{where} · do roadmap {name}`
-  (`change-loop.mjs:393`, `:709`). `outside.other` reads `not on the roadmap: {where}` /
-  `fora do roadmap: {where}` (`:392`, `:708`). The heading reads
-  `Outside the roadmap (the roadmap does not touch them)` /
-  `Fora do roadmap (o roadmap não toca)` (`:367`, `:683`). All match D-21.
-- **`collectRoadmap`'s fields.** `heldBy`, `otherActions` and `otherRuns` are built only under
-  `wheres === 'board'` (`roadmap-loop.mjs:1002-1015`). They are returned with `archivedOn` (`:1038-1039`).
-- **The defect.** `:1011` catches only `LoopUsageError`.
-  - `nextAction` calls `collectFlow` unwrapped (`change-loop.mjs:1641`), after `locate` (`:1552`).
-  - `locate` falls back to the main root when no worktree's branch equals the id.
-  - `collectFlow` then throws `FlowUsageError` (`flow-check.mjs:307`). I reproduced this on the real
-    repository (section header above).
-- **The fix's import.** `FlowUsageError` is defined at `guard.mjs:451` and re-exported by `flow-check.mjs:15`.
-  `conduct-check.mjs:15` imports it from there, as D-21 says. `roadmap-loop.mjs:48` does not import it yet,
-  which is right because 5.7 is not done.
-- **The empty `<where>` claim.** `whereOf` wraps every failure as `LoopUsageError`
-  (`change-loop.mjs:2094-2096`), and `whereFor` turns that into `''` (`roadmap-loop.mjs:931`). Also,
-  `whereOf` reads the change from its own `u.root`, so in 5.7's case the where text is real, not empty.
-  D-21 is right on both.
-- **The D-15 anchors.**
-  - `guard.test.mjs:2277` is the joined config test, and its second pattern ends in `[;)]`.
-  - T-22's six tests are at `roadmap-board.test.mjs:553-593`, and T-21 is at `:609`.
-  - `openspec/config.yaml:37` ends with ADR 0040's entry and then `ADR [coordination-panels]`.
+I re-derived the claims against the code at HEAD:
+- **The fix.** `roadmap-loop.mjs:1011` catches `LoopUsageError` and `FlowUsageError` and rethrows anything
+  else. The import is at `:48`. This matches D-21 and task 5.7 ("nothing else").
+- **The board's existing rule.** `blocked-why.wrong-branch` is "its folder is on a branch with another name"
+  (`change-loop.mjs:421`). It comes from `end: { state: 'blocked', why: 'wrong-branch' }` (`:2080`). It is
+  what the JSON board shows under stuck, before and after the fix. I confirmed this on the real repository.
+- **`status --board` is unchanged by the fix.** `statusBoard` calls `collectRoadmap` with `wheres: 'none'`
+  (`roadmap-loop.mjs:1822-1825`), so the `heldBy` loop (`:1004`, `wheres === 'board'`) never runs there.
+- **5.7b's path.**
+  - Text `status` collects only the default roadmap, with `wheres: 'board'` (`:1841`).
+  - With no open line on the default roadmap, the first loop (`:968-984`) calls no `nextAction`.
+  - `whereFor` (`:928-932`) calls `whereOf`. `whereOf` wraps any failure of `collectFlow` as
+    `LoopUsageError` (`change-loop.mjs:2094-2096`), and `whereFor` turns that into `''`. So an injected
+    `openspec` that throws a `TypeError` does not stop the run there.
+  - `nextAction` calls `collectFlow` unwrapped (`change-loop.mjs:1641`). `openspecJson` calls the runner
+    with no catch (`flow-check.mjs:66`). The `TypeError` therefore reaches the `heldBy` catch, which
+    rethrows it.
+  - The test tells the two catches apart. After `collectRoadmap`, `statusCmd` calls `spendBlock` and
+    `roadmapRows` (`roadmap-loop.mjs:1799-1809`), and neither calls `openspec`. A catch widened to every
+    error would exit 0, and the guard would then fail.
+- **Injection.** The fixture `cmd` passes extra options through to `main` (`test-fixtures.mjs:885`), and
+  `contextOf` keeps `openspec` (`roadmap-loop.mjs:2200`).
 
-No findings.
+One finding (section 10, Low).
 
 ## 5. Specs review
-Valid under `--strict`.
-- The roadmap-coordination requirement now has one exception: a change another roadmap lists is in no
-  group of this board's JSON. Two new scenarios match T-22 (4, 6) and 5.7.
-- The first scenario keeps the JSON-to-text direction, which still holds, because a held change has no
-  group.
-- The devkit-panel scenario's 15 more lines and `69 of 89` match the board I ran.
-
-No findings.
+Valid under `--strict`. The roadmap-coordination scenario (`specs/roadmap-coordination/spec.md:61-63`) now
+says what the second 5.7 test asserts: `alpha` shows the change under stuck with that reason, and every
+other board is as without the worktree. No findings.
 
 ## 6. Tasks review
-- **5.6** names its files, the invariant of the changed guard test (layer and suite), and a Done-when with
-  four suite files. I checked that all four exist and that `test-suite.mjs` takes file arguments
-  (`scripts/test-suite.mjs:322-325`). No file is new, so no `test-map.json` edit is needed
-  (`roadmap-board.test.mjs` is already mapped at `:1239`, `:1451` and `:1624`).
-- **5.7** is executable without a question:
-  - Its test uses the existing `roundRepo` (`test-fixtures.mjs`) and a worktree on a branch other than the
-    id. `locate` then falls back to the main root, so the red run exits 3 as the task states.
-  - The fix is one class in one `catch`, and the task says "nothing else".
-  - `status --board` is a guard that passes before and after.
-  - Its Done-when includes the real command on this repository, which exits 3 today.
-- **5.8** reruns 5.9's command on the merged head, which is the right evidence gate for a new product state.
-  The AC table maps AC-18 to 5.7, 5.8 and 6.1.
-- **6.1** adds the text board run (exit 0) to the real run, so AC-18 is proven on the real repository.
-  6.9 stays a verification-only gate with no second `--own-files` run.
-- **The release note** is readable: two packs, `minor`. The new sentence is in `devkit-openspec`. No task
-  bumps a version or numbers the record.
+- **5.6 and 5.7** are ticked. Their code and tests are in `77404d24`, and the two tests match the reworded
+  task.
+- **5.7b** names its file, its fixture shape, the injected failure, and why the `heldBy` loop is the only
+  caller of `nextAction`. Each of these claims holds (section 4). No file is new, so `test-map.json` is not
+  edited. Its Done-when runs one file. The AC table maps AC-18 to 5.7b.
+- **5.8** reruns 5.9's command on the final product state. 6.1 runs the text board (exit 0). 6.9 has no
+  second `--own-files` run.
+- **The release note** is unchanged since round 23. No task sets a version or numbers a record.
 
-No mandatory findings. See section 10 for the order of the next base merge.
+No mandatory findings.
 
 ## 7. Omission detection
-- Error handling: D-21 says which two classes are caught and that any other error still stops the command.
-- The Workflow follow-up records the related `status --board` gap.
-
+Error handling: both sides of the catch now have a test (5.7 and 5.7b), as the one-test-per-guard rule asks.
 No findings.
 
 ## 8. Execution risks (top 5 failures)
-1. **Phase 6 reuses the live runs made before the merge.**
-   - Cause: the untracked `proof/live-run-A.txt`, `-B.txt` and their `-en` forms are dated 14:56, and
-     HEAD's commit is 15:16.
-   - Impact: they show neither the merged board nor the text `status` exiting 0.
-   - Prevention: 6.1 and 6.2 run after 5.7 and 5.8, as the task order already says.
-2. **The next base merge (`git-seam-tests`) changes the fixtures under T-22 and 5.7's test.**
-   - Cause: those tests add real git worktrees through `roundRepo`. A fake git by default can change how
-     `git worktree add` and `listWorktrees` behave.
-   - Impact: the evidence gate goes red, or passes for the wrong reason, after the evidence is recorded.
-   - Prevention: see section 10.
-3. **5.7 catches too much.**
-   - Cause: the catch is widened to `Error`.
-   - Impact: real bugs are hidden as "outside" rows.
-   - Prevention: the task and D-21 say exactly two classes.
-4. **5.6's owed runs are skipped.**
-   - Cause: the scratch-harness run is taken as the suite run.
-   - Impact: a joined rule goes unproven in the runner.
-   - Prevention: 5.6's Done-when names the suite command, and 5.8 runs `--own-files`.
+1. **5.7b asserts a throw from `RL.main`.**
+   - Cause: the task says the `TypeError` "reaches the caller".
+   - Impact: `main` catches every error in `failure` (`roadmap-loop.mjs:2221-2222`, `:2193-2197`), so an
+     `assert.throws` fails.
+   - Prevention: section 10.
+2. **The later base merge stales the evidence.**
+   - Cause: the merge lands after 5.8 or phase 6.
+   - Impact: the evidence gate and the live runs describe a product state that no longer exists.
+   - Prevention: section 10.
+3. **Phase 6 reuses the live runs made before the fix.**
+   - Cause: the untracked `proof/live-run-*.txt` files predate `77404d24`.
+   - Impact: the runs do not show the text `status` exiting 0.
+   - Prevention: 6.1 and 6.2 run after 5.8, as the task order says.
+4. **5.7b's fixture has an open default line.**
+   - Cause: the implementer reuses `unreadableRepo`, which opens `d1` on the default roadmap.
+   - Impact: the first loop throws the `TypeError` before the `heldBy` loop, so the test passes for the
+     wrong reason.
+   - Prevention: the task requires "no open line" on the default roadmap. Do not reuse that fixture as is.
 5. **The 15 s bound is read on a busy machine.**
-   - Cause: phase 6 runs while another suite holds the machine.
+   - Cause: phase 6 runs while another suite is running.
    - Impact: a false miss.
    - Prevention: 6.1 records the load and allows one re-run.
 
@@ -140,47 +112,42 @@ No findings.
 None.
 
 ## 10. Optional improvements (within scope)
-- [ ] **Medium, Fix during implementation.** The order of the next base merge, which this plan does not
-  name yet.
-  - `git-seam-tests` changes the git the test fixtures use, and T-22 and 5.7's test depend on real
-    worktrees.
-  - If it lands before the suite lock frees, merging it before 5.8 and phase 6 means the 5.8 evidence gate
-    and the live runs of 6.1 and 6.2 run once, on the final product state.
-  - If it lands later, the merge commit needs a task like 5.6 in `tasks.md` (CLAUDE.md's merge rules). That
-    task reruns 5.8's command and 6.9. It also reruns 6.1 and 6.2 if the merge brings `roadmap-loop.mjs`,
-    `change-loop.mjs` or `plugins/panel/` files. If T-22 or 5.7's test needs `DEVKIT_SUITE_GIT=real`, the
-    task says so.
-- [ ] **Low, Nice to have (carried from round 22).** The phase 5 anchors "at `b0f7134f`" mix two commits.
-  The task is done, so nobody is misled.
+- [ ] **Low, Fix during implementation.** `tasks.md` 5.7b says "the `TypeError` reaches the caller". But
+  `RL.main` turns every error into exit 3, with the message in the JSON `error` field
+  (`roadmap-loop.mjs:2193-2197`). So the case asserts `code === 3` and an `error` that holds the
+  `TypeError`'s message, not a throw. The task's "does not answer exit 0" already holds. Smallest
+  correction: replace "reaches the caller" with "reaches `main`, which answers exit 3 with its message".
+- [ ] **Low, Nice to have.** 5.8 (`tasks.md:451-452`) names "5.6, 5.7" and not 5.7b. 5.7b changes only a
+  test, and 5.8 follows it, so nobody is misled.
+- [ ] **Medium, Fix during implementation (carried from round 23).** The next base merge has no task yet.
+  When it lands, the merge commit adds a task like 5.6 (CLAUDE.md's merge rules). That task reruns 5.8's
+  command and 6.9. It also reruns 6.1 and 6.2 if the merge brings `roadmap-loop.mjs`, `change-loop.mjs` or
+  `plugins/panel/` files. The best order is to merge it before 5.8 if it lands in time.
 
 ## 11. Explicitly out of scope
-- [ ] A person's Escape, or the close mark, which the test engine cannot raise (D-15).
-- [ ] How the panes look on the desktop surface (Workflow follow-up).
 - [ ] `status --board` exiting 3 on a roadmap's own unreadable line (Workflow follow-up).
+- [ ] How the panes look on the desktop surface (Workflow follow-up).
+- [ ] A person's Escape, or the close mark (D-15).
 
 ## 12. Mandatory review questions
-1. Is the problem objectively defined? Yes. `status` exits 3 on `compozy-driver-gaps` today (reproduced).
-2. Is the result measurable? Yes: 5.7's test (exit 0, the outside row, the `--board` guard) and the real
-   command in 5.7 and 6.1.
-3. Are error behaviors defined? Yes. Two usage errors are caught, and any other error stops the command
-   (D-21).
-4. Are edge cases covered? Yes:
-   - a held change with an unreadable action, and one that is the previous script (T-22 5);
-   - both languages (T-22 3);
-   - `status --board` unchanged (T-22 6, 5.7's guard).
-5. Are dependencies clear? Yes: 5.6's runs and 5.7, then 5.8, then phase 6. The later base merge is in
-   section 10.
-6. Are contracts defined? Yes: the `boardPlaces` place for a held change (group `null`), and the AC-18 text
-   board.
-7. Can two developers interpret this differently? No.
-8. Are any decisions implicit instead of written? No. The coordinator's decision is in `requirements.md`.
+1. Is the problem objectively defined? Yes. Text `status` exited 3 on the base, and it exits 0 now.
+2. Is the result measurable? Yes: the two 5.7 tests, the 5.7b guard, and the real command in 6.1.
+3. Are error behaviors defined? Yes. Two usage errors are caught, and any other error stops the command.
+   5.7b tests the second half.
+4. Are edge cases covered? Yes: both languages, the JSON board with and without the worktree, and an
+   unexpected error.
+5. Are dependencies clear? Yes: 5.7b, then 5.8, then phase 6. The base merge is in section 10.
+6. Are contracts defined? Yes. Each board's JSON with that worktree is stated in AC-18 and the scenario.
+7. Can two developers interpret this differently? Only in how 5.7b asserts the failure (section 10). Both
+   readings fail on a widened catch.
+8. Are any decisions implicit instead of written? No.
 9. Do the tasks fully deliver the intended outcome? Yes.
-10. What will be discovered too late if implementation starts now? Only that the later `git-seam-tests` merge
-    may change the fixtures under the evidence gate (section 10).
+10. What will be discovered too late if implementation starts now? A base merge that lands after the
+    evidence gate (section 10).
 
 ## 13. Final conclusion
-- Can we start? Yes: 5.6's runs, 5.7, 5.8, and phase 6.
-- What must be fixed? Nothing is mandatory. Plan the `git-seam-tests` merge before 5.8 if it lands in time,
-  or give it its own task that reruns the evidence gate.
-- Main risk if ignored? The evidence and live runs are recorded on a product state that a later fixture
-  change makes stale.
+- Can we start? Yes, with 5.7b.
+- What must be fixed? Nothing is mandatory. 5.7b asserts exit 3, not a throw. The next base merge gets its
+  own task.
+- Main risk if ignored? The evidence is recorded before the last base merge, and the gate must then run
+  again.
