@@ -17,6 +17,7 @@ import * as CL from './change-loop.mjs';
 import { world, agentAct as bareAgentAct, ownerAct as bareOwnerAct, ROUND, cmd, put, commitAll, git, roundRepo, gitRepo, cleanEnv, cleanEnvLoop, OFFLINE } from './test-fixtures.mjs';
 import { sessionWorld, blockedAct, AT, picture } from './roadmap-loop-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
+import { shapeOf } from './panel-capture-fixtures.mjs';
 import { fakeGitFile } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
@@ -499,24 +500,6 @@ test('T-19 withDates true adds archivedOn, the archive day of each archived id, 
 
 // ---------------------------------------------------------------- T-20: the panel's fixture follows the board
 
-// Each JSON path of a value with the set of its types (`[]` for an array's items), and the keys of the objects found at each path.
-function shapeOf(value) {
-  const types = new Map();
-  const keys = new Map();
-  const walk = (v, path) => {
-    const type = v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v;
-    if (!types.has(path)) types.set(path, new Set());
-    types.get(path).add(type);
-    if (type === 'array') for (const item of v) walk(item, `${path}[]`);
-    else if (type === 'object') {
-      if (!keys.has(path)) keys.set(path, []);
-      keys.get(path).push(Object.keys(v).sort().join(','));
-      for (const [k, item] of Object.entries(v)) walk(item, `${path}.${k}`);
-    }
-  };
-  walk(value, '');
-  return { types, keys };
-}
 // The key paths of the state entry on an in-progress row (D-22): the state command's entry, its reason an object or null.
 const STATE_PATHS = ['change', 'state', 'reason', 'stage', 'stageTitle', 'phase', 'stageIcon', 'stateIcon', 'title', 'script', 'root', 'branch', 'stages', 'stages[]']
   .map((k) => `.roadmaps[].groups.inProgress[].state.${k}`);

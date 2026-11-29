@@ -2745,3 +2745,236 @@ suite: 6 files, 777 tests, 773 pass, 4 fail, 184.1s, concurrency 10
   
 FAIL 79.0s plugins/openspec/hooks/roadmap-board.test.mjs
 suite: 1 files, 84 tests, 82 pass, 2 fail, 79.0s, concurrency 10
+
+## review round 1, test-coverage F1
+
+The new capture tests of flow-check.test.mjs and change-state-stages.test.mjs, run with two keys renamed for the run and restored exactly after it (sha256 of both fixtures equal before and after: flow.ts 868722e21e87a20c218601368e003f72325e1b77da2d57a47b31362d3ebacaf6, state.ts 0778113f5f1201f5d4fb88a0ce5e26da32255120d0a8ac88d5033e4bd5324987): FLOW_STDOUT next.reasonText renamed reasonTxt in plugins/panel/hooks/fixtures/flow.ts, and the compozy-driver-gaps entry stages (null) renamed stagez in plugins/panel/hooks/fixtures/state.ts.
+Command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --test-name-pattern="panel captures|state capture" plugins/openspec/hooks/flow-check.test.mjs plugins/openspec/hooks/change-state-stages.test.mjs
+
+start plugins/openspec/hooks/flow-check.test.mjs
+start plugins/openspec/hooks/change-state-stages.test.mjs
+=== plugins/openspec/hooks/change-state-stages.test.mjs
+▶ coordination-panels state capture: the printed entries are in the captures' situations
+  ✔ coordination-panels: implementation, a phase, ready, stages listed (1919.588083ms)
+  ✔ compozy-driver-gaps: no stage, ready, stages null (25.280584ms)
+  ✖ the captures (0.888542ms)
+✖ coordination-panels state capture: the printed entries are in the captures' situations (1946.709542ms)
+▶ coordination-panels state capture: each entry of fixtures/state.ts has the key paths and types the state command prints, both ways
+  ✔ coordination-panels (1388.161334ms)
+  ✖ compozy-driver-gaps (21.659666ms)
+✖ coordination-panels state capture: each entry of fixtures/state.ts has the key paths and types the state command prints, both ways (1410.068209ms)
+▶ coordination-panels state capture: each object of fixtures/state.ts has exactly the keys the state command prints at its path
+  ✔ coordination-panels (1408.273833ms)
+  ✖ compozy-driver-gaps (23.991458ms)
+✖ coordination-panels state capture: each object of fixtures/state.ts has exactly the keys the state command prints at its path (1432.573791ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 4
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4852.708291
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-state-stages.test.mjs:259:11
+✖ the captures (0.888542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'running',
+        null,
+  +     undefined
+  -     null
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///<worktree>/plugins/openspec/hooks/change-state-stages.test.mjs:261:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async TestContext.<anonymous> (file:///<worktree>/plugins/openspec/hooks/change-state-stages.test.mjs:259:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'running', null, undefined ] ],
+    expected: [ [ 'running', null, null ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/change-state-stages.test.mjs:267:13
+✖ compozy-driver-gaps (21.659666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      '': [
+        'object'
+      ],
+      '.changes': [
+  ...
+      ],
+  +   '.changes[].stagez': [
+  -   '.changes[].stages': [
+        'null'
+      ],
+      '.changes[].state': [
+        'string'
+      ],
+  
+      at TestContext.<anonymous> (file:///<worktree>/plugins/openspec/hooks/change-state-stages.test.mjs:268:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async TestContext.<anonymous> (file:///<worktree>/plugins/openspec/hooks/change-state-stages.test.mjs:267:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { '': [ 'object' ], '.changes': [ 'array' ], '.changes[]': [ 'object' ], '.changes[].branch': [ 'string' ], '.changes[].change': [ 'string' ], '.changes[].phase': [ 'null' ], '.changes[].reason': [ 'object' ], '.changes[].reason.code': [ 'string' ], '.changes[].reason.text': [ 'string' ], '.changes[].root': [ 'string' ], '.changes[].script': [ 'null' ], '.changes[].stage': [ 'null' ], '.changes[].stageIcon': [ 'null' ], '.changes[].stageTitle': [ 'null' ], '.changes[].stagez': [ 'null' ], '.changes[].state': [ 'string' ], '.changes[].stateIcon': [ 'null' ], '.changes[].title': [ 'null' ], '.version': [ 'number' ] },
+    expected: { '': [ 'object' ], '.changes': [ 'array' ], '.changes[]': [ 'object' ], '.changes[].branch': [ 'string' ], '.changes[].change': [ 'string' ], '.changes[].phase': [ 'null' ], '.changes[].reason': [ 'object' ], '.changes[].reason.code': [ 'string' ], '.changes[].reason.text': [ 'string' ], '.changes[].root': [ 'string' ], '.changes[].script': [ 'null' ], '.changes[].stage': [ 'null' ], '.changes[].stageIcon': [ 'null' ], '.changes[].stageTitle': [ 'null' ], '.changes[].stages': [ 'null' ], '.changes[].state': [ 'string' ], '.changes[].stateIcon': [ 'null' ], '.changes[].title': [ 'null' ], '.version': [ 'number' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/change-state-stages.test.mjs:275:13
+✖ compozy-driver-gaps (23.991458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      '': [
+        'changes,version'
+      ],
+      '.changes[]': [
+  +     'branch,change,phase,reason,root,script,stage,stageIcon,stageTitle,stagez,state,stateIcon,title'
+  -     'branch,change,phase,reason,root,script,stage,stageIcon,stageTitle,stages,state,stateIcon,title'
+      ],
+      '.changes[].reason': [
+        'code,text'
+      ]
+    }
+  
+      at TestContext.<anonymous> (file:///<worktree>/plugins/openspec/hooks/change-state-stages.test.mjs:276:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async TestContext.<anonymous> (file:///<worktree>/plugins/openspec/hooks/change-state-stages.test.mjs:275:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { '': [ 'changes,version' ], '.changes[]': [ 'branch,change,phase,reason,root,script,stage,stageIcon,stageTitle,stagez,state,stateIcon,title' ], '.changes[].reason': [ 'code,text' ] },
+    expected: { '': [ 'changes,version' ], '.changes[]': [ 'branch,change,phase,reason,root,script,stage,stageIcon,stageTitle,stages,state,stateIcon,title' ], '.changes[].reason': [ 'code,text' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-state-stages.test.mjs: FAIL 4.9s
+=== plugins/openspec/hooks/flow-check.test.mjs
+▶ flow-check panel captures: the printed JSON has a not-applicable stage and a next, each capture a next
+  ✔ pt-BR (34.815583ms)
+  ✔ en (21.509625ms)
+  ✔ FLOW_STDOUT (0.278708ms)
+  ✔ FLOW_NOT_APPLICABLE_STDOUT (0.1215ms)
+  ✔ FLOW_STDOUT_EN (0.129875ms)
+  ✔ FLOW_NOT_APPLICABLE_STDOUT_EN (0.110375ms)
+✔ flow-check panel captures: the printed JSON has a not-applicable stage and a next, each capture a next (58.700333ms)
+▶ flow-check panel captures: each capture of fixtures/flow.ts has the key paths and types the CLI prints, both ways
+  ✖ FLOW_STDOUT (20.900208ms)
+  ✔ FLOW_NOT_APPLICABLE_STDOUT (19.258959ms)
+  ✔ FLOW_STDOUT_EN (20.41225ms)
+  ✔ FLOW_NOT_APPLICABLE_STDOUT_EN (18.348ms)
+✖ flow-check panel captures: each capture of fixtures/flow.ts has the key paths and types the CLI prints, both ways (79.297791ms)
+▶ flow-check panel captures: each object of fixtures/flow.ts has exactly the keys the CLI prints at its path
+  ✖ FLOW_STDOUT (18.559709ms)
+  ✔ FLOW_NOT_APPLICABLE_STDOUT (18.11ms)
+  ✔ FLOW_STDOUT_EN (18.079125ms)
+  ✔ FLOW_NOT_APPLICABLE_STDOUT_EN (18.273125ms)
+✖ flow-check panel captures: each object of fixtures/flow.ts has exactly the keys the CLI prints at its path (73.271208ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 13
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8382.428125
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/flow-check.test.mjs:1426:13
+✖ FLOW_STDOUT (20.900208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      '': [
+        'object'
+      ],
+      '.change': [
+  ...
+      ],
+  +   '.next.reasonTxt': [
+  -   '.next.reasonText': [
+        'string'
+      ],
+      '.next.role': [
+        'string'
+      ],
+  
+      at TestContext.<anonymous> (file:///<worktree>/plugins/openspec/hooks/flow-check.test.mjs:1427:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async TestContext.<anonymous> (file:///<worktree>/plugins/openspec/hooks/flow-check.test.mjs:1426:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { '': [ 'object' ], '.change': [ 'string' ], '.end': [ 'null' ], '.flow': [ 'object' ], '.flow.installed': [ 'number' ], '.flow.pinned': [ 'boolean' ], '.flow.version': [ 'number' ], '.head': [ 'string' ], '.next': [ 'object' ], '.next.n': [ 'number' ], '.next.params': [ 'object' ], '.next.progressKey': [ 'string' ], '.next.reason': [ 'string' ], '.next.reasonCode': [ 'string' ], '.next.reasonTxt': [ 'string' ], '.next.role': [ 'string' ], '.next.skills': [ 'array' ], '.next.skills[]': [ 'string' ], '.next.stage': [ 'string' ], '.previous': [ 'null' ], '.schema': [ 'string' ], '.script': [ 'string' ], '.stages': [ 'array' ], '.stages[]': [ 'object' ], '.stages[].attempt': [ 'null', 'number' ], '.stages[].commit': [ 'null', 'string' ], '.stages[].file': [ 'null', 'string' ], '.stages[].id': [ 'string' ], '.stages[].n': [ 'number' ], '.stages[].params': [ 'object' ], '.stages[].reason': [ 'string' ], '.stages[].reasonCode': [ 'string' ], '.stages[].reasonText': [ 'string' ], '.stages[].result': [ 'null', 'string' ], '.stages[].role': [ 'string' ], '.stages[].skills': [ 'array' ], '.stages[].skills[]': [ 'string' ], '.stages[].state': [ 'string' ], '.stages[].title': [ 'string' ], '.stages[].titleText': [ 'string' ], '.version': [ 'number' ] },
+    expected: { '': [ 'object' ], '.change': [ 'string' ], '.end': [ 'null' ], '.flow': [ 'object' ], '.flow.installed': [ 'number' ], '.flow.pinned': [ 'boolean' ], '.flow.version': [ 'number' ], '.head': [ 'string' ], '.next': [ 'object' ], '.next.n': [ 'number' ], '.next.params': [ 'object' ], '.next.progressKey': [ 'string' ], '.next.reason': [ 'string' ], '.next.reasonCode': [ 'string' ], '.next.reasonText': [ 'string' ], '.next.role': [ 'string' ], '.next.skills': [ 'array' ], '.next.skills[]': [ 'string' ], '.next.stage': [ 'string' ], '.previous': [ 'null' ], '.schema': [ 'string' ], '.script': [ 'string' ], '.stages': [ 'array' ], '.stages[]': [ 'object' ], '.stages[].attempt': [ 'null', 'number' ], '.stages[].commit': [ 'null', 'string' ], '.stages[].file': [ 'null', 'string' ], '.stages[].id': [ 'string' ], '.stages[].n': [ 'number' ], '.stages[].params': [ 'object' ], '.stages[].reason': [ 'string' ], '.stages[].reasonCode': [ 'string' ], '.stages[].reasonText': [ 'string' ], '.stages[].result': [ 'null', 'string' ], '.stages[].role': [ 'string' ], '.stages[].skills': [ 'array' ], '.stages[].skills[]': [ 'string' ], '.stages[].state': [ 'string' ], '.stages[].title': [ 'string' ], '.stages[].titleText': [ 'string' ], '.version': [ 'number' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/flow-check.test.mjs:1434:13
+✖ FLOW_STDOUT (18.559709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      '': [
+        'change,end,flow,head,next,previous,schema,script,stages,version'
+      ],
+      '.flow': [
+  ...
+      '.next': [
+  +     'n,params,progressKey,reason,reasonCode,reasonTxt,role,skills,stage'
+  -     'n,params,progressKey,reason,reasonCode,reasonText,role,skills,stage'
+      ],
+      '.stages[]': [
+        'attempt,commit,file,id,n,params,reason,reasonCode,reasonText,result,role,skills,state,title,titleText'
+      ]
+    }
+  
+      at TestContext.<anonymous> (file:///<worktree>/plugins/openspec/hooks/flow-check.test.mjs:1437:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async TestContext.<anonymous> (file:///<worktree>/plugins/openspec/hooks/flow-check.test.mjs:1434:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { '': [ 'change,end,flow,head,next,previous,schema,script,stages,version' ], '.flow': [ 'installed,pinned,version' ], '.next': [ 'n,params,progressKey,reason,reasonCode,reasonTxt,role,skills,stage' ], '.stages[]': [ 'attempt,commit,file,id,n,params,reason,reasonCode,reasonText,result,role,skills,state,title,titleText' ] },
+    expected: { '': [ 'change,end,flow,head,next,previous,schema,script,stages,version' ], '.flow': [ 'installed,pinned,version' ], '.next': [ 'n,params,progressKey,reason,reasonCode,reasonText,role,skills,stage' ], '.stages[]': [ 'attempt,commit,file,id,n,params,reason,reasonCode,reasonText,result,role,skills,state,title,titleText' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/flow-check.test.mjs: FAIL 8.4s
+FAIL 4.9s plugins/openspec/hooks/change-state-stages.test.mjs
+FAIL 8.4s plugins/openspec/hooks/flow-check.test.mjs
+suite: 2 files, 27 tests, 17 pass, 10 fail, 8.4s, concurrency 10

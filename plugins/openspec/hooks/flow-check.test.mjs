@@ -16,6 +16,7 @@ import { gitRepo, put, commitAll, git, fakeGh, openspecStub, PR_FILES_KEY, TASKS
 import { collectState, nextStep, approvalState } from './deliver-check.mjs';
 import { conductState } from './conduct-check.mjs';
 import { REL_CONFIG, NOTE_TEXT, DECISIONS, ADR_FEAT, releaseLayout, stepCommit } from './deliver-check-fixtures.mjs';
+import { captureOf, shapeOf, typesTable, keysTable } from './panel-capture-fixtures.mjs';
 import { fakeGitFile, fakeGitActive, realGit, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
@@ -1384,6 +1385,58 @@ test('flow-check inLanguage on a report with no next (an end) adds no next', () 
   const json = JSON.parse(cli(root, ['feat', '--json', '--lang', 'pt-BR']).stdout);
   assert.equal(json.next, null);
   assert.deepEqual(json.stages, []);
+});
+
+// ---- the panel's captures follow the CLI (coordination-panels, review round 1, test-coverage F1)
+
+// Invariant: each `flow-check --json` capture of plugins/panel/hooks/fixtures/flow.ts has the key paths, the types at each path and the
+// key set of each object that the CLI prints for a change in the same situation (a stage list with a not-applicable stage, and a
+// `next`), in the capture's language, both ways; so a field the CLI renames or drops (`titleText`, `reasonText`) fails here and not
+// only on the panel. A reason's `params` is an open map whose keys follow its `reasonCode` (TEXT): it is typed, not walked into.
+// Layer: flow-check.mjs#main through `cli` (fake openspec). Suite: flow-check.
+const FLOW_OPEN = { open: ['.stages[].params', '.next.params'] };
+const FLOW_CAPTURES = [['FLOW_STDOUT', 'pt-BR'], ['FLOW_NOT_APPLICABLE_STDOUT', 'pt-BR'], ['FLOW_STDOUT_EN', 'en'], ['FLOW_NOT_APPLICABLE_STDOUT_EN', 'en']];
+// The CLI's JSON for `liveChange({ review: 'failed' })`, a change with a not-applicable stage (mockup) and a `next`, in `lang`.
+const printedFlow = (lang) => {
+  const r = cli(liveChange({ review: 'failed' }), ['feat', '--json', '--lang', lang]);
+  assert.equal(r.code, 0, r.stdout);
+  return JSON.parse(r.stdout);
+};
+
+test('flow-check panel captures: the printed JSON has a not-applicable stage and a next, each capture a next', async (t) => {
+  for (const lang of ['pt-BR', 'en']) {
+    await t.test(lang, () => {
+      const json = printedFlow(lang);
+      assert.equal(stageOf(json, 'mockup').state, 'not-applicable');
+      assert.notEqual(json.next, null);
+      assert.equal(json.end, null);
+    });
+  }
+  for (const [name] of FLOW_CAPTURES) {
+    await t.test(name, () => {
+      const capture = captureOf('flow.ts', name);
+      assert.equal(capture.stages.some((s) => s.state === 'not-applicable'), name.includes('NOT_APPLICABLE'), 'a not-applicable stage in the _NOT_APPLICABLE captures');
+      assert.notEqual(capture.next, null);
+    });
+  }
+});
+
+test('flow-check panel captures: each capture of fixtures/flow.ts has the key paths and types the CLI prints, both ways', async (t) => {
+  for (const [name, lang] of FLOW_CAPTURES) {
+    await t.test(name, () => {
+      assert.deepEqual(typesTable(shapeOf(captureOf('flow.ts', name), FLOW_OPEN)), typesTable(shapeOf(printedFlow(lang), FLOW_OPEN)));
+    });
+  }
+});
+
+test('flow-check panel captures: each object of fixtures/flow.ts has exactly the keys the CLI prints at its path', async (t) => {
+  for (const [name, lang] of FLOW_CAPTURES) {
+    await t.test(name, () => {
+      const printed = keysTable(shapeOf(printedFlow(lang), FLOW_OPEN));
+      for (const sets of Object.values(printed)) assert.equal(sets.length, 1, 'one key set per path when printed');
+      assert.deepEqual(keysTable(shapeOf(captureOf('flow.ts', name), FLOW_OPEN)), printed);
+    });
+  }
 });
 
 // ---- the readout in both languages

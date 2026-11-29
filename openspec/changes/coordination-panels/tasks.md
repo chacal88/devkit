@@ -587,7 +587,7 @@ numbers nothing for it. No new file names
 
 ## 7. Review round 1
 
-- [ ] 7.1 Producer-side key paths of the flow and state fixtures (review round 1, test-coverage F1; D-15),
+- [x] 7.1 Producer-side key paths of the flow and state fixtures (review round 1, test-coverage F1; D-15),
   written by the implementer (in progress). In `plugins/openspec/hooks/flow-check.test.mjs`, T-20 style:
   every key path of each capture of `plugins/panel/hooks/fixtures/flow.ts` is a key path of
   `flow-check.mjs <id> --json`'s output, and the reverse, with the same JSON type. In

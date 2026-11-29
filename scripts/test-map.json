@@ -1086,6 +1086,11 @@
       "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs",
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
     ],
+    "plugins/openspec/hooks/panel-capture-fixtures.mjs": [
+      "plugins/openspec/hooks/change-state-stages.test.mjs",
+      "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/roadmap-board.test.mjs"
+    ],
     "plugins/openspec/hooks/project-loop-fixtures.mjs": [
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
       "plugins/openspec/hooks/project-loop-next.test.mjs",
@@ -1483,8 +1488,10 @@
     ],
     "plugins/panel/": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/change-state-stages.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
       "plugins/openspec/hooks/deliver-check-cli.test.mjs",
+      "plugins/openspec/hooks/flow-check.test.mjs",
       "plugins/openspec/hooks/roadmap-board.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs"
     ],
