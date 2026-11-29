@@ -457,15 +457,13 @@ band); task 6.2, one screen with `language: en` and the validator's calls line. 
 flow-check output of that read) go to `proof/live-*.md`; the pr-verifier copies them into `evidence.md`
 before the first review round.
 
-## Sources: a provisional reading of the record
+## Sources beyond the state and the board
 
-Provisional: the change panel reads, for the one change shown, its `proposal.md` summary line (AC-5,
-mockup.md #4), and the pane reads the project's `openspec/config.yaml` (the opt-in, the help panel's
-"This project", AC-7, and the header's driver and ship mode). ADR [coordination-panels] decision 3 names
-`flow-check`, `tasks.md` and the stage header as the three extra sources and decision 4 is titled "No
-other source"; the stage attempt comes from `flow-check`'s `attempt` (which reads the stage header), so
-the pane parses no stage header itself. Until the record names the two reads, they stand on the
-requirements (assumption 33, AC-5); the readiness review or the adr-author settles the record's text.
+The change panel reads, for the one change shown, its `proposal.md` summary line (AC-5, mockup.md #4),
+and the pane reads the project's `openspec/config.yaml` (the opt-in, the help panel's "This project",
+AC-7, and the header's driver and ship mode). ADR [coordination-panels] decision 3 names both reads
+beside `flow-check`, `tasks.md` and the stage header; the stage attempt comes from `flow-check`'s
+`attempt` (which reads the stage header), so the pane parses no stage header itself.
 
 ## Alternatives considered
 
