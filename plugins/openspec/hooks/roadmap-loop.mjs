@@ -917,7 +917,7 @@ export function collectRoadmap(cwd, {
       const name = all.find((r) => r.name !== roadmap && idsOf(r).includes(id))?.name;
       let action = null;
       try { action = nextAction(start, id, { env, lang: l, openspec, gh }); } catch (e) { if (!(e instanceof LoopUsageError)) throw e; }
-      if (!name || (action && isPrevious(action))) continue;
+      if (!name || !action || isPrevious(action)) continue; // no owner, no readable action (LoopUsageError) or the previous script: the row stays outside
       heldBy[id] = name;
       otherActions[id] = action;
       otherRuns[name] ??= readRun(runFilePath(start, name));

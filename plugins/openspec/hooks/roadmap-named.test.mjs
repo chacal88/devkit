@@ -3,7 +3,7 @@
 // The module is read as a namespace so a missing export fails its own test and not the whole file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { symlinkSync, mkdirSync, writeFileSync, readFileSync, existsSync, renameSync, readdirSync, realpathSync } from 'node:fs';
+import { chmodSync, symlinkSync, mkdirSync, writeFileSync, readFileSync, existsSync, renameSync, readdirSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -1320,6 +1320,68 @@ test('round-29 AC-4 status lists a named roadmap\'s open change in its state\'s 
 test('round-29 AC-4 status names the roadmap in Brazilian Portuguese with "do roadmap"', () => {
   const out = cmd(openOnAlpha(), ['status', '--lang', 'pt-BR', '--load-limit', '80']).stdout;
   assert.ok(rowsOf(out).some((r) => /^a1 .* · do roadmap alpha$/.test(r)), out);
+});
+
+// Invariant (round-29 AC-4, D-5): a named roadmap's change takes its state from that roadmap's own run file (`roadmap-run-<name>.json`) and its own action,
+// never from the default roadmap's run; a change that began under the previous script, or that the board cannot read, stays under "Outside the roadmap".
+// Layer: roadmap-loop.mjs#collectRoadmap (otherRuns, otherActions) and #boardRows, through `status`. Suite: roadmap-named.
+const blockOf = (out, id) => {
+  let block = null;
+  for (const line of out.split('\n')) {
+    if (line && !/^\s/.test(line)) block = line;
+    else if (new RegExp(`^\\s+${id}\\s`).test(line)) return block;
+  }
+  return null;
+};
+
+test('round-29 AC-4 a change declared blocked in the alpha run file lands under "Blocked" with its roadmap named, though the default run declares nothing', () => {
+  const root = openOnAlpha();
+  writeRunAt(alphaFile(root), { declared: { a1: { state: 'blocked', why: 'tests-red', params: { phase: '1' } } } });
+  const out = statusOf(root);
+  assert.match(blockOf(out, 'a1') ?? '', /^Blocked/, out);
+  assert.ok(rowsOf(out).some((r) => /^a1 .*tests.* · roadmap alpha$/i.test(r)), out);
+  assert.match(blockOf(out, 'd1') ?? '', /^Waiting for you/, `the default roadmap's change is not moved: ${out}`);
+});
+
+test('round-29 AC-4 the same declaration in the default run file does not move the alpha change (the board reads the roadmap\'s own run)', () => {
+  const root = openOnAlpha();
+  writeRunAt(RUN.runFilePath(root), { declared: { a1: { state: 'blocked', why: 'tests-red', params: { phase: '1' } } } });
+  const out = statusOf(root);
+  assert.match(blockOf(out, 'a1') ?? '', /^Waiting for you/, out);
+});
+
+test('round-29 AC-4 an alpha change with nothing declared lands under "Waiting for you" from its own action (the grill), naming the roadmap', () => {
+  const out = statusOf(openOnAlpha());
+  assert.match(blockOf(out, 'a1') ?? '', /^Waiting for you/, out);
+  assert.ok(rowsOf(out).some((r) => /^a1 .* · roadmap alpha$/.test(r) && !/^a1 · roadmap alpha$/.test(r)), `the row carries its state's text: ${out}`);
+});
+
+test('round-29 AC-4 an alpha change that began under the previous script stays under "Outside the roadmap" with today\'s text', () => {
+  const root = openOnAlpha();
+  put(root, { 'openspec/changes/a1/requirements.md': 'no stage header here\n' });
+  commitAll(root, 'a1 under the previous script');
+  const out = statusOf(root);
+  assert.match(blockOf(out, 'a1') ?? '', /^Outside the roadmap/, out);
+  assert.ok(rowsOf(out).some((r) => /^a1 not on the roadmap: /.test(r)), out);
+  assert.ok(!rowsOf(out).some((r) => /^a1 .*· roadmap alpha$/.test(r)), out);
+});
+
+test('round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints', () => {
+  const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1') }, { roadmap: ROUND_ONE('[ ] d1') });
+  addOpen(root, 'a1');
+  addOpen(root, 'd1');
+  chmodSync(join(root, 'openspec/changes/a1/.openspec.yaml'), 0o000); // a read error that is not "missing": nextAction throws LoopUsageError
+  const r = doStatus(root);
+  assert.equal(r.code, 0, r.stderr);
+  assert.match(blockOf(r.stdout, 'a1') ?? '', /^Outside the roadmap/, r.stdout);
+  assert.ok(!rowsOf(r.stdout).some((x) => /^a1 .*· roadmap alpha$/.test(x)), r.stdout);
+  assert.match(blockOf(r.stdout, 'd1') ?? '', /^Waiting for you/, r.stdout);
+});
+
+test('round-29 AC-4 an open change no roadmap lists is under "Outside the roadmap" and names no roadmap', () => {
+  const out = statusOf(openOnAlpha());
+  assert.match(blockOf(out, 'loose') ?? '', /^Outside the roadmap/, out);
+  assert.ok(!rowsOf(out).some((r) => /^loose .*· roadmap /.test(r)), out);
 });
 
 test('round-29 AC-4 a change no roadmap lists stays outside, and status --json keeps its fields (guard of today, passes on the base)', () => {
