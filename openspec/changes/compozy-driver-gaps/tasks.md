@@ -193,10 +193,10 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   cite only `proof/real-run.md`, and whose row for the selective gate copies the `selected` lines and
   the `suite:` line of `node scripts/test-suite.mjs --own-files` (or names the file under `proof/`
   that holds them) (AC-8). Check: `evidence.md` exists with its stage header `result=passed`.
-- [ ] 5.3 The scope and the plan. Run `git diff --stat main -- plugins/openspec/hooks/train-loop.mjs plugins/openspec/hooks/roadmap-loop.mjs`
+- [x] 5.3 The scope and the plan. Run `git diff --stat main -- plugins/openspec/hooks/train-loop.mjs plugins/openspec/hooks/roadmap-loop.mjs`
   (empty) and `openspec validate compozy-driver-gaps --type change --strict` (valid) (AC-7). Check:
   both outputs are copied into `evidence.md`'s scope row.
-- [ ] 5.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check`
+- [x] 5.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check`
   exits 0.
 
 ## Workflow follow-up
