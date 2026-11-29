@@ -1038,11 +1038,13 @@ export function runOf(input, events = transcriptEvents(input)) {
 const TICK_TAG = /<scheduled-task name="(devkit-roadmap-tick-[^"]*)"/;
 // `tick-gate.mjs` computes the same task id (D-5) and reads the same line: a copy, because `guard.mjs` is also downloaded alone (ci mode) and loads no sibling at the top.
 const tickTaskId = (root) => `devkit-roadmap-tick-${basename(root).toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 24)}-${createHash('sha256').update(root).digest('hex').slice(0, 8)}`;
+// The same rule as `tick-gate.mjs`'s `isTaskIdOf` (D-33): the root's task id, or it with `-<n>` of one to four digits and no leading zero. A copy, as above.
+const isTickTaskIdOf = (name, root) => { const id = tickTaskId(root); return name === id || (name.startsWith(`${id}-`) && /^[1-9]\d{0,3}$/.test(name.slice(id.length + 1))); };
 function rootOfTickPrompt(prompt) {
   const tag = TICK_TAG.exec(prompt);
   if (!tag) return null;
   const line = prompt.slice(tag.index + tag[0].length).match(/^devkit-roadmap-tick: (.+?)\s*$/m);
-  return line && tickTaskId(line[1]) === tag[1] ? line[1] : null;
+  return line && isTickTaskIdOf(tag[1], line[1]) ? line[1] : null;
 }
 function tickRootOf(content) {
   const text = String(content);
@@ -1469,6 +1471,15 @@ const runLine = () => new RegExp(`^devkit-roadmap: (?:([a-z0-9][a-z0-9-]*) )?(?:
 // Whether the session's root (`findRoot` of its cwd, or null) is the root a tick's message names.
 const sameRoot = (a, b) => { try { return a !== null && realpathSync(a) === realpathSync(b); } catch { return a !== null && resolve(a) === resolve(b); } };
 
+// Whether the session's root and the tick's root are one folder or two checkouts of one repository (helper-conductor D-32): `sameRoot`, or the same common git dir
+// read by `commonDirOf` (`node:fs` only, no process). A root with no readable `.git` is only ever the same folder.
+const sameClone = (a, b) => {
+  if (sameRoot(a, b)) return true;
+  if (a === null) return false;
+  const [common, other] = [commonDirOf(a), commonDirOf(b)];
+  return common !== null && other !== null && sameRoot(common, other);
+};
+
 // The roadmap run a session is in, read from the transcript's events like `runOf` (design roadmap-coordinator D-11): { command, stopping }
 // when the newest typed slash command is `/devkit roadmap ...` (bare or plugin-scoped) and a tool result carrying a line
 // `devkit-roadmap: <n>` or `devkit-roadmap: stop` follows it (with a roadmap name and a round before the word, D-5); `stopping` is whether the newest such line says stop;
@@ -1482,7 +1493,7 @@ export function roadmapRunOf(input, events = transcriptEvents(input)) {
   let last = null;
   for (const event of events) {
     if (event.typed) {
-      if (event.tickRoot !== undefined && !sameRoot(findRoot(input?.cwd ?? process.cwd()), event.tickRoot)) { command = null; last = null; continue; } // another root's tick
+      if (event.tickRoot !== undefined && !sameClone(findRoot(input?.cwd ?? process.cwd()), event.tickRoot)) { command = null; last = null; continue; } // another root's tick
       if (!isDevkitVerb(event.typed, 'status') && !isDevkitVerb(event.typed, 'train')) {
         command = isDevkitVerb(event.typed, 'roadmap') ? event.typed : null;
         last = null;

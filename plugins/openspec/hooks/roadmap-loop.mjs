@@ -36,7 +36,7 @@ import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied } from './run-file.mjs';
-import { taskIdOf, promptOf } from './tick-gate.mjs';
+import { taskIdOf, promptOf, isTaskIdOf } from './tick-gate.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { waitForSlot, releaseSlots } from './test-slots.mjs';
 import { writeRequest, parseRequest, writeAnswer, readAnswer, RequestError } from './request-file.mjs';
@@ -1173,6 +1173,7 @@ function runCmd(args, ctx) {
   if (!session) throw new LoopUsageError(`run needs --session; ${USAGE}`);
   const report = taskReportOf(opts);
   if (report?.kind === 'refused') return plain(render(lang, 'roadmap-no-task'));
+  if (report?.id !== undefined && !isTaskIdOf(report.id, start)) return plain(render(lang, 'roadmap-task-id-unread', { id: report.id, task: taskIdOf(start) })); // D-33: the hooks would not read a firing of that task
   const file = runFilePath(start, roadmap);
   if (word.kind === 'stop' && !readRun(file).task) return legacyStop(ctx, { opts, start, lang, listed, roadmap, round });
   const now = new Date().toISOString();

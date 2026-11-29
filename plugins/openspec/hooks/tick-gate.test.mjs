@@ -5,7 +5,7 @@
 // and with a PATH whose `git` and `gh` exit 1, so the hook is shown to start neither. Every fixture is a folder of the test.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, readFileSync, rmSync, realpathSync, chmodSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, rmSync, realpathSync, chmodSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { join, dirname, basename } from 'node:path';
@@ -501,11 +501,37 @@ test('tick-gate AC-3 hooks.json: UserPromptSubmit lists tick-gate.mjs first, wit
   assert.deepEqual(hooks.UserPromptSubmit, [{ hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/tick-gate.mjs"', timeout: 10 }] }]);
 });
 
-test('tick-gate AC-3 hook: a tag of another task\'s name prints nothing', () => {
+// Invariant (D-33): a firing of this project's tick envelope is never let through silently, and any other prompt prints nothing. Layer: `gate`. Suite: the hook's tests.
+test('tick-gate AC-3 hook: a devkit-roadmap-tick tag whose name is neither this root\'s task id nor it with -<n>, its line naming this root, blocks with the reason naming the task and logs task-id-unread; a tag of another task\'s name or a line of another root prints nothing', () => {
   const world = repo();
+  const log = join(world.base, 'unread.log');
   world.put(runOn({ task: null }));
-  assert.equal(fire(world, ENVELOPE(world.main, 'devkit-roadmap-tick-other-12345678')).out, null);
-  assert.equal(fire(world, ENVELOPE(world.main, 'some-other-task')).out, null);
+  const reason = (name) => `devkit roadmap: this scheduled task is ${name}, which is not this project's task (${taskIdOf(world.main)}, or it followed by -<n>); delete it in the app and type /devkit roadmap again`;
+  for (const name of ['devkit-roadmap-tick-other-12345678', `${taskIdOf(world.main)}-02`, `${taskIdOf(world.main)}-12345`, `${taskIdOf(world.main)}x`]) {
+    assert.deepEqual(fire(world, ENVELOPE(world.main, name), { session: 'sess-7', env: { DEVKIT_HOOK_LOG: log } }).out, { decision: 'block', reason: reason(name) }, name);
+  }
+  assert.deepEqual(fire(world, FIRING(world.main, 'devkit-roadmap-tick-other-12345678')).out, { decision: 'block', reason: reason('devkit-roadmap-tick-other-12345678') }, 'the real firing');
+  const lines = readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.equal(lines.length, 4);
+  assert.deepEqual(lines.map(({ mode, decision, why }) => ({ mode, decision, why })), Array(4).fill({ mode: 'prompt', decision: 'block', why: 'task-id-unread' }));
+  const quiet = join(world.base, 'quiet.log');
+  const elsewhere = join(world.base, 'elsewhere');
+  assert.equal(fire(world, ENVELOPE(world.main, 'some-other-task'), { env: { DEVKIT_HOOK_LOG: quiet } }).out, null);
+  assert.equal(fire(world, ENVELOPE(elsewhere, 'devkit-roadmap-tick-other-12345678'), { env: { DEVKIT_HOOK_LOG: quiet } }).out, null, 'a line of another root');
+  assert.equal(existsSync(quiet), false, 'nothing logged for them');
+});
+
+test('tick-gate AC-3 hook: a tag named the root\'s task id followed by -2 lets a ready firing through with the tick\'s note, in the envelope and the real firing, as the id itself does', () => {
+  const world = repo();
+  world.put(runOn());
+  for (const [form, build] of [['envelope', ENVELOPE], ['real firing', FIRING]]) {
+    const own = fire(world, build(world.main), { session: 'sess-8' }).out;
+    for (const suffix of ['-2', '-17', '-9999']) {
+      const { out } = fire(world, build(world.main, `${taskIdOf(world.main)}${suffix}`), { session: 'sess-8' });
+      assert.deepEqual(out, own, `${form} ${suffix}`);
+    }
+    assert.match(own.hookSpecificOutput.additionalContext, /^devkit tick note: session sess-8\./, form);
+  }
 });
 
 test('tick-gate AC-3 hook: any other prompt, a payload that does not parse and an empty stdin print nothing', () => {

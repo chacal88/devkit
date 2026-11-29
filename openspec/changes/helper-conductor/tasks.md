@@ -792,7 +792,7 @@ The tasks run in the order listed (7.10 and 7.11 before 7.8). Run each file thro
   `proof/real-run-recipe.md`.
   Check: `grep -n "Payload form (task 6.1, round 2)" openspec/changes/helper-conductor/proof/decision.md`
   prints one line, and `python3 scripts/check.py` exits 0.
-- [ ] 7.10 A tick's session from its change's worktree (D-32, defect 7): the D-32 rows first, test
+- [x] 7.10 A tick's session from its change's worktree (D-32, defect 7): the D-32 rows first, test
   first (the new `conductor locks envelope run: a tick's session whose hook payload's cwd is a linked
   worktree of the root …` and `conductor locks real firing: from the claimed change's worktree …` in
   `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`), each seen red at 5d16c21c (null from the
@@ -805,7 +805,7 @@ The tasks run in the order listed (7.10 and 7.11 before 7.8). Run each file thro
   `plugins/openspec/hooks/guard.mjs`, `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`.
   Check: `node scripts/test-suite.mjs --test-name-pattern="^(conductor locks|tick-gate AC-3 hook)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/tick-gate.test.mjs`
   passes, and `grep -c "sameRoot(findRoot" plugins/openspec/hooks/guard.mjs` prints `0`.
-- [ ] 7.11 The task id the app gave (D-33, defect 8): the D-33 rows first, test first (the new
+- [x] 7.11 The task id the app gave (D-33, defect 8): the D-33 rows first, test first (the new
   `conductor locks envelope copies: … followed by -<n> …`, the two new `conductor AC-2 run: --after
   task=installed:<taskId>-2 …` and `… records nothing and prints the reply roadmap-task-id-unread`,
   the new `conductor skill typed: a listed task with the taskId or the taskId followed by -<n> …` in

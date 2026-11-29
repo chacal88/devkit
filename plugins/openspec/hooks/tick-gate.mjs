@@ -30,18 +30,40 @@ export function taskIdOf(root) {
 // D-5's stored prompt of the task, two lines: the root, then what a session does with the hook's note.
 export const promptOf = (root) => `devkit-roadmap-tick: ${root}\nRun the devkit roadmap tick as the devkit tick note of this prompt says, and follow its output. With no note, change nothing and end the turn.`;
 
+// Whether a tag's name is the task of the root `root`: its computed id, or that id followed by `-<n>` (one to four digits, no leading zero), the form the app gives
+// when the id is taken (D-33). The computed id ends in 8 hexadecimal digits and a suffix is never that long, so it is never another root's id.
+export const isTaskIdOf = (name, root) => {
+  const id = taskIdOf(root);
+  return name === id || (name.startsWith(`${id}-`) && /^[1-9]\d{0,3}$/.test(name.slice(id.length + 1)));
+};
+
+// The scheduler's `<scheduled-task name="devkit-roadmap-tick-…">` tag of a prompt and, after it, at the start of a line, `devkit-roadmap-tick: <root>`: { name, root },
+// or null when there is no tag or no such line. The one reader of both `rootOfPrompt` and `unreadTaskOf`.
+const tagAndLine = (prompt) => {
+  const tag = prompt.match(/<scheduled-task name="(devkit-roadmap-tick-[^"]*)"/);
+  if (!tag) return null;
+  const line = prompt.slice(tag.index + tag[0].length).match(/^devkit-roadmap-tick: (.+?)\s*$/m);
+  return line ? { name: tag[1], root: line[1] } : null;
+};
+
 // The root a tick's prompt names, or null: the envelope (the scheduler's `<scheduled-task name="devkit-roadmap-tick-…">` tag, then
-// at the start of a line `devkit-roadmap-tick: <root>`, the root's task id being the tag's name) or the bare stored prompt (its first
+// at the start of a line `devkit-roadmap-tick: <root>`, the root's task id, or it with `-<n>`, being the tag's name) or the bare stored prompt (its first
 // line is exactly `devkit-roadmap-tick: <root>`).
 export function rootOfPrompt(prompt) {
   if (typeof prompt !== 'string') return null;
-  const tag = prompt.match(/<scheduled-task name="(devkit-roadmap-tick-[^"]*)"/);
-  if (tag) {
-    const line = prompt.slice(tag.index + tag[0].length).match(/^devkit-roadmap-tick: (.+?)\s*$/m);
-    return line && taskIdOf(line[1]) === tag[1] ? line[1] : null;
+  if (/<scheduled-task name="(devkit-roadmap-tick-[^"]*)"/.test(prompt)) {
+    const found = tagAndLine(prompt);
+    return found && isTaskIdOf(found.name, found.root) ? found.root : null;
   }
   const first = prompt.match(/^devkit-roadmap-tick: (.+?)\s*(?:\n|$)/);
   return first && first.index === 0 ? first[1] : null;
+}
+
+// A firing of this project's tick envelope whose tag's name is no task id of its root (D-33): { name, root }, or null (no tag, no line, or the name is the root's).
+export function unreadTaskOf(prompt) {
+  if (typeof prompt !== 'string') return null;
+  const found = tagAndLine(prompt);
+  return found && !isTaskIdOf(found.name, found.root) ? found : null;
 }
 
 const shellQuote = (text) => `'${text.replace(/'/g, `'\\''`)}'`;
@@ -78,9 +100,15 @@ export async function gate(raw, env = process.env) {
   try { payload = JSON.parse(raw); } catch { return null; }
   if (!isObject(payload)) return null;
   const root = rootOfPrompt(payload.prompt);
-  if (root === null) return null;
+  const unread = root === null ? unreadTaskOf(payload.prompt) : null;
+  if (root === null && unread === null) return null;
   const { findRoot, optedIn } = await import('./guard.mjs');
   const found = findRoot(typeof payload.cwd === 'string' ? payload.cwd : process.cwd());
+  if (unread !== null) { // D-33: a firing of this project's envelope that no task id of the root names is never let through silently
+    if (found === null || !sameFolder(found, unread.root) || !optedIn(unread.root)) return null;
+    logDecision(env, typeof payload.session_id === 'string' ? payload.session_id : null, 'block', 'task-id-unread');
+    return { decision: 'block', reason: `devkit roadmap: this scheduled task is ${unread.name}, which is not this project's task (${taskIdOf(unread.root)}, or it followed by -<n>); delete it in the app and type /devkit roadmap again` };
+  }
   if (found === null || !sameFolder(found, root) || !optedIn(root)) return null;
   const { readRun, localRunFiles, localFacts, tickReady } = await import('./run-file.mjs');
   // Every run file of the clone, the default first (D-3): a missing file reads as no run; one that exists but is no JSON object prints nothing for the firing.
