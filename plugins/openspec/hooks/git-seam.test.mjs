@@ -100,6 +100,9 @@ const FOUR_FOLDERS = ['plugins/openspec/hooks', 'plugins/openspec/skills/devkit/
 const GUARD = 'plugins/openspec/hooks/guard.mjs';
 const COPIES = ['plugins/openspec/hooks/machine-probe.mjs', 'plugins/core/skills/review-change/scripts/git-seam.mjs'];
 const MARK_START = '// ---- git seam (ADR [git-seam-tests]): every git spawn of the pack goes through here; keep each copy equal';
+// The delivery train's join renumbers the ADR citation in the copies (`ADR [git-seam-tests]` becomes `ADR 0041`), so the marker line
+// is matched with either, and MARK_START is the line as the branch writes it.
+const MARK_START_LINE = /^\/\/ ---- git seam \(ADR (?:\[git-seam-tests\]|\d{4})\): every git spawn of the pack goes through here; keep each copy equal$/;
 const MARK_END = '// ---- end of the git seam';
 const SPAWNERS = new Set(['spawn', 'spawnSync', 'execFile', 'execFileSync', 'exec', 'execSync', 'fork']);
 const REGEX_AFTER_WORD = new Set(['return', 'typeof', 'case', 'in', 'of', 'else', 'do', 'new', 'throw', 'void', 'delete', 'await', 'yield']);
@@ -210,7 +213,7 @@ function tokenize(text) {
 // The lines of the seam block, from the first marker line to the last, or null; and its text.
 function blockLines(text) {
   const rows = text.split('\n');
-  const from = rows.findIndex((row) => row === MARK_START);
+  const from = rows.findIndex((row) => MARK_START_LINE.test(row));
   const to = rows.findIndex((row) => row === MARK_END);
   return from >= 0 && to > from ? { from: from + 1, to: to + 1, text: `${rows.slice(from, to + 1).join('\n')}\n` } : null;
 }
@@ -405,6 +408,24 @@ test('git-seam-tests C-7 a copy of the block that differs from guard.mjs\'s is n
     assert.deepEqual(copyProblems(guard, { [copy]: 'export const x = 1;\n', [other]: block }), [`${copy}: the seam block is missing or differs from ${GUARD}'s`], `${copy} has none`);
   }
   assert.deepEqual(copyProblems('no block\n', {}), [`${GUARD}: holds no seam block`]);
+});
+
+// What the delivery train's join does to a change's citations: `ADR [git-seam-tests]` becomes `ADR 0041` (the bracketed id is dropped
+// for the ADR's number) in the files it rewrites, the three copies of the block among them (train 32's head, proof/train-head.txt).
+const renumbered = (text, number) => text.replaceAll('[git-seam-tests]', number);
+
+test('git-seam-tests C-12 the block is found, and the copies compare equal, after the train renumbers the ADR citation in them', () => {
+  const block = `${MARK_START}\nexport const x = 1;\n${MARK_END}\n`;
+  const train = renumbered(block, '0041');
+  assert.notEqual(train, block, 'the join rewrote the marker line');
+  assert.ok(train.includes('(ADR 0041)') && !train.includes('[git-seam-tests]'));
+  assert.equal(blockLines(train)?.text, train, 'a renumbered block is still a block');
+  assert.equal(blockLines(`import a from 'a';\n${block}`)?.text, block, 'and the placeholder one');
+  const guard = `import a from 'a';\n${train}rest();\n`;
+  assert.deepEqual(copyProblems(guard, { 'plugins/openspec/hooks/machine-probe.mjs': `// probe\n${train}more\n`, 'plugins/core/skills/review-change/scripts/git-seam.mjs': `import b;\n${train}` }), [], 'three renumbered copies are equal');
+  assert.deepEqual(scanSource('plugins/openspec/hooks/x.mjs', `${renumbered(MARK_START, '0041')}\nconst GIT_RUNNER = Symbol.for('devkit.git-runner');\n${MARK_END}\n`), [], 'a renumbered block may name its symbol');
+  assert.equal(blockLines(renumbered(block, '41')), null, 'a number that is no four digits is no ADR number');
+  assert.equal(blockLines(block.replace('every git spawn', 'some git spawn')), null, 'another marker text is no block');
 });
 
 test('git-seam-tests C-8 a listed exception passes at its line and form, and a second spawn in the same file fails', () => {
