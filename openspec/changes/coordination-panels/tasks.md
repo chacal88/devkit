@@ -603,7 +603,7 @@ numbers nothing for it. No new file names
 - [ ] 7.3 Conductor: once 7.9 is green on the fixed head, `evidence.md` refreshed by the pr-verifier, and
   review round 2 with the three reviewers that rejected round 1 (adr-reviewer, spec-reviewer,
   test-coverage-reviewer). Done when the round's verdict files are written.
-- [ ] 7.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
+- [x] 7.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
   exits 0 on the fixed head after 7.1 and 7.2 (the evidence gate again); AC-4, AC-7 and every AC the earlier
   phases covered.
 
