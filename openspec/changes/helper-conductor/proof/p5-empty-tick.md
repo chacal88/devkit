@@ -57,3 +57,15 @@ envelope, and the hook recognised both.
   way, and what the app counts for a blocked firing. Task 6.1 measures it on the owner's Mac.
 
 The scratch folder `/var/tmp/devkit-hc-tick`, created by this session, is removed after.
+
+## Scheduled firing (measured 2026-11-29 in the run of `run-1.md`; loop started by a script call, not a typed command)
+
+- Hook on a scheduled firing: the `UserPromptSubmit` hook ran on every firing (28 `mode: prompt` lines in `run-real-2/hook.jsonl`); D-1's first stop case (a firing that does not pass through it) did **not** occur.
+- Blocked firings: eight `decision: block` lines (`helpers-full` x7, `no-task` x1). Each such run: `status: succeeded`, about 1.4 s, `list_events` "done (success), 0 turns", no assistant message: **no model call**, so D-1's second stop case did not occur. The tokens the app shows: not read.
+- Passing firings: `allow, why: ready`; the note reached the session (`devkit tick note: session ... Run: node ".../roadmap-loop.mjs" tick --session ...`; flags `--lang pt-BR --load-limit 400 --machines '[]'` from the third firing, none before). One passing firing (`b90a89ad`, model `claude-fable-5-2`): 40 model calls, 14 162 output tokens, 4.3 M cache-read tokens.
+- `*/5 * * * *`: accepted by `create_scheduled_task`; the shortest interval accepted: not tried.
+- A second run while one is in flight: not tried.
+- Notification tool: ticks pushed owner lines (`pushedAt` set in `ownerWaits`, e.g. 11:38:19Z); the tool's name was not read from a transcript here.
+- Tool-approval pauses: none seen (`permission_mode: bypassPermissions` on every firing).
+- Payload form: the envelope (`<scheduled-task name=... file=...>` first), never the bare form.
+- D-1's third stop case, the note not reaching the session: did not occur. Revision for the owner: a project-scope install gave the hook no `CLAUDE_PLUGIN_OPTION_*` (no flags in the note) until the values were put in the project's settings `env`.

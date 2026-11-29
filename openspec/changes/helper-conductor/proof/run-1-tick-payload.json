@@ -1,0 +1,1 @@
+{"hook_event_name":"UserPromptSubmit","session_id":"s-probe-1","cwd":"$HOME/hc-run/hc-scratch","prompt":"devkit-roadmap-tick: $HOME/hc-run/hc-scratch\nRun the devkit roadmap tick as the devkit tick note of this prompt says, and follow its output. With no note, change nothing and end the turn."}
