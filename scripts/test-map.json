@@ -52,7 +52,13 @@
     "plugins/compozy/skills/test-tmp.mjs": [],
     "plugins/core/skills/review-change/scripts/test-tmp.mjs": [],
     "plugins/openspec/hooks/test-fixtures.mjs": [],
-    "plugins/openspec/hooks/test-tmp.mjs": []
+    "plugins/openspec/hooks/test-tmp.mjs": [],
+    "scripts/git-fake-preload.mjs": [
+      "plugins/openspec/hooks/git-fake.test.mjs"
+    ],
+    "scripts/git-fake.mjs": [
+      "plugins/openspec/hooks/git-fake.test.mjs"
+    ]
   },
   "files": {
     ".claude-plugin/marketplace.json": [
@@ -1530,6 +1536,7 @@
       "plugins/openspec/hooks/delivery-train-boarding.test.mjs",
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
+      "plugins/openspec/hooks/git-fake.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs",
       "plugins/openspec/hooks/test-tmp.test.mjs"
     ]

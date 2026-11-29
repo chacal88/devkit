@@ -95,19 +95,19 @@ gate pair runs under the lock of D-12, as a background command of the tool.
 
 ## 2. The fake, the switch and child processes (phase 2; no test file turns the fake on)
 
-- [ ] 2.1 `scripts/git-fake.mjs`'s repositories, the table, the refusals, the process shape and the
+- [x] 2.1 `scripts/git-fake.mjs`'s repositories, the table, the refusals, the process shape and the
   on-disk folder of D-5. New `plugins/openspec/hooks/git-fake.test.mjs` with F-1 to F-10 (D-11); the
   map entries of D-13 for `scripts/git-fake.mjs` and the new test. Check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/git-fake.test.mjs` passes, and
   `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/git-fake.test.mjs` passes
   (F-1's differential cases on both sides).
-- [ ] 2.2 `suiteGitMode`, `fakeGitFile()` with its `beforeEach`/`afterEach` refusal check,
+- [x] 2.2 `suiteGitMode`, `fakeGitFile()` with its `beforeEach`/`afterEach` refusal check,
   `realGit(t)` and `fakeGitActive()` (D-6); tests W-1, W-4, W-5, X-1 and F-6 (the refusal a caught
   error hides). Check: the two commands of 2.1 pass.
-- [ ] 2.3 Child processes and copies (D-6): `spawnNodeSync`, `spawnNode`, `fakeGitEnv`, `afterChild`,
+- [x] 2.3 Child processes and copies (D-6): `spawnNodeSync`, `spawnNode`, `fakeGitEnv`, `afterChild`,
   the state file, `scripts/git-fake-preload.mjs`, the read-back and its refusal of two writers, and
   `copyRepo`; its map entry (D-13); tests P-1 to P-6 and X-2. Check: the two commands of 2.1 pass.
-- [ ] 2.4 The runner (D-6): `scripts/test-suite.mjs` refuses a bad `DEVKIT_SUITE_GIT` (exit 2, then the
+- [x] 2.4 The runner (D-6): `scripts/test-suite.mjs` refuses a bad `DEVKIT_SUITE_GIT` (exit 2, then the
   usage line of line 41) and runs every file with `DEVKIT_SUITE_GIT=real` when `--own-files`, with or
   without `--direct`, picks the whole suite for a train branch, through `runFile`'s env (line 449);
   tests W-2 and W-3; the map links `git-fake.test.mjs` from `scripts/test-suite.mjs`. Check:
