@@ -374,7 +374,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   `change-loop-remote-state.test.mjs`; `openspec/config.yaml` selects every live reader of
   `proof/live-readers.txt`; the agent probe selects the folder key's list, not the whole suite. When
   one check fails, stop before the gate and report the sixteen sections to the coordinator (AC-8).
-- [ ] 3.13 The validation commands. Run `python3 scripts/gen-catalog.py --check`,
+- [x] 3.13 The validation commands. Run `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, `claude plugin validate .` and
   `openspec validate fast-suite --strict`. Check: each exits 0.
 - [ ] 3.14 Conductor: the final AC-3 measure (D-10, coordinator decision 10), after the last merge of
