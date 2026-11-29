@@ -1,0 +1,57 @@
+{
+  "file": "<scratch>/lpe-clone/openspec/changes/loop-place-and-evidence-followups/reviews/test-coverage-reviewer.md",
+  "outcome": {
+    "reviewer": "test-coverage-reviewer",
+    "declined": false,
+    "commit": "077657e2d5ca98928c902a57362fa40db485119f",
+    "uncommitted": false,
+    "heading": "## Coverage analysis — loop-place-and-evidence-followups",
+    "sections": "In-scope surfaces: scripts/test-suite.mjs (+ new scripts/test-suite-ran.mjs, scripts/test-map.json), plugins/openspec/hooks/guard.mjs (patch reading), plugins/core/skills/review-change/scripts/review-round.mjs (stage1 answer files), plus the text/doc/generated-seat edits that follow from those three.\nBlocking gaps (8-10 without a plan): 1\nSeams checked: testsRan + runFile's second .ran reporter -> caught by `loop-place-and-evidence-followups AC-1 testsRan leaves out the file's stand-in...` and the AC-1..AC-4 spawned-process tests in plugins/openspec/hooks/test-suite.test.mjs; judgedFiles selection (own-files files vs whole vs file args vs unfiltered) -> caught by the AC-4 own-files/whole-suite tests and the untouched `suite-speed AC-1 ... a pattern that matches nothing is not an error` test (still exits 0, proving the non-goal path is preserved); patchWrites reading rules (-p/-d/-i/operand/strip readings/pairing/quoting) -> caught by the AC-5/AC-6 unit tests in guard.test.mjs; guardBash wiring of patch into the readiness/ambiguous-change/implementer rules -> caught by the AC-5/AC-6 integration tests (bash() spawns the real hook); guardBash wiring of patch into the mainInRun ('in a /devkit run') rule -> gap, see F2; review-round stage1/verify/outcomes reading answer files vs inline objects -> caught by the AC-7 cli equivalence and failure-path tests in review-round.test.mjs; the cross-process reviewer-writes-its-own-answer-file flow (AC-8) -> gap, see F1 (mutation runs: 0).\n\n### Well covered\n- A judged file (named on the CLI, or selected by --own-files) where a name/skip pattern leaves no test to run is FAIL with a `no test ran under <patterns>` line, verified by spawning the real `node --test` runner against synthetic trees (AC-1 to AC-4 in plugins/openspec/hooks/test-suite.test.mjs), including the skip/todo-only case and the --own-files selection case, and the pre-existing `suite-speed AC-1 ... a pattern that matches nothing is not an error` test (unmodified) still asserts exit 0 for the non-judged whole-suite case, protecting the stated non-goal.\n- `patchWrites` reads `-p`, `-d`, `-i`/`<`/operand, the no-`-p` triple reading, `/dev/null`, header pairing, context diffs, git rename lines and quoted names, and marks every unreadable case (pipe, here-document, bare stdin, variable/`$()`/`<()`, missing file, no-name diff, bad escape) — all exercised directly in guard.test.mjs without mocking the filesystem (real tmp trees via patchWorld).\n- `review-round.mjs`'s `stage1Files`/`answerDir` path is proven equal to the inline `stage1` path by constructing real files on disk and asserting `deepEqual` on the full CLI JSON output for both `verify` and `outcomes`, plus the three failure modes (unreadable file, unparseable text, reviewer missing from the map) each giving the expected `failed` entry.",
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "blocking",
+        "location": "openspec/changes/loop-place-and-evidence-followups/tasks.md:101-107 (task 4.2); evidence.md absent",
+        "text": "AC-8's real review-round run on the `agents` path (stage1 with answerDir, verify/outcomes with stage1Files, success and failure paths) is required in evidence.md before the first review round (proposal.md AC-8, CLAUDE.md working rules); task 4.2 is unchecked, no evidence.md and no proof/agents-path/ folder exist at this head, so the cross-process flow (reviewer agent -> answer file -> review-round.mjs) is proven only by synthetic CLI tests, never by a real Agent-tool run.",
+        "disposition": null,
+        "status": "open",
+        "refutations": 0
+      },
+      {
+        "id": "F2",
+        "severity": "important",
+        "location": "plugins/openspec/hooks/guard.mjs:1505-1506,1532-1533",
+        "text": "The 'run rule' (mainInRun/runCodeReason) applied to patch targets through judge(), and the new standalone inRun check in the unreadable-patch branch, have no test anywhere: guard.test.mjs's bash() helper never sets transcript_path (mainInRun is always null there), and change-loop.test.mjs -- the file that does exercise mainInRun via sed -i/echo > under a transcript -- was not touched to add a patch case; deleting guard.mjs:1532-1533 would let the main session write product code via an unreadable patch during an active /devkit change run with no test going red, since bashWrites itself does not detect patch.",
+        "disposition": null,
+        "status": "open",
+        "refutations": 0
+      },
+      {
+        "id": "F3",
+        "severity": "nit",
+        "location": "scripts/test-suite.mjs:500-502 (summary); plugins/openspec/hooks/test-suite.test.mjs AC-1..AC-4 tests",
+        "text": "When a judged file is FAIL only because 'no test ran', counts(output) still reads the runner's stand-in test:pass event from the file's own reporter (tests 1, pass 1), so the suite: N files, M tests, P pass, Q fail totals line can read '0 fail' while a file's own line is FAIL; none of the new tests assert the totals line for this case, so a future change to this inconsistency would not be caught.",
+        "disposition": null,
+        "status": "open"
+      },
+      {
+        "id": "F4",
+        "severity": "praise",
+        "location": "plugins/openspec/hooks/guard.test.mjs:2207-2325; plugins/core/skills/review-change/scripts/review-round.test.mjs (AC-7 block)",
+        "text": "patchWrites/guardBash and the stage1Files wiring are tested with real spawned subprocesses (no mocks): the patch tests cover every reading rule and every unreadable case plus readiness-gate integration, and the review-round tests assert byte-identical output between inline stage1 and file-based stage1Files for both verify and outcomes, including the missing/unparseable/missing-from-map failure paths.",
+        "disposition": null,
+        "status": "open"
+      }
+    ],
+    "lines": [
+      "- [blocking] openspec/changes/loop-place-and-evidence-followups/tasks.md:101-107 (task 4.2); evidence.md absent — AC-8's real review-round run on the `agents` path (stage1 with answerDir, verify/outcomes with stage1Files, success and failure paths) is required in evidence.md before the first review round (proposal.md AC-8, CLAUDE.md working rules); task 4.2 is unchecked, no evidence.md and no proof/agents-path/ folder exist at this head, so the cross-process flow (reviewer agent -> answer file -> review-round.mjs) is proven only by synthetic CLI tests, never by a real Agent-tool run.",
+      "- [important] plugins/openspec/hooks/guard.mjs:1505-1506,1532-1533 — The 'run rule' (mainInRun/runCodeReason) applied to patch targets through judge(), and the new standalone inRun check in the unreadable-patch branch, have no test anywhere: guard.test.mjs's bash() helper never sets transcript_path (mainInRun is always null there), and change-loop.test.mjs -- the file that does exercise mainInRun via sed -i/echo > under a transcript -- was not touched to add a patch case; deleting guard.mjs:1532-1533 would let the main session write product code via an unreadable patch during an active /devkit change run with no test going red, since bashWrites itself does not detect patch.",
+      "- [nit] scripts/test-suite.mjs:500-502 (summary); plugins/openspec/hooks/test-suite.test.mjs AC-1..AC-4 tests — When a judged file is FAIL only because 'no test ran', counts(output) still reads the runner's stand-in test:pass event from the file's own reporter (tests 1, pass 1), so the suite: N files, M tests, P pass, Q fail totals line can read '0 fail' while a file's own line is FAIL; none of the new tests assert the totals line for this case, so a future change to this inconsistency would not be caught.",
+      "- [praise] plugins/openspec/hooks/guard.test.mjs:2207-2325; plugins/core/skills/review-change/scripts/review-round.test.mjs (AC-7 block) — patchWrites/guardBash and the stage1Files wiring are tested with real spawned subprocesses (no mocks): the patch tests cover every reading rule and every unreadable case plus readiness-gate integration, and the review-round tests assert byte-identical output between inline stage1 and file-based stage1Files for both verify and outcomes, including the missing/unparseable/missing-from-map failure paths."
+    ],
+    "verified": 2,
+    "refuted": 0,
+    "voteFailures": 0,
+    "verdict": "rejected"
+  }
+}

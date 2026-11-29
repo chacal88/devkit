@@ -172,7 +172,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
   typed yes, edit those two lines only; without it, leave `CLAUDE.md` as it is and record in
   `evidence.md` that its sentence is stale and that the owner decided it. Check: `python3 scripts/check.py`
   passes, and `git diff main -- CLAUDE.md` is empty or those two lines only.
-- [ ] 4.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exits 0 (AC-7 as in 2.9).
+- [x] 4.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exits 0 (AC-7 as in 2.9).
 
 ## 5. Validation
 

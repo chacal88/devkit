@@ -2063,6 +2063,27 @@ test('change-loop lock edit: in a run the session\'s edit of product code is ref
   }
 });
 
+test('loop-place-and-evidence-followups AC-5 change-loop lock edit: in a run a patch whose diff writes product code is refused by the run rule', () => {
+  const transcript = runTranscript();
+  const root = liteChange();
+  writeFileSync(join(root, 'x.diff'), '--- a/src/a.ts\n+++ b/src/a.ts\n@@ -1 +1 @@\n-x\n+y\n');
+  assert.equal(hook('bash', bashInput(root, 'patch -p1 < x.diff')).code, 0, 'no run: the lite change lets the session patch product code, so the run is what refuses');
+  const r = hook('bash', bashInput(root, 'patch -p1 < x.diff', transcript));
+  assert.equal(r.code, 2, r.err);
+  assert.match(r.err, /patch writes src\/a\.ts: /);
+  assert.match(r.err, LOCK_TEXT);
+});
+
+test('loop-place-and-evidence-followups AC-6 change-loop lock edit: in a run a patch the guard cannot read is refused by the run rule', () => {
+  const transcript = runTranscript();
+  const root = liteChange();
+  assert.equal(hook('bash', bashInput(root, 'git diff main | patch -p1')).code, 0, 'no run: the lite change lets the session patch product code, so the run is what refuses');
+  const r = hook('bash', bashInput(root, 'git diff main | patch -p1', transcript));
+  assert.equal(r.code, 2, r.err);
+  assert.match(r.err, /patch: the guard cannot read the files this patch writes \(its diff comes from a pipe\)/);
+  assert.match(r.err, LOCK_TEXT);
+});
+
 test('change-loop lock edit: planning files and approval.md follow the existing rules in a run', () => {
   const transcript = runTranscript();
   for (const root of [liteChange(), approvedChange()]) {
@@ -3297,3 +3318,13 @@ test('post-merge-validate 3: the roadmap line names the merge check and the sibl
   assert.match(line, /evidence-attempts-by-failure/);
 });
 
+
+// Invariant: both message tables hold `blocked-why.held` with the one text each, and no parameter to fill. Layer: the message tables. Suite: change-loop.
+test('blocked-why-held AC-2 both tables hold blocked-why.held with no parameter, and the blocked reply renders it', () => {
+  assert.equal(MESSAGES.en['blocked-why.held'], 'it waits for the coordinator\'s word before it opens or merges its pull request');
+  assert.equal(MESSAGES['pt-BR']['blocked-why.held'], 'espera a palavra do coordenador antes de abrir ou fazer o merge do pull request');
+  for (const lang of ['en', 'pt-BR']) {
+    assert.ok(!MESSAGES[lang]['blocked-why.held'].includes('{'), lang);
+    assert.ok(render(lang, 'blocked', { id: 'x', why: 'held' }).includes(render(lang, 'blocked-why.held')), lang);
+  }
+});

@@ -1,0 +1,4 @@
+<!-- devkit-stage decisions result=not-applicable attempt=1 commit=34449c21f3372b87abd95204484aff04ff7b87f9 -->
+# Decisions and ADRs
+
+No record needed: the three fixes tighten or re-plumb existing rules without crossing a boundary, picking a technology or amending an accepted record. A filtered run of `scripts/test-suite.mjs` failing on a file where no test ran is a reversible check inside the one test command of ADR 0026, and it leaves the unfiltered run and the `--own-files` no-selection pass of ADR 0036 as they are. The guard refusing `patch` applies the "shell write" refusal ADR 0011 decision 2 already states to one more writer. Reading stage-1 answers from files in the scratch or temp folder changes only how the session hands `review-round.mjs` its inputs on the `agents` path, which keeps the stages, the `failed` entry and the files ADR 0008 decisions 4 and 5 name, and leaves the Workflow path unchanged.

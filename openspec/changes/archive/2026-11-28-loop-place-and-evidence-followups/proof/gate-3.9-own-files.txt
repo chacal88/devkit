@@ -1,0 +1,6 @@
+selected the whole suite: no entry of scripts/test-map.json covers plugins/core/agents/architecture-reviewer.md, plugins/core/agents/security-reviewer.md, plugins/core/agents/spec-reviewer.md, plugins/core/agents/test-coverage-reviewer.md
+FAIL 946.7s plugins/openspec/hooks/deliver-check-cli.test.mjs
+suite: 44 files, 3930 tests, 3926 pass, 1 fail, 2889.5s, concurrency 5
+# the one failure is the timed test '--watch at wait-merge: one stalled gh poll is cut at the cap' (took 9055 ms, load 27-36); the file, which this change does not touch, re-run alone:
+suite: 1 files, 107 tests, 107 pass, 0 fail, 436.3s, concurrency 5 (plugins/openspec/hooks/deliver-check-cli.test.mjs)
+# python3 scripts/check.py: all checks passed; gen-agents.mjs --check: exit 0
