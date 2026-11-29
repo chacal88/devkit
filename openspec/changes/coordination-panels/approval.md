@@ -1,9 +1,9 @@
-<!-- devkit-stage approval result=passed attempt=8 commit=de34eaf9eddf8fa2fe1033a8ecd0d23921cc8b40 -->
+<!-- devkit-stage approval result=passed attempt=9 commit=129c15f42a3e7abda760f7ec9eade4357934a373 -->
 # Plan approval: coordination-panels
 
 - Status: APPROVED
-- Readiness: sha256:8b6fbab18681
-- Plan: sha256:affd3e71b22b
+- Readiness: sha256:217c4f4ccbc0
+- Plan: sha256:dd06dc26c624
 - Release note: sha256:e8db9628476d
 - Date: 2026-11-29
 - Owner's words: "`Você tem que responder. Eu não vou responder.`" (the owner's delegation of 2026-11-28). Re-approval given by the coordinator's session on that delegation on 2026-11-29, for three decisions it took that day and told this session to record without waiting once readiness passed: AC-17 is proven by a headless run of the app's binary with the worktree's pack (the look on the desktop surface is a follow-up for the owner); a refresh on the six roadmaps takes at most 15 s (AC-13), which brought the board's shared reads and the per-change state reads into the plan; and the pane also reads, on every refresh, the state and `tasks.md` of the session's own change (AC-12 and the record's decision 3), so the band matches the approved mock. The same session pre-approved, in the same words, later plan corrections of form only (a key name, a function signature, a line number, a moved file) that pass readiness.
@@ -12,3 +12,4 @@
 - Scope decision of the coordinator's session on 2026-11-29, in the same words: `flow-check.mjs --json` gains each stage's title and reason in the `--lang` language (`titleText`, `reasonText`, `next.reasonText`), `title` and `reason` unchanged, and the pane draws them, so a pt-BR change panel shows the stage names in Portuguese as the approved mock does; with it, a form correction moved the register cases that need a shown change panel from phase 4 to phase 5 (readiness attempt 17).
 - Form-only correction recorded under that pre-approval: the second pane's close hook moved from task 4.2 to 5.2, and tasks 5.1 to 5.4 now name each earlier test of this change that the first panel by branch changes, with the harness step that answers flow-check (2026-11-29, readiness attempt 19).
 - Screen decision of the coordinator's session on 2026-11-29, in the same words: the desktop surface draws a `file://` link as plain text, so a press on a document's name opens the second pane with the file's text drawn as Markdown, read at the press for the change shown, cut at 400 lines, and no `file://` link is drawn anywhere (AC-5, AC-6, the record's decision 3); with it, a form correction: a back link's press clears the second pane's subject itself (readiness attempt 21).
+- Form-only correction recorded under that pre-approval: phase 5 written as built (the document cut at 400 lines or 90,000 characters, the document subject's fields, control characters dropped, two changed checks named) and task 5.5 for the agreement of the agents' fold in pt-BR, a wording defect of this change's own label (2026-11-29, readiness attempt 22).
