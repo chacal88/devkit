@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=6 commit=f3db94c51eeaed4c9752a2cd23b597579dadcecf -->
+<!-- devkit-stage design result=passed attempt=7 commit=01a4a07ab745e7464af31c5026a61e835df3c6e8 -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -212,21 +212,25 @@ run is `$.process.run(argv, { cwd: root, env: { DEVKIT_HOST: 'app' }, timeoutMs 
 | Read | argv after `node <dir>/` | When | Time limit | Measured |
 |---|---|---|---|---|
 | board | `roadmap-loop.mjs status --board --lang <l>` | every read | 120 s | 6.36 s (D-18) |
-| states | `change-loop.mjs state --change <id> --lang <l>`, once per id | every read, after the board lands: each id of every board's `groups.inProgress` whose `machine` is null, each id once across boards, plus the change the change panel shows or the session's change; at most 4 at a time | 30 s each | 3.2 s each |
-| stage results | `flow-check.mjs <id> --json --lang <l>`, cwd the state's `root` of `<id>` | a change panel is shown, or the session is on a change's branch | 30 s | 1.5 s |
+| states | `change-loop.mjs state --change <id> --lang <l>`, once per id | every read: first, started with the board (step 1 below), the session's own change and the pressed change shown when it differs; after the board lands (step 2), each id of every board's `groups.inProgress` whose `machine` is null, each id once across boards and none already read in step 1; at most 4 at a time | 30 s each | 3.2 s each |
+| stage results | `flow-check.mjs <id> --json --lang <l>`, cwd the state's `root` of `<id>` | step 3 below: for the session's own change on every read whatever panel is shown, and for the pressed change while its panel is shown when it differs from the session's; never for a session on no change's branch with the roadmap panel shown | 30 s | 1.5 s |
 | the session's branch | `git -C <root> rev-parse --abbrev-ref HEAD` | when the pane opens | 10 s | n/a |
 
 The pane does not run the listing (`state` with no `--change`, 15.8 s and about 150 CPU-seconds here): it
 reads every worktree of the clone, and the panels draw a state only for the in-progress lines and the shown
 change. The order of one refresh, every process under one cap of 4 at once:
 
-1. When a change panel is shown, or the session is on a change's branch (D-6), that change's own
-   `state --change <id>` is the first read, started with the board and needing nothing from it (the
-   session's change is known from its branch, the pressed one from its line).
+1. The changes of step 3 (below) get their own `state --change <id>` first, started with the board and
+   needing nothing from it: the session's change is known from its branch (D-6), the pressed one from its
+   line.
 2. The board. When it lands, `state --change <id>` for each id of the boards' `groups.inProgress` whose
-   `machine` is null, the shown change's id left out when it is among them (it is read once, by step 1).
-3. When the shown change's state read lands, its `flow-check.mjs <id> --json` runs with cwd that answer's
-   `root`, and its `tasks.md` and `proposal.md` are read under `<root>/openspec/changes/<id>/`. These
+   `machine` is null, the ids of step 1 left out when they are among them (each is read once).
+3. Step 3's changes are (a) the session's own change, on every read whatever panel is shown, because the
+   band's change line (D-11 #1) needs its phase and task counts, and (b) the change a press shows, while
+   its panel is shown, when it differs from the session's; after "› Roadmap" (b) is no longer read. A
+   session on no change's branch with the roadmap panel shown has none. When one of them has its state
+   read landed, its `flow-check.mjs <id> --json` runs with cwd that answer's `root`, and its `tasks.md` and
+   `proposal.md` are read under `<root>/openspec/changes/<id>/`. These
    start only then, because only that answer gives the root (the change's worktree, which differs from
    the session's root for a pressed change and for a change open in another worktree). A state read that
    fails, times out or gives `root: null` starts none of them: the change panel draws its failed-read line
@@ -241,7 +245,8 @@ right, at a few GitHub calls per in-progress change per refresh (three changes o
 and a rate-limit line pauses the reads as below. The change panel, its roadmap line and the band read
 the same answer for one id. A refresh on the six roadmaps is then about the board's 6.4 s plus one round of
 state reads of about 4 s (D-12's bound). The files read: `<root>/openspec/changes/<id>/tasks.md` and
-`proposal.md` of the shown change only, `<root>` from its state answer (step 3), and
+`proposal.md` of step 3's changes only (the session's change and the pressed one shown), `<root>` from
+each one's state answer, and
 `<session root>/openspec/config.yaml`.
 
 A run that fails (exit not 0, unparsable JSON) is one error line, `checkerError`'s. A run past its time
@@ -398,7 +403,7 @@ space ends the value.
 
 | # | Element | Source | pt-BR | en |
 |---|---|---|---|---|
-| 1 | Change line (session on a change's branch) | `sessionChange`; its state, `readPhases` | `◐ <id> · <stage>[, fase <p> de <P> · <d> de <t> tarefas] · <who>` | `◐ <id> · <stage>[, phase <p> of <P> · <d> of <t> tasks] · <who>` |
+| 1 | Change line (session on a change's branch, whatever panel is shown) | `sessionChange`; its own state read and `readPhases` of its `tasks.md`, read on every refresh (D-4 step 3 (a)) | `◐ <id> · <stage>[, fase <p> de <P> · <d> de <t> tarefas] · <who>` | `◐ <id> · <stage>[, phase <p> of <P> · <d> of <t> tasks] · <who>` |
 | 2 | Roadmap line | `inProgressSum`, `actingCount`, `archivedSum` of `totalSum` over every board (D-13) | `◐ roadmap · <k> em andamento · nada espera você` / `<n> esperam você` `· <a> de <t> arquivadas` | `◐ roadmap · <k> in progress · nothing waits for you` / `<n> wait for you` `· <a> of <t> archived` |
 | 3 | Button | press: `$.ui.open({ id: 'devkit-panel' })` and a read when it was closed | `Abrir painel` | `Open panel` |
 | n/a | Before any read | none | `◐ devkit` with the button | the same |
@@ -442,8 +447,7 @@ none, and no label holds one.
 `whoActs(state)`: `waiting-for-owner` and `blocked` are the owner's, every other state (and an id with
 no state entry: no who-acts text) Claude's. `stageCount(stages, stage)` is the index of `stage` in
 `stages` (the stages done before it); the roadmap line, the change panel heading, the stage detail's
-place and the band all call it. `stageMarks` gives `done` before, `now` at, `todo` after. `actingCount`
-counts unique ids of every board's `groups.inProgress` and `groups.stuck` whose state is the owner's.
+place and the band all call it. `stageMarks` gives `done` before, `now` at, `todo` after.
 **The waiting-for-owner count and its first change.** `actingCount` is the in-progress ids whose state read
 says `waiting-for-owner` or `blocked`, plus every stuck line, each id once; an in-progress line whose state
 was never read counts for nobody (neither the owner nor Claude). The Now box names the first waiting change
@@ -568,7 +572,10 @@ the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--boar
   no dots, no count and no who-acts text, and with no earlier answer only the line is drawn; the acting
   count with a stuck line and with an in-progress line never read, and the Now box's first waiting change
   by D-13's order: a stuck line on `default` before an in-progress one on a named board, an in-progress
-  line before a stuck line on the same board, each with its own reason; the shown change's reads in D-4's
+  line before a stuck line on the same board, each with its own reason; the session's change read on every refresh
+  with the roadmap panel shown (its `tasks.md` read and the band's counts drawn), a pressed change that
+  differs read while shown and no longer after "› Roadmap", and no step-3 read for a session on no
+  change's branch with the roadmap panel shown; the shown change's reads in D-4's
   order: its state read first, flow-check and the two file reads only after it lands and in its `root`,
   none when it fails, times out or gives `root: null`, the failed-read line and no stage rows then).
 

@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=6 commit=f3db94c51eeaed4c9752a2cd23b597579dadcecf -->
+<!-- devkit-stage specs result=passed attempt=7 commit=01a4a07ab745e7464af31c5026a61e835df3c6e8 -->
 # Spec Delta
 
 ## Purpose
@@ -222,8 +222,16 @@ command with `--lang` set to the pack's language. It SHALL run neither `conduct-
 - **THEN** its line keeps its last good state, or with none it shows no dots, no stage count and no who-acts text, under a line naming the change, and the other lines are drawn
 
 #### Scenario: The roadmap panel alone
-- **WHEN** the pane shows the roadmap panel
-- **THEN** no `flow-check.mjs` runs and no `tasks.md` is read
+- **WHEN** a session on no change's branch, with the roadmap panel shown, reads
+- **THEN** no `flow-check.mjs` runs and no `tasks.md` or `proposal.md` is read
+
+#### Scenario: The session's change behind the roadmap panel
+- **WHEN** a session on the branch of `feat` shows the roadmap panel
+- **THEN** each refresh still reads `feat`'s state, its stage results and its `tasks.md`, and the band reads `feat`'s phase and tasks
+
+#### Scenario: A pressed change is read while it is shown
+- **WHEN** a session on the branch of `feat` presses the line of `bar`, then "› Roadmap"
+- **THEN** the refreshes while `bar`'s panel is shown read `bar`'s stage results, `tasks.md` and proposal as well as `feat`'s, and the refreshes after "› Roadmap" read only `feat`'s
 
 #### Scenario: A read past its time limit
 - **WHEN** a board read passes its time limit after an earlier read succeeded

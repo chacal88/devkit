@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=6 commit=f3db94c51eeaed4c9752a2cd23b597579dadcecf -->
+<!-- devkit-stage tasks result=passed attempt=7 commit=01a4a07ab745e7464af31c5026a61e835df3c6e8 -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -182,7 +182,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
   D-15 (every element of D-7 and D-11 from the fixtures, each conditional branch, both languages), and add
   to `panel.test.tsx`: the rendered tree has the Now box as a Box with `backgroundColor`, the wagons as
   chips in a wrapping row, dividers as spacing and no glyph run sized to a column count; the band's line
-  for a session on a change's branch and for one that is not, and its before-any-read line, in both
+  for a session on a change's branch (its phase and task counts from that change's own `tasks.md`, read on
+  every refresh with the roadmap panel shown too, D-4 step 3 (a)) and for one that is not, and its before-any-read line, in both
   languages (replacing the `AC-9 band-shows-conducted-change` cases `:1830` and `:1881`); the
   several-boards rule of D-13 on `fixtures/board.ts`: the Now box drawn once above the first board with
   every board's counts, the band's roadmap line with the sums (not `0`), each board's own count line; the
@@ -206,8 +207,12 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `root` and `tasks.md` and `proposal.md` read under it, none started before that answer lands, for a
   pressed change whose worktree is not the session's too; a state read that fails, times out or gives
   `root: null` starts none of them and draws the failed-read line with no stage rows (the spec scenario
-  "The shown change's files wait for its state"); `tasks.md` and `proposal.md` read for that change
-  only and never on the roadmap panel; the second pane opened only on a press, with `focus` and
+  "The shown change's files wait for its state"); `tasks.md` and `proposal.md` read only for D-4 step 3's
+  changes and never for a session on no change's branch with the roadmap panel shown; a session on a
+  change's branch with the roadmap panel shown reads its own change's state, stage results and files on
+  each refresh and the band shows its phase and task counts (the spec scenario "The session's change
+  behind the roadmap panel"); a pressed change that differs from the session's is read while its panel is
+  shown and no longer after "› Roadmap" ("A pressed change is read while it is shown"); the second pane opened only on a press, with `focus` and
   `closeOnEscape`, its close clearing the subject; the stage detail's bar as two Boxes with a percentage
   width; documents as `file://` Links. Done when the red run is in `proof/red-4.txt`.
 - [ ] 4.2 Implement `plugins/panel/hooks/change-panel.ts`, `stage-detail.ts` and `help-panel.ts`, the one
