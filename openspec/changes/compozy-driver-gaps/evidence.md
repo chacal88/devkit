@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=2 commit=f33f263350908baaf33c3dff25d29765e8e62e7f -->
-Commit: f33f263350908baaf33c3dff25d29765e8e62e7f
+<!-- devkit-stage evidence result=passed attempt=2 commit=642cd155a29dcee3612b928b6bcfad55be4ad73f -->
+Commit: 642cd155a29dcee3612b928b6bcfad55be4ad73f
 
 # Evidence: compozy-driver-gaps
 
@@ -39,6 +39,9 @@ The train command on `origin/main` (`openspec/config.yaml`, `devkit.delivery.tra
 | 5.9 | `node scripts/test-suite.mjs --own-files` | pass: the whole selection at this commit, green; `proof/gate-5.9-head.txt` holds its 67 `selected` lines, one per file, and the line `suite: 67 files, 4370 tests, 4366 pass, 0 fail, 2267.5s, concurrency 2`. History: the earlier run after the second merge of main (`3b4e19dd`, `proof/gate-5.9-final.txt`, `suite: 67 files, 4369 tests, 4364 pass, 1 fail, 2579.0s, concurrency 2`) had one fail, `guard.test.mjs` "multi-roadmaps D-14 config: the ADRs line ends with the multi-roadmaps entry"; it was fixed in `eb866ef4` and the two files were rerun (`proof/gate-5.9-final-note.md`); the run at this commit supersedes that partial rerun. |
 | 5.9 | `python3 scripts/check.py` | pass: `all checks passed` (run in this verification at the commit above; the train's command also holds this part) |
 | 5.9 | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date` (exit 0, run in this verification) |
+| 5.9 | `node scripts/test-suite.mjs --own-files --direct` | pass: `proof/gate-5.9-direct.txt` holds its 44 `selected` lines and the line `suite: 44 files, 2782 tests, 2778 pass, 0 fail, 1369.4s, concurrency 2` |
+| 5.9 | `python3 scripts/gen-catalog.py --check` | pass: exit 0 (run in this verification) |
+| 5.9 | `claude plugin validate .` | pass: exit 0, output ends `Validation passed` (run in this verification) |
 
 Other gate rows of the plan, kept in `proof/`: `gate-1.9.txt`, `gate-2.9.txt` with
 `gate-2.9-note.md` and `gate-2.9-flow-check-rerun.txt` (one failure from the PATH's `openspec` shim,
