@@ -1150,7 +1150,8 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
 });
 
 // fast-suite D-8: the tests each hub keeps, the rows of openspec/changes/fast-suite/proof/hub-classes.txt marked `kept` for the hub (the
-// same lists the map's two keys hold). A file that fast-suite D-6 split is written as its part stems, not through SPLIT_PARTS.
+// same lists the map's two keys hold), and git-seam, which git-seam-tests D-13 links from every production script its scan reads. A file that
+// fast-suite D-6 split is written as its part stems, not through SPLIT_PARTS.
 const KEPT_HUB_READERS = {
   'plugins/openspec/hooks/change-loop.mjs': [
     'gen-agents', 'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
@@ -1159,7 +1160,7 @@ const KEPT_HUB_READERS = {
     'delivery-train-after', 'delivery-train-archives', 'delivery-train-boarding', 'delivery-train-depart', 'delivery-train-next', 'guard',
     'jira-task', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start', 'release-tags',
     'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry',
-    'stage-models-roadmap', 'stage-models-spend', 'stage-models-table', 'status-line', 'version-pin', 'changes-under-way', 'setup-block',
+    'stage-models-roadmap', 'stage-models-spend', 'stage-models-table', 'status-line', 'version-pin', 'changes-under-way', 'setup-block', 'git-seam',
   ],
   'plugins/openspec/hooks/deliver-check.mjs': [
     'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
@@ -1171,7 +1172,7 @@ const KEPT_HUB_READERS = {
     'delivery-train-depart', 'delivery-train-next', 'flow-check', 'guard', 'merge-setup', 'project-loop-documents', 'project-loop-next',
     'project-loop-rounds', 'project-loop-start', 'release-merge', 'release-note', 'release-tags', 'roadmap-loop-followups',
     'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry', 'stage-models-roadmap',
-    'stage-models-spend', 'stage-models-table', 'status-line', 'test-suite', 'version-pin', 'changes-under-way', 'setup-block',
+    'stage-models-spend', 'stage-models-table', 'status-line', 'test-suite', 'version-pin', 'changes-under-way', 'setup-block', 'git-seam',
   ],
 };
 

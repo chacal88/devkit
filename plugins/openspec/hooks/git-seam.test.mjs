@@ -473,3 +473,16 @@ test('git-seam-tests H-1 a hook run as a child with no preload spawns real git e
   assert.ok(r.stdout.endsWith(join('.git', 'devkit', 'roadmap-run.json')), r.stdout);
   assert.match(readFileSync(log, 'utf8'), /rev-parse --path-format=absolute --git-common-dir/, 'the counting git saw the hook\'s call');
 });
+
+// Invariant: a change to any production script the scan reads, or to the review-change copy of the seam, selects this test in the full --own-files tier.
+// Layer: the data of scripts/test-map.json (its `files` key). Suite: this file.
+test('git-seam-tests M-1 the map links git-seam.test.mjs from every production script the scan reads and the review-change copy lists review-round.test.mjs too', () => {
+  const map = JSON.parse(readFileSync(join(REPO_ROOT, 'scripts', 'test-map.json'), 'utf8'));
+  const self = 'plugins/openspec/hooks/git-seam.test.mjs';
+  const unlinked = productionScripts().filter((path) => !(map.files[path] ?? []).includes(self));
+  assert.deepEqual(unlinked, [], 'production scripts whose map entry does not list git-seam.test.mjs');
+  const copy = map.files['plugins/core/skills/review-change/scripts/git-seam.mjs'];
+  assert.deepEqual(copy, ['plugins/core/skills/review-change/scripts/review-round.test.mjs', self]);
+  const fake = ['scripts/git-fake.mjs', 'scripts/git-fake-preload.mjs', 'scripts/test-suite.mjs'];
+  for (const path of fake) assert.ok((map.shared[path] ?? map.files[path] ?? []).includes('plugins/openspec/hooks/git-fake.test.mjs'), `${path} lists git-fake.test.mjs`);
+});

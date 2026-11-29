@@ -164,7 +164,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   unchanged; test W-7. Check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs plugins/openspec/hooks/git-fake.test.mjs`
   passes (the two `ci.yml` pins of `test-tmp.test.mjs` unchanged).
-- [ ] 4.3 `scripts/test-map.json` holds every entry of D-13 (`files`, `shared`, `scanners` and the two
+- [x] 4.3 `scripts/test-map.json` holds every entry of D-13 (`files`, `shared`, `scanners` and the two
   `direct` entries). Check: `node scripts/test-suite.mjs --own-files` prints no `refused:` line and
   its `selected` lines name `git-seam.test.mjs` and `git-fake.test.mjs`, and
   `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs` passes (the map's two pins).
