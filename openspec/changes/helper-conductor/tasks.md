@@ -17,7 +17,7 @@ line or moves a CI pin line: the delivery writes them at the merge (`release.md`
 or fixture cites the record (they are outside the citation rewrite).
 
 Work only in this change's worktree, on its branch. Every name, text, field, rule and test is in
-`design.md` (D-1 to D-31); the implementer copies them and makes no design choice. Test first in
+`design.md` (D-1 to D-35); the implementer copies them and makes no design choice. Test first in
 every task that adds a test: write it, see it fail on the code before the task, then make it pass.
 Before a test is changed, its commit names its invariant, the layer that owns it and the suite it
 lives in (CLAUDE.md); D-15's table gives the class of each pinned test. A task that adds, moves or
@@ -59,7 +59,7 @@ design accepts and prices).
 | AC-15 | `periodic-check` | 2.4, 2.5, 6.1, 6.2 |
 | AC-16 | `approval-summary` | 2.3, 2.7, 4.4, 6.3 |
 | AC-17 | `sibling-order` | 2.8, 4.4, 6.3 |
-| AC-18 | `train-dispatch` | 2.9, 4.2, 6.4, 7.12, 7.13 |
+| AC-18 | `train-dispatch` | 2.9, 4.2, 6.4, 7.12, 7.13, 7.15 |
 | AC-19 | `open-precheck` | 2.10, 4.2, 6.4 |
 | AC-20 | `escalation-rehand` | 2.11, 4.2, 6.4 |
 | AC-21 | `machine-split` | 2.12, 6.4 |
@@ -713,13 +713,17 @@ built): defects 1 and 5 were gone, and defects 7 and 8 were found, which D-32 an
 tasks 7.10 and 7.11 build, before 7.8 and 7.9. Its re-run of 6.4 found defect 9 (a boarded
 change's end recorded as an owner line, so no train is dispatched), which D-34 decides with the
 `boarded` holds a merged train leaves behind; tasks 7.12 and 7.13 build it and 7.14 writes the
-follow-up lines of two smaller findings D-34 leaves out of scope. Phase 7 starts once the re-approval of this revision is recorded (the
+follow-up lines of two smaller findings D-34 leaves out of scope. The Mac's round 2 on a real train
+then reported defect 10 (a change the train delivered kept its `boarded` hold, so it was never claimed
+again for its archive), which D-34 decides and task 7.13 now proves the whole way, finding (a) (a
+double-quoted settings value cut at its first escaped quote), which D-35 decides and task 7.15
+builds, and finding (b) again, which D-34 answers and leaves to its follow-up line. Phase 7 starts once the re-approval of this revision is recorded (the
 coordinator records it, given in advance under the owner's delegation), and its gate (7.9) passes
 before 6.1 to 6.4 run again. Every task is test first: write the D-15 rows of its decision ("The rows
 of phase 7"), see each new one fail on the code before the task (a row that says it pins what passes
 is seen passing instead), then make them pass; each edited test's commit names its invariant, its
-layer and its suite. No test file is added or moved, so `scripts/test-map.json` is not edited (D-15).
-The tasks run in the order listed (7.10 to 7.14 before 7.8). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
+layer and its suite. No test file is added or moved; `scripts/test-map.json` gets one edit, in task
+7.13's commit (D-15). The tasks run in the order listed (7.10 to 7.15 before 7.8, and 7.9 last). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
 
 - [x] 7.1 The record (D-26, D-28): the adr-author already revised `ADR 0041` at `dd27f311` (its context
   bullet on probe 2's envelope names the real firing's form, the tag first with no header; decision
@@ -845,17 +849,40 @@ The tasks run in the order listed (7.10 to 7.14 before 7.8). Run each file throu
   `mergeGate`, `helperEnd` and `sweepRun`. Files: those two, and
   `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^conductor (AC-18|AC-4|AC-7|AC-15 sweepRun|AC-19|AC-20|AC-22 train-merge)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
-  passes, `grep -c "why === 'boarded'" plugins/openspec/hooks/roadmap-loop.mjs` prints `0`, and
-  `grep -c "why: 'boarded'" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` prints `0`.
-- [ ] 7.13 A merged train lets its changes go on (D-34): the new `conductor AC-18 train-end: a merged
-  train deletes the boarded hold of every run file's changes …` first, seen red at 9fa54e09 (the
-  holds stay `boarded` and the tick claims a train again); the three `conductor AC-18 train-end` K
-  rows read and kept. Then, in `trainEndCmd` (`plugins/openspec/hooks/roadmap-loop.mjs`), `--kind
-  merged` deletes the `boarded` hold of every change in each run file of `runFiles(start)`, each file
-  in its own `updateRun`, before the writes of the changes the train left. Files:
-  `plugins/openspec/hooks/roadmap-loop.mjs`, `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`.
-  Check: `node scripts/test-suite.mjs --test-name-pattern="^conductor AC-18" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
-  passes.
+  passes, `grep -c "why === 'boarded'" plugins/openspec/hooks/roadmap-loop.mjs` prints `0`,
+  `grep -c "why: 'boarded'" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` prints `0`, and
+  `grep -cE "^test\('conductor AC-(4|7|18) helperEnd: the loop's" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
+  prints `4`: the new rows keep the `AC-4`, `AC-7` and `AC-18` prefixes D-15 gives them, so the run
+  pattern above selects them and this count proves they exist.
+- [ ] 7.13 A merged train lets its changes go on (D-34, defect 10): the D-34 rows of this task first,
+  test first: the new `conductor AC-18 train-end: a merged train deletes the boarded hold of every run
+  file's changes …`, seen red at 9fa54e09 (the holds stay `boarded` and the tick claims a train
+  again), and the new whole-way `conductor AC-18 train-end: a change a merged train carried is claimed
+  by the next tick, and its drive reaches its retro, or the close of its pull request GitHub left
+  open`, seen red at af6cb407 (the next tick claims the train again). The whole-way test is built as
+  D-34's "Defect 10's test goes the whole way" says: it follows `alpha` and `beta` from their
+  `boarded` holds through the train's claim, the train's merge on the simulated GitHub and `train-end
+  --kind merged` to the next ticks, which claim `alpha` and then `beta` (never the train), and on to
+  `helper-next`, whose action for `alpha` is the retro session (`kind` `session`, `step` and `stage`
+  `retro`) and for `beta` `close-boarded-pr`. A test that stops at the deleted hold does not close
+  this task. In the same commit, `bothOnTrain` (with its new `roadmap` option) and `mergeTrain` move
+  unchanged from `plugins/openspec/hooks/delivery-train-after.test.mjs` to
+  `plugins/openspec/hooks/delivery-train-fixtures.mjs`, exported, and `delivery-train-after.test.mjs`
+  imports them (its tests kept, K); and the key `plugins/openspec/hooks/delivery-train-fixtures.mjs`
+  of `scripts/test-map.json` gains `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`. The
+  three `conductor AC-18 train-end` K rows are read and kept. Then, in `trainEndCmd`
+  (`plugins/openspec/hooks/roadmap-loop.mjs`), `--kind merged` deletes the `boarded` hold of every
+  change in each run file of `runFiles(start)`, each file in its own `updateRun`, before the writes
+  of the changes the train left. Files: `plugins/openspec/hooks/roadmap-loop.mjs`,
+  `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`,
+  `plugins/openspec/hooks/delivery-train-fixtures.mjs`,
+  `plugins/openspec/hooks/delivery-train-after.test.mjs`, `scripts/test-map.json`. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^conductor AC-18" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
+  passes, `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs` passes,
+  `grep -c "^test('conductor AC-18 train-end: a change a merged train carried is claimed by the next tick" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
+  prints `1`, and
+  `node -e "const m=require('./scripts/test-map.json');process.exit(m.files['plugins/openspec/hooks/delivery-train-fixtures.mjs'].includes('plugins/openspec/hooks/roadmap-loop-conductor.test.mjs')?0:1)"`
+  exits 0.
 - [ ] 7.14 Conductor: the follow-up lines of D-34's two smaller findings, after the merge of
   `origin/main` that brings `openspec/roadmaps/coordinator.md` into the branch (it is on `main`, not
   on this branch at 9fa54e09; the merge is the one 7.8's whole suite runs after): append the round
@@ -863,12 +890,36 @@ The tasks run in the order listed (7.10 to 7.14 before 7.8). Run each file throu
   time. Files: `openspec/roadmaps/coordinator.md`. Check:
   `grep -cE "^- \[ \] (lite-task-checks-before-commit|merge-setup-at-base) \(after: helper-conductor\)" openspec/roadmaps/coordinator.md`
   prints `2`, and `python3 scripts/check.py` exits 0.
-- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.14's commit, alone on the
+- [ ] 7.15 A quoted settings value read to its unescaped closing quote (D-35, finding (a)): the D-35
+  rows first, test first: the three new `conductor AC-18 settings: …` tests in
+  `plugins/openspec/hooks/guard.test.mjs`, each seen red at af6cb407 (`node -e \`; the suite
+  `npm test \` with no problem, and `it`; two `plainValue` functions), and the K rows of D-35 read and
+  kept. Then, in `plugins/openspec/hooks/guard.mjs`, one scan `quotedValue(text)` giving `{ value,
+  closed }` (inside double quotes `\"` a quote and `\\` a backslash, inside single quotes `''` a
+  quote, any other backslash kept as written), used by `plainValue` and `unclosedQuote`;
+  `plugins/openspec/hooks/flow-check.mjs`'s copy of `plainValue` replaced by `export { plainValue }
+  from './guard.mjs'`; no key added to either `MESSAGES` table of `change-loop.mjs` (an escaped quote
+  at the end is the unclosed quote's existing `setting-unknown`); and `docs/openspec-flow.md` ("The
+  delivery train", the paragraph on the key's refusals) gains D-35's sentence on the quoting and its
+  limit. Files: `plugins/openspec/hooks/guard.mjs`, `plugins/openspec/hooks/flow-check.mjs`,
+  `plugins/openspec/hooks/guard.test.mjs`, `docs/openspec-flow.md`; `scripts/test-map.json` is not
+  edited (D-15). Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^conductor AC-(18 settings|22 live setting)" plugins/openspec/hooks/guard.test.mjs`
+  passes,
+  `node scripts/test-suite.mjs --test-name-pattern="^delivery-train config" plugins/openspec/hooks/delivery-train-boarding.test.mjs`
+  passes,
+  `node scripts/test-suite.mjs --test-name-pattern="plainValue" plugins/openspec/hooks/flow-check.test.mjs`
+  passes,
+  `node scripts/test-suite.mjs --test-name-pattern="^change-budget AC-5 a quoted value" plugins/openspec/hooks/change-loop-remote-state.test.mjs`
+  passes, `grep -cE "^test\('conductor AC-18 settings: " plugins/openspec/hooks/guard.test.mjs` prints
+  `3`, `grep -c "indexOf(quote, 1)" plugins/openspec/hooks/guard.mjs plugins/openspec/hooks/flow-check.mjs`
+  prints `0` for both files, and `python3 scripts/check.py` exits 0.
+- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.15's commit, alone on the
   machine: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, then `node scripts/test-suite.mjs` as a
   background command with `uptime`; `proof/checks-6.6.txt` and `proof/suite-6.7.txt` replaced with
   the new runs. Check: each check exits 0, and the `suite:` line ends `0 fail`.
-- [ ] 7.9 Gate, after 7.10 to 7.14 and 7.8: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
+- [ ] 7.9 Gate, after 7.10 to 7.15 and 7.8: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
 
 ## Workflow follow-up
 

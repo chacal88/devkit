@@ -29,6 +29,11 @@ marketplace: minor
   `roadmap-loop.mjs test-run`, and every stage brief carries the cap. In a conducted run a pull
   request whose files are all under `openspec/` (an archive, a roadmap edit) boards no train and
   merges on its required checks.
+- **devkit-openspec**: a quoted value of the `devkit:` settings is read as YAML reads its quotes:
+  inside double quotes `\"` is a quote and `\\` a backslash, inside single quotes `''` is a quote, so
+  `train: "node -e \"process.exit(0)\""` is the whole command instead of `node -e \`; a value whose
+  only closing quote is escaped is refused as an unclosed quote is, and any other backslash is kept
+  as written.
 - **devkit-openspec (breaking)**: the change sessions go: the start tickets, the `devkit-session`
   skill and its entry guard, the `session-start` action, `session-next`, `session-wait`, the
   `--change-sessions` and `--cron` flags, the session cron and its `check` verb, and the session-model

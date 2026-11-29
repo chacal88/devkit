@@ -449,7 +449,7 @@ wait as boarded, so that each goes on to its retro.
 
 #### Scenario: A merged train
 - **WHEN** a later look finds the train's pull request merged
-- **THEN** the train's wait is cleared, no change of the run waits as boarded any more, a change the train carried goes on (the next tick claims it for its retro, or records it archived when the train carried its archive), and a further train is dispatched only for a change whose drive boards it again
+- **THEN** the train's wait is cleared, no change of the run waits as boarded any more, a change the train carried goes on (a next tick claims it and its drive's next step is its retro, or first the close of its own pull request when GitHub left it open, or the tick records it archived when the train carried its archive), and a further train is dispatched only for a change whose drive boards it again
 
 #### Scenario: A change that leaves the train on a conflict
 - **WHEN** the train leaves `b` behind because `b` conflicts with the train

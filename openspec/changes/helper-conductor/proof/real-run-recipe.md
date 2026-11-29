@@ -182,17 +182,29 @@ sweep, a ready item is still claimed by the next tick (D-28).
 ## 6. Task 6.4: `proof/run-4.md`
 
 Needs, in the scratch repository: a required check on `main` (a ruleset requiring one workflow's
-check), `ship: merge` in `openspec/config.yaml`, and `delivery.live` naming one command. The packs
-are built from the branch after task 7.13 (design D-34, defect 9), in a scratch project made new at
-step 2, so no run file holds the old owner line of gate `train`. Record:
+check), `ship: merge` in `openspec/config.yaml`, `delivery.live` naming one command, and the train
+under `devkit.delivery` with `model: trunk-auto` and a command holding escaped quotes, exactly
+`train: "node -e \"process.exit(0)\""` (design D-35, finding (a)). The packs are built from the
+branch after task 7.15 (design D-34, defects 9 and 10; D-35), in a scratch project made new at step
+2, so no run file holds the old owner line of gate `train`. Record:
+- before the first firing, in the scratch project,
+  `node --input-type=module -e "import('$HOME/hc-run/devkit/plugins/openspec/hooks/guard.mjs').then((g) => console.log(JSON.stringify(g.readTrainSetting(process.cwd()))))"`
+  prints `{"suite":"node -e \"process.exit(0)\"","problem":null}` (the whole command, not
+  `node -e \`), and the train record the tick's session departs (`openspec/trains/<n>.md` on
+  `train/<n>`) names that whole command on its `Suite:` line; copy both (D-35). A cut command is the
+  finding to send back;
 - a boarded change dispatched by the next tick (AC-18), with these run-file reads, each copied into
   the proof: right after the drive that ends with `deliver-check` saying `boarded: waiting for the
   next train`, `holds.<id>.kind` is `boarded`, `ownerWaits` has no `<id>` key and `claims` has no
   `<id>`; the next tick's JSON is `{ "claim": { "train": true, … } }` (not a claim of another item),
   and `train.claim` names that tick's session; after the tick's session records `train-end --kind
-  merged`, no hold of the run file is `boarded`, and the next tick claims the carried change, whose
-  drive goes on to its retro (D-34). A tick that claims another item while a change is boarded is
-  the finding to send back, with the run file copied;
+  merged`, no hold of the run file is `boarded`, and the next tick claims the carried change (its
+  JSON `{ "claim": { "change": "<id>", … } }`, not a train claim), whose drive goes on to its retro,
+  after `close-boarded-pr` when GitHub left its pull request open, then its archive pull request and
+  its `live-check` (D-34, defect 10); copy the run file after `train-end`, that tick's JSON and the
+  drive's first action. A tick that claims another item while a change is boarded, or a carried
+  change that is never claimed after the merge, is the finding to send back, with the run file
+  copied;
 - the run's archive pull request (`openspec/` files only) merged on its checks with no train, after
   the drive's `live-check` step ran `delivery.live` and wrote `liveChecked[<id>].head` in the run
   file; copy both (AC-22);

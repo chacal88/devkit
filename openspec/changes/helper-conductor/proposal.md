@@ -73,7 +73,7 @@ answer.
   `session-wait`, `check`, the `session-start` action, `--change-sessions`, `--cron`, the
   `devkit-session` skill and its entry guard, the session cron and the session-model switches.
   `placed` and `checkout` stay (ADR 0020).
-- **The real-run fixes** (phase 7, `design.md` D-26 to D-34, after round 2 of task 6.1 on the
+- **The real-run fixes** (phase 7, `design.md` D-26 to D-35, after round 2 of task 6.1 on the
   owner's Mac): the locks read a real firing's first message, which starts with the
   `<scheduled-task>` tag and has no scheduler's header; an item whose id `open` refuses ends blocked
   with its claim released in the same write; a sweep's gate the tick's session did not record waits
@@ -92,8 +92,16 @@ answer.
   recording branches on is checked against what the loop emits, and a merged train lets the changes
   it carried go on to their retro. Two smaller findings of that run (a task check that needs a commit
   in a `devkit-lite` item, the merge setup judged at an open item's branch) are other capabilities'
-  and become follow-up lines in `openspec/roadmaps/coordinator.md`. Tasks 6.1 to 6.4 run again after
-  it.
+  and become follow-up lines in `openspec/roadmaps/coordinator.md`. From the Mac's round 2 on a real
+  train: defect 10, a change the train delivered kept its `boarded` hold after `train-end --kind
+  merged` and was never claimed again for its archive (D-34's merged-train rule, its test now
+  following the carried change to its retro); finding (a), a settings value such as `train: "node -e
+  \"…\""` read only up to its first escaped quote, so a quoted value is now read as YAML reads its
+  quotes (`\"` and `\\` inside double quotes, `''` inside single quotes) by the one reader every
+  setting goes through, and an escaped quote at the end is refused as an unclosed quote is (D-35);
+  finding (b) again, the merge setup judged at an open item's head, kept there with the reason (a
+  strict ruleset and a workflow run from the merge commit) and its follow-up line naming the better
+  answer, a merge of the base as the next step (D-34). Tasks 6.1 to 6.4 run again after it.
 
 Unchanged: the CompozyOS verbs and `.compozy/` (decision 11); a lone `/devkit change`. Non-goals:
 capping a lone change's tests; parsing `<name>` and `round <k>` (`multi-roadmaps`); work on another
@@ -142,11 +150,13 @@ passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
   places, stop, end, resume, board, machines restated); `coordination-locks` (the entry guard
   removed; stop and hand-off locks for the typed and tick sessions); `change-state` (claims, queue and
   owner lines as run facts); `change-coordination` (a conducted grill); `stage-models` (a helper's
-  model).
+  model); `delivery-train` (a quoted train value read with its escaped quotes, D-35).
 
 ## Impact
 
-- `plugins/openspec`: `hooks/{roadmap-loop,run-file,guard,change-loop,deliver-check}.mjs`,
+- `plugins/openspec`: `hooks/{roadmap-loop,run-file,guard,change-loop,deliver-check,flow-check}.mjs`
+  (`flow-check.mjs`: its `plainValue` becomes guard's, D-35), `hooks/delivery-train-fixtures.mjs`
+  (two train helpers moved in for defect 10's test),
   `hooks/hooks.json`, new `hooks/{tick-gate,standing-answers,request-file,test-slots}.mjs`,
   `.claude-plugin/plugin.json`, `skills/devkit/SKILL.md` (the tick's drive), `skills/ship-change/SKILL.md`,
   removed `skills/devkit-session/`, `schemas/*/schema.yaml`, `README.md`. No agent file and no skill

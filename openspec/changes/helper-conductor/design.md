@@ -21,7 +21,12 @@ D-33 (a scheduled task whose id the app gave with a `-<n>` suffix), built in pha
 and 7.11 before its last checks. The Mac's re-run of task 6.4 then found defect 9 (a boarded
 change's end recorded as an owner line, so the train is never dispatched): D-34, with the `boarded`
 holds a merged train left behind, found while following it, built as tasks 7.12 and 7.13, and the
-follow-up lines of two smaller findings written by task 7.14.
+follow-up lines of two smaller findings written by task 7.14. The Mac's round 2 on a real train then
+reported those holds as defect 10 (a change the train delivered is never claimed again for its
+retro, its archive pull request or its `live-check`), which D-34 already decides and whose test now
+goes the whole way, and finding (a), a double-quoted settings value cut at its first escaped quote,
+which D-35 decides and task 7.15 builds; its finding (b), the merge setup judged at an open item's
+head, stays out of scope with the reason D-34 gives.
 
 ## Context
 
@@ -1321,8 +1326,8 @@ modules `request-file.mjs`, `standing-answers.mjs`, `test-slots.mjs` and `tick-g
 `direct` keys of `scripts/test-map.json`, each listing its own test file of the first table, and
 `DIRECT_ENTRIES` of `plugins/openspec/hooks/test-suite.test.mjs` names the four.
 
-The rows of phase 7 (the real-run fixes, D-26 to D-30, D-32, D-33 and D-34). No test file is added or moved, so
-`scripts/test-map.json` is not edited: every row's file is already a key's test for the module the
+The rows of phase 7 (the real-run fixes, D-26 to D-30, D-32 to D-35). No test file is added or moved. `scripts/test-map.json`
+gets one edit, task 7.13's (below); before it, the map is not edited: every row's file is already a key's test for the module the
 same commit edits (`guard.mjs` selects `guard.test.mjs`, `roadmap-loop-conductor.test.mjs` and
 `tick-gate.test.mjs`; `roadmap-loop.mjs` selects `roadmap-loop-conductor.test.mjs` and
 `roadmap-loop.test.mjs`; `tick-gate.mjs` selects `tick-gate.test.mjs` and
@@ -1335,7 +1340,17 @@ selects `change-loop-next.test.mjs`), and the `devkit` skill's sentence of D-33 
 that edits `roadmap-loop.mjs`. Tasks 7.12 and 7.13 add no file: their rows are in
 `roadmap-loop-conductor.test.mjs`, which `roadmap-loop.mjs`'s key selects, and the export of
 `OWNER_STEP` in `change-loop.mjs` lands in the commit that edits `roadmap-loop.mjs`; task 7.14 edits a
-roadmap file, which selects no test. For D-34 the pins were searched by value and by field:
+roadmap file, which selects no test. Task 7.13's whole-way test makes `roadmap-loop-conductor.test.mjs`
+import `delivery-train-fixtures.mjs`, whose `files` key does not list it, and moves `bothOnTrain` and
+`mergeTrain` into that module: the same commit adds `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
+to the key `plugins/openspec/hooks/delivery-train-fixtures.mjs` of `scripts/test-map.json`, so a later
+edit of the fixtures selects the conductor file. Task 7.15 adds no file and edits no map:
+`guard.test.mjs` is already a test of the keys `guard.mjs`, `flow-check.mjs` and `change-loop.mjs`,
+and `docs/openspec-flow.md` selects it too. For D-35 the pins were searched by function and by
+value: `plainValue` (`flow-check.test.mjs:2062`), `unclosedQuote`, `trainUnclosed` and `liveUnclosed`
+(no test by name), `trainSetting`, `liveSetting` and `readTrainSetting` (the `delivery-train config:`
+tests, `guard.test.mjs:2167-2177`), and quoted values holding a backslash or a doubled quote in a
+config text of a test (none). For D-34 the pins were searched by value and by field:
 `why: 'boarded'` (only `roadmap-loop-conductor.test.mjs:996`), `waiting-train`
 (`delivery-train-archives.test.mjs:341-350`, the loop's own end and reply; `roadmap-loop.test.mjs:543`,
 `GATE_OF_WHY`'s table: both K, no row), `OWNER_STEP` (no test), `params: { why: 'train' }` and
@@ -1405,6 +1420,12 @@ the class rule above) or **K** (kept, read and found to hold).
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-18 helperEnd: the loop's boarded end, waiting-train as decide gives it for a change's boarded step and an archive's, is the boarded hold with no owner line` (was `conductor AC-18 helper-next: a boarded end is the boarded hold, not an owner line`) | D-34 | edited: red at 9fa54e09 (the hold `owner` and a line of gate `train`). The end is built by `test-fixtures.mjs`'s `run` (change-loop's `decide`) with `rowOf('boarded', { number: 7 })` at the delivery stage, and again with `archiving: true`; the test first asserts that `end.why` is `waiting-train` and equals `OWNER_STEP.boarded`, so no hand-made `why: 'boarded'` is left |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-18 tick: after helperEnd records the loop's waiting-train end in the run file, localFacts reads boarded, tickReady gives @train and the next tick claims the train, not the next item` | D-34 | new: red at 9fa54e09 (`boarded` false, the tick claims `b`). A conducted run of `[ ] a`, `[ ] b` with two places and `a` claimed; the decide-built end recorded through `helperEnd` inside `patchFile`; then `localFacts(root, …).boarded`, `tickReady(…).ready` and the tick's `claim.train` |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-18 train-end: a merged train deletes the boarded hold of every run file's changes, and the next tick claims the carried change and dispatches no train` | D-34 | new: red at 9fa54e09 (the holds stay `boarded`, the tick claims a train again). A default run and an `alpha` run, each with one change held `boarded`; `train-end --kind merged`; both holds gone, `localFacts(…).boarded` false, the tick's claim a change |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-18 train-end: a change a merged train carried is claimed by the next tick, and its drive reaches its retro, or the close of its pull request GitHub left open` | D-34 (defect 10) | new: red at af6cb407 (the next tick claims the train again). The whole way of D-34's "Defect 10's test goes the whole way": `bothOnTrain` and `mergeTrain` of `delivery-train-fixtures.mjs` on its simulated GitHub, the conducted run on `p.t.main`, `alpha` and `beta` held `boarded`, the train's claim, its merge, `train-end --kind merged`; then no `boarded` hold, the ticks claim `alpha` and `beta`, and `helper-next` prints `alpha`'s retro session (`kind` `session`, `step` and `stage` `retro`) and `beta`'s `close-boarded-pr` |
+| `delivery-train-after.test.mjs` | every test that calls `bothOnTrain` or `mergeTrain` (the P3 `delivered`, P4 `trainFacts` and phase 5 tests) | D-34 (defect 10) | K: the two helpers move unchanged to `delivery-train-fixtures.mjs` (exported, with `bothOnTrain`'s new `roadmap` option defaulting to `project`'s `# Roadmap`), and the file imports them; no assertion changes |
+| `guard.test.mjs` | `conductor AC-18 settings: a double-quoted value reads \" as a quote and \\ as a backslash, so the train is the whole command` | D-35 | new: red at af6cb407 (`node -e \`) |
+| `guard.test.mjs` | `conductor AC-18 settings: an escaped quote closes no value, so a train ending in \" is refused, and a single-quoted value reads '' as a quote` | D-35 | new: red at af6cb407 (the suite `npm test \` with no problem; `it`) |
+| `guard.test.mjs` | `conductor AC-18 settings: flow-check reads with guard's plainValue, and the file's train reaches readTrainSetting and readDevkitSettings whole` | D-35 | new: red at af6cb407 (two functions; `node -e \`) |
+| `delivery-train-boarding.test.mjs`, `flow-check.test.mjs`, `guard.test.mjs`, `change-loop-remote-state.test.mjs` | the `delivery-train config:` tests, `stage-roles flow settings: plainValue is the rule of the devkit block, moved to the checker`, `conductor AC-22 live setting: …` and `change-budget AC-5 a quoted value, a comment and an unclosed quote read the number` | D-35 | K: their values hold no `\"`, `\\` or `''`, so they read as before |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-18 train-end: a change left with why red is blocked with train-red and its line, and one left with why conflict is claimable again`, `conductor AC-18 train-end: a departed train holds github …` and `conductor AC-18 train-end: an owner end writes the @train line …` | D-34 | K: the drop runs before the left changes' writes, so `red` still ends `blocked` with `train-red`; `departed`, `owner` and `base-red` delete no `boarded` hold |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-18 tick: a boarded change gives a train claim before any change …` and `conductor AC-18 tick: a boarded change of alpha and one of the default run give one train claim …` | D-34 | K: their hand-written `boarded` hold is a hold kind (`run-file.mjs:145`) in the shape `helperEnd` writes after the fix |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-4 helperEnd: the loop's GitHub waits, built by decide (checks, merge, archive-merge, train, silent), are the github hold with no train mark and a recheck in ten minutes` | D-34 | new: pins what passes, seen passing at 9fa54e09. The steps `wait-checks`, `wait-merge`, `wait-merge` with `archiving: true`, `on-train`, `wait-train`, and `stop-merge-setup` with `offline: true`; each asserts `end.why` `waiting-github` and its `params.what`, then the hold's kind `github` and `params` `{}` |
@@ -2169,7 +2190,7 @@ reported: `run`'s `--after task=installed:<id>` already writes `task.id` as give
   task's id or that id with the app's suffix" and the coordination-locks delta's "A roadmap run is
   known from the session's own record" state it, each with its scenarios.
 
-### D-34 A boarded change's end holds it boarded, and a merged train lets its changes go on (defect 9, D-21, D-7, AC-18)
+### D-34 A boarded change's end holds it boarded, and a merged train lets its changes go on (defects 9 and 10, D-21, D-7, AC-18)
 
 Found by the owner's Mac re-running task 6.4 on the recipe of round 3 (the coordinator's report): a
 change reached 8/8 and `deliver-check` said `boarded: waiting for the next train`; the run file then
@@ -2218,9 +2239,13 @@ another item instead of dispatching the train. Read again at `9fa54e09`:
   there but the name: the mark's literal becomes one module constant of `roadmap-loop.mjs`,
   `HELD_FOR_TRAIN = 'train'`, used where it is written (`mergeGate`, `helperEnd`) and read
   (`sweepRun`, `roadmap-loop.mjs:1278`), all three in that file.
-- **A merged train lets its changes go on** (found while following defect 9's path to the train's
-  end). `train-end --kind merged` sets `train.hold` to null and leaves every `boarded` hold
-  (`roadmap-loop.mjs:1898-1900`); the sweep gives `archived` only to a change the base archived
+- **A merged train lets its changes go on: defect 10** (found while following defect 9's path to the
+  train's end, then reported by the Mac's round 2 on a real train as defect 10: after `train-end
+  --kind merged` the change the train delivered kept its `boarded` hold for good, so no tick claimed
+  it again for its retro, its archive pull request or its `live-check`). `train-end --kind merged`
+  sets `train.hold` to null (`roadmap-loop.mjs:1900`) and leaves every `boarded` hold: `trainEndCmd`
+  (`roadmap-loop.mjs:1887`) deletes one only for a change passed with `--why conflict`
+  (`roadmap-loop.mjs:1912`); the sweep gives `archived` only to a change the base archived
   (`roadmap-loop.mjs:1274-1275`), and a train's merge delivers a change whose retro and archive
   follow (`docs/openspec-flow.md`, "Delivered by a train": `close-boarded-pr`, then the retro; the
   archive boards the next train). A `boarded` hold is never ready (`run-file.mjs:282`), so once the
@@ -2236,6 +2261,24 @@ another item instead of dispatching the train. Read again at `9fa54e09`:
   `--carried <id>` ids passed by the tick's session from the train's record: an id the session leaves
   out keeps that change stuck as today, where dropping every hold fails safe. `departed`, `owner`
   and `base-red` keep their writes (the carried changes wait while the train is under way).
+- **Defect 10's test goes the whole way** (task 7.13), not only to "the hold is deleted": a real
+  train carries two changes and merges, and the test follows them from the `boarded` hold through
+  `train-end --kind merged` and the next ticks to each drive's next step. On `delivery-train-fixtures.mjs`'s
+  simulated GitHub, `bothOnTrain` (moved there from `delivery-train-after.test.mjs`, with a new
+  `roadmap` option passed to `project`) departs a train of `alpha` and `beta` with green checks; the
+  conducted run is typed on `p.t.main` with the words `2` and its task recorded, as `conducted` does
+  (`doRun`, then `installed`), over the roadmap `roadmapOfIds('alpha', 'beta')`; both changes are
+  held `boarded` (the hold the fixed `helperEnd` writes, D-34's rule); the first tick claims the
+  train; `mergeTrain` (moved with it) merges the train, GitHub marking `alpha`'s pull request merged
+  and leaving `beta`'s open; `train-end --kind merged` records the end. Then: no hold of the run
+  file is `boarded` and `localFacts(…).boarded` is false; the next tick claims `alpha` (`claim.change`,
+  not `claim.train`) and the one after it `beta`; `helper-next --change alpha`, given the simulated
+  GitHub's `env` and `gh`, prints the retro session (`kind` `session`, `step` and `stage` `retro`,
+  the shape `change-loop-declared.test.mjs:861` reads as `isRetro`), and `helper-next --change beta`
+  prints `close-boarded-pr` (`kind` `session`, `stage` `delivery`), the step before a carried
+  change's retro when GitHub left its pull request open (`delivery-train-after.test.mjs`, `delivery-train
+  P3 delivered: a pull request GitHub left open …`). Seen red at `af6cb407`: the next tick claims the
+  train again (`claim.train` true), since both holds stay `boarded`.
 - **Every value `helperEnd` and its callers branch on**, against what `change-loop.mjs` (and
   `roadmap-loop.mjs`'s own actions) emit, at `9fa54e09`:
 
@@ -2256,7 +2299,7 @@ another item instead of dispatching the train. Read again at `9fa54e09`:
 | `end.why` `previous-script` (`isPrevious`) | `roadmap-loop.mjs:164`, read at `:641`, `:2251` | `change-loop.mjs:1315` | yes | none |
 | `end.why` `no-place` | `roadmap-loop.mjs:2060` (`statusJson`) | `change-loop.mjs:1429` | yes | none |
 | hold kind `boarded` (`facts.boarded`, rule 4a) | `run-file.mjs:247`, `:287-288` | `roadmap-loop.mjs:1438`, never reached today | **no** | the rule above |
-| a `boarded` hold after the train merged | `run-file.mjs:282` (never ready) | `roadmap-loop.mjs:1898-1900` (`train-end merged` keeps it) | **no** | `merged` deletes every `boarded` hold |
+| a `boarded` hold after the train merged (defect 10) | `run-file.mjs:282` (never ready) | `roadmap-loop.mjs:1900` (`train-end merged` keeps it; only `--why conflict` deletes one, `:1912`) | **no** | `merged` deletes every `boarded` hold |
 
   A `no-place` end reaches `helperEnd`'s blocked branch only for a change whose claim names a machine
   and its places (`placeFacts`, `change-loop.mjs:1705-1716`), which a conducted opening never writes
@@ -2274,28 +2317,133 @@ another item instead of dispatching the train. Read again at `9fa54e09`:
   - (a) The planner writes phase tasks whose check reads `origin/main...HEAD`, which shows only
     committed work, while the tdd-implementer never commits (`plugins/core/agents/tdd-implementer.md:13`);
     the check cannot pass inside its own stage, so a small `devkit-lite` item ends `blocked
-    no-progress` (`change-loop.mjs:1268`, K1) when the stage is handed again with nothing changed.
+    no-progress` (`change-loop.mjs:1269`, K1) when the stage is handed again with nothing changed.
     It lives in the planner's task rules (`plugins/core/agents/change-planner.md`, the `tasks`
     instruction of `plugins/openspec/schemas/devkit-lite/schema.yaml`) and the implementer's
     contract, the `change-stages` capability.
   - (b) The merge setup is judged at the item's branch head: `mergeSetup`
     (`plugins/openspec/hooks/merge-setup.mjs:134-149`) checks that the reviews workflow is committed
-    at `HEAD` (`:147`, `committedAtHead`), read by `deliver-check.mjs:3223` and given as
-    `stop-merge-setup` (`:2693`, `:2965`), so a `/devkit setup` done on `main` while an item is open
-    blocks it `merge-setup` until its branch merges `main`. The file at the head is what GitHub runs
-    for the pull request, so the check is right; the better answer, a merge of the base as the next
-    step, is the delivery checker's (`change-delivery`), which a consumer's CI also downloads.
+    at `HEAD` (`:147`, `committedAtHead` at `:127-129`, `git cat-file -e HEAD:<path>` in the item's
+    worktree), read by `deliver-check.mjs:3223` and given as `stop-merge-setup` (`:2693`, `:2965`),
+    so a `/devkit setup` done on `main` while an item is open blocks it `merge-setup` until its branch
+    merges `main`. The coordinator asks to read the file from the base, or to say why not. **Not
+    from the base, because a base that holds the file is not yet a pull request that can use it:**
+    the ruleset `/devkit setup` writes requires the `devkit-reviews` check with
+    `strict_required_status_checks_policy: true` (`merge-setup.mjs:164`), so GitHub merges the item
+    only once its branch holds the base, and the file with it; and the workflow runs `on:
+    pull_request` (`plugins/openspec/skills/devkit/templates/devkit-reviews.yml:2-3`), from the pull
+    request's merge commit, which GitHub does not build while the branch conflicts with the base, so
+    then the required check never reports. Read from the base, the preflight would pass and the item
+    would then wait on a merge GitHub refuses as behind, or on a check that never comes, with no step
+    that names the cause. The file has to be in the branch before the merge, so the check stays at
+    the head. **The better answer** is the next step, not the place of the read: when the file is
+    missing at `HEAD` and present on `origin/<base>`, the delivery checker gives `update-branch` (the
+    step it already gives a pull request behind its base, `deliver-check.mjs:3078`) instead of
+    `stop-merge-setup`, so the drive merges the base and goes on; the other three items of the
+    preflight read the repository's settings and stay blocking. That step is the delivery checker's
+    (`change-delivery`), which a consumer's CI also downloads (the template's `curl` lines), so it is
+    the follow-up line below, not this change.
   - The lines, appended by task 7.14 to `openspec/roadmaps/coordinator.md` under a new round heading
     `## Round <next free label>: follow-ups of helper-conductor's real run`:
     - `- [ ] lite-task-checks-before-commit (after: helper-conductor) — found by helper-conductor's real run (2026-11-29): the planner writes phase tasks whose check reads origin/main...HEAD, which shows only committed work, while the tdd-implementer never commits, so the check cannot pass inside its own stage and a small devkit-lite item ends blocked no-progress. Make the planner's checks read the working tree (git diff origin/main, git status), or say in the implementer's contract how a check that needs a commit runs, with a test on the planner's or the schema's tasks instruction.`
-    - `- [ ] merge-setup-at-base (after: helper-conductor) — found by helper-conductor's real run (2026-11-29): mergeSetup (plugins/openspec/hooks/merge-setup.mjs) checks the reviews workflow at the change branch's HEAD, so a /devkit setup done on main while an item is open blocks that item merge-setup until its branch merges main. Give that case the merge of the base as its next step instead of the blocked end (the other three items read the repository's settings and stay), with a deliver-check test.`
+    - `- [ ] merge-setup-at-base (after: helper-conductor) — found by helper-conductor's real run (2026-11-29): mergeSetup (plugins/openspec/hooks/merge-setup.mjs) checks the reviews workflow at the change branch's HEAD, so a /devkit setup done on main while an item is open blocks that item merge-setup until its branch merges main. Reading the file from the base is not the fix: the strict ruleset merges the item only once its branch holds the base, and the pull_request workflow runs from the merge commit, which a conflicting branch does not get. When the file is missing at HEAD and present on origin/<base>, give update-branch (merge the base, as for a branch behind it) instead of stop-merge-setup; the other three items read the repository's settings and stay blocking. With a deliver-check test.`
 - **The record.** `ADR 0041` decision 12 says the tick dispatches the train when a change has
   boarded and names no reason key or hold; this decision builds it and changes no record. The
   roadmap-conductor delta's requirement "A boarded change gets its train dispatched" gains two
   SHALL sentences (a boarded end is recorded boarded with no owner line; a merged train's carried
   changes no longer wait as boarded) and the scenario "A boarded change's end holds it boarded", and
-  its scenario "A merged train" says a carried change goes on to its retro, or is recorded archived
-  when the train carried its archive, instead of "are recorded archived".
+  its scenario "A merged train" says a next tick claims a carried change and its drive's next step is
+  its retro (first the close of its own pull request when GitHub left it open), or the change is
+  recorded archived when the train carried its archive, instead of "are recorded archived".
+
+### D-35 A quoted settings value is read to its unescaped closing quote (finding (a), D-25, delivery-train, AC-18)
+
+Found by the owner's Mac in round 2 on a real train (the coordinator's report): the project's
+`openspec/config.yaml` held `train: "node -e \"…\""` and the settings were read as `node -e \`. Read
+again at `af6cb407`:
+
+- **The reader.** Every key of the `devkit:` block (and of a change's own block) is read by
+  `parseDevkitBlock` (`plugins/openspec/hooks/guard.mjs:121`), which takes each value through
+  `plainValue` (`guard.mjs:93-101`, called at `:137`), and `delivery.train` and `delivery.live` (D-25's
+  key) also through `unclosedQuote` (`guard.mjs:104-108`, called at `:141-142`). `plainValue` ends a
+  quoted value at the next quote of its kind (`text.indexOf(quote, 1)`, `guard.mjs:97`), so
+  `"node -e \"process.exit(0)\""` ends after `node -e \` and the rest of the line is dropped;
+  `unclosedQuote` finds that second quote and calls the value closed, so `trainSetting`
+  (`guard.mjs:209-215`) gives `{ suite: 'node -e \\', problem: null }` and nothing refuses it: the
+  train would run a cut command. Reproduced offline at `af6cb407` with `parseDevkitBlock` and
+  `trainSetting`. Every reader of the train gets that value: `readDevkitSettings`
+  (`plugins/openspec/hooks/change-loop.mjs:122`, the train at `:139`), `deliveryConfig`
+  (`deliver-check.mjs:182`), the base's read (`deliver-check.mjs:3754`), `readTrainSetting`
+  (`guard.mjs:232`; `conduct-check.mjs:742`, `:767`) and `readLiveSetting`. `flow-check.mjs:101-109`
+  holds a copy of `plainValue` for the tests' commands (`readTestSettings`, called at `:140`), with
+  the same cut. A single-quoted value is cut the same way at a doubled quote: `'it''s'` reads `it`.
+  YAML, which the OpenSpec CLI reads the same file with, decodes `\"` and `\\` inside double quotes
+  and `''` inside single quotes.
+- **The rule: the reader is fixed, the value is not refused.** A quoted value is read up to its
+  closing quote as YAML reads it: inside double quotes `\"` is a quote and `\\` a backslash, and
+  neither ends the value; inside single quotes `''` is a quote; a backslash before any other
+  character is kept as written, both characters. A value whose opening quote no unescaped quote of
+  its kind closes is still an unclosed quote, whose text is the rest of the line read the same way
+  (as today, with the escapes now decoded): `unclosedQuote` reads the same scan, so `train: "npm
+  test \"` is refused as an unclosed quote is today, the reply `setting-unknown` with the setting
+  `delivery-train` and the accepted `a command whose quotes are closed` (`change-loop.mjs:151`). No
+  message key is added to either `MESSAGES` table, and no reason key changes. **The shape:** one
+  scan, `quotedValue(text)` in `guard.mjs`, returns `{ value, closed }` for a text that starts with a
+  quote; `plainValue` returns its `value` (then, as today, nothing after the closing quote is read,
+  a trailing `# comment` included), and `unclosedQuote` returns `!closed`. The copy in
+  `flow-check.mjs` becomes a re-export of guard's (`export { plainValue } from './guard.mjs'`;
+  `flow-check.mjs:10` already imports from `guard.mjs`), so the tests' commands are read by the same
+  rule and `FC.plainValue` stays exported for its test (`flow-check.test.mjs:2062`).
+- **Why the fix, not a refusal.** The reader is one this change already edits (`guard.mjs`: D-26,
+  D-32, D-33), and it reads this change's own key `delivery.live` (D-25) through the same two
+  functions. The fix is one function of about fifteen lines in place of two. A refusal would make the
+  owner rewrite a valid YAML value into one the reader takes (single quotes around a command with
+  double quotes, which fails again for a command holding both), would add a refusal of a value the
+  file's other reader, the OpenSpec CLI, reads whole, and would need its reason key in both tables.
+  The train setting is the one AC-18's real run needs (task 6.4). A YAML parser is not added: the
+  block is read by indentation with no dependency (`guard.mjs:112-120`, delivery-models D-1), and only
+  the quoting is wrong.
+- **The limit, documented.** The other escapes of a YAML double-quoted value (`\n`, `\t`, `\u…`) are
+  not decoded: a backslash before any other character stays as written, where YAML would decode it or
+  refuse it. `docs/openspec-flow.md` ("The delivery train", the paragraph on the key's refusals at
+  line 731) gains one sentence: inside double quotes `\"` is a quote and `\\` a backslash, inside
+  single quotes `''` is a quote, any other backslash is kept as written, and a command that needs a
+  newline or a tab is a script the key runs.
+- **What reads differently.** Only a quoted value that holds `\"`, `\\` or `''`, the values cut
+  today; every other value reads as before. The K rows pin that: the `delivery-train config:` tests
+  of `delivery-train-boarding.test.mjs` (an unclosed double or single quote refused, a quoted command
+  keeping its `&&` and `#`), `stage-roles flow settings: plainValue is the rule of the devkit block,
+  moved to the checker` (`flow-check.test.mjs:2062`), `conductor AC-22 live setting: liveSetting reads
+  the key, an unclosed quote is refused, no key gives none` (`guard.test.mjs:2167`) and `change-budget
+  AC-5 a quoted value, a comment and an unclosed quote read the number`
+  (`change-loop-remote-state.test.mjs:568`).
+- **The tests (task 7.15)**, three new ones in `plugins/openspec/hooks/guard.test.mjs` beside the live
+  setting's test, each seen red at `af6cb407`:
+  - `conductor AC-18 settings: a double-quoted value reads \" as a quote and \\ as a backslash, so the train is the whole command`:
+    `GUARD.plainValue` on `"node -e \"process.exit(0)\""` (with and without a trailing `# note`)
+    gives `node -e "process.exit(0)"`, on `"a\\b"` gives `a\b`, on `"a\nb"` gives the four
+    characters `a\nb`; `trainSetting` of a trunk-auto block with that train gives `{ suite: 'node -e
+    "process.exit(0)"', problem: null }` and `liveSetting` the same command. Red: `node -e \`.
+  - `conductor AC-18 settings: an escaped quote closes no value, so a train ending in \" is refused, and a single-quoted value reads '' as a quote`:
+    `trainSetting` of `train: "npm test \"` is `{ suite: null, problem: { kind: 'unknown', setting:
+    'delivery-train', value: 'npm test "' } }`, `liveSetting` of the same value has the problem
+    `delivery-live`, and `plainValue` on `'it''s'` gives `it's`. Red: the suite `npm test \` with no
+    problem, and `it`.
+  - `conductor AC-18 settings: flow-check reads with guard's plainValue, and the file's train reaches readTrainSetting and readDevkitSettings whole`:
+    `FC.plainValue === GUARD.plainValue`; a temporary project whose `openspec/config.yaml` holds
+    `schema: devkit`, `model: trunk-auto` and the escaped train gives that whole command from
+    `GUARD.readTrainSetting(root)` and from `readDevkitSettings(root).train.suite`
+    (`change-loop.mjs`). Red: two functions, and `node -e \`.
+  No test file is added: `guard.test.mjs` is already a test of the `files` keys `guard.mjs`,
+  `flow-check.mjs` and `change-loop.mjs` in `scripts/test-map.json`, so `--own-files` selects it.
+- **The spec.** The `delivery-train` capability's requirement "The train is switched on by one
+  setting" gains the SHALL sentence of the quoting and the scenario "A command with escaped
+  quotes"; its requirement "A train setting the model cannot carry is refused" says that an escaped
+  quote closes nothing, with the scenario "An escaped quote at the end"
+  (`specs/delivery-train/spec.md`, a new delta of this change). No ADR decision names the reader's
+  quoting, so no record changes.
+- **The real run.** The recipe's step for task 6.4 sets the train to a command with escaped quotes
+  and copies the settings' train and the train record's command into `proof/run-4.md`.
 
 ### Alternatives considered
 
@@ -2333,6 +2481,11 @@ another item instead of dispatching the train. Read again at `9fa54e09`:
 | `helperEnd` boards on the gate, `safeGate(action) === 'train'` (D-34) | `GATE_OF_WHY` maps keys to gates many to one; a later wait mapped to `train` would board a change by accident |
 | The loop's own train waits (`params.what: 'train'`) marked `train` too (D-34) | The sweep would then read the run's `train` record, which knows only a train a tick dispatched; the change's own next action knows whether its train's pull request is still open |
 | `train-end --kind merged --carried <id>...` drops only the carried changes' holds (D-34) | An id the session leaves out keeps that change stuck as today; dropping every `boarded` hold costs one drive for a change boarded since, and fails safe |
+| Defect 10's test stops at "the hold is deleted" (D-34) | It would pass with a change that is claimed but whose drive still reads it boarded, or a tick that claims the train again; the real run found the defect at the archive step, so the test reads the next tick's claim and each drive's next step |
+| The preflight reads the reviews workflow from `origin/<base>` (D-34, finding (b)) | The strict ruleset merges the item only once its branch holds the base, and the `pull_request` workflow runs from the merge commit, which a conflicting branch does not get: the preflight would pass and the item would wait on a refused merge or a check that never reports; `update-branch` as the next step is the follow-up's answer |
+| Refuse a quoted value that holds an escaped quote, with its reason key in both `MESSAGES` tables (D-35) | The value is valid YAML, which the OpenSpec CLI reads whole; the owner would rewrite it into a form the reader takes, which fails again for a command holding both quotes; the fix is one function in a file this change already edits |
+| A YAML parser for the `devkit:` block (D-35) | A dependency, or a parser written for one wrong rule; the block is read by indentation on purpose, and only its quoting is wrong |
+| Decode every YAML escape of a double-quoted value (D-35) | `\n`, `\t` and `\u…` serve no one-line command a setting takes; a backslash kept as written is the documented limit, and a command that needs them is a script |
 
 ## Risks / Trade-offs
 
@@ -2427,7 +2580,7 @@ Order: the proof (phase 1, probe 2 still owed); the data and the verbs (phase 2)
 and the blocked tick's headless run (phase 3); the tick's drive and the texts (phase 4); the removal
 (phase 5); the real run, with the scheduled firing's measurement, and the checks (phase 6); the
 real-run fixes (phase 7, D-26 to D-31, then D-32 and D-33 from the Mac's run on `5d16c21c`, then
-D-34 from its re-run of 6.4), built test first after round 2 of 6.1 to 6.4, which then run again on
+D-34 from its re-run of 6.4 and D-35 from its round 2 on a real train), built test first after round 2 of 6.1 to 6.4, which then run again on
 the rewritten recipe.
 
 **Per surface.**
@@ -2437,8 +2590,12 @@ the rewritten recipe.
   D-29, D-33's report check), `change-loop.mjs` (D-29's `blocked-why.base-only` key, task 7.5b; D-33's
   `roadmap-task-id-unread` key; D-34's exported `OWNER_STEP`), `tick-gate.mjs` (D-30, D-33's
   `isTaskIdOf`, `unreadTaskOf` and the block), `roadmap-loop-fixtures.mjs` (D-26); D-34 in
-  `roadmap-loop.mjs` (`helperEnd`, `mergeGate`, `sweepRun`, `trainEndCmd`).
+  `roadmap-loop.mjs` (`helperEnd`, `mergeGate`, `sweepRun`, `trainEndCmd`), with
+  `delivery-train-fixtures.mjs` (`bothOnTrain`, `mergeTrain` moved in) for defect 10's test; D-35 in
+  `guard.mjs` (`quotedValue`, `plainValue`, `unclosedQuote`) and `flow-check.mjs` (its `plainValue`
+  a re-export of guard's).
 - `openspec/roadmaps/coordinator.md`: D-34's two follow-up lines (task 7.14).
+- `docs/openspec-flow.md`: D-35's sentence on the quoting of a value and its limit (task 7.15).
 - `plugins/openspec/.claude-plugin/plugin.json`: the two settings of D-25.
 - `scripts/test-suite.mjs`: D-25's ceiling.
 - `plugins/openspec/skills`: D-9's skill text (the tick's drive of D-7), the removed
@@ -2476,13 +2633,20 @@ the rewritten recipe.
   `unreadTaskOf`, `gate`), `roadmap-loop.mjs` (`runCmd`) and `change-loop.mjs` (`MESSAGES`); for
   D-34 `roadmap-loop.mjs` (`helperEnd`, `mergeGate`, `sweepRun`, `trainEndCmd`, `HELD_FOR_TRAIN`),
   `change-loop.mjs` (`OWNER_STEP` exported, frozen) and `openspec/roadmaps/coordinator.md` (task
-  7.14, after the merge of the base that brings it), `docs/openspec-flow.md` ("The conductor"), `docs/adr/0041-helper-conductor.md` (the
+  7.14, after the merge of the base that brings it); for D-34's defect 10
+  `plugins/openspec/hooks/delivery-train-fixtures.mjs` (`bothOnTrain` with its `roadmap` option and
+  `mergeTrain`, moved in), `plugins/openspec/hooks/delivery-train-after.test.mjs` (imports them) and
+  `scripts/test-map.json` (the conductor file under the fixtures' key); for D-35
+  `plugins/openspec/hooks/guard.mjs`, `plugins/openspec/hooks/flow-check.mjs`,
+  `plugins/openspec/hooks/guard.test.mjs` and `docs/openspec-flow.md` ("The delivery train");
+  `docs/openspec-flow.md` ("The conductor"), `docs/adr/0041-helper-conductor.md` (the
   adr-author's revision, made at `dd27f311`; edited again only if task 7.1's review asks), the tests of D-15's phase 7 rows, and under this change's folder
-  `proof/real-run-recipe.md` and `proof/decision.md`. No file is created or deleted.
+  `proof/real-run-recipe.md` and `proof/decision.md`. No product or test file is created or
+  deleted; the plan gains the delta `specs/delivery-train/spec.md` (D-35).
 - Delete: `plugins/openspec/skills/devkit-session/SKILL.md`.
 
-**Estimate.** Optimistic 74 h · likely 117 h (the sum of the table below, phase 7's 21 h
-included) · pessimistic 164 h (task
+**Estimate.** Optimistic 75 h · likely 119.5 h (the sum of the table below, phase 7's 23.5 h
+included) · pessimistic 167 h (task
 6.1's stop-and-revise case of D-1 found in phase 6 with phases 4 and 5 built: a revision round of the
 plan, D-4's hook moved off `UserPromptSubmit` and the note's carrier, the `devkit` skill's "A tick"
 part where it names the note, and phase 6 run again; or another host behaviour found only in phase
@@ -2527,8 +2691,9 @@ which sends D-11's hand-off rule back to the planner).
 | Phase 7: a tick's session read from the change's worktree, `sameClone` (D-32, task 7.10) | 1.5 | Core | LOW |
 | Phase 7: the task id the app gave, the readers' `-<n>` rule, the report check, the unread block, the skill's item, the message key (D-33, task 7.11) | 2.5 | Core | MEDIUM |
 | Phase 7: the boarded end held `boarded`, `OWNER_STEP` exported, `HELD_FOR_TRAIN`, one test per value of D-34's table fed the loop's real end (D-34, task 7.12) | 2.5 | Core | MEDIUM |
-| Phase 7: a merged train deletes every `boarded` hold (D-34, task 7.13) | 1 | Core | LOW |
+| Phase 7: a merged train deletes every `boarded` hold, and defect 10's whole-way test with `bothOnTrain` and `mergeTrain` moved to the fixtures and the map's line (D-34, task 7.13) | 2 | Testing | MEDIUM |
 | Phase 7: the two follow-up lines in `openspec/roadmaps/coordinator.md` (D-34, task 7.14) | 0.5 | Documentation | LOW |
+| Phase 7: a quoted value read to its unescaped closing quote, `quotedValue`, flow-check's re-export, the docs' sentence (D-35, task 7.15) | 1.5 | Core | LOW |
 
 **Risks** (probability × impact, mitigation):
 - Host behaviour differs from the plan (MEDIUM × HIGH): probe 2 settled the prompt form and the
@@ -2598,6 +2763,14 @@ which sends D-11's hand-off rule back to the planner).
   feeds the end `decide` builds; the re-run of 6.4 reads the run file after the boarded end.
 - Dropping every `boarded` hold at a merged train re-drives a change that boarded since (LOW × LOW:
   one drive): its drive holds it `boarded` again and rule 4a dispatches the next train.
+- The whole-way test of defect 10 depends on the simulated GitHub of the train's tests (LOW × MEDIUM:
+  a fixture that drifts from GitHub hides a real failure): it reuses `bothOnTrain` and `mergeTrain`,
+  the helpers the train's own delivery tests (`delivery-train-after.test.mjs` P3 to P5) already rely
+  on, moved, not copied; the re-run of 6.4 reads the carried change's next drive on the real train.
+- The quoting fix changes how a value already in a project is read (LOW × MEDIUM: a setting read
+  differently after an update): only a quoted value holding `\"`, `\\` or `''` reads differently,
+  the values cut today; D-35's K rows pin every other form, and `docs/openspec-flow.md` states the rule
+  and its limit.
 
 **Assumptions** (each the place the plan breaks if reality differs):
 - The scheduled-tasks tool's names are `mcp__scheduled-tasks__{create,list}_scheduled_task`, and
@@ -2625,6 +2798,15 @@ which sends D-11's hand-off rule back to the planner).
   pull request and an archive's alike (`change-loop.mjs:1122`, `:1150`, `:1485`; `deliver-check.mjs:2743`,
   `:3148`; the end `decide` gives, D-34), and a train's merge delivers a change without archiving it
   (`docs/openspec-flow.md`, "Delivered by a train").
+- GitHub runs a `pull_request` workflow from the pull request's merge commit and runs none while the
+  branch conflicts with the base, and the ruleset `/devkit setup` writes is strict
+  (`merge-setup.mjs:164`): D-34's answer to finding (b) rests on both (GitHub's documented events).
+- `helper-next` reads the simulated GitHub of `delivery-train-fixtures.mjs` when its `env` and `gh`
+  are passed as `p.state` passes them (`delivery-train-fixtures.mjs:100`): defect 10's whole-way test
+  rests on it; if a part of the drive cannot be fed that way, the test calls the exported
+  `helperNext` with them.
+- The OpenSpec CLI reads `openspec/config.yaml` as YAML, so a double-quoted `\"` is a quote there
+  (D-35's reason to fix the reader rather than refuse the value).
 - A tick's drive works only in the main checkout and in the change's linked worktree under
   `<root>/.claude/worktrees/` (the `devkit` skill's drive, D-7; the Mac's run on `5d16c21c`); D-32
   reads both as the root's.
@@ -2668,7 +2850,8 @@ which sends D-11's hand-off rule back to the planner).
   adr-reviewer pass it before the plan's re-approval is recorded.
 - The owner's Mac's run of round 2's recipe on `5d16c21c`, reported by the coordinator: the findings
   of D-32 and D-33; its re-run of task 6.4, reported the same way: defect 9 and the two smaller
-  findings of D-34.
+  findings of D-34; its round 2 on a real train, reported the same way: defect 10 (D-34), finding (a)
+  (D-35) and finding (b) again (D-34).
 - `openspec/roadmaps/coordinator.md` on `origin/main` (not yet on this branch at `9fa54e09`): task
   7.14 writes D-34's follow-up lines after the merge of the base that brings it.
 
