@@ -1,0 +1,78 @@
+uptime: 10:45  up 2 days, 13:14, 1 user, load averages: 2.35 3.29 3.60
+ncpu: 14
+cwd: ~/Documents/devkit/.claude/worktrees/coordination-panels
+argv: -p --input-format stream-json --output-format stream-json --verbose --plugin-dir ~/Documents/devkit/.claude/worktrees/coordination-panels/plugins/panel --model haiku
+
+[0.01] IN  /devkit-panel
+[0.32] OUT system hook_started hook=SessionStart:startup
+[0.32] OUT system hook_started hook=SessionStart:startup
+[0.32] OUT system hook_started hook=SessionStart:startup
+[0.32] OUT system hook_started hook=SessionStart:startup
+[0.34] OUT system hook_response hook=SessionStart:startup
+[0.35] OUT system hook_response hook=SessionStart:startup
+[0.83] OUT system hook_response hook=SessionStart:startup
+[1.04] OUT system hook_response hook=SessionStart:startup
+[1.13] OUT {"type": "system", "subtype": "ui_panes", "panes": [{"id": "devkit-panel", "title": "devkit", "plugin": "devkit-panel"}], "shown_id": "devkit-panel", "focused_id": null, "focus_requested_id": null}
+[1.14] OUT (an event over 6000 characters, the host's replay of the message with its tool and plugin lists: left out)
+[1.14] OUT (an event over 6000 characters, the host's replay of the message with its tool and plugin lists: left out)
+[1.14] OUT assistant text="devkit-panel: painel devkit aguardando espaço"
+[1.14] OUT result success duration_ms=35 num_turns=0 result="devkit-panel: painel devkit aguardando espaço"
+[1.14] open result: devkit-panel: painel devkit aguardando espaço
+[2.14] IN  /devkit-panel status
+[2.15] OUT (an event over 6000 characters, the host's replay of the message with its tool and plugin lists: left out)
+[2.15] OUT assistant text="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[2.15] OUT result success duration_ms=6 num_turns=0 result="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[3.15] IN  /devkit-panel status
+[3.16] OUT (an event over 6000 characters, the host's replay of the message with its tool and plugin lists: left out)
+[3.16] OUT assistant text="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[3.16] OUT result success duration_ms=5 num_turns=0 result="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[4.16] IN  /devkit-panel status
+[4.17] OUT (an event over 6000 characters, the host's replay of the message with its tool and plugin lists: left out)
+[4.17] OUT assistant text="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[4.17] OUT result success duration_ms=4 num_turns=0 result="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[5.17] IN  /devkit-panel status
+[5.17] OUT (an event over 6000 characters, the host's replay of the message with its tool and plugin lists: left out)
+[5.17] OUT assistant text="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[5.17] OUT result success duration_ms=5 num_turns=0 result="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[6.18] IN  /devkit-panel status
+[6.18] OUT (an event over 6000 characters, the host's replay of the message with its tool and plugin lists: left out)
+[6.18] OUT assistant text="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[6.18] OUT result success duration_ms=4 num_turns=0 result="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[7.18] IN  /devkit-panel status
+[7.19] OUT (an event over 6000 characters, the host's replay of the message with its tool and plugin lists: left out)
+[7.19] OUT assistant text="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[7.19] OUT result success duration_ms=4 num_turns=0 result="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[8.19] IN  /devkit-panel status
+[8.20] OUT (an event over 6000 characters, the host's replay of the message with its tool and plugin lists: left out)
+[8.20] OUT assistant text="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[8.20] OUT result success duration_ms=4 num_turns=0 result="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[9.20] IN  /devkit-panel status
+[9.20] OUT (an event over 6000 characters, the host's replay of the message with its tool and plugin lists: left out)
+[9.20] OUT assistant text="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[9.20] OUT result success duration_ms=5 num_turns=0 result="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[10.21] IN  /devkit-panel status
+[10.22] OUT (an event over 6000 characters, the host's replay of the message with its tool and plugin lists: left out)
+[10.22] OUT assistant text="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[10.22] OUT result success duration_ms=9 num_turns=0 result="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[11.22] IN  /devkit-panel status
+[11.23] OUT (an event over 6000 characters, the host's replay of the message with its tool and plugin lists: left out)
+[11.23] OUT assistant text="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[11.23] OUT result success duration_ms=4 num_turns=0 result="devkit-panel: devkit ↻ Atualizar\nAtualizando…"
+[12.23] IN  /devkit-panel status
+[12.24] OUT (an event over 6000 characters, the host's replay of the message with its tool and plugin lists: left out)
+[12.24] OUT assistant text="devkit-panel: devkit ↻ Atualizar\ndefault · 69 de 74\ncompozy · 0 de 1\ncoordinator · 0 de 3\npanels · 0 de 2\nsuite · 0 de 4\ntrain · 0 de 2\nEstados lidos: 1\nAtualizado agora · próxima em 5 min"
+[12.24] OUT result success duration_ms=8 num_turns=0 result="devkit-panel: devkit ↻ Atualizar\ndefault · 69 de 74\ncompozy · 0 de 1\ncoordinator · 0 de 3\npanels · 0 de 2\nsuite · 0 de 4\ntrain · 0 de 2\nEstados lidos: 1\nAtualizado agora · próxima em 5 min"
+
+refresh: 11.10 s from the /devkit-panel message to the first status that shows a landed read (1 s polling)
+
+--- status ---
+devkit-panel: devkit ↻ Atualizar
+default · 69 de 74
+compozy · 0 de 1
+coordinator · 0 de 3
+panels · 0 de 2
+suite · 0 de 4
+train · 0 de 2
+Estados lidos: 1
+Atualizado agora · próxima em 5 min
+[12.93] EXIT 0

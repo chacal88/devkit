@@ -130,7 +130,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   today's behaviour, so it passes on the tree; its name says so. No file moves, so `scripts/test-map.json`
   does not change. Done when
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs` passes with the case in it.
-- [ ] 1.7 Conductor: the first live render on the real host, headless (D-17). In this change's worktree
+- [x] 1.7 Conductor: the first live render on the real host, headless (D-17). In this change's worktree
   start one session of the bundled binary, `-p --input-format stream-json --output-format stream-json --verbose --plugin-dir <this worktree>/plugins/panel --model haiku`,
   send `/devkit-panel`, then `/devkit-panel status` until its footer reads that the read landed, and close
   the input; record in `proof/live-skeleton.md` the skeleton's lines, the stream's events whole, the refresh time
