@@ -1,0 +1,9 @@
+Gate 5.8 of helper-conductor: node scripts/test-suite.mjs --own-files --concurrency=2 && python3 scripts/check.py
+Head: ce6a9466 (the merge of origin/multi-roadmaps after phase 5); load before the run 0.68
+
+selected the whole suite: no entry of scripts/test-map.json covers plugins/core/skills/requirements-grill/SKILL.md, plugins/openspec/skills/devkit-session/SKILL.md, plugins/openspec/skills/devkit/templates/config.yaml
+suite: 76 files, 4473 tests, 4470 pass, 0 fail, 1543.0s, concurrency 2
+all checks passed
+skipped: ﹣ compozy-loops devkit-change: compozy loop validate accepts the raw template (skipped without a reachable daemon)  # compozy is not on PATH
+skipped: ﹣ compozy-loops devkit-review: compozy loop validate accepts the raw template (skipped without a reachable daemon)  # compozy is not on PATH
+skipped: ﹣ compozy-loops devkit-roadmap: compozy loop validate accepts the raw template (skipped without a reachable daemon)  # compozy is not on PATH

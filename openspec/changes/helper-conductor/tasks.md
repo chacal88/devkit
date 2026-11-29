@@ -592,7 +592,7 @@ the same commit edit this file's header (its base line) and any task the merge s
   every new test; the CompozyOS tests run unchanged. Check: `node scripts/test-suite.mjs --own-files`
   refuses no map entry, and `node scripts/test-suite.mjs --test-name-pattern="^compozy"` passes
   (AC-13).
-- [ ] 5.8 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-10,
+- [x] 5.8 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-10,
   AC-12, AC-13.
 
 ## 6. The real run and the checks (phase 6)
