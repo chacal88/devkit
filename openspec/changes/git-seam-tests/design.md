@@ -23,7 +23,7 @@ holds and the file is the one the name is in at `51ae6d1a`.
 **Re-checked after the merge of `1ec70d1e` (train 30).** That merge moved no git spawn site to
 another file and added none; it shifted the line numbers of `change-loop.mjs`, `conduct-check.mjs`,
 `guard.mjs` and `roadmap-loop.mjs` (main's named roadmaps), and the Context and D-4 now give the
-lines of `1ec70d1e`. It brought one new test file, `roadmap-named.test.mjs` (193 `test(` calls),
+lines of `1ec70d1e`. It brought one new test file, `roadmap-named.test.mjs` (193 tests: the lines that open with `test(` after any indentation, `grep -cE '^\s*test\('`, the count the runner reports; 179 of them at the top level),
 which this branch converts in batch 1 (D-8) with three real-layer tests (D-7): 71 test files under the
 suite's four folders. It moved `ciIn` and `reviewsCli` from `delivery-train-after.test.mjs` into
 `delivery-train-fixtures.mjs`, where `ciIn` starts `deliver-check.mjs` through `spawnNodeSync` (D-8
@@ -623,6 +623,11 @@ One test per guard:
   spawns real git: a counting `git` the test writes under its own `TMPDIR`, first on the child's
   `PATH`, logs each call and runs the real one (no test reads a file of `openspec/changes/`, which
   the archive moves).
+- M-1 `git-seam-tests M-1 the map links git-seam.test.mjs from every production script the scan reads and the review-change copy lists review-round.test.mjs too`
+  (line 479). Invariant: a change to any production script the scan reads, or to the review-change
+  copy of the seam, selects `git-seam.test.mjs` in the full `--own-files` tier, and the fake's files
+  list `git-fake.test.mjs`; layer: the data of `scripts/test-map.json` (its `files` and `shared`
+  keys); suite: `git-seam.test.mjs`.
 
 `plugins/openspec/hooks/git-fake.test.mjs` (the fake and the switch):
 - F-1 per form family of D-5, the fake and a real repository built by the same fixture calls give the
@@ -664,12 +669,13 @@ asserts the train line `train: "node scripts/test-suite.mjs && python3 scripts/c
 `openspec/config.yaml`; suite: `test-suite.test.mjs`. Its expected line becomes D-10's, nothing else
 in it changes.
 
-The map's two pins in `test-suite.test.mjs`, edited in the commit of the map entries they pin (D-13):
+The map's three pins in `test-suite.test.mjs`, edited in the commit of the map entries they pin (D-13):
 
 | Test | Invariant | Layer | Edit |
 |---|---|---|---|
 | `fast-suite AC-8 the repository's map lists the scanners, the live files' readers and every agent file` (line 1970 at `1ec70d1e`) | the map's `scanners` are exactly the tests that read every test file and fixtures module under `plugins/` | the data of `scripts/test-map.json` | its `deepEqual` of `map.scanners` (line 1975) gains `${HOOKS}/git-seam${TEST_EXT}`, in sorted place; nothing else changes |
 | `fast-suite AC-8 the repository's map gives each hook script its direct entry` (line 2142 at `1ec70d1e`) | each hook script's `direct` entry is exactly the tests written for it | the data of `scripts/test-map.json` | `DIRECT_ENTRIES` gains `'git-seam'` in the entries of `guard.mjs` and `machine-probe.mjs`; `NO_DIRECT` and the checks are unchanged (no hook script is added under `plugins/openspec/hooks/`) |
+| `test-map-hub-links AC-3 the map links plugins/openspec/hooks/change-loop.mjs to exactly its kept readers` and `test-map-hub-links AC-4 the map links plugins/openspec/hooks/deliver-check.mjs to exactly its kept readers` (one loop, through `hubLinkProblems`; `KEPT_HUB_READERS` at line 1155) | each hub's `files` entry links exactly its kept readers | the data of `scripts/test-map.json` | the `KEPT_HUB_READERS` lists of `change-loop.mjs` and `deliver-check.mjs` gain `'git-seam'` (task 4.3); `hubLinkProblems` and the loop are unchanged |
 
 Task 4.1
 greps every suite file for the old train line, for `DEVKIT_SUITE_GIT` and for the `Test suite` step's
@@ -731,7 +737,7 @@ own train value and stays.
   `direct` entries stay as they are, so a phase gate on another script runs the scan only when the
   script's change set holds `git-seam.test.mjs` itself, and the evidence gate's full `--own-files`
   always does through `files`. `git-fake.test.mjs` reads no other test file and joins neither
-  `scanners` nor any `direct` entry (no `direct` key exists for `scripts/`). The two pins of the map in
+  `scanners` nor any `direct` entry (no `direct` key exists for `scripts/`). The three pins of the map in
   `test-suite.test.mjs` change in the same commit (D-11).
 - `CONTRIBUTING.md`, beside the suite's paragraph (line 42) and the selective paragraph (line 44):
   the fake by default, the switch and where it is set, the real layer and `realGit(t)`, what a refusal
@@ -800,7 +806,7 @@ conversions → CI, train, documents and proof.
   `claude-md-stale.txt` (D-13, the owner's items).
 - Modify: the production scripts of D-3; `scripts/test-suite.mjs`; `scripts/test-map.json`; the
   fixtures and test files of D-8; `status-line.test.mjs` and `test-suite.test.mjs` (D-3, D-11: the
-  T-30 train line and the map's two pins);
+  T-30 train line and the map's three pins);
   `openspec/config.yaml`; `.github/workflows/ci.yml`; `CONTRIBUTING.md`;
   `docs/openspec-flow.md`; `proof/classification.txt` (appended). Not modified: `CLAUDE.md` (D-13).
 - Delete: none.
