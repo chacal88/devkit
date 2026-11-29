@@ -1,9 +1,9 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=4b39635013341f8507471586eb275a6defd8cfd2 -->
-Commit: 4b39635013341f8507471586eb275a6defd8cfd2
+<!-- devkit-stage evidence result=passed attempt=2 commit=ebe01049bb54996afebb122fbefb3b113eb78fb3 -->
+Commit: ebe01049bb54996afebb122fbefb3b113eb78fb3
 
 # Evidence
 
-Change: `multi-roadmaps` · Head verified: `4b39635013341f8507471586eb275a6defd8cfd2` · No pull request
+Change: `multi-roadmaps` · Head verified: `ebe01049bb54996afebb122fbefb3b113eb78fb3` · No pull request
 exists yet. The proof files below are under `openspec/changes/multi-roadmaps/proof/`.
 
 Head history: the last merge of the base is `4034cd98` (it merges `origin/main` at `e0081162`;
@@ -12,6 +12,13 @@ Head history: the last merge of the base is `4034cd98` (it merges `origin/main` 
 `proof/live-session.txt` of this change: the code verified is the code of the merge. The recorded
 `merge-check` for that merge (`<git-common-dir>/devkit/merge-check/multi-roadmaps.json`) reads merge
 `4034cd98`, result `green`, reds 0.
+
+Update at `ebe01049` (attempt 2): `git diff --name-only d2364ccb HEAD` names only this change's
+`review.md`, `reviews/code-quality-reviewer.md`, `reviews/test-coverage-reviewer.md` and
+`plugins/openspec/hooks/guard.test.mjs`. No product code changed since the last evidence at `d2364ccb`:
+every row and criterion proof below stands for the code it was run on, and the one new commit is
+test-only (the row `ebe01049` in the gates table). The proof file of the new runs is
+`proof/verify-ebe01049.txt`.
 
 ## Verification
 
@@ -33,6 +40,12 @@ train part and has its own `pass` row. One row per part, each proven at the code
 | 8.3 | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date`, exit 0, run by this verification at this head |
 | 8.3 | `claude plugin validate .` | pass: `Validation passed with warnings`, exit 0, run by this verification at this head; the one warning (`plugins[5] plugin.json → types: Unknown field 'types'`) is `plugins/panel/.claude-plugin/plugin.json` of devkit-panel, whose field came with `c8bac970` on `origin/main`; the change's diff touches no `plugin.json` and no `marketplace.json` |
 | 8.3 | `openspec validate multi-roadmaps --strict` | pass: `Change 'multi-roadmaps' is valid`, exit 0, run by this verification at this head |
+| ebe01049 | `env TMPDIR=/var/tmp/devkit-suite node --test plugins/openspec/hooks/guard.test.mjs` | pass: `ebe01049` changes one file, `plugins/openspec/hooks/guard.test.mjs` (2 insertions, 1 deletion): the pin `multi-roadmaps D-14 config: the ADRs line ends with the multi-roadmaps entry` accepts the ADR entry as `[multi-roadmaps]` or as a four-digit number, because the train renumbers the ADR at the join. At HEAD the file alone: exit 0, `tests 176`, `pass 176`, `fail 0`. On the train head `bd91ae1e` (throwaway worktree; its `openspec/config.yaml` ADRs line ends `; ADR 0039 several ...`): the file as it was without the fix exits 1, `tests 176`, `pass 175`, `fail 1`, the failure being that very test; the same train head with only that file replaced by the one of `ebe01049` (scratch commit `ec478d82`, worktree removed) exits 0, `tests 176`, `pass 176`, `fail 0`. Output in proof/verify-ebe01049.txt. |
+| ebe01049 | `node scripts/test-suite.mjs --own-files` | pass: `selected the whole suite: no entry of scripts/test-map.json covers plugins/openspec/skills/devkit/templates/config.yaml`; `suite: 71 files, 4355 tests, 4352 pass, 0 fail, 1312.6s, concurrency 5`; output in `proof/gate-own-files-ebe01049.txt`. |
+| ebe01049 | `python3 scripts/check.py` | train: proven by the train record (this verification ran it again at `ebe01049`: `all checks passed`, exit 0) |
+| ebe01049 | `python3 scripts/gen-catalog.py --check` | pass: exit 0, no output, run at `ebe01049` |
+| ebe01049 | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date`, exit 0, run at `ebe01049` |
+| ebe01049 | `claude plugin validate .` | no proof: exit 126, `claude:5: permission denied`; the `claude` binary does not run from this session. The row of gate 8.3 above holds for the code it was run on, and `ebe01049` touches no manifest. |
 
 History of the earlier phase gates (their outputs are kept outside the repository; none of them is the
 proof of a row above, the row's 8.3 run is): 2.9 `suite: 33 files, 3674 tests, 3674 pass, 0 fail`;

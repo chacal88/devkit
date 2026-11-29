@@ -1,0 +1,19 @@
+# Verification runs at ebe01049bb54996afebb122fbefb3b113eb78fb3
+## 1. guard.test.mjs alone at HEAD: env TMPDIR=/var/tmp/devkit-suite node --test plugins/openspec/hooks/guard.test.mjs (exit 0)
+ℹ tests 176
+ℹ pass 176
+ℹ fail 0
+## 2. train head bd91ae1e6392b00a571f521d3f2d3f52cd32fd09 (ADRs line ends '; ADR 0039 several ...'), throwaway worktree, same command, test file as on bd91ae1e WITHOUT the fix (exit 1)
+ℹ fail 1
+ℹ pass 175
+ℹ tests 176
+✖ multi-roadmaps D-14 config: the ADRs line ends with the multi-roadmaps entry (0.3935ms)
+## 3. same train head with only guard.test.mjs replaced by the one of ebe01049 (scratch commit ec478d82 = bd91ae1e + that one file), same command (exit 0)
+ℹ tests 176
+ℹ pass 176
+ℹ fail 0
+## 4. gates at HEAD
+python3 scripts/check.py: exit 0 (all checks passed)
+python3 scripts/gen-catalog.py --check: exit 0, no output
+node plugins/compozy/kit/scripts/gen-agents.mjs --check: exit 0, 21 CompozyOS agents are up to date
+claude plugin validate .: exit 126, 'claude:5: permission denied' (the claude binary is not runnable from this session)
