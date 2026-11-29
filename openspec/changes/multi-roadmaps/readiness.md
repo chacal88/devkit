@@ -1,4 +1,4 @@
-<!-- devkit-stage readiness result=passed attempt=4 commit=5c7f2c7a8de85602c8473c11904508d83f602011 -->
+<!-- devkit-stage readiness result=passed attempt=5 commit=8381f73e573a869238177669e850fbfa145f9b1e -->
 # Readiness review: multi-roadmaps
 
 ## 1. Decision
@@ -6,32 +6,27 @@
 - Confidence: high
 - Ready to implement: yes
 
-`openspec validate multi-roadmaps --strict` passes. Round 4 re-reads the plan at `5c7f2c7a` against the merged code. The one blocker of round 3 is fixed and no decision changed.
+`openspec validate multi-roadmaps --strict` passes and `python3 scripts/check.py` reports all checks passed. Round 5 re-reads the plan after commit `1fcd12d9`, the only plan change since round 4 (`git diff c2373b93 1fcd12d9`): the record got its number, `docs/adr/multi-roadmaps.md` became `docs/adr/0039-multi-roadmaps.md`, and every `ADR [multi-roadmaps]` became `ADR 0039` in proposal.md, design.md, tasks.md, decisions.md, release.md and the ADRs line of `openspec/config.yaml`. The diff is 15 lines for 15 lines, with no behaviour, scope, task or scenario change. The base is unchanged (`origin/main` is an ancestor of HEAD; its newest record is 0038, so 0039 is the next free number).
 
 ## 2. Scope validation
-Classification: correct.
+Classification: correct. No change.
 
 ## 3. Proposal review
-No findings. `release.md` is present and well formed (`packs:` with `devkit-openspec: minor`, a title and a body). No task bumps a version, edits a CHANGELOG line or a CI pin, or numbers the record.
+No findings. `release.md` is present and well formed (`packs:` with `devkit-openspec: minor`, a title, a body); its record citation now reads `ADR 0039`.
 
 ## 4. Design review
-No findings. `design.md` keeps the line anchors of the plan base on purpose; its header says so and its note for the split files maps each old test file to the new ones.
+No findings. Links to `docs/adr/0039-multi-roadmaps.md` resolve (the file exists); no `docs/adr/multi-roadmaps.md` or `ADR [multi-roadmaps]` remains in the change, `docs/` or `openspec/config.yaml`.
 
 ## 5. Specs review
-No findings. The four spec deltas are unchanged.
+No findings. The spec deltas are untouched by the commit.
 
 ## 6. Tasks review
-The round 3 finding is closed.
-- `tasks.md:169` (task 5.3) names `roadmap-loop-upfront-board.test.mjs` and `-check.test.mjs`; both exist.
-- `tasks.md:189` (task 6.2) names `deliver-check-archive-phase.test.mjs`; it exists.
-- `tasks.md:192` (task 6.3) names `conduct-check-release`, `-rows` and `-sessions` `.test.mjs`; all exist.
-- Tasks 4.2 and 6.1 name `change-loop-next.test.mjs` and `project-loop-rounds.test.mjs`; both exist, and `done: 12` is already in the `SAMPLE` table (`change-loop-next.test.mjs:73`).
-- The old names that remain (`roadmap-loop-upfront.test.mjs`, `deliver-check-archive.test.mjs`, `conduct-check.test.mjs`, `change-loop.test.mjs`, `project-loop.test.mjs`) appear only as "split from" notes, not as files a task asks to run.
-- Anchors spot-checked at the merged code: `parseRoadmap` (`guard.mjs:1754`), `afterIdOf` use in `roadmapReport` (`guard.mjs:1792`), `roadmapRunOf` (`guard.mjs:1426`), `updateRun` and its lock (`roadmap-loop.mjs:742-745`), the `argument-hint` pin (`guard.test.mjs:2034`), the archive guidance lines (`openspec/config.yaml:75`, `plugins/openspec/skills/devkit/templates/config.yaml:69`). All match.
-- Phase gates use the `--own-files` selective gate and `check.py`, as the project rules say.
+No findings. Tasks 7.3 and the base-merge note keep their text apart from the number; the ADRs-line pin test was already updated in `ebe01049`.
+
+Medium, Fix during implementation (a delivery risk, not a plan defect): `decisions.md:3` and `docs/adr/0039-multi-roadmaps.md` carry a number typed by hand. ADR 0034 decision 3 has the delivery step number the record at the merge, and ADR 0035 decision 5 and 6 refuse a number a person typed. The number is the next free one on the base and `check.py` passes, so nothing here blocks the work; if the delivery step objects to the pre-numbered record, the fix is to give the number back (rename the file and the citations to the unnumbered form) and let the step write it again. The owner and the caller chose this to clear the `check.py` failure.
 
 ## 7. Omissions
-No findings. Parser input (unclosed or empty), unknown names, duplicate ids and the failure paths have scenarios and tasks, as in round 2.
+No findings.
 
 ## 8. Execution-readiness
 Missing decisions: none. Major doubts for the next phase: 0.
@@ -40,21 +35,14 @@ Missing decisions: none. Major doubts for the next phase: 0.
 None.
 
 ## 10. Implementation simulation
-The first task, 1.x, opens with red tests in the named files, which exist. Each later task names the function, the file and the test that proves it.
-
-Top risks, all known to the plan:
-1. A shared test file moved again by a sibling merge: merge the base before the last verify.
-2. A message-table key missing in one language: the table test in `change-loop-next.test.mjs` catches it.
-3. Two runs writing one bookkeeping file: separate file and lock per roadmap (D-5).
-4. A `tick-roadmap` aimed at the wrong file: task 6.1 and 6.2 cover it.
-5. An `after:` id on two roadmaps: blocked with the reason (D-2).
+Unchanged from round 4: the first task opens with red tests in files that exist, and each later task names the function, the file and the test that proves it. The one new risk is the hand-typed number above: the delivery step may refuse it or renumber it.
 
 ## 11. False-completeness check
-No findings. Each task has a done-when naming a test or a command.
+No findings.
 
 ## 12. Mandatory questions
 1. Problem defined: yes.
-2. Result measurable: yes (AC-1 to AC-14 map to tasks).
+2. Result measurable: yes.
 3. Error behaviours defined: yes.
 4. Edge cases covered: yes.
 5. Dependencies clear: yes.
@@ -62,9 +50,9 @@ No findings. Each task has a done-when naming a test or a command.
 7. Two readings possible: no material one.
 8. Implicit decisions: none.
 9. Tasks deliver the outcome: yes.
-10. Discovered too late: nothing new.
+10. Discovered too late: only how the delivery step treats the hand-typed record number.
 
 ## 13. Final conclusion
 - Can we start? Yes.
-- What must be fixed? Nothing.
-- Main risk if ignored? None open.
+- What must be fixed? Nothing before implementation.
+- Main risk if ignored? The delivery step refusing the pre-numbered record; the remedy is described in section 6.
