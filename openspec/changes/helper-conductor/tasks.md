@@ -624,8 +624,9 @@ phase 7's gate (7.9), on the recipe `proof/real-run-recipe.md` as D-31 rewrote i
 `c` below read as `item-a`, `item-b`, `item-c` (ids `open` accepts, D-27), the items run on the full
 script (`schema: devkit`), the owner types the command and writes the delegation line, a mid-stage
 end kills the stage agent's or the session's process, and 6.1's regex part is the record of task 7.7
-(both forms stay, D-4). Tasks 6.6 and 6.7 stay ticked for round 2 and run again in 7.8; 6.8 runs after
-the re-run.
+(both forms stay, D-4). Tasks 6.6 and 6.7 stay ticked for round 2 and run again in 7.8, and again in
+7.24 after 7.23; 6.8 runs after the re-run. The next re-run is round 5 (the recipe's section 6c, a
+fresh scratch project), after 7.25.
 
 - [ ] 6.1 Conductor (the coordinator's session on the owner's Mac, where scheduled tasks run): the
   real run, in a scratch project with a roadmap of three small items (`a`, `b` after `a`, `c`), on the
@@ -733,15 +734,21 @@ the roadmap line `lite-task-checks-before-commit` ticked as delivered). The Mac'
 the retro with three new defects, which D-38 decides: task 7.20a revises the record, 7.20 merges a
 train pull request GitHub can already merge, 7.20b gives every train end its `train-end` kind and
 takes over an idle train claim, 7.21 lets the tick holding a change write its retro's proposals, and
-7.22 names a refused write instead of reading it as no progress. Phase 7 starts once the re-approval of this revision is recorded (the
-coordinator records it, given in advance under the owner's delegation), and its gate (7.9) passes
-before 6.1 to 6.4 run again. Every task is test first: write the D-15 rows of its decision ("The rows
+7.22 names a refused write instead of reading it as no progress. The Mac's round 4 on `a3d7347b`
+(`proof/run-real-5.md`, its data in `proof/run-real-5/`) reached the train's pull request and found
+defect 18, which D-39 decides: the guard refused the conducted train's own `gh pr create` with two
+change folders active on the base; task 7.23 lets the tick's session that holds the train's live
+claim open it, and 7.24 and 7.25 run the checks, the whole suite and the gate again after it (7.8
+and 7.9 stay ticked as the record of their runs before 7.23). Phase 7 starts once the re-approval of this revision is recorded (the
+coordinator records it, given in advance under the owner's delegation), and its gate (7.9, then 7.25
+after 7.23) passes before 6.1 to 6.4 run again. Every task is test first: write the D-15 rows of its decision ("The rows
 of phase 7"), see each new one fail on the code before the task (a row that says it pins what passes
 is seen passing instead), then make them pass; each edited test's commit names its invariant, its
 layer and its suite. No test file is added or moved; `scripts/test-map.json` gets one edit, in task
 7.13's commit (D-15); task 7.16's tests go in `roadmap-named.test.mjs`, already a test of
 `roadmap-loop.mjs` in the map. The tasks run in the order listed (7.10 to 7.13 and 7.15, then 7.14 and
-7.16, then 7.17 to 7.19, then 7.20a, 7.20, 7.20b, 7.21 and 7.22, before 7.8, and 7.9 last). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
+7.16, then 7.17 to 7.19, then 7.20a, 7.20, 7.20b, 7.21 and 7.22, before 7.8, and 7.9; then 7.23,
+7.24, and 7.25 last). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
 
 - [x] 7.1 The record (D-26, D-28): the adr-author already revised `ADR 0044` at `dd27f311` (its context
   bullet on probe 2's envelope names the real firing's form, the tag first with no header; decision
@@ -1158,6 +1165,38 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   background command with `uptime`; `proof/checks-6.6.txt` and `proof/suite-6.7.txt` replaced with
   the new runs. Check: each check exits 0, and the `suite:` line ends `0 fail`.
 - [x] 7.9 Gate, after 7.10 to 7.22 and 7.8: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
+- [ ] 7.23 A conducted train opens its own pull request (D-39, the Mac's defect 18): D-39's five rows
+  first, test first, in `plugins/openspec/hooks/guard.test.mjs`'s section of D-38 (b)'s claim
+  helpers (`putClaims` gains the `train` field of the default run file). Red, each seen failing on
+  the code before the task: the holder's row (with two active changes the hook refuses the tick's
+  session holding the live train claim with `several active OpenSpec changes (a, b)`, and with one
+  unreviewed active change with `review not approved`), the head row, and the non-holder row (another
+  session, an agent of the holder, a tick with no, a released, a stale or only a change's claim:
+  with no active change the hook lets them through today; the row expects the refusal naming the
+  train's live claim). Pinned, seen passing before and after: the row of today's rule outside a
+  conducted train and the change branch's row. Then `guardBash`'s `gh pr create` loop gains the
+  train's case of D-39 (the head from `--head`, `--head=`, `-H` or the checkout's branch, matching
+  `^train/\d+$`; the holder from the default run file's `train.claim` with `claimStaleMs` and no agent
+  type; the refusal text of D-39 rule 3), placed after the slice's case and before `changeAt`; no
+  other rule of the hook changes. `docs/openspec-flow.md` says the train's case in the gate table's
+  `gh pr create` row and in "The conductor"; `openspec/roadmaps/coordinator.md` gains, under "Round
+  30", one follow-up line for the same refusal of a typed `/devkit train` and of the owner's
+  roadmap-line pull request with several active change folders (D-39 rule 4). The fixture is on
+  real git, as all of `guard.test.mjs` is (CONTRIBUTING.md: the guard's git readings stay on real
+  git; the head row reads the branch through the seam); no test file is added or moved, so
+  `scripts/test-map.json` is not edited (`guard.mjs`'s key selects `guard.test.mjs`). Files:
+  `plugins/openspec/hooks/guard.mjs`, `plugins/openspec/hooks/guard.test.mjs`,
+  `docs/openspec-flow.md`, `openspec/roadmaps/coordinator.md`. Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern="^conductor train pr" --concurrency=2`
+  passes (the five rows), and
+  `node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --concurrency=2` passes (every
+  other `gh pr create` row of the file still green).
+- [ ] 7.24 Conductor: 6.6's checks and 6.7's whole suite again after 7.23's commit, alone on the
+  machine: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
+  `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, then `node scripts/test-suite.mjs` as a
+  background command with `uptime`; `proof/checks-6.6.txt` and `proof/suite-6.7.txt` replaced with
+  the new runs. Check: each check exits 0, and the `suite:` line ends `0 fail`.
+- [ ] 7.25 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, after 7.23 and 7.24.
 
 ## Workflow follow-up
 

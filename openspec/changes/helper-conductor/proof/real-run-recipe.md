@@ -1,6 +1,6 @@
 # Real run recipe: tasks 6.1 to 6.5, on the owner's Mac (round 3)
 
-Round 4 (section 6b) runs after tasks 7.20a to 7.22 (design D-38). Round 3 runs 6.1 to 6.4 again after phase 7 (design D-26 to D-31); 6.5 is proven (round 1,
+Round 5 (section 6c) runs after tasks 7.23 to 7.25 (design D-39), on a fresh scratch project. Round 4 (section 6b) runs after tasks 7.20a to 7.22 (design D-38). Round 3 runs 6.1 to 6.4 again after phase 7 (design D-26 to D-31); 6.5 is proven (round 1,
 `run-5.md`) and is not run again. What round 2 taught, and this recipe now does (design D-31):
 
 - The roadmap ids are `item-a`, `item-b`, `item-c`: `open` refuses an id of one letter (D-27).
@@ -286,6 +286,61 @@ its process before the departure), then read the next firings: none claims the t
 minutes after the claim's heartbeat, and the first one after claims it and drives `train-loop.mjs
 next` from git and GitHub; copy the run file before and after and the firings' `hook.jsonl` lines.
 
+## 6c. Round 5: one item from its line to ARCHIVED on a fresh scratch project (design D-39)
+
+Round 4 (`proof/run-real-5.md`) stopped at the train's pull request: the guard refused the train
+session's `gh pr create` because two change folders (`item-g`, `item-k`, leftovers of rounds 2 and 3)
+were active on `main` (defect 18). Round 5 runs after tasks 7.23 to 7.25, on the packs built from the
+branch's head at that point (section 1 again: clone it fresh and record `git -C "$HOME/hc-run/devkit"
+rev-parse HEAD`; the installed cache equals the clone), in a **new** scratch project, so no leftover
+of an earlier round is on its base:
+
+1. Section 0 again (the `delete_repo` scope), then section 2 with the repository
+   `chacal88/hc-scratch-5` and the folder `$HOME/hc-run/hc-scratch-5` in place of `hc-scratch` (its
+   `gh repo create`, the five plugin commands, the logger and `.claude/settings.local.json`, the
+   setup with the devkit schema), and the delivery settings of section 6b (`model: trunk-auto`, the
+   train as a script file, `ship: merge`, one required check on `main`).
+2. The two active changes D-39 is about, on purpose and before the line: one setup pull request,
+   from a branch named `setup-5` (it names neither seed), that adds `openspec/changes/seed-a/` and `openspec/changes/seed-b/` (each a `.openspec.yaml` with
+   `schema: devkit-lite` and a one-line `proposal.md`; neither is a roadmap item) and the line
+   `- [ ] item-m` written as round 4 wrote it (one phase, the gate `sh scripts/gate-m.sh`). Type
+   `gh pr create` for it first: the guard refuses it with `several active OpenSpec changes (seed-a,
+   seed-b)` (D-39 rule 4, the follow-up line); copy that refusal into
+   `proof/run-real-6/setup-pr-refusal.txt`, then open the pull request with `gh api` as round 4 did,
+   and merge it. `git ls-tree --name-only origin/main openspec/changes/` lists `archive`, `seed-a`
+   and `seed-b`. This is the setup, before the line is on `main`.
+3. The rule of round 4 holds from the merge of that pull request on: **no hand step** (no merge, no
+   loop verb, no edit of the run file, no write of a change file by the coordinator); a hand step
+   taken anyway is the finding: record it with its time and stop. The owner's own gates (the retro's
+   answers in the typed session) are not hand steps.
+
+Record, each copied into `proof/run-real-6.md` (data in `proof/run-real-6/`), every bullet of
+section 6b, and first of all:
+- the train's pull request opened by the train's tick session with `seed-a` and `seed-b` active on
+  `main`: the transcript line of the `gh pr create --base main --head train/<n> ...` call exactly as
+  `open-train-pr` gave it and its result (the pull request's URL, no `devkit guard:` line), the run
+  file's `train.claim.session` at that moment, and the session id of that transcript (the two equal).
+  A refusal there is defect 18 again: copy it and stop;
+- then section 6b's readings in its order: the `merge-train` step after GitHub reads the pull
+  request `CLEAN`, the three equal shas, the merge commit's body on `main`, `train-end` with its
+  kind and `train.claim` null; the retro's `retro.md` written by the tick's session (defect 16) and
+  the owner's answers; the archive pull request and `helper-next` answering `archived`;
+  `tick-refusals.jsonl` (defect 17).
+
+Then, after `item-m` is archived, section 6b's idle-claim proof on a second scratch train, with two
+typed checks of D-39 in the owner's typed session (no tick's session, and it never held the train;
+the head `train/99` names no branch, so a command the guard wrongly let through would only fail in
+`gh`, creating nothing):
+- while the killed tick's train claim is still live (before the next tick takes it over), type
+  `gh pr create --base main --head train/99 --title x --body x`: the guard refuses it with D-39's
+  words, `the pull request of train/99 is opened only by the tick's session that holds the train's
+  live claim; this session does not hold it` (rule 3);
+- once that train has ended and `train.claim` is null, type the same command: the guard refuses it
+  with `several active OpenSpec changes (seed-a, seed-b)` (rule 4, today's rule outside a conducted
+  train).
+Copy both refusals and the run file's `train` field beside each into
+`proof/run-real-6/typed-train-pr-refusals.txt`.
+
 ## 7. Task 6.5: `proof/run-5.md`
 
 In the scratch folder, with `DEVKIT_STATE_DIR` set as above and the run's defaults (2 gates, 4 files):
@@ -303,5 +358,5 @@ The ledger at each step and `uptime` beside each run (AC-22).
 ## 8. After
 
 The owner deletes the scheduled task with one click. Delete the scratch repository
-(`gh repo delete chacal88/hc-scratch --yes`) and `$HOME/hc-run`, after checking that this run
-created them.
+(`gh repo delete chacal88/hc-scratch --yes`, and `gh repo delete chacal88/hc-scratch-5 --yes` after
+round 5) and `$HOME/hc-run`, after checking that this run created them.

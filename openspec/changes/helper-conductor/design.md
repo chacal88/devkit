@@ -3026,6 +3026,141 @@ rule 1's sim, is a `shared` key, so `--own-files` selects every test file that i
 | `change-loop-next.test.mjs` | `change-loop decide: K1 the same action back with nothing changed ends blocked` (`:600-610`) | 7.22 | K: the change loop's own end is unchanged; only `helper-next` reads a refusal |
 
 
+### D-39 The Mac round 4: the guard refuses the conducted train's own pull request (defect 18, AC-18, D-21, D-38 (b), coordination-locks)
+
+The owner's Mac ran round 4 (recipe section 6b) on the packs of `a3d7347b` (tasks 7.20 to 7.22
+built, devkit-openspec 0.55.0), 2026-11-29 19:52 to 20:17 UTC, with one `devkit-lite` item, `item-m`,
+in the scratch project of rounds 2 to 3 (`proof/run-real-5.md`, its data in `proof/run-real-5/`,
+brought into this branch from `origin/helper-conductor-mac-proof-5` at `5e07434c`; no copied file
+needs a fence: its one Markdown file, `run-real-5.md`, is English with no broken link, and
+`scripts/check.py` reads no JSON or text file). No hand step was taken
+after the line was pushed. `item-m` boarded (`holds.item-m.kind` `boarded` at 20:04:22, PR #13), the
+next firing claimed the train (20:06:48), the suite passed and `train/3` was pushed
+(`ls-remote-train.txt`: `13cc233c`), and the train's `gh pr create` was refused by the guard
+(`train-session-guard-refusal.txt`, the tick's transcript lines 179 to 191, the command exactly as
+`open-train-pr` gives it, typed twice):
+
+```text
+devkit guard: several active OpenSpec changes (item-g, item-k); name the branch after the change before opening the PR.
+```
+
+The drive did the right thing with it: it did not go around the guard, recorded `train-end --kind
+blocked --question <text>` (D-38 (a)2) and released the claim (`run-file-at-stop.json`: `train.claim`
+null, `train.hold` `owner`, `ownerWaits['@train']` of gate `decision` with the question), and the
+later firings blocked `nothing-ready`. So `merge-train`, the retro and the archive were not reached.
+
+**The round's table, row by row** (its "Results for defects 15 to 17"; its numbers are this branch's):
+
+| Its # | Its result | This branch | Status, and the recipe step (`proof/real-run-recipe.md`) |
+|---|---|---|---|
+| 15 `merge-train` | not reached (no train pull request) | D-38 (a)1, task 7.20, `a3d7347b` | built and proven on the simulated GitHub; its real run is round 5 (section 6c), after task 7.23 |
+| 15b every train end releases the claim | seen for the blocked end (20:08:18) | D-38 (a)2 and (a)3, task 7.20b, `a3d7347b` | the blocked end is proven; the idle claim and the stop lock stay to round 5's second train (section 6c, its last paragraph) |
+| 16 the tick writes `retro.md` | not reached | D-38 (b), task 7.21, `a3d7347b` | round 5 |
+| 17 `blocked: write-refused` | not reached (no `tick-refusals.jsonl`) | D-38 (c), task 7.22, `a3d7347b` | round 5; this round's refusal was a `gh pr create` segment, not a write, so (c)'s file rightly holds nothing |
+| 7 the guard in the worktree cwd | still fixed (0 `no-run` of 37 lines) | D-32, task 7.10 | nothing to do |
+| 8 boarded | still fixed | D-34, task 7.12 | nothing to do |
+| (finding) the guard refuses the train's `gh pr create` | new | defect 18, this decision, task 7.23 | fixed by the rule below; round 5 seeds two active change folders on `main` so the case is met again |
+| (finding) the roadmap line's own pull request refused with the same words (opened with `gh api`) | new | not the conductor's: the typed owner's pull request on a branch named after no change, with several change folders active | a follow-up line in `openspec/roadmaps/coordinator.md` (task 7.23), with the same refusal of a typed `/devkit train` (below); round 5's fresh project has no leftover folder at that step |
+
+**What the code does.** The `PreToolUse` `Bash` hook is `guard.mjs bash`; `guardBash`
+(`guard.mjs:1766-1782`) judges every `gh pr create` segment: a slice's pull request by the slice
+contract (`archivedSliceOf`, `sliceProblems`), and anything else by `prViolation(root, changeAt(root))`
+(`:1036-1046`), where `resolveChange` (`:315-331`) picks the change from the checkout's branch
+(`DEVKIT_BRANCH`, `GITHUB_HEAD_REF`, else `git symbolic-ref`): the branch's last segment, a contained
+id, or the only active change; with two or more and no match it is `{ ambiguous }`, refused with the
+words above. A train has no case: `train/3` names no change, so with two active change folders on the
+base (here `item-g` and `item-k`, merged and not archived because rounds 2 and 3 never reached their
+retro; in a project that runs several changes at once, normal) every train pull request is refused,
+and with exactly one it is judged by that unrelated change's reviews and evidence (round 3's train
+passed only because `item-k`'s were approved). No script of the pack opens a pull request:
+`train-loop.mjs` spawns `gh` only to read (`trainPrs`' `pr list`, `:195`; `boardedSet`, `:273`;
+`readContents`, `:490`; the boarded pull requests, `:582`), and every GitHub or push write is a
+`session` action whose `detail.command` the session runs alone in Bash: `push-train` (`:538`),
+`open-train-pr` (`:551`), `merge-train` and `enable-auto-merge` (`:570-571`), `close-boarded-pr`
+(`:588`), `clean-train` (`:594-595`), as the `## Train` part of the `devkit` skill says
+(`plugins/openspec/skills/devkit/SKILL.md:173`). A typed `/devkit train` and a conducted train are
+therefore already one path, through the guard. This repository's own trains (train 21, PR #162) pass
+the hook only because `main` holds no active change folder (`git ls-tree origin/main
+openspec/changes/` at `2e8d2639` lists only `archive`), so `resolveChange` returns null: not because a
+script spawns `gh` outside the hook.
+
+**The choice: (B), the guard recognises the train the session holds.** Option (A), the script opens
+the pull request, has no precedent to follow ("as `train-loop.mjs` does elsewhere" finds no place: it
+writes to GitHub nowhere), and costs more for less: `train-loop.mjs` would gain a GitHub write seam
+(`makeGh` reads), its own error and progress rules (today the step's exit and `next --after` decide),
+the skill's list of session steps and every test that drives `open-train-pr` as a session step
+(`delivery-train-depart.test.mjs:63`, `delivery-train-next.test.mjs:98`,
+`delivery-train-after.test.mjs:932-1053`) would change for both paths, and it would still not meet the
+constraint: a session typing `gh pr create --head train/<n>` would keep today's rule, so the guard
+needs a train rule anyway. (B) is that rule alone, beside the exception D-38 (b) already reads from
+the same run files (`holdsClaim`, `:1596-1608`), and keeps the one path both trains take. `ADR 0044`
+decision 12 ("its session drives the train's loop as `/devkit train` does") is what (B) makes true
+in a project with several active changes; no decision of the record changes, so there is no
+adr-author pass for D-39.
+
+The rule (task 7.23), in `guardBash`'s `gh pr create` loop, after the slice's case and before
+`changeAt`:
+1. **The head.** The segment's head is the value of `--head` or `-H` (`--head=<v>` too), cut after a
+   `<owner>:` prefix; with neither, the branch `resolveChange` reads for the segment's root
+   (`DEVKIT_BRANCH`, `GITHUB_HEAD_REF`, else `git symbolic-ref`). A head that matches `^train/\d+$`
+   (`TRAIN_BRANCH` of `deliver-check.mjs`, copied as a literal: `guard.mjs` imports no module of the
+   pack) is a train's pull request; any other head, or a head the guard cannot read (a quoted word the
+   sanitizer blanks), keeps today's rule unchanged.
+2. **The holder.** The session holds the train when the default run file of the clone
+   (`localRunFilePath(root)`, the only file that holds `train`, D-2 and D-21) has `train.claim.session`
+   equal to the hook input's `session_id`, with a heartbeat younger than the claim bound
+   (`claimStaleMs`, D-2's two hours, as `holdsClaim` reads a change's claim; the idle bound of D-38
+   (a)3 decides only when another tick may take the claim over, and a take-over writes its own
+   session), and the call has no agent type (`role(input)` empty: the tick's own session drives the
+   train, never a stage agent). Files only; a run file that cannot be read holds no claim.
+3. **The judgement of a train's pull request.** The holder's `gh pr create` is let through whatever
+   changes are active: the train carries only heads that each opened their own pull request through
+   this hook's change rule before they boarded, the departure committed its record
+   (`openspec/trains/<n>.md`) before the train was pushed (`push-train` is given only for a local
+   train whose record exists, `train-loop.mjs:534-538`), and the base's required checks still gate
+   the merge. Refused, with
+   `the pull request of train/<n> is opened only by the tick's session that holds the train's live
+   claim; this session does not hold it`: any other session or an agent while a live train claim
+   exists, and a tick's session (`inTick`) while none does (a released claim, a stale one, a claim
+   never taken, a tick holding only a change's claim), whatever changes are active, none included.
+4. **Outside a conducted train.** No live train claim and a session that is not a tick's (a typed
+   `/devkit train`, this repository's own trains): today's rule, unchanged. That keeps this
+   repository's trains as they are; the same refusal of a typed `/devkit train` with several active
+   change folders, and of the owner's roadmap-line pull request, is the follow-up line, not a silent
+   widening.
+
+After the owner answers round 4's `@train` line (`answered --change @train --gate decision`), the next
+tick claims the train again and `train-loop.mjs next` gives `open-train-pr` for the pushed `train/3`
+again; under the rule the holder's command passes. The skill is not edited: the `## Train` list
+already says to run the command alone and let its exit decide, and a refusal of a holder would be a
+`train-blocked` end that 7.20b records.
+
+**Spec delta.** `roadmap-conductor` gains one ADDED requirement, "The tick's session that holds the
+train's claim opens the train's pull request" (scenarios "The train's pull request with several
+active changes" and "A train's pull request typed by a session that does not hold the train"); no
+existing requirement's text changes. Docs: the gate table of `docs/openspec-flow.md` (the `gh pr
+create` row) and its "The conductor" part say the train's case in one sentence each.
+
+**The tests that change** (searched by the step `open-train-pr`, the words `several active OpenSpec
+changes` and `name the branch after the change`, the field `train.claim` and the helper `holdsClaim`):
+the ambiguity refusals of `guard.test.mjs` run on change branches or `main` with no run file, and
+`deliver-check-items.test.mjs:148` and `project-loop-start.test.mjs:348-470` on change and slice
+branches; none has a `train/<n>` head, so none is edited. No message table gains a key (the refusal
+is the guard's literal, as every `prViolation` text is).
+
+**The rows of D-39** (`guard.test.mjs`, the section of D-38 (b)'s claim helpers, `lkProject`,
+`putClaims` with a `train` field, `tickWith`; on real git, as the whole file is and as CONTRIBUTING.md
+keeps the guard's git readings, since rule 1 reads the checkout's branch through the seam; no test
+file is added, so `scripts/test-map.json` is not edited: `guard.mjs`'s key selects `guard.test.mjs`):
+
+| Test file | Test | Task | Expected before the task |
+|---|---|---|---|
+| `guard.test.mjs` | `conductor train pr: the tick's session holding the live train claim opens train/<n>'s pull request, the command exactly as open-train-pr gives it, with two active changes on the base, and with one active change that has no review` | 7.23 | new, red (`several active OpenSpec changes (a, b)`, then `review not approved`) |
+| `guard.test.mjs` | `conductor train pr: the head is read from --head, --head=, -H and <owner>:train/<n>, and from the checkout's branch train/<n> with no --head` (the branch case: `git checkout -b train/3` in the fixture, a real git reading) | 7.23 | new, red (the ambiguity refusal) |
+| `guard.test.mjs` | `conductor train pr: train/<n>'s pull request is refused to another session and to an agent of the holder while the train claim is live, and to a tick's session with no train claim, a released one, a stale one or only a change's claim, with no active change too, naming the train's live claim` | 7.23 | new, red (passes with no active change; the ambiguity words with two) |
+| `guard.test.mjs` | `conductor train pr: with no live train claim, a session that is no tick's keeps today's rule for train/<n>: refused naming the two active changes, judged by the one active change's reviews, let through with none` | 7.23 | new: pins what passes, seen passing |
+| `guard.test.mjs` | `conductor train pr: a change branch's pull request is judged by its change's reviews and evidence as before while the train claim is live, the holder's included` | 7.23 | new: pins what passes, seen passing |
+
 ### Alternatives considered
 
 | Option | Why not |
@@ -3084,6 +3219,10 @@ rule 1's sim, is a `shared` key, so `--own-files` selects every test file that i
 | Allow every write of `retro.md` by the session that holds the claim (D-38 (b)) | The answers are the owner's gate (`ADR 0044` decision 6); the claim alone would let a tick write them, which the guard exists to refuse |
 | Re-hand once a stage whose write was refused (D-38 (c)) | The guard is deterministic: the same write is refused again, so a re-hand only costs a tick before the same end, and still names nothing |
 | Read the refusal from `DEVKIT_HOOK_LOG` (D-38 (c)) | That log is set only for a proof run and records only the locks' decisions, never an edit's refusal |
+| The script opens the train's pull request, `train-loop.mjs` running `gh pr create` itself (D-39, option A) | No script of the pack writes to GitHub (`train-loop.mjs` reads only; every write is a session step the skill runs in Bash), so it adds a write seam, its own error and progress rules and edits to every `open-train-pr` test, for both trains; and a typed `gh pr create --head train/<n>` would still need a guard rule |
+| Let every `train/<n>` head through the hook (D-39) | Any session, an agent or a tick with no train claim, could open a train's pull request; the constraint is that a session that does not hold the train is refused |
+| Judge a train's pull request by its record at the head, as the slice's by its contract (D-39) | The guard would read the record through git and `deliver-check.mjs`'s parser (it imports no module of the pack), `train-loop.mjs` read it before it gave the step, and it would still not say which session holds the train |
+| Let a typed `/devkit train` through with no live train claim too (D-39) | It widens the change past the conductor and changes this repository's own trains without a decision; it is the follow-up line in `openspec/roadmaps/coordinator.md` |
 
 ## Risks / Trade-offs
 
@@ -3190,7 +3329,8 @@ and the blocked tick's headless run (phase 3); the tick's drive and the texts (p
 real-run fixes (phase 7, D-26 to D-31, then D-32 and D-33 from the Mac's run on `5d16c21c`, then
 D-34 from its re-run of 6.4 and D-35 from its round 2 on a real train, then D-36 from the merge of
 `origin/main` at `e1a8a7b`, then D-37 from its round 2b on `9fa54e09`, then D-38 from its round 3 on `55c1c467`: tasks 7.17
-to 7.19, then 7.20a, 7.20, 7.20b, 7.21 and 7.22, before 7.8 and 7.9), built test first after round 2 of 6.1 to 6.4, which then run again on
+to 7.19, then 7.20a, 7.20, 7.20b, 7.21 and 7.22, before 7.8 and 7.9; then D-39 from its round 4 on
+`a3d7347b`: task 7.23, then 7.24 and 7.25), built test first after round 2 of 6.1 to 6.4, which then run again on
 the rewritten recipe.
 
 **Per surface.**
@@ -3215,7 +3355,9 @@ the rewritten recipe.
   7.20b; `helperNext`'s `write-refused` and `tick`'s pruning, task 7.22), `run-file.mjs`
   (`trainClaimBusy`, `trainAtWork`, `TRAIN_IDLE_MS`, task 7.20b; `CLAIM_STALE_MS` exported again,
   task 7.21), `guard.mjs` (the retro exception of `writerViolation` and the claim bound, task 7.21;
-  the refusal line, task 7.22), `change-loop.mjs` (the `blocked-why.write-refused` key, task 7.22).
+  the refusal line, task 7.22), `change-loop.mjs` (the `blocked-why.write-refused` key, task 7.22);
+  D-39 in `guard.mjs` (the train's case of `guardBash`'s `gh pr create` loop: the head, the holder of
+  the train's live claim, task 7.23). No frontend, worker or integration surface changes for D-39.
 - `openspec/roadmaps/coordinator.md`: D-34's two follow-up lines (task 7.14); the line
   `lite-task-checks-before-commit` ticked as delivered (D-37, task 7.19).
 - `plugins/openspec/schemas/{devkit,devkit-lite}/schema.yaml` and `openspec/schemas/{devkit,devkit-lite}/schema.yaml`:
@@ -3289,11 +3431,15 @@ the rewritten recipe.
   `specs/change-coordination/spec.md` and `specs/roadmap-conductor/spec.md`; D-38 edits
   `specs/delivery-train/spec.md`, `specs/roadmap-conductor/spec.md` and
   `specs/coordination-locks/spec.md`; `proof/run-real-4.md` and `proof/run-real-4/` come from the
-  Mac's branch.
+  Mac's branch. D-39 modifies `plugins/openspec/hooks/guard.mjs`, `plugins/openspec/hooks/guard.test.mjs`,
+  `docs/openspec-flow.md` (the gate table, "The conductor"), `openspec/roadmaps/coordinator.md` (one
+  follow-up line) and this change's `proof/real-run-recipe.md` (section 6c), edits the delta
+  `specs/roadmap-conductor/spec.md`, and brings `proof/run-real-5.md` and `proof/run-real-5/` from the
+  Mac's branch; it creates and deletes no product or test file.
 - Delete: `plugins/openspec/skills/devkit-session/SKILL.md`.
 
-**Estimate.** Optimistic 87 h · likely 137.5 h (the sum of the table below, phase 7's 41.5 h
-included) · pessimistic 190 h (task
+**Estimate.** Optimistic 89 h · likely 142.5 h (the sum of the table below, phase 7's 46.5 h
+included; the sum read 139 h before D-39, so the 137.5 h this line said was 1.5 h short) · pessimistic 195 h (task
 6.1's stop-and-revise case of D-1 found in phase 6 with phases 4 and 5 built: a revision round of the
 plan, D-4's hook moved off `UserPromptSubmit` and the note's carrier, the `devkit` skill's "A tick"
 part where it names the note, and phase 6 run again; or another host behaviour found only in phase
@@ -3301,7 +3447,9 @@ part where it names the note, and phase 6 run again; or another host behaviour f
 which sends D-11's hand-off rule back to the planner; D-37's, a commit hand-off the tick's drive
 or a lock refuses mid-implementation, which sends rule (b)2 back to the planner; and D-38's, a
 review of the record that refuses the direct merge of a clean train pull request, which sends rule
-(a)1 back to the planner for a recorded wait and the owner's merge).
+(a)1 back to the planner for a recorded wait and the owner's merge; and D-39's, a round 5 that
+meets another guard rule on the train's way (the archive's or the retro's), which sends that rule
+to the planner before round 5 ends).
 
 | Component | Hours | Type | Risk |
 |---|---|---|---|
@@ -3353,6 +3501,8 @@ review of the record that refuses the direct merge of a clean train pull request
 | Phase 7: `train-end --kind blocked`, the skill's map of the train's ends, the stop lock on the train claim, `trainClaimBusy` and `trainAtWork` in every reader, the heartbeat of `test-run --train` (D-38 (a)2 and (a)3, task 7.20b) | 4 | Core | HIGH |
 | Phase 7: the retro's proposals by the claim's session, the claim bound moved, the skill's sentence (D-38 (b), task 7.21) | 2 | Core | MEDIUM |
 | Phase 7: the tick's refusal line, `helper-next`'s `write-refused`, the key, the pruning, the skill's sentence (D-38 (c), task 7.22) | 2 | Core | MEDIUM |
+| Phase 7: the train's case of the `gh pr create` hook, the head and the holder of the live train claim, its five rows, the delta, the docs, the follow-up line, the recipe's round 5 (D-39, task 7.23) | 2.5 | Core | MEDIUM |
+| Phase 7: the checks and the whole suite again, and the gate, after 7.23 (tasks 7.24 and 7.25) | 1 | Testing | LOW |
 
 **Risks** (probability × impact, mitigation):
 - Host behaviour differs from the plan (MEDIUM × HIGH): probe 2 settled the prompt form and the
@@ -3460,6 +3610,19 @@ review of the record that refuses the direct merge of a clean train pull request
   shell write of `retro.md` stays refused; task 7.21's rows pin each refused form.
 - The refusal file grows or is read across sessions (LOW × LOW): each line names its session and is
   read only for that session since its claim; `tick` drops the lines older than the claim bound.
+- The train's case lets a session open a train's pull request it should not (LOW × HIGH: a claim
+  read wrongly): only the default run file's live `train.claim` whose `session` is the hook input's,
+  with no agent type, passes; every other session, an agent, and a tick with no live train claim are
+  refused, each pinned by task 7.23's third row, with no active change too; the required checks on
+  the base still gate the merge (ADR 0022 decision 11).
+- The holder's train pull request skips a check the change rule gave (LOW × MEDIUM): with one active
+  change the hook judged the train by that change's reviews, which said nothing about the train;
+  each boarded head passed this hook's change rule for its own pull request, `open-train-pr` comes
+  only for a train the departure recorded and pushed (`train-loop.mjs:534-551`), and the base's
+  required checks gate its merge.
+- A typed `/devkit train` and the owner's roadmap-line pull request stay refused in a project with
+  several active change folders (MEDIUM × LOW: outside the conductor): the follow-up line names it,
+  and the owner can archive a delivered change or name the branch, as the refusal says.
 
 **Assumptions** (each the place the plan breaks if reality differs):
 - `gh pr merge <n> --merge --body <text>` writes `<text>` as the body of the merge commit on the base
@@ -3534,6 +3697,11 @@ review of the record that refuses the direct merge of a clean train pull request
   `commondir` and `gitdir` (git's documented layout since 2.5, `git help repository-layout`); the
   conductor test checks `commonDirOf` against `git rev-parse --git-common-dir` on the machine, and
   `tick-gate.test.mjs` does so for task 2.17's interim copy before task 2.1 moves it to `guard.mjs`.
+- The hook input of a `Bash` call from the tick's own session carries that session's `session_id`,
+  the one `tick` wrote into `train.claim.session` (D-38 (b)'s retro exception reads a change's claim
+  the same way, proven by tasks 7.21's rows; round 5 shows it on a real train).
+- The train's command is `gh pr create --base <base> --head train/<n> ...` with the head unquoted
+  (`train-loop.mjs:551`, the skill runs it alone and as given); a quoted head would keep today's rule.
 
 **Dependencies:**
 - `multi-roadmaps` (roadmap Round 29), its phases 1 to 6 merged into this branch at `89bb20fd`:
@@ -3570,6 +3738,10 @@ review of the record that refuses the direct merge of a clean train pull request
 - The adr-author's revision of `ADR 0044` for D-38 (a) (task 7.20a), reviewed by the adr-reviewer
   agent before the plan's re-approval is recorded; without it rule (a)1 contradicts ADR 0022
   decision 9 and rule (a)3 `ADR 0044` decision 12.
+- The owner's Mac's round 4 on `a3d7347b`, pushed as `origin/helper-conductor-mac-proof-5` at
+  `5e07434c` (`proof/run-real-5.md` and `proof/run-real-5/`, brought into the branch with this
+  revision): defect 18, decided by D-39; no record revision is needed for it (`ADR 0044` decision 12
+  already has the tick's session drive the train as `/devkit train` does).
 
 ## Open Questions
 

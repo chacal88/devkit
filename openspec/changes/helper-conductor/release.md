@@ -58,6 +58,11 @@ marketplace: minor
   that change's `retro.md` proposals with the Write tool, while the answers stay the owner's gate;
   a stage that comes back with nothing changed after the guard refused a write of the tick's session
   ends blocked naming the refused file, not `no-progress`.
+- **devkit-openspec**: in a conducted run the tick's session that holds the train's claim opens the
+  train's pull request even when several changes are active on the default branch, where the
+  `gh pr create` hook refused it for naming no change; any other session, a stage agent and a tick
+  that holds no live train claim are refused that pull request, and a train's pull request opened
+  outside a conducted run is judged as before.
 - **devkit-openspec (breaking)**: the change sessions go: the start tickets, the `devkit-session`
   skill and its entry guard, the `session-start` action, `session-next`, `session-wait`, the
   `--change-sessions` and `--cron` flags, the session cron and its `check` verb, and the session-model

@@ -133,8 +133,14 @@ answer.
   `retro` row has that session write the proposals, so the session holding the change's live claim
   writes the proposals with the Write tool while the answers stay the owner's gate; defect 17, the
   stage whose write was refused ended `no-progress`, so the guard records a tick's refusals and
-  `helper-next` ends such a stage blocked naming the refused file. Tasks 6.1 to 6.4 run again after
-  it.
+  `helper-next` ends such a stage blocked naming the refused file. From the Mac's round 4 on
+  `a3d7347b` (`proof/run-real-5.md`, D-39), which reached the train's pull request: defect 18, the
+  guard refused the conducted train's own `gh pr create` ("several active OpenSpec changes") because
+  its pull request rule picks a change from the branch and `train/<n>` names none, so the hook lets
+  the tick's session that holds the train's live claim open a `train/<n>` pull request whatever
+  changes are active, refuses it to every other session, an agent and a tick with no live train
+  claim, and judges a train's pull request outside a conducted train as before (that case, and the
+  owner's roadmap-line pull request, become a follow-up line). Tasks 6.1 to 6.4 run again after it.
 
 Unchanged: the CompozyOS verbs and `.compozy/` (decision 11); a lone `/devkit change`. Non-goals:
 capping a lone change's tests; parsing `<name>` and `round <k>` (`multi-roadmaps`); work on another
@@ -187,13 +193,15 @@ passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
   model); `delivery-train` (a quoted train value read with its escaped quotes, D-35; a clean train
   pull request merged directly, D-38). D-38 also edits `roadmap-conductor` (the train's ends, the
   idle train claim, the retro's proposals, a refused write) and `coordination-locks` (the stop of a
-  session holding the train's claim).
+  session holding the train's claim); D-39 adds to `roadmap-conductor` the train's pull request
+  opened by the session that holds the train's claim.
 
 ## Impact
 
 - `plugins/openspec`: `hooks/{roadmap-loop,run-file,guard,change-loop,deliver-check,flow-check,train-loop}.mjs`
   (`train-loop.mjs`: the `merge-train` step with its `--body`, D-38; `hooks/test-fixtures.mjs`: the
-  simulated GitHub's direct merge reads `--match-head-commit` and `--body`, D-38)
+  simulated GitHub's direct merge reads `--match-head-commit` and `--body`, D-38; `guard.mjs`: the
+  train's case of the `gh pr create` hook, D-39)
   (`flow-check.mjs`: its `plainValue` becomes guard's, D-35), `hooks/delivery-train-fixtures.mjs`
   (two train helpers moved in for defect 10's test),
   `hooks/hooks.json`, new `hooks/{tick-gate,standing-answers,request-file,test-slots}.mjs`,
@@ -204,7 +212,7 @@ passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
   runs"). Repository: `scripts/test-suite.mjs`,
   `scripts/test-map.json`, `openspec/config.yaml`, `openspec/schemas/*/schema.yaml`,
   `openspec/roadmaps/coordinator.md` (D-34's two follow-up lines; the first ticked as delivered,
-  D-37), `docs/`
+  D-37; D-39's one), `docs/`
   (flow, coordination design, roles, generated catalog), the ADRs of D-16. None: `plugins/compozy`,
   `.compozy/`, `plugins/panel`.
 - Dependencies: `multi-roadmaps` (phases 1 to 6 merged into the branch at `89bb20fd`: the words,
@@ -217,7 +225,8 @@ passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
   roadmap run's review round, 0010, 0011, 0013, 0014, 0017, 0020, 0022, 0023, 0026; supersedes 0021),
   revised by the adr-author with this revision, and again by task 7.20a for D-38 (a) (ADR 0022
   decision 9 for a clean train pull request, decision 12 for an idle train claim); ADR 0002 (its
-  rejected direct merge, D-38 (a)4); ADR 0032, 0034, 0036. Settled by probe 2 (D-1): the
+  rejected direct merge, D-38 (a)4); no revision for D-39 (decision 12 already has the tick's
+  session drive the train as `/devkit train` does); ADR 0032, 0034, 0036. Settled by probe 2 (D-1): the
   prompt form S-B with no entry skill, the envelope, background hand-offs, the review round's
   Workflow. Settled headless by task 3.6: a blocked tick costs no model call and the note reaches
   the session. Open decisions inherited: on a real scheduled firing, the cost of a blocked firing,

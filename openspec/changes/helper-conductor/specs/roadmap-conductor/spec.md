@@ -735,3 +735,18 @@ progress.
 #### Scenario: A write the guard refused
 - **WHEN** the guard refused a write of the tick's session that holds `a`'s claim, and the step it was carrying out comes back with nothing changed
 - **THEN** `a` is blocked with a line for the owner's decision that names the refused file and the guard's reason, and `a` has no claim
+
+### Requirement: The tick's session that holds the train's claim opens the train's pull request
+The pull request hook SHALL let the tick's session that holds the train's live claim open the pull
+request of a `train/<n>` branch whatever changes are active on the default branch. It SHALL refuse
+that pull request to any other session and to a stage agent while a train claim is live, and to a
+tick's session that holds no live train claim. A `train/<n>` pull request opened by a session that is
+not a tick's while no train claim is live SHALL be judged as before.
+
+#### Scenario: The train's pull request with several active changes
+- **WHEN** the tick's session that holds the train's live claim runs the train loop's `gh pr create --base main --head train/3 ...` and two change folders are active on `main`
+- **THEN** the hook does not refuse it, and the train goes on to its merge step
+
+#### Scenario: A train's pull request typed by a session that does not hold the train
+- **WHEN** another session or a stage agent runs `gh pr create --head train/3` while the train's claim is live, or a tick's session runs it with no live train claim, with or without an active change
+- **THEN** the hook refuses it, saying that the pull request of `train/3` is opened only by the tick's session that holds the train's live claim
