@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=24 commit=57b0104dc7af97b301cb010e2d34dd4b4ef64b10 -->
+<!-- devkit-stage design result=passed attempt=25 commit=befcf66abfa205b1c1e89d53840267cc856b9b30 -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -620,12 +620,20 @@ machine. So the row's entry equals the state command's for that change, always (
 
 Why the recording run file (coordinator decision of 2026-11-29, replacing attempt 23's): with the row's own
 roadmap's run file, the entry could differ from the state command's in `state` itself, not only in
-`reason`. A declared blocked end, an in-flight wait on GitHub or a queued place recorded by another
-roadmap's run file is read by the state command and not by the row's own run, so `state`, `reason`,
-`stateIcon` and `title` would differ, and with `state` who acts: the panel could say Claude acts for a change
-the state command says is stuck. What the lookup costs: local reads of the run files `run-file.mjs#runFiles`
-lists (and, for a change no run records, `listRoadmaps` of the main checkout), per in-progress row; no
-GitHub call and no extra process. The text board is not changed by this: `stateRow` and `boardPlaces` keep
+`reason`. Measured with `stateEntryOf` and `runFactsOf` on an empty run against each record (the
+reviewer's comparison): a ticket only, in session mode, differs in `reason`; a place queued, in session mode,
+in `reason`, `stateIcon` and `title` (in plain mode not at all); a declared blocked end, in either mode, in
+`state`, `reason`, `stateIcon` and `title`; an in-flight wait on GitHub, in plain mode, in `state` as well
+(in session mode in `reason` only). With `state` goes who acts: the panel could say Claude acts for a change
+the state command says is stuck. What the lookup costs, per in-progress row: reads of the run files
+`run-file.mjs#runFiles` lists, each found by one `git rev-parse` (`run-file.mjs:25`, `:35`, `:39`); one more for a
+change no run file records (`guard.mjs:1827`, `listRoadmaps` of the main checkout); in session mode the main
+checkout's git call (`change-loop.mjs:1527`); and for a line with an `after:` `locate`'s worktree and branch
+reads (`:1553-1561`). No GitHub call. Task 5.9e's new measurement of the 15 s bound is the check of that
+cost. Allowed, not required: the board may compute the per-run-file part (the run files and their runs)
+once for all rows, with the output unchanged. `archived`: the state command passes its own cached getter
+(the `archived ??= archivedOnDefault(...)` it holds today, never a fresh GitHub listing per change), and the
+board passes the archive dates it already holds (`archivedOn` and its `archived` set). The text board is not changed by this: `stateRow` and `boardPlaces` keep
 the board's own facts (`runFactsOf(f, id, { onRoadmap: true })`, the base's rows), and the only code they
 share with the entry is `changeState` and `runFactsOf`, both unchanged; a row's `phases` (`f.phaseTotals`) and
 its group (`boardPlaces`) are unchanged too. So a row placed in progress by the board's own run may carry an

@@ -5,7 +5,6 @@
 - Date: 2026-11-29
 - Change: coordination-panels
 - Number: 0042, given by hand on the coordinator's order of 2026-11-29: the delivery train's join renumbers an unnumbered record and rewrites its citations, but test files are outside that rewrite and `roadmap-board.test.mjs` (T-21) pins this record's citation, so the train's renumbering would leave that test failing; the delivery numbers nothing for this change (ADR 0034 (0034-release-at-merge.md), decision 3)
-  cannot renumber a record (ADR 0034 (0034-release-at-merge.md), decision 3), so the delivery numbers nothing for this change
 - Relies on: ADR 0010 (0010-openspec-as-the-harness.md), decision 3, a loop over files that keeps
   no stored state, and decision 7, the old panel stays until the round that replaces it; ADR 0039
   (0039-multi-roadmaps.md), decision 1, the named roadmaps and the name `default`

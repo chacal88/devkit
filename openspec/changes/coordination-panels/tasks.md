@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=24 commit=57b0104dc7af97b301cb010e2d34dd4b4ef64b10 -->
+<!-- devkit-stage tasks result=passed attempt=25 commit=befcf66abfa205b1c1e89d53840267cc856b9b30 -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -513,11 +513,15 @@ delivery numbers nothing for it. No new file names
   appended to `proof/red-5.txt`): on `roundRepo` repositories where `a`'s line is on the roadmap `alpha`,
   which has no run file, while the default roadmap's run file records `a`, the row's entry in `alpha`'s board
   deep-equals the `changes[0]` of `change-loop.mjs state --change a` on the same repository, in four kinds of
-  record: (1) a session-mode default run naming `a` with no place, queue, flight or declaration of it (fails
-  first on the tree in `reason` only, `null` against `ready`, this repository's `coordination-panels` case);
-  (2) `a` queued for a place, (3) a declared blocked end and (4) an in-flight wait on GitHub (each fails first:
-  `state`, `reason`, `stateIcon` and `title` differ, `state` too in (3) and (4)); and two guards that pass
-  before and after: `a` recorded in its own roadmap's run file, and in none. Then extract `stateFactsOf` in
+  record, each run file's mode stated (the records of the reviewer's comparison): (1) session mode
+  (`changeSessions: true`), the default run naming `a` only by a ticket (`tickets: { a: { claimedBy: null } }`),
+  no place, queue, flight or declaration: fails first in `reason` only (`null` against `ready`, this
+  repository's `coordination-panels` case); (2) session mode, `a` queued for a place
+  (`queued: { a: { why: 'place' } }`): fails first in `reason`, `stateIcon` and `title`; (3) plain mode
+  (`changeSessions: false`), a declared blocked end (`declared: { a: { state: 'blocked', why: 'no-progress' } }`):
+  fails first in `state`, `reason`, `stateIcon` and `title`; (4) plain mode, an in-flight wait on GitHub
+  (`inflight: { a: { kind: 'wait', what: 'merge' } }`): fails first in `state`, `reason`, `stateIcon` and
+  `title`; and two guards that pass before and after: `a` recorded in its own roadmap's run file, and in none. Then extract `stateFactsOf` in
   `plugins/openspec/hooks/change-loop.mjs` (with `stateEntries` calling it, its tests unchanged), have
   `collectRoadmap` (given `stages`) return `stateFacts` from it for each open line with an action, and have
   `boardJsonOf` build the entry from `f.stateFacts[id]` in `plugins/openspec/hooks/roadmap-loop.mjs`; the text
@@ -526,8 +530,9 @@ delivery numbers nothing for it. No new file names
   the `coordination-panels` row's entry of `status --board --lang pt-BR` deep-equals `change-loop.mjs state
   --change coordination-panels --lang pt-BR`'s (today it differs in `reason`), recorded in
   `proof/board-timing.txt`. No file is new, so `scripts/test-map.json` does not change. Done when
-  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-state-stages.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs`
-  passes.
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-state-stages.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/roadmap-named.test.mjs plugins/openspec/hooks/change-loop-release-note.test.mjs`
+  passes on the fake git and once more with `DEVKIT_SUITE_GIT=real` (`roadmap-named` and
+  `change-loop-release-note` also call `stateEntries`).
 - [ ] 5.9d The guide's `status --board` sentence names the rows' `state` (`docs/openspec-flow.md:380`): each
   in-progress row carries its change's state entry, `null` on a row with no readable action or open on
   another machine. First grep the tests that pin that sentence (`git grep -n "status --board" -- '*.test.mjs'`):
