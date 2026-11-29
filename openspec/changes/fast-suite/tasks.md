@@ -227,7 +227,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   above 180.0 s in the run is listed in `proof/head-whole.txt` with its seconds;
   `node scripts/test-suite.mjs --test-name-pattern="^suite-speed AC-8"` passes;
   `python3 scripts/check.py` passes.
-- [ ] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-2,
+- [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-2,
   AC-5, AC-7).
 
 ## 3. The map: hub links, scanners, live files and agent files, the direct tier, and the final measures (phase 3, after `test-map-hub-links` is archived)
