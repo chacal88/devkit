@@ -3,7 +3,7 @@
 
 Change: `multi-roadmaps` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a. Motivation:
 [proposal.md](proposal.md), "Why". Behaviour: the four deltas under [specs/](specs/). Record: `ADR
-0039` ([docs/adr/0039-multi-roadmaps.md](../../../docs/adr/0039-multi-roadmaps.md)). Plan base: `0a0e1555`
+0039` ([docs/adr/0039-multi-roadmaps.md](../../../../docs/adr/0039-multi-roadmaps.md)). Plan base: `0a0e1555`
 on `origin/main` `6f03a57c`. Every line number below was read at that commit.
 
 ## Context
