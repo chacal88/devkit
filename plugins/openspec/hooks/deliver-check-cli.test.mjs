@@ -5,16 +5,18 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpFolder, tmpRoot } from './test-tmp.mjs';
-import { execFileSync, spawnSync } from 'node:child_process';
 import { ghError } from './merge-setup.mjs';
 import { makeGh, nextStep, collectState, detectHost, watchMinutes } from './deliver-check.mjs';
 import * as DC from './deliver-check.mjs';
-import { GIT_ENV, git, gitRepo, put, commitAll, proposalWith, fakeGh, check, presetSetup, shipRepo, cli, runCli } from './test-fixtures.mjs';
+import { git, gitRepo, put, commitAll, proposalWith, fakeGh, check, presetSetup, shipRepo, cli, runCli } from './test-fixtures.mjs';
 import {
   here, review, reviews, withReviews, head, gateRow, ev, acRow, prJson, reviewAt, fullEvidence, PR_BODY, driveToReady, MERGE_FIELDS, noMergeCall,
   mergeReady, presetArchiveReads, repoRoot, coreAgent, CI_TASKS, CI_ENV, runCi, ciGate, ciProve, changeFilesOf, ciRepo, X_RETRO, archivePrRepo,
   bothEntries, GUARD_FILE, s7, ownFilesRepo, ownBrings, ownLines, ownClash, ownResolve,
 } from './deliver-check-fixtures.mjs';
+import { fakeGitFile, realGit, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---- the wait: --watch at wait-merge (AC-4)
 
@@ -248,7 +250,7 @@ test('CLI: openspec/ without a git repo is a clear usage error, not a raw git fa
   const dir = tmpFolder('devkit-nogit-');
   mkdirSync(join(dir, 'openspec/changes/feat'), { recursive: true });
   writeFileSync(join(dir, 'openspec/config.yaml'), 'schema: devkit\n');
-  const r = spawnSync(process.execPath, [join(here, 'deliver-check.mjs'), 'feat'], { cwd: dir, encoding: 'utf8', env: { ...process.env, GIT_CEILING_DIRECTORIES: dirname(dir) } });
+  const r = spawnNodeSync(process.execPath, [join(here, 'deliver-check.mjs'), 'feat'], { cwd: dir, encoding: 'utf8', env: { ...process.env, GIT_CEILING_DIRECTORIES: dirname(dir) } });
   assert.equal(r.status, 3);
   assert.match(r.stderr, /not a git repository/i);
   assert.doesNotMatch(r.stderr, /fatal:/);
@@ -630,8 +632,9 @@ test('AC-6 instructions-follow: configs, ship-change, devkit, flow doc and READM
   }
 });
 
-test('AC-6 instructions-follow: no tracked file outside the records still says review before evidence', () => {
-  const files = execFileSync('git', ['ls-files'], { cwd: repoRoot, encoding: 'utf8' }).split('\n').filter(Boolean)
+test('AC-6 instructions-follow: no tracked file outside the records still says review before evidence', (t) => {
+  realGit(t);
+  const files = git(repoRoot, 'ls-files').split('\n').filter(Boolean)
     .filter((f) => !f.startsWith('openspec/changes/') && f !== 'CHANGELOG.md' && !f.startsWith('plugins/panel/hooks/fixtures/')
       && f !== 'plugins/openspec/hooks/deliver-check-cli.test.mjs' && existsSync(join(repoRoot, f)));
   const hits = [];
@@ -848,8 +851,8 @@ const runOwnCi = (root) => {
   const event = join(tmpFolder('devkit-event-'), 'event.json');
   writeFileSync(event, JSON.stringify({ pull_request: { head: { sha: head(root) } } }));
   const env = { ...process.env, ...CI_ENV, GITHUB_BASE_REF: 'main', GITHUB_HEAD_REF: 'feat', GITHUB_EVENT_PATH: event };
-  const a = spawnSync(process.execPath, [cli, '--ci'], { cwd: root, encoding: 'utf8', env });
-  const b = spawnSync(process.execPath, [GUARD_FILE, 'ci'], { cwd: root, encoding: 'utf8', env, input: '{}' });
+  const a = spawnNodeSync(process.execPath, [cli, '--ci'], { cwd: root, encoding: 'utf8', env });
+  const b = spawnNodeSync(process.execPath, [GUARD_FILE, 'ci'], { cwd: root, encoding: 'utf8', env, input: '{}' });
   return { deliver: a, guard: b };
 };
 
@@ -945,13 +948,13 @@ test('--ci: a repo without openspec/ passes with a note, like guard.mjs ci; a re
   assert.deepEqual([j.version, j.mode, j.change, j.pass], [1, 'ci', null, true]);
   assert.match(j.note, /no openspec\/ folder/);
   // The non-CI mode keeps its exit 3 in the same repo.
-  assert.equal(spawnSync(process.execPath, [cli, 'feat'], { cwd: dir, encoding: 'utf8' }).status, 3);
+  assert.equal(spawnNodeSync(process.execPath, [cli, 'feat'], { cwd: dir, encoding: 'utf8' }).status, 3);
 });
 
 test('--ci: openspec/ without a git repository is exit 3', () => {
   const dir = tmpFolder('devkit-nogit-ci-');
   mkdirSync(join(dir, 'openspec/changes/feat'), { recursive: true });
-  const r = spawnSync(process.execPath, [cli, '--ci'], { cwd: dir, encoding: 'utf8', env: { ...process.env, ...CI_ENV, GIT_CEILING_DIRECTORIES: dirname(dir) } });
+  const r = spawnNodeSync(process.execPath, [cli, '--ci'], { cwd: dir, encoding: 'utf8', env: { ...process.env, ...CI_ENV, GIT_CEILING_DIRECTORIES: dirname(dir) } });
   assert.equal(r.status, 3);
   assert.match(r.stderr, /not a git repository/i);
 });
@@ -1256,12 +1259,13 @@ test('field-fixes 3 reviews-check: a missing retro and a retro without the secti
 
 // ---- checkout preflight (design D5)
 
-test('--ci preflight: a shallow clone is exit 3 naming fetch-depth: 0', () => {
+test('--ci preflight: a shallow clone is exit 3 naming fetch-depth: 0', (t) => {
+  realGit(t);
   const root = ciRepo();
   put(root, { 'src/b.ts': 'b\n' });
   commitAll(root, 'second');
   const clone = join(tmpFolder('devkit-shallow-'), 'c');
-  execFileSync('git', ['clone', '-q', '--depth', '1', `file://${root}`, clone], { env: GIT_ENV });
+  git(root, 'clone', '-q', '--depth', '1', `file://${root}`, clone);
   assert.equal(git(clone, 'rev-parse', '--is-shallow-repository'), 'true');
   const r = runCi(clone);
   assert.equal(r.code, 3);

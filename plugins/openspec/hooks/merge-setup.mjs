@@ -5,7 +5,8 @@
 // Also holds the oldest `gh` the pr and merge ship modes can use (`GH_MIN_VERSION`) and how to
 // read the installed one (`parseGhVersion`, `versionOlder`, `ghVersion`).
 
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
+import { execGit } from './guard.mjs';
 
 // The check name is the workflow job id: the workflow must not set a job `name:`.
 export const DEVKIT_REVIEWS_CHECK = 'devkit-reviews';
@@ -125,7 +126,7 @@ export function requiredChecks(gh, branch) {
 }
 
 function committedAtHead(root, path) {
-  try { execFileSync('git', ['cat-file', '-e', `HEAD:${path}`], { cwd: root, stdio: 'ignore' }); return true; } catch { return false; }
+  try { execGit(['cat-file', '-e', `HEAD:${path}`], { cwd: root, stdio: 'ignore' }); return true; } catch { return false; }
 }
 
 // The merge-mode preflight (AC-6, design D4): { ok, missing[], defaultBranch, error? }.

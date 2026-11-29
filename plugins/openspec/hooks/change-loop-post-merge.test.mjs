@@ -14,6 +14,9 @@ import { exitCodeOf, main, HOOKS_DIR, MESSAGES, render } from './change-loop.mjs
 import {
   PLANNER, read, says, build, next, parsed, deliveredChange, readRepo, IDENT, prJson, buildRep, PMV_SHA, PMV_ERRORS, pmvRec, pmvFacts, VERIFIER,
 } from './change-loop-fixtures.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // The same git identity the whole file had when it was one file (see IDENT in change-loop-fixtures.mjs).
 for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;

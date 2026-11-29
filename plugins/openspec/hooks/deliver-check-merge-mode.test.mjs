@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawnSync } from 'node:child_process';
 import { gitFacts, reviewsItem, fetchPr, prItem, nextStep, waitingFor, collectState, buildReport } from './deliver-check.mjs';
 import { treeState } from '../../core/skills/review-change/scripts/review-round.mjs';
 import { git, gitRepo, put, commitAll, tasksText, check, presetSetup, shipRepo, runCli } from './test-fixtures.mjs';
@@ -14,6 +13,9 @@ import {
   here, head, PR_FIELDS, prJson, conversation, devkitRepo, PR_BODY, driveToReady, MERGE_FIELDS, noMergeCall, mergeReady, presetArchiveReads, withPr,
   pr5, thread, ann,
 } from './deliver-check-fixtures.mjs';
+import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- merge mode: facts and items (auto-merge 2.3, design D6)
 const prM = (t, opts = { merge: true }) => prItem(t.root, 'feat', fetchPr(t.run, opts), gitFacts(t.root), opts);
@@ -448,7 +450,7 @@ function agentsRound(root) {
   const run = (sub, input, expected = 0) => {
     const file = join(dir, `in-${n += 1}.json`);
     writeFileSync(file, JSON.stringify(input));
-    const r = spawnSync(process.execPath, [ROUND_CLI, sub, '--input', file], { encoding: 'utf8' });
+    const r = spawnNodeSync(process.execPath, [ROUND_CLI, sub, '--input', file], { encoding: 'utf8' });
     assert.equal(r.status, expected, `${sub}: ${r.stderr}`);
     return r.stdout ? JSON.parse(r.stdout) : null;
   };

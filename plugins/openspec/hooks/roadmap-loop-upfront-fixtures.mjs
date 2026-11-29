@@ -1,15 +1,15 @@
 // What the parts of roadmap-loop-upfront.test.mjs share (fast-suite D-6, the split at its section headings): 19 helpers and constants that more than one part uses. No test lives here and nothing is made when the module is imported: a folder, a spawn or a git call happens only when one of its functions runs. A test file never imports another test file; what two test files share is moved to a module like this one.
 import { writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnNode, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 import { join } from 'node:path';
 import { put, commitAll, git, roundRepo, cleanEnvLoop as cleanEnv, ROUND, world, FLAGS, roadmapText, cmd } from './test-fixtures.mjs';
 import { render, HOOKS_DIR, openChange } from './change-loop.mjs';
 import { classifyLines } from './roadmap-loop.mjs';
 import { HERE, AT, upTickets } from './roadmap-loop-fixtures.mjs';
 
-export const sleeper = (kind = 'session') => spawn(process.execPath, ['-e', 'setTimeout(() => {}, 120000)', join(HOOKS_DIR, 'roadmap-loop.mjs'), kind === 'github' ? 'wait' : 'session-wait'], { stdio: 'ignore' });
-export const stranger = () => spawn(process.execPath, ['-e', 'setTimeout(() => {}, 120000)'], { stdio: 'ignore' });
+export const sleeper = (kind = 'session') => spawnNode(process.execPath, ['-e', 'setTimeout(() => {}, 120000)', join(HOOKS_DIR, 'roadmap-loop.mjs'), kind === 'github' ? 'wait' : 'session-wait'], { stdio: 'ignore' });
+export const stranger = () => spawnNode(process.execPath, ['-e', 'setTimeout(() => {}, 120000)'], { stdio: 'ignore' });
 export const alive = (child) => child.exitCode === null && child.signalCode === null;
 
 export const reap = (...children) => { for (const c of children) if (alive(c)) c.kill('SIGKILL'); };
@@ -45,7 +45,7 @@ export function localSsh(calls = []) {
   }));
   return (host, argv, { input, timeout } = {}) => {
     calls.push({ host, argv, timeout });
-    const r = spawnSync(process.execPath, argv.slice(1), { input, encoding: 'utf8', env: { ...cleanEnv, HOME: home }, cwd: HERE });
+    const r = spawnNodeSync(process.execPath, argv.slice(1), { input, encoding: 'utf8', env: { ...cleanEnv, HOME: home }, cwd: HERE });
     return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
   };
 }

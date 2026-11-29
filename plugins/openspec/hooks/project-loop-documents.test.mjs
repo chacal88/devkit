@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { spawn } from 'node:child_process';
 import * as GUARD from './guard.mjs';
 import * as FC from './flow-check.mjs';
 import * as CL from './change-loop.mjs';
@@ -15,6 +14,9 @@ import {
   HERE, REPO_ROOT, IDENT, ENV, gitq, put, commitAll, prCreate, OFFLINE, headOf2, body, lp, act, state, scriptedGh, GREEN, prOf, loopProject, openIn,
   otherClone, rec, readySlice, archivedSlice, archivedDirOf, openPr, between,
 } from './project-loop-fixtures.mjs';
+import { fakeGitFile, spawnNode, realGit } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
 
@@ -136,7 +138,7 @@ const settleTwo = (wt) => { rec(wt, 'billing', 'business', 'passed'); rec(wt, 'b
 // Two clones on one host claim with the same machine name, so their open commits (same tree, parent, message, second) would be the
 // same commit, and pushing the commit that is already there is not a refusal. Each clone commits as its own author, as two machines do.
 const openChildSlice = (cwd, id, author) => new Promise((resolve, reject) => {
-  const child = spawn(process.execPath, [join(HERE, 'project-loop.mjs'), 'open', id, '--lang', 'en'], { cwd, env: { ...ENV, GIT_AUTHOR_NAME: author }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawnNode(process.execPath, [join(HERE, 'project-loop.mjs'), 'open', id, '--lang', 'en'], { cwd, env: { ...ENV, GIT_AUTHOR_NAME: author }, stdio: ['ignore', 'pipe', 'pipe'] });
   let stdout = '';
   child.stdout.on('data', (d) => { stdout += d; });
   child.on('error', reject);
@@ -220,7 +222,8 @@ test('slice-claim AC-4 open: the clone that pushes second is refused and leaves 
   assert.equal(gitq(t.main, 'worktree', 'list', '--porcelain').includes('billing'), false);
 });
 
-test('slice-claim AC-4 open: two clones opening one slice at once, exactly one wins', async () => {
+test('slice-claim AC-4 open: two clones opening one slice at once, exactly one wins', async (ctx) => {
+  realGit(ctx);
   const t = loopProject();
   const clone = otherClone(t);
   const [a, b] = await Promise.all([openChildSlice(t.main, 'billing', 'machine one'), openChildSlice(clone, 'billing', 'machine two')]);
@@ -298,7 +301,8 @@ test('slice-claim AC-7 board: a slice claimed on origin, here or on another clon
   assert.ok(readFileSync(join(REPO_ROOT, 'openspec', 'specs', 'project-definition', 'spec.md'), 'utf8').includes('### Requirement: A slice is not a change of the other commands'));
 });
 
-test('slice-claim AC-8 delivery: the claimed slice reaches its pull request by a fast-forward push and passes the slice contract', () => {
+test('slice-claim AC-8 delivery: the claimed slice reaches its pull request by a fast-forward push and passes the slice contract', (ctx) => {
+  realGit(ctx);
   const t = loopProject();
   const wt = archivedSlice(t, 'billing', { commit: true });
   const claim = claimSha(t, 'billing');
