@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=12 commit=22c5de546d7dda49762cd4bd7af8aa68e349df05 -->
+<!-- devkit-stage tasks result=passed attempt=13 commit=3145a6fd5b4f0ec8b5137208c149a08d33c454eb -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -236,10 +236,18 @@ record: `release.md` states the release and the delivery writes it at the merge.
   the existing panel checks D-19's table names, each in the commit message with its invariant, layer and
   suite (`plugin test plugins/panel`): `model.test.tsx:112-122` (the title `Proposta`, the proposal's
   attempt read from the fixture's own JSON instead of the literal `8`) and `:128-131` (the not-applicable
-  reason the fixture's own `reasonText`, plus an English case on the `_EN` capture); `screens.test.tsx`
-  `:560`, `:591-609`, `:620`, `:626`, `:633-634`, `:878`, `:972`, `:982-986` (Portuguese stage names and
-  reasons on the pt-BR captures); `:611-616`, `:880` and the agents' cases from `:716` read the `_EN`
-  captures with their English expectations; `version-pin.test.mjs:169-172`, `:375` stay unchanged. Draw
+  reason the fixture's own `reasonText`, plus an English case on the `_EN` capture); in `screens.test.tsx`, by D-19's
+  table, which lists all 68 of its cases that reach a capture or `parseFlow`'s output (followed through
+  `changeView`, `flowWith`, `changeText`, `stageText`, `unreadView`, `unreadLines`): the 13 whose pt-BR text
+  changes (`:554-564`, `:591-609`, `:618-628`, `:630-635`, `:645-648`, `:702-714`, `:725-733` pt part,
+  `:735-743`, `:745-750`, `:799-803`, `:876-881` pt part, `:970-976`, `:978-988`) take the pt-BR capture's
+  own titles, reasons and agent labels; the English renders D-19 lists (21 cases and the English parts of `:725-733` and `:876-881`) move to the `_EN` capture with
+  their expectations unchanged; the 34 others stay unchanged. The rule, for any case the list missed: a
+  pt-BR case reads the pt-BR capture and expects that capture's own `titleText` and `reasonText` (as
+  folded by `parseFlow`); an English case reads the `_EN` capture; no case renders one language over the
+  other's capture (a case with both languages renders each over its own). To carry it, `changeView` takes
+  the language (default `pt-BR`) and picks `FLOW_NOT_APPLICABLE_STDOUT` or `_EN`, and `flowWith` takes the
+  matching base. `version-pin.test.mjs:169-172`, `:375` stay unchanged. Draw
   them where D-19 says (stage rows, the Now box's `Depois:` names, the agents' stage
   labels, the stage detail's title, a not-applicable stage's fact, the stage detail's next reason), with
   new `screens.test.tsx` cases on the pt-BR captures, the English ones on the `_EN` captures. No file moves, so `scripts/test-map.json` does not change.
