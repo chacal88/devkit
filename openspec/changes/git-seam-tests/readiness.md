@@ -1,62 +1,62 @@
-<!-- devkit-stage readiness result=failed attempt=6 commit=42be93b19a1027d2fc321d707ecee4e21684dfb5 -->
+<!-- devkit-stage readiness result=passed attempt=7 commit=662359cdcb44ab2c03c662e955f8933dc7028b2b -->
 # Readiness review: git-seam-tests
 
 ## 1. Decision
-- Status: NEEDS-REVISION
+- Status: APPROVED
 - Confidence: high
-- Ready to implement: no, for phase 4's remaining tasks (4.6 to 4.10) until one plan record is fixed
+- Ready to implement: yes, for phase 4's remaining tasks (4.6 to 4.10)
 
-Round 6 re-reads the plan after phase 3's gate, tasks 4.1 to 4.5 and the merge of `1ec70d1e` (train 30). `openspec validate git-seam-tests --type change --strict --no-interactive` reports the change valid. I ran no test file. One blocker, narrow and fixable without changing scope.
+Round 7 judges the plan after the planner's fix `fc6f9ed5` (proposal.md marker attempt 2) against the tree merged with `1ec70d1e`. `openspec validate git-seam-tests --type change --strict --no-interactive` reports the change valid. I ran no test file. No blocker is open.
 
-Blockers:
-1. Medium, Mandatory before implementation: `design.md` D-11 (lines 602 to 672) omits test M-1 and a third pin edit that task 4.3 made. See section 4.
+Blockers: none.
 
 ## 2. Scope validation
-Classification: correct. The merge brought one test file (`roadmap-named.test.mjs`) and the plan converts it by the same rules as its siblings. No behaviour is added beyond the proposal.
+Classification: correct. The fix edits only the plan's record of tests already written in task 4.3; it adds no behaviour.
 
 ## 3. Proposal review
-`proposal.md` lines 13, 106: "71 test files under the four folders" and the roadmap-named conversion agree with design.md's counts (52 + 13 + 6 = 71). No finding.
+No finding. The proposal's counts (71 test files, 52 + 13 + 6) are unchanged and agree with design.md.
 
 ## 4. Design review
-Claims re-derived on the merged tree:
-- D-3 and D-11 line numbers at `1ec70d1e`: confirmed with `git show 1ec70d1e:plugins/openspec/hooks/test-suite.test.mjs`. The T-30 test starts at 1618, the train assertion is at 1627, the scanners test at 1970 with its `deepEqual` at 1975, and the direct-entry test at 2142. Each is labelled "at `1ec70d1e`", so it is correct. (In HEAD they sit one line lower; the plan says which tree it means.)
-- The D-7 roadmap-named row (design.md:479): `roadmap-named.test.mjs` has exactly three `realGit(t)` calls (lines 1355, 1361, 1367), on the three `AC-12 the train check ...` tests. The file calls `fakeGitFile()` (line 26). Confirmed.
-- D-13's map claim for `status-line.mjs`, and `ciIn` moved into `delivery-train-fixtures.mjs` and started through `spawnNodeSync`: consistent with the merge message and the D-8 row 0 text.
-- Train line: `openspec/config.yaml` and the pinned T-30 assertion (HEAD line 1628) both carry `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs && python3 scripts/check.py`. This matches D-10 and D-11.
-- Low, Fix during implementation: design.md:26 says `roadmap-named.test.mjs` has "193 `test(` calls". `grep -o "\btest("` finds 195 occurrences and `^test(` finds 179. The three figures measure different things, and the plan does not say which it counts. Smallest correction: state the counting rule or use the `^test(` figure. It changes no behaviour.
+Round 6 findings, re-derived:
+- Blocker (D-11 omits M-1 and the third pin): closed.
+  - `design.md` D-11 now lists `M-1` (line 479 of `plugins/openspec/hooks/git-seam.test.mjs`, whose title matches the test's text) with invariant, layer (the data of `scripts/test-map.json`, `files` and `shared`) and suite (`git-seam.test.mjs`).
+  - The pins section reads "The map's three pins" and carries a third table row for `test-map-hub-links AC-3` and `AC-4` (`KEPT_HUB_READERS`, line 1155). `plugins/openspec/hooks/test-suite.test.mjs` holds `'git-seam'` in the `change-loop.mjs` list (line 1163) and in the `deliver-check.mjs` list (line 1176), and the loop at line 1215 calls `hubLinkProblems`. The row's edit text matches the code.
+  - The D-13 sentence and the files-to-modify list say "three pins". Task 4.3's check (tasks.md:176 to 179) already names the three pins.
+- Low (design.md:26 count): closed. The text now states the counting rule, `grep -cE '^\s*test\('`, giving 193, and 179 at the top level. I ran both greps on `plugins/openspec/hooks/roadmap-named.test.mjs` and got 193 and 179.
 
-Finding 1 (Medium, Mandatory before implementation). D-11 does not name what task 4.3 added. Question asked: does D-11 have to name them? Yes.
-- Test M-1 exists: `plugins/openspec/hooks/git-seam.test.mjs:479`, `git-seam-tests M-1 the map links git-seam.test.mjs from every production script the scan reads and the review-change copy lists review-round.test.mjs too`. It guards D-13's rule that `git-seam.test.mjs` is linked from every production script, and it also checks that the fake files list `git-fake.test.mjs`. D-11 lists every other new test by code (S, C, H, F, P, X, W) under "One test per guard". M-1 is in no plan file (`grep M-1` over the change's `*.md` finds nothing), so the plan's test list is incomplete. It also has no invariant, layer or suite line in the plan, which the repository rule "name its invariant, the layer that owns it and the suite it lives in" asks for. The test does carry them in a comment in the file.
-- The pin edit exists: `plugins/openspec/hooks/test-suite.test.mjs` adds `'git-seam'` to `KEPT_HUB_READERS` for the `change-loop.mjs` hub (line 1163) and the `deliver-check.mjs` hub (line 1176), and rewrites the comment at 1153. D-11 says "The map's two pins in `test-suite.test.mjs`" and its table has two rows (the scanners test and the direct-entry test). The hub-readers test (`hubLinkProblems` at line 1215) is a third pin of the map, and it would fail without the edit because D-13 links `git-seam.test.mjs` from every production script, hubs included. A plan that adds a key to the map has to name every test that pins it, and "two" is now wrong.
-- Why it matters: the review reads D-11 as a claim about what changed. A third pin and an unplanned test read as drift, and an implementer of the later map edits (4.6 onwards, and any later merge that touches the map) would not know the hub pin exists.
-- Smallest correction: in D-11, add `M-1` with its invariant, layer and suite to the `git-seam.test.mjs` list; change "two pins" to "three" and add a table row for `KEPT_HUB_READERS` (test: the hub-readers test at line 1215; invariant: each hub's linked readers are exactly the kept ones plus `git-seam`; layer: the data of `scripts/test-map.json`; edit: `'git-seam'` added for the `change-loop.mjs` and `deliver-check.mjs` hubs); and add one sentence to D-13's closing line ("The two pins of the map") so it counts three. Task 4.3's check can then name `test-suite.test.mjs` as already does.
+Remaining note, Low, Nice to have: `tasks.md:68` (done task 1.2) still says "the map's two pins". That was true of the commit of task 1.2, and the done task is a history record. No action is needed.
 
 ## 5. Specs review
-`specs/test-suite/spec.md` is unchanged by the merge. The new roadmap-named real-layer tests fit its "among them" list (R-train, R-external). No finding.
+No finding. `specs/test-suite/spec.md` is unchanged since round 6 and the fix adds no outcome row.
 
 ## 6. Tasks review
-- 4.1 to 4.5 are ticked and the commits exist (`5d2e6279..a9eb991c`). 4.5 states that its proof is redone on `1ec70d1e`. The task says the record was taken on `3fd7c900`, so the plan itself says the proof is still owed on the new base. That is not a finding, but 4.5 stays ticked while its check is stale; the redo must land before the review round.
-- 4.6 to 4.10 are conductor tasks with measurable checks (`tests with real calls and no D-7 rule: 0`, `defects: 0`, both diffs empty). The base is named once as `1ec70d1e`. Task 4.10 still cites line numbers "at `51ae6d1a`" for `CLAUDE.md`, and it says to re-grep. This is fine.
-- No `release.md` problem: the file exists.
+No finding. Tasks 4.1 to 4.5 are ticked and 4.3's check names the three pins. The remaining tasks (4.6 to 4.10) are unchanged and executable. `release.md` is present and no task bumps a version or numbers an ADR.
 
 ## 7. Omissions
-No findings beyond section 4. Rollback is a revert of the change's commits; the switch and CI are covered by D-10.
+No finding.
 
-## 8. Execution-readiness
-One doubt (the D-11 record). Fewer than three, so the plan is otherwise ready.
+## 8. Execution-readiness test
+No missing decision, no undefined behaviour, no open question that blocks the next phase. Major doubts: 0.
 
-## 9. Top production failures
-1. A later merge of main edits the map and `KEPT_HUB_READERS`, and nobody knows `git-seam` is meant to be in it (finding 1).
-2. Hook-diff proof (4.5) left on the old base: `defects: 0` would describe `3fd7c900`, not `1ec70d1e`. Prevention: redo it, as the task says.
-3. Time figures taken while another suite runs (4.7). The task says one run at a time.
-4. A merge of main during 4.7 stales the proofs. The task asks the coordinator to hold merges.
-5. The count 193 or 195 copied into the proof as a fact (the Low finding).
+## 9. Simulated implementation and top risks
+No finding that changes the verdict. The residual risk is a map pin falling out of step with a later map edit; D-11 now names all three pins, so the implementer of 4.6 to 4.10 can find each one.
 
-## 10. Mandatory questions
-1. Problem defined: yes. 2. Measurable: yes, by the counts and the AC lines. 3. Error behaviours: yes (D-5 refusals). 4. Edge cases: yes. 5. Dependencies: yes. 6. Contracts: yes. 7. Two readings: only for the map pins (finding 1). 8. Implicit decisions: the third pin and M-1. 9. Tasks deliver the outcome: yes. 10. Discovered late: a missed map pin at the next merge of main.
+## 10. False-completeness check
+No finding. D-11's three-pin table now matches the code, and the M-1 entry matches the test's real title and line.
 
-## 11. Fix list
-| # | Severity | Fix class | Artifact | Correction |
+## 11. Mandatory questions
+1. Problem objectively defined: yes.
+2. Result measurable: yes, by the checks in each task.
+3. Error behaviours defined: yes (D-5, D-7).
+4. Edge cases covered: yes.
+5. Dependencies clear: yes.
+6. Contracts defined: yes.
+7. Two developers interpreting this differently: no material divergence found.
+8. Implicit decisions: none found.
+9. Tasks fully deliver the outcome: yes.
+10. Discovered too late: nothing new.
+
+## 12. Findings table
+| # | Severity | Fix class | Artifact | Note |
 |---|---|---|---|---|
-| 1 | Medium | Mandatory before implementation | `design.md` D-11 (lines 602 to 672) and D-13 (line 735) | Add M-1 and the `KEPT_HUB_READERS` pin; "two pins" becomes three |
-| 2 | Low | Fix during implementation | `design.md:26` | State what "193 `test(` calls" counts (195 occurrences, 179 at line start) |
+| 1 | Low | Nice to have | `tasks.md:68` | Done task 1.2 says "two pins", true at its own commit. No action. |
