@@ -59,16 +59,38 @@ test('parseBoard reads version 1: six roadmaps, default first, with their counts
   expect(first?.groups.archived.slice(0, 2)).toEqual(['split-roadmaps', 'multi-roadmaps'])
   const panels = FIXTURE_BOARD.roadmaps.find(r => r.name === 'panels')
   expect(panels?.places).toBeNull()
-  expect(panels?.groups.inProgress).toEqual([{ id: 'coordination-panels', machine: null, phases: 6 }])
+  // the row carries the state entry composed into the fixture from a real `state --change` run (D-22)
+  expect(panels?.groups.inProgress).toEqual([{ id: 'coordination-panels', machine: null, phases: 6, state: valueOf(parseState(JSON.stringify({ version: 1, changes: [JSON.parse(BOARD_STDOUT).roadmaps[3].groups.inProgress[0].state] }))) }])
+  expect(panels?.groups.inProgress[0]?.state).toMatchObject({ change: 'coordination-panels', state: 'running', stage: 'implementation', phase: 5, root: '/w/coordination-panels' })
   const coordinator = FIXTURE_BOARD.roadmaps.find(r => r.name === 'coordinator')
   expect(coordinator?.groups.waiting).toEqual([{ id: 'coordination-cleanup', waitsFor: 'coordination-panels' }])
   expect(coordinator?.groups.stuck).toEqual([{ id: 'helper-conductor', reason: 'a pasta dela está num branch com outro nome' }])
   expect(FIXTURE_BOARD.invalid).toEqual([])
 })
 
-test('parseBoard reads a line on another machine with its machine and no phases', () => {
-  const board = boardOf([{ name: 'default', groups: { inProgress: [{ id: 's', machine: 'avell', phases: null }] } }])
-  expect(board.roadmaps[0]?.groups.inProgress).toEqual([{ id: 's', machine: 'avell', phases: null }])
+test('parseBoard reads a line on another machine with its machine, no phases and no state', () => {
+  const board = boardOf([{ name: 'default', groups: { inProgress: [{ id: 's', machine: 'avell', phases: null, state: null }] } }])
+  expect(board.roadmaps[0]?.groups.inProgress).toEqual([{ id: 's', machine: 'avell', phases: null, state: null }])
+})
+
+/** An in-progress row's `state` as parseBoard reads it. */
+const rowStateOf = (state: unknown): StateEntry | null | undefined => {
+  const row: Record<string, unknown> = { id: 'a', machine: null, phases: null }
+  if (state !== undefined) row.state = state
+  return boardOf([{ name: 'default', groups: { inProgress: [row] } }]).roadmaps[0]?.groups.inProgress[0]?.state
+}
+const ENTRY = { change: 'a', state: 'waiting-for-owner', reason: { code: 'waiting-approval', text: 'your approval' }, stage: 'approval', stageTitle: 'Approval', phase: 2, title: 't', script: 'devkit', root: '/w/a', branch: 'a', stages: ['open', 'approval'] }
+
+test('parseBoard reads a row\'s state with the field mapping of parseState', () => {
+  expect(rowStateOf(ENTRY)).toEqual(valueOf(parseState(JSON.stringify({ version: 1, changes: [ENTRY] }))))
+  // the defaults of the missing fields are parseState's too
+  expect(rowStateOf({ change: 'a', state: 'running' })).toEqual(stateOf('a', 'running'))
+})
+
+test('parseBoard reads a row with state null as null', () => expect(rowStateOf(null)).toBeNull())
+test('parseBoard reads a row with no state as null', () => expect(rowStateOf(undefined)).toBeNull())
+test('parseBoard reads a row whose state is not an object as null: a string, a number, an array', () => {
+  expect([rowStateOf('running'), rowStateOf(3), rowStateOf([ENTRY])]).toEqual([null, null, null])
 })
 
 test('parseBoard declines a version 2 answer as newer', () => {

@@ -2,6 +2,9 @@
 // of coordination-panels (task 1.4): six roadmaps. Its two backticks (in round titles) are written as JSON's \u0060 escape, so the
 // literal stays one String.raw template and JSON.parse gives the same value. roadmap-board.test.mjs (T-20) checks that its key paths
 // are the ones boardJsonOf prints.
+// Composed, not captured (task 5.7d): the `state` of its one in-progress row (`coordination-panels` on `panels`, D-22) is the entry of
+// one real `node plugins/openspec/hooks/change-loop.mjs state --change coordination-panels --lang pt-BR` run of 2026-11-29, its root
+// rewritten to /w/coordination-panels; every other value is still the capture of task 1.4 (the board before the merge of e1a8a7b7).
 export const BOARD_STDOUT = String.raw`{
   "version": 1,
   "roadmaps": [
@@ -579,7 +582,41 @@ export const BOARD_STDOUT = String.raw`{
           {
             "id": "coordination-panels",
             "machine": null,
-            "phases": 6
+            "phases": 6,
+            "state": {
+              "change": "coordination-panels",
+              "state": "running",
+              "reason": {
+                "code": "ready",
+                "text": "pronta, esperando alguém continuar"
+              },
+              "stage": "implementation",
+              "stageTitle": "Implementação",
+              "phase": 5,
+              "stageIcon": "🛠️",
+              "stateIcon": null,
+              "title": "🛠️ coordination-panels",
+              "script": "devkit",
+              "root": "/w/coordination-panels",
+              "branch": "coordination-panels",
+              "stages": [
+                "open",
+                "requirements",
+                "mockup",
+                "decisions",
+                "proposal",
+                "specs",
+                "design",
+                "tasks",
+                "readiness",
+                "approval",
+                "implementation",
+                "evidence",
+                "review",
+                "delivery",
+                "retro"
+              ]
+            }
           }
         ],
         "ready": [

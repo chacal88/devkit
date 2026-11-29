@@ -120,24 +120,6 @@ export async function readState($: ReadHost, dir: string, root: string, id: stri
   return readJson($, stateArgv(dir, id, lang), root, STATE_LIMIT_MS, parseState, false, slots)
 }
 
-/** The state of each id, one `change-loop.mjs state --change <id>` each, in the places of `slots`; the answers by id. */
-export async function readStates(
-  $: ReadHost,
-  dir: string,
-  root: string,
-  ids: string[],
-  lang: string,
-  slots: Slots = slotsOf(READS_AT_ONCE),
-): Promise<Record<string, ReadAnswer<StateEntry>>> {
-  const answers: Record<string, ReadAnswer<StateEntry>> = {}
-  await Promise.all(
-    ids.map(async id => {
-      answers[id] = await readState($, dir, root, id, lang, slots)
-    }),
-  )
-  return answers
-}
-
 /** The change of the session's branch (D-6): the branch when it is a change id whose folder is in the root; a failed read is none. */
 export async function readSessionChange($: OwnHost, root: string): Promise<string | null> {
   let branch: string | undefined

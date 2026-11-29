@@ -4,8 +4,7 @@
 // box; the second pane, opened only on a press, shows the stage detail (D-9), one document of the change shown read at its press
 // (D-20), or the help panel (D-10); a back link clears its subject itself, and a close the person raises clears it too. No link is
 // drawn. The reads of D-4: on open the session's branch; then, every read, the state of the session's change and of the change
-// shown with the board, the state of each in-progress change of the boards on this clone once the board lands, and, once a state
-// names its root, the shown change's `flow-check`, `tasks.md` and `proposal.md`, or the `tasks.md` alone of the session's change
+// shown with the board, whose in-progress rows carry every other change's state (D-22), and, once a state names its root, the shown change's `flow-check`, `tasks.md` and `proposal.md`, or the `tasks.md` alone of the session's change
 // behind another panel; on open, on Refresh, at a main-loop turn's end and every 5 minutes, each only while the pane is open, one
 // read at a time, under one cap of 4 processes, and paused 15 minutes after a rate-limit line (D-12). `/devkit-panel status
 // [roadmap|change|stage|help]` and the tool print a screen from the last read. Nothing here submits or fills a prompt, calls a tool,
@@ -14,17 +13,17 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { PanelsChange, PanelsDetail, PanelsShown, PanelsView as PanelView } from '../types'
+import type { PanelsChange, PanelsDetail, PanelsShown, PanelsState, PanelsView as PanelView } from '../types'
 import { bandLine, renderBand } from './band'
 import { changeRows, folderOf } from './change-panel'
 import { documentBody, documentLabel, documentRows } from './document-screen'
 import { helpRows } from './help-panel'
 import { langOf } from './i18n'
 import type { Lang } from './i18n'
-import { stateIdsOf } from './model'
+import type { Board } from './model'
 import { isDevkitProject, locateChecker, readProject } from './project'
-import { READS_AT_ONCE, readBoard, readChange, readDocument, readSessionChange, readStates, slotsOf } from './reads'
-import type { ChangeReads } from './reads'
+import { READS_AT_ONCE, readBoard, readChange, readDocument, readSessionChange, slotsOf } from './reads'
+import type { ChangeReads, ReadAnswer } from './reads'
 import { roadmapRows } from './roadmap-panel'
 import type { RoadmapCtx } from './roadmap-panel'
 import { renderRows, rowsText } from './rows'
@@ -102,10 +101,18 @@ const changeOf = (id: string, isSession: boolean, reads: ChangeReads, prev: Pane
   }
 }
 
+/** The state entry of each in-progress row of this clone, by id in board order, an id on two boards once (its first row); null for a row that carries none (D-22). */
+const rowStatesOf = (board: Board): Map<string, PanelsState | null> => {
+  const rows = new Map<string, PanelsState | null>()
+  for (const r of board.roadmaps) for (const l of r.groups.inProgress) if (l.machine === null && !rows.has(l.id)) rows.set(l.id, l.state)
+  return rows
+}
+
 /**
  * One read (D-4): the opt-in, the scripts' folder, then, unless paused, the branch when the pane opens (which also sets the panel
- * shown first, D-6), the state of the change shown and of the session's change with the board (step 1), each other in-progress id's
- * state once the board lands (step 2), and the reads under the root each step-1 state names (step 3), every process in one cap of 4.
+ * shown first, D-6), the state of the change shown and of the session's change with the board (step 1), the board whose in-progress
+ * rows carry every other change's state (step 2, D-22), and the reads under the root each step-1 state names (step 3), every process in
+ * one cap of 4.
  */
 const readOnce = async ($: EngineInterface, lang: Lang, isOpening: boolean): Promise<void> => {
   const root = await $.session.root()
@@ -135,32 +142,31 @@ const readOnce = async ($: EngineInterface, lang: Lang, isOpening: boolean): Pro
     const shownRead = shownId === null ? undefined : readChange($, scripts.dir, root, shownId, lang, true, slots)
     const ownRead = own === null || own === shownId ? undefined : readChange($, scripts.dir, root, own, lang, false, slots)
     const board = await readBoard($, scripts.dir, root, lang, slots)
-    // step 2: with no board answer there are no ids to read; a change of step 1 is read once
-    const ids = board.value !== undefined ? stateIdsOf(board.value) : []
-    const first = [shownId, own].filter((id): id is string => id !== null)
-    const answers = board.value !== undefined ? await readStates($, scripts.dir, root, ids.filter(id => !first.includes(id)), lang, slots) : undefined
+    // step 2: the board's in-progress rows carry their states; with no board answer there are none
+    const rows = board.value !== undefined ? rowStatesOf(board.value) : undefined
     const [shownDone, ownDone] = await Promise.all([shownRead, ownRead])
-    if (answers !== undefined) {
-      if (shownId !== null && shownDone !== undefined && ids.includes(shownId)) answers[shownId] = shownDone.state
-      if (own !== null && ownDone !== undefined && ids.includes(own)) answers[own] = ownDone.state
-    }
+    // the change shown and the session's change: their own read wins over their row's entry (D-5)
+    const ownAnswer = (id: string): ReadAnswer<PanelsState> | undefined =>
+      id === shownId ? shownDone?.state : id === own ? ownDone?.state : undefined
     const at = await $.clock.now()
-    const isLimited =
-      board.isLimited ||
-      Object.values(answers ?? {}).some(a => a.isLimited) ||
-      [shownDone, ownDone].some(d => d?.state.isLimited === true || d?.flow?.isLimited === true)
+    const isLimited = board.isLimited || [shownDone, ownDone].some(d => d?.state.isLimited === true || d?.flow?.isLimited === true)
     await update($, view, (prev): PanelView => {
       const boards = board.value !== undefined ? { at, value: board.value } : prev.boards
-      // each id read keeps its last good state; an id no longer in progress is dropped; with no board the last states stay
-      const states: PanelView['states'] = answers === undefined ? prev.states : {}
+      // a board id takes its row's entry (none for a null row: the board is its one source); the change shown and the session's change
+      // keep their own read's last good state; an id no longer in progress is dropped; with no board the last states stay
+      const states: PanelView['states'] = rows === undefined ? prev.states : {}
       const stateErrors: PanelView['errors']['states'] = {}
-      if (answers !== undefined && states !== undefined) {
-        for (const id of ids) {
-          const answer = answers[id]
+      if (rows !== undefined && states !== undefined) {
+        for (const [id, entry] of rows) {
+          const answer = ownAnswer(id)
+          if (answer === undefined) {
+            if (entry !== null) states[id] = { at, value: entry }
+            continue
+          }
           const last = prev.states?.[id]
-          if (answer?.value !== undefined) states[id] = { at, value: answer.value }
+          if (answer.value !== undefined) states[id] = { at, value: answer.value }
           else if (last !== undefined) states[id] = last
-          if (answer?.error !== undefined) stateErrors[id] = answer.error
+          if (answer.error !== undefined) stateErrors[id] = answer.error
         }
       }
       // the change shown (the session's or a pressed one), and the session's change behind another panel (D-5)

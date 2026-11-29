@@ -49,7 +49,7 @@ import { collectFlow, computeFlow, makeOpenspec, spendBlock, FlowUsageError } fr
 import { locateChange, readPhases } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import {
-  render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, archivedDates, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, runFactsOf, PLAN_NOT_HELD, partOfStage, isPlanStage,
+  render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, archivedDates, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, stateEntryOf, runFactsOf, PLAN_NOT_HELD, partOfStage, isPlanStage,
   HOOKS_DIR, PACKS, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, withLockFile, HELD_TEXT,
   loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, stopDecision, hasTriageSection, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction,
   modelsOf, MODEL_STAGES, MODEL_VALUES, SESSION_RUN_STAGES, cheaper, strongest,
@@ -688,12 +688,16 @@ export function boardPlaces(f) {
 
 // The JSON board of one roadmap (coordination-panels D-1): its name and file, the archived and total line counts, the run's places (null
 // with no run file), one entry per heading of `rounds` (the roadmap's parsed rounds) and the five groups of `boardPlaces` under `groups`.
+// An in-progress row of this clone carries its change's state entry (D-22), built by `stateEntryOf` from the action and the run facts
+// `stateRow` reads; null when the line has no action, and on a row open on another machine.
 export function boardJsonOf(f, { name, file, rounds = [], runExists }) {
   const classOf = new Map(f.lines.map((l) => [l.id, l.cls]));
+  const lang = normalizeLang(f.lang);
+  const stateOf = (p) => (p.machine === null && f.actions?.[p.id] ? stateEntryOf(f.actions[p.id], runFactsOf(f, p.id, { onRoadmap: true }), { lang }) : null);
   const groups = { inProgress: [], ready: [], waiting: [], stuck: [], archived: [] };
   const archivedIds = [];
   for (const p of boardPlaces(f)) {
-    if (p.group === 'inProgress') groups.inProgress.push({ id: p.id, machine: p.machine, phases: p.phases });
+    if (p.group === 'inProgress') groups.inProgress.push({ id: p.id, machine: p.machine, phases: p.phases, state: stateOf(p) });
     else if (p.group === 'ready') groups.ready.push({ id: p.id });
     else if (p.group === 'waiting') groups.waiting.push({ id: p.id, waitsFor: p.waitsFor });
     else if (p.group === 'stuck') groups.stuck.push({ id: p.id, reason: p.reason });
@@ -893,24 +897,27 @@ function askMachines(machines, lang, { probe = true, ssh } = {}) {
 }
 
 // The reads of a board that do not depend on the roadmap (coordination-panels D-1): the unfinished changes, the archive dates, the claims
-// on `origin` of every roadmap's lines and the listed machines' answers, made once and handed to each roadmap's `collectRoadmap`.
+// on `origin` of every roadmap's lines and the listed machines' answers, made once and handed to each roadmap's `collectRoadmap`. The
+// archive is read once: the unfinished changes and the claims take its dates (D-18's second step).
 function sharedReads(start, roadmaps, { env, gh, lang, machines, ssh }) {
   const ids = roadmaps.flatMap((r) => r.rounds.flatMap((x) => x.items.map((i) => i.id)));
+  const dates = archivedDates(start, { env, gh });
   return {
-    list: unfinished(start, { env, gh }),
-    dates: archivedDates(start, { env, gh }),
-    claims: remoteClaims(start, { env, gh, ids }),
+    list: unfinished(start, { env, gh, dates }),
+    dates,
+    claims: remoteClaims(start, { env, gh, ids, archived: new Set(dates.keys()) }),
     asked: askMachines(machines, lang, { ssh }),
   };
 }
 
 // `withDates` (`status --board` only) also returns `archivedOn`, { <id>: 'YYYY-MM-DD' } of every archived id, from the same one read (coordination-panels D-1).
 // `phases` reads `phaseTotals` whatever `wheres` is; `shared` (`status --board` only, a `sharedReads` record) hands in the reads that do not
-// depend on the roadmap, so a board of several roadmaps makes each of them once.
+// depend on the roadmap, so a board of several roadmaps makes each of them once. `stages` (`status --board` only) reads each open line's
+// action with its stage list, as the state command does, for the row's state entry (D-22).
 export function collectRoadmap(cwd, {
   env = process.env, lang = 'pt-BR', load = 0, limit = DEFAULT_LIMIT, openspec, gh, after = {}, wheres = 'new', readFlying = false, readOwn = true, turn,
   machines = [], machinesText = '', probe = true, ssh, claimsGh, retry = false, models = false, fetchBase = false, roadmap = 'default', round = null,
-  withDates = false, phases = false, shared = null,
+  withDates = false, phases = false, shared = null, stages = false,
 } = {}) {
   const l = normalizeLang(lang);
   const start = findRoot(cwd);
@@ -981,7 +988,7 @@ export function collectRoadmap(cwd, {
       }
     } else if (run.inflight[line.id] && !(line.id in after) && !readFlying) continue;
     const progress = SESSION_KEYS.includes(after[line.id]) ? null : (after[line.id] ?? null); // the session keys are no progress key of a stage
-    const action = unplacedAction(start, line.id) ?? nextAction(start, line.id, { env, lang: l, after: progress, openspec, gh, ...(handOffs ? { handOffs } : {}), fetchBase });
+    const action = unplacedAction(start, line.id) ?? nextAction(start, line.id, { env, lang: l, after: progress, openspec, gh, ...(handOffs ? { handOffs } : {}), fetchBase, ...(stages ? { stages } : {}) });
     if (isPrevious(action)) previous.add(line.id); else actions[line.id] = action;
   }
   const lines = classifyLines(rounds, { archived, open, previous, declared: run.declared, elsewhere, unresolved });
@@ -1821,7 +1828,7 @@ function statusBoard(ctx, opts) {
   const boards = roadmaps.map((r) => {
     const facts = collectRoadmap(ctx.cwd, {
       env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, wheres: 'none', phases: true, readFlying: true, machines: listed.machines, ssh: ctx.ssh,
-      roadmap: r.name, withDates: true, shared,
+      roadmap: r.name, withDates: true, shared, stages: true,
     });
     return boardJsonOf(facts, { name: r.name, file: r.file, rounds: r.rounds, runExists: existsSync(runFilePath(start, r.name)) });
   });

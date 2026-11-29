@@ -43,9 +43,30 @@ const readObject = (stdout: string): { isRead: true; value: Json } | { isRead: f
   return { isRead: true, value }
 }
 
-/** A roadmap's in-progress lines that carry an id; `machine` is null unless the line names one. */
+/** One change's state entry, the same fields for a `state --change` answer and a board row (D-22), each missing one its default. */
+const stateEntryOf = (o: Json): StateEntry => {
+  const reason = asObject(o.reason)
+  return {
+    change: str(o.change),
+    state: str(o.state),
+    reason: { code: str(reason?.code), text: str(reason?.text) },
+    stage: strOrNull(o.stage),
+    stageTitle: strOrNull(o.stageTitle),
+    phase: numOrNull(o.phase),
+    title: strOrNull(o.title),
+    script: strOrNull(o.script),
+    root: strOrNull(o.root),
+    branch: strOrNull(o.branch),
+    stages: Array.isArray(o.stages) ? strings(o.stages) : null,
+  }
+}
+
+/** A roadmap's in-progress lines that carry an id; `machine` is null unless the line names one; `state` is the row's state entry, null when it carries none or no object (D-22). */
 const inProgressOf = (lines: unknown): PanelsInProgress[] =>
-  withId(lines).map(l => ({ id: str(l.id), machine: strOrNull(l.machine), phases: numOrNull(l.phases) }))
+  withId(lines).map(l => {
+    const state = asObject(l.state)
+    return { id: str(l.id), machine: strOrNull(l.machine), phases: numOrNull(l.phases), state: state === undefined ? null : stateEntryOf(state) }
+  })
 
 const groupsOf = (value: unknown): PanelsGroups => {
   const g = asObject(value)
@@ -84,23 +105,7 @@ export const parseState = (stdout: string): Parsed<StateEntry> => {
   if (!read.isRead) return read
   const first = objects(read.value.changes)[0]
   if (first === undefined) return { isRead: false, why: 'no-change' }
-  const reason = asObject(first.reason)
-  return {
-    isRead: true,
-    value: {
-      change: str(first.change),
-      state: str(first.state),
-      reason: { code: str(reason?.code), text: str(reason?.text) },
-      stage: strOrNull(first.stage),
-      stageTitle: strOrNull(first.stageTitle),
-      phase: numOrNull(first.phase),
-      title: strOrNull(first.title),
-      script: strOrNull(first.script),
-      root: strOrNull(first.root),
-      branch: strOrNull(first.branch),
-      stages: Array.isArray(first.stages) ? strings(first.stages) : null,
-    },
-  }
+  return { isRead: true, value: stateEntryOf(first) }
 }
 
 /** The text drawn for a field: flow-check's `<field>Text` in the panel's language when it is there, else the English field (an older
@@ -136,11 +141,6 @@ export const parseFlow = (stdout: string): Parsed<Flow> => {
     },
   }
 }
-
-/** The ids whose state is read once the board lands (D-4 step 2): every board's in-progress lines open on this clone, each id once, in board order. */
-export const stateIdsOf = (board: Board): string[] => [
-  ...new Set(board.roadmaps.flatMap(r => r.groups.inProgress.filter(l => l.machine === null).map(l => l.id))),
-]
 
 // ---------------------------------------------------------------- who acts, the stage count and the marks (D-13)
 

@@ -29,8 +29,8 @@ The layout is the one the owner approved as mocks (`openspec/changes/coordinatio
 
 Every read is a devkit-openspec script run in the session's root with `--lang` of the pack's language, under one cap of 4 processes at once:
 
-- `roadmap-loop.mjs status --board` (the JSON board of every roadmap), every read;
-- `change-loop.mjs state --change <id>`, once per id: the session's change and the change shown first, with the board; then each change in progress on the boards on this clone (none for a line open on another machine), each id once;
+- `roadmap-loop.mjs status --board` (the JSON board of every roadmap), every read: each in-progress row on this clone carries its change's state entry, the one `state --change` prints, so the roadmap panel needs no other read (a row with no entry, or open on another machine, is drawn with no state);
+- `change-loop.mjs state --change <id>`, once per id, with the board: the session's change and the change shown, and no other id; their own read wins over their row's entry;
 - once a change's state names its worktree: for the change the change panel shows, `flow-check.mjs <id> --json` there and its `tasks.md` and `proposal.md`; for the session's own change behind another panel, its `tasks.md` alone, for the band. A failed or rootless state read starts none of them, and the change panel shows one line instead of its stages;
 - `git rev-parse --abbrev-ref HEAD` when the pane opens, and the project's `openspec/config.yaml`;
 - a document only at its press.

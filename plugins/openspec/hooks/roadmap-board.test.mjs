@@ -12,8 +12,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as RL from './roadmap-loop.mjs';
 import { parseRoadmap } from './guard.mjs';
-import { openChange, render } from './change-loop.mjs';
-import { world, agentAct, ownerAct, ROUND, cmd, put, commitAll, git, roundRepo, gitRepo, cleanEnvLoop, OFFLINE } from './test-fixtures.mjs';
+import { openChange, render, changeState, runFactsOf } from './change-loop.mjs';
+import * as CL from './change-loop.mjs';
+import { world, agentAct as bareAgentAct, ownerAct as bareOwnerAct, ROUND, cmd, put, commitAll, git, roundRepo, gitRepo, cleanEnv, cleanEnvLoop, OFFLINE } from './test-fixtures.mjs';
 import { sessionWorld, blockedAct, AT, picture } from './roadmap-loop-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 
@@ -29,7 +30,14 @@ const facts = (over = {}, { unresolved, elsewhere, build = world } = {}) => {
   const open = new Set([...Object.keys(over.actions ?? {}), ...Object.keys(over.inflight ?? {}), ...(over.previous ?? []), ...(over.openExtra ?? [])]);
   return { ...f, lines: RL.classifyLines(ROUND(...over.lines), { archived: new Set(over.archived ?? []), open, previous: new Set(over.previous ?? []), declared: over.declared ?? {}, unresolved, elsewhere }) };
 };
-const impl = (id) => agentAct(id, 'implementation', { stageTitle: 'Implementation' });
+// The worlds' actions carry `stages`, as a real action read with `stages: true` does (D-22), so a state entry on a board row has the types of
+// the composed fixture's real one (T-20).
+const STAGES = ['open', 'requirements', 'implementation'];
+const agentAct = (id, stage, over = {}) => ({ ...bareAgentAct(id, stage, over), stages: STAGES });
+const ownerAct = (id, why) => ({ ...bareOwnerAct(id, why), stages: STAGES });
+const impl = (id, over = {}) => agentAct(id, 'implementation', { stageTitle: 'Implementation', ...over });
+// The state entry the state command prints for an action of the world: `changeState`'s fields between the id and the action's own four.
+const entryOf = (f, id) => ({ change: id, ...changeState(f.actions[id], runFactsOf(f, id, { onRoadmap: true }), { lang: f.lang }), script: 'devkit', root: `/w/${id}`, branch: id, stages: STAGES });
 const PLAIN_LINES = ['[ ] a', '[ ] b', '[ ] u', '[ ] r', '[ ] w (after: a)', '[ ] x (after: alpha/q)', '[x] t', '[ ] p', '[x] d1', '[ ] d2', '[ ] k'];
 const SESSION_LINES = ['[ ] a', '[ ] b (after: a)', '[ ] c', '[ ] e', '[ ] g (after: a)', '[ ] h'];
 const MACHINE_LINES = ['[ ] aaa', '[ ] bbb', '[ ] ccc', '[ ] eee'];
@@ -44,7 +52,7 @@ const plainWorld = (lang = 'en') => facts({
 // a held-load and a held-after change, and a ready line.
 const sessionModeWorld = (lang = 'en') => sessionWorld({
   lang, lines: SESSION_LINES, places: 1,
-  actions: { a: impl('a'), c: agentAct('c'), e: impl('e'), g: agentAct('g') },
+  actions: { a: impl('a', { detail: { phase: 2 } }), c: agentAct('c'), e: impl('e'), g: agentAct('g') },
   startedSessions: Object.fromEntries(['a', 'c', 'e', 'g'].map((id) => [id, { at: AT }])),
   occupied: { a: { at: AT } }, queued: { c: { at: AT, why: 'place' }, e: { at: AT, why: 'load' } }, waitsFor: { g: 'a' }, announced: { b: 'waits-turn' },
 });
@@ -84,9 +92,10 @@ const GROUP_KEYS = ['archived', 'inProgress', 'ready', 'stuck', 'waiting'];
 
 // ---------------------------------------------------------------- T-1 to T-8: the groups
 
-test('T-1 a line under way is in groups.inProgress with no machine and its phases', () => {
-  const g = jsonOf(plainWorld(), PLAIN_LINES).groups;
-  assert.deepEqual(g.inProgress, [{ id: 'a', machine: null, phases: 4 }, { id: 'u', machine: null, phases: null }]);
+test('T-1 a line under way is in groups.inProgress with no machine, its phases and its state entry', () => {
+  const f = plainWorld();
+  const g = jsonOf(f, PLAIN_LINES).groups;
+  assert.deepEqual(g.inProgress, [{ id: 'a', machine: null, phases: 4, state: entryOf(f, 'a') }, { id: 'u', machine: null, phases: null, state: entryOf(f, 'u') }]);
 });
 
 test('T-2 a held-place and a held-load change are in groups.ready, with the ready line', () => {
@@ -203,9 +212,10 @@ test('T-9 the waiting line a session-per-change run left for the next message is
   assert.ok(RL.boardOf(f).split('\n').includes('  b   ready: starts in a session of its own at your next message'));
 });
 
-test('T-12 a line open on another machine is in groups.inProgress with that machine (pure)', () => {
-  assert.deepEqual(jsonOf(machinesWorld(), MACHINE_LINES).groups.inProgress, [
-    { id: 'aaa', machine: null, phases: null }, { id: 'bbb', machine: 'avell', phases: null }, { id: 'ccc', machine: 'avell', phases: null },
+test('T-12 a line open on another machine is in groups.inProgress with that machine and state null (pure)', () => {
+  const f = machinesWorld();
+  assert.deepEqual(jsonOf(f, MACHINE_LINES).groups.inProgress, [
+    { id: 'aaa', machine: null, phases: null, state: entryOf(f, 'aaa') }, { id: 'bbb', machine: 'avell', phases: null, state: null }, { id: 'ccc', machine: 'avell', phases: null, state: null },
   ]);
 });
 
@@ -263,11 +273,17 @@ function boardRepo(shape, { text, named = {}, files = {} }) {
   const t = roundRepo({ roadmap: all['openspec/roadmap.md'], config: CONFIG, files: all });
   return { ...t, mine };
 }
-const writeRunFile = (root, name, places) => {
+const writeRunFile = (root, name, places, over = {}) => {
   const file = RL.runFilePath(root, name);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify({ version: 1, session: 'S1', places, stopping: false, asking: null, inflight: {}, declared: {}, announced: {}, starting: [], held: false, holding: false, changeSessions: false, startedSessions: {}, turn: null }));
+  writeFileSync(file, JSON.stringify({ version: 1, session: 'S1', places, stopping: false, asking: null, inflight: {}, declared: {}, announced: {}, starting: [], held: false, holding: false, changeSessions: false, startedSessions: {}, turn: null, ...over }));
   return file;
+};
+// The entry `change-loop.mjs state --change <id>` prints for the change, on the same repository, with no GitHub.
+const stateOfCmd = (root, id, lang = 'en') => {
+  const r = CL.main(['state', '--change', id, '--lang', lang], { cwd: root, env: cleanEnv, gh: OFFLINE });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  return JSON.parse(r.stdout).changes[0];
 };
 const board = (root, lang = 'en', extra = []) => {
   const r = cmd(root, ['status', '--board', '--lang', lang, ...extra]);
@@ -296,7 +312,7 @@ for (const shape of ['plain', 'merged']) {
     ]);
   });
 
-  test(`T-12 ${shape}: a line open only on another machine is in groups.inProgress with that machine`, () => {
+  test(`T-12 ${shape}: a line open only on another machine is in groups.inProgress with that machine and state null`, () => {
     const t = boardRepo(shape, { text: ROUND_ONE('[ ] aaa', '[ ] bbb') });
     const dir = tmpFolder('devkit-roadmap-board-machine-');
     git(dir, 'clone', '-q', t.originDir, join(dir, 'clone'));
@@ -305,11 +321,11 @@ for (const shape of ['plain', 'merged']) {
     openChange(other, 'aaa', { script: 'devkit', why: 'doubt', request: 'Do aaa\n', lang: 'en', env: cleanEnvLoop, machine: 'avell' });
     git(t.main, 'fetch', '-q', 'origin');
     const g = roadmapOf(board(t.main), t.mine).groups;
-    assert.deepEqual(g.inProgress, [{ id: 'aaa', machine: 'avell', phases: null }]);
+    assert.deepEqual(g.inProgress, [{ id: 'aaa', machine: 'avell', phases: null, state: null }]);
     assert.deepEqual(g.ready, [{ id: 'bbb' }]);
   });
 
-  test(`T-13 ${shape}: an open change's phases are the phases of its tasks.md`, () => {
+  test(`T-13 ${shape}: an open change's phases are the phases of its tasks.md, its row carrying its state entry`, () => {
     const t = boardRepo(shape, { text: ROUND_ONE('[ ] ph') });
     const c0 = git(t.main, 'rev-parse', 'HEAD');
     const head = (stage) => `<!-- devkit-stage ${stage} result=passed attempt=1 commit=${c0} -->\n`;
@@ -320,7 +336,7 @@ for (const shape of ['plain', 'merged']) {
       'openspec/changes/ph/tasks.md': '# Tasks\n\n## 1. One\n\n- [ ] 1.1 a\n\n## 2. Two\n\n- [ ] 2.1 b\n\n## 3. Three\n\n- [ ] 3.1 c\n',
     });
     commitAll(t.main, 'open ph');
-    assert.deepEqual(roadmapOf(board(t.main), t.mine).groups.inProgress, [{ id: 'ph', machine: null, phases: 3 }]);
+    assert.deepEqual(roadmapOf(board(t.main), t.mine).groups.inProgress, [{ id: 'ph', machine: null, phases: 3, state: stateOfCmd(t.main, 'ph') }]);
   });
 
   test(`T-14 ${shape}: an invalid roadmap file is listed in invalid by its path`, () => {
@@ -415,6 +431,14 @@ test('T-18b three roadmaps ask GitHub for the archive listing as often as one do
   assert.equal(listings(ghCallsOfBoard({ alpha: ROUND_ONE('[ ] a1'), beta: ROUND_ONE('[ ] b1') })), listings(ghCallsOfBoard({})));
 });
 
+// D-18's second step (task 5.7c): the claims on `origin` and the unfinished changes take the shared archive dates, so one board asks
+// GitHub for the archive listing once, whatever the number of roadmaps (the repository has an origin, so `remoteClaims` runs).
+test('T-18b with shared, status --board asks GitHub for the archive listing once, remoteClaims and the unfinished changes included', () => {
+  const listings = ({ calls }) => calls.filter((c) => c.includes('contents/openspec/changes/archive')).length;
+  assert.equal(listings(ghCallsOfBoard({})), 1);
+  assert.equal(listings(ghCallsOfBoard({ alpha: ROUND_ONE('[ ] a1'), beta: ROUND_ONE('[ ] b1') })), 1);
+});
+
 // The guard on the new options (task 1.6d): with neither `shared` nor `phases` given, `collectRoadmap` makes its own reads, so `status`,
 // `status --json`, `run`, `next` and the locks are unchanged. Layer: roadmap-loop.mjs#collectRoadmap, the injected gh counted.
 test('T-18b with neither shared nor phases collectRoadmap makes the calls and returns the facts it did before them (guard of today, passes on the tree)', () => {
@@ -486,6 +510,9 @@ function shapeOf(value) {
   walk(value, '');
   return { types, keys };
 }
+// The key paths of the state entry on an in-progress row (D-22): the state command's entry, its reason an object or null.
+const STATE_PATHS = ['change', 'state', 'reason', 'stage', 'stageTitle', 'phase', 'stageIcon', 'stateIcon', 'title', 'script', 'root', 'branch', 'stages', 'stages[]']
+  .map((k) => `.roadmaps[].groups.inProgress[].state.${k}`);
 // A board that has every path: all five groups filled, a machine and none, phases and none, places and none.
 const printedBoard = () => ({
   version: 1,
@@ -503,6 +530,7 @@ test('T-20 the printed board has every key path the contract names', () => {
   for (const path of ['.version', '.roadmaps[].name', '.roadmaps[].file', '.roadmaps[].archived', '.roadmaps[].total', '.roadmaps[].places',
     '.roadmaps[].rounds[].label', '.roadmaps[].rounds[].title', '.roadmaps[].rounds[].delivered', '.roadmaps[].rounds[].total',
     '.roadmaps[].groups.inProgress[].id', '.roadmaps[].groups.inProgress[].machine', '.roadmaps[].groups.inProgress[].phases',
+    '.roadmaps[].groups.inProgress[].state', ...STATE_PATHS,
     '.roadmaps[].groups.ready[].id', '.roadmaps[].groups.waiting[].id', '.roadmaps[].groups.waiting[].waitsFor',
     '.roadmaps[].groups.stuck[].id', '.roadmaps[].groups.stuck[].reason', '.roadmaps[].groups.archived[]', '.invalid[]']) {
     assert.ok(types.has(path), path);
@@ -524,6 +552,11 @@ test('T-20 every object of fixtures/board.ts has exactly the keys boardJsonOf pr
     assert.equal(expected.size, 1, `${path} has one key set when printed`);
     for (const set of sets) assert.ok(expected.has(set), `${path}: ${set} in the fixture, ${[...expected]} printed`);
   }
+});
+
+test('T-20 fixtures/board.ts carries the state entry\'s key paths on its in-progress row, as boardJsonOf prints them', () => {
+  const { types } = shapeOf(fixtureBoard());
+  for (const path of ['.roadmaps[].groups.inProgress[].state', ...STATE_PATHS]) assert.ok(types.has(path), path);
 });
 
 test('T-20 fixtures/board.ts holds no home path', () => {
@@ -570,7 +603,7 @@ test('T-22 the text board reads a change another roadmap lists in Brazilian Port
 
 test('T-22 this roadmap\'s JSON board holds no change another roadmap lists, and its own lines as before (guard of the branch, passes on it)', () => {
   const g = jsonOf(heldWorld(), HELD_LINES).groups;
-  assert.deepEqual(g, { inProgress: [{ id: 'd1', machine: null, phases: 3 }], ready: [], waiting: [], stuck: [], archived: [] });
+  assert.deepEqual(g, { inProgress: [{ id: 'd1', machine: null, phases: 3, state: entryOf(heldWorld(), 'd1') }], ready: [], waiting: [], stuck: [], archived: [] });
 });
 
 test('T-22 a change another roadmap lists whose action does not read stays outside the text board and in no JSON group (guard of the base, passes on it)', () => {
@@ -601,6 +634,77 @@ test('T-22 status prints the alpha change in its state\'s block naming alpha, an
   const b = board(t.main);
   assert.deepEqual(groupedIds(roadmapOf(b, 'default')), ['d1']);
   assert.deepEqual(groupedIds(roadmapOf(b, 'alpha')), ['a1']);
+});
+
+// ---------------------------------------------------------------- T-23 to T-26: the state entry on the in-progress rows (D-22)
+
+// Invariant: each in-progress row of this clone carries its change's state entry, the object the state command prints for it, built by the
+// one `stateEntryOf` from the action and the run facts the board already holds; a row with no readable action and a row open on another
+// machine carry `state: null`; every in-progress row has the keys id, machine, phases and state. Layer: change-loop.mjs#stateEntryOf, and
+// roadmap-loop.mjs#boardJsonOf (pure) and `status --board` through #main beside change-loop.mjs `state --change` (on `roundRepo`
+// repositories). Suite: roadmap-board.
+
+// A repository whose default roadmap lists ph (its requirements and decisions passed, three phases) and whose roadmap alpha lists a1 (its
+// folder only: the grill), each recorded in its own roadmap's run file (ph in flight, a1 holding a place), so the state command reads the
+// run the board reads.
+const stateRepo = () => {
+  const t = boardRepo('plain', { text: ROUND_ONE('[ ] ph'), named: { alpha: ROUND_ONE('[ ] a1') } });
+  const c0 = git(t.main, 'rev-parse', 'HEAD');
+  const head = (stage) => `<!-- devkit-stage ${stage} result=passed attempt=1 commit=${c0} -->\n`;
+  put(t.main, {
+    'openspec/changes/ph/.openspec.yaml': 'schema: devkit\n',
+    'openspec/changes/ph/requirements.md': `${head('requirements')}# requirements\n`,
+    'openspec/changes/ph/decisions.md': `${head('decisions')}# decisions\n`,
+    'openspec/changes/ph/tasks.md': '# Tasks\n\n## 1. One\n\n- [ ] 1.1 a\n\n## 2. Two\n\n- [ ] 2.1 b\n\n## 3. Three\n\n- [ ] 3.1 c\n',
+    'openspec/changes/a1/.openspec.yaml': 'schema: devkit\n',
+  });
+  commitAll(t.main, 'open ph and a1');
+  writeRunFile(t.main, 'default', 2, { inflight: { ph: { kind: 'agent', stage: 'proposal', at: AT } } });
+  writeRunFile(t.main, 'alpha', 1, { occupied: { a1: { at: AT } } });
+  return t;
+};
+
+for (const lang of ['en', 'pt-BR']) {
+  test(`T-23 (${lang}) each in-progress row of this clone carries the entry change-loop.mjs state --change prints for it`, () => {
+    const t = stateRepo();
+    const b = board(t.main, lang);
+    const rows = [...roadmapOf(b, 'default').groups.inProgress, ...roadmapOf(b, 'alpha').groups.inProgress];
+    assert.deepEqual(rows.map((r) => r.id), ['ph', 'a1']);
+    for (const row of rows) {
+      assert.ok(row.state !== null, `${row.id} carries an entry`);
+      assert.deepEqual(row.state, stateOfCmd(t.main, row.id, lang), row.id);
+    }
+  });
+}
+
+test('T-24 an in-progress row whose line has no readable action carries state null', () => {
+  const lines = ['[ ] q', '[ ] a'];
+  const f = facts({ lines, actions: { a: impl('a') }, inflight: { q: { kind: 'agent', stage: 'proposal' } } });
+  assert.equal(Object.hasOwn(f.actions, 'q'), false, 'q has no action');
+  assert.deepEqual(jsonOf(f, lines).groups.inProgress, [{ id: 'q', machine: null, phases: null, state: null }, { id: 'a', machine: null, phases: null, state: entryOf(f, 'a') }]);
+});
+
+test('T-25 an in-progress row open on another machine carries state null, even with an action of that id in the facts', () => {
+  const f = machinesWorld();
+  const g = jsonOf({ ...f, actions: { ...f.actions, bbb: agentAct('bbb') } }, MACHINE_LINES).groups;
+  assert.deepEqual(g.inProgress.filter((r) => r.machine !== null).map((r) => [r.id, r.state]), [['bbb', null], ['ccc', null]]);
+});
+
+test('T-26 stateEntryOf is the change id, changeState\'s fields, then the action\'s script, root, branch and stages (null when it lists none)', () => {
+  const act = impl('a', { detail: { phase: 2 } });
+  const runFacts = runFactsOf({}, 'a', { onRoadmap: true });
+  assert.deepEqual(CL.stateEntryOf(act, runFacts, { lang: 'pt-BR' }), { change: 'a', ...changeState(act, runFacts, { lang: 'pt-BR' }), script: 'devkit', root: '/w/a', branch: 'a', stages: STAGES });
+  assert.deepEqual(Object.keys(CL.stateEntryOf(act, runFacts, { lang: 'en' })), ['change', 'state', 'reason', 'stage', 'stageTitle', 'phase', 'stageIcon', 'stateIcon', 'title', 'script', 'root', 'branch', 'stages']);
+  assert.equal(CL.stateEntryOf(bareAgentAct('a'), runFacts, { lang: 'en' }).stages, null);
+});
+
+test('T-26 the state command\'s entry is stateEntryOf of the change\'s action and its run facts (stateEntries calls it)', () => {
+  const t = stateRepo();
+  for (const lang of ['en', 'pt-BR']) {
+    const action = CL.nextAction(t.main, 'ph', { env: cleanEnv, lang, gh: OFFLINE, stages: true });
+    const runFacts = runFactsOf(CL.readRun(RL.runFilePath(t.main, 'default')), 'ph', { onRoadmap: true });
+    assert.deepEqual(stateOfCmd(t.main, 'ph', lang), CL.stateEntryOf(action, runFacts, { lang }), lang);
+  }
 });
 
 // Invariant (AC-18): the text board survives a change it cannot read. A change a named roadmap lists that is open only in a worktree

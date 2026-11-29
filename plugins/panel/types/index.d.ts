@@ -186,8 +186,8 @@ export type PanelView = {
 
 // ---------------------------------------------------------------- the new pane (coordination-panels D-5)
 
-/** One line of a board's `groups.inProgress`: its id, the machine it is open on (`null` for this clone) and its phase count, if known. */
-export type PanelsInProgress = { id: string; machine: string | null; phases: number | null }
+/** One line of a board's `groups.inProgress`: its id, the machine it is open on (`null` for this clone), its phase count, if known, and its change's state entry (`null` on another machine or with no readable action, D-22). */
+export type PanelsInProgress = { id: string; machine: string | null; phases: number | null; state: PanelsState | null }
 /** One round of a roadmap (one `## ` heading): its label, its title, its archived lines and all its lines. */
 export type PanelsRound = { label: string; title: string; delivered: number; total: number }
 /** A roadmap's lines by group (D-2): in progress, ready, waiting for another change, stuck with a reason, and the archived ids, newest first. */

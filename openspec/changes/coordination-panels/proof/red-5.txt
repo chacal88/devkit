@@ -2472,3 +2472,87 @@ With the catch widened to every error:
     a1   not on the roadmap: 
 
   0 !== 3
+
+=== 5.7c red: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs (2026-11-29 17:07) ===
+# T-18b's new case on the tree before the change: one status --board asks GitHub for the archive listing three times
+# (unfinished's own archivedDates, the shared archivedDates and remoteClaims' own archivedOnDefault). The same run holds 5.7d's red, below.
+✖ T-18b with shared, status --board asks GitHub for the archive listing once, remoteClaims and the unfinished changes included (2086.15675ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  3 !== 1
+  
+
+=== 5.7d red: the same run ===
+# T-23 to T-26 and the changed T-1, T-12 (pure and through the command), T-13 (the phases case), T-22 and T-20: no in-progress row
+# carries `state` and change-loop.mjs exports no stateEntryOf. Every failing test of the run:
+✖ T-1 a line under way is in groups.inProgress with no machine, its phases and its state entry (2.819333ms)
+✖ T-12 a line open on another machine is in groups.inProgress with that machine and state null (pure) (0.259125ms)
+✖ T-12 plain: a line open only on another machine is in groups.inProgress with that machine and state null (1454.90375ms)
+✖ T-13 plain: an open change's phases are the phases of its tasks.md, its row carrying its state entry (3397.626708ms)
+✖ T-12 merged: a line open only on another machine is in groups.inProgress with that machine and state null (1585.192667ms)
+✖ T-13 merged: an open change's phases are the phases of its tasks.md, its row carrying its state entry (3506.159167ms)
+✖ T-18b with shared, status --board asks GitHub for the archive listing once, remoteClaims and the unfinished changes included (2086.15675ms)
+✖ T-20 the printed board has every key path the contract names (0.506166ms)
+✖ T-20 every key path of fixtures/board.ts is one boardJsonOf prints, with a type it prints there (0.695291ms)
+✖ T-20 every object of fixtures/board.ts has exactly the keys boardJsonOf prints at its path (0.517958ms)
+✖ T-22 this roadmap's JSON board holds no change another roadmap lists, and its own lines as before (guard of the branch, passes on it) (0.167041ms)
+✖ T-23 (en) each in-progress row of this clone carries the entry change-loop.mjs state --change prints for it (4905.813542ms)
+✖ T-23 (pt-BR) each in-progress row of this clone carries the entry change-loop.mjs state --change prints for it (4878.698709ms)
+✖ T-24 an in-progress row whose line has no readable action carries state null (0.335709ms)
+✖ T-25 an in-progress row open on another machine carries state null, even with an action of that id in the facts (0.173375ms)
+✖ T-26 stateEntryOf is the change id, changeState's fields, then the action's script, root, branch and stages (null when it lists none) (0.117875ms)
+✖ T-26 the state command's entry is stateEntryOf of the change's action and its run facts (stateEntries calls it) (3266.914833ms)
+✖ failing tests:
+✖ T-1 a line under way is in groups.inProgress with no machine, its phases and its state entry (2.819333ms)
+✖ T-23 (en) each in-progress row of this clone carries the entry change-loop.mjs state --change prints for it (4905.813542ms)
+  AssertionError [ERR_ASSERTION]: ph
+  + actual - expected
+  
+  + undefined
+  - {
+  -   branch: 'main',
+  -   change: 'ph',
+  -   phase: null,
+  -   reason: null,
+  -   root: '/private/var/tmp/devkit-suite/devkit-suite-bW83Kf/50/devkit-deliver-3qhEBy',
+  -   script: 'devkit',
+  -   stage: 'proposal',
+  -   stageIcon: '📝',
+✖ T-20 every key path of fixtures/board.ts is one boardJsonOf prints, with a type it prints there (0.695291ms)
+  AssertionError [ERR_ASSERTION]: .roadmaps[].groups.inProgress[].state is not printed
+✖ T-26 stateEntryOf is the change id, changeState's fields, then the action's script, root, branch and stages (null when it lists none) (0.117875ms)
+  TypeError [Error]: CL.stateEntryOf is not a function
+suite: 1 files, 76 tests, 59 pass, 17 fail, 67.3s, concurrency 10
+
+=== 5.7e red: plugin test plugins/panel (the bundled binary), on the code as 5.7d leaves it (no panel code changed) ===
+# The harness's board answer fills each in-progress row of this clone from w.state(id) (null when that answer fails), a row on
+# another machine with state null; the cases of D-15's table changed or retired; model.test.tsx's parser rule. Every failing test:
+(fail) parseBoard reads version 1: six roadmaps, default first, with their counts, places, rounds and groups [1.57ms]
+(fail) parseBoard reads a line on another machine with its machine, no phases and no state [0.21ms]
+(fail) parseBoard reads a row's state with the field mapping of parseState [0.19ms]
+(fail) parseBoard reads a row with state null as null [0.11ms]
+(fail) parseBoard reads a row with no state as null [0.11ms]
+(fail) parseBoard reads a row whose state is not an object as null: a string, a number, an array [0.13ms]
+(fail) AC-12 on open the pane reads the branch, then runs the board, whose in-progress row carries its state, online, in pt-BR by default, from the session root, and nothing else [38.95ms]
+(fail) AC-12 with the pack's language en every process the pane runs gets --lang en [34.64ms]
+(fail) D-4 no argv on any trigger is state without --change, and none is offline [72.82ms]
+(fail) D-4 a board read past its time limit keeps the earlier boards and the earlier states, the earlier board's entries, drawn under its line, and runs no state read [42.35ms]
+(fail) D-4 a failed state read keeps that change's last good state under a line naming it, and the other states stay [40.37ms]
+(fail) D-4 a state read past its time limit keeps that change's last good state under a line naming it and the 30 s limit [42.39ms]
+(fail) D-4 D-13 D-22 a board row with state null draws its line with no dots, no stage count and no who-acts text, and no error line [38.47ms]
+(fail) D-4 step 1 the session's change is read with the board, before the board lands, and once when it is also in progress [80.63ms]
+(fail) D-4 the session's change and the board share the cap of 4 processes at once: the board and feat, no read for the board's rows [77.74ms]
+(fail) D-11 #2 a session on a branch with no change folder: the roadmap line, and no state read for the branch [35.49ms]
+(fail) D-11 #2 a branch read that exits non-zero names no change, even when its stdout is a change folder's name [37.55ms]
+(fail) D-4 the session's change shown: its state read first, with the board, then flow-check in the root its state names and its tasks.md and proposal.md under it, none before the state lands [62.44ms]
+(fail) D-4 flow-check and proposal.md only for the change the change panel shows, not for the other changes in progress [31.96ms]
+(fail) D-4 D-5 a pressed change that differs is read while shown, the session's change's state and tasks.md beside it, and no longer after › Roadmap [85.49ms]
+(fail) D-4 D-13 D-22 a board row with state null draws its line with no dots, no stage count and no who-acts text, and no error line [38.47ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: []
+  Received: [
+    {
+ 397 pass
+ 20 fail
+Ran 417 tests across 4 files. [6.18s]

@@ -1,7 +1,7 @@
 // The pane through register.tsx and the mod harness (coordination-panels D-4 to D-7, D-11 to D-13, D-15). Suite: `plugin test
 // plugins/panel` under the desktop app's bundled binary. Invariants: the pane draws only in a devkit project and runs nothing
-// elsewhere; on open it reads the session's branch; it runs the session's change's state with the board, then one `state --change
-// <id>` per in-progress id of the boards on this clone (each once, at most 4 processes at once, none without a board), and the
+// elsewhere; on open it reads the session's branch; it runs the session's change's state with the board, whose in-progress rows carry
+// their own state entries (D-22: no `state --change` for a board id; at most 4 processes at once), and the
 // session's change's `tasks.md` under the root its state names, with the pack's language and nothing else of the old pane
 // (`conduct-check`, `deliver-check`, a tool, the prompt, the transcript); it reads on open, on Refresh, at a main-loop turn's end and
 // every 5 minutes, each only while open, one read at a time, and pauses 15 minutes after a rate-limit line; a read that fails or
@@ -79,6 +79,39 @@ const boardWith = (roadmaps: { name: string; inProgress?: { id: string; machine?
     invalid: [],
   })
 
+/** The entry a `state --change <id>` answer gives a board row (D-22): its `changes[0]` when it ran, is JSON of version 1 and names a change; else null. */
+const rowStateOf = (answer: Answer): unknown => {
+  if ('reject' in answer || answer.exitCode !== 0) return null
+  try {
+    const parsed: unknown = JSON.parse(answer.stdout)
+    if (typeof parsed !== 'object' || parsed === null) return null
+    const { version, changes } = parsed as { version?: unknown; changes?: unknown }
+    const first: unknown = Array.isArray(changes) ? changes[0] : undefined
+    return version === 1 && typeof first === 'object' && first !== null ? first : null
+  } catch {
+    return null
+  }
+}
+/**
+ * The board answer as the pane gets it (D-22): each in-progress row of this clone carries the entry `w.state(id)` gives at the run, a
+ * row on another machine `state: null`. An answer that did not run or is not a JSON board is given as it is.
+ */
+const filledBoard = (board: Answer, state: (id: string) => Answer): Answer => {
+  if ('reject' in board || board.exitCode !== 0) return board
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(board.stdout)
+  } catch {
+    return board
+  }
+  const roadmaps = typeof parsed === 'object' && parsed !== null ? (parsed as { roadmaps?: unknown }).roadmaps : undefined
+  if (!Array.isArray(roadmaps)) return board
+  for (const r of roadmaps as { groups?: { inProgress?: { id: string; machine: string | null; state?: unknown }[] } }[]) {
+    for (const row of r.groups?.inProgress ?? []) row.state = row.machine === null ? rowStateOf(state(row.id)) : null
+  }
+  return { ...board, stdout: JSON.stringify(parsed) }
+}
+
 type World = {
   files: Map<string, string>
   dirs: Set<string>
@@ -87,7 +120,7 @@ type World = {
   runs: { argv: readonly string[]; cwd?: string; env?: Record<string, string>; timeoutMs?: number }[]
   /** What the branch read (`git rev-parse --abbrev-ref HEAD`) answers. */
   branch: Answer
-  /** What the board answers, and what `state --change <id>` answers for each id. */
+  /** What the board answers (its in-progress rows filled from `state`, `filledBoard`), and what `state --change <id>` answers for each id. */
   board: Answer
   state: (id: string) => Answer
   /** What `flow-check.mjs <id> --json --lang <lang>` answers: by default the real capture of the run's language (fixtures/flow.ts). */
@@ -169,7 +202,7 @@ const world = (on: On, { devkit = true, scripts = true, schema = 'devkit-lite' }
       const script = String(e.argv[1] ?? '')
       const ran = (answer: Answer) => ('reject' in answer ? { deny: answer.reject } : { value: { ...answer, isStdoutTruncated: false, isStderrTruncated: false } })
       if (e.argv[0] === 'git') return ran(w.branch)
-      if (script.endsWith('/roadmap-loop.mjs')) return ran(w.board)
+      if (script.endsWith('/roadmap-loop.mjs')) return ran(filledBoard(w.board, w.state))
       const at = e.argv.indexOf('--change')
       if (script.endsWith('/change-loop.mjs') && at > 0) return ran(w.state(String(e.argv[at + 1])))
       // the stage results of the change the change panel shows, in the language the run asks for
@@ -355,7 +388,7 @@ test('D4 a devkit project with no scripts folder (no repository hooks, no instal
 
 // ---------------------------------------------------------------- what the pane runs (AC-12, D-4)
 
-test('AC-12 on open the pane reads the branch, then runs the board, then the state of its one in-progress change, online, in pt-BR by default, from the session root, and nothing else', async ($, on) => {
+test('AC-12 on open the pane reads the branch, then runs the board, whose in-progress row carries its state, online, in pt-BR by default, from the session root, and nothing else', async ($, on) => {
   const w = world(on)
   await start($)
   expect(w.registered).toEqual(['/devkit-panel', 'tool:status'])
@@ -363,7 +396,6 @@ test('AC-12 on open the pane reads the branch, then runs the board, then the sta
   expect(w.runs).toEqual([
     { argv: ['git', '-C', '/w', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd: '/w', env: { DEVKIT_HOST: 'app' }, timeoutMs: 10_000 },
     { argv: ['node', `${SCRIPTS}/roadmap-loop.mjs`, 'status', '--board', '--lang', 'pt-BR'], cwd: '/w', env: { DEVKIT_HOST: 'app' }, timeoutMs: READ_LIMIT_MS },
-    { argv: ['node', `${SCRIPTS}/change-loop.mjs`, 'state', '--change', 'coordination-panels', '--lang', 'pt-BR'], cwd: '/w', env: { DEVKIT_HOST: 'app' }, timeoutMs: STATE_LIMIT_MS },
   ])
 })
 
@@ -371,7 +403,7 @@ test('AC-12 with the pack\'s language en every process the pane runs gets --lang
   const w = world(on)
   await start($)
   await openPane($, w)
-  expect(nodeRuns(w).map(r => r.argv.slice(-2))).toEqual([['--lang', 'en'], ['--lang', 'en']])
+  expect(nodeRuns(w).map(r => r.argv.slice(-2))).toEqual([['--lang', 'en']])
 })
 
 test('AC-12 the roadmap panel alone runs no flow-check and reads no tasks.md or proposal.md', async ($, on) => {
@@ -384,53 +416,12 @@ test('AC-12 the roadmap panel alone runs no flow-check and reads no tasks.md or 
 
 // ---------------------------------------------------------------- the per-change state reads (AC-12, AC-13, D-4, task 1.6c)
 
-test('D-4 one state read per in-progress id of every board, in board order: a line on two boards once, none for a line on another machine, a ready or a stuck line', async ($, on) => {
-  const w = world(on)
-  w.board = ok(
-    boardWith([
-      { name: 'default', inProgress: [{ id: 'a' }, { id: 'b' }], ready: ['r'], stuck: ['k'] },
-      { name: 'named', inProgress: [{ id: 'a' }, { id: 's', machine: 'avell' }, { id: 'c' }] },
-    ]),
-  )
-  await start($)
-  await openPane($, w)
-  expect(stateIds(w)).toEqual(['a', 'b', 'c'])
-})
-
 test('D-4 a board with no in-progress line runs no state read', async ($, on) => {
   const w = world(on)
   w.board = ok(boardWith([{ name: 'default', ready: ['r'], stuck: ['k'] }]))
   await start($)
   await openPane($, w)
   expect(stateRuns(w)).toEqual([])
-})
-
-test('D-4 the state reads start only after the board lands', async ($, on) => {
-  const w = world(on)
-  const held = gate()
-  w.hold = argv => (String(argv[1]).endsWith('/roadmap-loop.mjs') ? held.promise : undefined)
-  await start($)
-  await openPane($, w)
-  expect(stateRuns(w)).toEqual([])
-  w.hold = undefined
-  held.release()
-  await settle(w)
-  expect(stateIds(w)).toEqual(['coordination-panels'])
-})
-
-test('D-4 never more than 4 processes at once: six in-progress ids start four, the rest as those answer', async ($, on) => {
-  const w = world(on)
-  w.board = ok(boardWith([{ name: 'default', inProgress: ['a', 'b', 'c', 'd', 'e', 'f'].map(id => ({ id })) }]))
-  const held = gate()
-  w.hold = argv => (String(argv[1]).endsWith('/change-loop.mjs') ? held.promise : undefined)
-  await start($)
-  await openPane($, w)
-  expect(stateIds(w)).toEqual(['a', 'b', 'c', 'd'])
-  held.release()
-  await settle(w)
-  expect(stateIds(w)).toEqual(['a', 'b', 'c', 'd', 'e', 'f'])
-  expect(w.maxActive).toBe(4)
-  expect((await statusLines($)).filter(l => l === '  implementation · Claude age')).toHaveLength(6)
 })
 
 /** A board read that gives no board answer runs no state read. */
@@ -449,6 +440,7 @@ test('D-4 no state read when the board answers its usage error', noStatesWhen({ 
 
 test('D-4 no argv on any trigger is state without --change, and none is offline', async ($, on) => {
   const w = world(on)
+  onFeat(w)
   w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 'b' }] }]))
   await start($)
   await openPane($, w)
@@ -460,7 +452,8 @@ test('D-4 no argv on any trigger is state without --change, and none is offline'
   await w.clock.advance(TICK_MS)
   await settle(w)
   await ui.unmount()
-  expect(stateRuns(w)).toHaveLength(8)
+  // the session's change once per trigger; the board's rows carry a's and b's states
+  expect(stateIds(w)).toEqual(['feat', 'feat', 'feat', 'feat'])
   expect(nodeRuns(w).filter(r => r.argv.includes('state') && !r.argv.includes('--change'))).toEqual([])
   expect(nodeRuns(w).filter(r => r.argv.includes('--offline'))).toEqual([])
 })
@@ -596,11 +589,13 @@ const pausedBy = (set: (w: World) => void): TestBody => async ($, on) => {
   await ui.unmount()
 }
 
-test('AC-13 a rate-limit line in a state read\'s stdout pauses the reads for 15 minutes', pausedBy(w => {
-  w.state = () => ({ exitCode: 3, stdout: '{"version":1,"error":"gh: API rate limit exceeded for user ID 1"}', stderr: '' })
+test('AC-13 a rate-limit line in the session\'s change\'s state read\'s stdout pauses the reads for 15 minutes', pausedBy(w => {
+  onFeat(w)
+  w.state = id => (id === 'feat' ? { exitCode: 3, stdout: '{"version":1,"error":"gh: API rate limit exceeded for user ID 1"}', stderr: '' } : ok(stateOf(id)))
 }))
-test('AC-13 a rate-limit line in a state read\'s error pauses the reads for 15 minutes', pausedBy(w => {
-  w.state = () => ({ reject: 'API rate limit exceeded' })
+test('AC-13 a rate-limit line in the session\'s change\'s state read\'s error pauses the reads for 15 minutes', pausedBy(w => {
+  onFeat(w)
+  w.state = id => (id === 'feat' ? { reject: 'API rate limit exceeded' } : ok(stateOf(id)))
 }))
 test('AC-13 a rate-limit line in a read\'s stderr pauses the reads for 15 minutes', pausedBy(w => {
   w.board = { exitCode: 1, stdout: '', stderr: 'GraphQL: rate limited\n' }
@@ -611,7 +606,7 @@ test('AC-13 a rate-limit line in a run\'s error pauses the reads for 15 minutes'
 
 // ---------------------------------------------------------------- a read that fails (D-4)
 
-test('D-4 a board read past its time limit keeps the earlier boards and the earlier states drawn under its line, and runs no state read', async ($, on) => {
+test('D-4 a board read past its time limit keeps the earlier boards and the earlier states, the earlier board\'s entries, drawn under its line, and runs no state read', async ($, on) => {
   const w = world(on)
   await start($)
   await openPane($, w)
@@ -619,42 +614,49 @@ test('D-4 a board read past its time limit keeps the earlier boards and the earl
   await turn($)
   await settle(w)
   expect(boardRuns(w)).toHaveLength(2)
-  expect(stateRuns(w)).toHaveLength(1)
+  expect(stateRuns(w)).toHaveLength(0)
   const lines = await statusLines($)
   expect(lines.slice(0, 2)).toEqual([TITLE, 'A leitura do roadmap passou do limite de 120 s'])
   expect(only(lines, COUNT_LINES)).toEqual(COUNT_LINES)
   expect(after(lines, '◐ coordination-panels · 1 de 2 etapas ›')).toBe('  implementation, fase 1 de 6 · Claude age')
 })
 
-/** Two in-progress lines read once, then `b`'s read answers `failure`: its line names `b`, `b` keeps its last good state, `a` is read again. */
+/**
+ * The session's change `feat` read once, then its read answers `failure` on the turn: the change panel draws a line naming `feat`, the
+ * band keeps feat's last good stage and who acts (D-11 #1), and the board's rows give the other states anew.
+ */
 const keptAfter = (failure: Answer, line: string): TestBody => async ($, on) => {
   const w = world(on)
-  w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 'b' }] }]))
+  onFeat(w)
   await start($)
   await openPane($, w)
-  expect(between(await statusLines($), 'Em andamento · 2', '')).toEqual(['◐ a · 1 de 2 etapas ›', '  implementation · Claude age', '  ✓●', '◐ b · 1 de 2 etapas ›', '  implementation · Claude age', '  ✓●'])
-  w.state = id => (id === 'b' ? failure : ok(stateOf(id, 'blocked')))
+  expect(await bandLines($)).toEqual(['◐ feat · implementation, fase 1 de 2 · 3 de 5 tarefas · Claude age Abrir painel'])
+  w.state = id => (id === 'feat' ? failure : ok(stateOf(id, 'blocked')))
   await turn($)
   await settle(w)
-  expect(stateIds(w)).toEqual(['a', 'b', 'a', 'b'])
-  expect(between(await statusLines($), 'Em andamento · 2', '')).toEqual(['◐ a · 1 de 2 etapas ›', '  implementation · você age', '  ✓●', line, '◐ b · 1 de 2 etapas ›', '  implementation · Claude age', '  ✓●'])
+  expect(stateIds(w)).toEqual(['feat', 'feat'])
+  const text = await statusLines($)
+  // the change panel draws the line and no stage rows (D-4 step 3); the last good state is the band's
+  expect(text).toContain(line)
+  expect(await bandLines($)).toEqual(['◐ feat · implementation · Claude age Abrir painel'])
+  expect(after(await statusLines($, 'roadmap'), '◐ coordination-panels · 1 de 2 etapas ›')).toBe('  implementation, fase 1 de 6 · você age')
 }
-test('D-4 a failed state read keeps that change\'s last good state under a line naming it, and the other states stay', keptAfter({ exitCode: 1, stdout: '', stderr: 'boom\n' }, 'Não foi possível ler o estado de b: boom'))
-test('D-4 a state read past its time limit keeps that change\'s last good state under a line naming it and the 30 s limit', keptAfter(timedOut(STATE_LIMIT_MS), 'A leitura do estado de b passou do limite de 30 s'))
+test('D-4 a failed state read keeps that change\'s last good state under a line naming it, and the other states stay', keptAfter({ exitCode: 1, stdout: '', stderr: 'boom\n' }, 'Não foi possível ler a change feat: boom'))
+test('D-4 a state read past its time limit keeps that change\'s last good state under a line naming it and the 30 s limit', keptAfter(timedOut(STATE_LIMIT_MS), 'A leitura do estado de feat passou do limite de 30 s'))
 
-test('D-4 D-13 with no earlier answer a failed state read draws its line above that change\'s line, which has no dots, no stage count and no who-acts text', async ($, on) => {
+test('D-4 D-13 D-22 a board row with state null draws its line with no dots, no stage count and no who-acts text, and no error line', async ($, on) => {
   const w = world(on)
   w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 'b' }] }]))
   w.state = id => (id === 'b' ? { reject: 'spawn node ENOENT' } : ok(stateOf(id)))
   await start($)
   await openPane($, w)
-  // the host names the noun of a rejected run before its message
-  const error = 'Não foi possível ler o estado de b: devkit-panel: $.process.run: spawn node ENOENT'
+  expect(stateRuns(w)).toEqual([])
   const text = await statusLines($)
-  expect(text.slice(text.indexOf(error), text.indexOf(error) + 3)).toEqual([error, '◐ b', ''])
+  expect(between(text, 'Em andamento · 2', '')).toEqual(['◐ a · 1 de 2 etapas ›', '  implementation · Claude age', '  ✓●', '◐ b'])
+  expect(text.filter(l => l.includes('Não foi possível') || l.includes('passou do limite'))).toEqual([])
   // in the pane a divider is spacing, so the next row is the next group's heading
   const pane = await paneLines($)
-  expect(pane.slice(pane.indexOf(error), pane.indexOf(error) + 3)).toEqual([error, '◐ b', 'Prontas para começar 0'])
+  expect(pane.slice(pane.indexOf('◐ b'), pane.indexOf('◐ b') + 2)).toEqual(['◐ b', 'Prontas para começar 0'])
 })
 
 test('D-4 with no earlier answer a timed-out board draws only its line: no board, no state read', async ($, on) => {
@@ -685,20 +687,22 @@ test('D-4 a board answer of version 2 is one line saying devkit-openspec is newe
   expect(await statusLines($)).toEqual(oneLine('O devkit-openspec é mais novo que este painel.'))
 })
 
-test('D-4 a state answer of version 2 is the same one line', async ($, on) => {
+test('D-4 a state answer of version 2 of the session\'s change is the same one line', async ($, on) => {
   const w = world(on)
-  w.state = () => ok(JSON.stringify({ version: 2, changes: [] }))
+  onFeat(w)
+  w.state = id => (id === 'feat' ? ok(JSON.stringify({ version: 2, changes: [] })) : ok(stateOf(id)))
   await start($)
   await openPane($, w)
   expect(await paneLines($)).toContain('O devkit-openspec é mais novo que este painel.')
 })
 
-test('D-4 a state answer that names no change is the failed line of that change', async ($, on) => {
+test('D-4 a state answer of the session\'s change that names no change is the failed line of that change', async ($, on) => {
   const w = world(on)
-  w.state = () => ok(JSON.stringify({ version: 1, changes: [] }))
+  onFeat(w)
+  w.state = id => (id === 'feat' ? ok(JSON.stringify({ version: 1, changes: [] })) : ok(stateOf(id)))
   await start($)
   await openPane($, w)
-  expect(await paneLines($)).toContain('Não foi possível ler o estado de coordination-panels: the answer names no change')
+  expect(await paneLines($)).toContain('Não foi possível ler a change feat: the answer names no change')
 })
 
 test('D-4 the board\'s usage error (an older devkit-openspec) is one line saying to update it', async ($, on) => {
@@ -709,13 +713,17 @@ test('D-4 the board\'s usage error (an older devkit-openspec) is one line saying
   expect(await statusLines($)).toEqual(oneLine('Este devkit-openspec não tem o quadro: atualize-o.'))
 })
 
-test('D-4 in English a failed and a timed-out state read each name their change', { options: { language: 'en' } }, async ($, on) => {
+test('D-4 in English a failed and a timed-out state read each name their change: the session\'s change and a pressed one', { options: { language: 'en' } }, async ($, on) => {
   const w = world(on)
-  w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 'b' }] }]))
-  w.state = id => (id === 'a' ? { exitCode: 1, stdout: '', stderr: 'boom\n' } : timedOut(STATE_LIMIT_MS))
+  onFeat(w)
+  w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'feat' }, { id: 'a' }] }]))
+  w.state = id => (id === 'feat' ? { exitCode: 1, stdout: '', stderr: 'boom\n' } : timedOut(STATE_LIMIT_MS))
   await start($)
   await openPane($, w)
-  expect(between(await statusLines($), 'In progress · 2', '')).toEqual(['Could not read the state of a: boom', '◐ a', 'The read of the state of b passed its 30 s limit', '◐ b'])
+  // the pane opens on feat's panel; a's line is pressed on the roadmap panel
+  await pressPane($, w, 'roadmap')
+  await pressPane($, w, 'change:a')
+  expect(between(await statusLines($, 'roadmap'), 'In progress · 2', '')).toEqual(['Could not read the state of feat: boom', '◐ feat', 'The read of the state of a passed its 30 s limit', '◐ a'])
 })
 
 test('D-4 a board answer that is not JSON is the error line of the run', async ($, on) => {
@@ -955,11 +963,11 @@ test('D-4 step 1 the session\'s change is read with the board, before the board 
   w.hold = undefined
   held.release()
   await settle(w)
-  expect(stateIds(w)).toEqual(['feat', 'a'])
+  expect(stateIds(w)).toEqual(['feat'])
   expect(after(await statusLines($, 'roadmap'), '◐ feat · 1 de 2 etapas ›')).toBe('  implementation · Claude age')
 })
 
-test('D-4 the session\'s change and the board share the cap of 4 processes at once', async ($, on) => {
+test('D-4 the session\'s change and the board share the cap of 4 processes at once: the board and feat, no read for the board\'s rows', async ($, on) => {
   const w = world(on)
   onFeat(w)
   w.board = ok(boardWith([{ name: 'default', inProgress: ['a', 'b', 'c', 'd', 'e'].map(id => ({ id })) }]))
@@ -967,11 +975,11 @@ test('D-4 the session\'s change and the board share the cap of 4 processes at on
   w.hold = argv => (String(argv[1]).endsWith('/change-loop.mjs') ? held.promise : undefined)
   await start($)
   await openPane($, w)
-  expect(w.maxActive).toBe(4)
+  expect(w.maxActive).toBe(2)
   held.release()
   await settle(w)
-  expect(stateIds(w)).toEqual(['feat', 'a', 'b', 'c', 'd', 'e'])
-  expect(w.maxActive).toBe(4)
+  expect(stateIds(w)).toEqual(['feat'])
+  expect(w.maxActive).toBe(2)
 })
 
 test('D-11 #1 a state answer with no root reads no tasks.md, and the change line leaves the phase and task part out', async ($, on) => {
@@ -1012,7 +1020,7 @@ test('D-11 #2 a session on a branch with no change folder: the roadmap line, and
   w.branch = ok('feat\n')
   await start($)
   await openPane($, w)
-  expect(stateIds(w)).toEqual(['coordination-panels'])
+  expect(stateIds(w)).toEqual([])
   expect(await bandLines($)).toEqual(['◐ roadmap · 1 em andamento · 2 esperam você · 69 de 86 arquivadas Abrir painel'])
   expect(await bandGlyphColor($)).toBe(MOCK.accent)
 })
@@ -1023,7 +1031,7 @@ test('D-11 #2 a branch read that exits non-zero names no change, even when its s
   w.branch = { exitCode: 128, stdout: 'feat\n', stderr: 'fatal: bad revision\n' }
   await start($)
   await openPane($, w)
-  expect(stateIds(w)).toEqual(['coordination-panels'])
+  expect(stateIds(w)).toEqual([])
   expect(await bandLines($)).toEqual(['◐ roadmap · 1 em andamento · 2 esperam você · 69 de 86 arquivadas Abrir painel'])
 })
 
@@ -1520,7 +1528,7 @@ test('D-4 the session\'s change shown: its state read first, with the board, the
   w.hold = argv => (String(argv[1]).endsWith('/change-loop.mjs') && argv.includes('feat') ? held.promise : undefined)
   await start($)
   await openPane($, w)
-  expect(stateIds(w)).toEqual(['feat', 'coordination-panels'])
+  expect(stateIds(w)).toEqual(['feat'])
   expect(flowRuns(w)).toEqual([])
   expect(w.reads.filter(p => p === FEAT_TASKS || p === FEAT_PROPOSAL)).toEqual([])
   w.hold = undefined
@@ -1590,7 +1598,7 @@ test('D-4 flow-check and proposal.md only for the change the change panel shows,
   w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 'b' }] }]))
   await start($)
   await openPane($, w)
-  expect(stateIds(w)).toEqual(['feat', 'a', 'b'])
+  expect(stateIds(w)).toEqual(['feat'])
   expect(flowRuns(w).map(idOf)).toEqual(['feat'])
   expect(w.reads.filter(p => p.endsWith('/proposal.md'))).toEqual([FEAT_PROPOSAL])
   expect(w.reads.filter(p => p.endsWith('/tasks.md'))).toEqual([FEAT_TASKS])
@@ -1617,8 +1625,8 @@ test('D-4 D-5 a pressed change that differs is read while shown, the session\'s 
   await pressPane($, w, 'refresh')
   const later = laterSince()
   const laterNodes = later.runs.filter(r => r.argv[0] === 'node')
-  // coordination-panels is in progress, so its line's state is read; nothing else of it
-  expect(laterNodes.filter(r => String(r.argv[1]).endsWith('/change-loop.mjs')).map(idOf).sort()).toEqual(['coordination-panels', 'feat'])
+  // coordination-panels is in progress, so its line's state comes from its board row; nothing of it is read
+  expect(laterNodes.filter(r => String(r.argv[1]).endsWith('/change-loop.mjs')).map(idOf)).toEqual(['feat'])
   expect(laterNodes.filter(r => String(r.argv[1]).endsWith('/flow-check.mjs'))).toEqual([])
   expect(later.reads.filter(p => p.endsWith('.md'))).toEqual([FEAT_TASKS])
 })

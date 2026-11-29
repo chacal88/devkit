@@ -41,3 +41,50 @@ Run at:   2026-11-29 10:05 (local), no suite running; load averages 2.56 3.77 4.
 Result:   exit 0, real 6.36 s, user 1.85 s, sys 1.49 s (first measurement: real 80.82 s, user 18.60 s)
 Output:   identical to fixtures/board.ts (every JSON path compared; no value moved)
 What is left: about 2.7 s of shared reads once, and the open lines' nextAction (coordination-panels about 5 s with GitHub's answers).
+
+---------------------------------------------------------------- third measurement, D-18's second step (task 5.7c), after the merge of e1a8a7b7
+
+Where:    this change's worktree, branch coordination-panels, HEAD f348e03f, working tree with tasks 5.7c to 5.7e under way (no suite running:
+          /var/tmp/devkit-suite/whole-suite.lock absent); 14 cores (sysctl -n hw.ncpu)
+Command:  node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang pt-BR
+Timer:    /usr/bin/time -p; the parts timed alone with each function imported from the hooks (read-only, the real gh)
+
+Before (2026-11-29 17:05, load averages 2.98 7.89 8.93 before, 2.75 7.68 8.85 after):
+  status --board                                             exit 0, real 10.90 s, user 2.70 s, sys 2.19 s
+  its parts (17:06, load 2.75 to 2.50):
+    unfinished (its own archivedDates included)              0.76 s
+    archivedDates (the shared read)                          0.51 s
+    git ls-remote --heads origin                             0.53 s
+    archivedOnDefault (remoteClaims' own repeated archive)   0.51 s
+    remoteClaims, all of it                                  2.02 s   GitHub calls: 1 archive listing, 2 for compozy-driver-gaps (its
+                                                                      tracking ref lags origin)
+    nextAction of each open line:
+      own-files-by-content (default)                         1.82 s
+      compozy-driver-gaps (compozy)                          0.65 s   (the failed locate: its worktree's branch is not its id)
+      helper-conductor (coordinator)                         0.65 s   (the same)
+      coordination-panels (panels)                           5.67 s   (its delivery reads GitHub)
+  The archive is read three times per board: unfinished's own archivedDates, the shared archivedDates and remoteClaims' own
+  archivedOnDefault (T-18b's new case counted 3 listings on the tree, proof/red-5.txt).
+
+What changed (change-loop.mjs and roadmap-loop.mjs; status, status --json, run, next and the locks unchanged):
+  - remoteClaims takes the archived ids through a new `archived` option, and unfinished the archive dates through a new `dates`
+    option; without them each reads the archive as before;
+  - sharedReads reads archivedDates once and hands it to both. Pinned by roadmap-board.test.mjs T-18b ("with shared, status --board asks
+    GitHub for the archive listing once, remoteClaims and the unfinished changes included").
+  No other repeated read is left in the board's shared part; the rest is each open line's nextAction, read once each.
+
+After (2026-11-29 17:09, load averages 1.79 4.78 7.34 before, 2.02 4.69 7.26 after the two runs):
+  status --board                                             exit 0, real 9.58 s, user 2.54 s, sys 1.98 s
+  again                                                      exit 0, real 9.39 s, user 2.49 s, sys 2.00 s
+  Output:  byte-identical to the run before the change (cmp, both runs)
+  What is left: about 2.3 s of shared reads once (unfinished, archivedDates, remoteClaims), and the open lines' nextAction (coordination-panels about 5.7 s with GitHub's answers).
+
+After 5.7d and 5.7e (the rows carry their state entries, D-22; 2026-11-29 17:16, no suite running, load averages 2.32 3.60 5.89 before,
+2.12 3.51 5.83 after):
+  status --board                                             exit 0, real 8.68 s, user 2.46 s, sys 1.94 s
+  Its one in-progress row of this clone (panels/coordination-panels, phases 6) carries an entry; against
+  `node plugins/openspec/hooks/change-loop.mjs state --change coordination-panels --lang pt-BR` (exit 0) every field is equal but
+  `reason`: the row null, the state command {"code":"ready","text":"pronta, esperando alguém continuar"}. The default roadmap's run file
+  (.git/devkit/roadmap-run.json, changeSessions true) records coordination-panels in `starting` and `announced: waits-turn`, while its
+  line is on `panels`, whose run file does not exist: the state command reads the run that records the change (runFileOfChange), the
+  board the roadmap's own run, the one case D-22 names where the two differ.

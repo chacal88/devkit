@@ -448,7 +448,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   caller (a guard of the code as 5.7 left it, so it passes on the tree and its name says so). No file is
   new, so `scripts/test-map.json` does not change. Done when
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs` passes with the case in it.
-- [ ] 5.7c The board's speed after the merge (D-18's second step). First time `status --board` and its
+- [x] 5.7c The board's speed after the merge (D-18's second step). First time `status --board` and its
   parts on a calm machine (`uptime`, `sysctl -n hw.ncpu`; `unfinished`, `archivedDates`, `remoteClaims` with
   its `ls-remote`, its repeated archive read and its GitHub reads, each open line's `nextAction`) and append
   them to `proof/board-timing.txt`. Then, test first in `roadmap-board.test.mjs` (T-18b's new case: with
@@ -456,7 +456,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   shared `archivedDates` (a new `archived` option; without it, as today) in `change-loop.mjs` and
   `roadmap-loop.mjs`; take back any other repeated read the timing shows only when the output stays
   identical. Done when T-9, T-18b, T-20 and the fixture comparison pass and the new numbers are appended.
-- [ ] 5.7d The state entry on the board's in-progress rows (D-22). Test first in `roadmap-board.test.mjs`
+- [x] 5.7d The state entry on the board's in-progress rows (D-22). Test first in `roadmap-board.test.mjs`
   (red run appended to `proof/red-5.txt`): T-23 to T-26 of D-15 (the test worlds' actions carry `script`,
   `root`, `branch` and `stages`, so the entry's types match the composed fixture's real one, and each change is
   recorded in its own roadmap's run file, T-23's precondition), and the changed T-1, T-12 (`:207-210` and
@@ -473,7 +473,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   proof. No file is new, so `scripts/test-map.json` does not change. Done when
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-state-stages.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs`
   passes.
-- [ ] 5.7e The pane reads the entries from the board (D-4 step 2, D-5, D-22). Tests first: the harness's
+- [x] 5.7e The pane reads the entries from the board (D-4 step 2, D-5, D-22). Tests first: the harness's
   board answer fills the `state` of each in-progress row whose `machine` is null from `w.state(id)` (null when
   that answer fails) and gives a row on another machine `state: null`; then the
   `panel.test.tsx` and `model.test.tsx` cases of D-15's table "The panel cases the entry changes", each changed

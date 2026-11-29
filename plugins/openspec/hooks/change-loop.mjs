@@ -2038,9 +2038,10 @@ export function createdAfter(root, id, archivedDay) {
 // then one on the change's own branch, then any other checkout. A change archived on the default branch is never
 // unfinished, whatever old checkout still holds its folder or its branch, unless that folder was created after the
 // archive (a new change that reuses the id). A slice of `/devkit project` is left out unless `slices` is true, and the checkout of
-// a delivery train (`train/<n>`) is never a change's place.
-export function unfinished(start, { env = process.env, gh, slices = false } = {}) {
-  const archived = archivedDates(start, { env, gh });
+// a delivery train (`train/<n>`) is never a change's place. `dates` is an `archivedDates` answer already read (the board's shared
+// reads, coordination-panels D-18); without it the archive is read here.
+export function unfinished(start, { env = process.env, gh, slices = false, dates } = {}) {
+  const archived = dates ?? archivedDates(start, { env, gh });
   const found = new Map();
   const note = (id, c, rank, reused = false) => { if ((!archived.has(id) || reused) && (!found.has(id) || found.get(id).rank < rank)) found.set(id, { id, root: c.root, branch: c.branch, rank }); };
   const delivery = readDevkitSettings(realpathSync(mainRoot(start))).delivery;
@@ -2117,6 +2118,13 @@ export function listingIds(start, runs, { env, gh } = {}) {
   return [...new Set([...unfinished(start, { env, gh }).map((u) => u.id), ...runs.flatMap((run) => [...namedByRun(run)])])].sort((a, b) => a.localeCompare(b));
 }
 
+// One change's entry of the state command (ADR 0017 decision 1, coordination-panels D-22): its id, `changeState`'s fields and the action's
+// script, root, branch and stages (null when the action lists none). The state command and the JSON board's in-progress rows both build
+// it here. Pure.
+export function stateEntryOf(action, facts, { lang } = {}) {
+  return { change: action.change, ...changeState(action, facts, { lang }), script: action.script, root: action.root, branch: action.branch, stages: action.stages ?? null };
+}
+
 // The state of each change in play (every unfinished change and every change the run file names, or just `id`), in id order.
 // Reads only; calls `nextAction` per change and never `updateRun`.
 export function stateEntries(cwd, { id = null, lang, env = process.env, openspec, gh } = {}) {
@@ -2148,7 +2156,7 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
     const line = changeSessions && roadmapIds.has(cid) ? listRoadmaps(mainRoot(start)).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items)).find((item) => item.id === cid) : null;
     const dependency = line && line.after.length > 0 && isPlanStage(start, cid, action) ? line.after.find((d) => !(archived ??= archivedOnDefault(start, { env, gh })).has(afterIdOf(d))) ?? null : null;
     const facts = runFactsOf(dependency ? { ...run, waitsFor: { [cid]: dependency } } : run, cid, { onRoadmap: roadmapIds.has(cid) });
-    return { change: cid, ...changeState(action, facts, { lang: l }), script: action.script, root: action.root, branch: action.branch, stages: action.stages ?? null };
+    return stateEntryOf(action, facts, { lang: l });
   });
 }
 
@@ -2334,8 +2342,9 @@ export function claimOfRef(main, ref, id) {
 
 // Which changes are open on `origin`, without writing anything: { readable, origin, claims: Map<id, claim> } (`origin` false: there is none to read). A branch whose
 // remote-tracking ref is current is read locally; at most CLAIM_GH_BRANCHES others go through `gh` (two calls each, each with
-// its own timeout, none after CLAIM_DEADLINE_MS); a branch not read, or whose `gh` call failed, reads with no machine.
-export function remoteClaims(start, { env = process.env, gh, ids } = {}) {
+// its own timeout, none after CLAIM_DEADLINE_MS); a branch not read, or whose `gh` call failed, reads with no machine. `archived` is the
+// set of archived ids already read (the board's shared reads, coordination-panels D-18); without it the archive is read here.
+export function remoteClaims(start, { env = process.env, gh, ids, archived: known } = {}) {
   const main = realpathSync(mainRoot(start));
   if (!gitPasses(main, ['remote', 'get-url', 'origin'])) return { readable: false, origin: false, claims: new Map() };
   const none = { readable: false, origin: true, claims: new Map() };
@@ -2348,7 +2357,7 @@ export function remoteClaims(start, { env = process.env, gh, ids } = {}) {
   const ghCall = (args) => run(args, { timeout: CLAIM_GH_TIMEOUT_MS });
   const wanted = ids === undefined ? null : new Set(ids);
   const defaultName = defaultBase(main);
-  const archived = archivedOnDefault(start, { env, gh: ghCall });
+  const archived = known ?? archivedOnDefault(start, { env, gh: ghCall });
   const claims = new Map();
   let read = 0;
   for (const line of listing.split('\n')) {
