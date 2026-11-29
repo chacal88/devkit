@@ -201,7 +201,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   `1ec70d1e` the proof is redone on the new base (`git diff 1ec70d1e..HEAD`), and again on the base
   of any later merge: after the merge of `f334fca0`, `git diff f334fca0..HEAD` (the production
   scripts of `e1a8a7b7` are those of `f334fca0`).
-- [ ] 4.6 Conductor: after the last merge of the base, the counts of D-12 on the base copy (`e1a8a7b7`, D-12) and on the
+- [x] 4.6 Conductor: after the last merge of the base, the counts of D-12 on the base copy (`e1a8a7b7`, D-12) and on the
   head with the switch unset, six parallel lists, never while another suite runs: append the per-file
   table of every suite file to `proof/classification.txt` (AC-1) and write `proof/fake-count.txt`
   (AC-3, AC-7): the head's real calls by test beside their D-7 rule. Check: `proof/fake-count.txt`
