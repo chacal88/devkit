@@ -600,7 +600,7 @@ numbers nothing for it. No new file names
   names the eight command lines as `plugins/panel/hooks/text.ts:290-305` and `:455-470` draw them, and the
   fixed Jira line of "This project" (`help-panel.ts:70`, `text.ts:319`, `:484`); no code changes. Done when
   `openspec validate coordination-panels --type change --strict` passes.
-- [ ] 7.3 Conductor: once 7.9 is green on the fixed head, `evidence.md` refreshed by the pr-verifier, and
+- [x] 7.3 Conductor: once 7.9 is green on the fixed head, `evidence.md` refreshed by the pr-verifier, and
   review round 2 with the three reviewers that rejected round 1 (adr-reviewer, spec-reviewer,
   test-coverage-reviewer). Done when the round's verdict files are written.
 - [x] 7.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
