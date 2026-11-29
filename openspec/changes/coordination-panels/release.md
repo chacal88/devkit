@@ -19,7 +19,8 @@ packs:
   sends a prompt, and no session is listed or opened. A press on a document's name opens its text in a second pane, read at that press only. The old pane's buttons, its conducted-change
   search and its child-session rows are gone. Record: `ADR [coordination-panels]`.
 - **devkit-openspec**: `roadmap-loop.mjs status --board` prints every roadmap's board as JSON
-  (`version` 1: counts, places, rounds and groups), placed by the same function as the text board of
+  (`version` 1: counts, places, rounds and groups, each in-progress row with its change's state entry, the
+  same object `change-loop.mjs state` prints), placed by the same function as the text board of
   `/devkit status`, whose output does not change. `/devkit status` no longer stops with a usage error when a change a named roadmap lists is open in a worktree whose branch is not its id: that change shows outside the roadmap. `flow-check.mjs --json` adds to each stage `titleText`
   and `reasonText` in the `--lang` language, and `reasonText` to `next`; `title` and `reason` stay English.
 - Repository: `docs/openspec-flow.md`, `README.md` and `docs/conventions.md` describe the new pane;

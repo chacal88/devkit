@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=19 commit=77404d2403024b92eded25f52c33ae4a0ff17250 -->
+<!-- devkit-stage tasks result=passed attempt=20 commit=468659f5ce68d5e972380c789949210c8ca1db1a -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -36,8 +36,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
 | AC-9 | 1.5, 1.6, 5.1, 5.2, 6.1 |
 | AC-10 | 1.6c, 2.2, 2.3, 3.1, 3.2 |
 | AC-11 | 5.1, 5.2 |
-| AC-12 | 1.5, 1.6, 1.6c, 4.1, 4.2, 4.3, 5.1, 5.2, 6.1 |
-| AC-13 | 1.5, 1.6, 1.6b, 1.6c, 1.6d, 1.7, 6.1, 6.2 (the 15 s bound of D-12) |
+| AC-12 | 1.5, 1.6, 1.6c, 4.1, 4.2, 4.3, 5.1, 5.2, 5.7d, 5.7e, 6.1 |
+| AC-13 | 1.5, 1.6, 1.6b, 1.6c, 1.6d, 1.7, 5.7c, 5.7d, 5.7e, 6.1, 6.2 (the 15 s bound of D-12) |
 | AC-14 | 5.1, 5.2, 6.1 |
 | AC-15 | 1.5, 1.6, 2.2, 3.1, 3.2 |
 | AC-16 | 2.2, 3.1, 4.1, 4.3, 5.1, 5.5, 6.2 |
@@ -448,8 +448,40 @@ record: `release.md` states the release and the delivery writes it at the merge.
   caller (a guard of the code as 5.7 left it, so it passes on the tree and its name says so). No file is
   new, so `scripts/test-map.json` does not change. Done when
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs` passes with the case in it.
-- [ ] 5.8 Gate again after the merge and 5.6, 5.7: the 5.9 command below, run on the merged head (the
-  evidence gate, since 5.6 and 5.7 came after 5.9's green run). Done when it exits 0; AC-4, AC-18.
+- [ ] 5.7c The board's speed after the merge (D-18's second step). First time `status --board` and its
+  parts on a calm machine (`uptime`, `sysctl -n hw.ncpu`; `unfinished`, `archivedDates`, `remoteClaims` with
+  its `ls-remote`, its repeated archive read and its GitHub reads, each open line's `nextAction`) and append
+  them to `proof/board-timing.txt`. Then, test first in `roadmap-board.test.mjs` (T-18b's new case: with
+  `shared`, the archive listing is asked once per board, `remoteClaims` included), give `remoteClaims` the
+  shared `archivedDates` (a new `archived` option; without it, as today) in `change-loop.mjs` and
+  `roadmap-loop.mjs`; take back any other repeated read the timing shows only when the output stays
+  identical. Done when T-9, T-18b, T-20 and the fixture comparison pass and the new numbers are appended.
+- [ ] 5.7d The state entry on the board's in-progress rows (D-22). Test first in `roadmap-board.test.mjs`
+  (red run appended to `proof/red-5.txt`): T-23 to T-26 of D-15, and the changed T-1, T-12 (`:207-210`,
+  `:308`), the phases case (`:323`), T-22 (`:573`) and T-20 (`:505`), each named in the commit message with its
+  invariant, layer and suite. Then add `stateEntryOf` to `change-loop.mjs` (with `stateEntries` calling it),
+  the `stages` option of `collectRoadmap` passed by `statusBoard`, and the `state` key in `boardJsonOf`. Then
+  insert the entry into `plugins/panel/hooks/fixtures/board.ts`'s one in-progress row (`coordination-panels`
+  on `panels`) from one real `change-loop.mjs state --change coordination-panels --lang pt-BR` run of today,
+  roots rewritten to `/w/<name>`, and say so in the fixture's comment. The capture stays the board of
+  2026-11-29 before the merge: its other values are unchanged, so no panel check of a board value moves,
+  T-20's contract checks the new paths both ways, and today's board is shown by phase 6's runs; a full
+  recapture (89 lines, other ready, stuck and wagon values) would move dozens of panel checks for no new
+  proof. No file is new, so `scripts/test-map.json` does not change. Done when
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-state-stages.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs`
+  passes.
+- [ ] 5.7e The pane reads the entries from the board (D-4 step 2, D-5, D-22). Tests first: the harness's
+  board answer fills each in-progress row's `state` from `w.state(id)` (null when that answer fails); then the
+  `panel.test.tsx` and `model.test.tsx` cases of D-15's table "The panel cases the entry changes", each changed
+  or retired as that table says and named in the commit message with its invariant, layer and suite, and
+  a case that a row with `state: null` draws without dots and with no error line. Then `model.ts#parseBoard`
+  reads `state`, `reads.ts` and `register.tsx` drop the `state --change` reads for board ids and take each
+  board id's entry from its row, and the reads of `docs/openspec-flow.md:412` and
+  `plugins/panel/README.md:30-36` say so. Done when the binary's `plugin test plugins/panel` passes and
+  `python3 scripts/check.py` passes.
+- [ ] 5.8 Gate again after the merge and 5.6, 5.7, 5.7b, 5.7c, 5.7d and 5.7e: the 5.9 command below, run on
+  the merged head (the evidence gate, since those tasks came after 5.9's green run). Done when it exits 0;
+  AC-4, AC-12, AC-13, AC-18.
 - [x] 5.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
   exits 0 (the evidence gate); AC-8, AC-9, AC-11, AC-14, AC-16 and every AC its earlier phases covered.
 
@@ -468,7 +500,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `sysctl -n hw.ncpu` at the start: the 1-minute load average below the core count), and, run right after
   the read in the same checkout, `roadmap-loop.mjs status --board`, `change-loop.mjs state --change <id>`
   for each in-progress id of that board and, for run A, `flow-check.mjs coordination-panels --json`, with
-  the same `--lang`, and `roadmap-loop.mjs status --lang <l>` (the text board, exit 0, AC-18). Run B's roadmap refresh is the bound's measurement; above 15 s it is run once more on
+  the same `--lang`, and `roadmap-loop.mjs status --lang <l>` (the text board, exit 0, AC-18). Both runs' first refresh is measured against the bound (run A's change panel, run B's roadmap panel); above 15 s it is run once more on
   a calmer machine, and a second miss stops the work and goes to the coordinator with the numbers. Done when the file holds every screen of both runs.
 - [ ] 6.2 Conductor: runs A and B again with `language` set to `en` through `--settings <file>` (the key
   task 1.7 found), recorded in `proof/live-run-en.md` as 6.1 records, the commands run with `--lang en`;

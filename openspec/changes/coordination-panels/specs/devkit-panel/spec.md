@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=19 commit=77404d2403024b92eded25f52c33ae4a0ff17250 -->
+<!-- devkit-stage specs result=passed attempt=20 commit=468659f5ce68d5e972380c789949210c8ca1db1a -->
 # Spec Delta
 
 ## Purpose
@@ -253,26 +253,26 @@ the pane.
 - **THEN** no prompt is filled or submitted, no tool of the app is called, no file is written, and no pane opens except on the press that asks for it
 
 ### Requirement: The pane reads the state, the board and the files of the shown and the session's change
-The pane SHALL read the boards and, once per id, `change-loop.mjs state --change <id>` of each change in
-progress on this clone, the shown change and the session's change; the shown change's `flow-check`,
+The pane SHALL read the boards, whose in-progress rows carry their changes' state entries, and, once
+per id, `change-loop.mjs state --change <id>` of the shown change and the session's change; the shown change's `flow-check`,
 `tasks.md`, proposal summary and, at a press, one document; the session's change's `tasks.md` on each
 refresh; every command with `--lang` set to the pack's language; never `conduct-check` or `deliver-check`.
 
 #### Scenario: The commands run
 - **WHEN** the pane reads in a session on the branch of `feat`, its change panel shown, with the pack's language `en`
-- **THEN** it runs `change-loop.mjs state --change feat --lang en` together with `roadmap-loop.mjs status --board --lang en`, then, once the board lands, `state --change <id> --lang en` for each other in-progress id of the boards, and `flow-check.mjs feat --json --lang en` once `feat`'s state answered, and no other checker and no `state` without `--change`
+- **THEN** it runs `change-loop.mjs state --change feat --lang en` together with `roadmap-loop.mjs status --board --lang en`, no `state` read for any other in-progress id of the boards (their rows carry their entries), and `flow-check.mjs feat --json --lang en` once `feat`'s state answered, and no other checker and no `state` without `--change`
 
-#### Scenario: Only the changes in progress are read
-- **WHEN** the boards list `a` in progress on two roadmaps, `s` in progress on the machine `avell`, and `r` ready
-- **THEN** `state --change a` runs once, and no state read runs for `s` or `r`
+#### Scenario: The board's rows carry the states
+- **WHEN** the boards list `a` in progress on two roadmaps, `s` in progress on the machine `avell`, and `r` ready, in a session on no change's branch
+- **THEN** no `state --change` runs; `a`'s line draws from its row's state entry, and `s` draws with no state
 
 #### Scenario: The shown change's files wait for its state
 - **WHEN** a change panel is shown for `feat`, whose worktree is not the session's
 - **THEN** `flow-check.mjs feat --json` runs, and `tasks.md` and `proposal.md` are read, only after `state --change feat` answered, in the worktree that answer names; when that read fails or names no worktree, none of them runs and the panel shows one line saying the change could not be read, with no stage rows
 
-#### Scenario: A failed state read
-- **WHEN** the state read of one in-progress change fails or passes its time limit
-- **THEN** its line keeps its last good state, or with none it shows no dots, no stage count and no who-acts text, under a line naming the change, and the other lines are drawn
+#### Scenario: A row with no state
+- **WHEN** an in-progress row of the board carries `state` null
+- **THEN** its line shows no dots, no stage count and no who-acts text, with no error line, and the other lines are drawn
 
 #### Scenario: The roadmap panel alone
 - **WHEN** a session on no change's branch, with the roadmap panel shown, reads

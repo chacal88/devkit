@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=19 commit=77404d2403024b92eded25f52c33ae4a0ff17250 -->
+<!-- devkit-stage proposal result=passed attempt=20 commit=468659f5ce68d5e972380c789949210c8ca1db1a -->
 # Proposal
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
@@ -21,14 +21,16 @@ roadmap run, the named roadmaps of ADR 0039 and the change state of ADR 0017 are
 
 - `plugins/openspec/hooks/roadmap-loop.mjs` gains `status --board`: the board of every roadmap as
   JSON (`version` 1), placed by the one function that also places the rows of the text board, so
-  `/devkit status` and the panels put every change in the same group. `status`, `status --json` (the
+  `/devkit status` and the panels put every change in the same group; each in-progress row carries its
+  change's state entry, built by the function the state command prints with (design.md D-22). `status`, `status --json` (the
   machine probe) and the text board's words do not change.
 - `plugins/panel/` draws the five approved screens, element by element (design.md, "The mock, element
   by element"): the roadmap coordinator's panel (one board per roadmap, with the count line, the train
   strip of rounds and the stage dots the coordinator's decision added), the change coordinator's panel,
   the stage detail, the help panel and the band above the prompt box, in pt-BR and en.
-- The pane reads the JSON board and `change-loop.mjs state --change <id>` for each change in progress on
-  this clone (not the whole listing, which reads every worktree of the clone); for the one change the
+- The pane reads the JSON board, whose in-progress rows carry each change's state entry (the same object
+  `change-loop.mjs state` prints, built by the same function, design.md D-22), and `change-loop.mjs state
+  --change <id>` only for the session's change and the change shown (never the whole listing); for the one change the
   change panel shows, `flow-check.mjs <id> --json`, its `tasks.md` and its proposal's summary line; on
   every refresh, the state and `tasks.md` of the session's own change, for the band's phase and task
   counts; and the project's `openspec/config.yaml` (ADR [coordination-panels], decision 3).
@@ -70,7 +72,7 @@ Copied from [requirements.md](requirements.md), with their ids.
 - AC-9 `read-only`: no press on any panel submits a prompt, fills the prompt box, starts a session or writes a file; a refresh, a timer tick or a render opens nothing; the old pane's buttons are not drawn.
 - AC-10 `who-acts`: a change in state `waiting-for-owner` or `blocked` reads "you act" and the "Now" box of the roadmap panel counts it; a change in any other state reads "Claude acts".
 - AC-11 `no-invented-time`: no panel shows a time of day or a duration other than the footer's "updated ... ago, next in ...".
-- AC-12 `sources`: the pane runs `change-loop.mjs state`, the JSON board of `roadmap-loop.mjs` and, for the one change the change panel shows, `flow-check.mjs <id> --json`, each with `--lang` set to the pack's `language` option; it reads `tasks.md` for the change shown and, on every refresh, the state and `tasks.md` of the session's own change, for the band; it runs neither `conduct-check` nor `deliver-check`.
+- AC-12 `sources`: the pane runs the JSON board of `roadmap-loop.mjs`, whose in-progress rows carry each change's state entry (the roadmap panel's one read), `change-loop.mjs state --change <id>` for the session's change and the change shown, and, for the one change the change panel shows, `flow-check.mjs <id> --json`, each with `--lang` set to the pack's `language` option; it reads `tasks.md` for the change shown and, on every refresh, the state and `tasks.md` of the session's own change, for the band; it runs neither `conduct-check` nor `deliver-check`.
 - AC-13 `refresh-rule`: the pane reads on open, on Refresh, at a turn's end and every 5 minutes while open, never two reads at once and never while closed; after a `gh` rate-limit line it pauses 15 minutes and says so.
 - AC-14 `switch-inside-the-pane`: a press on a change's line of the roadmap panel shows that change's panel in the pane, and "› Roadmap" shows the roadmap panel again; neither opens a session.
 - AC-15 `edges`: outside a devkit project the pane shows one line and runs no command; with no roadmap file the roadmap panel reads "This project has no roadmap"; a change open only on another machine reads "open on <machine>" with no dots; "› Archived N" unfolds into at most 20 ids and "… and N more".
@@ -150,8 +152,9 @@ and parity tests of `plugins/openspec/hooks/roadmap-board.test.mjs` on the merge
 `node scripts/test-suite.mjs --own-files`; `python3 scripts/check.py`, `python3 scripts/gen-catalog.py --check`,
 `claude plugin validate .` and `openspec validate coordination-panels --type change --strict` pass;
 the desktop app's `plugin test plugins/panel` passes; the headless real run of AC-17 is in `evidence.md`
-before the first review round; and the refresh bound under AC-13 (design.md D-12): a refresh of the
-roadmap panel on this repository's six roadmaps, measured in the headless run of tasks 1.7 and 6.1 from
+before the first review round; and the refresh bound under AC-13 (design.md D-12): a refresh on this
+repository's six roadmaps, the roadmap panel's (one read, run B) and the change panel's (run A), measured in
+the headless runs of tasks 1.7, 6.1 and 6.2 from
 the `/devkit-panel` message to the landed read by the stream's timestamps, takes at most 15 s with the
 1-minute load average below the core count at the start of the run (recorded in `proof/live-skeleton.md`
 and `proof/live-run.md`); a miss is run once more on a calmer machine, and a second miss stops the work

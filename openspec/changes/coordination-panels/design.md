@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=19 commit=77404d2403024b92eded25f52c33ae4a0ff17250 -->
+<!-- devkit-stage design result=passed attempt=20 commit=468659f5ce68d5e972380c789949210c8ca1db1a -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -105,7 +105,14 @@ facts' `lines` carry only each line's round title, so a heading with no line exi
       "rounds": [{ "label": "29", "title": "Round 29: ...", "delivered": 2, "total": 11 },
                  { "label": "Notes", "title": "Notes", "delivered": 0, "total": 0 }],
       "groups": {
-        "inProgress": [{ "id": "a", "machine": null, "phases": 5 }, { "id": "s", "machine": "avell", "phases": null }],
+        "inProgress": [
+          { "id": "a", "machine": null, "phases": 5,
+            "state": { "change": "a", "state": "running", "reason": null, "stage": "implementation",
+                       "stageTitle": "Implementação", "phase": 2, "stageIcon": "🛠", "stateIcon": null,
+                       "title": "🛠 a", "script": "devkit", "root": "/w/.claude/worktrees/a", "branch": "a",
+                       "stages": ["open", "requirements", "implementation"] } },
+          { "id": "u", "machine": null, "phases": null, "state": null },
+          { "id": "s", "machine": "avell", "phases": null } ],
         "ready": [{ "id": "r" }],
         "waiting": [{ "id": "w", "waitsFor": "a" }],
         "stuck": [{ "id": "b", "reason": "a step of the archive failed" }],
@@ -113,6 +120,13 @@ facts' `lines` carry only each line's round title, so a heading with no line exi
   "invalid": ["openspec/roadmaps/Beta.md"] }
 ```
 
+- `state` on a `groups.inProgress` row of this clone (D-22): the change's state entry, the object
+  `change-loop.mjs state` prints for it, built by the same `stateEntryOf`, its texts in the board's `--lang`;
+  `null` when the board holds no readable action for that change (the row keeps its place, and the pane
+  draws it without dots, no count and no who-acts text, the never-read rule of D-13); absent on a row open
+  on another machine (no state on this clone). A row's keys are `id`, `machine`, `phases` and, on this
+  clone, `state`. `version` stays 1: the board has not shipped in a release, so a field added before the
+  first release keeps it.
 - Keys: a roadmap object holds `name`, `file`, `archived`, `total`, `places`, `rounds` and `groups`, each
   once; `groups` holds the five groups and nothing else. `archived` is always the count and
   `groups.archived` always the id list.
@@ -223,8 +237,8 @@ run is `$.process.run(argv, { cwd: root, env: { DEVKIT_HOST: 'app' }, timeoutMs 
 
 | Read | argv after `node <dir>/` | When | Time limit | Measured |
 |---|---|---|---|---|
-| board | `roadmap-loop.mjs status --board --lang <l>` | every read | 120 s | 6.36 s (D-18) |
-| states | `change-loop.mjs state --change <id> --lang <l>`, once per id | every read: first, started with the board (step 1 below), the session's own change and the change the change panel shows when it differs; after the board lands (step 2), each id of every board's `groups.inProgress` whose `machine` is null, each id once across boards and none already read in step 1; at most 4 at a time | 30 s each | 3.2 s each |
+| board | `roadmap-loop.mjs status --board --lang <l>` | every read | 120 s | 6.36 s after D-18; 9.9 to 10.5 s at load about 2 after the merge of `e1a8a7b7` (D-18's second step) |
+| states | `change-loop.mjs state --change <id> --lang <l>`, once per id | every read, started with the board (step 1 below): the session's own change and the change the change panel shows when it differs, and no other id (the boards' in-progress rows carry their own state entries, D-22) | 30 s each | 6.0 to 6.2 s each at load about 2 |
 | stage results | `flow-check.mjs <id> --json --lang <l>`, cwd the state's `root` of `<id>` | step 3 below, for the change the change panel shows only (the session's or a pressed one); never for the session's change while it is not shown, and never with the roadmap panel shown | 30 s | 1.5 s |
 | the session's `tasks.md` | read under `<root>/openspec/changes/<id>/` of the session's state answer | step 3 below, on every read whatever panel is shown, for the band's counts | n/a | n/a |
 | the session's branch | `git -C <root> rev-parse --abbrev-ref HEAD` | when the pane opens | 10 s | n/a |
@@ -236,8 +250,9 @@ change and the session's change. The order of one refresh, every process under o
 1. The session's own change (when the session is on a change's branch, D-6) and the change the change
    panel shows (when it differs) get their own `state --change <id>` first, started with the board and
    needing nothing from it: the session's change is known from its branch, the pressed one from its line.
-2. The board. When it lands, `state --change <id>` for each id of the boards' `groups.inProgress` whose
-   `machine` is null, the ids of step 1 left out when they are among them (each is read once).
+2. The board, with each in-progress row's state entry inside it (D-22). No `state --change` runs for a
+   board id; a row on another machine carries no entry, as it has no state here. The roadmap panel's
+   refresh is this one read.
 3. When a state read of step 1 lands, the reads that need its `root` start (ADR [coordination-panels]
    decision 3, AC-12):
    - for **the change the change panel shows** (the session's or a pressed one): `flow-check.mjs <id>
@@ -292,8 +307,9 @@ the change panel shows (D-4 step 3, first bullet) and `own` the session's change
 phases when that change is not the one shown (step 3, second bullet; `errors.own` its failed-read line);
 when the session's change is shown, `own` is absent and `change.isSession` is true. With a pressed change
 shown in a session on a change's branch, both are held at once. The band's change line (D-11 #1) reads
-`change` when `change.isSession`, else `own`. `states` is `{ <id>: entry }`, one entry per id read (the `changes[0]` of its
-`state --change` answer), each kept from its last good read; `shown` (`{ kind: 'roadmap' } | { kind: 'change', id }`); `sessionChange` (the id of D-6, or
+`change` when `change.isSession`, else `own`. `states` is `{ <id>: entry }`: for a board id the `state` of its in-progress row in the last good board
+(null kept as no entry), for the session's change and the change shown the `changes[0]` of their own
+`state --change` answer, each kept from its last good read; `shown` (`{ kind: 'roadmap' } | { kind: 'change', id }`); `sessionChange` (the id of D-6, or
 `null`); `unfolded` (`{ 'archived:<roadmap>': true, agents: true }`); `detail` (`{ kind: 'stage' } | {
 kind: 'help' } | { kind: 'document', file, path, from: 'change' | 'stage', text?, isCut?, error? } | null`, the document's
 text read at its press and held only while the second pane shows it, D-20); `isReading`. Each screen's builder returns `Row[]`, one model drawn twice:
@@ -479,14 +495,18 @@ reached where no pane is drawn, as in the headless run of D-17. The command's `a
 `/devkit-panel` alone toggles the pane.
 
 **The refresh bound (pass or fail, AC-13).** A refresh of the roadmap panel on this repository's six
-roadmaps (the board, then the per-change state reads of D-4) takes **at most 15 s**, measured in the
+roadmaps (the board alone, its rows carrying their state entries, D-22) takes **at most 15 s**, measured in the
 headless run of D-17 from the stream event that carries the `/devkit-panel` message to the first event
 whose text form reads that the read landed, by the events' own timestamps, with the 1-minute load average
 below the machine's core count at the start of the run (`uptime` and `sysctl -n hw.ncpu`, recorded). It
 passes at 15.0 s or less. Above it, the run is repeated once on a calmer machine (no suite running, a lower
 load average, both recorded); a second miss stops the work and goes to the coordinator with the numbers.
 The 120 s and 30 s limits of D-4 only cut a read that hangs. The board's part was cut from 80.82 s to
-6.36 s by D-18; the listing it replaced took 15.8 s at load 9 on its own, so it is not read (D-4). No other time is drawn (AC-11): the state and flow-check carry
+6.36 s by D-18; the listing it replaced took 15.8 s at load 9 on its own, so it is not read (D-4). After the
+merge of `e1a8a7b7` run B measured 18.1 s and 17.2 s and run A 11.1 s and 10.1 s on a calm machine: the board
+(9.9 to 10.5 s) and then each in-progress change's `state --change` (6.0 to 6.2 s) ran in series and derived
+the same thing twice, so the board now carries the entries (D-22) and D-18's second step takes back its own
+growth; runs A and B are measured again (tasks 6.1, 6.2). No other time is drawn (AC-11): the state and flow-check carry
 none, and no label holds one.
 
 ### D-13 Who acts, counts and both languages
@@ -495,8 +515,9 @@ none, and no label holds one.
 no state entry: no who-acts text) Claude's. `stageCount(stages, stage)` is the index of `stage` in
 `stages` (the stages done before it); the roadmap line, the change panel heading, the stage detail's
 place and the band all call it. `stageMarks` gives `done` before, `now` at, `todo` after.
-**The waiting-for-owner count and its first change.** `actingCount` is the in-progress ids whose state read
-says `waiting-for-owner` or `blocked`, plus every stuck line, each id once; an in-progress line whose state
+**The waiting-for-owner count and its first change.** `actingCount` is the in-progress ids whose state
+entry (the board row's `state`, D-22, or the session's or shown change's own read) says `waiting-for-owner`
+or `blocked`, plus every stuck line, each id once; an in-progress line whose state
 was never read counts for nobody (neither the owner nor Claude). The Now box names the first waiting change
 in this order: the boards in drawn order (`default`, then by name), inside a board its in-progress lines
 before its stuck lines, each in the board's own order; its reason is the state's `reason.text` for an
@@ -549,6 +570,39 @@ makes the same calls as a one-roadmap board, and three roadmaps ask for the arch
 one; its third case (task 1.6d) pins the guard on the new options: with neither `shared` nor `phases`,
 `collectRoadmap` makes the calls and returns the facts it did before them; no file moves, so `scripts/test-map.json` is unchanged by it. Measured after it: 6.36 s at load 2.6
 and 6.6 s at load 9, output identical to the fixture.
+
+**D-18's second step: the board after the merge of `e1a8a7b7`** (task 5.7c). Measured on 2026-11-29
+(read-only, this worktree): `status --board` 9.9 to 10.5 s at load about 2 (the coordinator's runs), 12.05 s
+and 14.45 s at load 6.8 to 7.5. Its parts timed alone at load 6 to 7: `unfinished` 1.56 s (0.96 s at 1.4's
+second measurement; two more worktrees), `archivedDates` 0.60 s, `remoteClaims` 2.27 to 3.47 s (1.25 s
+before; of it `git ls-remote --heads origin` 0.50 s, its own repeated `archivedOnDefault` 0.54 s, and one
+branch whose tracking ref lags `origin`, `compozy-driver-gaps`, read through GitHub), `nextAction` of
+`coordination-panels` 5.57 to 14.03 s with the load (its delivery reads GitHub), and the two lines open in a
+worktree whose branch is not their id (`compozy-driver-gaps`, `helper-conductor`) about 1.0 to 1.1 s each for
+the failed locate. The base's new reads (`heldBy`, round-29 D-5) and the `FlowUsageError` catch run only
+with `wheres === 'board'`, and `status --board` passes `wheres: 'none'`, so none of them leaks into it. The
+step is the repository's (more worktrees and lines, a lagging branch on `origin`, one change's GitHub
+reads), not a new path of the board's code. Cheap to take back with no output change: `remoteClaims` takes
+the shared `archivedDates` (a new `archived` option) instead of reading the archive again (about 0.5 s);
+the task times the parts again on a calm machine, takes back any other repeated read it finds only when the
+output stays identical (the fixture comparison of 1.4 and T-9), and appends the numbers to
+`proof/board-timing.txt`. T-18b gains a case: with `shared`, the archive listing is asked once per board,
+`remoteClaims` included.
+
+### D-22 The state entry on the board's in-progress rows (tasks 5.7d, 5.7e)
+
+Coordinator decision, 2026-11-29 (ADR 0017 decision 1: one derivation). `change-loop.mjs` gains
+`stateEntryOf(action, facts, { lang })`, returning `{ change, ...changeState(action, facts, { lang }),
+script, root, branch, stages }`, the object `stateEntries` (`:2122`) builds today at `:2151`; `stateEntries`
+calls it, so the state command's output does not change. `roadmap-loop.mjs` reaches it from what
+`collectRoadmap` already holds: each open line's action (`f.actions[id]`, from the `nextAction` call it
+already makes, now with `stages: true` when `statusBoard` passes a new `stages` option, as `stateEntries`
+passes it) and the facts `stateRow` already uses (`runFactsOf(f, id, { onRoadmap: true })`), so no read is
+added. `boardJsonOf` puts the entry on each `groups.inProgress` row of this clone as `state` (D-1);
+`null` when the line has no action in `f.actions`; no key on a row open on another machine. The entry's
+texts follow the board's `--lang`. The pane's roadmap refresh is then the board alone (D-4 step 2), and the
+view's `states` takes each board id's entry from its row (D-5). A row with `state: null` draws as a line
+never read (no dots, no count, no who-acts text) with no error line: the board read itself succeeded.
 
 ### D-19 Stage titles and reasons in the panel's language (task 4.3)
 
@@ -887,6 +941,58 @@ command, gets its own case under the one-test-per-guard rule, task 5.7b: an inje
 a `TypeError` on a repository where the `heldBy` loop is the only caller of `nextAction`, so the case proves
 the loop rethrows (a guard of the tree, passing on it). No file is new, so `scripts/test-map.json` does not
 change.
+
+**The state entry on the board's rows** (tasks 5.7d, 5.7e; D-22). New in `roadmap-board.test.mjs`
+(layer `boardJsonOf` and `status --board` through `RL.main`; suite `roadmap-board`): T-23 each in-progress
+row of this clone carries `state`, equal (deep) to the `changes[0]` of `change-loop.mjs state --change <id>`
+on the same `roundRepo` repository, run file and `--lang`, in both languages; T-24 a row whose line has no
+readable action carries `state: null`; T-25 a row open on another machine has no `state` key; T-26
+`stateEntries` calls `stateEntryOf`, the state command's output unchanged (its existing tests in
+`change-loop-remote-state.test.mjs` and `change-state-stages.test.mjs` pass unchanged). Changed, each with its
+invariant (an in-progress row's keys), layer and suite: T-1 (`:89`), T-12 (`:207-210`, `:308`), the phases
+case (`:323`) and T-22 (`:573`) gain `state` on rows of this clone; T-20's key paths (`:505`) gain
+`.roadmaps[].groups.inProgress[].state` and the entry's keys. Unchanged: T-7's key lists (`:137`, the
+roadmap object and `groups`), `:377` (no in-progress row). Other readers of the rows: `model.ts#parseBoard`
+(task 5.7e), `docs/openspec-flow.md:412` and `plugins/panel/README.md:30-36` (the reads, task 5.7e), the
+`status --board` sentence of `docs/openspec-flow.md` (pinned at its start only by T-21, `:681`, unchanged).
+
+**The panel cases the entry changes** (task 5.7e; all 113 `test(` of `panel.test.tsx` read for `w.state`,
+`stateIds`, `stateRuns`, `STATE_LIMIT_MS`, `onFeat` and `w.branch`: 54 touch them; `model.test.tsx` and
+`screens.test.tsx` searched for `parseBoard` and `inProgress`). The harness's board answer fills each
+in-progress row's `state` from `w.state(id)` at the run (null when that answer fails or is no version-1
+state), so a case that set `w.state` for a board id keeps its drawing. Layer `register.tsx` through the mod
+harness, or `model.ts`; suite `plugin test plugins/panel`.
+
+| Case | Fate |
+|---|---|
+| `:358` "AC-12 on open the pane reads the branch, then runs the board, then the state of its one in-progress change…" | changed: the argv list is the branch read and the board, no `state --change` |
+| `:387` "D-4 one state read per in-progress id of every board…" | retired: no board id is read; T-23 to T-25 pin the rows |
+| `:400` "D-4 a board with no in-progress line runs no state read" | unchanged |
+| `:408` "D-4 the state reads start only after the board lands" | retired: no state read follows the board |
+| `:421` "D-4 never more than 4 processes at once: six in-progress ids…" | retired: a refresh runs at most the board, two state reads and one flow-check |
+| `:450` "D-4 no argv on any trigger is state without --change…" | unchanged |
+| `:599`, `:602` "AC-13 a rate-limit line in a state read's stdout / error…" | changed: the state read is the session's change's (`onFeat`); the pause unchanged |
+| `:614` "D-4 a board read past its time limit keeps the earlier boards and the earlier states…" | unchanged: the earlier states are the earlier board's entries |
+| `:643` "D-4 a state read past its time limit keeps that change's last good state…" | changed: on the session's change (`onFeat`) |
+| `:645` "D-4 D-13 with no earlier answer a failed state read draws its line above that change's line…" | changed: a board row with `state: null` draws without dots, count or who-acts text and with no error line |
+| `:660` "D-4 with no earlier answer a timed-out board draws only its line…" | unchanged |
+| `:688`, `:696` "D-4 a state answer of version 2 / that names no change…" | changed: on the session's change |
+| `:712` "D-4 in English a failed and a timed-out state read each name their change" | changed: on the session's change and a pressed change |
+| `:800`, `:815` "D-13 a stuck line and a line never read…", "…an in-progress line waiting for you comes before a stuck line" | unchanged through the harness's fill (the never-read line is a `state: null` row) |
+| `:921`, `:977`, `:987`, `:1001` (the session's change) | unchanged |
+| `:946` "D-4 step 1 the session's change is read with the board…" | changed: after the board lands `stateIds` stays `['feat']` |
+| `:962` "D-4 the session's change and the board share the cap of 4…" | changed: with a five-line board only `feat` is read, and at most 4 processes run at once (board, `feat`, a pressed change, a flow-check) |
+| `:1010`, `:1020` "D-11 #2 …no state read for the branch", "…exits non-zero…" | changed: `stateIds` is `[]` (the board's row carries `coordination-panels`'s entry) |
+| `:1516` "D-4 the session's change shown: its state read first…" | changed: `stateIds` is `['feat']` |
+| `:1587` "D-4 flow-check and proposal.md only for the change the change panel shows…" | changed: `stateIds` is `['feat']` |
+| the other 37 of the 54, and the 59 that touch no state read | unchanged |
+| `model.test.tsx:62` "parseBoard reads version 1…" | changed: the `panels` row includes the fixture's `state` entry |
+| `model.test.tsx:69-71` (a row on another machine) | unchanged: no `state` key parsed |
+| `screens.test.tsx` (views built with `states` given) | unchanged |
+
+A case the lists missed: a case that counts or stubs `state --change` for a board id reads the row's `state`
+from the board instead (through the harness's fill), and one that checks a per-id error line for a board
+id checks a row drawn without dots and no error line.
 
 **Map edits** (`scripts/test-map.json`, same commit as the test, task 1.2): `roadmap-board.test.mjs`
 added to `files["plugins/openspec/hooks/roadmap-loop.mjs"]`, `direct["plugins/openspec/hooks/roadmap-loop.mjs"]`

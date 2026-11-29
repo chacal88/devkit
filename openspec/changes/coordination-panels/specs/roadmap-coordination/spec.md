@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=19 commit=77404d2403024b92eded25f52c33ae4a0ff17250 -->
+<!-- devkit-stage specs result=passed attempt=20 commit=468659f5ce68d5e972380c789949210c8ca1db1a -->
 # Spec Delta
 
 ## ADDED Requirements
@@ -7,8 +7,8 @@
 `roadmap-loop.mjs status --board --lang <l>` SHALL print one JSON object with `version` 1 and, per valid
 roadmap, `default` first then by name: its name, archived and total line counts, the run's places or
 null when it has no run file, its rounds with their delivered and total counts, and the groups in
-progress, ready, waiting (with the id waited for), stuck (with the reason) and archived. It SHALL write
-nothing.
+progress (each row of this clone with its state entry), ready, waiting (with the id waited for), stuck
+(with the reason) and archived. It SHALL write nothing.
 
 #### Scenario: Two roadmaps
 - **WHEN** the project has `openspec/roadmap.md` with a run file of 4 places and `openspec/roadmaps/alpha.md` with no run file, and `status --board --lang en` runs
@@ -21,6 +21,10 @@ nothing.
 #### Scenario: One key per field
 - **WHEN** the board of any roadmap is printed
 - **THEN** its object holds `name`, `file`, `archived` and `total` (the two counts), `places`, `rounds` and one `groups` object holding `inProgress`, `ready`, `waiting`, `stuck` and `archived` (the archived ids), and no key appears twice
+
+#### Scenario: The state entry on an in-progress row
+- **WHEN** `status --board --lang en` and `change-loop.mjs state --change a --lang en` run on the same project, `a` under way on this clone
+- **THEN** `a`'s in-progress row carries `state`, the same object as the state command's entry for `a`; a row whose change has no readable action carries `state` null, and a row open on another machine carries no `state`
 
 #### Scenario: A round with no line
 - **WHEN** a roadmap holds a round heading with no line under it
