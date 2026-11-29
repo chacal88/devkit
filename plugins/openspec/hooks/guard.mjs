@@ -59,7 +59,7 @@ import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
-// ---- git seam (ADR [git-seam-tests]): every git spawn of the pack goes through here; keep each copy equal
+// ---- git seam (ADR 0041): every git spawn of the pack goes through here; keep each copy equal
 const GIT_RUNNER = Symbol.for('devkit.git-runner');
 export function spawnGit(args, options) {
   const runner = globalThis[GIT_RUNNER];

@@ -37,10 +37,10 @@ R-release, R-train and the new R-unreadable). The tasks below that are done keep
 tree they ran on. The proofs still to run (4.6, 4.7 and the evidence gate 4.9) take `e1a8a7b7` as
 the base: main's archive commit after `f334fca0`, which changes only files under `openspec/`.
 
-The record is `docs/adr/git-seam-tests.md`, cited `ADR [git-seam-tests]`. No task numbers it, renames
-it, edits its decisions or edits `decisions.md`. The release follows the note rule: `release.md`
-states it, and no task bumps a version, edits a `CHANGELOG.md` line or a CI pin line, or numbers an
-ADR; the delivery writes them at the merge.
+The record is `docs/adr/0041-git-seam-tests.md`, cited `ADR 0041`: it was numbered by hand before the train (0041, the number the coordinator assigned on 2026-11-29: git-seam-tests 0041, coordination-panels 0042, compozy-driver-gaps 0043, helper-conductor 0044; 0040 is the last on `main`; the record `docs/adr/0041-helper-conductor.md` on `origin/helper-conductor` is renumbered to 0044 by that change when it merges this branch, it lands last, and this change renumbers nothing of it), because the train's CI refuses a train commit that touches a change folder, so the join cannot rewrite the citations inside this one. No task
+renumbers it, renames it, edits its decisions or edits `decisions.md`. The release follows the note rule: `release.md`
+states it, and no task bumps a version, edits a `CHANGELOG.md` line or a CI pin line, or numbers any
+other ADR; the delivery writes them at the merge.
 
 Work only in this change's worktree, on its branch. Test first in every task that adds a test: write
 it, see it fail on the code before the task, then make it pass. Before a test is changed, the commit
@@ -103,12 +103,12 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   (the hooks' own tests on real git: no output, exit code or side effect changed, AC-10).
 - [x] 1.5 The seam check (D-4) in `git-seam.test.mjs`: the scan, its three rules, the non-literal
   table with reasons, the copy comparison, the exception table of D-2 with reasons, the reads and
-  imports of the first assumption, and the scan of fake-enabled test files; tests C-1 to C-11 and
+  imports of the first assumption, and the scan of fake-enabled test files; tests C-1 to C-12 and
   H-1 (D-11). Write `openspec/changes/git-seam-tests/proof/seam-scan.txt`: the scan's command, the
   head, every non-literal call and every exception with its reason, and "no git spawn outside the
   seam". A hit the table lacks goes into it with its reason in this commit. Check:
-  `node scripts/test-suite.mjs plugins/openspec/hooks/git-seam.test.mjs` passes, and C-2 to C-11 each
-  fail when their guard is removed (seen before the guard is written). C-12 (D-11), added after
+  `node scripts/test-suite.mjs plugins/openspec/hooks/git-seam.test.mjs` passes, and C-2 to C-12 each
+  fail when their guard is removed (C-2 to C-11 seen before the guard is written). C-12 (D-11), added after
   train 32 failed C-1 on its head, holds the marker match on a renumbered ADR citation; it was seen
   red before the match accepted the number.
 - [x] 1.6 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green;
