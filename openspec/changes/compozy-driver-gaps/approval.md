@@ -1,9 +1,9 @@
-<!-- devkit-stage approval result=passed attempt=1 commit=05bb74178ee5e4ad0f1effce8d8b4f359fdca94b -->
+<!-- devkit-stage approval result=passed attempt=2 commit=fd7ad9c8f30a629908e55ee9504fb922d87d8d31 -->
 # Plan approval: compozy-driver-gaps
 
 - Status: APPROVED
-- Readiness: sha256:bc525d3d600c
-- Plan: sha256:4671a7a8ab0d
+- Readiness: sha256:9b66277f82b7
+- Plan: sha256:b5eaa9549438
 - Release note: sha256:9d266d3a5dda
-- Date: 2026-11-28
-- Owner's words: "`Você tem que responder as sessões, você tem que cuidar das sessões, você tem que fazer as sessões serem entregue. Eu não vou responder. Você tem que responder.`"
+- Date: 2026-11-29
+- Owner's words: "`Você tem que responder. Eu não vou responder.`"
