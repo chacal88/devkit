@@ -72,13 +72,20 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
   | `own-files-scan-tests` | `openspec/roadmaps/suite.md` | `## Round 28t: follow-ups of state-listing-speed` |
   | `slow-files-split-2` | `openspec/roadmaps/suite.md` | `## Round 29: a fast suite, named roadmaps, and a conductor that needs no session per change` |
   | `acceptance-ids-from-list-items` | `openspec/roadmaps/suite.md` | `## Round 29: ...` (the same heading) |
-  | `multi-roadmaps` | `openspec/roadmaps/coordinator.md` | `## Round 29: ...` (the same heading) |
   | `helper-conductor` | `openspec/roadmaps/coordinator.md` | `## Round 29: ...` (the same heading) |
+  | `train-renumber-links` | `openspec/roadmaps/train.md` | `## Round 29: ...` (the same heading) |
+  | `status-roadmap-of-open-change` | `openspec/roadmaps/panels.md` | `## Round 29: ...` (the same heading) |
+  | `test-map-named-roadmaps` | `openspec/roadmaps/suite.md` | `## Round 29: ...` (the same heading) |
+  | `roadmap-named-nits` | `openspec/roadmaps/coordinator.md` | `## Round 29: ...` (the same heading) |
+  | `archive-rewrite-links` | `openspec/roadmaps/train.md` | `## Round 29: ...` (the same heading) |
 
-  So `suite.md` holds Rounds 28t and 29; `coordinator.md` Rounds 24 and 29; `panels.md`
-  Round 23; `compozy.md` Round 21b. No file for `train`, `setup` or `loose`. Kept in the default:
-  `jira-entry-live` (Round 20b) and `split-roadmaps` (Round 29). The rows follow requirements Q4, plus
-  `multi-roadmaps` to `coordinator` by the same rule (its subject is the roadmap coordinator's runs).
+  So `suite.md` holds Rounds 28t and 29; `coordinator.md` Rounds 24 and 29; `train.md` Round 29;
+  `panels.md` Rounds 23 and 29; `compozy.md` Round 21b. No file for `setup` or `loose`. Kept in the
+  default: `jira-entry-live` (Round 20b), `split-roadmaps` and the ticked `fast-suite` and
+  `multi-roadmaps` (Round 29). The rows follow requirements Q4 and the rule below, applied at the final
+  merge of `main` (3.2): `multi-roadmaps` was ticked on `main` before that merge, so it is not a row; it
+  stays in the default ticked, byte for byte as `main` has it; the five last rows are the lines opened
+  on `main` after the phase 1 merge.
   The rule for a line not in the table (one opened on `main` before the final merge): it moves by its
   subject to `coordinator` (the roadmap and change coordinators, their loops, runs, sessions and
   locks), `train` (the delivery train, the release, the merge and the archive), `suite` (the test
@@ -87,7 +94,7 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
   and its kit), or `loose` when no front fits, under a copy of its own round's heading, at the place of
   that round in the default file's order; a line that is ticked on the base stays in the default.
   Check: the listRoadmaps check exits 0 and its `roadmaps:` line names `default` and each written file
-  (after the phase 1 merge: `default 73, compozy 1, coordinator 3, panels 1, suite 3`) (AC-1, AC-2).
+  (after the final merge of `main`: `default 74, compozy 1, coordinator 3, panels 2, suite 4, train 2`) (AC-1, AC-2).
 - [x] 2.2 Edit `openspec/roadmap.md`: replace the note (from `> Order of the remaining work` through
   `> feature.`, lines 3 to 21 at the plan base) with the one line
   `` The open work lives in the named roadmaps under `openspec/roadmaps/`, one per front; this file keeps the done rounds as history, and the live proof of the Jira entry (Round 20b), which a test reads here. ``
@@ -138,14 +145,14 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
 
 ## 3. The final base merge (phase 3)
 
-- [ ] 3.1 Conductor: once `multi-roadmaps` is on `main` (after `git fetch origin`,
+- [x] 3.1 Conductor: once `multi-roadmaps` is on `main` (after `git fetch origin`,
   `git merge-base --is-ancestor <the multi-roadmaps head merged in 1.1> origin/main` exits 0), merge
   `origin/main` into the branch with `git merge --no-ff`, the message naming the head; a conflict in
   `openspec/roadmap.md` or a named file goes to the tdd-implementer at once (3.2). Repeat this task and
   3.2 at every later merge of the base before the pull request merges. Check:
   `git merge-base --is-ancestor origin/main HEAD` exits 0;
   `openspec validate split-roadmaps --type change --strict` passes.
-- [ ] 3.2 Apply 2.1 and 2.2 to what the merge brought. A line ticked on `main` since 1.1 stays in the
+- [x] 3.2 Apply 2.1 and 2.2 to what the merge brought. A line ticked on `main` since 1.1 stays in the
   default ticked under its round heading (the heading restored where 2.2 removed it, at its base
   place) and leaves its named file, with its copied heading when that round keeps no line there, and
   the file when it keeps no line (then the file's front is dropped from proposal.md and release.md in
@@ -157,10 +164,11 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
 - [ ] 3.3 Gate: the gate of 2.4 green after 3.1, and
   `node plugins/openspec/hooks/roadmap-loop.mjs status --lang en` exits 0 and prints a `Roadmaps in
   this project` table before the board, with one row `default` first and one row per named file by
-  name, each `<done> of <total> done`, no `invalid` row (after the phase 1 merge the totals are 73, 1, 3, 1 and
-  3 for `default`, `compozy`, `coordinator`, `panels` and `suite`, and 0 done in each named file); the
-  `--own-files` run's `selected` lines name only `plugins/openspec/hooks/guard.test.mjs` by
-  `openspec/roadmap.md` (AC-1 to AC-7). The pr-verifier records in `evidence.md` the outputs of the
+  name, each `<done> of <total> done`, no `invalid` row (after the final merge the totals are 74, 1, 3, 2, 4 and
+  2 for `default`, `compozy`, `coordinator`, `panels`, `suite` and `train`, and 0 done in each named file); the
+  `--own-files` run's `selected` lines name the four tests `scripts/test-map.json` maps
+  `openspec/roadmap.md` to (`change-loop-compozy`, `change-loop-post-merge`, `change-loop-remote-state`
+  and `plugins/openspec/hooks/guard.test.mjs`) (AC-1 to AC-7). The pr-verifier records in `evidence.md` the outputs of the
   listRoadmaps check, the placement check (its `moved` lines are the placement table as delivered) and
   the status command, under `proof/` when long, each with the merged heads of 3.1; and the
   `--own-files` row as its own `pass` row with the run's `selected` and `suite:` lines.

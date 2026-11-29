@@ -20,8 +20,8 @@ front (`/devkit roadmap suite`) instead of reading the note to pick lines by han
   `coordinator`, `train`, `suite`, `setup`, `panels`, `compozy` and `loose`. Each starts with a
   `# Roadmap: <front>` line, then copies of the source rounds' headings (`## Round <label>: <title>`,
   byte for byte) in the order of the default file, each followed by its moved lines, byte for byte
-  (text and `after:` list). At the plan base the placement gives four files: `coordinator`, `suite`,
-  `panels` and `compozy`; `train`, `setup` and `loose` receive no line and get no file. The
+  (text and `after:` list). At the plan base the placement (after the final merge of `main`) gives five files: `coordinator`, `train`,
+  `suite`, `panels` and `compozy`; `setup` and `loose` receive no line and get no file. The
   line-by-line placement and the rule for a line opened on `main` later are in tasks.md 2.1.
 - `openspec/roadmap.md`: the note at the top (lines 3 to 21 at the plan base) is replaced by one
   sentence; every moved line leaves it; a round heading whose every line moved leaves it; every ticked

@@ -3,7 +3,7 @@
 
 Change: `multi-roadmaps` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a (sources:
 [requirements.md](requirements.md), [decisions.md](decisions.md), the record
-[`docs/adr/0039-multi-roadmaps.md`](../../../docs/adr/0039-multi-roadmaps.md), cited `ADR 0039`).
+[`docs/adr/0039-multi-roadmaps.md`](../../../../docs/adr/0039-multi-roadmaps.md), cited `ADR 0039`).
 Plan base: the branch at `0a0e1555` (it opened the change on `origin/main` at `6f03a57c`, train 21) and
 has merged nothing since.
 
