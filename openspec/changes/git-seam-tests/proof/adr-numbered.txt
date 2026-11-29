@@ -1,10 +1,10 @@
 git-seam-tests: the ADR is numbered by hand (0041), so the train's join has no ADR to rename and no citation outside
 the change folder to rewrite.
 
-Rename: docs/adr/git-seam-tests.md -> docs/adr/0041-git-seam-tests.md; title "# ADR 0041: ..."; "Relies on" now cites
+Rename: docs/adr/<change id>.md -> docs/adr/0041-git-seam-tests.md; title "# ADR 0041: ..."; "Relies on" now cites
 ADR 0037 (docs/adr/0037-fast-suite.md, which exists).
 
-Files rewritten (ADR [git-seam-tests] -> ADR 0041; ADR [fast-suite] -> ADR 0037 in test-fixtures.mjs's comment):
+Files rewritten (ADR [<change id>] -> ADR 0041; ADR [fast-suite] -> ADR 0037 in test-fixtures.mjs's comment):
   CONTRIBUTING.md, docs/openspec-flow.md, scripts/test-suite.mjs, scripts/git-fake.mjs, scripts/git-fake-preload.mjs,
   plugins/openspec/hooks/guard.mjs, machine-probe.mjs, test-fixtures.mjs,
   plugins/core/skills/review-change/scripts/git-seam.mjs  (the three seam blocks stay byte-equal, checked with diff)
@@ -14,11 +14,11 @@ openspec/config.yaml has no entry for this ADR; an entry at the line's end break
 
 Simulated train head (scratch worktree at origin/main e1a8a7b7; the branch's changes committed in a separate scratch worktree
 with probe identity; node plugins/openspec/hooks/release-merge.mjs --merge <sha> --json):
-  1. branch + this patch only: refused, "release lines edited by hand" (decisions.md still lists docs/adr/git-seam-tests.md,
+  1. branch + this patch only: refused, "release lines edited by hand" (decisions.md still lists docs/adr/<change id>.md,
      so the join expects an unnumbered ADR).
-  2. + decisions.md ADR line -> docs/adr/0041-git-seam-tests.md: refused, "ADR [git-seam-tests] is cited but has not landed".
-  3. + every placeholder citation in openspec/changes/git-seam-tests/ rewritten (ADR [git-seam-tests] -> ADR 0041,
-     docs/adr/git-seam-tests.md -> docs/adr/0041-git-seam-tests.md): resolved, adrs [], citations [].
+  2. + decisions.md ADR line -> docs/adr/0041-git-seam-tests.md: refused, "ADR [<change id>] is cited but has not landed".
+  3. + every placeholder citation in openspec/changes/git-seam-tests/ rewritten (ADR [<change id>] -> ADR 0041,
+     docs/adr/<change id>.md -> docs/adr/0041-git-seam-tests.md): resolved, adrs [], citations [].
   So the change folder MUST be edited too (list: scratchpad adr-change-folder-cites.txt, plus decisions.md line 4).
   git diff --stat HEAD^2 HEAD of the join commit (what the join itself adds on top of the branch):
      .claude-plugin/marketplace.json, CHANGELOG.md, docs/openspec-flow.md, plugins/core/.claude-plugin/plugin.json,
@@ -33,3 +33,6 @@ On the branch (env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs <fil
   fake, guard.test.mjs after removing it: suite: 1 files, 176 tests, 176 pass, 0 fail, 28.5s, concurrency 10
   real (DEVKIT_SUITE_GIT=real), git-seam, git-fake, test-suite, guard: suite: 4 files, 369 tests, 369 pass, 0 fail, 29.9s, concurrency 10
   python3 scripts/check.py: all checks passed; python3 scripts/gen-catalog.py --check: exit 0
+
+The placeholder forms are written here as `ADR [<change id>]` and `docs/adr/<change id>.md`, so that the join
+finds nothing to rewrite in this change folder.
