@@ -2031,7 +2031,7 @@ function skillPart(from, to) {
 // section whatever the driver, so a re-run on the compozy driver runs the setup. Layer: skill text. Suite: guard.
 test('setup AC-1 skill: the hint lists setup right after status, the description names /devkit setup, the skill stays not model-invocable, and Start sends setup to the Setup section on every driver', () => {
   const fm = skillPart('---\n', '\n---\n').split('\n');
-  assert.ok(fm.includes('argument-hint: "change [<request> | <change-id> | <Jira key or link>] | roadmap [<n> | stop] | status | setup | train | project [<name>]"'), 'the hint');
+  assert.ok(fm.includes('argument-hint: "change [<request> | <change-id> | <Jira key or link>] | roadmap [<name>] [round <k>] [<n> | stop] | status | setup | train | project [<name>]"'), 'the hint');
   assert.ok(fm.includes('disable-model-invocation: true'), 'typed only');
   const description = /^description: "(.*)"$/m.exec(fm.join('\n'))?.[1] ?? '';
   assert.ok(description.includes('/devkit train departs the boarded changes of a project with a delivery train, together on one train. /devkit setup sets the project up for the devkit flow, or updates its setup.'), 'the setup sentence right after the train sentence');
@@ -2228,4 +2228,52 @@ test('multi-roadmaps D-13: both config files carry the archive guidance line tha
     assert.ok(text.split('\n').some((l) => l.trim() === `- ${GUIDANCE}`), `${file.join('/')} has the new guidance line`);
     assert.equal(text.includes('If openspec/roadmap.md lists the change, tick its line after archiving'), false, `${file.join('/')} lost the old line`);
   }
+});
+
+// ---------------------------------------------------------------- several named roadmaps: skill, flow page and ADR line (multi-roadmaps D-14)
+
+const NAMED_ROOT = join(here, '..', '..', '..');
+const namedRead = (...p) => readFileSync(join(NAMED_ROOT, ...p), 'utf8');
+
+// Invariant: the devkit skill's description and hint name the roadmap's optional name and round, and the Use when list keeps its end.
+// Layer: skill text. Suite: guard.
+test('multi-roadmaps D-14 skill: the description names the roadmap name and round', () => {
+  const fm = skillPart('---\n', '\n---\n');
+  assert.ok(fm.includes('/devkit roadmap [<name>] [round <k>] [<n>] runs a roadmap\'s ready changes, several at once, and /devkit status shows where everything is.'), 'the roadmap sentence');
+  assert.ok(fm.includes('/devkit roadmap [<name>] [round <k>] [<n> | stop], /devkit status, /devkit setup, /devkit train or /devkit project [<name>].'), 'the Use when list');
+});
+
+// Invariant: the Roadmap section tells the session the order of the words, the flags every call after run carries as the owner typed
+// them, the three new replies to say and end the turn on, the run line sentence word for word plus the new one. Layer: skill text. Suite: guard.
+test('multi-roadmaps D-14 skill: the Roadmap section names the files, the flags, the replies and the run line', () => {
+  const roadmap = skillPart('\n## Roadmap\n', '\n## Status\n');
+  assert.match(roadmap, /^`\/devkit roadmap \[<name>\] \[round <k>\] \[<n> \| stop\]` runs the changes of `openspec\/roadmap\.md` or of `openspec\/roadmaps\/<name>\.md`/m);
+  assert.match(roadmap, /The words come in this order: the name, `round <k>`, then the number or `stop`/);
+  assert.match(roadmap, /Every call after `run` carries `--roadmap <name>` when the owner typed a name, and `--round <k>` when the owner typed a round, exactly as typed/);
+  assert.match(roadmap, /`roadmap-unknown`, `roadmap-round-unknown` and `roadmap-round-none`: say it and end the turn/);
+  assert.match(roadmap, /The first line printed is `devkit-roadmap: <n>` \(or `stop`\); it is the record the locks read: never show it\./);
+  assert.match(roadmap, /That line names the roadmap and the round of a named or round run \(`devkit-roadmap: alpha round 2 3`\)/);
+  assert.match(skillPart('\n## Status\n', '\n## Project\n'), /the roadmaps lines come first when named roadmaps exist/);
+});
+
+// Invariant: the flow page's roadmap section says what a named roadmap is: its file, its own run file, the shared pool.
+// Layer: docs text. Suite: guard.
+test('multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph and the file rows name roadmap files', () => {
+  const flow = namedRead('docs', 'openspec-flow.md');
+  const para = flow.split('\n').find((l) => l.startsWith('**Named roadmaps.**'));
+  assert.ok(para, 'the paragraph "Named roadmaps."');
+  assert.match(para, /`openspec\/roadmaps\/<name>\.md`/);
+  assert.match(para, /`roadmap-run-<name>\.json`/);
+  assert.match(para, /`round <k>`/);
+  assert.match(para, /one pool/);
+  assert.match(flow, /^\| P11 \| `openspec\/roadmap\.md` or a file of `openspec\/roadmaps\/` lists the change unticked \|/m);
+  assert.match(flow, /^\| P13 \| a changed file that no approved proposal names \(`openspec\/changes\/\*\*`, the roadmap files \(`openspec\/roadmap\.md`, `openspec\/roadmaps\/\*\.md`\),/m);
+  assert.match(flow, /^\| `tick-roadmap` \| Ticks the change's line in the roadmap file that lists it \(`next\.file`\) \|/m);
+  assert.match(namedRead('plugins', 'openspec', 'README.md'), /`\/devkit roadmap \[<name>\] \[round <k>\] \[<n>\]` runs a roadmap's ready changes/);
+});
+
+// Invariant: the config's ADRs line ends with the multi-roadmaps entry inside its closing parenthesis. Layer: config text. Suite: guard.
+test('multi-roadmaps D-14 config: the ADRs line ends with the multi-roadmaps entry', () => {
+  const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
+  assert.ok(line.endsWith('; ADR [multi-roadmaps] several named roadmaps, each run on its own bookkeeping file and all runs sharing one pool, amends 0003, 0010 and 0013)'), line.slice(-200));
 });

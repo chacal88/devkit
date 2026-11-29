@@ -199,22 +199,22 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
 
 ## 7. Documentation, the skill and the record's line
 
-- [ ] 7.1 Edit `plugins/openspec/skills/devkit/SKILL.md` as D-14 says (description, `argument-hint`, the
+- [x] 7.1 Edit `plugins/openspec/skills/devkit/SKILL.md` as D-14 says (description, `argument-hint`, the
   Roadmap section with the order of the words, the flags of every call after `run`, the three new replies,
   the run-line sentence kept word for word plus the new one, the Status section); edit the hint pin at
   `guard.test.mjs:2034` (the table's **changed** row: invariant "the hint lists each verb's arguments",
   layer skill text, suite guard) and add pins of the Roadmap section's flags and replies there. Done when
   `guard.test.mjs` and `roadmap-loop-followups.test.mjs:90` pass.
-- [ ] 7.2 Edit `docs/openspec-flow.md` (the roadmap section, `P11`, `P13`, the file check, the step table)
+- [x] 7.2 Edit `docs/openspec-flow.md` (the roadmap section, `P11`, `P13`, the file check, the step table)
   and `plugins/openspec/README.md:31` as D-14 says, keeping every heading and paragraph opening a test finds;
   add a pin of the named-roadmap paragraph to `guard.test.mjs`. Done when `guard.test.mjs`,
   `roadmap-loop-followups.test.mjs` and `python3 scripts/check.py` pass.
-- [ ] 7.3 Append `ADR [multi-roadmaps]`'s entry (D-14's text) before the closing `)` of the `ADRs:` line of
+- [x] 7.3 Append `ADR [multi-roadmaps]`'s entry (D-14's text) before the closing `)` of the `ADRs:` line of
   `openspec/config.yaml`, after grepping the tests of design.md's table for that line; add a pin of the entry
   to `guard.test.mjs`. Done when `release-note.test.mjs` and every `ADRs:` test of the table pass.
-- [ ] 7.4 Run `python3 scripts/gen-catalog.py` and commit `docs/catalog.md`; done when
+- [x] 7.4 Run `python3 scripts/gen-catalog.py` and commit `docs/catalog.md`; done when
   `python3 scripts/gen-catalog.py --check` exits 0.
-- [ ] 7.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
+- [x] 7.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
   exit 0; AC-7, AC-11, AC-12 (documented parts).
 
 ## 8. Validation
