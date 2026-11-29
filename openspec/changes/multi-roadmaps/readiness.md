@@ -1,63 +1,76 @@
-<!-- devkit-stage readiness result=passed attempt=2 commit=e2ca1c7b7925a6983e9b8b7705ae70816388796b -->
+<!-- devkit-stage readiness result=failed attempt=3 commit=2571ac8baf0f84aa55d4178be30e101a41bff25c -->
 # Readiness review: multi-roadmaps
 
 ## 1. Decision
-- Status: APPROVED
+- Status: NEEDS-REVISION
 - Confidence: high
-- Ready to implement: yes
+- Ready to implement: no, until one narrow mandatory fix lands (section 9)
 
-`openspec validate multi-roadmaps --strict` passes. The base is current (`git merge-base --is-ancestor origin/main HEAD` exits 0). On the base, `python3 scripts/check.py` and `gen-catalog.py --check` pass. I did not run the whole suite or `claude plugin validate .`. Round 2 re-reads the revision commit `e2ca1c7b` against the three round-1 findings.
+`openspec validate multi-roadmaps --strict` passes. Round 3 re-reads the plan after the merge of `origin/main` (`4034cd98`) against the merged code. No decision changed and every approved decision still holds. The one open finding is a set of file names in `tasks.md` that the base's split removed.
 
 ## 2. Scope validation
-Classification: correct. The proposal, the four spec deltas, the design and the tasks agree. The revision only narrows the round-label grammar and adds scenarios; it adds no scope.
+Classification: correct. The merge changed paths only. The two Workflow follow-ups added to `tasks.md` are retro proposals, not scope.
 
 ## 3. Proposal review
-No findings. `release.md` is well formed (`devkit-openspec: minor`, a `##` title and a body). No task bumps a version, edits a CHANGELOG line or a CI pin, or numbers the record. `decisions.md` lists `docs/adr/multi-roadmaps.md` unnumbered.
+No findings. `release.md` is present and well formed. No task bumps a version, edits a CHANGELOG line or a CI pin, or numbers the record. `docs/adr/multi-roadmaps.md` exists and is unnumbered.
 
 ## 4. Design review
-Round-1 finding 1 (label charset) is fixed. D-1 now has one `ROUND_LABEL` (`[a-z0-9][\w.-]*`) that `isRoundLabel`, `roundLabelOf`, `parseRoadmapArgs` (D-4 rule 3) and `roadmapRunOf` (D-5, design.md:164) all build from, so a printed run line always matches the reader. A title outside it is a round with no label. JS `\w` is ASCII-only, so `é` is rejected as the design says. The current `roadmapRunOf` marker regex (`guard.mjs:1302`) is `(\d{1,2}|stop)` and the design extends it.
-Finding 3 (stale task references) is fixed. `design.md:313` now says task 7.1, which edits the `argument-hint` pin (`guard.test.mjs:2034`, still there). `design.md:328` says 6.4. `tasks.md` has tasks 7.1 and 6.4 as named.
-The anchors of round 1 still hold; the revision touched no code.
+Claims checked against the merged code:
+- D-3: `listingIds(start, runs, ...)` exists (`change-loop.mjs:2114`) and is called by `stateEntries` (`:2128`) and `stateListing` (`:3482`), as the design says.
+- D-11: the table test and `SAMPLE` are in `change-loop-next.test.mjs:65`, and `done: 12` is already in it.
+- `change-loop.test.mjs` and `project-loop.test.mjs` no longer exist. `project-loop-rounds.test.mjs` exists and holds the `rounds --write` tests.
+- `design.md:310-319` states the split and maps each old test file to its new files. `roadmapRunOf` (`guard.mjs:1426`), `parseRoadmap` (`:1754`), `placeFacts` (`change-loop.mjs:1717`) and `placeChange` (`:2593`) exist.
+- ADR 0037 (`docs/adr/0037-fast-suite.md`), `delivery-train-after.test.mjs`, `change-loop-remote*.test.mjs`, `release-tags.test.mjs`, and the setup tests under `plugins/openspec/skills/devkit/scripts/` exist.
+- The `argument-hint` pin the plan edits is at `guard.test.mjs:2034`.
 
 ## 5. Specs review
-Finding 2 is fixed. The new requirement "The loop's commands act on the run they name" has scenarios for a forgotten flag (exit 3, no file changes), no flag in a default run, and an unknown roadmap or round. The new scenarios "A round title with no label" and "A malformed label typed" cover the label rules. Every decision row of D-4 and D-6 has a scenario.
+No findings. The four spec deltas are unchanged since round 2.
 
 ## 6. Tasks review
-Ordered by dependency, a test task before code in each phase, a gate that names `--own-files` and `check.py` in each. Task 2.1 and 4.1 carry the new label cases (`Round 2/3: x`, `Round é: x`, `2.1-b`, `alpha round 2/3`). Task 4.1 covers the D-6 refusal and the unknown-name usage error. The AC to task mapping is unchanged and complete (AC-1 to AC-14). Task 1.1's note on `test-map-hub-links` now says it is already merged.
+Finding 1. Critical? No: Medium. Fix class: Mandatory before implementation (project rule: a sentence about the repository is true at the commit that ships it).
+`tasks.md` names test files that no longer exist on the merged base, and `tasks.md` carries no note about the split (only `design.md:310-319` does):
+- `tasks.md:169` (task 5.3): `roadmap-loop-upfront.test.mjs:435-561`. It is now `roadmap-loop-upfront-board.test.mjs` and `-check.test.mjs`.
+- `tasks.md:189` (task 6.2): `deliver-check-archive.test.mjs:580-598,880`. The `tick-roadmap` test is now in `deliver-check-archive-phase.test.mjs:537`.
+- `tasks.md:192` (task 6.3): `conduct-check.test.mjs`. It is now `conduct-check-release`, `-rows` and `-sessions` `.test.mjs`.
+`design.md` has the same stale names in the test table (lines 183, 323, 330 to 340, for example `deliver-check-archive.test.mjs:1262`, `project-loop.test.mjs:374-378`, `conduct-check.test.mjs:497`). The note at lines 310-319 covers them, so the table is acceptable. A task is not covered, because an implementer reads the task's "pass unchanged" check literally.
+Smallest correction: in `tasks.md` 5.3, 6.2 and 6.3, replace each name by the file that holds the test now, and drop the old line ranges or re-derive them. The commit also edits `proposal.md` if it repeats a name (grep found none).
+
+Finding 2. Low, Fix during implementation. The `guard.mjs`, `change-loop.mjs` and `roadmap-loop.mjs` line anchors in tasks 2.3, 2.4, 3.4, 3.3, 4.5 (`guard.mjs:1517,1544,1302`, `change-loop.mjs:1700,2575,2093-2119`) have moved (`1754`, `1426`, `1717`, `2593`). The functions are named beside each anchor, so nothing is ambiguous. These tasks are already ticked.
+
+Phase gates are unchanged. Task 8.3 is the only open task. Its gate names `--own-files`, `check.py`, `gen-catalog.py --check`, `gen-agents.mjs --check`, `claude plugin validate .` and `openspec validate`. I ran none of them; the caller runs the long ones.
 
 ## 7. Omission detection
-No findings. Parser edges, rollback and the default-run byte-for-byte guarantee (AC-14) are decided.
+No findings.
 
 ## 8. Execution risks (top 5 failures)
-1. A run-file reader missed in D-3. Cause: 14+ `runFilePath` callers. Impact: a named run's session reads the default file. Prevention: the grep in 3.4.
-2. Drift of a default-run output. Prevention: the byte-for-byte test in 4.1.
-3. A label such as `stop` or an all-digit label colliding with a command word. Cause: `isRoundLabel` accepts it. Impact: a confusing reply, not a lock failure. Prevention: the 4.1 table.
-4. Test-map edits in a shared file. Prevention: task 2.1 and the `--own-files` gates.
-5. Live-host rules the unit tests miss. Prevention: task 8.2.
+1. A reader of a stale task text runs `deliver-check-archive.test.mjs` and finds no file. Prevention: finding 1.
+2. A run-file reader missed (D-3). Prevention: the grep in 3.4, already run.
+3. Default-run output drift. Prevention: the byte-for-byte test in 4.1.
+4. `test-map.json` drift after the base's split. Prevention: `--own-files` in 8.3.
+5. Live-host rules. Prevention: 8.2, done (`proof/live-session.txt`).
 
 ## 9. Mandatory fixes before implementation
-None.
+- [ ] `tasks.md:169,189,192`: name the files that exist now (finding 1).
 
 ## 10. Optional improvements (within scope)
-- [ ] The D-9 text could name the test that proves that the places of a `places: run` claim are per run (`placeChange` at `change-loop.mjs:2575`).
-- [ ] Task 4.1 could add `alpha round stop` and `alpha round 5` to the argument table, to pin the label-versus-command-word case.
+- [ ] Refresh the stale line anchors named in finding 2.
 
 ## 11. Explicitly out of scope
-- [ ] Train tick resolution for named roadmaps and `split-roadmaps` ids across roadmaps (proposal Non-goals).
+- [ ] Train tick resolution for named roadmaps, the status board's roadmap name and the `direct` tier of `test-map.json` (Workflow follow-up).
 
 ## 12. Mandatory review questions
 1. Objectively defined: yes.
-2. Measurable: yes. Each AC has a task and a test or real-run case.
-3. Error behaviors: defined (D-4, D-6 scenarios, exit 3).
-4. Edge cases: covered, label charset included.
-5. Dependencies: clear (ADRs; sibling `test-map-hub-links` already merged).
-6. Contracts: defined in D-1 to D-13.
-7. Two developers differ: no known point.
-8. Implicit decisions: none found.
+2. Measurable: yes.
+3. Error behaviors: defined.
+4. Edge cases: covered.
+5. Dependencies: clear.
+6. Contracts: defined (D-1 to D-13).
+7. Two developers differ: only at the three stale file names.
+8. Implicit decisions: none.
 9. Tasks deliver the outcome: yes.
-10. Discovered too late: host-specific behaviour, which task 8.2 covers.
+10. Discovered too late: nothing new.
 
 ## 13. Final conclusion
-- Can we start? Yes.
-- What must be fixed? Nothing.
-- Main risk if ignored? A missed run-file reader (risk 1).
+- Can we start? Yes after one text edit.
+- What must be fixed? Finding 1.
+- Main risk if ignored? A "pass unchanged" check that points at a file that is gone.

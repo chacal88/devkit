@@ -166,7 +166,7 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
 - [x] 5.2 Implement D-10 in `roadmapStopDecision`, `roadmapAgentDecision`, `roadmapSubagentStopDecision`,
   `strictRunFile` and `openOnRoadmap`; done when 5.1's lock cases pass.
 - [x] 5.3 Implement D-12 in `statusCmd` and `boardOf`; done when 5.1's status cases and
-  `roadmap-loop-upfront.test.mjs:435-561` pass unchanged.
+  the status tests of `roadmap-loop-upfront-board.test.mjs` and `roadmap-loop-upfront-check.test.mjs` (split from `roadmap-loop-upfront.test.mjs:435-561`) pass unchanged.
 - [x] 5.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-7, AC-11,
   AC-14.
 
@@ -186,10 +186,10 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   when `proof/red-6.txt` fails only on the new cases.
 - [x] 6.2 Implement D-13 in `plugins/openspec/hooks/deliver-check.mjs` (`roadmapFacts`, the `tick-roadmap`
   step, `isArchiveRecord`, the train's `allowed` and its message); done when 6.1's delivery cases and
-  `deliver-check-archive.test.mjs:580-598,880` pass.
+  the `tick-roadmap` tests of `deliver-check-archive-phase.test.mjs` (split from `deliver-check-archive.test.mjs:580-598,880`) pass.
 - [x] 6.3 Implement D-13 in `plugins/openspec/hooks/conduct-check.mjs` (`tickedAt`, the round mode's
   `ticked`, `afterIdOf` in `dependencyStep` and the audit); done when 6.1's conduct cases and
-  `conduct-check.test.mjs` pass.
+  `conduct-check-release.test.mjs`, `conduct-check-rows.test.mjs` and `conduct-check-sessions.test.mjs` (split from `conduct-check.test.mjs`) pass.
 - [x] 6.4 Edit the `tick-roadmap` and `open-archive-pr` rows of `plugins/openspec/skills/ship-change/SKILL.md`
   and the archive guidance line of `openspec/config.yaml:75` and
   `plugins/openspec/skills/devkit/templates/config.yaml:69` as D-13 says, after grepping
