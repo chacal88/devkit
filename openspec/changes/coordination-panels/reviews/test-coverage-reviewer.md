@@ -1,22 +1,23 @@
-Verdict: rejected
-Commit: d103352e6ff7ae8207d4d9e10e0264921a6efd3e
+Verdict: approved
+Commit: a69564469d4070f99d6cee9c5dc9b7952e0cda89
 
-## Coverage analysis — coordination-panels (origin/main...HEAD)
+## Coverage analysis — coordination-panels, round 2 (d103352e..HEAD)
 
 ### Findings
-- [important] plugins/panel/hooks/fixtures/flow.ts, fixtures/state.ts — [5] Only fixtures/board.ts is pinned to its producer (roadmap-board.test.mjs T-20); the flow-check --json capture (fixtures/flow.ts) and the standalone state capture (fixtures/state.ts) have no producer-side key-path test, so a rename of a flow-check --json field (e.g. titleText/reasonText) leaves the panel suite green while the change panel draws nothing. Write in: plugins/openspec/hooks/flow-check.test.mjs, in the T-20 style (key paths of the fixture equal those of cli(--json) output).
-- [nit] plugins/panel/hooks/*.test.tsx — The panel's 417 tests run only under the desktop app's binary (not in scripts/test-suite.mjs or test-map.json); the gate row in tasks.md is their only protection, so a CI-only regression there is not caught by the suite. Known and documented in CONTRIBUTING.md; no action beyond keeping the gate.
-- [praise] plugins/openspec/hooks/roadmap-board.test.mjs T-18b — The shared-reads seam (sharedReads, dates into unfinished and remoteClaims) is pinned by counting injected gh archive listings at 1 for one and three roadmaps; breaking the sharing turns it red, plus a guard that the unshared path is unchanged.
-- [praise] plugins/openspec/hooks/roadmap-board.test.mjs AC-18, T-26 — The FlowUsageError catch has a positive and a negative (other errors still propagate) test, and stateEntryOf is asserted equal to the state command's entry in both languages, so the board and the state command cannot drift.
+- [important] plugins/panel/hooks/fixtures/flow.ts, fixtures/state.ts — No producer-side test for the flow and state captures · fixed in b8e6fff4
+- [nit] plugins/panel/hooks/*.test.tsx — The panel's 417 tests run only under the desktop app's binary, not in the suite or test-map; the gate row is their only protection (documented in CONTRIBUTING.md)
+- [praise] plugins/openspec/hooks/flow-check.test.mjs (panel captures tests) — Four flow captures (pt-BR and en, with and without a not-applicable stage) are compared both ways, on key paths, types and per-object key sets, with the situation asserted first so a capture cannot drift to a state the CLI never prints; a renamed titleText or reasonText turns it red
+- [praise] plugins/openspec/hooks/change-state-stages.test.mjs (state capture tests) — Both state captures are built from real roundRepo situations (implementation with a phase and stages; a change held only by another worktree with stages null), checked in their situation, then compared both ways; the shape helper is shared with roadmap-board.test.mjs and mapped in test-map.json
 
-In-scope surfaces: plugins/openspec/hooks (roadmap-loop, change-loop, flow-check), plugins/panel/hooks, scripts/test-map.json
+In-scope surfaces: plugins/openspec/hooks (flow-check.test, change-state-stages.test, panel-capture-fixtures, roadmap-board.test), scripts/test-map.json, plugins/panel fixtures
 Blocking gaps (8-10 without a plan): 0
-Seams checked: boardPlaces to text board and JSON groups -> T-9 parity tests; stateEntryOf/stateFactsOf -> T-26 and T-13; shared reads -> T-18b gh call counts; FlowUsageError catch -> AC-18 pair; inLanguage -> flow-check.test.mjs (en, pt-BR fallback, purity, computeFlow unchanged, end report); --board/--json exclusivity -> T-16; board JSON to panel parser -> fixtures/board.ts + T-20 key-path tests; panel reads (argv, cap of 4, rate-limit pause, no state read on board failure/version 2) -> panel.test.tsx D-4/AC-12/AC-13 (mutation runs: 0)
+Seams checked: flow-check --json to fixtures/flow.ts -> flow-check panel captures tests (types and keys, 4 captures); state command to fixtures/state.ts -> state capture tests (2 entries); shared shape helper -> mapped for its three tests in test-map.json (mutation runs: 0)
+
+Residual, not a gap: params of a reason is typed and not walked (open map keyed by reasonCode); a rename inside params is caught by the reason text tests elsewhere. Only the situations with next set and no end are captured, which matches the fixtures. The other changes since round 1 (ADR 0042 wording, spec delta for the help panel) hold no code, so no test was owed; the help panel's eight lines and the Jira line are specified in the spec delta and covered by the panel's existing tests, which the proof reports as 417 passing.
 
 ### Well covered
-- Board grouping, counts, ordering and the 5 groups, with text/JSON parity.
-- Panel read protocol: triggers, single in-flight read, pause, steps, no forbidden calls.
-- Documents pane: 400-line cut boundaries, control characters, unreadable file, no read without a press.
+- Flow and state captures pinned to their producers in both directions.
+- Board capture pinned (round 1, roadmap-board.test.mjs).
 
 ### Summary
-- 2 findings (0 blocking, 1 important, 1 nit) + 2 praise; open: F1, F2; fixed: none; refuted: none
+- 2 findings (0 blocking, 1 important, 1 nit) + 2 praise; open: F2; fixed: F1; refuted: none

@@ -26,3 +26,28 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+# Review: coordination-panels, round 2
+
+Path: agents · range `origin/main...HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | rejected | 0 | 1 | 1 | 0 | a695644 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | a695644 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | a695644 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | a695644 |
+| architecture-reviewer | approved | 0 | 0 | 0 | 0 | a695644 |
+
+Consensus: FAIL (round 2/2)
+
+## Open findings
+- adr-reviewer — [important] docs/adr/0042-coordination-panels.md:4,7; openspec/changes/coordination-panels/decisions.md; release.md — Still open: the record keeps its hand number 0042, against ADR 0034 decisions 1 and 3; the exception is now written, with a reason and an end (roadmap line train-ci-citation-allowlist), but it is accepted by the coordinator's session, not by the owner, and ADR 0034 is not amended or superseded, so its review trigger on a hand-written ADR number still fires. The owner's delegation is recorded, but the owner confirms the exception before merge. Not a REQUIRES SUPERSEDER: the change does not inherently need the hand number.
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Consensus deadlock after round 2: the owner decides.

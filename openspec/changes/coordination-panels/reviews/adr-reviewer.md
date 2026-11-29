@@ -1,14 +1,14 @@
 Verdict: rejected
-Commit: d103352e6ff7ae8207d4d9e10e0264921a6efd3e
+Commit: a69564469d4070f99d6cee9c5dc9b7952e0cda89
 
-## ADR review — coordination-panels
+## ADR review — coordination-panels (round 2)
 
 ### Findings
-- [important] docs/adr/0042-coordination-panels.md:7 (Number); openspec/changes/coordination-panels/decisions.md:6; release.md; plugins/openspec/hooks/roadmap-board.test.mjs:840-848 (T-21) — The record is numbered 0042 by hand, against ADR 0034 decision 3 (a change names its ADR unnumbered and the delivery numbers it) and decision 1 (no change author writes a number); ADR 0034's review trigger 'a change merges with an ADR number written by hand' fires, and ADR 0034 is not superseded or amended. The reason (test files are outside the citation rewrite, CITATION_PATHSPEC excludes them) is true, and the exception is written in decisions.md, requirements.md and the approval, but only the coordinator's delegation records it; the owner confirms it before merge. It is avoidable: T-21 could match the config line and ADR 0017 header by number pattern or by the slug file name instead of the literal 0042.
-- [nit] docs/adr/0042-coordination-panels.md:80-82 (decision 4) — Decision 4 says the pane keeps nothing between reads but the time of its last read, but register.tsx and the spec keep each read's last good answer in session memory to draw under an error line; ADR 0042 should say so (in memory only, never decides a state, so ADR 0017 and ADR 0010 decision 3 are not contradicted).
-- [praise] plugins/panel/hooks/reads.ts; plugins/openspec/hooks/roadmap-loop.mjs statusBoard — The code matches ADR 0042 decisions 1 to 4: one classifier for the text and JSON boards, state entries from stateEntryOf/stateFactsOf, the pane runs only status --board, state --change and flow-check --json with --lang, never conduct-check or deliver-check, reads no transcript and writes nothing; ADR 0010 decision 7 holds (old pane files stay, register.tsx imports none); ADR 0017 is marked amended and the config ADRs line is updated; the new test file is in scripts/test-map.json; the simulated train join numbers no ADR and leaves the release files consistent.
+- [important] docs/adr/0042-coordination-panels.md:4,7; openspec/changes/coordination-panels/decisions.md; release.md — Still open: the record keeps its hand number 0042, against ADR 0034 decisions 1 and 3; the exception is now written, with a reason and an end (roadmap line train-ci-citation-allowlist), but it is accepted by the coordinator's session, not by the owner, and ADR 0034 is not amended or superseded, so its review trigger on a hand-written ADR number still fires. The owner's delegation is recorded, but the owner confirms the exception before merge. Not a REQUIRES SUPERSEDER: the change does not inherently need the hand number.
+- [nit] docs/adr/0042-coordination-panels.md:80-83 (decision 4) — Decision 4 now says the pane keeps each read's last good answer in session memory and the time of its last read, and stores nothing outside the session. · fixed in 83b5b196
+- [praise] plugins/openspec/hooks/flow-check.test.mjs; change-state-stages.test.mjs; panel-capture-fixtures.mjs; scripts/test-map.json — No product code changed since round 1, so the conformance of the code to ADR 0042 decisions 1 to 4 stands; the new producer-side tests pin the panel's captures to the commands (decision 2's contract), and the helper and tests are in the test map. ADR 0041 is cited correctly as the precedent for the hand number, which it records itself.
 
-ADRs reviewed: ADR 0042 (`docs/adr/0042-coordination-panels.md`), ADR 0017 (`docs/adr/0017-a-change-state-is-derived-in-one-place.md`), ADR 0034 (`docs/adr/0034-release-at-merge.md`), ADR 0010 (`docs/adr/0010-openspec-as-the-harness.md`), ADR 0040 (`docs/adr/0040-round-29-link-and-criteria-fixes.md`), ADR 0039 and ADR 0041 by citation.
+ADRs reviewed: ADR 0042 (`docs/adr/0042-coordination-panels.md`), ADR 0034 (`docs/adr/0034-release-at-merge.md`), ADR 0041 (`docs/adr/0041-git-seam-tests.md`), ADR 0017, ADR 0010, ADR 0040 (as in round 1, unchanged).
 
 ### Summary
-- 2 findings (0 blocking, 1 important, 1 nit) + 1 praise; open: F1, F2; fixed: none; refuted: none
+- 2 findings (0 blocking, 1 important, 1 nit) + 1 praise; open: F1; fixed: F2; refuted: none
