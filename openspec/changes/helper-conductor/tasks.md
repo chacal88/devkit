@@ -763,7 +763,7 @@ Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
   (`plugins/openspec/hooks/tick-gate.mjs`) and the two sentences of "The conductor" in
   `docs/openspec-flow.md`. Check: `node scripts/test-suite.mjs --test-name-pattern="^(tick-gate AC-3 hook|conductor docs settings)" plugins/openspec/hooks/tick-gate.test.mjs plugins/openspec/hooks/guard.test.mjs`
   passes.
-- [ ] 7.5b A change no checkout of the clone holds (D-29, found when 7.5 was built): the 7.5b rows
+- [x] 7.5b A change no checkout of the clone holds (D-29, found when 7.5 was built): the 7.5b rows
   first, test first (the edited `conductor AC-19 helper-next: a change its worktree archived … ends
   blocked base-only naming the folder, its claim released in the same write`, whose `item-b` half now
   asserts the blocked end, the hold, the owner's line, the `declared` entry and the released claim;

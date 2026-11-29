@@ -1013,7 +1013,7 @@ test('conductor AC-19 precheck: a local branch that holds the folder is reused, 
 
 // Invariant (D-29): `helper-next` judges whether its change is open or done from a freshly fetched base: a change its worktree archived on `chore/archive-<id>` (the folder moved
 // under `archive/`, not committed) or whose folder is only on the fetched `origin/<base>` is never opened again. Layer: `helperNext`. Suite: the conductor tests.
-test('conductor AC-19 helper-next: a change its worktree archived on chore/archive-<id> after its merge, with the main checkout behind origin, is not opened again, and one whose folder is only on the fetched origin is not opened either', () => {
+test('conductor AC-19 helper-next: a change its worktree archived on chore/archive-<id> after its merge, with the main checkout behind origin, is not opened again, and one whose folder is only on the fetched origin ends blocked base-only naming the folder, its claim released in the same write', () => {
   const { root } = conducted(['[ ] item-a', '[ ] item-b']);
   const origin = bareOrigin(root);
   // item-a: merged, then archived in its worktree on chore/archive-item-a; the main checkout holds no folder of it
@@ -1028,13 +1028,45 @@ test('conductor AC-19 helper-next: a change its worktree archived on chore/archi
   git(other, 'commit', '-q', '-m', 'merge item-b');
   git(other, 'push', '-q', 'origin', 'main');
   assert.equal(gitOut(root, ['ls-tree', '-d', '--name-only', 'refs/remotes/origin/main', 'openspec/changes/item-b']), '', 'the clone has not fetched it');
-  for (const id of ['item-a', 'item-b']) {
-    patchFile(root, 'default', (run) => ({ ...run, claims: { [id]: freshClaim('T1') } }));
-    const r = helperNext(root, id);
-    const out = JSON.parse(r.stdout.slice(r.stdout.indexOf('{'))); // an action, or the error of a change no checkout holds
-    assert.notEqual(out.kind, 'start', `${id}: ${r.stdout}`);
-    assert.equal(out.request, undefined, `${id}: nothing is opened`);
-  }
+  patchFile(root, 'default', (run) => ({ ...run, claims: { 'item-a': freshClaim('T1') } }));
+  const a = helperNext(root, 'item-a');
+  const outA = JSON.parse(a.stdout.slice(a.stdout.indexOf('{'))); // an action, or the error of a change no checkout holds
+  assert.notEqual(outA.kind, 'start', `item-a: ${a.stdout}`);
+  assert.equal(outA.request, undefined, 'item-a: nothing is opened');
+  // item-b: the fetched base holds its active folder, no checkout holds it: the drive cannot go on here, so it is blocked base-only in one write
+  patchFile(root, 'default', (run) => ({ ...run, claims: { 'item-b': freshClaim('T1') } }));
+  const b = helperNext(root, 'item-b');
+  assert.equal(b.code, 2, b.stdout);
+  const out = JSON.parse(b.stdout.slice(b.stdout.indexOf('{')));
+  assert.deepEqual([out.kind, out.end], ['end', { state: 'blocked', why: 'base-only' }]);
+  const reason = render('en', 'blocked-why.base-only', { id: 'item-b', base: 'main' });
+  assert.match(reason, /openspec\/changes\/item-b/);
+  const run = fileOf(root);
+  assert.deepEqual([run.holds['item-b'].kind, run.holds['item-b'].params], ['blocked', { why: 'base-only' }]);
+  assert.equal(run.ownerWaits['item-b'].gate, 'decision');
+  assert.equal(run.ownerWaits['item-b'].questions.length, 1);
+  assert.match(run.ownerWaits['item-b'].questions[0], /openspec\/changes\/item-b/);
+  assert.deepEqual(run.declared['item-b'], { state: 'blocked', why: 'base-only', params: { base: 'main' } });
+  assert.equal(run.claims['item-b'], undefined, 'the claim is released in the same write');
+});
+
+test('conductor AC-19 helper-next: a change archived only on the fetched origin, in no checkout of the clone, ends archived and releases its claim in the same write', () => {
+  const { root } = conducted(['[ ] item-c']);
+  const origin = bareOrigin(root);
+  const other = tmpFolder('devkit-conductor-other-');
+  git(other, 'clone', '-q', origin, '.');
+  putFiles(other, { 'openspec/changes/archive/2026-11-29-item-c/proposal.md': '# item-c\n' });
+  git(other, 'add', '-A');
+  git(other, 'commit', '-q', '-m', 'archive item-c');
+  git(other, 'push', '-q', 'origin', 'main');
+  patchFile(root, 'default', (run) => ({ ...run, claims: { 'item-c': freshClaim('T1') } }));
+  const r = helperNext(root, 'item-c');
+  assert.equal(r.code, 0, r.stdout);
+  const out = JSON.parse(r.stdout.slice(r.stdout.indexOf('{')));
+  assert.deepEqual([out.kind, out.end], ['end', { state: 'archived', why: 'archived' }]);
+  const run = fileOf(root);
+  assert.equal(run.holds['item-c'].kind, 'archived');
+  assert.equal(run.claims['item-c'], undefined, 'the claim is released in the same write');
 });
 
 // Invariant (D-27): an id `open` refuses (one letter, `archive`) is blocked `cannot-open` with `open`'s own reply, its owner line and its `declared` entry, and its claim

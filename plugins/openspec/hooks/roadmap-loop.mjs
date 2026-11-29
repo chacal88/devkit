@@ -1563,18 +1563,27 @@ export function helperNext(cwd, id, { env = process.env, lang = 'pt-BR', after =
   refreshBase(base, defaultBase(base), { env: cleanOf(env), memo: fetchBase });
   const open = localFacts(start, emptyRun(), env).open;
   // A change is open, or done, when a checkout holds its folder (active or archived) or its archive branch, the fetched base holds its folder, or the base archived it: only
-  // a change none of these knows is opened (`openingOf`); any other is read by the change loop, which ends an archived one.
-  const known = open.has(id) || knownChange(start, id) !== null
-    || tryGit(base, ['ls-tree', '-d', '--name-only', `refs/remotes/origin/${defaultBase(base)}`, `openspec/changes/${id}`]) !== ''
-    || archivedOnDefault(start, { env, gh }).has(id);
-  const opening = known ? null : openingOf(start, id, file, { env, load, limit, gh, run: readRun(file), lang: l });
-  const action = opening?.action ?? nextAction(cwd, id, { env, lang: l, after, openspec, gh, budget: true, fetchBase });
-  const facts = opening ? { part: null, waitsFor: null, notInHead: false, hasProposal: false } : sessionFacts(start, id, action, { env, openspec, gh });
+  // a change none of these knows is opened (`openingOf`); a checkout's change is read by the change loop, which ends an archived one. One no checkout holds is read from the
+  // fetched base alone (D-29): the base's archive ends it archived, its active folder blocks it `base-only` (the loop reads a change only in a checkout), no `nextAction` runs.
+  const inCheckout = open.has(id) || knownChange(start, id) !== null;
+  const onBase = inCheckout ? null : archivedOnDefault(start, { env, gh }).has(id) ? 'archived'
+    : tryGit(base, ['ls-tree', '-d', '--name-only', `refs/remotes/origin/${defaultBase(base)}`, `openspec/changes/${id}`]) !== '' ? 'folder' : null;
+  const standIn = onBase === 'archived' ? { kind: 'end', end: { state: 'archived', why: 'archived' }, params: { id }, reply: render(l, 'archived', { id }) }
+    : onBase === 'folder' ? { kind: 'end', root: base, branch: null, end: { state: 'blocked', why: 'base-only' }, params: { id, base: defaultBase(base) }, reply: render(l, 'blocked', { id, why: 'base-only', base: defaultBase(base) }) }
+      : null;
+  const opening = inCheckout || standIn ? null : openingOf(start, id, file, { env, load, limit, gh, run: readRun(file), lang: l });
+  const action = standIn ?? opening?.action ?? nextAction(cwd, id, { env, lang: l, after, openspec, gh, budget: true, fetchBase });
+  const facts = opening || standIn ? { part: null, waitsFor: null, notInHead: false, hasProposal: false } : sessionFacts(start, id, action, { env, openspec, gh });
   let printed = action;
   updateRun(file, (run) => {
     if (run.stopping) { delete run.claims[id]; printed = stoppingEnd({ root: action.root ?? null, branch: action.branch ?? null }); return run; }
     pruneOccupied(run, open);
     if (run.claims[id]) run.claims[id].heartbeat = now;
+    if (standIn) { // a change no checkout holds: the base's word, recorded as an opening's hold is
+      printed = helperEnd(run, id, standIn, { now, standing });
+      if (onBase === 'folder') run.declared[id] = { state: 'blocked', why: 'base-only', params: { base: defaultBase(base) } };
+      return run;
+    }
     if (opening) { // the change is not open yet: its opening, or the hold that says why not (D-13: always on this machine, never `--machine`)
       printed = !opening.hold ? action : opening.hold.end?.why === 'cannot-open' ? recordNameInvalid(run, id, opening.hold, now) : helperEnd(run, id, opening.hold, { now, standing });
       return run;
