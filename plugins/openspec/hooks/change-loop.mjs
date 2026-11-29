@@ -1145,11 +1145,11 @@ const CHECK_BEFORE = ['verify', 'review', 'push', 'open-pr', 'open-prs', 'open-t
   'ready-test-branch', 'ready-base'];
 const AGENT_STEPS = ROW_STEPS.filter((s) => ROWS[s].role);
 const BLOCKED_STEP = { 'stop-branch': 'wrong-branch', 'stop-merge-setup': 'merge-setup', 'stop-archive': 'archive-failed', 'stop-not-approved': 'plan-not-approved', blocked: 'pr-problem' };
-const OWNER_STEP = {
+export const OWNER_STEP = Object.freeze({
   ready: 'waiting-merge', 'archive-pr-ready': 'waiting-archive-merge', 'archive-prs-ready': 'waiting-archive-merges', 'stop-review-deadlock': 'waiting-review-dispute',
   'ready-test-branch': 'waiting-merge-test-branch', 'ready-base': 'waiting-merge-base', boarded: 'waiting-train',
   'stop-retro-answers': 'waiting-retro', 'stop-plan-mode': 'waiting-by-hand',
-};
+});
 
 // The exit code of an action: 0 an action or archived, 1 a wait, 2 blocked, 3 the change cannot be read.
 export function exitCodeOf(action) {

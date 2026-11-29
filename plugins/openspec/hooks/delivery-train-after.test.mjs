@@ -17,7 +17,7 @@ import { MESSAGES, render } from './change-loop.mjs';
 import {
   GIT_ENV, git, SUITE, block, trunkAuto, configRepo, startRun, optedIn, GREEN, PENDING, PARTS, recordText, prove, project, addChange, headOf,
   launchTrain, boardedOf, SPEC, train, perform, depEnv, departIn, nextIn, roadmapOfIds, RELEASE_BASE, bumpFiles, gitOf, showOn, addArchive,
-  SUITE_COUNTER, countRuns, recordOn, noScratch, liveTrain, trainLoopFile, endOf, projectConfig, reviewsCli, ciIn,
+  SUITE_COUNTER, countRuns, recordOn, noScratch, liveTrain, trainLoopFile, endOf, projectConfig, reviewsCli, ciIn, bothOnTrain, mergeTrain,
 } from './delivery-train-fixtures.mjs';
 
 // ---------------------------------------------------------------- P9 depart --update
@@ -585,34 +585,6 @@ test('delivery-train P11: a project with no train key judges a change exactly as
 });
 
 // ================================================================ phase 5: after the train merges
-
-// A real train of `alpha` and `beta`: the departure, the push and the pull request of the session steps, green checks; `number` is
-// the train's pull request. Nothing has merged yet.
-function bothOnTrain(model = 'trunk-auto') {
-  const p = project({ model, train: 'true' });
-  addChange(p, 'alpha');
-  addChange(p, 'beta');
-  const r = departIn(p);
-  assert.equal(r.code, 0, JSON.stringify(r.out));
-  for (const step of ['push-train', 'open-train-pr']) {
-    const action = nextIn(p).action;
-    assert.equal(action.step, step);
-    assert.equal(perform(p, action).status, 0, step);
-  }
-  const number = p.sim.prs().find((pr) => pr.head === `train/${r.out.n}`).number;
-  p.sim.setChecks(number, GREEN);
-  return { p, number, n: r.out.n };
-}
-
-// The train's pull request merges with its merge commit; GitHub marks `alpha`'s pull request merged and leaves `beta`'s open. The
-// stub reads a pull request's files when it merges it, so the ones GitHub marks merged go first and the train's merge is the newest.
-function mergeTrain({ p, number }, { markMerged = ['alpha'] } = {}) {
-  for (const id of markMerged) p.sim.merge(p.changes[id].number);
-  p.sim.merge(number);
-  git(p.t.main, 'fetch', '-q', 'origin');
-  for (const c of Object.values(p.changes)) git(c.wt, 'fetch', '-q', 'origin');
-  return p.sim.pr(number).mergeCommit;
-}
 
 const commentOf = (n, trainNumber, mergeCommit) => `Delivered by train ${n} in #${trainNumber} (merge commit ${mergeCommit.slice(0, 7)}).`;
 // The two calls of the skill's row: the comment, then the close.

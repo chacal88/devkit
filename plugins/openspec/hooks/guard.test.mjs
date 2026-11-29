@@ -9,6 +9,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gitViolation, readValue, resolveChange, sanitize, bashWrites, reviewConsensus, readRoadmap, findRoot, changeSchema, changeDir, archiveBranchChange, commandSegments, classify, DEVKIT_SCHEMAS, projectSchema, optedIn } from './guard.mjs';
 
 import * as GUARD from './guard.mjs';
+import * as FC from './flow-check.mjs';
+import { readDevkitSettings } from './change-loop.mjs';
 import { gitRepo, put, commitAll, git as gitIn, openspecStub, typedLine, toolResultLine, transcriptOf, roundRepo } from './test-fixtures.mjs'; // ship-modes tests ride on the same command
 import { startRun, openRun, body as startBody } from './change-loop-fixtures.mjs'; // setup AC-8: an old project opens a change
 import { lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkMarker, envelopeOf } from './roadmap-loop-fixtures.mjs'; // conductor AC-6 ask
@@ -2180,6 +2182,37 @@ test('conductor AC-22 live setting: liveSetting reads the key, an unclosed quote
   writeFileSync(join(root, 'openspec', 'config.yaml'), 'schema: devkit\ndevkit:\n  delivery:\n    model: trunk\n    live: "echo live"\n');
   assert.deepEqual(GUARD.readLiveSetting(root), { command: 'echo live', problem: null });
   assert.deepEqual(GUARD.readLiveSetting(join(root, 'nowhere')), { command: null, problem: null });
+});
+
+// Invariant: a quoted settings value is read to its unescaped closing quote as YAML reads it (helper-conductor D-35, finding (a)): inside double quotes \" is a quote and \\ a backslash, inside single
+// quotes '' is a quote, any other backslash is kept as written; an escaped quote closes nothing. Layer: guard.mjs#plainValue, #quotedValue, #trainSetting and #liveSetting. Suite: guard.
+const trainBlock = (value) => GUARD.parseDevkitBlock(`devkit:\n  delivery:\n    model: trunk-auto\n    train: ${value}\n`);
+test('conductor AC-18 settings: a double-quoted value reads \\\" as a quote and \\\\ as a backslash, so the train is the whole command', () => {
+  const quoted = '"node -e \\"process.exit(0)\\""';
+  assert.equal(GUARD.plainValue(quoted), 'node -e "process.exit(0)"');
+  assert.equal(GUARD.plainValue(`${quoted} # note`), 'node -e "process.exit(0)"', 'a trailing comment is not read');
+  assert.equal(GUARD.plainValue('"a\\\\b"'), 'a\\b');
+  assert.equal(GUARD.plainValue('"a\\nb"'), 'a\\nb', 'any other backslash is kept as written');
+  assert.deepEqual(GUARD.trainSetting(trainBlock(quoted)), { suite: 'node -e "process.exit(0)"', problem: null });
+  assert.deepEqual(GUARD.trainSetting(trainBlock(`${quoted} # note`)), { suite: 'node -e "process.exit(0)"', problem: null });
+  assert.deepEqual(GUARD.liveSetting(GUARD.parseDevkitBlock(`devkit:\n  delivery:\n    model: trunk-auto\n    live: ${quoted}\n`)), { command: 'node -e "process.exit(0)"', problem: null });
+});
+
+test('conductor AC-18 settings: an escaped quote closes no value, so a train ending in \\\" is refused, and a single-quoted value reads \'\' as a quote', () => {
+  assert.deepEqual(GUARD.trainSetting(trainBlock('"npm test \\"')), { suite: null, problem: { kind: 'unknown', setting: 'delivery-train', value: 'npm test "' } });
+  const live = GUARD.liveSetting(GUARD.parseDevkitBlock('devkit:\n  delivery:\n    model: trunk-auto\n    live: "npm test \\"\n'));
+  assert.deepEqual([live.command, live.problem.kind, live.problem.setting], [null, 'unknown', 'delivery-live']);
+  assert.equal(GUARD.plainValue("'it''s'"), "it's");
+  assert.equal(GUARD.plainValue("'a\\b'"), 'a\\b', 'a backslash in single quotes is kept as written');
+});
+
+test('conductor AC-18 settings: flow-check reads with guard\'s plainValue, and the file\'s train reaches readTrainSetting and readDevkitSettings whole', () => {
+  assert.equal(FC.plainValue, GUARD.plainValue);
+  const root = tmpFolder('devkit-settings-quote-');
+  mkdirSync(join(root, 'openspec'), { recursive: true });
+  writeFileSync(join(root, 'openspec', 'config.yaml'), 'schema: devkit\ndevkit:\n  delivery:\n    model: trunk-auto\n    train: "node -e \\"process.exit(0)\\""\n');
+  assert.deepEqual(GUARD.readTrainSetting(root), { suite: 'node -e "process.exit(0)"', problem: null });
+  assert.equal(readDevkitSettings(root).train.suite, 'node -e "process.exit(0)"');
 });
 
 // Invariant: every file this repository's own `delivery.live` command runs exists and is a test file of the suite's map (helper-conductor D-25, field fact 13): a base merge that splits a file must edit the command.

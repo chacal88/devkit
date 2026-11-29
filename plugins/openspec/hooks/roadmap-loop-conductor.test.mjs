@@ -9,14 +9,16 @@ import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { basename } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
-import { git, doRun, doNext, jsonOf, projectWith, roadmapText, cmd, FLAGS, cleanEnvLoop, ownerAct, grillAct, agentAct, world, put as putFiles, addOpen } from './test-fixtures.mjs';
+import { git, doRun, doNext, jsonOf, projectWith, roadmapText, cmd, FLAGS, cleanEnvLoop, ownerAct, grillAct, agentAct, world, put as putFiles, addOpen, run as decideRun, rowOf, nextOf, reportOf, endOf as reportEnd, FLOWS } from './test-fixtures.mjs';
 import { projectWithRoadmaps, upChange, approve, sdFacts, implAct, blockedAct, archivedAct, githubAct, sessionAct, skillMd, sectionOf } from './roadmap-loop-fixtures.mjs';
 import { render, nextAction } from './change-loop.mjs';
+import * as CHANGE_LOOP_MODULE from './change-loop.mjs';
 import * as GUARD from './guard.mjs';
 import { listWorktrees, approvalState } from './deliver-check.mjs';
 import { runFilePath, runFiles, runFileOfChange, readRun, emptyRun, tickReady, localFacts, localRunFilePath, localRunFiles, pruneOccupied, CLAIM_STALE_MS, limitOf, capacityOf, gatesOf, concurrencyOf } from './run-file.mjs';
 import { placeDecision, limitOf as limitOfLoop, sweepRun, helperEnd, sessionDecide, runCommand, capSentence, mergeGate, boardOf } from './roadmap-loop.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
+import { bothOnTrain, mergeTrain, roadmapOfIds } from './delivery-train-fixtures.mjs';
 import { lkProject, lkStopInput, lkAgentInput, lkOpts, withTmp, recordOf, nothingRecorded, lkTranscript, lkPlain, lkAssistant, lkResult, lkTyped, lkMarker, lkRun, envelopeOf, firingOf, lkCommandText, lkBase, lkSandbox, lkStored, BRIEF, PLANNER_TYPE, LK_SESSION } from './roadmap-loop-fixtures.mjs';
 import { promptOf, rootOfPrompt } from './tick-gate.mjs';
 import { roadmapStopDecision, roadmapAgentDecision, roadmapSubagentStopDecision } from './roadmap-loop.mjs';
@@ -934,6 +936,44 @@ test('conductor AC-18 tick: a boarded change gives a train claim before any chan
   assert.equal(fileOf(root).train.claim.session, 'T1');
 });
 
+test("conductor AC-18 train-end: a merged train deletes the boarded hold of every run file's changes, and the next tick claims the carried change and dispatches no train", () => {
+  const { root } = conducted(['[ ] d1'], '1', { named: ['[ ] a1'] });
+  doRun(root, 'alpha 1');
+  patchFile(root, 'default', (run) => ({ ...run, holds: { d1: boardedHold() } }));
+  patchFile(root, 'alpha', (run) => ({ ...run, holds: { a1: boardedHold() } }));
+  assert.equal(ticked(tick(root)).claim.train, true);
+  const end = trainEnd(root, 'merged');
+  assert.equal(end.code, 0, end.stdout);
+  assert.deepEqual([fileOf(root).holds.d1, fileOf(root, 'alpha').holds.a1], [undefined, undefined]);
+  assert.equal(localFacts(root, fileOf(root), {}).boarded, false);
+  const t = ticked(tick(root, 'T2'));
+  assert.deepEqual([t.claim.change, t.claim.train], ['d1', undefined], 'the carried change is claimed, no train is dispatched');
+});
+
+test('conductor AC-18 train-end: a change a merged train carried is claimed by the next tick, and its drive reaches its retro, or the close of its pull request GitHub left open', () => {
+  const ride = bothOnTrain('trunk-auto', { roadmap: roadmapOfIds('alpha', 'beta'), staged: true });
+  const { p } = ride;
+  const root = p.t.main;
+  const id = installs(doRun(root, '2'))[0].input.taskId;
+  installed(root, '2', id);
+  const sim = { env: { ...cleanEnvLoop, ...p.sim.env }, gh: p.sim.gh(root) };
+  for (const change of ['alpha', 'beta']) patchFile(root, 'default', (run) => ({ ...run, holds: { ...run.holds, [change]: boardedHold() } }));
+  assert.equal(ticked(tick(root, 'T1', [], sim)).claim.train, true, 'the first tick dispatches the train');
+  mergeTrain(ride);
+  const end = cmd(root, ['train-end', '--kind', 'merged', ...FLAGS], sim);
+  assert.equal(end.code, 0, end.stdout);
+  assert.deepEqual(Object.values(fileOf(root).holds).filter((h) => h.kind === 'boarded'), [], 'no boarded hold stays');
+  assert.equal(localFacts(root, fileOf(root), {}).boarded, false);
+  const first = ticked(tick(root, 'T2', [], sim));
+  assert.deepEqual([first.claim.change, first.claim.train], ['alpha', undefined]);
+  const second = ticked(tick(root, 'T3', [], sim));
+  assert.deepEqual([second.claim.change, second.claim.train], ['beta', undefined]);
+  const alpha = jsonOf(cmd(root, ['helper-next', '--change', 'alpha', '--session', 'T2', ...FLAGS], sim).stdout);
+  assert.deepEqual([alpha.kind, alpha.step, alpha.stage], ['session', 'retro', 'retro'], JSON.stringify(alpha));
+  const beta = jsonOf(cmd(root, ['helper-next', '--change', 'beta', '--session', 'T3', ...FLAGS], sim).stdout);
+  assert.deepEqual([beta.kind, beta.step, beta.stage], ['session', 'close-boarded-pr', 'delivery'], JSON.stringify(beta));
+});
+
 test('conductor AC-18 train-end: a departed train holds github for ten minutes, and nothing is dispatched before its recheckAt', () => {
   const { root } = conducted(['[ ] a', '[ ] b'], '2');
   patchFile(root, 'default', (run) => ({ ...run, holds: { b: boardedHold() } }));
@@ -992,9 +1032,76 @@ test('conductor AC-18 tick: a boarded change of alpha and one of the default run
   assert.equal(ticked(tick(root, 'T2')).claim, null, 'one train only: nothing else is ready');
 });
 
-test('conductor AC-18 helper-next: a boarded end is the boarded hold, not an owner line', () => {
-  const { run: r } = endOf({ ...ownerAct('a', 'boarded'), end: { state: 'waiting-for-owner', why: 'boarded' } });
-  assert.deepEqual([r.holds.a.kind, r.ownerWaits.a, r.claims.a], ['boarded', undefined, undefined]);
+// The ends change-loop's own `decide` gives (D-34), not a hand-made `why`: the delivery stage's next step is the checker's row, as the loop's tests build it.
+const DELIVERY = { next: nextOf(FLOWS.devkit, 'delivery', 'not-pushed', { number: 12 }) };
+const decided = (row, facts = {}) => decideRun({ rep: DELIVERY, facts: { row, ...facts } });
+
+test("conductor AC-18 helperEnd: the loop's boarded end, waiting-train as decide gives it for a change's boarded step and an archive's, is the boarded hold with no owner line", () => {
+  for (const archiving of [false, true]) {
+    const act = decided(rowOf('boarded', { number: 7 }), { archiving });
+    assert.deepEqual([act.end.state, act.end.why], ['waiting-for-owner', 'waiting-train'], `archiving ${archiving}`);
+    const { run: r } = endOf(act);
+    assert.deepEqual([r.holds.a.kind, r.ownerWaits.a, r.claims.a], ['boarded', undefined, undefined], `archiving ${archiving}`);
+    assert.equal(act.end.why, CHANGE_LOOP_MODULE.OWNER_STEP.boarded, 'the reader and the loop share the table');
+  }
+});
+
+test("conductor AC-18 tick: after helperEnd records the loop's waiting-train end in the run file, localFacts reads boarded, tickReady gives @train and the next tick claims the train, not the next item", () => {
+  const { root } = conducted(['[ ] a', '[ ] b'], '2');
+  patchFile(root, 'default', (r) => {
+    r.claims.a = freshClaim('T1');
+    helperEnd(r, 'a', decided(rowOf('boarded', { number: 7 })), { now: AT, standing: noStanding });
+    return r;
+  });
+  const stored = fileOf(root);
+  assert.deepEqual([stored.holds.a.kind, stored.ownerWaits.a], ['boarded', undefined]);
+  assert.equal(localFacts(root, stored, {}).boarded, true);
+  assert.equal(tickReady(stored, localFacts(root, stored, {}), NOW).ready, '@train');
+  const t = ticked(tick(root, 'T2'));
+  assert.equal(t.claim.train, true, 'the train, not b');
+  assert.deepEqual(fileOf(root).claims, {});
+});
+
+test("conductor AC-4 helperEnd: the loop's GitHub waits, built by decide (checks, merge, archive-merge, train, silent), are the github hold with no train mark and a recheck in ten minutes", () => {
+  const cases = [
+    ['wait-checks', { pending: ['build'] }, {}, 'checks'], ['wait-merge', { number: 12 }, {}, 'merge'], ['wait-merge', { number: 13 }, { archiving: true }, 'archive-merge'],
+    ['on-train', { number: 40, train: 4 }, {}, 'train'], ['wait-train', { number: 40, train: 4 }, {}, 'train'], ['stop-merge-setup', { reason: 'gh api repos/o/r: HTTP 403' }, { offline: true }, undefined],
+  ];
+  for (const [step, extra, facts, what] of cases) {
+    const act = decided(rowOf(step, extra), facts);
+    assert.equal(act.end.state, 'waiting-on-github', step);
+    assert.equal(act.end.why, 'waiting-github', step);
+    assert.equal(act.params.what, what ?? 'silent', step);
+    const { run: r } = endOf(act);
+    assert.deepEqual([r.holds.a.kind, r.holds.a.params, r.ownerWaits.a, r.claims.a], ['github', {}, undefined, undefined], step);
+    assert.equal(Date.parse(r.holds.a.recheckAt) - Date.parse(AT), 10 * 60_000, step);
+  }
+});
+
+test('conductor AC-15 sweepRun: a github hold of the loop\'s train wait is renewed while the change still waits on GitHub and dropped once it does not, whatever the train record says', () => {
+  const { run: r } = endOf(decided(rowOf('on-train', { number: 40, train: 4 })));
+  const sweep = (waiting) => sweepRun(run({ queue: ['a'], holds: { a: { ...r.holds.a, recheckAt: minutes(-1) } } }), { archived: new Set(), waiting: () => waiting, now: NOW, trainBusy: true });
+  assert.equal(sweep(true).holds.a.recheckAt, minutes(10), 'the change still waits on its train pull request: renewed');
+  assert.equal(sweep(false).holds.a, undefined, 'its pull request merged: claimable, though a train is busy');
+});
+
+test("conductor AC-7 helperEnd: the loop's archived ends, built by decide (an archived report, the archive's archived step), are the archived hold with no owner line", () => {
+  const report = { ...reportOf(FLOWS.devkit, { end: reportEnd('archived', null, 'archived') }), stages: [] };
+  for (const act of [decideRun({ report, facts: { archiving: true, row: rowOf('archived') } }), decided(rowOf('archived'), { archiving: true })]) {
+    assert.deepEqual([act.end.state, act.end.why], ['archived', 'archived']);
+    const { run: r } = endOf(act);
+    assert.deepEqual([r.holds.a.kind, r.ownerWaits.a, r.claims.a], ['archived', undefined, undefined]);
+  }
+});
+
+test("conductor AC-7 helperEnd: the loop's other blocked ends, built by decide (merge-setup, previous-script, no-place), are the blocked hold naming that reason with one owner line of gate decision", () => {
+  const previous = decideRun({ report: { ...reportOf(FLOWS.devkit, {}), script: 'previous', stages: [], previous: { finishedBy: 'ship-change' } } });
+  const noPlace = decided(rowOf('implement', { phase: 1 }), { place: { taken: false, held: 1, places: 1, machine: 'avel' } });
+  for (const [act, why] of [[decided(rowOf('stop-merge-setup')), 'merge-setup'], [previous, 'previous-script'], [noPlace, 'no-place']]) {
+    assert.deepEqual([act.end.state, act.end.why], ['blocked', why], why);
+    const { run: r } = endOf(act);
+    assert.deepEqual([r.holds.a.kind, r.holds.a.params.why, r.ownerWaits.a.gate, r.ownerWaits.a.questions.length, r.claims.a], ['blocked', why, 'decision', 1, undefined], why);
+  }
 });
 
 // ---------------------------------------------------------------- the check before an opening (D-22)
@@ -1145,7 +1252,10 @@ test('conductor AC-19 skip: records the skipped hold with its source and one lin
 
 test('conductor AC-20 escalation: a not-delivered end is the escalated hold, its request names it, and its answer reopens the requirements and makes the item ready', () => {
   const root = claimedChange();
-  const { run: r } = endOf(blockedAct('a', 'not-delivered', { stage: 'proposal' }));
+  // The loop's own K2 end (change-loop-next.test.mjs): a stage handed to its agent at an earlier fingerprint and still pending with no file.
+  const k2 = decideRun({ rep: { next: nextOf(FLOWS.devkit, 'tasks', 'no-file'), stages: { tasks: { state: 'pending', reasonCode: 'no-file' } } }, facts: { after: 'tasks/tasks@before' } });
+  assert.deepEqual([k2.end.state, k2.end.why], ['blocked', 'not-delivered']);
+  const { run: r } = endOf(k2);
   assert.deepEqual([r.holds.a.kind, r.ownerWaits.a, r.claims.a], ['escalated', undefined, undefined]);
   patchFile(root, 'default', (run) => ({ ...run, holds: r.holds, claims: {} }));
   const req = requestOf(root, 'decision', draftOf(REQUEST()));

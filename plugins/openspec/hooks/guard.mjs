@@ -89,22 +89,35 @@ export function findRoot(start) {
   }
 }
 
+// A text that starts with a quote, read to its closing quote as YAML reads it (helper-conductor D-35): inside double quotes `\"` is a quote and `\\` a backslash, inside single
+// quotes `''` is a quote, any other backslash is kept as written, both characters. `closed` is false when no unescaped quote of its kind closes it; the value is then the rest of the line.
+function quotedValue(text) {
+  const quote = text[0];
+  let value = '';
+  for (let i = 1; i < text.length; i += 1) {
+    const c = text[i];
+    const next = text[i + 1];
+    if (quote === '"' && c === '\\' && (next === '"' || next === '\\')) { value += next; i += 1; }
+    else if (quote === "'" && c === "'" && next === "'") { value += "'"; i += 1; }
+    else if (c === quote) return { value, closed: true };
+    else value += c;
+  }
+  return { value, closed: false };
+}
+
+const isQuote = (c) => c === '"' || c === "'";
+
 // The value of a `key: value` line: quoted or not, with an optional trailing `# comment`.
 export function plainValue(raw) {
   const text = raw.replace(/\r$/, '').trim();
-  const quote = text[0];
-  if (quote === '"' || quote === "'") {
-    const end = text.indexOf(quote, 1);
-    return end === -1 ? text.slice(1) : text.slice(1, end);
-  }
+  if (isQuote(text[0])) return quotedValue(text).value;
   return text.replace(/(^|\s)#.*$/, '').trim();
 }
 
-// True when the raw value starts with a quote and has no second quote of the same kind.
+// True when the raw value starts with a quote that no unescaped quote of the same kind closes.
 function unclosedQuote(raw) {
   const text = raw.replace(/\r$/, '').trim();
-  const quote = text[0];
-  return (quote === '"' || quote === "'") && text.indexOf(quote, 1) === -1;
+  return isQuote(text[0]) && !quotedValue(text).closed;
 }
 
 const DELIVERY_KEYS = ['model', 'base', 'test_branch', 'train', 'live'];

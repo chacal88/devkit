@@ -728,7 +728,7 @@ devkit:
     train: "node scripts/test-suite.mjs && python3 scripts/check.py"
 ```
 
-The key is refused, and nothing runs (exit 3 in the checkers, a `setting-unknown` reply in the loops), in three cases: with the model `two-prs`, because that model delivers each change through pull requests of its own; with no `model`; and with a value that opens a quote it never closes. An empty value is no train. A `#` inside an unquoted value starts a comment, as for every key, so a command that holds one is quoted. The parser never splits or runs the value.
+The key is refused, and nothing runs (exit 3 in the checkers, a `setting-unknown` reply in the loops), in three cases: with the model `two-prs`, because that model delivers each change through pull requests of its own; with no `model`; and with a value that opens a quote it never closes. An empty value is no train. A `#` inside an unquoted value starts a comment, as for every key, so a command that holds one is quoted. A quoted value is read to its closing quote as YAML reads it: inside double quotes `\"` is a quote and `\\` a backslash, inside single quotes `''` is a quote, and any other backslash is kept as written, so a quote that is escaped closes nothing and a value that ends in one is an unclosed quote; a command that needs a newline or a tab is a script the key runs. The parser never splits or runs the value.
 
 Without the key nothing changes: every row of the delivery contract, every action of the loops and every check of `devkit-reviews` returns what it returned before, and `release-merge.mjs --base` is as it was.
 

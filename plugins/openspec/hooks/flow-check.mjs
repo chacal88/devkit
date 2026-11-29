@@ -7,7 +7,7 @@ import { dirname, join, relative, delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { findRoot, DEVKIT_SCHEMAS, openspecCli, openspecRefusal, STAGE_HEADER, parseStageHeader, FlowUsageError, readFlow, readFlowFile, FLOW_LANGS, changeFlow, changeSchemaAt, parseDevkitBlock, changeDevkitBlock, budgetValue, spendOf, spendSources, spendLines } from './guard.mjs';
+import { findRoot, DEVKIT_SCHEMAS, openspecCli, openspecRefusal, STAGE_HEADER, parseStageHeader, FlowUsageError, readFlow, readFlowFile, FLOW_LANGS, changeFlow, changeSchemaAt, parseDevkitBlock, plainValue, changeDevkitBlock, budgetValue, spendOf, spendSources, spendLines } from './guard.mjs';
 import { gitFacts, staleness, ownFiles, stalenessBase, fencedLines, readReviews, locateChange, schemaOf, deliveryConfig, ShipConfigError, deliveryOf, findTestPr, checksItem, waitingFor, currentBranch, defaultBranches, archiveHeads, trainFacts, isDevkitScript, releaseEditOf, namesReleaseTag, RELEASE_NOTE, authorizedRounds, approvalState, planRevision, planRevisedSince, headInBase } from './deliver-check.mjs';
 import { makeGh } from './merge-setup.mjs';
 
@@ -97,16 +97,8 @@ export function stageFiles(dir, file) {
   return paths.map((path) => ({ path, header: parseStageHeader(readFileSync(join(dir, path), 'utf8')), mtimeMs: statSync(join(dir, path)).mtimeMs }));
 }
 
-// The value of a `key: value` line: quoted or not, with an optional trailing `# comment`.
-export function plainValue(raw) {
-  const text = raw.replace(/\r$/, '').trim();
-  const quote = text[0];
-  if (quote === '"' || quote === "'") {
-    const end = text.indexOf(quote, 1);
-    return end === -1 ? text.slice(1) : text.slice(1, end);
-  }
-  return text.replace(/(^|\s)#.*$/, '').trim();
-}
+// The value of a `key: value` line is read by guard's `plainValue`, the one rule of every settings reader (helper-conductor D-35).
+export { plainValue };
 
 // The flags of the grill's `Classification: ... flags=[..]` line in the change's requirements.md, lower-cased: none
 // when the file or the line is missing. No other line of the file is read.

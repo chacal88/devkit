@@ -830,7 +830,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   `plugins/openspec/skills/devkit/SKILL.md`. Files: those five, and the two test files. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(conductor (locks|AC-2|skill typed)|tick-gate AC-3 hook|change-loop replies|project-loop start)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/tick-gate.test.mjs plugins/openspec/hooks/change-loop-next.test.mjs plugins/openspec/hooks/project-loop-rounds.test.mjs`
   passes.
-- [ ] 7.12 A boarded change's end holds it boarded (D-34, defect 9): the D-34 rows first, test first,
+- [x] 7.12 A boarded change's end holds it boarded (D-34, defect 9): the D-34 rows first, test first,
   each fed the end change-loop really produces, built by `test-fixtures.mjs`'s `run` (the loop's
   `decide`, with `rowOf(<step>)` and the facts D-34 names) or taken from `mergeGate`'s,
   `sessionDecide`'s, `openingOf`'s or the stand-in's output, never a hand-made `why`: the edited
@@ -854,7 +854,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   `grep -cE "^test\('conductor AC-(4|7|18) helperEnd: the loop's" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
   prints `4`: the new rows keep the `AC-4`, `AC-7` and `AC-18` prefixes D-15 gives them, so the run
   pattern above selects them and this count proves they exist.
-- [ ] 7.13 A merged train lets its changes go on (D-34, defect 10): the D-34 rows of this task first,
+- [x] 7.13 A merged train lets its changes go on (D-34, defect 10): the D-34 rows of this task first,
   test first: the new `conductor AC-18 train-end: a merged train deletes the boarded hold of every run
   file's changes …`, seen red at 9fa54e09 (the holds stay `boarded` and the tick claims a train
   again), and the new whole-way `conductor AC-18 train-end: a change a merged train carried is claimed
@@ -890,7 +890,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   time. Files: `openspec/roadmaps/coordinator.md`. Check:
   `grep -cE "^- \[ \] (lite-task-checks-before-commit|merge-setup-at-base) \(after: helper-conductor\)" openspec/roadmaps/coordinator.md`
   prints `2`, and `python3 scripts/check.py` exits 0.
-- [ ] 7.15 A quoted settings value read to its unescaped closing quote (D-35, finding (a)): the D-35
+- [x] 7.15 A quoted settings value read to its unescaped closing quote (D-35, finding (a)): the D-35
   rows first, test first: the three new `conductor AC-18 settings: …` tests in
   `plugins/openspec/hooks/guard.test.mjs`, each seen red at af6cb407 (`node -e \`; the suite
   `npm test \` with no problem, and `it`; two `plainValue` functions), and the K rows of D-35 read and

@@ -46,7 +46,7 @@ import { locateChange, readPhases } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import {
   render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, runFactsOf, PLAN_NOT_HELD, partOfStage,
-  HOOKS_DIR, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, withLockFile, HELD_TEXT,
+  HOOKS_DIR, OWNER_STEP, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, withLockFile, HELD_TEXT,
   loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction, NAME, refreshBase, knownChange,
 } from './change-loop.mjs';
 import { readiness, liveRuns, startRun, pauseRun, resumeRun, cancelRun, pendingRequests, CHANGE_LOOP } from './compozy-driver.mjs';
@@ -1275,7 +1275,7 @@ export function sweepRun(run, { archived, waiting, now, trainBusy = false }) {
     if (archived.has(id)) {
       if (held?.kind !== 'archived') run.holds[id] = { kind: 'archived', at: stamp, recheckAt: null, params: {} };
     } else if (held?.kind === 'github' && !(Date.parse(held.recheckAt ?? '') > at)) {
-      if (held.params?.why === 'train' ? trainBusy : waiting(id)) run.holds[id] = { ...held, at: stamp, recheckAt: new Date(at + GITHUB_RECHECK_MS).toISOString() }; // a merge held for the train waits for the train, not for GitHub
+      if (held.params?.why === HELD_FOR_TRAIN ? trainBusy : waiting(id)) run.holds[id] = { ...held, at: stamp, recheckAt: new Date(at + GITHUB_RECHECK_MS).toISOString() }; // a merge held for the train waits for the train, not for GitHub
       else delete run.holds[id];
     }
   }
@@ -1415,6 +1415,9 @@ function tickRecordedCmd(args, ctx) {
 const AFTER_RECHECK_MS = 30 * 60 * 1000;
 const plus = (now, ms) => new Date(Date.parse(now) + ms).toISOString();
 
+// The mark a github hold carries when a merge step waits for the clone's train (D-25, D-34): written by `mergeGate` and `helperEnd`, read by `sweepRun`.
+const HELD_FOR_TRAIN = 'train';
+
 const safeGate = (action) => { try { return gateOf(action); } catch { return 'decision'; } };
 
 // What a conducted run records for the action a change's drive reached, in place on `run` (D-7's table), and what is printed: a wait or an end writes its hold
@@ -1430,12 +1433,12 @@ export function helperEnd(run, id, action, { now, standing }) {
   }
   if (action.kind === 'end') {
     const { state, why } = action.end;
-    if (state === 'waiting-on-github') { hold('github', { recheckAt: plus(now, GITHUB_RECHECK_MS), ...(why === 'train' ? { params: { why: 'train' } } : {}) }); return action; }
+    if (state === 'waiting-on-github') { hold('github', { recheckAt: plus(now, GITHUB_RECHECK_MS), ...(why === HELD_FOR_TRAIN ? { params: { why: HELD_FOR_TRAIN } } : {}) }); return action; }
     if (state === 'archived') { hold('archived'); return action; }
     if (state === 'blocked' && why === 'not-delivered') { hold('escalated'); return action; } // a stage agent's escalation: its request is written next (D-23)
     if (state === 'blocked') { hold('blocked', { params: { why } }); run.ownerWaits[id] = ownerLine('decision', now, { questions: [action.reply] }); return action; }
     if (state === 'waiting-for-owner') {
-      if (why === 'boarded') { hold('boarded'); return action; }
+      if (why === OWNER_STEP.boarded) { hold('boarded'); return action; }
       const gate = safeGate(action);
       const delegation = standing?.delegations?.[gate];
       if (delegation) {
@@ -1466,7 +1469,7 @@ export function mergeGate(action, id, run, { start, lang }) {
   const train = standing?.claim && liveClaim(standing.claim) ? 'claim' : standing?.hold?.kind === 'github' ? 'hold' : null;
   if (train !== null) {
     const reply = lang === 'pt-BR' ? 'Um trem de entrega está a caminho: o merge espera o fim dele.' : 'A delivery train is under way: the merge waits for its end.';
-    return { ...action, kind: 'end', end: { state: 'waiting-on-github', why: 'train' }, params: { id }, reply };
+    return { ...action, kind: 'end', end: { state: 'waiting-on-github', why: HELD_FOR_TRAIN }, params: { id }, reply };
   }
   const head = action.detail?.head;
   const command = readLiveSetting(mainRoot(start)).command;
@@ -1883,7 +1886,7 @@ const TRAIN_LEFT = {
 const BASE_RED = { en: 'The base itself fails its tests: no train departs until you decide.', 'pt-BR': 'A própria base falha nos testes: nenhum trem sai até você decidir.' };
 
 // `train-end --kind departed|merged|owner|base-red [--change <id> --why red|conflict]...` (D-21): the train's end, recorded in the default run file in one `updateRun` that
-// releases its claim, and each change the train left behind in its own run file: `red` is a blocked hold with its line for the owner, `conflict` drops the boarded hold.
+// releases its claim, and each change the train left behind in its own run file: `red` is a blocked hold with its line for the owner, `conflict` drops the boarded hold. A merged train drops every boarded hold of every run file first (D-34).
 function trainEndCmd(args, ctx) {
   const opts = parseOpts(args, { values: ['--kind', '--lang', '--load-limit'], multi: ['--change', '--why'] });
   const kind = opts.value['--kind'];
@@ -1904,6 +1907,15 @@ function trainEndCmd(args, ctx) {
     }
     return run;
   }, { sleep: ctx.lockSleep });
+  // A merged train delivered the changes it carried: no `boarded` hold of any run file outlives it (D-34), so each goes on to its retro, its archive or its live check.
+  if (kind === 'merged') {
+    for (const { file } of runFiles(start)) {
+      updateRun(file, (run) => {
+        for (const [id, held] of Object.entries(run.holds)) if (held.kind === 'boarded') delete run.holds[id];
+        return run;
+      }, { sleep: ctx.lockSleep });
+    }
+  }
   changes.forEach((id, i) => {
     updateRun(runFileOfChange(start, id), (run) => {
       if (whys[i] === 'red') {
