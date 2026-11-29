@@ -16,6 +16,9 @@ import * as roadmap from './roadmap-loop.mjs';
 import {
   OFFLINE, STAGES, VALUES, DEFAULTS, tableText, featWith, PLAN_OF, devkit, lite, at, typedAt, FAILED, sessionWorld, countReads, withTmpDir,
 } from './stage-models-fixtures.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- the retry in a roadmap run (D-5)
 

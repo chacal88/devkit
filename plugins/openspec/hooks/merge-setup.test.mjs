@@ -5,13 +5,15 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, copyFileSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { DEVKIT_REVIEWS_CHECK, WORKFLOW_PATH, RULESET_NAME, MERGE_METHODS, mergeSetup, requiredChecks } from './merge-setup.mjs';
 import * as M from './merge-setup.mjs';
 import { makeGh } from './deliver-check.mjs';
 import { fakeGh, gitRepo, put, commitAll } from './test-fixtures.mjs';
 import { noteRepo, ciProve, stepCommit } from './deliver-check-fixtures.mjs';
+import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, '..', '..', '..');
@@ -191,7 +193,7 @@ test('workflow (the setup template): deliver-check --ci and guard.mjs ci run fro
   const root = gitRepo({ changes: { feat: { 'tasks.md': '- [x] 1.1 a\n' } } });
   const env = { ...process.env, DEVKIT_BRANCH: '', DEVKIT_CHANGE: '', GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_EVENT_PATH: '' };
   for (const args of [[join(dir, 'deliver-check.mjs'), '--ci', '--json'], [join(dir, 'guard.mjs'), 'ci', '--json']]) {
-    const r = spawnSync('node', args, { cwd: root, encoding: 'utf8', env });
+    const r = spawnNodeSync('node', args, { cwd: root, encoding: 'utf8', env });
     assert.equal(r.status, 1, `${basename(args[0])}: ${r.stderr}`);
     const j = JSON.parse(r.stdout);
     assert.deepEqual([j.mode, j.change, j.pass], ['ci', 'feat', false], basename(args[0]));
@@ -210,7 +212,7 @@ test('release-note AC-9 boundary: deliver-check --ci and guard.mjs ci run from t
   stepCommit(root);
   const env = { ...process.env, DEVKIT_BRANCH: '', DEVKIT_CHANGE: '', GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_EVENT_PATH: '' };
   for (const args of [[join(dir, 'deliver-check.mjs'), '--ci', '--json'], [join(dir, 'guard.mjs'), 'ci', '--json']]) {
-    const r = spawnSync('node', args, { cwd: root, encoding: 'utf8', env });
+    const r = spawnNodeSync('node', args, { cwd: root, encoding: 'utf8', env });
     assert.doesNotMatch(r.stderr, /ERR_MODULE_NOT_FOUND|Cannot find module/, basename(args[0]));
     assert.equal(r.status, 0, `${basename(args[0])}: ${r.stdout}${r.stderr}`);
     const j = JSON.parse(r.stdout);
@@ -222,7 +224,7 @@ test('guard.mjs ci with deliver-check.mjs but without merge-setup.mjs fails clos
   const dir = tmpFolder('devkit-partial-');
   for (const n of ['guard.mjs', 'deliver-check.mjs']) copyFileSync(join(here, n), join(dir, n));
   const root = gitRepo({ changes: { feat: { 'tasks.md': '- [x] 1.1 a\n' } } });
-  const r = spawnSync('node', [join(dir, 'guard.mjs'), 'ci'], { cwd: root, encoding: 'utf8', env: { ...process.env, DEVKIT_BRANCH: '', DEVKIT_CHANGE: '', GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_EVENT_PATH: '' } });
+  const r = spawnNodeSync('node', [join(dir, 'guard.mjs'), 'ci'], { cwd: root, encoding: 'utf8', env: { ...process.env, DEVKIT_BRANCH: '', DEVKIT_CHANGE: '', GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_EVENT_PATH: '' } });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /guard\.mjs ci needs deliver-check\.mjs and merge-setup\.mjs in the same folder/);
 });

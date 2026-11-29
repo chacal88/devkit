@@ -16,6 +16,9 @@ import { gitRepo, put, commitAll, git, fakeGh, openspecStub, PR_FILES_KEY, TASKS
 import { collectState, nextStep, approvalState } from './deliver-check.mjs';
 import { conductState } from './conduct-check.mjs';
 import { REL_CONFIG, NOTE_TEXT, DECISIONS, ADR_FEAT, releaseLayout, stepCommit } from './deliver-check-fixtures.mjs';
+import { fakeGitFile, fakeGitActive, realGit, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const SHA7 = 'a1b2c3d';
 const SHA40 = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678';
@@ -127,7 +130,7 @@ let projectCache = null;
 function schemaProject() {
   if (projectCache) return projectCache;
   const root = tmpFolder('devkit-flow-');
-  run(root, 'git', 'init', '-q');
+  git(root, 'init', '-q');
   run(root, 'openspec', 'init', '--tools', 'none', '--no-animation', '.');
   run(root, 'bash', INSTALL, '.');
   run(root, 'openspec', 'new', 'change', 'x', '--schema', 'devkit');
@@ -265,7 +268,7 @@ function readFlowOf(schema) {
 
 function guardRun(mode, cwd, input = {}, env = {}) {
   const clean = { DEVKIT_BYPASS: '', DEVKIT_CHANGE: '', DEVKIT_BRANCH: '', GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_EVENT_PATH: '' };
-  const r = spawnSync('node', [GUARD, mode], { cwd, input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...clean, ...env } });
+  const r = spawnNodeSync('node', [GUARD, mode], { cwd, input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...clean, ...env } });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
 
@@ -1042,14 +1045,16 @@ test('own-files AC-1 stages: an unrelated merge of origin/main keeps unit-tests,
 const OWN_FLOW_TWO_PRS = 'schema: devkit\ndevkit:\n  delivery:\n    model: two-prs\n    base: develop\n    test_branch: staging\n';
 const ownStages = (report) => ['unit-tests', 'evidence', 'review'].map((id) => stageOf(report, id).state);
 
-test('own-files AC-7 stages: the configured base (two-prs) is the branch collectFlow exempts the merge of, not main', () => {
+test('own-files AC-7 stages: the configured base (two-prs) is the branch collectFlow exempts the merge of, not main', (t) => {
+  realGit(t);
   const current = ownMergedReadout('src/base.ts', { base: 'develop', config: OWN_FLOW_TWO_PRS });
   assert.deepEqual(ownStages(current.report), ['passed', 'passed', 'passed'], 'base develop: the unrelated merge keeps the stages');
   const viaMain = ownMergedReadout('src/base.ts', { base: 'develop', config: 'schema: devkit\nship:\n  devkit: plan\n' });
   assert.equal(stageOf(viaMain.report, 'unit-tests').state, 'stale', 'without the configured base the main fallback judges the same repository stale');
 });
 
-test('own-files AC-7 stages: GITHUB_BASE_REF is the base collectFlow exempts the merge of, ahead of main', () => {
+test('own-files AC-7 stages: GITHUB_BASE_REF is the base collectFlow exempts the merge of, ahead of main', (t) => {
+  realGit(t);
   const via = ownMergedReadout('src/base.ts', { base: 'develop', env: { GITHUB_BASE_REF: 'develop' } });
   assert.deepEqual(ownStages(via.report), ['passed', 'passed', 'passed'], 'GITHUB_BASE_REF=develop');
   assert.equal(stageOf(ownMergedReadout('src/base.ts', { base: 'develop' }).report, 'unit-tests').state, 'stale', 'the same repository without it falls back to main');
@@ -1363,13 +1368,14 @@ const PREVIOUS_PT = `Esta change começou no roteiro anterior: os arquivos dela 
 const PREVIOUS_EN = `This change began under the previous script: its files carry no stage header. Today's flow finishes it (ship-change, led by deliver-check). This command stops nothing.
 `;
 
-let sampleCache = null;
+const sampleCaches = new Map(); // by whether the fake serves git: a real-layer test builds its own sample
 // `add-csv-export` (design D-7 and D-12): a devkit change written with the new script, every stage up to the
 // demonstration passed, the plan readiness at attempt 2, the code review failed at attempt 1. Invariant (T-22, D-13): the readout of the approved
 // sample change reads as the owner approved it; layer: the readout; suite: flow-check. The change records `x-devkit-flow: 2`, as a change opened with
 // this release does: with no pin it follows flow 1 under the installed flow 2 and its readout gains the newer-flow line (D-17).
 function sampleChange() {
-  if (sampleCache) return sampleCache;
+  const served = fakeGitActive();
+  if (sampleCaches.has(served)) return sampleCaches.get(served);
   const root = tmpFolder('devkit-flow-check-sample-');
   git(root, 'init', '-q', '-b', 'main');
   run(root, 'openspec', 'init', '--tools', 'none', '--no-animation', '.');
@@ -1392,14 +1398,14 @@ function sampleChange() {
   };
   put(root, Object.fromEntries(Object.entries(files).map(([f, b]) => [`openspec/changes/add-csv-export/${f}`, b])));
   commitAll(root, 'change files');
-  sampleCache = root;
+  sampleCaches.set(served, root);
   return root;
 }
 // test-fixture-cleanup: made at module level, so the sweep removes it and no test's end does.
 sampleChange();
 
 const FLOW_CHECK = join(HERE, 'flow-check.mjs');
-const runCli = (cwd, args, env = { ...process.env, ...SHIP_ENV }) => spawnSync(process.execPath, [FLOW_CHECK, ...args], { cwd, env, encoding: 'utf8' });
+const runCli = (cwd, args, env = { ...process.env, ...SHIP_ENV }) => spawnNodeSync(process.execPath, [FLOW_CHECK, ...args], { cwd, env, encoding: 'utf8' });
 
 test('flow-check readout: the sample change prints the approved text', () => {
   const root = sampleChange();
@@ -1555,7 +1561,8 @@ test('flow-check AC-9: it imports only node built-ins and the pack\'s hook modul
   assert.ok(foreignCalls(`${source}\nconst m = await import('some-sdk');`).length > 0, 'a dynamic import');
 });
 
-test('flow-check AC-9: it runs with only node, git, openspec and a fake gh on PATH', () => {
+test('flow-check AC-9: it runs with only node, git, openspec and a fake gh on PATH', (t) => {
+  realGit(t);
   const root = sampleChange();
   const bin = tmpFolder('devkit-flow-check-bin-');
   const which = (name) => run(root, 'sh', '-c', `command -v ${name}`).trim();
@@ -2376,12 +2383,14 @@ test('stage-ceiling-consecutive AC-4: history that cannot be read keeps the atte
   await t.test('stage-ceiling-consecutive AC-4 F-1: a folder that is not a repository reads as no history', () => {
     assert.deepEqual(FC.stageHistory(tmpFolder('devkit-flow-check-norepo-'), EVIDENCE_FILE), []);
   });
-  await t.test('stage-ceiling-consecutive AC-4 F-2: no git on PATH reads as no history', () => {
+  await t.test('stage-ceiling-consecutive AC-4 F-2: no git on PATH reads as no history', (t) => {
+    realGit(t);
     const root = takesChange('evidence', ['passed', 'passed', 'failed']);
     assert.equal(FC.stageHistory(root, EVIDENCE_FILE).length, 3, 'with git, the same folder has a history');
     assert.deepEqual(FC.stageHistory(root, EVIDENCE_FILE, { ...process.env, PATH: tmpFolder('devkit-flow-check-nopath-') }), []);
   });
-  await t.test('stage-ceiling-consecutive AC-4 F-3: a depth-1 clone gives today\'s rule', () => {
+  await t.test('stage-ceiling-consecutive AC-4 F-3: a depth-1 clone gives today\'s rule', (t) => {
+    realGit(t);
     const r = liveReport(shallowClone(takesChange('evidence', ['passed', 'passed', 'failed']), 1));
     assert.equal(r.end.reasonCode, 'ceiling-reached');
     assert.equal(r.end.params.failures, 3);
@@ -2406,7 +2415,8 @@ test('stage-ceiling-consecutive AC-4: history that cannot be read keeps the atte
 });
 
 test('stage-ceiling-consecutive AC-4: what the history shows is counted', async (t) => {
-  await t.test('stage-ceiling-consecutive AC-4 H-3: a depth-2 clone shows the last pass', () => {
+  await t.test('stage-ceiling-consecutive AC-4 H-3: a depth-2 clone shows the last pass', (t) => {
+    realGit(t);
     const r = liveReport(shallowClone(takesChange('evidence', ['passed', 'passed', 'failed']), 2));
     assert.equal(r.end, null);
     assert.equal(r.next.params.failures, 1);

@@ -8,16 +8,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, appendFileSync, readFileSync, readdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
-import { put, cleanEnvLoop as cleanEnv, doStatus, putRun, addOpen } from './test-fixtures.mjs';
+import { put, git, cleanEnvLoop as cleanEnv, doStatus, putRun, addOpen } from './test-fixtures.mjs';
 import * as guard from './guard.mjs';
 import * as loop from './change-loop.mjs';
 import * as flowCheck from './flow-check.mjs';
 import {
   HERE, SKILL, OFFLINE, STAGES, featWith, PLAN_OF, devkit, at, typedAt, resultAt, modelLine, FAILED, DONE, subagentFile, sessionWorld,
 } from './stage-models-fixtures.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- the spend readout (D-7)
 
@@ -127,7 +129,7 @@ function spendRoot({ project = null } = {}) {
   const root = featWith({ have: PLAN_OF.design, project });
   return { root, w: knownWorld() };
 }
-const porcelain = (root) => execFileSync('git', ['-C', root, 'status', '--porcelain', '--untracked-files=all'], { encoding: 'utf8' });
+const porcelain = (root) => git(root, 'status', '--porcelain', '--untracked-files=all');
 const EXPECTED_BLOCK = ['Spend of feat, in tokens:', 'Stage Design: opus 3210', 'Stage Tasks: opus 1105', 'Total: 4315 tokens; no budget is set'];
 const stageTitle = (flow, id, lang = 'en') => flow.stages.find((s) => s.id === id).title[lang];
 
@@ -175,10 +177,10 @@ test('stage-models AC-12 neither command writes a file, a branch or the run file
   put(root, { 'openspec/roadmap.md': '# Roadmap\n\n## Round 1: x\n- [ ] feat\n' });
   putRun(root, { session: 'S1', places: 1 });
   const runFile = loop.runFilePath(root);
-  const before = [porcelain(root), readFileSync(runFile, 'utf8'), execFileSync('git', ['-C', root, 'branch', '--list', '--all'], { encoding: 'utf8' })];
+  const before = [porcelain(root), readFileSync(runFile, 'utf8'), git(root, 'branch', '--list', '--all')];
   assert.match(flowCheck.main(['feat', '--lang', 'en'], { cwd: root, env: w.env, gh: OFFLINE }).stdout, /Spend of feat/, 'the spend is printed');
   assert.match(doStatus(root, { env: w.env }).stdout, /Spend of feat/, 'on the board too');
-  assert.deepEqual([porcelain(root), readFileSync(runFile, 'utf8'), execFileSync('git', ['-C', root, 'branch', '--list', '--all'], { encoding: 'utf8' })], before);
+  assert.deepEqual([porcelain(root), readFileSync(runFile, 'utf8'), git(root, 'branch', '--list', '--all')], before);
 });
 
 test('stage-models AC-12 with no transcript, or one that counts no token for the change, both outputs are what they were (kept)', () => {

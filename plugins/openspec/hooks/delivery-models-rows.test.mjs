@@ -7,7 +7,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, chmodSync } from 'node:fs';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { tmpFolder } from './test-tmp.mjs';
 import { git, put, commitAll, SET, TWO_PRS, BODY, REVIEWS, prove, scenario, roundRepo } from './test-fixtures.mjs';
 import * as guard from './guard.mjs';
@@ -20,6 +19,9 @@ import {
   cleanEnv, project, withTestBranch, CHECK, SHA, itemOf, TEST_PR, SUPPORT, NO_RESOLUTION, OWN, PENDING, verdictAt, OPEN_FINDING, twoState, withTwo,
   HERE, decideRow, sayOf, eventFile, ON_MAIN, ci, TWO_PRS_LINE, pushBranch, NOT_DEFAULT,
 } from './delivery-models-fixtures.mjs';
+import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 function configRepo(text) {
   const root = tmpFolder('devkit-delivery-models-cfg-');
@@ -193,7 +195,7 @@ test('delivery-models open: a two-prs change starts from origin/<base>', () => {
   const b = JSON.parse(r.stdout.split('\n').slice(1).join('\n'));
   assert.deepEqual([b.branch, b.base], ['add-export', 'origin/main']);
   assert.equal(git(worktreeOf(t, 'add-export'), 'rev-parse', 'HEAD^'), git(t.main, 'rev-parse', 'origin/main'), 'the new HEAD\'s parent is origin/main: the claim commit sits on the base tip');
-  assert.equal(spawnSync('git', ['-C', worktreeOf(t, 'add-export'), 'merge-base', '--is-ancestor', 'origin/main', 'HEAD']).status, 0, 'origin/main is an ancestor of HEAD');
+  assert.equal(guard.spawnGit(['-C', worktreeOf(t, 'add-export'), 'merge-base', '--is-ancestor', 'origin/main', 'HEAD']).status, 0, 'origin/main is an ancestor of HEAD');
 });
 
 test('delivery-models open: a missing test branch on the remote creates nothing', () => {
@@ -536,7 +538,8 @@ test('delivery-models P7: with no support branch none of the support rows fires 
 
 // ---------------------------------------------------------------- fetchPr by base, P8 delivered
 
-test('delivery-models fetchPr: with a base it lists by head and base and never asks pr view', () => {
+test('delivery-models fetchPr: with a base it lists by head and base and never asks pr view', (t) => {
+  realGit(t);
   const s = scenario();
   const { base, test } = s.openBoth();
   const gh = s.sim.gh(s.wt);
@@ -548,7 +551,8 @@ test('delivery-models fetchPr: with a base it lists by head and base and never a
   assert.ok(s.sim.calls().some((c) => c.join(' ').includes('--head feat --base main')));
 });
 
-test('delivery-models fetchPr: with a base only the pull requests to that base are read, an open newer one to another base is not taken', () => {
+test('delivery-models fetchPr: with a base only the pull requests to that base are read, an open newer one to another base is not taken', (t) => {
+  realGit(t);
   const s = scenario();
   const base = s.sim.create({ base: 'main', head: 'feat', body: BODY });
   s.sim.close(base);
@@ -558,7 +562,8 @@ test('delivery-models fetchPr: with a base only the pull requests to that base a
   assert.equal(deliver.fetchPr(gh, { branch: 'feat', base: 'develop', list: true }).pr.number, test);
 });
 
-test('delivery-models AC-9 delivered: a merged test-branch pull request alone does not deliver the change', () => {
+test('delivery-models AC-9 delivered: a merged test-branch pull request alone does not deliver the change', (t) => {
+  realGit(t);
   const s = scenario();
   const { test } = s.openBoth();
   s.sim.merge(test);
@@ -570,7 +575,8 @@ test('delivery-models AC-9 delivered: a merged test-branch pull request alone do
   assert.equal(delivery.delivered, false);
 });
 
-test('delivery-models AC-9 delivered: the merged-list path drops a pull request to the test branch', () => {
+test('delivery-models AC-9 delivered: the merged-list path drops a pull request to the test branch', (t) => {
+  realGit(t);
   const s = scenario();
   const { test, base } = s.openBoth();
   s.sim.merge(test);
@@ -585,7 +591,8 @@ test('delivery-models AC-9 delivered: the merged-list path drops a pull request 
   assert.deepEqual([done.fetched.pr.number, done.fetched.via, done.delivered], [base, 'list', true]);
 });
 
-test('forced-merge-path 1: N11 two-prs: the base pull request merged with a task left and devkit-reviews FAILURE answers the retro, and the test-branch pull request is never read as forced', () => {
+test('forced-merge-path 1: N11 two-prs: the base pull request merged with a task left and devkit-reviews FAILURE answers the retro, and the test-branch pull request is never read as forced', (t) => {
+  realGit(t);
   const s = scenario();
   put(s.wt, { 'openspec/changes/feat/tasks.md': '# Tasks\n\n## 1. Phase\n\n- [x] 1.1 code\n- [ ] 1.2 left after the merge\n' });
   commitAll(s.wt, 'a task left');
@@ -609,7 +616,8 @@ test('forced-merge-path 1: N11 two-prs: the base pull request merged with a task
 
 // ---------------------------------------------------------------- AC-2, AC-3, AC-8, AC-9
 
-test('delivery-models AC-2: both pull requests open together from the task branch and the state names both', () => {
+test('delivery-models AC-2: both pull requests open together from the task branch and the state names both', (t) => {
+  realGit(t);
   const s = scenario();
   const first = s.next();
   assert.deepEqual([first.step, first.branch, first.base, first.testBranch], ['open-prs', 'feat', 'main', 'develop']);
@@ -623,7 +631,8 @@ test('delivery-models AC-2: both pull requests open together from the task branc
   assert.deepEqual([report.next.step, report.next.number], ['ready-test-branch', test]);
 });
 
-test('delivery-models AC-2: with only one of the two open, the missing one is opened next', () => {
+test('delivery-models AC-2: with only one of the two open, the missing one is opened next', (ctx) => {
+  realGit(ctx);
   const s = scenario();
   const base = s.sim.create({ base: 'main', head: 'feat', body: BODY });
   const n = s.next();
@@ -634,7 +643,8 @@ test('delivery-models AC-2: with only one of the two open, the missing one is op
   assert.equal(s.sim.pr(t).state, 'OPEN');
 });
 
-test('delivery-models AC-2: a body that misses the evidence is edited on the test-branch pull request too', () => {
+test('delivery-models AC-2: a body that misses the evidence is edited on the test-branch pull request too', (t) => {
+  realGit(t);
   const s = scenario();
   s.sim.create({ base: 'main', head: 'feat', body: BODY });
   const test = s.sim.create({ base: 'develop', head: 'feat', body: 'feat\n' });
@@ -643,7 +653,8 @@ test('delivery-models AC-2: a body that misses the evidence is edited on the tes
   assert.deepEqual(n.missing, ['AC-1', 'openspec/changes/feat/evidence.md']);
 });
 
-test('delivery-models AC-3: the owner merges the test-branch pull request first, then the base one; auto-merge is never enabled', () => {
+test('delivery-models AC-3: the owner merges the test-branch pull request first, then the base one; auto-merge is never enabled', (t) => {
+  realGit(t);
   const s = scenario();
   const { base, test } = s.openBoth();
   const seen = [];
@@ -672,7 +683,8 @@ test('delivery-models AC-3: the owner merges the test-branch pull request first,
   assert.deepEqual(s.sim.writes().map((c) => c[1]), ['create', 'create'], 'only the two creates of the agent hook: deliver-check never writes and nothing merges by gh');
 });
 
-test('delivery-models AC-3: a base check that failed after the test-branch merge is not run again', () => {
+test('delivery-models AC-3: a base check that failed after the test-branch merge is not run again', (t) => {
+  realGit(t);
   const s = scenario();
   const { base, test } = s.openBoth();
   s.sim.merge(test);
@@ -683,7 +695,8 @@ test('delivery-models AC-3: a base check that failed after the test-branch merge
   assert.match(n.reason, /devkit-reviews fails in CI while items 1-4 are met locally/);
 });
 
-test('delivery-models AC-3: only run ids the failing check names are read, one gh run view each', () => {
+test('delivery-models AC-3: only run ids the failing check names are read, one gh run view each', (t) => {
+  realGit(t);
   const s = scenario();
   const { base, test } = s.openBoth();
   s.sim.merge(test);
@@ -693,7 +706,8 @@ test('delivery-models AC-3: only run ids the failing check names are read, one g
   assert.equal(s.sim.calls().filter((c) => c[0] === 'run').length, 0, 'no run read unless devkit-reviews failed');
 });
 
-test('delivery-models AC-8: a fix on the task branch reaches both pull requests, without a support branch', () => {
+test('delivery-models AC-8: a fix on the task branch reaches both pull requests, without a support branch', (t) => {
+  realGit(t);
   const s = scenario();
   const { base, test } = s.openBoth();
   const { fix, proof } = s.fix('fixed\n');
@@ -708,7 +722,8 @@ test('delivery-models AC-8: a fix on the task branch reaches both pull requests,
   assert.equal(s.next().step, 'ready-test-branch');
 });
 
-test('delivery-models AC-9 delivered: both merged with every task ticked is delivered and reads the archive', () => {
+test('delivery-models AC-9 delivered: both merged with every task ticked is delivered and reads the archive', (t) => {
+  realGit(t);
   const s = scenario();
   const { base, test } = s.openBoth();
   s.sim.merge(test);
@@ -718,7 +733,8 @@ test('delivery-models AC-9 delivered: both merged with every task ticked is deli
   assert.equal(deliver.nextStep(state).step, 'retro');
 });
 
-test('delivery-models P7 T0: a base branch that is not GitHub\'s default stops the run and writes nothing', () => {
+test('delivery-models P7 T0: a base branch that is not GitHub\'s default stops the run and writes nothing', (t) => {
+  realGit(t);
   const s = scenario();
   s.sim.setDefaultBranch('develop');
   const n = s.next();
@@ -726,7 +742,8 @@ test('delivery-models P7 T0: a base branch that is not GitHub\'s default stops t
   assert.equal(s.sim.writes().length, 0);
 });
 
-test('delivery-models P7 T5: a closed test-branch pull request stops the run and writes nothing more', () => {
+test('delivery-models P7 T5: a closed test-branch pull request stops the run and writes nothing more', (t) => {
+  realGit(t);
   const s = scenario();
   const { test } = s.openBoth();
   s.sim.close(test);
@@ -736,7 +753,8 @@ test('delivery-models P7 T5: a closed test-branch pull request stops the run and
   assert.equal(s.sim.writes().length, before, 'no create, close or merge after the blocked answer');
 });
 
-test('delivery-models P7: a test-branch pull request from the task branch is found, an open one before a merged one', () => {
+test('delivery-models P7: a test-branch pull request from the task branch is found, an open one before a merged one', (t) => {
+  realGit(t);
   const s = scenario();
   const first = s.sim.create({ base: 'develop', head: 'feat', body: BODY });
   const found = (opts = {}) => deliver.findTestPr(s.sim.gh(s.wt), { id: 'feat', testBranch: 'develop', ...opts });
@@ -750,7 +768,8 @@ test('delivery-models P7: a test-branch pull request from the task branch is fou
   assert.equal(found().pr.number, first, 'a merged one wins over a closed one');
 });
 
-test('delivery-models P7: findTestPr answers none, and an error when GitHub cannot be read', () => {
+test('delivery-models P7: findTestPr answers none, and an error when GitHub cannot be read', (t) => {
+  realGit(t);
   const s = scenario();
   assert.deepEqual(deliver.findTestPr(s.sim.gh(s.wt), { id: 'feat', testBranch: 'develop' }), { none: true });
   const broken = deliver.findTestPr(makeGh(s.wt, { ...process.env, PATH: '/nonexistent' }), { id: 'feat', testBranch: 'develop' });
@@ -759,7 +778,8 @@ test('delivery-models P7: findTestPr answers none, and an error when GitHub cann
 
 // ---------------------------------------------------------------- P12 the flow readout in two-prs
 
-test('delivery-models P12: readDelivery asks for the test-branch pull request, then for the owner\'s merges', () => {
+test('delivery-models P12: readDelivery asks for the test-branch pull request, then for the owner\'s merges', (t) => {
+  realGit(t);
   const s = scenario();
   const open = { openspec: () => ({ status: 0, stdout: JSON.stringify({ artifacts: [], tasks: [] }), stderr: '' }) };
   const delivery = () => collectFlow(s.wt, 'feat', { env: s.env, gh: s.sim.gh(s.wt), ...open }).facts.delivery();
@@ -779,7 +799,8 @@ test('delivery-models P12: readDelivery asks for the test-branch pull request, t
   assert.equal(delivery().next.reasonCode, 'check-failing', 'after the test-branch merge the base checks count');
 });
 
-test('delivery-models P12: a closed test-branch pull request ends blocked', () => {
+test('delivery-models P12: a closed test-branch pull request ends blocked', (t) => {
+  realGit(t);
   const s = scenario();
   s.sim.create({ base: 'main', head: 'feat', body: BODY });
   const test = s.sim.create({ base: 'develop', head: 'feat', body: BODY });
@@ -892,7 +913,7 @@ test('delivery-models conduct: actorOf and the final state name each new step', 
 
 const GUARD = join(HERE, 'guard.mjs');
 const hookIn = (cwd, command, env = {}) => {
-  const r = spawnSync(process.execPath, [GUARD, 'bash'], { cwd, input: JSON.stringify({ cwd, tool_name: 'Bash', tool_input: { command } }), encoding: 'utf8', env: { ...process.env, ...SET, ...env } });
+  const r = spawnNodeSync(process.execPath, [GUARD, 'bash'], { cwd, input: JSON.stringify({ cwd, tool_name: 'Bash', tool_input: { command } }), encoding: 'utf8', env: { ...process.env, ...SET, ...env } });
   return { code: r.status, err: r.stderr };
 };
 
@@ -994,27 +1015,31 @@ function advanceTest(s) {
 }
 const foreignOf = (s) => deliver.testBranchCommit(s.wt, { base: 'main', testBranch: 'develop', head: 'HEAD' });
 
-test('delivery-models P4 testBranchCommit: a clean branch holds no commit of the test branch', () => {
+test('delivery-models P4 testBranchCommit: a clean branch holds no commit of the test branch', (t) => {
+  realGit(t);
   const s = scenario();
   advanceTest(s);
   assert.equal(foreignOf(s), null);
 });
 
-test('delivery-models P4 testBranchCommit: a branch that merged develop names the commit', () => {
+test('delivery-models P4 testBranchCommit: a branch that merged develop names the commit', (t) => {
+  realGit(t);
   const s = scenario();
   const sha = advanceTest(s);
   git(s.wt, 'merge', '-q', '--no-edit', 'origin/develop');
   assert.deepEqual(foreignOf(s), { sha, subject: 'work on develop' });
 });
 
-test('delivery-models P4 testBranchCommit: a branch rebased onto develop names the commit', () => {
+test('delivery-models P4 testBranchCommit: a branch rebased onto develop names the commit', (t) => {
+  realGit(t);
   const s = scenario();
   const sha = advanceTest(s);
   git(s.wt, 'rebase', '-q', 'origin/develop');
   assert.deepEqual(foreignOf(s), { sha, subject: 'work on develop' });
 });
 
-test('delivery-models P4 testBranchCommit: the test pull request merged into develop with a merge commit is not a foreign commit (neg)', () => {
+test('delivery-models P4 testBranchCommit: the test pull request merged into develop with a merge commit is not a foreign commit (neg)', (t) => {
+  realGit(t);
   const s = scenario();
   const { test } = s.openBoth();
   advanceTest(s);
@@ -1023,7 +1048,8 @@ test('delivery-models P4 testBranchCommit: the test pull request merged into dev
   assert.equal(foreignOf(s), null);
 });
 
-test('delivery-models P4 testBranchCommit: the test pull request squash-merged into develop is not a foreign commit (neg)', () => {
+test('delivery-models P4 testBranchCommit: the test pull request squash-merged into develop is not a foreign commit (neg)', (t) => {
+  realGit(t);
   const s = scenario();
   const { test } = s.openBoth();
   s.sim.merge(test, 'squash');
@@ -1031,11 +1057,13 @@ test('delivery-models P4 testBranchCommit: the test pull request squash-merged i
   assert.equal(foreignOf(s), null);
 });
 
-test('delivery-models P4 testBranchCommit: develop equal to main holds nothing to bring in (neg)', () => {
+test('delivery-models P4 testBranchCommit: develop equal to main holds nothing to bring in (neg)', (t) => {
+  realGit(t);
   assert.equal(foreignOf(scenario()), null);
 });
 
-test('delivery-models P4 testBranchCommit: a missing remote branch answers null instead of throwing (neg)', () => {
+test('delivery-models P4 testBranchCommit: a missing remote branch answers null instead of throwing (neg)', (t) => {
+  realGit(t);
   const s = scenario();
   assert.equal(deliver.testBranchCommit(s.wt, { base: 'main', testBranch: 'nope', head: 'HEAD' }), null);
 });
@@ -1047,7 +1075,8 @@ test('delivery-models P7 T1: a test-branch commit in the task branch blocks, nam
   assert.deepEqual([n.step, n.reason], ['blocked', 'abcdef0 (work on develop) is on develop and not on main; the task branch never receives develop']);
 });
 
-test('delivery-models P7 T1: the state reads origin/develop as fetched and blocks, writing nothing', () => {
+test('delivery-models P7 T1: the state reads origin/develop as fetched and blocks, writing nothing', (t) => {
+  realGit(t);
   const s = scenario();
   const sha = advanceTest(s);
   git(s.wt, 'merge', '-q', '--no-edit', 'origin/develop');
@@ -1059,7 +1088,8 @@ test('delivery-models P7 T1: the state reads origin/develop as fetched and block
   assert.equal(s.sim.writes().length, 0);
 });
 
-test('delivery-models P7 T1: a clean branch has no foreign commit and reaches the pull-request rows', () => {
+test('delivery-models P7 T1: a clean branch has no foreign commit and reaches the pull-request rows', (t) => {
+  realGit(t);
   const s = scenario();
   advanceTest(s);
   assert.equal(s.state().twoPrs.foreign, null);
@@ -1072,7 +1102,8 @@ const listCalls = (s) => s.sim.calls().filter((c) => c[0] === 'pr' && c[1] === '
 // S3 is the fallback of a clone with no origin/HEAD; a fetch by Git 2.48 or later creates it, so a test of S3 removes it.
 const noOriginHead = (s) => { try { git(s.main, 'symbolic-ref', '--delete', 'refs/remotes/origin/HEAD'); } catch { /* none to remove */ } };
 
-test('delivery-models AC-4: the base pull request\'s check fails naming the test-branch pull request until it merges, then passes', () => {
+test('delivery-models AC-4: the base pull request\'s check fails naming the test-branch pull request until it merges, then passes', (t) => {
+  realGit(t);
   const s = scenario();
   const { test } = s.openBoth();
   const open = ci(s, { event: eventFile(ON_MAIN) });
@@ -1085,14 +1116,16 @@ test('delivery-models AC-4: the base pull request\'s check fails naming the test
   assert.doesNotMatch(merged.out, TWO_PRS_LINE);
 });
 
-test('delivery-models P5: no test-branch pull request fails naming both heads it looked for', () => {
+test('delivery-models P5: no test-branch pull request fails naming both heads it looked for', (t) => {
+  realGit(t);
   const s = scenario();
   const r = ci(s, { event: eventFile(ON_MAIN) });
   assert.equal(r.code, 1, r.out);
   assert.equal(TWO_PRS_LINE.exec(r.out)[1], 'no pull request to develop from feat or feat-develop');
 });
 
-test('delivery-models P5: a test-branch pull request merged from the support branch after the first was closed passes', () => {
+test('delivery-models P5: a test-branch pull request merged from the support branch after the first was closed passes', (t) => {
+  realGit(t);
   const s = scenario();
   const first = s.sim.create({ base: 'develop', head: 'feat', body: BODY });
   s.sim.close(first);
@@ -1104,7 +1137,8 @@ test('delivery-models P5: a test-branch pull request merged from the support bra
   assert.equal(r.code, 0, r.out);
 });
 
-test('delivery-models P5: a commit of the test branch in the task branch fails naming it', () => {
+test('delivery-models P5: a commit of the test branch in the task branch fails naming it', (t) => {
+  realGit(t);
   const s = scenario();
   const { test } = s.openBoth();
   s.sim.merge(test);
@@ -1116,7 +1150,8 @@ test('delivery-models P5: a commit of the test branch in the task branch fails n
   assert.match(r.out, new RegExp(`^ {2}two-prs {2}open {2}${sha.slice(0, 7)} \\(work on develop\\) is on develop and not on main; the task branch never receives develop$`, 'm'));
 });
 
-test('delivery-models AC-5: the check fails a base pull request that holds a test-branch commit, naming it', () => {
+test('delivery-models AC-5: the check fails a base pull request that holds a test-branch commit, naming it', (t) => {
+  realGit(t);
   const s = scenario();
   s.openBoth();
   const sha = advanceTest(s);
@@ -1130,7 +1165,8 @@ test('delivery-models AC-5: the check fails a base pull request that holds a tes
   assert.equal(j.pass, false);
 });
 
-test('delivery-models P5: a GitHub error names the permission and the token', () => {
+test('delivery-models P5: a GitHub error names the permission and the token', (t) => {
+  realGit(t);
   const s = scenario();
   const bin = tmpFolder('devkit-delivery-models-gh-denied-');
   writeFileSync(join(bin, 'gh'), '#!/bin/sh\necho "HTTP 403: Resource not accessible by integration" >&2\nexit 1\n');
@@ -1140,7 +1176,8 @@ test('delivery-models P5: a GitHub error names the permission and the token', ()
   assert.match(TWO_PRS_LINE.exec(r.out)[1], /^cannot read the pull requests to develop: .*HTTP 403.* \(the job needs pull-requests: read and GH_TOKEN\)$/);
 });
 
-test('delivery-models P5: the head\'s config switched to trunk is still judged as two-prs', () => {
+test('delivery-models P5: the head\'s config switched to trunk is still judged as two-prs', (t) => {
+  realGit(t);
   const s = scenario();
   put(s.wt, { 'openspec/config.yaml': 'schema: devkit-lite\ndevkit:\n  delivery:\n    model: trunk\n' });
   commitAll(s.wt, 'switch the model');
@@ -1149,7 +1186,8 @@ test('delivery-models P5: the head\'s config switched to trunk is still judged a
   assert.match(r.out, /two-prs {2}open {2}no pull request to develop/);
 });
 
-test('delivery-models P5: model trunk-auto on the base is judged as today, with no GitHub call and the same JSON keys (neg)', () => {
+test('delivery-models P5: model trunk-auto on the base is judged as today, with no GitHub call and the same JSON keys (neg)', (t) => {
+  realGit(t);
   const s = scenario({ config: 'schema: devkit-lite\ndevkit:\n  delivery:\n    model: trunk-auto\n' });
   const r = ci(s, { event: eventFile(ON_MAIN), json: true });
   assert.equal(r.code, 0, r.out);
@@ -1157,7 +1195,8 @@ test('delivery-models P5: model trunk-auto on the base is judged as today, with 
   assert.equal(s.sim.calls().length, 0);
 });
 
-test('delivery-models P5: a pull request to another base is not judged by the two-prs rules (neg)', () => {
+test('delivery-models P5: a pull request to another base is not judged by the two-prs rules (neg)', (t) => {
+  realGit(t);
   const s = scenario();
   const r = ci(s, { base: 'release', event: eventFile(ON_MAIN) });
   assert.equal(r.code, 0, r.out);
@@ -1165,7 +1204,8 @@ test('delivery-models P5: a pull request to another base is not judged by the tw
   assert.equal(s.sim.calls().length, 0);
 });
 
-test('delivery-models P5: with several judged changes the rules run once per change', () => {
+test('delivery-models P5: with several judged changes the rules run once per change', (ctx) => {
+  realGit(ctx);
   const s = scenario();
   const dir = (n) => `openspec/changes/${n}`;
   put(s.wt, Object.fromEntries(['proposal.md', 'tasks.md', '.openspec.yaml'].map((f) => [`${dir('feat2')}/${f}`, readFileSync(join(s.wt, dir('feat'), f), 'utf8')])));
@@ -1183,7 +1223,8 @@ test('delivery-models P5: with several judged changes the rules run once per cha
   assert.equal(listCalls(s).length, 4, 'two lookups (the support branch, the task branch) for each change');
 });
 
-test('delivery-models P5 S1: repository.default_branch of the event names the ref the settings are read from', () => {
+test('delivery-models P5 S1: repository.default_branch of the event names the ref the settings are read from', (t) => {
+  realGit(t);
   const s = scenario();
   pushBranch(s, 'trunk');
   const r = ci(s, { event: eventFile({ repository: { default_branch: 'trunk' } }), json: true });
@@ -1191,14 +1232,16 @@ test('delivery-models P5 S1: repository.default_branch of the event names the re
   assert.equal(r.code, 1);
 });
 
-test('delivery-models P5 S1: pull_request.base.repo.default_branch is read when repository lacks it', () => {
+test('delivery-models P5 S1: pull_request.base.repo.default_branch is read when repository lacks it', (t) => {
+  realGit(t);
   const s = scenario();
   pushBranch(s, 'trunk');
   const r = ci(s, { event: eventFile({ pull_request: { base: { repo: { default_branch: 'trunk' } } } }), json: true });
   assert.equal(r.json().twoPrs.settingsRef, 'origin/trunk');
 });
 
-test('delivery-models P5 S1: a default branch with no origin/ ref falls to S2 (neg)', () => {
+test('delivery-models P5 S1: a default branch with no origin/ ref falls to S2 (neg)', (t) => {
+  realGit(t);
   const s = scenario();
   pushBranch(s, 'trunk');
   git(s.main, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/trunk');
@@ -1206,7 +1249,8 @@ test('delivery-models P5 S1: a default branch with no origin/ ref falls to S2 (n
   assert.equal(r.json().twoPrs.settingsRef, 'origin/trunk');
 });
 
-test('delivery-models P5 S2: origin/HEAD names the ref when there is no payload', () => {
+test('delivery-models P5 S2: origin/HEAD names the ref when there is no payload', (t) => {
+  realGit(t);
   const s = scenario();
   pushBranch(s, 'trunk');
   git(s.main, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/trunk');
@@ -1214,7 +1258,8 @@ test('delivery-models P5 S2: origin/HEAD names the ref when there is no payload'
   assert.equal(r.json().twoPrs.settingsRef, 'origin/trunk');
 });
 
-test('delivery-models P5 S3: with neither, the base ref is read as before this change (neg: a test-branch pull request whose own copy names no model)', () => {
+test('delivery-models P5 S3: with neither, the base ref is read as before this change (neg: a test-branch pull request whose own copy names no model)', (t) => {
+  realGit(t);
   const s = scenario();
   const o = s.addWt('other', { from: 'origin/develop' });
   put(o, { 'openspec/config.yaml': 'schema: devkit-lite\n' });
@@ -1228,7 +1273,8 @@ test('delivery-models P5 S3: with neither, the base ref is read as before this c
   assert.equal(s.sim.calls().length, 0);
 });
 
-test('delivery-models P5: a base that is not the default branch read through S1 fails naming both, and neither rule runs', () => {
+test('delivery-models P5: a base that is not the default branch read through S1 fails naming both, and neither rule runs', (t) => {
+  realGit(t);
   const s = scenario();
   pushBranch(s, 'trunk');
   s.openBoth();
@@ -1239,7 +1285,8 @@ test('delivery-models P5: a base that is not the default branch read through S1 
   assert.equal(listCalls(s).length, 0, 'no GitHub call');
 });
 
-test('delivery-models P5: the same configuration read through S3 has no such line (neg)', () => {
+test('delivery-models P5: the same configuration read through S3 has no such line (neg)', (t) => {
+  realGit(t);
   const s = scenario();
   pushBranch(s, 'trunk');
   noOriginHead(s);

@@ -5,10 +5,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, writeFileSync, chmodSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpFolder } from '../../../hooks/test-tmp.mjs';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { desiredRuleset, WORKFLOW_PATH, DEVKIT_REVIEWS_CHECK } from '../../../hooks/merge-setup.mjs';
-import { fakeGh, gitRepo, put } from '../../../hooks/test-fixtures.mjs';
+import { fakeGh, gitRepo, put, git } from '../../../hooks/test-fixtures.mjs';
+import { fakeGitFile, spawnNodeSync } from '../../../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const here = dirname(fileURLToPath(import.meta.url));
 const script = join(here, 'github-setup.mjs');
@@ -77,7 +79,7 @@ function world({ settings = SETTINGS_OFF, runs = ['check'], tag = { stdout: { ob
   chmodSync(join(wrap, 'gh'), 0o755);
   const env = { ...gh.env, PATH: `${wrap}:${gh.env.PATH}` };
   const run = (...args) => {
-    const r = spawnSync(process.execPath, [script, ...args], { cwd: root, env, encoding: 'utf8' });
+    const r = spawnNodeSync(process.execPath, [script, ...args], { cwd: root, env, encoding: 'utf8' });
     return { code: r.status, out: r.stdout, err: r.stderr, json: () => JSON.parse(r.stdout) };
   };
   const writes = () => gh.calls().filter((c) => c.includes('-X'));
@@ -194,7 +196,7 @@ test('workflow: a missing one is written pinned to the commit sha of tag v + the
   assert.doesNotMatch(file, /\{\{\w+\}\}/);
   assert.deepEqual(w.writes(), [], 'a file write is not a gh write (reading the tag is a GET)');
   assert.ok(w.gh.calls().some((c) => c[0] === 'api' && c.includes(`repos/chacal88/devkit/git/ref/tags/v${pluginVersion}`)));
-  const st = spawnSync('git', ['status', '--porcelain'], { cwd: w.root, encoding: 'utf8' }).stdout;
+  const st = git(w.root, 'status', '--porcelain');
   assert.match(st, /\?\? \.github\//, 'left untracked for the owner to commit');
 });
 

@@ -4,10 +4,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, statSync, realpathSync, utimesSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { PACKS } from './project-settings.mjs';
 import { tmpFolder } from '../../../hooks/test-tmp.mjs';
+import { git } from '../../../hooks/test-fixtures.mjs';
+import { fakeGitFile, spawnNodeSync } from '../../../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const here = dirname(fileURLToPath(import.meta.url));
 const script = join(here, 'project-settings.mjs');
@@ -32,7 +35,7 @@ const seed = (w, content) => {
   writeFileSync(w.file, typeof content === 'string' ? content : text(content));
 };
 const run = (w, args, cwd = w.base) => {
-  const r = spawnSync('node', [script, ...args], { cwd, encoding: 'utf8', env: { PATH: process.env.PATH, HOME: w.home } });
+  const r = spawnNodeSync('node', [script, ...args], { cwd, encoding: 'utf8', env: { PATH: process.env.PATH, HOME: w.home } });
   return { code: r.status, out: r.stdout, err: r.stderr };
 };
 
@@ -135,7 +138,7 @@ test('project-settings: a root equal to HOME is refused and nothing is written',
 
 test('project-settings: no argument writes the git top level from a subfolder; outside git it exits 1', () => {
   const w = world();
-  execFileSync('git', ['init', '-q', w.root]);
+  git(w.root, 'init', '-q');
   const sub = join(w.root, 'a', 'b');
   mkdirSync(sub, { recursive: true });
   const r = run(w, [], sub);

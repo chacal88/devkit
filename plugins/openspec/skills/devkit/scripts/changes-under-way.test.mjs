@@ -11,6 +11,9 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { gitRepo, put, commitAll, git, fakeGh } from '../../../hooks/test-fixtures.mjs';
 import * as flowCheck from '../../../hooks/flow-check.mjs';
+import { fakeGitFile, spawnNodeSync } from '../../../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 const here = dirname(fileURLToPath(import.meta.url));
 const hooks = join(here, '..', '..', '..', 'hooks');
@@ -51,11 +54,11 @@ function scratch() {
   const planready = worktree('planready', { '.openspec.yaml': 'schema: devkit\n', 'proposal.md': '# Proposal\n', 'tasks.md': '## 1. First\n- [ ] 1.1 code\n', 'readiness.md': READY });
   const env = { ...gh.env, ...BLANKS, DEVKIT_HOST: 'cli', CLAUDE_CODE_ENTRYPOINT: '' };
   const run = (args, cwd = root) => {
-    const r = spawnSync(process.execPath, [script, ...args], { cwd, env, encoding: 'utf8' });
+    const r = spawnNodeSync(process.execPath, [script, ...args], { cwd, env, encoding: 'utf8' });
     return { code: r.status, out: r.stdout, err: r.stderr, json: () => JSON.parse(r.stdout) };
   };
   const exec = (cmd, args, cwd) => {
-    const r = spawnSync(cmd, args, { cwd, env, encoding: 'utf8' });
+    const r = (cmd === process.execPath ? spawnNodeSync : spawnSync)(cmd, args, { cwd, env, encoding: 'utf8' });
     return { code: r.status, out: r.stdout, err: r.stderr };
   };
   const row = (id) => run([root, '--json']).json().changes.find((c) => c.id === id);
@@ -97,7 +100,7 @@ test('field-fixes 7 listing: a slice under way on devkit-project is listed as co
     changes: { billing: { '.openspec.yaml': 'schema: devkit-project\nskip_specs: true\n', 'business.md': '<!-- devkit-stage business result=passed attempt=1 commit=none -->\n# Business: billing\n' } },
   });
   const env = { ...fakeGh().env, ...BLANKS };
-  const run = (...args) => spawnSync(process.execPath, [script, root, ...args], { cwd: root, env, encoding: 'utf8' });
+  const run = (...args) => spawnNodeSync(process.execPath, [script, root, ...args], { cwd: root, env, encoding: 'utf8' });
   const r = run();
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^- billing \(devkit-project, .*, branch main\): continues on the new project script; its stage records and documents stay$/m);
@@ -111,7 +114,7 @@ test('field-fixes 7 listing: a slice under way on devkit-project is listed as co
 test('field-fixes 7 listing: a project with no change under way says so and --apply writes nothing', () => {
   const root = gitRepo({ config: CONFIG });
   const env = { ...fakeGh().env, ...BLANKS };
-  const r = spawnSync(process.execPath, [script, root, '--apply', '--owner-answer', 'sim'], { cwd: root, env, encoding: 'utf8' });
+  const r = spawnNodeSync(process.execPath, [script, root, '--apply', '--owner-answer', 'sim'], { cwd: root, env, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^no change under way$/m);
   assert.equal(git(root, 'status', '--porcelain'), '');

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnGit } from './guard.mjs';
 import { put, commitAll, git, GIT_ENV, CONFIG, roundRepo } from './test-fixtures.mjs';
 import { releaseLayout, NOTE_TEXT, stepCommit } from './deliver-check-fixtures.mjs';
 import { PIN_FILE } from './release-merge.mjs';
@@ -14,16 +14,19 @@ import {
   roadmapOf, byId, planStep, writeChange, at, cf, T0, hashOf, planFiles, oneChange, DEPS, TICKED_A, auditMd, REPORT, TDD, headOf, writeReviews,
   readyChange, openPr, conflictRepo, ARCHIVE_PR, archiveGh, archiveRepo, ADR_BODY, NOTED_ROUND, runStep, notedConflict,
 } from './conduct-check-fixtures.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---- release-at-merge D-31: a noted change's conflict the release step's masked merge does not resolve goes to resolve-base-conflict
 const mergeTreePaths = (wt) => {
-  const r = spawnSync('git', ['-C', wt, 'merge-tree', '--write-tree', '--name-only', '--no-messages', 'origin/main', 'HEAD'], { encoding: 'utf8' });
+  const r = spawnGit(['-C', wt, 'merge-tree', '--write-tree', '--name-only', '--no-messages', 'origin/main', 'HEAD'], { encoding: 'utf8' });
   return r.stdout.split('\n').slice(1).filter(Boolean).sort();
 };
 // The merge of origin/main into `wt` by hand: the release files of releaseLayout taken from the base, `files` written, committed; then
 // its records written again at the merge and committed, as readyChange writes them (the merge staled them, ADR 0025 decision 2).
 function handMerge(wt, files) {
-  spawnSync('git', ['-C', wt, 'merge', '--no-ff', '--no-commit', 'origin/main'], { encoding: 'utf8', env: GIT_ENV });
+  spawnGit(['-C', wt, 'merge', '--no-ff', '--no-commit', 'origin/main'], { encoding: 'utf8', env: GIT_ENV });
   git(wt, 'checkout', 'origin/main', '--', ...Object.keys(releaseLayout()));
   put(wt, files);
   const merged = commitAll(wt, 'merge origin/main by hand');
