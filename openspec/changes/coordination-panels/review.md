@@ -51,3 +51,30 @@ None.
 
 ## Next
 Consensus deadlock after round 2: the owner decides.
+# Review: coordination-panels, round 1
+
+Path: agents · range `origin/main...HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | e83eee6 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | e83eee6 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | e83eee6 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | e83eee6 |
+| architecture-reviewer | approved | 0 | 0 | 0 | 0 | e83eee6 |
+
+Consensus: PASS (round 1/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- This is the third review round of the change, counted by the loop as round 1 of a new cycle: the edit of ADR 0042's `Accepted by` line made every verdict's Commit line stale, so all five reviewers were summoned, the four that had approved on the range since a6956446 only.
+- The owner's word for this round, typed by the owner in the coordinating session on 2026-11-29 and relayed by it. The coordinator's question, verbatim: `Se você concordar, basta mandar esta frase, ou a sua versão dela: "Aceito os ADRs 0041 a 0044 numerados à mão até a train-ci-citation-allowlist entrar, e autorizo a rodada 3 de review do coordination-panels."`. The owner's reply, verbatim, the whole message: `sim`. It confirms the hand numbers of ADR 0041 to ADR 0044 until the roadmap line `train-ci-citation-allowlist` lands and authorizes this round; adr-reviewer closed its finding on it (fixed in 7b842279).
+- No finding needed verification: no blocking or important finding was left without a disposition. The range a6956446..HEAD holds no product code and no test; the evidence gate of b8e6fff4 stands (proof/gate-evidence.txt).
+
+## Next
+Ready to ship.
