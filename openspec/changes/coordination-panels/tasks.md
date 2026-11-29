@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=16 commit=ca5c15cf4358015ff08f81747a371065b60bbf40 -->
+<!-- devkit-stage tasks result=passed attempt=17 commit=d336673392335d135715cae57ca11bd7c35439dd -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -11,8 +11,10 @@ on the code as the phase finds it, and that failing run is saved to
 `openspec/changes/coordination-panels/proof/red-<phase>.txt` (the bundled binary's `plugin test
 plugins/panel` output for `.test.tsx` files, `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs`
 for the node test); that run is the task's check, never a gate. A test lands with one case per condition
-of the guard it covers, negatives included (D-15). An existing test changes only where design.md's table
-"Tests that pin the rules this change touches" says **changed** or **retired**, and the commit message
+of the guard it covers, negatives included (D-15). An existing test changes only where one of design.md's tables
+says **changed** or **retired**: D-15's "Tests that pin the rules this change touches", "The first panel and
+the cases written before it" and "The checks of a `file://` link or a `link` field", D-19's "Tests and
+readers that pin flow-check's JSON", or a task that names the check (5.4, 5.5), and the commit message
 names its invariant, its layer and its suite. A task that adds or moves a test or a script under a suite
 folder edits `scripts/test-map.json` in the same commit. The panel's binary is
 `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")"`,
@@ -37,7 +39,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
 | AC-13 | 1.5, 1.6, 1.6b, 1.6c, 1.6d, 1.7, 6.1, 6.2 (the 15 s bound of D-12) |
 | AC-14 | 5.1, 5.2, 6.1 |
 | AC-15 | 1.5, 1.6, 2.2, 3.1, 3.2 |
-| AC-16 | 2.2, 3.1, 4.1, 4.3, 5.1, 6.2 |
+| AC-16 | 2.2, 3.1, 4.1, 4.3, 5.1, 5.5, 6.2 |
 | AC-17 | 1.7, 5.1, 5.2, 6.1, 6.2 |
 
 ## 1. The JSON board and a first live render of the new pane
@@ -325,7 +327,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
   <path>`, an unreadable file's one line with its path, no `fs.read` of a document without its press or
   on a refresh or a tick, the read under the shown change's `root`, no `file://` href in any tree on the
   desktop or the terminal surface, the specs folder with no press; a 400-line file ending in a newline has
-  no cut line; a body over 100,000 characters is cut there with the same line). And the checks of a
+  no cut line; a body over 90,000 characters is cut there with the same line; a body's control characters
+  but tab and newline are dropped). And the checks of a
   `file://` link or a `link` field D-15's table "The checks of a `file://` link or a `link` field" lists,
   each changed as that table says and named in the commit message with its invariant, layer and suite:
   `screens.test.tsx` `docLineOf` (`:547-549`), "D-8 #14 the documents whose stage has a result…" (`:858`),
@@ -375,7 +378,9 @@ record: `release.md` states the release and the delivery writes it at the merge.
   its suite (found by `git grep -n -e Faltam -e completas -e complete -e "left\." -e wagons -- plugins/panel/hooks/panel.test.tsx plugins/panel/hooks/screens.test.tsx plugins/panel/hooks/model.test.tsx` at `b0f7134f`):
   (1) `panel.test.tsx:291` `COUNT_LINES`, read by the test at `:773` ("D-13 several boards: the Now box once above the first board…"): its
   `'0 de 1 changes arquivadas. Faltam 1.'` becomes `'0 de 1 changes arquivadas. Falta 1.'` (invariant: each
-  board draws its own count line; layer `register.tsx` through the mod harness); (2) `panel.test.tsx:779`,
+  board draws its own count line; layer `register.tsx` through the mod harness), the same constant read
+  by "D-4 a board read past its time limit keeps the earlier boards…" (`:614`, check `:625`; invariant: a
+  timed-out board keeps every board's own count line drawn; same layer and suite); (2) `panel.test.tsx:779`,
   same test: `'Rodadas 54 de 65 completas'` becomes `'Rodadas 54 de 58 completas'` (invariant: the Now box is
   drawn above the first board's strip; same layer); (3) `panel.test.tsx:853`, test `:843` ("AC-3 AC-12 the
   drawn roadmap panel: the Now box a Box with its tint…"): the chip counts `[65, 1, 2, 2, 2, 1]` become `[4, 1, 2, 2, 2, 1]` (invariant: the
@@ -395,6 +400,18 @@ record: `release.md` states the release and the delivery writes it at the merge.
   checks an English count line of one left (`1 left.` reads as before). Every suite here is
   `plugin test plugins/panel`.
   Done when the binary's `plugin test plugins/panel` passes.
+- [ ] 5.5 The agents' fold in the plural (a wording defect seen in phase 5's run). `text.ts` has
+  `change.foldDelivered` with the same Portuguese form for every count, `› <n> que já entregou` (`:257`), and
+  the English `› <n> that already delivered` (`:422`).
+  Test first in `plugins/panel/hooks/model.test.tsx` (red run appended to `proof/red-5.txt`):
+  `PT_BR.change.foldDelivered` reads `› 1 que já entregou` for 1 and
+  `› 3 que já entregaram` for 3, and `EN`'s `› 1 that already delivered` and `› 3 that already delivered`.
+  The checks that pin the fold's text, each named in the commit message with its invariant (the fold
+  counts the roles beyond the three newest, in the panel's language), layer (`change-panel.ts`'s
+  `changeRows`) and suite (`plugin test plugins/panel`): `screens.test.tsx:763` and `:767` (test `:757`
+  "D-8 #12 #13 the agents…in pt-BR") and `:782` (test `:780` "D-8 #13 unfolded…") change from
+  `› 3 que já entregou` to `› 3 que já entregaram`; `:776` (test `:771`, English) and `:787` stay. Then
+  change `text.ts`. Done when the binary's `plugin test plugins/panel` passes.
 - [ ] 5.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
   exits 0 (the evidence gate); AC-8, AC-9, AC-11, AC-14, AC-16 and every AC its earlier phases covered.
 

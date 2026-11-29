@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=16 commit=ca5c15cf4358015ff08f81747a371065b60bbf40 -->
+<!-- devkit-stage specs result=passed attempt=17 commit=d336673392335d135715cae57ca11bd7c35439dd -->
 # Spec Delta
 
 ## Purpose
@@ -152,7 +152,7 @@ Roadmap" with the archived and total counts of every roadmap.
 
 #### Scenario: The agents
 - **WHEN** five agents delivered stages before the current one
-- **THEN** the three newest are listed with their state and the others fold into "2 that already delivered"; the owner is never listed as an agent
+- **THEN** the three newest are listed with their state and the others fold into "2 that already delivered" (in Portuguese "2 que já entregaram", and "1 que já entregou" for one); the owner is never listed as an agent
 
 ### Requirement: The stage detail shows the current stage
 A press on the current stage row SHALL open the stage detail in a second pane that Esc closes: the
@@ -191,8 +191,8 @@ tick SHALL NOT read the document.
 - **THEN** the pane draws its first 400 and the line "… continues in <path>"; a file of 400 lines, its last ending in a newline, has no such line
 
 #### Scenario: A document over the host's Markdown limit
-- **WHEN** the pressed file has fewer than 400 lines but more than 100,000 characters
-- **THEN** the pane draws its first 100,000 characters and the line "… continues in <path>"
+- **WHEN** the pressed file has fewer than 400 lines but more than 90,000 characters
+- **THEN** the pane draws its first 90,000 characters and the line "… continues in <path>", so the whole drawing stays within the host's 100,000 characters
 
 #### Scenario: An unreadable document
 - **WHEN** the pressed file cannot be read

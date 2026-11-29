@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=16 commit=ca5c15cf4358015ff08f81747a371065b60bbf40 -->
+<!-- devkit-stage design result=passed attempt=17 commit=d336673392335d135715cae57ca11bd7c35439dd -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -286,7 +286,7 @@ shown in a session on a change's branch, both are held at once. The band's chang
 `change` when `change.isSession`, else `own`. `states` is `{ <id>: entry }`, one entry per id read (the `changes[0]` of its
 `state --change` answer), each kept from its last good read; `shown` (`{ kind: 'roadmap' } | { kind: 'change', id }`); `sessionChange` (the id of D-6, or
 `null`); `unfolded` (`{ 'archived:<roadmap>': true, agents: true }`); `detail` (`{ kind: 'stage' } | {
-kind: 'help' } | { kind: 'document', file, from: 'change' | 'stage', text?, error? } | null`, the document's
+kind: 'help' } | { kind: 'document', file, path, from: 'change' | 'stage', text?, isCut?, error? } | null`, the document's
 text read at its press and held only while the second pane shows it, D-20); `isReading`. Each screen's builder returns `Row[]`, one model drawn twice:
 `renderRows` maps it to elements, `rowsText` to the plain lines of `/devkit-panel status`. A row is one
 of `title`, `caption`, `heading` (left text, right text), `line` (glyph, text, right text, optional
@@ -359,7 +359,7 @@ language; the dots are one Text per run of equal marks, coloured as the mock (`M
 | n/a | No stage list | state has no `stages` | `As etapas desta change não podem ser lidas: o branch do worktree não é o id dela.` | `This change's stages cannot be read: its worktree's branch is not its id.` |
 | n/a | The change's state not read | its `state --change` failed, timed out or gave `root: null` (D-4 step 3); no stage rows, no flow-check | `Não foi possível ler a change <id>: <line>` / `A change <id> não tem worktree neste clone.` | `Could not read the change <id>: <line>` / `The change <id> has no worktree on this clone.` |
 | 12 | Subagents heading | 1 when the current stage's role is not `owner` and the state is `running` | `Subagentes`, `<n> rodando` | `Subagents`, `<n> running` |
-| 13 | Agent entries | one per role (flow-check `role`, `owner` left out), newest stage first, labelled by its newest stage's inline title: current `rodando ›` (press: stage detail), passed `entregou` (`aprovou na <n>ª` when `attempt` > 1), all `not-applicable` `não se aplica`; beyond the three newest: `› <n> que já entregou` (press unfolds) | as said | `running ›`, `delivered`, `approved on attempt <n>`, `does not apply`, `› <n> that already delivered` |
+| 13 | Agent entries | one per role (flow-check `role`, `owner` left out), newest stage first, labelled by its newest stage's inline title: current `rodando ›` (press: stage detail), passed `entregou` (`aprovou na <n>ª` when `attempt` > 1), all `not-applicable` `não se aplica`; beyond the three newest: `› <n> que já entregaram` (`› 1 que já entregou` for one) (press unfolds) | as said | `running ›`, `delivered`, `approved on attempt <n>`, `does not apply`, `› <n> that already delivered` |
 | 14 | Documents | flow-check stages `requirements`, `decisions`, `proposal`, `design`, `tasks` whose `result` is not null; each name a press that opens the document screen (D-20) on `<root>/openspec/changes/<id>/<file>`, no `file://` link | `Documentos`: `Requisitos`, `Decisões`, `Proposta`, `Design`, `Tarefas` | `Documents`: `Requirements`, `Decisions`, `Proposal`, `Design`, `Tasks` |
 | 15 | Roadmap link | `archivedSum` of `totalSum` over every board (D-13); press: roadmap panel | `› Roadmap`, `<a> de <t> arquivadas` / `sem roadmap` | `› Roadmap`, `<a> of <t> archived` / `no roadmap` |
 | 16 | Help link | as D-7 #19 | | |
@@ -608,7 +608,7 @@ render reads it again, and the text is dropped when the pane closes. No `file://
 |---|---|---|---|---|
 | 1 | Back link, hint | `change.id`; press: from the change panel closes the second pane (back to the change panel), from the stage detail shows the stage detail again | `‹ <id>`, `Esc fecha` | `‹ <id>`, `Esc closes` |
 | 2 | Title | the document's label (D-8 #14's names, or the stage file's name) | `Requisitos`, `Decisões`, `Proposta`, `Design`, `Tarefas` | `Requirements`, `Decisions`, `Proposal`, `Design`, `Tasks` |
-| 3 | Body | the file's first 400 lines and at most its first 100,000 characters (the host's Markdown limit), whichever is shorter, drawn with the Markdown element; a final newline ends the last line and starts no other, so a file of 400 lines ending in a newline is 400 lines | the file's words | the file's words |
+| 3 | Body | the file's first 400 lines and at most its first 90,000 characters, whichever comes first (the host draws 100,000 characters in one drawing in all, so the body leaves room for the title, the footer and the cut line), drawn with the Markdown element; a final newline ends the last line and starts no other, so a file of 400 lines ending in a newline is 400 lines; every control character but tab and newline is dropped (the Markdown element takes only those; a carriage return is one) | the file's words | the file's words |
 | 4 | Cut line | when the body was cut, by lines or by characters | `… continua em <path>` | `… continues in <path>` |
 | 5 | Unreadable | the read failed (no file, a refusal) | `Não foi possível ler <path>.` | `Could not read <path>.` |
 | 6 | Footer | the file's path, as text | `<path>` | `<path>` |
@@ -692,8 +692,9 @@ the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--boar
   `20b`, `28j`, under the title `54 de 58 completas`, no wagon for a complete round, a round with no line
   neither a wagon nor counted in either number, a board whose every round with lines is complete drawing
   `Todas as rodadas completas.` / `Every round complete.` and no wagon, a board with no round and a board
-  whose rounds all have no line each drawing neither title nor strip; the six existing checks it changes,
-  `panel.test.tsx:290`, `:778`, `:852` and `screens.test.tsx:106`, `:168-179`, `:181-185`, are named with
+  whose rounds all have no line each drawing neither title nor strip; the existing checks it changes,
+  `panel.test.tsx:291` (`COUNT_LINES`, read by the tests at `:614` and `:773`), `:779`, `:853` and
+  `screens.test.tsx:118`, `:180-191`, `:193-197` (lines at `b0f7134f`), are named with
   their new values, invariants and layers in task 5.4, the table below gets no row for them since phase 3
   wrote them), the count line's
   `Falta 1.` with one line left and `Faltam <n>.` otherwise, the Now box drawn once above the first board with every board's counts, the
@@ -800,6 +801,14 @@ suite `plugin test plugins/panel`.
 | `panel.test.tsx:266-272` [`:261`], the helper `leaves` (a Link's label) | unchanged: a generic reader of drawn text; with no Link drawn it reads none |
 | the help, back and "› Roadmap" presses (`screens.test.tsx:384`, `:878-879`, `:891`, `:903`, `:922`, `:1084`; `panel.test.tsx:12`, `:1639`) and the help panel's `link do Jira` / `Jira link` texts (`screens.test.tsx:1113-1139`) | unchanged: no document link |
 | `model.test.tsx` | none found |
+
+| `screens.test.tsx:1063` "D-9 #14 D-20 the specs stage's file is the specs folder's path as text…", its `between` check `:1066` | changed (task 5.2, as built): the section under `Arquivo desta etapa` is `[<root>/openspec/changes/<id>/specs]`, the folder's path, not `Specs` |
+
+The document screen's own drawing (task 5.1, as built): `panel.test.tsx:1794` "D-20 a document's carriage
+returns and other control characters are dropped: the Markdown element takes tab and newline alone"
+(invariant: the body holds no control character but tab and newline; layer `document-screen.ts` through
+`register.tsx`; suite `plugin test plugins/panel`), and the cut at 90,000 characters (`BODY_CHARS`,
+`document-screen.ts:17`; `panel.test.tsx:1778` `BODY_LIMIT`).
 
 A case the list missed: a check of a `file://` address or of a `link` field on a document's line becomes a
 check of its `document` press (and of no `link`); the specs folder's line is text with no press.
