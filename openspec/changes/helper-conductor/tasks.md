@@ -728,7 +728,12 @@ records and task 7.16 tests on each side. The Mac's round 2b on `9fa54e09` (`pro
 own numbering, which D-37 maps row by row to this branch's decisions and commits; its three open
 rows are decided there and built by tasks 7.17 (`test-run` keeps an inline command's words), 7.18 (a
 re-hand that changed nothing, read by its open tasks) and 7.19 (the planner's tasks instruction, and
-the roadmap line `lite-task-checks-before-commit` ticked as delivered). Phase 7 starts once the re-approval of this revision is recorded (the
+the roadmap line `lite-task-checks-before-commit` ticked as delivered). The Mac's round 3 on
+`55c1c467` (`proof/run-real-4.md`, its data in `proof/run-real-4/`) reached the train and stopped at
+the retro with three new defects, which D-38 decides: task 7.20a revises the record, 7.20 merges a
+train pull request GitHub can already merge, 7.20b gives every train end its `train-end` kind and
+takes over an idle train claim, 7.21 lets the tick holding a change write its retro's proposals, and
+7.22 names a refused write instead of reading it as no progress. Phase 7 starts once the re-approval of this revision is recorded (the
 coordinator records it, given in advance under the owner's delegation), and its gate (7.9) passes
 before 6.1 to 6.4 run again. Every task is test first: write the D-15 rows of its decision ("The rows
 of phase 7"), see each new one fail on the code before the task (a row that says it pins what passes
@@ -736,7 +741,7 @@ is seen passing instead), then make them pass; each edited test's commit names i
 layer and its suite. No test file is added or moved; `scripts/test-map.json` gets one edit, in task
 7.13's commit (D-15); task 7.16's tests go in `roadmap-named.test.mjs`, already a test of
 `roadmap-loop.mjs` in the map. The tasks run in the order listed (7.10 to 7.13 and 7.15, then 7.14 and
-7.16, then 7.17 to 7.19, before 7.8, and 7.9 last). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
+7.16, then 7.17 to 7.19, then 7.20a, 7.20, 7.20b, 7.21 and 7.22, before 7.8, and 7.9 last). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
 
 - [x] 7.1 The record (D-26, D-28): the adr-author already revised `ADR 0041` at `dd27f311` (its context
   bullet on probe 2's envelope names the real firing's form, the tag first with no header; decision
@@ -1017,12 +1022,108 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   passes, `grep -c "^- \[x\] lite-task-checks-before-commit " openspec/roadmaps/coordinator.md` prints
   `1`, `grep -c "^- \[ \] merge-setup-at-base " openspec/roadmaps/coordinator.md` prints `1`, and
   `python3 scripts/check.py` exits 0.
-- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.17's to 7.19's commits, alone on the
+- [ ] 7.20a The record (D-38 (a)4): hand the adr-author the revision of `ADR 0041`: its Amends line and
+  a note that rule (a)1 amends ADR 0022 decision 9 for a train pull request GitHub reports `CLEAN`
+  (merged by `gh pr merge --merge --match-head-commit`, which the ruleset still gates, never
+  `--admin`), and why that is not ADR 0002's rejected "the skill merges directly at 8/8"; decision
+  12's "the same live and stale rules as a change's claim" with the idle train claim of rule (a)3
+  (taken over 15 minutes after its heartbeat when no departure lock and no `@train` ledger entry
+  show the train at work). Then the adr-reviewer agent passes the record. The coordinator records the
+  plan's re-approval only after that pass. Files: `docs/adr/0041-helper-conductor.md`. Check: the
+  adr-reviewer agent passes the record, `grep -c "match-head-commit" docs/adr/0041-helper-conductor.md`
+  and `grep -c "idle train claim" docs/adr/0041-helper-conductor.md` each print at least `1` (both
+  `0` before), and `python3 scripts/check.py` exits 0.
+- [ ] 7.20 A clean train pull request is merged (D-38 (a)1, the Mac's defect 15): D-38's 7.20 rows
+  first, test first (the clean-merge row, the race row and the whole-way case seen red, the
+  still-blocked row seen passing). In `nextAction` (`train-loop.mjs`), `trunk-auto`, after the checks,
+  the record and the merge setup, an open train pull request with no `autoMergeRequest` and
+  `mergeStateStatus` `CLEAN` gives the session step `merge-train` with `detail.command`
+  `['gh', 'pr', 'merge', <number>, '--merge', '--match-head-commit', <head>]`; any other status
+  gives `enable-auto-merge` as today. The six reads D-38 names (`delivery-train-next.test.mjs`'s N8,
+  `delivery-train-depart.test.mjs:70`, `delivery-train-after.test.mjs:722`, `:907`, `:965`, `:996`)
+  set the train pull request `BLOCKED` with the sim's `setPr` before the read, and the three
+  whole-way cases leave the checks pending there; each edited test's commit names its invariant
+  (auto-merge is enabled, pinned to the train head, while GitHub cannot merge the train yet), its
+  layer (`train-loop.mjs`'s `next` on the simulated GitHub) and its suite (the `delivery-train`
+  files). The `## Train` part of the `devkit` skill lists `merge-train` among the session steps run
+  alone in Bash; the `delivery-train` delta's MODIFIED requirement "The train's pull request merges
+  with a merge commit" (written with this plan) is the requirement these rows prove. No test file is added;
+  `scripts/test-map.json` is not edited (`train-loop.mjs`'s key selects the four `delivery-train-*`
+  files). Files: `plugins/openspec/hooks/train-loop.mjs`,
+  `plugins/openspec/hooks/delivery-train-next.test.mjs`,
+  `plugins/openspec/hooks/delivery-train-depart.test.mjs`,
+  `plugins/openspec/hooks/delivery-train-after.test.mjs`, `plugins/openspec/skills/devkit/SKILL.md`. Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-next.test.mjs plugins/openspec/hooks/delivery-train-depart.test.mjs plugins/openspec/hooks/delivery-train-after.test.mjs --test-name-pattern="^(helper-conductor D-38|delivery-train)" --concurrency=2`
+  passes, and `grep -c "merge-train" plugins/openspec/skills/devkit/SKILL.md` prints at least `1`.
+- [ ] 7.20b Every train end releases the train claim, and an idle one is taken over (D-38 (a)2 and (a)3,
+  the Mac's defect 15): D-38's 7.20b rows first, test first (each red row seen red, each row that pins
+  what passes seen passing). `trainEndCmd` (`roadmap-loop.mjs`) takes `--kind blocked --question
+  <text>` (the question needed with `blocked`, refused with any other kind; `TRAIN_KINDS` and `USAGE`
+  name it), writing `ownerWaits['@train']` of gate `decision` and `train.hold` `owner` and releasing
+  the claim. `run-file.mjs` gains `TRAIN_IDLE_MS` (15 minutes, `DEVKIT_TRAIN_IDLE_MS` from 1000 up),
+  `trainAtWork` (the departure lock under the common git directory younger than `LOCK_STALE_MS`, or a
+  live `@train` suite or `trainWaiting` in `readSlots`; files only) in `localFacts`, and
+  `trainClaimBusy(train, facts, now)`; `trainReady`, `tickReady`'s `stopping-busy`, the stop's end,
+  the sweep's `trainBusy`, the tick's train claim and `mergeGate` ask it instead of `liveClaim`.
+  `conductedStop` refuses once (why `train-claim-open`) a tick's session holding the live train claim
+  of the default run file with no train hold and no background task, naming `train-loop.mjs next` and
+  the `train-end` kinds. `testRunCmd` with `--train` renews `train.claim.heartbeat` when its slot is
+  taken and when its command ends. The `devkit` skill's "A tick" step 3 maps every end of
+  `train-loop.mjs` to its kind as D-38 (a)2 lists; `docs/openspec-flow.md` ("The conductor") says the
+  map and the idle bound; the `roadmap-conductor` delta's "Every end of the train's drive releases the
+  train's claim" and the `coordination-locks` delta's "A tick's session holding the train's claim
+  stops as a change's claim does" are the requirements these rows prove. No test file is added; `scripts/test-map.json` is not edited (`roadmap-loop.mjs`'s and
+  `run-file.mjs`'s keys select `roadmap-loop-conductor.test.mjs` and `tick-gate.test.mjs`). Files:
+  `plugins/openspec/hooks/roadmap-loop.mjs`, `plugins/openspec/hooks/run-file.mjs`,
+  `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`, `plugins/openspec/hooks/tick-gate.test.mjs`,
+  `plugins/openspec/skills/devkit/SKILL.md`, `docs/openspec-flow.md`. Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/tick-gate.test.mjs --test-name-pattern="^(conductor (AC-18 train|AC-22 test-run --train|locks stop|skill tick: step 3)|tick-gate AC-18)" --concurrency=2`
+  passes, and `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/tick-gate.test.mjs --concurrency=2`
+  passes (every other train and stop row of those files still green).
+- [ ] 7.21 A tick writes the retro's proposals for the change it holds (D-38 (b), the Mac's defect 16):
+  D-38's 7.21 rows first, test first (the allowed row seen red, the refused rows seen passing).
+  `CLAIM_STALE_MS` and `claimStaleMs` move into `guard.mjs`, exported again by `run-file.mjs`.
+  `writerViolation` lets a tick's session write `openspec/changes/<id>/retro.md` with no
+  `record-delegated` action when a run file of the clone (`localRunFiles`) holds `claims.<id>` with
+  that `session_id` and a live heartbeat, the tool is `Write`, `Edit` or `MultiEdit`, and none of
+  its text holds a line `^\s*-\s*Answer:` or a `devkit-stage retro` header with `result=passed`; every
+  other case keeps today's refusal, and a shell write's refusal says to write the proposals with the
+  Write tool. The `devkit` skill's "A tick" step 2 says the retro's `retro.md` is written with the
+  Write tool, proposals only; the `roadmap-conductor` delta's "A tick writes the retro's proposals of
+  the change it holds" is the requirement these rows prove. No test file is added;
+  `scripts/test-map.json` is not edited (`guard.mjs`'s key selects `guard.test.mjs` and
+  `roadmap-loop-conductor.test.mjs`). Files: `plugins/openspec/hooks/guard.mjs`,
+  `plugins/openspec/hooks/run-file.mjs`, `plugins/openspec/hooks/guard.test.mjs`,
+  `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`, `plugins/openspec/skills/devkit/SKILL.md`. Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern="^conductor writers" --concurrency=2`
+  passes, and
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs --test-name-pattern="^conductor skill tick" --concurrency=2`
+  passes.
+- [ ] 7.22 A refused write is named, not read as no progress (D-38 (c), the Mac's defect 17): D-38's 7.22
+  rows first, test first (each red row seen red, each row that pins what passes seen passing).
+  `guardEdit` and `guardBash`'s `judge` append `{ at, session, file, reason }` to
+  `<git common dir>/devkit/tick-refusals.jsonl` for every refusal they give a session `inTick` reads
+  (a failed write ignored); `helperNextCmd` passes `--session` to `helperNext`, which turns a
+  `no-progress` end into `blocked` `write-refused` when that session's newest line is at or after its
+  claim's `at`; `tick` drops the lines older than the claim bound when it writes a claim. The key
+  `blocked-why.write-refused` (`{stage}`, `{error}`) goes in both tables of `change-loop.mjs`, with
+  D-38's words. The `devkit` skill's "A tick" step 2 says an action is reported with `--after` only
+  after its last tool call returned. The `roadmap-conductor` delta's "A stage whose write the guard
+  refused ends naming the refusal" is the requirement these rows prove. No test file is added;
+  `scripts/test-map.json` is not edited. Files: `plugins/openspec/hooks/guard.mjs`,
+  `plugins/openspec/hooks/roadmap-loop.mjs`, `plugins/openspec/hooks/change-loop.mjs`,
+  `plugins/openspec/hooks/guard.test.mjs`, `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`,
+  `plugins/openspec/skills/devkit/SKILL.md`. Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs --test-name-pattern="^conductor (writers refusals|AC-7 (helper-next|tick)|skill tick)" --concurrency=2`
+  passes, and
+  `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-next.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs --test-name-pattern="replies" --concurrency=2`
+  passes.
+- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.17's to 7.22's commits, alone on the
   machine: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, then `node scripts/test-suite.mjs` as a
   background command with `uptime`; `proof/checks-6.6.txt` and `proof/suite-6.7.txt` replaced with
   the new runs. Check: each check exits 0, and the `suite:` line ends `0 fail`.
-- [ ] 7.9 Gate, after 7.10 to 7.19 and 7.8: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
+- [ ] 7.9 Gate, after 7.10 to 7.22 and 7.8: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
 
 ## Workflow follow-up
 

@@ -432,6 +432,15 @@ session), after a drive that ended at a delegated gate, and on a repeat with not
 - **WHEN** the stop is attempted again with nothing changed since the refusal
 - **THEN** the stop is allowed
 
+### Requirement: A tick's session holding the train's claim stops as a change's claim does
+A tick's session SHALL be refused once while it holds the live train claim with no wait of the
+train recorded and nothing of the train running in the background, and allowed on a repeat with
+nothing changed.
+
+#### Scenario: A train claim with no end
+- **WHEN** a tick's session holds the live train claim, the train's wait is not recorded, nothing of the train runs in the background, and the session tries to stop
+- **THEN** the stop is refused once, naming the train loop's next call and the call that records the train's end and releases its claim
+
 ## REMOVED Requirements
 
 ### Requirement: A change session started by a roadmap run runs only on the run's ticket

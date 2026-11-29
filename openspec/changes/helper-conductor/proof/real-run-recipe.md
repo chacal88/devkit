@@ -1,6 +1,6 @@
 # Real run recipe: tasks 6.1 to 6.5, on the owner's Mac (round 3)
 
-Round 3 runs 6.1 to 6.4 again after phase 7 (design D-26 to D-31); 6.5 is proven (round 1,
+Round 4 (section 6b) runs after tasks 7.20a to 7.22 (design D-38). Round 3 runs 6.1 to 6.4 again after phase 7 (design D-26 to D-31); 6.5 is proven (round 1,
 `run-5.md`) and is not run again. What round 2 taught, and this recipe now does (design D-31):
 
 - The roadmap ids are `item-a`, `item-b`, `item-c`: `open` refuses an id of one letter (D-27).
@@ -230,6 +230,49 @@ branch after task 7.15 (design D-34, defects 9 and 10; D-35), in a scratch proje
   the Mac and its branch is on `origin` after `open`; a branch pushed with a claim naming `avel` is
   held `elsewhere` and not driven; once that claim is released on `origin`, the Mac's tick claims it
   and adds its worktree from `origin/<id>`.
+
+## 6b. Round 4: one item from its opening to ARCHIVED with no hand step (design D-38)
+
+Round 3 (`proof/run-real-4.md`) reached the train and stopped twice: the coordinator merged the
+train's pull request by hand and ran `train-end --kind merged` (defect 15), and the retro was refused
+(defects 16 and 17). Round 4 runs one `devkit-lite` item, `item-m`, from its line to its archive on
+the packs built from the branch after tasks 7.20a to 7.22, in the scratch project of round 3 (or a
+new one, section 2), with the same delivery settings (`model: trunk-auto`, the train as a script
+file, `ship: merge`, one required check on `main`), one phase and the gate a script file, as round 3
+wrote `item-k`. The rule of this round: **no hand step after the roadmap line is pushed**: no merge,
+no loop verb, no edit of the run file, no write of a change file by the coordinator. A hand step
+taken anyway is the finding; record it with its time and stop.
+
+Record, each copied into `proof/run-real-5.md` (data in `proof/run-real-5/`):
+- the line `- [ ] item-m` pushed, the time of the first firing that claims it, and `hook.jsonl`;
+- the boarded end (`holds.item-m.kind` `boarded`), the train claim and its session;
+- the train's pull request when the drive reads it (`gh pr view <n> --json mergeStateStatus,autoMergeRequest,statusCheckRollup`):
+  with its checks green the drive's step is `merge-train` (not `enable-auto-merge`), `gh pr view <n>
+  --json state,mergeCommit` reads `MERGED` with a merge commit, and the calls of the session hold no
+  `--auto` for it; with a check still running the step is `enable-auto-merge` and GitHub merges it;
+  either way the session records `train-end` with the kind of the skill's map (`merged` after
+  `train-nothing`, `departed` after `train-auto-merge-on`), and the run file then reads
+  `train.claim` null; copy the run file right after;
+- the next firing claiming `item-m` again and its retro: `openspec/changes/item-m/retro.md` written by
+  the tick's session (no guard refusal in the transcript; its header `result=pending`, no `- Answer:`
+  line), then `ownerWaits.item-m.gate` `retro` (or, with the retro delegated in
+  `openspec/standing-answers.md`, a later sweep's `record-delegated` and the answers it quotes);
+  write the owner's retro answers in the typed session (that is the owner's gate, not a hand step);
+- the archive pull request: its `mergeStateStatus` at the drive's merge step, its merge on its
+  checks, `liveChecked.item-m.head` when `delivery.live` is set, and the next `helper-next` answering
+  `archived` (D-29); copy `git -C <the scratch clone> log -1 --format=%h` beside `git rev-parse
+  origin/main`. An `enable-auto-merge` refused there for "clean status" is a new defect (D-38, "Not
+  widened"): record GitHub's words and the step, and stop;
+- if any stage ends `blocked`, the run file's `holds.item-m.params.why` and the owner's line: a
+  `write-refused` end names the refused file and the guard's reason; a `no-progress` end with a
+  `devkit guard:` refusal in that session's transcript is defect 17 again;
+- `<git common dir>/devkit/tick-refusals.jsonl` at the end (empty or absent when nothing was refused).
+
+Also, once, by hand on a second scratch train and after the item above is archived (a proof of the
+idle claim, not a step of the item's run): end a train's tick session right after its claim (kill
+its process before the departure), then read the next firings: none claims the train before 15
+minutes after the claim's heartbeat, and the first one after claims it and drives `train-loop.mjs
+next` from git and GitHub; copy the run file before and after and the firings' `hook.jsonl` lines.
 
 ## 7. Task 6.5: `proof/run-5.md`
 

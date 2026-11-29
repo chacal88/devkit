@@ -43,6 +43,18 @@ marketplace: minor
   of `HEAD`) the uncommitted work is committed first, so the checks can pass. The `tasks` instruction
   of both scripts says every check passes on the uncommitted working tree and a gate task starts with
   exactly `Gate:`, and the `devkit-lite` one adds that a small item is one phase.
+- **devkit-openspec**: a conducted run's train no longer strands: in `trunk-auto` a train pull
+  request GitHub can already merge (its checks passed, its record current) is merged with a merge
+  commit pinned to its head, the step `merge-train`, instead of asking for auto-merge, which GitHub
+  refuses on such a pull request; every end of the train's drive is recorded with `train-end`, whose
+  new `--kind blocked --question <text>` writes the owner's line for a blocked train; the stop lock
+  covers a tick's session holding the train's claim; and a train claim whose session ended with no
+  departure at work is claimed again by a tick 15 minutes after its heartbeat, which
+  `test-run --train` renews.
+- **devkit-openspec**: in a conducted run the tick's session that holds a change's live claim writes
+  that change's `retro.md` proposals with the Write tool, while the answers stay the owner's gate;
+  a stage that comes back with nothing changed after the guard refused a write of the tick's session
+  ends blocked naming the refused file, not `no-progress`.
 - **devkit-openspec (breaking)**: the change sessions go: the start tickets, the `devkit-session`
   skill and its entry guard, the `session-start` action, `session-next`, `session-wait`, the
   `--change-sessions` and `--cron` flags, the session cron and its `check` verb, and the session-model

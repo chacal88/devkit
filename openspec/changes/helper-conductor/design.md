@@ -36,7 +36,11 @@ board's facts: D-36 records both, and task 7.16 tests each side of the condition
 table of fourteen: D-37 maps each row to this branch's decision and commit, and decides its three
 open ones, `test-run`'s split of an inline command (task 7.17), a re-hand that changed nothing
 because its open tasks are not the implementer's (task 7.18), and the planner's tasks instruction
-(task 7.19), built before 7.8 and 7.9.
+(task 7.19), built before 7.8 and 7.9. The Mac's round 3 on `55c1c467` (`proof/run-real-4.md`,
+brought into the branch from `origin/helper-conductor-mac-proof-4`) saw defects 8 and 10 fixed and
+the train run, and stopped at three new defects, which D-38 decides: a train pull request GitHub can
+already merge, which auto-merge refuses (tasks 7.20a, 7.20 and 7.20b); the retro's proposals a tick
+could not write (task 7.21); and that refusal read as no progress (task 7.22).
 
 ## Context
 
@@ -1336,7 +1340,7 @@ modules `request-file.mjs`, `standing-answers.mjs`, `test-slots.mjs` and `tick-g
 `direct` keys of `scripts/test-map.json`, each listing its own test file of the first table, and
 `DIRECT_ENTRIES` of `plugins/openspec/hooks/test-suite.test.mjs` names the four.
 
-The rows of phase 7 (the real-run fixes, D-26 to D-30, D-32 to D-35; D-36's and D-37's rows are in those decisions themselves). No test file is added or moved. `scripts/test-map.json`
+The rows of phase 7 (the real-run fixes, D-26 to D-30, D-32 to D-35; D-36's, D-37's and D-38's rows are in those decisions themselves). No test file is added or moved. `scripts/test-map.json`
 gets one edit, task 7.13's (below); before it, the map is not edited: every row's file is already a key's test for the module the
 same commit edits (`guard.mjs` selects `guard.test.mjs`, `roadmap-loop-conductor.test.mjs` and
 `tick-gate.test.mjs`; `roadmap-loop.mjs` selects `roadmap-loop-conductor.test.mjs` and
@@ -2732,6 +2736,251 @@ selects no test):
 | `change-loop-next.test.mjs` | `change-loop decide: K1 the same action back with nothing changed ends blocked` (`:600-610`) | 7.18 | K: no `handed` fact, today's rule |
 
 
+### D-38 The Mac round 3's three defects: a clean train pull request, the retro's proposals, a refused write (defects 15 to 17, AC-18, D-21, D-28, coordination-locks)
+
+The owner's Mac ran round 3 on the packs of `55c1c467` (devkit-openspec 0.55.0), 2026-11-29 17:46 to
+18:20 UTC, with one `devkit-lite` item, `item-k`, written to dodge the known defects: one phase, the
+gate a script file (`proof/run-real-4.md`, its data in `proof/run-real-4/`, brought into this branch
+from `origin/helper-conductor-mac-proof-4`; `item-k-tasks.md` is fenced as D-37 fenced round 2b's
+copies, so the language check reads its links as a quotation). Defects 8 and 10 are fixed there, the
+train ran, and the archive was not reached: three new defects stand. None is fixed by `913fb492`
+(tasks 7.17 to 7.19): each cite below is read at that head.
+
+**(a) A clean train pull request strands the train (defect 15, tasks 7.20a, 7.20 and 7.20b).**
+What the run shows: the tick claimed the train at 18:01:46 (`r3-before-manual-train-merge.json`:
+`train.claim.session` `97e5c0b5…`, its heartbeat never renewed), the suite passed, `train/2` was
+pushed, pull request #11 opened with its one required check already green, and `gh pr merge 11
+--auto --merge --match-head-commit <head>` was refused by GitHub ("clean status": GitHub enables
+auto-merge only on a pull request it cannot merge yet). Three gaps in `913fb492` made that refusal a
+two-hour stall:
+- `train-loop.mjs:556-561`: in `trunk-auto`, an open train pull request with green checks, a current
+  record and the merge setup gives `enable-auto-merge` whenever `autoMergeRequest` is null, whatever
+  its `mergeStateStatus`; nothing in the packs handles "auto-merge refused because the pull request
+  is already mergeable" (a search of `--auto`, `clean` and `mergeStateStatus` over `plugins/` finds
+  `deliver-check.mjs:2807` and `:3224` and `project-loop.mjs:256`, which give `enable-auto-merge` the
+  same way, and no merge step). Run again with `--after`, the same step ends `train-blocked`, "was
+  done and changed nothing" (`train-loop.mjs:603-606`).
+- The train's ends have no complete map to `train-end`'s kinds: `trainEndCmd` takes
+  `departed|merged|owner|base-red` (`roadmap-loop.mjs:1911`, `:1920-1950`) and the `devkit` skill's
+  "A tick" step 3 (`plugins/openspec/skills/devkit/SKILL.md:307`) says only "at the train's end
+  record it", so a `blocked` end of `train-loop.mjs` (`train-blocked`, `unreadable`, a gate's why)
+  maps to no kind and the claim stays.
+- Nothing releases a train claim whose session ended: `conductedStop` reads only `state.claims`
+  (`claimOfSession`, `roadmap-loop.mjs:723`, `:727-737`), so the train session's two `stop` lines
+  read `allow no-claim` while it held the train claim (`hook.jsonl` lines 39 and 40); and every
+  reader of the train claim asks only `liveClaim`, two hours (`run-file.mjs:287-291` `trainReady`,
+  `:315` `tickReady`'s `stopping-busy`; `roadmap-loop.mjs:1219` the stop's end, `:1344` the sweep's
+  `trainBusy`, `:1379` the tick's claim, `:1498` `mergeGate`). The firings of 18:06 and 18:11 blocked
+  `nothing-ready` until the coordinator merged #11 by hand and ran `train-end --kind merged`.
+
+The rules:
+1. **A clean train pull request is merged, not given auto-merge (task 7.20).** In `nextAction`
+   (`train-loop.mjs`), `trunk-auto`, after the checks, the record and the merge setup pass exactly
+   as today, an open train pull request with no `autoMergeRequest` whose `mergeStateStatus` is
+   `CLEAN` gives the new session step `merge-train`, `{ n, number, head, command: ['gh', 'pr',
+   'merge', <number>, '--merge', '--match-head-commit', <head>] }`; any other status gives
+   `enable-auto-merge` as today, and auto-merge already on still ends `train-auto-merge-on`. The
+   step is read from the same `gh pr list` fields the loop reads now (`trainPrs`,
+   `train-loop.mjs:190`), so no new GitHub call. The merge is still GitHub's to allow: the ruleset's
+   required checks and its strict rule apply to a direct merge as to an automatic one (ADR 0002,
+   ADR 0022 decision 11), `--match-head-commit` pins the head the record was judged at, and no
+   `--admin` is ever passed. A refusal of `--auto` that races a check finishing (read `BLOCKED`,
+   `CLEAN` when the command runs) needs no rule of its own: the next `next --after` reads `CLEAN` and
+   gives `merge-train`, whose progress key differs. After the merge the existing steps follow
+   (`close-boarded-pr`, `clean-train`, then `train-nothing`). `merge-train` joins the `## Train`
+   part's list of session steps run alone in Bash; `ship-change`'s "never merges directly" is the
+   change's own pull request's and is not touched. `deliver-check.mjs`'s `enable-auto-merge`
+   (a change's own pull request, an archive's) is not changed: see "Not widened" below.
+2. **Every train end has its `train-end` kind (task 7.20b).** `train-end` gains the kind `blocked`
+   with `--question <text>` (required with it, refused with any other kind): it writes
+   `ownerWaits['@train'] = ownerLine('decision', now, { questions: [<text>] })` and `train.hold =
+   { kind: 'owner', at: now, recheckAt: null }` and releases the claim, so `answered --change @train
+   --gate decision` clears it as it clears the others (D-21's table). The skill's "A tick" step 3
+   maps each end of `train-loop.mjs` to its kind: `train-auto-merge-on`, `train-checks` and
+   `train-running` to `departed`; `train-ready` to `owner`; `train-nothing` to `merged` (nothing is
+   boarded any more, so no boarded hold should outlive the drive, D-34); the departure's
+   `result: base-red` to `base-red`; its `left` changes to `--change <id> --why red|conflict`; and
+   every `blocked` end (`train-blocked`, `unreadable`, the train setting's own refusal) to `blocked
+   --question "<the end's reply>"`.
+3. **A train claim left by its session has a next step (task 7.20b).** Two parts:
+   - The stop lock: `conductedStop` also finds a live train claim of the session
+     (`train.claim.session === input.session_id`, read from the default run file whichever roadmap
+     the session's run names): with no train hold recorded and no background task, the stop is
+     refused once (why `train-claim-open`), its reason naming `train-loop.mjs next` and the `train-end` kinds of rule 2; on a
+     repeat with nothing changed it is let through, as for a change's claim (`refuseOnce`). The hook
+     is the `Stop` entry, `guard.mjs stop` (`roadmapStopDecision`).
+   - The idle claim: the run proved a stop line is not always seen (the train session's last `stop`
+     line is 18:03:16, before the refusal), so the queue does not depend on it. `run-file.mjs` gains
+     `trainClaimBusy(train, facts, now)`: true while the claim is live and either its heartbeat is
+     younger than `TRAIN_IDLE_MS` (15 minutes; `DEVKIT_TRAIN_IDLE_MS`, a whole number from 1000 up,
+     replaces it, as `claimStaleMs` reads `DEVKIT_CLAIM_STALE_MS`) or `facts.trainAtWork` holds.
+     `trainAtWork` is read from files only (the hook starts no process, `ADR 0041` decision 2): the
+     departure's lock `<git common dir>/devkit/train.lock` younger than `LOCK_STALE_MS`
+     (`train-loop.mjs:39`, `:153-163`), or the machine's test ledger (`readSlots`,
+     `test-slots.mjs:58`) holding a live `suite` of owner `@train` or a live `trainWaiting`. Every
+     reader cited above asks `trainClaimBusy` instead of `liveClaim` for the train, so a train claim
+     whose session ended with no departure at work is claimed again by the first tick 15 minutes
+     after its heartbeat; that tick's session drives `train-loop.mjs next`, which re-reads git and
+     GitHub and starts no second departure (the `## Train` part's step 3, the lock of
+     `takeLock`). A change's claim keeps D-2's two hours.
+   - The train claim's heartbeat: `test-run --train` renews `train.claim.heartbeat` in the default
+     run file when its slot is taken and when its command ends, so a long whole suite never reads
+     idle (its ledger entry already keeps it busy; the renewal also covers the minutes between the
+     suite's end and the next step).
+4. **The record (task 7.20a).** Rule 1 amends ADR 0022 decision 9 ("in `trunk-auto` GitHub merges
+   the train's pull request") for a pull request GitHub already reports mergeable, and stands beside
+   ADR 0002's rejected alternative "the skill merges directly at 8/8": that option was rejected
+   because the session's word would be the gate; here the ruleset still gates the merge and the
+   step is taken only when GitHub says the pull request can merge now. Rule 3 amends `ADR 0041`
+   decision 12's "the same live and stale rules as a change's claim" for an idle train claim. Both
+   are the adr-author's revision of `ADR 0041` (its Amends line and decision 12), reviewed by the
+   adr-reviewer agent, before the plan's re-approval is recorded, as task 7.1 was.
+
+**Not widened.** The same refusal can meet `deliver-check.mjs`'s `enable-auto-merge` on a change's
+or an archive's pull request whose checks already passed. In a train project a change's own pull
+request boards and never gets auto-merge (ADR 0022 decision 10), and a conducted run's
+`openspec/`-only archive pull request is handed its merge step right after it opens, its checks
+still running, unless `delivery.live` runs first (`mergeGate`, `roadmap-loop.mjs:1496-1509`). That
+path is ADR 0002's Decision for every project, not this change's, so it is not edited here; the
+recipe's round 4 records the archive pull request's `mergeStateStatus` at its merge step, and a
+refusal there becomes a follow-up line in `openspec/roadmaps/coordinator.md`, not a silent widening.
+
+**(b) A conducted tick cannot write the retro's proposals (defect 16, task 7.21).** The hook is the
+`PreToolUse` entry of `Write|Edit|MultiEdit|NotebookEdit` and of `Bash`, `guard.mjs edit` and
+`guard.mjs bash`; the rule is `writerViolation` (`guard.mjs:1566-1582`) with `delegatedOf`
+(`guard.mjs:1555-1561`): in a tick's session (`inTick`), `openspec/changes/<id>/retro.md` is gate
+`retro`'s file, written only after the transcript shows the loop's `record-delegated` action for
+`<id>` and `retro` (`recordedDelegation`, `:1545-1552`). The `retro` row of `ship-change`
+(`plugins/openspec/skills/ship-change/SKILL.md:74`) has that same session write `retro.md` with the
+proposals, no `- Answer:` line and the header `result=pending`; the owner's gate is the answers,
+`stop-retro-answers` (`:75`), which `ADR 0041` decision 6 keeps the owner's ("Plan approval and retro
+answers"). `913fb492` does not touch either. The run: `retro-guard-refusal.txt` (the tick's own
+words: the guard refused `openspec/changes/item-k/retro.md`).
+
+The rule: a tick's session writes `retro.md` with no `record-delegated` action when all of these hold:
+- it holds the live claim of that change: a run file of the clone (`localRunFiles`, which reads
+  every roadmap's file from the common git directory, D-32) has `claims.<id>.session` equal to the
+  hook input's `session_id`, with a heartbeat younger than the claim bound. `CLAIM_STALE_MS` and
+  `claimStaleMs` move from `run-file.mjs` into `guard.mjs` and `run-file.mjs` exports them again
+  (`run-file.mjs` already imports `guard.mjs`; `guard.mjs` imports no module of the pack);
+- the tool shows the text it writes: `Write` (`tool_input.content`), `Edit` (`old_string` and
+  `new_string`) or `MultiEdit` (each edit's two strings);
+- none of that text holds an answer: no line matching `^\s*-\s*Answer:` and no `devkit-stage retro`
+  header with `result=passed`.
+Anything else keeps today's refusal: a session that does not hold the claim (no claim, another
+session's, a stale one, the claim of another change), a text that writes or removes an `- Answer:`
+line or passes the header, a write through the shell (the guard does not see its text; the refusal
+then says to write the proposals with the Write tool), `approval.md`, and an answer file
+(`requests/<n>-<slug>.answer.md`). After `record-delegated` the session writes the answers as today.
+The `devkit` skill's "A tick" step 2 gains: the retro's `retro.md` is written with the Write tool,
+proposals only.
+
+**(c) A refused write read as `no-progress` (defect 17, task 7.22).** With (b), the retro's write is
+let through, and the retro goes on to `stop-retro-answers`, an owner gate (or a delegated one). That
+alone fixes round 3's stop, but not the verdict: a stage whose write the guard refuses still returns
+the same action, and `decide`'s guard (`change-loop.mjs:1292`) ends it `no-progress`, "came back
+with nothing changed"; D-37 (b)'s `handedOutcome` (`:1278-1287`) reads only an `implement` row. The
+guard writes its refusals only to stderr (`block`, `guard.mjs:72-75`), and `DEVKIT_HOOK_LOG` records
+only the locks' decisions (`logDecision`, `:1697-1707`), never an edit's refusal, so the loop cannot
+tell a refused write from no work. A re-hand is not the answer: the guard is deterministic, so the
+same write is refused again, and the run would spend a tick per re-hand before the same end. The
+loop is told instead:
+1. **The guard records a tick's refusals.** Every refusal `guardEdit` and `guardBash`'s `judge` give
+   a session `inTick` reads also appends one JSON line `{ at, session, file, reason }` (the file
+   relative to its root, the refusal's text) to `<git common dir>/devkit/tick-refusals.jsonl`. It is
+   written only in a tick's session, so a typed session and a session in no run write nothing new; a
+   write that fails is ignored and never changes the refusal.
+2. **`helper-next` names it.** `helperNextCmd` passes `--session` to `helperNext`
+   (`roadmap-loop.mjs:1633-1638` parses it and drops it today). When the change loop's action is the
+   `blocked` end `no-progress` and the file holds a line of that session at or after the claim's
+   `at`, the newest such line turns the end into `blocked` `write-refused`, its reply rendered from
+   the new key `blocked-why.write-refused` with `{stage}` and `{error}` (the refusal's text, which
+   names the file): en `{stage} came back with nothing changed because the guard refused a write of
+   this session ({error})`, and its counterpart in `MESSAGES['pt-BR']` with the same two parameters,
+   in that table's words. `helperEnd` records it as any blocked end (the hold `blocked`,
+   `params.why: 'write-refused'`, and the owner's line of gate `decision` naming the file and the
+   rule). `tick` drops the file's lines older than the claim bound when it writes a claim.
+3. **The drive waits for its own write.** The tick's own error at the retro
+   (`retro-guard-refusal.txt`, line 193: it sent `helper-next --after` in the same message as the
+   write) becomes one sentence of the skill's "A tick" step 2: an action is reported with `--after`
+   only after its last tool call has returned, never in the same message.
+No more is needed: (b) removes the one refusal a drive's own row asked for; (c) makes any other
+refusal (a row the session read wrongly, a gate file before its `record-delegated`) an end that
+names its cause; and an `implement` re-hand keeps D-37's reading.
+
+**Spec deltas.** `delivery-train`: "The train's pull request merges with a merge commit" (MODIFIED,
+copied whole from `openspec/specs/delivery-train/spec.md`) gains the clean pull request and its
+scenario, and its scenario "Trunk with automatic merge" now names a check still running.
+`roadmap-conductor` gains three ADDED requirements, so no existing requirement's text grows: "Every
+end of the train's drive releases the train's claim" (scenarios "A train pull request GitHub can
+merge now", "A train the loop blocks", "A train claim its session left"), "A tick writes the
+retro's proposals of the change it holds" ("The retro's proposals in a tick") and "A stage whose
+write the guard refused ends naming the refusal" ("A write the guard refused").
+`coordination-locks` gains "A tick's session holding the train's claim stops as a change's claim
+does" ("A train claim with no end").
+
+**Messages.** One key, `blocked-why.write-refused`, in both tables of `change-loop.mjs`
+(`MESSAGES.en` beside `blocked-why.no-progress`, `:406`; `MESSAGES['pt-BR']`, `:719`); it takes
+`{stage}` and `{error}`, which `change-loop-next.test.mjs`'s `SAMPLE` and `roadmap-loop.test.mjs`'s
+`BLOCKED_PARAMS` already hold, so neither sample table is edited; the two tests that render every key
+(`change-loop replies: no internal term in either language`, `roadmap-loop replies: a blocked line
+renders every blocked reason in both languages`) render it. No reply key is added to `train-loop.mjs`
+(`merge-train`, like `enable-auto-merge`, has no reply), so the key list of
+`delivery-train-after.test.mjs:178` is not edited.
+
+**The tests that change** (searched by the step, the field and the key, not only by the literal
+output): six reads reach `enable-auto-merge` on the sim's default `mergeStateStatus` `CLEAN`
+(`test-fixtures.mjs:485`) with green checks, which rule 1 now merges. Their invariant: auto-merge is
+enabled, pinned to the train head, while GitHub cannot merge the train yet; layer: `train-loop.mjs`'s
+`next` on the simulated GitHub; suite: the `delivery-train-*` files. Each sets the train pull
+request `BLOCKED` (the state GitHub gives while a required check runs) before the read, with the
+sim's `setPr(number, { mergeStateStatus: 'BLOCKED' })` (`delivery-train-next.test.mjs:116` uses it
+for `BEHIND`); the three whole-way cases also leave the checks pending at that read:
+`delivery-train-next.test.mjs:212-222` (N8), `delivery-train-depart.test.mjs:70`,
+`delivery-train-after.test.mjs:722`, `:907`, `:965` and `:996`. `deliver-check`'s
+`enable-auto-merge` rows (`delivery-train-next.test.mjs:403-460`,
+`delivery-train-archives.test.mjs:300`, the `mergeGate` rows of `roadmap-loop-conductor.test.mjs:1446-1489`)
+are another step and stay; the `mergeGate` rows with a live train claim stay true (a fresh heartbeat
+is busy).
+
+**The rows of D-38** (no test file is added or moved, so `scripts/test-map.json` is not edited:
+`train-loop.mjs`'s key selects the four `delivery-train-*` files; `roadmap-loop.mjs`'s and
+`run-file.mjs`'s select `roadmap-loop-conductor.test.mjs`, `roadmap-loop.test.mjs`,
+`tick-gate.test.mjs` (`run-file.mjs`) and `guard.test.mjs`; `guard.mjs`'s selects `guard.test.mjs` and
+`roadmap-loop-conductor.test.mjs`; `change-loop.mjs`'s selects `change-loop-next.test.mjs`):
+
+| Test file | Test | Task | Expected before the task |
+|---|---|---|---|
+| `delivery-train-next.test.mjs` | `helper-conductor D-38 trunk-auto: a clean train pull request with green checks and a current record is merged with --merge pinned to its head, never with --auto` | 7.20 | new, red (`enable-auto-merge`) |
+| `delivery-train-next.test.mjs` | `helper-conductor D-38 trunk-auto: enable-auto-merge refused for clean status, then next --after it gives merge-train, not train-blocked` (read `BLOCKED`, the status set `CLEAN` before the second read) | 7.20 | new, red (`train-blocked`) |
+| `delivery-train-next.test.mjs` | `helper-conductor D-38 trunk-auto: a clean pull request with a failing check, a stale record or no merge setup still ends blocked and is not merged` | 7.20 | new: pins what passes, seen passing |
+| `delivery-train-next.test.mjs` | `delivery-train P9 N8: trunk-auto with auto-merge off enables it with --merge, pinned to the train head` | 7.20 | edited: the pull request `BLOCKED` (invariant, layer and suite above) |
+| `delivery-train-depart.test.mjs`, `delivery-train-after.test.mjs` | the five reads named above | 7.20 | edited: the pull request `BLOCKED`, the checks pending in the whole-way cases |
+| `delivery-train-after.test.mjs` | `helper-conductor D-38 the whole way in trunk-auto with the checks green at the read: depart, push-train, open-train-pr, merge-train, the close and clean steps, train-nothing, and no --auto call` | 7.20 | new, red (`enable-auto-merge`) |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-18 train-end: a blocked end writes the @train line of gate decision with its question, releases the claim, and answered clears it; --question is refused with any other kind and needed with blocked` | 7.20b | new, red (usage error) |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-18 train claim: a live claim whose heartbeat is older than the idle bound, with no train lock and no @train entry in the ledger, is claimed again by the next tick` (`DEVKIT_TRAIN_IDLE_MS`) | 7.20b | new, red (`nothing-ready`) |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-18 train claim: an idle-old heartbeat with the train lock live, a live @train suite or trainWaiting in the ledger, or a fresh heartbeat, keeps the claim busy` | 7.20b | new: pins what passes, seen passing |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-18 train claim: mergeGate, the sweep and the stop's end read an idle train claim as no train under way` | 7.20b | new, red (still held for the train) |
+| `tick-gate.test.mjs` | `tick-gate AC-18: a firing with a boarded change and an idle train claim passes with why train` | 7.20b | new, red (`nothing-ready`) |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-22 test-run --train renews the train claim's heartbeat when its slot is taken and when its command ends` | 7.20b | new, red (heartbeat unchanged) |
+| `roadmap-loop-conductor.test.mjs` | `conductor locks stop: a tick's session holding the live train claim with no train hold and no background task is refused once, naming train-loop next and train-end; the repeat is let through` (the default run file's claim, from a named roadmap's session too) | 7.20b | new, red (`allow no-claim`) |
+| `roadmap-loop-conductor.test.mjs` | `conductor locks stop: a train claim with a recorded train hold, a background task, or another session's claim lets the stop through` | 7.20b | new: pins what passes, seen passing |
+| `roadmap-loop-conductor.test.mjs` | `conductor skill tick: step 3 maps every train-loop end to its train-end kind` (each why of rule 2 and `--kind blocked --question` in the skill's text) | 7.20b | new, red |
+| `guard.test.mjs` | `conductor writers delegated: a tick's session holding a's live claim writes a's retro.md proposals with Write, Edit or MultiEdit before any record-delegated action` | 7.21 | new, red (refused) |
+| `guard.test.mjs` | `conductor writers delegated: with a's claim, a text holding an Answer line, a passed retro header, or an Edit removing an Answer line is refused` | 7.21 | new: pins what passes, seen passing |
+| `guard.test.mjs` | `conductor writers delegated: retro.md stays refused with no claim, another session's claim, a stale claim, b's claim, or a shell write, and approval.md and an answer file stay refused with the claim` | 7.21 | new: pins what passes, seen passing |
+| `guard.test.mjs` | `conductor writers delegated: a tick's session writes approval.md, retro.md or an answer only after the record-delegated action for that change and gate` (`:2415`) | 7.21 | K: no claim in its run file, so every refusal stays |
+| `guard.test.mjs` | `conductor writers delegated: the typed session and a session in no run write them as before, and an unreadable transcript lets the write through` | 7.21 | K |
+| `guard.test.mjs` | `conductor writers refusals: a refusal in a tick's session appends one line with the session, the file and the reason; a typed session's or a no-run session's refusal appends nothing` | 7.22 | new, red (no file) |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-7 helper-next: a no-progress end after this session's refused write since its claim ends blocked write-refused naming the file, with the owner's line` | 7.22 | new, red (`no-progress`) |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-7 helper-next: a refusal of another session, or one older than the claim, leaves the no-progress end as it is` | 7.22 | new: pins what passes, seen passing |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-7 tick: a claim drops the refusal lines older than the claim bound` | 7.22 | new, red (lines kept) |
+| `roadmap-loop-conductor.test.mjs` | `conductor skill tick: the retro's retro.md is written with the Write tool, proposals only` | 7.21 | new, red |
+| `roadmap-loop-conductor.test.mjs` | `conductor skill tick: an action is reported with --after only after its last tool call returned` | 7.22 | new, red |
+| `change-loop-next.test.mjs`, `roadmap-loop.test.mjs` | the two tests that render every key (named above) | 7.22 | K: render the new key with the samples they hold |
+| `change-loop-next.test.mjs` | `change-loop decide: K1 the same action back with nothing changed ends blocked` (`:600-610`) | 7.22 | K: the change loop's own end is unchanged; only `helper-next` reads a refusal |
+
+
 ### Alternatives considered
 
 | Option | Why not |
@@ -2781,6 +3030,13 @@ selects no test):
 | Take `Gate (…):` as a gate in `parseTasks` (D-37 (b)) | The gate form is change-delivery's contract and its scenarios read `Gate:`; a wider form moves every consumer's gates and evidence rows; the plan names the mis-written task and the schema sentence prevents it |
 | Recognise a commit-needing task by a marker the planner writes (D-37 (b)) | A planner that writes the wrong check would not write the marker either; the check's own text is what the implementer runs, so reading it needs no new convention |
 | Free a change's place while it waits for the owner at a load stage (D-37, the `place` holds) | The answer resumes the change at once, so the answered change and the one that took its place would load the machine together, which `ADR 0041` decision 13 counts places to prevent |
+| Record a wait when GitHub refuses auto-merge on a clean train pull request (D-38 (a)) | Nothing would ever merge it: GitHub merges on auto-merge only, which it will not enable on that pull request, so the wait would end at the claim's staleness, the defect itself |
+| Merge every clean pull request directly, the change's and the archive's too (D-38 (a)) | That is ADR 0002's Decision for every project and `ship-change`'s contract, not this change's; in a train project a change's own pull request never merges by auto-merge, and the round 4 recipe records whether the archive's path meets the refusal |
+| Run the train's merge through `gh pr merge --auto` and read its stderr for "clean status" (D-38 (a)) | It depends on GitHub's wording; `mergeStateStatus` is a field the loop already reads, and the same read covers the race |
+| Let the train claim go stale as a change's does, and lower `CLAIM_STALE_MS` (D-38 (a)) | A change's helper can legitimately work for an hour between `helper-next` calls (a review round, a long gate); the train's work is a whole suite that its lock and the ledger already show, so only the train's bound can be short |
+| Allow every write of `retro.md` by the session that holds the claim (D-38 (b)) | The answers are the owner's gate (`ADR 0041` decision 6); the claim alone would let a tick write them, which the guard exists to refuse |
+| Re-hand once a stage whose write was refused (D-38 (c)) | The guard is deterministic: the same write is refused again, so a re-hand only costs a tick before the same end, and still names nothing |
+| Read the refusal from `DEVKIT_HOOK_LOG` (D-38 (c)) | That log is set only for a proof run and records only the locks' decisions, never an edit's refusal |
 
 ## Risks / Trade-offs
 
@@ -2886,8 +3142,8 @@ and the blocked tick's headless run (phase 3); the tick's drive and the texts (p
 (phase 5); the real run, with the scheduled firing's measurement, and the checks (phase 6); the
 real-run fixes (phase 7, D-26 to D-31, then D-32 and D-33 from the Mac's run on `5d16c21c`, then
 D-34 from its re-run of 6.4 and D-35 from its round 2 on a real train, then D-36 from the merge of
-`origin/main` at `e1a8a7b`, then D-37 from its round 2b on `9fa54e09`: tasks 7.17 to 7.19 before 7.8
-and 7.9), built test first after round 2 of 6.1 to 6.4, which then run again on
+`origin/main` at `e1a8a7b`, then D-37 from its round 2b on `9fa54e09`, then D-38 from its round 3 on `55c1c467`: tasks 7.17
+to 7.19, then 7.20a, 7.20, 7.20b, 7.21 and 7.22, before 7.8 and 7.9), built test first after round 2 of 6.1 to 6.4, which then run again on
 the rewritten recipe.
 
 **Per surface.**
@@ -2905,7 +3161,13 @@ the rewritten recipe.
   7.16's rows show it red) with its rows in `roadmap-named.test.mjs`; D-37 in `roadmap-loop.mjs`
   (`testRunCmd`, `USAGE`, `capSentence`, task 7.17), `change-loop.mjs` (`decide`'s guard,
   `needsCommit`, the `handed` fact in `nextAction`, the `blocked-why.gate-form` key, task 7.18) and
-  `deliver-check.mjs` (`parseTasks`' `text` field, task 7.18).
+  `deliver-check.mjs` (`parseTasks`' `text` field, task 7.18); D-38 in `train-loop.mjs` (`nextAction`'s
+  `merge-train`, task 7.20), `roadmap-loop.mjs` (`trainEndCmd`'s `blocked`, `conductedStop`'s train
+  claim, the tick's claim, the sweep, `mergeGate`, the stop's end, `testRunCmd`'s heartbeat, task
+  7.20b; `helperNext`'s `write-refused` and `tick`'s pruning, task 7.22), `run-file.mjs`
+  (`trainClaimBusy`, `trainAtWork`, `TRAIN_IDLE_MS`, task 7.20b; `CLAIM_STALE_MS` exported again,
+  task 7.21), `guard.mjs` (the retro exception of `writerViolation` and the claim bound, task 7.21;
+  the refusal line, task 7.22), `change-loop.mjs` (the `blocked-why.write-refused` key, task 7.22).
 - `openspec/roadmaps/coordinator.md`: D-34's two follow-up lines (task 7.14); the line
   `lite-task-checks-before-commit` ticked as delivered (D-37, task 7.19).
 - `plugins/openspec/schemas/{devkit,devkit-lite}/schema.yaml` and `openspec/schemas/{devkit,devkit-lite}/schema.yaml`:
@@ -2963,22 +3225,34 @@ the rewritten recipe.
   `plugins/openspec/hooks/change-loop-next.test.mjs`,
   `plugins/openspec/hooks/change-loop-declared.test.mjs`, `plugins/openspec/skills/devkit/SKILL.md`,
   `docs/openspec-flow.md` ("The test capacity"), the four `schema.yaml` files and
-  `openspec/roadmaps/coordinator.md`;
+  `openspec/roadmaps/coordinator.md`; for D-38 `plugins/openspec/hooks/train-loop.mjs`,
+  `plugins/openspec/hooks/roadmap-loop.mjs`, `plugins/openspec/hooks/run-file.mjs`,
+  `plugins/openspec/hooks/guard.mjs`, `plugins/openspec/hooks/change-loop.mjs`,
+  `plugins/openspec/hooks/delivery-train-next.test.mjs`, `plugins/openspec/hooks/delivery-train-depart.test.mjs`,
+  `plugins/openspec/hooks/delivery-train-after.test.mjs`, `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`,
+  `plugins/openspec/hooks/tick-gate.test.mjs`, `plugins/openspec/hooks/guard.test.mjs`,
+  `plugins/openspec/skills/devkit/SKILL.md` ("A tick" steps 2 and 3, the `## Train` list of steps),
+  `docs/openspec-flow.md` ("The conductor") and `docs/adr/0041-helper-conductor.md` (task 7.20a);
   `docs/openspec-flow.md` ("The conductor"), `docs/adr/0041-helper-conductor.md` (the
   adr-author's revision, made at `dd27f311`; edited again only if task 7.1's review asks), the tests of D-15's phase 7 rows, and under this change's folder
   `proof/real-run-recipe.md` and `proof/decision.md`. No product or test file is created or
   deleted; the plan gains the delta `specs/delivery-train/spec.md` (D-35), and D-37 edits the deltas
-  `specs/change-coordination/spec.md` and `specs/roadmap-conductor/spec.md`.
+  `specs/change-coordination/spec.md` and `specs/roadmap-conductor/spec.md`; D-38 edits
+  `specs/delivery-train/spec.md`, `specs/roadmap-conductor/spec.md` and
+  `specs/coordination-locks/spec.md`; `proof/run-real-4.md` and `proof/run-real-4/` come from the
+  Mac's branch.
 - Delete: `plugins/openspec/skills/devkit-session/SKILL.md`.
 
-**Estimate.** Optimistic 79 h · likely 126 h (the sum of the table below, phase 7's 30 h
-included) · pessimistic 175 h (task
+**Estimate.** Optimistic 87 h · likely 137.5 h (the sum of the table below, phase 7's 41.5 h
+included) · pessimistic 190 h (task
 6.1's stop-and-revise case of D-1 found in phase 6 with phases 4 and 5 built: a revision round of the
 plan, D-4's hook moved off `UserPromptSubmit` and the note's carrier, the `devkit` skill's "A tick"
 part where it names the note, and phase 6 run again; or another host behaviour found only in phase
 6; phase 7 adds its own pessimistic case, a hand-off the locks refuse once they read real firings,
-which sends D-11's hand-off rule back to the planner; and D-37's, a commit hand-off the tick's drive
-or a lock refuses mid-implementation, which sends rule (b)2 back to the planner).
+which sends D-11's hand-off rule back to the planner; D-37's, a commit hand-off the tick's drive
+or a lock refuses mid-implementation, which sends rule (b)2 back to the planner; and D-38's, a
+review of the record that refuses the direct merge of a clean train pull request, which sends rule
+(a)1 back to the planner for a recorded wait and the owner's merge).
 
 | Component | Hours | Type | Risk |
 |---|---|---|---|
@@ -3025,6 +3299,11 @@ or a lock refuses mid-implementation, which sends rule (b)2 back to the planner)
 | Phase 7: `test-run`'s two forms, the usage line, the cap sentence, the skill's and the docs' sentences, the edited tests (D-37 (a), task 7.17) | 1.5 | Core | LOW |
 | Phase 7: the re-hand read by its open tasks, `needsCommit`, the `handed` fact, `parseTasks`' `text`, the `gate-form` key, the delta (D-37 (b), task 7.18) | 2.5 | Core | MEDIUM |
 | Phase 7: the schemas' tasks sentences, their test, the roadmap line ticked (D-37 (c), task 7.19) | 1 | Documentation | LOW |
+| Phase 7: the record's revision for the clean train merge and the idle train claim, its review (D-38 (a)4, task 7.20a) | 1 | Documentation | MEDIUM |
+| Phase 7: `merge-train` on a clean train pull request, the six edited reads, the whole-way case, the delta (D-38 (a)1, task 7.20) | 2.5 | Core | MEDIUM |
+| Phase 7: `train-end --kind blocked`, the skill's map of the train's ends, the stop lock on the train claim, `trainClaimBusy` and `trainAtWork` in every reader, the heartbeat of `test-run --train` (D-38 (a)2 and (a)3, task 7.20b) | 4 | Core | HIGH |
+| Phase 7: the retro's proposals by the claim's session, the claim bound moved, the skill's sentence (D-38 (b), task 7.21) | 2 | Core | MEDIUM |
+| Phase 7: the tick's refusal line, `helper-next`'s `write-refused`, the key, the pruning, the skill's sentence (D-38 (c), task 7.22) | 2 | Core | MEDIUM |
 
 **Risks** (probability × impact, mitigation):
 - Host behaviour differs from the plan (MEDIUM × HIGH): probe 2 settled the prompt form and the
@@ -3108,8 +3387,30 @@ or a lock refuses mid-implementation, which sends rule (b)2 back to the planner)
 - The re-hand's new ends hide a real no-progress (LOW × MEDIUM: a loop of commits): rule (b)2 hands
   the commit only with uncommitted paths outside `openspec/`, so a second re-hand with nothing new
   ends `no-progress` as today; each side of the condition has its row in D-37.
+- GitHub refuses the direct merge of a clean train pull request too (LOW × HIGH: a ruleset that
+  needs a merge queue or a review the loop cannot see): `gh pr merge` exits non-zero, the step comes
+  back with `--after` and ends `train-blocked` naming it, and rule 2 records it as `train-end --kind
+  blocked` with the owner's line, so the train claim is released either way; the record's review
+  trigger (ADR 0002's) covers a change in how GitHub treats required checks.
+- The idle bound takes over a train session that is still working (LOW × MEDIUM: two sessions drive
+  one train): the bound counts only time with no departure lock, no `@train` ledger entry and no
+  renewed heartbeat; `train-loop.mjs next` is safe to call twice (it re-reads git and GitHub, takes
+  the departure lock exclusively and starts no second train), and the slower session's `train-end`
+  only releases a claim already taken.
+- The retro exception lets a tick write an answer the guard cannot read (LOW × HIGH: a shell write,
+  or a tool whose text the hook does not see): only `Write`, `Edit` and `MultiEdit` with their text
+  in the hook input are let through, each read for an `- Answer:` line and a passed header, and a
+  shell write of `retro.md` stays refused; task 7.21's rows pin each refused form.
+- The refusal file grows or is read across sessions (LOW × LOW): each line names its session and is
+  read only for that session since its claim; `tick` drops the lines older than the claim bound.
 
 **Assumptions** (each the place the plan breaks if reality differs):
+- GitHub refuses `gh pr merge --auto` on a pull request it reports `CLEAN` and accepts a direct
+  merge of it that the ruleset allows (`proof/run-real-4.md`, round 3: "clean status" on #11, then
+  the coordinator's `gh pr merge 11 --merge` merged it); `mergeStateStatus` is `CLEAN` exactly when
+  GitHub could merge it now (GitHub's GraphQL `MergeStateStatus`).
+- A hook input of `Write`, `Edit` and `MultiEdit` carries the text written (`content`, `old_string`
+  and `new_string`, `edits`), as the guard's existing readers of those fields assume.
 - The scheduled-tasks tool's names are `mcp__scheduled-tasks__{create,list}_scheduled_task`, and
   `delete_`, `update_` and `run_` need the owner's click (`proof/p0-delete.md`); the conductor calls
   only the first two.
@@ -3200,6 +3501,12 @@ or a lock refuses mid-implementation, which sends rule (b)2 back to the planner)
   (`split-roadmaps`): task 7.14 writes D-34's follow-up lines there.
 - `round-29-link-and-criteria-fixes` (merged at `e1a8a7b`, ADR 0040): the board's rows of a named
   roadmap's change (its D-5 and AC-4), the side of D-36's joined condition that main owns.
+- The owner's Mac's round 3 on `55c1c467`, pushed as `origin/helper-conductor-mac-proof-4`
+  (`proof/run-real-4.md` and `proof/run-real-4/`, brought into the branch with this revision): the
+  findings of D-38.
+- The adr-author's revision of `ADR 0041` for D-38 (a) (task 7.20a), reviewed by the adr-reviewer
+  agent before the plan's re-approval is recorded; without it rule (a)1 contradicts ADR 0022
+  decision 9 and rule (a)3 `ADR 0041` decision 12.
 
 ## Open Questions
 

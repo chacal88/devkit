@@ -117,7 +117,19 @@ answer.
   all read a commit get the commit of the uncommitted work instead (its defect 13); the planner's
   `tasks` instruction says every check passes on the uncommitted working tree, a gate starts with
   exactly `Gate:`, and a small `devkit-lite` item is one phase, which delivers the roadmap line
-  `lite-task-checks-before-commit`. Tasks 6.1 to 6.4 run again after it.
+  `lite-task-checks-before-commit`. From the Mac's round 3 on `55c1c467` (`proof/run-real-4.md`,
+  D-38), which reached the train and stopped at the retro: defect 15, GitHub refused auto-merge on a
+  train pull request that was already mergeable and the train's claim stayed live for two hours, so
+  a clean train pull request is now merged directly with a merge commit pinned to its head (the
+  ruleset still gates it; the record is revised for it, task 7.20a), every end of the train's drive
+  is recorded with `train-end` (a new `blocked` kind with its question), the stop lock covers the
+  train's claim, and a train claim whose session ended with no departure at work is claimed again 15
+  minutes after its heartbeat; defect 16, the guard refused a tick's write of `retro.md` although the
+  `retro` row has that session write the proposals, so the session holding the change's live claim
+  writes the proposals with the Write tool while the answers stay the owner's gate; defect 17, the
+  stage whose write was refused ended `no-progress`, so the guard records a tick's refusals and
+  `helper-next` ends such a stage blocked naming the refused file. Tasks 6.1 to 6.4 run again after
+  it.
 
 Unchanged: the CompozyOS verbs and `.compozy/` (decision 11); a lone `/devkit change`. Non-goals:
 capping a lone change's tests; parsing `<name>` and `round <k>` (`multi-roadmaps`); work on another
@@ -167,11 +179,15 @@ passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
   removed; stop and hand-off locks for the typed and tick sessions); `change-state` (claims, queue and
   owner lines as run facts); `change-coordination` (a conducted grill; a re-hand that changed
   nothing read by its open tasks, D-37); `stage-models` (a helper's
-  model); `delivery-train` (a quoted train value read with its escaped quotes, D-35).
+  model); `delivery-train` (a quoted train value read with its escaped quotes, D-35; a clean train
+  pull request merged directly, D-38). D-38 also edits `roadmap-conductor` (the train's ends, the
+  idle train claim, the retro's proposals, a refused write) and `coordination-locks` (the stop of a
+  session holding the train's claim).
 
 ## Impact
 
-- `plugins/openspec`: `hooks/{roadmap-loop,run-file,guard,change-loop,deliver-check,flow-check}.mjs`
+- `plugins/openspec`: `hooks/{roadmap-loop,run-file,guard,change-loop,deliver-check,flow-check,train-loop}.mjs`
+  (`train-loop.mjs`: the `merge-train` step, D-38)
   (`flow-check.mjs`: its `plainValue` becomes guard's, D-35), `hooks/delivery-train-fixtures.mjs`
   (two train helpers moved in for defect 10's test),
   `hooks/hooks.json`, new `hooks/{tick-gate,standing-answers,request-file,test-slots}.mjs`,
@@ -193,7 +209,9 @@ passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
   notification tool and two runs at once (task 6.1).
 - Decisions cited: `ADR 0041` (13 decisions; Amends 0004, 0006, 0008 decision 1 for a
   roadmap run's review round, 0010, 0011, 0013, 0014, 0017, 0020, 0022, 0023, 0026; supersedes 0021),
-  revised by the adr-author with this revision; ADR 0032, 0034, 0036. Settled by probe 2 (D-1): the
+  revised by the adr-author with this revision, and again by task 7.20a for D-38 (a) (ADR 0022
+  decision 9 for a clean train pull request, decision 12 for an idle train claim); ADR 0002 (its
+  rejected direct merge, D-38 (a)4); ADR 0032, 0034, 0036. Settled by probe 2 (D-1): the
   prompt form S-B with no entry skill, the envelope, background hand-offs, the review round's
   Workflow. Settled headless by task 3.6: a blocked tick costs no model call and the note reaches
   the session. Open decisions inherited: on a real scheduled firing, the cost of a blocked firing,

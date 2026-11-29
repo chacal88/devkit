@@ -695,3 +695,39 @@ hook reads, and SHALL be logged with that reason when the hook's decisions are l
 #### Scenario: A task of this project whose id the hook cannot read
 - **WHEN** a task whose name starts with `devkit-roadmap-tick-` but is neither the project's task id nor that id followed by `-<n>` fires with its line naming this project
 - **THEN** the hook prints `{"decision":"block"}` with a reason naming the task and the ids it reads, the decision log records the reason `task-id-unread`, and no model call is made
+
+### Requirement: Every end of the train's drive releases the train's claim
+Every end of the train's drive SHALL release the train's claim with a recorded wait or a line for
+the owner. A train pull request GitHub can already merge SHALL be merged, not left waiting for an
+automatic merge GitHub refuses. A train claim whose session ended with no departure at work SHALL
+be claimed again by a later tick 15 minutes after its last heartbeat.
+
+#### Scenario: A train pull request GitHub can merge now
+- **WHEN** the train's helper finds the train's pull request with its checks passed, its record current and GitHub reporting it mergeable, in `trunk-auto`
+- **THEN** the helper merges it with a merge commit pinned to its head, records the train merged, and the train's claim is released
+
+#### Scenario: A train the loop blocks
+- **WHEN** the train's drive ends blocked (a step that came back with nothing changed, or a pull request or record it cannot read)
+- **THEN** the run file holds one line for the owner's decision naming the train and the reason, the train's claim is released, and no further train is dispatched until the owner answers it
+
+#### Scenario: A train claim its session left
+- **WHEN** a tick's session claimed the train, ended without recording the train's end, no departure holds the train's lock, no train's suite runs or waits on the machine, and a change still waits as boarded
+- **THEN** a tick 15 minutes after the claim's last heartbeat claims the train again and its helper goes on from git and GitHub, and before that no tick dispatches a second train
+
+### Requirement: A tick writes the retro's proposals of the change it holds
+The tick's session that holds a change's live claim SHALL be able to write that change's retro
+proposals; the retro's answers SHALL stay the owner's gate, written by a session only from the
+owner's words or after the loop hands the delegated retro.
+
+#### Scenario: The retro's proposals in a tick
+- **WHEN** the tick's session that holds `a`'s live claim reaches `a`'s retro and writes `a`'s `retro.md` with its proposals and no answer
+- **THEN** the write is allowed, and a write of an answer into it, by that session before the loop hands the delegated retro, or by a session that does not hold `a`'s claim, is refused
+
+### Requirement: A stage whose write the guard refused ends naming the refusal
+A stage that comes back with nothing changed after the guard refused a write of the drive's session
+SHALL end blocked naming the refused file and the guard's reason, not as a stage that made no
+progress.
+
+#### Scenario: A write the guard refused
+- **WHEN** the guard refused a write of the tick's session that holds `a`'s claim, and the step it was carrying out comes back with nothing changed
+- **THEN** `a` is blocked with a line for the owner's decision that names the refused file and the guard's reason, and `a` has no claim
