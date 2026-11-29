@@ -1,0 +1,36 @@
+Gate 3.3 of split-roadmaps at 4fd97289 (merged origin/main 33db695e), 2026-11-29T10:26:08Z, avell
+before:  07:26:08 up 8 days, 17:47,  7 users,  load average: 1.10, 1.91, 2.51
+$ node scripts/test-suite.mjs --own-files --concurrency=2
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by openspec/roadmap.md
+selected plugins/openspec/hooks/change-loop-post-merge.test.mjs by openspec/roadmap.md
+selected plugins/openspec/hooks/change-loop-remote-state.test.mjs by openspec/roadmap.md
+selected plugins/openspec/hooks/guard.test.mjs by openspec/roadmap.md
+pass 221.7s plugins/openspec/hooks/change-loop-compozy.test.mjs
+pass 32.0s plugins/openspec/hooks/change-loop-post-merge.test.mjs
+pass 148.3s plugins/openspec/hooks/change-loop-remote-state.test.mjs
+pass 34.8s plugins/openspec/hooks/guard.test.mjs
+suite: 4 files, 639 tests, 639 pass, 0 fail, 221.7s, concurrency 2
+[exit 0]
+$ node scripts/test-suite.mjs --concurrency=2 plugins/openspec/hooks/change-loop-declared.test.mjs
+pass 153.3s plugins/openspec/hooks/change-loop-declared.test.mjs
+suite: 1 files, 72 tests, 72 pass, 0 fail, 153.3s, concurrency 2
+[exit 0]
+after:  07:32:24 up 8 days, 17:54,  7 users,  load average: 1.79, 1.76, 2.23
+$ python3 scripts/check.py
+all checks passed
+$ openspec validate split-roadmaps --type change --strict
+ℹ [INFO] file: skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted
+$ node plugins/openspec/hooks/roadmap-loop.mjs status --lang en
+Roadmaps in this project
+  default       72 of 74 done
+  compozy       0 of 1 done
+  coordinator   0 of 3 done
+  panels        0 of 2 done
+  suite         0 of 4 done
+  train         0 of 2 done
+
+Roadmap: 1 open of 1 · 1 in the queue · 68 archived
+
+Under way
+  split-roadmaps                  Implementation, phase 3 of 3
+[exit 0]
