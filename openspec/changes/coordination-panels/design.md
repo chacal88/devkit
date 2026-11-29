@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=13 commit=3145a6fd5b4f0ec8b5137208c149a08d33c454eb -->
+<!-- devkit-stage design result=passed attempt=14 commit=b0f7134fb0496da66f29ca1819e757fe176b61ce -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -448,7 +448,9 @@ runs nothing: with no word the screen the main pane shows (the roadmap panel or 
 while the second pane shows the stage detail or the help panel: those are reached by their words); `roadmap` the roadmap panel; `change` the change
 panel of the change the change panel shows; `stage` that change's stage detail; `help` the help panel.
 `change` and `stage` print one line, `Nenhuma change lida.` / `No change read.`, when no change panel is
-shown or nothing was read for it: with the roadmap panel shown, even in a session on a change's branch,
+shown or its state read has neither answered nor failed yet; when that read failed (an error, a timeout,
+a newer `version`, no root), `change` prints the change panel with its failed-read line (D-4 step 3) and
+`stage` the same line; with the roadmap panel shown, even in a session on a change's branch,
 the shown change's `flow-check` and proposal are not read (D-4 step 3), so its panel has nothing to print; any other word prints the usage line `/devkit-panel [status [roadmap|change|stage|help]]`. The
 word switches nothing: `shown` and `detail` stay as they were. This is how the text form of every screen is
 reached where no pane is drawn, as in the headless run of D-17. The command's `argumentHint` becomes
@@ -704,6 +706,36 @@ the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--boar
 | `guard.test.mjs:2276` `multi-roadmaps D-14 config` | the ADRs line **ends** with the multi-roadmaps entry (`\)$`) | changed (task 5.3): its invariant becomes "the ADRs line holds the multi-roadmaps entry", the anchor `\)$` becomes `[;)]`; layer config text; suite guard |
 | `change-loop-remote-state.test.mjs:1699` `change-state ADR 0017` | ADR 0017's header lines and its config entry | passing: one `Amended by` line is added; the pinned lines and the unanchored entry stay |
 | the `roadmap-loop.mjs` usage text | no test pins it (`git grep` at the base) | the `status` part gains `[--board]` |
+
+**The first panel and the cases written before it** (task 5.1). Task 5.2 makes a session on a change's
+branch open on that change's panel (D-6), so the `panel.test.tsx` cases phases 3 and 4 wrote on such a
+branch were read again, all 65 `test(` of the file by their branch setup at `b0f7134f`; `screens.test.tsx`
+builds rows without `register.tsx` and is not affected. The harness's `process.run` gains a
+`flow-check.mjs` answer from `fixtures/flow.ts` (it refuses it today, `:153-170`) and `onFeat` a
+`proposal.md`. Layer `register.tsx` through the mod harness; suite `plugin test plugins/panel`.
+
+| Case | Fate under the change panel first |
+|---|---|
+| `:906` "D-4 step 3 the session's change behind the roadmap panel" | changed: presses "› Roadmap" before its refresh and checks the reads after the press (state and `tasks.md` of `feat`, no `flow-check.mjs`, no `proposal.md`); it is 5.1's "switched to the roadmap panel" case; invariant: behind the roadmap panel the session's change gets its state and `tasks.md` only |
+| `:923` "D-4 step 1 the session's change is read with the board…" | changed: its check at `:936` reads `/devkit-panel status roadmap`; invariant: the session's change is read with the board and once when also in progress |
+| `:889`, `:898` "D-11 #1 a session on a change's branch…", "…in English" | unchanged: the band reads `change`, the same line |
+| `:939` "D-4 the session's change and the board share the cap of 4…" | unchanged: the shown change's flow-check runs after its state, under the same cap |
+| `:954` "D-11 #1 a state answer with no root…" | unchanged: no root, no step-3 read on either panel |
+| `:964`, `:978` "D-11 #1 a failed state read of the session's change…" | unchanged: the band line is the same with the change panel shown |
+| `:987`, `:997`, `:1007` "D-11 #2 …" (no folder, a non-zero exit, a failed read) | unchanged: no change panel |
+| the other 54 cases | unchanged: the session is on `main` |
+
+A case the table missed follows one rule: on a change's branch the pane opens on that change's panel; a
+case that checks the roadmap panel's lines or reads presses "› Roadmap" first or reads
+`/devkit-panel status roadmap`; one that checks only the band, or reads both panels make, stays.
+
+Texts phase 5 changes and what pins them (searched at `b0f7134f`): the command's `argumentHint` and the
+tool's description are pinned by no test (`panel.test.tsx:348` checks only the registered names
+`/devkit-panel` and `tool:status`); the `/devkit-panel status` text form is pinned by `:1039` and `:1049`,
+both on `main` (the roadmap panel), unchanged; `plugins/panel/README.md`, the panel section of
+`docs/openspec-flow.md`, the `devkit-panel` row of `README.md` and the `panel` row of `docs/conventions.md`
+are pinned by no `*.test.mjs` sentence (`test-suite.test.mjs:863` names the README's path only, for the
+selection rule).
 
 **Map edits** (`scripts/test-map.json`, same commit as the test, task 1.2): `roadmap-board.test.mjs`
 added to `files["plugins/openspec/hooks/roadmap-loop.mjs"]`, `direct["plugins/openspec/hooks/roadmap-loop.mjs"]`

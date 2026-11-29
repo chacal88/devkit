@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=13 commit=3145a6fd5b4f0ec8b5137208c149a08d33c454eb -->
+<!-- devkit-stage proposal result=passed attempt=14 commit=b0f7134fb0496da66f29ca1819e757fe176b61ce -->
 # Proposal
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:

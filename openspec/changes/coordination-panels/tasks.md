@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=13 commit=3145a6fd5b4f0ec8b5137208c149a08d33c454eb -->
+<!-- devkit-stage tasks result=passed attempt=14 commit=b0f7134fb0496da66f29ca1819e757fe176b61ce -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -259,15 +259,44 @@ record: `release.md` states the release and the delivery writes it at the merge.
 
 ## 5. Which panel a session sees, the switches, the text form and the documents
 
-- [ ] 5.1 Add to `panel.test.tsx`: the first panel by the session's branch for each case of D-6 (a change
+- [ ] 5.1 First, the harness step (in `panel.test.tsx`'s `world`, before any new case): for a session on a
+  change's branch the mod harness answers `flow-check.mjs <id> --json` from `fixtures/flow.ts`
+  (`FLOW_NOT_APPLICABLE_STDOUT`, or its `_EN` capture when the pack's language is `en`), where it now
+  refuses it as an unexpected command (`:153-170`), and `onFeat` also puts a `proposal.md` (the
+  `fixtures/proposal.ts` text) beside `feat`'s `tasks.md`. Then the existing cases that put the session on a
+  change's branch, every one of the file's 65 `test(` read for its branch setup (`onFeat` or `w.branch`) at
+  `b0f7134f`, each with its fate under D-6's first panel (invariant as named, layer `register.tsx` through
+  the mod harness, suite `plugin test plugins/panel`), D-15's table "The first panel and the cases written
+  before it":
+  - **changed** `:906` "D-4 step 3 the session's change behind the roadmap panel": it presses
+    "› Roadmap" before its refresh and checks the reads after that press only (two `feat` state reads
+    over the open and the refresh, its `tasks.md` read on each, no `flow-check.mjs` and no `proposal.md`
+    after the press); invariant: behind the roadmap panel the session's change gets its state and
+    `tasks.md` only. It is the "switched to the roadmap panel" case of this task, so that case is not
+    written twice.
+  - **changed** `:923` "D-4 step 1 the session's change is read with the board…": its check at `:936`
+    reads `/devkit-panel status roadmap` instead of the bare `status` (which now prints the change panel);
+    invariant: the session's change is read with the board and once when it is also in progress.
+  - **unchanged**, and they must pass with the change panel shown first: `:889` and `:898` (the band's
+    change line, now from `change`, D-5), `:939` (the cap of 4 still holds with the shown change's
+    flow-check after its state), `:954` (no root: no step-3 read at all), `:964` and `:978` (the band after
+    a failed state read, with and without an earlier answer).
+  - **unchanged**, no change panel: `:987` (a branch with no change folder), `:997` (a branch read that
+    exits non-zero), `:1007` (a failed branch read), and the other 54 cases (the session on `main`).
+  The rule for a case this list missed: a session on a change's branch opens on that change's panel; a
+  case that checks the roadmap panel's lines or its reads presses "› Roadmap" first or reads
+  `/devkit-panel status roadmap`; a case that checks only the band or reads both panels make stays. Then
+  add to `panel.test.tsx`: the first panel by the session's branch for each case of D-6 (a change
   folder, `main`, a detached head, a branch with no folder, a failed branch read); a press on an
   in-progress line shows that change's panel and "› Roadmap" the roadmap panel, with no tool call; a line
   on another machine has no press; the band's button opens the pane when closed and leaves it open when
-  open, nothing else (replacing `AC-9 band-shows-conducted-change` `:1805`'s toggle to `Fechar painel`); `/devkit-panel` toggles; `/devkit-panel status` and the tool print the shown
+  open, nothing else (the old pane's toggle to `Fechar painel`, whose test task 1.5 removed, does not come
+  back); `/devkit-panel` toggles; `/devkit-panel status` and the tool print the shown
   screen's text from the last read, or the not-read line, and run no process; `/devkit-panel status`
   with `roadmap`, `change`, `stage` and `help` prints that screen, switching nothing, `change` and `stage`
   with no change read print the no-change line, and so do they with the roadmap panel shown in a session
-  on a change's branch (D-12), an unknown word prints the usage line, a screen word
+  on a change's branch (D-12); with the shown change's state read failed they print the change panel's
+  failed-read line, and `stage` the same line (D-12), an unknown word prints the usage line, a screen word
   before any read prints the not-read line, and the bare `status` while the second pane shows the stage
   detail prints the main pane's screen (D-12); the read-only sweep of the
   spec (session start, open, turn end, tick, every press and link of the five screens: no `prompt.fill`,
@@ -286,10 +315,14 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `tasks.md` only, the band drawing its counts from `own` ("The session's change behind the roadmap
   panel"); a pressed change that differs read while shown, `change` and `own` held at once, and no longer
   after "› Roadmap" ("A pressed change is read while it is shown"); the stage detail opened from the
-  current stage row, its bar two Boxes with a percentage width, its close through its back link `‹ <id>`
-  clearing the subject (Esc itself is the host's and is not simulated, D-15); documents as `file://`
+  current stage row, its bar two Boxes with a percentage width, its back link `‹ <id>` calling
+  `$.ui.close({ id: 'devkit-panel-detail' })`, and the subject cleared by the `ui.close` hook, whatever
+  raised the event (the press handler does not clear it itself; Esc is the host's and is not simulated,
+  D-15); documents as `file://`
   Links. Done when the red run is in `proof/red-5.txt`.
-- [ ] 5.2 Implement D-6's first panel and switches, the change panel and the stage detail drawn by
+- [ ] 5.2 Implement D-6's first panel and switches (in `rows.tsx` a press `Action` kind that carries the
+  change's id, `{ kind: 'change', id }`, and in `roadmap-panel.ts` that press on each in-progress line of
+  this clone; a line on another machine gets none), the change panel and the stage detail drawn by
   `register.tsx` with the shown change's reads of D-4, the second pane's `ui.close` hook that clears its subject (D-6), the band's button, the command (its screen words and
   `argumentHint`, D-12) and the tool's text form in `register.tsx`. Done when the binary's `plugin test plugins/panel` passes, and its
   `plugin validate plugins/panel` report's `calls:` line names none of `$.prompt.fill`, `$.prompt.submit`,
@@ -297,8 +330,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `$.session.send` (saved to `proof/validate.txt`).
 - [ ] 5.3 The documents of D-16: rewrite `plugins/panel/README.md`; the panel section and the reads of
   `docs/openspec-flow.md` (`## The panel: devkit-panel`), both naming `/devkit-panel status
-  [roadmap|change|stage|help]` with what each word prints and the per-change state reads; the `devkit-panel` rows of `README.md` and
-  `docs/conventions.md`; no pack manifest is edited (the description in
+  [roadmap|change|stage|help]` with what each word prints and the per-change state reads; the `devkit-panel` row of `README.md` (`:14`) and the
+  `panel` row of `docs/conventions.md` (`:23`); no pack manifest is edited (the description in
   `plugins/panel/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` is `coordination-cleanup`'s, so `docs/catalog.md` does not change and `python3 scripts/gen-catalog.py --check` stays green);
   the entry `ADR [coordination-panels] the panels read the change state, a JSON board of every roadmap and
   the files of the change shown and of the session's own change, amends 0017` at the end of the `ADRs:` line of
@@ -322,26 +355,26 @@ record: `release.md` states the release and the delivery writes it at the merge.
   Then change `plugins/panel/hooks/roadmap-panel.ts`, `rows.tsx` (only if the wagon row needs it) and
   `text.ts` (the new label in `PT_BR` and `EN`, and the singular). The red run also adds to
   `model.test.tsx` `count(73, 74)` reading `Falta 1.` and `1 left.`. With the code change, the existing checks this changes, each named in the commit message with its invariant, its layer and
-  its suite (found by `git grep -n -e Faltam -e completas -e complete -e "left\." -e wagons -- plugins/panel/hooks/panel.test.tsx plugins/panel/hooks/screens.test.tsx plugins/panel/hooks/model.test.tsx` at `f4e817e7`):
-  (1) `panel.test.tsx:290` `COUNT_LINES`, read by the test at `:772` ("D-13 several boards"): its
+  its suite (found by `git grep -n -e Faltam -e completas -e complete -e "left\." -e wagons -- plugins/panel/hooks/panel.test.tsx plugins/panel/hooks/screens.test.tsx plugins/panel/hooks/model.test.tsx` at `b0f7134f`):
+  (1) `panel.test.tsx:291` `COUNT_LINES`, read by the test at `:773` ("D-13 several boards: the Now box once above the first board…"): its
   `'0 de 1 changes arquivadas. Faltam 1.'` becomes `'0 de 1 changes arquivadas. Falta 1.'` (invariant: each
-  board draws its own count line; layer `register.tsx` through the mod harness); (2) `panel.test.tsx:778`,
+  board draws its own count line; layer `register.tsx` through the mod harness); (2) `panel.test.tsx:779`,
   same test: `'Rodadas 54 de 65 completas'` becomes `'Rodadas 54 de 58 completas'` (invariant: the Now box is
-  drawn above the first board's strip; same layer); (3) `panel.test.tsx:852`, test `:842` ("AC-3 AC-12 the
-  drawn roadmap panel"): the chip counts `[65, 1, 2, 2, 2, 1]` become `[4, 1, 2, 2, 2, 1]` (invariant: the
+  drawn above the first board's strip; same layer); (3) `panel.test.tsx:853`, test `:843` ("AC-3 AC-12 the
+  drawn roadmap panel: the Now box a Box with its tint…"): the chip counts `[65, 1, 2, 2, 2, 1]` become `[4, 1, 2, 2, 2, 1]` (invariant: the
   wagons are chips in a wrapping row, one row per board with an open round; same layer); (4)
-  `screens.test.tsx:106`, test `:101` ("D-7 #6 the Now box is drawn once"): `'Rodadas · 54 de 65 completas'`
+  `screens.test.tsx:118`, test `:113` ("D-7 #6 the Now box is drawn once, as a box…"): `'Rodadas · 54 de 65 completas'`
   becomes `'Rodadas · 54 de 58 completas'` (invariant: the Now box sits before the first board's rounds;
-  layer the roadmap panel's builder `roadmapRows`); (5) `screens.test.tsx:168-179`, test "D-7 #9 the rounds
-  strip", renamed for the open rounds: `toHaveLength(65)` becomes 4, the chips are
+  layer the roadmap panel's builder `roadmapRows`); (5) `screens.test.tsx:180-191`, test "D-7 #9 the rounds
+  strip: its heading counts complete rounds of all rounds…", renamed for the open rounds: `toHaveLength(65)` becomes 4, the chips are
   `['◐ 17i 1/2', '◐ 25d 4/6', '○ 20b 0/1', '○ 28j 0/1']` (its `✓ 1 1/1`, `chips[38]` `– 22 0/0` checks go:
   no complete or empty round is a chip), and the titles become `Rodadas · 54 de 58 completas` and
   `Rounds · 54 of 58 complete` (invariant: one chip per open round with its glyph and counts; layer
-  `roadmapRows`); (6) `screens.test.tsx:181-185`, test "D-7 #9 a board with no round draws the heading and
+  `roadmapRows`); (6) `screens.test.tsx:193-197`, test "D-7 #9 a board with no round draws the heading and
   no chip row": it becomes "draws neither heading nor chip row", no `Rodadas · 0 de 0 completas` line
   (invariant: a board with no round with lines draws no strip; layer `roadmapRows`). Unchanged and still
-  passing: `model.test.tsx:390-391` (`count(68, 86)`, `Faltam 18.` / `18 left.`), `screens.test.tsx:83-85`
-  (`Faltam 5.`, `Faltam 3.`, `5 left.`), `panel.test.tsx:722` and `:756` (`Faltam 5.`, `5 left.`); no test
+  passing: `model.test.tsx:416-417` (`count(68, 86)`, `Faltam 18.` / `18 left.`), `screens.test.tsx:95-97`
+  (`Faltam 5.`, `Faltam 3.`, `5 left.`), `panel.test.tsx:723` and `:757` (`Faltam 5.`, `5 left.`); no test
   checks an English count line of one left (`1 left.` reads as before). Every suite here is
   `plugin test plugins/panel`.
   Done when the binary's `plugin test plugins/panel` passes.

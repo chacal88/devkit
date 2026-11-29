@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=13 commit=3145a6fd5b4f0ec8b5137208c149a08d33c454eb -->
+<!-- devkit-stage specs result=passed attempt=14 commit=b0f7134fb0496da66f29ca1819e757fe176b61ce -->
 # Spec Delta
 
 ## Purpose
@@ -327,6 +327,10 @@ pane when it is closed and close it when it is open.
 #### Scenario: No change read
 - **WHEN** a session on no change's branch sends `/devkit-panel status change`
 - **THEN** it prints one line saying no change was read
+
+#### Scenario: A failed read of the shown change
+- **WHEN** the change panel shows `feat` and `feat`'s state read failed, and the session sends `/devkit-panel status change`, then `/devkit-panel status stage`
+- **THEN** each prints `feat`'s failed-read line, not the no-change line
 
 #### Scenario: No change panel shown
 - **WHEN** a session on the branch of `feat` shows the roadmap panel and sends `/devkit-panel status change`
