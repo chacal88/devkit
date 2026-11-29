@@ -152,7 +152,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
 
 ## 4. CI, the train, the documents and the proof (phase 4)
 
-- [ ] 4.1 The train's command of D-10 in `openspec/config.yaml`; the expected train line of
+- [x] 4.1 The train's command of D-10 in `openspec/config.yaml`; the expected train line of
   `test-suite.test.mjs`'s
   `selective-tests-by-map-2 AC-5 T-30 the config names the selective command as the test command and the gate, and the train keeps the whole command`
   becomes D-10's (invariant, layer and suite of D-11 in the commit message); test W-6. Before the

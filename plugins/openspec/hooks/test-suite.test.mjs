@@ -1622,7 +1622,7 @@ test('selective-tests-by-map-2 AC-5 T-30 the config names the selective command 
   assert.ok(gates.includes('`node scripts/test-suite.mjs --own-files`'), 'the Gates line does not name the selective command');
   assert.ok(gates.includes('`python3 scripts/check.py`'), 'the Gates line does not name the check part');
   assert.ok(gates.includes('--test-name-pattern="^<name>"'), 'the Gates line lost the sentence on --test-name-pattern');
-  assert.ok(config.includes('    train: "node scripts/test-suite.mjs && python3 scripts/check.py"'), 'devkit.delivery.train is not the whole command');
+  assert.ok(config.includes('    train: "DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs && python3 scripts/check.py"'), 'devkit.delivery.train is not the whole command on real git');
   const history = line('  Test history: ');
   assert.ok(history.includes("CI's push run checks out at depth 1"), 'the Test history line does not say the depth is the push run');
 });

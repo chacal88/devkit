@@ -3,7 +3,7 @@
 // Invariants: the fake answers every form of its table as real git does (F-1, a differential test that builds the same
 // repository with the fake and with the real program and compares status, standard output and, where the form's text is
 // settled, standard error), refuses every other form loudly and records the refusal so a caught refusal still fails the
-// test (F-2 to F-10), and carries its repositories to child Node processes (P-1 to P-6, X-1 to X-4, W-1 to W-5).
+// test (F-2 to F-10), and carries its repositories to child Node processes (P-1 to P-6, X-1 to X-4, W-1 to W-6).
 // Layer: scripts/git-fake.mjs and scripts/git-fake-preload.mjs. Suite: this file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -1862,4 +1862,16 @@ test('git-seam-tests W-3 --own-files, with or without --direct, runs every file 
   }
   const whole = runRunner(root, [], { DEVKIT_SUITE_GIT: '' });
   assert.deepEqual(switchNames(whole), ['alpha=""', 'beta=""', 'gamma=""'], 'a whole run without --own-files keeps the caller\'s value');
+});
+
+// Invariant: the delivery train runs the whole suite on real git, and the variable reaches the suite alone, not the check part.
+// Layer: the text of openspec/config.yaml. Suite: this file.
+test('git-seam-tests W-6 the train command in openspec/config.yaml sets DEVKIT_SUITE_GIT=real for the suite and not for the check', () => {
+  const config = readFileSync(join(HERE, '..', '..', '..', 'openspec', 'config.yaml'), 'utf8').split('\n');
+  const trains = config.filter((line) => line.startsWith('    train: '));
+  assert.equal(trains.length, 1, 'openspec/config.yaml holds one train line');
+  assert.equal(trains[0], '    train: "DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs && python3 scripts/check.py"');
+  const [suite, check] = trains[0].slice('    train: "'.length, -1).split(' && ');
+  assert.equal(suiteGitMode({ DEVKIT_SUITE_GIT: suite.split(' ')[0].split('=')[1] }), 'real', 'the value the train sets is the one the suite reads as real');
+  assert.ok(!check.includes('DEVKIT_SUITE_GIT'), 'the check part carries no switch');
 });
