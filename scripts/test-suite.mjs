@@ -10,7 +10,8 @@
 // scripts/test-map.json, and prints each choice before the first `start` line; it runs the whole suite when it cannot tell, and on a
 // train branch. Without it, nothing of this runs and the map is never read.
 // `DEVKIT_TEST_CONCURRENCY` (a whole number from 1) is a ceiling on the files at once: a conducted roadmap run sets it through `roadmap-loop.mjs test-run` (helper-conductor D-25); any other value is ignored.
-// Exit codes: 0 green, or no test selected; 1 a failed file, a leftover, a refused import, a refused map or no test file; 2 a usage error;
+// Exit codes: 0 green, or no test selected; 1 a failed file (a named file, or a selected one of --own-files, where a name or skip pattern leaves no
+// test to run is one), a leftover, a refused import, a refused map or no test file; 2 a usage error;
 // 130 after SIGINT; 143 after SIGTERM.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, rmdirSync, statSync } from 'node:fs';
@@ -384,12 +385,37 @@ export function makeRunRoot({ tmp, short, limit }) {
   throw new UsageError(`no folder can hold the run root: TMPDIR ${first.shown}: ${first.reason}; ${second.shown}: ${second.reason}`);
 }
 
-function runFile(file, place, options, root, runRoot, running) {
+// How many tests the runner ran, read from the lines `scripts/test-suite-ran.mjs` wrote (D-1): one JSON `{ name, nesting }` per counted test.
+// The line the runner makes for the file itself when a pattern leaves nothing to run (nesting 0, named after the file) is not a test; a text
+// that is empty, unreadable or not JSON counts 0.
+export function testsRan(text, file) {
+  if (typeof text !== 'string') return 0;
+  let count = 0;
+  for (const line of text.split('\n')) {
+    let event;
+    try {
+      event = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (event === null || typeof event !== 'object') continue;
+    if (event.nesting === 0 && event.name === file) continue;
+    count += 1;
+  }
+  return count;
+}
+
+function runFile(file, place, options, root, runRoot, running, judged = false) {
   const folder = join(runRoot, String(place).padStart(2, '0')); // the place alone: a Unix socket path under it must stay short (runRootLimit)
   mkdirSync(folder);
   const env = { ...process.env, TMPDIR: folder };
   delete env.NODE_TEST_CONTEXT; // a nested `node --test` would otherwise act as a child runner and write serialized reports
-  const args = ['--test', `--test-reporter=${options.reporter}`, ...options.patterns, file];
+  const ranFile = join(runRoot, `${String(place).padStart(2, '0')}.ran`); // beside the file's TMPDIR, so the leftover check does not see it
+  const reporters = judged
+    ? [`--test-reporter=${options.reporter}`, '--test-reporter-destination=stdout',
+      `--test-reporter=${new URL('./test-suite-ran.mjs', import.meta.url).href}`, `--test-reporter-destination=${ranFile}`]
+    : [`--test-reporter=${options.reporter}`];
+  const args = ['--test', ...reporters, ...options.patterns, file];
   const startedAt = Date.now();
   process.stdout.write(`start ${file}\n`);
   return new Promise((done) => {
@@ -403,12 +429,22 @@ function runFile(file, place, options, root, runRoot, running) {
       const left = leftNames(folder);
       if (left.length) removeTree(folder);
       else removeEmpty(folder);
-      const failed = code !== 0 || signal !== null;
+      let none = false;
+      if (judged) {
+        let text = '';
+        try {
+          text = readFileSync(ranFile, 'utf8');
+        } catch {
+          text = '';
+        }
+        none = testsRan(text, file) === 0;
+      }
+      const failed = code !== 0 || signal !== null || none;
       const status = failed ? 'FAIL' : left.length ? 'LEFT' : 'pass';
       const seconds = (Date.now() - startedAt) / 1000;
       if (output && !output.endsWith('\n')) output += '\n';
       process.stdout.write(`=== ${file}\n${output}=== ${file}: ${status} ${seconds.toFixed(1)}s\n`);
-      done({ file, status, seconds, left, counts: counts(output) });
+      done({ file, status, seconds, left, none, counts: counts(output) });
     };
     try {
       child = spawn(process.execPath, args, { cwd: root, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -459,10 +495,11 @@ function killGroup(child, signal) {
   }
 }
 
-function summary(results, seconds, concurrency) {
+function summary(results, seconds, concurrency, patterns = []) {
   const lines = [];
   for (const result of [...results].sort((a, b) => (a.file < b.file ? -1 : 1))) {
     let line = `${result.status} ${result.seconds.toFixed(1)}s ${result.file}`;
+    if (result.none) line += ` no test ran under ${patterns.join(' ')}`;
     if (result.left.length) { // LEFT, or FAIL with something left too
       const shown = result.left.slice(0, LEFT_NAMES_SHOWN).join(', ');
       const more = result.left.length - LEFT_NAMES_SHOWN;
@@ -512,6 +549,7 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
   let order;
   let made;
   let selection = null;
+  let judgedFiles = new Set();
   try {
     const files = suiteFiles(root);
     options = parseArgs(argv, root, files);
@@ -537,6 +575,8 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
         return 0;
       }
     }
+    judgedFiles = options.patterns.length === 0 ? new Set()
+      : new Set(selection?.kind === 'files' ? selection.files.map(({ file }) => file) : options.only); // a whole-suite run is not judged (D-3)
     const chosen = selection?.kind === 'files' ? selection.files.map(({ file }) => file) : options.only.length ? options.only : files;
     if (chosen.length === 0) {
       process.stderr.write(`no test file under ${SUITE_FOLDERS.join(', ')}\n`);
@@ -577,7 +617,7 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
   let results;
   try {
     results = await runPool(order.map(({ file }) => file), options.concurrency, state,
-      (file) => runFile(file, places.get(file), options, root, runRoot, running));
+      (file) => runFile(file, places.get(file), options, root, runRoot, running, judgedFiles.has(file)));
   } finally {
     process.off('SIGINT', onInt);
     process.off('SIGTERM', onTerm);
@@ -587,7 +627,7 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
     process.stdout.write(`interrupted; still running: ${stillRunning.join(', ')}\n`);
     return state.signal === 'SIGINT' ? 130 : 143;
   }
-  process.stdout.write(`${summary(results, (Date.now() - startedAt) / 1000, options.concurrency)}\n`);
+  process.stdout.write(`${summary(results, (Date.now() - startedAt) / 1000, options.concurrency, options.patterns)}\n`);
   return results.every((result) => result.status === 'pass') ? 0 : 1;
 }
 

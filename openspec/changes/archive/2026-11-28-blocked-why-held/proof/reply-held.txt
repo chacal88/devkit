@@ -1,0 +1,10 @@
+$ node plugins/openspec/hooks/change-loop.mjs reply blocked --param id=blocked-why-held --param why=held --lang en
+devkit-end: blocked-why-held blocked
+The change blocked-why-held stopped: it waits for the coordinator's word before it opens or merges its pull request. Nothing more runs until this is sorted out.
+exit 0
+
+$ node plugins/openspec/hooks/change-loop.mjs reply blocked --param id=blocked-why-held --param why=held --lang pt-BR
+devkit-end: blocked-why-held blocked
+A change blocked-why-held parou: espera a palavra do coordenador antes de abrir ou fazer o merge do pull request. Nada mais roda até isso ser resolvido.
+exit 0
+

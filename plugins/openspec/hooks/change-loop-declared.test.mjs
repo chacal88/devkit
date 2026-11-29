@@ -706,6 +706,47 @@ test('coordinator-loop-fixes AC-8 T116 the CompozyOS view of a revised plan: the
   assert.deepEqual([third.kind, third.stage], ['agent', 'implementation']);
 });
 
+// ---------------------------------------------------------------- readiness-after-plan-fix: a readiness that failed after the start
+// Invariant: once a task is ticked, a plan readiness that failed is handed to the readiness reviewer again after a committed plan fix,
+// whatever the approval records, and its pass asks the owner again; a tick alone keeps the planner. Layer: the loop CLI (`next`,
+// `next --view compozy`) and deliver-check's `nextStep`. Suite: change-loop-declared.
+const readinessFails = ({ root, c0 }) => { put(root, { 'openspec/changes/feat/readiness.md': `${stageHead('readiness', c0, 'failed', 2)}# Readiness\n\n- Status: NEEDS-REVISION\n\n- F1: the revised design misses a case.\n` }); commitAll(root, 'the readiness fails'); };
+const fixPlan = ({ root, c0 }) => { put(root, { 'openspec/changes/feat/design.md': `${stageHead('design', c0)}# design\n\nRevised from the readiness findings.\n` }); commitAll(root, 'the planner fixes the plan'); };
+const passAgain = ({ root, c0 }) => { put(root, { 'openspec/changes/feat/readiness.md': `${stageHead('readiness', c0, 'passed', 3)}# Readiness\n\n- Status: APPROVED\n\nThe fixed design, reviewed.\n` }); commitAll(root, 'the readiness passes'); };
+
+test('readiness-after-plan-fix AC-1 AC-2 loop: after a failed readiness, the committed fix hands the readiness reviewer, and its pass asks the owner again', () => {
+  const p = revisedPlan();
+  reviseDesign(p);
+  readinessFails(p);
+  const failed = parsed(loopNext(p.root, [], p.env)).action;
+  assert.deepEqual([failed.kind, failed.agent, failed.stage], ['agent', CL.AGENT['change-planner'], 'proposal']);
+  assert.match(failed.brief, /readiness failed at attempt 2/);
+  fixPlan(p);
+  const fixed = parsed(loopNext(p.root, [], p.env)).action;
+  assert.deepEqual([fixed.kind, fixed.agent, fixed.stage], ['agent', READINESS, 'readiness']);
+  assert.match(fixed.brief, /readiness is out of date: bring it up to date/);
+  const view = JSON.parse(compozyView(p.root, p.env).stdout);
+  assert.deepEqual([view.kind, view.stage], ['agent', 'readiness']);
+  passAgain(p);
+  const again = parsed(loopNext(p.root, [], p.env)).action;
+  assert.deepEqual([again.kind, again.end?.state, again.end?.why], ['end', 'waiting-for-owner', 'waiting-approval-again']);
+  assert.equal(again.detail.readiness, DC.approvalState(p.dir).readiness);
+  assert.equal(again.detail.plan, DC.planDigest(p.dir));
+  assert.equal(DC.nextStep(DC.collectState(p.root, 'feat', { env: p.env })).step, 'stop-plan-approval');
+});
+
+test('readiness-after-plan-fix AC-3 loop: a tick alone after a failed readiness keeps handing the planner', () => {
+  const p = revisedPlan();
+  reviseDesign(p);
+  readinessFails(p);
+  const tasks = join(p.dir, 'tasks.md');
+  writeFileSync(tasks, readFileSync(tasks, 'utf8').replace('- [ ] 1.2', '- [x] 1.2'));
+  commitAll(p.root, 'a tick');
+  const action = parsed(loopNext(p.root, [], p.env)).action;
+  assert.deepEqual([action.kind, action.agent, action.stage], ['agent', CL.AGENT['change-planner'], 'proposal']);
+  assert.match(action.brief, /readiness failed at attempt 2/);
+});
+
 // A `devkit` change delivered up to its open pull request (`deliveredChange` with its script switched to `devkit` and the plan
 // stages added), its approval recording the plan's digest unless `plan` is false, then a merge of origin/main into its branch.
 function mergedDevkitChange({ plan = true } = {}) {
@@ -1310,4 +1351,66 @@ test('coordinator-loop-fixes AC-20 T140 the config context holds the Live roadma
   const at = lines.findIndex((l) => l.startsWith('  Test history: '));
   assert.ok(at >= 0, 'the Test history line');
   assert.equal(lines[at + 1], LIVE_ROADMAP);
+});
+
+// ---------------------------------------------------------------- blocked-why-held: the hold by the coordinator, declared as a blocked end
+// Invariant: `reply blocked --param why=held` prints `devkit-end: <id> blocked` first, then the reply and the held reason in the person's
+// language, exit 0; the stop lock lets the turn end after it; the run file records it and changeState reads it blocked under the blocked title.
+// Layer: the loop CLI (`main` of change-loop.mjs and roadmap-loop.mjs), `guard.mjs stop` on a transcript, changeState. Suite: change-loop-declared.
+
+const heldReply = (id, lang = 'en') => CL.main(['reply', 'blocked', '--param', `id=${id}`, '--param', 'why=held', '--lang', lang], { cwd: tmpFolder('devkit-held-reply-'), env: cleanEnv });
+
+test('blocked-why-held AC-1 reply blocked why=held prints the end line first, then the held reply, in both languages', () => {
+  const out = {};
+  for (const lang of LANGS) {
+    const r = heldReply('x', lang);
+    assert.equal(r.code, 0, `${lang}: ${r.stdout}`);
+    const lines = r.stdout.split('\n');
+    assert.equal(lines[0], 'devkit-end: x blocked', lang);
+    assert.equal(lines.slice(1).join('\n'), `${CL.render(lang, 'blocked', { id: 'x', why: 'held' })}\n`, lang);
+    assert.ok(r.stdout.includes(CL.render(lang, 'blocked-why.held')), lang);
+    out[lang] = r.stdout;
+  }
+  assert.notEqual(out.en, out['pt-BR']);
+});
+
+test('blocked-why-held AC-3 the stop is allowed after the session declared a hold', () => {
+  const declared = heldReply('feat');
+  assert.equal(declared.code, 0, declared.stdout);
+  const r = stopAfter(readyChange(), [toolResultLine(declared.stdout)]);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.why, 'end-recorded');
+});
+
+test('blocked-why-held AC-4 roadmap-loop reply blocked why=held records the hold, and changeState reads it blocked, held, under the blocked title', () => {
+  const root = roadmapRun();
+  const r = cmd(root, ['reply', 'blocked', ...FLAGS, '--param', 'id=a', '--param', 'why=held']);
+  assert.equal(r.code, 0, r.stdout);
+  assert.equal(r.stdout.split('\n')[0], 'devkit-end: a blocked');
+  const declared = stateOf(root).declared.a;
+  assert.deepEqual(declared, { state: 'blocked', why: 'held', params: {} });
+  for (const lang of LANGS) {
+    for (const sessionMode of [false, true]) {
+      const facts = { sessionMode, started: false, inflight: null, declared, waits: false };
+      const action = { kind: 'session', change: 'feat', stage: 'delivery', stageTitle: 'Delivery', step: 'open-pr' };
+      const s = CL.changeState(action, facts, { lang, id: 'feat' });
+      const name = `${lang} sessionMode=${sessionMode}`;
+      assert.equal(s.state, 'blocked', name);
+      assert.deepEqual(s.reason, { code: 'held', text: CL.render(lang, 'blocked-why.held') }, name);
+      assert.equal(s.stateIcon, '⛔', name);
+      assert.equal(s.title, '⛔ 🚀 feat', name);
+      assert.ok(!s.title.includes('⏳'), name);
+    }
+  }
+});
+
+test('blocked-why-held AC-6 the devkit and devkit-session skills declare a hold with reply blocked why=held', () => {
+  const command = 'change-loop.mjs reply blocked --param id=<id> --param why=held --lang ${user_config.language}';
+  const loop = section(skillText(), '## Loop', '## Owner gates');
+  const line = loop.split('\n').find((l) => l.includes(command));
+  assert.ok(line, 'the Loop of the devkit skill holds the command');
+  assert.ok(line.includes('coordinator') && line.includes('end the turn'), line);
+  const item3 = section(sessionSkillMd(), '## Loop', '## Never').split('\n').find((l) => l.startsWith('3. '));
+  for (const part of [command, '`why=held`', 'apart from the `held` action kind']) assert.ok(item3.includes(part), `item 3 holds: ${part}`);
+  assert.ok(item3.includes('`held`: start') && item3.includes('roadmap-loop.mjs session-wait'), 'the held clause stays');
 });

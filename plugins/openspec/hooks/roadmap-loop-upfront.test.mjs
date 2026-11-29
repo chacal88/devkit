@@ -1759,3 +1759,17 @@ test('upfront D-18 docs: ADR 0021 names ADR 0020 in its Amends and a Note, ADR 0
   assert.ok(bullet.includes('With the machines setting set, a change session of this machine on the run\'s ticket takes its place from the run\'s own count: its plan on origin is no place taken, and the board\'s row of this machine counts those places '
     + 'and the places of this machine\'s changes counted from origin, which a run with both kinds at once can take above the run\'s number.'), 'the 0.33.0 bullet of the changelog holds the sentence');
 });
+
+// Invariant: a change whose hold the run file records is no waiting change a freed place wakes. Layer: decideRoadmap (pure). Suite: roadmap-loop.
+test('blocked-why-held AC-5 a freed place wakes no change whose hold the run file records', () => {
+  const world = (over = {}) => machinesWorld({
+    lines: ['[ ] w0'], local: { w0: endAct('w0', 'blocked', 'no-place', { machine: 'mac', taken: 1, places: 1 }) }, claims: { w0: claimOf('mac', { places: 'run' }) },
+    machines: [avelAnswers()], places: 1, ...over,
+  });
+  const wakesOf = (r) => r.actions.filter((a) => a.kind === 'wake');
+  const freed = decideRoadmap(world());
+  assert.deepEqual(wakesOf(freed).map((a) => a.change), ['w0']);
+  const held = decideRoadmap(world({ declared: { w0: { state: 'blocked', why: 'held', params: {} } } }));
+  assert.deepEqual(wakesOf(held), []);
+  assert.equal(held.lines.some((l) => l.includes(render('en', 'roadmap-woken', { id: 'w0', machine: 'mac' }))), false);
+});

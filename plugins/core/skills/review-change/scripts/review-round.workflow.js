@@ -66,6 +66,33 @@ function roundLimit(args) {
   return args.limit === undefined ? 2 : args.limit;
 }
 
+// The scope of a round's owner record: the resolution call is the only caller that sets `verdictDir`.
+function ownerScope(args) {
+  return args.verdictDir === undefined ? 'review' : 'resolution';
+}
+
+// A round above 2 holds the owner's recorded words for its round and scope in `args.owner`; rounds 1 and 2 hold none.
+function validateOwner(args) {
+  const owner = args.owner;
+  const absent = owner === undefined || owner === null;
+  const scope = ownerScope(args);
+  if (args.round <= 2) {
+    if (!absent) invalid('args.owner is only for a round above 2');
+    return;
+  }
+  if (absent) invalid('round ' + args.round + " needs the owner's authorization: args.owner holds no words recorded for round " + args.round + ' of scope ' + scope + ' (change-loop.mjs declare ' + args.change + ' review-round)');
+  if (typeof owner !== 'object' || Array.isArray(owner)) invalid('args.owner must be an object');
+  if (owner.round !== args.round) invalid('args.owner.round must be ' + args.round + ', the round');
+  if (owner.scope !== scope) invalid('args.owner.scope must be ' + scope);
+  if (typeof owner.words !== 'string' || !owner.words.trim() || owner.words.length > 200) invalid("args.owner.words must be the owner's words, 1 to 200 characters");
+}
+
+// The line that quotes the owner's words in the section of a round above 2; null when the round holds none.
+function ownerLine(args) {
+  if (args.round <= 2 || args.owner === undefined || args.owner === null) return null;
+  return "Owner's words for round " + args.round + ': "`' + String(args.owner.words).replace(/\s+/g, ' ').trim().replace(/`/g, "'") + '`"';
+}
+
 function validateArgs(args) {
   if (!args || typeof args !== 'object' || Array.isArray(args)) invalid('args must be an object');
   for (const k of ['change', 'changeDir', 'range']) {
@@ -76,6 +103,7 @@ function validateArgs(args) {
   if (args.limit !== undefined && (!Number.isInteger(args.limit) || args.limit < 2)) invalid('args.limit must be a whole number of 2 or more');
   const limit = roundLimit(args);
   if (!Number.isInteger(args.round) || args.round < 1 || args.round > limit) invalid('args.round must be from 1 to ' + limit);
+  validateOwner(args);
   if (args.path !== 'workflow' && args.path !== 'agents') invalid("args.path must be 'workflow' or 'agents'");
   if (args.structural !== 'PASS') invalid("args.structural must be 'PASS'");
   if (typeof args.preamble !== 'string') invalid('args.preamble must be a string');
@@ -133,7 +161,7 @@ function validateStage1(reviewer, value, head) {
     ids.push(id);
     let disposition = null;
     if (f.disposition !== null && f.disposition !== undefined) {
-      disposition = oneLine(f.disposition, 400);
+      disposition = oneLine(f.disposition, Infinity);
       if (!/^(fixed in [0-9a-f]{7,40}|refuted:\s*\S.*)$/i.test(disposition)) invalid(reviewer + ': finding ' + id + ' has a disposition that is neither "fixed in <sha>" nor "refuted: <evidence>"');
     }
     return { id, severity: f.severity, location: oneLine(f.location, 200), text: oneLine(f.text, 2000), disposition };
@@ -161,7 +189,7 @@ function decide(votes) {
   return {
     refuted: refuting.length >= MAJORITY,
     refutations: refuting.length,
-    evidence: refuting.map((v) => oneLine(v.evidence, 400)).join(' / '),
+    evidence: refuting.map((v) => oneLine(v.evidence, Infinity)).join(' / '),
   };
 }
 
@@ -294,6 +322,53 @@ function verifierPrompt(args, entry, finding) {
     + 'Write no file. End your reply with one fenced json block: { refuted: boolean, evidence: "<one line>" }.\n';
 }
 
+// The reviewer's own `## Summary` / `### Summary` section left out of `sections` (the round writes its own).
+function withoutSummary(sections) {
+  const kept = [];
+  let fence = null;
+  let dropLevel = 0;
+  for (const line of String(sections).split('\n')) {
+    const open = /^ {0,3}(`{3,}|~{3,})/.exec(line);
+    if (fence) {
+      const close = new RegExp('^ {0,3}' + fence[0] + '{' + fence.length + ',}[ \\t]*\\r?$');
+      if (close.test(line)) fence = null;
+      if (!dropLevel) kept.push(line);
+      continue;
+    }
+    if (open) {
+      fence = [open[1][0], open[1].length];
+      if (!dropLevel) kept.push(line);
+      continue;
+    }
+    const heading = /^(#{1,6})(?:[ \t]|\r?$)/.exec(line);
+    if (heading) {
+      const level = heading[1].length;
+      if (dropLevel && level <= dropLevel) dropLevel = 0;
+      if (!dropLevel && /^#{2,3}[ \t]+summary[ \t]*\r?$/i.test(line)) dropLevel = level;
+    }
+    if (!dropLevel) kept.push(line);
+  }
+  return kept.join('\n');
+}
+
+// The one summary line the round builds from the outcome; praise is counted apart and never listed.
+function summaryLine(outcome) {
+  const all = outcome.findings;
+  const count = (sev) => all.filter((f) => f.severity === sev).length;
+  const real = all.filter((f) => f.severity !== 'praise');
+  const ids = (pick) => {
+    const list = real.filter(pick).map((f) => f.id);
+    return list.length ? list.join(', ') : 'none';
+  };
+  const b = count('blocking');
+  const i = count('important');
+  const t = count('nit');
+  return '- ' + (b + i + t) + ' findings (' + b + ' blocking, ' + i + ' important, ' + t + ' nit) + ' + count('praise') + ' praise'
+    + '; open: ' + ids((f) => f.status === 'open')
+    + '; fixed: ' + ids((f) => /^fixed in /i.test(f.disposition || ''))
+    + '; refuted: ' + ids((f) => f.status === 'refuted' || /^refuted:/i.test(f.disposition || ''));
+}
+
 function writerPrompt(args, outcome) {
   return lead(args)
     + 'This is stage 3 of a staged review round for change ' + args.change + ' (round ' + args.round + ' of ' + roundLimit(args) + '). Do not review again.\n'
@@ -307,7 +382,10 @@ function writerPrompt(args, outcome) {
     + 'then these lines, verbatim:\n'
     + outcome.lines.join('\n') + '\n'
     + 'then a blank line, then this text, verbatim:\n'
-    + outcome.sections + '\n'
+    + withoutSummary(outcome.sections) + '\n'
+    + 'then a blank line, then the line: ### Summary\n'
+    + 'then this line, verbatim, as the last line of the file:\n'
+    + summaryLine(outcome) + '\n'
     + 'End your reply with one fenced json block: { written: boolean, verdict: "<the verdict you wrote>", commit: "<the sha on line 2>" }.\n';
 }
 
@@ -345,6 +423,7 @@ function consolidate(input) {
     '',
     'Consensus: ' + consensus + ' (round ' + args.round + '/' + roundLimit(args) + ')',
     '',
+    ...(ownerLine(args) === null ? [] : [ownerLine(args), '']),
     '## Open findings',
     ...(open.length ? open : ['None.']),
     '',

@@ -3,7 +3,7 @@
 
 Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · Base: `origin/main` at
 `6f03a57` (the branch was opened on it), with `origin/multi-roadmaps` (its phases 1 to 6) merged at
-`89bb20fd` · PRD / tech spec: n/a (`proposal.md`, `design.md`, `requirements.md` at attempt 8,
+`89bb20fd` and again at `2118f295`, and `origin/main` merged at `4bf1ba8` before phase 4 · PRD / tech spec: n/a (`proposal.md`, `design.md`, `requirements.md` at attempt 8,
 `decisions.md`, `release.md`, the phase 1 proof under `proof/`). This is the revision phase 1's
 decision point asked for (`proof/decision.md`), brought in line with that merge: one run file and lock
 per roadmap, one scheduled task per project (design D-2 to D-8), and field fact 13 (D-25, task 2.15).

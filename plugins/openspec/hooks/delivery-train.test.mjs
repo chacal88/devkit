@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, statSync, existsSync, utimesSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, isAbsolute } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder, tmpRoot } from './test-tmp.mjs';
@@ -289,6 +289,109 @@ test('delivery-train join: a patch of the change above a minor of the train is r
   assert.equal(metaOf(root), '0.7.1');
   const cl = read(root, 'CHANGELOG.md');
   assert.ok(cl.indexOf('## 0.7.1 — mine') < cl.indexOf('## 0.7.0 — theirs'), cl);
+});
+
+// ---- release-merge-manifest-fields: a manifest field only one side edited rides the join (design D-8)
+
+const A_JSON = 'plugins/a/.claude-plugin/plugin.json';
+const MARKET_JSON = '.claude-plugin/marketplace.json';
+const aPlugin = (version, description, extra = {}) => json({ name: 'a', version, description, ...extra });
+const aMarket = (version, description, extra = []) => json({ name: 'devkit', metadata: { description: 'd', version }, plugins: [{ name: 'a', description, version }, { name: 'b', description: 'pack b', version: '0.5.0' }, ...extra] });
+const json = (obj) => `${JSON.stringify(obj, null, 2)}\n`;
+// A stub of scripts/gen-catalog.py: one `<name>: <description>` line per pack manifest, as the real one reads the descriptions.
+const GEN_STUB = "import glob, json\nfrom pathlib import Path\nlines = []\nfor f in sorted(glob.glob('plugins/*/.claude-plugin/plugin.json')):\n    d = json.load(open(f))\n    lines.append(d['name'] + ': ' + d['description'])\nPath('docs').mkdir(exist_ok=True)\nPath('docs/catalog.md').write_text('\\n'.join(lines) + '\\n')\n";
+
+test('release-merge-manifest-fields AC-1 AC-6 the join keeps the head\'s description in both manifests and regenerates the catalog from it', () => {
+  const { root, rev } = joinRepo({
+    initial: { 'scripts/gen-catalog.py': GEN_STUB },
+    train: { ...MINOR, title: 'theirs', body: '- theirs' },
+    change: { ...PATCH, title: 'mine', body: '- mine' },
+    extraChange: { [A_JSON]: aPlugin('0.6.1', 'a better pack a'), [MARKET_JSON]: aMarket('0.6.1', 'a better pack a') },
+  });
+  const r = run(root, '--merge', rev, '--json');
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(r.out.resolved, true);
+  const plugin = JSON.parse(git(root, 'show', `HEAD:${A_JSON}`));
+  assert.equal(plugin.version, '0.7.1');
+  assert.equal(plugin.description, 'a better pack a');
+  const entryA = JSON.parse(git(root, 'show', `HEAD:${MARKET_JSON}`)).plugins.find((p) => p.name === 'a');
+  assert.equal(entryA.version, '0.7.1');
+  assert.equal(entryA.description, 'a better pack a');
+  assert.match(git(root, 'show', 'HEAD:docs/catalog.md'), /^a: a better pack a$/m);
+  assert.equal(git(root, 'status', '--porcelain'), '');
+});
+
+test('release-merge-manifest-fields AC-2 the join keeps the train\'s description with the renumbered version', () => {
+  const { root, rev } = joinRepo({
+    train: { ...MINOR, title: 'theirs', body: '- theirs' },
+    change: { ...PATCH, title: 'mine', body: '- mine' },
+    extraTrain: { [A_JSON]: aPlugin('0.7.0', 'the train\'s pack a'), [MARKET_JSON]: aMarket('0.7.0', 'the train\'s pack a') },
+  });
+  const r = run(root, '--merge', rev, '--json');
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  const plugin = JSON.parse(read(root, A_JSON));
+  assert.equal(plugin.version, '0.7.1');
+  assert.equal(plugin.description, 'the train\'s pack a');
+  assert.equal(JSON.parse(read(root, MARKET_JSON)).plugins.find((p) => p.name === 'a').description, 'the train\'s pack a');
+});
+
+test('release-merge-manifest-fields AC-3 the join refuses a description both sides edited to the same value and leaves the train as it was', () => {
+  const { root, rev, tip } = joinRepo({
+    train: { ...MINOR, title: 'theirs', body: '- theirs' },
+    change: { ...PATCH, title: 'mine', body: '- mine' },
+    extraTrain: { [A_JSON]: aPlugin('0.7.0', 'same') },
+    extraChange: { [A_JSON]: aPlugin('0.6.1', 'same') },
+  });
+  const r = run(root, '--merge', rev, '--json');
+  assert.equal(r.code, 2, r.stderr + r.stdout);
+  assert.equal(r.out.resolved, false);
+  assert.deepEqual(r.out.conflicts, [A_JSON]);
+  assert.ok(r.out.error.startsWith('a manifest field was edited on both sides:'), r.out.error);
+  assert.ok(r.out.error.includes(`${A_JSON} (description)`), r.out.error);
+  assert.equal(git(root, 'rev-parse', 'HEAD'), tip);
+  assert.ok(noMerge(root));
+  assert.equal(git(root, 'status', '--porcelain'), '');
+});
+
+test('release-merge-manifest-fields AC-4 the join keeps the head\'s description and the train\'s homepage in one plugin.json', () => {
+  const { root, rev } = joinRepo({
+    train: { ...MINOR, title: 'theirs', body: '- theirs' },
+    change: { ...PATCH, title: 'mine', body: '- mine' },
+    extraTrain: { [A_JSON]: aPlugin('0.7.0', 'pack a', { homepage: 'https://train.example' }) },
+    extraChange: { [A_JSON]: aPlugin('0.6.1', 'the head\'s pack a') },
+  });
+  const r = run(root, '--merge', rev, '--json');
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  const plugin = JSON.parse(read(root, A_JSON));
+  assert.deepEqual(plugin, { name: 'a', version: '0.7.1', description: 'the head\'s pack a', homepage: 'https://train.example' });
+});
+
+test('release-merge-manifest-fields whole entry: the join refuses a pack the head added and keeps a pack the train added', () => {
+  const C = { name: 'c', description: 'pack c', version: '0.1.0' };
+  const refused = joinRepo({
+    train: { ...MINOR, title: 'theirs', body: '- theirs' },
+    change: { ...PATCH, title: 'mine', body: '- mine' },
+    extraChange: { [MARKET_JSON]: aMarket('0.6.1', 'pack a', [C]) },
+  });
+  const r1 = run(refused.root, '--merge', refused.rev, '--json');
+  assert.equal(r1.code, 2, r1.stderr + r1.stdout);
+  assert.ok(r1.out.error.startsWith(`a manifest was edited beyond its version: ${MARKET_JSON} (plugins[c])`), r1.out.error);
+  assert.equal(git(refused.root, 'rev-parse', 'HEAD'), refused.tip);
+  assert.ok(noMerge(refused.root));
+
+  const kept = joinRepo({
+    train: { ...MINOR, title: 'theirs', body: '- theirs' },
+    change: { ...PATCH, title: 'mine', body: '- mine' },
+    extraTrain: { [MARKET_JSON]: aMarket('0.7.0', 'pack a', [C]) },
+    extraChange: { [A_JSON]: aPlugin('0.6.1', 'the head\'s pack a'), [MARKET_JSON]: aMarket('0.6.1', 'the head\'s pack a') },
+  });
+  const r2 = run(kept.root, '--merge', kept.rev, '--json');
+  assert.equal(r2.code, 0, r2.stderr + r2.stdout);
+  const market = JSON.parse(read(kept.root, MARKET_JSON));
+  assert.deepEqual(market.plugins.map((p) => p.name), ['a', 'b', 'c']);
+  assert.equal(market.plugins.find((p) => p.name === 'a').description, 'the head\'s pack a');
+  assert.equal(market.plugins.find((p) => p.name === 'a').version, '0.7.1');
+  assert.equal(JSON.parse(read(kept.root, A_JSON)).description, 'the head\'s pack a');
 });
 
 test('delivery-train join: a product conflict exits 2 with the path and leaves the train as it was', () => {
@@ -1705,19 +1808,77 @@ test('delivery-train P8: a culprit first with a red base blocks, nobody leaves a
   noScratch(p);
 });
 
-test('delivery-train P8: a train that empties leaves every change with its failure and creates nothing', () => {
+// the text of one `## <name>` section of a record, up to the next `## ` heading
+const sectionOf = (text, head) => { const from = text.indexOf(head); const next = text.indexOf('\n## ', from + head.length); return text.slice(from, next === -1 ? undefined : next); };
+
+test('delivery-train P8: a train that empties leaves every change with its failure, writes its record outside the checkout and creates no train branch', () => {
   const p = project({ train: 'if test -e src/alpha.txt || test -e src/beta.txt; then echo not-green; exit 1; fi' });
   addChange(p, 'alpha', { at: '2026-11-23T10:00:00Z' });
   addChange(p, 'beta', { at: '2026-11-23T10:10:00Z' });
+  const statusBefore = gitOf(p, 'status', '--porcelain');
+  const refsBefore = gitOf(p, 'for-each-ref', '--format=%(refname) %(objectname)', 'refs/heads');
   const r = departIn(p);
   assert.deepEqual([r.code, r.out.result], [1, 'empty']);
   assert.deepEqual(r.out.left.map((l) => [l.id, l.why]), [['alpha', 'red'], ['beta', 'red']]);
-  assert.equal(r.out.reply, render('en', 'train-nothing'));
+  for (const l of r.out.left) assert.match(l.failure, /not-green/, `${l.id} keeps its failing output`);
+  const common = gitOf(p, 'rev-parse', '--path-format=absolute', '--git-common-dir');
+  assert.ok(isAbsolute(r.out.record));
+  assert.equal(r.out.record, join(common, 'devkit-trains', '1.md'));
+  assert.equal(existsSync(r.out.record), true);
+  const text = readFileSync(r.out.record, 'utf8');
+  assert.equal(text.split('\n')[0], '<!-- devkit-train n=1 base=main result=empty -->');
+  const boarded = sectionOf(text, '## Boarded').split('\n').slice(1).filter((l) => l.trim() !== '');
+  assert.equal(boarded.filter((l) => /^\|/.test(l)).length, 2, 'the Boarded table has its header and separator rows and no data row');
+  const leftSection = sectionOf(text, '## Left');
+  for (const id of ['alpha', 'beta']) {
+    assert.match(leftSection, new RegExp(`\\|[^\\n]*${id}[^\\n]*red`), `${id} has a Left row`);
+    assert.match(text, new RegExp(`## Failure of \`${id}\`[\\s\\S]*?not-green`), `${id} has its failure block`);
+  }
+  assert.match(text, /\n## Runs/);
+  assert.equal(r.out.reply, render('en', 'train-empty', { where: r.out.record }));
+  assert.equal(existsSync(trainWorktree(p, 1)), false);
   assert.equal(gitOf(p, 'for-each-ref', 'refs/heads/train'), '');
+  assert.equal(gitOf(p, 'status', '--porcelain'), statusBefore);
+  assert.equal(gitOf(p, 'for-each-ref', '--format=%(refname) %(objectname)', 'refs/heads'), refsBefore);
+  noScratch(p);
+  writeFileSync(r.out.record, 'stale\n');
+  const again = departIn(p, { lang: 'pt-BR' });
+  assert.equal(again.out.n, 1);
+  assert.equal(again.out.record, r.out.record);
+  const replaced = readFileSync(r.out.record, 'utf8');
+  assert.equal(replaced.includes('stale'), false);
+  assert.equal(replaced.split('\n')[0], '<!-- devkit-train n=1 base=main result=empty -->');
+  assert.equal(again.out.reply, render('pt-BR', 'train-empty', { where: r.out.record }));
   noScratch(p);
 });
 
 const CONFLICT_BASE = { 'plugins/x/hooks/a.mjs': 'line 1\nline 2\nline 3\n', ...RELEASE_BASE };
+
+test('train-empty-failure-text AC-4: a train emptied only by a conflict writes its record, and its left entry carries no failure', () => {
+  const p = project({ train: 'true', files: CONFLICT_BASE });
+  addChange(p, 'alpha', { files: { 'plugins/x/hooks/a.mjs': 'line 1\nalpha line 2\nline 3\n' } });
+  const wt = join(tmpFolder('devkit-train-main-'), 'w');
+  git(p.t.main, 'worktree', 'add', '-q', '--detach', wt, 'origin/main');
+  put(wt, { 'plugins/x/hooks/a.mjs': 'line 1\nmain line 2\nline 3\n' });
+  commitAll(wt, 'main edits the same line');
+  git(wt, 'push', '-q', 'origin', 'HEAD:main');
+  git(p.t.main, 'worktree', 'remove', '--force', wt);
+  const r = departIn(p);
+  assert.deepEqual([r.code, r.out.result], [1, 'empty']);
+  assert.equal(r.out.left.length, 1);
+  const [l] = r.out.left;
+  assert.deepEqual([l.kind, l.id, l.why, l.detail, l.failure], ['change', 'alpha', 'conflict', '`plugins/x/hooks/a.mjs`', null]);
+  assert.equal(l.number, p.changes.alpha.number);
+  assert.equal(existsSync(r.out.record), true);
+  const text = readFileSync(r.out.record, 'utf8');
+  assert.match(text.split('\n')[0], /result=empty/);
+  assert.match(sectionOf(text, '## Left'), /alpha[^\n]*conflict/);
+  assert.equal(text.includes('## Failure of'), false);
+  assert.equal(text.includes('## Runs'), false);
+  assert.equal(r.out.reply, render('en', 'train-empty', { where: r.out.record }));
+  assert.equal(gitOf(p, 'for-each-ref', 'refs/heads/train'), '');
+  noScratch(p);
+});
 
 test('delivery-train AC-8: a release-only conflict is resolved by rule; a product conflict takes the change off with its path', () => {
   const p = project({ train: 'true', files: CONFLICT_BASE });

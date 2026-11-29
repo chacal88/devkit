@@ -151,10 +151,27 @@ its note instead, as "A join numbers the release a boarded change's note states"
 - **WHEN** `main` is at 0.29.0 and `alpha` and `beta` each bump devkit-openspec to 0.30.0 with a CHANGELOG entry
 - **THEN** after the joins the train holds 0.31.0, the CHANGELOG holds `beta`'s entry as 0.31.0 above `alpha`'s as 0.30.0, and both change branches still say 0.30.0
 
+#### Scenario: A description only the joined head edited
+- **WHEN** a head with no release note bumps pack `a` from 0.6.0 to 0.6.1 and edits `a`'s `description` in its `plugin.json` and in its `marketplace.json` entry, and the train's tip bumped `a` to 0.7.0 without editing either description
+- **THEN** the join exits 0 with `resolved: true`, both manifests of the train carry 0.7.1 and the head's description, and `python3 scripts/gen-catalog.py --check` passes on the committed tree
+
+#### Scenario: A field only the train edited
+- **WHEN** the train's tip edited a manifest field beyond the version fields and the joined head with no release note only bumped that manifest's version
+- **THEN** the join exits 0 and the committed manifest keeps the train's value of that field with the renumbered version
+
+#### Scenario: Two different fields of one manifest
+- **WHEN** the joined head with no release note edited one field of a manifest beyond its version fields and the train's tip edited another field of the same manifest
+- **THEN** the join exits 0 and the committed manifest holds both edits and the renumbered version
+
+#### Scenario: A pack entry or a manifest the joined head added
+- **WHEN** the joined head with no release note added or removed a pack entry of `marketplace.json`, or added a manifest the merge base lacks
+- **THEN** the join exits 2 with an `error` starting `a manifest was edited beyond its version:`, while an entry or a manifest only the train added stays the train's and does not refuse the join
+
 ### Requirement: A join conflict outside the release files takes the change off
 A join whose conflicts are only in release files, in the CI pin, or in `openspec/roadmap.md` where the
 joined side only ticks lines, SHALL be resolved by rule. A conflict in any other path SHALL take that
-change off the train with the paths attached, and the train SHALL go on without it.
+change off the train with the paths attached, and the train SHALL go on without it. A manifest field
+the joined head and the train both edited SHALL take the change off the same way.
 
 #### Scenario: A conflict in product code
 - **WHEN** `beta` conflicts with the train's tip in `plugins/x/hooks/a.mjs`
@@ -167,6 +184,10 @@ change off the train with the paths attached, and the train SHALL go on without 
 #### Scenario: A roadmap edit that is not a tick
 - **WHEN** a joined archive both ticks a line and rewrites another line of `openspec/roadmap.md`, and the join conflicts in that file
 - **THEN** the archive is taken off the train with `openspec/roadmap.md` attached
+
+#### Scenario: A manifest field both sides edited
+- **WHEN** a joined head with no release note and the train's tip both edited the `description` of pack `a` in `plugins/a/.claude-plugin/plugin.json`, to the same value or to different values
+- **THEN** the join exits 2 with `resolved: false` and an `error` starting `a manifest field was edited on both sides:` naming that file and `description`, the train's branch is at its old tip with no merge in progress and a clean tree, and the join's `conflicts` is `["plugins/a/.claude-plugin/plugin.json"]`, the path the departure attaches when it takes the change off
 
 ### Requirement: The whole suite runs once at the train's head
 After the joins, the departure SHALL run the configured whole-suite command once at the train's head
@@ -334,3 +355,25 @@ take the change off the train with the reason attached.
 #### Scenario: A project with no release file setting
 - **WHEN** the project names no `devkit.release_tag` and the boarded head `alpha` carries a `release.md` and bumps its own manifest
 - **THEN** `alpha` is joined as before this rule, renumbered above the train by the kind of its own bump, and its `release.md` is not read
+
+### Requirement: A train that empties keeps its record outside every checkout
+When every boarded change leaves the train, the departure SHALL end with the result empty, create
+no train branch, worktree, commit or pull request, and take no train number. It SHALL write the
+train record, with the result empty and every left change with its reason and its failing output,
+as an uncommitted file `<git common dir>/devkit-trains/<n>.md` outside every checkout's tracked
+tree, and name that file in its output and in its reply.
+
+#### Scenario: Every change left red
+- **WHEN** `alpha` and `beta` are boarded, the highest train is 3, and the suite fails on every train that holds either of them
+- **THEN** the departure ends with the result empty and lists `alpha` and `beta` as left `red`, each with the failing output of its last red run
+- **AND** `<git common dir>/devkit-trains/4.md` holds a record whose result is empty, whose Boarded table is empty, which lists both as left with their reason, and which holds the failing output of each
+- **AND** the reply says the train emptied and nothing was boarded, and names that file
+- **AND** no `train/4` branch, no train worktree and no commit exist, and the root checkout's status is what it was before the departure
+
+#### Scenario: Emptied by a conflict
+- **WHEN** the only boarded change conflicts with the base branch in product code
+- **THEN** the departure ends with the result empty, the change is listed as left by `conflict` with its paths and no failing output, and the record file is written as for a red train
+
+#### Scenario: A second empty departure
+- **WHEN** a departure emptied as train 4 and the next departure empties too
+- **THEN** the next departure is numbered 4 again and its record replaces the file `<git common dir>/devkit-trains/4.md`
