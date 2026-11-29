@@ -534,6 +534,75 @@ test('T-20 fixtures/board.ts holds no home path', () => {
 // ---------------------------------------------------------------- T-21: the documents follow (D-16)
 // The record carries the placeholder `ADR [coordination-panels]` on the branch, and a number after the delivery numbers it.
 
+// ---------------------------------------------------------------- T-22: a change another roadmap lists (the merge of round-29 D-5)
+
+// Invariant: a change another named roadmap lists and whose action reads is a row of its state's block in the text board, naming that
+// roadmap (round-29 D-5), and sits in no group of this roadmap's JSON board, whose own board carries it as a line (coordination-panels
+// D-1, D-2): each change is in one roadmap's groups, once. A change whose action does not read (no `heldBy` entry) stays outside and in no
+// group. Layer: roadmap-loop.mjs#boardPlaces, #boardOf and #boardJsonOf (pure) and `status` / `status --board` through #main. Suite: roadmap-board.
+const HELD_LINES = ['[ ] d1'];
+const heldWorld = (lang = 'en') => facts({
+  lang, lines: HELD_LINES, actions: { d1: impl('d1') },
+  unfinished: [{ id: 'a-own', where: 'x' }, { id: 'a-run', where: 'x' }, { id: 'a-blk', where: 'x' }, { id: 'loose', where: 'Proposal' }],
+  heldBy: { 'a-own': 'alpha', 'a-run': 'alpha', 'a-blk': 'alpha' },
+  otherActions: { 'a-own': ownerAct('a-own'), 'a-run': agentAct('a-run', 'implementation', { stageTitle: 'Implementation', detail: { phase: 2 } }), 'a-blk': blockedAct('a-blk', 'tests-red', { phase: 1 }) },
+  otherRuns: { alpha: {} }, phaseTotals: { d1: 3, 'a-run': 4 },
+});
+const placeOf = (f, id) => RL.boardPlaces(f).find((p) => p.id === id);
+
+test('T-22 boardPlaces files a change another roadmap lists in its state\'s text block, with no JSON group', () => {
+  const f = heldWorld();
+  assert.deepEqual(['a-own', 'a-run', 'a-blk'].map((id) => [placeOf(f, id).block, placeOf(f, id).group]), [['owner', null], ['running', null], ['blocked', null]]);
+});
+
+test('T-22 the text board prints a change another roadmap lists in its state\'s block, naming the roadmap, and boardPlaces agrees with it', () => {
+  const f = heldWorld();
+  const text = RL.boardOf(f);
+  const rows = text.split('\n').map((l) => l.trim().replace(/\s+/g, ' '));
+  for (const row of ['a-own your approval of the plan · roadmap alpha', 'a-run Implementation, phase 2 of 4 · roadmap alpha', 'a-blk the tests of phase 1 failed · roadmap alpha']) assert.ok(rows.includes(row), `${row}\n${text}`);
+  const blocks = textBlocks(text, 'en');
+  for (const p of RL.boardPlaces(f)) assert.equal(p.block ?? undefined, blocks[p.id], `${p.id}: ${JSON.stringify(p)}`);
+});
+
+test('T-22 the text board reads a change another roadmap lists in Brazilian Portuguese with "do roadmap"', () => {
+  assert.match(RL.boardOf(heldWorld('pt-BR')), /^Em andamento\n {2}d1 +Implementation\n {2}a-run +Implementation, fase 2 de 4 · do roadmap alpha$/m);
+});
+
+test('T-22 this roadmap\'s JSON board holds no change another roadmap lists, and its own lines as before (guard of the branch, passes on it)', () => {
+  const g = jsonOf(heldWorld(), HELD_LINES).groups;
+  assert.deepEqual(g, { inProgress: [{ id: 'd1', machine: null, phases: 3 }], ready: [], waiting: [], stuck: [], archived: [] });
+});
+
+test('T-22 a change another roadmap lists whose action does not read stays outside the text board and in no JSON group (guard of the base, passes on it)', () => {
+  const f = facts({ lines: HELD_LINES, actions: { d1: impl('d1') }, unfinished: [{ id: 'a1', where: 'Proposal' }] });
+  assert.deepEqual([placeOf(f, 'a1').block, placeOf(f, 'a1').group], ['outside', null]);
+  assert.match(RL.boardOf(f), /Outside the roadmap \(the roadmap does not touch them\)\n {2}a1 +not on the roadmap: Proposal$/);
+  const g = jsonOf(f, HELD_LINES).groups;
+  assert.equal([...g.inProgress, ...g.ready, ...g.waiting, ...g.stuck].some((x) => x.id === 'a1') || g.archived.includes('a1'), false);
+});
+
+// A repository whose default roadmap lists d1 and the roadmap alpha a1, both open in this clone.
+const heldRepo = () => {
+  const t = boardRepo('plain', { text: ROUND_ONE('[ ] d1'), named: { alpha: ROUND_ONE('[ ] a1') } });
+  for (const id of ['a1', 'd1']) put(t.main, { [`openspec/changes/${id}/.openspec.yaml`]: 'schema: devkit\n' });
+  commitAll(t.main, 'open a1 and d1');
+  return t;
+};
+const groupedIds = (r) => [...r.groups.inProgress, ...r.groups.ready, ...r.groups.waiting, ...r.groups.stuck].map((x) => x.id).concat(r.groups.archived);
+
+test('T-22 status prints the alpha change in its state\'s block naming alpha, and status --board files it only in alpha\'s groups', () => {
+  const t = heldRepo();
+  const r = cmd(t.main, ['status', '--lang', 'en']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const outside = r.stdout.indexOf('Outside the roadmap');
+  const row = r.stdout.split('\n').find((l) => /^ {2}a1 /.test(l)) ?? '';
+  assert.match(row, / · roadmap alpha$/, r.stdout);
+  assert.ok(outside === -1 || r.stdout.indexOf(row) < outside, r.stdout);
+  const b = board(t.main);
+  assert.deepEqual(groupedIds(roadmapOf(b, 'default')), ['d1']);
+  assert.deepEqual(groupedIds(roadmapOf(b, 'alpha')), ['a1']);
+});
+
 const REPO = join(HERE, '..', '..', '..');
 const repoText = (...parts) => readFileSync(join(REPO, ...parts), 'utf8');
 

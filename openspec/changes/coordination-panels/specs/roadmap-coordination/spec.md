@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=17 commit=d336673392335d135715cae57ca11bd7c35439dd -->
+<!-- devkit-stage specs result=passed attempt=18 commit=f1136d4a0124c073f26d55274b816ffa13bd214f -->
 # Spec Delta
 
 ## ADDED Requirements
@@ -43,14 +43,23 @@ nothing.
 - **THEN** `roadmaps` is empty and the exit code is 0
 
 ### Requirement: The JSON board and the text board place every line alike
-The JSON board and the text board of `/devkit status` SHALL take each line's place from one placing of
-the roadmap's lines: a change in progress is under "Waiting for you" or "Under way", a stuck one under
-"Blocked", a ready or waiting one under "In the queue", and an archived one in no block or among the
-lines outside the roadmap. The text board's words SHALL stay as they are.
+The JSON board and the text board SHALL take each line's place from one placing: in progress under
+"Waiting for you" or "Under way", stuck under "Blocked", ready or waiting under "In the queue", archived in
+no block or outside the roadmap; the text's words as the base has them. A change another roadmap lists,
+printed in its state's block naming that roadmap, SHALL be in no group of this board's JSON, only in the
+JSON board of the roadmap that lists it.
 
 #### Scenario: The same roadmap, both forms
 - **WHEN** `status` and `status --board` run on the same project and run file
 - **THEN** every id of the JSON's in-progress group is in the text's "Waiting for you" or "Under way" block, every stuck id in "Blocked", every ready or waiting id in "In the queue", and no archived id in those blocks
+
+#### Scenario: A change another roadmap lists
+- **WHEN** the default roadmap's text board prints `a1`, a change the named roadmap `alpha` lists and that is open here, under "Under way" with "· roadmap alpha"
+- **THEN** the default roadmap's JSON board has `a1` in no group, and `alpha`'s JSON board has it in its in-progress group
+
+#### Scenario: A change another roadmap lists that cannot be read here
+- **WHEN** a change the named roadmap `alpha` lists is open in a worktree whose branch is not its id, and `status` and `status --board` run
+- **THEN** `status` exits 0 with every board, that change a row of "Outside the roadmap", and `status --board` prints the same boards as without that worktree
 
 #### Scenario: A waiting line in a run with a session per change
 - **WHEN** in a run with a session per change, line `b` names `after: a`, `a` is not archived, and the last decision left `b` for the owner's next message

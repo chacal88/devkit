@@ -2109,6 +2109,7 @@ test('fast-suite AC-3 a spawned --own-files --direct run prints the tier and run
 
 // Stems; each is plugins/openspec/hooks/<stem> plus the test extension.
 const DIRECT_ENTRIES = {
+  'archive-links.mjs': ['archive-links'],
   'change-loop.mjs': [
     'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
     'change-loop-release-note', 'change-loop-remote', 'change-loop-remote-state', 'change-state-listing', 'change-state-stages', 'stage-models-retry',

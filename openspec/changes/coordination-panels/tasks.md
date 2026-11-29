@@ -1,10 +1,11 @@
-<!-- devkit-stage tasks result=passed attempt=17 commit=d336673392335d135715cae57ca11bd7c35439dd -->
+<!-- devkit-stage tasks result=passed attempt=18 commit=f1136d4a0124c073f26d55274b816ffa13bd214f -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
 [design.md](design.md) (D-n below), [specs/](specs/), `ADR [coordination-panels]`
 (`docs/adr/coordination-panels.md`). Plan base `100d2730`; revised at `e8caf4fa` (origin/main `1ec70d1e`
-merged in `84451766`) after readiness attempt 1.
+merged in `84451766`) after readiness attempt 1; origin/main `e1a8a7b7` (train 31,
+`round-29-link-and-criteria-fixes`, ADR 0040) merged after phase 5.
 
 Rules for every phase. Test first: each phase's test task comes before its code tasks, its new tests fail
 on the code as the phase finds it, and that failing run is saved to
@@ -41,6 +42,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
 | AC-15 | 1.5, 1.6, 2.2, 3.1, 3.2 |
 | AC-16 | 2.2, 3.1, 4.1, 4.3, 5.1, 5.5, 6.2 |
 | AC-17 | 1.7, 5.1, 5.2, 6.1, 6.2 |
+| AC-18 | 5.7, 5.8, 6.1 |
 
 ## 1. The JSON board and a first live render of the new pane
 
@@ -412,6 +414,30 @@ record: `release.md` states the release and the delivery writes it at the merge.
   "D-8 #12 #13 the agents…in pt-BR") and `:782` (test `:780` "D-8 #13 unfolded…") change from
   `› 3 que já entregou` to `› 3 que já entregaram`; `:776` (test `:771`, English) and `:787` stay. Then
   change `text.ts`. Done when the binary's `plugin test plugins/panel` passes.
+- [ ] 5.6 The merge of origin/main `e1a8a7b7` (D-21), done by the merge itself; the conducting session
+  ticks it after reading the merge's diff. `boardPlaces` carries the base's rule for a change another
+  roadmap lists (`stateRow`'s block, the text `status-roadmap-row`, no JSON group here; one that cannot be
+  read stays outside); `collectRoadmap` returns both sides' fields; T-22's six tests in
+  `roadmap-board.test.mjs` pin each side of the joined rule (D-21); `guard.test.mjs:2277` says the `ADRs:`
+  line holds the multi-roadmaps entry and then the round-29 entry (invariant, layer config text, suite
+  guard), and `openspec/config.yaml`'s line ends with ADR 0040's entry then this change's. No file is new,
+  so `scripts/test-map.json` does not change. Done when
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/roadmap-named.test.mjs`
+  passes (run when the suite lock frees).
+- [ ] 5.7 The `heldBy` loop survives a change it cannot read (D-21, AC-18; coordinator decision of
+  2026-11-29). Test first in `plugins/openspec/hooks/roadmap-board.test.mjs` (red run saved to
+  `proof/red-5.txt`, appended): a `roundRepo` repository whose named roadmap `alpha` lists a change open
+  in a worktree whose branch is not the change's id; `RL.main(['status', ...])` exits 0 and prints every
+  board with that change a row of "Outside the roadmap" (`not on the roadmap: <where>` /
+  `fora do roadmap: <where>`) and in no JSON group of the default board (it exits 3 with
+  `no change named <id>, active or archived` before the catch); `status --board` prints the same boards with
+  and without that worktree (a guard, passing before and after). Then, in `collectRoadmap` of
+  `plugins/openspec/hooks/roadmap-loop.mjs`, the `heldBy` loop catches `FlowUsageError` (imported from
+  `./flow-check.mjs`) beside `LoopUsageError`, and nothing else. No file is new, so `scripts/test-map.json`
+  does not change. Done when `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs`
+  passes and `node plugins/openspec/hooks/roadmap-loop.mjs status --lang pt-BR` exits 0 in this repository.
+- [ ] 5.8 Gate again after the merge and 5.6, 5.7: the 5.9 command below, run on the merged head (the
+  evidence gate, since 5.6 and 5.7 came after 5.9's green run). Done when it exits 0; AC-4, AC-18.
 - [x] 5.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
   exits 0 (the evidence gate); AC-8, AC-9, AC-11, AC-14, AC-16 and every AC its earlier phases covered.
 
@@ -430,7 +456,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `sysctl -n hw.ncpu` at the start: the 1-minute load average below the core count), and, run right after
   the read in the same checkout, `roadmap-loop.mjs status --board`, `change-loop.mjs state --change <id>`
   for each in-progress id of that board and, for run A, `flow-check.mjs coordination-panels --json`, with
-  the same `--lang`. Run B's roadmap refresh is the bound's measurement; above 15 s it is run once more on
+  the same `--lang`, and `roadmap-loop.mjs status --lang <l>` (the text board, exit 0, AC-18). Run B's roadmap refresh is the bound's measurement; above 15 s it is run once more on
   a calmer machine, and a second miss stops the work and goes to the coordinator with the numbers. Done when the file holds every screen of both runs.
 - [ ] 6.2 Conductor: runs A and B again with `language` set to `en` through `--settings <file>` (the key
   task 1.7 found), recorded in `proof/live-run-en.md` as 6.1 records, the commands run with `--lang en`;
@@ -440,6 +466,10 @@ record: `release.md` states the release and the delivery writes it at the merge.
   exits 0; AC-17. A verification-only section: no second `--own-files` run.
 
 ## Workflow follow-up
+
+- At the archive, add to `openspec/roadmaps/panels.md`: `status --board` exits 3 when a roadmap's own open
+  line cannot be read (its `nextAction` throws a usage error inside `collectRoadmap`), so the pane draws
+  only its failed-read line for every board; the board could keep the other boards and mark that line.
 
 - Before the first review round: `evidence.md` holds the records of 1.7, 6.1 and 6.2 (the pr-verifier's,
   from `proof/`).

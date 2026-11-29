@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=17 commit=d336673392335d135715cae57ca11bd7c35439dd -->
+<!-- devkit-stage design result=passed attempt=18 commit=f1136d4a0124c073f26d55274b816ffa13bd214f -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -11,15 +11,22 @@ line of 74 (`jira-entry-live`; 69 lines archived, 4 ticked but not archived), an
 (`openspec/roadmaps/compozy.md` 1, `coordinator.md` 3, `panels.md` 2, this change's line among them,
 `suite.md` 4, `train.md` 2). So no total of the pane may read the default board alone: D-13's
 several-boards rule decides every count that spans roadmaps. Task 1.1 keeps its ancestor check.
+After phase 5, origin/main `e1a8a7b7` (train 31, `round-29-link-and-criteria-fixes`, ADR 0040) is merged:
+the roadmaps hold 74 + 1 + 3 + 2 + 6 + 3 = 89 lines, 69 archived (`suite.md` 6, `train.md` 3;
+`status-roadmap-of-open-change`, `train-renumber-links` and `archive-rewrite-links` now ticked), and the
+base changed the text board (D-21). `plugins/panel/hooks/fixtures/board.ts` stays the capture of
+2026-11-29 before that merge (six boards, 86 lines) and still parses; the real runs of phase 6 show
+today's numbers.
 
 ## Context
 
 - **The text board.** `/devkit status` is `statusCmd` (`plugins/openspec/hooks/roadmap-loop.mjs:1687`):
   `collectRoadmap` (`:809`) with `wheres: 'board', readFlying: true`, then `boardOf` (`:597`), which prints
-  one count row per roadmap when a named one exists (`roadmapRows`, `:1675`) and then `boardRows` (`:613`)
+  one count row per roadmap when a named one exists (`roadmapRows`, `:1675`) and then `boardRows` (`:613`;
+  `:724` in the merged working tree, beside `boardPlaces` at `:643`)
   of the **default** roadmap only. `boardRows` walks `f.lines` (`classifyLines`, `:188`) with the entries
   of `entriesOf` (`:224`) and files each line into one of five blocks: `owner`, `running`, `blocked`,
-  `queue`, `outside` (`:643-655`); `stateRow` (`:702`) turns an open change's state into its block and
+  `queue`, `outside` (`:643-655`); `stateRow` (`:702`; `:780` merged) turns an open change's state into its block and
   words (a held change goes to `queue`, `:707`). `status --json` (`statusJson`, `:1638`) is the machine
   probe's output (remote-worker D-6): no roadmap, no groups. No JSON form of the board exists.
 - **The waiting line.** In a run with a session per change a waiting line is pending too (`:398`,
@@ -135,7 +142,8 @@ facts' `lines` carry only each line's round title, so a heading with no line exi
 ### D-2 One placing function for both boards
 
 `boardPlaces(f)` (new, pure, in `roadmap-loop.mjs` beside `boardRows`) is the one classifier of the board:
-it walks `f.lines` and the unfinished changes exactly as `boardRows` does today and returns, per line,
+it walks `f.lines` and the unfinished changes as `boardRows` did at the plan base, plus the base's rule of
+`e1a8a7b7` for a change another roadmap lists (D-21), and returns, per line,
 `{ id, group, block, text, waitsFor?, machine?, reason?, phases? }`:
 
 | Line or entry (today's branch in `boardRows`) | `block` (text) | `group` (the JSON's key under `groups`) |
@@ -150,12 +158,13 @@ it walks `f.lines` and the unfinished changes exactly as `boardRows` does today 
 | class `unresolved` | `blocked` | `groups.stuck`, `reason` = the row's text |
 | class `archived` | none | `groups.archived` |
 | class `archived-unticked` | `outside` | `groups.archived` |
-| class `ticked`, `previous`; unfinished not on the roadmap | `outside` | none |
+| class `ticked`, `previous`; unfinished not on the roadmap and listed by no other roadmap, or whose action does not read | `outside` | none |
+| unfinished, listed by another roadmap (`f.heldBy`), with a readable action (D-21) | `stateRow`'s block (`owner`, `running` or `blocked`), text `status-roadmap-row` | none (that roadmap's own board places it once) |
 | class `open` whose entry is `archived` (N8) | none | none |
 
 `boardRows` keeps its intro, counts, machines block, padding and every word: it builds `rows[block]`
-from `boardPlaces(f)` instead of its own loop (`:644-657`), so the text output is byte-identical (the
-existing board tests named in "Tests that pin the rules" pin it). `boardJsonOf` groups the same places.
+from `boardPlaces(f)` instead of its own loop (`:644-657`), so the text output is the base's, byte for
+byte (the existing board tests named in "Tests that pin the rules" pin it, and T-22 the base's new rows). `boardJsonOf` groups the same places.
 The waiting line of the Context keeps its text row; the JSON puts it under `groups.waiting`; test T-9 pins
 both. Alternative rejected: a second loop in `boardJsonOf` (two classifiers that can drift, the split
 ADR 0017 removed); rewording `queue.turn` for a waiting line (the `roadmap-coordination` requirement "The
@@ -509,7 +518,8 @@ nothing reads the first or the default board alone. With one roadmap the sums ar
 figures and the screen is the mock's. On the merged tree the default board has nothing in progress and
 69 of its 74 lines archived (4 more are ticked on the roadmap but not archived: such a line counts in the
 total and not as archived, as `/devkit status` counts it), while `panels`, `coordinator` and the others hold the open lines: the band
-reads the in-progress lines of every board and `69 de 86 arquivadas` (74 + 1 + 3 + 2 + 4 + 2 lines), not
+reads the in-progress lines of every board and `69 de 89 arquivadas` (74 + 1 + 3 + 2 + 6 + 3 lines on the
+merged tree; `69 de 86` on the capture of `fixtures/board.ts`), not
 `0 em andamento`.
 
 ### D-14 Texts with no source
@@ -616,6 +626,46 @@ render reads it again, and the text is dropped when the pane closes. No `file://
 The second pane's title is `<id> · <label>`. A press on a document from the stage detail replaces the
 detail (the subject's `from` is `stage`); its back link returns to the stage detail. From the change
 panel (`from: 'change'`) the back link closes the pane. Esc closes the pane in both cases.
+
+### D-21 The merge of `e1a8a7b7`: a change another roadmap lists (tasks 5.6, 5.7)
+
+**What the base brought** (`round-29-link-and-criteria-fixes` D-5, `git diff 1ec70d1e e1a8a7b7 --
+plugins/openspec/hooks/roadmap-loop.mjs`): with `wheres === 'board'` (only `status` passes it),
+`collectRoadmap` reads, for each unfinished change another roadmap lists that is open in this clone, its
+action and that roadmap's run file, and returns `heldBy`, `otherActions` and `otherRuns`; the text board
+prints such a change in `stateRow`'s block (owner, running or blocked) with the text `status-roadmap-row`
+(`{where} · roadmap {name}` / `{where} · do roadmap {name}`), instead of an "outside the roadmap" row. A change
+whose action does not read, or is the previous script, stays outside.
+
+**How it joins this change.** `boardPlaces` carries that rule (its loop over the unfinished changes): such a
+change gets the block and text above and **no JSON group** on this roadmap's board, since the board of the
+roadmap that lists it places it once among its own lines. So the text-to-JSON direction of D-2 does not
+hold for those rows: a row in the text's "Under way", "Waiting for you" or "Blocked" block may be in no
+group of the same roadmap's JSON. `collectRoadmap` returns both sides' fields (`heldBy`, `otherActions`,
+`otherRuns` from the base, `archivedOn` from D-1). The base's reads run only with `wheres === 'board'`;
+`status --board` passes `wheres: 'none'` (D-18), so it makes none of them.
+
+**T-22** (in `roadmap-board.test.mjs`, written with the merge, one test per side of the joined rule): (1)
+`boardPlaces` files such a change in its state's text block with no group; (2) the text board prints it in
+that block naming the roadmap, and `boardPlaces` agrees with it; (3) the pt-BR text reads `do roadmap`; (4)
+this roadmap's JSON board holds no such change and its own lines as before (a guard of the branch's side,
+passing on it); (5) one whose action does not read stays outside the text board and in no group (a guard of
+the base's side, passing on it); (6) through the command, `status` prints the `alpha` change in its
+block naming `alpha`, and `status --board` files it only in `alpha`'s groups.
+
+**The `heldBy` loop survives a change it cannot read** (coordinator decision of 2026-11-29, AC-18). The
+base's loop catches only `LoopUsageError` from `nextAction`; a change a named roadmap lists that is open in a
+worktree whose branch is not its id makes `collectFlow` throw `FlowUsageError` (`no change named <id>,
+active or archived`, `flow-check.mjs:307`), and `roadmap-loop.mjs status` exits 3 on this repository today
+(`compozy-driver-gaps`, listed by `compozy`, open on `compozy-driver-gaps-mac-proof`). The loop now also
+catches `FlowUsageError` (imported from `flow-check.mjs`, as `conduct-check.mjs` imports it), which leaves the
+action `null`: the change is then not in `heldBy` and takes the base's existing branch for an action that
+does not read, a row of the "Outside the roadmap" block (`Fora do roadmap (o roadmap não toca)` /
+`Outside the roadmap (the roadmap does not touch them)`) reading `fora do roadmap: <where>` / `not on the
+roadmap: <where>`, `<where>` being `whereOf`'s text in its own worktree (`whereFor` already turns a failure of
+it into an empty text), and no JSON group on this board. Only the two usage errors are caught, the ones that
+mean "this change cannot be read here"; any other error (a bug, a broken file system) still stops the
+command, as everywhere else in the loop. `status --board` does not run the loop (D-18) and is unchanged.
 
 ### D-15 Tests
 
@@ -812,6 +862,21 @@ returns and other control characters are dropped: the Markdown element takes tab
 
 A case the list missed: a check of a `file://` address or of a `link` field on a document's line becomes a
 check of its `document` press (and of no `link`); the specs folder's line is text with no press.
+
+**The merge of `e1a8a7b7`** (tasks 5.6, 5.7; D-21). T-22's six tests in `roadmap-board.test.mjs` (layer
+`boardPlaces`, `boardRows` and `status` / `status --board` through `RL.main`; suite `roadmap-board`), one per
+side of the joined rule as D-21 lists them. `guard.test.mjs:2277` "multi-roadmaps D-14 config…": the base's
+form pinned the line's end with round-29's entry (`\)$`); merged, it says the line **holds** the
+multi-roadmaps entry and then the round-29 entry, which a later entry may follow (`[;)]`); invariant: the
+config's ADRs line holds both entries in that order; layer config text; suite guard. `roadmap-board.test.mjs`
+T-21 "the config's ADRs line ends with the coordination-panels entry" holds: `openspec/config.yaml`'s `ADRs:`
+line ends with ADR 0040's entry and then this change's. Task 5.7's test (D-21, AC-18), in
+`roadmap-board.test.mjs` on a `roundRepo` repository with a worktree whose branch is not its change's id and
+that change listed by a named roadmap: `status` exits 0 with every board and that change's row under
+"Outside the roadmap" (it exits 3 with the usage error before the catch), and `status --board` prints the same
+boards with and without that worktree (a guard of `wheres: 'none'`, passing before and after); invariant:
+the text board survives a change it cannot read; layer `collectRoadmap` through `RL.main`; suite
+`roadmap-board`. No file is new, so `scripts/test-map.json` does not change.
 
 **Map edits** (`scripts/test-map.json`, same commit as the test, task 1.2): `roadmap-board.test.mjs`
 added to `files["plugins/openspec/hooks/roadmap-loop.mjs"]`, `direct["plugins/openspec/hooks/roadmap-loop.mjs"]`

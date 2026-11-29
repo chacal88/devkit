@@ -2272,11 +2272,13 @@ test('multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph an
   assert.match(namedRead('plugins', 'openspec', 'README.md'), /`\/devkit roadmap \[<name>\] \[round <k>\] \[<n>\]` runs a roadmap's ready changes/);
 });
 
-// Invariant: the config's ADRs line ends with the multi-roadmaps entry inside its closing parenthesis. Layer: config text. Suite: guard.
-test('multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry', () => {
+// Invariant: the config's ADRs line holds the multi-roadmaps entry, followed by the entry of round-29-link-and-criteria-fixes, which a
+// later entry may follow before the line's closing parenthesis. Layer: config text. Suite: guard.
+test('multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and then the entry of the round-29 change', () => {
   const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
-  // The ADR carries the placeholder on the branch and a number after the train renumbers it; a later entry may follow it.
-  assert.match(line, /; ADR (\[multi-roadmaps\]|\d{4}) several named roadmaps, each run on its own bookkeeping file and all runs sharing one pool, amends 0003, 0010 and 0013[;)]/, line.slice(-200));
+  // Each ADR carries the placeholder on the branch and a number after the train renumbers it.
+  assert.match(line, /; ADR (\[multi-roadmaps\]|\d{4}) several named roadmaps, each run on its own bookkeeping file and all runs sharing one pool, amends 0003, 0010 and 0013; /, line.slice(-500));
+  assert.match(line, /; ADR (\[round-29-link-and-criteria-fixes\]|\d{4}) the numbering of an unnumbered ADR also rewrites its citations in the folder of the change being delivered, amends 0034[;)]/, line.slice(-500));
 });
 
 // ---------------------------------------------------------------- loop-place-and-evidence-followups: the guard reads `patch`

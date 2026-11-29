@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=17 commit=d336673392335d135715cae57ca11bd7c35439dd -->
+<!-- devkit-stage specs result=passed attempt=18 commit=f1136d4a0124c073f26d55274b816ffa13bd214f -->
 # Spec Delta
 
 ## Purpose
@@ -94,8 +94,8 @@ band's roadmap line SHALL sum every roadmap's changes in progress, changes waiti
 archived and total lines. With one roadmap these are that board's own figures.
 
 #### Scenario: The work is on the named roadmaps
-- **WHEN** the default roadmap has 69 of 74 lines archived, 4 ticked but not archived, and nothing in progress, and named roadmaps holding 12 more lines have 3 changes in progress, one of them `waiting-for-owner`
-- **THEN** the Now box, above the `default` board, reads one change waiting for the owner; the band reads 3 in progress, 1 waiting for the owner and 69 of 86 archived; the change panel's "› Roadmap" reads 69 of 86 archived; and the `default` board's own count line still reads 69 of 74
+- **WHEN** the default roadmap has 69 of 74 lines archived, 4 ticked but not archived, and nothing in progress, and named roadmaps holding 15 more lines have 3 changes in progress, one of them `waiting-for-owner`
+- **THEN** the Now box, above the `default` board, reads one change waiting for the owner; the band reads 3 in progress, 1 waiting for the owner and 69 of 89 archived; the change panel's "› Roadmap" reads 69 of 89 archived; and the `default` board's own count line still reads 69 of 74
 
 #### Scenario: One roadmap
 - **WHEN** the project has only `openspec/roadmap.md`

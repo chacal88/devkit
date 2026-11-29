@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=17 commit=d336673392335d135715cae57ca11bd7c35439dd -->
+<!-- devkit-stage proposal result=passed attempt=18 commit=f1136d4a0124c073f26d55274b816ffa13bd214f -->
 # Proposal
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
@@ -6,7 +6,8 @@ Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · I
 [decisions.md](decisions.md), `ADR [coordination-panels]` (`docs/adr/coordination-panels.md`), the study
 `openspec/changes/archive/2026-11-24-roadmap-panel-study/design.md`, D-6 and D-11 of
 `docs/coordination-design.md`. PRD: n/a. Plan base: `100d2730`; revised at `e8caf4fa` (origin/main
-`1ec70d1e`, split-roadmaps, merged), after readiness attempt 1.
+`1ec70d1e`, split-roadmaps, merged), after readiness attempt 1, and with origin/main `e1a8a7b7` (train 31,
+`round-29-link-and-criteria-fixes`, ADR 0040) merged after phase 5.
 
 ## Why
 
@@ -31,6 +32,9 @@ roadmap run, the named roadmaps of ADR 0039 and the change state of ADR 0017 are
   change panel shows, `flow-check.mjs <id> --json`, its `tasks.md` and its proposal's summary line; on
   every refresh, the state and `tasks.md` of the session's own change, for the band's phase and task
   counts; and the project's `openspec/config.yaml` (ADR [coordination-panels], decision 3).
+- `roadmap-loop.mjs status` no longer exits 3 when a change a named roadmap lists is open in a worktree
+  whose branch is not its id: the base's loop over those changes (merged from `e1a8a7b7`) also survives a
+  `FlowUsageError`, and that change shows outside the roadmap (design.md D-21, AC-18).
 - Several roadmaps: each board keeps its own counts, strip and groups; the Now box (drawn once, above
   the first board), the change panel's "› Roadmap" and the band's roadmap line count every roadmap. On
   this repository the default roadmap now holds 1 unticked line of 74 (69 archived) and the open work
@@ -72,6 +76,7 @@ Copied from [requirements.md](requirements.md), with their ids.
 - AC-15 `edges`: outside a devkit project the pane shows one line and runs no command; with no roadmap file the roadmap panel reads "This project has no roadmap"; a change open only on another machine reads "open on <machine>" with no dots; "› Archived N" unfolds into at most 20 ids and "… and N more".
 - AC-16 `both-languages`: every label of the five screens exists in `pt-BR` and `en`, and the pane draws the language of the pack's `language` option.
 - AC-17 `real-run`: a headless session of the desktop app's bundled binary, loading the pack from this worktree on this repository's real roadmaps, opens the pane with `/devkit-panel`, lets the real reads run, and the text form of each screen (the roadmap panel, a change panel, the stage detail and the help panel, in `pt-BR` and in `en`) is recorded in `evidence.md` with the board JSON and the states behind it.
+- AC-18 `status-survives-an-unreadable-change`: with a worktree holding a change on a branch that is not its id, and that change listed by a named roadmap, `/devkit status` (the text board) prints every roadmap's board with that change in the "Outside the roadmap" block, exit 0; `status --board` prints the same boards as without that worktree.
 
 ## Capabilities
 
