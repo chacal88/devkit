@@ -1,0 +1,8 @@
+selected the whole suite: no entry of scripts/test-map.json covers plugins/core/skills/requirements-grill/SKILL.md, plugins/openspec/skills/devkit/templates/config.yaml
+suite: 52 files, 4570 tests, 4567 pass, 0 fail, 1920.3s, concurrency 2
+suite exit 0
+all checks passed
+check exit 0
+skipped: ﹣ compozy-loops devkit-change: compozy loop validate accepts the raw template (skipped without a reachable daemon) (2.401479ms) # compozy is not on PATH
+skipped: ﹣ compozy-loops devkit-review: compozy loop validate accepts the raw template (skipped without a reachable daemon) (1.139505ms) # compozy is not on PATH
+skipped: ﹣ compozy-loops devkit-roadmap: compozy loop validate accepts the raw template (skipped without a reachable daemon) (1.22401ms) # compozy is not on PATH

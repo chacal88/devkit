@@ -538,7 +538,7 @@ the same commit edit this file's header (its base line) and any task the merge s
   `docs/coordination-design.md`, `docs/roles.md`, `plugins/openspec/README.md` (with
   `test-slots.mjs` and the two settings). Grep the tests for each paragraph's old sentences first; an asserting
   test is a row of D-15 edited in this commit. Check: `python3 scripts/check.py` exits 0.
-- [ ] 4.7 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-2,
+- [x] 4.7 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-2,
   AC-4, AC-6, AC-7, AC-8, AC-9, AC-12 (rule, ADR 0008's sentence), AC-16 to AC-20 and AC-22 (texts).
 
 ## 5. The removal (phase 5)
