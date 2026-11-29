@@ -48,7 +48,7 @@ The fake SHALL answer only the command forms of its table, from the repository t
 - **THEN** the test still fails, naming the refused command
 
 ### Requirement: The real layer stays on real git
-The tests of what reads or changes a repository for real (among them the guard's git readings, the collectors' contract, the train's and the release's merges, worktree creation and a change's open and push, a read of the suite's own checkout, a repository another program reads, and a git state or form the fake does not hold) SHALL use real git with or without the switch.
+The tests of what reads or changes a repository for real (among them the guard's git readings, the collectors' contract, the train's and the release's merges, worktree creation, a change's open and push, a read of the suite's own checkout, a repository another program reads, a git state or form the fake does not hold), of git as a diff tool on no repository (`git diff --no-index`), and of the fake or the seam against real git SHALL use real git with or without the switch.
 
 #### Scenario: A release merge test without the switch
 - **WHEN** a test of `release-merge.mjs` that merges a branch runs with `DEVKIT_SUITE_GIT` unset

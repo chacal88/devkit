@@ -209,7 +209,8 @@ gate pair runs under the lock of D-12, as a background command of the tool.
 - [ ] 4.7 Conductor: under one lock (D-12), the base copy's whole suite (`e1a8a7b7`), the head's whole suite under
   the switch and on the fake, each with `--reporter=tap`, then the gate pair in both tiers
   (`--own-files --direct` and `--own-files`), each on the fake and under the switch, one run at a
-  time (D-12): `proof/times.txt` (each figure against D-9's targets, as measured) and
+  time (D-12): `proof/times.txt` (each figure against D-9's targets, as measured; it states that D-9's converted
+  share is an estimate from the pre-4.6 sample, which these figures replace) and
   `proof/same-tests.txt` (AC-9, both diffs empty). Before the runs, ask the coordinator to hold
   merges of `main` for their length. Check: both whole runs on the head end `0 fail`, and
   `proof/same-tests.txt` says both diffs are empty.

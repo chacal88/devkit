@@ -641,6 +641,9 @@ From `proof/classification.txt`, the only measurement the plan rests on:
   of that time, the suite-wide saving falls by about 2.8 to 3.2 points: about **13.8 to 15.9%**. The
   weighting is an estimate (a test on the simulated GitHub is likely heavier than its file's
   average); task 4.6 measures the real calls by test, and 4.7 the times.
+  This share is an estimate from the pre-4.6 sample, before the real layer grew by the `gh` tests
+  that keep a few real calls each; task 4.7's measured figures replace it, and `proof/times.txt`
+  states that D-9's share is that estimate.
 - **In plain terms**, the gain is modest and smaller than the sample alone said: about 15% of the
   suite's time (14 to 16%), against the 17% the plan stated before this re-check, so every target
   below is at most 86% of today's figure, and the owner's 5-minute target stays out of reach.
@@ -779,6 +782,10 @@ own train value and stays.
   switch unset, in six parallel lists of files (each file keeps its own log), then `report.mjs`. The
   head's real calls come only from D-7's tests, the module level of real files and the runner; the file
   lists each test that made a real call beside its D-7 rule, and a test with no rule is a defect.
+  The head's real-call count includes the installed `gh`'s `git remote -v` (D-7's first R-external
+  row), so it depends on the machine having `gh`: lower without it, never higher (CI's runners have
+  it); the pass condition is the one-directional "no test without a rule" check, not the count, and
+  the head of `proof/fake-count.txt` says so.
 - **AC-8** (`proof/times.txt`): under one lock, the base copy's whole suite with `--reporter=tap`,
   the head's whole suite under the switch, and the head's whole suite on the fake, each with its
   `suite:` line and `uptime`; then the gate pair, a scratch worktree on the head with one comment line
