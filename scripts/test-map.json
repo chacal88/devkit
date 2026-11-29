@@ -387,6 +387,10 @@
       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
       "plugins/openspec/hooks/validate-type.test.mjs"
     ],
+    "plugins/core/skills/review-change/scripts/git-seam.mjs": [
+      "plugins/core/skills/review-change/scripts/review-round.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs"
+    ],
     "plugins/core/skills/review-change/scripts/review-round.mjs": [
       "plugins/compozy/kit/scripts/devkit-kit.test.mjs",
       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
@@ -852,6 +856,7 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/merge-setup.test.mjs",
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
@@ -970,6 +975,7 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/merge-setup.test.mjs",
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
@@ -1529,6 +1535,7 @@
     ]
   },
   "scanners": [
+    "plugins/openspec/hooks/git-seam.test.mjs",
     "plugins/openspec/hooks/guard.test.mjs",
     "plugins/openspec/hooks/test-suite.test.mjs",
     "plugins/openspec/hooks/test-tmp.test.mjs"
@@ -1578,6 +1585,7 @@
       "plugins/openspec/hooks/flow-check.test.mjs"
     ],
     "plugins/openspec/hooks/guard.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/stage-models-spend.test.mjs"
     ],
@@ -1585,6 +1593,7 @@
       "plugins/openspec/hooks/jira-task.test.mjs"
     ],
     "plugins/openspec/hooks/machine-probe.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs"
     ],
     "plugins/openspec/hooks/merge-setup.mjs": [

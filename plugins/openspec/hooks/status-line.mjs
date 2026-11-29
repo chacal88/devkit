@@ -9,13 +9,13 @@
 // It reads the state only through `change-loop.mjs state` (ADR 0017 decision 1), at most once per run and for at most 20 seconds, writes
 // nothing, calls no AI and always exits 0: whatever cannot be read leaves the line empty.
 
-import { execFileSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { statSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HOOKS_DIR, isObject, normalizeLang, readStdin, render } from './change-loop.mjs';
 import { readRun, runFilePath } from './run-file.mjs';
-import { isChangeId } from './guard.mjs';
+import { isChangeId, execGit } from './guard.mjs';
 
 const STATE_BOUND_MS = 20_000; // the bound a remote `state` read already has in roadmap-loop.mjs
 const GIT_BOUND_MS = 5000;
@@ -127,7 +127,7 @@ export function countsLine(changes, lang) {
 
 const git = (folder, args) => {
   try {
-    return execFileSync('git', ['-C', folder, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: GIT_BOUND_MS }).trim();
+    return execGit(['-C', folder, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: GIT_BOUND_MS }).trim();
   } catch { return null; }
 };
 const isFolder = (path) => { try { return statSync(path).isDirectory(); } catch { return false; } };

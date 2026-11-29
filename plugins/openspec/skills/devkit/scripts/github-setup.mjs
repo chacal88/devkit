@@ -6,11 +6,11 @@
 // --apply it changes only the items named, and only those in state create/update.
 // Exit: 0 done, 1 a read or write failed or a state is blocked, 2 usage.
 
-import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEVKIT_REVIEWS_CHECK, WORKFLOW_PATH, RULESET_NAME, MERGE_METHODS, readRepoSettings, desiredRuleset, makeGh, ghError } from '../../../hooks/merge-setup.mjs';
+import { spawnGit } from '../../../hooks/guard.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pluginRoot = join(here, '..', '..', '..');
@@ -39,7 +39,7 @@ function parseArgs(argv) {
 
 const runGh = (args, cwd, input) => makeGh(cwd)(args, input === undefined ? {} : { input });
 const parse = (s) => { try { return JSON.parse(s); } catch { return undefined; } };
-const git = (cwd, args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
+const git = (cwd, args) => spawnGit(args, { cwd, encoding: 'utf8' });
 
 // ------------------------------------------------------------ reading
 

@@ -9,8 +9,7 @@ import { readFileSync, existsSync, statSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { changeSchemaAt, changeFlow, changeDeclaresOrInstalled, findRoot, parseRoadmap, readValue, schemaFile, readTrainSetting } from './guard.mjs';
+import { changeSchemaAt, changeFlow, changeDeclaresOrInstalled, findRoot, parseRoadmap, readValue, schemaFile, readTrainSetting, execGit, spawnGit } from './guard.mjs';
 import { readRepoSettings } from './merge-setup.mjs';
 import { FlowUsageError } from './flow-check.mjs';
 import {
@@ -29,7 +28,7 @@ const FRESH_MS = 2000;
 // ---------------------------------------------------------------- git helpers
 
 function git(root, args) {
-  return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
+  return execGit(['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
 }
 function gitOk(root, args) {
   try { git(root, args); return true; } catch { return false; }
@@ -360,7 +359,7 @@ function unpushedMerge(root, ref, pr) {
 
 // The paths git merge-tree reports as conflicted between origin/<base> and HEAD: { paths } | { clean: true } | { error }.
 function conflictedPaths(root, ref) {
-  const r = spawnSync('git', ['-C', root, 'merge-tree', '--write-tree', '--name-only', '--no-messages', ref, 'HEAD'], { encoding: 'utf8' });
+  const r = spawnGit(['-C', root, 'merge-tree', '--write-tree', '--name-only', '--no-messages', ref, 'HEAD'], { encoding: 'utf8' });
   if (r.status === 0) return { clean: true };
   if (r.status !== 1) return { error: true };
   const lines = r.stdout.split('\n');

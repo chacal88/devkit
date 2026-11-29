@@ -54,7 +54,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   or renamed, and the gate rows for the merged `Gates:` line. Check: `git log -1 --format=%s` names
   the merge; `grep` of each path this file names finds it on disk (the list and its result in the
   commit message); `openspec validate git-seam-tests --type change --strict` passes.
-- [ ] 1.2 The seam block in `plugins/openspec/hooks/guard.mjs` (D-1): the two marker lines,
+- [x] 1.2 The seam block in `plugins/openspec/hooks/guard.mjs` (D-1): the two marker lines,
   `spawnGit`, `execGit`, `useGit`, the runner symbol, `spawnSync` added to the guard's
   `node:child_process` import. New `plugins/openspec/hooks/git-seam.test.mjs` with S-1 to S-4 (D-11),
   in `scripts/test-map.json` (D-13): linked in `files` from `plugins/openspec/hooks/guard.mjs`, added
@@ -63,7 +63,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   `DIRECT_ENTRIES` of the test at line 2140), invariant, layer and suite in the commit message.
   Check: `node scripts/test-suite.mjs plugins/openspec/hooks/git-seam.test.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/test-suite.test.mjs`
   passes (the lone-guard test and the map's pins).
-- [ ] 1.3 The copies (D-2): the block inline in `plugins/openspec/hooks/machine-probe.mjs` (its
+- [x] 1.3 The copies (D-2): the block inline in `plugins/openspec/hooks/machine-probe.mjs` (its
   import gains `execFileSync`, its `gitIn` calls `spawnGit`); new
   `plugins/core/skills/review-change/scripts/git-seam.mjs`; `review-round.mjs` lines 195 and 216 call
   `execGit` from it; the map key of D-13 for the new module, and `git-seam.test.mjs` in `files` and
@@ -72,7 +72,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   `node scripts/test-suite.mjs plugins/core/skills/review-change/scripts/review-round.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs plugins/openspec/hooks/test-suite.test.mjs`
   passes (the second file holds the machine-probe tests, the map's `direct` entry of
   `machine-probe.mjs`).
-- [ ] 1.4 Route every call site of D-3 through the seam with its arguments and options unchanged, the
+- [x] 1.4 Route every call site of D-3 through the seam with its arguments and options unchanged, the
   imports of D-1 included, `deliver-check.mjs`'s two local arrows at lines 2836 and 2851 among them
   (`change-loop.mjs`, `conduct-check.mjs`, `deliver-check.mjs`,
   `flow-check.mjs`, `guard.mjs`, `merge-setup.mjs`, `project-loop.mjs`, `release-merge.mjs`,
@@ -82,7 +82,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   `every spawned program is node, git or the injected state command`, with the invariant, layer and
   suite of D-3's row in the commit message. Check: `node scripts/test-suite.mjs --own-files` passes
   (the hooks' own tests on real git: no output, exit code or side effect changed, AC-10).
-- [ ] 1.5 The seam check (D-4) in `git-seam.test.mjs`: the scan, its three rules, the non-literal
+- [x] 1.5 The seam check (D-4) in `git-seam.test.mjs`: the scan, its three rules, the non-literal
   table with reasons, the copy comparison, the exception table of D-2 with reasons, the reads and
   imports of the first assumption, and the scan of fake-enabled test files; tests C-1 to C-11 and
   H-1 (D-11). Write `openspec/changes/git-seam-tests/proof/seam-scan.txt`: the scan's command, the

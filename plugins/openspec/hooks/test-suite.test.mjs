@@ -1970,7 +1970,7 @@ test('fast-suite AC-8 the repository\'s map lists the scanners, the live files\'
   assert.equal(found.error, undefined, found.error);
   const { map } = found;
   const listed = suiteFiles(REPO_ROOT);
-  assert.deepEqual(map.scanners, [`${HOOKS}/guard${TEST_EXT}`, `${HOOKS}/test-suite${TEST_EXT}`, `${HOOKS}/test-tmp${TEST_EXT}`]);
+  assert.deepEqual(map.scanners, [`${HOOKS}/git-seam${TEST_EXT}`, `${HOOKS}/guard${TEST_EXT}`, `${HOOKS}/test-suite${TEST_EXT}`, `${HOOKS}/test-tmp${TEST_EXT}`]);
   for (const name of ['change-loop-remote-state', 'guard']) {
     assert.ok((map.files['openspec/roadmap.md'] ?? []).includes(suiteStem(listed, name)), `openspec/roadmap.md lists ${name}`);
   }
@@ -2120,9 +2120,9 @@ const DIRECT_ENTRIES = {
     'delivery-models-rows', 'delivery-models-support', 'release-note', 'release-tags',
   ],
   'flow-check.mjs': ['flow-check'],
-  'guard.mjs': ['guard', 'stage-models-spend'],
+  'guard.mjs': ['git-seam', 'guard', 'stage-models-spend'],
   'jira-task.mjs': ['jira-task'],
-  'machine-probe.mjs': ['roadmap-loop-upfront-check'],
+  'machine-probe.mjs': ['git-seam', 'roadmap-loop-upfront-check'],
   'merge-setup.mjs': ['merge-setup'],
   'project-loop.mjs': ['project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start'],
   'release-merge.mjs': ['release-merge'],

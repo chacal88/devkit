@@ -42,7 +42,7 @@ import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
-import { findRoot, readRoadmap, changeFlow, changeSchemaAt, readFlow, roadmapRunOf, runOf, isChangeId, firstMessageOf, startedTaskOf, parseStageHeader, START_LINE, ENTRY_SKILL, namesEntrySkill, sessionTranscript, handOffsOf, typedSince, STAGE_OF } from './guard.mjs';
+import { findRoot, readRoadmap, changeFlow, changeSchemaAt, readFlow, roadmapRunOf, runOf, isChangeId, firstMessageOf, startedTaskOf, parseStageHeader, START_LINE, ENTRY_SKILL, namesEntrySkill, sessionTranscript, handOffsOf, typedSince, STAGE_OF, execGit } from './guard.mjs';
 import { collectFlow, computeFlow, makeOpenspec, spendBlock } from './flow-check.mjs';
 import { locateChange, readPhases } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
@@ -1154,7 +1154,7 @@ export function changeSessionStopDecision(input, { env = process.env, events, gh
 // The files of a change's plan, as written in its folder: the grill's, the proposal, the design, the tasks, the review, the approval and the specs.
 export const PLAN_FILES = ['requirements.md', 'proposal.md', 'design.md', 'tasks.md', 'readiness.md', 'approval.md', 'specs'];
 
-const gitIn = (root, args, env) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] });
+const gitIn = (root, args, env) => execGit(['-C', root, ...args], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] });
 const gitOk = (root, args) => { try { gitIn(root, args, process.env); return true; } catch { return false; } };
 
 // Pure git, no network: every path has no change in the tree, and `origin`'s ref of the branch holds the last commit that touched it. With no `origin`, committed is pushed.
@@ -1612,7 +1612,7 @@ function compozyLines(start, ctx) {
 function compozyFacts(start, main, ctx) {
   const env = cleanOf(ctx.env);
   if (tryGit(main, ['remote']).split('\n').includes('origin')) {
-    try { execFileSync('git', ['-C', main, 'fetch', 'origin', '--prune', '--quiet'], { stdio: 'ignore', env }); } catch { /* offline: the local refs answer */ }
+    try { execGit(['-C', main, 'fetch', 'origin', '--prune', '--quiet'], { stdio: 'ignore', env }); } catch { /* offline: the local refs answer */ }
   }
   const { lines, list } = compozyLines(start, ctx);
   const live = new Set(liveRuns(main, CHANGE_LOOP, { env: ctx.env }).map((r) => r.inputs.change_id).filter(Boolean));

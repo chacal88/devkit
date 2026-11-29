@@ -827,11 +827,13 @@ test('run-status-bar AC-5 read-only: the source writes nothing, spawns only node
     assert.doesNotMatch(bare, /\b(?:write|append|mkdir|rm|rmdir|unlink|rename|copyFile|truncate|chmod|chown|symlink|link|utimes|createWriteStream|open)\w*\s*\(/);
   });
   await t.test('every spawned program is node, git or the injected state command', () => {
-    const calls = [...source.matchAll(/\b(spawn|spawnSync|execFile|execFileSync|exec|execSync|fork)\s*\(\s*([^,)]+)/g)].filter((m) => !/^(?:import|function)/.test(m[0]));
+    // execGit(args, options) is the git spawn of the seam (git-seam-tests D-3): its program is git by name, its first argument the argv.
+    const calls = [...source.matchAll(/\b(spawn|spawnSync|execFile|execFileSync|exec|execSync|fork|execGit)\s*\(\s*([^,)]+)/g)].filter((m) => !/^(?:import|function)/.test(m[0]));
     assert.ok(calls.length >= 2, 'it spawns git and the state command');
     for (const [, fn, first] of calls) {
-      assert.ok(['spawn', 'execFileSync'].includes(fn), `no ${fn}`);
-      assert.ok(["'git'", 'process.execPath', 'program'].includes(first.trim()), `${fn} of ${first}`);
+      assert.ok(['spawn', 'execFileSync', 'execGit'].includes(fn), `no ${fn}`);
+      if (fn === 'execGit') assert.ok(first.trim().startsWith('['), `execGit of ${first}`);
+      else assert.ok(["'git'", 'process.execPath', 'program'].includes(first.trim()), `${fn} of ${first}`);
     }
     assert.doesNotMatch(source, /shell\s*:/);
     assert.doesNotMatch(source, /['"](?:gh|claude|curl|sh|bash)['"]/);

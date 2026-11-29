@@ -1,0 +1,33 @@
+# git-seam-tests AC-2: the seam scan (task 1.5)
+
+Command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/git-seam.test.mjs
+Head: 5f101ad1 plus the uncommitted work of tasks 1.2 to 1.5 (the scan runs on the working tree it is in)
+Scan: plugins/openspec/hooks/git-seam.test.mjs, test `git-seam-tests C-1`: every production script (*.mjs, *.js; no test file, no
+fixtures module, no test-tmp.mjs) of the four folders of the suite, tokenized (strings, templates, comments and regular expressions told apart).
+
+Block (the text between the two marker lines, equal in each file; the copies are compared with guard.mjs's by C-7 and C-1):
+  plugins/openspec/hooks/guard.mjs                           (the host)
+  plugins/openspec/hooks/machine-probe.mjs                   (D-2 copy, inline: it is piped to another machine and imports nothing)
+  plugins/core/skills/review-change/scripts/git-seam.mjs     (D-2 copy: devkit-core installs apart)
+
+Exceptions to the seam (D-2), each at its line and form; a second git spawn in the same file fails (C-8):
+  plugins/compozy/kit/scripts/install-kit.mjs:114  spawnSync('git', ['diff', '--no-index', ...])
+    reason: compares two files and reads no repository; devkit-compozy cannot import devkit-openspec.
+  (scripts/test-suite.mjs and plugins/openspec/skills/devkit/scripts/install-schemas.sh are outside the scan: the first is outside the four
+   folders, the second is a shell script; their reasons are D-2's.)
+
+Spawns whose program is no string (rule 3); each is in the table of non-literal programs with its reason, one call each unless a count is shown:
+  plugins/openspec/hooks/change-loop.mjs:3217      spawnSync(command[0], ...)   runViewCommand: git goes through the seam on the line above; any other program of the checker's argv runs as it did
+  plugins/openspec/hooks/compozy-driver.mjs:25     spawnSync(command, ...)      defaultExec runs the compozy CLI the caller names, never git
+  plugins/openspec/hooks/compozy-driver.mjs:35     exec(bin, ...)               call runs the compozy binary the context names, never git
+  plugins/openspec/hooks/guard.mjs:1770 and 1799   execFileSync(cli.bin, ...)   (2 calls) the openspec CLI the guard found (its --version and status calls), never git
+  plugins/openspec/hooks/status-line.mjs:163       spawn(program, ...)          the injected state command, a Node program
+  plugins/openspec/hooks/train-loop.mjs:47         spawnSync(command, ...)      run starts the two Node children of the train; git goes through gitRun and the seam
+  The two entries the design did not name in advance (compozy-driver.mjs `bin`, guard.mjs `cli.bin`) are the "further hit" of D-4 rule 3,
+  added to the table with their reasons in the same commit. A spawn whose program is a string other than git (`/bin/sh`, `openspec`, `gh`,
+  `python3`, `node`) and `process.execPath` pass without a table entry.
+
+Reads of the fake and imports (the first assumption of D-4): no production script names DEVKIT_SUITE_GIT or DEVKIT_GIT_FAKE_STATE, names the
+runner symbol outside a block, or imports a module of scripts/ or a fixtures module (C-1 and C-9).
+
+Result: C-1 green: no git spawn outside the seam.

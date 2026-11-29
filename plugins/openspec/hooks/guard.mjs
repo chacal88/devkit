@@ -54,9 +54,26 @@
 
 import { readFileSync, existsSync, readdirSync, statSync, realpathSync, appendFileSync } from 'node:fs';
 import { join, resolve, relative, dirname, isAbsolute, sep, basename } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+
+// ---- git seam (ADR [git-seam-tests]): every git spawn of the pack goes through here; keep each copy equal
+const GIT_RUNNER = Symbol.for('devkit.git-runner');
+export function spawnGit(args, options) {
+  const runner = globalThis[GIT_RUNNER];
+  return runner ? runner.spawnSync(args, options) : spawnSync('git', args, options);
+}
+export function execGit(args, options) {
+  const runner = globalThis[GIT_RUNNER];
+  return runner ? runner.execFileSync(args, options) : execFileSync('git', args, options);
+}
+export function useGit(runner) {
+  const before = globalThis[GIT_RUNNER];
+  globalThis[GIT_RUNNER] = runner;
+  return () => { globalThis[GIT_RUNNER] = before; };
+}
+// ---- end of the git seam
 
 const mode = process.argv[2];
 
@@ -228,7 +245,7 @@ function activeChanges(root) {
 function gitBranch(root) {
   try {
     // symbolic-ref also works before the first commit; detached HEAD gives ''.
-    return execFileSync('git', ['-C', root, 'symbolic-ref', '--short', '-q', 'HEAD'],
+    return execGit(['-C', root, 'symbolic-ref', '--short', '-q', 'HEAD'],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch { return ''; }
 }
@@ -318,7 +335,7 @@ export function parseCommitLine(text) {
 
 // ---------------------------------------------------------------- the slice contract (design D-8, D-11)
 
-const gitRead = (root, args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const gitRead = (root, args) => execGit(['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const gitPasses = (root, args) => { try { gitRead(root, args); return true; } catch { return false; } };
 // The paths a commit changes against its first parent (a root commit: against nothing).
 const commitPaths = (root, sha) => (gitPasses(root, ['rev-parse', '--verify', '--quiet', `${sha}^1`])
@@ -935,7 +952,7 @@ function namesTestBranch(word, test, remotes) {
 }
 
 const gitOut = (dir, args) => {
-  try { return execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; }
+  try { return execGit(['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; }
 };
 
 // The task branch never receives the test branch (delivery-models D-6): `git merge`, `rebase` or `pull` that names the test
@@ -1696,7 +1713,7 @@ const PIN_SECTIONS = ['dependencies', 'devDependencies', 'optionalDependencies']
 // The main checkout of a worktree: the parent of git's common dir. Null outside a git checkout.
 export function mainCheckout(root) {
   try {
-    const common = execFileSync('git', ['-C', root, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+    const common = execGit(['-C', root, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     return common ? dirname(common) : null;
   } catch { return null; }
