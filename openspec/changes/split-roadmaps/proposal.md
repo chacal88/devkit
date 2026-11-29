@@ -46,7 +46,7 @@ file other than the note, even where they name a round that moves (they are hist
 - AC-3: `jira-entry-live` stays in the default roadmap under `## Round 20b: live proof of the Jira entry`, after `## Round 20: the Jira entry` (test "jira-entry AC-10 ..." in `change-loop-remote-state.test.mjs`), and `split-roadmaps` stays in the default roadmap's Round 29, so its own archive ticks it there.
 - AC-4: Every ticked line and every round that keeps a ticked line stays in `openspec/roadmap.md` unchanged; a round heading whose every line moved is removed from it; headings that were already empty before the change stay.
 - AC-5: The "Order of the remaining work" note at the top of `openspec/roadmap.md` is gone; in its place one sentence says the open work lives in the named roadmaps under `openspec/roadmaps/` and this file keeps the done rounds.
-- AC-6: The tests that read the live roadmap pass on the branch: `change-loop-remote-state.test.mjs`, `change-loop-compozy.test.mjs`, `change-loop.test.mjs`, `guard.test.mjs` and `change-loop-declared.test.mjs`, run by name in the gate.
+- AC-6: The tests that read the live roadmap pass on the branch: `change-loop-remote-state.test.mjs`, `change-loop-compozy.test.mjs`, `change-loop-post-merge.test.mjs` (the post-merge-validate test, split out of `change-loop.test.mjs` on `main`), `guard.test.mjs` and `change-loop-declared.test.mjs`, run by name in the gate.
 - AC-7: `node plugins/openspec/hooks/roadmap-loop.mjs status` on the branch lists the default roadmap and each named roadmap with its done and total counts.
 
 ## Capabilities

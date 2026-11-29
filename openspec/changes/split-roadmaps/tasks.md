@@ -57,7 +57,7 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
 
 ## 2. The split (phase 2)
 
-- [ ] 2.1 Write the named roadmap files, one per front that receives a line, each starting with
+- [x] 2.1 Write the named roadmap files, one per front that receives a line, each starting with
   `# Roadmap: <front>`, then for each source round, in the order of the default file: one blank line,
   the round's heading copied byte for byte, and its moved lines in their order, each copied byte for
   byte from the merged base; the file ends with a newline. Expected placement after the phase 1 merge of `origin/main` 9534776e (the
@@ -88,7 +88,7 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
   that round in the default file's order; a line that is ticked on the base stays in the default.
   Check: the listRoadmaps check exits 0 and its `roadmaps:` line names `default` and each written file
   (after the phase 1 merge: `default 73, compozy 1, coordinator 3, panels 1, suite 3`) (AC-1, AC-2).
-- [ ] 2.2 Edit `openspec/roadmap.md`: replace the note (from `> Order of the remaining work` through
+- [x] 2.2 Edit `openspec/roadmap.md`: replace the note (from `> Order of the remaining work` through
   `> feature.`, lines 3 to 21 at the plan base) with the one line
   `` The open work lives in the named roadmaps under `openspec/roadmaps/`, one per front; this file keeps the done rounds as history, and the live proof of the Jira entry (Round 20b), which a test reads here. ``
   keeping one blank line before and after it; remove each line 2.1 moved; remove each round heading
@@ -97,11 +97,12 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
   Round 29 keep their headings, the empty headings of Rounds 22, 28b, 28f, 28h, 28i, 28o and 28m stay).
   No test pins the note (searched: `Order of the remaining`, `remaining work`, `live check of a
   feature` in every `*.mjs`, `*.md`, `*.yaml` and `*.py` outside the archive: only the roadmap itself).
-  Check: the placement check prints `placement: ok`; `grep -c 'Order of the remaining work'
-  openspec/roadmap.md` prints 0; `grep -Fc 'The open work lives in the named roadmaps under'
+  Check: the placement check prints `placement: ok`; `grep -c '^> Order of the remaining work'
+  openspec/roadmap.md` prints 0 (the kept `split-roadmaps` line quotes the phrase, so the check reads the
+  note's own `> ` lines); `grep -Fc 'The open work lives in the named roadmaps under'
   openspec/roadmap.md` prints 1; `grep -cE '^- \[ \] ' openspec/roadmap.md` prints 2;
   `python3 scripts/check.py` passes (AC-1 to AC-5).
-- [ ] 2.3 Run the tests that read the live roadmap, by name, and change none of them (searched for
+- [x] 2.3 Run the tests that read the live roadmap, by name, and change none of them (searched for
   `readRepo('openspec', 'roadmap.md')`, `readRoadmap(` on the repository root, `openspec/roadmaps` and
   each open id in every test under `plugins/` and `scripts/`; every other hit writes a scratch roadmap).
   Each test's invariant, at the plan base, and why the split keeps it:
@@ -115,7 +116,8 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
   - `change-loop-compozy.test.mjs:1137` "stage-roles docs: the roadmap line of stage-roles keeps its
     text, and every carried item moved to coordinator-loop-fixes": the ticked `stage-roles` and
     `coordinator-loop-fixes` lines of the default, parsed whole. Kept (AC-4).
-  - `change-loop.test.mjs:3313` "post-merge-validate 3: the roadmap line names the merge check and the
+  - `change-loop-post-merge.test.mjs` (split out of `change-loop.test.mjs` on `main` before the phase 1
+    merge; at the plan base `change-loop.test.mjs:3313`) "post-merge-validate 3: the roadmap line names the merge check and the
     sibling that counts evidence attempts": the ticked `post-merge-validate` line of the default. Kept
     (AC-4).
   - `guard.test.mjs:1375` "field-fixes 12 roadmap: the round 17b line is read before round 18":
@@ -125,7 +127,7 @@ node --input-type=module -e "import { execFileSync as x } from 'node:child_proce
   - `change-loop-declared.test.mjs:1308` "coordinator-loop-fixes AC-20 T140 the config context holds
     the Live roadmap rule right after Test history": the `Live roadmap:` line of
     `openspec/config.yaml`, which this change does not edit. Kept.
-  Check: `node scripts/test-suite.mjs --concurrency=2 plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/change-loop.test.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/change-loop-declared.test.mjs`
+  Check: `node scripts/test-suite.mjs --concurrency=2 plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/change-loop-post-merge.test.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/change-loop-declared.test.mjs`
   exits 0 with 0 failing tests; `git diff origin/main HEAD --stat -- plugins scripts` lists only the
   files `multi-roadmaps` brought and nothing of this change (AC-6).
 - [ ] 2.4 Gate: the command of 2.3, `node scripts/test-suite.mjs --own-files --concurrency=2`,
