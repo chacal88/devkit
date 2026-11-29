@@ -1,0 +1,230 @@
+<!-- devkit-stage specs result=passed attempt=1 commit=100d2730c1ce7818d22392f84e3829ca2084f378 -->
+# Spec Delta
+
+## Purpose
+
+Shows the owner, in a side pane of the Claude desktop app, where every roadmap run and every change of
+the devkit flow stands, read-only: the roadmap coordinator's panel, the change coordinator's panel, the
+stage detail, the help panel and the band above the prompt box.
+
+## ADDED Requirements
+
+### Requirement: The pane draws only in a devkit project
+The pane SHALL draw its panels only when the session's root has an `openspec/config.yaml` whose
+top-level `schema:` is `devkit` or `devkit-lite`. Anywhere else it SHALL show one line and run no
+command. In a devkit project with no roadmap file at all, the roadmap panel SHALL read that the project
+has no roadmap, and the change panel SHALL still work.
+
+#### Scenario: Another project
+- **WHEN** the pane opens in a project whose `openspec/config.yaml` selects another schema, or that has none
+- **THEN** it shows the one line and no process runs
+
+#### Scenario: No roadmap
+- **WHEN** the pane opens in a devkit project with neither `openspec/roadmap.md` nor a file under `openspec/roadmaps/`
+- **THEN** the roadmap panel reads "This project has no roadmap", and a session on a change's branch still shows that change's panel
+
+#### Scenario: Only named roadmaps
+- **WHEN** the project has `openspec/roadmaps/alpha.md` and no `openspec/roadmap.md`
+- **THEN** the roadmap panel draws the board of `alpha` alone
+
+### Requirement: The session's branch decides the panel shown first
+When the branch of the session's worktree is the id of a change whose folder `openspec/changes/<id>/`
+is in that worktree, the pane SHALL open on that change's panel; otherwise on the roadmap panel. A press
+on a change's line of the roadmap panel SHALL show that change's panel in the same pane, and "› Roadmap"
+SHALL show the roadmap panel again; neither SHALL open a session.
+
+#### Scenario: A session on a change's branch
+- **WHEN** the pane opens in a worktree on branch `feat` that holds `openspec/changes/feat/`
+- **THEN** it shows the change panel of `feat`
+
+#### Scenario: A branch that is no change of this worktree
+- **WHEN** the worktree is on `main`, on a detached head, or on a branch `feat` with no folder `openspec/changes/feat/` in it
+- **THEN** it shows the roadmap panel
+
+#### Scenario: Switching inside the pane
+- **WHEN** the person presses the line of `feat` under In progress, then "› Roadmap"
+- **THEN** the pane shows the change panel of `feat`, then the roadmap panel, and no session is opened or listed
+
+### Requirement: The roadmap panel draws one board per roadmap
+The roadmap panel SHALL draw one board per roadmap, `default` first, then the named roadmaps by name.
+Each board SHALL have its name, "N of M changes archived. K left.", the run's places or "no run under
+way", a strip of one wagon per round with its delivered count out of its total, and the groups In
+progress, Ready to start, Waiting for another change, Stuck and a folded Archived.
+
+#### Scenario: Two roadmaps
+- **WHEN** the project has `openspec/roadmap.md` with a run file of 4 places and `openspec/roadmaps/alpha.md` with no run file
+- **THEN** the `default` board comes first with "up to 4 changes at a time, in this run", the `alpha` board second with "no run under way", each with its own counts, wagons and groups
+
+#### Scenario: Only the default roadmap
+- **WHEN** the project has only `openspec/roadmap.md`
+- **THEN** one board is drawn
+
+#### Scenario: The groups
+- **WHEN** a board holds a change waiting for `a` and a stuck change with a reason
+- **THEN** the waiting line names `a`, the stuck line carries the reason, and a board with nothing stuck reads the Stuck group's empty line
+
+#### Scenario: The archived list
+- **WHEN** a board has 68 archived changes and the person presses "› Archived 68"
+- **THEN** the 20 newest ids are listed, then one line "… and 48 more"; with 20 or fewer, every id and no such line
+
+### Requirement: A line under In progress shows the change's stages and who acts
+Each line under In progress SHALL carry its stage's title, its phase when the state gives one, who
+acts, "N of M stages" and one dot per stage of the state's `stages`: done before the current stage, now
+at it, not started after it. A change in `waiting-for-owner` or `blocked` SHALL read "you act"; any
+other state "Claude acts". A change open only on another machine SHALL read "open on <machine>".
+
+#### Scenario: A change at its third stage
+- **WHEN** the state gives `stages` of 15 entries and `stage` the third
+- **THEN** the line reads "2 of 15 stages" with 2 done dots, 1 now dot and 12 not-started dots
+
+#### Scenario: A change with no stage list
+- **WHEN** the state gives a change no `stage` and no `stages`
+- **THEN** its line has no dots and no stage count
+
+#### Scenario: Who acts
+- **WHEN** one change is `waiting-for-owner`, one `blocked`, one `running` and one `waiting-on-github`
+- **THEN** the first two read "you act", the others "Claude acts", and the roadmap panel's Now box counts two changes waiting for the owner
+
+#### Scenario: Another machine
+- **WHEN** the board lists a change open only on the machine `avell`
+- **THEN** its line reads "open on avell" with no dots, no stage count and no press
+
+### Requirement: The change panel shows the change and its stages
+The change panel SHALL show the change's id, the summary line of its proposal, the repository and
+branch, the driver and the ship mode, a Now box with who acts, one row per stage of the state's
+`stages` marked ✓ passed, – not applicable, ● current or ○ other, "N of M" counted as on the roadmap
+panel, the agents the flow names per stage with that stage's state, the documents present and "›
+Roadmap" with the default board's count.
+
+#### Scenario: The stage rows
+- **WHEN** the state lists 15 stages with `implementation` current and the change's stage results say `mockup` does not apply
+- **THEN** 15 rows are drawn, `mockup` with –, `implementation` with ● and its phase and tasks, the later rows with ○, and "10 of 15" equals the count on the change's roadmap line
+
+#### Scenario: A stage the state does not list
+- **WHEN** the stage results list `unit-tests` and the state's `stages` do not
+- **THEN** no row is drawn for `unit-tests`
+
+#### Scenario: A change whose stages cannot be read
+- **WHEN** the state gives the change no `stages`
+- **THEN** the panel draws one line saying its stages cannot be read and no "N of M"
+
+#### Scenario: The agents
+- **WHEN** five agents delivered stages before the current one
+- **THEN** the three newest are listed with their state and the others fold into "2 that already delivered"; the owner is never listed as an agent
+
+### Requirement: The stage detail shows the current stage
+A press on the current stage row SHALL open the stage detail in a second pane that Esc closes: the
+stage's place among the state's stages, its title, and for the implementation stage its phases with
+tasks done out of total and a bar, who is in the stage with its skills, the current phase's gate
+command, its open tasks and the stage's file as a link.
+
+#### Scenario: The implementation stage
+- **WHEN** the current stage is the eleventh of 15 and `tasks.md` holds 5 phases with 21 of 23 tasks done
+- **THEN** the detail reads "Stage 11 of 15", "Phase 5 of 5 · 21 of 23 tasks", a bar at 91%, the phases with their counts, the gate command of phase 5, the open tasks of phase 5 and a link to `tasks.md`
+
+#### Scenario: Esc
+- **WHEN** the person presses Esc in the stage detail
+- **THEN** the detail closes and the main pane stays as it was
+
+### Requirement: The help panel lists the commands that work
+The help panel SHALL list `/devkit change <task key or link>`, `/devkit change <text>`, `/devkit
+roadmap [<name>] [<n>]`, `/devkit project <slice>`, `/devkit status`, `/devkit train` and `/devkit
+setup`, and SHALL NOT list `/devkit help`. Its "This project" section SHALL show the driver, the
+delivery, the files' language and the E2E command of the project's `openspec/config.yaml`.
+
+#### Scenario: The commands
+- **WHEN** the person presses "› How to use"
+- **THEN** the help panel opens with the seven commands and no `/devkit help`
+
+#### Scenario: This project
+- **WHEN** `openspec/config.yaml` sets `driver: claude`, `delivery.model: trunk-auto`, `language: en` and no E2E command, and the pack's language is `pt-BR`
+- **THEN** "This project" reads the Claude driver, trunk with automatic merge, files in English with the conversation in Portuguese, and no E2E tests
+
+### Requirement: The band shows one line and only opens the pane
+Above the prompt box the band SHALL show one line: on a change's branch the change with its stage,
+phase, tasks done out of total and who acts; elsewhere the roadmap with its changes in progress,
+whether anything waits for the owner and its archived count. Its one button SHALL open the pane and do
+nothing else.
+
+#### Scenario: The change line
+- **WHEN** the session is on the branch of a change in phase 5 of 5 of its implementation with 21 of 23 tasks done, running
+- **THEN** the band reads the change's id, "implementation, phase 5 of 5 · 21 of 23 tasks · Claude acts" and "Open panel"
+
+#### Scenario: The button
+- **WHEN** the person presses "Open panel" with the pane closed, and again with it open
+- **THEN** the pane is open after each press, and nothing else changes
+
+### Requirement: The pane is read-only
+No press, refresh, timer tick or render of the pane SHALL submit a prompt, fill the prompt box, start,
+list or open a session, call another tool or write a file. A press SHALL only refresh, switch the panel
+shown, unfold a list, open the stage detail or the help panel, open a document, or, on the band, open
+the pane.
+
+#### Scenario: Every trigger and every press
+- **WHEN** the session starts, the pane opens, a turn ends, the timer ticks, and every button and link of the five screens is pressed
+- **THEN** no prompt is filled or submitted, no tool of the app is called, no file is written, and no pane opens except on the press that asks for it
+
+### Requirement: The pane reads the state, the board and one change's files
+The pane SHALL read every change's state from `change-loop.mjs state`, every roadmap's board from
+`roadmap-loop.mjs status --board`, and, for the one change the change panel shows, its stage results
+from `flow-check.mjs <id> --json`, its `tasks.md` and its proposal's summary line, each command with
+`--lang` set to the pack's language. It SHALL run neither `conduct-check` nor `deliver-check` and read
+no transcript.
+
+#### Scenario: The commands run
+- **WHEN** the pane reads in a session on the branch of `feat` with the pack's language `en`
+- **THEN** it runs `change-loop.mjs state --offline --lang en`, `change-loop.mjs state --change feat --lang en`, `roadmap-loop.mjs status --board --lang en` and `flow-check.mjs feat --json --lang en`, and no other checker
+
+#### Scenario: The roadmap panel alone
+- **WHEN** the pane shows the roadmap panel
+- **THEN** no `flow-check.mjs` runs and no `tasks.md` is read
+
+#### Scenario: An older devkit-openspec
+- **WHEN** the board command answers a usage error because the installed devkit-openspec has no `status --board`
+- **THEN** the roadmap panel shows one line saying devkit-openspec must be updated, and the change panel still draws
+
+### Requirement: The pane reads on open, on Refresh, at a turn's end and every 5 minutes
+The pane SHALL read when it opens, on a press of Refresh, at the end of a main-loop turn and every 5
+minutes, each only while it is open, never two reads at once. After a line saying `gh` is rate
+limited, it SHALL run no read for 15 minutes and say so. The footer SHALL say how long ago it read and
+when it reads next.
+
+#### Scenario: Closed
+- **WHEN** the pane is closed and a turn ends or the timer ticks
+- **THEN** no process runs
+
+#### Scenario: One read at a time
+- **WHEN** Refresh is pressed twice while a read is under way
+- **THEN** one read runs
+
+#### Scenario: A rate limit
+- **WHEN** a command's output holds a `gh` rate-limit line
+- **THEN** the footer says the reads are paused, no process runs on any trigger for 15 minutes, and the next trigger after them reads again
+
+### Requirement: The panels show no time a command does not give
+No panel SHALL show a time of day or a duration other than the footer's "updated ... ago, next in ...".
+
+#### Scenario: A running change
+- **WHEN** a change has run its stage for hours
+- **THEN** its line, its panel and its detail carry no time
+
+### Requirement: Every label exists in both languages
+Every label of the five screens SHALL exist in `pt-BR` and `en`, and the pane SHALL draw the language
+of the pack's `language` option, `pt-BR` when it is absent or unknown.
+
+#### Scenario: English
+- **WHEN** the pack's `language` is `en`
+- **THEN** the five screens read in English and every command the pane runs gets `--lang en`
+
+#### Scenario: The tables agree
+- **WHEN** the label tables of both languages are compared
+- **THEN** they have the same keys and no empty value
+
+### Requirement: The status command and tool print the last read
+`/devkit-panel status` and the `mcp__devkit-panel__status` tool SHALL print the panel the pane shows as
+plain text, from its last read, and SHALL run no command; `/devkit-panel` SHALL open the pane when it is
+closed and close it when it is open.
+
+#### Scenario: The tool
+- **WHEN** the model calls `mcp__devkit-panel__status` with the pane closed
+- **THEN** it gets the last read's text, or one line saying nothing was read yet, and no process runs

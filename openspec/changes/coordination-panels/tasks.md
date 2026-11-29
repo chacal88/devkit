@@ -1,0 +1,218 @@
+<!-- devkit-stage tasks result=passed attempt=1 commit=100d2730c1ce7818d22392f84e3829ca2084f378 -->
+# Tasks
+
+Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
+[design.md](design.md) (D-n below), [specs/](specs/), `ADR [coordination-panels]`
+(`docs/adr/coordination-panels.md`). Plan base `100d2730`.
+
+Rules for every phase. Test first: each phase's test task comes before its code tasks, its new tests fail
+on the code as the phase finds it, and that failing run is saved to
+`openspec/changes/coordination-panels/proof/red-<phase>.txt` (the bundled binary's `plugin test
+plugins/panel` output for `.test.tsx` files, `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs`
+for the node test); that run is the task's check, never a gate. A test lands with one case per condition
+of the guard it covers, negatives included (D-15). An existing test changes only where design.md's table
+"Tests that pin the rules this change touches" says **changed** or **retired**, and the commit message
+names its invariant, its layer and its suite. A task that adds or moves a test or a script under a suite
+folder edits `scripts/test-map.json` in the same commit. The panel's binary is
+`"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")"`,
+named so in every gate. No task bumps a version, edits a `CHANGELOG.md` line or a CI pin, or numbers the
+record: `release.md` states the release and the delivery writes it at the merge. No new file names
+`/conduct`. End every task with `git status --short`, leaving no scratch file.
+
+| AC | Tasks |
+|---|---|
+| AC-1 | 3.1, 3.2, 6.1 |
+| AC-2 | 2.2, 2.3, 3.1, 3.2, 6.1 |
+| AC-3 | 1.2, 1.3, 3.1, 3.2, 6.1 |
+| AC-4 | 1.2, 1.3, 1.4 |
+| AC-5 | 4.1, 4.2, 6.1 |
+| AC-6 | 4.1, 4.2, 6.1 |
+| AC-7 | 4.1, 4.2, 6.1 |
+| AC-8 | 3.1, 3.2, 5.1, 5.2, 6.1 |
+| AC-9 | 1.5, 1.6, 5.1, 5.2, 6.1 |
+| AC-10 | 2.2, 2.3, 3.1, 3.2 |
+| AC-11 | 5.1, 5.2 |
+| AC-12 | 1.5, 1.6, 4.1, 4.2, 6.1 |
+| AC-13 | 1.5, 1.6, 6.1 |
+| AC-14 | 5.1, 5.2, 6.1 |
+| AC-15 | 1.5, 1.6, 2.2, 3.1, 3.2 |
+| AC-16 | 2.2, 3.1, 4.1, 5.1, 6.2 |
+| AC-17 | 1.7, 6.1, 6.2 |
+
+## 1. The JSON board and a first live render of the new pane
+
+- [ ] 1.1 Before this task the coordinating session commits the plan files (this folder and
+  `docs/adr/coordination-panels.md`). When `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing
+  is merged; otherwise run `git merge --no-ff origin/main` (at planning time `1ec70d1e`, roadmap files
+  only), resolving nothing by hand outside `openspec/`. Re-read design.md's Context against the merged
+  tree: `git grep -n "function boardRows\|function boardOf\|function statusCmd\|function collectRoadmap" -- plugins/openspec/hooks/roadmap-loop.mjs`,
+  `git diff 100d2730 HEAD --stat -- plugins scripts`; a function or test that is not where the design says
+  stops the phase for a plan revision (CLAUDE.md). Run the binary's `plugin test --help` and check it
+  prints `Run a mod's tests` (else the one `-p "ok" --max-turns 1 --model haiku` run of `CONTRIBUTING.md`).
+  Done when the ancestor check exits 0, the greps match, and `openspec validate coordination-panels --type change --strict` passes.
+- [ ] 1.2 Create `plugins/openspec/hooks/roadmap-board.test.mjs` with T-1 to T-20 of D-15 (T-21 lands in
+  5.3), its header naming the invariant (one placing of the lines for both boards; the JSON board's
+  fields), the layer (`boardPlaces`, `boardJsonOf` and `status --board` through `RL.main`) and the suite
+  (`roadmap-board`). T-9's golden text is `boardOf` on its worlds at the plan base, written into the test
+  before 1.3. In the same commit edit `scripts/test-map.json`: add the file to
+  `files["plugins/openspec/hooks/roadmap-loop.mjs"]`, `direct["plugins/openspec/hooks/roadmap-loop.mjs"]` and
+  `files["plugins/panel/"]` (D-15, "Map edits"). Done when the red run is in `proof/red-1.txt`, T-9's
+  golden case passes on the base and the others fail, and `python3 scripts/check.py` passes.
+- [ ] 1.3 Implement D-1 and D-2 in `plugins/openspec/hooks/roadmap-loop.mjs`: `boardPlaces`, `boardRows`
+  built on it, `boardJsonOf`, `collectRoadmap`'s `withDates`, `statusCmd`'s `--board` (with `--json` the
+  usage error) and `[--board]` in `USAGE`'s `status` part. Done when
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/roadmap-loop-followups.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs plugins/openspec/hooks/roadmap-named.test.mjs plugins/openspec/hooks/project-loop-documents.test.mjs`
+  passes, T-20 excepted (its fixture comes in 1.4).
+- [ ] 1.4 Run `node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang pt-BR` in this worktree,
+  timing it, and commit its stdout as `plugins/panel/hooks/fixtures/board.ts`
+  (`export const BOARD_STDOUT = String.raw` and the output in one template literal; no home path in it).
+  Add the `status --board` sentence to the roadmap section of `docs/openspec-flow.md` (after the
+  `/devkit status` paragraph: the JSON form, its `version` 1, its groups, what reads it), grepping the test
+  files for the sentences around it first. Record the run's time and the roadmap count in
+  `proof/board-timing.txt`. Done when T-20 passes and `python3 scripts/check.py` passes.
+- [ ] 1.5 Rewrite `plugins/panel/hooks/panel.test.tsx` for the new wiring (D-15): retire the old-pane
+  cases the table marks retired (each group named in the commit message with its invariant, layer
+  `register.tsx` through the mod harness, suite `plugin test plugins/panel`); keep the harness; add the
+  cases: outside a devkit project one line and no process; a devkit project with no scripts folder one
+  line; the processes run on open with their argv and `--lang` of the `language` option (pt-BR default,
+  en), the board and the listing only for the roadmap panel; no `conduct-check`, `deliver-check`,
+  `$.tool.call`, `$.prompt.*` or `$.session.messages`; the refresh rule of D-12 (open, Refresh, a
+  main-loop turn end and the 5-minute tick each read while open; none while closed; none at session
+  start; none for a subagent's turn; two triggers make one read); the 15-minute pause after a rate-limit
+  line in stdout, stderr or an error, its footer line and the read after it; a version 2 answer and the
+  board's usage error each one line; the band passing to the engine outside a devkit project and under a
+  survey; the skeleton's lines. Done when the red run is in `proof/red-1.txt` (appended) and
+  `report.test.tsx` still passes under the binary.
+- [ ] 1.6 Create `plugins/panel/hooks/reads.ts` (D-4), `lines.ts` (the moves of D-3, with `detail.ts` and
+  `report.ts` re-exporting), `look.ts` (the palette moved from `pane.tsx`, which imports it), and rewrite
+  `plugins/panel/hooks/register.tsx` (D-5, D-12): the registrations, the atoms with the `panels-1` shape,
+  the reads, the refresh rule, the band's not-read line, and a skeleton screen of one line per board
+  (`<name> · <archived> de <total>`), one line with the number of states read, and the footer. It imports
+  none of `pane.tsx`, `commands.ts`, `conducted.ts`, `detail.ts`, `steps.ts`, `report.ts`, `sessions.ts`.
+  Done when the binary's `plugin test plugins/panel` passes and `git grep -n "from './\(pane\|commands\|conducted\|detail\|steps\|report\|sessions\)'" -- plugins/panel/hooks/register.tsx` prints nothing.
+- [ ] 1.7 Conductor: the first live render on the real host. Link `plugins/panel` of this worktree into a
+  session's dev-mods folder with hot reload on (or start it with `--plugin-dir plugins/panel`), open the
+  pane with `/devkit-panel` in a session of this worktree, and record in `proof/live-skeleton.md` the
+  skeleton's lines, the time the read took, the `/devkit-panel status` text and any host refusal. A host
+  rule the plan did not foresee stops the phase for a plan revision. Done when the file holds the run.
+- [ ] 1.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
+  exits 0; AC-3, AC-4, AC-9, AC-12, AC-13, AC-15, AC-17 (skeleton).
+
+## 2. The panel model and its parsers
+
+- [ ] 2.1 Capture the fixtures from real output (D-3): `fixtures/state.ts` (`state --offline --lang pt-BR`
+  and one `state --change <id> --lang pt-BR` of a change with `stages`, every `root` rewritten to
+  `/w/<name>`), `fixtures/flow.ts` (`flow-check.mjs <id> --json --lang pt-BR` of the same change, and one
+  of a change with a not-applicable stage), `fixtures/phases.ts` (a real `tasks.md` with an open phase and
+  a ticked `Gate:` task, from a change of this repository) and `fixtures/config.ts` (this repository's
+  `openspec/config.yaml` and one with `tests.e2e` and `delivery.model: two-prs`). Done when
+  `git grep -n "/Users/" -- plugins/panel/hooks/fixtures` prints nothing.
+- [ ] 2.2 Create `plugins/panel/hooks/model.test.tsx` with D-15's model cases (each parser with version 1,
+  2 and broken JSON; `whoActs` per state and a missing entry; `stageCount` and `stageMarks` at the first,
+  a middle and the last stage and with no `stages`; `actingCount` with an id on two boards; `archivedCut`
+  at 0, 20 and 21; `readPhases`; `readProject` per key present and absent; `changeOfBranch` per case;
+  `inlineTitle`; the label tables' keys equal and no value empty). Done when the red run is in
+  `proof/red-2.txt`.
+- [ ] 2.3 Implement `plugins/panel/hooks/model.ts`, `phases.ts` (importing `SECTION_RE` and `TASK_RE` from
+  `grammar.ts`), `text.ts` (the `PanelText` type and both tables, the keys D-7 to D-11 name),
+  `readProject` and `changeOfBranch` in `project.ts`, and the new view's types in `types/index.d.ts` (the
+  old ones marked as the old pane's). Done when the binary's `plugin test plugins/panel` passes and
+  `python3 scripts/check.py` passes (`check_panel_parity` included).
+- [ ] 2.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
+  exits 0; AC-2, AC-10, AC-15, AC-16 (model).
+
+## 3. The roadmap panel and the band
+
+- [ ] 3.1 Create `plugins/panel/hooks/screens.test.tsx` with the roadmap panel's and the band's cases of
+  D-15 (every element of D-7 and D-11 from the fixtures, each conditional branch, both languages), and add
+  to `panel.test.tsx`: the rendered tree has the Now box as a Box with `backgroundColor`, the wagons as
+  chips in a wrapping row, dividers as spacing and no glyph run sized to a column count; the band's line
+  for a session on a change's branch and for one that is not, and its before-any-read line. Done when the
+  red run is in `proof/red-3.txt`.
+- [ ] 3.2 Implement `plugins/panel/hooks/rows.tsx`, `roadmap-panel.ts` and `band.tsx`, and draw them from
+  `register.tsx` in place of the skeleton (D-5, D-7, D-11). Done when the binary's
+  `plugin test plugins/panel` passes.
+- [ ] 3.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
+  exits 0; AC-1, AC-2, AC-3, AC-8, AC-10, AC-15, AC-16 (roadmap panel and band).
+
+## 4. The change panel, the stage detail and the help panel
+
+- [ ] 4.1 Add to `screens.test.tsx` the change panel's, stage detail's and help panel's cases of D-15
+  (every element of D-8, D-9 and D-10, each conditional branch, both languages), and to `panel.test.tsx`:
+  the shown change's two reads with their argv and cwd, `tasks.md` and `proposal.md` read for that change
+  only and never on the roadmap panel; the second pane opened only on a press, with `focus` and
+  `closeOnEscape`, its close clearing the subject; the stage detail's bar as two Boxes with a percentage
+  width; documents as `file://` Links. Done when the red run is in `proof/red-4.txt`.
+- [ ] 4.2 Implement `plugins/panel/hooks/change-panel.ts`, `stage-detail.ts` and `help-panel.ts`, the one
+  change's reads in `reads.ts`, and their drawing in `register.tsx` (the `devkit-panel-detail` pane and its
+  `ui.close`). Done when the binary's `plugin test plugins/panel` passes.
+- [ ] 4.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
+  exits 0; AC-5, AC-6, AC-7, AC-12, AC-16 (change panel, detail, help).
+
+## 5. Which panel a session sees, the switches, the text form and the documents
+
+- [ ] 5.1 Add to `panel.test.tsx`: the first panel by the session's branch for each case of D-6 (a change
+  folder, `main`, a detached head, a branch with no folder, a failed branch read); a press on an
+  in-progress line shows that change's panel and "› Roadmap" the roadmap panel, with no tool call; a line
+  on another machine has no press; the band's button opens the pane when closed and leaves it open when
+  open, nothing else; `/devkit-panel` toggles; `/devkit-panel status` and the tool print the shown
+  screen's text from the last read, or the not-read line, and run no process; the read-only sweep of the
+  spec (session start, open, turn end, tick, every press and link of the five screens: no `prompt.fill`,
+  `prompt.submit`, `tool.call`, `fs.write`, and no `ui.open` but on the press that asks for it); no row of
+  any screen holds a time of day or a duration but the footer (AC-11); none of the old buttons' labels is
+  drawn. Done when the red run is in `proof/red-5.txt`.
+- [ ] 5.2 Implement D-6's first panel and switches, the band's button, the command and the tool's text
+  form in `register.tsx`. Done when the binary's `plugin test plugins/panel` passes, and its
+  `plugin validate plugins/panel` report's `calls:` line names none of `$.prompt.fill`, `$.prompt.submit`,
+  `$.prompt.read`, `$.tool.call`, `$.session.messages`, `$.fs.write`, `$.store`, `$.clock.after`,
+  `$.session.send` (saved to `proof/validate.txt`).
+- [ ] 5.3 The documents of D-16: rewrite `plugins/panel/README.md`; the panel section and the reads of
+  `docs/openspec-flow.md` (`## The panel: devkit-panel`); the `devkit-panel` rows of `README.md` and
+  `docs/conventions.md`; the description in `plugins/panel/.claude-plugin/plugin.json` and
+  `.claude-plugin/marketplace.json` (same text, `userConfig` untouched); `python3 scripts/gen-catalog.py`;
+  the entry `ADR [coordination-panels] the panels read the change state, a JSON board of every roadmap and
+  the shown change's stage results and tasks, amends 0017` at the end of the `ADRs:` line of
+  `openspec/config.yaml`; the line `- Amended by ADR [coordination-panels] (coordination-panels.md)` in
+  ADR 0017's header after its other `Amended by` lines. Change `guard.test.mjs`'s
+  `multi-roadmaps D-14 config` as D-15 says and add T-21 to `roadmap-board.test.mjs`. Grep the test files
+  for every sentence replaced first (`git grep -n "<phrase>" -- '*.test.mjs' '*.test.tsx' scripts/check.py`).
+  Done when `python3 scripts/check.py`, `python3 scripts/gen-catalog.py --check` and
+  `node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs`
+  pass.
+- [ ] 5.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
+  exits 0 (the evidence gate); AC-8, AC-9, AC-11, AC-14, AC-16 and every AC its earlier phases covered.
+
+## 6. Validation
+
+- [ ] 6.1 Conductor: the real run of D-17 (AC-17), the pack loaded from this worktree, on this
+  repository's roadmaps. Session A in this change's worktree (branch `coordination-panels`): the change
+  panel, the stage detail of its current stage, the help panel, the band, Esc. Session B in a checkout on
+  a branch that is no change: the roadmap panel with every board, "› Arquivadas" unfolded, a press on an
+  in-progress line and "› Roadmap", the band and its button. For each screen record in
+  `proof/live-run.md` the text it shows (the `/devkit-panel status` text and what the pane draws), the
+  board, state and flow-check output of that read, and the read's time. Done when the file holds every
+  screen of both sessions.
+- [ ] 6.2 Conductor: with the pack's `language` set to `en`, one more read in session B recorded in
+  `proof/live-run-en.md`, and the bundled binary's `plugin validate plugins/panel` report in
+  `proof/validate.txt` if 5.2's is older than the last panel commit. Done when both files are current.
+- [ ] 6.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && claude plugin validate . && openspec validate coordination-panels --type change --strict`
+  exits 0; AC-17. A verification-only section: no second `--own-files` run.
+
+## Workflow follow-up
+
+- Before the first review round: `evidence.md` holds the records of 1.7, 6.1 and 6.2 (the pr-verifier's,
+  from `proof/`).
+- At the archive, add to `openspec/roadmaps/panels.md` (where this change's line is on the base): the
+  board A extras (the five counts, the machine on every card, an Open link to a session, the "who owes"
+  foot line, the age of the work); a time in the change state (the mock's times); each stage's result in
+  the change state (then the change panel stops running `flow-check`); the state and stage of a change
+  open on another machine; the text board's row of a waiting line in a run with a session per change
+  (it reads "ready: starts ..." while the panels say it waits, design.md D-2).
+- Tell `coordination-cleanup` at the archive: `grammar.ts`'s `SECTION_RE` and `TASK_RE` now feed
+  `phases.ts`, so the file (or its two expressions and their parity check) stays; `lines.ts` and `look.ts`
+  hold the helpers the old files re-export; `report.test.tsx` and the old fixtures go with the old files.
+- The PR's own CI (`check`, `devkit-reviews`) is proven on the pull request only.
+- The manifest descriptions edited in 5.3 make the delivery train's join refuse this head: when it is
+  clean and green, merge the PR through GitHub (`gh pr merge <n> --merge --match-head-commit <sha>`).
+- Archive the change after the review bench and the delivery; the tick lands in the roadmap file that
+  lists it.

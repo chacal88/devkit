@@ -1,0 +1,137 @@
+<!-- devkit-stage proposal result=passed attempt=1 commit=100d2730c1ce7818d22392f84e3829ca2084f378 -->
+# Proposal
+
+Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
+[requirements.md](requirements.md), [mockup.md](mockup.md) and [mock/](mock/),
+[decisions.md](decisions.md), `ADR [coordination-panels]` (`docs/adr/coordination-panels.md`), the study
+`openspec/changes/archive/2026-11-24-roadmap-panel-study/design.md`, D-6 and D-11 of
+`docs/coordination-design.md`. PRD: n/a. Plan base: `100d2730`.
+
+## Why
+
+The owner approved five read-only screens on 2026-11-19 (D-6) and, on 2026-11-29, asked why they are
+still not built (`O que que falta para implementar os painéis que a gente já tem os mocks, já tem tudo pronto, os design, fizemos tudo e até agora nada?`).
+The pack `devkit-panel` still draws the old pane of ADR 0006: one conducted change found from the
+transcript, read from `conduct-check` and `deliver-check`, with buttons that fill the prompt. The
+roadmap run, the named roadmaps of ADR 0039 and the change state of ADR 0017 are on no screen.
+
+## What Changes
+
+- `plugins/openspec/hooks/roadmap-loop.mjs` gains `status --board`: the board of every roadmap as
+  JSON (`version` 1), placed by the one function that also places the rows of the text board, so
+  `/devkit status` and the panels put every change in the same group. `status`, `status --json` (the
+  machine probe) and the text board's words do not change.
+- `plugins/panel/` draws the five approved screens, element by element (design.md, "The mock, element
+  by element"): the roadmap coordinator's panel (one board per roadmap, with the count line, the train
+  strip of rounds and the stage dots the coordinator's decision added), the change coordinator's panel,
+  the stage detail, the help panel and the band above the prompt box, in pt-BR and en.
+- The pane reads `change-loop.mjs state`, the JSON board and, for the one change of the change panel,
+  `flow-check.mjs <id> --json` and that change's `tasks.md` (ADR [coordination-panels]). It runs neither
+  `conduct-check` nor `deliver-check`, reads no transcript, lists no session and opens none.
+- **BREAKING** for the pane's users: the old pane's buttons (`Conduzir`, `Continuar aqui`, `Aprovar
+  plano`, `Responder retro`), its detail pane of documents and delivery items, its child-session rows
+  and its conducted-change search are no longer drawn. `register.tsx` stops importing `commands.ts`,
+  `conducted.ts`, `detail.ts`, `steps.ts`, `report.ts`, `sessions.ts` and the old `pane.tsx`; the files
+  stay on disk for `coordination-cleanup` to delete.
+- The panel-button scenarios of the `change-coordination` spec go; the pack's README, types, manifest
+  description and the guide's panel section follow.
+
+**Non-goals.** No change to `change-loop.mjs state` (no stage results, time, session or who acts in it);
+the study's board A extras (the five counts, the machine on every card, an Open link to a session, the
+"who owes" foot line, the age of the work); the state of a change open on another machine; deleting the
+old files or `check_panel_parity` (`coordination-cleanup`); anything `helper-conductor` brings; the
+status line.
+
+## Acceptance criteria
+
+Copied from [requirements.md](requirements.md), with their ids.
+
+- AC-1 `roadmap-panel-from-the-mock`: in a session whose worktree branch is no change, the pane shows the roadmap coordinator's panel with every element of `mock/Manager.dc.html`: the title bar with Refresh, the header (roadmap name, "N of M changes archived. K left.", the run's places), the "Now" box with who acts, the groups In progress, Ready to start, Waiting for another change (each naming the change it waits for) and Stuck (with the reason, or the empty line), the folded Archived with its count, "› How to use" and the footer.
+- AC-2 `train-strip-and-dots`: the roadmap panel draws, above the groups, one wagon per round of the roadmap with its delivered count out of its total, and each line under In progress carries a row of stage dots, one per stage of the change's `stages`, with the stages before the current one marked done and the current one marked now.
+- AC-3 `one-board-per-roadmap`: with `openspec/roadmap.md` and `openspec/roadmaps/alpha.md`, the roadmap panel draws two boards, `default` first, each with its own name, counts, strip and groups; the board of a roadmap with no run file reads "no run under way"; with only the default roadmap one board is drawn.
+- AC-4 `board-json`: `roadmap-loop.mjs` prints the board as JSON, per roadmap: name, archived and total counts, the run's places or none, the rounds with their counts, and the five groups with, for a waiting change, the id it waits for and, for a stuck one, the reason; the text board and the JSON board put every change in the same group.
+- AC-5 `change-panel-from-the-mock`: in a session whose worktree branch is an unarchived change, the pane shows that change's panel with every element of `mock/Main.dc.html`: the header (id, the proposal's one-line summary, repository and branch, driver and ship mode), the "Now" box with who acts, the stages with ✓, ●, ○ or – and "N of M", the Subagents section, the Documents links, "› Roadmap" with its count, "› How to use" and the footer.
+- AC-6 `stage-detail-from-the-mock`: a press on the current stage opens the stage detail with the elements of `mock/Stage.dc.html`: the stage's place ("Stage 7 of 13"), its phases with tasks done out of total and the bar, who is in the stage, the gate command, the open tasks of the current phase and the stage's file link; Esc closes it.
+- AC-7 `help-from-the-mock`: "› How to use" opens the help panel with the elements of `mock/Help.dc.html`; its command list holds only the verbs that work today, and "This project" shows the values of this project's `openspec/config.yaml`.
+- AC-8 `band`: the band above the prompt box shows the mock's one line for the session's change or for the roadmap, and its button opens the pane and nothing else.
+- AC-9 `read-only`: no press on any panel submits a prompt, fills the prompt box, starts a session or writes a file; a refresh, a timer tick or a render opens nothing; the old pane's buttons are not drawn.
+- AC-10 `who-acts`: a change in state `waiting-for-owner` or `blocked` reads "you act" and the "Now" box of the roadmap panel counts it; a change in any other state reads "Claude acts".
+- AC-11 `no-invented-time`: no panel shows a time of day or a duration other than the footer's "updated ... ago, next in ...".
+- AC-12 `sources`: the pane runs `change-loop.mjs state`, the JSON board of `roadmap-loop.mjs` and, for the one change of the change panel, `flow-check.mjs <id> --json`, each with `--lang` set to the pack's `language` option; it runs neither `conduct-check` nor `deliver-check`.
+- AC-13 `refresh-rule`: the pane reads on open, on Refresh, at a turn's end and every 5 minutes while open, never two reads at once and never while closed; after a `gh` rate-limit line it pauses 15 minutes and says so.
+- AC-14 `switch-inside-the-pane`: a press on a change's line of the roadmap panel shows that change's panel in the pane, and "› Roadmap" shows the roadmap panel again; neither opens a session.
+- AC-15 `edges`: outside a devkit project the pane shows one line and runs no command; with no roadmap file the roadmap panel reads "This project has no roadmap"; a change open only on another machine reads "open on <machine>" with no dots; "› Archived N" unfolds into at most 20 ids and "… and N more".
+- AC-16 `both-languages`: every label of the five screens exists in `pt-BR` and `en`, and the pane draws the language of the pack's `language` option.
+- AC-17 `real-run`: the pane, run in the desktop app on this repository's real roadmap run, shows the roadmap panel, a change panel, the stage detail and the help panel, and the text and state of each screen are recorded in `evidence.md`.
+
+## Capabilities
+
+### New Capabilities
+
+- `devkit-panel`: the read-only panels of the devkit flow in the desktop app (the roadmap coordinator's
+  panel, the change coordinator's panel, the stage detail, the help panel and the band), what each
+  draws, which session sees which, what they read and when.
+
+### Modified Capabilities
+
+- `roadmap-coordination`: `/devkit status` gains a JSON form of every roadmap's board, placed alike with
+  the text board.
+- `change-coordination`: the requirement "The conduct command is no longer shipped" loses its two
+  panel scenarios (the panel's buttons, the panel finding the conducted change); OpenSpec cannot drop a
+  scenario under MODIFIED, so it is REMOVED and ADDED again as "The conduct command is not shipped".
+
+## Limits the mock stage found, and the behaviour chosen
+
+- A change whose worktree branch is not its id has no `stage` and no `stages` in the state (the state's
+  checkout rule, `change-state` spec, "The checkout a change is read in"): its roadmap line has no dots and
+  no stage count, and its change panel says its stages cannot be read instead of drawing stage rows.
+- The state's `stages` (15 for the devkit script here, the stages that apply) and `flow-check.mjs --json`
+  (17, every stage of the script) differ: both panels and the band draw the state's list and count
+  "N of M" from it by one helper; the change panel takes each listed stage's result from `flow-check`
+  by id and draws no row for a stage the state does not list.
+- `roadmap-loop.mjs status` prints `coordination-cleanup` as `ready: starts in a session of its own at
+  your next message` while `classifyLines` puts it in waiting: in a run with a session per change a
+  waiting line also opens at the next message (ADR 0021), and the text board files ready and waiting
+  lines in one block, "In the queue". The JSON board puts it under waiting with the id it waits for; the
+  one placing function and a test pin that both boards agree on the group. The text's words stay, as
+  the `roadmap-coordination` requirement "The board places each open change by its state" keeps them.
+- Three mock texts have no source the requirements name: `1 ADR proposta` (decisions row), `Última
+  execução: fase 5, verde.` (stage detail) and `Tarefas: sem Jira configurado` (help; the project keeps
+  no Jira setting, `docs/openspec-flow.md`, "A Jira task"). Design.md, "Texts with no source", says what
+  is drawn instead.
+
+## When `helper-conductor` merges
+
+This change does not depend on it. Its merge changes, for the panels: a change of a run no longer has
+a session of its own, so no element links to a session (none does here); `startedSessions` and
+`tickets` leave the run file, which the pane never reads (the JSON board and the state read it); a
+`waits-for-owner` line reaches the run file, and the pane shows it through `change-loop.mjs state`
+(`waiting-for-owner`, "you act") with no change of screen. Whichever merges second re-runs the board
+and parity tests of `plugins/openspec/hooks/roadmap-board.test.mjs` on the merged base.
+
+## Impact
+
+- `devkit-openspec` (`plugins/openspec/hooks/roadmap-loop.mjs`): a new `status --board` output and one
+  placing function under the text board; `scripts/test-map.json` names the new test.
+- `devkit-panel` (`plugins/panel/`): a new pane in new modules, `register.tsx` rewritten, the old files
+  undrawn; `panel.test.tsx` rewritten; new fixtures from real output; README, types and manifest
+  description.
+- Repository docs: `docs/openspec-flow.md` (the panel section and `status --board`), `README.md`,
+  `docs/conventions.md`, `docs/catalog.md` (generated), `openspec/config.yaml` (the ADR list) and
+  ADR 0017's header.
+- Dependencies: `roadmap-coordinator`, `change-state`, `roadmap-panel-study` (archived) and
+  `multi-roadmaps` (ADR 0039, archived on the base).
+
+**Exit criteria.** Every phase gate of [tasks.md](tasks.md) exits 0; the last product phase runs
+`node scripts/test-suite.mjs --own-files`; `python3 scripts/check.py`, `python3 scripts/gen-catalog.py --check`,
+`claude plugin validate .` and `openspec validate coordination-panels --type change --strict` pass;
+the desktop app's `plugin test plugins/panel` passes; the real run of AC-17 is in `evidence.md` before the
+first review round.
+
+**Decisions cited.** ADR [coordination-panels] (amends ADR 0017 decision 1); ADR 0010 decisions 3 and
+7; ADR 0017 decision 1; ADR 0020; ADR 0021; ADR 0034 decision 3 (the release note); ADR 0037 decision 5
+(the direct tier); ADR 0039 decision 1; D-6, D-9 and D-11 of `docs/coordination-design.md`.
+**Open decisions inherited.** None: the open points of `docs/coordination-design.md` do not touch the
+panels. One reading of the record is provisional (design.md, "Sources"): the change panel also reads
+the shown change's `proposal.md` summary line and the project's `openspec/config.yaml`, which
+ADR [coordination-panels] decision 3 does not list.

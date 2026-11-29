@@ -1,0 +1,25 @@
+# Release note
+
+packs:
+- devkit-openspec: minor
+- devkit-panel: minor
+
+## the side pane shows every roadmap run and each change, read-only
+
+- **devkit-panel**: the pane draws the five screens the owner approved: the roadmap coordinator's panel
+  (one board per roadmap, `default` first, with its archived count, the run's places, a strip of rounds,
+  the stage dots of each change in progress and the groups In progress, Ready to start, Waiting for
+  another change, Stuck and Archived), the change coordinator's panel (the change, who acts, its stages,
+  the agents of the flow, its documents), the stage detail (phases, gate, open tasks), the help panel
+  (the commands that work today and this project's settings) and the band above the prompt box. A
+  session on a change's branch opens on that change; any other on the roadmap. It reads
+  `change-loop.mjs state`, `roadmap-loop.mjs status --board` and, for the change shown, `flow-check.mjs
+  --json`, its `tasks.md` and its proposal's summary, on open, on Refresh, at a turn's end and every 5
+  minutes while open, pausing 15 minutes on a GitHub rate limit. It is read-only: no button fills or
+  sends a prompt, and no session is listed or opened. The old pane's buttons, its conducted-change
+  search and its child-session rows are gone. Record: `ADR [coordination-panels]`.
+- **devkit-openspec**: `roadmap-loop.mjs status --board` prints every roadmap's board as JSON
+  (`version` 1: counts, places, rounds and groups), placed by the same function as the text board of
+  `/devkit status`, whose output does not change.
+- Repository: `docs/openspec-flow.md`, `README.md` and `docs/conventions.md` describe the new pane;
+  `openspec/config.yaml` lists the new record; ADR 0017 names it as amending.
