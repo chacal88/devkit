@@ -1,13 +1,16 @@
-<!-- devkit-stage design result=passed attempt=1 commit=100d2730c1ce7818d22392f84e3829ca2084f378 -->
+<!-- devkit-stage design result=passed attempt=2 commit=e8caf4fadeb43f6d42b0bcb914bd96aa00307da9 -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
 Motivation: [proposal.md](proposal.md), "Why". Behaviour: the three deltas under [specs/](specs/). Record:
 `ADR [coordination-panels]` ([docs/adr/coordination-panels.md](../../../docs/adr/coordination-panels.md)).
 Screens: [mockup.md](mockup.md) and [mock/](mock/). Plan base `100d2730`; every line number below was
-read there. `origin/main` is at `1ec70d1e` (split-roadmaps archived): it changes only roadmap files
-(`openspec/roadmap.md` and five new `openspec/roadmaps/*.md`, this change's line now in
-`openspec/roadmaps/panels.md`), no file this design names; task 1.1 merges it.
+read there and holds at `e8caf4fa`, the branch with `origin/main` `1ec70d1e` (split-roadmaps) merged in
+`84451766`. That merge touched no code, but it moved the work: `openspec/roadmap.md` now holds 1 open
+line of 74 (`jira-entry-live`), and the other 12 open lines are in five named roadmaps
+(`openspec/roadmaps/compozy.md` 1, `coordinator.md` 3, `panels.md` 2, this change's line among them,
+`suite.md` 4, `train.md` 2). So no total of the pane may read the default board alone: D-13's
+several-boards rule decides every count that spans roadmaps. Task 1.1 keeps its ancestor check.
 
 ## Context
 
@@ -65,7 +68,10 @@ a session or write; tests for every guard; a real run on this repository's roadm
 
 **Non-Goals (design level):** no new field in `change-loop.mjs state`; no cache of reads between
 sessions (`$.state` only); no rewording of the text board; no removal of old files, of
-`check_panel_parity` or of `report.test.tsx`; no change to the status line.
+`check_panel_parity` or of `report.test.tsx`; no change to the status line. An unfinished change on no
+roadmap (`git-seam-tests`, `release-merge-live-check`, `roadmap-live-checks` on the merged tree) is on no
+board: D-2 gives it no group, the text board keeps listing it under "Outside the roadmap", and its own
+session still sees its change panel (D-6).
 
 ## Decisions
 
@@ -149,8 +155,8 @@ where a helper moves (one helper per mechanism):
 |---|---|
 | `register.tsx` | rewritten: registration, atoms, reads, refresh rule, the two panes, the band, command and tool |
 | `reads.ts` (new) | runs the commands (D-4) and returns their parsed answers or one error line each |
-| `model.ts` (new) | parsers of the state, board and flow-check JSON (version 1), `stageCount`, `stageMarks`, `whoActs`, `actingCount`, `archivedCut`, `inlineTitle` |
-| `phases.ts` (new) | `readPhases(tasksText)`: phases, tasks done and total, open tasks, each phase's gate command; uses `SECTION_RE` and `TASK_RE` of `grammar.ts` |
+| `model.ts` (new) | parsers of the state, board and flow-check JSON (version 1), `stageCount`, `stageMarks`, `whoActs`, `actingCount`, `inProgressSum`, `archivedSum`, `totalSum`, `archivedCut`, `inlineTitle` |
+| `phases.ts` (new) | `readPhases(tasksText)`: phases, tasks done and total, open tasks, each phase's gate command; uses `SECTION_RE` and `TASK_RE` of `grammar.ts` and the fence rule below |
 | `text.ts` (new) | `panelText(lang)`: every label of the five screens in pt-BR and en (D-13) |
 | `rows.tsx` (new) | the row model, `renderRows` (elements) and `rowsText` (plain lines), one view model per screen |
 | `roadmap-panel.ts`, `change-panel.ts`, `stage-detail.ts`, `help-panel.ts`, `band.tsx` (new) | the five screens' builders (D-7 to D-11) |
@@ -165,6 +171,15 @@ where a helper moves (one helper per mechanism):
 | `report.test.tsx` | unchanged (D-15) |
 | `model.test.tsx`, `screens.test.tsx` (new) | the model's and the screens' tests (D-15) |
 | `types/index.d.ts` | the new view's types added; the old ones kept, marked as the old pane's |
+
+`readPhases` reads as `deliver-check.mjs` does (`parseTasks` and `fencedLines`, `:595-642`), so the stage
+detail's counts equal the delivery checker's: a line opening with three or more backticks or tildes
+opens a fence that the next line of at least as many of the same character closes, and every line inside
+a fence (the fence lines too) is skipped, so a checkbox or a `## N.` line in a fenced block is no task and
+no phase; a fence with no closing line opens no fence, and the lines after it are read; an empty or
+whitespace-only text gives no phases (the stage detail then draws its place, title, who and file, and
+no phase, gate or open-task section). `check_panel_parity` compares `SECTION_RE` and `TASK_RE`, not the
+fence rule; the model tests pin the three fence cases with the inputs of `deliver-check`'s own rule.
 
 `phases.ts` is a second reader of `tasks.md` in the pack while `steps.ts#readTasks` exists: `readTasks`
 is entangled with the old pane's task phrasing (`buildTask`, owner-run tags, `detail.ts`), the new pane
@@ -194,7 +209,12 @@ board's own reads; the shown change's online state replaces its listing entry, s
 roadmap line and the band agree. The files read: `<root of id>/openspec/changes/<id>/tasks.md` and
 `proposal.md` (the change shown only) and `<session root>/openspec/config.yaml`.
 
-A run that fails (timeout, exit not 0, unparsable JSON) is one error line, `checkerError`'s; a JSON
+A run that fails (exit not 0, unparsable JSON) is one error line, `checkerError`'s. A run past its time
+limit is the line "the read of <the roadmap / the states / the change> passed its <n> s limit"; in both
+cases the view keeps the last good answer of that read (its boards, its states or its change, with the
+time it was read) and draws it under the error line, so a slow or failed read never blanks a panel that
+had data; with no earlier answer only the line is drawn. Each read keeps its own last good answer: a
+timed-out board leaves the states of the same read drawn, and the reverse. A JSON
 `version` above 1 is the line "devkit-openspec is newer than this panel"; the board's exit 3 with a
 `usage:` text is the line "this devkit-openspec has no board: update it". A rate-limit line
 (`isRateLimited`) in any run's stdout, stderr or error starts the 15-minute pause (D-12). Nothing runs
@@ -233,8 +253,8 @@ opened only on a press with `focus` and `closeOnEscape`; its `ui.close` clears `
 | 3 | Board title | `roadmaps[i].name` (board) | the name | the name |
 | 4 | Count line | `archived`, `total` (board) | `<a> de <t> changes arquivadas. Faltam <t-a>.` | `<a> of <t> changes archived. <t-a> left.` |
 | 5 | Places line | `places` (board), `null` when no run file | `até <p> changes ao mesmo tempo, nesta execução` / `sem execução em andamento` | `up to <p> changes at a time, in this run` / `no run under way` |
-| 6 | Now box: caption, pill, headline | `actingCount` over every board's in-progress and stuck ids, `whoActs(state)` (state) | `Agora`; `Claude age` / `você age`; `Nada espera a sua aprovação` / `<id> espera você` / `<n> changes esperam você` | `Now`; `Claude acts` / `you act`; `Nothing waits for your approval` / `<id> waits for you` / `<n> changes wait for you` |
-| 7 | Now box text | in-progress count (board); the first acting change's `reason.text` (state) | `As <k> changes em andamento seguem sozinhas. Quando uma precisar de você, ela aparece aqui.` / the reason | `The <k> changes in progress go on by themselves. When one needs you, it shows here.` / the reason |
+| 6 | Now box: caption, pill, headline (drawn once, above the first board) | `actingCount` over every board (D-13), `whoActs(state)` (state) | `Agora`; `Claude age` / `você age`; `Nada espera a sua aprovação` / `<id> espera você` / `<n> changes esperam você` | `Now`; `Claude acts` / `you act`; `Nothing waits for your approval` / `<id> waits for you` / `<n> changes wait for you` |
+| 7 | Now box text | `inProgressSum` over every board (D-13); the first acting change's `reason.text` (state) | `As <k> changes em andamento seguem sozinhas. Quando uma precisar de você, ela aparece aqui.` / the reason | `The <k> changes in progress go on by themselves. When one needs you, it shows here.` / the reason |
 | 8 | Now box foot | none | `Responda na conversa. O painel só mostra.` | `Answer in the conversation. The panel only shows.` |
 | 9 | Train strip | `rounds` (board); glyph ✓ all delivered, ◐ some, ○ none, – no line | `Rodadas`, `<c> de <r> completas`; wagon `<glyph> <label> <d>/<t>` | `Rounds`, `<c> of <r> complete`; the same wagon |
 | 10 | In progress heading | `inProgress.length`, `places` | `Em andamento`, `<n> de <p>` or `<n>` | `In progress`, `<n> of <p>` or `<n>` |
@@ -245,7 +265,7 @@ opened only on a press with `focus` and `closeOnEscape`; its `ui.close` clears `
 | 15 | Waiting group | `waiting[j].waitsFor` (board) | `Esperando outra change`, `<n>`; `depois de <id>` | `Waiting for another change`, `<n>`; `after <id>` |
 | 16 | Stuck group | `stuck[j].reason` (board) | `Travadas`, `<n>`; empty: `Nenhuma. Uma change travada aparece aqui com o motivo.` | `Stuck`, `<n>`; `None. A stuck change shows here with its reason.` |
 | 17 | Archived fold | `archived` ids (board), `archivedCut(ids, 20)` | `› Arquivadas`, `<n>`; unfolded `… e <n> mais` | `› Archived`, `<n>`; `… and <n> more` |
-| 18 | Next boards | the other `roadmaps[i]`; no Now box; a two-row space before each | caption `Roadmap` | caption `Roadmap` |
+| 18 | Next boards | the other `roadmaps[i]`, each with its own header count, places line, strip and groups; no second Now box; a two-row space before each | caption `Roadmap` | caption `Roadmap` |
 | 19 | Help link | none; press: the help panel | `› Como usar`, `comandos` | `› How to use`, `commands` |
 | 20 | Footer | `refreshedAt`, `nextAt`, `pausedUntil` (the pane's clock) | `Atualizado há <a> · próxima em <b>`; `Atualizando…`; `Leituras pausadas: o GitHub limitou as chamadas. Voltam em <m> min.` | `Updated <a> ago · next in <b>`; `Updating…`; `Reads paused: GitHub limited the calls. Back in <m> min.` |
 | n/a | No roadmap | `roadmaps` empty | `Este projeto não tem roadmap` | `This project has no roadmap` |
@@ -276,7 +296,7 @@ language; the dots are one Text per run of equal marks, coloured as the mock (`M
 | 12 | Subagents heading | 1 when the current stage's role is not `owner` and the state is `running` | `Subagentes`, `<n> rodando` | `Subagents`, `<n> running` |
 | 13 | Agent entries | one per role (flow-check `role`, `owner` left out), newest stage first, labelled by its newest stage's inline title: current `rodando ›` (press: stage detail), passed `entregou` (`aprovou na <n>ª` when `attempt` > 1), all `not-applicable` `não se aplica`; beyond the three newest: `› <n> que já entregou` (press unfolds) | as said | `running ›`, `delivered`, `approved on attempt <n>`, `does not apply`, `› <n> that already delivered` |
 | 14 | Documents | flow-check stages `requirements`, `decisions`, `proposal`, `design`, `tasks` whose `result` is not null; `<Link href="file://<root>/openspec/changes/<id>/<file>">` | `Documentos`: `Requisitos`, `Decisões`, `Proposta`, `Design`, `Tarefas` | `Documents`: `Requirements`, `Decisions`, `Proposal`, `Design`, `Tasks` |
-| 15 | Roadmap link | the first board's `archived`, `total`; press: roadmap panel | `› Roadmap`, `<a> de <t> arquivadas` / `sem roadmap` | `› Roadmap`, `<a> of <t> archived` / `no roadmap` |
+| 15 | Roadmap link | `archivedSum` of `totalSum` over every board (D-13); press: roadmap panel | `› Roadmap`, `<a> de <t> arquivadas` / `sem roadmap` | `› Roadmap`, `<a> of <t> archived` / `no roadmap` |
 | 16 | Help link | as D-7 #19 | | |
 | 17 | Footer | as D-7 #20 | | |
 
@@ -286,7 +306,7 @@ The current stage row is tinted (`MOCK.stepBg`). The Now box is a Box with `back
 
 Drawn in `devkit-panel-detail` from the same read; the phases, gate and open tasks only when the current
 stage is `implementation`; any other stage shows its place, title, who is in it, flow-check's
-`next.reason` and its file.
+`next.reason` and its file, or no file line when the stage has none (`open`, `delivery`).
 
 | # | Element | Model field and source | pt-BR | en |
 |---|---|---|---|---|
@@ -303,7 +323,7 @@ stage is `implementation`; any other stage shows its place, title, who is in it,
 | 11 | Gate command | the current phase's first backticked text after `Gate:` (`readPhases`), a Code element | the command | the command |
 | 12 | Last green gate | the newest phase whose `Gate:` task is ticked; none: no line | `Último portão verde: fase <n>.` | `Last green gate: phase <n>.` |
 | 13 | Open tasks | the current phase's unticked tasks, `<id> <text>` clipped to one line | `Tarefas abertas da fase <p>` | `Open tasks of phase <p>` |
-| 14 | Stage file | flow-check `file` (`tasks.md` for `implementation`, whose `file` is null; the folder for `specs/**/*.md`), a Link | `Arquivo desta etapa`, the document's label | `This stage's file`, the label |
+| 14 | Stage file | flow-check `file` (`tasks.md` for `implementation`, whose `file` is null; the folder for `specs/**/*.md`), a Link; no section for another stage whose `file` is null (`open`, `delivery`) | `Arquivo desta etapa`, the document's label | `This stage's file`, the label |
 | 15 | Footer | as D-7 #20 | | |
 
 ### D-10 The help panel (`mock/Help.dc.html`, task 4.2)
@@ -325,14 +345,22 @@ words: `trunk-auto` `trunk com merge automático` / `trunk with automatic merge`
 `trunk` `trunk, você faz o merge` / `trunk, you merge`; `two-prs` `dois pull requests` / `two pull requests`; no model: by
 `ship.<schema>`: `merge` `com merge automático` / `with automatic merge`, `pr` `até o pull request` / `up
 to the pull request`, `plan` `até o plano` / `up to the plan`. The languages: `en` `inglês` / `English`,
-`pt-BR` `português` / `Portuguese`, any other tag as written.
+`pt-BR` `português` / `Portuguese`, any other tag as written. With no model and no `ship:` entry for the
+schema: `não definida` / `not set`.
+
+`readProject` reads line by line, by indentation, like the opt-in's `SCHEMA_RE` (`project.ts:22`), and
+never throws: an empty or unreadable file, or one that is not YAML, gives every default (no schema, so
+the pane draws its one line and runs nothing, as the spec's "The pane draws only in a devkit project" says); a key whose value it cannot read (a
+quote that never closes, a mapping where a word is expected, a tab-indented block) is that key's
+default, and the other keys are read; lines inside a `|` or `>` block scalar are no keys; a `#` after a
+space ends the value.
 
 ### D-11 The band (`mock/Band.dc.html`, task 3.2)
 
 | # | Element | Source | pt-BR | en |
 |---|---|---|---|---|
 | 1 | Change line (session on a change's branch) | `sessionChange`; its state, `readPhases` | `◐ <id> · <stage>[, fase <p> de <P> · <d> de <t> tarefas] · <who>` | `◐ <id> · <stage>[, phase <p> of <P> · <d> of <t> tasks] · <who>` |
-| 2 | Roadmap line | the first board's in-progress count and `archived`/`total`; `actingCount` | `◐ roadmap · <k> em andamento · nada espera você` / `<n> esperam você` `· <a> de <t> arquivadas` | `◐ roadmap · <k> in progress · nothing waits for you` / `<n> wait for you` `· <a> of <t> archived` |
+| 2 | Roadmap line | `inProgressSum`, `actingCount`, `archivedSum` of `totalSum` over every board (D-13) | `◐ roadmap · <k> em andamento · nada espera você` / `<n> esperam você` `· <a> de <t> arquivadas` | `◐ roadmap · <k> in progress · nothing waits for you` / `<n> wait for you` `· <a> of <t> archived` |
 | 3 | Button | press: `$.ui.open({ id: 'devkit-panel' })` and a read when it was closed | `Abrir painel` | `Open panel` |
 | n/a | Before any read | none | `◐ devkit` with the button | the same |
 
@@ -362,6 +390,17 @@ counts unique ids of every board's in-progress and stuck groups whose state is t
 `archivedCut(ids, 20)` gives the first 20 and the rest's count. `text.ts` holds `PT_BR` and `EN` of one
 type `PanelText`; `panelText(langOf(options))`.
 
+**Several boards: one rule.** Each board keeps its own header count, places line, strip and groups. Every
+figure that speaks for the whole project sums every board of the read, the named ones included:
+`inProgressSum` (unique ids of every board's in-progress group), `actingCount` (above), `archivedSum` and
+`totalSum` (the sums of each board's `archived` and `total`). They feed the Now box, drawn once above the
+first board (D-7 #6, #7), the change panel's "› Roadmap" (D-8 #15) and the band's roadmap line (D-11 #2);
+nothing reads the first or the default board alone. With one roadmap the sums are that board's own
+figures and the screen is the mock's. On the merged tree the default board has nothing in progress and
+73 of its 74 lines archived, while `panels`, `coordinator` and the others hold the open lines: the band
+reads the in-progress lines of every board and `73 de 86 arquivadas` (74 + 1 + 3 + 2 + 4 + 2 lines), not
+`0 em andamento`.
+
 ### D-14 Texts with no source
 
 | Mock text | Why no source | Drawn instead |
@@ -390,35 +429,56 @@ the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--boar
   base); T-10 `places` from a run file and `null` without one (two roadmaps, `default` first); T-11 a
   round with no line, its `total` 0, and `label`; T-12 a remote line's `machine`; T-13 `phases`; T-14
   `invalid` files; T-15 no roadmap file: `roadmaps` empty, exit 0; T-16 `--board --json` exit 3;
-  T-17 nothing written (`git status`, run files, worktrees); T-18 `version` 1; T-19 `withDates` false
+  T-17 nothing written (`git status`, run files, worktrees); T-18 `version` 1 (and T-10 to T-14 run
+also on a world shaped as the merged tree: a default roadmap with every line archived but one and named
+roadmaps holding the open lines); T-19 `withDates` false
   leaves the facts as before, true adds `archivedOn`; T-20 the fixture contract (D-1); T-21 the docs
   follow (the config's ADR entry, ADR 0017's `Amended by` line, the guide's `status --board` sentence).
 - Panel tests, under `plugin test plugins/panel`: `model.test.tsx` (pure: each parser with version 1, a
   version 2, broken JSON; `whoActs` for each of the five states and a missing entry; `stageCount` and
   `stageMarks` at the first, a middle and the last stage and with no `stages`; `actingCount` with an id
-  on two boards; `archivedCut` at 0, 20 and 21; `readPhases` on the real fixture, a file with no `Gate:`,
-  a task before any heading; `readProject` per key present and absent; `changeOfBranch` for a change
+  on two boards; `inProgressSum`, `archivedSum` and `totalSum` each on one board, on the merged tree's
+  six boards (the default with nothing in progress: the sums are not `0`) and with an id in two boards'
+  in-progress groups (counted once); `archivedCut` at 0, 20 and 21; `readPhases` on the real fixture, a
+  file with no `Gate:`, a task before any heading, an empty text, a whitespace-only text, checkbox and
+  `## N.` lines inside a fenced block (skipped), a tilde fence, an unclosed fence (the lines after it
+  read), a fence closed by a longer run; `readProject` per key present and absent, an empty text, a
+  non-YAML text, a quote that never closes, a mapping where a word is expected, a block scalar holding
+  `driver: compozy`, a `#` comment after a value; `changeOfBranch` for a change
   folder, `main`, `HEAD`, a branch with no folder, `archive`; `inlineTitle`; the two label tables' keys
   equal and no value empty), `screens.test.tsx` (each screen's rows and text from the fixtures: every
   element of D-7 to D-11 and each conditional branch: a run file or none, an empty and a non-empty Stuck,
   an acting and a non-acting Now box, a line on another machine, a line with no `stages`, the first ready
-  line, 20/21 archived, a change with no stage list, a not-applicable and a failed stage, the fold of the
+  line, 20/21 archived, the Now box drawn once above the first board with every board's counts, the
+  change panel's "› Roadmap" and the band's roadmap line with the sums on the merged tree's board fixture
+  (each sum its own case), a change with no stage list, a not-applicable and a failed stage, the fold of the
   agents at three, a non-implementation current stage, a missing gate, both languages) and
   `panel.test.tsx` (through `register.tsx`: the pane, the band, the command, the tool, the refresh rule,
-  the switches, read-only, the processes run and their argv).
+  the switches, read-only, the processes run and their argv, and a board read past its time limit and a
+  failed states read: each keeps its last good answer drawn under its error line, the other read's answer
+  stays, and with no earlier answer only the line is drawn).
 
 **Tests that pin the rules this change touches, and what happens to each:**
 
 | Test | Pins | Fate |
 |---|---|---|
-| `plugins/panel/hooks/panel.test.tsx`, AC-1 `conducted-change-on-top` (the transcript forms, children), AC-6, AC-7 `no-conducted-change`, AC-17 `sections-say-what-they-are` | the conducted-change search of `conducted.ts` | retired with the screen (task 1.5); the spec scenario "The panel finds the change of a run" is removed |
-| same file, AC-2, AC-3, AC-4, AC-7 `panel-order`, AC-14, AC-19, AC-20, AC-21 (the ten steps, phases, PR and checks, delivery items, pending list) | `steps.ts`, `report.ts` drawn | retired (task 1.5); the new stage rows and detail are tested in `screens.test.tsx` |
-| same file, AC-5, AC-9 `child-sessions`, D9, `open_session_in` cases | the session list and the open call | retired (task 1.5); `panel.test.tsx` asserts no tool call at all (task 5.1) |
-| same file, AC-10 buttons, AC-18 `owner-run-actor`, the fill cases | `commands.ts`, `prompt.fill` | retired (task 1.5); the spec scenario "The panel's buttons" is removed; task 5.1 asserts no fill |
-| same file, AC-15, AC-16 detail pane (documents, copy, scroll) | `detail.ts`, the document pane | retired (task 1.5); kept invariant: the second pane opens only on a press with focus and Esc, and its close clears the subject (task 4.1) |
-| same file, D4 and D5 (devkit opt-in, no checker, checker version, refresh timings 60 s, light/full triggers, three at once, back-off) | the old refresh rule | changed (tasks 1.5, 5.1): one-line outside a devkit project, no scripts found, the new rule of D-12; the 15-minute pause kept; the 60 s tick and light/full kinds go |
-| same file, AC-11 `read-only-kept`, AC-12 `looks-like-app-panel`, the band passes to the engine, `/devkit-panel` and the tool | read-only, layout, command | changed (tasks 1.5, 5.1): stricter read-only (no `tool.call`, no `prompt.*`); bars as percentage Boxes, spacing dividers, rows within the pane's width; the tool prints the last read and runs nothing |
-| `plugins/panel/hooks/report.test.tsx` (69 tests) | pure functions of the old modules | unchanged: it never goes through `register.tsx`, the modules stay on disk, and the moved helpers are re-exported (same functions); it is deleted with them by `coordination-cleanup` |
+| `plugins/panel/hooks/panel.test.tsx` (101 tests; line numbers at `e8caf4fa`), `AC-1 conducted-change-on-top` (`:517-522`, `:524`, `:567`, `:588`), `AC-7 no-conducted-change` with `AC-6 other-changes-collapsed` (`:540`), `AC-6 other-changes-collapsed` (`:1102`, `:1155`, `:1156`), `AC-17 sections-say-what-they-are` (`:1846`, `:1858`, `:1867`) | the conducted change found from the transcript and the children, the other changes folded under it | retired (task 1.5): no conducted change exists in the new pane; the spec scenario "The panel finds the change of a run" is removed; the new first-panel rule is D-6's, tested in 5.1 |
+| same file, `AC-2 phase-progress`, `AC-14 flow-steps-you-are-here` (`:379`, `:438`, `:452`, `:1587`), `AC-7 panel-order` (`:466`), `AC-3 pr-and-checks` (`:499-502`, `:1554`, `:1572`), `AC-4 delivery-items` (`:1509`, `:1537`, `:2080`), `AC-19 now-box` (`:2009`), `AC-20 pending-list` (`:2036`, `:2056`), `AC-21 step-detail` (`:1485`) | the ten steps of `steps.ts`, `deliver-check`'s items, PR and checks, the pending list | retired (task 1.5); the new stage rows, Now box and stage detail are tested in `screens.test.tsx` (tasks 3.1, 4.1) |
+| same file, `AC-12 looks-like-app-panel` with `AC-21 step-detail` (`:2093`) | the bar is one row of two Boxes at 24, 38, 80 and 140 columns, no glyph | changed (task 4.1): the same invariant on the stage detail's bar |
+| same file, `AC-5 child-sessions-with-icons` (`:618`, `:1029`, `:1030`, `:1052`, `:1053`, `:1070`, `:1071`, `:1073`, `:1158`, `:1194`, `:1207`, `:1217`, `:1238`, `:1260`, `:1272`), `D9` (`:1082`) | `list_sessions` and `open_session_in` | retired (task 1.5); task 5.1 asserts no tool call at all |
+| same file, `AC-8 buttons-visibly-fill` (`:1323`, `:1324`, `:1325`, `:1327`, `:1344`, `:1360`, `:1376`, `:1409`), `AC-18 owner-run-actor` (`:1787`, `:2120`, `:2134`) | the owner buttons filling the prompt (`commands.ts`), `owner-run` reading as the owner acting | retired (task 1.5); the spec scenario "The panel's buttons" is removed; task 5.1 asserts no fill and no old button label; who acts comes from the state (`whoActs`, task 2.2) |
+| same file, `AC-15 summary-and-documents` (`:1603`, `:1744`, `:1761`, `:2144`) | the summary, the document pane with tabs, sections and chips | retired (task 1.5); kept invariants re-tested in 4.1: the summary from the proposal, documents as `file://` Links |
+| same file, `AC-16 detail-pane` (`:1438`, `:1463`, `:1641`, `:1667`, `:1693`, `:1712`, `:2171`) | the second pane's subjects, copy, scroll, the amber callout | changed (tasks 4.1, 5.1): kept, the second pane opens only on a press with `focus` and `closeOnEscape`, no refresh, tick or render opens it, its close clears the subject; copy, scroll and the callout go |
+| same file, `AC-9 band-shows-conducted-change` `:1805` | the band reads the conducted change's glyph, id, step, what is left and who acts, with `Abrir painel`, then `Fechar painel` | changed (tasks 3.1, 5.1): the band's change line is the session branch's change (D-11 #1), and its button only opens (`Abrir painel` after each press, the spec's "The button") |
+| same file, `AC-9 band-shows-conducted-change` `:1830` | with no conducted change the band is the count of open changes, then none; English too | changed (task 3.1): the roadmap line with the sums of D-13, and the before-any-read line, in both languages |
+| same file, `AC-9 band-shows-conducted-change` `:1881` | the band and the pill in English | changed (task 3.1): the new band line in English |
+| same file, `D4` (`:841`, `:963`, `:981`, `:995`), `D4, D6` (`:823`) | the opt-in, a failed worktree list, no checker installed, a checker below 0.10.0 | changed (task 1.5): outside a devkit project and another schema, one line and no process (kept); no scripts folder, one line; the worktree list and the version floor go (the pane lists no worktree; an old devkit-openspec is the board's usage-error line) |
+| same file, `D5` (`:649`, `:679`, `:717`, `:743`, `:769`, `:812`, `:856`, `:879`, `:905`, `:933`) | the old refresh: light and full triggers, 60 s tick, session-start read, three runs at once, the pause, the in-flight header, a failed run keeping its last good row | changed (task 1.5): the rule of D-12 (open, Refresh, turn end and 5-minute tick while open, no session-start read, one read at a time); kept, the 15-minute pause after a rate-limit line, `Atualizando…` with the last read drawn, and a failed or timed-out read keeping its last good answer (D-4) |
+| same file, `AC-11 read-only-kept` (`:2187`), `AC-12 looks-like-app-panel` (`:1899`, `:1946`, `:1970`, `:1983`) | only two app tools called, nothing submitted; rows within the pane's width, no rule element, spacing dividers | changed (tasks 1.5, 5.1, 3.1): stricter, no tool call at all and no `prompt.*`; the layout invariants re-targeted on the new rows |
+| same file, the band passes to the engine outside a devkit project (`:2220`) | the engine's band | kept (task 1.5) |
+| same file, the band passes to the engine under a survey and before any refresh (`:2232`) | the engine's band before a read | changed (task 1.5): under a survey it still passes; before any read the band draws the `◐ devkit` line with its button (D-11) |
+| same file, `/devkit-panel` toggles and `status` prints with `via` (`:2256`), `status` outside a devkit project (`:2280`), the status tool after a refresh (`:2288`) | the command and the tool | changed (task 5.1): the toggle and the one line kept; `status` and the tool print the last read with no `via` and run nothing |
+| `plugins/panel/hooks/report.test.tsx` (69 tests: `AC-1` to `AC-8`, `AC-14`, `AC-15`, `AC-17` to `AC-20`, `D5`, `D7 view-4`, `D9`, `D13`, `2.1`, `uiText` and four unnamed cases, all on pure functions) | pure functions of the old modules | unchanged: it never goes through `register.tsx`, the modules stay on disk, and the moved helpers are re-exported (same functions); it is deleted with them by `coordination-cleanup` |
 | `scripts/check.py` `check_panel_parity` | `grammar.ts`'s copies | unchanged and passing: `grammar.ts` is not edited, and `phases.ts` imports its expressions |
 | `plugins/openspec/hooks/change-loop-compozy.test.mjs` (`userConfig.language` equality; the `/conduct` scan) | the manifest's `language` option; no line names `/conduct` alone | passing: `userConfig` is not edited; no new file names `/conduct` |
 | `deliver-check-archive-summary.test.mjs:954`, `deliver-check-cli.test.mjs:635`, `test-suite.test.mjs:190` and `:863` | fixture paths, the old order phrases, panel files outside the suite | passing: no new `.test.mjs` under `plugins/panel/`, no old-order phrase in a new file |
@@ -451,8 +511,10 @@ into the session's dev-mods folder with hot reload, or `--plugin-dir plugins/pan
 live render of the skeleton reading the real commands; task 6.1, two sessions on this repository's
 roadmaps: one in this change's worktree (branch `coordination-panels`: the change panel, the stage
 detail of its current stage, the help panel, the band) and one in a checkout on a branch that is no
-change (the roadmap panel with every board, the archived fold, a press on a line and "› Roadmap", the
-band); task 6.2, one screen with `language: en` and the validator's calls line. Each screen's text (the
+change (the roadmap panel with its six boards of the merged tree, `default`, `compozy`, `coordinator`,
+`panels`, `suite` and `train`, the Now box above the first counting every board, the archived fold of
+`default`, a press on an in-progress line of a named board and "› Roadmap", the band's roadmap line with
+the sums of D-13); task 6.2, one screen with `language: en` and the validator's calls line. Each screen's text (the
 `/devkit-panel status` text and what the pane shows) and the state behind it (the board, state and
 flow-check output of that read) go to `proof/live-*.md`; the pr-verifier copies them into `evidence.md`
 before the first review round.
@@ -463,7 +525,9 @@ The change panel reads, for the one change shown, its `proposal.md` summary line
 and the pane reads the project's `openspec/config.yaml` (the opt-in, the help panel's "This project",
 AC-7, and the header's driver and ship mode). ADR [coordination-panels] decision 3 names both reads
 beside `flow-check`, `tasks.md` and the stage header; the stage attempt comes from `flow-check`'s
-`attempt` (which reads the stage header), so the pane parses no stage header itself.
+`attempt` (which reads the stage header), so the pane parses no stage header itself: the record's
+permission to read that header stays wider than this design uses, and no task reads it. The opt-in read
+of `openspec/config.yaml` is the one the old pane already made (`project.ts:22-29`).
 
 ## Alternatives considered
 
@@ -481,7 +545,7 @@ beside `flow-check`, `tasks.md` and the stage header; the stage attempt comes fr
 
 - [The refactor of `boardRows` changes a word] → T-9's golden text, plus the five board test files unchanged.
 - [A read takes 15-25 s, longer on a loaded machine] → `Atualizando…` keeps the last read drawn; limits 120 s; one read at a time.
-- [`collectRoadmap` runs once per roadmap: six on the merged base] → measured in task 1.4 and recorded; a follow-up when above the 120 s limit.
+- [`collectRoadmap` runs once per roadmap: six on the merged base] → measured in task 1.4; a `status --board` above 100 s there (the limit 120 s less a margin for a loaded machine) stops the phase for a plan revision, so AC-17 is never recorded on a timed-out read; a read that times out in use keeps its last good answer (D-4).
 - [The manifest description edit trips the delivery train's join] → the PR merges through GitHub when clean and green (Workflow follow-up).
 - [The host's mod API differs from the old pane's assumptions] → the live skeleton of task 1.7, before any screen is built.
 - [`plugin test` refuses by its rollout switch] → task 1.1 checks `plugin test --help`, and the `-p "ok"` refresh of `CONTRIBUTING.md`.
@@ -541,7 +605,7 @@ Optimistic 30 h · likely 42 h · pessimistic 60 h.
 | Risk | P | I | Mitigation |
 |---|---|---|---|
 | `boardRows` output drifts in the refactor | MEDIUM | HIGH | T-9 golden text; the existing board tests run at every gate |
-| A read past 120 s with six roadmaps | MEDIUM | MEDIUM | measured in 1.4; the error line keeps the last read; follow-up |
+| A read past 120 s with six roadmaps | MEDIUM | MEDIUM | measured in 1.4, above 100 s stops the phase for a plan revision; a timeout in use keeps the last good answer under its line (D-4) |
 | Host API differs from the plan (`ui.open` options, `Link` file URLs) | LOW | HIGH | live skeleton in phase 1, before the screens |
 | `plugin test` unavailable (rollout switch) | MEDIUM | MEDIUM | 1.1 checks it; the refresh run of `CONTRIBUTING.md` |
 | Manifest edit refused by the train | HIGH | LOW | merge through GitHub, Workflow follow-up |

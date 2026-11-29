@@ -1,11 +1,12 @@
-<!-- devkit-stage proposal result=passed attempt=1 commit=100d2730c1ce7818d22392f84e3829ca2084f378 -->
+<!-- devkit-stage proposal result=passed attempt=2 commit=e8caf4fadeb43f6d42b0bcb914bd96aa00307da9 -->
 # Proposal
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
 [requirements.md](requirements.md), [mockup.md](mockup.md) and [mock/](mock/),
 [decisions.md](decisions.md), `ADR [coordination-panels]` (`docs/adr/coordination-panels.md`), the study
 `openspec/changes/archive/2026-11-24-roadmap-panel-study/design.md`, D-6 and D-11 of
-`docs/coordination-design.md`. PRD: n/a. Plan base: `100d2730`.
+`docs/coordination-design.md`. PRD: n/a. Plan base: `100d2730`; revised at `e8caf4fa` (origin/main
+`1ec70d1e`, split-roadmaps, merged), after readiness attempt 1.
 
 ## Why
 
@@ -26,7 +27,12 @@ roadmap run, the named roadmaps of ADR 0039 and the change state of ADR 0017 are
   strip of rounds and the stage dots the coordinator's decision added), the change coordinator's panel,
   the stage detail, the help panel and the band above the prompt box, in pt-BR and en.
 - The pane reads `change-loop.mjs state`, the JSON board and, for the one change of the change panel,
-  `flow-check.mjs <id> --json` and that change's `tasks.md` (ADR [coordination-panels]). It runs neither
+  `flow-check.mjs <id> --json`, that change's `tasks.md` and its proposal's summary line, and the
+  project's `openspec/config.yaml` (ADR [coordination-panels], decision 3).
+- Several roadmaps: each board keeps its own counts, strip and groups; the Now box (drawn once, above
+  the first board), the change panel's "› Roadmap" and the band's roadmap line count every roadmap. On
+  this repository the default roadmap now holds 1 open line of 74 and the open work is in five named
+  roadmaps, so no figure for the whole project reads the default board alone. It runs neither
   `conduct-check` nor `deliver-check`, reads no transcript, lists no session and opens none.
 - **BREAKING** for the pane's users: the old pane's buttons (`Conduzir`, `Continuar aqui`, `Aprovar
   plano`, `Responder retro`), its detail pane of documents and delivery items, its child-session rows
@@ -120,7 +126,8 @@ and parity tests of `plugins/openspec/hooks/roadmap-board.test.mjs` on the merge
   `docs/conventions.md`, `docs/catalog.md` (generated), `openspec/config.yaml` (the ADR list) and
   ADR 0017's header.
 - Dependencies: `roadmap-coordinator`, `change-state`, `roadmap-panel-study` (archived) and
-  `multi-roadmaps` (ADR 0039, archived on the base).
+  `multi-roadmaps` (ADR 0039, archived on the base); `split-roadmaps` (archived on the base: this
+  repository's open lines now live in `openspec/roadmaps/*.md`).
 
 **Exit criteria.** Every phase gate of [tasks.md](tasks.md) exits 0; the last product phase runs
 `node scripts/test-suite.mjs --own-files`; `python3 scripts/check.py`, `python3 scripts/gen-catalog.py --check`,
@@ -132,6 +139,6 @@ first review round.
 7; ADR 0017 decision 1; ADR 0020; ADR 0021; ADR 0034 decision 3 (the release note); ADR 0037 decision 5
 (the direct tier); ADR 0039 decision 1; D-6, D-9 and D-11 of `docs/coordination-design.md`.
 **Open decisions inherited.** None: the open points of `docs/coordination-design.md` do not touch the
-panels. One reading of the record is provisional (design.md, "Sources"): the change panel also reads
-the shown change's `proposal.md` summary line and the project's `openspec/config.yaml`, which
-ADR [coordination-panels] decision 3 does not list.
+panels, and ADR [coordination-panels] decision 3 names every read beyond the state and the board (the
+shown change's `flow-check`, `tasks.md` and proposal summary line, and `openspec/config.yaml` for the
+help panel and the change panel's driver and ship mode).

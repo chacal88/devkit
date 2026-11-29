@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=1 commit=100d2730c1ce7818d22392f84e3829ca2084f378 -->
+<!-- devkit-stage specs result=passed attempt=2 commit=e8caf4fadeb43f6d42b0bcb914bd96aa00307da9 -->
 # Spec Delta
 
 ## Purpose
@@ -67,6 +67,24 @@ progress, Ready to start, Waiting for another change, Stuck and a folded Archive
 - **WHEN** a board has 68 archived changes and the person presses "› Archived 68"
 - **THEN** the 20 newest ids are listed, then one line "… and 48 more"; with 20 or fewer, every id and no such line
 
+### Requirement: The figures for the whole project count every roadmap
+Each board SHALL keep its own count line, places line, strip and groups. The Now box SHALL be drawn once,
+above the first board, and count the changes of every roadmap; the change panel's "› Roadmap" and the
+band's roadmap line SHALL sum every roadmap's changes in progress, changes waiting for the owner, and
+archived and total lines. With one roadmap these are that board's own figures.
+
+#### Scenario: The work is on the named roadmaps
+- **WHEN** the default roadmap has 73 of 74 lines archived and nothing in progress, and named roadmaps holding 12 more lines have 3 changes in progress, one of them `waiting-for-owner`
+- **THEN** the Now box, above the `default` board, reads one change waiting for the owner; the band reads 3 in progress, 1 waiting for the owner and 73 of 86 archived; the change panel's "› Roadmap" reads 73 of 86 archived; and the `default` board's own count line still reads 73 of 74
+
+#### Scenario: One roadmap
+- **WHEN** the project has only `openspec/roadmap.md`
+- **THEN** the Now box, the band and "› Roadmap" read that board's figures
+
+#### Scenario: A change on two boards
+- **WHEN** the same id is in the in-progress group of two boards
+- **THEN** it counts once in the figures for the whole project
+
 ### Requirement: A line under In progress shows the change's stages and who acts
 Each line under In progress SHALL carry its stage's title, its phase when the state gives one, who
 acts, "N of M stages" and one dot per stage of the state's `stages`: done before the current stage, now
@@ -94,7 +112,7 @@ The change panel SHALL show the change's id, the summary line of its proposal, t
 branch, the driver and the ship mode, a Now box with who acts, one row per stage of the state's
 `stages` marked ✓ passed, – not applicable, ● current or ○ other, "N of M" counted as on the roadmap
 panel, the agents the flow names per stage with that stage's state, the documents present and "›
-Roadmap" with the default board's count.
+Roadmap" with the archived and total counts of every roadmap.
 
 #### Scenario: The stage rows
 - **WHEN** the state lists 15 stages with `implementation` current and the change's stage results say `mockup` does not apply
@@ -122,6 +140,14 @@ command, its open tasks and the stage's file as a link.
 - **WHEN** the current stage is the eleventh of 15 and `tasks.md` holds 5 phases with 21 of 23 tasks done
 - **THEN** the detail reads "Stage 11 of 15", "Phase 5 of 5 · 21 of 23 tasks", a bar at 91%, the phases with their counts, the gate command of phase 5, the open tasks of phase 5 and a link to `tasks.md`
 
+#### Scenario: Tasks inside a fenced block
+- **WHEN** `tasks.md` quotes a checkbox line and a `## N.` heading inside a fenced block, and another fence never closes
+- **THEN** the quoted lines count as no task and no phase, the lines after the unclosed fence are read, and the counts equal those of the delivery checker on the same file
+
+#### Scenario: An empty tasks file
+- **WHEN** the current stage is the implementation and `tasks.md` is empty
+- **THEN** the detail shows the stage's place, title, who is in it and its file, and no phase, gate or open-task section
+
 #### Scenario: Esc
 - **WHEN** the person presses Esc in the stage detail
 - **THEN** the detail closes and the main pane stays as it was
@@ -131,6 +157,10 @@ The help panel SHALL list `/devkit change <task key or link>`, `/devkit change <
 roadmap [<name>] [<n>]`, `/devkit project <slice>`, `/devkit status`, `/devkit train` and `/devkit
 setup`, and SHALL NOT list `/devkit help`. Its "This project" section SHALL show the driver, the
 delivery, the files' language and the E2E command of the project's `openspec/config.yaml`.
+
+#### Scenario: An empty or unreadable config
+- **WHEN** a value in `openspec/config.yaml` has a quote that never closes, or the file cannot be read as YAML
+- **THEN** that value, or every value, reads as its default, and the other values are drawn
 
 #### Scenario: The commands
 - **WHEN** the person presses "› How to use"
@@ -142,8 +172,8 @@ delivery, the files' language and the E2E command of the project's `openspec/con
 
 ### Requirement: The band shows one line and only opens the pane
 Above the prompt box the band SHALL show one line: on a change's branch the change with its stage,
-phase, tasks done out of total and who acts; elsewhere the roadmap with its changes in progress,
-whether anything waits for the owner and its archived count. Its one button SHALL open the pane and do
+phase, tasks done out of total and who acts; elsewhere the changes in progress, whether anything waits
+for the owner and the archived count out of the total, each over every roadmap. Its one button SHALL open the pane and do
 nothing else.
 
 #### Scenario: The change line
@@ -178,6 +208,10 @@ no transcript.
 #### Scenario: The roadmap panel alone
 - **WHEN** the pane shows the roadmap panel
 - **THEN** no `flow-check.mjs` runs and no `tasks.md` is read
+
+#### Scenario: A read past its time limit
+- **WHEN** a board read passes its time limit after an earlier read succeeded
+- **THEN** the roadmap panel keeps the earlier boards drawn under a line saying the read passed its limit, and the states of the same read are drawn
 
 #### Scenario: An older devkit-openspec
 - **WHEN** the board command answers a usage error because the installed devkit-openspec has no `status --board`

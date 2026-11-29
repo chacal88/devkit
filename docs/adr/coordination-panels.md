@@ -56,8 +56,8 @@ form of the board with one classifier for text and JSON (question 6), and let th
    change the change panel shows, and for no other, the pane runs `flow-check.mjs <id> --json` for
    each stage's result, and reads `openspec/changes/<id>/tasks.md` and the `devkit-stage` header of
    the stage file for the stage detail, and the summary line of `openspec/changes/<id>/proposal.md`
-   for the panel's header. The help panel reads the project's `openspec/config.yaml` for its
-   "This project" lines. These are facts the change's files already hold, read on each
+   for the panel's header. The pane reads the project's `openspec/config.yaml` for the help
+   panel's "This project" lines and for the driver and ship mode in the change panel's header. These are facts the change's files already hold, read on each
    refresh and stored nowhere; they never decide a change's state, which stays decision 1's. The
    exception is written in the spec delta of the panels' capability.
 4. **No other source.** The pane runs neither `conduct-check` nor `deliver-check`, reads no

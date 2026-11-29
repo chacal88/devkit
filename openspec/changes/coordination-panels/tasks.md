@@ -1,9 +1,10 @@
-<!-- devkit-stage tasks result=passed attempt=1 commit=100d2730c1ce7818d22392f84e3829ca2084f378 -->
+<!-- devkit-stage tasks result=passed attempt=2 commit=e8caf4fadeb43f6d42b0bcb914bd96aa00307da9 -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
 [design.md](design.md) (D-n below), [specs/](specs/), `ADR [coordination-panels]`
-(`docs/adr/coordination-panels.md`). Plan base `100d2730`.
+(`docs/adr/coordination-panels.md`). Plan base `100d2730`; revised at `e8caf4fa` (origin/main `1ec70d1e`
+merged in `84451766`) after readiness attempt 1.
 
 Rules for every phase. Test first: each phase's test task comes before its code tasks, its new tests fail
 on the code as the phase finds it, and that failing run is saved to
@@ -42,9 +43,10 @@ record: `release.md` states the release and the delivery writes it at the merge.
 ## 1. The JSON board and a first live render of the new pane
 
 - [ ] 1.1 Before this task the coordinating session commits the plan files (this folder and
-  `docs/adr/coordination-panels.md`). When `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing
-  is merged; otherwise run `git merge --no-ff origin/main` (at planning time `1ec70d1e`, roadmap files
-  only), resolving nothing by hand outside `openspec/`. Re-read design.md's Context against the merged
+  `docs/adr/coordination-panels.md`). `1ec70d1e` is already merged (`84451766`); when
+  `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing more is merged; otherwise run
+  `git merge --no-ff origin/main`, resolving nothing by hand outside `openspec/`, and re-read what it
+  brought against design.md as below. Re-read design.md's Context against the merged
   tree: `git grep -n "function boardRows\|function boardOf\|function statusCmd\|function collectRoadmap" -- plugins/openspec/hooks/roadmap-loop.mjs`,
   `git diff 100d2730 HEAD --stat -- plugins scripts`; a function or test that is not where the design says
   stops the phase for a plan revision (CLAUDE.md). Run the binary's `plugin test --help` and check it
@@ -63,23 +65,30 @@ record: `release.md` states the release and the delivery writes it at the merge.
   usage error) and `[--board]` in `USAGE`'s `status` part. Done when
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/roadmap-loop-followups.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs plugins/openspec/hooks/roadmap-named.test.mjs plugins/openspec/hooks/project-loop-documents.test.mjs`
   passes, T-20 excepted (its fixture comes in 1.4).
-- [ ] 1.4 Run `node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang pt-BR` in this worktree,
+- [ ] 1.4 Run `node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang pt-BR` in this worktree
+  (the merged tree's six roadmaps: `openspec/roadmap.md` and `openspec/roadmaps/{compozy,coordinator,panels,suite,train}.md`),
   timing it, and commit its stdout as `plugins/panel/hooks/fixtures/board.ts`
   (`export const BOARD_STDOUT = String.raw` and the output in one template literal; no home path in it).
   Add the `status --board` sentence to the roadmap section of `docs/openspec-flow.md` (after the
   `/devkit status` paragraph: the JSON form, its `version` 1, its groups, what reads it), grepping the test
   files for the sentences around it first. Record the run's time and the roadmap count in
-  `proof/board-timing.txt`. Done when T-20 passes and `python3 scripts/check.py` passes.
+  `proof/board-timing.txt`. A run above 100 s (the 120 s limit of D-4 less a margin) stops the phase for a
+  plan revision. Done when T-20 passes, the run took at most 100 s, the fixture holds six boards, and
+  `python3 scripts/check.py` passes.
 - [ ] 1.5 Rewrite `plugins/panel/hooks/panel.test.tsx` for the new wiring (D-15): retire the old-pane
-  cases the table marks retired (each group named in the commit message with its invariant, layer
-  `register.tsx` through the mod harness, suite `plugin test plugins/panel`); keep the harness; add the
-  cases: outside a devkit project one line and no process; a devkit project with no scripts folder one
+  groups the table marks retired, and change the ones it marks changed for this phase (`D4`, `D4, D6`,
+  `D5`, `AC-11 read-only-kept`, the two band-passes cases), each group named in the commit message by its
+  real name with its invariant, layer `register.tsx` through the mod harness, suite
+  `plugin test plugins/panel`; the `AC-9 band-shows-conducted-change` cases (`:1805`, `:1830`, `:1881`)
+  are removed here and replaced in 3.1 and 5.1, as the table says; keep the harness; add the cases: outside a devkit project one line and no process; a devkit project with no scripts folder one
   line; the processes run on open with their argv and `--lang` of the `language` option (pt-BR default,
   en), the board and the listing only for the roadmap panel; no `conduct-check`, `deliver-check`,
   `$.tool.call`, `$.prompt.*` or `$.session.messages`; the refresh rule of D-12 (open, Refresh, a
   main-loop turn end and the 5-minute tick each read while open; none while closed; none at session
   start; none for a subagent's turn; two triggers make one read); the 15-minute pause after a rate-limit
-  line in stdout, stderr or an error, its footer line and the read after it; a version 2 answer and the
+  line in stdout, stderr or an error, its footer line and the read after it; a board read past its time
+  limit and a failed states read, each keeping its last good answer drawn under its line while the other
+  read's answer stays, and with no earlier answer only the line; a version 2 answer and the
   board's usage error each one line; the band passing to the engine outside a devkit project and under a
   survey; the skeleton's lines. Done when the red run is in `proof/red-1.txt` (appended) and
   `report.test.tsx` still passes under the binary.
@@ -100,7 +109,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
 
 ## 2. The panel model and its parsers
 
-- [ ] 2.1 Capture the fixtures from real output (D-3): `fixtures/state.ts` (`state --offline --lang pt-BR`
+- [ ] 2.1 Capture the fixtures from real output (D-3): `fixtures/state.ts` (`state --offline --lang pt-BR` on the merged tree, so its ids match `fixtures/board.ts`'s
+  six boards,
   and one `state --change <id> --lang pt-BR` of a change with `stages`, every `root` rewritten to
   `/w/<name>`), `fixtures/flow.ts` (`flow-check.mjs <id> --json --lang pt-BR` of the same change, and one
   of a change with a not-applicable stage), `fixtures/phases.ts` (a real `tasks.md` with an open phase and
@@ -111,7 +121,12 @@ record: `release.md` states the release and the delivery writes it at the merge.
   2 and broken JSON; `whoActs` per state and a missing entry; `stageCount` and `stageMarks` at the first,
   a middle and the last stage and with no `stages`; `actingCount` with an id on two boards; `archivedCut`
   at 0, 20 and 21; `readPhases`; `readProject` per key present and absent; `changeOfBranch` per case;
-  `inlineTitle`; the label tables' keys equal and no value empty). Done when the red run is in
+  `inlineTitle`; the label tables' keys equal and no value empty), and D-15's edge cases: `inProgressSum`,
+  `archivedSum` and `totalSum` on one board, on the six boards of `fixtures/board.ts` (the default with
+  nothing in progress) and with an id on two boards, one case per sum; `readPhases` on an empty and a
+  whitespace-only text, checkbox and `## N.` lines inside a fence, a tilde fence, an unclosed fence and a
+  fence closed by a longer run; `readProject` on an empty text, a non-YAML text, an unclosed quote, a
+  mapping where a word is expected, a block scalar and a trailing comment. Done when the red run is in
   `proof/red-2.txt`.
 - [ ] 2.3 Implement `plugins/panel/hooks/model.ts`, `phases.ts` (importing `SECTION_RE` and `TASK_RE` from
   `grammar.ts`), `text.ts` (the `PanelText` type and both tables, the keys D-7 to D-11 name),
@@ -127,7 +142,10 @@ record: `release.md` states the release and the delivery writes it at the merge.
   D-15 (every element of D-7 and D-11 from the fixtures, each conditional branch, both languages), and add
   to `panel.test.tsx`: the rendered tree has the Now box as a Box with `backgroundColor`, the wagons as
   chips in a wrapping row, dividers as spacing and no glyph run sized to a column count; the band's line
-  for a session on a change's branch and for one that is not, and its before-any-read line. Done when the
+  for a session on a change's branch and for one that is not, and its before-any-read line, in both
+  languages (replacing the `AC-9 band-shows-conducted-change` cases `:1830` and `:1881`); the
+  several-boards rule of D-13 on `fixtures/board.ts`: the Now box drawn once above the first board with
+  every board's counts, the band's roadmap line with the sums (not `0`), each board's own count line. Done when the
   red run is in `proof/red-3.txt`.
 - [ ] 3.2 Implement `plugins/panel/hooks/rows.tsx`, `roadmap-panel.ts` and `band.tsx`, and draw them from
   `register.tsx` in place of the skeleton (D-5, D-7, D-11). Done when the binary's
@@ -139,7 +157,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
 
 - [ ] 4.1 Add to `screens.test.tsx` the change panel's, stage detail's and help panel's cases of D-15
   (every element of D-8, D-9 and D-10, each conditional branch, both languages), and to `panel.test.tsx`:
-  the shown change's two reads with their argv and cwd, `tasks.md` and `proposal.md` read for that change
+  the change panel's "› Roadmap" with `archivedSum` of `totalSum` on the six boards; the shown
+  change's two reads with their argv and cwd, `tasks.md` and `proposal.md` read for that change
   only and never on the roadmap panel; the second pane opened only on a press, with `focus` and
   `closeOnEscape`, its close clearing the subject; the stage detail's bar as two Boxes with a percentage
   width; documents as `file://` Links. Done when the red run is in `proof/red-4.txt`.
@@ -155,7 +174,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   folder, `main`, a detached head, a branch with no folder, a failed branch read); a press on an
   in-progress line shows that change's panel and "› Roadmap" the roadmap panel, with no tool call; a line
   on another machine has no press; the band's button opens the pane when closed and leaves it open when
-  open, nothing else; `/devkit-panel` toggles; `/devkit-panel status` and the tool print the shown
+  open, nothing else (replacing `AC-9 band-shows-conducted-change` `:1805`'s toggle to `Fechar painel`); `/devkit-panel` toggles; `/devkit-panel status` and the tool print the shown
   screen's text from the last read, or the not-read line, and run no process; the read-only sweep of the
   spec (session start, open, turn end, tick, every press and link of the five screens: no `prompt.fill`,
   `prompt.submit`, `tool.call`, `fs.write`, and no `ui.open` but on the press that asks for it); no row of
@@ -187,7 +206,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
 - [ ] 6.1 Conductor: the real run of D-17 (AC-17), the pack loaded from this worktree, on this
   repository's roadmaps. Session A in this change's worktree (branch `coordination-panels`): the change
   panel, the stage detail of its current stage, the help panel, the band, Esc. Session B in a checkout on
-  a branch that is no change: the roadmap panel with every board, "› Arquivadas" unfolded, a press on an
+  a branch that is no change: the roadmap panel with its six boards (`default`, `compozy`, `coordinator`,
+  `panels`, `suite`, `train`), the Now box above the first counting every board, the band's sums, "› Arquivadas" unfolded, a press on an
   in-progress line and "› Roadmap", the band and its button. For each screen record in
   `proof/live-run.md` the text it shows (the `/devkit-panel status` text and what the pane draws), the
   board, state and flow-check output of that read, and the read's time. Done when the file holds every
@@ -207,7 +227,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
   foot line, the age of the work); a time in the change state (the mock's times); each stage's result in
   the change state (then the change panel stops running `flow-check`); the state and stage of a change
   open on another machine; the text board's row of a waiting line in a run with a session per change
-  (it reads "ready: starts ..." while the panels say it waits, design.md D-2).
+  (it reads "ready: starts ..." while the panels say it waits, design.md D-2); an unfinished change on no roadmap,
+  which the panels show on no board (design.md, Non-Goals).
 - Tell `coordination-cleanup` at the archive: `grammar.ts`'s `SECTION_RE` and `TASK_RE` now feed
   `phases.ts`, so the file (or its two expressions and their parity check) stays; `lines.ts` and `look.ts`
   hold the helpers the old files re-export; `report.test.tsx` and the old fixtures go with the old files.
