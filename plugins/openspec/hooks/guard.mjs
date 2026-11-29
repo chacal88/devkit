@@ -1541,11 +1541,18 @@ export function roadmapRunOf(input, events = transcriptEvents(input)) {
 
 const runCodeReason = (kind) => `in a /devkit ${kind} run this session writes no product code; the implementation is handed to tdd-implementer by the loop`;
 
+// The events of the transcript of `input`, scanned once per hook call: `mainInRun` and `inTick` (the refusal's log in `block`) share the read.
+const scans = new WeakMap();
+function scannedEvents(input) {
+  if (!scans.has(input)) scans.set(input, transcriptEvents(input));
+  return scans.get(input);
+}
+
 // The main session (no agent_type) in a run: 'change', 'roadmap' or null. Fails open: an unreadable record is no run.
 function mainInRun(input) {
   if (role(input) || typeof input.transcript_path !== 'string') return null;
   try {
-    const events = transcriptEvents(input); // one read for both answers
+    const events = scannedEvents(input); // one read for both answers
     if (runOf(input, events) !== null) return 'change';
     if (roadmapRunOf(input, events) !== null) return 'roadmap';
   } catch { /* an unreadable record is no run */ }
@@ -1556,7 +1563,7 @@ function mainInRun(input) {
 
 // Whether the session of `input` is a roadmap tick's (the run its transcript shows is `roadmap tick`); an unreadable transcript is no tick.
 function inTick(input) {
-  try { return roadmapRunOf(input)?.command === 'roadmap tick'; } catch { return false; }
+  try { return roadmapRunOf(input, scannedEvents(input))?.command === 'roadmap tick'; } catch { return false; }
 }
 
 // A claim is live while its heartbeat is younger than this (D-2); `DEVKIT_CLAIM_STALE_MS`, a whole number of milliseconds from 1000 up, replaces it, for the tests and
