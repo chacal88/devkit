@@ -1,74 +1,75 @@
-<!-- devkit-stage readiness result=passed attempt=19 commit=7571741b0613ae989d90abe1c180563d228166cb -->
-# Readiness review: helper-conductor (round 19, phase 7 revision)
+<!-- devkit-stage readiness result=passed attempt=20 commit=f27b3d18c563d90066d1b6edaffd6e81edf0f94b -->
+# Readiness review: helper-conductor (round 20, task 7.5b revision)
 
 ## 1. Decision
 - Status: APPROVED
 - Confidence: high
 - Ready to implement: yes
 
-Blockers: 0. Every round-18 finding is answered at `7571741b`; no new finding.
+Blockers: 0. The HEAD commit (`f27b3d18`) adds D-29's case of a change no checkout holds, task 7.5b, D-15 rows, one edited and one new roadmap-coordination scenario, and one proposal sentence. Each claim was re-derived against the code at HEAD.
 
 ## 2. Scope validation
-Classification: correct. Phase 7 answers six defects of the real run (D-26 to D-31); the HEAD commit edits only wording, spec scenarios, test names, row counts and proof-file quoting, so scope did not grow.
+Classification: correct. The revision closes a hole 7.5's own implementation found (`helper-next` exits 3 and keeps the claim for an id only `origin/<base>` holds). It stays inside the requirement "The roadmap's decisions are judged from a freshly fetched base", which already counts a change as open or done by the fetched base's folder or archive.
 
 ## 3. Proposal review
-Unchanged since round 18, consistent with D-26 to D-30 and the three deltas. No finding.
+The new sentence (`proposal.md:81-82`: archived, or blocked naming its folder on `origin/<base>`, claim released) matches D-29 and the two scenarios. No finding.
 
 ## 4. Design review
-The code claims verified in round 18 are untouched: `git show --stat HEAD` lists no product code. The claims re-checked this round:
-- D-28 rules 2, 4, 4b (`design.md:549`, `:1805-1825`) now agree with the spec's SHALL (hand once, hand again when nothing else can be claimed, never claim the delegated item).
-- `fresh-base-check 21` is free: the only `fresh-base-check 20` in the tree is `plugins/openspec/hooks/change-loop-release-note.test.mjs:351`.
-- The refused delegation (O1) is recorded in design as "no behaviour change, no test row".
-- Test map: no file added or moved, so no `scripts/test-map.json` edit.
+Claims about internals, checked at HEAD:
+- `helperNext` (`roadmap-loop.mjs:1546-1588`): `known` is true when `open.has(id)`, `knownChange` is non-null, `ls-tree refs/remotes/origin/<base> openspec/changes/<id>` is non-empty, or `archivedOnDefault` has the id. For an id only the base holds, `opening` is null and `nextAction` is called. `knownChange` is null for it (`change-loop.mjs:2045-2052`) and `unplacedAction` returns null (`:2055-2057`). `flow-check.mjs:307` throws `no change named ... active or archived`. So the exit 3 and the live claim are real, and the "red at 0d8c4764" claim holds.
+- `helperEnd` (`roadmap-loop.mjs:1422-1455`): the `archived` row calls `hold('archived')`, which writes the hold and deletes the claim. The `blocked` row writes the hold with `params: { why }`, sets `ownerWaits[id]` to a `decision` line with `questions: [action.reply]`, and deletes the claim. The design's description of both rows is exact.
+- `archivedOnDefault` (`change-loop.mjs:2006`) reads `refs/remotes/origin/<base>:openspec/changes/archive`, so after `refreshBase` it sees an archive that only the fetched base holds. `archivedStandIn` (`:2111`) has the shape D-29 reuses.
+- `exitCodeOf` (`:1151-1155`): a blocked end gives 2 unless `why` is `unreadable`, so `base-only` exits 2 as D-29 says. `loopOutput` (`:3269`) needs only `end.state`.
+- `render(l, 'blocked', { id, why: 'base-only', base })` resolves `{why}` to `blocked-why.base-only` (`:841-850`, `BLOCKED_WHY_KEYS`). `{base}` is supplied in both the reply and the `declared` params. `entriesOf` (`roadmap-loop.mjs:216-218`) and `classifyLines` (`:187`) list a `declared` line as blocked with the same words, and `open` has precedence over `declared`, so a later main-checkout update lifts the block.
+- `roadmap-loop.test.mjs:519-528` renders every `blocked-why.` key with `BLOCKED_PARAMS` (it holds `id` and `base`), so the K row is true. The `project-loop-rounds` K row holds: `base-only` is not in `NEW_KEYS`.
+- `scripts/test-map.json`: `change-loop.mjs` selects `roadmap-loop.test.mjs`, `project-loop-rounds.test.mjs` and `change-loop-release-note.test.mjs`, and not the conductor file (`files` section). `roadmap-loop.mjs` selects the conductor file. The new sentence in D-15 is accurate. No file is added or moved, so no map edit.
+- D-15 rows against `0d8c4764`: every test name in the rows exists in that commit's test diff (AC-19 helper-next, AC-21 `aa` rename at `roadmap-loop-conductor.test.mjs:1128-1129`, `x-devkit-flow: 2` at `:1465`, `fresh-base-check 21` at `roadmap-loop.test.mjs:1674`). The current `item-b` half asserts only `kind !== 'start'` and no `request` (`:1033-1041`), as the row says, so the edited row is a real red-first change.
 
 ## 5. Specs review
-`openspec validate helper-conductor --strict`: valid.
-- roadmap-conductor: the SHALL now reads "SHALL NOT be handed again while another item can be claimed, SHALL be handed again by a tick that finds nothing else to claim, and its item SHALL never be claimed". Scenarios cover each clause: the claimable-other case, "A delegated gate with nothing else to claim", and "A delegated item is never claimed". M2 closed.
-- roadmap-coordination: two scenarios added (a folder only on the fetched `origin/<base>`; a failed fetch judged from the local copy). M4 closed.
-- coordination-locks and the D-27 and D-30 scenarios: unchanged, sufficient.
+`openspec validate helper-conductor --strict`: valid. Two scenarios, "A change whose folder is only on the fetched base" (now blocked, hold plus owner's line plus released claim) and the new "A change archived only on the fetched base" (archived, hold, claim released), cover both stand-ins and agree with the requirement text (`spec.md:404-410`) and D-29. Each is testable.
 
 ## 6. Tasks review
-- 7.1 is now the adr-reviewer pass on the record as revised at `dd27f311`; the adr-author is handed it only on a finding (M3 closed). Its check, `python3 scripts/check.py` exits 0, is green on this base: I ran it, "all checks passed" (M1 closed, since the plan revision put the five Portuguese lines in single-line backtick spans; the diff of `proof/run-1.md` and `item-c-request-1-decision.md` shows each stretch in its own span, L3 closed).
-- 7.2 says "six D-26 rows", matching D-15 (L1 closed).
-- 7.5 and the D-15 row use `fresh-base-check 21` (L2 closed).
-- 7.7 no longer carries the quoting work and its check still holds.
-- Release rules: `release.md` exists; no task bumps a version, edits a CHANGELOG line or numbers an ADR. The hand-numbered 0040 is the carried round-17 item below.
-- Gate on the base: `openspec validate --strict` and `python3 scripts/check.py` both pass.
+- 7.5b is test first: the two rows (the edited `item-b` half, the new `item-c` test) are written before `helperNext` and `MESSAGES` change. Each assertion is concrete (exit code, `[kind, end, params.base]`, reply text, hold, owner's line, `declared`, claim). It names the files, and its check command runs the four files that hold the rows and the K rows.
+- It is testable against HEAD: the fixture exists (`bareOrigin`, a second clone pushing the folder, `freshClaim`, `patchFile`). The archived case needs `openspec/changes/archive/<date>-item-c/`, which `archivedDates` reads from `origin/<base>`.
+- 7.7 and 7.8 now say "after 7.5b", and 7.8 reruns 6.6 and 6.7 after the last commit. Order in the file (7.6 before 7.5b) is odd but harmless: 7.5b is open and 7.6 is done.
+- Release rules: `release.md` is in place and no task bumps a version, edits a CHANGELOG line or numbers an ADR. No check line carries a count or an anchor that nobody ran.
+- Gates on the base: `openspec validate helper-conductor --strict` valid; `python3 scripts/check.py` all checks passed.
 
 ## 7. Omission detection
-No findings. Validation, error path (failed fetch), idempotency (`handedAt` mark cleared on claim) and rollback are covered per decision.
+No findings. Validation, error path (the exit 3 it removes), idempotency (the claim is released in the same `updateRun`), stop handling (`run.stopping` is checked before the stand-ins as for the opening) and observability (owner's line, `declared` entry) are covered.
 
 ## 8. Execution risks (top 5 failures)
-1. Locks apply in real firings for the first time (D-26): a legitimate hand-off refused in the re-run. Prevention: D-26's test over the ten agent types, refusal back to the planner.
-2. One-letter ids in other tests that reach `helper-next` or `precheck` (D-27). Prevention: 7.3 lists them; the suite catches the rest.
-3. Rule 4b retries a refused delegation at every firing. Prevention: D-28 states it is as before; `/devkit status` shows the hold.
-4. `helper-next` fetch adds latency or fails offline (D-29). Prevention: failed-fetch scenario and test row.
-5. Re-run of 6.1 to 6.4 on a base that moved. Prevention: 7.8 reruns 6.6 and 6.7 after 7.6's last commit, alone on the machine.
+1. An implementer calls `sessionFacts` or `nextAction` for the stand-ins and throws again. Prevention: the task and D-29 both say no `nextAction`, `sessionFacts` or `sessionDecide`.
+2. The blocked stand-in sets no `declared` entry, and the tick claims the line again. Prevention: the edited test asserts `declared` and that a tick claims no `item-b`.
+3. The owner answers `answered --gate decision` but the main checkout is not brought up. The line stays blocked through `declared`. Prevention: the reply text says to bring the checkout up to `{base}`.
+4. A key added to one `MESSAGES` table only. Prevention: `project-loop start` (same keys in both languages) and `roadmap-loop replies` are in the check.
+5. 6.1 to 6.4 rerun on a base that moved. Prevention: 7.8.
 
 ## 9. Mandatory fixes before implementation
 None.
 
 ## 10. Optional improvements (within scope)
-- [ ] O1 Low: a refused delegation leaves the owner no line; add one later if the re-run shows it matters (design records it).
-- [ ] Carried from round 17: hand-typed ADR number 0040 (the delivery should renumber at the merge), base-time anchors, and the re-run of 6.7 and 6.8 on the last base.
+- [ ] Low: D-29 says the archive is checked first when an id's archive and active folder are both on the base. No scenario pins that tie-break; add one only if the implementer finds it ambiguous.
+- [ ] Low: after the owner's answer the `declared` entry keeps the line blocked until the main checkout holds the folder. D-29 says so; the status text could name it later.
+- [ ] Carried: the hand-typed ADR number 0040 (the delivery renumbers it at the merge) and the base-time anchors.
 
 ## 11. Explicitly out of scope
+- [ ] Fast-forwarding the main checkout from a tick (D-29 rejects it).
 - [ ] A host fix for the project-scope options (D-30).
-- [ ] Narrowing `isChangeId` (D-27 says why not).
 
 ## 12. Mandatory review questions
-1. Is the problem objectively defined? Yes, each defect has a run file, a cause with `file:line` and a fix.
-2. Is the result measurable? Yes, D-15 rows red first, then each task's check.
-3. Are error behaviors defined? Yes, including the failed fetch and the refused delegation.
-4. Are edge cases covered? Yes: list form, archive id, one-letter id, nothing claimable, folder only on origin.
-5. Are dependencies clear? Yes, 7.1's check no longer depends on 7.7.
-6. Are contracts defined? Yes.
-7. Can two developers interpret this differently? No open point found.
-8. Are any decisions implicit? No.
+1. Is the problem objectively defined? Yes: an exit 3 with a live claim for an id only the fetched base holds, with `file:line`.
+2. Is the result measurable? Yes: exit codes, hold, owner's line, `declared`, claim, reply text.
+3. Are error behaviors defined? Yes: blocked `base-only` (exit 2), archived (exit 0), failed fetch judged locally.
+4. Are edge cases covered? Yes, except the archive-first tie-break, which has no scenario (Low).
+5. Are dependencies clear? Yes: 7.5 done, 7.7 and 7.8 follow 7.5b.
+6. Are contracts defined? Yes: the stand-in shapes, the key and both texts.
+7. Can two developers interpret this differently? Not materially.
+8. Are any decisions implicit instead of written? No.
 9. Do the tasks fully deliver the intended outcome? Yes.
-10. What is discovered too late? A hand-off type refused in a real firing (D-26), which the re-run is designed to surface.
+10. What will be discovered too late? Nothing found; the real-run re-run (7.7, 7.8) is the remaining proof.
 
 ## 13. Final conclusion
-- Can we start? Yes.
-- What must be fixed? Nothing before implementation.
-- Main risk if ignored? Locks meeting real firings for the first time (D-26).
+- Can we start? Yes, task 7.5b, test first.
+- What must be fixed? Nothing.
+- Main risk if ignored? Starvation of the queue by a claim that `helper-next` cannot release (defect 2 again).
