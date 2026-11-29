@@ -6,12 +6,12 @@ Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · Base
 `89bb20fd` and again at `2118f295`, `origin/main` merged at `4bf1ba8` before phase 4, and `origin/multi-roadmaps` (its review round 1, carrying
 `origin/main`) merged again after phase 5, splitting `stage-models`, `change-loop`, `delivery-train` and
 `roadmap-loop-upfront` test files, then `origin/main` at `9534776` (train 29, `multi-roadmaps` landed with
-ADR 0039; this record numbered 0040) · PRD / tech spec: n/a (`proposal.md`, `design.md`, `requirements.md` at attempt 8,
+ADR 0039; this record numbered 0041) · PRD / tech spec: n/a (`proposal.md`, `design.md`, `requirements.md` at attempt 8,
 `decisions.md`, `release.md`, the phase 1 proof under `proof/`). This is the revision phase 1's
 decision point asked for (`proof/decision.md`), brought in line with that merge: one run file and lock
 per roadmap, one scheduled task per project (design D-2 to D-8), and field fact 13 (D-25, task 2.15).
 
-"The record" is `docs/adr/0040-helper-conductor.md`, cited `ADR 0040` everywhere outside
+"The record" is `docs/adr/0041-helper-conductor.md`, cited `ADR 0041` everywhere outside
 test and fixture files; no task numbers it, renames it, bumps a version, writes a `CHANGELOG.md`
 line or moves a CI pin line: the delivery writes them at the merge (`release.md`, ADR 0034). No test
 or fixture cites the record (they are outside the citation rewrite).
@@ -595,7 +595,7 @@ the same commit edit this file's header (its base line) and any task the merge s
   paragraph are rewritten without the change sessions (design D-12, D-14); the tests
   `stage-models AC-1 the flow document …` and `stage-models AC-10 … the two model rows` assert it, and
   the `next --start-anyway`, places-taken, push and held-end changes of 5.1 are the same commit's.
-- [x] 5.6 The records (D-16): ADR 0021's status line, the `- Amended by ADR 0040` lines
+- [x] 5.6 The records (D-16): ADR 0021's status line, the `- Amended by ADR 0041` lines
   of ADR 0004, 0006, 0008, 0010, 0011, 0013, 0014, 0017, 0020,
   0022, 0023 and 0026, after the pin rule's grep; the class E test "upfront ADR 0021: the documents follow";
   the class K tests of ADR 0022 and ADR 0026 (`guard.test.mjs` "setup AC-2 records",
@@ -721,14 +721,14 @@ is seen passing instead), then make them pass; each edited test's commit names i
 layer and its suite. No test file is added or moved, so `scripts/test-map.json` is not edited (D-15).
 The tasks run in the order listed (7.10 to 7.14 before 7.8). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
 
-- [x] 7.1 The record (D-26, D-28): the adr-author already revised `ADR 0040` at `dd27f311` (its context
+- [x] 7.1 The record (D-26, D-28): the adr-author already revised `ADR 0041` at `dd27f311` (its context
   bullet on probe 2's envelope names the real firing's form, the tag first with no header; decision
   2's detection reads the `<scheduled-task name="devkit-roadmap-tick-...">` tag with or without the
   scheduler's header and the line `devkit-roadmap-tick: <root>` inside it; decision 3's sweep says a
   sweep action the tick's session did not carry out waits for the run's next claim). This task is the
   adr-reviewer agent's pass on the record as revised there; the adr-author is handed it again only
   for a finding of that review. The decisions themselves stay. Files:
-  `docs/adr/0040-helper-conductor.md` (only on a finding). Check: the adr-reviewer agent passes the
+  `docs/adr/0041-helper-conductor.md` (only on a finding). Check: the adr-reviewer agent passes the
   record, and `python3 scripts/check.py` exits 0 (green since this plan revision put round 2's
   Portuguese quotes in backticks).
 - [x] 7.2 A real firing's first message (D-26): the six D-26 rows first (four new tests in

@@ -4,7 +4,7 @@
 - Amended by ADR 0014 (0014-each-roadmap-change-runs-in-a-session-of-its-own.md)
 - Amended by ADR 0020 (0020-a-change-can-run-on-another-machine.md)
 - Amended by ADR 0021 (0021-a-roadmap-run-opens-every-change-at-its-start.md)
-- Amended by ADR 0040 (0040-helper-conductor.md)
+- Amended by ADR 0041 (0041-helper-conductor.md)
 - Date: 2026-11-21
 - Change: roadmap-coordinator
 - Amends: ADR 0010 (0010-openspec-as-the-harness.md), the bullet of decision 8 that answers ADR 0005's "One subagent per whole change"; ADR 0011 (0011-the-change-coordinator-is-the-owners-session.md), decisions 1 and 2, which name only /devkit change
@@ -27,7 +27,7 @@ unchanged.
 Note (roadmap-sessions-upfront, 2026-11-22): decision 4 names the fields [ADR 0021](0021-a-roadmap-run-opens-every-change-at-its-start.md) adds.
 Decisions 1 to 3 and 5 are otherwise unchanged.
 
-Note (helper-conductor, 2026-11-28): ADR 0040 decisions 8 and 13 remove the fields `tickets`, `changeSessions`, `startedSessions`, `turn`, `cron` and `check`, and add `task`, `ended`, `queue`, `claims`, `holds`, `ownerWaits`, `train`, `capacity` and `liveChecked`.
+Note (helper-conductor, 2026-11-28): ADR 0041 decisions 8 and 13 remove the fields `tickets`, `changeSessions`, `startedSessions`, `turn`, `cron` and `check`, and add `task`, `ended`, `queue`, `claims`, `holds`, `ownerWaits`, `train`, `capacity` and `liveChecked`.
 
 ADR 0010 decision 2 asks for a roadmap coordinator that starts every change whose after:
 dependencies are archived, several at once up to a number the owner sets per run. Its decision 8

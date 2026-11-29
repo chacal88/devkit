@@ -24,7 +24,7 @@ allowed ran: P-0 on `avel` (refused) and one probe task on the owner's Mac.
 **Stop and revise.** P-0 is false unattended, which D-1 lists as a stop case, and P-3, P-4a, P-4b and
 P-5 are not measured. What the probe shows points to the candidate D-1 names for that case: the
 tick's own session conducts its claimed change and hands each stage to an agent one level deep (the
-Agent call shown), with the Workflow tool available for the review bench. ADR 0040
+Agent call shown), with the Workflow tool available for the review bench. ADR 0041
 decision 3 does not allow that without a revision.
 
 ## What the revision covers
@@ -55,7 +55,7 @@ Values settled from `p2-result.md` (owner's Mac, 2026-11-28), each with its line
 | A run's status | no lock: a run reads `succeeded` while its background command lives | `## list_task_runs` section |
 
 With these the D-1 pick is final: the tick's own session conducts its claimed change (Helper A's
-place, ADR 0040 decision 3), the prompt form is S-B, and the cost of a blocked firing
+place, ADR 0041 decision 3), the prompt form is S-B, and the cost of a blocked firing
 is measured by task 3.6 before phase 4.
 
 ## Phase 3 measurement and the tick gate's footing (2026-11-28)

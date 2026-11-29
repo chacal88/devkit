@@ -1,15 +1,15 @@
-# Task 7.1: the adr-reviewer's pass on ADR 0040 as revised at dd27f311
+# Task 7.1: the adr-reviewer's pass on ADR 0041 as revised at dd27f311
 
 The adr-reviewer agent's verdict, copied by the conducting session: the guard lets that agent write only
 `reviews/adr-reviewer.md`, which belongs to the review bench of the delivery, so the task's verdict is kept here.
 
 - Verdict: approved
 - Commit read: 5c7f0bcda66c1f5a334c30ea288a48d6a32c856f
-- ADRs reviewed: ADR 0040, ADR 0014, ADR 0021
+- ADRs reviewed: ADR 0041, ADR 0014, ADR 0021
 
 ## Findings
 
-- [nit] `docs/adr/0040-helper-conductor.md:244-246`: decision 3 says the declined sweep action is "handed again
+- [nit] `docs/adr/0041-helper-conductor.md:244-246`: decision 3 says the declined sweep action is "handed again
   after the next claim", which agrees with D-28, but it does not say that a delegated item is never claimed, which
   D-28 states. Optional; the task does not ask for it. Not taken: the design and the spec delta state it.
 
@@ -22,7 +22,7 @@ The adr-reviewer agent's verdict, copied by the conducting session: the guard le
 - Decision 3 against D-28: handed once, later ticks go on to the claim, handed again after a claim or by a tick that
   finds nothing else to claim.
 - Status: accepted again, with the 2026-11-29 approval line; the Revised paragraph names both revisions.
-- Other ADRs: no conflict with a locked ADR; ADR 0040 amends ADR 0014 and supersedes ADR 0021.
+- Other ADRs: no conflict with a locked ADR; ADR 0041 amends ADR 0014 and supersedes ADR 0021.
 - `python3 scripts/check.py`: exits 0 ("all checks passed").
 
 Summary: 1 finding (0 blocking, 0 important, 1 nit).

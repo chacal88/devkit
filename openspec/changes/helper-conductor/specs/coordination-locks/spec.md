@@ -435,5 +435,5 @@ session), after a drive that ended at a delegated gate, and on a repeat with not
 ## REMOVED Requirements
 
 ### Requirement: A change session started by a roadmap run runs only on the run's ticket
-**Reason**: The change sessions, their tickets and the `devkit-session` entry skill are removed (`ADR 0040`, decision 8).
+**Reason**: The change sessions, their tickets and the `devkit-session` entry skill are removed (`ADR 0041`, decision 8).
 **Migration**: A tick claims the change in the run file and drives it through a helper; the owner can still run any change by typing `/devkit change <id>`.
