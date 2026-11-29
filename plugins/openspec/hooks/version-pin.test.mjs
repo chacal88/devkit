@@ -15,7 +15,7 @@ import * as PL from './project-loop.mjs';
 import * as DC from './deliver-check.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { gitRepo, put, commitAll, git, fakeGh, roundRepo } from './test-fixtures.mjs';
-import { fakeGitFile, copyRepo, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+import { fakeGitFile, copyRepo, spawnNodeSync, fakeGitEnv, afterChild } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
 
@@ -872,7 +872,9 @@ test('version-pin AC-6 flow: next, wait, another open, a setup re-run and a pack
   same('another open');
 
   const pack = packV2();
-  const setup = spawnSync('bash', [join(pack, 'skills', 'devkit', 'scripts', 'install-schemas.sh'), t.main], { env: ENV, encoding: 'utf8' });
+  // install-schemas.sh runs a node child that reads git (openspecCli): the shell gets the fake's repositories, and what the child did is read back after it.
+  const setup = spawnSync('bash', [join(pack, 'skills', 'devkit', 'scripts', 'install-schemas.sh'), t.main], { env: fakeGitEnv(ENV), encoding: 'utf8' });
+  afterChild();
   assert.equal(setup.status, 0, setup.stdout + setup.stderr);
   assert.ok(existsSync(join(t.main, 'openspec', 'schemas', 'devkit', 'flows', '2.json')), 'the re-run installed version 2');
   same('a setup re-run');
