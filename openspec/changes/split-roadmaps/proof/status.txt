@@ -22,10 +22,10 @@ Outside the roadmap (the roadmap does not touch them)
 
 split-roadmaps
   Spend of split-roadmaps, in tokens:
-  Outside a stage: sonnet 53238, opus 336999
+  Outside a stage: sonnet 70235, opus 349966
   Stage Requirements (grill): opus 40831
   Stage Proposal: opus 202515
   Stage Implementation: sonnet 55339
-  Stage Demonstration: sonnet 23393
-  Total: 712315 tokens; no budget is set
+  Stage Demonstration: sonnet 53902
+  Total: 772788 tokens; no budget is set
 [exit 0]
