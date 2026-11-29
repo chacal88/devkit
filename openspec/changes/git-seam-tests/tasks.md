@@ -132,7 +132,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   `node scripts/test-suite.mjs --own-files --direct` passes (on real git, the suite as before),
   `node scripts/test-suite.mjs plugins/openspec/hooks/git-fake.test.mjs` passes, and the C-11 scan
   passes for the fixtures.
-- [ ] 3.2 Batch 1 (D-8 rows 1), one commit per file: `fakeGitFile()`, the D-7 marks with
+- [x] 3.2 Batch 1 (D-8 rows 1), one commit per file: `fakeGitFile()`, the D-7 marks with
   `realGit(t)`, git through the fixtures' `git()`, Node children through the wrappers, names and
   assertions unchanged; repository copies through `copyRepo`; every test of the file under D-7's
   R-external row (it builds `simGitHub()`, `scenario()`, `archiving()`, `project()` or `gitShim()`)
