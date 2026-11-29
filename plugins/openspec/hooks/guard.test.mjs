@@ -2425,6 +2425,118 @@ test('conductor writers delegated: a tick\'s session writes approval.md, retro.m
   assert.equal(write(root, ANSWER, tickWith(root, delegation('a', 'approval'))).code, 0);
 });
 
+// helper-conductor D-38 (b): a tick's session that holds the live claim of a change writes that change's retro.md proposals with no record-delegated action.
+const RETRO = 'openspec/changes/a/retro.md';
+const ago = (m) => new Date(Date.now() - m * 60_000).toISOString();
+const claimOf = (session = 'S-w', heartbeat = ago(1)) => ({ session, at: ago(30), heartbeat });
+const putClaims = (root, claims, roadmap = 'default') => {
+  const file = GUARD.localRunFilePath(root, roadmap);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify({ version: 1, task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: ago(60) }, queue: ['a', 'b'], claims, holds: {}, ownerWaits: {} }));
+};
+const writeTool = (root, file, transcript, tool, input, who, session = 'S-w') => run('edit', { cwd: root, tool_name: tool, tool_input: { file_path: join(root, file), ...input }, transcript_path: transcript, session_id: session, ...agent(who) });
+const PROPOSALS = '<!-- devkit-stage retro result=pending attempt=1 commit=none -->\n# Retro: a\n\n## Proposed updates\n\n- Proposal 1: tighten the guard.\n';
+
+test("conductor writers delegated: a tick's session holding a's live claim writes a's retro.md proposals with Write, Edit or MultiEdit before any record-delegated action", () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  putClaims(root, { a: claimOf() });
+  const tick = tickWith(root);
+  const tools = [
+    ['Write', { content: PROPOSALS }],
+    ['Edit', { old_string: '- Proposal 1: tighten the guard.', new_string: '- Proposal 1: tighten the guard.\n- Proposal 2: name the refusal.' }],
+    ['MultiEdit', { edits: [{ old_string: 'Proposal 1', new_string: 'Proposal one' }, { old_string: 'guard.', new_string: 'guard!' }] }],
+  ];
+  for (const [tool, input] of tools) {
+    const r = writeTool(root, RETRO, tick, tool, input);
+    assert.equal(r.code, 0, `${tool}: ${r.err}`);
+  }
+  // A named run's file of the same clone holds the claim: the guard reads every run file of the clone.
+  putClaims(root, {});
+  putClaims(root, { a: claimOf() }, 'alpha');
+  assert.equal(writeTool(root, RETRO, tick, 'Write', { content: PROPOSALS }).code, 0, "a named roadmap's run file");
+  // A write through the shell is refused, and the refusal says where the proposals go.
+  const shell = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `printf 'x\\n' >> ${RETRO}` }, transcript_path: tick, session_id: 'S-w' });
+  assert.equal(shell.code, 2);
+  assert.match(shell.err, /with the Write tool/, 'the refusal says to write the proposals with the Write tool');
+});
+
+test('conductor writers delegated: with a\'s claim, a text holding an Answer line, a passed retro header, or an Edit removing an Answer line is refused', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  putClaims(root, { a: claimOf() });
+  const tick = tickWith(root);
+  const refused = (label, tool, input) => { const r = writeTool(root, RETRO, tick, tool, input); assert.equal(r.code, 2, label); assert.match(r.err, /record-delegated/, label); };
+  refused('Write with an Answer line', 'Write', { content: `${PROPOSALS}\n- Answer: yes, apply them\n` });
+  refused('Write with an indented Answer line', 'Write', { content: `${PROPOSALS}\n  - Answer: yes\n` });
+  refused('Write with the passed header', 'Write', { content: PROPOSALS.replace('result=pending', 'result=passed') });
+  refused('Edit adding an Answer line', 'Edit', { old_string: 'Proposal 1', new_string: '- Answer: yes' });
+  refused('Edit removing an Answer line', 'Edit', { old_string: '- Answer: yes, apply them', new_string: '' });
+  refused('Edit whose new_string is just result=passed', 'Edit', { old_string: 'result=pending', new_string: 'result=passed' });
+  refused('Edit whose new_string is only the word', 'Edit', { old_string: 'pending', new_string: 'result=passed' });
+  refused('MultiEdit with one Answer line among proposals', 'MultiEdit', { edits: [{ old_string: 'Proposal 1', new_string: 'Proposal one' }, { old_string: 'x', new_string: '- Answer: no' }] });
+  refused('MultiEdit passing the header', 'MultiEdit', { edits: [{ old_string: 'result=pending', new_string: 'result=passed' }] });
+});
+
+test('conductor writers delegated: retro.md stays refused with no claim, another session\'s claim, a stale claim, b\'s claim, or a shell write, and approval.md and an answer file stay refused with the claim', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  const tick = tickWith(root);
+  const refusedWith = (claims, label) => { putClaims(root, claims); const r = writeTool(root, RETRO, tick, 'Write', { content: PROPOSALS }); assert.equal(r.code, 2, label); assert.match(r.err, /record-delegated/, label); };
+  refusedWith({}, 'no claim');
+  refusedWith({ a: claimOf('someone-else') }, "another session's claim");
+  refusedWith({ a: claimOf('S-w', ago(600)) }, 'a stale claim');
+  refusedWith({ b: claimOf() }, "b's claim");
+  putClaims(root, { a: claimOf() });
+  const shell = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `printf 'x\\n' >> ${RETRO}` }, transcript_path: tick, session_id: 'S-w' });
+  assert.equal(shell.code, 2, 'a shell write');
+  for (const file of ['openspec/changes/a/approval.md', ANSWER]) {
+    const r = writeTool(root, file, tick, 'Write', { content: 'x\n' });
+    assert.equal(r.code, 2, file);
+    assert.match(r.err, /record-delegated/, file);
+  }
+});
+
+test('conductor writers delegated: with a\'s live claim, the tick\'s session and a stage agent still cannot write openspec/standing-answers.md, so no agent writes a delegation of a\'s retro, and an answer in a\'s retro.md stays refused until the record-delegated action for a and retro', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  putClaims(root, { a: claimOf() });
+  const tick = tickWith(root);
+  for (const who of [undefined, 'tdd-implementer', 'change-coordinator']) {
+    for (const [tool, input] of [['Write', { content: '- a: retro answers delegated\n' }], ['Edit', { old_string: 'x', new_string: '- a: retro answers delegated' }]]) {
+      const r = writeTool(root, STANDING, tick, tool, input, who);
+      assert.equal(r.code, 2, `${who ?? 'the tick'} ${tool}`);
+      assert.match(r.err, /standing-answers\.md/);
+    }
+  }
+  const answer = { content: `${PROPOSALS}\n- Answer: apply all\n` };
+  assert.equal(writeTool(root, RETRO, tick, 'Write', answer).code, 2, 'an answer before the record-delegated action');
+  assert.equal(writeTool(root, RETRO, tickWith(root, delegation('a', 'retro')), 'Write', answer).code, 0, 'after it, the answers are written as before');
+});
+
+// helper-conductor D-38 (c): every refusal a tick's session gets from the guard is also a line of tick-refusals.jsonl.
+test("conductor writers refusals: a refusal in a tick's session appends one line with the session, the file and the reason; a typed session's or a no-run session's refusal appends nothing", () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const log = join(GUARD.commonDirOf(root), 'devkit', 'tick-refusals.jsonl');
+  const lines = () => (existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
+  const typed = write(root, STANDING, lkRun(2), 'tdd-implementer');
+  const plain = write(root, STANDING, lkTranscript([lkPlain('edit it'), lkAssistant()]), 'tdd-implementer');
+  assert.deepEqual([typed.code, plain.code], [2, 2], 'both are refused');
+  assert.deepEqual(lines(), [], 'a typed session and a session in no run write nothing');
+  const tick = tickWith(root);
+  const before = Date.now();
+  const r = write(root, 'openspec/changes/a/approval.md', tick);
+  assert.equal(r.code, 2);
+  const [only, ...rest] = lines();
+  assert.deepEqual(rest, []);
+  assert.deepEqual(Object.keys(only).sort(), ['at', 'file', 'reason', 'session']);
+  assert.deepEqual([only.session, only.file], ['S-w', 'openspec/changes/a/approval.md']);
+  assert.ok(Date.parse(only.at) >= before - 1000);
+  assert.ok(r.err.includes(only.reason), `the line holds the refusal's text: ${only.reason}`);
+  const sh = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `echo x >> ${STANDING}` }, transcript_path: tick, session_id: 'S-sh' });
+  assert.equal(sh.code, 2);
+  const all = lines();
+  assert.deepEqual([all.length, all[1].session, all[1].file], [2, 'S-sh', STANDING], 'a refusal of the shell too');
+  assert.equal(write(root, 'openspec/changes/a/proposal.md', tick).code, 0, 'a write the guard lets through');
+  assert.equal(lines().length, 2, 'a write let through appends nothing');
+});
+
 test('conductor writers delegated: the typed session and a session in no run write them as before, and an unreadable transcript lets the write through', () => {
   const root = lkProject(['[ ] a'], { a: {} });
   for (const file of ['openspec/changes/a/approval.md', 'openspec/changes/a/retro.md', ANSWER]) {

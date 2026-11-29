@@ -516,7 +516,9 @@ test('roadmap-loop decide: after clears the stage in flight and passes its key, 
 
 // ---------------------------------------------------------------- replies (D-12)
 
-const BLOCKED_PARAMS = { id: 'x', stage: 'Code review', attempt: 3, error: 'timeout', number: 12, phase: 2, list: 'build', base: 'main', installed: '2.46.0', minimum: '2.50.0', verb: 'change', machine: 'avel', taken: 1, places: 1, tag: 'v1.3.0', at: 'd4e5f60', sha: 'a1b2c3d' };
+// Invariant: every blocked reason of the table renders in both languages with these samples, so a key's parameter is a field here (blocked-why.gate-form's `task`, blocked-why.write-refused's `error`).
+// Layer: change-loop.mjs's MESSAGES through render, read by roadmap-loop's blocked lines. Suite: roadmap-loop.test.mjs.
+const BLOCKED_PARAMS = { id: 'x', task: '1.1', stage: 'Code review', attempt: 3, error: 'timeout', number: 12, phase: 2, list: 'build', base: 'main', installed: '2.46.0', minimum: '2.50.0', verb: 'change', machine: 'avel', taken: 1, places: 1, tag: 'v1.3.0', at: 'd4e5f60', sha: 'a1b2c3d' };
 
 test('roadmap-loop replies: a blocked line renders every blocked reason in both languages', () => {
   for (const lang of ['en', 'pt-BR']) {

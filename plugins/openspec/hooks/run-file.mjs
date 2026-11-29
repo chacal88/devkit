@@ -2,15 +2,16 @@
 // git directory. Moved here from `change-loop.mjs`, where they now also carry `placed`, so that `change-loop.mjs` (the place of a change) and `roadmap-loop.mjs` (the run) read it alike;
 // `roadmap-loop.mjs` re-exports `readRun` and `runFilePath`.
 
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { loadavg, cpus } from 'node:os';
-import { isChangeId, isRoadmapName, listRoadmaps, roadmapOfId, mainCheckout, commonDirOf, localRunFilePath, localRunFiles } from './guard.mjs';
+import { isChangeId, isRoadmapName, listRoadmaps, roadmapOfId, mainCheckout, commonDirOf, localRunFilePath, localRunFiles, CLAIM_STALE_MS, claimStaleMs } from './guard.mjs';
 import { LoopUsageError } from './change-loop.mjs'; // used only when a function runs, so the import cycle is harmless
+import { readSlots } from './test-slots.mjs'; // the machine's test ledger, read-only
 
 // The common git directory, the run files and `conductedOf`-style reads of the clone live in guard.mjs (they read files only); this module re-exports them.
-export { commonDirOf, localRunFilePath, localRunFiles };
+export { commonDirOf, localRunFilePath, localRunFiles, CLAIM_STALE_MS, claimStaleMs };
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -25,13 +26,17 @@ export const emptyRun = () => ({
   capacity: null, liveChecked: {},
 });
 
-// A claim is live while its heartbeat is younger than this (D-2); `DEVKIT_CLAIM_STALE_MS`, a whole number of milliseconds from 1000 up, replaces it, for the tests and
-// the real-run proof of a takeover; any other value is ignored.
-export const CLAIM_STALE_MS = 2 * 60 * 60 * 1000;
-export function claimStaleMs(env = process.env) {
-  const text = env.DEVKIT_CLAIM_STALE_MS;
-  return typeof text === 'string' && /^\d+$/.test(text) && Number(text) >= 1000 ? Number(text) : CLAIM_STALE_MS;
+// A claim is live while its heartbeat is younger than `CLAIM_STALE_MS` (D-2), which moved into guard.mjs (D-38 (b): the guard reads a claim too) and is exported again here.
+
+// A train claim is idle, and no longer holds the train, when its heartbeat is older than this and no departure is at work (helper-conductor D-38 (a)3); `DEVKIT_TRAIN_IDLE_MS`,
+// a whole number of milliseconds from 1000 up, replaces it, as `DEVKIT_CLAIM_STALE_MS` does the claim's two hours. A change's claim keeps D-2's two hours.
+export const TRAIN_IDLE_MS = 15 * 60 * 1000;
+export function trainIdleMs(env = process.env) {
+  const text = env.DEVKIT_TRAIN_IDLE_MS;
+  return typeof text === 'string' && /^\d+$/.test(text) && Number(text) >= 1000 ? Number(text) : TRAIN_IDLE_MS;
 }
+// The age after which the departure's lock is no work any more: `LOCK_STALE_MS` of train-loop.mjs, which this hook reads no module of (a test holds the two equal).
+export const TRAIN_LOCK_STALE_MS = 6 * 60 * 60 * 1000;
 
 export const DEFAULT_LIMIT = 80;
 export const DEFAULT_GATES = 2;
@@ -245,7 +250,20 @@ export function localFacts(root, run, env = process.env) {
   const listed = localRunFiles(root);
   const standing = listed.length === 0 ? emptyRun() : readRun(listed[0].file);
   const boarded = listed.some(({ file }) => { const r = readRun(file); return r.task !== null && Object.values(r.holds).some((h) => h.kind === 'boarded'); });
-  return { archived, open, load, limit: limitOf(env.CLAUDE_PLUGIN_OPTION_LOAD_LIMIT), heldPlaces, escalationsAnswered, train: standing.train, trainOwnerWait: '@train' in standing.ownerWaits, boarded };
+  return { archived, open, load, limit: limitOf(env.CLAUDE_PLUGIN_OPTION_LOAD_LIMIT), heldPlaces, escalationsAnswered, train: standing.train, trainOwnerWait: '@train' in standing.ownerWaits, boarded, trainAtWork: trainAtWorkOf(root, env) };
+}
+
+// Whether a departure is at work (D-38 (a)3), from files only: its lock under the common git directory younger than the lock's six hours, or a live whole suite of owner `@train`
+// or a live `trainWaiting` in the machine's test ledger.
+export function trainAtWorkOf(root, env = process.env, now = Date.now()) {
+  const common = commonDirOf(root);
+  if (common !== null) {
+    try { if (now - statSync(join(common, 'devkit', 'train.lock')).mtimeMs < TRAIN_LOCK_STALE_MS) return true; } catch { /* no lock */ }
+  }
+  try {
+    const ledger = readSlots({ env });
+    return ledger.suite?.owner === '@train' || ledger.trainWaiting !== null;
+  } catch { return false; }
 }
 
 // `run.occupied` pruned to the open ids, as the place rule needs it before `placeDecision` (D-3): an entry of a change no longer open holds no place.
@@ -263,6 +281,14 @@ export function liveClaim(claim, now = Date.now()) {
   if (!claim) return false;
   const beat = Date.parse(claim.heartbeat ?? '');
   return Number.isFinite(beat) && timeOf(now) - beat < claimStaleMs();
+}
+
+// Whether a train claim still holds the train (D-38 (a)3): it is live (D-2's two hours) and either its heartbeat is younger than the idle bound or a departure is at work
+// (`facts.trainAtWork`). A claim whose session ended with no departure at work is idle after fifteen minutes and is claimed again by the next tick.
+export function trainClaimBusy(train, facts = {}, now = Date.now(), env = process.env) {
+  const claim = train?.claim;
+  if (!liveClaim(claim, now)) return false;
+  return facts.trainAtWork === true || timeOf(now) - Date.parse(claim.heartbeat) < trainIdleMs(env);
 }
 
 // The check a hold's `recheckAt` makes: due at or before now, and a time that does not parse is due (the tick decides).
@@ -287,7 +313,7 @@ function holdReady(id, hold, run, facts, now) {
 function trainReady(facts, now) {
   if (!facts.boarded) return false;
   const train = facts.train ?? { claim: null, hold: null };
-  if (liveClaim(train.claim, now)) return false;
+  if (trainClaimBusy(train, facts, now)) return false;
   const hold = train.hold;
   if (hold === null) return true;
   if (hold.kind === 'github') return due(hold.recheckAt, now);
@@ -312,7 +338,7 @@ export function tickReady(run, facts, now = Date.now()) {
   const at = timeOf(now);
   if (!run.task) return { ready: null, why: 'no-task' };
   const live = Object.values(run.claims).filter((c) => liveClaim(c, at));
-  if (run.stopping) return { ready: null, why: live.length || liveClaim(facts.train?.claim, at) ? 'stopping-busy' : 'stopping' };
+  if (run.stopping) return { ready: null, why: live.length || trainClaimBusy(facts.train, facts, at) ? 'stopping-busy' : 'stopping' };
   const queue = run.queue.filter(isChangeId);
   const over = (id) => facts.archived.has(id) || run.holds[id]?.kind === 'archived' || run.holds[id]?.kind === 'skipped';
   if (queue.every(over)) return { ready: null, why: 'done' };

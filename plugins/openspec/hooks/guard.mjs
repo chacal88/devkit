@@ -52,7 +52,7 @@
 // Bypass: start Claude Code with DEVKIT_BYPASS=1 (a prefix inside the command
 // string does not reach this process). CI ignores it.
 
-import { readFileSync, existsSync, readdirSync, statSync, realpathSync, appendFileSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync, realpathSync, appendFileSync, mkdirSync } from 'node:fs';
 import { join, resolve, relative, dirname, isAbsolute, sep, basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { homedir } from 'node:os';
@@ -69,7 +69,25 @@ function readStdin() {
   try { return JSON.parse(readFileSync(0, 'utf8') || '{}'); } catch { return {}; }
 }
 
+// The write target being judged, `{ input, file }`, while `guardEdit` and the shell's `judge` run: a refusal of it by a tick's session is also recorded (D-38 (c)).
+let refusing = null;
+
+// One JSON line `{ at, session, file, reason }` in `<git common dir>/devkit/tick-refusals.jsonl` (the file relative to its root), only for a tick's session: the loop reads it to tell a write the
+// guard refused from a stage that did nothing. A write that fails is ignored and never changes the refusal.
+function recordRefusal({ input, file }, reason) {
+  try {
+    if (!inTick(input)) return;
+    const target = resolve(input.cwd || process.cwd(), file);
+    const root = findRoot(dirname(target));
+    const common = root === null ? null : commonDirOf(root);
+    if (common === null) return;
+    mkdirSync(join(common, 'devkit'), { recursive: true });
+    appendFileSync(join(common, 'devkit', 'tick-refusals.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), session: input.session_id ?? null, file: relative(root, target), reason })}\n`);
+  } catch { /* the refusal stands without its line */ }
+}
+
 function block(reason) {
+  if (refusing) recordRefusal(refusing, reason);
   process.stderr.write(`devkit guard: ${reason}\n`);
   process.exit(2);
 }
@@ -1541,6 +1559,47 @@ function inTick(input) {
   try { return roadmapRunOf(input)?.command === 'roadmap tick'; } catch { return false; }
 }
 
+// A claim is live while its heartbeat is younger than this (D-2); `DEVKIT_CLAIM_STALE_MS`, a whole number of milliseconds from 1000 up, replaces it, for the tests and
+// the real-run proof of a takeover; any other value is ignored. Here since D-38 (b), where the guard reads a claim; run-file.mjs exports both again.
+export const CLAIM_STALE_MS = 2 * 60 * 60 * 1000;
+export function claimStaleMs(env = process.env) {
+  const text = env.DEVKIT_CLAIM_STALE_MS;
+  return typeof text === 'string' && /^\d+$/.test(text) && Number(text) >= 1000 ? Number(text) : CLAIM_STALE_MS;
+}
+
+// Whether a run file of the clone holds the live claim of `change` for the session of `input` (D-38 (b)): `claims.<change>.session` is the hook input's `session_id` and its heartbeat is younger
+// than the claim bound. Files only; any error reads as no claim.
+function holdsClaim(root, input, change) {
+  const session = input.session_id;
+  if (typeof session !== 'string' || session === '') return false;
+  for (const { file } of localRunFiles(root)) {
+    try {
+      const claims = JSON.parse(readFileSync(file, 'utf8'))?.claims;
+      if (claims === null || typeof claims !== 'object' || !Object.hasOwn(claims, change)) continue;
+      const beat = Date.parse(claims[change]?.heartbeat ?? '');
+      if (claims[change]?.session === session && Number.isFinite(beat) && Date.now() - beat < claimStaleMs()) return true;
+    } catch { /* a run file that cannot be read holds no claim */ }
+  }
+  return false;
+}
+
+// The text a `Write`, `Edit` or `MultiEdit` shows it writes (its content, or each edit's two strings); null for any other tool, the shell included, or a call whose text is not all strings.
+function writtenText(input) {
+  const ti = input.tool_input || {};
+  const texts = input.tool_name === 'Write' ? [ti.content]
+    : input.tool_name === 'Edit' ? [ti.old_string, ti.new_string]
+      : input.tool_name === 'MultiEdit' && Array.isArray(ti.edits) ? ti.edits.flatMap((e) => [e?.old_string, e?.new_string]) : null;
+  return texts !== null && texts.length > 0 && texts.every((t) => typeof t === 'string') ? texts : null;
+}
+
+// A retro's proposals (D-38 (b)): a tick's session that holds the live claim of the change writes `retro.md` with a tool that shows its text, and none of that text holds an answer
+// (a line `- Answer:`) or the passed result (`result=passed`, in a header or alone).
+function retroProposals(root, input, change) {
+  const texts = writtenText(input);
+  if (texts === null || !holdsClaim(root, input, change)) return false;
+  return !texts.some((t) => /^\s*-\s*Answer:/m.test(t) || /result\s*=\s*passed/i.test(t));
+}
+
 // Whether the tick's output in the transcript holds the `record-delegated` action for `change` and `gate`: the JSON that follows the `devkit-roadmap:` line.
 function recordedDelegation(input, { change, gate }) {
   const events = transcriptEvents(input) ?? [];
@@ -1577,13 +1636,19 @@ function writerViolation(root, input, file) {
   try {
     if (recordedDelegation(input, delegated)) return null;
   } catch { return null; }
-  return `${rel} is a gate the owner answers: a roadmap tick's session writes it only for a delegated gate, after the loop's record-delegated action for ${delegated.change} and ${delegated.gate}`;
+  const retro = delegated.gate === 'retro';
+  try {
+    if (retro && retroProposals(root, input, delegated.change)) return null;
+  } catch { return null; }
+  return `${rel} is a gate the owner answers: a roadmap tick's session writes it only for a delegated gate, after the loop's record-delegated action for ${delegated.change} and ${delegated.gate}`
+    + (retro ? `; the session that holds the claim of ${delegated.change} writes the retro's proposals with the Write tool, never through the shell and never an answer or result=passed` : '');
 }
 
 function guardEdit(input) {
   const ti = input.tool_input || {};
   const file = ti.file_path || ti.notebook_path || ti.path;
   if (!file) return;
+  refusing = { input, file };
   // The root comes from the file, not the session: a file in a linked worktree
   // is gated by that worktree's change, and by that root's own opt-in.
   const root = findRoot(dirname(resolve(input.cwd || process.cwd(), file)));
@@ -1630,6 +1695,11 @@ function guardBash(input) {
   const SHELL = '(Writing it through the shell is gated the same way.)';
   // One target, judged by its own root; `prefix` starts every refusal ('' for the shell writes, 'patch writes <path>: ' for a patch).
   const judge = (t, prefix) => {
+    refusing = { input, file: t };
+    judgeTarget(t, prefix);
+    refusing = null;
+  };
+  const judgeTarget = (t, prefix) => {
     const root = findRoot(dirname(t));
     const writer = root && optedIn(root) ? writerViolation(root, input, t) : null;
     if (writer) block(`${writer} (Writing it through the shell is gated the same way.)`);

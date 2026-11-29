@@ -3,7 +3,7 @@
 // fixture builds its run files and folders in the test's temporary folder (ADR 0026) and reads no git history.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, realpathSync, chmodSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, realpathSync, chmodSync, existsSync, utimesSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
@@ -15,6 +15,7 @@ import { render, nextAction } from './change-loop.mjs';
 import * as CHANGE_LOOP_MODULE from './change-loop.mjs';
 import * as GUARD from './guard.mjs';
 import { listWorktrees, approvalState } from './deliver-check.mjs';
+import * as RUN_FILE from './run-file.mjs';
 import { runFilePath, runFiles, runFileOfChange, readRun, emptyRun, tickReady, localFacts, localRunFilePath, localRunFiles, pruneOccupied, CLAIM_STALE_MS, limitOf, capacityOf, gatesOf, concurrencyOf } from './run-file.mjs';
 import { placeDecision, limitOf as limitOfLoop, sweepRun, helperEnd, sessionDecide, runCommand, capSentence, mergeGate, boardOf } from './roadmap-loop.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
@@ -667,6 +668,52 @@ test('conductor AC-7 helper-next: a gate the standing answers delegate ends with
   assert.equal(existsSync(join(root, 'openspec', 'changes', 'a', 'approval.md')), false);
 });
 
+// helper-conductor D-38 (c): the guard's refusals of a tick's session, one JSON line each, in the common git directory.
+const refusalFile = (root) => join(GUARD.commonDirOf(root), 'devkit', 'tick-refusals.jsonl');
+const putRefusals = (root, lines) => { const file = refusalFile(root); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, lines.map((l) => `${JSON.stringify(l)}\n`).join('')); };
+const REFUSED = 'devkit guard: openspec/changes/a/retro.md is a gate the owner answers: a roadmap tick\'s session writes it only for a delegated gate';
+const refusal = (over = {}) => ({ at: new Date().toISOString(), session: 'T1', file: 'openspec/changes/a/retro.md', reason: REFUSED, ...over });
+// An implementation step handed once, then the same step back with `--after` its key: the change loop's own end is `no-progress`.
+const sameStepBack = (root, opts = {}) => {
+  approve(root);
+  const first = jsonOf(helperNext(root, 'a', [], opts).stdout);
+  assert.equal(first.kind, 'agent', JSON.stringify(first));
+  return (extra = []) => helperNext(root, 'a', ['--after', first.progressKey, ...extra], opts);
+};
+
+test("conductor AC-7 helper-next: a no-progress end after this session's refused write since its claim ends blocked write-refused naming the file, with the owner's line", () => {
+  const root = claimedChange();
+  const again = sameStepBack(root);
+  putRefusals(root, [refusal({ file: 'openspec/changes/a/approval.md', at: new Date(Date.now() - 2000).toISOString() }), refusal()]);
+  const r = again();
+  const end = jsonOf(r.stdout);
+  assert.deepEqual([end.kind, end.end], ['end', { state: 'blocked', why: 'write-refused' }], r.stdout);
+  assert.equal(end.reply, render('en', 'blocked', { id: 'a', why: 'write-refused', stage: end.params.stage, error: REFUSED }), 'the newest line names the refusal');
+  assert.match(end.reply, /openspec\/changes\/a\/retro\.md/);
+  const run = fileOf(root);
+  assert.deepEqual([run.holds.a.kind, run.holds.a.params.why, run.ownerWaits.a.gate, run.ownerWaits.a.questions, run.claims.a], ['blocked', 'write-refused', 'decision', [end.reply], undefined]);
+});
+
+test('conductor AC-7 helper-next: a refusal of another session, or one older than the claim, leaves the no-progress end as it is', () => {
+  const root = claimedChange();
+  const again = sameStepBack(root);
+  putRefusals(root, [refusal({ session: 'someone-else' }), refusal({ at: minutes(-10) })]);
+  const end = jsonOf(again().stdout);
+  assert.deepEqual([end.kind, end.end], ['end', { state: 'blocked', why: 'no-progress' }]);
+  assert.equal(fileOf(root).holds.a.params.why, 'no-progress');
+});
+
+test('conductor AC-7 tick: a claim drops the refusal lines older than the claim bound', () => {
+  const { root } = conducted(['[ ] a', '[ ] b'], '2');
+  const now = Date.now();
+  const keep = refusal({ at: new Date(now - 60_000).toISOString() });
+  putRefusals(root, [refusal({ at: new Date(now - 3 * 3_600_000).toISOString() }), keep, refusal({ at: new Date(now - 2 * 3_600_000 - 1000).toISOString() })]);
+  assert.equal(ticked(tick(root)).claim.change, 'a');
+  const lines = readFileSync(refusalFile(root), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  assert.deepEqual(lines, [keep], 'only the line younger than the claim bound stays');
+  assert.equal(ticked(tick(root, 'T2')).claim.change, 'b');
+});
+
 test('conductor AC-4 helper-next: an implementation step keeps the claim, renews its heartbeat, takes the place and prunes the occupied entry of a removed change', () => {
   const root = claimedChange({ run: { occupied: { gone: { at: AT } } } });
   approve(root);
@@ -1017,6 +1064,109 @@ test('conductor AC-18 train-end: a change left with why red is blocked with trai
   assert.equal(ticked(tick(root, 'T2')).claim.change, 'b');
   assert.equal(trainEnd(root, 'merged', ['--change', 'a', '--why', 'late']).code, 3);
   assert.equal(trainEnd(root, 'nonsense').code, 3);
+});
+
+test('conductor AC-18 train-end: a blocked end writes the @train line of gate decision with its question, releases the claim, and answered clears it; --question is refused with any other kind and needed with blocked', () => {
+  const { root } = conducted(['[ ] a', '[ ] b'], '2');
+  patchFile(root, 'default', (run) => ({ ...run, holds: { b: boardedHold() } }));
+  ticked(tick(root));
+  assert.equal(trainEnd(root, 'blocked').code, 3, 'blocked needs --question');
+  assert.equal(trainEnd(root, 'blocked', ['--question', '']).code, 3, 'an empty question is no question');
+  for (const kind of ['departed', 'merged', 'owner', 'base-red']) assert.equal(trainEnd(root, kind, ['--question', 'x']).code, 3, `${kind} takes no --question`);
+  assert.notEqual(fileOf(root).train.claim, null, 'a refused call releases nothing');
+  const end = trainEnd(root, 'blocked', ['--question', 'the pull request of train 2 is blocked: a check failed']);
+  assert.equal(end.code, 0, end.stdout);
+  const run = fileOf(root);
+  assert.deepEqual([run.ownerWaits['@train'].gate, run.ownerWaits['@train'].questions, run.train.hold.kind, run.train.claim], ['decision', ['the pull request of train 2 is blocked: a check failed'], 'owner', null]);
+  assert.equal(ticked(tick(root, 'T2')).claim.change, 'a', 'no train is dispatched while the line stands');
+  patchFile(root, 'default', (r) => ({ ...r, claims: {} }));
+  assert.equal(cmd(root, ['answered', '--change', '@train', '--gate', 'decision', ...FLAGS]).code, 0);
+  assert.equal(ticked(tick(root, 'T3')).claim.train, true, 'answered: the train is dispatched again');
+});
+
+// A heartbeat `m` minutes ago (the tick reads the clock; the fixed NOW of this file is a day old).
+const ago = (m) => new Date(Date.now() - m * 60_000).toISOString();
+const idleClaim = (over = {}) => ({ session: 'TT', at: ago(60), heartbeat: ago(20), ...over });
+// The env a tick runs with: a state folder of its own, so the machine's ledger is not read.
+const stateEnv = () => { const dir = tmpFolder('devkit-conductor-state-'); return { dir, env: { ...cleanEnvLoop, DEVKIT_STATE_DIR: dir } }; };
+const trainLockOf = (root) => join(GUARD.commonDirOf(root), 'devkit', 'train.lock');
+const writeLock = (root, minutesOld) => { const file = trainLockOf(root); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, '1\n'); const at = new Date(Date.now() - minutesOld * 60_000); utimesSync(file, at, at); };
+const writeLedger = (dir, ledger) => writeFileSync(join(dir, 'test-slots.json'), JSON.stringify({ version: 1, suite: null, trainWaiting: null, gates: [], ...ledger }));
+const boardedWithTrain = (root, train) => patchFile(root, 'default', (run) => ({ ...run, holds: { b: boardedHold() }, train }));
+
+test('conductor AC-18 train claim: TRAIN_IDLE_MS is fifteen minutes, DEVKIT_TRAIN_IDLE_MS from 1000 up replaces it, and trainClaimBusy reads the heartbeat and the work', async () => {
+  assert.equal(RUN_FILE.TRAIN_IDLE_MS, 15 * 60_000);
+  assert.equal(RUN_FILE.TRAIN_LOCK_STALE_MS, (await import('./train-loop.mjs')).LOCK_STALE_MS, "the hook reads the departure's lock by the bound the departure uses");
+  const at = Date.now();
+  const claim = (m) => ({ session: 's', at: ago(m + 1), heartbeat: ago(m) });
+  const busy = (train, facts = {}, env = {}) => RUN_FILE.trainClaimBusy(train, facts, at, env);
+  assert.equal(busy({ claim: claim(5), hold: null }), true, 'a fresh heartbeat');
+  assert.equal(busy({ claim: claim(20), hold: null }), false, 'idle past the bound');
+  assert.equal(busy({ claim: claim(20), hold: null }, { trainAtWork: true }), true, 'at work, whatever the heartbeat');
+  assert.equal(busy({ claim: claim(200), hold: null }, { trainAtWork: true }), false, 'a claim past the two hours is no claim');
+  assert.equal(busy({ claim: null, hold: null }, { trainAtWork: true }), false);
+  assert.equal(busy({ claim: claim(5), hold: null }, {}, { DEVKIT_TRAIN_IDLE_MS: '60000' }), false, 'a bound of one minute');
+  assert.equal(busy({ claim: claim(20), hold: null }, {}, { DEVKIT_TRAIN_IDLE_MS: '3600000' }), true, 'a bound of one hour');
+  for (const bad of ['999', '1.5', 'x', '']) assert.equal(busy({ claim: claim(20), hold: null }, {}, { DEVKIT_TRAIN_IDLE_MS: bad }), false, bad);
+});
+
+test('conductor AC-18 train claim: a live claim whose heartbeat is older than the idle bound, with no train lock and no @train entry in the ledger, is claimed again by the next tick', () => {
+  const { root } = conducted(['[ ] a', '[ ] b'], '2');
+  const { env } = stateEnv();
+  boardedWithTrain(root, { claim: idleClaim(), hold: null });
+  const t = ticked(tick(root, 'T2', [], { env }));
+  assert.equal(t.claim?.train, true, JSON.stringify(t));
+  assert.equal(fileOf(root).train.claim.session, 'T2');
+  // A departure lock older than the lock's six hours is no work either.
+  const old = conducted(['[ ] a', '[ ] b'], '2');
+  boardedWithTrain(old.root, { claim: idleClaim(), hold: null });
+  writeLock(old.root, 7 * 60);
+  assert.equal(ticked(tick(old.root, 'T2', [], { env })).claim?.train, true, 'a lock older than six hours');
+});
+
+test('conductor AC-18 train claim: an idle-old heartbeat with the train lock live, a live @train suite or trainWaiting in the ledger, or a fresh heartbeat, keeps the claim busy', () => {
+  const claimed = (setup, claim = idleClaim()) => {
+    const { root } = conducted(['[ ] a', '[ ] b'], '2');
+    const { dir, env } = stateEnv();
+    boardedWithTrain(root, { claim, hold: null });
+    setup(root, dir);
+    const t = ticked(tick(root, 'T2', [], { env }));
+    assert.equal(t.claim?.train, undefined, 'no second train');
+    assert.equal(fileOf(root).train.claim.session, claim.session, 'the claim stays');
+    return t;
+  };
+  assert.equal(claimed(() => {}, { session: 'TT', at: ago(10), heartbeat: ago(5) }).claim.change, 'a', 'a fresh heartbeat: the changes go on');
+  claimed((root) => writeLock(root, 30));
+  claimed((root, dir) => writeLedger(dir, { suite: { owner: '@train', pid: process.pid, clone: '/c', at: ago(1) } }));
+  claimed((root, dir) => writeLedger(dir, { trainWaiting: { pid: process.pid, clone: '/c', at: ago(1) } }));
+});
+
+test("conductor AC-18 train claim: mergeGate, the sweep and the stop's end read an idle train claim as no train under way", () => {
+  const { env } = stateEnv();
+  const gate = (train) => {
+    const { root } = conducted(['[ ] a']);
+    patchFile(root, 'default', (run) => ({ ...run, train }));
+    return mergeGate(MERGE(), 'a', fileOf(root), { start: root, lang: 'en', env });
+  };
+  assert.equal(gate({ claim: idleClaim({ heartbeat: ago(5) }), hold: null }).kind, 'end', 'a fresh claim holds the merge');
+  assert.equal(gate({ claim: idleClaim(), hold: null }).step, 'enable-auto-merge', 'an idle claim hands the merge step');
+
+  const sweep = (heartbeat) => {
+    const { root } = conducted(['[ ] a']);
+    patchFile(root, 'default', (run) => ({ ...run, holds: { a: { kind: 'github', at: ago(11), recheckAt: ago(1), params: { why: 'train' } } }, train: { claim: idleClaim({ heartbeat }), hold: null } }));
+    return ticked(tick(root, 'T2', [], { env })).claim?.change;
+  };
+  assert.equal(sweep(ago(5)), undefined, 'a fresh claim re-arms the held merge');
+  assert.equal(sweep(ago(20)), 'a', 'an idle claim leaves the held item claimable');
+
+  const stop = (heartbeat) => {
+    const { root } = conducted(['[ ] a']);
+    patchFile(root, 'default', (run) => ({ ...run, train: { claim: idleClaim({ heartbeat }), hold: null } }));
+    doRun(root, 'stop', { env });
+    return fileOf(root).ended?.why ?? null;
+  };
+  assert.equal(stop(ago(5)), null, 'a fresh claim keeps the run stopping');
+  assert.equal(stop(ago(20)), 'stopped', 'an idle claim lets the end be recorded at once');
 });
 
 test('conductor AC-18 tick: a boarded change of alpha and one of the default run give one train claim, in roadmap-run.json', () => {
@@ -1469,6 +1619,28 @@ test('conductor AC-22 train-merge: the held item is claimed again by the next ti
   assert.equal(gateOf1(root).step, 'enable-auto-merge');
 });
 
+test("conductor AC-22 test-run --train renews the train claim's heartbeat when its slot is taken and when its command ends", async () => {
+  const { root } = conducted(['[ ] a', '[ ] b'], '2');
+  const { env } = stateEnv();
+  const out = tmpFolder('devkit-conductor-out-');
+  const old = ago(10);
+  patchFile(root, 'default', (run) => ({ ...run, train: { claim: { session: 'TT', at: old, heartbeat: old }, hold: null } }));
+  const seen = join(out, 'during.json');
+  const started = Date.now();
+  const r = await runCommand(['test-run', '--train', '--kind', 'suite', ...FLAGS, '--', `cp ${runFilePath(root)} ${seen}; sleep 1.2`], { cwd: root, env, gh: OFFLINE_GH });
+  assert.equal(r.code, 0, r.stderr);
+  const during = JSON.parse(readFileSync(seen, 'utf8')).train.claim;
+  assert.ok(Date.parse(during.heartbeat) >= started - 1000, `renewed when the slot was taken: ${during.heartbeat}`);
+  const after = fileOf(root).train.claim;
+  assert.ok(Date.parse(after.heartbeat) - Date.parse(during.heartbeat) >= 1000, `renewed again when the command ended: ${during.heartbeat} then ${after.heartbeat}`);
+  assert.deepEqual([after.session, after.at], ['TT', old], 'only the heartbeat moves');
+  // No train claim: nothing is written to the run file by the renewal.
+  patchFile(root, 'default', (run) => ({ ...run, train: { claim: null, hold: null } }));
+  const none = await runCommand(['test-run', '--train', '--kind', 'suite', ...FLAGS, '--', 'true'], { cwd: root, env, gh: OFFLINE_GH });
+  assert.equal(none.code, 0);
+  assert.equal(fileOf(root).train.claim, null);
+});
+
 test('conductor AC-22 live-check: an openspec-only merge step gets live-check first, then the merge step once its head passed, and a new head runs it again', () => {
   const { root } = conducted(['[ ] a'], '1', { config: LIVE_CONFIG() });
   const head = 'a'.repeat(40);
@@ -1777,6 +1949,40 @@ test('conductor locks stop: a drive that ended at a delegated gate, nothing clai
   allowed({ claims: { a: mine({ heartbeat: minutes(-600) }) } }, 'no-claim');
 });
 
+const trainMine = (over = {}) => ({ claim: mine(over), hold: null });
+
+test("conductor locks stop: a tick's session holding the live train claim with no train hold and no background task is refused once, naming train-loop next and train-end; the repeat is let through", () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  lockRun(root, { train: trainMine() });
+  const transcript = tickRun(root);
+  withTmp((tmp) => {
+    const input = lkStopInput(root, transcript, quiet);
+    const first = roadmapStopDecision(input, lkOpts());
+    assert.deepEqual([first.decision, first.why, first.change], ['refuse', 'train-claim-open', '@train']);
+    assert.match(first.reason, /train-loop\.mjs next/);
+    assert.match(first.reason, /train-end --kind departed\|merged\|owner\|base-red\|blocked/);
+    assert.match(recordOf(tmp).key, /^tick:@train:/);
+    const again = roadmapStopDecision(input, lkOpts());
+    assert.deepEqual([again.decision, again.why], ['allow', 'same-state'], 'refused once');
+  });
+  // The claim is in the default run file whichever roadmap the session's run names.
+  lockRun(root, { claims: {} }, 'alpha');
+  const alpha = stopOn(root, tickRun(root, 'devkit-roadmap: alpha 1'));
+  assert.deepEqual([alpha.d.decision, alpha.d.why], ['refuse', 'train-claim-open']);
+});
+
+test('conductor locks stop: a train claim with a recorded train hold, a background task, or another session\'s claim lets the stop through', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const transcript = tickRun(root);
+  const allowed = (patch, extra = quiet) => { lockRun(root, patch); const r = stopOn(root, transcript, extra); assert.equal(r.d.decision, 'allow', JSON.stringify(patch)); nothingRecorded(r.tmp); };
+  const github = { kind: 'github', at: minutes(0), recheckAt: minutes(10) };
+  allowed({ train: { claim: null, hold: github } });
+  allowed({ train: trainMine() }, { background_tasks: [{ id: 'agent-0001', type: 'subagent', status: 'running' }] });
+  allowed({ train: trainMine({ session: 'someone-else' }) });
+  allowed({ train: trainMine({ heartbeat: minutes(-600) }) });
+  allowed({ train: { claim: mine(), hold: github } });
+});
+
 test('conductor locks stop: a named run\'s stop rule reads its own run file', () => {
   const root = lkProject(['[ ] a'], { a: {} });
   lockRun(root, { claims: { a: mine() } });
@@ -1896,6 +2102,31 @@ test('conductor skill tick: the tick part runs tick, carries out its output and 
   assert.match(part, /requirements-grill/);
   assert.match(part, /Workflow/);
   assert.match(part, /devkit-roadmap-tick:/);
+});
+
+test('conductor skill tick: step 3 maps every train-loop end to its train-end kind', () => {
+  const part = tickPart();
+  const step = part.slice(part.indexOf('\n3. The train:'), part.indexOf('\n4. The pushes:'));
+  assert.ok(step.length > 0, 'step 3 is found');
+  assert.match(step, /`train-auto-merge-on`, `train-checks` and `train-running` give `--kind departed`/);
+  assert.match(step, /`train-ready` gives `--kind owner`/);
+  assert.match(step, /`train-nothing` gives `--kind merged`/);
+  assert.match(step, /`result` of `base-red` gives `--kind base-red`/);
+  assert.match(step, /--change <id> --why red\|conflict/);
+  assert.match(step, /`blocked` end of `train-loop\.mjs` \(`train-blocked`, `unreadable` or the train setting's own refusal\) gives `--kind blocked --question "<the end's reply>"`/);
+  for (const kind of ['departed', 'merged', 'owner', 'base-red', 'blocked']) assert.ok(step.includes(`--kind ${kind}`), kind);
+});
+
+test("conductor skill tick: the retro's retro.md is written with the Write tool, proposals only", () => {
+  const part = tickPart();
+  assert.match(part, /the change's `retro\.md` is written with the Write tool, never through the shell/);
+  assert.match(part, /the proposals only, with no `- Answer:` line and the header `result=pending`/);
+  assert.match(part, /the owner's answers or a delegation's are written only after the `record-delegated` action/);
+});
+
+test('conductor skill tick: an action is reported with --after only after its last tool call returned', () => {
+  const part = tickPart();
+  assert.match(part, /An action is reported with `--after` only after its last tool call has returned, never in the same message as that call/);
 });
 
 test('conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run', () => {

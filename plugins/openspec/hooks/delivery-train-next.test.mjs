@@ -209,16 +209,156 @@ test('setup AC-2 train: the blocked train reply lists the missing merge facts wi
   assert.ok(reply.includes(`${detail.error}.`), 'the reply holds the error as written');
 });
 
+// Invariant: auto-merge is enabled, pinned to the train head, while GitHub cannot merge the train yet (helper-conductor D-38: a CLEAN
+// pull request is merged directly). Layer: train-loop.mjs's `next` on the simulated GitHub. Suite: the delivery-train files.
 test('delivery-train P9 N8: trunk-auto with auto-merge off enables it with --merge, pinned to the train head', () => {
   const p = project();
   addChange(p, 'alpha');
   const { number, head } = liveTrain(p);
+  p.sim.setPr(number, { mergeStateStatus: 'BLOCKED' });
   const r = nextIn(p);
   assert.deepEqual([r.code, r.action.kind, r.action.step], [0, 'session', 'enable-auto-merge']);
   assert.deepEqual(r.action.detail.command, ['gh', 'pr', 'merge', String(number), '--auto', '--merge', '--match-head-commit', head]);
   assert.equal(perform(p, r.action).status, 0);
   assert.equal(p.sim.pr(number).autoMerge, 'merge');
   assert.ok(p.sim.calls().some((c) => c.join(' ') === `pr merge ${number} --auto --merge --match-head-commit ${head}`));
+});
+
+// helper-conductor D-38 (a)1: a train pull request GitHub reports CLEAN is merged directly, within five bounds (one row each below).
+const directBody = (n, number, head) => `devkit train ${n}: direct merge. GitHub reported pull request #${number} CLEAN at ${head} (every required check passed, no conflict), where auto-merge is refused or not needed.`;
+const cleanTrain = () => {
+  const p = project();
+  addChange(p, 'alpha');
+  const t = liveTrain(p);
+  p.sim.setChecks(t.number, GREEN);
+  return { p, ...t };
+};
+
+test('helper-conductor D-38 trunk-auto: a clean train pull request with green checks, a current record and no auto-merge gives merge-train, not enable-auto-merge, and no record-direct-merge or push-train step comes before it', () => {
+  const { p, number } = cleanTrain();
+  const r = nextIn(p);
+  assert.deepEqual([r.code, r.action.kind, r.action.step], [0, 'session', 'merge-train']);
+  assert.equal(r.action.detail.number, number);
+  assert.equal(r.action.progressKey, `merge-train@${number}`);
+  assert.ok(!['record-direct-merge', 'push-train', 'enable-auto-merge'].includes(r.action.step));
+});
+
+test('helper-conductor D-38 bound 3: a clean train pull request gives merge-train, its command exactly gh pr merge <number> --merge --match-head-commit <head> --body <text>, with no --auto, no --admin and no --force', () => {
+  const { p, number, head, n } = cleanTrain();
+  const r = nextIn(p);
+  assert.equal(r.action.step, 'merge-train');
+  assert.deepEqual(r.action.detail.command, ['gh', 'pr', 'merge', String(number), '--merge', '--match-head-commit', head, '--body',
+    `devkit train ${n}: direct merge. GitHub reported pull request #${number} CLEAN at ${head} (every required check passed, no conflict), where auto-merge is refused or not needed.`]);
+  assert.ok(!r.action.detail.command.some((a) => a === '--admin' || a === '--auto' || a.startsWith('--force')));
+  assert.doesNotMatch(r.action.detail.command.at(-1), /[`$"'\n]/, 'the body can be run as given in Bash');
+});
+
+test("helper-conductor D-38 bound 4: merge-train adds no commit to the train branch: the train branch's head before the merge equals the --match-head-commit value and the pull request's headRefOid, and the checkout's HEAD and origin's train/<n> are unchanged by next", () => {
+  const { p, number, head, n } = cleanTrain();
+  const headBefore = gitOf(p, 'rev-parse', 'HEAD');
+  const originTrain = () => git(p.t.originDir, 'rev-parse', `refs/heads/train/${n}`);
+  const logBefore = gitOf(p, 'log', '--all', '--format=%H');
+  const r = nextIn(p);
+  assert.equal(r.action.step, 'merge-train');
+  const listed = JSON.parse(spawnSync('gh', ['pr', 'list', '--state', 'all', '--json', 'number,headRefOid'], { cwd: p.t.main, env: depEnv(p), encoding: 'utf8' }).stdout);
+  assert.equal(listed.find((x) => x.number === number).headRefOid, head);
+  assert.equal(r.action.detail.command[6], head);
+  assert.equal(originTrain(), head);
+  assert.equal(gitOf(p, 'rev-parse', 'HEAD'), headBefore);
+  assert.equal(gitOf(p, 'log', '--all', '--format=%H'), logBefore, 'next wrote no commit');
+});
+
+test('helper-conductor D-38 bound 2: a train pull request GitHub reports BLOCKED, BEHIND, UNSTABLE, DIRTY, UNKNOWN or HAS_HOOKS, or with a check pending, keeps the old path: update-train for BEHIND, enable-auto-merge with --auto pinned to its head for every other: auto-merge already on ends train-auto-merge-on, CLEAN included', () => {
+  const { p, number, head } = cleanTrain();
+  for (const status of ['BLOCKED', 'UNSTABLE', 'DIRTY', 'UNKNOWN', 'HAS_HOOKS']) {
+    p.sim.setPr(number, { mergeStateStatus: status });
+    const r = nextIn(p);
+    assert.equal(r.action.step, 'enable-auto-merge', status);
+    assert.deepEqual(r.action.detail.command, ['gh', 'pr', 'merge', String(number), '--auto', '--merge', '--match-head-commit', head], status);
+  }
+  p.sim.setPr(number, { mergeStateStatus: 'BLOCKED' });
+  p.sim.setChecks(number, PENDING);
+  assert.equal(nextIn(p).action.step, 'enable-auto-merge', 'a check pending (GitHub reports BLOCKED)');
+  p.sim.setChecks(number, GREEN);
+  p.sim.setPr(number, { mergeStateStatus: 'BEHIND' });
+  assert.equal(nextIn(p).action.step, 'update-train');
+  p.sim.setAutoMerge(number, 'merge');
+  for (const status of ['BLOCKED', 'UNSTABLE', 'DIRTY', 'UNKNOWN', 'HAS_HOOKS', 'CLEAN']) {
+    p.sim.setPr(number, { mergeStateStatus: status });
+    assert.deepEqual(endOf(nextIn(p)), [1, 'end', 'waiting-on-github', 'train-auto-merge-on'], `auto-merge on, ${status}`);
+  }
+});
+
+test("helper-conductor D-38 bound 1: a change's own pull request GitHub reports CLEAN gets deliver-check's enable-auto-merge with --auto on the path of a project with no train (a conducted run's openspec-only change) and boards with a file outside openspec/, and train-loop's next names its number in no merge-train", () => {
+  const p = project({ train: null });
+  const { number } = addChange(p, 'feat');
+  p.sim.setPr(number, { mergeStateStatus: 'CLEAN' });
+  const own = p.next('feat');
+  assert.equal(own.step, 'enable-auto-merge');
+  assert.equal(own.number, number);
+  assert.ok(own.method, 'the step carries the method the skill passes with --auto');
+
+  const g = project();
+  addArchive(g, 'gamma');
+  conduct(g);
+  g.sim.setPr(g.archives.gamma.number, { mergeStateStatus: 'CLEAN' });
+  assert.equal(deliver.nextStep(deliver.collectState(g.archives.gamma.wt, 'gamma', { env: g.env })).step, 'enable-auto-merge', "a conducted run's openspec-only pull request");
+
+  const q = project();
+  addChange(q, 'feat');
+  conduct(q);
+  q.sim.setPr(q.changes.feat.number, { mergeStateStatus: 'CLEAN' });
+  assert.equal(q.next('feat').step, 'boarded');
+  const r = nextIn(q);
+  assert.notEqual(r.action.step, 'merge-train');
+  assert.notEqual(r.action.progressKey, `merge-train@${q.changes.feat.number}`);
+});
+
+test('helper-conductor D-38 trunk-auto: enable-auto-merge refused for clean status, then next --after it gives merge-train, not train-blocked', () => {
+  const { p, number } = cleanTrain();
+  p.sim.setPr(number, { mergeStateStatus: 'BLOCKED' });
+  const first = nextIn(p);
+  assert.equal(first.action.step, 'enable-auto-merge');
+  // GitHub refuses --auto here: the last check finished between the read and the command, so the pull request is CLEAN now.
+  p.sim.setPr(number, { mergeStateStatus: 'CLEAN' });
+  const second = nextIn(p, { after: first.action.progressKey });
+  assert.deepEqual([second.code, second.action.kind, second.action.step], [0, 'session', 'merge-train']);
+  assert.notEqual(second.action.progressKey, first.action.progressKey);
+});
+
+test('helper-conductor D-38 trunk-auto: a clean pull request with a failing check, a stale record or no merge setup still ends blocked and is not merged', () => {
+  const failing = cleanTrain();
+  failing.p.sim.setChecks(failing.number, [CHECK('check', 'fail'), CHECK('devkit-reviews', 'pass')]);
+  assert.deepEqual(endOf(nextIn(failing.p)), [2, 'end', 'blocked', 'train-blocked']);
+
+  const stale = cleanTrain();
+  commitOnTrain(stale.p, 4, { 'src/after-the-run.txt': 'product\n' });
+  assert.equal(nextIn(stale.p).action.end.why, 'train-blocked');
+
+  const noSetup = cleanTrain();
+  const noMerge = (q) => (args, opts) => {
+    const r = q.sim.gh(q.t.main)(args, opts);
+    if (args[0] === 'api' && args[1] === 'repos/{owner}/{repo}' && r.status === 0) return { ...r, stdout: JSON.stringify({ ...JSON.parse(r.stdout), allow_merge_commit: false }) };
+    return r;
+  };
+  assert.equal(nextIn(noSetup.p, { gh: noMerge(noSetup.p) }).action.end.why, 'train-blocked');
+  for (const c of [failing, stale, noSetup]) assert.ok(!c.p.sim.calls().some((call) => call[0] === 'pr' && call[1] === 'merge'), 'nothing was merged');
+});
+
+test('helper-conductor D-38 bound 3: the merge-train command merges the pull request with the body on the merge commit, and GitHub refuses it when the head moved after the read', () => {
+  const moved = cleanTrain();
+  const r = nextIn(moved.p);
+  commitOnTrain(moved.p, 4, { 'openspec/trains/note.md': 'note\n' });
+  const refused = perform(moved.p, r.action);
+  assert.notEqual(refused.status, 0, 'a moved head is refused');
+  assert.match(refused.stderr, /head commit did not match/);
+  assert.equal(moved.p.sim.pr(moved.number).state, 'OPEN');
+
+  const same = cleanTrain();
+  const ok = nextIn(same.p);
+  assert.equal(perform(same.p, ok.action).status, 0);
+  assert.equal(same.p.sim.pr(same.number).state, 'MERGED');
+  assert.equal(git(same.p.t.originDir, 'log', '-1', '--format=%B', 'refs/heads/main').trim(), `Merge pull request #${same.number}\n\n${directBody(same.n, same.number, same.head)}`);
 });
 
 test('delivery-train P9 N9: trunk-auto with auto-merge on waits on GitHub for the merge', () => {

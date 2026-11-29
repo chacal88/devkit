@@ -485,6 +485,22 @@ test('tick-gate AC-3 hook: a boarded change of a named run makes the firing pass
   assert.equal(fire(world, ENVELOPE(world.main)).out.hookSpecificOutput.hookEventName, 'UserPromptSubmit', 'the default run sees facts.boarded of alpha');
 });
 
+test('tick-gate AC-18: a firing with a boarded change and an idle train claim passes with why train', () => {
+  // The rule: a claim whose heartbeat is older than the idle bound (15 minutes) and with no train at work is no train under way.
+  const r = run({ queue: ['a'], holds: { a: hold('boarded') } });
+  const idle = { claim: { session: 's3', at: minutes(-40), heartbeat: minutes(-20) }, hold: null };
+  assert.deepEqual(ready(r, facts({ boarded: true, train: idle })), { ready: '@train', why: 'train' });
+  assert.deepEqual(ready(r, facts({ boarded: true, train: idle, trainAtWork: true })), { ready: null, why: 'nothing-ready' }, 'a departure at work keeps the claim busy');
+  assert.equal(ready(run({ stopping: true, queue: ['a'] }), facts({ train: idle })).why, 'stopping', 'an idle claim does not make a stopping run busy');
+  // The hook, on files: the default run file's idle claim, the clock of the hook.
+  const world = repo();
+  const at = (m) => new Date(Date.now() - m * 60_000).toISOString();
+  world.put(runOn({ queue: ['a'], holds: { a: { kind: 'boarded', at: at(30), recheckAt: null, params: {} } }, train: { claim: { session: 's3', at: at(40), heartbeat: at(20) }, hold: null } }));
+  assert.equal(fire(world, ENVELOPE(world.main)).out.hookSpecificOutput.hookEventName, 'UserPromptSubmit', 'the firing passes');
+  world.put(runOn({ queue: ['a'], holds: { a: { kind: 'boarded', at: at(30), recheckAt: null, params: {} } }, train: { claim: { session: 's3', at: at(10), heartbeat: at(5) }, hold: null } }));
+  assert.equal(fire(world, ENVELOPE(world.main)).out.decision, 'block', 'a fresh claim keeps the train busy');
+});
+
 test('tick-gate AC-3 hook: a held place blocks as the tick verb claims nothing on the same run files (a default run and an alpha run)', () => {
   const world = repo();
   const held = (queue) => runOn({ queue, occupied: { a: { at: null } }, holds: { [queue[0]]: { kind: 'place', at: minutes(-20), recheckAt: null, params: {} } } });

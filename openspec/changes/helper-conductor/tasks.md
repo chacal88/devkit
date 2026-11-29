@@ -1022,7 +1022,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   passes, `grep -c "^- \[x\] lite-task-checks-before-commit " openspec/roadmaps/coordinator.md` prints
   `1`, `grep -c "^- \[ \] merge-setup-at-base " openspec/roadmaps/coordinator.md` prints `1`, and
   `python3 scripts/check.py` exits 0.
-- [ ] 7.20a The record (D-38 (a)4): hand the adr-author the revision of `ADR 0041`: its Amends line and
+- [x] 7.20a The record (D-38 (a)4): hand the adr-author the revision of `ADR 0041`: its Amends line and
   a note that rule (a)1 amends ADR 0022 decision 9 for a train pull request GitHub reports `CLEAN`
   (merged by `gh pr merge --merge --match-head-commit --body`, which the ruleset still gates, never
   `--admin`), and why that is not ADR 0002's rejected "the skill merges directly at 8/8"; decision
@@ -1037,7 +1037,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   `grep -c "idle train claim" docs/adr/0041-helper-conductor.md` each print at least `1` (both `0`
   before), `grep -c -- "--body" docs/adr/0041-helper-conductor.md` prints at least `1`, and
   `python3 scripts/check.py` exits 0.
-- [ ] 7.20 A clean train pull request is merged directly, within the five bounds (D-38 (a)1, the Mac's
+- [x] 7.20 A clean train pull request is merged directly, within the five bounds (D-38 (a)1, the Mac's
   defect 15): D-38's 7.20 rows first, test first (the clean row, the bound 3 row, the bound 4 rows of
   `delivery-train-next.test.mjs` and of the green whole-way case, and the race row seen red; the
   bound 1 row, the bound 2 row, the automatic whole-way case and the still-blocked row seen
@@ -1084,7 +1084,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   prints `0` for each file, and
   `grep -c -- "--admin" plugins/openspec/hooks/train-loop.mjs plugins/openspec/skills/devkit/SKILL.md`
   prints `0` for each file.
-- [ ] 7.20b Every train end releases the train claim, and an idle one is taken over (D-38 (a)2 and (a)3,
+- [x] 7.20b Every train end releases the train claim, and an idle one is taken over (D-38 (a)2 and (a)3,
   the Mac's defect 15): D-38's 7.20b rows first, test first (each red row seen red, each row that pins
   what passes seen passing). `trainEndCmd` (`roadmap-loop.mjs`) takes `--kind blocked --question
   <text>` (the question needed with `blocked`, refused with any other kind; `TRAIN_KINDS` and `USAGE`
@@ -1109,7 +1109,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/tick-gate.test.mjs --test-name-pattern="^(conductor (AC-18 train|AC-22 test-run --train|locks stop|skill tick: step 3)|tick-gate AC-18)" --concurrency=2`
   passes, and `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/tick-gate.test.mjs --concurrency=2`
   passes (every other train and stop row of those files still green).
-- [ ] 7.21 A tick writes the retro's proposals for the change it holds (D-38 (b), the Mac's defect 16):
+- [x] 7.21 A tick writes the retro's proposals for the change it holds (D-38 (b), the Mac's defect 16):
   D-38's 7.21 rows first, test first (the allowed row seen red, the refused rows and the
   `standing-answers.md` row seen passing).
   `CLAIM_STALE_MS` and `claimStaleMs` move into `guard.mjs`, exported again by `run-file.mjs`.
@@ -1133,7 +1133,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   passes (the four refused rows among them), and
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs --test-name-pattern="^conductor skill tick" --concurrency=2`
   passes.
-- [ ] 7.22 A refused write is named, not read as no progress (D-38 (c), the Mac's defect 17): D-38's 7.22
+- [x] 7.22 A refused write is named, not read as no progress (D-38 (c), the Mac's defect 17): D-38's 7.22
   rows first, test first (each red row seen red, each row that pins what passes seen passing).
   `guardEdit` and `guardBash`'s `judge` append `{ at, session, file, reason }` to
   `<git common dir>/devkit/tick-refusals.jsonl` for every refusal they give a session `inTick` reads

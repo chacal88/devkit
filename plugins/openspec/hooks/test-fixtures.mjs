@@ -506,13 +506,13 @@ const view = (p) => ({ number: p.number, url: p.url, state: p.state, headRefOid:
 const filesOf = (p) => (p.state === 'MERGED' ? p.files : git('diff', '--name-only', tip(p.base) + '...' + tip(p.head)).stdout.split('\n').filter(Boolean));
 const prOf = (n) => { const p = state.prs.find((x) => x.number === Number(n)); if (!p) fail('no pull request #' + n); return p; };
 
-const doMerge = (p, method) => {
+const doMerge = (p, method, body) => {
   if (p.state !== 'OPEN') fail('not open');
   const b = tip(p.base); const h = tip(p.head);
   const m = git('merge-tree', '--write-tree', b, h);
   if (m.status !== 0) fail('conflict');
   const parents = method === 'squash' ? ['-p', b] : ['-p', b, '-p', h];
-  const c = git('commit-tree', m.stdout.split('\n')[0], ...parents, '-m', 'Merge pull request #' + p.number).stdout.trim();
+  const c = git('commit-tree', m.stdout.split('\n')[0], ...parents, '-m', 'Merge pull request #' + p.number, ...(body ? ['-m', body] : [])).stdout.trim();
   const files = filesOf(p);
   git('update-ref', 'refs/heads/' + p.base, c);
   Object.assign(p, { state: 'MERGED', mergedHead: h, mergedAt: new Date().toISOString(), files, mergeCommit: c });
@@ -548,7 +548,9 @@ if (a === 'pr' && b === 'merge') {
     save();
     out('');
   }
-  doMerge(p, (method || '--merge').slice(2));
+  // A direct merge (no --auto): it refuses a --match-head-commit that is not the head's tip, and its --body is the body of the merge commit it writes.
+  if (opt('--match-head-commit') && opt('--match-head-commit') !== tip(p.head)) fail('head commit did not match', 1);
+  doMerge(p, (method || '--merge').slice(2), opt('--body'));
   out('');
 }
 if (a === 'pr' && b === 'checks') out(state.checks[args[2]] || []);

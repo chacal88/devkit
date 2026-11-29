@@ -35,7 +35,7 @@ import { basename, dirname, join, relative } from 'node:path';
 import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied } from './run-file.mjs';
+import { runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied } from './run-file.mjs';
 import { taskIdOf, promptOf, isTaskIdOf } from './tick-gate.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { waitForSlot, releaseSlots } from './test-slots.mjs';
@@ -724,16 +724,29 @@ const claimOfSession = (state, session) => Object.entries(state.claims).find(([,
 
 // The stop rule of a conducted run (D-11): the session the owner typed the run in is let through; a tick's session is refused once while it holds a live claim
 // whose drive recorded no wait and no stage of it runs in the background (a notice wakes the session), and let through otherwise.
-function conductedStop(input, isTick, state) {
+function conductedStop(input, isTick, state, start) {
   if (!isTick) return allow('conducted');
   const claimed = claimOfSession(state, input.session_id);
-  if (!claimed) return allow('no-claim');
+  if (!claimed) return trainStop(input, start);
   const [id, claim] = claimed;
   if (state.holds[id]) return allow('wait-recorded', id);
   if (hasTasks(input.background_tasks)) return allow('background-task', id);
   const reason = `the drive of ${id} has not recorded a wait: go on with it through node ${HOOKS_DIR}/roadmap-loop.mjs helper-next --change ${id} --session ${input.session_id}, which records its wait or its end `
     + `and releases your claim; if it cannot go on, give the claim back with node ${HOOKS_DIR}/roadmap-loop.mjs helper-release --change ${id}`;
   return refuseOnce(input, `tick:${id}:${claim.heartbeat}`, 'claim-open', id, reason);
+}
+
+// The same rule for the train's claim (D-38 (a)3): a tick's session that holds the live train claim of the default run file, whichever roadmap its own run names, with no train hold recorded and
+// no stage in the background, is refused once, naming the call that records the train's end; the repeat with nothing changed is let through.
+function trainStop(input, start) {
+  const standing = readRun(runFilePath(start)).train;
+  const claim = standing?.claim;
+  if (!claim || claim.session !== input.session_id || !liveClaim(claim)) return allow('no-claim');
+  if (standing.hold) return allow('wait-recorded', '@train');
+  if (hasTasks(input.background_tasks)) return allow('background-task', '@train');
+  const reason = `the train has no recorded end: go on with it through node ${HOOKS_DIR}/train-loop.mjs next, and record its end with node ${HOOKS_DIR}/roadmap-loop.mjs train-end --kind departed|merged|owner|base-red|blocked `
+    + '(the skill\'s "A tick" step 3 says which end gives which kind), which releases your claim';
+  return refuseOnce(input, `tick:@train:${claim.heartbeat}`, 'train-claim-open', '@train', reason);
 }
 
 // `guard.mjs stop` (RS1 to RS5).
@@ -747,7 +760,7 @@ export function roadmapStopDecision(input, { env = process.env, run, gh, openspe
     const { roadmap = 'default', round = null } = current; // the roadmap and round the session's run names (D-10)
     const { start, file } = strictRunFile(cwd, null, roadmap);
     const state = readRun(file);
-    if (state.task || state.ended) return conductedStop(input, isTick, state); // a conducted run: its ticks drive (D-11)
+    if (state.task || state.ended) return conductedStop(input, isTick, state, start); // a conducted run: its ticks drive (D-11)
     if (current.stopping || state.stopping) return allow('stopping');
     const lang = normalizeLang(env.CLAUDE_PLUGIN_OPTION_LANGUAGE);
     const limit = limitOf(env.CLAUDE_PLUGIN_OPTION_LOAD_LIMIT);
@@ -1216,7 +1229,7 @@ function runCmd(args, ctx) {
     if (word.kind === 'stop') { // D-5: stopping is this run's; with no live claim and no live train claim the end is recorded at once
       run.stopping = true;
       const standing = roadmap === 'default' ? run : readRun(runFilePath(start));
-      if (!Object.values(run.claims).some((c) => liveClaim(c)) && !liveClaim(standing.train?.claim)) {
+      if (!Object.values(run.claims).some((c) => liveClaim(c)) && !trainClaimBusy(standing.train, { trainAtWork: trainAtWorkOf(start, ctx.env) })) {
         const line = !others.some((r) => r.task);
         const task = endRun(run, 'stopped', now, { line });
         end = { why: 'stopped', ...(line && task ? { task } : {}) };
@@ -1341,7 +1354,7 @@ function tickCmd(args, ctx) {
     try { const a = nextAction(ctx.cwd, id, { env: ctx.env, lang, openspec: ctx.openspec, gh: ctx.gh }); return a.kind === 'end' && a.end?.state === 'waiting-on-github'; } catch { return true; }
   };
   const standingTrain = runs.find((x) => x.name === 'default')?.run.train;
-  const trainBusy = liveClaim(standingTrain?.claim, at) || standingTrain?.hold?.kind === 'github';
+  const trainBusy = trainClaimBusy(standingTrain, { trainAtWork: trainAtWorkOf(start, ctx.env, at) }, at) || standingTrain?.hold?.kind === 'github';
   for (const r of runs.filter((x) => x.run.task)) {
     const sweep = { archived: new Set([...archived, ...factsOf(r.run).archived]), waiting, now: at, trainBusy };
     if (JSON.stringify(sweepRun(structuredClone(r.run), sweep)) !== JSON.stringify(r.run)) updateRun(r.file, (cur) => sweepRun(cur, sweep), { sleep: ctx.lockSleep });
@@ -1376,13 +1389,13 @@ function tickCmd(args, ctx) {
     const standing = runs.find((x) => x.name === 'default');
     let claimed = false;
     updateRun(standing.file, (cur) => {
-      if (liveClaim(cur.train?.claim, at)) return cur;
+      if (trainClaimBusy(cur.train, { trainAtWork: trainAtWorkOf(start, ctx.env, at) }, at)) return cur;
       cur.train = { claim: { session, at: now, heartbeat: now }, hold: null };
       clearHandedMarks(cur);
       claimed = true;
       return cur;
     }, { sleep: ctx.lockSleep });
-    if (claimed) return print(standing, { claim: { train: true, root: mainRoot(start) } });
+    if (claimed) { dropOldRefusals(start, ctx.env, at); return print(standing, { claim: { train: true, root: mainRoot(start) } }); }
   }
   for (const { r, v } of verdicts) {
     if (v.ready === null || v.ready === '@train') continue;
@@ -1412,7 +1425,7 @@ function tickCmd(args, ctx) {
         claimed = true;
         return cur;
       }, { sleep: ctx.lockSleep });
-      if (claimed) return print(r, { claim: { change: id, root: locate(start, id).root } });
+      if (claimed) { dropOldRefusals(start, ctx.env, at); return print(r, { claim: { change: id, root: locate(start, id).root } }); }
     }
   }
   // Rule 4b (D-28): nothing was claimed and a delegated hold was handed already: hand the first one again, so a queue with nothing else to do retries the gate at each firing.
@@ -1493,10 +1506,10 @@ const withCaps = (action, id, run) => (action.kind === 'agent' && typeof action.
 // The merge steps of the delivery (D-25): a conducted run hands none while the clone's train is under way, and none of an `openspec/`-only pull request before its live documents' tests passed on its head.
 const MERGE_STEPS = ['enable-auto-merge', 'merge'];
 
-export function mergeGate(action, id, run, { start, lang }) {
+export function mergeGate(action, id, run, { start, lang, env = process.env }) {
   if (action.kind !== 'session' || !MERGE_STEPS.includes(action.step)) return action;
   const standing = readRun(runFilePath(start)).train;
-  const train = standing?.claim && liveClaim(standing.claim) ? 'claim' : standing?.hold?.kind === 'github' ? 'hold' : null;
+  const train = trainClaimBusy(standing, { trainAtWork: trainAtWorkOf(start, env) }) ? 'claim' : standing?.hold?.kind === 'github' ? 'hold' : null;
   if (train !== null) {
     const reply = lang === 'pt-BR' ? 'Um trem de entrega está a caminho: o merge espera o fim dele.' : 'A delivery train is under way: the merge waits for its end.';
     return { ...action, kind: 'end', end: { state: 'waiting-on-github', why: HELD_FOR_TRAIN }, params: { id }, reply };
@@ -1574,10 +1587,42 @@ function openingOf(start, id, file, { env, load, limit, gh, run, lang = 'en' }) 
   return { action: { ...base, kind: 'start', request: requestOf(line), progressKey: 'start' } };
 }
 
+// The guard's refusals of a tick's session (D-38 (c)): one JSON line `{ at, session, file, reason }` each, in `<git common dir>/devkit/tick-refusals.jsonl`.
+const refusalsFile = (start) => { const common = commonDirOf(start); return common === null ? null : join(common, 'devkit', 'tick-refusals.jsonl'); };
+const refusalLines = (start) => {
+  const file = refusalsFile(start);
+  if (file === null || !existsSync(file)) return [];
+  const lines = [];
+  for (const text of readFileSync(file, 'utf8').split('\n')) {
+    try { const l = JSON.parse(text); if (isObject(l) && typeof l.session === 'string' && Number.isFinite(Date.parse(l.at))) lines.push(l); } catch { /* a line that is no refusal */ }
+  }
+  return lines;
+};
+
+// A claim written, the lines older than the claim bound go (they can no longer be at or after any live claim). A file that cannot be read or written is left alone.
+function dropOldRefusals(start, env, now) {
+  try {
+    const file = refusalsFile(start);
+    const lines = refusalLines(start);
+    const kept = lines.filter((l) => now - Date.parse(l.at) < claimStaleMs(env));
+    if (file !== null && existsSync(file)) writeFileSync(file, kept.map((l) => `${JSON.stringify(l)}\n`).join(''));
+  } catch { /* the lines stay */ }
+}
+
+// A `no-progress` end of a session whose write the guard refused since its claim was taken is the `write-refused` end naming the newest such refusal (D-38 (c)); any other end stays.
+function refusedEnd(action, { start, id, session, claim, lang }) {
+  if (!session || !claim || action.kind !== 'end' || action.end?.state !== 'blocked' || action.end?.why !== 'no-progress') return action;
+  const since = Date.parse(claim.at);
+  const newest = refusalLines(start).filter((l) => l.session === session && Date.parse(l.at) >= since).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
+  if (!newest) return action;
+  const params = { id, why: 'write-refused', stage: action.params?.stage ?? action.stageTitle ?? '', error: newest.reason };
+  return { ...action, end: { state: 'blocked', why: 'write-refused' }, params, reply: render(lang, 'blocked', params) };
+}
+
 // `helper-next --change <id> --session <tick session> [--after <key>]` (D-7): the change loop's reading for a claimed change, on the run
 // file of its change, with every end recorded as a hold or an owner line and the claim released. Every call renews the claim's heartbeat and prunes `occupied`
 // to the open ids before the place rule runs.
-export function helperNext(cwd, id, { env = process.env, lang = 'pt-BR', after = null, load = 0, limit = DEFAULT_LIMIT, openspec, gh, lockSleep, now = new Date().toISOString() } = {}) {
+export function helperNext(cwd, id, { env = process.env, lang = 'pt-BR', after = null, session = null, load = 0, limit = DEFAULT_LIMIT, openspec, gh, lockSleep, now = new Date().toISOString() } = {}) {
   const l = normalizeLang(lang);
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
@@ -1606,7 +1651,7 @@ export function helperNext(cwd, id, { env = process.env, lang = 'pt-BR', after =
     : onBase === 'folder' ? { kind: 'end', root: base, branch: null, end: { state: 'blocked', why: 'base-only' }, params: { id, base: defaultBase(base) }, reply: render(l, 'blocked', { id, why: 'base-only', base: defaultBase(base) }) }
       : null;
   const opening = inCheckout || standIn ? null : openingOf(start, id, file, { env, load, limit, gh, run: readRun(file), lang: l });
-  const action = standIn ?? opening?.action ?? nextAction(cwd, id, { env, lang: l, after, openspec, gh, budget: true, fetchBase });
+  const action = standIn ?? opening?.action ?? refusedEnd(nextAction(cwd, id, { env, lang: l, after, openspec, gh, budget: true, fetchBase }), { start, id, session, claim: readRun(file).claims[id], lang: l });
   const facts = opening || standIn ? { part: null, waitsFor: null, notInHead: false, hasProposal: false } : sessionFacts(start, id, action, { env, openspec, gh });
   let printed = action;
   updateRun(file, (run) => {
@@ -1624,7 +1669,7 @@ export function helperNext(cwd, id, { env = process.env, lang = 'pt-BR', after =
     }
     const r = sessionDecide({ id, action, ...facts, places: run.places, occupied: run.occupied, queued: run.queued, anyway: run.anyway, load, limit, now, lang: l });
     Object.assign(run, { occupied: r.occupied, queued: r.queued, anyway: r.anyway });
-    printed = withCaps(helperEnd(run, id, mergeGate(r.action, id, run, { start, lang: l }), { now, standing }), id, run);
+    printed = withCaps(helperEnd(run, id, mergeGate(r.action, id, run, { start, lang: l, env }), { now, standing }), id, run);
     return run;
   }, { sleep: lockSleep });
   return printed;
@@ -1635,7 +1680,7 @@ function helperNextCmd(args, ctx) {
   if (!opts.value['--change'] || opts.positional.length) throw new LoopUsageError(USAGE);
   const id = changeIdOf('--change', opts.value['--change']);
   const { lang, limit, load } = settingsOf(ctx, opts);
-  const action = helperNext(ctx.cwd, id, { env: ctx.env, lang, after: opts.value['--after'] ?? null, load, limit, openspec: ctx.openspec, gh: ctx.gh, lockSleep: ctx.lockSleep });
+  const action = helperNext(ctx.cwd, id, { env: ctx.env, lang, after: opts.value['--after'] ?? null, session: opts.value['--session'] ?? null, load, limit, openspec: ctx.openspec, gh: ctx.gh, lockSleep: ctx.lockSleep });
   return { code: exitCodeOf(action), stdout: loopOutput(id, action), stderr: '' };
 }
 
@@ -1908,19 +1953,21 @@ function siblingsCmd(args, ctx) {
 
 // ---------------------------------------------------------------- the train's dispatch (helper-conductor D-21)
 
-const TRAIN_KINDS = ['departed', 'merged', 'owner', 'base-red'];
+const TRAIN_KINDS = ['departed', 'merged', 'owner', 'base-red', 'blocked'];
 const TRAIN_LEFT = {
   en: (id) => `The delivery train left ${id} behind: its tests failed there. Say what to do with it.`,
   'pt-BR': (id) => `O trem de entrega deixou ${id} para trás: os testes falharam nele. Diga o que fazer com ela.`,
 };
 const BASE_RED = { en: 'The base itself fails its tests: no train departs until you decide.', 'pt-BR': 'A própria base falha nos testes: nenhum trem sai até você decidir.' };
 
-// `train-end --kind departed|merged|owner|base-red [--change <id> --why red|conflict]...` (D-21): the train's end, recorded in the default run file in one `updateRun` that
+// `train-end --kind departed|merged|owner|base-red [--change <id> --why red|conflict]...` or `--kind blocked --question <text>` (D-21, D-38 (a)2): the train's end, recorded in the default run file in one `updateRun` that
 // releases its claim, and each change the train left behind in its own run file: `red` is a blocked hold with its line for the owner, `conflict` drops the boarded hold. A merged train drops every boarded hold of every run file first (D-34).
 function trainEndCmd(args, ctx) {
-  const opts = parseOpts(args, { values: ['--kind', '--lang', '--load-limit'], multi: ['--change', '--why'] });
+  const opts = parseOpts(args, { values: ['--kind', '--question', '--lang', '--load-limit'], multi: ['--change', '--why'] });
   const kind = opts.value['--kind'];
   if (!TRAIN_KINDS.includes(kind) || opts.positional.length) throw new LoopUsageError(`train-end takes --kind ${TRAIN_KINDS.join('|')}; ${USAGE}`);
+  const question = opts.value['--question'];
+  if (kind === 'blocked' ? typeof question !== 'string' || question.trim() === '' : question !== undefined) throw new LoopUsageError(`train-end takes --question <text> with --kind blocked and with no other kind; ${USAGE}`);
   const lang = normalizeLang(opts.value['--lang']);
   const changes = (opts.many['--change'] ?? []).map((id) => changeIdOf('--change', id));
   const whys = opts.many['--why'] ?? [];
@@ -1932,7 +1979,7 @@ function trainEndCmd(args, ctx) {
     if (kind === 'departed') run.train.hold = { kind: 'github', at: now, recheckAt: plus(now, GITHUB_RECHECK_MS) };
     else if (kind === 'merged') run.train.hold = null;
     else {
-      run.ownerWaits['@train'] = kind === 'owner' ? ownerLine('merge', now) : ownerLine('decision', now, { questions: [BASE_RED[lang]] });
+      run.ownerWaits['@train'] = kind === 'owner' ? ownerLine('merge', now) : ownerLine('decision', now, { questions: [kind === 'blocked' ? question.trim() : BASE_RED[lang]] });
       run.train.hold = { kind: 'owner', at: now, recheckAt: null };
     }
     return run;
@@ -2032,6 +2079,11 @@ async function testRunCmd(args, ctx) {
   const pid = process.pid;
   let child = null;
   const give = () => { if (slotted) releaseSlots({ pid, env: ctx.env }); };
+  // The train's suite renews the heartbeat of the train claim (D-38 (a)3) when its slot is taken and when its command ends, so a long suite never reads idle; a claim that is not there is not made.
+  const beat = () => {
+    if (!opts.flag['--train'] || !readRun(runFilePath(start)).train?.claim) return;
+    updateRun(runFilePath(start), (run) => { if (run.train?.claim) run.train.claim.heartbeat = new Date().toISOString(); return run; }, { sleep: ctx.lockSleep });
+  };
   const onSignal = (signal) => () => {
     give();
     if (child?.pid) { try { process.kill(-child.pid, signal); } catch { /* the child is gone */ } }
@@ -2041,12 +2093,14 @@ async function testRunCmd(args, ctx) {
   for (const [signal, handler] of Object.entries(handlers)) process.on(signal, handler);
   try {
     if (slotted) await waitForSlot({ owner, kind, clone: realpathSync(mainRoot(start)), pid, gates: caps.gates, env: ctx.env, ...(ctx.slotSleep ? { sleep: ctx.slotSleep } : {}) });
+    beat();
     const code = await new Promise((resolve) => {
       const [program, programArgs] = words.length === 1 ? ['sh', ['-c', words[0].trim()]] : [words[0], words.slice(1)];
       child = spawn(program, programArgs, { cwd: ctx.cwd, env: { ...ctx.env, ...(caps ? { DEVKIT_TEST_CONCURRENCY: String(caps.concurrency) } : {}) }, stdio: 'inherit', detached: true });
       child.on('close', (c, signal) => resolve(exitOf(c, signal)));
       child.on('error', () => resolve(127));
     });
+    beat();
     return { code, stdout: '', stderr: '' };
   } finally {
     give();
