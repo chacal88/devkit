@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, realpathSync, rmSync, utimesSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
-import { spawnSync, spawn } from 'node:child_process';
 import {
   gitRepo, put, commitAll, git, sandbox, cleanEnvLoop as cleanEnv, FLOWS, endOf, reportOf, rowOf, run, head, planChange, stored, commandText,
   typedLine, toolResultLine, runLine, assistantLine, transcriptOf,
@@ -17,13 +16,17 @@ import {
   LOOP, TDD, build, next, parsed, check, deliveredChange, startRun, body, snapshot, devkitRepo, openRun, freshProject, wtOf, WAIT, waited, runOf,
   plainLine, skillBodyLine, runTranscript, IDENT, sh, nextEndLine, endLine,
 } from './change-loop-fixtures.mjs';
+import { fakeGitFile, spawnNode, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // The same git identity the whole file had when it was one file (see IDENT in change-loop-fixtures.mjs).
 for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
 
 // ---------------------------------------------------------------- open (D-4)
 
-test('change-loop open: O1 an id that cannot be a change name creates nothing', () => {
+test('change-loop open: O1 an id that cannot be a change name creates nothing', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const before = snapshot(t.main);
   for (const id of ['Bad', 'a', 'x--y', 'archive', 'a'.repeat(49), '-x', 'has space', 'a_b', '../x', 'ab-', 'a-', 'x-y-', 'a--b-c', '-']) {
@@ -39,7 +42,8 @@ test('change-loop open: O1 an id that cannot be a change name creates nothing', 
   assert.notEqual(snapshot(t.main), before);
 });
 
-test('change-loop open: O2 an id already in use creates nothing and says the name is taken', () => {
+test('change-loop open: O2 an id already in use creates nothing and says the name is taken', (ctx) => {
+  realGit(ctx);
   const cases = {
     'an active folder': (t) => put(t.main, { 'openspec/changes/taken-x/.openspec.yaml': 'schema: devkit\n' }),
     'an archived folder': (t) => put(t.main, { 'openspec/changes/archive/2026-01-01-taken-x/.openspec.yaml': 'schema: devkit\n' }),
@@ -63,7 +67,8 @@ test('change-loop open: O2 an id already in use creates nothing and says the nam
 
 // Invariant: `open` refuses where `/devkit change` refuses. Layer: openChange (through projectGate). Suite: guard. The compozy driver is
 // built (ADR 0017): its run opens changes with this very command, so it leaves the refusals; the last assertion is its new row.
-test('change-loop open: O3 refuses in a project not set up or with an unknown or unbuilt driver', () => {
+test('change-loop open: O3 refuses in a project not set up or with an unknown or unbuilt driver', (ctx) => {
+  realGit(ctx);
   const cases = [
     ['schema: spec-driven\n', 'not-set-up'],
     ['schema: devkit\ndevkit:\n  driver: robot\n', 'setting-unknown'],
@@ -89,7 +94,8 @@ test('change-loop open: O3 refuses in a project not set up or with an unknown or
   assert.equal(existsSync(join(wtOf(compozy, 'new-thing'), 'openspec', 'changes', 'new-thing', 'requirements.md')), true, 'open creates the change on compozy');
 });
 
-test('change-loop open: O4 starts from origin/<default> after a fetch', () => {
+test('change-loop open: O4 starts from origin/<default> after a fetch', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const other = tmpFolder('devkit-change-loop-other-');
   const clone = join(other, 'clone');
@@ -136,7 +142,8 @@ test('change-loop open: O4 starts from origin/<default> after a fetch', () => {
   assert.equal(JSON.parse(pt.stdout.split('\n').slice(1).join('\n')).reply, render('pt-BR', 'opened', { id: 'outro-pedido', script: 'devkit', other: 'devkit-lite', why: 'ui' }));
 });
 
-test('change-loop open: O4 with no remote starts from HEAD', () => {
+test('change-loop open: O4 with no remote starts from HEAD', (t) => {
+  realGit(t);
   const root = devkitRepo();
   put(root, { 'a.txt': 'x\n' });
   const sha = commitAll(root, 'second');
@@ -155,7 +162,8 @@ const TEMPLATE = 'openspec/schemas/devkit/templates/requirements.md';
 const failedOpen = (t, runner) => main(['open', 'half-made', '--script', 'devkit', '--why', 'doubt', '--lang', 'en'], { cwd: t.main, env: cleanEnv, stdin: 'Add a thing', openspec: runner });
 const exploded = () => ({ status: 1, stdout: '', stderr: 'openspec exploded' });
 
-test('change-loop open: O5 an OpenSpec command that fails leaves nothing behind and the same id opens afterwards', () => {
+test('change-loop open: O5 an OpenSpec command that fails leaves nothing behind and the same id opens afterwards', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const before = snapshot(t.main);
   const r = failedOpen(t, exploded);
@@ -172,7 +180,8 @@ test('change-loop open: O5 an OpenSpec command that fails leaves nothing behind 
   assert.ok(existsSync(join(wtOf(t, 'half-made'), 'openspec', 'changes', 'half-made', 'requirements.md')));
 });
 
-test('change-loop open: O5 a requirements template that is missing or has no request section leaves nothing behind and the same id opens afterwards', () => {
+test('change-loop open: O5 a requirements template that is missing or has no request section leaves nothing behind and the same id opens afterwards', (ctx) => {
+  realGit(ctx);
   const breakers = {
     'a template with no request section': (t) => t.commitOrigin({ [TEMPLATE]: '<!-- devkit-stage requirements result=pending attempt=1 commit=none -->\n# Requirements\n\n## Assumptions\n\n- \n' }, 'break the template'),
     'a schema with no requirements template': (t) => { rmSync(join(t.main, TEMPLATE)); const sha = commitAll(t.main, 'drop the template'); git(t.main, 'push', '-q', 'origin', 'main'); return sha; },
@@ -194,7 +203,8 @@ test('change-loop open: O5 a requirements template that is missing or has no req
   }
 });
 
-test('change-loop open: O5 each cleanup step is tried on its own: a worktree removal that fails does not leave the branch behind', () => {
+test('change-loop open: O5 each cleanup step is tried on its own: a worktree removal that fails does not leave the branch behind', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const before = snapshot(t.main);
   // The runner breaks the worktree (its .git file is gone) and fails: `git worktree remove` then cannot succeed, and the
@@ -208,7 +218,8 @@ test('change-loop open: O5 each cleanup step is tried on its own: a worktree rem
   assert.equal(openRun(t.main, 'half-made').code, 0, 'the same id opens afterwards');
 });
 
-test('change-loop open: a missing request, an unknown script or an unknown reason is a usage error and creates nothing', () => {
+test('change-loop open: a missing request, an unknown script or an unknown reason is a usage error and creates nothing', (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const before = snapshot(t.main);
   for (const r of [
@@ -224,7 +235,7 @@ test('change-loop open: a missing request, an unknown script or an unknown reaso
 
 // roadmap-coordinator D-10: two `open` calls at once take turns on one lock in the git common directory.
 const openChild = (cwd, id) => new Promise((resolve, reject) => {
-  const child = spawn(process.execPath, [LOOP, 'open', id, '--script', 'devkit', '--why', 'doubt', '--lang', 'en'], { cwd, env: cleanEnv, stdio: ['pipe', 'pipe', 'pipe'] });
+  const child = spawnNode(process.execPath, [LOOP, 'open', id, '--script', 'devkit', '--why', 'doubt', '--lang', 'en'], { cwd, env: cleanEnv, stdio: ['pipe', 'pipe', 'pipe'] });
   let stdout = '';
   child.stdout.on('data', (d) => { stdout += d; });
   child.on('error', reject);
@@ -232,7 +243,8 @@ const openChild = (cwd, id) => new Promise((resolve, reject) => {
   child.stdin.end('Add a thing\n');
 });
 
-test('change-loop open: two opens at once for two ids both open their change, and for one id open it once', async () => {
+test('change-loop open: two opens at once for two ids both open their change, and for one id open it once', async (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const two = await Promise.all([openChild(t.main, 'first-change'), openChild(t.main, 'second-change')]);
   assert.deepEqual(two.map((r) => r.code), [0, 0], two.map((r) => r.stdout).join('\n'));
@@ -249,7 +261,8 @@ test('change-loop open: two opens at once for two ids both open their change, an
   assert.equal(existsSync(join(t.main, '.git', 'devkit-open.lock')), false);
 });
 
-test('change-loop open: a lock held by another call is waited for, and one older than ten minutes is taken over', async () => {
+test('change-loop open: a lock held by another call is waited for, and one older than ten minutes is taken over', async (ctx) => {
+  realGit(ctx);
   const t = freshProject();
   const lock = join(t.main, '.git', 'devkit-open.lock');
   writeFileSync(lock, `${JSON.stringify({ pid: 1, at: new Date().toISOString() })}\n`);
@@ -325,7 +338,7 @@ test('change-loop script: the P3 trigger hands the switch to the session and its
   assert.deepEqual([a.kind, a.step, a.script], ['session', 'switch-script', 'devkit-lite']);
   assert.equal(a.reply, render('en', 'script-switched', { id: 'feat', script: 'devkit', why: 'ui' }));
   const [cmd, ...args] = a.detail.command;
-  const ran = spawnSync(cmd, args, { cwd: root, env: cleanEnv, encoding: 'utf8' });
+  const ran = spawnNodeSync(cmd, args, { cwd: root, env: cleanEnv, encoding: 'utf8' });
   assert.equal(ran.status, 0, ran.stderr);
   assert.equal(schemaOf(root, 'feat'), 'devkit');
   const after = parsed(next(root)).action;
