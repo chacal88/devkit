@@ -59,7 +59,7 @@ design accepts and prices).
 | AC-15 | `periodic-check` | 2.4, 2.5, 6.1, 6.2 |
 | AC-16 | `approval-summary` | 2.3, 2.7, 4.4, 6.3 |
 | AC-17 | `sibling-order` | 2.8, 4.4, 6.3 |
-| AC-18 | `train-dispatch` | 2.9, 4.2, 6.4 |
+| AC-18 | `train-dispatch` | 2.9, 4.2, 6.4, 7.12, 7.13 |
 | AC-19 | `open-precheck` | 2.10, 4.2, 6.4 |
 | AC-20 | `escalation-rehand` | 2.11, 4.2, 6.4 |
 | AC-21 | `machine-split` | 2.12, 6.4 |
@@ -616,7 +616,7 @@ the same commit edit this file's header (its base line) and any task the merge s
 ## 6. The real run and the checks (phase 6)
 
 Round 2 of 6.1 to 6.4 ran on the owner's Mac (`proof/run-1.md` to `proof/run-4.md`) and found the
-defects phase 7 fixes (design D-26 to D-31; D-32 and D-33 from the Mac's run on `5d16c21c`). Tasks 6.1 to 6.4 keep their text and run again after
+defects phase 7 fixes (design D-26 to D-31; D-32 and D-33 from the Mac's run on `5d16c21c`; D-34 from its re-run of 6.4). Tasks 6.1 to 6.4 keep their text and run again after
 phase 7's gate (7.9), on the recipe `proof/real-run-recipe.md` as D-31 rewrote it: the ids `a`, `b`,
 `c` below read as `item-a`, `item-b`, `item-c` (ids `open` accepts, D-27), the items run on the full
 script (`schema: devkit`), the owner types the command and writes the delegation line, a mid-stage
@@ -710,13 +710,16 @@ Round 2 of tasks 6.1 to 6.4 on the owner's Mac (`proof/run-1.md` to `proof/run-4
 in `proof/run-real-2/`, merged at `cb274771`) found five defects and one fault of the recipe; design
 D-26 to D-31 decide them. The owner's Mac then ran round 2's recipe again on `5d16c21c` (7.1 to 7.7
 built): defects 1 and 5 were gone, and defects 7 and 8 were found, which D-32 and D-33 decide and
-tasks 7.10 and 7.11 build, before 7.8 and 7.9. Phase 7 starts once the re-approval of this revision is recorded (the
+tasks 7.10 and 7.11 build, before 7.8 and 7.9. Its re-run of 6.4 found defect 9 (a boarded
+change's end recorded as an owner line, so no train is dispatched), which D-34 decides with the
+`boarded` holds a merged train leaves behind; tasks 7.12 and 7.13 build it and 7.14 writes the
+follow-up lines of two smaller findings D-34 leaves out of scope. Phase 7 starts once the re-approval of this revision is recorded (the
 coordinator records it, given in advance under the owner's delegation), and its gate (7.9) passes
 before 6.1 to 6.4 run again. Every task is test first: write the D-15 rows of its decision ("The rows
 of phase 7"), see each new one fail on the code before the task (a row that says it pins what passes
 is seen passing instead), then make them pass; each edited test's commit names its invariant, its
 layer and its suite. No test file is added or moved, so `scripts/test-map.json` is not edited (D-15).
-The tasks run in the order listed (7.10 and 7.11 before 7.8). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
+The tasks run in the order listed (7.10 to 7.14 before 7.8). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
 
 - [x] 7.1 The record (D-26, D-28): the adr-author already revised `ADR 0040` at `dd27f311` (its context
   bullet on probe 2's envelope names the real firing's form, the tag first with no header; decision
@@ -823,12 +826,49 @@ The tasks run in the order listed (7.10 and 7.11 before 7.8). Run each file thro
   `plugins/openspec/skills/devkit/SKILL.md`. Files: those five, and the two test files. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(conductor (locks|AC-2|skill typed)|tick-gate AC-3 hook|change-loop replies|project-loop start)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/tick-gate.test.mjs plugins/openspec/hooks/change-loop-next.test.mjs plugins/openspec/hooks/project-loop-rounds.test.mjs`
   passes.
-- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.11's last commit, alone on the
+- [ ] 7.12 A boarded change's end holds it boarded (D-34, defect 9): the D-34 rows first, test first,
+  each fed the end change-loop really produces, built by `test-fixtures.mjs`'s `run` (the loop's
+  `decide`, with `rowOf(<step>)` and the facts D-34 names) or taken from `mergeGate`'s,
+  `sessionDecide`'s, `openingOf`'s or the stand-in's output, never a hand-made `why`: the edited
+  `conductor AC-18 helperEnd: the loop's boarded end, waiting-train …` (was `conductor AC-18
+  helper-next: a boarded end is the boarded hold, not an owner line`) and the new `conductor AC-18
+  tick: after helperEnd records the loop's waiting-train end …`, each seen red at 9fa54e09 (the hold
+  `owner` with a line of gate `train`; `boarded` false and the tick claiming `b`); the new
+  `conductor AC-4 helperEnd: the loop's GitHub waits …`, `conductor AC-15 sweepRun: a github hold of
+  the loop's train wait …`, `conductor AC-7 helperEnd: the loop's archived ends …`, `conductor AC-7
+  helperEnd: the loop's other blocked ends …` and the edited `conductor AC-20 escalation: a
+  not-delivered end …`, which pin what passes and are seen passing; the K rows of D-34 read and kept.
+  One row per value of D-34's table, the K rows included. Then `OWNER_STEP` exported from
+  `plugins/openspec/hooks/change-loop.mjs`, frozen, in the commit that edits
+  `plugins/openspec/hooks/roadmap-loop.mjs`; there `helperEnd`'s boarded branch reads
+  `why === OWNER_STEP.boarded`, and the constant `HELD_FOR_TRAIN` replaces the literal `'train'` in
+  `mergeGate`, `helperEnd` and `sweepRun`. Files: those two, and
+  `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^conductor (AC-18|AC-4|AC-7|AC-15 sweepRun|AC-19|AC-20|AC-22 train-merge)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
+  passes, `grep -c "why === 'boarded'" plugins/openspec/hooks/roadmap-loop.mjs` prints `0`, and
+  `grep -c "why: 'boarded'" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` prints `0`.
+- [ ] 7.13 A merged train lets its changes go on (D-34): the new `conductor AC-18 train-end: a merged
+  train deletes the boarded hold of every run file's changes …` first, seen red at 9fa54e09 (the
+  holds stay `boarded` and the tick claims a train again); the three `conductor AC-18 train-end` K
+  rows read and kept. Then, in `trainEndCmd` (`plugins/openspec/hooks/roadmap-loop.mjs`), `--kind
+  merged` deletes the `boarded` hold of every change in each run file of `runFiles(start)`, each file
+  in its own `updateRun`, before the writes of the changes the train left. Files:
+  `plugins/openspec/hooks/roadmap-loop.mjs`, `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`.
+  Check: `node scripts/test-suite.mjs --test-name-pattern="^conductor AC-18" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
+  passes.
+- [ ] 7.14 Conductor: the follow-up lines of D-34's two smaller findings, after the merge of
+  `origin/main` that brings `openspec/roadmaps/coordinator.md` into the branch (it is on `main`, not
+  on this branch at 9fa54e09; the merge is the one 7.8's whole suite runs after): append the round
+  heading and the two lines D-34 gives, verbatim, with the next round label free in that file at the
+  time. Files: `openspec/roadmaps/coordinator.md`. Check:
+  `grep -cE "^- \[ \] (lite-task-checks-before-commit|merge-setup-at-base) \(after: helper-conductor\)" openspec/roadmaps/coordinator.md`
+  prints `2`, and `python3 scripts/check.py` exits 0.
+- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.14's commit, alone on the
   machine: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, then `node scripts/test-suite.mjs` as a
   background command with `uptime`; `proof/checks-6.6.txt` and `proof/suite-6.7.txt` replaced with
   the new runs. Check: each check exits 0, and the `suite:` line ends `0 fail`.
-- [ ] 7.9 Gate, after 7.10, 7.11 and 7.8: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
+- [ ] 7.9 Gate, after 7.10 to 7.14 and 7.8: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
 
 ## Workflow follow-up
 

@@ -182,8 +182,17 @@ sweep, a ready item is still claimed by the next tick (D-28).
 ## 6. Task 6.4: `proof/run-4.md`
 
 Needs, in the scratch repository: a required check on `main` (a ruleset requiring one workflow's
-check), `ship: merge` in `openspec/config.yaml`, and `delivery.live` naming one command. Record:
-- a boarded change dispatched by the next tick (AC-18);
+check), `ship: merge` in `openspec/config.yaml`, and `delivery.live` naming one command. The packs
+are built from the branch after task 7.13 (design D-34, defect 9), in a scratch project made new at
+step 2, so no run file holds the old owner line of gate `train`. Record:
+- a boarded change dispatched by the next tick (AC-18), with these run-file reads, each copied into
+  the proof: right after the drive that ends with `deliver-check` saying `boarded: waiting for the
+  next train`, `holds.<id>.kind` is `boarded`, `ownerWaits` has no `<id>` key and `claims` has no
+  `<id>`; the next tick's JSON is `{ "claim": { "train": true, … } }` (not a claim of another item),
+  and `train.claim` names that tick's session; after the tick's session records `train-end --kind
+  merged`, no hold of the run file is `boarded`, and the next tick claims the carried change, whose
+  drive goes on to its retro (D-34). A tick that claims another item while a change is boarded is
+  the finding to send back, with the run file copied;
 - the run's archive pull request (`openspec/` files only) merged on its checks with no train, after
   the drive's `live-check` step ran `delivery.live` and wrote `liveChecked[<id>].head` in the run
   file; copy both (AC-22);

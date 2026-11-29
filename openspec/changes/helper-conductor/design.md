@@ -18,7 +18,10 @@ them, with D-4's regex commit decided by the payload form seen. The owner's Mac 
 again on `5d16c21c` (tasks 7.1 to 7.7 built): defects 1 and 5 were gone, and two new ones were found,
 D-32 (a tick's session read as another root's once its drive works in the change's worktree) and
 D-33 (a scheduled task whose id the app gave with a `-<n>` suffix), built in phase 7 as tasks 7.10
-and 7.11 before its last checks.
+and 7.11 before its last checks. The Mac's re-run of task 6.4 then found defect 9 (a boarded
+change's end recorded as an owner line, so the train is never dispatched): D-34, with the `boarded`
+holds a merged train left behind, found while following it, built as tasks 7.12 and 7.13, and the
+follow-up lines of two smaller findings written by task 7.14.
 
 ## Context
 
@@ -1318,7 +1321,7 @@ modules `request-file.mjs`, `standing-answers.mjs`, `test-slots.mjs` and `tick-g
 `direct` keys of `scripts/test-map.json`, each listing its own test file of the first table, and
 `DIRECT_ENTRIES` of `plugins/openspec/hooks/test-suite.test.mjs` names the four.
 
-The rows of phase 7 (the real-run fixes, D-26 to D-30, D-32 and D-33). No test file is added or moved, so
+The rows of phase 7 (the real-run fixes, D-26 to D-30, D-32, D-33 and D-34). No test file is added or moved, so
 `scripts/test-map.json` is not edited: every row's file is already a key's test for the module the
 same commit edits (`guard.mjs` selects `guard.test.mjs`, `roadmap-loop-conductor.test.mjs` and
 `tick-gate.test.mjs`; `roadmap-loop.mjs` selects `roadmap-loop-conductor.test.mjs` and
@@ -1329,7 +1332,15 @@ edited by task 7.5b in the commit that edits `roadmap-loop.mjs`, selects `roadma
 edits `guard.mjs`. Tasks 7.10 and 7.11 add no file either: `guard.mjs`, `tick-gate.mjs`,
 `roadmap-loop.mjs` and `change-loop.mjs` select their rows' files as above (`change-loop.mjs` also
 selects `change-loop-next.test.mjs`), and the `devkit` skill's sentence of D-33 lands in the commit
-that edits `roadmap-loop.mjs`. The pins searched for each fix, by name and by field (CLAUDE.md): the header's
+that edits `roadmap-loop.mjs`. Tasks 7.12 and 7.13 add no file: their rows are in
+`roadmap-loop-conductor.test.mjs`, which `roadmap-loop.mjs`'s key selects, and the export of
+`OWNER_STEP` in `change-loop.mjs` lands in the commit that edits `roadmap-loop.mjs`; task 7.14 edits a
+roadmap file, which selects no test. For D-34 the pins were searched by value and by field:
+`why: 'boarded'` (only `roadmap-loop-conductor.test.mjs:996`), `waiting-train`
+(`delivery-train-archives.test.mjs:341-350`, the loop's own end and reply; `roadmap-loop.test.mjs:543`,
+`GATE_OF_WHY`'s table: both K, no row), `OWNER_STEP` (no test), `params: { why: 'train' }` and
+`boardedHold` (`roadmap-loop-conductor.test.mjs`), and `train-end` with `merged`
+(`roadmap-loop-conductor.test.mjs:949`, `:973`). The pins searched for each fix, by name and by field (CLAUDE.md): the header's
 text and `envelopeOf`'s `header` option (`guard.test.mjs`, `roadmap-loop-conductor.test.mjs`,
 `tick-gate.test.mjs`, `roadmap-loop-fixtures.mjs:240-241`); `record-delegated` and the `delegated`
 hold (`roadmap-loop-conductor.test.mjs`, `tick-gate.test.mjs`, `guard.test.mjs`); a `start` action of
@@ -1391,6 +1402,18 @@ the class rule above) or **K** (kept, read and found to hold).
 | `roadmap-loop-conductor.test.mjs` | `conductor skill typed: the typed command loads the scheduled-task tools, installs the one task, watches the owner list and says the @run line once` | D-33 | K: its patterns (`--after task=exists:<id>`, `--after task=installed:<id>`, `--after task=refused`) stay in the item |
 | `change-loop-next.test.mjs` | `change-loop replies: no internal term in either language` | D-33 | K: it renders `roadmap-task-id-unread` with the sample `id` and `task`; the text names no file, option, internal word or backtick, and the two languages differ |
 | `project-loop-rounds.test.mjs` | `project-loop start: every new message key renders in both languages with no internal term` | D-33 | K: `roadmap-task-id-unread` is not one of its `NEW_KEYS`; the same keys in `en` and `pt-BR` hold with the key in both tables |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-18 helperEnd: the loop's boarded end, waiting-train as decide gives it for a change's boarded step and an archive's, is the boarded hold with no owner line` (was `conductor AC-18 helper-next: a boarded end is the boarded hold, not an owner line`) | D-34 | edited: red at 9fa54e09 (the hold `owner` and a line of gate `train`). The end is built by `test-fixtures.mjs`'s `run` (change-loop's `decide`) with `rowOf('boarded', { number: 7 })` at the delivery stage, and again with `archiving: true`; the test first asserts that `end.why` is `waiting-train` and equals `OWNER_STEP.boarded`, so no hand-made `why: 'boarded'` is left |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-18 tick: after helperEnd records the loop's waiting-train end in the run file, localFacts reads boarded, tickReady gives @train and the next tick claims the train, not the next item` | D-34 | new: red at 9fa54e09 (`boarded` false, the tick claims `b`). A conducted run of `[ ] a`, `[ ] b` with two places and `a` claimed; the decide-built end recorded through `helperEnd` inside `patchFile`; then `localFacts(root, …).boarded`, `tickReady(…).ready` and the tick's `claim.train` |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-18 train-end: a merged train deletes the boarded hold of every run file's changes, and the next tick claims the carried change and dispatches no train` | D-34 | new: red at 9fa54e09 (the holds stay `boarded`, the tick claims a train again). A default run and an `alpha` run, each with one change held `boarded`; `train-end --kind merged`; both holds gone, `localFacts(…).boarded` false, the tick's claim a change |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-18 train-end: a change left with why red is blocked with train-red and its line, and one left with why conflict is claimable again`, `conductor AC-18 train-end: a departed train holds github …` and `conductor AC-18 train-end: an owner end writes the @train line …` | D-34 | K: the drop runs before the left changes' writes, so `red` still ends `blocked` with `train-red`; `departed`, `owner` and `base-red` delete no `boarded` hold |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-18 tick: a boarded change gives a train claim before any change …` and `conductor AC-18 tick: a boarded change of alpha and one of the default run give one train claim …` | D-34 | K: their hand-written `boarded` hold is a hold kind (`run-file.mjs:145`) in the shape `helperEnd` writes after the fix |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-4 helperEnd: the loop's GitHub waits, built by decide (checks, merge, archive-merge, train, silent), are the github hold with no train mark and a recheck in ten minutes` | D-34 | new: pins what passes, seen passing at 9fa54e09. The steps `wait-checks`, `wait-merge`, `wait-merge` with `archiving: true`, `on-train`, `wait-train`, and `stop-merge-setup` with `offline: true`; each asserts `end.why` `waiting-github` and its `params.what`, then the hold's kind `github` and `params` `{}` |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-15 sweepRun: a github hold of the loop's train wait is renewed while the change still waits on GitHub and dropped once it does not, whatever the train record says` | D-34 | new: pins what passes. The hold `helperEnd` writes from the decide-built `on-train` end, swept with `waiting` true, then false, and `trainBusy` true both times |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-22 train-merge: a merge step is held while the train claim is live or its hold is github …` and `conductor AC-15 sweepRun: a github hold held for the train waits for the train, not for GitHub` | D-34 | K: `mergeGate`'s real end through `helperEnd` gives `params.why` `train`; the literal `'train'` of their fixtures is `HELD_FOR_TRAIN`'s value |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-7 helperEnd: the loop's archived ends, built by decide (an archived report, the archive's archived step), are the archived hold with no owner line` | D-34 | new: pins what passes, seen passing |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-7 helperEnd: the loop's other blocked ends, built by decide (merge-setup, previous-script, no-place), are the blocked hold naming that reason with one owner line of gate decision` | D-34 | new: pins what passes, seen passing. `merge-setup` from `rowOf('stop-merge-setup')`, `previous-script` from a report of the previous script, `no-place` from `facts.place` `{ taken: false, held: 1, places: 1, machine: 'avel' }` with a step of the implementation stage |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-20 escalation: a not-delivered end is the escalated hold, its request names it, …` | D-34 | edited: its end is the decide-built K2 end (`after` the proposal's hand-off at an earlier fingerprint, the stage pending `no-file`, as `change-loop-next.test.mjs:616` builds it) in place of `blockedAct`; pins what passes, seen passing |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-4 helperEnd: a held place, load or dependency …`, `conductor AC-4 helper-next: an unopened line whose dependency is not archived is held after, and one on no line is blocked`, `conductor AC-19 precheck: an id open refuses …` and `conductor AC-19 helper-next: a change its worktree archived … base-only …` | D-34 | K: they feed `sessionDecide`'s, `openingOf`'s, `nameInvalidEnd`'s and the stand-in's real actions already |
 
 The pin rule for the records (D-16): before a task adds a `- Amended by` or `- Status:` line to an
 ADR, it greps the test files for that ADR's file name and for anchored patterns on its header
@@ -1459,7 +1482,7 @@ not parse reads as no answer.
 `tick` (D-6) gains a step before its rule 2, in one call: for each id of `run.queue` with no live
 claim, read its state with `change-loop.mjs`'s `changeState` (the state command's function, with the
 GitHub reads the state command makes) and update its hold: a `github` hold whose wait ended is
-dropped, a change archived gets `archived`, a boarded one `boarded`, a stale claim is deleted (the
+dropped, a change archived gets `archived` (a boarded one gets `boarded` from its drive's end, D-34), a stale claim is deleted (the
 change then has no hold and is claimable). Then every request with no answer whose gate is
 delegated is answered (`record-delegated`, D-8). Then the claim. "Resumes one that stopped with work
 left": a change with no claim, no hold and a ready next action is claimable by rule 5 of D-3.
@@ -1494,8 +1517,9 @@ a conductor test pins that.
 
 ### D-21 The train's dispatch (AC-18)
 
-`helper-next` maps the boarded end (`waiting-for-owner` with the reason `boarded`, which the loop
-gives in a train project) to the hold `boarded`, not to an owner line. `tickReady` gives `@train`
+`helper-next` maps the boarded end (`waiting-for-owner` with the key `waiting-train`, the loop's
+`OWNER_STEP.boarded`, which it gives in a train project; D-34 corrects "the reason `boarded`" this
+sentence said) to the hold `boarded`, not to an owner line. `tickReady` gives `@train`
 before any change (D-3 rule 4a); `tick` then claims `train.claim` (same live and stale rules) and
 prints `{ claim: { train: true, root } }`. The tick's session drives `train-loop.mjs` itself, as the
 `## Train` part of the devkit skill does for `/devkit train`, up to the train's end, records it
@@ -1505,7 +1529,7 @@ with `train-end --kind <k> [--change <id> --why <w>]...` and releases the claim 
 | Train end | Recorded | Next |
 |---|---|---|
 | departed, its pull request's checks running | `train.hold = { kind: 'github', at, recheckAt: now + 10 min }` | the sweep (D-18) reads the pull request; its merge archives the boarded changes |
-| merged | `train.hold = null`; the boarded changes get `archived` from the sweep | rule 4a dispatches again only for a change boarded since |
+| merged | `train.hold = null`, and every `boarded` hold of the clone's run files is deleted (D-34): a carried change goes on to its retro at its next claim, and its archive boards the next train | rule 4a dispatches again only for a change boarded since, which its own drive holds `boarded` again |
 | needs the owner (a `trunk` model's merge) | `ownerWaits['@train'] = { gate: 'merge', … }`, `train.hold = { kind: 'owner', at }` | `answered --change @train --gate merge` clears both, as for a change (D-8) |
 | `base-red` (the base itself fails) | `ownerWaits['@train'] = { gate: 'decision', questions: ['the base is red'] }`, `train.hold = { kind: 'owner', at }` | the same; no train is dispatched while it stands |
 | a change left with `why: red` (the bisection named it) | that change's `boarded` hold becomes `blocked` with `params.why: 'train-red'`, and its owner line of gate `decision` (D-7) | the others depart on the train as `train-loop.mjs` builds it |
@@ -2145,6 +2169,134 @@ reported: `run`'s `--after task=installed:<id>` already writes `task.id` as give
   task's id or that id with the app's suffix" and the coordination-locks delta's "A roadmap run is
   known from the session's own record" state it, each with its scenarios.
 
+### D-34 A boarded change's end holds it boarded, and a merged train lets its changes go on (defect 9, D-21, D-7, AC-18)
+
+Found by the owner's Mac re-running task 6.4 on the recipe of round 3 (the coordinator's report): a
+change reached 8/8 and `deliver-check` said `boarded: waiting for the next train`; the run file then
+held `holds.<id> = { kind: 'owner' }` and an owner line of gate `train`, and the next tick claimed
+another item instead of dispatching the train. Read again at `9fa54e09`:
+
+- **The cause.** The `boarded` step (`deliver-check.mjs:3148` for a change, `:2743` for an archive)
+  is an owner end in the loop's table (`change-loop.mjs:1122`), whose key is `OWNER_STEP.boarded`,
+  `waiting-train` (`change-loop.mjs:1150`); the end is `waiting('waiting-for-owner', OWNER_STEP[step],
+  …)` (`change-loop.mjs:1485`), and `waiting` passes its key as the end's `why`
+  (`change-loop.mjs:1242`, `finish` at `:1238-1240`). So the loop's end is `{ state:
+  'waiting-for-owner', why: 'waiting-train' }`. `helperEnd` tests `why === 'boarded'`
+  (`roadmap-loop.mjs:1438`), a value the loop never emits, and falls through to the owner gate:
+  `GATE_OF_WHY['waiting-train']` is `train` (`change-loop.mjs:869`), so it writes the owner line and
+  the `owner` hold (`roadmap-loop.mjs:1445-1447`). No `boarded` hold is written, so `facts.boarded`
+  (`run-file.mjs:247`) stays false and rule 4a (`trainReady`, `run-file.mjs:287-288`) never gives
+  `@train`; the `owner` hold is not ready while its line stands (`run-file.mjs:280`), so the tick claims
+  the next item. Reproduced offline: change-loop's own `decide` (the `run` of `test-fixtures.mjs`) with
+  the row `boarded` gives that end, and `helperEnd` on it writes `{ kind: 'owner' }` and a line of gate
+  `train`. The test `conductor AC-18 helper-next: a boarded end is the boarded hold, not an owner line`
+  (`roadmap-loop-conductor.test.mjs:995`) passes only because it hand-makes `why: 'boarded'`, and
+  D-21's sentence "with the reason `boarded`" is the plan's own error, which this decision corrects.
+- **The rule.** `helperEnd` compares the end's `why` with the key the loop emits:
+  `why === OWNER_STEP.boarded`. **The shared name: `OWNER_STEP` is exported** from `change-loop.mjs`,
+  frozen (`Object.freeze`), and imported by `roadmap-loop.mjs` beside `GATE_OF_WHY`
+  (`roadmap-loop.mjs:40-51`). The loop builds the end from that table, so a renamed key moves the
+  reader with it. Not a literal `'waiting-train'` in `roadmap-loop.mjs`: it can drift again with no
+  test failing, which is how defect 9 came about. Not the gate (`safeGate(action) === 'train'`):
+  `GATE_OF_WHY` maps keys to gates many to one (three keys give `merge`), so a later wait mapped to
+  `train` would board a change by accident; the step's key is the fact. Not a new `TRAIN_WAIT`
+  constant: one more name for a value the table already holds. The tests build the end with
+  `decide`, so they read the same table as the code.
+- **The GitHub wait of a train, checked too.** The branch `why === 'train'` of the `github` hold
+  (`roadmap-loop.mjs:1433`) is reached: `mergeGate` (`roadmap-loop.mjs:1469`) emits `{ state:
+  'waiting-on-github', why: 'train' }` for a merge step held while the clone's train is under way
+  (D-25), and `conductor AC-22 train-merge: a merge step is held …` (`roadmap-loop-conductor.test.mjs:1340`)
+  feeds that real end to `helperEnd` and reads `params.why` `train`. The loop's own train waits, the
+  steps `on-train` and `wait-train` (`TRAIN_WAITS`, `change-loop.mjs:1060`; `deliver-check.mjs:2739`,
+  `:2742`, `:3049`, `:3147`), end `why: 'waiting-github'` with `params.what: 'train'`
+  (`change-loop.mjs:1471`): a change carried by a train, or left at its head by one, whose pull
+  request is open. Their hold stays a plain `github` hold on purpose: the sweep's `waiting(id)`
+  (`roadmap-loop.mjs:1310-1312`) reads the change's next action again, which stays
+  `waiting-on-github` while that pull request is open, so the hold renews, and drops once it merged.
+  Marking them `train` would make the sweep read the run's `train` record instead, which knows only
+  a train a tick dispatched, not one the owner sent with a typed `/devkit train`. So nothing changes
+  there but the name: the mark's literal becomes one module constant of `roadmap-loop.mjs`,
+  `HELD_FOR_TRAIN = 'train'`, used where it is written (`mergeGate`, `helperEnd`) and read
+  (`sweepRun`, `roadmap-loop.mjs:1278`), all three in that file.
+- **A merged train lets its changes go on** (found while following defect 9's path to the train's
+  end). `train-end --kind merged` sets `train.hold` to null and leaves every `boarded` hold
+  (`roadmap-loop.mjs:1898-1900`); the sweep gives `archived` only to a change the base archived
+  (`roadmap-loop.mjs:1274-1275`), and a train's merge delivers a change whose retro and archive
+  follow (`docs/openspec-flow.md`, "Delivered by a train": `close-boarded-pr`, then the retro; the
+  archive boards the next train). A `boarded` hold is never ready (`run-file.mjs:282`), so once the
+  rule above writes it, a carried change would never be claimed again for its retro, and
+  `facts.boarded` would stay true, rule 4a claiming a train at every firing. D-21's row "merged:
+  the boarded changes get `archived` from the sweep" holds only for an archive's boarding. **Rule:**
+  `train-end --kind merged` deletes the `boarded` hold of every change in each run file of the clone
+  (`runFiles(start)`, the list the tick reads, `roadmap-loop.mjs:1303`), each file in its own
+  `updateRun`, before the writes of the changes the train left (`--change <id> --why red|conflict`),
+  so a `red` change still ends `blocked` with `train-red` and its line. A change that boarded after
+  the train departed loses its hold too: its next drive reaches `boarded` again and holds it again,
+  one drive's cost and no wrong merge, since its pull request was not on the merged train. Not
+  `--carried <id>` ids passed by the tick's session from the train's record: an id the session leaves
+  out keeps that change stuck as today, where dropping every hold fails safe. `departed`, `owner`
+  and `base-red` keep their writes (the carried changes wait while the train is under way).
+- **Every value `helperEnd` and its callers branch on**, against what `change-loop.mjs` (and
+  `roadmap-loop.mjs`'s own actions) emit, at `9fa54e09`:
+
+| Value branched on | Branch | Emitted at | Matches | Fix |
+|---|---|---|---|---|
+| `held.why` `after` (its `recheckAt`); `load`, `place` kept as the hold's kind | `roadmap-loop.mjs:1425-1427` | `roadmap-loop.mjs:879`, `:894-896` (`sessionDecide`'s `held`), `:1536` (`openingOf`'s `held`) | yes | none |
+| `end.state` `waiting-on-github` | `roadmap-loop.mjs:1433` | `change-loop.mjs:1471` (`what` `checks`, `train`, `archive-merge`, `merge`), `:1253` (`silent`); `roadmap-loop.mjs:1469` (`mergeGate`) | yes | none |
+| `end.why` `train` (then `params.why` of the hold) | `roadmap-loop.mjs:1433` | `roadmap-loop.mjs:1469` (`mergeGate`) | yes | the literal becomes `HELD_FOR_TRAIN` |
+| `params.what` `train` (not branched on: a plain `github` hold) | none; the sweep's `waiting(id)`, `roadmap-loop.mjs:1310-1312` | `change-loop.mjs:1471` with `TRAIN_WAITS`, `:1060` | yes, by design (above) | none |
+| hold `params.why` `train` | `roadmap-loop.mjs:1278` (`sweepRun`) | `roadmap-loop.mjs:1433` (`helperEnd`'s write) | yes | `HELD_FOR_TRAIN` |
+| `end.state` `archived` | `roadmap-loop.mjs:1434` | `change-loop.mjs:1318`, `:1474`; `roadmap-loop.mjs:1572` (the stand-in, D-29) | yes | none |
+| `end.state` `blocked` with `why` `not-delivered` | `roadmap-loop.mjs:1435` | `change-loop.mjs:1274` (K2, through `blocked`, `:1241`) | yes | none |
+| `end.state` `blocked`, any other `why` | `roadmap-loop.mjs:1436` | `change-loop.mjs:1241` (`blocked`), `:1473` (`BLOCKED_STEP`, `:1147`), `:1315` (`previous-script`), `:1429` (`no-place`); `roadmap-loop.mjs:1516` (`cannot-open`), `:1537` (`not-on-roadmap`), `:1573` (`base-only`) | yes | none |
+| `end.why` `boarded` | `roadmap-loop.mjs:1438` | nowhere: the `boarded` step's end is `OWNER_STEP.boarded`, `waiting-train` (`change-loop.mjs:1150`, `:1485`) | **no** | `why === OWNER_STEP.boarded`, `OWNER_STEP` exported frozen |
+| `end.state` `waiting-for-owner`, any other `why`, through `gateOf` | `roadmap-loop.mjs:1439-1447` (`safeGate`; `GATE_OF_WHY`, `change-loop.mjs:865-871`) | `change-loop.mjs:1479` (approval), `:1485` (`OWNER_STEP`), `:1283` (budget) | yes: every `OWNER_STEP` value and both approval keys and the budget key are `GATE_OF_WHY` keys | none |
+| `opening.hold.end.why` `cannot-open` | `roadmap-loop.mjs:1589` | `roadmap-loop.mjs:1516` (`nameInvalidEnd`), returned at `:1538` | yes | none |
+| `onBase` `folder` (the `base-only` entry of `declared`) | `roadmap-loop.mjs:1585` | `roadmap-loop.mjs:1570-1573`, the same call | yes | none |
+| `end.why` `previous-script` (`isPrevious`) | `roadmap-loop.mjs:164`, read at `:641`, `:2251` | `change-loop.mjs:1315` | yes | none |
+| `end.why` `no-place` | `roadmap-loop.mjs:2060` (`statusJson`) | `change-loop.mjs:1429` | yes | none |
+| hold kind `boarded` (`facts.boarded`, rule 4a) | `run-file.mjs:247`, `:287-288` | `roadmap-loop.mjs:1438`, never reached today | **no** | the rule above |
+| a `boarded` hold after the train merged | `run-file.mjs:282` (never ready) | `roadmap-loop.mjs:1898-1900` (`train-end merged` keeps it) | **no** | `merged` deletes every `boarded` hold |
+
+  A `no-place` end reaches `helperEnd`'s blocked branch only for a change whose claim names a machine
+  and its places (`placeFacts`, `change-loop.mjs:1705-1716`), which a conducted opening never writes
+  (D-13: `open` with no `--machine`); it stays as it is.
+- **The tests feed the real ends.** Task 7.12's rows build each end with `decide` (the `run` of
+  `test-fixtures.mjs`, with `rowOf(<step>)` at the delivery stage, `archiving`, `offline`, `after` and
+  `place` as the loop's own tests give them), or take `mergeGate`'s, `sessionDecide`'s, `openingOf`'s
+  and the stand-in's real output; no row hand-makes an end's `why`.
+- **Migration.** A run file a fixed pack finds with the old `owner` hold and a line of gate `train`
+  keeps it until the owner answers it (`answered --change <id> --gate train` deletes both,
+  `roadmap-loop.mjs:1789-1791`); the next drive then holds the change `boarded`. The re-run of 6.4
+  starts from a new scratch project (the recipe's step 2), so it meets none.
+- **The two smaller findings of the same run, out of scope.** Each is outside `roadmap-conductor`:
+  a lone `/devkit change` meets it the same way. Task 7.14 writes their follow-up lines.
+  - (a) The planner writes phase tasks whose check reads `origin/main...HEAD`, which shows only
+    committed work, while the tdd-implementer never commits (`plugins/core/agents/tdd-implementer.md:13`);
+    the check cannot pass inside its own stage, so a small `devkit-lite` item ends `blocked
+    no-progress` (`change-loop.mjs:1268`, K1) when the stage is handed again with nothing changed.
+    It lives in the planner's task rules (`plugins/core/agents/change-planner.md`, the `tasks`
+    instruction of `plugins/openspec/schemas/devkit-lite/schema.yaml`) and the implementer's
+    contract, the `change-stages` capability.
+  - (b) The merge setup is judged at the item's branch head: `mergeSetup`
+    (`plugins/openspec/hooks/merge-setup.mjs:134-149`) checks that the reviews workflow is committed
+    at `HEAD` (`:147`, `committedAtHead`), read by `deliver-check.mjs:3223` and given as
+    `stop-merge-setup` (`:2693`, `:2965`), so a `/devkit setup` done on `main` while an item is open
+    blocks it `merge-setup` until its branch merges `main`. The file at the head is what GitHub runs
+    for the pull request, so the check is right; the better answer, a merge of the base as the next
+    step, is the delivery checker's (`change-delivery`), which a consumer's CI also downloads.
+  - The lines, appended by task 7.14 to `openspec/roadmaps/coordinator.md` under a new round heading
+    `## Round <next free label>: follow-ups of helper-conductor's real run`:
+    - `- [ ] lite-task-checks-before-commit (after: helper-conductor) — found by helper-conductor's real run (2026-11-29): the planner writes phase tasks whose check reads origin/main...HEAD, which shows only committed work, while the tdd-implementer never commits, so the check cannot pass inside its own stage and a small devkit-lite item ends blocked no-progress. Make the planner's checks read the working tree (git diff origin/main, git status), or say in the implementer's contract how a check that needs a commit runs, with a test on the planner's or the schema's tasks instruction.`
+    - `- [ ] merge-setup-at-base (after: helper-conductor) — found by helper-conductor's real run (2026-11-29): mergeSetup (plugins/openspec/hooks/merge-setup.mjs) checks the reviews workflow at the change branch's HEAD, so a /devkit setup done on main while an item is open blocks that item merge-setup until its branch merges main. Give that case the merge of the base as its next step instead of the blocked end (the other three items read the repository's settings and stay), with a deliver-check test.`
+- **The record.** `ADR 0040` decision 12 says the tick dispatches the train when a change has
+  boarded and names no reason key or hold; this decision builds it and changes no record. The
+  roadmap-conductor delta's requirement "A boarded change gets its train dispatched" gains two
+  SHALL sentences (a boarded end is recorded boarded with no owner line; a merged train's carried
+  changes no longer wait as boarded) and the scenario "A boarded change's end holds it boarded", and
+  its scenario "A merged train" says a carried change goes on to its retro, or is recorded archived
+  when the train carried its archive, instead of "are recorded archived".
+
 ### Alternatives considered
 
 | Option | Why not |
@@ -2177,6 +2329,10 @@ reported: `run`'s `--after task=installed:<id>` already writes `task.id` as give
 | The skill never changes into the worktree, running every command with `git -C` and absolute paths (D-32) | Every stage agent and every change-loop step works in the worktree; the locks must read the session wherever its drive works |
 | The readers accept the run files' recorded `task.id` (D-33) | Both readers would read files before they know the prompt is a tick (D-4), and a lost or edited run file would make the firings unreadable; the suffix rule is a pure function of the prompt and stays safe through the root's hash |
 | The skill asks the owner to delete the task's folder and create the id again (D-33) | The folder is the host's; the owner's step is one more chore at every run after a deletion, and the app already offers an id the rule can read |
+| `helperEnd` compares the literal `'waiting-train'` (D-34) | The literal is how defect 9 came about: a key renamed in the loop leaves the reader silently wrong; the exported `OWNER_STEP` moves with the loop |
+| `helperEnd` boards on the gate, `safeGate(action) === 'train'` (D-34) | `GATE_OF_WHY` maps keys to gates many to one; a later wait mapped to `train` would board a change by accident |
+| The loop's own train waits (`params.what: 'train'`) marked `train` too (D-34) | The sweep would then read the run's `train` record, which knows only a train a tick dispatched; the change's own next action knows whether its train's pull request is still open |
+| `train-end --kind merged --carried <id>...` drops only the carried changes' holds (D-34) | An id the session leaves out keeps that change stuck as today; dropping every `boarded` hold costs one drive for a change boarded since, and fails safe |
 
 ## Risks / Trade-offs
 
@@ -2246,6 +2402,12 @@ reported: `run`'s `--after task=installed:<id>` already writes `task.id` as give
 - [The app gives an id outside the `-<n>` rule (D-33)] → the skill reports it `task=refused` and
   `run` refuses it with `roadmap-task-id-unread` anyway, so no run records a task its firings cannot
   name; a task of such an id that fires is blocked with the reason, never let through silently.
+- [A merged train drops the `boarded` hold of a change that boarded after it departed (D-34)] → that
+  change's next drive reaches `boarded` again and holds it again: one drive, no wrong merge; the
+  re-run of 6.4 reads the run file after `train-end --kind merged`.
+- [Another reader of the loop's ends compares a value the loop does not emit (D-34)] → D-34's table
+  checks every value `helperEnd` and its callers branch on at `9fa54e09`, and task 7.12's rows feed
+  each the end `decide` builds, so a renamed key turns a row red.
 
 ## Migration Plan
 
@@ -2264,16 +2426,19 @@ reported: `run`'s `--after task=installed:<id>` already writes `task.id` as give
 Order: the proof (phase 1, probe 2 still owed); the data and the verbs (phase 2); the hook, the locks
 and the blocked tick's headless run (phase 3); the tick's drive and the texts (phase 4); the removal
 (phase 5); the real run, with the scheduled firing's measurement, and the checks (phase 6); the
-real-run fixes (phase 7, D-26 to D-31, then D-32 and D-33 from the Mac's run on `5d16c21c`), built
-test first after round 2 of 6.1 to 6.4, which then run again on the rewritten recipe.
+real-run fixes (phase 7, D-26 to D-31, then D-32 and D-33 from the Mac's run on `5d16c21c`, then
+D-34 from its re-run of 6.4), built test first after round 2 of 6.1 to 6.4, which then run again on
+the rewritten recipe.
 
 **Per surface.**
 - `plugins/openspec/hooks`: D-2 to D-8, D-10 to D-14, D-25 (`test-slots.mjs`, `test-run`, the
   `openspec/`-only pull request in `deliver-check.mjs`, `conductedOf` in `guard.mjs`); phase 7:
   `guard.mjs` (D-26, D-32's `sameClone`, D-33's copy of the id rule), `roadmap-loop.mjs` (D-27 to
   D-29, D-33's report check), `change-loop.mjs` (D-29's `blocked-why.base-only` key, task 7.5b; D-33's
-  `roadmap-task-id-unread` key), `tick-gate.mjs` (D-30, D-33's `isTaskIdOf`, `unreadTaskOf` and the
-  block), `roadmap-loop-fixtures.mjs` (D-26).
+  `roadmap-task-id-unread` key; D-34's exported `OWNER_STEP`), `tick-gate.mjs` (D-30, D-33's
+  `isTaskIdOf`, `unreadTaskOf` and the block), `roadmap-loop-fixtures.mjs` (D-26); D-34 in
+  `roadmap-loop.mjs` (`helperEnd`, `mergeGate`, `sweepRun`, `trainEndCmd`).
+- `openspec/roadmaps/coordinator.md`: D-34's two follow-up lines (task 7.14).
 - `plugins/openspec/.claude-plugin/plugin.json`: the two settings of D-25.
 - `scripts/test-suite.mjs`: D-25's ceiling.
 - `plugins/openspec/skills`: D-9's skill text (the tick's drive of D-7), the removed
@@ -2308,13 +2473,16 @@ test first after round 2 of 6.1 to 6.4, which then run again on the rewritten re
   `plugins/openspec/skills/devkit/SKILL.md` (the `record-delegated` and `precheck` items of "A
   tick"; D-33's `install-task` item of "The typed command"); for D-32 and D-33 also `guard.mjs`
   (`sameClone`, `roadmapRunOf`, `rootOfTickPrompt`), `tick-gate.mjs` (`isTaskIdOf`, `rootOfPrompt`,
-  `unreadTaskOf`, `gate`), `roadmap-loop.mjs` (`runCmd`) and `change-loop.mjs` (`MESSAGES`), `docs/openspec-flow.md` ("The conductor"), `docs/adr/0040-helper-conductor.md` (the
+  `unreadTaskOf`, `gate`), `roadmap-loop.mjs` (`runCmd`) and `change-loop.mjs` (`MESSAGES`); for
+  D-34 `roadmap-loop.mjs` (`helperEnd`, `mergeGate`, `sweepRun`, `trainEndCmd`, `HELD_FOR_TRAIN`),
+  `change-loop.mjs` (`OWNER_STEP` exported, frozen) and `openspec/roadmaps/coordinator.md` (task
+  7.14, after the merge of the base that brings it), `docs/openspec-flow.md` ("The conductor"), `docs/adr/0040-helper-conductor.md` (the
   adr-author's revision, made at `dd27f311`; edited again only if task 7.1's review asks), the tests of D-15's phase 7 rows, and under this change's folder
   `proof/real-run-recipe.md` and `proof/decision.md`. No file is created or deleted.
 - Delete: `plugins/openspec/skills/devkit-session/SKILL.md`.
 
-**Estimate.** Optimistic 72 h · likely 113 h (the sum of the table below, phase 7's 17 h
-included) · pessimistic 160 h (task
+**Estimate.** Optimistic 74 h · likely 117 h (the sum of the table below, phase 7's 21 h
+included) · pessimistic 164 h (task
 6.1's stop-and-revise case of D-1 found in phase 6 with phases 4 and 5 built: a revision round of the
 plan, D-4's hook moved off `UserPromptSubmit` and the note's carrier, the `devkit` skill's "A tick"
 part where it names the note, and phase 6 run again; or another host behaviour found only in phase
@@ -2358,6 +2526,9 @@ which sends D-11's hand-off rule back to the planner).
 | Phase 7: the recipe for round 3, `decision.md`'s regex line, the gate (D-31, D-4) | 2 | Testing | LOW |
 | Phase 7: a tick's session read from the change's worktree, `sameClone` (D-32, task 7.10) | 1.5 | Core | LOW |
 | Phase 7: the task id the app gave, the readers' `-<n>` rule, the report check, the unread block, the skill's item, the message key (D-33, task 7.11) | 2.5 | Core | MEDIUM |
+| Phase 7: the boarded end held `boarded`, `OWNER_STEP` exported, `HELD_FOR_TRAIN`, one test per value of D-34's table fed the loop's real end (D-34, task 7.12) | 2.5 | Core | MEDIUM |
+| Phase 7: a merged train deletes every `boarded` hold (D-34, task 7.13) | 1 | Core | LOW |
+| Phase 7: the two follow-up lines in `openspec/roadmaps/coordinator.md` (D-34, task 7.14) | 0.5 | Documentation | LOW |
 
 **Risks** (probability × impact, mitigation):
 - Host behaviour differs from the plan (MEDIUM × HIGH): probe 2 settled the prompt form and the
@@ -2421,6 +2592,12 @@ which sends D-11's hand-off rule back to the planner).
   the skill reports `task=refused` with the app's reply and `run` refuses an unreadable id with
   `roadmap-task-id-unread`, so the owner reads why and deletes the task; the re-run of 6.1 records the
   id the app gave.
+- A reader of the loop's ends compares a value the loop does not emit (LOW × HIGH: a wait recorded
+  as the wrong hold, as defect 9 did): D-34's table checks every value `helperEnd` and its callers
+  branch on, the boarded key is read from the exported `OWNER_STEP`, and each of task 7.12's rows
+  feeds the end `decide` builds; the re-run of 6.4 reads the run file after the boarded end.
+- Dropping every `boarded` hold at a merged train re-drives a change that boarded since (LOW × LOW:
+  one drive): its drive holds it `boarded` again and rule 4a dispatches the next train.
 
 **Assumptions** (each the place the plan breaks if reality differs):
 - The scheduled-tasks tool's names are `mcp__scheduled-tasks__{create,list}_scheduled_task`, and
@@ -2444,6 +2621,10 @@ which sends D-11's hand-off rule back to the planner).
 - The tag's name is the task's id as created, and a task id the app takes over from a deleted task's
   folder comes back as `<id>-<n>` (the Mac's run on `5d16c21c`, the coordinator's report: the app
   offered `<id>-2`); D-33 reads `-<n>` of one to four digits.
+- The loop's boarded end is `{ state: 'waiting-for-owner', why: OWNER_STEP.boarded }`, for a change's
+  pull request and an archive's alike (`change-loop.mjs:1122`, `:1150`, `:1485`; `deliver-check.mjs:2743`,
+  `:3148`; the end `decide` gives, D-34), and a train's merge delivers a change without archiving it
+  (`docs/openspec-flow.md`, "Delivered by a train").
 - A tick's drive works only in the main checkout and in the change's linked worktree under
   `<root>/.claude/worktrees/` (the `devkit` skill's drive, D-7; the Mac's run on `5d16c21c`); D-32
   reads both as the root's.
@@ -2486,7 +2667,10 @@ which sends D-11's hand-off rule back to the planner).
 - The adr-author's revision of `ADR 0040` for D-26 and D-28, made at `dd27f311`; task 7.1 has the
   adr-reviewer pass it before the plan's re-approval is recorded.
 - The owner's Mac's run of round 2's recipe on `5d16c21c`, reported by the coordinator: the findings
-  of D-32 and D-33.
+  of D-32 and D-33; its re-run of task 6.4, reported the same way: defect 9 and the two smaller
+  findings of D-34.
+- `openspec/roadmaps/coordinator.md` on `origin/main` (not yet on this branch at `9fa54e09`): task
+  7.14 writes D-34's follow-up lines after the merge of the base that brings it.
 
 ## Open Questions
 

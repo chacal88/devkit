@@ -427,7 +427,13 @@ the base first".
 ### Requirement: A boarded change gets its train dispatched
 When a change of a conducted run boards the delivery train, the next tick SHALL dispatch the train
 through a helper, before it claims any change, unless a train already runs. No boarded change SHALL
-wait without a dispatch.
+wait without a dispatch. A drive that ends with its change boarded SHALL record the change as
+boarded, with no line for the owner. Once the train merges, the changes it carried SHALL no longer
+wait as boarded, so that each goes on to its retro.
+
+#### Scenario: A boarded change's end holds it boarded
+- **WHEN** `a`'s drive reaches the delivery step that boards `a` (its pull request's, or its archive's), and the change loop ends waiting for the next train
+- **THEN** the run file records `a` boarded, no line for the owner is written, `a` has no claim, and the next tick claims the train before any other item
 
 #### Scenario: One change boards
 - **WHEN** `a`'s helper ends with `a` boarded and no train runs
@@ -443,7 +449,7 @@ wait without a dispatch.
 
 #### Scenario: A merged train
 - **WHEN** a later look finds the train's pull request merged
-- **THEN** the train's wait is cleared, the changes it carried are recorded archived, and a further train is dispatched only for a change boarded since
+- **THEN** the train's wait is cleared, no change of the run waits as boarded any more, a change the train carried goes on (the next tick claims it for its retro, or records it archived when the train carried its archive), and a further train is dispatched only for a change whose drive boards it again
 
 #### Scenario: A change that leaves the train on a conflict
 - **WHEN** the train leaves `b` behind because `b` conflicts with the train

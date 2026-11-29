@@ -73,7 +73,7 @@ answer.
   `session-wait`, `check`, the `session-start` action, `--change-sessions`, `--cron`, the
   `devkit-session` skill and its entry guard, the session cron and the session-model switches.
   `placed` and `checkout` stay (ADR 0020).
-- **The real-run fixes** (phase 7, `design.md` D-26 to D-33, after round 2 of task 6.1 on the
+- **The real-run fixes** (phase 7, `design.md` D-26 to D-34, after round 2 of task 6.1 on the
   owner's Mac): the locks read a real firing's first message, which starts with the
   `<scheduled-task>` tag and has no scheduler's header; an item whose id `open` refuses ends blocked
   with its claim released in the same write; a sweep's gate the tick's session did not record waits
@@ -86,7 +86,14 @@ answer.
   and the project's scheduled task may carry the id the app gave it, the computed id followed by
   `-<n>` when a deleted task's folder holds the id, which the install records and both hooks read,
   while a firing of this project whose task id neither reads is blocked with its reason, never let
-  through silently. Tasks 6.1 to 6.4 run again after it.
+  through silently. From the Mac's re-run of task 6.4 (D-34, defect 9): a change's boarded end, the
+  loop's `waiting-train`, holds it `boarded` instead of writing an owner line, so the next tick
+  dispatches the train; the key is read from the loop's own table, every value the drive's
+  recording branches on is checked against what the loop emits, and a merged train lets the changes
+  it carried go on to their retro. Two smaller findings of that run (a task check that needs a commit
+  in a `devkit-lite` item, the merge setup judged at an open item's branch) are other capabilities'
+  and become follow-up lines in `openspec/roadmaps/coordinator.md`. Tasks 6.1 to 6.4 run again after
+  it.
 
 Unchanged: the CompozyOS verbs and `.compozy/` (decision 11); a lone `/devkit change`. Non-goals:
 capping a lone change's tests; parsing `<name>` and `round <k>` (`multi-roadmaps`); work on another
@@ -146,7 +153,8 @@ passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
   is added.
 - `plugins/core`: `skills/requirements-grill/SKILL.md`; `skills/review-change/SKILL.md` ("Which path
   runs"). Repository: `scripts/test-suite.mjs`,
-  `scripts/test-map.json`, `openspec/config.yaml`, `openspec/schemas/*/schema.yaml`, `docs/`
+  `scripts/test-map.json`, `openspec/config.yaml`, `openspec/schemas/*/schema.yaml`,
+  `openspec/roadmaps/coordinator.md` (D-34's two follow-up lines), `docs/`
   (flow, coordination design, roles, generated catalog), the ADRs of D-16. None: `plugins/compozy`,
   `.compozy/`, `plugins/panel`.
 - Dependencies: `multi-roadmaps` (phases 1 to 6 merged into the branch at `89bb20fd`: the words,
