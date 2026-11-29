@@ -1,75 +1,34 @@
-<!-- devkit-stage readiness result=passed attempt=20 commit=f27b3d18c563d90066d1b6edaffd6e81edf0f94b -->
-# Readiness review: helper-conductor (round 20, task 7.5b revision)
+<!-- devkit-stage readiness result=passed attempt=21 commit=94f2b9b1eca6dca7442321947b743693690684c2 -->
+# Readiness review: helper-conductor (round 21, tasks 7.10 and 7.11 revision, D-32 and D-33)
 
-## 1. Decision
+## Decision
+
 - Status: APPROVED
-- Confidence: high
-- Ready to implement: yes
 
-Blockers: 0. The HEAD commit (`f27b3d18`) adds D-29's case of a change no checkout holds, task 7.5b, D-15 rows, one edited and one new roadmap-coordination scenario, and one proposal sentence. Each claim was re-derived against the code at HEAD.
+Blockers: 0. `openspec validate helper-conductor --strict` is valid; `python3 scripts/check.py` prints `all checks passed`.
 
-## 2. Scope validation
-Classification: correct. The revision closes a hole 7.5's own implementation found (`helper-next` exits 3 and keeps the claim for an id only `origin/<base>` holds). It stays inside the requirement "The roadmap's decisions are judged from a freshly fetched base", which already counts a change as open or done by the fetched base's folder or archive.
+## Scope
 
-## 3. Proposal review
-The new sentence (`proposal.md:81-82`: archived, or blocked naming its folder on `origin/<base>`, claim released) matches D-29 and the two scenarios. No finding.
+correct. The revision adds only what the two defects of the Mac's run on 5d16c21c need. Proposal, design D-32/D-33, both spec deltas and tasks 7.10/7.11 agree. Task 7.9 now follows 7.10, 7.11 and 7.8.
 
-## 4. Design review
-Claims about internals, checked at HEAD:
-- `helperNext` (`roadmap-loop.mjs:1546-1588`): `known` is true when `open.has(id)`, `knownChange` is non-null, `ls-tree refs/remotes/origin/<base> openspec/changes/<id>` is non-empty, or `archivedOnDefault` has the id. For an id only the base holds, `opening` is null and `nextAction` is called. `knownChange` is null for it (`change-loop.mjs:2045-2052`) and `unplacedAction` returns null (`:2055-2057`). `flow-check.mjs:307` throws `no change named ... active or archived`. So the exit 3 and the live claim are real, and the "red at 0d8c4764" claim holds.
-- `helperEnd` (`roadmap-loop.mjs:1422-1455`): the `archived` row calls `hold('archived')`, which writes the hold and deletes the claim. The `blocked` row writes the hold with `params: { why }`, sets `ownerWaits[id]` to a `decision` line with `questions: [action.reply]`, and deletes the claim. The design's description of both rows is exact.
-- `archivedOnDefault` (`change-loop.mjs:2006`) reads `refs/remotes/origin/<base>:openspec/changes/archive`, so after `refreshBase` it sees an archive that only the fetched base holds. `archivedStandIn` (`:2111`) has the shape D-29 reuses.
-- `exitCodeOf` (`:1151-1155`): a blocked end gives 2 unless `why` is `unreadable`, so `base-only` exits 2 as D-29 says. `loopOutput` (`:3269`) needs only `end.state`.
-- `render(l, 'blocked', { id, why: 'base-only', base })` resolves `{why}` to `blocked-why.base-only` (`:841-850`, `BLOCKED_WHY_KEYS`). `{base}` is supplied in both the reply and the `declared` params. `entriesOf` (`roadmap-loop.mjs:216-218`) and `classifyLines` (`:187`) list a `declared` line as blocked with the same words, and `open` has precedence over `declared`, so a later main-checkout update lifts the block.
-- `roadmap-loop.test.mjs:519-528` renders every `blocked-why.` key with `BLOCKED_PARAMS` (it holds `id` and `base`), so the K row is true. The `project-loop-rounds` K row holds: `base-only` is not in `NEW_KEYS`.
-- `scripts/test-map.json`: `change-loop.mjs` selects `roadmap-loop.test.mjs`, `project-loop-rounds.test.mjs` and `change-loop-release-note.test.mjs`, and not the conductor file (`files` section). `roadmap-loop.mjs` selects the conductor file. The new sentence in D-15 is accurate. No file is added or moved, so no map edit.
-- D-15 rows against `0d8c4764`: every test name in the rows exists in that commit's test diff (AC-19 helper-next, AC-21 `aa` rename at `roadmap-loop-conductor.test.mjs:1128-1129`, `x-devkit-flow: 2` at `:1465`, `fresh-base-check 21` at `roadmap-loop.test.mjs:1674`). The current `item-b` half asserts only `kind !== 'start'` and no `request` (`:1033-1041`), as the row says, so the edited row is a real red-first change.
+## Claims checked against the code at HEAD (HEAD changes only the plan)
 
-## 5. Specs review
-`openspec validate helper-conductor --strict`: valid. Two scenarios, "A change whose folder is only on the fetched base" (now blocked, hold plus owner's line plus released claim) and the new "A change archived only on the fetched base" (archived, hold, claim released), cover both stand-ins and agree with the requirement text (`spec.md:404-410`) and D-29. Each is testable.
+- `roadmapRunOf` (`guard.mjs:1477`) has its only `sameRoot(findRoot(...), event.tickRoot)` at `guard.mjs:1485`, so 7.10's `grep -c "sameRoot(findRoot"` reads 1 now and 0 after. `commonDirOf` (`guard.mjs:1906`) is fs-only and gives `<root>/.git` for the root and for a linked worktree through `commondir`. The D-32 rule is sound and runs no process. `tick-gate.mjs` `sameFolder` and `roadmap-loop.mjs` need no change: the prompt hook reads only the firing's first prompt, and the loop's locks read the run file through the common dir.
+- `rootOfPrompt` (`tick-gate.mjs:36-45`) and `rootOfTickPrompt` (`guard.mjs:1041`, beside `tickTaskId`) compare `taskIdOf(line) === tag`, so both are null for `<id>-2`, which is what the red rows claim. `taskReportOf`/`runCmd` (`roadmap-loop.mjs:1118`, `:1204`) already record any id of `[A-Za-z0-9][\w.-]*`, so the `-2` record row is correctly marked "seen passing" and the "other id records nothing" row is red. `roadmap-loop.mjs:39` already imports from `tick-gate.mjs`, so importing `isTaskIdOf` adds no new edge.
+- The D-33 rule is safe for another root. The computed id ends in 8 hex digits of the root's SHA-256 and the suffix is 1 to 4 digits, so `<id>-<n>` is never another root's computed id. The tag must still hold the line naming this root, and `gate` still requires `sameFolder(findRoot(cwd), root)` and `optedIn`. Another root's tag, or a line naming another root, still prints nothing.
+- D-33's block agrees with AC-3 and D-4. AC-3 asks for a block before any model call, and the plan reads this project's own tick envelope as a tick (design "AC-3 read with it"). `unreadTaskOf` is a pure prompt reader called after `rootOfPrompt` gave null, and the dynamic imports stay after the raw match. The coordination-locks scenario "another task, or another project" stays true because the unread firing never reaches a session. The roadmap-conductor delta has a scenario for the block and one for the `-2` firing.
+- Pinned outputs found by name. The existing test `tick-gate AC-3 hook: a tag of another task's name prints nothing` (`tick-gate.test.mjs:504`) fires `devkit-roadmap-tick-other-12345678` with a line naming `world.main`, and would turn red under the new block. The plan lists it as an edited row. `...DEVKIT_HOOK_LOG gets one JSON line per decision` (`:531`) uses only the computed id and `hello`, and is kept. No other test file builds a `<scheduled-task name=` prompt. The new `MESSAGES` key is pinned by `change-loop replies: no internal term` (`change-loop-next.test.mjs:105`, same-keys assertion plus a render with `SAMPLE.id` and `SAMPLE.task`) and by `project-loop start: every new message key renders` (`project-loop-rounds.test.mjs:299`, same-keys assertion). Both are listed in the rows and in 7.11's check pattern. The reply text has no backtick, file name or option, so both pass.
+- The test-map. No test file is added or moved. Slow-list and `files` keys select `tick-gate.test.mjs` and `roadmap-loop-conductor.test.mjs` for `tick-gate.mjs`. The plan's note that the `devkit/SKILL.md` key does not list the slow conductor file, so the sentence lands with the `roadmap-loop.mjs` commit, is the sort of detail this repository's rules ask for.
 
-## 6. Tasks review
-- 7.5b is test first: the two rows (the edited `item-b` half, the new `item-c` test) are written before `helperNext` and `MESSAGES` change. Each assertion is concrete (exit code, `[kind, end, params.base]`, reply text, hold, owner's line, `declared`, claim). It names the files, and its check command runs the four files that hold the rows and the K rows.
-- It is testable against HEAD: the fixture exists (`bareOrigin`, a second clone pushing the folder, `freshClaim`, `patchFile`). The archived case needs `openspec/changes/archive/<date>-item-c/`, which `archivedDates` reads from `origin/<base>`.
-- 7.7 and 7.8 now say "after 7.5b", and 7.8 reruns 6.6 and 6.7 after the last commit. Order in the file (7.6 before 7.5b) is odd but harmless: 7.5b is open and 7.6 is done.
-- Release rules: `release.md` is in place and no task bumps a version, edits a CHANGELOG line or numbers an ADR. No check line carries a count or an anchor that nobody ran.
-- Gates on the base: `openspec validate helper-conductor --strict` valid; `python3 scripts/check.py` all checks passed.
+## Findings
 
-## 7. Omission detection
-No findings. Validation, error path (the exit 3 it removes), idempotency (the claim is released in the same `updateRun`), stop handling (`run.stopping` is checked before the stand-ins as for the opening) and observability (owner's line, `declared` entry) are covered.
+1. Medium, Fix during implementation. `design.md` D-32 "The rule" defines `sameClone(a, b)` as `sameRoot(commonDirOf(a), commonDirOf(b))` and says a root with no readable `.git` falls back to `sameRoot` alone, but it does not say that `commonDirOf(b)` null is guarded. `sameRoot(x, null)` throws `ERR_INVALID_ARG_TYPE` from inside its own `catch` (`guard.mjs:1470`, `resolve(null)`). I ran it: `sameRoot('/tmp', null)` throws. `roadmapRunOf` is called without a try at `guard.mjs:1694`. A tick whose root has no `.git` would crash the hook instead of reading no run. Smallest correction: guard both `commonDirOf` results for null in `sameClone`, and add one assertion to the D-32 envelope row where the tag's root has no `.git` and the session's cwd is elsewhere (null run, no throw).
+2. Low, Fix during implementation. The unread block reads the same tag-then-line shape as `rootOfPrompt`, which is not anchored to the start of the prompt. An owner who pastes a firing's text with a stale id into a session of this project would be blocked once. This is rare, and the block reason says why. Implement `unreadTaskOf` with the same regex as `rootOfPrompt`, so the allow and block readers never differ, and keep the test where the bare line and the line outside a tag print nothing.
 
-## 8. Execution risks (top 5 failures)
-1. An implementer calls `sessionFacts` or `nextAction` for the stand-ins and throws again. Prevention: the task and D-29 both say no `nextAction`, `sessionFacts` or `sessionDecide`.
-2. The blocked stand-in sets no `declared` entry, and the tick claims the line again. Prevention: the edited test asserts `declared` and that a tick claims no `item-b`.
-3. The owner answers `answered --gate decision` but the main checkout is not brought up. The line stays blocked through `declared`. Prevention: the reply text says to bring the checkout up to `{base}`.
-4. A key added to one `MESSAGES` table only. Prevention: `project-loop start` (same keys in both languages) and `roadmap-loop replies` are in the check.
-5. 6.1 to 6.4 rerun on a base that moved. Prevention: 7.8.
+## Mandatory questions
 
-## 9. Mandatory fixes before implementation
-None.
+1. Problem defined: yes, two defects with offline reproductions. 2. Measurable: the red-then-green rows and both `check` patterns. 3. Error behaviour: `roadmap-task-id-unread` reply (exit 0, nothing recorded), the hook block with `task-id-unread` logged. 4. Edge cases: `-0`, `-02`, five digits, another root's id, another repository's worktree, a submodule; see finding 1 for no `.git`. 5. Dependencies: 7.10 and 7.11 before 7.8 and 7.9. 6. Contracts: the rule, the reply texts and the log reason are literal. 7. Two readings: no, apart from the two findings. 8. Implicit decisions: none that change behaviour. 9. The tasks deliver the proposal's two fixes. 10. Discovered late: the Mac's re-run of 6.1 to 6.4 on the rewritten recipe, which is already planned.
 
-## 10. Optional improvements (within scope)
-- [ ] Low: D-29 says the archive is checked first when an id's archive and active folder are both on the base. No scenario pins that tie-break; add one only if the implementer finds it ambiguous.
-- [ ] Low: after the owner's answer the `declared` entry keeps the line blocked until the main checkout holds the folder. D-29 says so; the status text could name it later.
-- [ ] Carried: the hand-typed ADR number 0040 (the delivery renumbers it at the merge) and the base-time anchors.
+## Top production risks
 
-## 11. Explicitly out of scope
-- [ ] Fast-forwarding the main checkout from a tick (D-29 rejects it).
-- [ ] A host fix for the project-scope options (D-30).
-
-## 12. Mandatory review questions
-1. Is the problem objectively defined? Yes: an exit 3 with a live claim for an id only the fetched base holds, with `file:line`.
-2. Is the result measurable? Yes: exit codes, hold, owner's line, `declared`, claim, reply text.
-3. Are error behaviors defined? Yes: blocked `base-only` (exit 2), archived (exit 0), failed fetch judged locally.
-4. Are edge cases covered? Yes, except the archive-first tie-break, which has no scenario (Low).
-5. Are dependencies clear? Yes: 7.5 done, 7.7 and 7.8 follow 7.5b.
-6. Are contracts defined? Yes: the stand-in shapes, the key and both texts.
-7. Can two developers interpret this differently? Not materially.
-8. Are any decisions implicit instead of written? No.
-9. Do the tasks fully deliver the intended outcome? Yes.
-10. What will be discovered too late? Nothing found; the real-run re-run (7.7, 7.8) is the remaining proof.
-
-## 13. Final conclusion
-- Can we start? Yes, task 7.5b, test first.
-- What must be fixed? Nothing.
-- Main risk if ignored? Starvation of the queue by a claim that `helper-next` cannot release (defect 2 again).
+A drive's `cd` outside the root and its worktrees reads no lock (accepted in design). The unread-id block repeats every five minutes until the owner deletes the task (the reason is the only channel, and it is logged). The two copies of the id rule drift (a conductor test holds them equal). Finding 1.
