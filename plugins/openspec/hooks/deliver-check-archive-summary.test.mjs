@@ -183,6 +183,34 @@ test('walkthrough (merge): enable at 8/8, merged, retro, owner answers, archive,
   assert.ok(!t.gh.calls().some((c) => c.join(' ').includes('push')), 'nothing is pushed');
 });
 
+// Invariant: the archive step hands the session the link rewrite as its command and the ship-change row runs it after `openspec archive`.
+// Layer: nextStep's archive step and the ship-change skill's table. Suite: test-suite (round-29-link-and-criteria-fixes D-3).
+test('the archive step names archive-links as its command, the pattern of assign-release', () => {
+  const t = shipRepo({ ship: 'merge' });
+  driveToReady(t);
+  git(t.root, 'switch', '-q', 'main');
+  git(t.root, 'merge', '-q', '--ff-only', 'ship/feat');
+  put(t.root, { 'openspec/roadmap.md': '## Round 3\n- [ ] feat\n', 'CONTRIBUTING.md': 'old\n' });
+  commitAll(t.root, 'roadmap');
+  git(t.root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  t.gh.set('pr-view', { exit: 1, stderr: 'no pull requests found for branch "main"\n' });
+  t.gh.set('pr-list-state-merged', { stdout: [mergedPr()] });
+  presetArchiveReads(t);
+  t.gh.set('pr-checks', { stdout: [check('check', 'pass')] });
+  const next = () => nextStep(collectState(t.root, 'feat', { env: t.env }));
+  assert.equal(next().step, 'retro');
+  writeRetro(t, retroMd(proposal(['CONTRIBUTING.md'], { answer: 'approved' })));
+  const n = next();
+  assert.equal(n.step, 'archive');
+  assert.deepEqual(n.command, ['node', join(here, 'archive-links.mjs'), '--change', 'feat', '--json']);
+});
+
+test('the ship-change archive row runs next.command after openspec archive and stops on a non-zero exit', () => {
+  const row = skillRow(shipSkill(), 'archive');
+  assert.match(row, /openspec archive <id> --yes`?, then `?next\.command/);
+  assert.match(row, /blocked: archive \(archive\): <stderr's first line>/);
+});
+
 test('walkthrough (pr): the same run ends at archive-pr-ready, then archived after the owner merges it (AC-5, AC-6)', () => {
   const t = onArchiveBranch({ ship: 'pr' });
   const h = head(t.root);

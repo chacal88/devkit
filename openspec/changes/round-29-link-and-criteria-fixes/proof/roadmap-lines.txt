@@ -1,0 +1,4 @@
+openspec/roadmaps/panels.md:7:- [ ] status-roadmap-of-open-change (after: multi-roadmaps) — found by multi-roadmaps' r
+openspec/roadmaps/suite.md:8:- [ ] acceptance-ids-from-list-items (after: fast-suite) — found by fast-suite's retro (2
+openspec/roadmaps/train.md:4:- [ ] train-renumber-links (after: multi-roadmaps) — found by multi-roadmaps' delivery (2
+openspec/roadmaps/train.md:5:- [ ] archive-rewrite-links (after: multi-roadmaps) — found by multi-roadmaps' archive PR
