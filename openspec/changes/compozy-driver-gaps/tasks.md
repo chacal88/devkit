@@ -12,9 +12,10 @@ and makes no design choice. `plugins/openspec/hooks/roadmap-loop.mjs` and
 
 The release follows the note rule (ADR 0034): `release.md` names the packs, and no task bumps a
 version, edits a `CHANGELOG.md` line or a CI pin line, or numbers an ADR; the record is cited
-`ADR [compozy-driver-gaps]`. No script or test file is added or moved under the suite's folders, so
-`scripts/test-map.json` is not edited; a task that splits a test file adds its map entry in the same
-commit (`CLAUDE.md`, working rules).
+`ADR [compozy-driver-gaps]`. The change adds the new `.compozy/loops/devkit-train/loop.yaml` and
+touches `.compozy/loops/devkit-change/loop.yaml` and `plugins/compozy/README.md`, so
+`scripts/test-map.json` gains an entry for each, mapped to the tests that cover it, in the same
+commit as the files (`CLAUDE.md`, working rules).
 
 Test first: each task that changes behaviour writes its tests (named `compozy-driver-gaps AC-<n> …`)
 and sees them red before the code changes; that red run is the task's own check, never a gate.

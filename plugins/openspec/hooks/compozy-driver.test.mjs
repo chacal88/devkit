@@ -3,8 +3,8 @@
 // binary (a node script in a temporary folder, given as COMPOZY_BIN); no test calls the real `compozy`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import { fakeCompozy, gitRepo, git, cleanEnvLoop } from './test-fixtures.mjs';
 import { snapshot } from './change-loop-fixtures.mjs';
@@ -238,6 +238,27 @@ test('compozy-driver-gaps AC-3 trainConfirm: records the handed key only for a s
   const owner = view(root, t);
   assert.equal(trainConfirm(root, owner, { lang: 'en', env: ENV, spawn: t.spawn }).code, 0);
   assert.equal(recordOf(root).handed, null, 'a view that is not a step clears the handed key');
+});
+
+test('compozy-driver-gaps AC-3 trainConfirm: a record changed by a concurrent step between the read and the update is not overwritten', () => {
+  const root = trainProject();
+  const t = trainSpawn(sessionAction('k1'));
+  const v = view(root, t);
+  let interleaved = false;
+  const racing = (command, args, o) => {
+    const out = t.spawn(command, args, o);
+    if (!interleaved && args[0]?.endsWith('train-loop.mjs')) {
+      interleaved = true; // a train-step records its failure after confirm read the record and ran the checker
+      mkdirSync(dirname(trainRecordFile(root)), { recursive: true });
+      writeFileSync(trainRecordFile(root), JSON.stringify({ version: 1, handed: null, failed: { key: 'k1', reply: 'push failed', at: 'now' } }));
+    }
+    return out;
+  };
+  const r = trainConfirm(root, v, { lang: 'en', env: ENV, spawn: racing });
+  assert.ok(interleaved);
+  assert.equal(r.code, 1, 'the answer is stale, like a stale key');
+  assert.equal(r.view.kind, 'blocked', 'it prints the view the changed record gives');
+  assert.deepEqual(recordOf(root), { version: 1, handed: null, failed: { key: 'k1', reply: 'push failed', at: 'now' } }, 'the concurrent record is untouched');
 });
 
 test('compozy-driver-gaps AC-3 trainStep: runs detail.command exactly as given, in the main checkout, with no added flag', () => {

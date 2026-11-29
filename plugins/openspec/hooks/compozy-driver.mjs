@@ -190,11 +190,21 @@ export function trainConfirm(cwd, view, { lang, env, spawn } = {}) {
   const record = readTrainRecord(ctx.file);
   const current = look(ctx, record, true);
   if (!sameView(view, current.view)) return { code: 1, view: current.view };
-  writeTrainRecord(ctx, (r) => ({
-    ...r,
-    handed: current.view.kind === 'step' ? { key: current.view.progress_key, at: nowIso() } : null,
-    failed: current.failed ? r.failed : null,
-  }));
+  // The record was read and the checker run outside the lock: under the lock, a record that is not the one the view was built
+  // from (a concurrent train-step or train-retry) makes this answer stale, and nothing is written.
+  let stale = false;
+  writeTrainRecord(ctx, (r) => {
+    if (r.handed?.key !== record.handed?.key || r.failed?.key !== record.failed?.key || r.failed?.reply !== record.failed?.reply) {
+      stale = true;
+      return r;
+    }
+    return {
+      ...r,
+      handed: current.view.kind === 'step' ? { key: current.view.progress_key, at: nowIso() } : null,
+      failed: current.failed ? r.failed : null,
+    };
+  });
+  if (stale) return { code: 1, view: look(ctx, readTrainRecord(ctx.file), true).view };
   return { code: 0, view: current.view };
 }
 

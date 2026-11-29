@@ -371,9 +371,12 @@ config. No frontend, no worker.
   `docs/adr/0023-the-model-is-chosen-by-stage.md`, `docs/adr/0024-compozy-runs-the-short-loop.md`,
   `openspec/config.yaml`; `CLAUDE.md` only with the owner's word.
 - Delete: none.
-- `scripts/test-map.json`: no test file and no script is added or moved under the suite's folders
-  (the new tests go into existing files, which their sources already map to), so the map needs no
-  entry; a split of a test file adds its entry in the same commit.
+- `scripts/test-map.json`: gains entries for `.compozy/loops/devkit-change/loop.yaml`,
+  `.compozy/loops/devkit-train/loop.yaml` (a new mapped file) and `plugins/compozy/README.md`, each
+  mapped to the tests that cover it (`adoption.test.mjs`, `install-kit.test.mjs`,
+  `loop-templates.test.mjs`; the README to `install-kit.test.mjs`), in the same commit as the files
+  (`CLAUDE.md`, working rules). The new tests go into existing files, which their sources already
+  map to.
 
 **The tests that pin what changes** (grepped by field and key names, as `CLAUDE.md` and
 `openspec/config.yaml` "Existing tests" ask):

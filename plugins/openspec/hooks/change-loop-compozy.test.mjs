@@ -17,6 +17,7 @@ import * as DC from './deliver-check.mjs';
 import { pinsIn } from './release-merge.mjs';
 import * as guardModule from './guard.mjs';
 import * as changeLoopModule from './change-loop.mjs';
+import { main as compozyDriverMain } from './compozy-driver.mjs';
 import {
   readDevkitSettings, MESSAGES, render, exitCodeOf, ROW_STEPS, main, HOOKS_DIR, LoopUsageError, waitLoop, PACKS, withLockFile, openChange,
 } from './change-loop.mjs';
@@ -269,6 +270,15 @@ test('forced-merge-path 2: D1 the devkit skill\'s session item names the forced 
   const sw = skillText().split('\n').find((l) => l.startsWith('- `session`'));
   assert.ok(sw, 'the session item exists');
   assert.match(sw, /A `retro` step that carries `reply` \(an owner's forced merge\) keeps `reply` for the message that ends the turn\./);
+});
+
+test('compozy-driver-gaps skill: the train bullet names train-start with --lang, and the driver accepts that subcommand', () => {
+  const bullet = skillText().split('\n').find((l) => l.startsWith('- `train`:') && l.includes('compozy-driver.mjs'));
+  assert.ok(bullet, 'the train bullet exists');
+  assert.match(bullet, /hooks\/compozy-driver\.mjs train-start --lang \$\{user_config\.language\}/);
+  const r = compozyDriverMain(['train-start', '--lang', 'en'], { cwd: devkitRepo(), env: cleanEnv });
+  assert.equal(r.code, 3, `train-start is a known subcommand and refuses a project that is not on the compozy driver: ${r.stderr}`);
+  assert.doesNotMatch(r.stderr, /usage:/);
 });
 
 test('change-loop skill: what the session writes itself follows the message table\'s rule (AC-11)', () => {
