@@ -6,7 +6,10 @@ Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · Base
 `89bb20fd` and again at `2118f295`, `origin/main` merged at `4bf1ba8` before phase 4, and `origin/multi-roadmaps` (its review round 1, carrying
 `origin/main`) merged again after phase 5, splitting `stage-models`, `change-loop`, `delivery-train` and
 `roadmap-loop-upfront` test files, then `origin/main` at `9534776` (train 29, `multi-roadmaps` landed with
-ADR 0039; this record numbered 0041) · PRD / tech spec: n/a (`proposal.md`, `design.md`, `requirements.md` at attempt 8,
+ADR 0039), then `origin/main` at `e1a8a7b` (`git rev-parse MERGE_HEAD` of that merge:
+`round-29-link-and-criteria-fixes` landed with ADR 0040, `split-roadmaps` moved the roadmap lines to
+`openspec/roadmaps/`, devkit-openspec 0.55.0 and devkit-core 0.18.7; this record numbered 0041 at
+`af6cb407`, the next free number; the joined board condition is D-36) · PRD / tech spec: n/a (`proposal.md`, `design.md`, `requirements.md` at attempt 8,
 `decisions.md`, `release.md`, the phase 1 proof under `proof/`). This is the revision phase 1's
 decision point asked for (`proof/decision.md`), brought in line with that merge: one run file and lock
 per roadmap, one scheduled task per project (design D-2 to D-8), and field fact 13 (D-25, task 2.15).
@@ -17,7 +20,7 @@ line or moves a CI pin line: the delivery writes them at the merge (`release.md`
 or fixture cites the record (they are outside the citation rewrite).
 
 Work only in this change's worktree, on its branch. Every name, text, field, rule and test is in
-`design.md` (D-1 to D-35); the implementer copies them and makes no design choice. Test first in
+`design.md` (D-1 to D-36); the implementer copies them and makes no design choice. Test first in
 every task that adds a test: write it, see it fail on the code before the task, then make it pass.
 Before a test is changed, its commit names its invariant, the layer that owns it and the suite it
 lives in (CLAUDE.md); D-15's table gives the class of each pinned test. A task that adds, moves or
@@ -48,10 +51,10 @@ design accepts and prices).
 | AC-4 | `tick-claims-one` | 2.5, 2.6, 4.1, 6.1 |
 | AC-5 | `resume-from-files` | 2.5, 2.6, 6.2 |
 | AC-6 | `no-owner-box` | 2.6, 3.3, 4.2, 4.3, 6.1 |
-| AC-7 | `waits-for-owner-one-place` | 2.6, 2.7, 2.9, 4.2, 4.5, 6.1 |
+| AC-7 | `waits-for-owner-one-place` | 2.6, 2.7, 2.9, 4.2, 4.5, 6.1, 7.16 |
 | AC-8 | `delegation-quoted` | 2.2, 2.7, 3.4, 4.4, 6.3 |
 | AC-9 | `task-ends-blocked` | 1.2, 2.4, 2.5, 2.7, 3.1, 4.2, 4.5, 6.1 |
-| AC-10 | `sessions-removed` | 5.1 to 5.5, 6.6 |
+| AC-10 | `sessions-removed` | 5.1 to 5.5, 6.6, 7.16 |
 | AC-11 | `places-cap` | 2.1, 2.5, 3.1, 6.1 |
 | AC-12 | `adr-recorded` | 1.10, 4.1, 4.3, 5.6 |
 | AC-13 | `compozy-untouched` | 5.7, 6.7 |
@@ -717,13 +720,18 @@ follow-up lines of two smaller findings D-34 leaves out of scope. The Mac's roun
 then reported defect 10 (a change the train delivered kept its `boarded` hold, so it was never claimed
 again for its archive), which D-34 decides and task 7.13 now proves the whole way, finding (a) (a
 double-quoted settings value cut at its first escaped quote), which D-35 decides and task 7.15
-builds, and finding (b) again, which D-34 answers and leaves to its follow-up line. Phase 7 starts once the re-approval of this revision is recorded (the
+builds, and finding (b) again, which D-34 answers and leaves to its follow-up line. The merge of
+`origin/main` at `e1a8a7b` joined `round-29-link-and-criteria-fixes`' board rows of a named roadmap's
+change with the conductor's run facts in one condition (`boardRows` and `stateRow`), which D-36
+records and task 7.16 tests on each side. Phase 7 starts once the re-approval of this revision is recorded (the
 coordinator records it, given in advance under the owner's delegation), and its gate (7.9) passes
 before 6.1 to 6.4 run again. Every task is test first: write the D-15 rows of its decision ("The rows
 of phase 7"), see each new one fail on the code before the task (a row that says it pins what passes
 is seen passing instead), then make them pass; each edited test's commit names its invariant, its
 layer and its suite. No test file is added or moved; `scripts/test-map.json` gets one edit, in task
-7.13's commit (D-15). The tasks run in the order listed (7.10 to 7.15 before 7.8, and 7.9 last). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
+7.13's commit (D-15); task 7.16's tests go in `roadmap-named.test.mjs`, already a test of
+`roadmap-loop.mjs` in the map. The tasks run in the order listed (7.10 to 7.13 and 7.15, then 7.14 and
+7.16, before 7.8, and 7.9 last). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
 
 - [x] 7.1 The record (D-26, D-28): the adr-author already revised `ADR 0041` at `dd27f311` (its context
   bullet on probe 2's envelope names the real firing's form, the tag first with no header; decision
@@ -888,12 +896,10 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   prints `1`, and
   `node -e "const m=require('./scripts/test-map.json');process.exit(m.files['plugins/openspec/hooks/delivery-train-fixtures.mjs'].includes('plugins/openspec/hooks/roadmap-loop-conductor.test.mjs')?0:1)"`
   exits 0.
-- [ ] 7.14 Conductor: the follow-up lines of D-34's two smaller findings; it waits for the next
-  merge of `origin/main`, as planned, and is not done with 7.12, 7.13 and 7.15: after the merge of
-  `origin/main` that brings `openspec/roadmaps/coordinator.md` into the branch (it is on `main`, not
-  on this branch at 9fa54e09; the merge is the one 7.8's whole suite runs after): append the round
-  heading and the two lines D-34 gives, verbatim, with the next round label free in that file at the
-  time. Files: `openspec/roadmaps/coordinator.md`. Check:
+- [ ] 7.14 Conductor: the follow-up lines of D-34's two smaller findings, now that the merge of
+  `origin/main` at `e1a8a7b` brought `openspec/roadmaps/coordinator.md` into the branch: append the
+  round heading and the two lines D-34 gives, verbatim, with the next round label free in that file
+  at the time. Files: `openspec/roadmaps/coordinator.md`. Check:
   `grep -cE "^- \[ \] (lite-task-checks-before-commit|merge-setup-at-base) \(after: helper-conductor\)" openspec/roadmaps/coordinator.md`
   prints `2`, and `python3 scripts/check.py` exits 0.
 - [x] 7.15 A quoted settings value read to its unescaped closing quote (D-35, finding (a)): the D-35
@@ -922,12 +928,33 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   passes, `grep -cE "^test\('conductor AC-18 settings: " plugins/openspec/hooks/guard.test.mjs` prints
   `3`, `grep -c "indexOf(quote, 1)" plugins/openspec/hooks/guard.mjs plugins/openspec/hooks/flow-check.mjs`
   prints `0` for both files, and `python3 scripts/check.py` exits 0.
-- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.15's commit, alone on the
+- [ ] 7.16 The board's joined condition, each side tested (D-36): the D-36 rows first, test first.
+  The four new `conductor AC-7 board: …` and `conductor AC-10 board: …` tests in
+  `plugins/openspec/hooks/roadmap-named.test.mjs` (the branch side: a conducted run's board row of
+  a named roadmap's change read from that roadmap's own run file), each run on the merge commit
+  before any fix: the rows D-36 expects red are seen red, the rows it expects to pass are seen
+  passing and so recorded in the commit; then, only for a red row, D-36's one fix in
+  `plugins/openspec/hooks/roadmap-loop.mjs` (`boardRows`: the object it hands `stateRow` for a
+  `heldBy` change sets `run` to that roadmap's run, `f.otherRuns?.[name] ?? {}`). Main's side is
+  already covered and is run unchanged: the `round-29 AC-4` tests of `roadmap-named.test.mjs` and
+  the three `roadmap-loop status: a named roadmap's …` / `a change no roadmap lists …` tests of
+  `roadmap-loop.test.mjs`. The commit names the invariant (round-29 AC-4 and D-36: a named
+  roadmap's change takes its state from that roadmap's own run file, conducted or not), the layer
+  (`roadmap-loop.mjs#collectRoadmap` and `#boardRows`, through `status`) and the suite
+  (roadmap-named). Files: `plugins/openspec/hooks/roadmap-named.test.mjs`, and
+  `plugins/openspec/hooks/roadmap-loop.mjs` only if a row is red; `scripts/test-map.json` is not
+  edited. Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-named.test.mjs --test-name-pattern="^(conductor AC-(7|10) board|round-29 AC-4)" --concurrency=2`
+  passes,
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop.test.mjs --test-name-pattern="^roadmap-loop status: a (named roadmap|change no roadmap lists)" --concurrency=2`
+  passes, and `grep -cE "^test\('conductor AC-(7|10) board: " plugins/openspec/hooks/roadmap-named.test.mjs`
+  prints `4`.
+- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.14's and 7.16's commits, alone on the
   machine: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, then `node scripts/test-suite.mjs` as a
   background command with `uptime`; `proof/checks-6.6.txt` and `proof/suite-6.7.txt` replaced with
   the new runs. Check: each check exits 0, and the `suite:` line ends `0 fail`.
-- [ ] 7.9 Gate, after 7.10 to 7.15 and 7.8: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
+- [ ] 7.9 Gate, after 7.10 to 7.16 and 7.8: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
 
 ## Workflow follow-up
 

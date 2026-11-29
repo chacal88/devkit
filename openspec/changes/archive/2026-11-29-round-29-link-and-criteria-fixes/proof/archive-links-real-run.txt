@@ -1,0 +1,55 @@
+$ python3 scripts/check.py   # before
+openspec/changes/archive/2026-11-29-multi-roadmaps/proposal.md: broken link ../../../docs/adr/0039-multi-roadmaps.md
+docs/adr/round-29-link-and-criteria-fixes.md: an unnumbered ADR on the base branch; the delivery numbers it with its change's release
+exit 1
+$ node plugins/openspec/hooks/archive-links.mjs --change multi-roadmaps --json
+{
+  "version": 1,
+  "change": "multi-roadmaps",
+  "folder": "openspec/changes/archive/2026-11-29-multi-roadmaps",
+  "rewritten": [
+    {
+      "file": "openspec/changes/archive/2026-11-29-multi-roadmaps/proposal.md",
+      "from": "../../../docs/adr/0039-multi-roadmaps.md",
+      "to": "../../../../docs/adr/0039-multi-roadmaps.md"
+    }
+  ]
+}
+exit 0
+$ python3 scripts/check.py   # after
+docs/adr/round-29-link-and-criteria-fixes.md: an unnumbered ADR on the base branch; the delivery numbers it with its change's release
+exit 1
+$ git diff 5ccf7213 -- design.md proposal.md (archived multi-roadmaps)
+diff --git a/openspec/changes/archive/2026-11-29-multi-roadmaps/design.md b/openspec/changes/archive/2026-11-29-multi-roadmaps/design.md
+index c2b6e12e..c7bc3451 100644
+--- a/openspec/changes/archive/2026-11-29-multi-roadmaps/design.md
++++ b/openspec/changes/archive/2026-11-29-multi-roadmaps/design.md
+@@ -3,7 +3,7 @@
+ 
+ Change: `multi-roadmaps` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a. Motivation:
+ [proposal.md](proposal.md), "Why". Behaviour: the four deltas under [specs/](specs/). Record: `ADR
+-0039` ([docs/adr/0039-multi-roadmaps.md](../../../../docs/adr/0039-multi-roadmaps.md)). Plan base: `0a0e1555`
++0039` ([docs/adr/0039-multi-roadmaps.md](../../../docs/adr/0039-multi-roadmaps.md)). Plan base: `0a0e1555`
+ on `origin/main` `6f03a57c`. Every line number below was read at that commit.
+ 
+ ## Context
+diff exit 0 (empty above = identical to the hand fix)
+$ second run
+{
+  "version": 1,
+  "change": "multi-roadmaps",
+  "folder": "openspec/changes/archive/2026-11-29-multi-roadmaps",
+  "rewritten": []
+}
+exit 0
+$ --change nosuch
+no archived folder of nosuch under openspec/changes/archive/
+exit 2
+
+NOTE (the implementer's reading of this run):
+- check.py named ONE broken link before the run (proposal.md), not two: the link of design.md sits on a line where a backtick
+  "span" opened by the unpaired backticks of "`ADR" / "0039`" swallows it, so check_links never reads it and archive-links.mjs,
+  which reads links as check_links does, leaves it. The hand fix 5ccf7213 also edited that unread link, hence the diff of
+  design.md above (3 vs 4 "../" on a link no checker reads). The diff of proposal.md is empty: the same bytes as the hand fix.
+- check.py's exit 1 after the run is the unrelated line about docs/adr/round-29-link-and-criteria-fixes.md (an unnumbered ADR);
+  no "broken link" line is left.

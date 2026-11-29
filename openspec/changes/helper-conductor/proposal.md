@@ -6,9 +6,13 @@ Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD 
 This revision follows phase 1's decision point, "stop and revise" (`proof/decision.md`), and folds in
 probe 2's result (`proof/p2-result.md`). Base: `origin/main` at `6f03a57`; the branch merged
 `origin/multi-roadmaps` (its phases 1 to 6) at `89bb20fd`, and attempt 7 brings the plan in line with
-it (a run file and lock per roadmap, one scheduled task per project) and with field fact 13. "The record" is `docs/adr/0041-helper-conductor.md`, cited `ADR
-0041`: numbered at the merge of `origin/main` after `multi-roadmaps` landed with 0039 (the next free
-number on the base, ADR 0034 decision 3).
+it (a run file and lock per roadmap, one scheduled task per project) and with field fact 13. The
+branch then merged `origin/main` at `e1a8a7b` (`round-29-link-and-criteria-fixes` with ADR 0040,
+`split-roadmaps`' `openspec/roadmaps/` files, devkit-openspec 0.55.0 and devkit-core 0.18.7; the
+board's named-roadmap rows joined with the conductor's, `design.md` D-36). "The record" is
+`docs/adr/0041-helper-conductor.md`, cited `ADR 0041`: numbered 0041 at `af6cb407`, the next free
+number on the base after `multi-roadmaps` took 0039 and `round-29-link-and-criteria-fixes` took 0040
+(ADR 0034 decision 3).
 
 ## Why
 
@@ -73,7 +77,7 @@ answer.
   `session-wait`, `check`, the `session-start` action, `--change-sessions`, `--cron`, the
   `devkit-session` skill and its entry guard, the session cron and the session-model switches.
   `placed` and `checkout` stay (ADR 0020).
-- **The real-run fixes** (phase 7, `design.md` D-26 to D-35, after round 2 of task 6.1 on the
+- **The real-run fixes** (phase 7, `design.md` D-26 to D-36, after round 2 of task 6.1 on the
   owner's Mac): the locks read a real firing's first message, which starts with the
   `<scheduled-task>` tag and has no scheduler's header; an item whose id `open` refuses ends blocked
   with its claim released in the same write; a sweep's gate the tick's session did not record waits
@@ -101,7 +105,10 @@ answer.
   setting goes through, and an escaped quote at the end is refused as an unclosed quote is (D-35);
   finding (b) again, the merge setup judged at an open item's head, kept there with the reason (a
   strict ruleset and a workflow run from the merge commit) and its follow-up line naming the better
-  answer, a merge of the base as the next step (D-34). Tasks 6.1 to 6.4 run again after it.
+  answer, a merge of the base as the next step (D-34). From the merge of `origin/main` at `e1a8a7b`
+  (D-36): `/devkit status` lists a named roadmap's open change from that roadmap's own run file,
+  its claims, holds and owner line included, whichever roadmap's run is conducted. Tasks 6.1 to 6.4
+  run again after it.
 
 Unchanged: the CompozyOS verbs and `.compozy/` (decision 11); a lone `/devkit change`. Non-goals:
 capping a lone change's tests; parsing `<name>` and `round <k>` (`multi-roadmaps`); work on another

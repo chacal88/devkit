@@ -1,0 +1,56 @@
+$ node roadmap-loop.mjs status --lang en --load-limit 80
+Roadmaps in this project
+  default   0 of 1 done
+  alpha     0 of 1 done
+
+Roadmap: 1 open of 1 · 0 in the queue · 0 archived
+
+Waiting for you
+  d1      your answers about its request
+Under way
+  a1      Design · roadmap alpha
+Outside the roadmap (the roadmap does not touch them)
+  loose   not on the roadmap: next is the requirements (grill)
+exit 0
+
+$ node roadmap-loop.mjs status --lang pt-BR --load-limit 80
+Roadmaps deste projeto
+  default   0 de 1 prontas
+  alpha     0 de 1 prontas
+
+Roadmap: 1 abertas de 1 · 0 na fila · 0 arquivadas
+
+Esperando você
+  d1      as suas respostas sobre o pedido
+Em andamento
+  a1      Design · do roadmap alpha
+Fora do roadmap (o roadmap não toca)
+  loose   fora do roadmap: a próxima é a etapa Requisitos (grill)
+exit 0
+
+$ node roadmap-loop.mjs status --lang en --load-limit 80 --json
+{
+  "version": 1,
+  "machine": "avell",
+  "changes": [
+    {
+      "id": "a1",
+      "where": "next is the design",
+      "icon": "📝",
+      "waitsForPlace": false
+    },
+    {
+      "id": "d1",
+      "where": "next is the requirements (grill)",
+      "icon": "❓",
+      "waitsForPlace": false
+    },
+    {
+      "id": "loose",
+      "where": "next is the requirements (grill)",
+      "icon": "❓",
+      "waitsForPlace": false
+    }
+  ]
+}
+exit 0
