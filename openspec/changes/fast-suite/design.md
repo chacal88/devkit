@@ -16,6 +16,12 @@ gates run) are new; D-9, D-10 and D-13's task numbers, the risks, the file list 
 Revised on 2026-11-28 for coordinator decision 9, after task 3.3: D-8's exit check records the six
 hub counts as measured and no longer stops on more than half; D-7 lists the record's sentences the
 adr-author changes; D-10, the risks and "Open Questions" follow. No task is added or renumbered.
+Revised on 2026-11-28 for coordinator decision 10, after task 3.9's probe: AC-3 is restated as
+measured (direct 394.9 s and 428.9 s, full 1001.9 s and 1261.4 s, `proof/gate-pair.txt`); D-10's
+stop rule on 300 s is gone and 3.14 is the one final measure; D-7 gains the `slow-files-split-2`
+roadmap line (new task 3.10, so the old 3.10 to 3.15 are now 3.11 to 3.16) and the record's
+sentences the adr-author changes for decision 10; D-16 gives the documents the measured minutes;
+the risks, the effort and "Open Questions" follow.
 
 ## Context
 
@@ -96,6 +102,13 @@ See `proposal.md`, "Why". The facts the approach rests on, read on the base:
   29 (`conduct-check.mjs`, of 56) of the 70 suite files: four of the six still select more than
   half the suite. The narrowing is applied as the classes give it, and the direct tier (D-14) is
   what brings a phase gate down.
+- **The direct probe of task 3.9** (`proof/gate-pair.txt`, head `97478afd`, coordinator decision
+  10). Beside each other, the direct tier took 394.9 s for the `change-loop.mjs` change (17 files)
+  and 428.9 s for the `deliver-check.mjs` one (14 files); the full selection took 1001.9 s (42 files)
+  and 1261.4 s (53 files). The direct run of `change-loop.mjs` cannot end before its largest file:
+  `change-loop-compozy` took 383.2 s, `change-loop-declared` 341.8 s, `change-loop-remote-state`
+  323.9 s and `change-loop-remote` 294.5 s. AC-3's 120 s is not met; the change ships with these
+  figures, and a later change, `slow-files-split-2`, splits those four files.
 
 ## Goals / Non-Goals
 
@@ -114,8 +127,9 @@ See `proposal.md`, "Why". The facts the approach rests on, read on the base:
   key and its check M8 that D-14 adds (coordinator decision 8). Without `--direct` the selection is
   what it is after D-12.
 - Splitting test files beyond the nine of AC-5 to bring the direct tier under 120 s (the four
-  `change-loop-*` files of "Context" included): the direct tier is measured and reported (D-14,
-  "Open Questions").
+  `change-loop-*` files of "Context" included): the direct tier is reported as measured
+  (coordinator decision 10), and the split is `slow-files-split-2`, a later change whose roadmap
+  line task 3.10 adds (D-7).
 - A suite under 5 minutes: not reachable with this change's levers (coordinator decision 7, D-1).
 - A runtime import graph: the map stays a hand-written file (ADR 0036 decision 1; D-8).
 - Other map keys than the six hubs, the two live files and the agent files (D-13), and the stale claim in the own-files paragraph of
@@ -135,7 +149,7 @@ See `proposal.md`, "Why". The facts the approach rests on, read on the base:
 - **The whole-suite lock**, the command as the conductor writes it (the lock is removed after the
   run with `;`, never `&&`, so a red run removes it too; `<out>` is the run's output file):
   `mkdir -p /var/tmp/devkit-suite; touch /var/tmp/devkit-suite/whole-suite.lock; while pgrep -f '^node scripts/test-suite.mjs' >/dev/null; do sleep 30; done; uptime; env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --reporter=tap > <out> 2>&1; echo "exit $?"; uptime; rm -f /var/tmp/devkit-suite/whole-suite.lock`.
-  A task that runs two whole runs (the base's names and the head, 2.8 and 3.14) runs both between
+  A task that runs two whole runs (the base's names and the head, 2.8 and 3.15) runs both between
   one `touch` and one `rm`.
 - **Outputs.** The TAP output kept under `/var/tmp/devkit-fast-suite/` (never committed), and a
   proof file under `openspec/changes/fast-suite/proof/` that holds the command, the head sha, the
@@ -150,7 +164,7 @@ See `proposal.md`, "Why". The facts the approach rests on, read on the base:
 - **The base.** `proof/base-whole.txt` holds the two figures on record (task 1.1 ran no base TAP, on
   the coordinator's order). The base's test names come from a whole run of a copy of the branch's
   current base (`git worktree add --detach /var/tmp/devkit-fast-suite/base origin/main`), made in
-  task 2.8 under the same lock as the head's run, and made again in task 3.14 when a merge of the
+  task 2.8 under the same lock as the head's run, and made again in task 3.15 when a merge of the
   base has moved `origin/main`.
 - **AC-2 and AC-5, as measured** (coordinator decision 7). The AC-2 figure is the final run's
   `suite:` seconds, stated as measured with the floor beside it; no task stops or fails on 300 s,
@@ -403,9 +417,9 @@ projection and are superseded.
   (about M minutes for a change on `change-loop.mjs` beside another gate), and the whole suite (about
   N minutes on an idle 14-core machine) runs on the train and on `main` (ADR [fast-suite])."
   N is the AC-2 minutes and M the AC-3 minutes of the latest pair, each rounded up; task 2.8 writes
-  them and 3.14 updates N. N is the measured figure whatever it is (coordinator decision 7). Task 3.10
-  replaces the sentence's `--own-files` clause with the two tiers of D-16, and 3.13 updates their
-  minutes.
+  them and 3.15 updates N. N is the measured figure whatever it is (coordinator decision 7). Task 3.11
+  replaces the sentence's `--own-files` clause with the two tiers of D-16 and the minutes of task
+  3.9, and 3.14 updates those minutes only when its final pair moves them.
 - **The map's sentences of `CONTRIBUTING.md:44`**: the hub-key sentence (D-8, task 3.4), the
   `scanners` key and rule S8 (D-12, task 3.5), and the document-key exception (D-13, task 3.6).
 - **`docs/adr/fast-suite.md`, its Consequences and Review trigger** (coordinator decision 7, written
@@ -430,6 +444,26 @@ projection and are superseded.
   `proof/gate-pair.txt`); (4) the Alternatives row "Only narrow the map, with one selection for
   every gate" cites the same counts in its Cons. The record states no "no longer selects most of
   the suite" after the edit.
+- **`docs/adr/fast-suite.md`, AC-3 as measured** (coordinator decision 10; the adr-author's edit
+  after this plan revision, not a task): (1) the Context paragraph "The owner asked ..." keeps the
+  owner's 2 minutes and gains that the direct tier measured 394.9 s for `change-loop.mjs` and
+  428.9 s for `deliver-check.mjs` beside each other, and the full selection 1001.9 s and 1261.4 s
+  (`proof/gate-pair.txt`, task 3.9); (2) decision 5's "AC-3's 2 minutes beside another gate is
+  measured on the direct tier and reported as measured" states those figures, that 120 s is not
+  met, and the reason (a run cannot end before its largest selected file: `change-loop-compozy`
+  383 s, `change-loop-declared` 342 s, `change-loop-remote-state` 324 s, `change-loop-remote`
+  295 s); (3) the Consequences bullet "Negative: if the direct tier for `change-loop.mjs` still
+  measures above 300 s, this decision does not reach its aim ..." becomes a Negative bullet that
+  the direct tier measured 394.9 s, above both the 120 s of AC-3 and decision 8's 300 s, the four
+  files' seconds as the floor, Accepted by the coordinator's decision 10 (the figures ship as
+  measured; `slow-files-split-2` splits those files); (4) the Positive bullet on the direct tier
+  states 394.9 s and 428.9 s against the full selection's 1001.9 s and 1261.4 s, not only the 2.7
+  figures; (5) the Review trigger's "the direct tier of a hook script measures above 300 s, or above
+  120 s beside another gate" becomes "the direct tier of a hook script measures above the minutes
+  the documents state beside another gate, or `slow-files-split-2` lands and its probe does not
+  bring the `change-loop.mjs` direct tier near 180 s", and "a gate regularly exceeds 2 minutes
+  beside another gate" reads "a phase gate regularly exceeds the minutes the documents state beside
+  another gate". The record states no 300 s stop after the edit.
 - **Records.** Add `- Amended by ADR [fast-suite] (fast-suite.md)` to the headers of
   `docs/adr/0026-the-devkit-test-suite-runs-by-file-in-parallel.md` (after its `- Amended by ADR
   0036` line) and `docs/adr/0036-a-change-runs-only-the-tests-its-files-map-to.md` (after its
@@ -443,7 +477,16 @@ projection and are superseded.
   numbers both records at the merge (ADR 0034 decision 3); no task numbers them.
 - **Roadmap.** In `openspec/roadmap.md`, tick `test-private-tmpdir` (done before this change,
   coordinator decision 3) and `own-files-by-content` (built by D-4). The `fast-suite` line is
-  ticked by the archive.
+  ticked by the archive. Task 3.10 adds, right after the `fast-suite` line of "Round 29", the
+  follow-up of coordinator decision 10, verbatim (one line, the fence's only line):
+
+  ```markdown
+  - [ ] slow-files-split-2 (after: fast-suite) — the direct tier of a change on `change-loop.mjs` (`node scripts/test-suite.mjs --own-files --direct`) took 394.9 s beside another gate, against the 120 s that fast-suite's AC-3 asked, because a run cannot end before its largest selected file (fast-suite's `proof/gate-pair.txt`, task 3.9): `change-loop-compozy` 383 s, `change-loop-declared` 342 s, `change-loop-remote-state` 324 s and `change-loop-remote` 295 s. Split those four files of `plugins/openspec/hooks/` at their section headings into `<name>-<part>.test.mjs` parts of at most 120 s each, with shared helpers in `<name>-fixtures.mjs`, the same test names and the same test count, and update `scripts/test-map.json` (`files`, `slow` and `direct`) and the tests that pin the split stems, so that the direct tier of a change on `change-loop.mjs` gets near 150 to 180 s, measured the same way as fast-suite's `proof/gate-pair.txt`.
+  ```
+
+  The tests that read the live roadmap (`proof/live-readers.txt`) look up other lines by name
+  (`post-merge-validate`, `review-writer-prompt`, `stage-roles`, `jira-entry`), so the line moves
+  none of them; task 3.10 runs those four tests.
 - **The figure test.** In `plugins/openspec/hooks/test-suite.test.mjs`, `MEASURED` becomes
   `/about \d+ minutes on an idle \d+-core machine/` and `MEASURED_AT` the same with
   `; \d+:\d{2} observed on [0-9a-f]{7,40}\b` (coordinator decision 4), both done in task 1.6.
@@ -477,7 +520,7 @@ for it ("by what the test files import or run"), and the train's whole-suite run
 only the hand-written map, and the classes are a rule for writing it by hand.
 
 **The exit check.** After the edit, a change whose only own file is each H in turn is selected with
-`selectTests` (task 3.11), and the six counts are recorded as measured, each out of the suite files
+`selectTests` (task 3.12), and the six counts are recorded as measured, each out of the suite files
 at that head. There is no stop on a count above half the suite (coordinator decision 9): the
 classes of task 3.3 already gave 40 (`change-loop.mjs`), 53 (`deliver-check.mjs`), 52
 (`guard.mjs`), 38 (`flow-check.mjs`), 4 (`train-loop.mjs`) and 29 (`conduct-check.mjs`) of 70, four
@@ -590,19 +633,21 @@ replaced `own-files AC-1 rule: ... unless they touch an own file`.
 
 All under `openspec/changes/fast-suite/proof/`, each with the command and the shas:
 
-- `base-whole.txt` (1.1, the figures on record) and `head-whole.txt` (2.8, updated in 3.14): the
-  AC-2 and AC-5 runs; `same-tests.txt` (2.8, 3.14): the comparison of D-1.
+- `base-whole.txt` (1.1, the figures on record) and `head-whole.txt` (2.8, updated in 3.15): the
+  AC-2 and AC-5 runs; `same-tests.txt` (2.8, 3.15): the comparison of D-1.
 - `profile.txt` (2.1), `levers.txt` (2.3) and `after-l2.txt` (2.5): the counts and times per slow
   file, the floor, and the parts of each file of AC-5 that L3 splits.
-- `gate-pair.txt` (2.7 probe, done; 3.9 the direct probe; 3.13 final): AC-3. Two scratch
+- `gate-pair.txt` (2.7 probe, done; 3.9 the direct probe, done; 3.14 the final measure): AC-3. Two scratch
   worktrees under `/var/tmp/devkit-fast-suite/`, both on the head: in the first (probe-a), a commit
   editing one line of `plugins/openspec/hooks/change-loop.mjs` and one test of
   `change-loop-next.test.mjs` (the part 2.6 left); in the second (probe-b), a commit editing
   `plugins/openspec/hooks/deliver-check.mjs`. The base of each run is the scratch ref of 2.7
   (`refs/remotes/origin/fast-suite-probe-base` at the head, named by
   `GITHUB_BASE_REF=fast-suite-probe-base`), so each run's own files are its probe commit only. The
-  2.7 section ran the full selection (`--own-files`) before D-14 existed. Tasks 3.9 and 3.13 each
-  add two sections under the whole-suite lock of D-1, one pair after the other:
+  2.7 section ran the full selection (`--own-files`) before D-14 existed. Task 3.9 added two
+  sections under the whole-suite lock of D-1, one pair after the other, and task 3.14 adds two more
+  the same way only when a merge of the base came in after 3.9's head (`97478afd`), once, after the
+  last merge of the base and before the evidence stage:
   - **the direct pair**: both worktrees run
     `env GITHUB_BASE_REF=fast-suite-probe-base TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --direct`,
     started within 5 s of each other. This is AC-3's figure: probe-a's `suite:` seconds against
@@ -612,11 +657,18 @@ All under `openspec/changes/fast-suite/proof/`, each with the command and the sh
     other, in the same pairing as 2.7, so its figures compare with 1047.2 s and 1314.5 s. Probe-a's
     `suite:` seconds are reported beside AC-3's.
   Each section holds the command verbatim, the head sha, `uptime` before and after, both outputs'
-  `tier:`, `selected`, `hold:` and `suite:` lines and both exit codes. **The stop rule**
-  (coordinator decision 8): when probe-a's direct `suite:` seconds are above 300.0, the conductor
-  commits the section, stops the change before the next task and reports the four figures to the
-  coordinator.
-- `before-selection.txt` (3.2) and `after-selection.txt` (3.11): the six hub selections and the
+  `tier:`, `selected`, `hold:` and `suite:` lines, both exit codes and the seconds of each selected
+  file above 120 s. **As measured** (coordinator decision 10, which replaces decision 8's stop on
+  300 s): no figure stops a task. 3.9 measured direct 394.9 s (probe-a, 17 files) and 428.9 s
+  (probe-b, 14 files), full 1001.9 s and 1261.4 s; its stop was taken and decision 10 lifted it.
+  **The closing section** (task 3.14, written whether or not a pair ran): the final four figures
+  (3.14's, or 3.9's when no pair ran), that AC-3's 120 s is not met, the reason (a run cannot end
+  before its largest selected file; the selected files above 120 s with their seconds, at 3.9
+  `change-loop-compozy` 383.2 s, `change-loop-declared` 341.8 s, `change-loop-remote-state` 323.9 s
+  and `change-loop-remote` 294.5 s), that decision 10 lifted 3.9's stop, and the follow-up
+  `slow-files-split-2`. `evidence.md`'s AC-3 row cites the section and states the same plainly,
+  as its AC-2 row states that the 5 minutes is not reached (task 3.15); the retro reads both rows.
+- `before-selection.txt` (3.2) and `after-selection.txt` (3.12): the six hub selections and the
   four probes of D-13, and in `after-selection.txt` six more sections, the direct tier of each of
   the six hubs (D-15); `evidence.md`'s AC-8 row cites both files rather than copying them, and
   states plainly, from `after-selection.txt`'s opening lines, the six hub counts out of the suite
@@ -826,11 +878,11 @@ is on none of the three keys it reads, and `review-round.test.mjs` on neither `a
 `code-quality-reviewer.md`); task 3.6 writes each exact key as the union of its rows. No slow-test
 rule applies: the agent files are under `plugins/`, so their keys are no document keys.
 
-**The four probes** (tasks 3.2 and 3.11, one section each in the selection proofs, by `selectTests`
+**The four probes** (tasks 3.2 and 3.12, one section each in the selection proofs, by `selectTests`
 on the head with a scratch script under `/var/tmp/devkit-fast-suite/`): a new suite test file
 `plugins/openspec/hooks/probe.test.mjs` (in the probe's `suite` list, `exists` true); the path
 `openspec/roadmap.md`; the path `openspec/config.yaml`; and the agent file
-`plugins/core/agents/probe-agent.md` (`exists` true, no exact key). The exit checks of task 3.11:
+`plugins/core/agents/probe-agent.md` (`exists` true, no exact key). The exit checks of task 3.12:
 the first selects itself and the three scanners; the second selects
 `change-loop-remote-state.test.mjs`; the third selects every live reader of `proof/live-readers.txt`;
 the fourth selects the folder key's list, not the whole suite.
@@ -1009,22 +1061,22 @@ train and on `main` (ADR 0036 decisions 5 and 6). CI's `check` job keeps `--own-
 (`git grep -n -e "--own-files" -- . ":(exclude)openspec/changes" ":(exclude)*.test.mjs"` and
 `grep -rniE "test command|phase gate|gate task" plugins/openspec plugins/core openspec/schemas .compozy`):
 
-| Place | What it says today | Edit (task 3.10) |
+| Place | What it says today | Edit (task 3.11) |
 |---|---|---|
 | `openspec/config.yaml:43`, the `Gates:` line of `context` | "A phase gate names `node scripts/test-suite.mjs --own-files` ... and `python3 scripts/check.py`; the selective part ... needs its own passing row after every base merge ..." | its first clause becomes "A phase gate names `node scripts/test-suite.mjs --own-files --direct` (ADR [fast-suite] decision 5: the own tests of the change's own files, the map's `direct` entries) and `python3 scripts/check.py`, except the last phase's gate, the evidence gate, which names `node scripts/test-suite.mjs --own-files` (ADR 0036: every test the change's own files map to) and `python3 scripts/check.py`; the selective parts are not parts of the train's command, so each needs its own passing row, and the full one a passing row after every base merge that stales the evidence"; the rest of the line (the one-file gate, the `--test-name-pattern="^<name>"` sentence) is unchanged. This is how future plans get the command: the planner reads `context` in every artifact (`openspec/config.yaml:32-33`) |
 | `openspec/config.yaml:35`, `Test command:` | `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` | unchanged: it is the command the evidence and the reviewers run ("the project's test command runs once, in the evidence stage", `docs/openspec-flow.md:347`), the full selection; `selective-tests-by-map-2 AC-5 T-30` pins it |
 | `openspec/config.yaml`, `rules.tasks` | "One "## N." group per phase, each ending with a gate task that names the test command" | unchanged: the `Gates:` line says which command each gate names |
-| `CLAUDE.md:34`, the `--own-files` Commands row | "(gates, proof, after a base merge; ...)" | "(the last phase's gate, which is the evidence gate, the proof, after a base merge; ...)", the rest kept; a new row after it: "The own tests of the change's own files, the map's `direct` entries (every phase gate but the last; `scripts/test-map.json`)" with `node scripts/test-suite.mjs --own-files --direct`, no minutes (the `suite-speed AC-8` pin reads the whole-suite row) |
+| `CLAUDE.md:34`, the `--own-files` Commands row | "(gates, proof, after a base merge; ...)" | "(the last phase's gate, which is the evidence gate, the proof, after a base merge; about E minutes for a change on `change-loop.mjs` beside another gate; ...)", the rest kept; a new row after it: "The own tests of the change's own files, the map's `direct` entries (every phase gate but the last; about D minutes for a change on `change-loop.mjs` beside another gate, as measured: a run cannot end before its largest selected test file; `scripts/test-map.json`)" with `node scripts/test-suite.mjs --own-files --direct`. D and E as in the `docs/openspec-flow.md:347` row; neither row says "on an idle", so the `suite-speed AC-8` pin, which reads the whole-suite row, still finds only that one |
 | `CLAUDE.md:52`, the working rule on the selective part | "The selective gate part (`node scripts/test-suite.mjs --own-files`) is its own `pass` row ..." | "Each selective gate part (`node scripts/test-suite.mjs --own-files --direct` at a phase gate, `node scripts/test-suite.mjs --own-files` at the evidence gate) is its own `pass` row ...", the rest kept |
-| `CONTRIBUTING.md:44` | "for a phase gate, the proof and the run after a base merge"; "A change's gates, proof and runs after a base merge use `--own-files`" | "for the last phase's gate (the evidence gate), the proof and the run after a base merge"; "A change's phase gates use `--own-files --direct`, its evidence gate, proof and runs after a base merge use `--own-files`" (the `--direct` sentences of D-14 beside it) |
-| `docs/openspec-flow.md:347`, the sentence task 2.8 adds | "In this repository a change's gates, its proof and its runs after a merge of the base run `node scripts/test-suite.mjs --own-files` (about M minutes ...)" | "In this repository a change's phase gates run `node scripts/test-suite.mjs --own-files --direct` (about D minutes for a change on `change-loop.mjs` beside another gate), and its evidence gate, its proof and its runs after a merge of the base run `node scripts/test-suite.mjs --own-files` (about E minutes for the same change), ..." with the whole-suite clause of D-7 kept; D and E are probe-a's direct and evidence-gate `suite:` seconds of the latest `proof/gate-pair.txt` sections, in minutes rounded up (3.10 writes them from 3.9's sections, 3.13 updates them). `own-files AC-9 docs` keeps every pattern |
+| `CONTRIBUTING.md:44` | "for a phase gate, the proof and the run after a base merge"; "A change's gates, proof and runs after a base merge use `--own-files`" | "for the last phase's gate (the evidence gate), the proof and the run after a base merge"; "A change's phase gates use `--own-files --direct` (about D minutes for a change on `change-loop.mjs` beside another gate, as measured: a run cannot end before its largest selected test file), its evidence gate, proof and runs after a base merge use `--own-files` (about E minutes for the same change)" (the `--direct` sentences of D-14 beside it); the paragraph is not the one after the command block, which `suite-speed AC-8` reads |
+| `docs/openspec-flow.md:347`, the sentence task 2.8 adds | "In this repository a change's gates, its proof and its runs after a merge of the base run `node scripts/test-suite.mjs --own-files` (about M minutes ...)" | "In this repository a change's phase gates run `node scripts/test-suite.mjs --own-files --direct` (about D minutes for a change on `change-loop.mjs` beside another gate, as measured: a run cannot end before its largest selected test file), and its evidence gate, its proof and its runs after a merge of the base run `node scripts/test-suite.mjs --own-files` (about E minutes for the same change), ..." with the whole-suite clause of D-7 kept; D and E are probe-a's direct and evidence-gate `suite:` seconds of the latest `proof/gate-pair.txt` sections, in minutes rounded up: 3.11 writes D = 7 (394.9 s) and E = 17 (1001.9 s) from 3.9's sections, and 3.14 changes them only when its final pair rounds to other minutes (coordinator decision 10). `own-files AC-9 docs` keeps every pattern |
 | `plugins/openspec/schemas/devkit/schema.yaml:400-401`, `devkit-lite/schema.yaml:314-315` and their copies under `openspec/schemas/` | "End each group with a gate task, e.g. `- [ ] N.9 Gate: <test command> green; ...`" | unchanged: the packs' schemas name no command; a project's `context` names it |
 | `plugins/openspec/skills/ship-change/SKILL.md:56`, `plugins/openspec/skills/devkit/SKILL.md:115`, `plugins/openspec/hooks/change-loop.mjs` (the `gate` step), `.compozy/loops/devkit-change/loop.yaml:466` | run the gate task's backticked command (`detail.command`, `next.command`) | unchanged: they read the command `tasks.md` writes |
 | `plugins/openspec/skills/devkit/templates/config.yaml:40` | "Test command: <e.g. npm test ...>" | unchanged: a template for other projects, with no `--direct` |
 | `plugins/core/agents/pr-verifier.md:57` and its generated copy | one Gates row per gate part | unchanged: it already gives each part its own row |
 | `.github/workflows/ci.yml:28` | `--own-files` on a pull request | unchanged |
 
-**This change's own gates.** Every gate task of this `tasks.md` (1.8, 2.9, 3.15) keeps
+**This change's own gates.** Every gate task of this `tasks.md` (1.8, 2.9, 3.16) keeps
 `node scripts/test-suite.mjs --own-files && python3 scripts/check.py`, as the plan was approved and
 the loop reads it; the rule applies to plans written after this change lands.
 
@@ -1045,17 +1097,18 @@ the loop reads it; the rule applies to plans written after this change lands.
   the direct tier (D-14) for the phase gates, and AC-3 is measured on it.
 - [The narrowed hub keys still select most of the suite] (confirmed by task 3.3: 40, 53, 52, 38, 4
   and 29 of 70, four of six above half) → accepted by coordinator decision 9: the counts are recorded
-  as measured (task 3.11), the proposal, the evidence and the record say so plainly, the phase gates
-  run the direct tier, and the full selection's cost is the evidence-gate pair of tasks 3.9 and
-  3.13, reported beside AC-3's figure.
-- [The direct tier still misses 120 s] → `change-loop.mjs`'s direct entry holds four files that took
-  177 to 293 s in the whole run after L2 (`change-loop-compozy`, `change-loop-declared`,
-  `change-loop-remote-state`, `change-loop-remote`, "Context"), none of the nine of AC-5, so the
-  direct gate cannot end before the longest of them, and S8 adds the three scanners when the change
-  edits a test file. The direct probe of task 3.9 measures it as soon as the entries exist; a
-  figure above 300 s stops the change and goes to the coordinator (decision 8), and a figure between
-  120 and 300 s is reported as measured, with the four files' seconds, as the lever a later change
-  (or the coordinator) can take: splitting those files is outside this plan ("Open Questions").
+  as measured (task 3.12), the proposal, the evidence and the record say so plainly, the phase gates
+  run the direct tier, and the full selection's cost is the evidence-gate pair of task 3.9 (and of
+  3.14 when it runs), reported beside AC-3's figure.
+- [The direct tier misses 120 s] → confirmed by task 3.9: 394.9 s for `change-loop.mjs` and
+  428.9 s for `deliver-check.mjs` beside each other, because `change-loop.mjs`'s direct entry holds
+  four files that took 294.5 to 383.2 s in that run (`change-loop-compozy`, `change-loop-declared`,
+  `change-loop-remote-state`, `change-loop-remote`, "Context"), none of the nine of AC-5, and a gate
+  cannot end before its longest file. Accepted by coordinator decision 10: AC-3 is restated as
+  measured, the documents state the measured minutes with that reason, the proposal, the record and
+  the evidence say plainly that 120 s is not met, and task 3.10 puts `slow-files-split-2` on the
+  roadmap to split those four files. Still a phase gate of about 7 minutes against about 17 for the
+  full selection.
 - [The direct tier misses a break] (a test that imports or spawns the changed script while it tests
   another one) → the full selection runs at the evidence gate and after every base merge that stales
   the evidence (D-16), before the first review round; the train's whole suite stays the backstop
@@ -1119,7 +1172,7 @@ Order: baseline (the measures the later phases compare with) → runner → stag
 → the waits of D-11 → fixtures (L1, then L2 in `gitRepo`) → the re-measure → splits of the AC-5
 files still above 180 s → documents and figures → hub links → scanners (S8) → live-file and agent
 keys → the direct tier (D-14) → the direct entries (D-15) → where the gates run (D-16) → the direct probe
-→ final measures.
+→ the follow-up roadmap line → the documents' minutes → final measures.
 
 **Per surface.** Repository tooling: `scripts/test-suite.mjs` (D-2, D-12, D-14), `scripts/test-map.json`
 (D-6, D-8, D-12, D-13, D-15). devkit-openspec: `plugins/openspec/hooks/deliver-check.mjs` (D-4),
@@ -1137,7 +1190,7 @@ worker or CI surface.
   `plugins/core/agents/test-runner.md`, the generated `plugins/compozy/kit/templates/agents/test-runner/AGENT.md`,
   `.compozy/agents/test-runner/AGENT.md`, `.compozy/kit-manifest.json`, `docs/catalog.md`, `plugins/core/README.md`, `docs/roles.md`,
   `docs/coordination-design.md` (row 9 of the stage table, D-3), `CLAUDE.md`, `CONTRIBUTING.md`, `docs/openspec-flow.md`, `openspec/config.yaml`,
-  `openspec/roadmap.md`, the headers of ADR 0025, 0026 and 0036, the Consequences and Review
+  `openspec/roadmap.md` (two ticks and the `slow-files-split-2` line, D-7), the headers of ADR 0025, 0026 and 0036, the Consequences and Review
   trigger of `docs/adr/fast-suite.md` (written in this plan revision, D-7); the tests of D-9
   (`test-suite.test.mjs`, `deliver-check.test.mjs`, `deliver-check-cli.test.mjs`,
   `flow-check.test.mjs`, `delivery-train-after.test.mjs`, `change-loop-compozy.test.mjs`);
@@ -1147,7 +1200,7 @@ worker or CI surface.
   to T-23, the M7 literal, the S-rule comment and the live-file exception (D-9, D-12, D-13), for
   `SPLIT_PARTS` and the stem-resolved pins under a split (D-6, task 2.6), for the two
   `KEPT_HUB_READERS` lists (D-9, task 3.4), and for T-24 to T-33, the `pick` helper's `tier` and the
-  M7 literal's `direct` (D-9, D-14, D-15, D-16, tasks 3.7, 3.8 and 3.10); `openspec/config.yaml` again for
+  M7 literal's `direct` (D-9, D-14, D-15, D-16, tasks 3.7, 3.8 and 3.11); `openspec/config.yaml` again for
   the `Gates:` line, `CLAUDE.md` (the `--own-files` row, the new `--direct` row, the working rule),
   `CONTRIBUTING.md:44` and `docs/openspec-flow.md:347` again (D-14, D-16).
 - Create: the split parts and fixtures modules of D-6 (named in `proof/after-l2.txt`), and the proof
@@ -1157,9 +1210,10 @@ worker or CI surface.
 - Delete: each split file, replaced by its parts.
 
 **Estimate.** Optimistic 38 h, likely 57 h, pessimistic 84 h (about a third is wall clock: five
-whole runs, two base-name runs, the profile, a coverage run, the 2.7 probe and two more probes of two
-pairs each, each behind the whole-suite lock). Phase 1 and tasks 2.1 to 2.7 are done (about 37 h of
-the likely figure); decision 8 adds about 9.5 h to phase 3.
+whole runs, two base-name runs, the profile, a coverage run, the 2.7 probe, the 3.9 probe of two
+pairs and at most one final probe of two pairs, each behind the whole-suite lock). Phase 1, phase 2
+and tasks 3.1 to 3.9 are done; decision 8 added about 9.5 h to phase 3, and decision 10 adds the
+half hour of task 3.10 and saves the final probe when no merge of the base comes in after 3.9.
 
 | Component | Hours | Type | Risk |
 |---|---|---|---|
@@ -1182,17 +1236,18 @@ the likely figure); decision 8 adds about 9.5 h to phase 3.
 | Live-file and agent keys, readers proofs, T-22, slow-document exception (3.6) | 3 | Core | MEDIUM |
 | The direct tier: `--direct`, the `direct` key, M8, D-R1 to D-R4, T-24 to T-31 (3.7) | 4 | Core | MEDIUM |
 | The direct entries, `proof/direct-entries.txt`, T-32 (3.8) | 2 | Core | MEDIUM |
-| The direct probe, two pairs, the stop rule (3.9) | 1 | Testing | HIGH |
-| Where the gates run: config, `CLAUDE.md`, `CONTRIBUTING.md`, flow page, T-33 (3.10) | 1.5 | Documentation | LOW |
-| After selections with the direct sections, exit checks (3.11) | 1 | Testing | LOW |
-| Validation, final pairs, final runs (3.12 to 3.14) | 4 | Testing | MEDIUM |
+| The direct probe, two pairs, the stop it took (3.9) | 1 | Testing | HIGH |
+| The `slow-files-split-2` roadmap line and its four live-roadmap tests (3.10) | 0.5 | Documentation | LOW |
+| Where the gates run, with 3.9's minutes: config, `CLAUDE.md`, `CONTRIBUTING.md`, flow page, T-33 (3.11) | 1.5 | Documentation | LOW |
+| After selections with the direct sections, exit checks (3.12) | 1 | Testing | LOW |
+| Validation, the final AC-3 measure and its closing section, the final whole run (3.13 to 3.15) | 4 | Testing | MEDIUM |
 
 **Risks.** As in "Risks / Trade-offs", with probability × impact: the suite above 5 minutes
 (HIGH × MEDIUM, known and accepted by decision 7); L2 saving little (HIGH × LOW); the template
 changing what a test sees (LOW × MEDIUM); AC-3 not met by the map (HIGH × HIGH, confirmed, answered by
 decision 8); the hub keys still above half the suite (HIGH × MEDIUM, confirmed by task 3.3, accepted
-by decision 9); the direct tier above 120 s (HIGH × MEDIUM) or above 300 s (MEDIUM × HIGH, the stop
-rule); a break the direct tier misses (MEDIUM × LOW); a stale direct entry (MEDIUM × LOW); future
+by decision 9); the direct tier above 120 s (HIGH × MEDIUM, confirmed by task 3.9, accepted by
+decision 10, the follow-up line of task 3.10); a break the direct tier misses (MEDIUM × LOW); a stale direct entry (MEDIUM × LOW); future
 plans keeping the old gate (LOW × LOW); the full selection run twice at the end (HIGH × LOW,
 accepted); S8 and the live keys
 selecting more (MEDIUM × LOW); the slow-document exception (LOW × LOW); an agent reader missed
@@ -1229,25 +1284,25 @@ run (MEDIUM × LOW); `FLIP_CAP` still running out (LOW × MEDIUM); a `load-sensi
 **Dependencies.** ADR 0036 decisions 1 to 6 (the map, selection, CI, train), delivered by
 `selective-tests-by-map-2`; `test-map-hub-links` (archived on `origin/main` as
 `2026-11-28-test-map-hub-links`; task 3.1 checks it after the merge); the two records of
-`decisions.md`; coordinator decisions 6 to 9; `ADR [fast-suite]` decision 5 (the direct tier),
+`decisions.md`; coordinator decisions 6 to 10; `ADR [fast-suite]` decision 5 (the direct tier),
 which the adr-author writes in `docs/adr/fast-suite.md`.
 
 ## Open Questions
 
 None that changes the specs or the approach. The stop points (task 2.7 for AC-3, done; task 3.8 for
-a direct entry a merge makes a choice of; task 3.11 for a hub count that differs from the classes
-(D-8; a count above half the suite is recorded, coordinator decision 9) and for the checks of D-13
-and D-15; tasks 3.9
-and 3.13 for a direct tier above 300 s, coordinator decision 8) report measures to the coordinator;
-they decide nothing in advance. No whole-suite task stops on 300 s (coordinator decision 7). Task 1.7
+a direct entry a merge makes a choice of; task 3.9 for a direct tier above 300 s, taken and lifted
+by coordinator decision 10; task 3.12 for a hub count that differs from the classes (D-8; a count
+above half the suite is recorded, coordinator decision 9) and for the checks of D-13 and D-15)
+report measures to the coordinator; they decide nothing in advance. No task stops on 300 s any more:
+no whole-suite task (coordinator decision 7) and no AC-3 measure (coordinator decision 10). Task 1.7
 reported its `load-sensitive` W4 rows the same way.
 
-For the coordinator, two points this plan reports rather than decides:
+For the coordinator, two points this plan reported rather than decided:
 
-- The direct tier of `change-loop.mjs` can hardly end under 120 s while `change-loop-compozy`
-  (293.3 s), `change-loop-declared` (253.1 s), `change-loop-remote-state` (220.7 s) and
-  `change-loop-remote` (177.2 s) stay whole (`proof/after-l2.txt`): they are no files of AC-5, and
-  splitting them would widen the change. Task 3.9 measures it; a figure between 120 and 300 s is
-  reported as measured.
+- The direct tier of `change-loop.mjs` could hardly end under 120 s while `change-loop-compozy`,
+  `change-loop-declared`, `change-loop-remote-state` and `change-loop-remote` stay whole. Task 3.9
+  confirmed it (394.9 s, the four files at 294.5 to 383.2 s), and coordinator decision 10 answered
+  it: this change ships the measured figures, and `slow-files-split-2` (task 3.10) splits the four
+  files later.
 - The full selection runs at the last phase's gate and again in the evidence run (D-16): the rule
   reads "once per delivery" as one gate plus its evidence run, not one process.

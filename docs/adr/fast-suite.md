@@ -1,7 +1,6 @@
 # ADR [fast-suite]: The unit-tests stage runs the change's own tests, and the runner holds its pace to what the machine carries
 
-- Status: accepted
-- Accepted by: the owner, on 2026-11-28, in the approval of the plan of change fast-suite (openspec/changes/fast-suite/approval.md)
+- Status: proposed
 - Date: 2026-11-28
 - Change: fast-suite
 - Number: none; this record follows the release-note rule (ADR 0034
@@ -57,7 +56,10 @@ owner's machine (44 files, 3903 tests), and about an hour in practice, the nine 
 The owner asked (requirements of `fast-suite`, questions 1 to 3) that the `unit-tests` stage run only
 the change's tests, that the whole suite take at most 5 minutes alone and a typical change's gate at
 most 2 minutes beside another gate, and that the runner limit its concurrency and wait for the load to
-fall before starting more files.
+fall before starting more files. The 2 minutes stay the owner's target. Measured beside another gate
+after the direct tier (decision 5), a change on `change-loop.mjs` took 394.9 s and one on
+`deliver-check.mjs` 428.9 s; the full `--own-files` selection of the same changes took 1001.9 s and
+1261.4 s (`proof/gate-pair.txt`, task 3.9).
 
 ## Decision
 
@@ -96,7 +98,12 @@ fall before starting more files.
    `--own-files` selection of ADR 0036 runs once per delivery: at the evidence gate and after a merge
    of the base. The whole suite stays at the train (ADR 0036 decisions 5 and 6, unchanged). AC-3's
    2 minutes beside another gate is measured on the direct tier and reported as measured, and the
-   evidence gate's time is reported beside it. The coordinator's decision 8 took this on 2026-11-28,
+   evidence gate's time is reported beside it: the direct tier took 394.9 s for a change on
+   `change-loop.mjs` and 428.9 s for one on `deliver-check.mjs`, against 1001.9 s and 1261.4 s for the
+   full selection (`proof/gate-pair.txt`, task 3.9). AC-3's 120 s is not met: a run cannot end before
+   its largest selected test file, and the direct tier selects `change-loop-compozy` (383 s),
+   `change-loop-declared` (342 s), `change-loop-remote-state` (324 s) and `change-loop-remote`
+   (295 s). The coordinator's decision 8 took this on 2026-11-28,
    after the probe of `proof/gate-pair.txt`: a change on `change-loop.mjs` selected 41 of the 68
    suite files and took 1047.2 s, one on `deliver-check.mjs` 53 files and 1314.5 s, and since 23 of
    the 24 change-loop tests read `change-loop.mjs`, narrowing the map alone cannot bring a hook
@@ -139,7 +146,9 @@ fall before starting more files.
   overrides it, for instance `--concurrency=14` on an idle machine).
 - Positive: the gate the owner waits on at every phase runs a hook script's own tests instead of the
   41 to 53 files the full selection took in the probe (1047.2 s for `change-loop.mjs`, 1314.5 s for
-  `deliver-check.mjs`, `proof/gate-pair.txt`), well above the 120 s of AC-3.
+  `deliver-check.mjs`, `proof/gate-pair.txt`), well above the 120 s of AC-3. Measured after the
+  direct tier, the phase gate took 394.9 s for `change-loop.mjs` and 428.9 s for `deliver-check.mjs`,
+  against 1001.9 s and 1261.4 s for the full selection (`proof/gate-pair.txt`, task 3.9).
 - Negative: the direct tier misses a test file that reads an own file without being one of that
   file's own tests under the map (a test of another script that imports or spawns the changed one), so
   a phase gate can pass on a break such a test would show (Mitigated: the full `--own-files`
@@ -150,9 +159,12 @@ fall before starting more files.
 - Negative: the map carries a second kind of entry, a key's own tests beside every test that reads the
   key, and a key whose own tests are named wrongly narrows the direct tier further (Mitigated: the full
   selection at the evidence gate still runs every reader the map names).
-- Negative: if the direct tier for `change-loop.mjs` still measures above 300 s, this decision does not
-  reach its aim (Accepted: the coordinator's decision 8 has the conducting session stop and report the
-  figures to the coordinator before going on).
+- Negative: the direct tier for `change-loop.mjs` measured 394.9 s (`proof/gate-pair.txt`, task 3.9),
+  above AC-3's 120 s and above the 300 s line the coordinator's decision 8 set; its floor is the
+  largest selected files, `change-loop-compozy` (383 s), `change-loop-declared` (342 s),
+  `change-loop-remote-state` (324 s) and `change-loop-remote` (295 s) (Accepted by the coordinator's
+  decision 10: the figures ship as measured, and a later change, `slow-files-split-2` in
+  `openspec/roadmap.md`, splits those four files).
 - Negative: the full `--own-files` selection (at the evidence gate and after a merge of the base)
   still runs more than half the suite for four of the six hub scripts: 40 of the 70 suite files for
   `change-loop.mjs`, 53 for `deliver-check.mjs`, 52 for `guard.mjs` and 38 for `flow-check.mjs`
@@ -163,11 +175,12 @@ fall before starting more files.
 ### Review trigger
 
 A train goes red on a test the `unit-tests` stage would have run as a whole suite; the runner stalls
-or a gate regularly exceeds 2 minutes beside another gate; a split file exceeds 180 s again; the
+or a phase gate regularly exceeds the minutes the documents state beside another gate; a split file exceeds 180 s again; the
 whole suite measured alone exceeds the minutes the documents state; a later change removes enough
 `git` starts from the tests that the floor falls below 5 minutes; the evidence gate's full selection
 or the train finds a break a phase gate's direct tier passed, more than once in a few deliveries; the
-direct tier of a hook script measures above 300 s, or above 120 s beside another gate.
+direct tier of a hook script measures above the minutes the documents state beside another gate, or
+`slow-files-split-2` lands and its probe does not bring the `change-loop.mjs` direct tier near 180 s.
 
 ## Alternatives considered
 

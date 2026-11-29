@@ -36,4 +36,6 @@ marketplace: minor
   command each gate names.
   The whole suite, a typical change's direct gate and its evidence gate take the minutes the
   documents state; the whole
-  suite stays above 5 minutes, whose floor at the runner's cap `CONTRIBUTING.md` gives.
+  suite stays above 5 minutes, whose floor at the runner's cap `CONTRIBUTING.md` gives, and the
+  direct gate of a change on `change-loop.mjs` stays above 2 minutes, since it cannot end before its
+  largest test file (a later change, `slow-files-split-2`, splits the four slowest).

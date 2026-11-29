@@ -22,6 +22,12 @@ full `--own-files`, as approved; the direct tier is for plans written after the 
 (D-16). Revised on 2026-11-28 for coordinator decision 9, after task 3.3: AC-8 is restated as
 measured (`proposal.md`), task 3.11 records the six hub counts and no longer stops on more than
 half, and no task is added or renumbered; 3.4 applies the classes, then 3.7 to 3.9 the direct tier.
+Revised on 2026-11-28 for coordinator decision 10, after task 3.9's probe: AC-3 is restated as
+measured (`proposal.md`; direct 394.9 s and 428.9 s, full 1001.9 s and 1261.4 s, 120 s not met),
+no task stops on 300 s any more, task 3.10 is new (the `slow-files-split-2` line of
+`openspec/roadmap.md`), the old 3.10 to 3.15 are now 3.11 to 3.16, and the final pair (3.14) runs
+only when a merge of the base came in after 3.9's head. This file's own gates are now 1.8, 2.9
+and 3.16, each still the full `--own-files`.
 
 The records are `docs/adr/fast-suite.md` and `docs/adr/fast-suite-own-files-by-content.md`, cited
 `ADR [fast-suite]` and `ADR [fast-suite-own-files-by-content]`. No task numbers them, renames them,
@@ -37,7 +43,7 @@ test under the suite's folders edits `scripts/test-map.json` in the same commit.
 `openspec/` before a gate that must see them. Leave no scratch file in the tree (scratch scripts and
 outputs live under `/var/tmp/devkit-fast-suite/`), and end every task with `git status --short`.
 
-Every gate is one backticked command, run as written. A whole run (2.3, 2.5, 2.8, 3.14) runs as a
+Every gate is one backticked command, run as written. A whole run (2.3, 2.5, 2.8, 3.15) runs as a
 background command of the tool, never with a shell `&`, under the whole-suite lock of D-1 (it waits
 until no other `node scripts/test-suite.mjs` runs on the machine, and the lock is removed after the
 run whatever its exit), with `uptime` recorded before and after and the free disk checked
@@ -46,13 +52,13 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
 | Id | Slug | Tasks |
 |---|---|---|
 | AC-1 | `unit-tests-stage-selective` | 1.4, 1.6, 1.8 |
-| AC-2 | `whole-suite-five-minutes` | 1.1, 1.7, 2.2, 2.3, 2.4, 2.5, 2.8, 3.14 |
-| AC-3 | `own-gate-two-minutes` | 1.2, 2.7, 3.7, 3.9, 3.10, 3.13, 3.15 (the direct tier 3.7; the direct and evidence-gate pairs in `proof/gate-pair.txt`, 3.9 and 3.13; where the gates run 3.10) |
+| AC-2 | `whole-suite-five-minutes` | 1.1, 1.7, 2.2, 2.3, 2.4, 2.5, 2.8, 3.15 |
+| AC-3 | `own-gate-two-minutes` | 1.2, 2.7, 3.7, 3.9, 3.10, 3.11, 3.14, 3.16 (the direct tier 3.7; the direct and evidence-gate pairs in `proof/gate-pair.txt`, 3.9, and the final pair or the note that 3.9's stand, 3.14; the follow-up line for the four files that set the floor 3.10; where the gates run, with the measured minutes, 3.11) |
 | AC-4 | `runner-limits-and-waits` | 1.2, 1.6, 1.7 (the search lives in `proof/fixed-waits.txt`; `evidence.md`'s AC-4 row cites it), 1.8 |
-| AC-5 | `slow-files-split` | 1.1, 2.1, 2.3, 2.5, 2.6, 2.8, 3.14 |
+| AC-5 | `slow-files-split` | 1.1, 2.1, 2.3, 2.5, 2.6, 2.8, 3.15 |
 | AC-6 | `leftover-items-closed` | 1.3, 1.5, 1.6, 1.8 |
-| AC-7 | `docs-state-the-rule` | 1.6, 2.8, 3.4, 3.5, 3.6, 3.7, 3.10, 3.13, 3.14, 3.15 |
-| AC-8 | `map-narrowed` | 3.1 to 3.8, 3.11, 3.15 (the hub links 3.2 to 3.4; the scanners 3.5; the live files and the agent files 3.6; the `direct` key 3.7 and its entries 3.8, derived in `proof/direct-entries.txt`; the before and after selections, the six hubs, their direct tier and the four probes of D-13, live in `proof/before-selection.txt` and `proof/after-selection.txt` (3.2, 3.11); `evidence.md`'s AC-8 row cites the three files) |
+| AC-7 | `docs-state-the-rule` | 1.6, 2.8, 3.4, 3.5, 3.6, 3.7, 3.10, 3.11, 3.14, 3.15, 3.16 |
+| AC-8 | `map-narrowed` | 3.1 to 3.8, 3.12, 3.16 (the hub links 3.2 to 3.4; the scanners 3.5; the live files and the agent files 3.6; the `direct` key 3.7 and its entries 3.8, derived in `proof/direct-entries.txt`; the before and after selections, the six hubs, their direct tier and the four probes of D-13, live in `proof/before-selection.txt` and `proof/after-selection.txt` (3.2, 3.12); `evidence.md`'s AC-8 row cites the three files) |
 
 ## 1. The runner's pace, the stage text and the content rule (phase 1)
 
@@ -318,29 +324,43 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   `plugins/openspec/hooks/*.test.mjs` on disk; `node scripts/test-suite.mjs --test-name-pattern="^(fast-suite AC-8|selective-tests-by-map-2 AC-9)"`
   passes; `node scripts/test-suite.mjs --own-files` refuses no map; `python3 scripts/check.py`
   passes (AC-8).
-- [ ] 3.9 Conductor: the direct probe (D-10, coordinator decision 8). After 3.8's commit, make the
+- [x] 3.9 Conductor: the direct probe (D-10, coordinator decision 8). After 3.8's commit, make the
   two scratch worktrees of D-10 on the head again, run the direct pair, then the evidence-gate pair,
   under one whole-suite lock, as D-10 writes them, and add both sections to `proof/gate-pair.txt`.
   Check: the file holds both sections with both runs' `tier:` (direct pair only), `selected`,
-  `hold:` and `suite:` lines; both
-  pairs exit 0; when probe-a's direct `suite:` seconds are above 300.0, commit the section and stop
-  the change before 3.10, reporting the four `suite:` figures to the coordinator; a figure between
-  120.0 and 300.0 is written as measured, with the seconds of each selected file above 120 s
-  (AC-3).
-- [ ] 3.10 Where the gates run (D-16). First run
+  `hold:` and `suite:` lines; both pairs exit 0; probe-a's direct `suite:` seconds are written as
+  measured, with the seconds of each selected file above 120 s (AC-3). (Done at `97478afd`: direct
+  394.9 s for `change-loop.mjs`, 17 files, and 428.9 s for `deliver-check.mjs`, 14 files; full
+  1001.9 s and 1261.4 s. The direct figure was above decision 8's 300 s, so the change stopped and
+  the four figures went to the coordinator; coordinator decision 10 lifts that stop, the figures
+  ship as measured, and no later task stops on 300 s.)
+- [ ] 3.10 The follow-up line (D-7 "Roadmap", coordinator decision 10). In `openspec/roadmap.md`,
+  under "Round 29", add right after the `fast-suite` line the one line D-7 writes for
+  `slow-files-split-2`, and no other edit of the file. Then run the tests that read the live
+  roadmap (`proof/live-readers.txt`: `change-loop-post-merge.test.mjs:497`,
+  `change-loop-compozy.test.mjs:382` and `:1138`, `change-loop-remote-state.test.mjs:382`; the
+  key's fourth file, `guard.test.mjs`, reads no live roadmap and runs at the evidence gate). Check:
+  `grep -c "^- \[ \] slow-files-split-2 (after: fast-suite) — " openspec/roadmap.md` prints `1`;
+  `node scripts/test-suite.mjs --test-name-pattern="^(post-merge-validate 3: the roadmap line|change-loop docs: the design records the answers|stage-roles docs: the roadmap line of stage-roles|jira-entry AC-10 )" plugins/openspec/hooks/change-loop-post-merge.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs`
+  passes with 4 tests; `python3 scripts/check.py` passes (AC-3, AC-7).
+- [ ] 3.11 Where the gates run, with the measured minutes (D-16, coordinator decision 10). First run
   `grep -rnE "Test command|Gates: |for a phase gate|gates, proof|selective gate part|--own-files --direct" plugins scripts --include='*.test.mjs' --include='*-fixtures.mjs'`
   and add to D-9 a row for any test that pins one of the texts D-16 edits and that D-9 lacks, before
   editing one. Write T-33 in `plugins/openspec/hooks/test-suite.test.mjs` and see it fail. Then edit,
   as D-16's table writes them, the `Gates:` line of `openspec/config.yaml` (the `Test command:`
   line and `rules.tasks` stay), the `--own-files` row of `CLAUDE.md`, the new `--direct` row after
   it and the working rule on the selective part, the gate sentences of `CONTRIBUTING.md:44`, and the
-  sentence of `docs/openspec-flow.md:347` that task 2.8 wrote, with D and E from the two sections of
-  task 3.9. No schema, skill, hook, agent, CI or template file is edited (D-16). Check:
+  sentence of `docs/openspec-flow.md:347` that task 2.8 wrote. The minutes are task 3.9's, as
+  measured: D = 7 (probe-a's direct 394.9 s, rounded up) and E = 17 (probe-a's full 1001.9 s), each
+  with the reason clause of D-16 (the direct tier cannot end before its largest selected test file);
+  the whole-suite figure of 2.8 stays. No schema, skill, hook, agent, CI or template file is edited
+  (D-16). Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(fast-suite AC-3|selective-tests-by-map-2 AC-5|suite-speed AC-8|own-files AC-9 docs)"`
   passes; before the commit, `git diff --stat HEAD -- plugins .github` lists only
-  `plugins/openspec/hooks/test-suite.test.mjs`;
-  `python3 scripts/check.py` passes (AC-3, AC-7).
-- [ ] 3.11 Conductor: the selections after and the exit checks (D-8, D-10, D-13, D-15). Commit
+  `plugins/openspec/hooks/test-suite.test.mjs`; `git grep -n "about 7 minutes for a change on" -- CLAUDE.md CONTRIBUTING.md docs/openspec-flow.md`
+  prints one line per file, and `git grep -n "about 17 minutes" -- CLAUDE.md CONTRIBUTING.md docs/openspec-flow.md`
+  one line per file; `python3 scripts/check.py` passes (AC-3, AC-7).
+- [ ] 3.12 Conductor: the selections after and the exit checks (D-8, D-10, D-13, D-15). Commit
   `openspec/changes/fast-suite/proof/after-selection.txt` in the form of `before-selection.txt`, plus
   one section per hub of D-8 for the direct tier (`selectTests` with `tier: 'direct'` for a branch
   whose only own file is that hub). The file opens with the six hub counts out of the suite's
@@ -354,16 +374,24 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   `change-loop-remote-state.test.mjs`; `openspec/config.yaml` selects every live reader of
   `proof/live-readers.txt`; the agent probe selects the folder key's list, not the whole suite. When
   one check fails, stop before the gate and report the sixteen sections to the coordinator (AC-8).
-- [ ] 3.12 The validation commands. Run `python3 scripts/gen-catalog.py --check`,
+- [ ] 3.13 The validation commands. Run `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, `claude plugin validate .` and
   `openspec validate fast-suite --strict`. Check: each exits 0.
-- [ ] 3.13 Conductor: the final AC-3 pairs (D-10), after the last merge of the base. Run the direct
-  pair and the evidence-gate pair again, add their sections to `proof/gate-pair.txt`, and update D
-  and E in `docs/openspec-flow.md:347` when they moved. The proof states probe-a's direct seconds
-  against 120.0 as measured and its evidence-gate seconds beside them. Check: the two sections exist
-  and both pairs exit 0; when probe-a's direct `suite:` seconds are above 300.0, stop and report as
-  in 3.9; `python3 scripts/check.py` passes (AC-3, AC-7).
-- [ ] 3.14 Conductor: the final whole run (D-1), after the last merge of the base. Re-make the base
+- [ ] 3.14 Conductor: the final AC-3 measure (D-10, coordinator decision 10), after the last merge of
+  the base and before the evidence stage, once. When a merge of the base came in after 3.9's head
+  (`git rev-list --merges 97478afd..HEAD` prints a commit: the branch merges only its base), run the direct pair and
+  the evidence-gate pair once more, as D-10 writes them, and add their sections to
+  `proof/gate-pair.txt`; otherwise run nothing, and 3.9's sections are the final measure. Either way
+  end `proof/gate-pair.txt` with the closing section of D-10: the final figures (this run's, or
+  3.9's), that AC-3's 120 s is not met, the reason (the largest selected files, with their seconds
+  in the final direct run), that coordinator decision 10 lifted 3.9's stop, and the follow-up
+  `slow-files-split-2` (task 3.10). The documents keep 3.9's minutes (7 and 17) unless this run's
+  probe-a seconds, rounded up to minutes, differ; then update D and E in `CLAUDE.md`,
+  `CONTRIBUTING.md:44` and `docs/openspec-flow.md:347` in the same commit. The `evidence.md` row of
+  AC-3 the verifier writes cites this section and states the same plainly. Check: the closing
+  section exists; a pair that ran exits 0 on both sides; the minutes in the three documents equal
+  the final probe-a seconds rounded up; `python3 scripts/check.py` passes (AC-3, AC-7).
+- [ ] 3.15 Conductor: the final whole run (D-1), after the last merge of the base. Re-make the base
   copy when the merge moved `origin/main`, run the base's names and the whole suite under one
   whole-suite lock, update `proof/head-whole.txt` and `proof/same-tests.txt`, and update the figures
   of 2.8 in the three documents when they moved. The proof file and the `evidence.md` rows of AC-2
@@ -374,7 +402,7 @@ run whatever its exit), with `uptime` recorded before and after and the free dis
   in-process git doubles, or repositories shared across files); and each AC-5 file or part above
   180.0 s with its seconds. Check: as in 2.8, and the proof file holds those five statements
   (AC-2, AC-5, AC-7).
-- [ ] 3.15 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-3,
+- [ ] 3.16 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-3,
   AC-7, AC-8).
 
 ## Workflow follow-up
