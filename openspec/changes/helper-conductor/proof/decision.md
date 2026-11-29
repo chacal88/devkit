@@ -73,3 +73,17 @@ Until task 6.1's run on the owner's Mac, the tick gate rests on:
   headless session (`p5-empty-tick.md`);
 - not measured: that a `UserPromptSubmit` hook sees a scheduled firing and that its block costs no
   model call there. Task 6.1 measures it, with the cron, the notification tool and two runs at once.
+
+## Payload form (task 6.1, round 2)
+
+The second real run on the owner's Mac (2026-11-29, `proof/run-1.md`, `proof/run-real-2/prompt-ticks.jsonl`) logged the
+`UserPromptSubmit` payload of every firing of the task: 28 firings, each in the envelope form (the `prompt` field starts with
+the `<scheduled-task name="devkit-roadmap-tick-...">` tag, then the host sentence, an empty line and the stored prompt); the
+bare stored prompt was never seen. Both forms stay, as D-4 decides: the envelope is what a firing gives, and the bare form is
+kept as cheap tolerance (a host that delivers the stored prompt alone still passes the hook). No regex commit follows; this is
+6.1's regex part. The same run showed the transcript's first user message has no scheduler header line before the tag, which
+D-26 answered in `guard.mjs` (phase 7).
+
+The recipe (`proof/real-run-recipe.md`, round 3, D-31) names the pack versions of this branch as built after task 7.6:
+`devkit-openspec` 0.54.0 and `devkit-core` 0.18.6 (`plugins/openspec/.claude-plugin/plugin.json`,
+`plugins/core/.claude-plugin/plugin.json`); the delivery's release numbers them again.

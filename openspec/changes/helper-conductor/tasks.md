@@ -780,7 +780,7 @@ Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
   `plugins/openspec/hooks/roadmap-loop.mjs`, `plugins/openspec/hooks/change-loop.mjs`,
   `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`. Check: `node scripts/test-suite.mjs --test-name-pattern="^(conductor AC-19|fresh-base-check|roadmap-loop replies|project-loop start)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/change-loop-release-note.test.mjs plugins/openspec/hooks/project-loop-rounds.test.mjs`
   passes.
-- [ ] 7.7 Conductor: D-4's regex commit and the recipe (D-4, D-31): append to `proof/decision.md` a
+- [x] 7.7 Conductor: D-4's regex commit and the recipe (D-4, D-31): append to `proof/decision.md` a
   section "Payload form (task 6.1, round 2)" saying the envelope was seen on all 28 firings, the bare
   form never, and that both forms stay as D-4 decides (no regex commit; this is 6.1's regex part);
   bring `proof/real-run-recipe.md` (rewritten for round 3 in this revision, D-31) to the pack
