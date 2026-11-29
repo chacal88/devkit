@@ -1,4 +1,4 @@
-<!-- devkit-stage readiness result=passed attempt=6 commit=d9484c829a30dddc6f278751268b24325893657a -->
+<!-- devkit-stage readiness result=passed attempt=7 commit=1f32ff24c558b1b261100ac148a9edaf9d584d3b -->
 # Readiness review: compozy-driver-gaps
 
 ## 1. Decision
@@ -6,45 +6,41 @@
 - Confidence: high
 - Ready to implement: yes
 
-Round 6. Since attempt 5 (`1cdb47de`) the plan edits are `design.md` D-13 case 3 (with its "Why not file permissions" paragraph and the risk row at `design.md:448`) and `tasks.md` task 5.1. AC-5's forced failure changes from `chmod a-w` on a stage folder to a duplicate top-level `context:` key in the scratch project's `openspec/config.yaml`. The rest of the package is unchanged and was not re-judged.
+Round 7, on head `1f32ff24` (origin/main merged: ancestor of HEAD). Attempt 6 (`d9484c82`) approved D-13 case 3. Since then the plan edits are the ADR-number wording in `design.md` D-12 (`:301-308`), `tasks.md` (header paragraph, task 4.1, "Workflow follow-up" `:207-210`) and `proposal.md:112`, plus merges of main (`openspec/roadmaps/train.md`, archived git-seam-tests). The last round's blocker (the plan said the delivery numbers the ADR while the ADR is numbered by hand) is closed.
 
 ## 2. Scope validation
-Classification: correct. AC-5 (`requirements.md:31`) asks for a forced failure in the real run and does not name the means, so the change of recipe stays inside it.
+Classification: correct. The scope is unchanged since attempt 6.
 
 ## 3. Proposal review
-No findings.
+No findings. `proposal.md:112` cites "ADR 0043 (`docs/adr/0043-compozy-driver-gaps.md`, accepted, listed in `decisions.md`)", and that file exists.
 
 ## 4. Design review
-The new D-13 case 3 was checked against the code and the recipe:
-- Concrete. It names the stage (`implementation`, agent `tdd-implementer`), the model (Sonnet, `plugins/openspec/hooks/change-loop.mjs:85`; the handoff at `:1096`), the break (a second `context:` key), when to arm it (the phase gate line names `openspec validate`, view `kind agent`, never a `command` view) and what the proof shows (the `failure`, `handOffs` with `failed: true`, the Opus view with the same key, the second `failure`, the blocked `role-failed` view).
-- The break works. I copied `openspec/` to a scratch folder, appended a second `context:` key and ran `openspec validate compozy-driver-gaps --type change --strict`. It failed with "Could not parse ... (Map keys must be unique at line 76, column 1:)". The repo's config has `context:` at `openspec/config.yaml:33`, so the append is a real duplicate.
-- The hooks keep running. `projectSchema` reads only the `schema:` line by regex (`guard.mjs:426-429`) and the delivery settings come from the `devkit:` block (`guard.mjs:199`), so neither parses the YAML as a whole and the duplicate key does not stop them. The seat is not blocked by a hook either: `openspec/config.yaml` classifies as `planning` (`guard.mjs:639`). The design states this and so adds `git diff -- openspec/config.yaml` after each seat to the proof.
-- The role forbids the repair. `plugins/core/agents/tdd-implementer.md:46` (stop on a changed plan assumption and do not fix the plan), `:107` (no work outside the change's scope) and `:120` (no edits outside the scope) match the lines the design cites.
-- Restorable. The file is copied outside the repository first, put back after the second failure and before anything else runs, and the owner's retry then ends `done`.
-- The rationale for dropping permissions rests on `proof/real-run.md` "Second round" and `proof/real-run2/*`, which exist in the change folder.
-- The risk row at `design.md:448` covers the case where the seat repairs the file or does not fail: the case is reported "not proven" and run again.
-
-Residual doubt, not a blocker. The design predicts the seat ends `Outcome: failure`, but the seat's choice is not deterministic. The risk row and the "never marked passed" rule cover this.
+- D-12 now says the record was numbered by hand before the train, because `devkit-reviews` refuses the join's renumbering of an unnumbered record, and that "no task numbers it". The follow-up it cites exists: `openspec/roadmaps/train.md`, Round 32, `train-ci-citation-allowlist`, with the same cause.
+- `docs/adr/0043-compozy-driver-gaps.md` has a `Number:` line that says it was given by hand and why. This is the same form as `docs/adr/0041-git-seam-tests.md`, which merged on main with the coordinator's assignment (0041, 0042, 0043, 0044). `origin/main` has no 0042 or 0043 file, so there is no collision.
+- Checked against the files: the `ADRs:` line of `openspec/config.yaml` has one `ADR 0043` entry. The headers of ADR 0023 (`:6`) and ADR 0024 (`:4`) carry `Amended by ADR 0043`. `decisions.md` lists the record as `docs/adr/0043-compozy-driver-gaps.md`.
+- No `ADR [compozy-driver-gaps]` placeholder is left in `proposal.md`, `design.md`, `tasks.md`, `release.md` or `decisions.md`. The `grep` hits are only in `proof/` test output, which prints the test names.
+- Nothing else in the design moved. The D-13 case 3 risk row (`design.md:450`) is unchanged in substance.
 
 ## 5. Specs review
-No findings; unchanged. No spec scenario names `chmod`.
+No findings; unchanged.
 
 ## 6. Tasks review
-- Task 5.1 (`tasks.md:181-190`) matches `design.md` D-13 case 3: the `implementation` stage, a second `context:` key, "never a file permission", retry on Opus, second failure and `role-failed`, then the saved config is put back and the owner's retry runs.
-- The AC-5 row of the traceability table (`tasks.md:36`) still maps to 1.3, 3.1 and 5.1.
-- This agrees with the proof-of-failure-path rule in `CLAUDE.md`. The plan names the hook that sees the failure and the files the seat leaves, and the real run proves the failure path as well as the success path.
-- `openspec validate compozy-driver-gaps --strict`: "Change 'compozy-driver-gaps' is valid".
-- No task bumps a version, edits a CHANGELOG line or numbers an ADR.
+- Task 4.1 and the "Workflow follow-up" now agree with D-12 and with the file state: the entry, the two headers and the record are numbered `0043`, and the delivery numbers nothing for it.
+- No task bumps a version, edits a CHANGELOG line or a CI pin, or numbers an ADR. The record was numbered by hand, and a task does not do it.
+- Tension with `openspec/config.yaml:45,60` ("no ADR numbered in a change with a release note"). I do not count it as a blocker. The cause is a train defect that is named and on a roadmap, the numbering is recorded in the ADR and in the plan, and ADR 0041 on main set the precedent. The plan neither hides it nor leaves it to the delivery. The delivery's `release.md` check handles the versions only.
+- `openspec validate compozy-driver-gaps --strict`: valid. `release.md` is readable (`packs:` with two minor bumps, a `##` title, a body, no open fence).
+- `scripts/check.py`: all checks passed. `gen-catalog.py --check` and `gen-agents.mjs --check` are clean (21 agents up to date).
+- The merges of main add no file the plan claims to own. The phase gates are in `evidence.md` and `proof/gate-*.txt`, with the final gates on the stacked head recorded at `d49a6ab8`, and are not re-run here (long gates; the caller runs them).
 
 ## 7. Omission detection
-No findings. Rollback of the break is defined (restore the saved copy).
+No findings.
 
 ## 8. Execution risks (top 5 failures)
-1. The seat repairs the duplicate key or ends with another outcome. Prevention: the risk row at `design.md:448`, with `git diff` as evidence, and a rerun instead of a pass.
-2. The break is armed on a `command` view or before the gate line names `openspec validate`, so nothing fails. Prevention: the arming conditions in D-13 case 3.
-3. The saved copy is not restored and later stages fail for the wrong reason. Prevention: the copy is outside the repository, and its restoration is part of the case.
-4. The seat circumvents by editing outside the scope and the proof shows it. Prevention: the proof records the seat's output.
-5. A merge of main changes `openspec/config.yaml` while a copy is saved. Prevention: save the copy at arming time, not earlier.
+1. The train's `devkit-reviews` refuses a join that touches the change folder if the ADR is still unnumbered. Prevention: numbered by hand, as 0041 did.
+2. The coordinator gives 0043 to another change. Prevention: the coordinator's assignment, and the number is checked at the last merge of main.
+3. The pin that requires the multi-roadmaps entry to be last in `ADRs:` trips on the order. Prevention: the evidence notes it and keeps the order on purpose.
+4. The seat repairs the duplicate key in the real-run case (D-13 case 3). Prevention: the risk row at `design.md:450`; rerun, never a pass.
+5. The base merged while the head is under review. Prevention: the plan's merge rules (`design.md:446`).
 
 ## 9. Mandatory fixes before implementation
 None.
@@ -53,19 +49,19 @@ None.
 None.
 
 ## 11. Explicitly out of scope
-Re-judging parts of the package that did not change since attempt 5.
+Re-judging parts of the package that did not change since attempt 6. The follow-up `train-ci-citation-allowlist` belongs to its own roadmap line.
 
 ## 12. Mandatory review questions
 1. Problem objectively defined: yes.
-2. Result measurable: yes, the proof lists the observable views and records.
-3. Error behaviors defined: yes, including the case where the seat does not fail.
+2. Result measurable: yes.
+3. Error behaviors defined: yes.
 4. Edge cases covered: yes.
-5. Dependencies clear: yes.
+5. Dependencies clear: yes, including the train follow-up.
 6. Contracts defined: yes.
-7. Two developers interpreting this differently: not on the recipe, which is literal.
-8. Implicit decisions: none found.
+7. Two developers interpreting this differently: no on the ADR number, which is literal and recorded.
+8. Implicit decisions: none found. The hand numbering is written in D-12, the ADR and tasks.
 9. Tasks deliver the outcome: yes.
-10. Discovered too late: only the seat's non-deterministic choice, which the risk row covers.
+10. Discovered too late: only whether the coordinator keeps 0043 (risk 2).
 
 ## 13. Final conclusion
-Status: APPROVED. The recipe is concrete, restorable, checked against the code, and consistent with AC-5 and the failure-path rule in `CLAUDE.md`.
+Status: APPROVED. The ADR number is now stated the same way in the proposal, design, tasks, config entry, ADR headers and `decisions.md`, with the cause recorded and a roadmap follow-up named.
