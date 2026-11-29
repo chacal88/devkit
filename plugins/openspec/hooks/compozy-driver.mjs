@@ -30,7 +30,7 @@ const FIX = {
   'kit-missing': '/devkit setup installs the devkit kit into this project (answer yes to the kit question)',
 };
 
-const defaultExec = (command, args, { cwd, env }) => spawnSync(command, args, { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+const defaultExec = (command, args, { cwd, env, maxBuffer = 64 * 1024 * 1024 }) => spawnSync(command, args, { cwd, env, encoding: 'utf8', maxBuffer });
 
 function context(opts = {}) {
   const env = opts.env ?? process.env;
@@ -118,7 +118,7 @@ export function pendingRequests(root, opts = {}) {
 // shape of `spawnSync`'s result) is injectable, as `exec` is for `compozy`.
 
 const TRAIN_CHECKER = join(dirname(fileURLToPath(import.meta.url)), 'train-loop.mjs');
-const defaultSpawn = (command, args, { cwd, env }) => spawnSync(command, args, { cwd, env, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+const defaultSpawn = (command, args, { cwd, env }) => defaultExec(command, args, { cwd, env, maxBuffer: 256 * 1024 * 1024 });
 const nowIso = () => new Date().toISOString();
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = (v) => (typeof v === 'string' ? v : '');
