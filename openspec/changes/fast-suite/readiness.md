@@ -1,88 +1,80 @@
-<!-- devkit-stage readiness result=passed attempt=8 commit=171d5cec16a4fbafe33e95f7c8b3a7d1d5adaaff -->
-# Readiness review: fast-suite (round 8)
+<!-- devkit-stage readiness result=passed attempt=9 commit=a731b2180f3921d679769578660251d026dd8b2b -->
+# Readiness review: fast-suite (round 9)
 
 ## 1. Decision
 - Status: APPROVED
 - Confidence: high
 - Ready to implement: yes
 
-Round 7 approved the plan at `d319e9ad`. Since then the plan changed for coordinator decision 9
-(`requirements.md` item 9): AC-8 is restated as measured with the kept counts, the exit check of task 3.11
-records counts instead of stopping on more than half, and the ADR carries the sentences. Phase 1, tasks 2.1 to
-2.9 and 3.1 to 3.3 are implemented and out of this review's scope except for their proof files.
-`openspec validate fast-suite --strict` passes and `python3 scripts/check.py` passes. The tree is clean. No
-test file was run.
+Round 8 approved the plan at `171d5cec`. Since then tasks 3.4 to 3.8 were implemented and `design.md` was
+edited in three places, all of which the plan's tasks 3.7 and 3.8 instruct: the `T-24` row of the D-9
+pinned-rules table, the `change-loop.mjs` row of the D-15 table (it gains `change-state-listing`), and the
+D-15 note on `delivery-train-boarding` and `validate-type.test.mjs`. `tasks.md` changed only by ticking
+3.6 to 3.8. `openspec validate fast-suite --strict` passes and `python3 scripts/check.py` passes. No test
+file was run. Judged: whether the plan is still ready, not whether the implementation is right.
 
 ## 2. Scope validation
-Classification: correct. Decision 9 narrows no behaviour: it changes what AC-8 promises (counts as measured,
-not "no longer most of the suite") and what task 3.11 does with a count above half (record it). The map
-narrowing, the direct tier and the stop rules (300 s) are as in round 7.
+Classification: correct. No edit adds behaviour or scope: the three design edits record a test pin and two
+test files found by the greps the tasks ask for, and the specs, proposal and `release.md` are unchanged
+since round 8 (the release note still reads).
 
 ## 3. Proposal review
-Clear. The "Why" adds the task 3.3 result; the AC-8 line states the six counts and says the direct tier, not
-the map, brings a phase gate down; the ADR paragraph (`proposal.md:199`) lists the new record sentences.
-`release.md` still reads and now says four of the six hub keys still list more than half the suite. No task
-bumps a version, edits a CHANGELOG or CI pin, or numbers an ADR; `decisions.md` lists the records unnumbered.
+No finding. The hub counts and AC-8 wording are untouched.
 
 ## 4. Design review
-Re-derived the counts the plan states against `proof/hub-classes.txt` (committed at `663f9d22`, counts text
-at `171d5cec`): the `-> N kept of M` lines read 40 of 42 (`change-loop.mjs`, line 48), 53 of 53
-(`deliver-check.mjs`, 105), 52 of 55 (`guard.mjs`, 164), 38 of 55 (`flow-check.mjs`, 223), 4 of 55
-(`train-loop.mjs`, 282) and 29 of 56 (`conduct-check.mjs`, 342). They equal the 40, 53, 52, 38, 4 and 29 that
-`proposal.md`, `design.md` (Context, D-8, risks), `tasks.md` 3.11, `release.md` and `docs/adr/fast-suite.md`
-(Context bullet, decision 5, a new Negative consequence) state. Four of the six exceed 35 of 70, which is
-what "above half" says. D-8 (`design.md:481-486`) has no stop on a count above half and keeps a stop for a
-count that differs from the kept rows; the two do not conflict. D-7 lists the record's sentences, and the ADR
-holds them. No stale "at most half" or "no longer selects most of the suite" assertion remains in the
-proposal, design, tasks, specs or ADR (grep), and design.md:431 says the record states none.
+Claims re-derived against the code:
+- D-9 `T-24` row: `scripts/test-suite.mjs:41` has `USAGE` ending `[--own-files [--direct]]`, and
+  `plugins/openspec/hooks/test-suite.test.mjs:1502` carries the regex the row says task 3.7 makes. Matches D-14.
+- D-15 `change-loop.mjs` row: `change-state-listing.test.mjs` exists, is under `change-loop.mjs`'s key in
+  `scripts/test-map.json` (lines 508 and 1547) and in `proof/direct-entries.txt:23`, and is in the
+  `change-loop.mjs` entry the proof lists.
+- The `delivery-train-boarding` note: the `train-loop.mjs` `direct` entry in the map holds exactly the four
+  tests the note names (after, archives, depart, next); boarding stays in the key's `files`-style links
+  elsewhere in the map, so M6 (a test nothing links to) is not tripped. The note follows from M8 (a `direct`
+  entry is a subset of its key's list).
+- The hub counts of round 8 are not edited.
 
 ## 5. Specs review
-No finding. The three deltas do not mention AC-8 or the hub counts; they cover the stage text and the content
-rule. T-15 (`design.md:514`) asserts the kept and dropped tests, not a count, so the restated AC-8 needs no
-new test; the counts are checked by task 3.11 against the committed classes.
+No finding. The deltas are unchanged; the table edits add no outcome row without a scenario (the T-24 row
+sits under T-24 of D-9, which adds the `--direct` cases).
 
 ## 6. Tasks review
-No task is added or renumbered. 3.4 (map edit) still precedes 3.11. 3.11's check is concrete: each hub count
-equals its kept rows of `hub-classes.txt`, recorded as measured, the file opens with the six counts, and the
-verifier's `evidence.md` row of AC-8 says the same. 3.2 and 3.3 are ticked and their proof files exist.
+No finding. Only checkboxes of 3.6 to 3.8 changed; order and the gate commands are as approved. 3.9 onward are
+open and still reference the same decisions.
 
 ## 7. Omission detection
-No open gap. A count differing from the classes has a stop (3.11); a count above half has a record, not a
-stop (decision 9).
+No open gap.
 
 ## 8. Execution risks (top 5 failures)
-1. The direct tier for `change-loop.mjs` may exceed 120 s; 3.9 records it and stops above 300 s.
-2. A reader of AC-8 expects "at most half" from the old wording. Prevention: the proposal, the ADR and the
-   evidence row all say four of six stay above half.
-3. The full selection at the evidence gate runs 40 to 53 files for four hubs; accepted, measured beside the
-   direct figure in 3.9 and 3.13.
-4. A hand-written direct entry misses a reader; the train's whole run is the backstop.
-5. The whole-suite floor stays above 300 s; accepted by decision 7.
+1. The change-loop direct gate may exceed 120 s; 3.9 records it and stops above 300 s (unchanged).
+2. A new topic test brought by a later base merge is left out of an entry; the note on `direct` subsets and
+   the train's whole run are the backstop.
+3. Reading AC-8 as "at most half"; the plan says plainly it is not.
+4. Line numbers in design tables drift (`:1502`); the tests are also named.
+5. The whole-suite floor stays above 300 s (decision 7).
 
 ## 9. Mandatory fixes before implementation
 None.
 
 ## 10. Optional improvements (within scope)
-- F-1. Low, Nice to have. Line numbers cited in `tasks.md` and `design.md` drift as tasks edit those files;
-  the tasks also name the tests and sentences.
+- F-1. Low, Nice to have. Line numbers cited in design tables drift as tasks edit those files.
 
 ## 11. Explicitly out of scope
-The CI runner's speed, declaring `devkit.tests.unit` here, running the gate parts (the caller's), and
-re-narrowing the hub classes to move a count.
+The implementation's correctness, the CI runner's speed, and running the gate parts.
 
 ## 12. Mandatory review questions
 1. Objectively defined problem? Yes.
-2. Measurable result? Yes: six counts of 70, the 120 s and 300 s bounds.
+2. Measurable result? Yes.
 3. Error behaviours defined? Yes.
 4. Edge cases covered? Yes.
 5. Dependencies clear? Yes.
 6. Contracts defined? Yes.
 7. Can two developers interpret this differently? Not on a material point.
 8. Implicit decisions? None found.
-9. Do the tasks deliver the outcome? Yes, as measured.
-10. Discovered too late? Whether the direct tier reaches 120 s, found at 3.9 with a stop.
+9. Do the tasks deliver the outcome? Yes.
+10. Discovered too late? Direct-tier timing, found at 3.9 with a stop.
 
 ## 13. Final conclusion
 - Can we start? Yes.
-- What must be fixed? Nothing before implementation.
-- Main risk if ignored? Reading AC-8 as "at most half"; the plan says plainly that it is not.
+- What must be fixed? Nothing.
+- Main risk if ignored? A direct entry missing a later reader; the train runs the whole suite.
