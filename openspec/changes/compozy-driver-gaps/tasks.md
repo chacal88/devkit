@@ -204,8 +204,10 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
 
 ## Workflow follow-up
 
-- The review round (`review-change`) after the evidence; the delivery numbers ADR 0043
-  and writes the versions from `release.md` at the merge.
+- The review round (`review-change`) after the evidence; ADR 0043 was numbered by hand before the
+  train, because `devkit-reviews` refuses the join's renumbering of an unnumbered record (the open
+  follow-up `train-ci-citation-allowlist` in `openspec/roadmaps/train.md`), so the delivery numbers
+  nothing for it and writes the versions from `release.md` at the merge.
 - If `helper-conductor` lands first, merge it, re-run `change-loop-compozy.test.mjs`,
   `change-loop.test.mjs` and `compozy-driver.test.mjs`, and edit `proposal.md` and `tasks.md` in the
   same commit for any decision the merge supersedes (`CLAUDE.md`, working rules).

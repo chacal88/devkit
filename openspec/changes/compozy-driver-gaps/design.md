@@ -302,8 +302,10 @@ reports as edited is not accepted blindly: its difference is read first (task 3.
   `; ADR 0043 the CompozyOS driver carries the delivery train, the stage model with its one retry up, and the grill's triage, amends 0023 and 0024`.
   The headers of `docs/adr/0023-the-model-is-chosen-by-stage.md` and
   `docs/adr/0024-compozy-runs-the-short-loop.md` gain
-  `- Amended by ADR 0043 (0043-compozy-driver-gaps.md)`. The delivery numbers the record
-  and rewrites these citations at the merge (ADR 0034 decision 3); no task numbers it.
+  `- Amended by ADR 0043 (0043-compozy-driver-gaps.md)`. The record was numbered by hand before
+  the train, because `devkit-reviews` refuses the join's renumbering of an unnumbered record (the
+  open follow-up `train-ci-citation-allowlist` in `openspec/roadmaps/train.md`), so the delivery
+  numbers nothing for it; no task numbers it.
 
 ### D-13 The real run on CompozyOS (AC-2 to AC-6, AC-8)
 

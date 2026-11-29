@@ -109,7 +109,7 @@ reaches the owner because no loop dispatches the `requirements-triage` seat. The
 
 ## Decisions cited
 
-- ADR 0043 (`docs/adr/0043-compozy-driver-gaps.md`, proposed, listed in `decisions.md`).
+- ADR 0043 (`docs/adr/0043-compozy-driver-gaps.md`, accepted, listed in `decisions.md`).
 - ADR 0022 decision 4 (a train departs on request, one at a time, no timer, no cron); ADR 0023
   decisions 1, 3 and 5; ADR 0024 decisions 1 to 6 and its three CompozyOS rules; ADR 0021 decision 3
   and ADR 0010 (the triage); ADR 0017 (one place derives a change's state); ADR 0034 (the release
