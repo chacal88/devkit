@@ -1,6 +1,7 @@
 # ADR [git-seam-tests]: The hooks reach git through one seam, the suite's tests run on a fake git by default, and the whole-suite runs switch them to real git
 
-- Status: proposed
+- Status: accepted
+- Accepted by: the owner, on 2026-11-28, in the approval of the plan of change git-seam-tests (openspec/changes/git-seam-tests/approval.md)
 - Date: 2026-11-28
 - Change: git-seam-tests
 - Number: none; this record follows the release-note rule (ADR 0034
