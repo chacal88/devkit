@@ -176,7 +176,7 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
 
 ## 5. Validation
 
-- [ ] 5.1 Conductor: real run on CompozyOS. On the owner's Mac (CompozyOS 0.6.2 at
+- [x] 5.1 Conductor: real run on CompozyOS. On the owner's Mac (CompozyOS 0.6.2 at
   `/opt/homebrew/bin/compozy`), run the six cases of design D-13 on one scratch project with a GitHub
   remote: the grill with one question answered by the triage and one passed on to the owner (AC-6);
   the model of an Opus and a Sonnet stage as the views and the Claude subagent transcripts show it
@@ -206,4 +206,4 @@ on the machine; on this machine (Linux host `avell`) prefix it with `TMPDIR=/var
 - If `helper-conductor` lands first, merge it, re-run `change-loop-compozy.test.mjs`,
   `change-loop.test.mjs` and `compozy-driver.test.mjs`, and edit `proposal.md` and `tasks.md` in the
   same commit for any decision the merge supersedes (`CLAUDE.md`, working rules).
-- The archive ticks the roadmap line `compozy-driver-gaps` in `openspec/roadmap.md`.
+- The archive ticks the roadmap line `compozy-driver-gaps` in `openspec/roadmaps/compozy.md`.

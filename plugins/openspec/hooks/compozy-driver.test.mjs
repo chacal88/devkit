@@ -418,3 +418,14 @@ test('compozy-driver-gaps AC-2 messages: the three train keys exist in both lang
     assert.match(MESSAGES[lang]['compozy-train-running'], /\{run\}/);
   }
 });
+
+test('compozy-driver-gaps config: the ADRs line names the compozy-driver-gaps entry amending 0023 and 0024, and it is not the last entry', () => {
+  const config = readFileSync(join(import.meta.dirname, '..', '..', '..', 'openspec', 'config.yaml'), 'utf8');
+  const line = config.split('\n').find((l) => l.trimStart().startsWith('ADRs:'));
+  assert.ok(line, 'config.yaml has an ADRs: line');
+  const entries = line.split('; ');
+  const at = entries.findIndex((e) => e.startsWith('ADR [compozy-driver-gaps]'));
+  assert.ok(at >= 0, 'the ADRs line has the compozy-driver-gaps entry');
+  assert.match(entries[at], /amends 0023 and 0024/);
+  assert.ok(at < entries.length - 1, 'a later entry (multi-roadmaps) still ends the line');
+});
