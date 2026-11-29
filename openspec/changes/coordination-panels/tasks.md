@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=3 commit=afab2127a9a191cd7401580da1ff2fd171036bc9 -->
+<!-- devkit-stage tasks result=passed attempt=4 commit=ac4169806f0ce0d8ce424083dbb8c8e689377f70 -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -38,7 +38,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
 | AC-14 | 5.1, 5.2, 6.1 |
 | AC-15 | 1.5, 1.6, 2.2, 3.1, 3.2 |
 | AC-16 | 2.2, 3.1, 4.1, 5.1, 6.2 |
-| AC-17 | 1.7, 6.1, 6.2 |
+| AC-17 | 1.7, 5.1, 5.2, 6.1, 6.2 |
 
 ## 1. The JSON board and a first live render of the new pane
 
@@ -72,8 +72,10 @@ record: `release.md` states the release and the delivery writes it at the merge.
   Add the `status --board` sentence to the roadmap section of `docs/openspec-flow.md` (after the
   `/devkit status` paragraph: the JSON form, its `version` 1, its groups, what reads it), grepping the test
   files for the sentences around it first. Record the run's time and the roadmap count in
-  `proof/board-timing.txt`. A run above 100 s (the 120 s limit of D-4 less a margin) stops the phase for a
-  plan revision. Done when T-20 passes, the run took at most 100 s, the fixture holds six boards, and
+  `proof/board-timing.txt`. The time is the input of D-12's refresh target (about 15 s or less on the six
+  roadmaps, the coordinator's decision of 2026-11-29), which tasks 1.7 and 6.1 measure on the whole
+  refresh; a figure above the target with no design change goes back to the coordinator with the numbers.
+  Done when T-20 passes, the time is recorded (80.8 s at the tick), the fixture holds six boards, and
   `python3 scripts/check.py` passes.
 - [x] 1.5 Rewrite `plugins/panel/hooks/panel.test.tsx` for the new wiring (D-15): retire the old-pane
   groups the table marks retired, and change the ones it marks changed for this phase (`D4`, `D4, D6`,
@@ -99,11 +101,18 @@ record: `release.md` states the release and the delivery writes it at the merge.
   (`<name> · <archived> de <total>`), one line with the number of states read, and the footer. It imports
   none of `pane.tsx`, `commands.ts`, `conducted.ts`, `detail.ts`, `steps.ts`, `report.ts`, `sessions.ts`.
   Done when the binary's `plugin test plugins/panel` passes and `git grep -n "from './\(pane\|commands\|conducted\|detail\|steps\|report\|sessions\)'" -- plugins/panel/hooks/register.tsx` prints nothing.
-- [ ] 1.7 Conductor: the first live render on the real host. Link `plugins/panel` of this worktree into a
-  session's dev-mods folder with hot reload on (or start it with `--plugin-dir plugins/panel`), open the
-  pane with `/devkit-panel` in a session of this worktree, and record in `proof/live-skeleton.md` the
-  skeleton's lines, the time the read took, the `/devkit-panel status` text and any host refusal. A host
-  rule the plan did not foresee stops the phase for a plan revision. Done when the file holds the run.
+- [ ] 1.7 Conductor: the first live render on the real host, headless (D-17). In this change's worktree
+  start one session of the bundled binary, `-p --input-format stream-json --output-format stream-json --verbose --plugin-dir <this worktree>/plugins/panel --model haiku`,
+  send `/devkit-panel`, then `/devkit-panel status` until its footer reads that the read landed, and close
+  the input; record in `proof/live-skeleton.md` the skeleton's lines, the stream's events whole, the time
+  from `/devkit-panel` to the landed read with the load average (D-12's target, about 15 s or less on the
+  six roadmaps), whether the headless pane counts as open, and any host refusal. Then find how `en`
+  reaches the pack headless (D-17, "Both languages": the settings key the host writes for the plugin's
+  `language` option, the settings file restored after) and prove it with the English not-read line of
+  `-p "/devkit-panel status" --settings <file> --plugin-dir <this worktree>/plugins/panel --max-turns 1 --model haiku`.
+  A host rule the plan did not foresee, no headless way to set `en`, or a refresh above the target with no
+  design change stops the phase and goes back to the coordinator with the numbers. Done when the file
+  holds the run, the time and the `en` key.
 - [ ] 1.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
   exits 0; AC-3, AC-4, AC-9, AC-12, AC-13, AC-15, AC-17 (skeleton).
 
@@ -175,13 +184,15 @@ record: `release.md` states the release and the delivery writes it at the merge.
   in-progress line shows that change's panel and "› Roadmap" the roadmap panel, with no tool call; a line
   on another machine has no press; the band's button opens the pane when closed and leaves it open when
   open, nothing else (replacing `AC-9 band-shows-conducted-change` `:1805`'s toggle to `Fechar painel`); `/devkit-panel` toggles; `/devkit-panel status` and the tool print the shown
-  screen's text from the last read, or the not-read line, and run no process; the read-only sweep of the
+  screen's text from the last read, or the not-read line, and run no process; `/devkit-panel status`
+  with `roadmap`, `change`, `stage` and `help` prints that screen, switching nothing, `change` and `stage`
+  with no change read print the no-change line, and an unknown word prints the usage line (D-12); the read-only sweep of the
   spec (session start, open, turn end, tick, every press and link of the five screens: no `prompt.fill`,
   `prompt.submit`, `tool.call`, `fs.write`, and no `ui.open` but on the press that asks for it); no row of
   any screen holds a time of day or a duration but the footer (AC-11); none of the old buttons' labels is
   drawn. Done when the red run is in `proof/red-5.txt`.
-- [ ] 5.2 Implement D-6's first panel and switches, the band's button, the command and the tool's text
-  form in `register.tsx`. Done when the binary's `plugin test plugins/panel` passes, and its
+- [ ] 5.2 Implement D-6's first panel and switches, the band's button, the command (its screen words and
+  `argumentHint`, D-12) and the tool's text form in `register.tsx`. Done when the binary's `plugin test plugins/panel` passes, and its
   `plugin validate plugins/panel` report's `calls:` line names none of `$.prompt.fill`, `$.prompt.submit`,
   `$.prompt.read`, `$.tool.call`, `$.session.messages`, `$.fs.write`, `$.store`, `$.clock.after`,
   `$.session.send` (saved to `proof/validate.txt`).
@@ -203,18 +214,24 @@ record: `release.md` states the release and the delivery writes it at the merge.
 
 ## 6. Validation
 
-- [ ] 6.1 Conductor: the real run of D-17 (AC-17), the pack loaded from this worktree, on this
-  repository's roadmaps. Session A in this change's worktree (branch `coordination-panels`): the change
-  panel, the stage detail of its current stage, the help panel, the band, Esc. Session B in a checkout on
-  a branch that is no change: the roadmap panel with its six boards (`default`, `compozy`, `coordinator`,
-  `panels`, `suite`, `train`), the Now box above the first counting every board, the band's sums, "› Arquivadas" unfolded, a press on an
-  in-progress line and "› Roadmap", the band and its button. For each screen record in
-  `proof/live-run.md` the text it shows (the `/devkit-panel status` text and what the pane draws), the
-  board, state and flow-check output of that read, and the read's time. Done when the file holds every
-  screen of both sessions.
-- [ ] 6.2 Conductor: with the pack's `language` set to `en`, one more read in session B recorded in
-  `proof/live-run-en.md`, and the bundled binary's `plugin validate plugins/panel` report in
-  `proof/validate.txt` if 5.2's is older than the last panel commit. Done when both files are current.
+- [ ] 6.1 Conductor: the headless real run of D-17 (AC-17), the pack loaded with
+  `--plugin-dir <this worktree>/plugins/panel` from the bundled binary, one live stream-json session per
+  run, the pack's `language` at its default `pt-BR`. Run A in this change's worktree (branch
+  `coordination-panels`): `/devkit-panel`, `/devkit-panel status` until the read landed, then
+  `/devkit-panel status roadmap`, `change`, `stage` and `help`. Run B in a detached checkout of this
+  branch's head under `$TMPDIR` (`git worktree add --detach <dir> HEAD`, removed after the run): the same
+  messages; its roadmap panel shows the six boards (`default`, `compozy`, `coordinator`, `panels`, `suite`,
+  `train`) with the Now box above the first counting every board, and `change` prints the no-change
+  line. For each screen record in `proof/live-run.md` the message sent, the text form printed, the read's
+  time against D-12's target with the load average, and, run right after the read in the same checkout,
+  `roadmap-loop.mjs status --board`, `change-loop.mjs state --offline` and, for run A,
+  `state --change coordination-panels` and `flow-check.mjs coordination-panels --json`, with the same
+  `--lang`. A refresh above the target with no design change goes back to the coordinator with the
+  numbers. Done when the file holds every screen of both runs.
+- [ ] 6.2 Conductor: runs A and B again with `language` set to `en` through `--settings <file>` (the key
+  task 1.7 found), recorded in `proof/live-run-en.md` as 6.1 records, the commands run with `--lang en`;
+  and the bundled binary's `plugin validate plugins/panel` report in `proof/validate.txt` if 5.2's is
+  older than the last panel commit. Done when both files are current.
 - [ ] 6.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && claude plugin validate . && openspec validate coordination-panels --type change --strict`
   exits 0; AC-17. A verification-only section: no second `--own-files` run.
 
@@ -222,6 +239,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
 
 - Before the first review round: `evidence.md` holds the records of 1.7, 6.1 and 6.2 (the pr-verifier's,
   from `proof/`).
+- The owner opens the pane once in the desktop app and looks (the desktop surface: colours, tints, the
+  band above the prompt box), which the headless run of AC-17 cannot show.
 - At the archive, add to `openspec/roadmaps/panels.md` (where this change's line is on the base): the
   board A extras (the five counts, the machine on every card, an Open link to a session, the "who owes"
   foot line, the age of the work); a time in the change state (the mock's times); each stage's result in

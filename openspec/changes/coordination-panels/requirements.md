@@ -34,7 +34,7 @@ Classification: domain=process type=feature flags=[ui, contract] (confirmed by t
 - The panel's language is the pack's own `language` option (`pt-BR` by default, `en`), passed as `--lang` to every command the pane runs.
 - The band above the prompt box keeps the mock's one line (the change with its stage, phase and who acts, or the roadmap with its counts) and its "Open panel" button, which only opens the pane.
 - The change does not depend on `helper-conductor`. The proposal says what its merge changes for the panels: a change of a run no longer has a session of its own (so no panel element links to a session), `startedSessions` and `tickets` leave the run file, and a `waits-for-owner` line reaches it, which the panels read through `change-loop.mjs state` with no change of screen.
-- The spec delta adds a capability for the panels and removes the panel-button scenarios of `openspec/specs/change-coordination/spec.md`; `plugins/panel/README.md`, `plugins/panel/types/index.d.ts`, the pack manifest and the panel section of `docs/openspec-flow.md` follow. The grammar parity check of `scripts/check.py` stays until `coordination-cleanup` removes `plugins/panel/hooks/grammar.ts`.
+- The spec delta adds a capability for the panels and removes the panel-button scenarios of `openspec/specs/change-coordination/spec.md`; `plugins/panel/README.md`, `plugins/panel/types/index.d.ts` and the panel section of `docs/openspec-flow.md` follow. The grammar parity check of `scripts/check.py` stays until `coordination-cleanup` removes `plugins/panel/hooks/grammar.ts`.
 - The gate of panel code is `claude plugin test plugins/panel`, by the absolute path of the desktop app's binary, before the suite part (`CONTRIBUTING.md`).
 
 ## Acceptance criteria
@@ -56,7 +56,7 @@ Classification: domain=process type=feature flags=[ui, contract] (confirmed by t
 - AC-14 `switch-inside-the-pane`: a press on a change's line of the roadmap panel shows that change's panel in the pane, and "› Roadmap" shows the roadmap panel again; neither opens a session.
 - AC-15 `edges`: outside a devkit project the pane shows one line and runs no command; with no roadmap file the roadmap panel reads "This project has no roadmap"; a change open only on another machine reads "open on <machine>" with no dots; "› Archived N" unfolds into at most 20 ids and "… and N more".
 - AC-16 `both-languages`: every label of the five screens exists in `pt-BR` and `en`, and the pane draws the language of the pack's `language` option.
-- AC-17 `real-run`: the pane, run in the desktop app on this repository's real roadmap run, shows the roadmap panel, a change panel, the stage detail and the help panel, and the text and state of each screen are recorded in `evidence.md`.
+- AC-17 `real-run`: a headless session of the desktop app's bundled binary, loading the pack from this worktree on this repository's real roadmaps, opens the pane with `/devkit-panel`, lets the real reads run, and the text form of each screen (the roadmap panel, a change panel, the stage detail and the help panel, in `pt-BR` and in `en`) is recorded in `evidence.md` with the board JSON and the states behind it.
 
 ## Answered by triage
 
@@ -92,6 +92,9 @@ Recorded on 2026-11-29 from the coordinator's session, which answers for the own
 - Question 6: one classifier for the text board and the JSON board, with a test for each group.
 - Question 10: no invented times; a follow-up line is added to the roadmap.
 - Question 13: the list keeps to the verbs that work today.
+- No pack manifest is edited in this change: the `devkit-panel` description in `plugins/panel/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` goes to `coordination-cleanup`, so the pull request rides the delivery train.
+- AC-17 changed on 2026-11-29: a session cannot open its own pane in the desktop app (the pane opens only when a person types `/devkit-panel` or presses the band's button, and the app's window is read-only to a session), so the real run is the headless one the criterion now states; the look on the desktop surface is a Workflow follow-up line, "the owner opens the pane once and looks".
+- A refresh on this repository's six roadmaps must take a time a person will wait for, about 15 s or less, whatever ceiling the plan states; a figure above that with no design change stops the work and goes back to the coordinator with the numbers.
 
 ## Escalations
 

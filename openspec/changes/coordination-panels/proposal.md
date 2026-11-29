@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=3 commit=afab2127a9a191cd7401580da1ff2fd171036bc9 -->
+<!-- devkit-stage proposal result=passed attempt=4 commit=ac4169806f0ce0d8ce424083dbb8c8e689377f70 -->
 # Proposal
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
@@ -69,7 +69,7 @@ Copied from [requirements.md](requirements.md), with their ids.
 - AC-14 `switch-inside-the-pane`: a press on a change's line of the roadmap panel shows that change's panel in the pane, and "› Roadmap" shows the roadmap panel again; neither opens a session.
 - AC-15 `edges`: outside a devkit project the pane shows one line and runs no command; with no roadmap file the roadmap panel reads "This project has no roadmap"; a change open only on another machine reads "open on <machine>" with no dots; "› Archived N" unfolds into at most 20 ids and "… and N more".
 - AC-16 `both-languages`: every label of the five screens exists in `pt-BR` and `en`, and the pane draws the language of the pack's `language` option.
-- AC-17 `real-run`: the pane, run in the desktop app on this repository's real roadmap run, shows the roadmap panel, a change panel, the stage detail and the help panel, and the text and state of each screen are recorded in `evidence.md`.
+- AC-17 `real-run`: a headless session of the desktop app's bundled binary, loading the pack from this worktree on this repository's real roadmaps, opens the pane with `/devkit-panel`, lets the real reads run, and the text form of each screen (the roadmap panel, a change panel, the stage detail and the help panel, in `pt-BR` and in `en`) is recorded in `evidence.md` with the board JSON and the states behind it.
 
 ## Capabilities
 
@@ -89,6 +89,10 @@ Copied from [requirements.md](requirements.md), with their ids.
 
 ## Limits the mock stage found, and the behaviour chosen
 
+- A session cannot open its own pane in the desktop app, so the real run of AC-17 is headless: the
+  bundled binary with `--plugin-dir`, reaching each screen's text form through `/devkit-panel status
+  [roadmap|change|stage|help]` (a new optional word, design.md D-12). The desktop look is the owner's
+  one look (Workflow follow-up).
 - A change whose worktree branch is not its id has no `stage` and no `stages` in the state (the state's
   checkout rule, `change-state` spec, "The checkout a change is read in"): its roadmap line has no dots and
   no stage count, and its change panel says its stages cannot be read instead of drawing stage rows.
@@ -133,8 +137,8 @@ and parity tests of `plugins/openspec/hooks/roadmap-board.test.mjs` on the merge
 **Exit criteria.** Every phase gate of [tasks.md](tasks.md) exits 0; the last product phase runs
 `node scripts/test-suite.mjs --own-files`; `python3 scripts/check.py`, `python3 scripts/gen-catalog.py --check`,
 `claude plugin validate .` and `openspec validate coordination-panels --type change --strict` pass;
-the desktop app's `plugin test plugins/panel` passes; the real run of AC-17 is in `evidence.md` before the
-first review round.
+the desktop app's `plugin test plugins/panel` passes; the headless real run of AC-17 is in `evidence.md`
+before the first review round; a refresh on the six roadmaps takes about 15 s or less (design.md D-12).
 
 **Decisions cited.** ADR [coordination-panels] (amends ADR 0017 decision 1); ADR 0010 decisions 3 and
 7; ADR 0017 decision 1; ADR 0020; ADR 0021; ADR 0034 decision 3 (the release note); ADR 0037 decision 5

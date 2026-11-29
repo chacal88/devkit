@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=3 commit=afab2127a9a191cd7401580da1ff2fd171036bc9 -->
+<!-- devkit-stage specs result=passed attempt=4 commit=ac4169806f0ce0d8ce424083dbb8c8e689377f70 -->
 # Spec Delta
 
 ## Purpose
@@ -256,9 +256,22 @@ of the pack's `language` option, `pt-BR` when it is absent or unknown.
 
 ### Requirement: The status command and tool print the last read
 `/devkit-panel status` and the `mcp__devkit-panel__status` tool SHALL print the panel the pane shows as
-plain text, from its last read, and SHALL run no command; `/devkit-panel` SHALL open the pane when it is
-closed and close it when it is open.
+plain text, from its last read, and SHALL run no command. `/devkit-panel status roadmap`, `change`,
+`stage` and `help` SHALL print that screen instead, switching nothing. `/devkit-panel` SHALL open the
+pane when it is closed and close it when it is open.
 
 #### Scenario: The tool
 - **WHEN** the model calls `mcp__devkit-panel__status` with the pane closed
 - **THEN** it gets the last read's text, or one line saying nothing was read yet, and no process runs
+
+#### Scenario: One screen by name
+- **WHEN** a session on the branch of `feat` has read once and sends `/devkit-panel status stage`, then `/devkit-panel status help`
+- **THEN** it prints the text of `feat`'s stage detail, then of the help panel, no process runs, and the pane still shows what it showed
+
+#### Scenario: No change read
+- **WHEN** a session on no change's branch sends `/devkit-panel status change`
+- **THEN** it prints one line saying no change was read
+
+#### Scenario: An unknown word
+- **WHEN** a session sends `/devkit-panel status board`
+- **THEN** it prints the usage line naming `roadmap`, `change`, `stage` and `help`

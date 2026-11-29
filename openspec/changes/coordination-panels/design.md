@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=3 commit=afab2127a9a191cd7401580da1ff2fd171036bc9 -->
+<!-- devkit-stage design result=passed attempt=4 commit=ac4169806f0ce0d8ce424083dbb8c8e689377f70 -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -385,8 +385,23 @@ is up (`$.ui.panes()`); session start reads nothing. A trigger during a read get
 (one read at a time). A rate-limit line sets `pausedUntil = now + 15 * 60_000`; until then no trigger
 runs a process and the footer says so. `refreshedAt`, `nextAt` (`refreshedAt + 5 min`) and `pausedUntil`
 are the pane's own clock (`$.clock.now()`), shown in whole minutes (`agora` / `now` under one minute).
-`/devkit-panel status` and the tool print `rowsText` of the shown screen from the last read and run
-nothing; `/devkit-panel` toggles the pane. No other time is drawn (AC-11): the state and flow-check carry
+`/devkit-panel status [roadmap|change|stage|help]` prints `rowsText` of one screen from the last read and
+runs nothing: with no word the screen the pane shows; `roadmap` the roadmap panel; `change` the change
+panel of the shown change, else of the session's change; `stage` that change's stage detail; `help` the
+help panel. `change` and `stage` with no change read print one line, `Nenhuma change lida.` / `No change
+read.`; any other word prints the usage line `/devkit-panel [status [roadmap|change|stage|help]]`. The
+word switches nothing: `shown` and `detail` stay as they were. This is how the text form of every screen is
+reached where no pane is drawn, as in the headless run of D-17. The command's `argumentHint` becomes
+`[status [roadmap|change|stage|help]]`. The tool takes no argument and prints the shown screen.
+`/devkit-panel` alone toggles the pane.
+
+**The refresh target.** A refresh on this repository's six roadmaps (the board and the listing at once,
+D-4) takes about 15 s or less (the coordinator's decision of 2026-11-29 in `requirements.md`); the 120 s
+limits of D-4 only cut a read that hangs. It is measured from `/devkit-panel` to the first footer that
+reads `Atualizado` in the headless runs of tasks 1.7 and 6.1, on a machine with no suite running, and
+recorded with the load average. Task 1.4 measured `status --board` alone at 80.8 s
+(`proof/board-timing.txt`). A figure above the target with no design change stops the work and goes back
+to the coordinator with the numbers; this design does not choose the fix. No other time is drawn (AC-11): the state and flow-check carry
 none, and no label holds one.
 
 ### D-13 Who acts, counts and both languages
@@ -473,7 +488,9 @@ the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--boar
   (each sum its own case), a change with no stage list, a not-applicable and a failed stage, the fold of the
   agents at three, a non-implementation current stage, a missing gate, both languages) and
   `panel.test.tsx` (through `register.tsx`: the pane, the band, the command, the tool, the refresh rule,
-  the switches, read-only, the processes run and their argv, and a board read past its time limit and a
+  the switches, read-only, the processes run and their argv, `/devkit-panel status` with each of
+  `roadmap`, `change`, `stage` and `help`, with no word, with an unknown word and with no change read (each
+  printing from the last read, running no process and switching nothing), and a board read past its time limit and a
   failed states read: each keeps its last good answer drawn under its error line, the other read's answer
   stays, and with no earlier answer only the line is drawn).
 
@@ -527,18 +544,41 @@ Amended by ADR [coordination-panels] (coordination-panels.md)` in ADR 0017's hea
 
 ### D-17 The real run (AC-17)
 
-Conductor tasks, in the desktop app with the pack loaded from this worktree (the pack's folder linked
-into the session's dev-mods folder with hot reload, or `--plugin-dir plugins/panel`): task 1.7, the first
-live render of the skeleton reading the real commands; task 6.1, two sessions on this repository's
-roadmaps: one in this change's worktree (branch `coordination-panels`: the change panel, the stage
-detail of its current stage, the help panel, the band) and one in a checkout on a branch that is no
-change (the roadmap panel with its six boards of the merged tree, `default`, `compozy`, `coordinator`,
-`panels`, `suite` and `train`, the Now box above the first counting every board, the archived fold of
-`default`, a press on an in-progress line of a named board and "› Roadmap", the band's roadmap line with
-the sums of D-13); task 6.2, one screen with `language: en` and the validator's calls line. Each screen's text (the
-`/devkit-panel status` text and what the pane shows) and the state behind it (the board, state and
-flow-check output of that read) go to `proof/live-*.md`; the pr-verifier copies them into `evidence.md`
-before the first review round.
+A session cannot open its own pane in the desktop app (the pane opens only on a person's `/devkit-panel`
+or band press, and the app's window is read-only to a session), so the real run is headless (AC-17 as
+changed on 2026-11-29). The binary is the desktop app's bundled one
+(`"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")"`),
+the pack comes from this worktree with `--plugin-dir <this worktree>/plugins/panel`, and the scripts are
+the checkout's own (`locateChecker`, D-4).
+
+- **One live session.** A one-shot `-p` exits before a read ends (`-p "/devkit-panel status"` prints
+  `devkit-panel: Nada lido ainda.` today), so each run keeps one session alive:
+  `<binary> -p --input-format stream-json --output-format stream-json --verbose --plugin-dir <worktree>/plugins/panel --model haiku`,
+  started in the checkout under test, with one user message per line on its standard input. It sends
+  `/devkit-panel` (the open, which starts a read), then `/devkit-panel status` until the text's footer
+  reads `Atualizado` (each a turn of its own; a turn's end while the read runs joins it, D-12, and whether a headless pane counts as open, so that later turns read again, is recorded as found), then `/devkit-panel status
+  roadmap`, `change`, `stage` and `help` (D-12's words), and closes its input. The stream's `result` and
+  `assistant` events carry each command's text; they are kept whole in `proof/`.
+- **Run A**, in this change's worktree on branch `coordination-panels` (the session's change, D-6): the
+  change panel, its stage detail, the help panel and the roadmap panel.
+- **Run B**, in a second checkout of this branch's head with no branch (`git worktree add --detach <dir>
+  HEAD` under `$TMPDIR`, removed after the run; a detached head is no change, D-6): the roadmap panel
+  with its six boards (`default`, `compozy`, `coordinator`, `panels`, `suite`, `train`), the Now box above
+  the first counting every board, and `change` printing `Nenhuma change lida.`.
+- **Both languages.** Each run is made twice, once with the pack's `language` at its default `pt-BR` and
+  once at `en`. The `en` value reaches a `--plugin-dir` pack through `--settings <file>` holding the pack's
+  option where the host keeps a plugin's `userConfig` values: task 1.7 finds that key (set `language` once
+  with `/config` in an interactive session of the same binary, read which key of the settings file it
+  wrote, then restore the file) and proves it headless by the English not-read line. If no settings key
+  reaches the option headless, task 1.7 stops and goes back to the coordinator.
+- **What is recorded** (`proof/live-run.md`, `proof/live-run-en.md`; task 1.7's skeleton in
+  `proof/live-skeleton.md`): per screen, the command sent, the text form printed, the time of the read
+  (D-12's target), and the reads behind it: right after the pane's read lands, in the same checkout, the
+  same commands the pane ran (`roadmap-loop.mjs status --board`, `change-loop.mjs state --offline`, and for
+  run A `state --change coordination-panels` and `flow-check.mjs coordination-panels --json`), with
+  `--lang` as the run's. The pr-verifier copies them into `evidence.md` before the first review round.
+- **Not proven here:** the look on the desktop surface (colours, tints, the band above the prompt box).
+  The owner opens the pane once in the desktop app and looks (Workflow follow-up).
 
 ## Sources beyond the state and the board
 
@@ -566,7 +606,7 @@ of `openspec/config.yaml` is the one the old pane already made (`project.ts:22-2
 
 - [The refactor of `boardRows` changes a word] → T-9's golden text, plus the five board test files unchanged.
 - [A read takes 15-25 s, longer on a loaded machine] → `Atualizando…` keeps the last read drawn; limits 120 s; one read at a time.
-- [`collectRoadmap` runs once per roadmap: six on the merged base] → measured in task 1.4; a `status --board` above 100 s there (the limit 120 s less a margin for a loaded machine) stops the phase for a plan revision, so AC-17 is never recorded on a timed-out read; a read that times out in use keeps its last good answer (D-4).
+- [`collectRoadmap` runs once per roadmap: six on the merged base; `status --board` took 80.8 s in task 1.4] → the refresh target of D-12 (about 15 s), measured in tasks 1.7 and 6.1; above it with no design change, back to the coordinator with the numbers; a read that times out in use keeps its last good answer (D-4).
 - [The manifest description stays false until `coordination-cleanup`] → the README and the guide say what the pane does; the follow-up is on that roadmap line (Workflow follow-up).
 - [The host's mod API differs from the old pane's assumptions] → the live skeleton of task 1.7, before any screen is built.
 - [`plugin test` refuses by its rollout switch] → task 1.1 checks `plugin test --help`, and the `-p "ok"` refresh of `CONTRIBUTING.md`.
@@ -626,7 +666,7 @@ Optimistic 30 h · likely 42 h · pessimistic 60 h.
 | Risk | P | I | Mitigation |
 |---|---|---|---|
 | `boardRows` output drifts in the refactor | MEDIUM | HIGH | T-9 golden text; the existing board tests run at every gate |
-| A read past 120 s with six roadmaps | MEDIUM | MEDIUM | measured in 1.4, above 100 s stops the phase for a plan revision; a timeout in use keeps the last good answer under its line (D-4) |
+| A refresh above the 15 s target on six roadmaps (80.8 s measured for the board in 1.4) | HIGH | HIGH | measured in 1.7 and 6.1; above the target with no design change, back to the coordinator with the numbers; a timeout in use keeps the last good answer (D-4) |
 | Host API differs from the plan (`ui.open` options, `Link` file URLs) | LOW | HIGH | live skeleton in phase 1, before the screens |
 | `plugin test` unavailable (rollout switch) | MEDIUM | MEDIUM | 1.1 checks it; the refresh run of `CONTRIBUTING.md` |
 | Manifest description false until `coordination-cleanup` | HIGH | LOW | README and guide are right; follow-up on that roadmap line |
