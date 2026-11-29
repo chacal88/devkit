@@ -1,5 +1,5 @@
 # hook-diff: every changed line of the production scripts of the four folders against the base (AC-10, D-12)
-base: 1ec70d1e  head: ebc94db9  command: git diff -U0 1ec70d1e..HEAD -- <four folders> (test files, fixtures modules and test-tmp.mjs excluded)
+base: e1a8a7b7  head: 6e7ee0a1  command: git diff -U0 e1a8a7b7..HEAD -- <four folders> (test files, fixtures modules and test-tmp.mjs excluded)
 uncommitted changes to those files: none
 classes (D-12): "import of the seam" (an import line that gains spawnGit/execGit and loses the raw spawn names no call uses any more, or a removed import whose names are all unused);
   "seam call" (a removed execFileSync('git', / spawnSync('git', line with execGit( / spawnGit( in its place and the same arguments and options, the rest of the line unchanged);
@@ -45,22 +45,22 @@ plugins/openspec/hooks/change-loop.mjs
   + [import of the seam] import { spawn, spawnSync } from 'node:child_process';
   - [import of the seam] import { findRoot, optedIn, schemaFile, runOf, changeFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, is
   + [import of the seam] import { findRoot, optedIn, schemaFile, runOf, changeFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, is
- @@ -1519 +1519 @@ function git(root, args) {
+ @@ -1521 +1521 @@ function git(root, args) {
   - [seam call] return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
   + [seam call] return execGit(['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
- @@ -1574 +1574 @@ export function refreshBase(root, base, { env = process.env, memo = new Map(), t
+ @@ -1576 +1576 @@ export function refreshBase(root, base, { env = process.env, memo = new Map(), t
   - [seam call] execFileSync('git', ['-C', root, 'fetch', '--no-tags', '--quiet', '--no-write-fetch-head', 'origin', `+refs/heads/${base}:refs/remotes/origin/${base}`], {
   + [seam call] execGit(['-C', root, 'fetch', '--no-tags', '--quiet', '--no-write-fetch-head', 'origin', `+refs/heads/${base}:refs/remotes/origin/${base}`], {
- @@ -2274 +2274 @@ function gitRun(root, args) {
+ @@ -2276 +2276 @@ function gitRun(root, args) {
   - [seam call] return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 }).trim();
   + [seam call] return execGit(['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 }).trim();
- @@ -2322 +2322 @@ const gitPasses = (root, args) => {
+ @@ -2324 +2324 @@ const gitPasses = (root, args) => {
   - [seam call] try { execFileSync('git', ['-C', root, ...args], { stdio: 'ignore' }); return true; } catch { return false; }
   + [seam call] try { execGit(['-C', root, ...args], { stdio: 'ignore' }); return true; } catch { return false; }
- @@ -2342 +2342 @@ export function remoteClaims(start, { env = process.env, gh, ids } = {}) {
+ @@ -2344 +2344 @@ export function remoteClaims(start, { env = process.env, gh, ids } = {}) {
   - [seam call] listing = execFileSync('git', ['-C', main, 'ls-remote', '--heads', 'origin'], { encoding: 'utf8', timeout: LS_REMOTE_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
   + [seam call] listing = execGit(['-C', main, 'ls-remote', '--heads', 'origin'], { encoding: 'utf8', timeout: LS_REMOTE_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
- @@ -3236 +3236,2 @@ export function runViewCommand(command, { cwd, lang, id, stageTitle, env = proce
+ @@ -3238 +3238,2 @@ export function runViewCommand(command, { cwd, lang, id, stageTitle, env = proce
   - [runViewCommand's git branch]   const r = spawnSync(command[0], command.slice(1), { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   + [runViewCommand's git branch]   const options = { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 };
   + [runViewCommand's git branch]   const r = command[0] === 'git' ? spawnGit(command.slice(1), options) : spawnSync(command[0], command.slice(1), options);
@@ -81,31 +81,31 @@ plugins/openspec/hooks/deliver-check.mjs
  @@ -19 +18 @@ export { parseCommitLine };
   - [import of the seam] import { archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, s
   + [import of the seam] import { archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, s
- @@ -223 +222 @@ function git(root, args) {
+ @@ -232 +231 @@ function git(root, args) {
   - [seam call] return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   + [seam call] return execGit(['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
- @@ -1419 +1418 @@ function autoMergeTree(root, a, b) {
+ @@ -1442 +1441 @@ function autoMergeTree(root, a, b) {
   - [seam call] const r = spawnSync('git', ['-C', root, 'merge-tree', '--write-tree', a, b], { encoding: 'utf8' });
   + [seam call] const r = spawnGit(['-C', root, 'merge-tree', '--write-tree', a, b], { encoding: 'utf8' });
- @@ -1747 +1746 @@ function textAt(root, rev, path) {
+ @@ -1770 +1769 @@ function textAt(root, rev, path) {
   - [seam call] return execFileSync('git', ['-C', root, 'show', `${rev}:${path}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
   + [seam call] return execGit(['-C', root, 'show', `${rev}:${path}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
- @@ -2187 +2186 @@ export function repoReader(root) {
+ @@ -2210 +2209 @@ export function repoReader(root) {
   - [seam call] const run = (args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
   + [seam call] const run = (args) => spawnGit(['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
- @@ -2455 +2454 @@ function citedAt(root, rev, slug) {
+ @@ -2515 +2514 @@ function citedAt(root, rev, slug) {
   - [seam call] const r = spawnSync('git', ['-C', root, 'grep', '-I', '-q', '-F', '-e', `ADR [${slug}]`, rev, '--', ...CITATION_PATHSPEC], { stdio: 'ignore' });
   + [seam call] const r = spawnGit(['-C', root, 'grep', '-I', '-q', '-F', '-e', `ADR [${slug}]`, rev, '--', ...CITATION_PATHSPEC], { stdio: 'ignore' });
- @@ -2478 +2477 @@ export function stepRecord(root, { head, tip, id }) {
+ @@ -2538 +2537 @@ export function stepRecord(root, { head, tip, id }) {
   - [seam call] const log = spawnSync('git', ['-C', root, 'log', '--first-parent', '--format=%H%x00%B%x1e', `${tip}..${head}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
   + [seam call] const log = spawnGit(['-C', root, 'log', '--first-parent', '--format=%H%x00%B%x1e', `${tip}..${head}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
- @@ -2525 +2524 @@ function citationsOf(root, reader, { mergeBase, head, tip, own, noteText = '' })
+ @@ -2585 +2584 @@ function citationsOf(root, reader, { mergeBase, head, tip, own, noteText = '' })
   - [seam call] const changed = spawnSync('git', ['-C', root, 'diff', '--name-only', '-z', '--no-renames', mergeBase, head], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout.split('\0').filter((p) => p && ho
   + [seam call] const changed = spawnGit(['-C', root, 'diff', '--name-only', '-z', '--no-renames', mergeBase, head], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout.split('\0').filter((p) => p && holdsCitat
- @@ -2836 +2835 @@ export function planDigestAt(root, dir, rev) {
+ @@ -2904 +2903 @@ export function planDigestAt(root, dir, rev) {
   - [seam call] const git = (...args) => execFileSync('git', ['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
   + [seam call] const git = (...args) => execGit(['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
- @@ -2851 +2850 @@ export function planRevisedSince(root, dir, file) {
+ @@ -2919 +2918 @@ export function planRevisedSince(root, dir, file) {
   - [seam call] const git = (...args) => execFileSync('git', ['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
   + [seam call] const git = (...args) => execGit(['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
 plugins/openspec/hooks/flow-check.mjs
@@ -212,14 +212,17 @@ plugins/openspec/hooks/release-merge.mjs
  @@ -618 +619 @@ export function numberRelease(root, { side, target, id, file, merging = false, l
   - [seam call] const hits = spawnSync('git', ['-C', root, 'grep', '-I', '-l', '-z', '-F', ...patterns, '--', ...CITATION_PATHSPEC], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   + [seam call] const hits = spawnGit(['-C', root, 'grep', '-I', '-l', '-z', '-F', ...patterns, '--', ...CITATION_PATHSPEC], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+ @@ -636 +637 @@ export function numberRelease(root, { side, target, id, file, merging = false, l
+  - [seam call] const hits = spawnSync('git', ['-C', root, 'grep', '-I', '-l', '-z', '-F', ...patterns, '--', ...ownCitationPathspec(id)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  + [seam call] const hits = spawnGit(['-C', root, 'grep', '-I', '-l', '-z', '-F', ...patterns, '--', ...ownCitationPathspec(id)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 plugins/openspec/hooks/roadmap-loop.mjs
  @@ -47 +47 @@ import { runFileOfChange, runLockPath } from './run-file.mjs';
   - [import of the seam] import { findRoot, readRoadmap, listRoadmaps, crossProblems, roundLabelOf, afterIdOf, isRoadmapName, isRoundLabel, changeFlow, changeSchemaAt, readFlow, roadmap
   + [import of the seam] import { findRoot, readRoadmap, listRoadmaps, crossProblems, roundLabelOf, afterIdOf, isRoadmapName, isRoundLabel, changeFlow, changeSchemaAt, readFlow, roadmap
- @@ -1235 +1235 @@ export const PLAN_FILES = ['requirements.md', 'proposal.md', 'design.md', 'tasks
+ @@ -1265 +1265 @@ export const PLAN_FILES = ['requirements.md', 'proposal.md', 'design.md', 'tasks
   - [seam call] const gitIn = (root, args, env) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] });
   + [seam call] const gitIn = (root, args, env) => execGit(['-C', root, ...args], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] });
- @@ -1743 +1743 @@ function compozyFacts(start, main, ctx) {
+ @@ -1773 +1773 @@ function compozyFacts(start, main, ctx) {
   - [seam call] try { execFileSync('git', ['-C', main, 'fetch', 'origin', '--prune', '--quiet'], { stdio: 'ignore', env }); } catch { /* offline: the local refs answer */ }
   + [seam call] try { execGit(['-C', main, 'fetch', 'origin', '--prune', '--quiet'], { stdio: 'ignore', env }); } catch { /* offline: the local refs answer */ }
 plugins/openspec/hooks/run-file.mjs
@@ -280,6 +283,6 @@ files changed: 18
 lines import of the seam: 40
 lines runViewCommand's git branch: 3
 lines seam block: 58
-lines seam call: 78
+lines seam call: 80
 lines seam call (D-3 gitRun): 6
 defects: 0
