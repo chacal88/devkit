@@ -1,0 +1,50 @@
+<!-- devkit-stage retro result=passed attempt=1 commit=1f40885e12efa70042fa2bc5d231edd482e148a8 -->
+## Retro: git-seam-tests
+
+1. Went wrong: the change was green on its branch and went red three times after it: on the pull request's Linux runner (27 tests: the fake read no git config file for the author identity, and two fidelity cases pinned one git version's text), on train 32's head (the seam scan pinned the ADR placeholder that the join rewrites to the number), and on train 32's own pull request (`devkit-reviews` refused the join commit because it rewrote the ADR's citations inside the change folder, which a train commit may not touch; the record was then numbered 0041 by hand). The train kept no failure text and no TAP of the failing file, so each cause was found by rebuilding the train's head by hand. Two merges of `main` and the per-batch D-7 rows cost fourteen readiness rounds and ten approvals of form. A timed batch lost its whole-suite lock to another batch's exit trap and overlapped another session's gate; the lock now holds its owner's id. One proof once said "exit 0" for three checks that had not run (a zsh variable not split into words), corrected before review.
+2. Better next time: number a change's ADR by hand at the plan when the coordinator can assign the number, so the join has nothing to rewrite; run a change's ADR-citing tests on a simulated train head (the join `release-merge.mjs --merge` builds) before the pull request; run the suite once with an empty git identity (`GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1`, empty `HOME`) and with the CI branch variables before the first push; a fidelity test compares the fake against the git of the machine it runs on, never against one version's text; collect D-5/D-7 rows for one plan edit at the end of the conversions.
+3. Remember: whatever the train's join rewrites (an ADR number, its citations, a release version) is a place a branch-green test, and the train's own CI, can go red.
+
+| # | Learning | kind | action | scope |
+|---|---|---|---|---|
+| 1 | The train keeps no failure text or TAP of the failing file | tooling | followup | project |
+| 2 | A draft pull request still boards, and a departure cannot leave a boarded pull request out | tooling | followup | project |
+| 3 | The train CI's allowlist refuses the join's citation rewrites, so an unnumbered ADR blocks its train | tooling | followup | project |
+| 4 | A test that pins text the join rewrites goes red only on the train's head | bug-class | regression-gate | project |
+| 5 | ADR 0039 still says "Number: none" under its numbered title | doc-gap | followup | project |
+| 6 | CLAUDE.md's suite and gate times and the selective-gate rule are stale after the fake | doc-gap | doc-update | project |
+| 7 | A lock taken by a script is removed only by the script that holds it | environment | memory-only | user |
+
+## Proposed updates
+
+### `openspec/roadmaps/train.md` (tooling)
+Follow-up lines for the train, from git-seam-tests' delivery.
+- before: (no lines for them)
++ after: ## Round 32: follow-ups of git-seam-tests
++ after: - [ ] train-failure-record (after: git-seam-tests) — found by git-seam-tests' delivery (2026-11-29): train 32 went red on one test of `git-seam.test.mjs` and recorded only the file's name and count; the failing test's name, its error and the file's TAP were found by rebuilding the train's head by hand. The train keeps, in `openspec/trains/<n>.md` or beside it, the name and the error of each failing test and the TAP of each failing file, with a test that a red departure names them.
++ after: - [ ] train-draft-boarding (after: git-seam-tests) — found by git-seam-tests' delivery (2026-11-29): a draft pull request still boards the train, and a departure cannot leave a boarded pull request out once it is red on its own head. A draft pull request does not board, and the departure can take a boarded pull request off with a stated reason, with a test for each.
++ after: - [ ] train-ci-citation-allowlist (after: git-seam-tests) — found by git-seam-tests' delivery (2026-11-29): since train-renumber-links the join rewrites an unnumbered ADR's citations inside the change folder, and the train pull request's `devkit-reviews` (`deliver-check --ci`) refuses a train commit that touches anything but the release files, the CI pin, the roadmap files and `openspec/trains/<n>.md`, so every change with an unnumbered ADR blocks its train (train 32; git-seam-tests numbered its ADR 0041 by hand to pass). Let the allowlist accept the join's own citation rewrites (each rewritten line is the placeholder turned into the number), or have the join number nothing in a change folder, with a test on a train commit that carries such a rewrite.
++ after: - [ ] train-head-gate (after: git-seam-tests) — found by git-seam-tests' delivery (2026-11-29): `git-seam.test.mjs` pinned the ADR placeholder that the join rewrites to the number and failed only on train 32's head. A change with an ADR runs its own files' tests on a simulated train head (a worktree at `origin/<base>` with the branch joined by `release-merge.mjs --merge`, as the train's `build()` does) as a gate step before its pull request, and the evidence records it.
++ after: - [ ] adr-0039-number-line (after: git-seam-tests) — found by git-seam-tests' readiness (2026-11-29): `docs/adr/0039-multi-roadmaps.md` still says `Number: none ... the delivery gives it the next free number` under its title `ADR 0039`; state the number and how it was given, as `docs/adr/0041-git-seam-tests.md` does.
+- Answer: approved
+Approved by the coordinator's session on the owner's delegation of 2026-11-28 (`Você tem que responder. Eu não vou responder.`).
+- Applied: yes
+
+### `CLAUDE.md` (doc-update)
+The suite and gate times and the selective-gate rule as git-seam-tests measured them (proof/times.txt; the seconds were measured on a shared machine), from proof/claude-md-stale.txt, for the owner to apply.
+- before: | The suite's test files, each in its own process, several at once, no more than three quarters of the cores and holding new files while the machine's load is at or above its core count (about 12 minutes on an idle 14-core machine, as measured; the train and `main` run it, a change runs it only where `CONTRIBUTING.md` asks; run it as a background command of the tool, never with a shell `&`) | `node scripts/test-suite.mjs` |
++ after: | The suite's test files, each in its own process, several at once, no more than three quarters of the cores and holding new files while the machine's load is at or above its core count (about 6 minutes on an idle 14-core machine on the fake git, as measured; 12:39 on real git, which the train and `main` use; the train and `main` run it, a change runs it only where `CONTRIBUTING.md` asks; run it as a background command of the tool, never with a shell `&`) | `node scripts/test-suite.mjs` |
+- before: | The tests the change's own files map to (the last phase's gate, which is the evidence gate, the proof, after a base merge; about 17 minutes for a change on `change-loop.mjs` beside another gate; `scripts/test-map.json`; the `unit-tests` stage runs the declared `devkit.tests.unit`, none here) | `node scripts/test-suite.mjs --own-files` |
++ after: | The tests the change's own files map to (the last phase's gate, which is the evidence gate, the proof, after a base merge; about 5 minutes for a change on `change-loop.mjs` on the fake git, about 8 on real git; `scripts/test-map.json`; the `unit-tests` stage runs the declared `devkit.tests.unit`, none here) | `node scripts/test-suite.mjs --own-files` |
+- before: | The own tests of the change's own files, the map's `direct` entries (every phase gate but the last; about 7 minutes for a change on `change-loop.mjs` beside another gate, as measured: a run cannot end before its largest selected test file; `scripts/test-map.json`) | `node scripts/test-suite.mjs --own-files --direct` |
++ after: | The own tests of the change's own files, the map's `direct` entries (every phase gate but the last; about 3 minutes for a change on `change-loop.mjs` on the fake git, about 4 on real git, as measured: a run cannot end before its largest selected test file; `scripts/test-map.json`) | `node scripts/test-suite.mjs --own-files --direct` |
++ after: | The same selection or the whole suite on real git instead of the fake (the train and a push to `main` set it; a change runs it only where the plan asks) | `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs [--own-files [--direct]]` |
+- before: - Each selective gate part (`node scripts/test-suite.mjs --own-files --direct` at a phase gate, `node scripts/test-suite.mjs --own-files` at the evidence gate) is its own `pass` row in `evidence.md`, never a whole-suite pass: the row's summary copies the run's `selected` lines, or names the file under `proof/` that holds them, together with the `suite:` line. A run that selected nothing reads `pass: selected no test file (<n> own files)`.
++ after: - Each selective gate part (`node scripts/test-suite.mjs --own-files --direct` at a phase gate, `node scripts/test-suite.mjs --own-files` at the evidence gate) is its own `pass` row in `evidence.md`, never a whole-suite pass: the row's summary copies the run's `selected` lines, or names the file under `proof/` that holds them, together with the `suite:` line. A run that selected nothing reads `pass: selected no test file (<n> own files)`. A gate part run with `DEVKIT_SUITE_GIT=real` is its own row too, with its own `selected` and `suite:` lines.
+- Answer: rejected: owner's file, left for the owner to apply from this entry (answered by the coordinator's session on the owner's delegation of 2026-11-28)
+
+### user memory (memory-only)
+A lock taken by a script holds the script's own id and is removed only by that script, and only after its last run: a second script's exit trap can otherwise remove a lock another one just took.
+- Answer: approved
+Approved by the coordinator's session on the owner's delegation of 2026-11-28 (`Você tem que responder. Eu não vou responder.`).
+- Applied: yes
