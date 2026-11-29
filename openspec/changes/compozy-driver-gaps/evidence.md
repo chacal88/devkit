@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=2 commit=642cd155a29dcee3612b928b6bcfad55be4ad73f -->
-Commit: 642cd155a29dcee3612b928b6bcfad55be4ad73f
+<!-- devkit-stage evidence result=passed attempt=3 commit=9175e979dae1c96e2bd15e3d251a316fe12715a8 -->
+Commit: 9175e979dae1c96e2bd15e3d251a316fe12715a8
 
 # Evidence: compozy-driver-gaps
 
@@ -36,12 +36,14 @@ The train command on `origin/main` (`openspec/config.yaml`, `devkit.delivery.tra
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| 5.9 | `node scripts/test-suite.mjs --own-files` | pass: the whole selection at this commit, green; `proof/gate-5.9-head.txt` holds its 67 `selected` lines, one per file, and the line `suite: 67 files, 4370 tests, 4366 pass, 0 fail, 2267.5s, concurrency 2`. History: the earlier run after the second merge of main (`3b4e19dd`, `proof/gate-5.9-final.txt`, `suite: 67 files, 4369 tests, 4364 pass, 1 fail, 2579.0s, concurrency 2`) had one fail, `guard.test.mjs` "multi-roadmaps D-14 config: the ADRs line ends with the multi-roadmaps entry"; it was fixed in `eb866ef4` and the two files were rerun (`proof/gate-5.9-final-note.md`); the run at this commit supersedes that partial rerun. |
-| 5.9 | `python3 scripts/check.py` | pass: `all checks passed` (run in this verification at the commit above; the train's command also holds this part) |
-| 5.9 | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date` (exit 0, run in this verification) |
-| 5.9 | `node scripts/test-suite.mjs --own-files --direct` | pass: `proof/gate-5.9-direct.txt` holds its 44 `selected` lines and the line `suite: 44 files, 2782 tests, 2778 pass, 0 fail, 1369.4s, concurrency 2` |
-| 5.9 | `python3 scripts/gen-catalog.py --check` | pass: exit 0 (run in this verification) |
+| 5.9 | `node scripts/test-suite.mjs --own-files` | pass: the whole selection at this commit, green; `proof/gate-5.9-head2.txt` holds its 67 `selected` lines (counted: 67, one per file) and the line `suite: 67 files, 4372 tests, 4368 pass, 0 fail, 1759.8s, concurrency 2`. History, kept: `proof/gate-5.9-head.txt` (earlier head, `suite: 67 files, 4370 tests, 4366 pass, 0 fail, 2267.5s, concurrency 2`) and the run after the second merge of main (`3b4e19dd`, `proof/gate-5.9-final.txt`, one fail in `guard.test.mjs` "multi-roadmaps D-14 config", fixed in `eb866ef4`, `proof/gate-5.9-final-note.md`). |
+| 5.9 | `python3 scripts/check.py` | pass: `all checks passed` (run in this verification at the commit above, exit 0; the train's command also holds this part) |
+| 5.9 | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date` (exit 0, run in this verification at the commit above) |
+| 5.9 | `node scripts/test-suite.mjs --own-files --direct` | pass: `proof/gate-5.9-direct2.txt` holds its 44 `selected` lines (counted: 44) and the line `suite: 44 files, 2784 tests, 2780 pass, 0 fail, 1224.3s, concurrency 2`. History, kept: `proof/gate-5.9-direct.txt` (`suite: 44 files, 2782 tests, 2778 pass, 0 fail, 1369.4s, concurrency 2`). |
+| 5.9 | `python3 scripts/gen-catalog.py --check` | pass: exit 0 (run in this verification at the commit above) |
 | 5.9 | `claude plugin validate .` | pass: exit 0, output ends `Validation passed` (run in this verification) |
+
+Review round 1: its fixes (the `trainConfirm` concurrency guard, the skill-bullet test, the test-map prose) are in commit `1cdb47de`; the gate runs above are at the head after them.
 
 Other gate rows of the plan, kept in `proof/`: `gate-1.9.txt`, `gate-2.9.txt` with
 `gate-2.9-note.md` and `gate-2.9-flow-check-rerun.txt` (one failure from the PATH's `openspec` shim,
@@ -57,7 +59,7 @@ rerun 177/177), `gate-3.9.txt`, `gate-4.9.txt`, `gate-5.9-after-merge.txt`, `gat
 | AC-4 | `view-model`: each agent view and grill view carries `model`; the stage agent runs on it | `proof/real-run.md` case 2 (`real-run/read-views.tsv`, `real-run/subagents.tsv`): views grill `opus`, proposal `opus`, implement `sonnet`, commit `haiku`, verify `sonnet`; the subagent transcripts show the Opus stages on `claude-opus-5`, the Sonnet stages on `claude-sonnet-5`, the Haiku stage on Haiku, each equal to the view's `model`. The task-5.1 point on the `run_triage` prompt is resolved in case 1: it passes the guard. | pass |
 | AC-5 | `retry-model-up`: a failure on Sonnet gives the next view on `opus`; a second failure ends `role-failed` | `proof/real-run.md` case 3: two **natural** failures of the phase-2 implementer (cause D-2, a duplicate `context:` key in my scratch config): Sonnet `failed:true`, next view `opus` with the same progress key (`real-run/record-after-sonnet-failure-phase2.json`, `real-run/forcefail.log`); the second failure on Opus gave `blocked end/blocked/role-failed/implementation` and `ask_blocked` (`real-run/record-role-failed-implementation.json`); after the fix the owner's retry went on (`real-run/record-boarded.json`). The forced `chmod` variant misfired on a command step (`evidence/merge-check`) and is **not proven**; natural failures accepted as the proof by the coordinator's decision. | pass: natural failures only; the forced variant is not proven |
 | AC-6 | `triage-dispatch`: the triage answers a grill question from the files, one goes to the owner | `proof/real-run.md` case 1 (`real-run/read-views.tsv`, `real-run/nodes-change-run.txt`, `real-run/req1.json`, `real-run/requirements-add-mul.md`): the grill view carried `helpers ["codebase-researcher","requirements-triage"]`; `run_role`, `after_role`, `run_triage`, `triage_route`, `record_triage` ran in generation 2 and answered the non-number-arguments question from `docs/adr/0001-numbers-are-plain-js-numbers.md:7-9` with no request; generation 3 took the default route to `ask_grill_triaged` with one request (the scope question), answered by `compozy loop respond`. The premise of the route condition `"requirements-triage" in nodes.read.output.helpers` is confirmed. `requirements.md` of the run holds `### Answered by triage` and `### Questions asked (owner)`. | pass |
-| AC-7 | `scope-held`: no line of `roadmap-loop.mjs` or `train-loop.mjs` edited; the Claude driver's `next` output unchanged | `git diff origin/main --stat -- plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/hooks/train-loop.mjs CLAUDE.md` prints nothing (exit 0), run in this verification at the commit above. `openspec validate compozy-driver-gaps --type change --strict` prints `Change 'compozy-driver-gaps' is valid` (exit 0, with fnm's openspec first on PATH). The existing tests of `next` are in the selective gate row. | pass |
+| AC-7 | `scope-held`: no line of `roadmap-loop.mjs` or `train-loop.mjs` edited; the Claude driver's `next` output unchanged | `git diff origin/main...HEAD --stat -- plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/hooks/train-loop.mjs CLAUDE.md` prints nothing (exit 0), run in this verification at the commit above; the two-dot form differs only because the local `origin/main` (`f334fca0`, not fetched) is ahead of this branch and `roadmap-loop.mjs` changed there. `openspec validate compozy-driver-gaps --type change --strict` prints `Change 'compozy-driver-gaps' is valid` (exit 0, `PATH=/var/tmp/kbin:$PATH`, run in this verification). The existing tests of `next` are in the selective gate row. | pass |
 | AC-8 | `real-run-named`: one task named "real run on CompozyOS" covers the real-run cases; evidence rows come only from that run | `tasks.md` task 5.1 reads "Conductor: real run on CompozyOS" and names the six cases of design D-13; the AC-1 to AC-6 rows above cite only `proof/real-run.md` and its `real-run/` files. | pass |
 
 ## Stale lines for the retro
@@ -65,7 +67,7 @@ rerun 177/177), `gate-3.9.txt`, `gate-4.9.txt`, `gate-5.9-after-merge.txt`, `gat
 - `CLAUDE.md` lines 63 to 64 say `.compozy/` holds "the three loops (`devkit-change`, `devkit-review`,
   `devkit-roadmap`)"; it now holds four (`ls .compozy/loops`: `devkit-change`, `devkit-review`,
   `devkit-roadmap`, `devkit-train`). `CLAUDE.md` was left unedited, by the decision of the owner's delegate
-  (`git diff origin/main -- CLAUDE.md` is empty).
+  (`git diff origin/main...HEAD -- CLAUDE.md` is empty).
 - Roadmap line to add: the `guard.test.mjs` pin "multi-roadmaps D-14 config" requires the multi-roadmaps
   entry to be the last one in the `ADRs:` line of `openspec/config.yaml`, so every later change that adds
   an ADR trips on it (this change did, at the second merge of main). The pin should stop depending on
