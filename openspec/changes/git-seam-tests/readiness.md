@@ -1,62 +1,56 @@
-<!-- devkit-stage readiness result=passed attempt=9 commit=2de5201c47f7170944e74ca466bee4e3144115b0 -->
+<!-- devkit-stage readiness result=passed attempt=10 commit=47710e8eaff44fa713bfe2d9c0fdf9617ca8b64c -->
 # Readiness review: git-seam-tests
 
 ## 1. Decision
 - Status: APPROVED
-- Confidence: medium-high
-- Ready to implement: yes, for phase 4's remaining tasks (4.6 to 4.10)
+- Confidence: high
+- Ready to implement: yes, for phase 4's remaining tasks (4.7 to 4.10)
 
-Round 9 judges the plan as changed since round 8 (`d8f25bc9`): plan commit `2de5201c` (design.md D-7 and D-8, proposal.md Impact), after the conversion commits `8d448cda`, `de37d7e5` and `eafff46f`. tasks.md and the spec delta are unchanged since round 8. `openspec validate git-seam-tests --type change --strict --no-interactive` reports the change valid. I ran no test file and no suite. No blocker is open. Two Medium findings are fixed in task 4.6's own commit; neither changes a requirement's behaviour.
+Round 10 judges the plan as changed since round 9 (`2de5201c`): commit `ced96da9` (task 4.6's record, `proof/fake-count.txt`) and commit `47710e8e` (M-1, M-2, L-1 applied to `specs/test-suite/spec.md`, `proposal.md` AC-7, `design.md` D-9 and D-12, `tasks.md` task 4.7). `openspec validate git-seam-tests --type change --strict --no-interactive` reports the change valid, so the restructured requirement is within strict validation's limits. I ran no test file and no suite.
 
 Blockers: none.
 
 ## 2. Scope validation
-Classification: correct. The new rows classify tests that already exist and already make real git calls; they add no behaviour and no scope. They widen D-7 (the real layer) from the designed rules to R-external for 34 more tests in 11 files, install-schemas.sh, `check.py`, `git diff --no-index`, and R-differential.
+Classification: correct. The three round-9 fixes add wording only; no task, test or target is added.
 
 ## 3. Proposal review
-No finding. Impact says 53 converted files. I counted `fakeGitFile()` in 55 test files under `plugins/` and `scripts/`; two of them are `git-seam.test.mjs` and `git-fake.test.mjs`, which name it only in scratch child files, so 53 converted. This matches D-8's 53 + 11 + 8 = 72. I did not re-derive the 11 and the 8.
+AC-7 now reads "(... worktree creation, git used as a diff tool that reads no repository, and a test of the fake or the seam that compares against real git)". See section 4 for whether this changes the criterion.
 
 ## 4. Design review
-Claims re-derived against the code:
-- `install-schemas.sh:30` is `root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"`, in the branch with no path argument, as the row says.
-- `scripts/check.py`: `git_out()` (line 326) runs `git -C ROOT`; `rev-parse --show-toplevel` is at 353, `symbolic-ref` in `default_branch()`, `merge-base --is-ancestor` at 365. `validate-type.test.mjs:208` is the test the row names and runs `python3 CHECK_PY` with `cwd: REPO`, a program outside the test's process.
-- `install-kit.mjs:114` runs `spawnSync('git', ['diff', '--no-index', ...])`, as the row says; it reads no repository.
-- `merge-setup.mjs:37` runs `spawnSync('gh', ...)` and reports `missing: r.error?.code === 'ENOENT'`, which supports the row's "no `gh`, the hook takes its no-gh path". `gh` is installed here (`/opt/homebrew/bin/gh`), so the row's count is this machine's.
-- `setup-block.test.mjs` calls `fakeGitFile()` at line 15 (commit `8d448cda`).
+Question asked: does the AC-7 edit change what the criterion requires, or only name classes the plan already held?
 
-Fit with the spec and the ACs:
-- "The real layer stays on real git" and AC-7. The requirement's list is open ("among them"). The installed `gh` reading the fixture repository fits "a repository another program reads"; `install-schemas.sh` and `check.py` on the suite's checkout fit the same phrase and "a read of the suite's own checkout". The outcome ("SHALL use real git with or without the switch") is true of the unmarked tests: the calls fall outside the test's process, so the fake never sees them. Two classes sit outside the requirement's lead sentence ("what reads or changes a repository for real"): `git diff --no-index`, which D-7 itself says reads no repository, and R-differential, which runs real git to compare against the fake. They fit only through "a git state or form the fake does not hold", read loosely. See finding M-1.
-- AC-3. "The real calls fall to those of the real-layer tests" holds by definition once these rows are in the real layer, and the "No switch" scenario's "counted calls come only from the real-layer tests" stays true. The check direction is safe: D-12 fails a test that made a real call and has no D-7 rule, never a D-7 row that made none, so a machine without `gh` passes.
-- AC-7 asks that the plan list the real tests by file and test. It does, by name, with "no mark" stated per row and in the paragraph "Calls a test does not make itself".
-- D-9's floor and share were derived from the pre-4.6 sample, where the `gh` tests were counted as convertible. The 34 `gh` tests keep a few real calls each, so the converted share is somewhat lower than D-9 states. Task 4.7 measures each figure "as measured" against the target, so this is not a blocker (finding M-2).
+Finding: it only names classes the plan already held, with one qualification.
+- Git as a diff tool: `design.md` D-2 and D-7 already hold it (design.md:84 and :219, `install-kit.mjs` line 114, `git diff --no-index`, "reads no repository, so no fake form answers it and none is wanted"; the D-7 row at :530). The class is determined by the code, not chosen: the call is outside any fake. Naming it adds no obligation.
+- The fake or the seam against real git (R-differential): the design before task 4.6 named no rule for it (the D-7 text at :538 says so). It is a class task 4.6 added to D-7, so it is new to the design since the approval, but not new to the criterion's meaning. A test whose purpose is comparing the fake with real git cannot run on the fake, so "uses real git with or without the switch" is what the test already is. The edit does not move any converted test back to real; D-7 names the tests (7 in `git-fake.test.mjs`, 5 in `git-seam.test.mjs`) and the AC's outcome (the real layer uses real git, listed by file and test) is unchanged.
+- The spec requirement's lead list was already open ("among them", "a git state or form the fake does not hold"); the restructure keeps every earlier class and adds the two. Verified in the diff: no class was dropped.
+Qualification: because the edit widens the enumerated wording of AC-7 and of a spec requirement, the plan hash in `approval.md` (`a7b97e14f03f`) no longer matches, and the owner's approval is renewed for this plan, as round 9 already said. This is a form-only renewal; no target, criterion outcome or scope changes.
+
+Other claims re-derived against `proof/fake-count.txt`: it ends `tests with real calls and no D-7 rule: 0`; its head line names the source and the date (task 4.6). The D-12 sentence on `gh` (the count includes the installed `gh`'s `git remote -v`, lower without it, never higher, the pass condition is the one-directional "no test without a rule" check) matches D-7's first R-external row and the round-9 verification of `merge-setup.mjs:37`. I did not re-run the count; the caller owns long runs.
 
 ## 5. Spec review
-No new finding beyond M-1. The six requirements and their scenarios are unchanged and each outcome row of D-7 maps to the requirement "The real layer stays on real git".
+No finding. The requirement "The real layer stays on real git" keeps its scenarios; the new classes are outcomes of the same "SHALL use real git" rule and are covered by the existing scenario of the real layer under the switch and without it. Its text is one long sentence; it reads, and validation passes.
 
 ## 6. Task review
-No finding. Task 4.6's check (`tests with real calls and no D-7 rule: 0`) is the one the new rows serve; it is one-directional, as above. Every phase-4 task path is under a real directory. `release.md` exists and no task bumps a version or numbers an ADR. Gate commands were not re-run (they are long; the caller owns them).
+No finding. Task 4.7 now states that D-9's converted share is an estimate from the pre-4.6 sample and that its measured figures replace it (L-1 fixed). `release.md` exists; no task bumps a version or numbers an ADR. Gate commands were not re-run.
 
 ## 7. Omissions
-- Machine dependence of the count: see M-2.
-- No other omission.
+No findings. M-1 (class names), M-2 (gh machine dependence) and L-1 (D-9 estimate) of round 9 are closed in the files above.
 
 ## 8. Execution-readiness test
-Doubts for the next phase: 0 major. A developer finishing 4.6 knows which tests are real, which carry no mark and why, and what a test with real calls and no rule means.
+Doubts for the next phase: 0 major. A developer on 4.7 to 4.10 knows the measurements, the targets, and that the count is not a pass condition by itself.
 
 ## 9. Findings
-- **M-1. Medium, Fix during implementation.** `specs/test-suite/spec.md`, requirement "The real layer stays on real git", names no class for a git tool use that reads no repository (`git diff --no-index`) or for a test that compares the fake with real git (R-differential); D-7 adds both. Two developers would still classify them the same way (D-7 names the tests), so no behaviour is at risk. Smallest correction: add to the requirement's parenthetical "git used as a diff tool, and a test of the fake or the seam that compares against real git". This is a spec edit, so the owner's approval of the plan is renewed after it.
-- **M-2. Medium, Fix during implementation.** `design.md` D-7 first R-external row says the `gh` count is lower, never higher, on a machine with no `gh`. `design.md` D-12, `requirements.md` AC-3 and task 4.6 do not say it, so a reader of `proof/fake-count.txt` could take the figure for a property of the suite. Smallest correction: one sentence in D-12 (and a line at the head of `proof/fake-count.txt`) that the head's real-call count includes the installed `gh`'s `git remote -v` on this machine, CI's runners have `gh`, and the check is the one-directional "no rule" test, not the count. The plan must say so only where the count is quoted; the AC's pass condition does not depend on it.
-- **L-1. Low, Fix during implementation.** D-9's converted share predates the 52-test growth of the real layer; 4.7's measured figures replace it. State in `proof/times.txt` that D-9's share is an estimate from the pre-4.6 sample.
+None open. Round 9's M-1, M-2 and L-1 are fixed.
 
 ## 10. Simulation and likely failures
-1. A machine without `gh` records a lower count; mitigated by the one-directional check (M-2).
-2. A future merge adds a test through `gh` with no row; 4.6's check, rerun after the last merge, catches it.
-3. A reader marks a "no mark" test with `realGit(t)`; harmless, but the paragraph says it is a defect only for other reasons.
-4. D-9's 15% gain is lower than estimated; 4.7 reports it as measured.
-5. Approval staleness: `approval.md` records plan hash `a7b97e14f03f`; the plan has changed since, so the owner's approval is renewed for this round.
+1. A machine without `gh` records a lower real-call count; D-12 and the head of the proof file now say so, and the check is one-directional.
+2. D-9's 15% gain measures lower; 4.7 reports it as measured against the stated estimate.
+3. A merge of main adds a test with real calls and no D-7 rule; 4.6's check, rerun after the last merge, catches it.
+4. The owner's approval hash is stale until renewed; the delivery's approval check fails if the renewal is skipped.
+5. A future test of the fake is added without the R-differential row; the same one-directional check catches it.
 
 ## 11. False-completeness check
-D-7's "34 tests in 11 files" is a count I did not re-derive; the rule names the tests, and 4.6's measured run is the check.
+D-7's "34 tests in 11 files" and the 11 and 8 of D-8 are counts I did not re-derive; the rules name the tests, and the 4.6 run is the check.
 
 ## 12. Mandatory questions
-1. Problem defined: yes. 2. Result measurable: yes (4.6, 4.7 checks). 3. Error behaviour: yes (fake refusal, switch usage error). 4. Edge cases: yes, including no `gh`. 5. Dependencies: clear. 6. Contracts: yes. 7. Two readings: only the M-1 classes, both named by test. 8. Implicit decisions: the machine dependence (M-2). 9. Tasks deliver the outcome: yes. 10. Found too late: the size of the D-9 share (L-1).
+1. Problem defined: yes. 2. Result measurable: yes (4.6, 4.7). 3. Error behaviour: yes. 4. Edge cases: yes, including no `gh`. 5. Dependencies: clear. 6. Contracts: yes. 7. Two readings: no; the classes are named by test. 8. Implicit decisions: none left. 9. Tasks deliver the outcome: yes. 10. Found too late: the measured size of the gain (4.7 reports it).
