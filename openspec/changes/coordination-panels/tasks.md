@@ -253,7 +253,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   new `screens.test.tsx` cases on the pt-BR captures, the English ones on the `_EN` captures. No file moves, so `scripts/test-map.json` does not change.
   Done when `node scripts/test-suite.mjs plugins/openspec/hooks/flow-check.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/stage-models-spend.test.mjs plugins/openspec/hooks/version-pin.test.mjs`
   and the binary's `plugin test plugins/panel` pass.
-- [ ] 4.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
+- [x] 4.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
   exits 0; AC-5, AC-6, AC-7, AC-12, AC-16 (change panel, detail and help as builders, the help panel's
   second pane, the band, the stage titles in the panel's language).
 
