@@ -1,0 +1,101 @@
+<!-- devkit-stage proposal result=passed attempt=1 commit=a1615ef6335b012ce12028842e5122ab8a8ae083 -->
+# Proposal
+
+Change: `git-seam-tests` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
+(sources: `requirements.md`, `decisions.md`, `proof/classification.txt`, `release.md`). Base:
+`origin/main` at `e0d0fc00`; the branch has merged nothing since. The record is
+`docs/adr/git-seam-tests.md`, cited `ADR [git-seam-tests]`, the adr-author's draft that
+`decisions.md` lists. Implementation waits for the sibling change `fast-suite` to merge: its head
+`8ee89e99` splits and rewrites the test files this plan converts (72 test files there, 50 here), so
+task 1.1 merges `origin/main` first and moves every path this plan names to the split files.
+
+## Why
+
+Every hook module and several skill scripts spawn `git` on their own, so a test of a decision they
+take builds a real repository and spawns git for every fact it reads. The classification
+(`proof/classification.txt`, AC-1) counted 21,620 git calls in seven sampled files, about 36 to 42%
+of their 815 s; the whole suite takes 741 s (fast-suite's `after-l2.txt`) and a change on a hook
+script waits 17 to 22 minutes for its own gate. One seam, a fake git by default in the tests and a
+real-git switch for the whole-suite runs take that cost out of a change's own gates, and the switch
+keeps a fake that drifts from real git from reaching `main`.
+
+## What Changes
+
+- **One git seam.** A block in `plugins/openspec/hooks/guard.mjs` (the module every hook already
+  imports, and the only one that must run alone) is where the production scripts of the suite's four
+  folders spawn git; its default calls the same `child_process` function with the same arguments as
+  today. `machine-probe.mjs`, which is piped to another machine and imports nothing, and devkit-core's
+  `review-round.mjs`, in another pack, reach git through a copy of the block that a test keeps equal.
+  A test fails, naming the file and the line, on a git spawn anywhere else, apart from three listed
+  exceptions.
+- **A fake git for the tests**, in `scripts/git-fake.mjs` (outside every pack, so no installed
+  plugin holds it): an in-memory repository the fixtures build through the seam, answering a fixed
+  table of command forms and refusing any other form, flag or variable with a message naming it.
+  Child Node processes a test starts reach the same fake.
+- **A real-git switch**, `DEVKIT_SUITE_GIT=real`, read only by the fake and the test runner. The
+  train's command, CI on a push to `main` and the runner's whole-suite fallback on a train branch set
+  it; a change's own pull request and a local `--own-files` gate run on the fake.
+- **The suite converted** file by file to the fake; the real layer (the guard's readings, the
+  collectors' contract, the train's and the release's merges, worktree creation and the change's
+  open and push) stays on real git, listed by file and test in `design.md` D-7.
+- The documents state the switch, the real layer and the measured times. No hook's output, exit
+  code or side effect changes; no test is renamed, merged or lost.
+
+Non-goals: the `gh` seam (`makeGh`); repositories shared across the files of a run; tests a
+consumer project declares (`devkit.tests.*`); the compozy tests outside the suite's four folders;
+what a converted test asserts; the owner's 5-minute target, which this change does not reach
+(`design.md` D-9 gives the arithmetic).
+
+## Acceptance criteria
+
+- AC-1 `classification-recorded`: `openspec/changes/git-seam-tests/proof/classification.txt` lists, per test file of the suite, its test count, the tests that call no git, the tests whose git calls only build facts for a decision, the tests of the real layer (AC-7), and the git calls each group makes with its share of the file's and of the suite's calls; the design's time targets cite it.
+- AC-2 `one-shared-seam`: one module under `plugins/openspec/hooks/` is the only place the suite folders' production scripts spawn git; a test fails naming the file and line when a production script under those folders spawns git outside it, apart from the exceptions the plan lists with a reason (the test runner `scripts/test-suite.mjs`, `install-kit.mjs`'s `git diff --no-index`).
+- AC-3 `fake-by-default`: `node scripts/test-suite.mjs` run with no switch sends every converted test's git call to the fake; the counting shim shows the real git calls of the whole suite fall to those of the real-layer tests, against the count AC-1 recorded.
+- AC-4 `real-git-switch`: with the switch set (its name is the plan's), the same tests run against real git and pass; the train's command (`devkit.delivery.train`), CI's run on a push to `main` and CI's whole-suite fallback on a train's pull request set it; a change's own pull request and a local `--own-files` gate run on the fake.
+- AC-5 `fake-refuses-unknown`: a fake asked for a git command it has no answer for fails the test with a message naming that command and its arguments; it never returns empty output.
+- AC-6 `child-processes-too`: a test that starts a hook script as a child process also defaults to the fake and honours the switch; the mechanism is the plan's, within the first assumption.
+- AC-7 `real-layer-stays-real`: the tests of what reads or changes a repository for real (the guard's git readings, the collectors' contract, the train's and release's merges, worktree creation) use real git with or without the switch; the plan lists them by file and test.
+- AC-8 `time-targets-measured`: the design states targets for the whole suite under the fake and for a hook-script change's own-files gate, derived from AC-1; `evidence.md` measures both, and the whole suite under the switch, after the last merge of the base with no other suite running, and reports each against its target.
+- AC-9 `names-unchanged`: with no selection argument the sorted test names before and after are equal, apart from the tests of the seam, the fake and the check of AC-2, listed in the evidence.
+- AC-10 `no-hook-behaviour-change`: the whole suite passes under the switch on the change's head, and the hooks' sources differ from the base only by their calls going through the seam.
+
+## Capabilities
+
+### New Capabilities
+
+None.
+
+### Modified Capabilities
+
+- `test-suite`: adds what the one test command does about git: the fake by default, the real-git
+  switch and its refusal of an unknown value, the switch on a train branch's whole-suite fallback,
+  the fake's refusals, child processes, the real layer, and the check that every production git
+  spawn goes through the seam while no hook can reach the fake outside a test run.
+
+## Impact
+
+- `plugins/openspec/hooks/` (devkit-openspec): `guard.mjs` gains the seam block; `change-loop.mjs`,
+  `conduct-check.mjs`, `deliver-check.mjs`, `flow-check.mjs`, `merge-setup.mjs`, `project-loop.mjs`,
+  `release-merge.mjs`, `roadmap-loop.mjs`, `run-file.mjs`, `status-line.mjs` and `train-loop.mjs`
+  call it; `machine-probe.mjs` holds the copy. The fixtures modules route git through the seam.
+- `plugins/openspec/skills/devkit/scripts/` (devkit-openspec): `changes-under-way.mjs`,
+  `github-setup.mjs`, `project-settings.mjs` call the seam.
+- `plugins/core/skills/review-change/scripts/` (devkit-core): a new `git-seam.mjs` copy that
+  `review-round.mjs` calls.
+- `plugins/compozy/kit/scripts/` (devkit-compozy): nothing; `install-kit.mjs` is an exception.
+- Repository only: `scripts/git-fake.mjs`, `scripts/git-fake-preload.mjs`, `scripts/test-suite.mjs`,
+  `scripts/test-map.json`, `openspec/config.yaml` (the train's command), `.github/workflows/ci.yml`,
+  `CONTRIBUTING.md`, `CLAUDE.md`, `docs/openspec-flow.md`; 29 test files converted (`design.md` D-8).
+- Consumer projects: nothing changes; the CI download set (`guard.mjs`, `deliver-check.mjs`,
+  `merge-setup.mjs`) stays three files.
+
+Dependencies: `fast-suite` merged into `origin/main` (task 1.1); `ADR [git-seam-tests]` (draft);
+ADR 0026 decisions 1 and 5 and ADR 0036 decisions 5 and 6, which that record amends;
+`ADR [fast-suite]` decision 3. Open decisions inherited: none (the repository keeps no
+open-decisions log).
+
+Exit criteria: every phase gate of `tasks.md` green; `node scripts/test-suite.mjs` and
+`DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs` green on the head after the last merge of the
+base; `node scripts/test-suite.mjs --own-files` its own passing row; `python3 scripts/check.py`,
+`python3 scripts/gen-catalog.py --check`, `node plugins/compozy/kit/scripts/gen-agents.mjs --check`
+and `claude plugin validate .` pass; `openspec validate git-seam-tests --type change --strict` passes.

@@ -1,0 +1,181 @@
+<!-- devkit-stage tasks result=passed attempt=1 commit=a1615ef6335b012ce12028842e5122ab8a8ae083 -->
+# Tasks
+
+Change: `git-seam-tests` · Date: 2026-11-28 · Owner: Kaue (chacal88) · Base: `origin/main` at
+`e0d0fc00` (nothing merged since) · PRD / tech spec: n/a (`proposal.md`, `design.md`,
+`decisions.md`, `release.md`, `specs/test-suite/spec.md`)
+
+Every name, rule, form, message and test is in `design.md`: D-1 the seam, D-2 the copies and the
+exceptions, D-3 the call sites and the pinned sources, D-4 the seam check, D-5 the fake, D-6 turning
+it on, the switch and child processes, D-7 the real layer, D-8 the batches and each file's
+invariant, D-9 the targets, D-10 where the switch is set, D-11 the tests, D-12 the proofs, D-13 the
+map and the documents. The implementer copies them and makes no design choice; a case the design
+does not settle stops the task and goes to the coordinator.
+
+**Implementation starts only after `fast-suite` merges.** This file names the files, lines and
+helpers of this branch; task 1.1 merges `origin/main` once `fast-suite` is on it, re-checks every
+test path, test name, line and helper named here, in `design.md` and in `proposal.md`, and edits the
+three files in the same commit where the merge moved, split or renamed one (`openspec/config.yaml`,
+`Base renames`; `CLAUDE.md`, Working rules). If the merged `Gates:` line of `openspec/config.yaml`
+names another selective command for the phase gates, the same commit rewrites the gate rows below to
+it; the last phase's gate keeps the full `--own-files`.
+
+The record is `docs/adr/git-seam-tests.md`, cited `ADR [git-seam-tests]`. No task numbers it, renames
+it, edits its decisions or edits `decisions.md`. The release follows the note rule: `release.md`
+states it, and no task bumps a version, edits a `CHANGELOG.md` line or a CI pin line, or numbers an
+ADR; the delivery writes them at the merge.
+
+Work only in this change's worktree, on its branch. Test first in every task that adds a test: write
+it, see it fail on the code before the task, then make it pass. Before a test is changed, the commit
+message names its invariant, the layer that owns it and the suite it lives in (D-3, D-8, D-11 give
+the three). A task that adds or moves a script or a test under the suite's folders edits
+`scripts/test-map.json` in the same commit (D-13). Leave no scratch file in the tree (scratch lives
+under `/var/tmp/devkit-git-seam/`), and end every task with `git status --short`. A whole run or a
+gate pair runs under the lock of D-12, as a background command of the tool.
+
+| Id | Slug | Tasks |
+|---|---|---|
+| AC-1 | `classification-recorded` | 4.6 (the per-file table of every suite file; the seven-file sample is already in `proof/classification.txt`) |
+| AC-2 | `one-shared-seam` | 1.2, 1.3, 1.4, 1.5, 1.6 |
+| AC-3 | `fake-by-default` | 2.1, 2.2, 3.1, 3.2, 3.3, 4.6 |
+| AC-4 | `real-git-switch` | 2.2, 2.4, 3.4, 4.1, 4.2, 4.9 |
+| AC-5 | `fake-refuses-unknown` | 2.1, 2.2, 2.3 |
+| AC-6 | `child-processes-too` | 2.3, 3.1, 3.2, 3.3 |
+| AC-7 | `real-layer-stays-real` | 3.2, 3.3, 4.6 |
+| AC-8 | `time-targets-measured` | 4.7, 4.8 |
+| AC-9 | `names-unchanged` | 4.7 |
+| AC-10 | `no-hook-behaviour-change` | 1.4, 4.5, 4.9 |
+
+## 1. The seam and its check (phase 1; no test is converted)
+
+- [ ] 1.1 Conductor: once `fast-suite` is on `origin/main`, merge `origin/main` into this branch and
+  re-check every path, test name, line number and helper this plan names (`design.md` D-3, D-7, D-8,
+  D-11, D-13; `proposal.md` Impact; this file), the split names of the test files and `gitRepo()`'s
+  template among them. Edit the three files in the same commit for each one the merge moved, split
+  or renamed, and the gate rows for the merged `Gates:` line. Check: `git log -1 --format=%s` names
+  the merge; `grep` of each path this file names finds it on disk (the list and its result in the
+  commit message); `openspec validate git-seam-tests --type change --strict` passes.
+- [ ] 1.2 The seam block in `plugins/openspec/hooks/guard.mjs` (D-1): the two marker lines,
+  `spawnGit`, `execGit`, `useGit`, the runner symbol, `spawnSync` added to the guard's
+  `node:child_process` import. New `plugins/openspec/hooks/git-seam.test.mjs` with S-1 to S-4 (D-11),
+  linked in `scripts/test-map.json` from `plugins/openspec/hooks/guard.mjs` (D-13). Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/git-seam.test.mjs` passes and
+  `node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs` passes (the lone-guard test).
+- [ ] 1.3 The copies (D-2): the block inline in `plugins/openspec/hooks/machine-probe.mjs` (its
+  import gains `execFileSync`, its `gitIn` calls `spawnGit`); new
+  `plugins/core/skills/review-change/scripts/git-seam.mjs`; `review-round.mjs` lines 195 and 216 call
+  `execGit` from it; the map key of D-13 for the new module. Check:
+  `node scripts/test-suite.mjs plugins/core/skills/review-change/scripts/review-round.test.mjs plugins/openspec/hooks/roadmap-loop-upfront.test.mjs`
+  passes.
+- [ ] 1.4 Route every call site of D-3 through the seam with its arguments and options unchanged, the
+  imports of D-1 included (`change-loop.mjs`, `conduct-check.mjs`, `deliver-check.mjs`,
+  `flow-check.mjs`, `guard.mjs`, `merge-setup.mjs`, `project-loop.mjs`, `release-merge.mjs`,
+  `roadmap-loop.mjs`, `run-file.mjs`, `status-line.mjs`, `train-loop.mjs`,
+  `skills/devkit/scripts/changes-under-way.mjs`, `github-setup.mjs`, `project-settings.mjs`). Edit the
+  one pinned source test D-3 names, `status-line.test.mjs`'s subtest
+  `every spawned program is node, git or the injected state command`, with the invariant, layer and
+  suite of D-3's row in the commit message. Check: `node scripts/test-suite.mjs --own-files` passes
+  (the hooks' own tests on real git: no output, exit code or side effect changed, AC-10).
+- [ ] 1.5 The seam check (D-4) in `git-seam.test.mjs`: the scan, its three rules, the non-literal
+  table with reasons, the copy comparison, the exception table of D-2 with reasons, the reads and
+  imports of the first assumption, and the scan of fake-enabled test files; tests C-1 to C-11 and
+  H-1 (D-11). Write `openspec/changes/git-seam-tests/proof/seam-scan.txt`: the scan's command, the
+  head, every non-literal call and every exception with its reason, and "no git spawn outside the
+  seam". A hit the table lacks goes into it with its reason in this commit. Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/git-seam.test.mjs` passes, and C-2 to C-11 each
+  fail when their guard is removed (seen before the guard is written).
+- [ ] 1.6 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-2,
+  AC-10 (phase 1 part).
+
+## 2. The fake, the switch and child processes (phase 2; no test file turns the fake on)
+
+- [ ] 2.1 `scripts/git-fake.mjs`'s repositories, the table, the refusals, the process shape and the
+  on-disk folder of D-5. New `plugins/openspec/hooks/git-fake.test.mjs` with F-1 to F-10 (D-11); the
+  map entries of D-13 for `scripts/git-fake.mjs` and the new test. Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/git-fake.test.mjs` passes, and
+  `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/git-fake.test.mjs` passes
+  (F-1's differential cases on both sides).
+- [ ] 2.2 `suiteGitMode`, `fakeGitFile()` with its `beforeEach`/`afterEach` refusal check, and
+  `realGit(t)` (D-6); tests W-1, W-4, W-5 and F-6 (the refusal a caught error hides). Check: the two
+  commands of 2.1 pass.
+- [ ] 2.3 Child processes (D-6): `spawnNodeSync`, `spawnNode`, `fakeGitEnv`, `afterChild`, the state
+  file, `scripts/git-fake-preload.mjs`, the read-back and its refusal of two writers; its map entry
+  (D-13); tests P-1 to P-6. Check: the two commands of 2.1 pass.
+- [ ] 2.4 The runner (D-6): `scripts/test-suite.mjs` refuses a bad `DEVKIT_SUITE_GIT` (exit 2) and runs
+  every file with `DEVKIT_SUITE_GIT=real` when `--own-files` picks the whole suite for a train branch;
+  tests W-2 and W-3; the map links `git-fake.test.mjs` from `scripts/test-suite.mjs`. Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/git-fake.test.mjs plugins/openspec/hooks/test-suite.test.mjs`
+  passes.
+- [ ] 2.5 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-3
+  (the fake), AC-4 (the runner), AC-5, AC-6 (phase 2 part).
+
+## 3. The conversions (phase 3, by the batches of D-8)
+
+- [ ] 3.1 Batch 0, the fixtures (D-8 row 0): `test-fixtures.mjs`, `change-loop-fixtures.mjs`,
+  `change-loop-remote-fixtures.mjs`, `deliver-check-fixtures.mjs`, `delivery-train-fixtures.mjs`,
+  `roadmap-loop-fixtures.mjs` route git through the seam and their Node children through the
+  wrappers, and `gitRepo()`'s template follows D-8; no test file turns the fake on yet. The commit
+  message names row 0's invariant. Check: `node scripts/test-suite.mjs --own-files` passes (on real
+  git, the suite as before) and the C-11 scan passes for the fixtures.
+- [ ] 3.2 Batch 1 (D-8 rows 1), one commit per file: `fakeGitFile()`, the D-7 marks with
+  `realGit(t)`, git through the fixtures' `git()`, Node children through the wrappers, names and
+  assertions unchanged; the commit message names the row's invariant, the hook module as its layer
+  and the file as its suite. A test that needs real git under a D-7 rule and is not in the table is
+  added to D-7's table in the same commit; a form the fake lacks is added to `scripts/git-fake.mjs`
+  with its F-1 case in the same commit. Check, per file:
+  `node scripts/test-suite.mjs <file>` and `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs <file>`
+  pass, and C-11 passes.
+- [ ] 3.3 Batch 2 (D-8 rows 2), the same way, with the remote and merge forms of D-5 each added with
+  its F-1 case when the first file needs it. Check, per file: the two commands of 3.2 pass, and C-11
+  passes.
+- [ ] 3.4 Gate: `node scripts/test-suite.mjs --own-files && DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files && python3 scripts/check.py`
+  green; AC-3, AC-4, AC-6, AC-7 (phase 3 part).
+
+## 4. CI, the train, the documents and the proof (phase 4)
+
+- [ ] 4.1 The train's command of D-10 in `openspec/config.yaml`; the expected train line of
+  `test-suite.test.mjs`'s
+  `selective-tests-by-map-2 AC-5 T-30 the config names the selective command as the test command and the gate, and the train keeps the whole command`
+  becomes D-10's (invariant, layer and suite of D-11 in the commit message); test W-6. Before the
+  edit, grep every suite file for `node scripts/test-suite.mjs && python3 scripts/check.py` and for
+  `DEVKIT_SUITE_GIT`, and list the hits in the commit message (D-11). Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs plugins/openspec/hooks/git-fake.test.mjs`
+  passes.
+- [ ] 4.2 The `env:` of the `Test suite` step of `.github/workflows/ci.yml` (D-10), its command line
+  unchanged; test W-7. Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs plugins/openspec/hooks/git-fake.test.mjs`
+  passes (the two `ci.yml` pins of `test-tmp.test.mjs` unchanged).
+- [ ] 4.3 `scripts/test-map.json` holds every entry of D-13. Check:
+  `node scripts/test-suite.mjs --own-files` prints no `refused:` line and its `selected` lines name
+  `git-seam.test.mjs` and `git-fake.test.mjs`.
+- [ ] 4.4 The documents of D-13 (`CONTRIBUTING.md`, `CLAUDE.md`, `docs/openspec-flow.md`), their time
+  figures left for 4.8. Before each edit, grep every suite file for the sentence or row it rewrites
+  and list the pins in the commit message; a pinned text changes only with its test, in the same
+  commit. Check: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` passes.
+- [ ] 4.5 `openspec/changes/git-seam-tests/proof/hook-diff.txt` (D-12, AC-10): every changed line of
+  the production scripts of the four folders against the base, classified; no line outside the
+  classes. Check: the file ends `defects: 0`.
+- [ ] 4.6 Conductor: after the last merge of the base, the counts of D-12 on the base copy and on the
+  head with the switch unset, six parallel lists, never while another suite runs: append the per-file
+  table of every suite file to `proof/classification.txt` (AC-1) and write `proof/fake-count.txt`
+  (AC-3, AC-7): the head's real calls by test beside their D-7 rule. Check: `proof/fake-count.txt`
+  ends `tests with real calls and no D-7 rule: 0`.
+- [ ] 4.7 Conductor: under one lock (D-12), the base copy's whole suite, the head's whole suite under
+  the switch and on the fake, each with `--reporter=tap`, then the gate pair on the fake and under the
+  switch: `proof/times.txt` (each figure against D-9's targets, as measured) and
+  `proof/same-tests.txt` (AC-9, both diffs empty). Before the runs, ask the coordinator to hold
+  merges of `main` for their length. Check: both whole runs on the head end `0 fail`, and
+  `proof/same-tests.txt` says both diffs are empty.
+- [ ] 4.8 The suite and gate times the documents state (`CLAUDE.md`, `CONTRIBUTING.md`,
+  `docs/openspec-flow.md`) become 4.7's figures; grep the suite for each sentence first, as in 4.4.
+  Check: `python3 scripts/check.py` passes and each figure in the documents is one of
+  `proof/times.txt`.
+- [ ] 4.9 Gate: `node scripts/test-suite.mjs --own-files && DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate git-seam-tests --type change --strict`
+  green, and the two new test files pass with `GITHUB_HEAD_REF=git-seam-tests GITHUB_BASE_REF=main`
+  set as CI sets them; AC-4, AC-8, AC-9, AC-10 (with 4.7's whole runs).
+
+## Workflow follow-up
+
+- The first train after the merge and the first push to `main` run the whole suite under the switch
+  in CI (AC-4); a red run there goes to the coordinator with the train's bisection.
+- Archive the change after the review bench approves and the pull request merges.
