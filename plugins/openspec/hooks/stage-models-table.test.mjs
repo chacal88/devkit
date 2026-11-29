@@ -22,6 +22,9 @@ import {
   HERE, SKILL, OFFLINE, STAGES, VALUES, DEFAULTS, tableText, featWith, nextIn, PLAN_OF, devkit, lite, at, typedAt, modelLine, FAILED, DONE,
   subagentFile,
 } from './stage-models-fixtures.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- the fixtures
 
