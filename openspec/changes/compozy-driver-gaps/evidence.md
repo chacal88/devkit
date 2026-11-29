@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=7 commit=d556455678354c9cb808af24ac521befc3205fa2 -->
-Commit: d556455678354c9cb808af24ac521befc3205fa2
+<!-- devkit-stage evidence result=passed attempt=8 commit=d49a6ab8d984ce653700ded69abea28d5962f651 -->
+Commit: d49a6ab8d984ce653700ded69abea28d5962f651
 
 # Evidence: compozy-driver-gaps
 
@@ -10,6 +10,17 @@ Verified at the commit above, branch `compozy-driver-gaps`, no uncommitted chang
 `proof/real-run.md` (task 5.1, AC-8); its files sit under `proof/real-run/`. Nobody typed in that
 run: every human gate of it (the grill answer, the `ask_blocked` retries) was answered by the proof
 session the coordinator opened, with `compozy loop respond`.
+
+Stacked head (added at attempt 8): the branch is stacked on `git-seam-tests` (merged) and `main`; the code
+head is `a1109364f2b8b363c7190be1d5e4f19a3227706d` and the header commit is the later commit that only adds
+the final `proof/` files. The final gates (`FINAL` rows below) ran on the Mac, not on this machine; the older
+gate rows ran on avell before the stack and are history.
+
+- The git-seam merge needed one code fix: `defaultSpawn` in `compozy-driver.mjs` now reuses `defaultExec`;
+  `git-seam.test.mjs` C-1 had failed on a second non-literal spawn.
+- The ADR was numbered 0043 by hand (commit `434c9aac`).
+- A simulated train join (`release-merge.mjs --merge` on `origin/main`) resolved touching only release files
+  (`CHANGELOG`, versions, `docs/openspec-flow.md`).
 
 Scope of what the real run proves, stated plainly:
 
@@ -44,12 +55,18 @@ The train command on `origin/main` (`openspec/config.yaml`, `devkit.delivery.tra
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| 5.9 | `node scripts/test-suite.mjs --own-files` | pass: the whole selection at this commit (after the third merge of main, `bdded3b9`), green; `proof/gate-5.9-head3.txt` holds its 67 `selected` lines (counted: 67, one per file) and the line `suite: 67 files, 4400 tests, 4396 pass, 0 fail, 1794.4s, concurrency 2`. History, kept: `proof/gate-5.9-head2.txt` (`suite: 67 files, 4372 tests, 4368 pass, 0 fail, 1759.8s, concurrency 2`), `proof/gate-5.9-head.txt` (`suite: 67 files, 4370 tests, 4366 pass, 0 fail, 2267.5s, concurrency 2`) and the run after the second merge of main (`3b4e19dd`, `proof/gate-5.9-final.txt`, one fail in `guard.test.mjs` "multi-roadmaps D-14 config", fixed in `eb866ef4`, `proof/gate-5.9-final-note.md`). |
-| 5.9 | `python3 scripts/check.py` | pass: `all checks passed` (run in this verification at the commit above, exit 0; the train's command also holds this part) |
-| 5.9 | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date` (exit 0, run in this verification at the commit above) |
-| 5.9 | `node scripts/test-suite.mjs --own-files --direct` | pass: `proof/gate-5.9-direct3.txt` holds its 44 `selected` lines (counted: 44) and the line `suite: 44 files, 2792 tests, 2788 pass, 0 fail, 1319.5s, concurrency 2`. History, kept: `proof/gate-5.9-direct2.txt` (`suite: 44 files, 2784 tests, 2780 pass, 0 fail, 1224.3s, concurrency 2`) and `proof/gate-5.9-direct.txt` (`suite: 44 files, 2782 tests, 2778 pass, 0 fail, 1369.4s, concurrency 2`). |
-| 5.9 | `python3 scripts/gen-catalog.py --check` | pass: exit 0 (run in this verification at the commit above) |
+| 5.9 | `node scripts/test-suite.mjs --own-files` | pass: the whole selection at this commit (after the third merge of main, `bdded3b9`), green; `proof/gate-5.9-head3.txt` holds its 67 `selected` lines (counted: 67, one per file) and the line `suite: 67 files, 4400 tests, 4396 pass, 0 fail, 1794.4s, concurrency 2`. History, kept: `proof/gate-5.9-head2.txt` (`suite: 67 files, 4372 tests, 4368 pass, 0 fail, 1759.8s, concurrency 2`), `proof/gate-5.9-head.txt` (`suite: 67 files, 4370 tests, 4366 pass, 0 fail, 2267.5s, concurrency 2`) and the run after the second merge of main (`3b4e19dd`, `proof/gate-5.9-final.txt`, one fail in `guard.test.mjs` "multi-roadmaps D-14 config", fixed in `eb866ef4`, `proof/gate-5.9-final-note.md`). Earlier run on avell before the stack, kept as history; the final run is the `FINAL` row below. |
+| 5.9 | `python3 scripts/check.py` | pass: `all checks passed` (run in this verification at the commit above, exit 0; the train's command also holds this part). Rerun for the FINAL head on the Mac at `a1109364` (exit 0, `proof/checks-final.txt`). |
+| 5.9 | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date` (exit 0, run in this verification at the commit above). Rerun for the FINAL head on the Mac at `a1109364` (exit 0, `proof/checks-final.txt`). |
+| 5.9 | `node scripts/test-suite.mjs --own-files --direct` | pass: `proof/gate-5.9-direct3.txt` holds its 44 `selected` lines (counted: 44) and the line `suite: 44 files, 2792 tests, 2788 pass, 0 fail, 1319.5s, concurrency 2`. History, kept: `proof/gate-5.9-direct2.txt` (`suite: 44 files, 2784 tests, 2780 pass, 0 fail, 1224.3s, concurrency 2`) and `proof/gate-5.9-direct.txt` (`suite: 44 files, 2782 tests, 2778 pass, 0 fail, 1369.4s, concurrency 2`). Earlier run on avell before the stack, kept as history; the final run is the `FINAL` row below. |
+| 5.9 | `python3 scripts/gen-catalog.py --check` | pass: exit 0 (run in this verification at the commit above). Rerun for the FINAL head on the Mac at `a1109364` (exit 0, `proof/checks-final.txt`). |
 | 5.9 | `claude plugin validate .` | pass: exit 0, output ends `Validation passed` (run in this verification) |
+| 5.9 FINAL | `node scripts/test-suite.mjs --own-files` | pass: FINAL, run on the Mac (not avell) at code sha `a1109364f2b8b363c7190be1d5e4f19a3227706d`, fake git mode (the default); `proof/gate-final-fake.txt` holds its 68 `selected` lines (counted: 68) and the line `suite: 68 files, 4418 tests, 4414 pass, 0 fail, 365.1s, concurrency 10`, `exit: 0` |
+| 5.9 FINAL | `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files` | pass: FINAL, run on the Mac at `a1109364`, real git mode; `proof/gate-final-real.txt` holds its 68 `selected` lines (counted: 68) and the line `suite: 68 files, 4418 tests, 4414 pass, 0 fail, 734.7s, concurrency 10`, `exit: 0` |
+| 5.9 FINAL | `node scripts/test-suite.mjs --own-files --direct` | pass: FINAL, run on the Mac at `a1109364`, fake git mode; `proof/gate-final-direct.txt` holds its 45 `selected` lines (counted: 45) and the line `suite: 45 files, 2810 tests, 2806 pass, 0 fail, 218.2s, concurrency 10`, `exit: 0` |
+| 5.9 FINAL | `python3 scripts/check.py` | pass: `all checks passed`, exit 0, on the Mac at `a1109364` (`proof/checks-final.txt`) |
+| 5.9 FINAL | `python3 scripts/gen-catalog.py --check` | pass: exit 0, on the Mac at `a1109364` (`proof/checks-final.txt`) |
+| 5.9 FINAL | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date`, exit 0, on the Mac at `a1109364` (`proof/checks-final.txt`) |
 
 Review round 1: its fixes (the `trainConfirm` concurrency guard, the skill-bullet test, the test-map prose) are in commit `1cdb47de`; the gate runs above are at the head after them.
 
@@ -82,3 +99,5 @@ rerun 177/177), `gate-3.9.txt`, `gate-4.9.txt`, `gate-5.9-after-merge.txt`, `gat
   entry to be the last one in the `ADRs:` line of `openspec/config.yaml`, so every later change that adds
   an ADR trips on it (this change did, at the second merge of main). The pin should stop depending on
   the order of the line.
+- A draft PR still boards the train.
+- The train's join renumbering an unnumbered ADR is refused by `devkit-reviews`, so the ADR is numbered by hand.
