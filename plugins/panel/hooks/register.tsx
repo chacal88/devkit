@@ -1,24 +1,35 @@
-// devkit-panel: the read-only panels of the devkit flow (coordination-panels, ADR [coordination-panels]). It draws the roadmap panel
-// (D-7), the band (D-11) and, in the second pane opened only on a press, the help panel (D-10) from the reads of D-4: on open the session's branch; then, every read, the session's change's state with
-// the board, the state of each in-progress change of the boards on this clone once the board lands, and the session's change's
-// `tasks.md` once its state lands; on open, on Refresh, at a main-loop turn's end and every 5 minutes, each only while the pane is
-// open, one read at a time, under one cap of 4 processes, and paused 15 minutes after a rate-limit line (D-12). Nothing here submits
-// or fills a prompt, calls a tool, reads a transcript, opens a session or writes a file; nothing is kept outside `$.state`.
+// devkit-panel: the read-only panels of the devkit flow (coordination-panels, ADR [coordination-panels]). The main pane shows the
+// roadmap panel (D-7) or the change panel of one change (D-8): on open the session's branch picks it (D-6), a press on a line of this
+// clone under In progress shows that change's panel and "› Roadmap" the roadmap panel again. The band (D-11) sits above the prompt
+// box; the second pane, opened only on a press, shows the stage detail (D-9), one document of the change shown read at its press
+// (D-20), or the help panel (D-10); a back link clears its subject itself, and a close the person raises clears it too. No link is
+// drawn. The reads of D-4: on open the session's branch; then, every read, the state of the session's change and of the change
+// shown with the board, the state of each in-progress change of the boards on this clone once the board lands, and, once a state
+// names its root, the shown change's `flow-check`, `tasks.md` and `proposal.md`, or the `tasks.md` alone of the session's change
+// behind another panel; on open, on Refresh, at a main-loop turn's end and every 5 minutes, each only while the pane is open, one
+// read at a time, under one cap of 4 processes, and paused 15 minutes after a rate-limit line (D-12). `/devkit-panel status
+// [roadmap|change|stage|help]` and the tool print a screen from the last read. Nothing here submits or fills a prompt, calls a tool,
+// reads a transcript, opens a session or writes a file; nothing is kept outside `$.state`.
 
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { PanelsDetail, PanelsView as PanelView } from '../types'
+import type { PanelsChange, PanelsDetail, PanelsShown, PanelsView as PanelView } from '../types'
 import { bandLine, renderBand } from './band'
+import { changeRows, folderOf } from './change-panel'
+import { documentBody, documentLabel, documentRows } from './document-screen'
 import { helpRows } from './help-panel'
 import { langOf } from './i18n'
 import type { Lang } from './i18n'
 import { stateIdsOf } from './model'
 import { isDevkitProject, locateChecker, readProject } from './project'
-import { READS_AT_ONCE, readBoard, readChangePhases, readSessionChange, readState, readStates, slotsOf } from './reads'
+import { READS_AT_ONCE, readBoard, readChange, readDocument, readSessionChange, readStates, slotsOf } from './reads'
+import type { ChangeReads } from './reads'
 import { roadmapRows } from './roadmap-panel'
+import type { RoadmapCtx } from './roadmap-panel'
 import { renderRows, rowsText } from './rows'
 import type { Press, Row } from './rows'
+import { stageRows } from './stage-detail'
 import { panelText } from './text'
 import type { PanelText } from './text'
 
@@ -29,15 +40,22 @@ const DETAIL = 'devkit-panel-detail'
 const TICK_MS = 5 * 60_000
 /** A rate-limit line pauses the reads for a quarter of GitHub's hourly window (D-12). */
 const PAUSE_MS = 15 * 60_000
+/** The words of `/devkit-panel status <word>`, one per screen (D-12). */
+const SCREEN_WORDS = ['roadmap', 'change', 'stage', 'help'] as const
+type ScreenWord = (typeof SCREEN_WORDS)[number]
+const isScreenWord = (word: string): word is ScreenWord => (SCREEN_WORDS as readonly string[]).includes(word)
 
 const EMPTY: PanelView = { kind: 'report', errors: { states: {} } }
+const ROADMAP: PanelsShown = { kind: 'roadmap' }
 
 // Change the tag when the view's fields change: it declines what an earlier version stored (the old pane's `view-4` included).
 const view = atom({ plugin: 'devkit-panel', key: 'view' } as const, EMPTY, { shape: 'panels-1' })
 const isReading = atom({ plugin: 'devkit-panel', key: 'isReading' } as const, false)
 /** The change of the session's branch, read when the pane opens (D-6); null on no change's branch. */
 const sessionChange = atom({ plugin: 'devkit-panel', key: 'sessionChange' } as const, null)
-/** The lists a press unfolded (`archived:<roadmap>`, D-5). */
+/** The panel the main pane shows (D-5, D-6). */
+const shown = atom({ plugin: 'devkit-panel', key: 'shown' } as const, ROADMAP)
+/** The lists a press unfolded (`archived:<roadmap>`, `agents`, D-5). */
 const unfolded = atom({ plugin: 'devkit-panel', key: 'unfolded' } as const, {})
 /** The second pane's subject (D-5, D-6): set by the press that opens it, cleared by its close. */
 const detail = atom({ plugin: 'devkit-panel', key: 'detail' } as const, null, { shape: 'panels-1' })
@@ -61,10 +79,33 @@ const isDevkitRoot = async ($: EngineInterface, root: string): Promise<boolean> 
 
 const isPaneUp = async ($: EngineInterface): Promise<boolean> => (await $.ui.panes()).some(pane => pane.id === PANE)
 
+/** The id of the change the change panel shows, or null with the roadmap panel shown. */
+const shownIdOf = (s: PanelsShown): string | null => (s.kind === 'change' ? s.id : null)
+
 /**
- * One read (D-4): the opt-in, the scripts' folder, then, unless paused, the branch when the pane opens, the session's change's state
- * with the board (step 1), each other in-progress id's state once the board lands (step 2), and the session's change's `tasks.md` once
- * its state lands (step 3), every process in one cap of 4.
+ * The change panel's view of one change (D-5): `change` from this read, its state kept from the last good read of the same id when
+ * this one gave none (an earlier `change` or `own` of it); its stage results kept likewise; its `tasks.md` phases and summary only
+ * from this read (a failed or rootless read draws no phase part).
+ */
+const changeOf = (id: string, isSession: boolean, reads: ChangeReads, prev: PanelView, at: number): PanelsChange => {
+  const last = prev.change?.id === id ? prev.change : undefined
+  const lastState = last?.state ?? (prev.own?.id === id ? prev.own.state : undefined)
+  const state = reads.state.value !== undefined ? { at, value: reads.state.value } : lastState
+  const flow = reads.flow?.value !== undefined ? { at, value: reads.flow.value } : last?.flow
+  return {
+    id,
+    isSession,
+    ...(state !== undefined ? { state } : {}),
+    ...(flow !== undefined ? { flow } : {}),
+    ...(reads.phases !== undefined ? { phases: reads.phases } : {}),
+    ...(reads.summary !== undefined ? { summary: reads.summary } : {}),
+  }
+}
+
+/**
+ * One read (D-4): the opt-in, the scripts' folder, then, unless paused, the branch when the pane opens (which also sets the panel
+ * shown first, D-6), the state of the change shown and of the session's change with the board (step 1), each other in-progress id's
+ * state once the board lands (step 2), and the reads under the root each step-1 state names (step 3), every process in one cap of 4.
  */
 const readOnce = async ($: EngineInterface, lang: Lang, isOpening: boolean): Promise<void> => {
   const root = await $.session.root()
@@ -85,26 +126,29 @@ const readOnce = async ($: EngineInterface, lang: Lang, isOpening: boolean): Pro
     if (isOpening) {
       const found = await readSessionChange($, root)
       await update($, sessionChange, () => found)
+      await update($, shown, (): PanelsShown => (found === null ? ROADMAP : { kind: 'change', id: found }))
     }
     const own = await read($, sessionChange)
+    const shownId = shownIdOf(await read($, shown))
     const slots = slotsOf(READS_AT_ONCE)
-    // step 1 and step 3: the session's change's state, started with the board, then its tasks.md under the root it names
-    const ownRead =
-      own === null
-        ? undefined
-        : readState($, scripts.dir, root, own, lang, slots).then(async answer => {
-            const stateRoot = answer.value?.root ?? null
-            // a failed read, or one that names no root, reads no file (D-4 step 3)
-            return { answer, phases: stateRoot === null ? undefined : await readChangePhases($, stateRoot, own) }
-          })
+    // step 1 and step 3: the change shown, and the session's change when it is not the one shown, started with the board
+    const shownRead = shownId === null ? undefined : readChange($, scripts.dir, root, shownId, lang, true, slots)
+    const ownRead = own === null || own === shownId ? undefined : readChange($, scripts.dir, root, own, lang, false, slots)
     const board = await readBoard($, scripts.dir, root, lang, slots)
-    // step 2: with no board answer there are no ids to read; the session's change is read once
+    // step 2: with no board answer there are no ids to read; a change of step 1 is read once
     const ids = board.value !== undefined ? stateIdsOf(board.value) : []
-    const answers = board.value !== undefined ? await readStates($, scripts.dir, root, ids.filter(id => id !== own), lang, slots) : undefined
-    const ownDone = ownRead === undefined ? undefined : await ownRead
-    if (answers !== undefined && own !== null && ownDone !== undefined && ids.includes(own)) answers[own] = ownDone.answer
+    const first = [shownId, own].filter((id): id is string => id !== null)
+    const answers = board.value !== undefined ? await readStates($, scripts.dir, root, ids.filter(id => !first.includes(id)), lang, slots) : undefined
+    const [shownDone, ownDone] = await Promise.all([shownRead, ownRead])
+    if (answers !== undefined) {
+      if (shownId !== null && shownDone !== undefined && ids.includes(shownId)) answers[shownId] = shownDone.state
+      if (own !== null && ownDone !== undefined && ids.includes(own)) answers[own] = ownDone.state
+    }
     const at = await $.clock.now()
-    const isLimited = board.isLimited || Object.values(answers ?? {}).some(a => a.isLimited) || ownDone?.answer.isLimited === true
+    const isLimited =
+      board.isLimited ||
+      Object.values(answers ?? {}).some(a => a.isLimited) ||
+      [shownDone, ownDone].some(d => d?.state.isLimited === true || d?.flow?.isLimited === true)
     await update($, view, (prev): PanelView => {
       const boards = board.value !== undefined ? { at, value: board.value } : prev.boards
       // each id read keeps its last good state; an id no longer in progress is dropped; with no board the last states stay
@@ -119,19 +163,28 @@ const readOnce = async ($: EngineInterface, lang: Lang, isOpening: boolean): Pro
           if (answer?.error !== undefined) stateErrors[id] = answer.error
         }
       }
-      // the session's change: its last good state kept; its phases only from this read (a failed read draws no phase part)
-      const lastOwn = prev.own?.id === own ? prev.own?.state : undefined
-      const ownState = ownDone?.answer.value !== undefined ? { at, value: ownDone.answer.value } : lastOwn
-      const ownPhases = ownDone?.phases
-      const ownError = ownDone?.answer.error
+      // the change shown (the session's or a pressed one), and the session's change behind another panel (D-5)
+      const change = shownId !== null && shownDone !== undefined ? changeOf(shownId, shownId === own, shownDone, prev, at) : undefined
+      const lastOwn = prev.own?.id === own ? prev.own?.state : prev.change?.id === own ? prev.change?.state : undefined
+      const ownState = ownDone?.state.value !== undefined ? { at, value: ownDone.state.value } : lastOwn
+      const changeError = shownDone?.state.error
+      const ownError = ownDone?.state.error
       return {
         kind: 'report',
         ...(boards !== undefined ? { boards } : {}),
         ...(states !== undefined ? { states } : {}),
-        ...(own !== null ? { own: { id: own, ...(ownState !== undefined ? { state: ownState } : {}), ...(ownPhases !== undefined ? { phases: ownPhases } : {}) } } : {}),
-        // the project's settings, for the help panel's "This project" (D-10)
+        ...(change !== undefined ? { change } : {}),
+        ...(own !== null && ownDone !== undefined
+          ? { own: { id: own, ...(ownState !== undefined ? { state: ownState } : {}), ...(ownDone.phases !== undefined ? { phases: ownDone.phases } : {}) } }
+          : {}),
+        // the project's settings, for the change panel's header and the help panel's "This project" (D-8, D-10)
         project: readProject(configText),
-        errors: { ...(board.error !== undefined ? { board: board.error } : {}), states: stateErrors, ...(ownError !== undefined ? { own: ownError } : {}) },
+        errors: {
+          ...(board.error !== undefined ? { board: board.error } : {}),
+          states: stateErrors,
+          ...(changeError !== undefined ? { change: changeError } : {}),
+          ...(ownError !== undefined ? { own: ownError } : {}),
+        },
         refreshedAt: at,
         nextAt: at + TICK_MS,
         ...(isLimited ? { pausedUntil: at + PAUSE_MS } : {}),
@@ -183,27 +236,127 @@ async function openDetail($: EngineInterface, subject: PanelsDetail, title: stri
   await $.ui.open({ id: DETAIL, title, focus: true, closeOnEscape: true })
 }
 
-/** A press of the pane: a read, unfolding a list, or the help panel in the second pane; nothing else (read-only). */
-const pressed = ($: EngineInterface, press: Press, lang: Lang, text: PanelText): void => {
+/** A press on a line under In progress (D-6): that change's panel, then a read of it, after the read under way if one is. */
+async function showChange($: EngineInterface, id: string, lang: Lang): Promise<void> {
+  await update($, shown, (): PanelsShown => ({ kind: 'change', id }))
+  await inFlight?.catch(() => undefined)
+  await readNow($, lang)
+}
+
+/** A press of the pane: a read, unfolding a list, switching the panel shown, or the stage detail or help panel in the second pane, or its close; nothing else (read-only). */
+function pressed($: EngineInterface, press: Press, lang: Lang, text: PanelText): void {
   const action = press.action
   if (action.kind === 'refresh') void readNow($, lang)
   else if (action.kind === 'unfold') void update($, unfolded, (prev): Record<string, boolean> => ({ ...prev, [action.key]: prev[action.key] !== true }))
   else if (action.kind === 'help') void openDetail($, { kind: 'help' }, text.help.title)
+  else if (action.kind === 'change') void showChange($, action.id, lang)
+  else if (action.kind === 'roadmap') void update($, shown, () => ROADMAP)
+  else if (action.kind === 'stage') void openStage($)
+  else if (action.kind === 'document') void openDocument($, action.file, action.from, text)
+  else void closeDetail($)
 }
 
-/** The main pane's rows: one line outside a devkit project or with no scripts, else the roadmap panel (D-7). */
-const mainRows = async ($: EngineInterface, text: PanelText): Promise<Row[]> => {
-  const [current, busy, now, open] = await Promise.all([read($, view), read($, isReading), $.clock.now(), read($, unfolded)])
-  if (current.kind === 'not-devkit') return [{ kind: 'text', key: 'not-devkit', text: text.notDevkit }]
-  if (current.kind === 'no-scripts') return [{ kind: 'text', key: 'no-scripts', text: text.noScripts }]
-  return roadmapRows(current, text, { now, busy, unfolded: open })
+/**
+ * A press on a document's name (D-20): the file under the shown change's folder, in the worktree its state names, read now and only
+ * now, its body cut as drawn, in the second pane in place of what it showed. With no root read there is no document to press.
+ */
+async function openDocument($: EngineInterface, file: string, from: 'change' | 'stage', text: PanelText): Promise<void> {
+  const v = shownView(await drawnNow($))
+  const root = v.change?.state?.value.root ?? null
+  if (v.change === undefined || root === null) return
+  const path = `${folderOf(root, v.change.id)}/${file}`
+  const raw = await readDocument($, path)
+  const subject: PanelsDetail = raw === undefined ? { kind: 'document', file, from, path, error: true } : { kind: 'document', file, from, path, ...documentBody(raw) }
+  await openDetail($, subject, `${v.change.id} · ${documentLabel(v, file, text)}`)
 }
 
-/** The text of `/devkit-panel status` and the tool: the shown screen as plain lines; before any read, the one not-read line. */
-const statusText = async ($: EngineInterface, text: PanelText): Promise<string> => {
-  const [current, busy] = await Promise.all([read($, view), read($, isReading)])
-  if (current.kind === 'report' && current.refreshedAt === undefined && !busy) return text.footer.notRead
-  return rowsText(await mainRows($, text)).join('\n')
+/**
+ * The stage detail's back link: clears the second pane's subject, then closes it. The panel's own `$.ui.close` is not heard by its
+ * own `ui.close` hook (the host runs a plugin's call beneath it), so the press clears the subject itself; the hook clears it on a
+ * close the person raises (Esc, the close mark).
+ */
+async function closeDetail($: EngineInterface): Promise<void> {
+  await update($, detail, () => null)
+  await $.ui.close({ id: DETAIL })
+}
+
+/** The stage detail of the change shown, in the second pane (D-9), on the press of the current stage row or of the running agent. */
+async function openStage($: EngineInterface): Promise<void> {
+  const id = shownIdOf(await read($, shown))
+  await openDetail($, { kind: 'stage' }, id ?? DETAIL)
+}
+
+/** What the screens draw from: the last read, the panel shown, the session's change, the clock, a read under way and the folds. */
+type Drawn = { v: PanelView; show: PanelsShown; own: string | null; ctx: RoadmapCtx }
+
+async function drawnNow($: EngineInterface): Promise<Drawn> {
+  const [v, busy, now, open, show, own] = await Promise.all([read($, view), read($, isReading), $.clock.now(), read($, unfolded), read($, shown), read($, sessionChange)])
+  return { v, show, own, ctx: { now, busy, unfolded: open } }
+}
+
+/**
+ * The view the change panel and the stage detail draw (D-5): `change` is the change shown; before its first read it holds only its
+ * id, and with the roadmap panel shown there is none, so both draw the no-change line.
+ */
+const shownView = (d: Drawn): PanelView => {
+  const id = shownIdOf(d.show)
+  if (id !== null && d.v.change?.id === id) return d.v
+  // another change's reads are not this one's: its error goes with it
+  const errors = { ...d.v.errors }
+  delete errors.change
+  const v: PanelView = { ...d.v, errors }
+  if (id === null) delete v.change
+  else v.change = { id, isSession: id === d.own }
+  return v
+}
+
+/** Whether the change shown has a state read that answered or failed (D-12: else `change` and `stage` print the no-change line). */
+const isShownRead = (d: Drawn): boolean => {
+  const id = shownIdOf(d.show)
+  return id !== null && d.v.change?.id === id && (d.v.change.state !== undefined || d.v.errors.change !== undefined)
+}
+
+/** The main pane's rows: one line outside a devkit project or with no scripts, else the panel shown (D-6). */
+const mainRows = (d: Drawn, text: PanelText): Row[] => {
+  if (d.v.kind === 'not-devkit') return [{ kind: 'text', key: 'not-devkit', text: text.notDevkit }]
+  if (d.v.kind === 'no-scripts') return [{ kind: 'text', key: 'no-scripts', text: text.noScripts }]
+  return d.show.kind === 'change' ? changeRows(shownView(d), text, d.ctx) : roadmapRows(d.v, text, d.ctx)
+}
+
+/** The second pane's rows: the stage detail of the change shown, one of its documents, or the help panel; with no subject (closed) nothing. */
+const detailRows = (d: Drawn, subject: PanelsDetail | null, text: PanelText, lang: Lang): Row[] => {
+  if (subject?.kind === 'stage') return stageRows(shownView(d), text, d.ctx)
+  if (subject?.kind === 'document') return documentRows(shownView(d), subject, text)
+  if (subject?.kind === 'help' && d.v.project !== undefined) return helpRows(d.v.project, text, lang)
+  return []
+}
+
+/** One screen by its word (D-12): from the last read, switching nothing. */
+const screenRows = (d: Drawn, word: ScreenWord, text: PanelText, lang: Lang): Row[] => {
+  if (word === 'roadmap') return roadmapRows(d.v, text, d.ctx)
+  if (word === 'help') return d.v.project === undefined ? [{ kind: 'text', key: 'not-read', text: text.footer.notRead }] : helpRows(d.v.project, text, lang)
+  if (!isShownRead(d)) return [{ kind: 'text', key: 'no-change', text: text.status.noChange }]
+  return word === 'change' ? changeRows(shownView(d), text, d.ctx) : stageRows(shownView(d), text, d.ctx)
+}
+
+/**
+ * The text of `/devkit-panel status [<word>]` and the tool, as plain lines from the last read; nothing runs. With no word the screen
+ * the main pane shows; before any read, the one not-read line; outside a devkit project or with no scripts, its one line.
+ */
+async function statusText($: EngineInterface, text: PanelText, lang: Lang, word?: ScreenWord): Promise<string> {
+  const d = await drawnNow($)
+  if (d.v.kind === 'report' && d.v.refreshedAt === undefined && !d.ctx.busy) return text.footer.notRead
+  if (word === undefined || d.v.kind !== 'report') return rowsText(mainRows(d, text)).join('\n')
+  return rowsText(screenRows(d, word, text, lang)).join('\n')
+}
+
+/** `/devkit-panel [status [roadmap|change|stage|help]]`: no word toggles the pane, `status` prints a screen, anything else the usage line. */
+async function commandText($: EngineInterface, args: string, text: PanelText, lang: Lang): Promise<string> {
+  const words = args.trim().split(/\s+/).filter(w => w !== '')
+  if (words.length === 0) return text.command[await togglePane($, text, lang)]
+  const word = words[1]
+  if (words[0] !== 'status' || words.length > 2 || (word !== undefined && !isScreenWord(word))) return text.status.usage
+  return statusText($, text, lang, word)
 }
 
 export const register: Register = (on, options) => {
@@ -212,10 +365,14 @@ export const register: Register = (on, options) => {
 
   // the registrations; nothing is read at session start (D-12)
   on('session.start', async ($, e, next) => {
-    await $.command.register({ name: 'devkit-panel', description: 'Toggle the devkit panel (status: print it as text)', argumentHint: '[status]' })
+    await $.command.register({
+      name: 'devkit-panel',
+      description: 'Toggle the devkit panel (status [roadmap|change|stage|help]: print a screen as text)',
+      argumentHint: '[status [roadmap|change|stage|help]]',
+    })
     await $.tool.register({
       name: 'status',
-      description: 'The devkit panel as text, from its last read: every roadmap and the changes in progress. Read-only; runs nothing.',
+      description: 'The devkit panel the pane shows, as text, from its last read: the roadmap panel or the change panel. Read-only; runs nothing.',
     })
     $.clock.every(TICK_MS, () => {
       void readIfUp($, lang)
@@ -231,29 +388,35 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  // `/devkit-panel` toggles the pane; `/devkit-panel status` prints the last read and runs nothing. A hook that fails hands the command on.
-  on('command.run', { command: 'devkit-panel' }, async ($, e) => {
-    if (e.args.trim() === 'status') return { text: await statusText($, text) }
-    return { text: text.command[await togglePane($, text, lang)] }
-  }).catch(($, e, next) => (next.called ? undefined : next(e)))
+  // `/devkit-panel` toggles the pane; `/devkit-panel status [<word>]` prints a screen of the last read and runs nothing. A hook that
+  // fails hands the command on.
+  on('command.run', { command: 'devkit-panel' }, async ($, e) => ({ text: await commandText($, e.args, text, lang) })).catch(($, e, next) =>
+    next.called ? undefined : next(e),
+  )
 
-  // the model's view: the same text, from the last read; nothing runs. A hook that fails names itself.
+  // the model's view: the screen the pane shows, from the last read; nothing runs. A hook that fails names itself.
   // @ts-ignore TS2589 on the 2.1.321 types only (the matcher over every tool's input is too deep there); the 2.1.317 types accept it
-  on('tool.call', { tool: 'mcp__devkit-panel__status' }, async $ => ({ result: await statusText($, text) })).catch(($, e, next) =>
+  on('tool.call', { tool: 'mcp__devkit-panel__status' }, async $ => ({ result: await statusText($, text, lang) })).catch(($, e, next) =>
     next.called ? undefined : { deny: `${$.plugin.name}: status failed: ${next.error.message ?? next.error.kind}` },
   )
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button, Link, Code } = $.ui.resolve(e)
-    return renderRows({ Box, Text, Button, Link, Code }, await mainRows($, text), press => pressed($, press, lang, text))
+    const { Box, Text, Button, Code, Markdown } = $.ui.resolve(e)
+    return renderRows({ Box, Text, Button, Code, Markdown }, mainRows(await drawnNow($), text), press => pressed($, press, lang, text))
   })
 
-  // the second pane (D-6): the help panel from the last read's project settings; with no subject (closed) it holds nothing
+  // the second pane (D-6): the stage detail of the change shown or the help panel; with no subject (closed) it holds nothing
   on('ui.render', { component: 'Pane', requestId: DETAIL }, async ($, e) => {
-    const { Box, Text, Button, Link, Code } = $.ui.resolve(e)
-    const [subject, current] = await Promise.all([read($, detail), read($, view)])
-    const rows = subject?.kind === 'help' && current.project !== undefined ? helpRows(current.project, text, lang) : []
-    return renderRows({ Box, Text, Button, Link, Code }, rows, press => pressed($, press, lang, text))
+    const { Box, Text, Button, Code, Markdown } = $.ui.resolve(e)
+    const [d, subject] = await Promise.all([drawnNow($), read($, detail)])
+    return renderRows({ Box, Text, Button, Code, Markdown }, detailRows(d, subject, text, lang), press => pressed($, press, lang, text))
+  })
+
+  // the second pane closed by the person (Esc, its close mark): its subject goes, and the close is never refused. The back link's own
+  // `$.ui.close` does not reach this hook; its press clears the subject itself (closeDetail)
+  on('ui.close', { id: DETAIL }, async ($, e, next) => {
+    await update($, detail, () => null)
+    return next(e)
   })
 
   // the band (D-11): the engine's under a survey and outside a devkit project; else its line and the button that only opens the pane

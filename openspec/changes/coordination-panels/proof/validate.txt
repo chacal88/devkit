@@ -1,0 +1,7 @@
+# Task 5.2 (coordination-panels): the bundled binary's `plugin validate plugins/panel` report, its `calls:` line and its result,
+# run on 2026-11-29 on the phase 5 code (binary 2.1.331), the home folder as ~. The line names none of $.prompt.fill,
+# $.prompt.submit, $.prompt.read, $.tool.call, $.session.messages, $.fs.write, $.store, $.clock.after, $.session.send.
+# Command: "$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin validate plugins/panel
+
+  ❯ ./register.tsx calls: $.clock.every, $.clock.now (via drawnNow, readOnce), $.command.register, $.env.get (via locateChecker), $.fs.exists (via devkitConfig, readJson, readSessionChange), $.fs.read (via devkitConfig, readChangePhases, readChangeSummary, readDocument, readJson), $.process.run (via readJson, readSessionChange), $.session.root, $.state.get, $.state.set, $.tool.register, $.ui.close (via closeDetail, togglePane), $.ui.open (via openDetail, openPane), $.ui.panes (via isPaneUp), $.ui.resolve
+✔ Validation passed

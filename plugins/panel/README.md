@@ -1,74 +1,55 @@
 # devkit-panel
 
-A side pane in the Claude desktop app that shows the change this session conducts, drawn from the devkit checkers (`conduct-check` and `deliver-check` of [devkit-openspec](../openspec/README.md), 0.10.0 or newer). It is read-only: it starts no session, writes no file, schedules nothing beyond its own refresh while the pane is open, and never submits a prompt. Its buttons put the owner's next command in the prompt box; the owner presses Enter.
+A side pane in the Claude desktop app that shows where the work stands: every roadmap's board, the change this session runs with its stages, the stage it is at, and the commands that work. It reads what the devkit-openspec scripts answer (the change state, a JSON board of every roadmap and the stage results of the change shown) and a few files of that change. It is read-only: it starts no session, writes no file, fills or submits no prompt and calls no tool; you type the commands in the conversation.
 
 ```bash
 claude plugin install devkit-openspec@devkit --scope project
 claude plugin install devkit-panel@devkit --scope project
 ```
 
-Run at the project root, or add the pack to the project's `.claude/settings.json` (see [getting-started](../../docs/getting-started.md#1-opt-the-project-in)). The pack is a Claude Code mod (function hooks), so it loads in the Claude desktop app's bundled Claude Code; the guide is [docs/openspec-flow.md](../../docs/openspec-flow.md#the-panel-devkit-panel).
+Run at the project root, or add the pack to the project's `.claude/settings.json` (see [getting-started](../../docs/getting-started.md#1-opt-the-project-in)). The pack is a Claude Code mod (function hooks), so it loads in the Claude desktop app's bundled Claude Code; the guide is [docs/openspec-flow.md](../../docs/openspec-flow.md#the-panel-devkit-panel). It needs a devkit-openspec with `roadmap-loop.mjs status --board`; an older one is one line on the roadmap panel saying to update it, and the change panel still draws.
 
-## What it shows
+## Where it draws
 
-The pane draws only in an OpenSpec devkit project: a root whose `openspec/config.yaml` has a top-level `schema: devkit` or `schema: devkit-lite`, the same opt-in the hooks read. Elsewhere it shows one line and runs nothing. A checker older than `0.10.0` is one `old-checker` line and nothing runs.
+The pane draws only in an OpenSpec devkit project: a root whose `openspec/config.yaml` has a top-level `schema: devkit` or `schema: devkit-lite`, the same opt-in the hooks read. Elsewhere it shows one line and runs nothing. In a devkit project with no devkit-openspec scripts (neither the repository's own `plugins/openspec/hooks/` nor an installed devkit-openspec) it shows one line saying to install it, and runs nothing.
 
-### The conducted change, and how it is found
+## The five screens
 
-Two signals, read in this order at every refresh; the first one that gives a change id wins.
+The layout is the one the owner approved as mocks (`openspec/changes/coordination-panels/mock/`). The main pane shows one of two panels; the second pane (`devkit-panel-detail`) opens only on a press, focused, and Esc closes it.
 
-1. **The newest run invocation in this session's transcript** (`$.session.messages()`): the `<command-name>`/`<command-args>` text or a first line `/devkit change ID` or `/<plugin>:devkit change ID` (the skill cannot be called through `Skill`), and the retired forms `/conduct ARGS`, `/<plugin>:conduct ARGS` or a `Skill` tool use of `conduct`, which old transcripts still hold. It counts when what follows `change` is one change id; free text after `/devkit` names no change. `round <n>`, an empty ARGS or anything else gives nothing, and an older single id is not used.
-2. **This session's own child sessions**: the rows of the app's `mcp__ccd_session_mgmt__list_sessions` whose `startedBy` is this session, named `<sessionPrefix><n>`. This covers a run that names no id (free text after `/devkit change`, or the retired `/conduct round <n>` of an old transcript, from before `/devkit change`) and a transcript compacted past the command. Two changes that share a prefix are never told apart this way: one line names the other id.
+- **The roadmap panel** (`devkit · manager`): one board per roadmap, `default` first, then the named roadmaps by name. Each board has its name, `<a> de <t> changes arquivadas. Faltam <n>.` (`Falta 1.` with one left), the run's places or `sem execução em andamento`, a strip of one wagon per round with lines not yet complete (`Todas as rodadas completas.` when every round with lines is), and the groups In progress, Ready to start, Waiting for another change, Stuck and a folded Archived. A line under In progress shows the change's stage count, its stage and phase, who acts and one dot per stage; a press on it shows that change's panel. A line open on another machine says so and has no press. The Now box, drawn once above the first board, counts every board: who acts, what waits for you and the changes in progress.
+- **The change panel** (`devkit · tech lead`): the change's id, the summary line of its `proposal.md`, the repository and branch, the driver and the delivery, a Now box with who acts and the next stages, one row per stage of the change's state marked done, not applicable, current or other, the agents of the flow with their stage's state, the documents present, `› Roadmap` with the archived and total lines of every roadmap (a press shows the roadmap panel), and `› Como usar`.
+- **The stage detail**, a press on the current stage row: the stage's place and title, and for the implementation stage its phases with tasks done out of total, a bar, the current phase's gate command, the last green gate and the open tasks; who is in the stage with its skills; the stage's file. Its back link `‹ <id>` closes the second pane.
+- **A document**, a press on a document's name (the change panel's Documents, or the stage detail's file): its text in the second pane, drawn as Markdown, read at the press from the worktree the change's state names, its first 400 lines and at most 90,000 characters, with a line saying where it goes on when it is longer, and its path as text in the footer. A file that cannot be read is one line with its path. Opened from the stage detail, its back link shows the stage detail again; opened from the change panel, it closes the second pane. The specs stage's folder is its path as text, with no press. The pane draws no link to a file.
+- **The help panel**, a press on `› Como usar`: the commands that work (`/devkit change`, `/devkit roadmap`, `/devkit project`, `/devkit status`, `/devkit train`, `/devkit setup`), what to do when the flow waits for you, the symbols, and this project's driver, delivery, files' language and E2E command from `openspec/config.yaml`.
 
-With neither signal the pane says no change is conducted and lists the changes in progress.
+**Which panel first.** When the pane opens it reads the session's branch: a branch that is the id of a change whose folder `openspec/changes/<id>/` is in this worktree opens on that change's panel; `main`, a detached head, a branch with no such folder or a failed read opens on the roadmap panel. A press on a line switches to that change's panel and `› Roadmap` back; neither opens a session.
 
-### The six screens
+## What it reads, and when
 
-The layout is the one the owner approved as a mock (`openspec/changes/panel-conduct-view/mock/`). The main pane draws, top to bottom:
+Every read is a devkit-openspec script run in the session's root with `--lang` of the pack's language, under one cap of 4 processes at once:
 
-- **The change**: `Esta conversa conduz`, the id, a one-line summary (the `Summary:` line of `proposal.md`, else the first sentence of its `## Why`), `<repository> · branch <branch>`.
-- **Agora** (the Now box): the current step in a few words, what is left and what comes after, who acts as a pill (`você age`, `Claude age`, `GitHub age`, `parada`, `esperando`), and `Continuar aqui` with its hint. `Aprovar plano` or `Responder retro` appear on the steps that ask for them. A phase whose heading says `owner-run` reads as the owner acting, though the checker still reports the session.
-- **Passos**: ten steps (Requisitos, Plano, Prontidão, Sua aprovação, Implementação, Provas, Revisão, PR e checks, Merge, Retro e arquivo), each with a glyph (done, partly done, current, pending) and a few words of fact. A press opens the step's detail.
-- **Pendências**: the open tasks of `tasks.md` (at most six, then `+N`), each with who it waits on; a press opens the pending detail.
-- **Documentos**: `Proposta`, `Design`, `Tarefas`, `Specs`, `Provas`, each only when its file exists.
-- **Sessões desta change**: the running and idle child sessions as `Fase n · <title>`; the archived ones are one folded row.
-- **Outras changes abertas**: folded while a change is conducted; each row has its progress (`103 de 107 tarefas`, `plano pronto · 0 de 25`) and `Conduzir`. With no conducted change the pane is the empty screen: `Nenhuma change nesta conversa`, and the open changes of the repository.
-- **Footer**: the report's age and the next tick.
+- `roadmap-loop.mjs status --board` (the JSON board of every roadmap), every read;
+- `change-loop.mjs state --change <id>`, once per id: the session's change and the change shown first, with the board; then each change in progress on the boards on this clone (none for a line open on another machine), each id once;
+- once a change's state names its worktree: for the change the change panel shows, `flow-check.mjs <id> --json` there and its `tasks.md` and `proposal.md`; for the session's own change behind another panel, its `tasks.md` alone, for the band. A failed or rootless state read starts none of them, and the change panel shows one line instead of its stages;
+- `git rev-parse --abbrev-ref HEAD` when the pane opens, and the project's `openspec/config.yaml`;
+- a document only at its press.
 
-The mod API has no modal, so the detail is a **second pane** (`devkit-panel-detail`) that a press opens: the pending list (with `Copiar`, which puts the open tasks' text on the clipboard of the surface you pressed on), a step (Implementação shows the count, a bar and the open sections; the delivery steps show their items as short lists), a document as markdown with a section index and `Abrir no editor`, another change, or an error line. It closes with Escape, `✕` or `Fechar painel`, and a button pressed inside it closes it before its toast. No refresh, timer or render opens or closes it.
-
-The conducted change refreshes at session start, when the pane opens, at the end of each main-loop turn, every 60 s while the pane is open and on `Refresh`. The other changes refresh at most every 5 minutes, and only while the pane is open. A rate-limit line from `gh` pauses the checkers for 15 minutes and the pane says so.
-
-### Pressing a child session
-
-A session row is a button when the app's `mcp__ccd_window__open_session_in` tool is listed: a press opens that session in a split (a window if the split fails). The permission answer `deny` is a toast, and `ask` lets the app ask. A refresh, a timer tick or a render never opens anything. With the tool unlisted the row is plain text and one sidebar hint says so.
+It reads when the pane opens, on `↻ Atualizar`, at the end of each of your turns and every 5 minutes, each only while the pane is open, one read at a time. A read that fails or passes its time limit keeps that read's last good answer drawn under its error line. A `gh` rate-limit line pauses the reads for 15 minutes and the footer says so. The footer says how long ago it read and when it reads next; no other time is drawn. It runs no `conduct-check` and no `deliver-check`.
 
 ## The band, the command and the tool
 
-- **The band** above the prompt, in a devkit project only: one dim line with the actor glyph, the id, the current step with its fact, what is left and who acts (`● <id> · implementação, 40 de 52 tarefas · faltam 9 · Claude age`), else the count of open changes, else "nenhuma change aberta", and an `Abrir painel` / `Fechar painel` button (the second closes the detail pane too).
-- **`/devkit-panel`** toggles the pane; **`/devkit-panel status`** prints the pane as plain text, with the conducted change, `via` (`conduct` or `children`) and its children.
-- **`mcp__devkit-panel__status`**, a tool for the model and for a headless owner: the same text after a refresh.
-
-## The buttons fill the prompt and never send
-
-Every owner button calls `prompt.fill` with one exact text and nothing else: no `prompt.submit`, no command. The button's label then reads as filled and a toast holds the text, until the next turn ends, another fill, or a prompt box that no longer holds the text. Where no prompt box can take the text (mobile, headless, a dialog in front) the same text is toasted.
-
-| Button | On | Text filled |
-|---|---|---|
-| Continuar aqui | the Now box, always | `/devkit change <id>` |
-| Conduzir | every other open change | `/devkit change <id>` |
-| Aprovar plano | `stop-plan-approval`, `approve` | pt-BR `Aprovo o plano de <id>` · en `I approve the plan of <id>` |
-| Responder retro | `stop-retro-answers` | `Approve proposal 1 of <id>` (edit the number and the verdict) |
-
-There is no Ship button: `/devkit change <id>` carries a change to its archive, and `/ship-change <id>` stays a command you can type. After a press the button reads `✓ ` plus its label and the hint reads `clique na caixa de texto e aperte Enter`.
+- **The band** above the prompt, in a devkit project only: one line, the session's change with its stage, phase, tasks done out of total and who acts, else every roadmap's changes in progress, what waits for you and the archived lines out of the total; and `Abrir painel`, which only opens the pane.
+- **`/devkit-panel`** toggles the pane. **`/devkit-panel status`** prints the screen the main pane shows, as text, from the last read; `/devkit-panel status roadmap`, `change`, `stage` or `help` prints that screen instead (`change` and `stage` print `Nenhuma change lida.` with no change panel shown or its state not read yet, and the failed-read line when that read failed). It runs nothing and switches nothing; before any read it prints `Nada lido ainda.`; another word prints the usage line `/devkit-panel [status [roadmap|change|stage|help]]`.
+- **`mcp__devkit-panel__status`**, a tool for the model and for a headless session: the text of the screen the main pane shows, from the last read; it runs nothing.
 
 ## Language
 
-The `language` option of the pack (`/config`, or the `userConfig` of the plugin) selects every pane, band and toast text: `pt-BR` (the default) or `en`; any other value is `pt-BR`. The fill texts above are the same in both languages except `Approve`.
+The `language` option of the pack (`/config`, or the `userConfig` of the plugin) selects every label and the `--lang` of every script: `pt-BR` (the default) or `en`; any other value is `pt-BR`. The stage names and reasons come from `flow-check` in that language.
 
 ## What it never does
 
-It starts no session, writes no file, never submits a prompt and sets no timer beyond its refresh. `Copiar` is a clipboard copy on your press (`$.ui.copy`): nothing is sent anywhere; the section index of a document moves the detail pane's own scroll (`$.ui.scroll`). Of the app's session tools it uses two: `list_sessions` (read) and `open_session_in` (only on your press). Validate the pack with the desktop app's bundled Claude Code (`claude plugin validate plugins/panel`): the report's `calls:` line lists `$.session.messages`, `$.prompt.read` and `$.tool.call`, and none of `$.prompt.submit`, `$.fs.write`, `$.store`, `$.clock.after` or `$.session.send`. The module keeps its state in the session only (`$.state`). The npm `claude` validates the pack too, and loads it.
+No press, refresh, timer tick or render submits or fills a prompt, starts, lists or opens a session, calls a tool or writes a file. A press only refreshes, switches the panel shown, unfolds a list, opens the stage detail, a document or the help panel, or, on the band, opens the pane. The module keeps its state in the session only (`$.state`). Validate the pack with the desktop app's bundled Claude Code (`claude plugin validate plugins/panel`): the report's `calls:` line names none of `$.prompt.fill`, `$.prompt.submit`, `$.prompt.read`, `$.tool.call`, `$.session.messages`, `$.fs.write`, `$.store`, `$.clock.after` or `$.session.send`.
 
 ## Assets
 

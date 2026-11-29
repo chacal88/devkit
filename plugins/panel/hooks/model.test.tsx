@@ -402,6 +402,11 @@ const leaves = (value: unknown, path: string): [string, string][] => {
   return [[path, '']]
 }
 
+test('the count line with one line left is singular in pt-BR, and reads 1 left. in English', () => {
+  expect(PT_BR.roadmap.count(73, 74)).toBe('73 de 74 changes arquivadas. Falta 1.')
+  expect(EN.roadmap.count(73, 74)).toBe('73 of 74 changes archived. 1 left.')
+})
+
 test('the two label tables have the same keys', () => {
   expect(leaves(EN, '').map(([p]) => p)).toEqual(leaves(PT_BR, '').map(([p]) => p))
 })

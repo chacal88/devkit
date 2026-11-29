@@ -1,4 +1,4 @@
-// The JSON board of `/devkit status` (coordination-panels D-1, D-2, D-15 T-1 to T-20). Run by `node scripts/test-suite.mjs`, in a process of
+// The JSON board of `/devkit status` (coordination-panels D-1, D-2, D-15 T-1 to T-21). Run by `node scripts/test-suite.mjs`, in a process of
 // its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs`.
 // Invariant: one placing of the roadmap's lines feeds both boards (the text board's block and the JSON board's group of every line agree,
 // and the text board's words stay as they were), and the JSON board holds, per roadmap, its name, file, the two counts, the places, the
@@ -529,4 +529,26 @@ test('T-20 every object of fixtures/board.ts has exactly the keys boardJsonOf pr
 test('T-20 fixtures/board.ts holds no home path', () => {
   assert.ok(existsSync(BOARD_FIXTURE), 'the fixture exists');
   assert.doesNotMatch(readFileSync(BOARD_FIXTURE, 'utf8'), /\/Users\/|\/home\//);
+});
+
+// ---------------------------------------------------------------- T-21: the documents follow (D-16)
+// The record carries the placeholder `ADR [coordination-panels]` on the branch, and a number after the delivery numbers it.
+
+const REPO = join(HERE, '..', '..', '..');
+const repoText = (...parts) => readFileSync(join(REPO, ...parts), 'utf8');
+
+test('T-21 the config\'s ADRs line ends with the coordination-panels entry, amending 0017', () => {
+  const line = repoText('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
+  assert.match(line, /; ADR (\[coordination-panels\]|\d{4}) the panels read the change state, a JSON board of every roadmap and the files of the change shown and of the session's own change, amends 0017\)$/, line.slice(-300));
+});
+
+test('T-21 ADR 0017\'s header is amended by the coordination-panels record, after its other Amended by lines', () => {
+  const header = repoText('docs', 'adr', '0017-a-change-state-is-derived-in-one-place.md').split('\n').slice(0, 12);
+  const amended = header.filter((l) => l.startsWith('- Amended by '));
+  assert.match(amended.at(-1) ?? '', /^- Amended by ADR (\[coordination-panels\]|\d{4}) \((coordination-panels|\d{4}-[a-z0-9-]+)\.md\)$/, amended.join('\n'));
+  assert.ok(amended.length >= 3, 'the earlier Amended by lines stay');
+});
+
+test('T-21 the guide names status --board and its JSON board (guard of task 1.4\'s sentence)', () => {
+  assert.match(repoText('docs', 'openspec-flow.md'), /`roadmap-loop\.mjs status --board --lang <l>` prints the same board of every roadmap as one JSON, `\{"version": 1, "roadmaps": \[\.\.\.\], "invalid": \[\.\.\.\]\}`/);
 });

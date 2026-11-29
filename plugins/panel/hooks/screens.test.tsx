@@ -115,7 +115,7 @@ test('D-7 #6 the Now box is drawn once, as a box, in the first board between its
   expect(flat(rows).filter(r => r.kind === 'box')).toHaveLength(1)
   const lines = textOf(FIXTURE_VIEW)
   expect(lines.indexOf('Agora · você age')).toBe(5)
-  expect(lines.indexOf('Agora · você age')).toBeLessThan(lines.indexOf('Rodadas · 54 de 65 completas'))
+  expect(lines.indexOf('Agora · você age')).toBeLessThan(lines.indexOf('Rodadas · 54 de 58 completas'))
 })
 
 test('D-7 #6 #7 #8 with nothing waiting the box reads Claude acts, nothing waits and the in-progress sum over every board, in pt-BR', () => {
@@ -177,23 +177,55 @@ test('D-13 on one board an in-progress line waiting comes before a stuck line, e
 
 // ---------------------------------------------------------------- D-7 #9: the rounds
 
-test('D-7 #9 the rounds strip: its heading counts complete rounds of all rounds, one chip per round with its glyph and counts', () => {
+test('D-7 #9 the rounds strip: its heading counts the complete rounds of the rounds with lines, one chip per open round with its glyph and counts', () => {
   const rows = roadmapRows(FIXTURE_VIEW, PT_BR, CTX)
   const strip = rows.find(r => r.kind === 'wagons')
   const chips = strip?.kind === 'wagons' ? strip.chips : []
-  expect(chips).toHaveLength(65)
-  expect(chips.slice(0, 2)).toEqual(['✓ 1 1/1', '✓ 2 1/1'])
-  expect(chips[20]).toBe('◐ 17i 1/2')
-  expect(chips[36]).toBe('○ 20b 0/1')
-  expect(chips[38]).toBe('– 22 0/0')
-  expect(textOf(FIXTURE_VIEW)).toContain('Rodadas · 54 de 65 completas')
-  expect(textOf(FIXTURE_VIEW, EN)).toContain('Rounds · 54 of 65 complete')
+  expect(chips).toHaveLength(4)
+  expect(chips).toEqual(['◐ 17i 1/2', '◐ 25d 4/6', '○ 20b 0/1', '○ 28j 0/1'])
+  expect(textOf(FIXTURE_VIEW)).toContain('Rodadas · 54 de 58 completas')
+  expect(textOf(FIXTURE_VIEW, EN)).toContain('Rounds · 54 of 58 complete')
 })
 
-test('D-7 #9 a board with no round draws the heading and no chip row', () => {
-  const rows = roadmapRows(viewOf(ONE({})), PT_BR, CTX)
-  expect(rows.filter(r => r.kind === 'wagons')).toEqual([])
-  expect(rowsText(rows)).toContain('Rodadas · 0 de 0 completas')
+/** The rows of the rounds strip of a one-board view with these rounds: its heading's text form and its chips, if any. */
+const stripOf = (rounds: unknown[], text = PT_BR): { lines: string[]; chips: string[][] } => {
+  const rows = roadmapRows(viewOf(ONE({}, { rounds })), text, CTX)
+  return {
+    lines: rowsText(rows).filter(l => /^(Rodadas|Rounds)\b|completas\.$|complete\.$/.test(l)),
+    chips: rows.flatMap(r => (r.kind === 'wagons' ? [r.chips] : [])),
+  }
+}
+const round = (label: string, delivered: number, total: number) => ({ label, title: `Round ${label}`, delivered, total })
+
+test('D-7 #9 a board with no round draws neither heading nor chip row', () => {
+  expect(stripOf([])).toEqual({ lines: [], chips: [] })
+})
+
+test('D-7 #9 a round with no line is neither a wagon nor counted in either number of the heading, in both languages', () => {
+  const rounds = [round('1', 1, 1), round('2', 1, 3), round('Notes', 0, 0)]
+  expect(stripOf(rounds)).toEqual({ lines: ['Rodadas · 1 de 2 completas'], chips: [['◐ 2 1/3']] })
+  expect(stripOf(rounds, EN)).toEqual({ lines: ['Rounds · 1 of 2 complete'], chips: [['◐ 2 1/3']] })
+})
+
+test('D-7 #9 a board whose rounds all have no line draws neither heading nor chip row', () => {
+  expect(stripOf([round('Notes', 0, 0), round('Later', 0, 0)])).toEqual({ lines: [], chips: [] })
+})
+
+test('D-7 #9 a board whose every round with lines is complete draws the all-complete line and no wagon, in both languages', () => {
+  const rounds = [round('1', 1, 1), round('Notes', 0, 0), round('2', 2, 2)]
+  expect(stripOf(rounds)).toEqual({ lines: ['Rodadas · 2 de 2 completas', 'Todas as rodadas completas.'], chips: [] })
+  expect(stripOf(rounds, EN)).toEqual({ lines: ['Rounds · 2 of 2 complete', 'Every round complete.'], chips: [] })
+})
+
+test('D-7 #4 the count line with one line left reads Falta 1., in English 1 left.', () => {
+  const v = viewOf(boardOf([{ name: 'default', archived: 73, total: 74, groups: {} }]))
+  expect(textOf(v)).toContain('73 de 74 changes arquivadas. Falta 1.')
+  expect(textOf(v, EN)).toContain('73 of 74 changes archived. 1 left.')
+})
+
+test('D-7 #4 the count line with two lines left reads Faltam 2.', () => {
+  const v = viewOf(boardOf([{ name: 'default', archived: 72, total: 74, groups: {} }]))
+  expect(textOf(v)).toContain('72 de 74 changes arquivadas. Faltam 2.')
 })
 
 // ---------------------------------------------------------------- D-7 #10 to #13: In progress
@@ -512,9 +544,11 @@ const unreadView = (error: PanelsView['errors']['change'] = { kind: 'failed', li
 const rowsOfKind = <K extends Row['kind']>(rows: readonly Row[], kind: K): Extract<Row, { kind: K }>[] =>
   flat(rows).filter((r): r is Extract<Row, { kind: K }> => r.kind === kind)
 const lineOf = (rows: readonly Row[], text: string): Extract<Row, { kind: 'line' }> | undefined => rowsOfKind(rows, 'line').find(l => l.text === text)
-/** The line of `text` that links a document (D-8 #14, D-9 #14). */
+/** The line of `text` whose press opens a document (D-8 #14, D-9 #14, D-20). */
 const docLineOf = (rows: readonly Row[], text: string): Extract<Row, { kind: 'line' }> | undefined =>
-  rowsOfKind(rows, 'line').find(l => l.text === text && l.link !== undefined)
+  rowsOfKind(rows, 'line').find(l => l.text === text && l.press?.action.kind === 'document')
+/** No line of the rows carries a `link` field (D-20: the pane draws no Link). */
+const linkFields = (rows: readonly Row[]): unknown[] => flat(rows).filter(r => 'link' in r)
 
 test('D-8 #1 the title bar reads devkit · tech lead with the Refresh button, in both languages', () => {
   expect(changeText(changeView())[0]).toBe('devkit · tech lead ↻ Atualizar')
@@ -823,12 +857,13 @@ test('D-8 #12 the Subagents heading has no running count when the current stage 
   expect(lines[0]).toBe('✓ plan-readiness-reviewer · revisão do plano · aprovou na 2ª')
 })
 
-test('D-8 #14 the documents whose stage has a result are file:// links under the change\'s folder, in both languages', () => {
+test('D-8 #14 D-20 the documents whose stage has a result are presses that open the document screen, with no link, in both languages', () => {
   const rows = changeRows(changeView(), PT_BR, CTX)
   expect(between(rowsText(rows), 'Documentos', '')).toEqual(['Requisitos', 'Decisões', 'Proposta', 'Design', 'Tarefas'])
-  // the document lines, not the stage rows of the same pt-BR titles (`Requisitos · grill`, `Tarefas · ...`): the lines with a link
-  expect(docLineOf(rows, 'Requisitos')?.link).toBe(`file://${GAPS_FOLDER}/requirements.md`)
-  expect(docLineOf(rows, 'Tarefas')?.link).toBe(`file://${GAPS_FOLDER}/tasks.md`)
+  // the document lines, not the stage rows of the same pt-BR titles (`Requisitos · grill`, `Tarefas · ...`): the lines with a document press
+  expect(docLineOf(rows, 'Requisitos')?.press?.action).toEqual({ kind: 'document', file: 'requirements.md', from: 'change' })
+  expect(docLineOf(rows, 'Tarefas')?.press?.action).toEqual({ kind: 'document', file: 'tasks.md', from: 'change' })
+  expect(linkFields(rows)).toEqual([])
   expect(between(changeText(changeViewEn(), EN), 'Documents', '')).toEqual(['Requirements', 'Decisions', 'Proposal', 'Design', 'Tasks'])
 })
 
@@ -978,10 +1013,11 @@ test('D-9 #13 a current phase with no open task draws no open-task section', () 
   expect(stageText(v).some(l => l.startsWith('Tarefas abertas'))).toBe(false)
 })
 
-test('D-9 #14 the implementation stage\'s file is tasks.md, a file:// link, in both languages', () => {
+test('D-9 #14 D-20 the implementation stage\'s file is tasks.md, a press that opens it from the stage detail, with no link, in both languages', () => {
   const rows = stageRows(changeView(), PT_BR, CTX)
   expect(between(rowsText(rows), 'Arquivo desta etapa', '')).toEqual(['Tarefas'])
-  expect(lineOf(rows, 'Tarefas')?.link).toBe(`file://${GAPS_FOLDER}/tasks.md`)
+  expect(lineOf(rows, 'Tarefas')?.press?.action).toEqual({ kind: 'document', file: 'tasks.md', from: 'stage' })
+  expect(linkFields(rows)).toEqual([])
   expect(between(stageText(changeViewEn(), EN), "This stage's file", '')).toEqual(['Tasks'])
 })
 
@@ -1006,7 +1042,8 @@ test('D-9 another stage: its place, title, who, the stage results\' next reason 
   expect(NEXT_REASON).toBe('2 tarefas pendentes (5.1, 5.2)')
   expect(lines).toContain(NEXT_REASON)
   expect(between(lines, 'Arquivo desta etapa', '')).toEqual(['Revisão de código'])
-  expect(lineOf(rows, 'Revisão de código')?.link).toBe(`file://${GAPS_FOLDER}/review.md`)
+  expect(lineOf(rows, 'Revisão de código')?.press?.action).toEqual({ kind: 'document', file: 'review.md', from: 'stage' })
+  expect(linkFields(rows)).toEqual([])
   expect(lines.some(l => /^(Fase |Fases|Portão|Tarefas abertas)/.test(l))).toBe(false)
 })
 
@@ -1023,11 +1060,13 @@ test('D-9 #14 a stage with no file has no file section', () => {
   expect(stageText(v)).not.toContain('Arquivo desta etapa')
 })
 
-test('D-9 #14 the specs stage\'s file is the specs folder', () => {
+test('D-9 #14 D-20 the specs stage\'s file is the specs folder\'s path as text, with no press and no link', () => {
   const v = changeView({ state: { at: AT, value: { ...GAPS, stage: 'specs', stageTitle: 'Specs', phase: null } } })
   const rows = stageRows(v, PT_BR, CTX)
-  expect(between(rowsText(rows), 'Arquivo desta etapa', '')).toEqual(['Specs'])
-  expect(lineOf(rows, 'Specs')?.link).toBe(`file://${GAPS_FOLDER}/specs`)
+  expect(between(rowsText(rows), 'Arquivo desta etapa', '')).toEqual([`${GAPS_FOLDER}/specs`])
+  const line = rowsOfKind(rows, 'line').find(l => l.text === `${GAPS_FOLDER}/specs`)
+  expect(line?.press).toBeUndefined()
+  expect(linkFields(rows)).toEqual([])
 })
 
 test('D-9 before the stage results are read: the state\'s stage title, and no who or file section', () => {

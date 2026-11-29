@@ -282,8 +282,18 @@ export type PanelsChange = {
 /** The session's own change while another panel is shown (D-5): its state and `tasks.md` phases, for the band. */
 export type PanelsOwn = { id: string; state?: PanelsKept<PanelsState>; phases?: PanelsPhases }
 
-/** What the second pane `devkit-panel-detail` shows (D-5, D-6): the stage detail of the change shown, or the help panel. */
-export type PanelsDetail = { kind: 'stage' } | { kind: 'help' }
+/**
+ * What the second pane `devkit-panel-detail` shows (D-5, D-6, D-20): the stage detail of the change shown, the help panel, or one of
+ * that change's documents: its file under the change's folder, the screen it was pressed on, its path, and its text as cut at the
+ * press (`isCut` when the body was cut) or `error` when it could not be read. The text is held only while the pane shows it.
+ */
+export type PanelsDetail =
+  | { kind: 'stage' }
+  | { kind: 'help' }
+  | { kind: 'document'; file: string; from: 'change' | 'stage'; path: string; text?: string; isCut?: boolean; error?: boolean }
+
+/** The panel the main pane shows (D-5, D-6): the roadmap panel, or the change panel of one change. */
+export type PanelsShown = { kind: 'roadmap' } | { kind: 'change'; id: string }
 
 /** The view the new pane, the band and the `status` text draw from (D-5), stored under the `panels-1` shape. */
 export type PanelsView = {
@@ -291,7 +301,7 @@ export type PanelsView = {
   boards?: PanelsKept<PanelsBoard>
   /** One entry per id read, by id, each kept from its last good read (absent before the first board answer). */
   states?: Record<string, PanelsKept<PanelsState>>
-  /** The change the change panel shows, and the session's change when it is not the one shown (later phases fill them). */
+  /** The change the change panel shows, and the session's change when it is not the one shown (D-4 step 3). */
   change?: PanelsChange
   own?: PanelsOwn
   /** The session root's `openspec/config.yaml`, as `readProject` reads it. */
@@ -316,6 +326,8 @@ declare module 'claude-code' {
       isReading: boolean
       /** The change of the session's branch, read when the pane opens; null on no change's branch (coordination-panels D-5, D-6). */
       sessionChange: string | null
+      /** The panel the main pane shows: set on open by the branch, then by a press on a line or on "› Roadmap" (coordination-panels D-6). */
+      shown: PanelsShown
       /** The lists a press unfolded, by key (`archived:<roadmap>`, coordination-panels D-5); absent = folded. */
       unfolded: Record<string, boolean>
       /** The owner button whose text sits in the prompt box (design D10). */

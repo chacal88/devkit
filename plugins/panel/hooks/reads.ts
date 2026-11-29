@@ -1,16 +1,17 @@
 // What the pane runs (coordination-panels D-4): each read is one `$.process.run` of a devkit-openspec script in the session's root,
 // with `DEVKIT_HOST=app`, `--lang` and its time limit, and answers its parsed value or one error, and whether a line in it says GitHub
-// limited the calls; every process of one refresh shares one cap of 4 at once. Besides the scripts: the session's branch (`git
-// rev-parse`, when the pane opens) and the session's change's `tasks.md` under the root its state names. Nothing here writes, calls a
-// tool or touches the prompt.
+// limited the calls; every process of one refresh shares one cap of 4 at once. Besides: the session's branch (`git rev-parse`, when
+// the pane opens); under the root a change's state names, the shown change's `flow-check`, `tasks.md` and `proposal.md`, or the
+// `tasks.md` alone of the session's change behind another panel (D-4 step 3); and one document at its press (D-20). Nothing here
+// writes, calls a tool or touches the prompt.
 
 import type { EngineInterface } from 'claude-code'
 
 import type { PanelsPhases, PanelsReadError } from '../types'
-import { checkerError, isRateLimited } from './lines'
+import { checkerError, isRateLimited, summaryOf } from './lines'
 import type { CheckerRun } from './lines'
-import { parseBoard, parseState } from './model'
-import type { Board, Parsed, StateEntry } from './model'
+import { parseBoard, parseFlow, parseState } from './model'
+import type { Board, Flow, Parsed, StateEntry } from './model'
 import { readPhases } from './phases'
 import { changeOfBranch } from './project'
 
@@ -18,6 +19,8 @@ import { changeOfBranch } from './project'
 export const READ_LIMIT_MS = 120_000
 /** The time limit of each change's state read (D-4). */
 export const STATE_LIMIT_MS = 30_000
+/** The time limit of the shown change's stage results (D-4). */
+export const FLOW_LIMIT_MS = 30_000
 /** The time limit of the branch read (D-4). */
 export const BRANCH_LIMIT_MS = 10_000
 /** The most processes running at once in one refresh (D-4). */
@@ -69,6 +72,8 @@ const UNREAD_LINE = { 'not-json': 'the answer is not JSON', 'no-change': 'the an
 export const boardArgv = (dir: string, lang: string): string[] => ['node', `${dir}/roadmap-loop.mjs`, 'status', '--board', '--lang', lang]
 /** One change's state, online (no `--offline`, D-4). */
 export const stateArgv = (dir: string, id: string, lang: string): string[] => ['node', `${dir}/change-loop.mjs`, 'state', '--change', id, '--lang', lang]
+/** The stage results of the change the change panel shows (D-4 step 3), run in the worktree its state names. */
+export const flowArgv = (dir: string, id: string, lang: string): string[] => ['node', `${dir}/flow-check.mjs`, id, '--json', '--lang', lang]
 /** The session's branch (D-4, D-6). */
 export const branchArgv = (root: string): string[] => ['git', '-C', root, 'rev-parse', '--abbrev-ref', 'HEAD']
 
@@ -159,4 +164,47 @@ export async function readChangePhases($: OwnHost, root: string, id: string): Pr
   } catch {
     return undefined
   }
+}
+
+/** A change's summary line from its `proposal.md` under the root its state names (D-8 #4), or none when it has none or cannot be read. */
+export async function readChangeSummary($: OwnHost, root: string, id: string): Promise<string | undefined> {
+  try {
+    return summaryOf(await $.fs.read(`${root}/openspec/changes/${id}/proposal.md`))
+  } catch {
+    return undefined
+  }
+}
+
+/** One document of a change, read at its press (D-20): its text, or none when it cannot be read (no file, a refusal). */
+export async function readDocument($: OwnHost, path: string): Promise<string | undefined> {
+  try {
+    return await $.fs.read(path)
+  } catch {
+    return undefined
+  }
+}
+
+/** The stage results of a change: `flow-check.mjs <id> --json`, with cwd the root its state names. */
+export async function readFlow($: ReadHost, dir: string, root: string, id: string, lang: string, slots: Slots = slotsOf(READS_AT_ONCE)): Promise<ReadAnswer<Flow>> {
+  return readJson($, flowArgv(dir, id, lang), root, FLOW_LIMIT_MS, parseFlow, false, slots)
+}
+
+/** What one change's reads gave (D-4 steps 1 and 3): its state answer, and the reads its root allowed. */
+export type ChangeReads = { state: ReadAnswer<StateEntry>; flow?: ReadAnswer<Flow>; phases?: PanelsPhases; summary?: string }
+
+/**
+ * One change's reads in D-4's order: its state (in the session's root), then, only when that answer names a root, the reads under
+ * it. `isShown`: the change the change panel shows, so its stage results, `tasks.md` and `proposal.md`; else the session's change
+ * behind another panel, so its `tasks.md` only. A failed, timed-out, newer or rootless state answer starts none of them.
+ */
+export async function readChange($: OwnHost, dir: string, root: string, id: string, lang: string, isShown: boolean, slots: Slots): Promise<ChangeReads> {
+  const state = await readState($, dir, root, id, lang, slots)
+  const at = state.value?.root ?? null
+  if (at === null) return { state }
+  if (!isShown) {
+    const phases = await readChangePhases($, at, id)
+    return { state, ...(phases !== undefined ? { phases } : {}) }
+  }
+  const [flow, phases, summary] = await Promise.all([readFlow($, dir, at, id, lang, slots), readChangePhases($, at, id), readChangeSummary($, at, id)])
+  return { state, flow, ...(phases !== undefined ? { phases } : {}), ...(summary !== undefined ? { summary } : {}) }
 }

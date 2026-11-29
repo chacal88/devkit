@@ -259,7 +259,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
 
 ## 5. Which panel a session sees, the switches, the text form and the documents
 
-- [ ] 5.1 First, the harness step (in `panel.test.tsx`'s `world`, before any new case): for a session on a
+- [x] 5.1 First, the harness step (in `panel.test.tsx`'s `world`, before any new case): for a session on a
   change's branch the mod harness answers `flow-check.mjs <id> --json` from `fixtures/flow.ts`
   (`FLOW_NOT_APPLICABLE_STDOUT`, or its `_EN` capture when the pack's language is `en`), where it now
   refuses it as an unexpected command (`:153-170`), and `onFeat` also puts a `proposal.md` (the
@@ -333,7 +333,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `:1041`), "D-9 #14 the specs stage's file is the specs folder" (`:1058`, check `:1062`), and the working
   tree's `panel.test.tsx:1659`; a case that list missed follows its rule. Done when the red run is in
   `proof/red-5.txt`.
-- [ ] 5.2 Implement D-6's first panel and switches (in `rows.tsx` a press `Action` kind that carries the
+- [x] 5.2 Implement D-6's first panel and switches (in `rows.tsx` a press `Action` kind that carries the
   change's id, `{ kind: 'change', id }`, and in `roadmap-panel.ts` that press on each in-progress line of
   this clone; a line on another machine gets none), the change panel and the stage detail drawn by
   `register.tsx` with the shown change's reads of D-4, the back links' press that clears the subject and closes the second pane, the `ui.close` hook that

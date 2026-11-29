@@ -7,7 +7,7 @@ import type { PanelsReadError, PanelsRoadmap, PanelsRound, PanelsView } from '..
 import { MOCK } from './look'
 import { actingCount, archivedCut, inlineTitle, inProgressSum, stageCount, stageMarks, whoActs } from './model'
 import type { Board, StateEntry } from './model'
-import type { Glyph, Row } from './rows'
+import type { Glyph, Press, Row } from './rows'
 import type { PanelText } from './text'
 
 /** What the builder needs besides the view: the pane's clock, whether a read is under way, and the lists unfolded. */
@@ -76,13 +76,16 @@ const nowBox = (board: Board, states: Readonly<Record<string, StateEntry>>, text
   }
 }
 
-/** A round's wagon glyph (D-7 #9): every line archived, some, none, or a round with no line. */
-const roundGlyph = (r: PanelsRound): string => (r.total === 0 ? '–' : r.delivered === r.total ? DONE : r.delivered > 0 ? IN_PROGRESS : PENDING)
+/** An open round's wagon glyph (D-7 #9): some of its lines archived, or none. */
+const roundGlyph = (r: PanelsRound): string => (r.delivered > 0 ? IN_PROGRESS : PENDING)
 
 const space = (key: string, rows = 1): Row => ({ kind: 'space', key, rows })
 const pending = (char: string): Glyph => ({ char, color: MOCK.pending })
 
-/** One line under In progress (D-7 #11 to #13), its state's error line above it. */
+/** The press of a line of this clone under In progress: that change's panel (D-6). A line on another machine has none. */
+export const changePress = (id: string): Press => ({ key: `change:${id}`, action: { kind: 'change', id } })
+
+/** One line under In progress (D-7 #11 to #13), its state's error line above it; a line of this clone presses to its change's panel. */
 const inProgressRows = (
   p: string,
   line: PanelsRoadmap['groups']['inProgress'][number],
@@ -98,8 +101,9 @@ const inProgressRows = (
   const error = v.errors.states[line.id]
   const rows: Row[] = error === undefined ? [] : [{ kind: 'caption', key: `${key}:error`, text: errorLine(text, error, line.id) }]
   const state = states[line.id]
+  const press = changePress(line.id)
   // a line whose state was never read: no dots, no stage count, no who-acts text (D-13)
-  if (state === undefined) return [...rows, { kind: 'line', key, glyph: pending(IN_PROGRESS), text: line.id, strong: true }]
+  if (state === undefined) return [...rows, { kind: 'line', key, glyph: pending(IN_PROGRESS), text: line.id, strong: true, press }]
   const who = whoActs(state) ?? 'claude'
   const done = stageCount(state.stages, state.stage)
   const phase = state.phase !== null && line.phases !== null ? `, ${text.roadmap.phase(state.phase, line.phases)}` : ''
@@ -115,6 +119,7 @@ const inProgressRows = (
     sub: `${stage}${text.now.who[who]}`,
     ...(marks.length > 0 ? { marks } : {}),
     ...(who === 'owner' ? { tint: true } : {}),
+    press,
   })
   return rows
 }
@@ -131,9 +136,15 @@ const boardRows = (r: PanelsRoadmap, i: number, board: Board, v: PanelsView, sta
     { kind: 'caption', key: `${p}:places`, text: r.places === null ? t.noRun : t.places(r.places) },
   )
   if (i === 0) rows.push(nowBox(board, states, text), space(`${p}:after-now`))
-  const complete = r.rounds.filter(round => round.total > 0 && round.delivered === round.total).length
-  rows.push({ kind: 'heading', key: `${p}:rounds`, text: t.rounds, right: t.roundsComplete(complete, r.rounds.length) })
-  if (r.rounds.length > 0) rows.push({ kind: 'wagons', key: `${p}:wagons`, chips: r.rounds.map(round => `${roundGlyph(round)} ${round.label} ${round.delivered}/${round.total}`) })
+  // the strip (D-7 #9): a round with no line is a note and is dropped; the heading counts the complete rounds of those left, and a
+  // wagon is drawn for each open one in file order, or one line when none is open; no round left draws neither heading nor strip
+  const withLines = r.rounds.filter(round => round.total > 0)
+  const open = withLines.filter(round => round.delivered < round.total)
+  if (withLines.length > 0) {
+    rows.push({ kind: 'heading', key: `${p}:rounds`, text: t.rounds, right: t.roundsComplete(withLines.length - open.length, withLines.length) })
+    if (open.length === 0) rows.push({ kind: 'caption', key: `${p}:rounds:complete`, text: t.allComplete })
+    else rows.push({ kind: 'wagons', key: `${p}:wagons`, chips: open.map(round => `${roundGlyph(round)} ${round.label} ${round.delivered}/${round.total}`) })
+  }
 
   const g = r.groups
   const n = g.inProgress.length

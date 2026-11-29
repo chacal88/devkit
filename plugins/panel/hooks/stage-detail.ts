@@ -1,7 +1,8 @@
 // The stage detail (coordination-panels D-9, `mock/Stage.dc.html`), drawn in the second pane from the same read as the change panel:
 // the back link with the Esc hint, the current stage's place and title; for the implementation stage its phase and tasks, the bar,
 // the phases, the gate with the current phase's command and the last green gate, and the current phase's open tasks; who is at the
-// stage with its skills; for any other stage the stage results' next reason; and the stage's file as a link. A change whose state
+// stage with its skills; for any other stage the stage results' next reason; and the stage's file, a press that opens it (D-20), or
+// the specs folder's path as text. A change whose state
 // was not read draws the change panel's one line. Pure: the view and the labels in, rows out.
 
 import type { PanelsPhase, PanelsPhases, PanelsView } from '../types'
@@ -100,12 +101,16 @@ export const stageRows = (v: PanelsView, text: PanelText, ctx: RoadmapCtx): Row[
   const reason = flow?.next?.reason
   if (!isImplementation && reason !== undefined && reason !== '') rows.push(space('stage:reason:before'), { kind: 'text', key: 'stage:reason', text: reason })
   rows.push(...parts.below)
-  // the implementation's file is tasks.md (its own `file` is null); a glob names its folder; another stage with no file has none
+  // the implementation's file is tasks.md (its own `file` is null), a press that opens it in place of the detail (D-20); a glob names
+  // a folder, no one document, drawn as its path with no press; another stage with no file has none
   const file = isImplementation ? 'tasks.md' : (stage?.file ?? null)
   if (stage !== undefined && file !== null) {
-    const path = file.includes('*') ? (file.split('/')[0] ?? file) : file
-    const label = docLabel(isImplementation ? 'tasks' : stage.id, text) ?? titleParts(stage.title).title
-    rows.push(space('stage:file:before'), { kind: 'heading', key: 'stage:file', text: s.file }, { kind: 'line', key: 'stage:file:link', text: label, link: `file://${folderOf(state.root, change.id)}/${path}` })
+    rows.push(space('stage:file:before'), { kind: 'heading', key: 'stage:file', text: s.file })
+    if (file.includes('*')) rows.push({ kind: 'line', key: 'stage:file:folder', text: `${folderOf(state.root, change.id)}/${file.split('/')[0] ?? file}` })
+    else {
+      const label = docLabel(isImplementation ? 'tasks' : stage.id, text) ?? titleParts(stage.title).title
+      rows.push({ kind: 'line', key: 'stage:file:document', text: label, press: { key: 'stage:file', action: { kind: 'document', file, from: 'stage' } } })
+    }
   }
   return [...rows, ...footer]
 }

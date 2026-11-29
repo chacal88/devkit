@@ -6,12 +6,18 @@
 // (`conduct-check`, `deliver-check`, a tool, the prompt, the transcript); it reads on open, on Refresh, at a main-loop turn's end and
 // every 5 minutes, each only while open, one read at a time, and pauses 15 minutes after a rate-limit line; a read that fails or
 // passes its time limit keeps that read's last good answer; the roadmap panel and the band draw from the last read; the second pane
-// opens only on a press, focused and closed by Esc, and draws the help panel from the project's config.
+// opens only on a press, focused and closed by Esc, and draws the help panel from the project's config. Since task 5.1: a session on a
+// change's branch opens on that change's panel, a press on an in-progress line shows that change's and "› Roadmap" the roadmap panel;
+// the change shown gets its `flow-check`, `tasks.md` and `proposal.md` only after its state names their root; the stage detail's
+// back link clears its subject and closes it; `/devkit-panel status [roadmap|change|stage|help]` prints a screen from the last read,
+// runs nothing and switches nothing; no press, trigger or render fills, submits, calls a tool or writes.
 
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine, MockClock, TestBody } from 'claude-code/testing'
 
 import { BOARD_STDOUT } from './fixtures/board'
+import { FLOW_NOT_APPLICABLE_STDOUT, FLOW_NOT_APPLICABLE_STDOUT_EN } from './fixtures/flow'
+import { PROPOSAL_TEXT } from './fixtures/proposal'
 import { MOCK } from './look'
 
 type On = Parameters<TestBody>[1]
@@ -84,6 +90,8 @@ type World = {
   /** What the board answers, and what `state --change <id>` answers for each id. */
   board: Answer
   state: (id: string) => Answer
+  /** What `flow-check.mjs <id> --json --lang <lang>` answers: by default the real capture of the run's language (fixtures/flow.ts). */
+  flow: (id: string, lang: string) => Answer
   /** The runs started and not yet answered, and the most at once. */
   active: number
   maxActive: number
@@ -117,6 +125,7 @@ const world = (on: On, { devkit = true, scripts = true, schema = 'devkit-lite' }
     branch: ok('main\n'),
     board: ok(BOARD_STDOUT),
     state: id => ok(stateOf(id)),
+    flow: (_, lang) => ok(lang === 'en' ? FLOW_NOT_APPLICABLE_STDOUT_EN : FLOW_NOT_APPLICABLE_STDOUT),
     active: 0,
     maxActive: 0,
     reads: [],
@@ -163,6 +172,8 @@ const world = (on: On, { devkit = true, scripts = true, schema = 'devkit-lite' }
       if (script.endsWith('/roadmap-loop.mjs')) return ran(w.board)
       const at = e.argv.indexOf('--change')
       if (script.endsWith('/change-loop.mjs') && at > 0) return ran(w.state(String(e.argv[at + 1])))
+      // the stage results of the change the change panel shows, in the language the run asks for
+      if (script.endsWith('/flow-check.mjs') && e.argv.includes('--json')) return ran(w.flow(String(e.argv[2]), String(e.argv[e.argv.indexOf('--lang') + 1])))
       return { deny: `unexpected command: ${e.argv.join(' ')}` }
     } finally {
       w.active -= 1
@@ -284,11 +295,13 @@ const paneLines = async ($: Engine, surface: (typeof SURFACES)[number] = 'deskto
   await ui.unmount()
   return all
 }
-const statusLines = async ($: Engine): Promise<string[]> => String((await command($, 'status')).text ?? '').split('\n')
+/** The lines `/devkit-panel status` prints, or `/devkit-panel status <word>` with a screen word. */
+const statusLines = async ($: Engine, word?: string): Promise<string[]> =>
+  String((await command($, word === undefined ? 'status' : `status ${word}`)).text ?? '').split('\n')
 
 /** The six boards of fixtures/board.ts (the merged tree), by the line of each board's name, and their count lines. */
 const BOARD_NAMES = ['default', 'compozy', 'coordinator', 'panels', 'suite', 'train']
-const COUNT_LINES = ['69 de 74 changes arquivadas. Faltam 5.', '0 de 1 changes arquivadas. Faltam 1.', '0 de 3 changes arquivadas. Faltam 3.', '0 de 2 changes arquivadas. Faltam 2.', '0 de 4 changes arquivadas. Faltam 4.', '0 de 2 changes arquivadas. Faltam 2.']
+const COUNT_LINES = ['69 de 74 changes arquivadas. Faltam 5.', '0 de 1 changes arquivadas. Falta 1.', '0 de 3 changes arquivadas. Faltam 3.', '0 de 2 changes arquivadas. Faltam 2.', '0 de 4 changes arquivadas. Faltam 4.', '0 de 2 changes arquivadas. Faltam 2.']
 const TITLE = 'devkit · manager ↻ Atualizar'
 const FOOTER = 'Atualizado agora · próxima em 5 min'
 /** The lines of a list that are one of `wanted`, in order. */
@@ -776,7 +789,7 @@ test('D-13 several boards: the Now box once above the first board with every boa
   await openPane($, w)
   const pane = await paneLines($)
   expect(pane.filter(l => l === 'Agora você age')).toHaveLength(1)
-  expect(pane.indexOf('Agora você age')).toBeLessThan(pane.indexOf('Rodadas 54 de 65 completas'))
+  expect(pane.indexOf('Agora você age')).toBeLessThan(pane.indexOf('Rodadas 54 de 58 completas'))
   expect(pane.indexOf('2 changes esperam você')).toBe(6)
   expect(only(pane, COUNT_LINES)).toEqual(COUNT_LINES)
   const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
@@ -850,7 +863,7 @@ test('AC-3 AC-12 the drawn roadmap panel: the Now box a Box with its tint, the w
   expect(leaves(now[0])).toContain('Agora')
   const isChip = (c: unknown): boolean => isNode(c) && c.type === 'Text' && c.props?.backgroundColor === MOCK.chipBg
   const strips = tree.filter(n => n.type === 'Box' && n.props?.flexWrap === 'wrap' && (n.children ?? []).length > 0 && (n.children ?? []).every(isChip))
-  expect(strips.map(s => (s.children ?? []).length)).toEqual([65, 1, 2, 2, 2, 1])
+  expect(strips.map(s => (s.children ?? []).length)).toEqual([4, 1, 2, 2, 2, 1])
   const spaces = tree.filter(n => n.type === 'Box' && typeof n.props?.key === 'string' && String(n.props.key).startsWith('space:'))
   expect(spaces.length).toBeGreaterThan(0)
   expect(spaces.every(n => (n.children ?? []).length === 0 && typeof n.props?.height === 'number')).toBe(true)
@@ -866,11 +879,13 @@ test('AC-3 AC-12 the drawn roadmap panel: the Now box a Box with its tint, the w
 /** A `tasks.md` of two phases, 3 of 5 tasks done. */
 const TASKS = '## 1. One\n\n- [x] 1.1 a\n- [x] 1.2 b\n- [x] 1.9 Gate: `x`\n\n## 2. Two\n\n- [ ] 2.1 c\n- [ ] 2.9 Gate: `y`\n'
 const FEAT_TASKS = '/w/.claude/worktrees/feat/openspec/changes/feat/tasks.md'
-/** The session's worktree on branch `feat`, whose folder is there, and `feat`'s `tasks.md` under the root its state names. */
+const FEAT_PROPOSAL = '/w/.claude/worktrees/feat/openspec/changes/feat/proposal.md'
+/** The session's worktree on branch `feat`, whose folder is there, and `feat`'s `tasks.md` and `proposal.md` under the root its state names. */
 const onFeat = (w: World): void => {
   w.branch = ok('feat\n')
   w.dirs.add('/w/openspec/changes/feat')
   w.files.set(FEAT_TASKS, TASKS)
+  w.files.set(FEAT_PROPOSAL, PROPOSAL_TEXT)
 }
 const bandLines = async ($: Engine): Promise<string[]> => {
   const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
@@ -908,16 +923,24 @@ test('D-4 step 3 the session\'s change behind the roadmap panel: its state and t
   onFeat(w)
   await start($)
   await openPane($, w)
+  // the pane opened on feat's change panel; "› Roadmap" shows the roadmap panel, and the reads after that press are counted
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'roadmap' })
+  const runsBefore = w.runs.length
+  const readsBefore = w.reads.length
   await ui.press({ key: 'refresh' })
   await settle(w)
   await ui.unmount()
+  const runs = w.runs.slice(runsBefore)
+  const reads = w.reads.slice(readsBefore)
   expect(stateIds(w).filter(id => id === 'feat')).toHaveLength(2)
   expect(w.reads.filter(p => p === FEAT_TASKS)).toHaveLength(2)
-  expect(nodeRuns(w).some(r => String(r.argv[1]).endsWith('/flow-check.mjs'))).toBe(false)
-  expect(w.reads.some(p => p.endsWith('/proposal.md'))).toBe(false)
+  expect(runs.some(r => String(r.argv[1]).endsWith('/flow-check.mjs'))).toBe(false)
+  expect(reads.some(p => p.endsWith('/proposal.md'))).toBe(false)
   // the branch is read when the pane opens, not on every refresh
   expect(w.runs.filter(r => r.argv[0] === 'git')).toHaveLength(1)
+  // the band draws feat's counts from its own reads behind the roadmap panel
+  expect(await bandLines($)).toEqual(['◐ feat · implementation, fase 1 de 2 · 3 de 5 tarefas · Claude age Abrir painel'])
 })
 
 test('D-4 step 1 the session\'s change is read with the board, before the board lands, and once when it is also in progress', async ($, on) => {
@@ -933,7 +956,7 @@ test('D-4 step 1 the session\'s change is read with the board, before the board 
   held.release()
   await settle(w)
   expect(stateIds(w)).toEqual(['feat', 'a'])
-  expect(after(await statusLines($), '◐ feat · 1 de 2 etapas ›')).toBe('  implementation · Claude age')
+  expect(after(await statusLines($, 'roadmap'), '◐ feat · 1 de 2 etapas ›')).toBe('  implementation · Claude age')
 })
 
 test('D-4 the session\'s change and the board share the cap of 4 processes at once', async ($, on) => {
@@ -1150,4 +1173,706 @@ test('the band passes to the engine under a survey; before any read it draws ◐
     await band.unmount()
   }
   expect(w.runs).toEqual([])
+})
+
+// ---------------------------------------------------------------- which panel, the switches and the text form (D-4, D-6, D-8, D-9, D-12, task 5.1)
+
+const CHANGE_TITLE = 'devkit · tech lead ↻ Atualizar'
+const SESSION_HEAD = [CHANGE_TITLE, 'Esta conversa conduz', 'feat']
+const NOTHING_READ = 'Nada lido ainda.'
+const NO_CHANGE = 'Nenhuma change lida.'
+const USAGE = '/devkit-panel [status [roadmap|change|stage|help]]'
+const PANELS_ROOT = '/w/.claude/worktrees/coordination-panels'
+const PANELS_TASKS = `${PANELS_ROOT}/openspec/changes/coordination-panels/tasks.md`
+const PANELS_PROPOSAL = `${PANELS_ROOT}/openspec/changes/coordination-panels/proposal.md`
+const flowRuns = (w: World) => nodeRuns(w).filter(r => String(r.argv[1]).endsWith('/flow-check.mjs'))
+type MountArgs = Parameters<Engine['ui']['mount']>[0]
+/** Presses the Button keyed `key` on the main pane, and lets what it started settle. */
+const pressPane = async ($: Engine, w: World, key: string): Promise<void> => {
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key })
+  await ui.unmount()
+  await settle(w)
+}
+/** The runs and the reads after this point: call what it returns to get them. */
+const mark = (w: World) => {
+  const runs = w.runs.length
+  const reads = w.reads.length
+  return () => ({ runs: w.runs.slice(runs), reads: w.reads.slice(reads) })
+}
+/** The change id a state read or a flow-check run asks for. */
+const idOf = (r: { argv: readonly string[] }): string => {
+  const at = r.argv.indexOf('--change')
+  return at > 0 ? String(r.argv[at + 1]) : String(r.argv[2])
+}
+
+/** The first panel by the session's branch (D-6): the branch `set` gives, then the first lines of the text form and of the pane. */
+const firstPanel = (set: (w: World) => void, head: string[]): TestBody => async ($, on) => {
+  const w = world(on)
+  set(w)
+  await start($)
+  await openPane($, w)
+  expect((await statusLines($)).slice(0, head.length)).toEqual(head)
+  expect((await paneLines($)).slice(0, head.length)).toEqual(head)
+}
+const ROADMAP_HEAD = [TITLE, 'Esta conversa cuida do roadmap']
+test('D-6 a session on a change\'s branch whose folder is in its worktree opens on that change\'s panel', firstPanel(onFeat, SESSION_HEAD))
+test('D-6 a session on main opens on the roadmap panel', firstPanel(() => undefined, ROADMAP_HEAD))
+test('D-6 a session on a detached head opens on the roadmap panel', firstPanel(w => {
+  onFeat(w)
+  w.branch = ok('HEAD\n')
+}, ROADMAP_HEAD))
+test('D-6 a session on a branch with no change folder opens on the roadmap panel', firstPanel(w => {
+  w.branch = ok('feat\n')
+}, ROADMAP_HEAD))
+test('D-6 a failed branch read opens on the roadmap panel', firstPanel(w => {
+  onFeat(w)
+  w.branch = { reject: 'fatal: not a git repository' }
+}, ROADMAP_HEAD))
+
+test('D-6 a press on an in-progress line shows that change\'s panel and › Roadmap the roadmap panel again, with no tool call and no other pane', async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  await pressPane($, w, 'change:coordination-panels')
+  expect((await statusLines($)).slice(0, 3)).toEqual([CHANGE_TITLE, 'Change', 'coordination-panels'])
+  expect((await paneLines($)).slice(0, 3)).toEqual([CHANGE_TITLE, 'Change', 'coordination-panels'])
+  await pressPane($, w, 'roadmap')
+  expect((await statusLines($)).slice(0, 2)).toEqual(ROADMAP_HEAD)
+  expect(w.calls).toEqual([])
+  expect(w.opens).toEqual(['devkit-panel'])
+  expect(w.forbidden).toEqual([])
+})
+
+test('D-6 a line open on another machine has no press; a line of this clone has one', async ($, on) => {
+  const w = world(on)
+  w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 's', machine: 'avell' }] }]))
+  await start($)
+  await openPane($, w)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ key: 'change:a' })).toBeDefined()
+  expect(await ui.find({ key: 'change:s' })).toBeUndefined()
+  expect((await ui.findAll({ type: 'Button' })).filter(b => b.text === 's')).toEqual([])
+  await ui.unmount()
+})
+
+test('D-11 #3 the band\'s button opens the pane when it is closed and leaves it open when it is open, and does nothing else', async ($, on) => {
+  const w = world(on)
+  await start($)
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  await band.press({ key: 'band:open' })
+  await settle(w)
+  expect(w.panes).toEqual(['devkit-panel'])
+  const runs = w.runs.length
+  await band.press({ key: 'band:open' })
+  await settle(w)
+  await band.redraw()
+  expect(w.panes).toEqual(['devkit-panel'])
+  expect(w.opens).toEqual(['devkit-panel'])
+  expect(w.closes).toEqual([])
+  expect(w.runs).toHaveLength(runs)
+  // the button only opens: its label stays the open label, never a close one
+  expect((await band.findAll({ type: 'Button' })).map(b => b.props.label)).toEqual(['Abrir painel'])
+  await band.unmount()
+})
+
+test('D-12 /devkit-panel toggles the pane: it opens it when closed and closes it when open', async ($, on) => {
+  const w = world(on)
+  await start($)
+  expect((await command($)).text).toBe('painel devkit aberto')
+  await settle(w)
+  expect(w.panes).toEqual(['devkit-panel'])
+  expect((await command($)).text).toBe('painel devkit fechado')
+  expect(w.panes).toEqual([])
+  expect(w.closes).toEqual(['devkit-panel'])
+})
+
+test('D-12 /devkit-panel status and the tool print the shown screen from the last read and run nothing: the change panel on a change\'s branch', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  expect(await statusLines($)).toEqual([NOTHING_READ])
+  await openPane($, w)
+  const runs = w.runs.length
+  const text = await statusLines($)
+  expect(text.slice(0, 3)).toEqual(SESSION_HEAD)
+  const answer = await $.tool.call({ tool: 'mcp__devkit-panel__status' })
+  expect(String(answer.result)).toBe(text.join('\n'))
+  expect(w.runs).toHaveLength(runs)
+})
+
+test('D-12 /devkit-panel status roadmap, change, stage and help each print that screen from the last read, run nothing and switch nothing', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  const runs = w.runs.length
+  expect((await statusLines($, 'roadmap')).slice(0, 2)).toEqual(ROADMAP_HEAD)
+  expect((await statusLines($, 'change')).slice(0, 3)).toEqual(SESSION_HEAD)
+  expect((await statusLines($, 'stage')).slice(0, 3)).toEqual(['‹ feat · Esc fecha', 'Etapa 2 de 2', 'Implementação'])
+  expect((await statusLines($, 'help'))[0]).toBe('devkit · como usar · Esc fecha')
+  // nothing switched: the main pane still shows feat's panel and the second pane is not open
+  expect((await statusLines($)).slice(0, 3)).toEqual(SESSION_HEAD)
+  expect((await paneLines($)).slice(0, 3)).toEqual(SESSION_HEAD)
+  expect(await detailLines($)).toEqual([])
+  expect(w.opens).toEqual(['devkit-panel'])
+  expect(w.runs).toHaveLength(runs)
+})
+
+test('D-12 change and stage with no change read print the no-change line: a session on main', async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  expect(await statusLines($, 'change')).toEqual([NO_CHANGE])
+  expect(await statusLines($, 'stage')).toEqual([NO_CHANGE])
+})
+
+test('D-12 change and stage with the roadmap panel shown in a session on a change\'s branch print the no-change line', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  await pressPane($, w, 'roadmap')
+  expect(await statusLines($, 'change')).toEqual([NO_CHANGE])
+  expect(await statusLines($, 'stage')).toEqual([NO_CHANGE])
+})
+
+test('D-12 change and stage while the shown change\'s state read has neither answered nor failed print the no-change line', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  const held = gate()
+  w.hold = argv => (String(argv[1]).endsWith('/change-loop.mjs') ? held.promise : undefined)
+  await start($)
+  await openPane($, w)
+  expect(await statusLines($, 'change')).toEqual([NO_CHANGE])
+  expect(await statusLines($, 'stage')).toEqual([NO_CHANGE])
+  w.hold = undefined
+  held.release()
+  await settle(w)
+})
+
+test('D-12 with the shown change\'s state read failed, change prints the change panel with its failed-read line and stage the same line', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  w.state = id => (id === 'feat' ? { exitCode: 1, stdout: '', stderr: 'boom\n' } : ok(stateOf(id)))
+  await start($)
+  await openPane($, w)
+  const change = await statusLines($, 'change')
+  expect(change.slice(0, 3)).toEqual(SESSION_HEAD)
+  expect(change).toContain('Não foi possível ler a change feat: boom')
+  const stage = await statusLines($, 'stage')
+  expect(stage).toContain('Não foi possível ler a change feat: boom')
+  expect(stage).not.toContain(NO_CHANGE)
+})
+
+test('D-12 an unknown word prints the usage line and runs nothing', async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  const runs = w.runs.length
+  expect(await statusLines($, 'board')).toEqual([USAGE])
+  expect(w.runs).toHaveLength(runs)
+})
+
+test('D-12 a screen word before any read prints the not-read line and runs nothing', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  for (const word of ['roadmap', 'change', 'stage', 'help']) expect(await statusLines($, word)).toEqual([NOTHING_READ])
+  expect(w.runs).toEqual([])
+})
+
+test('D-12 the bare status while the second pane shows the stage detail prints the main pane\'s screen; stage prints the detail', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  await pressPane($, w, 'stage:row')
+  expect(w.opens).toEqual(['devkit-panel', DETAIL])
+  expect((await statusLines($)).slice(0, 3)).toEqual(SESSION_HEAD)
+  expect((await statusLines($, 'stage'))[0]).toBe('‹ feat · Esc fecha')
+})
+
+/** The keys of every Button a mounted screen draws. */
+const buttonKeys = async ($: Engine, mount: MountArgs): Promise<string[]> => {
+  const ui = await $.ui.mount(mount)
+  const keys = (await ui.findAll({ type: 'Button' })).flatMap(b => (b.key === undefined ? [] : [b.key]))
+  await ui.unmount()
+  return keys
+}
+/** The presses that open the second pane: the help panel, the stage detail and a document (D-20); no other press opens any pane. */
+const OPENS_DETAIL = ['help', 'stage:row', 'stage:agent', 'stage:file', 'doc:requirements', 'doc:decisions', 'doc:proposal', 'doc:design', 'doc:tasks']
+
+test('AC-11 AC-14 read-only: session start, open, turn end, tick, the text form and every press of the five screens and the band fill nothing, submit nothing, call no tool, write nothing, and open a pane only on the press that asks for it', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  await band.press({ key: 'band:open' })
+  await band.unmount()
+  await settle(w)
+  await turn($)
+  await w.clock.advance(TICK_MS)
+  await settle(w)
+  for (const word of [undefined, 'roadmap', 'change', 'stage', 'help']) await statusLines($, word)
+  expect(w.opens).toEqual(['devkit-panel'])
+  const pressed: string[] = []
+  /** Presses every Button of a screen, each on a fresh mount after `reset` put the screen back, and checks what opened. */
+  const pressEvery = async (mount: MountArgs, reset: () => Promise<void>): Promise<void> => {
+    await reset()
+    for (const key of await buttonKeys($, mount)) {
+      await reset()
+      const before = w.opens.length
+      const ui = await $.ui.mount(mount)
+      await ui.press({ key })
+      await ui.unmount()
+      await settle(w)
+      expect([key, w.opens.slice(before)]).toEqual([key, OPENS_DETAIL.includes(key) ? [DETAIL] : []])
+      pressed.push(key)
+    }
+  }
+  const isShown = async (title: string): Promise<boolean> => (await statusLines($))[0] === title
+  const showChange = async (): Promise<void> => {
+    if (!(await isShown(CHANGE_TITLE))) {
+      await command($)
+      await command($)
+      await settle(w)
+    }
+  }
+  const showRoadmap = async (): Promise<void> => {
+    if (!(await isShown(TITLE))) await pressPane($, w, 'roadmap')
+  }
+  await pressEvery({ ...PANE, surface: 'desktop' }, showChange)
+  await pressEvery({ ...PANE, surface: 'desktop' }, showRoadmap)
+  const showStage = async (): Promise<void> => {
+    await showChange()
+    await pressPane($, w, 'stage:row')
+  }
+  await pressEvery({ ...DETAIL_PANE, surface: 'desktop' }, showStage)
+  await pressEvery({ ...DETAIL_PANE, surface: 'desktop' }, () => pressPane($, w, 'help'))
+  // a document opened from the change panel: its back link closes the second pane and opens nothing
+  const showDocument = async (): Promise<void> => {
+    await showChange()
+    await pressPane($, w, 'doc:proposal')
+  }
+  await pressEvery({ ...DETAIL_PANE, surface: 'desktop' }, showDocument)
+  await pressEvery({ ...BAND, surface: 'desktop' }, async () => undefined)
+  for (const key of ['refresh', 'stage:row', 'roadmap', 'help', 'change:coordination-panels', 'fold:archived:default', 'stage:back', 'stage:file', 'doc:proposal', 'document:back', 'band:open']) expect(pressed).toContain(key)
+  expect(w.calls).toEqual([])
+  expect(w.forbidden).toEqual([])
+})
+
+/** A time of day (`10:31`, `10h31`) or a duration (`4 min`, `30 s`, `há 2`) in a line; a round's label (`17h`) is neither. */
+const TIME_RE = /\b\d{1,2}[:h]\d{2}\b|\b\d+ (?:min|s|h)\b|\bhá \d/
+
+test('AC-11 no row of any screen holds a time of day or a duration but the footer', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  for (const word of ['roadmap', 'change', 'stage', 'help']) {
+    const text = await statusLines($, word)
+    expect([word, text.filter(l => l !== FOOTER && TIME_RE.test(l))]).toEqual([word, []])
+  }
+  expect((await bandLines($)).filter(l => TIME_RE.test(l))).toEqual([])
+  // the footer is the one line that reads a time
+  await w.clock.advance(2 * 60_000)
+  expect((await statusLines($, 'roadmap')).filter(l => TIME_RE.test(l))).toEqual(['Atualizado há 2 min · próxima em 3 min'])
+})
+
+/** The old pane's button labels (`i18n.ts`): its owner buttons that filled the prompt, its close toggle, its copy and editor marks. */
+const OLD_LABELS = ['Conduzir', 'Continuar aqui', 'Aprovar plano', 'Responder retro', 'Fechar painel', 'Copiar', '✓ Copiado', '✕', 'Abrir no editor ↗']
+
+test('AC-14 none of the old pane\'s button labels is drawn on any screen or on the band', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  const labels = async (mount: MountArgs): Promise<string[]> => {
+    const ui = await $.ui.mount(mount)
+    const all = (await ui.findAll({ type: 'Button' })).map(b => String(b.props.label ?? ''))
+    await ui.unmount()
+    return all
+  }
+  const drawn = [...(await labels({ ...PANE, surface: 'desktop' })), ...(await labels({ ...BAND, surface: 'desktop' }))]
+  await pressPane($, w, 'stage:row')
+  drawn.push(...(await labels({ ...DETAIL_PANE, surface: 'desktop' })))
+  await pressPane($, w, 'roadmap')
+  drawn.push(...(await labels({ ...PANE, surface: 'desktop' })))
+  await pressPane($, w, 'help')
+  drawn.push(...(await labels({ ...DETAIL_PANE, surface: 'desktop' })))
+  expect(drawn).toContain('› Roadmap')
+  expect(drawn.filter(l => OLD_LABELS.includes(l))).toEqual([])
+})
+
+test('D-8 #15 D-13 the change panel\'s › Roadmap reads the archived of the total lines over the six boards', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  expect(await statusLines($)).toContain('› Roadmap · 69 de 86 arquivadas')
+})
+
+test('D-4 the session\'s change shown: its state read first, with the board, then flow-check in the root its state names and its tasks.md and proposal.md under it, none before the state lands', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  const held = gate()
+  w.hold = argv => (String(argv[1]).endsWith('/change-loop.mjs') && argv.includes('feat') ? held.promise : undefined)
+  await start($)
+  await openPane($, w)
+  expect(stateIds(w)).toEqual(['feat', 'coordination-panels'])
+  expect(flowRuns(w)).toEqual([])
+  expect(w.reads.filter(p => p === FEAT_TASKS || p === FEAT_PROPOSAL)).toEqual([])
+  w.hold = undefined
+  held.release()
+  await settle(w)
+  expect(flowRuns(w)).toEqual([
+    { argv: ['node', `${SCRIPTS}/flow-check.mjs`, 'feat', '--json', '--lang', 'pt-BR'], cwd: '/w/.claude/worktrees/feat', env: { DEVKIT_HOST: 'app' }, timeoutMs: STATE_LIMIT_MS },
+  ])
+  expect(w.reads).toContain(FEAT_TASKS)
+  expect(w.reads).toContain(FEAT_PROPOSAL)
+  const text = await statusLines($)
+  // the proposal's summary line, and the current stage row from the stage results and tasks.md
+  expect(text[3]).toBe('The devkit pane shows the change this conversation conducts (what it is, where it stands in the flow, what is pending, its documents) and the other open changes, as the owner\'s approved mock draws it.')
+  expect(text).toContain('● Implementação · fase 1 de 2 · 3 de 5 tarefas ›')
+})
+
+test('D-4 D-19 in English the shown change\'s flow-check runs with --lang en and its rows read the English capture', { options: { language: 'en' } }, async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  expect(flowRuns(w).map(r => r.argv.slice(-2))).toEqual([['--lang', 'en']])
+  const text = await statusLines($)
+  expect(text.slice(0, 3)).toEqual(['devkit · tech lead ↻ Refresh', 'This conversation runs', 'feat'])
+  expect(text).toContain('● Implementation · phase 1 of 2 · 3 of 5 tasks ›')
+})
+
+test('D-4 a pressed change: its state read first, on the press and once, then flow-check in the other worktree its state names and its tasks.md and proposal.md there', async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  const since = mark(w)
+  await pressPane($, w, 'change:coordination-panels')
+  const { runs, reads } = since()
+  const nodes = runs.filter(r => r.argv[0] === 'node')
+  expect(nodes.filter(r => String(r.argv[1]).endsWith('/change-loop.mjs')).map(idOf)).toEqual(['coordination-panels'])
+  const stateAt = nodes.findIndex(r => String(r.argv[1]).endsWith('/change-loop.mjs'))
+  const flowAt = nodes.findIndex(r => String(r.argv[1]).endsWith('/flow-check.mjs'))
+  expect(stateAt).toBe(0)
+  expect(flowAt).toBeGreaterThan(stateAt)
+  expect(nodes[flowAt]?.cwd).toBe(PANELS_ROOT)
+  expect(reads).toContain(PANELS_TASKS)
+  expect(reads).toContain(PANELS_PROPOSAL)
+})
+
+/** The shown change's state read answers `answer`: no flow-check, no file of its worktree read, its failed-read line and no stage rows. */
+const unreadShown = (answer: Answer, line: string): TestBody => async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  w.state = id => (id === 'feat' ? answer : ok(stateOf(id)))
+  await start($)
+  await openPane($, w)
+  expect(flowRuns(w)).toEqual([])
+  expect(w.reads.filter(p => p.startsWith('/w/.claude/worktrees/feat/'))).toEqual([])
+  const text = await statusLines($)
+  expect(text).toContain(line)
+  expect(text.filter(l => l.startsWith('Etapas') || l.startsWith('● '))).toEqual([])
+}
+test('D-4 step 3 a state read of the shown change that fails starts none of its reads and draws its failed-read line with no stage rows', unreadShown({ exitCode: 1, stdout: '', stderr: 'boom\n' }, 'Não foi possível ler a change feat: boom'))
+test('D-4 step 3 a state read of the shown change past its time limit starts none of its reads and draws its line with no stage rows', unreadShown(timedOut(STATE_LIMIT_MS), 'A leitura do estado de feat passou do limite de 30 s'))
+test('D-4 step 3 a state answer of the shown change of a newer version starts none of its reads and draws the newer line with no stage rows', unreadShown(ok(JSON.stringify({ version: 2, changes: [] })), 'O devkit-openspec é mais novo que este painel.'))
+test('D-4 step 3 a state answer of the shown change with no root starts none of its reads and draws its no-worktree line with no stage rows', unreadShown(ok(stateOf('feat', 'running', { root: null })), 'A change feat não tem worktree neste clone.'))
+
+test('D-4 flow-check and proposal.md only for the change the change panel shows, not for the other changes in progress', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 'b' }] }]))
+  await start($)
+  await openPane($, w)
+  expect(stateIds(w)).toEqual(['feat', 'a', 'b'])
+  expect(flowRuns(w).map(idOf)).toEqual(['feat'])
+  expect(w.reads.filter(p => p.endsWith('/proposal.md'))).toEqual([FEAT_PROPOSAL])
+  expect(w.reads.filter(p => p.endsWith('/tasks.md'))).toEqual([FEAT_TASKS])
+})
+
+test('D-4 D-5 a pressed change that differs is read while shown, the session\'s change\'s state and tasks.md beside it, and no longer after › Roadmap', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  await pressPane($, w, 'roadmap')
+  const shownSince = mark(w)
+  await pressPane($, w, 'change:coordination-panels')
+  const shown = shownSince()
+  const nodes = shown.runs.filter(r => r.argv[0] === 'node')
+  expect(nodes.filter(r => String(r.argv[1]).endsWith('/change-loop.mjs')).map(idOf).sort()).toEqual(['coordination-panels', 'feat'])
+  expect(nodes.filter(r => String(r.argv[1]).endsWith('/flow-check.mjs')).map(r => [idOf(r), r.cwd])).toEqual([['coordination-panels', PANELS_ROOT]])
+  expect(shown.reads.filter(p => p.endsWith('.md')).sort()).toEqual([FEAT_TASKS, PANELS_PROPOSAL, PANELS_TASKS].sort())
+  // `change` and `own` held at once: the panel shows the pressed change, the band the session's own
+  expect((await statusLines($)).slice(0, 3)).toEqual([CHANGE_TITLE, 'Change', 'coordination-panels'])
+  expect(await bandLines($)).toEqual(['◐ feat · implementation, fase 1 de 2 · 3 de 5 tarefas · Claude age Abrir painel'])
+  await pressPane($, w, 'roadmap')
+  const laterSince = mark(w)
+  await pressPane($, w, 'refresh')
+  const later = laterSince()
+  const laterNodes = later.runs.filter(r => r.argv[0] === 'node')
+  // coordination-panels is in progress, so its line's state is read; nothing else of it
+  expect(laterNodes.filter(r => String(r.argv[1]).endsWith('/change-loop.mjs')).map(idOf).sort()).toEqual(['coordination-panels', 'feat'])
+  expect(laterNodes.filter(r => String(r.argv[1]).endsWith('/flow-check.mjs'))).toEqual([])
+  expect(later.reads.filter(p => p.endsWith('.md'))).toEqual([FEAT_TASKS])
+})
+
+test('D-9 D-6 the current stage row opens the stage detail in the second pane, focused and closed by Esc; its bar is two Boxes with a percentage width', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  const runs = w.runs.length
+  await pressPane($, w, 'stage:row')
+  expect(w.openArgs.at(-1)).toMatchObject({ id: DETAIL, focus: true, closeOnEscape: true })
+  expect(w.runs).toHaveLength(runs)
+  expect((await detailLines($)).slice(0, 3)).toEqual(['‹ feat Esc fecha', 'Etapa 2 de 2', 'Implementação'])
+  const ui = await $.ui.mount({ ...DETAIL_PANE, surface: 'desktop' })
+  const tree = nodesOf(await ui.drawn())
+  await ui.unmount()
+  const bars = tree.filter(n => n.type === 'Box' && (n.children ?? []).some(c => isNode(c) && c.props?.width === '60%'))
+  expect(bars).toHaveLength(1)
+  const parts = (bars[0]?.children ?? []).filter(isNode)
+  expect(parts.map(p => [p.type, p.props?.backgroundColor])).toEqual([['Box', MOCK.done], ['Box', MOCK.rule]])
+})
+
+test('D-6 D-9 the stage detail\'s back link ‹ feat clears its subject and closes the second pane through $.ui.close', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  await pressPane($, w, 'stage:row')
+  const ui = await $.ui.mount({ ...DETAIL_PANE, surface: 'desktop' })
+  await ui.press({ key: 'stage:back' })
+  await ui.unmount()
+  await settle(w)
+  expect(w.closes).toEqual([DETAIL])
+  expect(await detailLines($)).toEqual([])
+  // the main pane stays as it was
+  expect((await paneLines($)).slice(0, 3)).toEqual(SESSION_HEAD)
+})
+
+// The `ui.close` hook that clears the second pane's subject on a close the person raises (Esc, the close mark) is not tested here:
+// the test engine's `$.ui` has no `close` to raise one (it offers render, scroll, focus, press, input, select and mount), and the
+// panel's own `$.ui.close` is not heard by its own hook, so the back link's press clears the subject itself (the case above).
+
+// ---------------------------------------------------------------- the document screen (D-8 #14, D-9 #14, D-20, task 5.1)
+
+const FEAT_DIR = '/w/.claude/worktrees/feat/openspec/changes/feat'
+/** The five documents of the change panel (the stage results' fixture has a result for each), by press key: label and file. */
+const DOCUMENTS = [
+  ['doc:requirements', 'Requisitos', 'requirements.md'],
+  ['doc:decisions', 'Decisões', 'decisions.md'],
+  ['doc:proposal', 'Proposta', 'proposal.md'],
+  ['doc:design', 'Design', 'design.md'],
+  ['doc:tasks', 'Tarefas', 'tasks.md'],
+] as const
+/** feat's documents on its worktree's disk, each a text naming its file. */
+const withDocuments = (w: World): void => {
+  onFeat(w)
+  for (const file of ['requirements.md', 'decisions.md', 'design.md']) w.files.set(`${FEAT_DIR}/${file}`, `# ${file}\n\nThe text of ${file}.\n`)
+}
+/** The second pane as drawn now: its lines, and the text of each Markdown element. */
+const detailDrawn = async ($: Engine, surface: (typeof SURFACES)[number] = 'desktop'): Promise<{ lines: string[]; markdown: string[] }> => {
+  const ui = await $.ui.mount({ ...DETAIL_PANE, surface })
+  const all = await lines(ui)
+  const markdown = nodesOf(await ui.drawn()).filter(n => n.type === 'Markdown').map(n => String(n.props?.text ?? ''))
+  await ui.unmount()
+  return { lines: all.filter(l => l !== ''), markdown }
+}
+/** A document of `n` lines (`line 1` ...), ending in a newline when `isEnded`. */
+const linesText = (n: number, isEnded: boolean): string => Array.from({ length: n }, (_, i) => `line ${i + 1}`).join('\n') + (isEnded ? '\n' : '')
+
+test('D-20 each of the five documents opens from the change panel in the second pane: its text drawn with the Markdown element, its path as text in the footer', async ($, on) => {
+  const w = world(on)
+  withDocuments(w)
+  await start($)
+  await openPane($, w)
+  for (const [key, label, file] of DOCUMENTS) {
+    await pressPane($, w, key)
+    expect(w.openArgs.at(-1)).toMatchObject({ id: DETAIL, title: `feat · ${label}`, focus: true, closeOnEscape: true })
+    const drawn = await detailDrawn($)
+    expect([key, drawn.lines[0], drawn.lines[1], drawn.lines.at(-1)]).toEqual([key, '‹ feat Esc fecha', label, `${FEAT_DIR}/${file}`])
+    expect([key, drawn.markdown]).toEqual([key, [w.files.get(`${FEAT_DIR}/${file}`)?.replace(/\n$/, '')]])
+  }
+})
+
+test('D-20 the stage file opens from the stage detail in its place, and its back link shows the stage detail again', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  await pressPane($, w, 'stage:row')
+  const ui = await $.ui.mount({ ...DETAIL_PANE, surface: 'desktop' })
+  await ui.press({ key: 'stage:file' })
+  await ui.unmount()
+  await settle(w)
+  expect(w.openArgs.at(-1)).toMatchObject({ id: DETAIL, title: 'feat · Tarefas' })
+  const drawn = await detailDrawn($)
+  expect(drawn.lines.slice(0, 2)).toEqual(['‹ feat Esc fecha', 'Tarefas'])
+  expect(drawn.markdown).toEqual([TASKS.replace(/\n$/, '')])
+  const doc = await $.ui.mount({ ...DETAIL_PANE, surface: 'desktop' })
+  await doc.press({ key: 'document:back' })
+  await doc.unmount()
+  await settle(w)
+  expect((await detailLines($)).slice(0, 2)).toEqual(['‹ feat Esc fecha', 'Etapa 2 de 2'])
+  expect(w.closes).toEqual([])
+})
+
+test('D-20 a document opened from the change panel: its back link clears the subject and closes the second pane', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  await pressPane($, w, 'doc:proposal')
+  const ui = await $.ui.mount({ ...DETAIL_PANE, surface: 'desktop' })
+  await ui.press({ key: 'document:back' })
+  await ui.unmount()
+  await settle(w)
+  expect(w.closes).toEqual([DETAIL])
+  expect(await detailLines($)).toEqual([])
+})
+
+/** The second pane after a press on Proposta, whose file holds `text`. */
+const proposalDrawn = async ($: Engine, on: On, text: string): Promise<{ lines: string[]; markdown: string[] }> => {
+  const w = world(on)
+  onFeat(w)
+  w.files.set(FEAT_PROPOSAL, text)
+  await start($)
+  await openPane($, w)
+  await pressPane($, w, 'doc:proposal')
+  return detailDrawn($)
+}
+const CUT = `… continua em ${FEAT_PROPOSAL}`
+
+test('D-20 a document of 400 lines has no cut line', async ($, on) => {
+  const drawn = await proposalDrawn($, on, linesText(400, false))
+  expect(drawn.markdown).toEqual([linesText(400, false)])
+  expect(drawn.lines).not.toContain(CUT)
+})
+
+test('D-20 a document of 400 lines ending in a newline is 400 lines: no cut line', async ($, on) => {
+  const drawn = await proposalDrawn($, on, linesText(400, true))
+  expect(drawn.markdown).toEqual([linesText(400, false)])
+  expect(drawn.lines).not.toContain(CUT)
+})
+
+test('D-20 a document of 401 lines is cut at 400 with the line saying where it continues', async ($, on) => {
+  const drawn = await proposalDrawn($, on, linesText(401, true))
+  expect(drawn.markdown).toEqual([linesText(400, false)])
+  expect(drawn.lines.slice(-2)).toEqual([CUT, FEAT_PROPOSAL])
+})
+
+test('D-20 a document of 401 lines in English is cut with its English line', { options: { language: 'en' } }, async ($, on) => {
+  const drawn = await proposalDrawn($, on, linesText(401, false))
+  expect(drawn.lines).toContain(`… continues in ${FEAT_PROPOSAL}`)
+})
+
+/** The body the second pane draws at most, below the host's 100,000 characters of one drawing, room left for the rest (D-20 #3). */
+const BODY_LIMIT = 90_000
+
+test('D-20 a body over its character limit is cut there with the same line, under 400 lines', async ($, on) => {
+  const text = `${'a'.repeat(60_000)}\n${'b'.repeat(45_000)}\n`
+  const drawn = await proposalDrawn($, on, text)
+  expect(drawn.markdown.map(t => t.length)).toEqual([BODY_LIMIT])
+  expect(drawn.markdown[0]).toBe(text.slice(0, BODY_LIMIT))
+  expect(drawn.lines).toContain(CUT)
+})
+
+test('D-20 a body of exactly its character limit has no cut line', async ($, on) => {
+  const drawn = await proposalDrawn($, on, 'c'.repeat(BODY_LIMIT))
+  expect(drawn.markdown.map(t => t.length)).toEqual([BODY_LIMIT])
+  expect(drawn.lines).not.toContain(CUT)
+})
+
+test('D-20 a document\'s carriage returns and other control characters are dropped: the Markdown element takes tab and newline alone', async ($, on) => {
+  const drawn = await proposalDrawn($, on, '# Title\r\n\r\nA\tline\u0007 here.\r\n')
+  expect(drawn.markdown).toEqual(['# Title\n\nA\tline here.'])
+})
+
+test('D-20 an unreadable document draws one line with its path, and no Markdown', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  await pressPane($, w, 'doc:design')
+  const drawn = await detailDrawn($)
+  expect(drawn.markdown).toEqual([])
+  expect(drawn.lines).toContain(`Não foi possível ler ${FEAT_DIR}/design.md.`)
+})
+
+test('D-20 no document is read without its press, on a refresh or on a tick; a press reads it once', async ($, on) => {
+  const w = world(on)
+  withDocuments(w)
+  await start($)
+  await openPane($, w)
+  const REQUIREMENTS = `${FEAT_DIR}/requirements.md`
+  await pressPane($, w, 'refresh')
+  await w.clock.advance(TICK_MS)
+  await settle(w)
+  expect(w.reads.filter(p => p === REQUIREMENTS)).toEqual([])
+  await pressPane($, w, 'doc:requirements')
+  await detailDrawn($)
+  await pressPane($, w, 'refresh')
+  await w.clock.advance(TICK_MS)
+  await settle(w)
+  await detailDrawn($)
+  expect(w.reads.filter(p => p === REQUIREMENTS)).toEqual([REQUIREMENTS])
+})
+
+test('D-20 a pressed change\'s document is read under the root its state names, in its other worktree', async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  await pressPane($, w, 'change:coordination-panels')
+  const since = mark(w)
+  await pressPane($, w, 'doc:design')
+  expect(since().reads).toEqual([`${PANELS_ROOT}/openspec/changes/coordination-panels/design.md`])
+})
+
+test('D-20 no drawn tree holds a Link or a file:// address, on the desktop and the terminal surface', async ($, on) => {
+  const w = world(on)
+  withDocuments(w)
+  await start($)
+  await openPane($, w)
+  const trees: Node[] = []
+  const draw = async (mount: typeof PANE | typeof DETAIL_PANE | typeof BAND): Promise<void> => {
+    for (const surface of SURFACES) {
+      const ui = await $.ui.mount({ ...mount, surface })
+      trees.push(...nodesOf(await ui.drawn()))
+      await ui.unmount()
+    }
+  }
+  await draw(PANE)
+  await pressPane($, w, 'stage:row')
+  await draw(DETAIL_PANE)
+  await pressPane($, w, 'doc:requirements')
+  await draw(DETAIL_PANE)
+  await pressPane($, w, 'help')
+  await draw(DETAIL_PANE)
+  await pressPane($, w, 'roadmap')
+  await draw(PANE)
+  await draw(BAND)
+  expect(trees.filter(n => n.type === 'Link')).toEqual([])
+  expect(trees.filter(n => JSON.stringify(n.props ?? {}).includes('file://'))).toEqual([])
+})
+
+test('D-9 #14 D-20 the specs stage\'s folder is drawn as its path with no press', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  w.state = id => ok(stateOf(id, 'running', { stage: 'specs', stageTitle: 'Specs', phase: null, stages: ['requirements', 'specs'] }))
+  await start($)
+  await openPane($, w)
+  await pressPane($, w, 'stage:row')
+  const all = await detailLines($)
+  expect(all).toContain(`${FEAT_DIR}/specs`)
+  const ui = await $.ui.mount({ ...DETAIL_PANE, surface: 'desktop' })
+  expect((await ui.findAll({ type: 'Button' })).map(b => b.key)).toEqual(['stage:back'])
+  await ui.unmount()
 })

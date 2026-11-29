@@ -1,7 +1,8 @@
 // The change panel (coordination-panels D-8, `mock/Main.dc.html`), element by element, for the change the panel shows (`change` of
 // D-5): the title with Refresh, the header (whose conversation it is, the id, the proposal's summary, the repository and branch, the
 // driver and the delivery), the Now box, one row per stage of the state's `stages` marked from the stage results, the agents the flow
-// names, the documents present, "› Roadmap" with the figures of every board (D-13), the help link and the footer. A change whose state
+// names, the documents present (each a press that opens its text, D-20), "› Roadmap" with the figures of every board (D-13), the help
+// link and the footer. A change whose state
 // read failed, passed its limit or named no worktree draws one line and no stage rows (D-4 step 3). Also the helpers the stage detail
 // draws with. Pure: the view and the labels in, rows out.
 
@@ -160,14 +161,14 @@ const agentRows = (state: PanelsState, flow: PanelsFlow | undefined, text: Panel
   return rows
 }
 
-/** The documents (D-8 #14): each stage of the five whose result is not null, a `file://` link to its file in the change's folder. */
-const documentRows = (change: PanelsChange, root: string, flow: PanelsFlow | undefined, text: PanelText): Row[] => {
-  const links = DOC_STAGES.flatMap((id): Row[] => {
+/** The documents (D-8 #14): each stage of the five whose result is not null, its name a press that opens its file in the second pane (D-20). */
+const documentRows = (flow: PanelsFlow | undefined, text: PanelText): Row[] => {
+  const docs = DOC_STAGES.flatMap((id): Row[] => {
     const s = flowStageOf(flow, id)
     if (s === undefined || s.result === null || s.file === null) return []
-    return [{ kind: 'line', key: `doc:${id}`, text: text.change.docs[id], link: `file://${folderOf(root, change.id)}/${s.file}` }]
+    return [{ kind: 'line', key: `doc:${id}`, text: text.change.docs[id], press: { key: `doc:${id}`, action: { kind: 'document', file: s.file, from: 'change' } } }]
   })
-  return links.length === 0 ? [] : [space('documents:before'), { kind: 'heading', key: 'documents', text: text.change.documents }, ...links]
+  return docs.length === 0 ? [] : [space('documents:before'), { kind: 'heading', key: 'documents', text: text.change.documents }, ...docs]
 }
 
 /** A document stage's label (D-8 #14), or none for another stage. */
@@ -209,7 +210,7 @@ export const changeRows = (v: PanelsView, text: PanelText, ctx: RoadmapCtx): Row
   else if (state !== undefined && state.root !== null) {
     const flow = change.flow?.value
     rows.push(nowBox(state, flow, change.phases, text), space('now'), ...stageRowsOf(state, flow, change.phases, text))
-    rows.push(...agentRows(state, flow, text, ctx), ...documentRows(change, state.root, flow, text))
+    rows.push(...agentRows(state, flow, text, ctx), ...documentRows(flow, text))
   }
   return [...rows, ...tailRows(v, text, ctx)]
 }

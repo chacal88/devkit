@@ -40,6 +40,8 @@ export type PanelText = {
     noRun: string
     rounds: string
     roundsComplete: (complete: number, rounds: number) => string
+    /** The line drawn instead of the wagons when every round with lines is complete (D-7 #9). */
+    allComplete: string
     inProgress: string
     ofPlaces: (n: number, places: number) => string
     stages: (done: number, stages: number) => string
@@ -123,6 +125,8 @@ export type PanelText = {
     openTasks: (phase: number) => string
     file: string
   }
+  /** The document screen (D-20): the line under a cut body, and the one line of a file that cannot be read. */
+  document: { cut: (path: string) => string; unreadable: (path: string) => string }
   /** The help panel (D-10). */
   help: {
     title: string
@@ -194,11 +198,12 @@ export const PT_BR: PanelText = {
     title: 'devkit · manager',
     caption: 'Esta conversa cuida do roadmap',
     nextCaption: 'Roadmap',
-    count: (a, t) => `${a} de ${t} changes arquivadas. Faltam ${t - a}.`,
+    count: (a, t) => `${a} de ${t} changes arquivadas. ${t - a === 1 ? 'Falta 1' : `Faltam ${t - a}`}.`,
     places: p => `até ${p} changes ao mesmo tempo, nesta execução`,
     noRun: 'sem execução em andamento',
     rounds: 'Rodadas',
     roundsComplete: (c, r) => `${c} de ${r} completas`,
+    allComplete: 'Todas as rodadas completas.',
     inProgress: 'Em andamento',
     ofPlaces: (n, p) => `${n} de ${p}`,
     stages: (k, m) => `${k} de ${m} etapas ›`,
@@ -277,6 +282,7 @@ export const PT_BR: PanelText = {
     openTasks: p => `Tarefas abertas da fase ${p}`,
     file: 'Arquivo desta etapa',
   },
+  document: { cut: path => `… continua em ${path}`, unreadable: path => `Não foi possível ler ${path}.` },
   help: {
     title: 'devkit · como usar',
     esc: 'Esc fecha',
@@ -362,6 +368,7 @@ export const EN: PanelText = {
     noRun: 'no run under way',
     rounds: 'Rounds',
     roundsComplete: (c, r) => `${c} of ${r} complete`,
+    allComplete: 'Every round complete.',
     inProgress: 'In progress',
     ofPlaces: (n, p) => `${n} of ${p}`,
     stages: (k, m) => `${k} of ${m} stages ›`,
@@ -440,6 +447,7 @@ export const EN: PanelText = {
     openTasks: p => `Open tasks of phase ${p}`,
     file: "This stage's file",
   },
+  document: { cut: path => `… continues in ${path}`, unreadable: path => `Could not read ${path}.` },
   help: {
     title: 'devkit · how to use',
     esc: 'Esc closes',
