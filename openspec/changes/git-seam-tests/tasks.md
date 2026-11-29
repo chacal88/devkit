@@ -147,7 +147,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   `realGit(t)` and named in its file's commit message) land in one `design.md` edit after the batch,
   each row saying "added by task 3.3". Check, per file: the two commands of 3.2 pass, and C-11
   passes.
-- [ ] 3.4 Gate: `node scripts/test-suite.mjs --own-files --direct && DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
+- [x] 3.4 Gate: `node scripts/test-suite.mjs --own-files --direct && DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
   green; AC-3, AC-4, AC-6, AC-7 (phase 3 part).
 
 ## 4. CI, the train, the documents and the proof (phase 4)
