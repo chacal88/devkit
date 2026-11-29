@@ -1028,33 +1028,55 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   `--admin`), and why that is not ADR 0002's rejected "the skill merges directly at 8/8"; decision
   12's "the same live and stale rules as a change's claim" with the idle train claim of rule (a)3
   (taken over 15 minutes after its heartbeat when no departure lock and no `@train` ledger entry
-  show the train at work). Then the adr-reviewer agent passes the record. The coordinator records the
+  show the train at work); rule (a)1's five bounds, the record of a direct merge in
+  `openspec/trains/<n>.md` among them, and, if the coordinator keeps bound 4's narrowing, the one
+  state where a record holding the `## Merge` section waits for its checks instead of asking for
+  auto-merge. Then the adr-reviewer agent passes the record. The coordinator records the
   plan's re-approval only after that pass. Files: `docs/adr/0041-helper-conductor.md`. Check: the
   adr-reviewer agent passes the record, `grep -c "match-head-commit" docs/adr/0041-helper-conductor.md`
   and `grep -c "idle train claim" docs/adr/0041-helper-conductor.md` each print at least `1` (both
-  `0` before), and `python3 scripts/check.py` exits 0.
-- [ ] 7.20 A clean train pull request is merged (D-38 (a)1, the Mac's defect 15): D-38's 7.20 rows
-  first, test first (the clean-merge row, the race row and the whole-way case seen red, the
-  still-blocked row seen passing). In `nextAction` (`train-loop.mjs`), `trunk-auto`, after the checks,
-  the record and the merge setup, an open train pull request with no `autoMergeRequest` and
-  `mergeStateStatus` `CLEAN` gives the session step `merge-train` with `detail.command`
-  `['gh', 'pr', 'merge', <number>, '--merge', '--match-head-commit', <head>]`; any other status
-  gives `enable-auto-merge` as today. The six reads D-38 names (`delivery-train-next.test.mjs`'s N8,
+  `0` before), `grep -c "openspec/trains/<n>.md" docs/adr/0041-helper-conductor.md` prints at least `1`, and `python3 scripts/check.py` exits 0.
+- [ ] 7.20 A clean train pull request is merged directly, within the five bounds (D-38 (a)1, the Mac's
+  defect 15): D-38's 7.20 rows first, test first (the record-direct-merge row, the bound 3 row, the
+  bound 4 rows marked red, the race row and the green whole-way case seen red; the bound 1 row, the
+  bound 2 row, the automatic whole-way case, the still-blocked row and the record K row seen
+  passing). In `nextAction` (`train-loop.mjs`), `trunk-auto`, after the checks, the record and the
+  merge setup, an open train pull request with no `autoMergeRequest` and `mergeStateStatus` `CLEAN`
+  gives `record-direct-merge` (the new verb `record-merge --n <n> --head <head> --lang <l>` writes
+  the record's `## Merge` section through `writeTrainRecord`'s new `merge` field and commits it in
+  the train's checkout; `push-train` follows) while the record at the head has no such section
+  (`readMerge`), and `merge-train` with `detail.command` exactly `['gh', 'pr', 'merge', <number>,
+  '--merge', '--match-head-commit', <head>]` once it has; a record holding the section at a head
+  GitHub does not report `CLEAN` ends `train-checks` and asks for no auto-merge (bound 4's
+  narrowing, pending the coordinator's confirmation, D-38 (a)1); every other status gives the step
+  of `913fb492` (`update-train` for `BEHIND`, `enable-auto-merge` otherwise). `USAGE` names
+  `record-merge`. The six reads D-38 names (`delivery-train-next.test.mjs`'s N8,
   `delivery-train-depart.test.mjs:70`, `delivery-train-after.test.mjs:722`, `:907`, `:965`, `:996`)
   set the train pull request `BLOCKED` with the sim's `setPr` before the read, and the three
   whole-way cases leave the checks pending there; each edited test's commit names its invariant
   (auto-merge is enabled, pinned to the train head, while GitHub cannot merge the train yet), its
   layer (`train-loop.mjs`'s `next` on the simulated GitHub) and its suite (the `delivery-train`
-  files). The `## Train` part of the `devkit` skill lists `merge-train` among the session steps run
-  alone in Bash; the `delivery-train` delta's MODIFIED requirement "The train's pull request merges
-  with a merge commit" (written with this plan) is the requirement these rows prove. No test file is added;
+  files). The rows prove the bounds one by one: bound 1 (a change's own pull request in the `CLEAN`
+  state still gets `enable-auto-merge` with `--auto`, or boards), bound 2 and bound 5 (`BLOCKED`,
+  `BEHIND`, `UNSTABLE`, `DIRTY`, `UNKNOWN`, `HAS_HOOKS` and a pending check keep auto-merge and the
+  wait), bound 3 (the argv compared whole, no `--admin`, no `--auto`, no `--force`, and `calls.log`
+  of the whole-way case), bound 4 (the `## Merge` section on `origin/main` after the direct merge,
+  none after the automatic one). The `## Train` part of the `devkit` skill lists
+  `record-direct-merge` and `merge-train` among the session steps run alone in Bash; the
+  `delivery-train` delta's MODIFIED requirement "The train's pull request merges with a merge
+  commit" (written with this plan) is the requirement these rows prove. No test file is added;
   `scripts/test-map.json` is not edited (`train-loop.mjs`'s key selects the four `delivery-train-*`
   files). Files: `plugins/openspec/hooks/train-loop.mjs`,
   `plugins/openspec/hooks/delivery-train-next.test.mjs`,
   `plugins/openspec/hooks/delivery-train-depart.test.mjs`,
   `plugins/openspec/hooks/delivery-train-after.test.mjs`, `plugins/openspec/skills/devkit/SKILL.md`. Check:
-  `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-next.test.mjs plugins/openspec/hooks/delivery-train-depart.test.mjs plugins/openspec/hooks/delivery-train-after.test.mjs --test-name-pattern="^(helper-conductor D-38|delivery-train)" --concurrency=2`
-  passes, and `grep -c "merge-train" plugins/openspec/skills/devkit/SKILL.md` prints at least `1`.
+  `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-next.test.mjs plugins/openspec/hooks/delivery-train-depart.test.mjs plugins/openspec/hooks/delivery-train-after.test.mjs plugins/openspec/hooks/delivery-train-archives.test.mjs --test-name-pattern="^(helper-conductor D-38|delivery-train)" --concurrency=2`
+  passes, `grep -c "helper-conductor D-38 bound [1-4]:" plugins/openspec/hooks/delivery-train-next.test.mjs`
+  prints at least `5` and `grep -c "helper-conductor D-38 bound 4:" plugins/openspec/hooks/delivery-train-after.test.mjs`
+  at least `2`, `grep -c "record-direct-merge" plugins/openspec/skills/devkit/SKILL.md`
+  and `grep -c "merge-train" plugins/openspec/skills/devkit/SKILL.md` each print at least `1`, and
+  `grep -c -- "--admin" plugins/openspec/hooks/train-loop.mjs plugins/openspec/skills/devkit/SKILL.md`
+  prints `0` for each file.
 - [ ] 7.20b Every train end releases the train claim, and an idle one is taken over (D-38 (a)2 and (a)3,
   the Mac's defect 15): D-38's 7.20b rows first, test first (each red row seen red, each row that pins
   what passes seen passing). `trainEndCmd` (`roadmap-loop.mjs`) takes `--kind blocked --question
@@ -1081,7 +1103,8 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   passes, and `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/tick-gate.test.mjs --concurrency=2`
   passes (every other train and stop row of those files still green).
 - [ ] 7.21 A tick writes the retro's proposals for the change it holds (D-38 (b), the Mac's defect 16):
-  D-38's 7.21 rows first, test first (the allowed row seen red, the refused rows seen passing).
+  D-38's 7.21 rows first, test first (the allowed row seen red, the refused rows and the
+  `standing-answers.md` row seen passing).
   `CLAIM_STALE_MS` and `claimStaleMs` move into `guard.mjs`, exported again by `run-file.mjs`.
   `writerViolation` lets a tick's session write `openspec/changes/<id>/retro.md` with no
   `record-delegated` action when a run file of the clone (`localRunFiles`) holds `claims.<id>` with
@@ -1092,11 +1115,15 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   Write tool, proposals only; the `roadmap-conductor` delta's "A tick writes the retro's proposals of
   the change it holds" is the requirement these rows prove. No test file is added;
   `scripts/test-map.json` is not edited (`guard.mjs`'s key selects `guard.test.mjs` and
-  `roadmap-loop-conductor.test.mjs`). Files: `plugins/openspec/hooks/guard.mjs`,
+  `roadmap-loop-conductor.test.mjs`). The coordinator's bounds of 2026-11-29 each have their row
+  (D-38 (b)): an answer refused and `result=passed` refused (the `Answer line` row), a session that
+  does not hold the claim refused (the `no claim, another session's claim` row), and a delegation
+  an agent writes still refused (the `standing-answers.md` row: neither the claim's session nor a
+  stage agent writes `openspec/standing-answers.md`). Files: `plugins/openspec/hooks/guard.mjs`,
   `plugins/openspec/hooks/run-file.mjs`, `plugins/openspec/hooks/guard.test.mjs`,
   `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`, `plugins/openspec/skills/devkit/SKILL.md`. Check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern="^conductor writers" --concurrency=2`
-  passes, and
+  passes (the four refused rows among them), and
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs --test-name-pattern="^conductor skill tick" --concurrency=2`
   passes.
 - [ ] 7.22 A refused write is named, not read as no progress (D-38 (c), the Mac's defect 17): D-38's 7.22

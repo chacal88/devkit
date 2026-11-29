@@ -1,7 +1,6 @@
 # ADR 0041: A roadmap run is conducted by one scheduled task of the project, whose ticks each drive one change from their own session, with no session per change and no question box per change
 
-- Status: accepted
-- Accepted by: the owner, through the coordinator under the owner's delegation, on 2026-11-29, in the approval of the plan of change helper-conductor (openspec/changes/helper-conductor/approval.md)
+- Status: proposed
 - Date: 2026-11-28
 - Revised: 2026-11-28, after the first task's real run (`openspec/changes/helper-conductor/proof/`,
   `decision.md`), with the pick of decision 3 and the task's end of decision 1; then after probe 2
@@ -15,7 +14,11 @@
   then after task 6.1's second real run (`proof/run-1.md`, "Defect 1"; `proof/run-3.md`, "Defect 3";
   `proof/run-real-2/prompt-ticks.jsonl`), with a real firing's first message in the context and in
   decision 2's detection, and a sweep action the tick's session did not carry out in decision 3, the
-  decisions unchanged, before the plan's approval is recorded again
+  decisions unchanged, before the plan's approval is recorded again; then on 2026-11-29 after the
+  Mac's round 3 (`proof/run-real-4.md`, design D-38 (a) and (b)), with the direct merge of a clean
+  train pull request (an amendment of ADR 0022 decision 9), the idle train claim of decision 12 and
+  the retro's proposals written by the tick that holds the change (decision 6), before the plan's
+  approval is recorded again
 - Change: helper-conductor
 - Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
   decision 3), so the delivery of its change gives it the next free number on the base and rewrites
@@ -82,6 +85,24 @@
     or a roadmap edit) boards no train and runs no whole suite; it merges on its required checks once
     the suite files that read live repository documents passed on its head, and never while a train
     is under way (decision 13).
+  - ADR 0022 (0022-reviewed-changes-leave-on-a-delivery-train.md), decision 9, "in `trunk-auto`
+    GitHub merges the train's pull request", for a train pull request GitHub already reports
+    `CLEAN` (decision 12). GitHub enables auto-merge only on a pull request it cannot merge yet, so
+    on a `CLEAN` one it refuses `gh pr merge --auto` and, with no other step, the train stalls (the
+    Mac's round 3, pull request #11, two hours). The bounds: the loop merges directly only a
+    train's own pull request, never a change's own pull request; only when GitHub reports it
+    `CLEAN` (every required check passed, no conflict) and auto-merge was refused, or is not needed,
+    for that reason; only with `gh pr merge <n> --merge --match-head-commit <head>`, never `--admin`
+    and never a force; and it records in the train file (`openspec/trains/<n>.md`) that the merge
+    was direct and why. Any other status keeps decision 9's path: auto-merge enabled, and the loop
+    waits. The ruleset of decision 11 still gates the merge: its required checks and its strict rule
+    apply to a direct merge as to an automatic one, and `--match-head-commit` pins the head the
+    train record was judged at. This is not ADR 0002's (0002-merge-without-the-owner-opt-in.md)
+    rejected alternative "the skill merges directly at 8/8": that option was rejected because "the
+    session's word is the gate; nothing stops a stale review"; here GitHub's ruleset is the gate,
+    the step is taken only when GitHub says the pull request can merge now, and a head that moved
+    after the record is refused by GitHub. ADR 0002's Decision for a change's own pull request and
+    an archive's, and `ship-change`'s "never merges directly", are unchanged.
   - ADR 0023 (0023-the-model-is-chosen-by-stage.md), decision 4, for a roadmap run: there is no change
     session to start or step down; the tick's session runs on the task's model, and each stage agent
     it hands a stage to runs on the model ADR 0023 gives that stage.
@@ -276,7 +297,11 @@ roadmap, and the coordinator's session decided on 2026-11-28 how the one schedul
    the base first". A gate not delegated is never recorded by the conductor. Every other decision that needs
    the owner (a review round past its ceiling, a pull-request decision) is a `waits-for-owner` line
    too, unless delegated. A gate file is written by a conductor session (the typed one, or a tick's
-   sweep), never in a helper's drive or by a stage agent.
+   sweep), never in a helper's drive or by a stage agent. The one exception is the retro's
+   proposals: the tick's session that holds a change's live claim may write that change's
+   `retro.md` with the retro's findings and proposals, header `result=pending`, never the owner's
+   answers to them; those stay a `waits-for-owner` line, or come from a delegation the owner wrote
+   (a delegation an agent wrote stays refused).
 7. **A decision travels by file, never by message.** A helper that needs a decision writes a request
    file in the change's folder (`requests/<n>-<slug>.md`: the question, the facts, its
    recommendation), through the run's command, never by hand. The answer is a file beside it
@@ -327,9 +352,19 @@ roadmap, and the coordinator's session decided on 2026-11-28 how the one schedul
     as they are; ADR 0009 and ADR 0024 are unchanged.
 12. **The tick dispatches the train.** In a project with a delivery train, a change that boards ends
     its helper with a hold, not an owner line, and the next tick dispatches the train before any
-    change: it claims the train (the same live and stale rules as a change's claim) and its session
-    drives the train's loop as `/devkit train` does, up to the train's end (merged, red
-    with its bisection, or waiting on GitHub). It dispatches only while no train claim is live, so one
+    change: it claims the train and its session drives the train's loop as `/devkit train` does, up
+    to the train's end (merged, red with its bisection, or waiting on GitHub), each end recorded
+    with its `train-end` kind. The train claim is live as a change's claim is, but an idle train
+    claim does not hold the queue for two hours: a train claim whose heartbeat is older than 15
+    minutes (`TRAIN_IDLE_MS`, `DEVKIT_TRAIN_IDLE_MS` replacing it), while no departure lock
+    (`train.lock`, younger than its stale bound) and no `@train` entry of the machine's test ledger
+    (a live suite or a live wait) show the train at work, is an idle train claim, and the next tick
+    takes it over and drives the train's loop again, which re-reads git and GitHub and starts no
+    second departure. `test-run --train` renews the heartbeat while the suite runs, and the stop of
+    the session that holds the train claim is refused once while no train end is recorded. A
+    change's claim keeps its two-hour bound. In `trunk-auto` a train pull request GitHub reports
+    `CLEAN` is merged directly within the bounds the Amends line on ADR 0022 decision 9 states;
+    any other status gets auto-merge as before. It dispatches only while no train claim is live, so one
     train runs at a time and a change that boards meanwhile waits for the next. The train's claim and
     its owner wait live in the default run file, whichever roadmaps run. A train end that needs
     the owner (a `trunk` model's merge) is a `waits-for-owner` line.
@@ -379,7 +414,12 @@ roadmap, and the coordinator's session decided on 2026-11-28 how the one schedul
   (Mitigated: one per project, every firing after the end blocked before the model, and one line in
   the owner list asking for the click). The train departs on a timer, which
   ADR 0022 had refused (Mitigated: only after a change has boarded, one train at a time, and never
-  outside a conducted run). Test runs wait while a train departs (Mitigated: the train's run no
+  outside a conducted run). The loop merges a train pull request itself when GitHub reports it
+  `CLEAN` (Mitigated: only a train's own pull request, only `CLEAN`, `--match-head-commit`, never
+  `--admin` or a force, the ruleset still gating it, and the train file saying the merge was direct
+  and why). An idle train claim is taken over after 15 minutes (Mitigated: only while no departure
+  lock and no `@train` ledger entry show the train at work, and the next drive starts no second
+  departure). Test runs wait while a train departs (Mitigated: the train's run no
   longer competes with five gates, and a pull request of `openspec/` files spends no train). The
   live-document test files are named in the conductor, not in `scripts/test-map.json`, so a new suite
   test that reads a live document is missed until it is added there (Mitigated: the review trigger
@@ -404,7 +444,9 @@ one machine, a gate is found running above the run file's cap, a test run is fou
 a train departs, or a pull request whose files are all under `openspec/` is found on a whole-suite
 train; such a pull request is found merged without the live-document test files passing on its
 head, or while a train is under way, or a suite test that reads a live repository document is found
-outside the conductor's list.
+outside the conductor's list; a direct merge is found on a pull request that is not a train's, on
+a status other than `CLEAN`, with `--admin` or a force, or with no line in its train file; an idle
+train claim is found taken over while its departure or its suite was at work.
 
 ## Alternatives considered
 
@@ -420,6 +462,9 @@ outside the conductor's list.
 | A fallback to change sessions where the host has no scheduled-tasks tool | Works on more hosts | Two paths to keep, one of them the path that failed | medium |
 | A decision sent as a session message to the conductor or the change | No new file | A message from another machine queued behind the coordinator's turns and was never read (field fact 3) | low |
 | The train still sent only by a typed `/devkit train` (ADR 0022 decision 4 unchanged) | No amendment | A boarded change waited forever in the run of 2026-11-28 (field fact 7) | low |
+| Record a wait when GitHub refuses auto-merge on a clean train pull request | No direct merge | Nothing would ever merge it: GitHub will not enable auto-merge there, so the wait ends only at the claim's staleness, the Mac's round 3 stall | low |
+| Merge every clean pull request directly, a change's and an archive's too | One rule for every pull request | That is ADR 0002's Decision for every project and `ship-change`'s contract, not this record's; a boarded change's own pull request never gets auto-merge (ADR 0022 decision 10) | low |
+| Let the train claim go stale as a change's does, with a lower bound for every claim | One stale rule | A change's helper can work for an hour between calls (a review round, a long gate); only the train's work shows in its lock and the ledger, so only its bound can be short | low |
 | The conductor checks out a change on another machine (`checkout` over SSH) | One machine conducts all | A step run from one machine on another, which decision 10 refuses; the pushed branch needs no SSH | low |
 | The places count sessions, each gate at the core count (ADR 0026's mitigation unchanged) | No cap to keep | Load average 124 on a 14-core machine, every gate crawling (field fact 11) | low |
 | An agent helper per claimed change that dispatches the stage agents (two levels) | The tick's session keeps no change context | Probe 2 showed one agent handing one below, no more; a helper's hand-offs would be a second level the locks cannot judge, and every hand-off returns by notification anyway, so the tick's session gains nothing from a helper between it and the stages | low |

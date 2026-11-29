@@ -247,9 +247,18 @@ Record, each copied into `proof/run-real-5.md` (data in `proof/run-real-5/`):
 - the line `- [ ] item-m` pushed, the time of the first firing that claims it, and `hook.jsonl`;
 - the boarded end (`holds.item-m.kind` `boarded`), the train claim and its session;
 - the train's pull request when the drive reads it (`gh pr view <n> --json mergeStateStatus,autoMergeRequest,statusCheckRollup`):
-  with its checks green the drive's step is `merge-train` (not `enable-auto-merge`), `gh pr view <n>
-  --json state,mergeCommit` reads `MERGED` with a merge commit, and the calls of the session hold no
-  `--auto` for it; with a check still running the step is `enable-auto-merge` and GitHub merges it;
+  with its checks green the drive's steps are `record-direct-merge`, `push-train` and, once GitHub
+  reads the pushed head `CLEAN` again, `merge-train` (not `enable-auto-merge`); record the status
+  read between them (`BLOCKED` while the checks run again, then `CLEAN`) and the minutes from the
+  push to the merge. `gh pr view <n> --json state,mergeCommit` reads `MERGED` with a merge commit,
+  the session's `merge-train` call is exactly `gh pr merge <number> --merge --match-head-commit
+  <head>` (copy it from the transcript; no `--auto`, no `--admin`, no `--force` for the train), and
+  the train record's direct-merge line is read on the base: `git show origin/main:openspec/trains/<n>.md`
+  holds the `## Merge` section, its `- Direct:` line naming `CLEAN` at the head GitHub reported and
+  the refused auto-merge (copy the section into `proof/run-real-5/`); with a check still running at
+  the read the step is `enable-auto-merge`, GitHub merges it, and the same `git show` holds no
+  `## Merge` section; a `## Merge` section on a train GitHub merged by auto-merge, or a direct merge
+  with no section, is a new defect (D-38 (a)1, bound 4): record it and stop;
   either way the session records `train-end` with the kind of the skill's map (`merged` after
   `train-nothing`, `departed` after `train-auto-merge-on`), and the run file then reads
   `train.claim` null; copy the run file right after;

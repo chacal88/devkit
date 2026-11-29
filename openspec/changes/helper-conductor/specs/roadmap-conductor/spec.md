@@ -704,7 +704,7 @@ be claimed again by a later tick 15 minutes after its last heartbeat.
 
 #### Scenario: A train pull request GitHub can merge now
 - **WHEN** the train's helper finds the train's pull request with its checks passed, its record current and GitHub reporting it mergeable, in `trunk-auto`
-- **THEN** the helper merges it with a merge commit pinned to its head, records the train merged, and the train's claim is released
+- **THEN** the helper records the direct merge in the train file, merges the pull request with a merge commit pinned to the head holding that record once GitHub reports it mergeable, records the train merged, and the train's claim is released
 
 #### Scenario: A train the loop blocks
 - **WHEN** the train's drive ends blocked (a step that came back with nothing changed, or a pull request or record it cannot read)
@@ -722,6 +722,10 @@ owner's words or after the loop hands the delegated retro.
 #### Scenario: The retro's proposals in a tick
 - **WHEN** the tick's session that holds `a`'s live claim reaches `a`'s retro and writes `a`'s `retro.md` with its proposals and no answer
 - **THEN** the write is allowed, and a write of an answer into it, by that session before the loop hands the delegated retro, or by a session that does not hold `a`'s claim, is refused
+
+#### Scenario: The retro's answers stay the owner's in a tick
+- **WHEN** the tick's session that holds `a`'s live claim writes into `a`'s `retro.md` an `- Answer:` line or a header with `result=passed`, or that session or a stage agent writes `openspec/standing-answers.md` to delegate `a`'s retro
+- **THEN** each write is refused, and `a`'s retro waits on the owner's line, or on a delegation the owner wrote, which the loop hands as `record-delegated`
 
 ### Requirement: A stage whose write the guard refused ends naming the refusal
 A stage that comes back with nothing changed after the guard refused a write of the drive's session

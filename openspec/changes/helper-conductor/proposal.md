@@ -120,8 +120,11 @@ answer.
   `lite-task-checks-before-commit`. From the Mac's round 3 on `55c1c467` (`proof/run-real-4.md`,
   D-38), which reached the train and stopped at the retro: defect 15, GitHub refused auto-merge on a
   train pull request that was already mergeable and the train's claim stayed live for two hours, so
-  a clean train pull request is now merged directly with a merge commit pinned to its head (the
-  ruleset still gates it; the record is revised for it, task 7.20a), every end of the train's drive
+  a clean train pull request is now merged directly with a merge commit pinned to its head, within
+  the five bounds the coordinator set (only a train's own pull request, only when GitHub reports it
+  `CLEAN`, only `gh pr merge <n> --merge --match-head-commit <head>`, the direct merge recorded in
+  `openspec/trains/<n>.md`, anything else on the old path; the ruleset still gates it; the record is
+  revised for it, task 7.20a), every end of the train's drive
   is recorded with `train-end` (a new `blocked` kind with its question), the stop lock covers the
   train's claim, and a train claim whose session ended with no departure at work is claimed again 15
   minutes after its heartbeat; defect 16, the guard refused a tick's write of `retro.md` although the
@@ -187,7 +190,7 @@ passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
 ## Impact
 
 - `plugins/openspec`: `hooks/{roadmap-loop,run-file,guard,change-loop,deliver-check,flow-check,train-loop}.mjs`
-  (`train-loop.mjs`: the `merge-train` step, D-38)
+  (`train-loop.mjs`: the `record-direct-merge` and `merge-train` steps and the `record-merge` verb, D-38)
   (`flow-check.mjs`: its `plainValue` becomes guard's, D-35), `hooks/delivery-train-fixtures.mjs`
   (two train helpers moved in for defect 10's test),
   `hooks/hooks.json`, new `hooks/{tick-gate,standing-answers,request-file,test-slots}.mjs`,
