@@ -1319,7 +1319,9 @@ The rows of phase 7 (the real-run fixes, D-26 to D-30). No test file is added or
 same commit edits (`guard.mjs` selects `guard.test.mjs`, `roadmap-loop-conductor.test.mjs` and
 `tick-gate.test.mjs`; `roadmap-loop.mjs` selects `roadmap-loop-conductor.test.mjs` and
 `roadmap-loop.test.mjs`; `tick-gate.mjs` selects `tick-gate.test.mjs` and
-`roadmap-loop-conductor.test.mjs`; `docs/openspec-flow.md` selects `guard.test.mjs`), and `roadmap-loop-fixtures.mjs` is edited in the commit that
+`roadmap-loop-conductor.test.mjs`; `docs/openspec-flow.md` selects `guard.test.mjs`; `change-loop.mjs`,
+edited by task 7.5b in the commit that edits `roadmap-loop.mjs`, selects `roadmap-loop.test.mjs` and
+`project-loop-rounds.test.mjs` but not the slow conductor file, which `roadmap-loop.mjs`'s key selects), and `roadmap-loop-fixtures.mjs` is edited in the commit that
 edits `guard.mjs`. The pins searched for each fix, by name and by field (CLAUDE.md): the header's
 text and `envelopeOf`'s `header` option (`guard.test.mjs`, `roadmap-loop-conductor.test.mjs`,
 `tick-gate.test.mjs`, `roadmap-loop-fixtures.mjs:240-241`); `record-delegated` and the `delegated`
@@ -1335,7 +1337,7 @@ the class rule above) or **K** (kept, read and found to hold).
 | `roadmap-loop-conductor.test.mjs` | `conductor locks envelope run: the real first message of a firing, the tag first with no scheduler header, makes a run in roadmap tick, and so do probe 2's form and a header of other words` | D-26 | new: red on `tickRootOf`'s header test (null for `firingOf`) |
 | `roadmap-loop-conductor.test.mjs` | `conductor locks envelope run: a first message whose content is a list of text blocks is read as their joined text, a list with a tool result is not, and the list form never reads a typed command` | D-26 | new: red (the array form gives no event today) |
 | `roadmap-loop-conductor.test.mjs` | `conductor locks envelope run: no run without the line, with another task's tag, another root, the line outside the tag, or the text typed later` | D-26 | E: its assertion `'no scheduler header'` (`runOfTick(root, undefined, { header: 'A normal message' })` is null) goes, since a header is no longer asked for; the first new row asserts that case is a run. Invariant: a first message is a tick only through its tag and root line; layer: `guard.mjs`'s run detection; suite: the conductor tests |
-| `roadmap-loop-conductor.test.mjs` | `conductor locks real firing: in a tick's session opened by the real first message, the stop with a live claim and no wait is refused once, a hand-off of each agent type round 2 recorded is judged for the claimed change, and a stage agent's stop without its file is refused once` | D-26 | new: red (each lock answers `no-run` today, as `proof/run-real-2/hook.jsonl` shows) |
+| `roadmap-loop-conductor.test.mjs` | `conductor locks real firing: in a tick's session opened by the real first message, the stop with a live claim and no wait is refused once, a hand-off of each agent type round 2 recorded is judged for the claimed change, and a stage agent's stop without its file is refused once` | D-26 | new: red (each lock answers `no-run` today, as `proof/run-real-2/hook.jsonl` shows). Fixture fact: its change `a` carries `x-devkit-flow: 2` in `.openspec.yaml`, the pin `open` writes, since the hand-off rule allows `requirements-triage` only on flow 2; no lock rule changed (D-26) |
 | `roadmap-loop-conductor.test.mjs` | `conductor locks envelope copies: guard's run detection and tick-gate's rootOfPrompt read the same root from the real firing, probe 2's form and the list form, and both refuse another task's tag` | D-26 | new: red on the real form and the list form for `guard.mjs` |
 | `tick-gate.test.mjs` | the eight tests of the loop `for (const form of ['envelope', 'stored prompt'])`, `tick-gate AC-3 hook (<form>): …` | D-26 | E: the loop gains the form `real firing` (the `FIRING` constant), so each of the eight runs three times; the names gain `(real firing)`. It pins what passes: `rootOfPrompt` already reads the real form, so these cases pass before the task and hold the hook to the payload 28 firings showed |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-19 precheck: an id open refuses (one letter, archive) is blocked cannot-open with the name-invalid reply, its owner line and its declared entry, and its claim released, in one write` | D-27 | new: red (`precheck` answers `check: delivered` today) |
@@ -1344,12 +1346,17 @@ the class rule above) or **K** (kept, read and found to hold).
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-19 precheck: a branch parked on origin that holds the change's folder is reused, one without it is branch-taken, none asks whether the base delivers it` | D-27 | E: the ids `z`, `y`, `x` become `zz`, `yy`, `xx` (one letter is now `name-invalid` for `precheck`). Invariant unchanged: reuse, branch-taken, check; layer: `precheckCmd`; suite: the conductor tests |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-19 precheck: a local branch that holds the folder is reused, and no origin reads only the local branches` | D-27 | E: the ids `z`, `w` become `zz`, `ww`, as the row above |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-21 helper-next: with this machine holding more open changes than avel the item opens here, with no machine named` | D-27 | E: the roadmap `a`, `b`, `c` becomes `aa`, `bb`, `cc` (the `start` it asserts is for an id `open` accepts). Invariant unchanged: the opening is on this machine with no machine named; layer: `openingOf`; suite: the conductor tests |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-21 helper-next: with the machines setting listing avel and this machine loaded, the item is held load and never opened for avel` | D-27 | E (found when 7.3 was built): the roadmap `a` becomes `aa`, so D-27's name test, which comes before the `load` hold, does not end the item `cannot-open`. Invariant unchanged: a loaded machine holds the item `load` and the machines setting never places it on `avel`; layer: `openingOf`; suite: the conductor tests |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-4 helper-next: an unopened line whose dependency is not archived is held after, and one on no line is blocked` | D-27 | E: the roadmap `a`, `b (after: a)` becomes `aa`, `bb (after: aa)`, since D-27's name test comes after the `not-on-roadmap` end and before the `after` hold (`zz` stays: it is on no line). Invariant unchanged: the dependency hold and the end of a line not on the roadmap; layer: `openingOf`; suite: the conductor tests |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-8 tick: a record-delegated action handed once and not carried out is not handed again before a ready item is claimed, the claim clears its mark, and the next tick hands it again` | D-28 | new: red (rule 2 hands it at every tick today) |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-8 tick: with nothing else claimable a record-delegated action not carried out is handed again, and a delegated item is never claimed` | D-28 | new: red on the second half once rule 2 skips a handed hold (rule 4 would claim the delegated item) |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-5 tick-recorded: clears the delegated hold of a change; a tick with a delegated hold and no live claim gives the record-delegated action` | D-28 | K: the printed action has no `handedAt` (it lives in the hold's `params`), and `tick-recorded` deletes the hold, so `T2` still claims `a` |
 | `roadmap-loop-conductor.test.mjs` | `conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more` | D-28 | new: red (the skill's item has no such sentence). The `plugins/openspec/skills/devkit/SKILL.md` key does not list this slow file, so the sentence lands in the commit that edits `roadmap-loop.mjs` (task 7.4), whose key selects it |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-19 helper-next: a change its worktree archived on chore/archive-<id> after its merge, with the main checkout behind origin, is not opened again, and one whose folder is only on the fetched origin is not opened either` | D-29 | new: red (`helper-next` gives `start` today, as `proof/run-4.md` saw) |
+| `roadmap-loop-conductor.test.mjs` | renamed `conductor AC-19 helper-next: a change its worktree archived on chore/archive-<id> after its merge, with the main checkout behind origin, is not opened again, and one whose folder is only on the fetched origin ends blocked base-only naming the folder, its claim released in the same write` | D-29 | E (task 7.5b, test first): the row above as written by 7.5 asserts only `kind !== 'start'` and no `request`, and lets `item-b` pass on the exit-3 error. The `item-b` half now asserts exit 2, `[out.kind, out.end, out.params.base]` equal to `['end', { state: 'blocked', why: 'base-only' }, 'main']`, the reply equal to `render('en', 'blocked', { id: 'item-b', why: 'base-only', base: 'main' })` and holding `openspec/changes/item-b` and `origin/main`, and, read once after the call, `holds['item-b']` `{ kind: 'blocked', params: { why: 'base-only' } }` (with its `at`), `ownerWaits['item-b']` a `decision` line whose question is the reply, `declared['item-b']` `{ state: 'blocked', why: 'base-only', params: { base: 'main' } }` and `claims['item-b']` undefined; then a tick claims no `item-b`. Red at 0d8c4764 (exit 3, no hold, the claim live). The `item-a` half is unchanged. Invariant: a change only the fetched base holds is never opened, and its drive ends with the claim released; layer: `helperNext`; suite: the conductor tests |
+| `roadmap-loop-conductor.test.mjs` | `conductor AC-19 helper-next: a change archived only on the fetched origin, in no checkout of the clone, ends archived and releases its claim in the same write` | D-29 | new (task 7.5b): `item-c`'s archived folder `openspec/changes/archive/2026-11-29-item-c/` pushed from another clone, the clone not fetched, `item-c` claimed; asserts exit 0, `[out.kind, out.end]` equal to `['end', { state: 'archived', why: 'archived' }]`, `holds['item-c'].kind` `archived` and `claims['item-c']` undefined. Red at 0d8c4764 (exit 3 on `no change named item-c, active or archived`) |
+| `roadmap-loop.test.mjs` | `roadmap-loop replies: a blocked line renders every blocked reason in both languages` | D-29 | K: it renders every `blocked-why.` key of both tables with `BLOCKED_PARAMS`, which holds `id` and `base`, so it renders `base-only` once the key is in both tables |
+| `project-loop-rounds.test.mjs` | `project-loop start: every new message key renders in both languages with no internal term` | D-29 | K: `base-only` is not one of its `NEW_KEYS`; its last assertion, the same keys in `en` and `pt-BR`, holds with the key in both tables. Both `change-loop.mjs`'s and `roadmap-loop.mjs`'s keys select it |
 | `roadmap-loop.test.mjs` | `fresh-base-check 21: helper-next fetches the base once per call before it judges its change, and a fetch that fails judges from the local copy` | D-29 | new: red (`helper-next` fetches nothing today); the `gitShim` of `fresh-base-check 12` counts the fetches |
 | `change-loop-release-note.test.mjs` | `fresh-base-check 11: the docs and the skills state the rule of the fetch` | D-29 | K: its sentence already names `helper-next`; the code now does what it says |
 | `tick-gate.test.mjs` | `tick-gate AC-3 hook (<form>): an unset setting is left out of the tick call` | D-30 | E: renamed `tick-gate AC-3 hook (<form>): an unset setting is left out of the tick call, and the note's second line names each default the tick then uses and where to set it`; red first: it asserts the line with all three left out and with only the language left out, and the defaults equal to `normalizeLang(undefined)` and `DEFAULT_LIMIT`. Invariant: the call carries only the settings the hook got; layer: `noteOf`; suite: the hook's tests |
@@ -1747,6 +1754,11 @@ line starts with the tag too. The prompt hook works because `rootOfPrompt`
   `pr-verifier`, `commit-and-pr`, `code-quality-reviewer`, `test-coverage-reviewer`) for the claimed
   change. A type the hand-off rule refuses there is a finding the implementer brings back to the
   planner, not a rule it changes.
+  A fixture fact found when 7.2 was built: the test's change folder carries the flow pin
+  (`openspec/changes/a/.openspec.yaml` holds `schema: devkit` and `x-devkit-flow: 2`), as `open`
+  writes it today, because `requirements-triage` is a helper of flow 2 only and the hand-off rule
+  refuses it for a change with no pin (flow 1). No lock rule changed; the pin makes the fixture the
+  change a real run opens.
 - **The record.** `ADR 0040` names the header in its context (the bullet on probe 2's envelope) and in
   decision 2 (the locks detect a tick's session by "the scheduler's header, a `<scheduled-task ...>`
   tag and ... the line"). The adr-author revised those words at `dd27f311` (task 7.1 has the
@@ -1860,9 +1872,50 @@ base (the sentence `fresh-base-check 11` reads).
   as a folder, active or archived, or on `chore/archive-<id>`) is not null; `git ls-tree -d
   --name-only refs/remotes/origin/<base> openspec/changes/<id>` prints the folder; the id is in
   `archivedOnDefault(start, ...)` (read after the fetch, so from the fresh `origin/<base>` too).
-  Otherwise the change loop's `nextAction` answers for the change as for any open one (the archive's
-  steps on `chore/archive-<id>`, `unplacedAction`'s blocked end for a folder no checkout here holds,
-  or the archived end), and `helper-next` records its end by D-7's table.
+  When a checkout holds the change (the id is in `open`, or `knownChange` is not null), the change
+  loop's `nextAction` answers for it as for any open one (the archive's steps on
+  `chore/archive-<id>`, or the archived end), and `helper-next` records its end by D-7's table.
+- **A change no checkout of the clone holds** (task 7.5b, found when 7.5 was built). `nextAction` and
+  `unplacedAction` read checkouts only: `unplacedAction` (`change-loop.mjs:2055`) returns null when
+  `knownChange` is null, and `nextAction` then throws `no change named <id>, active or archived`
+  (`flow-check.mjs:307`, through `collectFlow`), so `helper-next` exits 3 and the claim stays live:
+  the starvation of defect 2 again. So when the id is not in `open` and `knownChange(start, id)` is
+  null, `helperNext` calls no `nextAction` and no `sessionFacts`, and builds one of two stand-ins,
+  recorded as the opening's hold is (through `helperEnd` in the call's one `updateRun`, no
+  `sessionDecide`):
+  - the base archived it (`archivedOnDefault(start, ...)` has the id, read after the fetch): the
+    archived end `{ kind: 'end', end: { state: 'archived', why: 'archived' }, params: { id }, reply:
+    render(l, 'archived', { id }) }`, the stand-in `stateEntries` already gives such an id
+    (`archivedStandIn`, `change-loop.mjs:2111`). `helperEnd`'s `archived` row writes the hold
+    `archived` and releases the claim; `helper-next` exits 0. The archive is checked first, so an id
+    whose archive and active folder are both on the base is done, as the board reads it.
+  - else the fetched `origin/<base>` holds the active folder `openspec/changes/<id>`: the blocked end
+    `{ kind: 'end', root: <main checkout>, branch: null, end: { state: 'blocked', why: 'base-only' },
+    params: { id, base: <base> }, reply: render(l, 'blocked', { id, why: 'base-only', base }) }`.
+    `helperEnd`'s `blocked` row writes the hold `blocked` with `params: { why: 'base-only' }`, the
+    owner's line `ownerWaits[id] = ownerLine('decision', now, { questions: [<reply>] })` and deletes
+    `claims[id]`; `helperNext` adds `declared[id] = { state: 'blocked', why: 'base-only', params: {
+    base } }` in the same write, as D-27 does for `cannot-open`, so the board lists it blocked with
+    the same words. `helper-next` exits 2 (`exitCodeOf` of a blocked end).
+  - Why blocked, not done: the spec delta counts a change as open when the fetched base holds its
+    folder and as done when it holds its archive ("The roadmap's decisions are judged from a freshly
+    fetched base"). An active folder on the base is a change merged and not yet archived, or one whose
+    archive has not reached the base: it is open, so ending it `archived` would drop an undelivered
+    change from the run, and opening it again is what D-29 forbids. The loop reads a change only in a
+    checkout, and D-29 does not move the main checkout, so the drive cannot go on here; the owner
+    brings the main checkout to the base (or says what to do), and the `answered --gate decision` of
+    D-7 clears the hold.
+  - The reason's text, a new key of `MESSAGES` in `change-loop.mjs` in both languages:
+    `'blocked-why.base-only': 'its folder openspec/changes/{id} is only on origin/{base}, in no checkout of this clone: bring the main checkout up to {base}, then go on'`,
+    and its pt-BR twin, `'a pasta dela, openspec/changes/{id}, está só em origin/{base}, em nenhum checkout deste clone: atualize o checkout principal para {base} e siga'`.
+    The pins of a new `blocked-why.` key, searched by key name (CLAUDE.md): `roadmap-loop replies: a
+    blocked line renders every blocked reason in both languages` (`roadmap-loop.test.mjs`) renders
+    every `blocked-why.` code with `BLOCKED_PARAMS`, which holds `id` and `base`, and
+    `project-loop start: every new message key renders …` (`project-loop-rounds.test.mjs`) asserts
+    the two languages have the same keys; both hold with the key in both tables (K rows of D-15).
+  - The case of a folder only in another checkout (`unplacedAction`'s `wrong-branch`) is not changed:
+    `knownChange` is not null there, and `docs/openspec-flow.md` states that `helper-next` exits 3
+    for it.
 - **The main checkout is not moved.** A fast-forward of the main checkout is a write to the owner's
   checkout from a tick (dirty files, a branch other than the base, an editor open on it), which no
   other step of the conductor makes; reading `refs/remotes/origin/<base>` after the fetch is what the
@@ -2059,8 +2112,8 @@ again on the rewritten recipe.
 **Per surface.**
 - `plugins/openspec/hooks`: D-2 to D-8, D-10 to D-14, D-25 (`test-slots.mjs`, `test-run`, the
   `openspec/`-only pull request in `deliver-check.mjs`, `conductedOf` in `guard.mjs`); phase 7:
-  `guard.mjs` (D-26), `roadmap-loop.mjs` (D-27 to D-29), `tick-gate.mjs` (D-30),
-  `roadmap-loop-fixtures.mjs` (D-26).
+  `guard.mjs` (D-26), `roadmap-loop.mjs` (D-27 to D-29), `change-loop.mjs` (D-29's
+  `blocked-why.base-only` key, task 7.5b), `tick-gate.mjs` (D-30), `roadmap-loop-fixtures.mjs` (D-26).
 - `plugins/openspec/.claude-plugin/plugin.json`: the two settings of D-25.
 - `scripts/test-suite.mjs`: D-25's ceiling.
 - `plugins/openspec/skills`: D-9's skill text (the tick's drive of D-7), the removed
@@ -2098,7 +2151,7 @@ again on the rewritten recipe.
   `proof/real-run-recipe.md` and `proof/decision.md`. No file is created or deleted.
 - Delete: `plugins/openspec/skills/devkit-session/SKILL.md`.
 
-**Estimate.** Optimistic 70 h · likely 107.5 h (the sum of the table below, phase 7's 11.5 h
+**Estimate.** Optimistic 70 h · likely 109 h (the sum of the table below, phase 7's 13 h
 included) · pessimistic 160 h (task
 6.1's stop-and-revise case of D-1 found in phase 6 with phases 4 and 5 built: a revision round of the
 plan, D-4's hook moved off `UserPromptSubmit` and the note's carrier, the `devkit` skill's "A tick"
@@ -2138,6 +2191,7 @@ which sends D-11's hand-off rule back to the planner).
 | Phase 7: an id `open` refuses, at `precheck` and `openingOf`, and the edited ids (D-27) | 1.5 | Core | LOW |
 | Phase 7: the sweep handed once until a claim, rule 4b, the skill's sentence (D-28) | 2 | Core | MEDIUM |
 | Phase 7: `helper-next`'s fetch and its open or done judgement (D-29) | 2 | Core | MEDIUM |
+| Phase 7: a change no checkout holds, its archived or `base-only` end with the claim released, the message key (D-29, task 7.5b) | 1.5 | Core | LOW |
 | Phase 7: the note's defaults line and the docs (D-30) | 1 | Documentation | LOW |
 | Phase 7: the recipe for round 3, `decision.md`'s regex line, the gate (D-31, D-4) | 2 | Testing | LOW |
 

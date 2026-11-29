@@ -428,8 +428,12 @@ never fetch.
 - **THEN** the base is fetched once, `a` is not opened again, and the action is the change loop's for `a`'s archive
 
 #### Scenario: A change whose folder is only on the fetched base
-- **WHEN** no checkout of the clone holds `a`'s folder, the fetched `origin/<base>` holds it, and the tick's session calls `helper-next --change a`
-- **THEN** the base is fetched once, `a` is not opened again, and the action is the change loop's for `a`
+- **WHEN** no checkout of the clone holds `a`'s folder, the fetched `origin/<base>` holds its active folder, and the tick's session calls `helper-next --change a`
+- **THEN** the base is fetched once, `a` is not opened again, it ends blocked with a reason naming its folder found only on `origin/<base>`, and the same write records the hold and the owner's line and releases its claim
+
+#### Scenario: A change archived only on the fetched base
+- **WHEN** no checkout of the clone holds `a`'s folder, the fetched `origin/<base>` holds its archive, and the tick's session calls `helper-next --change a`
+- **THEN** the base is fetched once, `a` is not opened again, it ends archived, and the same write records the hold and releases its claim
 
 #### Scenario: `helper-next` cannot fetch the base
 - **WHEN** the tick's session calls `helper-next --change a` and the base cannot be fetched

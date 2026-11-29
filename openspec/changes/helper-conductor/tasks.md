@@ -763,17 +763,34 @@ Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
   (`plugins/openspec/hooks/tick-gate.mjs`) and the two sentences of "The conductor" in
   `docs/openspec-flow.md`. Check: `node scripts/test-suite.mjs --test-name-pattern="^(tick-gate AC-3 hook|conductor docs settings)" plugins/openspec/hooks/tick-gate.test.mjs plugins/openspec/hooks/guard.test.mjs`
   passes.
+- [ ] 7.5b A change no checkout of the clone holds (D-29, found when 7.5 was built): the 7.5b rows
+  first, test first (the edited `conductor AC-19 helper-next: a change its worktree archived … ends
+  blocked base-only naming the folder, its claim released in the same write`, whose `item-b` half now
+  asserts the blocked end, the hold, the owner's line, the `declared` entry and the released claim;
+  the new `conductor AC-19 helper-next: a change archived only on the fetched origin, in no checkout of
+  the clone, ends archived and releases its claim in the same write`), each seen red at 0d8c4764
+  (exit 3, the claim live); `roadmap-loop replies: a blocked line renders every blocked reason …` and
+  `project-loop start: every new message key renders …` read and kept. Then, in `helperNext`
+  (`plugins/openspec/hooks/roadmap-loop.mjs`), for an id not in `open` with `knownChange` null: the
+  archived stand-in when `archivedOnDefault` has it, else the `base-only` blocked stand-in when the
+  fetched `origin/<base>` holds its folder, each recorded through `helperEnd` in the call's one
+  `updateRun` with no `nextAction`, `sessionFacts` or `sessionDecide`, and the `declared` entry of the
+  blocked one; and the key `blocked-why.base-only` in both tables of `MESSAGES`
+  (`plugins/openspec/hooks/change-loop.mjs`), the texts D-29 gives. Files:
+  `plugins/openspec/hooks/roadmap-loop.mjs`, `plugins/openspec/hooks/change-loop.mjs`,
+  `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`. Check: `node scripts/test-suite.mjs --test-name-pattern="^(conductor AC-19|fresh-base-check|roadmap-loop replies|project-loop start)" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/change-loop-release-note.test.mjs plugins/openspec/hooks/project-loop-rounds.test.mjs`
+  passes.
 - [ ] 7.7 Conductor: D-4's regex commit and the recipe (D-4, D-31): append to `proof/decision.md` a
   section "Payload form (task 6.1, round 2)" saying the envelope was seen on all 28 firings, the bare
   form never, and that both forms stay as D-4 decides (no regex commit; this is 6.1's regex part);
   bring `proof/real-run-recipe.md` (rewritten for round 3 in this revision, D-31) to the pack
-  versions of the branch as built after 7.6. (Round 2's Portuguese quotes in `proof/run-1.md` and
+  versions of the branch as built after 7.5b. (Round 2's Portuguese quotes in `proof/run-1.md` and
   `proof/run-real-2/item-c-request-1-decision.md` were put in single-line backtick spans by the plan
   revision that answered readiness round 18.) Files: `proof/decision.md`,
   `proof/real-run-recipe.md`.
   Check: `grep -n "Payload form (task 6.1, round 2)" openspec/changes/helper-conductor/proof/decision.md`
   prints one line, and `python3 scripts/check.py` exits 0.
-- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.6's last commit, alone on the
+- [ ] 7.8 Conductor: 6.6's checks and 6.7's whole suite again after 7.5b's last commit, alone on the
   machine: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, then `node scripts/test-suite.mjs` as a
   background command with `uptime`; `proof/checks-6.6.txt` and `proof/suite-6.7.txt` replaced with

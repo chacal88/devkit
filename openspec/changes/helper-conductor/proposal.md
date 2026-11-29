@@ -78,7 +78,8 @@ answer.
   `<scheduled-task>` tag and has no scheduler's header; an item whose id `open` refuses ends blocked
   with its claim released in the same write; a sweep's gate the tick's session did not record waits
   for the run's next claim instead of starving the queue; `helper-next` judges its change from a
-  freshly fetched base and every checkout, so a change archived in its worktree is not opened again;
+  freshly fetched base and every checkout, so a change archived in its worktree is not opened again, and one only the fetched base holds
+  ends archived (its archive) or blocked naming its folder on `origin/<base>`, its claim released;
   the tick's note names each pack option the hook did not get and the default used, and the docs say
   where a project-scope install sets them. Tasks 6.1 to 6.4 run again after it.
 
