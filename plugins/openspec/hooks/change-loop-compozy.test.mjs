@@ -699,7 +699,7 @@ test('stage-roles roles page: the screen designer works only when the grill flag
 });
 
 test('stage-roles roles page: the test runner and the E2E tester do the work the design says', () => {
-  assert.match(roleSection('test-runner').Does, /^Runs the whole unit suite and the coverage command the project declares and records the result/);
+  assert.match(roleSection('test-runner').Does, /^Runs the unit command and the coverage command the project declares and records the result/);
   assert.match(roleSection('e2e-tester').Does, /^Writes the E2E tests from the acceptance criteria, apart from the implementer, runs them and records the result/);
 });
 

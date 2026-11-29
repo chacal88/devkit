@@ -1,0 +1,77 @@
+fast-suite verification: the runs the verifier made, head 76dbcf38b8e4a5b5e22b8d3a489189b414c744e3 (code as at 828a6ce2; 76dbcf38 adds only proof/gate-phase3.txt and a tasks.md tick)
+No whole suite and no --own-files run here (machine rules of the conducting session); every run below exited 0.
+
+=== env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs --test-name-pattern="^(fast-suite AC-|suite-speed AC-8|test-map-hub-links)" --concurrency=2
+exit: 0
+✔ fast-suite AC-1 the unit-tests stage and the test runner name the declared command, not the whole suite
+✔ fast-suite AC-3 --direct needs --own-files and turns the direct tier on
+✔ fast-suite AC-3 D-R1 an own test file selects itself in the direct tier
+✔ fast-suite AC-3 D-R2 a folder key or a key with no direct entry keeps its files list in the direct tier
+✔ fast-suite AC-3 D-R2 an own file with a direct entry selects only its direct tests, and only in the direct tier
+✔ fast-suite AC-3 D-R3 the direct tier adds the scanners as the full tier does
+✔ fast-suite AC-3 D-R4 an own file with no direct entry takes the rule it takes in the full tier
+✔ fast-suite AC-3 a spawned --own-files --direct run prints the tier and runs only the direct tests; a train branch runs the whole suite
+✔ fast-suite AC-3 the config and the documents put the direct tier on the phase gates and the full selection on the evidence gate
+✔ fast-suite AC-4 --concurrency fixes the pool and turns the wait off
+✔ fast-suite AC-4 a loaded machine slows the pool and never stalls it
+✔ fast-suite AC-4 mayStart holds a start only for the cap or for the load while a file runs
+✔ fast-suite AC-4 the default pool is three quarters of the cores, at least one
+✔ fast-suite AC-4 the pool waits for the load to fall and prints one hold line
+✔ fast-suite AC-8 S8 a fixtures module selects the scanners whichever rule it takes
+✔ fast-suite AC-8 S8 a kept or deleted test file under plugins selects the scanners, each by that file
+✔ fast-suite AC-8 S8 adds nothing when another own path gives the whole suite
+✔ fast-suite AC-8 S8 selects no scanner for a path that is no test file or fixtures module under plugins
+✔ fast-suite AC-8 a branch that adds a test file prints the scanners' selected lines and starts them
+✔ fast-suite AC-8 mapProblems checks the direct entries (M7, M8)
+✔ fast-suite AC-8 mapProblems checks the scanners list as it checks a links list
+✔ fast-suite AC-8 the repository's map gives each hook script its direct entry
+✔ fast-suite AC-8 the repository's map lists the scanners, the live files' readers and every agent file
+✔ fast-suite AC-8 the six hub keys keep their direct tests and leave out the dropped ones
+✔ suite-speed AC-8 CLAUDE.md and CONTRIBUTING.md state the measured time
+✔ test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository's map links no slow test to a document, keeps the named documents' readers and the hubs' dropped links out, and has no empty list
+✔ test-map-hub-links AC-1 a document key is a non-code path outside plugins/
+✔ test-map-hub-links AC-1 slowDocumentLinks names each document key that lists a slow test
+✔ test-map-hub-links AC-3 AC-4 hubLinkProblems names a kept reader the hub list lacks and a link it holds beyond the kept ones
+✔ test-map-hub-links AC-3 the map links plugins/openspec/hooks/change-loop.mjs to exactly its kept readers
+✔ test-map-hub-links AC-4 the map links plugins/openspec/hooks/deliver-check.mjs to exactly its kept readers
+pass 1.8s plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 31 tests, 31 pass, 0 fail, 1.8s, concurrency 2
+
+=== env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-own-files.test.mjs plugins/openspec/hooks/flow-check.test.mjs plugins/openspec/hooks/deliver-check-cli.test.mjs --test-name-pattern="^(own-files-by-content |own-files AC-1 rule)" --concurrency=2
+exit: 0
+✔ own-files AC-1 rule: a merge of origin/main that brings only unrelated files leaves the evidence and every approved review current
+✔ own-files AC-1 rule: the base commits a merge brings in are exempt when they touch no own file
+✔ own-files-by-content AC-6 a base commit counts through the merge that brings it
+✔ own-files-by-content AC-6 a hand-resolved merge on an own file is stale
+✔ own-files-by-content AC-6 a merge that edits other lines of an own file leaves the records current
+✔ own-files-by-content AC-6 a merge that re-brings the branch's text leaves the records current
+✔ own-files-by-content AC-6 a moved, binary or deleted own file is stale
+✔ own-files-by-content AC-6 base commits that change an own file and put it back leave the records current
+✔ own-files-by-content AC-6 ci: the check gives the local verdict for the content rule, from both entries
+✔ own-files-by-content AC-6 contentTouched counts an overlap and a deletion point
+✔ own-files-by-content AC-6 stages: a merge that edits other lines of an own file keeps unit-tests, evidence and review passed
+pass 4.9s plugins/openspec/hooks/deliver-check-cli.test.mjs
+pass 16.9s plugins/openspec/hooks/deliver-check-own-files.test.mjs
+pass 9.3s plugins/openspec/hooks/flow-check.test.mjs
+suite: 3 files, 11 tests, 11 pass, 0 fail, 21.8s, concurrency 2
+
+=== env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/conduct-check-rows.test.mjs plugins/openspec/hooks/conduct-check-sessions.test.mjs --test-name-pattern="^conduct: (--watch|--change <id> --watch)" --concurrency=2
+exit: 0
+✔ conduct: --change <id> --watch returns the recomputed single row when the checks flip (AC-2)
+✔ conduct: --watch on a result that is not at end does not wait
+✔ conduct: --watch returns when a per-call fixture flips the checks, and at the cap with watch.timedOut
+pass 7.2s plugins/openspec/hooks/conduct-check-rows.test.mjs
+pass 6.5s plugins/openspec/hooks/conduct-check-sessions.test.mjs
+suite: 2 files, 3 tests, 3 pass, 0 fail, 7.2s, concurrency 2
+
+=== quick checks, each its own command, each exit 0
+python3 scripts/check.py: all checks passed
+python3 scripts/gen-catalog.py --check: exit 0, no output
+node plugins/compozy/kit/scripts/gen-agents.mjs --check: 21 CompozyOS agents are up to date
+openspec validate fast-suite --strict: Change 'fast-suite' is valid
+
+=== env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs --test-name-pattern="^jira-entry AC-10" --concurrency=1 (head 0f83919f, AC-8 part b, D-13)
+exit: 0
+✔ jira-entry AC-10 the roadmap has the live-proof follow-up after jira-entry
+pass 0.1s plugins/openspec/hooks/change-loop-remote-state.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 1

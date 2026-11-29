@@ -40,7 +40,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { availableParallelism, hostname, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { findRoot, optedIn, schemaFile, runOf, changeFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES } from './guard.mjs';
+import { findRoot, optedIn, schemaFile, runOf, changeFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES } from './guard.mjs';
 import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classificationFlags, readTestSettings, appliedStages } from './flow-check.mjs';
 import { collectState, buildReport, locateChange, approvalState, planDigest, planRevision, makeGh, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
@@ -2090,9 +2090,9 @@ export function whereOf(found, id, { lang = 'pt-BR', env = process.env, openspec
 // The ids the run file names and the state command lists: starts, changes in flight and declared ends.
 const namedByRun = (run) => new Set([...run.starting, ...Object.keys(run.inflight), ...Object.keys(run.declared)]);
 
-// The ids the state listing reads: every unfinished change and every id any run file names, each once, in id order.
+// The ids the state listing reads: every unfinished change and every id a run file names (`runs`, one per run file), each once, in id order.
 export function listingIds(start, runs, { env, gh } = {}) {
-  return [...new Set([...unfinished(start, { env, gh }).map((u) => u.id), ...runs.flatMap((r) => [...namedByRun(r)])])].sort((a, b) => a.localeCompare(b));
+  return [...new Set([...unfinished(start, { env, gh }).map((u) => u.id), ...runs.flatMap((run) => [...namedByRun(run)])])].sort((a, b) => a.localeCompare(b));
 }
 
 // The state of each change in play (every unfinished change and every change the run file names, or just `id`), in id order.

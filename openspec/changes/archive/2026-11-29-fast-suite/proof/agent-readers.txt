@@ -1,0 +1,197 @@
+fast-suite task 3.6: the agent files' readers (D-13). Kinds: literal (the line names the file, or calls coreAgent with its name), computed (the path is built from a list the test holds), folder-wide (the names come from outside the test, or the test reads the folder's listing or runs a generator over it on the checkout; feeds the folder key and every exact key), and no read or helper (a hit that reads no agent file itself).
+head 1e6ebfcf (the grep run on its working tree, with this change's edits)
+grep: grep -rnE "core/agents|'core', 'agents'|CORE_AGENTS|coreAgent\(" plugins --include='*.test.mjs' --include='*-fixtures.mjs'
+script: node /var/tmp/devkit-fast-suite/agent-readers.mjs <repo root> <the map at the head, git show HEAD:scripts/test-map.json> (verbatim at the end)
+
+file:line | kind | how decided | key it feeds
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1024 | computed | REVIEWERS of review-round.test.mjs:1020 | plugins/core/agents/code-quality-reviewer.md, plugins/core/agents/test-coverage-reviewer.md, plugins/core/agents/architecture-reviewer.md, plugins/core/agents/security-reviewer.md, plugins/core/agents/adr-reviewer.md, plugins/core/agents/spec-reviewer.md
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1031 | literal | readRoot, the checkout (ROOT, :1018) | plugins/core/agents/finding-verifier.md
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1100 | computed | REVIEWERS of review-round.test.mjs:1020 | plugins/core/agents/code-quality-reviewer.md, plugins/core/agents/test-coverage-reviewer.md, plugins/core/agents/architecture-reviewer.md, plugins/core/agents/security-reviewer.md, plugins/core/agents/adr-reviewer.md, plugins/core/agents/spec-reviewer.md
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1464 | computed | REVIEWERS of review-round.test.mjs:1020 | plugins/core/agents/code-quality-reviewer.md, plugins/core/agents/test-coverage-reviewer.md, plugins/core/agents/architecture-reviewer.md, plugins/core/agents/security-reviewer.md, plugins/core/agents/adr-reviewer.md, plugins/core/agents/spec-reviewer.md
+plugins/compozy/kit/scripts/gen-agents.test.mjs:267 | no read | a path in an expected error message | none
+plugins/openspec/hooks/delivery-train-after.test.mjs:771 | literal | repoFile, the checkout (:187) | plugins/core/agents/pr-verifier.md
+plugins/openspec/hooks/change-loop-declared.test.mjs:770 | literal | join(REPO_ROOT, ...) | plugins/core/agents/tdd-implementer.md
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:133 | no read | the targets of a retro proposal the fixture writes | none
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:139 | no read | the targets of a retro proposal the fixture writes | none
+plugins/openspec/hooks/validate-type.test.mjs:28 | literal | read, join(REPO, rel) (:23) | plugins/core/agents/plan-readiness-reviewer.md
+plugins/openspec/hooks/validate-type.test.mjs:29 | literal | read, join(REPO, rel) (:23) | plugins/core/agents/change-planner.md
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:302 | literal | coreAgent of deliver-check-fixtures.mjs | plugins/core/agents/commit-and-pr.md
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:316 | literal | coreAgent of deliver-check-fixtures.mjs | plugins/core/agents/tdd-implementer.md
+plugins/openspec/hooks/flow-check.test.mjs:1594 | computed | the agents table of flow-check.test.mjs (AC-3), read joins REPO_ROOT | plugins/core/agents/plan-readiness-reviewer.md, plugins/core/agents/pr-verifier.md, plugins/core/agents/change-planner.md
+plugins/openspec/hooks/deliver-check-fixtures.mjs:189 | helper | coreAgent reads join(repoRoot, plugins, core, agents, <name>.md): each caller is a row of its own | none
+plugins/openspec/hooks/release-note.test.mjs:903 | literal | repoText, the checkout (:896) | plugins/core/agents/change-planner.md
+plugins/openspec/hooks/release-note.test.mjs:914 | literal | repoText, the checkout (:896) | plugins/core/agents/tdd-implementer.md
+plugins/openspec/hooks/release-note.test.mjs:927 | literal | repoText, the checkout (:896) | plugins/core/agents/tdd-implementer.md
+plugins/openspec/hooks/release-note.test.mjs:948 | literal | repoText, the checkout (:896) | plugins/core/agents/change-planner.md
+plugins/openspec/hooks/release-note.test.mjs:959 | literal | repoText, the checkout (:896) | plugins/core/agents/adr-reviewer.md
+plugins/openspec/hooks/release-note.test.mjs:962 | literal | repoText, the checkout (:896) | plugins/core/agents/tdd-implementer.md
+plugins/openspec/hooks/project-loop-start.test.mjs:22 | folder-wide | CORE_AGENTS, the roles of the devkit-project flow (names from outside the test) | plugins/core/agents/ and every exact key
+plugins/openspec/hooks/project-loop-start.test.mjs:151 | folder-wide | CORE_AGENTS, the roles of the devkit-project flow (names from outside the test) | plugins/core/agents/ and every exact key
+plugins/openspec/hooks/project-loop-start.test.mjs:160 | folder-wide | CORE_AGENTS, the roles of the devkit-project flow (names from outside the test) | plugins/core/agents/ and every exact key
+plugins/openspec/hooks/test-suite.test.mjs:1744 | literal | read, join(REPO_ROOT, ...) | plugins/core/agents/test-runner.md
+plugins/openspec/hooks/test-suite.test.mjs:1959 | no read | a comment | none
+plugins/openspec/hooks/test-suite.test.mjs:1979 | no read | the folder key read from the map | none
+plugins/openspec/hooks/test-suite.test.mjs:1980 | folder-wide | fast-suite AC-8 T-22 reads the folder's listing on the checkout | plugins/core/agents/ and every exact key
+plugins/openspec/hooks/test-suite.test.mjs:1983 | no read | the own path T-22 hands selectTests for each file of the listing | none
+plugins/openspec/hooks/delivery-models-archive.test.mjs:450 | literal | read, join(root, ...) with root the checkout (:413) | plugins/core/agents/commit-and-pr.md
+plugins/openspec/hooks/deliver-check-records.test.mjs:641 | literal | join(here, .., .., core, agents), the checkout | plugins/core/agents/pr-verifier.md
+plugins/openspec/hooks/deliver-check-cli.test.mjs:491 | computed | a reviewer list of the file (REVIEWERS :486, or the literal list of :530) | plugins/core/agents/code-quality-reviewer.md, plugins/core/agents/test-coverage-reviewer.md, plugins/core/agents/architecture-reviewer.md, plugins/core/agents/security-reviewer.md, plugins/core/agents/adr-reviewer.md, plugins/core/agents/spec-reviewer.md
+plugins/openspec/hooks/deliver-check-cli.test.mjs:497 | computed | a reviewer list of the file (REVIEWERS :486, or the literal list of :530) | plugins/core/agents/code-quality-reviewer.md, plugins/core/agents/test-coverage-reviewer.md, plugins/core/agents/architecture-reviewer.md, plugins/core/agents/security-reviewer.md, plugins/core/agents/adr-reviewer.md, plugins/core/agents/spec-reviewer.md
+plugins/openspec/hooks/deliver-check-cli.test.mjs:507 | literal | coreAgent of deliver-check-fixtures.mjs | plugins/core/agents/security-reviewer.md
+plugins/openspec/hooks/deliver-check-cli.test.mjs:514 | literal | coreAgent of deliver-check-fixtures.mjs | plugins/core/agents/pr-verifier.md
+plugins/openspec/hooks/deliver-check-cli.test.mjs:524 | literal | coreAgent of deliver-check-fixtures.mjs | plugins/core/agents/pr-verifier.md
+plugins/openspec/hooks/deliver-check-cli.test.mjs:531 | computed | a reviewer list of the file (REVIEWERS :486, or the literal list of :530) | plugins/core/agents/code-quality-reviewer.md, plugins/core/agents/test-coverage-reviewer.md, plugins/core/agents/architecture-reviewer.md, plugins/core/agents/security-reviewer.md, plugins/core/agents/adr-reviewer.md, plugins/core/agents/spec-reviewer.md
+plugins/openspec/hooks/deliver-check-cli.test.mjs:536 | literal | coreAgent of deliver-check-fixtures.mjs | plugins/core/agents/commit-and-pr.md
+plugins/openspec/hooks/deliver-check-cli.test.mjs:548 | literal | coreAgent of deliver-check-fixtures.mjs | plugins/core/agents/tdd-implementer.md
+plugins/openspec/hooks/change-loop-compozy.test.mjs:605 | computed | a role list of the file (NEW_AGENTS, or the literal list of the line) | plugins/core/agents/screen-designer.md, plugins/core/agents/adr-author.md, plugins/core/agents/test-runner.md, plugins/core/agents/e2e-tester.md
+plugins/openspec/hooks/change-loop-compozy.test.mjs:614 | computed | a role list of the file (NEW_AGENTS, or the literal list of the line) | plugins/core/agents/screen-designer.md, plugins/core/agents/adr-author.md, plugins/core/agents/test-runner.md, plugins/core/agents/e2e-tester.md
+plugins/openspec/hooks/change-loop-compozy.test.mjs:621 | computed | a role list of the file (NEW_AGENTS, or the literal list of the line) | plugins/core/agents/screen-designer.md, plugins/core/agents/adr-author.md, plugins/core/agents/test-runner.md, plugins/core/agents/e2e-tester.md
+plugins/openspec/hooks/change-loop-compozy.test.mjs:628 | computed | a role list of the file (NEW_AGENTS, or the literal list of the line) | plugins/core/agents/test-runner.md, plugins/core/agents/e2e-tester.md
+plugins/openspec/hooks/change-loop-compozy.test.mjs:629 | literal | assetOf, readRepo (the checkout) | plugins/core/agents/e2e-tester.md
+plugins/openspec/hooks/change-loop-compozy.test.mjs:633 | literal | assetOf, readRepo (the checkout) | plugins/core/agents/adr-author.md
+plugins/openspec/hooks/change-loop-compozy.test.mjs:656 | literal | assetOf, readRepo (the checkout) | plugins/core/agents/pr-verifier.md
+plugins/openspec/hooks/change-loop-compozy.test.mjs:667 | literal | assetOf, readRepo (the checkout) | plugins/core/agents/change-planner.md
+plugins/openspec/hooks/change-loop-compozy.test.mjs:671 | literal | assetOf, readRepo (the checkout) | plugins/core/agents/code-quality-reviewer.md
+plugins/openspec/hooks/change-loop-compozy.test.mjs:2470 | literal | assetOf, readRepo (the checkout) | plugins/core/agents/requirements-triage.md
+plugins/openspec/hooks/change-loop-remote-state.test.mjs:1833 | literal | join(REPO_ROOT, ...) | plugins/core/agents/commit-and-pr.md
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:391 | literal | coreAgent of deliver-check-fixtures.mjs | plugins/core/agents/commit-and-pr.md
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:397 | literal | coreAgent of deliver-check-fixtures.mjs | plugins/core/agents/commit-and-pr.md
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:402 | literal | coreAgent of deliver-check-fixtures.mjs | plugins/core/agents/commit-and-pr.md
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:437 | literal | coreAgent of deliver-check-fixtures.mjs | plugins/core/agents/commit-and-pr.md
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:443 | literal | coreAgent of deliver-check-fixtures.mjs | plugins/core/agents/commit-and-pr.md
+
+found beyond the grep:
+plugins/openspec/hooks/release-note.test.mjs:953 | literal | repoText('plugins', 'core', 'agents', 'adr-author.md') through a parts list | plugins/core/agents/adr-author.md
+plugins/openspec/hooks/change-loop-compozy.test.mjs:52 | folder-wide | readdirSync(join(REPO_ROOT, plugins, <pack>, agents)): every agent file of every pack | plugins/core/agents/ and every exact key
+plugins/compozy/kit/scripts/gen-agents.test.mjs:115 | folder-wide | gen-agents.mjs --check on the checkout reads the source of every role of PACKS (sourcePath, :26) | plugins/core/agents/ and every exact key
+
+kept from the map before this task (a reader the rows above do not name):
+plugins/core/agents/adr-reviewer.md: plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+plugins/core/agents/adr-reviewer.md: plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs
+plugins/core/agents/adr-reviewer.md: plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+plugins/core/agents/code-quality-reviewer.md: plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+plugins/core/agents/code-quality-reviewer.md: plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs
+plugins/core/agents/code-quality-reviewer.md: plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+
+the folder key plugins/core/agents/: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+the exact keys (each its literal and computed rows, with the folder-wide readers):
+plugins/core/agents/adr-author.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/release-note.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+plugins/core/agents/adr-reviewer.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/deliver-check-archive-phase.test.mjs, plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs, plugins/openspec/hooks/deliver-check-archive-summary.test.mjs, plugins/openspec/hooks/deliver-check-cli.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/release-note.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+plugins/core/agents/architecture-reviewer.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/deliver-check-cli.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+plugins/core/agents/change-planner.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/release-note.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/validate-type.test.mjs
+plugins/core/agents/code-quality-reviewer.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/deliver-check-archive-phase.test.mjs, plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs, plugins/openspec/hooks/deliver-check-archive-summary.test.mjs, plugins/openspec/hooks/deliver-check-cli.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+plugins/core/agents/commit-and-pr.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/change-loop-remote-state.test.mjs, plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs, plugins/openspec/hooks/deliver-check-archive-summary.test.mjs, plugins/openspec/hooks/deliver-check-cli.test.mjs, plugins/openspec/hooks/delivery-models-archive.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+plugins/core/agents/e2e-tester.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+plugins/core/agents/finding-verifier.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+plugins/core/agents/plan-readiness-reviewer.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/validate-type.test.mjs
+plugins/core/agents/pr-verifier.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/deliver-check-cli.test.mjs, plugins/openspec/hooks/deliver-check-records.test.mjs, plugins/openspec/hooks/delivery-train-after.test.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+plugins/core/agents/requirements-triage.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+plugins/core/agents/screen-designer.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+plugins/core/agents/security-reviewer.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/deliver-check-cli.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+plugins/core/agents/spec-reviewer.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/deliver-check-cli.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+plugins/core/agents/tdd-implementer.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/change-loop-declared.test.mjs, plugins/openspec/hooks/deliver-check-archive-summary.test.mjs, plugins/openspec/hooks/deliver-check-cli.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/release-note.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+plugins/core/agents/test-coverage-reviewer.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/deliver-check-cli.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+plugins/core/agents/test-runner.md: plugins/compozy/kit/scripts/gen-agents.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/project-loop-start.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+
+An agent file with no literal or computed row (codebase-researcher.md, plan-reality-auditor.md, and a new one) has no exact key and takes the folder key.
+
+--- script: agent-readers.mjs ---
+// fast-suite task 3.6: one row per hit of the D-13 agent-file grep, with its kind (literal, computed, folder-wide, or no read) and the
+// keys it feeds, then the exact keys and the folder key the rows give. The kind of each hit is decided by reading its line and the list
+// or helper it uses (CLASSES below, by file and the hit's text); a hit the table does not decide stops the script.
+// Usage: node agent-readers.mjs <repo root>
+import { execFileSync } from 'node:child_process';
+const root = process.argv[2];
+const GREP = ['-rnE', "core/agents|'core', 'agents'|CORE_AGENTS|coreAgent\\(", 'plugins', '--include=*.test.mjs', '--include=*-fixtures.mjs'];
+const hits = execFileSync('grep', GREP, { cwd: root, encoding: 'utf8' }).trim().split('\n');
+const REVIEWERS = ['code-quality', 'test-coverage', 'architecture', 'security', 'adr', 'spec'].map((n) => `${n}-reviewer`);
+const NEW_AGENTS = ['screen-designer', 'adr-author', 'test-runner', 'e2e-tester'];
+const FOLDER = 'plugins/core/agents/';
+const agent = (name) => `${FOLDER}${name}.md`;
+// [file stem, a regular expression on the hit's text, kind, the agent names it reads (or null), how decided]
+const CLASSES = [
+  ['review-round', /\$\{r\}-reviewer\.md/, 'computed', REVIEWERS, 'REVIEWERS of review-round.test.mjs:1020'],
+  ['review-round', /finding-verifier\.md/, 'literal', ['finding-verifier'], 'readRoot, the checkout (ROOT, :1018)'],
+  ['gen-agents', /probe\.md/, 'no read', null, 'a path in an expected error message'],
+  ['delivery-train-after', /pr-verifier\.md/, 'literal', ['pr-verifier'], 'repoFile, the checkout (:187)'],
+  ['change-loop-declared', /tdd-implementer\.md/, 'literal', ['tdd-implementer'], 'join(REPO_ROOT, ...)'],
+  ['deliver-check-archive-phase', /adr-reviewer\.md/, 'no read', null, 'the targets of a retro proposal the fixture writes'],
+  ['validate-type', /plan-readiness-reviewer\.md/, 'literal', ['plan-readiness-reviewer'], 'read, join(REPO, rel) (:23)'],
+  ['validate-type', /change-planner\.md/, 'literal', ['change-planner'], 'read, join(REPO, rel) (:23)'],
+  ['release-note', /change-planner\.md/, 'literal', ['change-planner'], 'repoText, the checkout (:896)'],
+  ['release-note', /tdd-implementer\.md/, 'literal', ['tdd-implementer'], 'repoText, the checkout (:896)'],
+  ['release-note', /adr-reviewer\.md/, 'literal', ['adr-reviewer'], 'repoText, the checkout (:896)'],
+  ['delivery-models-archive', /commit-and-pr\.md/, 'literal', ['commit-and-pr'], 'read, join(root, ...) with root the checkout (:413)'],
+  ['flow-check', /\$\{name\}\.md/, 'computed', ['plan-readiness-reviewer', 'pr-verifier', 'change-planner'], 'the agents table of flow-check.test.mjs (AC-3), read joins REPO_ROOT'],
+  ['deliver-check-archive-summary', /coreAgent\('commit-and-pr'\)/, 'literal', ['commit-and-pr'], 'coreAgent of deliver-check-fixtures.mjs'],
+  ['deliver-check-archive-summary', /coreAgent\('tdd-implementer'\)/, 'literal', ['tdd-implementer'], 'coreAgent of deliver-check-fixtures.mjs'],
+  ['deliver-check-fixtures', /export const coreAgent/, 'helper', null, 'coreAgent reads join(repoRoot, plugins, core, agents, <name>.md): each caller is a row of its own'],
+  ['test-suite', /test-runner\.md/, 'literal', ['test-runner'], 'read, join(REPO_ROOT, ...)'],
+  ['test-suite', /^\s*\/\//, 'no read', null, 'a comment'],
+  ['test-suite', /map\.files\['plugins\/core\/agents\/'\]/, 'no read', null, 'the folder key read from the map'],
+  ['test-suite', /readdirSync\(join\(REPO_ROOT, 'plugins', 'core', 'agents'\)\)/, 'folder-wide', null, "fast-suite AC-8 T-22 reads the folder's listing on the checkout"],
+  ['test-suite', /`plugins\/core\/agents\/\$\{name\}`/, 'no read', null, 'the own path T-22 hands selectTests for each file of the listing'],
+  ['project-loop-start', /CORE_AGENTS/, 'folder-wide', null, 'CORE_AGENTS, the roles of the devkit-project flow (names from outside the test)'],
+  ['change-loop-compozy', /\$\{role\}\.md/, 'computed', null, 'a role list of the file (NEW_AGENTS, or the literal list of the line)'],
+  ['change-loop-compozy', /e2e-tester\.md/, 'literal', ['e2e-tester'], 'assetOf, readRepo (the checkout)'],
+  ['change-loop-compozy', /adr-author\.md/, 'literal', ['adr-author'], 'assetOf, readRepo (the checkout)'],
+  ['change-loop-compozy', /pr-verifier\.md/, 'literal', ['pr-verifier'], 'assetOf, readRepo (the checkout)'],
+  ['change-loop-compozy', /change-planner\.md/, 'literal', ['change-planner'], 'assetOf, readRepo (the checkout)'],
+  ['change-loop-compozy', /code-quality-reviewer\.md/, 'literal', ['code-quality-reviewer'], 'assetOf, readRepo (the checkout)'],
+  ['change-loop-compozy', /requirements-triage\.md/, 'literal', ['requirements-triage'], 'assetOf, readRepo (the checkout)'],
+  ['deliver-check-cli', /coreAgent\(name\)/, 'computed', null, 'a reviewer list of the file (REVIEWERS :486, or the literal list of :530)'],
+  ['deliver-check-cli', /coreAgent\('security-reviewer'\)/, 'literal', ['security-reviewer'], 'coreAgent of deliver-check-fixtures.mjs'],
+  ['deliver-check-cli', /coreAgent\('pr-verifier'\)/, 'literal', ['pr-verifier'], 'coreAgent of deliver-check-fixtures.mjs'],
+  ['deliver-check-cli', /coreAgent\('commit-and-pr'\)/, 'literal', ['commit-and-pr'], 'coreAgent of deliver-check-fixtures.mjs'],
+  ['deliver-check-cli', /coreAgent\('tdd-implementer'\)/, 'literal', ['tdd-implementer'], 'coreAgent of deliver-check-fixtures.mjs'],
+  ['deliver-check-records', /pr-verifier\.md/, 'literal', ['pr-verifier'], 'join(here, .., .., core, agents), the checkout'],
+  ['deliver-check-archive-review-fix', /coreAgent\('commit-and-pr'\)/, 'literal', ['commit-and-pr'], 'coreAgent of deliver-check-fixtures.mjs'],
+  ['change-loop-remote-state', /commit-and-pr\.md/, 'literal', ['commit-and-pr'], 'join(REPO_ROOT, ...)'],
+];
+// The role list a computed line of change-loop-compozy.test.mjs or deliver-check-cli.test.mjs reads.
+function listOf(stem, text) {
+  if (stem === 'change-loop-compozy') return /\['test-runner', 'e2e-tester'\]/.test(text) ? ['test-runner', 'e2e-tester'] : NEW_AGENTS;
+  if (stem === 'deliver-check-cli') return REVIEWERS;
+  return null;
+}
+// Found beyond the grep (D-13's folder-wide kind: a test that reads the folder's listing or runs a generator over it on the checkout).
+const BEYOND_LITERAL = [
+  ['plugins/openspec/hooks/release-note.test.mjs:953', 'literal', "repoText('plugins', 'core', 'agents', 'adr-author.md') through a parts list", ['adr-author']],
+];
+const BEYOND = [
+  ['plugins/openspec/hooks/change-loop-compozy.test.mjs:52', 'folder-wide', 'readdirSync(join(REPO_ROOT, plugins, <pack>, agents)): every agent file of every pack'],
+  ['plugins/compozy/kit/scripts/gen-agents.test.mjs:115', 'folder-wide', 'gen-agents.mjs --check on the checkout reads the source of every role of PACKS (sourcePath, :26)'],
+];
+const exact = new Map();
+const folderWide = new Set();
+const feed = (name, file) => { if (!exact.has(agent(name))) exact.set(agent(name), new Set()); exact.get(agent(name)).add(file); };
+console.log('file:line | kind | how decided | key it feeds');
+for (const hit of hits) {
+  const [, file, at, text] = /^([^:]+):(\d+):(.*)$/.exec(hit);
+  const stem = file.split('/').pop().replace(/(\.test|-fixtures)?\.mjs$/, '').replace(/-fixtures$/, '');
+  const key = file.split('/').pop().replace(/\.test\.mjs$|\.mjs$/, '');
+  const row = CLASSES.find(([s, re]) => s === key && re.test(text));
+  if (!row) throw new Error(`no class for ${file}:${at}: ${text.trim()}`);
+  const [, , kind, names, how] = row;
+  const read = names ?? (kind === 'computed' ? listOf(key, text) : null);
+  let feeds = 'none';
+  if (kind === 'folder-wide') { folderWide.add(file); feeds = `${FOLDER} and every exact key`; }
+  else if (read) { for (const name of read) feed(name, file); feeds = read.map(agent).join(', '); }
+  console.log(`${file}:${at} | ${kind} | ${how} | ${feeds}`);
+  void stem;
+}
+console.log('\nfound beyond the grep:');
+for (const [where, kind, how, names] of BEYOND_LITERAL) { for (const name of names) feed(name, where.split(':')[0]); console.log(`${where} | ${kind} | ${how} | ${names.map(agent).join(', ')}`); }
+for (const [where, kind, how] of BEYOND) { folderWide.add(where.split(':')[0]); console.log(`${where} | ${kind} | ${how} | ${FOLDER} and every exact key`); }
+// The readers the map's exact keys listed before this task (test-map-hub-links found them by other forms): each is kept.
+const { readFileSync } = await import('node:fs');
+const before = JSON.parse(readFileSync(process.argv[3] ?? `${root}/scripts/test-map.json`, 'utf8')).files;
+console.log('\nkept from the map before this task (a reader the rows above do not name):');
+for (const [path, tests] of Object.entries(before)) {
+  if (!path.startsWith(FOLDER) || path === FOLDER) continue;
+  const name = path.slice(FOLDER.length, -3);
+  for (const test of tests) if (!exact.get(path)?.has(test)) { feed(name, test); console.log(`${path}: ${test}`); }
+}
+console.log(`\nthe folder key ${FOLDER}: ${[...folderWide].sort().join(', ')}`);
+console.log('the exact keys (each its literal and computed rows, with the folder-wide readers):');
+for (const [path, set] of [...exact].sort(([a], [b]) => (a < b ? -1 : 1))) console.log(`${path}: ${[...new Set([...set, ...folderWide])].sort().join(', ')}`);

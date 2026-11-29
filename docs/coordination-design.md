@@ -182,7 +182,7 @@ exists since round 15), the roadmap coordinator in round 18; the second pull req
 | 6 | Plan readiness | `plan-readiness-reviewer`, `plan-reality-auditor`, `adr-reviewer`; `plan-readiness-review` | `readiness.md` | approved; a rejection returns to the plan, three times at most |
 | 7 | The owner's approval | the owner | `approval.md`, of the plan and the ADRs together | it came from the owner's own message |
 | 8 | Implementation, one subagent per phase | `tdd-implementer`; `test-driven-development`, `systematic-debugging` | code, tests, ticked tasks | the phase's test command is green |
-| 9 | Unit tests | `test-runner` (built, round 16); `test-and-coverage`, `systematic-debugging` | the whole suite and its coverage | suite green, coverage within the project's target |
+| 9 | Unit tests | `test-runner` (built, round 16); `test-and-coverage`, `systematic-debugging` | the declared unit command and its coverage | suite green, coverage within the project's target |
 | 10 | E2E tests, only where the project has E2E configured | `e2e-tester` (built, round 16), skill `e2e-testing` (built, round 16) | E2E tests written from the acceptance criteria, apart from the implementer, and their result | green; it is a delivery condition |
 | 11 | Demonstration | `pr-verifier` (built, round 16) | `evidence.md`, as text, inside the change: per acceptance criterion, what the agent did, what it observed and whether it passed | every criterion demonstrated and recorded |
 | 12 | Code review | the six reviewers, `finding-verifier` x3; `review-change` | `reviews/*.md`, `review.md` | consensus; two rounds, one more for each the owner authorizes ([ADR 0032](adr/0032-the-loop-declares-the-decisions-outside-the-stage-gates.md)) |

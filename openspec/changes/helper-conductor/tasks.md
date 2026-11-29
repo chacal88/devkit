@@ -3,7 +3,9 @@
 
 Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · Base: `origin/main` at
 `6f03a57` (the branch was opened on it), with `origin/multi-roadmaps` (its phases 1 to 6) merged at
-`89bb20fd` and again at `2118f295`, and `origin/main` merged at `4bf1ba8` before phase 4 · PRD / tech spec: n/a (`proposal.md`, `design.md`, `requirements.md` at attempt 8,
+`89bb20fd` and again at `2118f295`, `origin/main` merged at `4bf1ba8` before phase 4, and `origin/multi-roadmaps` (its review round 1, carrying
+`origin/main`) merged again after phase 5, splitting `stage-models`, `change-loop`, `delivery-train` and
+`roadmap-loop-upfront` test files · PRD / tech spec: n/a (`proposal.md`, `design.md`, `requirements.md` at attempt 8,
 `decisions.md`, `release.md`, the phase 1 proof under `proof/`). This is the revision phase 1's
 decision point asked for (`proof/decision.md`), brought in line with that merge: one run file and lock
 per roadmap, one scheduled task per project (design D-2 to D-8), and field fact 13 (D-25, task 2.15).
@@ -231,7 +233,9 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   last archived end making `tickReady` give `done`; `conductor AC-9 stopping`: a `helper-next` call on
   a stopping run releases the claim and hands nothing. Rewrite the
   class M tests of D-15 that drive `session-next` onto `helper-next` (in
-  `roadmap-loop-followups.test.mjs`, `roadmap-loop-upfront.test.mjs`, `change-loop-remote-state.test.mjs`,
+  `roadmap-loop-followups.test.mjs`, `roadmap-loop-upfront.test.mjs` (split by the multi-roadmaps base
+  into `roadmap-loop-upfront-check.test.mjs` and `roadmap-loop-upfront-board.test.mjs`),
+  `change-loop-remote-state.test.mjs`,
   `change-loop-declared.test.mjs`), each keeping its invariant. Check: as in 2.1, and
   `node scripts/test-suite.mjs --test-name-pattern="^upfront AC-(8|9|10) "` passes.
 - [x] 2.7 The owner's place (D-8, D-17, D-19): `request`, `answer`, `owner-waits [--session]`,
@@ -338,7 +342,8 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   `plugins/openspec/hooks/deliver-check.mjs` `collectState` leaves the `train` facts out and records
   `openspecOnly: true` for a conducted run whose open pull request's files (`prFiles`) are all under
   `openspec/`, at the archive (`:3099`) and the change (`:3152`) sites. Tests first, seen failing, in
-  `plugins/openspec/hooks/delivery-train.test.mjs` (`train AC-22 openspec-only `), on its train
+  `plugins/openspec/hooks/delivery-train-next.test.mjs` (`train AC-22 openspec-only `; the
+  multi-roadmaps base split `delivery-train.test.mjs`), on its train
   fixtures with a run file whose `task` is set: an archive pull request of `openspec/` files only
   gives `enable-auto-merge` under `trunk-auto` and `archive-pr-ready` under `trunk`, never
   `boarded`; `boardedSet` leaves it out; a change pull request with a file outside `openspec/` still
@@ -368,7 +373,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   edit, grep the tests for `DELIVERY_KEYS` and for helpers that compare the delivery block by its key
   list (CLAUDE.md). Grep the delivery-train and deliver-check tests for `boarded` on an archive
   first; a test that pins the archive's boarding in a fixture with a run file is a row of D-15 edited
-  in this commit. Map: `guard.mjs` and `deliver-check.mjs` already link `delivery-train.test.mjs`.
+  in this commit. Map: `guard.mjs` and `deliver-check.mjs` already link the `delivery-train-*.test.mjs` parts.
   Check: `node scripts/test-suite.mjs --test-name-pattern="^(train AC-22 |delivery-train |conductor AC-22 (train-merge|live-check|live setting))"` passes.
 - [x] 2.16 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-2,
   AC-4, AC-5, AC-7, AC-8, AC-9, AC-11, AC-14 to AC-22 (their code).
@@ -560,7 +565,8 @@ the same commit edit this file's header (its base line) and any task the merge s
   `checkCmd`, `check`, the `--check-*` flags; the class R tests `upfront AC-13`, `AC-14`, `AC-15`,
   `AC-16 skill`. Check: as in 5.1.
 - [x] 5.3 The session models (D-12, D-14): the step-down actions and their keys; the class R tests of
-  `stage-models.test.mjs` (`AC-6`, `AC-7`, `AC-10 with a session per change`), the stage-models
+  `stage-models.test.mjs` (`AC-6`, `AC-7`, `AC-10 with a session per change`; the multi-roadmaps base
+  split it, these tests now leave `stage-models-roadmap.test.mjs`), the stage-models
   delta's new scenario as `conductor AC-11 model` in the conductor file. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^stage-models "` passes.
 - [x] 5.4 The entry (D-12 rows 8, 9): `ENTRY_SKILL`, `namesEntrySkill`, `skillEntry`, `START_LINE`,

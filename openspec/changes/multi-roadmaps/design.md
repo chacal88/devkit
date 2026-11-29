@@ -126,7 +126,9 @@ item field `afterRefs`; `guard.test.mjs:327` and `conduct-check.test.mjs:71` pin
   take the run's roadmap (D-6); `sessionNext`, `changeSessionStopDecision`, `entryDecision`,
   `replyCmd`, `waitCmd`, `sessionWaitCmd`, `placeFacts`, `placeChange` take `runFileOfChange`;
   `stateEntries` reads every run file (`namedByRun` over each, `runFactsOf` with the change's own run, the
-  roadmap ids and lines of every roadmap); `status-line.mjs` `coordinates` is true when any of `runFiles`
+  roadmap ids and lines of every roadmap); `listingIds(start, runs)`, which the base's state listing
+  (`stateEntries` and the parallel `stateListing`) reads its ids through, takes the record of every run
+  file; `status-line.mjs` `coordinates` is true when any of `runFiles`
   records the session.
 - Fields: unchanged; `readRun` and `emptyRun` are not touched (ADR 0021 decision 6, `ADR [multi-roadmaps]`
   decision 4). Alternative rejected: one file keyed by roadmap (the record's Alternatives).
@@ -228,12 +230,13 @@ holds it.
 
 ### D-11 Messages
 
-New keys of `MESSAGES` (`change-loop.mjs`, both languages, the table test of `change-loop.test.mjs:115-157`
+New keys of `MESSAGES` (`change-loop.mjs`, both languages, the table test of `change-loop-next.test.mjs`
 rendering each): `roadmap-unknown` (`{word}`, `{list}`), `roadmap-round-unknown` (`{name}`, `{round}`,
 `{list}`), `roadmap-round-none` (`{name}`, `{round}`), `status-roadmaps` (header), `status-roadmap`
 (`{done}`, `{total}`), `status-roadmap-invalid`, `line.duplicate` (`{id}`, `{name}`), `line.after-roadmap`
 (`{id}`, `{after}`), `line.after-missing` (`{id}`, `{after}`). No text names a file, an option or a
-backtick. `SAMPLE` (`change-loop.test.mjs:74`) gains `done: 12, total: 40` so the table test renders the new
+backtick. `SAMPLE` (`change-loop-next.test.mjs`, where the base's split moved the table test of
+`change-loop.test.mjs`) gains `done: 12` (`total` it already holds) so the table test renders the new
 keys; that test's invariant (every key renders whole in both languages) is unchanged.
 
 ### D-12 `/devkit status`
@@ -305,6 +308,16 @@ Searched with `git grep -n -F` over `*.test.mjs` and `*fixtures.mjs` for `roadma
 `lists the change unticked`, `roadmap [<n> | stop]`, `ADRs:`, `templates/config.yaml` and
 `'openspec/roadmap.md'`.
 
+The file:line references below are those of the base the plan was written on. The base's split of its
+slowest files (`fast-suite` D-6) has since moved them: `change-loop.test.mjs` into `change-loop-guard-modes`,
+`-next`, `-open`, `-post-merge` and `-release-note`; `project-loop.test.mjs` into `project-loop-documents`,
+`-next`, `-rounds` and `-start`; `conduct-check.test.mjs` into `conduct-check-release`, `-rows` and
+`-sessions`; `deliver-check.test.mjs` and `deliver-check-archive.test.mjs` into the `deliver-check-*` files;
+`delivery-train.test.mjs` into `delivery-train-archives`, `-boarding`, `-depart` and `-next`;
+`stage-models.test.mjs` into `stage-models-retry`, `-roadmap`, `-spend` and `-table`;
+`roadmap-loop-upfront.test.mjs` into `roadmap-loop-upfront-board` and `-check`; `delivery-models.test.mjs`
+into `delivery-models-archive`, `-rows` and `-support` (each name plus `.test.mjs`).
+
 | Test (file:line) | What it pins | This change |
 |---|---|---|
 | `guard.test.mjs:325-333`, `:1104-1112`; `conduct-check.test.mjs:67-71` | the item shape of `readRoadmap`/`parseRoadmap` | kept (D-2) |
@@ -322,8 +335,8 @@ Searched with `git grep -n -F` over `*.test.mjs` and `*fixtures.mjs` for `roadma
 | `change-loop-remote-state.test.mjs` (4), `change-state-stages.test.mjs` (2), `stage-models.test.mjs` (2), `test-fixtures.mjs:788` (`runFilePath`) | `runFilePath(cwd)` | kept (default argument) |
 | `deliver-check-archive.test.mjs:580-598,880` | `tick-roadmap`'s step and line | kept; the step gains `file` |
 | `change-loop.test.mjs:422`; `conduct-check.test.mjs:497`; `change-loop-compozy.test.mjs:1649-1652` | `tick-roadmap` and `open-archive-pr` as steps with a ship-change row | kept (rows stay, text changes) |
-| `change-loop.test.mjs:74-157` | the message table invariants | **changed**: `SAMPLE` gains `done`, `total` (D-11); invariant unchanged |
-| `project-loop.test.mjs:374-378` | the slice-diff check | kept (AC-13) |
+| `change-loop-next.test.mjs` (`SAMPLE` and the table test, from `change-loop.test.mjs:74-157`) | the message table invariants | **changed**: `SAMPLE` gains `done` (D-11); invariant unchanged |
+| `project-loop.test.mjs:374-378` | the slice-diff check | kept (AC-13); AC-13's own test is in `project-loop-rounds.test.mjs` |
 | `release-note.test.mjs:895-943,998`; the `ADRs:` checks at `change-loop-compozy.test.mjs:368,1124`, `change-loop-remote-state.test.mjs:1727`, `deliver-check-archive.test.mjs:1262`, `delivery-models.test.mjs:1922`, `guard.test.mjs:1170`, `release-tags.test.mjs:631`, `roadmap-loop-followups.test.mjs:160,946`, `roadmap-loop-upfront.test.mjs:1526`, `stage-models.test.mjs:1403`, `project-loop.test.mjs:1938` | entries of the `ADRs:` line and its tail | kept (appended entry, D-14) |
 | `deliver-check-cli.test.mjs:608`; `guard.test.mjs:1573`; `setup-block.test.mjs:17`; `github-setup.test.mjs:345` | the template `config.yaml` | read by task 6.4 for any assertion on the archive guidance line |
 
@@ -346,7 +359,7 @@ the delivery readers → the skill and documents. One surface: the `devkit-opens
 | Modify | `plugins/openspec/hooks/status-line.mjs` (D-3) |
 | Modify | `plugins/openspec/hooks/deliver-check.mjs`, `plugins/openspec/hooks/conduct-check.mjs` (D-13) |
 | Create | `plugins/openspec/hooks/roadmap-named.test.mjs` (D-15) |
-| Modify | `plugins/openspec/hooks/roadmap-loop-fixtures.mjs`, `guard.test.mjs`, `change-loop.test.mjs` (D-11, D-15) |
+| Modify | `plugins/openspec/hooks/roadmap-loop-fixtures.mjs`, `guard.test.mjs`, `change-loop-next.test.mjs` (D-11, D-15), `project-loop-rounds.test.mjs` (AC-13) |
 | Modify | `plugins/openspec/skills/devkit/SKILL.md`, `plugins/openspec/skills/ship-change/SKILL.md`, `plugins/openspec/skills/devkit/templates/config.yaml` (D-13, D-14) |
 | Modify | `openspec/config.yaml`, `docs/openspec-flow.md`, `plugins/openspec/README.md`, `docs/catalog.md`, `scripts/test-map.json` |
 | Delete | none |

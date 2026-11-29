@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, copyFileSync, existsSync, readFileSync, readdirSync, symlinkSync, realpathSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
+import { availableParallelism } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import { suiteFiles, testImports } from '../../../scripts/test-suite.mjs';
@@ -25,6 +26,22 @@ const HOOKS = 'plugins/openspec/hooks';
 const SETUP = 'plugins/openspec/skills/devkit/scripts';
 const REVIEW = 'plugins/core/skills/review-change/scripts';
 const COMPOZY_SETUP = 'plugins/compozy/kit/scripts';
+
+// The suite test files that fast-suite D-6 split at their section headings, by the stem the file had before the split: each stem names the parts
+// that stand where the file stood. A test that names suite test files by stem expands a split stem through this table (the test files of
+// `proof/after-l2.txt` of that change); a stem that is no key here names the one file of that name.
+const SPLIT_PARTS = {
+  'deliver-check': ['deliver-check-items', 'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-update-step', 'deliver-check-records'],
+  'deliver-check-archive': ['deliver-check-archive-phase', 'deliver-check-archive-summary', 'deliver-check-archive-review-fix'],
+  'change-loop': ['change-loop-next', 'change-loop-open', 'change-loop-guard-modes', 'change-loop-release-note', 'change-loop-post-merge'],
+  'project-loop': ['project-loop-start', 'project-loop-next', 'project-loop-rounds', 'project-loop-documents'],
+  'delivery-train': ['delivery-train-boarding', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next'],
+  'delivery-models': ['delivery-models-rows', 'delivery-models-support', 'delivery-models-archive'],
+  'conduct-check': ['conduct-check-rows', 'conduct-check-sessions', 'conduct-check-release'],
+  'roadmap-loop-upfront': ['roadmap-loop-upfront-check', 'roadmap-loop-upfront-board'],
+  'stage-models': ['stage-models-table', 'stage-models-retry', 'stage-models-roadmap', 'stage-models-spend'],
+};
+const partsOf = (stem) => SPLIT_PARTS[stem] ?? [stem];
 
 // A small test file made only of node built-ins. `body` runs inside one async test.
 function probe({ name = 'suite-speed probe passes', body = '' } = {}) {
@@ -167,7 +184,8 @@ test('suite-speed AC-1 the repository suite holds every file the old command ran
   );
   assert.equal(ran.length, 29);
   const listed = suiteFiles(REPO_ROOT);
-  assert.deepEqual(ran.filter((file) => !listed.includes(file)), [], 'files the old command ran that the script does not list');
+  const expected = ran.flatMap((file) => partsOf(file.split('/').pop().slice(0, -TEST_EXT.length)).map((name) => `${file.slice(0, file.lastIndexOf('/') + 1)}${name}${TEST_EXT}`));
+  assert.deepEqual(expected.filter((file) => !listed.includes(file)), [], 'files the old command ran (a split file as its parts) that the script does not list');
   assert.ok(listed.includes(`${HOOKS}/test-suite${TEST_EXT}`), 'this file is in the suite');
   assert.deepEqual(listed.filter((file) => file.startsWith('plugins/compozy/') && !file.startsWith(`${COMPOZY_SETUP}/`)), [], 'no other compozy test file');
   assert.deepEqual(listed.filter((file) => file.startsWith('plugins/panel/')), []);
@@ -556,9 +574,9 @@ test('suite-speed AC-7 the docs and the agents context name the one command, and
 // figures. The figure is evidence (measure.md), never a constant here: the test recognises the form it is written in.
 // Layer: the documents. Suite: test-suite.test.mjs.
 // The old figures are joined from pieces, so this file does not hold them itself.
-const OLD_FIGURES = ['13 to 21 ' + 'minutes', 'about 13 ' + 'minutes'];
-const MEASURED = /about \d+ minutes on an idle 8-core machine/;
-const MEASURED_AT = /about \d+ minutes on an idle 8-core machine; \d+:\d{2} observed on [0-9a-f]{7,40}\b/;
+const OLD_FIGURES = ['13 to 21 ' + 'minutes', 'about 13 ' + 'minutes', 'about 10 ' + 'minutes'];
+const MEASURED = /about \d+ minutes on an idle \d+-core machine/;
+const MEASURED_AT = /about \d+ minutes on an idle \d+-core machine; \d+:\d{2} observed on [0-9a-f]{7,40}\b/;
 
 test('suite-speed AC-8 CLAUDE.md and CONTRIBUTING.md state the measured time', () => {
   const claude = readFileSync(join(REPO_ROOT, 'CLAUDE.md'), 'utf8');
@@ -799,15 +817,18 @@ test('suite-socket-path AC-4 a TMPDIR of exactly the longest base keeps the run 
 
 // ---------------------------------------------------------------- selective-tests-by-map-2: the selection (D-5)
 // Invariant: `selectTests` classes each own path by the first rule that matches (S1 a suite test, S2 a deleted one, S3 a shared helper,
-// S4 a map entry, S5 openspec/, S6 docs, S7 anything else) and gives `files`, `whole` or `none`. Layer: the pure function of
+// S4 a map entry, S5 openspec/, S6 docs, S7 anything else), then S8 adds the map's `scanners` for a test file or a fixtures module under
+// plugins/ (fast-suite D-12), and gives `files`, `whole` or `none`. In the direct tier (fast-suite D-14) D-R1 a suite test selects itself,
+// D-R2 an own path whose exact key has a `direct` entry selects only those tests, D-R3 S8 adds the scanners and D-R4 every other path
+// takes its full-tier rule. Layer: the pure function of
 // scripts/test-suite.mjs (the change's decision 2: a change runs only the tests its own files map to). Suite: test-suite.
 
 const SELECT_SUITE = ['a', 'b', 'c', 'slow', 'slow2'].map((name) => `${HOOKS}/${name}${TEST_EXT}`);
 const [TA, TB, TC, TSLOW, TSLOW2] = SELECT_SUITE;
 const modPath = (name) => `${HOOKS}/${name}.mjs`;
-// `map` is merged over an empty map whose slow tests are `slow` and `slow2`.
-const pick = ({ own, map = {}, suite = SELECT_SUITE, exists = () => true, uses = new Map() }) =>
-  suiteScript.selectTests({ own, map: { slow: [TSLOW, TSLOW2], shared: {}, files: {}, ...map }, suite, exists, uses });
+// `map` is merged over an empty map whose slow tests are `slow` and `slow2`; `tier`, when given, is passed through (fast-suite D-14).
+const pick = ({ own, map = {}, suite = SELECT_SUITE, exists = () => true, uses = new Map(), tier }) =>
+  suiteScript.selectTests({ own, map: { slow: [TSLOW, TSLOW2], shared: {}, files: {}, direct: {}, ...map }, suite, exists, uses, tier });
 const noCover = (...paths) => `no entry of scripts/test-map.json covers ${paths.join(', ')}`;
 
 test('selective-tests-by-map-2 AC-1 T-1 S4 an exact key selects its fast and its slow tests, each with the own path that selected it; a test no key links is not selected', () => {
@@ -1041,7 +1062,7 @@ test('selective-tests-by-map-2 AC-9 T-15 M7 and the input cases: a missing file,
   assert.deepEqual(said(problemsOf(root, null)), ['the map: is not an object']);
   assert.deepEqual(said(problemsOf(root, 'text')), ['the map: is not an object']);
   const extra = { ...goodMap(), other: [] };
-  assert.deepEqual(said(problemsOf(root, extra)), ['other: is not a key of the map (slow, shared, files)']);
+  assert.deepEqual(said(problemsOf(root, extra)), ['other: is not a key of the map (slow, shared, files, scanners, direct)']);
   const notArray = goodMap(); notArray.files[`${HOOKS}/mod.mjs`] = TA;
   assert.deepEqual(said(problemsOf(root, notArray)), [`${HOOKS}/mod.mjs: is not an array of strings`]);
   const notStrings = goodMap(); notStrings.slow = [TB, 3];
@@ -1121,11 +1142,17 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
     assert.equal(hits.length, 1, `${name} names exactly one suite test file`);
     return hits[0];
   };
-  assert.deepEqual(slowDocumentLinks(map), [], 'a document key lists no slow test');
-  // D-3: the fast tests that read each of the eight named documents from the checkout.
+  const LIVE_FILES = ['openspec/roadmap.md', 'openspec/config.yaml'];
+  assert.deepEqual(slowDocumentLinks(map).filter((link) => !LIVE_FILES.some((key) => link.startsWith(`${key}: `))), [], 'a document key other than a live file lists no slow test');
+  // D-3: the fast tests that read each of the eight named documents from the checkout; for the two live files (fast-suite D-13), every
+  // test that reads them from the checkout, slow ones included (openspec/changes/fast-suite/proof/live-readers.txt).
   const readers = {
-    'openspec/roadmap.md': ['guard'],
-    'openspec/config.yaml': ['guard', 'test-suite'],
+    'openspec/roadmap.md': ['guard', 'change-loop-remote-state'],
+    'openspec/config.yaml': [
+      'guard', 'test-suite', 'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'deliver-check-archive-summary',
+      'delivery-models-archive', 'project-loop-documents', 'release-note', 'release-tags', 'roadmap-loop-followups', 'roadmap-loop-upfront-board',
+      'stage-models-spend',
+    ],
     'CHANGELOG.md': ['guard'],
     'CONTRIBUTING.md': ['guard', 'test-suite'],
     'README.md': ['guard', 'test-suite'],
@@ -1134,7 +1161,7 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
     '.claude-plugin/marketplace.json': ['guard', 'project-settings'],
   };
   for (const [key, stems] of Object.entries(readers)) {
-    for (const name of stems) assert.ok((map.files[key] ?? []).includes(stem(name)), `${key} keeps its reader ${name}`);
+    for (const name of stems.flatMap(partsOf)) assert.ok((map.files[key] ?? []).includes(stem(name)), `${key} keeps its reader ${name}`);
   }
   // D-4: the tests that reach a hub only through test-fixtures.mjs, guard.mjs or another module and run none of its code are not linked.
   const dropped = {
@@ -1144,28 +1171,39 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
     'plugins/openspec/hooks/deliver-check.mjs': ['devkit-kit', 'compozy-driver', 'gh-version', 'github-setup'],
   };
   for (const [hub, stems] of Object.entries(dropped)) {
-    for (const name of stems) assert.ok(!map.files[hub].includes(stem(name)), `${hub} does not link ${name}`);
+    for (const name of stems.flatMap(partsOf)) assert.ok(!map.files[hub].includes(stem(name)), `${hub} does not link ${name}`);
   }
-  assert.ok(map.files['plugins/openspec/hooks/change-loop.mjs'].includes(`${HOOKS}/change-loop${TEST_EXT}`), 'change-loop.mjs keeps its own test');
-  assert.ok(map.files['plugins/openspec/hooks/deliver-check.mjs'].includes(`${HOOKS}/deliver-check${TEST_EXT}`), 'deliver-check.mjs keeps its own test');
+  for (const part of partsOf('change-loop')) assert.ok(map.files['plugins/openspec/hooks/change-loop.mjs'].includes(`${HOOKS}/${part}${TEST_EXT}`), `change-loop.mjs keeps its own test ${part}`);
+  for (const part of partsOf('deliver-check')) assert.ok(map.files['plugins/openspec/hooks/deliver-check.mjs'].includes(`${HOOKS}/${part}${TEST_EXT}`), `deliver-check.mjs keeps its own test ${part}`);
   const empty = Object.entries(map.files).filter(([, tests]) => tests.length === 0).map(([key]) => key);
   assert.deepEqual(empty, [], 'no files key has an empty list');
 });
 
-// D-4: the tests each hub keeps, the rows of design.md's two tables marked `kept`.
+// fast-suite D-8: the tests each hub keeps, the rows of openspec/changes/fast-suite/proof/hub-classes.txt marked `kept` for the hub (the
+// same lists the map's two keys hold). A file that fast-suite D-6 split is written as its part stems, not through SPLIT_PARTS.
 const KEPT_HUB_READERS = {
   'plugins/openspec/hooks/change-loop.mjs': [
-    'gen-agents', 'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'change-loop-remote', 'change-loop',
-    'change-state-listing', 'change-state-stages', 'compozy-driver', 'deliver-check-archive', 'delivery-models', 'delivery-train-after',
-    'delivery-train', 'guard', 'jira-task', 'project-loop', 'release-tags', 'roadmap-loop-followups', 'roadmap-loop-upfront', 'roadmap-loop',
-    'stage-models', 'status-line', 'version-pin', 'changes-under-way', 'setup-block', 'roadmap-named',
+    'gen-agents', 'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
+    'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state', 'change-loop-remote', 'change-state-listing',
+    'change-state-stages', 'compozy-driver', 'deliver-check-archive-review-fix', 'delivery-models-archive', 'delivery-models-rows',
+    'delivery-train-after', 'delivery-train-archives', 'delivery-train-boarding', 'delivery-train-depart', 'delivery-train-next', 'guard',
+    'jira-task', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start', 'release-tags',
+    'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry',
+    'stage-models-roadmap', 'stage-models-spend', 'stage-models-table', 'status-line', 'version-pin', 'changes-under-way', 'setup-block',
+    'roadmap-named',
   ],
   'plugins/openspec/hooks/deliver-check.mjs': [
-    'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'change-loop-remote', 'change-loop',
-    'change-state-stages', 'conduct-check', 'deliver-check-archive', 'deliver-check-cli', 'deliver-check', 'delivery-models',
-    'delivery-train-after', 'delivery-train', 'flow-check', 'guard', 'merge-setup', 'project-loop', 'release-merge', 'release-note',
-    'release-tags', 'roadmap-loop-followups', 'roadmap-loop-upfront', 'roadmap-loop', 'stage-models', 'status-line', 'test-suite',
-    'version-pin', 'changes-under-way', 'setup-block', 'roadmap-named',
+    'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
+    'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state', 'change-loop-remote', 'change-state-stages',
+    'conduct-check-release', 'conduct-check-rows', 'conduct-check-sessions', 'deliver-check-archive-phase',
+    'deliver-check-archive-review-fix', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
+    'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step', 'delivery-models-archive',
+    'delivery-models-rows', 'delivery-models-support', 'delivery-train-after', 'delivery-train-archives', 'delivery-train-boarding',
+    'delivery-train-depart', 'delivery-train-next', 'flow-check', 'guard', 'merge-setup', 'project-loop-documents', 'project-loop-next',
+    'project-loop-rounds', 'project-loop-start', 'release-merge', 'release-note', 'release-tags', 'roadmap-loop-followups',
+    'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry', 'stage-models-roadmap',
+    'stage-models-spend', 'stage-models-table', 'status-line', 'test-suite', 'version-pin', 'changes-under-way', 'setup-block',
+    'roadmap-named',
   ],
 };
 
@@ -1206,6 +1244,67 @@ for (const [ac, hub] of [['AC-3', 'plugins/openspec/hooks/change-loop.mjs'], ['A
     assert.deepEqual(hubLinkProblems(found.map, suiteFiles(REPO_ROOT), hub, KEPT_HUB_READERS[hub]), []);
   });
 }
+
+// ---------------------------------------------------------------- fast-suite: the six hub keys (D-8)
+// Invariant: each of the six hub keys lists only the test files that import, spawn or read the script, or run it through a fixtures module
+// (the kept rows of openspec/changes/fast-suite/proof/hub-classes.txt), so the tests that reach it only through another product module are
+// not in it, and each hub keeps its own test files. Layer: the data of scripts/test-map.json. Suite: test-suite.
+
+// The rows of proof/hub-classes.txt marked `dropped` (class "through a product module"), by stem.
+const HUB_DROPPED = {
+  'plugins/openspec/hooks/change-loop.mjs': ['deliver-check-archive-summary', 'delivery-models-support'],
+  'plugins/openspec/hooks/deliver-check.mjs': [],
+  'plugins/openspec/hooks/guard.mjs': ['compozy-driver', 'gh-version', 'github-setup'],
+  'plugins/openspec/hooks/flow-check.mjs': [
+    'compozy-driver', 'conduct-check-release', 'conduct-check-rows', 'conduct-check-sessions', 'deliver-check-archive-phase', 'deliver-check-cli',
+    'deliver-check-items', 'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step',
+    'delivery-models-support', 'merge-setup', 'release-merge', 'release-note', 'gh-version', 'github-setup',
+  ],
+  'plugins/openspec/hooks/train-loop.mjs': [
+    'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
+    'change-loop-release-note', 'change-loop-remote-state', 'change-loop-remote', 'change-state-stages', 'compozy-driver', 'conduct-check-release',
+    'conduct-check-rows', 'conduct-check-sessions', 'deliver-check-archive-phase', 'deliver-check-archive-review-fix', 'deliver-check-archive-summary',
+    'deliver-check-cli', 'deliver-check-items', 'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records',
+    'deliver-check-update-step', 'delivery-models-archive', 'delivery-models-rows', 'delivery-models-support', 'delivery-train-boarding',
+    'flow-check', 'guard', 'merge-setup', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start',
+    'release-merge', 'release-note', 'release-tags', 'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check',
+    'roadmap-loop', 'stage-models-retry', 'stage-models-roadmap', 'stage-models-spend', 'stage-models-table', 'status-line', 'version-pin',
+    'changes-under-way', 'gh-version', 'github-setup', 'setup-block',
+  ],
+  'plugins/openspec/hooks/conduct-check.mjs': [
+    'compozy-driver', 'deliver-check-archive-phase', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
+    'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step', 'delivery-models-support',
+    'delivery-train-depart', 'delivery-train-next', 'merge-setup', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds',
+    'project-loop-start', 'release-merge', 'roadmap-loop-upfront-check', 'stage-models-roadmap', 'stage-models-spend', 'stage-models-table',
+    'status-line', 'changes-under-way', 'gh-version', 'github-setup', 'setup-block',
+  ],
+};
+// Each hub's own test files, by stem (a split stem through SPLIT_PARTS). train-loop.mjs's are the delivery-train files the classes keep:
+// delivery-train-boarding runs none of train-loop.mjs's functions beyond loading (proof/hub-coverage.txt) and its class drops it.
+const HUB_OWN = {
+  'plugins/openspec/hooks/change-loop.mjs': partsOf('change-loop'),
+  'plugins/openspec/hooks/deliver-check.mjs': partsOf('deliver-check'),
+  'plugins/openspec/hooks/guard.mjs': ['guard'],
+  'plugins/openspec/hooks/flow-check.mjs': ['flow-check'],
+  'plugins/openspec/hooks/train-loop.mjs': ['delivery-train-after', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next'],
+  'plugins/openspec/hooks/conduct-check.mjs': partsOf('conduct-check'),
+};
+
+test('fast-suite AC-8 the six hub keys keep their direct tests and leave out the dropped ones', () => {
+  const found = suiteScript.readTestMap(REPO_ROOT);
+  assert.equal(found.error, undefined, found.error);
+  const listed = suiteFiles(REPO_ROOT);
+  for (const [hub, stems] of Object.entries(HUB_DROPPED)) {
+    const links = found.map.files[hub] ?? [];
+    const kept = stems.filter((name) => links.includes(suiteStem(listed, name)));
+    assert.deepEqual(kept, [], `${hub} leaves out the tests that reach it only through another product module`);
+  }
+  for (const [hub, stems] of Object.entries(HUB_OWN)) {
+    const links = found.map.files[hub] ?? [];
+    const missing = stems.filter((name) => !links.includes(suiteStem(listed, name)));
+    assert.deepEqual(missing, [], `${hub} keeps its own test files`);
+  }
+});
 
 // Invariant: M5 asks for a key only for a file git tracks, so an untracked or git-ignored file under a suite folder (a macOS `.DS_Store`,
 // an editor's backup) refuses no run; where git cannot tell (no work tree of its own, no tracked file), the disk walk decides and the
@@ -1432,7 +1531,7 @@ test('selective-tests-by-map-2 AC-1 T-24 --own-files with a file argument or a v
   const withFile = await run(root, ['--own-files', E_A]);
   assert.equal(withFile.code, 2, either(withFile));
   assert.ok(withFile.stderr.includes('--own-files takes no file argument'), withFile.stderr);
-  assert.match(withFile.stderr, /^usage: node scripts\/test-suite\.mjs .*\[--own-files\]/m);
+  assert.match(withFile.stderr, /^usage: node scripts\/test-suite\.mjs .*\[--own-files \[--direct\]\]/m);
   assert.deepEqual(startLines(withFile), []);
   const withValue = await run(root, ['--own-files=x']);
   assert.equal(withValue.code, 2, either(withValue));
@@ -1578,6 +1677,111 @@ test('selective-tests-by-map-2 AC-5 T-30 CLAUDE.md has the selective row after t
   assert.ok(!flow.includes('the whole test suite runs once, in the evidence stage that follows'), 'the flow page still says the whole test suite');
 });
 
+// ---- fast-suite: the runner holds its pace (ADR [fast-suite] decision 2) ----
+// Invariant: the default pool is a share of the cores and holds a start while the machine is loaded, never while none of its files
+// runs, and a given --concurrency is fixed. Layer: the runner (scripts/test-suite.mjs). Suite: test-suite.
+
+// A pool run in process: `readLoad` is given, the files run for `ms` each, and the events say what started when.
+async function poolRun({ files, cap, limit, readLoad, wait = true, ms = 60 }) {
+  const said = [];
+  const events = [];
+  let running = 0;
+  let most = 0;
+  const pace = { cap, wait, limit, readLoad, pollMs: 5, say: (line) => said.push(line) };
+  const results = await suiteScript.runPool(files, pace, { signal: null }, async (file) => {
+    running += 1;
+    most = Math.max(most, running);
+    events.push(`start ${file}`);
+    await new Promise((resolve) => setTimeout(resolve, ms));
+    running -= 1;
+    events.push(`end ${file}`);
+    return file;
+  });
+  return { said, events, most, results };
+}
+
+test('fast-suite AC-4 the default pool is three quarters of the cores, at least one', () => {
+  const given = [1, 2, 4, 8, 14].map((cores) => suiteScript.defaultConcurrency(cores));
+  assert.deepEqual(given, [1, 1, 3, 6, 10]);
+});
+
+test('fast-suite AC-4 mayStart holds a start only for the cap or for the load while a file runs', () => {
+  const { mayStart } = suiteScript;
+  const base = { active: 1, cap: 3, load: 1, limit: 4, wait: true };
+  assert.equal(mayStart(base), true, 'under the cap, load under the limit');
+  assert.equal(mayStart({ ...base, active: 3 }), false, 'at the cap');
+  assert.equal(mayStart({ ...base, load: 4 }), false, 'load at the limit with one running');
+  assert.equal(mayStart({ ...base, load: 4, active: 0 }), true, 'load at the limit with none running');
+  assert.equal(mayStart({ ...base, load: 4, wait: false }), true, 'load at the limit with the wait off');
+});
+
+test('fast-suite AC-4 the pool waits for the load to fall and prints one hold line', async () => {
+  let reads = 0;
+  let readsAtSecondStart = 0;
+  const readLoad = () => {
+    reads += 1;
+    return reads <= 3 ? 5 : 1;
+  };
+  const said = [];
+  const events = [];
+  const pace = { cap: 3, wait: true, limit: 4, readLoad, pollMs: 5, say: (line) => said.push(line) };
+  await suiteScript.runPool(['a', 'b'], pace, { signal: null }, async (file) => {
+    events.push(`start ${file}`);
+    if (file === 'b') readsAtSecondStart = reads;
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    events.push(`end ${file}`);
+  });
+  assert.deepEqual(events, ['start a', 'start b', 'end a', 'end b'], 'the second file starts while the first still runs, once the load fell');
+  assert.ok(readsAtSecondStart >= 4, `the second file started after the load read 1 (reads: ${readsAtSecondStart})`);
+  assert.deepEqual(said, ['hold: load 5.0 at or above 4, 1 running']);
+});
+
+test('fast-suite AC-4 a loaded machine slows the pool and never stalls it', async () => {
+  const out = await poolRun({ files: ['a', 'b', 'c'], cap: 3, limit: 4, readLoad: () => 99, ms: 20 });
+  assert.deepEqual(out.results.sort(), ['a', 'b', 'c'], 'all three files ran and the pool ended');
+  assert.equal(out.most, 1, 'one at a time');
+});
+
+test('fast-suite AC-4 --concurrency fixes the pool and turns the wait off', async () => {
+  const files = [`${HOOKS}/a${TEST_EXT}`];
+  const dflt = suiteScript.parseArgs([], REPO_ROOT, files);
+  assert.equal(dflt.concurrency, suiteScript.defaultConcurrency(availableParallelism()));
+  assert.equal(dflt.wait, true);
+  const fixed = suiteScript.parseArgs(['--concurrency=2'], REPO_ROOT, files);
+  assert.equal(fixed.concurrency, 2);
+  assert.equal(fixed.wait, false);
+  const out = await run(tree({ [`${HOOKS}/a${TEST_EXT}`]: probe() }), ['--concurrency=2']);
+  assert.equal(out.code, 0, either(out));
+  assert.match(out.stdout, /^suite: .*, concurrency 2$/m);
+});
+
+// ---- fast-suite: the unit-tests stage names the declared command (ADR [fast-suite] decision 1) ----
+// Invariant: the stage, its role and the roles page say the declared command runs, not the whole suite, and this repository declares none.
+// Layer: the documents and schemas. Suite: test-suite.
+
+test('fast-suite AC-1 the unit-tests stage and the test runner name the declared command, not the whole suite', () => {
+  const read = (path) => readFileSync(join(REPO_ROOT, path), 'utf8');
+  for (const schema of ['devkit', 'devkit-lite']) {
+    for (const base of ['plugins/openspec/schemas', 'openspec/schemas']) {
+      const path = `${base}/${schema}/schema.yaml`;
+      const text = read(path);
+      const stage = text.slice(text.indexOf('- id: unit-tests'));
+      const description = /^    description: (.*)$/m.exec(stage)[1];
+      const gate = /^\s+Gate: (.*)$/m.exec(stage)[1];
+      assert.match(description, /declared unit command/, `${path}: the description`);
+      assert.match(gate, /declared unit command/, `${path}: the gate`);
+      assert.ok(!/whole suite/i.test(description + gate), `${path}: still says the whole suite`);
+    }
+  }
+  const runner = read('plugins/core/agents/test-runner.md');
+  assert.match(/^description: (.*)$/m.exec(runner)[1], /declared unit command/, 'test-runner.md description');
+  assert.ok(!/whole unit suite|over the whole suite/.test(runner), 'test-runner.md still says the whole suite');
+  const roles = read('docs/roles.md');
+  assert.match(roles, /^- Does: Runs the unit command and the coverage command the project declares/m, 'docs/roles.md');
+  assert.ok(!roles.includes('Runs the whole unit suite'), 'docs/roles.md still says the whole unit suite');
+  assert.ok(!/^\s+unit:/m.test(read('openspec/config.yaml')), 'openspec/config.yaml declares devkit.tests.unit');
+});
+
 // ---------------------------------------------------------------- loop-place-and-evidence-followups: a judged file where no test ran
 // Invariant: with a name or skip pattern and file arguments (or a selected file of --own-files), a file where the pattern leaves no test to run
 // is FAIL and its summary line says `no test ran under <patterns>`; any other run is judged as before. Layer: the script, run in a synthetic
@@ -1701,4 +1905,307 @@ test('loop-place-and-evidence-followups AC-1 testsRan leaves out the file\'s sta
   const seen = [];
   for await (const chunk of ran(source)) seen.push(chunk);
   assert.deepEqual(seen, [line('n', 0), line('n', 1)]);
+});
+
+// ---------------------------------------------------------------- fast-suite: the scanners, rule S8 (D-12)
+// Invariant: after the rule an own path took, a test file or a fixtures module under plugins/, kept or deleted, also selects every test of
+// the map's `scanners` (the suite tests that read every test file and fixtures module under plugins/); no other path does, and a path that
+// gives the whole suite still gives it. `mapProblems` checks the `scanners` list as it checks a links list. Layer: the pure functions of
+// scripts/test-suite.mjs, and the script run in a synthetic git tree. Suite: test-suite.
+
+test('fast-suite AC-8 S8 a kept or deleted test file under plugins selects the scanners, each by that file', () => {
+  const gone = `${HOOKS}/gone${TEST_EXT}`;
+  const notThere = (path) => path !== gone;
+  assert.deepEqual(pick({ own: [TA], map: { scanners: [TB] } }), { kind: 'files', files: [{ file: TA, by: [TA] }, { file: TB, by: [TA] }] }, 'S1 and S8');
+  assert.deepEqual(pick({ own: [gone], map: { scanners: [TB] }, exists: notThere }), { kind: 'files', files: [{ file: TB, by: [gone] }] }, 'S2 and S8');
+  assert.deepEqual(pick({ own: [TA] }), { kind: 'files', files: [{ file: TA, by: [TA] }] }, 'no scanners key: S1 alone');
+  assert.deepEqual(pick({ own: [gone], exists: notThere }), { kind: 'none', count: 1 }, 'no scanners key: S2 alone');
+});
+
+test('fast-suite AC-8 S8 a fixtures module selects the scanners whichever rule it takes', () => {
+  const fixtures = `${HOOKS}/x-fixtures.mjs`;
+  assert.deepEqual(pick({ own: [fixtures], map: { files: { [fixtures]: [TA] }, scanners: [TB] } }),
+    { kind: 'files', files: [{ file: TA, by: [fixtures] }, { file: TB, by: [fixtures] }] }, 'S4 and S8');
+  const shared = `${HOOKS}/test-fixtures.mjs`;
+  assert.deepEqual(pick({ own: [shared], map: { shared: { [shared]: [] }, scanners: [TB] }, uses: new Map([[shared, [TC]]]) }),
+    { kind: 'files', files: [{ file: TB, by: [shared] }, { file: TC, by: [shared] }] }, 'S3 and S8');
+  const panel = 'plugins/panel/hooks/y-fixtures.mjs';
+  assert.deepEqual(pick({ own: [panel], map: { files: { 'plugins/panel/': [TA] }, scanners: [TB] } }),
+    { kind: 'files', files: [{ file: TA, by: [panel] }, { file: TB, by: [panel] }] }, 'a folder key and S8');
+});
+
+test('fast-suite AC-8 S8 selects no scanner for a path that is no test file or fixtures module under plugins', () => {
+  const only = (path) => ({ kind: 'files', files: [{ file: TA, by: [path] }] });
+  assert.deepEqual(pick({ own: [TA], map: { scanners: [TB] } }), { kind: 'files', files: [{ file: TA, by: [TA] }, { file: TB, by: [TA] }] }, 'the control: a test file under plugins/ selects the scanner');
+  const mod = `${HOOKS}/mod.mjs`;
+  assert.deepEqual(pick({ own: [mod], map: { files: { [mod]: [TA] }, scanners: [TB] } }), only(mod), 'G3 and G4 false: a module');
+  const helper = `${HOOKS}/test-tmp.mjs`;
+  assert.deepEqual(pick({ own: [helper], map: { shared: { [helper]: [] }, scanners: [TB] }, uses: new Map([[helper, [TA]]]) }), only(helper), 'G4 false: a shared helper that is no fixtures module');
+  const outside = 'scripts/x.test.mjs';
+  assert.deepEqual(pick({ own: [outside], map: { files: { [outside]: [TA] }, scanners: [TB] } }), only(outside), 'G1 false: a test file outside plugins/');
+  const vendored = 'plugins/panel/node_modules/z/a.test.mjs';
+  assert.deepEqual(pick({ own: [vendored], map: { files: { 'plugins/panel/': [TA] }, scanners: [TB] } }), only(vendored), 'G2 false: under node_modules');
+  const data = `${HOOKS}/fixtures/a.json`;
+  assert.deepEqual(pick({ own: [data], map: { files: { [`${HOOKS}/fixtures/`]: [TA] }, scanners: [TB] } }), only(data), 'a file of a fixtures folder');
+});
+
+test('fast-suite AC-8 S8 adds nothing when another own path gives the whole suite', () => {
+  const unmapped = `${HOOKS}/unmapped.mjs`;
+  assert.deepEqual(pick({ own: [TA], map: { scanners: [TB] } }), { kind: 'files', files: [{ file: TA, by: [TA] }, { file: TB, by: [TA] }] }, 'the control: TA alone selects the scanner');
+  assert.deepEqual(pick({ own: [TA, unmapped], map: { scanners: [TB] } }), { kind: 'whole', reason: noCover(unmapped) });
+});
+
+test('fast-suite AC-8 mapProblems checks the scanners list as it checks a links list', () => {
+  const root = files(MAP_FILES);
+  const withScanners = (scanners) => ({ ...goodMap(), scanners });
+  assert.deepEqual(said(problemsOf(root, withScanners('x'))), ['scanners: is not an array of strings']);
+  const ghost = `${HOOKS}/ghost${TEST_EXT}`;
+  assert.deepEqual(said(problemsOf(root, withScanners([ghost]))), [`scanners: names ${ghost}, which does not exist`]);
+  const mod = `${HOOKS}/mod.mjs`;
+  assert.deepEqual(said(problemsOf(root, withScanners([mod]))), [`scanners: links ${mod}, which is not a test file of the suite`]);
+  const withC = files({ ...MAP_FILES, [`${HOOKS}/c${TEST_EXT}`]: '' });
+  assert.deepEqual(said(problemsOf(withC, withScanners([TC]))), [], 'a suite test linked only by scanners is linked');
+  assert.deepEqual(problemsOf(root, withScanners([TA])), []);
+});
+
+test('fast-suite AC-8 a branch that adds a test file prints the scanners\' selected lines and starts them', async () => {
+  const E_NEW = `${HOOKS}/new${TEST_EXT}`;
+  const map = { ...eMap({ [E_OTHER]: [E_B, E_NEW] }), scanners: [E_B] }; // the map is read on the head only: the base may link E_NEW (M6)
+  const added = tree(eFiles(map));
+  commitOnBranch(added, { [E_NEW]: probe({ name: 'suite-speed probe new' }) });
+  const out = await run(added, ['--own-files']);
+  assert.equal(out.code, 0, either(out));
+  assert.deepEqual(selectedLines(out), [`selected ${E_B} by ${E_NEW}`, `selected ${E_NEW} by ${E_NEW}`]);
+  assert.deepEqual(startLines(out).sort(), [E_B, E_NEW]);
+
+  const edited = tree(eFiles({ ...eMap(), scanners: [E_B] }));
+  commitOnBranch(edited, { [E_MOD]: 'export const m = 2;\n' });
+  const plain = await run(edited, ['--own-files']);
+  assert.equal(plain.code, 0, either(plain));
+  assert.deepEqual(selectedLines(plain), [`selected ${E_A} by ${E_MOD}`], 'a module selects no scanner');
+  assert.deepEqual(startLines(plain), [E_A]);
+});
+
+// ---------------------------------------------------------------- fast-suite: the live files and the agent files (D-12, D-13)
+// Invariant: the repository's map lists the three scanners, every test that reads openspec/roadmap.md or openspec/config.yaml from the
+// checkout under that file's key, and every agent file of plugins/core/agents/ selects tests, by its exact key or by the folder key, never
+// the whole suite. Layer: the data of scripts/test-map.json. Suite: test-suite.
+
+// The live readers of openspec/config.yaml, the rows of openspec/changes/fast-suite/proof/live-readers.txt.
+const CONFIG_LIVE_READERS = [
+  'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'deliver-check-archive-summary', 'delivery-models-archive', 'guard',
+  'project-loop-documents', 'release-note', 'release-tags', 'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'stage-models-spend', 'test-suite',
+];
+
+test('fast-suite AC-8 the repository\'s map lists the scanners, the live files\' readers and every agent file', () => {
+  const found = suiteScript.readTestMap(REPO_ROOT);
+  assert.equal(found.error, undefined, found.error);
+  const { map } = found;
+  const listed = suiteFiles(REPO_ROOT);
+  assert.deepEqual(map.scanners, [`${HOOKS}/guard${TEST_EXT}`, `${HOOKS}/test-suite${TEST_EXT}`, `${HOOKS}/test-tmp${TEST_EXT}`]);
+  for (const name of ['change-loop-remote-state', 'guard']) {
+    assert.ok((map.files['openspec/roadmap.md'] ?? []).includes(suiteStem(listed, name)), `openspec/roadmap.md lists ${name}`);
+  }
+  const config = map.files['openspec/config.yaml'] ?? [];
+  assert.deepEqual(CONFIG_LIVE_READERS.filter((name) => !config.includes(suiteStem(listed, name))), [], 'openspec/config.yaml lists every live reader');
+  assert.ok((map.files['plugins/core/agents/'] ?? []).length > 0, 'the folder key plugins/core/agents/ lists the folder-wide readers');
+  const agents = readdirSync(join(REPO_ROOT, 'plugins', 'core', 'agents')).filter((name) => name.endsWith('.md'));
+  assert.ok(agents.length > 0);
+  for (const name of agents) {
+    const path = `plugins/core/agents/${name}`;
+    const selection = suiteScript.selectTests({
+      own: [path], map: { slow: [], shared: {}, files: {}, scanners: [], ...map }, suite: listed, exists: () => true, uses: new Map(),
+    });
+    assert.equal(selection.kind, 'files', `${path}: ${selection.reason ?? selection.kind}`);
+  }
+});
+
+// ---------------------------------------------------------------- fast-suite: the direct tier (D-14)
+// Invariant: `--direct`, given with `--own-files`, is the phase gates' tier: an own file whose exact key has a `direct` entry selects only
+// those tests (D-R2), an own test file selects itself (D-R1), S8 adds the scanners (D-R3), and every other own path takes the rule it takes
+// without the flag (D-R4); the script prints a `tier: direct` line before the selected lines, and `mapProblems` checks the `direct` entries
+// (M7, M8). Without the flag nothing changes. Layer: the pure functions of scripts/test-suite.mjs, and the script run in a synthetic git
+// tree. Suite: test-suite.
+
+const TIER_LINE = 'tier: direct (the phase gates; the full --own-files runs at the evidence gate)';
+
+test('fast-suite AC-3 --direct needs --own-files and turns the direct tier on', async () => {
+  const listed = [`${HOOKS}/a${TEST_EXT}`];
+  assert.equal(suiteScript.parseArgs(['--own-files', '--direct'], REPO_ROOT, listed).direct, true);
+  assert.equal(suiteScript.parseArgs(['--own-files'], REPO_ROOT, listed).direct, false);
+  assert.throws(() => suiteScript.parseArgs(['--direct'], REPO_ROOT, listed), (error) => error instanceof suiteScript.UsageError && error.message === '--direct needs --own-files');
+  assert.throws(() => suiteScript.parseArgs(['--own-files', '--direct=x'], REPO_ROOT, listed), (error) => error instanceof suiteScript.UsageError && error.message === 'unknown argument: --direct=x');
+  const out = await run(tree(eFiles()), ['--direct']);
+  assert.equal(out.code, 2, either(out));
+  assert.ok(out.stderr.includes('--direct needs --own-files'), out.stderr);
+  assert.match(out.stderr, /^usage: node scripts\/test-suite\.mjs .*\[--own-files \[--direct\]\]/m);
+  assert.deepEqual(startLines(out), []);
+});
+
+test('fast-suite AC-3 D-R2 an own file with a direct entry selects only its direct tests, and only in the direct tier', () => {
+  const M = modPath('m');
+  const map = { files: { [M]: [TA, TB] }, direct: { [M]: [TA] } };
+  assert.deepEqual(pick({ own: [M], map, tier: 'direct' }), { kind: 'files', files: [{ file: TA, by: [M] }] }, 'G5, G6 and G7 true');
+  const full = { kind: 'files', files: [{ file: TA, by: [M] }, { file: TB, by: [M] }] };
+  assert.deepEqual(pick({ own: [M], map, tier: 'full' }), full, 'G5 false: the full tier');
+  assert.deepEqual(pick({ own: [M], map }), full, 'no tier is the full tier');
+});
+
+test('fast-suite AC-3 D-R2 a folder key or a key with no direct entry keeps its files list in the direct tier', () => {
+  const M = modPath('m');
+  const N = modPath('n');
+  const folder = `${HOOKS}/sub/`;
+  const inFolder = `${HOOKS}/sub/m.mjs`;
+  const map = { files: { [folder]: [TA, TB], [M]: [TA, TB], [N]: [TA, TB] }, direct: { [folder]: [TA], [M]: [TA] } };
+  assert.deepEqual(pick({ own: [M], map, tier: 'direct' }), { kind: 'files', files: [{ file: TA, by: [M] }] }, 'the control: an exact key with a direct entry narrows');
+  assert.deepEqual(pick({ own: [inFolder], map, tier: 'direct' }), { kind: 'files', files: [{ file: TA, by: [inFolder] }, { file: TB, by: [inFolder] }] }, 'G6 false: a folder key');
+  assert.deepEqual(pick({ own: [N], map, tier: 'direct' }), { kind: 'files', files: [{ file: TA, by: [N] }, { file: TB, by: [N] }] }, 'G7 false: no direct entry');
+});
+
+test('fast-suite AC-3 D-R1 an own test file selects itself in the direct tier', () => {
+  const M = modPath('m');
+  const map = { files: { [M]: [TA, TB] }, direct: { [M]: [TA] } };
+  assert.deepEqual(pick({ own: [TB], map, tier: 'direct' }), { kind: 'files', files: [{ file: TB, by: [TB] }] });
+  assert.deepEqual(pick({ own: [M, TB], map, tier: 'direct' }), { kind: 'files', files: [{ file: TA, by: [M] }, { file: TB, by: [TB] }] }, 'no TB by M');
+});
+
+test('fast-suite AC-3 D-R3 the direct tier adds the scanners as the full tier does', () => {
+  const M = modPath('m');
+  assert.deepEqual(pick({ own: [TA], map: { scanners: [TC] }, tier: 'direct' }), { kind: 'files', files: [{ file: TA, by: [TA] }, { file: TC, by: [TA] }] });
+  assert.deepEqual(pick({ own: [M], map: { files: { [M]: [TA, TB] }, direct: { [M]: [TA] }, scanners: [TC] }, tier: 'direct' }),
+    { kind: 'files', files: [{ file: TA, by: [M] }] }, 'no scanner for a module');
+  const fixtures = `${HOOKS}/x-fixtures.mjs`;
+  assert.deepEqual(pick({ own: [fixtures], map: { files: { [fixtures]: [TB] }, scanners: [TC] }, tier: 'direct' }),
+    { kind: 'files', files: [{ file: TB, by: [fixtures] }, { file: TC, by: [fixtures] }] }, 'a fixtures module with no direct entry');
+});
+
+test('fast-suite AC-3 D-R4 an own file with no direct entry takes the rule it takes in the full tier', () => {
+  const M = modPath('m');
+  const direct = { files: { [M]: [TA, TB] }, direct: { [M]: [TA] } };
+  assert.deepEqual(pick({ own: [M], map: direct, tier: 'direct' }), { kind: 'files', files: [{ file: TA, by: [M] }] }, 'the control: the tier is on');
+  const helper = modPath('helper');
+  assert.deepEqual(pick({ own: [helper], map: { shared: { [helper]: [] } }, uses: new Map([[helper, [TC]]]), tier: 'direct' }), { kind: 'files', files: [{ file: TC, by: [helper] }] }, 'S3');
+  assert.deepEqual(pick({ own: ['openspec/x.md'], tier: 'direct' }), { kind: 'none', count: 1 }, 'S5');
+  assert.deepEqual(pick({ own: ['README.md'], tier: 'direct' }), { kind: 'none', count: 1 }, 'S6');
+  const unmapped = modPath('unmapped');
+  assert.deepEqual(pick({ own: [unmapped], tier: 'direct' }), { kind: 'whole', reason: noCover(unmapped) }, 'S7');
+  assert.deepEqual(pick({ own: [M, unmapped], map: direct, tier: 'direct' }), { kind: 'whole', reason: noCover(unmapped) }, 'the whole suite wins in both tiers');
+  const gone = `${HOOKS}/gone${TEST_EXT}`;
+  assert.deepEqual(pick({ own: [gone], exists: (path) => path !== gone, tier: 'direct' }), { kind: 'none', count: 1 }, 'S2');
+});
+
+test('fast-suite AC-8 mapProblems checks the direct entries (M7, M8)', () => {
+  const root = files(MAP_FILES);
+  const M = `${HOOKS}/mod.mjs`;
+  const withDirect = (direct) => ({ ...goodMap(), direct });
+  assert.deepEqual(said(problemsOf(root, withDirect('x'))), ['direct: is not an object']);
+  assert.deepEqual(said(problemsOf(root, withDirect({ [M]: 'x' }))), [`direct ${M}: is not an array of strings`]);
+  const helper = `${HOOKS}/helper.mjs`;
+  assert.deepEqual(said(problemsOf(root, withDirect({ [helper]: [TA] }))), [`direct ${helper}: is not an exact key of files`], 'a key no files key has');
+  const folder = `${HOOKS}/fixtures/`;
+  assert.deepEqual(said(problemsOf(root, withDirect({ [folder]: [TA] }))), [`direct ${folder}: is not an exact key of files`], 'a folder key of files');
+  assert.deepEqual(said(problemsOf(root, withDirect({ [M]: [] }))), [`direct ${M}: is empty`]);
+  assert.deepEqual(said(problemsOf(root, withDirect({ [M]: [TB] }))), [`direct ${M}: names ${TB}, which files ${M} does not list`]);
+  assert.deepEqual(problemsOf(root, withDirect({ [M]: [TA] })), [], 'a valid direct entry; TA, named by direct and by its files key, is linked');
+});
+
+test('fast-suite AC-3 a spawned --own-files --direct run prints the tier and runs only the direct tests; a train branch runs the whole suite', async () => {
+  const map = { ...eMap({ [E_MOD]: [E_A, E_B] }), direct: { [E_MOD]: [E_A] } };
+  const root = tree(eFiles(map));
+  commitOnBranch(root, { [E_MOD]: 'export const m = 2;\n' });
+  const direct = await run(root, ['--own-files', '--direct']);
+  assert.equal(direct.code, 0, either(direct));
+  const lines = direct.stdout.split('\n');
+  assert.ok(lines.includes(TIER_LINE), direct.stdout);
+  assert.ok(lines.indexOf(TIER_LINE) < lines.indexOf(`selected ${E_A} by ${E_MOD}`), 'the tier line comes before the selected lines');
+  assert.deepEqual(selectedLines(direct), [`selected ${E_A} by ${E_MOD}`]);
+  assert.deepEqual(startLines(direct), [E_A]);
+
+  const full = await run(root, ['--own-files']);
+  assert.equal(full.code, 0, either(full));
+  assert.deepEqual(selectedLines(full), [`selected ${E_A} by ${E_MOD}`, `selected ${E_B} by ${E_MOD}`]);
+  assert.ok(!full.stdout.includes('tier:'), 'no tier line without --direct');
+
+  const train = await run(root, ['--own-files', '--direct'], { env: { GITHUB_HEAD_REF: 'train/7' } });
+  assert.equal(train.code, 0, either(train));
+  assert.deepEqual(selectedLines(train), ['selected the whole suite: train/7 is a train branch']);
+  assert.deepEqual(startLines(train).sort(), E_ALL);
+});
+
+// ---------------------------------------------------------------- fast-suite: the direct entries (D-15)
+// Invariant: the map's `direct` key gives each hook script the test files written for it (D-15's table, as
+// openspec/changes/fast-suite/proof/direct-entries.txt confirms it, less the exceptions it reports), each of the six hubs of D-8 has one,
+// and every hook script has a decision: a direct entry or a reason for none. Layer: the data of scripts/test-map.json. Suite: test-suite.
+
+// Stems; each is plugins/openspec/hooks/<stem> plus the test extension.
+const DIRECT_ENTRIES = {
+  'change-loop.mjs': [
+    'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
+    'change-loop-release-note', 'change-loop-remote', 'change-loop-remote-state', 'change-state-listing', 'change-state-stages', 'stage-models-retry',
+    'stage-models-table', 'version-pin',
+  ],
+  'compozy-driver.mjs': ['compozy-driver'],
+  'conduct-check.mjs': ['conduct-check-release', 'conduct-check-rows', 'conduct-check-sessions'],
+  'deliver-check.mjs': [
+    'deliver-check-archive-phase', 'deliver-check-archive-review-fix', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
+    'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step', 'delivery-models-archive',
+    'delivery-models-rows', 'delivery-models-support', 'release-note', 'release-tags',
+  ],
+  'flow-check.mjs': ['flow-check'],
+  'guard.mjs': ['guard', 'stage-models-spend'],
+  'jira-task.mjs': ['jira-task'],
+  'machine-probe.mjs': ['roadmap-loop-upfront-check'],
+  'merge-setup.mjs': ['merge-setup'],
+  'project-loop.mjs': ['project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start'],
+  'release-merge.mjs': ['release-merge'],
+  'request-file.mjs': ['request-file'],
+  'roadmap-loop.mjs': ['roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'stage-models-roadmap'],
+  'standing-answers.mjs': ['standing-answers'],
+  'status-line.mjs': ['status-line'],
+  'test-slots.mjs': ['test-slots'],
+  'tick-gate.mjs': ['tick-gate'],
+  // delivery-train-boarding runs none of train-loop.mjs's functions beyond loading: its class leaves it out of the key, so of every direct entry.
+  'train-loop.mjs': ['delivery-train-after', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next'],
+};
+// The hook scripts with no direct entry, each with its reason (D-R4).
+const NO_DIRECT = {
+  'run-file.mjs': 'no test file is written for it; its readers are the loops\' tests',
+  'test-tmp.mjs': 'a shared helper (S3) with no files key',
+};
+
+test('fast-suite AC-8 the repository\'s map gives each hook script its direct entry', () => {
+  const found = suiteScript.readTestMap(REPO_ROOT);
+  assert.equal(found.error, undefined, found.error);
+  const { map } = found;
+  const expected = Object.fromEntries(Object.entries(DIRECT_ENTRIES).map(([script, stems]) => [`${HOOKS}/${script}`, stems.map((name) => `${HOOKS}/${name}${TEST_EXT}`).sort()]));
+  assert.deepEqual(map.direct, expected);
+  for (const hub of ['change-loop.mjs', 'deliver-check.mjs', 'guard.mjs', 'flow-check.mjs', 'train-loop.mjs', 'conduct-check.mjs']) {
+    assert.ok((map.direct?.[`${HOOKS}/${hub}`] ?? []).length > 0, `${hub} has a direct entry`);
+  }
+  const scripts = readdirSync(join(REPO_ROOT, HOOKS)).filter((name) => name.endsWith('.mjs') && !name.endsWith(TEST_EXT) && !/(?:^|-)fixtures\.mjs$/.test(name));
+  const undecided = scripts.filter((name) => !Object.hasOwn(DIRECT_ENTRIES, name) && !Object.hasOwn(NO_DIRECT, name));
+  assert.deepEqual(undecided, [], 'a new hook script needs a direct entry or a NO_DIRECT reason');
+});
+
+// ---- fast-suite: where the gates run (D-16) ----
+// Invariant: the agents read the direct tier as every phase gate's command but the last and the full selection as the evidence
+// gate's. Layer: the text of openspec/config.yaml, CLAUDE.md, CONTRIBUTING.md and docs/openspec-flow.md. Suite: test-suite.
+test('fast-suite AC-3 the config and the documents put the direct tier on the phase gates and the full selection on the evidence gate', () => {
+  const direct = 'node scripts/test-suite.mjs --own-files --direct';
+  const config = readFileSync(join(REPO_ROOT, 'openspec', 'config.yaml'), 'utf8').split('\n');
+  const gates = config.find((l) => l.startsWith('  Gates: '));
+  assert.ok(gates, 'openspec/config.yaml has no Gates line');
+  assert.ok(gates.includes(`\`${direct}\``), 'the Gates line does not name the direct tier');
+  assert.ok(gates.includes('`node scripts/test-suite.mjs --own-files`'), 'the Gates line does not name the full selection');
+  assert.ok(gates.includes('the evidence gate'), 'the Gates line does not name the evidence gate');
+  const claude = readFileSync(join(REPO_ROOT, 'CLAUDE.md'), 'utf8').split('\n');
+  const full = claude.findIndex((l) => l.startsWith('|') && l.includes('`node scripts/test-suite.mjs --own-files`'));
+  assert.ok(full >= 0, 'CLAUDE.md has no Commands row with --own-files');
+  const directRow = claude.findIndex((l) => l.startsWith('|') && l.includes(`\`${direct}\``));
+  assert.ok(directRow > full, 'CLAUDE.md has no Commands row with --own-files --direct after the --own-files row');
+  const contributing = readFileSync(join(REPO_ROOT, 'CONTRIBUTING.md'), 'utf8');
+  assert.ok(contributing.includes('--direct'), 'CONTRIBUTING.md does not name --direct');
+  assert.ok(contributing.includes('`direct`'), 'CONTRIBUTING.md does not name the direct key');
+  const flow = readFileSync(join(REPO_ROOT, 'docs', 'openspec-flow.md'), 'utf8');
+  assert.ok(flow.includes('--own-files --direct'), 'the flow page does not name --own-files --direct');
 });

@@ -74,9 +74,9 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   `proof/red-2.txt` fails only on the new cases and `node scripts/test-suite.mjs --own-files` refuses no
   map entry.
 - [x] 2.2 Implement D-1's exports in `plugins/openspec/hooks/guard.mjs`; done when 2.1's reader cases pass.
-- [x] 2.3 Implement D-2 in `parseRoadmap` (`guard.mjs:1517`) and `afterIdOf` in `roadmapReport`
-  (`guard.mjs:1544`); done when 2.1's parser cases pass and `guard.test.mjs:325-333,1104-1112` pass unchanged.
-- [x] 2.4 Implement D-5's reading in `roadmapRunOf` (`guard.mjs:1302`); done when 2.1's run-line cases
+- [x] 2.3 Implement D-2 in `parseRoadmap` (`guard.mjs:1754`) and `afterIdOf` in `roadmapReport`
+  (`guard.mjs:1792`); done when 2.1's parser cases pass and `guard.test.mjs:325-333,1104-1118` pass unchanged.
+- [x] 2.4 Implement D-5's reading in `roadmapRunOf` (`guard.mjs:1426`); done when 2.1's run-line cases
   and `roadmap-loop.test.mjs:1165-1199` pass unchanged.
 - [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-2, AC-8,
   AC-9, AC-11, AC-14 (reader and run-line parts).
@@ -99,11 +99,11 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   on the new cases.
 - [x] 3.2 Implement D-3 in `plugins/openspec/hooks/run-file.mjs` (`runFilePath`, `runLockPath`, `runFiles`,
   `runFileOfChange`), `readRun` and `emptyRun` untouched; done when 3.1's run-file cases pass.
-- [x] 3.3 Move `updateRun`'s lock to `runLockPath` (`roadmap-loop.mjs:687`) and switch the change-keyed
+- [x] 3.3 Move `updateRun`'s lock to `runLockPath` (`roadmap-loop.mjs:742-745`) and switch the change-keyed
   callers of `roadmap-loop.mjs` (`sessionNext`, `changeSessionStopDecision`, `entryDecision`, `replyCmd`,
   `waitCmd`, `sessionWaitCmd`) to `runFileOfChange`; done when 3.1's cases for them pass.
-- [x] 3.4 Switch `change-loop.mjs` `placeFacts` (`:1700`), `placeChange` (`:2575`) and `stateEntries`
-  (`:2093-2119`, with `afterIdOf`) and `status-line.mjs` `coordinates` (`:137-140`) as D-3 says; then run
+- [x] 3.4 Switch `change-loop.mjs` `placeFacts` (`:1717`), `placeChange` (`:2593`) and `stateEntries`
+  (`:2120-2151`, with `afterIdOf` at `:2147`) and `status-line.mjs` `coordinates` (`:137-140`) as D-3 says; then run
   `git grep -n "runFilePath(" -- 'plugins/**/*.mjs' ':!*.test.mjs'` and check that every caller is one D-3
   lists with the form D-3 gives it (the callers that take the run's roadmap are switched in phases 4 and 5). Done when 3.1
   passes and the grep shows no other caller.
@@ -133,17 +133,18 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   `placeChange`, the fewest-open choice counting the other roadmap's claims, the wake counting every run,
   and each `<n>` capping its own run (AC-6). Done when `proof/red-4.txt` fails only on the new cases.
 - [x] 4.2 Add D-11's keys to `MESSAGES` in `plugins/openspec/hooks/change-loop.mjs` (both languages) and
-  `done`, `total` to `SAMPLE` in `plugins/openspec/hooks/change-loop.test.mjs` (the table's **changed** row:
-  invariant "every key renders whole in both languages", layer the message table, suite change-loop); done
-  when `change-loop.test.mjs`'s table test passes with the new keys.
+  `done` to `SAMPLE` in `plugins/openspec/hooks/change-loop-next.test.mjs` (where the base's split moved
+  `change-loop.test.mjs`'s table test; the table's **changed** row: invariant "every key renders whole in
+  both languages", layer the message table, suite change-loop-next); done when that table test passes with
+  the new keys.
 - [x] 4.3 Implement D-4 (`parseRoadmapArgs`, `runCmd`'s reply order, `runFilePath(start, roadmap)` in
   `runCmd` and `decide`); `parseRunInput` and `compozyStartCmd` untouched; done when 4.1's command cases pass
   and `roadmap-loop.test.mjs:756-772` and `roadmap-loop-followups.test.mjs:379-405` pass unchanged.
 - [x] 4.4 Implement D-5's printing in `decisionText` and D-6 in `nextCmd`, `recordFlags`, `checkCmd`,
   `holdCmd` and `checkPrompt`; done when 4.1's flag and prompt cases pass and the default `checkPrompt`
   tests pass unchanged.
-- [x] 4.5 Implement D-7 and D-8 in `collectRoadmap`, `classifyLines` (`afterIdOf` at `:173`), the
-  `waitsFor` of `:832`, `sessionFacts` (`:1100-1106`) and `decideRoadmap`'s events and `stuck` reply; done
+- [x] 4.5 Implement D-7 and D-8 in `collectRoadmap`, `classifyLines` (`afterIdOf` at `:203-206`), the
+  `waitsFor` of `:907-908`, `sessionFacts` (`:1177-1182`) and `decideRoadmap`'s events and `stuck` reply; done
   when 4.1's round and unresolved cases pass.
 - [x] 4.6 Implement D-9 in `collectRoadmap` (claims of every roadmap's ids, `otherOpen`) and
   `decideRoadmap`'s `counts`; done when 4.1's pool cases pass.
@@ -165,7 +166,7 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
 - [x] 5.2 Implement D-10 in `roadmapStopDecision`, `roadmapAgentDecision`, `roadmapSubagentStopDecision`,
   `strictRunFile` and `openOnRoadmap`; done when 5.1's lock cases pass.
 - [x] 5.3 Implement D-12 in `statusCmd` and `boardOf`; done when 5.1's status cases and
-  `roadmap-loop-upfront.test.mjs:435-561` pass unchanged.
+  the status tests of `roadmap-loop-upfront-board.test.mjs` and `roadmap-loop-upfront-check.test.mjs` (split from `roadmap-loop-upfront.test.mjs:435-561`) pass unchanged.
 - [x] 5.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` exit 0; AC-7, AC-11,
   AC-14.
 
@@ -179,14 +180,16 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   (through the fixtures of `delivery-train-fixtures.mjs`); `conduct-check`'s ticks read a tick in a named
   roadmap at a rev, and `dependencyStep` waits on `default/x` until `x` is ticked (AC-8); a `/devkit project`
   slice's `rounds --write` in a project holding `openspec/roadmaps/alpha.md` appends to
-  `openspec/roadmap.md` only, leaving `alpha.md` byte for byte (AC-13, passes on the base as a guard). Done
+  `openspec/roadmap.md` only, leaving `alpha.md` byte for byte (AC-13, passes on the base as a guard; this
+  case lives in `plugins/openspec/hooks/project-loop-rounds.test.mjs`, beside the other `rounds --write`
+  tests, where the base's split moved them from `project-loop.test.mjs`). Done
   when `proof/red-6.txt` fails only on the new cases.
 - [x] 6.2 Implement D-13 in `plugins/openspec/hooks/deliver-check.mjs` (`roadmapFacts`, the `tick-roadmap`
   step, `isArchiveRecord`, the train's `allowed` and its message); done when 6.1's delivery cases and
-  `deliver-check-archive.test.mjs:580-598,880` pass.
+  the `tick-roadmap` tests of `deliver-check-archive-phase.test.mjs` (split from `deliver-check-archive.test.mjs:580-598,880`) pass.
 - [x] 6.3 Implement D-13 in `plugins/openspec/hooks/conduct-check.mjs` (`tickedAt`, the round mode's
   `ticked`, `afterIdOf` in `dependencyStep` and the audit); done when 6.1's conduct cases and
-  `conduct-check.test.mjs` pass.
+  `conduct-check-release.test.mjs`, `conduct-check-rows.test.mjs` and `conduct-check-sessions.test.mjs` (split from `conduct-check.test.mjs`) pass.
 - [x] 6.4 Edit the `tick-roadmap` and `open-archive-pr` rows of `plugins/openspec/skills/ship-change/SKILL.md`
   and the archive guidance line of `openspec/config.yaml:75` and
   `plugins/openspec/skills/devkit/templates/config.yaml:69` as D-13 says, after grepping
@@ -230,17 +233,23 @@ edits a CHANGELOG line or a CI pin, or numbers the record (release.md). End ever
   transcript of an `alpha` session and of a default session (AC-11), timed (R-7). Save to
   `openspec/changes/multi-roadmaps/proof/real-run.txt`. Done when every case's output is in the file and
   matches the spec scenario it names.
-- [ ] 8.2 Conductor: one live host run. Probe the `claude -p` login with one short run; then, in a fresh
+- [x] 8.2 Conductor: one live host run. Probe the `claude -p` login with one short run; then, in a fresh
   scratch project set up for devkit, run `claude -p --plugin-dir <worktree>/plugins/core --plugin-dir
   <worktree>/plugins/openspec` with `/devkit roadmap alpha`, then with `/devkit status`; save both replies,
   the `devkit-roadmap: alpha 1` line found in the session's transcript and `ls` of the run folder to
   `openspec/changes/multi-roadmaps/proof/live-session.txt` (AC-5, AC-7). Done when the file holds them.
-- [ ] 8.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate multi-roadmaps --strict`
+- [x] 8.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate multi-roadmaps --strict`
   exit 0; every AC.
 
 ## Workflow follow-up
 
 - After the merge: propose, in the retro, a roadmap item for the train's tick resolution of named roadmap
   files (proposal, Non-goals; design R-4).
+- After the merge: propose, in the retro, a roadmap item for the status board to name the roadmap that
+  holds an open change (the live run of 8.2 listed `a1`, started by the `alpha` run, under "Outside the
+  roadmap"; `proof/live-session.txt`).
+- After the merge: propose, in the retro, a roadmap item to decide whether `roadmap-named.test.mjs` joins
+  the `direct` tier of `scripts/test-map.json` (ADR 0037 decision 5); the base's map pins that tier's
+  contents, so this change left it as the base has it.
 - Archive the change after the review bench and the delivery; the tick of `multi-roadmaps` lands in
   `openspec/roadmap.md`.

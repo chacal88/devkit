@@ -411,9 +411,78 @@ function ownWalk(root, facts, full, tip) {
     cache.set(full, {
       line: set(['rev-list', '--first-parent', `${full}..${facts.head}`]),
       offBase: set(['rev-list', `${full}..${facts.head}`, `^${tip}`]),
+      bringer: null,
     });
   }
   return cache.get(full);
+}
+
+// The merge of the base that brought commit `c` into the branch (own-files-by-content D-4): the oldest merge of the base on the
+// branch's line whose first parent is off the base and whose other parents are in it, and that holds `c` in `<first parent>..<other parent>`.
+// A merge of the base is its own bringer. Null when no such merge holds it. The map is built once per recorded sha, on `walk`.
+function bringerOf(root, walk, full, facts, c, inBase) {
+  if (!walk.bringer) {
+    const bringer = new Map();
+    const oldestFirst = git(root, ['rev-list', '--first-parent', '--reverse', '--parents', `${full}..${facts.head}`]).split('\n').filter(Boolean);
+    for (const line of oldestFirst) {
+      const [m, ...parents] = line.split(' ');
+      if (parents.length < 2 || inBase(parents[0]) || !parents.slice(1).every(inBase)) continue;
+      if (!bringer.has(m)) bringer.set(m, m);
+      for (const other of parents.slice(1)) {
+        for (const brought of git(root, ['rev-list', `${parents[0]}..${other}`]).split('\n').filter(Boolean)) if (!bringer.has(brought)) bringer.set(brought, m);
+      }
+    }
+    walk.bringer = bringer;
+  }
+  return walk.bringer.get(c) ?? null;
+}
+
+// ---- the content rule (ADR 0038): a merge of the base stales an own file only when it changed the text the
+// branch wrote there, or cannot be compared.
+
+// The line ranges of a `git diff -U0` text, on the `old` or the `new` side: closed intervals of line numbers; a side with no line (a pure
+// insertion on the old side, a pure deletion on the new one) is the point between two lines, [n + 0.5, n + 0.5].
+export function hunkRanges(diff, side) {
+  const ranges = [];
+  for (const m of String(diff).matchAll(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm)) {
+    const [start, count] = side === 'old' ? [Number(m[1]), m[2] === undefined ? 1 : Number(m[2])] : [Number(m[3]), m[4] === undefined ? 1 : Number(m[4])];
+    ranges.push(count === 0 ? [start + 0.5, start + 0.5] : [start, start + count - 1]);
+  }
+  return ranges;
+}
+
+// Whether a range of the merge's change overlaps a range of the branch's lines or holds the point of one of its deletions.
+export function rangesTouch(branchRanges, mergeRanges) {
+  return branchRanges.some(([bs, be]) => mergeRanges.some(([ms, me]) => bs <= me && ms <= be));
+}
+
+// Whether merge `merge` counts as touching own path `path` (own-files-by-content D-4). True when the merge cannot be compared (git fails,
+// the automatic merge conflicts on the path, the path is missing, binary or moved, or the merge's blob is not the automatic merge's: it was
+// resolved or edited by hand); otherwise whether the merge's change overlaps the lines the branch changed in the path.
+export function contentTouched(root, merge, path) {
+  try {
+    const [, first, second] = git(root, ['rev-list', '--parents', '-n', '1', merge]).trim().split(' ');
+    if (!first || !second) return true;
+    let auto;
+    try {
+      auto = git(root, ['merge-tree', '--write-tree', '--name-only', first, second]).split('\n')[0].trim();
+    } catch (error) {
+      if (error.status !== 1 || !error.stdout) return true;
+      const [tree, ...rest] = String(error.stdout).split('\n');
+      if (rest.slice(0, rest.indexOf('') < 0 ? rest.length : rest.indexOf('')).includes(path)) return true;
+      auto = tree.trim();
+    }
+    if (git(root, ['rev-parse', `${merge}:${path}`]).trim() !== git(root, ['rev-parse', `${auto}:${path}`]).trim()) return true;
+    const mergeBase = git(root, ['merge-base', first, second]).split('\n')[0].trim();
+    const branchDiff = git(root, ['diff', '-U0', '--no-renames', mergeBase, first, '--', path]);
+    const mergeDiff = git(root, ['diff', '-U0', '--no-renames', first, merge, '--', path]);
+    if (/^-\t-\t/m.test(git(root, ['diff', '--numstat', '--no-renames', mergeBase, first, '--', path]) + git(root, ['diff', '--numstat', '--no-renames', first, merge, '--', path]))) return true;
+    const moved = git(root, ['diff', '--find-renames', '--name-status', first, merge]).split('\n').map((line) => line.split('\t'));
+    if (moved.some(([status, from, to]) => status.startsWith('R') && (from === path || to === path))) return true;
+    return rangesTouch(hunkRanges(branchDiff, 'new'), hunkRanges(mergeDiff, 'old'));
+  } catch {
+    return true;
+  }
 }
 
 // Why a recorded Commit is not current at HEAD, or null when it is: it
@@ -422,7 +491,7 @@ function ownWalk(root, facts, full, tip) {
 // uncommitted, and the working tree has no change outside openspec/ and .claude/.
 // A merge commit counts what it brought into the branch (its first-parent diff);
 // every commit in the range is still checked. With `own` (ownFiles), a merge of the base and
-// the base commits it brings in count only the change's own files; every other commit is judged as before. With `release` (a noted change's
+// the base commits it brings in count only the change's own files; every other commit is judged as before, and an own file counts only when the merge that brought it changed the lines the branch changed there (`contentTouched`). With `release` (a noted change's
 // releaseEditOf: release-at-merge D-5), a path it accepts for a commit and its first parent counts as not touched, in a plain commit as in a merge.
 export function staleness(root, recorded, facts = gitFacts(root), { allowed = isOpenspec, own = null, release = null } = {}) {
   if (!recorded) return 'no Commit: line';
@@ -440,7 +509,17 @@ export function staleness(root, recorded, facts = gitFacts(root), { allowed = is
     const [c, ...parents] = line.split(' ');
     const fromBase = walk && ((!walk.line.has(c) && !walk.offBase.has(c))
       || (walk.line.has(c) && parents.length > 1 && !inBase(parents[0]) && parents.slice(1).every(inBase)));
-    const product = touchedPaths(root, c, parents).find((f) => !allowed(f) && (!fromBase || own.isOwn(f)) && !(release && release(parents[0], c, f)));
+    const judge = fromBase ? bringerOf(root, walk, full, facts, c, inBase) : null;
+    const counts = (f) => {
+      if (!fromBase) return true;
+      if (!own.isOwn(f)) return false;
+      if (!judge) return true;
+      const memo = (facts.contentCache ??= new Map());
+      const key = `${judge}:${f}`;
+      if (!memo.has(key)) memo.set(key, contentTouched(root, judge, f));
+      return memo.get(key);
+    };
+    const product = touchedPaths(root, c, parents).find((f) => !allowed(f) && counts(f) && !(release && release(parents[0], c, f)));
     if (product) return `${short} is behind ${c.slice(0, 7)}, which touches ${product}`;
   }
   return null;
