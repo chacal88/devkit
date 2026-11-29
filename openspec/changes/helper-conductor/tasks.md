@@ -1157,7 +1157,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, then `node scripts/test-suite.mjs` as a
   background command with `uptime`; `proof/checks-6.6.txt` and `proof/suite-6.7.txt` replaced with
   the new runs. Check: each check exits 0, and the `suite:` line ends `0 fail`.
-- [ ] 7.9 Gate, after 7.10 to 7.22 and 7.8: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
+- [x] 7.9 Gate, after 7.10 to 7.22 and 7.8: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green.
 
 ## Workflow follow-up
 
