@@ -2244,18 +2244,19 @@ test('change-loop lock: the module header names the lock decisions and their ref
   assert.ok(banners.some(([l]) => l.includes('the command line')), 'the command line banner exists');
 });
 
-test('change-loop lock hooks.json: Stop, SubagentStop without a matcher and PreToolUse Agent and Skill call guard.mjs', () => {
+test('change-loop lock hooks.json: Stop, SubagentStop without a matcher and PreToolUse Agent, Skill and AskUserQuestion call guard.mjs', () => {
   const hooks = JSON.parse(read('hooks.json'));
   const cmd = (mode) => `node "\${CLAUDE_PLUGIN_ROOT}/hooks/guard.mjs" ${mode}`;
   assert.deepEqual(hooks.hooks.Stop, [{ hooks: [{ type: 'command', command: cmd('stop'), timeout: 60 }] }]);
   assert.deepEqual(hooks.hooks.SubagentStop, [{ hooks: [{ type: 'command', command: cmd('subagent-stop'), timeout: 60 }] }]);
   assert.equal(hooks.hooks.SubagentStop[0].matcher, undefined);
-  assert.deepEqual(hooks.hooks.PreToolUse.map((e) => e.matcher), ['Edit|Write|MultiEdit|NotebookEdit', 'Bash', 'Agent', 'Skill']);
+  assert.deepEqual(hooks.hooks.PreToolUse.map((e) => e.matcher), ['Edit|Write|MultiEdit|NotebookEdit', 'Bash', 'Agent', 'Skill', 'AskUserQuestion']);
+  assert.deepEqual(hooks.hooks.PreToolUse[4].hooks, [{ type: 'command', command: cmd('ask'), timeout: 10 }]);
   assert.deepEqual(hooks.hooks.PreToolUse[2].hooks, [{ type: 'command', command: cmd('agent'), timeout: 10 }]);
   assert.deepEqual(hooks.hooks.PreToolUse[3].hooks, [{ type: 'command', command: cmd('skill'), timeout: 10 }]);
   assert.deepEqual(hooks.hooks.SessionStart[0].hooks.map((h) => h.command), [cmd('session')]);
   assert.match(hooks.description, /stop/i);
-  assert.match(read('guard.mjs').split('\n').slice(0, 13).join('\n'), /guard\.mjs stop[\s\S]*guard\.mjs subagent-stop[\s\S]*guard\.mjs agent[\s\S]*guard\.mjs skill/, 'the header comment lists the four modes');
+  assert.match(read('guard.mjs').split('\n').slice(0, 13).join('\n'), /guard\.mjs stop[\s\S]*guard\.mjs subagent-stop[\s\S]*guard\.mjs agent[\s\S]*guard\.mjs skill[\s\S]*guard\.mjs ask/, 'the header comment lists the modes');
 });
 
 test('change-loop lock: bypass and a project not opted in refuse nothing', () => {

@@ -411,7 +411,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
 
 ## 3. The tick's hook, the locks and the blocked tick, headless (phase 3)
 
-- [ ] 3.1 The tick's prompt hook (D-4), what 2.17 and 2.1 left: the first `UserPromptSubmit` entry
+- [x] 3.1 The tick's prompt hook (D-4), what 2.17 and 2.1 left: the first `UserPromptSubmit` entry
   of `plugins/openspec/hooks/hooks.json` naming `plugins/openspec/hooks/tick-gate.mjs` (built-ins at
   the top, `guard.mjs` and `run-file.mjs` by dynamic `import()` after the raw match; `readRun`,
   `localRunFiles`, `localRunFilePath`, `localFacts`, `tickReady` (and `limitOf` with `run-file.mjs`)
@@ -435,7 +435,7 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   timeout, its time recorded in the test's message. Map: `hooks.json`'s list links
   `tick-gate.test.mjs` (the `tick-gate.mjs` key and `run-file.mjs`'s link are 2.17's and 2.1's).
   Check: `node scripts/test-suite.mjs --test-name-pattern="^tick-gate "` passes.
-- [ ] 3.2 The stop and hand-off locks of a conducted run (D-11): `roadmapStopDecision` with the
+- [x] 3.2 The stop and hand-off locks of a conducted run (D-11): `roadmapStopDecision` with the
   tick's stop rule (a live claim of its session with no hold and no background task refused once
   naming `helper-next` and `helper-release`; a background stage agent or review round allowed, its
   notice waking the session; a drive ended at a delegated gate allowed; nothing claimed allowed; a repeat allowed; the
@@ -454,16 +454,16 @@ files `multi-roadmaps` edits (`guard.mjs`, `run-file.mjs`, `roadmap-loop.mjs`, `
   unreadable transcript is no run; the AskUserQuestion refusal of 3.3 holds in that session. No
   `Skill` entry is added. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(conductor locks|roadmap-loop lock) "` passes.
-- [ ] 3.3 No question box (D-10): the `PreToolUse` `AskUserQuestion` entry and `guard.mjs ask`. Tests
+- [x] 3.3 No question box (D-10): the `PreToolUse` `AskUserQuestion` entry and `guard.mjs ask`. Tests
   in `guard.test.mjs` (`conductor AC-6 ask`): refused in a tick's session, from its main thread, a
   stage agent and a review round's agent; allowed elsewhere; an error lets it through. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^conductor AC-6 "` passes.
-- [ ] 3.4 The writers (D-8, D-11, D-17): `classify` in `guard.mjs` makes
+- [x] 3.4 The writers (D-8, D-11, D-17): `classify` in `guard.mjs` makes
   `openspec/standing-answers.md` owner-only, `requests/*.answer.md` main-session only, and refuses a
   gate file a tick's session writes with no `record-delegated` for that change and gate. Tests
   `conductor writers ` in `guard.test.mjs`. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^conductor writers "` passes.
-- [ ] 3.5 The state (change-state delta): `runFactsOf` and `changeState` read claims, holds and lines;
+- [x] 3.5 The state (change-state delta): `runFactsOf` and `changeState` read claims, holds and lines;
   the class E tests of `change-loop-remote-state.test.mjs` in D-15 edited. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^change-state "` passes.
 - [x] 3.6 Conducting session, on `avel` (moved 2026-11-28 by the coordinator's word: a scheduled

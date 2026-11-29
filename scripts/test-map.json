@@ -541,7 +541,8 @@
     "plugins/openspec/hooks/hooks.json": [
       "plugins/openspec/hooks/change-loop.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
-      "plugins/openspec/hooks/roadmap-loop-followups.test.mjs"
+      "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
+      "plugins/openspec/hooks/tick-gate.test.mjs"
     ],
     "plugins/openspec/hooks/jira-task.mjs": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",

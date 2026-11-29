@@ -11,6 +11,7 @@ import { gitViolation, readValue, resolveChange, sanitize, bashWrites, reviewCon
 import * as GUARD from './guard.mjs';
 import { gitRepo, put, commitAll, git as gitIn, openspecStub, typedLine, toolResultLine, transcriptOf, roundRepo } from './test-fixtures.mjs'; // ship-modes tests ride on the same command
 import { startRun, openRun, body as startBody } from './change-loop-fixtures.mjs'; // setup AC-8: an old project opens a change
+import { lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkMarker, envelopeOf } from './roadmap-loop-fixtures.mjs'; // conductor AC-6 ask
 
 const here = dirname(fileURLToPath(import.meta.url));
 const guard = join(here, 'guard.mjs');
@@ -2312,4 +2313,105 @@ test('multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph an
 test('multi-roadmaps D-14 config: the ADRs line ends with the multi-roadmaps entry', () => {
   const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
   assert.ok(line.endsWith('; ADR [multi-roadmaps] several named roadmaps, each run on its own bookkeeping file and all runs sharing one pool, amends 0003, 0010 and 0013)'), line.slice(-200));
+});
+
+// ---------------------------------------------------------------- a tick never asks (helper-conductor D-10, AC-6)
+
+const askOf = (root, transcript, extra = {}) => run('ask', { cwd: root, tool_name: 'AskUserQuestion', tool_input: { questions: [{ question: 'Which?' }] }, transcript_path: transcript, session_id: 'S-ask', ...extra });
+const tickTranscript = (root, mark = 'devkit-roadmap: 1') => lkTranscript([lkPlain(envelopeOf(root)), lkAssistant(), lkResult(`${mark}\n{"version":1}`)]);
+
+test('conductor AC-6 ask: refused in a tick\'s session, from its main thread, a stage agent and a review round\'s agent, telling it to write an owner line', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const transcript = tickTranscript(root);
+  for (const who of [undefined, 'tdd-implementer', 'code-quality-reviewer']) {
+    const r = askOf(root, transcript, agent(who));
+    assert.equal(r.code, 2, who ?? 'main thread');
+    assert.match(r.err, /never asks the owner/);
+    assert.match(r.err, /owner-wait/);
+  }
+});
+
+test('conductor AC-6 ask: a named run\'s tick is refused too', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  assert.equal(askOf(root, tickTranscript(root, 'devkit-roadmap: alpha 1')).code, 2);
+});
+
+test('conductor AC-6 ask: allowed in the owner\'s typed run, an owner\'s typed tick, a plain session, a tick before its line and another project\'s tick', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const other = lkProject(['[ ] a'], { a: {} });
+  assert.equal(askOf(root, lkRun(2)).code, 0, 'the session the run was typed in');
+  assert.equal(askOf(root, lkTranscript([lkPlain('hello'), lkAssistant()])).code, 0, 'a plain session');
+  assert.equal(askOf(root, lkTranscript([lkPlain(envelopeOf(root)), lkAssistant()])).code, 0, 'a tick that has not printed its line is no run yet');
+  assert.equal(askOf(root, tickTranscript(other)).code, 0, 'the tick of another root');
+  assert.equal(askOf(root, lkTranscript([lkTyped('roadmap tick'), lkAssistant(), lkMarker(1)])).code, 2, 'a typed roadmap tick is a tick\'s session as before');
+});
+
+test('conductor AC-6 ask: an error, a project not opted in and the bypass let the call through', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const transcript = tickTranscript(root);
+  assert.equal(askOf(root, join(root, 'missing.jsonl')).code, 0, 'an unreadable transcript');
+  assert.equal(run('ask', 'not an object').code, 0, 'an input that is no object');
+  assert.equal(run('ask', { cwd: root, tool_name: 'AskUserQuestion' }, { DEVKIT_BYPASS: '1' }).code, 0);
+  assert.equal(askOf(tmpFolder('devkit-ask-'), transcript).code, 0, 'a folder that is no project');
+});
+
+// ---------------------------------------------------------------- who writes the owner's files and the delegated gates (helper-conductor D-8, D-11, D-17, AC-8)
+
+const delegation = (change, gate) => lkResult(`devkit-roadmap: 1\n${JSON.stringify({ version: 1, action: { kind: 'record-delegated', change, gate, quote: 'ship it', line: 12, who: 'the coordinator' } }, null, 2)}\n`);
+const tickWith = (root, ...extra) => lkTranscript([lkPlain(envelopeOf(root)), lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}'), ...extra]);
+const write = (root, file, transcript, who) => run('edit', { cwd: root, tool_name: 'Write', tool_input: { file_path: join(root, file) }, transcript_path: transcript, session_id: 'S-w', ...agent(who) });
+const STANDING = 'openspec/standing-answers.md';
+const ANSWER = 'openspec/changes/a/requests/1-approval.answer.md';
+
+test('conductor writers standing answers: the owner\'s file is written by the main session of a typed run and of no run, not by a tick\'s session or an agent', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  assert.equal(write(root, STANDING, lkRun(2)).code, 0, 'the typed run\'s session');
+  assert.equal(write(root, STANDING, lkTranscript([lkPlain('edit it'), lkAssistant()])).code, 0, 'a session in no run');
+  const tick = write(root, STANDING, tickWith(root));
+  assert.equal(tick.code, 2);
+  assert.match(tick.err, /standing-answers\.md/);
+  assert.match(tick.err, /owner/);
+  assert.equal(write(root, STANDING, lkRun(2), 'tdd-implementer').code, 2, 'a stage agent');
+  assert.equal(write(root, STANDING, lkRun(2), 'change-coordinator').code, 2, 'any agent');
+});
+
+test('conductor writers standing answers: the shell is gated the same way', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const sh = (transcript, who) => run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `echo x >> ${STANDING}` }, transcript_path: transcript, session_id: 'S-w', ...agent(who) });
+  assert.equal(sh(lkRun(2)).code, 0);
+  assert.equal(sh(tickWith(root)).code, 2);
+  assert.equal(sh(lkRun(2), 'tdd-implementer').code, 2);
+});
+
+test('conductor writers answer files: requests/*.answer.md is main-session only, in any change\'s folder', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  assert.equal(write(root, ANSWER, lkRun(2)).code, 0, 'the typed run\'s session');
+  const r = write(root, ANSWER, lkRun(2), 'tdd-implementer');
+  assert.equal(r.code, 2);
+  assert.match(r.err, /1-approval\.answer\.md/);
+  assert.match(r.err, /main session/);
+  assert.equal(write(root, 'openspec/changes/zzz/requests/2-decision.answer.md', lkRun(2), 'change-coordinator').code, 2);
+  assert.equal(write(root, 'openspec/changes/a/requests/1-approval.md', lkRun(2), 'tdd-implementer').code, 0, 'the request itself is no answer');
+});
+
+test('conductor writers delegated: a tick\'s session writes approval.md, retro.md or an answer only after the record-delegated action for that change and gate', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  const refused = (file, transcript) => { const r = write(root, file, transcript); assert.equal(r.code, 2, file); assert.match(r.err, /record-delegated/); };
+  for (const file of ['openspec/changes/a/approval.md', 'openspec/changes/a/retro.md', ANSWER]) refused(file, tickWith(root));
+  refused('openspec/changes/a/approval.md', tickWith(root, delegation('b', 'approval')));
+  refused('openspec/changes/a/approval.md', tickWith(root, delegation('a', 'retro')));
+  refused('openspec/changes/a/retro.md', tickWith(root, delegation('a', 'approval')));
+  refused('openspec/changes/a/requests/2-decision.answer.md', tickWith(root, delegation('a', 'approval')));
+  assert.equal(write(root, 'openspec/changes/a/approval.md', tickWith(root, delegation('a', 'approval'))).code, 0);
+  assert.equal(write(root, 'openspec/changes/a/retro.md', tickWith(root, delegation('a', 'retro'))).code, 0);
+  assert.equal(write(root, ANSWER, tickWith(root, delegation('a', 'approval'))).code, 0);
+});
+
+test('conductor writers delegated: the typed session and a session in no run write them as before, and an unreadable transcript lets the write through', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  for (const file of ['openspec/changes/a/approval.md', 'openspec/changes/a/retro.md', ANSWER]) {
+    assert.equal(write(root, file, lkRun(2)).code, 0, `${file} typed`);
+    assert.equal(write(root, file, lkTranscript([lkPlain('hi'), lkAssistant()])).code, 0, `${file} no run`);
+    assert.equal(write(root, file, join(root, 'missing.jsonl')).code, 0, `${file} unreadable`);
+  }
 });

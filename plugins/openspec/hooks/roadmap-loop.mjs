@@ -58,7 +58,7 @@ import { OFFLINE_GH } from './merge-setup.mjs';
 import {
   render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, runFactsOf, PLAN_NOT_HELD, partOfStage, isPlanStage,
   HOOKS_DIR, PACKS, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, withLockFile, HELD_TEXT,
-  loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, stopDecision, hasTriageSection, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction,
+  loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, stopDecision, hasTasks, hasTriageSection, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction,
   modelsOf, MODEL_STAGES, MODEL_VALUES, SESSION_RUN_STAGES, cheaper, strongest,
 } from './change-loop.mjs';
 import { readiness, liveRuns, startRun, pauseRun, resumeRun, cancelRun, pendingRequests, CHANGE_LOOP } from './compozy-driver.mjs';
@@ -952,16 +952,36 @@ export function readyText(action) {
   return `the start of ${c} is held by the load: watch it with hold`;
 }
 
+// The live claim a tick's session holds: [id, claim] of the first run-file claim that names its session id and whose heartbeat is live, else undefined.
+const claimOfSession = (state, session) => Object.entries(state.claims).find(([, c]) => typeof session === 'string' && c?.session === session && liveClaim(c));
+
+// The stop rule of a conducted run (D-11): the session the owner typed the run in is let through; a tick's session is refused once while it holds a live claim
+// whose drive recorded no wait and no stage of it runs in the background (a notice wakes the session), and let through otherwise.
+function conductedStop(input, isTick, state) {
+  if (!isTick) return allow('conducted');
+  const claimed = claimOfSession(state, input.session_id);
+  if (!claimed) return allow('no-claim');
+  const [id, claim] = claimed;
+  if (state.holds[id]) return allow('wait-recorded', id);
+  if (hasTasks(input.background_tasks)) return allow('background-task', id);
+  const reason = `the drive of ${id} has not recorded a wait: go on with it through node ${HOOKS_DIR}/roadmap-loop.mjs helper-next --change ${id} --session ${input.session_id}, which records its wait or its end `
+    + `and releases your claim; if it cannot go on, give the claim back with node ${HOOKS_DIR}/roadmap-loop.mjs helper-release --change ${id}`;
+  return refuseOnce(input, `tick:${id}:${claim.heartbeat}`, 'claim-open', id, reason);
+}
+
 // `guard.mjs stop` (RS1 to RS5).
 export function roadmapStopDecision(input, { env = process.env, run, gh, openspec, load = () => readLoad(), ssh } = {}) {
   try {
     const current = run ?? roadmapRunOf(input);
     if (!current) return allow('no-run');
-    if (current.stopping) return allow('stopping'); // RS1
+    const isTick = current.command === 'roadmap tick'; // a tick's session (D-11); the typed run's session is any other
+    if (current.stopping && !isTick) return allow('stopping'); // RS1
     const cwd = input.cwd ?? process.cwd();
     const { roadmap = 'default', round = null } = current; // the roadmap and round the session's run names (D-10)
     const { start, file } = strictRunFile(cwd, null, roadmap);
-    if (readRun(file).stopping) return allow('stopping');
+    const state = readRun(file);
+    if (state.task || state.ended) return conductedStop(input, isTick, state); // a conducted run: its ticks drive (D-11)
+    if (current.stopping || state.stopping) return allow('stopping');
     const lang = normalizeLang(env.CLAUDE_PLUGIN_OPTION_LANGUAGE);
     const limit = limitOf(env.CLAUDE_PLUGIN_OPTION_LOAD_LIMIT);
     // The machines setting is read, but no machine is asked and no claim is read through gh: every listed machine is out of reach here, so
@@ -1011,6 +1031,26 @@ function isRequirementsHelper(start, change, type) {
   return (flow?.stages.find((x) => x.id === 'requirements')?.helpers ?? []).includes(role);
 }
 
+// The hand-offs of a conducted run (D-11): the typed session hands nothing; a tick's session hands only a role of its claimed change's script, or the read-only
+// researcher of the check before an opening, with the brief naming that change; with no live claim it hands nothing.
+const RESEARCHER = 'codebase-researcher';
+function conductedAgent(input, isTick, state, change, file) {
+  if (!isTick) return refusal('conducted', change, 'in a conducted /devkit roadmap run the scheduled ticks drive every change: this session hands nothing');
+  const claimed = claimOfSession(state, input.session_id);
+  if (!claimed) return refusal('no-claim', change, 'a tick\'s session with no live claim hands nothing: claim an item with the tick first');
+  const [id] = claimed;
+  if (!change) return refusal('no-brief', null, `a tick's hand-off starts with the brief the loop gave, which names ${id}, the change this session claimed`);
+  if (change !== id) return refusal('other-change', change, `this tick's session claimed ${id}: hand work only with the brief of ${id}, not ${change}`);
+  const type = input.tool_input?.subagent_type;
+  if (typeof type === 'string' && type.replace(/^devkit-core:/, '') === RESEARCHER) return allow('precheck', change);
+  const decision = handOffFor(input, change, { command: 'roadmap' });
+  if (decision.decision === 'allow') {
+    const entry = { kind: 'agent', stage: STAGE_OF.exec(input.tool_input?.prompt)?.[1] ?? null, agentType: type, at: new Date().toISOString() };
+    updateRun(file, (cur) => { cur.inflight[change] = entry; return cur; });
+  }
+  return decision;
+}
+
 // `guard.mjs agent` (RH0 to RH6).
 export function roadmapAgentDecision(input, { env = process.env, run, gh = OFFLINE_GH } = {}) {
   let change = null;
@@ -1022,6 +1062,7 @@ export function roadmapAgentDecision(input, { env = process.env, run, gh = OFFLI
     const { start, file } = strictRunFile(input.cwd ?? process.cwd(), null, roadmap);
     const prompt = input.tool_input?.prompt;
     change = typeof prompt === 'string' ? (BRIEF_OF.exec(prompt)?.[1] ?? null) : null;
+    if (readRun(file).task) return conductedAgent(input, current.command === 'roadmap tick', readRun(file), change, file); // a conducted run (D-11)
     const notOpen = (open) => refusal('not-open', change, `in a /devkit roadmap run a hand-off names a change open on the roadmap: ${change} is not one; the open changes are: ${open.join(', ') || 'none'}`); // RH2
     if (readRun(file).changeSessions) { // RH6: every change has a session of its own, which hands its stages
       // The one exception: a helper of the change's requirements stage (the grill's triage), for a change open on the roadmap; it marks nothing under way.

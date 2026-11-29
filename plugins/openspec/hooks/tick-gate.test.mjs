@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
-import { git, GIT_ENV } from './test-fixtures.mjs';
+import { git, GIT_ENV, cmd, FLAGS } from './test-fixtures.mjs';
 import { commonDirOf, localRunFilePath, localRunFiles } from './guard.mjs';
 import { localFacts, tickReady, runFiles } from './run-file.mjs';
 
@@ -463,6 +463,22 @@ test('tick-gate AC-3 hook: a boarded change of a named run makes the firing pass
   assert.equal(fire(world, ENVELOPE(world.main)).out.decision, 'block');
   NAMED(world, 'alpha', runOn({ queue: ['b'], holds: { b: { kind: 'boarded', at: minutes(0), recheckAt: null, params: {} } } }));
   assert.equal(fire(world, ENVELOPE(world.main)).out.hookSpecificOutput.hookEventName, 'UserPromptSubmit', 'the default run sees facts.boarded of alpha');
+});
+
+test('tick-gate AC-3 hook: a held place blocks as the tick verb claims nothing on the same run files (a default run and an alpha run)', () => {
+  const world = repo();
+  const held = (queue) => runOn({ queue, occupied: { a: { at: null } }, holds: { [queue[0]]: { kind: 'place', at: minutes(-20), recheckAt: null, params: {} } } });
+  world.put(held(['b']));
+  NAMED(world, 'alpha', held(['b']));
+  assert.deepEqual(fire(world, ENVELOPE(world.main)).out, BLOCK('nothing-ready'));
+  const ticked = JSON.parse(cmd(world.main, ['tick', '--session', 'T1', ...FLAGS]).stdout.split('\n').slice(1).join('\n'));
+  assert.equal(ticked.claim ?? null, null, 'the tick claims nothing where the hook blocks');
+  for (const file of [world.runFile, join(dirname(world.runFile), 'roadmap-run-alpha.json')]) assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).claims ?? {}, {}, file);
+});
+
+test('tick-gate AC-3 hooks.json: UserPromptSubmit lists tick-gate.mjs first, with the 10-second timeout, and no matcher', () => {
+  const hooks = JSON.parse(readFileSync(join(dirname(HOOK), 'hooks.json'), 'utf8')).hooks;
+  assert.deepEqual(hooks.UserPromptSubmit, [{ hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/tick-gate.mjs"', timeout: 10 }] }]);
 });
 
 test('tick-gate AC-3 hook: a tag of another task\'s name prints nothing', () => {

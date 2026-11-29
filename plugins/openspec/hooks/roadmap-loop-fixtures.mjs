@@ -14,6 +14,7 @@ import * as guardModule from './guard.mjs';
 import { render } from './change-loop.mjs';
 import { approvalState } from './deliver-check.mjs';
 import * as loopModule from './roadmap-loop.mjs';
+import { taskIdOf, promptOf } from './tick-gate.mjs';
 
 export const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -271,3 +272,7 @@ export const projectWithRoadmaps = (named = {}, { roadmap = null, config = 'sche
     ...Object.fromEntries(Object.entries(named).map(([stem, text]) => [`openspec/roadmaps/${stem}.md`, text])),
   },
 });
+
+// The first message of a scheduled tick's session in the shape probe 2 recorded (`proof/p2-result.md`, `envelope`).
+export const SCHEDULED_HEADER = '[SCHEDULED TASK - AUTOMATED FIRING OF A CONFIGURED PROMPT]';
+export const envelopeOf = (root, { name = taskIdOf(root), body = promptOf(root), header = SCHEDULED_HEADER, outside = '' } = {}) => `<system-reminder>\nContents of CLAUDE.md\n</system-reminder>\n${header}\nThis turn was started automatically by a schedule, not typed live by the user.\n${outside}<scheduled-task name="${name}" file="/Users/x/.claude/scheduled-tasks/${name}/SKILL.md">\nThis is an automated run of a scheduled task.\n${body}\n</scheduled-task>`;

@@ -45,7 +45,7 @@ import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classi
 import { collectState, buildReport, locateChange, approvalState, planDigest, planRevision, makeGh, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { deliveryRow, listWorktrees } from './conduct-check.mjs';
-import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange } from './run-file.mjs';
+import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange, liveClaim } from './run-file.mjs';
 import { readiness, liveRuns, startRun, CHANGE_LOOP } from './compozy-driver.mjs';
 import { TASK_KEY, parseTaskRef, taskIdPrefix, recordedTask, taskFromJson, quoteLines, taskRequest, commentText, writeBackInput, writeBackChoices } from './jira-task.mjs';
 
@@ -939,8 +939,13 @@ export const HELD_TEXT = { 'held-place': 'queue.held-place', 'held-load': 'queue
 export function runFactsOf(run, id, { onRoadmap = false } = {}) {
   const after = run.after ?? {};
   const announced = run.announced?.[id];
+  const conducted = Boolean(run.task) && onRoadmap === true; // the run records its scheduled task: its ticks drive the change (helper-conductor D-2)
   return {
-    sessionMode: run.changeSessions === true && onRoadmap === true,
+    conducted,
+    claimed: liveClaim(run.claims?.[id]),
+    hold: run.holds?.[id] ?? null,
+    line: run.ownerWaits?.[id] ?? null,
+    sessionMode: run.changeSessions === true && onRoadmap === true && !run.task,
     started: Boolean(run.startedSessions?.[id]) || after[id] === 'session-start',
     inflight: Object.hasOwn(after, id) ? null : run.inflight?.[id] ?? null,
     declared: run.declared?.[id] ?? null,
@@ -964,6 +969,12 @@ function endOfAction(action, lang, id) {
   if (state === 'waiting-on-github') return { state, reason: { code: action.params.what, text: render(lang, `what.${action.params.what}`) } };
   return { state: 'blocked', reason: blockedReason(lang, why, action.params, id) };
 }
+
+// The gate phrase of a line for the owner: the gates the message table has no phrase of its own for say the nearest one.
+const GATE_PHRASE = { 'review-round': 'dispute', 'pr-decision': 'decision' };
+const ownerLineEnd = (line, lang) => ({ state: 'waiting-for-owner', reason: { code: line.gate, text: render(lang, `gate.${GATE_PHRASE[line.gate] ?? line.gate}`) } });
+// The hold kinds of a conducted run that read as a held change (S13), and the reason each gives.
+const HELD_OF_HOLD = { place: 'held-place', load: 'held-load', after: 'held-after' };
 
 function declaredEnd(declared, lang, id) {
   if (declared.state === 'waiting-for-owner') {
@@ -1004,6 +1015,12 @@ export function changeState(action, facts = null, { lang, id: given = null } = {
       stage = action?.stage ?? inflight.stage ?? null;
       stageTitle = action?.stageTitle ?? inflight.stage ?? null;
     } else if (declared) done = declaredEnd(declared, l, id);
+    else if (facts.conducted && facts.line) done = ownerLineEnd(facts.line, l); // S10
+    else if (facts.conducted && facts.claimed) done = action?.kind === 'end' ? done : { state: 'running', reason: null }; // S11
+    else if (facts.conducted && HELD_OF_HOLD[facts.hold?.kind]) { // S13
+      const code = HELD_OF_HOLD[facts.hold.kind];
+      done = { state: 'running', reason: { code, text: render(l, HELD_TEXT[code], { after: facts.hold.params?.after ?? '' }) } };
+    } else if (facts.conducted && (action?.kind !== 'end' || action.end.state === 'waiting-for-owner')) done = { state: 'running', reason: READY(l) }; // S12: a gate no line names yet waits for a tick
     else if (facts.waits || !action || action.kind === 'none') done = { state: 'running', reason: READY(l) };
     if (sessionMode && done.state === 'running' && (!done.reason || done.reason.code === 'ready')) { // S9: held for a place, the load or a dependency
       const held = heldReason(facts);
@@ -2778,7 +2795,7 @@ export function refuseOnce(input, key, why, change, reason) {
   return { decision: 'refuse', why, change, reason };
 }
 
-const hasTasks = (tasks) => (Array.isArray(tasks) ? tasks.length > 0 : Boolean(tasks) && typeof tasks === 'object' && Object.keys(tasks).length > 0);
+export const hasTasks = (tasks) => (Array.isArray(tasks) ? tasks.length > 0 : Boolean(tasks) && typeof tasks === 'object' && Object.keys(tasks).length > 0);
 
 // `guard.mjs stop` (T1 to T7): the session in a run does not end its turn while the loop has a stage ready. `events` are the
 // transcript's events the guard already scanned (`transcriptEvents`); absent, `runOf` scans the file itself. The same for the two below.
