@@ -223,7 +223,7 @@ gate pair runs under the lock of D-12, as a background command of the tool.
   `python3 scripts/check.py` passes, each figure in the two documents is one of `proof/times.txt`,
   `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs` passes (the AC-8 and T-30
   tests that read `CLAUDE.md` unchanged, D-13) and `git diff --quiet <base> -- CLAUDE.md` exits 0.
-- [ ] 4.9 Gate: `node scripts/test-suite.mjs --own-files && DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate git-seam-tests --type change --strict`
+- [x] 4.9 Gate: `node scripts/test-suite.mjs --own-files && DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate git-seam-tests --type change --strict`
   green, and the two new test files pass with `GITHUB_HEAD_REF=git-seam-tests GITHUB_BASE_REF=main`
   set as CI sets them; AC-4, AC-8, AC-9, AC-10 (with 4.7's whole runs).
 - [ ] 4.10 Conductor: after 4.7 and the last merge of the base, write
