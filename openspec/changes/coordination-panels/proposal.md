@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=26 commit=7c42e09b6d297c52b3b8f3037a3bcb1847432cae -->
+<!-- devkit-stage proposal result=passed attempt=27 commit=ebefdde142e1519d66709fdd01547423dfc317ac -->
 # Proposal
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
@@ -167,7 +167,7 @@ and goes to the coordinator with the numbers.
 **The record's number, an exception.** This change has a release note, and the project's rule is that
 such a change numbers no ADR (`openspec/config.yaml`, "Conventions" and the tasks rules; `CONTRIBUTING.md`,
 the release-note rule). Its record is numbered by hand, `ADR 0042` (`docs/adr/0042-coordination-panels.md`,
-`decisions.md`'s `Numbering:` line), on the coordinator's order of 2026-11-29. The train's join renumbers an unnumbered record and rewrites its citations, but test files are outside that rewrite (`deliver-check.mjs:30-45`), and T-21 of `roadmap-board.test.mjs` pins this record's citation; the train cannot edit a test file, so its renumbering would leave T-21 failing. (The `devkit-reviews` check itself accepts the train's numbering edits, `deliver-check.mjs:3889`, `:2442-2468`.) 0041 is `git-seam-tests`'. A numbered record is
+`decisions.md`'s `Numbering:` line), on the coordinator's order of 2026-11-29. The delivery train's own pull request failed its `devkit-reviews` check when the join numbered a record the change's folder cites (train 32, pull request 206): `66dda83 (chore(train): join a1bb10e and renumber its release above the train) changes openspec/changes/git-seam-tests/evidence.md, openspec/changes/git-seam-tests/proof/train-head.txt: the train's own commits change only release files, the CI pin, the roadmap files and openspec/trains/32.md`. So a join that numbers an ADR rewrites its citations inside the change's folder, and the train's CI refuses that commit. The same exception as ADR 0041's, on main; it ends with the roadmap line `train-ci-citation-allowlist` (`openspec/roadmaps/train.md:13`), which lets the train's CI accept those rewrites. 0041 is `git-seam-tests`'. A numbered record is
 nothing to number for the delivery: `deliver-check.mjs#changeAdrs` (`:2340-2346`) keeps only `- ADR:` paths
 with no `NNNN-` prefix, and `decisions.md` names `docs/adr/0042-coordination-panels.md`.
 

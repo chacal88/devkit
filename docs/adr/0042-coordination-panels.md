@@ -1,10 +1,10 @@
 # ADR 0042: The panels read the change state, a JSON board of every roadmap and the files of the change shown and of the session's own change
 
 - Status: accepted
-- Accepted by: the owner, on 2026-11-29, in the approval of the plan of change coordination-panels (openspec/changes/coordination-panels/approval.md)
+- Accepted by: the owner, in the message that approved the plan of the change, recorded in `openspec/changes/coordination-panels/approval.md`; its hand number is the coordinator's exception, accepted by the coordinator's session under the owner's delegation of 2026-11-29: `Você tem que responder. Eu não vou responder.`
 - Date: 2026-11-29
 - Change: coordination-panels
-- Number: 0042, given by hand on the coordinator's order of 2026-11-29: the delivery train's join renumbers an unnumbered record and rewrites its citations, but test files are outside that rewrite and `roadmap-board.test.mjs` (T-21) pins this record's citation, so the train's renumbering would leave that test failing; the delivery numbers nothing for this change (ADR 0034 (0034-release-at-merge.md), decision 3)
+- Number: 0042, given by hand as the coordinator's exception of 2026-11-29, the same as ADR 0041's (0041-git-seam-tests.md): the delivery train's own pull request fails its `devkit-reviews` check when the join numbers a record the change's folder cites (train 32, pull request 206, whose check said `66dda83 (chore(train): join a1bb10e and renumber its release above the train) changes openspec/changes/git-seam-tests/evidence.md, openspec/changes/git-seam-tests/proof/train-head.txt: the train's own commits change only release files, the CI pin, the roadmap files and openspec/trains/32.md`), since the join rewrites the citations inside that folder and the train's CI accepts only release files, the CI pin, the roadmap files and `openspec/trains/<n>.md`; the exception ends with the roadmap line `train-ci-citation-allowlist`; the delivery numbers nothing for this change (ADR 0034 (0034-release-at-merge.md), decisions 1 and 3)
 - Relies on: ADR 0010 (0010-openspec-as-the-harness.md), decision 3, a loop over files that keeps
   no stored state, and decision 7, the old panel stays until the round that replaces it; ADR 0039
   (0039-multi-roadmaps.md), decision 1, the named roadmaps and the name `default`
@@ -77,9 +77,11 @@ form of the board with one classifier for text and JSON (question 6), and let th
    ship mode in the change panel's header. These are facts the change's files already hold, stored
    nowhere between reads; they never decide a change's state, which stays decision 1's. The exception
    is written in the spec delta of the panels' capability.
-4. **No other source.** The pane runs neither `conduct-check` nor `deliver-check`, reads no
-   transcript, and keeps nothing between reads but the time of its last read. Every command it runs
-   receives `--lang` set to the pack's `language` option.
+4. **No other source.** The pane runs neither `conduct-check` nor `deliver-check` and reads no
+   transcript. Between reads it keeps only, in the session's memory, each read's last good answer
+   (drawn under an error line when a later read fails) and the time of its last read, and stores
+   nothing outside the session. Every command it runs receives `--lang` set to the pack's `language`
+   option.
 
 ## Consequences
 

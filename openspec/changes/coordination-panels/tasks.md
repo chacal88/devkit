@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=26 commit=7c42e09b6d297c52b3b8f3037a3bcb1847432cae -->
+<!-- devkit-stage tasks result=passed attempt=27 commit=ebefdde142e1519d66709fdd01547423dfc317ac -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
@@ -25,8 +25,9 @@ folder edits `scripts/test-map.json` in the same commit. The panel's binary is
 named so in every gate. No task bumps a version, edits a `CHANGELOG.md` line or a CI pin, or numbers the
 record: `release.md` states the release and the delivery writes it at the merge. The one exception: the
 record is numbered `ADR 0042` by hand on the coordinator's order of 2026-11-29 (proposal.md, "The record's
-number, an exception": test files are outside the train's citation rewrite and T-21 pins the citation), so the
-delivery numbers nothing for it. No new file names
+number, an exception": a join that numbers an ADR rewrites its citations inside the change's folder, and the
+train's CI refuses that commit; the exception ends with `train-ci-citation-allowlist`), so the delivery
+numbers nothing for it. No new file names
 `/conduct`. End every task with `git status --short`, leaving no scratch file.
 
 | AC | Tasks |
@@ -34,10 +35,10 @@ delivery numbers nothing for it. No new file names
 | AC-1 | 3.1, 3.2, 5.4, 6.1 |
 | AC-2 | 2.2, 2.3, 3.1, 3.2, 5.4, 6.1 |
 | AC-3 | 1.2, 1.3, 3.1, 3.2, 6.1 |
-| AC-4 | 1.2, 1.3, 1.4, 5.9c, 5.9e |
+| AC-4 | 1.2, 1.3, 1.4, 5.9c, 5.9e, 7.1, 7.9 |
 | AC-5 | 4.1, 4.2, 5.1, 5.2, 6.1 |
 | AC-6 | 4.1, 4.2, 5.1, 5.2, 6.1 |
-| AC-7 | 4.1, 4.2, 6.1 |
+| AC-7 | 4.1, 4.2, 6.1, 7.2, 7.9 |
 | AC-8 | 3.1, 3.2, 5.1, 5.2, 6.1 |
 | AC-9 | 1.5, 1.6, 5.1, 5.2, 6.1 |
 | AC-10 | 1.6c, 2.2, 2.3, 3.1, 3.2 |
@@ -584,14 +585,35 @@ delivery numbers nothing for it. No new file names
 - [x] 6.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && claude plugin validate . && openspec validate coordination-panels --type change --strict`
   exits 0; AC-17. A verification-only section: no second `--own-files` run.
 
+## 7. Review round 1
+
+- [ ] 7.1 Producer-side key paths of the flow and state fixtures (review round 1, test-coverage F1; D-15),
+  written by the implementer (in progress). In `plugins/openspec/hooks/flow-check.test.mjs`, T-20 style:
+  every key path of each capture of `plugins/panel/hooks/fixtures/flow.ts` is a key path of
+  `flow-check.mjs <id> --json`'s output, and the reverse, with the same JSON type. In
+  `plugins/openspec/hooks/change-state-stages.test.mjs`, the same for `plugins/panel/hooks/fixtures/state.ts`
+  against `change-loop.mjs state --change <id>`. In the same commit, `scripts/test-map.json` adds both test
+  files to `files["plugins/panel/"]`. Done when
+  `node scripts/test-suite.mjs plugins/openspec/hooks/flow-check.test.mjs plugins/openspec/hooks/change-state-stages.test.mjs`
+  passes on the fake git and with `DEVKIT_SUITE_GIT=real`.
+- [x] 7.2 Spec wording of the help panel (review round 1, spec-reviewer F1 and F2): the `devkit-panel` delta
+  names the eight command lines as `plugins/panel/hooks/text.ts:290-305` and `:455-470` draw them, and the
+  fixed Jira line of "This project" (`help-panel.ts:70`, `text.ts:319`, `:484`); no code changes. Done when
+  `openspec validate coordination-panels --type change --strict` passes.
+- [ ] 7.3 Conductor: once 7.9 is green on the fixed head, `evidence.md` refreshed by the pr-verifier, and
+  review round 2 with the three reviewers that rejected round 1 (adr-reviewer, spec-reviewer,
+  test-coverage-reviewer). Done when the round's verdict files are written.
+- [ ] 7.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
+  exits 0 on the fixed head after 7.1 and 7.2 (the evidence gate again); AC-4, AC-7 and every AC the earlier
+  phases covered.
+
 ## Workflow follow-up
 
 - The record was numbered `ADR 0042` by hand (proposal.md, "The record's number, an exception"): at the
   delivery, check that no step renumbers it; if another change has taken 0042 on main when this branch
   merges main, that merge commit takes the next free number, renames the record and every citation of it
   (the plan files, `openspec/config.yaml`, ADR 0017's header, the code comments) and T-21's pins in
-  `roadmap-board.test.mjs`, and the session tells the coordinator. Propose in the retro whether the train's
-  citation rewrite should reach test files.
+  `roadmap-board.test.mjs`, and the session tells the coordinator..
 
 - The pull request opens only after pull request 204 (`git-seam-tests`) is on main: met, it landed with train
   33 (`1a1994d0`) and is merged into the branch in `7c42e09b`; the evidence and review are taken on that head

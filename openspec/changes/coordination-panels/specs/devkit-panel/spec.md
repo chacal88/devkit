@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=26 commit=7c42e09b6d297c52b3b8f3037a3bcb1847432cae -->
+<!-- devkit-stage specs result=passed attempt=27 commit=ebefdde142e1519d66709fdd01547423dfc317ac -->
 # Spec Delta
 
 ## Purpose
@@ -207,10 +207,11 @@ tick SHALL NOT read the document.
 - **THEN** no document is read, and no drawn element carries a `file://` address
 
 ### Requirement: The help panel lists the commands that work
-The help panel SHALL list `/devkit change <task key or link>`, `/devkit change <text>`, `/devkit
-roadmap [<name>] [<n>]`, `/devkit project <slice>`, `/devkit status`, `/devkit train` and `/devkit
-setup`, and SHALL NOT list `/devkit help`. Its "This project" section SHALL show the driver, the
-delivery, the files' language and the E2E command of the project's `openspec/config.yaml`.
+The help panel SHALL draw eight command lines, `/devkit change <task or link>`, `/devkit change <text>`,
+`/devkit roadmap [<name>]`, `/devkit roadmap [<name>] <n>`, `/devkit project <slice>`, `/devkit status`,
+`/devkit train` and `/devkit setup`, and SHALL NOT list `/devkit help`. "This project" SHALL show the
+driver, the delivery, the files' language and the E2E command of `openspec/config.yaml`, and a fixed Jira
+line.
 
 #### Scenario: A config value that cannot be read
 - **WHEN** a value in `openspec/config.yaml` has a quote that never closes
@@ -218,11 +219,15 @@ delivery, the files' language and the E2E command of the project's `openspec/con
 
 #### Scenario: The commands
 - **WHEN** the person presses "› How to use"
-- **THEN** the help panel opens with the seven commands and no `/devkit help`
+- **THEN** the help panel opens with the eight command lines, in Portuguese `/devkit change <tarefa ou link>`, `/devkit change <texto>`, `/devkit roadmap [<nome>]`, `/devkit roadmap [<nome>] <n>`, `/devkit project <fatia>`, `/devkit status`, `/devkit train` and `/devkit setup`, in English `/devkit change <task or link>`, `/devkit change <text>`, `/devkit roadmap [<name>]`, `/devkit roadmap [<name>] <n>`, `/devkit project <slice>` and the same last three, and no `/devkit help`
 
 #### Scenario: This project
 - **WHEN** `openspec/config.yaml` sets `driver: claude`, `delivery.model: trunk-auto`, `language: en` and no E2E command, and the pack's language is `pt-BR`
-- **THEN** "This project" reads the Claude driver, trunk with automatic merge, files in English with the conversation in Portuguese, and no E2E tests
+- **THEN** "This project" reads the Claude driver, trunk with automatic merge, files in English with the conversation in Portuguese, the fixed line "Tarefas do Jira: pelo conector da sessão" ("Jira tasks: through the session's connector"), and no E2E tests
+
+#### Scenario: The Jira line is fixed
+- **WHEN** the help panel is drawn for any project
+- **THEN** its Jira line reads the same fixed text, since the project keeps no Jira setting and the session reads Jira through its own connector
 
 ### Requirement: The band shows one line and only opens the pane
 Above the prompt box the band SHALL show one line: on a change's branch the change with its stage,

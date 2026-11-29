@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=26 commit=7c42e09b6d297c52b3b8f3037a3bcb1847432cae -->
+<!-- devkit-stage design result=passed attempt=27 commit=ebefdde142e1519d66709fdd01547423dfc317ac -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -1080,6 +1080,16 @@ numbered one (`ADR 0041`, `docs/adr/0041-git-seam-tests.md`). No test of this ch
 stack beyond `roadmap-board.test.mjs`'s `fakeGitFile()` line; the anchors above name both the plan-base and
 the stacked lines.
 
+**Producer-side key paths of the flow and state fixtures** (task 7.1, review round 1's test-coverage
+finding). `fixtures/board.ts` is pinned to its producer by T-20; `fixtures/flow.ts` and `fixtures/state.ts`
+get the same: in `plugins/openspec/hooks/flow-check.test.mjs`, every key path of each `fixtures/flow.ts`
+capture (`titleText`, `reasonText`, `next.reasonText` included) is one `flow-check.mjs <id> --json` prints, and
+the reverse, each with the same JSON type; in `plugins/openspec/hooks/change-state-stages.test.mjs`, the same
+for `fixtures/state.ts` against `change-loop.mjs state --change <id>` (layer the CLIs' JSON; suites
+`flow-check`, `change-state-stages`). Map edits: both test files are added to `files["plugins/panel/"]`
+(`scripts/test-map.json:1484`), so a fixture edit runs them; `flow-check.test.mjs` is already
+`flow-check.mjs`'s test.
+
 **Map edits** (`scripts/test-map.json`, same commit as the test, task 1.2): `roadmap-board.test.mjs`
 added to `files["plugins/openspec/hooks/roadmap-loop.mjs"]`, `direct["plugins/openspec/hooks/roadmap-loop.mjs"]`
 and `files["plugins/panel/"]` (the fixture contract). No other script or test moves under a suite folder;
@@ -1100,7 +1110,7 @@ the `ADR 0042` entry at the end of the `ADRs:` line of `openspec/config.yaml`, a
 Amended by ADR 0042 (0042-coordination-panels.md)` in ADR 0017's header. No version, no
 `CHANGELOG.md` line (`release.md`). The record is numbered `0042` by hand, on the coordinator's order of
 2026-11-29, an exception to the rule that a change with a release note numbers no ADR (`openspec/config.yaml`,
-`CONTRIBUTING.md`). The train's join renumbers an unnumbered record and rewrites its citations, but test files are outside that rewrite (`deliver-check.mjs:30-45`), and T-21 of `roadmap-board.test.mjs` pins this record's citation; the train cannot edit a test file, so its renumbering would leave T-21 failing. (The `devkit-reviews` check itself accepts the train's numbering edits, `deliver-check.mjs:3889`, `:2442-2468`.) 0041 is `git-seam-tests`'. `deliver-check.mjs#changeAdrs` (`:2340-2346`) drops a path whose file name starts with
+`CONTRIBUTING.md`). The delivery train's own pull request failed its `devkit-reviews` check when the join numbered a record the change's folder cites (train 32, pull request 206): `66dda83 (chore(train): join a1bb10e and renumber its release above the train) changes openspec/changes/git-seam-tests/evidence.md, openspec/changes/git-seam-tests/proof/train-head.txt: the train's own commits change only release files, the CI pin, the roadmap files and openspec/trains/32.md`. So a join that numbers an ADR rewrites its citations inside the change's folder, and the train's CI refuses that commit. The same exception as ADR 0041's, on main; it ends with the roadmap line `train-ci-citation-allowlist` (`openspec/roadmaps/train.md:13`), which lets the train's CI accept those rewrites. 0041 is `git-seam-tests`'. `deliver-check.mjs#changeAdrs` (`:2340-2346`) drops a path whose file name starts with
 `NNNN-`, so the delivery numbers nothing for this change.
 
 ### D-17 The real run (AC-17)
