@@ -1,9 +1,9 @@
-<!-- devkit-stage approval result=passed attempt=2 commit=63e439cd0a1d3a0fa6c65ecfccac7fb575ab120e -->
+<!-- devkit-stage approval result=passed attempt=3 commit=a1a65e90024ae76bd1390c15ba533a67672f789d -->
 # Plan approval: multi-roadmaps
 
 - Status: APPROVED
-- Readiness: sha256:d76408abb27c
-- Plan: sha256:226c21b5743a
-- Release note: sha256:e404a69d2eba
+- Readiness: sha256:9df21a505b5b
+- Plan: sha256:e310e4705dff
+- Release note: sha256:a533b6a68390
 - Date: 2026-11-29
-- Owner's words: "`Você tem que responder as sessões, você tem que cuidar das sessões, você tem que fazer as sessões serem entregue. Não adianta você me mandar a pergunta aqui. Eu não vou responder. Você tem que responder.`" Re-approval after the base merge, given by the coordinator's session on that delegation (nothing about the delivery changed; the merge only followed files the base moved).
+- Owner's words: "`Você tem que responder. Eu não vou responder.`" (the owner's delegation of 2026-11-28). Re-approval after the ADR got its number (docs/adr/0039-multi-roadmaps.md, commit 1fcd12d9), given by the coordinator's session on that delegation; only the ADR number and its references changed, no behaviour, scope, task or scenario.
