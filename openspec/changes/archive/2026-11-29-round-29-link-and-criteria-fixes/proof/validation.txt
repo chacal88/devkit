@@ -1,0 +1,30 @@
+$ python3 scripts/gen-catalog.py --check
+exit 0
+
+$ node plugins/compozy/kit/scripts/gen-agents.mjs --check
+21 CompozyOS agents are up to date
+exit 0
+
+$ claude plugin validate .
+Validating marketplace manifest: /home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/.claude-plugin/marketplace.json
+
+Validating hooks: /home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/panel/hooks/hooks.json
+
+  ❯ ./register.tsx hooks: session.start, turn.complete, command.run{command=devkit-panel}, tool.call{tool=mcp__devkit-panel__status}, ui.render{component=Pane, requestId=devkit-panel} (default matcher key: plugin), ui.render{component=Pane, requestId=devkit-panel-detail} (default matcher key: plugin), ui.close{id=devkit-panel-detail}, ui.render{component=AbovePrompt} (default matcher key: plugin)
+  ❯ ./register.tsx gating hook with .catch: command.run{command=devkit-panel}
+  ❯ ./register.tsx gating hook with .catch: tool.call{tool=mcp__devkit-panel__status}
+  ❯ ./register.tsx gating hook without .catch: ui.close{id=devkit-panel-detail}
+  ❯ ./register.tsx calls: $.clock.every, $.clock.now, $.command.register, $.env.get (via locateChecker), $.fs.exists (via deliverReport, folderOf, isDevkitRoot, readFolder, readJson), $.fs.list (via dirNames, readDoc, readFolder), $.fs.read (via isDevkitRoot, readJson, readText), $.process.run (via runProcess), $.prompt.fill (via fill), $.prompt.read (via clearFilledIfChanged, standsInPrompt), $.session.messages (via transcript), $.session.root (via load), $.state.get, $.state.set, $.tool.call (via callAppTool), $.tool.check (via mayList, openChild), $.tool.list (via isListed, mayList), $.tool.register, $.ui.close (via closeDetail, openDetail, togglePane), $.ui.copy (via copyText)
+  ❯ ./register.tsx calls: $.ui.open (via openDetail, togglePane), $.ui.panes (via isPaneUp, isUp), $.ui.resolve, $.ui.scroll (via scrollTo), $.ui.toast
+  ❯ ./register.tsx env writes: nothing
+  ❯ ./register.tsx env reads: HOME
+  ❯ ./register.tsx state writes: devkit-panel.collapsed, devkit-panel.detail, devkit-panel.filled, devkit-panel.isRefreshing, devkit-panel.view
+  ❯ ./register.tsx state reads: devkit-panel.collapsed, devkit-panel.detail, devkit-panel.filled, devkit-panel.isRefreshing, devkit-panel.view
+
+✔ Validation passed
+exit 0
+
+$ openspec validate round-29-link-and-criteria-fixes --strict
+Change 'round-29-link-and-criteria-fixes' is valid
+exit 0
+

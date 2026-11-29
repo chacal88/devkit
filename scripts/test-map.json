@@ -489,6 +489,10 @@
     "plugins/openspec/agents/openspec-validator.md": [
       "plugins/openspec/hooks/validate-type.test.mjs"
     ],
+    "plugins/openspec/hooks/archive-links.mjs": [
+      "plugins/openspec/hooks/archive-links.test.mjs",
+      "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs"
+    ],
     "plugins/openspec/hooks/change-loop-fixtures.mjs": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
       "plugins/openspec/hooks/change-loop-declared.test.mjs",
@@ -1559,6 +1563,9 @@
     "plugins/openspec/hooks/test-tmp.test.mjs"
   ],
   "direct": {
+    "plugins/openspec/hooks/archive-links.mjs": [
+      "plugins/openspec/hooks/archive-links.test.mjs"
+    ],
     "plugins/openspec/hooks/change-loop.mjs": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
       "plugins/openspec/hooks/change-loop-declared.test.mjs",

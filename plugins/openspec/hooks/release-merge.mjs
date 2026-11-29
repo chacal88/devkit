@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { RELEASE_FILE, pinsIn, setPins, ReleaseError, bumpKind, applyBump, resolveManifest, withoutVersions, PIN_FILE, PIN_PACK, PIN_PACK_NAME, ADR_DIRS, RELEASE_NOTE, ShipConfigError, parseReleaseNote, repoReader, computeRelease, changeAdrs, releaseStateAt, releaseTagOf, withReleaseVersion, CITATION_PATHSPEC, adrFileRe, adrNumberRe, maskCitations, stepRecord } from './deliver-check.mjs';
+import { RELEASE_FILE, pinsIn, setPins, ReleaseError, bumpKind, applyBump, resolveManifest, withoutVersions, PIN_FILE, PIN_PACK, PIN_PACK_NAME, ADR_DIRS, RELEASE_NOTE, ShipConfigError, parseReleaseNote, repoReader, computeRelease, changeAdrs, releaseStateAt, releaseTagOf, withReleaseVersion, CITATION_PATHSPEC, adrFileRe, adrNumberRe, maskCitations, stepRecord, ownCitationPathspec, ADR_LINES } from './deliver-check.mjs';
 // The pin definition (ADR 0027) and the helpers every consumer CI needs live in deliver-check.mjs, which it downloads alone (release-at-merge D-3a);
 // each name stays importable from here as the same object.
 export { pinsIn, setPins, ReleaseError, bumpKind, applyBump, resolveManifest, PIN_FILE, PIN_PACK, PIN_PACK_NAME };
@@ -367,16 +367,16 @@ export function ownRecords(reader, side, adrs) {
 // side (`keepTarget`) unless it is docs/catalog.md with no generator or a manifest edited beyond its versions, the file `file` is merged
 // with its version masked, the roadmap is merged only with `merging` (`roadmapMerged`), and any other path is blocking. It writes nothing
 // in the repository: it reads revisions and merges texts in a temporary folder it removes.
-export function assignBlocking(root, { side, target, mergeBase, conflicts, own, file, merging = false }) {
+export function assignBlocking(root, { side, target, mergeBase, conflicts, own, file, merging = false, change = null }) {
   const hasGen = existsSync(join(root, 'scripts', 'gen-catalog.py'));
   const targetPin = pinPackVersion(root, target);
-  const unassign = (path, text) => maskCitations(text, path, own);
+  const unassign = (path, text) => maskCitations(text, path, own, change);
   const masked = new Map();
   const blocking = [];
   const ownPaths = new Set(own.map((a) => a.path));
   const pinMask = (path, text) => (path === PIN_FILE && targetPin !== null ? setPins(text, MASK) : text);
   for (const path of listPaths(root, ['diff', '--name-only', '--no-renames', mergeBase, side])) {
-    if (path.startsWith('openspec/changes/') || RELEASE_FILE.test(path) || path === file || ownPaths.has(path)) continue;
+    if ((path.startsWith('openspec/changes/') && !(change !== null && path.startsWith(`openspec/changes/${change}/`))) || RELEASE_FILE.test(path) || path === file || ownPaths.has(path)) continue;
     const mine = show(root, side, path);
     if (mine === null || (unassign(path, mine) === mine && !(path === PIN_FILE && targetPin !== null && conflicts.includes(path)))) continue;
     const merged = mergeTexts(pinMask(path, show(root, mergeBase, path) ?? ''), pinMask(path, unassign(path, mine)), pinMask(path, show(root, target, path) ?? ''), 'devkit-release-');
@@ -419,7 +419,7 @@ export function assignBlockingAt(root, { target, conflicts, id, file }) {
     return { from, folder, slug: from.slice(folder.length + 1).replace(/\.md$/, '') };
   });
   const own = ownRecords(repoReader(root), 'HEAD', adrs);
-  return [...new Set(assignBlocking(root, { side: 'HEAD', target, mergeBase, conflicts, own, file }).blocking)].sort();
+  return [...new Set(assignBlocking(root, { side: 'HEAD', target, mergeBase, conflicts, own, file, change: id }).blocking)].sort();
 }
 
 // The give-back span by span (D-34), for a path whose whole-text give-back conflicts. The spans are the matches in `recorded` (the path's
@@ -517,9 +517,9 @@ export function numberRelease(root, { side, target, id, file, merging = false, l
     const own = ownRecords(reader, side, state.adrs);
     // The ADR part of D-5's mask on the real path (D-18): the side's ADR numbers back to their citations, nothing else, and only in a file
     // that holds citations: the step never numbered a test literal or a binary file, so it does not give one back.
-    const unassign = (path, text) => maskCitations(text, path, own);
+    const unassign = (path, text) => maskCitations(text, path, own, id);
     if (needsMerge) {
-      const { blocking, masked, keepTarget, roadmapMerged } = assignBlocking(root, { side, target, mergeBase, conflicts, own, file, merging });
+      const { blocking, masked, keepTarget, roadmapMerged } = assignBlocking(root, { side, target, mergeBase, conflicts, own, file, merging, change: id });
       if (blocking.length) return refuse({ conflicts: [...new Set([...conflicts, ...blocking])] });
       const keep = merging ? '--ours' : '--theirs';
       for (const path of keepTarget) {
@@ -550,7 +550,7 @@ export function numberRelease(root, { side, target, id, file, merging = false, l
       const numbers = back.map((a) => ({ number: nameOf(a.to).slice(0, 4), slug: nameOf(a.from).replace(/\.md$/, '') }));
       const givenBack = (commit, path, working) => {
         const recorded = show(root, commit, path) ?? '';
-        const theirs = maskCitations(recorded, path, numbers);
+        const theirs = maskCitations(recorded, path, numbers, id);
         return theirs === recorded ? working : (mergeTexts(recorded, working, theirs, 'devkit-release-') ?? givenBackBySpan({ recorded, working, base: show(root, mergeBase, path) ?? '', path, numbers }));
       };
       const cannot = (path) => refuse({ error: `cannot give back the numbers the step wrote in ${path}` });
@@ -625,6 +625,28 @@ export function numberRelease(root, { side, target, id, file, merging = false, l
         if (out === text) continue;
         writeStaged(root, touched, path, out);
         if (!renamed.has(path)) citations.push(path);
+      }
+    }
+    // The change's own folder (round-29-link-and-criteria-fixes D-1): the change's own records only (a foreign number written in the plan
+    // would not mask on read), every line of decisions.md the `- ADR:` reader matches kept as written, and release.md never read (the
+    // pathspec leaves it out).
+    const ownNumbersToWrite = new Map(computed.adrs.map((a) => [a.slug, a.number]));
+    if (ownNumbersToWrite.size) {
+      const patterns = [...ownNumbersToWrite.keys()].flatMap((slug) => ['-e', `ADR [${slug}]`, '-e', `${slug}.md`]);
+      const hits = spawnSync('git', ['-C', root, 'grep', '-I', '-l', '-z', '-F', ...patterns, '--', ...ownCitationPathspec(id)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+      if (hits.status !== 0 && hits.status !== 1) throw new ReleaseError(`git grep failed: ${(hits.stderr ?? '').trim()}`);
+      const adrLine = new RegExp(ADR_LINES.source);
+      for (const path of (hits.stdout ?? '').split('\0').filter(Boolean)) {
+        const text = readFileSync(join(root, path), 'utf8');
+        const out = text.split('\n').map((line) => {
+          if (adrLine.test(line)) return line;
+          let row = line;
+          for (const [slug, number] of ownNumbersToWrite) row = rewriteCitations(row, slug, number, path);
+          return row;
+        }).join('\n');
+        if (out === text) continue;
+        writeStaged(root, touched, path, out);
+        citations.push(path);
       }
     }
 
