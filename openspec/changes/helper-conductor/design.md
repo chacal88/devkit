@@ -2777,65 +2777,47 @@ The rules:
 1. **A clean train pull request is merged directly, within five bounds (task 7.20).** The
    coordinator approved this rule under the owner's delegation on 2026-11-29 with the five bounds
    below, each written into the code's rule and each proven by its own row of the table that
-   follows. In `nextAction` (`train-loop.mjs`), `trunk-auto`, after the checks, the record and the
-   merge setup pass exactly as today, an open train pull request with no `autoMergeRequest` whose
-   `mergeStateStatus` is `CLEAN` takes two steps, both read from the same `gh pr list` fields the
-   loop reads now (`trainPrs`, `train-loop.mjs:190`), so no new GitHub call:
-   - while the record at the pull request's head has no `## Merge` section, the new session step
-     `record-direct-merge`, `{ n, number, head, command: ['node', SELF, 'record-merge', '--n', <n>,
-     '--head', <head>, '--lang', <lang>] }`: the new verb `record-merge` of `train-loop.mjs` refuses
-     (exit 2, the `train-blocked` reply) a train whose checkout under `.claude/worktrees` is missing,
-     whose record does not parse, or whose checkout's `HEAD` is not `<head>`; otherwise it adds to
-     `openspec/trains/<n>.md` the section written by `writeTrainRecord`'s new optional `merge` field,
-     `## Merge` and one line, ``- Direct: GitHub reported `CLEAN` at `<head>` (every required check
-     passed, no conflict), where it refuses auto-merge; merged with `gh pr merge <number> --merge
-     --match-head-commit` at the head that holds this line, once GitHub reports it `CLEAN` ``, and
-     commits it in the train's checkout (`chore(train): record the direct merge of train <n>`). The
-     existing rule then gives `push-train` (the local tip is ahead of the pull request's head), never
-     with force;
-   - once the record at the head holds that section and GitHub reports the head `CLEAN`, the new
-     session step `merge-train`, `{ n, number, head, command: ['gh', 'pr', 'merge', <number>,
-     '--merge', '--match-head-commit', <head>] }`.
-   The record's commit touches only `openspec/`, so the record stays current (`staleness`'s
-   `isOpenspec` rule, `recordProblem`), but it moves the head and the required checks run again: while
-   they run GitHub reports `BLOCKED`, and a record that already holds the `## Merge` section then ends
-   `train-checks` (waiting on GitHub) and asks for no auto-merge, so the line is never merged by an
-   automatic merge (bound 4's escalation below). `train-loop.mjs` reads the section with its own
-   `readMerge(text)` beside `readRuns`; `parseTrainRecord` (`deliver-check.mjs`) is not changed and
-   reads a record holding it as the same record (it reads only the facts and sections it names).
-   `depart --update` (`updateTrain`) rewrites the record from `parseTrainRecord`'s fields, so a train
-   brought up to date drops the section and is judged `CLEAN` again at its new head. A refusal of
-   `--auto` that races a check finishing (read `BLOCKED`, `CLEAN` when the command runs) needs no
-   rule of its own: the next `next --after` reads `CLEAN` and gives `record-direct-merge`, whose
-   progress key differs. After the merge the existing steps follow (`close-boarded-pr`,
-   `clean-train`, then `train-nothing`). `record-direct-merge` and `merge-train` join the `## Train`
-   part's list of session steps run alone in Bash ("Never add a flag to it"); `ship-change`'s "never
-   merges directly" is the change's own pull request's and is not touched. `deliver-check.mjs`'s
-   `enable-auto-merge` (a change's own pull request, an archive's) is not changed: see "Not widened"
-   below. The bounds, each with the row of the table below that proves it:
+   follows; on the same day, choosing option C of the plan's escalation, the coordinator replaced
+   bound 4's record in the train file by the merge commit's body. In `nextAction`
+   (`train-loop.mjs`), `trunk-auto`, after the checks, the record and the merge setup pass exactly as
+   today, an open train pull request with no `autoMergeRequest` whose `mergeStateStatus` is `CLEAN`
+   gives one step, read from the same `gh pr list` fields the loop reads now (`trainPrs`,
+   `train-loop.mjs:190`), so no new GitHub call: the new session step `merge-train`, `{ n, number,
+   head, command: ['gh', 'pr', 'merge', <number>, '--merge', '--match-head-commit', <head>,
+   '--body', <body>] }`, where `<head>` is the pull request's `headRefOid` and `<body>` is exactly
+
+   ```text
+   devkit train <n>: direct merge. GitHub reported pull request #<number> CLEAN at <head> (every required check passed, no conflict), where auto-merge is refused or not needed.
+   ```
+
+   with `<n>`, `<number>` and the full `<head>` filled in (the text holds no backtick, no `$`, no
+   quote and no newline, so the skill runs it as given in Bash). `gh pr merge --body` sets the body
+   of the merge commit GitHub writes on the base, so the record of the direct merge and its reason
+   lands on `main` with the merge itself. Nothing is written in the train's checkout and nothing is
+   pushed before the merge: the head the pull request held when GitHub reported it `CLEAN` is the
+   head merged (`--match-head-commit` refuses any other), and the required checks do not run again.
+   `openspec/trains/<n>.md` is not edited for it, and `writeTrainRecord`, `parseTrainRecord` and
+   `depart --update` (`updateTrain`) are not changed. A refusal of `--auto` that races a check
+   finishing (read `BLOCKED`, `CLEAN` when the command runs) needs no rule of its own: the next
+   `next --after` reads `CLEAN` and gives `merge-train`, whose progress key differs from
+   `enable-auto-merge`'s. After the merge the existing steps follow (`close-boarded-pr`,
+   `clean-train`, then `train-nothing`). `merge-train` joins the `## Train` part's list of session
+   steps run alone in Bash ("Never add a flag to it"); `ship-change`'s "never merges directly" is
+   the change's own pull request's and is not touched. `deliver-check.mjs`'s `enable-auto-merge` (a
+   change's own pull request, an archive's) is not changed: see "Not widened" below. The simulated
+   GitHub of the tests (`test-fixtures.mjs`'s `pr merge` without `--auto`) is extended in two ways,
+   so the rows below can read what GitHub does: a direct merge refuses a `--match-head-commit` that is
+   not the head's tip (as its `--auto` branch already does), and a `--body` becomes the body of the
+   merge commit it writes (`Merge pull request #<number>`, a blank line, the body); with neither
+   option the sim merges as today. The bounds, each with the row of the table below that proves it:
 
    | Bound | The rule in the code | Its test (D-38's rows below) |
    |---|---|---|
-   | 1. Only a train's own pull request is merged directly, never a change's own | `merge-train` and `record-direct-merge` come only from `nextAction`'s `open`, a pull request of `trainPrs` (head `train/<n>`); `deliver-check.mjs` gives a change's own pull request `enable-auto-merge` with `--auto` as today, or boards it in a train project | `helper-conductor D-38 bound 1: a change's own pull request GitHub reports CLEAN ...` (a change's pull request in the `CLEAN` state still gets `enable-auto-merge` with `--auto`, or boards, and the train loop names no `merge-train` for it) |
-   | 2. Only when GitHub reports it `CLEAN` (every required check passed, no conflict), where auto-merge is refused or not needed for that reason | the two steps above only under `mergeStateStatus === 'CLEAN'`, after the failing-checks, record and merge-setup reads | `helper-conductor D-38 trunk-auto: a clean train pull request ... gives record-direct-merge ...`, the race row, and `helper-conductor D-38 bound 2: ... BLOCKED, BEHIND, UNSTABLE, DIRTY, UNKNOWN or HAS_HOOKS, or a check pending ...` (each keeps auto-merge, or `update-train` for `BEHIND`, and the wait) |
-   | 3. Only `gh pr merge <n> --merge --match-head-commit <head>`, never `--admin`, never a force | `merge-train`'s `detail.command` is that literal array; the skill runs it as given | `helper-conductor D-38 bound 3: ... exactly gh pr merge <number> --merge --match-head-commit <head> ...` (`deepEqual` on the argv; no element `--admin`, `--auto` or one starting `--force`) and the whole-way row's `calls.log` (one `pr merge` call with that argv, no call holding `--admin`) |
-   | 4. The train file `openspec/trains/<n>.md` records that the merge was direct and why | `record-merge` writes the `## Merge` section before the merge, in the commit that is merged; only `record-direct-merge` writes it | `helper-conductor D-38 bound 4: ...` rows: the section on `origin/main` after a direct merge, none after an automatic merge, the record's own commit waiting for its checks with no auto-merge, `depart --update` dropping it |
-   | 5. Anything not `CLEAN` keeps the old path | every other `mergeStateStatus` reaches the code of `913fb492` unchanged (`update-train` for `BEHIND` before the checks, then `enable-auto-merge`, then `train-checks`) | the bound 2 row, and the six edited reads below (each `BLOCKED` before the read) |
-
-   **Bound 4's escalation.** The train file is merged with the train, and nobody pushes to the base
-   (ADR 0002, ADR 0003), so the line that says the merge was direct can only be in the commit that
-   is merged: it is written before the merge, and its commit moves the head. Kept literally, bound 5
-   would then enable auto-merge on that new head while its checks run, and an automatic merge would
-   carry a line that says "direct". The plan therefore narrows bound 5 in one state only: a record
-   that already holds the `## Merge` section, at a head GitHub does not report `CLEAN`, ends
-   `train-checks` instead of asking for auto-merge (a failing check or a stale record still ends
-   blocked; `BEHIND` still gives `update-train`, which drops the section). The other way is the line
-   written after the merge, on the base, by the next train's departure (a note in the common git
-   directory carried into `openspec/trains/<n>.md` on train `<n+1>`), which keeps bound 5 literal and
-   lands the record a whole train late, or never when no train follows. The coordinator confirms the
-   narrowing or picks the other way before the re-approval; the uncommitted revision of `ADR 0041`
-   says "Any other status keeps decision 9's path", which the adr-author amends for that one state if
-   the narrowing stands (task 7.20a).
+   | 1. Only a train's own pull request is merged directly, never a change's own | `merge-train` comes only from `nextAction`'s `open`, a pull request of `trainPrs` (head `train/<n>`); `deliver-check.mjs` gives a change's own pull request `enable-auto-merge` with `--auto` as today, or boards it in a train project | `helper-conductor D-38 bound 1: a change's own pull request GitHub reports CLEAN ...` (a change's pull request in the `CLEAN` state still gets `enable-auto-merge` with `--auto`, or boards, and the train loop names no `merge-train` for it) |
+   | 2. Only when GitHub reports it `CLEAN` (every required check passed, no conflict), where auto-merge is refused or not needed for that reason | `merge-train` only under `mergeStateStatus === 'CLEAN'`, after the failing-checks, record and merge-setup reads | `helper-conductor D-38 trunk-auto: a clean train pull request ... gives merge-train ...`, the race row, and `helper-conductor D-38 bound 2: ... BLOCKED, BEHIND, UNSTABLE, DIRTY, UNKNOWN or HAS_HOOKS, or a check pending ...` (each keeps auto-merge, or `update-train` for `BEHIND`, and the wait) |
+   | 3. Only `gh pr merge <n> --merge --match-head-commit <head>` (with bound 4's `--body <body>`), never `--admin`, never `--auto`, never a force | `merge-train`'s `detail.command` is that literal array with the record's `--body` (bound 4) and nothing else; the skill runs it as given | `helper-conductor D-38 bound 3: ... exactly gh pr merge <number> --merge --match-head-commit <head> --body <text> ...` (`deepEqual` on the argv, the body's text compared whole; no element `--admin`, `--auto` or one starting `--force`) and the whole-way row's `calls.log` (one `pr merge` call with that argv, no call holding `--admin` or `--auto`) |
+   | 4. The direct merge is recorded, with its reason, in the merge commit's body on the base | the `--body <body>` of `merge-train`'s argv, the text above; no commit is added to the train branch for it | `helper-conductor D-38 bound 4: ...` rows: no commit on the train branch before the merge (its head equals `--match-head-commit`'s value and the pull request's `headRefOid`, the checkout's `HEAD` unchanged by `next`), and on the whole way `git log -1 --format=%B` of `origin/main`'s merge commit holding the body, no `push-train` between the `CLEAN` read and the merge, `origin/main`'s `openspec/trains/<n>.md` the record the departure wrote; after an automatic merge no such body |
+   | 5. Anything not `CLEAN` keeps the old path, auto-merge and the wait | every other `mergeStateStatus` reaches the code of `913fb492` unchanged (`update-train` for `BEHIND` before the checks, then `enable-auto-merge`, then `train-checks`) | the bound 2 row, and the six edited reads below (each `BLOCKED` before the read) |
 2. **Every train end has its `train-end` kind (task 7.20b).** `train-end` gains the kind `blocked`
    with `--question <text>` (required with it, refused with any other kind): it writes
    `ownerWaits['@train'] = ownerLine('decision', now, { questions: [<text>] })` and `train.hold =
@@ -2881,8 +2863,9 @@ The rules:
    are the adr-author's revision of `ADR 0041` (its Amends line and decision 12), reviewed by the
    adr-reviewer agent, before the plan's re-approval is recorded, as task 7.1 was. The revision
    names rule 1's five bounds; the uncommitted revision of 2026-11-29 already names bounds 1 to 5,
-   and it gains, if the coordinator keeps bound 4's narrowing, the one state where a record holding
-   the `## Merge` section waits for its checks instead of asking for auto-merge.
+   and its bound 4 now names the merge commit's body (`gh pr merge --body`, the text of rule 1)
+   instead of the train file, with bound 5 literal: anything not `CLEAN` keeps auto-merge and the
+   wait.
 
 **Not widened.** The same refusal can meet `deliver-check.mjs`'s `enable-auto-merge` on a change's
 or an archive's pull request whose checks already passed. In a train project a change's own pull
@@ -2980,7 +2963,7 @@ does" ("A train claim with no end").
 `BLOCKED_PARAMS` already hold, so neither sample table is edited; the two tests that render every key
 (`change-loop replies: no internal term in either language`, `roadmap-loop replies: a blocked line
 renders every blocked reason in both languages`) render it. No reply key is added to `train-loop.mjs`
-(`record-direct-merge` and `merge-train`, like `enable-auto-merge`, have no reply; `record-merge`'s refusals reuse `train-blocked`), so the key list of
+(`merge-train`, like `enable-auto-merge`, has no reply), so the key list of
 `delivery-train-after.test.mjs:178` is not edited.
 
 **The tests that change** (searched by the step, the field and the key, not only by the literal
@@ -2999,27 +2982,25 @@ are another step and stay; the `mergeGate` rows with a live train claim stay tru
 is busy).
 
 **The rows of D-38** (no test file is added or moved, so `scripts/test-map.json` is not edited:
-`train-loop.mjs`'s key selects the four `delivery-train-*` files; `roadmap-loop.mjs`'s and
+`train-loop.mjs`'s key selects the four `delivery-train-*` files; `test-fixtures.mjs`, edited for
+rule 1's sim, is a `shared` key, so `--own-files` selects every test file that imports it; `roadmap-loop.mjs`'s and
 `run-file.mjs`'s select `roadmap-loop-conductor.test.mjs`, `roadmap-loop.test.mjs`,
 `tick-gate.test.mjs` (`run-file.mjs`) and `guard.test.mjs`; `guard.mjs`'s selects `guard.test.mjs` and
 `roadmap-loop-conductor.test.mjs`; `change-loop.mjs`'s selects `change-loop-next.test.mjs`):
 
 | Test file | Test | Task | Expected before the task |
 |---|---|---|---|
-| `delivery-train-next.test.mjs` | `helper-conductor D-38 trunk-auto: a clean train pull request with green checks, a current record and no Merge section gives record-direct-merge; record-merge commits the Merge section naming CLEAN at that head and the refused auto-merge, and push-train follows` (bounds 2 and 4) | 7.20 | new, red (`enable-auto-merge`) |
-| `delivery-train-next.test.mjs` | `helper-conductor D-38 bound 3: a clean train pull request whose record holds the Merge section gives merge-train, its command exactly gh pr merge <number> --merge --match-head-commit <head>, with no --auto, no --admin and no --force` (`deepEqual` on `detail.command`; no element `--admin`, `--auto`, or one starting `--force`) | 7.20 | new, red (`enable-auto-merge`) |
+| `delivery-train-next.test.mjs` | `helper-conductor D-38 trunk-auto: a clean train pull request with green checks, a current record and no auto-merge gives merge-train, not enable-auto-merge, and no record-direct-merge or push-train step comes before it` (bound 2) | 7.20 | new, red (`enable-auto-merge`) |
+| `delivery-train-next.test.mjs` | `helper-conductor D-38 bound 3: a clean train pull request gives merge-train, its command exactly gh pr merge <number> --merge --match-head-commit <head> --body <text>, with no --auto, no --admin and no --force` (`deepEqual` on `detail.command`, the body's text written out whole in the test with `<n>`, `<number>` and `<head>` filled in; no element `--admin`, `--auto`, or one starting `--force`) | 7.20 | new, red (`enable-auto-merge`) |
+| `delivery-train-next.test.mjs` | `helper-conductor D-38 bound 4: merge-train adds no commit to the train branch: the train branch's head before the merge equals the --match-head-commit value and the pull request's headRefOid, and the checkout's HEAD and origin's train/<n> are unchanged by next` | 7.20 | new, red (`enable-auto-merge`, no `--match-head-commit` value to read) |
 | `delivery-train-next.test.mjs` | `helper-conductor D-38 bound 2: a train pull request GitHub reports BLOCKED, BEHIND, UNSTABLE, DIRTY, UNKNOWN or HAS_HOOKS, or with a check pending, keeps the old path: update-train for BEHIND, enable-auto-merge with --auto pinned to its head for every other: auto-merge already on ends train-auto-merge-on, CLEAN included` (bounds 2 and 5, one `setPr` per status) | 7.20 | new: pins what passes, seen passing |
-| `delivery-train-next.test.mjs` | `helper-conductor D-38 bound 1: a change's own pull request GitHub reports CLEAN gets deliver-check's enable-auto-merge with --auto on the path of a project with no train (a conducted run's openspec-only change) and boards with a file outside openspec/, and train-loop's next names its number in no merge-train or record-direct-merge` | 7.20 | new: pins what passes, seen passing |
-| `delivery-train-next.test.mjs` | `helper-conductor D-38 bound 4: a record holding the Merge section at a head whose checks still run (BLOCKED) ends train-checks and asks for no auto-merge` | 7.20 | new, red (`enable-auto-merge`) |
-| `delivery-train-next.test.mjs` | `helper-conductor D-38 bound 4: record-merge refuses a missing checkout, an unreadable record, or a checkout whose HEAD is not the head it was given, and parseTrainRecord reads a record with the Merge section as the same record` | 7.20 | new, red (no `record-merge` verb) |
-| `delivery-train-next.test.mjs` | `helper-conductor D-38 trunk-auto: enable-auto-merge refused for clean status, then next --after it gives record-direct-merge, not train-blocked` (read `BLOCKED`, the status set `CLEAN` before the second read) | 7.20 | new, red (`train-blocked`) |
+| `delivery-train-next.test.mjs` | `helper-conductor D-38 bound 1: a change's own pull request GitHub reports CLEAN gets deliver-check's enable-auto-merge with --auto on the path of a project with no train (a conducted run's openspec-only change) and boards with a file outside openspec/, and train-loop's next names its number in no merge-train` | 7.20 | new: pins what passes, seen passing |
+| `delivery-train-next.test.mjs` | `helper-conductor D-38 trunk-auto: enable-auto-merge refused for clean status, then next --after it gives merge-train, not train-blocked` (read `BLOCKED`, the status set `CLEAN` before the second read) | 7.20 | new, red (`train-blocked`) |
 | `delivery-train-next.test.mjs` | `helper-conductor D-38 trunk-auto: a clean pull request with a failing check, a stale record or no merge setup still ends blocked and is not merged` | 7.20 | new: pins what passes, seen passing |
 | `delivery-train-next.test.mjs` | `delivery-train P9 N8: trunk-auto with auto-merge off enables it with --merge, pinned to the train head` | 7.20 | edited: the pull request `BLOCKED` (invariant, layer and suite above) |
 | `delivery-train-depart.test.mjs`, `delivery-train-after.test.mjs` | the five reads named above | 7.20 | edited: the pull request `BLOCKED`, the checks pending in the whole-way cases |
-| `delivery-train-after.test.mjs` | `helper-conductor D-38 the whole way in trunk-auto with the checks green at the read: depart, push-train, open-train-pr, record-direct-merge, push-train, merge-train, the close and clean steps, train-nothing; calls.log holds one pr merge with exactly --merge --match-head-commit <head>, no --auto and no --admin, and origin/main's openspec/trains/<n>.md holds the Merge section` (bounds 3 and 4) | 7.20 | new, red (`enable-auto-merge`) |
-| `delivery-train-after.test.mjs` | `helper-conductor D-38 bound 4: the whole way in trunk-auto with a check running at the read: enable-auto-merge, GitHub's merge, and origin/main's openspec/trains/<n>.md with no Merge section` | 7.20 | new: pins what passes, seen passing |
-| `delivery-train-after.test.mjs` | `helper-conductor D-38 bound 4: depart --update on a train whose record holds the Merge section rewrites the record without it` | 7.20 | new, red (no `record-merge` verb to write the section) |
-| `delivery-train-archives.test.mjs` | `delivery-train record: the record the departure writes parses back to what was written, with a fence of four backticks in a failure` (its `doesNotMatch(plain, /## Left\|## Runs\|## Failure/)` reads the section list) | 7.20 | K: a record with no `merge` field writes no `## Merge` section |
+| `delivery-train-after.test.mjs` | `helper-conductor D-38 bound 4: the whole way in trunk-auto with the checks green at the read: depart, push-train, open-train-pr, merge-train, the close and clean steps, train-nothing; calls.log holds one pr merge with exactly --merge --match-head-commit <head> --body <text>, no --auto and no --admin; the drive's steps hold no push-train between the CLEAN read and the merge, origin's train/<n> just before the merge is <head>; git log -1 --format=%B of origin/main's merge commit holds the body, and origin/main's openspec/trains/<n>.md is the record the departure wrote` (bounds 3 and 4; the sim's `--match-head-commit` and `--body` of rule 1) | 7.20 | new, red (`enable-auto-merge`) |
+| `delivery-train-after.test.mjs` | `helper-conductor D-38 bound 4: the whole way in trunk-auto with a check running at the read: enable-auto-merge, GitHub's merge, and origin/main's merge commit body holds no direct-merge line` (bound 5) | 7.20 | new: pins what passes, seen passing |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-18 train-end: a blocked end writes the @train line of gate decision with its question, releases the claim, and answered clears it; --question is refused with any other kind and needed with blocked` | 7.20b | new, red (usage error) |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-18 train claim: a live claim whose heartbeat is older than the idle bound, with no train lock and no @train entry in the ledger, is claimed again by the next tick` (`DEVKIT_TRAIN_IDLE_MS`) | 7.20b | new, red (`nothing-ready`) |
 | `roadmap-loop-conductor.test.mjs` | `conductor AC-18 train claim: an idle-old heartbeat with the train lock live, a live @train suite or trainWaiting in the ledger, or a fresh heartbeat, keeps the claim busy` | 7.20b | new: pins what passes, seen passing |
@@ -3096,8 +3077,8 @@ is busy).
 | Free a change's place while it waits for the owner at a load stage (D-37, the `place` holds) | The answer resumes the change at once, so the answered change and the one that took its place would load the machine together, which `ADR 0041` decision 13 counts places to prevent |
 | Record a wait when GitHub refuses auto-merge on a clean train pull request (D-38 (a)) | Nothing would ever merge it: GitHub merges on auto-merge only, which it will not enable on that pull request, so the wait would end at the claim's staleness, the defect itself |
 | Merge every clean pull request directly, the change's and the archive's too (D-38 (a)) | That is ADR 0002's Decision for every project and `ship-change`'s contract, not this change's; in a train project a change's own pull request never merges by auto-merge, and the round 4 recipe records whether the archive's path meets the refusal |
-| Write the direct-merge line after the merge, carried onto the base by the next train's departure (D-38 (a), bound 4) | Keeps bound 5 literal, but the record lands a whole train late, or never when no train follows; kept as the other way of bound 4's escalation |
-| Name the direct merge in the merge commit's body (`gh pr merge --body`) instead of the train file (D-38 (a), bound 4) | Bound 3 allows only `gh pr merge <n> --merge --match-head-commit <head>`, and bound 4 names the train file |
+| Record the direct merge in `openspec/trains/<n>.md` before the merge, in a commit on the train branch (D-38 (a), bound 4 as first written) | The commit moves the head, the required checks run again, and while they run bound 5 kept literally would enable auto-merge on a record that says "direct"; it needed bound 5 narrowed for that state, which the coordinator declined (option C) |
+| Write the direct-merge line after the merge, carried onto the base by the next train's departure (D-38 (a), bound 4) | Keeps bound 5 literal, but the record lands a whole train late, or never when no train follows; the merge commit's body lands with the merge |
 | Run the train's merge through `gh pr merge --auto` and read its stderr for "clean status" (D-38 (a)) | It depends on GitHub's wording; `mergeStateStatus` is a field the loop already reads, and the same read covers the race |
 | Let the train claim go stale as a change's does, and lower `CLAIM_STALE_MS` (D-38 (a)) | A change's helper can legitimately work for an hour between `helper-next` calls (a review round, a long gate); the train's work is a whole suite that its lock and the ledger already show, so only the train's bound can be short |
 | Allow every write of `retro.md` by the session that holds the claim (D-38 (b)) | The answers are the owner's gate (`ADR 0041` decision 6); the claim alone would let a tick write them, which the guard exists to refuse |
@@ -3228,8 +3209,8 @@ the rewritten recipe.
   (`testRunCmd`, `USAGE`, `capSentence`, task 7.17), `change-loop.mjs` (`decide`'s guard,
   `needsCommit`, the `handed` fact in `nextAction`, the `blocked-why.gate-form` key, task 7.18) and
   `deliver-check.mjs` (`parseTasks`' `text` field, task 7.18); D-38 in `train-loop.mjs` (`nextAction`'s
-  `record-direct-merge` and `merge-train`, the `record-merge` verb and `USAGE`, `writeTrainRecord`'s
-  `merge` field and `readMerge`, task 7.20), `roadmap-loop.mjs` (`trainEndCmd`'s `blocked`, `conductedStop`'s train
+  `merge-train` with its `--body`, task 7.20) and `test-fixtures.mjs` (the sim's direct `pr merge`
+  reads `--match-head-commit` and `--body`, task 7.20), `roadmap-loop.mjs` (`trainEndCmd`'s `blocked`, `conductedStop`'s train
   claim, the tick's claim, the sweep, `mergeGate`, the stop's end, `testRunCmd`'s heartbeat, task
   7.20b; `helperNext`'s `write-refused` and `tick`'s pruning, task 7.22), `run-file.mjs`
   (`trainClaimBusy`, `trainAtWork`, `TRAIN_IDLE_MS`, task 7.20b; `CLAIM_STALE_MS` exported again,
@@ -3293,6 +3274,7 @@ the rewritten recipe.
   `plugins/openspec/hooks/change-loop-declared.test.mjs`, `plugins/openspec/skills/devkit/SKILL.md`,
   `docs/openspec-flow.md` ("The test capacity"), the four `schema.yaml` files and
   `openspec/roadmaps/coordinator.md`; for D-38 `plugins/openspec/hooks/train-loop.mjs`,
+  `plugins/openspec/hooks/test-fixtures.mjs` (the sim's direct merge),
   `plugins/openspec/hooks/roadmap-loop.mjs`, `plugins/openspec/hooks/run-file.mjs`,
   `plugins/openspec/hooks/guard.mjs`, `plugins/openspec/hooks/change-loop.mjs`,
   `plugins/openspec/hooks/delivery-train-next.test.mjs`, `plugins/openspec/hooks/delivery-train-depart.test.mjs`,
@@ -3367,7 +3349,7 @@ review of the record that refuses the direct merge of a clean train pull request
 | Phase 7: the re-hand read by its open tasks, `needsCommit`, the `handed` fact, `parseTasks`' `text`, the `gate-form` key, the delta (D-37 (b), task 7.18) | 2.5 | Core | MEDIUM |
 | Phase 7: the schemas' tasks sentences, their test, the roadmap line ticked (D-37 (c), task 7.19) | 1 | Documentation | LOW |
 | Phase 7: the record's revision for the clean train merge and the idle train claim, its review (D-38 (a)4, task 7.20a) | 1 | Documentation | MEDIUM |
-| Phase 7: `record-direct-merge` and `merge-train` on a clean train pull request within the five bounds, the `record-merge` verb, the six edited reads, the two whole-way cases, the delta (D-38 (a)1, task 7.20) | 4 | Core | MEDIUM |
+| Phase 7: `merge-train` with its `--body` on a clean train pull request within the five bounds, the sim's `--match-head-commit` and `--body`, the six edited reads, the two whole-way cases, the delta (D-38 (a)1, task 7.20) | 4 | Core | MEDIUM |
 | Phase 7: `train-end --kind blocked`, the skill's map of the train's ends, the stop lock on the train claim, `trainClaimBusy` and `trainAtWork` in every reader, the heartbeat of `test-run --train` (D-38 (a)2 and (a)3, task 7.20b) | 4 | Core | HIGH |
 | Phase 7: the retro's proposals by the claim's session, the claim bound moved, the skill's sentence (D-38 (b), task 7.21) | 2 | Core | MEDIUM |
 | Phase 7: the tick's refusal line, `helper-next`'s `write-refused`, the key, the pruning, the skill's sentence (D-38 (c), task 7.22) | 2 | Core | MEDIUM |
@@ -3459,15 +3441,14 @@ review of the record that refuses the direct merge of a clean train pull request
   back with `--after` and ends `train-blocked` naming it, and rule 2 records it as `train-end --kind
   blocked` with the owner's line, so the train claim is released either way; the record's review
   trigger (ADR 0002's) covers a change in how GitHub treats required checks.
-- The direct-merge record's commit costs the train one more run of its required checks (MEDIUM × LOW:
-  the minutes of a `check` and a `devkit-reviews` run before the merge): the commit touches only
-  `openspec/trains/<n>.md`, so the record stays current and the run ends `train-checks`, a wait on
-  GitHub, never blocked; the stall it replaces was two hours (round 3), and round 4 records the
-  minutes between `record-direct-merge` and `merge-train`.
-- A record holding the `## Merge` section is merged by auto-merge anyway (LOW × MEDIUM: the train file
-  says "direct" for an automatic merge): only `record-direct-merge` writes the section, a record
-  holding it is never given `enable-auto-merge` (bound 4's narrowing), and `depart --update` drops it;
-  the bound 4 rows pin each path.
+- GitHub drops or rewrites the `--body` of a merge commit (LOW × MEDIUM: the direct merge would leave
+  no record on the base): `gh pr merge --body` is the documented body of the merge commit, and round 4
+  reads it back on `main` with `git log -1 --format=%B <merge sha>`; a merge commit without it is a
+  new defect the recipe records and stops on.
+- The head moves between the `CLEAN` read and the merge (LOW × LOW: a push to the train branch in
+  those seconds): `--match-head-commit <head>` makes GitHub refuse the merge, the step comes back with
+  `--after` and ends `train-blocked` naming it, as for any refused merge above; the bound 4 row of
+  the sim pins that the loop itself adds no commit.
 - The idle bound takes over a train session that is still working (LOW × MEDIUM: two sessions drive
   one train): the bound counts only time with no departure lock, no `@train` ledger entry and no
   renewed heartbeat; `train-loop.mjs next` is safe to call twice (it re-reads git and GitHub, takes
@@ -3481,13 +3462,16 @@ review of the record that refuses the direct merge of a clean train pull request
   read only for that session since its claim; `tick` drops the lines older than the claim bound.
 
 **Assumptions** (each the place the plan breaks if reality differs):
+- `gh pr merge <n> --merge --body <text>` writes `<text>` as the body of the merge commit on the base
+  (the `gh pr merge` manual: `--body` is the merge commit's body); round 4 reads it back.
 - GitHub refuses `gh pr merge --auto` on a pull request it reports `CLEAN` and accepts a direct
   merge of it that the ruleset allows (`proof/run-real-4.md`, round 3: "clean status" on #11, then
   the coordinator's `gh pr merge 11 --merge` merged it); `mergeStateStatus` is `CLEAN` exactly when
   GitHub could merge it now (GitHub's GraphQL `MergeStateStatus`).
 - A push to a train pull request's head makes GitHub run its required checks again and report it
   `BLOCKED` until they pass, then `CLEAN` (GitHub's `MergeStateStatus`; the ruleset of ADR 0022
-  decision 11); round 4 records the status read after `record-direct-merge`'s push.
+  decision 11); the direct merge adds no push, so this is read only by the race of rule 1 and by a
+  train brought up to date, whose new head waits for its checks with auto-merge (bound 5).
 - A hook input of `Write`, `Edit` and `MultiEdit` carries the text written (`content`, `old_string`
   and `new_string`, `edits`), as the guard's existing readers of those fields assume.
 - The scheduled-tasks tool's names are `mcp__scheduled-tasks__{create,list}_scheduled_task`, and

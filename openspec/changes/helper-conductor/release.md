@@ -45,11 +45,11 @@ marketplace: minor
   exactly `Gate:`, and the `devkit-lite` one adds that a small item is one phase.
 - **devkit-openspec**: a conducted run's train no longer strands: in `trunk-auto` a train pull
   request GitHub can already merge (its checks passed, its record current) is merged with a merge
-  commit pinned to its head (`gh pr merge <n> --merge --match-head-commit <head>`, never `--admin`),
-  the step `merge-train`, after the step `record-direct-merge` writes in `openspec/trains/<n>.md`
-  that the merge is direct and why, instead of asking for auto-merge, which GitHub refuses on such a
-  pull request; a change's own pull request and any pull request GitHub does not report `CLEAN`
-  keep auto-merge; every end of the train's drive is recorded with `train-end`, whose
+  commit pinned to its head, the step `merge-train` (`gh pr merge <n> --merge --match-head-commit
+  <head> --body <text>`, never `--admin`, never `--auto`), whose merge commit's body says the merge
+  is direct and why, instead of asking for auto-merge, which GitHub refuses on such a pull request;
+  nothing is committed or pushed on the train before that merge; a change's own pull request and any
+  pull request GitHub does not report `CLEAN` keep auto-merge and the wait; every end of the train's drive is recorded with `train-end`, whose
   new `--kind blocked --question <text>` writes the owner's line for a blocked train; the stop lock
   covers a tick's session holding the train's claim; and a train claim whose session ended with no
   departure at work is claimed again by a tick 15 minutes after its heartbeat, which

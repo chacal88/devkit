@@ -92,10 +92,15 @@
     Mac's round 3, pull request #11, two hours). The bounds: the loop merges directly only a
     train's own pull request, never a change's own pull request; only when GitHub reports it
     `CLEAN` (every required check passed, no conflict) and auto-merge was refused, or is not needed,
-    for that reason; only with `gh pr merge <n> --merge --match-head-commit <head>`, never `--admin`
-    and never a force; and it records in the train file (`openspec/trains/<n>.md`) that the merge
-    was direct and why. Any other status keeps decision 9's path: auto-merge enabled, and the loop
-    waits. The ruleset of decision 11 still gates the merge: its required checks and its strict rule
+    for that reason; only with `gh pr merge <number> --merge --match-head-commit <head> --body
+    "<that text>"`, never `--admin` and never a force, where `<number>` is the pull request, `<n>`
+    the train and the text is exactly `devkit train <n>: direct merge. GitHub reported pull request
+    #<number> CLEAN at <head> (every required check passed, no conflict), where auto-merge is
+    refused or not needed.` (no backtick, dollar sign, quote or newline, so it runs in Bash as
+    given; design D-38 (a)1, task 7.20); that body is the record that the merge was direct and why: it is written by the merge
+    itself, so the head does not move, the required checks do not run again, and the record sits on
+    `main` with the merge; the train file (`openspec/trains/<n>.md`) is not edited for it. Anything
+    not `CLEAN` keeps decision 9's path: auto-merge enabled, and the loop waits. The ruleset of decision 11 still gates the merge: its required checks and its strict rule
     apply to a direct merge as to an automatic one, and `--match-head-commit` pins the head the
     train record was judged at. This is not ADR 0002's (0002-merge-without-the-owner-opt-in.md)
     rejected alternative "the skill merges directly at 8/8": that option was rejected because "the
@@ -363,8 +368,9 @@ roadmap, and the coordinator's session decided on 2026-11-28 how the one schedul
     second departure. `test-run --train` renews the heartbeat while the suite runs, and the stop of
     the session that holds the train claim is refused once while no train end is recorded. A
     change's claim keeps its two-hour bound. In `trunk-auto` a train pull request GitHub reports
-    `CLEAN` is merged directly within the bounds the Amends line on ADR 0022 decision 9 states;
-    any other status gets auto-merge as before. It dispatches only while no train claim is live, so one
+    `CLEAN` is merged directly within the bounds the Amends line on ADR 0022 decision 9 states,
+    with `--match-head-commit` and the record of the direct merge in the merge commit's body;
+    anything not `CLEAN` keeps auto-merge and the wait. It dispatches only while no train claim is live, so one
     train runs at a time and a change that boards meanwhile waits for the next. The train's claim and
     its owner wait live in the default run file, whichever roadmaps run. A train end that needs
     the owner (a `trunk` model's merge) is a `waits-for-owner` line.
@@ -416,8 +422,9 @@ roadmap, and the coordinator's session decided on 2026-11-28 how the one schedul
   ADR 0022 had refused (Mitigated: only after a change has boarded, one train at a time, and never
   outside a conducted run). The loop merges a train pull request itself when GitHub reports it
   `CLEAN` (Mitigated: only a train's own pull request, only `CLEAN`, `--match-head-commit`, never
-  `--admin` or a force, the ruleset still gating it, and the train file saying the merge was direct
-  and why). An idle train claim is taken over after 15 minutes (Mitigated: only while no departure
+  `--admin` or a force, the ruleset still gating it, and the merge commit's body saying the merge
+  was direct and why, written by the merge itself so the head does not move and the checks do not
+  run again). An idle train claim is taken over after 15 minutes (Mitigated: only while no departure
   lock and no `@train` ledger entry show the train at work, and the next drive starts no second
   departure). Test runs wait while a train departs (Mitigated: the train's run no
   longer competes with five gates, and a pull request of `openspec/` files spends no train). The
@@ -445,7 +452,9 @@ a train departs, or a pull request whose files are all under `openspec/` is foun
 train; such a pull request is found merged without the live-document test files passing on its
 head, or while a train is under way, or a suite test that reads a live repository document is found
 outside the conductor's list; a direct merge is found on a pull request that is not a train's, on
-a status other than `CLEAN`, with `--admin` or a force, or with no line in its train file; an idle
+a status other than `CLEAN`, with `--admin` or a force, without `--match-head-commit`, or with a
+merge commit whose body does not say the merge was direct and why, or the train file is found
+edited to record it; an idle
 train claim is found taken over while its departure or its suite was at work.
 
 ## Alternatives considered

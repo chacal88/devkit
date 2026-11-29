@@ -704,7 +704,7 @@ be claimed again by a later tick 15 minutes after its last heartbeat.
 
 #### Scenario: A train pull request GitHub can merge now
 - **WHEN** the train's helper finds the train's pull request with its checks passed, its record current and GitHub reporting it mergeable, in `trunk-auto`
-- **THEN** the helper records the direct merge in the train file, merges the pull request with a merge commit pinned to the head holding that record once GitHub reports it mergeable, records the train merged, and the train's claim is released
+- **THEN** the helper merges the pull request with a merge commit pinned to the head GitHub reported mergeable, adding no commit to the train before it, the merge commit's body naming the direct merge and its reason, records the train merged, and the train's claim is released
 
 #### Scenario: A train the loop blocks
 - **WHEN** the train's drive ends blocked (a step that came back with nothing changed, or a pull request or record it cannot read)

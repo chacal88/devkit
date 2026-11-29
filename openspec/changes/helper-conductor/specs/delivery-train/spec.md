@@ -52,14 +52,16 @@ run on it. An escaped quote inside double quotes SHALL close nothing.
 The departure SHALL push the train branch and open one pull request to the base branch from it. In
 `trunk-auto` devkit SHALL enable auto-merge on it with the merge method `merge`, pinned to its head,
 once its record is green and current and it is not behind, unless GitHub reports the pull request
-mergeable already (`CLEAN`: every required check passed, no conflict). Then devkit SHALL first record
-in the train file `openspec/trains/<n>.md` that the merge is direct and why, and once GitHub reports
-the head holding that record `CLEAN`, SHALL merge it with exactly `gh pr merge <n> --merge
---match-head-commit <head>`, never with `--admin`, `--auto` or a force. devkit SHALL merge directly
-only a train's own pull request, never a change's own pull request or an archive's. Any other
-status SHALL keep the path above (auto-merge enabled, or the train brought up to date when it is
-behind), except that a record already holding the direct merge SHALL wait for its checks with no
-auto-merge asked for. In `trunk` the run SHALL end waiting for the owner's merge.
+mergeable already (`CLEAN`: every required check passed, no conflict). Then devkit SHALL merge it
+at the head GitHub reported `CLEAN` with exactly `gh pr merge <n> --merge --match-head-commit <head>
+--body "<body>"`, never with `--admin`, `--auto` or a force, where `<body>` is `devkit train <n>: direct merge. GitHub reported pull request #<number> CLEAN at <head> (every required check passed, no conflict), where auto-merge is refused or not needed.`
+with the train's number, the pull request's number and the full head filled in, so the merge
+commit on the base branch records that the merge was direct and why. devkit SHALL add no commit to
+the train branch and push nothing to it between that read and the merge, and SHALL NOT edit
+`openspec/trains/<n>.md` for it. devkit SHALL merge directly only a train's own pull request, never
+a change's own pull request or an archive's. Any other status SHALL keep the path above:
+auto-merge enabled and the wait, or the train brought up to date when it is behind. In `trunk` the
+run SHALL end waiting for the owner's merge.
 
 #### Scenario: A departed train not pushed yet
 - **WHEN** the local branch `train/4` holds its record and `origin` has no `train/4`
@@ -74,23 +76,23 @@ auto-merge asked for. In `trunk` the run SHALL end waiting for the owner's merge
 - **THEN** auto-merge is enabled on the train's pull request with the merge method `merge` and its head
 
 #### Scenario: Trunk with automatic merge, the pull request already mergeable
-- **WHEN** the model is `trunk-auto`, the train's record is green and current, its checks passed, auto-merge is off, GitHub reports the train's pull request `CLEAN`, and its record has no direct merge yet
-- **THEN** the next step adds to `openspec/trains/<n>.md` a `## Merge` section saying the merge is direct because GitHub reported `CLEAN` at that head, where it refuses auto-merge, commits it on the train branch and pushes it, never with force, and auto-merge is not asked for
+- **WHEN** the model is `trunk-auto`, the train's record is green and current, its checks passed, auto-merge is off, and GitHub reports the train's pull request `CLEAN`
+- **THEN** the next step merges it directly and auto-merge is not asked for
 
 #### Scenario: The direct merge's command
-- **WHEN** the model is `trunk-auto`, the train's record holds the direct merge, and GitHub reports the train's pull request `CLEAN` at that head
-- **THEN** the next step's command is exactly `gh pr merge <number> --merge --match-head-commit <head>`, with no `--admin`, no `--auto` and no force, and the run after the merge goes on to the merged train's steps
+- **WHEN** the model is `trunk-auto` and GitHub reports the train's pull request `CLEAN` at its head
+- **THEN** the next step's command is exactly `gh pr merge <number> --merge --match-head-commit <head> --body "<body>"` with `<body>` `devkit train <n>: direct merge. GitHub reported pull request #<number> CLEAN at <head> (every required check passed, no conflict), where auto-merge is refused or not needed.`, with no `--admin`, no `--auto` and no force, and the run after the merge goes on to the merged train's steps
 
-#### Scenario: The train file after a direct merge and after an automatic one
+#### Scenario: No commit before the direct merge
+- **WHEN** GitHub reports the train's pull request `CLEAN` at its head and the next step is the direct merge
+- **THEN** the train branch's head when it merges is the head GitHub reported `CLEAN`, the one the command's `--match-head-commit` names, no commit was added to the train branch or pushed since that read, and `openspec/trains/<n>.md` is the record the departure wrote
+
+#### Scenario: The base after a direct merge and after an automatic one
 - **WHEN** one train's pull request was merged directly and another's by auto-merge
-- **THEN** the base's `openspec/trains/<n>.md` of the first holds the `## Merge` section naming the direct merge and its reason, and the second's holds none
-
-#### Scenario: The direct merge's record while its checks run
-- **WHEN** the train's record holds the direct merge and GitHub reports its head `BLOCKED` while the checks run again on it
-- **THEN** the run ends waiting on GitHub for the checks and auto-merge is not asked for
+- **THEN** the body of the first's merge commit on the base branch holds the direct merge's text naming `CLEAN` and the head, and the second's merge commit holds no such text
 
 #### Scenario: A train pull request that is not clean
-- **WHEN** the model is `trunk-auto`, the train's record has no direct merge, and GitHub reports the train's pull request `BLOCKED`, `UNSTABLE`, `DIRTY`, `UNKNOWN` or `HAS_HOOKS`, or a check still runs
+- **WHEN** the model is `trunk-auto` and GitHub reports the train's pull request `BLOCKED`, `UNSTABLE`, `DIRTY`, `UNKNOWN` or `HAS_HOOKS`, or a check still runs
 - **THEN** auto-merge is enabled on it with the merge method `merge` pinned to its head as before, and it is not merged directly
 
 #### Scenario: A change's own pull request GitHub reports clean
@@ -99,7 +101,7 @@ auto-merge asked for. In `trunk` the run SHALL end waiting for the owner's merge
 
 #### Scenario: Auto-merge refused because the checks finished meanwhile
 - **WHEN** auto-merge was asked for while a check ran, GitHub refused it because the pull request had become mergeable, and the loop is called again with that step's progress key
-- **THEN** the next step records the direct merge in the train file, and the run does not end blocked
+- **THEN** the next step is the direct merge with its `--body`, and the run does not end blocked
 
 #### Scenario: Automatic merge already on
 - **WHEN** the model is `trunk-auto` and auto-merge is on for the train's pull request

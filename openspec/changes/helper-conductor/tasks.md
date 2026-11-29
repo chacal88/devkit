@@ -1024,33 +1024,36 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   `python3 scripts/check.py` exits 0.
 - [ ] 7.20a The record (D-38 (a)4): hand the adr-author the revision of `ADR 0041`: its Amends line and
   a note that rule (a)1 amends ADR 0022 decision 9 for a train pull request GitHub reports `CLEAN`
-  (merged by `gh pr merge --merge --match-head-commit`, which the ruleset still gates, never
+  (merged by `gh pr merge --merge --match-head-commit --body`, which the ruleset still gates, never
   `--admin`), and why that is not ADR 0002's rejected "the skill merges directly at 8/8"; decision
   12's "the same live and stale rules as a change's claim" with the idle train claim of rule (a)3
   (taken over 15 minutes after its heartbeat when no departure lock and no `@train` ledger entry
-  show the train at work); rule (a)1's five bounds, the record of a direct merge in
-  `openspec/trains/<n>.md` among them, and, if the coordinator keeps bound 4's narrowing, the one
-  state where a record holding the `## Merge` section waits for its checks instead of asking for
-  auto-merge. Then the adr-reviewer agent passes the record. The coordinator records the
-  plan's re-approval only after that pass. Files: `docs/adr/0041-helper-conductor.md`. Check: the
-  adr-reviewer agent passes the record, `grep -c "match-head-commit" docs/adr/0041-helper-conductor.md`
-  and `grep -c "idle train claim" docs/adr/0041-helper-conductor.md` each print at least `1` (both
-  `0` before), `grep -c "openspec/trains/<n>.md" docs/adr/0041-helper-conductor.md` prints at least `1`, and `python3 scripts/check.py` exits 0.
+  show the train at work); rule (a)1's five bounds, bound 4 being the record of the direct merge and
+  its reason in the merge commit's body (`--body`, the text of D-38 (a)1), not in
+  `openspec/trains/<n>.md`, and bound 5 literal (anything not `CLEAN` keeps auto-merge and the wait).
+  Then the adr-reviewer agent passes the record. The coordinator records the plan's re-approval only
+  after that pass. Files: `docs/adr/0041-helper-conductor.md`. Check: the adr-reviewer agent passes
+  the record, `grep -c "match-head-commit" docs/adr/0041-helper-conductor.md` and
+  `grep -c "idle train claim" docs/adr/0041-helper-conductor.md` each print at least `1` (both `0`
+  before), `grep -c -- "--body" docs/adr/0041-helper-conductor.md` prints at least `1`, and
+  `python3 scripts/check.py` exits 0.
 - [ ] 7.20 A clean train pull request is merged directly, within the five bounds (D-38 (a)1, the Mac's
-  defect 15): D-38's 7.20 rows first, test first (the record-direct-merge row, the bound 3 row, the
-  bound 4 rows marked red, the race row and the green whole-way case seen red; the bound 1 row, the
-  bound 2 row, the automatic whole-way case, the still-blocked row and the record K row seen
+  defect 15): D-38's 7.20 rows first, test first (the clean row, the bound 3 row, the bound 4 rows of
+  `delivery-train-next.test.mjs` and of the green whole-way case, and the race row seen red; the
+  bound 1 row, the bound 2 row, the automatic whole-way case and the still-blocked row seen
   passing). In `nextAction` (`train-loop.mjs`), `trunk-auto`, after the checks, the record and the
   merge setup, an open train pull request with no `autoMergeRequest` and `mergeStateStatus` `CLEAN`
-  gives `record-direct-merge` (the new verb `record-merge --n <n> --head <head> --lang <l>` writes
-  the record's `## Merge` section through `writeTrainRecord`'s new `merge` field and commits it in
-  the train's checkout; `push-train` follows) while the record at the head has no such section
-  (`readMerge`), and `merge-train` with `detail.command` exactly `['gh', 'pr', 'merge', <number>,
-  '--merge', '--match-head-commit', <head>]` once it has; a record holding the section at a head
-  GitHub does not report `CLEAN` ends `train-checks` and asks for no auto-merge (bound 4's
-  narrowing, pending the coordinator's confirmation, D-38 (a)1); every other status gives the step
-  of `913fb492` (`update-train` for `BEHIND`, `enable-auto-merge` otherwise). `USAGE` names
-  `record-merge`. The six reads D-38 names (`delivery-train-next.test.mjs`'s N8,
+  gives the session step `merge-train` with `detail.command` exactly `['gh', 'pr', 'merge',
+  <number>, '--merge', '--match-head-commit', <head>, '--body', <body>]`, `<head>` the pull
+  request's `headRefOid` and `<body>` the text of D-38 (a)1 (`devkit train <n>: direct merge. GitHub
+  reported pull request #<number> CLEAN at <head> (every required check passed, no conflict), where
+  auto-merge is refused or not needed.`); it writes nothing in the train's checkout and pushes
+  nothing; every other status gives the step of `913fb492` (`update-train` for `BEHIND`,
+  `enable-auto-merge` otherwise, then `train-checks`). `openspec/trains/<n>.md`,
+  `writeTrainRecord`, `parseTrainRecord` and `depart --update` are not changed. The sim of
+  `test-fixtures.mjs` (`pr merge` without `--auto`) refuses a `--match-head-commit` that is not the
+  head's tip and writes a `--body` as the merge commit's body; with neither option it merges as
+  today. The six reads D-38 names (`delivery-train-next.test.mjs`'s N8,
   `delivery-train-depart.test.mjs:70`, `delivery-train-after.test.mjs:722`, `:907`, `:965`, `:996`)
   set the train pull request `BLOCKED` with the sim's `setPr` before the read, and the three
   whole-way cases leave the checks pending there; each edited test's commit names its invariant
@@ -1059,22 +1062,26 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   files). The rows prove the bounds one by one: bound 1 (a change's own pull request in the `CLEAN`
   state still gets `enable-auto-merge` with `--auto`, or boards), bound 2 and bound 5 (`BLOCKED`,
   `BEHIND`, `UNSTABLE`, `DIRTY`, `UNKNOWN`, `HAS_HOOKS` and a pending check keep auto-merge and the
-  wait), bound 3 (the argv compared whole, no `--admin`, no `--auto`, no `--force`, and `calls.log`
-  of the whole-way case), bound 4 (the `## Merge` section on `origin/main` after the direct merge,
-  none after the automatic one). The `## Train` part of the `devkit` skill lists
-  `record-direct-merge` and `merge-train` among the session steps run alone in Bash; the
-  `delivery-train` delta's MODIFIED requirement "The train's pull request merges with a merge
-  commit" (written with this plan) is the requirement these rows prove. No test file is added;
+  wait), bound 3 (the argv compared whole with its `--body` text, no `--admin`, no `--auto`, no
+  `--force`, and `calls.log` of the whole-way case), bound 4 (no commit on the train branch before
+  the merge: its head equals the `--match-head-commit` value and the pull request's `headRefOid`, no
+  `push-train` between the `CLEAN` read and the merge; `git log -1 --format=%B` of `origin/main`'s
+  merge commit holds the body after the direct merge, and not after the automatic one). The
+  `## Train` part of the `devkit` skill lists `merge-train` among the session steps run alone in
+  Bash; the `delivery-train` delta's MODIFIED requirement "The train's pull request merges with a
+  merge commit" (written with this plan) is the requirement these rows prove. No test file is added;
   `scripts/test-map.json` is not edited (`train-loop.mjs`'s key selects the four `delivery-train-*`
-  files). Files: `plugins/openspec/hooks/train-loop.mjs`,
+  files; `test-fixtures.mjs` is a `shared` key, selected through the files that import it). Files:
+  `plugins/openspec/hooks/train-loop.mjs`, `plugins/openspec/hooks/test-fixtures.mjs`,
   `plugins/openspec/hooks/delivery-train-next.test.mjs`,
   `plugins/openspec/hooks/delivery-train-depart.test.mjs`,
   `plugins/openspec/hooks/delivery-train-after.test.mjs`, `plugins/openspec/skills/devkit/SKILL.md`. Check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-next.test.mjs plugins/openspec/hooks/delivery-train-depart.test.mjs plugins/openspec/hooks/delivery-train-after.test.mjs plugins/openspec/hooks/delivery-train-archives.test.mjs --test-name-pattern="^(helper-conductor D-38|delivery-train)" --concurrency=2`
   passes, `grep -c "helper-conductor D-38 bound [1-4]:" plugins/openspec/hooks/delivery-train-next.test.mjs`
-  prints at least `5` and `grep -c "helper-conductor D-38 bound 4:" plugins/openspec/hooks/delivery-train-after.test.mjs`
-  at least `2`, `grep -c "record-direct-merge" plugins/openspec/skills/devkit/SKILL.md`
-  and `grep -c "merge-train" plugins/openspec/skills/devkit/SKILL.md` each print at least `1`, and
+  prints at least `4` and `grep -c "helper-conductor D-38 bound 4:" plugins/openspec/hooks/delivery-train-after.test.mjs`
+  at least `2`, `grep -c "merge-train" plugins/openspec/skills/devkit/SKILL.md` prints at least `1`,
+  `grep -c "record-merge\|record-direct-merge" plugins/openspec/hooks/train-loop.mjs plugins/openspec/skills/devkit/SKILL.md`
+  prints `0` for each file, and
   `grep -c -- "--admin" plugins/openspec/hooks/train-loop.mjs plugins/openspec/skills/devkit/SKILL.md`
   prints `0` for each file.
 - [ ] 7.20b Every train end releases the train claim, and an idle one is taken over (D-38 (a)2 and (a)3,
