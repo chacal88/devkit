@@ -3,7 +3,7 @@
 
 Change: `multi-roadmaps` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a (sources:
 [requirements.md](requirements.md), [decisions.md](decisions.md), the record
-[`docs/adr/multi-roadmaps.md`](../../../docs/adr/multi-roadmaps.md), cited `ADR [multi-roadmaps]`).
+[`docs/adr/0039-multi-roadmaps.md`](../../../docs/adr/0039-multi-roadmaps.md), cited `ADR 0039`).
 Plan base: the branch at `0a0e1555` (it opened the change on `origin/main` at `6f03a57c`, train 21) and
 has merged nothing since.
 
@@ -44,7 +44,7 @@ Round 29) for several named roadmaps in one repository, each run on its own (who
   every roadmap.
 - **`/devkit status`** prints one line per roadmap (name, done and total) before the board, when a named
   roadmap exists.
-- **The record** `ADR [multi-roadmaps]` (proposed, owner-approved with this plan) amends ADR 0003, ADR
+- **The record** `ADR 0039` (proposed, owner-approved with this plan) amends ADR 0003, ADR
   0010 decision 2 and ADR 0013 decisions 3 and 4; its entry joins the `ADRs:` line of
   `openspec/config.yaml`.
 
@@ -124,7 +124,7 @@ suite runs at the merge.
 ## Decisions cited
 
 ADR 0003, ADR 0010 (decision 2), ADR 0013 (decisions 3, 4), ADR 0014, ADR 0020 (decisions 2, 3, 5),
-ADR 0021 (decisions 2, 4, 6), ADR 0022, ADR 0034, ADR 0036, and `ADR [multi-roadmaps]` (this change's,
+ADR 0021 (decisions 2, 4, 6), ADR 0022, ADR 0034, ADR 0036, and `ADR 0039` (this change's,
 listed in [decisions.md](decisions.md)). Open decisions inherited: none (the repository keeps no
 open-decisions log; requirements.md has no open escalation).
 
