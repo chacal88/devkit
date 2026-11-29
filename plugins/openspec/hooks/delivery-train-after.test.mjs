@@ -17,7 +17,7 @@ import { MESSAGES, render } from './change-loop.mjs';
 import {
   GIT_ENV, git, SUITE, block, trunkAuto, configRepo, startRun, optedIn, GREEN, PENDING, PARTS, recordText, prove, project, addChange, headOf,
   launchTrain, boardedOf, SPEC, train, perform, depEnv, departIn, nextIn, roadmapOfIds, RELEASE_BASE, bumpFiles, gitOf, showOn, addArchive,
-  SUITE_COUNTER, countRuns, recordOn, noScratch, liveTrain, trainLoopFile, endOf, projectConfig,
+  SUITE_COUNTER, countRuns, recordOn, noScratch, liveTrain, trainLoopFile, endOf, projectConfig, reviewsCli, ciIn,
 } from './delivery-train-fixtures.mjs';
 
 // ---------------------------------------------------------------- P9 depart --update
@@ -207,7 +207,7 @@ test('delivery-train docs: the documents follow', () => {
   assert.equal(heads.indexOf('## Train'), heads.indexOf('## Waiting on GitHub') + 1, 'it sits right after Waiting on GitHub');
   const train = sliceOf(skill, '## Train', '## Roadmap');
   for (const re of [/train-loop\.mjs next/, /depart/, /update-train/, /background/, /`end`/, /wait/]) assert.match(train, re, String(re));
-  assert.match(skill, /argument-hint: "change \[<request> \| <change-id> \| <Jira key or link>\] \| roadmap \[<n> \| stop\] \| status \| setup \| train \| project \[<name>\]"/); // project-setup T-30: setup right after status
+  assert.match(skill, /argument-hint: "change \[<request> \| <change-id> \| <Jira key or link>\] \| roadmap \[<name>\] \[round <k>\] \[<n> \| stop\] \| status \| setup \| train \| project \[<name>\]"/); // project-setup T-30: setup right after status
   assert.match(skill, /\/devkit train departs the boarded changes of a project with a delivery train, together on one train\./);
   for (const mode of ['train', 'train-args']) assert.ok(sliceOf(skill, '## Start', '## A new change').includes(`\`${mode}\``), `the start mode ${mode}`);
 
@@ -218,17 +218,6 @@ test('delivery-train docs: the documents follow', () => {
 });
 
 // ---------------------------------------------------------------- 4: devkit-reviews on a train (P11, AC-6, AC-9)
-
-const reviewsCli = join(here, 'deliver-check.mjs');
-// `deliver-check.mjs --ci` as a pull-request run on CI starts it, in `cwd`, with a TMPDIR of the test's own: a scratch
-// worktree the check makes must be gone when it returns, in the folder and in the repository's list.
-function ciIn(cwd, { head, base = 'main', json = false, cli = reviewsCli, env = {} } = {}) {
-  const tmp = tmpFolder('devkit-train-ci-tmp-');
-  const r = spawnSync(process.execPath, [cli, '--ci', ...(json ? ['--json'] : [])], { cwd, encoding: 'utf8', env: { ...GIT_ENV, TMPDIR: tmp, GITHUB_HEAD_REF: head, GITHUB_BASE_REF: base, ...env } });
-  assert.deepEqual(readdirSync(tmp), [], 'the check removes every scratch worktree it makes');
-  assert.deepEqual(git(cwd, 'worktree', 'list', '--porcelain').split('\n').filter((l) => l.startsWith('worktree ') && l.includes(tmp)), [], 'no scratch worktree stays registered');
-  return { code: r.status, out: r.stdout, err: r.stderr, json: () => JSON.parse(r.stdout) };
-}
 
 const entryOf = (p, e) => {
   const x = typeof e === 'string' ? { id: e } : e;
@@ -332,9 +321,16 @@ test('delivery-train own-files AC-8: a boarded change is judged by the own-files
   const p = project({ train: 'true', files: { 'src/shared.txt': sharedLines() } });
   addChange(p, 'alpha');
   addChange(p, 'beta', { files: { 'src/shared.txt': sharedLines('beta 1') } });
-  const mergeBase = (id) => {
+  // `resolved` (path -> text) is a conflict the merge stops on, finished by hand (own-files-by-content: the merge then changes the lines the change made)
+  const mergeBase = (id, resolved = null) => {
     const wt = p.changes[id].wt;
-    git(wt, 'merge', '--no-ff', '-q', '-m', `merge main into ${id}`, 'origin/main');
+    if (resolved) {
+      try { git(wt, 'merge', '--no-ff', '--no-commit', '-q', 'origin/main'); } catch { /* the conflict is resolved below */ }
+      put(wt, resolved);
+      commitAll(wt, `merge main into ${id}, resolved by hand`);
+    } else {
+      git(wt, 'merge', '--no-ff', '-q', '-m', `merge main into ${id}`, 'origin/main');
+    }
     git(wt, 'push', '-q', 'origin', id);
     return git(wt, 'rev-parse', 'HEAD');
   };
@@ -349,8 +345,8 @@ test('delivery-train own-files AC-8: a boarded change is judged by the own-files
   };
   onMain({ 'src/unrelated.txt': 'brought by the base\n' }, 'an unrelated file on main');
   mergeBase('alpha');
-  onMain({ 'src/shared.txt': sharedLines('line 1', 'main 12') }, 'a file beta changed, on main');
-  const betaMerge = mergeBase('beta');
+  onMain({ 'src/shared.txt': sharedLines('main 1') }, 'the line beta changed, on main');
+  const betaMerge = mergeBase('beta', { 'src/shared.txt': sharedLines('beta 1', 'hand 12') });
 
   const r = ciOf(handTrain(p, 1, ['alpha', 'beta']));
   assert.equal(r.code, 1, r.out + r.err);

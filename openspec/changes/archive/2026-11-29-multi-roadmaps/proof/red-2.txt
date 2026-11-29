@@ -1,0 +1,781 @@
+start plugins/openspec/hooks/roadmap-named.test.mjs
+=== plugins/openspec/hooks/roadmap-named.test.mjs
+✖ D-1 isRoadmapName accepts alpha (0.863083ms)
+✖ D-1 isRoadmapName accepts a-1 (0.105333ms)
+✖ D-1 isRoadmapName accepts 18c (0.082917ms)
+✖ D-1 isRoadmapName refuses "stop" (0.116167ms)
+✖ D-1 isRoadmapName refuses "round" (0.076125ms)
+✖ D-1 isRoadmapName refuses "default" (0.059875ms)
+✖ D-1 isRoadmapName refuses "12" (0.072792ms)
+✖ D-1 isRoadmapName refuses "Beta" (0.063458ms)
+✖ D-1 isRoadmapName refuses "-a" (0.06475ms)
+✖ D-1 isRoadmapName refuses "a_b" (0.081083ms)
+✖ D-1 isRoadmapName refuses "" (0.06ms)
+✖ D-1 the roadmaps folder is openspec/roadmaps (0.435458ms)
+✖ D-1 roadmapPath of the default roadmap is openspec/roadmap.md (0.049416ms)
+✖ D-1 roadmapPath of a named roadmap is its file under openspec/roadmaps (0.050167ms)
+✖ D-1 isRoadmapFile of openspec/roadmap.md is true (the default file) (0.050917ms)
+✖ D-1 isRoadmapFile of openspec/roadmaps/alpha.md is true (a valid named file) (0.051958ms)
+✖ D-1 isRoadmapFile of openspec/roadmaps/Beta.md is false (an invalid name) (0.061709ms)
+✖ D-1 isRoadmapFile of openspec/roadmaps/x/y.md is false (a file in a sub-folder) (32.397084ms)
+✖ D-1 isRoadmapFile of openspec/roadmaps/a.txt is false (not a markdown file) (0.055ms)
+✖ D-1 isRoundLabel accepts 2 (0.054333ms)
+✖ D-1 isRoundLabel accepts 18c (0.037375ms)
+✖ D-1 isRoundLabel accepts 2.1-b (0.037417ms)
+✖ D-1 isRoundLabel refuses "2/3" (0.040667ms)
+✖ D-1 isRoundLabel refuses "é" (0.034833ms)
+✖ D-1 isRoundLabel refuses "-a" (0.033625ms)
+✖ D-1 isRoundLabel refuses "" (0.045375ms)
+✖ D-1 roundLabelOf "Round 18c: x" is 18c (0.039125ms)
+✖ D-1 roundLabelOf "round 2: x" is 2 (0.037917ms)
+✖ D-1 roundLabelOf "Round 2.1-b: x" is 2.1-b (0.034458ms)
+✖ D-1 roundLabelOf "Round 2" is null (0.034875ms)
+✖ D-1 roundLabelOf "Round 2/3: x" is null (0.042333ms)
+✖ D-1 roundLabelOf "Round é: x" is null (0.037625ms)
+✖ D-1 roundLabelOf "Notes" is null (0.029541ms)
+✖ D-1 afterIdOf and afterRoadmapOf read x (0.042333ms)
+✖ D-1 afterIdOf and afterRoadmapOf read default/x (0.036542ms)
+✖ D-1 afterIdOf and afterRoadmapOf read alpha/x (0.03325ms)
+✖ D-2 parseRoadmap keeps a qualified after token as written (0.778292ms)
+✔ D-2 parseRoadmap drops a token whose roadmap name is invalid (guard of today, stays so) (0.149667ms)
+✔ D-2 parseRoadmap keeps an unclosed after list as text with no dependency (guard of today, stays so) (0.0955ms)
+✔ D-2 parseRoadmap of a bare after token is as before (guard of today, stays so) (0.068167ms)
+✖ D-2 the session-start line waits on the bare id of a qualified after token (976.778792ms)
+✖ D-1 listRoadmaps lists the default first, then the named roadmaps by code point (728.80275ms)
+✖ D-1 listRoadmaps names a file with an invalid name and ignores other files and sub-folders (828.559917ms)
+✖ D-1 listRoadmaps names a file it cannot read (620.684792ms)
+✖ D-1 listRoadmaps lists an empty file as a roadmap with no round (715.586208ms)
+✖ D-1 listRoadmaps of a project with no folder lists the default alone (698.777625ms)
+✖ D-1 listRoadmaps of a project with named files and no default file lists the named ones (628.226958ms)
+✖ D-1 listRoadmaps of a project with no roadmap at all lists nothing (710.635209ms)
+✖ D-1 listRoadmapsAt reads the committed roadmaps, not the working tree (607.900959ms)
+✖ D-1 listRoadmapsAt of a revision with neither file gives empty lists (607.234083ms)
+✖ D-1 listRoadmapsAt of a revision with the default file and no folder lists the default alone (572.753292ms)
+✔ D-1 readRoadmap(root) is unchanged (guard of today, stays so) and readRoadmap(root, default) is the same read (744.858584ms)
+✖ D-1 readRoadmap(root, name) reads the named roadmap (745.581916ms)
+✖ D-1 readRoadmap of a named roadmap that is absent or has an invalid name is null, not the default (760.726291ms)
+✖ D-1 crossProblems names the other roadmap of a duplicate id on both (0.160917ms)
+✖ D-1 crossProblems names the first other roadmap of a duplicate, the default first (0.162791ms)
+✖ D-1 crossProblems names an after token whose roadmap is not listed (0.543666ms)
+✖ D-1 crossProblems names an after token whose roadmap lists no such id (0.069291ms)
+✖ D-1 crossProblems gives no problem to a qualified token that resolves, nor to a bare id found in another roadmap (0.047542ms)
+✖ D-1 crossProblems of a clean set has an empty map per roadmap (0.049958ms)
+✖ D-1 roadmapOfId gives the first roadmap that holds the id, and null for an id no roadmap holds (0.063459ms)
+✔ D-5 roadmapRunOf of a default whole-roadmap line is exactly { command, stopping } (guard of today, stays so) (1.146917ms)
+✔ D-5 roadmapRunOf of a default stop line is exactly { command, stopping } (guard of today, stays so) (0.918291ms)
+✖ D-5 roadmapRunOf reads the roadmap of a named line (1.645583ms)
+✖ D-5 roadmapRunOf reads the roadmap and the round of a named round line (0.944125ms)
+✖ D-5 roadmapRunOf reads the round of a default round line (0.554583ms)
+✖ D-5 roadmapRunOf reads a round label with a dot and a hyphen (1.078291ms)
+✖ D-5 roadmapRunOf reads a named stop line with its roadmap (1.018458ms)
+✖ D-5 roadmapRunOf reads a named round stop line with its roadmap and round (2.262792ms)
+✔ D-5 roadmapRunOf: the newest line naming the default run after an alpha run carries no roadmap (guard of today, stays so) (5.00925ms)
+✖ D-5 roadmapRunOf: the newest line naming alpha after a default run carries alpha (0.710667ms)
+✔ D-5 roadmapRunOf: a newer typed roadmap command drops the roadmap of the older run (guard of today, stays so) (2.297125ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: stop 2" (guard of today, stays so) (56.044791ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: default 2" (guard of today, stays so) (1.832625ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: Beta 2" (guard of today, stays so) (1.20825ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: many" (guard of today, stays so) (0.712042ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: alpha round é 2" (guard of today, stays so) (2.310417ms)
+✔ D-5 roadmapRunOf reads no run from "devkit-roadmap: alpha round 2/3 2" (guard of today, stays so) (0.867917ms)
+ℹ tests 78
+ℹ suites 0
+ℹ pass 14
+ℹ fail 64
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10367.739709
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:22:3
+✖ D-1 isRoadmapName accepts alpha (0.863083ms)
+  TypeError [Error]: GUARD.isRoadmapName is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:22:70)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:22:3
+✖ D-1 isRoadmapName accepts a-1 (0.105333ms)
+  TypeError [Error]: GUARD.isRoadmapName is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:22:70)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:22:3
+✖ D-1 isRoadmapName accepts 18c (0.082917ms)
+  TypeError [Error]: GUARD.isRoadmapName is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:22:70)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:25:3
+✖ D-1 isRoadmapName refuses "stop" (0.116167ms)
+  TypeError [Error]: GUARD.isRoadmapName is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:25:86)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:25:3
+✖ D-1 isRoadmapName refuses "round" (0.076125ms)
+  TypeError [Error]: GUARD.isRoadmapName is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:25:86)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:25:3
+✖ D-1 isRoadmapName refuses "default" (0.059875ms)
+  TypeError [Error]: GUARD.isRoadmapName is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:25:86)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:25:3
+✖ D-1 isRoadmapName refuses "12" (0.072792ms)
+  TypeError [Error]: GUARD.isRoadmapName is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:25:86)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:25:3
+✖ D-1 isRoadmapName refuses "Beta" (0.063458ms)
+  TypeError [Error]: GUARD.isRoadmapName is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:25:86)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:25:3
+✖ D-1 isRoadmapName refuses "-a" (0.06475ms)
+  TypeError [Error]: GUARD.isRoadmapName is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:25:86)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:25:3
+✖ D-1 isRoadmapName refuses "a_b" (0.081083ms)
+  TypeError [Error]: GUARD.isRoadmapName is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:25:86)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:25:3
+✖ D-1 isRoadmapName refuses "" (0.06ms)
+  TypeError [Error]: GUARD.isRoadmapName is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:25:86)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:30:1
+✖ D-1 the roadmaps folder is openspec/roadmaps (0.435458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'openspec/roadmaps'
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:30:67)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'openspec/roadmaps',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:31:1
+✖ D-1 roadmapPath of the default roadmap is openspec/roadmap.md (0.049416ms)
+  TypeError [Error]: GUARD.roadmapPath is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:31:96)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:32:1
+✖ D-1 roadmapPath of a named roadmap is its file under openspec/roadmaps (0.050167ms)
+  TypeError [Error]: GUARD.roadmapPath is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:32:105)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:40:3
+✖ D-1 isRoadmapFile of openspec/roadmap.md is true (the default file) (0.050917ms)
+  TypeError [Error]: GUARD.isRoadmapFile is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:40:89)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:40:3
+✖ D-1 isRoadmapFile of openspec/roadmaps/alpha.md is true (a valid named file) (0.051958ms)
+  TypeError [Error]: GUARD.isRoadmapFile is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:40:89)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:40:3
+✖ D-1 isRoadmapFile of openspec/roadmaps/Beta.md is false (an invalid name) (0.061709ms)
+  TypeError [Error]: GUARD.isRoadmapFile is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:40:89)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:40:3
+✖ D-1 isRoadmapFile of openspec/roadmaps/x/y.md is false (a file in a sub-folder) (32.397084ms)
+  TypeError [Error]: GUARD.isRoadmapFile is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:40:89)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:40:3
+✖ D-1 isRoadmapFile of openspec/roadmaps/a.txt is false (not a markdown file) (0.055ms)
+  TypeError [Error]: GUARD.isRoadmapFile is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:40:89)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:45:44
+✖ D-1 isRoundLabel accepts 2 (0.054333ms)
+  TypeError [Error]: GUARD.isRoundLabel is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:45:111)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:45:44
+✖ D-1 isRoundLabel accepts 18c (0.037375ms)
+  TypeError [Error]: GUARD.isRoundLabel is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:45:111)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:45:44
+✖ D-1 isRoundLabel accepts 2.1-b (0.037417ms)
+  TypeError [Error]: GUARD.isRoundLabel is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:45:111)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:46:45
+✖ D-1 isRoundLabel refuses "2/3" (0.040667ms)
+  TypeError [Error]: GUARD.isRoundLabel is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:46:128)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:46:45
+✖ D-1 isRoundLabel refuses "é" (0.034833ms)
+  TypeError [Error]: GUARD.isRoundLabel is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:46:128)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:46:45
+✖ D-1 isRoundLabel refuses "-a" (0.033625ms)
+  TypeError [Error]: GUARD.isRoundLabel is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:46:128)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:46:45
+✖ D-1 isRoundLabel refuses "" (0.045375ms)
+  TypeError [Error]: GUARD.isRoundLabel is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:46:128)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:56:3
+✖ D-1 roundLabelOf "Round 18c: x" is 18c (0.039125ms)
+  TypeError [Error]: GUARD.roundLabelOf is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:56:93)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:56:3
+✖ D-1 roundLabelOf "round 2: x" is 2 (0.037917ms)
+  TypeError [Error]: GUARD.roundLabelOf is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:56:93)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:56:3
+✖ D-1 roundLabelOf "Round 2.1-b: x" is 2.1-b (0.034458ms)
+  TypeError [Error]: GUARD.roundLabelOf is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:56:93)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:56:3
+✖ D-1 roundLabelOf "Round 2" is null (0.034875ms)
+  TypeError [Error]: GUARD.roundLabelOf is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:56:93)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:56:3
+✖ D-1 roundLabelOf "Round 2/3: x" is null (0.042333ms)
+  TypeError [Error]: GUARD.roundLabelOf is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:56:93)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:56:3
+✖ D-1 roundLabelOf "Round é: x" is null (0.037625ms)
+  TypeError [Error]: GUARD.roundLabelOf is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:56:93)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:56:3
+✖ D-1 roundLabelOf "Notes" is null (0.029541ms)
+  TypeError [Error]: GUARD.roundLabelOf is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:56:93)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:62:3
+✖ D-1 afterIdOf and afterRoadmapOf read x (0.042333ms)
+  TypeError [Error]: GUARD.afterIdOf is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:63:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:62:3
+✖ D-1 afterIdOf and afterRoadmapOf read default/x (0.036542ms)
+  TypeError [Error]: GUARD.afterIdOf is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:63:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:62:3
+✖ D-1 afterIdOf and afterRoadmapOf read alpha/x (0.03325ms)
+  TypeError [Error]: GUARD.afterIdOf is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:63:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:72:1
+✖ D-2 parseRoadmap keeps a qualified after token as written (0.778292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   'alpha/x',
+      'z'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:74:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'z' ],
+    expected: [ 'alpha/x', 'z' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:92:1
+✖ D-2 the session-start line waits on the bare id of a qualified after token (976.778792ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /- y: waiting on alpha\/x\n/. Input:
+  
+  '[devkit] Roadmap: Round 1: flags (0/2 done). Pending:\n' +
+    '  - x: not started\n' +
+    '  - y: not started\n' +
+    'openspec/roadmap.md only reports; it gates nothing. Tick a change there once it is archived.\n'
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:95:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '[devkit] Roadmap: Round 1: flags (0/2 done). Pending:\n  - x: not started\n  - y: not started\nopenspec/roadmap.md only reports; it gates nothing. Tick a change there once it is archived.\n',
+    expected: /- y: waiting on alpha\/x\n/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:103:1
+✖ D-1 listRoadmaps lists the default first, then the named roadmaps by code point (728.80275ms)
+  TypeError [Error]: GUARD.listRoadmaps is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:105:39)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:111:1
+✖ D-1 listRoadmaps names a file with an invalid name and ignores other files and sub-folders (828.559917ms)
+  TypeError [Error]: GUARD.listRoadmaps is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:114:39)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:118:1
+✖ D-1 listRoadmaps names a file it cannot read (620.684792ms)
+  TypeError [Error]: GUARD.listRoadmaps is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:121:39)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:125:1
+✖ D-1 listRoadmaps lists an empty file as a roadmap with no round (715.586208ms)
+  TypeError [Error]: GUARD.listRoadmaps is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:127:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:129:1
+✖ D-1 listRoadmaps of a project with no folder lists the default alone (698.777625ms)
+  TypeError [Error]: GUARD.listRoadmaps is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:131:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:133:1
+✖ D-1 listRoadmaps of a project with named files and no default file lists the named ones (628.226958ms)
+  TypeError [Error]: GUARD.listRoadmaps is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:135:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:137:1
+✖ D-1 listRoadmaps of a project with no roadmap at all lists nothing (710.635209ms)
+  TypeError [Error]: GUARD.listRoadmaps is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:138:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:143:1
+✖ D-1 listRoadmapsAt reads the committed roadmaps, not the working tree (607.900959ms)
+  TypeError [Error]: GUARD.listRoadmapsAt is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:146:39)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:151:1
+✖ D-1 listRoadmapsAt of a revision with neither file gives empty lists (607.234083ms)
+  TypeError [Error]: GUARD.listRoadmapsAt is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:153:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:155:1
+✖ D-1 listRoadmapsAt of a revision with the default file and no folder lists the default alone (572.753292ms)
+  TypeError [Error]: GUARD.listRoadmapsAt is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:157:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:167:1
+✖ D-1 readRoadmap(root, name) reads the named roadmap (745.581916ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'd'
+  -   'a'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:169:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'd' ],
+    expected: [ 'a' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:171:1
+✖ D-1 readRoadmap of a named roadmap that is absent or has an invalid name is null, not the default (760.726291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     items: [
+  +       {
+  +         after: [],
+  +         done: false,
+  +         id: 'd',
+  +         notes: '',
+  +         text: ''
+  +       }
+  +     ],
+  +     title: 'Round 1: flags'
+  +   }
+  + ]
+  - null
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:173:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { title: 'Round 1: flags', items: [Array] } ],
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:184:1
+✖ D-1 crossProblems names the other roadmap of a duplicate id on both (0.160917ms)
+  TypeError [Error]: GUARD.roadmapPath is not a function
+      at file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:180:93
+      at Array.map (<anonymous>)
+      at listing (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:180:50)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:185:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:191:1
+✖ D-1 crossProblems names the first other roadmap of a duplicate, the default first (0.162791ms)
+  TypeError [Error]: GUARD.roadmapPath is not a function
+      at file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:180:93
+      at Array.map (<anonymous>)
+      at listing (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:180:50)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:192:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:197:1
+✖ D-1 crossProblems names an after token whose roadmap is not listed (0.543666ms)
+  TypeError [Error]: GUARD.roadmapPath is not a function
+      at file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:180:93
+      at Array.map (<anonymous>)
+      at listing (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:180:50)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:198:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:201:1
+✖ D-1 crossProblems names an after token whose roadmap lists no such id (0.069291ms)
+  TypeError [Error]: GUARD.roadmapPath is not a function
+      at file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:180:93
+      at Array.map (<anonymous>)
+      at listing (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:180:50)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:202:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:205:1
+✖ D-1 crossProblems gives no problem to a qualified token that resolves, nor to a bare id found in another roadmap (0.047542ms)
+  TypeError [Error]: GUARD.roadmapPath is not a function
+      at file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:180:93
+      at Array.map (<anonymous>)
+      at listing (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:180:50)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:206:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:210:1
+✖ D-1 crossProblems of a clean set has an empty map per roadmap (0.049958ms)
+  TypeError [Error]: GUARD.roadmapPath is not a function
+      at file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:180:93
+      at Array.map (<anonymous>)
+      at listing (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:180:50)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:211:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:218:1
+✖ D-1 roadmapOfId gives the first roadmap that holds the id, and null for an id no roadmap holds (0.063459ms)
+  TypeError [Error]: GUARD.roadmapPath is not a function
+      at file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:180:93
+      at Array.map (<anonymous>)
+      at listing (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:180:50)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:219:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:238:1
+✖ D-5 roadmapRunOf reads the roadmap of a named line (1.645583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   command: 'roadmap alpha 2',
+  -   roadmap: 'alpha',
+  -   stopping: false
+  - }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:239:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { command: 'roadmap alpha 2', stopping: false, roadmap: 'alpha' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:241:1
+✖ D-5 roadmapRunOf reads the roadmap and the round of a named round line (0.944125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   command: 'roadmap alpha round 2 3',
+  -   roadmap: 'alpha',
+  -   round: '2',
+  -   stopping: false
+  - }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:242:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { command: 'roadmap alpha round 2 3', stopping: false, roadmap: 'alpha', round: '2' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:244:1
+✖ D-5 roadmapRunOf reads the round of a default round line (0.554583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   command: 'roadmap round 18c 1',
+  -   round: '18c',
+  -   stopping: false
+  - }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:245:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { command: 'roadmap round 18c 1', stopping: false, round: '18c' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:247:1
+✖ D-5 roadmapRunOf reads a round label with a dot and a hyphen (1.078291ms)
+  TypeError [Error]: Cannot read properties of null (reading 'round')
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:248:98)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:250:1
+✖ D-5 roadmapRunOf reads a named stop line with its roadmap (1.018458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   command: 'roadmap alpha stop',
+  -   roadmap: 'alpha',
+  -   stopping: true
+  - }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:251:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { command: 'roadmap alpha stop', stopping: true, roadmap: 'alpha' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:253:1
+✖ D-5 roadmapRunOf reads a named round stop line with its roadmap and round (2.262792ms)
+  TypeError [Error]: Cannot read properties of null (reading 'stopping')
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:255:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:263:1
+✖ D-5 roadmapRunOf: the newest line naming alpha after a default run carries alpha (0.710667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'alpha'
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-named.test.mjs:265:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'alpha',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/roadmap-named.test.mjs: FAIL 10.6s
+FAIL 10.6s plugins/openspec/hooks/roadmap-named.test.mjs
+suite: 1 files, 78 tests, 14 pass, 64 fail, 10.6s, concurrency 14

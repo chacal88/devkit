@@ -14,7 +14,7 @@ import { statSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HOOKS_DIR, isObject, normalizeLang, readStdin, render } from './change-loop.mjs';
-import { readRun, runFilePath } from './run-file.mjs';
+import { readRun, runFiles } from './run-file.mjs';
 import { isChangeId } from './guard.mjs';
 
 const STATE_BOUND_MS = 20_000; // the bound a remote `state` read already has in roadmap-loop.mjs
@@ -133,10 +133,10 @@ const git = (folder, args) => {
 const isFolder = (path) => { try { return statSync(path).isDirectory(); } catch { return false; } };
 const sameFolder = (a, b) => { try { return realpathSync(a) === realpathSync(b); } catch { return false; } };
 
-// True when the run file of the clone records this session as the one that coordinates the run.
+// True when a run file of the clone (the default roadmap's or a named one's) records this session as the one that coordinates the run.
 function coordinates(folder, session) {
   if (session === null) return false;
-  try { return readRun(runFilePath(folder)).session === session; } catch { return false; }
+  try { return runFiles(folder).some(({ file }) => readRun(file).session === session); } catch { return false; }
 }
 
 // { checkout, branch, id } of the change this folder conducts: on `chore/archive-<id>` the change `<id>`, else the branch itself when
