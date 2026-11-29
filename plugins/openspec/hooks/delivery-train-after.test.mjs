@@ -19,10 +19,14 @@ import {
   launchTrain, boardedOf, SPEC, train, perform, depEnv, departIn, nextIn, roadmapOfIds, RELEASE_BASE, bumpFiles, gitOf, showOn, addArchive,
   SUITE_COUNTER, countRuns, recordOn, noScratch, liveTrain, trainLoopFile, endOf, projectConfig,
 } from './delivery-train-fixtures.mjs';
+import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
 
 // ---------------------------------------------------------------- P9 depart --update
 
-test('delivery-train P9 depart --update: the base merged into the train, the suite once more, the record rewritten, one commit; then the push', () => {
+test('delivery-train P9 depart --update: the base merged into the train, the suite once more, the record rewritten, one commit; then the push', (t) => {
+  realGit(t);
   const counter = SUITE_COUNTER();
   const p = project({ train: `echo run >> ${counter}`, files: RELEASE_BASE });
   addChange(p, 'alpha', { files: bumpFiles('0.7.0', 'alpha') });
@@ -53,7 +57,8 @@ test('delivery-train P9 depart --update: the base merged into the train, the sui
   noScratch(p);
 });
 
-test('delivery-train P9 depart --update: a suite that fails after the base merged is recorded as failed and ends blocked naming the base', () => {
+test('delivery-train P9 depart --update: a suite that fails after the base merged is recorded as failed and ends blocked naming the base', (t) => {
+  realGit(t);
   const p = project({ train: 'if test -e src/from-the-base.txt; then echo base-broke-it; exit 1; fi' });
   addChange(p, 'alpha');
   assert.equal(departIn(p).code, 0);
@@ -71,7 +76,8 @@ test('delivery-train P9 depart --update: a suite that fails after the base merge
   noScratch(p);
 });
 
-test('delivery-train P9 depart --update: with no open train there is nothing to update', () => {
+test('delivery-train P9 depart --update: with no open train there is nothing to update', (t) => {
+  realGit(t);
   const p = project();
   addChange(p, 'alpha');
   const r = departIn(p, { update: true });
@@ -81,7 +87,8 @@ test('delivery-train P9 depart --update: with no open train there is nothing to 
 
 // ---------------------------------------------------------------- P9 the command line: main and wait
 
-test('delivery-train P9 main: next prints the action as JSON with its exit code, and an unknown subcommand is a usage error', () => {
+test('delivery-train P9 main: next prints the action as JSON with its exit code, and an unknown subcommand is a usage error', (t) => {
+  realGit(t);
   const p = project();
   addChange(p, 'alpha');
   const r = train.main(['next', '--lang', 'en'], { cwd: p.t.main, env: depEnv(p) });
@@ -98,7 +105,8 @@ test('delivery-train P9 main: next prints the action as JSON with its exit code,
   assert.equal(train.main(['next', '--lang', 'en', '--bogus'], { cwd: p.t.main, env: depEnv(p) }).code, 3);
 });
 
-test('delivery-train P9 main: depart prints its result and the exit code of the departure', () => {
+test('delivery-train P9 main: depart prints its result and the exit code of the departure', (t) => {
+  realGit(t);
   const p = project({ train: 'true' });
   addChange(p, 'alpha');
   const r = train.main(['depart', '--lang', 'en'], { cwd: p.t.main, env: depEnv(p), tmp: p.scratch });
@@ -111,7 +119,8 @@ test('delivery-train P9 main: depart prints its result and the exit code of the 
   assert.equal(gitOf(p, 'for-each-ref', '--format=%(refname:short)', 'refs/heads/train'), 'train/1');
 });
 
-test('delivery-train P9 wait: polls next and prints the action once it differs from the first', async () => {
+test('delivery-train P9 wait: polls next and prints the action once it differs from the first', async (t) => {
+  realGit(t);
   const p = project({ model: 'trunk' });
   addChange(p, 'alpha');
   const { number } = liveTrain(p);
@@ -224,7 +233,7 @@ const reviewsCli = join(here, 'deliver-check.mjs');
 // worktree the check makes must be gone when it returns, in the folder and in the repository's list.
 function ciIn(cwd, { head, base = 'main', json = false, cli = reviewsCli, env = {} } = {}) {
   const tmp = tmpFolder('devkit-train-ci-tmp-');
-  const r = spawnSync(process.execPath, [cli, '--ci', ...(json ? ['--json'] : [])], { cwd, encoding: 'utf8', env: { ...GIT_ENV, TMPDIR: tmp, GITHUB_HEAD_REF: head, GITHUB_BASE_REF: base, ...env } });
+  const r = spawnNodeSync(process.execPath, [cli, '--ci', ...(json ? ['--json'] : [])], { cwd, encoding: 'utf8', env: { ...GIT_ENV, TMPDIR: tmp, GITHUB_HEAD_REF: head, GITHUB_BASE_REF: base, ...env } });
   assert.deepEqual(readdirSync(tmp), [], 'the check removes every scratch worktree it makes');
   assert.deepEqual(git(cwd, 'worktree', 'list', '--porcelain').split('\n').filter((l) => l.startsWith('worktree ') && l.includes(tmp)), [], 'no scratch worktree stays registered');
   return { code: r.status, out: r.stdout, err: r.stderr, json: () => JSON.parse(r.stdout) };
@@ -258,7 +267,8 @@ const trainLines = (r) => r.out.split('\n');
 const GAMMA_DELTA_ROADMAP = '# Roadmap\n\n## Round 1\n- [ ] gamma\n- [ ] keep\n- [ ] delta\n';
 const RETRO_OPEN = '# Retro: x\n\n## Proposed updates\n\n### Tighten `docs/x.md` (docs)\n\n- Why: because\n';
 
-test('delivery-train P11: a whole train passes with one result line per boarded entry, and the check makes no GitHub call', () => {
+test('delivery-train P11: a whole train passes with one result line per boarded entry, and the check makes no GitHub call', (t) => {
+  realGit(t);
   const p = project({ train: 'true', roadmap: GAMMA_DELTA_ROADMAP });
   addChange(p, 'alpha', { at: '2026-11-23T10:00:00Z' });
   addChange(p, 'beta', { at: '2026-11-23T10:10:00Z' });
@@ -278,7 +288,8 @@ test('delivery-train P11: a whole train passes with one result line per boarded 
   assert.deepEqual(j.train.boarded.map((b) => [b.kind, b.id, b.pass]), [['change', 'alpha', true], ['archive', 'gamma', true], ['change', 'beta', true]]);
 });
 
-test('delivery-train AC-6: devkit-reviews judges each boarded change at its own head, its containment, the train\'s own commits and the record', () => {
+test('delivery-train AC-6: devkit-reviews judges each boarded change at its own head, its containment, the train\'s own commits and the record', (t) => {
+  realGit(t);
   const p = project({ train: 'true' });
   addChange(p, 'alpha');
   addChange(p, 'beta');
@@ -328,7 +339,8 @@ test('delivery-train AC-6: devkit-reviews judges each boarded change at its own 
 // Twelve lines whose first and last differ, so a branch and the base edit one file without a conflict.
 const sharedLines = (first = 'line 1', last = 'line 12') => `${Array.from({ length: 12 }, (_, i) => (i === 0 ? first : i === 11 ? last : `line ${i + 1}`)).join('\n')}\n`;
 
-test('delivery-train own-files AC-8: a boarded change is judged by the own-files rule of its own pull request, so its head that merged only unrelated base files stays current', () => {
+test('delivery-train own-files AC-8: a boarded change is judged by the own-files rule of its own pull request, so its head that merged only unrelated base files stays current', (t) => {
+  realGit(t);
   const p = project({ train: 'true', files: { 'src/shared.txt': sharedLines() } });
   addChange(p, 'alpha');
   addChange(p, 'beta', { files: { 'src/shared.txt': sharedLines('beta 1') } });
@@ -370,7 +382,8 @@ test('delivery-train own-files AC-8: a boarded change is judged by the own-files
   assert.match(beta[0], new RegExp(`stale code-quality-reviewer \\([0-9a-f]{7} is behind ${betaMerge.slice(0, 7)}, which touches src/shared\\.txt\\)`), 'beta merged a base commit that touches its own file');
 });
 
-test('delivery-train P11: a record that is unreadable, red or older than the head fails, and a release file after it does not hide behind failure 4', () => {
+test('delivery-train P11: a record that is unreadable, red or older than the head fails, and a release file after it does not hide behind failure 4', (t) => {
+  realGit(t);
   const p = project({ train: 'true' });
   addChange(p, 'alpha');
   const unclosed = handTrain(p, 1, ['alpha']);
@@ -401,7 +414,8 @@ test('delivery-train P11: a record that is unreadable, red or older than the hea
   assert.match(d.out, /train record is not current at the pull request's head/);
 });
 
-test('delivery-train P11: the renumbering of the joins is the train\'s own work and passes failure 4', () => {
+test('delivery-train P11: the renumbering of the joins is the train\'s own work and passes failure 4', (t) => {
+  realGit(t);
   const p = project({ train: 'true', files: RELEASE_BASE });
   addChange(p, 'alpha', { files: bumpFiles('0.7.0', 'alpha') });
   addChange(p, 'beta', { files: bumpFiles('0.7.0', 'beta') });
@@ -411,7 +425,8 @@ test('delivery-train P11: the renumbering of the joins is the train\'s own work 
   assert.equal(r.code, 0, `the renumbering of the joins is the train's own work: ${r.out}${r.err}`);
 });
 
-test('delivery-train P11: a boarded archive is judged as an archive pull request, and an unanswered proposal fails naming its folder', () => {
+test('delivery-train P11: a boarded archive is judged as an archive pull request, and an unanswered proposal fails naming its folder', (t) => {
+  realGit(t);
   const p = project({ train: 'true', roadmap: GAMMA_DELTA_ROADMAP });
   addArchive(p, 'gamma', { retro: RETRO_OPEN });
   addArchive(p, 'delta');
@@ -421,7 +436,8 @@ test('delivery-train P11: a boarded archive is judged as an archive pull request
   assert.doesNotMatch(trainLines(r).filter((l) => /delta/.test(l)).join('\n'), /fail/, 'the other archive passes');
 });
 
-test('delivery-train AC-9: two archives board together, no archive branch is updated, each folder is judged in the train\'s check', () => {
+test('delivery-train AC-9: two archives board together, no archive branch is updated, each folder is judged in the train\'s check', (t) => {
+  realGit(t);
   const p = project({ train: 'true', roadmap: GAMMA_DELTA_ROADMAP });
   addArchive(p, 'gamma');
   addArchive(p, 'delta');
@@ -469,7 +485,8 @@ function numberingTrain(p, n, id, { sentence = false } = {}) {
   return { wt, boarded, ranAt, branch };
 }
 
-test('release-note AC-3 trainCheck: a join that numbers an ADR passes the train\'s own-commit rule, and one that also edits a sentence fails naming the join and the file', () => {
+test('release-note AC-3 trainCheck: a join that numbers an ADR passes the train\'s own-commit rule, and one that also edits a sentence fails naming the join and the file', (t) => {
+  realGit(t);
   const p = project({ train: 'true', config: NOTED_TRAIN, files: RELEASE_BASE });
   addChange(p, 'alpha', { files: notedFiles('alpha') });
   const ok = ciOf(numberingTrain(p, 1, 'alpha'));
@@ -484,7 +501,8 @@ test('release-note AC-3 trainCheck: a join that numbers an ADR passes the train\
 // Review round 1 (test-coverage F3): in a consumer project the join writes the file devkit.release_tag names, which is no release file of
 // the devkit packs; the train's own-commit rule must take it as the numbering.
 const appPkg = (v) => `${JSON.stringify({ name: 'app', version: v }, null, 2)}\n`;
-test('release-note AC-3 trainCheck: a consumer\'s join that writes the release file passes', () => {
+test('release-note AC-3 trainCheck: a consumer\'s join that writes the release file passes', (t) => {
+  realGit(t);
   const config = `${projectConfig('trunk-auto', 'true')}  release_tag: package.json\n`;
   const p = project({ train: 'true', config, files: { 'package.json': appPkg('1.4.0'), 'CHANGELOG.md': '# Changelog\n\n## 1.4.0 — old\n\n- x\n' } });
   addChange(p, 'alpha', { files: { 'openspec/changes/alpha/release.md': 'packs: []\nrelease: minor\n\n## alpha\n\nalpha\n' } });
@@ -499,7 +517,8 @@ test('release-note AC-3 trainCheck: a consumer\'s join that writes the release f
   assert.equal(trainLines(r).filter((l) => l.startsWith('  change alpha ') && /pass$/.test(l)).length, 1, r.out);
 });
 
-test('release-note AC-5 departure: two noted changes depart on one train, numbered in boarding order, and both boarded heads stay current at their own heads', () => {
+test('release-note AC-5 departure: two noted changes depart on one train, numbered in boarding order, and both boarded heads stay current at their own heads', (t) => {
+  realGit(t);
   const p = project({ train: 'true', config: NOTED_TRAIN, files: RELEASE_BASE });
   addChange(p, 'alpha', { files: notedFiles('alpha'), at: '2026-11-23T10:00:00Z' });
   addChange(p, 'beta', { files: notedFiles('beta'), at: '2026-11-23T10:10:00Z' });
@@ -524,7 +543,8 @@ test('delivery-train P11: TRAIN_PIN_FILE is the pin file release-merge rewrites'
   assert.equal(deliver.TRAIN_PIN_FILE, 'docs/openspec-flow.md');
 });
 
-test('delivery-train P11: --ci on a train pull request loads and judges from a folder holding only the three downloaded files', () => {
+test('delivery-train P11: --ci on a train pull request loads and judges from a folder holding only the three downloaded files', (ctx) => {
+  realGit(ctx);
   const p = project({ train: 'true' });
   addChange(p, 'alpha');
   const t = handTrain(p, 1, ['alpha']);
@@ -538,7 +558,8 @@ test('delivery-train P11: --ci on a train pull request loads and judges from a f
 // The train parts on a change's own pull request: item 1 skips the gate parts the train proves, as the local reader does.
 const GATE_SUITE_TASKS = `# Tasks\n\n## 1. Phase\n\n- [x] 1.1 code\n- [x] 1.2 Gate: \`${SUITE}\`\n`;
 
-test('delivery-train P11: a change\'s own pull request in a train project passes item 1 with no row for a train part, and says so', () => {
+test('delivery-train P11: a change\'s own pull request in a train project passes item 1 with no row for a train part, and says so', (t) => {
+  realGit(t);
   const p = project({ train: SUITE });
   const a = addChange(p, 'alpha', { tasks: GATE_SUITE_TASKS });
   const r = ciIn(a.wt, { head: 'alpha', json: true });
@@ -548,7 +569,8 @@ test('delivery-train P11: a change\'s own pull request in a train project passes
   assert.match(j.items[0].reason, /2 proven by the train/);
 });
 
-test('delivery-train P11: without the key the same pull request fails on item 1 naming the part', () => {
+test('delivery-train P11: without the key the same pull request fails on item 1 naming the part', (t) => {
+  realGit(t);
   const p = project({ train: null });
   const a = addChange(p, 'alpha', { tasks: GATE_SUITE_TASKS });
   const r = ciIn(a.wt, { head: 'alpha' });
@@ -556,7 +578,8 @@ test('delivery-train P11: without the key the same pull request fails on item 1 
   assert.match(r.out, /no passing row in evidence\.md for `python3 scripts\/check\.py`/);
 });
 
-test('delivery-train P11: a gate part the key does not name still needs its row', () => {
+test('delivery-train P11: a gate part the key does not name still needs its row', (t) => {
+  realGit(t);
   const p = project({ train: PARTS[0] });
   const a = addChange(p, 'alpha', { tasks: GATE_SUITE_TASKS });
   const r = ciIn(a.wt, { head: 'alpha' });
@@ -565,7 +588,8 @@ test('delivery-train P11: a gate part the key does not name still needs its row'
   assert.doesNotMatch(r.out, /no passing row in evidence\.md for `node --test/);
 });
 
-test('delivery-train P11: a pull request that touches several changes passes the train parts to each', () => {
+test('delivery-train P11: a pull request that touches several changes passes the train parts to each', (t) => {
+  realGit(t);
   const p = project({ train: SUITE });
   addChange(p, 'alpha', { tasks: GATE_SUITE_TASKS });
   addChange(p, 'beta', { tasks: GATE_SUITE_TASKS });
@@ -577,7 +601,8 @@ test('delivery-train P11: a pull request that touches several changes passes the
   assert.deepEqual(r.json().changes.map((c) => [c.change, c.items[0].details.trainParts]), [['alpha', PARTS], ['beta', PARTS]]);
 });
 
-test('delivery-train P11: a refused train key on the default branch is a usage error, exit 3, for a change\'s pull request and a train\'s', () => {
+test('delivery-train P11: a refused train key on the default branch is a usage error, exit 3, for a change\'s pull request and a train\'s', (t) => {
+  realGit(t);
   const p = project({ model: null, train: 'true' });
   const a = addChange(p, 'alpha');
   const own = ciIn(a.wt, { head: 'alpha' });
@@ -587,7 +612,8 @@ test('delivery-train P11: a refused train key on the default branch is a usage e
   assert.equal(train.code, 3, train.out + train.err);
 });
 
-test('delivery-train P11: a project with no train key judges a change exactly as before, with no trainParts in its report', () => {
+test('delivery-train P11: a project with no train key judges a change exactly as before, with no trainParts in its report', (t) => {
+  realGit(t);
   const p = project({ train: null });
   const a = addChange(p, 'alpha');
   const r = ciIn(a.wt, { head: 'alpha', json: true });
@@ -642,7 +668,8 @@ test('delivery-train P3 isOwnPr: a train/<n> head is never a change\'s own pull 
   assert.equal(deliver.isOwnPr('alpha', { headRefName: 'feat/train/4' }, files), true, 'neg: train/<n> is the whole head');
 });
 
-test('delivery-train P3 delivered: looked up from the default branch, the train\'s merged pull request is not the change\'s own', () => {
+test('delivery-train P3 delivered: looked up from the default branch, the train\'s merged pull request is not the change\'s own', (t) => {
+  realGit(t);
   const ride = bothOnTrain();
   const { p } = ride;
   mergeTrain(ride, { markMerged: ['alpha'] });
@@ -652,7 +679,8 @@ test('delivery-train P3 delivered: looked up from the default branch, the train\
   assert.deepEqual([beta.none, beta.pr], [true, undefined], 'beta has no merged pull request of its own, and the train is not one');
 });
 
-test('delivery-train P3 delivered: a pull request GitHub marked merged is delivered by its train and nothing is posted on it', () => {
+test('delivery-train P3 delivered: a pull request GitHub marked merged is delivered by its train and nothing is posted on it', (t) => {
+  realGit(t);
   const ride = bothOnTrain();
   const { p, n, number } = ride;
   const mergeCommit = mergeTrain(ride);
@@ -664,7 +692,8 @@ test('delivery-train P3 delivered: a pull request GitHub marked merged is delive
   assert.deepEqual(p.sim.writes().filter((c) => c[1] === 'comment' || c[1] === 'close'), []);
 });
 
-test('delivery-train P3 delivered: a pull request GitHub left open at the head the train carried is delivered, and the next step closes it with the comment', () => {
+test('delivery-train P3 delivered: a pull request GitHub left open at the head the train carried is delivered, and the next step closes it with the comment', (t) => {
+  realGit(t);
   const ride = bothOnTrain();
   const { p, n, number } = ride;
   const mergeCommit = mergeTrain(ride);
@@ -682,7 +711,8 @@ test('delivery-train P3 delivered: a pull request GitHub left open at the head t
   assert.equal(deliver.nextStep(after).step, 'retro', 'closed, the change goes on to its retro');
 });
 
-test('delivery-train P3 delivered: a head the train did not carry is not delivered by it', () => {
+test('delivery-train P3 delivered: a head the train did not carry is not delivered by it', (t) => {
+  realGit(t);
   const ride = bothOnTrain();
   const { p } = ride;
   mergeTrain(ride);
@@ -696,7 +726,8 @@ test('delivery-train P3 delivered: a head the train did not carry is not deliver
   assert.notEqual(deliver.nextStep(state).step, 'close-boarded-pr');
 });
 
-test('delivery-train P3 delivered: a train that merged but left the tasks unticked on the default branch delivers nothing', () => {
+test('delivery-train P3 delivered: a train that merged but left the tasks unticked on the default branch delivers nothing', (t) => {
+  realGit(t);
   const p = project();
   addChange(p, 'feat');
   launchTrain(p, 4, { boarded: [boardedOf(p, 'feat')] }, { merged: true });
@@ -706,7 +737,8 @@ test('delivery-train P3 delivered: a train that merged but left the tasks untick
   assert.equal(deliver.nextStep(state).step, 'boarded');
 });
 
-test('delivery-train P3 delivered: without the key a merged pull request alone delivers, as before, and nothing is read from a train', () => {
+test('delivery-train P3 delivered: without the key a merged pull request alone delivers, as before, and nothing is read from a train', (t) => {
+  realGit(t);
   const p = project({ train: null });
   addChange(p, 'feat');
   p.sim.merge(p.changes.feat.number);
@@ -717,7 +749,8 @@ test('delivery-train P3 delivered: without the key a merged pull request alone d
   assert.equal(p.sim.calls().some((c) => c.join(' ').includes('headRefName,headRefOid,mergedAt,mergeCommit')), false, 'no train list');
 });
 
-test('delivery-train P4 trainFacts: the merged train carries the change with its pull request and merge commit', () => {
+test('delivery-train P4 trainFacts: the merged train carries the change with its pull request and merge commit', (t) => {
+  realGit(t);
   const ride = bothOnTrain();
   const { p, n, number } = ride;
   const mergeCommit = mergeTrain(ride);
@@ -725,7 +758,8 @@ test('delivery-train P4 trainFacts: the merged train carries the change with its
   assert.deepEqual([facts.carried, facts.onTrain, facts.left], [{ n, number, mergeCommit }, null, null]);
 });
 
-test('delivery-train AC-10: after the merge every boarded change is delivered, merged or closed with a comment; trunk-auto enables auto-merge with --merge, trunk waits for the owner', () => {
+test('delivery-train AC-10: after the merge every boarded change is delivered, merged or closed with a comment; trunk-auto enables auto-merge with --merge, trunk waits for the owner', (t) => {
+  realGit(t);
   for (const model of ['trunk-auto', 'trunk']) {
     const ride = bothOnTrain(model);
     const { p, n, number } = ride;
@@ -903,7 +937,8 @@ const SHARED_TEST = "import { test } from 'node:test';\nimport assert from 'node
 const TEST_SUITE = 'node --test test/*.test.mjs';
 const SHARED = 'line 1\nline 2\nline 3\n';
 
-test('delivery-train AC-12: the real run', () => {
+test('delivery-train AC-12: the real run', (t) => {
+  realGit(t);
   const scratches = [];
   // Every case's departure TMPDIR is its own and must be empty when the case ends: nothing is left behind.
   const finish = (p) => { scratches.push(p.scratch); assert.deepEqual(readdirSync(p.scratch), [], 'the run leaves nothing in its TMPDIR'); };
