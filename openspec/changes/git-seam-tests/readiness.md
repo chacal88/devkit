@@ -1,54 +1,61 @@
-<!-- devkit-stage readiness result=passed attempt=12 commit=a276f218b76c4a7a5d593d73d7ba7ed522d3a6ce -->
+<!-- devkit-stage readiness result=failed attempt=13 commit=40e9d1405c23b0e13d8480e2800c488808be953e -->
 # Readiness review: git-seam-tests
 
 ## 1. Decision
-- Status: APPROVED
+- Status: NEEDS-REVISION
 - Confidence: high
-- Ready to implement: yes (the change is built through phase 4; this round judges the plan after the train-32 fix)
+- Ready to implement: the change is built through phase 4; this round judges the plan after the hand numbering of the ADR (`7978314c`, `a8416738`, `40e9d140`). One narrow blocker, outside the code.
 
-Round 12 judges the plan as changed since round 11 (`d88c4f96`): the test-only fix `29fcd20c` and the plan commit `a276f218` (D-1 marker citation, D-11 test C-12, task 1.5 note). `openspec validate git-seam-tests --type change --strict` reports the change valid. No test or gate was run, as asked.
+Blockers: 1
+1. Mandatory before implementation, High. ADR 0041 is claimed by two open changes. `proposal.md:9`, `design.md:10` and `:52` and `tasks.md:40` say the number 0041 was "reserved by the coordinator; 0040 is the last on `main`". On the remote, `origin/helper-conductor` (head `9ef7b397`) also holds `docs/adr/0041-helper-conductor.md`, titled `# ADR 0041`, with its own `decisions.md` line, and cites `ADR 0041` everywhere outside its folder. Whichever change lands second leaves two records numbered 0041 on `main` and an `ADR 0041` citation that names two records. `scripts/check.py` only refuses two records sharing a slug (`check.py:14`), not a shared number, so no gate catches it. Smallest correction: the coordinator names which change keeps 0041; the plan then states that choice in `design.md:10` ("reserved by the coordinator" is a claim no artifact backs) and says what the other does, or this change moves to the next free number by hand with the same edit set the proof lists (`proof/adr-numbered.txt`). The marker test already accepts any four digits (C-12), so a renumber touches text, not the check.
 
-Blockers: none.
+Validation: `openspec validate git-seam-tests --type change --strict --no-interactive` passes.
 
 ## 2. Scope validation
-Classification: correct. The edit lets the seam check read a marker the train's join has renumbered; no product behaviour, task target or acceptance criterion is added.
+Classification: correct. The commits change where the ADR number comes from and nothing else: no product behaviour, task target or acceptance criterion is added.
 
 ## 3. Proposal review
-No finding. `proposal.md` is unchanged.
+No finding beyond the blocker. `proposal.md:9` states the reason for the hand number (a train commit may not touch a change folder).
 
 ## 4. Design review
-Claims of the new text re-derived in `plugins/openspec/hooks/git-seam.test.mjs`:
-- D-1 (`design.md:170-173`) "the first marker line with the citation as `ADR [git-seam-tests]` or as `ADR` and four digits": `MARK_START_LINE` at `:105` is `ADR (?:\[git-seam-tests\]|\d{4})` with the rest of the line exact. Matches; `blockLines` uses it at `:216`.
-- D-11 C-12 (`design.md:727-733`): the test at `:417` is titled exactly as the plan lists it. It checks a block renumbered to `0041` is found and equal across three copies, a renumbered block may still name its symbol (scan), `41` is no block, and another marker text is no block. Each clause of the invariant has an assertion, negatives included. Layer (marker match as a pure function, no join run) and suite (`git-seam.test.mjs`) match.
-- "The join writes its bare number in `guard.mjs`, `machine-probe.mjs` and the review-change `git-seam.mjs`": `proof/train-head.txt` lists those three among the rewritten files, and shows the two files not rewritten (the test file, `test-fixtures.mjs`), so the test's own copy of the marker text does not drift.
-- Task 1.5's note says C-12 "was seen red before the match accepted the number"; this is a claim about history in the fix commit, not a check a reader can rerun, and `proof/train-head.txt` records the failing head. Acceptable.
+Claims re-derived against the tree:
+- Record renamed: `docs/adr/0041-git-seam-tests.md` exists, titled `# ADR 0041`; `docs/adr/git-seam-tests.md` is gone; `decisions.md:3` lists the numbered path. Confirmed.
+- "Relies on" cites `docs/adr/0037-fast-suite.md`: the file exists. Confirmed.
+- Seam marker lines byte-equal: `guard.mjs:61`, `machine-probe.mjs:18` and `plugins/core/skills/review-change/scripts/git-seam.mjs:5` carry the same line `// ---- git seam (ADR 0041): ...`. Confirmed (text compared; I did not run the test).
+- `git-seam.test.mjs:103-105` derives `MARK_START_PLACEHOLDER` from the numbered line, and C-12 at `:417-426` covers the numbered, the placeholder and a renumbered (0042) block. Confirmed.
+- No placeholder form of the ADR or its path remains outside this change folder (grep over the tree, `node_modules` and `.git` excluded): only the test file's deliberate literals. Confirmed.
+- `0040` is the last record on `origin/main` (local ref): confirmed. See the blocker for 0041.
+- `proof/adr-numbered.txt`: the simulated join resolves with `adrs []` and `citations []`. The join's citation pass reads `CITATION_PATHSPEC`, which excludes `openspec/changes` (`deliver-check.mjs:40`), and its change-folder pass numbers only the change's own unnumbered records (`release-merge.mjs:629`), so a numbered record leaves nothing to rewrite. Plausible and consistent with the proof; I did not rerun the join.
 
 ## 5. Specs review
-No finding. The marker text is an implementation fact of D-1, covered by C-1 and C-12; no spec delta changes.
+No finding. No spec delta changes.
 
 ## 6. Task review
-No finding. `tasks.md` differs only in the 1.5 note. `release.md` exists; no task bumps a version or numbers an ADR.
+Low. `tasks.md:40-43` departs from `openspec/config.yaml` (a change with `release.md` numbers no ADR). The departure is stated with its reason and was approved in `approval.md`; it is not a finding by itself. It ties to the blocker: the number must be confirmed free for this change.
+`release.md` exists, reads, and bumps nothing by task.
 
 ## 7. Omissions
-No findings. The failure path (marker with another text or a number that is not four digits) is defined and tested.
+- Medium, Fix during implementation: `docs/adr/0041-git-seam-tests.md` still has the line `Number: none; this record follows the release-note rule ... the delivery of its change gives it the next free number on the base and rewrites its citations`. It now contradicts its own title and the plan. Replace it with the hand-numbering fact.
+- Low, Nice to have: `evidence.md:20` and `reviews/test-coverage-reviewer.md:19` still write the bracketed citation form. The proof says the join leaves the change folder alone for a numbered record, so it is not a defect; spelling them as `ADR [<change id>]` removes the doubt for the next train.
+- Low, Nice to have: `tasks.md:106` and `:110` and `design.md:970` say "C-1 to C-11" beside C-12 (carried from round 12).
 
 ## 8. Execution-readiness test
-Doubts: 0 major.
+Doubts: 1 major (the number's owner). Under the limit of 3, but it decides the merge.
 
 ## 9. Findings
-None that block. Low, Nice to have: `tasks.md:106` and `:110` and `design.md:970` still say "C-1 to C-11" / "C-2 to C-11" beside the new C-12 note; the 1.5 note names C-12, so the reading is clear. `evidence.md:74` also says "C-1 to C-11"; evidence is rewritten at the next evidence run.
+The blocker above; the Medium and the Lows in section 7.
 
-Not a plan finding, for the conductor: `design.md` and `tasks.md` changed, so the plan hash in `approval.md` and the evidence and review rounds are stale until renewed and rerun after the last merge of the base.
+For the conductor, not plan findings: `design.md`, `proposal.md`, `tasks.md` and `release.md` changed after the plan hash in `approval.md` (`Plan: sha256:cf9c1fbb1a5a`), so the approval and the later review rounds are stale until renewed.
 
 ## 10. Simulation and likely failures
-1. The join renumbers with a number that is not four digits (ADR 10000 and up): the marker is no block and C-1 fails again; ADR numbers are at 0041, so not near.
-2. The join rewrites the test file's own marker regex: the proof shows it does not (a test file is not rewritten).
-3. A fourth copy of the block is added: C-1 copy equality names it.
-4. Evidence figures recorded before the fix differ on rerun: the conductor reruns the gate parts the plan requires.
-5. Another citation form the join writes (a different bracket style): C-12 pins only the observed form; `proof/train-head.txt` is the reference.
+1. Both 0041 changes merge: two ADR 0041 on `main`; later citations are ambiguous. Prevention: the blocker's correction.
+2. The loser renumbers by hand after the train head exists: the three seam copies change, and C-12 passes only because it accepts four digits; the evidence stales.
+3. A join that does count the change folder's bracketed text in `evidence.md:20`: a train commit touches the folder and CI refuses it again. Prevention: Low item in section 7.
+4. A fourth seam copy: C-1 copy equality names it.
+5. Gate times quoted before the numbering commits differ on rerun: the conductor reruns the gate parts.
 
 ## 11. False-completeness check
-No finding. C-12's invariant is a testable pure-function check and the test exists.
+"Reserved by the coordinator" reads as a decision but no artifact in the package records it; the sibling's branch shows the same number taken.
 
 ## 12. Mandatory questions
-1. Problem defined: yes. 2. Result measurable: yes. 3. Error behaviour: yes. 4. Edge cases: yes (`41`, other text). 5. Dependencies: clear. 6. Contracts: yes. 7. Two readings: no. 8. Implicit decisions: none. 9. Tasks deliver the outcome: yes. 10. Discovered too late: stale evidence and approval hash, above.
+1. Problem defined: yes. 2. Result measurable: yes. 3. Error behaviour: yes. 4. Edge cases: yes. 5. Dependencies: unclear for the ADR number (blocker). 6. Contracts: yes. 7. Two readings: no. 8. Implicit decisions: the number's reservation. 9. Tasks deliver the outcome: yes. 10. Found too late: the 0041 clash, at the second merge.
