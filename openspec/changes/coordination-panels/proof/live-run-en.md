@@ -6,21 +6,21 @@ Each run is one live session of the desktop app's bundled binary (`-p --input-fo
 
 | Run | Where | File | Head | Load (1 min) / cores | Refresh | Bound (15 s, load below the cores) |
 | --- | --- | --- | --- | --- | --- | --- |
-| A | this change's worktree, branch `coordination-panels` | [live-run-A-en.txt](live-run-A-en.txt) | 89f29183 | 7.3 / 14 | 11.11 s | within |
-| B | a detached checkout of the same head (no change) | [live-run-B-en.txt](live-run-B-en.txt) | 89f29183 | 9.11 / 14 | 11.1 s | within |
+| A | this change's worktree, branch `coordination-panels` | [live-run-A-en.txt](live-run-A-en.txt) | a415a994 | 5.35 / 14 | 12.11 s | within |
+| B | a detached checkout of the same head (no change) | [live-run-B-en.txt](live-run-B-en.txt) | a415a994 | 11.58 / 14 | 11.11 s | within |
 
 The refresh is the time from the `/devkit-panel` message to the first `/devkit-panel status` whose text shows a landed read, from the stream's timestamps, with the 1 s polling of the status messages.
 
 ## Run A
 
-`run A, language en, head 89f29183, branch coordination-panels, 2026-11-29 20:34 UTC`
+`run A, language en, head a415a994, branch coordination-panels, 2026-11-29 21:27 UTC`
 
 | Message | Screen printed | Lines | First line |
 | --- | --- | --- | --- |
 | `/devkit-panel status` | the screen the pane shows | 40 | `devkit-panel: devkit · tech lead ↻ Refresh` |
 | `/devkit-panel status roadmap` | roadmap | 94 | `devkit-panel: devkit · manager ↻ Refresh` |
 | `/devkit-panel status change` | change | 40 | `devkit-panel: devkit · tech lead ↻ Refresh` |
-| `/devkit-panel status stage` | stage | 29 | `devkit-panel: ‹ coordination-panels · Esc closes` |
+| `/devkit-panel status stage` | stage | 31 | `devkit-panel: ‹ coordination-panels · Esc closes` |
 | `/devkit-panel status help` | help | 35 | `devkit-panel: devkit · how to use · Esc closes` |
 
 The boards behind the roadmap panel (`roadmap-loop.mjs status --board`, in the run file):
@@ -36,14 +36,14 @@ The boards behind the roadmap panel (`roadmap-loop.mjs status --board`, in the r
 
 Commands run right after the read, in the same checkout:
 
-- `node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en`: 11.2 s
-- `node plugins/openspec/hooks/change-loop.mjs state --change coordination-panels --lang en`: 7.5 s
+- `node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en`: 11.4 s
+- `node plugins/openspec/hooks/change-loop.mjs state --change coordination-panels --lang en`: 8.1 s
 - `node plugins/openspec/hooks/flow-check.mjs coordination-panels --json --lang en`: 1.6 s
-- `node plugins/openspec/hooks/roadmap-loop.mjs status --lang en --machines '[]'`: 22.8 s (AC-18: the text board is drawn, exit 0)
+- `node plugins/openspec/hooks/roadmap-loop.mjs status --lang en --machines '[]'`: 22.9 s (AC-18: the text board is drawn, exit 0)
 
 ## Run B
 
-`run B, language en, head 89f29183, branch (detached), 2026-11-29 20:37 UTC`
+`run B, language en, head a415a994, branch (detached), 2026-11-29 21:30 UTC`
 
 | Message | Screen printed | Lines | First line |
 | --- | --- | --- | --- |
@@ -66,6 +66,6 @@ The boards behind the roadmap panel (`roadmap-loop.mjs status --board`, in the r
 
 Commands run right after the read, in the same checkout:
 
-- `node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en`: 10.5 s
-- `node plugins/openspec/hooks/change-loop.mjs state --change coordination-panels --lang en`: 7.9 s
-- `node plugins/openspec/hooks/roadmap-loop.mjs status --lang en --machines '[]'`: 21.3 s (AC-18: the text board is drawn, exit 0)
+- `node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en`: 11.2 s
+- `node plugins/openspec/hooks/change-loop.mjs state --change coordination-panels --lang en`: 8.3 s
+- `node plugins/openspec/hooks/roadmap-loop.mjs status --lang en --machines '[]'`: 22.3 s (AC-18: the text board is drawn, exit 0)

@@ -1,11 +1,14 @@
-<!-- devkit-stage tasks result=passed attempt=21 commit=5d32eceab403ea34372b76c691416cf0b090217b -->
+<!-- devkit-stage tasks result=passed attempt=22 commit=a415a9941bc535742d6c346c8df6b252991e262d -->
 # Tasks
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Plan: [proposal.md](proposal.md),
 [design.md](design.md) (D-n below), [specs/](specs/), `ADR [coordination-panels]`
 (`docs/adr/coordination-panels.md`). Plan base `100d2730`; revised at `e8caf4fa` (origin/main `1ec70d1e`
 merged in `84451766`) after readiness attempt 1; origin/main `e1a8a7b7` (train 31,
-`round-29-link-and-criteria-fixes`, ADR 0040) merged after phase 5.
+`round-29-link-and-criteria-fixes`, ADR 0040) merged after phase 5; the head of `git-seam-tests`
+(`a948641f`, pull request 204, not yet on main) stacked on it in `a415a994`, the evidence gate and phase 6's
+runs taken on that stacked head; when pull request 204 lands, one more merge of main is expected to bring
+only that change's ADR number and release lines.
 
 Rules for every phase. Test first: each phase's test task comes before its code tasks, its new tests fail
 on the code as the phase finds it, and that failing run is saved to
@@ -426,7 +429,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   passes (run when the suite lock frees).
 - [x] 5.7 The `heldBy` loop survives a change it cannot read (D-21, AC-18; coordinator decision of
   2026-11-29). Test first in `plugins/openspec/hooks/roadmap-board.test.mjs` (red run saved to
-  `proof/red-5.txt`, appended): a `roundRepo` repository whose named roadmap `alpha` lists a change open
+  `proof/red-5.txt`, appended): a `roundRepo` repository (fake git by default since the stack) whose named roadmap `alpha` lists a change open
   in a worktree whose branch is not the change's id; `RL.main(['status', ...])` exits 0 and prints every
   board with that change a row of "Outside the roadmap" (`not on the roadmap: <where>` /
   `fora do roadmap: <where>`) and in no JSON group of the default board (it exits 3 with
@@ -441,7 +444,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   passes and `node plugins/openspec/hooks/roadmap-loop.mjs status --lang pt-BR` exits 0 in this repository.
 - [x] 5.7b The other side of 5.7's guard (D-15, the one-test-per-guard rule): an error that is neither
   `LoopUsageError` nor `FlowUsageError` still stops `status`. In `plugins/openspec/hooks/roadmap-board.test.mjs`,
-  on a `roundRepo` repository whose default roadmap has no open line and whose only unfinished change is
+  on a `roundRepo` repository (fake git by default) whose default roadmap has no open line and whose only unfinished change is
   listed by the named roadmap `alpha` (so the `heldBy` loop is the only caller of `nextAction`; `whereOf`
   turns its own failure into a `LoopUsageError` that `whereFor` catches), `RL.main(['status', ...])` with an
   injected `openspec` whose call throws a `TypeError` does not answer exit 0: the `TypeError` reaches the
@@ -479,7 +482,8 @@ record: `release.md` states the release and the delivery writes it at the merge.
   `panel.test.tsx` and `model.test.tsx` cases of D-15's table "The panel cases the entry changes", each changed
   or retired as that table says and named in the commit message with its invariant, layer and suite, and
   a case that a row with `state: null` draws without dots and with no error line. Then `model.ts#parseBoard`
-  reads `state`, `model.ts#stateIdsOf` is removed (its one caller `register.tsx:139`; no test names it),
+  reads `state` as built: an object `state` is mapped with `parseState`'s entry fields, and an absent or
+  non-object `state` is null (so `model.test.tsx:69-71`'s input, with no `state` key, parses to `state: null`), `model.ts#stateIdsOf` is removed (its one caller `register.tsx:139`; no test names it),
   `reads.ts` and `register.tsx` drop the `state --change` reads for board ids and take each board id's entry
   from its row (the session's or shown change's own read winning for its id, D-5), and the reads of `docs/openspec-flow.md:412` and
   `plugins/panel/README.md:30-36` say so. Done when the binary's `plugin test plugins/panel` passes and
@@ -490,9 +494,20 @@ record: `release.md` states the release and the delivery writes it at the merge.
 - [x] 5.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check`
   exits 0 (the evidence gate); AC-8, AC-9, AC-11, AC-14, AC-16 and every AC its earlier phases covered.
 
+- [x] 5.9b The stack of `git-seam-tests` (`a948641f`, pull request 204, not yet on main), merged in
+  `a415a994` on the coordinator's order and done by that merge; the conducting session ticks it after
+  reading the merge's diff. Verified: the one conflict, the import block of
+  `plugins/openspec/hooks/roadmap-loop.mjs`, takes `execGit` from the seam beside `FlowUsageError`; this
+  branch adds no direct git call; `roadmap-board.test.mjs` turns the fake git on with `fakeGitFile()` and
+  passes in both modes (its nine files: 1029 tests, 1029 pass on the fake and with `DEVKIT_SUITE_GIT=real`);
+  the panel pack's `git rev-parse` runs through the host's `$.process.run`, outside the seam's scan. The
+  evidence gate and phase 6's runs are taken on this stacked head, the gates on the fake git by default. The
+  times in `proof/board-timing.txt` and `proof/gate-1*.txt` to `proof/gate-5*.txt` were measured before the
+  stack, on real git. No file is new, so `scripts/test-map.json` does not change.
+
 ## 6. Validation
 
-- [ ] 6.1 Conductor: the headless real run of D-17 (AC-17), the pack loaded with
+- [x] 6.1 Conductor: the headless real run of D-17 (AC-17), the pack loaded with
   `--plugin-dir <this worktree>/plugins/panel` from the bundled binary, one live stream-json session per
   run, the pack's `language` at its default `pt-BR`. Run A in this change's worktree (branch
   `coordination-panels`): `/devkit-panel`, `/devkit-panel status` until the read landed, then
@@ -507,7 +522,7 @@ record: `release.md` states the release and the delivery writes it at the merge.
   for each in-progress id of that board and, for run A, `flow-check.mjs coordination-panels --json`, with
   the same `--lang`, and `roadmap-loop.mjs status --lang <l>` (the text board, exit 0, AC-18). Both runs' first refresh is measured against the bound (run A's change panel, run B's roadmap panel); above 15 s it is run once more on
   a calmer machine, and a second miss stops the work and goes to the coordinator with the numbers. Done when the file holds every screen of both runs.
-- [ ] 6.2 Conductor: runs A and B again with `language` set to `en` through `--settings <file>` (the key
+- [x] 6.2 Conductor: runs A and B again with `language` set to `en` through `--settings <file>` (the key
   task 1.7 found), recorded in `proof/live-run-en.md` as 6.1 records, the commands run with `--lang en`;
   and the bundled binary's `plugin validate plugins/panel` report in `proof/validate.txt` if 5.2's is
   older than the last panel commit. Done when both files are current.
@@ -515,6 +530,10 @@ record: `release.md` states the release and the delivery writes it at the merge.
   exits 0; AC-17. A verification-only section: no second `--own-files` run.
 
 ## Workflow follow-up
+
+- The pull request opens only after pull request 204 (`git-seam-tests`) is on main; then one more merge of
+  main is expected to bring only that change's ADR number and release lines, and the evidence and review
+  are refreshed as the delivery rules ask.
 
 - At the archive, add to `openspec/roadmaps/panels.md`: `status --board` exits 3 when a roadmap's own open
   line cannot be read (its `nextAction` throws a usage error inside `collectRoadmap`), so the pane draws

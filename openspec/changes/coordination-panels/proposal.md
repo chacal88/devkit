@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=21 commit=5d32eceab403ea34372b76c691416cf0b090217b -->
+<!-- devkit-stage proposal result=passed attempt=22 commit=a415a9941bc535742d6c346c8df6b252991e262d -->
 # Proposal
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · Inputs:
@@ -7,7 +7,9 @@ Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · I
 `openspec/changes/archive/2026-11-24-roadmap-panel-study/design.md`, D-6 and D-11 of
 `docs/coordination-design.md`. PRD: n/a. Plan base: `100d2730`; revised at `e8caf4fa` (origin/main
 `1ec70d1e`, split-roadmaps, merged), after readiness attempt 1, and with origin/main `e1a8a7b7` (train 31,
-`round-29-link-and-criteria-fixes`, ADR 0040) merged after phase 5.
+`round-29-link-and-criteria-fixes`, ADR 0040) merged after phase 5, and the head of `git-seam-tests`
+(`a948641f`, pull request 204, not yet on main) stacked on it in `a415a994`; when pull request 204 lands, one
+more merge of main is expected to bring only that change's ADR number and release lines.
 
 ## Why
 

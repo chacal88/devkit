@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=21 commit=5d32eceab403ea34372b76c691416cf0b090217b -->
+<!-- devkit-stage design result=passed attempt=22 commit=a415a9941bc535742d6c346c8df6b252991e262d -->
 # Design
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
@@ -14,13 +14,22 @@ several-boards rule decides every count that spans roadmaps. Task 1.1 keeps its 
 After phase 5, origin/main `e1a8a7b7` (train 31, `round-29-link-and-criteria-fixes`, ADR 0040) is merged:
 the roadmaps hold 74 + 1 + 3 + 2 + 6 + 3 = 89 lines, 69 archived (`suite.md` 6, `train.md` 3;
 `status-roadmap-of-open-change`, `train-renumber-links` and `archive-rewrite-links` now ticked), and the
-base changed the text board (D-21). `plugins/panel/hooks/fixtures/board.ts` stays the capture of
+base changed the text board (D-21). On the coordinator's order the branch then merged the head of `git-seam-tests` (`a948641f`, pull request 204, not yet on main) in `a415a994`, so the evidence and review run once on the base this change will land on; when pull request 204 lands, one more merge of main is expected to bring only that change's ADR number and release lines. The stack puts every script's git calls behind one seam
+(`plugins/openspec/hooks/guard.mjs`, ADR [git-seam-tests], `CONTRIBUTING.md`) and runs most test files on a
+fake git by default, the real one with `DEVKIT_SUITE_GIT=real`; `roadmap-board.test.mjs` turns the fake on
+with `fakeGitFile()` (`scripts/git-fake.mjs`), its tests fitting none of the real-git rules, and passes in
+both modes. This branch adds no direct git call: its one conflict with the stack was the import block of
+`roadmap-loop.mjs` (`execGit` from the seam beside `FlowUsageError`). The panel pack's `git rev-parse` runs
+through the host's `$.process.run` and is outside the seam's scan. The times in `proof/board-timing.txt` and
+`proof/gate-1*.txt` to `proof/gate-5*.txt` were measured before the stack, on real git. `plugins/panel/hooks/fixtures/board.ts` stays the capture of
 2026-11-29 before that merge (six boards, 86 lines) and still parses; the real runs of phase 6 show
 today's numbers.
 
 ## Context
 
-- **The text board.** `/devkit status` is `statusCmd` (`plugins/openspec/hooks/roadmap-loop.mjs:1687`):
+- **The text board.** `/devkit status` is `statusCmd` (`plugins/openspec/hooks/roadmap-loop.mjs:1687`; `:1839`
+  on the stacked head, `statusBoard` `:1821`, `boardPlaces` `:643`, `boardRows` `:728`, `stateRow` `:784`,
+  `collectRoadmap` `:917`):
   `collectRoadmap` (`:809`) with `wheres: 'board', readFlying: true`, then `boardOf` (`:597`), which prints
   one count row per roadmap when a named one exists (`roadmapRows`, `:1675`) and then `boardRows` (`:613`;
   `:724` in the merged working tree, beside `boardPlaces` at `:643`)
@@ -91,7 +100,7 @@ session still sees its change panel (D-6).
 
 `statusCmd` takes a new flag `--board` (with `--lang`; `--load-limit` and `--machines` as `status` takes
 them). `--board` with `--json` is the usage error (exit 3). For every valid roadmap of
-`listRoadmaps(start).roadmaps` (`guard.mjs:1697`), `default` first then by name, it runs
+`listRoadmaps(start).roadmaps` (`guard.mjs:1697`; `:1714` on the stacked head), `default` first then by name, it runs
 `collectRoadmap(cwd, { ...statusCmd's options, roadmap: name, withDates: true })` and maps the facts with
 `boardJsonOf(facts, { name, file, rounds, runExists })`, where `rounds` is that roadmap's parsed rounds as
 the same `listRoadmaps(start).roadmaps` entry gives them (`{ title, items }[]`, `parseRoadmap`): the
@@ -133,10 +142,10 @@ facts' `lines` carry only each line's round title, so a heading with no line exi
 - `invalid`: the path of each invalid roadmap file, sorted (`listRoadmaps`' `{ file, why }` reduced to
   `file`; the pane draws only that the file is invalid).
 - `archived` and `total`: lines of the classes `archived` and `archived-unticked`, and all lines, of
-  `classifyLines`. `places`: `run.places` when `runFilePath(start, name)` exists (`run-file.mjs:23`),
+  `classifyLines`. `places`: `run.places` when `runFilePath(start, name)` exists (`run-file.mjs:23`; `:22` stacked),
   else `null` (`readRun` gives one place for a missing file, so existence is checked first).
-- `rounds`: every `## ` heading of the `rounds` argument in order (`parseRoadmap`, `guard.mjs:1754`), `label` from
-  `roundLabelOf(title)` (`guard.mjs:1667`, the heading's title when it gives `null`), `delivered` its archived lines, `total` its lines (an id
+- `rounds`: every `## ` heading of the `rounds` argument in order (`parseRoadmap`, `guard.mjs:1754`; `:1771` stacked), `label` from
+  `roundLabelOf(title)` (`guard.mjs:1667`; `:1684` stacked, the heading's title when it gives `null`), `delivered` its archived lines, `total` its lines (an id
   counts at its first line, as `classifyLines` does: a later duplicate counts in no round). `delivered` reads
   each line's class from the facts' `lines` by id. A heading with no line has `total` 0.
 - `groups.archived` (ids): newest archive date first, from `archivedDates` (`change-loop.mjs:1999`), ties in
@@ -605,7 +614,11 @@ added. `boardJsonOf` puts the entry on each `groups.inProgress` row of this clon
 deep equality with the state command holds when the change is recorded in its own roadmap's run file:
 `stateEntries` reads the run that records the change (`runFileOfChange`), the board the roadmap's own run,
 and the two differ only for a change another roadmap's run records; the test data keeps each change in its
-roadmap's run. The entry's
+roadmap's run. As built (tasks 5.7c to 5.7e): on a repository where a change's line is on a roadmap with no
+run file while another roadmap's run file still names it, the row's entry reads `reason: null` where the
+state command reads `ready` (seen on this repository for `coordination-panels`, whose line is on `panels`
+while the default run file names it); the stage, the stages and who acts agree. In `status --board`,
+`unfinished` also takes the shared dates. The entry's
 texts follow the board's `--lang`. The pane's roadmap refresh is then the board alone (D-4 step 2), and the
 view's `states` takes each board id's entry from its row (D-5). A row with `state: null` draws as a line
 never read (no dots, no count, no who-acts text) with no error line: the board read itself succeeded.
@@ -757,7 +770,8 @@ saved to `openspec/changes/coordination-panels/proof/red-<phase>.txt` (the `plug
 `.test.tsx`, `node scripts/test-suite.mjs <file>` for `.test.mjs`). One test per guard, negatives
 included. Node tests (new `plugins/openspec/hooks/roadmap-board.test.mjs`, suite `roadmap-board`, layer
 the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--board', ...])` on
-`roundRepo` repositories of `test-fixtures.mjs`; worlds from `world` and, in `roadmap-loop-fixtures.mjs`, `sessionWorld`):
+`roundRepo` repositories of `test-fixtures.mjs`, on the fake git of `scripts/git-fake.mjs` by default since the stack
+(`fakeGitFile()`) and on real git with `DEVKIT_SUITE_GIT=real`; worlds from `world` and, in `roadmap-loop-fixtures.mjs`, `sessionWorld`):
 
 - T-1 a line under way in `groups.inProgress`, T-2 a held-place and a held-load change in `groups.ready`,
   T-3 a held-after change in `groups.waiting` with its dependency, T-4 a ready line, T-5 a waiting line
@@ -862,7 +876,7 @@ the pure `boardPlaces`/`boardJsonOf` and the command `RL.main(['status', '--boar
 | `scripts/check.py` `check_panel_parity` | `grammar.ts`'s copies | unchanged and passing: `grammar.ts` is not edited, and `phases.ts` imports its expressions |
 | `plugins/openspec/hooks/change-loop-compozy.test.mjs` (`userConfig.language` equality; the `/conduct` scan) | the manifest's `language` option; no line names `/conduct` alone | passing: `userConfig` is not edited; no new file names `/conduct` |
 | `deliver-check-archive-summary.test.mjs:954`, `deliver-check-cli.test.mjs:635`, `test-suite.test.mjs:190` and `:863` | fixture paths, the old order phrases, panel files outside the suite | passing: no new `.test.mjs` under `plugins/panel/`, no old-order phrase in a new file |
-| `roadmap-loop.test.mjs`, `roadmap-loop-followups.test.mjs` (AC-15 status, `:820`), `roadmap-loop-upfront-board.test.mjs`, `roadmap-named.test.mjs`, `stage-models-roadmap.test.mjs`, `project-loop-documents.test.mjs:292-295`, `project-loop-rounds.test.mjs:115` | the text board's rows and `status --json` | unchanged and passing: D-2 keeps the text byte-identical, T-9 adds the golden check |
+| `roadmap-loop.test.mjs`, `roadmap-loop-followups.test.mjs` (AC-15 status, `:820`; `:822` stacked), `roadmap-loop-upfront-board.test.mjs`, `roadmap-named.test.mjs`, `stage-models-roadmap.test.mjs`, `project-loop-documents.test.mjs:292-295` (`:295-298` stacked), `project-loop-rounds.test.mjs:115` (`:118` stacked) | the text board's rows and `status --json` | unchanged and passing: D-2 keeps the text byte-identical, T-9 adds the golden check |
 | `guard.test.mjs:2276` `multi-roadmaps D-14 config` | the ADRs line **ends** with the multi-roadmaps entry (`\)$`) | changed (task 5.3): its invariant becomes "the ADRs line holds the multi-roadmaps entry", the anchor `\)$` becomes `[;)]`; layer config text; suite guard |
 | `change-loop-remote-state.test.mjs:1699` `change-state ADR 0017` | ADR 0017's header lines and its config entry | passing: one `Amended by` line is added; the pinned lines and the unanchored entry stay |
 | the `roadmap-loop.mjs` usage text | no test pins it (`git grep` at the base) | the `status` part gains `[--board]` |
@@ -935,7 +949,7 @@ multi-roadmaps entry and then the round-29 entry, which a later entry may follow
 config's ADRs line holds both entries in that order; layer config text; suite guard. `roadmap-board.test.mjs`
 T-21 "the config's ADRs line ends with the coordination-panels entry" holds: `openspec/config.yaml`'s `ADRs:`
 line ends with ADR 0040's entry and then this change's. Task 5.7's test (D-21, AC-18), in
-`roadmap-board.test.mjs` on a `roundRepo` repository with a worktree whose branch is not its change's id and
+`roadmap-board.test.mjs` on a `roundRepo` repository (fake git by default, real with `DEVKIT_SUITE_GIT=real`) with a worktree whose branch is not its change's id and
 that change listed by a named roadmap: `status` exits 0 with every board and that change's row under
 "Outside the roadmap" (it exits 3 with the usage error before the catch), and `status --board` exits 0 and prints
 the same boards before and after the fix (a guard of `wheres: 'none'`, passing on both), the listing
@@ -951,27 +965,32 @@ change.
 **The state entry on the board's rows** (tasks 5.7d, 5.7e; D-22). New in `roadmap-board.test.mjs`
 (layer `boardJsonOf` and `status --board` through `RL.main`; suite `roadmap-board`): T-23 each in-progress
 row of this clone carries `state`, equal (deep) to the `changes[0]` of `change-loop.mjs state --change <id>`
-on the same `roundRepo` repository, run file and `--lang`, in both languages; T-24 a row whose line has no
+on the same `roundRepo` repository (fake git by default), run file and `--lang`, in both languages; T-24 a row whose line has no
 readable action carries `state: null`; T-25 a row open on another machine carries `state: null`; T-26
 `stateEntries` calls `stateEntryOf`, the state command's output unchanged (its existing tests in
 `change-loop-remote-state.test.mjs` and `change-state-stages.test.mjs` pass unchanged). The test worlds'
 actions carry `script`, `root`, `branch` and `stages` so the entry's types match the composed fixture's real
 one. Changed, each with its invariant (an in-progress row's keys: `id`, `machine`, `phases`, `state`), layer
-and suite: T-1 (`:89`), T-12 pure (`:207-210`, rows on another machine, `state: null`) and T-12 through the
-command (`:308`, its one row on another machine, `state: null`), the phases case (`:323`) and T-22 (`:573`);
-T-20's key paths (`:505`) gain `.roadmaps[].groups.inProgress[].state` and the entry's keys, and T-20 "every
-object of fixtures/board.ts has exactly the keys boardJsonOf prints at its path" (`:520-527`) holds as it is
-because every row carries the same four keys (its invariant: one key set per printed path). Unchanged: T-7's key lists (`:137`, the
-roadmap object and `groups`), `:377` (no in-progress row). Other readers of the rows: `model.ts#parseBoard`
+and suite: T-1 (`:89`; `:98-101` stacked), T-12 pure (`:207-210`; `:218-222` stacked: the local `aaa` row gains
+its `agentAct` entry, `state: entryOf(f, 'aaa')`, and `bbb` and `ccc` on another machine `state: null`) and T-12
+through the command (`:308`; `:327` stacked, its one row on another machine, `state: null`), the phases case
+(`:323`; `:342`) and T-22 (`:573`; `:609`);
+T-20's key paths (`:505`; `:535` stacked) gain `.roadmaps[].groups.inProgress[].state` and the entry's keys, and T-20 "every
+object of fixtures/board.ts has exactly the keys boardJsonOf prints at its path" (`:520-527`; `:551-558` stacked) holds as it is
+because every row carries the same four keys (its invariant: one key set per printed path). Unchanged: T-7's key lists (`:137`; `:149` stacked, the
+roadmap object and `groups`), `:377` (`:396` stacked; no in-progress row). Other readers of the rows: `model.ts#parseBoard`
 (task 5.7e), `docs/openspec-flow.md:412` and `plugins/panel/README.md:30-36` (the reads, task 5.7e), the
-`status --board` sentence of `docs/openspec-flow.md` (pinned at its start only by T-21, `:681`, unchanged).
+`status --board` sentence of `docs/openspec-flow.md` (pinned at its start only by T-21, `:681`; `:787-788` stacked, unchanged).
 
 **The panel cases the entry changes** (task 5.7e). The pass is mechanical: every one of the 113 `test(` of
 `panel.test.tsx`, each assertion that counts or lists process runs (`w.runs`, `nodeRuns`, `boardRuns`,
 `stateRuns`, `stateIds`, `flowRuns`, `maxActive`, the shared helper `keptAfter`) or draws a board id's state,
 its value computed under D-22: the board alone for board ids, `state --change` only for the session's change
-and the change shown. 40 cases count runs (38 through the named helpers, `:642` through `keptAfter` on its
-one line, `:1599` through its own filters of `shown.runs` and `later.runs`); 8 more draw a board id's state. `model.test.tsx` and
+and the change shown. 51 cases count runs: 38 through the named helpers, `:642` through `keptAfter` on its
+one line, `:1599` through its own filters of `shown.runs` and `later.runs`, and eleven through other helpers
+whose values hold under D-22 (`:445`-`:448` `noStatesWhen`, `stateRuns` empty; `:605` and `:608` `pausedBy`,
+`boardRuns`; `:1551` the change-loop runs after a press, through `mark`; `:1582`-`:1585` `unreadShown`,
+`flowRuns` empty); 8 more draw a board id's state. `model.test.tsx` and
 `screens.test.tsx` were searched for `parseBoard` and `inProgress`. The harness's board answer fills the
 `state` of each in-progress row whose `machine` is null from `w.state(id)` at the run (null when that answer
 fails or is no version-1 state), and gives a row on another machine `state: null`. Layer `register.tsx`
@@ -999,7 +1018,8 @@ through the mod harness, or `model.ts`; suite `plugin test plugins/panel`.
 | `:1599` "D-4 D-5 a pressed change that differs is read while shown…" | `:1609` `['coordination-panels','feat']` unchanged (the shown and the session's change); `:1621` after "› Roadmap" and Refresh `['coordination-panels','feat']` → `['feat']` |
 | `:800`, `:815` "D-13 a stuck line and a line never read…", "…an in-progress line waiting for you comes before a stuck line" | unchanged through the harness's fill (the never-read line is a `state: null` row) |
 | the other run-counting cases (`:321`, `:335`, `:348`, `:377`, `:400`, `:468`, `:492`, `:502`, `:529`, `:660`, `:826`, `:921`, `:1047`, `:1062`, `:1072`, `:1098`, `:1161`, `:1259`, `:1290`, `:1304`, `:1368`, `:1377`, `:1540`, `:1626`) | unchanged: their values hold under D-22 |
-| the remaining 65 cases | unchanged: no run count and no board id's state |
+| the eleven of `:445`-`:448`, `:605`, `:608`, `:1551`, `:1582`-`:1585` | unchanged: their run counts hold under D-22 |
+| the remaining 54 cases | unchanged: no run count and no board id's state |
 | `model.test.tsx:62` "parseBoard reads version 1…" | the `panels` row includes the fixture's `state` entry |
 | `model.test.tsx:69-71` (a row on another machine) | `[{ id: 's', machine: 'avell', phases: null }]` → with `state: null` |
 | `model.test.tsx`, cases naming `stateIdsOf` | none: `model.ts#stateIdsOf` (`:141`, one caller `register.tsx:139`) is removed in 5.7e |
@@ -1010,6 +1030,12 @@ Counts: 113 cases; 22 change their assertions or their setup (19 changed, 3 reti
 A case the lists missed: a case that counts or stubs `state --change` for a board id reads the row's `state`
 from the board instead (through the harness's fill), and one that checks a per-id error line for a board
 id checks a row drawn without dots and no error line.
+
+**The stack of `git-seam-tests`** (task 5.9b). The suite's gates run on the fake git by default; this
+change's own test files were also run once with `DEVKIT_SUITE_GIT=real` (`roadmap-board.test.mjs` and the
+eight other files of its map: 1029 tests, 1029 pass in each mode). No test of this change was edited by the
+stack beyond `roadmap-board.test.mjs`'s `fakeGitFile()` line; the anchors above name both the plan-base and
+the stacked lines.
 
 **Map edits** (`scripts/test-map.json`, same commit as the test, task 1.2): `roadmap-board.test.mjs`
 added to `files["plugins/openspec/hooks/roadmap-loop.mjs"]`, `direct["plugins/openspec/hooks/roadmap-loop.mjs"]`
