@@ -1,167 +1,159 @@
-<!-- devkit-stage readiness result=passed attempt=21 commit=eedd7514059731e3450ecc4a8d5f1db1c87da4b2 -->
+<!-- devkit-stage readiness result=passed attempt=22 commit=3babc5e79f71d9054026f544eb61b2497f99206d -->
 # Readiness review: coordination-panels
 
-Round 21, on HEAD `eedd7514`, the plan revision of attempt 16. It answers round 20's two Medium blockers
-and its Low notes.
+Round 22, on HEAD `3babc5e7`, the plan revision of attempt 17. It follows the phase 5 implementation in
+`d3366733` (5.1, 5.2 and 5.4 ticked). What is left: 5.3's suite runs, the new task 5.5, the 5.9 gate and
+phase 6.
 
 What I read:
-- `git diff ca5c15cf HEAD` of the change's files and the ADR.
-- D-5's row model, D-8 #14 and D-9 #14, D-15 (the back links, and the new table "The checks of a
-  `file://` link or a `link` field" at `design.md:785-805`), and D-20.
-- Tasks 5.1 and 5.2 (`tasks.md:262-347`) and the test rule at `tasks.md:10-18`.
-- The devkit-panel spec delta, `release.md`, ADR decision 3 (`docs/adr/coordination-panels.md:62-79`) and
-  `openspec/config.yaml` (`context`, `rules`, `rules.readiness`).
-
-In the code, I re-ran the plan's search myself. I grepped for `file://`, `link`, `href` and `Link`:
-- at HEAD, with `git grep` over `screens.test.tsx`, `panel.test.tsx` and `model.test.tsx`;
-- in the working tree, over the same three files;
-- over `report.test.tsx` and every other `file://` hit under `plugins/panel/`.
-
-I also checked `MarkdownProps` in the host kit (`plugins/panel/.claude-plugin/types/claude-code/index.d.ts:7630-7638`).
+- `git diff d3366733 HEAD -- openspec/changes/coordination-panels`.
+- The test rule at `tasks.md:9-23`, the AC table, and tasks 5.3 to 6.9 (`tasks.md:351-440`).
+- D-5's subject, D-8 #13, D-20 #3, and D-15's phase 5 text (`design.md:690-698`, `:805-811`).
+- The devkit-panel spec delta's agents scenario (`:153-155`) and the character-cut scenario (`:193-195`).
+- `release.md`, and `openspec/config.yaml` (`rules`, `rules.readiness`).
 
 What I ran:
-- `openspec validate coordination-panels --type change --strict --no-interactive`: valid.
+- `openspec validate coordination-panels --type change --strict --no-interactive`: valid, no errors.
 - `python3 scripts/check.py`: "all checks passed".
 - `python3 scripts/gen-catalog.py --check`: exit 0.
 
-No suite file and no panel test was run, as the caller asked. The caller gave facts only and suggested no
-verdict.
+The caller said another change holds the suite lock, so I ran no test of any kind: no `plugin test`, no
+`scripts/test-suite.mjs` and no `node --test`. The caller gave facts and suggested no verdict.
 
 ## 1. Decision
 - Status: APPROVED
 - Confidence: high
-- Ready to implement: yes (phase 5: tasks 5.1, 5.2, 5.3 and the 5.9 gate)
+- Ready to implement: yes. What remains: 5.3's runs, 5.5, the 5.9 gate, and phase 6.
 
 ## 2. Scope validation
-Classification: correct. This revision only adds detail: a test table, row and press kinds, two cut rules
-and reworded lines. It adds no new read, write, tool or screen. No findings.
+Classification: correct.
+
+The revision writes phase 5 as it was built and adds one small wording task, 5.5, to the same screen. It
+adds no new read, write, screen or file. No findings.
 
 ## 3. Proposal review
-No findings. Only the release-facing sentence changed, and it matches D-20.
+No findings. Only the stage header changed.
 
 ## 4. Design review
-I re-derived each claim against the code:
-- **The D-15 table matches HEAD and the working tree, line for line.**
-  - `docLineOf`: `screens.test.tsx:547-549`, which is `:515-517` at HEAD.
-  - "D-8 #14 the documents…": `:858`, with its checks at `:862-863`. At HEAD these are `:826` and
-    `:830-831`.
-  - "D-9 #14 the implementation stage's file…": `:1013`, with its check at `:1016`. At HEAD these are
-    `:981` and `:984`.
-  - "D-9 another stage…": `:1032`, with its check at `:1041`. At HEAD these are `:1000` and `:1009`.
-  - "D-9 #14 the specs stage's file…": `:1058`, with its check at `:1062`. At HEAD these are `:1026` and
-    `:1030`.
-  - The working tree's `panel.test.tsx:1659-1668`, the `leaves` helper at `:266-272` (`:261` at HEAD),
-    and the help, back and Jira texts it leaves unchanged.
-- **The search found no case the table misses.** No other hit in those three files asserts a document
-  link. The hits in `report.test.tsx` (CI `link` data, `linked: true`) are not document links, and
-  `pane.tsx:1025` belongs to the old pane, which `register.tsx` no longer imports (`design.md:184`). The
-  table also has a rule for any case it missed (`design.md:804-805`).
-- **D-5** (`design.md:290-294`) drops the `link` field from `line` and adds a `markdown` row kind. Task 5.2
-  names that kind, `RowElements` gaining `Markdown`, and the press kind
-  `{ kind: 'document', file, from }`. This matches the subject at `design.md:289-290`.
-- **D-8 #14 and D-9 #14** (`design.md:363`, `:405`) now say "a press that opens the document screen, no
-  `file://` link". The specs folder is drawn as text with no press.
-- **D-15's back links** (`design.md:622-628`) now follow D-20 #1: from the stage detail, the back link
-  shows the detail again.
-- **D-20 #3 and #4**: a final newline does not start a 401st line. The 100,000-character cut is backed by
-  the kit's `MarkdownProps.text` comment (`index.d.ts:7634`). See the Low note in 10 for how "in all"
-  should be read.
-- **ADR decision 3** now groups the reads in this order: each refresh for the change shown, each refresh
-  for the session's change, a press, then the config. It does not conflict with decisions 1 and 4.
+I checked each as-built claim against the code at HEAD:
+- **D-5's document subject** (`design.md:289`) is `{ kind: 'document', file, path, from, text?, isCut?, error? }`.
+  It matches `plugins/panel/types/index.d.ts:293`. `register.tsx:269` builds it, and the press kind at
+  `rows.tsx:28` carries `file` and `from` only, as D-5 says.
+- **D-20 #3** (`design.md:611`): the 400-line and 90,000-character cut, the final newline, and every
+  control character dropped except tab and newline.
+  - The code matches it: `document-screen.ts:11` (`BODY_LINES`), `:17` (`BODY_CHARS = 90_000`), `:20`
+    (`CONTROL_RE` keeps `\t` and `\n` and drops `\r`), and `:23-30` (`documentBody`, which cuts by lines,
+    then by characters).
+  - Round 21's Low note on room under the host's limit is settled: the body now stops 10,000 characters
+    short of it.
+- **The new as-built test entries** (`design.md:805-811`):
+  - `panel.test.tsx:1778` `BODY_LIMIT`, its two cases at `:1780` and `:1787`, and the control-character
+    case at `:1794` are all present.
+  - So are `screens.test.tsx:1063` and its `between` check at `:1066`, which reads the specs folder's path.
+- **D-8 #13** (`design.md:362`) now gives the Portuguese fold in both forms. The English form is
+  unchanged.
+
+One Low note on anchors (see 10).
 
 ## 5. Specs review
-`openspec validate --strict` reports the change is valid, with no errors.
-- **Round 20's spec blocker is fixed.** `specs/devkit-panel/spec.md:161` now says "the stage's file (a
-  press that opens its text in the second pane)". The scenario at `:165` says "`Tasks`, a press that opens
-  `tasks.md`'s text".
-- **Each new D-20 row has a scenario.** The 400-line file ending in a newline is covered (`:191`). The
-  character cut has its own scenario, "A document over the host's Markdown limit" (`:193-195`).
-- **No `link` or `file://` wording is left in the spec delta**, except the "No `file://` link SHALL be
-  drawn" rule and its scenario. The `link` words at `:210` and `:252` mean the help panel's Jira text and
-  the screens' presses.
+Valid under `--strict`.
+- **The agents scenario** (`specs/devkit-panel/spec.md:153-155`) now has both Portuguese forms, "2 que já
+  entregaram" and "1 que já entregou". It agrees with D-8 #13 and with task 5.5.
+- **"A document over the host's Markdown limit"** (`:193-195`) now reads 90,000 characters, and it says the
+  whole drawing stays within 100,000. This matches `BODY_CHARS`.
+
+No findings.
 
 ## 6. Tasks review
-- **Round 20's test blocker is fixed.** Task 5.1 (`tasks.md:328-334`) lists every case in the D-15 table,
-  each to be changed as the table says. The commit message must name its invariant, layer and suite. The
-  table states these at `design.md:787-790`. A case the list missed follows the table's rule.
-- **Row `:732` of the test table** now reads "a document opens on a press in the second pane, no `file://`
-  Link (D-20)".
-- **Task 5.1 has the new cases**: a 400-line file ending in a newline, and the 100,000-character cut.
-- **The release note** `release.md` reads correctly: two `minor` packs, a title, and a body that now names
-  the read at a press. No task bumps a version or numbers the record. `decisions.md` keeps the record
-  unnumbered.
-- **The gate parts that can run here are green**: `check.py` and `gen-catalog.py --check`. By the
-  caller's instruction, the `plugin test` part of 5.9 and `--own-files` were not run in this round.
-- One Low note on the rule's wording, below.
+**Task 5.5** (`tasks.md:403-414`): I re-derived each claim.
+- `text.ts:257` is `foldDelivered: n => \`› ${n} que já entregou\``, and `:422` is the English form. The
+  signature is `(n: number) => string` (`text.ts:99`). It is called once, at `change-panel.ts:158`, with
+  `rest.length`.
+- I grepped `plugins/`, `docs/` and `scripts/` for `que já entreg`, `that already delivered` and
+  `foldDelivered`. The only test hits are `screens.test.tsx:763`, `:767` and `:782` (Portuguese) and
+  `:776` and `:787` (English), in the tests at `:757`, `:771` and `:780`. These are exactly the lines the
+  task names, so the config rule on pinned texts is met.
+- The test goes first in the existing `model.test.tsx`, which already imports `EN` and `PT_BR` (`:32`). No
+  new file means no `test-map.json` edit.
+- The red run is real: the case for 3 fails on today's code.
+- The test rule at `tasks.md:14-17` now names every table and the tasks that name their own checks
+  (5.4, 5.5). This settles round 21's second Low note.
+- The AC table adds 5.5 to AC-16 (both languages), which is right.
+
+**Task 5.3** is left unticked with its edits made. I checked those edits:
+- `openspec/config.yaml:37` ends with the `ADR [coordination-panels]` entry.
+- ADR 0017's header has the `Amended by ADR [coordination-panels]` line (`:6`).
+- T-21 is at `roadmap-board.test.mjs:540`.
+- The Done-when names the runs that are still owed. No plan finding.
+
+**Gates:** the 5.9 and 6.9 parts that can run without a test (`check.py`, `gen-catalog.py --check`,
+`openspec validate`) are green. The `plugin test` and `--own-files` parts were not run, because of the
+caller's lock. They are the implementer's gate runs.
+
+**Release note:** `release.md` is unchanged and still reads correctly, with two `minor` packs. No task
+bumps a version or numbers the record.
+
+**Phase 6** is unchanged from the approved plan.
 
 ## 7. Omission detection
-No findings. Validation, errors, read-only behaviour, refresh, the worktree root and both surfaces are
-covered by D-20 and the cases in 5.1.
+No findings.
 
 ## 8. Execution risks (top 5 failures)
-1. **The renamed tests lose their invariant.**
-   - Cause: the four `screens.test.tsx` cases are renamed and rewritten together with 5.2's code.
-   - Impact: one check could end up testing nothing, for example `docLineOf` returning `undefined` for every
-     line.
-   - Prevention: the D-15 table gives each rewritten case a positive check (the press object) and a
-     negative one (no `link`). `docLineOf` must find the line by `action.kind === 'document'`.
-2. **The drawing goes over the host's character limit.**
-   - Cause: the body is cut at 100,000 characters, but the title, footer and cut line are drawn with it.
-   - Impact: if the host's limit covers the whole drawing, the end of the body or the footer may not be
-     drawn.
-   - Prevention: see the Low note in 10. No file of this change is near the limit: the first 400 lines of
-     `design.md` are about 39,000 characters.
-3. **A document is read again on a refresh.**
-   - Cause: the text is held in the subject, and a refresh path rebuilds the subject.
-   - Impact: the rule "read at the press only" is broken.
-   - Prevention: 5.1's case "no `fs.read` without its press, on a refresh or a tick".
-4. **A file is read from the session root.**
-   - Cause: the read path is built from the session root instead of the state's `root`.
-   - Impact: a pressed change in another worktree shows the wrong file.
-   - Prevention: 5.1's case "the read under the shown change's `root`". Copy `reads.ts`'s existing
-     `tasks.md` read.
-5. **Escape leaves the subject set.**
-   - Cause: a person's close depends on the `ui.close` hook, which is not tested (D-15).
-   - Impact: if a refactor drops the hook, no test fails.
-   - Prevention: keep the hook. The desktop proof is listed in the Workflow follow-up.
+1. **The plural lands in only one place.**
+   - Cause: 5.5 changes `text.ts` but misses one of the three Portuguese checks.
+   - Impact: `plugin test plugins/panel` goes red at 5.9.
+   - Prevention: the task names all three lines, and the grep above finds no others.
+2. **The English fold is changed by accident.**
+   - Cause: the English form is edited along with the Portuguese one.
+   - Impact: `:776` and `:787` fail.
+   - Prevention: 5.5 says both English checks stay, and its model case pins `› 1 that already delivered`.
+3. **The 5.9 gate runs under load.**
+   - Cause: the gate starts while another change's timed proofs hold the machine.
+   - Impact: watch-test flakes give a false red.
+   - Prevention: wait until the lock frees, as the caller already does.
+4. **Phase 6's run B measures a busy machine.**
+   - Cause: the 15 s bound is read while other suites run.
+   - Impact: a false miss.
+   - Prevention: 6.1 records `uptime` and the core count, and allows one re-run on a calmer machine.
+5. **A control character survives in the text form.**
+   - Cause: `documentBody` is the only place that cleans the text.
+   - Impact: if another path drew raw text, the Markdown element would refuse it.
+   - Prevention: `register.tsx:269` is the only builder of the subject, and it goes through
+     `documentBody`.
 
 ## 9. Mandatory fixes before implementation
 None.
 
 ## 10. Optional improvements (within scope)
-- [ ] **Low, Fix during implementation.** The kit comment at `index.d.ts:7634` says "one drawing draws
-  100000 characters in all". `design.md:611` reads this as a limit on the Markdown body. If the limit
-  covers the whole drawing, the body cap should leave room for the title, footer and cut line. Either
-  choice keeps the spec scenario's outcome: a cut line on an over-long file.
-- [ ] **Low, Nice to have.** The test rule at `tasks.md:14-16` names only the table "Tests that pin the
-  rules this change touches". The cases that may change are now in a second D-15 table. Task 5.1 already
-  says to change them as that table says, so the meaning is clear. Naming both tables in the rule would
-  make that explicit.
-- [ ] **Low, carried from round 19.** The anchors at `design.md:693` are still the earlier ones.
+- [ ] **Low, Nice to have.** `design.md:696-697` and `tasks.md:379-383` say their anchors are "at
+  `b0f7134f`", but they mix two commits:
+  - `:291` and `:773` are `b0f7134f` lines.
+  - `:614` and `:625` are lines at `d3366733` and HEAD. At `b0f7134f` the same test and check are at `:601`
+    and `:612`.
+
+  Task 5.4 is already done, so nobody is misled. The smallest fix is to give `:614` and `:625` their own
+  commit, or to use `:601` and `:612`.
 
 ## 11. Explicitly out of scope
 - [ ] A person's Escape, or the close mark, which the test engine cannot raise (D-15).
-- [ ] How the panes look on the desktop surface, including the document screen (Workflow follow-up).
+- [ ] How the panes look on the desktop surface (Workflow follow-up).
 
 ## 12. Mandatory review questions
-1. Is the problem objectively defined? Yes. On the desktop, a `file://` Link draws as plain text
-   (`design.md:55-58`, from the kit's `LinkProps`).
-2. Is the result measurable? Yes: by the six scenarios of the document requirement and 5.1's cases.
-3. Are error behaviors defined? Yes. An unreadable file draws one line with its path (D-20 #5).
-4. Are edge cases covered? Yes: 400 against 401 lines, a final newline, the character cut, the specs
-   folder, and a change in another worktree.
-5. Are dependencies clear? Yes. 5.1 comes first, then 5.2, then 5.3 and the 5.9 gate.
-6. Are contracts defined? Yes: D-5's subject and row kinds, the `document` press kind, D-20's elements
-   and the host's `Markdown`.
-7. Can two developers interpret this differently? Only on how much room to leave under the character
-   limit (Low).
-8. Are any decisions implicit instead of written? No. The fate of each link test is written down.
+1. Is the problem objectively defined? Yes. For 5.5, one Portuguese form is used for every count (`text.ts:257`).
+2. Is the result measurable? Yes: by 5.5's model case and the three named `screens.test.tsx` checks.
+3. Are error behaviors defined? Yes, unchanged: D-20 #5 and D-4.
+4. Are edge cases covered? Yes. The fold for 1 against 3, both languages, and a body of exactly 90,000
+   characters.
+5. Are dependencies clear? Yes: 5.3's runs and 5.5, then 5.9, then phase 6.
+6. Are contracts defined? Yes. `foldDelivered(n)`, D-5's subject (matching `types/index.d.ts:293`), and
+   `documentBody`.
+7. Can two developers interpret this differently? No.
+8. Are any decisions implicit instead of written? No.
 9. Do the tasks fully deliver the intended outcome? Yes.
-10. What will be discovered too late if implementation starts now? Nothing this review can foresee. How
-    the document screen looks on the desktop is a known follow-up.
+10. What will be discovered too late if implementation starts now? Nothing this review can see. The
+    desktop look is a known follow-up.
 
 ## 13. Final conclusion
-- Can we start? Yes, with phase 5.
-- What must be fixed? Nothing is mandatory. Three Low notes are in 10.
-- Main risk if ignored? A rewritten link test that checks nothing. The D-15 table's positive and negative
-  checks guard against it.
+- Can we start? Yes: 5.3's runs, 5.5, the 5.9 gate, and phase 6.
+- What must be fixed? Nothing is mandatory. There is one Low note on anchors.
+- Main risk if ignored? None that changes behaviour.
