@@ -706,6 +706,47 @@ test('coordinator-loop-fixes AC-8 T116 the CompozyOS view of a revised plan: the
   assert.deepEqual([third.kind, third.stage], ['agent', 'implementation']);
 });
 
+// ---------------------------------------------------------------- readiness-after-plan-fix: a readiness that failed after the start
+// Invariant: once a task is ticked, a plan readiness that failed is handed to the readiness reviewer again after a committed plan fix,
+// whatever the approval records, and its pass asks the owner again; a tick alone keeps the planner. Layer: the loop CLI (`next`,
+// `next --view compozy`) and deliver-check's `nextStep`. Suite: change-loop-declared.
+const readinessFails = ({ root, c0 }) => { put(root, { 'openspec/changes/feat/readiness.md': `${stageHead('readiness', c0, 'failed', 2)}# Readiness\n\n- Status: NEEDS-REVISION\n\n- F1: the revised design misses a case.\n` }); commitAll(root, 'the readiness fails'); };
+const fixPlan = ({ root, c0 }) => { put(root, { 'openspec/changes/feat/design.md': `${stageHead('design', c0)}# design\n\nRevised from the readiness findings.\n` }); commitAll(root, 'the planner fixes the plan'); };
+const passAgain = ({ root, c0 }) => { put(root, { 'openspec/changes/feat/readiness.md': `${stageHead('readiness', c0, 'passed', 3)}# Readiness\n\n- Status: APPROVED\n\nThe fixed design, reviewed.\n` }); commitAll(root, 'the readiness passes'); };
+
+test('readiness-after-plan-fix AC-1 AC-2 loop: after a failed readiness, the committed fix hands the readiness reviewer, and its pass asks the owner again', () => {
+  const p = revisedPlan();
+  reviseDesign(p);
+  readinessFails(p);
+  const failed = parsed(loopNext(p.root, [], p.env)).action;
+  assert.deepEqual([failed.kind, failed.agent, failed.stage], ['agent', CL.AGENT['change-planner'], 'proposal']);
+  assert.match(failed.brief, /readiness failed at attempt 2/);
+  fixPlan(p);
+  const fixed = parsed(loopNext(p.root, [], p.env)).action;
+  assert.deepEqual([fixed.kind, fixed.agent, fixed.stage], ['agent', READINESS, 'readiness']);
+  assert.match(fixed.brief, /readiness is out of date: bring it up to date/);
+  const view = JSON.parse(compozyView(p.root, p.env).stdout);
+  assert.deepEqual([view.kind, view.stage], ['agent', 'readiness']);
+  passAgain(p);
+  const again = parsed(loopNext(p.root, [], p.env)).action;
+  assert.deepEqual([again.kind, again.end?.state, again.end?.why], ['end', 'waiting-for-owner', 'waiting-approval-again']);
+  assert.equal(again.detail.readiness, DC.approvalState(p.dir).readiness);
+  assert.equal(again.detail.plan, DC.planDigest(p.dir));
+  assert.equal(DC.nextStep(DC.collectState(p.root, 'feat', { env: p.env })).step, 'stop-plan-approval');
+});
+
+test('readiness-after-plan-fix AC-3 loop: a tick alone after a failed readiness keeps handing the planner', () => {
+  const p = revisedPlan();
+  reviseDesign(p);
+  readinessFails(p);
+  const tasks = join(p.dir, 'tasks.md');
+  writeFileSync(tasks, readFileSync(tasks, 'utf8').replace('- [ ] 1.2', '- [x] 1.2'));
+  commitAll(p.root, 'a tick');
+  const action = parsed(loopNext(p.root, [], p.env)).action;
+  assert.deepEqual([action.kind, action.agent, action.stage], ['agent', CL.AGENT['change-planner'], 'proposal']);
+  assert.match(action.brief, /readiness failed at attempt 2/);
+});
+
 // A `devkit` change delivered up to its open pull request (`deliveredChange` with its script switched to `devkit` and the plan
 // stages added), its approval recording the plan's digest unless `plan` is false, then a merge of origin/main into its branch.
 function mergedDevkitChange({ plan = true } = {}) {

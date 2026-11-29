@@ -6,7 +6,7 @@
 
 import { readFileSync, existsSync, readdirSync, statSync, realpathSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, basename, dirname, resolve, sep } from 'node:path';
+import { join, basename, dirname, resolve, sep, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -2809,21 +2809,53 @@ function specFiles(dir) {
 
 // The one digest of the plan (coordinator-loop-fixes D-7): SHA-256 over proposal.md, design.md, tasks.md and every .md file
 // under specs/ sorted by its path, each entry `<relative path>\0<bytes>\0` and a missing file `<relative path>\0<missing>\0`,
-// with every checkbox of tasks.md read as `[ ]` (a tick is no plan edit). `sha256:<first 12 hex>`.
-export function planDigest(dir) {
+// with every checkbox of tasks.md read as `[ ]` (a tick is no plan edit). `sha256:<first 12 hex>`. `read(rel)` answers a Buffer or
+// null (missing); `specs` is the sorted list of 'specs/<...>.md' paths.
+function digestPlan(read, specs) {
   const hash = createHash('sha256');
   const entry = (rel, bytes) => {
     hash.update(`${rel}\0`);
     hash.update(bytes ?? '<missing>');
     hash.update('\0');
   };
-  const read = (rel) => (existsSync(join(dir, rel)) ? readFileSync(join(dir, rel)) : null);
   entry('proposal.md', read('proposal.md'));
   entry('design.md', read('design.md'));
   const tasks = read('tasks.md');
   entry('tasks.md', tasks === null ? null : Buffer.from(tasks.toString('utf8').replace(/^(\s*[-*]\s+\[)[^\]\n]*(\])/gm, '$1 $2')));
-  for (const rel of specFiles(dir)) entry(rel, read(rel));
+  for (const rel of specs) entry(rel, read(rel));
   return `sha256:${hash.digest('hex').slice(0, 12)}`;
+}
+
+export function planDigest(dir) {
+  return digestPlan((rel) => (existsSync(join(dir, rel)) ? readFileSync(join(dir, rel)) : null), specFiles(dir));
+}
+
+// The same digest over the plan files as committed at `rev` (readiness-after-plan-fix); null when `rev` names no commit.
+export function planDigestAt(root, dir, rev) {
+  const rel = relative(root, dir).split(sep).join('/');
+  const git = (...args) => execFileSync('git', ['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  try {
+    git('rev-parse', '--verify', '-q', `${rev}^{commit}`);
+    const specs = git('ls-tree', '-r', '--name-only', rev, '--', `${rel}/specs/`).toString('utf8').split('\n')
+      .filter((p) => p.endsWith('.md')).map((p) => p.slice(rel.length + 1)).sort();
+    const read = (r) => { try { return git('cat-file', 'blob', `${rev}:${rel}/${r}`); } catch { return null; } };
+    return digestPlan(read, specs);
+  } catch { return null; }
+}
+
+// Whether the plan files committed at HEAD differ from those at the commit that last changed `file` (relative to `dir`), which must be
+// committed as it is on disk; false on any git error, an uncommitted or missing file, or no commit of it (readiness-after-plan-fix).
+export function planRevisedSince(root, dir, file) {
+  try {
+    const rel = relative(root, dir).split(sep).join('/');
+    const git = (...args) => execFileSync('git', ['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+    if (!git('cat-file', 'blob', `HEAD:${rel}/${file}`).equals(readFileSync(join(dir, file)))) return false;
+    const base = git('log', '--topo-order', '-1', '--format=%H', '--', `${rel}/${file}`).toString('utf8').trim();
+    if (base === '') return false;
+    const then = planDigestAt(root, dir, base);
+    const now = planDigestAt(root, dir, 'HEAD');
+    return then !== null && now !== null && then !== now;
+  } catch { return false; }
 }
 
 // The plan the owner approved against the plan files now (D-7): { plan, recorded, changed }. `recorded` is approval.md's
