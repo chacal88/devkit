@@ -1,14 +1,17 @@
-Verdict: rejected
-Commit: 66ff7bcb6b841c2df4774ddfb18385a6406ce571
+Verdict: approved
+Commit: 9e45a93147dcd3304172651cc6594321e2e338e8
 
-## Quality review — compozy-driver-gaps (round 1)
+## Quality review — compozy-driver-gaps (round 2)
 
 ### Findings
-- [important] openspec/changes/compozy-driver-gaps/evidence.md AC-5 row; proof/real-run.md case 3 — AC-5 is marked pass although the planned forced-failure variant was not proven (the chmod hit a command step); only two natural failures caused by the scratch config (D-2) are shown, and the exception rests on the coordinator's decision, not the owner's. CLAUDE.md requires the real run to cover every declared case.
-- [important] openspec/changes/compozy-driver-gaps/evidence.md AC-2 row; proof/real-run.md case 5 — AC-2 is marked pass without the call before boarding that answers train-nothing and starts no run; only the post-train state was shown, and the typed /devkit train command was not sent.
-- [nit] openspec/changes/compozy-driver-gaps/proof/real-run.md Setup — Every real-run case ran on the kit at 72462985 plus a scratch patch; change-loop.mjs and compozy-driver.mjs changed afterwards and nothing ran on HEAD; loop.yaml is unchanged since the proof.
-- [nit] plugins/compozy/kit/templates/loops/devkit-change/loop.yaml:674 — end_boarded ends a successful boarding as a failed run status; the comment states this but a UI could read it as an error.
-- [praise] openspec/changes/compozy-driver-gaps/proof/real-run.md — The real-run report states its own gaps and defects plainly.
-- [praise] plugins/compozy/kit/templates/loops/devkit-change/loop.yaml:425-428 — Each ask has a single predecessor, with a comment citing the CompozyOS 0.6.2 probes.
+- [important] openspec/changes/compozy-driver-gaps/evidence.md AC-5 row; proof/real-run.md Third round — AC-5 marked pass without the forced-failure variant proven (round 1). · fixed in 9e45a931
+- [important] openspec/changes/compozy-driver-gaps/evidence.md AC-2 row; proof/real-run.md Second round, Case 5 again — AC-2 marked pass without the train call made before boarding (round 1). · fixed in 9e45a931
+- [nit] openspec/changes/compozy-driver-gaps/proof/real-run.md Setup — Round-1 cases ran on kit 72462985 plus a scratch patch. Rounds 2 and 3 ran on the head 9ea6b5f7, so this is mostly closed, but the later commits after 9ea6b5f7 still were not run.
+- [nit] plugins/compozy/kit/templates/loops/devkit-change/loop.yaml:674 — end_boarded ends a successful boarding as a failed run status; a UI could read it as an error. Unchanged since round 1.
+- [nit] openspec/changes/compozy-driver-gaps/evidence.md AC-2 row — The typed /devkit train was not sent; the script call stands in. The row states this plainly, so it is only a residual caveat.
+- [praise] openspec/changes/compozy-driver-gaps/proof/real-run.md Third round — The forced failure proves the whole chain: Sonnet failure, handOffs entry, same progress key on Opus, second failure, role-failed, exact restore (cmp exit 0) and the owner's retry. The report also admits its own method caveat, that the injected comment names the proof.
+- [praise] openspec/changes/compozy-driver-gaps/design.md D-13 case 3 — When a same-user seat could undo file permissions, the plan was revised and re-approved (approval attempt 4) instead of the evidence being bent. The prerequisite outside the change's scope is also a sounder trigger.
 
-Code and tests match the plan; loop-templates.test.mjs ran green (45 pass, 4 skipped without a compozy daemon).
+### Summary
+- 7 findings (0 blocking, 0 important, 3 nit) + 2 praise, with 2 previous important findings fixed in 9e45a931.
+- Justification: the range since round 1 holds only openspec files (proof, evidence, design, tasks, approval, readiness); no product code changed, so the round-1 code review stands. I read the two evidence rows and the proof files they cite. The AC-5 row matches `seat-outcomes.txt` (Sonnet `Outcome: failure`, then Opus `Outcome: failure`) and `record-role-failed.json` (`handOffs` sonnet failed=true then opus failed=true). The AC-2 row matches `case5-train-nothing.txt` (`train-nothing`, exit 3, run list identical before and after, checker `end/train-nothing`). `design.md` D-13 case 3 and `tasks.md` 5.1 were revised together, and approval was refreshed to attempt 4, so the plan and the claims agree. I ran no test, because the diff touches no code.
