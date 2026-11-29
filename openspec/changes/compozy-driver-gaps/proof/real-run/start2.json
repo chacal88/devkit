@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "mode": "compozy-started",
+  "change": "add-mul",
+  "runId": "looprun-c2abcf99497ecea9",
+  "url": "http://localhost:2123/loop-runs/looprun-c2abcf99497ecea9",
+  "reply": "add-mul runs in CompozyOS now: follow it and answer its questions there, at http://localhost:2123/loop-runs/looprun-c2abcf99497ecea9."
+}
