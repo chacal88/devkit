@@ -1,7 +1,6 @@
 # ADR 0040: A roadmap run is conducted by one scheduled task of the project, whose ticks each drive one change from their own session, with no session per change and no question box per change
 
-- Status: accepted
-- Accepted by: the owner, on 2026-11-28, in the approval of the plan of change helper-conductor (openspec/changes/helper-conductor/approval.md)
+- Status: proposed
 - Date: 2026-11-28
 - Revised: 2026-11-28, after the first task's real run (`openspec/changes/helper-conductor/proof/`,
   `decision.md`), with the pick of decision 3 and the task's end of decision 1; then after probe 2
@@ -11,7 +10,11 @@
   gate's footing in the context, the consequences and the review trigger, the decisions unchanged;
   then after the merge of `multi-roadmaps` into the branch (89bb20fd, one run file and one lock per
   roadmap), with decisions 1 to 4, 7, 8, 12 and 13 reading every run file, and after field fact 13, with
-  the live-document test files of decision 13 before an `openspec/`-only merge and its alternative
+  the live-document test files of decision 13 before an `openspec/`-only merge and its alternative;
+  then after task 6.1's second real run (`proof/run-1.md`, "Defect 1"; `proof/run-3.md`, "Defect 3";
+  `proof/run-real-2/prompt-ticks.jsonl`), with a real firing's first message in the context and in
+  decision 2's detection, and a sweep action the tick's session did not carry out in decision 3, the
+  decisions unchanged, before the plan's approval is recorded again
 - Change: helper-conductor
 - Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
   decision 3), so the delivery of its change gives it the next free number on the base and rewrites
@@ -122,9 +125,13 @@ The plan's second probe ran the same day (`openspec/changes/helper-conductor/pro
 
 - A slash command in a task's prompt does not run: `/devkit-openspec:devkit status` reached the
   session only as plain text, and the `devkit` skill is not model-invocable.
-- The prompt reaches the session in an envelope: the header `[SCHEDULED TASK - AUTOMATED FIRING OF A
-  CONFIGURED PROMPT]` and a short preamble, then `<scheduled-task name="<taskId>" file="<path>">`
-  wrapping a host sentence and the stored prompt.
+- The prompt reaches the session in an envelope. In the first message probe 2 read, the header
+  `[SCHEDULED TASK - AUTOMATED FIRING OF A CONFIGURED PROMPT]` and a short preamble came first, then
+  `<scheduled-task name="<taskId>" file="<path>">` wrapping a host sentence and the stored prompt. A
+  real scheduled firing has no header: in task 6.1's second run on the owner's Mac (28 firings,
+  `proof/run-1.md`, "Defect 1"; `proof/run-real-2/prompt-ticks.jsonl`) the hook's prompt and the
+  transcript's first user message start with the tag, then the host sentence, an empty line and the
+  stored prompt; the bare stored prompt was never seen.
 - In that session the Agent and Workflow tools run only in the background and return by a completion
   notification; the Workflow ran the bench's kind of script, and an agent handed an agent one level
   below.
@@ -211,8 +218,9 @@ roadmap, and the coordinator's session decided on 2026-11-28 how the one schedul
    lets through, it adds the tick's note to the session's context: the pack's live paths and the exact
    `roadmap-loop.mjs tick` call, so a pack update leaves no stale path in the stored prompt. Every
    other prompt passes with no output. The locks of ADR 0011 and ADR 0013 detect a tick's session by
-   its first message: the scheduler's header, a `<scheduled-task name="devkit-roadmap-tick-...">` tag
-   and, inside it, the line `devkit-roadmap-tick: <root>` for the session's own root. Overlapping
+   its first message: a `<scheduled-task name="devkit-roadmap-tick-...">` tag, with or without the
+   scheduler's header before it, and inside it the line `devkit-roadmap-tick: <root>` for the
+   session's own root. Overlapping
    firings are kept apart only by the run files' claims under their locks (decision 3), never by the
    host's run status, which reads finished while a background step still runs (probe 2).
 3. **A tick claims one item and conducts it from its own session.** A tick acts on the first ready run
@@ -231,7 +239,10 @@ roadmap, and the coordinator's session decided on 2026-11-28 how the one schedul
    Before the claim, a tick that is not empty sweeps the queue: it reads each unclaimed change's state
    from its files and GitHub, as ADR 0017 derives it, drops a hold whose wait has ended, takes over a
    stale claim (the change whose helper died), and answers each request file whose gate the standing
-   answers delegate (decision 6). A change with no claim, no hold and a ready next action is claimable
+   answers delegate (decision 6). A sweep action the tick's session did not carry out (a delegated
+   gate it judged it could not record) waits for the run's next claim: the sweep hands it once, the
+   following ticks go on to the claim, and it is handed again after the next claim, or by a tick that
+   finds nothing else to claim. A change with no claim, no hold and a ready next action is claimable
    again, so a change that stopped with work left is resumed by the next tick, not by a message.
    Before an item's opening, its helper checks for a branch of the same id here or on `origin`: one
    holding the change's folder is reused (its worktree added from it, no second `open`); one without
