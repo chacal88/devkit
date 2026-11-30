@@ -1,7 +1,7 @@
 Verdict: approved
-Commit: e83eee6b351e50001428d9409bccea9c9dec4ab8
+Commit: ee732abd16f510880039e012bbe7b7240c0bbfd6
 
-## Quality review — coordination-panels (round 3)
+## Quality review — coordination-panels (round 4, re-review after a merge of the base)
 
 ### Findings
 - [praise] plugins/openspec/hooks/roadmap-loop.mjs:49, change-loop.mjs stateEntryOf/stateFactsOf — One placing of the board feeds text rows and JSON board; one shared state lookup helper (unchanged).
@@ -13,8 +13,13 @@ Commit: e83eee6b351e50001428d9409bccea9c9dec4ab8
 - [nit] plugins/panel/hooks/register.tsx:292 — openStage can title the second pane with the internal id DETAIL (unreachable today; unchanged).
 - [nit] plugins/openspec/hooks/change-loop.mjs stateFactsOf, roadmap-loop.mjs:998 — listRoadmaps re-parsed per open line in the board path (unchanged).
 - [nit] plugins/panel/hooks/{pane.tsx,commands.ts,conducted.ts} — Old pane modules stay as dead code, bounded by the coordination-cleanup item (unchanged).
-- [praise] plugins/openspec/hooks/panel-capture-fixtures.mjs, flow-check.test.mjs, change-state-stages.test.mjs — One shared shape helper pins each panel capture to its command both ways; one test per capture and situation (unchanged).
+- [praise] plugins/openspec/hooks/panel-capture-fixtures.mjs, scripts/test-map.json — One shared shape helper pins each panel capture to its command; the merge kept its test-map entries intact beside main's.
 
+### Merge joins checked
+- README.md: the devkit-panel row is this change's, the devkit-compozy row is main's (four loops); no row lost.
+- openspec/config.yaml: the ADRs line carries main's 0043 entry and this change's 0042 entry at its end; no entry dropped, 0043 precedes 0042 which is the join order of the merge.
+- scripts/test-map.json: merged by git; this change's panel-capture-fixtures and plugins/panel/ entries are present beside main's additions.
+- No code of this change changed since the last approved round; the earlier nits stand as before.
 
 ### Summary
 - 7 findings (0 blocking, 0 important, 7 nit) + 3 praise; open: F3, F4, F5, F6, F7, F8, F9; fixed: none; refuted: none
