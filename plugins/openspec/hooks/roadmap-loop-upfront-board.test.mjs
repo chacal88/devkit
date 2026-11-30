@@ -471,3 +471,37 @@ test('upfront D-18 docs: ADR 0021 names ADR 0020 in its Amends and a Note, ADR 0
     + 'and the places of this machine\'s changes counted from origin, which a run with both kinds at once can take above the run\'s number.'), 'the 0.33.0 bullet of the changelog holds the sentence');
 });
 
+
+// ---------------------------------------------------------------- the board read does not depend on the developer's own session
+
+// Invariant: the board a test reads from `status` holds the board's blocks and nothing a developer's own machine adds. Layer: the fixtures
+// (`cmd` of test-fixtures.mjs, `placedOn` of roadmap-loop-upfront-fixtures.mjs) over the spend section `status` prints after the board;
+// suite: roadmap-loop.
+test('placedOn takes the rows of the board\'s blocks and not the lines of a spend section after it', () => {
+  const text = [render('en', 'status-running'), '  a  Code review', '', 'a', '  Spend of a, in tokens:', '  Outside a stage: opus 100', '  Total: 100 tokens; no budget is set'].join('\n');
+  assert.deepEqual(Object.keys(placedOn(text)), ['a']);
+});
+
+test('the default env of cmd blanks the session a developer runs the tests from, so no spend section follows the board', async () => {
+  const config = tmpFolder('devkit-board-ambient-cfg-');
+  const folder = join(config, 'projects', '-ambient');
+  mkdirSync(folder, { recursive: true });
+  const { resultAt, modelLine, at } = await import('./stage-models-fixtures.mjs');
+  writeFileSync(join(folder, 'S-ambient.jsonl'), `${[resultAt('devkit-run: a\n{"version":1}', at(0)), modelLine({ id: 'm-a', model: 'claude-opus-4', input: 100, at: at(1), sidechain: false })].join('\n')}\n`);
+  const saved = { dir: process.env.CLAUDE_CONFIG_DIR, session: process.env.CLAUDE_CODE_SESSION_ID };
+  process.env.CLAUDE_CONFIG_DIR = config;
+  process.env.CLAUDE_CODE_SESSION_ID = 'S-ambient';
+  try {
+    const fresh = await import(`./test-fixtures.mjs?ambient=${Date.now()}`);
+    const root = fresh.projectWith(fresh.roadmapText('[ ] a'));
+    fresh.addOpen(root, 'a');
+    const r = fresh.doStatus(root);
+    assert.equal(r.code, 0, r.stdout + r.stderr);
+    assert.deepEqual(Object.keys(placedOn(r.stdout)), ['a'], r.stdout);
+    assert.equal(r.stdout.includes('Spend of'), false, r.stdout);
+  } finally {
+    for (const [key, value] of [['CLAUDE_CONFIG_DIR', saved.dir], ['CLAUDE_CODE_SESSION_ID', saved.session]]) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  }
+});

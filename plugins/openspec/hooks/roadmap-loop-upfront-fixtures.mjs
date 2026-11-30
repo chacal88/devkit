@@ -64,6 +64,7 @@ export const placedOn = (text, lang = 'en') => {
   let block = null;
   for (const line of text.split('\n')) {
     if (headings[line]) { block = headings[line]; continue; }
+    if (/^\S/.test(line)) { block = null; continue; } // a line outside the blocks (the spend section `status` prints after the board) holds no row
     const m = /^ {2}(\S+?) +(.*)$/.exec(line);
     if (m && block) out[m[1]] = [block, m[2]];
   }
