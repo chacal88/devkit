@@ -1191,12 +1191,12 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   passes (the five rows), and
   `node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --concurrency=2` passes (every
   other `gh pr create` row of the file still green).
-- [ ] 7.24 Conductor: 6.6's checks and 6.7's whole suite again after 7.23's commit, alone on the
+- [x] 7.24 Conductor: 6.6's checks and 6.7's whole suite again after 7.23's commit, alone on the
   machine: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, then `node scripts/test-suite.mjs` as a
   background command with `uptime`; `proof/checks-6.6.txt` and `proof/suite-6.7.txt` replaced with
   the new runs. Check: each check exits 0, and the `suite:` line ends `0 fail`.
-- [ ] 7.25 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, after 7.23 and 7.24.
+- [x] 7.25 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, after 7.23 and 7.24.
 
 ## Workflow follow-up
 
