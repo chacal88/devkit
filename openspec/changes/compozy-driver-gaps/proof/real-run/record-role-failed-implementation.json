@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "handed": null,
+  "stage": null,
+  "failed": null,
+  "handOffs": [
+    {
+      "key": "Change add-mul (devkit-lite script), stage implementation: step implement {\"step\":\"implement\",\"reason\":\"phase 1 has unticked tasks: 1.1, 1.2\",\"phase\":1}. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-mul on branch add-mul; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-mul && ; do not fetch. Write the change's files in English.",
+      "family": "sonnet",
+      "failed": false,
+      "at": "2026-11-29T11:23:44.008Z"
+    },
+    {
+      "key": "Change add-mul (devkit-lite script), stage implementation: step implement {\"step\":\"implement\",\"reason\":\"phase 2 has unticked tasks: 2.1, 2.2\",\"phase\":2}. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-mul on branch add-mul; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-mul && ; do not fetch. Write the change's files in English.",
+      "family": "sonnet",
+      "failed": true,
+      "at": "2026-11-29T11:29:31.721Z"
+    },
+    {
+      "key": "Change add-mul (devkit-lite script), stage implementation: step implement {\"step\":\"implement\",\"reason\":\"phase 2 has unticked tasks: 2.1, 2.2\",\"phase\":2}. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-mul on branch add-mul; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-mul && ; do not fetch. Write the change's files in English.",
+      "family": "opus",
+      "failed": true,
+      "at": "2026-11-29T11:31:53.072Z"
+    },
+    {
+      "key": "Change add-mul (devkit-lite script), stage implementation: step implement {\"step\":\"implement\",\"reason\":\"phase 2 has unticked tasks: 2.2\",\"phase\":2}. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-mul on branch add-mul; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-mul && ; do not fetch. Write the change's files in English.",
+      "family": "sonnet",
+      "failed": true,
+      "at": "2026-11-29T11:34:15.686Z"
+    },
+    {
+      "key": "Change add-mul (devkit-lite script), stage implementation: step implement {\"step\":\"implement\",\"reason\":\"phase 2 has unticked tasks: 2.2\",\"phase\":2}. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-mul on branch add-mul; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-mul && ; do not fetch. Write the change's files in English.",
+      "family": "opus",
+      "failed": true,
+      "at": "2026-11-29T11:36:22.047Z"
+    }
+  ],
+  "answers": {
+    "grill": [],
+    "approvalNotes": null,
+    "retro": null,
+    "mockup": null
+  }
+}

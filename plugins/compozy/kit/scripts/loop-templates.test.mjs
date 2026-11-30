@@ -1,7 +1,8 @@
 // node --test plugins/compozy/kit/scripts/loop-templates.test.mjs
 //
-// Pins compozy-driver D-5, D-6 and D-7 (AC-2, AC-3, AC-4, AC-5, AC-9) against the three loops the kit ships:
-// `devkit-change`, `devkit-review` and `devkit-roadmap`. No YAML library is vendored here (none exists elsewhere
+// Pins compozy-driver D-5, D-6 and D-7 (AC-2, AC-3, AC-4, AC-5, AC-9) and compozy-driver-gaps D-1, D-2, D-4, D-6, D-8 and D-10
+// (AC-1, AC-3, AC-4, AC-5, AC-6) against the four loops the kit ships: `devkit-change`, `devkit-review`, `devkit-roadmap` and
+// `devkit-train`. No YAML library is vendored here (none exists elsewhere
 // in this repository), so the templates' own stable indentation is the parser: every assertion is a regex anchored
 // on the indent level the templates use, never a loose scan of the raw bytes. The node forms are the ones that ran
 // live in `openspec/changes/compozy-driver/proof/probes.md` ("Syntax facts for the implementer"): `compozy loop
@@ -19,22 +20,28 @@ const loopPath = (name) => join(LOOPS_DIR, name, 'loop.yaml');
 const textOf = (name) => readFileSync(loopPath(name), 'utf8');
 
 const KIT = '.compozy/bin/devkit-kit';
-const KINDS = ['agent', 'coordinator', 'review', 'gate', 'command', 'open', 'grill', 'mockup', 'approval', 'retro-answers', 'owner', 'github', 'blocked', 'archived'];
+const KINDS = ['agent', 'coordinator', 'review', 'gate', 'command', 'open', 'grill', 'mockup', 'approval', 'retro-answers', 'owner', 'github', 'blocked', 'archived', 'boarded'];
 
 // The node ids and the edges D-5, D-6 and D-7 fix, in the order the templates write them.
 const SHAPE = {
   'devkit-change': {
-    ids: ['read', 'confirm', 'by_kind', 'run_role', 'after_role', 'ask_grill', 'record_grill', 'ask_mockup', 'record_mockup', 'ask_approval', 'approval_route',
+    ids: ['read', 'confirm', 'by_kind', 'run_role', 'after_role', 'record_outcome', 'run_triage', 'triage_route', 'record_triage',
+      'ask_grill', 'record_grill', 'ask_grill_triaged', 'record_grill_triaged', 'ask_grill_untriaged', 'record_grill_untriaged', 'ask_mockup', 'record_mockup', 'ask_approval', 'approval_route',
       'record_approval', 'record_notes', 'ask_retro', 'record_retro', 'ask_owner',
       'ask_blocked', 'blocked_route', 'stop_blocked', 'retry_blocked', 'ask_role_red', 'role_red_route', 'stop_role', 'retry_role',
       'run_review', 'ask_review_red', 'review_red_route', 'stop_review', 'retry_review', 'phase_gate', 'ask_gate_red', 'gate_red_route', 'stop_gate', 'retry_gate',
-      'run_step', 'wait_github', 'turn_end'],
+      'run_step', 'wait_github', 'end_boarded', 'turn_end'],
     edges: [
       ['read', 'confirm'], ['confirm', 'by_kind'],
       ['by_kind', 'run_role'], ['by_kind', 'run_review'], ['by_kind', 'phase_gate'], ['by_kind', 'run_step'], ['by_kind', 'ask_mockup'], ['by_kind', 'ask_approval'],
-      ['by_kind', 'ask_retro'], ['by_kind', 'ask_owner'], ['by_kind', 'ask_blocked'], ['by_kind', 'wait_github'], ['by_kind', 'turn_end'],
-      ['run_role', 'after_role'], ['run_role', 'ask_role_red'], ['after_role', 'ask_grill'], ['after_role', 'turn_end'],
+      ['by_kind', 'ask_retro'], ['by_kind', 'ask_owner'], ['by_kind', 'ask_blocked'], ['by_kind', 'wait_github'], ['by_kind', 'end_boarded'], ['by_kind', 'turn_end'],
+      ['run_role', 'after_role'], ['run_role', 'ask_role_red'], ['after_role', 'record_outcome'], ['after_role', 'run_triage'], ['after_role', 'ask_grill'],
+      ['after_role', 'turn_end'], ['record_outcome', 'turn_end'],
+      ['run_triage', 'triage_route'], ['run_triage', 'ask_grill_untriaged'], ['triage_route', 'record_triage'], ['triage_route', 'ask_grill_triaged'],
+      ['record_triage', 'turn_end'],
       ['ask_grill', 'record_grill'], ['record_grill', 'turn_end'],
+      ['ask_grill_triaged', 'record_grill_triaged'], ['record_grill_triaged', 'turn_end'],
+      ['ask_grill_untriaged', 'record_grill_untriaged'], ['record_grill_untriaged', 'turn_end'],
       ['ask_mockup', 'record_mockup'], ['record_mockup', 'turn_end'],
       ['ask_approval', 'approval_route'], ['approval_route', 'record_approval'], ['approval_route', 'record_notes'], ['record_approval', 'turn_end'], ['record_notes', 'turn_end'],
       ['ask_retro', 'record_retro'], ['record_retro', 'turn_end'],
@@ -59,6 +66,15 @@ const SHAPE = {
   'devkit-roadmap': {
     ids: ['tick', 'pause', 'state_all', 'state_stuck', 'ended'],
     edges: [['tick', 'pause'], ['pause', 'state_all'], ['state_all', 'state_stuck'], ['state_all', 'ended'], ['state_stuck', 'ended']],
+  },
+  'devkit-train': {
+    ids: ['read', 'confirm', 'by_kind', 'run_step', 'wait_github', 'ask_owner', 'ask_blocked', 'blocked_route', 'stop_blocked', 'retry_blocked', 'turn_end'],
+    edges: [
+      ['read', 'confirm'], ['confirm', 'by_kind'],
+      ['by_kind', 'run_step'], ['by_kind', 'wait_github'], ['by_kind', 'ask_owner'], ['by_kind', 'ask_blocked'], ['by_kind', 'turn_end'],
+      ['run_step', 'turn_end'], ['wait_github', 'turn_end'], ['ask_owner', 'turn_end'],
+      ['ask_blocked', 'blocked_route'], ['blocked_route', 'stop_blocked'], ['blocked_route', 'retry_blocked'], ['retry_blocked', 'turn_end'],
+    ],
   },
 };
 const NAMES = Object.keys(SHAPE);
@@ -140,7 +156,7 @@ function sharedAsks(text) {
 
 // ---------------------------------------------------------------- the three files
 
-test('compozy-loops files: the kit ships exactly the three loops, and the old one is gone', () => {
+test('compozy-loops files: the kit ships exactly the four loops, and the old one is gone', () => {
   for (const name of NAMES) assert.ok(existsSync(loopPath(name)), `${name} has a loop.yaml`);
   assert.equal(existsSync(loopPath('openspec-change')), false, 'the old loop is deleted');
   for (const name of NAMES) {
@@ -177,7 +193,8 @@ for (const name of NAMES) {
 // ---------------------------------------------------------------- the gates and their commands (D-5 and D-7)
 
 test('compozy-loops gates: every criterion is a command that calls the kit, but the two that end a run', () => {
-  const OWN = { stop_blocked: 'exit 1', stop_role: 'exit 1', stop_review: 'exit 1', stop_gate: 'exit 1', ended: 'true' };
+  const OWN = { stop_blocked: 'exit 1', stop_role: 'exit 1', stop_review: 'exit 1', stop_gate: 'exit 1', ended: 'true',
+    end_boarded: "printf '%s\\n' {{ .nodes.read.output.question | shellQuote }}; exit 1" };
   for (const name of NAMES) {
     const text = textOf(name);
     for (const id of idsOfKind(text, 'gate')) {
@@ -192,7 +209,7 @@ test('compozy-loops gates: every criterion is a command that calls the kit, but 
       }
     }
   }
-  assert.deepEqual(NAMES.flatMap((name) => idsOfKind(textOf(name), 'gate').filter((id) => id in OWN)).sort(), ['ended', 'stop_blocked', 'stop_gate', 'stop_review', 'stop_role']);
+  assert.deepEqual(NAMES.flatMap((name) => idsOfKind(textOf(name), 'gate').filter((id) => id in OWN)).sort(), ['end_boarded', 'ended', 'stop_blocked', 'stop_blocked', 'stop_gate', 'stop_review', 'stop_role']);
 });
 
 test('compozy-loops gates: every runtime value inside a check ends with | shellQuote, and no check sleeps, watches or polls', () => {
@@ -245,7 +262,7 @@ test('compozy-loops devkit-change: the contract ends the run at archived, with n
   assert.match(inputs, /lang:\n {4}type: string\n {4}enum: \[en, pt-BR\]\n {4}default: pt-BR/);
 });
 
-test('compozy-loops devkit-change: read runs the checker through the coordinator, returns the twelve fields, and confirm hands the whole object back', () => {
+test('compozy-loops devkit-change: read runs the checker through the coordinator, returns the fourteen fields, and confirm hands the whole object back', () => {
   const text = change();
   const read = block(text, 'read');
   assert.equal(kindOf(read), 'run-agent');
@@ -256,8 +273,10 @@ test('compozy-loops devkit-change: read runs the checker through the coordinator
   const schema = read.slice(read.indexOf('        output_schema:'));
   assert.match(schema, /additionalProperties: false/);
   const required = /required: \[([^\]]+)\]/.exec(schema)[1].split(',').map((s) => s.trim());
-  assert.deepEqual(required, ['version', 'kind', 'change', 'root', 'stage', 'stage_title', 'agent', 'step', 'brief', 'progress_key', 'question', 'reply']);
-  assert.match(schema, new RegExp(`kind: \\{ type: string, enum: \\[${KINDS.join(', ')}\\] \\}`), 'kind is an enum of the fourteen kinds');
+  assert.deepEqual(required, ['version', 'kind', 'change', 'root', 'stage', 'stage_title', 'agent', 'step', 'brief', 'progress_key', 'question', 'reply', 'model', 'helpers']);
+  assert.match(schema, new RegExp(`kind: \\{ type: string, enum: \\[${KINDS.join(', ')}\\] \\}`), 'kind is an enum of the fifteen kinds');
+  assert.match(schema, /^ {12}model: \{ type: string \}$/m);
+  assert.match(schema, /^ {12}helpers: \{ type: array, items: \{ type: string \} \}$/m);
   assert.match(read, /^ {6}retry:\n {8}max_attempts: 2$/m);
   const confirm = block(text, 'confirm');
   assert.deepEqual(checksOf(confirm).length, 1);
@@ -265,23 +284,23 @@ test('compozy-loops devkit-change: read runs the checker through the coordinator
   assert.equal(onResult(confirm).fail, 'next_generation');
 });
 
-test('compozy-loops devkit-change: by_kind routes each of the fourteen kinds as the design lists them', () => {
+test('compozy-loops devkit-change: by_kind routes each of the fifteen kinds as the design lists them', () => {
   const b = block(change(), 'by_kind');
   const { list, default: fallback } = routesOf(b);
   const TARGET = {
     agent: 'run_role', coordinator: 'run_role', grill: 'run_role', open: 'run_role', review: 'run_review', gate: 'phase_gate', command: 'run_step', mockup: 'ask_mockup',
-    approval: 'ask_approval', 'retro-answers': 'ask_retro', owner: 'ask_owner', blocked: 'ask_blocked', github: 'wait_github',
+    approval: 'ask_approval', 'retro-answers': 'ask_retro', owner: 'ask_owner', blocked: 'ask_blocked', github: 'wait_github', boarded: 'end_boarded',
   };
   for (const [kind, to] of Object.entries(TARGET)) {
     const hits = list.filter((r) => r.when.includes(`"${kind}"`));
     assert.equal(hits.length, 1, `${kind} is in one route`);
     assert.equal(hits[0].to, to, `${kind} goes to ${to}`);
   }
-  assert.equal(list.length, 10, 'ten routes, with the four role kinds in one');
+  assert.equal(list.length, 11, 'eleven routes, with the four role kinds in one');
   assert.ok(list.every((r) => r.when.startsWith('nodes.read.output.kind')), 'every condition reads the kind of the checker');
   assert.ok(!list.some((r) => r.when.includes('"archived"')), 'archived has no route');
   assert.equal(fallback, 'turn_end', 'archived, and anything else, ends the turn');
-  assert.equal(KINDS.length, 14);
+  assert.equal(KINDS.length, 15);
 });
 
 test('compozy-loops devkit-change: run_role runs the agent the view names, in the checkout the view names, and an error asks the owner', () => {
@@ -299,7 +318,11 @@ test('compozy-loops devkit-change: run_role runs the agent the view names, in th
   assert.match(b, /^ {6}retry:\n {8}max_attempts: 1$/m);
   assert.equal(onErrorRoute(b), 'ask_role_red');
   const after = routesOf(block(change(), 'after_role'));
-  assert.deepEqual(after.list, [{ when: 'nodes.read.output.kind == "grill" && nodes.run_role.output.question != ""', to: 'ask_grill' }]);
+  assert.deepEqual(after.list, [
+    { when: 'nodes.read.output.kind == "agent"', to: 'record_outcome' },
+    { when: 'nodes.read.output.kind == "grill" && nodes.run_role.output.question != "" && "requirements-triage" in nodes.read.output.helpers', to: 'run_triage' },
+    { when: 'nodes.read.output.kind == "grill" && nodes.run_role.output.question != ""', to: 'ask_grill' },
+  ]);
   assert.equal(after.default, 'turn_end');
 });
 
@@ -308,14 +331,14 @@ test('compozy-loops devkit-change: the loop names no agent of the old kit', () =
     const text = textOf(name);
     assert.doesNotMatch(text, /tech-lead/, `${name} names no tech-lead`);
     assert.doesNotMatch(text, /^ *(agent|planner|implementer|reviewer|designer): "?(tech-lead|dev|qa|design)"?$/m, `${name} names no agent of the old kit`);
-    assert.doesNotMatch(text, /^ {8}agent: (?!change-coordinator$|finding-verifier$|"\{\{ \.(nodes\.read\.output\.agent|item\.reviewer) \}\}"$)/m, `${name}: every agent is a role of PACKS or an expression`);
+    assert.doesNotMatch(text, /^ {8}agent: (?!change-coordinator$|finding-verifier$|requirements-triage$|"\{\{ \.(nodes\.read\.output\.agent|item\.reviewer) \}\}"$)/m, `${name}: every agent is a role of PACKS or an expression`);
   }
 });
 
 test('compozy-loops devkit-change: every ask has a prompt and an expect under params, a human answers it, and the answers are recorded', () => {
   const text = change();
   const asks = idsOfKind(text, 'ask');
-  assert.deepEqual(asks, ['ask_grill', 'ask_mockup', 'ask_approval', 'ask_retro', 'ask_owner', 'ask_blocked', 'ask_role_red', 'ask_review_red', 'ask_gate_red']);
+  assert.deepEqual(asks, ['ask_grill', 'ask_grill_triaged', 'ask_grill_untriaged', 'ask_mockup', 'ask_approval', 'ask_retro', 'ask_owner', 'ask_blocked', 'ask_role_red', 'ask_review_red', 'ask_gate_red']);
   for (const id of asks) {
     const b = block(text, id);
     assert.match(b, /^ {6}params:\n/m, `${id} has params`);
@@ -326,7 +349,7 @@ test('compozy-loops devkit-change: every ask has a prompt and an expect under pa
   }
   assert.doesNotMatch(text, /responders|agents: allow/);
   const expects = (id) => block(text, id).slice(block(text, id).indexOf('        expect:'));
-  assert.match(expects('ask_grill'), /answer: \{ type: string \}/);
+  for (const id of ['ask_grill', 'ask_grill_triaged', 'ask_grill_untriaged']) assert.match(expects(id), /answer: \{ type: string \}/, id);
   for (const id of ['ask_mockup', 'ask_approval']) {
     assert.match(expects(id), /decision: \{ type: string, enum: \[approve, changes\] \}/, id);
     assert.match(expects(id), /words: \{ type: string \}/, id);
@@ -339,7 +362,7 @@ test('compozy-loops devkit-change: every ask has a prompt and an expect under pa
     assert.equal(block(text, id).slice(block(text, id).indexOf('      params:')), block(text, 'ask_blocked').slice(block(text, 'ask_blocked').indexOf('      params:')), `${id}: the prompt and the answer are the ones of ask_blocked`);
   }
   assert.match(block(text, 'ask_mockup'), /prompt: "\{\{ \.nodes\.read\.output\.question \}\}"/);
-  assert.match(block(text, 'ask_grill'), /prompt: "\{\{ \.nodes\.run_role\.output\.question \}\}"/);
+  for (const id of ['ask_grill', 'ask_grill_triaged', 'ask_grill_untriaged']) assert.match(block(text, id), /prompt: "\{\{ \.nodes\.run_role\.output\.question \}\}"/, id);
 });
 
 test('compozy-loops devkit-change: each answer goes through its record step, with every value quoted', () => {
@@ -348,6 +371,9 @@ test('compozy-loops devkit-change: each answer goes through its record step, wit
   const L = '--lang {{ .inputs.lang | shellQuote }}';
   const C = '--change {{ .inputs.change_id | shellQuote }}';
   assert.equal(check('record_grill'), `${KIT} change-loop record-answer ${C} --gate grill --question {{ .nodes.run_role.output.question | shellQuote }} --answer {{ .nodes.ask_grill.output.answer | shellQuote }} ${L}`);
+  for (const [id, ask] of [['record_grill_triaged', 'ask_grill_triaged'], ['record_grill_untriaged', 'ask_grill_untriaged']]) {
+    assert.equal(check(id), `${KIT} change-loop record-answer ${C} --gate grill --question {{ .nodes.run_role.output.question | shellQuote }} --answer {{ .nodes.${ask}.output.answer | shellQuote }} ${L}`, id);
+  }
   assert.equal(check('record_mockup'), `${KIT} change-loop record-mockup ${C} --decision {{ .nodes.ask_mockup.output.decision | shellQuote }} --words {{ .nodes.ask_mockup.output.words | shellQuote }} ${L}`);
   assert.equal(check('record_approval'), `${KIT} change-loop record-approval ${C} --words {{ .nodes.ask_approval.output.words | shellQuote }} ${L}`);
   assert.equal(check('record_notes'), `${KIT} change-loop record-answer ${C} --gate approval --answer {{ .nodes.ask_approval.output.words | shellQuote }} ${L}`);
@@ -355,7 +381,7 @@ test('compozy-loops devkit-change: each answer goes through its record step, wit
   const approval = routesOf(block(text, 'approval_route'));
   assert.deepEqual(approval.list, [{ when: 'nodes.ask_approval.output.decision == "approve"', to: 'record_approval' }]);
   assert.equal(approval.default, 'record_notes');
-  for (const id of ['record_grill', 'record_mockup', 'record_approval', 'record_notes', 'record_retro']) {
+  for (const id of ['record_grill', 'record_grill_triaged', 'record_grill_untriaged', 'record_mockup', 'record_approval', 'record_notes', 'record_retro']) {
     assert.equal(onResult(block(text, id)).fail, 'next_generation', `${id}: a refused record starts the next turn, which reads the state again`);
   }
 });
@@ -413,7 +439,7 @@ test('compozy-loops asks: every ask node of every shipped loop has exactly one p
     seen += idsOfKind(textOf(name), 'ask').length;
     assert.deepEqual(sharedAsks(textOf(name)), {}, `${name}: no ask is reached from two nodes`);
   }
-  assert.equal(seen, 9, 'the nine asks of devkit-change are all looked at');
+  assert.equal(seen, 13, 'the eleven asks of devkit-change and the two of devkit-train are all looked at');
 });
 
 test('compozy-loops asks: a loop that gives an ask a second predecessor fails the structural check', () => {
@@ -440,6 +466,147 @@ test('compozy-loops devkit-change: the wait on GitHub is a wait node, and the en
   assert.match(end, /^ {6}params:\n {8}map:\n {10}done: \{ value: true \}$/m);
   assert.match(end, /^ {6}produces:\n {8}done: boolean$/m);
   for (const name of NAMES) assert.doesNotMatch(textOf(name), /^ *(?:watch|sleep)\b/m);
+});
+
+// ---------------------------------------------------------------- compozy-driver-gaps: the change loop's new nodes
+
+test('compozy-driver-gaps AC-1 devkit-change: boarded ends the run in end_boarded, which prints the question and fails with halt', () => {
+  const text = change();
+  const end = block(text, 'end_boarded');
+  assert.equal(kindOf(end), 'gate');
+  assert.deepEqual(checksOf(end), ["printf '%s\\n' {{ .nodes.read.output.question | shellQuote }}; exit 1"]);
+  assert.equal(onResult(end).fail, 'halt');
+  assert.deepEqual(edgesOf(text).filter(([from]) => from === 'end_boarded'), [], 'end_boarded ends the run');
+  assert.match(text, /^ {2}stop_when: 'nodes\.read\.output\.kind == "archived" && nodes\.confirm\.status == "succeeded"'$/m, 'boarded is not done: stop_when stays archived');
+  assert.deepEqual(predecessorsOf(text).get('end_boarded') && [...predecessorsOf(text).get('end_boarded')], ['by_kind']);
+});
+
+test('compozy-driver-gaps AC-4 devkit-change: run_role passes the view\'s model to the seat on a Model: line after the brief', () => {
+  const b = block(change(), 'run_role');
+  const prompt = b.slice(b.indexOf('        prompt: |'), b.indexOf('        output_schema:'));
+  assert.ok(prompt.includes('{{ if .nodes.read.output.model }}Model: {{ .nodes.read.output.model }}{{ end }}'), prompt);
+  assert.ok(prompt.indexOf('{{ .nodes.read.output.brief }}') < prompt.indexOf('Model: '), 'the line follows the brief');
+});
+
+test('compozy-driver-gaps AC-5 devkit-change: record_outcome passes the seat\'s outcome to the checker, and a refused record starts the next turn', () => {
+  const text = change();
+  const b = block(text, 'record_outcome');
+  assert.equal(kindOf(b), 'gate');
+  assert.deepEqual(checksOf(b), [`${KIT} change-loop record-outcome --change {{ .inputs.change_id | shellQuote }} --outcome {{ .nodes.run_role.output.outcome | shellQuote }} --lang {{ .inputs.lang | shellQuote }}`]);
+  assert.equal(onResult(b).fail, 'next_generation');
+  assert.deepEqual(edgesOf(text).filter(([from]) => from === 'record_outcome'), [['record_outcome', 'turn_end']]);
+});
+
+test('compozy-driver-gaps AC-6 devkit-change: the triage route reads the helpers, run_triage is the triage agent in the checkout, and its error asks the owner', () => {
+  const text = change();
+  const after = routesOf(block(text, 'after_role'));
+  const triage = after.list.find((r) => r.to === 'run_triage');
+  assert.ok(triage.when.includes('"requirements-triage" in nodes.read.output.helpers'), triage.when);
+  const run = block(text, 'run_triage');
+  assert.equal(kindOf(run), 'run-agent');
+  assert.match(run, /^ {8}agent: requirements-triage$/m);
+  assert.match(run, /^ {8}environment:\n {10}mode: directory\n {10}directory: "\{\{ \.nodes\.read\.output\.root \}\}"$/m);
+  assert.match(run, /^ {6}retry:\n {8}max_attempts: 1$/m);
+  assert.equal(field(run, 'timeout'), '30m');
+  assert.equal(onErrorRoute(run), 'ask_grill_untriaged');
+  const prompt = run.slice(run.indexOf('        prompt: |'), run.indexOf('        output_schema:'));
+  assert.match(prompt, /^ {10}Change \{\{ \.inputs\.change_id \}\} \(devkit-change run\), stage requirements: triage of the grill$/m, 'the first line names the change and the stage for the guard');
+  assert.ok(prompt.includes('{{ .inputs.request }}'), 'the request when there is one');
+  assert.ok(prompt.includes('1. {{ .nodes.run_role.output.question }}'), 'the grill question');
+  assert.match(prompt, /verdict answered/);
+  const schema = run.slice(run.indexOf('        output_schema:'));
+  assert.match(schema, /required: \[verdict, answer, source, summary\]/);
+  assert.match(schema, /verdict: \{ type: string, enum: \[answered, owner\] \}/);
+  const route = routesOf(block(text, 'triage_route'));
+  assert.deepEqual(route.list, [{ when: 'nodes.run_triage.output.verdict == "answered" && nodes.run_triage.output.source != ""', to: 'record_triage' }]);
+  assert.equal(route.default, 'ask_grill_triaged');
+});
+
+test('compozy-driver-gaps AC-6 devkit-change: record_triage passes the triage source with --source, and every new runtime value is shellQuoted', () => {
+  const text = change();
+  const rec = block(text, 'record_triage');
+  assert.deepEqual(checksOf(rec), [`${KIT} change-loop record-answer --change {{ .inputs.change_id | shellQuote }} --gate grill --question {{ .nodes.run_role.output.question | shellQuote }} --answer {{ .nodes.run_triage.output.answer | shellQuote }} --source {{ .nodes.run_triage.output.source | shellQuote }} --lang {{ .inputs.lang | shellQuote }}`]);
+  assert.equal(onResult(rec).fail, 'next_generation');
+  for (const id of ['record_outcome', 'record_triage', 'record_grill_triaged', 'record_grill_untriaged', 'end_boarded']) {
+    for (const check of checksOf(block(text, id))) {
+      for (const m of check.matchAll(/\{\{([^}]*)\}\}/g)) assert.match(m[1], /\|\s*shellQuote\s*$/, `${id}: ${m[0]}`);
+    }
+  }
+});
+
+test('compozy-driver-gaps AC-6 devkit-change: each new ask has one predecessor of its own source', () => {
+  const into = predecessorsOf(change());
+  assert.deepEqual([...into.get('ask_grill')], ['after_role']);
+  assert.deepEqual([...into.get('ask_grill_triaged')], ['triage_route']);
+  assert.deepEqual([...into.get('ask_grill_untriaged')], ['run_triage']);
+  assert.deepEqual(sharedAsks(change()), {});
+});
+
+// ---------------------------------------------------------------- compozy-driver-gaps: the train loop (D-10)
+
+const train = () => textOf('devkit-train');
+
+test('compozy-driver-gaps AC-3 devkit-train: the input, the contract and stop_when', () => {
+  const text = train();
+  const inputs = text.slice(text.indexOf('\ninputs:\n'), text.indexOf('\ncontract:\n'));
+  assert.deepEqual([...inputs.matchAll(/^ {2}(\w+):$/gm)].map((m) => m[1]), ['lang']);
+  assert.match(inputs, /lang:\n {4}type: string\n {4}enum: \[en, pt-BR\]\n {4}default: pt-BR/);
+  assert.match(text, /^ {2}iteration_cap: 0$/m);
+  assert.match(text, /^ {2}no_progress: \{ window: 0 \}$/m);
+  assert.match(text, /^ {2}stop_when: 'nodes\.read\.output\.kind == "done" && nodes\.confirm\.status == "succeeded"'$/m);
+});
+
+test('compozy-driver-gaps AC-3 devkit-train: read runs train-view through the kit, returns the five fields, and confirm hands the view back', () => {
+  const text = train();
+  const read = block(text, 'read');
+  assert.equal(kindOf(read), 'run-agent');
+  assert.match(read, /^ {8}agent: change-coordinator$/m);
+  const prompt = read.slice(read.indexOf('        prompt: |'), read.indexOf('        output_schema:'));
+  assert.match(prompt, /^ {10}Read only:/m);
+  assert.ok(prompt.includes(`${KIT} compozy-driver train-view --lang {{ .inputs.lang }}`), prompt);
+  const schema = read.slice(read.indexOf('        output_schema:'));
+  assert.match(schema, /additionalProperties: false/);
+  assert.deepEqual(/required: \[([^\]]+)\]/.exec(schema)[1].split(',').map((x) => x.trim()), ['version', 'kind', 'step', 'progress_key', 'reply']);
+  assert.match(schema, /kind: \{ type: string, enum: \[step, github, owner, blocked, done\] \}/);
+  const confirm = block(text, 'confirm');
+  assert.deepEqual(checksOf(confirm), [`${KIT} compozy-driver train-confirm --lang {{ .inputs.lang | shellQuote }} --view {{ toJson .nodes.read.output | shellQuote }}`]);
+  assert.equal(onResult(confirm).fail, 'next_generation');
+});
+
+test('compozy-driver-gaps AC-3 devkit-train: by_kind routes the five kinds, and only run_step runs a step, through train-step', () => {
+  const text = train();
+  const { list, default: fallback } = routesOf(block(text, 'by_kind'));
+  assert.deepEqual(list.map((r) => [r.when, r.to]), [
+    ['nodes.read.output.kind == "step"', 'run_step'],
+    ['nodes.read.output.kind == "github"', 'wait_github'],
+    ['nodes.read.output.kind == "owner"', 'ask_owner'],
+    ['nodes.read.output.kind == "blocked"', 'ask_blocked'],
+  ]);
+  assert.equal(fallback, 'turn_end', 'done, and anything else, ends the turn');
+  const step = block(text, 'run_step');
+  assert.deepEqual(checksOf(step), [`${KIT} compozy-driver train-step --lang {{ .inputs.lang | shellQuote }}`]);
+  assert.equal(field(step, 'timeout'), '6h');
+  assert.equal(onResult(step).fail, 'next_generation');
+  const steps = idsOfKind(text, 'gate').filter((id) => checksOf(block(text, id)).some((c) => c.includes('train-step')));
+  assert.deepEqual(steps, ['run_step']);
+  const retry = block(text, 'retry_blocked');
+  assert.deepEqual(checksOf(retry), [`${KIT} compozy-driver train-retry`]);
+  assert.deepEqual(checksOf(block(text, 'stop_blocked')), ['exit 1']);
+  assert.equal(onResult(block(text, 'stop_blocked')).fail, 'halt');
+});
+
+test('compozy-driver-gaps AC-3 devkit-train: the owner and blocked asks, the GitHub wait, and no timer, cron or --force', () => {
+  const text = train();
+  assert.deepEqual(idsOfKind(text, 'ask'), ['ask_owner', 'ask_blocked']);
+  assert.match(block(text, 'ask_owner'), /note: \{ type: string \}/);
+  assert.match(block(text, 'ask_blocked'), /decision: \{ type: string, enum: \[retry, stop\] \}/);
+  assert.deepEqual(routesOf(block(text, 'blocked_route')).list, [{ when: 'nodes.ask_blocked.output.decision == "stop"', to: 'stop_blocked' }]);
+  assert.equal(routesOf(block(text, 'blocked_route')).default, 'retry_blocked');
+  assert.match(block(text, 'wait_github'), /^ {6}params:\n {8}for: 5m$/m);
+  assert.deepEqual(idsOfKind(text, 'wait'), ['wait_github'], 'the one wait is the GitHub wait');
+  assert.doesNotMatch(text, /--force/);
+  assert.doesNotMatch(text, /\b(cron|schedule|timer|interval)\b/i);
+  assert.deepEqual(sharedAsks(text), {});
 });
 
 // ---------------------------------------------------------------- devkit-review (D-6)

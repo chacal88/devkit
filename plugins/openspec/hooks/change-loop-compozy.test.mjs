@@ -16,6 +16,7 @@ import * as DC from './deliver-check.mjs';
 import { pinsIn } from './release-merge.mjs';
 import * as guardModule from './guard.mjs';
 import * as changeLoopModule from './change-loop.mjs';
+import { main as compozyDriverMain } from './compozy-driver.mjs';
 import {
   readDevkitSettings, MESSAGES, render, exitCodeOf, ROW_STEPS, main, HOOKS_DIR, LoopUsageError, waitLoop, PACKS, withLockFile, openChange,
 } from './change-loop.mjs';
@@ -271,6 +272,15 @@ test('forced-merge-path 2: D1 the devkit skill\'s session item names the forced 
   const sw = skillText().split('\n').find((l) => l.startsWith('- `session`'));
   assert.ok(sw, 'the session item exists');
   assert.match(sw, /A `retro` step that carries `reply` \(an owner's forced merge\) keeps `reply` for the message that ends the turn\./);
+});
+
+test('compozy-driver-gaps skill: the train bullet names train-start with --lang, and the driver accepts that subcommand', () => {
+  const bullet = skillText().split('\n').find((l) => l.startsWith('- `train`:') && l.includes('compozy-driver.mjs'));
+  assert.ok(bullet, 'the train bullet exists');
+  assert.match(bullet, /hooks\/compozy-driver\.mjs train-start --lang \$\{user_config\.language\}/);
+  const r = compozyDriverMain(['train-start', '--lang', 'en'], { cwd: devkitRepo(), env: cleanEnv });
+  assert.equal(r.code, 3, `train-start is a known subcommand and refuses a project that is not on the compozy driver: ${r.stderr}`);
+  assert.doesNotMatch(r.stderr, /usage:/);
 });
 
 test('change-loop skill: what the session writes itself follows the message table\'s rule (AC-11)', () => {
@@ -1539,10 +1549,10 @@ test('change-loop compozy start: after it printed its JSON the stop lock lets th
 
 // ---------------------------------------------------------------- the view (D-3), pure
 
-const emptyRec = () => ({ version: 1, handed: null, failed: null, answers: { grill: [], approvalNotes: null, retro: null, mockup: null } });
+const emptyRec = () => ({ version: 1, handed: null, stage: null, failed: null, handOffs: [], answers: { grill: [], approvalNotes: null, retro: null, mockup: null } });
 const rec = (over = {}) => ({ ...emptyRec(), ...over, answers: { ...emptyRec().answers, ...(over.answers ?? {}) } });
 const cview = (action, record = rec()) => changeLoopModule.compozyView(action, record, { lang: 'en' });
-const VIEW_FIELDS = ['version', 'kind', 'change', 'root', 'stage', 'stage_title', 'agent', 'step', 'brief', 'progress_key', 'question', 'reply'];
+const VIEW_FIELDS = ['version', 'kind', 'change', 'root', 'stage', 'stage_title', 'agent', 'step', 'brief', 'progress_key', 'question', 'reply', 'model', 'helpers'];
 const endAction = (why, over = {}) => ({
   version: 1, change: 'feat', script: 'devkit', root: '/w/feat', branch: 'feat', filesLanguage: 'en', kind: 'end', stage: over.stage ?? null,
   stageTitle: over.stageTitle ?? null, end: { state: over.state ?? 'waiting-for-owner', why }, params: { id: 'feat' }, reply: `reply of ${why}`, ...(over.detail ? { detail: over.detail } : {}),
@@ -1553,7 +1563,10 @@ test('change-loop compozy view: every field is present, in the order of the desi
   for (const action of actions) {
     const v = cview(action);
     assert.deepEqual(Object.keys(v), VIEW_FIELDS);
-    for (const f of VIEW_FIELDS.slice(1)) assert.equal(typeof v[f], 'string', `${action.kind} ${f}`);
+    for (const f of VIEW_FIELDS.slice(1)) {
+      if (f === 'helpers') assert.ok(Array.isArray(v[f]) && v[f].every((h) => typeof h === 'string'), `${action.kind} ${f}`);
+      else assert.equal(typeof v[f], 'string', `${action.kind} ${f}`);
+    }
     assert.deepEqual([v.version, v.change, v.root], [1, 'feat', '/w/feat']);
   }
 });
@@ -1859,7 +1872,7 @@ test('change-loop compozy confirm: the view of the checker confirms with exit 0,
   const v = JSON.parse(viewOf(root).stdout);
   for (const field of VIEW_FIELDS) {
     const before = existsSync(recFile(root)) ? readFileSync(recFile(root), 'utf8') : null;
-    const bad = confirmRun(root, { ...v, [field]: field === 'version' ? 2 : `${v[field]} changed` });
+    const bad = confirmRun(root, { ...v, [field]: field === 'version' ? 2 : field === 'helpers' ? ['requirements-triage'] : `${v[field]} changed` });
     assert.equal(bad.code, 1, field);
     assert.deepEqual(JSON.parse(bad.stdout), v, `${field}: the current view is printed`);
     assert.equal(existsSync(recFile(root)) ? readFileSync(recFile(root), 'utf8') : null, before, `${field}: the record is left unchanged`);
@@ -2004,7 +2017,8 @@ test('change-loop compozy record-answer: the retro answer is set by applyAnswer,
   const base = rec();
   assert.equal(apply(base, 'retro', { answer: '1: approve', at: 'now' }).answers.retro, '1: approve');
   assert.equal(apply(base, 'approval', { answer: 'notes', at: 'now' }).answers.approvalNotes, 'notes');
-  assert.deepEqual(apply(base, 'grill', { answer: 'a', question: 'q', at: 'now' }).answers.grill, [{ question: 'q', answer: 'a', at: 'now' }]);
+  assert.deepEqual(apply(base, 'grill', { answer: 'a', question: 'q', at: 'now' }).answers.grill, [{ question: 'q', answer: 'a', source: '', at: 'now' }]);
+  assert.deepEqual(apply(base, 'grill', { answer: 'a', question: 'q', source: 'docs/adr/0001.md:3', at: 'now' }).answers.grill, [{ question: 'q', answer: 'a', source: 'docs/adr/0001.md:3', at: 'now' }]);
   assert.deepEqual(base, emptyRec(), 'the given record is not changed');
 });
 
@@ -2311,7 +2325,7 @@ test('change-loop compozy retry: it clears the handed key and a recorded failure
 
 test('change-loop compozy record steps: a change name that is not one, and a missing option, are usage errors that touch nothing', () => {
   const root = planChange({ have: ['requirements'] });
-  for (const argv of [['record-approval', '--change', '../x', '--words', 'y'], ['record-approval', '--change', 'feat'], ['record-answer', '--change', 'feat', '--gate', 'grill'], ['confirm', '--change', 'feat'], ['compozy-retry'], ['run-step', '--bogus', 'x']]) {
+  for (const argv of [['record-approval', '--change', '../x', '--words', 'y'], ['record-approval', '--change', 'feat'], ['record-answer', '--change', 'feat', '--gate', 'grill'], ['record-outcome', '--change', 'feat'], ['confirm', '--change', 'feat'], ['compozy-retry'], ['run-step', '--bogus', 'x']]) {
     const r = step(root, argv);
     assert.equal(r.code, 3, argv.join(' '));
   }
@@ -2320,7 +2334,7 @@ test('change-loop compozy record steps: a change name that is not one, and a mis
 
 test('change-loop compozy usage: the usage line names every new subcommand', () => {
   const r = main(['teleport', '--lang', 'en'], { cwd: tmpRoot(), env: cleanEnv });
-  for (const name of ['compozy-start', 'confirm', 'record-approval', 'record-mockup', 'record-answer', 'run-gate', 'run-step', 'compozy-retry', '--view']) {
+  for (const name of ['compozy-start', 'confirm', 'record-approval', 'record-mockup', 'record-answer', 'record-outcome', 'run-gate', 'run-step', 'compozy-retry', '--view']) {
     assert.ok(JSON.parse(r.stdout).error.includes(name) || r.stderr.includes(name), name);
   }
 });
@@ -2705,4 +2719,262 @@ test('stage-ceiling-consecutive AC-6 loop: the fix briefs name the failures in a
 test('stage-ceiling-consecutive AC-6 loop: a report with no failures falls back to the attempt in the fix-tests brief', () => {
   const tests = run({ rep: { next: nextOf(FLOWS.devkit, 'implementation', 'fix-after-failure', { failed: 'unit-tests', attempt: 2, ceiling: 3 }) }, facts: { row: rowOf('commit'), tests: { unit: 'npm test', e2e: null } } });
   assert.ok(tests.brief.includes('unit-tests failed at attempt 2 (failures in a row: 2 of 3): fix the code from unit-tests.md, test first, within the approved tasks'), tests.brief);
+});
+
+// ================================================================ compozy-driver-gaps, phase 1: the view and the run record (design D-1 to D-8)
+
+// Invariant (AC-1, D-1): a change the delivery train has boarded ends the CompozyOS run with its own `boarded` kind, not the generic owner
+// question; the checker's `github` ends stay `github`, and a confirmed `boarded` view clears the handed key. Layer: buildView / afterConfirm
+// (the view). Suite: change-loop (this file).
+test('compozy-driver-gaps AC-1 view: a waiting-train end is the boarded kind with the reply as its question, and the github ends stay github', () => {
+  const boarded = endAction('waiting-train', { stage: 'delivery' });
+  const v = cview(boarded);
+  assert.deepEqual([v.kind, v.question, v.agent, v.brief, v.progress_key], ['boarded', boarded.reply, '', '', 'end/waiting-for-owner/waiting-train/delivery']);
+  for (const why of ['on-train', 'wait-train']) {
+    const g = cview(endAction(why, { state: 'waiting-on-github', stage: 'delivery' }));
+    assert.deepEqual([g.kind, g.question], ['github', ''], why);
+  }
+});
+
+test('compozy-driver-gaps AC-1 confirm: a confirmed boarded view clears the handed key, and boarded is not a handed kind', () => {
+  assert.equal(changeLoopModule.HANDED_KINDS.includes('boarded'), false);
+  const action = endAction('waiting-train', { stage: 'delivery' });
+  const view = cview(action);
+  const after = changeLoopModule.afterConfirm(rec({ handed: { key: 'earlier', at: 't' } }), { view, uses: null }, action, 'now');
+  assert.equal(after.handed, null);
+});
+
+// Invariant (AC-4, D-2, D-3): the view carries the model of the stage table (the family, without the 1M suffix) for an `agent` action and
+// for the grill, and an empty one for every view the CompozyOS section builds itself or that has no stage subagent; `helpers` is the grill
+// action's list and `[]` everywhere else. Layer: buildView. Suite: change-loop (this file).
+const withModel = (action, model) => ({ ...action, model });
+
+test('compozy-driver-gaps AC-4 view: an agent view of the design stage carries opus and an implementation on sonnet[1m] carries sonnet', () => {
+  const design = cview(withModel(run(planNext('design', 'no-file')), 'opus'));
+  assert.deepEqual([design.kind, design.model, design.helpers], ['agent', 'opus', []]);
+  const impl = cview(withModel(build(rowOf('implement', { phase: 2 })), 'sonnet[1m]'));
+  assert.deepEqual([impl.kind, impl.model], ['agent', 'sonnet']);
+  assert.equal(cview(withModel(build(rowOf('implement', { phase: 2 })), 'opus[1m]')).model, 'opus');
+});
+
+test('compozy-driver-gaps AC-4 view: an agent action with no model, and the views the section builds itself, carry an empty model', () => {
+  assert.equal(cview(run(planNext('proposal', 'no-file'))).model, '', 'no model in the action');
+  const approval = endAction('waiting-approval', { stage: 'approval' });
+  const notes = cview(withModel(approval, 'sonnet'), rec({ answers: { approvalNotes: 'drop the export' } }));
+  assert.deepEqual([notes.kind, notes.agent, notes.model], ['agent', 'change-planner', ''], 'the planner\'s revision from the notes');
+  const retro = cview(withModel(endAction('waiting-retro', { stage: 'retro' }), 'sonnet'), rec({ answers: { retro: '1: approve' } }));
+  assert.deepEqual([retro.kind, retro.model], ['coordinator', ''], 'the retro answers');
+  const mockup = cview(withModel(run(planNext('proposal', 'no-file')), 'opus'), rec({ answers: { mockup: 'ok' } }));
+  assert.deepEqual([mockup.kind, mockup.model], ['coordinator', ''], 'the mock-up facts');
+  const open = { version: 1, kind: 'open', change: 'feat', script: null, root: '/w/main', branch: 'main', filesLanguage: 'en', stage: 'open', stageTitle: '', progressKey: 'open/feat' };
+  assert.equal(cview(withModel(open, 'sonnet')).model, '', 'open');
+  const session = withModel(build(rowOf('review', { round: 1 })), 'opus');
+  for (const action of [session, withModel(build(rowOf('gate', { phase: 1, task: '1.2', command: 'true' })), 'sonnet'), withModel(build(rowOf('merge-check', {})), 'sonnet'),
+    withModel(endAction('waiting-github', { state: 'waiting-on-github', stage: 'delivery' }), 'sonnet'), withModel(endAction('waiting-merge', { stage: 'delivery' }), 'sonnet')]) {
+    assert.equal(cview(action).model, '', `${action.kind} ${action.step ?? action.end?.why}`);
+  }
+});
+
+test('compozy-driver-gaps AC-4 view: the grill view carries the model and the helpers of the grill action, and no other view carries helpers', () => {
+  const grill = { ...run(planNext('requirements', 'no-file')), kind: 'grill', model: 'opus[1m]', helpers: ['codebase-researcher', 'requirements-triage'] };
+  const v = cview(grill);
+  assert.deepEqual([v.kind, v.model, v.helpers], ['grill', 'opus', ['codebase-researcher', 'requirements-triage']]);
+  const bare = cview({ ...grill, model: undefined, helpers: undefined });
+  assert.deepEqual([bare.kind, bare.model, bare.helpers], ['grill', '', []], 'an action with neither');
+  assert.deepEqual(cview(run(planNext('proposal', 'no-file'))).helpers, []);
+});
+
+test('compozy-driver-gaps AC-4 confirm: a view whose helpers differ is not the current one, and the same helpers are', () => {
+  const root = planChange({ have: [] });
+  const v = JSON.parse(viewOf(root).stdout);
+  assert.equal(v.kind, 'grill');
+  assert.deepEqual(v.helpers, ['codebase-researcher'], 'a flow-1 change names no triage');
+  const bad = confirmRun(root, { ...v, helpers: ['codebase-researcher', 'requirements-triage'] });
+  assert.equal(bad.code, 1);
+  assert.deepEqual(JSON.parse(bad.stdout), v);
+  assert.equal(confirmRun(root, { ...v, helpers: [...v.helpers] }).code, 0, 'a copy of the same list is the same view');
+});
+
+// Invariant (AC-5, D-7, D-8): a seat's `Outcome: failure` is recorded by `record-outcome` as a hand-off of the run record (`handOffs`), and
+// `decide`'s own retry reads that list: one failure on a stage below Opus is handed again a model up on the same progress key, a second one
+// in a row (or one on Opus) ends blocked with `role-failed`, a `done` resets the count, and a stage file written failed gives the fix, whose
+// brief differs. Layer: the run record and compozyState (nextAction's `handOffs` option). Suite: change-loop (this file).
+const outcome = (root, which) => step(root, ['record-outcome', '--change', 'feat', '--outcome', which]);
+const viewJson = (root) => JSON.parse(viewOf(root).stdout);
+const confirmed = (root) => { const v = viewJson(root); assert.equal(confirmRun(root, v).code, 0); return v; };
+const sonnetPlan = () => planChange({ have: ['requirements', 'decisions', 'proposal', 'specs', 'design', 'tasks'] });
+const failedHandOff = (key, family = 'sonnet', failed = true) => ({ key, family, failed, at: 't' });
+
+test('compozy-driver-gaps AC-5 retry: afterConfirm records the stage of a confirmed agent view and clears it for any other kind', () => {
+  const action = withModel(run(planNext('design', 'no-file')), 'opus[1m]');
+  const view = cview(action);
+  const staged = changeLoopModule.afterConfirm(rec(), { view, uses: null }, action, 'now');
+  assert.deepEqual(staged.stage, { key: view.progress_key, brief: guardModule.handOffKey(view.brief), model: 'opus' });
+  assert.equal(typeof staged.stage.brief, 'string');
+  const notes = cview(endAction('waiting-approval', { stage: 'approval' }), rec({ answers: { approvalNotes: 'x' } }));
+  assert.equal(changeLoopModule.afterConfirm(staged, { view: notes, uses: 'notes' }, endAction('waiting-approval', { stage: 'approval' }), 'now').stage.model, '', 'a view with no model records an empty one');
+  const gate = build(rowOf('gate', { phase: 1, task: '1.2', command: 'true' }));
+  assert.equal(changeLoopModule.afterConfirm(staged, { view: cview(gate), uses: null }, gate, 'now').stage, null, 'a gate view clears the stage');
+  assert.deepEqual(staged.handOffs, [], 'handOffs is not touched by a confirm');
+});
+
+test('compozy-driver-gaps AC-5 retry: a failure on a Sonnet stage gives the same progress key on opus, and a second failure the role-failed end', () => {
+  const root = sonnetPlan();
+  const first = confirmed(root);
+  assert.deepEqual([first.kind, first.stage, first.model], ['agent', 'readiness', 'sonnet']);
+  const one = outcome(root, 'failure');
+  assert.equal(one.code, 0, one.stdout + one.stderr);
+  const [entry] = readRec(root).handOffs;
+  assert.deepEqual([entry.key, entry.family, entry.failed, typeof entry.at], [guardModule.handOffKey(first.brief), 'sonnet', true, 'string']);
+  assert.equal(readRec(root).stage, null, 'the outcome clears the stage');
+  const again = confirmed(root);
+  assert.deepEqual([again.kind, again.progress_key, again.model, again.brief], ['agent', first.progress_key, 'opus', first.brief]);
+  assert.equal(outcome(root, 'failure').code, 0);
+  const blocked = viewJson(root);
+  assert.deepEqual([blocked.kind, blocked.progress_key], ['blocked', 'end/blocked/role-failed/readiness']);
+  assert.equal(blocked.question, render('en', 'blocked', { id: 'feat', why: 'role-failed', stage: first.stage_title }));
+});
+
+test('compozy-driver-gaps AC-5 retry: a failure on an Opus stage gives the role-failed end at once', () => {
+  const root = planChange({ have: ['requirements'] });
+  const first = confirmed(root);
+  assert.equal(first.model, 'opus');
+  assert.equal(outcome(root, 'failure').code, 0);
+  const blocked = viewJson(root);
+  assert.deepEqual([blocked.kind, blocked.progress_key], ['blocked', `end/blocked/role-failed/${first.stage}`]);
+});
+
+test('compozy-driver-gaps AC-5 retry: a done after a failure resets the count, so the next failure is the first again', () => {
+  const root = sonnetPlan();
+  const v = viewJson(root);
+  const key = guardModule.handOffKey(v.brief);
+  const at = (handOffs) => put(root, { '.git/devkit-compozy/feat.json': JSON.stringify({ ...emptyRec(), handed: { key: v.progress_key, at: 't' }, handOffs }) });
+  at([failedHandOff(key), failedHandOff(key, 'sonnet', false), failedHandOff(key)]);
+  const retry = viewJson(root);
+  assert.deepEqual([retry.kind, retry.model, retry.progress_key], ['agent', 'opus', v.progress_key], 'fail, done, fail: one failure in a row');
+  at([failedHandOff(key), failedHandOff(key)]);
+  assert.equal(viewJson(root).kind, 'blocked', 'fail, fail: two in a row');
+  at([failedHandOff('another key'), failedHandOff(key, 'sonnet', false)]);
+  assert.equal(viewJson(root).kind, 'blocked', 'another hand-off\'s failure is not this one\'s, and a done leaves the stage that did not move to no-progress');
+  assert.match(viewJson(root).progress_key, /no-progress/);
+});
+
+test('compozy-driver-gaps AC-5 retry: a stage file written failed gives the fix, whose brief and key differ, with no retry', () => {
+  const root = planChange({ have: ['requirements', 'decisions', 'proposal', 'specs', 'design', 'tasks'] });
+  const v = viewJson(root);
+  put(root, { '.git/devkit-compozy/feat.json': JSON.stringify({ ...emptyRec(), handed: { key: v.progress_key, at: 't' }, handOffs: [failedHandOff(guardModule.handOffKey(v.brief))] }) });
+  put(root, { 'openspec/changes/feat/readiness.md': `${head('readiness', git(root, 'rev-parse', 'HEAD'), 'failed')}# Readiness\n\n- Status: BLOCKED\n` });
+  commitAll(root, 'readiness failed');
+  const fix = viewJson(root);
+  assert.deepEqual([fix.kind, fix.agent, fix.model], ['agent', 'change-planner', 'opus']);
+  assert.notEqual(fix.progress_key, v.progress_key);
+  assert.notEqual(guardModule.handOffKey(fix.brief), guardModule.handOffKey(v.brief));
+  assert.ok(fix.brief.includes('readiness failed at attempt 1'), fix.brief);
+});
+
+test('compozy-driver-gaps AC-5 record-outcome: with no confirmed agent hand-off, or an unknown outcome, it exits 3 and writes nothing', () => {
+  const root = sonnetPlan();
+  assert.equal(outcome(root, 'failure').code, 3, 'nothing was handed');
+  assert.equal(existsSync(recFile(root)), false);
+  confirmed(root);
+  const before = readFileSync(recFile(root), 'utf8');
+  for (const which of ['maybe', '', 'Failure']) assert.equal(outcome(root, which).code, 3, which);
+  assert.equal(step(root, ['record-outcome', '--change', 'feat']).code, 3, 'no --outcome');
+  assert.equal(readFileSync(recFile(root), 'utf8'), before, 'the record is unchanged');
+  assert.equal(outcome(root, 'done').code, 0);
+  assert.equal(outcome(root, 'done').code, 3, 'the stage was consumed: one outcome per hand-off');
+  const record = readRec(root);
+  assert.deepEqual([record.handOffs.length, record.handOffs[0].failed, record.stage], [1, false, null]);
+  const gate = planChange({ have: ['requirements', 'decisions', 'proposal', 'specs', 'design', 'tasks', 'readiness', 'approval'] });
+  assert.equal(outcome(gate, 'failure').code, 3, 'a plan that waits on the owner holds no agent hand-off');
+});
+
+test('compozy-driver-gaps AC-5 retry: compozy-retry after role-failed hands the stage on its table model as a first hand-off', () => {
+  const root = sonnetPlan();
+  const first = confirmed(root);
+  outcome(root, 'failure');
+  confirmed(root);
+  outcome(root, 'failure');
+  assert.equal(viewJson(root).kind, 'blocked');
+  assert.equal(step(root, ['compozy-retry', '--change', 'feat']).code, 0);
+  const record = readRec(root);
+  assert.deepEqual([record.handed, record.stage, record.handOffs], [null, null, []]);
+  const fresh = viewJson(root);
+  assert.deepEqual([fresh.kind, fresh.model, fresh.progress_key], ['agent', 'sonnet', first.progress_key]);
+});
+
+test('compozy-driver-gaps AC-5 record: an old record with neither field reads as empty, and a field of the wrong shape is dropped', () => {
+  const root = sonnetPlan();
+  const file = recFile(root);
+  const write = (value) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(value)); return changeLoopModule.readRunRecord(file); };
+  const old = write({ version: 1, handed: { key: 'k', at: 't' }, failed: null, answers: { grill: [], approvalNotes: null, retro: null, mockup: null } });
+  assert.deepEqual([old.stage, old.handOffs, old.handed.key], [null, [], 'k']);
+  const odd = write({ ...emptyRec(), stage: { key: 'k', brief: 5, model: 'opus' }, handOffs: [failedHandOff('a'), { key: 5, failed: true }, { key: 'b', failed: 'yes' }, null, { key: 'c', family: null, failed: false, at: 't' }] });
+  assert.equal(odd.stage, null, 'a stage with a non-string brief');
+  assert.deepEqual(odd.handOffs.map((h) => [h.key, h.family, h.failed]), [['a', 'sonnet', true], ['c', null, false]]);
+  const good = write({ ...emptyRec(), stage: { key: 'k', brief: 'b', model: 'opus' } });
+  assert.deepEqual(good.stage, { key: 'k', brief: 'b', model: 'opus' });
+});
+
+// Invariant (AC-6, D-5, D-6): the grill view of a change on flow 2 names the triage among its helpers and asks for `[<axis>] <question>`;
+// a triage answer is recorded with its source (`record-answer --source`, grill gate only) and reaches the next brief under
+// `### Answered by triage`; a change on flow 1 gets the brief it always got. Layer: buildView and recordAnswer. Suite: change-loop (this file).
+const TRIAGE = 'requirements-triage';
+const grillProject = () => pinnedProject({ one: 1, two: 2 });
+const grillView = (root, id) => JSON.parse(viewOf(root, { id }).stdout);
+const answerOf = (root, id, extra) => step(root, ['record-answer', '--change', id, '--gate', 'grill', ...extra]);
+
+test('compozy-driver-gaps AC-6 view: the grill view of a flow-2 change names the triage helper and asks for the axis, a flow-1 change names none', () => {
+  const root = grillProject();
+  const two = grillView(root, 'two');
+  assert.deepEqual([two.kind, two.helpers.includes(TRIAGE)], ['grill', true]);
+  assert.ok(two.brief.includes('as `[<axis>] <question>`'), two.brief);
+  const one = grillView(root, 'one');
+  assert.deepEqual([one.kind, one.helpers.includes(TRIAGE)], ['grill', false]);
+  assert.ok(!one.brief.includes('[<axis>]') && !one.brief.includes('Answered by triage'), one.brief);
+  assert.ok(one.brief.includes('run the first turn of the requirements grill (skill requirements-grill): read requirements.md and return the first question in English'), one.brief);
+});
+
+test('compozy-driver-gaps AC-6 record-answer: a triage answer is kept with its source and appears in the next brief under the heading', () => {
+  const root = grillProject();
+  const first = answerOf(root, 'two', ['--answer', 'weekly', '--question', 'How often?']);
+  assert.equal(first.code, 0, first.stdout + first.stderr);
+  const triaged = answerOf(root, 'two', ['--answer', 'no cron', '--question', '[scope] May it use a cron?', '--source', 'docs/adr/0007.md:12']);
+  assert.equal(triaged.code, 0, triaged.stdout + triaged.stderr);
+  const entries = JSON.parse(readFileSync(recFile(root, 'two'), 'utf8')).answers.grill;
+  assert.deepEqual(entries.map((a) => [a.question, a.answer, a.source]), [['How often?', 'weekly', ''], ['[scope] May it use a cron?', 'no cron', 'docs/adr/0007.md:12']]);
+  const { brief } = grillView(root, 'two');
+  assert.ok(brief.includes('write these answers of the owner into requirements.md, 1. question: How often?; answer: weekly'), brief);
+  assert.ok(brief.includes('under `### Answered by triage`: 1. [scope] May it use a cron? → no cron (source: `docs/adr/0007.md:12`)'), brief);
+  assert.ok(!brief.includes('question: [scope]'), 'a triage answer is not listed among the owner\'s');
+});
+
+test('compozy-driver-gaps AC-6 record-answer: only triage answers present give only the triage group, and a flow-1 brief lists every answer as the owner\'s', () => {
+  const root = grillProject();
+  assert.equal(answerOf(root, 'two', ['--answer', 'yes', '--question', '[edges] Large files?', '--source', 'src/limits.md']).code, 0);
+  const { brief } = grillView(root, 'two');
+  assert.ok(!brief.includes('answers of the owner'), brief);
+  assert.ok(brief.includes('under `### Answered by triage`: 1. [edges] Large files? → yes (source: `src/limits.md`)'), brief);
+  assert.equal(answerOf(root, 'one', ['--answer', 'weekly', '--question', 'How often?']).code, 0);
+  const one = grillView(root, 'one').brief;
+  assert.ok(one.includes('write these answers of the owner into requirements.md, 1. question: How often?; answer: weekly; then return the next question in English'), one);
+});
+
+test('compozy-driver-gaps AC-6 record-answer: --source with any gate but grill exits 3 and writes nothing', () => {
+  const root = approvalPlan();
+  const refused = step(root, ['record-answer', '--change', 'feat', '--gate', 'approval', '--answer', 'drop the export', '--source', 'docs/x.md']);
+  assert.equal(refused.code, 3, refused.stdout);
+  assert.equal(existsSync(recFile(root)), false, 'nothing was recorded');
+  const grill = planChange({ have: [] });
+  const blank = step(grill, ['record-answer', '--change', 'feat', '--gate', 'grill', '--answer', 'x', '--source', '']);
+  assert.equal(blank.code, 0, 'an empty source is the owner\'s answer');
+  assert.equal(readRec(grill).answers.grill[0].source, '');
+});
+
+test('compozy-driver-gaps AC-6 record: a grill entry with a source keeps it, one without reads with an empty source', () => {
+  const root = planChange({ have: [] });
+  const file = recFile(root);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify({ ...emptyRec(), answers: { grill: [{ question: 'q', answer: 'a', source: 'p.md:1', at: 't' }, { question: 'r', answer: 'b', at: 't' }, { question: 's', answer: 'c', source: 5, at: 't' }], approvalNotes: null, retro: null, mockup: null } }));
+  assert.deepEqual(changeLoopModule.readRunRecord(file).answers.grill.map((a) => a.source), ['p.md:1', '', '']);
 });

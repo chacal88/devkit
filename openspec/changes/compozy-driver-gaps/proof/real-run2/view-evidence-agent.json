@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "kind": "agent",
+  "change": "add-sub",
+  "root": "/private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-sub",
+  "stage": "evidence",
+  "stage_title": "Demonstration",
+  "agent": "pr-verifier",
+  "step": "verify",
+  "brief": "Change add-sub (devkit-lite script), stage evidence: step verify {\"step\":\"verify\",\"reason\":\"evidence.md is missing, stale or lacks a gate or criterion row\"}. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-sub on branch add-sub; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-sub && ; do not fetch. Write the change's files in English. Then add the dispatch sentence of the `ship-change` row of step `verify`.",
+  "progress_key": "evidence/verify@df116ddd4439",
+  "question": "",
+  "reply": "",
+  "model": "sonnet",
+  "helpers": []
+}

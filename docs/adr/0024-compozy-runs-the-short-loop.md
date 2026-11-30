@@ -1,6 +1,7 @@
 # ADR 0024: CompozyOS runs the short loop of the checker, one agent per role
 
 - Status: proposed
+- Amended by ADR 0043 (0043-compozy-driver-gaps.md)
 - Date: 2026-11-23
 - Change: compozy-driver
 - Amends: ADR 0009 (0009-compozy-loop-as-a-second-driver.md), the first and third bullets of its Decision and the first clause of its review trigger; ADR 0008 (0008-reviews-as-a-workflow.md), decision 5, a third path for the round's three stages on the CompozyOS driver only; ADR 0016 (0016-stage-roles-write-their-own-files.md), decision 3's last sentence ("In the CompozyOS kit the implementer sets them before its first phase, after the operator's approval.")

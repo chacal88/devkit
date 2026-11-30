@@ -1,0 +1,26 @@
+$ change-loop.mjs start --lang en
+{
+  "version": 1,
+  "mode": "unknown-verb",
+  "verb": "add",
+  "text": "a mul(a, b) function that multiplies two numbers, with a test. I have not decided what mul should do when an argument is not a number, and I have not decided whether it should live in src/add.mjs or in a new, broader file such as src/math.mjs, nor whether the README should list the new function.",
+  "change": null,
+  "unfinished": [],
+  "task": null,
+  "settings": {
+    "driver": "compozy",
+    "filesLanguage": "en",
+    "personLanguage": "en"
+  },
+  "reply": "So far /devkit change, /devkit roadmap, /devkit status, /devkit setup, /devkit project and /devkit train exist: type /devkit change and what you want done, /devkit roadmap to run the roadmap, /devkit status to see where everything is, /devkit setup to set this project up or update its setup, /devkit project and a name to plan a new project or slice, or /devkit train to send the boarded changes on one train."
+}
+
+$ change-loop.mjs compozy-start add-mul --lang en
+{
+  "version": 1,
+  "mode": "compozy-started",
+  "change": "add-mul",
+  "runId": "looprun-956923db9fadc29d",
+  "url": "http://localhost:2123/loop-runs/looprun-956923db9fadc29d",
+  "reply": "add-mul runs in CompozyOS now: follow it and answer its questions there, at http://localhost:2123/loop-runs/looprun-956923db9fadc29d."
+}

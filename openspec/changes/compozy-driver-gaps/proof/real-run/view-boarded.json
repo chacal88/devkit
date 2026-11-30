@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "kind": "boarded",
+  "change": "add-mul",
+  "root": "/private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-mul",
+  "stage": "delivery",
+  "stage_title": "Delivery",
+  "agent": "",
+  "step": "",
+  "brief": "",
+  "progress_key": "end/waiting-for-owner/waiting-train/delivery",
+  "question": "add-mul is boarded: it leaves with the next train, which /devkit train departs.",
+  "reply": "add-mul is boarded: it leaves with the next train, which /devkit train departs.",
+  "model": "",
+  "helpers": []
+}

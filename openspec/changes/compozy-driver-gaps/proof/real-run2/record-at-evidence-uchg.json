@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "handed": {
+    "key": "evidence/verify@fb08a233c1b8",
+    "at": "2026-11-29T19:07:32.878Z"
+  },
+  "stage": {
+    "key": "evidence/verify@fb08a233c1b8",
+    "brief": "Change add-div (devkit-lite script), stage evidence: step verify {\"step\":\"verify\",\"reason\":\"evidence.md is missing, stale or lacks a gate or criterion row\"}. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-div on branch add-div; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-div && ; do not fetch. Write the change's files in English.",
+    "model": "sonnet"
+  },
+  "failed": null,
+  "handOffs": [
+    {
+      "key": "Change add-div (devkit-lite script), stage proposal: write the plan files the script still lacks, from proposal on, each from `openspec instructions <artifact> --change add-div`. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-div on branch add-div; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-div && ; do not fetch. Write the change's files in English.",
+      "family": "opus",
+      "failed": false,
+      "at": "2026-11-29T19:00:33.818Z"
+    },
+    {
+      "key": "Change add-div (devkit-lite script), stage implementation: step implement {\"step\":\"implement\",\"reason\":\"phase 1 has unticked tasks: 1.1, 1.2\",\"phase\":1}. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-div on branch add-div; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-div && ; do not fetch. Write the change's files in English.",
+      "family": "sonnet",
+      "failed": false,
+      "at": "2026-11-29T19:02:35.410Z"
+    },
+    {
+      "key": "Change add-div (devkit-lite script), stage implementation: step implement {\"step\":\"implement\",\"reason\":\"phase 2 has unticked tasks: 2.1, 2.2, 2.3\",\"phase\":2}. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-div on branch add-div; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-div && ; do not fetch. Write the change's files in English.",
+      "family": "sonnet",
+      "failed": false,
+      "at": "2026-11-29T19:05:21.641Z"
+    },
+    {
+      "key": "Change add-div (devkit-lite script), stage delivery: step commit {\"step\":\"commit\",\"reason\":\"uncommitted changes outside openspec/: src/math.mjs, src/math.test.mjs\",\"paths\":[\"src/math.mjs\",\"src/math.test.mjs\"]}. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-div on branch add-div; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-div && ; do not fetch. Write the change's files in English.",
+      "family": "haiku",
+      "failed": false,
+      "at": "2026-11-29T19:07:07.884Z"
+    }
+  ],
+  "answers": {
+    "grill": [],
+    "approvalNotes": null,
+    "retro": null,
+    "mockup": null
+  }
+}
