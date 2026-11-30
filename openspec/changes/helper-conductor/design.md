@@ -43,7 +43,9 @@ already merge, which auto-merge refuses (tasks 7.20a, 7.20 and 7.20b); the retro
 could not write (task 7.21); and that refusal read as no progress (task 7.22). The merge of
 `origin/main` at `9542659a` (`coordination-panels` with ADR 0042, `compozy-driver-gaps` with ADR
 0043) brought the board's one placing, `boardPlaces`, and joined it with the conducted run's rows:
-D-40 records the rules joined, each side's test and the session-mode code the merge dropped.
+D-40 records the rules joined, each side's test and the session-mode code the merge dropped. The Mac's
+final gates at `142bb0a0` then failed 11 tests on an environment carrying the developer's own
+settings: D-41 keeps those out of each test file's environment (task 7.27, commit `3be56614`).
 
 ## Context
 
@@ -3245,6 +3247,40 @@ always absent; a conducted run's waiting change is the tick's `after` hold (D-7)
 `waitsFor` reads. No spec delta and no record changes: the rules are `coordination-panels`'
 (ADR 0042) kept for the conducted run, and the record stays ADR 0044.
 
+### D-41 A test file does not see the user settings of the ambient environment (the Mac's final gates at `142bb0a0`, task 7.27)
+
+**The finding.** The Mac's final gates at `142bb0a0` (task 7.26's runs) failed 11 tests of the whole
+suite: the Mac's shell carried `DEVKIT_CLAIM_STALE_MS`, `DEVKIT_STATE_DIR`, `DEVKIT_HOOK_LOG` and
+`CLAUDE_PLUGIN_OPTION_*` values, and the tests (`tick-gate.test.mjs`,
+`roadmap-loop-conductor.test.mjs` among them) inherit `process.env` into the hooks they spawn, which
+read those settings from it (a 2-minute claim bound, another state folder, a hook log, a load limit).
+On a machine with no such setting the same commit passes.
+
+**The rule.** `runFile` of `scripts/test-suite.mjs` deletes from each test file's environment the
+user settings `USER_SETTING_VARIABLES` names (`DEVKIT_CLAIM_STALE_MS`, `DEVKIT_STATE_DIR`,
+`DEVKIT_HOOK_LOG`, `DEVKIT_TRAIN_IDLE_MS`, `DEVKIT_POLL_SECONDS`, `DEVKIT_HOST`,
+`DEVKIT_TEST_CONCURRENCY`) and every key starting `CLAUDE_PLUGIN_OPTION_`; every other variable is
+kept. `--direct` runs its files through `runFile` too, so it gets the same environment. A test that
+needs one of these settings sets it in the env it builds. `CONTRIBUTING.md` names the list beside
+the fixture rule for branch variables. Test: `suite-speed env: a test file does not see the user
+settings of the ambient environment, and keeps the rest` in
+`plugins/openspec/hooks/test-suite.test.mjs` (suite suite-speed), seen red first: the probe file saw
+all ten variables.
+
+**Why the runner, not each fixture.** The settings reach the tests through every `spawn` and
+`execFile` that passes `process.env` on, in many files of several packs; clearing them in each
+fixture is one edit per file and a new file forgets it, which is how the 11 failures came about. The
+runner is the one place every test file starts from, and a test that needs a setting already sets it
+itself. A bare `node --test` keeps the ambient environment, which is why the repository runs files
+through `scripts/test-suite.mjs` only.
+
+**What is not cleared, and why.** `DEVKIT_BRANCH`, `DEVKIT_CHANGE`, `DEVKIT_BYPASS` and the
+`GITHUB_*` variables are the branch and CI context, not user settings: each fixture already blanks
+them through its file's shared constant (`CONTRIBUTING.md`, guarded by a test of `guard.test.mjs`),
+and CI sets the `GITHUB_*` ones on purpose. `DEVKIT_SUITE_GIT` is the runner's own (a train branch's whole run sets
+it, and the train's command passes `DEVKIT_SUITE_GIT=real`, ADR 0041) and must reach the files. No spec delta and no record change:
+this is the repository's test runner, not a pack's behaviour.
+
 ### Alternatives considered
 
 | Option | Why not |
@@ -3307,6 +3343,7 @@ always absent; a conducted run's waiting change is the tick's `after` hold (D-7)
 | Let every `train/<n>` head through the hook (D-39) | Any session, an agent or a tick with no train claim, could open a train's pull request; the constraint is that a session that does not hold the train is refused |
 | Judge a train's pull request by its record at the head, as the slice's by its contract (D-39) | The guard would read the record through git and `deliver-check.mjs`'s parser (it imports no module of the pack), `train-loop.mjs` read it before it gave the step, and it would still not say which session holds the train |
 | Let a typed `/devkit train` through with no live train claim too (D-39) | It widens the change past the conductor and changes this repository's own trains without a decision; it is the follow-up line in `openspec/roadmaps/coordinator.md` |
+| Clear the user settings in each test fixture's env (D-41) | One edit per file in several packs, and the next file that spawns a hook with `process.env` forgets it; the runner is the one start every test file shares |
 
 ## Risks / Trade-offs
 
@@ -3587,6 +3624,7 @@ to the planner before round 5 ends).
 | Phase 7: the tick's refusal line, `helper-next`'s `write-refused`, the key, the pruning, the skill's sentence (D-38 (c), task 7.22) | 2 | Core | MEDIUM |
 | Phase 7: the train's case of the `gh pr create` hook, the head and the holder of the live train claim, its five rows, the delta, the docs, the follow-up line, the recipe's round 5 (D-39, task 7.23) | 2.5 | Core | MEDIUM |
 | Phase 7: the checks and the whole suite again, and the gate, after 7.23 (tasks 7.24 and 7.25) | 1 | Testing | LOW |
+| Phase 7: the runner keeps the ambient user settings out of each test file's environment, its test, `CONTRIBUTING.md` (D-41, task 7.27) | 0.5 | Testing | LOW |
 
 **Risks** (probability × impact, mitigation):
 - Host behaviour differs from the plan (MEDIUM × HIGH): probe 2 settled the prompt form and the
@@ -3831,7 +3869,7 @@ to the planner before round 5 ends).
   revision): two items from their line to ARCHIVED with no hand step after the setup merge; defects
   16 and 18 fixed, 15b seen, 15 and 17 not exercised. `proof/real-run-summary.md` reads every claim
   of tasks 6.1 to 6.5 against the proofs of all rounds; the revision narrows those tasks to what the
-  real runs proved and changes no decision of this design (D-1 to D-39 stand; D-40 records a later merge), and each claim only
+  real runs proved and changes no decision of this design (D-1 to D-39 stand; D-40 records a later merge and D-41 a later runner fix), and each claim only
   unit tests prove that needs a later real run is a line of `openspec/roadmaps/coordinator.md`,
   "Round 30". Round 5's two setup findings are the recipe's (section 6c, steps 1 and 2); the product
   side of the second, a firing in another folder passing the tick hook silently, is the follow-up
