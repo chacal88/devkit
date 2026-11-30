@@ -46,10 +46,6 @@ names another change SHALL be read as if it were absent. Nothing else SHALL be r
 - **WHEN** a session's first message is the host's form of a session started by another session, with a background block and then the task `/devkit-openspec:devkit change a`, and a `devkit-run: a` line follows it
 - **THEN** the session is in a run of `a`, and its product edits and its hand-offs follow the rules of a change run
 
-#### Scenario: A started task with a start line
-- **WHEN** the task is `/devkit-openspec:devkit change a` followed by the line `devkit-start: a <ticket>`, and a `devkit-run: a` line follows the message
-- **THEN** the session is in a run of `a`
-
 #### Scenario: A started task after a note of the host
 - **WHEN** the session's first message begins with a note of the host (a `<system-reminder>` block), then the started form with the task `/devkit-openspec:devkit change a`, and a `devkit-run: a` line follows the message
 - **THEN** the session is in a run of `a`
@@ -62,9 +58,17 @@ names another change SHALL be read as if it were absent. Nothing else SHALL be r
 - **WHEN** a message the owner typed holds `/devkit change a` on a line other than its first, and is not the host's form of a started session
 - **THEN** that message is not a typed command
 
+#### Scenario: A started task with a start line
+- **WHEN** the task is `/devkit-openspec:devkit change a` followed by a line of its own, and a `devkit-run: a` line follows the message
+- **THEN** the session is in a run of `a`
+
 #### Scenario: The periodic check's prompt
-- **WHEN** the periodic check of a roadmap run fires in the coordinating session with its prompt
-- **THEN** the prompt is no typed command, and the roadmap run goes on
+- **WHEN** a scheduled task fires in a session with a prompt whose first line is no slash command
+- **THEN** the prompt is no typed command
+
+#### Scenario: The tick's prompt
+- **WHEN** the scheduled task of a roadmap run fires, its first message holding the `<scheduled-task>` tag around the line `devkit-roadmap-tick: <root>`, with or without the scheduler's header before the tag
+- **THEN** the session is in no run of a change, and is in the roadmap run once the tick's `devkit-roadmap:` line follows
 
 #### Scenario: An end naming another change
 - **WHEN** the run's change is `feat`, the newest line after the newest `/devkit change` is `devkit-end: other blocked` after the newest `devkit-run: feat`, and a stage of `feat` is ready
@@ -90,9 +94,7 @@ names another change SHALL be read as if it were absent. Nothing else SHALL be r
 When the session in a run tries to end its turn while the loop's next action hands a stage to an
 agent or is a session step, the stop SHALL be refused once with that stage named; it SHALL be allowed
 in the four end states, whether the loop computes the end or the run's record holds one, during the
-grill, while a background task runs, on a repeat with nothing changed, and, in a change session a
-roadmap run started, while its change waits for a place, the load, a dependency or the owner's
-answer in the coordinating session.
+grill, while a background task runs, and on a repeat with nothing changed.
 
 #### Scenario: A stage is ready
 - **WHEN** the session in a run tries to stop, the run's last recorded action is not an end, and the next action is an agent hand-off or a session step whose progress key was not refused before
@@ -118,6 +120,14 @@ answer in the coordinating session.
 - **WHEN** after a declared end the owner's next message leads the session to call the loop again, which prints `devkit-run: <id>` and a ready stage whose progress key was not refused before, and the session tries to stop
 - **THEN** the stop is refused, naming that stage
 
+#### Scenario: A change session waiting for a place
+- **WHEN** a session whose first message is the started form of `/devkit-openspec:devkit change a` tries to stop, `a`'s implementation is ready, and every place of a roadmap run is taken
+- **THEN** the stop is judged as in any change run: refused once, naming the implementation
+
+#### Scenario: A change session with its place
+- **WHEN** the same session tries to stop again with nothing changed
+- **THEN** the stop is allowed
+
 #### Scenario: The grill waits for the owner
 - **WHEN** the next action is the grill
 - **THEN** the stop is allowed
@@ -133,14 +143,6 @@ answer in the coordinating session.
 #### Scenario: The owner interrupts
 - **WHEN** the person interrupts the session's turn
 - **THEN** no stop event reaches the lock and nothing is refused
-
-#### Scenario: A change session waiting for a place
-- **WHEN** the session that claimed `a`'s ticket tries to stop, `a`'s implementation is ready, and every place is taken
-- **THEN** the stop is allowed
-
-#### Scenario: A change session with its place
-- **WHEN** the same session tries to stop while `a` holds a place and its implementation is ready
-- **THEN** the stop is refused once, naming the implementation
 
 ### Requirement: A stage agent does not stop before its stage file is delivered
 When a subagent whose role is the role of the stage the checker names next tries to stop while that
@@ -237,9 +239,7 @@ use. Outside a run every hand-off SHALL be allowed, as today.
 ### Requirement: A lock never traps
 Every lock of this capability SHALL allow the action when it cannot read the session's record, the
 checkers, git or GitHub, in a project that has not opted in to devkit, and when the session was
-started with `DEVKIT_BYPASS=1`. The one exception is the entry of a change session started by a
-roadmap run: it SHALL refuse when it cannot read, because its refusal leaves the owner's typed
-`/devkit change <id>`; it SHALL let everything through under `DEVKIT_BYPASS=1`.
+started with `DEVKIT_BYPASS=1`.
 
 #### Scenario: An error while deciding
 - **WHEN** the checker fails or the session's record cannot be read while a lock decides
@@ -247,28 +247,36 @@ roadmap run: it SHALL refuse when it cannot read, because its refusal leaves the
 
 #### Scenario: A project that has not opted in
 - **WHEN** the project's schema is not `devkit` or `devkit-lite`
-- **THEN** no lock of this capability refuses anything, except the entry of a change session, which finds no ticket and refuses
+- **THEN** no lock of this capability refuses anything
 
 #### Scenario: Bypass
 - **WHEN** the session was started with `DEVKIT_BYPASS=1`
 - **THEN** no lock of this capability refuses anything
 
 #### Scenario: The entry cannot read
-- **WHEN** the change-session skill is called and the session's record cannot be read
-- **THEN** the call is refused, and the reason names the owner's typed `/devkit change <id>`
+- **WHEN** a skill named `devkit-session` is called and the session's record cannot be read
+- **THEN** no lock refuses the call, because no lock decides a skill call
+
+#### Scenario: A skill call
+- **WHEN** any session calls any skill
+- **THEN** no lock of this capability refuses the call
 
 ### Requirement: Lock decisions can be recorded
 When the session was started with `DEVKIT_HOOK_LOG` naming a file, each decision of the two stop locks,
-of the hand-off lock and of the entry of a change session SHALL be appended to it as one JSON line;
-without it nothing SHALL be written.
+of the hand-off lock and of the tick's prompt hook SHALL be appended to it as one JSON line; without it
+nothing SHALL be written.
 
 #### Scenario: A recorded refusal
 - **WHEN** `DEVKIT_HOOK_LOG` names a file and the coordinator's stop is refused
 - **THEN** the file gains one line with the mode, the session, the change, the decision and its reason
 
 #### Scenario: A recorded entry
-- **WHEN** `DEVKIT_HOOK_LOG` names a file and the change-session skill is called
-- **THEN** the file gains one line with the mode `skill`, the session, the change, the decision and its reason
+- **WHEN** `DEVKIT_HOOK_LOG` names a file and a session calls a skill
+- **THEN** no line is written for the call, because no lock decides it
+
+#### Scenario: A recorded tick
+- **WHEN** `DEVKIT_HOOK_LOG` names a file and the tick's prompt hook blocks an empty tick
+- **THEN** the file gains one line with the mode `prompt`, the session, the decision and its reason
 
 #### Scenario: No log asked
 - **WHEN** `DEVKIT_HOOK_LOG` is not set
@@ -276,9 +284,16 @@ without it nothing SHALL be written.
 
 ### Requirement: A roadmap run is known from the session's own record
 A session SHALL be in a roadmap run when the newest slash command typed in it, a typed `/devkit
-status` aside, is `/devkit roadmap` (bare or plugin-scoped, with any argument) and a line
-`devkit-roadmap: [<name> ][round <k> ]<number>` or `devkit-roadmap: [<name> ]stop` printed by the
-roadmap loop follows it, naming the run's roadmap (none: the default) and round. A typed `/devkit
+status` aside, is `/devkit roadmap` (bare or plugin-scoped, with any argument, `tick` included) and a
+line `devkit-roadmap: [<name> ][round <k> ]<number>` or `devkit-roadmap: [<name> ]stop` printed by the
+roadmap loop follows it, naming the run's roadmap (none: the default) and round. A first message that the run's scheduled task started (a
+`<scheduled-task>` tag of the run's task holding the line `devkit-roadmap-tick: <root>` for the
+session's own project, with or without the scheduler's header line before the tag) SHALL count as a
+typed `/devkit roadmap tick`; the tag SHALL be the run's task's when its name is the project's task
+id or that id followed by `-<n>`, `<n>` a whole number of one to four digits with no leading zero,
+and the project SHALL be the session's own when the hook's working directory is in its root or in a
+linked worktree of the same repository; a first message whose content is a list of text blocks SHALL be read
+for the tag as their joined text, and never as a typed command. A typed `/devkit
 status` SHALL neither start nor end a roadmap run. The run of `/devkit change` SHALL be read as before.
 
 #### Scenario: No roadmap run
@@ -297,6 +312,42 @@ status` SHALL neither start nor end a roadmap run. The run of `/devkit change` S
 - **WHEN** the newest typed command is `/devkit roadmap stop` and its `devkit-roadmap: stop` line follows it
 - **THEN** the session is in a roadmap run that is stopping
 
+#### Scenario: A tick's session
+- **WHEN** the session's first message is the scheduler's firing of the run's task, its tag holding `devkit-roadmap-tick: <root>` for this project, and a `devkit-roadmap: 2` line follows it
+- **THEN** the session is in the roadmap run
+
+#### Scenario: A real firing's first message
+- **WHEN** the session's first message starts with the `<scheduled-task>` tag of the run's task for this project, with no scheduler's header line, and a `devkit-roadmap: 1` line follows it
+- **THEN** the session is in the roadmap run, and its stop, hand-off and stage agents' stops are judged by the roadmap locks
+
+#### Scenario: A first message as a list of text blocks
+- **WHEN** the session's first message is a list of text blocks whose joined text is the scheduler's firing of the run's task for this project, and a `devkit-roadmap: 1` line follows it
+- **THEN** the session is in the roadmap run
+
+#### Scenario: A tick's session on a named roadmap's run
+- **WHEN** the session's first message is the scheduler's firing of the run's task for this project, and the tick's `devkit-roadmap: alpha 1` line follows it
+- **THEN** the session is in `alpha`'s run, and its locks read `alpha`'s run file
+
+#### Scenario: Another scheduled task, or another project
+- **WHEN** the session's first message is the scheduler's firing of a task of another name, or its line names another project's root
+- **THEN** the session is in no roadmap run
+
+#### Scenario: A tick's session working in its change's worktree
+- **WHEN** the session's first message is the scheduler's firing of the run's task for this project, the tick's `devkit-roadmap: 1` line follows it, and the session's stop comes from the claimed change's linked worktree of the project while its claim is live
+- **THEN** the session is in the roadmap run, and its stop is refused once as it is from the project's root
+
+#### Scenario: A linked worktree of another project
+- **WHEN** the session's first message is the scheduler's firing of a task for one project, and the hook's working directory is a linked worktree of another repository
+- **THEN** the session is in no roadmap run
+
+#### Scenario: The task's id with the app's suffix
+- **WHEN** the session's first message is the scheduler's firing of a task named the project's task id followed by `-2`, its line naming this project, and a `devkit-roadmap: 1` line follows it
+- **THEN** the session is in the roadmap run
+
+#### Scenario: The words typed later
+- **WHEN** the owner types the line `devkit-roadmap-tick: <root>` in a later message of a session
+- **THEN** that message does not make the session a tick's
+
 #### Scenario: A change run is unchanged
 - **WHEN** `/devkit status` is typed after `/devkit change x` and its `devkit-run: x` line
 - **THEN** the session is in no change run, as before this change
@@ -314,31 +365,31 @@ status` SHALL neither start nor end a roadmap run. The run of `/devkit change` S
 - **THEN** the session is in no roadmap run
 
 ### Requirement: The roadmap coordinator does not end its turn while work is ready
-When the session in a roadmap run tries to end its turn while the run's decision has a stage of an
-open change ready that is not under way, a session step, a wait to start, a change to start, or a
-change session to start, the stop SHALL be refused once naming it. It SHALL be allowed when every
-open change is under way, runs in a session of its own, waits for the owner or is blocked, while
-stopping, and on a repeat with nothing changed. In a run whose changes each have a session of their
-own, a start or a session start SHALL count as ready only on a turn that may start sessions.
+In a roadmap run whose file records no scheduled task, when the session tries to end its turn while
+the run's decision has a stage of an open change ready that is not under way, a session step, a wait
+to start or a change to start, the stop SHALL be refused once naming it. It SHALL be allowed when
+every open change is under way, waits for the owner or is blocked, while stopping, and on a repeat
+with nothing changed. A run whose file records its task SHALL be judged as "A conducted run's sessions
+stop as its ticks need" says.
 
 #### Scenario: One change under way, another with a stage ready
-- **WHEN** change `a` runs a stage in the background and change `b`'s next stage is ready and not handed
+- **WHEN** the run file records no task, change `a` runs a stage in the background and change `b`'s next stage is ready and not handed
 - **THEN** the stop is refused, the reason names `b`, its stage and the command that gives the run's next actions, and the decision's key is recorded
 
 #### Scenario: Every change under way or waiting for the owner
-- **WHEN** change `a` runs a stage in the background and change `b` waits for the owner's approval
+- **WHEN** the run file records no task, change `a` runs a stage in the background and change `b` waits for the owner's approval
 - **THEN** the stop is allowed
 
 #### Scenario: A change could start
-- **WHEN** a place is free, a line is ready and the load is below the limit
+- **WHEN** the run file records no task, a place is free, a line is ready and the load is below the limit
 - **THEN** the stop is refused, naming the change to start
 
 #### Scenario: A held start being watched
-- **WHEN** a start is held by the load and the check of the load runs in the background
+- **WHEN** the run file records no task, a start is held by the load and the check of the load runs in the background
 - **THEN** the stop is allowed
 
 #### Scenario: The end of one change releases no other
-- **WHEN** change `a` was just archived and change `b` has a stage ready that is not handed
+- **WHEN** the run file records no task, change `a` was just archived and change `b` has a stage ready that is not handed
 - **THEN** the stop is refused, naming `b`
 
 #### Scenario: A stop asked
@@ -350,37 +401,35 @@ own, a start or a session start SHALL count as ready only on a turn that may sta
 - **THEN** the stop is allowed
 
 #### Scenario: A stage whose end did not reach the session
-- **WHEN** a background stage agent of `a` stopped, its end never reached the session, and `a`'s next stage is ready
+- **WHEN** the run file records no task, a background stage agent of `a` stopped, its end never reached the session, and `a`'s next stage is ready
 - **THEN** the session's next stop is refused, naming `a`'s ready stage
 
 #### Scenario: A watch of the load that died
-- **WHEN** a start is held by the load, the run's mark says a watch runs, but the process of that watch has ended
+- **WHEN** the run file records no task, a start is held by the load, the run's mark says a watch runs, but the process of that watch has ended
 - **THEN** the stop is refused once, naming the held change and the watch to start
 
 #### Scenario: Every change in its own session
-- **WHEN** in a run whose changes each have a session of their own, `a` and `b` run in their sessions, `b`'s next stage is ready, and nothing can start
-- **THEN** the stop is allowed
+- **WHEN** a run file written before this change says its changes run in sessions of their own and records no task
+- **THEN** that record is not read, and the stop is judged as in a run whose changes run in the coordinating session
 
 #### Scenario: A change session to start on a typed turn
-- **WHEN** in such a run, on a turn the owner typed, open change `a` has no session of its own yet
-- **THEN** the stop is refused once, naming `a` and the session to start
+- **WHEN** in such a run file an open change `a` has no session of its own recorded
+- **THEN** no session start is asked for, and the stop is refused only for `a`'s ready stage, as for any change of the run
 
 #### Scenario: A start on a turn nobody typed
-- **WHEN** in such a run the last decision was made on a turn the owner did not type (a background task's end, or another session's message or report), and line `c` is ready with a place free
-- **THEN** the stop is allowed, because `c` waits for the owner's next message
+- **WHEN** in such a run file the last decision recorded a turn nobody typed
+- **THEN** that record is not read, and a ready line with a place free refuses the stop once, naming it
 
 ### Requirement: In a roadmap run a hand-off names its change
-In a roadmap run whose changes run in the coordinating session, the session SHALL hand work only with
-a prompt that starts with the loop's brief naming an open change of the roadmap, and only to a role
-or helper of that change's script under the rules of a change run. Any other hand-off SHALL be refused
-with the reason. An allowed hand-off SHALL mark that change's stage as under way. In a roadmap run
-whose changes each have a session of their own, the coordinating session SHALL hand only a helper of
-the grill of the flow that change follows, with the brief naming an open change of the roadmap,
-marking nothing under way; every
-other hand-off SHALL be refused, saying that each change's stages are handed in its own session.
+In a run whose file records no task, the session SHALL hand work only with a prompt that starts with
+the loop's brief naming an open change of the roadmap, and only to a role or helper of that change's
+script under the rules of a change run, an allowed hand-off marking that stage under way. In a run
+whose file records its task, the typed session SHALL hand nothing, and a tick's session SHALL hand only
+a role of its claimed change's script, or the read-only researcher of the check before its opening,
+with the brief naming that change; a tick's session with no live claim SHALL hand nothing.
 
 #### Scenario: A stage of an open change
-- **WHEN** the session hands `devkit-core:change-planner` the brief of open change `a`
+- **WHEN** in a run file with no task the session hands `devkit-core:change-planner` the brief of open change `a`
 - **THEN** the hand-off is allowed and `a`'s stage is under way
 
 #### Scenario: No brief
@@ -404,20 +453,40 @@ other hand-off SHALL be refused, saying that each change's stages are handed in 
 - **THEN** the hand-off is allowed
 
 #### Scenario: A hand-off when every change has its own session
-- **WHEN** in a run whose changes each have a session of their own, the coordinating session hands `devkit-core:change-planner` the brief of open change `a`
-- **THEN** the hand-off is refused, the reason says `a`'s stages are handed in its own session, and nothing is marked under way
+- **WHEN** a run file written before this change says its changes run in sessions of their own and records no task, and the session hands `devkit-core:change-planner` the brief of open change `a`
+- **THEN** that record is not read: the hand-off is allowed and `a`'s stage is under way
 
 #### Scenario: The grill's triage when every change has its own session
-- **WHEN** in that run the coordinating session hands `devkit-core:requirements-triage` the brief of open change `a`'s requirements
-- **THEN** the hand-off is allowed and nothing is marked under way
+- **WHEN** the run file records its task and the typed session hands `devkit-core:requirements-triage` the brief of open change `a`'s requirements
+- **THEN** the hand-off is refused, because the triage runs in `a`'s helper
 
 #### Scenario: The triage with no brief, or for a change not open
-- **WHEN** in that run the coordinating session hands `devkit-core:requirements-triage` a prompt that names no change, or names a change that is not open on the roadmap
+- **WHEN** in a run file with no task the session hands `devkit-core:requirements-triage` a prompt that names no change, or names a change that is not open on the roadmap
 - **THEN** the hand-off is refused
 
 #### Scenario: The triage for a change on an older flow
-- **WHEN** in that run the coordinating session hands `devkit-core:requirements-triage` the brief of open change `a`, whose `.openspec.yaml` records no flow version or version 1, with flow 2 installed
-- **THEN** the hand-off is refused, saying that `a`'s stages are handed in its own session, because the flow `a` follows does not list the triage among its grill's helpers
+- **WHEN** in a run file with no task the session hands `devkit-core:requirements-triage` the brief of open change `a`, whose `.openspec.yaml` records no flow version or version 1, with flow 2 installed
+- **THEN** the hand-off is refused, because the flow `a` follows does not list the triage among its grill's helpers
+
+#### Scenario: The typed session of a conducted run
+- **WHEN** the run file records its task and the typed session hands `devkit-core:change-planner` the brief of open change `a`
+- **THEN** the hand-off is refused, the reason says the ticks drive each change, and nothing is marked under way
+
+#### Scenario: A tick's stage hand-off
+- **WHEN** a tick's session that claimed `a` hands `devkit-core:change-planner` the brief of `a`
+- **THEN** the hand-off is allowed
+
+#### Scenario: A tick's check before an opening
+- **WHEN** a tick's session that claimed `a`, not yet opened, hands `devkit-core:codebase-researcher` the brief of `a`'s check
+- **THEN** the hand-off is allowed
+
+#### Scenario: A tick's hand-off for another change
+- **WHEN** a tick's session that claimed `a` hands a role the brief of `b`
+- **THEN** the hand-off is refused, naming `a` as the tick's claimed change
+
+#### Scenario: A tick's session with no claim
+- **WHEN** a tick's session that claimed nothing hands any role the brief of `a`
+- **THEN** the hand-off is refused
 
 ### Requirement: A stage agent of a roadmap change delivers before it stops
 In a roadmap run, a stage agent's stop SHALL be judged against its own change, found from its
@@ -554,53 +623,6 @@ lock that cannot read `origin` SHALL let the action through.
 - **WHEN** a lock reads which changes are open on other machines in a clone whose view of `origin` is out of date for many branches
 - **THEN** it skips the default branch, asks GitHub about at most 4 branches with at most 8 calls, starts no call after 10 seconds, and counts a branch it did not read as holding no place
 
-### Requirement: A change session started by a roadmap run runs only on the run's ticket
-The skill that runs a change session with no typed command SHALL be let through only when the
-session's first message is the host's form of a started session whose task names `/devkit change
-<id>` and a start line with that id and a ticket, the run records that ticket for `<id>`, and no
-other session claimed it. The first session let through SHALL claim it. Any other call SHALL be
-refused, saying the owner can type `/devkit change <id>`.
-
-#### Scenario: The run's own start of the change
-- **WHEN** a session's first message is the started form with the task `/devkit-openspec:devkit change a` and the line `devkit-start: a <ticket>`, the run records that ticket for `a` unclaimed, and the session calls the change-session skill
-- **THEN** the call is allowed, and the run records the ticket as claimed by that session
-
-#### Scenario: The run's own start after a note of the host
-- **WHEN** the same first message begins with a note of the host (a `<system-reminder>` block) before the started form
-- **THEN** the call is allowed as in the scenario before, and a first message in that form whose task is a hand-written brief, not `/devkit change a`, is refused
-
-#### Scenario: The same session again
-- **WHEN** the session that claimed `a`'s ticket calls the change-session skill again
-- **THEN** the call is allowed
-
-#### Scenario: A session the owner started
-- **WHEN** a session whose first message is a typed message, not the started form, calls the change-session skill
-- **THEN** the call is refused
-
-#### Scenario: A started session with no ticket
-- **WHEN** a session's first message is the started form with the task `/devkit-openspec:devkit change a` and no start line for `a`
-- **THEN** the call is refused
-
-#### Scenario: A ticket the run does not hold
-- **WHEN** the start line names a ticket the run does not record for `a`, or the run records no ticket for `a`
-- **THEN** the call is refused
-
-#### Scenario: A ticket another session claimed
-- **WHEN** the ticket of `a` is recorded as claimed by another session
-- **THEN** the call is refused
-
-#### Scenario: An unreadable record
-- **WHEN** the session's record or the run's bookkeeping cannot be read
-- **THEN** the call is refused
-
-#### Scenario: Another skill
-- **WHEN** a session calls any other skill
-- **THEN** this rule lets the call through
-
-#### Scenario: The devkit skill itself
-- **WHEN** the model of any session calls the devkit skill, which only the owner's typed command runs
-- **THEN** the host refuses it, as before this change
-
 ### Requirement: A typed train request leaves a roadmap run as it is
 In the session of a roadmap run, a typed `/devkit train` (bare or plugin-scoped) SHALL neither start
 nor end the roadmap run for any lock of this capability, as a typed `/devkit status` does not. It SHALL
@@ -652,3 +674,51 @@ hold the session of another roadmap's run.
 #### Scenario: A round run
 - **WHEN** a session runs `alpha round 2` and ends its turn while only a line of round 3 of `alpha` could start
 - **THEN** the stop is let through
+
+### Requirement: A conducted run's sessions stop as its ticks need
+In a run whose file records its scheduled task or its end, the session the owner typed the run in
+SHALL be allowed to stop. A tick's session SHALL be refused once while it holds a live claim whose
+drive has recorded no wait and no stage of it runs in the background; it SHALL be allowed otherwise,
+while a stage agent or the review round of its claim runs in the background (its notice wakes the
+session), after a drive that ended at a delegated gate, and on a repeat with nothing changed.
+
+#### Scenario: The typed session after the task is installed
+- **WHEN** the session the owner typed `/devkit roadmap 2` in tries to stop while `a`'s next stage is ready and the run file records the task
+- **THEN** the stop is allowed
+
+#### Scenario: A claim with no wait
+- **WHEN** a tick's session holds a live claim on `a`, `a`'s drive recorded no wait, no stage of `a` runs in the background, and the session tries to stop
+- **THEN** the stop is refused once, naming `a` and the loop call that records its wait or releases its claim
+
+#### Scenario: A stage in the background
+- **WHEN** a tick's session handed `a`'s implementation to its agent in the background and tries to end its turn
+- **THEN** the stop is allowed, and the agent's completion notice resumes the drive
+
+#### Scenario: A stopping run
+- **WHEN** the run is stopping, a tick's session holds `a`'s claim with no wait, and it tries to stop
+- **THEN** the stop is refused once, naming the loop call that ends `a`'s drive at the stop and releases the claim
+
+#### Scenario: A drive that ended at a delegated gate
+- **WHEN** `a`'s drive ended at a plan approval the standing answers delegate, and the tick's session tries to stop with no `approval.md` written
+- **THEN** the stop is allowed, and a later tick's sweep records the approval
+
+#### Scenario: The typed session after the run's end
+- **WHEN** the run file records the run's end and the session the owner typed the run in tries to stop
+- **THEN** the stop is allowed
+
+#### Scenario: A tick that claimed nothing
+- **WHEN** a tick's session found nothing to claim and tries to stop
+- **THEN** the stop is allowed
+
+#### Scenario: The same state a second time
+- **WHEN** the stop is attempted again with nothing changed since the refusal
+- **THEN** the stop is allowed
+
+### Requirement: A tick's session holding the train's claim stops as a change's claim does
+A tick's session SHALL be refused once while it holds the live train claim with no wait of the
+train recorded and nothing of the train running in the background, and allowed on a repeat with
+nothing changed.
+
+#### Scenario: A train claim with no end
+- **WHEN** a tick's session holds the live train claim, the train's wait is not recorded, nothing of the train runs in the background, and the session tries to stop
+- **THEN** the stop is refused once, naming the train loop's next call and the call that records the train's end and releases its claim
