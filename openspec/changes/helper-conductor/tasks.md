@@ -9,7 +9,9 @@ Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · Base
 ADR 0039), then `origin/main` at `e1a8a7b` (`git rev-parse MERGE_HEAD` of that merge:
 `round-29-link-and-criteria-fixes` landed with ADR 0040, `split-roadmaps` moved the roadmap lines to
 `openspec/roadmaps/`, devkit-openspec 0.55.0 and devkit-core 0.18.7; this record numbered 0041 at
-`af6cb407`, the next free number, and 0044 by the coordinator's assignment after the merge of `git-seam-tests` (its record takes 0041); the joined board condition is D-36) · PRD / tech spec: n/a (`proposal.md`, `design.md`, `requirements.md` at attempt 8,
+`af6cb407`, the next free number, and 0044 by the coordinator's assignment after the merge of `git-seam-tests` (its record takes 0041); the joined board condition is D-36), then `origin/main` at `9542659a` (`coordination-panels` landed
+with ADR 0042 and the board's one placing `boardPlaces`, `compozy-driver-gaps` with ADR 0043; the
+rules joined are D-40, their tests in `roadmap-board.test.mjs` and `guard.test.mjs`) · PRD / tech spec: n/a (`proposal.md`, `design.md`, `requirements.md` at attempt 8,
 `decisions.md`, `release.md`, the phase 1 proof under `proof/`). This is the revision phase 1's
 decision point asked for (`proof/decision.md`), brought in line with that merge: one run file and lock
 per roadmap, one scheduled task per project (design D-2 to D-8), and field fact 13 (D-25, task 2.15).
@@ -20,7 +22,7 @@ line or moves a CI pin line: the delivery writes them at the merge (`release.md`
 or fixture cites the record (they are outside the citation rewrite).
 
 Work only in this change's worktree, on its branch. Every name, text, field, rule and test is in
-`design.md` (D-1 to D-36); the implementer copies them and makes no design choice. Test first in
+`design.md` (D-1 to D-40); the implementer copies them and makes no design choice. Test first in
 every task that adds a test: write it, see it fail on the code before the task, then make it pass.
 Before a test is changed, its commit names its invariant, the layer that owns it and the suite it
 lives in (CLAUDE.md); D-15's table gives the class of each pinned test. A task that adds, moves or
@@ -765,8 +767,8 @@ again for its archive), which D-34 decides and task 7.13 now proves the whole wa
 double-quoted settings value cut at its first escaped quote), which D-35 decides and task 7.15
 builds, and finding (b) again, which D-34 answers and leaves to its follow-up line. The merge of
 `origin/main` at `e1a8a7b` joined `round-29-link-and-criteria-fixes`' board rows of a named roadmap's
-change with the conductor's run facts in one condition (`boardRows` and `stateRow`), which D-36
-records and task 7.16 tests on each side. The Mac's round 2b on `9fa54e09` (`proof/run-real-3.md`,
+change with the conductor's run facts in one condition (`boardRows` and `stateRow`; `boardPlaces` and `stateRow` since the merge of
+`origin/main` at `9542659a`, D-40), which D-36 records and task 7.16 tests on each side. The Mac's round 2b on `9fa54e09` (`proof/run-real-3.md`,
 "Round 2b", its data in `proof/run-real-3/round-2b/`) reported one table of fourteen defects in its
 own numbering, which D-37 maps row by row to this branch's decisions and commits; its three open
 rows are decided there and built by tasks 7.17 (`test-run` keeps an inline command's words), 7.18 (a
@@ -993,13 +995,15 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   a named roadmap's change read from that roadmap's own run file), each run on the merge commit
   before any fix: the rows D-36 expects red are seen red, the rows it expects to pass are seen
   passing and so recorded in the commit; then, only for a red row, D-36's one fix in
-  `plugins/openspec/hooks/roadmap-loop.mjs` (`boardRows`: the object it hands `stateRow` for a
+  `plugins/openspec/hooks/roadmap-loop.mjs` (`boardRows`, `boardPlaces` since the merge of `9542659a`
+  (D-40): the object it hands `stateRow` for a
   `heldBy` change sets `run` to that roadmap's run, `f.otherRuns?.[name] ?? {}`). Main's side is
   already covered and is run unchanged: the `round-29 AC-4` tests of `roadmap-named.test.mjs` and
   the three `roadmap-loop status: a named roadmap's …` / `a change no roadmap lists …` tests of
   `roadmap-loop.test.mjs`. The commit names the invariant (round-29 AC-4 and D-36: a named
   roadmap's change takes its state from that roadmap's own run file, conducted or not), the layer
-  (`roadmap-loop.mjs#collectRoadmap` and `#boardRows`, through `status`) and the suite
+  (`roadmap-loop.mjs#collectRoadmap` and `#boardRows`, `#boardPlaces` since the merge of
+  `9542659a`, through `status`) and the suite
   (roadmap-named). Files: `plugins/openspec/hooks/roadmap-named.test.mjs`, and
   `plugins/openspec/hooks/roadmap-loop.mjs` only if a row is red; `scripts/test-map.json` is not
   edited. Check:
@@ -1008,6 +1012,14 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop.test.mjs --test-name-pattern="^roadmap-loop status: a (named roadmap|change no roadmap lists)" --concurrency=2`
   passes, and `grep -cE "^test\('conductor AC-(7|10) board: " plugins/openspec/hooks/roadmap-named.test.mjs`
   prints `4`.
+
+The merge of `origin/main` at `9542659a` (D-40) is no task: its merge commit carries the joined
+rules' tests, the `joined board:` and `joined usage:` tests, `T-3`, `T-9`, `T-21` and `T-23` of
+`plugins/openspec/hooks/roadmap-board.test.mjs` (suite roadmap-board) and the two config tests of
+`plugins/openspec/hooks/guard.test.mjs` (`helper-conductor config: ...`, `multi-roadmaps D-14
+config: ...`, suite guard); they run in the gates taken again on the merge commit, with
+`node scripts/test-suite.mjs --own-files` selecting both files.
+
 - [x] 7.17 `test-run` keeps an inline command's words (D-37 (a), the Mac's defect 11): D-37's 7.17 rows
   first, test first (the new several-words test and the empty-first-word case seen red, the
   one-string test seen passing). In `testRunCmd` (`roadmap-loop.mjs`), one argument after `--` runs

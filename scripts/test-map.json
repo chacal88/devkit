@@ -79,6 +79,16 @@
       "plugins/compozy/kit/scripts/install-kit.test.mjs",
       "plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs"
     ],
+    ".compozy/loops/devkit-change/loop.yaml": [
+      "plugins/compozy/kit/scripts/adoption.test.mjs",
+      "plugins/compozy/kit/scripts/install-kit.test.mjs",
+      "plugins/compozy/kit/scripts/loop-templates.test.mjs"
+    ],
+    ".compozy/loops/devkit-train/loop.yaml": [
+      "plugins/compozy/kit/scripts/adoption.test.mjs",
+      "plugins/compozy/kit/scripts/install-kit.test.mjs",
+      "plugins/compozy/kit/scripts/loop-templates.test.mjs"
+    ],
     ".github/workflows/ci.yml": [
       "plugins/openspec/hooks/test-tmp.test.mjs"
     ],
@@ -171,6 +181,9 @@
       "plugins/openspec/hooks/change-loop-post-merge.test.mjs",
       "plugins/openspec/hooks/change-loop-remote-state.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs"
+    ],
+    "plugins/compozy/README.md": [
+      "plugins/compozy/kit/scripts/install-kit.test.mjs"
     ],
     "plugins/compozy/kit/scripts/gen-agents.mjs": [
       "plugins/compozy/kit/scripts/gen-agents.test.mjs",
@@ -1096,6 +1109,11 @@
       "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs",
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
     ],
+    "plugins/openspec/hooks/panel-capture-fixtures.mjs": [
+      "plugins/openspec/hooks/change-state-stages.test.mjs",
+      "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/roadmap-board.test.mjs"
+    ],
     "plugins/openspec/hooks/project-loop-fixtures.mjs": [
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
       "plugins/openspec/hooks/project-loop-next.test.mjs",
@@ -1278,6 +1296,7 @@
       "plugins/openspec/hooks/release-merge.test.mjs",
       "plugins/openspec/hooks/release-note.test.mjs",
       "plugins/openspec/hooks/release-tags.test.mjs",
+      "plugins/openspec/hooks/roadmap-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-conductor.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
@@ -1511,8 +1530,11 @@
     ],
     "plugins/panel/": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/change-state-stages.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
       "plugins/openspec/hooks/deliver-check-cli.test.mjs",
+      "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/roadmap-board.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "plugins/panel/README.md": [
@@ -1692,6 +1714,7 @@
       "plugins/openspec/hooks/request-file.test.mjs"
     ],
     "plugins/openspec/hooks/roadmap-loop.mjs": [
+      "plugins/openspec/hooks/roadmap-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",

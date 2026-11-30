@@ -2161,7 +2161,7 @@ const DIRECT_ENTRIES = {
   'project-loop.mjs': ['project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start'],
   'release-merge.mjs': ['release-merge'],
   'request-file.mjs': ['request-file'],
-  'roadmap-loop.mjs': ['roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'stage-models-roadmap'],
+  'roadmap-loop.mjs': ['roadmap-board', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'stage-models-roadmap'],
   'standing-answers.mjs': ['standing-answers'],
   'status-line.mjs': ['status-line'],
   'test-slots.mjs': ['test-slots'],

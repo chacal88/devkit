@@ -1,0 +1,31 @@
+2026-11-29T11:04:56.379Z	blocked	open				[]	end/blocked/open-failed/open
+2026-11-29T11:05:32.900Z	open	open		change-coordinator		[]	open/add-mul
+2026-11-29T11:07:56.720Z	grill	requirements		change-coordinator	opus	['codebase-researcher', 'requirements-triage']	requirements/requirements@171bd6ac9cef
+2026-11-29T11:10:15.667Z	grill	requirements		change-coordinator	opus	['codebase-researcher', 'requirements-triage']	requirements/requirements@171bd6ac9cef
+2026-11-29T11:13:22.465Z	grill	requirements		change-coordinator	opus	['codebase-researcher', 'requirements-triage']	requirements/requirements@8e8a18471da1
+2026-11-29T11:15:23.745Z	agent	proposal		change-planner	opus	[]	proposal/proposal@64e372e84ad1
+2026-11-29T11:20:42.116Z	blocked	implementation				[]	end/blocked/merge-setup/implementation
+2026-11-29T11:22:13.894Z	agent	implementation	implement	tdd-implementer	sonnet	[]	implementation/implement@06df24e3fa9e
+2026-11-29T11:24:05.088Z	blocked	implementation				[]	end/blocked/merge-setup/implementation
+2026-11-29T11:24:25.654Z	gate	implementation	gate			[]	implementation/gate@0f4dfa7ef17f
+2026-11-29T11:24:51.547Z	agent	implementation	implement	tdd-implementer	sonnet	[]	implementation/implement@f3bd29847d4f
+2026-11-29T11:29:46.912Z	agent	implementation	implement	tdd-implementer	opus	[]	implementation/implement@f3bd29847d4f
+2026-11-29T11:32:06.981Z	agent	implementation	implement	tdd-implementer	sonnet	[]	implementation/implement@6c69f54a2937
+2026-11-29T11:34:27.461Z	agent	implementation	implement	tdd-implementer	opus	[]	implementation/implement@6c69f54a2937
+2026-11-29T11:36:33.884Z	blocked	implementation				[]	end/blocked/role-failed/implementation
+2026-11-29T11:37:33.637Z	agent	implementation	implement	tdd-implementer	sonnet	[]	implementation/implement@89515a9da0cb
+2026-11-29T11:39:40.294Z	gate	implementation	gate			[]	implementation/gate@4f92a03fef29
+2026-11-29T11:40:05.729Z	agent	delivery	commit	commit-and-pr	haiku	[]	delivery/commit@c42bfd63c97a
+2026-11-29T11:41:50.631Z	command	evidence	merge-check			[]	evidence/merge-check@c52d9f0f576d
+2026-11-29T11:42:17.882Z	agent	evidence	verify	pr-verifier	sonnet	[]	evidence/verify@c52d9f0f576d
+2026-11-29T11:45:40.204Z	agent	delivery	commit	commit-and-pr	haiku	[]	delivery/commit@8bac7bb46076
+2026-11-29T11:47:30.988Z	review	review	review			[]	review/review@9c8781caed55
+2026-11-29T12:07:07.584Z	agent	implementation	fix-review	tdd-implementer	sonnet	[]	implementation/fix-review@aeba1dba75d6
+2026-11-29T12:10:11.776Z	agent	delivery	commit	commit-and-pr	haiku	[]	delivery/commit@9413e62491e5
+2026-11-29T12:11:27.456Z	agent	evidence	verify	pr-verifier	sonnet	[]	evidence/verify@fb7ef5025544
+2026-11-29T12:17:31.970Z	agent	delivery	commit	commit-and-pr	haiku	[]	delivery/commit@3b5a53b12a9c
+2026-11-29T12:19:02.463Z	review	review	review			[]	review/review@c980841a394e
+2026-11-29T12:36:51.530Z	agent	delivery	open-pr	commit-and-pr	haiku	[]	delivery/open-pr@5fba02e31ee7
+2026-11-29T12:37:26.548Z	agent	delivery	open-pr	commit-and-pr	haiku	[]	delivery/open-pr@5fba02e31ee7
+2026-11-29T12:39:11.288Z	agent	delivery	push	commit-and-pr	haiku	[]	delivery/push@5fba02e31ee7
+2026-11-29T12:41:03.741Z	boarded	delivery				[]	end/waiting-for-owner/waiting-train/delivery

@@ -1,0 +1,24 @@
+gate 6.9 at 1d146a9c, 2026-11-29 19:46
+== plugin test plugins/panel
+
+ 417 pass
+ 0 fail
+Ran 417 tests across 4 files. [4.79s]
+exit 0
+== python3 scripts/check.py
+all checks passed
+exit 0
+== python3 scripts/gen-catalog.py --check
+exit 0
+== claude plugin validate .
+  ❯ ./register.tsx env writes: nothing
+  ❯ ./register.tsx env reads: HOME
+  ❯ ./register.tsx state writes: devkit-panel.detail, devkit-panel.isReading, devkit-panel.sessionChange, devkit-panel.shown, devkit-panel.unfolded, devkit-panel.view
+  ❯ ./register.tsx state reads: devkit-panel.detail, devkit-panel.isReading, devkit-panel.sessionChange, devkit-panel.shown, devkit-panel.unfolded, devkit-panel.view
+
+✔ Validation passed
+exit 0
+== openspec validate coordination-panels --type change --strict
+Change 'coordination-panels' is valid
+exit 0
+gate: pass

@@ -1,0 +1,55 @@
+done
+1 read 0 succeeded 12:43:02 sess_3051e04de290615b5573f71aba549091
+1 confirm 0 failed  
+2 read 0 succeeded 12:43:33 sess_9ebe7ed458319b2e18aeb2f35ad32d56
+2 confirm 0 succeeded  
+2 by_kind 0 succeeded  
+2 run_step 0 failed  
+3 read 0 succeeded 12:44:25 sess_8ba8e63d9dd92a7455b27164fc92eef6
+3 confirm 0 succeeded  
+3 by_kind 0 succeeded  
+3 ask_blocked 0 succeeded  
+3 blocked_route 0 succeeded  
+3 retry_blocked 0 succeeded  
+4 read 0 succeeded 12:45:13 sess_ef64e82fcc1be75889c255c5fcf7c603
+4 confirm 0 succeeded  
+4 by_kind 0 succeeded  
+4 run_step 0 failed  
+5 read 0 succeeded 12:46:10 sess_d90090527ff8a758455a44ddb71e05f5
+5 confirm 0 failed  
+6 read 0 succeeded 12:46:52 sess_aaa2b8f0bd5eb6b48d12c902c3e30ef7
+6 confirm 0 succeeded  
+6 by_kind 0 succeeded  
+6 ask_blocked 0 succeeded  
+6 blocked_route 0 succeeded  
+6 retry_blocked 0 succeeded  
+7 read 0 succeeded 12:49:25 sess_e07f680c7fbb21ee57cf43e885276c80
+7 confirm 0 succeeded  
+7 by_kind 0 succeeded  
+7 run_step 0 succeeded  
+8 read 0 succeeded 12:50:19 sess_f87999f1a4c4402defb4cd48b394eefa
+8 confirm 0 succeeded  
+8 by_kind 0 succeeded  
+8 run_step 0 succeeded  
+9 read 0 succeeded 12:50:45 sess_5d3e5ae64644a2ab4d0bdb98df68d40b
+9 confirm 0 succeeded  
+9 by_kind 0 succeeded  
+9 run_step 0 succeeded  
+10 read 0 succeeded 12:51:15 sess_ab1d12ee7abf7891ae17712185312f95
+10 confirm 0 failed  
+11 read 0 succeeded 12:51:57 sess_5ca78e2b64414469d311bf4e89b9bf68
+11 confirm 0 succeeded  
+11 by_kind 0 succeeded  
+11 run_step 0 succeeded  
+12 read 0 succeeded 12:52:41 sess_4351479f7bdbd6b75ff624de009768ba
+12 confirm 0 succeeded  
+12 by_kind 0 succeeded  
+12 run_step 0 succeeded  
+13 read 0 succeeded 12:53:09 sess_11da4628a968ad19e39b1e370d07abef
+13 confirm 0 succeeded  
+13 by_kind 0 succeeded  
+13 run_step 0 succeeded  
+14 read 0 succeeded 12:53:37 sess_a6e4f7b598950f74a6f3db0bd554d5a6
+14 confirm 0 succeeded  
+14 by_kind 0 succeeded  
+14 turn_end 0 succeeded 12:54:10 

@@ -6,7 +6,7 @@ Change: `helper-conductor` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD 
 the record `docs/adr/0044-helper-conductor.md` with its 13 decisions, cited `ADR 0044`, and the phase 1 proof:
 `proof/p0-delete.md`, `proof/p1-hooks.md`, `proof/decision.md`, `proof/probe-2-prompt.md`). Base: `origin/main` at
 `6f03a57`, with `origin/multi-roadmaps` (its phases 1 to 6) merged into the branch at `89bb20fd`, and `origin/main` merged
-since, last at `e1a8a7b` (D-36). This is the revision
+since, at `e1a8a7b` (D-36) and last at `9542659a` (D-40). This is the revision
 that phase 1's decision point asked for (`proof/decision.md`, "Stop and revise"), brought in line with that merge
 (attempt 9).
 
@@ -40,7 +40,10 @@ because its open tasks are not the implementer's (task 7.18), and the planner's 
 brought into the branch from `origin/helper-conductor-mac-proof-4`) saw defects 8 and 10 fixed and
 the train run, and stopped at three new defects, which D-38 decides: a train pull request GitHub can
 already merge, which auto-merge refuses (tasks 7.20a, 7.20 and 7.20b); the retro's proposals a tick
-could not write (task 7.21); and that refusal read as no progress (task 7.22).
+could not write (task 7.21); and that refusal read as no progress (task 7.22). The merge of
+`origin/main` at `9542659a` (`coordination-panels` with ADR 0042, `compozy-driver-gaps` with ADR
+0043) brought the board's one placing, `boardPlaces`, and joined it with the conducted run's rows:
+D-40 records the rules joined, each side's test and the session-mode code the merge dropped.
 
 ## Context
 
@@ -2481,14 +2484,15 @@ branch's conducted run. Main's side: on the board (`collectRoadmap` with `wheres
 `status` verb's only caller), each open change a named roadmap lists and this roadmap does not is
 recorded in `heldBy` (its roadmap's name), `otherActions` (its own `nextAction`) and `otherRuns`
 (that roadmap's `readRun(runFilePath(start, name))`); `boardRows` then puts its row in its state's
-block, through `stateRow`, with the text `{where} · roadmap {name}` (`status-roadmap-row`), and keeps
+block (since the merge of `9542659a`, `boardPlaces` places it and `boardRows` only renders the
+places, D-40), through `stateRow`, with the text `{where} · roadmap {name}` (`status-roadmap-row`), and keeps
 it under "Outside the roadmap" when no roadmap lists it, its action cannot be read, or it began
 under the previous script. Its invariant (round-29 AC-4): the change takes its state from that
 roadmap's own run file, never from the board's own run. The branch's side, inside the same call: the
 conducted test in `stateRow` (helper-conductor D-2 and D-8), `f.run?.task`, which reads the claims,
 holds and owner line from `f.run` and adds `· status-owner-here` to an owner row.
 
-- **The joined condition.** `boardRows` hands `stateRow` the object `{ ...f, ...f.otherRuns?.[name],
+- **The joined condition.** `boardRows` (`boardPlaces` since the merge of `9542659a`, D-40) hands `stateRow` the object `{ ...f, ...f.otherRuns?.[name],
   actions: f.otherActions }`. The spread replaces the top-level `task`, `claims`, `holds` and
   `ownerWaits` with the named roadmap's, but `f.run` stays the board's own run. So: (a) the board's
   run not conducted and the named run conducted reads the named run's facts through the spread, as
@@ -2498,7 +2502,8 @@ holds and owner line from `f.run` and adds `· status-owner-here` to an owner ro
   from the wrong task). The rule: a named roadmap's change is judged from that roadmap's run file
   alone, conducted or not, whichever roadmap's run is conducted. The fix, made only if task 7.16's
   rows show (b) red: the object also sets `run: f.otherRuns?.[name] ?? {}`, so the conducted test and
-  its facts read the same file the spread reads. Main's `roadmap-loop.test.mjs` fixtures pass
+  its facts read the same file the spread reads (task 7.16 made it; on the merge of `9542659a` it
+  sits in `boardPlaces`' row of a `heldBy` change, D-40). Main's `roadmap-loop.test.mjs` fixtures pass
   `otherRuns: { alpha: {} }`, whose `task` is absent, so their rows do not change.
 - **The options main's block leaves out.** Main's `nextAction(start, id, { env, lang: l, openspec,
   gh })` carries no `after`, `handOffs` or `fetchBase`, where this branch's own lines carry them. That
@@ -2513,7 +2518,10 @@ holds and owner line from `f.run` and adds `· status-owner-here` to an owner ro
   rows of the board (AC-10); the merged file has no reader of either key (`f.unpushed`, the
   `waitsTurn` and `sessionMode` rows are gone), and `readRun` no longer reads `changeSessions`, so the
   block was dead on the merged base. Dropping both keys removes no behaviour the branch did not
-  already replace: a conducted run's change that waits for a dependency is held `after` by the tick
+  already replace. The merge of `9542659a` brought main's session-mode rows back in their new place,
+  `boardContext` and `boardPlaces` (`sessionMode`, `waitsTurn` and its `queue.turn` row, the
+  `changeSessions` term of `noMachine`, a held-after change's `waitsFor` read from `f.waitsFor`), and
+  they were removed there for the same reason (D-40). A conducted run's change that waits for a dependency is held `after` by the tick
   (D-7, `line.cls === 'waiting'` in the claim) and shown in the queue block by the line's own
   `waitsFor`, and unpushed work is the tick session's own (D-7), not a board row. A line's own
   `waitsFor` field of `classifyLines` is not touched: it is a different key.
@@ -3161,6 +3169,82 @@ file is added, so `scripts/test-map.json` is not edited: `guard.mjs`'s key selec
 | `guard.test.mjs` | `conductor train pr: with no live train claim, a session that is no tick's keeps today's rule for train/<n>: refused naming the two active changes, judged by the one active change's reviews, let through with none` | 7.23 | new: pins what passes, seen passing |
 | `guard.test.mjs` | `conductor train pr: a change branch's pull request is judged by its change's reviews and evidence as before while the train claim is live, the holder's included` | 7.23 | new: pins what passes, seen passing |
 
+### D-40 The merge of `origin/main` at `9542659a`: the board `coordination-panels` rewrote, joined with the conducted run (AC-7, AC-10)
+
+The merge of `origin/main` at `9542659a` brought `coordination-panels` (ADR 0042, archived at
+`openspec/changes/archive/2026-11-29-coordination-panels/`) and `compozy-driver-gaps` (ADR 0043,
+archived at `openspec/changes/archive/2026-11-29-compozy-driver-gaps/`). `coordination-panels`
+rewrote the board of `plugins/openspec/hooks/roadmap-loop.mjs` around one placing (its D-2):
+`boardContext(f)` reads what both boards need, `boardPlaces(f)` gives each line and each unfinished
+change its text block and its JSON group, and `boardRows` (the text board) and `boardJsonOf` (the
+JSON board of `status --board`) only read those places. Its D-22 gave the JSON board's in-progress
+rows the state command's entry through `stateFactsOf` of `plugins/openspec/hooks/change-loop.mjs`.
+Main wrote all of it against a run that may hold a session per change (`changeSessions`), which this
+branch's phase 5 removed (D-12, AC-10). The rules joined, each with a test of each side, all in
+`plugins/openspec/hooks/roadmap-board.test.mjs` (suite roadmap-board, on `conductedWorld`, the
+builder that replaces main's `sessionWorld`/`sessionModeWorld`) unless named otherwise:
+
+- **The owner lines of a conducted run.** Main: every place has one text block and at most one JSON
+  group, the groups list the roadmap's changes. Branch: the train's line `@train` and the run's end
+  line `@run` sit in the owner block (D-8). Joined: `boardPlaces` places them in the `owner` block with
+  no JSON group, the text board only. Tests: `joined board: the train's line and the run's end line of
+  a conducted run sit in the text board's owner block and in no JSON group` (the branch's side, in
+  the joined call) and main's `T-9 <world>: every id of a JSON group is in the text block the spec
+  gives that group` / `... every id of the text's open blocks is in the JSON group of its block`
+  (the base's side, run unchanged on the three worlds).
+- **A named roadmap's change** (D-36). Main: such a change has no group of the default roadmap's
+  JSON, since the roadmap that lists it carries it. Branch: its row is judged from that roadmap's own
+  run file, `run: f.otherRuns?.[name] ?? {}` (task 7.16), which now sits in `boardPlaces`. Tests:
+  `joined board: an alpha change in a conducted default board is judged from alpha's run (its own
+  hold), shows in the text board, and is in no group of the default JSON`, with D-36's four
+  `conductor AC-7 board:` / `conductor AC-10 board:` rows and the `round-29 AC-4` tests of
+  `roadmap-named.test.mjs`, run unchanged.
+- **A held-after change's `waitsFor`.** Main's JSON waiting group read a held-after change's
+  `waitsFor` from `f.waitsFor`, a session-per-change fact. Joined: it reads the tick's own hold,
+  `f.run?.holds?.[id]?.params?.after`, and a line waiting on a roadmap token keeps the token. Tests:
+  `joined board: a held-after hold names the change it waits for in groups.waiting (the hold's own
+  \`after\`), and a line waiting on a roadmap token keeps the token`, `T-3 a held-after change is in
+  groups.waiting with the change it waits for` (now on `conductedWorld`) and `T-9 a conducted run's
+  held-after change and its waiting line are in groups.waiting, and their text rows read as they do`
+  (main's `T-9 the waiting line a session-per-change run left for the next message ...`, rewritten
+  for the conducted run: its commit names the invariant, the layer and the suite).
+- **The state entry's facts.** Main's `stateFactsOf(start, id, action, { roadmapIds, archived })`
+  added a `waitsFor` fact for a plan-stage change of a `changeSessions` run. Joined:
+  `stateFactsOf(start, id, { roadmapIds })` reads only the run file that records the change
+  (`runFileOfChange`, else its roadmap's, else the default's, D-36), with no action or archived
+  argument, at both callers (`collectRoadmap` and `stateEntries`). Tests: the `T-23` rows (`T-23
+  (<lang>) each in-progress row of this clone carries the entry change-loop.mjs state --change prints
+  for it`, the four run-file cases now a conducted run's claim and hold and two plain-mode ones, and
+  `T-23 a legacy session-per-change run file (changeSessions, a queued for a place) is read as a
+  plain run: the row is no held-place and carries the state command's entry`).
+- **The usage line.** Main added `[--json] [--board]` to `status`; the branch removed the
+  session-per-change verbs and added `tick`, `helper-next` and `compozy-start`. Test: `joined usage:
+  a wrong word to roadmap-loop names the board flag of the base and the conducted verbs of the
+  branch`.
+- **The records' lines.** Main's T-21 pinned the config's ADRs line ending with 0042 and ADR
+  0017's last `Amended by` line as 0042's; the branch's record, ADR 0044, amends 0017 and ends the
+  line. Joined: the line lists 0039 to 0044 in number order (0041 the git seam, 0042, 0043) and ends
+  with 0044; 0017's header ends with 0042's line and then 0044's. Tests: `T-21 the config's ADRs line
+  has the coordination-panels entry, amending 0017, followed by the entries of the changes numbered
+  after it` and `T-21 ADR 0017's header is amended by the coordination-panels record, after its other
+  Amended by lines and before the helper-conductor one` (the base's side, `roadmap-board.test.mjs`);
+  `helper-conductor config: the ADRs line lists the entries 0039 to 0044 in number order and ends
+  with the helper-conductor entry` and `multi-roadmaps D-14 config: the ADRs line holds the
+  multi-roadmaps entry and then the entry of the round-29 change` (the branch's side,
+  `plugins/openspec/hooks/guard.test.mjs`, suite guard).
+
+**The session-mode code the merge dropped.** From `boardContext`: `sessionMode`, `waitsTurn` (the
+`queue.turn` row of a line a session-per-change run left for the owner's next message) and the
+`changeSessions` term of `noMachine` and `held`; from `boardPlaces`: the `waitsTurn` text of a
+waiting line and the held-after `f.waitsFor`; from `stateFactsOf`: the roadmap line, the plan-stage
+dependency and its `waitsFor` overlay, with the `action` and `archived` arguments; from the
+fixtures' run file of `roadmap-board.test.mjs`: `changeSessions`, `startedSessions` and `turn`. Why:
+each reads only `changeSessions`, which no run writes since phase 5 and `readRun` no longer reads
+(D-12, D-36's "keys the merge dropped"), so on the merged base each was dead or read a key that is
+always absent; a conducted run's waiting change is the tick's `after` hold (D-7), which the joined
+`waitsFor` reads. No spec delta and no record changes: the rules are `coordination-panels`'
+(ADR 0042) kept for the conducted run, and the record stays ADR 0044.
+
 ### Alternatives considered
 
 | Option | Why not |
@@ -3344,7 +3428,7 @@ the rewritten recipe.
   `delivery-train-fixtures.mjs` (`bothOnTrain`, `mergeTrain` moved in; the opt-in `staged` option of
   `bothOnTrain`, `addChange` and `prove`) for defect 10's test; D-35 in
   `guard.mjs` (`quotedValue`, `plainValue`, `unclosedQuote`) and `flow-check.mjs` (its `plainValue`
-  guard's, imported and exported again); D-36 in `roadmap-loop.mjs` (`boardRows`, only if task
+  guard's, imported and exported again); D-36 in `roadmap-loop.mjs` (`boardRows`, `boardPlaces` since the merge of `9542659a`, only if task
   7.16's rows show it red) with its rows in `roadmap-named.test.mjs`; D-37 in `roadmap-loop.mjs`
   (`testRunCmd`, `USAGE`, `capSentence`, task 7.17), `change-loop.mjs` (`decide`'s guard,
   `needsCommit`, the `handed` fact in `nextAction`, the `blocked-why.gate-form` key, task 7.18) and
@@ -3408,7 +3492,7 @@ the rewritten recipe.
   `plugins/openspec/hooks/guard.mjs`, `plugins/openspec/hooks/flow-check.mjs`,
   `plugins/openspec/hooks/guard.test.mjs` and `docs/openspec-flow.md` ("The delivery train"); for
   D-36 `plugins/openspec/hooks/roadmap-named.test.mjs` (its four rows) and
-  `plugins/openspec/hooks/roadmap-loop.mjs` (`boardRows`, only for a red row); for D-37
+  `plugins/openspec/hooks/roadmap-loop.mjs` (`boardRows`, `boardPlaces` since the merge of `9542659a`, only for a red row); for D-37
   `plugins/openspec/hooks/roadmap-loop.mjs`, `plugins/openspec/hooks/change-loop.mjs`,
   `plugins/openspec/hooks/deliver-check.mjs`, `plugins/openspec/hooks/test-slots.test.mjs`,
   `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`,
@@ -3491,7 +3575,7 @@ to the planner before round 5 ends).
 | Phase 7: the boarded end held `boarded`, `OWNER_STEP` exported, `HELD_FOR_TRAIN`, one test per value of D-34's table fed the loop's real end (D-34, task 7.12) | 2.5 | Core | MEDIUM |
 | Phase 7: a merged train deletes every `boarded` hold, and defect 10's whole-way test with `bothOnTrain` and `mergeTrain` moved to the fixtures and the map's line (D-34, task 7.13) | 2 | Testing | MEDIUM |
 | Phase 7: the two follow-up lines in `openspec/roadmaps/coordinator.md` (D-34, task 7.14) | 0.5 | Documentation | LOW |
-| Phase 7: the board's joined condition, D-36's four rows and `boardRows`' `run` for a red row (task 7.16) | 1.5 | Testing | LOW |
+| Phase 7: the board's joined condition, D-36's four rows and `boardRows`' `run` for a red row (`boardPlaces`' since the merge of `9542659a`, task 7.16) | 1.5 | Testing | LOW |
 | Phase 7: a quoted value read to its unescaped closing quote, `quotedValue`, flow-check's import and export of guard's `plainValue`, the docs' sentence (D-35, task 7.15) | 1.5 | Core | LOW |
 | Phase 7: `test-run`'s two forms, the usage line, the cap sentence, the skill's and the docs' sentences, the edited tests (D-37 (a), task 7.17) | 1.5 | Core | LOW |
 | Phase 7: the re-hand read by its open tasks, `needsCommit`, the `handed` fact, `parseTasks`' `text`, the `gate-form` key, the delta (D-37 (b), task 7.18) | 2.5 | Core | MEDIUM |
@@ -3747,7 +3831,7 @@ to the planner before round 5 ends).
   revision): two items from their line to ARCHIVED with no hand step after the setup merge; defects
   16 and 18 fixed, 15b seen, 15 and 17 not exercised. `proof/real-run-summary.md` reads every claim
   of tasks 6.1 to 6.5 against the proofs of all rounds; the revision narrows those tasks to what the
-  real runs proved and changes no decision of this design (D-1 to D-39 stand), and each claim only
+  real runs proved and changes no decision of this design (D-1 to D-39 stand; D-40 records a later merge), and each claim only
   unit tests prove that needs a later real run is a line of `openspec/roadmaps/coordinator.md`,
   "Round 30". Round 5's two setup findings are the recipe's (section 6c, steps 1 and 2); the product
   side of the second, a firing in another folder passing the tick hook silently, is the follow-up

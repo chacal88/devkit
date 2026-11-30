@@ -9,7 +9,9 @@ probe 2's result (`proof/p2-result.md`). Base: `origin/main` at `6f03a57`; the b
 it (a run file and lock per roadmap, one scheduled task per project) and with field fact 13. The
 branch then merged `origin/main` at `e1a8a7b` (`round-29-link-and-criteria-fixes` with ADR 0040,
 `split-roadmaps`' `openspec/roadmaps/` files, devkit-openspec 0.55.0 and devkit-core 0.18.7; the
-board's named-roadmap rows joined with the conductor's, `design.md` D-36). "The record" is
+board's named-roadmap rows joined with the conductor's, `design.md` D-36), and last `origin/main` at
+`9542659a` (`coordination-panels` with ADR 0042, whose board placing `boardPlaces` joined the
+conductor's rows, and `compozy-driver-gaps` with ADR 0043; `design.md` D-40). "The record" is
 `docs/adr/0044-helper-conductor.md`, cited `ADR 0044`: numbered 0041 at `af6cb407`, the next free
 number on the base after `multi-roadmaps` took 0039 and `round-29-link-and-criteria-fixes` took 0040
 (ADR 0034 decision 3), and 0044 by the coordinator's assignment after the merge of `git-seam-tests` (0041, 0042 and 0043 are taken by other records).

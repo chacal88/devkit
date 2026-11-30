@@ -118,7 +118,7 @@ Side pane in the Claude desktop app over the devkit checkers: the change this se
 
 ## devkit-compozy
 
-Ships the CompozyOS driver of the devkit flow: one agent per devkit role and three loops (a change, its review round and a roadmap), installed into a project by `/devkit setup`. — [README](../plugins/compozy/README.md)
+Ships the CompozyOS driver of the devkit flow: one agent per devkit role and four loops (a change, its review round, a roadmap and the delivery train), installed into a project by `/devkit setup`. — [README](../plugins/compozy/README.md)
 
 **Skills** (invoke with `/<name>` or let Claude pick them by description)
 

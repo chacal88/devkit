@@ -111,6 +111,20 @@ test('compozy-agents seat: every agent hands its work to the Claude agent and ma
   assert.match(seat, /no Outcome line returns `failure`/, 'a report with no Outcome line returns failure');
 });
 
+test('compozy-driver-gaps AC-4 seat: every agent holds the Model: line bullet and the no-outcome bullet before the Outcome bullets', () => {
+  for (const role of ROLES) {
+    const text = read(agentPath(REPO, role));
+    const model = text.indexOf('- When the prompt has a line `Model: <name>`, set the Agent call\'s `model` to that name and leave that line out of the brief you hand on.');
+    const shape = text.indexOf('- A node whose shape has no `outcome` field (the grill\'s triage) takes the agent\'s report in the shape it names; the Outcome rules below are for an `outcome` field only.');
+    const outcome = text.indexOf('- `Outcome: failure` returns `failure`.');
+    assert.ok(model > 0 && shape > model && outcome > shape, `${role}: the two bullets come in order, before the Outcome bullets`);
+  }
+});
+
+test('compozy-driver-gaps AC-4 seat: no generated agent file has a model: key', () => {
+  for (const role of ROLES) assert.ok(!frontmatterOf(read(agentPath(REPO, role))).some((l) => /^\s*model:/.test(l)), `${role} has no model: key`);
+});
+
 test('compozy-agents check: the repository is up to date', () => {
   const r = run(['--check']);
   assert.equal(r.code, 0, r.out + r.err);

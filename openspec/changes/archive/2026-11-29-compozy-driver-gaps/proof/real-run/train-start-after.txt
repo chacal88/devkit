@@ -1,0 +1,9 @@
+$ compozy-driver.mjs train-start --lang en  (after the train merged)
+{
+  "version": 1,
+  "mode": "train-nothing",
+  "runId": null,
+  "url": null,
+  "reply": "Nothing is boarded: no change or archive is waiting for a train. Nothing was created."
+}
+exit=3

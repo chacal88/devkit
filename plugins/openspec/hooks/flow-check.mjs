@@ -753,11 +753,27 @@ function situation(lang, entry, names) {
   return `${words[entry.state]}: ${said}`;
 }
 
+// Each stage's title in `lang` (else the English one), and its inline name for the sentences: what the readout and `inLanguage` say.
+function titlesIn(flow, lang) {
+  const titles = Object.fromEntries((flow?.stages ?? []).map((s) => [s.id, s.title[lang] ?? s.title.en]));
+  const names = Object.fromEntries(Object.entries(titles).map(([id, t]) => [id, inSentence(t)]));
+  return { titles, names };
+}
+
+// The report with, beside its English `title` and `reason`, each stage's `titleText` and `reasonText` and `next`'s `reasonText` in
+// `lang` (coordination-panels D-19), the stage names inside a reason in `lang` too. Pure: `report` is left as it was. Only the
+// `--json` path of `main` calls it, so `computeFlow`'s report, which the loops read, does not change.
+export function inLanguage(report, flow, lang) {
+  const { titles, names } = titlesIn(flow, lang);
+  const stages = report.stages.map((s) => ({ ...s, titleText: titles[s.id] ?? s.title, reasonText: reasonText(lang, s.reasonCode, s.params, names) }));
+  const next = report.next ? { ...report.next, reasonText: reasonText(lang, report.next.reasonCode, report.next.params, names) } : report.next;
+  return { ...report, stages, next };
+}
+
 // The text readout of a report: a title line, a line per stage, then the next stage or the end (design D-7).
 export function renderText(report, flow, lang = 'pt-BR') {
   const w = WORDS[lang] ?? WORDS['pt-BR'];
-  const titles = Object.fromEntries((flow?.stages ?? []).map((s) => [s.id, s.title[lang] ?? s.title.en]));
-  const names = Object.fromEntries(Object.entries(titles).map(([id, t]) => [id, inSentence(t)]));
+  const { titles, names } = titlesIn(flow, lang);
   const lines = [`Change ${report.change}${report.schema ? ` (${w.script(report.schema)})` : ''}`, ''];
   if (report.script === 'previous') return `${lines.join('\n')}\n${w.previous}\n`;
   const flowAt = report.flow;
@@ -858,7 +874,7 @@ export function main(argv, { env = process.env, cwd = process.cwd(), openspec, g
     const report = computeFlow(facts, flow, { after: opts.after });
     const code = report.end ? EXIT[report.end.state] : 0;
     const spend = json ? [] : spendBlock(root, opts.id, { lang: opts.lang, env, flow });
-    const text = json ? `${JSON.stringify(report, null, 2)}\n` : `${renderText(report, flow, opts.lang)}${spend.length ? `\n${spend.join('\n')}\n` : ''}`;
+    const text = json ? `${JSON.stringify(inLanguage(report, flow, opts.lang), null, 2)}\n` : `${renderText(report, flow, opts.lang)}${spend.length ? `\n${spend.join('\n')}\n` : ''}`;
     return { code, stdout: text, stderr: '' };
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);

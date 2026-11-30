@@ -8,11 +8,12 @@
 #     .compozy/bin/devkit-kit conduct-check --change <id>
 #     .compozy/bin/devkit-kit change-loop next --view compozy --change <id>
 #     .compozy/bin/devkit-kit roadmap-loop compozy-tick --places <n>
+#     .compozy/bin/devkit-kit compozy-driver train-view --lang <l>
 #     .compozy/bin/devkit-kit review-round stage1 --input <json file>
 #     .compozy/bin/devkit-kit screens-check --change <id>
 #
-# Resolution order for `deliver-check`, `conduct-check`, `change-loop` and `roadmap-loop` (the
-# hooks of devkit-openspec):
+# Resolution order for `deliver-check`, `conduct-check`, `change-loop`, `roadmap-loop` and
+# `compozy-driver` (the hooks of devkit-openspec):
 #   1. $DEVKIT_HOOKS       - a directory holding <subcommand>.mjs directly.
 #   2. a repository checkout - plugins/openspec/hooks/<subcommand>.mjs, found by walking up
 #                               from the caller's current directory.
@@ -132,7 +133,7 @@ find_installed() {
       best_version="$version"
     fi
   done <<EOF
-$(find "$root" -type f -path '*/.claude-plugin/plugin.json' 2>/dev/null)
+$(find -L "$root" -type f -path '*/.claude-plugin/plugin.json' 2>/dev/null)
 EOF
 
   [ "$found" = "1" ] || return 1
@@ -141,9 +142,9 @@ EOF
 
 subcmd="${1:-}"
 case "$subcmd" in
-  deliver-check | conduct-check | screens-check | change-loop | roadmap-loop | review-round) ;;
+  deliver-check | conduct-check | screens-check | change-loop | roadmap-loop | compozy-driver | review-round) ;;
   *)
-    echo "devkit-kit: unknown subcommand '${subcmd}' (expected deliver-check, conduct-check, screens-check, change-loop, roadmap-loop or review-round)" >&2
+    echo "devkit-kit: unknown subcommand '${subcmd}' (expected deliver-check, conduct-check, screens-check, change-loop, roadmap-loop, compozy-driver or review-round)" >&2
     exit 3
     ;;
 esac

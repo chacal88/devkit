@@ -224,6 +224,9 @@ export const MESSAGES = {
     'compozy-workspace': 'This project is not a CompozyOS workspace yet, so nothing was run: register it with {fix}, then call /devkit again.',
     'compozy-kit-missing': 'The devkit kit is not installed in CompozyOS for this project, so nothing was run: type /devkit setup and answer yes to the kit, then call /devkit again.',
     'compozy-roadmap-started': 'The roadmap runs in CompozyOS with up to {places} changes at once: {url}.',
+    'compozy-train-started': 'The train runs in CompozyOS now: follow it there, at {url}.',
+    'compozy-train-started-no-url': 'The train runs in CompozyOS now (run {run}): follow it there.',
+    'compozy-train-running': 'The train already runs in CompozyOS (run {run}): follow it there.',
     'compozy-requests': '{n} questions wait for you in CompozyOS.',
     'nothing-to-resume': 'There is no unfinished change to continue: type /devkit change and what you want done.',
     choose: 'There are {n} unfinished changes: {list}. Which one should I continue?',
@@ -538,6 +541,9 @@ export const MESSAGES = {
     'compozy-workspace': 'Este projeto ainda não é um workspace do CompozyOS, então nada foi executado: registre com {fix} e chame /devkit de novo.',
     'compozy-kit-missing': 'O kit do devkit não está instalado no CompozyOS para este projeto, então nada foi executado: digite /devkit setup, responda sim ao kit e chame /devkit de novo.',
     'compozy-roadmap-started': 'O roadmap roda no CompozyOS com até {places} changes ao mesmo tempo: {url}.',
+    'compozy-train-started': 'O trem roda no CompozyOS agora: acompanhe lá, em {url}.',
+    'compozy-train-started-no-url': 'O trem roda no CompozyOS agora (execução {run}): acompanhe lá.',
+    'compozy-train-running': 'O trem já roda no CompozyOS (execução {run}): acompanhe lá.',
     'compozy-requests': '{n} perguntas esperam você no CompozyOS.',
     'nothing-to-resume': 'Não há change por terminar: digite /devkit change e o que você quer fazer.',
     choose: 'Há {n} changes por terminar: {list}. Qual delas eu continuo?',
@@ -2067,9 +2073,10 @@ export function createdAfter(root, id, archivedDay) {
 // then one on the change's own branch, then any other checkout. A change archived on the default branch is never
 // unfinished, whatever old checkout still holds its folder or its branch, unless that folder was created after the
 // archive (a new change that reuses the id). A slice of `/devkit project` is left out unless `slices` is true, and the checkout of
-// a delivery train (`train/<n>`) is never a change's place.
-export function unfinished(start, { env = process.env, gh, slices = false } = {}) {
-  const archived = archivedDates(start, { env, gh });
+// a delivery train (`train/<n>`) is never a change's place. `dates` is an `archivedDates` answer already read (the board's shared
+// reads, coordination-panels D-18); without it the archive is read here.
+export function unfinished(start, { env = process.env, gh, slices = false, dates } = {}) {
+  const archived = dates ?? archivedDates(start, { env, gh });
   const found = new Map();
   const note = (id, c, rank, reused = false) => { if ((!archived.has(id) || reused) && (!found.has(id) || found.get(id).rank < rank)) found.set(id, { id, root: c.root, branch: c.branch, rank }); };
   const delivery = readDevkitSettings(realpathSync(mainRoot(start))).delivery;
@@ -2143,6 +2150,20 @@ export function listingIds(start, runs, { env, gh } = {}) {
   return [...new Set([...unfinished(start, { env, gh }).map((u) => u.id), ...runs.flatMap((run) => [...namedByRun(run)])])].sort((a, b) => a.localeCompare(b));
 }
 
+// One change's entry of the state command (ADR 0017 decision 1, coordination-panels D-22): its id, `changeState`'s fields and the action's
+// script, root, branch and stages (null when the action lists none). The state command and the JSON board's in-progress rows both build
+// it here. Pure.
+export function stateEntryOf(action, facts, { lang } = {}) {
+  return { change: action.change, ...changeState(action, facts, { lang }), script: action.script, root: action.root, branch: action.branch, stages: action.stages ?? null };
+}
+
+// The run facts of change `id` for its state entry (coordination-panels D-22), the one lookup the state command and the JSON board make:
+// the run file that records the change, else its roadmap's, else the default's (helper-conductor D-36). `roadmapIds` is the set of every
+// roadmap's line ids. A run holds no session per change any more, so no fact waits on a line's `after:` here (helper-conductor D-1).
+export function stateFactsOf(start, id, { roadmapIds }) {
+  return runFactsOf(readRun(runFileOfChange(start, id)), id, { onRoadmap: roadmapIds.has(id) });
+}
+
 // The state of each change in play (every unfinished change and every change the run file names, or just `id`), in id order.
 // Reads only; calls `nextAction` per change and never `updateRun`.
 export function stateEntries(cwd, { id = null, lang, env = process.env, openspec, gh } = {}) {
@@ -2150,11 +2171,11 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
   const runs = runFiles(start).map(({ file }) => readRun(file));
-  const runOfId = (cid) => readRun(runFileOfChange(start, cid)); // the run that records the change, else its roadmap's, else the default's
   const roadmapIds = new Set(listRoadmaps(start).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items.map((item) => item.id))));
   const named = new Set(runs.flatMap((r) => [...namedByRun(r)]));
   const ids = id !== null ? [id] : listingIds(start, runs, { env, gh });
   let archived = null;
+  const archivedIds = () => (archived ??= archivedOnDefault(start, { env, gh })); // read at most once per command, only when asked
   let days = null; // archivedDates(start, ...), read at most once per command, only when an id is unplaced
   const archivedStandIn = (cid) => ({ kind: 'end', change: cid, script: null, root: null, branch: null, stage: null, stageTitle: null, end: { state: 'archived', why: 'archived' }, params: { id: cid } });
   const openTitle = () => {
@@ -2166,12 +2187,10 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
     if (unplaced && (days ??= archivedDates(start, { env, gh })).has(cid) && !createdAfter(unplaced.root, cid, days.get(cid))) action = archivedStandIn(cid);
     else if (unplaced) action = unplaced;
     else if (knownChange(start, cid)) action = nextAction(start, cid, { env, lang: l, openspec, gh, stages: true });
-    else if ((archived ??= archivedOnDefault(start, { env, gh })).has(cid)) action = archivedStandIn(cid);
+    else if (archivedIds().has(cid)) action = archivedStandIn(cid);
     else if (named.has(cid)) action = { kind: 'none', change: cid, script: null, root: null, branch: null, stage: 'open', stageTitle: openTitle() };
     else throw new LoopUsageError(`no change named ${cid}`);
-    const run = runOfId(cid);
-    const facts = runFactsOf(run, cid, { onRoadmap: roadmapIds.has(cid) });
-    return { change: cid, ...changeState(action, facts, { lang: l }), script: action.script, root: action.root, branch: action.branch, stages: action.stages ?? null };
+    return stateEntryOf(action, stateFactsOf(start, cid, { roadmapIds }), { lang: l });
   });
 }
 
@@ -2357,8 +2376,9 @@ export function claimOfRef(main, ref, id) {
 
 // Which changes are open on `origin`, without writing anything: { readable, origin, claims: Map<id, claim> } (`origin` false: there is none to read). A branch whose
 // remote-tracking ref is current is read locally; at most CLAIM_GH_BRANCHES others go through `gh` (two calls each, each with
-// its own timeout, none after CLAIM_DEADLINE_MS); a branch not read, or whose `gh` call failed, reads with no machine.
-export function remoteClaims(start, { env = process.env, gh, ids } = {}) {
+// its own timeout, none after CLAIM_DEADLINE_MS); a branch not read, or whose `gh` call failed, reads with no machine. `archived` is the
+// set of archived ids already read (the board's shared reads, coordination-panels D-18); without it the archive is read here.
+export function remoteClaims(start, { env = process.env, gh, ids, archived: known } = {}) {
   const main = realpathSync(mainRoot(start));
   if (!gitPasses(main, ['remote', 'get-url', 'origin'])) return { readable: false, origin: false, claims: new Map() };
   const none = { readable: false, origin: true, claims: new Map() };
@@ -2371,7 +2391,7 @@ export function remoteClaims(start, { env = process.env, gh, ids } = {}) {
   const ghCall = (args) => run(args, { timeout: CLAIM_GH_TIMEOUT_MS });
   const wanted = ids === undefined ? null : new Set(ids);
   const defaultName = defaultBase(main);
-  const archived = archivedOnDefault(start, { env, gh: ghCall });
+  const archived = known ?? archivedOnDefault(start, { env, gh: ghCall });
   const claims = new Map();
   let read = 0;
   for (const line of listing.split('\n')) {
@@ -2927,7 +2947,7 @@ export function handOffFor(input, change, { command = 'change' } = {}) {
 
 // The run record: `<git common dir>/devkit-compozy/<id>.json`, outside every working tree. It is bookkeeping: losing it costs one
 // repeated stage (or one repeated command, or the mock-up facts of one approval), never a wrong gate.
-const emptyRecord = () => ({ version: 1, handed: null, failed: null, answers: { grill: [], approvalNotes: null, retro: null, mockup: null } });
+const emptyRecord = () => ({ version: 1, handed: null, stage: null, failed: null, handOffs: [], answers: { grill: [], approvalNotes: null, retro: null, mockup: null } });
 const str = (v) => (typeof v === 'string' ? v : '');
 
 export function runRecordPath(start, id) {
@@ -2944,22 +2964,31 @@ export function readRunRecord(file) {
   const out = emptyRecord();
   if (isObject(parsed.handed) && str(parsed.handed.key)) out.handed = { key: parsed.handed.key, at: str(parsed.handed.at) };
   if (isObject(parsed.failed) && str(parsed.failed.key)) out.failed = { key: parsed.failed.key, reply: str(parsed.failed.reply), at: str(parsed.failed.at) };
+  // `stage` is the stage hand-off `confirm` confirmed and `handOffs` the outcomes `record-outcome` recorded (compozy-driver-gaps D-7); an old record has neither.
+  if (isObject(parsed.stage) && str(parsed.stage.key) && typeof parsed.stage.brief === 'string' && typeof parsed.stage.model === 'string') {
+    out.stage = { key: parsed.stage.key, brief: parsed.stage.brief, model: parsed.stage.model };
+  }
+  if (Array.isArray(parsed.handOffs)) {
+    out.handOffs = parsed.handOffs.filter((h) => isObject(h) && str(h.key) && typeof h.failed === 'boolean')
+      .map((h) => ({ key: h.key, family: str(h.family) || null, failed: h.failed, at: str(h.at) }));
+  }
   const answers = isObject(parsed.answers) ? parsed.answers : {};
   if (Array.isArray(answers.grill)) {
-    out.answers.grill = answers.grill.filter((g) => isObject(g) && str(g.answer)).map((g) => ({ question: str(g.question), answer: g.answer, at: str(g.at) }));
+    out.answers.grill = answers.grill.filter((g) => isObject(g) && str(g.answer)).map((g) => ({ question: str(g.question), answer: g.answer, source: str(g.source), at: str(g.at) }));
   }
   for (const key of ['approvalNotes', 'retro', 'mockup']) if (str(answers[key])) out.answers[key] = answers[key];
   return out;
 }
 
 // Reads the record under its lock, gives it to `change` and writes what that returns atomically (a temp file, then a rename).
-export function updateRunRecord(file, change) {
+// `read` is the reader of the file's shape: the change record's by default, the train record's for the train commands.
+export function updateRunRecord(file, change, read = readRunRecord) {
   mkdirSync(dirname(file), { recursive: true });
   return withLockFile({
     lock: `${file}.lock`, stepMs: 50, waitMs: 10_000, staleMs: 60_000,
     timeout: () => new LoopUsageError('another call holds the run record for too long'),
   }, () => {
-    const next = change(readRunRecord(file));
+    const next = change(read(file));
     const temp = `${file}.${process.pid}.tmp`;
     writeFileSync(temp, `${JSON.stringify(next, null, 2)}\n`);
     renameSync(temp, file);
@@ -2968,9 +2997,9 @@ export function updateRunRecord(file, change) {
 }
 
 // The pure answer-recording step of `record-answer`: a copy of `record` with the answer set (approval, retro) or appended (grill).
-export function applyAnswer(record, gate, { answer, question = '', at }) {
+export function applyAnswer(record, gate, { answer, question = '', source = '', at }) {
   const next = structuredClone(record);
-  if (gate === 'grill') next.answers.grill.push({ question, answer, at });
+  if (gate === 'grill') next.answers.grill.push({ question, answer, source, at });
   else if (gate === 'approval') next.answers.approvalNotes = answer;
   else next.answers.retro = answer;
   return next;
@@ -2985,7 +3014,7 @@ const SHIP_ROW_STEPS = AGENT_STEPS.filter((step) => !SKILL_LOOP_STEPS.includes(s
 const COMMAND_STEPS = ['switch-script', 'accept-decisions', 'take-place', 'merge-check'];
 // The kinds whose progress key a confirmed view records as handed; any other kind clears it.
 export const HANDED_KINDS = ['agent', 'coordinator', 'review', 'gate', 'command', 'open'];
-const VIEW_FIELDS = ['version', 'kind', 'change', 'root', 'stage', 'stage_title', 'agent', 'step', 'brief', 'progress_key', 'question', 'reply'];
+const VIEW_FIELDS = ['version', 'kind', 'change', 'root', 'stage', 'stage_title', 'agent', 'step', 'brief', 'progress_key', 'question', 'reply', 'model', 'helpers'];
 const WORDS_MAX = 200;
 
 // { view, uses }: the action of `decide` as the loop reads it (the fourteen kinds of D-3), and what recorded fact the view was built from
@@ -3003,7 +3032,7 @@ export function buildView(action, record, { lang = 'pt-BR', dir } = {}) {
   const make = (over, uses = null) => ({
     view: {
       version: 1, kind: '', change: id, root: root ?? '', stage, stage_title: action.stageTitle ?? '', agent: '', step: action.step ?? '',
-      brief: '', progress_key: action.progressKey ?? (end ? `end/${end.state}/${end.why}/${stage}` : ''), question: '', reply: action.reply ?? '', ...over,
+      brief: '', progress_key: action.progressKey ?? (end ? `end/${end.state}/${end.why}/${stage}` : ''), question: '', reply: action.reply ?? '', model: '', helpers: [], ...over,
     },
     uses,
   });
@@ -3033,7 +3062,7 @@ export function buildView(action, record, { lang = 'pt-BR', dir } = {}) {
   if (action.kind === 'agent') {
     const dispatch = SHIP_ROW_STEPS.includes(action.step) ? ` Then add the dispatch sentence of the \`ship-change\` row of step \`${action.step}\`.`
       : SKILL_LOOP_STEPS.includes(action.step) ? ` Then add the dispatch sentence of the \`devkit\` skill's Loop bullet \`${action.step}\`.` : '';
-    return make({ kind: 'agent', agent: String(action.agent).split(':').pop(), brief: `${action.brief}${dispatch}` });
+    return make({ kind: 'agent', agent: String(action.agent).split(':').pop(), brief: `${action.brief}${dispatch}`, model: action.model ? familyOf(action.model) : '' });
   }
   if (action.kind === 'session') {
     if (action.step === 'review' || action.step === 'review-resolution') return make({ kind: 'review', question: say('blocked', { why: 'role-failed', stage: action.stageTitle ?? '' }) });
@@ -3044,11 +3073,19 @@ export function buildView(action, record, { lang = 'pt-BR', dir } = {}) {
   if (action.kind === 'grill') {
     const answers = record.answers.grill;
     const person = filesLanguageName(l);
+    // A grill that offers the triage (compozy-driver-gaps D-5) asks for the axis in each question and keeps the triage's answers apart, with their source.
+    const triage = (action.helpers ?? []).includes('requirements-triage');
+    const axis = triage ? ', each as `[<axis>] <question>`' : '';
+    const owner = triage ? answers.filter((a) => !a.source) : answers;
+    const triaged = triage ? answers.filter((a) => a.source) : [];
+    const written = [];
+    if (owner.length) written.push(`write these answers of the owner into requirements.md, ${owner.map((a, i) => `${i + 1}. ${a.question ? `question: ${a.question}; ` : ''}answer: ${a.answer}`).join(' | ')}`);
+    if (triaged.length) written.push(`write these answers of the triage into requirements.md under \`### Answered by triage\`: ${triaged.map((a, i) => `${i + 1}. ${a.question} → ${a.answer} (source: \`${a.source}\`)`).join(' | ')}`);
     const what = answers.length === 0
-      ? `run the first turn of the requirements grill (skill requirements-grill): read requirements.md and return the first question in ${person}`
-      : `run the next turn of the requirements grill (skill requirements-grill): write these answers of the owner into requirements.md, ${answers.map((a, i) => `${i + 1}. ${a.question ? `question: ${a.question}; ` : ''}answer: ${a.answer}`).join(' | ')}; `
-        + `then return the next question in ${person}, or an empty question once the owner answered the last one and you set the stage header to passed`;
-    return make({ kind: 'grill', agent: 'change-coordinator', brief: frame('requirements', what) });
+      ? `run the first turn of the requirements grill (skill requirements-grill): read requirements.md and return the first question in ${person}${axis}`
+      : `run the next turn of the requirements grill (skill requirements-grill): ${written.join('; ')}; `
+        + `then return the next question in ${person}${axis}, or an empty question once the owner answered the last one and you set the stage header to passed`;
+    return make({ kind: 'grill', agent: 'change-coordinator', brief: frame('requirements', what), model: action.model ? familyOf(action.model) : '', helpers: action.helpers ?? [] });
   }
   if (end?.state === 'waiting-for-owner') {
     const why = end.why;
@@ -3067,6 +3104,7 @@ export function buildView(action, record, { lang = 'pt-BR', dir } = {}) {
       }
       return make({ kind: 'retro-answers', question: `${action.reply}\n${join(planDir, 'retro.md')}` });
     }
+    if (why === 'waiting-train') return make({ kind: 'boarded', question: action.reply });
     return make({ kind: 'owner', question: action.reply });
   }
   if (end?.state === 'waiting-on-github') return make({ kind: 'github' });
@@ -3081,6 +3119,7 @@ export const compozyView = (action, record, ctx) => buildView(action, record, ct
 export function afterConfirm(record, { view, uses }, action, at) {
   const next = structuredClone(record);
   next.handed = HANDED_KINDS.includes(view.kind) ? { key: view.progress_key, at } : null;
+  next.stage = view.kind === 'agent' ? { key: view.progress_key, brief: handOffKey(view.brief) ?? '', model: view.model ?? '' } : null;
   if (uses === 'notes') next.answers.approvalNotes = null;
   if (uses === 'retro') next.answers.retro = null;
   if (uses === 'mockup') next.answers.mockup = null;
@@ -3103,7 +3142,7 @@ export function compozyState(cwd, id, { env = process.env, lang = 'pt-BR', opens
   let action;
   let dir;
   if (knownChange(start, id)) {
-    action = nextAction(cwd, id, { env, lang: l, after: guard ? record.handed?.key ?? null : null, openspec, gh });
+    action = nextAction(cwd, id, { env, lang: l, after: guard ? record.handed?.key ?? null : null, openspec, gh, handOffs: record.handOffs });
     dir = locateChange(action.root, id)?.dir;
   } else {
     const main = mainRoot(start);
@@ -3115,7 +3154,8 @@ export function compozyState(cwd, id, { env = process.env, lang = 'pt-BR', opens
   return { start, file, record, action, lang: l, id, ...buildView(action, record, { lang: l, dir }) };
 }
 
-const sameView = (given, view) => isObject(given) && Object.keys(given).length === VIEW_FIELDS.length && VIEW_FIELDS.every((f) => given[f] === view[f]);
+const sameView = (given, view) => isObject(given) && Object.keys(given).length === VIEW_FIELDS.length
+  && VIEW_FIELDS.every((f) => (f === 'helpers' ? JSON.stringify(given[f]) === JSON.stringify(view[f]) : given[f] === view[f]));
 const now = () => new Date().toISOString();
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 // The owner's words as one line of at most 200 characters, with no backtick (the forms wrap them in quotes or backticks).
@@ -3223,11 +3263,12 @@ export function recordMockup(cwd, id, { decision, words, lang, env, openspec, gh
 
 const GATE_VIEW = { grill: 'grill', approval: 'approval', retro: 'retro-answers' };
 
-export function recordAnswer(cwd, id, { gate, answer, question, lang, env, openspec, gh } = {}) {
+export function recordAnswer(cwd, id, { gate, answer, question, source, lang, env, openspec, gh } = {}) {
   if (!Object.hasOwn(GATE_VIEW, gate)) throw new LoopUsageError(`record-answer needs --gate ${Object.keys(GATE_VIEW).join(', ')}`);
   if (!String(answer ?? '').trim()) throw new LoopUsageError('record-answer needs --answer');
+  if (String(source ?? '') !== '' && gate !== 'grill') throw new LoopUsageError('record-answer takes --source only with --gate grill');
   const st = stateFor(cwd, id, GATE_VIEW[gate], { env, lang, openspec, gh });
-  updateRunRecord(st.file, (record) => applyAnswer(record, gate, { answer: String(answer), question: String(question ?? ''), at: now() }));
+  updateRunRecord(st.file, (record) => applyAnswer(record, gate, { answer: String(answer), question: String(question ?? ''), source: String(source ?? ''), at: now() }));
   return { version: 1, change: id, recorded: gate };
 }
 
@@ -3277,11 +3318,30 @@ export function runStepCommand(cwd, id, { lang, env, openspec, gh } = {}) {
   return { code: 1, body: { version: 1, change: id, step: st.action.step, ok: false, reply: result.reply } };
 }
 
+// `record-outcome` (compozy-driver-gaps D-8): the seat's outcome for the stage hand-off `confirm` confirmed. It does not ask the checker: after
+// the agent ran, the checker's current step has moved, and `stage` is the record of the hand-off the view confirmed. `decide`'s own retry reads
+// the list this appends to (`compozyState` hands it as `handOffs`).
+export function recordOutcome(cwd, id, { outcome } = {}) {
+  if (!NAME.test(id) || id === 'archive') throw new LoopUsageError(`${id} cannot be a change name`);
+  if (outcome !== 'done' && outcome !== 'failure') throw new LoopUsageError('record-outcome needs --outcome done or failure');
+  const start = findRoot(cwd);
+  if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
+  const file = runRecordPath(start, id);
+  const none = () => refusal('the run holds no stage agent hand-off that awaits an outcome');
+  if (!readRunRecord(file).stage) throw none();
+  updateRunRecord(file, (record) => {
+    if (!record.stage) throw none();
+    const entry = { key: record.stage.brief, family: record.stage.model || null, failed: outcome === 'failure', at: now() };
+    return { ...record, stage: null, handOffs: [...record.handOffs, entry] };
+  });
+  return { version: 1, change: id, recorded: 'outcome', outcome };
+}
+
 export function compozyRetry(cwd, id) {
   if (!NAME.test(id) || id === 'archive') throw new LoopUsageError(`${id} cannot be a change name`);
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
-  updateRunRecord(runRecordPath(start, id), (record) => ({ ...record, handed: null, failed: null }));
+  updateRunRecord(runRecordPath(start, id), (record) => ({ ...record, handed: null, stage: null, failed: null, handOffs: [] }));
   return { version: 1, change: id, retried: true };
 }
 
@@ -3293,8 +3353,8 @@ const USAGE = 'usage: change-loop.mjs next --change <id> --lang <pt-BR|en> [--af
   + '| write-back ask <id> --lang <l> (the pull request as JSON on standard input) | write-back answer <id> --choice <comment|no|transition:<id>> --lang <l> | script <id> <devkit|devkit-lite> --why <code> --lang <l> | place <id> --lang <l> | accept-decisions <id> --lang <l> | merge-check <id> --lang <l> | flow <id> --lang <l> | wait --change <id> --lang <l> [--interval <seconds>] | state [--change <id>] [--offline] --lang <l> '
   + '| next --change <id> --lang <l> --view compozy | compozy-start <id> --lang <l> (the request on standard input) | confirm --change <id> --lang <l> --view <json> '
   + '| record-approval --change <id> --words <text> --lang <l> | record-mockup --change <id> --decision <approve|changes> --words <text> --lang <l> '
-  + '| record-answer --change <id> --gate <grill|approval|retro> --answer <text> [--question <text>] --lang <l> | run-gate --change <id> --lang <l> '
-  + '| run-step --change <id> --lang <l> | compozy-retry --change <id>';
+  + '| record-answer --change <id> --gate <grill|approval|retro> --answer <text> [--question <text>] [--source <text>] --lang <l> | run-gate --change <id> --lang <l> '
+  + '| record-outcome --change <id> --outcome <done|failure> --lang <l> | run-step --change <id> --lang <l> | compozy-retry --change <id>';
 
 function parseArgs(argv, { values = [], multi = [], flags = [] } = {}) {
   const opts = { positional: [], params: [] };
@@ -3585,9 +3645,14 @@ function runRecord(sub, args, { env, cwd, openspec, gh }) {
     return { code: 0, stdout: json(recordMockup(cwd, opts.change, { ...common, decision: opts.decision, words: opts.words, lang: opts.lang })), stderr: '' };
   }
   if (sub === 'record-answer') {
-    const opts = changeOptions(args, ['--gate', '--answer', '--question']);
+    const opts = changeOptions(args, ['--gate', '--answer', '--question', '--source']);
     if (opts.gate === undefined || opts.answer === undefined) throw new LoopUsageError(USAGE);
-    return { code: 0, stdout: json(recordAnswer(cwd, opts.change, { ...common, gate: opts.gate, answer: opts.answer, question: opts.question, lang: opts.lang })), stderr: '' };
+    return { code: 0, stdout: json(recordAnswer(cwd, opts.change, { ...common, gate: opts.gate, answer: opts.answer, question: opts.question, source: opts.source, lang: opts.lang })), stderr: '' };
+  }
+  if (sub === 'record-outcome') {
+    const opts = changeOptions(args, ['--outcome']);
+    if (opts.outcome === undefined) throw new LoopUsageError(USAGE);
+    return { code: 0, stdout: json(recordOutcome(cwd, opts.change, { outcome: opts.outcome })), stderr: '' };
   }
   if (sub === 'run-gate') {
     const opts = changeOptions(args, []);
@@ -3602,7 +3667,7 @@ function runRecord(sub, args, { env, cwd, openspec, gh }) {
   return { code: 0, stdout: json(compozyRetry(cwd, changeOptions(args, []).change)), stderr: '' }; // compozy-retry
 }
 
-const RECORD_STEPS = ['record-approval', 'record-mockup', 'record-answer', 'run-gate', 'run-step', 'compozy-retry'];
+const RECORD_STEPS = ['record-approval', 'record-mockup', 'record-answer', 'record-outcome', 'run-gate', 'run-step', 'compozy-retry'];
 
 function runOpen(args, { env, cwd, stdin, openspec, gh }) {
   const opts = parseArgs(args, { values: ['--script', '--why', '--task', '--lang', '--machine', '--places'], flags: ['--remote'] });

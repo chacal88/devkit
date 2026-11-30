@@ -1,0 +1,25 @@
+Task 5.9b: this change's test files on the stacked head (a948641f merged), 2026-11-29, in both modes.
+
+== default (the fake)
+pass 28.1s plugins/openspec/hooks/change-state-listing.test.mjs
+pass 28.3s plugins/openspec/hooks/change-state-stages.test.mjs
+pass 43.0s plugins/openspec/hooks/flow-check.test.mjs
+pass 1.1s plugins/openspec/hooks/git-seam.test.mjs
+pass 33.0s plugins/openspec/hooks/guard.test.mjs
+pass 48.7s plugins/openspec/hooks/roadmap-board.test.mjs
+pass 193.3s plugins/openspec/hooks/roadmap-loop.test.mjs
+pass 100.2s plugins/openspec/hooks/roadmap-named.test.mjs
+pass 20.7s plugins/openspec/hooks/test-suite.test.mjs
+suite: 9 files, 1029 tests, 1029 pass, 0 fail, 193.3s, concurrency 10
+
+== DEVKIT_SUITE_GIT=real
+pass 50.5s plugins/openspec/hooks/change-state-listing.test.mjs
+pass 52.1s plugins/openspec/hooks/change-state-stages.test.mjs
+pass 115.1s plugins/openspec/hooks/flow-check.test.mjs
+pass 1.3s plugins/openspec/hooks/git-seam.test.mjs
+pass 35.7s plugins/openspec/hooks/guard.test.mjs
+pass 82.6s plugins/openspec/hooks/roadmap-board.test.mjs
+pass 242.9s plugins/openspec/hooks/roadmap-loop.test.mjs
+pass 172.7s plugins/openspec/hooks/roadmap-named.test.mjs
+pass 22.1s plugins/openspec/hooks/test-suite.test.mjs
+suite: 9 files, 1029 tests, 1029 pass, 0 fail, 242.9s, concurrency 10

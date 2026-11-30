@@ -2324,12 +2324,24 @@ test('multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph an
   assert.match(namedRead('plugins', 'openspec', 'README.md'), /`\/devkit roadmap \[<name>\] \[round <k>\] \[<n>\]` runs a roadmap's ready changes/);
 });
 
-// Invariant: the config's ADRs line carries the multi-roadmaps entry (0039, with its amends), then the entry of round-29-link-and-criteria-fixes (0040), and ends with the helper-conductor entry (0044, superseding 0021). Layer: config text. Suite: guard.
+// Invariant: the config's ADRs line holds the multi-roadmaps entry, followed by the entry of round-29-link-and-criteria-fixes, then the entries of
+// 0041 to 0043 in number order, and ends with the helper-conductor entry (0044, superseding 0021); a later entry may follow the round-29 one.
+// Layer: config text. Suite: guard.
 // class E (helper-conductor, ADR 0044 numbered at the merge of origin/main)
-test('multi-roadmaps D-14 config: the ADRs line carries the multi-roadmaps and round-29 entries, and ends with the helper-conductor entry', () => {
+test('multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and then the entry of the round-29 change', () => {
   const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
-  assert.match(line, /; ADR 0039 several named roadmaps, each run on its own bookkeeping file and all runs sharing one pool, amends 0003, 0010 and 0013; /, line.slice(-500));
-  assert.match(line, /; ADR 0040 the numbering of an unnumbered ADR also rewrites its citations in the folder of the change being delivered, amends 0034; ADR 0044 /, line.slice(-500));
+  // Each ADR carries the placeholder on the branch and a number after the train renumbers it.
+  assert.match(line, /; ADR (\[multi-roadmaps\]|\d{4}) several named roadmaps, each run on its own bookkeeping file and all runs sharing one pool, amends 0003, 0010 and 0013; /, line.slice(-500));
+  assert.match(line, /; ADR (\[round-29-link-and-criteria-fixes\]|\d{4}) the numbering of an unnumbered ADR also rewrites its citations in the folder of the change being delivered, amends 0034[;)]/, line.slice(-500));
+});
+
+// Invariant: the ADRs line lists 0039 to 0044 in number order and the helper-conductor entry (0044, supersedes 0021) is the last. Layer: config text. Suite: guard.
+// Joined rule (merge of origin/main): the base lets a later entry follow 0040, the branch ends the line with 0044; each is pinned here.
+test('helper-conductor config: the ADRs line lists the entries 0039 to 0044 in number order and ends with the helper-conductor entry', () => {
+  const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
+  const at = ['0039', '0040', '0041', '0042', '0043', '0044'].map((n) => line.indexOf(`ADR ${n} `));
+  assert.ok(at.every((i) => i >= 0), `every entry is named: ${at}`);
+  assert.deepEqual([...at].sort((a, b) => a - b), at, 'the entries stand in number order');
   assert.match(line, /; ADR 0044 a roadmap run conducted by one scheduled task of the project, [^;]*supersedes 0021[^;]*\)$/, line.slice(-500));
 });
 

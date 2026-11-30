@@ -15,7 +15,11 @@ not.
 
 #### Scenario: A first install
 - **WHEN** the kit installer runs in a project with no `.compozy/`
-- **THEN** it writes `config.toml`, `README.md`, one `agents/<role>/AGENT.md` for every role the kit ships an agent for, `loops/devkit-change/loop.yaml`, `loops/devkit-review/loop.yaml`, `loops/devkit-roadmap/loop.yaml` and `bin/devkit-kit`, and records a digest for each with the inputs used
+- **THEN** it writes `config.toml`, `README.md`, one `agents/<role>/AGENT.md` for every role the kit ships an agent for, `loops/devkit-change/loop.yaml`, `loops/devkit-review/loop.yaml`, `loops/devkit-roadmap/loop.yaml`, `loops/devkit-train/loop.yaml` and `bin/devkit-kit`, and records a digest for each with the inputs used
+
+#### Scenario: A re-run over a kit with three loops
+- **WHEN** the kit installer runs again in a project whose `.compozy/` holds the three loops of the earlier kit, as installed
+- **THEN** it writes `loops/devkit-train/loop.yaml`, updates the files the project did not edit, and records a digest for each
 
 ### Requirement: A re-run updates the files the project did not edit
 On a re-run, a kit file whose bytes still match the recorded digest SHALL be replaced by the

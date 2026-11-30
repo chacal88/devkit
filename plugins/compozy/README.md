@@ -1,7 +1,7 @@
 # devkit-compozy
 
 The CompozyOS driver of the devkit flow, as files any project installs: one agent for every devkit
-role, three loops and the skills the screen roles can use. `/devkit setup` writes them into the
+role, four loops and the skills the screen roles can use. `/devkit setup` writes them into the
 project as `.compozy/` through the pack's kit installer; `/devkit` then starts the runs (`driver: compozy` in the `devkit:` block of
 `openspec/config.yaml`). The design is [ADR 0024](../../docs/adr/0024-compozy-runs-the-short-loop.md).
 

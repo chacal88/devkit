@@ -1,5 +1,52 @@
 # Changelog
 
+## 0.62.0 — the side pane shows every roadmap run and each change, read-only
+
+- **devkit-panel** 0.4.0: the pane draws the five screens the owner approved: the roadmap coordinator's panel
+  (one board per roadmap, `default` first, with its archived count, the run's places, a strip of rounds,
+  the stage dots of each change in progress and the groups In progress, Ready to start, Waiting for
+  another change, Stuck and Archived), the change coordinator's panel (the change, who acts, its stages,
+  the agents of the flow, its documents), the stage detail (phases, gate, open tasks), the help panel
+  (the commands that work today and this project's settings) and the band above the prompt box. A
+  session on a change's branch opens on that change; any other on the roadmap. It reads
+  `change-loop.mjs state`, `roadmap-loop.mjs status --board` and, for the change shown, `flow-check.mjs
+  --json`, its `tasks.md` and its proposal's summary, on open, on Refresh, at a turn's end and every 5
+  minutes while open, pausing 15 minutes on a GitHub rate limit. It is read-only: no button fills or
+  sends a prompt, and no session is listed or opened. A press on a document's name opens its text in a second pane, read at that press only. The old pane's buttons, its conducted-change
+  search and its child-session rows are gone. Record: `ADR 0042`, numbered by hand on the coordinator's order of 2026-11-29, an exception to the release-note rule, the same as ADR 0041's: a join that numbers an ADR rewrites its citations inside the change's folder, and the train's own pull request fails its `devkit-reviews` check on that commit (train 32, pull request 206); the exception ends with the roadmap line `train-ci-citation-allowlist`; so the delivery numbers no ADR for this change.
+- **devkit-openspec** 0.57.0: `roadmap-loop.mjs status --board` prints every roadmap's board as JSON
+  (`version` 1: counts, places, rounds and groups, each in-progress row with its change's state entry, the
+  same object `change-loop.mjs state` prints for it, read from the run file that records the change), placed by the same function as the text board of
+  `/devkit status`, whose output does not change. `/devkit status` no longer stops with a usage error when a change a named roadmap lists is open in a worktree whose branch is not its id: that change shows outside the roadmap. `flow-check.mjs --json` adds to each stage `titleText`
+  and `reasonText` in the `--lang` language, and `reasonText` to `next`; `title` and `reason` stay English.
+- Repository: `docs/openspec-flow.md`, `README.md` and `docs/conventions.md` describe the new pane;
+  `openspec/config.yaml` lists the new record; ADR 0017 names it as amending.
+
+## 0.61.0 — the CompozyOS driver departs the delivery train, runs each stage on its model with one retry up, and asks the triage first
+
+- **devkit-openspec** 0.56.0: the CompozyOS view of `change-loop.mjs next --view compozy` carries two more
+  fields, `model` (the stage's model, without `[1m]`, on a stage hand-off and on the grill) and
+  `helpers` (the grill's helpers), and a new kind, `boarded`, which ends a boarded change's run with
+  its `waiting-train` reply instead of asking the owner. A new record step, `record-outcome`, keeps
+  each stage seat's outcome in the run record, so a stage whose seat failed on Haiku or Sonnet is
+  handed once more a model up and a second failure, or one on Opus, ends the run blocked
+  (`role-failed`); `compozy-retry` forgets them, and `record-answer` takes a triage answer's
+  `--source`. `compozy-driver.mjs` gains the train commands (`train-start`, `train-view`,
+  `train-confirm`, `train-step`, `train-retry`), which run each step of `train-loop.mjs` exactly as
+  it built it; `/devkit train` on the CompozyOS driver starts one run of the train loop, or says
+  nothing is boarded and starts nothing. The Claude driver's `next` and `train-loop.mjs` are
+  unchanged.
+- **devkit-compozy** 0.7.0: a fourth kit loop, `devkit-train`, departs the train from `/devkit train`
+  with no agent, no timer and no cron. The `devkit-change` loop passes the stage's model to the
+  seat, records each stage seat's outcome, runs the `requirements-triage` seat on each grill question
+  of a flow-2 change before asking the owner, and ends at `end_boarded` for a boarded change. Every
+  seat passes the prompt's model on its Agent call; `bin/devkit-kit` resolves `compozy-driver`. A
+  project reinstalls the kit with `/devkit setup`; an edited `devkit-change` loop keeps its old
+  schema until the owner accepts the new one.
+- Repository: `.compozy/` installed again; `docs/compozy-kit.md` describes the four loops, the model
+  and the triage seat, and its "Not carried yet" section is gone; ADR 0043 amends
+  ADR 0023 and ADR 0024.
+
 ## 0.60.1 — the hooks reach git through one seam, and the suite's tests run on a fake git
 
 - **devkit-openspec** 0.55.1: every hook and skill script of the pack spawns git through one seam, a marked
