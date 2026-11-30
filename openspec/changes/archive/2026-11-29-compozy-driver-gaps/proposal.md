@@ -3,7 +3,7 @@
 
 Change: `compozy-driver-gaps` · Date: 2026-11-28 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
 (sources: `requirements.md`, `decisions.md`, the proposed record
-[`docs/adr/0043-compozy-driver-gaps.md`](../../../docs/adr/0043-compozy-driver-gaps.md), `release.md`). Base:
+[`docs/adr/0043-compozy-driver-gaps.md`](../../../../docs/adr/0043-compozy-driver-gaps.md), `release.md`). Base:
 `main` at `b8624bb9` (pull request #179); the branch was opened on it (`16c479d5`) and has merged
 nothing since.
 
