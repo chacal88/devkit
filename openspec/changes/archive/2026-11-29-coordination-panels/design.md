@@ -3,7 +3,7 @@
 
 Change: `coordination-panels` · Date: 2026-11-29 · Owner: Kaue (chacal88) · PRD / tech spec: n/a.
 Motivation: [proposal.md](proposal.md), "Why". Behaviour: the three deltas under [specs/](specs/). Record:
-`ADR 0042` ([docs/adr/0042-coordination-panels.md](../../../docs/adr/0042-coordination-panels.md)).
+`ADR 0042` ([docs/adr/0042-coordination-panels.md](../../../../docs/adr/0042-coordination-panels.md)).
 Screens: [mockup.md](mockup.md) and [mock/](mock/). Plan base `100d2730`; every line number below was
 read there and holds at `e8caf4fa`, the branch with `origin/main` `1ec70d1e` (split-roadmaps) merged in
 `84451766`. That merge touched no code, but it moved the work: `openspec/roadmap.md` now holds 1 unticked

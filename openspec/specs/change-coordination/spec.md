@@ -500,30 +500,6 @@ budget stop's reply, which names the change's `.openspec.yaml` and the key `budg
 - **WHEN** the command's script exits 3 on an unknown option, in English and in Brazilian Portuguese
 - **THEN** the reply is the usage error's message of the table in that language, and the raw error, with the script's name and options, is only in the error field
 
-### Requirement: The conduct command is no longer shipped
-The `devkit-openspec` pack SHALL NOT ship the `conduct` skill in either mode; the session text, the
-panel's buttons and every document SHALL name `/devkit change` in its place.
-
-#### Scenario: The skill is gone
-- **WHEN** the pack's skills and the catalog are listed
-- **THEN** there is a `devkit` skill and no `conduct` skill
-
-#### Scenario: The session text
-- **WHEN** a session starts in a project with an active change
-- **THEN** the session text names `/devkit change` and does not name `/conduct`
-
-#### Scenario: The panel's buttons
-- **WHEN** the person presses the panel's continue button or another change's button
-- **THEN** the prompt box holds `/devkit change <id>`
-
-#### Scenario: The panel finds the change of a run
-- **WHEN** the session's newest typed command is `/devkit change <id>`, or an older transcript's `/conduct <id>`
-- **THEN** the panel shows that change as the conducted one, and a free-text request names no change
-
-#### Scenario: Documents point at the new command
-- **WHEN** a tracked file outside the records names `/conduct`, the command `/devkit change` replaced
-- **THEN** the same line names `/devkit change`
-
 ### Requirement: A change archived on the default branch is not unfinished
 The command SHALL NOT list as unfinished a change whose archived folder
 (`openspec/changes/archive/<date>-<id>/`) is on the default branch, read as the union of every source
@@ -1842,3 +1818,19 @@ the blocked icon, and a freed place SHALL NOT wake it.
 #### Scenario: A freed place does not wake a held change
 - **WHEN** a change of a run with a session per change has a recorded hold and a place frees on its machine
 - **THEN** the run sends that change no wake message, while the same change ended waiting for a place, with nothing recorded, gets one
+
+### Requirement: The conduct command is not shipped
+The `devkit-openspec` pack SHALL NOT ship the `conduct` skill in either mode; the session text and
+every document SHALL name `/devkit change` in its place.
+
+#### Scenario: The skill is gone
+- **WHEN** the pack's skills and the catalog are listed
+- **THEN** there is a `devkit` skill and no `conduct` skill
+
+#### Scenario: The session text
+- **WHEN** a session starts in a project with an active change
+- **THEN** the session text names `/devkit change` and does not name `/conduct`
+
+#### Scenario: Documents point at the new command
+- **WHEN** a tracked file outside the records names `/conduct`, the command `/devkit change` replaced
+- **THEN** the same line names `/devkit change`
