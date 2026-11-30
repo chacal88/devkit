@@ -1,14 +1,15 @@
-Verdict: rejected
-Commit: dbaa2bdc7e71dc72cb6dc1c182b2774440d87de7
+Verdict: approved
+Commit: e00f608c2fb1ca1b8f33a88af52a195644471439
 
-## Quality review — helper-conductor (round 1 of 2)
+## Quality review — helper-conductor (round 2 of 2)
 
 ### Findings
-- [important] plugins/openspec/hooks/request-file.mjs:writeAnswer — writeAnswer checks existsSync(answerFile) then calls writeFileSync with no exclusive flag. An owner answer and a delegated answer racing for the same request can both pass the check, and the second silently overwrites the first. Fix: writeFileSync(..., { flag: 'wx' }), map EEXIST to RequestError('already-answered'), and add a test.
-- [nit] plugins/openspec/hooks/test-slots.mjs:tryTakeSlot — Slot liveness is judged only by process.kill(pid, 0), so a reused pid keeps a dead run's slot. The stored `at` could bound it with an age check.
-- [praise] plugins/openspec/hooks/test-slots.mjs — The ledger is taken under a lock, written through a temp file and rename, drops dead pids on read, and gives the train priority through trainWaiting. It has its own test file.
-- [nit] plugins/openspec/hooks/change-loop.mjs:readsAsGate — readsAsGate is /^Gate\b(?!:)/, so near-misses such as `gate:` in lower case or `Gate :` are neither flagged nor read as gates. They pass as ordinary tasks. Optional hardening.
+- [important] plugins/openspec/hooks/request-file.mjs:writeAnswer — check-then-write race on the answer file; use an exclusive create and map EEXIST to already-answered · fixed in e00f608c2fb1ca1b8f33a88af52a195644471439
+- [nit] plugins/openspec/hooks/test-slots.mjs:tryTakeSlot — slot liveness by process.kill(pid, 0) only; a reused pid keeps a dead run's slot; bound with the stored at
+- [praise] plugins/openspec/hooks/test-slots.mjs — ledger taken under a lock, written by temp file and rename, drops dead pids, gives the train priority, has its own tests
+- [nit] plugins/openspec/hooks/change-loop.mjs:readsAsGate — near-misses such as `gate:` or `Gate :` are neither flagged nor read as gates; optional hardening
+- [praise] plugins/openspec/hooks/request-file.test.mjs:185-219 — the race fix is proved both deterministically (dangling symlink invisible to existsSync) and by a 15-round two-process race
 
 
 ### Summary
-- 3 findings (0 blocking, 1 important, 2 nit) + 1 praise; open: F1, F2, F4; fixed: none; refuted: none
+- 3 findings (0 blocking, 1 important, 2 nit) + 2 praise; open: F2, F4; fixed: F1; refuted: none
