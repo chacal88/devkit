@@ -1,5 +1,13 @@
 # Real run recipe: tasks 6.1 to 6.5, on the owner's Mac (round 3)
 
+State after round 5 (2026-11-30): round 5 (section 6c) ran on the packs of `0b889100`
+(`proof/run-real-6.md`): both items went from their line to ARCHIVED with no hand step after the
+setup merge. What it left open (the direct `merge-train` path, the idle train claim, `write-refused`,
+the typed D-39 checks, and every part of 6.1 to 6.4 the owner's typed session or an unreached case
+gives) is read claim by claim in `proof/real-run-summary.md` and is a follow-up line of
+`openspec/roadmaps/coordinator.md`, "Round 30"; a later run of those lines uses sections 6b and 6c
+with the two setup fixes round 5 found (section 6c, steps 1 and 2).
+
 Round 5 (section 6c) runs after tasks 7.23 to 7.25 (design D-39), on a fresh scratch project. Round 4 (section 6b) runs after tasks 7.20a to 7.22 (design D-38). Round 3 runs 6.1 to 6.4 again after phase 7 (design D-26 to D-31); 6.5 is proven (round 1,
 `run-5.md`) and is not run again. What round 2 taught, and this recipe now does (design D-31):
 
@@ -299,17 +307,31 @@ of an earlier round is on its base:
    `chacal88/hc-scratch-5` and the folder `$HOME/hc-run/hc-scratch-5` in place of `hc-scratch` (its
    `gh repo create`, the five plugin commands, the logger and `.claude/settings.local.json`, the
    setup with the devkit schema), and the delivery settings of section 6b (`model: trunk-auto`, the
-   train as a script file, `ship: merge`, one required check on `main`).
-2. The two active changes D-39 is about, on purpose and before the line: one setup pull request,
-   from a branch named `setup-5` (it names neither seed), that adds `openspec/changes/seed-a/` and `openspec/changes/seed-b/` (each a `.openspec.yaml` with
+   train as a script file, `ship: merge`), but not yet the ruleset that requires the check on `main`
+   (step 2 applies it). The session that carries out the `install-task` action is opened in
+   `$HOME/hc-run/hc-scratch-5`, or moved there with the app's directory tool before the action: a
+   scheduled task runs in the folder of the session that creates it, and a firing in another folder
+   passes the tick hook silently (round 5, `proof/run-real-6.md`; follow-up line
+   `tick-firing-in-another-folder`). Check: the first firing writes its `prompt` line to the
+   scratch's own `$HOME/hc-run/log/hook.jsonl`; no line there five minutes after the task is created
+   means the task runs elsewhere: delete it and create it again from a session in the scratch folder.
+2. The two active changes D-39 is about, on purpose and before the line: one setup commit, on a
+   branch named `setup-5` (it names neither seed), that adds `openspec/changes/seed-a/` and `openspec/changes/seed-b/` (each a `.openspec.yaml` with
    `schema: devkit-lite` and a one-line `proposal.md`; neither is a roadmap item) and the line
    `- [ ] item-m` written as round 4 wrote it (one phase, the gate `sh scripts/gate-m.sh`). Type
-   `gh pr create` for it first: the guard refuses it with `several active OpenSpec changes (seed-a,
+   `gh pr create` for that branch first: the guard refuses it with `several active OpenSpec changes (seed-a,
    seed-b)` (D-39 rule 4, the follow-up line); copy that refusal into
-   `proof/run-real-6/setup-pr-refusal.txt`, then open the pull request with `gh api` as round 4 did,
-   and merge it. `git ls-tree --name-only origin/main openspec/changes/` lists `archive`, `seed-a`
-   and `seed-b`. This is the setup, before the line is on `main`.
-3. The rule of round 4 holds from the merge of that pull request on: **no hand step** (no merge, no
+   `proof/run-real-6/setup-pr-refusal.txt`. Then push the setup commit straight to `main`
+   (`git push origin setup-5:main`) and only after it apply the ruleset that requires
+   `devkit-reviews` (`github-setup.mjs --apply ruleset`, with the throwaway pull request of round 2
+   when the check has not reported yet, opened with `gh api` since the guard refuses its
+   `gh pr create` too): a pull request of the seeds fails `devkit-reviews` ("this PR
+   delivers no change: seed-a, seed-b hold only a plan", the check's rule for plan-only changes,
+   `proof/run-real-6/setup-pr-check-failure.txt`), so with the ruleset on it cannot merge, and round 5
+   had to switch the ruleset off for a minute. `git ls-tree --name-only origin/main
+   openspec/changes/` lists `archive`, `seed-a` and `seed-b`, and the ruleset is on. This is the
+   setup, before the run starts.
+3. The rule of round 4 holds from the push of that commit and the ruleset on: **no hand step** (no merge, no
    loop verb, no edit of the run file, no write of a change file by the coordinator); a hand step
    taken anyway is the finding: record it with its time and stop. The owner's own gates (the retro's
    answers in the typed session) are not hand steps.

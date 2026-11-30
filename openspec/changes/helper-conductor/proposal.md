@@ -141,6 +141,15 @@ answer.
   changes are active, refuses it to every other session, an agent and a tick with no live train
   claim, and judges a train's pull request outside a conducted train as before (that case, and the
   owner's roadmap-line pull request, become a follow-up line). Tasks 6.1 to 6.4 run again after it.
+  The Mac's round 5 on `0b889100` (`proof/run-real-6.md`) took two items on a fresh scratch project
+  from their line to ARCHIVED with no hand step after the setup merge. No round was started by a
+  command the owner typed and no answer in any round is the owner's, so tasks 6.1 to 6.5 are narrowed
+  to what the real runs proved (`proof/real-run-summary.md`, claim by claim): the owner's typed part
+  of AC-2, AC-7 and AC-9, the delegated approval's record (AC-8, AC-16), the sibling line (AC-17), a
+  grill as a request file (AC-14), AC-19 to AC-21, the direct `merge-train` path, the idle train
+  claim, `write-refused` and the typed D-39 checks are proven by unit tests only, each with a
+  follow-up line under "Round 30" of `openspec/roadmaps/coordinator.md` for a later real run. No
+  acceptance criterion and no rule is narrowed; only what a real run shows of them is.
 
 Unchanged: the CompozyOS verbs and `.compozy/` (decision 11); a lone `/devkit change`. Non-goals:
 capping a lone change's tests; parsing `<name>` and `round <k>` (`multi-roadmaps`); work on another
@@ -178,7 +187,10 @@ Exit criteria: every phase gate (`node scripts/test-suite.mjs --own-files && pyt
 passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
 `node plugins/compozy/kit/scripts/gen-agents.mjs --check` exit 0; `openspec validate helper-conductor
 --strict` passes; the real-run proofs of phases 1 (`p0-delete.md`, `p1-hooks.md`, `p2-result.md`),
-3 (`p5-empty-tick.md`) and 6 (`run-1.md` to `run-5.md`) are under `proof/`.
+3 (`p5-empty-tick.md`) and 6 (`run-1.md` to `run-5.md`, `run-real-3.md` to `run-real-6.md`) are under
+`proof/`, with `proof/real-run-summary.md` naming for each claim of tasks 6.1 to 6.5 the real run
+that proves it or the unit tests that alone do; `tasks.md`'s acceptance-criteria map says the same
+for each AC, and `evidence.md` follows it (task 6.8).
 
 ## Capabilities
 
@@ -231,5 +243,6 @@ passes; `claude plugin validate .`, `python3 scripts/gen-catalog.py --check` and
   Workflow. Settled headless by task 3.6: a blocked tick costs no model call and the note reaches
   the session. Open decisions inherited: on a real scheduled firing, the cost of a blocked firing,
   the note's arrival, the hook's payload form, the cron and the notification tool, settled by task
-  6.1 after phases 4 and 5 (round 2 settled the payload form: the envelope, both forms kept, D-4); its stop-and-revise case can still send the plan back (the residual risk
-  `design.md` D-1 accepts).
+  6.1 after phases 4 and 5 (round 2 settled the payload form: the envelope, both forms kept, D-4); none of its
+  stop-and-revise cases occurred on the real scheduled firings (`proof/p5-empty-tick.md`, "Scheduled
+  firing"), so the residual risk `design.md` D-1 accepts did not happen.

@@ -1,0 +1,1 @@
+devkit guard: several active OpenSpec changes (seed-a, seed-b); name the branch after the change before opening the PR.

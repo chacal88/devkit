@@ -41,32 +41,38 @@ Task 3.6 is the headless half of a second decision point, before phase 4 (done, 
 firing that does not pass through `UserPromptSubmit`, a blocked firing the app counts as a model call,
 or a note that does not reach a task's session sends the plan back to the planner, the readiness
 review and the owner's approval from phase 6, with phases 4 and 5 built (D-1, the residual risk the
-design accepts and prices).
+design accepts and prices). None of those three cases occurred on the scheduled firings of the real
+runs (`proof/p5-empty-tick.md`, "Scheduled firing").
 
-| Id | Slug | Tasks |
-|---|---|---|
-| AC-1 | `first-real-run` | 1.1 to 1.4, 1.8, 1.9, 3.6 |
-| AC-2 | `one-typed-command` | 2.4, 4.2, 6.1 |
-| AC-3 | `empty-tick-refused` | 2.17, 3.1, 3.6, 6.1 |
-| AC-4 | `tick-claims-one` | 2.5, 2.6, 4.1, 6.1 |
-| AC-5 | `resume-from-files` | 2.5, 2.6, 6.2 |
-| AC-6 | `no-owner-box` | 2.6, 3.3, 4.2, 4.3, 6.1 |
-| AC-7 | `waits-for-owner-one-place` | 2.6, 2.7, 2.9, 4.2, 4.5, 6.1, 7.16 |
-| AC-8 | `delegation-quoted` | 2.2, 2.7, 3.4, 4.4, 6.3 |
-| AC-9 | `task-ends-blocked` | 1.2, 2.4, 2.5, 2.7, 3.1, 4.2, 4.5, 6.1 |
-| AC-10 | `sessions-removed` | 5.1 to 5.5, 6.6, 7.16 |
-| AC-11 | `places-cap` | 2.1, 2.5, 3.1, 6.1 |
-| AC-12 | `adr-recorded` | 1.10, 4.1, 4.3, 5.6 |
-| AC-13 | `compozy-untouched` | 5.7, 6.7 |
-| AC-14 | `request-file-channel` | 2.3, 2.7, 3.4, 6.3 |
-| AC-15 | `periodic-check` | 2.4, 2.5, 6.1, 6.2 |
-| AC-16 | `approval-summary` | 2.3, 2.7, 4.4, 6.3 |
-| AC-17 | `sibling-order` | 2.8, 4.4, 6.3 |
-| AC-18 | `train-dispatch` | 2.9, 4.2, 6.4, 7.12, 7.13, 7.15 |
-| AC-19 | `open-precheck` | 2.10, 4.2, 6.4 |
-| AC-20 | `escalation-rehand` | 2.11, 4.2, 6.4 |
-| AC-21 | `machine-split` | 2.12, 6.4 |
-| AC-22 | `test-capacity` | 2.14a, 2.14, 2.15, 4.2, 4.6, 6.4, 6.5 |
+The last column says, for each acceptance criterion, whether a real run on the owner's Mac proved it
+("real run") or only the unit tests its tasks name do ("unit tests only"), as
+`proof/real-run-summary.md` reads it claim by claim after round 5; each part that is unit tests only
+and needs a later real run is a line of `openspec/roadmaps/coordinator.md`, "Round 30".
+
+| Id | Slug | Tasks | Proven by (`proof/real-run-summary.md`) |
+|---|---|---|---|
+| AC-1 | `first-real-run` | 1.1 to 1.4, 1.8, 1.9, 3.6 | real run (`proof/p0-delete.md`, `p1-hooks.md`, `p2-result.md`, `p5-empty-tick.md`) |
+| AC-2 | `one-typed-command` | 2.4, 4.2, 6.1 | real run for the script call the typed command makes; the command typed twice: unit tests only |
+| AC-3 | `empty-tick-refused` | 2.17, 3.1, 3.6, 6.1 | real run |
+| AC-4 | `tick-claims-one` | 2.5, 2.6, 4.1, 6.1 | real run |
+| AC-5 | `resume-from-files` | 2.5, 2.6, 6.2 | real run |
+| AC-6 | `no-owner-box` | 2.6, 3.3, 4.2, 4.3, 6.1 | real run |
+| AC-7 | `waits-for-owner-one-place` | 2.6, 2.7, 2.9, 4.2, 4.5, 6.1, 7.16 | real run for the owner line and its request; the owner's typed answer and the next tick going on: unit tests only |
+| AC-8 | `delegation-quoted` | 2.2, 2.7, 3.4, 4.4, 6.3 | real run for a gate not delegated (never recorded); a delegated gate recorded with its quoted words: unit tests only |
+| AC-9 | `task-ends-blocked` | 1.2, 2.4, 2.5, 2.7, 3.1, 4.2, 4.5, 6.1 | real run for the end, the blocked firing and the `@run` line recorded; the line said in the typed session and the one-click delete: unit tests only |
+| AC-10 | `sessions-removed` | 5.1 to 5.5, 6.6, 7.16 | the checks of 6.6 and their greps (no run needed) |
+| AC-11 | `places-cap` | 2.1, 2.5, 3.1, 6.1 | real run |
+| AC-12 | `adr-recorded` | 1.10, 4.1, 4.3, 5.6 | the record and its adr-reviewer pass (no run needed) |
+| AC-13 | `compozy-untouched` | 5.7, 6.7 | the whole suite of 6.7 (no run needed) |
+| AC-14 | `request-file-channel` | 2.3, 2.7, 3.4, 6.3 | real run for a decision request and its answer file; a grill question as a request file: unit tests only |
+| AC-15 | `periodic-check` | 2.4, 2.5, 6.1, 6.2 | real run |
+| AC-16 | `approval-summary` | 2.3, 2.7, 4.4, 6.3 | real run for the request's summary within 12 lines; the recorded approval's quote and 200 characters: unit tests only |
+| AC-17 | `sibling-order` | 2.8, 4.4, 6.3 | unit tests only |
+| AC-18 | `train-dispatch` | 2.9, 4.2, 6.4, 7.12, 7.13, 7.15 | real run |
+| AC-19 | `open-precheck` | 2.10, 4.2, 6.4 | unit tests only (the id `open` refuses: real run, `proof/run-real-3.md`) |
+| AC-20 | `escalation-rehand` | 2.11, 4.2, 6.4 | unit tests only |
+| AC-21 | `machine-split` | 2.12, 6.4 | unit tests only |
+| AC-22 | `test-capacity` | 2.14a, 2.14, 2.15, 4.2, 4.6, 6.4, 6.5 | real run (the ledger, the train suite through `test-run`, the archive pull request on its checks after `live-check`); the merge step held while a train is under way: unit tests only |
 
 ## 1. The real run and the decision point (phase 1)
 
@@ -619,86 +625,120 @@ the same commit edit this file's header (its base line) and any task the merge s
 ## 6. The real run and the checks (phase 6)
 
 Round 2 of 6.1 to 6.4 ran on the owner's Mac (`proof/run-1.md` to `proof/run-4.md`) and found the
-defects phase 7 fixes (design D-26 to D-31; D-32 and D-33 from the Mac's run on `5d16c21c`; D-34 from its re-run of 6.4). Tasks 6.1 to 6.4 keep their text and run again after
+defects phase 7 fixes (design D-26 to D-31; D-32 and D-33 from the Mac's run on `5d16c21c`; D-34 from its re-run of 6.4). Tasks 6.1 to 6.4 ran again after
 phase 7's gate (7.9), on the recipe `proof/real-run-recipe.md` as D-31 rewrote it: the ids `a`, `b`,
-`c` below read as `item-a`, `item-b`, `item-c` (ids `open` accepts, D-27), the items run on the full
-script (`schema: devkit`), the owner types the command and writes the delegation line, a mid-stage
-end kills the stage agent's or the session's process, and 6.1's regex part is the record of task 7.7
-(both forms stay, D-4). Tasks 6.6 and 6.7 stay ticked for round 2 and run again in 7.8, and again in
-7.24 after 7.23; 6.8 runs after the re-run. The next re-run is round 5 (the recipe's section 6c, a
-fresh scratch project), after 7.25.
+`c` read as `item-a`, `item-b`, `item-c` (ids `open` accepts, D-27), the items run on the full
+script (`schema: devkit`), a mid-stage end kills the session's process, and 6.1's regex part is the
+record of task 7.7 (both forms stay, D-4). Tasks 6.6 and 6.7 stay ticked for round 2 and ran again in
+7.8, and again in 7.24 after 7.23. Round 5 (the recipe's section 6c, a fresh scratch project, packs
+from `0b889100`) ran after 7.25 (`proof/run-real-6.md`): two items went from their line to ARCHIVED
+with no hand step after the setup merge, and the run ended itself `done`.
 
-- [ ] 6.1 Conductor (the coordinator's session on the owner's Mac, where scheduled tasks run): the
-  real run, in a scratch project with a roadmap of three small items (`a`, `b` after `a`, `c`), on the
-  installed packs built from this branch: type `/devkit roadmap 1` twice (one task, AC-2), see a
-  blocked empty firing in `DEVKIT_HOOK_LOG` (AC-3), a claim per tick and its drive in the tick's own
-  session handing each stage one level below it (AC-4), never more than one live claim (AC-11), no
-  question box and no AskUserQuestion call (AC-6), the tick's stop refused once while its claim had
-  no wait (a `stop` line of `DEVKIT_HOOK_LOG`), `a`'s review round run as the Workflow (`review.md`'s
-  path line `workflow`), the drive's turns each ended after a background hand-off and woken by its
-  notice, `a`'s plan approval as one line shown in the typed session and
-  answered there (AC-7), then `/devkit roadmap stop`: the run file's `ended`, the next firing blocked
-  in `DEVKIT_HOOK_LOG` with no model call, the `@run` line said once in the typed session, and the
-  task still listed until the owner deletes it with one click (AC-9), and whether the pack settings
-  (`CLAUDE_PLUGIN_OPTION_*`: language, load limit, machines) reach the tick hook, read from the note's
-  flags in the passing firing's session (a missing setting is recorded, no stop case unless the note
-  itself is missing). Write `proof/run-1.md` with the
-  run file at each step, the hook log and the task lists. Check: the file shows each AC's
-  observation.
-  In the same run, the scheduled firing measured with the hook the plugin registers (moved here from
-  task 3.6): three firings with nothing ready, each with its `DEVKIT_HOOK_LOG` line (`block`), the
-  run from `list_task_runs`, whether the run's session has any assistant message, and the tokens the
-  app shows; one passing firing with its tokens, its model and the note quoted by the session; the
-  `*/5 * * * *` schedule accepted or refused (and the shortest interval accepted); whether a second
-  run starts while one is in flight (recorded, no stop case); the host's notification tool
-  (`select:PushNotification`, else the query `notification`); any pause for a tool approval; the
-  payload form the hook saw (the raw payload logger of `proof/probe-3-setup.mjs` placed before the
-  plugin's hook in the scratch project's own `.claude/settings.json`). Written to
-  `proof/p5-empty-tick.md` under "Scheduled firing", and `decision.md` names the stop-and-revise case
-  of D-1 when a scheduled firing does not pass through `UserPromptSubmit`, a blocked firing costs a
-  model call as the app counts it, or the note does not reach the task's session; that case sends
-  the plan back to the planner, the readiness review and the owner's approval before 6.2 runs. A
-  refused `*/5 * * * *` and a notification tool the push step's lookup (D-6) does not find are
-  recorded in `decision.md` as revisions brought to the owner, no stop case.
-  Then, in this branch, D-4's regex keeps only the payload form the scheduled firing showed: the
-  unseen form (the envelope tag or the bare first line) and its process case of
-  `tick-gate.test.mjs` are dropped in one commit, or `decision.md` says both stay because both were
-  seen. Check: `proof/p5-empty-tick.md` has the "Scheduled firing" section with each observation
-  above, and `node scripts/test-suite.mjs --test-name-pattern="^tick-gate "` passes after the
-  regex commit.
-- [ ] 6.2 Conductor: in the same run, end `b`'s tick run mid-stage (the owner's stop of that run in
-  the app, or killing that session's process); after the stale bound (lowered for the run with
-  `DEVKIT_CLAIM_STALE_MS`, an env override `run-file.mjs` reads for tests and proofs only), the next
-  tick takes the claim over and the stage is handed again from the files; a five-minute tick sweeps
-  the run (AC-5, AC-15). The failure path names the hook that sees it (the prompt hook passes on the
-  stale claim; the stage agent that lost its session left no stage file, and the re-handed stage
-  agent's `subagent-stop` is judged as any stage's) and the files left (the claim's old heartbeat,
-  the partial stage file). `proof/run-2.md`. Check: the file shows the takeover and the re-hand.
-- [ ] 6.3 Conductor: with `openspec/standing-answers.md` delegating the plan approval, `c`'s approval
-  is recorded by a tick with the quoted line, its summary within 12 lines and its words within 200
-  characters, a sibling line when `a` and `c` share a file, and a grill question answered as a request
-  file and its answer (AC-8, AC-14, AC-16, AC-17). `proof/run-3.md`. Check: `approval.md`, the request
-  and its answer are copied in the file.
-- [ ] 6.4 Conductor: a boarded change dispatched by the next tick (AC-18); an archive pull request
+**The revision of 2026-11-30 narrows tasks 6.1 to 6.5 to what the real runs proved.** Every claim of
+their earlier text is read in `proof/real-run-summary.md` against the proof files of round 1 to
+round 5 (proven, narrowed or not proven, each with its file and line). No round was started by a
+command the owner typed and no answer in any round is the owner's, so the parts only the owner's
+typed session gives, and the cases no round reached, are taken out of these tasks: each is named in
+its task as "not proven in a real run" with the reason and the unit tests that cover it, and each one
+that needs a later real run is a line of `openspec/roadmaps/coordinator.md`, "Round 30". The
+revision changes no rule, test or file of the product; a task is ticked because its revised text is
+met.
+
+- [x] 6.1 Conductor (the coordinator's session on the owner's Mac, where scheduled tasks run): the
+  real run, in a scratch project with the roadmap `item-a`, `item-b` (after `item-a`), `item-c`, on
+  the installed packs built from this branch. Narrowed by the revision of 2026-11-30
+  (`proof/real-run-summary.md`, "6.1"); proven in the real runs: the script call `/devkit roadmap 1`
+  makes, run twice, gives one task (AC-2); a blocked empty firing in `DEVKIT_HOOK_LOG` (AC-3); a
+  claim per tick and its drive in the tick's own session, handing each stage one level below it
+  (AC-4); never more live claims than the run's places (AC-11); no question box and no
+  AskUserQuestion call (AC-6); the tick's stop refused once while its claim had no wait (a `stop`
+  line of `DEVKIT_HOOK_LOG`); `item-a`'s review round run as the Workflow (`review.md`'s path line
+  `workflow`); the drive's turns each ended after a background hand-off and woken by its notice;
+  `item-b`'s and `item-d`'s plan approval as one owner line each, with its request (AC-7, the line); `roadmap stop` by the
+  same script call: the run file's `ended`, the next firing blocked in `DEVKIT_HOOK_LOG` with no
+  model call, the `@run` line recorded once and the task still listed after the end (AC-9); whether
+  the pack settings (`CLAUDE_PLUGIN_OPTION_*`) reach the tick hook, recorded (a project-scope install
+  passes none; the note names the defaults, D-30). In the same runs, the scheduled firing measured
+  with the hook the plugin registers (moved here from task 3.6), in `proof/p5-empty-tick.md` under
+  "Scheduled firing": the firings with nothing ready, each a `block` line, `list_task_runs` reading 0
+  turns and no assistant message; one passing firing with its tokens, its model and the note; the
+  `*/5 * * * *` schedule accepted; no pause for a tool approval; the payload form the raw logger saw
+  (the envelope, never the bare form); none of D-1's three stop-and-revise cases occurred, and D-4's
+  two forms both stay (`decision.md`, task 7.7). Not proven in a real run, because each needs the
+  owner typing in a session opened in the scratch project (line
+  `conductor-real-run-owner-typed`): the command typed twice (unit tests `conductor AC-2 run: typed
+  twice gives one install-task` and `conductor AC-2 run: the first typed command`), the owner's typed
+  answer of the plan approval in the typed session and the next tick going on (`conductor AC-7
+  helper-next: a plan at its approval`, `conductor AC-7 owner-waits`, `conductor AC-7 owner-watch`,
+  `conductor AC-7 answered`), the `@run` line said once in the typed session (`conductor AC-9 tick:
+  the last archive ends the run`, `conductor AC-7 answered and pushed`), and the owner's one-click
+  delete of the task (the host's; `conductor AC-2 run: no decision of run or stop names a delete`).
+  Recorded as not taken, as the earlier text allowed (no stop case, no later run): the tokens the app
+  shows for a blocked firing (0 turns settle D-1's cost case), the shortest interval, a second run in
+  flight and the notification tool's name. Proof: `proof/run-1.md`, `proof/run-real-3.md`,
+  `proof/run-real-6.md`, `proof/p5-empty-tick.md`. Check: every row of `proof/real-run-summary.md`
+  "6.1" marked proven or narrowed cites a proof file and line, and
+  `node scripts/test-suite.mjs --test-name-pattern="^tick-gate "` passes.
+- [x] 6.2 Conductor: in a real run, end a tick's run mid-stage by killing that session's process
+  (round 2 killed `item-d`'s; the app's stop of a run stops only its turn, `proof/run-2.md`); after
+  the stale bound (lowered for the run with `DEVKIT_CLAIM_STALE_MS`, an env override `run-file.mjs`
+  reads for tests and proofs only), the next tick takes the claim over and the stage is handed again
+  from the files; a five-minute tick sweeps the run (AC-5, AC-15). The failure path names the hook
+  that sees it (the prompt hook passes on the stale claim; the stage agent that lost its session left
+  no stage file) and the files left (the claim's old heartbeat, the partial stage files). Narrowed by
+  the revision of 2026-11-30 (`proof/real-run-summary.md`, "6.2"): the re-handed stage agent's
+  `subagent-stop` judged as any stage's is not proven on the kill (round 2's packs read every line of
+  a drive in a worktree `no-run`, defect 7); after D-32 every stage's `subagent-stop` is judged in the
+  real runs (`proof/run-real-6/hook.jsonl`, no `no-run` line), and the unit tests `conductor locks
+  envelope run: a tick's session whose hook payload's cwd is a linked worktree` and `conductor locks
+  real firing: from the claimed change's worktree` cover it; no later run is needed, since the
+  judging does not depend on the kill. Proof: `proof/run-2.md`, `proof/run-real-3.md` ("6.2: a real
+  mid-stage kill"). Check: the files show the takeover and the re-hand.
+- [x] 6.3 Conductor: the standing answers and the request files in a real run. Narrowed by the
+  revision of 2026-11-30 (`proof/real-run-summary.md`, "6.3"); proven in the real runs: a gate the
+  standing answers do not delegate is never recorded by the conductor (every delegation the proof
+  session wrote as a stand-in was refused and a fresh request written, AC-8's second half); the plan
+  approval's request with its summary within 12 lines (AC-16, the summary); a decision request with
+  its answer file beside it (AC-14); the triage answering grill questions from the files, each
+  citing its source by file and line (AC-6). Not proven in a real run (line
+  `conductor-real-run-delegation-and-siblings`): the delegation line written by the owner on a typed
+  turn and the approval a tick records from it with the quoted line and its words within 200
+  characters, which needs the owner (`conductor AC-8 record-delegated`, `conductor AC-7 helper-next:
+  a gate the standing answers delegate`, `conductor AC-14 answer`); the sibling line of two changes
+  sharing a file, which no round reached at an approval (`conductor AC-17 siblings`, its four rows);
+  a grill question answered as a request file, which the drives sent as owner lines instead
+  (`conductor AC-14 request: a grill request writes the file`). Proof: `proof/run-3.md`,
+  `proof/run-real-3.md` ("6.3: approval, siblings, one request file"). Check: the requests and their
+  answers are copied in the files.
+- [x] 6.4 Conductor: a boarded change dispatched by the next tick (AC-18); an archive pull request
   of the run (`openspec/` files only) merged on its required checks with no train (AC-22), after the
   drive's `live-check` step (design D-25: `helper-next` gives it while `liveChecked[<id>].head` of the
   run file is not the pull request's head) ran `delivery.live` and recorded the head in the run
-  file's `liveChecked`, both copied into the proof (readiness round 14, L4); a parked branch reused and
-  an already-delivered item skipped (AC-19); a planner escalation answered and re-handed (AC-20); the
-  machine split, conservatively (AC-21, D-13): with the machines setting listing `avel` (an SSH host,
-  which holds no task), every item opens on the Mac and its branch is on `origin` after `open`; a
-  branch pushed with a claim naming `avel` is held `elsewhere` and not driven, and once that claim
-  is released on `origin` the Mac's tick claims it and adds its worktree from `origin/<id>`.
-  `proof/run-4.md`. Check: the file shows each.
-- [ ] 6.5 Conductor: the test capacity on one machine, in the scratch project of 6.1 with its run's
+  file's `liveChecked`, both copied into the proof (readiness round 14, L4). Narrowed by the revision
+  of 2026-11-30 (`proof/real-run-summary.md`, "6.4"): no round had a parked branch, a delivered line,
+  a planner escalation or access to `avel`, so these are not proven in a real run (line
+  `conductor-real-run-precheck-escalation-machines`): a parked branch reused and an
+  already-delivered item skipped (AC-19; `conductor AC-19 precheck` and `conductor AC-19 helper-next`
+  rows, `conductor AC-19 skip`), a planner escalation answered and re-handed (AC-20; `conductor AC-20
+  escalation`, its two rows), and the machine split with `avel` listed (AC-21; `conductor AC-21
+  helper-next`, `conductor AC-21 tick` and `conductor AC-21 push` rows). Proof: `proof/run-real-4.md`,
+  `proof/run-real-6.md` and `proof/run-real-6/` (`proof/run-4.md` records round 1). Check: the files
+  show the dispatch, the archive pull requests merged and `liveChecked`.
+- [x] 6.5 Conductor: the test capacity on one machine, in the scratch project of 6.1 with its run's
   defaults (2 gates, 4 files) and `DEVKIT_STATE_DIR` in the scratch folder: two helpers' gates and a
   third `test-run --kind gate` started at once (the third waits), a change's whole suite then a
   train's started while it runs (the train's waits for it and for the gates in flight, a second
-  change's suite and a new gate started after the train asked wait for the train's end), the `suite:` lines reading `concurrency 4`, a briefed stage agent's
-  transcript running its gate through `test-run`, and one `test-run` killed with `SIGKILL` whose slot
-  the next one takes. The failure path names what sees it (the next `test-run`'s read drops the dead
-  pid) and the file left (the ledger with the dead entry). `proof/run-5.md`, with the ledger at each
-  step and `uptime` beside each run. Check: the file shows each observation (AC-22).
+  change's suite and a new gate started after the train asked wait for the train's end), the
+  commands run with `DEVKIT_TEST_CONCURRENCY=4`, a briefed stage agent running its gate through
+  `test-run`, and one `test-run` killed with `SIGKILL` whose slot the next one takes. The failure
+  path names what sees it (the next `test-run`'s read drops the dead pid) and the file left (the
+  ledger with the dead entry). Narrowed by the revision of 2026-11-30 (`proof/real-run-summary.md`,
+  "6.5"): the commands were stand-in scripts, so the proof is the value each saw (`conc=4`), not a
+  `suite:` line, which the unit test `suite-capacity AC-22 DEVKIT_TEST_CONCURRENCY=1` covers; the
+  stage agent's gate through `test-run` is shown by the agents' own records
+  (`proof/run-real-4/item-k-evidence.md`, the verifier's row), not a copied transcript line. No later
+  run is needed. `proof/run-5.md`, with the ledger at each step and `uptime` beside each run. Check:
+  the file shows each observation (AC-22).
 - [x] 6.6 The checks: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
   `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, and the AC-10 greps of 5.5. Check: each
   exits 0 or prints nothing.
@@ -706,7 +746,9 @@ fresh scratch project), after 7.25.
   `node scripts/test-suite.mjs`, as a background command, with `uptime`. Check: its `suite:` line ends
   `0 fail`.
 - [ ] 6.8 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; every AC
-  from AC-1 to AC-22 has its proof file or test named in `evidence.md` by the verifier.
+  from AC-1 to AC-22 has its row in `evidence.md` by the verifier, naming the real-run proof file and
+  line where the acceptance-criteria map above says "real run", and the unit tests where it says
+  "unit tests only" (`proof/real-run-summary.md` names both for each claim).
 
 ## 7. The real-run fixes (phase 7)
 

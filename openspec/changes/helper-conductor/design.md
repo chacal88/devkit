@@ -3742,6 +3742,16 @@ to the planner before round 5 ends).
   `5e07434c` (`proof/run-real-5.md` and `proof/run-real-5/`, brought into the branch with this
   revision): defect 18, decided by D-39; no record revision is needed for it (`ADR 0044` decision 12
   already has the tick's session drive the train as `/devkit train` does).
+- The owner's Mac's round 5 on `0b889100`, pushed as `origin/helper-conductor-mac-proof-6` at
+  `e560d064` (`proof/run-real-6.md` and `proof/run-real-6/`, brought into the branch with this
+  revision): two items from their line to ARCHIVED with no hand step after the setup merge; defects
+  16 and 18 fixed, 15b seen, 15 and 17 not exercised. `proof/real-run-summary.md` reads every claim
+  of tasks 6.1 to 6.5 against the proofs of all rounds; the revision narrows those tasks to what the
+  real runs proved and changes no decision of this design (D-1 to D-39 stand), and each claim only
+  unit tests prove that needs a later real run is a line of `openspec/roadmaps/coordinator.md`,
+  "Round 30". Round 5's two setup findings are the recipe's (section 6c, steps 1 and 2); the product
+  side of the second, a firing in another folder passing the tick hook silently, is the follow-up
+  line `tick-firing-in-another-folder`.
 
 ## Open Questions
 
@@ -3751,7 +3761,7 @@ to the planner before round 5 ends).
   list of text blocks: not captured in round 2; D-26 reads both, and the re-run of 6.1 copies one
   line of a tick's transcript into `proof/run-1.md`.
 - The cron interval is `*/5` unless task 6.1 shows the host needs another; that would revise AC-15.
-- A blocked firing's cost and the note's arrival: measured headless in task 3.6 (no stop case held);
-  on a scheduled firing they are measured in task 6.1, after phases 4 and 5, and either failing there
-  sends the plan back to the planner, the readiness review and the owner's approval (D-1, the residual
-  risk).
+- A blocked firing's cost and the note's arrival: measured headless in task 3.6 (no stop case held)
+  and on the scheduled firings of task 6.1 (`proof/p5-empty-tick.md`, "Scheduled firing": the hook ran
+  on every firing, a blocked one read 0 turns, the note reached the session): settled, no stop case
+  of D-1 held.
