@@ -447,11 +447,17 @@ export function testsRan(text, file) {
   return count;
 }
 
+// The user settings a developer carries in the shell or in the settings `env`: a test file reads none of them from the ambient
+// environment, it sets the ones it needs (CONTRIBUTING.md). `DEVKIT_SUITE_GIT` is the runner's own and stays.
+const USER_SETTING_VARIABLES = ['DEVKIT_CLAIM_STALE_MS', 'DEVKIT_STATE_DIR', 'DEVKIT_HOOK_LOG', 'DEVKIT_TRAIN_IDLE_MS', 'DEVKIT_POLL_SECONDS', 'DEVKIT_HOST', 'DEVKIT_TEST_CONCURRENCY'];
+const USER_SETTING_PREFIX = 'CLAUDE_PLUGIN_OPTION_';
+
 function runFile(file, place, options, root, runRoot, running, judged = false) {
   const folder = join(runRoot, String(place).padStart(2, '0')); // the place alone: a Unix socket path under it must stay short (runRootLimit)
   mkdirSync(folder);
   const env = { ...process.env, TMPDIR: folder };
   if (options.realGit) env.DEVKIT_SUITE_GIT = 'real'; // a train branch's whole run is the real-git run (ADR 0041 D-6, D-10)
+  for (const name of Object.keys(env)) if (USER_SETTING_VARIABLES.includes(name) || name.startsWith(USER_SETTING_PREFIX)) delete env[name];
   delete env.NODE_TEST_CONTEXT; // a nested `node --test` would otherwise act as a child runner and write serialized reports
   const ranFile = join(runRoot, `${String(place).padStart(2, '0')}.ran`); // beside the file's TMPDIR, so the leftover check does not see it
   const reporters = judged
