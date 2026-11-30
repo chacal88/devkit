@@ -752,7 +752,7 @@ met.
   for 6.6 and 6.7 is task 7.26's: `proof/checks-final.txt` for 6.6, and for 6.7 the train's command on
   a simulated train head built from `efc08111` (`proof/gate-final-train-head.txt`, `suite: 80 files,
   4884 tests, 4880 pass, 0 fail, 744.2s`); 6.7 is met again with 7.26 ticked.
-- [ ] 6.8 Gate (after 7.26): `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; every AC
+- [x] 6.8 Gate (after 7.26): `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; every AC
   from AC-1 to AC-22 has its row in `evidence.md` by the verifier, naming the real-run proof file and
   line where the acceptance-criteria map above says "real run", and the unit tests where it says
   "unit tests only" (`proof/real-run-summary.md` names both for each claim).
