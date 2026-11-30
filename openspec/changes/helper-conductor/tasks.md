@@ -632,7 +632,8 @@ phase 7's gate (7.9), on the recipe `proof/real-run-recipe.md` as D-31 rewrote i
 `c` read as `item-a`, `item-b`, `item-c` (ids `open` accepts, D-27), the items run on the full
 script (`schema: devkit`), a mid-stage end kills the session's process, and 6.1's regex part is the
 record of task 7.7 (both forms stay, D-4). Tasks 6.6 and 6.7 stay ticked for round 2 and ran again in
-7.8, and again in 7.24 after 7.23. Round 5 (the recipe's section 6c, a fresh scratch project, packs
+7.8, again in 7.24 after 7.23, and again in 7.26 after the merge of `origin/main` `9542659a`
+(`142bb0a0`). Round 5 (the recipe's section 6c, a fresh scratch project, packs
 from `0b889100`) ran after 7.25 (`proof/run-real-6.md`): two items went from their line to ARCHIVED
 with no hand step after the setup merge, and the run ended itself `done`.
 
@@ -747,10 +748,17 @@ met.
 - [x] 6.7 Conductor: the whole suite after the last merge of the base, alone on the machine:
   `node scripts/test-suite.mjs`, as a background command, with `uptime`. Check: its `suite:` line ends
   `0 fail`.
-- [ ] 6.8 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; every AC
+  After the merge at `142bb0a0` the run of record for 6.6 and 6.7 is task 7.26's (the train's command
+  on a simulated train head built from `142bb0a0`); 6.7 is met again when 7.26 is ticked.
+- [ ] 6.8 Gate (after 7.26): `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; every AC
   from AC-1 to AC-22 has its row in `evidence.md` by the verifier, naming the real-run proof file and
   line where the acceptance-criteria map above says "real run", and the unit tests where it says
   "unit tests only" (`proof/real-run-summary.md` names both for each claim).
+  The own-files row of `evidence.md` is taken at the final head of the branch: when no commit that
+  changes product or test code follows `142bb0a0`, 7.26's `--own-files` run at `142bb0a0`
+  (`proof/own-files-7.26.txt`) serves as that row and only `python3 scripts/check.py` is run again
+  at the final head; otherwise `--own-files` is run again at the final head into
+  `proof/gate-6.8-own-files.txt`.
 
 ## 7. The real-run fixes (phase 7)
 
@@ -792,7 +800,7 @@ layer and its suite. No test file is added or moved; `scripts/test-map.json` get
 7.13's commit (D-15); task 7.16's tests go in `roadmap-named.test.mjs`, already a test of
 `roadmap-loop.mjs` in the map. The tasks run in the order listed (7.10 to 7.13 and 7.15, then 7.14 and
 7.16, then 7.17 to 7.19, then 7.20a, 7.20, 7.20b, 7.21 and 7.22, before 7.8, and 7.9; then 7.23,
-7.24, and 7.25 last). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
+7.24, and 7.25; then 7.26 after the merge at `142bb0a0`, before 6.8). Run each file through `node scripts/test-suite.mjs`, never bare `node --test`.
 
 - [x] 7.1 The record (D-26, D-28): the adr-author already revised `ADR 0044` at `dd27f311` (its context
   bullet on probe 2's envelope names the real firing's form, the tag first with no header; decision
@@ -1017,8 +1025,9 @@ The merge of `origin/main` at `9542659a` (D-40) is no task: its merge commit car
 rules' tests, the `joined board:` and `joined usage:` tests, `T-3`, `T-9`, `T-21` and `T-23` of
 `plugins/openspec/hooks/roadmap-board.test.mjs` (suite roadmap-board) and the two config tests of
 `plugins/openspec/hooks/guard.test.mjs` (`helper-conductor config: ...`, `multi-roadmaps D-14
-config: ...`, suite guard); they run in the gates taken again on the merge commit, with
-`node scripts/test-suite.mjs --own-files` selecting both files.
+config: ...`, suite guard); they run in task 7.26's gates on `142bb0a0` (the whole suite on a
+simulated train head built from it, and `node scripts/test-suite.mjs --own-files`, which selects
+both files), and the own-files row of 6.8 reads 7.26's run when no product or test commit follows.
 
 - [x] 7.17 `test-run` keeps an inline command's words (D-37 (a), the Mac's defect 11): D-37's 7.17 rows
   first, test first (the new several-words test and the empty-first-word case seen red, the
@@ -1251,6 +1260,28 @@ config: ...`, suite guard); they run in the gates taken again on the merge commi
   background command with `uptime`; `proof/checks-6.6.txt` and `proof/suite-6.7.txt` replaced with
   the new runs. Check: each check exits 0, and the `suite:` line ends `0 fail`.
 - [x] 7.25 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, after 7.23 and 7.24.
+- [ ] 7.26 Conductor: 6.6's checks and 6.7's whole suite again after the merge of `origin/main`
+  `9542659a` at `142bb0a0` (D-40), before 6.8. Taken on the owner's Mac by the Mac proof session (the
+  faster machine), alone on that machine, each run a background command with `uptime` beside it:
+  1. A simulated train head: `origin/main` (`9542659a`) joined with `142bb0a0` by
+     `node plugins/openspec/hooks/release-merge.mjs --merge`, as 7.24 built its head; its hash, its
+     two parents and the join's diff against `142bb0a0` into `proof/train-head-7.26.txt`.
+  2. On that train head: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
+     `node plugins/compozy/kit/scripts/gen-agents.mjs --check` and the AC-10 greps of 5.5, into
+     `proof/checks-7.26.txt`; then the train's command
+     `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs && python3 scripts/check.py`, into
+     `proof/suite-7.26.txt`.
+  3. On `142bb0a0` (or a plan-only commit on top of it): `node scripts/test-suite.mjs --own-files`
+     (the fake git, `proof/own-files-7.26.txt`),
+     `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files` (`proof/own-files-real-7.26.txt`)
+     and `node scripts/test-suite.mjs --own-files --direct` (`proof/own-files-direct-7.26.txt`).
+  The Mac proof session pushes the files on the side branch `origin/helper-conductor-mac-proof-7` (or
+  the branch it names in its report), and they are brought into `proof/` of this change. Only commits
+  that change product or test code need these gates again: a plan-only commit on top of `142bb0a0`
+  (files under `openspec/` or `docs/adr/` only, such as `884382e8`) does not, and
+  `python3 scripts/check.py` at the final head covers it. Check: each file names `142bb0a0` (or the
+  train head built from it), each check exits 0 or prints nothing, and each run ends `0 fail` with
+  exit 0 (the `suite:` line of each `test-suite.mjs` run ends `0 fail`).
 
 ## Workflow follow-up
 

@@ -38,7 +38,7 @@ claim that needs a later real run has its line in `openspec/roadmaps/coordinator
 | The tick's stop refused once while its claim had no wait (a `stop` line) | proven | `run-real-3.md:36`, `run-real-3/hook-round2.jsonl:7,55,70` (`refuse claim-open`) |
 | `a`'s review round run as the Workflow (`Path: workflow`) | proven | `run-1.md:78`, `run-real-2/item-a-review.md:4` |
 | The drive's turns each ended after a background hand-off and woken by its notice | proven | `run-real-6/hook.jsonl:3-9` (`agent`, `stop allow background-task`, `subagent-stop`, then the next `agent` of the same session); `run-real-3.md:37` |
-| `a`'s plan approval as one line shown in the typed session and answered there (AC-7) | narrowed: the line and its request are proven; the owner's typed answer is not (it needs the owner typing in a session) | line: `run-1.md:99-105`, `run-real-3.md:40,133-134`; unit: `roadmap-loop-conductor.test.mjs:652`, `:821`, `:839`, `:861` |
+| `item-b`'s and `item-d`'s plan approval as one line shown in the typed session and answered there (AC-7) | narrowed: the line and its request are proven; the owner's typed answer is not (it needs the owner typing in a session) | line: `run-1.md:99-105`, `run-real-3.md:40,133-134`; unit: `roadmap-loop-conductor.test.mjs:652`, `:821`, `:839`, `:861` |
 | `/devkit roadmap stop`: the run file's `ended` | proven for the script call | `run-1.md:107-112`, `run-real-2/run-file-after-stop.json`; the run's own end `done`: `run-real-6/run-file-final.json:20` |
 | The next firing blocked with no model call | proven | `run-1.md:110-111`, `run-real-3.md:35` (17:06:43) |
 | The `@run` line said once in the typed session | narrowed: the `@run` line is recorded once in the run file; said in the typed session not proven (no typed session) | `run-real-6/run-file-final.json:45`, `run-1.md:112`; unit: `roadmap-loop-conductor.test.mjs:483`, `:892` |
@@ -145,8 +145,8 @@ are met; the real run is their second reading.
 | The archive pull request merged with `--auto --squash --match-head-commit` at the checked head, no "clean status" refusal | proven | `run-real-6.md:30` |
 | Defect 15: a `CLEAN` train pull request merged directly (`merge-train`, the body, the three SHAs) | not proven: both trains' checks were still running at the read | `run-real-6.md:28,36`; unit: `delivery-train-next.test.mjs:246`, `:256`, `:271`, `:292`, `:348`, `delivery-train-after.test.mjs:932`, `:958` |
 | Defect 15b's idle part: a train claim with no work at it taken over 15 minutes after its heartbeat | not proven: no train session ended early | `run-real-5.md:31`, `run-real-6.md:50`; unit: `roadmap-loop-conductor.test.mjs:1097`, `:1113`, `:1127`, `tick-gate.test.mjs:488` |
-| Defect 17: a refused write ends `blocked: write-refused` | not proven: nothing was refused (`tick-refusals.jsonl` never created) | `run-real-6.md:39`; unit: `guard.test.mjs:2592`, `roadmap-loop-conductor.test.mjs:684`, `:697`, `:706` |
-| Section 6c's two typed D-39 checks (`train/99` refused while a train claim is live, then refused by rule 4) | not proven: not run | `run-real-6.md:50`; unit: `guard.test.mjs:2540`, `:2564` |
+| Defect 17: a refused write ends `blocked: write-refused` | not proven: nothing was refused (`tick-refusals.jsonl` never created) | `run-real-6.md:39`; unit: `guard.test.mjs:2604`, `roadmap-loop-conductor.test.mjs:684`, `:697`, `:706` |
+| Section 6c's two typed D-39 checks (`train/99` refused while a train claim is live, then refused by rule 4) | not proven: not run | `run-real-6.md:50`; unit: `guard.test.mjs:2552`, `:2576` |
 
 Lines: `conductor-real-run-direct-train-merge`, `conductor-real-run-idle-train-claim`,
 `conductor-real-run-write-refused`, `conductor-real-run-typed-train-pr-refusals`.
