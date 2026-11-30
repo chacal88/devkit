@@ -1,0 +1,39 @@
+{
+  "resolution_source": "flag",
+  "items": [
+    {
+      "workspace_id": "ws_6555bc23c09acd10",
+      "profile_id": "00000000000000000000000000",
+      "loop_run_id": "looprun-c2abcf99497ecea9",
+      "loop_name": "devkit-change",
+      "generation": 3,
+      "node_id": "ask_grill_triaged",
+      "item_index": 0,
+      "kind": "ask",
+      "state": "pending",
+      "prompt": "[scope] Which file holds mul(a, b): src/add.mjs alongside add(), or a new, broader src/math.mjs — and if a new file, does add() move into it too (with src/add.mjs removed or kept as a re-export), or does add() stay where it is?",
+      "context": {},
+      "expect": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer"
+        ],
+        "type": "object"
+      },
+      "decisions": [
+        "respond"
+      ],
+      "agents": "deny",
+      "opened_at": "2026-11-29T11:13:00.472897Z"
+    }
+  ],
+  "aggregates": {
+    "pending": 1
+  },
+  "next_cursor": ""
+}

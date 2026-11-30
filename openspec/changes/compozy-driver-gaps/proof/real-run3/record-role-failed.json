@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "handed": null,
+  "stage": null,
+  "failed": null,
+  "handOffs": [
+    {
+      "key": "Change add-pow (devkit-lite script), stage proposal: write the plan files the script still lacks, from proposal on, each from `openspec instructions <artifact> --change add-pow`. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-pow on branch add-pow; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-pow && ; do not fetch. Write the change's files in English.",
+      "family": "opus",
+      "failed": false,
+      "at": "2026-11-29T19:36:38.172Z"
+    },
+    {
+      "key": "Change add-pow (devkit-lite script), stage implementation: step implement {\"step\":\"implement\",\"reason\":\"phase 1 has unticked tasks: 1.1, 1.2\",\"phase\":1}. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-pow on branch add-pow; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-pow && ; do not fetch. Write the change's files in English.",
+      "family": "sonnet",
+      "failed": false,
+      "at": "2026-11-29T19:38:56.522Z"
+    },
+    {
+      "key": "Change add-pow (devkit-lite script), stage implementation: step implement {\"step\":\"implement\",\"reason\":\"phase 2 has unticked tasks: 2.1, 2.2\",\"phase\":2}. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-pow on branch add-pow; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-pow && ; do not fetch. Write the change's files in English.",
+      "family": "sonnet",
+      "failed": true,
+      "at": "2026-11-29T19:42:11.540Z"
+    },
+    {
+      "key": "Change add-pow (devkit-lite script), stage implementation: step implement {\"step\":\"implement\",\"reason\":\"phase 2 has unticked tasks: 2.1, 2.2\",\"phase\":2}. Work only in /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-pow on branch add-pow; every file path is absolute under it; start every Bash command with cd /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-pow && ; do not fetch. Write the change's files in English.",
+      "family": "opus",
+      "failed": true,
+      "at": "2026-11-29T19:44:54.101Z"
+    }
+  ],
+  "answers": {
+    "grill": [],
+    "approvalNotes": null,
+    "retro": null,
+    "mockup": null
+  }
+}

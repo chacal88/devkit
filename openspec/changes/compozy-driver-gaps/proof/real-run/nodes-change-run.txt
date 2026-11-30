@@ -1,0 +1,164 @@
+failed
+1 read 0 succeeded 11:05:21 sess_09f4640546dd520f050b1eb4aaf2d5b9
+1 confirm 0 succeeded  
+1 by_kind 0 succeeded  
+1 run_role 0 succeeded 11:05:42 sess_ac7ee745a03a10f495cdf01fb60ea46f
+1 after_role 0 succeeded  
+2 read 0 succeeded 11:07:45 sess_c79a8d95b00f9ea3627b3af7883d1052
+2 confirm 0 succeeded  
+2 by_kind 0 succeeded  
+2 run_role 0 succeeded 11:08:04 sess_65ec427cea792010d5247c2afe62d383
+2 after_role 0 succeeded  
+2 run_triage 0 succeeded 11:09:23 sess_ab5b722b394c44b49550a4f09b67e0ce
+2 triage_route 0 succeeded  
+2 record_triage 0 succeeded  
+3 read 0 succeeded 11:10:03 sess_3fe0ba74c8cd201d65b11a5a16b96b73
+3 confirm 0 succeeded  
+3 by_kind 0 succeeded  
+3 run_role 0 succeeded 11:10:27 sess_cfe0cd99f47904633d73b1bc7b67051c
+3 after_role 0 succeeded  
+3 run_triage 0 succeeded 11:12:15 sess_720bbe55b84187c91fc65f7d4f9c1f9a
+3 triage_route 0 succeeded  
+3 ask_grill_triaged 0 succeeded  
+3 record_grill_triaged 0 succeeded  
+4 read 0 succeeded 11:13:11 sess_7b68e9866dcc6b04c74d726adb4fff15
+4 confirm 0 succeeded  
+4 by_kind 0 succeeded  
+4 run_role 0 succeeded 11:13:34 sess_d5ed9d74fe8e3d26b73454373a762fb5
+4 after_role 0 succeeded  
+5 read 0 succeeded 11:15:14 sess_7d44a23a6a9eb4d6f47be5abf88691aa
+5 confirm 0 succeeded  
+5 by_kind 0 succeeded  
+5 run_role 0 succeeded 11:15:31 sess_611f407aa6d40811cb1357d3f7a9a097
+5 after_role 0 succeeded  
+5 record_outcome 0 succeeded  
+6 read 0 succeeded 11:20:30 sess_6eb825312bd9602d1af64efb32ed9c50
+6 confirm 0 succeeded  
+6 by_kind 0 succeeded  
+6 ask_blocked 0 succeeded  
+6 blocked_route 0 succeeded  
+6 retry_blocked 0 succeeded  
+7 read 0 succeeded 11:22:01 sess_6e12b5cd0938adf4f49327e36a20c5fd
+7 confirm 0 succeeded  
+7 by_kind 0 succeeded  
+7 run_role 0 succeeded 11:22:24 sess_cd5c2c6b1f5dc241dff7c48b1ed66f13
+7 after_role 0 succeeded  
+7 record_outcome 0 succeeded  
+8 read 0 succeeded 11:23:44 sess_8ea22812704850ee6104dc77b3a30b22
+8 confirm 0 failed  
+9 read 0 succeeded 11:24:14 sess_7102f4ba22297a5af642ff428a2bb3ff
+9 confirm 0 succeeded  
+9 by_kind 0 succeeded  
+9 phase_gate 0 succeeded  
+10 read 0 succeeded 11:24:39 sess_49f515f1b972216ca676d2a239b88a66
+10 confirm 0 succeeded  
+10 by_kind 0 succeeded  
+10 run_role 0 succeeded 11:25:01 sess_c3e16380772a62488bcb6cd7b50ecfb5
+10 after_role 0 succeeded  
+10 record_outcome 0 succeeded  
+11 read 0 succeeded 11:29:31 sess_7061f56a504e0dee7fd9ada3a338d4a6
+11 confirm 0 succeeded  
+11 by_kind 0 succeeded  
+11 run_role 0 succeeded 11:29:57 sess_9775c9c1e9beb23e2da8073cfe3cba0c
+11 after_role 0 succeeded  
+11 record_outcome 0 succeeded  
+12 read 0 succeeded 11:31:53 sess_f6cece3a13efac26b74346fc1505e06b
+12 confirm 0 succeeded  
+12 by_kind 0 succeeded  
+12 run_role 0 succeeded 11:32:16 sess_d63e9602faf8588f908f95a2f80be8a5
+12 after_role 0 succeeded  
+12 record_outcome 0 succeeded  
+13 read 0 succeeded 11:34:15 sess_65e23690bc13dcee0baa0106d9002365
+13 confirm 0 succeeded  
+13 by_kind 0 succeeded  
+13 run_role 0 succeeded 11:34:38 sess_be0fd1a12b14b6e9cee2f8a3f02d865a
+13 after_role 0 succeeded  
+13 record_outcome 0 succeeded  
+14 read 0 succeeded 11:36:22 sess_9c2594e729930958e7b0ecd38a631862
+14 confirm 0 succeeded  
+14 by_kind 0 succeeded  
+14 ask_blocked 0 succeeded  
+14 blocked_route 0 succeeded  
+14 retry_blocked 0 succeeded  
+15 read 0 succeeded 11:37:22 sess_575ab1ee26182ea7ad2681ffa4352c14
+15 confirm 0 succeeded  
+15 by_kind 0 succeeded  
+15 run_role 0 succeeded 11:37:43 sess_2f5b1704d43ae4059f1e3f90302fa8eb
+15 after_role 0 succeeded  
+15 record_outcome 0 succeeded  
+16 read 0 succeeded 11:39:28 sess_6b4cdeda37e000e941c1eb49534d58d4
+16 confirm 0 succeeded  
+16 by_kind 0 succeeded  
+16 phase_gate 0 succeeded  
+17 read 0 succeeded 11:39:53 sess_e0729cace65aab95f11b821c6e575f4d
+17 confirm 0 succeeded  
+17 by_kind 0 succeeded  
+17 run_role 0 succeeded 11:40:17 sess_ee406c39cd0159ed086fd91ba82cf61a
+17 after_role 0 succeeded  
+17 record_outcome 0 succeeded  
+18 read 0 succeeded 11:41:37 sess_bdc3a1e6246b1c1907ea0b19c2563562
+18 confirm 0 succeeded  
+18 by_kind 0 succeeded  
+18 run_step 0 succeeded  
+19 read 0 succeeded 11:42:04 sess_aea1ea36547a5e15299fffc9949972b0
+19 confirm 0 succeeded  
+19 by_kind 0 succeeded  
+19 run_role 0 succeeded 11:42:29 sess_6a8c24def29d28aebf7c666e1d7b0d46
+19 after_role 0 succeeded  
+19 record_outcome 0 succeeded  
+20 read 0 succeeded 11:45:28 sess_29ad0ee205f52742d37d6630602d07b9
+20 confirm 0 succeeded  
+20 by_kind 0 succeeded  
+20 run_role 0 succeeded 11:45:53 sess_5e88442ced5a615746110ac1fb8607d9
+20 after_role 0 succeeded  
+20 record_outcome 0 succeeded  
+21 read 0 succeeded 11:47:14 sess_e680c1f4c24c2f148363247f9e59fdc1
+21 confirm 0 succeeded  
+21 by_kind 0 succeeded  
+21 run_review 0 succeeded 11:47:39 
+22 read 0 succeeded 12:06:54 sess_f8b109d2b78032e8bc44f9ccdc45b240
+22 confirm 0 succeeded  
+22 by_kind 0 succeeded  
+22 run_role 0 succeeded 12:07:20 sess_44d47917841d0ac0cbb4f2145b0e12ea
+22 after_role 0 succeeded  
+22 record_outcome 0 succeeded  
+23 read 0 succeeded 12:09:59 sess_c7b9c7f274b78af532fd33c6e6237a74
+23 confirm 0 succeeded  
+23 by_kind 0 succeeded  
+23 run_role 0 succeeded 12:10:23 sess_93842a191cdbb1020e204adfc28a9692
+23 after_role 0 succeeded  
+23 record_outcome 0 succeeded  
+24 read 0 succeeded 12:11:15 sess_1884f8d2928d4dbf60a29418501af044
+24 confirm 0 succeeded  
+24 by_kind 0 succeeded  
+24 run_role 0 succeeded 12:11:49 sess_d27f7438de1041522b3f891c18ad1988
+24 after_role 0 succeeded  
+24 record_outcome 0 succeeded  
+25 read 0 succeeded 12:17:06 sess_d826eac08c4a4803887f90fa0753cfc7
+25 confirm 0 succeeded  
+25 by_kind 0 succeeded  
+25 run_role 0 succeeded 12:17:44 sess_cbe54d949453d4130ada7dcda4660c15
+25 after_role 0 succeeded  
+25 record_outcome 0 succeeded  
+26 read 0 succeeded 12:18:46 sess_f936285a83db82ca7c9d1526606e6b39
+26 confirm 0 succeeded  
+26 by_kind 0 succeeded  
+26 run_review 0 succeeded 12:19:12 
+27 read 0 succeeded 12:36:37 sess_0d997f417c1861cd4d02da26bacdf60f
+27 confirm 0 failed  
+28 read 0 succeeded 12:37:11 sess_d208d86e67c5f35051a25f87fb8c8277
+28 confirm 0 succeeded  
+28 by_kind 0 succeeded  
+28 run_role 0 succeeded 12:37:39 sess_96d0fe74857d2743365cb6e072dec133
+28 after_role 0 succeeded  
+28 record_outcome 0 succeeded  
+29 read 0 succeeded 12:38:48 sess_f90f73e76e376ae8602be28817da6d3c
+29 confirm 0 succeeded  
+29 by_kind 0 succeeded  
+29 run_role 0 succeeded 12:39:39 sess_5a058c804cc2311a032b876a8a163780
+29 after_role 0 succeeded  
+29 record_outcome 0 succeeded  
+30 read 0 succeeded 12:40:44 sess_ebc6a07547cfc8961a51921cf57582cd
+30 confirm 0 succeeded  
+30 by_kind 0 succeeded  
+30 end_boarded 0 succeeded  

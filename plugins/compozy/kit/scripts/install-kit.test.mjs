@@ -24,7 +24,7 @@ const SETUP_DIR = join(here, '..');
 // The agents are the folders of templates/agents, sorted (the installer lists them at run time too); the set itself is
 // pinned by gen-agents.test.mjs, here only that no shell of the old kit is among them.
 const AGENTS = readdirSync(join(SETUP_DIR, 'templates', 'agents')).sort();
-const LOOPS = ['devkit-change', 'devkit-review', 'devkit-roadmap'];
+const LOOPS = ['devkit-change', 'devkit-review', 'devkit-roadmap', 'devkit-train'];
 const KIT_FILES = [
   'config.toml',
   'README.md',
@@ -99,6 +99,27 @@ test('field-fixes 8 kit: a re-run with a changed template updates an unedited fi
   assert.equal(stateOf(r.out, 'config.toml'), 'same');
   assert.match(readFileSync(sb.compozy('config.toml'), 'utf8'), /timezone = "Europe\/Lisbon"/, 'the recorded input is reused');
   assert.equal(manifestOf(sb).files['README.md'], sha256(readFileSync(sb.compozy('README.md'))));
+});
+
+test('compozy-driver-gaps AC-3 kit-setup: a re-run over a kit with three loops writes devkit-train and updates the files the project did not edit', (t) => {
+  const sb = sandbox(t);
+  assert.equal(sb.run(sb.root).status, 0);
+  // The kit as the earlier release installed it: no train loop, no digest for it.
+  const TRAIN = 'loops/devkit-train/loop.yaml';
+  rmSync(sb.compozy('loops', 'devkit-train'), { recursive: true });
+  const manifest = manifestOf(sb);
+  delete manifest.files[TRAIN];
+  writeFileSync(sb.compozy('kit-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  const template = join(sb.setup, 'templates', 'loops', 'devkit-change', 'loop.yaml');
+  writeFileSync(template, `${readFileSync(template, 'utf8')}# a later line of the template\n`);
+  const r = sb.run(sb.root);
+  assert.equal(r.status, 0, r.err);
+  assert.equal(stateOf(r.out, TRAIN), 'create');
+  assert.equal(stateOf(r.out, LOOP), 'update');
+  assert.equal(stateOf(r.out, 'loops/devkit-review/loop.yaml'), 'same');
+  const after = manifestOf(sb);
+  assert.equal(after.files[TRAIN], sha256(readFileSync(sb.compozy(TRAIN))), 'a digest is recorded for the new loop');
+  for (const file of KIT_FILES) assert.equal(after.files[file], sha256(readFileSync(sb.compozy(file))), `digest of ${file}`);
 });
 
 test('field-fixes 8 kit: a file already equal to its rendering is reported same, not written, and its digest recorded', (t) => {
@@ -321,13 +342,13 @@ test('compozy-kit AC-8: the installer over a scratch copy of the old kit writes 
   assert.deepEqual(JSON.parse(sb.run(sb.root, '--json').out).dropped, [], 'the second run drops nothing');
 });
 
-test('compozy-kit templates: the default agent, the three inputs, the three loops and the README match D-10', () => {
+test('compozy-kit templates: the default agent, the three inputs, the four loops and the README match D-10', () => {
   const read = (...p) => readFileSync(join(SETUP_DIR, 'templates', ...p), 'utf8');
   assert.match(read('config.toml'), /^agent = "change-coordinator"$/m);
   assert.doesNotMatch(read('config.toml').replace('__TIMEZONE__', ''), /__[A-Z_]+__/, 'the config holds no token but the timezone');
   const tokens = Object.keys(JSON.parse(read('substitutions.json')).placeholders);
   assert.deepEqual(tokens.sort(), ['__MOCKUP__', '__SCREEN_MAP__', '__TIMEZONE__']);
-  assert.deepEqual(readdirSync(join(SETUP_DIR, 'templates', 'loops')).sort(), LOOPS, 'the three loops, and no openspec-change');
+  assert.deepEqual(readdirSync(join(SETUP_DIR, 'templates', 'loops')).sort(), LOOPS, 'the four loops, and no openspec-change');
   assert.equal(AGENTS.length, 21);
   for (const old of RETIRED_AGENTS) assert.ok(!AGENTS.includes(old), `${old} is not an agent of the kit`);
   const readme = read('README.md');

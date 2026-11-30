@@ -1,0 +1,448 @@
+{
+  "resolution_source": "flag",
+  "run_id": "looprun-c2abcf99497ecea9",
+  "head_seq": 447,
+  "entries": [
+    {
+      "seq": 351,
+      "first_seq": 351,
+      "kind": "gate_verdict",
+      "generation": 23,
+      "node_id": "record_outcome",
+      "title": "Approval \"record_outcome\": pass",
+      "at": "2026-11-29T12:11:15.072839Z"
+    },
+    {
+      "seq": 352,
+      "first_seq": 352,
+      "kind": "route_taken",
+      "generation": 23,
+      "node_id": "after_role",
+      "title": "The run chose a route",
+      "at": "2026-11-29T12:11:15.072839Z"
+    },
+    {
+      "seq": 354,
+      "first_seq": 354,
+      "kind": "node_succeeded",
+      "generation": 23,
+      "node_id": "turn_end",
+      "title": "Step turn_end succeeded",
+      "at": "2026-11-29T12:11:15.19775Z"
+    },
+    {
+      "seq": 356,
+      "first_seq": 356,
+      "kind": "generation_started",
+      "generation": 24,
+      "title": "Round 24 started",
+      "at": "2026-11-29T12:11:15.244191Z"
+    },
+    {
+      "seq": 359,
+      "first_seq": 359,
+      "kind": "node_succeeded",
+      "generation": 24,
+      "node_id": "read",
+      "title": "Step read succeeded",
+      "at": "2026-11-29T12:11:33.699848Z"
+    },
+    {
+      "seq": 361,
+      "first_seq": 361,
+      "kind": "gate_verdict",
+      "generation": 24,
+      "node_id": "confirm",
+      "title": "Approval \"confirm\": pass",
+      "at": "2026-11-29T12:11:49.317343Z"
+    },
+    {
+      "seq": 362,
+      "first_seq": 362,
+      "kind": "route_taken",
+      "generation": 24,
+      "node_id": "by_kind",
+      "title": "The run chose a route",
+      "at": "2026-11-29T12:11:49.317343Z"
+    },
+    {
+      "seq": 365,
+      "first_seq": 365,
+      "kind": "node_succeeded",
+      "generation": 24,
+      "node_id": "run_role",
+      "title": "Step run_role succeeded",
+      "at": "2026-11-29T12:17:05.915048Z"
+    },
+    {
+      "seq": 367,
+      "first_seq": 367,
+      "kind": "gate_verdict",
+      "generation": 24,
+      "node_id": "record_outcome",
+      "title": "Approval \"record_outcome\": pass",
+      "at": "2026-11-29T12:17:06.742445Z"
+    },
+    {
+      "seq": 368,
+      "first_seq": 368,
+      "kind": "route_taken",
+      "generation": 24,
+      "node_id": "after_role",
+      "title": "The run chose a route",
+      "at": "2026-11-29T12:17:06.742445Z"
+    },
+    {
+      "seq": 370,
+      "first_seq": 370,
+      "kind": "node_succeeded",
+      "generation": 24,
+      "node_id": "turn_end",
+      "title": "Step turn_end succeeded",
+      "at": "2026-11-29T12:17:06.865822Z"
+    },
+    {
+      "seq": 372,
+      "first_seq": 372,
+      "kind": "generation_started",
+      "generation": 25,
+      "title": "Round 25 started",
+      "at": "2026-11-29T12:17:06.913386Z"
+    },
+    {
+      "seq": 375,
+      "first_seq": 375,
+      "kind": "node_succeeded",
+      "generation": 25,
+      "node_id": "read",
+      "title": "Step read succeeded",
+      "at": "2026-11-29T12:17:38.935315Z"
+    },
+    {
+      "seq": 377,
+      "first_seq": 377,
+      "kind": "gate_verdict",
+      "generation": 25,
+      "node_id": "confirm",
+      "title": "Approval \"confirm\": pass",
+      "at": "2026-11-29T12:17:44.065244Z"
+    },
+    {
+      "seq": 378,
+      "first_seq": 378,
+      "kind": "route_taken",
+      "generation": 25,
+      "node_id": "by_kind",
+      "title": "The run chose a route",
+      "at": "2026-11-29T12:17:44.065244Z"
+    },
+    {
+      "seq": 381,
+      "first_seq": 381,
+      "kind": "node_succeeded",
+      "generation": 25,
+      "node_id": "run_role",
+      "title": "Step run_role succeeded",
+      "at": "2026-11-29T12:18:45.574145Z"
+    },
+    {
+      "seq": 383,
+      "first_seq": 383,
+      "kind": "gate_verdict",
+      "generation": 25,
+      "node_id": "record_outcome",
+      "title": "Approval \"record_outcome\": pass",
+      "at": "2026-11-29T12:18:46.107812Z"
+    },
+    {
+      "seq": 384,
+      "first_seq": 384,
+      "kind": "route_taken",
+      "generation": 25,
+      "node_id": "after_role",
+      "title": "The run chose a route",
+      "at": "2026-11-29T12:18:46.107812Z"
+    },
+    {
+      "seq": 386,
+      "first_seq": 386,
+      "kind": "node_succeeded",
+      "generation": 25,
+      "node_id": "turn_end",
+      "title": "Step turn_end succeeded",
+      "at": "2026-11-29T12:18:46.227241Z"
+    },
+    {
+      "seq": 388,
+      "first_seq": 388,
+      "kind": "generation_started",
+      "generation": 26,
+      "title": "Round 26 started",
+      "at": "2026-11-29T12:18:46.272769Z"
+    },
+    {
+      "seq": 391,
+      "first_seq": 391,
+      "kind": "node_succeeded",
+      "generation": 26,
+      "node_id": "read",
+      "title": "Step read succeeded",
+      "at": "2026-11-29T12:19:06.626503Z"
+    },
+    {
+      "seq": 393,
+      "first_seq": 393,
+      "kind": "gate_verdict",
+      "generation": 26,
+      "node_id": "confirm",
+      "title": "Approval \"confirm\": pass",
+      "at": "2026-11-29T12:19:12.178378Z"
+    },
+    {
+      "seq": 394,
+      "first_seq": 394,
+      "kind": "route_taken",
+      "generation": 26,
+      "node_id": "by_kind",
+      "title": "The run chose a route",
+      "at": "2026-11-29T12:19:12.178378Z"
+    },
+    {
+      "seq": 396,
+      "first_seq": 396,
+      "kind": "node_succeeded",
+      "generation": 26,
+      "node_id": "run_review",
+      "title": "Step run_review succeeded",
+      "at": "2026-11-29T12:19:12.383493Z"
+    },
+    {
+      "seq": 399,
+      "first_seq": 399,
+      "kind": "node_succeeded",
+      "generation": 26,
+      "node_id": "turn_end",
+      "title": "Step turn_end succeeded",
+      "at": "2026-11-29T12:36:36.992384Z"
+    },
+    {
+      "seq": 401,
+      "first_seq": 401,
+      "kind": "generation_started",
+      "generation": 27,
+      "title": "Round 27 started",
+      "at": "2026-11-29T12:36:37.038695Z"
+    },
+    {
+      "seq": 404,
+      "first_seq": 404,
+      "kind": "node_succeeded",
+      "generation": 27,
+      "node_id": "read",
+      "title": "Step read succeeded",
+      "at": "2026-11-29T12:36:57.459321Z"
+    },
+    {
+      "seq": 406,
+      "first_seq": 406,
+      "kind": "gate_verdict",
+      "generation": 27,
+      "node_id": "confirm",
+      "title": "Approval \"confirm\": revise",
+      "at": "2026-11-29T12:37:11.199607Z"
+    },
+    {
+      "seq": 407,
+      "first_seq": 407,
+      "kind": "generation_started",
+      "generation": 28,
+      "title": "Round 28 started",
+      "at": "2026-11-29T12:37:11.199607Z"
+    },
+    {
+      "seq": 410,
+      "first_seq": 410,
+      "kind": "node_succeeded",
+      "generation": 28,
+      "node_id": "read",
+      "title": "Step read succeeded",
+      "at": "2026-11-29T12:37:33.007805Z"
+    },
+    {
+      "seq": 412,
+      "first_seq": 412,
+      "kind": "gate_verdict",
+      "generation": 28,
+      "node_id": "confirm",
+      "title": "Approval \"confirm\": pass",
+      "at": "2026-11-29T12:37:39.508874Z"
+    },
+    {
+      "seq": 413,
+      "first_seq": 413,
+      "kind": "route_taken",
+      "generation": 28,
+      "node_id": "by_kind",
+      "title": "The run chose a route",
+      "at": "2026-11-29T12:37:39.508874Z"
+    },
+    {
+      "seq": 416,
+      "first_seq": 416,
+      "kind": "node_succeeded",
+      "generation": 28,
+      "node_id": "run_role",
+      "title": "Step run_role succeeded",
+      "at": "2026-11-29T12:38:47.425958Z"
+    },
+    {
+      "seq": 418,
+      "first_seq": 418,
+      "kind": "gate_verdict",
+      "generation": 28,
+      "node_id": "record_outcome",
+      "title": "Approval \"record_outcome\": pass",
+      "at": "2026-11-29T12:38:48.102465Z"
+    },
+    {
+      "seq": 419,
+      "first_seq": 419,
+      "kind": "route_taken",
+      "generation": 28,
+      "node_id": "after_role",
+      "title": "The run chose a route",
+      "at": "2026-11-29T12:38:48.102465Z"
+    },
+    {
+      "seq": 421,
+      "first_seq": 421,
+      "kind": "node_succeeded",
+      "generation": 28,
+      "node_id": "turn_end",
+      "title": "Step turn_end succeeded",
+      "at": "2026-11-29T12:38:48.22917Z"
+    },
+    {
+      "seq": 423,
+      "first_seq": 423,
+      "kind": "generation_started",
+      "generation": 29,
+      "title": "Round 29 started",
+      "at": "2026-11-29T12:38:48.280311Z"
+    },
+    {
+      "seq": 426,
+      "first_seq": 426,
+      "kind": "node_succeeded",
+      "generation": 29,
+      "node_id": "read",
+      "title": "Step read succeeded",
+      "at": "2026-11-29T12:39:18.189957Z"
+    },
+    {
+      "seq": 428,
+      "first_seq": 428,
+      "kind": "gate_verdict",
+      "generation": 29,
+      "node_id": "confirm",
+      "title": "Approval \"confirm\": pass",
+      "at": "2026-11-29T12:39:39.134922Z"
+    },
+    {
+      "seq": 429,
+      "first_seq": 429,
+      "kind": "route_taken",
+      "generation": 29,
+      "node_id": "by_kind",
+      "title": "The run chose a route",
+      "at": "2026-11-29T12:39:39.134922Z"
+    },
+    {
+      "seq": 432,
+      "first_seq": 432,
+      "kind": "node_succeeded",
+      "generation": 29,
+      "node_id": "run_role",
+      "title": "Step run_role succeeded",
+      "at": "2026-11-29T12:40:43.577439Z"
+    },
+    {
+      "seq": 434,
+      "first_seq": 434,
+      "kind": "gate_verdict",
+      "generation": 29,
+      "node_id": "record_outcome",
+      "title": "Approval \"record_outcome\": pass",
+      "at": "2026-11-29T12:40:44.136445Z"
+    },
+    {
+      "seq": 435,
+      "first_seq": 435,
+      "kind": "route_taken",
+      "generation": 29,
+      "node_id": "after_role",
+      "title": "The run chose a route",
+      "at": "2026-11-29T12:40:44.136445Z"
+    },
+    {
+      "seq": 437,
+      "first_seq": 437,
+      "kind": "node_succeeded",
+      "generation": 29,
+      "node_id": "turn_end",
+      "title": "Step turn_end succeeded",
+      "at": "2026-11-29T12:40:44.259316Z"
+    },
+    {
+      "seq": 439,
+      "first_seq": 439,
+      "kind": "generation_started",
+      "generation": 30,
+      "title": "Round 30 started",
+      "at": "2026-11-29T12:40:44.310607Z"
+    },
+    {
+      "seq": 442,
+      "first_seq": 442,
+      "kind": "node_succeeded",
+      "generation": 30,
+      "node_id": "read",
+      "title": "Step read succeeded",
+      "at": "2026-11-29T12:41:07.740425Z"
+    },
+    {
+      "seq": 444,
+      "first_seq": 444,
+      "kind": "gate_verdict",
+      "generation": 30,
+      "node_id": "confirm",
+      "title": "Approval \"confirm\": pass",
+      "at": "2026-11-29T12:41:18.234218Z"
+    },
+    {
+      "seq": 445,
+      "first_seq": 445,
+      "kind": "gate_verdict",
+      "generation": 30,
+      "node_id": "end_boarded",
+      "title": "Approval \"end_boarded\": revise",
+      "at": "2026-11-29T12:41:18.234218Z"
+    },
+    {
+      "seq": 446,
+      "first_seq": 446,
+      "kind": "route_taken",
+      "generation": 30,
+      "node_id": "by_kind",
+      "title": "The run chose a route",
+      "at": "2026-11-29T12:41:18.234218Z"
+    },
+    {
+      "seq": 447,
+      "first_seq": 447,
+      "kind": "status_changed",
+      "title": "Run is now failed",
+      "at": "2026-11-29T12:41:18.234218Z"
+    }
+  ]
+}
