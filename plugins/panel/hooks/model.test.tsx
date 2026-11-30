@@ -1,0 +1,459 @@
+// The new pane's model, pure (coordination-panels D-3, D-6, D-10, D-13, D-15). Suite: `plugin test plugins/panel` under the desktop
+// app's bundled binary. Invariants: the three parsers read version 1 and decline a newer version and broken JSON; who acts, the stage
+// count and the stage marks come from one change's state; every figure for the whole project sums every board, an id once;
+// `readPhases` counts a `tasks.md` as `deliver-check.mjs` does (fences included); `readProject` never throws and gives each key it
+// cannot read its default; `changeOfBranch` names a change only for a change folder; both label tables have the same keys, no value
+// empty. Layer: `model.ts`, `phases.ts`, `project.ts` and `text.ts`, called directly.
+
+import { expect, test } from 'claude-code/testing'
+
+import { BOARD_STDOUT } from './fixtures/board'
+import { CONFIG_E2E_TWO_PRS_TEXT, CONFIG_TEXT } from './fixtures/config'
+import { FLOW_NOT_APPLICABLE_STDOUT, FLOW_NOT_APPLICABLE_STDOUT_EN, FLOW_STDOUT } from './fixtures/flow'
+import { TASKS_TEXT } from './fixtures/phases'
+import { STATE_STDOUT } from './fixtures/state'
+import {
+  actingCount,
+  archivedCut,
+  archivedSum,
+  inlineTitle,
+  inProgressSum,
+  parseBoard,
+  parseFlow,
+  parseState,
+  stageCount,
+  stageMarks,
+  totalSum,
+  whoActs,
+} from './model'
+import type { Board, Parsed, StateEntry } from './model'
+import { readPhases } from './phases'
+import { changeOfBranch, readProject } from './project'
+import { EN, PT_BR } from './text'
+
+/** The value of a parse that must have read. */
+const valueOf = <T,>(parsed: Parsed<T>): T => {
+  if (!parsed.isRead) throw new Error(`not read: ${parsed.why}`)
+  return parsed.value
+}
+
+/** A board from roadmap objects, through the parser (the defaults of every missing field). */
+const boardOf = (roadmaps: unknown[]): Board => valueOf(parseBoard(JSON.stringify({ version: 1, roadmaps, invalid: [] })))
+/** One change's state entry with only its id and state, through the parser. */
+const stateOf = (change: string, state: string): StateEntry => valueOf(parseState(JSON.stringify({ version: 1, changes: [{ change, state }] })))
+
+const FIXTURE_BOARD = valueOf(parseBoard(BOARD_STDOUT))
+const PANELS = valueOf(parseState(STATE_STDOUT['coordination-panels']))
+const NO_STAGES = valueOf(parseState(STATE_STDOUT['compozy-driver-gaps']))
+const STAGES = PANELS.stages ?? []
+
+// ---------------------------------------------------------------- the parsers (D-1, D-4)
+
+test('parseBoard reads version 1: six roadmaps, default first, with their counts, places, rounds and groups', () => {
+  expect(FIXTURE_BOARD.roadmaps.map(r => r.name)).toEqual(['default', 'compozy', 'coordinator', 'panels', 'suite', 'train'])
+  const [first] = FIXTURE_BOARD.roadmaps
+  expect(first).toMatchObject({ name: 'default', file: 'openspec/roadmap.md', archived: 69, total: 74, places: 4 })
+  expect(first?.rounds.at(-1)).toEqual({ label: '30', title: 'Round 30: loop fixes found in round 29', delivered: 1, total: 1 })
+  expect(first?.groups.ready).toEqual([{ id: 'jira-entry-live' }])
+  expect(first?.groups.archived).toHaveLength(69)
+  expect(first?.groups.archived.slice(0, 2)).toEqual(['split-roadmaps', 'multi-roadmaps'])
+  const panels = FIXTURE_BOARD.roadmaps.find(r => r.name === 'panels')
+  expect(panels?.places).toBeNull()
+  // the row carries the state entry composed into the fixture from a real `state --change` run (D-22)
+  expect(panels?.groups.inProgress).toEqual([{ id: 'coordination-panels', machine: null, phases: 6, state: valueOf(parseState(JSON.stringify({ version: 1, changes: [JSON.parse(BOARD_STDOUT).roadmaps[3].groups.inProgress[0].state] }))) }])
+  expect(panels?.groups.inProgress[0]?.state).toMatchObject({ change: 'coordination-panels', state: 'running', stage: 'implementation', phase: 5, root: '/w/coordination-panels' })
+  const coordinator = FIXTURE_BOARD.roadmaps.find(r => r.name === 'coordinator')
+  expect(coordinator?.groups.waiting).toEqual([{ id: 'coordination-cleanup', waitsFor: 'coordination-panels' }])
+  expect(coordinator?.groups.stuck).toEqual([{ id: 'helper-conductor', reason: 'a pasta dela está num branch com outro nome' }])
+  expect(FIXTURE_BOARD.invalid).toEqual([])
+})
+
+test('parseBoard reads a line on another machine with its machine, no phases and no state', () => {
+  const board = boardOf([{ name: 'default', groups: { inProgress: [{ id: 's', machine: 'avell', phases: null, state: null }] } }])
+  expect(board.roadmaps[0]?.groups.inProgress).toEqual([{ id: 's', machine: 'avell', phases: null, state: null }])
+})
+
+/** An in-progress row's `state` as parseBoard reads it. */
+const rowStateOf = (state: unknown): StateEntry | null | undefined => {
+  const row: Record<string, unknown> = { id: 'a', machine: null, phases: null }
+  if (state !== undefined) row.state = state
+  return boardOf([{ name: 'default', groups: { inProgress: [row] } }]).roadmaps[0]?.groups.inProgress[0]?.state
+}
+const ENTRY = { change: 'a', state: 'waiting-for-owner', reason: { code: 'waiting-approval', text: 'your approval' }, stage: 'approval', stageTitle: 'Approval', phase: 2, title: 't', script: 'devkit', root: '/w/a', branch: 'a', stages: ['open', 'approval'] }
+
+test('parseBoard reads a row\'s state with the field mapping of parseState', () => {
+  expect(rowStateOf(ENTRY)).toEqual(valueOf(parseState(JSON.stringify({ version: 1, changes: [ENTRY] }))))
+  // the defaults of the missing fields are parseState's too
+  expect(rowStateOf({ change: 'a', state: 'running' })).toEqual(stateOf('a', 'running'))
+})
+
+test('parseBoard reads a row with state null as null', () => expect(rowStateOf(null)).toBeNull())
+test('parseBoard reads a row with no state as null', () => expect(rowStateOf(undefined)).toBeNull())
+test('parseBoard reads a row whose state is not an object as null: a string, a number, an array', () => {
+  expect([rowStateOf('running'), rowStateOf(3), rowStateOf([ENTRY])]).toEqual([null, null, null])
+})
+
+test('parseBoard declines a version 2 answer as newer', () => {
+  expect(parseBoard(JSON.stringify({ version: 2, roadmaps: [] }))).toEqual({ isRead: false, why: 'newer' })
+})
+
+test('parseBoard declines broken JSON as not JSON', () => {
+  expect(parseBoard('{"version": 1, "roadmaps": [')).toEqual({ isRead: false, why: 'not-json' })
+})
+
+test('parseState reads version 1: the state, reason, stage, phase, root, branch and the 15 stages', () => {
+  expect(PANELS).toMatchObject({
+    change: 'coordination-panels',
+    state: 'running',
+    reason: { code: 'ready', text: 'pronta, esperando alguém continuar' },
+    stage: 'implementation',
+    stageTitle: 'Implementação',
+    phase: 2,
+    script: 'devkit',
+    root: '/w/coordination-panels',
+    branch: 'coordination-panels',
+  })
+  expect(STAGES).toHaveLength(15)
+  expect(STAGES[0]).toBe('open')
+  expect(STAGES[14]).toBe('retro')
+})
+
+test('parseState reads a change with no stages as null stages, null stage and null phase', () => {
+  expect(NO_STAGES).toMatchObject({ change: 'compozy-driver-gaps', stage: null, stageTitle: null, phase: null, stages: null, root: '/w/compozy-driver-gaps-mac-proof' })
+})
+
+test('parseState declines a version 2 answer as newer', () => {
+  expect(parseState(JSON.stringify({ version: 2, changes: [{ change: 'a', state: 'running' }] }))).toEqual({ isRead: false, why: 'newer' })
+})
+
+test('parseState declines broken JSON as not JSON', () => {
+  expect(parseState('{"version": 1, "changes": [{')).toEqual({ isRead: false, why: 'not-json' })
+})
+
+test('parseFlow reads version 1: its 17 stages with title, file, state, result, attempt, role and skills, and its next stage', () => {
+  const flow = valueOf(parseFlow(FLOW_STDOUT))
+  expect(flow.change).toBe('coordination-panels')
+  expect(flow.stages).toHaveLength(17)
+  // the title in the panel's language (D-19); the attempt is the capture's own
+  const attempt: unknown = JSON.parse(FLOW_STDOUT).stages[4].attempt
+  expect(flow.stages[4]).toMatchObject({ n: 5, id: 'proposal', title: 'Proposta', file: 'proposal.md', state: 'passed', result: 'passed', attempt, role: 'change-planner' })
+  expect(flow.stages[10]).toMatchObject({
+    id: 'implementation',
+    file: null,
+    state: 'pending',
+    result: null,
+    attempt: null,
+    role: 'tdd-implementer',
+    skills: ['test-driven-development', 'systematic-debugging'],
+  })
+  expect(flow.next).toMatchObject({ stage: 'implementation', role: 'tdd-implementer' })
+})
+
+test('parseFlow reads a not-applicable stage with its reason, in the panel\'s language', () => {
+  const flow = valueOf(parseFlow(FLOW_NOT_APPLICABLE_STDOUT))
+  const reason: unknown = JSON.parse(FLOW_NOT_APPLICABLE_STDOUT).stages[2].reasonText
+  expect(reason).toBe('a change já tinha passado da etapa proposta quando esta etapa chegou')
+  expect(flow.stages[2]).toMatchObject({ id: 'mockup', state: 'not-applicable', reason })
+  expect(flow.stages[8]).toMatchObject({ id: 'readiness', attempt: 2 })
+})
+
+test('parseFlow reads a not-applicable stage with its reason, in English', () => {
+  const flow = valueOf(parseFlow(FLOW_NOT_APPLICABLE_STDOUT_EN))
+  expect(flow.stages[2]).toMatchObject({ id: 'mockup', title: 'Screen mock-up', state: 'not-applicable', reason: 'the change was already past the proposal when this stage arrived' })
+})
+
+test('parseFlow reads the next stage\'s reason in the panel\'s language', () => {
+  const next: unknown = JSON.parse(FLOW_NOT_APPLICABLE_STDOUT).next.reasonText
+  expect(valueOf(parseFlow(FLOW_NOT_APPLICABLE_STDOUT)).next?.reason).toBe(next)
+})
+
+test('parseFlow of an answer with no titleText and no reasonText (an older devkit-openspec) reads title and reason', () => {
+  const json = JSON.parse(FLOW_NOT_APPLICABLE_STDOUT) as { stages: Record<string, unknown>[]; next: Record<string, unknown> }
+  const older = {
+    ...json,
+    stages: json.stages.map(({ titleText: _t, reasonText: _r, ...s }) => s),
+    next: (({ reasonText: _r, ...n }) => n)(json.next),
+  }
+  const flow = valueOf(parseFlow(JSON.stringify(older)))
+  expect(flow.stages[2]).toMatchObject({ id: 'mockup', title: 'Screen mock-up', reason: 'the change was already past the proposal when this stage arrived' })
+  expect(flow.next?.reason).toBe(String(json.next.reason))
+})
+
+test('parseFlow declines a version 2 answer as newer', () => {
+  expect(parseFlow(JSON.stringify({ version: 2, stages: [] }))).toEqual({ isRead: false, why: 'newer' })
+})
+
+test('parseFlow declines broken JSON as not JSON', () => {
+  expect(parseFlow('{"version": 1, "stages": [')).toEqual({ isRead: false, why: 'not-json' })
+})
+
+// ---------------------------------------------------------------- who acts, the stage count and the marks (D-13)
+
+test('whoActs: waiting-for-owner is the owner', () => expect(whoActs(stateOf('a', 'waiting-for-owner'))).toBe('owner'))
+test('whoActs: blocked is the owner', () => expect(whoActs(stateOf('a', 'blocked'))).toBe('owner'))
+test('whoActs: running is Claude', () => expect(whoActs(stateOf('a', 'running'))).toBe('claude'))
+test('whoActs: waiting-on-github is Claude', () => expect(whoActs(stateOf('a', 'waiting-on-github'))).toBe('claude'))
+test('whoActs: archived is Claude', () => expect(whoActs(stateOf('a', 'archived'))).toBe('claude'))
+test('whoActs: an id with no state entry has no who-acts text', () => expect(whoActs(undefined)).toBeUndefined())
+
+test('stageCount at the first stage is 0', () => expect(stageCount(STAGES, 'open')).toBe(0))
+test('stageCount at a middle stage is the stages done before it', () => expect(stageCount(STAGES, 'implementation')).toBe(10))
+test('stageCount at the last stage is the stage count less one', () => expect(stageCount(STAGES, 'retro')).toBe(14))
+test('stageCount with no stages is undefined', () => expect(stageCount(NO_STAGES.stages, NO_STAGES.stage)).toBeUndefined())
+test('stageCount with a stage the list does not hold is undefined', () => expect(stageCount(STAGES, 'unit-tests')).toBeUndefined())
+
+test('stageMarks at the first stage: one now, then todo', () => {
+  expect(stageMarks(STAGES, 'open')).toEqual(['now', ...Array<'todo'>(14).fill('todo')])
+})
+test('stageMarks at a middle stage: done before, now at, todo after', () => {
+  expect(stageMarks(STAGES, 'implementation')).toEqual([...Array<'done'>(10).fill('done'), 'now', ...Array<'todo'>(4).fill('todo')])
+})
+test('stageMarks at the last stage: done before it, now at it', () => {
+  expect(stageMarks(STAGES, 'retro')).toEqual([...Array<'done'>(14).fill('done'), 'now'])
+})
+test('stageMarks with no stages is no mark', () => expect(stageMarks(NO_STAGES.stages, NO_STAGES.stage)).toEqual([]))
+
+// ---------------------------------------------------------------- the figures for the whole project (D-13)
+
+const TWO_BOARDS_ONE_ID = boardOf([
+  { name: 'default', archived: 3, total: 5, groups: { inProgress: [{ id: 'a', machine: null }] } },
+  { name: 'alpha', archived: 1, total: 4, groups: { inProgress: [{ id: 'a', machine: null }, { id: 'b', machine: null }] } },
+])
+
+test('actingCount counts an id on two boards once', () => {
+  expect(actingCount(TWO_BOARDS_ONE_ID, { a: stateOf('a', 'waiting-for-owner'), b: stateOf('b', 'running') })).toBe(1)
+})
+test('actingCount counts an in-progress id whose state is blocked', () => {
+  expect(actingCount(TWO_BOARDS_ONE_ID, { a: stateOf('a', 'blocked'), b: stateOf('b', 'running') })).toBe(1)
+})
+test('actingCount counts no in-progress id whose state is Claude\'s', () => {
+  expect(actingCount(TWO_BOARDS_ONE_ID, { a: stateOf('a', 'running'), b: stateOf('b', 'waiting-on-github') })).toBe(0)
+})
+test('actingCount counts an in-progress line never read for nobody', () => {
+  expect(actingCount(TWO_BOARDS_ONE_ID, {})).toBe(0)
+})
+test('actingCount counts every stuck line, whatever its state, each id once', () => {
+  const board = boardOf([
+    { name: 'default', groups: { stuck: [{ id: 'x', reason: 'r' }] } },
+    { name: 'alpha', groups: { stuck: [{ id: 'x', reason: 'r' }, { id: 'y', reason: 'q' }] } },
+  ])
+  expect(actingCount(board, { x: stateOf('x', 'running') })).toBe(2)
+})
+test('actingCount counts an id stuck on one board and waiting for the owner on another once', () => {
+  const board = boardOf([
+    { name: 'default', groups: { stuck: [{ id: 'a', reason: 'r' }] } },
+    { name: 'alpha', groups: { inProgress: [{ id: 'a', machine: null }] } },
+  ])
+  expect(actingCount(board, { a: stateOf('a', 'waiting-for-owner') })).toBe(1)
+})
+test('actingCount on the six boards of the fixture: the two stuck lines', () => {
+  expect(actingCount(FIXTURE_BOARD, { 'coordination-panels': PANELS })).toBe(2)
+})
+
+const ONE_BOARD = boardOf([{ name: 'default', archived: 68, total: 86, groups: { inProgress: [{ id: 'a', machine: null }, { id: 's', machine: 'avell' }] } }])
+
+test('inProgressSum on one board is its in-progress lines, another machine\'s included', () => expect(inProgressSum(ONE_BOARD)).toBe(2))
+test('inProgressSum on the six boards of the fixture is not 0: the default board has none', () => expect(inProgressSum(FIXTURE_BOARD)).toBe(1))
+test('inProgressSum counts an id on two boards once', () => expect(inProgressSum(TWO_BOARDS_ONE_ID)).toBe(2))
+
+test('archivedSum on one board is its archived count', () => expect(archivedSum(ONE_BOARD)).toBe(68))
+test('archivedSum on the six boards of the fixture sums every board', () => expect(archivedSum(FIXTURE_BOARD)).toBe(69))
+test('archivedSum with an id on two boards sums each board\'s count', () => expect(archivedSum(TWO_BOARDS_ONE_ID)).toBe(4))
+
+test('totalSum on one board is its total', () => expect(totalSum(ONE_BOARD)).toBe(86))
+test('totalSum on the six boards of the fixture sums every board: 74 + 1 + 3 + 2 + 4 + 2', () => expect(totalSum(FIXTURE_BOARD)).toBe(86))
+test('totalSum with an id on two boards sums each board\'s total', () => expect(totalSum(TWO_BOARDS_ONE_ID)).toBe(9))
+
+const ids = (n: number): string[] => Array.from({ length: n }, (_, i) => `c${i + 1}`)
+
+test('archivedCut at 0: nothing shown, nothing more', () => expect(archivedCut([], 20)).toEqual({ shown: [], more: 0 }))
+test('archivedCut at 20: every id, nothing more', () => expect(archivedCut(ids(20), 20)).toEqual({ shown: ids(20), more: 0 }))
+test('archivedCut at 21: the first 20, one more', () => expect(archivedCut(ids(21), 20)).toEqual({ shown: ids(20), more: 1 }))
+
+test('inlineTitle lowers the first letter', () => expect(inlineTitle('Implementação')).toBe('implementação'))
+test('inlineTitle keeps the rest of the title', () => expect(inlineTitle('Mock-up de tela')).toBe('mock-up de tela'))
+test('inlineTitle of an empty title is empty', () => expect(inlineTitle('')).toBe(''))
+
+// ---------------------------------------------------------------- readPhases (D-3: as deliver-check.mjs reads tasks.md)
+
+test('readPhases on the real fixture: five phases, 21 of 23 tasks, phase 5 open with its ticked gate', () => {
+  const read = readPhases(TASKS_TEXT)
+  expect(read.done).toBe(21)
+  expect(read.total).toBe(23)
+  expect(read.phases.map(p => [p.n, p.done, p.total])).toEqual([
+    [1, 5, 5],
+    [2, 4, 4],
+    [3, 7, 7],
+    [4, 3, 3],
+    [5, 2, 4],
+  ])
+  const last = read.phases[4]
+  expect(last?.title).toBe('Validation')
+  expect(last?.open.map(t => t.id)).toEqual(['5.1', '5.2'])
+  expect(last?.open[0]?.text.startsWith('Conductor: real run on CompozyOS.')).toBe(true)
+  expect(last?.gate).toEqual({
+    id: '5.9',
+    done: true,
+    command: 'node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check',
+  })
+  expect(read.phases[0]?.title).toBe('The view and the run record (devkit-openspec, `change-loop.mjs`)')
+})
+
+test('readPhases on a file with no Gate: task gives the phase no gate', () => {
+  const read = readPhases('## 1. One\n- [x] 1.1 a\n- [ ] 1.2 b\n')
+  expect(read.phases).toEqual([{ n: 1, title: 'One', done: 1, total: 2, open: [{ id: '1.2', text: 'b' }], gate: null }])
+})
+
+test('readPhases files a task before any heading under phase 1', () => {
+  const read = readPhases('- [x] 0.1 first\n## 2. Two\n- [ ] 2.1 b\n')
+  expect(read.phases.map(p => [p.n, p.title, p.done, p.total])).toEqual([
+    [1, '', 1, 1],
+    [2, 'Two', 0, 1],
+  ])
+})
+
+test('readPhases on an empty text gives no phases', () => expect(readPhases('')).toEqual({ phases: [], done: 0, total: 0 }))
+test('readPhases on a whitespace-only text gives no phases', () => expect(readPhases('  \n\t\n')).toEqual({ phases: [], done: 0, total: 0 }))
+
+test('readPhases skips a checkbox and a ## N. line inside a backtick fence', () => {
+  const read = readPhases('## 1. One\n- [x] 1.1 a\n```\n- [ ] 1.2 quoted\n## 2. Quoted\n```\n- [ ] 1.3 b\n')
+  expect(read.phases.map(p => [p.n, p.done, p.total, p.open.map(t => t.id)])).toEqual([[1, 1, 2, ['1.3']]])
+})
+
+test('readPhases skips the lines inside a tilde fence', () => {
+  const read = readPhases('## 1. One\n~~~\n- [ ] 1.2 quoted\n## 2. Quoted\n~~~\n- [x] 1.1 a\n')
+  expect(read.phases.map(p => [p.n, p.done, p.total])).toEqual([[1, 1, 1]])
+})
+
+test('readPhases reads the lines after a fence that never closes', () => {
+  const read = readPhases('## 1. One\n- [x] 1.1 a\n```\n- [ ] 1.2 after\n## 2. Two\n- [ ] 2.1 c\n')
+  expect(read.done).toBe(1)
+  expect(read.total).toBe(3)
+  expect(read.phases.map(p => [p.n, p.open.map(t => t.id)])).toEqual([
+    [1, ['1.2']],
+    [2, ['2.1']],
+  ])
+})
+
+test('readPhases closes a fence on a longer run of the same character', () => {
+  const read = readPhases('## 1. One\n```\n- [ ] 1.2 quoted\n````\n- [x] 1.1 a\n')
+  expect(read.phases.map(p => [p.n, p.done, p.total])).toEqual([[1, 1, 1]])
+})
+
+// ---------------------------------------------------------------- readProject (D-10)
+
+test('readProject on this repository\'s config: devkit-lite, its ship map, en, claude, trunk-auto, no E2E command', () => {
+  expect(readProject(CONFIG_TEXT)).toEqual({
+    schema: 'devkit-lite',
+    ship: { 'devkit-lite': 'merge', devkit: 'merge', 'devkit-project': 'merge' },
+    language: 'en',
+    driver: 'claude',
+    deliveryModel: 'trunk-auto',
+  })
+})
+
+test('readProject on a config with tests.e2e and two-prs: each key present', () => {
+  expect(readProject(CONFIG_E2E_TWO_PRS_TEXT)).toEqual({
+    schema: 'devkit',
+    ship: {},
+    language: 'pt-BR',
+    driver: 'compozy',
+    deliveryModel: 'two-prs',
+    e2e: 'npx playwright test',
+  })
+})
+
+test('readProject with no schema: key has no schema', () => expect(readProject('devkit:\n  driver: script\n').schema).toBeUndefined())
+test('readProject with no ship: map has an empty ship map', () => expect(readProject('schema: devkit\n').ship).toEqual({}))
+test('readProject with no language: key reads en', () => expect(readProject('schema: devkit\ndevkit:\n  driver: script\n').language).toBe('en'))
+test('readProject with no driver: key reads claude', () => expect(readProject('schema: devkit\ndevkit:\n  language: pt-BR\n').driver).toBe('claude'))
+test('readProject with no delivery.model has no delivery model', () => expect(readProject('schema: devkit\ndevkit:\n  delivery:\n    base: main\n').deliveryModel).toBeUndefined())
+test('readProject with no tests.e2e has no E2E command', () => expect(readProject('schema: devkit\ndevkit:\n  tests:\n    unit: "npm test"\n').e2e).toBeUndefined())
+
+const DEFAULTS = { ship: {}, language: 'en', driver: 'claude' }
+
+test('readProject on an empty text gives every default', () => expect(readProject('')).toEqual(DEFAULTS))
+test('readProject on a text that is not YAML gives every default', () => {
+  expect(readProject('{"schema": "devkit", "devkit": {"driver": "compozy"}}\n<<< not yaml >>>\n')).toEqual(DEFAULTS)
+})
+
+test('readProject reads a quote that never closes as that key\'s default, and the other keys', () => {
+  expect(readProject('schema: devkit\ndevkit:\n  driver: "compozy\n  language: pt-BR\n')).toEqual({ ...DEFAULTS, schema: 'devkit', language: 'pt-BR' })
+})
+
+test('readProject reads a mapping where a word is expected as that key\'s default', () => {
+  expect(readProject('schema: devkit\ndevkit:\n  driver:\n    name: compozy\n  language: pt-BR\n')).toMatchObject({ driver: 'claude', language: 'pt-BR' })
+})
+
+test('readProject reads a flow mapping where a word is expected as that key\'s default', () => {
+  expect(readProject('schema: devkit\ndevkit:\n  driver: { name: compozy }\n').driver).toBe('claude')
+})
+
+test('readProject reads a tab-indented block as its keys\' defaults', () => {
+  expect(readProject('schema: devkit\ndevkit:\n\tdriver: compozy\n').driver).toBe('claude')
+})
+
+test('readProject reads no key inside a block scalar', () => {
+  expect(readProject('schema: devkit\ndevkit:\n  note: |\n    driver: compozy\n  language: pt-BR\n')).toMatchObject({ driver: 'claude', language: 'pt-BR' })
+})
+
+test('readProject ends a value at a # after a space', () => {
+  expect(readProject('schema: devkit # the full flow\ndevkit:\n  driver: compozy # who runs\n')).toMatchObject({ schema: 'devkit', driver: 'compozy' })
+})
+
+// ---------------------------------------------------------------- changeOfBranch (D-6)
+
+test('changeOfBranch names the branch when its change folder exists', () => expect(changeOfBranch('feat', true)).toBe('feat'))
+test('changeOfBranch names no change for main with no folder', () => expect(changeOfBranch('main', false)).toBeNull())
+test('changeOfBranch names no change for a detached head (HEAD)', () => expect(changeOfBranch('HEAD', true)).toBeNull())
+test('changeOfBranch names no change for a branch with no folder', () => expect(changeOfBranch('feat', false)).toBeNull())
+test('changeOfBranch names no change for archive, which is no change id', () => expect(changeOfBranch('archive', true)).toBeNull())
+test('changeOfBranch names no change when the branch read failed', () => expect(changeOfBranch(undefined, false)).toBeNull())
+
+// ---------------------------------------------------------------- the label tables (D-13)
+
+/** Every leaf of a label table by its path: a string as is, a function called with one sample per parameter, an array by index. */
+const leaves = (value: unknown, path: string): [string, string][] => {
+  if (typeof value === 'string') return [[path, value]]
+  if (typeof value === 'function') {
+    const fn = value as (...args: unknown[]) => unknown
+    return [[path, String(fn(...Array.from({ length: fn.length }, () => ['x'])))]]
+  }
+  if (Array.isArray(value)) return value.flatMap((v, i) => leaves(v, `${path}[${i}]`))
+  if (typeof value === 'object' && value !== null) return Object.entries(value).flatMap(([k, v]) => leaves(v, `${path}.${k}`))
+  return [[path, '']]
+}
+
+test('the count line with one line left is singular in pt-BR, and reads 1 left. in English', () => {
+  expect(PT_BR.roadmap.count(73, 74)).toBe('73 de 74 changes arquivadas. Falta 1.')
+  expect(EN.roadmap.count(73, 74)).toBe('73 of 74 changes archived. 1 left.')
+})
+
+test('the two label tables have the same keys', () => {
+  expect(leaves(EN, '').map(([p]) => p)).toEqual(leaves(PT_BR, '').map(([p]) => p))
+})
+
+test('no label of either table is empty', () => {
+  expect([...leaves(PT_BR, 'pt-BR'), ...leaves(EN, 'en')].filter(([, v]) => v.trim() === '').map(([p]) => p)).toEqual([])
+})
+
+test('the label tables hold the five screens\' labels (D-7 to D-11)', () => {
+  const screens = ['roadmap', 'now', 'change', 'stage', 'help', 'band', 'delivery', 'drivers', 'languages', 'status']
+  expect(screens.filter(k => !Object.keys(PT_BR).includes(k))).toEqual([])
+  expect(PT_BR.roadmap.count(68, 86)).toBe('68 de 86 changes arquivadas. Faltam 18.')
+  expect(EN.roadmap.count(68, 86)).toBe('68 of 86 changes archived. 18 left.')
+  // the band's glyph is drawn apart (its colour says who acts, D-11), so its lines carry none
+  expect(PT_BR.band.roadmap(4, 0, 68, 86)).toBe('roadmap · 4 em andamento · nada espera você · 68 de 86 arquivadas')
+  expect(EN.band.change('feat', 'implementation', { phase: 5, phases: 5, done: 21, total: 23 }, 'claude')).toBe(
+    'feat · implementation, phase 5 of 5 · 21 of 23 tasks · Claude acts',
+  )
+  expect(PT_BR.status.noChange).toBe('Nenhuma change lida.')
+  expect(EN.status.usage).toBe('/devkit-panel [status [roadmap|change|stage|help]]')
+})
+
+test('D-8 #13 the agents fold counts the roles beyond the three newest, in the singular and the plural, in both languages', () => {
+  expect(PT_BR.change.foldDelivered(1)).toBe('› 1 que já entregou')
+  expect(PT_BR.change.foldDelivered(3)).toBe('› 3 que já entregaram')
+  expect(EN.change.foldDelivered(1)).toBe('› 1 that already delivered')
+  expect(EN.change.foldDelivered(3)).toBe('› 3 that already delivered')
+})

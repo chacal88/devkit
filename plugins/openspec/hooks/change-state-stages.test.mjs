@@ -9,7 +9,8 @@ import { dirname } from 'node:path';
 import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 import { gitRepo, put, commitAll, git, head, planChange, roundRepo, fakeGh, cleanEnvLoop as cleanEnv, SET_LOOP as SET } from './test-fixtures.mjs';
 import { main, runFilePath } from './change-loop.mjs';
-import { LOOP, IDENT, approvedChange, deliveredChange, next, parsed, read } from './change-loop-fixtures.mjs';
+import { LOOP, IDENT, PR_CONFIG, approvedChange, deliveredChange, implementingChange, next, parsed, read } from './change-loop-fixtures.mjs';
+import { captureOf, shapeOf, typesTable, keysTable } from './panel-capture-fixtures.mjs';
 
 fakeGitFile();
 
@@ -210,4 +211,69 @@ test('run-status-bar AC-1 stages: the list follows the classification line, from
   assert.equal(after.includes('mockup'), true);
   assert.equal(after.length, 15);
   assert.deepEqual(after, without('unit-tests', 'e2e-tests'));
+});
+
+// ---------------------------------------------------------------- the panel's state capture follows the command (coordination-panels)
+
+// Invariant (review round 1, test-coverage F1): each entry of plugins/panel/hooks/fixtures/state.ts has the key paths, the types at
+// each path and the key set of each object that the state command prints for a change in the same situation, both ways:
+// `coordination-panels` a change at its implementation, its phase a number, waiting for a turn (ready, no state icon), with `stages`;
+// `compozy-driver-gaps` a change whose folder only a worktree on another branch holds, waiting for a turn, every stage field and
+// `stages` null. So a field of the entry the command renames or drops fails here and not only on the panel. Layer: change-loop.mjs#main
+// (`state --change <id> --lang pt-BR`) on `roundRepo` repositories. Suite: change-state-stages.
+const writeRun = (root, run) => {
+  const file = runFilePath(root);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify({ version: 1, places: 1, ...run }));
+};
+const statePrinted = (root, id, gh) => {
+  const r = main(['state', '--lang', 'pt-BR', '--change', id], { cwd: root, env: cleanEnv, gh });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  return JSON.parse(r.stdout);
+};
+// The state command's JSON in each capture's situation, by the capture's id.
+const STATE_SITUATIONS = {
+  'coordination-panels': () => {
+    const t = roundRepo({ roadmap: '# Roadmap\n\n## Round 1: x\n- [ ] impl\n', config: PR_CONFIG });
+    const wt = implementingChange(t, 'impl');
+    writeRun(t.main, { starting: ['impl'] });
+    return statePrinted(t.main, 'impl', t.ghFor(wt));
+  },
+  'compozy-driver-gaps': () => {
+    const t = roundRepo({ roadmap: '# Roadmap\n\n## Round 1: x\n- [ ] x\n', config: 'schema: devkit\n' });
+    put(t.addWt('side'), { 'openspec/changes/x/.openspec.yaml': 'schema: devkit\n', 'openspec/changes/x/requirements.md': '# Requirements\n' });
+    writeRun(t.main, { starting: ['x'] });
+    return statePrinted(t.main, 'x', noGh);
+  },
+};
+
+test('coordination-panels state capture: the printed entries are in the captures\' situations', async (t) => {
+  await t.test('coordination-panels: implementation, a phase, ready, stages listed', () => {
+    const [e] = STATE_SITUATIONS['coordination-panels']().changes;
+    assert.deepEqual([e.state, e.reason.code, e.stage, typeof e.phase, e.stateIcon, Array.isArray(e.stages)], ['running', 'ready', 'implementation', 'number', null, true]);
+  });
+  await t.test('compozy-driver-gaps: no stage, ready, stages null', () => {
+    const [e] = STATE_SITUATIONS['compozy-driver-gaps']().changes;
+    assert.deepEqual([e.state, e.reason.code, e.stage, e.script, e.title, e.stages], ['running', 'ready', null, null, null, null]);
+  });
+  await t.test('the captures', () => {
+    assert.deepEqual(captureOf('state.ts', 'coordination-panels').changes.map((e) => [e.state, e.stage, Array.isArray(e.stages)]), [['running', 'implementation', true]]);
+    assert.deepEqual(captureOf('state.ts', 'compozy-driver-gaps').changes.map((e) => [e.state, e.stage, e.stages]), [['running', null, null]]);
+  });
+});
+
+test('coordination-panels state capture: each entry of fixtures/state.ts has the key paths and types the state command prints, both ways', async (t) => {
+  for (const [id, printed] of Object.entries(STATE_SITUATIONS)) {
+    await t.test(id, () => {
+      assert.deepEqual(typesTable(shapeOf(captureOf('state.ts', id))), typesTable(shapeOf(printed())));
+    });
+  }
+});
+
+test('coordination-panels state capture: each object of fixtures/state.ts has exactly the keys the state command prints at its path', async (t) => {
+  for (const [id, printed] of Object.entries(STATE_SITUATIONS)) {
+    await t.test(id, () => {
+      assert.deepEqual(keysTable(shapeOf(captureOf('state.ts', id))), keysTable(shapeOf(printed())));
+    });
+  }
 });

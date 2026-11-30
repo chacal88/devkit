@@ -2044,9 +2044,10 @@ export function createdAfter(root, id, archivedDay) {
 // then one on the change's own branch, then any other checkout. A change archived on the default branch is never
 // unfinished, whatever old checkout still holds its folder or its branch, unless that folder was created after the
 // archive (a new change that reuses the id). A slice of `/devkit project` is left out unless `slices` is true, and the checkout of
-// a delivery train (`train/<n>`) is never a change's place.
-export function unfinished(start, { env = process.env, gh, slices = false } = {}) {
-  const archived = archivedDates(start, { env, gh });
+// a delivery train (`train/<n>`) is never a change's place. `dates` is an `archivedDates` answer already read (the board's shared
+// reads, coordination-panels D-18); without it the archive is read here.
+export function unfinished(start, { env = process.env, gh, slices = false, dates } = {}) {
+  const archived = dates ?? archivedDates(start, { env, gh });
   const found = new Map();
   const note = (id, c, rank, reused = false) => { if ((!archived.has(id) || reused) && (!found.has(id) || found.get(id).rank < rank)) found.set(id, { id, root: c.root, branch: c.branch, rank }); };
   const delivery = readDevkitSettings(realpathSync(mainRoot(start))).delivery;
@@ -2123,6 +2124,24 @@ export function listingIds(start, runs, { env, gh } = {}) {
   return [...new Set([...unfinished(start, { env, gh }).map((u) => u.id), ...runs.flatMap((run) => [...namedByRun(run)])])].sort((a, b) => a.localeCompare(b));
 }
 
+// One change's entry of the state command (ADR 0017 decision 1, coordination-panels D-22): its id, `changeState`'s fields and the action's
+// script, root, branch and stages (null when the action lists none). The state command and the JSON board's in-progress rows both build
+// it here. Pure.
+export function stateEntryOf(action, facts, { lang } = {}) {
+  return { change: action.change, ...changeState(action, facts, { lang }), script: action.script, root: action.root, branch: action.branch, stages: action.stages ?? null };
+}
+
+// The run facts of change `id` for its state entry (coordination-panels D-22), the one lookup the state command and the JSON board make:
+// the run file that records the change, else its roadmap's, else the default's; in session mode the line's first `after:` not archived
+// while the change is at its plan. `roadmapIds` is the set of every roadmap's line ids; `archived` a getter of the archived ids (the
+// caller's cached read, called only when a line with an `after:` is at its plan).
+export function stateFactsOf(start, id, action, { roadmapIds, archived }) {
+  const run = readRun(runFileOfChange(start, id));
+  const line = run.changeSessions === true && roadmapIds.has(id) ? listRoadmaps(mainRoot(start)).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items)).find((item) => item.id === id) : null;
+  const dependency = line && line.after.length > 0 && isPlanStage(start, id, action) ? line.after.find((d) => !archived().has(afterIdOf(d))) ?? null : null;
+  return runFactsOf(dependency ? { ...run, waitsFor: { [id]: dependency } } : run, id, { onRoadmap: roadmapIds.has(id) });
+}
+
 // The state of each change in play (every unfinished change and every change the run file names, or just `id`), in id order.
 // Reads only; calls `nextAction` per change and never `updateRun`.
 export function stateEntries(cwd, { id = null, lang, env = process.env, openspec, gh } = {}) {
@@ -2130,11 +2149,11 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
   const runs = runFiles(start).map(({ file }) => readRun(file));
-  const runOfId = (cid) => readRun(runFileOfChange(start, cid)); // the run that records the change, else its roadmap's, else the default's
   const roadmapIds = new Set(listRoadmaps(start).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items.map((item) => item.id))));
   const named = new Set(runs.flatMap((r) => [...namedByRun(r)]));
   const ids = id !== null ? [id] : listingIds(start, runs, { env, gh });
   let archived = null;
+  const archivedIds = () => (archived ??= archivedOnDefault(start, { env, gh })); // read at most once per command, only when asked
   let days = null; // archivedDates(start, ...), read at most once per command, only when an id is unplaced
   const archivedStandIn = (cid) => ({ kind: 'end', change: cid, script: null, root: null, branch: null, stage: null, stageTitle: null, end: { state: 'archived', why: 'archived' }, params: { id: cid } });
   const openTitle = () => {
@@ -2146,15 +2165,10 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
     if (unplaced && (days ??= archivedDates(start, { env, gh })).has(cid) && !createdAfter(unplaced.root, cid, days.get(cid))) action = archivedStandIn(cid);
     else if (unplaced) action = unplaced;
     else if (knownChange(start, cid)) action = nextAction(start, cid, { env, lang: l, openspec, gh, stages: true });
-    else if ((archived ??= archivedOnDefault(start, { env, gh })).has(cid)) action = archivedStandIn(cid);
+    else if (archivedIds().has(cid)) action = archivedStandIn(cid);
     else if (named.has(cid)) action = { kind: 'none', change: cid, script: null, root: null, branch: null, stage: 'open', stageTitle: openTitle() };
     else throw new LoopUsageError(`no change named ${cid}`);
-    const run = runOfId(cid);
-    const changeSessions = run.changeSessions === true;
-    const line = changeSessions && roadmapIds.has(cid) ? listRoadmaps(mainRoot(start)).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items)).find((item) => item.id === cid) : null;
-    const dependency = line && line.after.length > 0 && isPlanStage(start, cid, action) ? line.after.find((d) => !(archived ??= archivedOnDefault(start, { env, gh })).has(afterIdOf(d))) ?? null : null;
-    const facts = runFactsOf(dependency ? { ...run, waitsFor: { [cid]: dependency } } : run, cid, { onRoadmap: roadmapIds.has(cid) });
-    return { change: cid, ...changeState(action, facts, { lang: l }), script: action.script, root: action.root, branch: action.branch, stages: action.stages ?? null };
+    return stateEntryOf(action, stateFactsOf(start, cid, action, { roadmapIds, archived: archivedIds }), { lang: l });
   });
 }
 
@@ -2340,8 +2354,9 @@ export function claimOfRef(main, ref, id) {
 
 // Which changes are open on `origin`, without writing anything: { readable, origin, claims: Map<id, claim> } (`origin` false: there is none to read). A branch whose
 // remote-tracking ref is current is read locally; at most CLAIM_GH_BRANCHES others go through `gh` (two calls each, each with
-// its own timeout, none after CLAIM_DEADLINE_MS); a branch not read, or whose `gh` call failed, reads with no machine.
-export function remoteClaims(start, { env = process.env, gh, ids } = {}) {
+// its own timeout, none after CLAIM_DEADLINE_MS); a branch not read, or whose `gh` call failed, reads with no machine. `archived` is the
+// set of archived ids already read (the board's shared reads, coordination-panels D-18); without it the archive is read here.
+export function remoteClaims(start, { env = process.env, gh, ids, archived: known } = {}) {
   const main = realpathSync(mainRoot(start));
   if (!gitPasses(main, ['remote', 'get-url', 'origin'])) return { readable: false, origin: false, claims: new Map() };
   const none = { readable: false, origin: true, claims: new Map() };
@@ -2354,7 +2369,7 @@ export function remoteClaims(start, { env = process.env, gh, ids } = {}) {
   const ghCall = (args) => run(args, { timeout: CLAIM_GH_TIMEOUT_MS });
   const wanted = ids === undefined ? null : new Set(ids);
   const defaultName = defaultBase(main);
-  const archived = archivedOnDefault(start, { env, gh: ghCall });
+  const archived = known ?? archivedOnDefault(start, { env, gh: ghCall });
   const claims = new Map();
   let read = 0;
   for (const line of listing.split('\n')) {

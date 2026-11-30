@@ -12,6 +12,7 @@ import type { OwnerButton } from './commands'
 import { capLines, itemLines, itemSummary } from './detail'
 import type { ItemLine } from './detail'
 import { STEP_KEYS } from './i18n'
+import { MOCK, paneColor } from './look'
 import type { StepKey, UiText } from './i18n'
 import { actorOf, checksStatus } from './report'
 import type { ChecksStatus } from './report'
@@ -66,30 +67,6 @@ type Label = {
   subject?: { key: string; subject: DetailSubject }
 }
 type Right = { text: string; glyph?: Glyph; color?: string; pill?: boolean }
-
-/** The mock's colours (`mock/Main.dc.html`, light mode): the tints behind text carry their own ink so a dark theme stays readable. */
-const MOCK = {
-  ink: '#1A1A19',
-  body: '#3D3B37',
-  dim: '#6B6965',
-  accent: '#B0502C',
-  done: '#2F7D4F',
-  amber: '#A16207',
-  pending: '#A8A49C',
-  nowBg: '#F6F5F2',
-  stepBg: '#FBF1EC',
-  warnBg: '#FBF4E6',
-  warnInk: '#7A4D05',
-  chipBg: '#F2F1ED',
-  chipOn: '#1A1A19',
-  white: '#FFFFFF',
-  rule: '#E7E5E0',
-} as const
-
-const PANE_COLOR: Record<string, string> = { claude: MOCK.accent, warning: MOCK.amber, success: MOCK.done, inactive: MOCK.pending }
-
-/** The colour a glyph or a tag has in the pane: the mock's hex for the four status keys, the theme key otherwise. */
-const paneColor = (key: string): string => PANE_COLOR[key] ?? key
 
 /** One row of the pane. A `rule` is a divider; `text` a wrapped line; `row` a left side, a right side and buttons; `actions` buttons and a hint. */
 export type Item =
