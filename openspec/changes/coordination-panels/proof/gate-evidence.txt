@@ -1,10 +1,10 @@
-gate of phase evidence at b8e6fff4, 2026-11-29 20:29, load averages: 2.52 4.50 6.32
+gate of phase evidence at bf5f6d07, 2026-11-29 21:04, load averages: 2.10 2.55 4.45
 == plugin test plugins/panel
-(pass) D-10 a config value with a quote that never closes reads as its default, and the other values are drawn [0.11ms]
+(pass) D-10 a config value with a quote that never closes reads as its default, and the other values are drawn [0.10ms]
 
  417 pass
  0 fail
-Ran 417 tests across 4 files. [4.65s]
+Ran 417 tests across 4 files. [4.46s]
 exit 0
 == node scripts/test-suite.mjs --own-files
 selected plugins/compozy/kit/scripts/gen-agents.test.mjs by plugins/openspec/hooks/change-loop.mjs
@@ -71,76 +71,76 @@ selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by pl
 selected plugins/openspec/skills/devkit/scripts/gh-version.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
-✔ selective-tests-by-map-2 AC-1 T-2 two own files linking one test: both are in its by, and the test is selected once (0.089292ms)
-✔ selective-tests-by-map-2 AC-4 T-22 when the own files cannot be told, the whole suite runs: no origin/main, no git repository, no commit; release files only select nothing (1181.881417ms)
-✔ stage-roles guard: adr-author keeps writing the change's own files and is refused the gate files of others (126.829042ms)
-✔ merge-staleness 7: a root commit a merge brings in is judged by its own files (652.906583ms)
-✔ followups AC-10 draft: an unknown files' language writes the draft in English (1272.677166ms)
-pass 3.1s plugins/compozy/kit/scripts/gen-agents.test.mjs
-pass 4.9s plugins/core/skills/review-change/scripts/review-round.test.mjs
-pass 160.7s plugins/openspec/hooks/change-loop-compozy.test.mjs
-pass 123.4s plugins/openspec/hooks/change-loop-declared.test.mjs
+✔ selective-tests-by-map-2 AC-1 T-2 two own files linking one test: both are in its by, and the test is selected once (0.094541ms)
+✔ selective-tests-by-map-2 AC-4 T-22 when the own files cannot be told, the whole suite runs: no origin/main, no git repository, no commit; release files only select nothing (1190.307708ms)
+✔ stage-roles guard: adr-author keeps writing the change's own files and is refused the gate files of others (110.700792ms)
+✔ merge-staleness 7: a root commit a merge brings in is judged by its own files (603.481875ms)
+✔ followups AC-10 draft: an unknown files' language writes the draft in English (1219.027208ms)
+pass 2.6s plugins/compozy/kit/scripts/gen-agents.test.mjs
+pass 4.8s plugins/core/skills/review-change/scripts/review-round.test.mjs
+pass 207.5s plugins/openspec/hooks/change-loop-compozy.test.mjs
+pass 123.6s plugins/openspec/hooks/change-loop-declared.test.mjs
 pass 67.4s plugins/openspec/hooks/change-loop-guard-modes.test.mjs
-pass 47.6s plugins/openspec/hooks/change-loop-next.test.mjs
-pass 51.9s plugins/openspec/hooks/change-loop-open.test.mjs
-pass 21.6s plugins/openspec/hooks/change-loop-post-merge.test.mjs
-pass 80.1s plugins/openspec/hooks/change-loop-release-note.test.mjs
-pass 102.3s plugins/openspec/hooks/change-loop-remote-state.test.mjs
-pass 108.8s plugins/openspec/hooks/change-loop-remote.test.mjs
-pass 28.6s plugins/openspec/hooks/change-state-listing.test.mjs
-pass 33.7s plugins/openspec/hooks/change-state-stages.test.mjs
-pass 3.0s plugins/openspec/hooks/compozy-driver.test.mjs
-pass 6.5s plugins/openspec/hooks/conduct-check-release.test.mjs
-pass 26.1s plugins/openspec/hooks/conduct-check-rows.test.mjs
-pass 24.8s plugins/openspec/hooks/conduct-check-sessions.test.mjs
-pass 39.3s plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
-pass 47.5s plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs
+pass 47.3s plugins/openspec/hooks/change-loop-next.test.mjs
+pass 51.5s plugins/openspec/hooks/change-loop-open.test.mjs
+pass 21.9s plugins/openspec/hooks/change-loop-post-merge.test.mjs
+pass 79.9s plugins/openspec/hooks/change-loop-release-note.test.mjs
+pass 103.6s plugins/openspec/hooks/change-loop-remote-state.test.mjs
+pass 109.2s plugins/openspec/hooks/change-loop-remote.test.mjs
+pass 28.1s plugins/openspec/hooks/change-state-listing.test.mjs
+pass 32.9s plugins/openspec/hooks/change-state-stages.test.mjs
+pass 14.1s plugins/openspec/hooks/compozy-driver.test.mjs
+pass 6.6s plugins/openspec/hooks/conduct-check-release.test.mjs
+pass 23.8s plugins/openspec/hooks/conduct-check-rows.test.mjs
+pass 27.9s plugins/openspec/hooks/conduct-check-sessions.test.mjs
+pass 35.4s plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+pass 44.7s plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs
 pass 15.6s plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
-pass 26.3s plugins/openspec/hooks/deliver-check-cli.test.mjs
-pass 36.1s plugins/openspec/hooks/deliver-check-items.test.mjs
+pass 25.9s plugins/openspec/hooks/deliver-check-cli.test.mjs
+pass 35.4s plugins/openspec/hooks/deliver-check-items.test.mjs
 pass 17.3s plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
-pass 26.2s plugins/openspec/hooks/deliver-check-own-files.test.mjs
-pass 8.5s plugins/openspec/hooks/deliver-check-records.test.mjs
-pass 6.4s plugins/openspec/hooks/deliver-check-update-step.test.mjs
-pass 80.6s plugins/openspec/hooks/delivery-models-archive.test.mjs
-pass 80.8s plugins/openspec/hooks/delivery-models-rows.test.mjs
-pass 60.4s plugins/openspec/hooks/delivery-models-support.test.mjs
-pass 218.6s plugins/openspec/hooks/delivery-train-after.test.mjs
-pass 33.4s plugins/openspec/hooks/delivery-train-archives.test.mjs
-pass 121.9s plugins/openspec/hooks/delivery-train-boarding.test.mjs
-pass 83.4s plugins/openspec/hooks/delivery-train-depart.test.mjs
-pass 56.8s plugins/openspec/hooks/delivery-train-next.test.mjs
-pass 50.5s plugins/openspec/hooks/flow-check.test.mjs
-pass 1.0s plugins/openspec/hooks/git-seam.test.mjs
-pass 34.2s plugins/openspec/hooks/guard.test.mjs
+pass 26.1s plugins/openspec/hooks/deliver-check-own-files.test.mjs
+pass 7.7s plugins/openspec/hooks/deliver-check-records.test.mjs
+pass 6.1s plugins/openspec/hooks/deliver-check-update-step.test.mjs
+pass 78.7s plugins/openspec/hooks/delivery-models-archive.test.mjs
+pass 79.9s plugins/openspec/hooks/delivery-models-rows.test.mjs
+pass 58.4s plugins/openspec/hooks/delivery-models-support.test.mjs
+pass 215.1s plugins/openspec/hooks/delivery-train-after.test.mjs
+pass 33.9s plugins/openspec/hooks/delivery-train-archives.test.mjs
+pass 121.1s plugins/openspec/hooks/delivery-train-boarding.test.mjs
+pass 78.4s plugins/openspec/hooks/delivery-train-depart.test.mjs
+pass 54.4s plugins/openspec/hooks/delivery-train-next.test.mjs
+pass 50.0s plugins/openspec/hooks/flow-check.test.mjs
+pass 1.1s plugins/openspec/hooks/git-seam.test.mjs
+pass 34.9s plugins/openspec/hooks/guard.test.mjs
 pass 0.1s plugins/openspec/hooks/jira-task.test.mjs
-pass 4.4s plugins/openspec/hooks/merge-setup.test.mjs
+pass 4.1s plugins/openspec/hooks/merge-setup.test.mjs
 pass 26.4s plugins/openspec/hooks/project-loop-documents.test.mjs
-pass 57.9s plugins/openspec/hooks/project-loop-next.test.mjs
-pass 43.2s plugins/openspec/hooks/project-loop-rounds.test.mjs
-pass 13.8s plugins/openspec/hooks/project-loop-start.test.mjs
-pass 141.5s plugins/openspec/hooks/release-merge.test.mjs
-pass 37.3s plugins/openspec/hooks/release-note.test.mjs
-pass 25.3s plugins/openspec/hooks/release-tags.test.mjs
-pass 78.9s plugins/openspec/hooks/roadmap-board.test.mjs
-pass 132.3s plugins/openspec/hooks/roadmap-loop-followups.test.mjs
+pass 57.3s plugins/openspec/hooks/project-loop-next.test.mjs
+pass 43.4s plugins/openspec/hooks/project-loop-rounds.test.mjs
+pass 13.6s plugins/openspec/hooks/project-loop-start.test.mjs
+pass 141.1s plugins/openspec/hooks/release-merge.test.mjs
+pass 36.6s plugins/openspec/hooks/release-note.test.mjs
+pass 24.4s plugins/openspec/hooks/release-tags.test.mjs
+pass 79.4s plugins/openspec/hooks/roadmap-board.test.mjs
+pass 133.0s plugins/openspec/hooks/roadmap-loop-followups.test.mjs
 pass 101.6s plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs
-pass 66.4s plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
-pass 198.3s plugins/openspec/hooks/roadmap-loop.test.mjs
-pass 109.3s plugins/openspec/hooks/roadmap-named.test.mjs
-pass 63.8s plugins/openspec/hooks/stage-models-retry.test.mjs
-pass 77.0s plugins/openspec/hooks/stage-models-roadmap.test.mjs
-pass 26.2s plugins/openspec/hooks/stage-models-spend.test.mjs
-pass 33.7s plugins/openspec/hooks/stage-models-table.test.mjs
-pass 12.2s plugins/openspec/hooks/status-line.test.mjs
-pass 20.8s plugins/openspec/hooks/test-suite.test.mjs
+pass 67.0s plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
+pass 199.5s plugins/openspec/hooks/roadmap-loop.test.mjs
+pass 110.6s plugins/openspec/hooks/roadmap-named.test.mjs
+pass 62.4s plugins/openspec/hooks/stage-models-retry.test.mjs
+pass 76.0s plugins/openspec/hooks/stage-models-roadmap.test.mjs
+pass 26.0s plugins/openspec/hooks/stage-models-spend.test.mjs
+pass 33.8s plugins/openspec/hooks/stage-models-table.test.mjs
+pass 12.1s plugins/openspec/hooks/status-line.test.mjs
+pass 20.9s plugins/openspec/hooks/test-suite.test.mjs
 pass 0.3s plugins/openspec/hooks/test-tmp.test.mjs
-pass 50.9s plugins/openspec/hooks/version-pin.test.mjs
-pass 7.3s plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs
-pass 0.8s plugins/openspec/skills/devkit/scripts/gh-version.test.mjs
-pass 46.4s plugins/openspec/skills/devkit/scripts/github-setup.test.mjs
-pass 3.2s plugins/openspec/skills/devkit/scripts/setup-block.test.mjs
-suite: 64 files, 4363 tests, 4363 pass, 0 fail, 373.1s, concurrency 10
+pass 51.1s plugins/openspec/hooks/version-pin.test.mjs
+pass 7.1s plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs
+pass 1.0s plugins/openspec/skills/devkit/scripts/gh-version.test.mjs
+pass 49.7s plugins/openspec/skills/devkit/scripts/github-setup.test.mjs
+pass 3.1s plugins/openspec/skills/devkit/scripts/setup-block.test.mjs
+suite: 64 files, 4406 tests, 4406 pass, 0 fail, 375.6s, concurrency 10
 exit 0
 == python3 scripts/check.py
 all checks passed
