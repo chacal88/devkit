@@ -1,0 +1,14 @@
+devkit-roadmap: stop
+{
+  "version": 1,
+  "open": [],
+  "stopping": true,
+  "lines": [],
+  "actions": [],
+  "ask": null,
+  "end": {
+    "why": "stopped",
+    "task": "devkit-roadmap-tick-hc-scratch-8136f0e9",
+    "reply": "A rodada parou. Chame /devkit roadmap para seguir de onde cada change ficou.\nA rodada terminou. Apague a tarefa agendada devkit-roadmap-tick-hc-scratch-8136f0e9 com um clique nas tarefas agendadas do app; até lá cada disparo dela é recusado antes do modelo e não custa nada."
+  }
+}

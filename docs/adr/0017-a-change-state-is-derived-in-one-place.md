@@ -4,6 +4,7 @@
 - Amended by ADR 0020 (0020-a-change-can-run-on-another-machine.md)
 - Amended by ADR 0021 (0021-a-roadmap-run-opens-every-change-at-its-start.md)
 - Amended by ADR 0042 (0042-coordination-panels.md)
+- Amended by ADR 0044 (0044-helper-conductor.md)
 - Date: 2026-11-22
 - Change: change-state
 - Amends: ADR 0014 (0014-each-roadmap-change-runs-in-a-session-of-its-own.md), decision 3, the title of a change session

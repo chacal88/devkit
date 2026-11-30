@@ -15,6 +15,7 @@
 // of the map's `scanners`. `--direct`, given with `--own-files`, is the phase gates' tier (ADR 0037 decision 5): an own file whose
 // exact key has a `direct` entry of the map selects only those tests, and every other own path takes the rule it takes without it; a
 // `tier: direct` line comes before the selected lines. Without `--own-files`, nothing of this runs and the map is never read.
+// `DEVKIT_TEST_CONCURRENCY` (a whole number from 1) is a ceiling on the files at once: a conducted roadmap run sets it through `roadmap-loop.mjs test-run` (helper-conductor D-25); any other value is ignored.
 // Exit codes: 0 green, or no test selected; 1 a failed file (a named file, or a selected one of --own-files, where a name or skip pattern leaves no
 // test to run is one), a leftover, a refused import, a refused map or no test file; 2 a usage error;
 // 130 after SIGINT; 143 after SIGTERM.
@@ -343,6 +344,9 @@ export function parseArgs(argv, root, files) {
   }
   if (options.ownFiles && options.only.length) throw new UsageError('--own-files takes no file argument');
   if (options.direct && !options.ownFiles) throw new UsageError('--direct needs --own-files');
+  // A conducted roadmap run caps the files at once of every test run on its machine (helper-conductor D-25): a whole number from 1 is a ceiling, any other value is ignored.
+  const ceiling = process.env.DEVKIT_TEST_CONCURRENCY ?? '';
+  if (/^[1-9][0-9]*$/.test(ceiling)) options.concurrency = Math.min(options.concurrency, Number(ceiling));
   return options;
 }
 
@@ -443,11 +447,17 @@ export function testsRan(text, file) {
   return count;
 }
 
+// The user settings a developer carries in the shell or in the settings `env`: a test file reads none of them from the ambient
+// environment, it sets the ones it needs (CONTRIBUTING.md). `DEVKIT_SUITE_GIT` is the runner's own and stays.
+const USER_SETTING_VARIABLES = ['DEVKIT_CLAIM_STALE_MS', 'DEVKIT_STATE_DIR', 'DEVKIT_HOOK_LOG', 'DEVKIT_TRAIN_IDLE_MS', 'DEVKIT_POLL_SECONDS', 'DEVKIT_HOST', 'DEVKIT_TEST_CONCURRENCY'];
+const USER_SETTING_PREFIX = 'CLAUDE_PLUGIN_OPTION_';
+
 function runFile(file, place, options, root, runRoot, running, judged = false) {
   const folder = join(runRoot, String(place).padStart(2, '0')); // the place alone: a Unix socket path under it must stay short (runRootLimit)
   mkdirSync(folder);
   const env = { ...process.env, TMPDIR: folder };
   if (options.realGit) env.DEVKIT_SUITE_GIT = 'real'; // a train branch's whole run is the real-git run (ADR 0041 D-6, D-10)
+  for (const name of Object.keys(env)) if (USER_SETTING_VARIABLES.includes(name) || name.startsWith(USER_SETTING_PREFIX)) delete env[name];
   delete env.NODE_TEST_CONTEXT; // a nested `node --test` would otherwise act as a child runner and write serialized reports
   const ranFile = join(runRoot, `${String(place).padStart(2, '0')}.ran`); // beside the file's TMPDIR, so the leftover check does not see it
   const reporters = judged

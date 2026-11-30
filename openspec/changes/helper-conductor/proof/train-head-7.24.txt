@@ -1,0 +1,44 @@
+Simulated train head 2dbd60cb294f57a5644f61a3c4f2aca5239a2bed = origin/main 2e8d263962aa322742f418df98395c6cba78cf94 joined with 0b8891009c8d40674556b3d17815e7f80e14eaf8 by release-merge.mjs --merge; the join's own diff against the branch head:
+ .claude-plugin/marketplace.json                    |  6 +-
+ CHANGELOG.md                                       | 69 ++++++++++++++++++++++
+ docs/openspec-flow.md                              |  6 +-
+ .../2026-11-29-git-seam-tests}/.openspec.yaml      |  0
+ .../2026-11-29-git-seam-tests}/approval.md         |  0
+ .../2026-11-29-git-seam-tests}/decisions.md        |  0
+ .../2026-11-29-git-seam-tests}/design.md           |  0
+ .../2026-11-29-git-seam-tests}/evidence.md         |  0
+ .../proof/adr-numbered.txt                         |  0
+ .../proof/classification-tools/git-shim.sh         |  0
+ .../proof/classification-tools/measure.sh          |  0
+ .../proof/classification-tools/preload.mjs         |  0
+ .../proof/classification-tools/report.mjs          |  0
+ .../proof/classification.txt                       |  0
+ .../proof/claude-md-stale.txt                      |  0
+ .../proof/fake-count.txt                           |  0
+ .../2026-11-29-git-seam-tests}/proof/gate-1.6.txt  |  0
+ .../2026-11-29-git-seam-tests}/proof/gate-2.5.txt  |  0
+ .../2026-11-29-git-seam-tests}/proof/gate-3.4.txt  |  0
+ .../proof/gate-4.9-adr.txt                         |  0
+ .../proof/gate-4.9-ci-fix.txt                      |  0
+ .../proof/gate-4.9-train-fix.txt                   |  0
+ .../2026-11-29-git-seam-tests}/proof/gate-4.9.txt  |  0
+ .../2026-11-29-git-seam-tests}/proof/hook-diff.txt |  0
+ .../proof/same-tests.txt                           |  0
+ .../2026-11-29-git-seam-tests}/proof/seam-scan.txt |  0
+ .../2026-11-29-git-seam-tests}/proof/times.txt     |  0
+ .../proof/train-head.txt                           |  0
+ .../2026-11-29-git-seam-tests}/proposal.md         |  0
+ .../2026-11-29-git-seam-tests}/readiness.md        |  0
+ .../2026-11-29-git-seam-tests}/release.md          |  0
+ .../2026-11-29-git-seam-tests}/requirements.md     |  0
+ .../archive/2026-11-29-git-seam-tests/retro.md     | 50 ++++++++++++++++
+ .../2026-11-29-git-seam-tests}/review.md           |  0
+ .../reviews/code-quality-reviewer.md               |  0
+ .../reviews/test-coverage-reviewer.md              |  0
+ .../specs/test-suite/spec.md                       |  0
+ .../2026-11-29-git-seam-tests}/tasks.md            |  0
+ openspec/roadmaps/train.md                         |  7 +++
+ openspec/specs/test-suite/spec.md                  | 62 +++++++++++++++++++
+ plugins/core/.claude-plugin/plugin.json            |  2 +-
+ plugins/openspec/.claude-plugin/plugin.json        |  2 +-
+ 42 files changed, 196 insertions(+), 8 deletions(-)

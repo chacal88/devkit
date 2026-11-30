@@ -5,6 +5,7 @@
 - Change: devkit-opt-in
 - Amended by ADR 0021 (0021-a-roadmap-run-opens-every-change-at-its-start.md)
 - Amended by ADR 0031 (0031-one-setup-verb-replaces-the-two-setup-skills.md)
+- Amended by ADR 0044 (0044-helper-conductor.md)
 
 ## Context
 

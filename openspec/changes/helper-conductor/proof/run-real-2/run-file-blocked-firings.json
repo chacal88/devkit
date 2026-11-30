@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "session": "hc-script-session-1",
+  "places": 1,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {
+    "a": {
+      "state": "blocked",
+      "why": "cannot-open",
+      "params": {
+        "error": "a não serve como nome de change: use letras minúsculas, números e hífens."
+      }
+    }
+  },
+  "announced": {},
+  "starting": [],
+  "held": false,
+  "holding": null,
+  "placed": {},
+  "updatedAt": "2026-11-29T11:17:04.467Z",
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "task": {
+    "id": "devkit-roadmap-tick-hc-scratch-8136f0e9",
+    "cron": "*/5 * * * *",
+    "at": "2026-11-29T11:01:59.092Z"
+  },
+  "ended": null,
+  "queue": [
+    "a",
+    "b",
+    "c"
+  ],
+  "claims": {
+    "a": {
+      "session": "33825de8-8a38-455c-9d19-77fca9b5168b",
+      "at": "2026-11-29T11:16:46.557Z",
+      "heartbeat": "2026-11-29T11:16:55.435Z"
+    }
+  },
+  "holds": {
+    "c": {
+      "kind": "load",
+      "at": "2026-11-29T11:12:07.979Z",
+      "recheckAt": null,
+      "params": {}
+    }
+  },
+  "ownerWaits": {},
+  "train": null,
+  "capacity": {
+    "suites": 1,
+    "gates": 2,
+    "concurrency": 4,
+    "at": "2026-11-29T11:01:59.092Z"
+  },
+  "liveChecked": {}
+}

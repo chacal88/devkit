@@ -955,7 +955,7 @@ test('change-state AC-3 state: the drawn mock-up waits for the owner with its ga
   assert.deepEqual(s.reason, { code: 'waiting-mockup', text: 'your approval of the mock-up' });
   assert.deepEqual([s.stage, s.stageIcon, s.stateIcon, s.title], ['mockup', '📝', '🙋', '🙋 📝 feat']);
   assert.equal(changeLoopModule.gateOf(a), 'mockup');
-  const facts = { sessionMode: true, started: true, inflight: null, declared: { state: 'waiting-for-owner', why: 'waiting-mockup', params: {} }, waits: false };
+  const facts = { inflight: null, declared: { state: 'waiting-for-owner', why: 'waiting-mockup', params: {} }, waits: false };
   assert.deepEqual(stateOf(a, facts).reason, { code: 'waiting-mockup', text: 'your approval of the mock-up' });
 });
 
@@ -967,7 +967,7 @@ test('change-budget AC-1 state: the budget end waits for the owner with its gate
   assert.deepEqual(s.reason, { code: 'waiting-budget', text: 'a higher token budget' });
   assert.equal(s.stateIcon, '🙋');
   assert.equal(changeLoopModule.gateOf(a), 'budget');
-  const facts = { sessionMode: true, started: true, inflight: null, declared: { state: 'waiting-for-owner', why: 'waiting-budget', params: {} }, waits: false };
+  const facts = { inflight: null, declared: { state: 'waiting-for-owner', why: 'waiting-budget', params: {} }, waits: false };
   assert.deepEqual(stateOf(a, facts).reason, { code: 'waiting-budget', text: 'a higher token budget' });
   assert.equal(stateOf(a, facts, { lang: 'pt-BR' }).reason.text, 'um orçamento de tokens maior');
 });
@@ -1011,17 +1011,7 @@ test('change-state AC-3 state: the phrase is in the person\'s language and the c
 });
 
 test('change-state AC-4 facts: runFactsOf reads each field of the run file', async (t) => {
-  const file = (over = {}) => ({ changeSessions: true, startedSessions: {}, inflight: {}, declared: {}, announced: {}, starting: [], ...over });
-  await t.test('sessionMode needs the run\'s mode and the roadmap line', () => {
-    assert.equal(runFactsOf(file(), 'a', { onRoadmap: true }).sessionMode, true);
-    assert.equal(runFactsOf(file(), 'a', { onRoadmap: false }).sessionMode, false, 'no roadmap line');
-    assert.equal(runFactsOf(file({ changeSessions: false }), 'a', { onRoadmap: true }).sessionMode, false, 'no session per change');
-  });
-  await t.test('started is a record of the run file or the key session-start of this call', () => {
-    assert.equal(runFactsOf(file({ startedSessions: { a: { at: null } } }), 'a', {}).started, true);
-    assert.equal(runFactsOf(file({ after: { a: 'session-start' } }), 'a', {}).started, true);
-    assert.equal(runFactsOf(file({ startedSessions: { b: { at: null } }, after: { a: 'implementation/x@1', b: 'session-start' } }), 'a', {}).started, false);
-  });
+  const file = (over = {}) => ({ inflight: {}, declared: {}, announced: {}, starting: [], ...over });
   await t.test('inflight is the stage under way, cleared by a key of `after`', () => {
     const under = { kind: 'agent', stage: 'design', agentType: 'x', at: 't' };
     assert.deepEqual(runFactsOf(file({ inflight: { a: under } }), 'a', {}).inflight, under);
@@ -1033,42 +1023,50 @@ test('change-state AC-4 facts: runFactsOf reads each field of the run file', asy
     assert.deepEqual(runFactsOf(file({ declared: { a: d } }), 'a', {}).declared, d);
     assert.equal(runFactsOf(file({ declared: { b: d } }), 'a', {}).declared, null);
   });
-  await t.test('waits is starting or an announced wait for a turn or a place, and nothing else', () => {
+  await t.test('conducted needs the run\'s recorded task and the roadmap line', () => {
+    const task = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: '2026-11-28T15:00:00.000Z' };
+    assert.equal(runFactsOf(file({ task }), 'a', { onRoadmap: true }).conducted, true);
+    assert.equal(runFactsOf(file({ task }), 'a', { onRoadmap: false }).conducted, false, 'no roadmap line');
+    assert.equal(runFactsOf(file(), 'a', { onRoadmap: true }).conducted, false, 'no task recorded');
+    assert.equal('sessionMode' in runFactsOf(file({ task }), 'a', { onRoadmap: true }) || 'started' in runFactsOf(file({ task }), 'a', {}), false, 'the session mode and its started record are no facts any more');
+  });
+  await t.test('claimed is a live claim on the change, hold its hold, line its line for the owner', () => {
+    const live = { session: 's', at: new Date().toISOString(), heartbeat: new Date().toISOString() };
+    const stale = { session: 's', at: '2020-01-01T00:00:00.000Z', heartbeat: '2020-01-01T00:00:00.000Z' };
+    assert.equal(runFactsOf(file({ claims: { a: live } }), 'a', {}).claimed, true);
+    assert.equal(runFactsOf(file({ claims: { a: stale } }), 'a', {}).claimed, false, 'a stale claim');
+    assert.equal(runFactsOf(file({ claims: { b: live } }), 'a', {}).claimed, false, 'another change\'s claim');
+    const hold = { kind: 'place', at: 't', recheckAt: null, params: {} };
+    assert.deepEqual(runFactsOf(file({ holds: { a: hold } }), 'a', {}).hold, hold);
+    assert.equal(runFactsOf(file({ holds: { b: hold } }), 'a', {}).hold, null);
+    const line = { gate: 'approval', questions: [], request: null, summary: null, at: 't', shown: [], pushedAt: null };
+    assert.deepEqual(runFactsOf(file({ ownerWaits: { a: line } }), 'a', {}).line, line);
+    assert.equal(runFactsOf(file(), 'a', {}).line, null);
+  });
+  await t.test('waits is a start handed and not yet open, and nothing else', () => {
     assert.equal(runFactsOf(file({ starting: ['a'] }), 'a', {}).waits, true);
-    assert.equal(runFactsOf(file({ announced: { a: 'waits-turn' } }), 'a', {}).waits, true);
-    assert.equal(runFactsOf(file({ announced: { a: 'waits-refused' } }), 'a', {}).waits, true);
+    assert.equal(runFactsOf(file({ announced: { a: 'waits-turn' } }), 'a', {}).waits, false, 'a wait for a turn is no wait any more');
     assert.equal(runFactsOf(file({ announced: { a: 'archived' } }), 'a', {}).waits, false);
     assert.equal(runFactsOf(file(), 'a', {}).waits, false);
   });
 });
 
+// Class E (helper-conductor D-15): S2 and S3, which read the session mode, are gone with it; a declared end is read after the stage in flight, as the run of a lone coordinator reads it.
 test('change-state AC-4 state: S1 to S8 each give their state', async (t) => {
-  const F = (over = {}) => ({ sessionMode: false, started: false, inflight: null, declared: null, waits: false, ...over });
+  const F = (over = {}) => ({ inflight: null, declared: null, waits: false, ...over });
   const plan = planStage();
   const owner = approvalEnd();
   const standIn = { kind: 'none', change: 'x', stage: 'open', stageTitle: 'Open the change' };
   const reasonOf = (s) => (s.reason ? s.reason.code : null);
-  await t.test('S1 a session per change and a declared end: the declared end', () => {
+  await t.test('S1 a declared end: the declared end', () => {
     const blockedEnd = { state: 'blocked', why: 'ceiling', params: { stage: 'Plan readiness', attempt: 3 } };
-    const s = stateOf(plan, F({ sessionMode: true, started: true, declared: blockedEnd, inflight: { kind: 'agent', stage: 'design' } }));
+    const s = stateOf(plan, F({ declared: blockedEnd }));
     assert.deepEqual([s.state, reasonOf(s), s.reason.text, s.stage], ['blocked', 'ceiling', 'the plan readiness reached its limit of failures in a row (3)', 'proposal']);
-    const waits = stateOf(null, F({ sessionMode: true, declared: { state: 'waiting-for-owner', why: 'waiting-pr-decision', params: {} } }), { id: 'x' });
+    const waits = stateOf(null, F({ declared: { state: 'waiting-for-owner', why: 'waiting-pr-decision', params: {} } }), { id: 'x' });
     assert.deepEqual([waits.state, reasonOf(waits), waits.reason.text, waits.stage], ['waiting-for-owner', 'waiting-pr-decision', 'a decision only you can take', null]);
-    const named = stateOf(null, F({ sessionMode: true, declared: { state: 'waiting-for-owner', why: 'waiting-pr-decision', params: { gate: 'merge' } } }), { id: 'x' });
+    const named = stateOf(null, F({ declared: { state: 'waiting-for-owner', why: 'waiting-pr-decision', params: { gate: 'merge' } } }), { id: 'x' });
     assert.equal(named.reason.text, 'your merge of its pull request', 'the declared gate wins');
     assert.equal(waits.title, '🙋 x', 'the id of the options is the title\'s when there is no action');
-  });
-  await t.test('S2 a session of its own: the action says', () => {
-    const running = stateOf(plan, F({ sessionMode: true, started: true }));
-    assert.deepEqual([running.state, running.reason, running.stage], ['running', null, 'proposal']);
-    assert.equal(stateOf(owner, F({ sessionMode: true, started: true })).state, 'waiting-for-owner');
-    const none = stateOf(null, F({ sessionMode: true, started: true }), { id: 'x' });
-    assert.deepEqual([none.state, none.reason, none.stage, none.title], ['running', null, null, null]);
-  });
-  await t.test('S3 a session per change and no session of its own yet: running, ready', () => {
-    const s = stateOf(plan, F({ sessionMode: true }));
-    assert.deepEqual([s.state, s.reason, s.stage, s.title], ['running', { code: 'ready', text: 'ready, waiting for someone to continue' }, 'proposal', '📝 feat']);
-    assert.equal(stateOf(owner, F({ sessionMode: true })).reason.code, 'ready', 'whatever the action says');
   });
   await t.test('S4 a stage waiting on GitHub in flight: waiting on GitHub, what from the action, the run, then the merge', () => {
     assert.deepEqual(stateOf(null, F({ inflight: { kind: 'wait', what: 'checks' } }), { id: 'x' }).reason, { code: 'checks', text: 'the checks of the pull request' });
@@ -1097,6 +1095,36 @@ test('change-state AC-4 state: S1 to S8 each give their state', async (t) => {
     assert.equal(stateOf(owner, F()).state, 'waiting-for-owner');
     const s = stateOf(plan, F());
     assert.deepEqual([s.state, s.reason], ['running', null]);
+  });
+  const C = (over = {}) => F({ conducted: true, claimed: false, hold: null, line: null, ...over });
+  const line = (gate) => ({ gate, questions: [], request: null, summary: null, at: 't', shown: [], pushedAt: null });
+  await t.test('S10 a conducted run, a line for the owner: waiting for the owner at its gate, over the loop\'s action', () => {
+    const s = stateOf(plan, C({ line: line('approval') }));
+    assert.deepEqual([s.state, reasonOf(s), s.reason.text, s.title], ['waiting-for-owner', 'approval', 'your approval of the plan', '🙋 📝 feat']);
+    assert.equal(stateOf(null, C({ line: line('decision') }), { id: 'x' }).reason.text, 'a decision only you can take');
+    assert.equal(reasonOf(stateOf(plan, C({ line: line('pr-decision') }))), 'pr-decision', 'a gate with no phrase of its own says the nearest one');
+  });
+  await t.test('S11 a conducted run, a live claim: running at the loop\'s stage, with no reason', () => {
+    const s = stateOf(plan, C({ claimed: true }));
+    assert.deepEqual([s.state, s.reason, s.stage, s.title], ['running', null, 'proposal', '📝 feat']);
+    assert.equal(stateOf(owner, C({ claimed: true })).state, 'waiting-for-owner', 'an end the loop gives still says so');
+  });
+  await t.test('S12 a conducted run, no claim, no wait and no line: running, ready, with only the stage icon', () => {
+    const s = stateOf(plan, C());
+    assert.deepEqual([s.state, s.reason, s.stage, s.title], ['running', { code: 'ready', text: 'ready, waiting for someone to continue' }, 'proposal', '📝 feat']);
+    const stand = stateOf(standIn, C());
+    assert.deepEqual([stand.state, reasonOf(stand), stand.title], ['running', 'ready', '❓ x'], 'a start not yet open');
+    assert.equal(reasonOf(stateOf(owner, C())), 'ready', 'a gate no line names yet waits for a tick');
+    assert.equal(stateOf(silentEnd(), C()).state, 'waiting-on-github', 'any other end of the loop is its own state');
+  });
+  await t.test('S13 a conducted run, a hold for a place, the load or a dependency: running, held, with its words', () => {
+    const held = (kind, params = {}) => ({ kind, at: 't', recheckAt: null, params });
+    assert.deepEqual([stateOf(plan, C({ hold: held('place') })).reason.code, stateOf(plan, C({ hold: held('place') })).title], ['held-place', '⏳ feat']);
+    assert.equal(stateOf(plan, C({ hold: held('load') })).reason.code, 'held-load');
+    const after = stateOf(plan, C({ hold: held('after', { after: 'dep' }) }));
+    assert.equal(after.reason.code, 'held-after');
+    assert.match(after.reason.text, /dep/);
+    assert.equal(stateOf(plan, C({ hold: held('github') })).reason.code, 'ready', 'any other hold leaves the loop\'s reading');
   });
   await t.test('outside a roadmap run the state is the action\'s, with no ready', () => {
     assert.deepEqual([stateOf(plan).state, stateOf(plan).reason], ['running', null]);
@@ -1268,6 +1296,8 @@ const writeRunFile = (cwd, patch) => {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify({ version: 1, places: 1, ...patch }));
 };
+const TASK_REC = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: '2026-11-28T15:00:00.000Z' };
+const nowIso = () => new Date().toISOString();
 const roadmapOfIds = (...ids) => `# Roadmap\n\n## Round 1: x\n${ids.map((id) => `- [ ] ${id}`).join('\n')}\n`;
 const withRoadmap = (root, ...ids) => { put(root, { 'openspec/roadmap.md': roadmapOfIds(...ids) }); commitAll(root, 'roadmap'); return root; };
 const noMarker = /devkit-(run|end):/;
@@ -1309,7 +1339,7 @@ test('change-state AC-1 command: nothing is written', () => {
   entriesOfRun(stateCmd(root));
   entriesOfRun(stateCmd(root, ['--change', 'feat']));
   assert.deepEqual(snapshot(root), before, 'no run file is created');
-  writeRunFile(root, { changeSessions: true, declared: { feat: { state: 'blocked', why: 'tests-red', params: { phase: 1 } } } });
+  writeRunFile(root, { task: TASK_REC, declared: { feat: { state: 'blocked', why: 'tests-red', params: { phase: 1 } } } });
   const withRun = snapshot(root);
   assert.ok(withRun.run.includes('tests-red'));
   entriesOfRun(stateCmd(root));
@@ -1344,6 +1374,7 @@ test('change-state AC-1 command: an unknown option and a stray word exit 3 with 
 
 const OPEN = { '.openspec.yaml': 'schema: devkit\n' };
 
+// Class E (helper-conductor D-15): the run file lists a start, a stage in flight and a declared end; a wait for the owner's next message is no listing any more (f is left out).
 test('change-state AC-2 command: every open change and every change the run file lists, each once, in id order', () => {
   const t = roundRepo({ roadmap: roadmapOfIds('a', 'b', 'c', 'd', 'e', 'f'), config: 'schema: devkit\n', changes: { b: OPEN, a: OPEN } });
   const wt = t.addWt('c');
@@ -1353,11 +1384,11 @@ test('change-state AC-2 command: every open change and every change the run file
     inflight: { d: { kind: 'agent', stage: 'open', at: '2026-11-21T10:00:00.000Z' } },
   });
   const list = entriesOfRun(stateCmd(t.main, [], cleanEnv, { gh: noGh }));
-  assert.deepEqual(list.map((e) => e.change), ['a', 'b', 'c', 'd', 'e', 'f']);
+  assert.deepEqual(list.map((e) => e.change), ['a', 'b', 'c', 'd', 'e']);
   const byId = Object.fromEntries(list.map((e) => [e.change, e]));
   assert.equal(byId.c.root, wt, 'c is read in its own worktree');
   assert.deepEqual([byId.e.state, byId.e.reason.code], ['blocked', 'cannot-open']);
-  for (const id of ['d', 'f']) assert.deepEqual([byId[id].state, byId[id].script, byId[id].root, byId[id].branch], ['running', null, null, null], id);
+  for (const id of ['d']) assert.deepEqual([byId[id].state, byId[id].script, byId[id].root, byId[id].branch], ['running', null, null, null], id);
 });
 
 test('change-state AC-2 command: a slice, a change archived on the default branch and one the run file announced archived are not listed', () => {
@@ -1460,19 +1491,22 @@ test('change-state AC-5 build: with GitHub silent the implementation and the cod
 
 // ---------------------------------------------------------------- change-state AC-4: the run file through the command
 
-test('change-state AC-4 command: a roadmap change with no session of its own is running, ready', () => {
+test('change-state AC-4 command: a roadmap change of a conducted run is running, ready, until a tick claims it', () => {
   const root = withRoadmap(approvedChange(), 'feat');
-  writeRunFile(root, { changeSessions: true });
+  writeRunFile(root, { task: TASK_REC });
   const e = entryOf(stateCmd(root, ['--change', 'feat']));
   assert.deepEqual([e.state, e.reason, e.stage, e.title], ['running', { code: 'ready', text: 'ready, waiting for someone to continue' }, 'approval', '📝 feat']);
-  writeRunFile(root, { changeSessions: true, startedSessions: { feat: { at: null } } });
-  const own = entryOf(stateCmd(root, ['--change', 'feat']));
-  assert.deepEqual([own.state, own.reason.code, own.title], ['waiting-for-owner', 'waiting-approval', '🙋 📝 feat'], 'with its session the state is the loop\'s');
+  writeRunFile(root, { task: TASK_REC, claims: { feat: { session: 'T1', at: nowIso(), heartbeat: nowIso() } } });
+  const claimed = entryOf(stateCmd(root, ['--change', 'feat']));
+  assert.deepEqual([claimed.state, claimed.reason.code, claimed.title], ['waiting-for-owner', 'waiting-approval', '🙋 📝 feat'], 'with its claim the state is the loop\'s');
+  writeRunFile(root, { task: TASK_REC, ownerWaits: { feat: { gate: 'approval', questions: [], request: null, summary: null, at: nowIso(), shown: [], pushedAt: null } } });
+  const line = entryOf(stateCmd(root, ['--change', 'feat']));
+  assert.deepEqual([line.state, line.reason.code, line.reason.text], ['waiting-for-owner', 'approval', 'your approval of the plan'], 'a line for the owner');
 });
 
 test('change-state AC-4 command: a start that waits for a place is running, ready, at the opening', () => {
   const root = withRoadmap(gitRepo({ config: 'schema: devkit\n' }), 'x');
-  for (const patch of [{ starting: ['x'] }, { announced: { x: 'waits-turn' } }, { announced: { x: 'waits-refused' } }]) {
+  for (const patch of [{ starting: ['x'] }]) {
     writeRunFile(root, patch);
     const e = entryOf(stateCmd(root, ['--change', 'x'], cleanEnv, { gh: noGh }));
     assert.deepEqual([e.state, e.reason.code, e.stage, e.stageTitle, e.stageIcon, e.title, e.script, e.root, e.branch], ['running', 'ready', 'open', 'Open the change', '❓', '❓ x', null, null, null], JSON.stringify(patch));
@@ -1488,9 +1522,9 @@ test('change-state AC-4 command: no run file gives the loop\'s plain state', () 
   assert.deepEqual([e.state, e.reason, e.stage, e.title], ['running', null, 'decisions', '📝 feat']); // the stage after requirements in the devkit script since stage-roles
 });
 
-test('change-state AC-4 command: a change off the roadmap gets no ready reason in a session-per-change run', () => {
+test('change-state AC-4 command: a change off the roadmap gets no ready reason in a conducted run', () => {
   const root = withRoadmap(approvedChange(), 'other');
-  writeRunFile(root, { changeSessions: true });
+  writeRunFile(root, { task: TASK_REC });
   const e = entryOf(stateCmd(root, ['--change', 'feat']));
   assert.deepEqual([e.state, e.reason.code, e.title], ['waiting-for-owner', 'waiting-approval', '🙋 📝 feat']);
 });
@@ -1820,7 +1854,7 @@ const BLOCK_SENTENCE = "the attribution block of the `ship-change` skill's Attri
 for (const [n, label, start] of [
   [16, 'Loop agent item', '- `agent`: one Agent call'],
   [17, 'Loop agent item (the plain push after a release merge)', '- `agent`: one Agent call'],
-  [18, 'roadmap agent item', '   - `agent`: hand every one'],
+  [18, 'roadmap agent item', '     - `agent`: one Agent call with `run_in_background: true`'], // helper-conductor D-9 (class E): the tick's own agent item
   [19, 'project agent item', '   - `agent`: as the Loop of the change sections says'],
 ]) {
   test(`commit-attribution AC-1 T${n} the ${label} of the devkit skill names the block for the commit agent`, () => {
@@ -1845,29 +1879,28 @@ test('commit-attribution AC-1 T20 the request, the ship-change skill and the age
 
 // ---------------------------------------------------------------- roadmap-sessions-upfront, phase 5: the held state through changeState (design D-6, D-11)
 
-const heldFacts = (over = {}) => ({ sessionMode: true, started: true, inflight: null, declared: null, waits: false, queued: null, occupied: false, waitsFor: null, ...over });
+// Class M (helper-conductor D-15, D-3): a held change's reason is the hold the drive recorded in the run file (S13); the queue entry, the place and the dependency that the
+// session mode read are gone. The facts are the ones `runFactsOf` gives a conducted run.
+const heldFacts = (over = {}) => ({ conducted: true, claimed: false, hold: null, line: null, inflight: null, declared: null, waits: false, ...over });
 const AT_HELD = '2026-11-21T10:00:00.000Z';
+const heldBy = (kind, params = {}) => ({ kind, at: AT_HELD, recheckAt: null, params });
+const TASK_HELD = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: AT_HELD };
 
-test('upfront AC-10 facts: runFactsOf reads the change\'s queue entry, its place and its waitsFor, and no other change\'s', () => {
-  const file = (over = {}) => ({
-    changeSessions: true, startedSessions: {}, inflight: {}, declared: {}, announced: {}, starting: [],
-    queued: { a: { at: AT_HELD, why: 'load' }, b: { at: AT_HELD, why: 'place' } }, occupied: { c: { at: AT_HELD } }, waitsFor: { a: 'x', b: 'y' }, ...over,
-  });
-  const a = runFactsOf(file(), 'a', { onRoadmap: true });
-  assert.deepEqual([a.queued, a.occupied, a.waitsFor], [{ at: AT_HELD, why: 'load' }, false, 'x']);
-  const c = runFactsOf(file(), 'c', { onRoadmap: true });
-  assert.deepEqual([c.queued, c.occupied, c.waitsFor], [null, true, null]);
-  const none = runFactsOf(file(), 'd', { onRoadmap: true });
-  assert.deepEqual([none.queued, none.occupied, none.waitsFor], [null, false, null], 'another change\'s entries are not this one\'s');
-  const bare = runFactsOf({ changeSessions: true }, 'a', { onRoadmap: true });
-  assert.deepEqual([bare.queued, bare.occupied, bare.waitsFor], [null, false, null], 'a run file with none of the three fields');
+test('upfront AC-10 facts: runFactsOf reads the change\'s hold, and no other change\'s', () => {
+  const file = (over = {}) => ({ task: TASK_HELD, inflight: {}, declared: {}, announced: {}, starting: [], holds: { a: heldBy('load'), b: heldBy('place') }, ...over });
+  assert.deepEqual(runFactsOf(file(), 'a', { onRoadmap: true }).hold, heldBy('load'));
+  assert.deepEqual(runFactsOf(file(), 'b', { onRoadmap: true }).hold, heldBy('place'));
+  assert.equal(runFactsOf(file(), 'd', { onRoadmap: true }).hold, null, 'another change\'s hold is not this one\'s');
+  assert.equal(runFactsOf({ task: TASK_HELD }, 'a', { onRoadmap: true }).hold, null, 'a run file with no holds');
+  const facts = runFactsOf(file(), 'a', { onRoadmap: true });
+  assert.equal('queued' in facts || 'occupied' in facts || 'waitsFor' in facts, false, 'the queue entry, the place and the dependency are no fact of a change any more');
 });
 
-test('upfront AC-10 state: a running change queued for a place reads held-place with its board words and the title ⏳ <id>', () => {
+test('upfront AC-10 state: a change held for a place reads held-place with its board words and the title ⏳ <id>', () => {
   const action = build(rowOf('implement', { phase: 1 }), {}, {});
   assert.deepEqual([action.kind, action.stage], ['agent', 'implementation']);
   for (const lang of ['en', 'pt-BR']) {
-    const s = changeState(action, heldFacts({ queued: { at: AT_HELD, why: 'place' } }), { lang });
+    const s = changeState(action, heldFacts({ hold: heldBy('place') }), { lang });
     assert.deepEqual([s.state, s.reason.code, s.reason.text], ['running', 'held-place', MESSAGES[lang]['queue.held-place']], lang);
     assert.deepEqual([s.stateIcon, s.stageIcon, s.title], ['⏳', '🛠️', '⏳ feat'], lang);
   }
@@ -1877,60 +1910,53 @@ test('upfront AC-10 state: a running change queued for a place reads held-place 
   assert.equal(changeLoopModule.WAIT_ICON, '⏳');
 });
 
-test('upfront AC-10 state: a running change queued by the load reads held-load', () => {
+test('upfront AC-10 state: a change held by the load reads held-load', () => {
   for (const lang of ['en', 'pt-BR']) {
-    const s = changeState(planStage(), heldFacts({ queued: { at: AT_HELD, why: 'load' } }), { lang });
+    const s = changeState(planStage(), heldFacts({ hold: heldBy('load') }), { lang });
     assert.deepEqual([s.state, s.reason.code, s.reason.text, s.title, s.stageIcon], ['running', 'held-load', MESSAGES[lang]['queue.held-load'], '⏳ feat', '📝'], lang);
   }
   assert.equal(MESSAGES.en['queue.held-load'], 'open, held by the load');
 });
 
-test('upfront AC-10 state: a plan stage whose dependency is not archived reads held-after naming it', () => {
+test('upfront AC-10 state: a plan stage held for a dependency not archived reads held-after naming it', () => {
   for (const lang of ['en', 'pt-BR']) {
-    const s = changeState(planStage(), heldFacts({ waitsFor: 'dep' }), { lang });
+    const s = changeState(planStage(), heldFacts({ hold: heldBy('after', { after: 'dep' }) }), { lang });
     assert.deepEqual([s.state, s.reason.code, s.reason.text, s.title], ['running', 'held-after', render(lang, 'queue.held-after', { after: 'dep' }), '⏳ feat'], lang);
   }
-  assert.equal(stateOf(planStage(), heldFacts({ waitsFor: 'dep' })).reason.text, 'open, waits for dep');
-  const ready = stateOf(planStage(), heldFacts({ started: false, waitsFor: 'dep' }));
-  assert.equal(ready.reason.code, 'held-after', 'a held reason replaces ready, as the board placed those rows');
-  const queuedFirst = stateOf(planStage(), heldFacts({ queued: { at: AT_HELD, why: 'place' }, waitsFor: 'dep' }));
-  assert.equal(queuedFirst.reason.code, 'held-place', 'the queue entry is read before the dependency');
+  assert.equal(stateOf(planStage(), heldFacts({ hold: heldBy('after', { after: 'dep' }) })).reason.text, 'open, waits for dep');
 });
 
-test('upfront AC-10 state: a change that holds a place, or has no queue entry and no waitsFor, gets no held reason', () => {
-  const occupied = stateOf(planStage(), heldFacts({ queued: { at: AT_HELD, why: 'place' }, occupied: true }));
-  assert.deepEqual([occupied.state, occupied.reason, occupied.stateIcon, occupied.title], ['running', null, null, '📝 feat'], 'a place held');
-  const plain = stateOf(planStage(), heldFacts());
-  assert.deepEqual([plain.state, plain.reason, plain.title], ['running', null, '📝 feat']);
-  const ready = stateOf(planStage(), heldFacts({ started: false }));
-  assert.equal(ready.reason.code, 'ready', 'no entry: ready stays');
+test('upfront AC-10 state: a change with no hold, or a claim that runs it, gets no held reason', () => {
+  const claimed = stateOf(planStage(), heldFacts({ claimed: true, hold: heldBy('place') }));
+  assert.deepEqual([claimed.state, claimed.reason, claimed.stateIcon, claimed.title], ['running', null, null, '📝 feat'], 'a drive that claims the change runs it');
+  const ready = stateOf(planStage(), heldFacts());
+  assert.equal(ready.reason.code, 'ready', 'no hold: ready stays');
+  assert.equal(stateOf(planStage(), heldFacts({ hold: heldBy('github') })).reason.code, 'ready', 'any other hold leaves the loop\'s reading');
 });
 
-test('upfront AC-10 state: a change waiting for the owner, blocked or waiting on GitHub keeps its state and title over a queue entry or a waitsFor', () => {
-  const held = { queued: { at: AT_HELD, why: 'place' }, waitsFor: 'dep' };
+test('upfront AC-10 state: a change waiting for the owner, blocked or waiting on GitHub keeps its state and title while a drive claims it', () => {
+  const held = { claimed: true, hold: heldBy('place') };
   const owner = stateOf(approvalEnd(), heldFacts(held));
   assert.deepEqual([owner.state, owner.reason.code, owner.title], ['waiting-for-owner', 'waiting-approval', '🙋 📝 feat']);
   const blocked = stateOf(ceilingEnd(), heldFacts(held));
   assert.deepEqual([blocked.state, blocked.reason.code, blocked.title], ['blocked', 'ceiling', '⛔ 📝 feat']);
   const github = stateOf(build(rowOf('wait-checks', { pending: ['build'] })), heldFacts(held));
   assert.deepEqual([github.state, github.title], ['waiting-on-github', '⏳ 🚀 feat'], 'the GitHub wait keeps its stage icon beside ⏳');
-  const grill = stateOf(grillOf(), heldFacts(held));
-  assert.deepEqual([grill.state, grill.title], ['waiting-for-owner', '🙋 ❓ feat']);
+  const grill = stateOf(grillOf(), heldFacts({ line: { gate: 'grill', questions: [], request: null, summary: null, at: AT_HELD, shown: [], pushedAt: null } }));
+  assert.deepEqual([grill.state, grill.title], ['waiting-for-owner', '🙋 ❓ feat'], 'a grill waits for the owner through its line (S10)');
 });
 
-test('upfront AC-10 state: outside a run with a session per change a queue entry or a waitsFor gives no held reason', () => {
-  const entries = { queued: { at: AT_HELD, why: 'place' }, waitsFor: 'dep' };
-  const noSessions = stateOf(planStage(), heldFacts({ ...entries, sessionMode: false, started: false }));
-  assert.deepEqual([noSessions.state, noSessions.reason, noSessions.title], ['running', null, '📝 feat']);
+test('upfront AC-10 state: outside a conducted run a hold gives no held reason', () => {
+  const noTask = stateOf(planStage(), heldFacts({ conducted: false, hold: heldBy('place') }));
+  assert.deepEqual([noTask.state, noTask.reason, noTask.title], ['running', null, '📝 feat']);
   assert.deepEqual(stateOf(planStage(), null).reason, null, 'no facts at all');
-  const file = { changeSessions: false, startedSessions: {}, inflight: {}, declared: {}, announced: {}, starting: [], ...entries, queued: { feat: entries.queued }, waitsFor: { feat: 'dep' } };
-  const facts = runFactsOf(file, 'feat', { onRoadmap: true });
-  assert.equal(stateOf(planStage(), facts).reason, null, 'a run file without the mode');
+  const file = { inflight: {}, declared: {}, announced: {}, starting: [], holds: { feat: heldBy('place') } };
+  assert.equal(stateOf(planStage(), runFactsOf(file, 'feat', { onRoadmap: true })).reason, null, 'a run file that records no task');
 });
 
 test('upfront AC-10 state: a held title of a 70-character id is cut to 59 code points', () => {
   const ctx = { id: 'x'.repeat(70) };
-  for (const facts of [heldFacts({ queued: { at: AT_HELD, why: 'place' } }), heldFacts({ queued: { at: AT_HELD, why: 'load' } }), heldFacts({ waitsFor: 'dep' })]) {
+  for (const facts of [heldFacts({ hold: heldBy('place') }), heldFacts({ hold: heldBy('load') }), heldFacts({ hold: heldBy('after', { after: 'dep' }) })]) {
     const s = stateOf(planStage({ ctx }), facts);
     assert.equal(s.reason?.code?.startsWith('held-'), true, 'a held reason');
     const title = s.title;

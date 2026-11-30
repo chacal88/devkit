@@ -8,7 +8,7 @@ import { spawnNodeSync } from '../../../scripts/git-fake.mjs';
 import { execGit, spawnGit } from './guard.mjs';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
-import { put, commitAll, roundRepo, simGitHub } from './test-fixtures.mjs';
+import { put, commitAll, roundRepo, simGitHub, head as stageHead } from './test-fixtures.mjs';
 import * as deliver from './deliver-check.mjs';
 import { main } from './change-loop.mjs';
 
@@ -83,11 +83,13 @@ export function commitAt(wt, message, at = null) {
   return git(wt, 'rev-parse', 'HEAD');
 }
 
-export function prove(wt, id, gates = [], at = null) {
+export function prove(wt, id, gates = [], at = null, { staged = false } = {}) {
   const sha = git(wt, 'rev-parse', 'HEAD');
+  const stage = (name, text) => (staged ? `${stageHead(name, sha)}${text}` : text);
   const gateTable = gates.length ? `\n### Gates\n| gate | command | result |\n|---|---|---|\n${gates.map((g) => `| 1.2 | \`${g}\` | pass: green |`).join('\n')}\n` : '';
   put(wt, {
-    [`openspec/changes/${id}/evidence.md`]: `Commit: ${sha}\n\n# Evidence\n\n### Acceptance\n| AC | proof | result |\n|---|---|---|\n| AC-1 | proof | pass: t |\n${gateTable}`,
+    [`openspec/changes/${id}/evidence.md`]: stage('evidence', `Commit: ${sha}\n\n# Evidence\n\n### Acceptance\n| AC | proof | result |\n|---|---|---|\n| AC-1 | proof | pass: t |\n${gateTable}`),
+    ...(staged ? { [`openspec/changes/${id}/review.md`]: stage('review', 'Consensus: PASS (round 1/2)\n\n# Review\n') } : {}),
     ...Object.fromEntries(REVIEWS.map((r) => [`openspec/changes/${id}/reviews/${r}.md`, `Verdict: approved\nCommit: ${sha}\n\n# Review\n`])),
   });
   return commitAt(wt, `evidence and reviews of ${id}`, at);
@@ -107,17 +109,19 @@ export function project({ model = 'trunk-auto', train = SUITE, roadmap = '# Road
 export const DEFAULT_TASKS = '# Tasks\n\n## 1. Phase\n\n- [x] 1.1 code\n';
 
 // A change with its work, evidence and reviews at its head, pushed, with an open pull request and green checks.
-export function addChange(p, id, { tasks = DEFAULT_TASKS, gates = [], pr = true, files = {}, at = null, branch = id } = {}) {
+// `staged` writes every stage file of the devkit-lite flow with its header (the change has passed every stage up to its delivery), for a drive that must reach the retro.
+export function addChange(p, id, { tasks = DEFAULT_TASKS, gates = [], pr = true, files = {}, at = null, branch = id, staged = false } = {}) {
   const wt = p.t.addWt(id, { branch });
   put(wt, {
     [`openspec/changes/${id}/.openspec.yaml`]: 'schema: devkit-lite\n',
     [`openspec/changes/${id}/proposal.md`]: PROPOSAL,
     [`openspec/changes/${id}/tasks.md`]: tasks,
     [`src/${id}.txt`]: `${id}\n`,
+    ...(staged ? { [`openspec/changes/${id}/requirements.md`]: `${stageHead('requirements', 'none')}# Requirements\n`, [`openspec/changes/${id}/specs/s/spec.md`]: `${stageHead('specs', 'none')}# Spec\n`, [`openspec/changes/${id}/tasks.md`]: `${stageHead('tasks', 'none')}${tasks}` } : {}),
     ...files,
   });
   commitAll(wt, `code of ${id}`);
-  prove(wt, id, gates, at);
+  prove(wt, id, gates, at, { staged });
   git(wt, 'push', '-q', 'origin', branch);
   const entry = { wt, number: null, branch };
   if (pr) {
@@ -240,4 +244,32 @@ export function holdLock(p, hoursAgo) {
   const when = new Date(Date.now() - hoursAgo * 3_600_000);
   utimesSync(file, when, when);
   return file;
+}
+
+// A real train of `alpha` and `beta`: the departure, the push and the pull request of the session steps, green checks; `number` is
+// the train's pull request. Nothing has merged yet. `roadmap` is the project's roadmap text (project's own default when not given); `staged` gives each change every stage file of its flow.
+export function bothOnTrain(model = 'trunk-auto', { roadmap, staged = false } = {}) {
+  const p = project({ model, train: 'true', ...(roadmap === undefined ? {} : { roadmap }) });
+  addChange(p, 'alpha', { staged });
+  addChange(p, 'beta', { staged });
+  const r = departIn(p);
+  assert.equal(r.code, 0, JSON.stringify(r.out));
+  for (const step of ['push-train', 'open-train-pr']) {
+    const action = nextIn(p).action;
+    assert.equal(action.step, step);
+    assert.equal(perform(p, action).status, 0, step);
+  }
+  const number = p.sim.prs().find((pr) => pr.head === `train/${r.out.n}`).number;
+  p.sim.setChecks(number, GREEN);
+  return { p, number, n: r.out.n };
+}
+
+// The train's pull request merges with its merge commit; GitHub marks `alpha`'s pull request merged and leaves `beta`'s open. The
+// stub reads a pull request's files when it merges it, so the ones GitHub marks merged go first and the train's merge is the newest.
+export function mergeTrain({ p, number }, { markMerged = ['alpha'] } = {}) {
+  for (const id of markMerged) p.sim.merge(p.changes[id].number);
+  p.sim.merge(number);
+  git(p.t.main, 'fetch', '-q', 'origin');
+  for (const c of Object.values(p.changes)) git(c.wt, 'fetch', '-q', 'origin');
+  return p.sim.pr(number).mergeCommit;
 }

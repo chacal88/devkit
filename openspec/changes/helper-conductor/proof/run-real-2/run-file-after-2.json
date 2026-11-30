@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "session": "hc-script-session-1",
+  "places": 1,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [],
+  "held": false,
+  "holding": null,
+  "placed": {},
+  "updatedAt": "2026-11-29T11:02:00.041Z",
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "task": {
+    "id": "devkit-roadmap-tick-hc-scratch-8136f0e9",
+    "cron": "*/5 * * * *",
+    "at": "2026-11-29T11:01:59.092Z"
+  },
+  "ended": null,
+  "queue": [
+    "a",
+    "b",
+    "c"
+  ],
+  "claims": {},
+  "holds": {},
+  "ownerWaits": {},
+  "train": null,
+  "capacity": {
+    "suites": 1,
+    "gates": 2,
+    "concurrency": 4,
+    "at": "2026-11-29T11:01:59.092Z"
+  },
+  "liveChecked": {}
+}

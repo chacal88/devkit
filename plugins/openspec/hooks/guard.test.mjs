@@ -9,8 +9,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gitViolation, readValue, resolveChange, sanitize, bashWrites, reviewConsensus, readRoadmap, findRoot, changeSchema, changeDir, archiveBranchChange, commandSegments, classify, DEVKIT_SCHEMAS, projectSchema, optedIn } from './guard.mjs';
 
 import * as GUARD from './guard.mjs';
+import * as FC from './flow-check.mjs';
+import { readDevkitSettings } from './change-loop.mjs';
 import { gitRepo, put, commitAll, git as gitIn, openspecStub, typedLine, toolResultLine, transcriptOf, roundRepo } from './test-fixtures.mjs'; // ship-modes tests ride on the same command
 import { startRun, openRun, body as startBody } from './change-loop-fixtures.mjs'; // setup AC-8: an old project opens a change
+import { lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkMarker, envelopeOf } from './roadmap-loop-fixtures.mjs'; // conductor AC-6 ask
 
 const here = dirname(fileURLToPath(import.meta.url));
 const guard = join(here, 'guard.mjs');
@@ -1655,56 +1658,6 @@ test('stage-roles gates: the devkit skill names the mock-up among the owner\'s g
 
 // ================================================================ roadmap-sessions-upfront, phase 1: the readers of a started session (design D-1)
 
-test('upfront AC-2 guard: startedTaskOf and firstMessageOf read only the first message\'s started form', () => {
-  const STARTED = GUARD.STARTED_BY_SESSION;
-  const form = (task) => [STARTED, 'A background paragraph.', '', 'Task:', ...task, '', 'Notes.'].join('\n');
-  // startedTaskOf: the lines after the `Task:` line of the started form, else null.
-  assert.deepEqual(GUARD.startedTaskOf(form(['/devkit change a', 'devkit-start: a 0123456789abcdef'])), ['/devkit change a', 'devkit-start: a 0123456789abcdef', '', 'Notes.']);
-  assert.deepEqual(GUARD.startedTaskOf(`${STARTED}\n  Task:  \n/devkit change a`), ['/devkit change a'], 'the Task line is read trimmed');
-  assert.equal(GUARD.startedTaskOf('Background.\n\nTask:\n/devkit change a'), null, 'no started form');
-  assert.equal(GUARD.startedTaskOf(`hello\n${form(['/devkit change a'])}`), null, 'the started line is not the first line');
-  assert.equal(GUARD.startedTaskOf(`${STARTED}\nSome words.\n/devkit change a`), null, 'the started form with no Task line');
-  assert.equal(GUARD.startedTaskOf('/devkit change a'), null);
-  // START_LINE: one line, the change id and a 16-character lowercase hexadecimal ticket.
-  assert.deepEqual(GUARD.START_LINE.exec('devkit-start: a-b.c_1 0123456789abcdef')?.slice(1), ['a-b.c_1', '0123456789abcdef']);
-  assert.deepEqual(GUARD.START_LINE.exec('devkit-start: a 0123456789abcdef \r')?.slice(1), ['a', '0123456789abcdef'], 'trailing blanks and a carriage return');
-  for (const text of ['devkit-start: a 0123456789abcde', 'devkit-start: a 0123456789ABCDEF', 'devkit-start: 0123456789abcdef', ' devkit-start: a 0123456789abcdef', 'devkit-start: a 0123456789abcdef x']) {
-    assert.equal(GUARD.START_LINE.exec(text), null, text);
-  }
-  // firstMessageOf: the string content of the first `user` line that is neither meta nor a sidechain.
-  const user = (content, extra = {}) => JSON.stringify({ type: 'user', message: { role: 'user', content }, ...extra });
-  const transcript = (lines) => {
-    const file = join(tmpFolder('devkit-guard-first-message-'), 'session.jsonl');
-    writeFileSync(file, `${lines.join('\n')}\n`);
-    return { transcript_path: file };
-  };
-  const assistant = JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'working' }] } });
-  assert.equal(GUARD.firstMessageOf(transcript([assistant, user('first'), user('second')])), 'first');
-  assert.equal(GUARD.firstMessageOf(transcript([user('skill body', { isMeta: true }), user('side', { isSidechain: true }), user('real'), user('later')])), 'real', 'meta and sidechain lines are skipped');
-  assert.equal(GUARD.firstMessageOf(transcript(['{not json', user('first')])), 'first', 'a broken line is skipped');
-  assert.equal(GUARD.firstMessageOf(transcript([user([{ type: 'text', text: 'blocks' }]), user('second')])), null, 'the first message is not a string: no later one stands in');
-  assert.equal(GUARD.firstMessageOf(transcript([assistant])), null, 'no user line');
-  assert.equal(GUARD.firstMessageOf({}), null, 'no transcript path');
-  assert.throws(() => GUARD.firstMessageOf({ transcript_path: join(tmpFolder('devkit-guard-first-message-'), 'gone.jsonl') }), /ENOENT/, 'a transcript that cannot be read is an error, not a missing message');
-});
-
-// Invariant (AC-2, review round 1 code-quality F2): the entry skill is named by the raw input alone, with no import, so the hook lets every other
-// skill through without reading anything. Layer: guard (`namesEntrySkill`). Suite: guard.
-test('upfront AC-2 guard: namesEntrySkill reads the entry skill\'s name from any string field and nothing else', () => {
-  assert.equal(GUARD.ENTRY_SKILL, 'devkit-session');
-  assert.equal(GUARD.namesEntrySkill({ skill: 'devkit-session' }), true, 'the bare name');
-  assert.equal(GUARD.namesEntrySkill({ skill: 'devkit-openspec:devkit-session' }), true, 'the plugin-scoped name');
-  assert.equal(GUARD.namesEntrySkill({ name: 'devkit-session' }), true, 'another field');
-  assert.equal(GUARD.namesEntrySkill({ skill: 'x', other: 'devkit-openspec:devkit-session' }), true, 'any one of several fields');
-  assert.equal(GUARD.namesEntrySkill({ skill: 7, other: null, list: ['devkit-session'] }), false, 'a value that is not a string');
-  assert.equal(GUARD.namesEntrySkill({ skill: 'devkit-session-x' }), false, 'a longer name');
-  assert.equal(GUARD.namesEntrySkill({ skill: 'my-devkit-session' }), false, 'a name that only ends in it');
-  assert.equal(GUARD.namesEntrySkill({ skill: 'devkit-openspec:devkit' }), false, 'the devkit skill');
-  assert.equal(GUARD.namesEntrySkill({}), false, 'no field');
-  assert.equal(GUARD.namesEntrySkill(undefined), false, 'no tool input');
-  assert.equal(GUARD.namesEntrySkill(null), false, 'a null tool input');
-});
-
 // Invariant (AC-1, review round 1 test-coverage F4): the host's notes that lead a started session's first message are skipped, and nothing
 // else is. Layer: guard (`startedTaskOf`). Suite: guard.
 test('upfront AC-1 guard: startedTaskOf skips the host\'s leading notes and nothing else', () => {
@@ -1740,7 +1693,7 @@ test('upfront AC-6 guard: approval.md refuses a write by devkit-core:requirement
 test('upfront AC-5 skill: the grill rule of config.yaml and of the four schema files names the triage and forbids answering yourself', () => {
   const root = join(here, '..', '..', '..');
   const read = (...p) => readFileSync(join(root, ...p), 'utf8').replace(/\s+/g, ' ');
-  const RULE = 'Ask the owner every question that nothing written settles; the requirements-triage agent answers the others first, each with its source. Never answer a question yourself.';
+  const RULE = 'Ask the owner every question that nothing written settles; the requirements-triage agent answers the others first, each with its source. Never answer a question yourself, except in a roadmap run: there a question the triage leaves goes to openspec/standing-answers.md, then to the run\'s line for the owner, and is answered by its most conservative reading only when the standing answers delegate the grill, each answer naming its source.'; // helper-conductor D-9 (class E)
   assert.ok(read('openspec', 'config.yaml').includes(RULE), 'openspec/config.yaml rules.requirements');
   for (const dir of [['plugins', 'openspec', 'schemas'], ['openspec', 'schemas']]) {
     for (const script of ['devkit', 'devkit-lite']) {
@@ -1757,7 +1710,10 @@ test('upfront AC-5 skill: the grill rule of config.yaml and of the four schema f
     assert.ok(skill.includes(part), `the grill skill holds: ${part}`);
   }
   assert.ok(skill.indexOf('### 2b. Triage first') > skill.indexOf('### 2. Gather the ammunition') && skill.indexOf('### 2b. Triage first') < skill.indexOf('### 3. Grill on the four axes'), 'step 2b sits between 2 and 3');
-  assert.match(skill, /- Answer a question yourself/, 'the Never list keeps it');
+  assert.match(skill, /- Answer a question yourself[^\n]*outside a conducted grill \(step 2c\)/, 'the Never list keeps it, ending with D-9\'s words');
+  const conducted = skill.slice(skill.indexOf('### 2c. A conducted grill'), skill.indexOf('### 3. Grill on the four axes')).replace(/\s+/g, ' ');
+  assert.ok(skill.indexOf('### 2c. A conducted grill') > skill.indexOf('### 2b. Triage first'), 'step 2c follows 2b');
+  for (const part of ['`conducted: true`', '`standing.answers`', '`openspec/standing-answers.md:<line>`', '`standing.delegations.grill`', '`owner-wait`', 'no question is asked with AskUserQuestion']) assert.ok(conducted.includes(part), `step 2c holds: ${part}`);
 });
 
 // Invariant (AC-5, D-17, D-14): the documents say that devkit and devkit-lite are at flow version 2 from devkit-openspec 0.33.0 on, with the triage added
@@ -1799,7 +1755,7 @@ test('upfront AC-5 docs: the flow doc names the released flow versions, the 0.37
     'decision 3\'s triage in every grill holds for a change that follows flow version 2 or later of its script',
     'a change on flow 1 (opened before devkit-openspec 0.33.0, or with no recorded flow) keeps its grill with no triage until the owner moves it',
   ]) assert.ok(note.includes(part), `ADR 0021's Note says: ${part}`);
-  assert.match(adr, /^- Status: accepted$/m, 'its status stays');
+  assert.match(adr, /^- Status: superseded by ADR /m, 'its status is superseded (helper-conductor D-16)'); // class E: the Notes stay as written
 });
 
 // ---------------------------------------------------------------- coordinator-loop-fixes: declared.json, the declare command and the end marker (D-1, D-2)
@@ -2031,7 +1987,7 @@ function skillPart(from, to) {
 // section whatever the driver, so a re-run on the compozy driver runs the setup. Layer: skill text. Suite: guard.
 test('setup AC-1 skill: the hint lists setup right after status, the description names /devkit setup, the skill stays not model-invocable, and Start sends setup to the Setup section on every driver', () => {
   const fm = skillPart('---\n', '\n---\n').split('\n');
-  assert.ok(fm.includes('argument-hint: "change [<request> | <change-id> | <Jira key or link>] | roadmap [<name>] [round <k>] [<n> | stop] | status | setup | train | project [<name>]"'), 'the hint');
+  assert.ok(fm.includes('argument-hint: "change [<request> | <change-id> | <Jira key or link>] | roadmap [<name>] [round <k>] [<n> | stop] | roadmap tick | status | setup | train | project [<name>]"'), 'the hint'); // helper-conductor D-9: the tick joins the hint (class E)
   assert.ok(fm.includes('disable-model-invocation: true'), 'typed only');
   const description = /^description: "(.*)"$/m.exec(fm.join('\n'))?.[1] ?? '';
   assert.ok(description.includes('/devkit train departs the boarded changes of a project with a delivery train, together on one train. /devkit setup sets the project up for the devkit flow, or updates its setup.'), 'the setup sentence right after the train sentence');
@@ -2208,6 +2164,90 @@ test('setup AC-2 tree: no file outside the history names the removed setup skill
   assert.deepEqual(stray, [], 'no file outside the history names a removed setup skill');
 });
 
+// Invariant: `delivery.live` of the `devkit` block is read as `delivery.train` is: a command, an unclosed quote refused, no key none (helper-conductor D-25, field fact 13).
+// Layer: guard.mjs#parseDevkitBlock and #liveSetting. Suite: guard.
+test('conductor AC-22 live setting: liveSetting reads the key, an unclosed quote is refused, no key gives none', () => {
+  const block = (lines) => GUARD.parseDevkitBlock(`devkit:\n  delivery:\n    model: trunk-auto\n${lines}`);
+  assert.deepEqual(GUARD.liveSetting(block('    live: "node scripts/test-suite.mjs a.test.mjs b.test.mjs"\n')), { command: 'node scripts/test-suite.mjs a.test.mjs b.test.mjs', problem: null });
+  assert.deepEqual(GUARD.liveSetting(block("    live: 'sh -c true'\n")), { command: 'sh -c true', problem: null });
+  const open = GUARD.liveSetting(block('    live: "node x\n'));
+  assert.deepEqual([open.command, open.problem.kind, open.problem.setting], [null, 'unknown', 'delivery-live']);
+  assert.deepEqual(GUARD.liveSetting(block('')), { command: null, problem: null });
+  assert.deepEqual(GUARD.liveSetting(block('    live:\n')), { command: null, problem: null }, 'an empty value is no command');
+  assert.deepEqual(GUARD.liveSetting(null), { command: null, problem: null });
+  assert.equal(GUARD.parseDevkitBlock('devkit:\n  live: "x"\n').delivery.live, undefined, 'a key outside delivery is not the live setting');
+  assert.deepEqual(GUARD.trainSetting(block('    train: "t"\n    live: "l"\n')), { suite: 't', problem: null }, 'the live key leaves the train setting alone');
+  const root = tmpFolder('devkit-live-');
+  mkdirSync(join(root, 'openspec'), { recursive: true });
+  writeFileSync(join(root, 'openspec', 'config.yaml'), 'schema: devkit\ndevkit:\n  delivery:\n    model: trunk\n    live: "echo live"\n');
+  assert.deepEqual(GUARD.readLiveSetting(root), { command: 'echo live', problem: null });
+  assert.deepEqual(GUARD.readLiveSetting(join(root, 'nowhere')), { command: null, problem: null });
+});
+
+// Invariant: a quoted settings value is read to its unescaped closing quote as YAML reads it (helper-conductor D-35, finding (a)): inside double quotes \" is a quote and \\ a backslash, inside single
+// quotes '' is a quote, any other backslash is kept as written; an escaped quote closes nothing. Layer: guard.mjs#plainValue, #quotedValue, #trainSetting and #liveSetting. Suite: guard.
+const trainBlock = (value) => GUARD.parseDevkitBlock(`devkit:\n  delivery:\n    model: trunk-auto\n    train: ${value}\n`);
+test('conductor AC-18 settings: a double-quoted value reads \\\" as a quote and \\\\ as a backslash, so the train is the whole command', () => {
+  const quoted = '"node -e \\"process.exit(0)\\""';
+  assert.equal(GUARD.plainValue(quoted), 'node -e "process.exit(0)"');
+  assert.equal(GUARD.plainValue(`${quoted} # note`), 'node -e "process.exit(0)"', 'a trailing comment is not read');
+  assert.equal(GUARD.plainValue('"a\\\\b"'), 'a\\b');
+  assert.equal(GUARD.plainValue('"a\\nb"'), 'a\\nb', 'any other backslash is kept as written');
+  assert.deepEqual(GUARD.trainSetting(trainBlock(quoted)), { suite: 'node -e "process.exit(0)"', problem: null });
+  assert.deepEqual(GUARD.trainSetting(trainBlock(`${quoted} # note`)), { suite: 'node -e "process.exit(0)"', problem: null });
+  assert.deepEqual(GUARD.liveSetting(GUARD.parseDevkitBlock(`devkit:\n  delivery:\n    model: trunk-auto\n    live: ${quoted}\n`)), { command: 'node -e "process.exit(0)"', problem: null });
+});
+
+test('conductor AC-18 settings: an escaped quote closes no value, so a train ending in \\\" is refused, and a single-quoted value reads \'\' as a quote', () => {
+  assert.deepEqual(GUARD.trainSetting(trainBlock('"npm test \\"')), { suite: null, problem: { kind: 'unknown', setting: 'delivery-train', value: 'npm test "' } });
+  const live = GUARD.liveSetting(GUARD.parseDevkitBlock('devkit:\n  delivery:\n    model: trunk-auto\n    live: "npm test \\"\n'));
+  assert.deepEqual([live.command, live.problem.kind, live.problem.setting], [null, 'unknown', 'delivery-live']);
+  assert.equal(GUARD.plainValue("'it''s'"), "it's");
+  assert.equal(GUARD.plainValue("'a\\b'"), 'a\\b', 'a backslash in single quotes is kept as written');
+});
+
+test('conductor AC-18 settings: flow-check reads with guard\'s plainValue, and the file\'s train reaches readTrainSetting and readDevkitSettings whole', () => {
+  assert.equal(FC.plainValue, GUARD.plainValue);
+  const root = tmpFolder('devkit-settings-quote-');
+  mkdirSync(join(root, 'openspec'), { recursive: true });
+  writeFileSync(join(root, 'openspec', 'config.yaml'), 'schema: devkit\ndevkit:\n  delivery:\n    model: trunk-auto\n    train: "node -e \\"process.exit(0)\\""\n');
+  assert.deepEqual(GUARD.readTrainSetting(root), { suite: 'node -e "process.exit(0)"', problem: null });
+  assert.equal(readDevkitSettings(root).train.suite, 'node -e "process.exit(0)"');
+});
+
+// Invariant: every file this repository's own `delivery.live` command runs exists and is a test file of the suite's map (helper-conductor D-25, field fact 13): a base merge that splits a file must edit the command.
+// Layer: openspec/config.yaml `devkit.delivery.live`, read by guard.mjs#readLiveSetting. Suite: guard.
+test('conductor AC-22 live-check: every file of this repository\'s delivery.live command exists and is mapped in scripts/test-map.json', () => {
+  const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+  const { command, problem } = GUARD.readLiveSetting(repo);
+  assert.equal(problem, null);
+  assert.ok(command, 'this repository sets delivery.live');
+  const files = command.split(/\s+/).filter((word) => word.endsWith('.test.mjs'));
+  assert.ok(files.length > 0, 'the command names test files');
+  const map = JSON.parse(readFileSync(join(repo, 'scripts', 'test-map.json'), 'utf8'));
+  const mapped = new Set(map.slow);
+  const missing = files.filter((file) => !existsSync(join(repo, file)));
+  const unmapped = files.filter((file) => !mapped.has(file));
+  assert.deepEqual(missing, [], 'every file of delivery.live exists');
+  assert.deepEqual(unmapped, [], 'every file of delivery.live is in scripts/test-map.json');
+});
+
+test('conductor AC-22 conductedOf: some run file of the clone parses and holds an object task', () => {
+  const root = gitRepo({ config: 'schema: devkit\n' });
+  const dir = join(root, '.git', 'devkit');
+  const put1 = (name, text) => { mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, name), text); };
+  assert.equal(GUARD.conductedOf(root), false, 'no run file');
+  put1('roadmap-run.json', '{"task":null}');
+  assert.equal(GUARD.conductedOf(root), false, 'a run file with no task');
+  put1('roadmap-run.json', 'not json');
+  assert.equal(GUARD.conductedOf(root), false, 'a run file that does not parse');
+  put1('roadmap-run.json', '{"task":"x"}');
+  assert.equal(GUARD.conductedOf(root), false, 'a task that is no object');
+  put1('roadmap-run-alpha.json', '{"task":{"id":"devkit-roadmap-tick-x-1"}}');
+  assert.equal(GUARD.conductedOf(root), true, 'a named run with a task and a default with none');
+  assert.equal(GUARD.conductedOf(tmpFolder('devkit-live-')), false, 'no git folder');
+});
+
 // multi-roadmaps D-13. Invariant: the delivery skill's tick and archive-PR rows name the roadmap file the step reports, and the archive guidance line of the project's config names both places a roadmap lives.
 // Layer: skill text and config text. Suite: guard.
 const GUIDANCE = 'If a roadmap (openspec/roadmap.md or openspec/roadmaps/<name>.md) lists the change, tick its line there after archiving';
@@ -2249,11 +2289,23 @@ test('multi-roadmaps D-14 skill: the Roadmap section names the files, the flags,
   const roadmap = skillPart('\n## Roadmap\n', '\n## Status\n');
   assert.match(roadmap, /^`\/devkit roadmap \[<name>\] \[round <k>\] \[<n> \| stop\]` runs the changes of `openspec\/roadmap\.md` or of `openspec\/roadmaps\/<name>\.md`/m);
   assert.match(roadmap, /The words come in this order: the name, `round <k>`, then the number or `stop`/);
-  assert.match(roadmap, /Every call after `run` carries `--roadmap <name>` when the owner typed a name, and `--round <k>` when the owner typed a round, exactly as typed/);
+  assert.match(roadmap, /`answered --change @run --gate task-left` \(with `--roadmap <name>` for a named run\)/); // helper-conductor (class E): after `run` only the `@run` line's verbs name the roadmap; no call carries `--round`
+  assert.doesNotMatch(roadmap, /--round <k>` when the owner typed a round/);
   assert.match(roadmap, /`roadmap-unknown`, `roadmap-round-unknown` and `roadmap-round-none`: say it and end the turn/);
   assert.match(roadmap, /The first line printed is `devkit-roadmap: <n>` \(or `stop`\); it is the record the locks read: never show it\./);
   assert.match(roadmap, /That line names the roadmap and the round of a named or round run \(`devkit-roadmap: alpha round 2 3`\)/);
   assert.match(skillPart('\n## Status\n', '\n## Project\n'), /the roadmaps lines come first when named roadmaps exist/);
+});
+
+// Invariant (helper-conductor D-30): the conductor paragraph says where the tick's options are read and that a project-scope install sets them in the project's settings env,
+// and that a note which used a default says so. Layer: docs text. Suite: guard.
+test('conductor docs settings: the conductor paragraph of docs/openspec-flow.md says where the tick\'s options are read and that a project-scope install sets them in the project\'s settings env', () => {
+  const para = namedRead('docs', 'openspec-flow.md').split('\n').find((l) => l.startsWith('**The conductor'));
+  assert.ok(para, 'the paragraph "The conductor"');
+  for (const name of ['CLAUDE_PLUGIN_OPTION_LANGUAGE', 'CLAUDE_PLUGIN_OPTION_LOAD_LIMIT', 'CLAUDE_PLUGIN_OPTION_MACHINES']) assert.ok(para.includes(`\`${name}\``), name);
+  assert.match(para, /The tick's options come from the pack's settings as the prompt hook's process gets them/);
+  assert.match(para, /with a project-scope install the host may pass none, so set them in the `env` of the project's `\.claude\/settings\.json` \(or `\.claude\/settings\.local\.json`\)/);
+  assert.match(para, /a note that used a default says so in its second line/);
 });
 
 // Invariant: the flow page's roadmap section says what a named roadmap is: its file, its own run file, the shared pool.
@@ -2272,13 +2324,316 @@ test('multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph an
   assert.match(namedRead('plugins', 'openspec', 'README.md'), /`\/devkit roadmap \[<name>\] \[round <k>\] \[<n>\]` runs a roadmap's ready changes/);
 });
 
-// Invariant: the config's ADRs line holds the multi-roadmaps entry, followed by the entry of round-29-link-and-criteria-fixes, which a
-// later entry may follow before the line's closing parenthesis. Layer: config text. Suite: guard.
+// Invariant: the config's ADRs line holds the multi-roadmaps entry, followed by the entry of round-29-link-and-criteria-fixes, then the entries of
+// 0041 to 0043 in number order, and ends with the helper-conductor entry (0044, superseding 0021); a later entry may follow the round-29 one.
+// Layer: config text. Suite: guard.
+// class E (helper-conductor, ADR 0044 numbered at the merge of origin/main)
 test('multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and then the entry of the round-29 change', () => {
   const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
   // Each ADR carries the placeholder on the branch and a number after the train renumbers it.
   assert.match(line, /; ADR (\[multi-roadmaps\]|\d{4}) several named roadmaps, each run on its own bookkeeping file and all runs sharing one pool, amends 0003, 0010 and 0013; /, line.slice(-500));
   assert.match(line, /; ADR (\[round-29-link-and-criteria-fixes\]|\d{4}) the numbering of an unnumbered ADR also rewrites its citations in the folder of the change being delivered, amends 0034[;)]/, line.slice(-500));
+});
+
+// Invariant: the ADRs line lists 0039 to 0044 in number order and the helper-conductor entry (0044, supersedes 0021) is the last. Layer: config text. Suite: guard.
+// Joined rule (merge of origin/main): the base lets a later entry follow 0040, the branch ends the line with 0044; each is pinned here.
+test('helper-conductor config: the ADRs line lists the entries 0039 to 0044 in number order and ends with the helper-conductor entry', () => {
+  const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
+  const at = ['0039', '0040', '0041', '0042', '0043', '0044'].map((n) => line.indexOf(`ADR ${n} `));
+  assert.ok(at.every((i) => i >= 0), `every entry is named: ${at}`);
+  assert.deepEqual([...at].sort((a, b) => a - b), at, 'the entries stand in number order');
+  assert.match(line, /; ADR 0044 a roadmap run conducted by one scheduled task of the project, [^;]*supersedes 0021[^;]*\)$/, line.slice(-500));
+});
+
+// ---------------------------------------------------------------- a tick never asks (helper-conductor D-10, AC-6)
+
+const askOf = (root, transcript, extra = {}) => run('ask', { cwd: root, tool_name: 'AskUserQuestion', tool_input: { questions: [{ question: 'Which?' }] }, transcript_path: transcript, session_id: 'S-ask', ...extra });
+const tickTranscript = (root, mark = 'devkit-roadmap: 1') => lkTranscript([lkPlain(envelopeOf(root)), lkAssistant(), lkResult(`${mark}\n{"version":1}`)]);
+
+test('conductor AC-6 ask: refused in a tick\'s session, from its main thread, a stage agent and a review round\'s agent, telling it to write an owner line', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const transcript = tickTranscript(root);
+  for (const who of [undefined, 'tdd-implementer', 'code-quality-reviewer']) {
+    const r = askOf(root, transcript, agent(who));
+    assert.equal(r.code, 2, who ?? 'main thread');
+    assert.match(r.err, /never asks the owner/);
+    assert.match(r.err, /owner-wait/);
+  }
+});
+
+test('conductor AC-6 ask: a named run\'s tick is refused too', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  assert.equal(askOf(root, tickTranscript(root, 'devkit-roadmap: alpha 1')).code, 2);
+});
+
+test('conductor AC-6 ask: allowed in the owner\'s typed run, an owner\'s typed tick, a plain session, a tick before its line and another project\'s tick', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const other = lkProject(['[ ] a'], { a: {} });
+  assert.equal(askOf(root, lkRun(2)).code, 0, 'the session the run was typed in');
+  assert.equal(askOf(root, lkTranscript([lkPlain('hello'), lkAssistant()])).code, 0, 'a plain session');
+  assert.equal(askOf(root, lkTranscript([lkPlain(envelopeOf(root)), lkAssistant()])).code, 0, 'a tick that has not printed its line is no run yet');
+  assert.equal(askOf(root, tickTranscript(other)).code, 0, 'the tick of another root');
+  assert.equal(askOf(root, lkTranscript([lkTyped('roadmap tick'), lkAssistant(), lkMarker(1)])).code, 2, 'a typed roadmap tick is a tick\'s session as before');
+});
+
+test('conductor AC-6 ask: an error, a project not opted in and the bypass let the call through', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const transcript = tickTranscript(root);
+  assert.equal(askOf(root, join(root, 'missing.jsonl')).code, 0, 'an unreadable transcript');
+  assert.equal(run('ask', 'not an object').code, 0, 'an input that is no object');
+  assert.equal(run('ask', { cwd: root, tool_name: 'AskUserQuestion' }, { DEVKIT_BYPASS: '1' }).code, 0);
+  assert.equal(askOf(tmpFolder('devkit-ask-'), transcript).code, 0, 'a folder that is no project');
+});
+
+// ---------------------------------------------------------------- who writes the owner's files and the delegated gates (helper-conductor D-8, D-11, D-17, AC-8)
+
+const delegation = (change, gate) => lkResult(`devkit-roadmap: 1\n${JSON.stringify({ version: 1, action: { kind: 'record-delegated', change, gate, quote: 'ship it', line: 12, who: 'the coordinator' } }, null, 2)}\n`);
+const tickWith = (root, ...extra) => lkTranscript([lkPlain(envelopeOf(root)), lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}'), ...extra]);
+const write = (root, file, transcript, who) => run('edit', { cwd: root, tool_name: 'Write', tool_input: { file_path: join(root, file) }, transcript_path: transcript, session_id: 'S-w', ...agent(who) });
+const STANDING = 'openspec/standing-answers.md';
+const ANSWER = 'openspec/changes/a/requests/1-approval.answer.md';
+
+test('conductor writers standing answers: the owner\'s file is written by the main session of a typed run and of no run, not by a tick\'s session or an agent', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  assert.equal(write(root, STANDING, lkRun(2)).code, 0, 'the typed run\'s session');
+  assert.equal(write(root, STANDING, lkTranscript([lkPlain('edit it'), lkAssistant()])).code, 0, 'a session in no run');
+  const tick = write(root, STANDING, tickWith(root));
+  assert.equal(tick.code, 2);
+  assert.match(tick.err, /standing-answers\.md/);
+  assert.match(tick.err, /owner/);
+  assert.equal(write(root, STANDING, lkRun(2), 'tdd-implementer').code, 2, 'a stage agent');
+  assert.equal(write(root, STANDING, lkRun(2), 'change-coordinator').code, 2, 'any agent');
+});
+
+test('conductor writers standing answers: the shell is gated the same way', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const sh = (transcript, who) => run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `echo x >> ${STANDING}` }, transcript_path: transcript, session_id: 'S-w', ...agent(who) });
+  assert.equal(sh(lkRun(2)).code, 0);
+  assert.equal(sh(tickWith(root)).code, 2);
+  assert.equal(sh(lkRun(2), 'tdd-implementer').code, 2);
+});
+
+test('conductor writers answer files: requests/*.answer.md is main-session only, in any change\'s folder', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  assert.equal(write(root, ANSWER, lkRun(2)).code, 0, 'the typed run\'s session');
+  const r = write(root, ANSWER, lkRun(2), 'tdd-implementer');
+  assert.equal(r.code, 2);
+  assert.match(r.err, /1-approval\.answer\.md/);
+  assert.match(r.err, /main session/);
+  assert.equal(write(root, 'openspec/changes/zzz/requests/2-decision.answer.md', lkRun(2), 'change-coordinator').code, 2);
+  assert.equal(write(root, 'openspec/changes/a/requests/1-approval.md', lkRun(2), 'tdd-implementer').code, 0, 'the request itself is no answer');
+});
+
+test('conductor writers delegated: a tick\'s session writes approval.md, retro.md or an answer only after the record-delegated action for that change and gate', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  const refused = (file, transcript) => { const r = write(root, file, transcript); assert.equal(r.code, 2, file); assert.match(r.err, /record-delegated/); };
+  for (const file of ['openspec/changes/a/approval.md', 'openspec/changes/a/retro.md', ANSWER]) refused(file, tickWith(root));
+  refused('openspec/changes/a/approval.md', tickWith(root, delegation('b', 'approval')));
+  refused('openspec/changes/a/approval.md', tickWith(root, delegation('a', 'retro')));
+  refused('openspec/changes/a/retro.md', tickWith(root, delegation('a', 'approval')));
+  refused('openspec/changes/a/requests/2-decision.answer.md', tickWith(root, delegation('a', 'approval')));
+  assert.equal(write(root, 'openspec/changes/a/approval.md', tickWith(root, delegation('a', 'approval'))).code, 0);
+  assert.equal(write(root, 'openspec/changes/a/retro.md', tickWith(root, delegation('a', 'retro'))).code, 0);
+  assert.equal(write(root, ANSWER, tickWith(root, delegation('a', 'approval'))).code, 0);
+});
+
+// helper-conductor D-38 (b): a tick's session that holds the live claim of a change writes that change's retro.md proposals with no record-delegated action.
+const RETRO = 'openspec/changes/a/retro.md';
+const ago = (m) => new Date(Date.now() - m * 60_000).toISOString();
+const claimOf = (session = 'S-w', heartbeat = ago(1)) => ({ session, at: ago(30), heartbeat });
+const putClaims = (root, claims, roadmap = 'default', train) => {
+  const file = GUARD.localRunFilePath(root, roadmap);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify({ version: 1, task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: ago(60) }, queue: ['a', 'b'], claims, ...(train === undefined ? {} : { train }), holds: {}, ownerWaits: {} }));
+};
+const writeTool = (root, file, transcript, tool, input, who, session = 'S-w') => run('edit', { cwd: root, tool_name: tool, tool_input: { file_path: join(root, file), ...input }, transcript_path: transcript, session_id: session, ...agent(who) });
+const PROPOSALS = '<!-- devkit-stage retro result=pending attempt=1 commit=none -->\n# Retro: a\n\n## Proposed updates\n\n- Proposal 1: tighten the guard.\n';
+
+test("conductor writers delegated: a tick's session holding a's live claim writes a's retro.md proposals with Write, Edit or MultiEdit before any record-delegated action", () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  putClaims(root, { a: claimOf() });
+  const tick = tickWith(root);
+  const tools = [
+    ['Write', { content: PROPOSALS }],
+    ['Edit', { old_string: '- Proposal 1: tighten the guard.', new_string: '- Proposal 1: tighten the guard.\n- Proposal 2: name the refusal.' }],
+    ['MultiEdit', { edits: [{ old_string: 'Proposal 1', new_string: 'Proposal one' }, { old_string: 'guard.', new_string: 'guard!' }] }],
+  ];
+  for (const [tool, input] of tools) {
+    const r = writeTool(root, RETRO, tick, tool, input);
+    assert.equal(r.code, 0, `${tool}: ${r.err}`);
+  }
+  // A named run's file of the same clone holds the claim: the guard reads every run file of the clone.
+  putClaims(root, {});
+  putClaims(root, { a: claimOf() }, 'alpha');
+  assert.equal(writeTool(root, RETRO, tick, 'Write', { content: PROPOSALS }).code, 0, "a named roadmap's run file");
+  // A write through the shell is refused, and the refusal says where the proposals go.
+  const shell = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `printf 'x\\n' >> ${RETRO}` }, transcript_path: tick, session_id: 'S-w' });
+  assert.equal(shell.code, 2);
+  assert.match(shell.err, /with the Write tool/, 'the refusal says to write the proposals with the Write tool');
+});
+
+test('conductor writers delegated: with a\'s claim, a text holding an Answer line, a passed retro header, or an Edit removing an Answer line is refused', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  putClaims(root, { a: claimOf() });
+  const tick = tickWith(root);
+  const refused = (label, tool, input) => { const r = writeTool(root, RETRO, tick, tool, input); assert.equal(r.code, 2, label); assert.match(r.err, /record-delegated/, label); };
+  refused('Write with an Answer line', 'Write', { content: `${PROPOSALS}\n- Answer: yes, apply them\n` });
+  refused('Write with an indented Answer line', 'Write', { content: `${PROPOSALS}\n  - Answer: yes\n` });
+  refused('Write with the passed header', 'Write', { content: PROPOSALS.replace('result=pending', 'result=passed') });
+  refused('Edit adding an Answer line', 'Edit', { old_string: 'Proposal 1', new_string: '- Answer: yes' });
+  refused('Edit removing an Answer line', 'Edit', { old_string: '- Answer: yes, apply them', new_string: '' });
+  refused('Edit whose new_string is just result=passed', 'Edit', { old_string: 'result=pending', new_string: 'result=passed' });
+  refused('Edit whose new_string is only the word', 'Edit', { old_string: 'pending', new_string: 'result=passed' });
+  refused('MultiEdit with one Answer line among proposals', 'MultiEdit', { edits: [{ old_string: 'Proposal 1', new_string: 'Proposal one' }, { old_string: 'x', new_string: '- Answer: no' }] });
+  refused('MultiEdit passing the header', 'MultiEdit', { edits: [{ old_string: 'result=pending', new_string: 'result=passed' }] });
+});
+
+test('conductor writers delegated: retro.md stays refused with no claim, another session\'s claim, a stale claim, b\'s claim, or a shell write, and approval.md and an answer file stay refused with the claim', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  const tick = tickWith(root);
+  const refusedWith = (claims, label) => { putClaims(root, claims); const r = writeTool(root, RETRO, tick, 'Write', { content: PROPOSALS }); assert.equal(r.code, 2, label); assert.match(r.err, /record-delegated/, label); };
+  refusedWith({}, 'no claim');
+  refusedWith({ a: claimOf('someone-else') }, "another session's claim");
+  refusedWith({ a: claimOf('S-w', ago(600)) }, 'a stale claim');
+  refusedWith({ b: claimOf() }, "b's claim");
+  putClaims(root, { a: claimOf() });
+  const shell = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `printf 'x\\n' >> ${RETRO}` }, transcript_path: tick, session_id: 'S-w' });
+  assert.equal(shell.code, 2, 'a shell write');
+  for (const file of ['openspec/changes/a/approval.md', ANSWER]) {
+    const r = writeTool(root, file, tick, 'Write', { content: 'x\n' });
+    assert.equal(r.code, 2, file);
+    assert.match(r.err, /record-delegated/, file);
+  }
+});
+
+test('conductor writers delegated: with a\'s live claim, the tick\'s session and a stage agent still cannot write openspec/standing-answers.md, so no agent writes a delegation of a\'s retro, and an answer in a\'s retro.md stays refused until the record-delegated action for a and retro', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  putClaims(root, { a: claimOf() });
+  const tick = tickWith(root);
+  for (const who of [undefined, 'tdd-implementer', 'change-coordinator']) {
+    for (const [tool, input] of [['Write', { content: '- a: retro answers delegated\n' }], ['Edit', { old_string: 'x', new_string: '- a: retro answers delegated' }]]) {
+      const r = writeTool(root, STANDING, tick, tool, input, who);
+      assert.equal(r.code, 2, `${who ?? 'the tick'} ${tool}`);
+      assert.match(r.err, /standing-answers\.md/);
+    }
+  }
+  const answer = { content: `${PROPOSALS}\n- Answer: apply all\n` };
+  assert.equal(writeTool(root, RETRO, tick, 'Write', answer).code, 2, 'an answer before the record-delegated action');
+  assert.equal(writeTool(root, RETRO, tickWith(root, delegation('a', 'retro')), 'Write', answer).code, 0, 'after it, the answers are written as before');
+});
+
+// helper-conductor D-39: the tick's session that holds the train's live claim opens train/<n>'s pull request, whatever changes are active.
+const TRAIN_PR = 'gh pr create --base main --head train/3 --title "train 3: a, b" --body-file /x/openspec/trains/3.md';
+const TRAIN_REFUSAL = /the pull request of train\/3 is opened only by the tick's session that holds the train's live claim; this session does not hold it/;
+const prAs = (root, command, transcript, who, session = 'S-w') => run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command }, ...(transcript ? { transcript_path: transcript } : {}), session_id: session, ...agent(who) });
+const trainOf = (claim) => ({ claim, hold: null });
+
+test("conductor train pr: the tick's session holding the live train claim opens train/<n>'s pull request, the command exactly as open-train-pr gives it, with two active changes on the base, and with one active change that has no review", () => {
+  const two = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
+  const one = lkProject(['[ ] item-g'], { 'item-g': {} });
+  for (const root of [two, one]) putClaims(root, {}, 'default', trainOf(claimOf()));
+  assert.equal(prAs(two, TRAIN_PR, tickWith(two)).code, 0, 'two active changes');
+  assert.equal(prAs(one, TRAIN_PR, tickWith(one)).code, 0, 'one active change with no review');
+});
+
+test("conductor train pr: the head is read from --head, --head=, -H and <owner>:train/<n>, and from the checkout's branch train/<n> with no --head", () => {
+  const root = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
+  putClaims(root, {}, 'default', trainOf(claimOf()));
+  const tick = tickWith(root);
+  for (const head of ['--head train/3', '--head=train/3', '-H train/3', '--head octo:train/3', '-H octo:train/3']) {
+    assert.equal(prAs(root, `gh pr create --base main ${head} --title t --body b`, tick).code, 0, head);
+  }
+  assert.match(prAs(root, 'gh pr create --base main --head feat --title t --body b', tick).err, /several active OpenSpec changes \(item-g, item-k\)/, 'another head keeps the rule of today');
+  assert.match(prAs(root, 'gh pr create --base main --head=train/x --title t --body b', tick).err, /several active OpenSpec changes \(item-g, item-k\)/, 'train/x is no train');
+  gitIn(root, 'checkout', '-b', 'train/3');
+  assert.equal(prAs(root, 'gh pr create --base main --title t --body b', tick).code, 0, "the checkout's branch");
+});
+
+test("conductor train pr: train/<n>'s pull request is refused to another session and to an agent of the holder while the train claim is live, and to a tick's session with no train claim, a released one, a stale one or only a change's claim, with no active change too, naming the train's live claim", () => {
+  for (const changes of [{}, { 'item-g': {} }, { 'item-g': {}, 'item-k': {} }]) {
+    const names = Object.keys(changes);
+    const root = lkProject(names.map((n) => `[ ] ${n}`), changes);
+    const tick = tickWith(root);
+    const label = `${names.length} active`;
+    const refused = (what, r) => { assert.equal(r.code, 2, `${what}, ${label}`); assert.match(r.err, TRAIN_REFUSAL, `${what}, ${label}`); };
+    putClaims(root, {}, 'default', trainOf(claimOf()));
+    refused('another session in a tick', prAs(root, TRAIN_PR, tick, undefined, 'S-other'));
+    refused('a session of no run', prAs(root, TRAIN_PR, undefined, undefined, 'S-other'));
+    refused('an agent of the holder', prAs(root, TRAIN_PR, tick, 'tdd-implementer'));
+    putClaims(root, {}, 'default', trainOf(null));
+    refused('no train claim', prAs(root, TRAIN_PR, tick));
+    putClaims(root, {}, 'default', trainOf(claimOf('S-w', ago(600))));
+    refused('a stale claim', prAs(root, TRAIN_PR, tick));
+    putClaims(root, {});
+    refused('no train field', prAs(root, TRAIN_PR, tick));
+    putClaims(root, { 'item-g': claimOf() });
+    refused("only a change's claim", prAs(root, TRAIN_PR, tick));
+    putClaims(root, {}, 'alpha', trainOf(claimOf()));
+    refused("a train claim in a named roadmap's run file only", prAs(root, TRAIN_PR, tick));
+  }
+});
+
+test("conductor train pr: with no live train claim, a session that is no tick's keeps today's rule for train/<n>: refused naming the two active changes, judged by the one active change's reviews, let through with none", () => {
+  const two = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
+  const one = lkProject(['[ ] item-g'], { 'item-g': {} });
+  const none = lkProject([], {});
+  assert.match(prAs(two, TRAIN_PR).err, /several active OpenSpec changes \(item-g, item-k\)/);
+  assert.match(prAs(one, TRAIN_PR).err, /review not approved/);
+  assert.equal(prAs(none, TRAIN_PR).code, 0);
+});
+
+test("conductor train pr: a change branch's pull request is judged by its change's reviews and evidence as before while the train claim is live, the holder's included", () => {
+  const root = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
+  putClaims(root, {}, 'default', trainOf(claimOf()));
+  const tick = tickWith(root);
+  gitIn(root, 'checkout', '-b', 'item-g');
+  const plain = 'gh pr create --base main --title t --body b';
+  for (const [who, transcript, session] of [['the holder', tick, 'S-w'], ['another session', undefined, 'S-other']]) {
+    const r = prAs(root, plain, transcript, undefined, session);
+    assert.equal(r.code, 2, who);
+    assert.match(r.err, /change "item-g": review not approved/, who);
+  }
+  mkdirSync(join(root, 'openspec/changes/item-g/reviews'), { recursive: true });
+  for (const [f, b] of Object.entries(goodReviews)) writeFileSync(join(root, 'openspec/changes/item-g', f), b);
+  writeFileSync(join(root, 'openspec/changes/item-g/evidence.md'), evidence['evidence.md']);
+  assert.equal(prAs(root, plain, tick).code, 0, 'approved and with evidence');
+  assert.equal(prAs(root, plain, undefined, undefined, 'S-other').code, 0, 'approved and with evidence, another session');
+});
+
+// helper-conductor D-38 (c): every refusal a tick's session gets from the guard is also a line of tick-refusals.jsonl.
+test("conductor writers refusals: a refusal in a tick's session appends one line with the session, the file and the reason; a typed session's or a no-run session's refusal appends nothing", () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const log = join(GUARD.commonDirOf(root), 'devkit', 'tick-refusals.jsonl');
+  const lines = () => (existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
+  const typed = write(root, STANDING, lkRun(2), 'tdd-implementer');
+  const plain = write(root, STANDING, lkTranscript([lkPlain('edit it'), lkAssistant()]), 'tdd-implementer');
+  assert.deepEqual([typed.code, plain.code], [2, 2], 'both are refused');
+  assert.deepEqual(lines(), [], 'a typed session and a session in no run write nothing');
+  const tick = tickWith(root);
+  const before = Date.now();
+  const r = write(root, 'openspec/changes/a/approval.md', tick);
+  assert.equal(r.code, 2);
+  const [only, ...rest] = lines();
+  assert.deepEqual(rest, []);
+  assert.deepEqual(Object.keys(only).sort(), ['at', 'file', 'reason', 'session']);
+  assert.deepEqual([only.session, only.file], ['S-w', 'openspec/changes/a/approval.md']);
+  assert.ok(Date.parse(only.at) >= before - 1000);
+  assert.ok(r.err.includes(only.reason), `the line holds the refusal's text: ${only.reason}`);
+  const sh = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `echo x >> ${STANDING}` }, transcript_path: tick, session_id: 'S-sh' });
+  assert.equal(sh.code, 2);
+  const all = lines();
+  assert.deepEqual([all.length, all[1].session, all[1].file], [2, 'S-sh', STANDING], 'a refusal of the shell too');
+  assert.equal(write(root, 'openspec/changes/a/proposal.md', tick).code, 0, 'a write the guard lets through');
+  assert.equal(lines().length, 2, 'a write let through appends nothing');
+});
+
+test('conductor writers delegated: the typed session and a session in no run write them as before, and an unreadable transcript lets the write through', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  for (const file of ['openspec/changes/a/approval.md', 'openspec/changes/a/retro.md', ANSWER]) {
+    assert.equal(write(root, file, lkRun(2)).code, 0, `${file} typed`);
+    assert.equal(write(root, file, lkTranscript([lkPlain('hi'), lkAssistant()])).code, 0, `${file} no run`);
+    assert.equal(write(root, file, join(root, 'missing.jsonl')).code, 0, `${file} unreadable`);
+  }
 });
 
 // ---------------------------------------------------------------- loop-place-and-evidence-followups: the guard reads `patch`

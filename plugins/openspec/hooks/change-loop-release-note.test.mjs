@@ -419,7 +419,7 @@ test('fresh-base-check 11: the docs and the skills state the rule of the fetch',
     'each poll fetches the base first, as `next` does, and a failed fetch alone is no new decision;',
     'and never fetches: the loops of `/devkit change` and `/devkit roadmap` fetch the base before they ask it, and a run by hand needs `git fetch origin --prune --quiet` first',
     'and `deliver-check` never fetches (the loop of `/devkit change` fetches `origin/<base>` before it asks, but the archive state is still read from GitHub)',
-    '`run`, `next` and `wait` fetch the base once per call (and at each poll of a wait) before they decide a change in delivery, as the change loop\'s `next` does; `status`, `status --json`, `draft` and the locks never fetch.',
+    '`tick`, `helper-next` and `next` fetch the base once per call before they decide a change in delivery, as the change loop\'s `next` does; `status`, `status --json`, `draft` and the locks never fetch.', // helper-conductor D-16 (class E): the conductor\'s verbs replace `run` and `wait` in the sentence
   ];
   for (const text of texts) assert.ok(flow.includes(text), `docs/openspec-flow.md: ${text.slice(0, 60)}`);
   assert.doesNotMatch(flow, /never fetches \(run/);

@@ -38,13 +38,21 @@ If the project declares none of this, use the ADRs that exist and the code itsel
 
 ### 2b. Triage first
 
-Run this step only when the loop's grill action offers the triage: its `helpers` include `requirements-triage`, which holds for a change that follows flow version 2 or later of its script. Read the permission where the action is given: the `helpers` of the action that `next` (or `session-next`) printed, in a lone `/devkit change` or a change session; the `helpers` of `ask.action`, in the coordinating session; and, for the check's `triage` action, which carries no `helpers`, the action itself, since the check gives it only for a grill whose `helpers` name the triage. With no permission, skip this step: every question goes to the owner, one at a time, as step 3 says. A grill run by hand with no loop action keeps this step.
+Run this step only when the loop's grill action offers the triage: its `helpers` include `requirements-triage`, which holds for a change that follows flow version 2 or later of its script. Read the permission where the action is given: the `helpers` of the action `next` printed, in a lone `/devkit change`; the `helpers` of the action `helper-next` printed, in a roadmap tick. With no permission, skip this step: every question goes to the owner, one at a time, as step 3 says. A grill run by hand with no loop action keeps this step.
 
 Draft the questions of the four axes, then hand them all to the `devkit-core:requirements-triage` agent in one prompt whose first line is `Change <id> (<script> script), stage requirements: triage of the grill`, followed by the request and the drafted questions, each with its axis. The agent reads the project's files and returns, per question, `answered` with the file that settles it or `owner` with why nothing written does.
 
 - Record each `answered` in `requirements.md` under `### Answered by triage`, one item per question: `<n>. [<axis>] <question> → <answer> (source: \`<path>[:<line>]\`)`.
 - Ask the owner, one at a time, only the `owner` questions and those the agent answered with no source: an answer with no source is not an answer, and the loop sends a change whose triage section holds one back to its grill.
 - A question that changes what is delivered is the owner's whenever the agent is not certain; the triage never approves a plan and never answers a retro proposal.
+
+### 2c. A conducted grill
+
+Run this step instead of asking the owner when the grill action carries `conducted: true` (a roadmap tick's session: nobody is there to answer). The questions the triage leaves (the `owner` ones and those with no source) are settled in this order, and no question is asked with AskUserQuestion:
+
+1. The action's `standing.answers` (the project's `openspec/standing-answers.md`): an answer that settles the question is written into `requirements.md` with its source, `openspec/standing-answers.md:<line>`, as the triage's answers are.
+2. When `standing.delegations.grill` exists, every question still open is answered by the most conservative reading of the request (the smaller scope, the safer behaviour, nothing the request does not say), each answer naming that delegation's line as its source, `openspec/standing-answers.md:<line>`.
+3. Otherwise the questions still open are passed to `owner-wait` (`owner-wait --change <id> --gate grill --question <q>...`, one `--question` each) and the grill ends: the owner answers them in the session the run was typed in, and a later tick goes on from `requirements.md`.
 
 ### 3. Grill on the four axes
 
@@ -110,7 +118,7 @@ If there is an escalation, don't proceed to planning on your own: present it and
 
 - Implement, write the spec, or edit any file. This skill only extracts requirements.
 - Fire generic questions, or a batch of questions at once.
-- Answer a question yourself: the triage's answers are the agent's, each with a written source, and the owner can correct them.
+- Answer a question yourself: the triage's answers are the agent's, each with a written source, and the owner can correct them; outside a conducted grill (step 2c).
 - Grant an exception to an ADR or inviolable rule yourself.
 - Ask again after the owner opted out.
 - Write an acceptance criterion with no observable effect (`success: true`), or one that only the archive or a later step can prove ("at archive both lines are ticked"): every criterion is provable before the change's pull request merges, and archive work goes in the plan's `## Workflow follow-up`.

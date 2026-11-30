@@ -8,12 +8,12 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as GUARD from './guard.mjs';
 import { typedLine, toolResultLine, transcriptOf, gitRepo } from './test-fixtures.mjs';
-import { projectWithRoadmaps, lkProject, lkStopInput, lkAgentInput, lkOpts, lkTyped, lkResult, lkAssistant, lkStored, lkTranscript, lkSandbox, BRIEF, PLANNER_TYPE, UP_TO_TASKS, rowAt, upBase, sessionNextOf, upChange, approve, upStopInput, upTickets, upEntry, entryOf, labelOf, AT, LK_SESSION, LK_ENV, withTmp } from './roadmap-loop-fixtures.mjs';
+import { projectWithRoadmaps, lkProject, lkStopInput, lkAgentInput, lkOpts, lkTyped, lkResult, lkAssistant, lkStored, lkTranscript, lkSandbox, BRIEF, PLANNER_TYPE, UP_TO_TASKS, rowAt, upBase, upChange, approve, AT, conductedRun, helperNextOf, withTmp } from './roadmap-loop-fixtures.mjs';
 import * as RUN from './run-file.mjs';
 import * as LOOP from './roadmap-loop.mjs';
 import * as CHANGE from './change-loop.mjs';
 import { main as barMain } from './status-line.mjs';
-import { putRun, doStatus, OFFLINE, FLAGS, cmd, jsonOf, roundRepo, put, commitAll, git, head, actionOf, SET_LOOP, cleanEnvLoop, doRun, doNext, addOpen, events, world } from './test-fixtures.mjs';
+import { putRun, doStatus, OFFLINE, FLAGS, cmd, jsonOf, roundRepo, put, commitAll, git, head, actionOf, SET_LOOP, cleanEnvLoop, doRun, doNext, addOpen, events } from './test-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { PROPOSAL, wtOf } from './change-loop-fixtures.mjs';
 import { createHash } from 'node:crypto';
@@ -35,7 +35,7 @@ const ROUND_ONE = (...lines) => `# Roadmap\n\n## Round 1: flags\n${lines.map((l)
 for (const name of ['alpha', 'a-1', '18c']) {
   test(`D-1 isRoadmapName accepts ${name}`, () => assert.equal(GUARD.isRoadmapName(name), true));
 }
-for (const name of ['stop', 'round', 'default', '12', 'Beta', '-a', 'a_b', '']) {
+for (const name of ['stop', 'round', 'default', 'tick', '12', 'Beta', '-a', 'a_b', '']) {
   test(`D-1 isRoadmapName refuses ${JSON.stringify(name)}`, () => assert.equal(GUARD.isRoadmapName(name), false));
 }
 
@@ -143,6 +143,12 @@ test('D-1 listRoadmaps lists an empty file as a roadmap with no round', () => {
 test('D-1 listRoadmaps of a project with no folder lists the default alone', () => {
   const root = projectWithRoadmaps({}, { roadmap: ROUND_ONE('[ ] d') });
   assert.deepEqual(GUARD.listRoadmaps(root).roadmaps.map((r) => r.name), ['default']);
+});
+test('D-1 listRoadmaps lists the file openspec/roadmaps/tick.md as invalid: tick is a reserved word (helper-conductor D-5)', () => {
+  const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a'), tick: ROUND_ONE('[ ] t') });
+  const { roadmaps, invalid } = GUARD.listRoadmaps(root);
+  assert.deepEqual(roadmaps.map((r) => r.name), ['alpha']);
+  assert.deepEqual(invalid, [{ file: 'openspec/roadmaps/tick.md', why: 'name' }]);
 });
 test('D-1 listRoadmaps of a project with named files and no default file lists the named ones', () => {
   const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a') });
@@ -363,8 +369,10 @@ test('D-3 runFiles lists default even when no file exists', () => {
 
 // Invariant: a change's run is the first run file that records it, else its roadmap's, else the default's.
 // Layer: run-file.mjs#runFileOfChange. Suite: roadmap-named.
+// Class E (helper-conductor D-15): the tickets and the started sessions are no records any more; the claims, the holds and the owner's lines of the conductor are.
 const RECORDS = {
-  tickets: { zz: { ticket: '0123456789abcdef', at: AT, claimedBy: null } }, startedSessions: { zz: { at: AT } }, occupied: { zz: { at: AT } },
+  occupied: { zz: { at: AT } }, claims: { zz: { session: 'T1', at: AT, heartbeat: AT } }, holds: { zz: { kind: 'place', at: AT, recheckAt: null, params: {} } },
+  ownerWaits: { zz: { gate: 'approval', questions: [], request: null, summary: null, at: AT, shown: [], pushedAt: null } },
   queued: { zz: { at: AT, why: 'place' } }, inflight: { zz: { kind: 'wait', stage: 'delivery', agentType: null, at: AT } }, declared: { zz: { state: 'blocked', why: 'x', params: {} } },
   starting: ['zz'], placed: { zz: { machine: 'm', at: AT } }, waits: { zz: [{ pid: 1, kind: 'github', at: AT, session: null }] },
 };
@@ -377,7 +385,7 @@ for (const [field, value] of Object.entries(RECORDS)) {
 }
 test('D-3 runFileOfChange: the record wins over the roadmap file', () => {
   const root = twoRoadmaps();
-  writeRunAt(alphaFile(root), { tickets: { d1: RECORDS.tickets.zz } });
+  writeRunAt(alphaFile(root), { occupied: { d1: RECORDS.occupied.zz } });
   assert.equal(RUN.runFileOfChange(root, 'd1'), alphaFile(root), 'd1 is a line of the default roadmap');
 });
 test('D-3 runFileOfChange falls back to the run file of the roadmap that holds the line', () => {
@@ -391,61 +399,36 @@ test('D-3 runFileOfChange falls back to the default run file for an id nothing n
 });
 test('D-3 runFileOfChange: two run files naming the id, the default first', () => {
   const root = twoRoadmaps();
-  writeRunAt(alphaFile(root), { tickets: { zz: RECORDS.tickets.zz } });
-  writeRunAt(RUN.runFilePath(root), { tickets: { zz: RECORDS.tickets.zz } });
+  writeRunAt(alphaFile(root), { occupied: { zz: RECORDS.occupied.zz } });
+  writeRunAt(RUN.runFilePath(root), { occupied: { zz: RECORDS.occupied.zz } });
   assert.equal(RUN.runFileOfChange(root, 'zz'), RUN.runFilePath(root));
 });
 
 // Invariant: every reader and writer keyed by a change reads and writes that change's run, never the default's by habit.
-// Layer: roadmap-loop.mjs (entryDecision, sessionNext, changeSessionStopDecision, wait, reply, session-wait). Suite: roadmap-named.
-const entryOnAlpha = (tickets) => {
-  const e = upEntry({ tickets: null });
-  writeRunAt(alphaFile(e.root), { tickets });
-  return e;
-};
-test('D-3 entryDecision claims a ticket minted in the alpha run file', () => {
-  const e = entryOnAlpha(upTickets('a'));
-  assert.deepEqual(labelOf(entryOf(e)), ['allow', 'claimed']);
-  assert.equal(RUN.readRun(alphaFile(e.root)).tickets.a.claimedBy, 'session-upfront-0001');
-  assert.equal(existsSync(RUN.runFilePath(e.root)), false, 'the default file is never made');
-});
-test('D-3 entryDecision refuses a ticket recorded in no run file (guard of today, passes on the base)', () => {
-  const e = upEntry({ tickets: null });
-  assert.equal(entryOf(e).decision, 'refuse');
-});
-test('D-3 entryDecision refuses a ticket that is not the one the alpha run minted', () => {
-  const e = entryOnAlpha(upTickets('a', { ticket: 'fedcba9876543210' }));
-  assert.deepEqual(labelOf(entryOf(e)), ['refuse', 'ticket-unknown']);
-});
-
+// Layer: roadmap-loop.mjs (helper-next, wait, reply). Suite: roadmap-named. Class M/E (helper-conductor D-15): the entry, the session stop and session-wait went with the sessions.
 const heldOnAlpha = () => {
-  const root = upChange({ run: { tickets: upTickets('a', { claimedBy: LK_SESSION }), occupied: { b: { at: AT } } } });
+  const root = upChange({ run: conductedRun(['a'], { places: 1, occupied: { b: { at: AT } } }) });
+  addOpen(root, 'b'); // an occupied entry of a change that is not open is pruned before the place rule (D-3)
   approve(root);
   moveToAlpha(root);
   return root;
 };
-test('D-3 session-next of a change on the alpha run reads the alpha run: held for a place', () => {
+test('D-3 helper-next of a change on the alpha run reads the alpha run: held for a place', () => {
   const root = heldOnAlpha();
-  const a = jsonOf(cmd(root, ['session-next', '--change', 'a', ...FLAGS]).stdout);
-  assert.deepEqual([a.kind, a.held.why], ['held', 'place']);
+  const a = helperNextOf(root, 'a');
+  assert.deepEqual([a.kind, a.held.why], ['end', 'place']);
   assert.equal(existsSync(RUN.runFilePath(root)), false);
 });
-test('D-3 session-next of a change on the alpha run records its place in the alpha file only', () => {
-  const root = upChange({ run: { tickets: upTickets('a', { claimedBy: LK_SESSION }) } });
+test('D-3 helper-next of a change on the alpha run records its place in the alpha file only', () => {
+  const root = upChange({ run: conductedRun(['a'], { places: 1 }) });
   approve(root);
   moveToAlpha(root);
-  cmd(root, ['session-next', '--change', 'a', ...FLAGS]);
+  helperNextOf(root, 'a');
   assert.deepEqual(Object.keys(RUN.readRun(alphaFile(root)).occupied), ['a']);
   assert.equal(existsSync(RUN.runFilePath(root)), false);
 });
-test('D-3 the stop of a claimed change session held for a place reads the alpha run', () => {
-  const root = heldOnAlpha();
-  const { d } = withTmp((tmp) => ({ tmp, d: LOOP.changeSessionStopDecision(upStopInput(root), { env: LK_ENV, gh: OFFLINE, load: () => 10 }) }));
-  assert.deepEqual([d.decision, d.why, d.change], ['allow', 'held', 'a']);
-  assert.equal(existsSync(RUN.runFilePath(root)), false);
-});
 test('D-3 reply blocked records the declared end in the change\'s run', async () => {
-  const root = upChange({ run: { tickets: upTickets('a', { claimedBy: LK_SESSION }) } });
+  const root = upChange({ run: { occupied: { a: { at: AT } } } });
   moveToAlpha(root);
   const r = await LOOP.runCommand(['reply', 'blocked', '--lang', 'en', '--param', 'id=a', '--param', 'why=tests-red', '--param', 'phase=1'], { cwd: root, env: cleanEnvLoop, gh: OFFLINE, load: () => 10 });
   assert.equal(r.code, 0, r.stderr);
@@ -453,26 +436,12 @@ test('D-3 reply blocked records the declared end in the change\'s run', async ()
   assert.equal(existsSync(RUN.runFilePath(root)), false);
 });
 test('D-3 wait writes the change\'s run (marked and cleared there), never the default', async () => {
-  const root = upChange({ run: { tickets: upTickets('a', { claimedBy: LK_SESSION }) } });
+  const root = upChange({ run: { occupied: { a: { at: AT } } } });
   moveToAlpha(root);
   const before = RUN.readRun(alphaFile(root)).updatedAt;
   const r = await LOOP.runCommand(['wait', '--change', 'a', ...FLAGS, '--interval', '5'], { cwd: root, env: cleanEnvLoop, gh: OFFLINE, load: () => 10, sleep: async () => {} });
   assert.equal(r.code, 0, r.stderr);
   assert.notEqual(RUN.readRun(alphaFile(root)).updatedAt, before, 'the alpha run was written');
-  assert.equal(existsSync(RUN.runFilePath(root)), false);
-});
-test('D-3 session-wait records and clears its wait in the change\'s run', async () => {
-  const root = heldOnAlpha();
-  const seen = [];
-  const sleep = async () => {
-    seen.push(RUN.readRun(alphaFile(root)).waits.a?.length);
-    const run = RUN.readRun(alphaFile(root));
-    writeRunAt(alphaFile(root), { ...run, occupied: {} });
-  };
-  const r = await LOOP.runCommand(['session-wait', '--change', 'a', ...FLAGS, '--interval', '5', '--session', 'S-a'], { cwd: root, env: cleanEnvLoop, gh: OFFLINE, load: () => 10, sleep });
-  assert.equal(r.code, 0, r.stdout + r.stderr);
-  assert.deepEqual(seen, [1], 'recorded in the alpha run while it waited');
-  assert.equal(RUN.readRun(alphaFile(root)).waits.a, undefined);
   assert.equal(existsSync(RUN.runFilePath(root)), false);
 });
 
@@ -564,6 +533,14 @@ test('D-3 status-line coordinates is false for a session no run file records (gu
 
 const ROUNDS = (...rounds) => `# Roadmap\n\n${rounds.map(([title, ...lines]) => `## ${title}\n${lines.map((l) => `- ${l}`).join('\n')}\n`).join('\n')}`;
 const startsOf = (r) => jsonOf(r.stdout).actions.filter((a) => a.kind === 'start').map((a) => a.change);
+// `run` records the run and asks for its scheduled task (helper-conductor D-5) and decides nothing; the decision core these tests pin is `next`'s, on the run `run` recorded
+// (same roadmap, same round, a turn the owner typed). Layer: roadmap-loop.mjs#runCmd then #nextCmd.
+function decided(root, words, { session, extra, ...opts } = {}) {
+  const ran = doRun(root, words, { session, extra, ...opts });
+  if (!ran.stdout.startsWith('devkit-roadmap:')) return ran;
+  const [, name, round] = /^devkit-roadmap: (?:(?!round )([a-z][a-z0-9-]*) )?(?:round (\S+) )?(?:\d+|stop)$/.exec(ran.stdout.split('\n')[0]) ?? [];
+  return doNext(root, [...(name ? ['--roadmap', name] : []), ...(round ? ['--round', round] : [])], opts);
+}
 const firstLine = (r) => r.stdout.split('\n')[0];
 const wrote = (root, name = 'default') => existsSync(RUN.runFilePath(root, name));
 const stateAt = (root, name = 'default') => JSON.parse(readFileSync(RUN.runFilePath(root, name), 'utf8'));
@@ -661,15 +638,17 @@ test('D-4 run of `roadmap many` in a project with no named roadmap is the invali
 // Invariant: a default run's run line, its JSON and its run file are what they were before the change (AC-14), held as constants captured on the base.
 // Layer: roadmap-loop.mjs#runCmd. Suite: roadmap-named.
 // The reply and the file are constants captured by running the base's `run` on this project; the file's `updatedAt` is the one field that moves.
-const DEFAULT_RUN_STDOUT = 'devkit-roadmap: 2\n{\n  "version": 1,\n  "places": 2,\n  "open": [],\n  "stopping": false,\n  "lines": [],\n  "actions": [\n    {\n      "change": "a",\n      "kind": "start",\n      "request": "a",\n      "progressKey": "start"\n    },\n    {\n      "change": "b",\n      "kind": "start",\n      "request": "b",\n      "progressKey": "start"\n    }\n  ],\n  "ask": null,\n  "end": null,\n  "check": null\n}\n';
-const DEFAULT_RUN_FILE = '{"version":1,"session":"S1","places":2,"stopping":false,"asking":null,"inflight":{},"declared":{},"announced":{},"starting":["a","b"],"held":false,"holding":null,"changeSessions":false,"startedSessions":{},"placed":{},"turn":"typed","tickets":{},"occupied":{},"queued":{},"anyway":[],"waits":{},"cron":false,"check":null}';
+const DEFAULT_RUN_STDOUT = 'devkit-roadmap: 2\n{\n  "version": 1,\n  "places": 2,\n  "open": [],\n  "stopping": false,\n  "lines": [],\n  "actions": [\n    {\n      "change": "a",\n      "kind": "start",\n      "request": "a",\n      "progressKey": "start"\n    },\n    {\n      "change": "b",\n      "kind": "start",\n      "request": "b",\n      "progressKey": "start"\n    }\n  ],\n  "ask": null,\n  "end": null\n}\n';
+const DEFAULT_RUN_FILE = '{"version":1,"session":"S1","places":2,"stopping":false,"asking":null,"inflight":{},"declared":{},"announced":{},"starting":["a","b"],"held":false,"holding":null,"placed":{},"occupied":{},"queued":{},"anyway":[],"waits":{}}';
+// helper-conductor D-5: `run` no longer decides, so the guard reads the decision of `next` on the run `run` recorded; the run file also holds the conductor's fields.
 test('AC-14 a default run prints, returns and writes what it did before this change (guard of today, passes on the base)', () => {
   const root = projectWithRoadmaps({}, { roadmap: ROUND_ONE('[ ] a', '[ ] b', '[ ] c') });
-  const r = doRun(root, 'roadmap 2');
+  const r = decided(root, 'roadmap 2');
   assert.equal(r.stdout, DEFAULT_RUN_STDOUT);
-  const { updatedAt, ...rest } = stateAt(root);
+  const { updatedAt, capacity, ...rest } = stateAt(root);
   assert.equal(typeof updatedAt, 'string');
-  assert.equal(JSON.stringify(rest), DEFAULT_RUN_FILE);
+  assert.deepEqual([capacity.suites, capacity.gates, capacity.concurrency, typeof capacity.at], [1, 2, 4, 'string'], 'the test caps of the run at their defaults (D-25)');
+  assert.equal(JSON.stringify(rest), DEFAULT_RUN_FILE.replace(/}$/, ',"task":null,"ended":null,"queue":["a","b","c"],"claims":{},"holds":{},"ownerWaits":{},"train":null,"liveChecked":{}}'));
   assert.deepEqual(readdirSync(dirname(RUN.runFilePath(root))).filter((f) => f.startsWith('roadmap-run-')), [], 'no named run file');
 });
 
@@ -679,28 +658,28 @@ test('AC-14 a default run prints, returns and writes what it did before this cha
 // Layer: roadmap-loop.mjs#runCmd, #collectRoadmap. Suite: roadmap-named.
 test('AC-1 run of alpha starts only the line of alpha and writes roadmap-run-alpha.json only', () => {
   const root = twoRoadmaps();
-  const r = doRun(root, 'alpha');
+  const r = decided(root, 'alpha');
   assert.deepEqual(startsOf(r), ['a1']);
   assert.deepEqual([wrote(root, 'alpha'), wrote(root)], [true, false]);
 });
 test('AC-1 run with no name starts only the line of the default roadmap (guard of today, passes on the base)', () => {
   const root = twoRoadmaps();
-  assert.deepEqual(startsOf(doRun(root, '')), ['d1']);
+  assert.deepEqual(startsOf(decided(root, '')), ['d1']);
   assert.deepEqual([wrote(root), wrote(root, 'alpha')], [true, false]);
 });
 test('AC-1 run of the word default starts only the line of the default roadmap', () => {
   const root = twoRoadmaps();
-  assert.deepEqual(startsOf(doRun(root, 'default')), ['d1']);
+  assert.deepEqual(startsOf(decided(root, 'default')), ['d1']);
   assert.equal(wrote(root, 'alpha'), false);
 });
 const THREE_ROUNDS = ROUNDS(['Round 1: one', '[ ] r1a'], ['Round 2: two', '[ ] r2a', '[ ] r2b', '[ ] r2c', '[ ] r2d'], ['Round 3: three', '[ ] r3a']);
 test('AC-3 run of alpha round 2 3 starts three of the four ready lines of round 2', () => {
   const root = projectWithRoadmaps({ alpha: THREE_ROUNDS });
-  assert.deepEqual(startsOf(doRun(root, 'alpha round 2 3')), ['r2a', 'r2b', 'r2c']);
+  assert.deepEqual(startsOf(decided(root, 'alpha round 2 3')), ['r2a', 'r2b', 'r2c']);
 });
 test('AC-3 run of alpha 2 starts two lines of the whole roadmap, in file order', () => {
   const root = projectWithRoadmaps({ alpha: THREE_ROUNDS });
-  assert.deepEqual(startsOf(doRun(root, 'alpha 2')), ['r1a', 'r2a']);
+  assert.deepEqual(startsOf(decided(root, 'alpha 2')), ['r1a', 'r2a']);
 });
 test('AC-4 alpha stop with both runs under way leaves roadmap-run.json byte for byte', () => {
   const root = twoRoadmaps();
@@ -759,13 +738,6 @@ test('D-6 next without flags acts on the default run (guard of today, passes on 
   doRun(root, '2');
   assert.equal(firstLine(doNext(root)), 'devkit-roadmap: 2');
 });
-test('D-6 check with --roadmap alpha acts on the alpha run', () => {
-  const root = twoRoadmaps();
-  doRun(root, 'alpha 2');
-  const r = cmd(root, ['check', ...FLAGS, '--roadmap', 'alpha']);
-  assert.deepEqual([r.code, firstLine(r)], [0, 'devkit-roadmap: alpha 2']);
-  assert.equal(wrote(root), false);
-});
 test('D-6 hold with --roadmap alpha watches the alpha run and leaves the default file alone', async () => {
   const root = twoRoadmaps();
   doRun(root, 'alpha');
@@ -791,16 +763,6 @@ test('D-6 next with a malformed round is a usage error and writes no file', () =
   assert.equal(doNext(root, ['--roadmap', 'alpha', '--round', '2/3']).code, 3);
   writtenNothing(root);
 });
-test('D-6 check with an unknown roadmap is a usage error and writes no file', () => {
-  const root = twoRoadmaps();
-  assert.equal(cmd(root, ['check', ...FLAGS, '--roadmap', 'nosuch']).code, 3);
-  writtenNothing(root);
-});
-test('D-6 check with an unknown round is a usage error and writes no file', () => {
-  const root = twoRoadmaps();
-  assert.equal(cmd(root, ['check', ...FLAGS, '--roadmap', 'alpha', '--round', '9']).code, 3);
-  writtenNothing(root);
-});
 test('D-6 hold with an unknown roadmap is a usage error and writes no file', async () => {
   const root = twoRoadmaps();
   const r = await holdOf(root, ['--roadmap', 'nosuch']);
@@ -815,7 +777,6 @@ test('D-6 next without --roadmap is not refused when the project has no named ro
 });
 for (const [verb, run] of [
   ['next', (root, env, extra = []) => doNext(root, extra, { env })],
-  ['check', (root, env, extra = []) => cmd(root, ['check', ...FLAGS, ...extra], { env })],
   ['hold', (root, env, extra = []) => holdOf(root, extra, env)],
 ]) {
   test(`D-6 ${verb} without --roadmap in a session recorded on alpha is refused naming the flag and writes no file`, async () => {
@@ -844,35 +805,6 @@ for (const [verb, run] of [
   });
 }
 
-// Invariant: the periodic check's prompt carries `--roadmap` and `--round` only when the run has them, so a default run's prompt is today's.
-// Layer: roadmap-loop.mjs#checkPrompt. Suite: roadmap-named.
-const DEFAULT_PROMPT = `devkit-roadmap-check: the periodic check of this roadmap run, started by its schedule and not typed by the owner. Run \`node ${join(CHANGE.HOOKS_DIR, 'roadmap-loop.mjs')} check --lang en --load-limit 80\` and carry out its actions as the devkit skill's "The periodic check" says; approve no plan, answer no retro, hand no stage and start no session.`;
-test('D-6 checkPrompt of a default run is today\'s prompt (guard of today, passes on the base)', () => {
-  assert.equal(LOOP.checkPrompt('en', 80), DEFAULT_PROMPT);
-  assert.equal(LOOP.checkPrompt('en', 80, ''), DEFAULT_PROMPT);
-});
-test('D-6 checkPrompt with the default roadmap named adds no flag', () => assert.equal(LOOP.checkPrompt('en', 80, '', { roadmap: 'default', round: null }), DEFAULT_PROMPT));
-test('D-6 checkPrompt of alpha adds --roadmap alpha only', () => {
-  const prompt = LOOP.checkPrompt('en', 80, '', { roadmap: 'alpha', round: null });
-  assert.ok(prompt.includes('check --lang en --load-limit 80 --roadmap alpha`'), prompt);
-  assert.ok(!prompt.includes('--round'), prompt);
-});
-test('D-6 checkPrompt of a round of alpha adds both flags', () => assert.ok(LOOP.checkPrompt('en', 80, '', { roadmap: 'alpha', round: '2' }).includes('--load-limit 80 --roadmap alpha --round 2`')));
-test('D-6 checkPrompt of a round of the default roadmap adds --round only', () => {
-  const prompt = LOOP.checkPrompt('en', 80, '', { roadmap: 'default', round: '2' });
-  assert.ok(prompt.includes('--load-limit 80 --round 2`') && !prompt.includes('--roadmap'), prompt);
-});
-test('D-6 the scheduled check of an alpha run carries --roadmap alpha', () => {
-  const root = twoRoadmaps();
-  const r = doRun(root, 'alpha 2', { extra: ['--cron'] });
-  const schedule = jsonOf(r.stdout).actions.find((a) => a.kind === 'schedule-check');
-  assert.ok(schedule.input.prompt.includes('--roadmap alpha'), JSON.stringify(schedule));
-});
-test('D-6 the scheduled check of a default run has today\'s prompt (guard of today, passes on the base)', () => {
-  const root = twoRoadmaps();
-  const schedule = jsonOf(doRun(root, '2', { extra: ['--cron'] }).stdout).actions.find((a) => a.kind === 'schedule-check');
-  assert.ok(!schedule.input.prompt.includes('--roadmap') && !schedule.input.prompt.includes('--round'), schedule.input.prompt);
-});
 
 // ---------------------------------------------------------------- D-7: the round run
 
@@ -880,19 +812,19 @@ test('D-6 the scheduled check of a default run has today\'s prompt (guard of tod
 // Layer: roadmap-loop.mjs#collectRoadmap. Suite: roadmap-named.
 test('D-7 a round run never starts a line of another round', () => {
   const root = projectWithRoadmaps({ alpha: THREE_ROUNDS });
-  const r = doRun(root, 'alpha round 2 9');
+  const r = decided(root, 'alpha round 2 9');
   assert.deepEqual(startsOf(r), ['r2a', 'r2b', 'r2c', 'r2d']);
 });
 test('D-7 a round run does not count a change open in another round', () => {
   const root = projectWithRoadmaps({ alpha: THREE_ROUNDS });
   addOpen(root, 'r1a');
-  const r = doRun(root, 'alpha round 2 1');
+  const r = decided(root, 'alpha round 2 1');
   assert.deepEqual(startsOf(r), ['r2a']);
   assert.ok(!events(r.stdout).some((l) => l.includes('r1a')), events(r.stdout).join('|'));
 });
 test('D-7 a line with a dependency outside the round waits, the dependency is not started, and the line starts once it is archived', () => {
   const root = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: one', '[ ] x1'], ['Round 2: two', '[ ] y1 (after: x1)']) });
-  const first = doRun(root, 'alpha round 2 2');
+  const first = decided(root, 'alpha round 2 2');
   assert.deepEqual(startsOf(first), []);
   archive(root, 'x1');
   assert.deepEqual(startsOf(doNext(root, ['--roadmap', 'alpha', '--round', '2'])), ['y1']);
@@ -900,23 +832,23 @@ test('D-7 a line with a dependency outside the round waits, the dependency is no
 test('D-7 a round run ends done when its lines are archived while another round has unticked lines', () => {
   const root = projectWithRoadmaps({ alpha: ROUNDS(['Round 2: two', '[ ] y1'], ['Round 3: three', '[ ] z1']) });
   archive(root, 'y1');
-  const r = doRun(root, 'alpha round 2 2');
+  const r = decided(root, 'alpha round 2 2');
   assert.deepEqual([startsOf(r), jsonOf(r.stdout).end?.why], [[], 'done']);
 });
 test('D-7 the whole roadmap is not done while another round has unticked lines (guard of today, passes on the base)', () => {
   const root = projectWithRoadmaps({}, { roadmap: ROUNDS(['Round 2: two', '[ ] y1'], ['Round 3: three', '[ ] z1']) });
   archive(root, 'y1');
-  assert.notEqual(jsonOf(doRun(root, '1').stdout).end?.why, 'done');
+  assert.notEqual(jsonOf(decided(root, '1').stdout).end?.why, 'done');
 });
 test('D-7 a round of the default roadmap starts only that round\'s lines', () => {
   const root = projectWithRoadmaps({}, { roadmap: ROUNDS(['Round 1: one', '[ ] d1'], ['Round 2: two', '[ ] d2', '[ ] d3']) });
-  assert.deepEqual(startsOf(doRun(root, 'round 2 5')), ['d2', 'd3']);
+  assert.deepEqual(startsOf(decided(root, 'round 2 5')), ['d2', 'd3']);
 });
 test('D-7 a round title with no label belongs to the whole roadmap run and to no round run', () => {
   const root = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1'], ['Round 2/3: b', '[ ] a2']) });
-  assert.deepEqual(startsOf(doRun(root, 'alpha round 1 5')), ['a1']);
+  assert.deepEqual(startsOf(decided(root, 'alpha round 1 5')), ['a1']);
   const all = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1'], ['Round 2/3: b', '[ ] a2']) });
-  assert.deepEqual(startsOf(doRun(all, 'alpha 5')), ['a1', 'a2']);
+  assert.deepEqual(startsOf(decided(all, 'alpha 5')), ['a1', 'a2']);
 });
 
 // ---------------------------------------------------------------- D-2, D-8: dependencies on other roadmaps and the blocked lines
@@ -975,33 +907,33 @@ test('D-8 classifyLines: a line the problems do not name stays ready', () => {
 const LINE_TEXT = (why, params) => say(`line.${why}`, params);
 test('AC-8 a line after default/x waits while x is not archived and starts once it is', () => {
   const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1 (after: default/x)') }, { roadmap: ROUND_ONE('[ ] x') });
-  assert.deepEqual(startsOf(doRun(root, 'alpha 2')), []);
+  assert.deepEqual(startsOf(decided(root, 'alpha 2')), []);
   assert.equal(wrote(root), false, 'the default run was never started');
   archive(root, 'x');
   assert.deepEqual(startsOf(doNext(root, ['--roadmap', 'alpha'])), ['a1']);
 });
 test('AC-8 a line after beta/x with no beta is blocked saying so and never started', () => {
   const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1 (after: beta/x)') });
-  const r = doRun(root, 'alpha 2');
+  const r = decided(root, 'alpha 2');
   assert.deepEqual(startsOf(r), []);
   assert.ok(events(r.stdout).includes(`▸ ${LINE_TEXT('after-roadmap', { id: 'a1', after: 'beta/x' })}`), events(r.stdout).join('|'));
   assert.ok(jsonOf(r.stdout).end.reply.includes(LINE_TEXT('after-roadmap', { id: 'a1', after: 'beta/x' })), jsonOf(r.stdout).end.reply);
 });
 test('AC-8 a line after beta/x with beta not listing x is blocked saying so and never started', () => {
   const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1 (after: beta/x)'), beta: ROUND_ONE('[ ] b1') });
-  const r = doRun(root, 'alpha 2');
+  const r = decided(root, 'alpha 2');
   assert.deepEqual(startsOf(r), []);
   assert.ok(events(r.stdout).includes(`▸ ${LINE_TEXT('after-missing', { id: 'a1', after: 'beta/x' })}`), events(r.stdout).join('|'));
 });
 test('AC-8 a line after beta/x with beta listing x is not blocked by the roadmaps (it waits)', () => {
   const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1 (after: beta/x)'), beta: ROUND_ONE('[ ] x') });
-  const r = doRun(root, 'alpha 2');
+  const r = decided(root, 'alpha 2');
   assert.ok(!events(r.stdout).some((l) => l.includes(LINE_TEXT('after-missing', { id: 'a1', after: 'beta/x' })) || l.includes(LINE_TEXT('after-roadmap', { id: 'a1', after: 'beta/x' }))));
 });
 test('AC-9 an id on two roadmaps is blocked on both runs, naming the other, and neither starts it', () => {
   const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] x') }, { roadmap: ROUND_ONE('[ ] x') });
-  const d = doRun(root, '2');
-  const a = doRun(root, 'alpha 2', { session: 'S2' });
+  const d = decided(root, '2');
+  const a = decided(root, 'alpha 2', { session: 'S2' });
   assert.deepEqual([startsOf(d), startsOf(a)], [[], []]);
   assert.ok(events(d.stdout).includes(`▸ ${LINE_TEXT('duplicate', { id: 'x', name: 'alpha' })}`), events(d.stdout).join('|'));
   assert.ok(events(a.stdout).includes(`▸ ${LINE_TEXT('duplicate', { id: 'x', name: 'default' })}`), events(a.stdout).join('|'));
@@ -1009,14 +941,14 @@ test('AC-9 an id on two roadmaps is blocked on both runs, naming the other, and 
 });
 test('AC-9 the blocked line is said once: the next call prints no second event', () => {
   const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] x') }, { roadmap: ROUND_ONE('[ ] x') });
-  doRun(root, '2');
+  decided(root, '2');
   const again = doNext(root);
   assert.ok(!events(again.stdout).some((l) => l.includes(LINE_TEXT('duplicate', { id: 'x', name: 'alpha' }))), events(again.stdout).join('|'));
 });
 test('AC-9 a change of the duplicated id that is already open stays open and is not announced as blocked', () => {
   const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] x') }, { roadmap: ROUND_ONE('[ ] x') });
   addOpen(root, 'x');
-  const r = doRun(root, '2');
+  const r = decided(root, '2');
   assert.deepEqual(jsonOf(r.stdout).open, ['x'], 'the open change keeps its place');
   assert.ok(!events(r.stdout).some((l) => l.includes(LINE_TEXT('duplicate', { id: 'x', name: 'alpha' }))), events(r.stdout).join('|'));
 });
@@ -1032,16 +964,16 @@ test('AC-9 the board lists the blocked line in the blocked block', () => {
 // Layer: roadmap-loop.mjs#decideRoadmap. Suite: roadmap-named.
 test('AC-6 a load above the limit holds both runs', () => {
   const root = twoRoadmaps();
-  const d = doRun(root, '2', { load: 95 });
-  const a = doRun(root, 'alpha 2', { load: 95, session: 'S2' });
+  const d = decided(root, '2', { load: 95 });
+  const a = decided(root, 'alpha 2', { load: 95, session: 'S2' });
   for (const r of [d, a]) assert.deepEqual(jsonOf(r.stdout).actions.map((x) => x.kind), ['hold']);
 });
 test('AC-6 the number of one run caps only its own changes', () => {
   const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1', '[ ] a2') }, { roadmap: ROUND_ONE('[ ] d1', '[ ] d2', '[ ] d3') });
   addOpen(root, 'a1');
-  const a = doRun(root, 'alpha 1', { session: 'S2' });
+  const a = decided(root, 'alpha 1', { session: 'S2' });
   assert.deepEqual(startsOf(a), []);
-  const d = doRun(root, '2');
+  const d = decided(root, '2');
   assert.deepEqual(startsOf(d), ['d1', 'd2']);
 });
 
@@ -1105,40 +1037,27 @@ test('AC-6 otherOpen is absent when no other roadmap has an open change', () => 
   assert.equal('otherOpen' in collectOf(root, 'default'), false);
 });
 const AVEL = { name: 'avel', host: 'avel', folder: '/r', places: 2, answered: true, changes: [] };
-const machinesFacts = (over = {}) => ({
-  ...world({ lines: ['[ ] r1', '[ ] r2'], places: 3 }), thisMachine: 'mac', claims: {}, claimsReadable: true, machines: [AVEL], machinesText: '[]', changeSessions: true, coordinator: 'S-main', turn: 'typed', startedSessions: {}, placed: {}, ...over,
-});
-const startTargets = (f) => LOOP.decideRoadmap(f).actions.filter((a) => a.kind === 'start').map((a) => [a.change, a.machine]);
-test('AC-6 the fewest-open choice counts the open changes of the other roadmaps (otherOpen)', () => {
-  assert.deepEqual(startTargets(machinesFacts({ otherOpen: { avel: 2 } })), [['r1', 'mac'], ['r2', 'mac']]);
-});
-test('AC-6 without otherOpen the choice is today\'s: the tie goes to this machine, then to the other (guard of today, passes on the base)', () => {
-  assert.deepEqual(startTargets(machinesFacts()), [['r1', 'mac'], ['r2', 'avel']]);
-});
-test('AC-6 otherOpen on this machine moves the first start to the other machine, and the tie goes back to this one', () => {
-  assert.deepEqual(startTargets(machinesFacts({ otherOpen: { mac: 1 } })), [['r1', 'avel'], ['r2', 'mac']]);
-});
 
 // Invariant: a change session finds its line in whichever roadmap lists it, and holds its plan for a dependency named by `<roadmap>/<id>` as for a bare id.
-// Layer: roadmap-loop.mjs#sessionFacts (through session-next). Suite: roadmap-named.
+// Layer: roadmap-loop.mjs#sessionFacts (through helper-next). Suite: roadmap-named.
 function heldOnNamed(after) {
-  const { root, wt } = upBase({ archive: false });
+  const { root, wt } = upBase({ archive: false, conducted: true });
   put(root, { 'openspec/roadmap.md': ROUND_ONE('[x] a'), 'openspec/roadmaps/alpha.md': ROUND_ONE(`[ ] b (after: ${after})`) });
   return { root, wt };
 }
-test('D-2 session-next holds the plan of a change of alpha for a dependency written default/a', () => {
+test('D-2 helper-next holds the plan of a change of alpha for a dependency written default/a', () => {
   const { wt } = heldOnNamed('default/a');
-  const next = sessionNextOf(wt, 'b');
-  assert.deepEqual([next.kind, next.held?.why, next.held?.after], ['held', 'after', 'a']);
+  const next = helperNextOf(wt, 'b');
+  assert.deepEqual([next.kind, next.held?.why, next.held?.after], ['end', 'after', 'a']);
 });
-test('D-2 session-next holds the plan of a change of alpha for a bare dependency', () => {
+test('D-2 helper-next holds the plan of a change of alpha for a bare dependency', () => {
   const { wt } = heldOnNamed('a');
-  assert.deepEqual([sessionNextOf(wt, 'b').held?.why], ['after']);
+  assert.deepEqual([helperNextOf(wt, 'b').held?.why], ['after']);
 });
-test('D-2 session-next does not hold a change of alpha whose dependency is archived', () => {
+test('D-2 helper-next does not hold a change of alpha whose dependency is archived', () => {
   const { root, wt } = heldOnNamed('default/a');
   archive(root, 'a');
-  assert.notEqual(sessionNextOf(wt, 'b').held?.why, 'after');
+  assert.notEqual(helperNextOf(wt, 'b').held?.why, 'after');
 });
 
 // ---------------------------------------------------------------- D-10: the locks follow the session's run
@@ -1395,6 +1314,45 @@ test('round-29 AC-4 a change no roadmap lists stays outside, and status --json k
   assert.ok(json.changes.every((c) => JSON.stringify(Object.keys(c)) === JSON.stringify(['id', 'where', 'icon', 'waitsForPlace'])));
   const outside = statusOf(root);
   assert.match(outside.slice(outside.indexOf('Outside the roadmap')), /loose +not on the roadmap: /);
+});
+
+// Invariant (round-29 AC-4 and helper-conductor D-36): a named roadmap's change takes its state from that roadmap's own run file, conducted or not; a conducted run
+// (one that records a `task`) never lends its task, holds or owner lines to another roadmap's change. Layer: roadmap-loop.mjs#collectRoadmap and #boardRows, through `status`.
+// Suite: roadmap-named.
+const TASK = (at = new Date().toISOString()) => ({ id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at });
+const heldRun = (kind, over = {}) => ({ task: TASK(), holds: { a1: { kind, at: new Date().toISOString(), recheckAt: null, params: {} } }, ...over });
+const lineOf = (gate) => ({ gate, questions: [], request: null, summary: null, at: new Date().toISOString(), shown: [], pushedAt: null });
+
+test('conductor AC-7 board: a conducted default run judges an alpha change from the alpha run file, not from its own task, holds and owner line', () => {
+  const root = openOnAlpha();
+  writeRunAt(RUN.runFilePath(root), { ...heldRun('place'), ownerWaits: { a1: lineOf('merge') } });
+  const out = statusOf(root);
+  assert.match(blockOf(out, 'a1') ?? '', /^Waiting for you/, out);
+  assert.ok(rowsOf(out).some((r) => /^a1 .* · roadmap alpha$/.test(r)), out);
+  assert.ok(!rowsOf(out).some((r) => /^a1 .*answer in the session the run was typed in/.test(r)), `the default run's owner line is not a's: ${out}`);
+});
+
+test('conductor AC-7 board: with both runs conducted, an alpha change reads the alpha run\'s hold, not the default run\'s', () => {
+  const root = openOnAlpha();
+  writeRunAt(RUN.runFilePath(root), heldRun('place'));
+  writeRunAt(alphaFile(root), heldRun('load'));
+  const out = statusOf(root);
+  assert.match(blockOf(out, 'a1') ?? '', /^In the queue/, out);
+  assert.ok(rowsOf(out).some((r) => r === `a1 ${say('queue.held-load')} · roadmap alpha`), out);
+});
+
+test('conductor AC-7 board: a conducted alpha run\'s owner line puts its change in "Waiting for you", answered in the session the run was typed in', () => {
+  const root = openOnAlpha();
+  writeRunAt(alphaFile(root), { task: TASK(), ownerWaits: { a1: lineOf('merge') } });
+  const out = statusOf(root);
+  assert.match(blockOf(out, 'a1') ?? '', /^Waiting for you/, out);
+  assert.ok(rowsOf(out).some((r) => /^a1 .* · answer in the session the run was typed in · roadmap alpha$/.test(r)), out);
+});
+
+test('conductor AC-10 board: the board\'s facts carry no waitsFor or unpushed map (the session-per-change facts removed)', () => {
+  const root = openOnAlpha();
+  const facts = LOOP.collectRoadmap(root, { env: cleanEnvLoop, lang: 'en', gh: OFFLINE, wheres: 'board' });
+  assert.deepEqual(['waitsFor', 'unpushed'].filter((k) => Object.hasOwn(facts, k)), []);
 });
 
 // ---------------------------------------------------------------- D-13: the readers that tick or count an item done

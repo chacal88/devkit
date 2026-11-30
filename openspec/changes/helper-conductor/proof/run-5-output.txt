@@ -1,0 +1,41 @@
+=== 07:37:32 S1: two gates + third gate at once (each: sleep 8)
+--- ledger [gates 1,2 running, 3 waits] 07:37:39 | load averages: 3.25 4.16 4.96
+{"version":1,"suite":null,"trainWaiting":null,"gates":[{"owner":"a","pid":30095,"clone":"$HOME/hc-run/hc-scratch","at":"2026-11-29T10:37:33.054Z"},{"owner":"a","pid":30189,"clone":"$HOME/hc-run/hc-scratch","at":"2026-11-29T10:37:34.087Z"}]}
+g1: gate1 start 07:37:33 conc=4
+g1: gate1 end 07:37:41
+g2: gate2 start 07:37:34 conc=4
+g2: gate2 end 07:37:42
+g3: devkit-test: waiting for a gate slot (2 of 2 in flight)
+g3: gate3 start 07:37:50 conc=4
+g3: gate3 end 07:37:58
+--- ledger [after S1] 07:37:58 | load averages: 2.53 3.94 4.86
+{"version":1,"suite":null,"trainWaiting":null,"gates":[]}
+=== 07:37:58 S2: change suite, then a train suite while it runs, then gate + 2nd suite after train asked
+--- ledger [S2 mid (gateX running; A, TRAIN, B, Y waiting)] 07:38:03 | load averages: 2.48 3.91 4.84
+{"version":1,"suite":{"owner":"a","pid":33872,"clone":"$HOME/hc-run/hc-scratch","at":"2026-11-29T10:37:59.194Z"},"trainWaiting":{"pid":34038,"clone":"$HOME/hc-run/hc-scratch","at":"2026-11-29T10:38:00.177Z"},"gates":[{"owner":"a","pid":33638,"clone":"$HOME/hc-run/hc-scratch","at":"2026-11-29T10:37:58.166Z"}]}
+gX: gateX start 07:37:58
+gX: gateX end 07:38:04
+sA: suiteA start 07:37:59 conc=4
+sA: suiteA end 07:38:07
+--- ledger [S2 +9s] 07:38:11 | load averages: 2.36 3.86 4.82
+{"version":1,"suite":null,"trainWaiting":{"pid":34038,"clone":"$HOME/hc-run/hc-scratch","at":"2026-11-29T10:38:00.177Z"},"gates":[]}
+sT: devkit-test: waiting for a whole-suite slot (a)
+sT: suiteTRAIN start 07:38:15
+sT: suiteTRAIN end 07:38:21
+sB: devkit-test: waiting for a whole-suite slot (a)
+sB: suiteB start 07:38:31
+sB: suiteB end 07:38:35
+gY: devkit-test: waiting for the train's suite
+gY: gateY start 07:38:32
+gY: gateY end 07:38:35
+--- ledger [after S2] 07:38:35 | load averages: 2.26 3.71 4.74
+{"version":1,"suite":null,"trainWaiting":null,"gates":[]}
+=== 07:38:35 S3: SIGKILL one test-run
+--- ledger [S3 victim in ledger] 07:38:37 | load averages: 2.32 3.70 4.73
+{"version":1,"suite":null,"trainWaiting":null,"gates":[{"owner":"a","pid":44034,"clone":"$HOME/hc-run/hc-scratch","at":"2026-11-29T10:38:35.325Z"}]}
+--- ledger [S3 after SIGKILL (dead entry still in file)] 07:38:38 | load averages: 2.32 3.70 4.73
+{"version":1,"suite":null,"trainWaiting":null,"gates":[{"owner":"a","pid":44034,"clone":"$HOME/hc-run/hc-scratch","at":"2026-11-29T10:38:35.325Z"}]}
+tk: takeover start 07:38:38
+tk: takeover end 07:38:40
+--- ledger [S3 after next run] 07:38:40 | load averages: 2.32 3.70 4.73
+{"version":1,"suite":null,"trainWaiting":null,"gates":[]}

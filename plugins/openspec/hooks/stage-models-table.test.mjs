@@ -7,7 +7,7 @@
 // pull-request run on CI sets them. Tests marked (kept) pass on the code before the change too.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, appendFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, appendFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import {
@@ -19,8 +19,7 @@ import * as loop from './change-loop.mjs';
 import * as roadmap from './roadmap-loop.mjs';
 import * as projectLoop from './project-loop.mjs';
 import {
-  HERE, SKILL, OFFLINE, STAGES, VALUES, DEFAULTS, tableText, featWith, nextIn, PLAN_OF, devkit, lite, at, typedAt, modelLine, FAILED, DONE,
-  subagentFile,
+  SKILL, OFFLINE, STAGES, VALUES, DEFAULTS, tableText, featWith, nextIn, PLAN_OF, devkit, lite, at, typedAt, modelLine, FAILED, DONE, subagentFile,
 } from './stage-models-fixtures.mjs';
 import { fakeGitFile } from '../../../scripts/git-fake.mjs';
 
@@ -422,7 +421,7 @@ test('stage-models AC-5 the skill Loop agent item sets the Agent call model from
 });
 
 test('stage-models AC-5 the skill step 2 agent item of a session of its own says the same', () => {
-  const section = SKILL.slice(SKILL.indexOf('\n### Every change in this session'), SKILL.indexOf('\n## Status'));
+  const section = SKILL.slice(SKILL.indexOf('\n### A tick'), SKILL.indexOf('\n### What stays')); // helper-conductor D-9 (class E): the tick's drive
   const item = section.split('\n').find((l) => l.trimStart().startsWith('- `agent`:'));
   assert.ok(item, 'the section has an agent item');
   assert.match(item, /its `model` set to the action's `model` with any `\[1m\]` suffix removed/);
@@ -434,20 +433,6 @@ test('stage-models AC-8 a design hand-off carries opus whatever the session runs
     const action = actionOf(nextIn(root, { env: sessionEnv(sessionModel) }).stdout);
     assert.deepEqual([action.kind, action.stage, action.model], ['agent', 'design', 'opus'], sessionModel);
   }
-});
-
-test('stage-models AC-9 no action of the change loop has a kind that switches a session, and the loop names no session-model tool', () => {
-  const models = defaultModels();
-  const kinds = new Set(STAGES.map((stage) => decideAt(stage, models).kind));
-  for (const kind of kinds) assert.ok(['agent', 'session', 'grill', 'end'].includes(kind), kind);
-  const source = readFileSync(join(HERE, 'change-loop.mjs'), 'utf8');
-  assert.doesNotMatch(source, /set_session_model|session-model|start_session/);
-});
-
-test('stage-models AC-9 the skill change sections name no session-model tool', () => {
-  const change = SKILL.slice(0, SKILL.indexOf('\n## Roadmap'));
-  assert.match(change, /its `model` set to the action's `model`/, 'the sections speak of the Agent call model only');
-  assert.doesNotMatch(change, /set_session_model|session-model|start_session|session_model/);
 });
 
 test('stage-models AC-9 decide without models prints no model on any action (kept)', () => {

@@ -19,7 +19,7 @@ import {
   gitRepo, fakeGh, tasksText, roundRepo, jsonOf,
 } from './test-fixtures.mjs';
 import { hook, skillText, section, deliveredChange, check, next as loopNext, parsed, build, TDD, COMMIT, REPO_ROOT, prJson } from './change-loop-fixtures.mjs';
-import { inFlight, sessionSkillMd } from './roadmap-loop-fixtures.mjs';
+import { inFlight } from './roadmap-loop-fixtures.mjs';
 import * as CL from './change-loop.mjs';
 import * as DC from './deliver-check.mjs';
 import * as GUARD from './guard.mjs';
@@ -199,16 +199,11 @@ test('coordinator-loop-fixes AC-1 T12 the skills name reply waiting-pause and wa
   for (const key of ['reply waiting-pause --param id=<id>', 'reply waiting-owner-decision --param id=<id> --param decision=']) {
     assert.ok(loop.includes(key), `the Loop names ${key}`);
   }
-  const every = section(md, '### Every change in this session', '### The periodic check');
-  const item3 = every.split('\n').find((l) => l.startsWith('3. '));
-  assert.ok(item3, 'item 3 of Every change in this session');
-  for (const key of ['roadmap-loop.mjs reply waiting-pause --param id=<id>', 'roadmap-loop.mjs reply waiting-owner-decision --param id=<id> --param decision=']) {
-    assert.ok(item3.includes(key), `item 3 names ${key}`);
-  }
-  assert.ok(item3.includes('both flags'), 'item 3 asks for both flags');
-  for (const [name, text] of [['devkit', md], ['devkit-session', sessionSkillMd()]]) {
-    assert.doesNotMatch(text, /waiting-owner-decision[^\n]*--param what=/, `${name} passes no --param what= to waiting-owner-decision`);
-  }
+  // helper-conductor D-9 (class E): a tick never gets a pause, and a decision only the owner can take is a request of gate `decision` that ends the drive.
+  const tick = section(md, '### A tick', '### What stays');
+  assert.ok(tick.includes('A decision only the owner can take, outside the gates: `request --change <id> --gate decision --file <draft>`'), 'the tick names the decision request');
+  assert.doesNotMatch(tick, /waiting-pause|waiting-owner-decision/, 'the tick declares neither reply');
+  assert.doesNotMatch(md, /waiting-owner-decision[^\n]*--param what=/, 'the devkit skill passes no --param what= to waiting-owner-decision');
 });
 
 // ---------------------------------------------------------------- AC-1, AC-10: the declare command and one fix after a red gate (D-1, D-3)
@@ -336,9 +331,11 @@ test('coordinator-loop-fixes AC-10 T31 the skill\'s gate item and the roadmap it
   assert.ok(gate.includes('reply blocked --param id=<id> --param why=tests-red --param phase=<n>'), 'the exit-3 fallback');
   assert.match(gate, /exit 3/);
   assert.match(gate, /Declare once per red run of the gate/);
-  const item3 = section(md, '### Every change in this session', '### The periodic check').split('\n').find((l) => l.startsWith('3. '));
-  assert.ok(item3.includes('change-loop.mjs declare <id> gate-red --param phase=<n>'), item3);
-  assert.ok(item3.includes('roadmap-loop.mjs reply blocked --param id=<id> --param why=tests-red --param phase=<n>'), item3);
+  // helper-conductor D-9 (class E): the tick's `gate` item (in `### A tick`) holds the same two commands as the old roadmap item 3.
+  const tickGate = section(md, '### A tick', '### What stays').split('\n').find((l) => l.trimStart().startsWith('- `gate`:'));
+  assert.ok(tickGate, 'the tick has a gate item');
+  assert.ok(tickGate.includes('change-loop.mjs" declare <id> gate-red --param phase=<n>'), tickGate);
+  assert.ok(tickGate.includes('roadmap-loop.mjs" reply blocked --param id=<id> --param why=tests-red --param phase=<n>'), tickGate);
 });
 
 // ---------------------------------------------------------------- AC-7: one more review round on the owner's word (D-4)
@@ -666,7 +663,7 @@ test('coordinator-loop-fixes AC-8 T60 loop: the revised plan hands the readiness
   assert.equal(again.detail.plan, DC.planDigest(p.dir));
 });
 
-test('coordinator-loop-fixes AC-8 T61 ship-change\'s stop-plan-approval row writes - Plan: <next.plan>; the devkit skill names ask.action.detail.plan', () => {
+test('coordinator-loop-fixes AC-8 T61 ship-change\'s stop-plan-approval row writes - Plan: <next.plan>; the devkit skill names detail.plan', () => {
   const ship = readFileSync(join(REPO_ROOT, 'plugins', 'openspec', 'skills', 'ship-change', 'SKILL.md'), 'utf8');
   const row = ship.split('\n').find((l) => l.startsWith('| `stop-plan-approval` |'));
   assert.ok(row, 'the stop-plan-approval row');
@@ -675,8 +672,9 @@ test('coordinator-loop-fixes AC-8 T61 ship-change\'s stop-plan-approval row writ
   assert.ok(row.includes('`- Readiness: <next.readiness>`, `- Plan: <next.plan>` (omitted when `next.plan` is null), '), row);
   assert.ok(row.indexOf('`- Plan: <next.plan>`') < row.indexOf('`- Date: <YYYY-MM-DD>`'), 'the plan line comes before the date');
   assert.ok(ship.includes('A change whose tasks are already ticked is resumed without it, unless its approval records a plan the plan files no longer match.'));
-  const perChange = section(skillText(), '### A session per change', '### Every change in this session');
-  assert.ok(perChange.includes('`ask.action.detail.readiness`, `ask.action.detail.plan`'), 'A session per change names the plan digest beside the readiness hash');
+  // helper-conductor D-9 (class E): the typed command part names the plan digest beside the readiness hash of the change's own next.
+  const typed = section(skillText(), '### The typed command', '### A tick');
+  assert.ok(typed.includes('`detail.readiness` and `detail.plan`'), 'The typed command names the plan digest beside the readiness hash');
 });
 
 test('coordinator-loop-fixes AC-8 T115 approvalText writes the plan line right after the readiness line; record-approval writes the digest of the plan it approves', () => {
@@ -827,6 +825,55 @@ test('coordinator-loop-fixes AC-9 T69 the implementer, the ship-change rows, the
   for (const f of ['plugins/openspec/schemas/devkit/schema.yaml', 'plugins/openspec/schemas/devkit-lite/schema.yaml', 'openspec/schemas/devkit/schema.yaml', 'openspec/schemas/devkit-lite/schema.yaml']) {
     assert.ok(oneLine(readFileSync(join(REPO_ROOT, f), 'utf8')).includes(SCHEMA_SENTENCE), f);
   }
+});
+
+// ---------------------------------------------------------------- helper-conductor D-37 (c): the planner's tasks instruction
+// Invariant: the `tasks` instruction of every script that writes tasks tells the planner that a check passes on the uncommitted working
+// tree and that a gate is exactly `Gate:` then its command in backticks; the `devkit-lite` one also says a small item is one phase.
+// Layer: the four schema files (both scripts, plugin and repository copies). Suite: change-loop-declared.
+const ONE_PHASE = 'A small item is one phase: use as few phases as the work needs, since every phase is a separate agent run, and split only where one part must be green before the next can start.';
+const WORKING_TREE = 'The implementer never commits, so every task\'s check passes on the uncommitted working tree: no check reads a commit or a range ending at HEAD (origin/<base>...HEAD, HEAD~1); compare with git diff origin/<base> and git status instead.';
+const GATE_FORM = 'A gate task\'s description starts with exactly Gate: and then its command in backticks; any other first word makes it an ordinary task.';
+
+test('helper-conductor D-37 the four schemas\' tasks instruction: checks on the uncommitted tree, the exact Gate: form, and the lite one phase', () => {
+  for (const script of ['devkit', 'devkit-lite']) {
+    for (const base of ['plugins/openspec/schemas', 'openspec/schemas']) {
+      const f = `${base}/${script}/schema.yaml`;
+      const text = oneLine(readFileSync(join(REPO_ROOT, f), 'utf8'));
+      assert.ok(text.includes(WORKING_TREE), `${f}: the working-tree sentence`);
+      assert.ok(text.includes(GATE_FORM), `${f}: the Gate: form sentence`);
+      if (script === 'devkit-lite') assert.ok(text.includes(ONE_PHASE), `${f}: the one-phase sentence`);
+    }
+  }
+});
+
+// ---------------------------------------------------------------- helper-conductor D-37 (b): a re-hand whose open task reads a commit
+// Invariant: an implement re-hand that changed nothing, whose only open task reads a commit the implementer cannot make, hands the
+// commit when product files are uncommitted (change-coordination, "The loop does not repeat a stage that made no progress").
+// Layer: `next --after` of the change loop as a process-level call on a `devkit-lite` git fixture. Suite: change-loop-declared.
+
+test('helper-conductor D-37 next --after on a phase whose one open task reads origin/main...HEAD, with an untracked product file, hands the commit', () => {
+  const t = roundRepo({ roadmap: roadmapText('[ ] feat'), config: 'schema: devkit-lite\nship:\n  devkit-lite: pr\n' });
+  const wt = t.addWt('feat');
+  const c0 = git(wt, 'rev-parse', 'HEAD');
+  const dir = (f) => `openspec/changes/feat/${f}`;
+  put(wt, {
+    [dir('.openspec.yaml')]: 'schema: devkit-lite\n',
+    [dir('requirements.md')]: `${stageHead('requirements', c0)}# Requirements\n`,
+    [dir('proposal.md')]: `${stageHead('proposal', c0)}# Proposal\n\n## Why\n\nx\n\n## Acceptance criteria\n\n- AC-1: a thing\n`,
+    [dir('specs/s/spec.md')]: `${stageHead('specs', c0)}# Spec\n`,
+    [dir('tasks.md')]: `${stageHead('tasks', c0)}# Tasks\n\n## 1. First\n- [x] 1.1 code\n- [ ] 1.2 Check that \`git diff origin/main...HEAD --name-only\` lists src/a.ts\n`,
+  });
+  commitAll(wt, 'plan');
+  put(wt, { 'src/a.ts': 'code\n' });
+  const call = (extra) => CL.main(['next', '--change', 'feat', '--lang', 'en', ...extra], { cwd: t.main, env: cleanEnv, gh: t.ghFor(wt) });
+  const first = jsonOf(call([]).stdout.split('\n').filter((l) => !/^devkit-(run|end): /.test(l)).join('\n'));
+  assert.deepEqual([first.kind, first.step], ['agent', 'implement'], JSON.stringify(first));
+  const again = call(['--after', first.progressKey]);
+  const action = jsonOf(again.stdout.split('\n').filter((l) => !/^devkit-(run|end): /.test(l)).join('\n'));
+  assert.deepEqual([action.kind, action.agent, action.stage, action.step], ['agent', 'devkit-core:commit-and-pr', 'delivery', 'commit'], again.stdout);
+  assert.deepEqual(action.detail.paths, ['src/a.ts']);
+  assert.deepEqual(action.detail.tasks, ['1.2']);
 });
 
 // ---------------------------------------------------------------- AC-17, AC-18: the delivered change found and walked after the merge (D-20, D-21)
@@ -1013,27 +1060,21 @@ test('coordinator-loop-fixes AC-6 T81 next with the unsubstituted language gives
 
 // ---------------------------------------------------------------- AC-11: a host with its own pull-request monitor (D-10)
 // Invariant: the devkit skill's `## Waiting on GitHub` keeps its first paragraph and adds the host-monitor exception (no wait, one
-// sentence saying so, end the turn, the next turn runs `next`); devkit-session's item 3 holds the same exception. Layer: the
+// sentence saying so, end the turn, the next turn runs `next`); the item of the session skill that went in helper-conductor D-12 held the same exception. Layer: the
 // skills' text. Suite: change-loop-declared.
 
 const WAIT_FIRST = 'When `next` ends waiting on GitHub, start the wait with the Bash tool\'s background option, then say `reply`:';
 const WAIT_AFTER = 'The wait has no time limit of its own and exits as soon as GitHub\'s answer changes the decision; its end starts the next turn, which then runs `next` and goes on. Calling `/devkit change` again at any time is safe: it re-reads everything and starts a new wait if GitHub still waits.';
 const HOST_MONITOR = 'When the host\'s own instructions to this session say it has a pull-request monitor that wakes the session, and tell it not to poll the checks, start no wait: say `reply`, add one sentence saying that the host\'s pull-request monitor holds the wait and that no wait was started, and end the turn. The turn the host\'s event or the owner\'s next message starts runs `next` and goes on.';
 
-test('coordinator-loop-fixes AC-11 T82 Waiting on GitHub holds the host-monitor paragraph after its first one; devkit-session item 3 the same exception', () => {
+// Class M (helper-conductor D-15): the exception of the session skill's item 3 left with the skill; the devkit skill's own paragraph is what remains.
+test('coordinator-loop-fixes AC-11 T82 Waiting on GitHub holds the host-monitor paragraph after its first one', () => {
   const wait = section(skillText(), '## Waiting on GitHub', '## Train');
   const paragraphs = wait.split('\n\n').map((p) => p.trim());
   assert.equal(paragraphs[1], WAIT_FIRST, 'the first paragraph is unchanged');
   const after = paragraphs.indexOf(WAIT_AFTER);
   assert.ok(after > 1, 'the wait paragraph is unchanged');
   assert.equal(paragraphs[after + 1], HOST_MONITOR, 'the host-monitor paragraph follows');
-  const item3 = section(sessionSkillMd(), '## Loop', '## Never').split('\n').find((l) => l.startsWith('3. '));
-  const clause = item3.slice(item3.indexOf('`waiting-on-github` starts'));
-  assert.ok(clause.includes('roadmap-loop.mjs wait --change <id>'), 'the background wait stays');
-  for (const part of ['the host\'s own instructions to this session say it has a pull-request monitor that wakes the session', 'not to poll the checks',
-    'starts no wait', 'the host\'s pull-request monitor holds the wait and that no wait was started', 'ends the turn']) {
-    assert.ok(clause.includes(part), `item 3 says: ${part}`);
-  }
 });
 
 // ---------------------------------------------------------------- AC-15, AC-16: the two devkit-lite decisions, recorded only (D-12)
@@ -1410,13 +1451,11 @@ test('blocked-why-held AC-4 roadmap-loop reply blocked why=held records the hold
   }
 });
 
-test('blocked-why-held AC-6 the devkit and devkit-session skills declare a hold with reply blocked why=held', () => {
+// The session skill's half of this test left with the skill (helper-conductor D-12); a tick's hold is the drive's own record.
+test('blocked-why-held AC-6 the devkit skill declares a hold with reply blocked why=held', () => {
   const command = 'change-loop.mjs reply blocked --param id=<id> --param why=held --lang ${user_config.language}';
   const loop = section(skillText(), '## Loop', '## Owner gates');
   const line = loop.split('\n').find((l) => l.includes(command));
   assert.ok(line, 'the Loop of the devkit skill holds the command');
   assert.ok(line.includes('coordinator') && line.includes('end the turn'), line);
-  const item3 = section(sessionSkillMd(), '## Loop', '## Never').split('\n').find((l) => l.startsWith('3. '));
-  for (const part of [command, '`why=held`', 'apart from the `held` action kind']) assert.ok(item3.includes(part), `item 3 holds: ${part}`);
-  assert.ok(item3.includes('`held`: start') && item3.includes('roadmap-loop.mjs session-wait'), 'the held clause stays');
 });

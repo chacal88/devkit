@@ -1,0 +1,19 @@
+# checks-final  (branch head bc8e19403d2abca446a0c943c26d8e639df41d02, base 9542659a7f0583a2dc0a970efa0aedf01837ba4f, env: clean)
+# started 2026-11-30T05:16:53Z
+# uptime before:  2:16  up 3 days,  4:46, 1 user, load averages: 5.02 10.32 10.72
+# cmd: python3 scripts/check.py; echo; python3 scripts/gen-catalog.py --check; echo; node plugins/compozy/kit/scripts/gen-agents.mjs --check; echo; CLAUDE_CONFIG_DIR=/Users/kauesantos/.claude-ultra /Users/kauesantos/.nvm/versions/node/v22.22.0/bin/claude plugin validate .
+all checks passed
+
+
+21 CompozyOS agents are up to date
+
+Validating marketplace manifest: /private/var/tmp/devkit-suite/mac-final4-branch/.claude-plugin/marketplace.json
+
+⚠ Found 1 warning:
+
+  ❯ plugins[5] plugin.json → types: Unknown field 'types'. Claude Code ignores it at load time.
+
+✔ Validation passed with warnings
+# exit: 0
+# uptime after:  2:16  up 3 days,  4:46, 1 user, load averages: 5.02 10.32 10.72
+# finished 2026-11-30T05:16:54Z

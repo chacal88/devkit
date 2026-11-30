@@ -1,0 +1,2 @@
+00:03:36 {"autoMergeRequest":null,"headRefOid":"c4e0b99136c98cb790c4d4f5c8da3c9e7317d892","mergeStateStatus":"BLOCKED","state":"OPEN"} ls=c4e0b99136c98cb790c4d4f5c8da3c9e7317d892
+00:03:42 {"autoMergeRequest":null,"headRefOid":"c4e0b99136c98cb790c4d4f5c8da3c9e7317d892","mergeStateStatus":"CLEAN","state":"OPEN"} ls=c4e0b99136c98cb790c4d4f5c8da3c9e7317d892

@@ -264,3 +264,29 @@ test('state-listing-speed AC-6 in-process state stays synchronous', () => {
   assert.equal(typeof r.then, 'undefined');
   assert.equal(r.code, 0, r.stdout + r.stderr);
 });
+
+// Invariant (the merge of main's listingIds with the named roadmaps' run files): the ids the state listing reads are the unfinished
+// changes and the ids any run file names (the default's and a named roadmap's), each once, in id order.
+// Layer: change-loop.mjs#listingIds. Suite: plugins/openspec/hooks.
+const withRun = (cwd, name, run) => {
+  const file = runFilePath(cwd, name);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify({ version: 1, places: 1, ...run }));
+  return file;
+};
+
+test('listingIds main side: the unfinished changes and the default run file ids come once each, in id order', () => {
+  const root = threeChanges();
+  withRun(root, 'default', { starting: ['d', 'a'] });
+  const ids = changeLoopModule.listingIds(root, [changeLoopModule.readRun(runFilePath(root))], { env: cleanEnv, gh: undefined });
+  assert.deepEqual(ids, ['a', 'b', 'c', 'd']);
+});
+
+test('listingIds roadmap side: an id only a named roadmap run file names is listed with the default run file ids', () => {
+  const root = threeChanges();
+  withRun(root, 'default', { starting: ['d'] });
+  withRun(root, 'alpha', { starting: ['e'] });
+  const runs = changeLoopModule.runFiles(root).map(({ file }) => changeLoopModule.readRun(file));
+  assert.equal(runs.length, 2);
+  assert.deepEqual(changeLoopModule.listingIds(root, runs, { env: cleanEnv, gh: undefined }), ['a', 'b', 'c', 'd', 'e']);
+});

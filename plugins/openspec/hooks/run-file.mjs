@@ -2,21 +2,67 @@
 // git directory. Moved here from `change-loop.mjs`, where they now also carry `placed`, so that `change-loop.mjs` (the place of a change) and `roadmap-loop.mjs` (the run) read it alike;
 // `roadmap-loop.mjs` re-exports `readRun` and `runFilePath`.
 
-import { readFileSync, readdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { isChangeId, isRoadmapName, listRoadmaps, roadmapOfId, mainCheckout, execGit } from './guard.mjs';
-import { LoopUsageError, MODEL_VALUES } from './change-loop.mjs'; // used only when a function runs, so the import cycle is harmless
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { join, dirname, basename } from 'node:path';
+import { loadavg, cpus } from 'node:os';
+import { isChangeId, isRoadmapName, listRoadmaps, roadmapOfId, mainCheckout, commonDirOf, localRunFilePath, localRunFiles, CLAIM_STALE_MS, claimStaleMs, execGit } from './guard.mjs';
+import { LoopUsageError } from './change-loop.mjs'; // used only when a function runs, so the import cycle is harmless
+import { readSlots } from './test-slots.mjs'; // the machine's test ledger, read-only
+
+// The common git directory, the run files and `conductedOf`-style reads of the clone live in guard.mjs (they read files only); this module re-exports them.
+export { commonDirOf, localRunFilePath, localRunFiles, CLAIM_STALE_MS, claimStaleMs };
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 // One run's bookkeeping and nothing the files, the repository or GitHub can say.
 export const emptyRun = () => ({
   version: 1, session: null, places: 1, stopping: false, asking: null, inflight: {}, declared: {}, announced: {}, starting: [],
-  held: false, holding: null, changeSessions: false, startedSessions: {}, placed: {}, turn: null, updatedAt: null,
-  tickets: {}, occupied: {}, queued: {}, anyway: [], waits: {}, cron: false, check: null,
+  held: false, holding: null, placed: {}, updatedAt: null,
+  occupied: {}, queued: {}, anyway: [], waits: {},
+  // The conductor's fields (helper-conductor D-2): the scheduled task, the end, the queue, the claims, the holds, the owner's lines and the train.
+  task: null, ended: null, queue: [], claims: {}, holds: {}, ownerWaits: {}, train: null,
+  // The machine's test caps the run recorded (D-25), and the pull request heads whose live documents' tests passed (D-25).
+  capacity: null, liveChecked: {},
 });
 
-const TICKET_FORM = /^[0-9a-f]{16}$/;
+// A claim is live while its heartbeat is younger than `CLAIM_STALE_MS` (D-2), which moved into guard.mjs (D-38 (b): the guard reads a claim too) and is exported again here.
+
+// A train claim is idle, and no longer holds the train, when its heartbeat is older than this and no departure is at work (helper-conductor D-38 (a)3); `DEVKIT_TRAIN_IDLE_MS`,
+// a whole number of milliseconds from 1000 up, replaces it, as `DEVKIT_CLAIM_STALE_MS` does the claim's two hours. A change's claim keeps D-2's two hours.
+export const TRAIN_IDLE_MS = 15 * 60 * 1000;
+export function trainIdleMs(env = process.env) {
+  const text = env.DEVKIT_TRAIN_IDLE_MS;
+  return typeof text === 'string' && /^\d+$/.test(text) && Number(text) >= 1000 ? Number(text) : TRAIN_IDLE_MS;
+}
+// The age after which the departure's lock is no work any more: `LOCK_STALE_MS` of train-loop.mjs, which this hook reads no module of (a test holds the two equal).
+export const TRAIN_LOCK_STALE_MS = 6 * 60 * 60 * 1000;
+
+export const DEFAULT_LIMIT = 80;
+export const DEFAULT_GATES = 2;
+export const DEFAULT_CONCURRENCY = 4;
+
+const wholeIn = (value, min, max, fallback) => {
+  const text = String(value ?? '').trim();
+  if (!/^\d+$/.test(text)) return fallback;
+  const n = Number(text);
+  return n >= min && n <= max ? n : fallback;
+};
+
+// The test caps of the conducted run (D-25), read as `limitOf` reads its setting: a whole number in range, else the default, with no word to the owner (an unfilled
+// `${user_config…}` included). `gates` are the selective runs at once (1 to 16), `concurrency` the files at once of each run (1 to 64).
+export const gatesOf = (value) => wholeIn(value, 1, 16, DEFAULT_GATES);
+export const concurrencyOf = (value) => wholeIn(value, 1, 64, DEFAULT_CONCURRENCY);
+
+// The caps to apply: the run's `capacity`, or the defaults when it records none.
+export const capacityOf = (run) => run.capacity ?? { suites: 1, gates: DEFAULT_GATES, concurrency: DEFAULT_CONCURRENCY, at: null };
+
+// The limit of the load, in percent: a whole number from 1 to 1000; anything else (a `%`, a zero, a placeholder that was never substituted) is 80.
+export function limitOf(value) {
+  const text = String(value ?? '').trim();
+  if (!/^\d+$/.test(text)) return DEFAULT_LIMIT;
+  const n = Number(text);
+  return n >= 1 && n <= 1000 ? n : DEFAULT_LIMIT;
+}
 
 // `<common git directory>/devkit/roadmap-run.json` for the default roadmap and `roadmap-run-<name>.json` for a named one: every checkout of the clone and every session see the same file, and no commit holds it.
 export function runFilePath(cwd, roadmap = 'default') {
@@ -39,8 +85,8 @@ export function runFiles(cwd) {
   return [...listed, ...named.map((name) => ({ name, file: runFilePath(cwd, name) }))];
 }
 
-const RECORD_FIELDS = ['tickets', 'startedSessions', 'occupied', 'queued', 'inflight', 'declared', 'placed', 'waits'];
-const records = (run, id) => run.starting.includes(id) || RECORD_FIELDS.some((field) => Object.hasOwn(run[field], id));
+const RECORD_FIELDS = ['occupied', 'queued', 'inflight', 'declared', 'placed', 'waits', 'claims', 'holds', 'ownerWaits'];
+const records = (run, id) => run.starting.includes(id) || run.queue.includes(id) || RECORD_FIELDS.some((field) => Object.hasOwn(run[field], id));
 
 // The run file of change `id`: the first run file, the default first, whose record names it; else the file of the run of the roadmap that holds its line; else the default's.
 export function runFileOfChange(cwd, id) {
@@ -61,17 +107,7 @@ export function readRun(file) {
   if (typeof parsed.session === 'string') run.session = parsed.session;
   if (typeof parsed.asking === 'string') run.asking = parsed.asking;
   if (typeof parsed.updatedAt === 'string') run.updatedAt = parsed.updatedAt;
-  for (const key of ['stopping', 'held', 'changeSessions']) if (typeof parsed[key] === 'boolean') run[key] = parsed[key];
-  if (parsed.turn === 'typed' || parsed.turn === 'event') run.turn = parsed.turn;
-  // The change sessions the run started (D-3): { <change id>: { at, model?, refused? } }; a key that is no change id is dropped. The model
-  // the session runs on and the switch it refused are kept only when they are models (stage-models D-6); an older entry is { at }.
-  if (isObject(parsed.startedSessions)) {
-    for (const [id, entry] of Object.entries(parsed.startedSessions)) {
-      if (!isChangeId(id) || !isObject(entry)) continue;
-      run.startedSessions[id] = { at: typeof entry.at === 'string' ? entry.at : null };
-      for (const key of ['model', 'refused']) if (MODEL_VALUES.includes(entry[key])) run.startedSessions[id][key] = entry[key];
-    }
-  }
+  for (const key of ['stopping', 'held']) if (typeof parsed[key] === 'boolean') run[key] = parsed[key];
   // The changes the run opened for another machine (remote-worker D-8): { <change id>: { machine, at } }; anything else is dropped.
   if (isObject(parsed.placed)) {
     for (const [id, entry] of Object.entries(parsed.placed)) {
@@ -79,6 +115,7 @@ export function readRun(file) {
     }
   }
   readUpfront(parsed, run);
+  readConductor(parsed, run);
   // The watch of the load: { pid, at } (D-7); the boolean of 0.18.0, or anything else, is no watch.
   if (isObject(parsed.holding) && Number.isInteger(parsed.holding.pid) && parsed.holding.pid > 0) {
     run.holding = { pid: parsed.holding.pid, at: typeof parsed.holding.at === 'string' ? parsed.holding.at : null };
@@ -88,30 +125,241 @@ export function readRun(file) {
   return run;
 }
 
-// The fields of a run that opens every change at its start (D-1, D-9, ADR 0021 decision 6), each dropped when it has the wrong type:
-// tickets { <id>: { ticket, at, claimedBy } }, occupied { <id>: { at } }, the places held (`placed` is the changes opened for another machine, above), queued { <id>: { at, why } }, anyway [<id>], waits { <id>: [{ pid, kind, at,
-// session }] }, cron (whether the host offers a session cron) and check (null, { id, at } or { refused: true, at }). An entry that is not whole is dropped.
+// The fields of a run's places (D-1, D-9, ADR 0021 decision 6), each dropped when it has the wrong type:
+// occupied { <id>: { at } } the places held (`placed` is the changes opened for another machine, above), queued { <id>: { at, why } }, anyway [<id>] and
+// waits { <id>: [{ pid, kind, at, session }] } with the kinds `github` and `watch`. An entry that is not whole is dropped.
 function readUpfront(parsed, run) {
   const at = (v) => (typeof v === 'string' ? v : null);
   const entries = (value) => (isObject(value) ? Object.entries(value).filter(([id, e]) => isChangeId(id) && isObject(e)) : []);
-  for (const [id, e] of entries(parsed.tickets)) {
-    if (typeof e.ticket === 'string' && TICKET_FORM.test(e.ticket) && (e.claimedBy === null || typeof e.claimedBy === 'string')) {
-      run.tickets[id] = { ticket: e.ticket, at: at(e.at), claimedBy: e.claimedBy };
-    }
-  }
   for (const [id, e] of entries(parsed.occupied)) run.occupied[id] = { at: at(e.at) };
   for (const [id, e] of entries(parsed.queued)) if (e.why === 'place' || e.why === 'load') run.queued[id] = { at: at(e.at), why: e.why };
   if (Array.isArray(parsed.anyway)) run.anyway = parsed.anyway.filter(isChangeId);
   if (isObject(parsed.waits)) {
     for (const [id, list] of Object.entries(parsed.waits)) {
       if (!isChangeId(id) || !Array.isArray(list)) continue;
-      const kept = list.filter((w) => isObject(w) && Number.isInteger(w.pid) && w.pid > 0 && (w.kind === 'github' || w.kind === 'session'))
+      const kept = list.filter((w) => isObject(w) && Number.isInteger(w.pid) && w.pid > 0 && (w.kind === 'github' || w.kind === 'watch'))
         .map((w) => ({ pid: w.pid, kind: w.kind, at: at(w.at), session: at(w.session) }));
       if (kept.length) run.waits[id] = kept;
     }
   }
-  if (typeof parsed.cron === 'boolean') run.cron = parsed.cron;
-  const c = parsed.check;
-  if (isObject(c) && typeof c.id === 'string') run.check = { id: c.id, at: at(c.at) };
-  else if (isObject(c) && c.refused === true) run.check = { refused: true, at: at(c.at) };
+}
+
+// ---------------------------------------------------------------- the conductor's fields (helper-conductor D-2)
+
+export const HOLD_KINDS = ['github', 'place', 'load', 'after', 'owner', 'blocked', 'delegated', 'archived', 'boarded', 'escalated', 'skipped', 'elsewhere'];
+
+const stringOrNull = (v) => (typeof v === 'string' ? v : null);
+
+function claimOf(v) {
+  return isObject(v) && typeof v.session === 'string' ? { session: v.session, at: stringOrNull(v.at), heartbeat: stringOrNull(v.heartbeat) } : null;
+}
+
+// task { id, cron, at }, ended { why, at, task }, queue [id], claims { <id>: { session, at, heartbeat } }, holds { <id>: { kind, at, recheckAt, params } },
+// ownerWaits { <id> | '@train' | '@run': the owner's line }, train { claim, hold }: an entry is kept only when it is whole and of the right type.
+function readConductor(parsed, run) {
+  if (isObject(parsed.task) && typeof parsed.task.id === 'string') run.task = { id: parsed.task.id, cron: stringOrNull(parsed.task.cron), at: stringOrNull(parsed.task.at) };
+  const e = parsed.ended;
+  if (isObject(e) && (e.why === 'done' || e.why === 'stopped') && typeof e.at === 'string' && typeof e.task === 'string') run.ended = { why: e.why, at: e.at, task: e.task };
+  if (Array.isArray(parsed.queue)) run.queue = parsed.queue.filter((id) => typeof id === 'string');
+  if (isObject(parsed.claims)) for (const [id, v] of Object.entries(parsed.claims)) { const c = claimOf(v); if (isChangeId(id) && c) run.claims[id] = c; }
+  if (isObject(parsed.holds)) {
+    for (const [id, v] of Object.entries(parsed.holds)) {
+      if (isChangeId(id) && isObject(v) && HOLD_KINDS.includes(v.kind)) run.holds[id] = { kind: v.kind, at: stringOrNull(v.at), recheckAt: stringOrNull(v.recheckAt), params: isObject(v.params) ? v.params : {} };
+    }
+  }
+  if (isObject(parsed.ownerWaits)) {
+    for (const [id, v] of Object.entries(parsed.ownerWaits)) if ((isChangeId(id) || id === '@train' || id === '@run') && isObject(v) && typeof v.gate === 'string') run.ownerWaits[id] = v;
+  }
+  if (isObject(parsed.train)) {
+    const h = parsed.train.hold;
+    const hold = isObject(h) && (h.kind === 'github' || h.kind === 'owner') ? { kind: h.kind, at: stringOrNull(h.at), recheckAt: stringOrNull(h.recheckAt) } : null;
+    run.train = { claim: claimOf(parsed.train.claim), hold };
+  }
+  const c = parsed.capacity;
+  if (isObject(c) && c.suites === 1 && Number.isInteger(c.gates) && c.gates >= 1 && c.gates <= 16 && Number.isInteger(c.concurrency) && c.concurrency >= 1 && c.concurrency <= 64) {
+    run.capacity = { suites: 1, gates: c.gates, concurrency: c.concurrency, at: stringOrNull(c.at) };
+  }
+  if (isObject(parsed.liveChecked)) {
+    for (const [id, v] of Object.entries(parsed.liveChecked)) if (isChangeId(id) && isObject(v) && typeof v.head === 'string' && /^[0-9a-f]{40}$/.test(v.head)) run.liveChecked[id] = { head: v.head, at: stringOrNull(v.at) };
+  }
+}
+
+// ---------------------------------------------------------------- the facts (D-3), read from files only
+
+const foldersIn = (dir) => { try { return readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name); } catch { return []; } };
+
+// The checkouts of the clone: the main checkout and each linked worktree whose folder still exists (the same list as `git worktree list --porcelain` minus the
+// prunable and the bare ones), read from the common directory.
+function checkoutsOf(root, common) {
+  const main = basename(common) === '.git' ? dirname(common) : root;
+  const found = [main];
+  for (const name of foldersIn(join(common, 'worktrees'))) {
+    try {
+      const folder = dirname(readFileSync(join(common, 'worktrees', name, 'gitdir'), 'utf8').trim());
+      if (existsSync(folder) && !found.includes(folder)) found.push(folder);
+    } catch { /* a worktree record with no gitdir file is no checkout */ }
+  }
+  return { main, checkouts: found };
+}
+
+// An escalated item (D-23) is answered when its request's answer file exists and `requirements.md` holds a `## Reopened` item naming it.
+function escalationAnswered(folders, request) {
+  if (typeof request !== 'string' || !/^[\w.-]+$/.test(request)) return false;
+  const answer = `requests/${request}.answer.md`;
+  return folders.some((folder) => {
+    if (!existsSync(join(folder, answer))) return false;
+    let section = false;
+    let text;
+    try { text = readFileSync(join(folder, 'requirements.md'), 'utf8'); } catch { return false; }
+    for (const line of text.split(/\r?\n/)) {
+      if (/^#{1,6}\s/.test(line)) section = /^##\s+Reopened\s*$/.test(line);
+      else if (section && /^\s*-\s/.test(line) && line.includes(answer)) return true;
+    }
+    return false;
+  });
+}
+
+// What D-3's rules need from the files, with `node:fs` only and no process: `{ archived, open, load, limit, heldPlaces, escalationsAnswered, train, trainOwnerWait,
+// boarded }`. `train` and `trainOwnerWait` are the default run file's (the train is the clone's); `boarded` is whether any run file of the clone that records a task
+// holds a `boarded` hold; `escalationsAnswered` holds the ids of the escalated holds of `run` that are answered (D-23).
+export function localFacts(root, run, env = process.env) {
+  const common = commonDirOf(root);
+  const { main, checkouts } = common === null ? { main: root, checkouts: [root] } : checkoutsOf(root, common);
+  const archived = new Set();
+  for (const name of foldersIn(join(main, 'openspec', 'changes', 'archive'))) {
+    const id = name.match(/^\d{4}-\d{2}-\d{2}-(.+)$/)?.[1];
+    if (id && isChangeId(id)) archived.add(id);
+  }
+  const open = new Set();
+  const folderOf = new Map();
+  for (const checkout of checkouts) {
+    for (const id of foldersIn(join(checkout, 'openspec', 'changes'))) {
+      if (id === 'archive' || !isChangeId(id)) continue;
+      open.add(id);
+      folderOf.set(id, [...(folderOf.get(id) ?? []), join(checkout, 'openspec', 'changes', id)]);
+    }
+  }
+  const cores = cpus().length;
+  const load = cores > 0 ? (loadavg()[0] / cores) * 100 : 0;
+  const heldPlaces = Object.keys(run.occupied ?? {}).filter((id) => open.has(id)).length;
+  const escalationsAnswered = new Set();
+  for (const [id, hold] of Object.entries(run.holds ?? {})) {
+    if (hold.kind === 'escalated' && escalationAnswered(folderOf.get(id) ?? [], hold.params?.request)) escalationsAnswered.add(id);
+  }
+  const listed = localRunFiles(root);
+  const standing = listed.length === 0 ? emptyRun() : readRun(listed[0].file);
+  const boarded = listed.some(({ file }) => { const r = readRun(file); return r.task !== null && Object.values(r.holds).some((h) => h.kind === 'boarded'); });
+  return { archived, open, load, limit: limitOf(env.CLAUDE_PLUGIN_OPTION_LOAD_LIMIT), heldPlaces, escalationsAnswered, train: standing.train, trainOwnerWait: '@train' in standing.ownerWaits, boarded, trainAtWork: trainAtWorkOf(root, env) };
+}
+
+// Whether a departure is at work (D-38 (a)3), from files only: its lock under the common git directory younger than the lock's six hours, or a live whole suite of owner `@train`
+// or a live `trainWaiting` in the machine's test ledger.
+export function trainAtWorkOf(root, env = process.env, now = Date.now()) {
+  const common = commonDirOf(root);
+  if (common !== null) {
+    try { if (now - statSync(join(common, 'devkit', 'train.lock')).mtimeMs < TRAIN_LOCK_STALE_MS) return true; } catch { /* no lock */ }
+  }
+  try {
+    const ledger = readSlots({ env });
+    return ledger.suite?.owner === '@train' || ledger.trainWaiting !== null;
+  } catch { return false; }
+}
+
+// `run.occupied` pruned to the open ids, as the place rule needs it before `placeDecision` (D-3): an entry of a change no longer open holds no place.
+export function pruneOccupied(run, open) {
+  const ids = open instanceof Set ? open : new Set(open);
+  for (const id of Object.keys(run.occupied)) if (!ids.has(id)) delete run.occupied[id];
+  return run;
+}
+
+// ---------------------------------------------------------------- what is ready (D-3)
+
+const timeOf = (now) => (now instanceof Date ? now.getTime() : Number(now));
+
+export function liveClaim(claim, now = Date.now()) {
+  if (!claim) return false;
+  const beat = Date.parse(claim.heartbeat ?? '');
+  return Number.isFinite(beat) && timeOf(now) - beat < claimStaleMs();
+}
+
+// Whether a train claim still holds the train (D-38 (a)3): it is live (D-2's two hours) and either its heartbeat is younger than the idle bound or a departure is at work
+// (`facts.trainAtWork`). A claim whose session ended with no departure at work is idle after fifteen minutes and is claimed again by the next tick.
+export function trainClaimBusy(train, facts = {}, now = Date.now(), env = process.env) {
+  const claim = train?.claim;
+  if (!liveClaim(claim, now)) return false;
+  return facts.trainAtWork === true || timeOf(now) - Date.parse(claim.heartbeat) < trainIdleMs(env);
+}
+
+// The check a hold's `recheckAt` makes: due at or before now, and a time that does not parse is due (the tick decides).
+function due(recheckAt, now) {
+  const at = Date.parse(recheckAt ?? '');
+  return !Number.isFinite(at) || at <= now;
+}
+
+function holdReady(id, hold, run, facts, now) {
+  switch (hold.kind) {
+    case 'delegated': return true;
+    case 'github': case 'after': case 'elsewhere': return due(hold.recheckAt, now);
+    case 'place': return facts.heldPlaces < run.places;
+    case 'load': return facts.load < facts.limit || run.anyway.includes(id);
+    case 'owner': return !(id in run.ownerWaits);
+    case 'escalated': return facts.escalationsAnswered?.has(id) === true;
+    default: return false; // blocked, boarded, archived, skipped
+  }
+}
+
+// Rule 4a: a boarded change of any run, no live train claim, and the train's hold null, or `github` and due, or `owner` with its line gone.
+function trainReady(facts, now) {
+  if (!facts.boarded) return false;
+  const train = facts.train ?? { claim: null, hold: null };
+  if (trainClaimBusy(train, facts, now)) return false;
+  const hold = train.hold;
+  if (hold === null) return true;
+  if (hold.kind === 'github') return due(hold.recheckAt, now);
+  return hold.kind === 'owner' && facts.trainOwnerWait !== true;
+}
+
+// The queue items, in order, that a run could hand now (D-3 rule 5): not archived, no live claim, and a hold that is ready or none.
+export function readyIds(run, facts, now = Date.now()) {
+  const at = timeOf(now);
+  const out = [];
+  for (const id of run.queue.filter(isChangeId)) {
+    if (facts.archived.has(id) || liveClaim(run.claims[id], at)) continue;
+    const hold = run.holds[id];
+    if (!hold || holdReady(id, hold, run, facts, at)) out.push(id);
+  }
+  return out;
+}
+
+// The one rule the hook and the `tick` verb share, judged on one run file: `{ ready: <id> | '@train' | null, why }`, `why` one of `no-task`, `stopping-busy`,
+// `stopping`, `done`, `helpers-full`, `ready`, `train`, `nothing-ready`.
+export function tickReady(run, facts, now = Date.now()) {
+  const at = timeOf(now);
+  if (!run.task) return { ready: null, why: 'no-task' };
+  const live = Object.values(run.claims).filter((c) => liveClaim(c, at));
+  if (run.stopping) return { ready: null, why: live.length || trainClaimBusy(facts.train, facts, at) ? 'stopping-busy' : 'stopping' };
+  const queue = run.queue.filter(isChangeId);
+  const over = (id) => facts.archived.has(id) || run.holds[id]?.kind === 'archived' || run.holds[id]?.kind === 'skipped';
+  if (queue.every(over)) return { ready: null, why: 'done' };
+  if (live.length >= run.places) return { ready: null, why: 'helpers-full' };
+  if (trainReady(facts, at)) return { ready: '@train', why: 'train' };
+  const [first] = readyIds(run, facts, at);
+  return first === undefined ? { ready: null, why: 'nothing-ready' } : { ready: first, why: 'ready' };
+}
+
+// ---------------------------------------------------------------- the owner's lines and the end of a run (D-6, D-8)
+
+// One line for the owner (D-2): its gate, its questions, the request that holds them, the summary of an approval, when it was written, the sessions that showed it and when it was pushed.
+export const ownerLine = (gate, now, { questions = [], request = null, summary = null } = {}) => ({ gate, questions, request, summary, at: now, shown: [], pushedAt: null });
+
+// The end of a run (D-6 rule 3), in the run the caller holds under its lock: `ended`, `task` null, `stopping` cleared and, when `line` says so (no other run file
+// records the task), the `@run` line that tells the owner to delete the task in the app. Returns the id of the task that was left.
+export function endRun(run, why, now, { line }) {
+  const task = run.task?.id ?? null;
+  if (task === null) return null;
+  run.ended = { why, at: now, task };
+  run.task = null;
+  run.stopping = false;
+  if (line) run.ownerWaits['@run'] = ownerLine('task-left', now, { questions: [task] });
+  return task;
 }

@@ -1,0 +1,12 @@
+a3380ed chore(openspec): archive item-n with its retro (#7)
+c0ccaf8 chore(openspec): archive item-m with its retro (#6)
+fdf0ed0 Merge pull request #5 from chacal88/train/2
+7ca62f2 chore(train): record train 2
+3b1e665 chore(train): join 260023c and renumber its release above the train
+2f17430 Merge pull request #4 from chacal88/train/1
+260023c chore(item-n): record the review result of the gate
+c4e0b99 chore(train): record train 1
+b9b0f0e chore(train): join 29be16d and renumber its release above the train
+b16e73f chore(item-n): record the gate evidence before review
+29be16d chore(item-m): record the review round for item-m
+96b8062 docs(item-n): add docs/n.txt for the item-n gate

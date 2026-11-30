@@ -73,7 +73,7 @@ const SAMPLE = {
   branch: 'develop', base: 'master', default: 'main', installed: '2.46.0', minimum: '2.50.0', key: 'PROJ-482', name: 'In Review', choices: 'move it to "In Review"; only comment; no',
   spent: 2100000, cap: 2000000, tag: 'v1.3.0', at: 'd4e5f60', sha: 'a1b2c3d', models: 'opus 3210, sonnet 1105', tokens: 4315, from: 'haiku', to: 'sonnet',
   file: '/work/repo/.claude/worktrees/add-csv-export/openspec/changes/add-csv-export/.openspec.yaml', decision: 'the dependency upgrade',
-  total: 15, all: 6, running: 3, waiting: 2, blocked: 1, blockedWord: 'blocked', done: 12,
+  total: 15, all: 6, running: 3, waiting: 2, blocked: 1, blockedWord: 'blocked', done: 12, task: 'devkit-roadmap-tick-repo-1a2b3c4d',
 };
 // The one reply that names a file: the budget stop names the change's settings file, where the owner raises the cap.
 const NAMES_ITS_FILE = ['waiting-budget'];
@@ -610,6 +610,62 @@ test('change-loop decide: K1 the same action back with nothing changed ends bloc
   // A build step answers to the same rule, keyed on the step.
   assert.equal(build(rowOf('implement', { phase: 1 }), { after: 'implementation/implement@abc123' }).end.why, 'no-progress');
   assert.equal(build(rowOf('implement', { phase: 1 }), { after: 'implementation/implement@old' }).kind, 'agent');
+});
+
+// helper-conductor D-37 (b), task 7.18. Invariant: an implement re-hand that changed nothing is read by the open tasks it handed
+// (change-coordination, "The loop does not repeat a stage that made no progress"). Layer: `decide`'s guard, through `facts.handed`
+// ({ tasks: [{ id, text }], dirty }). Suite: change-loop-next.
+const IMPLEMENT_AGAIN = 'implementation/implement@abc123';
+const READS_A_COMMIT = [{ id: '1.1', text: 'Check that `git diff origin/main...HEAD --name-only` lists the file' }];
+
+test('change-loop decide: K1 an implement re-hand whose handed tasks all read a commit, with work left uncommitted, hands the commit', () => {
+  const a = build(rowOf('implement', { phase: 1 }), { after: IMPLEMENT_AGAIN, handed: { tasks: READS_A_COMMIT, dirty: ['src/a.js', 'src/b.js'] } });
+  assert.equal(a.kind, 'agent');
+  assert.equal(a.agent, 'devkit-core:commit-and-pr');
+  assert.equal(a.stage, 'delivery');
+  assert.equal(a.step, 'commit');
+  assert.deepEqual(a.detail.paths, ['src/a.js', 'src/b.js']);
+  assert.equal(a.detail.phase, 1);
+  assert.deepEqual(a.detail.tasks, ['1.1']);
+});
+
+test('change-loop decide: K1 an implement re-hand whose handed tasks all read a commit, with nothing uncommitted, still ends no-progress', () => {
+  const a = build(rowOf('implement', { phase: 1 }), { after: IMPLEMENT_AGAIN, handed: { tasks: READS_A_COMMIT, dirty: [] } });
+  assert.deepEqual(shape(a), ['end', 'blocked', 'no-progress', 2]);
+});
+
+test('change-loop decide: K1 an implement re-hand with one plain task among the handed ones still ends no-progress', () => {
+  const tasks = [...READS_A_COMMIT, { id: '1.2', text: 'Write the parser, test first' }];
+  const a = build(rowOf('implement', { phase: 1 }), { after: IMPLEMENT_AGAIN, handed: { tasks, dirty: ['src/a.js'] } });
+  assert.deepEqual(shape(a), ['end', 'blocked', 'no-progress', 2]);
+});
+
+test('change-loop decide: K1 an implement re-hand whose open task starts with Gate but not Gate: ends blocked gate-form, naming the task', () => {
+  const tasks = [{ id: '1.9', text: 'Gate (no test command is declared): run the checks' }];
+  const a = build(rowOf('implement', { phase: 1 }), { after: IMPLEMENT_AGAIN, handed: { tasks, dirty: ['src/a.js'] } });
+  assert.deepEqual(shape(a), ['end', 'blocked', 'gate-form', 2]);
+  assert.equal(a.reply, says('blocked', { why: 'gate-form', stage: 'Implementation', task: '1.9' }));
+  assert.match(a.reply, /1\.9/);
+});
+
+test('change-loop decide: K1 a conductor-task row, or an implement row of the next phase at a new fingerprint, after an implement hand-off is not no-progress', () => {
+  const handed = { tasks: READS_A_COMMIT, dirty: ['src/a.js'] };
+  const conductor = build(rowOf('conductor-task', { phase: 1, tasks: ['1.2'] }), { after: IMPLEMENT_AGAIN, handed });
+  assert.equal(conductor.kind, 'session');
+  const nextPhase = build(rowOf('implement', { phase: 2 }), { after: 'implementation/implement@old', handed: { tasks: [{ id: '2.1', text: 'Write it' }], dirty: [] } });
+  assert.equal(nextPhase.kind, 'agent');
+  assert.equal(nextPhase.step, 'implement');
+});
+
+test('change-loop needsCommit: ranges and ancestors of HEAD read a commit; git diff origin/main, git status and the untracked files do not', () => {
+  const { needsCommit } = changeLoopModule;
+  assert.equal(typeof needsCommit, 'function');
+  for (const text of ['`git diff origin/main...HEAD`', 'git log origin/main..HEAD', 'git diff HEAD~1', 'git show HEAD^', 'git diff origin/main...', 'git diff origin/release/1.2..']) {
+    assert.equal(needsCommit(text), true, text);
+  }
+  for (const text of ['`git diff origin/main --name-only`', 'git status --short', 'git ls-files --others --exclude-standard', 'git diff HEAD', 'compare origin/main with the tree']) {
+    assert.equal(needsCommit(text), false, text);
+  }
 });
 
 test('change-loop decide: K2 a stage handed to its agent that is still missing or pending ends blocked as not delivered', () => {

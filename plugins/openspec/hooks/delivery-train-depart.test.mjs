@@ -65,6 +65,8 @@ test('delivery-train AC-4: one departure cuts train/<n>, joins in order, renumbe
   const trainPrs = () => p.sim.prs().filter((pr) => /^train\/\d+$/.test(pr.head));
   assert.equal(trainPrs().length, 1);
   assert.equal(trainPrs()[0].body.trim(), showOn(p, 'train/4', 'openspec/trains/4.md'), 'the body is the record');
+  // Invariant: auto-merge is enabled, pinned to the train head, while GitHub cannot merge the train yet (helper-conductor D-38). Layer: train-loop.mjs's `next` on the simulated GitHub. Suite: the delivery-train files.
+  p.sim.setPr(trainPrs()[0].number, { mergeStateStatus: 'BLOCKED' });
   const again = nextIn(p);
   assert.notEqual(again.action.step, 'depart');
   assert.equal(again.action.step, 'enable-auto-merge');
