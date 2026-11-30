@@ -1,0 +1,142 @@
+gate of phase 5 at 61e1a091, 2026-11-29 14:42, load averages: 56.44 36.12 24.36
+== plugin test plugins/panel
+(pass) D-10 a config value with a quote that never closes reads as its default, and the other values are drawn [0.10ms]
+
+ 416 pass
+ 0 fail
+Ran 416 tests across 4 files. [5.42s]
+exit 0
+== node scripts/test-suite.mjs --own-files
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by openspec/config.yaml, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/panel/hooks/band.tsx, plugins/panel/hooks/change-panel.ts, plugins/panel/hooks/detail.ts, plugins/panel/hooks/document-screen.ts, plugins/panel/hooks/fixtures/board.ts, plugins/panel/hooks/fixtures/config.ts, plugins/panel/hooks/fixtures/flow.ts, plugins/panel/hooks/fixtures/phases.ts, plugins/panel/hooks/fixtures/state.ts, plugins/panel/hooks/help-panel.ts, plugins/panel/hooks/lines.ts, plugins/panel/hooks/look.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/pane.tsx, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/phases.ts, plugins/panel/hooks/project.ts, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/report.ts, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/stage-detail.ts, plugins/panel/hooks/text.ts, plugins/panel/types/index.d.ts
+selected plugins/openspec/hooks/change-loop-declared.test.mjs by openspec/config.yaml, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/change-loop-guard-modes.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/change-loop-next.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/change-loop-open.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/change-loop-post-merge.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/change-loop-release-note.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote-state.test.mjs by openspec/config.yaml, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/change-state-stages.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/compozy-driver.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/conduct-check-release.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/conduct-check-rows.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/conduct-check-sessions.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/deliver-check-archive-phase.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/deliver-check-archive-summary.test.mjs by openspec/config.yaml, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/panel/hooks/band.tsx, plugins/panel/hooks/change-panel.ts, plugins/panel/hooks/detail.ts, plugins/panel/hooks/document-screen.ts, plugins/panel/hooks/fixtures/board.ts, plugins/panel/hooks/fixtures/config.ts, plugins/panel/hooks/fixtures/flow.ts, plugins/panel/hooks/fixtures/phases.ts, plugins/panel/hooks/fixtures/state.ts, plugins/panel/hooks/help-panel.ts, plugins/panel/hooks/lines.ts, plugins/panel/hooks/look.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/pane.tsx, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/phases.ts, plugins/panel/hooks/project.ts, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/report.ts, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/stage-detail.ts, plugins/panel/hooks/text.ts, plugins/panel/types/index.d.ts
+selected plugins/openspec/hooks/deliver-check-cli.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/panel/hooks/band.tsx, plugins/panel/hooks/change-panel.ts, plugins/panel/hooks/detail.ts, plugins/panel/hooks/document-screen.ts, plugins/panel/hooks/fixtures/board.ts, plugins/panel/hooks/fixtures/config.ts, plugins/panel/hooks/fixtures/flow.ts, plugins/panel/hooks/fixtures/phases.ts, plugins/panel/hooks/fixtures/state.ts, plugins/panel/hooks/help-panel.ts, plugins/panel/hooks/lines.ts, plugins/panel/hooks/look.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/pane.tsx, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/phases.ts, plugins/panel/hooks/project.ts, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/report.ts, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/stage-detail.ts, plugins/panel/hooks/text.ts, plugins/panel/types/index.d.ts
+selected plugins/openspec/hooks/deliver-check-items.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/deliver-check-merge-mode.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/deliver-check-own-files.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/deliver-check-records.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/deliver-check-update-step.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/delivery-models-archive.test.mjs by openspec/config.yaml, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/delivery-models-rows.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/delivery-models-support.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/delivery-train-archives.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/delivery-train-boarding.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/delivery-train-depart.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/delivery-train-next.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/flow-check.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/guard.test.mjs by README.md, docs/openspec-flow.md, openspec/config.yaml, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/roadmap-board.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/merge-setup.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/project-loop-documents.test.mjs by openspec/config.yaml, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/project-loop-next.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/project-loop-rounds.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/project-loop-start.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/release-merge.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/release-note.test.mjs by openspec/config.yaml, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/release-tags.test.mjs by openspec/config.yaml, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-board.test.mjs by plugins/openspec/hooks/roadmap-board.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/panel/hooks/band.tsx, plugins/panel/hooks/change-panel.ts, plugins/panel/hooks/detail.ts, plugins/panel/hooks/document-screen.ts, plugins/panel/hooks/fixtures/board.ts, plugins/panel/hooks/fixtures/config.ts, plugins/panel/hooks/fixtures/flow.ts, plugins/panel/hooks/fixtures/phases.ts, plugins/panel/hooks/fixtures/state.ts, plugins/panel/hooks/help-panel.ts, plugins/panel/hooks/lines.ts, plugins/panel/hooks/look.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/pane.tsx, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/phases.ts, plugins/panel/hooks/project.ts, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/report.ts, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/stage-detail.ts, plugins/panel/hooks/text.ts, plugins/panel/types/index.d.ts
+selected plugins/openspec/hooks/roadmap-loop-followups.test.mjs by openspec/config.yaml, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs by openspec/config.yaml, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-named.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/stage-models-retry.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/stage-models-roadmap.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/stage-models-spend.test.mjs by openspec/config.yaml, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/stage-models-table.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/status-line.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by README.md, openspec/config.yaml, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/roadmap-board.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, plugins/panel/README.md, plugins/panel/hooks/band.tsx, plugins/panel/hooks/change-panel.ts, plugins/panel/hooks/detail.ts, plugins/panel/hooks/document-screen.ts, plugins/panel/hooks/fixtures/board.ts, plugins/panel/hooks/fixtures/config.ts, plugins/panel/hooks/fixtures/flow.ts, plugins/panel/hooks/fixtures/phases.ts, plugins/panel/hooks/fixtures/state.ts, plugins/panel/hooks/help-panel.ts, plugins/panel/hooks/lines.ts, plugins/panel/hooks/look.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/pane.tsx, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/phases.ts, plugins/panel/hooks/project.ts, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/report.ts, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/stage-detail.ts, plugins/panel/hooks/text.ts, plugins/panel/types/index.d.ts, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/roadmap-board.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/skills/devkit/scripts/gh-version.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+✔ selective-tests-by-map-2 AC-1 T-2 two own files linking one test: both are in its by, and the test is selected once (0.192167ms)
+✔ selective-tests-by-map-2 AC-4 T-22 when the own files cannot be told, the whole suite runs: no origin/main, no git repository, no commit; release files only select nothing (2474.838458ms)
+✔ stage-roles guard: adr-author keeps writing the change's own files and is refused the gate files of others (146.506792ms)
+✔ followups AC-10 draft: an unknown files' language writes the draft in English (2105.497542ms)
+✔ merge-staleness 7: a root commit a merge brings in is judged by its own files (1726.911208ms)
+pass 6.9s plugins/core/skills/review-change/scripts/review-round.test.mjs
+pass 264.1s plugins/openspec/hooks/change-loop-compozy.test.mjs
+pass 283.7s plugins/openspec/hooks/change-loop-declared.test.mjs
+pass 113.1s plugins/openspec/hooks/change-loop-guard-modes.test.mjs
+pass 128.4s plugins/openspec/hooks/change-loop-next.test.mjs
+pass 81.4s plugins/openspec/hooks/change-loop-open.test.mjs
+pass 63.7s plugins/openspec/hooks/change-loop-post-merge.test.mjs
+pass 132.7s plugins/openspec/hooks/change-loop-release-note.test.mjs
+pass 259.8s plugins/openspec/hooks/change-loop-remote-state.test.mjs
+pass 214.7s plugins/openspec/hooks/change-loop-remote.test.mjs
+pass 51.2s plugins/openspec/hooks/change-state-stages.test.mjs
+pass 3.2s plugins/openspec/hooks/compozy-driver.test.mjs
+pass 60.4s plugins/openspec/hooks/conduct-check-release.test.mjs
+pass 148.6s plugins/openspec/hooks/conduct-check-rows.test.mjs
+pass 86.4s plugins/openspec/hooks/conduct-check-sessions.test.mjs
+pass 114.5s plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+pass 209.0s plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs
+pass 104.1s plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+pass 237.6s plugins/openspec/hooks/deliver-check-cli.test.mjs
+pass 159.5s plugins/openspec/hooks/deliver-check-items.test.mjs
+pass 109.8s plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+pass 112.9s plugins/openspec/hooks/deliver-check-own-files.test.mjs
+pass 85.2s plugins/openspec/hooks/deliver-check-records.test.mjs
+pass 122.4s plugins/openspec/hooks/deliver-check-update-step.test.mjs
+pass 108.2s plugins/openspec/hooks/delivery-models-archive.test.mjs
+pass 132.0s plugins/openspec/hooks/delivery-models-rows.test.mjs
+pass 67.0s plugins/openspec/hooks/delivery-models-support.test.mjs
+pass 289.3s plugins/openspec/hooks/delivery-train-after.test.mjs
+pass 54.3s plugins/openspec/hooks/delivery-train-archives.test.mjs
+pass 172.6s plugins/openspec/hooks/delivery-train-boarding.test.mjs
+pass 109.2s plugins/openspec/hooks/delivery-train-depart.test.mjs
+pass 69.1s plugins/openspec/hooks/delivery-train-next.test.mjs
+pass 158.1s plugins/openspec/hooks/flow-check.test.mjs
+pass 51.1s plugins/openspec/hooks/guard.test.mjs
+pass 14.8s plugins/openspec/hooks/merge-setup.test.mjs
+pass 58.4s plugins/openspec/hooks/project-loop-documents.test.mjs
+pass 140.3s plugins/openspec/hooks/project-loop-next.test.mjs
+pass 118.8s plugins/openspec/hooks/project-loop-rounds.test.mjs
+pass 89.7s plugins/openspec/hooks/project-loop-start.test.mjs
+pass 212.2s plugins/openspec/hooks/release-merge.test.mjs
+pass 155.2s plugins/openspec/hooks/release-note.test.mjs
+pass 59.1s plugins/openspec/hooks/release-tags.test.mjs
+pass 45.2s plugins/openspec/hooks/roadmap-board.test.mjs
+pass 261.4s plugins/openspec/hooks/roadmap-loop-followups.test.mjs
+pass 199.4s plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs
+pass 150.3s plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
+pass 330.2s plugins/openspec/hooks/roadmap-loop.test.mjs
+pass 188.7s plugins/openspec/hooks/roadmap-named.test.mjs
+pass 82.0s plugins/openspec/hooks/stage-models-retry.test.mjs
+pass 112.9s plugins/openspec/hooks/stage-models-roadmap.test.mjs
+pass 38.9s plugins/openspec/hooks/stage-models-spend.test.mjs
+pass 56.9s plugins/openspec/hooks/stage-models-table.test.mjs
+pass 39.5s plugins/openspec/hooks/status-line.test.mjs
+pass 37.4s plugins/openspec/hooks/test-suite.test.mjs
+pass 0.3s plugins/openspec/hooks/test-tmp.test.mjs
+pass 92.1s plugins/openspec/hooks/version-pin.test.mjs
+pass 14.4s plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs
+pass 0.9s plugins/openspec/skills/devkit/scripts/gh-version.test.mjs
+pass 55.2s plugins/openspec/skills/devkit/scripts/github-setup.test.mjs
+pass 4.4s plugins/openspec/skills/devkit/scripts/setup-block.test.mjs
+suite: 60 files, 4191 tests, 4191 pass, 0 fail, 1060.8s, concurrency 10
+exit 0
+== python3 scripts/check.py
+all checks passed
+exit 0
+== python3 scripts/gen-catalog.py --check
+exit 0
+gate: pass

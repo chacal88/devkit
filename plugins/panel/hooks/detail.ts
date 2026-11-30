@@ -4,11 +4,10 @@
 
 import type { DeliverItem } from '../types'
 import type { UiText, WordKey } from './i18n'
+import { clip } from './lines'
 
-const ELLIPSIS = '…'
-
-/** `s` cut to `columns` cells, an ellipsis closing a cut text. */
-export const clip = (s: string, columns: number): string => (s.length <= columns ? s : `${s.slice(0, Math.max(0, columns - 1))}${ELLIPSIS}`)
+// `clip` and `summaryOf` live in lines.ts (coordination-panels D-3); this module re-exports them for the old pane and its tests.
+export { clip, summaryOf } from './lines'
 
 const LABEL_CELLS = 28
 const MAX_LINES = 8
@@ -102,36 +101,4 @@ export const itemSummary = (lines: readonly ItemLine[], text: UiText): string =>
   const parts = [...counts].map(([word, n]) => `${n} ${text.pane.word(word, n)}`)
   if (bare > 0) parts.push(text.pane.count(bare))
   return parts.join(' · ')
-}
-
-const SUMMARY_CELLS = 200
-const SUMMARY_LINE_RE = /^Summary:\s*(.+)$/
-
-/**
- * The change's summary from `proposal.md` (design D23): the first `Summary:` line before the first `## ` heading; else the first
- * sentence of the `## Why` section (wrapped lines joined, up to the first `. ` or the paragraph's end); else none. Cut to 200.
- */
-export const summaryOf = (proposal: string): string | undefined => {
-  const lines = proposal.split(/\r?\n/)
-  const firstHeading = lines.findIndex(l => l.startsWith('## '))
-  const head = firstHeading === -1 ? lines : lines.slice(0, firstHeading)
-  for (const line of head) {
-    const found = SUMMARY_LINE_RE.exec(line)?.[1]?.trim()
-    if (found !== undefined && found !== '') return clip(found, SUMMARY_CELLS)
-  }
-  const why = lines.findIndex(l => /^##\s+Why\s*$/.test(l))
-  if (why === -1) return undefined
-  const paragraph: string[] = []
-  for (const line of lines.slice(why + 1)) {
-    if (line.startsWith('## ')) break
-    if (line.trim() === '') {
-      if (paragraph.length > 0) break
-      continue
-    }
-    paragraph.push(line.trim())
-  }
-  const text = paragraph.join(' ')
-  if (text === '') return undefined
-  const end = text.indexOf('. ')
-  return clip(end === -1 ? text : text.slice(0, end + 1), SUMMARY_CELLS)
 }

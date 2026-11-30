@@ -1,0 +1,58 @@
+simulated train head: origin/main 1a1994d0 joined with coordination-panels fa87f09f, 2026-11-29 19:38
+== node plugins/openspec/hooks/release-merge.mjs --merge <head> --json   (run in a detached worktree of origin/main, with the change's own release-merge.mjs)
+{
+  "resolved": true,
+  "oldHead": "1a1994d044ba8057be36fe08a2f0e9e545003108",
+  "newHead": "a25e5ab3a844e237d6c2fded8b8867dd1424f614",
+  "versions": {
+    "packs": {
+      "devkit-openspec": "0.56.0",
+      "devkit-panel": "0.4.0"
+    },
+    "metadata": "0.61.0"
+  },
+  "files": [
+    "plugins/openspec/.claude-plugin/plugin.json",
+    "plugins/panel/.claude-plugin/plugin.json",
+    ".claude-plugin/marketplace.json",
+    "CHANGELOG.md",
+    "docs/openspec-flow.md",
+    "docs/catalog.md"
+  ],
+  "conflicts": [],
+  "change": "coordination-panels",
+  "adrs": [],
+  "citations": [],
+  "mode": "merge"
+}
+exit 0
+== git status --short (after the join)
+== files where the joined tree differs from the change's head
+ .claude-plugin/marketplace.json             |  6 +++---
+ CHANGELOG.md                                | 22 ++++++++++++++++++++++
+ docs/openspec-flow.md                       |  6 +++---
+ plugins/openspec/.claude-plugin/plugin.json |  2 +-
+ plugins/panel/.claude-plugin/plugin.json    |  2 +-
+ 5 files changed, 30 insertions(+), 8 deletions(-)
+ .claude-plugin/marketplace.json             |  6 +++---
+ CHANGELOG.md                                | 22 ++++++++++++++++++++++
+ docs/openspec-flow.md                       |  6 +++---
+ plugins/openspec/.claude-plugin/plugin.json |  2 +-
+ plugins/panel/.claude-plugin/plugin.json    |  2 +-
+ 5 files changed, 30 insertions(+), 8 deletions(-)
+
+== on the joined tree (a25e5ab3): the tests of this change that read the docs, the config and the versions
+-- node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/version-pin.test.mjs
+pass 29.9s plugins/openspec/hooks/guard.test.mjs
+pass 79.8s plugins/openspec/hooks/roadmap-board.test.mjs
+pass 48.7s plugins/openspec/hooks/version-pin.test.mjs
+suite: 3 files, 336 tests, 336 pass, 0 fail, 79.8s, concurrency 10
+-- plugin test plugins/panel
+
+ 417 pass
+ 0 fail
+Ran 417 tests across 4 files. [4.81s]
+-- python3 scripts/check.py
+all checks passed
+-- python3 scripts/gen-catalog.py --check
+exit 0

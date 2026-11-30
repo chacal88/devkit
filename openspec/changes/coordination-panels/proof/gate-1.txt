@@ -1,0 +1,74 @@
+gate of phase 1 at 0ae29c6e, 2026-11-29 10:53, load averages: 7.81 5.47 4.54
+== plugin test plugins/panel
+(pass) D7 view-4: a stored view-3-shaped value (no docs, tasks, folder or progress on conducted) draws the pane, the text form and the band without throwing [1.24ms]
+
+ 113 pass
+ 0 fail
+Ran 113 tests across 2 files. [1.49s]
+exit 0
+== node scripts/test-suite.mjs --own-files --direct
+✔ roadmap-loop lock run: the skill body and the api-request lines are neither the command nor the printed line (1.426292ms)
+✔ roadmap-loop lock run: a typed /devkit status is skipped, any other typed command ends the run (3.061333ms)
+✔ roadmap-loop lock run: a change run is still ended by /devkit status, and a roadmap run is no change run (1.995417ms)
+✔ roadmap-loop lock stop: RS3 one change in flight and another ready is refused once, naming the change, the stage and the command (5402.823958ms)
+✔ roadmap-loop lock stop: RS3 the key is every ready action of the run, sorted, so another state is refused again; the language and limit come from the settings (10367.673875ms)
+✔ roadmap-loop lock stop: RS2 every change in flight, waiting for the owner or blocked lets the stop through (4924.482292ms)
+✔ roadmap-loop lock stop: RS2 a change that could start is refused, and a start held by the load is allowed only while its hold is watched (1125.430417ms)
+✔ roadmap-loop lock stop: RS2 an archived change releases no other, a ready change is still refused (2001.644167ms)
+✔ roadmap-loop lock stop: RS2 an end that never arrived is found at the next stop, naming the stage that is ready (5430.8975ms)
+✔ roadmap-loop lock stop: RS1 a run that is stopping lets the stop through, by the transcript or by the run file (225.806916ms)
+✔ roadmap-loop lock stop: RS2 the end of the run and a session outside a run let the stop through (690.866167ms)
+✔ roadmap-loop lock stop: RS5 any error lets the stop through and records nothing (2635.392084ms)
+✔ roadmap-loop lock agent: RH4 a brief of an open change and a role of its script is allowed and recorded in flight (5196.728875ms)
+✔ roadmap-loop lock agent: RH1 a hand-off with no brief of the loop is refused (300.458167ms)
+✔ roadmap-loop lock agent: RH2 a change that is not open on the roadmap is refused, naming the open ones (1125.287917ms)
+✔ roadmap-loop lock agent: RH2 a change that began under the previous script is not open (634.826542ms)
+✔ roadmap-loop lock agent: RH3 a role of another script, a general-purpose agent and no agent type are refused, naming the change, its script and its roles (18076.879125ms)
+✔ roadmap-loop lock agent: RH0 a subagent's own call is allowed and records nothing, and outside a run any agent is allowed (557.667458ms)
+✔ roadmap-loop lock agent: RH5 an error lets the hand-off through and records nothing (1378.169209ms)
+✔ roadmap-loop lock subagent-stop: RU1 two planners of two changes are judged each by its own change, from the prompt (4228.687917ms)
+✔ roadmap-loop lock subagent-stop: RU1 with no readable prompt the one in-flight entry of that agent type gives the change (4357.018459ms)
+✔ roadmap-loop lock subagent-stop: RU1 an unknown change, a nested subagent and a session outside a run are allowed (558.112333ms)
+✔ roadmap-loop lock subagent-stop: RU2 to RU5 the rows of a change run, over the change the brief names (11258.1185ms)
+✔ roadmap-loop lock subagent-stop: RU6 an allowed stop clears the entry only when its agent type is the one that stopped (3976.396333ms)
+✔ roadmap-loop lock subagent-stop: RU6 a refused stop keeps the entry (1970.373834ms)
+✔ roadmap-loop lock subagent-stop: RU7 an error lets the stop through and records nothing (457.058791ms)
+✔ roadmap-loop lock edit: in a roadmap run the session's product edit and shell write are refused, with no change, one change or several (1580.305959ms)
+✔ roadmap-loop lock edit: planning files and approval.md follow the existing rules in a roadmap run (1209.594625ms)
+✔ roadmap-loop lock edit: a subagent follows the existing rules in a roadmap run, and with no run so does the session (1226.137208ms)
+✔ roadmap-loop lock: the three modes reach the roadmap decisions in a roadmap run, and a change run keeps the change decisions (9989.317458ms)
+✔ roadmap-loop lock: no trap, not opted in, DEVKIT_BYPASS, an unreadable transcript or run file let everything through (5168.58175ms)
+✔ fresh-base-check 12: roadmap next fetches the base once for the changes it reads (11201.2555ms)
+✔ fresh-base-check 13: the roadmap wait fetches the base at every poll (8718.564584ms)
+✔ fresh-base-check 14: status, status --json and the stop lock never fetch (23568.162625ms)
+✔ fresh-base-check 15: roadmap run fetches the base once (11997.326625ms)
+✔ fresh-base-check 18: a remote that cannot be reached leaves every change decided from the local copy, and the failure is read once (27174.207958ms)
+ℹ tests 115
+ℹ suites 0
+ℹ pass 115
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 302093.8765
+=== plugins/openspec/hooks/roadmap-loop.test.mjs: pass 302.1s
+pass 6.8s plugins/core/skills/review-change/scripts/review-round.test.mjs
+pass 297.7s plugins/openspec/hooks/change-loop-compozy.test.mjs
+pass 95.6s plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+pass 222.7s plugins/openspec/hooks/deliver-check-cli.test.mjs
+pass 49.3s plugins/openspec/hooks/guard.test.mjs
+pass 52.3s plugins/openspec/hooks/roadmap-board.test.mjs
+pass 235.5s plugins/openspec/hooks/roadmap-loop-followups.test.mjs
+pass 195.2s plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs
+pass 137.8s plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
+pass 302.1s plugins/openspec/hooks/roadmap-loop.test.mjs
+pass 118.6s plugins/openspec/hooks/stage-models-roadmap.test.mjs
+pass 41.9s plugins/openspec/hooks/status-line.test.mjs
+pass 37.2s plugins/openspec/hooks/test-suite.test.mjs
+pass 0.6s plugins/openspec/hooks/test-tmp.test.mjs
+suite: 14 files, 1426 tests, 1426 pass, 0 fail, 302.1s, concurrency 10
+exit 0
+== python3 scripts/check.py
+all checks passed
+exit 0
+gate: pass
