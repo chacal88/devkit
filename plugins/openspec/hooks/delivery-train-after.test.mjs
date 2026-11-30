@@ -17,7 +17,7 @@ import { MESSAGES, render } from './change-loop.mjs';
 import {
   GIT_ENV, git, SUITE, block, trunkAuto, configRepo, startRun, optedIn, GREEN, PENDING, PARTS, recordText, prove, project, addChange, headOf,
   launchTrain, boardedOf, SPEC, train, perform, depEnv, departIn, nextIn, roadmapOfIds, RELEASE_BASE, bumpFiles, gitOf, showOn, addArchive,
-  SUITE_COUNTER, countRuns, recordOn, noScratch, liveTrain, trainLoopFile, endOf, projectConfig, reviewsCli, ciIn,
+  SUITE_COUNTER, countRuns, recordOn, noScratch, liveTrain, trainLoopFile, endOf, projectConfig, reviewsCli, ciIn, bothOnTrain, mergeTrain,
 } from './delivery-train-fixtures.mjs';
 import { fakeGitFile, realGit } from '../../../scripts/git-fake.mjs';
 
@@ -216,7 +216,7 @@ test('delivery-train docs: the documents follow', () => {
   assert.equal(heads.indexOf('## Train'), heads.indexOf('## Waiting on GitHub') + 1, 'it sits right after Waiting on GitHub');
   const train = sliceOf(skill, '## Train', '## Roadmap');
   for (const re of [/train-loop\.mjs next/, /depart/, /update-train/, /background/, /`end`/, /wait/]) assert.match(train, re, String(re));
-  assert.match(skill, /argument-hint: "change \[<request> \| <change-id> \| <Jira key or link>\] \| roadmap \[<name>\] \[round <k>\] \[<n> \| stop\] \| status \| setup \| train \| project \[<name>\]"/); // project-setup T-30: setup right after status
+  assert.match(skill, /argument-hint: "change \[<request> \| <change-id> \| <Jira key or link>\] \| roadmap \[<name>\] \[round <k>\] \[<n> \| stop\] \| roadmap tick \| status \| setup \| train \| project \[<name>\]"/); // project-setup T-30: setup right after status
   assert.match(skill, /\/devkit train departs the boarded changes of a project with a delivery train, together on one train\./);
   for (const mode of ['train', 'train-args']) assert.ok(sliceOf(skill, '## Start', '## A new change').includes(`\`${mode}\``), `the start mode ${mode}`);
 
@@ -638,34 +638,6 @@ test('delivery-train P11: a project with no train key judges a change exactly as
 
 // ================================================================ phase 5: after the train merges
 
-// A real train of `alpha` and `beta`: the departure, the push and the pull request of the session steps, green checks; `number` is
-// the train's pull request. Nothing has merged yet.
-function bothOnTrain(model = 'trunk-auto') {
-  const p = project({ model, train: 'true' });
-  addChange(p, 'alpha');
-  addChange(p, 'beta');
-  const r = departIn(p);
-  assert.equal(r.code, 0, JSON.stringify(r.out));
-  for (const step of ['push-train', 'open-train-pr']) {
-    const action = nextIn(p).action;
-    assert.equal(action.step, step);
-    assert.equal(perform(p, action).status, 0, step);
-  }
-  const number = p.sim.prs().find((pr) => pr.head === `train/${r.out.n}`).number;
-  p.sim.setChecks(number, GREEN);
-  return { p, number, n: r.out.n };
-}
-
-// The train's pull request merges with its merge commit; GitHub marks `alpha`'s pull request merged and leaves `beta`'s open. The
-// stub reads a pull request's files when it merges it, so the ones GitHub marks merged go first and the train's merge is the newest.
-function mergeTrain({ p, number }, { markMerged = ['alpha'] } = {}) {
-  for (const id of markMerged) p.sim.merge(p.changes[id].number);
-  p.sim.merge(number);
-  git(p.t.main, 'fetch', '-q', 'origin');
-  for (const c of Object.values(p.changes)) git(c.wt, 'fetch', '-q', 'origin');
-  return p.sim.pr(number).mergeCommit;
-}
-
 const commentOf = (n, trainNumber, mergeCommit) => `Delivered by train ${n} in #${trainNumber} (merge commit ${mergeCommit.slice(0, 7)}).`;
 // The two calls of the skill's row: the comment, then the close.
 const closeAsSkill = (p, id, next) => {
@@ -780,6 +752,8 @@ test('delivery-train AC-10: after the merge every boarded change is delivered, m
     const { p, n, number } = ride;
     const trainHead = git(p.t.main, 'ls-remote', 'origin', `refs/heads/train/${n}`).split('\t')[0];
     if (model === 'trunk-auto') {
+      // Invariant: auto-merge is enabled, pinned to the train head, while GitHub cannot merge the train yet (helper-conductor D-38). Layer: train-loop.mjs's `next` on the simulated GitHub. Suite: the delivery-train files.
+      p.sim.setPr(number, { mergeStateStatus: 'BLOCKED' });
       const enable = nextIn(p);
       assert.deepEqual([enable.action.step, enable.action.detail.command.slice(0, 7)], ['enable-auto-merge', ['gh', 'pr', 'merge', String(number), '--auto', '--merge', '--match-head-commit']], model);
       assert.equal(perform(p, enable.action).status, 0);
@@ -928,6 +902,7 @@ function githubMerges(p, s, trainNumber, marked) {
   git(p.t.main, 'fetch', '-q', 'origin');
   for (const c of [...Object.values(p.changes), ...Object.values(p.archives)]) git(c.wt, 'fetch', '-q', 'origin');
 }
+const finishScratch = (p) => assert.deepEqual(readdirSync(p.scratch), [], 'the run leaves nothing in its TMPDIR');
 const trainPrOf = (p) => p.sim.prs().find((pr) => /^train\/\d+$/.test(pr.head));
 
 // The part every case shares: the session types `/devkit train`, the loop departs, pushes and opens the train's pull request.
@@ -952,12 +927,62 @@ const SHARED_TEST = "import { test } from 'node:test';\nimport assert from 'node
 const TEST_SUITE = 'node --test test/*.test.mjs';
 const SHARED = 'line 1\nline 2\nline 3\n';
 
+const DIRECT_BODY = (n, number, head) => `devkit train ${n}: direct merge. GitHub reported pull request #${number} CLEAN at ${head} (every required check passed, no conflict), where auto-merge is refused or not needed.`;
+
+test('helper-conductor D-38 bound 4: the whole way in trunk-auto with the checks green at the read: depart, push-train, open-train-pr, merge-train, the close and clean steps, train-nothing; calls.log holds one pr merge with exactly --merge --match-head-commit <head> --body <text>, no --auto and no --admin; the drive\'s steps hold no push-train between the CLEAN read and the merge, origin\'s train/<n> just before the merge is <head>; git log -1 --format=%B of origin/main\'s merge commit holds the body, and origin/main\'s openspec/trains/<n>.md is the record the departure wrote', (t) => {
+  realGit(t);
+  const p = project({ model: 'trunk-auto', train: 'true' });
+  addChange(p, 'alpha', { at: '2026-11-23T10:00:00Z' });
+  addChange(p, 'beta', { at: '2026-11-23T10:10:00Z' });
+  const s = sessionOf(p);
+  const before = {};
+  const end = startAndDepart(p, s, {
+    'open-train-pr': () => {
+      p.sim.setChecks(trainPrOf(p).number, GREEN);
+      before.head = git(p.t.originDir, 'rev-parse', 'refs/heads/train/1');
+      before.record = gitOf(p, 'show', 'train/1:openspec/trains/1.md');
+    },
+  });
+  assert.deepEqual(end.steps, ['depart', 'push-train', 'open-train-pr', 'merge-train', 'close-boarded-pr', 'close-boarded-pr', 'clean-train', 'clean-train']);
+  assert.deepEqual([end.code, end.action.end.why], [1, 'train-nothing']);
+  const { number } = trainPrOf(p);
+  const merges = p.sim.calls().filter((c) => c[0] === 'pr' && c[1] === 'merge');
+  assert.deepEqual(merges, [['pr', 'merge', String(number), '--merge', '--match-head-commit', before.head, '--body', DIRECT_BODY(1, number, before.head)]]);
+  assert.ok(!p.sim.calls().some((c) => c.includes('--admin') || c.includes('--auto')), 'no call holds --admin or --auto');
+  assert.ok(end.steps.indexOf('merge-train') === end.steps.indexOf('open-train-pr') + 1 && !end.steps.includes('enable-auto-merge'), 'no push-train and no other step between the CLEAN read and the merge');
+  assert.equal(git(p.t.originDir, 'log', '-1', '--format=%B', 'refs/heads/main'), `Merge pull request #${number}\n\n${DIRECT_BODY(1, number, before.head)}`);
+  assert.equal(git(p.t.originDir, 'show', 'refs/heads/main:openspec/trains/1.md'), before.record.trim(), 'the record is the one the departure wrote');
+  finishScratch(p);
+});
+
+test('helper-conductor D-38 bound 4: the whole way in trunk-auto with a check running at the read: enable-auto-merge, GitHub\'s merge, and origin/main\'s merge commit body holds no direct-merge line', (t) => {
+  realGit(t);
+  const p = project({ model: 'trunk-auto', train: 'true' });
+  addChange(p, 'alpha', { at: '2026-11-23T10:00:00Z' });
+  addChange(p, 'beta', { at: '2026-11-23T10:10:00Z' });
+  const s = sessionOf(p);
+  const end = startAndDepart(p, s, { 'open-train-pr': () => { p.sim.setChecks(trainPrOf(p).number, PENDING); p.sim.setPr(trainPrOf(p).number, { mergeStateStatus: 'BLOCKED' }); } });
+  assert.deepEqual(end.steps, ['depart', 'push-train', 'open-train-pr', 'enable-auto-merge']);
+  assert.ok(!end.steps.includes('merge-train'));
+  const { number } = trainPrOf(p);
+  githubMerges(p, s, number, []);
+  const after = s.ride();
+  assert.ok(!after.steps.includes('merge-train'));
+  const merges = p.sim.calls().filter((c) => c[0] === 'pr' && c[1] === 'merge');
+  assert.equal(merges.length, 1);
+  assert.ok(merges[0].includes('--auto') && !merges[0].includes('--body'));
+  assert.equal(git(p.t.originDir, 'log', '-1', '--format=%B', 'refs/heads/main').trim(), `Merge pull request #${number}`);
+  assert.doesNotMatch(git(p.t.originDir, 'log', '-1', '--format=%B', 'refs/heads/main'), /direct merge/);
+  finishScratch(p);
+});
+
 test('delivery-train AC-12: the real run', (t) => {
   realGit(t);
   const scratches = [];
   // Every case's departure TMPDIR is its own and must be empty when the case ends: nothing is left behind.
   const finish = (p) => { scratches.push(p.scratch); assert.deepEqual(readdirSync(p.scratch), [], 'the run leaves nothing in its TMPDIR'); };
-  const checksPass = (p, s) => () => { p.sim.setChecks(trainPrOf(p).number, GREEN); s.github('the checks of the train\'s pull request pass (`check`, `devkit-reviews`)'); };
+  // The checks of the train's pull request are running when the session reads it, so GitHub reports it BLOCKED and auto-merge is the step (helper-conductor D-38: a CLEAN one is merged directly).
+  const checksPass = (p, s) => () => { p.sim.setChecks(trainPrOf(p).number, PENDING); p.sim.setPr(trainPrOf(p).number, { mergeStateStatus: 'BLOCKED' }); s.github('the checks of the train\'s pull request are running (`check` pending), GitHub reports it BLOCKED'); };
 
   // Case 1: trunk-auto. Two changes and an archive board, depart, push, open the train's pull request, auto-merge, the merge.
   {

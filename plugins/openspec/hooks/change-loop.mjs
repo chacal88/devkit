@@ -42,10 +42,10 @@ import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 import { findRoot, optedIn, schemaFile, runOf, changeFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES, execGit, spawnGit } from './guard.mjs';
 import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classificationFlags, readTestSettings, appliedStages } from './flow-check.mjs';
-import { collectState, buildReport, locateChange, approvalState, planDigest, planRevision, makeGh, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
+import { collectState, buildReport, parseTasks, locateChange, approvalState, planDigest, planRevision, makeGh, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { deliveryRow, listWorktrees } from './conduct-check.mjs';
-import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange } from './run-file.mjs';
+import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange, liveClaim } from './run-file.mjs';
 import { readiness, liveRuns, startRun, CHANGE_LOOP } from './compozy-driver.mjs';
 import { TASK_KEY, parseTaskRef, taskIdPrefix, recordedTask, taskFromJson, quoteLines, taskRequest, commentText, writeBackInput, writeBackChoices } from './jira-task.mjs';
 
@@ -316,21 +316,8 @@ export const MESSAGES = {
     'roadmap-places': 'The run now takes up to {places} changes at once ({open} open).',
     'roadmap-started': 'Started {id} ({open} of {places} under way).',
     'roadmap-resumed': 'Resumed {id}, which was already open: {where} ({open} of {places} under way).',
-    'roadmap-session-started': 'Started {id} in a session of its own ({open} of {places} under way).',
-    'roadmap-waits-turn': '{id} is ready and starts in a session of its own at your next message: the app starts a session only on a turn you typed.',
-    'roadmap-session-opened': '{id} is open in a session of its own; its grill is asked here.',
-    'roadmap-check-refused': 'The app refused the periodic check of this run: it goes on without one.',
-    'roadmap-check-idle': '{id} has a place but its session is not watching: type any message in it.',
-    'roadmap-check-stopped-waits': '{n} wait loops of the run were stopped: their changes no longer need them.',
-    'roadmap-check-session-archived': 'The session of {id} was archived.',
-    'roadmap-check-archive-later': 'The session of {id} is not archived yet: it is still working or waits for your approval; I try again later.',
     'push-failed': 'The branch of {id} could not be pushed: {error}. I try again at a later decision.',
-    'roadmap-session-started-on': 'Started {id} on {machine}, in a session of its own.',
-    'roadmap-waits-turn-on': '{id} is open for {machine} and starts in a session of its own there at your next message: the app starts a session only on a turn you typed.',
-    'roadmap-woken': 'A place freed on {machine}: I told {id} to go on.',
     'roadmap-machine-silent': '{machine} does not answer: no new change goes there, and its changes keep their places.',
-    'roadmap-waits-refused': '{id} could not start in a session of its own: the app refused it. It starts at your next message.',
-    'session-held-owner': '{id}: {gate} is asked in the roadmap session; this session goes on as soon as it is answered.',
     'session-held-place': '{id} waits for a place: {places} changes are building.',
     'session-held-load': '{id} waits: the processor is at {load}% (limit {limit}%).',
     'session-held-after': '{id} waits for {after} to be archived before its plan.',
@@ -346,6 +333,13 @@ export const MESSAGES = {
     'roadmap-ended-done': 'Every change of the roadmap is archived. The run is over.',
     'roadmap-ended-stopped': 'The run stopped. Call /devkit roadmap to go on from where each change stayed.',
     'roadmap-ended-stuck': 'Nothing more can start or run on its own. Each open change needs: {list}.',
+    'roadmap-no-task': 'The app refused the run\'s scheduled task: nothing was started.',
+    'roadmap-task-id-unread': 'The app gave the run\'s scheduled task the id {id}, which the hooks do not read as this project\'s task ({task}, or {task} followed by a dash and a number): nothing was started; delete that task in the app and type /devkit roadmap again.',
+    'roadmap-no-run': 'No roadmap run is under way here: type /devkit roadmap to start one.',
+    'roadmap-no-scheduler': '/devkit roadmap needs the app\'s scheduled tasks, which this session does not have: nothing was started.',
+    'roadmap-task-installed': 'The run is under way: a scheduled task of this project moves each change by itself, and what needs you is asked here.',
+    'roadmap-owner-line': '{id} waits for {gate}: answer here, and the run goes on.',
+    'roadmap-task-left': 'The run is over. Delete its scheduled task {task} with one click in the app\'s scheduled tasks; until then each of its firings is refused before the model and costs nothing.',
     'need.owner': '{id}, {gate}',
     'need.blocked': '{id}, a fix: {why}',
     'need.after': '{id}, {after} archived first',
@@ -361,9 +355,11 @@ export const MESSAGES = {
     'gate.stage': 'your result for an unfinished file',
     'gate.by-hand': 'your delivery by hand',
     'gate.budget': 'a higher token budget',
+    'gate.task-left': 'the run\'s scheduled task, to delete in the app',
     'status-count': 'Roadmap: {open} open of {places} · {queue} in the queue · {archived} archived',
     'status-held': 'Starts held: processor at {load}% (limit {limit}%)',
     'status-owner': 'Waiting for you',
+    'status-owner-here': 'answer in the session the run was typed in',
     'status-running': 'Under way',
     'status-blocked': 'Blocked',
     'status-queue': 'In the queue',
@@ -372,7 +368,6 @@ export const MESSAGES = {
     'queue.place': 'ready, waits for a place',
     'queue.load': 'ready, held by the load',
     'queue.after': 'waits for {after}',
-    'queue.turn': 'ready: starts in a session of its own at your next message',
     'queue.held-place': 'open, waits for a place',
     'queue.held-load': 'open, held by the load',
     'queue.held-after': 'open, waits for {after}',
@@ -397,8 +392,8 @@ export const MESSAGES = {
     'running.stage': '{title}',
     'running.phase': '{title}, phase {phase} of {phases}',
     'running.github': 'waiting on GitHub ({what})',
-    'running.no-session': 'no session of its own yet: it starts at your next message',
     'running.ready': 'ready, waiting for someone to continue',
+    'running.next-tick': 'goes on at the next tick of the run',
     'status-no-roadmap': 'This project has no roadmap. Unfinished changes:',
     'status-nothing': 'This project has no roadmap and no unfinished change.',
     'script.devkit': 'full script',
@@ -412,6 +407,8 @@ export const MESSAGES = {
     'why.risk': 'it touches access, money or personal data, or is hard to undo',
     'blocked-why.ceiling': '{stage} reached its limit of failures in a row ({failures})',
     'blocked-why.no-progress': '{stage} came back with nothing changed',
+    'blocked-why.write-refused': '{stage} came back with nothing changed because the guard refused a write of this session ({error})',
+    'blocked-why.gate-form': '{stage} cannot finish task {task}: it reads as a gate, but its text does not start with "Gate:", so the plan needs that task fixed',
     'blocked-why.no-place': 'it waits for a free place on {machine} ({taken} of {places} taken)',
     'blocked-why.not-delivered': '{stage} ended without delivering its result',
     'blocked-why.github-unreadable': 'GitHub cannot be read ({error})',
@@ -430,6 +427,7 @@ export const MESSAGES = {
     'blocked-why.held': 'it waits for the coordinator\'s word before it opens or merges its pull request',
     'blocked-why.unknown-step': 'the next step is one this version does not know',
     'blocked-why.unreadable': 'the change cannot be read ({error})',
+    'blocked-why.base-only': 'its folder openspec/changes/{id} is only on origin/{base}, in no checkout of this clone: bring the main checkout up to {base}, then go on',
     'blocked-why.cannot-open': 'it could not be opened ({error})',
     'blocked-why.cannot-check-out': 'its folder could not be made on {machine} ({error})',
     'gh-version-unknown': 'unknown version',
@@ -635,21 +633,8 @@ export const MESSAGES = {
     'roadmap-places': 'A rodada agora vai até {places} changes ao mesmo tempo ({open} abertas).',
     'roadmap-started': 'Comecei {id} ({open} de {places} em andamento).',
     'roadmap-resumed': 'Retomei {id}, que já estava aberta: {where} ({open} de {places} em andamento).',
-    'roadmap-session-started': 'Comecei {id} numa sessão própria ({open} de {places} em andamento).',
-    'roadmap-waits-turn': '{id} está pronta e começa numa sessão própria na sua próxima mensagem: o app só abre sessão num turno que você digitou.',
-    'roadmap-session-opened': '{id} está aberta numa sessão própria; o grill dela é feito aqui.',
-    'roadmap-check-refused': 'O app recusou a verificação periódica desta rodada: ela segue sem uma.',
-    'roadmap-check-idle': '{id} tem uma vaga, mas a sessão dela não está vigiando: escreva qualquer mensagem nela.',
-    'roadmap-check-stopped-waits': '{n} esperas da rodada foram paradas: as changes delas não precisam mais delas.',
-    'roadmap-check-session-archived': 'A sessão de {id} foi arquivada.',
-    'roadmap-check-archive-later': 'A sessão de {id} ainda não foi arquivada: ela ainda trabalha ou espera a sua aprovação; tento de novo depois.',
     'push-failed': 'Não foi possível enviar o branch de {id}: {error}. Tento de novo numa próxima decisão.',
-    'roadmap-session-started-on': 'Comecei {id} em {machine}, numa sessão própria.',
-    'roadmap-waits-turn-on': '{id} está aberta para {machine} e começa numa sessão própria lá na sua próxima mensagem: o app só abre sessão num turno que você digitou.',
-    'roadmap-woken': 'Liberou um lugar em {machine}: avisei {id} para seguir.',
     'roadmap-machine-silent': '{machine} não responde: nenhuma change nova vai para lá, e as changes dela mantêm os lugares.',
-    'roadmap-waits-refused': '{id} não pôde começar numa sessão própria: o app recusou. Ela começa na sua próxima mensagem.',
-    'session-held-owner': '{id}: {gate} é perguntada na sessão do roadmap; esta sessão segue assim que for respondida.',
     'session-held-place': '{id} espera uma vaga: {places} changes estão em construção.',
     'session-held-load': '{id} espera: o processador está em {load}% (limite {limit}%).',
     'session-held-after': '{id} espera {after} ser arquivada antes do plano.',
@@ -665,6 +650,13 @@ export const MESSAGES = {
     'roadmap-ended-done': 'Todas as changes do roadmap estão arquivadas. A rodada terminou.',
     'roadmap-ended-stopped': 'A rodada parou. Chame /devkit roadmap para seguir de onde cada change ficou.',
     'roadmap-ended-stuck': 'Nada mais pode começar ou rodar sozinho. Cada change aberta precisa de: {list}.',
+    'roadmap-no-task': 'O app recusou a tarefa agendada da rodada: nada foi começado.',
+    'roadmap-task-id-unread': 'O app deu à tarefa agendada da rodada o id {id}, que os hooks não leem como a tarefa deste projeto ({task}, ou {task} seguido de um traço e um número): nada foi começado; apague essa tarefa no app e digite /devkit roadmap de novo.',
+    'roadmap-no-run': 'Nenhuma rodada de roadmap está em andamento aqui: digite /devkit roadmap para começar uma.',
+    'roadmap-no-scheduler': '/devkit roadmap precisa das tarefas agendadas do app, que esta sessão não tem: nada foi começado.',
+    'roadmap-task-installed': 'A rodada está em andamento: uma tarefa agendada deste projeto leva cada change adiante sozinha, e o que precisa de você é perguntado aqui.',
+    'roadmap-owner-line': '{id} espera {gate}: responda aqui, e a rodada segue.',
+    'roadmap-task-left': 'A rodada terminou. Apague a tarefa agendada {task} com um clique nas tarefas agendadas do app; até lá cada disparo dela é recusado antes do modelo e não custa nada.',
     'need.owner': '{id}, {gate}',
     'need.blocked': '{id}, uma correção: {why}',
     'need.after': '{id}, que {after} seja arquivada antes',
@@ -680,9 +672,11 @@ export const MESSAGES = {
     'gate.stage': 'o resultado de um arquivo inacabado',
     'gate.by-hand': 'a sua entrega à mão',
     'gate.budget': 'um orçamento de tokens maior',
+    'gate.task-left': 'a tarefa agendada da rodada, para apagar no app',
     'status-count': 'Roadmap: {open} abertas de {places} · {queue} na fila · {archived} arquivadas',
     'status-held': 'Começos segurados: processador em {load}% (limite {limit}%)',
     'status-owner': 'Esperando você',
+    'status-owner-here': 'responda na sessão em que a rodada foi digitada',
     'status-running': 'Em andamento',
     'status-blocked': 'Travadas',
     'status-queue': 'Na fila',
@@ -691,7 +685,6 @@ export const MESSAGES = {
     'queue.place': 'pronta, espera vaga',
     'queue.load': 'pronta, segurada pela carga',
     'queue.after': 'espera {after}',
-    'queue.turn': 'pronta: começa numa sessão própria na sua próxima mensagem',
     'queue.held-place': 'aberta, espera uma vaga',
     'queue.held-load': 'aberta, segurada pela carga',
     'queue.held-after': 'aberta, espera {after}',
@@ -716,8 +709,8 @@ export const MESSAGES = {
     'running.stage': '{title}',
     'running.phase': '{title}, fase {phase} de {phases}',
     'running.github': 'esperando o GitHub ({what})',
-    'running.no-session': 'ainda sem sessão própria: começa na sua próxima mensagem',
     'running.ready': 'pronta, esperando alguém continuar',
+    'running.next-tick': 'segue no próximo disparo da rodada',
     'status-no-roadmap': 'Este projeto não tem roadmap. Changes por terminar:',
     'status-nothing': 'Este projeto não tem roadmap nem change por terminar.',
     'script.devkit': 'roteiro completo',
@@ -731,6 +724,8 @@ export const MESSAGES = {
     'why.risk': 'mexe com acesso, dinheiro ou dados pessoais, ou é difícil de desfazer',
     'blocked-why.ceiling': '{stage} chegou ao limite de falhas seguidas ({failures})',
     'blocked-why.no-progress': '{stage} voltou sem nada ter mudado',
+    'blocked-why.write-refused': '{stage} voltou sem nada ter mudado porque o guard recusou uma escrita desta sessão ({error})',
+    'blocked-why.gate-form': '{stage} não consegue concluir a tarefa {task}: ela parece uma verificação de fase, mas seu texto não começa com "Gate:", então o plano precisa corrigir essa tarefa',
     'blocked-why.no-place': 'espera um lugar livre em {machine} ({taken} de {places} ocupados)',
     'blocked-why.not-delivered': '{stage} terminou sem entregar o resultado',
     'blocked-why.github-unreadable': 'não foi possível ler o GitHub ({error})',
@@ -749,6 +744,7 @@ export const MESSAGES = {
     'blocked-why.held': 'espera a palavra do coordenador antes de abrir ou fazer o merge do pull request',
     'blocked-why.unknown-step': 'o próximo passo é um que esta versão não conhece',
     'blocked-why.unreadable': 'não foi possível ler a change ({error})',
+    'blocked-why.base-only': 'a pasta dela, openspec/changes/{id}, está só em origin/{base}, em nenhum checkout deste clone: atualize o checkout principal para {base} e siga',
     'blocked-why.cannot-open': 'não foi possível abrir ({error})',
     'blocked-why.cannot-check-out': 'a pasta dela não pôde ser criada em {machine} ({error})',
     'gh-version-unknown': 'versão desconhecida',
@@ -897,10 +893,11 @@ export function gateOf(action) {
 }
 
 // What a new coordinating session keeps of the run file: what outlives the session that started it (D-1, D-9; `placed` is the changes opened for another machine, remote-worker D-8).
-export const OUTLIVES = ['startedSessions', 'tickets', 'occupied', 'placed', 'queued', 'waits'];
+// The conductor's task, queue, claims, holds, owner lines and train outlive it too (helper-conductor D-5): a run typed again from another session keeps them.
+export const OUTLIVES = ['occupied', 'placed', 'queued', 'waits', 'task', 'queue', 'claims', 'holds', 'ownerWaits', 'train', 'capacity', 'liveChecked'];
 
 // The run file's shape and its reading live in run-file.mjs (remote-worker D-9); this module and its callers read them from here.
-export { emptyRun, readRun, runFilePath };
+export { emptyRun, readRun, runFilePath, runFiles };
 
 // ---------------------------------------------------------------- the stage icon (roadmap-coordinator-followups D-5)
 
@@ -941,16 +938,15 @@ export const HELD_TEXT = { 'held-place': 'queue.held-place', 'held-load': 'queue
 // fields and an `after`); `onRoadmap` says the id is a line of the roadmap.
 export function runFactsOf(run, id, { onRoadmap = false } = {}) {
   const after = run.after ?? {};
-  const announced = run.announced?.[id];
+  const conducted = Boolean(run.task) && onRoadmap === true; // the run records its scheduled task: its ticks drive the change (helper-conductor D-2)
   return {
-    sessionMode: run.changeSessions === true && onRoadmap === true,
-    started: Boolean(run.startedSessions?.[id]) || after[id] === 'session-start',
+    conducted,
+    claimed: liveClaim(run.claims?.[id]),
+    hold: run.holds?.[id] ?? null,
+    line: run.ownerWaits?.[id] ?? null,
     inflight: Object.hasOwn(after, id) ? null : run.inflight?.[id] ?? null,
     declared: run.declared?.[id] ?? null,
-    waits: Boolean(run.starting?.includes(id)) || announced === 'waits-turn' || announced === 'waits-refused',
-    queued: run.queued?.[id] ?? null,
-    occupied: Boolean(run.occupied?.[id]),
-    waitsFor: run.waitsFor?.[id] ?? null,
+    waits: Boolean(run.starting?.includes(id)),
   };
 }
 
@@ -968,6 +964,12 @@ function endOfAction(action, lang, id) {
   return { state: 'blocked', reason: blockedReason(lang, why, action.params, id) };
 }
 
+// The gate phrase of a line for the owner: the gates the message table has no phrase of its own for say the nearest one.
+const GATE_PHRASE = { 'review-round': 'dispute', 'pr-decision': 'decision' };
+const ownerLineEnd = (line, lang) => ({ state: 'waiting-for-owner', reason: { code: line.gate, text: render(lang, `gate.${GATE_PHRASE[line.gate] ?? line.gate}`) } });
+// The hold kinds of a conducted run that read as a held change (S13), and the reason each gives.
+const HELD_OF_HOLD = { place: 'held-place', load: 'held-load', after: 'held-after' };
+
 function declaredEnd(declared, lang, id) {
   if (declared.state === 'waiting-for-owner') {
     const gate = declared.params?.gate ?? GATE_OF_WHY[declared.why];
@@ -975,13 +977,6 @@ function declaredEnd(declared, lang, id) {
     return { state: 'waiting-for-owner', reason: { code: declared.why, text: render(lang, `gate.${gate}`) } };
   }
   return { state: 'blocked', reason: blockedReason(lang, declared.why, declared.params, id) };
-}
-
-// S9: the reason a running change session is held for, from the facts: the queue entry (the load, else a place) of a change with no place, else a
-// dependency not archived; null when it is not held.
-function heldReason(facts) {
-  if (facts.queued && !facts.occupied) return facts.queued.why === 'load' ? 'held-load' : 'held-place';
-  return facts.waitsFor ? 'held-after' : null;
 }
 
 // The one place a change's state is derived (D-1). `action` is what `decide` gave (or null, or the stand-in of a change the run
@@ -994,12 +989,9 @@ export function changeState(action, facts = null, { lang, id: given = null } = {
   let stageTitle = action?.stageTitle ?? null;
   let done = endOfAction(action, l, id);
   if (facts) { // S1 to S8, first match wins
-    const { sessionMode, started, inflight, declared } = facts;
+    const { inflight, declared } = facts;
     const githubWait = action?.kind === 'end' && action.end.state === 'waiting-on-github';
-    if (sessionMode && declared) done = declaredEnd(declared, l, id);
-    else if (sessionMode && started) done = action ? done : { state: 'running', reason: null };
-    else if (sessionMode) done = { state: 'running', reason: READY(l) };
-    else if (inflight && (inflight.kind === 'wait' || githubWait)) {
+    if (inflight && (inflight.kind === 'wait' || githubWait)) {
       const what = action?.params?.what ?? inflight.what ?? 'merge';
       done = { state: 'waiting-on-github', reason: { code: what, text: render(l, `what.${what}`) } };
     } else if (inflight) {
@@ -1007,11 +999,13 @@ export function changeState(action, facts = null, { lang, id: given = null } = {
       stage = action?.stage ?? inflight.stage ?? null;
       stageTitle = action?.stageTitle ?? inflight.stage ?? null;
     } else if (declared) done = declaredEnd(declared, l, id);
+    else if (facts.conducted && facts.line) done = ownerLineEnd(facts.line, l); // S10
+    else if (facts.conducted && facts.claimed) done = action?.kind === 'end' ? done : { state: 'running', reason: null }; // S11
+    else if (facts.conducted && HELD_OF_HOLD[facts.hold?.kind]) { // S13
+      const code = HELD_OF_HOLD[facts.hold.kind];
+      done = { state: 'running', reason: { code, text: render(l, HELD_TEXT[code], { after: facts.hold.params?.after ?? '' }) } };
+    } else if (facts.conducted && (action?.kind !== 'end' || action.end.state === 'waiting-for-owner')) done = { state: 'running', reason: READY(l) }; // S12: a gate no line names yet waits for a tick
     else if (facts.waits || !action || action.kind === 'none') done = { state: 'running', reason: READY(l) };
-    if (sessionMode && done.state === 'running' && (!done.reason || done.reason.code === 'ready')) { // S9: held for a place, the load or a dependency
-      const held = heldReason(facts);
-      if (held) done = { state: 'running', reason: { code: held, text: render(l, HELD_TEXT[held], { after: facts.waitsFor }) } };
-    }
   }
   const { state, reason } = done;
   const icon = stage === (action?.stage ?? null) ? stageIcon(action) : stageIcon({ stage });
@@ -1086,6 +1080,13 @@ const detailOf = (next) => {
   const { actor, agent, askable, blockedState, ...rest } = next; // eslint-disable-line no-unused-vars
   return rest;
 };
+
+// helper-conductor D-37 (b): whether a task's text names a check that reads a commit or a range ending at HEAD, which the implementer
+// (who never commits) cannot pass: `...HEAD`, `HEAD~`, `HEAD^`, or `origin/<name>..` with nothing after the dots. `git diff origin/main`,
+// `git status` and the untracked files read the working tree and do not match.
+export const needsCommit = (text) => /\.\.\.?HEAD\b|\bHEAD[~^]|\borigin\/[\w./-]+?\.\.\.?(?![\w.\/-])/.test(String(text));
+// A task that reads as a gate but does not start with `Gate:` (the checker hands it as work).
+const readsAsGate = (text) => /^Gate\b(?!:)/.test(String(text));
 
 // How each step of the delivery checker (and the override of conduct-check) is handled: the stage it belongs to
 // and, for a hand-off, the role (its agent comes from the checker's row, `AGENT` below only as the fallback); `end` rows
@@ -1163,11 +1164,11 @@ const CHECK_BEFORE = ['verify', 'review', 'push', 'open-pr', 'open-prs', 'open-t
   'ready-test-branch', 'ready-base'];
 const AGENT_STEPS = ROW_STEPS.filter((s) => ROWS[s].role);
 const BLOCKED_STEP = { 'stop-branch': 'wrong-branch', 'stop-merge-setup': 'merge-setup', 'stop-archive': 'archive-failed', 'stop-not-approved': 'plan-not-approved', blocked: 'pr-problem' };
-const OWNER_STEP = {
+export const OWNER_STEP = Object.freeze({
   ready: 'waiting-merge', 'archive-pr-ready': 'waiting-archive-merge', 'archive-prs-ready': 'waiting-archive-merges', 'stop-review-deadlock': 'waiting-review-dispute',
   'ready-test-branch': 'waiting-merge-test-branch', 'ready-base': 'waiting-merge-base', boarded: 'waiting-train',
   'stop-retro-answers': 'waiting-retro', 'stop-plan-mode': 'waiting-by-hand',
-};
+});
 
 // The exit code of an action: 0 an action or archived, 1 a wait, 2 blocked, 3 the change cannot be read.
 export function exitCodeOf(action) {
@@ -1280,11 +1281,23 @@ export function decide(facts) {
       + `Write the change's files in ${filesLanguageName(ctx.filesLanguage)}.`;
   };
 
+  // helper-conductor D-37 (b): an `implement` re-hand that changed nothing is read by the open tasks it handed (`facts.handed`): a task
+  // that reads as a gate ends the run `gate-form`; tasks that all read a commit, with uncommitted paths, hand the commit; else null (K1).
+  const handedOutcome = (action) => {
+    const handed = facts.handed;
+    if (action.step !== 'implement' || !handed || handed.tasks.length === 0) return null;
+    if (handed.tasks.some((t) => !readsAsGate(t.text) && !needsCommit(t.text))) return null;
+    const gateLike = handed.tasks.find((t) => readsAsGate(t.text));
+    if (gateLike) return blocked('gate-form', { stage: titleOf(action.stage), task: gateLike.id }, action.stage);
+    if (handed.dirty.length === 0) return null;
+    const detail = { paths: handed.dirty, phase: action.detail?.phase, tasks: handed.tasks.map((t) => t.id) };
+    return agent('delivery', 'commit-and-pr', 'commit', `step commit ${JSON.stringify(detail)}`, detail);
+  };
   // K1 and K2: the loop does not repeat a stage that made no progress, nor one its agent did not deliver.
   const guard = (action) => {
     const after = facts.after;
     if (!after) return action;
-    if (after === action.progressKey) return blocked('no-progress', { stage: titleOf(action.stage) }, action.stage);
+    if (after === action.progressKey) return handedOutcome(action) ?? blocked('no-progress', { stage: titleOf(action.stage) }, action.stage);
     const m = /^([^/]+)\/([^@]*)@/.exec(after);
     const s = stageById(action.stage);
     if (m && m[1] === action.stage && (m[2] === action.stage || AGENT_STEPS.includes(m[2])) && s?.source === 'artifact' && AGENT[s.role]) {
@@ -1626,7 +1639,7 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
   const dir = locateChange(found.root, id)?.dir ?? join(found.root, 'openspec', 'changes', id);
   // The model of each stage: refused when it is bad in the change's own loop (`next`), ignored when bad everywhere else (stage-models D-2).
   const models = modelsOf(found.root, dir, { strict: strictModels, lang: normalizeLang(lang) });
-  // The token budget is read only when the caller asks (`next`, and `session-next` of a change session): the locks, `wait` and the roadmap never count (change-budget D-4).
+  // The token budget is read only when the caller asks (`next`, and `helper-next` of a tick's drive): the locks, `wait` and the roadmap never count (change-budget D-4).
   let budgetFact = null;
   if (budget) {
     const cap = budgetOf(found.root, dir, normalizeLang(lang));
@@ -1649,6 +1662,7 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
   const archiving = found.branch === `chore/archive-${id}`;
   let row = null;
   let deliveredPr = null;
+  let dirtyPaths = [];
   const baseBranch = defaultBase(found.root);
   if (inDelivery(report, flow, archiving)) {
     if (fetchBase) baseFetch = refreshBase(found.root, baseBranch, { env: clean, memo: fetchBase });
@@ -1657,6 +1671,7 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
       const state = collectState(found.root, id, { env: clean, gh: ghRun });
       const delivered = buildReport(state, clean);
       deliveredPr = delivered.pr ?? null;
+      dirtyPaths = state.dirty ?? [];
       row = deliveryRow({ ref: `origin/${baseBranch}`, base: baseBranch }, { id, worktree: found.root }, { state, report: delivered });
     } catch (e) {
       row = { error: e instanceof Error ? e.message : String(e) };
@@ -1666,6 +1681,22 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
   const mergeCheck = row && row.error === undefined && !archiving && flow?.stages.some((s) => s.id === 'evidence')
     ? { base: baseBranch, merge: baseMergeOf(found.root, `origin/${baseBranch}`), record: readMergeCheck(mergeCheckFile(found.root, id), id) }
     : null;
+  // helper-conductor D-37 (b): the open, non-gate tasks of the phase an implement hand-off gave, before its `stopAt`, and the uncommitted
+  // paths: read only for an `implement` row with an `after` (no other caller pays the read).
+  let handed = null;
+  if (after && row && row.error === undefined && row.next?.step === 'implement') {
+    const tasksFile = join(dir, 'tasks.md');
+    const { phase, stopAt } = row.next;
+    const tasks = [];
+    if (existsSync(tasksFile)) {
+      for (const t of parseTasks(readFileSync(tasksFile, 'utf8'))) {
+        if (t.phase !== phase || t.done || t.isGate) continue;
+        if (t.id === stopAt) break;
+        tasks.push({ id: t.id, text: t.text });
+      }
+    }
+    handed = { tasks, dirty: dirtyPaths };
+  }
   const place = row && row.error === undefined && !archiving && ROWS[row.next?.step]?.stage === 'implementation'
     ? placeFacts(found, id, dir, { env: clean, gh, claims }) : null;
   const action = decide({
@@ -1690,6 +1721,7 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
     models,
     handOffs: handOffsFact,
     redGate,
+    handed,
   });
   if (baseFetch) {
     action.baseFetch = baseFetch;
@@ -1719,16 +1751,13 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
 
 // The place facts of change `id` (D-9): its machine and places from its claim (`run` is the run file's number), whether it holds
 // its place (its branch on `origin` holds approval.md) and, when it does not, how many other changes of its machine do.
-// null when the claim records no places, and for a `run` claim of a change session on the run's ticket (a run with a session per change whose
-// ticket for `id` a session claimed): that change's one gate is `sessionNext`'s, over the run file's `occupied` (roadmap-sessions-upfront D-18), so
-// the two gates never both apply. `claims` is a `remoteClaims` result a caller already read.
+// null when the claim records no places. `claims` is a `remoteClaims` result a caller already read.
 function placeFacts(found, id, dir, { env, gh, claims }) {
   const file = join(dir, '.openspec.yaml');
   if (!existsSync(file)) return null;
   const { machine, places } = parseClaim(readFileSync(file, 'utf8'));
   if (!machine || places === null) return null;
   const run = places === 'run' ? readRun(runFileOfChange(found.root, id)) : null;
-  if (run?.changeSessions && run.tickets[id]?.claimedBy) return null;
   const total = run ? run.places : places;
   if (gitPasses(found.root, ['cat-file', '-e', `refs/remotes/origin/${id}:openspec/changes/${id}/approval.md`])) return { machine, places: total, taken: true, held: null };
   const read = claims ?? remoteClaims(found.root, { env, gh });
@@ -2113,11 +2142,8 @@ export function whereOf(found, id, { lang = 'pt-BR', env = process.env, openspec
 
 // ---------------------------------------------------------------- the state command (change-state D-3)
 
-// The ids the run file names and the state command lists: starts, changes in flight, declared ends, change sessions and starts left for the owner's next message.
-const namedByRun = (run) => new Set([
-  ...run.starting, ...Object.keys(run.inflight), ...Object.keys(run.declared), ...Object.keys(run.startedSessions),
-  ...Object.entries(run.announced).filter(([, what]) => what === 'waits-turn' || what === 'waits-refused').map(([name]) => name),
-]);
+// The ids the run file names and the state command lists: starts, changes in flight and declared ends.
+const namedByRun = (run) => new Set([...run.starting, ...Object.keys(run.inflight), ...Object.keys(run.declared)]);
 
 // The ids the state listing reads: every unfinished change and every id a run file names (`runs`, one per run file), each once, in id order.
 export function listingIds(start, runs, { env, gh } = {}) {
@@ -2132,14 +2158,10 @@ export function stateEntryOf(action, facts, { lang } = {}) {
 }
 
 // The run facts of change `id` for its state entry (coordination-panels D-22), the one lookup the state command and the JSON board make:
-// the run file that records the change, else its roadmap's, else the default's; in session mode the line's first `after:` not archived
-// while the change is at its plan. `roadmapIds` is the set of every roadmap's line ids; `archived` a getter of the archived ids (the
-// caller's cached read, called only when a line with an `after:` is at its plan).
-export function stateFactsOf(start, id, action, { roadmapIds, archived }) {
-  const run = readRun(runFileOfChange(start, id));
-  const line = run.changeSessions === true && roadmapIds.has(id) ? listRoadmaps(mainRoot(start)).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items)).find((item) => item.id === id) : null;
-  const dependency = line && line.after.length > 0 && isPlanStage(start, id, action) ? line.after.find((d) => !archived().has(afterIdOf(d))) ?? null : null;
-  return runFactsOf(dependency ? { ...run, waitsFor: { [id]: dependency } } : run, id, { onRoadmap: roadmapIds.has(id) });
+// the run file that records the change, else its roadmap's, else the default's (helper-conductor D-36). `roadmapIds` is the set of every
+// roadmap's line ids. A run holds no session per change any more, so no fact waits on a line's `after:` here (helper-conductor D-1).
+export function stateFactsOf(start, id, { roadmapIds }) {
+  return runFactsOf(readRun(runFileOfChange(start, id)), id, { onRoadmap: roadmapIds.has(id) });
 }
 
 // The state of each change in play (every unfinished change and every change the run file names, or just `id`), in id order.
@@ -2168,7 +2190,7 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
     else if (archivedIds().has(cid)) action = archivedStandIn(cid);
     else if (named.has(cid)) action = { kind: 'none', change: cid, script: null, root: null, branch: null, stage: 'open', stageTitle: openTitle() };
     else throw new LoopUsageError(`no change named ${cid}`);
-    return stateEntryOf(action, stateFactsOf(start, cid, action, { roadmapIds, archived: archivedIds }), { lang: l });
+    return stateEntryOf(action, stateFactsOf(start, cid, { roadmapIds }), { lang: l });
   });
 }
 
@@ -2801,7 +2823,7 @@ export function refuseOnce(input, key, why, change, reason) {
   return { decision: 'refuse', why, change, reason };
 }
 
-const hasTasks = (tasks) => (Array.isArray(tasks) ? tasks.length > 0 : Boolean(tasks) && typeof tasks === 'object' && Object.keys(tasks).length > 0);
+export const hasTasks = (tasks) => (Array.isArray(tasks) ? tasks.length > 0 : Boolean(tasks) && typeof tasks === 'object' && Object.keys(tasks).length > 0);
 
 // `guard.mjs stop` (T1 to T7): the session in a run does not end its turn while the loop has a stage ready. `events` are the
 // transcript's events the guard already scanned (`transcriptEvents`); absent, `runOf` scans the file itself. The same for the two below.

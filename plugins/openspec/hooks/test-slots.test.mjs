@@ -1,0 +1,307 @@
+// node scripts/test-suite.mjs plugins/openspec/hooks/test-slots.test.mjs
+// helper-conductor D-25 (AC-22): the machine's test-slot ledger, `test-slots.json` in the state folder. It drives the module's
+// exports with `DEVKIT_STATE_DIR` a folder of the test, `gates` passed in, an injected `alive` and `sleep` and a recording `log`.
+// The `test-run` verb of `roadmap-loop.mjs`, which is the module's one caller, is driven below as a process on a fixture clone.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { join, dirname } from 'node:path';
+import { tmpFolder } from './test-tmp.mjs';
+import { gitRepo, putRun, runFileOf, cleanEnvLoop } from './test-fixtures.mjs';
+import { SLOTS_LOCK, SLOT_STEP_MS, slotsPaths, readSlots, tryTakeSlot, releaseSlots, waitForSlot } from './test-slots.mjs';
+
+const NOW = new Date('2026-11-28T16:00:00.000Z');
+const EMPTY = { version: 1, suite: null, trainWaiting: null, gates: [] };
+const always = () => true;
+
+function ledger({ clone = '/clone-a' } = {}) {
+  const dir = tmpFolder('devkit-slots-');
+  const env = { DEVKIT_STATE_DIR: dir };
+  const take = (owner, kind, pid, over = {}) => tryTakeSlot({ owner, kind, clone, pid, gates: 2, env, alive: always, now: NOW, ...over });
+  return { dir, env, take, read: () => readSlots({ env, alive: always }), file: join(dir, 'test-slots.json') };
+}
+
+test('capacity AC-22 constants: the lock and the 15-second step', () => {
+  assert.deepEqual(SLOTS_LOCK, { stepMs: 100, waitMs: 5_000, staleMs: 60_000 });
+  assert.equal(SLOT_STEP_MS, 15_000);
+});
+
+test('capacity AC-22 paths: DEVKIT_STATE_DIR, else XDG_STATE_HOME/devkit, else ~/.local/state/devkit', () => {
+  assert.deepEqual(slotsPaths({ DEVKIT_STATE_DIR: '/s', XDG_STATE_HOME: '/x', HOME: '/h' }), { dir: '/s', ledger: '/s/test-slots.json', lock: '/s/test-slots.lock' });
+  assert.equal(slotsPaths({ XDG_STATE_HOME: '/x', HOME: '/h' }).dir, '/x/devkit');
+  assert.equal(slotsPaths({ HOME: '/h' }).dir, '/h/.local/state/devkit');
+});
+
+test('capacity AC-22 ledger: a missing one and one that does not parse read as empty, and reading writes nothing', () => {
+  const { env, file } = ledger();
+  assert.deepEqual(readSlots({ env, alive: always }), EMPTY);
+  assert.equal(existsSync(file), false);
+  writeFileSync(file, '{ not json');
+  assert.deepEqual(readSlots({ env, alive: always }), EMPTY);
+  writeFileSync(file, '[1]');
+  assert.deepEqual(readSlots({ env, alive: always }), EMPTY);
+  assert.equal(readFileSync(file, 'utf8'), '[1]');
+});
+
+test('capacity AC-22 suite: a second whole suite waits while the first holds the slot and takes it after the first is released', () => {
+  const { take, read, env } = ledger();
+  assert.deepEqual(take('a', 'suite', 101), { taken: true });
+  assert.deepEqual(take('b', 'suite', 102), { taken: false, wait: 'devkit-test: waiting for a whole-suite slot (a)' });
+  assert.equal(read().suite.pid, 101);
+  releaseSlots({ pid: 101, env });
+  assert.deepEqual(take('b', 'suite', 102), { taken: true });
+  assert.deepEqual(
+    { owner: read().suite.owner, pid: read().suite.pid, clone: read().suite.clone, at: read().suite.at },
+    { owner: 'b', pid: 102, clone: '/clone-a', at: '2026-11-28T16:00:00.000Z' },
+  );
+});
+
+test('capacity AC-22 train: a train suite waiting keeps a change suite from the slot, and the train takes it first once it is free', () => {
+  const { take, read, env } = ledger();
+  take('a', 'suite', 101);
+  const wait = take('@train', 'suite', 200, { clone: '/clone-t' });
+  assert.deepEqual(wait, { taken: false, wait: 'devkit-test: waiting for a whole-suite slot (a)' });
+  assert.deepEqual(read().trainWaiting, { pid: 200, clone: '/clone-t', at: '2026-11-28T16:00:00.000Z' });
+  releaseSlots({ pid: 101, env });
+  assert.deepEqual(take('b', 'suite', 102), { taken: false, wait: "devkit-test: waiting for the train's suite" });
+  assert.deepEqual(take('@train', 'suite', 200, { clone: '/clone-t' }), { taken: true });
+  assert.equal(read().trainWaiting, null);
+  assert.equal(read().suite.owner, '@train');
+});
+
+test('capacity AC-22 train: while the train suite runs or waits a new gate waits, and takes a slot after the train is released', () => {
+  const { take, read, env } = ledger();
+  take('@train', 'suite', 200);
+  assert.deepEqual(take('a', 'gate', 301), { taken: false, wait: "devkit-test: waiting for the train's suite" });
+  releaseSlots({ pid: 200, env });
+  assert.deepEqual(take('a', 'gate', 301), { taken: true });
+  // a train that waits for the gate in flight also holds a new gate back
+  assert.deepEqual(take('@train', 'suite', 201), { taken: false, wait: 'devkit-test: the train waits for 1 test runs to end' });
+  assert.deepEqual(take('b', 'gate', 302), { taken: false, wait: "devkit-test: waiting for the train's suite" });
+  assert.equal(read().gates.length, 1);
+});
+
+test('capacity AC-22 train: the train waits for the gates in flight and takes the slot once they are released, clearing its trainWaiting', () => {
+  const { take, read, env } = ledger();
+  take('a', 'gate', 301);
+  take('b', 'gate', 302);
+  assert.deepEqual(take('@train', 'suite', 200), { taken: false, wait: 'devkit-test: the train waits for 2 test runs to end' });
+  assert.equal(read().trainWaiting.pid, 200);
+  releaseSlots({ pid: 301, env });
+  assert.equal(take('@train', 'suite', 200).taken, false);
+  releaseSlots({ pid: 302, env });
+  assert.deepEqual(take('@train', 'suite', 200), { taken: true });
+  assert.deepEqual({ suite: read().suite.owner, waiting: read().trainWaiting }, { suite: '@train', waiting: null });
+});
+
+test('capacity AC-22 gates: a third gate waits at gates 2 with the count of runs in flight', () => {
+  const { take } = ledger();
+  assert.equal(take('a', 'gate', 301).taken, true);
+  assert.equal(take('b', 'gate', 302).taken, true);
+  assert.deepEqual(take('c', 'gate', 303), { taken: false, wait: 'devkit-test: waiting for a gate slot (2 of 2 in flight)' });
+  assert.equal(take('c', 'gate', 303, { gates: 3 }).taken, true);
+});
+
+test('capacity AC-22 gates: a gate and a whole suite do not hold each other back when no train is involved', () => {
+  const { take } = ledger();
+  assert.equal(take('a', 'suite', 101).taken, true);
+  assert.equal(take('b', 'gate', 301).taken, true);
+});
+
+test('capacity AC-22 dead pid: its slot is taken, the injected alive deciding', () => {
+  const { take, read } = ledger();
+  take('a', 'suite', 101);
+  assert.equal(take('b', 'suite', 102, { alive: (pid) => pid !== 101 }).taken, true);
+  assert.equal(read().suite.pid, 102);
+  const dead = ledger();
+  dead.take('a', 'gate', 301);
+  dead.take('b', 'gate', 302);
+  assert.equal(dead.take('c', 'gate', 303, { alive: (pid) => pid === 302 }).taken, true);
+  assert.deepEqual(dead.read().gates.map((g) => g.pid), [302, 303]);
+});
+
+test('capacity AC-22 dead pid: with the default alive, a child that has exited holds no slot and this process does', () => {
+  const { env, file } = ledger();
+  const child = spawnSync(process.execPath, ['-e', '']);
+  assert.equal(child.status, 0);
+  const dead = child.pid;
+  writeFileSync(file, JSON.stringify({ version: 1, suite: { owner: 'x', pid: dead, clone: '/c', at: 'a' }, trainWaiting: { pid: dead, clone: '/c', at: 'a' }, gates: [{ owner: 'y', pid: process.pid, clone: '/c', at: 'a' }, { owner: 'z', pid: dead, clone: '/c', at: 'a' }] }));
+  const read = readSlots({ env });
+  assert.deepEqual({ suite: read.suite, trainWaiting: read.trainWaiting, gates: read.gates.map((g) => g.owner) }, { suite: null, trainWaiting: null, gates: ['y'] });
+  assert.equal(tryTakeSlot({ owner: 'b', kind: 'suite', clone: '/c', pid: process.pid, gates: 2, env, now: NOW }).taken, true);
+});
+
+test('capacity AC-22 clones: two clone roots on one state folder share the whole-suite slot', () => {
+  const dir = tmpFolder('devkit-slots-');
+  const env = { DEVKIT_STATE_DIR: dir };
+  const base = { kind: 'suite', gates: 2, env, alive: always, now: NOW };
+  assert.equal(tryTakeSlot({ ...base, owner: 'a', clone: '/clone-a', pid: 101 }).taken, true);
+  assert.deepEqual(tryTakeSlot({ ...base, owner: 'a', clone: '/clone-b', pid: 102 }), { taken: false, wait: 'devkit-test: waiting for a whole-suite slot (a)' });
+  assert.equal(readSlots({ env, alive: always }).suite.clone, '/clone-a');
+});
+
+test('capacity AC-22 release: it removes that pid\'s suite, gate and trainWaiting entries and no other, and a missing ledger is no error', () => {
+  const { env, file, read } = ledger();
+  assert.doesNotThrow(() => releaseSlots({ pid: 1, env }));
+  assert.equal(existsSync(file), false);
+  writeFileSync(file, JSON.stringify({
+    version: 1, suite: { owner: 'a', pid: 7, clone: '/c', at: 't' }, trainWaiting: { pid: 7, clone: '/c', at: 't' },
+    gates: [{ owner: 'g', pid: 7, clone: '/c', at: 't' }, { owner: 'h', pid: 8, clone: '/c', at: 't' }],
+  }));
+  releaseSlots({ pid: 7, env });
+  assert.deepEqual(read(), { version: 1, suite: null, trainWaiting: null, gates: [{ owner: 'h', pid: 8, clone: '/c', at: 't' }] });
+  const other = ledger();
+  writeFileSync(other.file, JSON.stringify({ version: 1, suite: { owner: 'a', pid: 9, clone: '/c', at: 't' }, trainWaiting: null, gates: [] }));
+  releaseSlots({ pid: 7, env: other.env });
+  assert.equal(other.read().suite.pid, 9);
+});
+
+test('capacity AC-22 wait: waitForSlot logs its first wait line once, nothing on later rounds, and sleeps the step between rounds', async () => {
+  const { take, env } = ledger();
+  take('a', 'suite', 101);
+  const logs = [];
+  const sleeps = [];
+  let rounds = 0;
+  const sleep = async (ms) => { sleeps.push(ms); if (++rounds === 3) releaseSlots({ pid: 101, env }); };
+  await waitForSlot({ owner: 'b', kind: 'suite', clone: '/c', pid: 102, gates: 2, env, alive: always, sleep, log: (line) => logs.push(line) });
+  assert.deepEqual(logs, ['devkit-test: waiting for a whole-suite slot (a)']);
+  assert.deepEqual(sleeps, [SLOT_STEP_MS, SLOT_STEP_MS, SLOT_STEP_MS]);
+  assert.equal(readSlots({ env, alive: always }).suite.pid, 102);
+});
+
+test('capacity AC-22 wait: a free slot resolves at once with no log and no sleep, and stepMs overrides the step', async () => {
+  const { env } = ledger();
+  const logs = [];
+  const sleeps = [];
+  await waitForSlot({ owner: 'a', kind: 'gate', clone: '/c', pid: 1, gates: 2, env, alive: always, sleep: async (ms) => sleeps.push(ms), log: (l) => logs.push(l) });
+  assert.deepEqual({ logs, sleeps }, { logs: [], sleeps: [] });
+  await waitForSlot({ owner: 'b', kind: 'gate', clone: '/c', pid: 2, gates: 1, env, alive: always, stepMs: 5, sleep: async (ms) => { sleeps.push(ms); releaseSlots({ pid: 1, env }); }, log: (l) => logs.push(l) });
+  assert.deepEqual(sleeps, [5]);
+  assert.deepEqual(logs, ['devkit-test: waiting for a gate slot (1 of 1 in flight)']);
+});
+
+test('capacity AC-22 ledger: a ledger written by a take is the version-1 shape on disk', () => {
+  const { take, file } = ledger();
+  take('a', 'gate', 301);
+  const disk = JSON.parse(readFileSync(file, 'utf8'));
+  assert.deepEqual(Object.keys(disk).sort(), ['gates', 'suite', 'trainWaiting', 'version']);
+  assert.equal(disk.version, 1);
+});
+
+// ---------------------------------------------------------------- the test-run verb (D-25)
+
+const LOOP = fileURLToPath(new URL('./roadmap-loop.mjs', import.meta.url));
+const TASK = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: NOW.toISOString() };
+const sleepMs = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+// A clone with a run file that records a task and the caps `capacity`, and a state folder of its own for the ledger.
+function clone(options = {}) {
+  const task = 'task' in options ? options.task : TASK; // `task: undefined` is no run file at all, `task: null` a run file with no task
+  const capacity = 'capacity' in options ? options.capacity : { suites: 1, gates: 2, concurrency: 3, at: NOW.toISOString() };
+  const root = gitRepo({ config: 'schema: devkit\n', files: { 'openspec/roadmap.md': '# Roadmap\n\n## Round 1: x\n- [ ] a\n' } });
+  if (task !== undefined) putRun(root, { task, capacity, queue: ['a'] });
+  const state = tmpFolder('devkit-slots-state-');
+  return { root, state, env: { ...cleanEnvLoop, DEVKIT_STATE_DIR: state }, out: tmpFolder('devkit-slots-out-') };
+}
+
+function testRun(world, args, { cwd = world.root } = {}) {
+  const child = spawn(process.execPath, [LOOP, 'test-run', ...args], { cwd, env: world.env, stdio: ['ignore', 'pipe', 'pipe'] });
+  let stderr = '';
+  let stdout = '';
+  child.stderr.on('data', (d) => { stderr += d; });
+  child.stdout.on('data', (d) => { stdout += d; });
+  const done = new Promise((resolve) => { child.on('close', (code, signal) => resolve({ code, signal, stdout, stderr })); });
+  return { child, done };
+}
+
+async function until(check, what) {
+  for (let i = 0; i < 200; i++) { if (check()) return; await sleepMs(50); }
+  assert.fail(`timed out waiting for ${what}`);
+}
+
+test('capacity AC-22 test-run: no run file, or no task in any run file, runs the command at once with no slot', async () => {
+  for (const world of [clone({ task: undefined }), clone({ task: null })]) {
+    const { done } = testRun(world, ['--change', 'a', '--kind', 'gate', '--', `echo ran > ${join(world.out, 'ran')}`]);
+    const r = await done;
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(readFileSync(join(world.out, 'ran'), 'utf8'), 'ran\n');
+    assert.equal(existsSync(join(world.state, 'test-slots.json')), false, 'no ledger was made');
+  }
+});
+
+test('capacity AC-22 test-run: a command given as several words runs as that program with no shell, each word whole', async () => {
+  const world = clone({ task: undefined });
+  const out = join(world.out, 'words');
+  const r = await testRun(world, ['--change', 'a', '--kind', 'gate', '--', 'sh', '-c', `printf "%s\\n" a > ${out}`]).done;
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(readFileSync(out, 'utf8'), 'a\n');
+  const five = await testRun(world, ['--change', 'a', '--kind', 'gate', '--', process.execPath, '-e', 'process.exit(5)']).done;
+  assert.equal(five.code, 5, five.stderr);
+});
+
+test('capacity AC-22 test-run: one argument after -- runs under sh -c, its pipe and redirection kept', async () => {
+  const world = clone({ task: undefined });
+  const out = join(world.out, 'one');
+  const r = await testRun(world, ['--change', 'a', '--kind', 'gate', '--', `printf "%s\\n" a | grep a > ${out}`]).done;
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(readFileSync(out, 'utf8'), 'a\n');
+});
+
+test('capacity AC-22 test-run: with a task it takes its slot, the child sees the files cap, and the exit code is the child\'s', async () => {
+  const world = clone();
+  const seen = join(world.out, 'seen');
+  const r = await testRun(world, ['--change', 'a', '--kind', 'gate', '--', `echo $DEVKIT_TEST_CONCURRENCY > ${seen}; exit 7`]).done;
+  assert.equal(r.code, 7, r.stderr);
+  assert.equal(readFileSync(seen, 'utf8'), '3\n');
+  assert.deepEqual(readSlots({ env: world.env }).gates, [], 'the slot is given back');
+});
+
+test('capacity AC-22 test-run: a whole suite takes the suite slot while it runs, and a train\'s suite takes it with owner @train', async () => {
+  const world = clone();
+  const marks = join(world.out, 'held');
+  const probe = `node -e "const l=JSON.parse(require('fs').readFileSync('${join(world.state, 'test-slots.json')}','utf8')); require('fs').writeFileSync('${marks}', JSON.stringify(l.suite))"`;
+  assert.equal((await testRun(world, ['--change', 'a', '--kind', 'suite', '--', probe]).done).code, 0);
+  const held = JSON.parse(readFileSync(marks, 'utf8'));
+  assert.deepEqual([held.owner, typeof held.pid], ['a', 'number']);
+  assert.equal((await testRun(world, ['--train', '--kind', 'suite', '--', probe]).done).code, 0);
+  assert.equal(JSON.parse(readFileSync(marks, 'utf8')).owner, '@train');
+  assert.equal(readSlots({ env: world.env }).suite, null);
+});
+
+test('capacity AC-22 test-run: with only roadmap-run-alpha.json recording a task, a default change\'s gate is capped by alpha\'s caps', async () => {
+  const world = clone({ task: undefined });
+  mkdirSync(dirname(runFileOf(world.root)), { recursive: true });
+  writeFileSync(join(dirname(runFileOf(world.root)), 'roadmap-run-alpha.json'), JSON.stringify({ version: 1, task: TASK, capacity: { suites: 1, gates: 1, concurrency: 5, at: NOW.toISOString() } }));
+  const seen = join(world.out, 'seen');
+  const r = await testRun(world, ['--change', 'a', '--kind', 'gate', '--', `echo $DEVKIT_TEST_CONCURRENCY > ${seen}`]).done;
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(readFileSync(seen, 'utf8'), '5\n');
+});
+
+test('capacity AC-22 test-run: a run whose capacity is null is capped at the defaults of two gates and four files', async () => {
+  const world = clone({ capacity: null });
+  const seen = join(world.out, 'seen');
+  await testRun(world, ['--change', 'a', '--kind', 'gate', '--', `echo $DEVKIT_TEST_CONCURRENCY > ${seen}`]).done;
+  assert.equal(readFileSync(seen, 'utf8'), '4\n');
+});
+
+test('capacity AC-22 test-run: SIGTERM frees the slot and ends the child, and the process exits 143', async () => {
+  const world = clone();
+  const { child, done } = testRun(world, ['--change', 'a', '--kind', 'gate', '--', 'sleep 30']);
+  await until(() => readSlots({ env: world.env }).gates.some((g) => g.pid === child.pid), 'the slot to be taken');
+  child.kill('SIGTERM');
+  const r = await done;
+  assert.equal(r.code, 143, r.stderr);
+  assert.deepEqual(readSlots({ env: world.env }).gates.filter((g) => g.pid === child.pid), []);
+});
+
+test('capacity AC-22 test-run: no -- or an empty command exits 3 with nothing taken, and so does a missing kind', async () => {
+  const world = clone();
+  for (const args of [['--change', 'a', '--kind', 'gate'], ['--change', 'a', '--kind', 'gate', '--'], ['--change', 'a', '--kind', 'other', '--', 'true'], ['--kind', 'gate', '--', 'true'], ['--train', '--change', 'a', '--kind', 'suite', '--', 'true'], ['--change', 'a', '--kind', 'gate', '--', '', 'true'], ['--change', 'a', '--kind', 'gate', '--', '  ']]) {
+    const r = await testRun(world, args).done;
+    assert.equal(r.code, 3, `${args.join(' ')}: ${r.stdout}`);
+  }
+  assert.equal(existsSync(join(world.state, 'test-slots.json')), false);
+});

@@ -1,0 +1,5 @@
+ M openspec/changes/item-d/requirements.md
+?? docs/
+?? openspec/changes/item-d/decisions.md
+?? openspec/changes/item-d/proposal.md
+?? openspec/changes/item-d/specs/

@@ -525,13 +525,13 @@ const view = (p) => ({ number: p.number, url: p.url, state: p.state, headRefOid:
 const filesOf = (p) => (p.state === 'MERGED' ? p.files : git('diff', '--name-only', tip(p.base) + '...' + tip(p.head)).stdout.split('\n').filter(Boolean));
 const prOf = (n) => { const p = state.prs.find((x) => x.number === Number(n)); if (!p) fail('no pull request #' + n); return p; };
 
-const doMerge = (p, method) => {
+const doMerge = (p, method, body) => {
   if (p.state !== 'OPEN') fail('not open');
   const b = tip(p.base); const h = tip(p.head);
   const m = git('merge-tree', '--write-tree', b, h);
   if (m.status !== 0) fail('conflict');
   const parents = method === 'squash' ? ['-p', b] : ['-p', b, '-p', h];
-  const c = git('commit-tree', m.stdout.split('\n')[0], ...parents, '-m', 'Merge pull request #' + p.number).stdout.trim();
+  const c = git('commit-tree', m.stdout.split('\n')[0], ...parents, '-m', 'Merge pull request #' + p.number, ...(body ? ['-m', body] : [])).stdout.trim();
   const files = filesOf(p);
   git('update-ref', 'refs/heads/' + p.base, c);
   Object.assign(p, { state: 'MERGED', mergedHead: h, mergedAt: new Date().toISOString(), files, mergeCommit: c });
@@ -567,7 +567,9 @@ if (a === 'pr' && b === 'merge') {
     save();
     out('');
   }
-  doMerge(p, (method || '--merge').slice(2));
+  // A direct merge (no --auto): it refuses a --match-head-commit that is not the head's tip, and its --body is the body of the merge commit it writes.
+  if (opt('--match-head-commit') && opt('--match-head-commit') !== tip(p.head)) fail('head commit did not match', 1);
+  doMerge(p, (method || '--merge').slice(2), opt('--body'));
   out('');
 }
 if (a === 'pr' && b === 'checks') out(state.checks[args[2]] || []);
@@ -901,7 +903,7 @@ export const FLAGS = ['--lang', 'en', '--load-limit', '80'];
 export const roadmapText = (...lines) => `# Roadmap\n\n## Round 1: flags\n${lines.map((l) => `- ${l}`).join('\n')}\n`;
 export const projectWith = (roadmap, { config = 'schema: devkit\n' } = {}) => gitRepo({ config, files: roadmap === null ? {} : { 'openspec/roadmap.md': roadmap } });
 // One command of roadmap-loop, with no GitHub and the load handed in (a percentage).
-export const cmd = (cwd, argv, { stdin = '', load = 10, env = cleanEnv, ...rest } = {}) => loopModule.main(argv, { cwd, env, stdin, gh: OFFLINE, load: () => load, ...rest });
+export const cmd = (cwd, argv, { stdin = '', load = 10, env = cleanEnvLoop, ...rest } = {}) => loopModule.main(argv, { cwd, env, stdin, gh: OFFLINE, load: () => load, ...rest });
 export const doRun = (cwd, word = '', { session = 'S1', extra = [], ...opts } = {}) => cmd(cwd, ['run', ...FLAGS, '--session', session, ...extra], { stdin: word, ...opts });
 export const doNext = (cwd, extra = [], opts = {}) => cmd(cwd, ['next', ...FLAGS, ...extra], opts);
 export const doStatus = (cwd, opts = {}) => cmd(cwd, ['status', ...FLAGS], opts);
@@ -912,7 +914,7 @@ export const putRun = (cwd, patch) => {
   mkdirSync(dirname(runFileOf(cwd)), { recursive: true });
   writeFileSync(runFileOf(cwd), JSON.stringify({
     version: 1, session: 'S1', places: 1, stopping: false, asking: null, inflight: {}, declared: {}, announced: {}, starting: [], held: false, holding: false,
-    changeSessions: false, startedSessions: {}, turn: null, ...patch,
+    ...patch,
   }));
 };
 // The event lines a command shows: the ones it printed itself, then the `lines` of its decision.

@@ -1,0 +1,11 @@
+deliver-check: item-g (schema devkit-lite, ship merge, host app, head 44a4285)
+  1 met      tasks and gates: checked before PR #4 merged
+  2 met      reviews at head: checked before PR #4 merged
+  3 met      findings disposed: checked before PR #4 merged
+  4 met      acceptance criteria proven: checked before PR #4 merged
+  5 met      PR open at local head: PR #4 merged
+  6 met      required checks green: checked before PR #4 merged
+  7 met      conversation answered: checked before PR #4 merged
+  8 met      PR body complete: checked before PR #4 merged
+8/8 met: archive: waiting for the owner's answers
+next: stop-retro-answers: 1 retro proposal waiting for the owner's answer

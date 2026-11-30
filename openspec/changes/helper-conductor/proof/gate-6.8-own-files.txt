@@ -1,0 +1,9 @@
+Gate 6.8 own-files row of helper-conductor: node scripts/test-suite.mjs --own-files --concurrency=2 && python3 scripts/check.py, at 9d2cff33, right after the whole suite of 6.7.
+Load before: 6.21 6.50 4.29 (06:54:23, the end of 6.7's run).
+
+selected the whole suite: no entry of scripts/test-map.json covers plugins/core/skills/requirements-grill/SKILL.md, plugins/openspec/skills/devkit-session/SKILL.md
+suite: 76 files, 4475 tests, 4472 pass, 0 fail, 1548.5s, concurrency 2
+all checks passed
+skipped: ﹣ compozy-loops devkit-change: compozy loop validate accepts the raw template (skipped without a reachable daemon)  # compozy is not on PATH
+skipped: ﹣ compozy-loops devkit-review: compozy loop validate accepts the raw template (skipped without a reachable daemon)  # compozy is not on PATH
+skipped: ﹣ compozy-loops devkit-roadmap: compozy loop validate accepts the raw template (skipped without a reachable daemon)  # compozy is not on PATH

@@ -516,6 +516,9 @@ function recordProblem(ctx, pr) {
   return null;
 }
 
+// The merge commit's body of a direct merge (D-38 (a)1): no backtick, `$`, quote or newline, so the skill runs it as given.
+const directMergeBody = (pr) => `devkit train ${pr.n}: direct merge. GitHub reported pull request #${pr.number} CLEAN at ${pr.headRefOid} (every required check passed, no conflict), where auto-merge is refused or not needed.`;
+
 function nextAction(ctx) {
   const gate = gateOf(ctx);
   if (gate) return endAction('blocked', gate.why, gate.reply);
@@ -562,6 +565,9 @@ function nextAction(ctx) {
     if (ctx.model === 'trunk-auto') {
       const setup = mergeSetup(gh, root, 'merge');
       if (!setup.ok) return blocked(`${setup.missing.map(withoutSetupPointer).join('; ')}; github-setup.mjs --method merge allows merge commits and auto-merge`, at);
+      // D-38 (a)1: GitHub refuses --auto on a pull request it can already merge, so a CLEAN one is merged now: with the head pinned
+      // and the record of the direct merge in the merge commit's body, nothing written in the checkout and nothing pushed.
+      if (!open.autoMergeRequest && open.mergeStateStatus === 'CLEAN') return sessionAction('merge-train', { ...at, head: open.headRefOid, command: ['gh', 'pr', 'merge', String(open.number), '--merge', '--match-head-commit', open.headRefOid, '--body', directMergeBody(open)] });
       if (!open.autoMergeRequest) return sessionAction('enable-auto-merge', { ...at, head: open.headRefOid, command: ['gh', 'pr', 'merge', String(open.number), '--auto', '--merge', '--match-head-commit', open.headRefOid] });
       return endAction('waiting-on-github', 'train-auto-merge-on', ctx.say('train-auto-merge-on', at), at);
     }

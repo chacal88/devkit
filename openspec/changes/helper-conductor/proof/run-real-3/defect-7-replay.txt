@@ -1,0 +1,20 @@
+Defect 7: the same Stop payload, two cwd values (replayed offline at 2026-11-29T14:56:42Z, while item-d's claim was live)
+
+Command (one line per payload, `guard.mjs stop` of the installed pack, DEVKIT_HOOK_LOG pointed at a scratch file):
+  echo '{"session_id":"5103f390-235f-4d09-b73b-5dee7ac2cda6","transcript_path":"<that session's transcript>","cwd":"<cwd>","hook_event_name":"Stop","stop_hook_active":false}' \
+    | DEVKIT_HOOK_LOG=/tmp/x.jsonl DEVKIT_STATE_DIR=$HOME/hc-run/state CLAUDE_PLUGIN_ROOT=<pack> node <pack>/hooks/guard.mjs stop
+
+== cwd = /Users/kauesantos/hc-run/hc-scratch            (the main checkout: the tick's own root)
+devkit guard: the drive of item-d has not recorded a wait: go on with it through node .../roadmap-loop.mjs helper-next --change item-d --session 5103f390-..., which records its wait or its end and releases your claim; if it cannot go on, give the claim back with node .../roadmap-loop.mjs helper-release --change item-d
+{"at":"2026-11-29T14:56:42.452Z","mode":"stop","session":"5103f390-235f-4d09-b73b-5dee7ac2cda6","agentType":null,"change":"item-d","decision":"refuse","why":"claim-open"}
+
+== cwd = /Users/kauesantos/hc-run/hc-scratch/.claude/worktrees/item-d   (where every drive stands after `cd <worktree> && ...`)
+{"at":"2026-11-29T14:56:42.499Z","mode":"stop","session":"5103f390-235f-4d09-b73b-5dee7ac2cda6","agentType":null,"change":null,"decision":"allow","why":"no-run"}
+
+Cause (read in the code): guard.mjs `roadmapRunOf`, line ~1485:
+  if (event.tickRoot !== undefined && !sameRoot(findRoot(input?.cwd ?? process.cwd()), event.tickRoot)) { command = null; last = null; continue; } // another root's tick
+`findRoot(<worktree>)` is the worktree, not the clone the tick's prompt names, so the tick reads as "another root's tick".
+
+In the real run: the stop refusal fired exactly 3 times in 30 firings (item-d 14:52:40, item-f 15:22:45, item-g 15:42:26), each time on a tick session's first stop, before it had moved into a worktree; every other
+`stop`, `agent` and `subagent-stop` line of a tick session was `allow no-run` with `change: null` (48 + 30 + 35 lines of hook-round2.jsonl; 10 more stops were `allow no-claim`, 3 `allow background-task`), whatever the claim held.
+(The same payload replayed at 16:59 gives `allow no-claim` for the main cwd because the claim had been released since; the 14:56 output above is the one the report rests on.)

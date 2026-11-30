@@ -1,6 +1,6 @@
 # ADR 0021: A roadmap run opens every change at its start, runs each change session on the run's ticket, and keeps one periodic check while it lasts
 
-- Status: accepted
+- Status: superseded by ADR 0044 (0044-helper-conductor.md)
 - Date: 2026-11-22
 - Change: roadmap-sessions-upfront
 - Accepted by: the owner, on 2026-11-23, in the message that approved the plan of the change: `aprovo`; recorded in `openspec/changes/roadmap-sessions-upfront/approval.md`

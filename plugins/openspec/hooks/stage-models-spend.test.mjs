@@ -15,7 +15,7 @@ import * as guard from './guard.mjs';
 import * as loop from './change-loop.mjs';
 import * as flowCheck from './flow-check.mjs';
 import {
-  HERE, SKILL, OFFLINE, STAGES, featWith, PLAN_OF, devkit, at, typedAt, resultAt, modelLine, FAILED, DONE, subagentFile, sessionWorld,
+  HERE, OFFLINE, STAGES, featWith, PLAN_OF, devkit, at, typedAt, resultAt, modelLine, FAILED, DONE, subagentFile, sessionWorld,
 } from './stage-models-fixtures.mjs';
 import { fakeGitFile } from '../../../scripts/git-fake.mjs';
 
@@ -204,11 +204,6 @@ const ADR_FILE = '0023-the-model-is-chosen-by-stage.md';
 // The paragraph of the flow document that starts with `**The model of each stage.**`, up to the next blank line.
 const modelParagraph = () => textOf('docs', 'openspec-flow.md').split('\n\n').find((p) => p.startsWith('**The model of each stage.**')) ?? '';
 
-test('stage-models AC-7 the session-per-change part of the skill names session-model, session-found, session-model-refused and set_session_model', () => {
-  const part = SKILL.slice(SKILL.indexOf('A session per change'));
-  for (const word of ['session-model', 'session-found', 'session-model-refused', 'set_session_model']) assert.ok(part.includes(word), word);
-});
-
 test('stage-models AC-1 the ADR the change adds is numbered 0023 and no other file of docs/adr takes that number', () => {
   const files = readdirSync(join(REPO, 'docs', 'adr')).filter((f) => f.startsWith('0023-'));
   assert.deepEqual(files, [ADR_FILE]);
@@ -232,19 +227,21 @@ test('stage-models AC-2 the settings comment names the optional models table and
   assert.match(adrs, /0023 the model chosen by stage, sessions only step down and never below the stages they still run, a failed stage retried once a model up, amends 0014/);
 });
 
-test('stage-models AC-1 the flow document says what the model of each stage is: the key, the values, [1m], the retry, the step-down and its floor, the readout', () => {
+// Class E (helper-conductor D-15): the step-down and its floor are gone with the session per change.
+test('stage-models AC-1 the flow document says what the model of each stage is: the key, the values, [1m], the retry, the session-run stages, the readout', () => {
   const text = modelParagraph();
   assert.ok(text, 'the paragraph exists');
-  for (const word of ['models:', 'openspec/config.yaml', '.openspec.yaml', 'setting-unknown', '[1m]', 'retr', 'step', 'floor', 'session-run', 'Haiku', 'flow-check', '/devkit status', ...STAGES]) assert.ok(text.includes(word), word);
+  for (const word of ['models:', 'openspec/config.yaml', '.openspec.yaml', 'setting-unknown', '[1m]', 'retr', 'session-run', 'Haiku', 'flow-check', '/devkit status', ...STAGES]) assert.ok(text.includes(word), word);
   assert.ok(textOf('docs', 'openspec-flow.md').indexOf('**The token budget.**') < textOf('docs', 'openspec-flow.md').indexOf('**The model of each stage.**'), 'it follows the token budget paragraph');
 });
 
-test('stage-models AC-10 the flow document Troubleshooting table has the four model rows', () => {
+// Class E (helper-conductor D-15): the two rows about a change session's model went with the session per change.
+test('stage-models AC-10 the flow document Troubleshooting table has the two model rows', () => {
   const rows = textOf('docs', 'openspec-flow.md').split('\n').filter((l) => l.startsWith('| '));
   assert.ok(rows.some((r) => /setting-unknown/.test(r) && /models/.test(r)), 'a models setting-unknown row');
   assert.ok(rows.some((r) => /another model than the table/.test(r) && /ignores `model`/.test(r)), 'a stage on another model');
-  assert.ok(rows.some((r) => /never stepped down/.test(r) && /floor/.test(r) && /session-model-refused|refused switch/.test(r)), 'a change session that never stepped down');
-  assert.ok(rows.some((r) => /started on the host's default/.test(r) && /coordinating session/.test(r)), 'a change session on the host default');
+  assert.equal(rows.some((r) => /never stepped down/.test(r) || /session-model-refused/.test(r)), false, 'no row about a session that never stepped down');
+  assert.equal(rows.some((r) => /started on the host's default/.test(r) && /coordinating session/.test(r)), false, 'no row about a change session on the host default');
 });
 
 test('stage-models AC-1 the flow document Cost section states the table, not the old one-Opus claim', () => {
