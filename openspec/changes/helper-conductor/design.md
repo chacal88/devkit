@@ -45,7 +45,10 @@ could not write (task 7.21); and that refusal read as no progress (task 7.22). T
 0043) brought the board's one placing, `boardPlaces`, and joined it with the conducted run's rows:
 D-40 records the rules joined, each side's test and the session-mode code the merge dropped. The Mac's
 final gates at `142bb0a0` then failed 11 tests on an environment carrying the developer's own
-settings: D-41 keeps those out of each test file's environment (task 7.27, commit `3be56614`).
+settings: D-41 keeps those out of each test file's environment (task 7.27, commit `3be56614`), and
+the Mac's clean-shell runs at `142bb0a0` failed 2 more on the developer's own session, which D-41's
+second part keeps out of the status board the tests read (commit `efc08111`). The final gates ran on
+`efc08111` (task 7.26).
 
 ## Context
 
@@ -3247,7 +3250,7 @@ always absent; a conducted run's waiting change is the tick's `after` hold (D-7)
 `waitsFor` reads. No spec delta and no record changes: the rules are `coordination-panels`'
 (ADR 0042) kept for the conducted run, and the record stays ADR 0044.
 
-### D-41 A test file does not see the user settings of the ambient environment (the Mac's final gates at `142bb0a0`, task 7.27)
+### D-41 A test file does not see the user settings or the session of the ambient environment (the Mac's final gates at `142bb0a0`, task 7.27)
 
 **The finding.** The Mac's final gates at `142bb0a0` (task 7.26's runs) failed 11 tests of the whole
 suite: the Mac's shell carried `DEVKIT_CLAIM_STALE_MS`, `DEVKIT_STATE_DIR`, `DEVKIT_HOOK_LOG` and
@@ -3280,6 +3283,31 @@ them through its file's shared constant (`CONTRIBUTING.md`, guarded by a test of
 and CI sets the `GITHUB_*` ones on purpose. `DEVKIT_SUITE_GIT` is the runner's own (a train branch's whole run sets
 it, and the train's command passes `DEVKIT_SUITE_GIT=real`, ADR 0041) and must reach the files. No spec delta and no record change:
 this is the repository's test runner, not a pack's behaviour.
+
+**The second part: the developer's session (commit `efc08111`).** With the settings cleared, the
+Mac's runs at `142bb0a0` from a clean shell still failed 2 tests, `change-state AC-6 ...`
+(`roadmap-loop-upfront-check.test.mjs`) and `unlocated 2 ...` (`roadmap-loop-upfront-board.test.mjs`)
+(`proof/gate-final-before/clean-142bb0a0-*.txt`). `cmd` of `plugins/openspec/hooks/test-fixtures.mjs`
+ran `roadmap-loop.mjs` with `cleanEnv`, which keeps `CLAUDE_CODE_SESSION_ID`; the suite was started
+from a Claude Code session, so `status` found that session's real transcript, which names the test
+changes, and printed its spend block after the board; `placedOn` of
+`plugins/openspec/hooks/roadmap-loop-upfront-fixtures.mjs` read the block's lines (`Spend`, `Outside`,
+`Total:`) as change rows of the last block. The rule: `cmd`'s default env is `cleanEnvLoop`, whose
+`SET_LOOP` already blanks `CLAUDE_CODE_SESSION_ID` with the branch variables, and `placedOn` ends a
+block at an unindented line that is no board heading. A test that reads a spend section passes its
+session in the env it builds. Tests (suite roadmap-loop, seen red first): `placedOn takes the rows of
+the board's blocks and not the lines of a spend section after it` and `the default env of cmd blanks
+the session a developer runs the tests from, so no spend section follows the board`.
+
+**Why the fixture, not the runner, for the session.** `CLAUDE_CODE_SESSION_ID` is no user setting:
+it is the host's session context, as `DEVKIT_BRANCH` and `DEVKIT_CHANGE` are the branch's, and the
+repository's rule for those is that each fixture blanks them through its file's shared constant
+(`CONTRIBUTING.md`), which `SET_LOOP` already did for the session; the defect was that `cmd` used the
+older constant. Several tests set the session on purpose to read a transcript
+(`change-loop-remote.test.mjs`, `change-loop-remote-state.test.mjs`), so they build their env in
+the fixtures anyway, and blanking it in the runner would add a second rule for a variable the
+fixture rule already covers. `placedOn`'s block end is the reader's own fix: a board read holds
+only the board's blocks whatever a later section prints.
 
 ### Alternatives considered
 
@@ -3343,6 +3371,7 @@ this is the repository's test runner, not a pack's behaviour.
 | Let every `train/<n>` head through the hook (D-39) | Any session, an agent or a tick with no train claim, could open a train's pull request; the constraint is that a session that does not hold the train is refused |
 | Judge a train's pull request by its record at the head, as the slice's by its contract (D-39) | The guard would read the record through git and `deliver-check.mjs`'s parser (it imports no module of the pack), `train-loop.mjs` read it before it gave the step, and it would still not say which session holds the train |
 | Let a typed `/devkit train` through with no live train claim too (D-39) | It widens the change past the conductor and changes this repository's own trains without a decision; it is the follow-up line in `openspec/roadmaps/coordinator.md` |
+| Blank `CLAUDE_CODE_SESSION_ID` in the runner too (D-41, second part) | The session is host context, not a user setting: the fixture rule for context variables already names it in `SET_LOOP`, and tests that read a transcript set it in the env they build; the defect was `cmd`'s choice of constant |
 | Clear the user settings in each test fixture's env (D-41) | One edit per file in several packs, and the next file that spawns a hook with `process.env` forgets it; the runner is the one start every test file shares |
 
 ## Risks / Trade-offs
@@ -3559,8 +3588,8 @@ the rewritten recipe.
   Mac's branch; it creates and deletes no product or test file.
 - Delete: `plugins/openspec/skills/devkit-session/SKILL.md`.
 
-**Estimate.** Optimistic 89 h · likely 142.5 h (the sum of the table below, phase 7's 46.5 h
-included; the sum read 139 h before D-39, so the 137.5 h this line said was 1.5 h short) · pessimistic 195 h (task
+**Estimate.** Optimistic 89 h · likely 143.5 h (the sum of the table below, phase 7's 47.5 h
+included, D-41's two rows among them; the sum read 139 h before D-39, so the 137.5 h this line said was 1.5 h short) · pessimistic 195 h (task
 6.1's stop-and-revise case of D-1 found in phase 6 with phases 4 and 5 built: a revision round of the
 plan, D-4's hook moved off `UserPromptSubmit` and the note's carrier, the `devkit` skill's "A tick"
 part where it names the note, and phase 6 run again; or another host behaviour found only in phase
@@ -3625,6 +3654,7 @@ to the planner before round 5 ends).
 | Phase 7: the train's case of the `gh pr create` hook, the head and the holder of the live train claim, its five rows, the delta, the docs, the follow-up line, the recipe's round 5 (D-39, task 7.23) | 2.5 | Core | MEDIUM |
 | Phase 7: the checks and the whole suite again, and the gate, after 7.23 (tasks 7.24 and 7.25) | 1 | Testing | LOW |
 | Phase 7: the runner keeps the ambient user settings out of each test file's environment, its test, `CONTRIBUTING.md` (D-41, task 7.27) | 0.5 | Testing | LOW |
+| Phase 7: `cmd`'s default env blanks the developer's session and `placedOn` ends a block at an unindented line, its two tests (D-41 second part, task 7.27) | 0.5 | Testing | LOW |
 
 **Risks** (probability × impact, mitigation):
 - Host behaviour differs from the plan (MEDIUM × HIGH): probe 2 settled the prompt form and the
@@ -3869,7 +3899,7 @@ to the planner before round 5 ends).
   revision): two items from their line to ARCHIVED with no hand step after the setup merge; defects
   16 and 18 fixed, 15b seen, 15 and 17 not exercised. `proof/real-run-summary.md` reads every claim
   of tasks 6.1 to 6.5 against the proofs of all rounds; the revision narrows those tasks to what the
-  real runs proved and changes no decision of this design (D-1 to D-39 stand; D-40 records a later merge and D-41 a later runner fix), and each claim only
+  real runs proved and changes no decision of this design (D-1 to D-39 stand; D-40 records a later merge and D-41 a later runner and fixture fix), and each claim only
   unit tests prove that needs a later real run is a line of `openspec/roadmaps/coordinator.md`,
   "Round 30". Round 5's two setup findings are the recipe's (section 6c, steps 1 and 2); the product
   side of the second, a firing in another folder passing the tick hook silently, is the follow-up

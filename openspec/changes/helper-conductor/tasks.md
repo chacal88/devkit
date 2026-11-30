@@ -633,7 +633,7 @@ phase 7's gate (7.9), on the recipe `proof/real-run-recipe.md` as D-31 rewrote i
 script (`schema: devkit`), a mid-stage end kills the session's process, and 6.1's regex part is the
 record of task 7.7 (both forms stay, D-4). Tasks 6.6 and 6.7 stay ticked for round 2 and ran again in
 7.8, again in 7.24 after 7.23, and again in 7.26 after the merge of `origin/main` `9542659a`
-(`142bb0a0`) and the runner fix of 7.27 (`3be56614`). Round 5 (the recipe's section 6c, a fresh scratch project, packs
+(`142bb0a0`) and the two fixes of 7.27 (`3be56614`, `efc08111`). Round 5 (the recipe's section 6c, a fresh scratch project, packs
 from `0b889100`) ran after 7.25 (`proof/run-real-6.md`): two items went from their line to ARCHIVED
 with no hand step after the setup merge, and the run ended itself `done`.
 
@@ -748,16 +748,22 @@ met.
 - [x] 6.7 Conductor: the whole suite after the last merge of the base, alone on the machine:
   `node scripts/test-suite.mjs`, as a background command, with `uptime`. Check: its `suite:` line ends
   `0 fail`.
-  After the merge at `142bb0a0` and the runner fix at `3be56614` the run of record for 6.6 and 6.7 is
-  task 7.26's (the train's command on a simulated train head built from `3be56614`); 6.7 is met again when 7.26 is ticked.
+  After the merge at `142bb0a0` and the two fixes of 7.27 (`3be56614`, `efc08111`) the run of record
+  for 6.6 and 6.7 is task 7.26's: `proof/checks-final.txt` for 6.6, and for 6.7 the train's command on
+  a simulated train head built from `efc08111` (`proof/gate-final-train-head.txt`, `suite: 80 files,
+  4884 tests, 4880 pass, 0 fail, 744.2s`); 6.7 is met again with 7.26 ticked.
 - [ ] 6.8 Gate (after 7.26): `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; every AC
   from AC-1 to AC-22 has its row in `evidence.md` by the verifier, naming the real-run proof file and
   line where the acceptance-criteria map above says "real run", and the unit tests where it says
   "unit tests only" (`proof/real-run-summary.md` names both for each claim).
-  The own-files row of `evidence.md` is taken at the final head of the branch: when no commit that
-  changes product or test code follows `3be56614`, 7.26's `--own-files` run at `3be56614`
-  (`proof/own-files-7.26.txt`) serves as that row and only `python3 scripts/check.py` is run again
-  at the final head; otherwise `--own-files` is run again at the final head into
+  The own-files row of `evidence.md` is taken at the final head of the branch. No commit that changes
+  product or test code follows `efc08111` (`git diff --name-only efc08111 HEAD` lists files under
+  `openspec/changes/helper-conductor/` only), so 7.26's fake-git `--own-files` run at `efc08111`,
+  `proof/gate-final-fake.txt`, serves as that row: its summary copies the run's `selected` line
+  (`selected the whole suite: no entry of scripts/test-map.json covers
+  plugins/openspec/skills/devkit-session/SKILL.md`) and its `suite:` line (`80 files, 4884 tests,
+  4880 pass, 0 fail, 371.6s`), and only `python3 scripts/check.py` is run again at the final head. A
+  later commit that changes product or test code runs `--own-files` again at the final head into
   `proof/gate-6.8-own-files.txt`.
 
 ## 7. The real-run fixes (phase 7)
@@ -1025,7 +1031,7 @@ The merge of `origin/main` at `9542659a` (D-40) is no task: its merge commit car
 rules' tests, the `joined board:` and `joined usage:` tests, `T-3`, `T-9`, `T-21` and `T-23` of
 `plugins/openspec/hooks/roadmap-board.test.mjs` (suite roadmap-board) and the two config tests of
 `plugins/openspec/hooks/guard.test.mjs` (`helper-conductor config: ...`, `multi-roadmaps D-14
-config: ...`, suite guard); they run in task 7.26's gates on `3be56614` (the whole suite on a
+config: ...`, suite guard); they run in task 7.26's gates on `efc08111` (the whole suite on a
 simulated train head built from it, and `node scripts/test-suite.mjs --own-files`, which selects
 both files), and the own-files row of 6.8 reads 7.26's run when no product or test commit follows.
 
@@ -1260,34 +1266,56 @@ both files), and the own-files row of 6.8 reads 7.26's run when no product or te
   background command with `uptime`; `proof/checks-6.6.txt` and `proof/suite-6.7.txt` replaced with
   the new runs. Check: each check exits 0, and the `suite:` line ends `0 fail`.
 - [x] 7.25 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, after 7.23 and 7.24.
-- [ ] 7.26 Conductor: 6.6's checks and 6.7's whole suite again after the merge of `origin/main`
-  `9542659a` at `142bb0a0` (D-40) and the runner fix of task 7.27 at `3be56614` (D-41), before 6.8.
-  The runs are taken on `3be56614`, not on `142bb0a0`: the Mac's runs at `142bb0a0` failed 11 tests
-  on an environment carrying the developer's settings, which 7.27 fixed. Taken on the owner's Mac by
-  the Mac proof session (the faster machine), alone on that machine, each run a background command
-  with `uptime` beside it:
-  1. A simulated train head: `origin/main` (`9542659a`, or the `origin/main` of the day) joined with
-     `3be56614` by `node plugins/openspec/hooks/release-merge.mjs --merge`, as 7.24 built its head;
-     its hash, its two parents and the join's diff against `3be56614` into
-     `proof/train-head-7.26.txt`.
-  2. On that train head: `claude plugin validate .`, `python3 scripts/gen-catalog.py --check`,
-     `node plugins/compozy/kit/scripts/gen-agents.mjs --check` and the AC-10 greps of 5.5, into
-     `proof/checks-7.26.txt`; then the train's command
-     `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs && python3 scripts/check.py`, into
-     `proof/suite-7.26.txt`.
-  3. On `3be56614` (or a plan-only commit on top of it): `node scripts/test-suite.mjs --own-files`
-     (the fake git, `proof/own-files-7.26.txt`),
-     `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files` (`proof/own-files-real-7.26.txt`)
-     and `node scripts/test-suite.mjs --own-files --direct` (`proof/own-files-direct-7.26.txt`).
-  The Mac proof session pushes the files on the side branch `origin/helper-conductor-mac-proof-7` (or
-  the branch it names in its report), and they are brought into `proof/` of this change. Only commits
-  that change product or test code need these gates again: a plan-only commit on top of `3be56614`
-  (files under `openspec/` or `docs/adr/` only, such as the commit that records D-41 and this task)
-  does not, and `python3 scripts/check.py` at the final head covers it. Check: each file names
-  `3be56614` (or the train head built from it), each check exits 0 or prints nothing, and each run
-  ends `0 fail` with exit 0 (the `suite:` line of each `test-suite.mjs` run ends `0 fail`).
-- [x] 7.27 The runner keeps the ambient user settings out of each test file's environment (D-41, the
-  Mac's final gates at `142bb0a0`), done test first in `3be56614`: `runFile` of
+- [x] 7.26 Conductor: 6.6's checks and 6.7's whole suite again after the merge of `origin/main`
+  `9542659a` at `142bb0a0` (D-40) and the two fixes of task 7.27 at `3be56614` and `efc08111` (D-41),
+  before 6.8. The runs are taken on `efc08111`, not on `142bb0a0` or `3be56614`: the Mac's runs at
+  `142bb0a0` with the developer's settings in the shell failed 11 tests each
+  (`proof/gate-final-before/gate-final-{train-head,fake,real,direct}.txt`), which the runner fix
+  `3be56614` fixed, and its runs at `142bb0a0` with a clean shell failed 2 (`change-state AC-6 ...`
+  and `unlocated 2 ...`, `proof/gate-final-before/clean-142bb0a0-gate-final-{train-head,fake,real}.txt`)
+  on the developer's own session, which the fixture fix `efc08111` fixed. Taken on the owner's Mac by
+  the Mac proof session (the faster machine, side branch `origin/helper-conductor-mac-proof-7`, brought
+  into `proof/` at `4e18dac7`), alone on that machine under the whole-suite lock with
+  `TMPDIR=/var/tmp/devkit-suite`, each file naming the branch head `efc08111` and the base `9542659a`
+  and holding `uptime` before and after; `proof/gate-final-README.md` lists the files:
+  1. A simulated train head: `origin/main` `9542659a` joined with `efc08111` by
+     `node plugins/openspec/hooks/release-merge.mjs --merge`, as 7.24 built its head (`resolved`,
+     `conflicts []`, `adrs []`, `citations []`, packs devkit-openspec and devkit-core renumbered above
+     the base; the join `61fa4568`, parents `9542659a` and `efc08111`, its `git show --stat`), then the
+     train's command `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs && python3 scripts/check.py`,
+     all in `proof/gate-final-train-head.txt`. The join ran on the proof worktree's detached HEAD at
+     `9542659a`, not on a `train-sim` branch: `git checkout -B train-sim` printed `fatal: 'train-sim'
+     is already used by worktree ...` (a throwaway worktree of an earlier run holds that name), so the
+     join's `oldHead` is the base; the README's note records it.
+  2. On `efc08111`: `python3 scripts/check.py`, `python3 scripts/gen-catalog.py --check`,
+     `node plugins/compozy/kit/scripts/gen-agents.mjs --check` and `claude plugin validate .`, into
+     `proof/checks-final.txt` (`all checks passed`, 21 CompozyOS agents up to date, `Validation passed
+     with warnings`: `plugins[5]` unknown field `types`, which Claude Code ignores). The AC-10 greps of
+     5.5 are not in that file; they read only `plugins/`, which no commit after `efc08111` changes, and
+     run as `git grep -n '<pattern>' efc08111 -- plugins/` for each of 5.5's three patterns they print
+     nothing (exit 1, read at this revision).
+  3. On `efc08111`: `node scripts/test-suite.mjs --own-files` (the fake git,
+     `proof/gate-final-fake.txt`), `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files`
+     (`proof/gate-final-real.txt`), `node scripts/test-suite.mjs --own-files --direct`
+     (`proof/gate-final-direct.txt`), and `node scripts/test-suite.mjs --own-files` with the leaked
+     `DEVKIT_*` and `CLAUDE_PLUGIN_OPTION_*` settings set and the real `CLAUDE_CODE_SESSION_ID` left in
+     (`proof/gate-final-leaked-env.txt`, the header names the variables), the run that shows both of
+     D-41's parts at once. Each selects the whole suite (`selected the whole suite: no entry of
+     scripts/test-map.json covers plugins/openspec/skills/devkit-session/SKILL.md`, a file the change
+     deletes).
+  Only commits that change product or test code need these gates again: a plan-only commit on top of
+  `efc08111` (files under `openspec/` or `docs/adr/` only, such as `4e18dac7`, which brings these
+  files, and the commit that records this revision) does not, and `python3 scripts/check.py` at the
+  final head covers it. Check: each file names `efc08111` (or the train head built from it), each
+  check exits 0 or prints nothing, and each run ends `0 fail` with exit 0. Read at this revision:
+  `gate-final-train-head.txt` `suite: 80 files, 4884 tests, 4880 pass, 0 fail, 744.2s` then `all
+  checks passed`, `# exit: 0`; `gate-final-fake.txt` `0 fail, 371.6s`, `# exit: 0`;
+  `gate-final-real.txt` `0 fail, 1124.5s`, `# exit: 0`; `gate-final-direct.txt` `0 fail, 369.7s`,
+  `# exit: 0`; `gate-final-leaked-env.txt` `0 fail, 371.5s`, `# exit: 0`; `checks-final.txt`
+  `# exit: 0`.
+- [x] 7.27 The runner keeps the ambient user settings, and the fixtures the developer's own session,
+  out of what a test reads (D-41, the Mac's final gates at `142bb0a0`), in two commits, each test
+  first. The first part, in `3be56614`: `runFile` of
   `scripts/test-suite.mjs` deletes `USER_SETTING_VARIABLES` (`DEVKIT_CLAIM_STALE_MS`,
   `DEVKIT_STATE_DIR`, `DEVKIT_HOOK_LOG`, `DEVKIT_TRAIN_IDLE_MS`, `DEVKIT_POLL_SECONDS`, `DEVKIT_HOST`,
   `DEVKIT_TEST_CONCURRENCY`) and every `CLAUDE_PLUGIN_OPTION_*` key from each file's environment,
@@ -1301,6 +1329,26 @@ both files), and the own-files row of 6.8 reads 7.26's run when no product or te
   ends `0 fail` with exit 0, and
   `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs --concurrency=2` ends
   `0 fail` with exit 0.
+  The second part, in `efc08111` (D-41's second part, the Mac's clean-shell runs at `142bb0a0`,
+  `proof/gate-final-before/clean-142bb0a0-*.txt`): `cmd` of `plugins/openspec/hooks/test-fixtures.mjs`
+  takes `cleanEnvLoop` as its default env (`SET_LOOP` blanks `CLAUDE_CODE_SESSION_ID` with the branch
+  variables) instead of `cleanEnv`, and `placedOn` of
+  `plugins/openspec/hooks/roadmap-loop-upfront-fixtures.mjs` ends a block at an unindented line that
+  is no board heading. Tests, in `plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs`:
+  `placedOn takes the rows of the board's blocks and not the lines of a spend section after it` and
+  `the default env of cmd blanks the session a developer runs the tests from, so no spend section
+  follows the board` (invariant: a board read in a test holds only the board's blocks and nothing the
+  developer's own machine adds; layer: the fixtures over the spend section `status` prints after the
+  board; suite: roadmap-loop). Red first: before the fix the first read `Spend`, `Outside` and
+  `Total:` as change rows, and the second found the `Spend of a` block after the board, as
+  `change-state AC-6 ...` and `unlocated 2 ...` failed on the Mac. No test file is added or moved, so
+  `scripts/test-map.json` is not edited. Check: with a sample transcript under `CLAUDE_CONFIG_DIR`
+  (a `projects/<folder>/<session>.jsonl` holding a `devkit-run: a` result line and a model line, as
+  the second test writes it) and `CLAUDE_CODE_SESSION_ID` naming it,
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs --concurrency=2`
+  and the same command with `DEVKIT_SUITE_GIT=real` each end `0 fail` with exit 0 (both files whole:
+  `suite: 2 files, 72 tests, 72 pass, 0 fail` in each, read at this revision); the Mac's
+  `proof/gate-final-leaked-env.txt` runs the whole suite with the real session left in.
 
 ## Workflow follow-up
 
