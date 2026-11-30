@@ -3,7 +3,7 @@
 // `roadmap-loop.mjs answer` only. `<n>` counts from 1 in the folder and `<slug>` is the gate id. Runs nothing when imported;
 // the CLI verbs that call it are a later task's.
 
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { GATE_IDS } from './standing-answers.mjs';
 
@@ -136,9 +136,15 @@ export function writeAnswer({ change, n, by, line = null, words, now = new Date(
   if (line !== null && !(Number.isInteger(Number(line)) && Number(line) >= 1 && /^\d+$/.test(String(line)))) throw new RequestError('bad-line', `the line is a number, not ${line}`);
   const text = String(words ?? '').trim();
   if (text === '') throw new RequestError('no-words', 'an answer has words');
-  if (existsSync(request.answerFile)) throw new RequestError('already-answered', `request ${n} has its answer already`);
   const kept = request.gate === 'approval' ? cutApprovalWords(text) : text;
-  writeFileSync(request.answerFile, `<!-- devkit-answer by=${by} line=${line === null ? 'none' : Number(line)} at=${now.toISOString()} -->\n## Answer\n${kept}\n`);
+  // `wx` creates the file only when it is absent, in one step: an owner answer and a delegated one racing for the request cannot both
+  // pass a check and the second overwrite the first; the loser gets `already-answered`.
+  try {
+    writeFileSync(request.answerFile, `<!-- devkit-answer by=${by} line=${line === null ? 'none' : Number(line)} at=${now.toISOString()} -->\n## Answer\n${kept}\n`, { flag: 'wx' });
+  } catch (e) {
+    if (e?.code === 'EEXIST') throw new RequestError('already-answered', `request ${n} has its answer already`);
+    throw e;
+  }
   return { file: request.answerFile };
 }
 

@@ -4,8 +4,10 @@
 // approval's words. Every fixture is a folder of the test.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import {
   RequestError, SUMMARY_LINES, APPROVAL_WORDS_MAX, parseRequest, writeRequest, writeAnswer, readAnswer, listRequests, cutApprovalWords,
@@ -179,4 +181,39 @@ test('request AC-14 list: the requests in order, each with its gate and whether 
     { n: 1, gate: 'grill', answered: false },
     { n: 2, gate: 'decision', answered: true },
   ]);
+});
+
+test('request AC-14 answer race: the write itself is exclusive, so an answer file the check cannot see is never overwritten', () => {
+  const { change, put, requests } = fixture();
+  writeRequest({ change, gate: 'merge', file: put(draft()), now: AT });
+  // A dangling link is invisible to `existsSync` but occupied for an exclusive create: the check passes and only the write can refuse.
+  const target = join(requests, 'elsewhere.md');
+  symlinkSync(target, join(requests, '1-merge.answer.md'));
+  assert.equal(existsSync(join(requests, '1-merge.answer.md')), false);
+  const e = refusal(() => writeAnswer({ change, n: 1, by: 'owner', words: 'x', now: AT }));
+  assert.deepEqual({ code: e.code, exit: e.exit }, { code: 'already-answered', exit: 3 });
+  assert.equal(existsSync(target), false);
+});
+
+test('request AC-14 answer race: two processes answering the same request at once leave exactly one winner and one already-answered', async () => {
+  const module = fileURLToPath(new URL('./request-file.mjs', import.meta.url));
+  const script = `
+    const [module, change, by, start] = process.argv.slice(1);
+    const { writeAnswer } = await import(module);
+    while (Date.now() < Number(start)) { /* both children leave the line together */ }
+    try { writeAnswer({ change, n: 1, by, words: by }); console.log('won'); } catch (e) { console.log(e.code ?? 'error'); }`;
+  const run = (change, by, start) => new Promise((resolve) => {
+    let out = '';
+    const child = spawn(process.execPath, ['--input-type=module', '-e', script, module, change, by, String(start)], { stdio: ['ignore', 'pipe', 'inherit'] });
+    child.stdout.on('data', (d) => { out += d; });
+    child.on('close', () => resolve(out.trim()));
+  });
+  for (let round = 0; round < 15; round++) {
+    const { change, put } = fixture();
+    writeRequest({ change, gate: 'merge', file: put(draft()), now: AT });
+    const start = Date.now() + 400;
+    const results = (await Promise.all([run(change, 'owner', start), run(change, 'delegated', start)])).sort();
+    assert.deepEqual(results, ['already-answered', 'won'], `round ${round}`);
+    assert.equal(readAnswer({ change, n: 1 }).by, readAnswer({ change, n: 1 }).words);
+  }
 });
