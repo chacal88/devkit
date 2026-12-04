@@ -71,26 +71,26 @@ Only functions no sibling edits: `runSuite`, `findCulprit`, the constants and ne
 `plugins/openspec/hooks/train-loop.mjs`. Nothing calls the new helpers yet; `departTrain`,
 `updateTrain` and `writeTrainRecord` are not touched.
 
-- [ ] 2.1 `runSuite(worktree, suite, env, reportDir = null)`: sets the variable after `cleanOf` only
+- [x] 2.1 `runSuite(worktree, suite, env, reportDir = null)`: sets the variable after `cleanOf` only
   with a folder and answers `{ ok, output, report }` (`report` null without one); `readReport(dir)`
   with D-1's checks in their order, its fixed `why` texts and the real-path rule for `taps[].path`
   (D-1). T-17 in `delivery-train-archives.test.mjs`, written first, asserting every `why` as exact text. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record D-1"` green, and
   `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-depart.test.mjs` green with no test
   changed.
-- [ ] 2.2 The constants of D-5 and of D-9 (`ERROR_LINES`, `TESTS_NAMED`, `TAP_BYTES`, `TAP_FILES`,
+- [x] 2.2 The constants of D-5 and of D-9 (`ERROR_LINES`, `TESTS_NAMED`, `TAP_BYTES`, `TAP_FILES`,
   `TESTS_TEXT_CHARS = 40000`), `keepDetails`, `copyTaps`, `spanFor` and `renderDetails` with its
   per-record budget, each subsection written only when it has an item, the count line in its singular
   and plural forms and the unread names through `spanFor` (D-5, D-6, D-9, ADR [train-failure-record]
   decision 5). T-19 and T-21 in `delivery-train-archives.test.mjs`, written first. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record D-(5 D-9|6 renderDetails)"` green.
-- [ ] 2.3 `readFailureDetails(text)` (D-6). T-20 in `delivery-train-archives.test.mjs`, written first,
+- [x] 2.3 `readFailureDetails(text)` (D-6). T-20 in `delivery-train-archives.test.mjs`, written first,
   on hand-written record texts holding fences, backticks and `## ` lines inside the tail. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record D-6 readFailureDetails"` green.
-- [ ] 2.4 `findCulprit(m, probe, redOutput, redRun = null)` answers `{ index, output, run }` (D-7); the
+- [x] 2.4 `findCulprit(m, probe, redOutput, redRun = null)` answers `{ index, output, run }` (D-7); the
   three `delivery-train P8 bisect` tests unchanged and green. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^delivery-train P8 bisect"` green.
-- [ ] 2.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; AC-5, AC-7, AC-8 (helpers).
+- [x] 2.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; AC-5, AC-7, AC-8 (helpers).
 
 ## 3. The departure keeps the failing tests (phase 3)
 

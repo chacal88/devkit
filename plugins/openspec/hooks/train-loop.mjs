@@ -13,13 +13,13 @@
 // polls `next` and prints the action once it differs from the first one. No dependencies of its own: it imports the
 // delivery checker, the merge setup reader and the loop's message table.
 
-import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
+import { dirname, isAbsolute, join, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { spawnGit } from './guard.mjs';
-import { collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, RELEASE_FILE, TRAIN_BRANCH } from './deliver-check.mjs';
+import { collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, fencedLines, RELEASE_FILE, TRAIN_BRANCH } from './deliver-check.mjs';
 import { mergeSetup, ghError, withoutSetupPointer } from './merge-setup.mjs';
 import { readDevkitSettings, projectGate, render, normalizeLang, cleanOf, mainRoot, defaultBase, exitCodeOf } from './change-loop.mjs';
 
@@ -40,6 +40,14 @@ export class TrainUsageError extends TrainError {
 export const LOCK_STALE_MS = 6 * 60 * 60 * 1000;
 const MAX_BUFFER = 256 * 1024 * 1024;
 const FAILURE_LINES = 80;
+const REPORT_DIR = 'DEVKIT_TRAIN_REPORT_DIR';
+// The limits of what a record keeps of a red run (train-failure-record D-5): the first four per owner, the last, of D-9, over
+// the failing-test text of one record, which is the train pull request's body.
+const ERROR_LINES = 20;
+const TESTS_NAMED = 50;
+const TAP_BYTES = 262144;
+const TAP_FILES = 20;
+const TESTS_TEXT_CHARS = 40000;
 
 // ---------------------------------------------------------------- running things
 
@@ -63,11 +71,163 @@ const gitOk = (cwd, env, ...args) => gitRun(cwd, env, ...args).status === 0;
 // The last lines of what a suite printed, stdout then stderr.
 const tailOf = (text) => text.replace(/\n+$/, '').split('\n').slice(-FAILURE_LINES).join('\n');
 
-// `runSuite(worktree, suite, env)`: the project's whole-suite command through the shell, no timeout.
-export function runSuite(worktree, suite, env = process.env) {
-  const r = spawnSync('sh', ['-c', suite], { cwd: worktree, env: cleanOf(env), encoding: 'utf8', maxBuffer: MAX_BUFFER });
+// `runSuite(worktree, suite, env, reportDir)`: the project's whole-suite command through the shell, no timeout. With a
+// `reportDir` the command finds it in DEVKIT_TRAIN_REPORT_DIR and `report` is what it left there (`readReport`); without
+// one it gets no variable, an outer value included, and `report` is null. `ok` is the exit code alone.
+export function runSuite(worktree, suite, env = process.env, reportDir = null) {
+  const clean = cleanOf(env);
+  delete clean[REPORT_DIR];
+  if (reportDir) clean[REPORT_DIR] = reportDir;
+  const r = spawnSync('sh', ['-c', suite], { cwd: worktree, env: clean, encoding: 'utf8', maxBuffer: MAX_BUFFER });
   if (r.error) throw new TrainError(`the suite could not run: ${r.error.message}`);
-  return { ok: r.status === 0, output: tailOf(`${r.stdout ?? ''}${r.stderr ?? ''}`) };
+  return { ok: r.status === 0, output: tailOf(`${r.stdout ?? ''}${r.stderr ?? ''}`), report: reportDir ? readReport(reportDir) : null };
+}
+
+// ---------------------------------------------------------------- the suite's report (train-failure-record D-1)
+
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const listOf = (value, holds) => Array.isArray(value) && value.every((entry) => isObject(entry) && typeof entry.file === 'string' && holds(entry));
+const isFailedTest = (t) => (typeof t.name === 'string' || t.name === null) && typeof t.error === 'string';
+const isTapEntry = (t) => typeof t.path === 'string';
+const byFile = (a, b) => (a.file < b.file ? -1 : Number(a.file > b.file));
+
+// The real path of a report's TAP file, or null when it is not a regular file inside the folder. A symbolic link is none.
+function tapInside(dir, path) {
+  if (isAbsolute(path) || path.split('/').includes('..')) return null;
+  try {
+    const at = join(dir, path);
+    if (!lstatSync(at).isFile()) return null;
+    const real = realpathSync(at);
+    return real.startsWith(`${realpathSync(dir)}${sep}`) ? real : null;
+  } catch { return null; }
+}
+
+// One report file: { tests, taps } or { why }, the fixed reason of the first check it fails. No text of the report is in `why`.
+function readReportFile(dir, name) {
+  let text;
+  try { text = readFileSync(join(dir, name), 'utf8'); } catch { return { why: 'not readable' }; }
+  let value = null;
+  try { value = JSON.parse(text); } catch { /* stays null: not JSON */ }
+  if (!isObject(value)) return { why: 'not JSON' };
+  if (value.version !== 1) return { why: 'version is not 1' };
+  if (!listOf(value.tests, isFailedTest) || !listOf(value.taps, isTapEntry)) return { why: 'not the shape of version 1' };
+  const taps = [];
+  for (const [i, tap] of value.taps.entries()) {
+    const from = tapInside(dir, tap.path);
+    if (from === null) return { why: `taps[${i}].path is outside the report folder or no regular file` };
+    taps.push({ file: tap.file, from });
+  }
+  return { tests: value.tests.map(({ file, name: test, error }) => ({ file, name: test, error })), taps };
+}
+
+// What a suite left in its report folder: `{ tests, taps: [{ file, from }], unread: [{ name, why }] }`, merged over its
+// top-level `*.json` files in name order and sorted by test file (the first TAP of a file is kept); null when there is none.
+export function readReport(dir) {
+  let names = [];
+  try { names = readdirSync(dir).filter((n) => n.endsWith('.json')).sort(); } catch { /* the suite removed its folder: no report */ }
+  if (names.length === 0) return null;
+  let tests = [];
+  const taps = new Map();
+  const unread = [];
+  for (const name of names) {
+    const read = readReportFile(dir, name);
+    if (read.why) { unread.push({ name, why: read.why }); continue; }
+    tests = tests.concat(read.tests);
+    for (const tap of read.taps) if (!taps.has(tap.file)) taps.set(tap.file, tap);
+  }
+  return { tests: tests.sort(byFile), taps: [...taps.values()].sort(byFile), unread };
+}
+
+// ---------------------------------------------------------------- the kept details of a red run (train-failure-record D-5, D-6, D-9)
+
+function cutError(error) {
+  const lines = error.replace(/\n+$/, '').split('\n');
+  if (lines.length <= ERROR_LINES) return lines.join('\n');
+  return [...lines.slice(0, ERROR_LINES), `… ${lines.length - ERROR_LINES} more lines left out`].join('\n');
+}
+
+// A read report under the limits of one owner: `{ total, tests, taps, unread, testsLeftOut, tapsLeftOut }`.
+export function keepDetails(report) {
+  return {
+    total: report.tests.length,
+    tests: report.tests.slice(0, TESTS_NAMED).map((t) => ({ ...t, error: cutError(t.error) })),
+    taps: report.taps.slice(0, TAP_FILES),
+    unread: report.unread,
+    testsLeftOut: Math.max(0, report.tests.length - TESTS_NAMED),
+    tapsLeftOut: report.taps.slice(TAP_FILES).map((t) => t.file),
+  };
+}
+
+const tapName = (prefix, file) => `${prefix}__${file.replaceAll('/', '.').replace(/[^A-Za-z0-9._-]/gu, '_')}.tap`;
+
+// Copies a TAP file, one past TAP_BYTES cut to the whole lines of its end: the count of bytes left out.
+function copyTail(from, to) {
+  const bytes = readFileSync(from);
+  if (bytes.length <= TAP_BYTES) {
+    writeFileSync(to, bytes);
+    return 0;
+  }
+  const newline = bytes.indexOf('\n', bytes.length - TAP_BYTES - 1);
+  const cut = newline === -1 ? bytes.length : newline + 1;
+  writeFileSync(to, Buffer.concat([Buffer.from(`# devkit-train: cut to its last ${TAP_BYTES} bytes, the first ${cut} bytes left out\n`), bytes.subarray(cut)]));
+  return cut;
+}
+
+// The TAP files of a bounded report copied into `dir`, made only for a first copy: [{ file, shown, cut }], `shown` the path the
+// record prints, under `shownAs`.
+export function copyTaps(bounded, dir, prefix, shownAs) {
+  return bounded.taps.map(({ file, from }) => {
+    const name = tapName(prefix, file);
+    mkdirSync(dir, { recursive: true });
+    return { file, shown: join(shownAs, name), cut: copyTail(from, join(dir, name)) };
+  });
+}
+
+// A report's text on one line of the record: each control character written as ?.
+const oneLine = (text) => text.replace(/[\u0000-\u001f\u007f]/g, '?');
+// A code span holding `text` whatever backticks it has.
+function spanFor(text) {
+  const ticks = '`'.repeat(1 + Math.max(0, ...[...text.matchAll(/`+/g)].map((m) => m[0].length)));
+  const pad = text.startsWith('`') || text.endsWith('`') ? ' ' : '';
+  return `${ticks}${pad}${text}${pad}${ticks}`;
+}
+
+// The `#### <i>.` entries the record's budget still names. The first that does not fit closes the budget for the whole record.
+function namedWithin(tests, budget) {
+  const entries = [];
+  for (const [i, t] of tests.entries()) {
+    const content = `test: ${t.name ?? '(none: the file failed outside its tests)'}\n${t.error}`;
+    const fence = fenceFor(content.replace(/^\s+/gm, '')); // the record's parser reads an indented fence as one too
+    const entry = `#### ${i + 1}. ${spanFor(oneLine(t.file))}\n\n${fence}text\n${content}\n${fence}`;
+    if (entry.length > budget.left) {
+      budget.left = 0;
+      break;
+    }
+    budget.left -= entry.length;
+    entries.push(entry);
+  }
+  return entries;
+}
+
+// The markdown of an owner's details `{ bounded, taps, label, head }` (D-6): up to four subsections, each only when it has an
+// item; the empty text when none has. `budget` (`{ left }`, one per record) is spent on the failing tests named.
+export function renderDetails({ bounded, taps, label, head }, budget) {
+  const sections = [];
+  const section = (title, body) => sections.push(`### ${title}\n\n${body}`);
+  const leftOut = [];
+  if (bounded.testsLeftOut) leftOut.push(`- ${bounded.testsLeftOut} more failing tests are not named (limit ${TESTS_NAMED}).`);
+  if (bounded.total) {
+    const entries = namedWithin(bounded.tests, budget);
+    const counted = `${bounded.total} failing test${bounded.total === 1 ? '' : 's'} in the run of ${spanFor(label)} at \`${head}\`.`;
+    section('Failing tests', [counted, ...entries].join('\n\n'));
+    const over = bounded.tests.length - entries.length;
+    if (over) leftOut.push(`- ${over} more failing tests are not named (the record's size limit of ${TESTS_TEXT_CHARS} characters).`);
+  }
+  if (taps.length) section('TAP files', taps.map((t) => `- ${spanFor(t.shown)}${t.cut ? ` (cut: the first ${t.cut} bytes left out)` : ''}`).join('\n'));
+  if (bounded.tapsLeftOut.length) leftOut.push(`- TAP files not kept (limit ${TAP_FILES}): ${bounded.tapsLeftOut.map((f) => spanFor(oneLine(f))).join(', ')}`);
+  if (leftOut.length) section('Left out', leftOut.join('\n'));
+  if (bounded.unread.length) section('Reports not read', bounded.unread.map((u) => `- ${spanFor(oneLine(u.name))}: ${u.why}`).join('\n'));
+  return sections.join('\n\n');
 }
 
 // ---------------------------------------------------------------- the record (D-4)
@@ -114,21 +274,51 @@ function readRuns(text) {
   return rows;
 }
 
+const FENCE_LINE = /^\s*(`{3,}|~{3,})/; // a fence line as `fencedLines` reads one
+
+// What `parseTrainRecord` leaves out of a record's failure sections, as raw text for a rewrite (train-failure-record D-6):
+// `byId`, per left entry, what follows the tail's fenced block; `runs`, each `## Failure of run ...` section whole.
+export function readFailureDetails(text) {
+  const src = String(text);
+  const lines = src.split(/\r?\n/);
+  const fenced = fencedLines(src);
+  const headings = lines.flatMap((l, i) => (!fenced.has(i + 1) && /^##\s/.test(l) ? [i] : []));
+  const rawOf = (from, to) => lines.slice(from, to).join('\n').replace(/^\s*\n/, '').trimEnd();
+  const byId = {};
+  const runs = [];
+  for (const [k, at] of headings.entries()) {
+    const end = headings[k + 1] ?? lines.length;
+    const title = lines[at].replace(/^##\s+/, '').trimEnd();
+    if (title.startsWith('Failure of run ')) runs.push(rawOf(at, end));
+    const id = /^Failure of `(.+)`$/.exec(title)?.[1];
+    if (id === undefined) continue;
+    const open = lines.findIndex((l, i) => i > at && i < end && fenced.has(i + 1) && FENCE_LINE.test(l));
+    if (open === -1) continue;
+    const [, mark] = FENCE_LINE.exec(lines[open]);
+    const close = lines.findIndex((l, i) => i > open && FENCE_LINE.exec(l)?.[1].startsWith(mark));
+    const rest = rawOf(close + 1, end);
+    if (rest) byId[id] = rest;
+  }
+  return { byId, runs };
+}
+
 // ---------------------------------------------------------------- the bisection (D-7)
 
 // The first red prefix of a train of `m` changes known to be red as a whole, by bisection: `probe(mid)` runs the suite on the
-// first `mid + 1` changes and answers `{ ok, output }`. { index of the culprit, the output of the smallest red prefix }.
-export function findCulprit(m, probe, redOutput) {
+// first `mid + 1` changes and answers `{ ok, output }`. { index of the culprit, the output of the smallest red prefix, that
+// prefix's run: the probe's answer, or `redRun`, the whole train's, when no probe is red }.
+export function findCulprit(m, probe, redOutput, redRun = null) {
   let lo = 0;
   let hi = m - 1;
   let output = redOutput;
+  let run = redRun;
   while (lo < hi) {
     const mid = Math.floor((lo + hi) / 2);
     const r = probe(mid);
     if (r.ok) lo = mid + 1;
-    else { hi = mid; output = r.output; }
+    else { hi = mid; output = r.output; run = r; }
   }
-  return { index: lo, output };
+  return { index: lo, output, run };
 }
 
 // ---------------------------------------------------------------- the context and the lock
