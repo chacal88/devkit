@@ -1,0 +1,94 @@
+<!-- devkit-stage specs result=passed attempt=2 commit=0c6a9fb5d8de41543c2e18b3d4f56f612d2de4b3 -->
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: The departure hands each suite run a report folder
+Every whole-suite run of a departure, a bisection probe, the base's own run or `depart --update` SHALL get a new empty folder's absolute path in `DEVKIT_TRAIN_REPORT_DIR`. A report there SHALL never change the run's result, the command's exit code. A run with no readable report, or whose read reports name no failing test and no TAP file, SHALL leave the record as before this change, apart from naming a report it could not read: the last 80 lines of the output.
+
+#### Scenario: A suite that writes no report
+- **WHEN** the train's command writes nothing into the folder and fails with `beta`, the later of `alpha` and `beta`
+- **THEN** `beta` leaves `red`, its `## Failure of` section holds the last 80 lines of the smallest red prefix's run and no failing test, and the train branch holds no folder `openspec/trains/1/`
+
+#### Scenario: A report the departure cannot read
+- **WHEN** the suite writes a report file of a version the departure does not know, or one that is not JSON
+- **THEN** the record keeps the output tail, names that report file as not read with the reason, and the departure's result and its left entries are those of the same run with no report
+
+#### Scenario: A green run that wrote a report
+- **WHEN** the suite exits 0 and its report names a failing test
+- **THEN** the run counts as passed and nobody leaves for it
+
+#### Scenario: The command's other part fails
+- **WHEN** the train's command is `node scripts/test-suite.mjs && python3 scripts/check.py`, the suite passes and writes a report with no failing test, and `check.py` fails with `beta`
+- **THEN** `beta` leaves `red` with the output tail only
+
+### Requirement: A change taken off red names its failing tests and keeps their files' TAP
+When a departure takes a change off for a red suite and the smallest red prefix's run wrote a report, the record SHALL name, in that change's `## Failure of` section after the output tail, each failing test's file, name and error, and SHALL keep each failing file's TAP as a `.tap` file in `openspec/trains/<n>/`, committed in the record's commit, naming each kept file.
+
+#### Scenario: One failing test
+- **WHEN** `alpha` and `beta` are boarded in that order, the suite fails only with both, and its report names the failing test `beta clash` of `plugins/x/hooks/x.test.mjs` with the error `AssertionError: clash` and that file's TAP
+- **THEN** the record of `train/1` lists `beta` as left `red`, its `## Failure of` section holds the output tail and then the file, the name `beta clash` and the error, the record's commit adds `openspec/trains/1/change-beta__plugins.x.hooks.x.test.mjs.tap` holding that TAP, and the record names that file
+
+#### Scenario: The run of the smallest red prefix
+- **WHEN** three changes are boarded, the full train's run and the probe of the first two fail with different failing tests, and the probe of the first alone passes
+- **THEN** the second change leaves, and its named tests and kept TAP files are those of the probe of the first two, the run whose tail the record keeps
+
+#### Scenario: The leaver's details on a train that departs
+- **WHEN** a change left `red` and the rebuilt train passes
+- **THEN** the train's pull request carries the record and the `.tap` files, and the record still parses with the leaver's `failure` being the output tail
+
+### Requirement: The kept failure details are bounded and say what they left out
+For each failing run it keeps, the departure SHALL keep at most 20 lines of error per test, name at most 50 failing tests, keep at most 256 KB of each TAP file and at most 20 TAP files, and one record's failing-test text SHALL stop at 40,000 characters over all its failures. Past each limit the record SHALL say what was left out.
+
+#### Scenario: More than 50 failing tests
+- **WHEN** a red run's report names 60 failing tests
+- **THEN** the record names the first 50 in file order and says 10 more failing tests are not named
+
+#### Scenario: A long error
+- **WHEN** a failing test's error holds 30 lines
+- **THEN** the record holds its first 20 lines and a line saying 10 more lines were left out
+
+#### Scenario: A large TAP file
+- **WHEN** a failing file's TAP is 300 KB
+- **THEN** the kept `.tap` file holds the last 256 KB from a line start, under a first line saying how many bytes were cut, and the record marks that file as cut
+
+#### Scenario: The record's size limit
+- **WHEN** two changes leave red in one departure and their failing tests' text would take more than 40,000 characters
+- **THEN** the record names tests only while that text stays at or under 40,000 characters, and each change with tests not named for it says how many are not named for the record's size limit
+
+#### Scenario: More than 20 failing files
+- **WHEN** a red run's report keeps the TAP of 25 failing files
+- **THEN** 20 `.tap` files are kept in file order and the record names the other 5 test files as not kept
+
+### Requirement: An emptied train keeps its TAP files beside its record
+A departure that ends with the result empty SHALL write the failing tests of each leaver in its uncommitted record `<git common dir>/devkit-trains/<n>.md` as a red train's record holds them, and SHALL keep their TAP files in the folder `<git common dir>/devkit-trains/<n>/`, replacing that folder: the departure SHALL remove any folder of that number first and create it only when it keeps a TAP file, with no commit and no change to the root checkout's status.
+
+#### Scenario: Every change left red with a report
+- **WHEN** `alpha` and `beta` are boarded, the highest train is 3, the suite fails on every train that holds either and writes a report each time
+- **THEN** `<git common dir>/devkit-trains/4.md` names each leaver's failing tests, `<git common dir>/devkit-trains/4/` holds their `.tap` files and nothing else, no commit or branch exists, and the root checkout's status is what it was before
+
+#### Scenario: A second empty departure of the same number
+- **WHEN** the next departure is numbered 4 and empties too
+- **THEN** the folder `<git common dir>/devkit-trains/4/` holds only that departure's `.tap` files
+
+#### Scenario: An empty departure that keeps no TAP file
+- **WHEN** a later departure numbered 4 empties and its suite writes no report
+- **THEN** no folder `<git common dir>/devkit-trains/4/` exists after it, and its record holds each leaver's output tail only
+
+### Requirement: A red base writes its record outside the checkout
+When the first boarded change is the smallest red prefix and the base's own run fails, the departure SHALL write the record `<git common dir>/devkit-trains/<n>.md` with the result `base-red`, no boarded and no left change, every run, the base run's output tail and failing tests, and that run's TAP files in `<git common dir>/devkit-trains/<n>/`; it SHALL name the record in its output's `record` field and in its reply.
+
+#### Scenario: The base itself is red, with a report
+- **WHEN** the suite fails on the train, on the first change alone and on the base alone, and each run writes a report
+- **THEN** no train departs, no change is taken off, the departure exits 2 with the result `base-red`, `<git common dir>/devkit-trains/<n>.md` holds the base run's failing tests and output tail, its `.tap` files are in `<git common dir>/devkit-trains/<n>/`, the reply names that record, and no commit, branch or worktree exists
+
+#### Scenario: The base is red with no report
+- **WHEN** the same departure's suite writes no report
+- **THEN** the record holds the base run's output tail and no failing test, and the reply names it
+
+### Requirement: A red update records its failing tests
+When the suite fails after `depart --update` merged the base into the train, the rewritten record SHALL hold a failure section for that run with its output tail and its failing tests, the run's TAP files SHALL be committed in `openspec/trains/<n>/` in the record's commit, and the failure details the record already held SHALL stay as they were.
+
+#### Scenario: A base that breaks the train
+- **WHEN** the train of `alpha`, which `beta` left red with a failing test named, falls behind, and the suite fails after the base is merged and writes a report
+- **THEN** the update ends blocked naming the base, the record's one new commit holds a failure section of that run naming its failing tests and adds its `.tap` files under `openspec/trains/<n>/`, and `beta`'s failure section and `.tap` files are unchanged
