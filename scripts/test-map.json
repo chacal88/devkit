@@ -765,6 +765,7 @@
       "plugins/openspec/hooks/delivery-train-boarding.test.mjs",
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
+      "plugins/openspec/hooks/flow-check.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-conductor.test.mjs",
       "plugins/openspec/hooks/roadmap-named.test.mjs"
     ],

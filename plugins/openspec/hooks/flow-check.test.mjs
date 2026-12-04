@@ -17,6 +17,7 @@ import { collectState, nextStep, approvalState } from './deliver-check.mjs';
 import { conductState } from './conduct-check.mjs';
 import { REL_CONFIG, NOTE_TEXT, DECISIONS, ADR_FEAT, releaseLayout, stepCommit } from './deliver-check-fixtures.mjs';
 import { captureOf, shapeOf, typesTable, keysTable } from './panel-capture-fixtures.mjs';
+import { project, addChange, launchTrain, boardedOf } from './delivery-train-fixtures.mjs';
 import { fakeGitFile, fakeGitActive, realGit, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
@@ -809,13 +810,13 @@ function liveChange(over = {}) {
 }
 
 // What `openspec status` and `openspec instructions apply` would say about the change (OpenSpec counts fenced lines).
-function fakeOpenspec(root, id = 'feat') {
+function fakeOpenspec(root, id = 'feat', schema = 'devkit') {
   const dir = join(root, 'openspec', 'changes', id);
   return (args) => {
-    const flow = readFlow(root, 'devkit');
+    const flow = readFlow(root, schema);
     if (args[0] === 'status') {
       const artifacts = flow.stages.filter((s) => s.source === 'artifact').map((s) => ({ id: s.id, outputPath: s.file, status: existsSync(join(dir, s.file)) ? 'done' : 'ready', requires: [] }));
-      return { status: 0, stdout: JSON.stringify({ changeName: id, schemaName: 'devkit', artifacts }), stderr: '' };
+      return { status: 0, stdout: JSON.stringify({ changeName: id, schemaName: schema, artifacts }), stderr: '' };
     }
     const tasksFile = join(dir, 'tasks.md');
     const lines = existsSync(tasksFile) ? readFileSync(tasksFile, 'utf8').split('\n') : [];
@@ -1575,7 +1576,7 @@ test('flow-check readout: both languages cover every reason code', () => {
     'no-test-pr': {}, 'owner-merges-test-branch': { number: 13, branch: 'develop', base: 'main' }, 'owner-merges-base': { number: 12, base: 'main' },
     'stale-reviewers': { names: ['spec-reviewer'] },
     // The delivery train (delivery-train D-2): a change that boards, rides a train or was taken off one.
-    boarded: {}, 'on-train': { number: 40 }, 'left-train': { train: 4, number: 40 }, 'disable-auto-merge': { number: 12 },
+    boarded: {}, 'draft-pr': { number: 12 }, 'on-train': { number: 40 }, 'left-train': { train: 4, number: 40 }, 'disable-auto-merge': { number: 12 },
     'plan-revised': {},
   };
   assert.deepEqual(Object.keys(P).sort(), en, 'the table below names every code');
@@ -1584,6 +1585,26 @@ test('flow-check readout: both languages cover every reason code', () => {
     for (const s of said) assert.ok(typeof s === 'string' && s.length > 0 && !/undefined|NaN|\[object/.test(s), `${code}: ${s}`);
     assert.notEqual(said[0], said[1], `${code} is translated`);
   }
+});
+
+// ---- a draft pull request in a train project (train-draft-boarding D-2)
+
+// Invariant: in a train project a draft reads as the owner's wait, and a draft an open train carries reads on that train, the checker's own order.
+// Layer: the flow readout (`collectFlow` and `computeFlow`) on real git and the simulated GitHub. Suite: flow-check.test.mjs.
+test('flow-check delivery train: a draft change waits for the owner, and a draft carried by an open train reads on that train', (t) => {
+  realGit(t);
+  const p = project();
+  const { wt, number } = addChange(p, 'feat', { staged: true });
+  const read = () => {
+    const { facts, flow } = collectFlow(wt, 'feat', { env: p.env, openspec: fakeOpenspec(wt, 'feat', 'devkit-lite') });
+    const { end, next } = computeFlow(facts, flow, {});
+    return end ? [end.state, end.reasonCode, end.params.number] : [next.stage, next.reasonCode];
+  };
+  assert.deepEqual(read(), ['waiting-for-owner', 'boarded', undefined]);
+  p.sim.setPr(number, { isDraft: true });
+  assert.deepEqual(read(), ['waiting-for-owner', 'draft-pr', number]);
+  const carried = launchTrain(p, 4, { boarded: [boardedOf(p, 'feat')] });
+  assert.deepEqual(read(), ['waiting-on-github', 'on-train', carried.number]);
 });
 
 // ---- the openspec preflight

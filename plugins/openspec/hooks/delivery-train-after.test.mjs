@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync, readdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
@@ -221,8 +221,33 @@ test('delivery-train docs: the documents follow', () => {
   for (const mode of ['train', 'train-args']) assert.ok(sliceOf(skill, '## Start', '## A new change').includes(`\`${mode}\``), `the start mode ${mode}`);
 
   const ship = repoFile('plugins', 'openspec', 'skills', 'ship-change', 'SKILL.md');
-  for (const step of ['boarded', 'on-train', 'wait-train', 'rejoin-train', 'close-boarded-pr', 'rejoin-archive']) {
+  for (const step of ['boarded', 'draft-pr', 'on-train', 'wait-train', 'rejoin-train', 'close-boarded-pr', 'rejoin-archive']) {
     assert.equal(ship.split('\n').filter((l) => l.startsWith(`| \`${step}\` |`)).length, 1, `ship-change has one row for ${step}`);
+  }
+  // train-draft-boarding D-9: a draft waits for the owner, and a change the owner held goes back to its cycle.
+  for (const [what, re] of [['the change row', /^\| T8a \|.*`draft-pr`/m], ['the archive row of a held entry', /^\| A2a \|.*held.*`stop-archive`/m], ['the archive row of a draft', /^\| A4a \|.*`draft-pr`/m], ['the record\'s third why', /`held`/]]) {
+    assert.match(flow, re, `the flow page names ${what}`);
+  }
+  const rowOf = (step) => ship.split('\n').find((l) => l.startsWith(`| \`${step}\` |`));
+  assert.match(rowOf('draft-pr'), /`next\.number`.*draft.*never run `gh pr ready`/);
+  assert.match(rowOf('rejoin-train'), /address <next\.held>/);
+});
+
+// Invariant: no step of the flow ever marks a pull request ready; only the owner does (train-draft-boarding D-2).
+// Layer: the repository's text under plugins/. Suite: delivery-train-after.test.mjs.
+test('delivery-train docs: no script marks a pull request ready, and every document that names the command says never', () => {
+  const plugins = join(here, '..', '..');
+  const files = readdirSync(plugins, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name))
+    .filter((f) => !f.split(sep).includes('node_modules'));
+  const scripts = files.filter((f) => f.endsWith('.mjs') && !f.endsWith('.test.mjs'));
+  const documents = files.filter((f) => f.endsWith('.md'));
+  assert.ok(scripts.length > 20 && documents.length > 20, `${scripts.length} scripts, ${documents.length} documents`);
+  for (const file of scripts) {
+    const text = readFileSync(file, 'utf8');
+    for (const command of ['gh pr ready', "'pr', 'ready'"]) assert.ok(!text.includes(command), `${file} holds ${command}`);
+  }
+  for (const file of documents) {
+    for (const line of readFileSync(file, 'utf8').split('\n').filter((l) => l.includes('gh pr ready'))) assert.match(line, /never/, `${file}: ${line}`);
   }
 });
 
