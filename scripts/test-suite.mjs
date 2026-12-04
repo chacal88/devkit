@@ -15,12 +15,13 @@
 // of the map's `scanners`. `--direct`, given with `--own-files`, is the phase gates' tier (ADR 0037 decision 5): an own file whose
 // exact key has a `direct` entry of the map selects only those tests, and every other own path takes the rule it takes without it; a
 // `tier: direct` line comes before the selected lines. Without `--own-files`, nothing of this runs and the map is never read.
+// `DEVKIT_TRAIN_REPORT_DIR`, when set, names a folder that gets `test-suite-<pid>.json`, each failing test's file, name and error, with each failing file's TAP (train-failure-record D-2); no test file sees the variable.
 // `DEVKIT_TEST_CONCURRENCY` (a whole number from 1) is a ceiling on the files at once: a conducted roadmap run sets it through `roadmap-loop.mjs test-run` (helper-conductor D-25); any other value is ignored.
 // Exit codes: 0 green, or no test selected; 1 a failed file (a named file, or a selected one of --own-files, where a name or skip pattern leaves no
 // test to run is one), a leftover, a refused import, a refused map or no test file; 2 a usage error;
 // 130 after SIGINT; 143 after SIGTERM.
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, rmdirSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism, loadavg, tmpdir } from 'node:os';
 import { join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -45,6 +46,8 @@ const USAGE = 'usage: node scripts/test-suite.mjs [--concurrency=<n>] [--reporte
 const LOAD_POLL_MS = 1000; // how often a held start reads the load again, when no file ends first
 const STOP_WAIT_MS = 10_000;
 const LEFT_NAMES_SHOWN = 10;
+const REPORT_VARIABLE = 'DEVKIT_TRAIN_REPORT_DIR';
+const FAIL_OUTPUT_LINES = 20; // what the report keeps of the output of a failed file that named no failing test
 export const SOCKET_PATH_MAX_BYTES = 103; // the longest Unix socket path both platforms take: macOS sun_path holds 104 with the terminator, Linux 108
 export const SOCKET_TAIL_BYTES = 29; // /devkit-ch-XXXXXX (17) + /daemon.sock (12): the deepest socket a suite test binds (test-fixtures.mjs daemon)
 export const RUN_ROOT_NAME_BYTES = 20; // /devkit-suite-XXXXXX, the run root's own name
@@ -447,6 +450,65 @@ export function testsRan(text, file) {
   return count;
 }
 
+// The failing tests of a file, read from the lines `scripts/test-suite-failed.mjs` wrote (train-failure-record D-2): one JSON
+// `{ name, error }` each. A line that is not such an object (a last line cut by a killed child) is skipped.
+export function failedTests(text) {
+  const tests = [];
+  for (const line of text.split('\n')) {
+    let value;
+    try {
+      value = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (typeof value?.name === 'string' && typeof value.error === 'string') tests.push({ name: value.name, error: value.error });
+  }
+  return tests;
+}
+
+const shownLeft = (left) => {
+  const more = left.length - LEFT_NAMES_SHOWN;
+  return `${left.slice(0, LEFT_NAMES_SHOWN).join(', ')}${more > 0 ? `, and ${more} more` : ''}`;
+};
+
+const lastLines = (output) => output.replace(/\n$/, '').split('\n').slice(-FAIL_OUTPUT_LINES).join('\n');
+
+// What the report says of a file that failed or left something: its failing tests, and its TAP copied into the report folder. `stem` is
+// the path of the file's reporter outputs without their extension. A child that never started wrote neither. An error is kept in
+// `report` and said once, at the end: the report never changes the run's result.
+function fileReport(report, stem, { status, left, output }) {
+  let failed = [];
+  let tap = null;
+  try {
+    if (existsSync(`${stem}.failed`)) failed = failedTests(readFileSync(`${stem}.failed`, 'utf8'));
+    if (existsSync(`${stem}.tap`)) {
+      const folder = join(report.dir, report.name);
+      if (!existsSync(folder)) mkdirSync(folder); // never recursive: the runner does not make the report folder
+      const path = `${report.name}/${posix.basename(slashed(stem))}.tap`;
+      copyFileSync(`${stem}.tap`, join(report.dir, path));
+      tap = path;
+    }
+  } catch (error) {
+    report.error ??= error;
+  }
+  if (status === 'LEFT') failed.push({ name: null, error: `left in its TMPDIR: ${shownLeft(left)}` });
+  else if (failed.length === 0) failed.push({ name: null, error: lastLines(output) });
+  return { failed, tap };
+}
+
+// Writes the report of a run that ended: version 1, the tests and the TAP files sorted by file.
+function writeReport(report, results) {
+  const sorted = [...results].sort((a, b) => (a.file < b.file ? -1 : 1));
+  const tests = sorted.flatMap(({ file, failed = [] }) => failed.map(({ name, error }) => ({ file, name, error })));
+  const taps = sorted.filter((result) => result.tap).map(({ file, tap }) => ({ file, path: tap }));
+  try {
+    writeFileSync(join(report.dir, `${report.name}.json`), `${JSON.stringify({ version: 1, tests, taps })}\n`);
+  } catch (error) {
+    report.error ??= error;
+  }
+  if (report.error) process.stderr.write(`report: ${report.error.message}\n`);
+}
+
 // The user settings a developer carries in the shell or in the settings `env`: a test file reads none of them from the ambient
 // environment, it sets the ones it needs (CONTRIBUTING.md). `DEVKIT_SUITE_GIT` is the runner's own and stays.
 const USER_SETTING_VARIABLES = ['DEVKIT_CLAIM_STALE_MS', 'DEVKIT_STATE_DIR', 'DEVKIT_HOOK_LOG', 'DEVKIT_TRAIN_IDLE_MS', 'DEVKIT_POLL_SECONDS', 'DEVKIT_HOST', 'DEVKIT_TEST_CONCURRENCY'];
@@ -458,12 +520,17 @@ function runFile(file, place, options, root, runRoot, running, judged = false) {
   const env = { ...process.env, TMPDIR: folder };
   if (options.realGit) env.DEVKIT_SUITE_GIT = 'real'; // a train branch's whole run is the real-git run (ADR 0041 D-6, D-10)
   for (const name of Object.keys(env)) if (USER_SETTING_VARIABLES.includes(name) || name.startsWith(USER_SETTING_PREFIX)) delete env[name];
+  delete env[REPORT_VARIABLE]; // the run's own: a test that runs a suite or a departure must not write into this run's report
   delete env.NODE_TEST_CONTEXT; // a nested `node --test` would otherwise act as a child runner and write serialized reports
-  const ranFile = join(runRoot, `${String(place).padStart(2, '0')}.ran`); // beside the file's TMPDIR, so the leftover check does not see it
-  const reporters = judged
-    ? [`--test-reporter=${options.reporter}`, '--test-reporter-destination=stdout',
-      `--test-reporter=${new URL('./test-suite-ran.mjs', import.meta.url).href}`, `--test-reporter-destination=${ranFile}`]
-    : [`--test-reporter=${options.reporter}`];
+  const ranFile = `${folder}.ran`; // the reporters' outputs sit beside the file's TMPDIR, so the leftover check does not see them
+  const reporter = (name, destination) => [`--test-reporter=${name}`, `--test-reporter-destination=${destination}`];
+  const own = (script) => new URL(script, import.meta.url).href;
+  const added = [
+    ...(judged ? reporter(own('./test-suite-ran.mjs'), ranFile) : []),
+    ...(options.report ? [...reporter('tap', `${folder}.tap`), ...reporter(own('./test-suite-failed.mjs'), `${folder}.failed`)] : []),
+  ];
+  // Node takes a lone reporter with no destination; beside others every one names its own.
+  const reporters = added.length ? [...reporter(options.reporter, 'stdout'), ...added] : [`--test-reporter=${options.reporter}`];
   const args = ['--test', ...reporters, ...options.patterns, file];
   const startedAt = Date.now();
   process.stdout.write(`start ${file}\n`);
@@ -493,7 +560,8 @@ function runFile(file, place, options, root, runRoot, running, judged = false) {
       const seconds = (Date.now() - startedAt) / 1000;
       if (output && !output.endsWith('\n')) output += '\n';
       process.stdout.write(`=== ${file}\n${output}=== ${file}: ${status} ${seconds.toFixed(1)}s\n`);
-      done({ file, status, seconds, left, none, counts: counts(output) });
+      const reported = options.report && status !== 'pass' ? fileReport(options.report, folder, { status, left, output }) : {};
+      done({ file, status, seconds, left, none, counts: counts(output), ...reported });
     };
     try {
       child = spawn(process.execPath, args, { cwd: root, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -569,9 +637,7 @@ function summary(results, seconds, concurrency, patterns = []) {
     let line = `${result.status} ${result.seconds.toFixed(1)}s ${result.file}`;
     if (result.none) line += ` no test ran under ${patterns.join(' ')}`;
     if (result.left.length) { // LEFT, or FAIL with something left too
-      const shown = result.left.slice(0, LEFT_NAMES_SHOWN).join(', ');
-      const more = result.left.length - LEFT_NAMES_SHOWN;
-      line += ` left: ${shown}${more > 0 ? `, and ${more} more` : ''}`;
+      line += ` left: ${shownLeft(result.left)}`;
     }
     lines.push(line);
   }
@@ -623,6 +689,8 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
   let selection = null;
   let tier = 'full';
   let judgedFiles = new Set();
+  const reportDir = process.env[REPORT_VARIABLE];
+  const report = reportDir ? { dir: reportDir, name: `test-suite-${process.pid}`, error: null } : null;
   try {
     const switched = process.env.DEVKIT_SUITE_GIT;
     if (switched !== undefined && switched !== '' && switched !== 'real') throw new UsageError(`DEVKIT_SUITE_GIT takes real or nothing: ${switched}`); // ADR 0041 D-6: before any file runs
@@ -648,10 +716,12 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
       selection = await selectOwn(root, found.map, files, tier);
       if (selection.kind === 'none') {
         process.stdout.write(`${selectionLines(selection, tier).join('\n')}\n`);
+        if (report) writeReport(report, []);
         return 0;
       }
     }
     options.realGit = selection?.train === true;
+    options.report = report;
     judgedFiles = options.patterns.length === 0 ? new Set()
       : new Set(selection?.kind === 'files' ? selection.files.map(({ file }) => file) : options.only); // a whole-suite run is not judged (D-3)
     const chosen = selection?.kind === 'files' ? selection.files.map(({ file }) => file) : options.only.length ? options.only : files;
@@ -709,6 +779,7 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
     return state.signal === 'SIGINT' ? 130 : 143;
   }
   process.stdout.write(`${summary(results, (Date.now() - startedAt) / 1000, options.concurrency, options.patterns)}\n`);
+  if (report) writeReport(report, results);
   return results.every((result) => result.status === 'pass') ? 0 : 1;
 }
 

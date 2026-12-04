@@ -17,6 +17,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(HERE, '..', '..', '..');
 const SCRIPT = join(REPO_ROOT, 'scripts', 'test-suite.mjs');
 const RAN = join(REPO_ROOT, 'scripts', 'test-suite-ran.mjs');
+const FAILED = join(REPO_ROOT, 'scripts', 'test-suite-failed.mjs');
 // Built from pieces, so the repository scans (the import check, the skip check) do not find them in this file.
 const TEST_EXT = '.test' + '.mjs';
 const IMPORT = 'imp' + 'ort';
@@ -60,7 +61,7 @@ function probe({ name = 'suite-speed probe passes', body = '' } = {}) {
 // The variables a branch or a pull request run sets, blanked in every run of the script, so that the CI environment cannot leak into a
 // test (CONTRIBUTING.md). A test that needs one sets it on purpose.
 // `DEVKIT_TEST_CONCURRENCY` is blank too (helper-conductor D-25): a suite run capped from outside by a conducted run changes no inner run; an empty value is ignored.
-const BLANK_ENV = { GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_EVENT_PATH: '', DEVKIT_BRANCH: '', DEVKIT_CHANGE: '', DEVKIT_BYPASS: '', DEVKIT_TEST_CONCURRENCY: '' };
+const BLANK_ENV = { GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_EVENT_PATH: '', DEVKIT_BRANCH: '', DEVKIT_CHANGE: '', DEVKIT_BYPASS: '', DEVKIT_TEST_CONCURRENCY: '', DEVKIT_TRAIN_REPORT_DIR: '' };
 const GIT_IDENTITY = {
   GIT_AUTHOR_NAME: 'devkit test', GIT_AUTHOR_EMAIL: 'test@devkit.invalid', GIT_COMMITTER_NAME: 'devkit test', GIT_COMMITTER_EMAIL: 'test@devkit.invalid',
   GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null',
@@ -81,6 +82,7 @@ function tree(files, { git = true, link = true } = {}) {
   mkdirSync(join(root, 'scripts'), { recursive: true });
   copyFileSync(SCRIPT, join(root, 'scripts', 'test-suite.mjs'));
   copyFileSync(RAN, join(root, 'scripts', 'test-suite-ran.mjs'));
+  copyFileSync(FAILED, join(root, 'scripts', 'test-suite-failed.mjs'));
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -2225,4 +2227,225 @@ test('fast-suite AC-3 the config and the documents put the direct tier on the ph
   assert.ok(contributing.includes('`direct`'), 'CONTRIBUTING.md does not name the direct key');
   const flow = readFileSync(join(REPO_ROOT, 'docs', 'openspec-flow.md'), 'utf8');
   assert.ok(flow.includes('--own-files --direct'), 'the flow page does not name --own-files --direct');
+});
+
+// ---------------------------------------------------------------- train-failure-record: the failed reporter and the report (D-2, D-3)
+// Invariant: with DEVKIT_TRAIN_REPORT_DIR set, the run writes a version 1 report naming each failing test with its file, full name and
+// error, and keeps the TAP of each failing file; without it nothing changes; no test file sees the variable and the report never changes
+// the exit code. Layer: `scripts/test-suite-failed.mjs` on the installed Node, and the script run in a synthetic tree. Suite: test-suite.
+
+const jsonLines = (text) => text.split('\n').filter((line) => line !== '').map((line) => JSON.parse(line));
+
+// The chunks the failed reporter yields for hand-built events.
+async function reported(events) {
+  const { default: failed } = await import(pathToFileURL(FAILED).href);
+  const source = (async function* () { yield* events; })();
+  const seen = [];
+  for await (const chunk of failed(source)) seen.push(chunk);
+  return jsonLines(seen.join(''));
+}
+
+test('train-failure-record D-3 the failed reporter names a nested test by its parents, skips the file wrapper and a parent failed only by its subtests', () => {
+  const folder = tmpFolder('devkit-failed-');
+  const head = `${IMPORT} { describe, it, test } ${FROM} 'node:test';\n`;
+  writeFileSync(join(folder, `nested${TEST_EXT}`), `${head}`
+    + "test('outer', async (t) => {\n  await t.test('inner', () => { throw new Error('inner broke'); });\n  await t.test('fine', () => {});\n});\n"
+    + "describe('group', () => {\n  it('thrown text', () => { throw 'only a string'; });\n});\n"
+    + "test('alone', () => { throw new TypeError('alone broke'); });\n");
+  writeFileSync(join(folder, `load${TEST_EXT}`), "throw new Error('at load');\n");
+  const lines = (file) => {
+    const env = { ...process.env };
+    delete env.NODE_TEST_CONTEXT;
+    const r = spawnSync(process.execPath, ['--test', `--test-reporter=${pathToFileURL(FAILED).href}`, '--test-reporter-destination=stdout', file], { cwd: folder, env, encoding: 'utf8' });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    return jsonLines(r.stdout);
+  };
+  const nested = lines(`nested${TEST_EXT}`);
+  assert.deepEqual(nested.map((l) => l.name), ['outer > inner', 'group > thrown text', 'alone']);
+  assert.deepEqual(nested.map((l) => Object.keys(l)), [['name', 'error'], ['name', 'error'], ['name', 'error']]);
+  assert.match(nested[0].error, /^Error: inner broke\n\s+at /, 'the stack of the cause, not of the wrapping ERR_TEST_FAILURE');
+  assert.equal(nested[1].error, 'only a string');
+  assert.match(nested[2].error, /^TypeError: alone broke\n/);
+  assert.deepEqual(lines(`load${TEST_EXT}`), [], 'the wrapper of a file that throws at load is no test');
+});
+
+// Invariant (readiness note on D-3): the reporter gets no file argument, so the file's own wrapper event is the one at nesting 0 whose
+// relative `name` is its absolute `file` seen from the working folder; a test whose name is only the end of that path is a test.
+test('train-failure-record D-3 the wrapper is told by relating the relative name to the absolute file; a test named like the end of the path is kept', async () => {
+  const rel = `${HOOKS}/b${TEST_EXT}`;
+  const file = join(process.cwd(), rel);
+  const fail = (name, nesting, error = { failureType: 'testCodeFailure', cause: 'x' }) => ({ type: 'test:fail', data: { name, nesting, file, details: { error } } });
+  const start = (name, nesting) => ({ type: 'test:start', data: { name, nesting, file } });
+  const seen = await reported([
+    start(rel, 0), fail(rel, 0),
+    start(`b${TEST_EXT}`, 0), fail(`b${TEST_EXT}`, 0),
+    start('parent', 0), start(rel, 1), fail(rel, 1), fail('parent', 0, { failureType: 'subtestsFailed', cause: '1 subtest failed' }),
+    start('no cause', 0), fail('no cause', 0, { failureType: 'testCodeFailure', stack: 'Error: bare\n    at here' }),
+  ]);
+  assert.deepEqual(seen, [
+    { name: `b${TEST_EXT}`, error: 'x' },
+    { name: `parent > ${rel}`, error: 'x' },
+    { name: 'no cause', error: 'Error: bare\n    at here' },
+  ]);
+});
+
+const R_BAD = `${HOOKS}/bad${TEST_EXT}`;
+const R_GOOD = `${HOOKS}/good${TEST_EXT}`;
+// A file with one failing test inside a parent and one passing sibling; `pad` makes it the larger file, which the runner starts first.
+const failingFile = (parent, child, error, pad = 0) => [
+  `${IMPORT} { test } ${FROM} 'node:test';`,
+  `test(${JSON.stringify(parent)}, async (t) => {`,
+  `  await t.test(${JSON.stringify(child)}, () => { throw new Error(${JSON.stringify(error)}); });`,
+  '});',
+  `test('${parent} sibling passes', () => {});`,
+  `// ${'-'.repeat(pad)}`,
+  '',
+].join('\n');
+
+// Runs the copy of the script with the report folder set to a fresh one; `files` lists what the folder holds afterwards.
+async function reportRun(root, args = [], { env = {}, folder = tmpFolder('devkit-suite-report-') } = {}) {
+  const running = start(root, args, { env: { ...env, DEVKIT_TRAIN_REPORT_DIR: folder } });
+  const out = await running.done;
+  const own = `test-suite-${running.child.pid}`;
+  const files = existsSync(folder) ? readdirSync(folder, { recursive: true }).map(String).sort() : [];
+  const report = files.includes(`${own}.json`) ? JSON.parse(readFileSync(join(folder, `${own}.json`), 'utf8')) : null;
+  return { out, folder, own, files, report };
+}
+
+// A test that is green on the code before the report: it holds the "without the variable" half of AC-9.
+test('train-failure-record AC-9 without DEVKIT_TRAIN_REPORT_DIR the runner writes no report and runs as before', async () => {
+  const listing = "readdirSync(join(process.env.TMPDIR, '..')).filter((name) => !/^\\d\\d$/.test(name))";
+  const root = tree({ [R_BAD]: probe({ name: 'report probe fails with no folder', body: `assert.deepEqual(${listing}, []);\nassert.fail('on purpose');` }) });
+  const out = await run(root, []);
+  assert.equal(out.code, 1, either(out));
+  assert.match(out.stdout, /on purpose/, 'the file failed on its own assertion: its run root holds no .tap and no .failed');
+  assert.equal(out.stderr, '');
+  assert.deepEqual(readdirSync(out.base), []);
+  assert.equal(gitIn(root, 'status', '--porcelain'), '', 'nothing was written in the tree');
+});
+
+test('train-failure-record AC-9 a failing test is reported with its file, full name and error, and only its file\'s TAP is kept', async () => {
+  const other = `${HOOKS}/another${TEST_EXT}`;
+  const root = tree({
+    [R_BAD]: failingFile('outer', 'inner', 'the bad one broke', 600), // the larger file: started first, reported second
+    [other]: failingFile('first', 'child', 'another broke'),
+    [R_GOOD]: probe({ name: 'report probe passes' }),
+  });
+  const { out, folder, own, files, report } = await reportRun(root);
+  assert.equal(out.code, 1, either(out));
+  assert.deepEqual(Object.keys(report), ['version', 'tests', 'taps']);
+  assert.equal(report.version, 1);
+  assert.deepEqual(report.tests.map((t) => [t.file, t.name]), [[other, 'first > child'], [R_BAD, 'outer > inner']]);
+  assert.match(report.tests[1].error, /^Error: the bad one broke\n\s+at /);
+  assert.deepEqual(report.taps.map((t) => t.file), [other, R_BAD]);
+  for (const { path } of report.taps) assert.match(path, new RegExp(`^${own}/\\d\\d\\.tap$`));
+  assert.deepEqual(files, [own, ...report.taps.map((t) => t.path), `${own}.json`].sort(), 'no TAP of the passing file');
+  const tap = readFileSync(join(folder, report.taps[1].path), 'utf8');
+  assert.match(tap, /^TAP version 13$/m);
+  assert.match(tap, /not ok 1 - inner/);
+  assert.equal(out.stderr, '');
+  assert.deepEqual(readdirSync(out.base), [], 'the run root is gone');
+});
+
+// Invariant (readiness note on D-2): a file of a whole-suite run is not judged and its reporter had no destination; with the two report
+// reporters beside it Node takes the arguments only when that reporter names stdout.
+test('train-failure-record AC-9 D-2 with the folder set, a whole-suite run\'s file keeps its own reporter on stdout beside the two report reporters', async () => {
+  const root = tree({ [R_GOOD]: probe({ name: 'report probe seen on stdout' }) });
+  for (const [args, shown] of [[[], /✔ report probe seen on stdout/], [['--reporter=tap'], /^ok 1 - report probe seen on stdout$/m]]) {
+    const { out, report } = await reportRun(root, args);
+    assert.equal(out.code, 0, either(out));
+    assert.match(out.stdout, shown);
+    assert.ok(!either(out).includes('--test-reporter-destination'), either(out));
+    assert.match(out.stdout, /suite: 1 files, /);
+    assert.notEqual(report, null);
+  }
+});
+
+test('train-failure-record AC-9 a file that throws at load or leaves a file is reported with no test name and the end of its output or its names', async () => {
+  const load = `${HOOKS}/load${TEST_EXT}`;
+  const left = `${HOOKS}/left${TEST_EXT}`;
+  const many = `${HOOKS}/many${TEST_EXT}`;
+  const root = tree({
+    [load]: "for (let i = 1; i <= 40; i += 1) process.stderr.write(`noise ${i}.\\n`);\nthrow new Error('broke at load');\n",
+    [left]: probe({ name: 'report probe leaves a folder', body: "mkdirSync(join(process.env.TMPDIR, 'left-behind'));" }),
+    [many]: probe({ name: 'report probe leaves twelve', body: "for (let i = 0; i < 12; i += 1) writeFileSync(join(process.env.TMPDIR, 'f' + String(i).padStart(2, '0')), '');" }),
+  });
+  const { out, folder, report } = await reportRun(root);
+  assert.equal(out.code, 1, either(out));
+  assert.deepEqual(report.tests.map((t) => [t.file, t.name]), [[left, null], [load, null], [many, null]]);
+  const error = Object.fromEntries(report.tests.map((t) => [t.file, t.error]));
+  assert.equal(error[left], 'left in its TMPDIR: left-behind');
+  assert.equal(error[many], 'left in its TMPDIR: f00, f01, f02, f03, f04, f05, f06, f07, f08, f09, and 2 more');
+  const printed = out.stdout.split(`=== ${load}\n`)[1].split(`=== ${load}: `)[0].replace(/\n$/, '').split('\n');
+  assert.ok(printed.length > 20, 'the output is longer than the part kept');
+  assert.equal(error[load], printed.slice(-20).join('\n'), 'the last 20 lines of the file\'s output');
+  assert.deepEqual(report.taps.map((t) => t.file), [left, load, many]);
+  for (const { path } of report.taps) assert.match(readFileSync(join(folder, path), 'utf8'), /^TAP version 13$/m);
+});
+
+test('train-failure-record AC-9 a line of the failed reporter\'s file that is cut or is no failing test is skipped', () => {
+  const good = { name: 'a > b', error: 'Error: x' };
+  const text = [JSON.stringify(good), 'null', '7', JSON.stringify({ name: 'no error' }), JSON.stringify({ name: 3, error: 'x' }), JSON.stringify({ ...good, more: 1 }), '{"name":"cut', ''].join('\n');
+  assert.deepEqual(suiteScript.failedTests(text), [good, good]);
+  assert.deepEqual(suiteScript.failedTests(''), []);
+});
+
+test('train-failure-record AC-9 a green run writes an empty report and exits 0; the report never changes the exit code', async () => {
+  const empty = { version: 1, tests: [], taps: [] };
+  const green = await reportRun(tree({ [R_GOOD]: probe() }));
+  assert.equal(green.out.code, 0, either(green.out));
+  assert.deepEqual(green.report, empty);
+  assert.deepEqual(green.files, [`${green.own}.json`]);
+
+  const none = tree(eFiles());
+  commitOnBranch(none, { 'docs/guide.md': '# guide\n' });
+  const nothing = await reportRun(none, ['--own-files']);
+  assert.equal(nothing.out.code, 0, either(nothing.out));
+  assert.match(nothing.out.stdout, /^selected no test file: /m);
+  assert.deepEqual(nothing.report, empty);
+
+  const usage = await reportRun(tree({ [R_GOOD]: probe() }), ['--no-such-option']);
+  assert.equal(usage.out.code, 2, either(usage.out));
+  assert.deepEqual(usage.files, []);
+
+  // A folder that is not there is not made; the run says so once and keeps its exit code, green or red.
+  for (const [files, code] of [[{ [R_GOOD]: probe() }, 0], [{ [R_BAD]: failingFile('outer', 'inner', 'x'), [R_GOOD]: probe() }, 1]]) {
+    const folder = join(tmpFolder('devkit-suite-report-'), 'missing');
+    const lost = await reportRun(tree(files), [], { folder });
+    assert.equal(lost.out.code, code, either(lost.out));
+    assert.equal(existsSync(folder), false);
+    assert.match(lost.out.stderr, /^report: .*ENOENT.*\n$/, 'one line');
+    assert.match(lost.out.stdout, /^suite: /m);
+  }
+});
+
+test('train-failure-record AC-9 an interrupted run writes no report', async () => {
+  const marks = tmpFolder('devkit-suite-marks-');
+  const root = tree({ [R_BAD]: probe({ name: 'report probe waits', body: "writeFileSync(join(process.env.PROBE_MARKS, 'up'), '1');\nawait new Promise((resolve) => setTimeout(resolve, 30000));" }) });
+  const folder = tmpFolder('devkit-suite-report-');
+  const running = start(root, [], { env: { PROBE_MARKS: marks, DEVKIT_TRAIN_REPORT_DIR: folder } });
+  const deadline = Date.now() + 20_000;
+  while (!existsSync(join(marks, 'up'))) {
+    if (Date.now() > deadline) {
+      running.child.kill('SIGKILL');
+      assert.fail(`the probe never started: ${running.seen.stdout}${running.seen.stderr}`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  running.child.kill('SIGTERM');
+  const out = await running.done;
+  assert.equal(out.code, 143, either(out));
+  // The report is the JSON file; a TAP of a file that ended while the run stopped may be there, and no departure reads it without one.
+  assert.deepEqual(readdirSync(folder).filter((name) => name.endsWith('.json')), []);
+});
+
+test('train-failure-record AC-9 a test file does not see DEVKIT_TRAIN_REPORT_DIR', async () => {
+  const marks = tmpFolder('devkit-suite-marks-');
+  const body = "writeFileSync(join(process.env.PROBE_MARKS, 'seen.json'), JSON.stringify({ has: 'DEVKIT_TRAIN_REPORT_DIR' in process.env }));";
+  const root = tree({ [R_GOOD]: probe({ name: 'report probe records the variable', body }) });
+  for (const value of [tmpFolder('devkit-suite-report-'), '']) {
+    const out = await run(root, [], { env: { PROBE_MARKS: marks, DEVKIT_TRAIN_REPORT_DIR: value } });
+    assert.equal(out.code, 0, either(out));
+    assert.deepEqual(JSON.parse(readFileSync(join(marks, 'seen.json'), 'utf8')), { has: false }, `set to ${JSON.stringify(value)}`);
+  }
 });

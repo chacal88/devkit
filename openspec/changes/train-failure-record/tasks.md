@@ -46,24 +46,24 @@ once.
 
 ## 1. The runner's report (phase 1)
 
-- [ ] 1.1 Add `scripts/test-suite-failed.mjs` (D-3), with T-6 in
+- [x] 1.1 Add `scripts/test-suite-failed.mjs` (D-3), with T-6 in
   `plugins/openspec/hooks/test-suite.test.mjs` written first; in the same commit add the key
   `scripts/test-suite-failed.mjs` to `scripts/test-map.json` with the two test files of D-13, and make
   `tree()` of `test-suite.test.mjs` copy the new reporter beside `test-suite-ran.mjs`. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record D-3"` green, and
   `node scripts/test-suite.mjs --own-files --direct` prints no map problem.
-- [ ] 1.2 In `scripts/test-suite.mjs#runFile` and `#main` (D-2): the two reporters per file when the
+- [x] 1.2 In `scripts/test-suite.mjs#runFile` and `#main` (D-2): the two reporters per file when the
   variable is set, the deletion of `DEVKIT_TRAIN_REPORT_DIR` from every child, `result.failed` and
   `result.tap` in `finish` (the `FAIL` and `LEFT` entries with no test name), the report written after
   the summary, none on an interrupt or a usage error, the empty report for an `--own-files` run that
   selected nothing, and one header-comment line. Tests T-1 to T-5 in `test-suite.test.mjs`, written
   first. Check: `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-9"` green, and
   `node scripts/test-suite.mjs --test-name-pattern="^suite-speed env"` green.
-- [ ] 1.3 `CONTRIBUTING.md`, the suite's environment paragraph (D-12): the runner removes
+- [x] 1.3 `CONTRIBUTING.md`, the suite's environment paragraph (D-12): the runner removes
   `DEVKIT_TRAIN_REPORT_DIR` from each file and, when it is set, writes the report with each failing
   file's TAP; no measured time is edited. Check: `python3 scripts/check.py` green and
   `node scripts/test-suite.mjs --test-name-pattern="^suite-speed AC-8"` green.
-- [ ] 1.4 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; AC-9.
+- [x] 1.4 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; AC-9.
 
 ## 2. The departure's helpers (phase 2)
 
