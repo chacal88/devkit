@@ -4,9 +4,9 @@
 - Accepted by: the owner, on 2026-11-28, in the approval of the plan of change multi-roadmaps (openspec/changes/multi-roadmaps/approval.md)
 - Date: 2026-11-28
 - Change: multi-roadmaps
-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
-  decision 3), so the delivery of its change gives it the next free number on the base and rewrites
-  its citations outside `openspec/changes/`
+- Number: 0039, given by hand before the delivery train, in commit 1fcd12d9 of change multi-roadmaps
+  (2026-11-29), because the train renumbers a record at the join and the links of the change's files
+  did not follow
 - Relies on: ADR 0020 (0020-a-change-can-run-on-another-machine.md), decisions 2 and 3, the
   person's `machines` setting and the places of each machine; ADR 0021
   (0021-a-roadmap-run-opens-every-change-at-its-start.md), decision 6, the fields of the run's
