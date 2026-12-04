@@ -9,7 +9,7 @@ Classification: domain=process type=feature flags=[contract] (confirmed)
 
 ## Assumptions
 
-- The draft rule holds only in a project with a delivery train; it applies to a change's pull request and to an archive's (answered by the coordinator).
+- The draft rule holds only in a project with a delivery train; it applies to a change's pull request and to an archive's (answered by the coordinator). A pull request that boards no train (in a conducted run, one whose every file is under `openspec/`, ADR 0044) keeps today's steps (readiness round 1, finding 5).
 - The flow never opens a draft and never runs `gh pr ready`.
 - Taking a pull request off is `plugins/openspec/hooks/train-loop.mjs depart --leave <pull request number> --why <reason>`, repeatable in pairs; the session adds the flags only on the owner's written request; there is no label and no setting.
 - A pull request taken off this way is listed in the train record's `## Left` table with `Why` = `held` and the reason in `Detail`.
@@ -20,11 +20,11 @@ Classification: domain=process type=feature flags=[contract] (confirmed)
 
 - AC-1: In a train project, a change whose pull request is a draft and meets every other boarding item is not boarded; its next step ends waiting for the owner to mark the pull request ready for review, and no command marks it ready.
 - AC-2: In a train project, an archive whose pull request is a draft and meets every other boarding item is not boarded, and its run ends the same way.
-- AC-3: A pull request that is not a draft and meets every boarding item still boards, change and archive; in a project with no train, a draft changes no step.
+- AC-3: A pull request that is not a draft and meets every boarding item still boards, change and archive; in a project with no train, and for a pull request that boards no train (in a conducted run, one whose every file is under `openspec/`), a draft changes no step.
 - AC-4: A departure lists a draft pull request that meets every other boarding item in `skipped` with the reason `its pull request is a draft`, and does not join it.
 - AC-5: `depart --leave <n> --why <reason>` does not join pull request `<n>`, joins the other boarded ones, and writes `<n>` in the record's `## Left` table with `Why` `held` and the reason in `Detail`; two pairs take two pull requests off.
 - AC-6: `depart --leave <n>` where `<n>` is not in the boarded set refuses the departure before any branch, worktree or commit is made, naming `<n>`.
-- AC-7: An empty reason, a reason holding `|`, a backtick or a line break, a `--leave` without its `--why`, and a `--why` without its `--leave` are each refused, naming what is wrong, and nothing is built.
+- AC-7: An empty reason, a reason holding `|`, a backtick or a line break, a `--leave` without its `--why`, a `--why` without its `--leave`, a `--leave` value that is not a pull request number, and a number given twice are each refused, naming what is wrong, and nothing is built.
 - AC-8: `depart --update` with `--leave` is refused.
 - AC-9: A departure whose every boarded pull request is taken off ends `empty`, creates no train branch, and its reply says those pull requests stay boarded for the next departure.
 - AC-10: A change listed as `held` at its pull request's head waits on GitHub while that train's pull request is open; after it is merged or closed the change is handed to the implementer to merge the base branch and address the stated reason; at a new head the entry no longer applies and it can board again.

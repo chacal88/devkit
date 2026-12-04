@@ -36,15 +36,18 @@ The devkit flow never opens a draft and never marks one ready
 1. In a project with a delivery train, a pull request that is a draft does not board, whether it
    carries a change or an archive. Its next step ends waiting for the owner to mark it ready for
    review; no command of the flow marks it ready. A departure lists it in `skipped` with the reason
-   `its pull request is a draft`. In a project with no train a draft changes no step.
+   `its pull request is a draft`. In a project with no train a draft changes no step. A draft pull
+   request that boards no train anyway (in a conducted run, a pull request whose every file is under
+   `openspec/`, ADR 0044) keeps today's steps.
 2. A departure can take boarded pull requests off: `train-loop.mjs depart --leave <number> --why
    <reason>`, the pair repeatable. The session adds the flags only on the owner's written request;
    there is no label and no setting for it.
 3. The flags are a contract that refuses before anything is built (no branch, worktree or commit):
-   a number outside the boarded set, an empty reason, a reason holding `|`, a backtick or a line
-   break, a `--leave` without its `--why` or a `--why` without its `--leave`, and `--leave` with
-   `depart --update` are each refused, naming what is wrong. Taking a pull request off a train that
-   already departed stays out: the owner closes the train's pull request and departs again.
+   a `--leave` value that is not a number, a number given twice, a number outside the boarded set,
+   an empty reason, a reason holding `|`, a backtick or a line break, a `--leave` without its
+   `--why` or a `--why` without its `--leave`, and `--leave` with `depart --update` are each
+   refused, naming what is wrong. Taking a pull request off a train that already departed stays
+   out: the owner closes the train's pull request and departs again.
 4. A pull request taken off is written in the train record's `## Left` table with `Why` = `held`
    and the owner's reason in `Detail`. `held` is the third value of that column, beside `conflict`
    and `red`, and every reader of the record (the delivery checker, `devkit-reviews`) accepts it.

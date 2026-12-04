@@ -92,15 +92,16 @@ the owner with the reason the record gives.
 
 #### Scenario: An archive held by the owner
 - **WHEN** train 4 lists the archive of `delta` as left `held` at its head with the reason `wait for the owner's review` and train 4 merged
-- **THEN** the run stops for the owner naming train 4 and that reason, nothing is merged, and the archive does not board again at that head
+- **THEN** the run stops for the owner with a reply naming train 4 and that reason, nothing is merged, and the archive does not board again at that head
 
 ## ADDED Requirements
 
 ### Requirement: A draft pull request waits for the owner to mark it ready
 In a train project, a change or an archive whose pull request is a draft and meets every other boarding
 item SHALL not be boarded: its run SHALL end waiting for the owner to mark the pull request ready for
-review, and no step of the flow SHALL mark a pull request ready. In a project with no train, a draft
-SHALL change no step.
+review, and no step of the flow SHALL mark a pull request ready. In a project with no train, and for a
+pull request that boards no train (in a conducted run, one whose every file is under `openspec/`), a
+draft SHALL change no step.
 
 #### Scenario: A draft change
 - **WHEN** a change of a train project meets every boarding item and GitHub reports its pull request as a draft
@@ -117,6 +118,10 @@ SHALL change no step.
 #### Scenario: A project with no train
 - **WHEN** a project with no `devkit.delivery.train` has a change whose pull request is a draft
 - **THEN** the change's next step is the one it would be if the pull request were not a draft
+
+#### Scenario: A conducted archive with only openspec files
+- **WHEN** in a conducted run of a train project an archive pull request whose every file is under `openspec/` is a draft and passes every other item
+- **THEN** it boards no train, and its next step is the one it would be if the pull request were not a draft
 
 ### Requirement: A departure lists a draft as skipped
 A departure SHALL not join a pull request that is a draft and SHALL list it in `skipped` with the reason
@@ -153,6 +158,14 @@ an empty reason, a reason holding `|`, a backtick or a line break, and `--leave`
 #### Scenario: A number outside the boarded set
 - **WHEN** the departure runs with `--leave 99 --why "x"` and pull request 99 is not boarded
 - **THEN** the departure is refused naming 99, and no train branch, worktree, commit or lock exists afterwards
+
+#### Scenario: A value that is not a pull request number
+- **WHEN** the departure runs with `--leave abc --why "x"`
+- **THEN** the departure is refused naming `abc` as not a pull request number, and nothing is built
+
+#### Scenario: A number given twice
+- **WHEN** the departure runs with `--leave 12 --why "x" --leave 12 --why "y"`
+- **THEN** the departure is refused naming 12 as given twice, and nothing is built
 
 #### Scenario: A reason that would break the record
 - **WHEN** the reason of a `--leave` is empty, or holds `|`, a backtick or a line break
