@@ -28,12 +28,12 @@ ADR is edited. The files of this folder link nothing outside it: paths outside i
 
 ## 1. The line rule on the train check
 
-- [ ] 1.1 Conductor: commit the plan files of this folder. When
+- [x] 1.1 Conductor: commit the plan files of this folder. When
   `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing is merged; otherwise run
   `git merge --no-ff origin/main` and, when it brings a file the design names, edit `proposal.md`,
   `design.md` and `tasks.md` in the same commit (CLAUDE.md). Done when that command exits 0 and
   `openspec validate train-ci-citation-allowlist --type change --strict` passes.
-- [ ] 1.2 Write the tests of design D-6 in `plugins/openspec/hooks/delivery-train-after.test.mjs`
+- [x] 1.2 Write the tests of design D-6 in `plugins/openspec/hooks/delivery-train-after.test.mjs`
   (the six `--ci` tests on a hand train built by `numberingTrain` with its new options, each calling
   `realGit(t)` first; the `citationLinesNumbered` tests, one per guard of D-2 rules 1-5; the
   record-selection tests over two commits of a scratch repository through the `join-citations` item
@@ -44,45 +44,45 @@ ADR is edited. The files of this folder link nothing outside it: paths outside i
   `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs plugins/openspec/hooks/release-note.test.mjs`
   saved to `proof/red-1.txt`, every new test failing but the guards of today, and every existing test
   of both files passing.
-- [ ] 1.3 Move `rewriteCitations` unchanged from `plugins/openspec/hooks/release-merge.mjs:323-326` to
+- [x] 1.3 Move `rewriteCitations` unchanged from `plugins/openspec/hooks/release-merge.mjs:323-326` to
   `plugins/openspec/hooks/deliver-check.mjs` beside `adrNumberRe`; `release-merge.mjs` imports it
   and adds it to its `export { ... }` line (D-4). Check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/release-note.test.mjs plugins/openspec/hooks/release-merge.test.mjs`
   green, the identity test of 1.2 included.
-- [ ] 1.4 In `plugins/openspec/hooks/deliver-check.mjs`, the exported pure
+- [x] 1.4 In `plugins/openspec/hooks/deliver-check.mjs`, the exported pure
   `citationLinesNumbered(beforeText, afterText, path, records, changes)` and the internal
   `joinCitationEdit(root, before, after, path, ctx)` with the records the commit numbered (D-2);
   `releaseOnlyEdit`, `releaseContext`, `maskRelease`, `maskCitations` and `staleness` unchanged.
   Check: the `citationLinesNumbered` tests of 1.2 green under
   `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs`.
-- [ ] 1.5 In `plugins/openspec/hooks/deliver-check.mjs`, the exported `trainOwnAccepts(root, { record,
+- [x] 1.5 In `plugins/openspec/hooks/deliver-check.mjs`, the exported `trainOwnAccepts(root, { record,
   releaseFile, changes })` with the six items of D-1 in that order, the exported
   `trainCommitOutside(root, c, parents, accepts)`, and `trainCheck` calling both, its refusal built
   from the items' `says` as D-3 writes it (D-1, D-3). Check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs plugins/openspec/hooks/roadmap-named.test.mjs`
   green, the record-selection tests of 1.2 and the unchanged tests of D-6's second list included.
-- [ ] 1.6 In `docs/openspec-flow.md`, the CI section's sentence on the train's own commits (`:759`)
+- [x] 1.6 In `docs/openspec-flow.md`, the CI section's sentence on the train's own commits (`:759`)
   and the delivery-train subsection's last sentence (`:751`) as D-8 says, keeping the phrase the docs
   test at `delivery-train-after.test.mjs:199` matches. Check: that docs test green and
   `python3 scripts/check.py` passes.
-- [ ] 1.7 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green,
+- [x] 1.7 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green,
   its `selected` lines naming `plugins/openspec/hooks/delivery-train-after.test.mjs` (D-7); AC-1,
   AC-2, AC-4, AC-5.
 
 ## 2. The replay of train 32 and the evidence
 
-- [ ] 2.1 Write `openspec/changes/train-ci-citation-allowlist/proof/train-32-replay.mjs` as D-5 says
+- [x] 2.1 Write `openspec/changes/train-ci-citation-allowlist/proof/train-32-replay.mjs` as D-5 says
   and save the output of
   `node openspec/changes/train-ci-citation-allowlist/proof/train-32-replay.mjs` to
   `openspec/changes/train-ci-citation-allowlist/proof/train-32-replay.txt`. Check: it exits 0, its
   `new rule refuses:` line names no path of `openspec/changes/git-seam-tests/`, and its
   `base rule refuses:` line names exactly `openspec/changes/git-seam-tests/evidence.md` and
   `openspec/changes/git-seam-tests/proof/train-head.txt` (AC-3).
-- [ ] 2.2 Check that no accepted ADR changed and the correction is recorded (AC-5):
+- [x] 2.2 Check that no accepted ADR changed and the correction is recorded (AC-5):
   `git diff --stat origin/main...HEAD -- docs/adr` and `git diff --stat HEAD -- docs/adr` print nothing (the three-dot form, so an ADR that lands on `origin/main` after task 1.1 is not read as this change's), and `proposal.md`, "Why", states that the
   check already accepted the rewrites in a boarded change's folder since `b7169356` and that train 32
   hit only the two files that quoted the number.
-- [ ] 2.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate train-ci-citation-allowlist --type change --strict`
+- [x] 2.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate train-ci-citation-allowlist --type change --strict`
   green; AC-1, AC-2, AC-3, AC-4, AC-5.
 
 ## Workflow follow-up

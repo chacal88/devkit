@@ -386,6 +386,13 @@ test('release-note AC-5 rewrite: ADR [<slug>] becomes ADR <NNNN> and <slug>.md b
   assert.equal(R.rewriteCitations(text, 'feat', '0002', 'docs/x.md'), `ADR 0002 and docs/adr/0002-feat.md, (feat.md), adr/0002-feat.md.\n${not}`, 'elsewhere only a form whose folder part is an ADR folder');
 });
 
+// Invariant: the train check accepts the join's own rewrite, so both read one definition; layer: the module boundary of deliver-check.mjs
+// and release-merge.mjs (train-ci-citation-allowlist D-4); suite: this file.
+test('release-note train-ci-citation-allowlist D-4: the join and the train check share one rewriteCitations', () => {
+  assert.equal(typeof D.rewriteCitations, 'function');
+  assert.equal(R.rewriteCitations, D.rewriteCitations);
+});
+
 // Review round 1 (code-quality F2, D-19): the file form names a record only where its folder part is an ADR folder, or with no folder
 // part inside an ADR folder; a document elsewhere that shares the slug's name keeps every link to it.
 test('release-note AC-5 rewrite: a change named like another document leaves its links alone', () => {
