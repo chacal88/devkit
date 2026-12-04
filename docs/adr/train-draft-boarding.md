@@ -1,6 +1,7 @@
 # ADR [train-draft-boarding]: A draft pull request does not board the train, and a departure takes a boarded pull request off only on the owner's written request, with a stated reason
 
-- Status: proposed
+- Status: accepted
+- Accepted by: the owner, on 2026-12-04, in the approval of the plan of change train-draft-boarding (openspec/changes/train-draft-boarding/approval.md)
 - Date: 2026-12-04
 - Change: train-draft-boarding
 - Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
