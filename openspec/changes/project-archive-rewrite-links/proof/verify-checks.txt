@@ -1,0 +1,42 @@
+HEAD c78fc4feb2f6d06919fd8ceb2859007e32f85d70
+
+$ node scripts/test-suite.mjs --test-name-pattern=^project-archive-rewrite-links  plugins/openspec/hooks/project-loop-rounds.test.mjs
+start plugins/openspec/hooks/project-loop-rounds.test.mjs
+=== plugins/openspec/hooks/project-loop-rounds.test.mjs
+✔ project-archive-rewrite-links AC-1 AC-2 AC-3 the slice archive rewrites the link that left the folder, leaves the others and prints the same body (2552.370547ms)
+✔ project-archive-rewrite-links AC-4 a rewrite that fails after the move exits 3 with the helper's message and says the folder was already moved (2772.987746ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5484.322304
+=== plugins/openspec/hooks/project-loop-rounds.test.mjs: pass 5.6s
+pass 5.6s plugins/openspec/hooks/project-loop-rounds.test.mjs
+suite: 1 files, 2 tests, 2 pass, 0 fail, 5.6s, concurrency 6
+exit: 0
+
+$ openspec validate project-archive-rewrite-links --type change --strict
+Change 'project-archive-rewrite-links' is valid
+exit: 0
+
+$ claude plugin validate .
+Validating marketplace manifest: /home/kaue/repos/devkit/.claude/worktrees/project-archive-rewrite-links/.claude-plugin/marketplace.json
+
+Validating hooks: /home/kaue/repos/devkit/.claude/worktrees/project-archive-rewrite-links/plugins/panel/hooks/hooks.json
+
+  ❯ ./register.tsx hooks: session.start, turn.complete, command.run{command=devkit-panel}, tool.call{tool=mcp__devkit-panel__status}, ui.render{component=Pane, requestId=devkit-panel} (default matcher key: plugin), ui.render{component=Pane, requestId=devkit-panel-detail} (default matcher key: plugin), ui.close{id=devkit-panel-detail}, ui.render{component=AbovePrompt} (default matcher key: plugin)
+  ❯ ./register.tsx gating hook with .catch: command.run{command=devkit-panel}
+  ❯ ./register.tsx gating hook with .catch: tool.call{tool=mcp__devkit-panel__status}
+  ❯ ./register.tsx gating hook without .catch: ui.close{id=devkit-panel-detail}
+  ❯ ./register.tsx calls: $.clock.every, $.clock.now (via drawnNow, readOnce), $.command.register, $.env.get (via locateChecker), $.fs.exists (via devkitConfig, readJson, readSessionChange), $.fs.read (via devkitConfig, readChangePhases, readChangeSummary, readDocument, readJson), $.process.run (via readJson, readSessionChange), $.session.root, $.state.get, $.state.set, $.tool.register, $.ui.close (via closeDetail, togglePane), $.ui.open (via openDetail, openPane), $.ui.panes (via isPaneUp), $.ui.resolve
+  ❯ ./register.tsx env writes: nothing
+  ❯ ./register.tsx env reads: HOME
+  ❯ ./register.tsx state writes: devkit-panel.detail, devkit-panel.isReading, devkit-panel.sessionChange, devkit-panel.shown, devkit-panel.unfolded, devkit-panel.view
+  ❯ ./register.tsx state reads: devkit-panel.detail, devkit-panel.isReading, devkit-panel.sessionChange, devkit-panel.shown, devkit-panel.unfolded, devkit-panel.view
+
+✔ Validation passed
+exit: 0
+
