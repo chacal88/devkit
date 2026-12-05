@@ -7,7 +7,9 @@ the record is `docs/adr/train-head-gate.md`, cited `ADR [train-head-gate]`). Bas
 `3635e699` (train 37), merged into the branch at `42460764`. Every path, function and line named here
 is the tree at `42460764`; the merge changed no file under `plugins/` or `scripts/`, nor
 `openspec/config.yaml`, `CONTRIBUTING.md`, `docs/openspec-flow.md` or ADR 0022, so the line numbers
-read at `e5d78f9f` still hold.
+read at `e5d78f9f` still hold. Exception: `origin/main` at `ed2bbf2a` (train 41,
+`train-ci-citation-allowlist`) was merged at `fc9c66c7`; the `release-merge.mjs` lines of D-8 and
+the `rewriteCitations` references of H5 and D-15 are read at `fc9c66c7`.
 
 ## Context
 
@@ -703,13 +705,13 @@ as `boardedSet` does (train-loop.mjs 295). `node scripts/test-suite.mjs --own-fi
 files off `origin/<base>` in any worktree of the repository (`deliver-check.mjs#branchOwnPaths`).
 Node's `spawn` with `detached: true` makes a process group on macOS and Linux. `release-merge.mjs`
 exits 2 in exactly the shapes D-8's `classifyJoin` lists (`release-merge.mjs` at this commit; a
-new shape the sibling changes add is an `error` unless it names paths with no `error`). The
+new shape the sibling changes add is an `error` unless it names paths with no `error`; train 41 added none). The
 installed devkit-openspec ignores the new `delivery` key (`guard.mjs:187`), so declaring it in phase
 2 does not change what the installed hooks do in this worktree.
 
 **Dependencies.** ADR 0041 (`git-seam-tests`, archived): `spawnGit` and `realGit`. ADR 0034, 0040:
 the join. `train-ci-citation-allowlist` on `main` before this change's pull request boards
-(requirements, Evidence plan notes).
+(requirements, Evidence plan notes). Met: train 41 brought it (`ed2bbf2a`).
 
 ## Open Questions
 

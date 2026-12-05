@@ -6,7 +6,8 @@ Change: `train-head-gate` · Date: 2026-12-04 · Owner: Kaue (chacal88) · PRD /
 `ADR [train-head-gate]`). Base: `origin/main` at `3635e699` (train 37), merged into the branch at
 `42460764` before this revision. That merge brought only `adr-0039-number-line` (the header of ADR
 0039, `openspec/roadmaps/coordinator.md`, its change folder and `openspec/trains/37.md`): no file
-this plan names or edits changed, and `train-ci-citation-allowlist` is not on `main` yet.
+this plan names or edits changed. `origin/main` at `ed2bbf2a` (train 41,
+`train-ci-citation-allowlist`) was then merged at `fc9c66c7`.
 
 ## Why
 
@@ -97,7 +98,7 @@ None.
 Dependencies: `git-seam-tests` (archived, ADR 0041: the seam the new script uses); the join of
 `release-merge.mjs --merge` (ADR 0034, ADR 0040). The pull request boards only after
 `train-ci-citation-allowlist` is on `main` (requirements, Evidence plan notes); otherwise the
-coordinator decides before it opens.
+coordinator decides before it opens. Met: train 41 brought it (`ed2bbf2a`).
 
 Exit criteria: every phase gate of `tasks.md` green; `openspec validate train-head-gate --type change --strict`;
 `python3 scripts/check.py`, `python3 scripts/gen-catalog.py --check`,

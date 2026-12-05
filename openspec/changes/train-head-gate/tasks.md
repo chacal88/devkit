@@ -2,7 +2,7 @@
 # Tasks
 
 Change: `train-head-gate` · Date: 2026-12-04 · Owner: Kaue (chacal88) · Base: `origin/main` at
-`3635e699`, merged into the branch at `42460764` · PRD / tech spec: n/a (`proposal.md`, `design.md`, `decisions.md`, `release.md`,
+`3635e699`, merged into the branch at `42460764`; then `ed2bbf2a` (train 41), merged at `fc9c66c7` · PRD / tech spec: n/a (`proposal.md`, `design.md`, `decisions.md`, `release.md`,
 `specs/delivery-train/spec.md`; the record `docs/adr/train-head-gate.md`, cited `ADR [train-head-gate]`)
 
 Every name, rule, text and test is in `design.md` (D-1 to D-15; the tests T1 to T15 and H1 to H13 of
@@ -127,7 +127,7 @@ finding for the coordinator): `grep -rn 'liveSetting\|trainSetting\|readTrainSet
   and `git worktree list` holds no `devkit-train-head-` entry after it.
 - Before the pull request opens: `train-ci-citation-allowlist` must be on `main` so the train's CI
   accepts the join's rewrite of this change's citations; otherwise the coordinator decides (wait, or
-  a number given by hand). The order of landing is the coordinator's (preamble above); if this
+  a number given by hand). Met: train 41 brought it (`ed2bbf2a`). The order of landing is the coordinator's (preamble above); if this
   change lands second, it merges `main` once before its final evidence and review, keeping every
   sibling entry of the `ADRs:` line.
 - The roadmap line `guard-adrs-line-pin-order` (`openspec/roadmaps/compozy.md`) is met in substance
