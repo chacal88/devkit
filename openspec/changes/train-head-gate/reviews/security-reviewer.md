@@ -1,30 +1,36 @@
 Verdict: approved
-Commit: d3a50cfd4307b329389faa0d15d0b7f48b9529fa
+Commit: 47b3d4495dcb9ac04259701444f3a2c4bb707f2e
 
-## Security audit — train-head-gate (round 1)
+## Security audit — train-head-gate (round 2)
 
 ### Findings
 
-Triaged scope:
-- High: `plugins/openspec/hooks/train-head.mjs` (shell execution, worktree add and removal, signals, file output), `guard.mjs` (new config key), `deliver-check.mjs` (delivery gate), `train-loop.mjs` (join and removal moved to the shared helper), `openspec/config.yaml`.
-- Medium: `change-loop.mjs`, `conduct-check.mjs` (new hand-off and its role), the `pr-verifier.md` copies and the `ship-change` row.
-- Low: docs, ADRs, tests, `scripts/test-map.json`, change folder and proof files (swept for credential patterns: no hit).
+### Scope of this round
 
-Categories walked: injection, authn/authz/IDOR, exposure, crypto, secret, config. No token, route, tenant or crypto surface is in the diff. Removed lines checked: the inline join and `removeWorktree` of `train-loop.mjs` are reproduced by `joinHead` and `dropHead` with the same arguments and env and no shell, and no guard check is removed.
+Round 1 of this reviewer recorded no finding, so there is nothing to re-list. This round covers the branch's own work in `d3a50cfd..HEAD`: the fixes of `e5f56ffa`, the merge resolution and its tests in `9b979b26` (`git show --cc`), and the `openspec/` records. What `origin/main` brought is out of scope.
+
+How the files were opened: the product changes were read as diffs (`e5f56ffa`, `git show --cc 9b979b26`, `origin/main...HEAD`), with `train-head.mjs` and the ADR `train-head-gate.md` read as files and the longer test and merge diffs read in part. The 123 changed files of the change folder were all opened by a sweep script for credential patterns, token and environment names and e-mail addresses; only some of them (summary, evidence, mutation notes, a few command files, design excerpts) were read as text. `release-merge.mjs` was opened for `ownRecords` only.
+
+Triaged scope:
+- High: `deliver-check.mjs` (the Gates-section reader, `ciTrainHeadApart` in the CI check), `train-head.mjs` (`numberedAt` now through `ownRecords`), the merge resolution in `change-loop.mjs` and the `ship-change` table, `openspec/config.yaml`.
+- Medium: the `fix-train-head` brief and the `verify` row, the `pr-verifier.md` copies.
+- Low: docs, ADRs, tests, `scripts/test-map.json`, change folder and proof files.
+
+Categories walked: injection, authn/authz/IDOR, exposure, crypto, secret, config. No token, route, tenant or crypto surface is in the range.
+
+Removed or loosened lines checked: `numberedAt` no longer runs its own `ls-tree` and uses `ownRecords` with `repoReader`, which calls git with an argument array and no shell. `trainHeadRow` now reads fewer rows (Gates sections outside fences), and `ciTrainHeadApart` only removes passing rows from the CI gate match, so both make the check stricter.
 
 Discarded false positives:
-- injection (`sh -c` of `devkit.delivery.train_head`, `train-head.mjs` `runDeclared`): the value comes only from the checkout's own `openspec/config.yaml`, the same trust as the train command and the project's tests, which already run code of the branch; no outside input reaches it.
-- injection (git arguments built from the base name and the shas read from `evidence.md`): git is spawned without a shell, the shas must match `[0-9a-f]{7,40}`, and the base comes from `GITHUB_BASE_REF` or the repository's own refs.
-- injection (conflicting paths copied into the `fix-train-head` brief): the paths come from the join's JSON, recorded by the verifier, the only writer of `evidence.md`; no outside actor reaches them beyond what the repository's trusted base already holds.
-- filesystem (`sweepHeads` recursive removal): limited to registered worktrees whose parent is named `devkit-train-head-*` and holds an `owner.pid` naming a dead process; H10 keeps the live-owner, no-owner, unreadable-owner and foreign cases.
-- filesystem (temporary folder and `--output` path): the scratch folder comes from `mkdtempSync`; `--output` is chosen by the caller, and planting a link there needs control of the branch, which already controls the executed command.
-- exposure (whole command output written under `proof/`, which is committed): it needs a project command that prints a credential, with no such trigger in this diff; the committed outputs of this change hold selected, status and suite lines only.
-- exposure (absolute local paths in `proof/` files): not a credential or permission-bearing data, and archived changes already hold the same kind of path.
-- config (without `train_head`, or with an unreadable config, no row is asked): an opt-in quality gate that leaves behaviour as before; with the train on, a refused value throws `ShipConfigError` and the step exits 3.
+- config (`ciTrainHeadApart` reads `devkit.delivery.train_head` from the pull request's own checkout, and a refused value is judged as no value): whoever can edit that file also writes `evidence.md` and can put an ordinary passing gate row there, so no boundary is crossed; the outcome without the key is the behaviour of the base.
+- injection (`fix-train-head` brief and the `verify` prompt suffix carry the declared command, base and conflicting paths into an agent prompt): the values come from the checkout's config, the repository's refs and the join's JSON recorded by the verifier, the same trust as the code the step already runs.
+- injection (the fixer reads `proof/train-head.txt`, the output of tests run on the base joined with the branch): both inputs are repository code that already runs on this machine; no outside input reaches the file in this diff.
+- injection (slug in the `RegExp` of `ownRecords`): it is escaped with `escapeRe` and comes from a committed file name.
+- exposure (committed `proof/` outputs and command lines with absolute local paths and a local config folder name): the sweep found no credential pattern; the token names that appear are test titles; the one e-mail address is the commit trailer's no-reply address. Local paths are not a credential or permission-bearing data.
+- config (`--allowedTools` with `Bash(node:*)` and `Bash(env:*)` in the recorded real-run commands): proof text of runs made in scratch projects, not shipped configuration.
 
-Outside this remit, not a finding here: `checkOne` passes no `trainHead` (design D-14), so the `devkit-reviews` check judges as without the key; it is a delivery-quality rule, with no security boundary behind it.
+No test was run: no security claim depended on a run, and no file outside `openspec/` changed since `9b979b26`, which the caller's gate results cover. Besides the answer file, two helper files of the sweep were written in the session's scratch folder (`review-r2/sweep.py`, `review-r2/sec-files.txt`); nothing was written to the worktree.
 
-No test was run: no security claim depended on a run, and the caller's gate results cover the reviewed product code. Result of the filter: zero exploitable true positives.
+Result of the filter: zero exploitable true positives.
 
 ### Summary
 - 0 findings (0 blocking, 0 important, 0 nit) + 0 praise; open: none; fixed: none; refuted: none

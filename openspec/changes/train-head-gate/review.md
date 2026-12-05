@@ -1,4 +1,4 @@
-<!-- devkit-stage review result=failed attempt=1 commit=d3a50cfd4307b329389faa0d15d0b7f48b9529fa -->
+<!-- devkit-stage review result=passed attempt=2 commit=47b3d4495dcb9ac04259701444f3a2c4bb707f2e -->
 # Review: train-head-gate, round 1
 
 Path: agents · range `origin/main...HEAD` · structural: PASS
@@ -33,3 +33,30 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: train-head-gate, round 2
+
+Path: agents · range `origin/main...HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | 47b3d44 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | 47b3d44 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 47b3d44 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 47b3d44 |
+| architecture-reviewer | approved | 0 | 0 | 0 | 0 | 47b3d44 |
+| security-reviewer | approved | 0 | 0 | 0 | 0 | 47b3d44 |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Ready to ship.
