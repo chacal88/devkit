@@ -50,6 +50,13 @@ Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `build`, `ci`
 - **Old commits** that don't follow the format are not rewritten.
 - **PR title** has the same shape as a subject. With merge or squash merges the title becomes the permanent subject on the base branch.
 
+## Write from the staged diff
+
+- **Read it all first:** the whole staged list (`git diff --cached --stat`) and the staged content (`git diff --cached`), before the subject or the body.
+- **Every statement about what changed is found in the staged diff.** A plan, a proposal or a ticket gives the why only: what it promises and the staged diff does not hold stays out of the message.
+- **A change id or a branch name** gives the scope or the ticket, never a fact.
+- **A commit of records only** (evidence, logs, plan files) says so and claims no product change.
+
 ## Instructions for AI assistants
 
 1. **Find the ticket, never invent one.** Take it from the branch name, the conversation, the linked PR or earlier commits on the branch, and say where it came from. If the project uses tickets and none is clear, stop and ask. Never write a placeholder (`[ABC-TBD]`) and never make up a key.
