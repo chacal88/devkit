@@ -1,0 +1,211 @@
+# Real state after git fetch, at 87fe94231c40361932a3b2e23d218dcc5bdb17c3, origin/main 281e70bc, 2026-12-05T00:04:40Z
+
+$ node plugins/openspec/hooks/deliver-check.mjs train-draft-boarding --json
+{
+  "version": 1,
+  "change": "train-draft-boarding",
+  "schema": "devkit",
+  "ship": "merge",
+  "host": "app",
+  "head": "87fe94231c40361932a3b2e23d218dcc5bdb17c3",
+  "pr": null,
+  "phases": [
+    {
+      "n": 1,
+      "title": "The readers: the draft rule, `held` in the record and its cycle (deliver-check, the loops, flow-check)",
+      "open": [],
+      "conductor": [],
+      "gate": {
+        "id": "1.8",
+        "done": true,
+        "command": "node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py"
+      }
+    },
+    {
+      "n": 2,
+      "title": "The writer: the draft in a departure and `depart --leave` (train-loop)",
+      "open": [
+        "2.5",
+        "2.6",
+        "2.8"
+      ],
+      "conductor": [
+        "2.5",
+        "2.6",
+        "2.8"
+      ],
+      "gate": {
+        "id": "2.7",
+        "done": false,
+        "command": "node scripts/test-suite.mjs --own-files && python3 scripts/check.py"
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": 1,
+      "name": "tasks",
+      "status": "open",
+      "reason": "unticked tasks: 2.5, 2.6, 2.7, 2.8; evidence.md is missing; no passing row in evidence.md for `node scripts/test-suite.mjs --own-files --direct`; no passing row in evidence.md for `node scripts/test-suite.mjs --own-files`",
+      "details": {
+        "unticked": [
+          "2.5",
+          "2.6",
+          "2.7",
+          "2.8"
+        ],
+        "missingGates": [
+          "node scripts/test-suite.mjs --own-files --direct",
+          "node scripts/test-suite.mjs --own-files"
+        ],
+        "evidence": "missing",
+        "trainParts": [
+          "python3 scripts/check.py"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "name": "reviews",
+      "status": "open",
+      "reason": "missing code-quality-reviewer, test-coverage-reviewer",
+      "details": {
+        "stale": [],
+        "rejected": [],
+        "missing": [
+          "code-quality-reviewer",
+          "test-coverage-reviewer"
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "name": "findings",
+      "status": "met",
+      "reason": "0 fixed, 0 refuted",
+      "details": {
+        "fixed": 0,
+        "refuted": 0,
+        "undisposed": []
+      }
+    },
+    {
+      "id": 4,
+      "name": "acceptance",
+      "status": "open",
+      "reason": "evidence.md is missing; no proof row for AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11",
+      "details": {
+        "ids": [
+          "AC-1",
+          "AC-2",
+          "AC-3",
+          "AC-4",
+          "AC-5",
+          "AC-6",
+          "AC-7",
+          "AC-8",
+          "AC-9",
+          "AC-10",
+          "AC-11"
+        ],
+        "proven": [],
+        "missing": [
+          "AC-1",
+          "AC-2",
+          "AC-3",
+          "AC-4",
+          "AC-5",
+          "AC-6",
+          "AC-7",
+          "AC-8",
+          "AC-9",
+          "AC-10",
+          "AC-11"
+        ],
+        "defects": [],
+        "noProof": [],
+        "evidence": "missing"
+      }
+    },
+    {
+      "id": 5,
+      "name": "pr",
+      "status": "open",
+      "reason": "no pull request for this branch yet",
+      "details": {
+        "none": true
+      }
+    },
+    {
+      "id": 6,
+      "name": "checks",
+      "status": "open",
+      "reason": "no pull request for this branch yet",
+      "details": {}
+    },
+    {
+      "id": 7,
+      "name": "conversation",
+      "status": "open",
+      "reason": "no pull request for this branch yet",
+      "details": {}
+    },
+    {
+      "id": 8,
+      "name": "body",
+      "status": "open",
+      "reason": "no pull request for this branch yet",
+      "details": {}
+    }
+  ],
+  "met": 1,
+  "summary": "in progress: item 1",
+  "next": {
+    "step": "conductor-task",
+    "reason": "phase 2 has tasks the conducting session does: 2.5, 2.6, 2.8",
+    "phase": 2,
+    "tasks": [
+      "2.5",
+      "2.6",
+      "2.8"
+    ]
+  },
+  "approval": {
+    "status": "APPROVED",
+    "recorded": "sha256:ca8d971f385d",
+    "readiness": "sha256:ca8d971f385d",
+    "release": "sha256:8da7f6e2b70f",
+    "recordedRelease": "sha256:8da7f6e2b70f",
+    "ok": true
+  },
+  "merge": {
+    "method": "squash",
+    "setup": {
+      "ok": true,
+      "missing": []
+    },
+    "autoMerge": false,
+    "state": null,
+    "mergeStateStatus": null,
+    "waitingFor": null
+  }
+}
+exit=1
+
+$ node plugins/openspec/hooks/train-loop.mjs next --lang en
+{
+  "version": 1,
+  "kind": "end",
+  "step": "train-auto-merge-on",
+  "detail": {
+    "n": 39,
+    "number": 224
+  },
+  "reply": "Auto-merge is on for pull request #224 of train 39: GitHub merges it once its checks pass.",
+  "end": {
+    "state": "waiting-on-github",
+    "why": "train-auto-merge-on"
+  },
+  "progressKey": "train-auto-merge-on@224"
+}
+exit=1

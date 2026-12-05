@@ -4,6 +4,7 @@
 - Amended by ADR 0034 (0034-release-at-merge.md)
 - Amended by ADR 0036 (0036-a-change-runs-only-the-tests-its-files-map-to.md)
 - Amended by ADR 0044 (0044-helper-conductor.md)
+- Amended by ADR 0045 (0045-train-draft-boarding.md)
 - Amended by ADR [train-head-gate] (train-head-gate.md)
 - Date: 2026-11-23
 - Change: delivery-train
@@ -13,6 +14,8 @@
 ## Context
 
 Note (release-at-merge, 2026-11-24): ADR 0034 amends decision 3's sentence "Each change branch keeps its own number, so its reviews stay current": a change with a release note (`openspec/changes/<id>/release.md`) carries no number at all on its branch, and the train's join numbers its release and its unnumbered ADR from the note; a change with no note keeps the sentence. The rejected alternative "Renumber releases on each change branch" stays rejected. The Decision is otherwise unchanged.
+
+Note (train-draft-boarding, 2026-12-04): ADR 0045 amends decision 2 (a draft does not board) and decisions 7 and 8 (a third way off a train, held on the owner's request): a pull request that is a draft waits for the owner to mark it ready for review, and a boarded pull request a departure takes off on the owner's written request is listed as left with the why `held` and the owner's reason; its record is [0045-train-draft-boarding.md](0045-train-draft-boarding.md).
 
 Note (train-head-gate, 2026-12-04): ADR [train-head-gate] amends decision 2 by one item of the delivery contract a change meets before its pull request and its boarding: in a project that declares `devkit.delivery.train_head`, a change whose branch adds a decision record needs a current `pass` row of that command run on a simulated train head, `origin/<base>` with the branch joined as the train joins it. A boarded change is still not sent back because the base moved, and decision 5, the two layers of proof, is unchanged. The Decision is otherwise unchanged.
 

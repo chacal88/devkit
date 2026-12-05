@@ -383,6 +383,35 @@ test('train-head-gate T9 nextStep: a verify of a change that needs no simulated 
   }
 });
 
+// The rows of nextStep the merge of origin/main (train-draft-boarding) joins with the row of this change: a draft and a held departure.
+// Invariant: a rule of the draft or of the held change is reached only once the simulated head is proven. Layer: nextStep. Suite: this file.
+const draft = (one) => ({ ...boarding(one), pr: { number: 12, url: 'u', isDraft: true } });
+const heldOff = (one) => state({ train: { ...TRAIN, left: { n: 4, number: 20, state: 'MERGED', why: 'held', detail: 'red on its own head', failure: null } }, items: one ? { 1: one } : {} });
+const PROVEN = { status: 'met', details: { trainHead: found('pass') } };
+
+test('train-head-gate J1 nextStep: a draft pull request of a change that needs the row and has none is verify carrying the step, never draft-pr', () => {
+  const next = nextStep(draft(ITEM('missing')));
+  assert.deepEqual([next.step, next.trainHead], ['verify', ASKED]);
+});
+
+test('train-head-gate J2 nextStep: a draft pull request of a change whose row passed is draft-pr', () => {
+  assert.equal(nextStep(draft(PROVEN)).step, 'draft-pr');
+});
+
+test('train-head-gate J5 nextStep: a draft pull request of a change whose row is red in current evidence is fix-train-head, never draft-pr', () => {
+  assert.equal(nextStep(draft(ITEM('red'))).step, 'fix-train-head');
+});
+
+test('train-head-gate J6 nextStep: a change the owner held off a train that needs the row and has none is verify carrying the step, never rejoin-train', () => {
+  const next = nextStep(heldOff(ITEM('missing')));
+  assert.deepEqual([next.step, next.trainHead], ['verify', ASKED]);
+});
+
+test('train-head-gate J7 nextStep: a change the owner held off a train whose row passed is rejoin-train with the owner\'s reason', () => {
+  const next = nextStep(heldOff(PROVEN));
+  assert.deepEqual([next.step, next.why, next.held], ['rejoin-train', 'held', 'red on its own head']);
+});
+
 // A change of a project on `config`, on ship/feat, whose branch commits `files`, with a GitHub that knows no pull request.
 function project({ config = configText(), files = { 'docs/adr/x.md': '# x\n' } } = {}) {
   const root = branched({ config, changes: { feat: CHANGE } });

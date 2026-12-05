@@ -7,7 +7,8 @@ Change: `train-head-gate` · Date: 2026-12-04 · Owner: Kaue (chacal88) · PRD /
 `42460764` before this revision. That merge brought only `adr-0039-number-line` (the header of ADR
 0039, `openspec/roadmaps/coordinator.md`, its change folder and `openspec/trains/37.md`): no file
 this plan names or edits changed. `origin/main` at `ed2bbf2a` (train 41,
-`train-ci-citation-allowlist`) was then merged at `fc9c66c7`.
+`train-ci-citation-allowlist`) was then merged at `fc9c66c7`, and `0fb5c481` (trains 42 and 43, with
+`train-draft-boarding`, ADR 0045) after phase 4 (`design.md` D-6).
 
 ## Why
 
@@ -49,8 +50,9 @@ cycle, before its pull request.
   (`design.md` D-15).
 - **Docs and records**: the flow page, the pack README, `CONTRIBUTING.md`, the `ship-change` table,
   the ADRs list of `openspec/config.yaml` and the header and dated Note of ADR 0022. The one test
-  that pins the `ADRs:` line by position (`guard.test.mjs`, the helper-conductor entry last) finds
-  its entry by name instead, so sibling changes that append entries keep it green.
+  that pinned the `ADRs:` line by position (`guard.test.mjs`, the helper-conductor entry last) no
+  longer does, so sibling changes that append entries keep it green; since the merge of `0fb5c481` it
+  reads in `main`'s form, which `train-draft-boarding` wrote (`design.md` D-12).
 
 Non-goals: running the whole suite on the simulated head; changing what the train runs, how it
 bisects or what it records (sibling changes `train-failure-record`, `train-draft-boarding`); a

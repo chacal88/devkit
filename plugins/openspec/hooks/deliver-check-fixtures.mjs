@@ -164,7 +164,7 @@ export function committedChange() {
 export const itemsOf = (t) => collectState(t.root, 'feat', { env: t.env }).items;
 export const bothEvidenceCurrent = (t) => { const i = itemsOf(t); return [i[0].details.evidence, i[3].details.evidence]; };
 
-export const MERGE_FIELDS = `${PR_FIELDS},autoMergeRequest,mergeStateStatus`;
+export const MERGE_FIELDS = `${PR_FIELDS},autoMergeRequest,mergeStateStatus,isDraft`;
 
 export const noMergeCall = (t) => t.gh.calls().filter((c) => c[0] === 'pr' && c[1] === 'merge');
 

@@ -14,7 +14,11 @@ is the tree at `42460764`; the merge changed no file under `plugins/` or `script
 `openspec/config.yaml`, `CONTRIBUTING.md`, `docs/openspec-flow.md` or ADR 0022, so the line numbers
 read at `e5d78f9f` still hold. Exception: `origin/main` at `ed2bbf2a` (train 41,
 `train-ci-citation-allowlist`) was merged at `fc9c66c7`; the `release-merge.mjs` lines of D-8 and
-the `rewriteCitations` references of H5 and D-15 are read at `fc9c66c7`.
+the `rewriteCitations` references of H5 and D-15 are read at `fc9c66c7`. `origin/main` at `0fb5c481`
+(trains 42 and 43, with `train-draft-boarding`, ADR 0045) was merged after phase 4: it changed
+`deliver-check.mjs`, `change-loop.mjs`, `conduct-check.mjs`, `train-loop.mjs`, `guard.test.mjs`, the
+`ship-change` table and the `ADRs:` line, so a line number cited in this file is the tree before that
+merge, and what the merge supersedes is marked "At the merge of `0fb5c481`" where it stands.
 
 ## Context
 
@@ -220,6 +224,15 @@ moves; the order of every existing row is kept.
 `fix-defect` block and the `gatesOpen` line, the TH1 term is inside the `gatesOpen` line, the
 `describeNext` entry is its own key, and the `ROWS` entry is its own line: none sits inside the
 `boarded` or `rejoin-train` branches, and `build` keeps its signature (D-8).
+
+At the merge of `0fb5c481`: `train-draft-boarding` landed first. Its `draft-pr` row (T8a) and the
+`held` reason of `rejoin-train` come after TH2 and TH1, so a change that needs the row and has none is
+`verify`, and one with a red or conflict row in current evidence is `fix-train-head`, whether its pull
+request is a draft or the owner held it off a train; with a passing row it is `draft-pr` or
+`rejoin-train`. `boardedSet` lists a draft in `skipped` only when `nextStep` says `draft-pr`, so a
+draft with no passing row is neither boarded nor listed as a skipped draft. `flow-check.mjs` reads no
+gate row, as before this merge: its board can read `draft-pr` for a draft the delivery checker still
+answers `verify`. Tests J1 to J7 (D-13) pin both sides.
 
 ### D-7 The hand-off: `change-loop.mjs` and `conduct-check.mjs`
 
@@ -436,7 +449,11 @@ today's ceilings. Then
   `guard.test.mjs`, `helper-conductor config: ... ends with the helper-conductor entry`, whose last
   pattern ends `[^;]*\)$`. It is rewritten to find the entry by name: `line.split('; ')`, the entry
   that starts `ADR 0044 ` must exist and match `supersedes 0021`; its number-order check of 0039 to
-  0044 is kept; its title and invariant comment drop "ends with" / "is the last". The invariant
+  0044 is kept; its title and invariant comment drop "ends with" / "is the last". At the merge of
+  `0fb5c481`: `train-draft-boarding` rewrote the same pin on `main`, and the merge keeps `main`'s
+  form in place of this rewrite: the 0044 entry is matched by its opening words, holds
+  `supersedes 0021` and ends at a `;` or at the list's closing `)`, so it need not be the last one.
+  The invariant
   comment of `multi-roadmaps D-14 config` (just above it), which still says the line "ends with the
   helper-conductor entry", is corrected the same way; its patterns (`[;)]`) already find their
   entries by name. The others need no edit and stay as they are: `release-note.test.mjs`'s
@@ -484,7 +501,17 @@ git is read):
 | T15 | `classifyJoin`: an `error` with conflicts and one without are `error` carrying the text and the paths; conflicts with a product path keep only the product paths; conflicts of release files only keep them all; no JSON uses the first stderr line; JSON with neither an error nor a path is the fallback text | D-8 each shape |
 
 Existing test edited (task 3.4): `guard.test.mjs`, `helper-conductor config: ...`, finds the 0044
-entry by name (D-12); the invariant comment of `multi-roadmaps D-14 config` is corrected.
+entry by name (D-12); the invariant comment of `multi-roadmaps D-14 config` is corrected. At the merge
+of `0fb5c481` the first of the two is `main`'s form of the pin (D-12).
+
+Tests added at the merge of `0fb5c481`, for the rows it joins (D-6), their names starting
+`train-head-gate J`: in `train-head-gate.test.mjs` (layer `nextStep`), J1 a draft with no row is
+`verify` carrying the step, J2 a draft with a passing row is `draft-pr`, J5 a draft with a red row is
+`fix-train-head`, J6 a change held off a train with no row is `verify`, J7 held with a passing row is
+`rejoin-train` with the reason; in `train-head.test.mjs` (real repository and `evidence.md`), J3 a
+draft with no row is `verify` and `boardedSet` lists it neither as boarded nor as skipped, J4 with a
+passing row in its Gates table it is `draft-pr` and `boardedSet` lists it skipped as a draft. Their
+mutation record closes `proof/mutations-round-1.txt`.
 
 Existing lists edited with the map (tasks 1.5 and 2.1), in `plugins/openspec/hooks/test-suite.test.mjs`
 (invariant: the kept entries of a narrowed map are pinned on purpose, so a map edit that links a
@@ -858,7 +885,8 @@ the `files` list of `plugins/openspec/hooks/release-merge.mjs` in `scripts/test-
   its signature, and the new `nextStep` row, `describeNext` key and `ROWS` line are blocks of their
   own outside the `boarded` and `rejoin-train` branches that `train-draft-boarding` edits (D-6).
   Order of landing (the coordinator's): `train-ci-citation-allowlist` first, then this change and
-  `train-draft-boarding` in whichever order is ready, the second merging `main` once before its
+  `train-draft-boarding` in whichever order is ready (at the merge of `0fb5c481`:
+  `train-draft-boarding` landed first, and this change is the one that merges), the second merging `main` once before its
   final evidence and review; `train-failure-record` last.
 - [A failing row stays current after a fix that leaves the evidence current, and `fix-train-head`
   repeats] → D-5 point 2 sets a failing row aside once the branch merged its base; a fix commit

@@ -351,3 +351,150 @@ test('delivery-train P9 depart: GitHub silent fails the departure with the error
   assert.equal(existsSync(lockOf(p)), false);
   noScratch(p);
 });
+
+// ---------------------------------------------------------------- a draft in a departure (train-draft-boarding D-3)
+
+// Invariant: a departure lists a draft pull request, a change's or an archive's, as skipped with the reason, and boards only
+// the ready one. Layer: the departure, real git and the simulated GitHub. Suite: delivery-train-depart.test.mjs.
+test('delivery-train draft T16: a draft change and a draft archive are skipped with the reason; a ready one departs alone', () => {
+  const p = project({ train: 'true', roadmap: roadmapOfIds('gamma') });
+  addChange(p, 'alpha', { at: '2026-11-23T10:00:00Z' });
+  const beta = addChange(p, 'beta', { at: '2026-11-23T10:10:00Z' });
+  const gamma = addArchive(p, 'gamma', { at: '2026-11-23T10:05:00Z' });
+  p.sim.setPr(beta.number, { isDraft: true });
+  p.sim.setPr(gamma.number, { isDraft: true });
+  const skipped = [[beta.number, 'beta'], [gamma.number, 'chore/archive-gamma']]
+    .sort((a, b) => a[0] - b[0])
+    .map(([number, branch]) => ({ number, branch, why: 'its pull request is a draft' }));
+  const r = departIn(p);
+  assert.equal(r.code, 0, JSON.stringify(r.out));
+  assert.deepEqual(r.out.skipped, skipped);
+  assert.deepEqual([r.out.boarded.map((b) => b.id), r.out.left], [['alpha'], []]);
+  assert.deepEqual(recordOn(p, 'train/1', 1).boarded.map((b) => b.id), ['alpha']);
+  noScratch(p);
+});
+
+// ---------------------------------------------------------------- pull requests the owner takes off (train-draft-boarding D-4, D-5, D-6)
+
+const taken = (p, id, why) => ({ number: p.changes[id].number, why });
+const takenArchive = (p, id, why) => ({ number: p.archives[id].number, why });
+const refsOf = (p) => gitOf(p, 'for-each-ref', '--format=%(refname) %(objectname)', 'refs/heads');
+const recordFolder = (p) => join(gitOf(p, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'devkit-trains');
+
+// Invariant: a boarded pull request named with --leave stays off the train, and the record lists it as held with the owner's
+// reason and no failure block; the rest departs after one run. Layer: the departure, real git and the simulated GitHub.
+// Suite: delivery-train-depart.test.mjs.
+test('delivery-train draft T17: one pair takes a pull request off; the train joins the others and the record holds the held row', () => {
+  const counter = SUITE_COUNTER();
+  const p = project({ train: `echo run >> ${counter}` });
+  addChange(p, 'alpha', { at: '2026-11-23T10:00:00Z' });
+  const beta = addChange(p, 'beta', { at: '2026-11-23T10:10:00Z' });
+  const r = departIn(p, { leave: [taken(p, 'beta', '  red on its own head  ')] });
+  assert.equal(r.code, 0, JSON.stringify(r.out));
+  assert.deepEqual([r.out.result, r.out.boarded.map((b) => b.id), r.out.runs, countRuns(counter)], ['passed', ['alpha'], 1, 1]);
+  assert.deepEqual(r.out.left, [{ kind: 'change', id: 'beta', number: beta.number, why: 'held', detail: 'red on its own head' }]);
+  const text = showOn(p, 'train/1', 'openspec/trains/1.md');
+  assert.ok(text.split('\n').includes(`| change | \`beta\` | #${beta.number} | \`${headOf(p, 'beta')}\` | held | red on its own head |`), text);
+  assert.ok(!text.includes('## Failure of'), text);
+  const record = recordOn(p, 'train/1', 1);
+  assert.deepEqual([record.boarded.map((b) => b.id), record.left.map((l) => [l.id, l.why, l.detail, l.failure])], [['alpha'], [['beta', 'held', 'red on its own head', null]]]);
+  assert.throws(() => showOn(p, 'train/1', 'src/beta.txt'), 'beta is not in the train');
+  noScratch(p);
+});
+
+// Invariant: each pair takes its own pull request off, a change or an archive, and the rows follow the boarding order, not
+// the order of the command line. Layer: the departure through the command line. Suite: delivery-train-depart.test.mjs.
+test('delivery-train draft T18: two pairs, an archive among them, are held with their own reasons in boarding order', () => {
+  const p = project({ train: 'true', roadmap: roadmapOfIds('gamma') });
+  addChange(p, 'alpha', { at: '2026-11-23T10:00:00Z' });
+  const beta = addChange(p, 'beta', { at: '2026-11-23T10:10:00Z' });
+  const gamma = addArchive(p, 'gamma', { at: '2026-11-23T10:05:00Z' });
+  const argv = ['depart', '--lang', 'en', '--leave', `#${beta.number}`, '--why', 'beta waits', '--leave', String(gamma.number), '--why', 'the retro: not yet'];
+  const r = train.main(argv, { cwd: p.t.main, env: depEnv(p), tmp: p.scratch });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.deepEqual(out.boarded.map((b) => b.id), ['alpha']);
+  assert.deepEqual(out.left.map((l) => [l.kind, l.id, l.why, l.detail]), [['archive', 'gamma', 'held', 'the retro: not yet'], ['change', 'beta', 'held', 'beta waits']]);
+  assert.deepEqual(recordOn(p, 'train/1', 1).left.map((l) => [l.kind, l.id, l.number, l.why, l.detail]), [['archive', 'gamma', gamma.number, 'held', 'the retro: not yet'], ['change', 'beta', beta.number, 'held', 'beta waits']]);
+  noScratch(p);
+});
+
+// Invariant: a --leave of a pull request that is not boarded is refused naming it and the boarded ones, before any branch,
+// worktree, commit or run. Layer: the departure. Suite: delivery-train-depart.test.mjs.
+test('delivery-train draft T19: --leave of a number outside the boarded set, or of a skipped draft, is refused and nothing is built', () => {
+  const counter = SUITE_COUNTER();
+  const p = project({ train: `echo run >> ${counter}`, roadmap: roadmapOfIds('gamma') });
+  const alpha = addChange(p, 'alpha', { at: '2026-11-23T10:00:00Z' });
+  const beta = addChange(p, 'beta', { at: '2026-11-23T10:10:00Z' });
+  const gamma = addArchive(p, 'gamma', { at: '2026-11-23T10:05:00Z' });
+  p.sim.setPr(beta.number, { isDraft: true });
+  const before = [refsOf(p), gitOf(p, 'worktree', 'list', '--porcelain'), gitOf(p, 'status', '--porcelain')];
+  const boarded = `(boarded: #${alpha.number}, #${gamma.number})`;
+  const refused = (leave, error) => {
+    const r = departIn(p, { leave });
+    assert.deepEqual([r.code, r.out], [2, { version: 1, result: 'refused', error, reply: render('en', 'train-refused', { error }) }]);
+    assert.deepEqual([refsOf(p), gitOf(p, 'worktree', 'list', '--porcelain'), gitOf(p, 'status', '--porcelain')], before);
+    assert.deepEqual([existsSync(lockOf(p)), existsSync(recordFolder(p)), countRuns(counter)], [false, false, 0]);
+    noScratch(p);
+  };
+  refused([{ number: 99, why: 'x' }], `--leave 99: pull request #99 is not boarded ${boarded}`);
+  refused([taken(p, 'alpha', 'x'), taken(p, 'beta', 'y')], `--leave ${beta.number}: pull request #${beta.number} is not boarded ${boarded}`);
+  p.sim.setPr(alpha.number, { isDraft: true });
+  p.sim.setPr(gamma.number, { isDraft: true });
+  refused([{ number: 99, why: 'x' }], '--leave 99: pull request #99 is not boarded (nothing is boarded)');
+});
+
+// Invariant: a departure whose every boarded pull request is held builds and runs nothing, writes the empty record outside the
+// checkout, says they stay boarded, and the next boarded set holds them still. Layer: the departure.
+// Suite: delivery-train-depart.test.mjs.
+test('delivery-train draft T20: every boarded pull request held empties the train with no worktree and no run, and they stay boarded', () => {
+  const counter = SUITE_COUNTER();
+  const p = project({ train: `echo run >> ${counter}` });
+  const alpha = addChange(p, 'alpha', { at: '2026-11-23T10:00:00Z' });
+  const beta = addChange(p, 'beta', { at: '2026-11-23T10:10:00Z' });
+  const before = [refsOf(p), gitOf(p, 'status', '--porcelain')];
+  const trace = join(tmpFolder('devkit-train-trace-'), 'git.txt');
+  const leave = [taken(p, 'beta', 'its own head is red'), taken(p, 'alpha', 'not today')];
+  const r = departIn(p, { leave, env: { ...depEnv(p), GIT_TRACE: trace } });
+  assert.deepEqual([r.code, r.out.result, r.out.runs, countRuns(counter), r.out.boarded], [1, 'empty', 0, 0, []]);
+  assert.deepEqual(r.out.left.map((l) => [l.id, l.why, l.detail, l.failure]), [['alpha', 'held', 'not today', null], ['beta', 'held', 'its own head is red', null]]);
+  const added = readFileSync(trace, 'utf8').split('\n').filter((l) => l.includes('worktree add'));
+  assert.ok(added.some((l) => l.includes('devkit-train-board-')), 'the trace holds the worktrees of the boarded set');
+  assert.deepEqual(added.filter((l) => !l.includes('devkit-train-board-')), [], 'no train worktree is made');
+  assert.equal(r.out.record, join(recordFolder(p), '1.md'));
+  const base = p.t.originSha();
+  assert.equal(readFileSync(r.out.record, 'utf8'), [
+    '<!-- devkit-train n=1 base=main result=empty -->', '# Train 1', '',
+    '- Base: `main` at `' + base + '`', `- Suite: \`echo run >> ${counter}\``, '- Ran at: `' + base + '`', '- Result: empty', '',
+    '## Boarded', '', '| Order | Kind | Change | Pull request | Head | Boarded at |', '| --- | --- | --- | --- | --- | --- |', '',
+    '## Left', '', '| Kind | Change | Pull request | Head | Why | Detail |', '| --- | --- | --- | --- | --- | --- |',
+    `| change | \`alpha\` | #${alpha.number} | \`${headOf(p, 'alpha')}\` | held | not today |`,
+    `| change | \`beta\` | #${beta.number} | \`${headOf(p, 'beta')}\` | held | its own head is red |`, '',
+  ].join('\n'));
+  const list = `#${alpha.number} (alpha), #${beta.number} (beta)`;
+  assert.equal(r.out.reply, `${render('en', 'train-empty', { where: r.out.record })} ${render('en', 'train-held-stay', { list })}`);
+  assert.equal(render('en', 'train-held-stay', { list }), `Taken off on your request, ${list} stay boarded for the next departure.`);
+  assert.deepEqual([refsOf(p), gitOf(p, 'status', '--porcelain')], before);
+  assert.equal(existsSync(trainWorktree(p, 1)), false);
+  noScratch(p);
+  const again = departIn(p, { leave, lang: 'pt-BR' });
+  assert.equal(again.out.reply, `${render('pt-BR', 'train-empty', { where: again.out.record })} ${render('pt-BR', 'train-held-stay', { list })}`);
+  assert.equal(render('pt-BR', 'train-held-stay', { list }), `Tiradas a seu pedido, ${list} continuam embarcadas para a próxima partida.`);
+  assert.deepEqual(train.boardedSet(p.t.main, { env: depEnv(p), tmp: p.scratch }).boarded.map((b) => b.id), ['alpha', 'beta']);
+});
+
+// Invariant: a train that empties because one is held and every other is red says only the held one stays boarded.
+// Layer: the departure. Suite: delivery-train-depart.test.mjs.
+test('delivery-train draft T21: held plus every other red empties the train, and the stay sentence names the held only', () => {
+  const p = project({ train: 'if test -e src/beta.txt; then echo beta-is-red; exit 1; fi' });
+  const alpha = addChange(p, 'alpha', { at: '2026-11-23T10:00:00Z' });
+  addChange(p, 'beta', { at: '2026-11-23T10:10:00Z' });
+  const r = departIn(p, { leave: [taken(p, 'alpha', 'not today')] });
+  assert.deepEqual([r.code, r.out.result], [1, 'empty']);
+  assert.deepEqual(r.out.left.map((l) => [l.id, l.why]), [['alpha', 'held'], ['beta', 'red']]);
+  assert.equal(r.out.reply, `${render('en', 'train-empty', { where: r.out.record })} ${render('en', 'train-held-stay', { list: `#${alpha.number} (alpha)` })}`);
+  const text = readFileSync(r.out.record, 'utf8');
+  assert.match(text, /## Failure of `beta`[\s\S]*?beta-is-red/);
+  assert.ok(!text.includes('## Failure of `alpha`'), text);
+  noScratch(p);
+});

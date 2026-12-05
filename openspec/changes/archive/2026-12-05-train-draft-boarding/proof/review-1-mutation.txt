@@ -1,0 +1,151 @@
+# Review round 1 fix: mutation proof of the draft row's `train &&` guard
+
+Test: train AC-22 openspec-only: a draft change pull request of openspec/ files only gets the same step as a non-draft one, never draft-pr
+Command (both runs): node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-next.test.mjs
+Environment: node v26.13.1, TMPDIR=/var/tmp, DEVKIT_TEST_CONCURRENCY=3, fake git (the default)
+
+Mutation, applied only in a file copy of the worktree under /var/tmp (plugins/openspec/hooks/deliver-check.mjs, the change row of draft-pr):
+- if (train && state.pr.isDraft) return step('draft-pr', ...
++ if (state.pr.isDraft) return step('draft-pr', ...
+
+## Red: the mutated copy (exit 1)
+
+```text
+start plugins/openspec/hooks/delivery-train-next.test.mjs
+=== plugins/openspec/hooks/delivery-train-next.test.mjs
+✔ delivery-train P9 N0: a project with no train, or a refused one, ends blocked with the setting's reply, in both languages (565.844357ms)
+✔ delivery-train P9 N1: a departure under way ends waiting for the owner with the lock file, a lock older than six hours is not under way (850.859654ms)
+✔ delivery-train P9 N2: a train branch with its record that is not on origin is pushed from its worktree (446.87869ms)
+✔ delivery-train P9 N2: a local train that moved ahead of its open pull request is pushed too (915.84301ms)
+✔ delivery-train P9 N3: a train on origin with no pull request opens one from the branch with the record as its body (574.586199ms)
+✔ delivery-train P9 N3: a train on origin with no checkout to read the record from ends blocked (394.204674ms)
+✔ delivery-train P9 N4: an open train behind the base is brought up to date by the departure, run in the background (375.705699ms)
+✔ delivery-train P9 N5: a failing check of the open train ends blocked naming the check and its link (422.756777ms)
+✔ delivery-train P9 N6: a record that did not pass, is not current at the head or cannot be read ends blocked naming it (2163.444008ms)
+✔ delivery-train P9 N7: a project whose repository does not allow merge commits ends blocked naming the setup, only in trunk-auto (1153.111176ms)
+✔ setup AC-2 train: the blocked train reply lists the missing merge facts without the setup pointer (708.940414ms)
+✔ delivery-train P9 N8: trunk-auto with auto-merge off enables it with --merge, pinned to the train head (732.605389ms)
+✔ helper-conductor D-38 trunk-auto: a clean train pull request with green checks, a current record and no auto-merge gives merge-train, not enable-auto-merge, and no record-direct-merge or push-train step comes before it (601.455913ms)
+✔ helper-conductor D-38 bound 3: a clean train pull request gives merge-train, its command exactly gh pr merge <number> --merge --match-head-commit <head> --body <text>, with no --auto, no --admin and no --force (613.609599ms)
+✔ helper-conductor D-38 bound 4: merge-train adds no commit to the train branch: the train branch's head before the merge equals the --match-head-commit value and the pull request's headRefOid, and the checkout's HEAD and origin's train/<n> are unchanged by next (723.908714ms)
+✔ helper-conductor D-38 bound 2: a train pull request GitHub reports BLOCKED, BEHIND, UNSTABLE, DIRTY, UNKNOWN or HAS_HOOKS, or with a check pending, keeps the old path: update-train for BEHIND, enable-auto-merge with --auto pinned to its head for every other: auto-merge already on ends train-auto-merge-on, CLEAN included (4421.936604ms)
+✔ helper-conductor D-38 bound 1: a change's own pull request GitHub reports CLEAN gets deliver-check's enable-auto-merge with --auto on the path of a project with no train (a conducted run's openspec-only change) and boards with a file outside openspec/, and train-loop's next names its number in no merge-train (2840.778674ms)
+✔ helper-conductor D-38 trunk-auto: enable-auto-merge refused for clean status, then next --after it gives merge-train, not train-blocked (919.55459ms)
+✔ helper-conductor D-38 trunk-auto: a clean pull request with a failing check, a stale record or no merge setup still ends blocked and is not merged (1542.236147ms)
+✔ helper-conductor D-38 bound 3: the merge-train command merges the pull request with the body on the merge commit, and GitHub refuses it when the head moved after the read (1397.462657ms)
+✔ delivery-train P9 N9: trunk-auto with auto-merge on waits on GitHub for the merge (628.554088ms)
+✔ delivery-train P9 N10 and N11: trunk waits on GitHub while checks run, then for the owner, and never enables auto-merge (698.665713ms)
+✔ delivery-train P9 N12: a merged train with a boarded pull request still open at the listed head closes it with the comment (934.144191ms)
+✔ delivery-train P9 N12: a pull request that moved after the record is not the boarded one and is left alone (553.489227ms)
+✔ delivery-train P9 N13: a merged train's worktree is removed, then its local branch deleted, and nothing else (771.022563ms)
+✔ delivery-train P9 N13: next fetches origin before the branch step, so a stale origin/<base> does not make git refuse the deletion (982.552623ms)
+✔ delivery-train P9 N13: a train branch its upstream does not hold (the owner squashed the merge) is left, and the run goes on (936.835944ms)
+✔ delivery-train P9 N13: the worktree step and the branch step carry different progress keys, so --after never blocks the second (994.966949ms)
+✔ delivery-train P9 N14: with nothing boarded the run ends waiting for the owner and creates nothing (196.874778ms)
+✔ delivery-train P9 N15: boarded changes and archives give the departure as a session step, run in the background (1637.844218ms)
+✔ delivery-train P9 N15: a closed train is not under way, so its boarded changes depart again (1053.851611ms)
+✔ delivery-train P9 next: the same session step twice in a row ends blocked, and a different one goes on (2156.691945ms)
+✔ train AC-22 openspec-only: an archive pull request of openspec/ files only gives enable-auto-merge under trunk-auto and never boarded, and boardedSet leaves it out (1829.130456ms)
+✔ train AC-22 openspec-only: an archive pull request of openspec/ files only gives archive-pr-ready under trunk and never boarded, and boardedSet leaves it out (1573.728461ms)
+✔ train AC-22 openspec-only: a change pull request with a file outside openspec/ still boards in a conducted run (2135.911963ms)
+✔ train AC-22 openspec-only: a change pull request of openspec/ files only is not boarded either, and merges on the path of a project with no train (787.463808ms)
+✖ train AC-22 openspec-only: a draft change pull request of openspec/ files only gets the same step as a non-draft one, never draft-pr (1278.265307ms)
+✔ train AC-22 openspec-only: with no run file, a run file with no task, one that does not parse or no run at all, the archive boards as before; a named run with a task makes the run conducted (2324.200341ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 37
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44004.395949
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/delivery-train-next.test.mjs:586:1
+✖ train AC-22 openspec-only: a draft change pull request of openspec/ files only gets the same step as a non-draft one, never draft-pr (1278.265307ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  -   head: 'c575cb30c25e0816cdf245c0d5fc37d724da0bfa',
+  -   method: 'squash',
+      number: 11,
+  +   reason: 'pull request #11 is a draft: it boards once the owner marks it ready for review',
+  +   step: 'draft-pr'
+  -   openspecOnly: true,
+  -   reason: 'all eight items are met',
+  -   step: 'enable-auto-merge'
+    }
+  
+      at TestContext.<anonymous> (file://<copy>/plugins/openspec/hooks/delivery-train-next.test.mjs:603:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { step: 'draft-pr', reason: 'pull request #11 is a draft: it boards once the owner marks it ready for review', number: 11 },
+    expected: { step: 'enable-auto-merge', reason: 'all eight items are met', number: 11, method: 'squash', head: 'c575cb30c25e0816cdf245c0d5fc37d724da0bfa', openspecOnly: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/delivery-train-next.test.mjs: FAIL 44.1s
+FAIL 44.1s plugins/openspec/hooks/delivery-train-next.test.mjs
+suite: 1 files, 38 tests, 37 pass, 1 fail, 44.1s, concurrency 3
+```
+
+## Green: the worktree, product code unmodified (exit 0)
+
+```text
+start plugins/openspec/hooks/delivery-train-next.test.mjs
+=== plugins/openspec/hooks/delivery-train-next.test.mjs
+✔ delivery-train P9 N0: a project with no train, or a refused one, ends blocked with the setting's reply, in both languages (521.604479ms)
+✔ delivery-train P9 N1: a departure under way ends waiting for the owner with the lock file, a lock older than six hours is not under way (826.195435ms)
+✔ delivery-train P9 N2: a train branch with its record that is not on origin is pushed from its worktree (433.515722ms)
+✔ delivery-train P9 N2: a local train that moved ahead of its open pull request is pushed too (765.743814ms)
+✔ delivery-train P9 N3: a train on origin with no pull request opens one from the branch with the record as its body (480.112439ms)
+✔ delivery-train P9 N3: a train on origin with no checkout to read the record from ends blocked (379.511258ms)
+✔ delivery-train P9 N4: an open train behind the base is brought up to date by the departure, run in the background (465.266152ms)
+✔ delivery-train P9 N5: a failing check of the open train ends blocked naming the check and its link (501.074731ms)
+✔ delivery-train P9 N6: a record that did not pass, is not current at the head or cannot be read ends blocked naming it (2278.828849ms)
+✔ delivery-train P9 N7: a project whose repository does not allow merge commits ends blocked naming the setup, only in trunk-auto (1180.324598ms)
+✔ setup AC-2 train: the blocked train reply lists the missing merge facts without the setup pointer (662.792872ms)
+✔ delivery-train P9 N8: trunk-auto with auto-merge off enables it with --merge, pinned to the train head (671.228618ms)
+✔ helper-conductor D-38 trunk-auto: a clean train pull request with green checks, a current record and no auto-merge gives merge-train, not enable-auto-merge, and no record-direct-merge or push-train step comes before it (584.711263ms)
+✔ helper-conductor D-38 bound 3: a clean train pull request gives merge-train, its command exactly gh pr merge <number> --merge --match-head-commit <head> --body <text>, with no --auto, no --admin and no --force (580.443854ms)
+✔ helper-conductor D-38 bound 4: merge-train adds no commit to the train branch: the train branch's head before the merge equals the --match-head-commit value and the pull request's headRefOid, and the checkout's HEAD and origin's train/<n> are unchanged by next (658.802122ms)
+✔ helper-conductor D-38 bound 2: a train pull request GitHub reports BLOCKED, BEHIND, UNSTABLE, DIRTY, UNKNOWN or HAS_HOOKS, or with a check pending, keeps the old path: update-train for BEHIND, enable-auto-merge with --auto pinned to its head for every other: auto-merge already on ends train-auto-merge-on, CLEAN included (4127.374722ms)
+✔ helper-conductor D-38 bound 1: a change's own pull request GitHub reports CLEAN gets deliver-check's enable-auto-merge with --auto on the path of a project with no train (a conducted run's openspec-only change) and boards with a file outside openspec/, and train-loop's next names its number in no merge-train (3139.254839ms)
+✔ helper-conductor D-38 trunk-auto: enable-auto-merge refused for clean status, then next --after it gives merge-train, not train-blocked (913.987245ms)
+✔ helper-conductor D-38 trunk-auto: a clean pull request with a failing check, a stale record or no merge setup still ends blocked and is not merged (1527.80789ms)
+✔ helper-conductor D-38 bound 3: the merge-train command merges the pull request with the body on the merge commit, and GitHub refuses it when the head moved after the read (1340.226146ms)
+✔ delivery-train P9 N9: trunk-auto with auto-merge on waits on GitHub for the merge (631.655931ms)
+✔ delivery-train P9 N10 and N11: trunk waits on GitHub while checks run, then for the owner, and never enables auto-merge (698.895679ms)
+✔ delivery-train P9 N12: a merged train with a boarded pull request still open at the listed head closes it with the comment (943.884459ms)
+✔ delivery-train P9 N12: a pull request that moved after the record is not the boarded one and is left alone (558.626696ms)
+✔ delivery-train P9 N13: a merged train's worktree is removed, then its local branch deleted, and nothing else (762.809184ms)
+✔ delivery-train P9 N13: next fetches origin before the branch step, so a stale origin/<base> does not make git refuse the deletion (774.113327ms)
+✔ delivery-train P9 N13: a train branch its upstream does not hold (the owner squashed the merge) is left, and the run goes on (833.90865ms)
+✔ delivery-train P9 N13: the worktree step and the branch step carry different progress keys, so --after never blocks the second (1468.969693ms)
+✔ delivery-train P9 N14: with nothing boarded the run ends waiting for the owner and creates nothing (236.64863ms)
+✔ delivery-train P9 N15: boarded changes and archives give the departure as a session step, run in the background (1806.844972ms)
+✔ delivery-train P9 N15: a closed train is not under way, so its boarded changes depart again (1077.406433ms)
+✔ delivery-train P9 next: the same session step twice in a row ends blocked, and a different one goes on (2158.544885ms)
+✔ train AC-22 openspec-only: an archive pull request of openspec/ files only gives enable-auto-merge under trunk-auto and never boarded, and boardedSet leaves it out (1863.541959ms)
+✔ train AC-22 openspec-only: an archive pull request of openspec/ files only gives archive-pr-ready under trunk and never boarded, and boardedSet leaves it out (1623.900961ms)
+✔ train AC-22 openspec-only: a change pull request with a file outside openspec/ still boards in a conducted run (1861.973411ms)
+✔ train AC-22 openspec-only: a change pull request of openspec/ files only is not boarded either, and merges on the path of a project with no train (838.872307ms)
+✔ train AC-22 openspec-only: a draft change pull request of openspec/ files only gets the same step as a non-draft one, never draft-pr (1462.133251ms)
+✔ train AC-22 openspec-only: with no run file, a run file with no task, one that does not parse or no run at all, the archive boards as before; a named run with a task makes the run conducted (2282.034437ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44070.837356
+=== plugins/openspec/hooks/delivery-train-next.test.mjs: pass 44.1s
+pass 44.1s plugins/openspec/hooks/delivery-train-next.test.mjs
+suite: 1 files, 38 tests, 38 pass, 0 fail, 44.1s, concurrency 3
+```

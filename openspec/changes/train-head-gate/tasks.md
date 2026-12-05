@@ -2,7 +2,7 @@
 # Tasks
 
 Change: `train-head-gate` · Date: 2026-12-04 · Owner: Kaue (chacal88) · Base: `origin/main` at
-`3635e699`, merged into the branch at `42460764`; then `ed2bbf2a` (train 41), merged at `fc9c66c7` · PRD / tech spec: n/a (`proposal.md`, `design.md`, `decisions.md`, `release.md`,
+`3635e699`, merged into the branch at `42460764`; then `ed2bbf2a` (train 41), merged at `fc9c66c7`; then `0fb5c481` (trains 42 and 43), merged after phase 4 · PRD / tech spec: n/a (`proposal.md`, `design.md`, `decisions.md`, `release.md`,
 `specs/delivery-train/spec.md`; the record `docs/adr/train-head-gate.md`, cited `ADR [train-head-gate]`)
 
 Every name, rule, text and test is in `design.md` (D-1 to D-16; the tests T1 to T16 and H1 to H14 of
@@ -30,7 +30,8 @@ working tree (`git diff origin/main`, `git status`), never a commit.
   `describeNext` key and `ROWS` line are separate blocks (`design.md` D-6). Landing order (the
   coordinator's): `train-ci-citation-allowlist`, then this change and `train-draft-boarding` in
   whichever order is ready, the second merging `main` once before its final evidence and review;
-  `train-failure-record` last.
+  `train-failure-record` last. At the merge of `0fb5c481`: `train-draft-boarding` landed first; the
+  rows the merge joins, and the tests J1 to J7 that pin them, are in `design.md` D-6 and D-13.
 - `plugins/openspec/hooks/flow-check.mjs`: none.
 - Also: `guard.mjs` (`DELIVERY_KEYS`, `parseDevkitBlock`; adds `trainHeadSetting`,
   `readTrainHeadSetting`) and `conduct-check.mjs` (the `SUBAGENT` table).
@@ -40,7 +41,7 @@ commands are in "Searches" below). Each row says what happens to it.
 
 | Test (file: title) | What it pins | Effect | Task |
 |---|---|---|---|
-| `guard.test.mjs`: `helper-conductor config: the ADRs line lists the entries 0039 to 0044 in number order and ends with the helper-conductor entry` | the `ADRs:` line ends with the 0044 entry (`\)$`), a position | breaks when the entry is appended; edited to find the 0044 entry by name (`design.md` D-12), title and invariant comment updated | 3.4 |
+| `guard.test.mjs`: `helper-conductor config: the ADRs line lists the entries 0039 to 0044 in number order and ends with the helper-conductor entry` | the `ADRs:` line ends with the 0044 entry (`\)$`), a position | breaks when the entry is appended; edited to find the 0044 entry by name (`design.md` D-12), title and invariant comment updated; at the merge of `0fb5c481` replaced by `main`'s form of the pin, titled `... and the 0044 entry ends at a ; or at the list's closing )` | 3.4 |
 | `guard.test.mjs`: `multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and then the entry of the round-29 change` | `[;)]` after the 0040 entry, by name; its invariant comment still says the line ends with the 0044 entry | holds; the comment is corrected | 3.4 |
 | `release-note.test.mjs`: `documents: CONTRIBUTING step 5, the config and the flow page` (`ADRS_LINE_TAIL`) | its two entries adjacent, any later entries allowed (`(?:; [^;]+)*\)$`), so it does not depend on which entry is last; the new entry holds no `;` | holds, not edited | 3.4 |
 | `compozy-driver.test.mjs`: `compozy-driver-gaps config: the ADRs line names the compozy-driver-gaps entry amending 0023 and 0024, and it is not the last entry` | 0043 is not last | holds | 3.4 |

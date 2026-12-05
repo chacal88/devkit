@@ -533,3 +533,40 @@ test('train-head-gate H11 a conflict stays the answer when --output cannot take 
   assert.ok(err.includes(`train-head: cannot write the answer to ${folder}: `), err);
   nothingLeft(p);
 });
+
+// ---------------------------------------------------------------- J3, J4: a draft that needs the row, from its evidence.md to the departure
+
+// `alpha` adds a record in a train project with the key, meets every other item and its pull request is a draft.
+function draftNoted() {
+  const p = project({
+    config: configOf({ key: keyOf('true') }),
+    files: { 'package.json': '{"name":"scratch","version":"0.1.0"}\n', 'CHANGELOG.md': CL(entry('0.1.0', 'first')), 'shared.txt': 'one\n', 'pin.test.mjs': PIN, 'wait.mjs': WAIT },
+  });
+  const { number } = addChange(p, 'alpha', { files: { 'openspec/changes/alpha/release.md': NOTE, ...ADR_FILES } });
+  p.sim.setPr(number, { isDraft: true });
+  const boarding = () => {
+    const { boarded, skipped } = train.boardedSet(p.t.main, { env: depEnv(p), tmp: p.scratch, lang: 'en' });
+    return { boarded: boarded.map((b) => b.id), skipped: skipped.map((x) => [x.number, x.why]) };
+  };
+  return { p, number, boarding };
+}
+
+test('train-head-gate J3 a draft that needs the row and has none is verify, and a departure lists it neither as boarded nor as a skipped draft', (t) => {
+  realGit(t);
+  const { p, boarding } = draftNoted();
+  assert.equal(p.next('alpha').step, 'verify');
+  assert.deepEqual(boarding(), { boarded: [], skipped: [] });
+});
+
+test('train-head-gate J4 the same draft with a passing row in its Gates table is draft-pr, and a departure lists it as skipped for being a draft', (t) => {
+  realGit(t);
+  const { p, number, boarding } = draftNoted();
+  const wt = wtOf(p);
+  const file = join(wt, 'openspec', 'changes', 'alpha', 'evidence.md');
+  const row = `| train head | \`true\` | pass: ok (base ${p.t.originSha()}, branch ${headOf(p, 'alpha')}) |`;
+  writeFileSync(file, `${readFileSync(file, 'utf8')}\n### Gates\n| gate | command | result |\n|---|---|---|\n${row}\n`);
+  git(wt, 'commit', '-q', '-am', 'the train head row');
+  git(wt, 'push', '-q', 'origin', 'alpha');
+  assert.equal(p.next('alpha').step, 'draft-pr');
+  assert.deepEqual(boarding(), { boarded: [], skipped: [[number, 'its pull request is a draft']] });
+});

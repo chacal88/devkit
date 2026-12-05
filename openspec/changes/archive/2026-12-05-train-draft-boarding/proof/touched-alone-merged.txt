@@ -1,0 +1,35 @@
+# each test file the change or the merge touched, run alone: node scripts/test-suite.mjs <file>
+head: a7f41080 load:  23:43:20 up 2 days, 12:56,  6 users,  load average: 0.43, 0.50, 0.52
+== delivery-train-boarding
+suite: 1 files, 92 tests, 92 pass, 0 fail, 53.3s, concurrency 3
+exit=0
+== delivery-train-archives
+suite: 1 files, 39 tests, 39 pass, 0 fail, 17.5s, concurrency 3
+exit=0
+== delivery-train-depart
+suite: 1 files, 23 tests, 23 pass, 0 fail, 50.3s, concurrency 3
+exit=0
+== delivery-train-after
+suite: 1 files, 85 tests, 85 pass, 0 fail, 113.5s, concurrency 3
+exit=0
+== flow-check
+suite: 1 files, 210 tests, 210 pass, 0 fail, 42.5s, concurrency 3
+exit=0
+== guard
+suite: 1 files, 202 tests, 202 pass, 0 fail, 44.4s, concurrency 3
+exit=0
+== roadmap-loop
+suite: 1 files, 119 tests, 119 pass, 0 fail, 227.1s, concurrency 3
+exit=0
+== change-loop-next
+suite: 1 files, 100 tests, 100 pass, 0 fail, 65.7s, concurrency 3
+exit=0
+== change-loop-remote-state
+suite: 1 files, 243 tests, 243 pass, 0 fail, 141.9s, concurrency 3
+exit=0
+== project-loop-rounds
+suite: 1 files, 35 tests, 35 pass, 0 fail, 68.0s, concurrency 3
+exit=0
+== release-note
+suite: 1 files, 104 tests, 104 pass, 0 fail, 14.8s, concurrency 3
+exit=0

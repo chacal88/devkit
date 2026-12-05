@@ -1064,6 +1064,52 @@ test('delivery-train P3 T3: a red leaver carries the failure to the implementer'
   assert.deepEqual(next.paths, [], 'a red change has no conflicting paths');
 });
 
+// ---------------------------------------------------------------- a change the owner held off a train (train-draft-boarding D-7, D-8)
+
+// A project whose change `feat` train 4 lists as left `held` at `head` (its own head when not given).
+function heldChange(ending = {}, { head = null } = {}) {
+  const p = project();
+  const { number } = addChange(p, 'feat');
+  const launched = launchTrain(p, 4, { boarded: [{ id: 'x', number: 1, head: H('1') }], left: [{ id: 'feat', number, head: head ?? headOf(p, 'feat'), why: 'held', detail: 'red on its own head' }] }, ending);
+  return { p, launched };
+}
+
+// Invariant: a held change waits while the train that held it is open. Layer: the delivery checker. Suite: delivery-train-boarding.test.mjs.
+test('delivery-train held T7: a change held at its head waits while that train is open', (t) => {
+  realGit(t);
+  const { p, launched } = heldChange();
+  const next = p.next('feat');
+  assert.deepEqual([next.step, next.number, next.train], ['wait-train', launched.number, 4]);
+});
+
+// Invariant: once that train ends, a held change goes back to its cycle with the owner's reason and nothing to resolve.
+// Layer: the delivery checker. Suite: delivery-train-boarding.test.mjs.
+test('delivery-train held T8: after its train merged or closed a held change rejoins with the owner\'s reason, no paths and no failure', (t) => {
+  realGit(t);
+  for (const ending of [{ merged: true }, { closed: true }]) {
+    const { p, launched } = heldChange(ending);
+    const next = p.next('feat');
+    assert.deepEqual([next.step, next.number, next.train, next.why, next.held], ['rejoin-train', launched.number, 4, 'held', 'red on its own head'], JSON.stringify(ending));
+    assert.deepEqual([next.paths, next.failure], [[], null]);
+    assert.match(next.reason, /\(the owner held it: red on its own head\)/);
+  }
+});
+
+// Invariant: a held entry applies to the head it lists only. Layer: the delivery checker. Suite: delivery-train-boarding.test.mjs.
+test('delivery-train held T9: a held entry at an older head no longer applies, and the change boards', (t) => {
+  realGit(t);
+  const { p } = heldChange({ merged: true }, { head: H('9') });
+  assert.equal(p.next('feat').step, 'boarded');
+});
+
+// Invariant: the record's Left table takes `held` beside `conflict` and `red`, and no other why.
+// Layer: the record parser, pure. Suite: delivery-train-boarding.test.mjs.
+test('delivery-train held T10: the record parser reads a held row and refuses an unknown why', () => {
+  const text = recordText({ boarded: [{ id: 'a', number: 1, head: H('1') }], left: [{ id: 'c', number: 3, head: H('3'), why: 'held', detail: 'red on its own head' }] });
+  assert.deepEqual(deliver.parseTrainRecord(text).left, [{ kind: 'change', id: 'c', number: 3, head: H('3'), why: 'held', detail: 'red on its own head', failure: null }]);
+  assert.equal(deliver.parseTrainRecord(text.replace('| held |', '| parked |')).error, 'Left row 1: the why "parked" is not conflict, red or held');
+});
+
 test('delivery-train P3 T8: a change on an open train ends on GitHub naming the train\'s pull request', (t) => {
   realGit(t);
   const p = project();
@@ -1092,6 +1138,71 @@ test('delivery-train P3 T9: a closed train that carried the change is not under 
   assert.equal(p.next('feat').step, 'boarded');
 });
 
+// ---------------------------------------------------------------- a draft pull request (train-draft-boarding D-2)
+
+const asDraft = (p, id = 'feat') => p.sim.setPr(p.changes[id].number, { isDraft: true });
+const ghWrites = (calls) => calls.filter((c) => (c[0] === 'pr' && !['view', 'list', 'checks'].includes(c[1])) || c.includes('--method') || c.includes('-X'));
+
+// Invariant: a draft pull request that meets every boarding item does not board; its step names it and writes nothing to GitHub.
+// Layer: the delivery checker on real git and the simulated GitHub. Suite: delivery-train-boarding.test.mjs.
+test('delivery-train draft T1: a draft change with every item met gets draft-pr with its number, and no gh write', (t) => {
+  realGit(t);
+  for (const model of ['trunk-auto', 'trunk']) {
+    const p = project({ model });
+    const { number } = addChange(p, 'feat');
+    asDraft(p);
+    const before = p.sim.calls().length;
+    const next = p.next('feat');
+    assert.deepEqual([next.step, next.number], ['draft-pr', number], model);
+    assert.match(next.reason, new RegExp(`pull request #${number} is a draft`));
+    assert.deepEqual(ghWrites(p.sim.calls().slice(before)), [], model);
+    const run = deliver.main(['feat', '--json'], p.env, p.changes.feat.wt);
+    assert.deepEqual([run.code, JSON.parse(run.stdout).summary], [1, `draft: waiting for the owner to mark pull request #${number} ready for review`], model);
+  }
+});
+
+// Invariant: a pull request GitHub reports as not a draft boards as before. Layer: the delivery checker. Suite: delivery-train-boarding.test.mjs.
+test('delivery-train draft T2: the same change, not a draft, boards', (t) => {
+  realGit(t);
+  const p = project();
+  const { number } = addChange(p, 'feat');
+  p.sim.setPr(number, { isDraft: false });
+  assert.equal(p.next('feat').step, 'boarded');
+});
+
+// Invariant: an earlier row wins over the draft. Layer: the delivery checker. Suite: delivery-train-boarding.test.mjs.
+test('delivery-train draft T3: a draft with a failing check gets fix-checks', (t) => {
+  realGit(t);
+  const p = project();
+  const { number } = addChange(p, 'feat');
+  asDraft(p);
+  p.sim.setChecks(number, [CHECK('check', 'fail'), CHECK('devkit-reviews', 'pass')]);
+  assert.equal(p.next('feat').step, 'fix-checks');
+});
+
+// Invariant: a draft already carried by an open train stays on it. Layer: the delivery checker. Suite: delivery-train-boarding.test.mjs.
+test('delivery-train draft T4: a draft carried by an open train at its head stays on-train', (t) => {
+  realGit(t);
+  const p = project();
+  addChange(p, 'feat');
+  asDraft(p);
+  const carried = launchTrain(p, 4, { boarded: [boardedOf(p, 'feat')] });
+  const next = p.next('feat');
+  assert.deepEqual([next.step, next.number], ['on-train', carried.number]);
+});
+
+// Invariant: without the train key a draft changes no step. Layer: the delivery checker. Suite: delivery-train-boarding.test.mjs.
+test('delivery-train draft T5: without the train key a draft gets the step of the same pull request not a draft', (t) => {
+  realGit(t);
+  const p = project({ train: null });
+  addChange(p, 'feat');
+  const ready = p.next('feat');
+  asDraft(p);
+  const draft = p.next('feat');
+  assert.notEqual(draft.step, 'draft-pr');
+  assert.deepEqual(draft, ready);
+});
+
 test('delivery-train P3 T2: GitHub silent on a train record is a blocked read, never a boarding', (t) => {
   realGit(t);
   const p = project();
@@ -1105,10 +1216,12 @@ test('delivery-train P3 T2: GitHub silent on a train record is a blocked read, n
   assert.match(next.reason, /train/);
 });
 
+// Invariant: a train project asks `isDraft` and carries it on its pull request; a project without the key does neither (train-draft-boarding D-1).
+// Layer: the delivery checker's gh calls and its collected state. Suite: delivery-train-boarding.test.mjs.
 test('delivery-train P3 fields: with the key a trunk project asks the merge fields and can see auto-merge on; without it, today\'s', (t) => {
   realGit(t);
   const prFields = (log) => log.filter((c) => c[0] === 'pr' && (c[1] === 'view' || (c[1] === 'list' && c.includes('--head')))).map((c) => c[c.indexOf('--json') + 1]);
-  const MERGE_FIELDS = 'number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus';
+  const MERGE_FIELDS = 'number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft';
   const PR_FIELDS = 'number,url,state,headRefOid,baseRefName,mergeable,body';
   const on = project({ model: 'trunk' });
   addChange(on, 'feat');
@@ -1119,6 +1232,13 @@ test('delivery-train P3 fields: with the key a trunk project asks the merge fiel
   addChange(off, 'feat');
   off.next('feat');
   assert.deepEqual([...new Set(prFields(off.sim.calls()))], [PR_FIELDS]);
+  assert.equal(on.state('feat').pr.isDraft, false);
+  on.sim.setPr(on.changes.feat.number, { isDraft: true });
+  assert.equal(on.state('feat').pr.isDraft, true);
+  const merging = project({ train: null });
+  addChange(merging, 'feat');
+  merging.sim.setPr(merging.changes.feat.number, { isDraft: true });
+  assert.equal('isDraft' in merging.state('feat').pr, false, 'a project without the key reads the field and does not carry it');
 });
 
 test('delivery-train P3 fields: trunk-auto asks the merge fields with and without the key', (t) => {

@@ -277,3 +277,67 @@ plugins/openspec/hooks/test-suite.test.mjs
   skipped 0
   pass 19.5s plugins/openspec/hooks/test-suite.test.mjs
   suite: 1 files, 107 tests, 107 pass, 0 fail, 19.5s, concurrency 10
+
+
+Merge of origin/main at 0fb5c481 (trains 42 and 43): the tests J1 to J7 of the rows the merge joins
+
+How: a copy of plugins/ and scripts/ in a new folder under /private/tmp; each mutation applied there alone, the
+tests named `train-head-gate J` of train-head-gate.test.mjs (J1, J2, J5, J6, J7) and train-head.test.mjs (J3, J4)
+run with `env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern`, the file restored, the copy removed.
+No file of the worktree was mutated. Unmutated, in the worktree: J1 to J7 all pass.
+
+scratch copy: /private/tmp/thg-mut-bqplh9kb
+M1 nextStep: gatesOpen loses the missing-row term
+  plugins/openspec/hooks/deliver-check.mjs: "|| simulated?.row === 'missing');" -> ');'
+  not ok: train-head-gate J1
+  ok: train-head-gate J2
+  ok: train-head-gate J5
+  not ok: train-head-gate J6
+  ok: train-head-gate J7
+  not ok: train-head-gate J3
+  ok: train-head-gate J4
+M2 nextStep: verify is asked of every change that needs the row, a passing one too
+  plugins/openspec/hooks/deliver-check.mjs: 'if (gatesOpen || acOpen) return' -> 'if (gatesOpen || acOpen || simulated) return'
+  ok: train-head-gate J1
+  not ok: train-head-gate J2
+  ok: train-head-gate J5
+  ok: train-head-gate J6
+  not ok: train-head-gate J7
+  ok: train-head-gate J3
+  not ok: train-head-gate J4
+M3 nextStep: the draft row T8a is gone
+  plugins/openspec/hooks/deliver-check.mjs: "if (train && state.pr.isDraft) return step('draft-pr'" -> "if (false) return step('draft-pr'"
+  ok: train-head-gate J1
+  not ok: train-head-gate J2
+  ok: train-head-gate J5
+  ok: train-head-gate J6
+  ok: train-head-gate J7
+  ok: train-head-gate J3
+  not ok: train-head-gate J4
+M4 nextStep: the fix-train-head block is gone
+  plugins/openspec/hooks/deliver-check.mjs: "if (['red', 'conflict'].includes(simulated?.row) &&" -> 'if ([].includes(simulated?.row) &&'
+  ok: train-head-gate J1
+  ok: train-head-gate J2
+  not ok: train-head-gate J5
+  ok: train-head-gate J6
+  ok: train-head-gate J7
+  ok: train-head-gate J3
+  ok: train-head-gate J4
+M5 boardedSet: a draft is listed from the pull request alone, not from the step
+  plugins/openspec/hooks/train-loop.mjs: "if (next.step === 'draft-pr') skipped.push" -> 'if (state.pr?.isDraft) skipped.push'
+  ok: train-head-gate J1
+  ok: train-head-gate J2
+  ok: train-head-gate J5
+  ok: train-head-gate J6
+  ok: train-head-gate J7
+  not ok: train-head-gate J3
+  ok: train-head-gate J4
+M6 boardedSet: the skipped draft is not listed
+  plugins/openspec/hooks/train-loop.mjs: "if (next.step === 'draft-pr') skipped.push" -> 'if (false) skipped.push'
+  ok: train-head-gate J1
+  ok: train-head-gate J2
+  ok: train-head-gate J5
+  ok: train-head-gate J6
+  ok: train-head-gate J7
+  ok: train-head-gate J3
+  not ok: train-head-gate J4
