@@ -304,14 +304,14 @@ holds the implementation of this change's `reviews-check` delta.
   unmodified and no untracked file outside `openspec/`; and `proof/mutations.md` holds one row per row
   of D-14's table, new and changed: 60 (16 of phases 1 and 2; 44 of phases 3 and 4, the 30 of tasks
   3.3 to 3.11 and the 14 of tasks 4.2 to 4.6, T-14, T-27 and T-28 included).
-- [ ] 5.6 Conductor: `proof/depart-time.txt` (3.9) and the evidence gate's line for
+- [x] 5.6 Conductor: `proof/depart-time.txt` (3.9) and the evidence gate's line for
   `delivery-train-depart.test.mjs` read against the 180 s of `CONTRIBUTING.md`; past 160 s the
   conducting session hands the split to the tdd-implementer (the run's edit lock refuses it a test file
   or `scripts/test-map.json`): the new `train-failure-record` tests move to
   `plugins/openspec/hooks/delivery-train-report.test.mjs` (no test renamed), with the map edit in the
   same commit, and 5.7 applies. Check: the time is in `evidence.md`,
   under 160 s or with the split done.
-- [ ] 5.7 Only when 5.6 split the file: `node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs`
+- [x] 5.7 Only when 5.6 split the file: `node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs`
   green, its output in `proof/test-tmp.txt` (a pull request that adds a test file under `plugins/` runs it
   by name; `--own-files` does not select it). Check: the file's line is `pass`.
 - [ ] 5.8 Conductor, the simulated train head (D-16): after the last commit outside `openspec/` and with
@@ -324,7 +324,7 @@ holds the implementation of this change's `reviews-check` delta.
   `passed` with exit 0, `numbered` names `docs/adr/train-failure-record.md`, and
   `node plugins/openspec/hooks/deliver-check.mjs train-failure-record` reports item 1 without a missing
   train head row.
-- [ ] 5.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-1 to AC-10.
+- [x] 5.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-1 to AC-10.
 
 ## Workflow follow-up
 
