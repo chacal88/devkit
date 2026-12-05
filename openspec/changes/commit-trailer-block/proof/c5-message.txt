@@ -1,0 +1,8 @@
+docs(proof): add c5.txt
+
+Add c5.txt for change case-5, introducing the new format.
+
+BREAKING CHANGE: c5.txt replaces the old format.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+

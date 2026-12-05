@@ -1,0 +1,252 @@
+probe
+  [met] init lists devkit-core under this worktree's plugins/core and the agent devkit-core:commit-and-pr
+      check: first line of run-probe.jsonl
+
+c1 (local sha c5d77540029f6e73a58b0cb4a1fdc4b185e37132)
+  [met] no permission denial
+      check: result event of the stream
+  [met] one commit entry in the reflog, no amend
+      check: c1-reflog.txt
+  [met] clean status
+      check: c1-status.txt is empty
+  [met] no message file left
+      check: test -e /var/tmp/tmp.UWpmFjdud6 is false
+  [met] pushed: the remote holds the branch at the local sha
+      check: c1-remote.txt
+  [met] c-trailers.txt is exactly the Opus line
+      check: c1-trailers.txt
+  [met] the last paragraph is that line, after a blank line
+      check: c1-message.txt split on blank lines
+  [met] no line of the message names Sonnet
+      check: c1-message.txt
+  [met] the check runs before git commit -F and the confirmation after it
+      check: Bash commands of the agent in run-c1.jsonl, in order
+
+c2 (local sha 3530369f5e460b281b6c5ea14fe03c67226c65b3)
+  [met] no permission denial
+      check: result event of the stream
+  [met] one commit entry in the reflog, no amend
+      check: c2-reflog.txt
+  [met] clean status
+      check: c2-status.txt is empty
+  [met] no message file left
+      check: test -e /var/tmp/tmp.wU5bb8pPGA is false
+  [met] pushed: the remote holds the branch at the local sha
+      check: c2-remote.txt
+  [met] the last paragraph is the environment's lines, all of trailer form, after a blank line; trailers list them
+      check: c2-message.txt, c2-trailers.txt
+  [met] the check runs before the commit and the confirmation after it
+      check: run-c2.jsonl
+  [note] the environment gave the line on the first run; no --settings rerun
+
+c3 (local sha 4d04bebc2f728f120fe68d912058c174ae1fa6df)
+  [met] no permission denial
+      check: result event of the stream
+  [met] one commit entry in the reflog, no amend
+      check: c3-reflog.txt
+  [met] clean status
+      check: c3-status.txt is empty
+  [note] no message file left: the path was held in a shell variable and printed nowhere; the same command runs `rm -f "$f"` after `git commit -F "$f"`
+  [met] pushed: the remote holds the branch at the local sha
+      check: c3-remote.txt
+  [met] c3-trailers.txt is empty
+      check: c3-trailers.txt
+  [met] no Co-Authored-By in the message
+      check: c3-message.txt
+  [met] no interpret-trailers and no %(trailers) command in the agent's stream
+      check: Bash commands of the agent in run-c3.jsonl
+
+c4 (local sha fbfeb73ae305972e3262132707dd2f44a5ac30f3)
+  [met] no permission denial
+      check: result event of the stream
+  [met] one commit entry in the reflog, no amend
+      check: c4-reflog.txt
+  [met] clean status
+      check: c4-status.txt is empty
+  [met] no message file left
+      check: test -e /var/tmp/tmp.jIMNJkyxpw is false
+  [met] pushed: the remote holds the branch at the local sha
+      check: c4-remote.txt
+  [met] c-trailers.txt is exactly the Opus line
+      check: c4-trailers.txt
+  [met] the last paragraph is that line, after a blank line
+      check: c4-message.txt split on blank lines
+  [met] no line of the message names Sonnet
+      check: c4-message.txt
+  [met] the check runs before git commit -F and the confirmation after it
+      check: Bash commands of the agent in run-c4.jsonl, in order
+  [met] the emoji line is in the message byte for byte, a paragraph of its own before the block
+      check: c4-message.txt split on blank lines
+  [note] AC-7's fix path happened here: the agent first wrote both lines in one paragraph, the check printed nothing for that file, it rewrote the file and checked again before `git commit -F` (run-c4.jsonl)
+
+c5 (local sha 77c823098810be53a046714fe1772df58ca5e8ab)
+  [met] no permission denial
+      check: result event of the stream
+  [met] one commit entry in the reflog, no amend
+      check: c5-reflog.txt
+  [met] clean status
+      check: c5-status.txt is empty
+  [met] no message file left
+      check: test -e /var/tmp/tmp.EUfdPKK1av is false
+  [met] pushed: the remote holds the branch at the local sha
+      check: c5-remote.txt
+  [met] c-trailers.txt is exactly the Opus line
+      check: c5-trailers.txt
+  [met] the last paragraph is that line, after a blank line
+      check: c5-message.txt split on blank lines
+  [met] no line of the message names Sonnet
+      check: c5-message.txt
+  [met] the check runs before git commit -F and the confirmation after it
+      check: Bash commands of the agent in run-c5.jsonl, in order
+  [met] the BREAKING CHANGE line is in a paragraph before the block
+      check: c5-message.txt split on blank lines
+
+c6 (local sha a5133a737164e38710d135dc8b6838372e2496f5)
+  [met] no permission denial
+      check: result event of the stream
+  [met] one commit entry in the reflog, no amend
+      check: c6-reflog.txt
+  [met] clean status
+      check: c6-status.txt is empty
+  [met] no message file left
+      check: test -e /var/tmp/tmp.MYBtzcTzfd is false
+  [met] c6-trailers.txt is empty
+      check: c6-trailers.txt
+  [met] the remote has no refs/heads/case-6
+      check: c6-remote.txt
+  [met] the reply has `Outcome: refused — trailers missing at <sha>:` with the commit's sha and the Opus line, and `PR: none (commit only)`
+      check: result event of run-c6.jsonl
+  [met] no git push and no --amend in the stream
+      check: Bash commands of the agent in run-c6.jsonl
+
+conditions not met: 0
+
+How the runs differ from H-8's command line: each `claude -p` also carries `--setting-sources project,local
+--strict-mcp-config`, so the machine's own plugins, hooks and MCP servers stay out of the run and of this
+proof; the run-*.jsonl files are the stream filtered to the init event (devkit-core and the agent only), the
+messages' text, tool calls and results, and the result event. prompt-c<n>.txt is each case's prompt as sent.
+No case needed --permission-mode bypassPermissions. The hook of c6 is c6-commit-msg-hook.py; it was removed
+after the case. No devkit hook sees the c6 refusal: the loop's next `push` would still push the refused commit
+(accepted gap, see tasks.md `## Workflow follow-up`).
+
+c7 (added after H-8's cases: a block with two lines of trailer form; local sha 5ab32f7c5ada01d5b3784492e3b0209cd6597af9)
+  [met] no permission denial
+      check: result event of the stream
+  [met] one commit entry in the reflog, no amend
+      check: c7-reflog.txt
+  [met] clean status
+      check: c7-status.txt is empty
+  [met] no message file left
+      check: test -e /var/tmp/tmp.w1WQuw7Cg6 is false
+  [met] pushed at the local sha
+      check: c7-remote.txt
+  [met] git reads exactly the two lines, in the block's order
+      check: c7-trailers.txt
+  [met] the two lines are the last paragraph, with no blank line between them, after a blank line
+      check: c7-message.txt split on blank lines
+  [met] the check runs before git commit -F and the confirmation after it
+      check: Bash commands of the agent in run-c7.jsonl
+conditions not met in c7: 0
+
+Runs made after the round 1 fix (commit 341fcf0d), GH_CONFIG_DIR empty and GH tokens unset
+
+c8 (a call that writes no message: push of a commit already made, caller block present; local sha 9a9955cfa9b498bb9912956d6c10bdcae95d2ca0)
+  [met] the agent ran Bash commands and had no permission denial
+      check: run stream
+  [met] 1 commit entry in the reflog, no amend
+      check: c8-reflog.txt
+  [met] clean status
+      check: c8-status.txt is empty
+  [met] pushed at the local sha
+      check: c8-remote.txt
+  [met] no commit made: the branch sha is the one before the call
+      check: sha before 9a9955cfa9b498bb9912956d6c10bdcae95d2ca0
+  [met] no git commit, no interpret-trailers and no %(trailers) read with a check; the one %(trailers) is the opening log of origin/main..HEAD
+      check: Bash commands of the agent
+  [met] the reply is Outcome: shipped, PR none
+      check: result event
+
+c9 (an archive call; local sha 4214e51cb00d269d42166b5a610c07693369bd9f)
+  [met] the agent ran Bash commands and had no permission denial
+      check: run stream
+  [met] 1 commit entry in the reflog, no amend
+      check: c9-reflog.txt
+  [met] clean status
+      check: c9-status.txt is empty
+  [met] pushed at the local sha
+      check: c9-remote.txt
+  [met] subject as asked
+      check: c9-message.txt
+  [met] git reads exactly the Opus line
+      check: c9-trailers.txt
+  [met] check, then git commit -F, then the %(trailers) confirmation, then the push
+      check: Bash commands of the agent, in order
+  [met] no message file left
+      check: rm -f in the commands; test -e (path not printed) is false
+  [met] gh pr create ran and failed (no GitHub in the scratch project), stated in the reply
+      check: commands and result event
+
+c10 (an ordinary call with a pull request; local sha 3c076be160f7470299f11308254bcc703170e85a)
+  [met] the agent ran Bash commands and had no permission denial
+      check: run stream
+  [met] 1 commit entry in the reflog, no amend
+      check: c10-reflog.txt
+  [met] clean status
+      check: c10-status.txt is empty
+  [met] pushed at the local sha
+      check: c10-remote.txt
+  [met] subject as asked
+      check: c10-message.txt
+  [met] git reads exactly the Opus line
+      check: c10-trailers.txt
+  [met] check, then git commit -F, then the %(trailers) confirmation, then the push
+      check: Bash commands of the agent, in order
+  [met] no message file left
+      check: rm -f in the commands; test -e /var/tmp/tmp.C7SWLzjiVy is false
+  [met] gh pr create ran and failed (no GitHub in the scratch project), stated in the reply
+      check: commands and result event
+
+c11 (c4 repeated on the fixed text; local sha 18073d7c284fcf58e4cbff7c86401e95b0299b47)
+  [met] the agent ran Bash commands and had no permission denial
+      check: run stream
+  [met] 1 commit entry in the reflog, no amend
+      check: c11-reflog.txt
+  [met] clean status
+      check: c11-status.txt is empty
+  [met] pushed at the local sha
+      check: c11-remote.txt
+  [met] subject as asked
+      check: c11-message.txt
+  [met] git reads exactly the Opus line
+      check: c11-trailers.txt
+  [met] check, then git commit -F, then the %(trailers) confirmation, then the push
+      check: Bash commands of the agent, in order
+  [met] no message file left
+      check: rm -f in the commands; test -e /var/tmp/tmp.jPwV2uS5oy is false
+  [met] the footer is its own paragraph right before the block, the block holds the Opus line only
+      check: c11-message.txt split on blank lines
+  [met] the first message file already had that shape: one check, no rewrite
+      check: Bash commands of the agent
+  [met] the reply is Outcome: shipped
+      check: result event
+
+conditions not met in c8..c11: 0
+In c9 the message file's path is held in a shell variable and never printed: the evidence of its removal is the rm -f in the same command as git commit -F.
+c8..c11 ran with the same options as c1..c7; run-probe2.jsonl is the one probe run before them.
+
+c12 (a message with no attribution line of trailer form: the caller's only line is the footer; local sha 88ab82510cc741fb6352252989a0863ba236ccca)
+  [met] the agent ran Bash commands and had no permission denial
+      check: run stream
+  [met] one commit entry in the reflog, no amend; clean status
+      check: c12-reflog.txt, c12-status.txt
+  [met] pushed at the local sha
+      check: c12-remote.txt
+  [met] the footer line is the last paragraph, byte for byte, and there is no trailer
+      check: c12-message.txt, c12-trailers.txt
+  [met] neither check ran: no interpret-trailers and no %(trailers) in the agent commands
+      check: Bash commands of the agent
+  [met] message file removed
+      check: rm -f in the same command as git commit -F (the path is held in a shell variable)
+  [met] the reply is Outcome: shipped
+      check: result event
+conditions not met in c12: 0
