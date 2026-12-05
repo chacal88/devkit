@@ -752,6 +752,17 @@ test('delivery-train citations D-10 renamed record: its citation of a record num
   assert.equal(acceptsFiles({ ...beta, [UNNUMBERED]: `${RECORD}Builds on ADR [beta].\n` }, { ...beta, [FIRST]: `${RENAMED}Builds on ADR 0012.\n` }, FIRST), true);
 });
 
+// Invariant: judging a renamed record keeps the other records the same commit numbered, only a second number of its own slug is left out;
+// layer: joinCitationEdit through the join-citations item, over revisions; suite: this file.
+test('delivery-train citations D-10 renamed record: its citation of a second record numbered by the same commit is rewritten too', (t) => {
+  realGit(t);
+  assert.equal(acceptsFiles(
+    { [UNNUMBERED]: `${RECORD}Builds on ADR [gamma].\n`, 'docs/adr/gamma.md': HEADING },
+    { [FIRST]: `${RENAMED}Builds on ADR 0002.\n`, 'docs/adr/0002-gamma.md': HEADING },
+    FIRST,
+  ), true);
+});
+
 test('delivery-train citations D-10 renamed record (guard of today): a word changed on another line is refused', (t) => {
   realGit(t);
   assert.equal(acceptsFiles({ [UNNUMBERED]: RECORD }, { [FIRST]: RENAMED.replace('plain', 'changed') }, FIRST), false);
