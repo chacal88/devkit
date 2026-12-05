@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { tmpFolder } from './test-tmp.mjs';
 import { put, commitAll } from './test-fixtures.mjs';
 import * as deliver from './deliver-check.mjs';
@@ -881,5 +882,58 @@ test('train-failure-record AC-10 a departure on devkit\'s own runner names the f
   assert.match(section, /^test: beta clash\nAssertionError[^\n]*: the clash of beta$/m);
   assert.ok(section.includes(`- \`${file}\``), section);
   assert.match(recordOn(p, 'train/1', 1).left[0].failure, /suite: 1 files, 1 tests, 0 pass, 1 fail/);
+  noScratch(p);
+});
+
+// ---------------------------------------------------------------- the review round's fixes (train-failure-record D-4, phase 6)
+
+// A report's test file path of 300 characters, and the 200-byte name its TAP file is kept under with `prefix`.
+const LONG_FILE = `plugins/${`${'a'.repeat(40)}/`.repeat(7)}x.mjs`;
+const longName = (prefix) => `${`${prefix}__${LONG_FILE.replaceAll('/', '.')}`.slice(0, 187)}-${createHash('sha256').update(LONG_FILE).digest('hex').slice(0, 8)}.tap`;
+
+// Invariant: a report never stops a departure, however long the path it names. Layer: the departure, real git.
+// Suite: delivery-train-depart.test.mjs.
+test('train-failure-record AC-2 long path: a failing file whose TAP name passes 200 bytes is committed under its 200-byte hashed name and the train departs', () => {
+  assert.equal(LONG_FILE.length, 300);
+  const p = project({ train: reportingSuite({ fail: 'test -e src/beta.txt', tests: [CLASH], taps: [{ file: LONG_FILE, text: 'TAP version 13\nnot ok 1 - long\n' }] }) });
+  boardInOrder(p, 'alpha', 'beta');
+  const r = departIn(p);
+  assert.equal(r.code, 0, JSON.stringify(r.out));
+  assert.deepEqual([r.out.result, r.out.left.map((l) => [l.id, l.why])], ['passed', [['beta', 'red']]]);
+  const file = `openspec/trains/1/${longName('change-beta')}`;
+  assert.equal(Buffer.byteLength(longName('change-beta')), 200);
+  assert.deepEqual(committed(p), ['openspec/trains/1.md', file]);
+  assert.equal(showOn(p, 'train/1', file), 'TAP version 13\nnot ok 1 - long');
+  assert.ok(sectionOf(trainText(p), '## Failure of `beta`').includes(`### TAP files\n\n- \`${file}\``), trainText(p));
+  noScratch(p);
+});
+
+// Invariant: a TAP file that cannot be copied never stops a departure, and the record names it. Layer: the departure, real git.
+// Suite: delivery-train-depart.test.mjs.
+test('train-failure-record AC-8 copy error: a departure whose TAP folder path is held by a file names the failing file as not kept and departs', () => {
+  const p = project({ train: redSuite('test -e src/beta.txt') });
+  addChange(p, 'alpha', { at: '2026-11-23T10:00:00Z', files: { 'openspec/trains/1': 'in the way\n' } });
+  addChange(p, 'beta', { at: '2026-11-23T10:10:00Z' });
+  const r = departIn(p);
+  assert.equal(r.code, 0, JSON.stringify(r.out));
+  assert.deepEqual([r.out.result, r.out.left.map((l) => [l.id, l.why])], ['passed', [['beta', 'red']]]);
+  const section = sectionOf(trainText(p), '## Failure of `beta`');
+  assert.ok(section.includes(`### TAP files\n\n- \`${X_TEST}\` (not kept: the copy failed)`), section);
+  assert.deepEqual(committed(p), ['openspec/trains/1.md']);
+  assert.ok(!gitOf(p, 'ls-tree', '-r', '--name-only', 'train/1', 'openspec/trains/').includes('.tap'));
+  assert.equal(showOn(p, 'train/1', 'openspec/trains/1'), 'in the way');
+  noScratch(p);
+});
+
+// Invariant: a TAP file kept for a leaver is named after what left, an archive as well as a change. Layer: the departure, real
+// git. Suite: delivery-train-depart.test.mjs.
+test('train-failure-record AC-2 archive: an archive taken off red keeps its TAP files under the prefix archive-<id>', () => {
+  const p = project({ train: redSuite('test -d openspec/changes/archive/2026-11-23-gamma'), roadmap: roadmapOfIds('gamma') });
+  addChange(p, 'alpha', { at: '2026-11-23T10:00:00Z' });
+  addArchive(p, 'gamma', { at: '2026-11-23T10:10:00Z' });
+  const r = departIn(p);
+  assert.equal(r.code, 0, JSON.stringify(r.out));
+  assert.deepEqual([r.out.result, r.out.left.map((l) => [l.kind, l.id, l.why])], ['passed', [['archive', 'gamma', 'red']]]);
+  assert.deepEqual(committed(p), ['openspec/trains/1.md', `openspec/trains/1/archive-gamma__${FLAT}.tap`]);
   noScratch(p);
 });

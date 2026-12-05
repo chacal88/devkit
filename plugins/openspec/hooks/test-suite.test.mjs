@@ -2290,6 +2290,19 @@ test('train-failure-record D-3 the wrapper is told by relating the relative name
   ]);
 });
 
+test('train-failure-record D-3 todo: a failing todo test is not reported, a failing test beside it is', () => {
+  const folder = tmpFolder('devkit-failed-');
+  const option = '{ to' + 'do: true }'; // joined from pieces, so that scripts/check.py finds no test of that form in this file
+  writeFileSync(join(folder, `later${TEST_EXT}`), `${IMPORT} { test } ${FROM} 'node:test';\n`
+    + `test('not yet', ${option}, () => { throw new Error('not yet broke'); });\n`
+    + "test('broken', () => { throw new Error('broken broke'); });\n");
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const r = spawnSync(process.execPath, ['--test', `--test-reporter=${pathToFileURL(FAILED).href}`, '--test-reporter-destination=stdout', `later${TEST_EXT}`], { cwd: folder, env, encoding: 'utf8' });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.deepEqual(jsonLines(r.stdout).map((l) => l.name), ['broken']);
+});
+
 const R_BAD = `${HOOKS}/bad${TEST_EXT}`;
 const R_GOOD = `${HOOKS}/good${TEST_EXT}`;
 // A file with one failing test inside a parent and one passing sibling; `pad` makes it the larger file, which the runner starts first.

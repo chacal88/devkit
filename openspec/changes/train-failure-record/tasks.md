@@ -339,7 +339,7 @@ T-56 and T-59 pin landed behaviour and pass on the code before their task. The s
 findings of review round 1 (`review.md`) but the warning lines and the test files' times, which are
 roadmap follow-ups (`## Workflow follow-up`).
 
-- [ ] 6.1 TAP names (D-4): `TAP_NAME_BYTES = 200`, `tapName(prefix, file, taken)` with the hashed name,
+- [x] 6.1 TAP names (D-4): `TAP_NAME_BYTES = 200`, `tapName(prefix, file, taken)` with the hashed name,
   and `copyTaps` naming each file when its turn comes, a name taken when an entry of it is in `dir`.
   T-42, T-45 and T-46 written first, then T-43 and T-44. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-4 (names|collision|in the folder):|train-failure-record D-5 D-9)" plugins/openspec/hooks/delivery-train-archives.test.mjs`,
@@ -347,7 +347,7 @@ roadmap follow-ups (`## Workflow follow-up`).
   and
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-5 long path:" plugins/openspec/hooks/delivery-train-after.test.mjs`
   green; five rows in `proof/mutations.md`.
-- [ ] 6.2 Copy errors (D-4, D-6): the per-file `try` of `copyTaps`, the `{ file, shown: null, cut: null }`
+- [x] 6.2 Copy errors (D-4, D-6): the per-file `try` of `copyTaps`, the `{ file, shown: null, cut: null }`
   answer with its partial file removed, and the `(not kept: the copy failed)` item of `### TAP files`.
   and the removal of a `dir` this call created when no file was copied into it (D-4). T-47, T-48, T-49,
   T-60 and T-61 written first. Check:
@@ -356,39 +356,39 @@ roadmap follow-ups (`## Workflow follow-up`).
   and
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-8 copy error:" plugins/openspec/hooks/delivery-train-after.test.mjs`
   green; five rows in `proof/mutations.md`.
-- [ ] 6.3 The tail fence (D-6): `writeTrainRecord` sizes each tail's fence on the tail with leading
+- [x] 6.3 The tail fence (D-6): `writeTrainRecord` sizes each tail's fence on the tail with leading
   blanks removed; `fencedLines` (`deliver-check.mjs`) unchanged. T-55 and T-57 written first, then T-56.
   Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-6 (indented fence|fence at line start):|train-failure-record D-6 the details|delivery-train record)" plugins/openspec/hooks/delivery-train-archives.test.mjs`
   and
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-5 indented fence:" plugins/openspec/hooks/delivery-train-after.test.mjs`
   green; three rows in `proof/mutations.md`.
-- [ ] 6.4 The two name lists (D-5): `NAMES_LIST_CHARS = 4000` and `namesWithin(items, joiner)` for the
+- [x] 6.4 The two name lists (D-5): `NAMES_LIST_CHARS = 4000` and `namesWithin(items, joiner)` for the
   TAP files not kept and the reports not read. T-50 and T-51 written first. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-5 (not kept|reports) list:|train-failure-record D-5 D-9|train-failure-record D-6 renderDetails)" plugins/openspec/hooks/delivery-train-archives.test.mjs`
   and
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-7 tap files:" plugins/openspec/hooks/delivery-train-depart.test.mjs`
   green; two rows in `proof/mutations.md`.
-- [ ] 6.5 The update and budget tests (D-8, D-9), no code change: T-52, T-53 and T-54. Check:
+- [x] 6.5 The update and budget tests (D-8, D-9), no code change: T-52, T-53 and T-54. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record AC-5 (no report|ignored):|delivery-train P9 depart --update)" plugins/openspec/hooks/delivery-train-after.test.mjs`
   and
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record D-9 kept runs:" plugins/openspec/hooks/delivery-train-archives.test.mjs`
   green; three rows in `proof/mutations.md`.
-- [ ] 6.6 The reporter's todo test (D-3) and the archive prefix: the `data.todo` skip of
+- [x] 6.6 The reporter's todo test (D-3) and the archive prefix: the `data.todo` skip of
   `scripts/test-suite-failed.mjs#failed`, T-58 written first (its `todo` option built from pieces);
   T-59. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record D-3 " plugins/openspec/hooks/test-suite.test.mjs`
   and
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-2 archive:" plugins/openspec/hooks/delivery-train-depart.test.mjs`
   green, `python3 scripts/check.py` green; two rows in `proof/mutations.md`.
-- [ ] 6.7 The record and the docs that state the limits (D-12): in `docs/adr/train-failure-record.md`,
+- [x] 6.7 The record and the docs that state the limits (D-12): in `docs/adr/train-failure-record.md`,
   decision 3 gains the sentence of D-12 on a TAP file that cannot be copied and decision 5 the sentence
   on the two name lists and the TAP name; in `docs/openspec-flow.md`, "A red train.", the sentence of
   D-12 goes after "and past each limit it says what was left out.", every landed word kept and no `**`
   added. Check: `python3 scripts/check.py` green and
   `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-12 |delivery-train docs: the documents follow)" plugins/openspec/hooks/delivery-train-after.test.mjs`
   green.
-- [ ] 6.8 Each test file phase 6 touched, alone: `delivery-train-archives.test.mjs`,
+- [x] 6.8 Each test file phase 6 touched, alone: `delivery-train-archives.test.mjs`,
   `delivery-train-depart.test.mjs`, `delivery-train-after.test.mjs` and `test-suite.test.mjs`, each
   through `node scripts/test-suite.mjs plugins/openspec/hooks/<file>`. Check: four files
   `proof/alone-6-<file>.txt`, each with a `0 fail` `suite:` line; `proof/mutations.md` holds 80 rows

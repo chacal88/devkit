@@ -6,9 +6,11 @@
 // Every scenario runs on real Git in a temporary folder; the env blanks every variable a pull-request run on CI sets. Every test name starts `delivery-train `. What the two parts share is in delivery-train-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { put, commitAll, roundRepo, simGitHub } from './test-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { deliveryRow, actorOf, conductState } from './conduct-check.mjs';
@@ -852,4 +854,212 @@ test('train-failure-record AC-1 findCulprit keeps the run of the smallest red pr
   assert.equal(train.findCulprit(3, probe, full.output, full).run, full, 'no probe is red: the full train\'s run');
   assert.equal(train.findCulprit(1, () => assert.fail('no probe for one change'), full.output, full).run, full);
   assert.equal(train.findCulprit(3, probe, full.output).run, null);
+});
+
+// ---------------------------------------------------------------- the TAP names (train-failure-record D-4, phase 6)
+
+const hashOf = (file) => createHash('sha256').update(file).digest('hex').slice(0, 8);
+// A bounded report keeping one TAP file per name of `files`, each holding `TAP of <file>`.
+function tapsOf(files) {
+  const from = reportFolder(Object.fromEntries(files.map((file, i) => [`${i}.tap`, `TAP of ${file}\n`])));
+  return { taps: files.map((file, i) => ({ file, from: join(from, `${i}.tap`) })) };
+}
+const copiedAs = (dir, bounded, prefix) => train.copyTaps(bounded, dir, prefix, 'kept').map((t) => t.shown.slice('kept/'.length));
+const freshDir = () => join(tmpFolder('devkit-train-taps-'), 'kept');
+
+// Invariant, of the tests below: a kept TAP file's name is one a file system takes, and no kept file overwrites another.
+// Layer: train-loop.mjs's `copyTaps`. Suite: this file.
+test('train-failure-record D-4 names: a TAP name of 199 or 200 bytes is kept as it is, one of 201 bytes becomes a 200-byte name ending in 8 hex of the path\'s SHA-256', () => {
+  const files = [188, 189, 190].map((flat) => `${'a'.repeat(flat - '.test.mjs'.length)}.test.mjs`);
+  const dir = freshDir();
+  const hashed = `${`run-2__${files[2]}`.slice(0, 187)}-${hashOf(files[2])}.tap`;
+  const names = [`run-2__${files[0]}.tap`, `run-2__${files[1]}.tap`, hashed];
+  assert.deepEqual(names.map((n) => Buffer.byteLength(n)), [199, 200, 200]);
+  assert.deepEqual(copiedAs(dir, tapsOf(files), 'run-2'), names);
+  assert.deepEqual(readdirSync(dir).sort(), [...names].sort());
+});
+
+test('train-failure-record D-4 collision: two paths that flatten alike keep two TAP files, the later in file order hashed; two that do not keep their plain names', () => {
+  const dir = freshDir();
+  const names = ['run-2__a.b.test.mjs.tap', `run-2__a.b.test.mjs-${hashOf('a/b.test.mjs')}.tap`];
+  assert.deepEqual(copiedAs(dir, tapsOf(['a.b.test.mjs', 'a/b.test.mjs']), 'run-2'), names);
+  assert.deepEqual(names.map((n) => readFileSync(join(dir, n), 'utf8')), ['TAP of a.b.test.mjs\n', 'TAP of a/b.test.mjs\n']);
+  const apart = freshDir();
+  assert.deepEqual(copiedAs(apart, tapsOf(['a/b.test.mjs', 'a/c.test.mjs']), 'run-2'), ['run-2__a.b.test.mjs.tap', 'run-2__a.c.test.mjs.tap']);
+});
+
+test('train-failure-record D-4 in the folder: a name already in the folder is not overwritten and the copy is hashed; another file in the folder changes no name', () => {
+  const dir = freshDir();
+  put(dir, { 'run-2__a.test.mjs.tap': 'of an earlier run\n' });
+  const name = `run-2__a.test.mjs-${hashOf('a.test.mjs')}.tap`;
+  assert.deepEqual(copiedAs(dir, tapsOf(['a.test.mjs']), 'run-2'), [name]);
+  assert.equal(readFileSync(join(dir, 'run-2__a.test.mjs.tap'), 'utf8'), 'of an earlier run\n');
+  assert.equal(readFileSync(join(dir, name), 'utf8'), 'TAP of a.test.mjs\n');
+  const other = freshDir();
+  put(other, { 'other.tap': 'another\n' });
+  assert.deepEqual(copiedAs(other, tapsOf(['a.test.mjs']), 'run-2'), ['run-2__a.test.mjs.tap']);
+});
+
+const notKept = (file) => ({ file, shown: null, cut: null });
+
+// Invariant, of the tests below: a TAP file that cannot be copied is that file's alone: it is answered as not kept, `copyTaps`
+// throws nothing, and a folder it made for nothing does not stay. Layer: train-loop.mjs's `copyTaps`. Suite: this file.
+test('train-failure-record D-4 copy error: a TAP file whose source is gone, or whose folder is a file, is answered as not kept, leaves no file and the next one is copied', () => {
+  const files = ['a.test.mjs', 'b.test.mjs', 'c.test.mjs'];
+  const bounded = tapsOf(files);
+  rmSync(bounded.taps[1].from);
+  const dir = freshDir();
+  const copied = (file) => ({ file, shown: `kept/run-2__${file}.tap`, cut: 0 });
+  const answer = train.copyTaps(bounded, dir, 'run-2', 'kept');
+  assert.deepEqual(answer, [copied(files[0]), notKept(files[1]), copied(files[2])]);
+  assert.deepEqual(readdirSync(dir).sort(), ['run-2__a.test.mjs.tap', 'run-2__c.test.mjs.tap']);
+  assert.ok(train.renderDetails(detailsFrom(readOf(), answer), { left: 40000 }).includes('\n- `b.test.mjs` (not kept: the copy failed)\n'));
+
+  const held = join(tmpFolder('devkit-train-taps-'), 'kept');
+  writeFileSync(held, 'in the way\n');
+  assert.deepEqual(train.copyTaps(tapsOf(files), held, 'run-2', 'kept'), files.map(notKept));
+  assert.equal(readFileSync(held, 'utf8'), 'in the way\n');
+});
+
+test('train-failure-record D-4 none copied: a call whose every copy fails removes the folder it created', () => {
+  const bounded = tapsOf(['a.test.mjs', 'b.test.mjs']);
+  for (const tap of bounded.taps) rmSync(tap.from);
+  const dir = freshDir();
+  assert.deepEqual(train.copyTaps(bounded, dir, 'change-beta', 'kept'), ['a.test.mjs', 'b.test.mjs'].map(notKept));
+  assert.equal(existsSync(dir), false);
+});
+
+test('train-failure-record D-4 folder kept: a call whose every copy fails leaves a folder that already held TAP files as it was', () => {
+  const dir = freshDir();
+  put(dir, { 'change-beta__a.test.mjs.tap': 'of an earlier run\n' });
+  const bounded = tapsOf(['a.test.mjs']);
+  rmSync(bounded.taps[0].from);
+  assert.deepEqual(train.copyTaps(bounded, dir, 'change-beta', 'kept'), [notKept('a.test.mjs')]);
+  assert.deepEqual(readdirSync(dir), ['change-beta__a.test.mjs.tap']);
+  assert.equal(readFileSync(join(dir, 'change-beta__a.test.mjs.tap'), 'utf8'), 'of an earlier run\n');
+});
+
+// ---------------------------------------------------------------- the tail's fence (train-failure-record D-6, phase 6)
+
+// A record whose left entry `delta` failed with `leftTail` and whose update run failed with `runTail`.
+const tailed = (leftTail, runTail) => ({
+  n: 4, base: 'main', result: 'failed', baseSha: H('a'), suite: SUITE, ranAt: H('b'),
+  boarded: [{ order: 1, kind: 'change', id: 'alpha', number: 81, head: H('1'), at: '2026-11-23T10:00:00Z' }],
+  left: [{ kind: 'change', id: 'delta', number: 84, head: H('4'), why: 'red', detail: 'Failure of `delta`, below', failure: leftTail }],
+  runFailures: [{ title: 'Failure of run 2 after merging `main`', tail: runTail, details: null }],
+});
+// Both tails of `record`, written and read back whole.
+function assertTailsRead(leftTail, runTail) {
+  const record = tailed(leftTail, runTail);
+  const text = train.writeTrainRecord(record);
+  const parsed = deliver.parseTrainRecord(text);
+  assert.equal(parsed.error, undefined);
+  assert.equal(parsed.left[0].failure, leftTail);
+  const [run] = train.readFailureDetails(text).runs;
+  assert.ok(run.startsWith('## Failure of run 2 after merging `main`\n\n') && run.includes(`text\n${runTail}\n\``), run);
+}
+
+// Invariant, of the tests below: no line of an output tail closes its block early or leaves the record unreadable.
+// Layer: train-loop.mjs's `writeTrainRecord`, read by `parseTrainRecord` and `readFailureDetails`. Suite: this file.
+test('train-failure-record D-6 indented fence: a tail with one or two indented fence lines, in a left entry\'s section and in a run section, parses back whole', () => {
+  assertTailsRead('actual:\n   ```\nsuite: 1 fail', 'expected:\n  ```js\n  ```\nsuite: 1 fail');
+});
+
+test('train-failure-record D-6 fence at line start: a tail with fence lines of three and four backticks at the line start parses back whole', () => {
+  assertTailsRead('actual:\n```\nsuite: 1 fail\n````\ndone', 'expected:\n````\n```\nsuite: 1 fail');
+});
+
+// ---------------------------------------------------------------- the two name lists (train-failure-record D-5, phase 6)
+
+const listRest = (count) => `${count} more (the list's limit of 4000 characters)`;
+const rendered = (details) => train.renderDetails(details, { left: 40000 });
+
+// Invariant, of the tests below: a list that names items one by one stays within 4000 characters per owner and says how many
+// it did not name. Layer: train-loop.mjs's `renderDetails`. Suite: this file.
+test('train-failure-record D-5 not kept list: the TAP files not kept are named whole while their text is at most 4000 characters, all at exactly 4000, the rest counted past it', () => {
+  const left = (files) => rendered({ ...detailsFrom(readOf()), bounded: { ...train.keepDetails(readOf()), tapsLeftOut: files } });
+  const label = '### Left out\n\n- TAP files not kept (limit 20): ';
+  // Two names whose written text, `, ` included, takes `total` characters: each takes its length and two backticks.
+  const taking = (total) => ['a'.repeat(1996), 'b'.repeat(total - 2002)];
+  for (const total of [3999, 4000]) {
+    const [first, second] = taking(total);
+    assert.equal(`\`${first}\`, \`${second}\``.length, total);
+    assert.equal(left([first, second]), `${label}\`${first}\`, \`${second}\``, `${total} characters`);
+  }
+  const [first, second] = taking(4001);
+  assert.equal(left([first, second]), `${label}\`${first}\`, and ${listRest(1)}`);
+  assert.equal(left(['c'.repeat(4100)]), `${label}${listRest(1)}`);
+});
+
+test('train-failure-record D-5 reports list: the reports not read are named whole while their lines take at most 4000 characters, all at exactly 4000, the rest counted on a last line', () => {
+  const unread = (names) => rendered(detailsFrom(readOf([], [], names.map((name) => ({ name, why: 'not JSON' })))));
+  const line = (name) => `- \`${name}\`: not JSON`;
+  const taking = (total) => ['a'.repeat(1986), 'b'.repeat(total - 2015)];
+  const head = '### Reports not read\n\n';
+  const rest = '- 1 more reports not read (the list\'s limit of 4000 characters)';
+  for (const total of [3999, 4000]) {
+    const names = taking(total);
+    assert.equal(names.map(line).join('\n').length, total);
+    assert.equal(unread(names), `${head}${names.map(line).join('\n')}`, `${total} characters`);
+  }
+  const [first, second] = taking(4001);
+  assert.equal(unread([first, second]), `${head}${line(first)}\n${rest}`);
+  assert.equal(unread(['c'.repeat(4100)]), `${head}${rest}`);
+});
+
+// ---------------------------------------------------------------- the budget over kept run sections (train-failure-record D-9, phase 6)
+
+// Invariant: the failing-test text of one record is bounded over every owner, the run sections a rewrite keeps included.
+// Layer: train-loop.mjs's `writeTrainRecord`. Suite: this file.
+test('train-failure-record D-9 kept runs: a kept run section\'s failing-test text spends the record\'s budget before a new owner\'s', () => {
+  const entry = `#### 1. \`x.test.mjs\`\n\n\`\`\`text\ntest: t\n${'e'.repeat(40000)}\n\`\`\``;
+  const kept = `## Failure of run 2 after merging \`main\`\n\n\`\`\`text\nred\n\`\`\`\n\n### Failing tests\n\n1 failing test in the run of \`alpha\` at \`${HEAD}\`.\n\n${entry}`;
+  const added = { title: 'Failure of run 3 after merging `main`', tail: 'red again', details: detailsFrom(readOf([failing('a.test.mjs', 'n')]), [], 'alpha') };
+  const text = train.writeTrainRecord({ ...tailed('tail', 'unused'), runFailures: [kept, added] });
+  assert.ok(text.includes(kept), 'the kept section is written whole');
+  const run = text.slice(text.indexOf('## Failure of run 3'));
+  assert.ok(!run.includes('#### '), run);
+  assert.ok(run.includes('### Left out\n\n- 1 more failing tests are not named (the record\'s size limit of 40000 characters).'), run);
+});
+
+// Invariant: a TAP file with no free name overwrites nothing: it is that file's alone, as a copy error is. Layer: train-loop.mjs's
+// `copyTaps`. Suite: this file.
+test('train-failure-record D-4 both taken: a file whose plain and hashed names are both in the folder is answered as not kept, both stay as they were and the next one is copied', () => {
+  const dir = freshDir();
+  const held = { 'run-2__a.test.mjs.tap': 'plain, of an earlier run\n', [`run-2__a.test.mjs-${hashOf('a.test.mjs')}.tap`]: 'hashed, of an earlier run\n' };
+  put(dir, held);
+  assert.deepEqual(train.copyTaps(tapsOf(['a.test.mjs', 'b.test.mjs']), dir, 'run-2', 'kept'), [notKept('a.test.mjs'), { file: 'b.test.mjs', shown: 'kept/run-2__b.test.mjs.tap', cut: 0 }]);
+  for (const [name, text] of Object.entries(held)) assert.equal(readFileSync(join(dir, name), 'utf8'), text);
+  assert.deepEqual(readdirSync(dir).sort(), [...Object.keys(held), 'run-2__b.test.mjs.tap'].sort());
+});
+
+// Invariant: a copy that fails halfway leaves nothing at its name. Layer: train-loop.mjs's `copyTaps`, in a process of its own
+// whose file size limit makes a real write stop with EFBIG after its first bytes. Suite: this file.
+test('train-failure-record D-4 partial: a copy that fails halfway leaves no file of its name, is answered as not kept and the next one is copied', () => {
+  const folder = tmpFolder('devkit-train-partial-');
+  const dir = join(folder, 'kept');
+  const large = 'y'.repeat(65536);
+  put(folder, { 'large.tap': large, 'small.tap': 'TAP small\n' });
+  const bounded = { taps: [{ file: 'a.test.mjs', from: join(folder, 'large.tap') }, { file: 'b.test.mjs', from: join(folder, 'small.tap') }] };
+  // The shell ignores SIGXFSZ, so a write past the limit fails with EFBIG instead of ending the process.
+  put(folder, {
+    'copy.mjs': [
+      "import { readFileSync, statSync, writeFileSync } from 'node:fs';",
+      `import { copyTaps } from ${JSON.stringify(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), 'train-loop.mjs')).href)};`,
+      'let premise = null;',
+      `try { writeFileSync(${JSON.stringify(join(folder, 'premise.tap'))}, readFileSync(${JSON.stringify(bounded.taps[0].from)})); }`,
+      `catch (e) { premise = { code: e.code, left: statSync(${JSON.stringify(join(folder, 'premise.tap'))}).size }; }`,
+      `const answer = copyTaps(${JSON.stringify(bounded)}, ${JSON.stringify(dir)}, 'run-2', 'kept');`,
+      'process.stdout.write(JSON.stringify({ premise, answer }));',
+      '',
+    ].join('\n'),
+  });
+  const r = spawnSync('bash', ['-c', 'trap \'\' XFSZ; ulimit -f 8; exec "$0" "$1"', process.execPath, join(folder, 'copy.mjs')], { encoding: 'utf8' });
+  assert.equal(r.status, 0, `${r.signal} ${r.stderr}`);
+  const { premise, answer } = JSON.parse(r.stdout);
+  assert.equal(premise?.code, 'EFBIG', 'the premise: a write of the large TAP fails under the limit');
+  assert.ok(premise.left > 0 && premise.left < large.length, `the premise: that write leaves a partial file, here of ${premise.left} bytes`);
+  assert.deepEqual(answer, [notKept('a.test.mjs'), { file: 'b.test.mjs', shown: 'kept/run-2__b.test.mjs.tap', cut: 0 }]);
+  assert.deepEqual(readdirSync(dir), ['run-2__b.test.mjs.tap']);
+  assert.equal(readFileSync(join(dir, 'run-2__b.test.mjs.tap'), 'utf8'), 'TAP small\n');
 });

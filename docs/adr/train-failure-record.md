@@ -52,7 +52,9 @@ live, the hand-off through an environment variable, the four red ends covered an
    train record names, under that change, each failing test's file, name and error, from the run of
    the smallest red prefix (the same run whose tail is kept today). Each failing file's TAP is kept as a
    `.tap` file in `openspec/trains/<n>/`, committed on the train branch in the record's commit, and the
-   record names each kept file. A red `depart --update` rewrites and commits both the same way.
+   record names each kept file. A red `depart --update` rewrites and commits both the same way. A TAP
+   file that cannot be copied is named in the record as not kept, and neither the departure nor the
+   update stops for it.
 4. **The ends that commit nothing keep the same details outside the checkout.** An emptied train
    keeps its TAP files in a folder beside its record under `<git common dir>/devkit-trains/`, as its
    record already is; a `base-red` end writes such a record there too, with the same names, errors
@@ -64,8 +66,10 @@ live, the hand-off through an environment variable, the four red ends covered an
    together and the kept raw text included, stops at 40,000 characters, because the record is also
    the train pull request's body and GitHub refuses a body over 65,536 characters: the further tests
    are counted, in their owner's list of what was left out, as not named for the record's size. The
-   TAP files are unaffected by that bound and keep their own limits. The limits are constants of the
-   departure, not settings.
+   TAP files are unaffected by that bound and keep their own limits. The TAP files not kept and the
+   reports not read are named up to 4,000 characters per list and owner, the rest counted, and a kept
+   TAP file's name takes at most 200 bytes and is unique, cut and ended with 8 hex digits of its
+   path's SHA-256 when needed. The limits are constants of the departure, not settings.
 6. **`devkit-reviews` accepts the train's own folder.** On a train's pull request,
    `deliver-check --ci` (`trainCheck`) accepts train commits that add or edit files under
    `openspec/trains/<n>/` of that train's number, and still refuses any path under another train's

@@ -20,6 +20,7 @@ import { dirname, isAbsolute, join, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { spawnGit } from './guard.mjs';
 import { joinHead, dropHead, JoinError } from './train-head.mjs';
 import { collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, fencedLines, RELEASE_FILE, TRAIN_BRANCH } from './deliver-check.mjs';
@@ -51,6 +52,8 @@ const TESTS_NAMED = 50;
 const TAP_BYTES = 262144;
 const TAP_FILES = 20;
 const TESTS_TEXT_CHARS = 40000;
+const TAP_NAME_BYTES = 200; // a kept TAP file's name, in bytes of UTF-8 (D-4)
+const NAMES_LIST_CHARS = 4000; // each list of an owner that names items one by one (D-5)
 
 // ---------------------------------------------------------------- running things
 
@@ -161,7 +164,26 @@ export function keepDetails(report) {
   };
 }
 
-const tapName = (prefix, file) => `${prefix}__${file.replaceAll('/', '.').replace(/[^A-Za-z0-9._-]/gu, '_')}.tap`;
+// The longest start of `text`, in whole characters, that takes at most `bytes` bytes of UTF-8.
+function headWithin(text, bytes) {
+  let head = '';
+  for (const char of text) {
+    if (Buffer.byteLength(head + char) > bytes) break;
+    head += char;
+  }
+  return head;
+}
+
+// The name a report's TAP file is kept under (D-4): `<prefix>__<flat>.tap`, or, when that name passes TAP_NAME_BYTES or is
+// `taken`, its start ended with 8 hex digits of the path's SHA-256; null when that name is taken too.
+function tapName(prefix, file, taken) {
+  const stem = `${prefix}__${file.replaceAll('/', '.').replace(/[^A-Za-z0-9._-]/gu, '_')}`;
+  const plain = `${stem}.tap`;
+  if (Buffer.byteLength(plain) <= TAP_NAME_BYTES && !taken(plain)) return plain;
+  const tail = `-${createHash('sha256').update(file).digest('hex').slice(0, 8)}.tap`;
+  const hashed = `${headWithin(stem, TAP_NAME_BYTES - tail.length)}${tail}`;
+  return taken(hashed) ? null : hashed;
+}
 
 // Copies a TAP file, one past TAP_BYTES cut to the whole lines of its end: the count of bytes left out.
 function copyTail(from, to) {
@@ -177,13 +199,25 @@ function copyTail(from, to) {
 }
 
 // The TAP files of a bounded report copied into `dir`, made only for a first copy: [{ file, shown, cut }], `shown` the path the
-// record prints, under `shownAs`.
+// record prints, under `shownAs`. A copy error is that file's alone (D-4): it is answered `{ file, shown: null, cut: null }`,
+// and a `dir` this call made and put no file into is removed.
 export function copyTaps(bounded, dir, prefix, shownAs) {
-  return bounded.taps.map(({ file, from }) => {
-    const name = tapName(prefix, file);
-    mkdirSync(dir, { recursive: true });
-    return { file, shown: join(shownAs, name), cut: copyTail(from, join(dir, name)) };
+  const made = !existsSync(dir);
+  const answer = bounded.taps.map(({ file, from }) => {
+    const notKept = { file, shown: null, cut: null };
+    const name = tapName(prefix, file, (entry) => existsSync(join(dir, entry)));
+    if (name === null) return notKept;
+    const to = join(dir, name);
+    try {
+      mkdirSync(dir, { recursive: true });
+      return { file, shown: join(shownAs, name), cut: copyTail(from, to) };
+    } catch {
+      if (existsSync(to)) rmSync(to, { force: true }); // what the failed copy left at its own, untaken name
+      return notKept;
+    }
   });
+  if (made && existsSync(dir) && answer.every((t) => t.shown === null)) rmSync(dir, { recursive: true, force: true });
+  return answer;
 }
 
 // The details of an owner of a red run (D-6), its TAP files copied into `dir`: `{ bounded, taps, label, head }`, or null when
@@ -208,7 +242,7 @@ function namedWithin(tests, budget) {
   const entries = [];
   for (const [i, t] of tests.entries()) {
     const content = `test: ${t.name ?? '(none: the file failed outside its tests)'}\n${t.error}`;
-    const fence = fenceFor(content.replace(/^\s+/gm, '')); // the record's parser reads an indented fence as one too
+    const fence = fenceAround(content);
     const entry = `#### ${i + 1}. ${spanFor(oneLine(t.file))}\n\n${fence}text\n${content}\n${fence}`;
     if (entry.length > budget.left) {
       budget.left = 0;
@@ -218,6 +252,34 @@ function namedWithin(tests, budget) {
     entries.push(entry);
   }
   return entries;
+}
+
+// The `### TAP files` item of one answer of `copyTaps`.
+function tapItem({ file, shown, cut }) {
+  if (shown === null) return `- ${spanFor(oneLine(file))} (not kept: the copy failed)`;
+  return `- ${spanFor(shown)}${cut ? ` (cut: the first ${cut} bytes left out)` : ''}`;
+}
+
+// The items of a list that NAMES_LIST_CHARS still names, whole and in order, joined by `joiner`: `{ named, rest }`, `named` their
+// text and `rest` the count not named (D-5).
+function namesWithin(items, joiner) {
+  let count = 0;
+  while (count < items.length && items.slice(0, count + 1).join(joiner).length <= NAMES_LIST_CHARS) count += 1;
+  return { named: items.slice(0, count).join(joiner), rest: items.length - count };
+}
+const restOfList = (count, what) => `${count} ${what} (the list's limit of ${NAMES_LIST_CHARS} characters)`;
+
+// The `### Left out` line of the TAP files past TAP_FILES.
+function tapsNotKept(files) {
+  const { named, rest } = namesWithin(files.map((f) => spanFor(oneLine(f))), ', ');
+  const more = rest ? restOfList(rest, 'more') : '';
+  return `- TAP files not kept (limit ${TAP_FILES}): ${[named, more].filter(Boolean).join(', and ')}`;
+}
+
+// The `### Reports not read` lines.
+function reportsNotRead(unread) {
+  const { named, rest } = namesWithin(unread.map((u) => `- ${spanFor(oneLine(u.name))}: ${u.why}`), '\n');
+  return [named, rest ? `- ${restOfList(rest, 'more reports not read')}` : ''].filter(Boolean).join('\n');
 }
 
 // The markdown of an owner's details `{ bounded, taps, label, head }` (D-6): up to four subsections, each only when it has an
@@ -234,16 +296,18 @@ export function renderDetails({ bounded, taps, label, head }, budget) {
     const over = bounded.tests.length - entries.length;
     if (over) leftOut.push(`- ${over} more failing tests are not named (the record's size limit of ${TESTS_TEXT_CHARS} characters).`);
   }
-  if (taps.length) section('TAP files', taps.map((t) => `- ${spanFor(t.shown)}${t.cut ? ` (cut: the first ${t.cut} bytes left out)` : ''}`).join('\n'));
-  if (bounded.tapsLeftOut.length) leftOut.push(`- TAP files not kept (limit ${TAP_FILES}): ${bounded.tapsLeftOut.map((f) => spanFor(oneLine(f))).join(', ')}`);
+  if (taps.length) section('TAP files', taps.map(tapItem).join('\n'));
+  if (bounded.tapsLeftOut.length) leftOut.push(tapsNotKept(bounded.tapsLeftOut));
   if (leftOut.length) section('Left out', leftOut.join('\n'));
-  if (bounded.unread.length) section('Reports not read', bounded.unread.map((u) => `- ${spanFor(oneLine(u.name))}: ${u.why}`).join('\n'));
+  if (bounded.unread.length) section('Reports not read', reportsNotRead(bounded.unread));
   return sections.join('\n\n');
 }
 
 // ---------------------------------------------------------------- the record (D-4)
 
 const fenceFor = (text) => '`'.repeat(Math.max(3, ...[...String(text).matchAll(/^(`+)/gm)].map((m) => m[1].length + 1)));
+// A fence no line of `text` closes: the record's reader (`fencedLines`) reads an indented fence line as a fence too.
+const fenceAround = (text) => fenceFor(String(text).replace(/^\s+/gm, ''));
 const row = (cells) => `| ${cells.join(' | ')} |`;
 
 // The text of `openspec/trains/<n>.md` for `record`: the shape `parseTrainRecord` reads, plus `runs: [{ changes, head,
@@ -269,7 +333,7 @@ export function writeTrainRecord(record) {
   const raw = [...(record.left ?? []).map((l) => l.kept), ...runFailures.filter((f) => typeof f === 'string')].filter(Boolean);
   const budget = { left: TESTS_TEXT_CHARS - raw.reduce((sum, text) => sum + namedChars(text), 0) };
   const failureSection = (title, tail, details, kept = null) => {
-    const fence = fenceFor(tail);
+    const fence = fenceAround(tail);
     out.push(`## ${title}`, '', `${fence}text`, tail, fence, ''); // the tail first: the section's first block is what the parser reads
     for (const more of [details ? renderDetails(details, budget) : '', kept]) if (more) out.push(more, '');
   };

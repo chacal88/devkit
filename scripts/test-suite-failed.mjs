@@ -16,6 +16,7 @@ export default async function* failed(source) {
     const { type, data } = event;
     if (type === 'test:start') names[data.nesting] = data.name;
     if (type !== 'test:fail' || isFileWrapper(data)) continue;
+    if (data.todo !== undefined) continue; // a failing todo test is no failing test
     const { error } = data.details;
     if (error.failureType === 'subtestsFailed') continue; // a parent that failed only because a subtest did
     yield `${JSON.stringify({ name: [...names.slice(0, data.nesting), data.name].join(' > '), error: errorText(error) })}\n`;
