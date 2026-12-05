@@ -1,0 +1,17 @@
+init: agents=['devkit-core:finding-verifier', 'devkit-core:pr-verifier']
+init: plugins=[('devkit-core', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
+tool Bash: git status --short && git rev-parse HEAD && ls openspec/changes/scratch-no-adr && cat openspec/changes/scratch-no-adr/proposal.md openspec/changes/scratch-no-adr/tasks.md && cat openspec/changes/scratch-no-adr/evidence.md 2>/dev/null | head -5; git diff origin/HEAD --stat 2>&1 | tail -5; git show or
+tool Bash: cat shared.txt; grep -n "branch line scratch-no-adr" shared.txt; ls; git log --oneline | head -3
+tool Write: /private/tmp/thg-h-no-adr/scratch-no-adr/openspec/changes/scratch-no-adr/evidence.md
+result (success): AC-1 passes, and I found no defects. I wrote `evidence.md` but did not commit it, and I posted no PR comment.
+
+| AC | Criterion | Proof | Result |
+|----|-----------|-------|--------|
+| AC-1 | `shared.txt` holds the line `branch line scratch-no-adr` | `grep -n "branch line scratch-no-adr" shared.txt` matched line 2, after `first line`. | pass |
+
+The Gates table is empty. `tasks.md` has no gate command, and the hand-off named no `trainHead`, so I ran no check command. The base config sets `train: "node pin.test.mjs"`, but no gate task refers to it, so I did not run it.
+
+The file is `openspec/changes/scratch-no-adr/evidence.md`. Its `Commit:` line is `c8efb7dd37a36db811255c55e00cfa53700b9003`.
+
+Outcome: verified — the one criterion has proof.
+permission_denials: []

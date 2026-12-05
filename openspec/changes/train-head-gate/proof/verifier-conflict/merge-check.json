@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "change": "scratch-conflict",
+  "base": "main",
+  "merge": "444a3a8c250ad2a72f7a2de10f38ccac1f3f8fa3",
+  "result": "green",
+  "reds": 0,
+  "errors": null,
+  "error": null
+}

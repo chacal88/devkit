@@ -2324,8 +2324,8 @@ test('multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph an
   assert.match(namedRead('plugins', 'openspec', 'README.md'), /`\/devkit roadmap \[<name>\] \[round <k>\] \[<n>\]` runs a roadmap's ready changes/);
 });
 
-// Invariant: the config's ADRs line holds the multi-roadmaps entry, followed by the entry of round-29-link-and-criteria-fixes, then the entries of
-// 0041 to 0043 in number order, and ends with the helper-conductor entry (0044, superseding 0021); a later entry may follow the round-29 one.
+// Invariant: the config's ADRs line holds the multi-roadmaps entry, followed by the entry of round-29-link-and-criteria-fixes; a later entry may
+// follow the round-29 one.
 // Layer: config text. Suite: guard.
 // class E (helper-conductor, ADR 0044 numbered at the merge of origin/main)
 test('multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and then the entry of the round-29 change', () => {

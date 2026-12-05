@@ -1,0 +1,45 @@
+devkit-run: scratch-conflict
+{
+  "version": 1,
+  "change": "scratch-conflict",
+  "script": "devkit-lite",
+  "root": "/private/tmp/thg-x-conflict-ship/scratch-conflict",
+  "branch": "scratch-conflict",
+  "filesLanguage": "en",
+  "kind": "session",
+  "stage": "evidence",
+  "stageTitle": "Demonstration",
+  "role": "pr-verifier",
+  "skills": [],
+  "model": "sonnet",
+  "step": "merge-check",
+  "detail": {
+    "command": [
+      "node",
+      "/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/change-loop.mjs",
+      "merge-check",
+      "scratch-conflict",
+      "--lang",
+      "en"
+    ],
+    "merge": "0b011a953dec5ac861702f04cdc0655997877da8",
+    "base": "main"
+  },
+  "progressKey": "evidence/merge-check@7182df8e1f62",
+  "baseFetch": {
+    "ok": true,
+    "base": "main"
+  },
+  "icon": "🔍",
+  "state": {
+    "state": "running",
+    "reason": null,
+    "stage": "evidence",
+    "stageTitle": "Demonstration",
+    "phase": null,
+    "stageIcon": "🔍",
+    "stateIcon": null,
+    "title": "🔍 scratch-conflict"
+  },
+  "sessionTitle": "🔍 scratch-conflict"
+}

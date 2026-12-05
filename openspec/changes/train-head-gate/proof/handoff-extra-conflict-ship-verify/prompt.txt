@@ -1,0 +1,2 @@
+Verify change scratch-conflict on branch scratch-conflict; write evidence.md with its Commit line, Gates table and one row per acceptance criterion; no PR comment
+The `verify` hand-off's detail names `trainHead`: {"declared": "node pin.test.mjs", "command": ["node", "/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs", "--output", "openspec/changes/scratch-conflict/proof/train-head.txt"]}

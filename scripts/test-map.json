@@ -47,6 +47,7 @@
     "plugins/openspec/hooks/stage-models-roadmap.test.mjs",
     "plugins/openspec/hooks/stage-models-spend.test.mjs",
     "plugins/openspec/hooks/stage-models-table.test.mjs",
+    "plugins/openspec/hooks/train-head.test.mjs",
     "plugins/openspec/hooks/version-pin.test.mjs",
     "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs"
   ],
@@ -159,7 +160,8 @@
     "docs/openspec-flow.md": [
       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
-      "plugins/openspec/hooks/status-line.test.mjs"
+      "plugins/openspec/hooks/status-line.test.mjs",
+      "plugins/openspec/hooks/train-head-gate.test.mjs"
     ],
     "openspec/config.yaml": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
@@ -174,7 +176,8 @@
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
       "plugins/openspec/hooks/stage-models-spend.test.mjs",
-      "plugins/openspec/hooks/test-suite.test.mjs"
+      "plugins/openspec/hooks/test-suite.test.mjs",
+      "plugins/openspec/hooks/train-head-gate.test.mjs"
     ],
     "openspec/roadmap.md": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
@@ -343,7 +346,8 @@
       "plugins/openspec/hooks/delivery-train-after.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
       "plugins/openspec/hooks/project-loop-start.test.mjs",
-      "plugins/openspec/hooks/test-suite.test.mjs"
+      "plugins/openspec/hooks/test-suite.test.mjs",
+      "plugins/openspec/hooks/train-head-gate.test.mjs"
     ],
     "plugins/core/agents/requirements-triage.md": [
       "plugins/compozy/kit/scripts/gen-agents.test.mjs",
@@ -575,6 +579,7 @@
       "plugins/openspec/hooks/stage-models-spend.test.mjs",
       "plugins/openspec/hooks/stage-models-table.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs",
+      "plugins/openspec/hooks/train-head-gate.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs",
       "plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs",
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
@@ -673,6 +678,7 @@
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
       "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/stage-models-retry.test.mjs",
+      "plugins/openspec/hooks/train-head-gate.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs"
     ],
     "plugins/openspec/hooks/deliver-check-archive-fixtures.mjs": [
@@ -750,6 +756,7 @@
       "plugins/openspec/hooks/stage-models-table.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs",
+      "plugins/openspec/hooks/train-head-gate.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs",
       "plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs",
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
@@ -926,6 +933,7 @@
       "plugins/openspec/hooks/stage-models-table.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs",
       "plugins/openspec/hooks/tick-gate.test.mjs",
+      "plugins/openspec/hooks/train-head-gate.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs",
       "plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs",
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
@@ -1232,6 +1240,7 @@
       "plugins/openspec/hooks/stage-models-spend.test.mjs",
       "plugins/openspec/hooks/stage-models-table.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs",
+      "plugins/openspec/hooks/train-head.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs",
       "plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs",
       "plugins/openspec/skills/devkit/scripts/gh-version.test.mjs",
@@ -1405,12 +1414,18 @@
       "plugins/openspec/hooks/roadmap-loop-conductor.test.mjs",
       "plugins/openspec/hooks/tick-gate.test.mjs"
     ],
+    "plugins/openspec/hooks/train-head.mjs": [
+      "plugins/openspec/hooks/git-seam.test.mjs",
+      "plugins/openspec/hooks/train-head-gate.test.mjs",
+      "plugins/openspec/hooks/train-head.test.mjs"
+    ],
     "plugins/openspec/hooks/train-loop.mjs": [
       "plugins/openspec/hooks/delivery-train-after.test.mjs",
       "plugins/openspec/hooks/delivery-train-archives.test.mjs",
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
-      "plugins/openspec/hooks/git-seam.test.mjs"
+      "plugins/openspec/hooks/git-seam.test.mjs",
+      "plugins/openspec/hooks/train-head.test.mjs"
     ],
     "plugins/openspec/schemas/": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
@@ -1528,7 +1543,8 @@
       "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
-      "plugins/openspec/hooks/roadmap-named.test.mjs"
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
+      "plugins/openspec/hooks/train-head-gate.test.mjs"
     ],
     "plugins/panel/": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
@@ -1659,6 +1675,7 @@
       "plugins/openspec/hooks/change-state-stages.test.mjs",
       "plugins/openspec/hooks/stage-models-retry.test.mjs",
       "plugins/openspec/hooks/stage-models-table.test.mjs",
+      "plugins/openspec/hooks/train-head-gate.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs"
     ],
     "plugins/openspec/hooks/compozy-driver.mjs": [
@@ -1667,7 +1684,8 @@
     "plugins/openspec/hooks/conduct-check.mjs": [
       "plugins/openspec/hooks/conduct-check-release.test.mjs",
       "plugins/openspec/hooks/conduct-check-rows.test.mjs",
-      "plugins/openspec/hooks/conduct-check-sessions.test.mjs"
+      "plugins/openspec/hooks/conduct-check-sessions.test.mjs",
+      "plugins/openspec/hooks/train-head-gate.test.mjs"
     ],
     "plugins/openspec/hooks/deliver-check.mjs": [
       "plugins/openspec/hooks/deliver-check-archive-phase.test.mjs",
@@ -1683,7 +1701,8 @@
       "plugins/openspec/hooks/delivery-models-rows.test.mjs",
       "plugins/openspec/hooks/delivery-models-support.test.mjs",
       "plugins/openspec/hooks/release-note.test.mjs",
-      "plugins/openspec/hooks/release-tags.test.mjs"
+      "plugins/openspec/hooks/release-tags.test.mjs",
+      "plugins/openspec/hooks/train-head-gate.test.mjs"
     ],
     "plugins/openspec/hooks/flow-check.mjs": [
       "plugins/openspec/hooks/flow-check.test.mjs"
@@ -1691,7 +1710,8 @@
     "plugins/openspec/hooks/guard.mjs": [
       "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
-      "plugins/openspec/hooks/stage-models-spend.test.mjs"
+      "plugins/openspec/hooks/stage-models-spend.test.mjs",
+      "plugins/openspec/hooks/train-head-gate.test.mjs"
     ],
     "plugins/openspec/hooks/jira-task.mjs": [
       "plugins/openspec/hooks/jira-task.test.mjs"
@@ -1735,11 +1755,16 @@
     "plugins/openspec/hooks/tick-gate.mjs": [
       "plugins/openspec/hooks/tick-gate.test.mjs"
     ],
+    "plugins/openspec/hooks/train-head.mjs": [
+      "plugins/openspec/hooks/train-head-gate.test.mjs",
+      "plugins/openspec/hooks/train-head.test.mjs"
+    ],
     "plugins/openspec/hooks/train-loop.mjs": [
       "plugins/openspec/hooks/delivery-train-after.test.mjs",
       "plugins/openspec/hooks/delivery-train-archives.test.mjs",
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
-      "plugins/openspec/hooks/delivery-train-next.test.mjs"
+      "plugins/openspec/hooks/delivery-train-next.test.mjs",
+      "plugins/openspec/hooks/train-head.test.mjs"
     ]
   }
 }

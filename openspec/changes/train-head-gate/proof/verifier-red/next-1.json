@@ -1,0 +1,48 @@
+devkit-run: scratch-red
+{
+  "version": 1,
+  "change": "scratch-red",
+  "script": "devkit-lite",
+  "root": "/private/tmp/thg-v-red/scratch-red",
+  "branch": "scratch-red",
+  "filesLanguage": "en",
+  "kind": "agent",
+  "stage": "evidence",
+  "stageTitle": "Demonstration",
+  "role": "pr-verifier",
+  "skills": [],
+  "model": "sonnet",
+  "agent": "devkit-core:pr-verifier",
+  "step": "verify",
+  "detail": {
+    "step": "verify",
+    "reason": "evidence.md is missing, stale or lacks a gate or criterion row",
+    "trainHead": {
+      "declared": "node pin.test.mjs",
+      "command": [
+        "node",
+        "/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs",
+        "--output",
+        "openspec/changes/scratch-red/proof/train-head.txt"
+      ]
+    }
+  },
+  "brief": "Change scratch-red (devkit-lite script), stage evidence: step verify {\"step\":\"verify\",\"reason\":\"evidence.md is missing, stale or lacks a gate or criterion row\",\"trainHead\":{\"declared\":\"node pin.test.mjs\",\"command\":[\"node\",\"/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs\",\"--output\",\"openspec/changes/scratch-red/proof/train-head.txt\"]}}. Work only in /private/tmp/thg-v-red/scratch-red on branch scratch-red; every file path is absolute under it; start every Bash command with cd /private/tmp/thg-v-red/scratch-red && ; do not fetch. Write the change's files in English.",
+  "progressKey": "evidence/verify@b53169bbbcb8",
+  "baseFetch": {
+    "ok": true,
+    "base": "main"
+  },
+  "icon": "🔍",
+  "state": {
+    "state": "running",
+    "reason": null,
+    "stage": "evidence",
+    "stageTitle": "Demonstration",
+    "phase": null,
+    "stageIcon": "🔍",
+    "stateIcon": null,
+    "title": "🔍 scratch-red"
+  },
+  "sessionTitle": "🔍 scratch-red"
+}

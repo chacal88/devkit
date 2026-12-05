@@ -1,0 +1,6 @@
+Auto-merging shared.txt
+CONFLICT (content): Merge conflict in shared.txt
+Automatic merge failed; fix conflicts and then commit the result.
+444a3a8 Merge remote-tracking branch 'origin/main' into scratch-conflict
+e7e2387 feat: scratch-conflict
+ec82076 chore: a base line

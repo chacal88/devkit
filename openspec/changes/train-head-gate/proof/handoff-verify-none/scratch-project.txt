@@ -1,0 +1,4 @@
+Change 'scratch-no-adr' is valid
+/private/tmp/thg-h-no-adr/p               3ba2b31 [main]
+/private/tmp/thg-h-no-adr/scratch-no-adr  c8efb7d [scratch-no-adr]
+scratch project ready: /private/tmp/thg-h-no-adr/scratch-no-adr

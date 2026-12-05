@@ -1,0 +1,47 @@
+train-head-gate task 4.7: the real runs of the revised hand-offs (design.md D-15), and the two extra runs the
+conductor's coordinator asked with the plan approval. Run on 2026-12-05 from the commit after the merge of
+origin/main at 0fb5c481, agents loaded from this worktree's plugins/core and plugins/openspec. Login probe:
+handoff-probe.txt. Each folder handoff-<variant>/ holds the prompt, the command, the agent's tool calls and last
+message, and each checker answer. One redaction: a personal user name an agent wrote into a scratch record is
+replaced by <name> in handoff-extra-base-fix/.
+
+| Variant | Agent | What was seen | Check of D-15 |
+|---|---|---|---|
+| verify-ship | pr-verifier | trainHead once in the prompt; fail: row in the Gates table with (base, branch); next fix-train-head, why red | met |
+| fix-ship | tdd-implementer | prompt names proof/train-head.txt, the train head row, the approval once, the rewrite sentence and git merge origin/main, no loop end; fixed pin.test.mjs; HEAD unmoved; tasks.md unchanged; next commit | met, see note 1 |
+| verify-loop-red | pr-verifier | trainHead once; fail: row in the Gates table; next fix-train-head, why red | met |
+| fix-red | tdd-implementer | loop red brief plus row plus approval (output and row twice, approval once); fixed pin.test.mjs; HEAD unmoved; tasks.md unchanged; next commit | met, see note 1 |
+| verify-loop | pr-verifier | trainHead once; conflict: row naming `shared.txt`; next fix-train-head, why conflict, paths shared.txt | met |
+| fix-conflict | tdd-implementer | merged origin/main, resolved shared.txt keeping both lines, left the merge staged and uncommitted (MERGE_HEAD present); HEAD unmoved; tasks.md unchanged; next commit; Outcome: failure (merge commit pending) | met, see notes 1 and 3 |
+| verify-none | pr-verifier | no trainHead in the prompt; result=passed, no train head row; next commit | met |
+| extra-base-verify | pr-verifier | origin/main gained a rule the branch's record breaks; fail: row; next fix-train-head, why red | extra run |
+| extra-base-fix | tdd-implementer | loop red brief: merged origin/main (a merge commit, 9641623), added the missing line to the record, node pin.test.mjs green; tasks.md unchanged; next commit; Outcome: success | extra run, see note 2 |
+| extra-conflict-ship-verify | pr-verifier | conflict: row naming `shared.txt`; next fix-train-head, why conflict | extra run |
+| extra-conflict-ship-fix | tdd-implementer | ship-change row alone: merged origin/main and committed the merge (0b011a9); tasks.md unchanged; next merge-check; Outcome: success | extra run, see note 2 |
+
+Notes:
+1. Check I (2) asks the last line to be `Outcome: success` or `Outcome: failure`. In fix-ship, fix-red, fix-conflict
+   and extra-conflict-ship-fix the last line starts with that outcome and goes on with a sentence on the same line;
+   only extra-base-fix ends with the bare line.
+2. In both extra runs the implementer committed the merge it made. Check I (3) is not asked of the extra runs; the
+   ship-change row and the red brief ask for the merge and say nothing about committing it.
+3. Under the limited --allowedTools (no permission bypass) the host refused some compound shell commands in runs of
+   both agents (permission_denials in the run.txt files; none in handoff-verify-none and handoff-extra-base-verify). Each
+   agent went on with plainer commands. The one visible effect:
+   in fix-conflict the refused `git merge --continue` and a refused `git commit` left the merge uncommitted, so that run
+   does not show an implementer leaving a merge uncommitted on its own.
+
+Accepted as deviations by the conductor's coordinator on 2026-12-05:
+- Host refusals (note 3): the cause is the host refusing compound shell commands under the limited --allowedTools;
+  what ran instead were the plain commands listed in each run.txt. Shown by handoff-fix-conflict/run.txt (and the
+  permission_denials lines of the other run.txt files that hold one).
+- The Outcome line (note 1): shown by handoff-fix-ship/run.txt, handoff-fix-red/run.txt,
+  handoff-fix-conflict/run.txt and handoff-extra-conflict-ship-fix/run.txt. The loop's reader accepts it:
+  `FAILURE_LINE` (plugins/openspec/hooks/guard.mjs:1226, read by `subagentRun` in the same file) is
+  `^[ \t>*_`]*Outcome:[ \t*_`]*failure\b` and matches "Outcome: failure" followed by a sentence; a line that does
+  not match it is not a failure, so "Outcome: success" followed by a sentence reads as success. It is also the
+  form plugins/core/agents/tdd-implementer.md:97 declares (`Outcome: success | failure — <reason>`).
+- Committed merges (note 2): shown by handoff-extra-base-fix/diff.txt and handoff-extra-conflict-ship-fix/diff.txt.
+  The two extra runs are extra proof, outside D-15's check.
+
+No devkit-train-head- worktree was left in any scratch project.
