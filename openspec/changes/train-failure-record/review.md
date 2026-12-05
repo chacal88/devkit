@@ -30,3 +30,28 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: train-failure-record, round 2
+
+Path: agents · range `dbc861cfe0a4815949fd3c5b9d3a77c6d7c2f853..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 29fdc4f |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 29fdc4f |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Agents path: this turn did not begin with the owner's own message.
+- The reviewers and the writers got pointer prompts: each was told its whole prompt is the text of a file holding the script's job prompt, read unchanged. No finding needed verification.
+- The code quality reviewer reproduced two nits with throwaway scripts in the scratch folder, run with plain node; neither is a test run.
+
+## Next
+Ready to ship.
