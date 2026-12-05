@@ -1,4 +1,4 @@
-<!-- devkit-stage review result=failed attempt=1 commit=a395875b11bdb865c43b6e80555a447167a3f274 -->
+<!-- devkit-stage review result=failed attempt=2 commit=0724183e5299200550e06f1d28c47c3562f895ca -->
 # Review: train-ci-citation-allowlist, round 1
 
 Path: agents · range `02f69625547aeae0a96a9c2bc5771c1f72782092..HEAD` · structural: PASS
@@ -27,3 +27,28 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: train-ci-citation-allowlist, round 2
+
+Path: agents · range `51b66da979e4b23585e0398c06d60fc8e9723144..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | 0724183 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | 0724183 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 0724183 |
+| test-coverage-reviewer | rejected | 0 | 1 | 1 | 0 | 0724183 |
+
+Consensus: FAIL (round 2/2)
+
+## Open findings
+- test-coverage-reviewer — [important] plugins/openspec/hooks/deliver-check.mjs:2534 — [5] The `r.slug !== renamed.slug` side of the renamed-record filter has no test: if it read `records = [renamed]`, a renamed record that quoted its number and cites a second ADR numbered by the same join (docs/adr/alpha.md with ADR [gamma], gamma numbered too) would be refused on the train and no test goes red, since every renamed-record case holds records of slug alpha only - write in: delivery-train-after.test.mjs, 'D-10 renamed record', an acceptsFiles case over { alpha.md (RECORD plus 'Builds on ADR [gamma].'), gamma.md } to { 0001-alpha.md (RENAMED plus 'Builds on ADR 0002.'), 0002-gamma.md } expecting true on 0001-alpha.md
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Consensus deadlock after round 2: the owner decides.
