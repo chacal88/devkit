@@ -325,7 +325,7 @@ the worktree's agent).
   before the next review round (AC-1, AC-2, AC-3).
 - [x] 1.11 Run `claude plugin validate .`. Check: it exits 0, output saved as `proof/plugin-validate.txt`
   (AC-6).
-- [ ] 1.12 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check`
+- [x] 1.12 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check`
   green, with no `selected the whole suite` line; each part its own `pass` row with the run's
   `selected` lines and `suite:` line (AC-1 to AC-6).
 
