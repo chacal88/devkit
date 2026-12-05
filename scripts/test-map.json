@@ -160,7 +160,8 @@
     "docs/openspec-flow.md": [
       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
-      "plugins/openspec/hooks/status-line.test.mjs"
+      "plugins/openspec/hooks/status-line.test.mjs",
+      "plugins/openspec/hooks/train-head-gate.test.mjs"
     ],
     "openspec/config.yaml": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
@@ -345,7 +346,8 @@
       "plugins/openspec/hooks/delivery-train-after.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
       "plugins/openspec/hooks/project-loop-start.test.mjs",
-      "plugins/openspec/hooks/test-suite.test.mjs"
+      "plugins/openspec/hooks/test-suite.test.mjs",
+      "plugins/openspec/hooks/train-head-gate.test.mjs"
     ],
     "plugins/core/agents/requirements-triage.md": [
       "plugins/compozy/kit/scripts/gen-agents.test.mjs",

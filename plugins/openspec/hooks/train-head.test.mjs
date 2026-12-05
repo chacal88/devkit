@@ -428,3 +428,83 @@ test('train-head-gate H13 a signal recorded before the spawn skips the command: 
   const free = await run({ received: null });
   assert.deepEqual([free.code, free.out.result, existsSync(marker)], [0, 'passed', true], JSON.stringify(free.out));
 });
+
+// ---------------------------------------------------------------- H11, the file of a run whose command never started (D-15)
+
+// Invariant: the file of --output holds the command's whole output, or, when the command never started and the answer is a conflict
+// or an error, the answer's JSON; no other answer writes it.
+const outputFile = () => join(tmpFolder('devkit-train-output-test-'), 'deep', 'out.txt');
+const kept = (file) => JSON.parse(readFileSync(file, 'utf8'));
+
+test('train-head-gate H11 --output holds the JSON of a conflict, in a folder it makes', (t) => {
+  realGit(t);
+  const p = noted({ files: { 'shared.txt': 'mine\n' } });
+  p.t.commitOrigin({ 'shared.txt': 'theirs\n' });
+  const file = 'openspec/changes/alpha/proof/train-head.txt';
+  const { code, out } = step(p, { args: ['--output', file] });
+  assert.deepEqual([code, out.result], [2, 'conflict'], JSON.stringify(out));
+  assert.deepEqual(kept(join(wtOf(p), file)), out);
+  nothingLeft(p);
+});
+
+test('train-head-gate H11 --output holds the JSON of an error that came before the command: the join, the fetch, a folder outside every project', (t) => {
+  realGit(t);
+  const errored = (p, options = {}) => {
+    const file = outputFile();
+    const { code, out } = step(p, { ...options, args: ['--output', file] });
+    assert.deepEqual([code, out.result], [3, 'error'], JSON.stringify(out));
+    assert.deepEqual(kept(file), out);
+    return out.error;
+  };
+  const refused = noted({ files: { 'openspec/changes/alpha/release.md': '# Release note\n\nrelease: patch\n' } });
+  assert.match(errored(refused), /^release\.md: /);
+  const unfetched = noted();
+  git(unfetched.t.main, 'remote', 'set-url', 'origin', join(unfetched.scratch, '..', 'missing.git'));
+  assert.match(errored(unfetched), /^git fetch origin main failed: /);
+  assert.match(errored(unfetched, { cwd: tmpFolder('devkit-train-outside-test-') }), /^no openspec\/changes in /);
+});
+
+test('train-head-gate H11 --output is not written by a usage error, an answer that is not needed or an interrupted run', (t) => {
+  realGit(t);
+  const file = outputFile();
+  const usage = step(noted(), { args: ['--output', file, 'more'] });
+  assert.deepEqual([usage.code, usage.out.result, existsSync(file)], [3, 'error', false], JSON.stringify(usage.out));
+
+  const unneeded = step(noted({ config: configOf({ key: '' }) }), { args: ['--output', file] });
+  assert.deepEqual([unneeded.code, unneeded.out.result, existsSync(file)], [0, 'not-needed', false], JSON.stringify(unneeded.out));
+
+  const p = noted();
+  put(p.t.main, { '.git/hooks/post-checkout': SIGNAL_THE_STEP });
+  chmodSync(join(p.t.main, '.git', 'hooks', 'post-checkout'), 0o755);
+  const stopped = step(p, { args: ['--output', file] });
+  assert.deepEqual([stopped.code, stopped.out.result, existsSync(file)], [143, 'interrupted', false], JSON.stringify(stopped.out));
+});
+
+test('train-head-gate H11 an error after the command ran leaves the command\'s output in --output', (t) => {
+  realGit(t);
+  // A folder the command leaves read-only makes the removal of the worktree fail once the run is over.
+  const p = noted({ command: 'pwd; mkdir locked && touch locked/held && chmod 500 locked' });
+  const file = outputFile();
+  try {
+    const { code, out } = step(p, { args: ['--output', file] });
+    assert.deepEqual([code, out.result], [3, 'error'], JSON.stringify(out));
+    assert.match(readFileSync(file, 'utf8'), /\/devkit-train-head-[^/\n]+\/head\n$/);
+  } finally {
+    // Before the removal of the temporary folders, which the folder left read-only would stop.
+    for (const folder of readdirSync(p.scratch)) {
+      const locked = join(p.scratch, folder, 'head', 'locked');
+      if (existsSync(locked)) chmodSync(locked, 0o700);
+    }
+  }
+});
+
+test('train-head-gate H11 a conflict stays the answer when --output cannot take its JSON, and stderr names the file', (t) => {
+  realGit(t);
+  const p = noted({ files: { 'shared.txt': 'mine\n' } });
+  p.t.commitOrigin({ 'shared.txt': 'theirs\n' });
+  const folder = tmpFolder('devkit-train-output-test-');
+  const { code, out, err } = step(p, { args: ['--output', folder] });
+  assert.deepEqual([code, out.result, out.conflicts], [2, 'conflict', ['shared.txt']], JSON.stringify(out));
+  assert.ok(err.includes(`train-head: cannot write the answer to ${folder}: `), err);
+  nothingLeft(p);
+});

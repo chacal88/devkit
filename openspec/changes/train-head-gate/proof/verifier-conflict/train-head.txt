@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "result": "conflict",
+  "why": null,
+  "command": "node pin.test.mjs",
+  "base": "main",
+  "baseSha": "ec82076d538363d4e50a5ceb7b3dd587849eb916",
+  "branchHead": "e7e2387e5ca0d659f37c39d9348d17f908426f9f",
+  "head": null,
+  "adrs": [
+    "docs/adr/foo.md"
+  ],
+  "numbered": [],
+  "conflicts": [
+    "shared.txt"
+  ],
+  "exit": null,
+  "output": "openspec/changes/scratch-conflict/proof/train-head.txt",
+  "tail": "",
+  "worktree": "/var/tmp/devkit-suite/devkit-train-head-rLo8QE/head",
+  "removed": true,
+  "swept": [],
+  "error": null
+}

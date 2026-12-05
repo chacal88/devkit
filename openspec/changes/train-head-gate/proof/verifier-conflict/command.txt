@@ -1,0 +1,6 @@
+CLAUDE_CONFIG_DIR=<the session's config dir> /Users/kauesantos/.nvm/versions/node/v24.21.0/bin/claude -p "$(cat brief.txt)" --agent devkit-core:pr-verifier
+  --plugin-dir /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core --plugin-dir /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec --setting-sources project,local --model sonnet
+  --allowedTools <read, write, edit and the shell commands node, git, env, openspec, ls, cat, mkdir, date, grep>
+  --output-format stream-json --verbose      (run from /private/tmp/thg-v-conflict/scratch-conflict)
+2.1.309 (Claude Code)
+claude exit 0

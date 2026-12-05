@@ -2,6 +2,7 @@
 // train-head-gate (ADR [train-head-gate]): the setting, the delivery checker's row and steps, and the loop's hand-off.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
@@ -381,6 +382,76 @@ const REPO = fileURLToPath(new URL('../../../', import.meta.url));
 
 test('train-head-gate T13a this repository declares its own files\' tests as the run on the simulated train head', () => {
   assert.deepEqual(guard.readTrainHeadSetting(REPO), { command: 'node scripts/test-suite.mjs --own-files', problem: null });
+});
+
+// The record carries its slug on the branch and a number after the train joins it.
+const RECORD = String.raw`ADR (\[train-head-gate\]|\d{4})`;
+
+test('train-head-gate T13b the ADRs line names the record, amending 0022, and ADR 0022 says it is amended', () => {
+  const line = repoText('openspec/config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
+  assert.match(line, new RegExp(`; ${RECORD} a change that adds an ADR runs [^;]*simulated train head[^;]*, amends 0022[;)]`), line.slice(-500));
+  const adr = repoText('docs/adr/0022-reviewed-changes-leave-on-a-delivery-train.md');
+  const header = adr.slice(0, adr.indexOf('\n## Context\n'));
+  assert.match(header, new RegExp(String.raw`^- Amended by ${RECORD} \((\d{4}-)?train-head-gate\.md\)$`, 'm'));
+  assert.match(adr, new RegExp(String.raw`^Note \(train-head-gate, 2026-12-04\): ${RECORD} amends decision 2 `, 'm'));
+});
+
+// ---------------------------------------------------------------- T14: the verifier and the flow page say the rule (D-11, D-12)
+
+const repoText = (path) => readFileSync(join(REPO, path), 'utf8');
+const VERIFIERS = ['plugins/core/agents/pr-verifier.md', 'plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md', '.compozy/agents/pr-verifier/AGENT.md'];
+const ROW_OF = (last) => `\`\` | train head | \`<trainHead.declared>\` | ${last} (base <baseSha>, branch <branchHead>) | \`\``;
+
+test('train-head-gate T14 pr-verifier and its copies run the step the hand-off names and record its row by the answer', () => {
+  for (const path of VERIFIERS) {
+    const text = repoText(path);
+    for (const [what, part] of [
+      ['the field of the hand-off', 'the `verify` hand-off\'s detail names `trainHead`'],
+      ['one whole command in the background', 'run `trainHead.command` whole, as one command'],
+      ['no shell ampersand', 'never a shell `&`'],
+      ['the passing row', ROW_OF('pass: <summary>')],
+      ['the red row', ROW_OF('fail: <failing tests from the output>')],
+      ['the conflict row', ROW_OF('conflict: <each path of `conflicts` in backticks>')],
+      ['the answers of the three rows', 'exit 0, `passed`'],
+      ['a red run', 'exit 1, `failed`'],
+      ['a conflict', 'exit 2, `conflict`'],
+      ['what the pass names', 'names `proof/train-head.txt`, the `head`, `numbered`'],
+      ['the tail of every row', '`(base <sha>, branch <sha>)` tail'],
+      ['every other answer', 'any other answer (exit 0 `not-needed`, exit 3 `error`, exit 128 + n `interrupted`, or no JSON): no row; `defect-found`'],
+      ['no row of any wording for it', 'the `### Gates` table holds no row whose first cell starts `train head`, not even one saying that the step errored or that there is no row'],
+      ['where its answer is named', 'name the `result` and the JSON\'s `error` or `why` (or the exit when there is no JSON) only in the defect text outside the table'],
+      ['a not-needed answer', 'never a pass'],
+      ['the criterion rows', 'the step\'s answer changes none of them'],
+    ]) assert.ok(text.includes(part), `${path} names ${what}: ${part}`);
+  }
+});
+
+test('train-head-gate T14 the rows pr-verifier writes are the rows the delivery checker reads', () => {
+  const sha = 'a'.repeat(40);
+  const rows = [...repoText(VERIFIERS[0]).matchAll(/`` (\| train head \|.*?\|) ``/g)].map((m) => m[1]
+    .replace('<trainHead.declared>', HEAD).replace('<each path of `conflicts` in backticks>', '`src/a.mjs`').replaceAll(/<(baseSha|branchHead)>/g, sha));
+  assert.deepEqual(rows.map((row) => trainHeadRow(row, HEAD)), [
+    { row: 'pass' },
+    { row: 'red', paths: [], ranOn: { baseSha: sha, branchHead: sha } },
+    { row: 'conflict', paths: ['src/a.mjs'], ranOn: { baseSha: sha, branchHead: sha } },
+  ]);
+});
+
+test('train-head-gate T14 the flow page\'s delivery train section states the simulated train head', () => {
+  const flow = repoText('docs/openspec-flow.md');
+  const section = flow.slice(flow.indexOf('\n### The delivery train\n'), flow.indexOf('\n## CI\n'));
+  for (const [what, re] of [
+    ['the paragraph', /^\*\*The simulated train head\.\*\*/m],
+    ['the key', /`devkit\.delivery\.train_head`/],
+    ['the key in the sample', /^ {4}train_head: "[^"\n]+"/m],
+    ['the step', /`train-head\.mjs`/],
+    ['the step of a failing row', /`fix-train-head`/],
+    ['the setting aside', /a `fail` or `conflict` row is set aside once the branch has merged the base commit the run was joined onto/],
+    ['the tail of the row', /`\(base <sha>, branch <sha>\)`/],
+  ]) assert.match(section, re, `the delivery train section names ${what}`);
+  const rows = flow.slice(flow.indexOf('\n**In a project with a delivery train.**'), flow.indexOf('\n### After the merge: the archive steps\n'));
+  assert.match(rows, /^\| TH1 \|.*`verify`.*\|$/m);
+  assert.match(rows, /^\| TH2 \|.*`fix-train-head`.*\|$/m);
 });
 
 // ---------------------------------------------------------------- T15: what an exit 2 of the join means to the step (D-8)

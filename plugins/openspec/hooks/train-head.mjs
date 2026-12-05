@@ -6,7 +6,8 @@
 //
 // From the change's checkout: the project's `devkit.delivery.train_head` command, run in a worktree at origin/<base> with the branch's
 // committed head joined. One JSON on stdout; the worktree is removed however the run ends. Exit 0 passed or not needed, 1 the command
-// failed, 2 the head conflicts, 3 error or usage, 128 + n interrupted.
+// failed, 2 the head conflicts, 3 error or usage, 128 + n interrupted. `--output` gets the command's whole output; when the command
+// never started and the answer is a conflict or an error (a usage error apart), it gets the JSON.
 
 import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { constants, tmpdir } from 'node:os';
@@ -115,7 +116,8 @@ const lastLines = (text, count) => text.split('\n').slice(-count).join('\n');
 
 // `command` through the shell in `cwd`, in a process group of its own that `signals.stop` ends: { exit, tail }, `exit` its code
 // (null when a signal ended it) and `tail` the last lines of stdout and stderr as they came; `output`, when given, gets all of both.
-async function runDeclared({ cwd, command, env, output, signals }) {
+// `progress.started` is set once the shell is running.
+async function runDeclared({ cwd, command, env, output, signals, progress }) {
   if (output) mkdirSync(dirname(output), { recursive: true });
   const file = output ? openSync(output, 'w') : null;
   try {
@@ -132,6 +134,7 @@ async function runDeclared({ cwd, command, env, output, signals }) {
       signals.stop = () => {
         try { process.kill(-child.pid, 'SIGTERM'); } catch (e) { if (e.code !== 'ESRCH') throw e; }
       };
+      child.on('spawn', () => { progress.started = true; });
       child.on('error', reject);
       child.on('close', (exit) => resolve({ exit, tail: lastLines(kept.replace(/\n+$/, ''), TAIL_LINES) }));
     });
@@ -163,7 +166,7 @@ function applies(root, env) {
 }
 
 // The branch head joined onto origin/<base> in `report.worktree` and the declared command run there: the exit code, `report` filled.
-async function onHead({ root, env, id, output, signals, report }) {
+async function onHead({ root, env, id, output, signals, progress, report }) {
   const end = (code, result, extra = {}) => { Object.assign(report, { result, ...extra }); return code; };
   const interrupted = () => end(128 + constants.signals[signals.received], 'interrupted', { signal: signals.received });
   const entry = { kind: 'change', id, head: report.branchHead, label: `the branch head ${report.branchHead.slice(0, 7)}` };
@@ -183,7 +186,7 @@ async function onHead({ root, env, id, output, signals, report }) {
   await new Promise((resolve) => { setImmediate(resolve); });
   if (signals.received) return interrupted();
   process.stderr.write(`train-head: running ${report.command} in ${report.worktree}\n`);
-  const run = await runDeclared({ cwd: report.worktree, command: report.command, env, output, signals });
+  const run = await runDeclared({ cwd: report.worktree, command: report.command, env, output, signals, progress });
   report.tail = run.tail;
   if (signals.received) return interrupted();
   report.exit = run.exit;
@@ -191,8 +194,8 @@ async function onHead({ root, env, id, output, signals, report }) {
 }
 
 // The step in the change's checkout `root`: { code, out }. `signals.received` is the signal that stops it, as its handler records it;
-// `signals.stop`, set while the command runs, ends the command.
-export async function runTrainHead({ root, env = process.env, output = null, signals = { received: null } }) {
+// `signals.stop`, set while the command runs, ends the command. `progress.started` tells the caller whether the command ran.
+export async function runTrainHead({ root, env = process.env, output = null, signals = { received: null }, progress = { started: false } }) {
   const found = applies(root, env);
   if (found.done) return found.done;
   const { facts, trainHead, id } = found;
@@ -210,7 +213,7 @@ export async function runTrainHead({ root, env = process.env, output = null, sig
   let code;
   try {
     writeFileSync(join(scratch, OWNER_FILE), `${process.pid}\n`);
-    code = await onHead({ root, env, id, output, signals, report });
+    code = await onHead({ root, env, id, output, signals, progress, report });
   } finally {
     dropHead(root, env, report.worktree);
     git(root, env, 'worktree', 'prune');
@@ -222,8 +225,21 @@ export async function runTrainHead({ root, env = process.env, output = null, sig
 
 // ---------------------------------------------------------------- the command line
 
-async function main(argv, cwd) {
-  if (!(argv.length === 0 || (argv.length === 2 && argv[0] === '--output'))) return refusal(USAGE);
+const rendered = (out) => `${JSON.stringify(out, null, 2)}\n`;
+
+// The file of `--output` after a run whose command never started: the answer when it is a conflict or an error, so the file a failed
+// step leaves holds why. A file that cannot be written leaves the answer as it is.
+function keepAnswer(output, out) {
+  if (out.result !== 'conflict' && out.result !== 'error') return;
+  try {
+    mkdirSync(dirname(output), { recursive: true });
+    writeFileSync(output, rendered(out));
+  } catch (e) {
+    process.stderr.write(`train-head: cannot write the answer to ${output}: ${e.message}\n`);
+  }
+}
+
+async function answerIn(cwd, options) {
   const root = findRoot(cwd);
   if (!root) return refusal(`no openspec/changes in ${cwd} or above it`);
   const signals = { received: null, stop: null };
@@ -234,10 +250,19 @@ async function main(argv, cwd) {
     });
   }
   try {
-    return await runTrainHead({ root, env: process.env, output: argv[1] ?? null, signals });
+    return await runTrainHead({ root, env: process.env, signals, ...options });
   } catch (e) {
     return refusal(e instanceof Error ? e.message : String(e));
   }
+}
+
+async function main(argv, cwd) {
+  if (!(argv.length === 0 || (argv.length === 2 && argv[0] === '--output'))) return refusal(USAGE);
+  const output = argv[1] ?? null;
+  const progress = { started: false };
+  const answered = await answerIn(cwd, { output, progress });
+  if (output && !progress.started) keepAnswer(output, answered.out);
+  return answered;
 }
 
 function isMain() {
@@ -246,7 +271,7 @@ function isMain() {
 
 if (isMain()) {
   main(process.argv.slice(2), process.cwd()).then(({ code, out }) => {
-    process.stdout.write(`${JSON.stringify(out, null, 2)}\n`);
+    process.stdout.write(rendered(out));
     process.exitCode = code;
   });
 }

@@ -1,0 +1,35 @@
+case own: node plugins/openspec/hooks/train-head.mjs --output openspec/changes/train-head-gate/proof/real-host-own.txt, from the change's worktree at fbec94036b8fba38fab4c67decd18fb5ee923609
+--- git worktree list before (devkit-train-head entries)
+none
+--- step stdout and stderr
+train-head: running node scripts/test-suite.mjs --own-files in /var/tmp/devkit-suite/devkit-train-head-4kMatj/head
+{
+  "version": 1,
+  "result": "passed",
+  "why": null,
+  "command": "node scripts/test-suite.mjs --own-files",
+  "base": "main",
+  "baseSha": "51b66da979e4b23585e0398c06d60fc8e9723144",
+  "branchHead": "fbec94036b8fba38fab4c67decd18fb5ee923609",
+  "head": "1c51e82d7840eff427de49443780cfdf18e77738",
+  "adrs": [
+    "docs/adr/train-head-gate.md"
+  ],
+  "numbered": [
+    {
+      "from": "docs/adr/train-head-gate.md",
+      "to": "docs/adr/0045-train-head-gate.md"
+    }
+  ],
+  "conflicts": [],
+  "exit": 0,
+  "output": "openspec/changes/train-head-gate/proof/real-host-own.txt",
+  "tail": "✔ delivery-models AC-7: a rejection that survives round 2 ends waiting for the owner, with nothing pushed or moved (3690.42675ms)\n✔ delivery-models AC-7: the review skill and the two required reviewers name the resolution call and its verdict folder (0.358708ms)\n✔ delivery-models AC-8: a fix on the task branch reaches both pull requests, with a support branch (12212.4425ms)\n✔ delivery-models AC-8: a fix that conflicts with the resolution goes through the resolution round again (11700.397417ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 60389.839625\n=== plugins/openspec/hooks/delivery-models-support.test.mjs: pass 60.4s\npass 5.5s plugins/compozy/kit/scripts/devkit-kit.test.mjs\npass 2.8s plugins/compozy/kit/scripts/gen-agents.test.mjs\npass 5.0s plugins/core/skills/review-change/scripts/review-round.test.mjs\npass 217.1s plugins/openspec/hooks/change-loop-compozy.test.mjs\npass 127.4s plugins/openspec/hooks/change-loop-declared.test.mjs\npass 69.5s plugins/openspec/hooks/change-loop-guard-modes.test.mjs\npass 49.6s plugins/openspec/hooks/change-loop-next.test.mjs\npass 52.8s plugins/openspec/hooks/change-loop-open.test.mjs\npass 22.1s plugins/openspec/hooks/change-loop-post-merge.test.mjs\npass 82.8s plugins/openspec/hooks/change-loop-release-note.test.mjs\npass 108.7s plugins/openspec/hooks/change-loop-remote-state.test.mjs\npass 113.9s plugins/openspec/hooks/change-loop-remote.test.mjs\npass 28.8s plugins/openspec/hooks/change-state-listing.test.mjs\npass 34.6s plugins/openspec/hooks/change-state-stages.test.mjs\npass 11.0s plugins/openspec/hooks/compozy-driver.test.mjs\npass 6.5s plugins/openspec/hooks/conduct-check-release.test.mjs\npass 27.7s plugins/openspec/hooks/conduct-check-rows.test.mjs\npass 18.4s plugins/openspec/hooks/conduct-check-sessions.test.mjs\npass 34.0s plugins/openspec/hooks/deliver-check-archive-phase.test.mjs\npass 44.7s plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs\npass 15.7s plugins/openspec/hooks/deliver-check-archive-summary.test.mjs\npass 25.5s plugins/openspec/hooks/deliver-check-cli.test.mjs\npass 32.2s plugins/openspec/hooks/deliver-check-items.test.mjs\npass 15.4s plugins/openspec/hooks/deliver-check-merge-mode.test.mjs\npass 25.7s plugins/openspec/hooks/deliver-check-own-files.test.mjs\npass 9.6s plugins/openspec/hooks/deliver-check-records.test.mjs\npass 6.5s plugins/openspec/hooks/deliver-check-update-step.test.mjs\npass 83.8s plugins/openspec/hooks/delivery-models-archive.test.mjs\npass 87.5s plugins/openspec/hooks/delivery-models-rows.test.mjs\npass 60.4s plugins/openspec/hooks/delivery-models-support.test.mjs\npass 250.5s plugins/openspec/hooks/delivery-train-after.test.mjs\npass 37.8s plugins/openspec/hooks/delivery-train-archives.test.mjs\npass 128.2s plugins/openspec/hooks/delivery-train-boarding.test.mjs\npass 84.4s plugins/openspec/hooks/delivery-train-depart.test.mjs\npass 104.6s plugins/openspec/hooks/delivery-train-next.test.mjs\npass 50.6s plugins/openspec/hooks/flow-check.test.mjs\npass 0.9s plugins/openspec/hooks/git-seam.test.mjs\npass 45.9s plugins/openspec/hooks/guard.test.mjs\npass 0.1s plugins/openspec/hooks/jira-task.test.mjs\npass 4.5s plugins/openspec/hooks/merge-setup.test.mjs\npass 27.4s plugins/openspec/hooks/project-loop-documents.test.mjs\npass 60.0s plugins/openspec/hooks/project-loop-next.test.mjs\npass 47.9s plugins/openspec/hooks/project-loop-rounds.test.mjs\npass 14.3s plugins/openspec/hooks/project-loop-start.test.mjs\npass 148.6s plugins/openspec/hooks/release-merge.test.mjs\npass 41.4s plugins/openspec/hooks/release-note.test.mjs\npass 23.0s plugins/openspec/hooks/release-tags.test.mjs\npass 149.2s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs\npass 41.7s plugins/openspec/hooks/roadmap-loop-followups.test.mjs\npass 38.0s plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs\npass 27.1s plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs\npass 194.9s plugins/openspec/hooks/roadmap-loop.test.mjs\npass 116.3s plugins/openspec/hooks/roadmap-named.test.mjs\npass 66.9s plugins/openspec/hooks/stage-models-retry.test.mjs\npass 26.4s plugins/openspec/hooks/stage-models-roadmap.test.mjs\npass 25.5s plugins/openspec/hooks/stage-models-spend.test.mjs\npass 34.4s plugins/openspec/hooks/stage-models-table.test.mjs\npass 12.3s plugins/openspec/hooks/status-line.test.mjs\npass 25.3s plugins/openspec/hooks/test-suite.test.mjs\npass 0.3s plugins/openspec/hooks/test-tmp.test.mjs\npass 10.5s plugins/openspec/hooks/tick-gate.test.mjs\npass 1.7s plugins/openspec/hooks/train-head-gate.test.mjs\npass 49.9s plugins/openspec/hooks/train-head.test.mjs\npass 50.8s plugins/openspec/hooks/version-pin.test.mjs\npass 7.9s plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs\npass 3.1s plugins/openspec/skills/devkit/scripts/setup-block.test.mjs\nsuite: 66 files, 4512 tests, 4512 pass, 0 fail, 374.0s, concurrency 10",
+  "worktree": "/var/tmp/devkit-suite/devkit-train-head-4kMatj/head",
+  "removed": true,
+  "swept": [],
+  "error": null
+}
+exit 0
+--- git worktree list after (devkit-train-head entries)
+none

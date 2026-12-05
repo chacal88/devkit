@@ -4,6 +4,7 @@
 - Amended by ADR 0034 (0034-release-at-merge.md)
 - Amended by ADR 0036 (0036-a-change-runs-only-the-tests-its-files-map-to.md)
 - Amended by ADR 0044 (0044-helper-conductor.md)
+- Amended by ADR [train-head-gate] (train-head-gate.md)
 - Date: 2026-11-23
 - Change: delivery-train
 - Amends: ADR 0002 (0002-merge-without-the-owner-opt-in.md), the Negative consequence "Strict up-to-date re-runs stale reviews after each base update (Accepted: cost, scoped re-review)" and the "Merge queue" row of its alternatives; ADR 0003 (0003-auto-merge-the-archive-pr.md), the Decision on how an archive pull request reaches the base branch in `merge` mode; ADR 0012 (0012-the-reviews-check-follows-the-change-script.md), decision 4, on what `devkit-reviews` recomputes at the pull request's head; ADR 0018 (0018-the-delivery-model-is-chosen-per-project.md), decision 1, on what the models `trunk` and `trunk-auto` deliver through
@@ -12,6 +13,8 @@
 ## Context
 
 Note (release-at-merge, 2026-11-24): ADR 0034 amends decision 3's sentence "Each change branch keeps its own number, so its reviews stay current": a change with a release note (`openspec/changes/<id>/release.md`) carries no number at all on its branch, and the train's join numbers its release and its unnumbered ADR from the note; a change with no note keeps the sentence. The rejected alternative "Renumber releases on each change branch" stays rejected. The Decision is otherwise unchanged.
+
+Note (train-head-gate, 2026-12-04): ADR [train-head-gate] amends decision 2 by one item of the delivery contract a change meets before its pull request and its boarding: in a project that declares `devkit.delivery.train_head`, a change whose branch adds a decision record needs a current `pass` row of that command run on a simulated train head, `origin/<base>` with the branch joined as the train joins it. A boarded change is still not sent back because the base moved, and decision 5, the two layers of proof, is unchanged. The Decision is otherwise unchanged.
 
 ADR 0002 made the `devkit` ruleset require the `check` and `devkit-reviews` checks with the strict
 up-to-date rule, and accepted the cost that every update of a branch from its base re-runs the
