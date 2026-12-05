@@ -1,0 +1,10 @@
+change-loop-compozy 151 tests 73.1 s alone
+change-loop-compozy-record 30 tests 76.8 s alone
+change-loop-compozy-triage 38 tests 62.1 s alone
+change-loop-declared-ends 62 tests 66.0 s alone
+change-loop-declared-rounds 12 tests 54.9 s alone
+change-loop-remote-state-budget 165 tests 50.0 s alone
+change-loop-remote-state-locate 78 tests 55.5 s alone
+change-loop-remote-worker 20 tests 59.3 s alone
+change-loop-remote-jira 20 tests 48.1 s alone
+largest: change-loop-compozy-record 30 tests 76.8 s alone

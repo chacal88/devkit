@@ -345,3 +345,71 @@ blocks: base 40, head 40, identical: true
 +1	[import]	  LOOP, next, parsed, check, deliveredChange, startRun, body, whereNext, snapshot, addChange, devkitRepo, openRun, freshProject, wtOf,
 +1	[import]	  IDENT,
 classes: header-comment 7, import 16, preamble 2; unclassed 0
+
+## No product script changed (H-9)
+
+B=$(git merge-base origin/main HEAD) = d71e7644e8c81711ac578fdfd3d7b3334b03cfd0
+
+$ git diff --name-only "$B" -- plugins scripts | grep -vE '\.test\.mjs$|-fixtures\.mjs$|^scripts/test-map\.json$'
+# grep exit 1 (1: no line left), 0 lines printed of 18 changed files
+
+## The three edited test files (H-5, H-7)
+
+$ git diff -U0 "$B" -- plugins/openspec/hooks/test-suite.test.mjs plugins/openspec/hooks/status-line.test.mjs plugins/openspec/hooks/change-state-stages.test.mjs
+diff --git a/plugins/openspec/hooks/change-state-stages.test.mjs b/plugins/openspec/hooks/change-state-stages.test.mjs
+index 71faf9d8..4c735ad8 100644
+--- a/plugins/openspec/hooks/change-state-stages.test.mjs
++++ b/plugins/openspec/hooks/change-state-stages.test.mjs
+@@ -4 +4 @@
+-// change-loop-remote-state.test.mjs (E-1). What the parts share is in test-fixtures.mjs and change-loop-fixtures.mjs.
++// change-loop-remote-state-budget.test.mjs (E-1). What the parts share is in test-fixtures.mjs and change-loop-fixtures.mjs.
+diff --git a/plugins/openspec/hooks/status-line.test.mjs b/plugins/openspec/hooks/status-line.test.mjs
+index a5b4593b..1f1578ce 100644
+--- a/plugins/openspec/hooks/status-line.test.mjs
++++ b/plugins/openspec/hooks/status-line.test.mjs
+@@ -5 +5 @@
+-// The `state` command itself is tested in change-state-stages.test.mjs and change-loop-remote-state.test.mjs.
++// The `state` command itself is tested in change-state-stages.test.mjs and change-loop-remote-state-budget.test.mjs and change-loop-remote-state-locate.test.mjs.
+diff --git a/plugins/openspec/hooks/test-suite.test.mjs b/plugins/openspec/hooks/test-suite.test.mjs
+index 78ba1683..de51b12f 100644
+--- a/plugins/openspec/hooks/test-suite.test.mjs
++++ b/plugins/openspec/hooks/test-suite.test.mjs
+@@ -1167 +1167 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
+-    'openspec/roadmap.md': ['guard', 'change-loop-remote-state'],
++    'openspec/roadmap.md': ['guard', 'change-loop-remote-state-budget'],
+@@ -1169 +1169 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
+-      'guard', 'test-suite', 'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'deliver-check-archive-summary',
++      'guard', 'test-suite', 'change-loop-compozy', 'change-loop-declared-ends', 'change-loop-remote-state-locate', 'deliver-check-archive-summary',
+@@ -1201 +1201 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
+-// fast-suite D-6 split is written as its part stems, not through SPLIT_PARTS.
++// fast-suite D-6 split is written as its part stems, not through SPLIT_PARTS. A file slow-files-split-2 split is written as its part stems too.
+@@ -1204,2 +1204,2 @@ const KEPT_HUB_READERS = {
+-    'gen-agents', 'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
+-    'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state', 'change-loop-remote', 'change-state-listing',
++    'gen-agents', 'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
++    'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-state-listing',
+@@ -1214,2 +1214,2 @@ const KEPT_HUB_READERS = {
+-    'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
+-    'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state', 'change-loop-remote', 'change-state-stages',
++    'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
++    'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-state-stages',
+@@ -1282,2 +1282,2 @@ const HUB_DROPPED = {
+-    'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
+-    'change-loop-release-note', 'change-loop-remote-state', 'change-loop-remote', 'change-state-stages', 'compozy-driver', 'conduct-check-release',
++    'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
++    'change-loop-release-note', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-state-stages', 'compozy-driver', 'conduct-check-release',
+@@ -2012 +2012,2 @@ test('fast-suite AC-8 a branch that adds a test file prints the scanners\' selec
+-// The live readers of openspec/config.yaml, the rows of openspec/changes/fast-suite/proof/live-readers.txt.
++// The live readers of openspec/config.yaml, the rows of openspec/changes/fast-suite/proof/live-readers.txt. The files slow-files-split-2 split are named by the part that holds the reading
++// test (its proof/live-readers.txt).
+@@ -2014 +2015 @@ const CONFIG_LIVE_READERS = [
+-  'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'deliver-check-archive-summary', 'delivery-models-archive', 'guard',
++  'change-loop-compozy', 'change-loop-declared-ends', 'change-loop-remote-state-locate', 'deliver-check-archive-summary', 'delivery-models-archive', 'guard',
+@@ -2024 +2025 @@ test('fast-suite AC-8 the repository\'s map lists the scanners, the live files\'
+-  for (const name of ['change-loop-remote-state', 'guard']) {
++  for (const name of ['change-loop-remote-state-budget', 'guard']) {
+@@ -2162,2 +2163,2 @@ const DIRECT_ENTRIES = {
+-    'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
+-    'change-loop-release-note', 'change-loop-remote', 'change-loop-remote-state', 'change-state-listing', 'change-state-stages', 'stage-models-retry',
++    'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
++    'change-loop-release-note', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-state-listing', 'change-state-stages', 'stage-models-retry',

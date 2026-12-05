@@ -464,7 +464,7 @@ time (they do within 0.1 s for each of the four logs); the fake git is the defau
 
 ## 2. The proofs, the pair and the evidence gate (phase 2)
 
-- [ ] 2.1 Write `proof/same-tests.txt` (H-9, AC-2: per original, the commands, the two counts 219, 74,
+- [x] 2.1 Write `proof/same-tests.txt` (H-9, AC-2: per original, the commands, the two counts 219, 74,
   243 and 40, the empty `diff`) from `proof/base/` and `proof/parts/`, and `proof/parts/summary.txt`: one
   line per part, `<part> <tests> tests <seconds> s alone`, from each log's `suite:` line, with the
   largest. Then the AC-5 product check of H-9 (`git diff --name-only "$B" -- plugins scripts | grep
