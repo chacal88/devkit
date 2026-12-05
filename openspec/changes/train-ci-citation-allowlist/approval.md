@@ -1,10 +1,10 @@
-<!-- devkit-stage approval result=passed attempt=3 commit=2fa8457d475960eb0f2d8865341c53117cb320b4 -->
+<!-- devkit-stage approval result=passed attempt=4 commit=d07d7fc4ad9db9876bae9554ae5a89f33c6bffc9 -->
 # Plan approval: train-ci-citation-allowlist
 
 - Status: APPROVED
-- Readiness: sha256:771f54df6045
-- Plan: sha256:ee7e135bbc64
+- Readiness: sha256:65d2d2f1e39c
+- Plan: sha256:687bedd9fb18
 - Release note: sha256:2326c843cd73
 - Date: 2026-12-04
 - Owner's words: "`Você tem que responder. Eu não vou responder.`"
-- Note: approved by the coordinator's session on the owner's standing delegation, in its message of 2026-12-04 answering this session's request: the adjusted plan (readiness APPROVED on attempt 6; the renamed-record reading holds only when the unnumbered file leaves in the same commit; tasks 3.5, 3.6, gate 3.7 and the base merge 4.1).
+- Note: approved by the coordinator's session on the owner's standing delegation, in its message of 2026-12-04 answering this session's request: the plan re-approved after the merge of origin/main at 51b66da9, where only the base sentence of proposal.md and the parenthesis of task 4.1 changed (readiness APPROVED on attempt 7).

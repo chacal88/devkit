@@ -140,7 +140,7 @@ ADR is edited. The files of this folder link nothing outside it: paths outside i
 
 ## 4. The replay again and the evidence
 
-- [ ] 4.1 Conductor: merge the base before the last verification. When
+- [x] 4.1 Conductor: merge the base before the last verification. When
   `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing is merged; otherwise commit the
   phase-3 work, run `git merge --no-ff origin/main` and, when it brings a file the design names (at
   `51b66da9` it brings `docs/openspec-flow.md` and `scripts/test-map.json`), edit `proposal.md` and `tasks.md` in the same commit
