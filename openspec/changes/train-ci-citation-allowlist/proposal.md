@@ -1,11 +1,13 @@
-<!-- devkit-stage proposal result=passed attempt=4 commit=a395875b11bdb865c43b6e80555a447167a3f274 -->
+<!-- devkit-stage proposal result=passed attempt=5 commit=a395875b11bdb865c43b6e80555a447167a3f274 -->
 # Proposal
 
 Change: `train-ci-citation-allowlist` · Date: 2026-12-04 · Owner: Kaue (chacal88) · PRD / tech spec:
 n/a (sources: [requirements.md](requirements.md), [decisions.md](decisions.md), roadmap line
 `train-ci-citation-allowlist` of `openspec/roadmaps/train.md`). Plan base: `b8871bcd` (the open
-commit, on `main` at `ab50de69`); `origin/main` is at `02f69625` since, a roadmap-only commit
-(`openspec/roadmaps/coordinator.md`) that touches no file this plan names, merged by task 1.1.
+commit, on `main` at `ab50de69`). Task 1.1 merged `origin/main` at `02f69625` (a roadmap-only
+commit, `openspec/roadmaps/coordinator.md`) in `21985073`. The local `origin/main` has moved since to
+`f55c8384` (trains 37 to 39); of the files this plan names it changes only `docs/openspec-flow.md`,
+and task 4.1 merges it before the last verification.
 
 ## Why
 

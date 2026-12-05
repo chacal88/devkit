@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=3 commit=a395875b11bdb865c43b6e80555a447167a3f274 -->
+<!-- devkit-stage specs result=passed attempt=4 commit=a395875b11bdb865c43b6e80555a447167a3f274 -->
 # Spec Delta
 
 ## ADDED Requirements
@@ -72,6 +72,10 @@ the same line rule.
 #### Scenario: The renamed record that quoted its own number
 - **WHEN** the join renames `docs/adr/alpha.md`, which held `# ADR [alpha]: alpha` and a line quoting `ADR 0027`, to `docs/adr/0027-alpha.md` with its heading rewritten to `# ADR 0027: alpha` and nothing else changed
 - **THEN** the check names no path of that commit
+
+#### Scenario: A numbered copy beside the kept record
+- **WHEN** a train commit keeps `docs/adr/alpha.md` and adds `docs/adr/0027-alpha.md` whose text is the exact rewrite of `docs/adr/alpha.md`
+- **THEN** the check fails naming that commit and `docs/adr/0027-alpha.md`, since no record was renamed
 
 #### Scenario: A renamed record with another edit
 - **WHEN** the same rename also changes a word of another line of the record

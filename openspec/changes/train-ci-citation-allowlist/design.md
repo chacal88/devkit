@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=4 commit=a395875b11bdb865c43b6e80555a447167a3f274 -->
+<!-- devkit-stage design result=passed attempt=5 commit=a395875b11bdb865c43b6e80555a447167a3f274 -->
 # Design
 
 Change: `train-ci-citation-allowlist` · Date: 2026-12-04 · Owner: Kaue (chacal88) · PRD / tech spec:
@@ -326,12 +326,22 @@ slug, the number the join would write.
 `:618`, which reaches the renamed file too, with the change's records and the landed slugs).
 `joinCitationEdit` now reads, for a `path` absent at `before` whose name is `<number>-<slug>.md` of a
 record `{ number, slug }` of `records` and whose folder `<dir>` (the folder of `path` itself) is one of
-`ADR_DIRS`, the text of `<dir>/<slug>.md` at `before` as the text before, and judges it through
+`ADR_DIRS`, and only when `<dir>/<slug>.md` is absent at `after` (a rename, not a copy), the text of
+`<dir>/<slug>.md` at `before` as the text before, and judges it through
 `citationLinesNumbered` with `path` (the numbered path, as the join passes `a.to`). The unnumbered file
 is looked up only in the folder of `path`, never in another ADR folder: a numbered file added beside the
 record in a second folder has no text before and stays refused, even when the commit numbered that
-slug in the first. Any other path absent at `before` stays refused (rule 1). The deletion of
-`<dir>/<slug>.md` is already accepted by the `release-edit` item (`releaseOnlyEdit`, `:2471`).
+slug in the first. For the renamed record's own slug only the number in the file's name applies:
+another number the commit gave the same slug is left out, so a second numbered file of it in the same
+folder that holds the first number's text stays refused (two numbered copies, each holding its own
+number, would both pass; the join never writes that). Any other path absent at `before` stays refused
+(rule 1). A numbered copy added while `<dir>/<slug>.md` stays is no rename: it has no text before
+and stays refused, as `releaseOnlyEdit` refuses it (its added-file branch asks that the former form be
+gone at `after`, `:2468`) and as the unchanged requirement "The train's own commits change only
+releases, the roadmap and its record" says (only "the file renamed"). Readiness attempt 5 found this
+condition missing (F-7); `recordsNumbered` stays unchanged, the condition lives in the renamed-record
+lookup of `joinCitationEdit`. The deletion of `<dir>/<slug>.md` is already accepted by the
+`release-edit` item (`releaseOnlyEdit`, `:2471`).
 
 **(c) The `- ADR:` sentence (spec-reviewer F1).** The spec delta now says this rule does not take a
 changed `- ADR:` line of a boarded change's folder; the `release-edit` item, unchanged, still accepts
@@ -368,6 +378,7 @@ extended to name the judged path and its texts.
 | renamed record, accepted: `docs/adr/alpha.md` holding `# ADR [alpha]: alpha` and a line quoting `ADR 0001`, renamed to `docs/adr/0001-alpha.md` with only the heading rewritten; the numbered path accepted | over revisions | AC-7 |
 | renamed record with a landed rewrite as well (`ADR [beta]` in its text turned into beta's number), accepted | over revisions | AC-7 |
 | renamed record, refused: the same rename with a word changed on another line | over revisions | AC-7 |
+| renamed record, refused: a numbered copy beside the kept record. `before` and `after` both hold `docs/adr/alpha.md`; `after` adds `docs/adr/0001-alpha.md` whose text is the exact rewrite of `docs/adr/alpha.md`; the `join-citations` item alone refuses `docs/adr/0001-alpha.md`. Its accepting control is the "renamed record, accepted" row above, which removes `docs/adr/alpha.md`; together they hold the condition "`<dir>/<slug>.md` absent at `after`" of D-10 (b) | over revisions | AC-7 (readiness F-7) |
 | renamed record, refused: a numbered file in another ADR folder, beside a legitimate numbering. `before` holds `docs/adr/alpha.md` (and no `docs/decisions/alpha.md`); `after` holds `docs/adr/0001-alpha.md` and also `docs/decisions/0001-alpha.md`, whose text is the exact rewrite of `docs/adr/alpha.md`; `records` is then `{ 0001, alpha }`, so only the folder condition of D-10 (b) can refuse: the item refuses `docs/decisions/0001-alpha.md` (and accepts `docs/adr/0001-alpha.md`, the control) | over revisions | AC-7 |
 | `--ci`: the AC-6 file passes on a hand train (a project whose `origin/main` holds `docs/adr/0012-beta.md`, `alpha`'s branch citing `ADR [beta]`), and the same lines in `openspec/changes/alpha/notes.md` fail naming the join and that path | `--ci`, `realGit(t)` | AC-6 |
 | `--ci`: the renamed record that quoted its number passes on a hand train; with a word changed it fails naming the join and `docs/adr/0001-alpha.md` | `--ci`, `realGit(t)` | AC-7 |
@@ -445,6 +456,9 @@ the evidence names. Delete: none.
 - The renamed record's text before is read from the wrong path (LOW × MEDIUM): only `<slug>.md` in
   the folder of the judged path is read; the other-folder case has a refusing test in which the commit
   numbers the record legitimately, so only the folder condition can refuse it.
+- A numbered copy added beside a kept unnumbered record passes as a rename (LOW × MEDIUM; readiness
+  attempt 5, F-7): the lookup applies only when `<dir>/<slug>.md` is gone at `after`, with a refusing
+  test beside its accepting control.
 - `landed` is read from the records of `after` (LOW × HIGH): a citation of a record the commit itself
   added already numbered would pass; the "landed read at `before`" case of D-10 (e) refuses it and
   would turn red.
