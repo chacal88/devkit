@@ -2463,6 +2463,22 @@ export function adrNumberRe(number) {
   return new RegExp(`(?<![A-Za-z0-9])ADR ${esc(number)}(?![0-9])`, 'g');
 }
 
+// The number of the ADR `slug` in the folders of ADR_DIRS at `rev`, or null.
+export function landedNumber(reader, rev, slug) {
+  for (const dir of ADR_DIRS) {
+    const found = reader.dir(rev, dir).map((n) => new RegExp(`^(\\d{4})-${esc(slug)}\\.md$`).exec(n)?.[1]).find(Boolean);
+    if (found) return found;
+  }
+  return null;
+}
+
+// The two citation forms of the ADR `slug` once it is numbered `number`, in the text of the file `path` (D-4, D-19): `ADR [<slug>]` becomes
+// `ADR <number>`, and `<slug>.md` becomes `<number>-<slug>.md` only where it names a file of an ADR folder (adrFileRe).
+export function rewriteCitations(text, slug, number, path = '') {
+  return text.split(`ADR [${slug}]`).join(`ADR ${number}`)
+    .replace(adrFileRe(slug, path), (_, dir = '') => `${dir}${number}-${slug}.md`);
+}
+
 // The ADR part of maskRelease (D-5, D-18, D-19), on its own for the give-back of the step and the join: in a text of a file that holds
 // citations (holdsCitations, no NUL byte), `ADR <NNNN>` back to `ADR [<slug>]` and, where adrFileRe matches, `<NNNN>-<slug>.md` back to
 // `<slug>.md`, for each numbered record { number, slug } of `adrs`. Any other text is returned as it is. With `change`, the files of that
@@ -2526,6 +2542,64 @@ export function releaseOnlyEdit(root, before, after, path, ctx = releaseContext(
   }
   if (wasText !== null && nowText === null) return forms(now).filter((p) => p !== path && numbered(p) && reader.file(before, p) === null).length === 1;
   return false;
+}
+
+// Whether `afterText` is `beforeText` with nothing but the join's own rewrite of `records` ({ number, slug }), judged line by line
+// (train-ci-citation-allowlist D-2): both texts exist, the file holds citations for the boarded `changes` (the scope of maskCitations), no
+// line is added or removed, every line is equal or is the line before through rewriteCitations for each record, and in a boarded change's
+// folder no changed line is an `- ADR:` line, which the join keeps as written (ADR 0040 decision 1). Outside the change folders the lines
+// also go through the records `landed` ({ number, slug }, numbered before the step), as the join rewrites them there (D-10).
+export function citationLinesNumbered(beforeText, afterText, path, records, changes, landed = []) {
+  if (!records.length || typeof beforeText !== 'string' || typeof afterText !== 'string') return false;
+  const own = ownChangeOf(path, changes);
+  if (!holdsCitationText(path, beforeText, own) || !holdsCitationText(path, afterText, own)) return false;
+  const was = beforeText.split('\n');
+  const now = afterText.split('\n');
+  if (was.length !== now.length) return false;
+  const adrLine = new RegExp(ADR_LINES.source);
+  const applied = own === null ? [...records, ...landed] : records;
+  return was.every((line, i) => line === now[i]
+    || (!(own !== null && adrLine.test(line)) && now[i] === applied.reduce((row, r) => rewriteCitations(row, r.slug, r.number, path), line)));
+}
+
+// The records `after` numbered: each `<NNNN>-<slug>.md` of a folder of ADR_DIRS that `before` does not hold under that name, where
+// `before` holds `<slug>.md` in the same folder. A record renumbered, or numbered earlier, is not one.
+function recordsNumbered(reader, before, after) {
+  return ADR_DIRS.flatMap((dir) => {
+    const was = reader.dir(before, dir);
+    return reader.dir(after, dir).flatMap((name) => {
+      const m = /^(\d{4})-(.+)\.md$/.exec(name);
+      return m && !was.includes(name) && was.includes(`${m[2]}.md`) ? [{ number: m[1], slug: m[2] }] : [];
+    });
+  });
+}
+
+// The record of `records` that `path` is the numbered file of: `<dir>/<NNNN>-<slug>.md` in a folder of ADR_DIRS, or undefined.
+function renamedRecord(path, records) {
+  const folder = path.slice(0, path.lastIndexOf('/'));
+  if (!ADR_DIRS.includes(folder)) return undefined;
+  return records.find((r) => path === `${folder}/${r.number}-${r.slug}.md`);
+}
+
+// citationLinesNumbered for the file `path` between two revisions, with the records that step numbered and, as `landed`, the other records
+// `before` holds numbered. A record the step renamed to its number (its unnumbered file in the same folder gone after the step: a rename,
+// not a copy) is read at that path before the step, and its own slug takes its own number only, so a second numbered file of it does not
+// read as the first (D-10).
+function joinCitationEdit(root, before, after, path, ctx) {
+  if (!before || !after) return false;
+  const { reader } = ctx;
+  let records = recordsNumbered(reader, before, after);
+  let was = reader.file(before, path);
+  const renamed = was === null ? renamedRecord(path, records) : undefined;
+  const unnumbered = renamed && `${path.slice(0, path.lastIndexOf('/'))}/${renamed.slug}.md`;
+  if (renamed && reader.file(after, unnumbered) === null) {
+    was = reader.file(before, unnumbered);
+    records = records.filter((r) => r === renamed || r.slug !== renamed.slug);
+  }
+  const numbering = new Set(records.map((r) => r.slug));
+  const landed = [...new Set(ctx.adrsAt(before).map((r) => r.slug))].filter((slug) => !numbering.has(slug))
+    .map((slug) => ({ slug, number: landedNumber(reader, before, slug) }));
+  return citationLinesNumbered(was, reader.file(after, path), path, records, ctx.changes, landed);
 }
 
 // Whether `nowText` (masked) is `raw` masked where `map.adrs` holds two or more records with one number (a merge by hand of a base that
@@ -3937,6 +4011,35 @@ function judgeBoarded(root, entry, base, parts) {
   return found.error ? { problems: [found.error] } : found.value;
 }
 
+// What a commit of the train's own may change (train-ci-citation-allowlist D-1), in order: each item { id, says, accepts(path, before,
+// after) }. `says` is the item's words in trainCheck's refusal, null for the release edit, which the refusal does not name. `record` is the
+// train's record, `releaseFile` the file devkit.release_tag names (or null), `changes` the boarded change ids. The last two items share one
+// release context, so the records of a revision are read once.
+export function trainOwnAccepts(root, { record, releaseFile, changes }) {
+  const ctx = releaseContext(root, releaseFile, undefined, changes);
+  return [
+    { id: 'release-file', says: 'release files', accepts: (path) => RELEASE_FILE.test(path) },
+    { id: 'ci-pin', says: 'the CI pin', accepts: (path) => path === TRAIN_PIN_FILE },
+    { id: 'roadmap', says: 'the roadmap files', accepts: (path) => isRoadmapFile(path) },
+    { id: 'record', says: record, accepts: (path) => path === record },
+    // The numbering of a noted change's ADR and its citations, and the release file's version (release-at-merge D-5).
+    { id: 'release-edit', says: null, accepts: (path, before, after) => releaseOnlyEdit(root, before, after, path, ctx) },
+    { id: 'join-citations', says: 'the citations of an ADR numbered at the join', accepts: (path, before, after) => joinCitationEdit(root, before, after, path, ctx) },
+  ];
+}
+
+// The paths of commit `c` that no item of `accepts` (trainOwnAccepts) takes: a merge is read against Git's own merge of its two parents,
+// any other commit against its parent.
+export function trainCommitOutside(root, c, parents, accepts) {
+  let paths;
+  let before = parents[0];
+  if (parents.length > 1) {
+    before = autoMergeTree(root, parents[0], parents[1]) ?? parents[0];
+    paths = git(root, ['diff', '--name-only', '-z', '--no-renames', before, c]).split('\0').filter(Boolean);
+  } else paths = touchedPaths(root, c, parents);
+  return paths.filter((path) => !accepts.some((item) => item.accepts(path, before, c)));
+}
+
 // The whole judgement of a pull request from `train/<n>` (D-10): { code, report, text }. The record at the head decides what is
 // judged; no GitHub call is made and no setting but the train parts is read.
 function trainCheck(root, n, env, facts, parts) {
@@ -3960,22 +4063,15 @@ function trainCheck(root, n, env, facts, parts) {
       if (stale) problems.push(`the train record is not current at the pull request's head (${stale})`);
     }
     const known = record.boarded.filter((b) => gitOk(root, ['rev-parse', '--verify', '--quiet', `${b.head}^{commit}`]));
-    const allowed = (p) => RELEASE_FILE.test(p) || p === TRAIN_PIN_FILE || isRoadmapFile(p) || p === file;
-    // The numbering of a noted change's ADR and its citations, and the release file's version (release-at-merge D-5): an edit
-    // releaseOnlyEdit accepts between Git's own merge (or the parent) and the commit.
     let releaseFile = null;
     try { releaseFile = releaseTagOf(root); } catch (e) { if (!(e instanceof ShipConfigError)) throw e; }
-    const ctx = releaseContext(root, releaseFile, undefined, record.boarded.filter((b) => b.kind === 'change').map((b) => b.id));
+    const accepts = trainOwnAccepts(root, { record: file, releaseFile, changes: record.boarded.filter((b) => b.kind === 'change').map((b) => b.id) });
+    const said = accepts.map((item) => item.says).filter(Boolean);
+    const only = `${said.slice(0, -1).join(', ')} and ${said.at(-1)}`;
     for (const line of git(root, ['rev-list', '--parents', 'HEAD', `^${ref}`, ...known.map((b) => `^${b.head}`)]).split('\n').filter(Boolean)) {
       const [c, ...parents] = line.split(' ');
-      let paths;
-      let before = parents[0];
-      if (parents.length > 1) {
-        before = autoMergeTree(root, parents[0], parents[1]) ?? parents[0];
-        paths = git(root, ['diff', '--name-only', '-z', '--no-renames', before, c]).split('\0').filter(Boolean);
-      } else paths = touchedPaths(root, c, parents);
-      const outside = paths.filter((x) => !allowed(x) && !releaseOnlyEdit(root, before, c, x, ctx));
-      if (outside.length) problems.push(`${c.slice(0, 7)} (${git(root, ['log', '-1', '--format=%s', c]).trim()}) changes ${outside.join(', ')}: the train's own commits change only release files, the CI pin, the roadmap files and ${file}`);
+      const outside = trainCommitOutside(root, c, parents, accepts);
+      if (outside.length) problems.push(`${c.slice(0, 7)} (${git(root, ['log', '-1', '--format=%s', c]).trim()}) changes ${outside.join(', ')}: the train's own commits change only ${only}`);
     }
     for (const b of record.boarded) {
       const own = [];

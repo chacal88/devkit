@@ -516,7 +516,8 @@
     "plugins/openspec/hooks/archive-links.mjs": [
       "plugins/openspec/hooks/archive-links.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
-      "plugins/openspec/hooks/git-seam.test.mjs"
+      "plugins/openspec/hooks/git-seam.test.mjs",
+      "plugins/openspec/hooks/project-loop-rounds.test.mjs"
     ],
     "plugins/openspec/hooks/change-loop-fixtures.mjs": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",

@@ -238,10 +238,10 @@ Exports (each one production calls):
   - `out.error` set (an unreadable release note, `release lines edited by hand`, `a manifest was
     edited beyond its version`, `a manifest field was edited on both sides`, `cannot keep the
     base's side of ...`, `cannot set the pin ...`, `git commit failed ...`, any caught exception;
-    `release-merge.mjs:493`, `528`, `725`, `735`, `760`, `766`, `773`, `775`, `806`, `811`), with
+    `release-merge.mjs:477`, `512`, `709`, `719`, `744`, `750`, `757`, `759`, `790`, `795`), with
     or without `conflicts`: `{ kind: 'error', error: out.error, conflicts: out.conflicts ?? [] }`.
     A merge of the base does not fix these: `--base` runs the same rules;
-  - no `out.error` and a non-empty `out.conflicts` (`release-merge.mjs:524`, `656`, `754`, `803`):
+  - no `out.error` and a non-empty `out.conflicts` (`release-merge.mjs:508`, `640`, `738`, `787`):
     `{ kind: 'conflict', conflicts }`, `conflicts` the paths that are not release files
     (`RELEASE_FILE` exported by `deliver-check.mjs`, which `train-loop.mjs:22` already imports and
     `train-head.mjs` imports too), or every
@@ -458,7 +458,7 @@ children through `git-fake.mjs#spawnNode` / `spawnNodeSync`; projects from
 | H2 | `joinHead` reports a conflicting head in `conflicted` with its paths, and an exit 2 that carries only an `error` in `conflicted` too (the train's handling, unchanged); a release-merge exit 3 throws `JoinError` with the train's text; a `wt` that already exists as a non-empty folder makes `git worktree add` fail and throws `JoinError` starting `git worktree add -q --detach ` and holding ` failed: `, with no worktree registered | D-8 each status, the failed add |
 | H3 | the text of `train-loop.mjs`: an `import { ... } from './train-head.mjs';` line names `joinHead` and `dropHead`; the body of `function build(` (up to the next line that is `}`) holds `joinHead(`; the file holds `const removeWorktree = dropHead;`; and no match of `/RELEASE_MERGE,\s*'--merge'/` (the file no longer calls `release-merge.mjs` with `--merge` itself). The `gh pr merge` commands' `'--merge'` (`train-loop.mjs:570-571`) and the `[RELEASE_MERGE, '--base', ...]` call are not read. So the `joinHead` and `dropHead` that H1 and H2 call are the ones `build` and `removeWorktree` call in production | D-8, AC-2 one helper |
 | H4 | the step passes: exit 0, `passed`, `head` is a merge of `origin/main` and the branch head, `numbered` names the ADR, no worktree left | D-9 6, AC-3 |
-| H5 | a test that pins the ADR placeholder is green at the branch head and fails the step: exit 1, `failed`, `numbered` renames `docs/adr/foo.md`, no worktree left. The pin is a file named `pin.test.mjs` (the declared command `node pin.test.mjs`): the join rewrites `docs/adr/foo.md` to its numbered path in every tracked file but test files and fixtures (`CITATION_PATHSPEC` and `holdsCitations`, `deliver-check.mjs:29-47`; `rewriteCitations`, `release-merge.mjs:321-326`), so a pin in a file of any other name is rewritten with the record and passes on the joined head (seen in the scratch project of D-15) | AC-2, AC-3 |
+| H5 | a test that pins the ADR placeholder is green at the branch head and fails the step: exit 1, `failed`, `numbered` renames `docs/adr/foo.md`, no worktree left. The pin is a file named `pin.test.mjs` (the declared command `node pin.test.mjs`): the join rewrites `docs/adr/foo.md` to its numbered path in every tracked file but test files and fixtures (`CITATION_PATHSPEC` and `holdsCitations`, `deliver-check.mjs:29-47`; `rewriteCitations`, `deliver-check.mjs:2475-2480`), so a pin in a file of any other name is rewritten with the record and passes on the joined head (seen in the scratch project of D-15) | AC-2, AC-3 |
 | H6 | a conflict: exit 2, `conflict`, the path named, no worktree left | AC-4, AC-3 |
 | H7 | step 1 in order: no train, no key, a change of a script that is not a devkit script, no added ADR: exit 0, `not-needed` with each `why`, nothing created; no active change, and two active changes on a branch that names neither: exit 3, `error` naming the case (the ambiguous one lists the names), nothing created; an unclosed `train_head` with the train on: exit 3 with the setting's text | D-9 1, AC-5 |
 | H8 | uncommitted product file: exit 3, nothing created; `origin` pointing at a missing repository: the fetch fails, exit 3, `error` names `git fetch`, nothing created | D-9 2, 3 |
@@ -519,7 +519,7 @@ what the required check fails on, which the requirements do not ask.
   repository point to a known GitHub host` and are read as no pull request, so no `gh` stand-in is
   needed. **Why `pin.test.mjs`.** The join rewrites `docs/adr/foo.md` to its numbered path in every
   tracked file but test files and fixtures (`CITATION_PATHSPEC`, `holdsCitations`,
-  `deliver-check.mjs:29-47`; `rewriteCitations`, `release-merge.mjs:321-326`): a pin in `pin.mjs` is
+  `deliver-check.mjs:29-47`; `rewriteCitations`, `deliver-check.mjs:2475-2480`): a pin in `pin.mjs` is
   rewritten with the record and passes on the joined head; a pin in `pin.test.mjs` keeps the
   placeholder and fails there, as `git-seam.test.mjs` did on train 32.
 

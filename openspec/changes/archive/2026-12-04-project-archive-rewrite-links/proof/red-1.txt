@@ -1,0 +1,66 @@
+start plugins/openspec/hooks/project-loop-rounds.test.mjs
+=== plugins/openspec/hooks/project-loop-rounds.test.mjs
+✖ project-archive-rewrite-links AC-1 AC-2 AC-3 the slice archive rewrites the link that left the folder, leaves the others and prints the same body (3273.815027ms)
+✖ project-archive-rewrite-links AC-4 a rewrite that fails after the move exits 3 with the helper's message and says the folder was already moved (2540.29799ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5968.591849
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/project-loop-rounds.test.mjs:255:1
+✖ project-archive-rewrite-links AC-1 AC-2 AC-3 the slice archive rewrites the link that left the folder, leaves the others and prints the same body (3273.815027ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+    '<!-- devkit-stage business result=passed attempt=1 commit=none -->\n' +
+      '# business\n' +
+      '\n' +
+  +   '[vision](../../../docs/design/billing/1-business-vision.md)\n' +
+  -   '[vision](../../../../docs/design/billing/1-business-vision.md)\n' +
+      '[roadmap](roadmap.md)\n' +
+      '[site](https://example.com/x.md)\n'
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-archive-rewrite-links/plugins/openspec/hooks/project-loop-rounds.test.mjs:263:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<!-- devkit-stage business result=passed attempt=1 commit=none -->\n# business\n\n[vision](../../../docs/design/billing/1-business-vision.md)\n[roadmap](roadmap.md)\n[site](https://example.com/x.md)\n',
+    expected: '<!-- devkit-stage business result=passed attempt=1 commit=none -->\n# business\n\n[vision](../../../../docs/design/billing/1-business-vision.md)\n[roadmap](roadmap.md)\n[site](https://example.com/x.md)\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/project-loop-rounds.test.mjs:267:1
+✖ project-archive-rewrite-links AC-4 a rewrite that fails after the move exits 3 with the helper's message and says the folder was already moved (2540.29799ms)
+  AssertionError [ERR_ASSERTION]: {
+    "version": 1,
+    "slice": "billing",
+    "result": "archived",
+    "reply": "The slice billing is archived on its branch; its pull request comes next."
+  }
+  
+  
+  0 !== 3
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-archive-rewrite-links/plugins/openspec/hooks/project-loop-rounds.test.mjs:273:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/project-loop-rounds.test.mjs: FAIL 6.0s
+FAIL 6.0s plugins/openspec/hooks/project-loop-rounds.test.mjs
+suite: 1 files, 2 tests, 0 pass, 2 fail, 6.0s, concurrency 6
