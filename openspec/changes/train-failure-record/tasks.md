@@ -267,14 +267,14 @@ holds the implementation of this change's `reviews-check` delta.
 
 ## 5. Validation (phase 5)
 
-- [ ] 5.1 Conductor: the whole suite once with no `TMPDIR` override in the machine's default environment
+- [x] 5.1 Conductor: the whole suite once with no `TMPDIR` override in the machine's default environment
   (`node scripts/test-suite.mjs`, on the Avell with `TMPDIR=/var/tmp` as the machine needs), and once
   from a Claude Code session with its own `DEVKIT_*` and `CLAUDE_PLUGIN_OPTION_*` settings left set and
   `DEVKIT_TRAIN_REPORT_DIR` set to a scratch folder, as `CONTRIBUTING.md` asks of a change to
   `scripts/test-suite.mjs` and to a fixtures module; each run's output under `proof/` with `uptime`,
   before the first review round. Check: both runs end `suite:` with `0 fail`, and the second's folder
   holds one report with no failing test.
-- [ ] 5.2 Conductor: the real run of the runner's report, on a scratch copy of the three scripts in the
+- [x] 5.2 Conductor: the real run of the runner's report, on a scratch copy of the three scripts in the
   session's scratch folder, one case per section of `proof/report-run.txt`, each with the command, its
   exit code, the report and the folder's listing: (a) a failing nested test beside a passing file (the
   report names `outer > inner` with its error and one `.tap`, none for the passing file); (b) a file
@@ -285,9 +285,9 @@ holds the implementation of this change's `reviews-check` delta.
   on stderr, exit code that of the run); (h) the same run as (a) without the variable (no report, the
   folder empty, output and exit code as (a)'s apart from the report). Check: eight sections, each as
   stated.
-- [ ] 5.3 `openspec validate train-failure-record --type change --strict` and `claude plugin validate .`
+- [x] 5.3 `openspec validate train-failure-record --type change --strict` and `claude plugin validate .`
   pass. Check: both exit 0, outputs in `proof/validate.txt`.
-- [ ] 5.4 Conductor: when `origin/main` moved since `d2ca7f80`, merge it, its conflicts handed to the
+- [x] 5.4 Conductor: when `origin/main` moved since `d2ca7f80`, merge it, its conflicts handed to the
   tdd-implementer at once (the run's edit lock refuses the conducting session a product or test file);
   a moved name or shape edits `proposal.md`, `design.md` and `tasks.md` in the merge's commit, and a
   rule of the base joined with a rule of the branch gets a test of each side, written by the

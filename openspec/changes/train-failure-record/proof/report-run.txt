@@ -1,0 +1,506 @@
+Task 5.2: the runner's report on a scratch copy of test-suite.mjs, test-suite-ran.mjs and test-suite-failed.mjs (worktree at b9ebc86717e823b48277f15e53c5106b3b868827), real runs, one case per section.
+
+== (a) a failing nested test beside a passing file
+
+command: DEVKIT_TRAIN_REPORT_DIR=/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/a/report TMPDIR=/var/tmp/dkr-GpZ2lv node /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/a/tree/scripts/test-suite.mjs
+exit: 1
+left under its TMPDIR: nothing
+
+report:
+~~~~~~~~
+test-suite-625197.json:
+{"version":1,"tests":[{"file":"plugins/openspec/hooks/bad.test.mjs","name":"outer > inner","error":"Error: the bad one broke\n    at TestContext.<anonymous> (file:///var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/a/tree/plugins/openspec/hooks/bad.test.mjs:6:39)\n    at Test.runInAsyncScope (node:async_hooks:226:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.start (node:internal/test_runner/test:1262:17)\n    at TestContext.test (node:internal/test_runner/test:400:20)\n    at TestContext.<anonymous> (file:///var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/a/tree/plugins/openspec/hooks/bad.test.mjs:6:11)\n    at Test.runInAsyncScope (node:async_hooks:226:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.start (node:internal/test_runner/test:1262:17)\n    at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)"}],"taps":[{"file":"plugins/openspec/hooks/bad.test.mjs","path":"test-suite-625197/00.tap"}]}
+~~~~~~~~
+
+folder listing:
+~~~~~~~~
+test-suite-625197
+test-suite-625197.json
+test-suite-625197/00.tap
+~~~~~~~~
+
+stdout:
+~~~~~~~~
+start plugins/openspec/hooks/bad.test.mjs
+start plugins/openspec/hooks/good.test.mjs
+=== plugins/openspec/hooks/bad.test.mjs
+(node:625204) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ outer
+  ✖ inner (0.780206ms)
+✖ outer (1.959744ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.614171
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/bad.test.mjs:6:11
+✖ inner (0.780206ms)
+  Error: the bad one broke
+      at TestContext.<anonymous> (file:///var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/a/tree/plugins/openspec/hooks/bad.test.mjs:6:39)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (file:///var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/a/tree/plugins/openspec/hooks/bad.test.mjs:6:11)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+=== plugins/openspec/hooks/bad.test.mjs: FAIL 0.1s
+=== plugins/openspec/hooks/good.test.mjs
+(node:625205) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a passing probe (0.986331ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85.024142
+=== plugins/openspec/hooks/good.test.mjs: pass 0.1s
+FAIL 0.1s plugins/openspec/hooks/bad.test.mjs
+pass 0.1s plugins/openspec/hooks/good.test.mjs
+suite: 2 files, 3 tests, 1 pass, 2 fail, 0.1s, concurrency 6
+~~~~~~~~
+
+stderr:
+~~~~~~~~
+(empty)
+~~~~~~~~
+
+== (b) a file that throws at load
+
+command: DEVKIT_TRAIN_REPORT_DIR=/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/b/report TMPDIR=/var/tmp/dkr-PgXDdZ node /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/b/tree/scripts/test-suite.mjs
+exit: 1
+left under its TMPDIR: nothing
+
+report:
+~~~~~~~~
+test-suite-625246.json:
+{"version":1,"tests":[{"file":"plugins/openspec/hooks/load.test.mjs","name":null,"error":"    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)\n    at async node:internal/modules/esm/loader:650:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5)\n\nNode.js v26.13.1\n✖ plugins/openspec/hooks/load.test.mjs (44.796877ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.343695\n\n✖ failing tests:\n\ntest at plugins/openspec/hooks/load.test.mjs:1:1\n✖ plugins/openspec/hooks/load.test.mjs (44.796877ms)\n  'test failed'"}],"taps":[{"file":"plugins/openspec/hooks/load.test.mjs","path":"test-suite-625246/00.tap"}]}
+~~~~~~~~
+
+folder listing:
+~~~~~~~~
+test-suite-625246
+test-suite-625246.json
+test-suite-625246/00.tap
+~~~~~~~~
+
+stdout:
+~~~~~~~~
+start plugins/openspec/hooks/load.test.mjs
+=== plugins/openspec/hooks/load.test.mjs
+(node:625253) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+noise 1.
+noise 2.
+noise 3.
+noise 4.
+noise 5.
+noise 6.
+noise 7.
+noise 8.
+noise 9.
+noise 10.
+noise 11.
+noise 12.
+noise 13.
+noise 14.
+noise 15.
+noise 16.
+noise 17.
+noise 18.
+noise 19.
+noise 20.
+noise 21.
+noise 22.
+noise 23.
+noise 24.
+noise 25.
+noise 26.
+noise 27.
+noise 28.
+noise 29.
+noise 30.
+noise 31.
+noise 32.
+noise 33.
+noise 34.
+noise 35.
+noise 36.
+noise 37.
+noise 38.
+noise 39.
+noise 40.
+file:///var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/b/tree/plugins/openspec/hooks/load.test.mjs:2
+throw new Error('broke at load');
+      ^
+
+Error: broke at load
+    at file:///var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/b/tree/plugins/openspec/hooks/load.test.mjs:2:7
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5)
+
+Node.js v26.13.1
+✖ plugins/openspec/hooks/load.test.mjs (44.796877ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.343695
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/load.test.mjs:1:1
+✖ plugins/openspec/hooks/load.test.mjs (44.796877ms)
+  'test failed'
+=== plugins/openspec/hooks/load.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/load.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.1s, concurrency 6
+~~~~~~~~
+
+stderr:
+~~~~~~~~
+(empty)
+~~~~~~~~
+
+== (c) a file that leaves a file in its TMPDIR
+
+command: DEVKIT_TRAIN_REPORT_DIR=/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/c/report TMPDIR=/var/tmp/dkr-4PuEgM node /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/c/tree/scripts/test-suite.mjs
+exit: 1
+left under its TMPDIR: nothing
+
+report:
+~~~~~~~~
+test-suite-625278.json:
+{"version":1,"tests":[{"file":"plugins/openspec/hooks/left.test.mjs","name":null,"error":"left in its TMPDIR: left-behind"}],"taps":[{"file":"plugins/openspec/hooks/left.test.mjs","path":"test-suite-625278/00.tap"}]}
+~~~~~~~~
+
+folder listing:
+~~~~~~~~
+test-suite-625278
+test-suite-625278.json
+test-suite-625278/00.tap
+~~~~~~~~
+
+stdout:
+~~~~~~~~
+start plugins/openspec/hooks/left.test.mjs
+=== plugins/openspec/hooks/left.test.mjs
+(node:625285) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a probe that leaves a file (0.899895ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77.174154
+=== plugins/openspec/hooks/left.test.mjs: LEFT 0.1s
+LEFT 0.1s plugins/openspec/hooks/left.test.mjs left: left-behind
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 6
+~~~~~~~~
+
+stderr:
+~~~~~~~~
+(empty)
+~~~~~~~~
+
+== (d) a green run
+
+command: DEVKIT_TRAIN_REPORT_DIR=/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/d/report TMPDIR=/var/tmp/dkr-Xum4aA node /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/d/tree/scripts/test-suite.mjs
+exit: 0
+left under its TMPDIR: nothing
+
+report:
+~~~~~~~~
+test-suite-625310.json:
+{"version":1,"tests":[],"taps":[]}
+~~~~~~~~
+
+folder listing:
+~~~~~~~~
+test-suite-625310.json
+~~~~~~~~
+
+stdout:
+~~~~~~~~
+start plugins/openspec/hooks/good.test.mjs
+=== plugins/openspec/hooks/good.test.mjs
+(node:625317) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a passing probe (0.939965ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81.196635
+=== plugins/openspec/hooks/good.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/good.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 6
+~~~~~~~~
+
+stderr:
+~~~~~~~~
+(empty)
+~~~~~~~~
+
+== (e) --own-files selecting nothing
+
+command: DEVKIT_TRAIN_REPORT_DIR=/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/e/report TMPDIR=/var/tmp/dkr-q4Sqxq node /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/e/tree/scripts/test-suite.mjs --own-files
+exit: 0
+left under its TMPDIR: nothing
+
+report:
+~~~~~~~~
+test-suite-625346.json:
+{"version":1,"tests":[],"taps":[]}
+~~~~~~~~
+
+folder listing:
+~~~~~~~~
+test-suite-625346.json
+~~~~~~~~
+
+stdout:
+~~~~~~~~
+selected the whole suite: no entry of scripts/test-map.json covers docs/guide.md
+start plugins/openspec/hooks/a.test.mjs
+=== plugins/openspec/hooks/a.test.mjs
+(node:625363) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a passing probe (0.787372ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94.117692
+=== plugins/openspec/hooks/a.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/a.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 6
+~~~~~~~~
+
+stderr:
+~~~~~~~~
+(empty)
+~~~~~~~~
+
+== (f) a test file that prints its environment
+
+command: DEVKIT_TRAIN_REPORT_DIR=/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/f/report TMPDIR=/var/tmp/dkr-3Q9gKu node /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/f/tree/scripts/test-suite.mjs
+exit: 0
+left under its TMPDIR: nothing
+
+report:
+~~~~~~~~
+test-suite-625388.json:
+{"version":1,"tests":[],"taps":[]}
+~~~~~~~~
+
+folder listing:
+~~~~~~~~
+test-suite-625388.json
+~~~~~~~~
+
+stdout:
+~~~~~~~~
+start plugins/openspec/hooks/env.test.mjs
+=== plugins/openspec/hooks/env.test.mjs
+(node:625395) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+DEVKIT_TRAIN_REPORT_DIR in the file: unset
+DEVKIT_ names: none
+✔ a probe of the environment (1.480255ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77.215803
+=== plugins/openspec/hooks/env.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/env.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 6
+~~~~~~~~
+
+stderr:
+~~~~~~~~
+(empty)
+~~~~~~~~
+
+== (g) the variable naming a missing folder
+
+command: DEVKIT_TRAIN_REPORT_DIR=/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/g/report TMPDIR=/var/tmp/dkr-8aSt5G node /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/a/tree/scripts/test-suite.mjs
+exit: 1
+left under its TMPDIR: nothing
+
+report:
+~~~~~~~~
+no report
+~~~~~~~~
+
+folder listing:
+~~~~~~~~
+(no such folder)
+~~~~~~~~
+
+stdout:
+~~~~~~~~
+start plugins/openspec/hooks/bad.test.mjs
+start plugins/openspec/hooks/good.test.mjs
+=== plugins/openspec/hooks/good.test.mjs
+(node:625420) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a passing probe (0.872001ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82.445774
+=== plugins/openspec/hooks/good.test.mjs: pass 0.1s
+=== plugins/openspec/hooks/bad.test.mjs
+(node:625419) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ outer
+  ✖ inner (1.108302ms)
+✖ outer (2.455564ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.317313
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/bad.test.mjs:6:11
+✖ inner (1.108302ms)
+  Error: the bad one broke
+      at TestContext.<anonymous> (file:///var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/a/tree/plugins/openspec/hooks/bad.test.mjs:6:39)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (file:///var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/a/tree/plugins/openspec/hooks/bad.test.mjs:6:11)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+=== plugins/openspec/hooks/bad.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/bad.test.mjs
+pass 0.1s plugins/openspec/hooks/good.test.mjs
+suite: 2 files, 3 tests, 1 pass, 2 fail, 0.1s, concurrency 6
+~~~~~~~~
+
+stderr:
+~~~~~~~~
+report: ENOENT: no such file or directory, mkdir '/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/g/report/test-suite-625412'
+~~~~~~~~
+
+== (h) the run of (a) without the variable
+
+command: TMPDIR=/var/tmp/dkr-mOFiId node /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/a/tree/scripts/test-suite.mjs
+exit: 1
+left under its TMPDIR: nothing
+
+report:
+~~~~~~~~
+no report
+~~~~~~~~
+
+folder listing:
+~~~~~~~~
+(empty)
+~~~~~~~~
+
+stdout:
+~~~~~~~~
+start plugins/openspec/hooks/bad.test.mjs
+start plugins/openspec/hooks/good.test.mjs
+=== plugins/openspec/hooks/good.test.mjs
+✔ a passing probe (0.848973ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74.623682
+=== plugins/openspec/hooks/good.test.mjs: pass 0.1s
+=== plugins/openspec/hooks/bad.test.mjs
+▶ outer
+  ✖ inner (0.96354ms)
+✖ outer (2.089983ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.067189
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/bad.test.mjs:6:11
+✖ inner (0.96354ms)
+  Error: the bad one broke
+      at TestContext.<anonymous> (file:///var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/a/tree/plugins/openspec/hooks/bad.test.mjs:6:39)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (file:///var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-train-failure-record-715930/ed8e0091-b6be-4a00-8af3-782c272e6421/scratchpad/report-run/a/tree/plugins/openspec/hooks/bad.test.mjs:6:11)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+=== plugins/openspec/hooks/bad.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/bad.test.mjs
+pass 0.1s plugins/openspec/hooks/good.test.mjs
+suite: 2 files, 3 tests, 1 pass, 2 fail, 0.1s, concurrency 6
+~~~~~~~~
+
+stderr:
+~~~~~~~~
+(empty)
+~~~~~~~~
+
+== Reading
+
+(a) to (g) are as task 5.2 states them. (h): same exit code (1) as (a), no report, the folder empty. The
+output differs from (a)'s in two things. The order of the two files' blocks differs (the pool prints a
+file as it ends). And with the variable set, Node prints one `MaxListenersExceededWarning` (two lines,
+"11 end listeners added to [TestsStream]") in each file's output: the file then runs four reporters
+instead of two. It changes no result and no exit code. The whole suite shows the same: 82 such warnings
+in `whole-suite-session.txt` (variable set), none in `whole-suite-default.txt`. It is left as it is and
+named to the review.
