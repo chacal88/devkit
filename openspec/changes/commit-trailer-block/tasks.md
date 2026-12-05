@@ -303,24 +303,24 @@ the archive, never edited here.
 
 ## 1. The trailer block, its checks, the documents and the proof
 
-- [ ] 1.1 Write T1 to T11 (H-6) and run them on the files as they are:
+- [x] 1.1 Write T1 to T11 (H-6) and run them on the files as they are:
   `node scripts/test-suite.mjs --test-name-pattern="^commit-trailer-block AC-" plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`.
   Check: every one of the eleven fails on a missing text (none on a thrown error), and the output is saved
   as `proof/1.1-red.txt`. (AC-1 to AC-9)
-- [ ] 1.2 Edit `plugins/core/agents/commit-and-pr.md` as H-1 says. Check: the command of 1.1 passes T1 to
+- [x] 1.2 Edit `plugins/core/agents/commit-and-pr.md` as H-1 says. Check: the command of 1.1 passes T1 to
   T10, and `git diff -- plugins/core/agents/commit-and-pr.md` shows the line `   - Body: the *why*, and the artifacts touched.` unchanged. (AC-1 to AC-8)
-- [ ] 1.3 Edit the skill bullet (H-2) and append the flow page sentence (H-3). Check: T11 passes, and
+- [x] 1.3 Edit the skill bullet (H-2) and append the flow page sentence (H-3). Check: T11 passes, and
   `python3 scripts/check.py` exits 0. (AC-9)
-- [ ] 1.4 Run `node plugins/compozy/kit/scripts/gen-agents.mjs`, then copy
+- [x] 1.4 Run `node plugins/compozy/kit/scripts/gen-agents.mjs`, then copy
   `plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md` over `.compozy/agents/commit-and-pr/AGENT.md`
   (H-4); do not edit `.compozy/kit-manifest.json`. Check: `node plugins/compozy/kit/scripts/gen-agents.mjs --check`
   and `python3 scripts/gen-catalog.py --check` exit 0, `cmp plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md .compozy/agents/commit-and-pr/AGENT.md`
   exits 0, `git diff --stat -- .compozy/kit-manifest.json docs/catalog.md` is empty, and
   `node scripts/test-suite.mjs plugins/compozy/kit/scripts/gen-agents.test.mjs plugins/compozy/kit/scripts/adoption.test.mjs`
   passes. (AC-9)
-- [ ] 1.5 Add the map key of H-5 to `scripts/test-map.json`. Check: `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs`
+- [x] 1.5 Add the map key of H-5 to `scripts/test-map.json`. Check: `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs`
   passes. (AC-9)
-- [ ] 1.6 The mutation proofs: for each of T1 to T11 apply the mutation of H-6's table by hand, run the test
+- [x] 1.6 The mutation proofs: for each of T1 to T11 apply the mutation of H-6's table by hand, run the test
   by name (`node scripts/test-suite.mjs --test-name-pattern="^commit-trailer-block AC-.* T<n> " plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`),
   see it fail, and revert the edit by hand (no `git checkout --`, no `git stash`); T3's helper mutation is
   applied to the test file and reverted the same way. Check: each red output is saved as

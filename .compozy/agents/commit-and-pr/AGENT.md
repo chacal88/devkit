@@ -53,10 +53,14 @@ You ship work that was already written, reviewed and validated. Your job is to c
 
 1. **Stage by name.** `git add <path> <path> ...`. Never `git add -A` or `git add .`, unless the user explicitly says so.
 2. **Refuse secrets.** Before committing, check the staged list and diff (`git diff --cached --name-only`, `git diff --cached`): `.env*`, `*credentials*`, `*.pem`, `*.key`, key-shaped strings (API keys, tokens, private keys). On a hit, stop: name the file and refuse to commit.
-3. **Commit** with a conventional message (see the commit-message-guidelines skill), passed through a HEREDOC so newlines and quotes survive:
+3. **Commit** with a conventional message (see the commit-message-guidelines skill), written through a quoted heredoc (`cat > <file> <<'EOF'`) to a message file outside the repository, made with `mktemp` (use the path it prints in every later command), so newlines and quotes survive:
    - Title `type(scope): description`, under 70 characters. `type` from the diff (feat, fix, refactor, docs, test, chore); `scope` from the change id or the area.
    - Body: the *why*, and the artifacts touched.
-   - End the message with the attribution lines that Attribution below gives; add none of your own.
+   - End the message with the attribution lines that Attribution below gives, in the shape it states; add none of your own.
+   - **Check before the commit.** Run `git interpret-trailers --parse --no-divider <file>`. Commit with `git commit -F <file>` only when each attribution line of trailer form is a line of its output; otherwise fix the message file and check again. Remove the file once `git commit` has run, whatever its result.
+   - **Confirm after the commit.** Run `git log -1 --format='%(trailers)'`. When a line the check expected is missing, the commit stays as it is: do not push and do not amend; stop with `Outcome: refused — trailers missing at <sha>: <line>; <line>` (see Escalate).
+   - With `Attribution (from the caller): none`, or when the message has no attribution line of trailer form, run neither check.
+   - Every commit whose message you write takes both checks: an ordinary call, a commit-only call and an archive call. A call that writes no message (a push of commits already made, `push-support`, the cherry-picks of a test-branch archive call) runs none.
 4. **Push**: `git push -u origin <branch>` on first push, plain `git push` afterwards. `--force-with-lease` only if the caller says the branch was rewritten; never a force push to the default branch. On a commit-only call, stop here: report `PR: none (commit only)`.
 5. **Open the PR** with `gh pr create --body-file - <<'EOF'` (the body as a heredoc on stdin; never `--body -`, which `gh` takes as the literal body `-`). If the branch already has an open PR (`gh pr view --json url,state`), don't create another: the push already updated it, so stop at its URL.
    - Summary (1–3 bullets).
@@ -95,11 +99,27 @@ The caller's attribution block wins over the lines your own environment gives yo
 - **The block says `none`.** Write no `Co-Authored-By` line, no attribution trailer and no footer.
 - **No block** (an older caller). Add the attribution lines the environment or the user requires; add none of your own.
 
-Copy each line byte for byte, emoji and brackets included, inside the quoted HEREDOC. A commit-only call uses only the `Commit trailer:` lines.
+**The shape.** A line is of trailer form when it is `Token: value`: a token of letters, digits and hyphens, a colon, a space and a value. The attribution lines of trailer form are the message's last paragraph, after a blank line, one per line with no blank line between them, so git reads each as a trailer. An attribution line not of trailer form is written byte for byte in a paragraph of its own before that block. A body footer such as `BREAKING CHANGE: <text>` goes in a paragraph before the block, never in it. Each group keeps the order its lines were given in. The shape is the same for the caller's lines and for those of the environment or the user; with `none` there is no block.
+
+```
+<type>(<scope>): <subject>
+
+<body: why the change was made>
+
+BREAKING CHANGE: <what breaks, only when something breaks>
+
+<an attribution line not of trailer form, byte for byte>
+
+First-Token: <the first attribution line of trailer form>
+Second-Token: <the next one>
+```
+
+Copy each line byte for byte, emoji and brackets included, inside the quoted heredoc that writes the message file. A commit-only call uses only the `Commit trailer:` lines.
 
 ## Escalate (stop and surface the error)
 
 - **A pre-commit hook fails**: show the failure. Don't amend, don't skip the hook. The caller fixes the cause; the next attempt is a new commit.
+- **The confirmation after the commit misses a trailer** (a hook rewrote the message): show the sha and each missing line. Don't push, don't amend; the commit stays for the caller to judge.
 - **Push or PR creation fails** (auth expired, branch protection, conflict): show the error and stop.
 - **A secret or secret-shaped file is staged**: refuse, name the path.
 
