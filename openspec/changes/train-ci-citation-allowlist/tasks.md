@@ -146,13 +146,13 @@ ADR is edited. The files of this folder link nothing outside it: paths outside i
   `51b66da9` it brings `docs/openspec-flow.md` and `scripts/test-map.json`), edit `proposal.md` and `tasks.md` in the same commit
   (CLAUDE.md) and run the gate of 3.7 again. Done when the `merge-base` command exits 0 and
   `openspec validate train-ci-citation-allowlist --type change --strict` passes.
-- [ ] 4.2 Run `node openspec/changes/train-ci-citation-allowlist/proof/train-32-replay.mjs` again and
+- [x] 4.2 Run `node openspec/changes/train-ci-citation-allowlist/proof/train-32-replay.mjs` again and
   save its output over `openspec/changes/train-ci-citation-allowlist/proof/train-32-replay.txt`. Check:
   it exits 0, `new rule refuses:` names no path of `openspec/changes/git-seam-tests/`, and
   `base rule refuses:` names exactly the two files of task 2.1 (AC-3).
-- [ ] 4.3 Check that no accepted ADR changed (AC-5): `git diff --stat origin/main...HEAD -- docs/adr`
+- [x] 4.3 Check that no accepted ADR changed (AC-5): `git diff --stat origin/main...HEAD -- docs/adr`
   and `git diff --stat HEAD -- docs/adr` print nothing.
-- [ ] 4.4 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate train-ci-citation-allowlist --type change --strict`
+- [x] 4.4 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate train-ci-citation-allowlist --type change --strict`
   green; AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7.
 
 ## Workflow follow-up
