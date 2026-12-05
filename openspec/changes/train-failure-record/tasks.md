@@ -222,40 +222,40 @@ Files: `plugins/openspec/hooks/deliver-check.mjs` (`trainOwnAccepts` only),
 `plugins/openspec/hooks/delivery-train-after.test.mjs`, `docs/openspec-flow.md` (the CI section). It
 holds the implementation of this change's `reviews-check` delta.
 
-- [ ] 4.1 Grep `plugins/**/*.test.mjs`, `plugins/**/*-fixtures.mjs`, `docs/` and `.compozy/` of the
+- [x] 4.1 Grep `plugins/**/*.test.mjs`, `plugins/**/*-fixtures.mjs`, `docs/` and `.compozy/` of the
   branch for `trainOwnAccepts`, `commits change only`, `the citations of an ADR numbered at the join`
   and `the roadmap files and`, and list in `proof/sibling-shape.md` every test or file that asserts the
   list or the message. Check: the list is in the file and names T-27 and T-28 only (D-11); any other
   hit is a row added to D-14 by the planner before 4.2.
-- [ ] 4.2 `trainOwnAccepts` gains the `record-folder` item immediately after `record`, its `says`
+- [x] 4.2 `trainOwnAccepts` gains the `record-folder` item immediately after `record`, its `says`
   `its folder <folder>` and its folder derived from `record` (D-11), with the same signature. T-26
   written first; T-27 and T-28 changed as D-14 says, their invariant, layer and suite in the commit
   message. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-11 the record-folder|delivery-train citations D-1: trainOwnAccepts|delivery-train citations AC-4: the refusal line)" plugins/openspec/hooks/delivery-train-after.test.mjs`
   green; three rows in `proof/mutations.md`.
-- [ ] 4.3 The write steps of D-11: T-18a (W1), T-18f (W2) and T-18g (W3), each its own test. Check:
+- [x] 4.3 The write steps of D-11: T-18a (W1), T-18f (W2) and T-18g (W3), each its own test. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-6 W[123]:" plugins/openspec/hooks/delivery-train-after.test.mjs`
   green with three tests; three rows in `proof/mutations.md`.
-- [ ] 4.4 The refused paths of D-11: T-18b (another number), T-18c (a name that only starts with the
+- [x] 4.4 The refused paths of D-11: T-18b (another number), T-18c (a name that only starts with the
   number), T-18d (`<n>.md.bak`) and T-18e (the folder without the record), each its own test. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-6 (other number|prefix|sibling|no record):" plugins/openspec/hooks/delivery-train-after.test.mjs`
   green with four tests; four rows in `proof/mutations.md`.
-- [ ] 4.5 The citations of a committed TAP file (D-15): T-29a, T-29b and T-29c; no code changes.
+- [x] 4.5 The citations of a committed TAP file (D-15): T-29a, T-29b and T-29c; no code changes.
   Check:
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record D-15 " plugins/openspec/hooks/delivery-train-after.test.mjs`
   green with three tests; three rows in `proof/mutations.md`, T-29a's mutation removing both
   `release-edit` and `join-citations`.
-- [ ] 4.6 `docs/openspec-flow.md`, the CI section: the words of D-11 inserted after "and the record",
+- [x] 4.6 `docs/openspec-flow.md`, the CI section: the words of D-11 inserted after "and the record",
   every landed word kept; T-34 written first. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-11 docs|delivery-train docs: the documents follow)" plugins/openspec/hooks/delivery-train-after.test.mjs`
   green and `python3 scripts/check.py` green; T-34's row in `proof/mutations.md`.
-- [ ] 4.7 The test file phase 4 touched, alone, and the trainCheck tests of the other file:
+- [x] 4.7 The test file phase 4 touched, alone, and the trainCheck tests of the other file:
   `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs` and
   `node scripts/test-suite.mjs plugins/openspec/hooks/release-note.test.mjs`. Check:
   `proof/alone-4-delivery-train-after.test.mjs.txt` and `proof/alone-4-release-note.test.mjs.txt`, each
   with a `0 fail` `suite:` line.
-- [ ] 4.8 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; AC-6.
-- [ ] 4.9 Conductor, the real run of `devkit-reviews`: in the train worktree of case (a) of 3.14,
+- [x] 4.8 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; AC-6.
+- [x] 4.9 Conductor, the real run of `devkit-reviews`: in the train worktree of case (a) of 3.14,
   rebuilt with this phase's code, `node plugins/openspec/hooks/deliver-check.mjs --ci --json` with
   `GITHUB_HEAD_REF=train/<n>` and `GITHUB_BASE_REF=main`, for (a) the record's commit as the departure
   made it, (b) one more commit adding `openspec/trains/<n-1>/x.tap`, (c) one adding

@@ -4051,11 +4051,13 @@ function judgeBoarded(root, entry, base, parts) {
 // release context, so the records of a revision are read once.
 export function trainOwnAccepts(root, { record, releaseFile, changes }) {
   const ctx = releaseContext(root, releaseFile, undefined, changes);
+  const folder = record.replace(/\.md$/, '/'); // openspec/trains/<n>/
   return [
     { id: 'release-file', says: 'release files', accepts: (path) => RELEASE_FILE.test(path) },
     { id: 'ci-pin', says: 'the CI pin', accepts: (path) => path === TRAIN_PIN_FILE },
     { id: 'roadmap', says: 'the roadmap files', accepts: (path) => isRoadmapFile(path) },
     { id: 'record', says: record, accepts: (path) => path === record },
+    { id: 'record-folder', says: `its folder ${folder}`, accepts: (path) => path.startsWith(folder) },
     // The numbering of a noted change's ADR and its citations, and the release file's version (release-at-merge D-5).
     { id: 'release-edit', says: null, accepts: (path, before, after) => releaseOnlyEdit(root, before, after, path, ctx) },
     { id: 'join-citations', says: 'the citations of an ADR numbered at the join', accepts: (path, before, after) => joinCitationEdit(root, before, after, path, ctx) },
