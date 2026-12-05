@@ -642,6 +642,7 @@ test('commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the
 // commit-message-guidelines skill says the same. Layer: plugins/core/agents/commit-and-pr.md and its skill. Suite: change-loop-remote-state-locate.
 const cmAgent = () => readRepo('plugins', 'core', 'agents', 'commit-and-pr.md');
 const cmReceives = () => section(cmAgent(), '## Receives', '## Preconditions');
+const cmPre = () => section(cmAgent(), '\n## Preconditions', '\n## Method');
 const cmStep3 = () => section(cmAgent(), '\n3. **Commit**', '\n4. ');
 const cmNever = () => section(cmAgent(), '\n## Never');
 const cmSkillMd = () => readRepo('plugins', 'core', 'skills', 'commit-message-guidelines', 'SKILL.md');
@@ -654,7 +655,7 @@ test('commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged
     '- **Read the staged diff first.**',
     '`git diff --cached --stat`',
     '`git diff --cached`',
-    'A log file under a `proof/` folder may be named without its content being described.');
+    'A log file under a `proof/` folder may be named; its content is not described.');
   assert.ok(step.indexOf('**Read the staged diff first.**') < step.indexOf('- Title'), 'the read comes before the title');
   const old = "otherwise derive it from the diff and the change's `proposal.md`";
   assert.ok(!cmReceives().includes(old), old);
@@ -684,16 +685,21 @@ test("commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labe
   cmHolds(cmStep3(),
     "With a caller's body (Receives), the body is that text, byte for byte, followed only by the attribution lines that Attribution below gives",
     'git commit --cleanup=verbatim -F <file>',
-    'a heredoc delimiter that no line of the body equals');
+    'a heredoc delimiter that no line of the body equals',
+    'the check and the confirmation below still apply');
   cmHolds(cmNever(), "Rewrite, rewrap or trim a caller's body.");
 });
 
 test("commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused", () => {
-  cmHolds(cmReceives(),
-    'Check the two lines before Method step 1, and refuse with nothing staged, committed or pushed',
+  const agent = cmAgent();
+  assert.ok(agent.indexOf('\n## Preconditions') < agent.indexOf('\n## Method'), 'the check precedes every step');
+  cmHolds(cmPre(),
+    "5. **A caller's body is whole** (Receives)",
+    'before any command that changes the index, the files or the remote',
     '`refused — commit body: no end line`',
     '`refused — commit body: no start line`',
-    '`refused — commit body: empty`');
+    '`refused — commit body: empty`',
+    'A refusal runs no `git add` and no `git restore`');
 });
 
 test('commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only', () => {
@@ -711,6 +717,7 @@ test('commit-message-from-diff AC-5 M7 the commit-message-guidelines skill write
   cmHolds(added,
     '`git diff --cached --stat`',
     'Every statement about what changed is found in the staged diff.',
+    '**A commit of records only** (evidence, logs, plan files) says so and claims no product change.',
     'what it promises and the staged diff does not hold stays out of the message',
     'never a fact');
 });

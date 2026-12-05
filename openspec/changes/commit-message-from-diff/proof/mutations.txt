@@ -1,25 +1,26 @@
 git diff --stat before the first mutation:
- .compozy/agents/commit-and-pr/AGENT.md             | 12 +++-
- openspec/changes/commit-message-from-diff/tasks.md | 17 ++---
- .../kit/templates/agents/commit-and-pr/AGENT.md    | 12 +++-
- plugins/core/agents/commit-and-pr.md               | 12 +++-
- .../core/skills/commit-message-guidelines/SKILL.md |  7 ++
- .../hooks/change-loop-remote-state-locate.test.mjs | 79 ++++++++++++++++++++++
- 6 files changed, 122 insertions(+), 17 deletions(-)
+ .compozy/agents/commit-and-pr/AGENT.md             |   5 +-
+ .../commit-message-from-diff/proof/mutations.txt   | 556 +++++++++++++--------
+ .../changes/commit-message-from-diff/proposal.md   |  25 +-
+ openspec/changes/commit-message-from-diff/tasks.md |  96 ++--
+ .../kit/templates/agents/commit-and-pr/AGENT.md    |   5 +-
+ plugins/core/agents/commit-and-pr.md               |   5 +-
+ .../hooks/change-loop-remote-state-locate.test.mjs |  17 +-
+ 7 files changed, 448 insertions(+), 261 deletions(-)
 
 ==== M1 mutation A (plugins/core/agents/commit-and-pr.md): delete the **Read the staged diff first.** bullet
-sha256 before: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586
-sha256 after restore: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586 (match)
+sha256 before: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814
+sha256 after restore: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814 (match)
 exit: 1; failing: ['M1']; assertion: ['- **Read the staged diff first.**']; expected: True
 start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 === plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
-✖ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (3.008688ms)
-✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.09091ms)
-✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.563766ms)
-✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.508997ms)
-✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.351092ms)
-✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.380815ms)
-✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.360029ms)
+✖ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (3.625614ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (1.528765ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (2.424066ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.730449ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.64621ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.65248ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.698114ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 6
@@ -27,15 +28,15 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 146.220931
+ℹ duration_ms 168.32054
 
 ✖ failing tests:
 
-test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:651:1
-✖ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (3.008688ms)
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:652:1
+✖ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (3.625614ms)
   AssertionError [ERR_ASSERTION]: - **Read the staged diff first.**
-      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:649:73)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:653:3)
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:654:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
@@ -51,18 +52,18 @@ FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 6
 
 ==== M1 mutation B (plugins/core/agents/commit-and-pr.md): append "; otherwise derive it from the diff and the change's `proposal.md`" to the Receives summary bullet
-sha256 before: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586
-sha256 after restore: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586 (match)
+sha256 before: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814
+sha256 after restore: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814 (match)
 exit: 1; failing: ['M1']; assertion: ["otherwise derive it from the diff and the change's `proposal.md`"]; expected: True
 start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 === plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
-✖ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (3.010195ms)
-✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.973694ms)
-✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (1.654955ms)
-✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.473587ms)
-✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.341517ms)
-✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.318911ms)
-✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.420575ms)
+✖ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (3.027522ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (1.007091ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.675621ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.436305ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.441303ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.340577ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.546814ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 6
@@ -70,14 +71,57 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 149.381213
+ℹ duration_ms 148.860964
 
 ✖ failing tests:
 
-test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:651:1
-✖ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (3.010195ms)
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:652:1
+✖ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (3.027522ms)
   AssertionError [ERR_ASSERTION]: otherwise derive it from the diff and the change's `proposal.md`
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:660:10)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:661:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.2s
+FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 6
+
+==== M1 mutation C (plugins/core/agents/commit-and-pr.md): replace the log sentence with the permissive one
+sha256 before: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814
+sha256 after restore: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814 (match)
+exit: 1; failing: ['M1']; assertion: ['A log file under a `proof/` folder may be named; its content is not described.']; expected: True
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✖ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (3.05503ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.016598ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.552533ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.533679ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.446814ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.311998ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.402635ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142.370928
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:652:1
+✖ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (3.05503ms)
+  AssertionError [ERR_ASSERTION]: A log file under a `proof/` folder may be named; its content is not described.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:654:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
@@ -93,18 +137,18 @@ FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 6
 
 ==== M2 mutation A (plugins/core/agents/commit-and-pr.md): delete "Every statement of the title or body about what changed is found in the staged diff."
-sha256 before: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586
-sha256 after restore: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586 (match)
+sha256 before: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814
+sha256 after restore: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814 (match)
 exit: 1; failing: ['M2']; assertion: ['Every statement of the title or body about what changed is found in the staged diff.']; expected: True
 start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 === plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
-✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.699496ms)
-✖ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.407187ms)
-✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.530484ms)
-✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.561275ms)
-✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.336278ms)
-✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.381422ms)
-✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.354228ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.621517ms)
+✖ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (1.269755ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (1.876214ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.699212ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.655088ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.471743ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.511348ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 6
@@ -112,15 +156,15 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 153.679333
+ℹ duration_ms 146.222342
 
 ✖ failing tests:
 
-test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:663:1
-✖ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.407187ms)
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:664:1
+✖ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (1.269755ms)
   AssertionError [ERR_ASSERTION]: Every statement of the title or body about what changed is found in the staged diff.
-      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:649:73)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:664:3)
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:665:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -136,18 +180,18 @@ FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 6
 
 ==== M2 mutation B (plugins/core/agents/commit-and-pr.md): delete the Never bullet "State in the title or body ..."
-sha256 before: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586
-sha256 after restore: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586 (match)
+sha256 before: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814
+sha256 after restore: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814 (match)
 exit: 1; failing: ['M2']; assertion: ['State in the title or body a change the staged diff does not hold, or take a fact of what changed from the change id, the branch name or `proposal.md`.']; expected: True
 start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 === plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
-✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.761671ms)
-✖ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (1.403835ms)
-✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.585369ms)
-✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.552792ms)
-✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.36728ms)
-✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.35122ms)
-✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.349934ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.910071ms)
+✖ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.589688ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.603936ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.492931ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.452901ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.294792ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.370945ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 6
@@ -155,15 +199,15 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 146.853037
+ℹ duration_ms 143.94904
 
 ✖ failing tests:
 
-test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:663:1
-✖ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (1.403835ms)
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:664:1
+✖ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.589688ms)
   AssertionError [ERR_ASSERTION]: State in the title or body a change the staged diff does not hold, or take a fact of what changed from the change id, the branch name or `proposal.md`.
-      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:649:73)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:668:3)
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:669:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -179,18 +223,18 @@ FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 6
 
 ==== M3 mutation A (plugins/core/agents/commit-and-pr.md): delete the bullet of a commit of the change's own folder
-sha256 before: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586
-sha256 after restore: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586 (match)
+sha256 before: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814
+sha256 after restore: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814 (match)
 exit: 1; failing: ['M3']; assertion: ["A commit that stages only files of the change's own folder (`openspec/changes/<id>/`: its evidence, its `proof/` logs, its plan) says that it records those files and nothing more, in the title as in the body"]; expected: True
 start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 === plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
-✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (3.202947ms)
-✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (1.11747ms)
-✖ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (3.150879ms)
-✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.885722ms)
-✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.540272ms)
-✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.332495ms)
-✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.45814ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.653872ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.120398ms)
+✖ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (1.041744ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.527242ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.49034ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.344463ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.377889ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 6
@@ -198,15 +242,15 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 160.868086
+ℹ duration_ms 148.586002
 
 ✖ failing tests:
 
-test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:671:1
-✖ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (3.150879ms)
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:672:1
+✖ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (1.041744ms)
   AssertionError [ERR_ASSERTION]: A commit that stages only files of the change's own folder (`openspec/changes/<id>/`: its evidence, its `proof/` logs, its plan) says that it records those files and nothing more, in the title as in the body
-      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:649:73)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:672:3)
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:673:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -222,18 +266,18 @@ FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 6
 
 ==== M3 mutation B (plugins/core/agents/commit-and-pr.md): delete "its type is neither `feat` nor `fix`, and "
-sha256 before: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586
-sha256 after restore: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586 (match)
+sha256 before: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814
+sha256 after restore: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814 (match)
 exit: 1; failing: ['M3']; assertion: ['its type is neither `feat` nor `fix`, and neither the title nor the body claims a product change.']; expected: True
 start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 === plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
-✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.731823ms)
-✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.063387ms)
-✖ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (1.015743ms)
-✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.622267ms)
-✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.332538ms)
-✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.36222ms)
-✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.404756ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.663884ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.055999ms)
+✖ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (1.097446ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.554458ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.459478ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.328818ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.394142ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 6
@@ -241,15 +285,15 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 151.000812
+ℹ duration_ms 149.886701
 
 ✖ failing tests:
 
-test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:671:1
-✖ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (1.015743ms)
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:672:1
+✖ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (1.097446ms)
   AssertionError [ERR_ASSERTION]: its type is neither `feat` nor `fix`, and neither the title nor the body claims a product change.
-      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:649:73)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:672:3)
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:673:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -265,18 +309,18 @@ FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 6
 
 ==== M4 mutation A (plugins/core/agents/commit-and-pr.md): delete "The lines between them are the body, byte for byte; "
-sha256 before: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586
-sha256 after restore: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586 (match)
+sha256 before: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814
+sha256 after restore: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814 (match)
 exit: 1; failing: ['M4']; assertion: ['The lines between them are the body, byte for byte']; expected: True
 start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 === plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
-✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.631998ms)
-✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.193892ms)
-✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.617752ms)
-✖ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.841849ms)
-✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.362553ms)
-✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.311661ms)
-✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.420851ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (3.091711ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.336381ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.658933ms)
+✖ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.902613ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.475185ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.326002ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.398801ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 6
@@ -284,15 +328,15 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 151.083409
+ℹ duration_ms 147.270982
 
 ✖ failing tests:
 
-test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:677:1
-✖ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.841849ms)
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:678:1
+✖ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.902613ms)
   AssertionError [ERR_ASSERTION]: The lines between them are the body, byte for byte
-      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:649:73)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:678:3)
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:679:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -308,18 +352,18 @@ FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 6
 
 ==== M4 mutation B (plugins/core/agents/commit-and-pr.md): delete the Never bullet "Rewrite, rewrap or trim a caller's body."
-sha256 before: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586
-sha256 after restore: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586 (match)
+sha256 before: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814
+sha256 after restore: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814 (match)
 exit: 1; failing: ['M4']; assertion: ["Rewrite, rewrap or trim a caller's body."]; expected: True
 start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 === plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
-✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.599398ms)
-✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (1.961225ms)
-✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.618193ms)
-✖ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.924928ms)
-✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.348308ms)
-✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.356597ms)
-✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.350727ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.635683ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.219489ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.726013ms)
+✖ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (1.10353ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.55801ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.345111ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.468938ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 6
@@ -327,15 +371,15 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 142.559754
+ℹ duration_ms 144.311459
 
 ✖ failing tests:
 
-test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:677:1
-✖ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.924928ms)
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:678:1
+✖ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (1.10353ms)
   AssertionError [ERR_ASSERTION]: Rewrite, rewrap or trim a caller's body.
-      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:649:73)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:688:3)
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:690:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -350,19 +394,19 @@ test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:677:1
 FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 6
 
-==== M5 mutation A (plugins/core/agents/commit-and-pr.md): delete the no-end-line clause
-sha256 before: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586
-sha256 after restore: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586 (match)
-exit: 1; failing: ['M5']; assertion: ['`refused — commit body: no end line`']; expected: True
+==== M4 mutation C (plugins/core/agents/commit-and-pr.md): delete "; the check and the confirmation below still apply"
+sha256 before: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814
+sha256 after restore: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814 (match)
+exit: 1; failing: ['M4']; assertion: ['the check and the confirmation below still apply']; expected: True
 start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 === plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
-✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.632447ms)
-✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.285287ms)
-✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.584226ms)
-✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.404823ms)
-✖ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.876101ms)
-✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.298275ms)
-✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.379478ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.621186ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.986248ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.638766ms)
+✖ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.951984ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.476056ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.30886ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.462015ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 6
@@ -370,15 +414,15 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 144.421696
+ℹ duration_ms 151.881999
 
 ✖ failing tests:
 
-test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:691:1
-✖ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.876101ms)
-  AssertionError [ERR_ASSERTION]: `refused — commit body: no end line`
-      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:649:73)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:692:3)
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:678:1
+✖ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.951984ms)
+  AssertionError [ERR_ASSERTION]: the check and the confirmation below still apply
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:685:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -393,19 +437,19 @@ test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:691:1
 FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 6
 
-==== M5 mutation B (plugins/core/agents/commit-and-pr.md): delete the empty-body clause
-sha256 before: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586
-sha256 after restore: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586 (match)
-exit: 1; failing: ['M5']; assertion: ['`refused — commit body: empty`']; expected: True
+==== M5 mutation A (plugins/core/agents/commit-and-pr.md): delete the ordering clause " before any command that changes the index, the files or the remote"
+sha256 before: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814
+sha256 after restore: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814 (match)
+exit: 1; failing: ['M5']; assertion: ['before any command that changes the index, the files or the remote']; expected: True
 start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 === plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
-✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.520577ms)
-✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.057013ms)
-✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.860127ms)
-✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.683931ms)
-✖ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (1.275889ms)
-✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.344569ms)
-✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.418474ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.787372ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (1.037656ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (1.781667ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.50384ms)
+✖ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.940702ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.313788ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.401912ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 6
@@ -413,15 +457,58 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 144.323186
+ℹ duration_ms 150.19101
 
 ✖ failing tests:
 
-test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:691:1
-✖ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (1.275889ms)
-  AssertionError [ERR_ASSERTION]: `refused — commit body: empty`
-      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:649:73)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:692:3)
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:693:1
+✖ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.940702ms)
+  AssertionError [ERR_ASSERTION]: before any command that changes the index, the files or the remote
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:696:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.2s
+FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 6
+
+==== M5 mutation B (plugins/core/agents/commit-and-pr.md): delete the sentence "A refusal runs no `git add` and no `git restore`: ..."
+sha256 before: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814
+sha256 after restore: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814 (match)
+exit: 1; failing: ['M5']; assertion: ['A refusal runs no `git add` and no `git restore`']; expected: True
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.775148ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.464281ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.593131ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.435355ms)
+✖ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (1.025565ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.376931ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.353596ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154.938469
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:693:1
+✖ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (1.025565ms)
+  AssertionError [ERR_ASSERTION]: A refusal runs no `git add` and no `git restore`
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:696:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -437,18 +524,18 @@ FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 6
 
 ==== M6 mutation A (plugins/core/agents/commit-and-pr.md): delete ": motivation only"
-sha256 before: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586
-sha256 after restore: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586 (match)
+sha256 before: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814
+sha256 after restore: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814 (match)
 exit: 1; failing: ['M6']; assertion: ['a 1–2 sentence summary of the *why*: motivation only']; expected: True
 start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 === plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
-✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.599971ms)
-✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.969663ms)
-✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (1.892807ms)
-✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.45201ms)
-✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.407397ms)
-✖ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.793811ms)
-✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.33749ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.900733ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (1.020688ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (1.840875ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.514254ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.467905ms)
+✖ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.884119ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.44808ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 6
@@ -456,15 +543,15 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 146.063419
+ℹ duration_ms 168.411395
 
 ✖ failing tests:
 
-test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:699:1
-✖ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.793811ms)
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:705:1
+✖ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.884119ms)
   AssertionError [ERR_ASSERTION]: a 1–2 sentence summary of the *why*: motivation only
-      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:649:73)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:700:3)
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:706:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -480,18 +567,18 @@ FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 6
 
 ==== M6 mutation B (plugins/core/agents/commit-and-pr.md): delete the last sentence of the caller's body bullet
-sha256 before: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586
-sha256 after restore: 94b76f3df0ffa814ca47a169929783aaed649676c1e13632c20811cd89381586 (match)
+sha256 before: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814
+sha256 after restore: 83caf882d2063e90ae80800612e2ef64a559f752a36ce216d12821cfa8338814 (match)
 exit: 1; failing: ['M6']; assertion: ['Without the two lines nothing the caller writes is a body, however complete it looks.']; expected: True
 start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 === plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
-✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.648835ms)
-✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.998685ms)
-✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (1.931424ms)
-✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.516906ms)
-✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.440592ms)
-✖ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.945752ms)
-✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.414564ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.809463ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.103961ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.66599ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.504921ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.486944ms)
+✖ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.878104ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.395623ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 6
@@ -499,15 +586,15 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 145.941903
+ℹ duration_ms 149.904384
 
 ✖ failing tests:
 
-test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:699:1
-✖ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.945752ms)
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:705:1
+✖ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.878104ms)
   AssertionError [ERR_ASSERTION]: Without the two lines nothing the caller writes is a body, however complete it looks.
-      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:649:73)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:700:3)
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:706:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -528,13 +615,13 @@ sha256 after restore: 273ce07a9cff7dd731bc029583b89ad8af72b2262e4e6b7d5c5dfe022c
 exit: 1; failing: ['M7']; assertion: ['Every statement about what changed is found in the staged diff.']; expected: True
 start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 === plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
-✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.811903ms)
-✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.231575ms)
-✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.566349ms)
-✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.585087ms)
-✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.395561ms)
-✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.416197ms)
-✖ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.904392ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.642376ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.225735ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.554672ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.462184ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.419958ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.307656ms)
+✖ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.867452ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 6
@@ -542,15 +629,15 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 158.79912
+ℹ duration_ms 142.916625
 
 ✖ failing tests:
 
-test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:705:1
-✖ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.904392ms)
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:711:1
+✖ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.867452ms)
   AssertionError [ERR_ASSERTION]: Every statement about what changed is found in the staged diff.
-      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:649:73)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:711:3)
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:717:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -571,13 +658,13 @@ sha256 after restore: 273ce07a9cff7dd731bc029583b89ad8af72b2262e4e6b7d5c5dfe022c
 exit: 1; failing: ['M7']; assertion: ['what it promises and the staged diff does not hold stays out of the message']; expected: True
 start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 === plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
-✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.86186ms)
-✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (1.108147ms)
-✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (1.863652ms)
-✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.545969ms)
-✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.504531ms)
-✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.46009ms)
-✖ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.935033ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.69967ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.116603ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.626873ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.477724ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.44567ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.323238ms)
+✖ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.854477ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 6
@@ -585,15 +672,58 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 161.644573
+ℹ duration_ms 149.468934
 
 ✖ failing tests:
 
-test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:705:1
-✖ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.935033ms)
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:711:1
+✖ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.854477ms)
   AssertionError [ERR_ASSERTION]: what it promises and the staged diff does not hold stays out of the message
-      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:649:73)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:711:3)
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:717:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.2s
+FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 6
+
+==== M7 mutation C (plugins/core/skills/commit-message-guidelines/SKILL.md): delete the bullet "- **A commit of records only** ..."
+sha256 before: 273ce07a9cff7dd731bc029583b89ad8af72b2262e4e6b7d5c5dfe022c1cc291
+sha256 after restore: 273ce07a9cff7dd731bc029583b89ad8af72b2262e4e6b7d5c5dfe022c1cc291 (match)
+exit: 1; failing: ['M7']; assertion: ['**A commit of records only** (evidence, logs, plan files) says so and claims no product change.']; expected: True
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (2.860813ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (2.17558ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.636848ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.486424ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.473946ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.36343ms)
+✖ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.867683ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 147.068455
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:711:1
+✖ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.867683ms)
+  AssertionError [ERR_ASSERTION]: **A commit of records only** (evidence, logs, plan files) says so and claims no product change.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:717:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -609,13 +739,14 @@ FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 6
 
 git diff --stat after the last restore:
- .compozy/agents/commit-and-pr/AGENT.md             | 12 +++-
- openspec/changes/commit-message-from-diff/tasks.md | 17 ++---
- .../kit/templates/agents/commit-and-pr/AGENT.md    | 12 +++-
- plugins/core/agents/commit-and-pr.md               | 12 +++-
- .../core/skills/commit-message-guidelines/SKILL.md |  7 ++
- .../hooks/change-loop-remote-state-locate.test.mjs | 79 ++++++++++++++++++++++
- 6 files changed, 122 insertions(+), 17 deletions(-)
+ .compozy/agents/commit-and-pr/AGENT.md             |   5 +-
+ .../commit-message-from-diff/proof/mutations.txt   | 556 +++++++++++++--------
+ .../changes/commit-message-from-diff/proposal.md   |  25 +-
+ openspec/changes/commit-message-from-diff/tasks.md |  96 ++--
+ .../kit/templates/agents/commit-and-pr/AGENT.md    |   5 +-
+ plugins/core/agents/commit-and-pr.md               |   5 +-
+ .../hooks/change-loop-remote-state-locate.test.mjs |  17 +-
+ 7 files changed, 448 insertions(+), 261 deletions(-)
 
 equal to before: True
 mutations not as expected: 0

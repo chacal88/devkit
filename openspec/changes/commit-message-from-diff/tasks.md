@@ -53,14 +53,21 @@ delta. The one test file the base changed since `330bb1c` is
   and add right after it:
 
   ```markdown
-  - Optionally, a **caller's body**: the complete commit body, between the line `Commit body (from the caller):` and the line `End of commit body (from the caller).`, each alone on its line, before the attribution block (which stays the last lines of the prompt). The lines between them are the body, byte for byte; a line among them that looks like an attribution line is body text. Check the two lines before Method step 1, and refuse with nothing staged, committed or pushed: a start line with no end line after it returns `refused — commit body: no end line`, an end line with no start line before it `refused — commit body: no start line`, and two label lines with no line between them `refused — commit body: empty`. Without the two lines nothing the caller writes is a body, however complete it looks.
+  - Optionally, a **caller's body**: the complete commit body, between the line `Commit body (from the caller):` and the line `End of commit body (from the caller).`, each alone on its line, before the attribution block (which stays the last lines of the prompt). The lines between them are the body, byte for byte; a line among them that looks like an attribution line is body text. Precondition 5 checks the two lines. Without the two lines nothing the caller writes is a body, however complete it looks.
+  ```
+
+- `## Preconditions (check without mutating)`: add after item 4, as its last item (review round 1:
+  the check moves where the agent acts, before anything is staged):
+
+  ```markdown
+  5. **A caller's body is whole** (Receives), when the prompt holds either of its label lines: check the two lines before any command that changes the index, the files or the remote. Refuse a start line with no end line after it with `refused — commit body: no end line`, an end line with no start line before it with `refused — commit body: no start line`, and two label lines with no line between them with `refused — commit body: empty`. A refusal runs no `git add` and no `git restore`: the index, the files and the remote stay as they are.
   ```
 
 - `## Method` step 3: keep its lead sentence and its bullets from `- End the message with the
   attribution lines` on as the base has them. Insert as its first bullet, before the Title bullet:
 
   ```markdown
-     - **Read the staged diff first.** Before writing the title or the body, read the whole staged list (`git diff --cached --stat`) and the staged content (`git diff --cached`), all of it however large. A log file under a `proof/` folder may be named without its content being described.
+     - **Read the staged diff first.** Before writing the title or the body, read the whole staged list (`git diff --cached --stat`) and the staged content (`git diff --cached`), all of it however large. A log file under a `proof/` folder may be named; its content is not described.
   ```
 
   In the Title bullet replace `` `type` from the diff `` with `` `type` from the staged diff `` and
@@ -86,6 +93,17 @@ and the attribution block is read only after the end line, so a body line such a
 Receives still holds the block labels (`commit-attribution AC-1 T20`, `AC-2 T26`), step 3 still says
 `Attribution below` and Method (to `## Attribution`) holds no `the environment or the user requires`
 (`AC-2 T31`), and `## Never` keeps its bullets (`AC-2 T32`, `format: commit-and-pr has an archive call`).
+Precondition 5 keeps what `format: commit-and-pr has an archive call` reads of `## Preconditions` (to
+`## Method`): item 1 is unchanged and the slice from its `1.` to item 2's `2.` holds no `archive call`;
+item 3 still holds the archive call's waiver; item 5 names no archive call and holds no `1.` or `2.`.
+No test of `commit-trailer-block` (T1 to T14) reads `## Preconditions`: their `STEP_3` slice
+(`3. **Commit**` to `4. **Push**`) gains only the reworded log sentence, which holds no `git commit -F`
+and no `HEREDOC`. The sentence that leaves Receives holds no label line and no string of
+`commit-attribution AC-1 T20`, `AC-2 T26` or `format: commit-and-pr names commit-only, an open PR, and
+the PR body contents` (`commit-only`, `PR: none (commit only)`, `already has an open PR`,
+`reviews are current at HEAD`, `change id`, `acceptance criterion id`, `evidence.md`,
+`Merge the PR, or enable auto-merge`), and no test outside this change's section reads
+`refused — commit body`, `git restore` or `before any command that changes`.
 
 **H-3 The skill text** (`plugins/core/skills/commit-message-guidelines/SKILL.md`). Insert this section
 between `## Rules for both` and `## Instructions for AI assistants`, nothing else:
@@ -120,6 +138,7 @@ AC-1 T20 ...`, or after the tests the sibling added there) and before the
 // commit-message-guidelines skill says the same. Layer: plugins/core/agents/commit-and-pr.md and its skill. Suite: change-loop-remote-state-locate.
 const cmAgent = () => readRepo('plugins', 'core', 'agents', 'commit-and-pr.md');
 const cmReceives = () => section(cmAgent(), '## Receives', '## Preconditions');
+const cmPre = () => section(cmAgent(), '\n## Preconditions', '\n## Method');
 const cmStep3 = () => section(cmAgent(), '\n3. **Commit**', '\n4. ');
 const cmNever = () => section(cmAgent(), '\n## Never');
 const cmSkillMd = () => readRepo('plugins', 'core', 'skills', 'commit-message-guidelines', 'SKILL.md');
@@ -130,15 +149,15 @@ Each test holds one rule: its positive assertions (+) and its negative side (−
 excludes. Every name starts `commit-message-from-diff `. Each string below is asserted with
 `assert.ok(<text>.includes(<string>), <string>)` unless the row says otherwise.
 
-| T | Name (after `commit-message-from-diff `) | AC | + | − | Mutation A (file: the edit) | Mutation B |
-|---|---|---|---|---|---|---|
-| M1 | `AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title` | AC-4, AC-1 | `cmStep3()` holds `- **Read the staged diff first.**`, `` `git diff --cached --stat` ``, `` `git diff --cached` ``, ``A log file under a `proof/` folder may be named without its content being described.``; the index of `**Read the staged diff first.**` is below that of `- Title` | `cmReceives()` does not hold ``otherwise derive it from the diff and the change's `proposal.md` `` (`assert.ok(!...)`) | agent: delete the `**Read the staged diff first.**` bullet | agent: append `` ; otherwise derive it from the diff and the change's `proposal.md` `` to the Receives summary bullet |
-| M2 | `AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope` | AC-4, AC-1 | `cmStep3()` holds `Every statement of the title or body about what changed is found in the staged diff.`, ``Read the change's `proposal.md` for the why only: what it promises and the staged diff does not hold is left out.``, `The change id and the branch name give the scope only, never a fact of the title or body.` | `cmNever()` holds ``State in the title or body a change the staged diff does not hold, or take a fact of what changed from the change id, the branch name or `proposal.md`.`` | agent: delete `Every statement of the title or body about what changed is found in the staged diff.` | agent: delete that Never bullet |
-| M3 | `AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change` | AC-4, AC-2 | `cmStep3()` holds ``A commit that stages only files of the change's own folder (`openspec/changes/<id>/`: its evidence, its `proof/` logs, its plan) says that it records those files and nothing more, in the title as in the body`` | `cmStep3()` holds ``its type is neither `feat` nor `fix`, and neither the title nor the body claims a product change.`` | agent: delete that bullet | agent: delete ``its type is neither `feat` nor `fix`, and `` |
-| M4 | `AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines` | AC-4, AC-3 | `cmReceives()` holds `` `Commit body (from the caller):` ``, `` `End of commit body (from the caller).` ``, `before the attribution block (which stays the last lines of the prompt)`, `The lines between them are the body, byte for byte`; `cmStep3()` holds ``With a caller's body (Receives), the body is that text, byte for byte, followed only by the attribution lines that Attribution below gives``, `` git commit --cleanup=verbatim -F <file> ``, `a heredoc delimiter that no line of the body equals` | `cmReceives()` holds `a line among them that looks like an attribution line is body text`; `cmNever()` holds ``Rewrite, rewrap or trim a caller's body.`` | agent: delete `The lines between them are the body, byte for byte; ` | agent: delete that Never bullet |
-| M5 | `AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused` | AC-4, AC-3 | `cmReceives()` holds `Check the two lines before Method step 1, and refuse with nothing staged, committed or pushed`, `` `refused — commit body: no end line` `` | `cmReceives()` holds `` `refused — commit body: no start line` ``, `` `refused — commit body: empty` `` | agent: delete the clause `` a start line with no end line after it returns `refused — commit body: no end line`, `` | agent: delete the clause `` , and two label lines with no line between them `refused — commit body: empty` `` |
-| M6 | `AC-4 M6 a why summary without the two lines is motivation only` | AC-4 | `cmReceives()` holds ``a 1–2 sentence summary of the *why*: motivation only`` | `cmReceives()` holds `Without the two lines nothing the caller writes is a body, however complete it looks.` | agent: delete `: motivation only` | agent: delete that last sentence |
-| M7 | `AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff` | AC-5 | in `cmSkillMd()` the index of `\n## Rules for both` is below that of `\n## Write from the staged diff`, which is below that of `\n## Instructions for AI assistants`; `cmSkill()` holds `` `git diff --cached --stat` ``, `Every statement about what changed is found in the staged diff.` | `cmSkill()` holds `what it promises and the staged diff does not hold stays out of the message`, `never a fact` | skill: delete `Every statement about what changed is found in the staged diff.` | skill: delete ` what it promises and the staged diff does not hold stays out of the message` |
+| T | Name (after `commit-message-from-diff `) | AC | + | − | Mutation A (file: the edit) | Mutation B | Mutation C (review round 1) |
+|---|---|---|---|---|---|---|---|
+| M1 | `AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title` | AC-4, AC-1 | `cmStep3()` holds `- **Read the staged diff first.**`, `` `git diff --cached --stat` ``, `` `git diff --cached` ``, ``A log file under a `proof/` folder may be named; its content is not described.``; the index of `**Read the staged diff first.**` is below that of `- Title` | `cmReceives()` does not hold ``otherwise derive it from the diff and the change's `proposal.md` `` (`assert.ok(!...)`) | agent: delete the `**Read the staged diff first.**` bullet | agent: append `` ; otherwise derive it from the diff and the change's `proposal.md` `` to the Receives summary bullet | agent: replace ``A log file under a `proof/` folder may be named; its content is not described.`` with the permissive ``A log file under a `proof/` folder may be named without its content being described.`` |
+| M2 | `AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope` | AC-4, AC-1 | `cmStep3()` holds `Every statement of the title or body about what changed is found in the staged diff.`, ``Read the change's `proposal.md` for the why only: what it promises and the staged diff does not hold is left out.``, `The change id and the branch name give the scope only, never a fact of the title or body.` | `cmNever()` holds ``State in the title or body a change the staged diff does not hold, or take a fact of what changed from the change id, the branch name or `proposal.md`.`` | agent: delete `Every statement of the title or body about what changed is found in the staged diff.` | agent: delete that Never bullet | — |
+| M3 | `AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change` | AC-4, AC-2 | `cmStep3()` holds ``A commit that stages only files of the change's own folder (`openspec/changes/<id>/`: its evidence, its `proof/` logs, its plan) says that it records those files and nothing more, in the title as in the body`` | `cmStep3()` holds ``its type is neither `feat` nor `fix`, and neither the title nor the body claims a product change.`` | agent: delete that bullet | agent: delete ``its type is neither `feat` nor `fix`, and `` | — |
+| M4 | `AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines` | AC-4, AC-3 | `cmReceives()` holds `` `Commit body (from the caller):` ``, `` `End of commit body (from the caller).` ``, `before the attribution block (which stays the last lines of the prompt)`, `The lines between them are the body, byte for byte`; `cmStep3()` holds ``With a caller's body (Receives), the body is that text, byte for byte, followed only by the attribution lines that Attribution below gives``, `` git commit --cleanup=verbatim -F <file> ``, `a heredoc delimiter that no line of the body equals`, `the check and the confirmation below still apply` | `cmReceives()` holds `a line among them that looks like an attribution line is body text`; `cmNever()` holds ``Rewrite, rewrap or trim a caller's body.`` | agent: delete `The lines between them are the body, byte for byte; ` | agent: delete that Never bullet | agent: delete `; the check and the confirmation below still apply` |
+| M5 | `AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused` | AC-4, AC-3 | in `cmAgent()` the index of `\n## Preconditions` is below that of `\n## Method` (the check precedes every step); `cmPre()` holds ``5. **A caller's body is whole** (Receives)``, `before any command that changes the index, the files or the remote`, `` `refused — commit body: no end line` `` | `cmPre()` holds `` `refused — commit body: no start line` ``, `` `refused — commit body: empty` ``, ``A refusal runs no `git add` and no `git restore` `` | agent: delete the ordering clause ` before any command that changes the index, the files or the remote` | agent: delete the sentence ``A refusal runs no `git add` and no `git restore`: the index, the files and the remote stay as they are.`` | — |
+| M6 | `AC-4 M6 a why summary without the two lines is motivation only` | AC-4 | `cmReceives()` holds ``a 1–2 sentence summary of the *why*: motivation only`` | `cmReceives()` holds `Without the two lines nothing the caller writes is a body, however complete it looks.` | agent: delete `: motivation only` | agent: delete that last sentence | — |
+| M7 | `AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff` | AC-5 | in `cmSkillMd()` the index of `\n## Rules for both` is below that of `\n## Write from the staged diff`, which is below that of `\n## Instructions for AI assistants`; `cmSkill()` holds `` `git diff --cached --stat` ``, `Every statement about what changed is found in the staged diff.`, `**A commit of records only** (evidence, logs, plan files) says so and claims no product change.` | `cmSkill()` holds `what it promises and the staged diff does not hold stays out of the message`, `never a fact` | skill: delete `Every statement about what changed is found in the staged diff.` | skill: delete ` what it promises and the staged diff does not hold stays out of the message` | skill: delete the bullet `- **A commit of records only** (evidence, logs, plan files) says so and claims no product change.` |
 
 The grep the plan ran for the replaced sentences (`1–2 sentence`, `derive it from the diff`,
 `` `type` from the diff ``, `the artifacts touched`, `Body explains why`) found no test that pins them.
@@ -149,7 +168,7 @@ The existing tests that read the edited files and must pass unchanged, none edit
 | `commit-attribution AC-1 T20 ...` (`change-loop-remote-state-locate.test.mjs`) | the block labels in Receives | labels kept |
 | `commit-trailer-block AC-1 T1` to `AC-8 AC-9 T14` (`change-loop-remote-state-locate.test.mjs`) | step 3 (`3. **Commit**` to `4. **Push**`): `mktemp`, `quoted heredoc`, the `git interpret-trailers` check before the first `git commit -F`, no `HEREDOC` in it (T8), the exemption bullet that starts ``   - With `Attribution (from the caller): none` `` (T13); Attribution; Escalate; Never's `` `git commit --amend` ``; the skill's `- **Attribution trailers**` line; the flow page's `**Attribution.**` line | step 3 keeps every string; H-2 writes `heredoc` in lower case, its `git commit --cleanup=verbatim -F <file>` holds no `git commit -F`, and its bullet starts `   - With a caller's body`, not the exemption bullet's start; Attribution, Escalate, the flow page and the skill's `**Attribution trailers**` line not edited |
 | `commit-attribution AC-2 T26` to `T32` (`deliver-check-archive-review-fix.test.mjs`) | Receives labels; Attribution sentences; step 3 and step 5 say `Attribution below`; Method holds no `the environment or the user requires`; Never's block bullet | Attribution not edited; step 3 keeps its last bullet; the new bullets name neither phrase |
-| `format: commit-and-pr has an archive call ...` (`deliver-check-archive-summary.test.mjs`) | the archive title, Preconditions, `Merge the PR, or enable auto-merge` | not edited |
+| `format: commit-and-pr has an archive call ...` (`deliver-check-archive-summary.test.mjs`) | the archive title, Preconditions (to `## Method`): item 1 and its slice to `2.`, the archive call's waiver, `Merge the PR, or enable auto-merge` | Preconditions gains item 5 after item 4 (H-2): item 1, its slice and the waiver of item 3 unchanged, item 5 names no archive call; the rest not edited |
 | the commit-and-pr reads of `delivery-models-archive.test.mjs` | `## Two-PR call`, `## Test-branch archive call` | not edited |
 | `format: commit-and-pr names commit-only, an open PR, and the PR body contents` (`deliver-check-cli.test.mjs`) | `commit-only`, `PR: none (commit only)`, `already has an open PR`, `reviews are current at HEAD`, `change id`, `acceptance criterion id`, `evidence.md`, `Merge the PR, or enable auto-merge` | not edited: every string stays |
 | `gen-agents.test.mjs`, `AC-9 repo-adopts ...` (`adoption.test.mjs`) | the generated agents equal their sources; the installed copies equal the templates; the manifest digests | regenerated in 1.6 |
@@ -163,7 +182,8 @@ kit input, and no agent description changes, so `docs/catalog.md` does not chang
 
 **H-7 The real run** (the agent's behaviour, which no prose test reaches; CLAUDE.md, the real-run
 rule). All in a scratch folder under the conducting session's own scratchpad (never in the tree, never
-`/tmp`), on real git, with no GitHub call:
+`/tmp`), on real git, with no GitHub call. After the fix of review round 1 every call runs again on
+the fixed agent (the probe and C1 to C7), with two more: C4b and C8.
 
 - Fixture: a bare repository `origin.git` and a clone `demo` with one commit on `main` holding
   `src/greet.txt` (`hello`) and `openspec/changes/demo/proposal.md`, whose What Changes promises three
@@ -215,6 +235,14 @@ rule). All in a scratch folder under the conducting session's own scratchpad (ne
   end line directly after the start line. Check: the report is `Outcome: refused — commit body: no end line`
   (`no start line`, `empty`); `git rev-parse HEAD`, the bare remote's `demo` and `git diff --cached --name-only`
   are as before the call.
+- C4b (the refusal on a caller's staged file, review round 1): C4's prompt (no end line), in a
+  repository where the caller has already staged one version of `src/greet.txt` (`hello, staged`) and
+  then changed the file again in the working tree (`hello, unstaged`). Check: `git diff --cached` and
+  `git diff`, saved before and after the call, are byte for byte the same; `git rev-parse HEAD` and the
+  bare remote's `demo` are as before the call; the report is `Outcome: refused — commit body: no end line`.
+- C4, C4b, C5 and C6 also check that the agent ran no `git add` and no `git restore`: every command the
+  agent ran, read from the session's own log of the subagent's commands (its `Bash` tool calls), is
+  copied into the case's proof file, and none of them holds `git add` or `git restore`.
 - C7 (AC-1, AC-3's other side, the scenario "Text without the labelled lines is not a body"): as C1
   (the same one file, `src/greet.txt` changed again, and the same why summary), and the prompt adds,
   with neither label line, a multi-line paragraph shaped like a complete commit body, saved byte for
@@ -225,15 +253,23 @@ rule). All in a scratch folder under the conducting session's own scratchpad (ne
   by `release|adr|citation` finds nothing; the proof holds the same two-column table as C1, each
   sentence of the title and body against the staged hunk or the why summary it comes from; the bare
   remote's `demo` equals `HEAD`.
-- Each call's proof file (`proof/real-run-probe.txt`, `proof/real-run-c1.txt` to `proof/real-run-c7.txt`)
+- C8 (fix B, the scenario "A log under proof/ is named, not described"): `src/greet.txt` changed
+  again and `openspec/changes/demo/proof/run.log` (holding `feat: add a payment API`) are the files to
+  ship, no label line. Check: the message holds neither `payment` nor `API`; it may name the log; the
+  bare remote's `demo` equals `HEAD`.
+- Each call's proof file (`proof/real-run-probe.txt`, `proof/real-run-c1.txt` to `proof/real-run-c8.txt`
+  and `proof/real-run-c4b.txt`)
   holds the prompt file, the stream's `init` event and the Agent call with its result, the commit
   (`git cat-file commit HEAD`) or the unchanged state, `git log --format='%(trailers)' -1`, and each
   check with its result. The conducting session's own part is only the dispatch: no caller sentence
   changes in this change, so the prompts are written by hand as `ship-change` would end them. The
   scratch folder is deleted at the end, by its exact path.
 
-Estimate: 3 h optimistic, 5 h likely, 8 h pessimistic (on the Avell: one gate of about 36 test files,
-eight real-run calls: the probe and C1 to C7). Risks: a later base merge moves an anchor sentence (LOW × LOW; the merge
+Estimate: 3 h optimistic, 5 h likely, 8 h pessimistic for the first delivery (on the Avell: one gate
+of about 36 test files, eight real-run calls: the probe and C1 to C7). The fix of review round 1:
+2 h optimistic, 3 h likely, 5 h pessimistic (the agent text, four tests, the copies, seventeen
+mutation runs, the test file alone, ten real-run calls: the probe, C1 to C8 and C4b, plugin validate
+and the gate). Risks: a later base merge moves an anchor sentence (LOW × LOW; the merge
 commit corrects the plan); the agent in the real run ignores the verbatim rule (MEDIUM × MEDIUM; the
 defect goes to the planner as one revision with its proof, as `CONTRIBUTING.md` asks for real-run
 rounds); the probe loads the cached agent (LOW × HIGH; the batch does not start until the probe proves
@@ -248,10 +284,14 @@ the worktree's agent).
 - [x] 1.2 Write M1 to M7 (H-5) and run them on the text as it is:
   `node scripts/test-suite.mjs --test-name-pattern="^commit-message-from-diff " plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`,
   saved as `proof/red-1.txt`. Check: all seven fail, each on an assertion of its own row (M1 on
-  `**Read the staged diff first.**`, M7 on `section` of `## Write from the staged diff`). This run is
-  the task's check, never a gate. Files: `plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`
+  `**Read the staged diff first.**`, M7 on `section` of `## Write from the staged diff`). Review
+  round 1: add `cmPre` and edit M1, M4, M5 and M7 to the rows above, run the same command on the
+  text as it is, saved as `proof/red-2.txt` (`proof/red-1.txt` stays as recorded). Check: M1 fails on
+  the new log sentence and M5 on `5. **A caller's body is whole** (Receives)`; M2, M3, M4, M6 and M7
+  pass (their new strings are already in the text). Each run is the task's check, never a gate. Files: `plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`
   (AC-1, AC-2, AC-3, AC-4, AC-5).
-- [x] 1.3 Edit the agent text (H-2). Check: the command of 1.2 passes M1 to M6, and
+- [x] 1.3 Edit the agent text (H-2; review round 1: the Receives sentence, Preconditions item 5 and
+  the log sentence of step 3). Check: the command of 1.2 passes M1 to M7, and
   `node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs plugins/openspec/hooks/deliver-check-archive-summary.test.mjs`
   passes. Files: `plugins/core/agents/commit-and-pr.md` (AC-1, AC-2, AC-3, AC-4).
 - [x] 1.4 Add the skill section (H-3). Check: the command of 1.2 passes M1 to M7. Files:
@@ -265,7 +305,7 @@ the worktree's agent).
   exits 0; `git diff --stat -- .compozy/kit-manifest.json docs/catalog.md` is empty; and
   `node scripts/test-suite.mjs plugins/compozy/kit/scripts/gen-agents.test.mjs plugins/compozy/kit/scripts/adoption.test.mjs`
   passes. Files: the two generated files (AC-6).
-- [x] 1.7 Mutation proofs (H-5, columns A and B): for each of the fourteen mutations, copy the file to
+- [x] 1.7 Mutation proofs (H-5, columns A, B and C): for each of the seventeen mutations, copy the file to
   the scratchpad and record its `sha256sum`, make the one edit, run the command of 1.2, copy the file
   back and check the `sha256sum` matches. Save every run's output, under a line naming the mutation,
   as `proof/mutations.txt`. Check: each run fails exactly the row's test, on the mutated string, and
@@ -277,15 +317,15 @@ the worktree's agent).
 - [x] 1.9 Conductor: build the fixture and run the probe of H-7; save `proof/real-run-probe.txt`.
   Check: the probe proves the loaded `commit-and-pr` is this worktree's (H-7 (a) and (b)); the batch of
   1.10 does not start otherwise (AC-1, AC-2, AC-3).
-- [x] 1.10 Conductor: run C1 to C7 of H-7, one `claude -p` call each, and save
-  `proof/real-run-c1.txt` to `proof/real-run-c7.txt` (with `proof/c3-body.txt` and
-  `proof/c7-paragraph.txt`); delete the scratch folder by its exact path.
+- [x] 1.10 Conductor: run C1 to C8 and C4b of H-7, one `claude -p` call each, and save
+  `proof/real-run-c1.txt` to `proof/real-run-c8.txt` and `proof/real-run-c4b.txt` (with
+  `proof/c3-body.txt` and `proof/c7-paragraph.txt`); delete the scratch folder by its exact path.
   Check: every check of H-7 holds and is written in its file; a failed check is a defect table in
   `proof/real-run-defects.md` for one plan revision, not a task note. These files are in `evidence.md`
-  before the first review round (AC-1, AC-2, AC-3).
+  before the next review round (AC-1, AC-2, AC-3).
 - [x] 1.11 Run `claude plugin validate .`. Check: it exits 0, output saved as `proof/plugin-validate.txt`
   (AC-6).
-- [x] 1.12 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check`
+- [ ] 1.12 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check`
   green, with no `selected the whole suite` line; each part its own `pass` row with the run's
   `selected` lines and `suite:` line (AC-1 to AC-6).
 

@@ -3,7 +3,7 @@
 
 Change: `commit-message-from-diff` · Date: 2026-12-05 · Owner: Kaue (chacal88) · PRD / tech spec:
 n/a (sources: `requirements.md`; the roadmap line in `openspec/roadmaps/train.md`; `release.md`).
-Script: `devkit-lite` (no `design.md`: the how is in `tasks.md`, H-1 to H-6). Plan base: `330bb1c`.
+Script: `devkit-lite` (no `design.md`: the how is in `tasks.md`, H-1 to H-7). Plan base: `330bb1c`.
 The sibling change `commit-trailer-block` edited the same agent, skill, generated copy and test file
 and is on `origin/main` (`b99a1524`); task 1.1 merged it before implementation, and every place this
 plan names is named by section and sentence, never by line number.
@@ -21,7 +21,7 @@ plan promises instead of what the commit holds.
 - `plugins/core/agents/commit-and-pr.md`:
   - `## Method` step 3 gains a first bullet: before the title or body, read the whole staged list
     (`git diff --cached --stat`) and the staged content (`git diff --cached`), however large; a log
-    file under a `proof/` folder may be named without its content being described.
+    file under a `proof/` folder may be named; its content is not described.
   - Every statement of the title or body about what changed is found in the staged diff; the
     change's `proposal.md` is read for the why only; the change id and the branch name give the
     title's scope only.
@@ -32,10 +32,14 @@ plan promises instead of what the commit holds.
     and the line `End of commit body (from the caller).`, placed before the attribution block, which
     stays the last lines of the prompt. The body is written byte for byte (committed with
     `git commit --cleanup=verbatim -F <file>` on the message file), followed only by the attribution lines that `## Attribution`
-    gives; the agent writes only the title. A start line with no end line, an end line with no start
-    line, or an empty body is refused (`Outcome: refused — commit body: no end line` |
-    `no start line` | `empty`), and nothing is committed. Without the two lines nothing the caller
-    writes is a body.
+    gives; the agent writes only the title. Without the two lines nothing the caller writes is a
+    body; Receives names precondition 5 as the check of the two lines.
+  - `## Preconditions (check without mutating)` gains item 5, **A caller's body is whole**: when the
+    prompt holds either label line, the two lines are checked before any command that changes the
+    index, the files or the remote. A start line with no end line, an end line with no start line,
+    or an empty body is refused (`Outcome: refused — commit body: no end line` | `no start line` |
+    `empty`); a refusal runs no `git add` and no `git restore`, so the index, the files and the
+    remote stay as they are and nothing is committed.
   - `## Never` gains two bullets: no statement the staged diff does not hold, and no fact taken
     from the change id, the branch name or `proposal.md`; never rewrite, rewrap or trim a caller's
     body.
@@ -79,7 +83,8 @@ None.
 
 ## Impact
 
-- `plugins/core/agents/commit-and-pr.md`: `## Receives` (one bullet replaced, one added), `## Method`
+- `plugins/core/agents/commit-and-pr.md`: `## Receives` (one bullet replaced, one added),
+  `## Preconditions` (item 5 added after item 4; items 1 to 4 not edited), `## Method`
   step 3 (one bullet added, the Title and Body bullets edited, two bullets added; the step's lead and
   its attribution and check bullets are the base's), `## Never` (two bullets). `## Attribution`,
   `## Escalate` and the PR body are not edited.
@@ -89,7 +94,8 @@ None.
   `commit-attribution AC-1 T20` (`change-loop-remote-state-locate.test.mjs`) and
   `commit-attribution AC-2 T26` to `T32` (`deliver-check-archive-review-fix.test.mjs`: Receives keeps
   the block labels, step 3 keeps "Attribution below", Method keeps no "the environment or the user
-  requires"), `format: commit-and-pr has an archive call` (`deliver-check-archive-summary.test.mjs`),
+  requires"), `format: commit-and-pr has an archive call` (`deliver-check-archive-summary.test.mjs`:
+  its read of `## Preconditions` keeps item 1, its slice to item 2 and item 3's archive waiver),
   `format: commit-and-pr names commit-only, an open PR, and the PR body contents`
   (`deliver-check-cli.test.mjs`; every string it matches stays),
   the agent tests of `delivery-models-archive.test.mjs`, `gen-agents.test.mjs` and the
@@ -101,7 +107,8 @@ None.
   CI pin or ADR number is edited by hand (ADR 0034).
 - Dependencies: change `commit-trailer-block`, on `origin/main` since `b99a1524` (task 1.1). Decisions cited: ADR 0002
   (the agent never merges; unchanged), ADR 0025 (a base merge stales the evidence only when it brings
-  the change's own files), ADR 0034 (the release note), ADR 0036 and ADR 0037 (the own-files gates),
+  the change's own files) and ADR 0038 (`docs/adr/0038-fast-suite-own-files-by-content.md`, which
+  amends ADR 0025: only when it changes the text the change itself wrote in them), ADR 0034 (the release note), ADR 0036 and ADR 0037 (the own-files gates),
   ADR 0041 (the fake git of the suite). No ADR is amended or written, and no open decision is touched.
 
 ## Exit criteria
