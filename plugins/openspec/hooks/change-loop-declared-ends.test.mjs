@@ -1,8 +1,10 @@
-// coordinator-loop-fixes: the loop-level tests of the steps and ends the session declares outside the stage gates (design
+// node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-declared-ends.test.mjs
+// slow-files-split-2: part 1 of 2 of change-loop-declared.test.mjs, split at its section headings: every section but AC-7. The other part is change-loop-declared-rounds.test.mjs; what they share is in test-fixtures.mjs, change-loop-fixtures.mjs, roadmap-loop-fixtures.mjs and change-loop-declared-fixtures.mjs.
+// The header of the file before the split: coordinator-loop-fixes: the loop-level tests of the steps and ends the session declares outside the stage gates (design
 // D-1 to D-16): the `reply` and `declare` commands of change-loop.mjs and roadmap-loop.mjs, the stop hook on a transcript that
 // holds their output, the state a declared end gives, and the devkit skills' text. Every test is named
 // `coordinator-loop-fixes AC-<n> T<k> ...` after the design's D-16 table. Run by `node scripts/test-suite.mjs`, in a process of
-// its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-declared.test.mjs`.
+// its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-declared-ends.test.mjs`.
 //
 // This file imports only fixtures modules, never a test file. It reads the modules under test through namespace imports, so it
 // loads before an export it tests exists; every folder it makes goes through test-tmp.mjs (by the fixtures' helpers).
@@ -15,7 +17,7 @@ import { tmpFolder } from './test-tmp.mjs';
 import {
   planChange, transcriptOf, typedLine, runLine, toolResultLine, stopInput, sandbox, cleanEnvLoop as cleanEnv,
   cmd, FLAGS, projectWith, roadmapText, putRun, stateOf, runFileOf,
-  git, put, commitAll, head as stageHead, rowOf, run, endOf, scenario, conflictOnTest, mergeIntoSupport, resolveSupport, reviewResolution,
+  git, put, commitAll, head as stageHead, rowOf,
   gitRepo, fakeGh, tasksText, roundRepo, jsonOf,
 } from './test-fixtures.mjs';
 import { hook, skillText, section, deliveredChange, check, next as loopNext, parsed, build, TDD, COMMIT, REPO_ROOT, prJson } from './change-loop-fixtures.mjs';
@@ -23,19 +25,19 @@ import { inFlight } from './roadmap-loop-fixtures.mjs';
 import * as CL from './change-loop.mjs';
 import * as DC from './deliver-check.mjs';
 import * as GUARD from './guard.mjs';
-import { fakeGitFile, realGit, fakeGitEnv, afterChild } from '../../../scripts/git-fake.mjs';
+import { errorOf, declare, linesOf, recordOf, stepsOf, withTasks } from './change-loop-declared-fixtures.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
 
 const LANGS = ['en', 'pt-BR'];
 const reply = (argv, lang = 'en') => CL.main(['reply', ...argv, '--lang', lang], { cwd: tmpFolder('devkit-declared-reply-'), env: cleanEnv });
-const errorOf = (r) => JSON.parse(r.stdout).error;
 const DECISION = 'the dependency upgrade';
 
 // ---------------------------------------------------------------- AC-1: the two new owner waits (D-1)
 // Invariant: `reply waiting-pause` and `reply waiting-owner-decision` print `devkit-end: <id> waiting-for-owner` first, then the
 // reply in the person's language, exit 0; a key outside DECLARED prints no marker; a key DECLARED records goes through declare.
-// Layer: the loop CLI (`main` of change-loop.mjs and roadmap-loop.mjs). Suite: change-loop-declared.
+// Layer: the loop CLI (`main` of change-loop.mjs and roadmap-loop.mjs). Suite: change-loop-declared-ends.
 
 test('coordinator-loop-fixes AC-1 T1 reply waiting-pause prints the end line first, then the reply, in both languages', () => {
   for (const lang of LANGS) {
@@ -95,7 +97,7 @@ test('coordinator-loop-fixes AC-1 T114 RECORDED_KEYS of deliver-check.mjs are th
 
 // ---------------------------------------------------------------- AC-1: the state a declared wait gives (D-1)
 // Invariant: a declared `waiting-pause` or `waiting-owner-decision` is a wait for the owner at its gate, as every other wait.
-// Layer: changeState, the one place a change's state is derived (ADR 0017). Suite: change-loop-declared.
+// Layer: changeState, the one place a change's state is derived (ADR 0017). Suite: change-loop-declared-ends.
 
 test('coordinator-loop-fixes AC-1 T6 changeState reads a declared pause and a declared decision as waits for the owner, each at its gate', () => {
   assert.equal(CL.GATE_OF_WHY['waiting-pause'], 'pause');
@@ -112,7 +114,7 @@ test('coordinator-loop-fixes AC-1 T6 changeState reads a declared pause and a de
 
 // ---------------------------------------------------------------- AC-1: the roadmap's record of a declared wait (D-1)
 // Invariant: `roadmap-loop.mjs reply` records `run.declared[id]` with the end and gate of the key's DECLARED row.
-// Layer: the loop CLI (`main` of roadmap-loop.mjs) and its run file. Suite: change-loop-declared.
+// Layer: the loop CLI (`main` of roadmap-loop.mjs) and its run file. Suite: change-loop-declared-ends.
 
 const roadmapRun = () => {
   const root = projectWith(roadmapText('[ ] a', '[ ] b'));
@@ -143,7 +145,7 @@ test('coordinator-loop-fixes AC-1 T8 roadmap-loop reply waiting-owner-decision r
 // ---------------------------------------------------------------- AC-1, AC-2: the stop hook after a declared end (D-1, D-2)
 // Invariant: the stop lock lets a turn end at the first attempt after the session's own declared end of the run's change, and
 // refuses it once (`stage-ready`) when the record holds no such end, or an end that names another change. Layer: `guard.mjs stop`
-// on a transcript, a planner stage of `feat` ready. Suite: change-loop-declared.
+// on a transcript, a planner stage of `feat` ready. Suite: change-loop-declared-ends.
 
 const readyChange = () => planChange({ have: ['requirements', 'decisions'] });
 const stopAfter = (root, lines, env = {}) => {
@@ -191,7 +193,7 @@ test('coordinator-loop-fixes AC-2 T23 an end line naming the run\'s change lets 
 
 // ---------------------------------------------------------------- AC-1: the skills' text (D-1, "The skill")
 // Invariant: the devkit skill's Loop and its roadmap item 3 name the two new reply keys, the decision travels as `decision`,
-// never `what`. Layer: the skills' text. Suite: change-loop-declared.
+// never `what`. Layer: the skills' text. Suite: change-loop-declared-ends.
 
 test('coordinator-loop-fixes AC-1 T12 the skills name reply waiting-pause and waiting-owner-decision, the decision never as what', () => {
   const md = skillText();
@@ -211,22 +213,9 @@ test('coordinator-loop-fixes AC-1 T12 the skills name reply waiting-pause and wa
 // phase's gate, then prints the action that follows: the implementer's `fix-gate` after the first red of the phase, the blocked end
 // `tests-red` after a second; `next` never gives `fix-gate`. A key whose row is `reply`, or no row, is a usage error, and an
 // unreadable record refuses with nothing written. Layer: the loop CLI (`main` of change-loop.mjs) on a delivered change in a
-// worktree, and the stop hook on its output. Suite: change-loop-declared.
+// worktree, and the stop hook on its output. Suite: change-loop-declared-ends.
 
-const declare = (cwd, env, key, params = [], lang = 'en') => CL.main(['declare', 'feat', key, '--lang', lang, ...params.flatMap((p) => ['--param', p])], { cwd, env });
-const linesOf = (r) => r.stdout.split('\n');
-const recordOf = (wt) => join(wt, 'openspec', 'changes', 'feat', 'declared.json');
-const stepsOf = (wt) => JSON.parse(readFileSync(recordOf(wt), 'utf8')).steps;
 const GATE_1 = ['## 1. First', '- [x] 1.1 code', '- [ ] 1.2 Gate: `true` green'];
-
-// A delivered change (`deliveredChange`) whose tasks.md is `lines`, committed with its stage header at the code's commit.
-function withTasks(lines) {
-  const d = deliveredChange({ checks: [check('build', 'pass')] });
-  const sha = git(d.wt, 'rev-parse', 'HEAD');
-  put(d.wt, { 'openspec/changes/feat/tasks.md': `${stageHead('tasks', sha)}# Tasks\n\n${lines.join('\n')}\n` });
-  commitAll(d.wt, 'tasks');
-  return d;
-}
 
 test('coordinator-loop-fixes AC-1 T10 declare refuses a reply key and a key the table lacks, as usage errors', () => {
   const cwd = tmpFolder('devkit-declared-usage-');
@@ -338,260 +327,10 @@ test('coordinator-loop-fixes AC-10 T31 the skill\'s gate item and the roadmap it
   assert.ok(tickGate.includes('roadmap-loop.mjs" reply blocked --param id=<id> --param why=tests-red --param phase=<n>'), tickGate);
 });
 
-// ---------------------------------------------------------------- AC-7: one more review round on the owner's word (D-4)
-// Invariant: at the code review's deadlock (the blocked `ceiling` end of the `review` stage) or the resolution review's (the
-// `waiting-review-dispute` end with `detail.resolution`), `declare review-round` with the owner's words (`--stdin words` or `--param words`) records one round of that
-// review's scope and prints the action that follows, which then runs exactly one more round; away from a deadlock, or without the
-// owner's words, it refuses and records nothing. Layer: the loop CLI on a delivered change in a worktree, `decide`, and
-// `deadlockScope`. Suite: change-loop-declared.
-
-const WORDS = 'one more round';
-// A delivered change whose code review failed at rounds 1 and 2, `code-quality-reviewer` rejecting at the head the reviews were
-// written on (only the review record is committed after it, so the rejection stays current): the `review` stage's header
-// `result=failed attempt=2`, committed after a `result=failed attempt=1` take.
-function deadlocked() {
-  const d = deliveredChange({ checks: [check('build', 'pass')] });
-  const sha = git(d.wt, 'rev-parse', 'HEAD');
-  const rejected = (at) => `Verdict: rejected\nCommit: ${at}\n\n# Review\n\n### Findings\n- [blocking] F1 src/feat.ts:1 a thing is wrong\n`;
-  put(d.wt, {
-    'openspec/changes/feat/reviews/code-quality-reviewer.md': rejected(sha),
-    'openspec/changes/feat/review.md': `${stageHead('review', sha, 'failed', 1)}Consensus: FAIL (round 1/2)\n`,
-  });
-  commitAll(d.wt, 'review round 1');
-  put(d.wt, { 'openspec/changes/feat/review.md': `${stageHead('review', sha, 'failed', 2)}Consensus: FAIL (round 1/2)\n\nConsensus: FAIL (round 2/2)\n` });
-  commitAll(d.wt, 'review round 2');
-  return { ...d, sha, rejected };
-}
-const isCeilingOfReview = (action) => action.kind === 'end' && action.end.state === 'blocked' && action.end.why === 'ceiling' && action.stage === 'review';
-
-test('coordinator-loop-fixes AC-7 T38 at the code review\'s deadlock declare review-round records round 3 and hands fix-review', () => {
-  const { t, wt, env } = deadlocked();
-  assert.ok(isCeilingOfReview(parsed(loopNext(t.main, [], env)).action), 'the deadlock first');
-  const r = declare(t.main, env, 'review-round', [`words=${WORDS}`]);
-  assert.equal(r.code, 0, r.stdout + r.stderr);
-  assert.equal(linesOf(r)[0], 'devkit-run: feat');
-  const { action } = parsed(r);
-  assert.deepEqual([action.kind, action.step, action.agent], ['agent', 'fix-review', TDD]);
-  assert.deepEqual(action.declared, { key: 'review-round', reply: CL.render('en', 'review-round-authorized', { id: 'feat', round: 3 }) });
-  const steps = stepsOf(wt);
-  assert.equal(steps.length, 1);
-  assert.deepEqual([steps[0].key, steps[0].scope, steps[0].round, steps[0].words], ['review-round', 'review', 3, WORDS]);
-});
-
-test('coordinator-loop-fixes AC-7 T39 without the owner\'s words declare review-round records nothing and the deadlock stays', () => {
-  const { t, wt, env } = deadlocked();
-  for (const params of [[], ['words=']]) {
-    const r = declare(t.main, env, 'review-round', params);
-    assert.equal(r.code, 3, r.stdout);
-    assert.equal(errorOf(r), 'declare-no-words');
-    assert.equal(JSON.parse(r.stdout).reply, CL.render('en', 'declare-no-words', { id: 'feat' }));
-  }
-  assert.equal(existsSync(recordOf(wt)), false);
-  assert.ok(isCeilingOfReview(parsed(loopNext(t.main, [], env)).action));
-});
-
-test('coordinator-loop-fixes AC-7 T40 away from a deadlock, and a second call right after the first, declare review-round is refused', () => {
-  const away = withTasks(['## 1. First', '- [ ] 1.1 code']);
-  const r = declare(away.t.main, away.env, 'review-round', [`words=${WORDS}`]);
-  assert.equal(r.code, 3, r.stdout);
-  assert.equal(errorOf(r), 'declare-not-at-deadlock');
-  assert.equal(JSON.parse(r.stdout).reply, CL.render('en', 'declare-not-at-deadlock', { id: 'feat' }));
-  assert.equal(existsSync(recordOf(away.wt)), false);
-  const { t, wt, env } = deadlocked();
-  assert.equal(declare(t.main, env, 'review-round', [`words=${WORDS}`]).code, 0);
-  const before = readFileSync(recordOf(wt), 'utf8');
-  const again = declare(t.main, env, 'review-round', [`words=${WORDS}`]);
-  assert.equal(again.code, 3, again.stdout);
-  assert.equal(errorOf(again), 'declare-not-at-deadlock');
-  assert.equal(readFileSync(recordOf(wt), 'utf8'), before);
-});
-
-// The owner's words reach the record through standard input, so no character of them reaches the shell (review round 1,
-// code-quality F1; the `--stdin` of reply, jira-entry-followups D-5). `--param words` stays for a caller with no shell between.
-const SHELL_WORDS = 'yes, one more: `touch y` and $(touch x), the owner\'s "last" round';
-const declareStdin = (cwd, env, stdin, extra = []) => CL.main(['declare', 'feat', 'review-round', '--lang', 'en', ...extra, '--stdin', 'words'], { cwd, env, stdin });
-
-test('coordinator-loop-fixes AC-7 T143 declare review-round --stdin words records the owner\'s words byte for byte, as --param words does', () => {
-  const viaStdin = deadlocked();
-  const r = declareStdin(viaStdin.t.main, viaStdin.env, `${SHELL_WORDS}\n`);
-  assert.equal(r.code, 0, r.stdout + r.stderr);
-  assert.equal(parsed(r).action.step, 'fix-review');
-  assert.equal(stepsOf(viaStdin.wt)[0].words, SHELL_WORDS, 'one final line break removed, every other byte kept');
-  const viaParam = deadlocked();
-  assert.equal(declare(viaParam.t.main, viaParam.env, 'review-round', [`words=${SHELL_WORDS}`]).code, 0);
-  assert.equal(stepsOf(viaParam.wt)[0].words, SHELL_WORDS, '--param words still records the words');
-});
-
-test('coordinator-loop-fixes AC-7 T144 a spawned declare review-round --stdin words reads the words from a quoted heredoc', () => {
-  const { t, wt, env } = deadlocked();
-  const script = `node '${join(REPO_ROOT, 'plugins', 'openspec', 'hooks', 'change-loop.mjs')}' declare feat review-round --stdin words --lang en <<'DEVKIT_ARGS'\n${SHELL_WORDS}\nDEVKIT_ARGS\n`;
-  const r = spawnSync('bash', ['-c', script], { cwd: t.main, encoding: 'utf8', env: fakeGitEnv(env) });
-  afterChild();
-  assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.equal(linesOf({ stdout: r.stdout })[0], 'devkit-run: feat');
-  assert.equal(stepsOf(wt)[0].words, SHELL_WORDS);
-  for (const f of ['x', 'y']) assert.equal(existsSync(join(t.main, f)), false, `no command of the words ran: no file ${f} in the shell's folder`);
-});
-
-test('coordinator-loop-fixes AC-7 T145 declare --stdin refuses another name, the words named twice and an empty input, recording nothing', () => {
-  const { t, wt, env } = deadlocked();
-  const cases = [
-    { name: 'another name', extra: [], stdin: 'text', args: ['declare', 'feat', 'review-round', '--lang', 'en', '--stdin', 'decision'], message: 'declare --stdin reads only words' },
-    { name: 'a bad name', extra: [], stdin: 'text', args: ['declare', 'feat', 'review-round', '--lang', 'en', '--stdin', 'Words'], message: '--stdin needs a parameter name of letters, starting with a lower-case one' },
-    { name: 'the words twice', extra: ['--param', 'words=x'], stdin: 'text', message: '--param words and --stdin words name the same parameter' },
-    { name: 'an empty input', extra: [], stdin: '\n', message: 'declare --stdin words needs the text on standard input' },
-  ];
-  for (const c of cases) {
-    const r = c.args ? CL.main(c.args, { cwd: t.main, env, stdin: c.stdin }) : declareStdin(t.main, env, c.stdin, c.extra);
-    assert.equal(r.code, 3, `${c.name}: ${r.stdout}`);
-    assert.ok(r.stderr.includes(c.message), `${c.name}: ${r.stderr}`);
-    assert.doesNotMatch(r.stdout, /devkit-(run|end):/, c.name);
-  }
-  assert.equal(existsSync(recordOf(wt)), false, 'nothing recorded');
-  assert.ok(isCeilingOfReview(parsed(loopNext(t.main, [], env)).action), 'the deadlock stays');
-});
-
-test('coordinator-loop-fixes AC-7 T111 one authorized round runs a round 3 through the loop, and its failure is the deadlock again', () => {
-  const { t, wt, env, rejected } = deadlocked();
-  const stuck = loopNext(t.main, [], env);
-  assert.equal(stuck.code, 2, stuck.stdout);
-  assert.ok(isCeilingOfReview(parsed(stuck).action));
-  assert.equal(parsed(declare(t.main, env, 'review-round', [`words=${WORDS}`])).action.step, 'fix-review', 'the record is no plan fix');
-  put(wt, { 'src/feat.ts': 'fixed\n' });
-  git(wt, 'commit', '-q', '-m', 'fix', '--', 'src/feat.ts');
-  const fix = git(wt, 'rev-parse', 'HEAD');
-  put(wt, { 'openspec/changes/feat/evidence.md': `${stageHead('evidence', fix)}Commit: ${fix}\n\n# Evidence\n\n### Acceptance\n| AC | proof | result |\n|---|---|---|\n| AC-1 | proof | pass: t |\n` });
-  const commit = parsed(loopNext(t.main, [], env)).action;
-  assert.deepEqual([commit.kind, commit.step], ['agent', 'commit'], JSON.stringify(commit));
-  commitAll(wt, 'the record and the evidence');
-  const review = parsed(loopNext(t.main, [], env)).action;
-  assert.deepEqual([review.kind, review.step, review.detail.round, review.detail.limit], ['session', 'review', 3, 3]);
-  const at = git(wt, 'rev-parse', 'HEAD');
-  put(wt, {
-    'openspec/changes/feat/reviews/code-quality-reviewer.md': rejected(at),
-    'openspec/changes/feat/reviews/test-coverage-reviewer.md': `Verdict: approved\nCommit: ${at}\n\n# Review\n`,
-    'openspec/changes/feat/review.md': `${stageHead('review', at, 'failed', 3)}Consensus: FAIL (round 2/2)\n\nConsensus: FAIL (round 3/3)\n`,
-  });
-  commitAll(wt, 'review round 3');
-  const again = loopNext(t.main, [], env);
-  assert.equal(again.code, 2, again.stdout);
-  const end = parsed(again).action;
-  assert.ok(isCeilingOfReview(end), JSON.stringify(end));
-  assert.equal(end.params.attempt, 3);
-});
-
-test('coordinator-loop-fixes AC-7 T112 deadlockScope names the review the owner\'s word answers, and nothing else', () => {
-  const dispute = (extra) => build(rowOf('stop-review-deadlock', { reviewers: ['code-quality-reviewer'], ...extra }));
-  assert.equal(CL.deadlockScope(dispute({ resolution: true })), 'resolution');
-  assert.equal(CL.deadlockScope(dispute()), 'review');
-  const ceiling = (stage, flow) => run({ ...(flow ? { flow } : {}), rep: { end: endOf('blocked', stage, 'ceiling-reached', { stage, attempt: 2, failures: 2, ceiling: 2 }) } });
-  const codeReview = ceiling('review');
-  assert.deepEqual([codeReview.end.why, codeReview.role], ['ceiling', 'review-bench']);
-  assert.equal(CL.deadlockScope(codeReview), 'review');
-  const project = JSON.parse(readFileSync(join(REPO_ROOT, 'plugins', 'openspec', 'schemas', 'devkit-project', 'flow.json'), 'utf8'));
-  const adr = ceiling('review', project);
-  assert.equal(adr.role, 'adr-reviewer');
-  for (const [what, action] of [
-    ['the readiness at its ceiling', ceiling('readiness')], ['the evidence at its ceiling', ceiling('evidence')], ['an ADR review at its ceiling', adr],
-    ['a review with no progress', run({ rep: { end: endOf('blocked', 'review', 'no-progress', { stage: 'review' }) } })],
-    ['an agent step', build(rowOf('implement', { phase: 1 }))],
-  ]) assert.equal(CL.deadlockScope(action), null, what);
-});
-
-test('coordinator-loop-fixes AC-7 T95 decide on a resolution deadlock carries detail.resolution; the code review\'s carries no detail', () => {
-  const res = build(rowOf('stop-review-deadlock', { reviewers: ['code-quality-reviewer'], resolution: true }));
-  assert.deepEqual([res.kind, res.end.state, res.end.why, res.detail], ['end', 'waiting-for-owner', 'waiting-review-dispute', { resolution: true }]);
-  const code = build(rowOf('stop-review-deadlock', { reviewers: ['code-quality-reviewer'] }));
-  assert.equal(code.end.why, 'waiting-review-dispute');
-  assert.equal(Object.hasOwn(code, 'detail'), false);
-});
-
-// A two-prs change (`scenario`) whose stage files all passed at its code commit, both pull requests open, the test branch in conflict
-// and the resolution on the support branch still rejected after round 2: the loop's next action is the resolution's deadlock.
-function resolutionDeadlock() {
-  const s = scenario();
-  const code = git(s.wt, 'rev-parse', 'HEAD~1');
-  const dir = 'openspec/changes/feat/';
-  put(s.wt, {
-    [`${dir}requirements.md`]: `${stageHead('requirements', code)}# Requirements\n`,
-    [`${dir}specs/s/spec.md`]: `${stageHead('specs', code)}# Spec\n`,
-    [`${dir}tasks.md`]: `${stageHead('tasks', code)}# Tasks\n\n## 1. Phase\n\n- [x] 1.1 code\n`,
-    [`${dir}evidence.md`]: `${stageHead('evidence', code)}${readFileSync(join(s.wt, dir, 'evidence.md'), 'utf8')}`,
-    [`${dir}review.md`]: `${stageHead('review', code)}Consensus: PASS (round 1/2)\n`,
-  });
-  commitAll(s.wt, 'stage headers');
-  git(s.wt, 'push', '-q', 'origin', 'feat');
-  s.openBoth();
-  conflictOnTest(s);
-  mergeIntoSupport(s, s.next());
-  const resolved = resolveSupport(s.next());
-  reviewResolution(s, resolved, {
-    verdict: { 'code-quality-reviewer': 'rejected' }, findings: { 'code-quality-reviewer': '- [blocking] F1 src/a.ts:1 a line of the task branch was lost\n' }, consensus: 'FAIL (round 2/2)',
-  });
-  return s;
-}
-
-test('coordinator-loop-fixes AC-7 T96 declare review-round answers the deadlock in front of the owner: the resolution\'s, or the code review\'s', (t) => {
-  realGit(t);
-  const s = resolutionDeadlock();
-  const stuck = parsed(loopNext(s.wt, [], s.env)).action;
-  assert.deepEqual([stuck.kind, stuck.end?.why, stuck.detail], ['end', 'waiting-review-dispute', { resolution: true }], JSON.stringify(stuck));
-  const r = declare(s.wt, s.env, 'review-round', [`words=${WORDS}`]);
-  assert.equal(r.code, 0, r.stdout + r.stderr);
-  // D-1 (plan revision of 2026-11-24): the uncommitted record is a change-folder file the pull request lacks, so the
-  // delivery checker's item 5 gives `push` first; the push is the resolution path's commit of the owner's words.
-  const pushed = parsed(r).action;
-  assert.equal(pushed.step, 'push', JSON.stringify(pushed));
-  assert.match(pushed.brief, /uncommitted files in the change folder: [^"]*openspec\/changes\/feat\/declared\.json/, 'the push names the record');
-  const steps = stepsOf(s.wt);
-  assert.deepEqual(steps.map((x) => [x.key, x.scope, x.round]), [['review-round', 'resolution', 3]]);
-  assert.equal(parsed(loopNext(s.wt, [], s.env)).action.step, 'push', 'push while the record is uncommitted');
-  git(s.wt, 'add', 'openspec/changes/feat/declared.json');
-  git(s.wt, 'commit', '-q', '-m', 'the owner\'s words', '--', 'openspec/changes/feat/declared.json');
-  git(s.wt, 'push', '-q', 'origin', 'feat');
-  assert.equal(parsed(loopNext(s.wt, [], s.env)).action.step, 'fix-resolution', 'fix-resolution once the record is committed and pushed');
-  const code = deadlocked();
-  assert.equal(declare(code.t.main, code.env, 'review-round', [`words=${WORDS}`]).code, 0);
-  assert.deepEqual(stepsOf(code.wt).map((x) => [x.scope, x.round]), [['review', 3]]);
-});
-
-test('coordinator-loop-fixes AC-7 T97 collectState on a two-prs change: the resolution\'s limit counts only its own authorized rounds', (t) => {
-  realGit(t);
-  const s = scenario();
-  s.openBoth();
-  const write = (scope) => writeFileSync(recordOf(s.wt), JSON.stringify({ version: 1, steps: [{ key: 'review-round', scope, round: 3, words: WORDS, at: '2026-11-24T10:00:00.000Z' }] }));
-  assert.equal(s.state().twoPrs.resolution.limit, 2, 'no record');
-  write('resolution');
-  assert.equal(s.state().twoPrs.resolution.limit, 3, 'one resolution entry');
-  write('review');
-  assert.equal(s.state().twoPrs.resolution.limit, 2, 'only a review entry');
-});
-
-test('coordinator-loop-fixes AC-7 T44 the skills name declare review-round from the owner\'s own typed message, and pass the limit', () => {
-  const ship = readFileSync(join(REPO_ROOT, 'plugins', 'openspec', 'skills', 'ship-change', 'SKILL.md'), 'utf8').split('\n');
-  const row = (step) => ship.find((l) => l.startsWith(`| \`${step}\` |`));
-  const deadlock = row('stop-review-deadlock');
-  assert.ok(deadlock.includes("change-loop.mjs declare <id> review-round --stdin words` with their words on standard input, through the quoted heredoc `<<'DEVKIT_ARGS'` and its terminator rule"), deadlock);
-  assert.doesNotMatch(deadlock, /--param words/, 'the words never go on the command line');
-  assert.ok(deadlock.includes("the owner's own typed message"), deadlock);
-  assert.ok(deadlock.includes('`declared.reply`'), deadlock);
-  assert.ok(deadlock.includes('after its last round (2 unless the owner authorized more)'), deadlock);
-  for (const step of ['review', 'review-resolution']) assert.ok(row(step).includes('`next.limit`'), `${step} passes next.limit`);
-  const gates = section(skillText(), '## Owner gates', '## Waiting on GitHub');
-  assert.ok(gates.includes("hooks/change-loop.mjs declare <id> review-round --stdin words --lang ${user_config.language} <<'DEVKIT_ARGS'` with their words as the heredoc body, through its terminator rule"), 'the Owner gates pass the words through the quoted heredoc');
-  assert.doesNotMatch(gates, /--param words/, 'the words never go on the command line');
-  assert.ok(gates.includes("the owner's own typed message"), 'the Owner gates name the owner\'s own typed message');
-  assert.ok(gates.includes('A `blocked` end whose `end.why` is `ceiling` and whose `stage` is `review` is the code review\'s deadlock'), gates);
-  const review = readFileSync(join(REPO_ROOT, 'plugins', 'core', 'skills', 'review-change', 'SKILL.md'), 'utf8');
-  const args = review.split('\n').find((l) => l.startsWith('Build `args` first'));
-  assert.match(args, /\blimit\b/, 'review-change\'s args name limit');
-  assert.match(review, /Consensus: PASS \| FAIL \(round N\/<limit>\)/);
-});
-
 // ---------------------------------------------------------------- AC-13: a conflict outside the release files (D-5)
 // Invariant: the `resolve-base-conflict` row is a hand-off to the implementer at the implementation stage, dispatched with the
 // `ship-change` row of that name, whose `Outcome: failure` goes back to `next` like any agent's. Layer: `decide` and the skills'
-// text. Suite: change-loop-declared.
+// text. Suite: change-loop-declared-ends.
 
 test('coordinator-loop-fixes AC-13 T49 decide on a resolve-base-conflict row hands the implementer at the implementation stage', () => {
   const a = build(rowOf('resolve-base-conflict', { number: 12, paths: ['CHANGELOG.md', 'README.md'], others: ['README.md'], base: 'main', archive: false }));
@@ -620,7 +359,7 @@ test('coordinator-loop-fixes AC-13 T50 the ship-change row holds the merge sente
 // ("out of date"), then asks the owner again with the readiness hash and the plan digest, in the Claude and the CompozyOS driver
 // alike; the CompozyOS driver writes the digest of the plan files it approves. A merge-defect fix of a spec delta is such a revision,
 // read before the merge check. Layer: the loop CLI (`next`, `next --view compozy`, `record-approval`), `approvalText`, and the skills'
-// text. Suite: change-loop-declared.
+// text. Suite: change-loop-declared-ends.
 
 const PLAN_STAGES = ['requirements', 'decisions', 'proposal', 'specs', 'design', 'tasks', 'readiness'];
 const READINESS = 'devkit-core:plan-readiness-reviewer';
@@ -713,7 +452,7 @@ test('coordinator-loop-fixes AC-8 T116 the CompozyOS view of a revised plan: the
 // ---------------------------------------------------------------- readiness-after-plan-fix: a readiness that failed after the start
 // Invariant: once a task is ticked, a plan readiness that failed is handed to the readiness reviewer again after a committed plan fix,
 // whatever the approval records, and its pass asks the owner again; a tick alone keeps the planner. Layer: the loop CLI (`next`,
-// `next --view compozy`) and deliver-check's `nextStep`. Suite: change-loop-declared.
+// `next --view compozy`) and deliver-check's `nextStep`. Suite: change-loop-declared-ends.
 const readinessFails = ({ root, c0 }) => { put(root, { 'openspec/changes/feat/readiness.md': `${stageHead('readiness', c0, 'failed', 2)}# Readiness\n\n- Status: NEEDS-REVISION\n\n- F1: the revised design misses a case.\n` }); commitAll(root, 'the readiness fails'); };
 const fixPlan = ({ root, c0 }) => { put(root, { 'openspec/changes/feat/design.md': `${stageHead('design', c0)}# design\n\nRevised from the readiness findings.\n` }); commitAll(root, 'the planner fixes the plan'); };
 const passAgain = ({ root, c0 }) => { put(root, { 'openspec/changes/feat/readiness.md': `${stageHead('readiness', c0, 'passed', 3)}# Readiness\n\n- Status: APPROVED\n\nThe fixed design, reviewed.\n` }); commitAll(root, 'the readiness passes'); };
@@ -800,7 +539,7 @@ test('coordinator-loop-fixes AC-8 T134 a merge-defect fix of the spec delta goes
 // ---------------------------------------------------------------- AC-9: a task for the conducting session (D-6)
 // Invariant: the delivery checker's `conductor-task` row is a session step of the implementation, and every text that hands tasks
 // (the implementer, the ship-change rows, the schemas' tasks instruction) names the `Conductor:` marker. Layer: `decide` and the
-// texts. Suite: change-loop-declared.
+// texts. Suite: change-loop-declared-ends.
 
 test('coordinator-loop-fixes AC-9 T68 decide on a conductor-task row is a session step of the implementation', () => {
   const a = build(rowOf('conductor-task', { phase: 4, tasks: ['4.1', '4.2'] }));
@@ -830,7 +569,7 @@ test('coordinator-loop-fixes AC-9 T69 the implementer, the ship-change rows, the
 // ---------------------------------------------------------------- helper-conductor D-37 (c): the planner's tasks instruction
 // Invariant: the `tasks` instruction of every script that writes tasks tells the planner that a check passes on the uncommitted working
 // tree and that a gate is exactly `Gate:` then its command in backticks; the `devkit-lite` one also says a small item is one phase.
-// Layer: the four schema files (both scripts, plugin and repository copies). Suite: change-loop-declared.
+// Layer: the four schema files (both scripts, plugin and repository copies). Suite: change-loop-declared-ends.
 const ONE_PHASE = 'A small item is one phase: use as few phases as the work needs, since every phase is a separate agent run, and split only where one part must be green before the next can start.';
 const WORKING_TREE = 'The implementer never commits, so every task\'s check passes on the uncommitted working tree: no check reads a commit or a range ending at HEAD (origin/<base>...HEAD, HEAD~1); compare with git diff origin/<base> and git status instead.';
 const GATE_FORM = 'A gate task\'s description starts with exactly Gate: and then its command in backticks; any other first word makes it an ordinary task.';
@@ -850,7 +589,7 @@ test('helper-conductor D-37 the four schemas\' tasks instruction: checks on the 
 // ---------------------------------------------------------------- helper-conductor D-37 (b): a re-hand whose open task reads a commit
 // Invariant: an implement re-hand that changed nothing, whose only open task reads a commit the implementer cannot make, hands the
 // commit when product files are uncommitted (change-coordination, "The loop does not repeat a stage that made no progress").
-// Layer: `next --after` of the change loop as a process-level call on a `devkit-lite` git fixture. Suite: change-loop-declared.
+// Layer: `next --after` of the change loop as a process-level call on a `devkit-lite` git fixture. Suite: change-loop-declared-ends.
 
 test('helper-conductor D-37 next --after on a phase whose one open task reads origin/main...HEAD, with an untracked product file, hands the commit', () => {
   const t = roundRepo({ roadmap: roadmapText('[ ] feat'), config: 'schema: devkit-lite\nship:\n  devkit-lite: pr\n' });
@@ -879,7 +618,7 @@ test('helper-conductor D-37 next --after on a phase whose one open task reads or
 // ---------------------------------------------------------------- AC-17, AC-18: the delivered change found and walked after the merge (D-20, D-21)
 // Invariant: `next` on a change delivered by its merged pull request reaches the retro, for a change whose id starts with
 // `archive-` seen from the default branch, and for a change whose own branch was advanced into the base. Layer: the loop CLI on a
-// git fixture with a fake gh. Suite: change-loop-declared.
+// git fixture with a fake gh. Suite: change-loop-declared-ends.
 
 // A `devkit-lite` change `id` in `pr` mode, every stage passed at the code's commit and every task ticked, committed on main;
 // `branch` (when given) is cut from it. The fake gh answers merged pull request #31 of head `head` as the change's own, every task
@@ -941,7 +680,7 @@ test('coordinator-loop-fixes AC-18 T130 next on a delivered change whose own bra
 // ---------------------------------------------------------------- AC-4: the agent map from the pack table (D-9)
 // Invariant: the loop's agent of every role is `<pack>:<role>` with the pack PACKS names for it, from the one helper agentOf;
 // a drift between the map and PACKS fails; project-loop's ADR reviewer comes from the same helper. Layer: change-loop.mjs and
-// project-loop.mjs exports and project-loop's decideSlice. Suite: change-loop-declared.
+// project-loop.mjs exports and project-loop's decideSlice. Suite: change-loop-declared-ends.
 
 const NINE_ROLES = ['change-planner', 'plan-readiness-reviewer', 'tdd-implementer', 'pr-verifier', 'commit-and-pr', 'screen-designer', 'adr-author', 'test-runner', 'e2e-tester'];
 const mapOf = (packs) => Object.fromEntries(NINE_ROLES.map((r) => [r, `${packs[r]}:${r}`]));
@@ -977,7 +716,7 @@ test('coordinator-loop-fixes AC-4 T77 project-loop\'s ADR reviewer agent is agen
 
 // ---------------------------------------------------------------- AC-5: the Note of ADR 0011 (D-12)
 // Invariant: ADR 0011 carries a dated Note of this change on the stop lock after a recorded end, linking the change's ADR by the
-// number its file has, and its `## Decision` section is the text held here. Layer: the ADR document. Suite: change-loop-declared.
+// number its file has, and its `## Decision` section is the text held here. Layer: the ADR document. Suite: change-loop-declared-ends.
 
 const ADR_DIR = join(REPO_ROOT, 'docs', 'adr');
 const ADR_0011 = join(ADR_DIR, '0011-the-change-coordinator-is-the-owners-session.md');
@@ -1014,7 +753,7 @@ test('coordinator-loop-fixes AC-5 T78 ADR 0011 has the dated Note on the stop lo
 // ---------------------------------------------------------------- AC-6: the person's language never set (D-11)
 // Invariant: with the language option never set (an empty value, or the unsubstituted `${user_config.language}`), every reply the
 // loop prints is the one of the default devkit-openspec's plugin.json declares, with no placeholder left. Layer: normalizeLang and
-// the loop CLI. Suite: change-loop-declared.
+// the loop CLI. Suite: change-loop-declared-ends.
 
 const PLACEHOLDER = '${user_config.language}';
 const pluginDefault = () => JSON.parse(readFileSync(join(REPO_ROOT, 'plugins', 'openspec', '.claude-plugin', 'plugin.json'), 'utf8')).userConfig.language.default;
@@ -1061,7 +800,7 @@ test('coordinator-loop-fixes AC-6 T81 next with the unsubstituted language gives
 // ---------------------------------------------------------------- AC-11: a host with its own pull-request monitor (D-10)
 // Invariant: the devkit skill's `## Waiting on GitHub` keeps its first paragraph and adds the host-monitor exception (no wait, one
 // sentence saying so, end the turn, the next turn runs `next`); the item of the session skill that went in helper-conductor D-12 held the same exception. Layer: the
-// skills' text. Suite: change-loop-declared.
+// skills' text. Suite: change-loop-declared-ends.
 
 const WAIT_FIRST = 'When `next` ends waiting on GitHub, start the wait with the Bash tool\'s background option, then say `reply`:';
 const WAIT_AFTER = 'The wait has no time limit of its own and exits as soon as GitHub\'s answer changes the decision; its end starts the next turn, which then runs `next` and goes on. Calling `/devkit change` again at any time is safe: it re-reads everything and starts a new wait if GitHub still waits.';
@@ -1080,7 +819,7 @@ test('coordinator-loop-fixes AC-11 T82 Waiting on GitHub holds the host-monitor 
 // ---------------------------------------------------------------- AC-15, AC-16: the two devkit-lite decisions, recorded only (D-12)
 // Invariant: docs/openspec-flow.md's devkit-lite section records that the script has no plan approval of its own by decision and
 // that a first-spec change follows the ordinary choice rule; the devkit-lite flow keeps the stages it had. Layer: the flow page and
-// the script's flow.json. Suite: change-loop-declared.
+// the script's flow.json. Suite: change-loop-declared-ends.
 
 const LITE_STAGES = [
   ['open', 'change-coordinator', 'folder'], ['requirements', 'change-coordinator', 'artifact'], ['proposal', 'change-planner', 'artifact'],
@@ -1106,7 +845,7 @@ test('coordinator-loop-fixes AC-16 T84 the devkit-lite flow declares the same st
 // Invariant: `createdAfter` is exported and reads an unreadable `.openspec.yaml` as no creation day, so `unfinished` never lists
 // an archived id whose old folder cannot be read; the change-coordination requirement words the archive sources as their union;
 // a roadmap run hands a change's commit step with the change loop's brief, attribution request included. Layer: the loop
-// (`createdAfter`, `unfinished`, the roadmap's `next`) and the spec text. Suite: change-loop-declared.
+// (`createdAfter`, `unfinished`, the roadmap's `next`) and the spec text. Suite: change-loop-declared-ends.
 
 const OFFLINE_GH = () => ({ status: 1, stdout: '', stderr: 'offline', missing: false, timedOut: false, overflowed: false });
 
@@ -1161,7 +900,7 @@ test('coordinator-loop-fixes AC-14 T92 a roadmap run hands a change\'s commit st
 // Invariant: a change sets `budget` and `models:` in an `x-devkit:` block of its `.openspec.yaml`, which the strict validation of
 // OpenSpec accepts and the loop reads; a `devkit:` block there is still read when the file has no `x-devkit:` block, and fails the
 // strict validation; the documents and ADR 0023's Note say so. Layer: `budgetOf`, `modelsOf`, `next`, `writePin` and `readPin`, the
-// real `openspec` CLI, and the documents. Suite: change-loop-declared.
+// real `openspec` CLI, and the documents. Suite: change-loop-declared-ends.
 
 const FLOW_PAGE = () => readFileSync(join(REPO_ROOT, 'docs', 'openspec-flow.md'), 'utf8');
 const paragraphOf = (md, start) => md.split('\n\n').find((p) => p.startsWith(start)) ?? '';
@@ -1319,7 +1058,7 @@ test('coordinator-loop-fixes AC-19 T139 the flow page, the config comments, the 
 // Invariant: ADR 0032's `## Decision` section is decisions 1 to 8 as accepted (held here), followed by one dated Note that records
 // the three limits of the approved plan with their sources; docs/compozy-kit.md points at that Note for the declared steps and
 // still names ADR 0024 for the limits it lists; ADR 0023's header names ADR 0033 as amending it. Layer: the documents. Suite:
-// change-loop-declared.
+// change-loop-declared-ends.
 
 const ADR_0032_DECISION = [
   '## Decision',
@@ -1389,7 +1128,7 @@ test('coordinator-loop-fixes AC-19 T148 ADR 0023\'s header names the settings AD
 
 // ---------------------------------------------------------------- AC-20: no test pins the state of a live roadmap line (D-23)
 // Invariant: the `context:` of openspec/config.yaml holds the `Live roadmap:` rule right after `Test history:`. Layer: the
-// project's config, read as text. Suite: change-loop-declared.
+// project's config, read as text. Suite: change-loop-declared-ends.
 
 const LIVE_ROADMAP = '  Live roadmap: A test never asserts the tick or the done state of a line of openspec/roadmap.md, which the line\'s own archive changes; it finds a line whatever its tick, and a line\'s old content is held as a fixture or a constant.';
 
@@ -1403,7 +1142,7 @@ test('coordinator-loop-fixes AC-20 T140 the config context holds the Live roadma
 // ---------------------------------------------------------------- blocked-why-held: the hold by the coordinator, declared as a blocked end
 // Invariant: `reply blocked --param why=held` prints `devkit-end: <id> blocked` first, then the reply and the held reason in the person's
 // language, exit 0; the stop lock lets the turn end after it; the run file records it and changeState reads it blocked under the blocked title.
-// Layer: the loop CLI (`main` of change-loop.mjs and roadmap-loop.mjs), `guard.mjs stop` on a transcript, changeState. Suite: change-loop-declared.
+// Layer: the loop CLI (`main` of change-loop.mjs and roadmap-loop.mjs), `guard.mjs stop` on a transcript, changeState. Suite: change-loop-declared-ends.
 
 const heldReply = (id, lang = 'en') => CL.main(['reply', 'blocked', '--param', `id=${id}`, '--param', 'why=held', '--lang', lang], { cwd: tmpFolder('devkit-held-reply-'), env: cleanEnv });
 

@@ -1,7 +1,7 @@
 // node scripts/test-suite.mjs plugins/openspec/hooks/change-state-stages.test.mjs
 // run-status-bar, phase 1 (design D-4, D-11 S-1 to S-12): the `stages` field of the state command and its `--offline` flag.
 // The stage helper itself is tested in flow-check.test.mjs (H-1 to H-8); the exact contract of one entry in
-// change-loop-remote-state.test.mjs (E-1). What the parts share is in test-fixtures.mjs and change-loop-fixtures.mjs.
+// change-loop-remote-state-budget.test.mjs (E-1). What the parts share is in test-fixtures.mjs and change-loop-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';

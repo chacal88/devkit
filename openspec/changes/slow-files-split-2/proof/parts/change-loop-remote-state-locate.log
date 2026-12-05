@@ -1,0 +1,101 @@
+# uptime before: 13:27  up 1 day, 13:28, 1 user, load averages: 1.45 1.55 1.63
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+▶ change-state AC-3 cli: next and state give the same state for the same files and GitHub answers
+  ✔ a plan stage handed out (2485.373958ms)
+  ✔ the grill (2451.374875ms)
+  ✔ the approval (2471.721041ms)
+  ✔ a ceiling (2545.473792ms)
+  ✔ archived (12.579583ms)
+  ✔ checks pending (2735.047333ms)
+  ✔ GitHub silent (2676.653958ms)
+✔ change-state AC-3 cli: next and state give the same state for the same files and GitHub answers (15511.389875ms)
+✔ change-state AC-5 delivery: with GitHub silent a change at its delivery prints waiting on GitHub (2758.165125ms)
+▶ change-state AC-5 plan: with GitHub silent the grill, a plan stage and the approval keep their state
+  ✔ the grill (5049.815125ms)
+  ✔ a plan stage (5048.051041ms)
+  ✔ the approval (5064.656875ms)
+✔ change-state AC-5 plan: with GitHub silent the grill, a plan stage and the approval keep their state (15163.167291ms)
+▶ change-state AC-5 build: with GitHub silent the implementation and the code review keep the loop's action
+  ✔ the implementation (2474.35725ms)
+  ✔ the code review (2734.224209ms)
+✔ change-state AC-5 build: with GitHub silent the implementation and the code review keep the loop's action (5209.004334ms)
+✔ change-state AC-4 command: a roadmap change of a conducted run is running, ready, until a tick claims it (3735.385625ms)
+✔ change-state AC-4 command: a start that waits for a place is running, ready, at the opening (21.497666ms)
+✔ change-state AC-4 command: no run file gives the loop's plain state (1257.528666ms)
+✔ change-state AC-4 command: a change off the roadmap gets no ready reason in a conducted run (1291.867834ms)
+✔ unlocated 1: locate from a worktree on another branch that holds the active folder reads it there (25.779625ms)
+✔ unlocated 1: locate: the archive worktree wins over the caller's (27.325292ms)
+✔ unlocated 1: locate: the worktree on branch x wins over the caller's (25.216709ms)
+✔ unlocated 1: locate from the main checkout is unchanged (17.221792ms)
+✔ unlocated 1: locate from the change's own worktree is unchanged (16.866ms)
+✔ unlocated 1: locate: a caller holding only an archived folder reads the main checkout (16.5335ms)
+▶ unlocated 1: locate: a main checkout holding a folder of x keeps it
+  ✔ the main checkout holds x active (17.386208ms)
+  ✔ the main checkout holds x archived (17.948333ms)
+✔ unlocated 1: locate: a main checkout holding a folder of x keeps it (35.47325ms)
+✔ unlocated 1: locate: a caller with no folder of x reads the main checkout (16.18425ms)
+▶ unlocated 1: unplacedAction gives null for a change the loop can place
+  ✔ the main checkout holds the folder (9.957292ms)
+  ✔ a worktree on branch x holds the folder (16.610208ms)
+  ✔ a worktree on chore/archive-x whose folder is not moved yet, with the folder in another checkout (22.851166ms)
+✔ unlocated 1: unplacedAction gives null for a change the loop can place (49.585084ms)
+✔ unlocated 1: unplacedAction gives null for an id no checkout holds (18.121625ms)
+✔ unlocated 1: unplacedAction gives the blocked stand-in with the holder's root and branch (17.385625ms)
+✔ unlocated 1: state lists an unplaced change blocked and every other change as before (2475.537792ms)
+✔ unlocated 1: state in Brazilian Portuguese gives the same code and the pt-BR phrase (1279.537417ms)
+✔ unlocated 1: state --change x prints the list's entry (1269.990625ms)
+✔ unlocated 1: state --change nope in the unplaced setup still exits 3 (26.848416ms)
+✔ unlocated 1: next --change x from the worktree on another branch gives x's action (1249.589041ms)
+✔ unlocated 1: the change run's stop lock in that worktree refuses for x's ready stage (1294.3075ms)
+▶ unlocated 1: state follows the run file first for an unplaced change
+  ✔ a declared end of x wins over the stand-in (1251.808ms)
+  ✔ a stage of x in flight reads as running (1261.908708ms)
+✔ unlocated 1: state follows the run file first for an unplaced change (2540.38275ms)
+▶ unlocated 1: state --change of a change archived on origin with a stale copy in a worktree on another branch reads archived
+  ✔ the stale copy records no creation day (2.022333ms)
+  ✔ a new change that reuses the id, created after the archive, is blocked (1.852625ms)
+✔ unlocated 1: state --change of a change archived on origin with a stale copy in a worktree on another branch reads archived (37.452334ms)
+✔ change-state ADR 0017: the documents follow (1.031541ms)
+✔ unlocated 3: the state paragraph of docs/openspec-flow.md names the unplaced change and the locate order (0.315791ms)
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (0.165542ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (0.107958ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (0.063292ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (0.070334ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.072542ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (0.090458ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (0.069208ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (0.077459ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (0.0735ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (0.060833ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (0.082584ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.048ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.049209ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.042375ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (0.074083ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (0.122792ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.076125ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (0.079375ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (0.078166ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (0.145416ms)
+✔ upfront AC-10 facts: runFactsOf reads the change's hold, and no other change's (0.107208ms)
+✔ upfront AC-10 state: a change held for a place reads held-place with its board words and the title ⏳ <id> (0.128958ms)
+✔ upfront AC-10 state: a change held by the load reads held-load (0.096625ms)
+✔ upfront AC-10 state: a plan stage held for a dependency not archived reads held-after naming it (0.0945ms)
+✔ upfront AC-10 state: a change with no hold, or a claim that runs it, gets no held reason (0.090125ms)
+✔ upfront AC-10 state: a change waiting for the owner, blocked or waiting on GitHub keeps its state and title while a drive claims it (0.18875ms)
+✔ upfront AC-10 state: outside a conducted run a hold gives no held reason (0.082334ms)
+✔ upfront AC-10 state: a held title of a 70-character id is cut to 59 code points (0.105333ms)
+ℹ tests 78
+ℹ suites 0
+ℹ pass 78
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55457.340208
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: pass 55.5s
+pass 55.5s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 78 tests, 78 pass, 0 fail, 55.5s, concurrency 10
+# exit 0
+# uptime after: 13:28  up 1 day, 13:29, 1 user, load averages: 1.73 1.60 1.64

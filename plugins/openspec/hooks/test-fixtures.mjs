@@ -684,7 +684,7 @@ export function scenario({ config = `schema: devkit-lite\n${TWO_PRS}` } = {}) {
 }
 
 // The support branch and its resolution round under two-prs (moved from delivery-models.test.mjs, coordinator-loop-fixes D-16):
-// the steps the session, the implementer and the reviewers take, shared with change-loop-declared.test.mjs.
+// the steps the session, the implementer and the reviewers take, shared with change-loop-declared-rounds.test.mjs.
 export const REQUIRED = ['code-quality-reviewer', 'test-coverage-reviewer'];
 export const SUPPORT_BRANCH = 'feat-develop';
 
