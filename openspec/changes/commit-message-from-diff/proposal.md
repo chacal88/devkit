@@ -4,9 +4,9 @@
 Change: `commit-message-from-diff` · Date: 2026-12-05 · Owner: Kaue (chacal88) · PRD / tech spec:
 n/a (sources: `requirements.md`; the roadmap line in `openspec/roadmaps/train.md`; `release.md`).
 Script: `devkit-lite` (no `design.md`: the how is in `tasks.md`, H-1 to H-6). Plan base: `330bb1c`.
-The sibling change `commit-trailer-block` edits the same agent, skill, generated copies and test file
-and lands on `origin/main` before implementation starts; task 1.1 merges it first, and every place
-this plan names is named by section and sentence, never by line number.
+The sibling change `commit-trailer-block` edited the same agent, skill, generated copy and test file
+and is on `origin/main` (`b99a1524`); task 1.1 merged it before implementation, and every place this
+plan names is named by section and sentence, never by line number.
 
 ## Why
 
@@ -31,7 +31,7 @@ plan promises instead of what the commit holds.
     body** is told apart by a literal signal: the line `Commit body (from the caller):`, the body,
     and the line `End of commit body (from the caller).`, placed before the attribution block, which
     stays the last lines of the prompt. The body is written byte for byte (committed with
-    `git commit --cleanup=verbatim`), followed only by the attribution lines that `## Attribution`
+    `git commit --cleanup=verbatim -F <file>` on the message file), followed only by the attribution lines that `## Attribution`
     gives; the agent writes only the title. A start line with no end line, an end line with no start
     line, or an empty body is refused (`Outcome: refused — commit body: no end line` |
     `no start line` | `empty`), and nothing is committed. Without the two lines nothing the caller
@@ -41,16 +41,13 @@ plan promises instead of what the commit holds.
     body.
 - `plugins/core/skills/commit-message-guidelines/SKILL.md`: a new section `## Write from the staged
   diff`, between `## Rules for both` and `## Instructions for AI assistants`.
-- Generated copies, regenerated and never edited or merged by hand:
-  `plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md` (`gen-agents.mjs`),
-  `.compozy/agents/commit-and-pr/AGENT.md` and `.compozy/kit-manifest.json` (`install-kit.mjs .`).
+- Generated copies, never edited or merged by hand:
+  `plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md` (`gen-agents.mjs`) and
+  `.compozy/agents/commit-and-pr/AGENT.md` (that template copied over it; `.compozy/kit-manifest.json`
+  is not edited, `tasks.md` H-6).
 - Seven new tests in `plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`, after the
   commit-attribution tests, one per new rule, each with its negative side and a mutation proof. No new
   test file; no existing test is edited.
-- `scripts/test-map.json`: one `files` key for the skill, added only when the merged base lacks it.
-  Without it `node scripts/test-suite.mjs --own-files` does not refuse the map but selects the whole
-  suite (rule S7: no key covers the skill), which this change's gates must not run. No other entry
-  changes.
 
 Non-goals (requirements.md, Out of scope): the pull-request body (`## Method` step 5; the same defect
 seen there in the real run becomes a roadmap line at the retro); `plugins/openspec/skills/ship-change/SKILL.md`
@@ -84,7 +81,7 @@ None.
 
 - `plugins/core/agents/commit-and-pr.md`: `## Receives` (one bullet replaced, one added), `## Method`
   step 3 (one bullet added, the Title and Body bullets edited, two bullets added; the step's lead and
-  its last, attribution, bullet are the base's), `## Never` (two bullets). `## Attribution`,
+  its attribution and check bullets are the base's), `## Never` (two bullets). `## Attribution`,
   `## Escalate` and the PR body are not edited.
 - `plugins/core/skills/commit-message-guidelines/SKILL.md`: one new section; its frontmatter is not
   edited, so `docs/catalog.md` does not change.
@@ -99,10 +96,10 @@ None.
   `AC-9 repo-adopts` tests of `adoption.test.mjs`. The grep for the replaced sentences (the Receives
   summary bullet, "`type` from the diff", "Body: the *why*, and the artifacts touched.") found no test
   that pins them.
-- `scripts/test-map.json`: at most one added `files` key (above); the `direct` entries are not edited.
+- `scripts/test-map.json`: not edited; the base holds the skill's key.
 - Release: `devkit-core` patch and `devkit-compozy` patch (`release.md`); no version, changelog line,
   CI pin or ADR number is edited by hand (ADR 0034).
-- Dependencies: change `commit-trailer-block` on `origin/main` (task 1.1). Decisions cited: ADR 0002
+- Dependencies: change `commit-trailer-block`, on `origin/main` since `b99a1524` (task 1.1). Decisions cited: ADR 0002
   (the agent never merges; unchanged), ADR 0025 (a base merge stales the evidence only when it brings
   the change's own files), ADR 0034 (the release note), ADR 0036 and ADR 0037 (the own-files gates),
   ADR 0041 (the fake git of the suite). No ADR is amended or written, and no open decision is touched.
@@ -110,8 +107,8 @@ None.
 ## Exit criteria
 
 - `openspec validate commit-message-from-diff --type change --strict` passes.
-- `node scripts/test-suite.mjs --own-files --direct`, then `node scripts/test-suite.mjs --own-files`,
+- `node scripts/test-suite.mjs --own-files` (one phase, so the evidence gate is its only gate),
   `python3 scripts/check.py`, `node plugins/compozy/kit/scripts/gen-agents.mjs --check` and
   `python3 scripts/gen-catalog.py --check` exit 0; no whole-suite run.
-- The real-run proof of tasks 2.1 and 2.2 is under `proof/` and in `evidence.md` before the first
+- The real-run proof of tasks 1.9 and 1.10 is under `proof/` and in `evidence.md` before the first
   review round; `claude plugin validate .` passes.

@@ -3,11 +3,13 @@
 
 Change: `commit-message-from-diff` · Date: 2026-12-05 · Owner: Kaue (chacal88) · PRD / tech spec:
 n/a (`proposal.md`, `requirements.md`, `specs/change-delivery/spec.md`, `release.md`). Plan base:
-`330bb1c`. Script: `devkit-lite` (no `design.md`: the how is below, H-1 to H-7).
+`330bb1c`, corrected at the merge of `origin/main` `b99a1524` (`commit-trailer-block`). Script:
+`devkit-lite` (no `design.md`: the how is below, H-1 to H-7).
 
 Work only in this change's worktree, on its branch. The implementer makes no design choice: every
 edit is fixed below. Not edited: `## Attribution`, `## Escalate`, `## Method` steps 1, 2, 4, 5 and 6,
-the lead sentence and the last (attribution) bullet of step 3 of `plugins/core/agents/commit-and-pr.md`;
+the lead sentence of step 3 of `plugins/core/agents/commit-and-pr.md` and its bullets from
+`- End the message with the attribution lines` to the end of the step;
 the skill's frontmatter and its other sections; `plugins/openspec/skills/ship-change/SKILL.md`;
 `plugins/openspec/hooks/change-loop.mjs`; `CLAUDE.md`; every existing test. No task bumps a version,
 edits a `CHANGELOG.md` line or a CI pin, or writes an ADR: `release.md` carries the release (ADR 0034).
@@ -20,29 +22,24 @@ tree, and end every task with `git status --short`.
 
 | Id | Slug | Tasks |
 |---|---|---|
-| AC-1 | `body-from-staged-diff` | 1.2, 1.3, 1.7, 2.2, 2.4 |
-| AC-2 | `evidence-only-claims-no-product` | 1.2, 1.3, 1.7, 2.2, 2.4 |
-| AC-3 | `caller-body-kept` | 1.2, 1.3, 1.7, 2.2, 2.4 |
-| AC-4 | `agent-states-the-rules` | 1.2, 1.3, 1.7, 1.8, 1.9 |
-| AC-5 | `skill-states-the-rule` | 1.2, 1.4, 1.5, 1.7, 1.8, 1.9 |
-| AC-6 | `copies-in-sync` | 1.6, 1.9, 2.3, 2.4 |
+| AC-1 | `body-from-staged-diff` | 1.2, 1.3, 1.7, 1.10, 1.12 |
+| AC-2 | `evidence-only-claims-no-product` | 1.2, 1.3, 1.7, 1.10, 1.12 |
+| AC-3 | `caller-body-kept` | 1.2, 1.3, 1.7, 1.10, 1.12 |
+| AC-4 | `agent-states-the-rules` | 1.2, 1.3, 1.7, 1.8, 1.12 |
+| AC-5 | `skill-states-the-rule` | 1.2, 1.4, 1.5, 1.7, 1.8, 1.12 |
+| AC-6 | `copies-in-sync` | 1.6, 1.11, 1.12 |
 
 ## The how
 
-**H-1 The base merge.** The sibling change `commit-trailer-block` edits the last bullet of step 3 of
-`## Method`, the confirmation after the commit, `## Attribution`, one bullet of `## Escalate`, the
-skill's "Attribution trailers" bullet of `## Rules for both`, the same generated copies and
-`plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`. It lands on `origin/main` first. The
-merge takes the base's side of every generated copy (`plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md`,
-`.compozy/agents/commit-and-pr/AGENT.md`, `.compozy/kit-manifest.json`) and H-6 regenerates them. After
-the merge, re-read `## Receives`, step 3, `## Never`, the skill and the test file's commit-attribution
-section: when a sentence this plan quotes as an anchor moved (the Receives summary bullet, the Title or
-Body bullet of step 3, the `## Rules for both` and `## Instructions for AI assistants` headings, the
-`3. **Commit**` and `4. ` step starts), or the base added the skill's `files` key to
-`scripts/test-map.json`, the merge commit corrects `proposal.md` and `tasks.md` (and the spec delta when a
-rule moved) in the same commit. Run by name the test files the base changed since the plan base
-(`git diff 330bb1c..origin/main --stat -- '*.test.mjs'`); a failing one is a plan revision, not a task
-note.
+**H-1 The base merge.** `commit-trailer-block` is on `origin/main` (`b99a1524`) and the merge is clean.
+What it moved: step 3 of `## Method` now writes the message through a quoted heredoc to a `mktemp`
+file, commits it with `git commit -F <file>` and has four more bullets after the Body bullet (the
+attribution lines in the shape `## Attribution` states, the check before the commit, the confirmation
+after it, the calls exempt and bound); the skill's `files` key is already in `scripts/test-map.json`;
+and `.compozy/kit-manifest.json` is not written (H-6). The anchors of H-2 (the Receives summary
+bullet, the Title and Body bullets) and of H-3 (the two headings) are unchanged, and so is the spec
+delta. The one test file the base changed since `330bb1c` is
+`plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`.
 
 **H-2 The agent text** (`plugins/core/agents/commit-and-pr.md`). Exact text; nothing else changes.
 
@@ -59,8 +56,8 @@ note.
   - Optionally, a **caller's body**: the complete commit body, between the line `Commit body (from the caller):` and the line `End of commit body (from the caller).`, each alone on its line, before the attribution block (which stays the last lines of the prompt). The lines between them are the body, byte for byte; a line among them that looks like an attribution line is body text. Check the two lines before Method step 1, and refuse with nothing staged, committed or pushed: a start line with no end line after it returns `refused — commit body: no end line`, an end line with no start line before it `refused — commit body: no start line`, and two label lines with no line between them `refused — commit body: empty`. Without the two lines nothing the caller writes is a body, however complete it looks.
   ```
 
-- `## Method` step 3: keep its lead sentence and its last bullet (the attribution lines) as the base
-  has them. Insert as its first bullet, before the Title bullet:
+- `## Method` step 3: keep its lead sentence and its bullets from `- End the message with the
+  attribution lines` on as the base has them. Insert as its first bullet, before the Title bullet:
 
   ```markdown
      - **Read the staged diff first.** Before writing the title or the body, read the whole staged list (`git diff --cached --stat`) and the staged content (`git diff --cached`), all of it however large. A log file under a `proof/` folder may be named without its content being described.
@@ -73,7 +70,7 @@ note.
   ```markdown
      - Body: the *why*, and the artifacts touched. Every statement of the title or body about what changed is found in the staged diff. Read the change's `proposal.md` for the why only: what it promises and the staged diff does not hold is left out.
      - A commit that stages only files of the change's own folder (`openspec/changes/<id>/`: its evidence, its `proof/` logs, its plan) says that it records those files and nothing more, in the title as in the body: its type is neither `feat` nor `fix`, and neither the title nor the body claims a product change.
-     - With a caller's body (Receives), the body is that text, byte for byte, followed only by the attribution lines that Attribution below gives; write only the title, from the staged diff. Commit it with `git commit --cleanup=verbatim`, so git strips no line or space of it, and with a HEREDOC delimiter that no line of the body equals.
+     - With a caller's body (Receives), the body is that text, byte for byte, followed only by the attribution lines that Attribution below gives; write only the title, from the staged diff. Write the message file with a HEREDOC delimiter that no line of the body equals, still quoted, and commit it with `git commit --cleanup=verbatim -F <file>`, so git strips no line or space of it; the check and the confirmation below still apply.
   ```
 
 - `## Never`: append, as its last two bullets:
@@ -102,19 +99,13 @@ between `## Rules for both` and `## Instructions for AI assistants`, nothing els
 - **A commit of records only** (evidence, logs, plan files) says so and claims no product change.
 ```
 
-**H-4 The test map** (`scripts/test-map.json`, `files` only). At the plan base no key covers
-`plugins/core/skills/commit-message-guidelines/SKILL.md`, so `--own-files` selects the whole suite
-(rule S7, `selected the whole suite: no entry of scripts/test-map.json covers ...`); it does not refuse
-the map, but this change's gates must not run the whole suite. When the merged base (H-1) still lacks
-the key, add `"plugins/core/skills/commit-message-guidelines/SKILL.md": ["plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs"]`
-in key order; the only test that reads the skill is M7. When the base already has the key, do not edit
-the map, and say so in the task note. The `direct` entries are not edited (`test-suite.test.mjs` pins
-them). Every other own file is already covered: `plugins/core/agents/commit-and-pr.md` (its exact key,
-which lists the locate test), `plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md` (the
-`plugins/compozy/kit/templates/` folder key), `.compozy/kit-manifest.json` (its key),
-`.compozy/agents/commit-and-pr/AGENT.md` (S6, a Markdown file outside `plugins/`), the locate test (S1,
-plus the `scanners` by S8) and the change's files (S5). At the plan base this selects the same 36 test
-files in both tiers; the merge may change the count, and the gate's `selected` lines are the record.
+**H-4 The test map.** Not edited: the merged base holds the key
+`"plugins/core/skills/commit-message-guidelines/SKILL.md"` that this change needed. Every own file is
+covered: `plugins/core/agents/commit-and-pr.md` and the skill (their exact keys, which list the locate
+test), `plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md` (the
+`plugins/compozy/kit/templates/` folder key), `.compozy/agents/commit-and-pr/AGENT.md` (S6, a Markdown
+file outside `plugins/`), the locate test (S1, plus the `scanners` by S8) and the change's files (S5).
+The gate's `selected` lines are the record of the count, and none reads `selected the whole suite`.
 
 **H-5 The tests** (`plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`). New tests only,
 in a new section right after the last test of the commit-attribution section (after `commit-attribution
@@ -163,10 +154,10 @@ The existing tests that read the edited files and must pass unchanged, none edit
 | `gen-agents.test.mjs`, `AC-9 repo-adopts ...` (`adoption.test.mjs`) | the generated agents equal their sources; the installed copies equal the templates; the manifest digests | regenerated in 1.6 |
 
 **H-6 The generated copies.** After H-2: `node plugins/compozy/kit/scripts/gen-agents.mjs` (writes
-`plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md`), then
-`node plugins/compozy/kit/scripts/install-kit.mjs .` in the worktree root (writes
-`.compozy/agents/commit-and-pr/AGENT.md` and `.compozy/kit-manifest.json`; it prints `update` for the
-agent). A `kept` line for any file stops the task: report it, do not pass `--accept`. The skill is no
+`plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md`), then copy that file over
+`.compozy/agents/commit-and-pr/AGENT.md`, the repository's practice that `commit-trailer-block` followed:
+`.compozy/kit-manifest.json` already holds a digest that differs from the installed file, so
+`install-kit.mjs` would report the agent as `kept`, and the manifest is not edited. The skill is no
 kit input, and no agent description changes, so `docs/catalog.md` does not change.
 
 **H-7 The real run** (the agent's behaviour, which no prose test reaches; CLAUDE.md, the real-run
@@ -180,14 +171,16 @@ rule). All in a scratch folder under the conducting session's own scratchpad (ne
   (`settings.json` in the scratch folder) sets `enabledPlugins` `false` for `devkit-core@devkit` and
   `devkit-openspec@devkit`.
 - Each call: `claude -p "$(cat <prompt file>)" --plugin-dir <worktree>/plugins/core --settings <scratch>/settings.json --output-format stream-json --verbose`
-  with `--allowedTools "Agent,Read,Bash(git:*)"`, run in `demo`. The prompt tells the session to make
+  with `--model sonnet --allowedTools "Agent,Read,Bash"` (the agent writes its message file with `mktemp`
+  and a heredoc, which a `git`-only permission refuses), run in `demo`. The prompt tells the session to make
   one Agent call with `subagent_type` `devkit-core:commit-and-pr` and the text between two marker
   lines, unchanged, and to print the agent's report. The agent's text, every time: a commit-only
   call, before review, on change `demo`, with the files to ship named, ending with the attribution
   block of the `ship-change` skill's `## Attribution` section filled with the one line
   `Commit trailer: Co-Authored-By: Probe Session <probe@example.invalid>` (and its closing line). When
-  the probe shows a denied `git` call, every later call uses `--permission-mode bypassPermissions`
-  instead of `--allowedTools`, and the proof says so.
+  a call shows a denied tool call, it runs again with `--permission-mode bypassPermissions` instead of
+  `--allowedTools`, in its scratch repository only, and the proof says so. Each case has a scratch
+  repository of its own, so the calls run in parallel.
 - Probe (one short call, before the batch): the agent is asked to run no command and reply with the
   two label lines its instructions give for a caller's body, or `none`. It proves the loaded agent is
   the worktree's: (a) the stream's `system`/`init` event lists `devkit-core` with this worktree's
@@ -238,24 +231,19 @@ rule). All in a scratch folder under the conducting session's own scratchpad (ne
   changes in this change, so the prompts are written by hand as `ship-change` would end them. The
   scratch folder is deleted at the end, by its exact path.
 
-Estimate: 3 h optimistic, 5 h likely, 8 h pessimistic (on the Avell: two gates of about 36 test files,
-eight real-run calls: the probe and C1 to C7). Risks: the sibling's merge moves an anchor sentence (MEDIUM × LOW; H-1 corrects
-the plan in the merge commit); the agent in the real run ignores the verbatim rule (MEDIUM × MEDIUM; the
+Estimate: 3 h optimistic, 5 h likely, 8 h pessimistic (on the Avell: one gate of about 36 test files,
+eight real-run calls: the probe and C1 to C7). Risks: a later base merge moves an anchor sentence (LOW × LOW; the merge
+commit corrects the plan); the agent in the real run ignores the verbatim rule (MEDIUM × MEDIUM; the
 defect goes to the planner as one revision with its proof, as `CONTRIBUTING.md` asks for real-run
 rounds); the probe loads the cached agent (LOW × HIGH; the batch does not start until the probe proves
 the worktree's agent).
 
-## 1. Base merge, the agent and skill texts, their tests and the generated copies
+## 1. Base merge, the texts, their tests, the copies, the real run and the evidence gate
 
-- [ ] 1.1 Conductor: when `git ls-tree -r --name-only origin/main -- openspec/changes | grep -q 'commit-trailer-block/'`
-  succeeds after `git fetch origin`, run `git merge origin/main` (H-1), resolving each generated copy
-  to the base's side, and commit the merge with any plan correction H-1 names. When the `grep` fails
-  (the sibling is not yet on `origin/main`), stop: merge nothing, report to the coordinator that
-  `commit-trailer-block` has not landed, and start no later task until it has. Check: the merge commit
-  exists, `git status --short` is empty, and `node scripts/test-suite.mjs` given by name every file
-  that `git diff --name-only 330bb1c..origin/main -- '*.test.mjs'` lists passes (output saved as
-  `proof/base-tests.txt`; no file listed is written there as `no test file changed`). Files: the merge; `proposal.md`, `tasks.md`,
-  `specs/change-delivery/spec.md` only when H-1 asks (AC-1 to AC-6).
+- [ ] 1.1 Conductor: merge `origin/main` (H-1) and commit the merge with the plan corrections H-1 names.
+  Check: the merge commit exists, `git status --short` is empty, and
+  `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs` passes
+  on it (output saved as `proof/base-tests.txt`). Files: the merge; `proposal.md`, `tasks.md` (AC-1 to AC-6).
 - [ ] 1.2 Write M1 to M7 (H-5) and run them on the text as it is:
   `node scripts/test-suite.mjs --test-name-pattern="^commit-message-from-diff " plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`,
   saved as `proof/red-1.txt`. Check: all seven fail, each on an assertion of its own row (M1 on
@@ -267,15 +255,15 @@ the worktree's agent).
   passes. Files: `plugins/core/agents/commit-and-pr.md` (AC-1, AC-2, AC-3, AC-4).
 - [ ] 1.4 Add the skill section (H-3). Check: the command of 1.2 passes M1 to M7. Files:
   `plugins/core/skills/commit-message-guidelines/SKILL.md` (AC-5).
-- [ ] 1.5 The test map (H-4): add the skill's key only when the merged base lacks it. Check:
+- [ ] 1.5 The test map (H-4): not edited. Check:
   `python3 -c "import json; assert 'plugins/core/skills/commit-message-guidelines/SKILL.md' in json.load(open('scripts/test-map.json'))['files']"`
-  exits 0, and `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs` passes. Files:
-  `scripts/test-map.json`, or none, said in the task note (AC-5).
+  exits 0, said in the task note. Files: none (AC-5).
 - [ ] 1.6 Regenerate the copies (H-6). Check: `node plugins/compozy/kit/scripts/gen-agents.mjs --check`
   and `python3 scripts/gen-catalog.py --check` exit 0;
   `cmp plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md .compozy/agents/commit-and-pr/AGENT.md`
-  exits 0; `git status --short` lists, beyond the files of 1.2 to 1.5, exactly those two and
-  `.compozy/kit-manifest.json`. Files: the three generated files (AC-6).
+  exits 0; `git diff --stat -- .compozy/kit-manifest.json docs/catalog.md` is empty; and
+  `node scripts/test-suite.mjs plugins/compozy/kit/scripts/gen-agents.test.mjs plugins/compozy/kit/scripts/adoption.test.mjs`
+  passes. Files: the two generated files (AC-6).
 - [ ] 1.7 Mutation proofs (H-5, columns A and B): for each of the fourteen mutations, copy the file to
   the scratchpad and record its `sha256sum`, make the one edit, run the command of 1.2, copy the file
   back and check the `sha256sum` matches. Save every run's output, under a line naming the mutation,
@@ -285,24 +273,18 @@ the worktree's agent).
   `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`, saved
   as `proof/locate-alone.txt`. Check: it passes and its `suite:` line is in its own `pass` row of
   `evidence.md` (AC-4, AC-5).
-- [ ] 1.9 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check`
-  green, with no `selected the whole suite` line; each part its own `pass` row with the run's
-  `selected` lines and `suite:` line (AC-4, AC-5, AC-6).
-
-## 2. The real run and the evidence gate
-
-- [ ] 2.1 Conductor: build the fixture and run the probe of H-7; save `proof/real-run-probe.txt`.
+- [ ] 1.9 Conductor: build the fixture and run the probe of H-7; save `proof/real-run-probe.txt`.
   Check: the probe proves the loaded `commit-and-pr` is this worktree's (H-7 (a) and (b)); the batch of
-  2.2 does not start otherwise (AC-1, AC-2, AC-3).
-- [ ] 2.2 Conductor: run C1 to C7 of H-7, one `claude -p` call each, and save
+  1.10 does not start otherwise (AC-1, AC-2, AC-3).
+- [ ] 1.10 Conductor: run C1 to C7 of H-7, one `claude -p` call each, and save
   `proof/real-run-c1.txt` to `proof/real-run-c7.txt` (with `proof/c3-body.txt` and
   `proof/c7-paragraph.txt`); delete the scratch folder by its exact path.
   Check: every check of H-7 holds and is written in its file; a failed check is a defect table in
   `proof/real-run-defects.md` for one plan revision, not a task note. These files are in `evidence.md`
   before the first review round (AC-1, AC-2, AC-3).
-- [ ] 2.3 Run `claude plugin validate .`. Check: it exits 0, output saved as `proof/plugin-validate.txt`
+- [ ] 1.11 Run `claude plugin validate .`. Check: it exits 0, output saved as `proof/plugin-validate.txt`
   (AC-6).
-- [ ] 2.4 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check`
+- [ ] 1.12 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check`
   green, with no `selected the whole suite` line; each part its own `pass` row with the run's
   `selected` lines and `suite:` line (AC-1 to AC-6).
 

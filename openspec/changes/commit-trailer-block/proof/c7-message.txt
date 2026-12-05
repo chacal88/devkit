@@ -1,0 +1,7 @@
+docs(proof): add c7.txt
+
+Add the proof file for change case-7.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Scratch Reviewer <reviewer@example.invalid>
+
