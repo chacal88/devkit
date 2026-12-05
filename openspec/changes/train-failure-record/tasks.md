@@ -293,7 +293,7 @@ holds the implementation of this change's `reviews-check` delta.
   rule of the base joined with a rule of the branch gets a test of each side, written by the
   tdd-implementer, before the next review round (CLAUDE.md). Check:
   `git merge-base --is-ancestor origin/main HEAD` exits 0.
-- [ ] 5.5 The mutation proofs of phases 1 and 2, then the whole table: each of the sixteen tests of
+- [x] 5.5 The mutation proofs of phases 1 and 2, then the whole table: each of the sixteen tests of
   phases 1 and 2 in D-14 (T-1 to T-6 and T-35 to T-38 in `plugins/openspec/hooks/test-suite.test.mjs`;
   T-17, T-19, T-20, T-21, T-39 and T-40 in `plugins/openspec/hooks/delivery-train-archives.test.mjs`)
   proved with the edit D-14 names, applied and undone by copying the file to the scratch folder and
