@@ -1,0 +1,78 @@
+# uptime before: 13:24  up 1 day, 13:25, 1 user, load averages: 1.58 1.63 1.66
+start plugins/openspec/hooks/change-loop-declared-ends.test.mjs
+=== plugins/openspec/hooks/change-loop-declared-ends.test.mjs
+✔ coordinator-loop-fixes AC-1 T1 reply waiting-pause prints the end line first, then the reply, in both languages (1.242042ms)
+✔ coordinator-loop-fixes AC-1 T2 reply waiting-owner-decision carries the decision's words, and needs them (0.804625ms)
+✔ coordinator-loop-fixes AC-1 T9 reply refuses the keys that declare records, naming declare, in both loops (16.325875ms)
+✔ coordinator-loop-fixes AC-1 T11 a key outside the declared table prints no marker (0.241667ms)
+✔ coordinator-loop-fixes AC-1 T114 RECORDED_KEYS of deliver-check.mjs are the declare rows of DECLARED (0.354ms)
+✔ coordinator-loop-fixes AC-1 T6 changeState reads a declared pause and a declared decision as waits for the owner, each at its gate (0.240792ms)
+✔ coordinator-loop-fixes AC-1 T7 roadmap-loop reply waiting-pause records the wait at the gate of a pause (12.291416ms)
+✔ coordinator-loop-fixes AC-1 T8 roadmap-loop reply waiting-owner-decision records the gate decision, and waiting-pr-decision keeps it (11.807417ms)
+✔ coordinator-loop-fixes AC-1 T3 the stop is allowed after the session declared a pause (51.975875ms)
+✔ coordinator-loop-fixes AC-1 T4 the stop is allowed after the session declared a decision outside the gates (49.209542ms)
+✔ coordinator-loop-fixes AC-1 T5 the same transcript without a declared end is refused, the stage ready (1294.350958ms)
+✔ coordinator-loop-fixes AC-2 T22 an end line naming another change does not let the run of feat stop (1305.398208ms)
+✔ coordinator-loop-fixes AC-2 T23 an end line naming the run's change lets it stop (58.723875ms)
+✔ coordinator-loop-fixes AC-1 T12 the skills name reply waiting-pause and waiting-owner-decision, the decision never as what (0.314083ms)
+✔ coordinator-loop-fixes AC-1 T10 declare refuses a reply key and a key the table lacks, as usage errors (0.311041ms)
+✔ coordinator-loop-fixes AC-1 T17 declare on an unreadable record exits 3 with declare-unreadable and leaves the file byte for byte (1499.283083ms)
+✔ coordinator-loop-fixes AC-10 T25 the first red gate of a phase hands the implementer fix-gate and records one entry (2795.562417ms)
+✔ coordinator-loop-fixes AC-10 T26 a second red gate of the same phase ends the run blocked with tests-red (5378.204208ms)
+✔ coordinator-loop-fixes AC-10 T27 with one red recorded, next at the gate still gives the gate, never fix-gate (4089.100709ms)
+✔ coordinator-loop-fixes AC-10 T28 a red recorded for phase 1 leaves the first red of phase 2 its own fix (2690.686667ms)
+✔ coordinator-loop-fixes AC-10 T29 a red gate declared away from that phase's gate is refused and records nothing (4210.248958ms)
+✔ coordinator-loop-fixes AC-10 T30 the stop is refused after a first red with the fix not handed, and allowed after a second (6715.92125ms)
+✔ coordinator-loop-fixes AC-10 T31 the skill's gate item and the roadmap item 3 name declare gate-red and the exit-3 fallback (0.195875ms)
+✔ coordinator-loop-fixes AC-13 T49 decide on a resolve-base-conflict row hands the implementer at the implementation stage (0.151625ms)
+✔ coordinator-loop-fixes AC-13 T50 the ship-change row holds the merge sentence; the devkit item names that row and declares no end (0.141334ms)
+✔ coordinator-loop-fixes AC-8 T60 loop: the revised plan hands the readiness reviewer "out of date"; after its rewrite, the owner is asked again with the readiness and the plan (4047.857875ms)
+✔ coordinator-loop-fixes AC-8 T61 ship-change's stop-plan-approval row writes - Plan: <next.plan>; the devkit skill names detail.plan (0.230625ms)
+✔ coordinator-loop-fixes AC-8 T115 approvalText writes the plan line right after the readiness line; record-approval writes the digest of the plan it approves (2750.800625ms)
+✔ coordinator-loop-fixes AC-8 T116 the CompozyOS view of a revised plan: the readiness reviewer, then the approval; a tick alone gives the implementation (4167.225084ms)
+✔ readiness-after-plan-fix AC-1 AC-2 loop: after a failed readiness, the committed fix hands the readiness reviewer, and its pass asks the owner again (5312.220458ms)
+✔ readiness-after-plan-fix AC-3 loop: a tick alone after a failed readiness keeps handing the planner (1292.05825ms)
+✔ coordinator-loop-fixes AC-8 T134 a merge-defect fix of the spec delta goes to the readiness reviewer when the approval records the plan, else to the merge check (2804.626833ms)
+✔ coordinator-loop-fixes AC-9 T68 decide on a conductor-task row is a session step of the implementation (0.1235ms)
+✔ coordinator-loop-fixes AC-9 T69 the implementer, the ship-change rows, the devkit session item and both schemas name the Conductor: marker (1.242042ms)
+✔ helper-conductor D-37 the four schemas' tasks instruction: checks on the uncommitted tree, the exact Gate: form, and the lite one phase (0.858417ms)
+✔ helper-conductor D-37 next --after on a phase whose one open task reads origin/main...HEAD, with an untracked product file, hands the commit (2749.157458ms)
+✔ coordinator-loop-fixes AC-17 T124 next on a change archive-x whose own pull request merged, from the default branch, is the retro (1500.757917ms)
+✔ coordinator-loop-fixes AC-18 T130 next on a delivered change whose own branch was advanced into the base is the retro, with no verify or review (1464.150959ms)
+✔ coordinator-loop-fixes AC-4 T75 every role of AGENT_ROLES has the agent PACKS names, and COMMIT_AGENT is agentOf(commit-and-pr) (0.123041ms)
+✔ coordinator-loop-fixes AC-4 T76 a map built from a PACKS with one pack changed differs from the shipped one; agentOf(owner) is undefined (0.14175ms)
+✔ coordinator-loop-fixes AC-4 T77 project-loop's ADR reviewer agent is agentOf(adr-reviewer) (1.63075ms)
+✔ coordinator-loop-fixes AC-5 T78 ADR 0011 has the dated Note on the stop lock and its Decision section is unchanged (0.312584ms)
+✔ coordinator-loop-fixes AC-6 T79 normalizeLang's fallback equals the language default of devkit-openspec's plugin.json (0.113667ms)
+✔ coordinator-loop-fixes AC-6 T80 each declared reply key with the placeholder or an empty language equals the pt-BR text, with no ${ left (1.522125ms)
+✔ coordinator-loop-fixes AC-6 T81 next with the unsubstituted language gives the pt-BR reply of the same action (4002.943667ms)
+✔ coordinator-loop-fixes AC-11 T82 Waiting on GitHub holds the host-monitor paragraph after its first one (0.172875ms)
+✔ coordinator-loop-fixes AC-15 T83 the devkit-lite section of the flow page records both decisions (0.323917ms)
+✔ coordinator-loop-fixes AC-16 T84 the devkit-lite flow declares the same stages as before (0.198042ms)
+✔ coordinator-loop-fixes AC-14 T85 createdAfter with an unreadable .openspec.yaml is false and does not throw (1.000083ms)
+✔ coordinator-loop-fixes AC-14 T86 unfinished does not list an archived id whose .openspec.yaml cannot be read (30.932375ms)
+✔ coordinator-loop-fixes AC-14 T87 the change-coordination requirement words the archive sources as their union (0.186792ms)
+✔ coordinator-loop-fixes AC-14 T92 a roadmap run hands a change's commit step with the change loop's brief, ending with the attribution request (4175.1375ms)
+✔ coordinator-loop-fixes AC-19 T136 the flow page's example validates strictly and the loop reads it; the same lines under devkit: fail the CLI and still read (1300.747375ms)
+✔ coordinator-loop-fixes AC-19 T137 the x-devkit block is refused as the devkit block was, the budget stop names it, and the pin lives beside it (38.545958ms)
+✔ coordinator-loop-fixes AC-19 T139 the flow page, the config comments, the coordination design and ADR 0023 name the x-devkit block (1.242625ms)
+✔ coordinator-loop-fixes AC-7 T147 ADR 0032 keeps its decisions and records the plan's three limits in a dated Note, which the CompozyOS page names (0.311209ms)
+✔ coordinator-loop-fixes AC-19 T148 ADR 0023's header names the settings ADR that amends it (0.131208ms)
+✔ coordinator-loop-fixes AC-20 T140 the config context holds the Live roadmap rule right after Test history (0.095667ms)
+✔ blocked-why-held AC-1 reply blocked why=held prints the end line first, then the held reply, in both languages (0.327125ms)
+✔ blocked-why-held AC-3 the stop is allowed after the session declared a hold (53.822084ms)
+✔ blocked-why-held AC-4 roadmap-loop reply blocked why=held records the hold, and changeState reads it blocked, held, under the blocked title (10.991041ms)
+✔ blocked-why-held AC-6 the devkit skill declares a hold with reply blocked why=held (0.105375ms)
+ℹ tests 62
+ℹ suites 0
+ℹ pass 62
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65960.647875
+=== plugins/openspec/hooks/change-loop-declared-ends.test.mjs: pass 66.0s
+pass 66.0s plugins/openspec/hooks/change-loop-declared-ends.test.mjs
+suite: 1 files, 62 tests, 62 pass, 0 fail, 66.0s, concurrency 10
+# exit 0
+# uptime after: 13:25  up 1 day, 13:26, 1 user, load averages: 1.87 1.70 1.69

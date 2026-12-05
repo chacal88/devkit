@@ -1,0 +1,54 @@
+# uptime before: 13:21  up 1 day, 13:23, 1 user, load averages: 1.46 1.56 1.65
+start plugins/openspec/hooks/change-loop-compozy-triage.test.mjs
+=== plugins/openspec/hooks/change-loop-compozy-triage.test.mjs
+✔ upfront AC-9 waitLoop: a given predicate keeps waiting while it holds and failWhy names the end (1.212208ms)
+✔ upfront AC-16 next: no action of a change run asks for a schedule (0.732333ms)
+✔ upfront AC-6 triage: an answer under the triage heading with no source sends the change back to its grill naming it (2516.829625ms)
+✔ upfront AC-6 triage: decide gives the grill only in the plan part, only when the requirements stage passed and only for a non-empty list (0.384625ms)
+✔ upfront AC-6 triage: the heading's end, an unclosed fence, an item over indented lines, no heading and an empty section (0.301333ms)
+✔ upfront AC-6 triage: triageSection and hasTriageSection read the one section, a fenced or suffixed heading being none (0.281833ms)
+✔ upfront AC-5 triage: the agent file has the name, a description that says when, the tools Read, Glob and Grep only, and the Never rules (0.456333ms)
+✔ upfront AC-5 triage: requirements-triage is a helper of the requirements stage of both scripts, in both schema copies, and PACKS ships it in devkit-core (0.538ms)
+✔ upfront AC-5 triage: a change run may hand devkit-core:requirements-triage (250.853792ms)
+✔ upfront AC-5 flow: version 2 of devkit and devkit-lite names requirements-triage among the grill's helpers in both copies, and flows/2.json is flow.json (0.414958ms)
+✔ upfront AC-5 flow: flows/1.json of devkit and devkit-lite is released version 1, without requirements-triage, and devkit-project stays at version 1 (0.356333ms)
+✔ upfront AC-5 flow: released-flows.json records the digest of flows/2.json of devkit and devkit-lite (0.168667ms)
+✔ upfront AC-5 triage: the grill of a change on flow 1 names no triage helper and that of a change on flow 2 names it (11451.576125ms)
+✔ upfront AC-5 lock agent: a change run on flow 1 refuses devkit-core:requirements-triage as not-a-role, and one on flow 2 allows it (671.873875ms)
+✔ upfront AC-5 skill: the grill skill and the devkit skill hand the triage only when the grill action's helpers name it (0.368041ms)
+✔ upfront AC-11 next: a requirements file set back to pending after the proposal gives the grill (1234.75825ms)
+✔ upfront AC-11 delivery: renumber-adr is a hand-off of the implementer, with the files in its detail (0.236208ms)
+✔ stage-ceiling-consecutive AC-6 loop: the fix briefs name the failures in a row (0.205667ms)
+✔ stage-ceiling-consecutive AC-6 loop: a report with no failures falls back to the attempt in the fix-tests brief (0.116917ms)
+✔ compozy-driver-gaps AC-1 view: a waiting-train end is the boarded kind with the reply as its question, and the github ends stay github (0.57275ms)
+✔ compozy-driver-gaps AC-1 confirm: a confirmed boarded view clears the handed key, and boarded is not a handed kind (0.230625ms)
+✔ compozy-driver-gaps AC-4 view: an agent view of the design stage carries opus and an implementation on sonnet[1m] carries sonnet (0.3685ms)
+✔ compozy-driver-gaps AC-4 view: an agent action with no model, and the views the section builds itself, carry an empty model (0.447084ms)
+✔ compozy-driver-gaps AC-4 view: the grill view carries the model and the helpers of the grill action, and no other view carries helpers (0.176667ms)
+✔ compozy-driver-gaps AC-4 confirm: a view whose helpers differ is not the current one, and the same helpers are (3852.851667ms)
+✔ compozy-driver-gaps AC-5 retry: afterConfirm records the stage of a confirmed agent view and clears it for any other kind (0.464ms)
+✔ compozy-driver-gaps AC-5 retry: a failure on a Sonnet stage gives the same progress key on opus, and a second failure the role-failed end (6368.014291ms)
+✔ compozy-driver-gaps AC-5 retry: a failure on an Opus stage gives the role-failed end at once (3848.912292ms)
+✔ compozy-driver-gaps AC-5 retry: a done after a failure resets the count, so the next failure is the first again (6384.273375ms)
+✔ compozy-driver-gaps AC-5 retry: a stage file written failed gives the fix, whose brief and key differ, with no retry (2558.103709ms)
+✔ compozy-driver-gaps AC-5 record-outcome: with no confirmed agent hand-off, or an unknown outcome, it exits 3 and writes nothing (2563.255208ms)
+✔ compozy-driver-gaps AC-5 retry: compozy-retry after role-failed hands the stage on its table model as a first hand-off (7685.060291ms)
+✔ compozy-driver-gaps AC-5 record: an old record with neither field reads as empty, and a field of the wrong shape is dropped (18.756708ms)
+✔ compozy-driver-gaps AC-6 view: the grill view of a flow-2 change names the triage helper and asks for the axis, a flow-1 change names none (2553.7535ms)
+✔ compozy-driver-gaps AC-6 record-answer: a triage answer is kept with its source and appears in the next brief under the heading (3778.020875ms)
+✔ compozy-driver-gaps AC-6 record-answer: only triage answers present give only the triage group, and a flow-1 brief lists every answer as the owner's (4982.080459ms)
+✔ compozy-driver-gaps AC-6 record-answer: --source with any gate but grill exits 3 and writes nothing (1258.767916ms)
+✔ compozy-driver-gaps AC-6 record: a grill entry with a source keeps it, one without reads with an empty source (16.383917ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62062.232791
+=== plugins/openspec/hooks/change-loop-compozy-triage.test.mjs: pass 62.1s
+pass 62.1s plugins/openspec/hooks/change-loop-compozy-triage.test.mjs
+suite: 1 files, 38 tests, 38 pass, 0 fail, 62.1s, concurrency 10
+# exit 0
+# uptime after: 13:23  up 1 day, 13:24, 1 user, load averages: 1.68 1.60 1.66

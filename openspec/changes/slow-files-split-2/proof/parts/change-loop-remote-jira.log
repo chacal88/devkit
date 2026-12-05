@@ -1,0 +1,36 @@
+# uptime before: 13:29  up 1 day, 13:30, 1 user, load averages: 1.98 1.69 1.67
+start plugins/openspec/hooks/change-loop-remote-jira.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-jira.test.mjs
+✔ jira-entry AC-1 start answers task for a key in a project with no unfinished change, and creates nothing (45.691041ms)
+✔ jira-entry AC-2 start answers the same task for a browse link and a board link (91.305875ms)
+✔ jira-entry AC-5 start resumes the unfinished change that records the key, for the key and for its link (8372.424542ms)
+✔ jira-entry AC-5 start asks about other unfinished changes before a task, and carries the task (1387.121667ms)
+✔ jira-entry AC-5 a key whose only change is archived reads as a new task (47.99975ms)
+✔ jira-entry AC-8 start answers free text, a lower-case key, a change id and no text as before, with task null (1539.518583ms)
+✔ jira-entry AC-1 open --task writes the key line and the three quoted parts under Request, and nothing else of the task (2989.776584ms)
+✔ jira-entry AC-1 open --task without an acceptance-criteria field writes the key line, the title and the description (1308.676125ms)
+✔ jira-entry AC-1 open --task refuses an id that does not start with the key, and creates nothing (273.472792ms)
+✔ jira-entry AC-3 open --task refuses a task answer it cannot read, and creates nothing (332.298291ms)
+✔ jira-entry AC-5 open --task refuses a second change for a key whose change is unfinished (1549.913667ms)
+✔ jira-entry-followups AC-9 two open --task calls for one key at once create one change (3169.638583ms)
+✔ jira-entry-followups AC-9 open --task on the id of the key's own unfinished change answers task-taken (760.224375ms)
+✔ jira-entry AC-8 open without --task writes the request byte for byte as before (1998.309708ms)
+✔ jira-entry AC-4 next hands the grill of a task change with the task's key and link (1962.344584ms)
+✔ jira-entry AC-6 next carries writeBack once the pull request exists, for a change that records a task (1472.008666ms)
+✔ jira-entry AC-6 next carries no writeBack after the question was asked, for a change with no task, for a corrupt record, and on the archive branch (7942.784791ms)
+✔ jira-entry AC-6 next carries the task but no writeBack on a budget end held at the pull request (3179.110958ms)
+✔ jira-entry-followups AC-10 next carries no writeBack on a blocked end held at the pull request (1446.637959ms)
+✔ jira-entry AC-6 a pending question changes no decision (8191.247458ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48117.126541
+=== plugins/openspec/hooks/change-loop-remote-jira.test.mjs: pass 48.1s
+pass 48.1s plugins/openspec/hooks/change-loop-remote-jira.test.mjs
+suite: 1 files, 20 tests, 20 pass, 0 fail, 48.1s, concurrency 10
+# exit 0
+# uptime after: 13:30  up 1 day, 13:31, 1 user, load averages: 2.26 1.81 1.71

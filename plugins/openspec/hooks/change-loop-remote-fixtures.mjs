@@ -1,4 +1,4 @@
-// What the two halves of the third part of change-loop.test.mjs (change-loop-remote.test.mjs and change-loop-remote-state.test.mjs) share (suite-speed D-11, second round): builders and helpers both use. No test lives here and nothing is made when the module is
+// What the two halves of the third part of change-loop.test.mjs (change-loop-remote-jira.test.mjs and change-loop-remote-state-budget.test.mjs) share (suite-speed D-11, second round): builders and helpers both use. No test lives here and nothing is made when the module is
 // imported: a folder, a spawn or a git call happens only when one of its functions runs. A test file never imports another test file; what two test files share is moved to a module like this one.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';

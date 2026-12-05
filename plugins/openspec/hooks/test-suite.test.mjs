@@ -1164,9 +1164,9 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
   // D-3: the fast tests that read each of the eight named documents from the checkout; for the two live files (fast-suite D-13), every
   // test that reads them from the checkout, slow ones included (openspec/changes/fast-suite/proof/live-readers.txt).
   const readers = {
-    'openspec/roadmap.md': ['guard', 'change-loop-remote-state'],
+    'openspec/roadmap.md': ['guard', 'change-loop-remote-state-budget'],
     'openspec/config.yaml': [
-      'guard', 'test-suite', 'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'deliver-check-archive-summary',
+      'guard', 'test-suite', 'change-loop-compozy', 'change-loop-declared-ends', 'change-loop-remote-state-locate', 'deliver-check-archive-summary',
       'delivery-models-archive', 'project-loop-documents', 'release-note', 'release-tags', 'roadmap-loop-followups', 'roadmap-loop-upfront-board',
       'stage-models-spend',
     ],
@@ -1198,11 +1198,11 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
 
 // fast-suite D-8: the tests each hub keeps, the rows of openspec/changes/fast-suite/proof/hub-classes.txt marked `kept` for the hub (the
 // same lists the map's two keys hold), and git-seam, which git-seam-tests D-13 links from every production script its scan reads. A file that
-// fast-suite D-6 split is written as its part stems, not through SPLIT_PARTS.
+// fast-suite D-6 split is written as its part stems, not through SPLIT_PARTS. A file slow-files-split-2 split is written as its part stems too.
 const KEPT_HUB_READERS = {
   'plugins/openspec/hooks/change-loop.mjs': [
-    'gen-agents', 'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
-    'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state', 'change-loop-remote', 'change-state-listing',
+    'gen-agents', 'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
+    'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-state-listing',
     'change-state-stages', 'compozy-driver', 'deliver-check-archive-review-fix', 'delivery-models-archive', 'delivery-models-rows',
     'delivery-train-after', 'delivery-train-archives', 'delivery-train-boarding', 'delivery-train-depart', 'delivery-train-next', 'guard',
     'jira-task', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start', 'release-tags',
@@ -1211,8 +1211,8 @@ const KEPT_HUB_READERS = {
     'roadmap-named', 'train-head-gate',
   ],
   'plugins/openspec/hooks/deliver-check.mjs': [
-    'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
-    'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state', 'change-loop-remote', 'change-state-stages',
+    'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
+    'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-state-stages',
     'conduct-check-release', 'conduct-check-rows', 'conduct-check-sessions', 'deliver-check-archive-phase',
     'deliver-check-archive-review-fix', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
     'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step', 'delivery-models-archive',
@@ -1279,8 +1279,8 @@ const HUB_DROPPED = {
     'delivery-models-support', 'merge-setup', 'release-merge', 'release-note', 'gh-version', 'github-setup',
   ],
   'plugins/openspec/hooks/train-loop.mjs': [
-    'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
-    'change-loop-release-note', 'change-loop-remote-state', 'change-loop-remote', 'change-state-stages', 'compozy-driver', 'conduct-check-release',
+    'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
+    'change-loop-release-note', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-state-stages', 'compozy-driver', 'conduct-check-release',
     'conduct-check-rows', 'conduct-check-sessions', 'deliver-check-archive-phase', 'deliver-check-archive-review-fix', 'deliver-check-archive-summary',
     'deliver-check-cli', 'deliver-check-items', 'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records',
     'deliver-check-update-step', 'delivery-models-archive', 'delivery-models-rows', 'delivery-models-support', 'delivery-train-boarding',
@@ -2009,9 +2009,10 @@ test('fast-suite AC-8 a branch that adds a test file prints the scanners\' selec
 // checkout under that file's key, and every agent file of plugins/core/agents/ selects tests, by its exact key or by the folder key, never
 // the whole suite. Layer: the data of scripts/test-map.json. Suite: test-suite.
 
-// The live readers of openspec/config.yaml, the rows of openspec/changes/fast-suite/proof/live-readers.txt.
+// The live readers of openspec/config.yaml, the rows of openspec/changes/fast-suite/proof/live-readers.txt. The files slow-files-split-2 split are named by the part that holds the reading
+// test (its proof/live-readers.txt).
 const CONFIG_LIVE_READERS = [
-  'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'deliver-check-archive-summary', 'delivery-models-archive', 'guard',
+  'change-loop-compozy', 'change-loop-declared-ends', 'change-loop-remote-state-locate', 'deliver-check-archive-summary', 'delivery-models-archive', 'guard',
   'project-loop-documents', 'release-note', 'release-tags', 'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'stage-models-spend', 'test-suite',
 ];
 
@@ -2021,7 +2022,7 @@ test('fast-suite AC-8 the repository\'s map lists the scanners, the live files\'
   const { map } = found;
   const listed = suiteFiles(REPO_ROOT);
   assert.deepEqual(map.scanners, [`${HOOKS}/git-seam${TEST_EXT}`, `${HOOKS}/guard${TEST_EXT}`, `${HOOKS}/test-suite${TEST_EXT}`, `${HOOKS}/test-tmp${TEST_EXT}`]);
-  for (const name of ['change-loop-remote-state', 'guard']) {
+  for (const name of ['change-loop-remote-state-budget', 'guard']) {
     assert.ok((map.files['openspec/roadmap.md'] ?? []).includes(suiteStem(listed, name)), `openspec/roadmap.md lists ${name}`);
   }
   const config = map.files['openspec/config.yaml'] ?? [];
@@ -2159,8 +2160,8 @@ test('fast-suite AC-3 a spawned --own-files --direct run prints the tier and run
 const DIRECT_ENTRIES = {
   'archive-links.mjs': ['archive-links'],
   'change-loop.mjs': [
-    'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
-    'change-loop-release-note', 'change-loop-remote', 'change-loop-remote-state', 'change-state-listing', 'change-state-stages', 'stage-models-retry',
+    'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
+    'change-loop-release-note', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-state-listing', 'change-state-stages', 'stage-models-retry',
     'stage-models-table', 'train-head-gate', 'version-pin',
   ],
   'compozy-driver.mjs': ['compozy-driver'],

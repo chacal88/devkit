@@ -1,0 +1,28 @@
+# uptime before: 13:25  up 1 day, 13:26, 1 user, load averages: 1.87 1.70 1.69
+start plugins/openspec/hooks/change-loop-declared-rounds.test.mjs
+=== plugins/openspec/hooks/change-loop-declared-rounds.test.mjs
+✔ coordinator-loop-fixes AC-7 T38 at the code review's deadlock declare review-round records round 3 and hands fix-review (4056.073ms)
+✔ coordinator-loop-fixes AC-7 T39 without the owner's words declare review-round records nothing and the deadlock stays (1296.753792ms)
+✔ coordinator-loop-fixes AC-7 T40 away from a deadlock, and a second call right after the first, declare review-round is refused (5581.16825ms)
+✔ coordinator-loop-fixes AC-7 T143 declare review-round --stdin words records the owner's words byte for byte, as --param words does (5539.368083ms)
+✔ coordinator-loop-fixes AC-7 T144 a spawned declare review-round --stdin words reads the words from a quoted heredoc (2799.388167ms)
+✔ coordinator-loop-fixes AC-7 T145 declare --stdin refuses another name, the words named twice and an empty input, recording nothing (1320.964667ms)
+✔ coordinator-loop-fixes AC-7 T111 one authorized round runs a round 3 through the loop, and its failure is the deadlock again (7876.323709ms)
+✔ coordinator-loop-fixes AC-7 T112 deadlockScope names the review the owner's word answers, and nothing else (0.680584ms)
+✔ coordinator-loop-fixes AC-7 T95 decide on a resolution deadlock carries detail.resolution; the code review's carries no detail (0.197125ms)
+✔ coordinator-loop-fixes AC-7 T96 declare review-round answers the deadlock in front of the owner: the resolution's, or the code review's (23260.443208ms)
+✔ coordinator-loop-fixes AC-7 T97 collectState on a two-prs change: the resolution's limit counts only its own authorized rounds (3114.388666ms)
+✔ coordinator-loop-fixes AC-7 T44 the skills name declare review-round from the owner's own typed message, and pass the limit (0.426708ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54904.820292
+=== plugins/openspec/hooks/change-loop-declared-rounds.test.mjs: pass 54.9s
+pass 54.9s plugins/openspec/hooks/change-loop-declared-rounds.test.mjs
+suite: 1 files, 12 tests, 12 pass, 0 fail, 54.9s, concurrency 10
+# exit 0
+# uptime after: 13:26  up 1 day, 13:27, 1 user, load averages: 1.41 1.58 1.64

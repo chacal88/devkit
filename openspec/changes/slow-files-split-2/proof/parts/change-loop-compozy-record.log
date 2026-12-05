@@ -1,0 +1,46 @@
+# uptime before: 13:20  up 1 day, 13:22, 1 user, load averages: 1.51 1.56 1.66
+start plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+=== plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+✔ change-loop compozy record-approval: it writes approval.md in the form of the ship-change row, and approvalState reads it back as ok (1282.059459ms)
+✔ change-loop compozy record-approval: words over 200 characters are cut, and a replaced approval raises the attempt (1265.568875ms)
+✔ change-loop compozy record-approval: refused while the readiness review is due, with approval.md absent or unchanged (2545.327834ms)
+✔ change-loop compozy record-answer: a grill answer is appended while the grill is on, refused for another gate, and the record is kept (6453.685584ms)
+✔ change-loop compozy record-answer: a grill answer is refused while the view is the plan approval, and the notes of the approval are set (5087.592ms)
+✔ change-loop compozy record-answer: the retro answer is set by applyAnswer, as the other two gates are (0.439583ms)
+✔ change-loop compozy record-mockup: approve writes the passed header, the approval section, and the record keeps the words (5152.172958ms)
+✔ change-loop compozy record-mockup: changes writes the failed header and the notes, the record keeps nothing, and the designer is handed the notes (2492.0075ms)
+✔ change-loop compozy record-mockup: words over 200 characters are cut, and an unknown decision is refused (1232.182625ms)
+✔ change-loop compozy record-mockup: refused while the view is the plan approval, and when mockup.md has no valid header (4936.594792ms)
+✔ change-loop compozy run-step: a command step runs the checker's argv in the root, and a success clears a recorded failure (2538.802084ms)
+✔ change-loop compozy run-step: a refused command changes no file, records its own reply as the failure and exits 1 (5022.703291ms)
+✔ change-loop compozy run-step: refused while the view is not a command, running nothing (1238.382667ms)
+✔ change-loop compozy run-step: a command with no JSON on a non-zero exit records the role-failed reply (72.879ms)
+✔ change-loop compozy run-step: switch-script runs the script subcommand and exits 0 (2562.70925ms)
+✔ change-loop compozy run-gate: the gate runs part by part in the root and a green one ticks its task (2960.004ms)
+✔ change-loop compozy run-gate: a red part exits 1 and ticks nothing, and it refuses when the view is not the gate (2732.488708ms)
+✔ change-loop compozy handed key: run-gate runs the gate and ticks its task when the record holds the key of the gate (2735.2025ms)
+✔ change-loop compozy handed key: a red run-gate still exits 1 with the part that failed and the output tail, and ticks nothing (2755.88025ms)
+✔ change-loop compozy handed key: confirm records the gate as handed, and run-gate then runs it, as the live run does (4024.916167ms)
+✔ change-loop compozy handed key: run-step runs the command of the step the record holds the key of (2613.651083ms)
+✔ change-loop compozy handed key: record-approval writes approval.md when the record holds the key of the approval (2524.77825ms)
+✔ change-loop compozy handed key: record-mockup writes mockup.md when the record holds the key of the mock-up (2763.102625ms)
+✔ change-loop compozy handed key: record-answer writes a grill answer when the record holds the key of the grill (2545.036209ms)
+✔ change-loop compozy handed key: record-answer writes the retro answers when the record holds the key of the retro (2906.943167ms)
+✔ change-loop compozy handed key: next --view compozy with the key of the gate and nothing changed is still blocked with no-progress (2782.412708ms)
+✔ change-loop compozy handed key: confirm still refuses a view that differs from the guarded one, and records nothing (3464.903541ms)
+✔ change-loop compozy retry: it clears the handed key and a recorded failure, and only those (14.491458ms)
+✔ change-loop compozy record steps: a change name that is not one, and a missing option, are usage errors that touch nothing (11.922541ms)
+✔ change-loop compozy usage: the usage line names every new subcommand (0.098333ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76778.436708
+=== plugins/openspec/hooks/change-loop-compozy-record.test.mjs: pass 76.8s
+pass 76.8s plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+suite: 1 files, 30 tests, 30 pass, 0 fail, 76.8s, concurrency 10
+# exit 0
+# uptime after: 13:21  up 1 day, 13:23, 1 user, load averages: 1.46 1.56 1.65

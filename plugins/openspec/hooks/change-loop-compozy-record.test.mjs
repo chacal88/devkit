@@ -1,0 +1,427 @@
+// node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+// slow-files-split-2: part 2 of 3 of change-loop-compozy.test.mjs, split at its section headings: the record steps (D-4), the record steps under a handed key. The other parts are change-loop-compozy.test.mjs and change-loop-compozy-triage.test.mjs; what they share is in test-fixtures.mjs, change-loop-fixtures.mjs and change-loop-compozy-fixtures.mjs.
+// The header of the file before the split: change-coordinator, part 2 of 3 (suite-speed D-11; the others are change-loop.test.mjs and change-loop-remote.test.mjs): the command and the wiring, the skill and the documents, the field-fixes, stage-roles, the compozy driver's view and record steps, and the triage as flow version 2. What the three parts share is in change-loop-fixtures.mjs.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, utimesSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpRoot } from './test-tmp.mjs';
+import { gitRepo, put, commitAll, git, pm, writeRetro, retroMd, proposal, cleanEnvLoop as cleanEnv, head, planChange } from './test-fixtures.mjs';
+import { approvalState } from './deliver-check.mjs';
+import * as DC from './deliver-check.mjs';
+import * as changeLoopModule from './change-loop.mjs';
+import { render, main } from './change-loop.mjs';
+import { HERE, check, deliveredChange, IDENT } from './change-loop-fixtures.mjs';
+import {
+  ADR_FOLDER, adrRecord, adrChange, treeOf, emptyRec, rec, recFile, viewOf, readRec, approvalPlan, confirmRun, step,
+} from './change-loop-compozy-fixtures.mjs';
+import { fakeGitFile, spawnNodeSync, fakeGitEnv, afterChild } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
+
+// The same git identity the whole file had when it was one file (see IDENT in change-loop-fixtures.mjs).
+for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
+
+// ---------------------------------------------------------------- the record steps (D-4)
+
+// A run-step starts the step's command as a child process: the child gets the fake's repositories, and what it changed is read back after it.
+const stepChild = (cwd, argv) => {
+  try {
+    return step(cwd, argv, { env: fakeGitEnv(cleanEnv) });
+  } finally {
+    afterChild();
+  }
+};
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const changeFile = (root, f) => join(root, 'openspec', 'changes', 'feat', f);
+
+test('change-loop compozy record-approval: it writes approval.md in the form of the ship-change row, and approvalState reads it back as ok', () => {
+  const root = approvalPlan();
+  const r = step(root, ['record-approval', '--change', 'feat', '--words', 'Looks good, go ahead']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const text = readFileSync(changeFile(root, 'approval.md'), 'utf8');
+  const sha = git(root, 'rev-parse', 'HEAD').trim();
+  const readiness = approvalState(join(root, 'openspec', 'changes', 'feat')).readiness;
+  const plan = DC.planDigest?.(join(root, 'openspec', 'changes', 'feat'));
+  assert.equal(text, `<!-- devkit-stage approval result=passed attempt=1 commit=${sha} -->\n# Plan approval: feat\n\n- Status: APPROVED\n- Readiness: ${readiness}\n- Plan: ${plan}\n- Date: ${today()}\n- Owner's words: "\`Looks good, go ahead\`"\n`);
+  assert.equal(approvalState(join(root, 'openspec', 'changes', 'feat')).ok, true);
+  assert.deepEqual(['view', 'approval'].length, 2);
+});
+
+test('change-loop compozy record-approval: words over 200 characters are cut, and a replaced approval raises the attempt', () => {
+  const root = approvalPlan();
+  put(root, { 'openspec/changes/feat/approval.md': '<!-- devkit-stage approval result=passed attempt=2 commit=none -->\n# Plan approval: feat\n\n- Status: APPROVED\n- Readiness: sha256:000000000000\n- Date: 2026-01-01\n- Owner\'s words: "`old`"\n' });
+  utimesSync(changeFile(root, 'approval.md'), 1, 1); // older than readiness.md: the checker finds it stale and asks again
+  const r = step(root, ['record-approval', '--change', 'feat', '--words', `${'x'.repeat(250)}`]);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const text = readFileSync(changeFile(root, 'approval.md'), 'utf8');
+  assert.match(text.split('\n')[0], /attempt=3 /, 'one more than the replaced header');
+  assert.ok(text.includes(`"\`${'x'.repeat(200)}\`"`) && !text.includes('x'.repeat(201)), 'cut to 200 characters');
+});
+
+test('change-loop compozy record-approval: refused while the readiness review is due, with approval.md absent or unchanged', () => {
+  const due = planChange({ have: ['requirements', 'proposal', 'specs', 'design', 'tasks'] });
+  const r = step(due, ['record-approval', '--change', 'feat', '--words', 'go']);
+  assert.equal(r.code, 3, r.stdout);
+  assert.equal(existsSync(changeFile(due, 'approval.md')), false, 'no approval.md');
+  const stale = planChange({ have: ['requirements', 'proposal', 'specs', 'design', 'tasks'] });
+  const old = '<!-- devkit-stage approval result=passed attempt=1 commit=none -->\n# Plan approval: feat\n\n- Status: APPROVED\n- Readiness: sha256:000000000000\n- Date: 2026-01-01\n- Owner\'s words: "`old`"\n';
+  put(stale, { 'openspec/changes/feat/approval.md': old });
+  assert.equal(step(stale, ['record-approval', '--change', 'feat', '--words', 'go']).code, 3);
+  assert.equal(readFileSync(changeFile(stale, 'approval.md'), 'utf8'), old, 'byte for byte');
+});
+
+test('change-loop compozy record-answer: a grill answer is appended while the grill is on, refused for another gate, and the record is kept', () => {
+  const root = planChange({ have: [] });
+  assert.equal(JSON.parse(viewOf(root).stdout).kind, 'grill');
+  const one = step(root, ['record-answer', '--change', 'feat', '--gate', 'grill', '--answer', 'The admins', '--question', 'Who uses it?']);
+  assert.equal(one.code, 0, one.stdout + one.stderr);
+  const two = step(root, ['record-answer', '--change', 'feat', '--gate', 'grill', '--answer', 'Weekly']);
+  assert.equal(two.code, 0);
+  assert.deepEqual(readRec(root).answers.grill.map((a) => [a.question, a.answer]), [['Who uses it?', 'The admins'], ['', 'Weekly']]);
+  const before = readFileSync(recFile(root), 'utf8');
+  for (const gate of ['approval', 'retro']) {
+    assert.equal(step(root, ['record-answer', '--change', 'feat', '--gate', gate, '--answer', 'x']).code, 3, gate);
+  }
+  assert.equal(step(root, ['record-answer', '--change', 'feat', '--gate', 'nonsense', '--answer', 'x']).code, 3);
+  assert.equal(readFileSync(recFile(root), 'utf8'), before, 'the record is unchanged');
+});
+
+test('change-loop compozy record-answer: a grill answer is refused while the view is the plan approval, and the notes of the approval are set', () => {
+  const root = approvalPlan();
+  const refused = step(root, ['record-answer', '--change', 'feat', '--gate', 'grill', '--answer', 'x']);
+  assert.equal(refused.code, 3);
+  assert.equal(existsSync(recFile(root)), false, 'nothing was recorded');
+  assert.equal(step(root, ['record-answer', '--change', 'feat', '--gate', 'approval', '--answer', 'drop the export']).code, 0);
+  assert.equal(readRec(root).answers.approvalNotes, 'drop the export');
+  const view = JSON.parse(viewOf(root).stdout);
+  assert.deepEqual([view.kind, view.agent], ['agent', 'change-planner']);
+  assert.equal(step(root, ['record-answer', '--change', 'feat', '--gate', 'approval', '--answer', 'again']).code, 3, 'the planner revises now: no second answer');
+});
+
+test('change-loop compozy record-answer: the retro answer is set by applyAnswer, as the other two gates are', () => {
+  const apply = changeLoopModule.applyAnswer;
+  const base = rec();
+  assert.equal(apply(base, 'retro', { answer: '1: approve', at: 'now' }).answers.retro, '1: approve');
+  assert.equal(apply(base, 'approval', { answer: 'notes', at: 'now' }).answers.approvalNotes, 'notes');
+  assert.deepEqual(apply(base, 'grill', { answer: 'a', question: 'q', at: 'now' }).answers.grill, [{ question: 'q', answer: 'a', source: '', at: 'now' }]);
+  assert.deepEqual(apply(base, 'grill', { answer: 'a', question: 'q', source: 'docs/adr/0001.md:3', at: 'now' }).answers.grill, [{ question: 'q', answer: 'a', source: 'docs/adr/0001.md:3', at: 'now' }]);
+  assert.deepEqual(base, emptyRec(), 'the given record is not changed');
+});
+
+// A change at the mock-up: the grill flagged a screen, the mock-up is drawn and waits for the owner.
+function mockupChange() {
+  const root = gitRepo({ config: 'schema: devkit\n' });
+  const c0 = git(root, 'rev-parse', 'HEAD').trim();
+  put(root, {
+    'openspec/changes/feat/.openspec.yaml': 'schema: devkit\n',
+    'openspec/changes/feat/requirements.md': `${head('requirements', c0)}# Requirements\n\n- Classification: script=devkit flags=[ui]\n`,
+    'openspec/changes/feat/mockup.md': `${head('mockup', c0, 'pending')}# Mock-up\n\n- mock/screen.html\n`,
+  });
+  commitAll(root, 'a drawn mock-up');
+  return root;
+}
+
+test('change-loop compozy record-mockup: approve writes the passed header, the approval section, and the record keeps the words', () => {
+  const root = mockupChange();
+  assert.equal(JSON.parse(viewOf(root).stdout).kind, 'mockup');
+  const r = step(root, ['record-mockup', '--change', 'feat', '--decision', 'approve', '--words', 'looks right, keep the filters']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const sha = git(root, 'rev-parse', 'HEAD').trim();
+  const text = readFileSync(changeFile(root, 'mockup.md'), 'utf8');
+  assert.equal(text.split('\n')[0], `<!-- devkit-stage mockup result=passed attempt=1 commit=${sha} -->`);
+  assert.ok(text.endsWith(`\n## Owner's approval\n\n- Date: ${today()}\n- Owner's words: "looks right, keep the filters"\n`), text);
+  assert.ok(text.includes('# Mock-up') && text.includes('mock/screen.html'), 'the rest of the file is kept');
+  assert.equal(readRec(root).answers.mockup, 'looks right, keep the filters');
+  const flow = spawnNodeSync(process.execPath, [join(HERE, 'flow-check.mjs'), 'feat', '--json'], { cwd: root, env: cleanEnv, encoding: 'utf8' });
+  const mock = JSON.parse(flow.stdout).stages.find((x) => x.id === 'mockup');
+  assert.equal(mock.state, 'passed', flow.stdout + flow.stderr);
+  const view = JSON.parse(viewOf(root).stdout);
+  assert.deepEqual([view.kind, view.agent, view.progress_key], ['coordinator', 'change-coordinator', 'mockup-facts/feat'], 'the facts go to the coordinator next');
+});
+
+test('change-loop compozy record-mockup: changes writes the failed header and the notes, the record keeps nothing, and the designer is handed the notes', () => {
+  const root = mockupChange();
+  const r = step(root, ['record-mockup', '--change', 'feat', '--decision', 'changes', '--words', 'make the table wider']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const text = readFileSync(changeFile(root, 'mockup.md'), 'utf8');
+  assert.match(text.split('\n')[0], /^<!-- devkit-stage mockup result=failed attempt=1 commit=[0-9a-f]{40} -->$/);
+  assert.ok(text.endsWith('\n## Owner\'s notes (attempt 1)\n\nmake the table wider\n'), text);
+  assert.equal(existsSync(recFile(root)) ? readRec(root).answers.mockup : null, null, 'no words recorded');
+  const view = JSON.parse(viewOf(root).stdout);
+  assert.deepEqual([view.kind, view.agent], ['agent', 'screen-designer']);
+  assert.ok(view.brief.includes('the owner asked for changes at attempt 1'), view.brief);
+});
+
+test('change-loop compozy record-mockup: words over 200 characters are cut, and an unknown decision is refused', () => {
+  const root = mockupChange();
+  const bad = step(root, ['record-mockup', '--change', 'feat', '--decision', 'maybe', '--words', 'x']);
+  assert.equal(bad.code, 3);
+  assert.match(readFileSync(changeFile(root, 'mockup.md'), 'utf8'), /result=pending/, 'unchanged');
+  assert.equal(step(root, ['record-mockup', '--change', 'feat', '--decision', 'approve', '--words', 'y'.repeat(250)]).code, 0);
+  const text = readFileSync(changeFile(root, 'mockup.md'), 'utf8');
+  assert.ok(text.includes(`"${'y'.repeat(200)}"`) && !text.includes('y'.repeat(201)));
+});
+
+test('change-loop compozy record-mockup: refused while the view is the plan approval, and when mockup.md has no valid header', () => {
+  const approval = approvalPlan();
+  put(approval, { 'openspec/changes/feat/mockup.md': '# Mock-up\n' });
+  const before = readFileSync(changeFile(approval, 'mockup.md'), 'utf8');
+  assert.equal(step(approval, ['record-mockup', '--change', 'feat', '--decision', 'approve', '--words', 'ok']).code, 3);
+  assert.equal(readFileSync(changeFile(approval, 'mockup.md'), 'utf8'), before, 'byte for byte');
+  const root = mockupChange();
+  for (const first of ['# Mock-up\n', '<!-- devkit-stage mockup result=maybe attempt=1 commit=none -->\n# Mock-up\n', '<!-- devkit-stage design result=passed attempt=1 commit=none -->\n# Mock-up\n']) {
+    put(root, { 'openspec/changes/feat/mockup.md': first });
+    const r = step(root, ['record-mockup', '--change', 'feat', '--decision', 'approve', '--words', 'ok']);
+    assert.equal(r.code, 3, first);
+    assert.equal(readFileSync(changeFile(root, 'mockup.md'), 'utf8'), first, `unchanged: ${first}`);
+  }
+});
+
+// A change on the short script at the plan, right after the owner's approval of a plan that lists decision records.
+const proposedRecords = () => adrChange({ records: { [`${ADR_FOLDER}/0001-a.md`]: adrRecord('Status: proposed') } });
+const stuckRecords = () => adrChange({ records: { [`${ADR_FOLDER}/0001-a.md`]: adrRecord('Status: proposed') }, listed: [`${ADR_FOLDER}/0001-a.md`, `${ADR_FOLDER}/0002-none.md`] });
+
+test('change-loop compozy run-step: a command step runs the checker\'s argv in the root, and a success clears a recorded failure', () => {
+  const root = proposedRecords();
+  const view = JSON.parse(viewOf(root).stdout);
+  assert.deepEqual([view.kind, view.step], ['command', 'accept-decisions'], JSON.stringify(view));
+  put(root, { '.git/devkit-compozy/feat.json': JSON.stringify({ ...emptyRec(), failed: { key: 'old/key', reply: 'earlier', at: 't' } }) });
+  const r = stepChild(root, ['run-step', '--change', 'feat']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(readFileSync(join(root, ADR_FOLDER, '0001-a.md'), 'utf8'), /Status: accepted/i);
+  assert.equal(readRec(root).failed, null);
+});
+
+test('change-loop compozy run-step: a refused command changes no file, records its own reply as the failure and exits 1', () => {
+  const root = stuckRecords();
+  const before = treeOf(root);
+  const view = JSON.parse(viewOf(root).stdout);
+  assert.equal(view.kind, 'command');
+  const r = stepChild(root, ['run-step', '--change', 'feat']);
+  assert.equal(r.code, 1, r.stdout + r.stderr);
+  assert.equal(treeOf(root).replace(/"[^"]*devkit-compozy[^"]*":"[^"]*",?/g, ''), before.replace(/"[^"]*devkit-compozy[^"]*":"[^"]*",?/g, ''), 'no listed file changed');
+  const failed = readRec(root).failed;
+  assert.equal(failed.key, view.progress_key);
+  assert.match(failed.reply, /decision records could not be marked accepted/);
+  assert.match(failed.reply, /0002-none\.md/, 'it names the file');
+  const next1 = JSON.parse(viewOf(root).stdout);
+  assert.deepEqual([next1.kind, next1.question], ['blocked', failed.reply], 'the next turn asks the owner with the command\'s own reply');
+  assert.equal(step(root, ['compozy-retry', '--change', 'feat']).code, 0);
+  assert.deepEqual(readRec(root).failed, null);
+  assert.equal(readRec(root).handed, null);
+  assert.equal(JSON.parse(viewOf(root).stdout).kind, 'command', 'retry hands the command again');
+});
+
+test('change-loop compozy run-step: refused while the view is not a command, running nothing', () => {
+  const root = planChange({ have: ['requirements'] });
+  const r = step(root, ['run-step', '--change', 'feat']);
+  assert.equal(r.code, 3);
+  assert.equal(existsSync(recFile(root)), false);
+});
+
+test('change-loop compozy run-step: a command with no JSON on a non-zero exit records the role-failed reply', () => {
+  const out = changeLoopModule.runViewCommand(['node', '-e', 'process.stderr.write("boom"); process.exit(4)'], { cwd: tmpRoot(), lang: 'en', id: 'feat', stageTitle: 'Proposal' });
+  assert.equal(out.ok, false);
+  assert.equal(out.reply, render('en', 'blocked', { id: 'feat', why: 'role-failed', stage: 'Proposal' }));
+  const json = changeLoopModule.runViewCommand(['node', '-e', 'console.log(JSON.stringify({reply:"its own words"})); process.exit(3)'], { cwd: tmpRoot(), lang: 'en', id: 'feat', stageTitle: 'Proposal' });
+  assert.deepEqual([json.ok, json.reply], [false, 'its own words']);
+  assert.equal(changeLoopModule.runViewCommand(['node', '-e', '0'], { cwd: tmpRoot(), lang: 'en', id: 'feat', stageTitle: 'x' }).ok, true);
+});
+
+test('change-loop compozy run-step: switch-script runs the script subcommand and exits 0', () => {
+  const root = gitRepo({ config: 'schema: devkit\n' });
+  const c0 = git(root, 'rev-parse', 'HEAD').trim();
+  put(root, {
+    'openspec/changes/feat/.openspec.yaml': 'schema: devkit-lite\n',
+    'openspec/changes/feat/requirements.md': `${head('requirements', c0)}# Requirements\n\n- Classification: script=devkit-lite flags=[architecture]\n`,
+  });
+  commitAll(root, 'a flagged short change');
+  const view = JSON.parse(viewOf(root).stdout);
+  assert.deepEqual([view.kind, view.step], ['command', 'switch-script'], JSON.stringify(view));
+  const r = stepChild(root, ['run-step', '--change', 'feat']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(readFileSync(changeFile(root, '.openspec.yaml'), 'utf8'), /^schema: devkit$/m);
+});
+
+// A change whose delivery checker hands the gate: a short-script change with its code done and its gate task open.
+function gateChange(command) {
+  const { t, wt, env } = deliveredChange({ checks: [check('build', 'pass')], mergeable: 'MERGEABLE' });
+  const sha = git(wt, 'rev-parse', 'HEAD').trim();
+  put(wt, { 'openspec/changes/feat/tasks.md': `${head('tasks', sha)}# Tasks\n\n## 1. First\n- [x] 1.1 code\n- [ ] 1.2 Gate: \`${command}\` green\n` });
+  commitAll(wt, 'an open gate');
+  return { t, wt, env };
+}
+
+test('change-loop compozy run-gate: the gate runs part by part in the root and a green one ticks its task', () => {
+  const { wt, env } = gateChange('true && true');
+  const view = JSON.parse(viewOf(wt, { env }).stdout);
+  assert.deepEqual([view.kind, view.step], ['gate', 'gate'], JSON.stringify(view));
+  const r = step(wt, ['run-gate', '--change', 'feat'], { env });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(readFileSync(join(wt, 'openspec', 'changes', 'feat', 'tasks.md'), 'utf8'), /- \[x\] 1\.2 Gate:/);
+});
+
+test('change-loop compozy run-gate: a red part exits 1 and ticks nothing, and it refuses when the view is not the gate', () => {
+  const { t, wt, env } = gateChange('true && false && true');
+  const before = readFileSync(join(wt, 'openspec', 'changes', 'feat', 'tasks.md'), 'utf8');
+  const red = step(wt, ['run-gate', '--change', 'feat'], { env });
+  assert.equal(red.code, 1, red.stdout);
+  assert.equal(readFileSync(join(wt, 'openspec', 'changes', 'feat', 'tasks.md'), 'utf8'), before);
+  const elsewhere = planChange({ have: ['requirements'] });
+  assert.equal(step(elsewhere, ['run-gate', '--change', 'feat']).code, 3);
+  assert.ok(t);
+});
+
+// ---------------------------------------------------------------- the record steps under a handed key (task 4.11)
+
+// `confirm` records the key of the step just handed, and the record step then runs with nothing changed yet: the record holds the
+// key of the very step under test. The record steps must compute the step they check without that key as `--after`.
+const handedAs = (cwd, view, over = {}) => {
+  const file = changeLoopModule.runRecordPath(cwd, 'feat');
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify(rec({ handed: { key: view.progress_key, at: 't' }, ...over })));
+  return file;
+};
+const tasksOf = (root) => readFileSync(join(root, 'openspec', 'changes', 'feat', 'tasks.md'), 'utf8');
+
+test('change-loop compozy handed key: run-gate runs the gate and ticks its task when the record holds the key of the gate', () => {
+  const { wt, env } = gateChange('true && true');
+  const view = JSON.parse(viewOf(wt, { env }).stdout);
+  assert.equal(view.kind, 'gate');
+  handedAs(wt, view);
+  const r = step(wt, ['run-gate', '--change', 'feat'], { env });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.equal(JSON.parse(r.stdout).green, true);
+  assert.match(tasksOf(wt), /- \[x\] 1\.2 Gate:/);
+});
+
+test('change-loop compozy handed key: a red run-gate still exits 1 with the part that failed and the output tail, and ticks nothing', () => {
+  const { wt, env } = gateChange('true && echo tail-line; false');
+  const view = JSON.parse(viewOf(wt, { env }).stdout);
+  assert.equal(view.kind, 'gate');
+  handedAs(wt, view);
+  const before = tasksOf(wt);
+  const r = step(wt, ['run-gate', '--change', 'feat'], { env });
+  assert.equal(r.code, 1, r.stdout + r.stderr);
+  const body = JSON.parse(r.stdout);
+  assert.deepEqual([body.green, body.task, body.failed, body.output], [false, '1.2', 'echo tail-line; false', 'tail-line']);
+  assert.equal(tasksOf(wt), before, 'nothing ticked');
+});
+
+test('change-loop compozy handed key: confirm records the gate as handed, and run-gate then runs it, as the live run does', () => {
+  const { wt, env } = gateChange('true');
+  const view = JSON.parse(viewOf(wt, { env }).stdout);
+  const ok = confirmRun(wt, view, { env });
+  assert.equal(ok.code, 0, ok.stdout + ok.stderr);
+  const file = changeLoopModule.runRecordPath(wt, 'feat');
+  assert.equal(JSON.parse(readFileSync(file, 'utf8')).handed.key, view.progress_key);
+  const r = step(wt, ['run-gate', '--change', 'feat'], { env });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(tasksOf(wt), /- \[x\] 1\.2 Gate:/);
+});
+
+test('change-loop compozy handed key: run-step runs the command of the step the record holds the key of', () => {
+  const root = proposedRecords();
+  const view = JSON.parse(viewOf(root).stdout);
+  assert.deepEqual([view.kind, view.step], ['command', 'accept-decisions']);
+  handedAs(root, view);
+  const r = stepChild(root, ['run-step', '--change', 'feat']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(readFileSync(join(root, ADR_FOLDER, '0001-a.md'), 'utf8'), /Status: accepted/i);
+});
+
+test('change-loop compozy handed key: record-approval writes approval.md when the record holds the key of the approval', () => {
+  const root = approvalPlan();
+  const view = JSON.parse(viewOf(root).stdout);
+  assert.equal(view.kind, 'approval');
+  handedAs(root, view);
+  const r = step(root, ['record-approval', '--change', 'feat', '--words', 'go ahead']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.equal(approvalState(join(root, 'openspec', 'changes', 'feat')).ok, true);
+});
+
+test('change-loop compozy handed key: record-mockup writes mockup.md when the record holds the key of the mock-up', () => {
+  const root = mockupChange();
+  const view = JSON.parse(viewOf(root).stdout);
+  assert.equal(view.kind, 'mockup');
+  handedAs(root, view);
+  const r = step(root, ['record-mockup', '--change', 'feat', '--decision', 'approve', '--words', 'looks right']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(readFileSync(changeFile(root, 'mockup.md'), 'utf8'), /result=passed/);
+});
+
+test('change-loop compozy handed key: record-answer writes a grill answer when the record holds the key of the grill', () => {
+  const root = planChange({ have: [] });
+  const view = JSON.parse(viewOf(root).stdout);
+  assert.equal(view.kind, 'grill');
+  handedAs(root, view);
+  const r = step(root, ['record-answer', '--change', 'feat', '--gate', 'grill', '--answer', 'The admins', '--question', 'Who uses it?']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.deepEqual(readRec(root).answers.grill.map((a) => [a.question, a.answer]), [['Who uses it?', 'The admins']]);
+});
+
+test('change-loop compozy handed key: record-answer writes the retro answers when the record holds the key of the retro', () => {
+  const t = pm();
+  const at = (f) => join(t.root, 'openspec', 'changes', 'feat', f);
+  const staged = (stage, body) => `<!-- devkit-stage ${stage} result=passed attempt=1 commit=none -->\n${body}`;
+  put(t.root, { // a change of the current script, every stage passed: the merged change waits for its retro answers
+    'openspec/changes/feat/requirements.md': staged('requirements', '# Requirements\n'),
+    'openspec/changes/feat/proposal.md': staged('proposal', readFileSync(at('proposal.md'), 'utf8')),
+    'openspec/changes/feat/specs/s/spec.md': staged('specs', '# Spec\n'),
+    'openspec/changes/feat/tasks.md': staged('tasks', readFileSync(at('tasks.md'), 'utf8')),
+    'openspec/changes/feat/review.md': staged('review', 'Consensus: PASS (round 1/2)\n\n# Review\n'),
+    'openspec/changes/feat/evidence.md': staged('evidence', 'Commit: none\n\n# Evidence\n'),
+  });
+  commitAll(t.root, 'a staged change');
+  writeRetro(t, retroMd(proposal(['CONTRIBUTING.md'])));
+  const view = JSON.parse(viewOf(t.root, { env: t.env }).stdout);
+  assert.equal(view.kind, 'retro-answers', JSON.stringify(view));
+  handedAs(t.root, view);
+  const r = step(t.root, ['record-answer', '--change', 'feat', '--gate', 'retro', '--answer', '1: approve'], { env: t.env });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.equal(JSON.parse(readFileSync(changeLoopModule.runRecordPath(t.root, 'feat'), 'utf8')).answers.retro, '1: approve');
+});
+
+test('change-loop compozy handed key: next --view compozy with the key of the gate and nothing changed is still blocked with no-progress', () => {
+  const { wt, env } = gateChange('true');
+  const view = JSON.parse(viewOf(wt, { env }).stdout);
+  handedAs(wt, view);
+  const again = JSON.parse(viewOf(wt, { env }).stdout);
+  assert.deepEqual([again.kind, again.progress_key], ['blocked', `end/blocked/no-progress/${view.stage}`]);
+});
+
+test('change-loop compozy handed key: confirm still refuses a view that differs from the guarded one, and records nothing', () => {
+  const { wt, env } = gateChange('true');
+  const view = JSON.parse(viewOf(wt, { env }).stdout);
+  const file = handedAs(wt, view);
+  const before = readFileSync(file, 'utf8');
+  const r = confirmRun(wt, view, { env });
+  assert.equal(r.code, 1, 'the gate view is not the current view: the checker says no-progress');
+  assert.deepEqual([JSON.parse(r.stdout).kind, JSON.parse(r.stdout).progress_key], ['blocked', `end/blocked/no-progress/${view.stage}`]);
+  assert.equal(readFileSync(file, 'utf8'), before, 'the record is left as it was');
+});
+
+test('change-loop compozy retry: it clears the handed key and a recorded failure, and only those', () => {
+  const root = planChange({ have: ['requirements'] });
+  put(root, { '.git/devkit-compozy/feat.json': JSON.stringify({ ...emptyRec(), handed: { key: 'k', at: 't' }, failed: { key: 'k', reply: 'r', at: 't' }, answers: { grill: [{ question: 'q', answer: 'a', at: 't' }], approvalNotes: 'n', retro: null, mockup: null } }) });
+  assert.equal(step(root, ['compozy-retry', '--change', 'feat']).code, 0);
+  const record = readRec(root);
+  assert.deepEqual([record.handed, record.failed, record.answers.approvalNotes, record.answers.grill.length], [null, null, 'n', 1]);
+});
+
+test('change-loop compozy record steps: a change name that is not one, and a missing option, are usage errors that touch nothing', () => {
+  const root = planChange({ have: ['requirements'] });
+  for (const argv of [['record-approval', '--change', '../x', '--words', 'y'], ['record-approval', '--change', 'feat'], ['record-answer', '--change', 'feat', '--gate', 'grill'], ['record-outcome', '--change', 'feat'], ['confirm', '--change', 'feat'], ['compozy-retry'], ['run-step', '--bogus', 'x']]) {
+    const r = step(root, argv);
+    assert.equal(r.code, 3, argv.join(' '));
+  }
+  assert.equal(existsSync(join(root, '.git', 'devkit-compozy')), false);
+});
+
+test('change-loop compozy usage: the usage line names every new subcommand', () => {
+  const r = main(['teleport', '--lang', 'en'], { cwd: tmpRoot(), env: cleanEnv });
+  for (const name of ['compozy-start', 'confirm', 'record-approval', 'record-mockup', 'record-answer', 'record-outcome', 'run-gate', 'run-step', 'compozy-retry', '--view']) {
+    assert.ok(JSON.parse(r.stdout).error.includes(name) || r.stderr.includes(name), name);
+  }
+});

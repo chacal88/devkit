@@ -415,7 +415,7 @@ time (they do within 0.1 s for each of the four logs); the fake git is the defau
   lock, then `git worktree remove /var/tmp/devkit-suite/base-129ed55d` (the session's own scratch only).
   Check: each log ends with its `suite:` line, 219, 74, 243 and 40 tests passing, and `awk -f names.awk`
   (H-9) prints that many names for each (AC-2).
-- [ ] 1.2 Split `change-loop-compozy.test.mjs` (H-2, H-3, H-7): write
+- [x] 1.2 Split `change-loop-compozy.test.mjs` (H-2, H-3, H-7): write
   `plugins/openspec/hooks/change-loop-compozy-fixtures.mjs`, `change-loop-compozy-record.test.mjs` and
   `change-loop-compozy-triage.test.mjs`, and cut the kept file to its sections; edit its stems in
   `scripts/test-map.json` (H-4, with the new module's key) and in `plugins/openspec/hooks/test-suite.test.mjs`
@@ -425,32 +425,32 @@ time (they do within 0.1 s for each of the four logs); the fake git is the defau
   as H-9 says, logs in `proof/parts/`, each pass and at most 120.0 s (AC-1); `node scripts/test-suite.mjs
   plugins/openspec/hooks/deliver-check-archive-summary.test.mjs` passes (the pin test read by file
   name, AC-3).
-- [ ] 1.3 Split `change-loop-declared.test.mjs` the same way: `change-loop-declared-fixtures.mjs`,
+- [x] 1.3 Split `change-loop-declared.test.mjs` the same way: `change-loop-declared-fixtures.mjs`,
   `change-loop-declared-ends.test.mjs`, `change-loop-declared-rounds.test.mjs`; `git rm` the original;
   its stems in the map (H-4 with the `openspec/config.yaml` key rule and the new key) and in
   `test-suite.test.mjs` (H-5); its `live:` entry in `openspec/config.yaml` (H-6); its `Suite:` comments
   (H-7). Check: `bodies.mjs` prints `blocks: base 74, head 74, identical: true` and only the H-9 kinds
   (AC-5); both parts alone, logs in `proof/parts/`, each pass and at most 120.0 s (AC-1).
-- [ ] 1.4 Split `change-loop-remote-state.test.mjs` the same way: `change-loop-remote-state-fixtures.mjs`,
+- [x] 1.4 Split `change-loop-remote-state.test.mjs` the same way: `change-loop-remote-state-fixtures.mjs`,
   `change-loop-remote-state-budget.test.mjs`, `change-loop-remote-state-locate.test.mjs`; `git rm` the
   original; map (H-4, both live keys and the new key), `test-suite.test.mjs` (H-5),
   `openspec/config.yaml` `live:` (H-6), the `Suite:` comment (H-7), the file name in the
   `suite-tmpdir-symlink` line of `openspec/roadmaps/train.md` (condition 6). Check: `bodies.mjs` prints `blocks:
   base 148, head 148, identical: true` and only the H-9 kinds (AC-5); both parts alone, logs in
   `proof/parts/`, each pass and at most 120.0 s, 165 and 78 tests (AC-1).
-- [ ] 1.5 Split `change-loop-remote.test.mjs` into `change-loop-remote-worker.test.mjs` and
+- [x] 1.5 Split `change-loop-remote.test.mjs` into `change-loop-remote-worker.test.mjs` and
   `change-loop-remote-jira.test.mjs` (no new module, H-3); `git rm` the original; map (H-4) and
   `test-suite.test.mjs` (H-5). Check: `bodies.mjs` with the two parts prints `blocks: base 40, head 40,
   identical: true` and only the H-9 kinds (AC-5); both parts alone, logs in `proof/parts/`, each pass
   and at most 120.0 s (AC-1).
-- [ ] 1.6 The comments of H-7 outside the four files: `plugins/openspec/hooks/status-line.test.mjs`,
+- [x] 1.6 The comments of H-7 outside the four files: `plugins/openspec/hooks/status-line.test.mjs`,
   `plugins/openspec/hooks/change-state-stages.test.mjs`, `plugins/openspec/hooks/test-fixtures.mjs`,
   `plugins/openspec/hooks/change-loop-remote-fixtures.mjs`; and the two comment sentences of H-5 in
   `test-suite.test.mjs`. Check: each touched test file passes run alone:
   `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs`, then
   `plugins/openspec/hooks/status-line.test.mjs`, then `plugins/openspec/hooks/change-state-stages.test.mjs`,
   then `plugins/openspec/hooks/guard.test.mjs` (the `live:` line), each its own command (AC-3).
-- [ ] 1.7 Re-run the old-name search on the result and save it, as printed, as `proof/old-names.txt`:
+- [x] 1.7 Re-run the old-name search on the result and save it, as printed, as `proof/old-names.txt`:
   `git grep -nE "change-loop-(declared|remote-state|remote)\.test\.mjs|'change-loop-(declared|remote-state|remote)'" -- . ':(exclude)openspec/changes/**' ':(exclude)CHANGELOG.md' ':(exclude)openspec/trains/**' ':(exclude)docs/adr/**'`.
   Check: every hit is one of these, each classed in the file: an `openspec/roadmaps/*.md` line (H-7,
   not edited), or a header comment that names the file before a split (lines 2 and 3 of a part, H-2, and

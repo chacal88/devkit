@@ -1,0 +1,36 @@
+# uptime before: 13:28  up 1 day, 13:29, 1 user, load averages: 1.61 1.58 1.63
+start plugins/openspec/hooks/change-loop-remote-worker.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-worker.test.mjs
+✔ remote AC-1 open: a branch on origin with a claim refuses the open, naming its machine, and creates nothing (1586.43225ms)
+✔ remote AC-1 open: a claim with no machine says another machine (572.704125ms)
+✔ remote AC-2 open: the claim on origin holds requirements.md and the machine, with machines unset (1149.756792ms)
+✔ remote AC-2 open: a remote open claims for that machine and leaves no local worktree or branch (1216.49475ms)
+✔ remote AC-2 open: a machine name or a places value that is not valid is a usage error and creates nothing (1360.069875ms)
+✔ remote AC-3 open: the clone that pushes second is refused and leaves nothing (2145.025334ms)
+✔ remote AC-3 open: two clones opening one id at once, exactly one wins (1352.050541ms)
+✔ remote AC-4 open: with no origin nothing is committed or pushed (1687.372166ms)
+✔ remote locks claims: the claims of a stale clone cost at most 8 gh calls, and none for the default branch (3921.862459ms)
+✔ remote locks claims: a listing with approval.md and a .openspec.yaml with places reads as placed with machine and places (2000.084083ms)
+✔ remote AC-10 next: with no free place the change ends waiting for a place, icon ⏳ (5484.251916ms)
+✔ remote AC-10 next: a change held by no approval, or by another machine, takes no place (3446.991125ms)
+✔ remote AC-10 next: a free place gives take-place, and after it the implementation step (4071.865333ms)
+✔ remote AC-10 next: the places of a run come from the run file (6769.234417ms)
+✔ remote AC-10 next: the grill and the plan never wait for a place (4067.485875ms)
+✔ remote AC-10 next: a change without x-devkit-places never waits (4048.936542ms)
+✔ remote AC-10 next: a place already taken is not checked again (2865.940583ms)
+✔ remote AC-10 place: two changes of one machine at once, one takes the place (3198.905083ms)
+✔ remote AC-11 place: a wake that comes too early leaves the change waiting (3009.176583ms)
+✔ remote AC-10 stop: the blocked end no-place lets a /devkit change run stop (5237.094084ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59248.261
+=== plugins/openspec/hooks/change-loop-remote-worker.test.mjs: pass 59.3s
+pass 59.3s plugins/openspec/hooks/change-loop-remote-worker.test.mjs
+suite: 1 files, 20 tests, 20 pass, 0 fail, 59.3s, concurrency 10
+# exit 0
+# uptime after: 13:29  up 1 day, 13:30, 1 user, load averages: 1.98 1.69 1.67
