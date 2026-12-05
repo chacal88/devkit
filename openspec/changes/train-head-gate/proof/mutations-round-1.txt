@@ -1,0 +1,279 @@
+train-head-gate task 4.6: the mutations of design.md D-16 and the lone runs of the test files phase 4 touched
+
+How: a copy of the worktree's files (without .git) in the new folder /private/tmp/thg-mut-QMaonJ; each mutation
+applied there alone, the named test file run whole with `env TMPDIR=/var/tmp/devkit-suite node --test`, the file
+restored and compared byte for byte. Every run waited while /var/tmp/devkit-suite/whole-suite.lock existed.
+No file of the worktree was mutated. Node v24.22.2.
+
+Unmutated copy:
+  (before the mutations) node --test plugins/openspec/hooks/train-head-gate.test.mjs: tests 59, pass 59, fail 0, skipped 0, exit 0, 2s
+  (before the mutations) node --test plugins/openspec/hooks/train-head.test.mjs: tests 31, pass 31, fail 0, skipped 0, exit 0, 44s
+  (after every restore) node --test plugins/openspec/hooks/train-head-gate.test.mjs: tests 59, pass 59, fail 0, skipped 0, exit 0, 2s
+  (after every restore) node --test plugins/openspec/hooks/train-head.test.mjs: tests 31, pass 31, fail 0, skipped 0, exit 0, 43s
+Unmutated copy, around the second pass:
+  (before the mutations) node --test plugins/openspec/hooks/train-head-gate.test.mjs: tests 59, pass 59, fail 0, skipped 0, exit 0, 2s
+  (before the mutations) node --test plugins/openspec/hooks/train-head.test.mjs: tests 31, pass 31, fail 0, skipped 0, exit 0, 43s
+  (after every restore) node --test plugins/openspec/hooks/train-head-gate.test.mjs: tests 59, pass 59, fail 0, skipped 0, exit 0, 2s
+  (after every restore) node --test plugins/openspec/hooks/train-head.test.mjs: tests 31, pass 31, fail 0, skipped 0, exit 0, 42s
+
+Second pass: T7-gates-b was run again because the first pass's runner expected the wrong test for it (the
+other-section case; D-16 names the fenced case, which was red in both passes). T16-b-no-record was added because
+the T16 tests stop at their first red case: the copy's test file narrowed to the no-added-record case.
+
+Mutations
+
+H10-a: RED. H10: delete writeFileSync(join(scratch, OWNER_FILE), ...) in runTrainHead
+  test: train-head-gate H10 the step writes owner.pid naming itself, the file the sweep reads
+  D-16 reason: cat fails, the step answers failed
+  assertion: step output ... "result":"failed" ... "tail":"cat: ../owner.pid: No such file or directory"
+  run: tests 31, pass 30, fail 1, skipped 0, exit 1, 43s; restored
+
+H10-b: RED. H10: write process.ppid in owner.pid
+  test: train-head-gate H10 the step writes owner.pid naming itself, the file the sweep reads
+  D-16 reason: the pid differs, the step answers failed
+  assertion: step output ... "result":"failed" ... "tail":""
+  run: tests 31, pass 30, fail 1, skipped 0, exit 1, 43s; restored
+
+T5: RED. T5: drop the merge-base term of the first guard of addedAdrs
+  test: train-head-gate T5 addedAdrs is empty when origin/<base> is an unrelated history, though the branch adds a record
+  D-16 reason: the three-dot diff fails (no merge base), addedAdrs throws
+  assertion: Command failed: git -C /var/tmp/devkit-suite/devkit-deliver-m61bPv diff --name-only -z --no-renames --diff-filter=A a3a298864814cec73a15ce8109ecccfe92f50fad...a8d6e8e5eba1532f71a8fbd6a5f8af6f0597a869 -- docs/adr docs/decisions / fatal: a3a298864814cec73a15ce81 ...
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+H14: RED. H14: throw e in place of throw new TrainError(e.message) in build
+  test: train-head-gate H14 a join that cannot run ends the departure with a TrainError holding the join's text, and no scratch stays
+  D-16 reason: departIn throws a JoinError, not a TrainError
+  assertion: JoinError: joining #11 (alpha) failed with exit 3: release-merge: uncommitted changes outside openspec/: shared.txt; commit them first / at joinHead (file:///private/tmp/thg-mut-QMaonJ/plugins/openspec/hooks/train-head.mjs:53:16) / at build (file:///private/tm ...
+  run: tests 31, pass 30, fail 1, skipped 0, exit 1, 43s; restored
+
+T7-gates-a: RED. T7 Gates: gatesSection returns text
+  test: train-head-gate T7 trainHeadRow: a row in another section's table is not read, and with no Gates heading there is no row
+  D-16 reason: the other-section case goes red
+  assertion: after Gates / + actual - expected / { / +   row: 'pass' / -   paths: [], / -   row: 'missing' / }
+  run: tests 59, pass 50, fail 9, skipped 0, exit 1, 2s; restored
+  also red: T7 trainHeadRow: a fenced row inside Gates is not read, and a Gates heading inside a fence opens no section | T7 trainHeadRow: a heading that only starts with Gates is no Gates section, and two Gates sections are both read | T7 S2 a heading of a higher level ends the Gates section | T7 F1 an indented fence hides its row | T7 F2 a fence opened with a language hides its row | T7 F4 a tilde fence hides its row | T7 F5 a shorter run does not close a longer fence | T7 F6 a run of the other character does not close a fence
+
+T7-gates-b: RED. T7 Gates: gatesSection reads no fencedLines (every line a heading or a row)
+  test: train-head-gate T7 trainHeadRow: a fenced row inside Gates is not read, and a Gates heading inside a fence opens no section
+  D-16 reason: the fenced case goes red
+  assertion: Expected values to be strictly deep-equal: / + actual - expected / { / +   row: 'pass' / -   paths: [], / -   ranOn: null, / -   row: 'red' / }
+  run: tests 59, pass 52, fail 7, skipped 0, exit 1, 2s; restored
+  also red: T7 S3 a heading inside a fence ends no section | T7 F1 an indented fence hides its row | T7 F2 a fence opened with a language hides its row | T7 F4 a tilde fence hides its row | T7 F5 a shorter run does not close a longer fence | T7 F6 a run of the other character does not close a fence
+
+T7-gates-c: RED. T7 Gates: the level rule fixed to ###
+  test: train-head-gate T7 trainHeadRow reads a row of a Gates section at the second and the third heading level
+  D-16 reason: the ## Gates case goes red
+  assertion: ## Gates / + actual - expected / { / +   paths: [], / +   row: 'missing' / -   row: 'pass' / }
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T7-S1: RED. T7 section rules: a section ends at any heading
+  test: train-head-gate T7 S1 a deeper heading does not end the Gates section
+  D-16 reason: S1
+  assertion: Expected values to be strictly deep-equal: / + actual - expected / { / +   paths: [], / +   row: 'missing' / -   row: 'pass' / }
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T7-S2: RED. T7 section rules: a section ends only at a heading of its own level
+  test: train-head-gate T7 S2 a heading of a higher level ends the Gates section
+  D-16 reason: S2
+  assertion: Expected values to be strictly deep-equal: / + actual - expected / { / +   row: 'pass' / -   paths: [], / -   row: 'missing' / }
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T7-S3: RED. T7 section rules: headings are read before the fence state
+  test: train-head-gate T7 S3 a heading inside a fence ends no section
+  D-16 reason: S3
+  assertion: Expected values to be strictly deep-equal: / + actual - expected / { / +   paths: [], / +   row: 'missing' / -   row: 'pass' / }
+  run: tests 59, pass 57, fail 2, skipped 0, exit 1, 2s; restored
+  also red: T7 trainHeadRow: a fenced row inside Gates is not read, and a Gates heading inside a fence opens no section
+
+T7-S4: RED. T7 section rules: Gates compared case-sensitively
+  test: train-head-gate T7 S4 the Gates heading is read in any case
+  D-16 reason: S4
+  assertion: Expected values to be strictly deep-equal: / + actual - expected / { / +   paths: [], / +   row: 'missing' / -   row: 'pass' / }
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T7-S5: RED. T7 section rules: lines matched with trimEnd() only
+  test: train-head-gate T7 S5 the Gates heading is read with leading spaces
+  D-16 reason: S5
+  assertion: Expected values to be strictly deep-equal: / + actual - expected / { / +   paths: [], / +   row: 'missing' / -   row: 'pass' / }
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T7-S6: RED. T7 section rules: lines matched with trimStart() only
+  test: train-head-gate T7 S6 a text with CRLF line ends is read
+  D-16 reason: S6
+  assertion: Expected values to be strictly deep-equal: / + actual - expected / { / +   paths: [], / +   row: 'missing' / -   row: 'pass' / }
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T7-F1: RED. T7 fence rules: fencedLines opening pattern without \s*
+  test: train-head-gate T7 F1 an indented fence hides its row
+  D-16 reason: F1
+  assertion: Expected values to be strictly deep-equal: / + actual - expected / { / +   row: 'pass' / -   paths: [], / -   ranOn: null, / -   row: 'red' / }
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T7-F2: RED. T7 fence rules: an opening line must be a bare run (\s*$ after it)
+  test: train-head-gate T7 F2 a fence opened with a language hides its row
+  D-16 reason: F2
+  assertion: Expected values to be strictly deep-equal: / + actual - expected / { / +   row: 'pass' / -   paths: [], / -   ranOn: null, / -   row: 'red' / }
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T7-F3: RED. T7 fence rules: a closing run must be exactly as long
+  test: train-head-gate T7 F3 a longer closing run closes a fence, and a later opening line with no closing line opens none
+  D-16 reason: F3
+  assertion: Expected values to be strictly deep-equal: / + actual - expected / { / +   paths: [], / +   row: 'missing' / -   row: 'pass' / }
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T7-F4: RED. T7 fence rules: only backticks open
+  test: train-head-gate T7 F4 a tilde fence hides its row
+  D-16 reason: F4
+  assertion: Expected values to be strictly deep-equal: / + actual - expected / { / +   row: 'pass' / -   paths: [], / -   ranOn: null, / -   row: 'red' / }
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T7-F5: RED. T7 fence rules: any run of the opening character closes
+  test: train-head-gate T7 F5 a shorter run does not close a longer fence
+  D-16 reason: F5
+  assertion: Expected values to be strictly deep-equal: / + actual - expected / { / +   row: 'pass' / -   paths: [], / -   ranOn: null, / -   row: 'red' / }
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T7-F6: RED. T7 fence rules: either character closes
+  test: train-head-gate T7 F6 a run of the other character does not close a fence
+  D-16 reason: F6
+  assertion: Expected values to be strictly deep-equal: / + actual - expected / { / +   row: 'pass' / -   paths: [], / -   ranOn: null, / -   row: 'red' / }
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T7-unclosed: RED. T7 fence rules: an unclosed opening line hides every line after it
+  test: train-head-gate T7 trainHeadRow: an empty text and a text with no table are missing, and a row with no closing pipe is read
+  D-16 reason: the phase 1 unclosed-fence case goes red
+  assertion: Expected values to be strictly deep-equal: / + actual - expected / { / +   paths: [], / +   row: 'missing' / -   row: 'pass' / }
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T14-verify: RED. T14: delete the next.trainHead sentence from the ship-change verify row
+  test: train-head-gate T14 the ship-change verify row hands next.trainHead in the words that trigger the verifier's bullet
+  D-16 reason: the row lacks next.trainHead
+  assertion: '`next.trainHead`: | `verify` | Dispatch `devkit-core:pr-verifier`: "Verify change <id> on branch <branch>; write evidence.md with its Commit line, Gates table and one row per acceptance criterion; no PR comment". |'
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T14-flow-D4: RED. T14: delete D-4's flow sentence
+  test: train-head-gate T14 the flow page says that a row outside a Gates section or inside a fence is not read
+  D-16 reason: the flow-page D-4 case goes red
+  assertion: The expression evaluated to a falsy value: / assert.ok(repoText('docs/openspec-flow.md').includes('The row is one of the `### Gates` table of `evidence.md` (a row outside a Gates section, or inside a fence, is not read)'))
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T14-flow-CI: RED. T14: restore the old CI sentence of D-14
+  test: train-head-gate T14 the flow page's delivery train section states the simulated train head
+  D-16 reason: the CI sentence case goes red
+  assertion: 'the delivery train section names what CI does with the row'
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T14-verifier: RED. T14: delete pr-verifier.md's ### Gates sentence (copies regenerated in the scratch copy)
+  test: train-head-gate T14 pr-verifier and its copies put each train head row in the Gates table
+  D-16 reason: the verifier case goes red
+  copies: gen-agents.mjs --root <copy> rewrote the kit template, then copied over .compozy/agents/pr-verifier/AGENT.md; none of the three held the sentence
+  assertion: 'plugins/core/agents/pr-verifier.md'
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T12-row-a: RED. T12 row: delete proof/train-head.txt from the fix-train-head row
+  test: train-head-gate T12 the ship-change row of fix-train-head names the saved output and the row, and in its red half the usual cause and the merge of the base
+  D-16 reason: the row check goes red
+  assertion: Expected values to be strictly equal: / + actual - expected / + '| `fix-train-head` | Dispatch `devkit-core:tdd-implementer`: "The simulated train head holds change <id> back (<next.why>); the step\'s output is in openspec/changes/<id>/ and its `train head` ro ...
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T12-row-b: RED. T12 row: delete `train head` row from the fix-train-head row
+  test: train-head-gate T12 the ship-change row of fix-train-head names the saved output and the row, and in its red half the usual cause and the merge of the base
+  D-16 reason: the row check goes red
+  assertion: Expected values to be strictly equal: / + actual - expected / + '| `fix-train-head` | Dispatch `devkit-core:tdd-implementer`: "The simulated train head holds change <id> back (<next.why>); the step\'s output is in openspec/changes/<id>/proof/train-head.txt and ...
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T12-row-c: RED. T12 row: delete the red half's usual-cause sentence
+  test: train-head-gate T12 the ship-change row of fix-train-head names the saved output and the row, and in its red half the usual cause and the merge of the base
+  D-16 reason: the row check goes red
+  assertion: Expected values to be strictly equal: / + actual - expected / + '| `fix-train-head` | Dispatch `devkit-core:tdd-implementer`: "The simulated train head holds change <id> back (<next.why>); the step\'s output is in openspec/changes/<id>/proof/train-head.txt and ...
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T12-row-d: RED. T12 row: delete the red half's base-merge clause
+  test: train-head-gate T12 the ship-change row of fix-train-head names the saved output and the row, and in its red half the usual cause and the merge of the base
+  D-16 reason: the row check goes red
+  assertion: Expected values to be strictly equal: / + actual - expected / + '| `fix-train-head` | Dispatch `devkit-core:tdd-implementer`: "The simulated train head holds change <id> back (<next.why>); the step\'s output is in openspec/changes/<id>/proof/train-head.txt and ...
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T16-a: RED. T16: drop the trainHeadApart term of the filter
+  test: train-head-gate T16 CI: for a change that needs the row, a train head row stands for no gate row
+  D-16 reason: the declared case exits 0 (expected 1, actual 0)
+  assertion: {"version":1,"mode":"ci","change":"feat","schema":"devkit-lite","head":"398a8c92739b05da7acc96791a8a35f89fefa2dd","readiness":{"status":null,"met":true},"items":[{"id":1,"name":"tasks","status":"met","reason":"all tasks ticked; 1 gate command green in evidence ...
+  run: tests 59, pass 57, fail 2, skipped 0, exit 1, 2s; restored
+  also red: T16 CI reads the settings the branch declares, which the default branch does not hold
+
+T16-b: RED. T16: ciTrainHeadApart returns true
+  test: train-head-gate T16 CI judges as before with no key, no train or no added record
+  D-16 reason: the no-key case exits 1 (expected 0, actual 1); the refused case too; no-record: T16-b-no-record
+  assertion: no key: {"version":1,"mode":"ci","change":"feat","schema":"devkit-lite","head":"0aba5d183693cabef44e607536f6089c917db04e","readiness":{"status":null,"met":true},"items":[{"id":1,"name":"tasks","status":"open","reason":"no passing row in evidence.md for `node - ...
+  run: tests 59, pass 56, fail 3, skipped 0, exit 1, 2s; restored
+  also red: T16 CI judges a refused value as without the key, with and without an added record, and names it nowhere | T16 ciTrainHeadApart is true only with the train on for a devkit script, an accepted key and an added record
+
+T16-b-no-record: RED. T16: ciTrainHeadApart returns true; the scratch copy of the test file narrowed to the no-added-record case
+  test: train-head-gate T16 CI judges as before with no key, no train or no added record
+  D-16 reason: the no-record case exits 1 (expected 0, actual 1)
+  assertion: no added record: {"version":1,"mode":"ci","change":"feat","schema":"devkit-lite","head":"7aa4c018e595d175278c97aee4c4cb20a47326b8","readiness":{"status":null,"met":true},"items":[{"id":1,"name":"tasks","status":"open","reason":"no passing row in evidence.md fo ...
+  run: tests 59, pass 56, fail 3, skipped 0, exit 1, 2s; restored
+  also red: T16 CI judges a refused value as without the key, with and without an added record, and names it nowhere | T16 ciTrainHeadApart is true only with the train on for a devkit script, an accepted key and an added record
+
+T16-c: RED. T16: trainOn drops the train term
+  test: train-head-gate T16 CI judges as before with no key, no train or no added record
+  D-16 reason: the no-train case exits 1 (expected 0, actual 1)
+  assertion: no train: {"version":1,"mode":"ci","change":"feat","schema":"devkit-lite","head":"3a8afc93f862bd2e70cae3ba28ab677b10b323a1","readiness":{"status":null,"met":true},"items":[{"id":1,"name":"tasks","status":"open","reason":"no passing row in evidence.md for `node ...
+  run: tests 59, pass 57, fail 2, skipped 0, exit 1, 2s; restored
+  also red: T16 ciTrainHeadApart is true only with the train on for a devkit script, an accepted key and an added record
+
+T16-d: RED. T16: trainOn drops isDevkitScript
+  test: train-head-gate T16 ciTrainHeadApart is true only with the train on for a devkit script, an accepted key and an added record
+  D-16 reason: the spec-driven direct call is true
+  assertion: not a devkit script / true !== false
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T16-e: RED. T16: drop the command !== null term (a refused value reaches trainHeadOf)
+  test: train-head-gate T16 CI judges a refused value as without the key, with and without an added record, and names it nowhere
+  D-16 reason: the refused case does not exit 0 (exit 3)
+  assertion: {"version":1,"error":"openspec/config.yaml: devkit.delivery.train_head: \"node -e 0\" opens a quote it never closes"} / deliver-check: openspec/config.yaml: devkit.delivery.train_head: "node -e 0" opens a quote it never closes / 3 !== 0
+  run: tests 59, pass 57, fail 2, skipped 0, exit 1, 2s; restored
+  also red: T16 ciTrainHeadApart is true only with the train on for a devkit script, an accepted key and an added record
+
+T16-f: RED. T16: read both settings from git show ${ciSettingsRef(root, process.env).ref}:openspec/config.yaml
+  test: train-head-gate T16 CI reads the settings the branch declares, which the default branch does not hold
+  D-16 reason: the branch-only case exits 0 (expected 1, actual 0)
+  assertion: {"version":1,"mode":"ci","change":"feat","schema":"devkit-lite","head":"d2599e4e6bd9eb8d813782325d70cf5fddc3ab50","readiness":{"status":null,"met":true},"items":[{"id":1,"name":"tasks","status":"met","reason":"all tasks ticked; 1 gate command green in evidence ...
+  run: tests 59, pass 57, fail 2, skipped 0, exit 1, 2s; restored
+  also red: T16 ciTrainHeadApart is true only with the train on for a devkit script, an accepted key and an added record
+
+T12-brief-a: RED. T12: trainHeadBrief without <record>
+  test: train-head-gate T12 the loop hands fix-train-head to the implementer with the brief of a red run and of a conflict
+  D-16 reason: the expected brief is not included
+  assertion: "red: Change feat (devkit script), stage implementation: the declared command `node pin.test.mjs` fails on the simulated train head (origin/main with this branch joined as the train joins it; the join numbers the change's ADR and rewrites its citations); . The ...
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T12-brief-b: RED. T12: trainHeadBrief without the usual-cause sentence
+  test: train-head-gate T12 the loop hands fix-train-head to the implementer with the brief of a red run and of a conflict
+  D-16 reason: the expected brief is not included
+  assertion: "red: Change feat (devkit script), stage implementation: the declared command `node pin.test.mjs` fails on the simulated train head (origin/main with this branch joined as the train joins it; the join numbers the change's ADR and rewrites its citations); the s ...
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+T12-brief-c: RED. T12: trainHeadBrief without the red base-merge clause
+  test: train-head-gate T12 the loop hands fix-train-head to the implementer with the brief of a red run and of a conflict
+  D-16 reason: the expected brief is not included
+  assertion: "red: Change feat (devkit script), stage implementation: the declared command `node pin.test.mjs` fails on the simulated train head (origin/main with this branch joined as the train joins it; the join numbers the change's ADR and rewrites its citations); the s ...
+  run: tests 59, pass 58, fail 1, skipped 0, exit 1, 2s; restored
+
+Total: 37 mutations of D-16 (plus 1 narrowed run for T16-b), 37 red, 0 green.
+numberedAt (D-16, behaviour-free): H4 and H5 are unchanged and pass in the train-head.test.mjs runs.
+
+Lone runs in the worktree, one at a time: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs <file>
+
+plugins/openspec/hooks/train-head.test.mjs
+  skipped 0
+  pass 43.2s plugins/openspec/hooks/train-head.test.mjs
+  suite: 1 files, 31 tests, 31 pass, 0 fail, 43.2s, concurrency 10
+plugins/openspec/hooks/train-head-gate.test.mjs
+  skipped 0
+  pass 1.8s plugins/openspec/hooks/train-head-gate.test.mjs
+  suite: 1 files, 59 tests, 59 pass, 0 fail, 1.8s, concurrency 10
+plugins/openspec/hooks/test-suite.test.mjs
+  skipped 0
+  pass 19.5s plugins/openspec/hooks/test-suite.test.mjs
+  suite: 1 files, 107 tests, 107 pass, 0 fail, 19.5s, concurrency 10

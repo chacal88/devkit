@@ -9,7 +9,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import { put } from './test-fixtures.mjs';
-import { git, project, addChange, headOf, depEnv, CL, entry } from './delivery-train-fixtures.mjs';
+import { git, project, addChange, headOf, depEnv, departIn, noScratch, train, CL, entry } from './delivery-train-fixtures.mjs';
 import { joinHead, dropHead, JoinError, runTrainHead, sweepHeads } from './train-head.mjs';
 import { fakeGitFile, realGit, spawnNode, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 
@@ -108,6 +108,22 @@ test('train-head-gate H3 the train\'s build and removeWorktree call the shared j
   assert.ok(build.includes('joinHead('), build);
   assert.ok(text.includes('const removeWorktree = dropHead;'));
   assert.doesNotMatch(text, /RELEASE_MERGE,\s*'--merge'/);
+});
+
+test('train-head-gate H14 a join that cannot run ends the departure with a TrainError holding the join\'s text, and no scratch stays', (t) => {
+  realGit(t);
+  const p = project({ train: 'true', files: { 'shared.txt': 'one\n' } });
+  const { number } = addChange(p, 'alpha');
+  // Only the build's worktree, `train-<n>-run-<k>`, is dirtied as it is added: the boarding's `board-<n>` is left as it is.
+  put(p.t.main, { '.git/hooks/post-checkout': '#!/bin/sh\ncase "$(basename "$PWD")" in train-*-run-*) echo x >> shared.txt ;; esac\n' });
+  chmodSync(join(p.t.main, '.git', 'hooks', 'post-checkout'), 0o755);
+
+  assert.throws(() => departIn(p), (e) => {
+    assert.ok(e instanceof train.TrainError, e.stack);
+    assert.equal(e.message, `joining #${number} (alpha) failed with exit 3: release-merge: uncommitted changes outside openspec/: shared.txt; commit them first`);
+    return true;
+  });
+  noScratch(p);
 });
 
 // ---------------------------------------------------------------- H4 to H13: the step (D-9, D-10)
@@ -341,6 +357,15 @@ test('train-head-gate H10 sweepHeads removes the worktree a dead run left, and k
   const { code, out } = step(p);
   assert.deepEqual([code, out.swept], [0, [join(again, 'head')]], JSON.stringify(out));
   assert.equal(existsSync(again), false);
+});
+
+test('train-head-gate H10 the step writes owner.pid naming itself, the file the sweep reads', (t) => {
+  realGit(t);
+  // The command runs in `<scratch>/head` and its shell's parent is the step. It holds double quotes, so the value is single-quoted.
+  const p = noted({ config: configOf({ key: `    train_head: 'test "$(cat ../owner.pid)" = "$PPID"'\n` }) });
+  const { code, out } = step(p);
+  assert.deepEqual([code, out.result, out.command], [0, 'passed', 'test "$(cat ../owner.pid)" = "$PPID"'], JSON.stringify(out));
+  nothingLeft(p);
 });
 
 test('train-head-gate H11 --output holds the whole output of the command, and tail its last 80 lines', (t) => {

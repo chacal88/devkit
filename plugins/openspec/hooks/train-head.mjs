@@ -16,7 +16,8 @@ import { fileURLToPath } from 'node:url';
 import { StringDecoder } from 'node:string_decoder';
 import { spawn, spawnSync } from 'node:child_process';
 import { spawnGit, findRoot, readTrainSetting, readTrainHeadSetting, resolveChange, changeSchema } from './guard.mjs';
-import { RELEASE_FILE, ShipConfigError, gitFacts, stalenessBase, isDevkitScript, trainHeadOf } from './deliver-check.mjs';
+import { RELEASE_FILE, ShipConfigError, gitFacts, stalenessBase, isDevkitScript, trainHeadOf, repoReader } from './deliver-check.mjs';
+import { ownRecords } from './release-merge.mjs';
 import { cleanOf } from './change-loop.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
@@ -104,12 +105,9 @@ export function sweepHeads(root, env) {
 }
 
 // The unnumbered records of `adrs` the commit `head` holds under a number: { from, to } where its folder there holds exactly one.
-function numberedAt(root, env, head, adrs) {
-  return adrs.filter((from) => !/^\d{4}-/.test(basename(from))).flatMap((from) => {
-    const names = String(git(root, env, 'ls-tree', '--name-only', head, `${dirname(from)}/`).stdout ?? '').split('\n').map((p) => basename(p));
-    const found = names.filter((name) => /^\d{4}-/.test(name) && name.slice(5) === basename(from));
-    return found.length === 1 ? [{ from, to: `${dirname(from)}/${found[0]}` }] : [];
-  });
+function numberedAt(root, head, adrs) {
+  const records = adrs.filter((from) => !/^\d{4}-/.test(basename(from))).map((from) => ({ from, folder: dirname(from), slug: basename(from, '.md') }));
+  return ownRecords(repoReader(root), head, records).map(({ from, path }) => ({ from, to: path }));
 }
 
 const lastLines = (text, count) => text.split('\n').slice(-count).join('\n');
@@ -181,7 +179,7 @@ async function onHead({ root, env, id, output, signals, progress, report }) {
     return kind === 'conflict' ? end(2, 'conflict', { conflicts }) : end(3, 'error', { error, conflicts });
   }
   report.head = git(report.worktree, env, 'rev-parse', 'HEAD').stdout.trim();
-  report.numbered = numberedAt(root, env, report.head, report.adrs);
+  report.numbered = numberedAt(root, report.head, report.adrs);
   // The join is synchronous: a signal that came during it is dispatched only once the event loop turns.
   await new Promise((resolve) => { setImmediate(resolve); });
   if (signals.received) return interrupted();

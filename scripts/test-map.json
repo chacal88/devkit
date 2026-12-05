@@ -1239,6 +1239,7 @@
       "plugins/openspec/hooks/stage-models-spend.test.mjs",
       "plugins/openspec/hooks/stage-models-table.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs",
+      "plugins/openspec/hooks/train-head.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs",
       "plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs",
       "plugins/openspec/skills/devkit/scripts/gh-version.test.mjs",

@@ -15,7 +15,7 @@ import { mergeSetup, readRepoSettings, requiredChecks, makeGh, ghError, ghVersio
 export { makeGh };
 // The `Commit:` line reader moved to guard.mjs, which the slice contract reads it from; still importable from here.
 export { parseCommitLine };
-import { conductedOf, archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, REQUIRED_REVIEWERS, listRoadmaps, isRoadmapFile, execGit, spawnGit, readTrainHeadSetting } from './guard.mjs';
+import { conductedOf, archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, REQUIRED_REVIEWERS, listRoadmaps, isRoadmapFile, execGit, spawnGit, readTrainHeadSetting, readTrainSetting } from './guard.mjs';
 
 // ---------------------------------------------------------------- ship config
 
@@ -672,7 +672,7 @@ export function readPhases(file) {
 // current commit. A gate part equal to one of `trainParts` (the `&&` parts of the train's whole-suite command, trimmed)
 // is proven by the train: it needs no row, and `details.trainParts` lists the ones that would have needed one
 // (present only when `trainParts` is not empty; delivery-train D-11).
-export function tasksItem(root, id, facts = gitFacts(root), { trainParts = [], trainHead = null } = {}) {
+export function tasksItem(root, id, facts = gitFacts(root), { trainParts = [], trainHead = null, trainHeadApart = false } = {}) {
   const dir = changeDir(root, id);
   const tasksFile = join(dir, 'tasks.md');
   if (!existsSync(tasksFile)) return item(1, 'tasks', 'blocked', `openspec/changes/${id}/tasks.md does not exist`, { unticked: [], missingGates: [], evidence: 'missing' });
@@ -685,8 +685,8 @@ export function tasksItem(root, id, facts = gitFacts(root), { trainParts = [], t
   let evidence = 'missing';
   const staleWhy = text === null ? null : staleness(root, parseCommitLine(text), facts, { own: ownFiles(root, id, facts), release: releaseEditOf(root, id, facts) });
   if (text !== null) evidence = staleWhy ? 'stale' : 'current';
-  // With a simulated train head to prove (train-head-gate D-5), its rows never stand for a gate of the change's own head.
-  const passing = text === null ? [] : tableRows(text).filter((cells) => /^pass/i.test(cells.at(-1) || '') && !(trainHead && isTrainHeadRow(cells)));
+  // For a change with a simulated train head to prove (train-head-gate D-5), asked for here or only set apart by CI (D-14), its rows never stand for a gate of the change's own head.
+  const passing = text === null ? [] : tableRows(text).filter((cells) => /^pass/i.test(cells.at(-1) || '') && !((trainHead || trainHeadApart) && isTrainHeadRow(cells)));
   const withoutRow = commands.filter((c) => !passing.some((cells) => cells.some((cell) => cell.includes(`\`${c}\``))));
   const byTrain = withoutRow.filter((c) => trainParts.includes(c));
   const missingGates = withoutRow.filter((c) => !trainParts.includes(c));
@@ -737,14 +737,21 @@ export function trainHeadOf(root, facts, { trainOn }) {
   return adrs.length ? { command, adrs, base: facts.base } : null;
 }
 
+// Whether CI sets the train head rows of a change apart from its gate rows, asking for none (train-head-gate D-14): the change the
+// local checker asks the row of. A refused value is judged as no value.
+export function ciTrainHeadApart(root, facts, schema) {
+  return readTrainHeadSetting(root).command !== null
+    && trainHeadOf(root, facts, { trainOn: readTrainSetting(root).suite !== null && isDevkitScript(schema) }) !== null;
+}
+
 // A row of the simulated train head, told by its first cell.
 const isTrainHeadRow = (cells) => cells[0].toLowerCase().startsWith('train head');
 const RAN_ON = /\(base ([0-9a-f]{7,40}), branch ([0-9a-f]{7,40})\)/;
 
-// What the train-head rows of an evidence text say about `command`: { row: 'pass' } when any passes; else the last failing one,
+// What the train-head rows of the Gates sections of an evidence text say about `command`: { row: 'pass' } when any passes; else the last failing one,
 // { row: 'red' | 'conflict', paths, ranOn }, `ranOn` the commits its last cell records or null; else { row: 'missing', paths: [] }.
 export function trainHeadRow(text, command) {
-  const results = tableRows(text).filter((cells) => isTrainHeadRow(cells) && cells.some((cell) => cell.includes(`\`${command}\``))).map((cells) => cells.at(-1));
+  const results = tableRows(gatesSection(text)).filter((cells) => isTrainHeadRow(cells) && cells.some((cell) => cell.includes(`\`${command}\``))).map((cells) => cells.at(-1));
   if (results.some((result) => /^pass/i.test(result))) return { row: 'pass' };
   const failing = results.findLast((result) => /^(fail|conflict)/i.test(result));
   if (failing === undefined) return { row: 'missing', paths: [] };
@@ -769,6 +776,24 @@ function judgedTrainHead(root, text, { command, base, adrs }, facts) {
   const { row, paths = [], ranOn } = trainHeadRow(text, command);
   if (mergedSince(root, ranOn, facts.head)) return { command, row: 'missing', paths: [], base, adrs, setAside: 'merged-base' };
   return { command, row, paths, base, adrs };
+}
+
+const HEADING = /^(#{1,6})[ \t]+(.*)$/;
+
+// The lines of the sections of `text` headed `Gates`, in any case and at any level: each runs to the next heading of the same or a
+// higher level. A fenced line (`fencedLines`) is neither a heading nor a line of a section.
+function gatesSection(text) {
+  const fenced = fencedLines(text);
+  const kept = [];
+  let level = 0;
+  for (const [i, line] of text.split('\n').entries()) {
+    if (fenced.has(i + 1)) continue;
+    const trimmed = line.trim();
+    const heading = HEADING.exec(trimmed);
+    if (heading && (!level || heading[1].length <= level)) level = heading[2].trim().toLowerCase() === 'gates' ? heading[1].length : 0;
+    else if (level) kept.push(trimmed);
+  }
+  return kept.join('\n');
 }
 
 // Cells of every markdown table row in the text.
@@ -4156,7 +4181,8 @@ function checkOne(root, id, facts, two = null, { trainParts = [] } = {}) {
   const needsReadiness = changeDeclares(root, changeDir(root, id), 'readiness'); // the flow the change follows; an unreadable pin fails the check
   const status = needsReadiness ? readValue(join(changeDir(root, id), 'readiness.md'), 'Status') : null;
   const readinessMet = !needsReadiness || status === 'APPROVED';
-  const items = [tasksItem(root, id, facts, { trainParts }), reviewsItem(root, id, facts), findingsItem(root, id, facts), acceptanceItem(root, id, facts)];
+  const tasks = tasksItem(root, id, facts, { trainParts, trainHeadApart: ciTrainHeadApart(root, facts, schema) });
+  const items = [tasks, reviewsItem(root, id, facts), findingsItem(root, id, facts), acceptanceItem(root, id, facts)];
   const pass = readinessMet && items.every((i) => i.status === 'met');
   const report = {
     version: 1, mode: 'ci', change: id, schema, head: facts.head,
