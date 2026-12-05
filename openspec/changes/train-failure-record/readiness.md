@@ -1,74 +1,84 @@
-<!-- devkit-stage readiness result=passed attempt=3 commit=bad9a2a779ee9f70f3c22dfbd987704207c6a542 -->
+<!-- devkit-stage readiness result=failed attempt=4 commit=c63103897de0664edfe701a52d4b8480d5ce627a -->
 # Readiness review: train-failure-record
 
 ## 1. Decision
-- Status: APPROVED
+- Status: NEEDS-REVISION
 - Confidence: high
-- Ready to implement: yes
+- Ready to implement: no
 
-The one mandatory fix of the second round (B1) is in the plan, and no new mandatory finding came out of this round. Two minor points for the implementation are in section 10. The caller gave no verdict instruction.
+Two narrow mandatory fixes (section 9). The plan's claims about the code merged from `origin/main` at `d2ca7f80` hold, and phases 3 and 4 can be built from it once the two are made. The caller gave no verdict instruction.
 
-Resolved package: `openspec/changes/train-failure-record/` (`proposal.md`, `design.md`, `tasks.md`, `requirements.md`, `decisions.md`, `release.md`, three spec deltas) and `docs/adr/train-failure-record.md`. `openspec validate train-failure-record --type change --strict` exits 0. Stage: ready-for-implementation (phases 1 and 2 now; phases 3 and 4 after both siblings land). No `metadata.md`, `roadmap.md` or `current-state.md` is used by this package.
+Resolved package: `openspec/changes/train-failure-record/` (`proposal.md`, `design.md`, `tasks.md`, `requirements.md`, `decisions.md`, `release.md`, `proof/sibling-shape.md`, three spec deltas) and `docs/adr/train-failure-record.md`. `openspec validate train-failure-record --type change --strict` exits 0. Stage: needs-rework (phases 1 and 2 implemented; phases 3 and 4 next). No `metadata.md`, `roadmap.md` or `current-state.md` is used by this package.
 
 ## 2. Scope validation
-Classification: correct. Problem, ten acceptance criteria, non-goals and sibling order are explicit; the last revision adds no scope.
+Classification: correct. Problem, ten acceptance criteria and non-goals are explicit, and the revision after the merge adds no scope. One effect of the scope on a landed spec requirement is not carried by the deltas (B1).
 
 ## 3. Proposal review
-No findings.
+- `proposal.md` (Order with the siblings and the base) says the `reviews-check` delta modifies neither "The train's own commits change only releases, the roadmap and its record" nor the sibling's requirement. The second half leaves the sibling's scenario false (B1).
+- `proposal.md` (Exit criteria) asks one mutation row per new test in `proof/mutations.md`; the file does not exist and no task covers the tests of phases 1 and 2 (B2).
 
 ## 4. Design review
-Second round:
+Claims re-derived at `c6310389`, all holding:
 
-- B1 (the Boarded section of the `base-red` record): fixed. D-7 says `writeTrainRecord` is not changed for this end, so the record has the `## Boarded` heading with its header and separator rows and no data row, and no `## Left` section. This matches `plugins/openspec/hooks/train-loop.mjs:84-90`. T-13 (D-14) and task 3.5 assert and repeat it, and the kept assertion at `plugins/openspec/hooks/delivery-train-depart.test.mjs:217-218` and `openspec/specs/delivery-train/spec.md:421` stay true.
-- The two optional items are in too: D-6 names the objects (read report, run, bounded report, details) and `detailsOf`; the delta's first requirement names the unread-report line (`specs/delivery-train/spec.md:7`).
+- `departTrain` (`plugins/openspec/hooks/train-loop.mjs:535-629`): the `nothing` end (`:546`), `held`/`kept`/`left` (`:547-553`), the `test` closure with no report folder (`:557-561`), `emptied()` as the one writer and its two calls (`:564-579`), `findCulprit` without `redRun` (`:583-589`), the `base-red` return with no record and `left: []` (`:590-598`), the passed end (`:607-622`).
+- `updateTrain` (`:632-659`), `build` over `joinHead` (`:518-526`), `leftOf` (`:530`), `writeTrainRecord` (`:243-263`), `emptyRecordFile` (`:358`).
+- Phase 2 helpers: `runSuite` (`:80-87`), `readReport` and D-1's `why` texts (`:109-142`), `keepDetails` (`:153`), `copyTaps` (`:181`), `renderDetails` (`:217`), `readFailureDetails` (`:284`), `findCulprit` (`:313`).
+- `parseTrainRecord` (`plugins/openspec/hooks/deliver-check.mjs:1370-1430`) accepts `held` and matches only `Failure of` followed by a backtick; `trainOwnAccepts` has six items with the stated ids and `says` (`:4052-4062`); the refusal is built from them in `trainCheck`; `CITATION_PATHSPEC` and its exclusions (`:39-40`); `trainHeadRow` (`:753`).
+- `train-base-red` (`plugins/openspec/hooks/change-loop.mjs:278`, `:600`); no document or agent file under `plugins/`, `docs/`, `.compozy/` quotes the refusal list; the three sentences D-11 and D-12 extend are on `docs/openspec-flow.md`.
+- `scripts/test-map.json`: the diff over `d2ca7f80` is the key `scripts/test-suite-failed.mjs` alone; the selections of D-13 for `train-loop.mjs` match.
+- `train-head.mjs` takes `--output <file>` only, as D-16 and task 5.8 use it.
 
-Claims re-derived at `bad9a2a7`: `FAILURE_LINES`, `tailOf`, `runSuite` (`plugins/openspec/hooks/train-loop.mjs:42`, `:64`, `:67-71`); `fenceFor`, `writeTrainRecord`, `readRuns`, `findCulprit` (`:75`, `:80-115`, `:121-132`); `emptyRecordFile`, `leftOf`, `departTrain`, the `base-red` return, `updateTrain` (`:164`, `:344`, `:349-430`, `:398`, `:433-460`); `parseTrainRecord`, including its refusal of an empty Boarded table (`plugins/openspec/hooks/deliver-check.mjs:1282` on); the accepted paths and refusal message of `trainCheck` (`:3886`, `:3901`); `testsRan` and `runFile` (`scripts/test-suite.mjs:433-514`); `train-base-red` in both languages (`plugins/openspec/hooks/change-loop.mjs:277`, `:594`) and its pinning test (`delivery-train-depart.test.mjs`, "a culprit first with a red base"); the four `findCulprit` calls of `delivery-train-archives.test.mjs:451-470`; no `DEVKIT_TRAIN_REPORT_DIR` or `trainOwnAccepts` under `plugins/` or `scripts/` yet.
+Failed:
 
-One incomplete instruction in D-2, with a single possible correction (section 10, first item).
-
-The local `origin/main` is now `3635e699` (train 37: `adr-0039-number-line`, `docs/adr/0039-multi-roadmaps.md` and its record). It is neither sibling and touches no file this plan edits. Nothing was fetched.
-
-Not verifiable here (hypothesis): the shape of `trainOwnAccepts` and any change to `writeTrainRecord` or `departTrain`, which belong to siblings that have not landed. Tasks 3.1 and 4.1 re-read them before phases 3 and 4.
+- D-14 rows "T-1 to T-6" and "T-17, T-19, T-20, T-21" say "done in phase 1" and "done in phase 2" in the Mutation column. `proof/` holds `base-tests.txt`, `gate-phase-1.txt`, `gate-phase-2.txt` and `sibling-shape.md` only, no file there mentions a mutation, and the plan the phases were built from (`b24a68ed`) had no mutation rule (B2).
+- D-11 and "The siblings, as landed" do not account for the literal refusal in the main spec (B1).
 
 ## 5. Specs review
-No findings. The rows of D-4's table and the limits of D-5 and D-9 have scenarios; the refusals of D-1's table share one outcome, covered by "A report the departure cannot read". The existing scenario "The base itself is red" (`openspec/specs/delivery-train/spec.md`) stays true beside the added requirement.
+- `specs/reviews-check/spec.md` holds ADDED only. `openspec/specs/reviews-check/spec.md:564-566`, scenario "The refusal says what the train's own commits may change" of the landed requirement "The train's citation rewrites are judged line by line" (`:517`), states the refusal in full: `... the roadmap files, openspec/trains/2.md and the citations of an ADR numbered at the join`. D-11 and T-28 change that line to `... openspec/trains/2.md, its folder openspec/trains/2/ and the citations ...` (B1).
+- The `delivery-train` and `test-suite` deltas: no mandatory finding. The rows of D-4's table and the limits of D-5 have scenarios, and no landed `delivery-train` scenario read for this round contradicts the added requirements.
 
 ## 6. Tasks review
-No findings. AC-1 to AC-10 each have a task and a test or a run; each phase ends with a gate; phases 3 and 4 are gated on the siblings. The phase gate was run on this branch: `TMPDIR=/var/tmp node scripts/test-suite.mjs --own-files --direct` exited 0 (`selected no test file: 3 own files, none maps to a test`) and `python3 scripts/check.py` passed. `release.md` parses with `parseReleaseNote` (`devkit-openspec: minor`); no task bumps a version or numbers the ADR.
+- AC-1 to AC-10 each have a task and a test or a run; each phase ends with a gate; no criterion needs a step after the merge.
+- Phase gate run on this HEAD: `TMPDIR=/var/tmp node scripts/test-suite.mjs --own-files --direct --concurrency=3` exited 0, `suite: 12 files, 864 tests, 864 pass, 0 fail, 164.5s, concurrency 3`; `python3 scripts/check.py` passed. The whole suite was not run.
+- The name patterns of tasks 3.3 to 4.6 match the landed test names in the files they name.
+- Task 5.5 counts the mutation rows of phases 3 and 4 only (B2).
+- `release.md` parses with `parseReleaseNote` (`devkit-openspec: minor`); no task bumps a version or numbers the ADR.
 
 ## 7. Omission detection
-Validation, error handling, limits, a repeated departure of the same number, older records, rollback and test strategy are defined. No omission that changes behavior.
+- D-9 counts the kept raw text of earlier owners against the 40,000 characters on a rewrite, and a rewrite at the bound names no new test. No row of D-14 tests either: T-9e is a departure, T-16 asserts that the text is kept, T-15, T-24 and T-25 do not reach the bound (section 10).
+- Validation, error handling, limits, older records, rollback and test strategy are otherwise defined.
 
 ## 8. Execution risks (top 5 failures)
-1. Cause: the new reporter pairs are added to a whole-suite file run, whose existing reporter has no destination. Impact: `node --test` refuses the arguments and every file fails when the variable is set. Prevention: section 10, first item; the runner tests of task 1.2 run the whole tree and catch it.
-2. Cause: a sibling lands with other shapes for `writeTrainRecord`, `departTrain` or `trainCheck`. Impact: phases 3 and 4 edit the wrong places. Prevention: tasks 3.1 and 4.1.
-3. Cause: a project's ignore rules cover `*.tap`. Impact: the record names a file that is not committed. Prevention: D-4's `git add -f`.
-4. Cause: many long errors in one record. Impact: the train pull request body passes GitHub's limit. Prevention: D-9, T-9; the output tails stay outside the bound, as today.
-5. Cause: the real-runner departure test lengthens `delivery-train-depart.test.mjs`. Impact: a slower gate. Prevention: tasks 3.7 and 5.3.
+1. Cause: the change is archived with the sibling's scenario unchanged. Impact: the main `reviews-check` spec states a refusal the code no longer prints, and the spec review rejects the round or the contradiction lands. Prevention: B1.
+2. Cause: the first review reads "one mutation row per new test" and finds none for phases 1 and 2. Impact: a rejected round, then a re-merge and evidence cycle. Prevention: B2.
+3. Cause: `writeTrainRecord` does not count the kept `#### ` blocks on a rewrite. Impact: a record over the pull request body's limit after updates, with no red test. Prevention: section 10, first item.
+4. Cause: a project's ignore rules cover `*.tap`. Impact: the record names a file that is not committed. Prevention: D-4's `git add -f`.
+5. Cause: the base moves again and touches `departTrain` or `trainOwnAccepts`. Impact: phase 3 or 4 edits stale shapes. Prevention: task 5.4 and the risk row of `design.md`. The local `origin/main` is `d2ca7f80` today; nothing was fetched.
 
 ## 9. Mandatory fixes before implementation
-No findings.
+- [ ] B1. High, mandatory before implementation. `specs/reviews-check/spec.md` (line 4 on, ADDED only), against `openspec/specs/reviews-check/spec.md:517` and `:564-566`. After phase 4 the landed scenario's exact refusal is false (the test that pins it, `delivery-train citations AC-4: the refusal line reads in full`, `plugins/openspec/hooks/delivery-train-after.test.mjs:677`, is changed by T-28), and the archive would leave two contradicting statements. Smallest correction: add a `## MODIFIED Requirements` block with "The train's citation rewrites are judged line by line", copied whole as it stands at `d2ca7f80`, its last scenario's THEN carrying `openspec/trains/2.md, its folder openspec/trains/2/ and the citations of an ADR numbered at the join`; edit in the same revision the sentences that say the delta leaves it untouched (`proposal.md`, Order with the siblings and Capabilities; `design.md`, the "A MODIFIED delta" row of Alternatives, whose reason covers the other requirement only, and "The siblings, as landed").
+- [ ] B2. High, mandatory before implementation. `design.md` D-14, rows "T-1 to T-6" and "T-17, T-19, T-20, T-21" ("done in phase 1/2" under Mutation), `proposal.md` Exit criteria ("one mutation row per new test in `proof/mutations.md`") and `tasks.md` 5.5 (phases 3 and 4 only). No `proof/mutations.md` and no record of a mutation run exist, so the claim is not true at this commit (`openspec/config.yaml`, proposal rule on facts) and the exit criterion has no task for ten tests. Smallest correction, one of the two: (a) replace "done in phase 1/2" in the Mutation column with the edit each test is to be proved with, and add a task that proves them into `proof/mutations.md`, counted by 5.5; or (b) say in D-14, in the proposal's exit criterion and in the proof rules of `tasks.md` that the mutation rule covers the new tests of phases 3 and 4 only, and that T-1 to T-6, T-17, T-19, T-20 and T-21 have no mutation row.
 
 ## 10. Optional improvements (within scope)
-- [ ] Medium, fix during implementation: `design.md` D-2 step 1 (task 1.2). A file that is not judged, which is every file of a whole-suite run (`scripts/test-suite.mjs:655-656`), gets `--test-reporter=<reporter>` with no destination (`:463-466`). Adding the two pairs alone makes Node refuse the run (reproduced on v22.23.5: "The argument '--test-reporter' must match the number of specified '--test-reporter-destination'"). With the variable set, the first reporter also needs `--test-reporter-destination=stdout`; without it the arguments stay as today (D-2 step 5).
-- [ ] Low, fix during implementation: `design.md` D-3. The reporter imports nothing and gets no file argument, unlike `testsRan(text, file)`. For a file that throws at load, Node 22 and 26 send `data.name` as the relative path and `data.file` as the absolute one, so "the file itself" is recognised by relating those two, not by string equality. T-3 and T-6 cover the result.
+- [ ] Medium, best made in the same revision. `design.md` D-9 and D-14: add one test for the rewrite at the bound (a `depart --update` or a `writeTrainRecord` call whose kept `#### ` blocks already reach 40,000 characters: the kept text is whole, no new test is named, all are counted), with its mutation (the kept text not counted), and count it in the task that holds it.
+- [ ] Low. `tasks.md` 3.1: its Check `git log -1 --format=%P` stops showing the merge after any later commit; name the merge, `git log -1 --format=%P c6310389`.
 
 ## 11. Explicitly out of scope
 - [ ] Failures of parts of the command that write no report, the `rejoin-train` brief, the bisection and the boarding rules.
 
 ## 12. Mandatory review questions
 1. Is the problem objectively defined? Yes (train 32).
-2. Is the result measurable? Yes, AC-1 to AC-10, each with a task and a test or a run.
+2. Is the result measurable? Yes, AC-1 to AC-10.
 3. Are error behaviors defined? Yes.
-4. Are edge cases covered? Yes.
-5. Are dependencies clear? Yes, the two siblings gate phases 3 and 4.
-6. Are contracts defined? Yes: the variable, the report format, the reason texts and the record's layout.
-7. Can two developers interpret this differently? Not in behavior.
-8. Are any decisions implicit instead of written? Only the two mechanics of section 10, each with one outcome.
-9. Do the tasks fully deliver the intended outcome? Yes.
-10. What will be discovered too late if implementation starts now? Nothing found; the siblings' landed shapes are read before the phases that depend on them.
+4. Are edge cases covered? Yes, apart from the untested rewrite at the size bound (section 10).
+5. Are dependencies clear? Yes, the three siblings are merged into the branch.
+6. Are contracts defined? Yes; one landed contract (the refusal line in the main spec) is changed without a delta (B1).
+7. Can two developers interpret this differently? On B2: one would write mutation rows for phases 1 and 2, another would not.
+8. Are any decisions implicit instead of written? Whether the mutation rule reaches the finished phases (B2).
+9. Do the tasks fully deliver the intended outcome? The behavior yes; the exit criterion on mutation rows no.
+10. What will be discovered too late if implementation starts now? The contradicting spec scenario and the missing mutation rows, both at the first review round or at the archive.
 
 ## 13. Final conclusion
-- Can we start? Yes, phases 1 and 2 now; phases 3 and 4 after both siblings land on `main`.
-- What must be fixed? Nothing before implementation.
-- Main risk if ignored? For section 10's first item, red runner tests in phase 1 until the first reporter gets its destination.
+- Can we start? No.
+- What must be fixed? B1 and B2, then the readiness review again and the owner's approval of the revised plan (task 3.1).
+- Main risk if ignored? A rejected review round after phases 3 and 4, or a main spec that contradicts the code after the archive.

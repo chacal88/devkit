@@ -28,9 +28,12 @@ Rules of this round (D-14, "Proof rules of this round"):
 
 - One test per guard and per label, with its negatives; every variant an acceptance criterion or a
   scenario names has its own test before review round 1.
-- Each new test is proved by mutation: make the one edit D-14's last column names, run the test alone
-  by its name pattern and its file and see it fail, undo the edit by hand (never `git checkout`,
-  `git restore` or `git stash`) and see it pass. `proof/mutations.md` holds one row per new test:
+- Each new test, of every phase (phases 1 and 2 in task 5.5), is proved by mutation: copy the file
+  D-14's last column names to the session's scratch folder (`cp <file> <scratch>/<name>.orig`), make
+  that one edit in place, run the test alone by its name pattern and its file and see it fail, copy the
+  file back (`cp <scratch>/<name>.orig <file>`), run it again and see it pass, and check with
+  `git status --short` that the file is as before. Never `git checkout`, `git restore`, `git stash` or
+  `git reset`. `proof/mutations.md` holds one row per new test:
   `| <test name> | <file>#<function> | <the edit, one line> | <failing run's suite: line> | <passing
   run's suite: line> |`. No mutation is committed. A task's Check includes its tests' rows.
 - Each test file a phase touches is also run alone before the phase gate, its output in
@@ -58,7 +61,7 @@ start once task 3.1 has committed the merge with this revision and the revised p
 | AC-4 | 3.8, 3.14 |
 | AC-5 | 2.3, 3.3, 3.10, 3.14 |
 | AC-6 | 4.2, 4.3, 4.4, 4.5, 4.6, 4.9 |
-| AC-7 | 2.2, 3.5 |
+| AC-7 | 2.2, 3.5, 3.10 |
 | AC-8 | 2.1, 2.2, 3.6 |
 | AC-9 | 1.1, 1.2, 1.3, 5.2 |
 | AC-10 | 3.9, 3.14 |
@@ -124,8 +127,8 @@ Files: `plugins/openspec/hooks/train-loop.mjs` (`departTrain`, `updateTrain`, `w
   a merge that supersedes a plan decision edits the plan in the same commit); run each test file the
   base added or changed since `ab50de69` (`git diff ab50de69..d2ca7f80 --stat -- '*.test.mjs'`) alone,
   the `suite:` lines in `proof/base-tests.txt`; then the plan-readiness review and the owner's approval
-  of the revised plan (ADR 0032) before 3.2. Check: `git log -1 --format=%P` shows two parents, one of
-  them `d2ca7f80`; `proof/base-tests.txt` holds a `0 fail` `suite:` line per file; `approval.md` is
+  of the revised plan (ADR 0032) before 3.2. Check: `git log -1 --format=%P c6310389` shows two parents, one
+  of them `d2ca7f80`; `proof/base-tests.txt` holds a `0 fail` `suite:` line per file; `approval.md` is
   current.
 - [ ] 3.2 Add `reportingSuite({ fail, tests, taps, counter, passRuns })` to
   `plugins/openspec/hooks/delivery-train-fixtures.mjs` (D-14). Check:
@@ -178,10 +181,11 @@ Files: `plugins/openspec/hooks/train-loop.mjs` (`departTrain`, `updateTrain`, `w
   run alone, its `=== ... pass <s>` line in `proof/depart-time.txt`.
 - [ ] 3.10 `updateTrain` (D-8): its scratch folder and `report-<k>`, the kept parts (`kept` from `byId`,
   the raw run sections), the `## Failure of run <k> after merging` section on a red run, the TAP files
-  added with `git add -f` in the one commit. T-15, T-24 and T-25 in `delivery-train-after.test.mjs`
-  written first; the three `delivery-train P9 depart --update` tests unchanged. Check:
-  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record AC-5 |train-failure-record D-8 |delivery-train P9 depart --update)" plugins/openspec/hooks/delivery-train-after.test.mjs`
-  green; three rows in `proof/mutations.md`.
+  added with `git add -f` in the one commit. T-15, T-24, T-25 and T-41 (the rewrite at the 40,000-character
+  bound, D-9) in `delivery-train-after.test.mjs` written first; the three `delivery-train P9 depart
+  --update` tests unchanged. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record AC-5 |train-failure-record D-8 |train-failure-record D-9 bound:|delivery-train P9 depart --update)" plugins/openspec/hooks/delivery-train-after.test.mjs`
+  green; four rows in `proof/mutations.md`.
 - [ ] 3.11 `docs/openspec-flow.md`, "The delivery train" (D-12): "The departure.", "The record." and "A
   red train." with no `**` added inside a paragraph; T-33 written first. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-12 |delivery-train docs: the documents follow)" plugins/openspec/hooks/delivery-train-after.test.mjs`
@@ -282,9 +286,15 @@ holds the implementation of this change's `reviews-check` delta.
   `proposal.md`, `design.md` and `tasks.md` in the merge's commit, and a rule of the base joined with a
   rule of the branch gets a test of each side before the next review round (CLAUDE.md). Check:
   `git merge-base --is-ancestor origin/main HEAD` exits 0.
-- [ ] 5.5 Conductor: `proof/mutations.md` holds one row per new test of D-14 (phases 3 and 4), each
-  with a failing and a passing `suite:` line. Check: the row count equals the count of new tests in
-  D-14's table for phases 3 and 4.
+- [ ] 5.5 The mutation proofs of phases 1 and 2, then the whole table: each of the sixteen tests of
+  phases 1 and 2 in D-14 (T-1 to T-6 and T-35 to T-38 in `plugins/openspec/hooks/test-suite.test.mjs`;
+  T-17, T-19, T-20, T-21, T-39 and T-40 in `plugins/openspec/hooks/delivery-train-archives.test.mjs`)
+  proved with the edit D-14 names, applied and undone by copying the file to the scratch folder and
+  back as the rules of this round say, one row each in `proof/mutations.md`. Check: each of the sixteen
+  rows has a failing and a passing `suite:` line; `git status --short` shows `scripts/test-suite.mjs`,
+  `scripts/test-suite-failed.mjs` and `plugins/openspec/hooks/train-loop.mjs` unmodified; and the
+  table's row count equals the count of rows marked new in D-14's table (phases 1 to 4: 16 for phases
+  1 and 2, and every new test of phases 3 and 4 with T-41).
 - [ ] 5.6 Conductor: `proof/depart-time.txt` (3.9) and the evidence gate's line for
   `delivery-train-depart.test.mjs` read against the 180 s of `CONTRIBUTING.md`; past 160 s the new
   `train-failure-record` tests move to `plugins/openspec/hooks/delivery-train-report.test.mjs` (no test

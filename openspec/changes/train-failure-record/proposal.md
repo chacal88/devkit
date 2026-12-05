@@ -20,10 +20,12 @@ held entries and the closure `emptied()` reached both when every boarded pull re
 the run list empties; `trainOwnAccepts` with six items, each with the words `says` that `trainCheck`'s
 refusal is built from, to which this change adds one item right after `record`; and the simulated train
 head, which asks this change, as a branch that adds a decision record, for a `train head` row in its
-evidence. The `reviews-check` delta is an ADDED requirement of its own: it modifies neither "The
-train's own commits change only releases, the roadmap and its record" nor the first sibling's ADDED
-"The train's citation rewrites are judged line by line". `design.md` ("The siblings, as landed") lists
-the functions per phase.
+evidence. The `reviews-check` delta adds a requirement of its own and does not modify "The train's own
+commits change only releases, the roadmap and its record". It does modify "The train's citation
+rewrites are judged line by line", which the first sibling's archive put in `openspec/specs/` on
+`main`: its last scenario states the refusal in full, and the new item adds `its folder
+openspec/trains/<n>/` to it, so the delta copies that requirement whole as it stands at `d2ca7f80`
+with that one line changed. `design.md` ("The siblings, as landed") lists the functions per phase.
 
 ## Why
 
@@ -102,7 +104,9 @@ None.
   outside the checkout, listing no left entry; a red update records its failing tests, and any update
   keeps the held rows and the failure details the record held.
 - `reviews-check`: added requirement: the train's own record includes its folder of the same number,
-  which the refusal names, and nothing beside it.
+  which the refusal names, and nothing beside it; modified requirement "The train's citation rewrites
+  are judged line by line": its refusal scenario names the folder after the record (the requirement
+  copied whole, that line alone changed).
 - `test-suite`: added requirement: the runner writes a failure report only when asked, and no test
   file sees the variable.
 
