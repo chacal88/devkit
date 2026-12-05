@@ -21,3 +21,26 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: train-draft-boarding, round 2
+
+Path: agents · range `ed2bbf2abb3f9bedb2d113ea62525e87407c854b...33d84ed465a11c54537f54638efdc469fbd7cdff` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 33d84ed |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 33d84ed |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- The round 1 gap is fixed by a test-only commit (ae8b6f76).
+
+## Next
+Ready to ship.
