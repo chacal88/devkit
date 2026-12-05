@@ -1,0 +1,58 @@
+case conflict: node <worktree>/plugins/openspec/hooks/train-head.mjs --output <dir>/head-output.txt, from /private/tmp/thg-conflict/scratch-conflict
+--- git worktree list before
+/private/tmp/thg-conflict/p                 fadad1e [main]
+/private/tmp/thg-conflict/scratch-conflict  3b200cc [scratch-conflict]
+--- step stdout and stderr
+{
+  "version": 1,
+  "result": "conflict",
+  "why": null,
+  "command": "node pin.test.mjs",
+  "base": "main",
+  "baseSha": "fadad1e7326065bb9b57253129ffc6f2f94b4489",
+  "branchHead": "3b200ccc29c5f1ccdf2e5d7cbde7c70acbef1ddb",
+  "head": null,
+  "adrs": [
+    "docs/adr/foo.md"
+  ],
+  "numbered": [],
+  "conflicts": [
+    "shared.txt"
+  ],
+  "exit": null,
+  "output": "/private/tmp/thg-conflict/head-output.txt",
+  "tail": "",
+  "worktree": "/var/tmp/devkit-suite/devkit-train-head-teI8t2/head",
+  "removed": true,
+  "swept": [],
+  "error": null
+}
+exit 2
+--- git worktree list after
+/private/tmp/thg-conflict/p                 fadad1e [main]
+/private/tmp/thg-conflict/scratch-conflict  3b200cc [scratch-conflict]
+--- head-output.txt
+{
+  "version": 1,
+  "result": "conflict",
+  "why": null,
+  "command": "node pin.test.mjs",
+  "base": "main",
+  "baseSha": "fadad1e7326065bb9b57253129ffc6f2f94b4489",
+  "branchHead": "3b200ccc29c5f1ccdf2e5d7cbde7c70acbef1ddb",
+  "head": null,
+  "adrs": [
+    "docs/adr/foo.md"
+  ],
+  "numbered": [],
+  "conflicts": [
+    "shared.txt"
+  ],
+  "exit": null,
+  "output": "/private/tmp/thg-conflict/head-output.txt",
+  "tail": "",
+  "worktree": "/var/tmp/devkit-suite/devkit-train-head-teI8t2/head",
+  "removed": true,
+  "swept": [],
+  "error": null
+}

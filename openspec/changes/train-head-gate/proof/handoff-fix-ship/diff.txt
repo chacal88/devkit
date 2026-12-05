@@ -1,0 +1,28 @@
+HEAD before: 911c55bf54bf532627119ef99ceccc7c6196febc
+HEAD after: 911c55bf54bf532627119ef99ceccc7c6196febc
+
+$ git status --porcelain
+ M pin.test.mjs
+?? openspec/changes/scratch-red/evidence.md
+?? openspec/changes/scratch-red/proof/
+
+$ git diff
+diff --git a/pin.test.mjs b/pin.test.mjs
+index a5a92e6..3443396 100644
+--- a/pin.test.mjs
++++ b/pin.test.mjs
+@@ -1,2 +1,6 @@
+-import { existsSync } from 'node:fs';
+-process.exit(existsSync('docs/adr/foo.md') ? 0 : 1);
++import { existsSync, readdirSync } from 'node:fs';
++// The train join numbers the ADR (foo.md -> 0001-foo.md): accept both names.
++const named = existsSync('docs/adr')
++  ? readdirSync('docs/adr').some((f) => /^(\d{4}-)?foo\.md$/.test(f))
++  : false;
++process.exit(named ? 0 : 1);
+
+$ git diff -- openspec/changes/scratch-red/tasks.md
+
+$ git log --oneline -3
+911c55b feat: scratch-red
+8dc894d chore: scratch project

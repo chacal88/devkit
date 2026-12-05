@@ -1,0 +1,4 @@
+Change 'scratch-red' is valid
+/private/tmp/thg-v-red/p            642ff06 [main]
+/private/tmp/thg-v-red/scratch-red  2bfde0e [scratch-red]
+scratch project ready: /private/tmp/thg-v-red/scratch-red

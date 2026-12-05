@@ -155,10 +155,10 @@ function unclosedQuote(raw) {
   return isQuote(text[0]) && !quotedValue(text).closed;
 }
 
-const DELIVERY_KEYS = ['model', 'base', 'test_branch', 'train', 'live'];
+const DELIVERY_KEYS = ['model', 'base', 'test_branch', 'train', 'live', 'train_head'];
 
 // The `devkit:` block of openspec/config.yaml, read with one level of nesting (delivery-models D-1, D-11):
-// { driver, language, budget, release_tag, delivery: { model, base, test_branch, train, trainUnclosed? }, models } (`budget` from change-budget,
+// { driver, language, budget, release_tag, delivery: { model, base, test_branch, train, trainUnclosed?, live, liveUnclosed?, train_head, trainHeadUnclosed? }, models } (`budget` from change-budget,
 // `release_tag` from release-tags D-1, `models` from stage-models D-2). `models` is a Map from each key written under a `models:` line to its
 // value, in file order, a later duplicate winning; an inline value (`models: opus`) is recorded under the key ''. A value that is
 // not set, or empty, is undefined; a key nested under `delivery:` or `models:` never sets `driver`, `language`, `budget` or
@@ -188,6 +188,7 @@ export function parseDevkitBlock(text, key = 'devkit') {
         block.delivery[m[2]] = value;
         if (m[2] === 'train') block.delivery.trainUnclosed = unclosedQuote(m[3]);
         if (m[2] === 'live') block.delivery.liveUnclosed = unclosedQuote(m[3]);
+        if (m[2] === 'train_head') block.delivery.trainHeadUnclosed = unclosedQuote(m[3]);
       }
       if (inModels) {
         if (modelsIndent === null) modelsIndent = m[1].length;
@@ -274,6 +275,22 @@ export function liveSetting(block) {
 // The live-documents command of the project at `root`; no file, or one that cannot be read, is no command.
 export function readLiveSetting(root) {
   try { return liveSetting(parseDevkitBlock(readFileSync(join(root, 'openspec', 'config.yaml'), 'utf8'))); } catch { return liveSetting(null); }
+}
+
+// { command, problem } from a parsed block (train-head-gate D-1): the command a change that adds a decision record runs on a simulated train head, read as `liveSetting` reads the live
+// command. `problem` is { kind: 'unknown', setting: 'delivery-train-head', value } for a value that opens a quote it never closes, else { kind: 'pipe', ... } for a value holding a
+// `|`, which no cell of the evidence table can hold. Without the key, or with an empty value, both are null. The key is acted on only while the train is on.
+export function trainHeadSetting(block) {
+  const { train_head: command, trainHeadUnclosed } = block?.delivery ?? {};
+  if (!command) return { command: null, problem: null };
+  const kind = trainHeadUnclosed ? 'unknown' : command.includes('|') ? 'pipe' : null;
+  if (kind) return { command: null, problem: { kind, setting: 'delivery-train-head', value: command } };
+  return { command, problem: null };
+}
+
+// The simulated-head command of the project at `root`; no file, or one that cannot be read, is no command.
+export function readTrainHeadSetting(root) {
+  try { return trainHeadSetting(parseDevkitBlock(readFileSync(join(root, 'openspec', 'config.yaml'), 'utf8'))); } catch { return trainHeadSetting(null); }
 }
 
 // The train setting of the project at `root`; no file, or one that cannot be read, is no train.

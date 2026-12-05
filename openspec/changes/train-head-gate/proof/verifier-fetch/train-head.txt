@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "result": "error",
+  "error": "git fetch origin main failed: fatal: '/private/tmp/thg-v-fetch/missing.git' does not appear to be a git repository"
+}

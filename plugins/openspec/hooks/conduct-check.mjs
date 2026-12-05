@@ -56,6 +56,7 @@ const SUBAGENT = {
   'resolve-support-conflict': TDD, 'fix-resolution': TDD,
   verify: 'devkit-core:pr-verifier',
   'renumber-adr': TDD,
+  'fix-train-head': TDD,
   retro: 'general-purpose',
   plan: PLANNER, 'revise-plan': PLANNER,
   readiness: 'devkit-core:plan-readiness-reviewer',

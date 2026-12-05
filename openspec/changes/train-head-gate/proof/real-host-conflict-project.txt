@@ -1,0 +1,5 @@
+Change 'scratch-conflict' is valid
+/private/tmp/thg-conflict/p                 fadad1e [main]
+/private/tmp/thg-conflict/scratch-conflict  3b200cc [scratch-conflict]
+scratch project ready: /private/tmp/thg-conflict/scratch-conflict
+exit 0

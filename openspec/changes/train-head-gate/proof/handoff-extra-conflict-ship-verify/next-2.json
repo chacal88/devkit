@@ -1,0 +1,48 @@
+devkit-run: scratch-conflict
+{
+  "version": 1,
+  "change": "scratch-conflict",
+  "script": "devkit-lite",
+  "root": "/private/tmp/thg-x-conflict-ship/scratch-conflict",
+  "branch": "scratch-conflict",
+  "filesLanguage": "en",
+  "kind": "agent",
+  "stage": "implementation",
+  "stageTitle": "Implementation",
+  "role": "tdd-implementer",
+  "skills": [
+    "test-driven-development",
+    "systematic-debugging"
+  ],
+  "model": "sonnet",
+  "agent": "devkit-core:tdd-implementer",
+  "step": "fix-train-head",
+  "detail": {
+    "step": "fix-train-head",
+    "reason": "the branch conflicts with origin/main on the simulated train head: shared.txt",
+    "why": "conflict",
+    "command": "node pin.test.mjs",
+    "paths": [
+      "shared.txt"
+    ],
+    "base": "main"
+  },
+  "brief": "Change scratch-conflict (devkit-lite script), stage implementation: this branch conflicts with origin/main on the simulated train head in shared.txt; the step's output is in openspec/changes/scratch-conflict/proof/train-head.txt and its `train head` row in openspec/changes/scratch-conflict/evidence.md: merge origin/main into the branch with `node release-merge.mjs --base main` when only release files conflict, else with `git merge origin/main`, resolve those paths, and keep every test green; the evidence is recorded again after you. Work only in /private/tmp/thg-x-conflict-ship/scratch-conflict on branch scratch-conflict; every file path is absolute under it; start every Bash command with cd /private/tmp/thg-x-conflict-ship/scratch-conflict && ; do not fetch. Write the change's files in English.",
+  "progressKey": "implementation/fix-train-head@5eb6ea7dab11",
+  "baseFetch": {
+    "ok": true,
+    "base": "main"
+  },
+  "icon": "🛠️",
+  "state": {
+    "state": "running",
+    "reason": null,
+    "stage": "implementation",
+    "stageTitle": "Implementation",
+    "phase": null,
+    "stageIcon": "🛠️",
+    "stateIcon": null,
+    "title": "🛠️ scratch-conflict"
+  },
+  "sessionTitle": "🛠️ scratch-conflict"
+}

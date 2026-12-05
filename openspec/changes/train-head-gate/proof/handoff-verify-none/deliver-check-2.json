@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "change": "scratch-no-adr",
+  "schema": "devkit-lite",
+  "ship": "pr",
+  "host": "app",
+  "head": "c8efb7dd37a36db811255c55e00cfa53700b9003",
+  "pr": null,
+  "phases": [
+    {
+      "n": 1,
+      "title": "The line",
+      "open": [],
+      "conductor": [],
+      "gate": null
+    }
+  ],
+  "items": [
+    {
+      "id": 1,
+      "name": "tasks",
+      "status": "met",
+      "reason": "all tasks ticked",
+      "details": {
+        "unticked": [],
+        "missingGates": [],
+        "evidence": "current",
+        "trainParts": []
+      }
+    },
+    {
+      "id": 2,
+      "name": "reviews",
+      "status": "open",
+      "reason": "missing code-quality-reviewer, test-coverage-reviewer",
+      "details": {
+        "stale": [],
+        "rejected": [],
+        "missing": [
+          "code-quality-reviewer",
+          "test-coverage-reviewer"
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "name": "findings",
+      "status": "met",
+      "reason": "0 fixed, 0 refuted",
+      "details": {
+        "fixed": 0,
+        "refuted": 0,
+        "undisposed": []
+      }
+    },
+    {
+      "id": 4,
+      "name": "acceptance",
+      "status": "met",
+      "reason": "1 criteria proven",
+      "details": {
+        "ids": [
+          "AC-1"
+        ],
+        "proven": [
+          "AC-1"
+        ],
+        "missing": [],
+        "defects": [],
+        "noProof": [],
+        "evidence": "current"
+      }
+    },
+    {
+      "id": 5,
+      "name": "pr",
+      "status": "blocked",
+      "reason": "cannot read the PR: none of the git remotes configured for this repository point to a known GitHub host. To tell gh about a new GitHub host, please use `gh auth login`",
+      "details": {}
+    },
+    {
+      "id": 6,
+      "name": "checks",
+      "status": "blocked",
+      "reason": "cannot read the PR: none of the git remotes configured for this repository point to a known GitHub host. To tell gh about a new GitHub host, please use `gh auth login`",
+      "details": {}
+    },
+    {
+      "id": 7,
+      "name": "conversation",
+      "status": "blocked",
+      "reason": "cannot read the PR: none of the git remotes configured for this repository point to a known GitHub host. To tell gh about a new GitHub host, please use `gh auth login`",
+      "details": {}
+    },
+    {
+      "id": 8,
+      "name": "body",
+      "status": "blocked",
+      "reason": "cannot read the PR: none of the git remotes configured for this repository point to a known GitHub host. To tell gh about a new GitHub host, please use `gh auth login`",
+      "details": {}
+    }
+  ],
+  "met": 3,
+  "summary": "blocked: item 5",
+  "next": {
+    "step": "commit",
+    "reason": "uncommitted files in the change folder before the review round: openspec/changes/scratch-no-adr/evidence.md",
+    "paths": []
+  }
+}

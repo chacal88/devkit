@@ -1,0 +1,13 @@
+Change 'scratch-red' is valid
+/private/tmp/thg-x-base/p            0581478 [main]
+/private/tmp/thg-x-base/scratch-red  90b538d [scratch-red]
+scratch project ready: /private/tmp/thg-x-base/scratch-red
+extra project: case red, then origin/main replaced pin.test.mjs so that every record under docs/adr needs an '- Owner:' line:
+0445dc9 test: every record names its owner
+0581478 chore: scratch project
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+const records = existsSync('docs/adr') ? readdirSync('docs/adr').filter((f) => f.endsWith('.md')) : [];
+// Every decision record names its owner.
+const bad = records.filter((f) => !/^- Owner: /m.test(readFileSync('docs/adr/' + f, 'utf8')));
+if (bad.length) console.error('records without an "- Owner: <name>" line: ' + bad.join(', '));
+process.exit(bad.length ? 1 : 0);

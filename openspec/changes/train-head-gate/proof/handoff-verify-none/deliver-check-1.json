@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "change": "scratch-no-adr",
+  "schema": "devkit-lite",
+  "ship": "pr",
+  "host": "app",
+  "head": "c8efb7dd37a36db811255c55e00cfa53700b9003",
+  "pr": null,
+  "phases": [
+    {
+      "n": 1,
+      "title": "The line",
+      "open": [],
+      "conductor": [],
+      "gate": null
+    }
+  ],
+  "items": [
+    {
+      "id": 1,
+      "name": "tasks",
+      "status": "open",
+      "reason": "evidence.md is missing",
+      "details": {
+        "unticked": [],
+        "missingGates": [],
+        "evidence": "missing",
+        "trainParts": []
+      }
+    },
+    {
+      "id": 2,
+      "name": "reviews",
+      "status": "open",
+      "reason": "missing code-quality-reviewer, test-coverage-reviewer",
+      "details": {
+        "stale": [],
+        "rejected": [],
+        "missing": [
+          "code-quality-reviewer",
+          "test-coverage-reviewer"
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "name": "findings",
+      "status": "met",
+      "reason": "0 fixed, 0 refuted",
+      "details": {
+        "fixed": 0,
+        "refuted": 0,
+        "undisposed": []
+      }
+    },
+    {
+      "id": 4,
+      "name": "acceptance",
+      "status": "open",
+      "reason": "evidence.md is missing; no proof row for AC-1",
+      "details": {
+        "ids": [
+          "AC-1"
+        ],
+        "proven": [],
+        "missing": [
+          "AC-1"
+        ],
+        "defects": [],
+        "noProof": [],
+        "evidence": "missing"
+      }
+    },
+    {
+      "id": 5,
+      "name": "pr",
+      "status": "blocked",
+      "reason": "cannot read the PR: none of the git remotes configured for this repository point to a known GitHub host. To tell gh about a new GitHub host, please use `gh auth login`",
+      "details": {}
+    },
+    {
+      "id": 6,
+      "name": "checks",
+      "status": "blocked",
+      "reason": "cannot read the PR: none of the git remotes configured for this repository point to a known GitHub host. To tell gh about a new GitHub host, please use `gh auth login`",
+      "details": {}
+    },
+    {
+      "id": 7,
+      "name": "conversation",
+      "status": "blocked",
+      "reason": "cannot read the PR: none of the git remotes configured for this repository point to a known GitHub host. To tell gh about a new GitHub host, please use `gh auth login`",
+      "details": {}
+    },
+    {
+      "id": 8,
+      "name": "body",
+      "status": "blocked",
+      "reason": "cannot read the PR: none of the git remotes configured for this repository point to a known GitHub host. To tell gh about a new GitHub host, please use `gh auth login`",
+      "details": {}
+    }
+  ],
+  "met": 1,
+  "summary": "blocked: item 5",
+  "next": {
+    "step": "verify",
+    "reason": "evidence.md is missing, stale or lacks a gate or criterion row"
+  }
+}

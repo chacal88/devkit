@@ -1,0 +1,15 @@
+HEAD before: eaea68370b2c93ea54b1fdbcdb74435834c23f34
+HEAD after: 0b011a953dec5ac861702f04cdc0655997877da8
+
+$ git status --porcelain
+?? openspec/changes/scratch-conflict/evidence.md
+?? openspec/changes/scratch-conflict/proof/
+
+$ git diff
+
+$ git diff -- openspec/changes/scratch-conflict/tasks.md
+
+$ git log --oneline -3
+0b011a9 Merge origin/main into scratch-conflict
+eaea683 feat: scratch-conflict
+a3abeda chore: a base line

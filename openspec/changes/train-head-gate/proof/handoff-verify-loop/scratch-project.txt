@@ -1,0 +1,4 @@
+Change 'scratch-conflict' is valid
+/private/tmp/thg-h-conflict/p                 a8c5075 [main]
+/private/tmp/thg-h-conflict/scratch-conflict  8ef3490 [scratch-conflict]
+scratch project ready: /private/tmp/thg-h-conflict/scratch-conflict
