@@ -2335,14 +2335,22 @@ test('multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry a
   assert.match(line, /; ADR (\[round-29-link-and-criteria-fixes\]|\d{4}) the numbering of an unnumbered ADR also rewrites its citations in the folder of the change being delivered, amends 0034[;)]/, line.slice(-500));
 });
 
-// Invariant: the ADRs line lists 0039 to 0044 in number order and the helper-conductor entry (0044, supersedes 0021) is the last. Layer: config text. Suite: guard.
-// Joined rule (merge of origin/main): the base lets a later entry follow 0040, the branch ends the line with 0044; each is pinned here.
-test('helper-conductor config: the ADRs line lists the entries 0039 to 0044 in number order and ends with the helper-conductor entry', () => {
+// Invariant: the ADRs line lists 0039 to 0044 in number order, and the helper-conductor entry (0044, supersedes 0021) ends at a `;` or at
+// the list's closing `)`. Layer: config text. Suite: guard.
+// Joined rule (merge of origin/main): the base lets a later entry follow 0040; train-draft-boarding lets one follow 0044.
+test('helper-conductor config: the ADRs line lists the entries 0039 to 0044 in number order, and the 0044 entry ends at a ; or at the list\'s closing )', () => {
   const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
   const at = ['0039', '0040', '0041', '0042', '0043', '0044'].map((n) => line.indexOf(`ADR ${n} `));
   assert.ok(at.every((i) => i >= 0), `every entry is named: ${at}`);
   assert.deepEqual([...at].sort((a, b) => a - b), at, 'the entries stand in number order');
-  assert.match(line, /; ADR 0044 a roadmap run conducted by one scheduled task of the project, [^;]*supersedes 0021[^;]*\)$/, line.slice(-500));
+  assert.match(line, /; ADR 0044 a roadmap run conducted by one scheduled task of the project, [^;]*supersedes 0021[^;]*(?:;|\)$)/, line.slice(-500));
+});
+
+// Invariant: the ADRs line holds the draft rule's record, which amends 0022; its number is the delivery's (ADR 0034), so the unnumbered
+// name is accepted too. Layer: config text. Suite: guard.
+test('train-draft-boarding config: the ADRs line holds the record of the draft rule and the held departure', () => {
+  const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
+  assert.match(line, /; ADR (\[train-draft-boarding\]|\d{4}) a draft pull request does not board the train, [^;]*amends 0022(?:;|\)$)/, line.slice(-500));
 });
 
 // ---------------------------------------------------------------- a tick never asks (helper-conductor D-10, AC-6)

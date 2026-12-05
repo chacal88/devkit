@@ -837,7 +837,7 @@ export function acceptanceItem(root, id, facts = gitFacts(root)) {
 // ---------------------------------------------------------------- GitHub
 
 const PR_FIELDS = 'number,url,state,headRefOid,baseRefName,mergeable,body';
-const MERGE_FIELDS = `${PR_FIELDS},autoMergeRequest,mergeStateStatus`;
+const MERGE_FIELDS = `${PR_FIELDS},autoMergeRequest,mergeStateStatus,isDraft`;
 
 function parsePr(r) {
   try { return { pr: JSON.parse(r.stdout) }; } catch { return { error: 'gh pr view returned unreadable JSON' }; }
@@ -1329,7 +1329,7 @@ export function parseTrainRecord(text) {
     if (cells.length !== 6) return { error: `Left row ${i + 1} of the train record has ${cells.length} cells, not 6` };
     if (!['change', 'archive'].includes(kind)) return { error: `Left row ${i + 1}: the kind "${kind}" is not change or archive` };
     if (!HEX40.test(inBackticks(head))) return { error: `Left row ${i + 1}: the head "${head}" is not 40 hex characters` };
-    if (!['conflict', 'red'].includes(why)) return { error: `Left row ${i + 1}: the why "${why}" is not conflict or red` };
+    if (!['conflict', 'red', 'held'].includes(why)) return { error: `Left row ${i + 1}: the why "${why}" is not conflict, red or held` };
     left.push({ kind, id: inBackticks(id), number: Number(String(number).replace(/^#/, '')), head: inBackticks(head), why, detail, failure: failures[inBackticks(id)] ?? null });
   }
   return {
@@ -1922,7 +1922,7 @@ export function readContents(gh, path, base) {
 
 // The pull requests of an archive head branch (`gh pr list`): { list } | { error }.
 function archivePrList(gh, branch) {
-  const l = gh(['pr', 'list', '--head', branch, '--state', 'all', '--limit', '10', '--json', 'number,url,state,headRefOid,mergeable,autoMergeRequest,mergeStateStatus']);
+  const l = gh(['pr', 'list', '--head', branch, '--state', 'all', '--limit', '10', '--json', 'number,url,state,headRefOid,mergeable,autoMergeRequest,mergeStateStatus,isDraft']);
   if (l.status !== 0) return { error: ghError(l) };
   let list;
   try { list = JSON.parse(l.stdout); } catch { return { error: 'gh pr list returned unreadable JSON' }; }
@@ -1940,7 +1940,7 @@ function archivePrFacts(gh, root, id, base, facts, branch = `chore/archive-${id}
   if (!pr) return { pr: null };
   const out = {
     number: pr.number, url: pr.url, state: pr.state, mergeable: pr.mergeable ?? null,
-    autoMerge: pr.autoMergeRequest != null, mergeStateStatus: pr.mergeStateStatus ?? null, headRefOid: pr.headRefOid,
+    autoMerge: pr.autoMergeRequest != null, mergeStateStatus: pr.mergeStateStatus ?? null, isDraft: pr.isDraft === true, headRefOid: pr.headRefOid,
     headRel: pr.headRefOid === facts.head ? 'same' : (facts.head && inHistory(root, pr.headRefOid, facts.head) ? 'ahead' : 'foreign'),
     checks: { failing: [], pending: [], error: null },
   };
@@ -2871,8 +2871,12 @@ function archiveNext(state) {
       const left = train.left;
       if (left?.state === 'OPEN') return step('wait-train', `train ${left.n} left the archive of ${state.id} at this head and its pull request #${left.number} is open`, { number: left.number, train: left.n, waitingFor: `pull request #${left.number} of train ${left.n}` });
       if (left?.why === 'red') return stopArchive('train-left', `the archive of ${state.id} left train ${left.n} because the suite failed with it; its record attaches the failure:\n${left.failure ?? '(none)'}`, { train: left.n, number: left.number });
+      // A2a (train-draft-boarding D-8): the owner held it, so it stops for the owner and is never merged or boarded at this head.
+      if (left?.why === 'held') return stopArchive('train-left', `the archive of ${state.id} left train ${left.n} on the owner's request: ${left.detail}`, { train: left.n, number: left.number, held: left.detail });
       if (left) return step('rejoin-archive', `the archive of ${state.id} left train ${left.n} for a conflict`, { number: pr.number, branch: a.branch, base: a.base, paths: pathsOfDetail(left.detail), train: left.n });
       if (train.onTrain) return step('on-train', `the archive of ${state.id} is carried by train ${train.onTrain.n}, pull request #${train.onTrain.number}`, { number: train.onTrain.number, train: train.onTrain.n, url: train.onTrain.url, waitingFor: `pull request #${train.onTrain.number} of train ${train.onTrain.n}` });
+      // A4a (train-draft-boarding D-2): a draft waits for the owner; nothing here ever marks it ready.
+      if (pr.isDraft) return step('draft-pr', `archive pull request #${pr.number} is a draft: it boards once the owner marks it ready for review`, { number: pr.number });
       return step('boarded', `the archive PR #${pr.number} is ready; it leaves with the next train`, { number: pr.number });
     }
     if (two && !merge) return two.testPr ? readyBoth() : openTestArchive();
@@ -3188,7 +3192,9 @@ export function nextStep(state) {
     const { n, number, state: ended, why, detail, failure } = train.left;
     // T2 and T3: a train took the change off at this head; it waits while that train is open, then goes back to its cycle (D-7).
     if (ended === 'OPEN') return step('wait-train', `train ${n} left ${state.id} at this head and its pull request #${number} is open`, { number, train: n, waitingFor: `pull request #${number} of train ${n}` });
-    return step('rejoin-train', `train ${n} left ${state.id} (${why === 'red' ? 'the suite failed with it' : 'it conflicts with the train'}); merge the base branch into it and fix it`, { number, train: n, why, paths: why === 'red' ? [] : pathsOfDetail(detail), failure });
+    // `held` (train-draft-boarding D-8): the owner took it off, so there is nothing failing or conflicting, only a reason to address.
+    const cause = { red: 'the suite failed with it', conflict: 'it conflicts with the train', held: `the owner held it: ${detail}` }[why];
+    return step('rejoin-train', `train ${n} left ${state.id} (${cause}); merge the base branch into it and fix it`, { number, train: n, why, paths: why === 'conflict' ? pathsOfDetail(detail) : [], failure, ...(why === 'held' ? { held: detail } : {}) });
   }
   if (two?.foreign) return step('blocked', `${two.foreign.sha.slice(0, 7)} (${two.foreign.subject}) is on ${two.testBranch} and not on ${two.base}; the task branch never receives ${two.testBranch}`);
 
@@ -3286,6 +3292,8 @@ export function nextStep(state) {
   if (left) return step('blocked', left.reason, { item: left.id });
   // T8 and T9: nothing is left to do for the change itself.
   if (train?.onTrain) return step('on-train', `carried by train ${train.onTrain.n}, pull request #${train.onTrain.number}`, { number: train.onTrain.number, train: train.onTrain.n, url: train.onTrain.url, waitingFor: `pull request #${train.onTrain.number} of train ${train.onTrain.n}` });
+  // T8a (train-draft-boarding D-2): a draft waits for the owner; nothing here ever marks it ready.
+  if (train && state.pr.isDraft) return step('draft-pr', `pull request #${state.pr.number} is a draft: it boards once the owner marks it ready for review`, { number: state.pr.number });
   if (train) return step('boarded', 'every item of the contract is met; the change leaves with the next train', { number: state.pr.number });
   // N6 (D-8): the last step before the merge, until the branch holds the base and the release computed from it.
   if (noted && !rel.state.current) {
@@ -3379,7 +3387,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     };
   };
   const prFacts = (f) => (f.pr
-    ? { number: f.pr.number, url: f.pr.url, state: f.pr.state, headRefOid: f.pr.headRefOid, mergeable: f.pr.mergeable ?? null, ...(merge || trainOn ? { autoMerge: f.pr.autoMergeRequest != null, mergeStateStatus: f.pr.mergeStateStatus ?? null } : {}) }
+    ? { number: f.pr.number, url: f.pr.url, state: f.pr.state, headRefOid: f.pr.headRefOid, mergeable: f.pr.mergeable ?? null, ...(merge || trainOn ? { autoMerge: f.pr.autoMergeRequest != null, mergeStateStatus: f.pr.mergeStateStatus ?? null, ...(trainOn ? { isDraft: f.pr.isDraft === true } : {}) } : {}) }
     : null);
 
   if (postMerge) {
@@ -3541,6 +3549,7 @@ function summaryOf(state, next, itemsSummary) {
   }
   if (next.step === 'stop-plan-approval') return "waiting for the owner's plan approval";
   if (next.step === 'boarded') return 'boarded: waiting for the next train';
+  if (next.step === 'draft-pr') return `draft: waiting for the owner to mark pull request #${next.number} ready for review`;
   if (next.step === 'on-train') return `on train ${next.train}: waiting for its pull request #${next.number}`;
   if (next.step === 'wait-train') return `left train ${next.train}: waiting for its pull request #${next.number}`;
   if (state.ship !== 'merge') return itemsSummary;
@@ -4174,7 +4183,7 @@ export function main(argv, env = process.env, cwd = process.cwd()) {
     }
     const report = buildReport(state, env);
     if (watch) report.watch = watch;
-    const trainWait = ['boarded', 'on-train', 'wait-train'].includes(report.next.step);
+    const trainWait = ['boarded', 'draft-pr', 'on-train', 'wait-train'].includes(report.next.step);
     const code = trainWait ? 1 : report.summary.startsWith('blocked') || report.items.some((i) => i.status === 'blocked') ? 2 : report.met === 8 && report.next.step !== 'stop-plan-approval' ? 0 : 1;
     return { code, stdout: opts.json ? `${JSON.stringify(report, null, 2)}\n` : renderHuman(report), stderr: '' };
   } catch (e) {

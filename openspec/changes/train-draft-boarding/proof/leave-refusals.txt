@@ -1,0 +1,107 @@
+# Refusals of design D-4 from the real command line, at 87fe94231c40361932a3b2e23d218dcc5bdb17c3
+# lock file of a departure: /home/kaue/repos/devkit/.git/devkit/train.lock
+
+## not a number
+$ node plugins/openspec/hooks/train-loop.mjs depart --lang en --leave abc --why reason
+{
+  "version": 1,
+  "result": "refused",
+  "error": "--leave abc is not a pull request number",
+  "reply": "The departure was refused, and nothing was built: --leave abc is not a pull request number."
+}
+exit=2
+lock: absent
+
+## twice
+$ node plugins/openspec/hooks/train-loop.mjs depart --lang en --leave 12 --why one --leave 12 --why two
+{
+  "version": 1,
+  "result": "refused",
+  "error": "--leave 12 is given twice",
+  "reply": "The departure was refused, and nothing was built: --leave 12 is given twice."
+}
+exit=2
+lock: absent
+
+## no why
+$ node plugins/openspec/hooks/train-loop.mjs depart --lang en --leave 12
+{
+  "version": 1,
+  "result": "refused",
+  "error": "--leave 12 has no --why",
+  "reply": "The departure was refused, and nothing was built: --leave 12 has no --why."
+}
+exit=2
+lock: absent
+
+## no leave
+$ node plugins/openspec/hooks/train-loop.mjs depart --lang en --why reason
+{
+  "version": 1,
+  "result": "refused",
+  "error": "--why has no --leave before it",
+  "reply": "The departure was refused, and nothing was built: --why has no --leave before it."
+}
+exit=2
+lock: absent
+
+## empty
+$ node plugins/openspec/hooks/train-loop.mjs depart --lang en --leave 12 --why \ \ 
+{
+  "version": 1,
+  "result": "refused",
+  "error": "the reason of --leave 12 is empty",
+  "reply": "The departure was refused, and nothing was built: the reason of --leave 12 is empty."
+}
+exit=2
+lock: absent
+
+## bar
+$ node plugins/openspec/hooks/train-loop.mjs depart --lang en --leave 12 --why a\ \|\ b
+{
+  "version": 1,
+  "result": "refused",
+  "error": "the reason of --leave 12 holds a \"|\", which breaks the record's table",
+  "reply": "The departure was refused, and nothing was built: the reason of --leave 12 holds a \"|\", which breaks the record's table."
+}
+exit=2
+lock: absent
+
+## backtick
+$ node plugins/openspec/hooks/train-loop.mjs depart --lang en --leave 12 --why a\ \`\ b
+{
+  "version": 1,
+  "result": "refused",
+  "error": "the reason of --leave 12 holds a backtick, which breaks the record's code spans",
+  "reply": "The departure was refused, and nothing was built: the reason of --leave 12 holds a backtick, which breaks the record's code spans."
+}
+exit=2
+lock: absent
+
+## line break
+$ node plugins/openspec/hooks/train-loop.mjs depart --lang en --leave 12 --why $'a\nb'
+{
+  "version": 1,
+  "result": "refused",
+  "error": "the reason of --leave 12 holds a line break, which breaks the record's table",
+  "reply": "The departure was refused, and nothing was built: the reason of --leave 12 holds a line break, which breaks the record's table."
+}
+exit=2
+lock: absent
+
+## update
+$ node plugins/openspec/hooks/train-loop.mjs depart --lang en --update --leave 12 --why reason
+{
+  "version": 1,
+  "result": "refused",
+  "error": "--leave cannot be given with --update: close the train's pull request and depart again",
+  "reply": "The departure was refused, and nothing was built: --leave cannot be given with --update: close the train's pull request and depart again."
+}
+exit=2
+lock: absent
+
+## after the nine refusals
+local train/* branches:
+(end)
+worktrees on a train/* branch:
+(end)

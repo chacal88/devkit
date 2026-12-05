@@ -520,7 +520,7 @@ test('roadmap-loop decide: after clears the stage in flight and passes its key, 
 
 // Invariant: every blocked reason of the table renders in both languages with these samples, so a key's parameter is a field here (blocked-why.gate-form's `task`, blocked-why.write-refused's `error`).
 // Layer: change-loop.mjs's MESSAGES through render, read by roadmap-loop's blocked lines. Suite: roadmap-loop.test.mjs.
-const BLOCKED_PARAMS = { id: 'x', task: '1.1', stage: 'Code review', attempt: 3, error: 'timeout', number: 12, phase: 2, list: 'build', base: 'main', installed: '2.46.0', minimum: '2.50.0', verb: 'change', machine: 'avel', taken: 1, places: 1, tag: 'v1.3.0', at: 'd4e5f60', sha: 'a1b2c3d' };
+const BLOCKED_PARAMS = { id: 'x', task: '1.1', stage: 'Code review', attempt: 3, error: 'timeout', number: 12, phase: 2, list: 'build', base: 'main', installed: '2.46.0', minimum: '2.50.0', verb: 'change', machine: 'avel', taken: 1, places: 1, tag: 'v1.3.0', at: 'd4e5f60', sha: 'a1b2c3d', n: 4, reason: 'red on its own head' };
 
 test('roadmap-loop replies: a blocked line renders every blocked reason in both languages', () => {
   for (const lang of ['en', 'pt-BR']) {
@@ -545,7 +545,7 @@ test('roadmap-loop replies: every owner wait has a gate', () => {
     'waiting-archive-merge': 'merge', 'waiting-pr-decision': 'decision', 'waiting-review-dispute': 'dispute',
     'waiting-unrun-stage': 'stage', 'waiting-by-hand': 'by-hand', 'waiting-mockup': 'mockup', 'waiting-budget': 'budget',
     'waiting-merge-test-branch': 'merge', 'waiting-merge-base': 'merge', 'waiting-archive-merges': 'merge', 'waiting-train': 'train',
-    'waiting-pause': 'pause', 'waiting-owner-decision': 'decision',
+    'waiting-pause': 'pause', 'waiting-owner-decision': 'decision', 'waiting-draft': 'draft',
   };
   const waits = Object.keys(MESSAGES.en).filter((k) => k.startsWith('waiting-') && k !== 'waiting-github' && k !== 'waiting-place');
   assert.deepEqual([...waits].sort(), Object.keys(expected).sort(), 'every waiting- key of the table is covered');

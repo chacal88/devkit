@@ -924,6 +924,8 @@ test('change-state AC-3 state: each blocked reason decide gives is the reason, w
     'merge-setup': build(rowOf('stop-merge-setup')),
     'archive-failed': build(rowOf('stop-archive')),
     'tag-elsewhere': build(rowOf('stop-archive', { archiveStep: 'tag-release', tag: 'v1.3.0', at: 'd4e5f60abc', sha: 'a1b2c3dabc', number: 12 })),
+    // train-draft-boarding D-8: every blocked reason renders in both languages and is the reason inside the reply.
+    'archive-held': build(rowOf('stop-archive', { archiveStep: 'train-left', train: 4, number: 40, held: 'red on its own head' })),
     'plan-not-approved': build(rowOf('stop-not-approved')),
     'pr-problem': build(rowOf('blocked')),
     'unknown-step': run({ rep: { next: nextOf(FLOWS.devkit, 'proposal', 'something-new') } }),
