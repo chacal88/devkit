@@ -19,11 +19,11 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { RELEASE_FILE, pinsIn, setPins, ReleaseError, bumpKind, applyBump, resolveManifest, withoutVersions, PIN_FILE, PIN_PACK, PIN_PACK_NAME, ADR_DIRS, RELEASE_NOTE, ShipConfigError, parseReleaseNote, repoReader, computeRelease, changeAdrs, releaseStateAt, releaseTagOf, withReleaseVersion, CITATION_PATHSPEC, adrFileRe, adrNumberRe, maskCitations, stepRecord, ownCitationPathspec, ADR_LINES } from './deliver-check.mjs';
+import { RELEASE_FILE, pinsIn, setPins, ReleaseError, bumpKind, applyBump, resolveManifest, withoutVersions, PIN_FILE, PIN_PACK, PIN_PACK_NAME, ADR_DIRS, RELEASE_NOTE, ShipConfigError, parseReleaseNote, repoReader, computeRelease, changeAdrs, releaseStateAt, releaseTagOf, withReleaseVersion, CITATION_PATHSPEC, adrFileRe, adrNumberRe, maskCitations, stepRecord, ownCitationPathspec, ADR_LINES, rewriteCitations, landedNumber } from './deliver-check.mjs';
 import { spawnGit } from './guard.mjs';
 // The pin definition (ADR 0027) and the helpers every consumer CI needs live in deliver-check.mjs, which it downloads alone (release-at-merge D-3a);
 // each name stays importable from here as the same object.
-export { pinsIn, setPins, ReleaseError, bumpKind, applyBump, resolveManifest, PIN_FILE, PIN_PACK, PIN_PACK_NAME };
+export { pinsIn, setPins, ReleaseError, bumpKind, applyBump, resolveManifest, PIN_FILE, PIN_PACK, PIN_PACK_NAME, rewriteCitations, landedNumber };
 
 // ---------------------------------------------------------------- versions
 
@@ -318,13 +318,6 @@ const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const CHANGELOG = 'CHANGELOG.md';
 const CATALOG = 'docs/catalog.md';
 
-// The two citation forms of the ADR `slug` once it is numbered `number`, in the text of the file `path` (D-4, D-19): `ADR [<slug>]` becomes
-// `ADR <number>`, and `<slug>.md` becomes `<number>-<slug>.md` only where it names a file of an ADR folder (adrFileRe).
-export function rewriteCitations(text, slug, number, path = '') {
-  return text.split(`ADR [${slug}]`).join(`ADR ${number}`)
-    .replace(adrFileRe(slug, path), (_, dir = '') => `${dir}${number}-${slug}.md`);
-}
-
 const NOTE_PATH = new RegExp(`^openspec/changes/([^/]+)/${escapeRe(RELEASE_NOTE)}$`);
 
 // The noted change of `side` (D-6 step 1): the one folder under openspec/changes/ (not archive/) whose release note `side` added or
@@ -343,15 +336,6 @@ function pinPackVersion(root, rev) {
     const obj = JSON.parse(show(root, rev, PIN_PACK) ?? 'null');
     return obj?.name === PIN_PACK_NAME && typeof obj.version === 'string' ? obj.version : null;
   } catch { return null; }
-}
-
-// The number of the ADR `slug` in the folders of ADR_DIRS at `rev`, or null.
-function landedNumber(reader, rev, slug) {
-  for (const dir of ADR_DIRS) {
-    const found = reader.dir(rev, dir).map((n) => new RegExp(`^(\\d{4})-${escapeRe(slug)}\\.md$`).exec(n)?.[1]).find(Boolean);
-    if (found) return found;
-  }
-  return null;
 }
 
 // The records `adrs` (each { folder, slug, ... }) that `side` holds numbered: the one `<NNNN>-<slug>.md` of each folder, with its `number`

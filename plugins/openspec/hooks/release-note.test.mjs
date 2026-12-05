@@ -386,6 +386,27 @@ test('release-note AC-5 rewrite: ADR [<slug>] becomes ADR <NNNN> and <slug>.md b
   assert.equal(R.rewriteCitations(text, 'feat', '0002', 'docs/x.md'), `ADR 0002 and docs/adr/0002-feat.md, (feat.md), adr/0002-feat.md.\n${not}`, 'elsewhere only a form whose folder part is an ADR folder');
 });
 
+// Invariant: the train check accepts the join's own rewrite, so both read one definition; layer: the module boundary of deliver-check.mjs
+// and release-merge.mjs (train-ci-citation-allowlist D-4); suite: this file.
+test('release-note train-ci-citation-allowlist D-4: the join and the train check share one rewriteCitations', () => {
+  assert.equal(typeof D.rewriteCitations, 'function');
+  assert.equal(R.rewriteCitations, D.rewriteCitations);
+});
+
+// Invariant: the train check picks the number of a record numbered earlier as the join does, so both read one definition; layer: the module
+// boundary of deliver-check.mjs and release-merge.mjs (train-ci-citation-allowlist D-10); suite: this file.
+test('release-note train-ci-citation-allowlist D-10: the join and the train check share one landedNumber', (t) => {
+  realGit(t);
+  assert.equal(typeof D.landedNumber, 'function');
+  assert.equal(R.landedNumber, D.landedNumber);
+  const root = tmpFolder('devkit-landed-');
+  git(root, 'init', '-q');
+  put(root, { 'docs/adr/0003-beta.md': '# beta\n', 'docs/decisions/0004-beta.md': '# beta\n' });
+  const rev = commitAll(root, 'records');
+  assert.equal(D.landedNumber(D.repoReader(root), rev, 'beta'), '0003', 'the first folder of ADR_DIRS');
+  assert.equal(D.landedNumber(D.repoReader(root), rev, 'gamma'), null, 'a slug no folder holds numbered');
+});
+
 // Review round 1 (code-quality F2, D-19): the file form names a record only where its folder part is an ADR folder, or with no folder
 // part inside an ADR folder; a document elsewhere that shares the slug's name keeps every link to it.
 test('release-note AC-5 rewrite: a change named like another document leaves its links alone', () => {

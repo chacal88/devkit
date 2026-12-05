@@ -1,0 +1,394 @@
+start plugins/openspec/hooks/delivery-train-after.test.mjs
+start plugins/openspec/hooks/release-note.test.mjs
+=== plugins/openspec/hooks/release-note.test.mjs
+✔ release-note AC-1 reader: a complete note is read with its packs, the largest bump as the marketplace bump, the title and the body (1.375167ms)
+✔ release-note AC-1 reader: the marketplace and release lines are read when given, and a file name constant names the note (0.2415ms)
+✔ release-note AC-1 reader: packs: [] is no release and needs no title and no body (0.152167ms)
+✔ release-note AC-1 reader: CRLF is read as LF and a last line with no newline as if it had one (0.173834ms)
+✔ release-note AC-1 reader: a code fence that is closed, backticks or tildes, is part of the body (0.128625ms)
+✔ release-note AC-1 reader: a ## line in the changelog body is refused naming its line; a ### line and a fenced ## line are kept (0.179917ms)
+✔ release-note AC-1 reader: refuses an empty file naming the field (0.083708ms)
+✔ release-note AC-1 reader: refuses no packs line naming the field (0.073708ms)
+✔ release-note AC-1 reader: refuses a list line that is not "- name: kind" naming the field (0.06875ms)
+✔ release-note AC-1 reader: refuses a kind outside patch, minor and major naming the field (0.089833ms)
+✔ release-note AC-1 reader: refuses a pack twice naming the field (0.072292ms)
+✔ release-note AC-1 reader: refuses marketplace: before packs: naming the field (0.056ms)
+✔ release-note AC-1 reader: refuses release: before marketplace: naming the field (0.065583ms)
+✔ release-note AC-1 reader: refuses marketplace: twice naming the field (0.063334ms)
+✔ release-note AC-1 reader: refuses a marketplace bump that is not one naming the field (0.070875ms)
+✔ release-note AC-1 reader: refuses a release bump that is not one naming the field (0.061417ms)
+✔ release-note AC-1 reader: refuses an unknown line before the title naming the field (0.048041ms)
+✔ release-note AC-1 reader: refuses no title for a note that releases naming the field (0.047833ms)
+✔ release-note AC-1 reader: refuses no title for a release: bump alone naming the field (0.053417ms)
+✔ release-note AC-1 reader: refuses no body for a note that releases naming the field (0.05175ms)
+✔ release-note AC-1 reader: refuses a code fence never closed naming the field (0.055458ms)
+✔ release-note AC-1 reader: releaseNoteHash is the first 12 hex of the sha256 of the file bytes, null with no file (24.721584ms)
+✔ release-note AC-1 reader: a pack the project does not have is refused naming it (18.196416ms)
+✔ release-note AC-1 reader: marketplace: in a project with no marketplace file is refused, a default marketplace is not (18.383833ms)
+✔ release-note AC-1 reader: release: when the release file is a pack manifest is refused naming the pack (19.143833ms)
+✔ release-note AC-2 computed: computeRelease gives the versions, the changelog entry, the pin and the ADR number the step writes (18.407708ms)
+✔ release-note AC-2 computed: two ADRs of one change take the next numbers in the order listed (18.288125ms)
+✔ release-note AC-2 computed: a note that releases nothing writes nothing (16.628958ms)
+✔ release-note AC-2 computed: changelogEntry inserts above the first ## line and rewrites only the listed packs bullets (0.160375ms)
+✔ release-note AC-2 computed: changelogEntry appends the entry when the base has no ## line (0.078875ms)
+✔ release-note AC-2 state: a branch that holds the base lines and an unnumbered ADR is unassigned (22.583625ms)
+✔ release-note AC-2 state: a branch that holds what the step writes is assigned, and current while the base is in it (23.842042ms)
+✔ release-note AC-2 state: an assigned branch stays assigned and is not current once the base has moved (30.105416ms)
+✔ release-note AC-2 state: a version edited by hand is hand and names the manifest (27.644708ms)
+✔ release-note AC-2 state: a version that is neither the base's nor the computed one is hand even when the computed ones are in (33.438917ms)
+✔ release-note AC-2 state: an edited changelog is hand and names CHANGELOG.md (24.91325ms)
+✔ release-note AC-2 state: an edited CI pin is hand and names the flow page (23.764875ms)
+✔ release-note AC-2 state: a release file that is not a manifest, edited by hand, is hand (30.447208ms)
+✔ release-note AC-2 state: the versions written with the ADR still unnumbered are hand and name the ADR (24.510083ms)
+✔ release-note AC-2 state: the ADR numbered with the versions not written is hand and names the versions (20.63525ms)
+✔ release-note AC-2 state: an ADR numbered with another number than the next free one is hand (28.638166ms)
+✔ release-note AC-2 state: a missing origin/<base> is an error naming the fetch, never a pass (18.562667ms)
+✔ release-note AC-2 state: a note that cannot be read leaves the state out and the facts carry its message (16.899125ms)
+✔ release-note AC-5 adrs: changeAdrs lists the unnumbered records of decisions.md in the folders, in the order listed (17.734625ms)
+✔ release-note AC-5 adrs: ADR_DIRS and ADR_LINES live in deliver-check.mjs and conduct-check.mjs re-exports ADR_DIRS (0.090458ms)
+✔ release-note AC-9 no key: the project names no devkit.release_tag, so no rule applies whatever release.md holds (18.941ms)
+✔ release-note AC-9 no key: the delivery checker walks a change with a malformed release.md to ready as before (641.356625ms)
+✔ release-note AC-9 release file missing: the key names a file the project does not have and nothing is written or refused (14.100208ms)
+✔ release-note AC-9 no key: releaseTagOf names the file the key gives, and null without the key (28.185625ms)
+✔ release-note AC-11 no release: a note of packs: [] has nothing to write and is assigned at once (17.718ms)
+✔ release-note AC-11 no release: a pack file changed with no note and no bump is refused naming the pack, a note of packs: [] is not (323.696417ms)
+✔ release-note AC-5 rewrite: ADR [<slug>] becomes ADR <NNNN> and <slug>.md becomes <NNNN>-<slug>.md, each only as a whole token (0.209917ms)
+✖ release-note train-ci-citation-allowlist D-4: the join and the train check share one rewriteCitations (0.43675ms)
+✔ release-note AC-5 rewrite: a change named like another document leaves its links alone (79.07425ms)
+✔ release-note AC-5 mask: a link to another document renamed by hand is not masked (0.179375ms)
+✔ release-note AC-5 mask: adrNumberRe matches ADR <number> as a whole token, global, and escapes the number (0.101666ms)
+✔ release-note AC-5 mask: no hook builds the ADR number pattern except adrNumberRe (1.845375ms)
+✔ release-note AC-5 rewrite: the step numbers the ADR, its title and both citation forms, and writes what the release lines of stepCommit hold (81.1285ms)
+✔ release-note AC-5 rewrite: no file of another change's folder or of the archive changes, and the change's own design.md says its number (77.892916ms)
+✔ release-note AC-5 rewrite: the own folder keeps the - ADR: lines of decisions.md and release.md as written, and rewrites the other lines (77.08725ms)
+✔ release-note AC-5 digest: the plan digest and the readiness hash of a numbered change equal those before the numbering (87.33125ms)
+✔ release-note AC-5 digest: a sentence edited beside the numbers changes the digest and the readiness hash (guard of today, passes on the base) (81.016625ms)
+✔ release-note AC-5 renumber: a second assign after the base took the number gives the own folder back and renumbers it, with a merge (2765.528875ms)
+✔ release-note AC-5 renumber: a second assign after the base took the number gives the own folder back and renumbers it, with no merge (2953.737458ms)
+✔ release-note AC-5 citation scope: ownCitationPathspec(id) and holdsCitations(path, id) name the same files (4.530166ms)
+✔ release-note AC-5 rewrite: a binary file that holds the citation bytes is skipped (75.819667ms)
+✔ release-note AC-5 mask: the step's rewrite masks back to the unnumbered text, and another number does not (0.125417ms)
+✔ release-note AC-7 citation: a citation of another change's ADR that has not landed is refused naming the slug, and nothing changes (63.190375ms)
+✔ release-note AC-7 citation: once the cited ADR landed on the base, the step rewrites the citation to its number (83.507792ms)
+✔ release-note AC-7 citation: an ADR [x] literal in a changed test file is neither cited nor rewritten (88.611208ms)
+✔ release-note AC-7 citation: the same token in a changed .md file is refused while unlanded and rewritten once landed, the literal in the test file never (131.811291ms)
+✔ release-note AC-7 citation: a citation in a changed .yaml file is cited, refused while unlanded and rewritten once landed (130.337542ms)
+✔ release-note AC-7 citation: a citation in a changed .yml file is cited, refused while unlanded and rewritten once landed (134.967541ms)
+✔ release-note AC-7 citation: a citation in a changed source file is refused while unlanded and rewritten once landed (142.994042ms)
+✔ release-note AC-5 rewrite: a source comment and a Python file are numbered with the record (97.944875ms)
+✔ release-note AC-5 citation scope: a test file, a fixture and the files of a test folder are never cited, rewritten or counted as still cited (339.932625ms)
+✔ release-note AC-5 citation scope: holdsCitations and CITATION_PATHSPEC name the same files (4.009417ms)
+✔ release-note AC-2 state: a changelog body that cites the change's own ADR is assigned after the step, and the step runs again after the base moved (4985.21ms)
+✔ release-note AC-2 state: a changelog body that cites another change's landed ADR is assigned after the step (94.530875ms)
+✔ release-note AC-7 citation: a changelog body that cites another change's ADR that has not landed is refused naming the slug (59.176375ms)
+✔ release-note AC-8 consumer: the release file gets the note's bump and CHANGELOG.md the entry above its newest (66.605125ms)
+✔ release-note AC-8 consumer: run again after the base released, the release file takes the note's bump above the base's (2873.096333ms)
+✔ release-note AC-8 consumer: with no CHANGELOG.md only the release file changes and no file is created (63.934417ms)
+✔ release-note AC-9 no docs/adr: a project with no ADR folder gets its release lines and no docs/adr (71.076417ms)
+✔ release-note AC-9 boundary: release-merge.mjs re-exports the moved names as the same objects (0.118125ms)
+✔ release-note AC-9 boundary: deliver-check.mjs names no relative module but guard.mjs and merge-setup.mjs (0.462792ms)
+✔ release-note AC-6 check: on a change branch an unnumbered ADR its change lists is tolerated (507.732417ms)
+✔ release-note AC-6 check: on main, and on a fresh branch at main's tip, an unnumbered ADR is refused as the base's (417.481417ms)
+✔ release-note AC-6 check: a train/<n> pull request is the base, and an unnumbered ADR on it is refused (211.881833ms)
+✔ release-note AC-6 check: an unnumbered ADR no active change lists is refused, on a branch too (679.734917ms)
+✔ release-note AC-6 check: two records with one slug are refused, across the two folders and numbered or not (324.994583ms)
+✔ release-note AC-6 check: a README.md and a file whose first line is not an ADR title are ignored; blank lines before the title are not (235.641417ms)
+✔ release-note AC-6 check: a root that is not a git repository is the base (49.570542ms)
+✔ release-note AC-4 record: stepRecord reads each key from the newest recorded commit that wrote it, ignores a trailer whose commit wrote nothing, and is null without one (27.59775ms)
+✔ release-note AC-4 record: a line equal to both the merge base's value and the record's is unassigned and outside reassign, and a version kept from the record is left to step 3 (7700.163125ms)
+✔ release-note AC-1 texts: the planner says a pack is a plugin manifest of the project and that the release file's bump goes under release: (0.251583ms)
+✔ release-note AC-14 texts: the implementer takes the base's side of a release line in a merge of the base for a change with a release note (0.220083ms)
+✔ release-note AC-14 texts: a delivery hand-off with no phase returns the implementer's block with its Outcome line last (0.129459ms)
+✔ release-note AC-14 texts: the ADRs line keeps the two records linked and lets later records follow them (0.192416ms)
+▶ release-note AC-14 texts: the agents, the documents and the records follow the release note and the unnumbered ADR
+  ✔ agents: the planner, the ADR author and reviewer, the implementer and the readiness review (0.546375ms)
+  ✔ documents: CONTRIBUTING step 5, the config and the flow page (0.616708ms)
+  ✔ records: ADR 0022 and ADR 0025 are amended, ADR 0003, 0027 and 0030 are not (0.265708ms)
+✔ release-note AC-14 texts: the agents, the documents and the records follow the release note and the unnumbered ADR (1.736458ms)
+ℹ tests 103
+ℹ suites 0
+ℹ pass 102
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27474.411458
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/release-note.test.mjs:391:1
+✖ release-note train-ci-citation-allowlist D-4: the join and the train check share one rewriteCitations (0.43675ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/release-note.test.mjs:392:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/release-note.test.mjs: FAIL 27.5s
+=== plugins/openspec/hooks/delivery-train-after.test.mjs
+✔ delivery-train P9 depart --update: the base merged into the train, the suite once more, the record rewritten, one commit; then the push (5211.766375ms)
+✔ delivery-train P9 depart --update: a suite that fails after the base merged is recorded as failed and ends blocked naming the base (3261.377709ms)
+✔ delivery-train P9 depart --update: with no open train there is nothing to update (707.538417ms)
+✔ delivery-train P9 main: next prints the action as JSON with its exit code, and an unknown subcommand is a usage error (2096.332083ms)
+✔ delivery-train P9 main: depart prints its result and the exit code of the departure (2105.789459ms)
+✔ delivery-train P9 wait: polls next and prints the action once it differs from the first (2341.659708ms)
+✔ delivery-train P12: a typed /devkit train keeps a roadmap run and a typed /devkit change after it still ends it (2.432125ms)
+✔ delivery-train P13: /devkit train starts the verb, with text after it is refused, and a refused train setting stops it (3.365667ms)
+✔ delivery-train P13: the reply to an unknown verb names /devkit train, in order, in both languages (0.578542ms)
+✔ delivery-train loop: the new train replies exist in both languages, each with its own text (0.14075ms)
+✖ delivery-train docs: the documents follow (0.727625ms)
+✔ delivery-train P11: a whole train passes with one result line per boarded entry, and the check makes no GitHub call (7112.820166ms)
+✔ delivery-train AC-6: devkit-reviews judges each boarded change at its own head, its containment, the train's own commits and the record (5100.408125ms)
+✔ delivery-train own-files AC-8: a boarded change is judged by the own-files rule of its own pull request, so its head that merged only unrelated base files stays current (2532.085208ms)
+✔ delivery-train P11: a record that is unreadable, red or older than the head fails, and a release file after it does not hide behind failure 4 (2943.311833ms)
+✔ delivery-train P11: the renumbering of the joins is the train's own work and passes failure 4 (4751.728958ms)
+✔ delivery-train P11: a boarded archive is judged as an archive pull request, and an unanswered proposal fails naming its folder (2031.161791ms)
+✔ delivery-train AC-9: two archives board together, no archive branch is updated, each folder is judged in the train's check (4415.097041ms)
+✔ release-note AC-3 trainCheck: a join that numbers an ADR passes the train's own-commit rule, and one that also edits a sentence fails naming the join and the file (2355.228959ms)
+✔ release-note AC-3 trainCheck: an own-folder rewrite of a boarded change passes, a sentence edited there fails, and a rewrite in an unboarded change's folder fails (470.424ms)
+✖ delivery-train citations AC-1: a boarded change's file that already held ADR 0001 passes when the join rewrites ADR [alpha] on another line (1612.9485ms)
+✖ delivery-train citations AC-1: a file outside the change folders that already held ADR 0001 passes when the join rewrites ADR [alpha] on another line (1481.479791ms)
+✔ delivery-train citations AC-2 (guard of today): a number turned back to ADR [alpha] fails naming the join and the path (1545.48775ms)
+✔ delivery-train citations AC-2 (guard of today): a number written on a line with no ADR [alpha] fails naming the join and the path (1495.819458ms)
+✔ delivery-train citations AC-2 (guard of today): a line with the rewrite and a changed word fails naming the join and the path (1534.116667ms)
+✖ delivery-train citations AC-4: the refusal line reads in full (1485.461583ms)
+✖ delivery-train citations D-2 rule 1: with no record numbered, or a file added or deleted, the rule refuses (0.109583ms)
+✖ delivery-train citations D-2 rule 2: only a file that holds citations for the boarded changes passes (0.065917ms)
+✖ delivery-train citations D-2 rule 2: a text holding a NUL byte is refused (0.0755ms)
+✖ delivery-train citations D-2 rule 3: a line added or removed is refused (0.06225ms)
+✖ delivery-train citations D-2 rule 4: a changed line is the line before with the record's citations rewritten (0.08925ms)
+✖ delivery-train citations D-2 rule 5: a changed `- ADR:` line is refused in a boarded change's folder only (0.064875ms)
+✖ delivery-train citations D-2 selection: a record the commit numbered is accepted (control) (91.028084ms)
+✖ delivery-train citations D-2 selection: a numbered record added where no unnumbered file was is refused (88.152458ms)
+✖ delivery-train citations D-2 selection: a record already numbered before the commit is refused (91.198042ms)
+✖ delivery-train citations D-2 selection: a renumbered record is refused (91.202625ms)
+✖ delivery-train citations D-1: trainOwnAccepts lists the six items in order with what each says (0.121042ms)
+✔ release-note AC-3 trainCheck: a consumer's join that writes the release file passes (3332.301417ms)
+✔ release-note AC-5 departure: two noted changes depart on one train, numbered in boarding order, and both boarded heads stay current at their own heads (6704.351375ms)
+✔ delivery-train P11: TRAIN_PIN_FILE is the pin file release-merge rewrites (0.095208ms)
+✔ delivery-train P11: --ci on a train pull request loads and judges from a folder holding only the three downloaded files (1228.292916ms)
+✔ delivery-train P11: a change's own pull request in a train project passes item 1 with no row for a train part, and says so (953.5855ms)
+✔ delivery-train P11: without the key the same pull request fails on item 1 naming the part (978.977042ms)
+✔ delivery-train P11: a gate part the key does not name still needs its row (951.820709ms)
+✔ delivery-train P11: a pull request that touches several changes passes the train parts to each (1701.108334ms)
+✔ delivery-train P11: a refused train key on the default branch is a usage error, exit 3, for a change's pull request and a train's (940.350958ms)
+✔ delivery-train P11: a project with no train key judges a change exactly as before, with no trainParts in its report (998.822666ms)
+✔ delivery-train P3 isOwnPr: a train/<n> head is never a change's own pull request, whatever files it changes (0.108833ms)
+✔ delivery-train P3 delivered: looked up from the default branch, the train's merged pull request is not the change's own (4223.655209ms)
+✔ delivery-train P3 delivered: a pull request GitHub marked merged is delivered by its train and nothing is posted on it (4683.074709ms)
+✔ delivery-train P3 delivered: a pull request GitHub left open at the head the train carried is delivered, and the next step closes it with the comment (5129.850208ms)
+✔ delivery-train P3 delivered: a head the train did not carry is not delivered by it (4977.807875ms)
+✔ delivery-train P3 delivered: a train that merged but left the tasks unticked on the default branch delivers nothing (1592.183375ms)
+✔ delivery-train P3 delivered: without the key a merged pull request alone delivers, as before, and nothing is read from a train (1150.398959ms)
+✔ delivery-train P4 trainFacts: the merged train carries the change with its pull request and merge commit (4288.46625ms)
+✔ delivery-train AC-10: after the merge every boarded change is delivered, merged or closed with a comment; trunk-auto enables auto-merge with --merge, trunk waits for the owner (12891.107458ms)
+✔ delivery-train docs: pr-verifier leaves the parts the train proves to the train, and a change that edits the key runs every part (0.176292ms)
+✔ delivery-train docs: the post-merge section and CONTRIBUTING say what a merged train delivers and how a release rides it (0.421125ms)
+✔ helper-conductor D-38 bound 4: the whole way in trunk-auto with the checks green at the read: depart, push-train, open-train-pr, merge-train, the close and clean steps, train-nothing; calls.log holds one pr merge with exactly --merge --match-head-commit <head> --body <text>, no --auto and no --admin; the drive's steps hold no push-train between the CLEAN read and the merge, origin's train/<n> just before the merge is <head>; git log -1 --format=%B of origin/main's merge commit holds the body, and origin/main's openspec/trains/<n>.md is the record the departure wrote (8492.537208ms)
+✔ helper-conductor D-38 bound 4: the whole way in trunk-auto with a check running at the read: enable-auto-merge, GitHub's merge, and origin/main's merge commit body holds no direct-merge line (8921.008333ms)
+✔ delivery-train AC-12: the real run (54172.799792ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 46
+ℹ fail 15
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 185346.172583
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:199:1
+✖ delivery-train docs: the documents follow (0.727625ms)
+  AssertionError [ERR_ASSERTION]: the CI section names the line rule
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:206:530)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '## CI\n\nHooks run only inside Claude Code. To make the gates independent of the agent, run them in CI as well. The `devkit-reviews` workflow runs `deliver-check --ci`: it checks readiness (in `devkit`) and the first four items of the delivery contract (tasks and gates, reviews current at head, findings disposed, acceptance criteria proven) for the change the PR is about. Unlike the review consensus `guard.mjs ci` checked before 0.5.0, it applies the same staleness rule as `deliver-check` and the agent: a review or `evidence.md` recorded before a later product commit fails the job (after a commit of test files only, the reviews of `spec-reviewer`, `adr-reviewer`, `architecture-reviewer` and `security-reviewer` stay current). It applies the own-files rule with `GITHUB_BASE_REF` as the base: a merge of the base that brings none of the change\'s own files leaves the records current, and `fetch-depth: 0` brings `origin/<base>` that the rule reads (without it the rule is the strict one, never looser). It ignores `DEVKIT_BYPASS` and does not read `ship` or `merge_method`; it reads `devkit.delivery` from the default branch, and applies rules only in `two-prs` (see "Delivery models" and "The `two-prs` rules" below). In a project with `devkit.delivery.train` on the default branch it also judges the train ("The delivery train" above): a pull request from `train/<n>` is judged by its record instead of by one change. `devkit-reviews` reads `openspec/trains/<n>.md` at the pull request\'s head and fails when the record is missing, cannot be read or says the suite did not pass; when a commit outside `openspec/` came after the head the suite ran at; when a boarded head is not an ancestor of the train; when a commit of the train that no boarded head holds changes a path other than release files, the CI pin, `openspec/roadmap.md` and the record, beyond the numbering a join writes for a change with a release note (an unnumbered ADR renamed to its number, citations that differ only by that number, the `version` of the file `devkit.release_tag` names); or when a boarded change fails the check of its own pull request, or a boarded archive the check of an archive pull request, each judged in a scratch worktree at its own head, never at the train\'s. The train applies the same own-files rule to a boarded change as the check of its own pull request does: the base it judges against is the train pull request\'s base, so a boarded head that merged only unrelated base files stays current. It prints one result line per boarded entry, makes no GitHub call and passes only when every entry passes. A consumer whose workflow downloads a `deliver-check.mjs` older than the release that carries `assign-release` judges the step\'s commit by the old rule, so the evidence and the reviews of a change with a release note read stale there until the workflow\'s pinned commit moves to that release. On every other pull request of such a project, item 1 skips the gate parts the train proves: `devkit-reviews` reads the key from the default branch\'s `openspec/config.yaml`, so a change that itself adds, edits or removes the key proves every part in `evidence.md`; a refused key there is a setup error (exit 3). A change is never selected through an archive branch (`chore/archive-<id>`) once its folder has moved, so an archive PR is never held to another change\'s reviews even while other changes are open. It is checked as an archive PR instead: when the PR (against `GITHUB_BASE_REF`) brings an `openspec/changes/archive/<date>-<id>/` folder, `devkit-reviews` runs the same exact-path file check as P13 on the PR\'s changed files, and requires its `retro.md` to be readable with every proposal answered. A file no approved proposal names, an unanswered proposal or a missing retro fails the job. A PR that archives nothing passes with the "nothing to check" note. The check applies only to changes on a devkit script (ADR 0012): the change\'s own `.openspec.yaml` (else `openspec/config.yaml`) names the schema `devkit` or `devkit-lite`. For a change on any other schema the job passes and prints `devkit-reviews: <id> is on the <schema> script, not a devkit script (devkit, devkit-lite); nothing was checked`; an archive PR judges each archived folder by its own schema, so a folder of another schema is a note. A devkit folder with no `retro.md` still fails, and the message names the file, what it must hold (a `## Proposed updates` section with each proposal and the owner\'s answer) and the retro step of the archive that writes it.\n\n```yaml\n# .github/workflows/devkit-reviews.yml (templates/devkit-reviews.yml in the devkit skill)\nname: devkit-reviews\non:\n  pull_request:\npermissions:\n  contents: read\n  pull-requests: read\njobs:\n  devkit-reviews:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n          fetch-depth: 0\n      - uses: actions/setup-node@v4\n        with: { node-version: 22 }\n      - name: Download the checker (outside the workspace, so no review goes stale)\n        run: |\n          # pinned to the commit of v0.58.0 (a tag can move; a commit cannot)\n          base=https://raw.githubusercontent.com/chacal88/devkit/<commit sha of v0.58.0>/plugins/openspec/hooks\n          curl -fsSL "$base/guard.mjs" -o "$RUNNER_TEMP/guard.mjs"\n          curl -fsSL "$base/deliver-check.mjs" -o "$RUNNER_TEMP/deliver-check.mjs"\n          curl -fsSL "$base/merge-setup.mjs" -o "$RUNNER_TEMP/merge-setup.mjs"\n      - run: node "$RUNNER_TEMP/deliver-check.mjs" --ci\n        env:\n          GH_TOKEN: ${{ github.token }}\n```\n\nThe readiness is asked of a change when the flow it follows declares it, read from the checkout\'s `openspec/schemas/<script>/`; the job downloads the same three files, because the flow files come from the checkout, not from the pin.\n\nThe check also judges the archived folder of a `devkit-project` slice by the slice contract (see "Defining a project"); a project that sets `ship: devkit-project: merge` moves this pin to `v0.20.0` or later first, because older releases pass a slice with a note.\n\nPin the commit sha of the release tag (`v0.58.0` above), not the tag: a tag can be moved, and this job\'s output gates the merge. The GitHub step of `/devkit setup` resolves the tag to its sha for you (and defers the workflow if the tag does not exist yet); by hand, run `gh api repos/chacal88/devkit/git/ref/tags/v0.58.0` (for an annotated tag, follow `object.sha` through `git/tags/<sha>`). Bump it on purpose. The job id is the check\'s name (`devkit-reviews`), so give the job no `name:`; and keep the trigger `pull_request` with no `paths:` filter, because a required check that is filtered out never reports. The files are downloaded into `$RUNNER_TEMP`, never into the workspace: a file added to the repository would make every review stale.\n\nIf your CI also validates the OpenSpec files, keep that step in a job of its own (for example `npm i -g @fission-ai/openspec@2` then `openspec validate --all --strict`); `deliver-check --ci` does not call the OpenSpec CLI, so the snippet this section used to show for it is unchanged and still valid:\n\n```yaml\n# .github/workflows/devkit.yml (optional, unchanged from 0.4.0 apart from the missing guard step)\nname: devkit\non: pull_request\njobs:\n  validate:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22 }\n      - run: npm i -g @fission-ai/openspec@2\n      - run: openspec validate --all --strict\n```\n\n**Which change is checked.** The first rule that matches wins:\n\n1. The id on the command line (`deliver-check --ci <id>`), or `DEVKIT_CHANGE`. Not an active change: exit 3.\n2. The branch (`GITHUB_HEAD_REF`, else the git branch): the active change the branch name ends with, else the only one it contains. Several contained: the job fails (`several changes match branch ...`).\n3. With `GITHUB_BASE_REF` (always set on a `pull_request` run): the active changes whose folders the PR changes (`openspec/changes/<id>/`, the archive excluded). One: it is checked. Several: each one on a devkit script that the PR delivers (at least one ticked task in its `tasks.md`) is checked, and the output says `devkit-reviews: <n> changes touched by this PR (<ids>)` with one block per change; a touched change that holds only a plan, or is on another schema, is a note and fails nothing. When the PR touches devkit changes and delivers none, the job fails: `this PR delivers no change: <ids> hold only a plan (no ticked task in tasks.md)`. With `--json`, `change` is `null` and `changes` lists the reports.\n4. Without `GITHUB_BASE_REF` (a local run): the only open change. Several: the job fails.\n5. Otherwise (a PR that brings an archived folder was checked as an archive PR before this, see above) there is nothing to check and the job passes with a note (`no change selected by branch ... or touched by this PR; nothing to check`).\n\nA change that was squash-merged but not archived yet is therefore not checked by an unrelated PR: its reviews point at commits that are not in the base\'s history. A repository without an `openspec/` folder passes too (`no openspec/ folder; nothing to check`), so adding the workflow never breaks a project that has not adopted OpenSpec. Locally, `deliver-check <id>` (without `--ci`) still exits 3 there.\n\n**What the checkout must be.** The check reads every commit since a review was recorded, and compares the recorded sha with the PR head. `deliver-check --ci` refuses to guess and exits 3 when:\n\n| Message | Fix |\n|---|---|\n| `fetch the full history (actions/checkout with fetch-depth: 0)` | The clone is shallow (the default `actions/checkout` depth is 1). Set `fetch-depth: 0` |\n| `check out the PR head (actions/checkout with ref: ${{ github.event.pull_request.head.sha }}), not the merge commit` | `actions/checkout` defaulted to the synthetic merge commit of the PR. Set `ref:` to the PR head sha |\n\nExit c'... 2171 more characters,
+    expected: /turned into its number, even where the file already quoted that number/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:538:1
+✖ delivery-train citations AC-1: a boarded change's file that already held ADR 0001 passes when the join rewrites ADR [alpha] on another line (1612.9485ms)
+  AssertionError [ERR_ASSERTION]: devkit-reviews: train 1 (openspec/trains/1.md, 1 boarded)
+    change alpha (#11, head cd0c9a8): pass
+    d50e15a (chore(train): join cd0c9a8 and renumber its release above the train) changes openspec/changes/alpha/notes.md: the train's own commits change only release files, the CI pin, the roadmap files and openspec/trains/1.md
+  fail: d50e15a (chore(train): join cd0c9a8 and renumber its release above the train) changes openspec/changes/alpha/notes.md: the train's own commits change only release files, the CI pin, the roadmap files and openspec/trains/1.md
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:541:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:545:1
+✖ delivery-train citations AC-1: a file outside the change folders that already held ADR 0001 passes when the join rewrites ADR [alpha] on another line (1481.479791ms)
+  AssertionError [ERR_ASSERTION]: devkit-reviews: train 1 (openspec/trains/1.md, 1 boarded)
+    change alpha (#11, head 728e55d): pass
+    8db8a47 (chore(train): join 728e55d and renumber its release above the train) changes docs/alpha.md: the train's own commits change only release files, the CI pin, the roadmap files and openspec/trains/1.md
+  fail: 8db8a47 (chore(train): join 728e55d and renumber its release above the train) changes docs/alpha.md: the train's own commits change only release files, the CI pin, the roadmap files and openspec/trains/1.md
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:548:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:570:1
+✖ delivery-train citations AC-4: the refusal line reads in full (1485.461583ms)
+  AssertionError [ERR_ASSERTION]: devkit-reviews: train 2 (openspec/trains/2.md, 1 boarded)
+    change alpha (#11, head daba9a5): pass
+    0d948fd (chore(train): join daba9a5 and renumber its release above the train) changes docs/alpha.md: the train's own commits change only release files, the CI pin, the roadmap files and openspec/trains/2.md
+  fail: 0d948fd (chore(train): join daba9a5 and renumber its release above the train) changes docs/alpha.md: the train's own commits change only release files, the CI pin, the roadmap files and openspec/trains/2.md
+  
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:578:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:588:1
+✖ delivery-train citations D-2 rule 1: with no record numbered, or a file added or deleted, the rule refuses (0.109583ms)
+  TypeError [Error]: deliver.citationLinesNumbered is not a function
+      at judged (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:586:103)
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:589:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:594:1
+✖ delivery-train citations D-2 rule 2: only a file that holds citations for the boarded changes passes (0.065917ms)
+  TypeError [Error]: deliver.citationLinesNumbered is not a function
+      at judged (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:586:103)
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:595:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:600:1
+✖ delivery-train citations D-2 rule 2: a text holding a NUL byte is refused (0.0755ms)
+  TypeError [Error]: deliver.citationLinesNumbered is not a function
+      at judged (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:586:103)
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:601:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:604:1
+✖ delivery-train citations D-2 rule 3: a line added or removed is refused (0.06225ms)
+  TypeError [Error]: deliver.citationLinesNumbered is not a function
+      at judged (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:586:103)
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:605:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:609:1
+✖ delivery-train citations D-2 rule 4: a changed line is the line before with the record's citations rewritten (0.08925ms)
+  TypeError [Error]: deliver.citationLinesNumbered is not a function
+      at judged (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:586:103)
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:610:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:619:1
+✖ delivery-train citations D-2 rule 5: a changed `- ADR:` line is refused in a boarded change's folder only (0.064875ms)
+  TypeError [Error]: deliver.citationLinesNumbered is not a function
+      at judged (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:586:103)
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:622:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:645:1
+✖ delivery-train citations D-2 selection: a record the commit numbered is accepted (control) (91.028084ms)
+  TypeError [Error]: deliver.trainOwnAccepts is not a function
+      at joinItem (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:627:36)
+      at acceptsOver (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:638:10)
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:647:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:650:1
+✖ delivery-train citations D-2 selection: a numbered record added where no unnumbered file was is refused (88.152458ms)
+  TypeError [Error]: deliver.trainOwnAccepts is not a function
+      at joinItem (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:627:36)
+      at acceptsOver (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:638:10)
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:652:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:655:1
+✖ delivery-train citations D-2 selection: a record already numbered before the commit is refused (91.198042ms)
+  TypeError [Error]: deliver.trainOwnAccepts is not a function
+      at joinItem (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:627:36)
+      at acceptsOver (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:638:10)
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:657:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:660:1
+✖ delivery-train citations D-2 selection: a renumbered record is refused (91.202625ms)
+  TypeError [Error]: deliver.trainOwnAccepts is not a function
+      at joinItem (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:627:36)
+      at acceptsOver (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:638:10)
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:662:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:667:1
+✖ delivery-train citations D-1: trainOwnAccepts lists the six items in order with what each says (0.121042ms)
+  TypeError [Error]: deliver.trainOwnAccepts is not a function
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/delivery-train-after.test.mjs:668:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+=== plugins/openspec/hooks/delivery-train-after.test.mjs: FAIL 185.4s
+FAIL 185.4s plugins/openspec/hooks/delivery-train-after.test.mjs
+FAIL 27.5s plugins/openspec/hooks/release-note.test.mjs
+suite: 2 files, 164 tests, 148 pass, 16 fail, 185.4s, concurrency 10

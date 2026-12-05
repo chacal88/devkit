@@ -1,0 +1,52 @@
+== AC-1 own folder, number already quoted (openspec/changes/alpha/notes.md) join=cbe9997 exit=0
+devkit-reviews: train 1 (openspec/trains/1.md, 1 boarded)
+  change alpha (#11, head 8f40b03): pass
+pass
+== AC-1 outside change folders, number already quoted (docs/alpha.md) join=1d278cc exit=0
+devkit-reviews: train 1 (openspec/trains/1.md, 1 boarded)
+  change alpha (#11, head 4747dee): pass
+pass
+== AC-2 number turned back join=28408e5 exit=1
+devkit-reviews: train 1 (openspec/trains/1.md, 1 boarded)
+  change alpha (#11, head 57b7fdb): pass
+  28408e5 (chore(train): join 57b7fdb and renumber its release above the train) changes openspec/changes/alpha/notes.md: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/1.md and the citations of an ADR numbered at the join
+fail: 28408e5 (chore(train): join 57b7fdb and renumber its release above the train) changes openspec/changes/alpha/notes.md: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/1.md and the citations of an ADR numbered at the join
+== AC-2 number where no citation join=63298f7 exit=1
+devkit-reviews: train 1 (openspec/trains/1.md, 1 boarded)
+  change alpha (#11, head 4873553): pass
+  63298f7 (chore(train): join 4873553 and renumber its release above the train) changes openspec/changes/alpha/notes.md: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/1.md and the citations of an ADR numbered at the join
+fail: 63298f7 (chore(train): join 4873553 and renumber its release above the train) changes openspec/changes/alpha/notes.md: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/1.md and the citations of an ADR numbered at the join
+== AC-2 other change beside the citation join=91881aa exit=1
+devkit-reviews: train 1 (openspec/trains/1.md, 1 boarded)
+  change alpha (#11, head 35d9ea7): pass
+  91881aa (chore(train): join 35d9ea7 and renumber its release above the train) changes openspec/changes/alpha/notes.md: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/1.md and the citations of an ADR numbered at the join
+fail: 91881aa (chore(train): join 35d9ea7 and renumber its release above the train) changes openspec/changes/alpha/notes.md: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/1.md and the citations of an ADR numbered at the join
+== AC-6 outside change folders, a record numbered earlier rewritten beside (docs/x.md) join=76c0c1d exit=0
+devkit-reviews: train 1 (openspec/trains/1.md, 1 boarded)
+  change alpha (#11, head 53f6af1): pass
+pass
+== AC-6 same lines in the boarded folder (openspec/changes/alpha/notes.md) join=98467f9 exit=1
+devkit-reviews: train 1 (openspec/trains/1.md, 1 boarded)
+  change alpha (#11, head cb805f4): pass
+  98467f9 (chore(train): join cb805f4 and renumber its release above the train) changes openspec/changes/alpha/notes.md: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/1.md and the citations of an ADR numbered at the join
+fail: 98467f9 (chore(train): join cb805f4 and renumber its release above the train) changes openspec/changes/alpha/notes.md: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/1.md and the citations of an ADR numbered at the join
+== AC-6 commit that numbers no record, already-numbered record rewritten (docs/x.md): join-citations accepts=false
+== AC-7 renamed record that quoted its number join=00b72e1 exit=0
+devkit-reviews: train 1 (openspec/trains/1.md, 1 boarded)
+  change alpha (#11, head d3e2dc7): pass
+pass
+== AC-7 renamed record with another word changed join=3a122ba exit=1
+devkit-reviews: train 1 (openspec/trains/1.md, 1 boarded)
+  change alpha (#11, head bc58409): pass
+  3a122ba (chore(train): join bc58409 and renumber its release above the train) changes docs/adr/0001-alpha.md: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/1.md and the citations of an ADR numbered at the join
+fail: 3a122ba (chore(train): join bc58409 and renumber its release above the train) changes docs/adr/0001-alpha.md: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/1.md and the citations of an ADR numbered at the join
+== AC-7 renamed record, accepting control over two commits: join-citations accepts=true
+== AC-7 numbered copy beside the kept record: join-citations accepts=false
+ℹ tests 0
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16364.809458
