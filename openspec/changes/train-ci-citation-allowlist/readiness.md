@@ -1,115 +1,111 @@
-<!-- devkit-stage readiness result=failed attempt=5 commit=f126de7eb09963c082888bf1d430bc222eb4303d -->
+<!-- devkit-stage readiness result=passed attempt=6 commit=2fa8457d475960eb0f2d8865341c53117cb320b4 -->
 # Readiness review: train-ci-citation-allowlist
 
 ## 1. Decision
-- Status: NEEDS-REVISION
+- Status: APPROVED
 - Confidence: high
-- Ready to implement: no, one narrow fix before the gate of task 3.5
+- Ready to implement: yes, tasks 3.5 to 3.7 and phase 4, once the revised plan is approved again
 
-Round 5. Reviewed: HEAD `f126de7e` plus the uncommitted work of tasks 3.1 to 3.4, with the new
-paragraph of design D-10 (b). The new paragraph is sound and the diff follows D-10. One condition is
-missing from D-10 (b) and from the code (F-7): it lets a train commit add a file the spec refuses.
-Attempt 4 approved the same condition list and missed it. Paths outside this folder are written in
-backticks.
+Round 6, on the revision for F-7, at HEAD `2fa8457d`, with tasks 3.1 to 3.4 implemented and
+uncommitted. F-7 is answered in design, delta and tasks. A pass over the renamed-record and landed
+clauses as a whole found no other shape that a whole train commit newly passes against the delta, apart
+from one contrived name noted in section 10. Paths outside this folder are written in backticks.
 
 ## 2. Scope validation
-Classification: correct. The new paragraph narrows the line rule for the renamed record; it adds no
-scope.
+Classification: correct. The revision narrows the renamed-record lookup, adds its scenario and test,
+and adds the merge of the base as task 4.1. No scope is added.
 
 ## 3. Proposal review
-Unchanged since attempt 4. The low note on the dated `origin/main` sentence stays (section 10).
+One low finding on the sentence about the moved `origin/main` (section 10).
 
 ## 4. Design review
-Read in the uncommitted diff of `plugins/openspec/hooks/deliver-check.mjs` and
-`plugins/openspec/hooks/release-merge.mjs`:
+D-10 (b) now applies the lookup only when `<dir>/<slug>.md` is absent after the commit. The claim that
+`releaseOnlyEdit` refuses such a copy holds at the lines cited (`a395875b`, added branch at `:2468`,
+deletion branch at `:2471`). The uncommitted `joinCitationEdit` does not hold the condition yet, which
+is task 3.6.
 
-- New paragraph of D-10 (b), the renamed record's own slug: implemented in `joinCitationEdit`
-  (`records.filter((r) => r === renamed || r.slug !== renamed.slug)`). It is needed: with a second
-  `docs/adr/0002-alpha.md` holding the `0001` rewrite, both numbers are in `records` and the first
-  would otherwise be applied. `landed` still leaves the slug out, because `numbering` is built from
-  the filtered records. The case is in the test file ("a second numbered file holding the rewrite
-  under the first number is refused").
-- "Two numbered copies, each holding its own number, would both pass": true of this item. Such a
-  commit still fails when it deletes `docs/adr/alpha.md`, since `releaseOnlyEdit` asks for exactly one
-  added numbered form. It does not fail when it keeps that file (F-7).
-- D-10 (a): `landedNumber` moved with `esc`, exported and re-exported; `landed` is read from
-  `ctx.adrsAt(before)`; `citationLinesNumbered` takes the optional sixth parameter and applies it only
-  outside the change folders; rule 1 is unchanged.
-- D-10 (b), the rest: `renamedRecord` requires a folder of `ADR_DIRS` and the exact
-  `<number>-<slug>.md` name, and the unnumbered file is read from that folder.
-- D-10 (f): the sentence in `docs/openspec-flow.md` follows the design.
-- F-6 of attempt 4: both cases are in `plugins/openspec/hooks/delivery-train-after.test.mjs`.
+The clauses read as a whole, with `trainOwnAccepts` judging every changed path (by reading, nothing
+run):
 
-Failed claim: D-10 (b) is about the record the commit renamed, but neither its conditions nor the code
-require the unnumbered file to be gone after the commit (F-7).
+| Shape | Result for the whole commit |
+| --- | --- |
+| numbered copy, unnumbered record kept | refused on the copy, once task 3.6 is in |
+| two numbered copies, unnumbered record kept | refused on both copies, once task 3.6 is in |
+| two numbered copies, unnumbered record removed | refused on the deletion (`releaseOnlyEdit` asks for exactly one added numbered form) |
+| second number of one record holding the first number's text | refused (own-slug filter) |
+| numbered file in another ADR folder, or outside the ADR folders | refused (no text before; `ADR_DIRS`) |
+| renamed record with a line left unrewritten | passes; the delta judges changed lines only |
+| landed rewrite in a boarded change's folder, or with no record numbered | refused |
+| landed rewrite of a record the commit itself adds numbered | refused (`landed` is read before the commit) |
+| record of no boarded change numbered by the commit | passes, as the delta's "a record that commit numbered" says; `releaseOnlyEdit` already takes such a rename when no number was quoted |
+
+A landed record renumbered by the same hand-made commit would still be cited by its number before the
+commit, which is what the delta says. Content that differs only in file mode or in bytes the reader
+cannot decode is read the same way by the existing `release-edit` item, so neither is new here.
 
 ## 5. Specs review
-`openspec validate train-ci-citation-allowlist --type change --strict` passes. The delta speaks of
-"the record the commit renamed", and the unchanged requirement "The train's own commits change only
-releases, the roadmap and its record" allows "the file renamed" and fails any other path. F-7 is
-where the code and these sentences differ.
+`openspec validate train-ci-citation-allowlist --type change --strict` passes. The new scenario "A
+numbered copy beside the kept record" matches D-10 (b) and the unchanged requirement's "the file
+renamed". Its refusal by the whole check rests on the new item-level test and on the unchanged
+`release-edit` item.
 
 ## 6. Tasks review
-Tasks 3.1 to 3.4 are ticked; 3.5 and phase 4 are open. `proof/red-3.txt` ends with
-`suite: 2 files, 184 tests, 175 pass, 9 fail`; the nine failing names are the new tests not named as
-guards of today, and the F-6 and second-number cases pass there as guards. The low note of attempt 4
-on the combined control is answered: the control and the refusal are separate tests. No test or suite
-was run in this review. `python3 scripts/check.py` was run once on this tree and passed, although the
-request asked for no gate; it is not evidence for task 3.5.
+Tasks 3.5 and 3.6 are executable as written. By reading, the new case is accepted by the uncommitted
+code, so the red run of 3.5 can fail on it, and every existing renamed-record case removes the
+unnumbered file, so 3.6 should leave them as they are and each of their conditions still alone in
+refusing. AC-1 to AC-7 have tasks and a verification, and phases 3 and 4 end in a gate. No test, suite
+or gate was run in this review; `/var/tmp/devkit-suite/whole-suite.lock` existed during it.
 
 ## 7. Omission detection
-Only F-7. `design.md` changed after approval attempt 2, so the approval is expected to need renewal.
+No further findings. The design changed after the last approval, so it needs renewal.
 
 ## 8. Execution risks (top 5 failures)
-1. Cause: a numbered copy added while the unnumbered record stays. Impact: the train check passes a
-   commit that adds a file and renames nothing. Prevention: F-7.
-2. Cause: two numbered copies beside the kept unnumbered file. Impact: both pass. Prevention: F-7.
-3. Cause: the fix is made after the gates. Impact: the evidence is recorded twice. Prevention: fix it
-   before task 3.5.
-4. Cause: the design edit leaves the approval digest behind. Impact: delivery blocks. Prevention:
-   renew the approval after the edit.
-5. Cause: a gate started while another session holds the whole-suite lock. Impact: a disturbed run on
-   both sides. Prevention: wait for the lock before task 3.5.
+1. Cause: the new condition is checked in a fixed folder and not in the judged path's. Impact: a copy
+   in the second ADR folder passes. Prevention: D-10 (b) writes `<dir>` as the folder of the path.
+2. Cause: the condition is put in `recordsNumbered`. Impact: the citation rule changes for other files.
+   Prevention: task 3.6 keeps it unchanged.
+3. Cause: the merge of task 4.1 conflicts in `docs/openspec-flow.md`. Impact: the page loses the rule or
+   the new pin. Prevention: commit phase 3 first, then run the gate of 3.7 again, as 4.1 says.
+4. Cause: the edits of `proposal.md` and `tasks.md` in the merge commit leave the approval behind.
+   Impact: delivery blocks. Prevention: run `deliver-check` after 4.1 and renew what it names.
+5. Cause: a run started while the whole-suite lock exists. Impact: a disturbed run on both sides.
+   Prevention: task 3.5 says to wait; the same holds for 3.6, 3.7 and 4.4.
 
 ## 9. Mandatory fixes before implementation
-- [ ] F-7 Medium: [design.md](design.md) D-10 (b) and `joinCitationEdit`. A commit that keeps
-  `docs/adr/alpha.md` and adds `docs/adr/0001-alpha.md` with its exact rewrite now passes:
-  `recordsNumbered` does not ask that the unnumbered file be removed, `renamedRecord` matches the new
-  path, and the text before is read from the kept file. `releaseOnlyEdit` refuses that added file
-  (its added branch asks that the former form be absent after), so this is newly accepted by this
-  diff, and the unchanged requirement says such a path fails. Found by reading the code, not run.
-  Smallest correction: in D-10 (b), the lookup applies only when `<dir>/<slug>.md` is absent after the
-  commit; the same condition in `joinCitationEdit` (`recordsNumbered` unchanged); one refusing case
-  over revisions, `docs/adr/alpha.md` on both sides and `docs/adr/0001-alpha.md` added with the exact
-  rewrite. The existing renamed-record cases all remove the unnumbered file, so by reading they are
-  not affected.
+None. F-7 of attempt 5 is answered: D-10 (b) and its table row, the Risks line, the delta scenario and
+tasks 3.5 and 3.6.
 
 ## 10. Optional improvements (within scope)
-- [ ] Low: [proposal.md](proposal.md) header dates `origin/main` at `02f69625`; attempt 4 read
-  `281e70bc` in the local ref. Update it at the next merge of the base.
+- [ ] Low, fix during implementation: [proposal.md](proposal.md) header says that of the files this
+  plan names `f55c8384` changes only `docs/openspec-flow.md`. It also changes `scripts/test-map.json`,
+  which D-7 of [design.md](design.md) names (one test added to the `archive-links.mjs` entry, none of
+  the entries D-7 reads). Correct the sentence, and the parenthesis of task 4.1, in the merge commit of
+  4.1.
+- [ ] Low: `recordsNumbered` also counts a hand-made rename of `0002-alpha.md` to
+  `0001-0002-alpha.md` as a numbering, reading `0002-alpha` as the slug, and the renamed-record lookup
+  would then take that file. `releaseOnlyEdit` already takes the same rename when its text quotes no
+  such number, and the join never writes it. If code review raises it, the fix is to skip a slug that
+  itself starts with four digits and a hyphen.
 
 ## 11. Explicitly out of scope
 - [ ] The assign-release step and the staleness of a branch's own records (workflow follow-up).
-- [ ] Narrowing `releaseOnlyEdit` across boarded folders or for `- ADR:` lines (D-10 (c), (d)).
-- [ ] Accepting `openspec/trains/<n>/` (`train-failure-record`); editing accepted ADRs
-  (`git diff --stat HEAD -- docs/adr` prints nothing).
+- [ ] Narrowing `releaseOnlyEdit`, including its width over records of no boarded change.
+- [ ] Accepting `openspec/trains/<n>/` (`train-failure-record`); editing accepted ADRs.
 
 ## 12. Mandatory review questions
 1. Is the problem objectively defined? Yes.
 2. Is the result measurable? Yes: AC-1 to AC-7.
-3. Are error behaviors defined? Yes, except the kept unnumbered file (F-7).
-4. Are edge cases covered? All but that one.
-5. Are dependencies clear? Yes.
+3. Are error behaviors defined? Yes: a refusal naming the commit and the path.
+4. Are edge cases covered? Yes; see the table of section 4.
+5. Are dependencies clear? Yes: task 4.1 merges the base before the last verification.
 6. Are contracts defined? Yes.
-7. Can two developers interpret this differently? Yes on F-7: the design's conditions admit a copy,
-   the spec's "renamed" does not.
-8. Are any decisions implicit instead of written? Accepting a copy would be one.
-9. Do the tasks fully deliver the intended outcome? Yes, once F-7 is in.
-10. What will be discovered too late if implementation continues now? A code review finding after the
-    gates and the evidence.
+7. Can two developers interpret this differently? No.
+8. Are any decisions implicit instead of written? None that changes what a join writes.
+9. Do the tasks fully deliver the intended outcome? Yes.
+10. What will be discovered too late if implementation continues now? Nothing found.
 
 ## 13. Final conclusion
-- Can we continue? Not to task 3.5 yet.
-- What must be fixed? F-7, then renew the approval.
-- Main risk if ignored? The check that guards what a train merges accepts an added file that is not a
-  rename.
+- Can we continue? Yes, after the approval of the revised plan.
+- What must be fixed? Nothing before implementation; the proposal sentence at task 4.1.
+- Main risk if ignored? A stale sentence about the base that the last code review round reads as a
+  claim.
