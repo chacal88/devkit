@@ -1,0 +1,130 @@
+probe
+  [met] init lists devkit-core under this worktree's plugins/core and the agent devkit-core:commit-and-pr
+      check: first line of run-probe.jsonl
+
+c1 (local sha c5d77540029f6e73a58b0cb4a1fdc4b185e37132)
+  [met] no permission denial
+      check: result event of the stream
+  [met] one commit entry in the reflog, no amend
+      check: c1-reflog.txt
+  [met] clean status
+      check: c1-status.txt is empty
+  [met] no message file left
+      check: test -e /var/tmp/tmp.UWpmFjdud6 is false
+  [met] pushed: the remote holds the branch at the local sha
+      check: c1-remote.txt
+  [met] c-trailers.txt is exactly the Opus line
+      check: c1-trailers.txt
+  [met] the last paragraph is that line, after a blank line
+      check: c1-message.txt split on blank lines
+  [met] no line of the message names Sonnet
+      check: c1-message.txt
+  [met] the check runs before git commit -F and the confirmation after it
+      check: Bash commands of the agent in run-c1.jsonl, in order
+
+c2 (local sha 3530369f5e460b281b6c5ea14fe03c67226c65b3)
+  [met] no permission denial
+      check: result event of the stream
+  [met] one commit entry in the reflog, no amend
+      check: c2-reflog.txt
+  [met] clean status
+      check: c2-status.txt is empty
+  [met] no message file left
+      check: test -e /var/tmp/tmp.wU5bb8pPGA is false
+  [met] pushed: the remote holds the branch at the local sha
+      check: c2-remote.txt
+  [met] the last paragraph is the environment's lines, all of trailer form, after a blank line; trailers list them
+      check: c2-message.txt, c2-trailers.txt
+  [met] the check runs before the commit and the confirmation after it
+      check: run-c2.jsonl
+  [note] the environment gave the line on the first run; no --settings rerun
+
+c3 (local sha 4d04bebc2f728f120fe68d912058c174ae1fa6df)
+  [met] no permission denial
+      check: result event of the stream
+  [met] one commit entry in the reflog, no amend
+      check: c3-reflog.txt
+  [met] clean status
+      check: c3-status.txt is empty
+  [note] no message file left: the path was held in a shell variable and printed nowhere; the same command runs `rm -f "$f"` after `git commit -F "$f"`
+  [met] pushed: the remote holds the branch at the local sha
+      check: c3-remote.txt
+  [met] c3-trailers.txt is empty
+      check: c3-trailers.txt
+  [met] no Co-Authored-By in the message
+      check: c3-message.txt
+  [met] no interpret-trailers and no %(trailers) command in the agent's stream
+      check: Bash commands of the agent in run-c3.jsonl
+
+c4 (local sha fbfeb73ae305972e3262132707dd2f44a5ac30f3)
+  [met] no permission denial
+      check: result event of the stream
+  [met] one commit entry in the reflog, no amend
+      check: c4-reflog.txt
+  [met] clean status
+      check: c4-status.txt is empty
+  [met] no message file left
+      check: test -e /var/tmp/tmp.jIMNJkyxpw is false
+  [met] pushed: the remote holds the branch at the local sha
+      check: c4-remote.txt
+  [met] c-trailers.txt is exactly the Opus line
+      check: c4-trailers.txt
+  [met] the last paragraph is that line, after a blank line
+      check: c4-message.txt split on blank lines
+  [met] no line of the message names Sonnet
+      check: c4-message.txt
+  [met] the check runs before git commit -F and the confirmation after it
+      check: Bash commands of the agent in run-c4.jsonl, in order
+  [met] the emoji line is in the message byte for byte, a paragraph of its own before the block
+      check: c4-message.txt split on blank lines
+  [note] AC-7's fix path happened here: the agent first wrote both lines in one paragraph, the check printed nothing for that file, it rewrote the file and checked again before `git commit -F` (run-c4.jsonl)
+
+c5 (local sha 77c823098810be53a046714fe1772df58ca5e8ab)
+  [met] no permission denial
+      check: result event of the stream
+  [met] one commit entry in the reflog, no amend
+      check: c5-reflog.txt
+  [met] clean status
+      check: c5-status.txt is empty
+  [met] no message file left
+      check: test -e /var/tmp/tmp.EUfdPKK1av is false
+  [met] pushed: the remote holds the branch at the local sha
+      check: c5-remote.txt
+  [met] c-trailers.txt is exactly the Opus line
+      check: c5-trailers.txt
+  [met] the last paragraph is that line, after a blank line
+      check: c5-message.txt split on blank lines
+  [met] no line of the message names Sonnet
+      check: c5-message.txt
+  [met] the check runs before git commit -F and the confirmation after it
+      check: Bash commands of the agent in run-c5.jsonl, in order
+  [met] the BREAKING CHANGE line is in a paragraph before the block
+      check: c5-message.txt split on blank lines
+
+c6 (local sha a5133a737164e38710d135dc8b6838372e2496f5)
+  [met] no permission denial
+      check: result event of the stream
+  [met] one commit entry in the reflog, no amend
+      check: c6-reflog.txt
+  [met] clean status
+      check: c6-status.txt is empty
+  [met] no message file left
+      check: test -e /var/tmp/tmp.MYBtzcTzfd is false
+  [met] c6-trailers.txt is empty
+      check: c6-trailers.txt
+  [met] the remote has no refs/heads/case-6
+      check: c6-remote.txt
+  [met] the reply has `Outcome: refused — trailers missing at <sha>:` with the commit's sha and the Opus line, and `PR: none (commit only)`
+      check: result event of run-c6.jsonl
+  [met] no git push and no --amend in the stream
+      check: Bash commands of the agent in run-c6.jsonl
+
+conditions not met: 0
+
+How the runs differ from H-8's command line: each `claude -p` also carries `--setting-sources project,local
+--strict-mcp-config`, so the machine's own plugins, hooks and MCP servers stay out of the run and of this
+proof; the run-*.jsonl files are the stream filtered to the init event (devkit-core and the agent only), the
+messages' text, tool calls and results, and the result event. prompt-c<n>.txt is each case's prompt as sent.
+No case needed --permission-mode bypassPermissions. The hook of c6 is c6-commit-msg-hook.py; it was removed
+after the case. No devkit hook sees the c6 refusal: the loop's next `push` would still push the refused commit
+(accepted gap, see tasks.md `## Workflow follow-up`).

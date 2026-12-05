@@ -1,0 +1,8 @@
+docs(proof): add c4.txt
+
+Add the case 4 file for change case-4, committed ahead of review.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+

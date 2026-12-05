@@ -326,14 +326,14 @@ the archive, never edited here.
   applied to the test file and reverted the same way. Check: each red output is saved as
   `proof/1.6-mutation-T<n>.txt` (T3's two as `-a` and `-b`, T11's two as `-a` and `-b`), the command of 1.1
   then passes all eleven, and `git diff` shows no leftover of a mutation. (AC-1 to AC-9)
-- [ ] 1.7 Conductor: the real-git probe of H-7, in a scratch folder outside the repository: `git --version`,
+- [x] 1.7 Conductor: the real-git probe of H-7, in a scratch folder outside the repository: `git --version`,
   then `git interpret-trailers --parse` and `git interpret-trailers --parse --no-divider` on seven message
   files (separated, glued, a blank line in the middle of the block, a `---` line in the body, a
   `BREAKING CHANGE:` paragraph before the block, a `BREAKING CHANGE:` line glued to the block, `none`: no
   attribution line), and `git log -1 --format='%(trailers)'` of a scratch commit of the `---` message.
   Check: each file's text and each command's output are in `proof/git-probe.txt`, and the outputs match
   H-7's facts. (AC-1, AC-7)
-- [ ] 1.8 Conductor: the real run of H-8: the probe, then cases c1 to c6 in that order, on this worktree's
+- [x] 1.8 Conductor: the real run of H-8: the probe, then cases c1 to c6 in that order, on this worktree's
   `plugins/core` as edited by 1.2. Check: `proof/run-probe.jsonl`, `proof/run-c<n>.jsonl` and the
   `c<n>-message.txt`, `c<n>-trailers.txt`, `c<n>-remote.txt`, `c<n>-reflog.txt` and `c<n>-status.txt` files
   are under `proof/`, and `proof/checks.txt` holds each pass condition of H-8's table with the command that
