@@ -2400,6 +2400,15 @@ export function adrNumberRe(number) {
   return new RegExp(`(?<![A-Za-z0-9])ADR ${esc(number)}(?![0-9])`, 'g');
 }
 
+// The number of the ADR `slug` in the folders of ADR_DIRS at `rev`, or null.
+export function landedNumber(reader, rev, slug) {
+  for (const dir of ADR_DIRS) {
+    const found = reader.dir(rev, dir).map((n) => new RegExp(`^(\\d{4})-${esc(slug)}\\.md$`).exec(n)?.[1]).find(Boolean);
+    if (found) return found;
+  }
+  return null;
+}
+
 // The two citation forms of the ADR `slug` once it is numbered `number`, in the text of the file `path` (D-4, D-19): `ADR [<slug>]` becomes
 // `ADR <number>`, and `<slug>.md` becomes `<number>-<slug>.md` only where it names a file of an ADR folder (adrFileRe).
 export function rewriteCitations(text, slug, number, path = '') {
@@ -2475,8 +2484,9 @@ export function releaseOnlyEdit(root, before, after, path, ctx = releaseContext(
 // Whether `afterText` is `beforeText` with nothing but the join's own rewrite of `records` ({ number, slug }), judged line by line
 // (train-ci-citation-allowlist D-2): both texts exist, the file holds citations for the boarded `changes` (the scope of maskCitations), no
 // line is added or removed, every line is equal or is the line before through rewriteCitations for each record, and in a boarded change's
-// folder no changed line is an `- ADR:` line, which the join keeps as written (ADR 0040 decision 1).
-export function citationLinesNumbered(beforeText, afterText, path, records, changes) {
+// folder no changed line is an `- ADR:` line, which the join keeps as written (ADR 0040 decision 1). Outside the change folders the lines
+// also go through the records `landed` ({ number, slug }, numbered before the step), as the join rewrites them there (D-10).
+export function citationLinesNumbered(beforeText, afterText, path, records, changes, landed = []) {
   if (!records.length || typeof beforeText !== 'string' || typeof afterText !== 'string') return false;
   const own = ownChangeOf(path, changes);
   if (!holdsCitationText(path, beforeText, own) || !holdsCitationText(path, afterText, own)) return false;
@@ -2484,8 +2494,9 @@ export function citationLinesNumbered(beforeText, afterText, path, records, chan
   const now = afterText.split('\n');
   if (was.length !== now.length) return false;
   const adrLine = new RegExp(ADR_LINES.source);
+  const applied = own === null ? [...records, ...landed] : records;
   return was.every((line, i) => line === now[i]
-    || (!(own !== null && adrLine.test(line)) && now[i] === records.reduce((row, r) => rewriteCitations(row, r.slug, r.number, path), line)));
+    || (!(own !== null && adrLine.test(line)) && now[i] === applied.reduce((row, r) => rewriteCitations(row, r.slug, r.number, path), line)));
 }
 
 // The records `after` numbered: each `<NNNN>-<slug>.md` of a folder of ADR_DIRS that `before` does not hold under that name, where
@@ -2500,11 +2511,32 @@ function recordsNumbered(reader, before, after) {
   });
 }
 
-// citationLinesNumbered for the file `path` between two revisions, with the records that step numbered.
+// The record of `records` that `path` is the numbered file of: `<dir>/<NNNN>-<slug>.md` in a folder of ADR_DIRS, or undefined.
+function renamedRecord(path, records) {
+  const folder = path.slice(0, path.lastIndexOf('/'));
+  if (!ADR_DIRS.includes(folder)) return undefined;
+  return records.find((r) => path === `${folder}/${r.number}-${r.slug}.md`);
+}
+
+// citationLinesNumbered for the file `path` between two revisions, with the records that step numbered and, as `landed`, the other records
+// `before` holds numbered. A record the step renamed to its number (its unnumbered file in the same folder gone after the step: a rename,
+// not a copy) is read at that path before the step, and its own slug takes its own number only, so a second numbered file of it does not
+// read as the first (D-10).
 function joinCitationEdit(root, before, after, path, ctx) {
   if (!before || !after) return false;
   const { reader } = ctx;
-  return citationLinesNumbered(reader.file(before, path), reader.file(after, path), path, recordsNumbered(reader, before, after), ctx.changes);
+  let records = recordsNumbered(reader, before, after);
+  let was = reader.file(before, path);
+  const renamed = was === null ? renamedRecord(path, records) : undefined;
+  const unnumbered = renamed && `${path.slice(0, path.lastIndexOf('/'))}/${renamed.slug}.md`;
+  if (renamed && reader.file(after, unnumbered) === null) {
+    was = reader.file(before, unnumbered);
+    records = records.filter((r) => r === renamed || r.slug !== renamed.slug);
+  }
+  const numbering = new Set(records.map((r) => r.slug));
+  const landed = [...new Set(ctx.adrsAt(before).map((r) => r.slug))].filter((slug) => !numbering.has(slug))
+    .map((slug) => ({ slug, number: landedNumber(reader, before, slug) }));
+  return citationLinesNumbered(was, reader.file(after, path), path, records, ctx.changes, landed);
 }
 
 // Whether `nowText` (masked) is `raw` masked where `map.adrs` holds two or more records with one number (a merge by hand of a base that

@@ -121,7 +121,7 @@ ADR is edited. The files of this folder link nothing outside it: paths outside i
 - [x] 3.4 In `docs/openspec-flow.md`, the CI section's sentence on the line rule as D-10 (f) writes
   it, keeping the phrase the docs test at `delivery-train-after.test.mjs:199` matches. Check: that
   docs test green and `python3 scripts/check.py` passes.
-- [ ] 3.5 Write the refusing test of design D-10 (e), row "renamed record, refused: a numbered copy
+- [x] 3.5 Write the refusing test of design D-10 (e), row "renamed record, refused: a numbered copy
   beside the kept record" (readiness attempt 5, F-7), in
   `plugins/openspec/hooks/delivery-train-after.test.mjs`, over revisions through the `join-citations`
   item of `trainOwnAccepts` alone, with `realGit(t)` first and its invariant, layer and suite comment;
@@ -129,12 +129,12 @@ ADR is edited. The files of this folder link nothing outside it: paths outside i
   test while `/var/tmp/devkit-suite/whole-suite.lock` exists. Check: the red run of
   `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs` saved to
   `proof/red-3b.txt`, the new test failing and every other test passing.
-- [ ] 3.6 In `plugins/openspec/hooks/deliver-check.mjs`, the renamed-record lookup of
+- [x] 3.6 In `plugins/openspec/hooks/deliver-check.mjs`, the renamed-record lookup of
   `joinCitationEdit` applies only when `<dir>/<slug>.md` is absent at `after` (D-10 (b));
   `recordsNumbered`, `citationLinesNumbered`, `trainOwnAccepts` and `releaseOnlyEdit` unchanged.
   Check: `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs` green, the
   test of 3.5 and its control included.
-- [ ] 3.7 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green,
+- [x] 3.7 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green,
   its `selected` lines naming `plugins/openspec/hooks/delivery-train-after.test.mjs`; AC-1, AC-2,
   AC-4, AC-5, AC-6, AC-7.
 
