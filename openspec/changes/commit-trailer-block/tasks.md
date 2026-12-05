@@ -339,7 +339,7 @@ the archive, never edited here.
   are under `proof/`, and `proof/checks.txt` holds each pass condition of H-8's table with the command that
   checked it and its result, every one met (c2 as H-8 allows). These files are in place before the first
   review round. (AC-1 to AC-8)
-- [ ] 1.9 Gate: `node scripts/test-suite.mjs --own-files && node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && python3 scripts/gen-catalog.py --check` green
+- [x] 1.9 Gate: `node scripts/test-suite.mjs --own-files && node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && python3 scripts/gen-catalog.py --check` green
   (AC-1 to AC-9); its output saved as `proof/gate-1.9.txt`, with the run's `selected` lines and `suite:` line
   for the evidence's own `pass` rows.
 
