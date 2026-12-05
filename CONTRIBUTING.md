@@ -22,6 +22,8 @@ When a change's behaviour crosses seams the unit suite does not reach (a schedul
 
 An acceptance criterion states only what can be proven before the PR: `deliver-check` reads every criterion's row in `evidence.md` before `open-pr`. A fact that exists only after the merge (a tag, a release, a deploy) is a bullet under the change's `## Workflow follow-up`, done after the merge and recorded in `retro.md`.
 
+When a change reads a file another program writes (a report, a record, a log) and turns it into names, paths or text another reader parses, the plan lists the hostile values (too long, two that normalize alike, missing or unreadable, thousands of entries, a line the parser reads as structure), each with its rule and its test before the first review round; text written inside a fence is sized by the reader's own rules and proved by writing and parsing it back.
+
 A change to a checker that judges what a script writes lists in its design every write pass of that script, with one scenario per pass; a condition added while implementing goes back to the design, with a test for each side, before the next gate.
 
 ## Adding or changing an asset
