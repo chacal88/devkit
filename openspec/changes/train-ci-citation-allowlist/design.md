@@ -1,10 +1,12 @@
-<!-- devkit-stage design result=passed attempt=2 commit=b8871bcd307985f1ff65483739551596e7ba72cf -->
+<!-- devkit-stage design result=passed attempt=4 commit=a395875b11bdb865c43b6e80555a447167a3f274 -->
 # Design
 
 Change: `train-ci-citation-allowlist` · Date: 2026-12-04 · Owner: Kaue (chacal88) · PRD / tech spec:
 n/a (sources: [proposal.md](proposal.md), [requirements.md](requirements.md),
 [decisions.md](decisions.md), [specs/reviews-check/spec.md](specs/reviews-check/spec.md),
-[release.md](release.md)). Plan base `b8871bcd`; every path and line number below was read there.
+[release.md](release.md)). Plan base `b8871bcd`; every path and line number in D-1 to D-9 was read
+there. Phases 1 and 2 are implemented at `a395875b`; D-10 is the revision after code review round 1
+([review.md](review.md)) and reads line numbers at `a395875b`.
 Paths outside this folder are written in backticks, not linked.
 
 ## Context
@@ -74,11 +76,14 @@ records and the foreign slugs the target numbered (`:609-630`), all through
 - `releaseOnlyEdit`, `releaseContext`, `maskRelease`, `maskCitations`, `staleness`, `releaseEdit`,
   `releaseEditOf` and the forced-merge read are not edited: a change's own evidence, reviews,
   approval and readiness are judged as today.
-- A foreign record the base numbered, which the join also rewrites outside `openspec/changes/`, is not
-  in the new rule (the owner's wording: "a record the train numbered"), nor is a record an earlier
-  join of the same train numbered. Neither needs it: such a record is numbered at `before` too, so
-  `releaseOnlyEdit` masks its literal number and its placeholder alike on both sides and already
-  accepts the rewrite, even in a file that quoted the number before (Risks).
+- Superseded by D-10 (code review round 1 showed it false): this bullet said that a record the base
+  or an earlier join numbered needed no place in the new rule because `releaseOnlyEdit` accepts its
+  rewrite. That holds only for a file with no quoted number of the record the commit numbers; a file
+  holding both is refused by both items. D-10 has the line rule apply those rewrites outside
+  `openspec/changes/`, as the join does.
+- The assign-release step (a change's own branch, no train) keeps the whole-file mask: a file there
+  that already quoted its number still reads as an edit of the change's own records. Left to a later
+  change (tasks.md, Workflow follow-up), since the branch's own rules are out of this change's scope.
 - The join, `train-loop.mjs` and the record format do not change.
 
 ## Decisions
@@ -135,7 +140,8 @@ among them.
 
 `citationLinesNumbered` is true when all of these hold, false otherwise:
 
-1. `records` is not empty, and both texts are strings (a file added or deleted is not this rule's).
+1. `records` is not empty, and both texts are strings (a file added or deleted is not this rule's;
+   since D-10 (b) the record the commit renamed is read at its unnumbered path before the rename).
 2. The path holds citations for the boarded ids: `holdsCitations(path, ownChangeOf(path, changes))`
    and no NUL byte in either text, the scope `maskCitations` uses: outside `openspec/changes/` but
    test files and fixtures, or in a boarded change's folder but its `release.md`. Another change's
@@ -264,21 +270,132 @@ every changed line (an `- ADR:` line of a boarded change's folder excepted) is t
 numbered turned into its number, even where the file already quoted that number, and that the
 refusal says so. The delivery-train subsection (`:751`, its last sentence "The renamed record and the
 rewritten citations are the train's own work, like the release files.") gains a pointer to that
-rule. No other document states the train's rule; ADR 0042 and ADR 0044 keep their text (proposal,
+rule. D-10 (f) replaces the parenthesis about `- ADR:` lines and adds the two rewrites of D-10. No other document states the train's rule; ADR 0042 and ADR 0044 keep their text (proposal,
 Why).
 
 ### D-9 Overlap with sibling changes
 
 Edited here: `deliver-check.mjs#trainCheck` (`:3865-3922`, the own-commit loop and its message),
 new `trainOwnAccepts`, `trainCommitOutside`, `joinCitationEdit`, `citationLinesNumbered`,
-`rewriteCitations` (moved in); `release-merge.mjs` (`rewriteCitations` removed, imported and
-re-exported); `delivery-train-after.test.mjs` (`numberingTrain` options, the docs test's list, new
-tests), `release-note.test.mjs` (one test); `docs/openspec-flow.md` `:751`, `:759`. Spec: one ADDED
-requirement of `reviews-check`, "The train's citation rewrites are judged line by line", placed after
+`rewriteCitations` and, after review round 1, `landedNumber` (moved in, D-10);
+`release-merge.mjs` (both removed there, imported and re-exported); `delivery-train-after.test.mjs` (`numberingTrain` options, the docs test's list, new
+tests), `release-note.test.mjs` (two tests: the `rewriteCitations` and `landedNumber` identities); `docs/openspec-flow.md` `:751`, `:759`. Spec: ADDED
+requirements of `reviews-check`, "The train's citation rewrites are judged line by line" and, after
+review round 1, "The train's line rule follows every rewrite of the join", placed after
 "The train's own commits change only releases, the roadmap and its record", which this change does not
 modify; a sibling that modifies that requirement does not touch this one. `train-failure-record` adds
 a row to `trainOwnAccepts` and edits the same loop; it should land after this one, as the roadmap
 plans.
+
+### D-10 After code review round 1: every rewrite the join writes, and the tests that could not fail
+
+Code review round 1 ([review.md](review.md), `reviews/*.md`) found two shapes the join writes that the
+line rule still refused, one test that cannot fail and five wording nits. The coordinator's answer on
+the owner's delegation ([requirements.md](requirements.md), question 6) is to fix them, not to declare
+limits. Line numbers below are at `a395875b`.
+
+**(a) A record numbered before the commit, outside `openspec/changes/` (AC-6).** The join rewrites,
+outside `openspec/changes/`, the citations of the records it numbers and of each slug the change
+cites that the train's tip already numbered (`release-merge.mjs:597-618`, `landedNumber` at `:342`);
+in a change's own folder only its own records (`:627-638`, ADR 0040 decision 1). The line rule now
+mirrors that:
+
+- `landedNumber(reader, rev, slug)` moves unchanged from `release-merge.mjs:342-348` to
+  `deliver-check.mjs` (exported, written with its `esc`); `release-merge.mjs` imports it and adds it
+  to its `export { ... }` line, as for `rewriteCitations`. Like
+  `rewriteCitations` (D-4) it is the join's own choice, so the check cannot drift from it; what the
+  join writes does not change.
+- `joinCitationEdit` (`deliver-check.mjs:2504`) builds `landed`: for each slug of `ctx.adrsAt(before)`
+  that is not a slug of `records`, `{ slug, number: landedNumber(reader, before, slug) }`, once per
+  call. It reads the records of `before`, never of `after`: a record the commit itself adds already
+  numbered (no unnumbered file before it, so not one of `records`) is neither landed nor numbered by
+  the commit, and its citation rewritten in that commit stays refused.
+- `citationLinesNumbered(beforeText, afterText, path, records, changes, landed = [])`
+  (`deliver-check.mjs:2479`) takes `landed` as a new optional sixth parameter. Rule 4 applies
+  `records`, then `landed` only when `ownChangeOf(path, changes)` is null (outside the change
+  folders). Rule 1 is unchanged: with no record numbered by the commit it returns false whatever
+  `landed` holds. A caller that passes five arguments gets the rule of phases 1 and 2.
+
+The set of landed slugs is every record numbered at `before`, where the join takes only the slugs the
+change cites. That is no wider in effect: a changed line still has to equal the join's rewrite of the
+line before, so the only text it accepts for `ADR [<slug>]` is the number `landedNumber` gives that
+slug, the number the join would write.
+
+**(b) The renamed record itself (AC-7).** The join renames `<dir>/<slug>.md` to
+`<dir>/<NNNN>-<slug>.md` and rewrites its text (`release-merge.mjs:600`, then the citation pass at
+`:618`, which reaches the renamed file too, with the change's records and the landed slugs).
+`joinCitationEdit` now reads, for a `path` absent at `before` whose name is `<number>-<slug>.md` of a
+record `{ number, slug }` of `records` and whose folder `<dir>` (the folder of `path` itself) is one of
+`ADR_DIRS`, the text of `<dir>/<slug>.md` at `before` as the text before, and judges it through
+`citationLinesNumbered` with `path` (the numbered path, as the join passes `a.to`). The unnumbered file
+is looked up only in the folder of `path`, never in another ADR folder: a numbered file added beside the
+record in a second folder has no text before and stays refused, even when the commit numbered that
+slug in the first. Any other path absent at `before` stays refused (rule 1). The deletion of
+`<dir>/<slug>.md` is already accepted by the `release-edit` item (`releaseOnlyEdit`, `:2471`).
+
+**(c) The `- ADR:` sentence (spec-reviewer F1).** The spec delta now says this rule does not take a
+changed `- ADR:` line of a boarded change's folder; the `release-edit` item, unchanged, still accepts
+one when the whole-file mask finds the texts equal (no quoted number), as it has since `b7169356`.
+
+**(d) Width (spec-reviewer F4, adr-reviewer F1).** The records a commit numbered apply in every
+boarded change's folder, not only the folder of the change whose `decisions.md` lists them, though
+the join writes only the latter. This is deliberate: the `release-edit` item has accepted the same
+rewrite in any boarded folder since `b7169356` (the mask of `releaseContext` covers every boarded id),
+so narrowing the new item alone would make a file that quoted the number stricter than one that did
+not, and narrowing both changes `releaseOnlyEdit`, out of scope. The spec delta says "a boarded
+change's folder" for this reason; the unchanged requirement's "that change's folder" is the main
+spec's wording since round 29.
+
+**(e) Tests, first, one per condition and label (test-coverage F1-F3).** All but one in
+`plugins/openspec/hooks/delivery-train-after.test.mjs`, beside the phase-1 tests; the names of the
+existing tests stay as they are. "Over revisions" is the `acceptsOver` helper of the "D-2 selection"
+tests (two commits of a scratch repository, the `join-citations` item of `trainOwnAccepts` alone),
+extended to name the judged path and its texts.
+
+| Test | Kind | Covers |
+| --- | --- | --- |
+| rule 3: `after` is the exact rewrite of every line of `before`, the trailing empty one included, followed by extra lines (`judged(CITE, CITED + 'more' + newline) === false`) | unit, added to "D-2 rule 3" | test-coverage F1 |
+| rule 4, the path reaches `rewriteCitations`: `(alpha.md)` to `(0001-alpha.md)` accepted in `docs/adr/other.md`, refused in `docs/x.md` | unit, added to "D-2 rule 4" | test-coverage F2 |
+| selection with `docs/decisions/alpha.md` to `docs/decisions/0001-alpha.md`, accepted | over revisions, added to "D-2 selection" | test-coverage F3 |
+| landed, accepted: outside the change folders, a file holding the new number with `ADR [alpha]` (numbered by the commit) and `ADR [beta]` (landed) both rewritten | unit (`landed` given) | AC-6 |
+| landed, refused: the same `ADR [beta]` line with no record numbered by the commit | unit | AC-6 |
+| landed, refused: the same two lines in a boarded change's folder | unit | AC-6 |
+| landed, refused: the `ADR [beta]` line turned into a number that is not beta's | unit | AC-6 |
+| landed, refused: the `ADR [beta]` line rewritten and a word changed | unit | AC-6 |
+| landed through `joinCitationEdit`: `before` holding `docs/adr/0001-beta.md` and `docs/adr/alpha.md`, `after` `docs/adr/0002-alpha.md`, `docs/x.md` quoting `ADR 0002` with both rewrites: accepted; with `before` already holding `docs/adr/0002-alpha.md` and no `docs/adr/alpha.md` (no record numbered by the commit), the `ADR [beta]` rewrite refused | over revisions | AC-6 |
+| landed read at `before`, not at `after`: `before` holds `docs/adr/alpha.md` and no beta record; `after` holds `docs/adr/0001-alpha.md` and adds `docs/adr/0012-beta.md`; `docs/x.md`, quoting `ADR 0001`, rewrites `ADR [alpha]` to `ADR 0001` and `ADR [beta]` to `ADR 0012`; the `join-citations` item alone refuses it (a `landed` read at `after` would accept it) | over revisions | AC-6 |
+| `landedNumber` moved: `R.landedNumber === D.landedNumber`, and with `docs/adr/0003-beta.md` and `docs/decisions/0004-beta.md` it returns the number of the first folder of `ADR_DIRS` (in `release-note.test.mjs`, beside the `rewriteCitations` identity test) | unit | D-10 (a) |
+| renamed record, accepted: `docs/adr/alpha.md` holding `# ADR [alpha]: alpha` and a line quoting `ADR 0001`, renamed to `docs/adr/0001-alpha.md` with only the heading rewritten; the numbered path accepted | over revisions | AC-7 |
+| renamed record with a landed rewrite as well (`ADR [beta]` in its text turned into beta's number), accepted | over revisions | AC-7 |
+| renamed record, refused: the same rename with a word changed on another line | over revisions | AC-7 |
+| renamed record, refused: a numbered file in another ADR folder, beside a legitimate numbering. `before` holds `docs/adr/alpha.md` (and no `docs/decisions/alpha.md`); `after` holds `docs/adr/0001-alpha.md` and also `docs/decisions/0001-alpha.md`, whose text is the exact rewrite of `docs/adr/alpha.md`; `records` is then `{ 0001, alpha }`, so only the folder condition of D-10 (b) can refuse: the item refuses `docs/decisions/0001-alpha.md` (and accepts `docs/adr/0001-alpha.md`, the control) | over revisions | AC-7 |
+| `--ci`: the AC-6 file passes on a hand train (a project whose `origin/main` holds `docs/adr/0012-beta.md`, `alpha`'s branch citing `ADR [beta]`), and the same lines in `openspec/changes/alpha/notes.md` fail naming the join and that path | `--ci`, `realGit(t)` | AC-6 |
+| `--ci`: the renamed record that quoted its number passes on a hand train; with a word changed it fails naming the join and `docs/adr/0001-alpha.md` | `--ci`, `realGit(t)` | AC-7 |
+| docs: two more pairs in the CI-section list of "delivery-train docs: the documents follow" (`:199`), for the landed citation and the renamed record | changed | AC-5 |
+
+Unchanged and still green: every test of D-6, including "delivery-train citations D-1: trainOwnAccepts
+lists the six items in order with what each says" and "delivery-train citations AC-4: the refusal line
+reads in full" (the list, the order, the ids, the `says` and the refusal text do not change); the
+`rewriteCitations` identity test and the existing `R.rewriteCitations` tests of
+`release-note.test.mjs`.
+
+**(f) Docs (spec-reviewer F3).** The CI-section sentence of `docs/openspec-flow.md` no longer reads
+"(an `- ADR:` line of a boarded change's folder excepted)", which read as if such a line were free to
+change. It reads: a file passes when no line is added or removed and every changed line is the line
+before with the unnumbered citation of an ADR that commit numbered turned into its number, even where
+the file already quoted that number (keeping the phrase the docs test matches); outside
+`openspec/changes/` a changed line may also turn the citation of an ADR numbered earlier into its
+number, when that commit numbered one, as the join does; the record the commit renamed to its number
+is judged the same way, its text before the rename against its text after; a changed `- ADR:` line of
+a boarded change's folder does not pass this way.
+
+**(g) Follow-up (adr-reviewer F2).** tasks.md, Workflow follow-up, records the remaining gap of the
+branch's own rules (assign-release, Non-Goals).
+
+**For the sibling `train-failure-record`.** Nothing it builds on changes: `trainOwnAccepts` keeps its
+six items, their ids, order and `says`; the refusal text is the same; the test names "trainOwnAccepts
+lists the six items in order" and "AC-4: the refusal line reads in full" stay. `citationLinesNumbered`
+gains an optional sixth parameter and `joinCitationEdit` reads more; neither is a list item.
 
 ## Implementation plan
 
@@ -293,7 +410,7 @@ the docs (D-8), then the replay (D-5) on the finished code.
 `proof/red-1.txt`, `proof/train-32-replay.mjs`, `proof/train-32-replay.txt`, the gate output files
 the evidence names. Delete: none.
 
-**Estimate.** Optimistic 5 h, likely 7 h, pessimistic 11 h.
+**Estimate.** Phases 1-2: optimistic 5 h, likely 7 h, pessimistic 11 h. Phase 3: optimistic 4 h, likely 5.5 h, pessimistic 8 h.
 
 | Deliverable | Hours | Type | Risk |
 | --- | --- | --- | --- |
@@ -304,21 +421,33 @@ the evidence names. Delete: none.
 | `docs/openspec-flow.md` (D-8) | 0.5 | Documentation | LOW |
 | Replay script and its output (D-5) | 0.5 | Integration | LOW |
 | Gates and evidence rows | 1 | Testing | LOW |
+| Phase 3 tests of D-10 (e), red run | 2 | Testing | LOW |
+| `landedNumber` move, `landed` in `citationLinesNumbered` and `joinCitationEdit`, the renamed record (D-10 (a), (b)) | 1.5 | Core | MEDIUM |
+| `docs/openspec-flow.md` sentence (D-10 (f)) | 0.5 | Documentation | LOW |
+| Phase 3 gates, replay again, evidence rows | 1.5 | Testing | LOW |
 
 **Risks** (probability × impact, mitigation):
 
 - The new item accepts an edit the mask refused for a good reason (LOW × HIGH): it accepts only lines
   equal to the join's own rewrite of a record that commit numbered, in the mask's own scope and not on
-  an `- ADR:` line of a boarded change's folder (D-2 rule 5); the AC-2 tests and the guard tests of
-  D-2 fail otherwise.
+  an `- ADR:` line of a boarded change's folder (D-2 rule 5); the AC-2, AC-6 and AC-7 tests and the
+  guard tests of D-2 and D-10 (e) fail otherwise.
 - A train passing today fails after the refactor (LOW × HIGH): the first five items are today's code
   in today's order, and the tests of D-6's second list stay unchanged and green at both gates.
 - The record selection is written loosely and accepts a rewrite for a record the commit did not
   number (LOW × HIGH): the selection tests of D-6 run the `join-citations` item alone over revisions,
-  one case per selection condition, so dropping a condition turns a test red. A foreign record the
-  base numbered, or one an earlier join of the train numbered, is no gap: it is numbered at `before`,
-  so `releaseOnlyEdit` already accepts its rewrite, even in a file that quoted the number before
-  (Non-Goals).
+  one case per selection condition, so dropping a condition turns a test red. A record numbered
+  before the commit is applied only beside one the commit numbered and only outside the change
+  folders (D-10 (a)), each condition with its own refusing test.
+- A guard of the line rule has no test that can fail (MEDIUM × HIGH; round 1 found it for rule 3):
+  each guard's refusing case is built so that only that guard can refuse it (otherwise the record's
+  exact rewrite), and D-10 (e) adds the missing rule-3 case.
+- The renamed record's text before is read from the wrong path (LOW × MEDIUM): only `<slug>.md` in
+  the folder of the judged path is read; the other-folder case has a refusing test in which the commit
+  numbers the record legitimately, so only the folder condition can refuse it.
+- `landed` is read from the records of `after` (LOW × HIGH): a citation of a record the commit itself
+  added already numbered would pass; the "landed read at `before`" case of D-10 (e) refuses it and
+  would turn red.
 - `deliver-check.mjs` stops loading alone in the consumer CI (LOW × HIGH): it gains no import;
   `delivery-train-after.test.mjs:561`, `merge-setup.test.mjs:205` and
   `deliver-check-archive-summary.test.mjs:525` run at the evidence gate.
@@ -329,7 +458,7 @@ the evidence names. Delete: none.
 
 - Train 32's join is `66dda833` with parents `e1a8a7b7` and `a1bb10e3`, and the base's rule refuses
   exactly the two files (the planner's scratch replay on `b8871bcd`; `git log -1 66dda833`).
-- The join writes a citation only through `rewriteCitations` (`release-merge.mjs:607`, `:625`, `:645`).
+- The join writes a citation only through `rewriteCitations` (`release-merge.mjs:607`, `:625`, `:645` at `b8871bcd`; `:600`, `:618`, `:638` at `a395875b`), and picks a landed slug's number only through `landedNumber` (`:605-607` at `a395875b`).
 - Rule S1 of `selectTests` selects an own test file before the map (`scripts/test-suite.mjs:138`).
 
 **Dependencies.** `git-seam-tests` (delivered; train 32's commits are in the local history);

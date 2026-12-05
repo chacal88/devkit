@@ -22,6 +22,7 @@ domain=process type=bug flags=[contract] (confirmed)
 - The same rule applies to the files the join rewrites outside `openspec/changes/` (`openspec/config.yaml`, docs, source) and in a boarded change's folder, as `openspec/specs/reviews-check/spec.md` already treats both (answered by triage).
 - No accepted ADR is edited and no new record corrects ADR 0042 and ADR 0044, whose text says the check accepts only release files in a change folder. The correction is recorded in this change's folder and in the flow document `docs/openspec-flow.md`; their hand-numbering exception ends when this change merges.
 - The `reviews-check` capability gets a spec delta for the new accepted shape.
+- Outside `openspec/changes/`, the line rule also applies the rewrite of each record already numbered before the commit, as the join rewrites a citation of a record that landed (`release-merge.mjs`), and nothing more; the file still needs at least one record that commit numbered. The record the commit renamed (`<slug>.md` to `<NNNN>-<slug>.md`) is judged by the same line rule, its text before the rename against its text after (answered by the coordinator, question 6).
 - What `trainCheck` accepts is shaped so that a further accepted path (the sibling change `train-failure-record` adds `openspec/trains/<n>/` after this one lands) is one more item, not a rewrite of this change's lines.
 
 ## Acceptance criteria
@@ -32,6 +33,8 @@ domain=process type=bug flags=[contract] (confirmed)
 - AC-3 `train-32-replay`: the changed check, run over train 32's real join (`a1bb10e3` to `66dda833`, boarded `git-seam-tests`), refuses no file of `openspec/changes/git-seam-tests/`, where the current check refuses `evidence.md` and `proof/train-head.txt`; the run is recorded under this change's `proof/`. Proven here.
 - AC-4 `refusal-message-names-citations`: the train check's refusal message also says that the citations of an ADR numbered at the join are allowed, and the tests that pin the message follow it. Proven here.
 - AC-5 `correction-recorded`: `docs/openspec-flow.md` states what the train's own commits may change, including the new accepted shape, and this change's folder records that the check already accepted citation rewrites in a boarded change's folder and what train 32 actually hit; no accepted ADR changes. Proven here.
+- AC-6 `landed-citation-beside-passes`: on such a train commit, a file outside `openspec/changes/` that already held the new record's number passes when the same join also turned the unnumbered citation of a record numbered before that commit into its number on another line; the same rewrite of an already-numbered record, in a commit that numbered no record, is not accepted by the line rule, and neither is it in a boarded change's folder. One test per condition. Proven here.
+- AC-7 `renamed-record-quoting-number-passes`: the record the join renamed to its number passes when it already quoted that number and every changed line is the join's rewrite; a renamed record with any other changed line fails, naming the commit and its numbered path. One test per condition. Proven here.
 
 ## Answered by triage
 
@@ -46,6 +49,7 @@ Answered by the coordinator's session on the owner's delegation (`Você tem que 
 3. [edges] Is any other edit still refused? → yes: number to unnumbered citation, a number where no unnumbered citation was, and any other change in the line, one test per condition.
 4. [project rules] ADR 0042 and ADR 0044 state a false fact and an exception ending with this line? → no accepted ADR is edited and none is added; the correction goes in the change folder and the flow document; `reviews-check` gets the delta.
 5. [scope] Change the refusal message? → yes, adding that citations of an ADR numbered at the join are allowed, with its tests.
+6. [scope] Code review round 1 found two shapes the join writes that the line rule still refused: a file outside `openspec/changes/` that quotes the new number and also has a citation of a record numbered earlier that the same join rewrites, and the renamed record itself when it quoted its number. Fix them or declare them as limits? → fix, do not declare limits: the purpose is that no ADR is numbered by hand again, and the next trains carry both cases. The line rule also applies the rewrites of records already numbered before the commit, mirroring what `release-merge.mjs` rewrites and nothing more, and still requires a record numbered by that commit; the renamed record is compared, old text against new, through the same line rule. Answered by the coordinator's session on the owner's delegation, on 2026-12-04.
 
 ## Out of scope
 

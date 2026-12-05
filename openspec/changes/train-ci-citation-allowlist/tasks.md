@@ -1,17 +1,18 @@
-<!-- devkit-stage tasks result=passed attempt=2 commit=b8871bcd307985f1ff65483739551596e7ba72cf -->
+<!-- devkit-stage tasks result=passed attempt=4 commit=a395875b11bdb865c43b6e80555a447167a3f274 -->
 # Tasks
 
 Change: `train-ci-citation-allowlist` · Date: 2026-12-04 · Owner: Kaue (chacal88) · Plan:
 [proposal.md](proposal.md), [design.md](design.md) (D-n below),
 [specs/reviews-check/spec.md](specs/reviews-check/spec.md), [release.md](release.md). Plan base
-`b8871bcd`.
+`b8871bcd`; phases 3 and 4 were added after code review round 1 ([review.md](review.md)), on
+`a395875b` (design D-10).
 
 Rules for every phase. Test first: the phase's test task comes before its code tasks, and its new
 tests fail on the code as the phase finds it (a test named as a guard of today passes there and says
 so in its name); that failing run, printed by `node scripts/test-suite.mjs <test file>...` (never a
 bare `node --test`), is saved under `openspec/changes/train-ci-citation-allowlist/proof/` and is the
 task's check, never a gate. Each new or changed test carries a comment naming its invariant, the layer
-that owns it and its suite (CLAUDE.md), and an existing test changes only where design D-6 says so. A
+that owns it and its suite (CLAUDE.md), and an existing test changes only where design D-6 or D-10 (e) says so. A
 temporary folder of a test is made through `tmpFolder` of `plugins/openspec/hooks/test-tmp.mjs`. No
 script or test file is added or moved under the suite's folders, so `scripts/test-map.json` is not
 edited (D-7). The whole suite runs only on the delivery train, never in a task. No task bumps a
@@ -20,11 +21,13 @@ ADR is edited. The files of this folder link nothing outside it: paths outside i
 
 | AC | Tasks |
 |---|---|
-| AC-1 | 1.2, 1.3, 1.4, 1.5, 1.7 |
-| AC-2 | 1.2, 1.4, 1.5, 1.7 |
-| AC-3 | 2.1, 2.3 |
-| AC-4 | 1.2, 1.5, 1.7 |
-| AC-5 | 1.2, 1.6, 1.7, 2.2, 2.3 |
+| AC-1 | 1.2, 1.3, 1.4, 1.5, 1.7, 3.1, 3.5, 4.3 |
+| AC-2 | 1.2, 1.4, 1.5, 1.7, 3.1, 3.5, 4.3 |
+| AC-3 | 2.1, 2.3, 4.1, 4.3 |
+| AC-4 | 1.2, 1.5, 1.7, 3.5, 4.3 |
+| AC-5 | 1.2, 1.6, 1.7, 2.2, 2.3, 3.4, 3.5, 4.2, 4.3 |
+| AC-6 | 3.1, 3.2, 3.3, 3.5, 4.3 |
+| AC-7 | 3.1, 3.3, 3.5, 4.3 |
 
 ## 1. The line rule on the train check
 
@@ -85,10 +88,63 @@ ADR is edited. The files of this folder link nothing outside it: paths outside i
 - [x] 2.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate train-ci-citation-allowlist --type change --strict`
   green; AC-1, AC-2, AC-3, AC-4, AC-5.
 
+## 3. Every rewrite the join writes (after code review round 1)
+
+- [ ] 3.1 Write the tests of design D-10 (e) in `plugins/openspec/hooks/delivery-train-after.test.mjs`:
+  the rule-3 case added to "delivery-train citations D-2 rule 3", the two path cases added to
+  "D-2 rule 4", the `docs/decisions` case added to "D-2 selection", and the new tests of the table (the
+  five `landed` unit tests, the `landed` and renamed-record tests over revisions through the
+  `join-citations` item of `trainOwnAccepts` alone, the four `--ci` cases on hand trains with `realGit(t)` first, the two pairs of the docs test at `:199`),
+  one test or case per condition and label, negatives included; and in
+  `plugins/openspec/hooks/release-note.test.mjs`, beside the `rewriteCitations` identity test, the
+  `landedNumber` test of the table. The names of the existing tests do
+  not change. Named as guards of today, because the code of phase 1 already gives their result: the
+  rule-3 case, both path cases (the accepting `(alpha.md)` case in `docs/adr/other.md` and the refusing
+  one in `docs/x.md`), the accepting `docs/decisions` selection case, and the refusing `landed` and
+  renamed-record cases (the `landed` read at `before` case and the other-folder case among them). Check: the red run of
+  `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs plugins/openspec/hooks/release-note.test.mjs`
+  saved to `proof/red-3.txt`, every new test or case failing but the guards of today, and every
+  existing test passing.
+- [ ] 3.2 Move `landedNumber` unchanged from `plugins/openspec/hooks/release-merge.mjs:342-348` to
+  `plugins/openspec/hooks/deliver-check.mjs` (exported, with `esc`); `release-merge.mjs` imports it
+  and adds it to its `export { ... }` line (D-10 (a)). Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/release-note.test.mjs plugins/openspec/hooks/release-merge.test.mjs`
+  green, the `landedNumber` identity test of 3.1 included.
+- [ ] 3.3 In `plugins/openspec/hooks/deliver-check.mjs`: `citationLinesNumbered` takes the optional
+  sixth parameter `landed` and applies it after `records` outside the change folders only, rule 1
+  unchanged; `joinCitationEdit` builds `landed` from `ctx.adrsAt(before)` and `landedNumber`, and
+  reads the text before of a renamed record from `<dir>/<slug>.md` (D-10 (a), (b)).
+  `recordsNumbered`, `trainOwnAccepts` (its six items, ids, order and `says`), `trainCommitOutside`,
+  `trainCheck` and `releaseOnlyEdit` unchanged. Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs plugins/openspec/hooks/roadmap-named.test.mjs`
+  green, the tests of 3.1 and every test of D-6 included.
+- [ ] 3.4 In `docs/openspec-flow.md`, the CI section's sentence on the line rule as D-10 (f) writes
+  it, keeping the phrase the docs test at `delivery-train-after.test.mjs:199` matches. Check: that
+  docs test green and `python3 scripts/check.py` passes.
+- [ ] 3.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green,
+  its `selected` lines naming `plugins/openspec/hooks/delivery-train-after.test.mjs`; AC-1, AC-2,
+  AC-4, AC-5, AC-6, AC-7.
+
+## 4. The replay again and the evidence
+
+- [ ] 4.1 Run `node openspec/changes/train-ci-citation-allowlist/proof/train-32-replay.mjs` again and
+  save its output over `openspec/changes/train-ci-citation-allowlist/proof/train-32-replay.txt`. Check:
+  it exits 0, `new rule refuses:` names no path of `openspec/changes/git-seam-tests/`, and
+  `base rule refuses:` names exactly the two files of task 2.1 (AC-3).
+- [ ] 4.2 Check that no accepted ADR changed (AC-5): `git diff --stat origin/main...HEAD -- docs/adr`
+  and `git diff --stat HEAD -- docs/adr` print nothing.
+- [ ] 4.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate train-ci-citation-allowlist --type change --strict`
+  green; AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7.
+
 ## Workflow follow-up
 
 - Dogfood, not a criterion here: the next train that carries a change with an unnumbered ADR (the
   sibling `train-head-gate` is expected to) gets a green `devkit-reviews` on its pull request.
 - `train-failure-record` adds its `openspec/trains/<n>/` item to `trainOwnAccepts` after this change
   lands (design D-9).
+- The branch's own rules (the assign-release step on a change with no train, and the staleness of
+  its evidence, reviews, approval and readiness) still read a file that already quoted its record's
+  number through the whole-file mask, so such a numbering reads as an edit there (design, Non-Goals;
+  adr-reviewer F2 of round 1, against the intent of ADR 0040 decision 2). A roadmap line for a later
+  change.
 - Archive the change after its train merges.

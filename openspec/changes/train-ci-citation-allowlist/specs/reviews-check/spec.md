@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=2 commit=b8871bcd307985f1ff65483739551596e7ba72cf -->
+<!-- devkit-stage specs result=passed attempt=3 commit=a395875b11bdb865c43b6e80555a447167a3f274 -->
 # Spec Delta
 
 ## ADDED Requirements
@@ -7,8 +7,8 @@
 A text file present before and after a train commit, outside `openspec/changes/` or in a boarded
 change's folder but its `release.md`, and no test file or fixture, SHALL pass when every changed line
 is the line before with an unnumbered citation of a record that commit numbered turned into its
-number, even if the file held that number before; an `- ADR:` line of a boarded change's folder SHALL
-NOT change. A refusal SHALL name the commit and path and say such citations are allowed.
+number, even if the file held the number before; this rule SHALL NOT take a changed `- ADR:` line of
+a boarded change's folder. A refusal SHALL name the commit and path and say such citations are allowed.
 
 #### Scenario: A file of the boarded change that already quoted the number
 - **WHEN** a join numbers `docs/adr/alpha.md` to `docs/adr/0027-alpha.md`, `alpha` being boarded, and rewrites `ADR [alpha]` to `ADR 0027` on one line of `openspec/changes/alpha/evidence.md`, whose other line already held `ADR 0027` before the join
@@ -43,7 +43,7 @@ NOT change. A refusal SHALL name the commit and path and say such citations are 
 - **THEN** the check fails naming the join commit and that path
 
 #### Scenario: An `- ADR:` line of the boarded change's folder
-- **WHEN** the same join rewrites the path `docs/adr/alpha.md` of the `- ADR:` line of `openspec/changes/alpha/decisions.md` to `docs/adr/0027-alpha.md`, and another line of that file already held `ADR 0027`
+- **WHEN** the same join rewrites the path `docs/adr/alpha.md` of the `- ADR:` line of `openspec/changes/alpha/decisions.md` to `docs/adr/0027-alpha.md`, and another line of that file already held `ADR 0027`, so that the whole-file comparison refuses it too
 - **THEN** the check fails naming the join commit and `openspec/changes/alpha/decisions.md`
 
 #### Scenario: A record the commit did not number
@@ -53,3 +53,26 @@ NOT change. A refusal SHALL name the commit and path and say such citations are 
 #### Scenario: The refusal says what the train's own commits may change
 - **WHEN** the check refuses a path of a train commit on train 2
 - **THEN** the refusal reads `<commit> (<subject>) changes <path>: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/2.md and the citations of an ADR numbered at the join`
+
+### Requirement: The train's line rule follows every rewrite of the join
+Outside `openspec/changes/`, the line rule SHALL also take a changed line that turns the unnumbered
+citation of a record numbered before the commit into that record's number, as the join does for a
+landed record, provided the commit numbered at least one record. The record the commit renamed from
+`<slug>.md` to `<NNNN>-<slug>.md` SHALL pass when its text after the rename is its text before through
+the same line rule.
+
+#### Scenario: A file that quoted the new number and cites a record numbered earlier
+- **WHEN** a join numbers `docs/adr/alpha.md` to `docs/adr/0027-alpha.md`, `alpha` being boarded, and in `docs/x.md`, which already held `ADR 0027`, rewrites `ADR [alpha]` to `ADR 0027` on one line and `ADR [beta]` to `ADR 0012` on another, `docs/adr/0012-beta.md` being on the train before the join
+- **THEN** the check names no path of that commit
+
+#### Scenario: The same lines in the boarded change's folder
+- **WHEN** a train commit that numbers alpha as that join does writes the same two rewrites in `openspec/changes/alpha/notes.md`, which already held `ADR 0027`
+- **THEN** the check fails naming the join commit and `openspec/changes/alpha/notes.md`, since the join keeps another record's citation as written in that folder
+
+#### Scenario: The renamed record that quoted its own number
+- **WHEN** the join renames `docs/adr/alpha.md`, which held `# ADR [alpha]: alpha` and a line quoting `ADR 0027`, to `docs/adr/0027-alpha.md` with its heading rewritten to `# ADR 0027: alpha` and nothing else changed
+- **THEN** the check names no path of that commit
+
+#### Scenario: A renamed record with another edit
+- **WHEN** the same rename also changes a word of another line of the record
+- **THEN** the check fails naming the join commit and `docs/adr/0027-alpha.md`
