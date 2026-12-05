@@ -126,7 +126,7 @@ Files: `plugins/openspec/hooks/train-loop.mjs` (`departTrain`, `updateTrain`, `w
 `delivery-train-after` and `delivery-train-archives`, `scripts/test-map.json`, `docs/openspec-flow.md`.
 `boardedSet`, `depart`, `parseDepart`, `leaveProblem` and `parseTrainRecord` are not touched.
 
-- [ ] 3.1 Conductor: the merge of `origin/main` at `d2ca7f80` is committed in `c6310389` with the plan
+- [x] 3.1 Conductor: the merge of `origin/main` at `d2ca7f80` is committed in `c6310389` with the plan
   revision of that round and `proof/sibling-shape.md` (CLAUDE.md: a merge that supersedes a plan
   decision edits the plan in the same commit), and each test file the base added or changed since
   `ab50de69` (`git diff ab50de69..d2ca7f80 --stat -- '*.test.mjs'`, sixteen files) ran alone, its
