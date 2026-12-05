@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=1 commit=0c6a9fb5d8de41543c2e18b3d4f56f612d2de4b3 -->
+<!-- devkit-stage specs result=passed attempt=2 commit=00a80403d978007ccc795146e1d4485bf6c252e4 -->
 # Spec Delta
 
 ## ADDED Requirements
@@ -21,6 +21,10 @@ When `DEVKIT_TRAIN_REPORT_DIR` names a folder, `scripts/test-suite.mjs` SHALL wr
 #### Scenario: The folder not set
 - **WHEN** `node scripts/test-suite.mjs` runs without `DEVKIT_TRAIN_REPORT_DIR`
 - **THEN** it writes no report anywhere and its output and exit code are those of a run before this change
+
+#### Scenario: A failing todo test
+- **WHEN** the runner's failing-tests reporter (`scripts/test-suite-failed.mjs`) reads a file holding a failing test and a failing todo test
+- **THEN** it names the failing test and not the todo test
 
 #### Scenario: A test file does not see the variable
 - **WHEN** a run with `DEVKIT_TRAIN_REPORT_DIR` set starts a test file that records its environment

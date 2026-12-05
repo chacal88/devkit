@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=5 commit=59e2d712024d6847d0c005ad2a8f5177fc0d824d -->
+<!-- devkit-stage proposal result=passed attempt=6 commit=00a80403d978007ccc795146e1d4485bf6c252e4 -->
 # Proposal
 
 Change: `train-failure-record` · Date: 2026-12-04, revised 2026-12-05 · Owner: Kaue (chacal88) · PRD /
@@ -60,8 +60,9 @@ Context).
   keeps their rows and every failure section the record held.
 - **Bounded size, with what was left out said**: 20 lines of error per test, 50 failing tests named,
   256 KB per TAP file (the end kept), 20 TAP files, 40,000 characters of failing-test text per
-  record and 4,000 characters for each list of TAP files not kept or reports not read, so the record
-  stays a valid pull request body. A kept TAP file's name takes at most 200 bytes and is unique (cut
+  record (which keeps that text, the bulk of a red record, within the 65,536 characters of a pull
+  request body; the output tails and the TAP lists are not counted in it), and 4,000 characters per
+  owner for each list of TAP files not kept or reports not read. A kept TAP file's name takes at most 200 bytes and is unique (cut
   and ended with 8 hex digits of its path's SHA-256 when needed), and a TAP file that cannot be copied
   is named as not kept without stopping the departure or the update (phase 6, after review round 1).
 - **`devkit-reviews` accepts the train's own folder.** On a train's pull request `deliver-check --ci`
@@ -147,5 +148,5 @@ Exit criteria: every phase gate green (`node scripts/test-suite.mjs --own-files 
 `claude plugin validate .`, the two whole-suite runs `CONTRIBUTING.md` asks of a change to
 `scripts/test-suite.mjs` and to a fixtures module, the real runs of the departure, of `devkit-reviews`
 and of the runner covering every case the plan declares, one mutation row per test of `design.md` D-14's table, new
-or changed (78), in `proof/mutations.md`, and a `pass` `train head` row in `evidence.md` (`train-head.mjs`, ADR 0046), all
+or changed (80), in `proof/mutations.md`, and a `pass` `train head` row in `evidence.md` (`train-head.mjs`, ADR 0046), all
 before the first review round.

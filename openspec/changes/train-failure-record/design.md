@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=5 commit=59e2d712024d6847d0c005ad2a8f5177fc0d824d -->
+<!-- devkit-stage design result=passed attempt=6 commit=00a80403d978007ccc795146e1d4485bf6c252e4 -->
 # Design
 
 Change: `train-failure-record` · Date: 2026-12-04, revised 2026-12-05 after the merge of `origin/main` at
@@ -246,7 +246,11 @@ source gone, a `dir` whose path is a regular file, a full disk) answers that fil
 cut: null }`, removes a regular file the failed copy made at its name (`rmSync`, `force`; the name was
 not there before, being untaken), and the next file is copied. No read or write error of a TAP copy
 leaves `copyTaps`, so a departure (every end) and `depart --update` go on as they would with that file
-not kept, and the record names it (D-6). A test makes the error without file permissions, which root
+not kept, and the record names it (D-6). A `dir` that did not exist when the call began and holds no
+copied file when it ends (every copy of the call failed) is removed by the call (`rmSync`, recursive,
+`force`), so an end that keeps no TAP file leaves no folder of its number, as D-4's ends and the
+emptied train's requirement say; a `dir` that existed before the call is left as it was, the TAP files
+it held included. A test makes the error without file permissions, which root
 ignores: a `from` path that no longer exists, or a `dir` path held by a regular file (a change or the
 base commits a file at `openspec/trains/<n>`).
 
@@ -637,6 +641,19 @@ entries and the train parts sentences are not touched. T-34 pins the inserted wo
   `DEVKIT_TRAIN_REPORT_DIR` from each file and, when it is set, writes the report of D-1 with each
   failing file's TAP. The measured-time sentences are not touched (the test `suite-speed AC-8 CLAUDE.md
   and CONTRIBUTING.md state the measured time` reads them).
+- Phase 6 (task 6.7), the record and the docs that state the limits and the TAP rules, every landed
+  word kept:
+  - `docs/adr/train-failure-record.md`, decision 3 gains, after its last sentence: "A TAP file that
+    cannot be copied is named in the record as not kept, and neither the departure nor the update
+    stops for it."; decision 5 gains, before "The limits are constants of the departure, not
+    settings.": "The TAP files not kept and the reports not read are named up to 4,000 characters per
+    list and owner, the rest counted, and a kept TAP file's name takes at most 200 bytes and is unique,
+    cut and ended with 8 hex digits of its path's SHA-256 when needed."
+  - `docs/openspec-flow.md`, "A red train.", after "and past each limit it says what was left out.":
+    "The TAP files not kept and the reports not read are named up to 4,000 characters per list, the
+    rest counted; a kept TAP file's name takes at most 200 bytes and is unique, and a TAP file that
+    cannot be copied is named as not kept without stopping the departure or the update."
+  - `design.md` D-4, D-5 and D-6, `release.md` and `proposal.md` say the same (this revision).
 - `scripts/test-suite.mjs`'s header comment: one line for the report (phase 1, done).
 - `CLAUDE.md` is the owner's file; this change does not edit it.
 - `openspec/config.yaml`: not edited. Its `ADRs:` list stays as the base holds it, and no number is
@@ -685,9 +702,9 @@ applied and undone without destructive git: the file is first copied to the sess
 (`cp <file> <scratch>/<name>.orig`), edited in place, and copied back after the failing run
 (`cp <scratch>/<name>.orig <file>`), never with `git checkout`, `git restore`, `git stash` or
 `git reset`; `git status --short` then shows the file as before the edit; `proof/mutations.md` gets one row per row of
-this table, new and changed, 78 rows (the sixteen of phases 1 and 2 in task 5.5; the 44 of phases 3
+this table, new and changed, 80 rows (the sixteen of phases 1 and 2 in task 5.5; the 44 of phases 3
 and 4 in their tasks, 30 in tasks 3.3 to 3.11 and 14 in tasks 4.2 to 4.6, T-14, T-27 and T-28
-included; the 18 of phase 6 in tasks 6.1 to 6.6): the test's name, the file and function edited, the edit in one line, the failing run's
+included; the 20 of phase 6 in tasks 6.1 to 6.6): the test's name, the file and function edited, the edit in one line, the failing run's
 `suite:` line and the passing run's `suite:` line. No mutation is committed. Where a mutation run's
 output goes: the runner prints to the tool's output only (the implementer copies the two `suite:`
 lines into the row); `DEVKIT_TRAIN_REPORT_DIR` is not set, so the runner writes no report; every
@@ -780,6 +797,8 @@ alone (`node scripts/test-suite.mjs <file>`) before the phase gate, its output i
 | T-57 | `delivery-train-after.test.mjs` | `train-failure-record AC-5 indented fence: a red update whose output holds an indented fence line writes a record the next update reads` | AC-5 | new (phase 6) | `train-loop.mjs#writeTrainRecord`: the tail's fence sized on the tail as written |
 | T-58 | `test-suite.test.mjs` | `train-failure-record D-3 todo: a failing todo test is not reported, a failing test beside it is` | AC-9 | new (phase 6) | `scripts/test-suite-failed.mjs#failed`: the `data.todo` skip removed |
 | T-59 | `delivery-train-depart.test.mjs` | `train-failure-record AC-2 archive: an archive taken off red keeps its TAP files under the prefix archive-<id>` | AC-2 | new (phase 6, pins landed behaviour) | `train-loop.mjs#departTrain` (`detailed`): the prefix written `change-${l.id}` instead of `${l.kind}-${l.id}` |
+| T-60 | `delivery-train-archives.test.mjs` | `train-failure-record D-4 none copied: a call whose every copy fails removes the folder it created` | AC-3, AC-8 | new (phase 6) | `train-loop.mjs#copyTaps`: the folder this call created not removed when no file was copied |
+| T-61 | `delivery-train-archives.test.mjs` | `train-failure-record D-4 folder kept: a call whose every copy fails leaves a folder that already held TAP files as it was` | AC-2, AC-5 | new (phase 6) | `train-loop.mjs#copyTaps`: the folder removed whenever no file was copied (the test that this call created it removed) |
 
 The changed tests, each named before it is changed (CLAUDE.md):
 
@@ -861,6 +880,10 @@ What the new tests assert beyond their names:
   record's `### TAP files` names `beta`'s file as not kept, and no `.tap` is committed. T-49: the base
   brings a regular file `openspec/trains/1` into the update, which is red with a report: it ends
   `blocked` as a red update does, and its one commit holds the record naming the file as not kept.
+- T-60 calls `copyTaps` with a `dir` that does not exist and two files whose `from` paths are gone:
+  both answered not kept, and `dir` does not exist after the call. T-61 calls it with a `dir` that
+  already holds `change-beta__a.test.mjs.tap` and one file whose `from` is gone: the file is answered
+  not kept, and `dir` still holds `change-beta__a.test.mjs.tap`, byte-equal.
 - T-50 renders, for one owner, `tapsLeftOut` lists whose names, as written with `, `, take 3,999
   (under), 4,000 (at) and 4,001 (over by the last name) characters: all named, all named, and all but
   the last named with `, and 1 more (the list's limit of 4000 characters)`; and one name of 4,100
@@ -1079,7 +1102,7 @@ more base merge).
 | `trainOwnAccepts` and the CI sentence (D-11), T-18a to T-18g, T-26 to T-28, T-34 | 2 | Integration | LOW |
 | Citations in TAP files (D-15), T-29a to T-29c | 1 | Testing | LOW |
 | Mutation proofs and alone runs, every test of D-14's table, new and changed (60 rows; task 5.5 for phases 1 and 2) | 3 | Testing | LOW |
-| Review round 1 fixes (phase 6): TAP names and copy errors (D-4), the tail fence (D-6), the two name lists (D-5), T-42 to T-59 with their mutation rows | 5 | Core | MEDIUM |
+| Review round 1 fixes (phase 6): TAP names and copy errors (D-4), the tail fence (D-6), the two name lists (D-5), T-42 to T-61 with their mutation rows, the ADR and docs amendment (D-12) | 5 | Core | MEDIUM |
 | Phase 6 alone runs, gate, real runs of the fix, train head again | 2 | Testing | MEDIUM |
 | Real runs (3.14, 4.9, 5.2), whole-suite runs, train head row, gates and proof | 3.5 | Testing | MEDIUM |
 
