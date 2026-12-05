@@ -4,8 +4,8 @@
 // Every scenario runs on real Git in a temporary folder; the env blanks every variable a pull-request run on CI sets. Every test name starts `delivery-train `. What the two parts share is in delivery-train-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from 'node:fs';
+import { join, dirname, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
@@ -17,7 +17,7 @@ import { MESSAGES, render } from './change-loop.mjs';
 import {
   GIT_ENV, git, SUITE, block, trunkAuto, configRepo, startRun, optedIn, GREEN, PENDING, PARTS, recordText, prove, project, addChange, headOf,
   launchTrain, boardedOf, SPEC, train, perform, depEnv, departIn, nextIn, roadmapOfIds, RELEASE_BASE, bumpFiles, gitOf, showOn, addArchive,
-  SUITE_COUNTER, countRuns, recordOn, noScratch, liveTrain, trainLoopFile, endOf, projectConfig, reviewsCli, ciIn, bothOnTrain, mergeTrain,
+  SUITE_COUNTER, countRuns, recordOn, noScratch, liveTrain, trainLoopFile, endOf, projectConfig, reviewsCli, ciIn, bothOnTrain, mergeTrain, holdLock,
 } from './delivery-train-fixtures.mjs';
 import { fakeGitFile, realGit } from '../../../scripts/git-fake.mjs';
 
@@ -136,6 +136,76 @@ test('delivery-train P9 wait: polls next and prints the action once it differs f
   assert.equal(JSON.parse(now.stdout).end.why, 'train-nothing');
 });
 
+// ---------------------------------------------------------------- taking a pull request off: the command line (train-draft-boarding D-4)
+
+const departMain = (cwd, p, args, gh) => {
+  const r = train.main(['depart', ...args], { cwd, env: depEnv(p), tmp: p.scratch, gh });
+  return { code: r.code, out: JSON.parse(r.stdout) };
+};
+const UPDATE_REFUSAL = '--leave cannot be given with --update: close the train\'s pull request and depart again';
+
+// Invariant: a bad request to take a pull request off is refused with its exact error before git, GitHub or the lock is touched;
+// punctuation the record can hold is accepted. Layer: the command line. Suite: delivery-train-after.test.mjs.
+test('delivery-train draft T22: each bad --leave request is exit 2 with its error and the train-refused reply, with no gh call and no lock', () => {
+  const p = project({ train: 'true' });
+  const calls = [];
+  const gh = (args) => { calls.push(args); return { status: 1, stdout: '', stderr: 'no gh call is expected', missing: false, timedOut: false }; };
+  const lock = holdLock(p, 1); // a request that reached the lock would answer `running`
+  const reason = (why) => ['--leave', '12', '--why', why];
+  const cases = [
+    [['--leave', 'abc', '--why', 'x'], '--leave abc is not a pull request number'],
+    [['--leave', '0', '--why', 'x'], '--leave 0 is not a pull request number'],
+    [['--leave', '12', '--why', 'x', '--leave', '#12', '--why', 'y'], '--leave 12 is given twice'],
+    [['--leave', '12'], '--leave 12 has no --why'],
+    [['--leave', '#12', '--leave', '13', '--why', 'x'], '--leave 12 has no --why'],
+    [['--why', 'x'], '--why has no --leave before it'],
+    [[...reason('x'), '--why', 'y'], '--why has no --leave before it'],
+    [['--why', 'x', '--leave', 'abc'], '--why has no --leave before it'],
+    [reason('  '), 'the reason of --leave 12 is empty'],
+    [reason('a | b'), 'the reason of --leave 12 holds a "|", which breaks the record\'s table'],
+    [reason('the `x` call'), 'the reason of --leave 12 holds a backtick, which breaks the record\'s code spans'],
+    [reason('one\ntwo'), 'the reason of --leave 12 holds a line break, which breaks the record\'s table'],
+    [reason('one\rtwo'), 'the reason of --leave 12 holds a line break, which breaks the record\'s table'],
+    [['--update', ...reason('x')], UPDATE_REFUSAL],
+  ];
+  for (const cwd of [p.t.main, tmpFolder('devkit-train-nogit-')]) {
+    for (const [args, error] of cases) {
+      for (const lang of ['en', 'pt-BR']) {
+        const r = departMain(cwd, p, [...args, '--lang', lang], gh);
+        assert.deepEqual([r.code, r.out], [2, { version: 1, result: 'refused', error, reply: render(lang, 'train-refused', { error }) }], `${args.join(' ')} (${lang})`);
+      }
+    }
+  }
+  assert.deepEqual(calls, []);
+  assert.equal(existsSync(lock), true, 'the lock of the other departure is left alone');
+  assert.equal(render('en', 'train-refused', { error: 'x' }), 'The departure was refused, and nothing was built: x.');
+  assert.equal(render('pt-BR', 'train-refused', { error: 'x' }), 'A partida foi recusada, e nada foi construído: x.');
+  const accepted = departMain(p.t.main, p, ['--leave', '#12', '--why', 'red: see #3 (50% of runs)', '--lang', 'en'], gh);
+  assert.deepEqual([accepted.code, accepted.out.result], [1, 'running'], 'an accepted request goes on to the lock');
+  assert.equal(train.leaveProblem([{ number: 12, why: 'red: see #3 (50% of runs)' }], { update: false }), null);
+  assert.equal(train.leaveProblem([{ number: 12, why: ' trailing\n' }], { update: false }), null, 'the reason is trimmed first');
+  assert.equal(train.leaveProblem([{ number: 12, why: '' }], { update: false }), 'the reason of --leave 12 is empty');
+  assert.equal(train.leaveProblem([], { update: true }), null);
+  assert.deepEqual(train.depart(p.t.main, { env: depEnv(p), tmp: p.scratch, lang: 'en', gh, leave: [{ number: 12, why: 'a|b' }] }).out.result, 'refused', 'the API refuses what the command line refuses');
+  for (const args of [['--leave'], ['--leave', '12', '--why'], ['--leave', 'abc', '--bogus'], ['--leave', '12', '--why', 'x', 'extra']]) {
+    assert.equal(departMain(p.t.main, p, [...args, '--lang', 'en'], gh).code, 3, `${args.join(' ')} is a usage error`);
+  }
+  assert.deepEqual(calls, []);
+});
+
+// Invariant: nothing is taken off an open train: `depart --update --leave` leaves its branch and its record as they are.
+// Layer: the command line, real git. Suite: delivery-train-after.test.mjs.
+test('delivery-train draft T23: depart --update --leave is refused and the open train is unchanged', (t) => {
+  realGit(t);
+  const { p, number, n } = bothOnTrain();
+  p.t.commitOrigin({ 'src/from-the-base.txt': 'x\n' }, 'the base changes');
+  p.sim.setPr(number, { mergeStateStatus: 'BEHIND' });
+  const before = [gitOf(p, 'rev-parse', `train/${n}`), showOn(p, `train/${n}`, `openspec/trains/${n}.md`)];
+  const r = departMain(p.t.main, p, ['--update', '--leave', String(p.changes.alpha.number), '--why', 'x', '--lang', 'en']);
+  assert.deepEqual([r.code, r.out.result, r.out.error], [2, 'refused', UPDATE_REFUSAL]);
+  assert.deepEqual([gitOf(p, 'rev-parse', `train/${n}`), showOn(p, `train/${n}`, `openspec/trains/${n}.md`)], before);
+});
+
 // ---------------------------------------------------------------- P12 the lock record, P13 the verb
 
 const tLine = (extra) => JSON.stringify({ parentUuid: null, isSidechain: false, userType: 'external', cwd: '/scratch', sessionId: 's-1', version: '2.1.326', uuid: 'u-1', timestamp: '2026-11-21T10:00:00.000Z', ...extra });
@@ -184,7 +254,7 @@ test('delivery-train P13: the reply to an unknown verb names /devkit train, in o
 });
 
 test('delivery-train loop: the new train replies exist in both languages, each with its own text', () => {
-  for (const key of ['train-off', 'train-running', 'train-nothing', 'train-empty', 'train-blocked', 'train-base-red', 'train-checks', 'train-auto-merge-on', 'train-ready', 'train-delivered', 'train-args']) {
+  for (const key of ['train-off', 'train-running', 'train-nothing', 'train-empty', 'train-blocked', 'train-base-red', 'train-checks', 'train-auto-merge-on', 'train-ready', 'train-delivered', 'train-args', 'train-refused', 'train-held-stay', 'waiting-draft', 'gate.draft', 'blocked-why.archive-held']) {
     assert.ok(MESSAGES.en[key] && MESSAGES['pt-BR'][key], key);
     assert.notEqual(MESSAGES.en[key], MESSAGES['pt-BR'][key], key);
   }
@@ -221,8 +291,45 @@ test('delivery-train docs: the documents follow', () => {
   for (const mode of ['train', 'train-args']) assert.ok(sliceOf(skill, '## Start', '## A new change').includes(`\`${mode}\``), `the start mode ${mode}`);
 
   const ship = repoFile('plugins', 'openspec', 'skills', 'ship-change', 'SKILL.md');
-  for (const step of ['boarded', 'on-train', 'wait-train', 'rejoin-train', 'close-boarded-pr', 'rejoin-archive']) {
+  for (const step of ['boarded', 'draft-pr', 'on-train', 'wait-train', 'rejoin-train', 'close-boarded-pr', 'rejoin-archive']) {
     assert.equal(ship.split('\n').filter((l) => l.startsWith(`| \`${step}\` |`)).length, 1, `ship-change has one row for ${step}`);
+  }
+  // train-draft-boarding D-9: a draft waits for the owner, and a change the owner held goes back to its cycle.
+  for (const [what, re] of [['the change row', /^\| T8a \|.*`draft-pr`/m], ['the archive row of a held entry', /^\| A2a \|.*held.*`stop-archive`/m], ['the archive row of a draft', /^\| A4a \|.*`draft-pr`/m], ['the record\'s third why', /`held`/]]) {
+    assert.match(flow, re, `the flow page names ${what}`);
+  }
+  const rowOf = (step) => ship.split('\n').find((l) => l.startsWith(`| \`${step}\` |`));
+  assert.match(rowOf('draft-pr'), /`next\.number`.*draft.*never run `gh pr ready`/);
+  assert.match(rowOf('rejoin-train'), /address <next\.held>/);
+  // train-draft-boarding D-9: the departure skips a draft and takes a pull request off only on the owner's written request.
+  const departure = sliceOf(section, '**The departure.**', '**The record.**');
+  for (const [what, re] of [
+    ['the skipped draft', /draft.*`skipped`.*its pull request is a draft/], ['the flags', /`--leave <n> --why <reason>`/], ['the owner\'s written request', /owner's written request/],
+    ['the refusal', /`result: refused`/], ['a number outside the set', /is not boarded/], ['a bad number', /not a pull request number/], ['a repeated number', /given twice/], ['an unpaired flag', /without its pair/],
+    ['a bad reason', /empty.*`\|`.*backtick.*line break/], ['the update', /`--update`/], ['the held row', /`held`/], ['the emptied departure', /every boarded.*held.*no suite/],
+  ]) assert.match(departure, re, `The departure names ${what}`);
+  assert.match(sliceOf(section, '**A red train.**', '**'), /held/, 'A red train names the held entries beside the red ones');
+  for (const [what, re] of [
+    ['the flags', /`--leave <number> --why <reason>`/], ['the written request', /only on the owner's written request/], ['a message of its own', /message of its own.*`\/devkit train` takes nothing after it/],
+    ['the owner\'s words', /in the owner's words/], ['the quoting', /single quotes.*`'\\''`/], ['the tick', /tick.*adds no flag/],
+  ]) assert.match(train, re, `the Train section names ${what}`);
+});
+
+// Invariant: no step of the flow ever marks a pull request ready; only the owner does (train-draft-boarding D-2).
+// Layer: the repository's text under plugins/. Suite: delivery-train-after.test.mjs.
+test('delivery-train docs: no script marks a pull request ready, and every document that names the command says never', () => {
+  const plugins = join(here, '..', '..');
+  const files = readdirSync(plugins, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name))
+    .filter((f) => !f.split(sep).includes('node_modules'));
+  const scripts = files.filter((f) => f.endsWith('.mjs') && !f.endsWith('.test.mjs'));
+  const documents = files.filter((f) => f.endsWith('.md'));
+  assert.ok(scripts.length > 20 && documents.length > 20, `${scripts.length} scripts, ${documents.length} documents`);
+  for (const file of scripts) {
+    const text = readFileSync(file, 'utf8');
+    for (const command of ['gh pr ready', "'pr', 'ready'"]) assert.ok(!text.includes(command), `${file} holds ${command}`);
+  }
+  for (const file of documents) {
+    for (const line of readFileSync(file, 'utf8').split('\n').filter((l) => l.includes('gh pr ready'))) assert.match(line, /never/, `${file}: ${line}`);
   }
 });
 

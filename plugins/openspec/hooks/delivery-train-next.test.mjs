@@ -15,7 +15,7 @@ import * as deliver from './deliver-check.mjs';
 import { render } from './change-loop.mjs';
 import {
   GIT_ENV, git, SUITE, block, H, CHECK, GREEN, PENDING, recordText, project, addChange, boardedOf, perform, nextIn, roadmapOfIds, gitOf, addArchive,
-  noScratch, liveTrain, trainLoopFile, endOf, holdLock, train, depEnv,
+  noScratch, liveTrain, trainLoopFile, endOf, holdLock, train, depEnv, prove,
 } from './delivery-train-fixtures.mjs';
 
 // ---------------------------------------------------------------- P9 next: the rows N0 to N15
@@ -579,6 +579,28 @@ test('train AC-22 openspec-only: a change pull request of openspec/ files only i
   const state = p.state('docs');
   assert.equal(state.openspecOnly, true);
   assert.equal(state.train, undefined);
+});
+
+// Invariant: in a conducted run a draft change pull request that boards no train (every file under openspec/) gets the same step as a non-draft
+// one, never draft-pr (train-draft-boarding D-2, AC-3). Layer: deliver-check.mjs#collectState and nextStep. Suite: delivery-train.
+test('train AC-22 openspec-only: a draft change pull request of openspec/ files only gets the same step as a non-draft one, never draft-pr', () => {
+  const p = project();
+  const { wt, number } = addChange(p, 'docs');
+  git(wt, 'rm', '-q', '-f', 'src/docs.txt');
+  git(wt, 'commit', '-q', '-m', 'only openspec');
+  // Proven again at the head without the file: a stale proof would give `verify` for both, whatever the draft says.
+  prove(wt, 'docs');
+  git(wt, 'push', '-q', 'origin', 'docs');
+  conduct(p);
+  const read = (isDraft) => {
+    p.sim.setPr(number, { isDraft });
+    const state = p.state('docs');
+    assert.deepEqual([state.openspecOnly, state.train, state.pr.isDraft], [true, undefined, isDraft]);
+    return deliver.nextStep(state);
+  };
+  const ready = read(false);
+  assert.equal(ready.step, 'enable-auto-merge');
+  assert.deepEqual(read(true), ready);
 });
 
 test('train AC-22 openspec-only: with no run file, a run file with no task, one that does not parse or no run at all, the archive boards as before; a named run with a task makes the run conducted', () => {

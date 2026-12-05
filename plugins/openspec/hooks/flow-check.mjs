@@ -275,6 +275,8 @@ function readDelivery({ ship, gh, head, delivery, twoPrs = null, train = null })
   if (checks.details.failing.length) return next('implementation', 'check-failing', { checks: checks.details.failing.map((c) => `${c.name} (${c.link})`).join(', ') });
   if (boarding) {
     if (pr.autoMergeRequest != null) return next('delivery', 'disable-auto-merge', { number: pr.number });
+    // A draft an open train already carries reads on that train, the checker's order (train-draft-boarding D-2).
+    if (!boarding.onTrain && pr.isDraft === true) return end('waiting-for-owner', 'draft-pr', { number: pr.number });
     return boarding.onTrain ? end('waiting-on-github', 'on-train', { number: boarding.onTrain.number }) : end('waiting-for-owner', 'boarded');
   }
   if (checks.details.pending.length) return end('waiting-on-github', 'checks-pending', { checks: checks.details.pending.join(', ') });
@@ -422,6 +424,7 @@ export const TEXT = {
     'pr-closed': (p) => `pull request #${p.number} was closed without merging`,
     'tasks-left-after-merge': (p) => `pull request #${p.number} merged with tasks left (${p.tasks}); they go in a further pull request`,
     boarded: () => 'every check of the contract is met; the change waits for the next delivery train',
+    'draft-pr': (p) => `pull request #${p.number} is a draft; the change boards once the owner marks it ready for review`,
     'on-train': (p) => `the change rides a delivery train; pull request #${p.number} of the train is open`,
     'left-train': (p) => `delivery train ${p.train} took the change off: it merges the base and fixes what the train's record says`,
     'disable-auto-merge': (p) => `auto-merge is on for pull request #${p.number}, and a change of a delivery train never merges by itself`,
@@ -480,6 +483,7 @@ export const TEXT = {
     'pr-closed': (p) => `o pull request #${p.number} foi fechado sem mesclar`,
     'tasks-left-after-merge': (p) => `o pull request #${p.number} foi mesclado com tarefas pendentes (${p.tasks}); elas vão num novo pull request`,
     boarded: () => 'todos os itens do contrato estão cumpridos; a change espera o próximo trem de entrega',
+    'draft-pr': (p) => `o pull request #${p.number} é um rascunho; a change embarca quando o dono o marcar como pronto para revisão`,
     'on-train': (p) => `a change vai num trem de entrega; o pull request #${p.number} do trem está aberto`,
     'left-train': (p) => `o trem de entrega ${p.train} tirou a change: ela mescla a base e corrige o que o registro do trem diz`,
     'disable-auto-merge': (p) => `o auto-merge está ligado no pull request #${p.number}, e uma change de trem de entrega nunca mescla sozinha`,

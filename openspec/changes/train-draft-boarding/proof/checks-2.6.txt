@@ -1,0 +1,19 @@
+# checks 2.6 again at a7f41080ac0368b4d553be682041640e8abaf8c4
+$ claude plugin validate .
+  ❯ ./register.tsx gating hook without .catch: ui.close{id=devkit-panel-detail}
+  ❯ ./register.tsx calls: $.clock.every, $.clock.now (via drawnNow, readOnce), $.command.register, $.env.get (via locateChecker), $.fs.exists (via devkitConfig, readJson, readSessionChange), $.fs.read (via devkitConfig, readChangePhases, readChangeSummary, readDocument, readJson), $.process.run (via readJson, readSessionChange), $.session.root, $.state.get, $.state.set, $.tool.register, $.ui.close (via closeDetail, togglePane), $.ui.open (via openDetail, openPane), $.ui.panes (via isPaneUp), $.ui.resolve
+  ❯ ./register.tsx env writes: nothing
+  ❯ ./register.tsx env reads: HOME
+  ❯ ./register.tsx state writes: devkit-panel.detail, devkit-panel.isReading, devkit-panel.sessionChange, devkit-panel.shown, devkit-panel.unfolded, devkit-panel.view
+  ❯ ./register.tsx state reads: devkit-panel.detail, devkit-panel.isReading, devkit-panel.sessionChange, devkit-panel.shown, devkit-panel.unfolded, devkit-panel.view
+
+✔ Validation passed
+exit=0
+$ node plugins/compozy/kit/scripts/gen-agents.mjs --check
+21 CompozyOS agents are up to date
+exit=0
+$ python3 scripts/gen-catalog.py --check
+exit=0
+$ openspec validate train-draft-boarding --type change --strict
+Change 'train-draft-boarding' is valid
+exit=0

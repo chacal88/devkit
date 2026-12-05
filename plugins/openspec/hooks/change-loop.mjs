@@ -269,6 +269,7 @@ export const MESSAGES = {
     'waiting-merge-base': 'Pull request #{number} of {id} to {base} is ready: in this project, merging it is up to you.',
     'waiting-archive-merges': 'The archive pull requests of {id} are ready: {list}. In this project, merging them is up to you.',
     'waiting-train': '{id} is boarded: it leaves with the next train, which /devkit train departs.',
+    'waiting-draft': 'Pull request #{number} of {id} is a draft, so it does not board the train: it boards once you mark it ready for review on GitHub; devkit never marks it ready.',
     'train-off': 'This project has no delivery train: devkit.delivery.train in its devkit settings switches it on. Nothing was created.',
     'train-running': 'A train is departing now, so no second one starts. When no departure is running (a session ended in the middle of one), delete the lock file ({where}) or wait: after six hours a new departure takes it over.',
     'train-nothing': 'Nothing is boarded: no change or archive is waiting for a train. Nothing was created.',
@@ -280,6 +281,8 @@ export const MESSAGES = {
     'train-ready': 'Pull request #{number} of train {n} is ready: in this project, merging it is up to you, with a merge commit.',
     'train-delivered': 'Train {n} merged in pull request #{number}: its changes are delivered, and what it left behind is tidied now.',
     'train-args': '/devkit train takes nothing after it: type /devkit train alone. Nothing was started.',
+    'train-refused': 'The departure was refused, and nothing was built: {error}.',
+    'train-held-stay': 'Taken off on your request, {list} stay boarded for the next departure.',
     'waiting-review-dispute': 'The code review of {id} still disagrees after its last round: the disputed points need your decision, or your word for one more round.',
     'waiting-by-hand': 'This project delivers each change by hand: {id} stops here, and the session writes no code for it.',
     'waiting-unrun-stage': '{Stage} of {id} has an unfinished file that no role of this version can finish: tell me its result, or remove it.',
@@ -349,6 +352,7 @@ export const MESSAGES = {
     'gate.retro': 'your answers to its retro',
     'gate.merge': 'your merge of its pull request',
     'gate.train': 'the departure of the next train',
+    'gate.draft': 'your marking its pull request ready for review',
     'gate.decision': 'a decision only you can take',
     'gate.pause': 'your word to go on',
     'gate.dispute': 'your decision on the disputed review points',
@@ -422,6 +426,7 @@ export const MESSAGES = {
     'blocked-why.merge-setup': 'the repository is not prepared for automatic merging yet, which the GitHub step of /devkit setup does',
     'blocked-why.archive-failed': 'a step of the archive failed',
     'blocked-why.tag-elsewhere': 'the tag {tag} is already on the remote at {at}, not at the merge commit {sha}; the run never moves a tag, so you settle it',
+    'blocked-why.archive-held': 'train {n} took its archive off on your request ({reason}), so it waits for you',
     'blocked-why.plan-not-approved': 'its plan review is not approved',
     'blocked-why.pr-problem': 'the pull request has a problem the session cannot fix alone',
     'blocked-why.held': 'it waits for the coordinator\'s word before it opens or merges its pull request',
@@ -586,6 +591,7 @@ export const MESSAGES = {
     'waiting-merge-base': 'O pull request #{number} de {id} para {base} está pronto: neste projeto, o merge é com você.',
     'waiting-archive-merges': 'Os pull requests de arquivo de {id} estão prontos: {list}. Neste projeto, o merge deles é com você.',
     'waiting-train': '{id} está embarcada: ela sai com o próximo trem, que o /devkit train despacha.',
+    'waiting-draft': 'O pull request #{number} de {id} é um rascunho, então não embarca no trem: ele embarca quando você o marcar como pronto para revisão no GitHub; o devkit nunca o marca como pronto.',
     'train-off': 'Este projeto não tem trem de entrega: devkit.delivery.train nas configurações devkit do projeto o liga. Nada foi criado.',
     'train-running': 'Um trem está saindo agora, então um segundo não começa. Se nenhuma saída estiver rodando (uma sessão acabou no meio de uma), apague o arquivo de trava ({where}) ou espere: depois de seis horas uma nova saída assume a trava.',
     'train-nothing': 'Não há nada embarcado: nenhuma change nem arquivamento espera por um trem. Nada foi criado.',
@@ -597,6 +603,8 @@ export const MESSAGES = {
     'train-ready': 'O pull request #{number} do trem {n} está pronto: neste projeto, fazer o merge é com você, com um commit de merge.',
     'train-delivered': 'O trem {n} entrou no pull request #{number}: as changes dele estão entregues, e o que ele deixou para trás está sendo arrumado agora.',
     'train-args': '/devkit train não aceita nada depois dele: digite /devkit train sozinho. Nada foi iniciado.',
+    'train-refused': 'A partida foi recusada, e nada foi construído: {error}.',
+    'train-held-stay': 'Tiradas a seu pedido, {list} continuam embarcadas para a próxima partida.',
     'waiting-review-dispute': 'A revisão de código de {id} ainda discorda depois da última rodada: os pontos em disputa precisam da sua decisão, ou da sua palavra para mais uma rodada.',
     'waiting-by-hand': 'Este projeto entrega cada change à mão: {id} para aqui, e a sessão não escreve código para ela.',
     'waiting-unrun-stage': '{Stage} de {id} tem um arquivo inacabado que nenhum papel desta versão consegue terminar: diga o resultado ou remova o arquivo.',
@@ -666,6 +674,7 @@ export const MESSAGES = {
     'gate.retro': 'as suas respostas à retro',
     'gate.merge': 'o seu merge do pull request',
     'gate.train': 'a saída do próximo trem',
+    'gate.draft': 'a sua marcação do pull request como pronto para revisão',
     'gate.decision': 'uma decisão que só você pode tomar',
     'gate.pause': 'a sua palavra para continuar',
     'gate.dispute': 'a sua decisão sobre os pontos em disputa da revisão',
@@ -739,6 +748,7 @@ export const MESSAGES = {
     'blocked-why.merge-setup': 'o repositório ainda não está preparado para o merge automático, que a etapa do GitHub de /devkit setup prepara',
     'blocked-why.archive-failed': 'um passo do arquivamento falhou',
     'blocked-why.tag-elsewhere': 'a tag {tag} já está no remoto em {at}, não no commit do merge {sha}; a execução nunca move uma tag, então quem resolve é você',
+    'blocked-why.archive-held': 'o trem {n} tirou o arquivamento a seu pedido ({reason}), então ele espera por você',
     'blocked-why.plan-not-approved': 'a revisão do plano dela não está aprovada',
     'blocked-why.pr-problem': 'o pull request tem um problema que a sessão não resolve sozinha',
     'blocked-why.held': 'espera a palavra do coordenador antes de abrir ou fazer o merge do pull request',
@@ -879,7 +889,7 @@ export const GATE_OF_WHY = {
   'waiting-archive-merge': 'merge', 'waiting-pr-decision': 'decision', 'waiting-review-dispute': 'dispute',
   'waiting-unrun-stage': 'stage', 'waiting-by-hand': 'by-hand', 'waiting-mockup': 'mockup', 'waiting-budget': 'budget',
   'waiting-merge-test-branch': 'merge', 'waiting-merge-base': 'merge', 'waiting-archive-merges': 'merge', 'waiting-train': 'train',
-  'waiting-pause': 'pause', 'waiting-owner-decision': 'decision',
+  'waiting-pause': 'pause', 'waiting-owner-decision': 'decision', 'waiting-draft': 'draft',
 };
 
 // The gate the owner is asked for by an action: the grill, or an end waiting for the owner. Any other action, or a wait
@@ -1072,9 +1082,15 @@ export function inDelivery(report, flow, archiving) {
 const TRAIN_WAITS = ['on-train', 'wait-train'];
 
 // The brief of `rejoin-train` (delivery-train D-7): the change left a train; its own cycle merges the base and fixes what the record says.
-const rejoinBrief = (detail) => `train ${detail.train} took this change off (${detail.why === 'red' ? 'the suite failed with it' : 'it conflicts with the train'}): `
-  + `merge origin/${detail.base} into the branch with \`node release-merge.mjs --base ${detail.base}\` when only release files conflict, else with \`git merge origin/${detail.base}\`, `
-  + `and ${detail.why === 'red' ? 'fix the failure below' : `resolve ${(detail.paths ?? []).join(', ')}`}, test first; the record says ${JSON.stringify({ why: detail.why, paths: detail.paths, failure: detail.failure })}`;
+const rejoinBrief = (detail) => {
+  const held = detail.why === 'held';
+  const how = held ? `on the owner's request (${detail.held})` : `(${detail.why === 'red' ? 'the suite failed with it' : 'it conflicts with the train'})`;
+  const merge = `merge origin/${detail.base} into the branch with \`node release-merge.mjs --base ${detail.base}\` when only release files conflict, else with \`git merge origin/${detail.base}\`, `;
+  // A held change (train-draft-boarding D-8) has no failure and no paths, and only a new head ends its entry.
+  if (held) return `train ${detail.train} took this change off ${how}: ${merge}and address the owner's reason, test first; the entry applies until the head changes, so the work ends in a commit`;
+  return `train ${detail.train} took this change off ${how}: ${merge}`
+    + `and ${detail.why === 'red' ? 'fix the failure below' : `resolve ${(detail.paths ?? []).join(', ')}`}, test first; the record says ${JSON.stringify({ why: detail.why, paths: detail.paths, failure: detail.failure })}`;
+};
 
 const detailOf = (next) => {
   const { actor, agent, askable, blockedState, ...rest } = next; // eslint-disable-line no-unused-vars
@@ -1154,6 +1170,8 @@ const ROWS = {
   'stop-not-approved': { end: 'blocked' },
   blocked: { end: 'blocked' },
   archived: { end: 'archived' },
+  // A draft pull request of a train project (train-draft-boarding D-2): only the owner marks it ready.
+  'draft-pr': { end: 'owner' },
 };
 export const ROW_STEPS = Object.keys(ROWS);
 // The steps before which the loop checks the plan after a merge of the base (post-merge-validate D-4): the evidence and the review, and
@@ -1167,7 +1185,7 @@ const BLOCKED_STEP = { 'stop-branch': 'wrong-branch', 'stop-merge-setup': 'merge
 export const OWNER_STEP = Object.freeze({
   ready: 'waiting-merge', 'archive-pr-ready': 'waiting-archive-merge', 'archive-prs-ready': 'waiting-archive-merges', 'stop-review-deadlock': 'waiting-review-dispute',
   'ready-test-branch': 'waiting-merge-test-branch', 'ready-base': 'waiting-merge-base', boarded: 'waiting-train',
-  'stop-retro-answers': 'waiting-retro', 'stop-plan-mode': 'waiting-by-hand',
+  'stop-retro-answers': 'waiting-retro', 'stop-plan-mode': 'waiting-by-hand', 'draft-pr': 'waiting-draft',
 });
 
 // The exit code of an action: 0 an action or archived, 1 a wait, 2 blocked, 3 the change cannot be read.
@@ -1497,6 +1515,10 @@ export function decide(facts) {
     // A tag on the remote at another commit is the owner's to settle; every other stop of the archive stays `archive-failed`.
     if (step === 'stop-archive' && row.next.archiveStep === 'tag-release' && row.next.at) {
       return blocked('tag-elsewhere', { tag: row.next.tag, at: String(row.next.at).slice(0, 7), sha: String(row.next.sha).slice(0, 7) }, currentId);
+    }
+    // An archive the owner held off a train says so, with the reason (train-draft-boarding D-8).
+    if (step === 'stop-archive' && row.next.archiveStep === 'train-left' && row.next.held != null) {
+      return blocked('archive-held', { n: row.next.train, reason: row.next.held }, currentId);
     }
     switch (spec.end) {
       case 'github': return waiting('waiting-on-github', 'waiting-github', currentId, { what: step === 'wait-checks' ? 'checks' : TRAIN_WAITS.includes(step) ? 'train' : facts.archiving ? 'archive-merge' : 'merge' });
