@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=3 commit=22f66643dd2a321bc5e1c51933b0a9e9e0490b33 -->
+<!-- devkit-stage tasks result=passed attempt=4 commit=14a5edc55fb5b61ce278d1976e9ba200153e4452 -->
 # Tasks
 
 Change: `train-failure-record` · Date: 2026-12-04, revised 2026-12-05 · Owner: Kaue (chacal88) · Base:
@@ -13,9 +13,10 @@ the delivery writes them at the merge (`release.md`, ADR 0034).
 
 Work only in this change's worktree, on its branch. Every name, text, field, rule and test is in
 `design.md` (D-1 to D-16, the test table of D-14); the implementer copies them and makes no design
-choice. Test first in every task that adds a test: write it, see it fail on the code before the task,
-then make it pass; a test D-14 marks as pinning landed behaviour, or one written after the code it
-covers (tasks 3.5 and 3.6), has its red from its mutation alone. Before a test is changed, name its
+choice. Test first in every task that adds a test: write it before the task's code and run it on the
+code before the task, then make it pass; that run is the working order, not a recorded proof. The one
+recorded red proof of every test of D-14's table, new or changed, is its mutation row (below); a test
+D-14 marks as pinning landed behaviour passes on the code before its task. Before a test is changed, name its
 invariant, the layer that owns it and the suite it lives in (CLAUDE.md; D-14 names them for T-14, T-27
 and T-28), in the commit message too. Run test files through `node scripts/test-suite.mjs <file>`, a
 name pattern with its file (`node scripts/test-suite.mjs --test-name-pattern="<pattern>" <file>`), never
@@ -28,12 +29,15 @@ Rules of this round (D-14, "Proof rules of this round"):
 
 - One test per guard and per label, with its negatives; every variant an acceptance criterion or a
   scenario names has its own test before review round 1.
-- Each new test, of every phase (phases 1 and 2 in task 5.5), is proved by mutation: copy the file
-  D-14's last column names to the session's scratch folder (`cp <file> <scratch>/<name>.orig`), make
-  that one edit in place, run the test alone by its name pattern and its file and see it fail, copy the
-  file back (`cp <scratch>/<name>.orig <file>`), run it again and see it pass, and check with
-  `git status --short` that the file is as before. Never `git checkout`, `git restore`, `git stash` or
-  `git reset`. `proof/mutations.md` holds one row per new test:
+- Each test of D-14's table, new or changed, of every phase (phases 1 and 2 in task 5.5), is proved by
+  mutation: copy the file D-14's last column names (`<file>#<function>`) to the session's scratch
+  folder (`cp <file> <scratch>/<name>.orig`), make that one edit in place, run the test alone by its
+  name pattern and its file and see it fail, copy the file back (`cp <scratch>/<name>.orig <file>`),
+  run it again and see it pass, and check with `git status --short` that the file is as before and no
+  untracked file is outside `openspec/` (T-1's failing run leaves `test-suite-<pid>.json` and
+  `test-suite-<pid>/` in the worktree root: remove them with `rm -r -- <those two names>` before the
+  copy back, D-14). Never `git checkout`, `git restore`, `git stash`, `git reset` or `git clean`.
+  `proof/mutations.md` holds one row per row of D-14's table, new and changed (60):
   `| <test name> | <file>#<function> | <the edit, one line> | <failing run's suite: line> | <passing
   run's suite: line> |`. No mutation is committed. A task's Check includes its tests' rows.
 - Each test file a phase touches is also run alone before the phase gate, its output in
@@ -122,12 +126,13 @@ Files: `plugins/openspec/hooks/train-loop.mjs` (`departTrain`, `updateTrain`, `w
 `delivery-train-after` and `delivery-train-archives`, `scripts/test-map.json`, `docs/openspec-flow.md`.
 `boardedSet`, `depart`, `parseDepart`, `leaveProblem` and `parseTrainRecord` are not touched.
 
-- [ ] 3.1 Conductor: commit the staged merge of `origin/main` at `d2ca7f80` together with this revision
-  of `proposal.md`, `design.md`, `tasks.md` and the spec deltas, and `proof/sibling-shape.md` (CLAUDE.md:
-  a merge that supersedes a plan decision edits the plan in the same commit); run each test file the
-  base added or changed since `ab50de69` (`git diff ab50de69..d2ca7f80 --stat -- '*.test.mjs'`) alone,
-  the `suite:` lines in `proof/base-tests.txt`; then the plan-readiness review and the owner's approval
-  of the revised plan (ADR 0032) before 3.2. Check: `git log -1 --format=%P c6310389` shows two parents, one
+- [ ] 3.1 Conductor: the merge of `origin/main` at `d2ca7f80` is committed in `c6310389` with the plan
+  revision of that round and `proof/sibling-shape.md` (CLAUDE.md: a merge that supersedes a plan
+  decision edits the plan in the same commit), and each test file the base added or changed since
+  `ab50de69` (`git diff ab50de69..d2ca7f80 --stat -- '*.test.mjs'`, sixteen files) ran alone, its
+  `suite:` line in `proof/base-tests.txt`; the later revisions of the plan (`22f66643` and the answer to
+  readiness attempt 5) are commits of their own under `openspec/changes/` only. What remains: the
+  plan-readiness review and the owner's approval of the revised plan (ADR 0032) before 3.2. Check: `git log -1 --format=%P c6310389` shows two parents, one
   of them `d2ca7f80`; `proof/base-tests.txt` holds a `0 fail` `suite:` line per file; `approval.md` is
   current.
 - [ ] 3.2 Add `reportingSuite({ fail, tests, taps, counter, passRuns })` to
@@ -282,23 +287,29 @@ holds the implementation of this change's `reviews-check` delta.
   stated.
 - [ ] 5.3 `openspec validate train-failure-record --type change --strict` and `claude plugin validate .`
   pass. Check: both exit 0, outputs in `proof/validate.txt`.
-- [ ] 5.4 Conductor: when `origin/main` moved since `d2ca7f80`, merge it; a moved name or shape edits
-  `proposal.md`, `design.md` and `tasks.md` in the merge's commit, and a rule of the base joined with a
-  rule of the branch gets a test of each side before the next review round (CLAUDE.md). Check:
+- [ ] 5.4 Conductor: when `origin/main` moved since `d2ca7f80`, merge it, its conflicts handed to the
+  tdd-implementer at once (the run's edit lock refuses the conducting session a product or test file);
+  a moved name or shape edits `proposal.md`, `design.md` and `tasks.md` in the merge's commit, and a
+  rule of the base joined with a rule of the branch gets a test of each side, written by the
+  tdd-implementer, before the next review round (CLAUDE.md). Check:
   `git merge-base --is-ancestor origin/main HEAD` exits 0.
 - [ ] 5.5 The mutation proofs of phases 1 and 2, then the whole table: each of the sixteen tests of
   phases 1 and 2 in D-14 (T-1 to T-6 and T-35 to T-38 in `plugins/openspec/hooks/test-suite.test.mjs`;
   T-17, T-19, T-20, T-21, T-39 and T-40 in `plugins/openspec/hooks/delivery-train-archives.test.mjs`)
   proved with the edit D-14 names, applied and undone by copying the file to the scratch folder and
-  back as the rules of this round say, one row each in `proof/mutations.md`. Check: each of the sixteen
-  rows has a failing and a passing `suite:` line; `git status --short` shows `scripts/test-suite.mjs`,
-  `scripts/test-suite-failed.mjs` and `plugins/openspec/hooks/train-loop.mjs` unmodified; and the
-  table's row count equals the count of rows marked new in D-14's table (phases 1 to 4: 16 for phases
-  1 and 2, and every new test of phases 3 and 4 with T-41).
+  back as the rules of this round say, one row each in `proof/mutations.md`; right after T-1's failing
+  run, `test-suite-<pid>.json` and `test-suite-<pid>/` removed from the worktree root (D-14). Check:
+  each of the sixteen rows has a failing and a passing `suite:` line; `git status --short` shows
+  `scripts/test-suite.mjs`, `scripts/test-suite-failed.mjs` and `plugins/openspec/hooks/train-loop.mjs`
+  unmodified and no untracked file outside `openspec/`; and `proof/mutations.md` holds one row per row
+  of D-14's table, new and changed: 60 (16 of phases 1 and 2; 44 of phases 3 and 4, the 30 of tasks
+  3.3 to 3.11 and the 14 of tasks 4.2 to 4.6, T-14, T-27 and T-28 included).
 - [ ] 5.6 Conductor: `proof/depart-time.txt` (3.9) and the evidence gate's line for
-  `delivery-train-depart.test.mjs` read against the 180 s of `CONTRIBUTING.md`; past 160 s the new
-  `train-failure-record` tests move to `plugins/openspec/hooks/delivery-train-report.test.mjs` (no test
-  renamed), with the map edit in the same commit, and 5.7 applies. Check: the time is in `evidence.md`,
+  `delivery-train-depart.test.mjs` read against the 180 s of `CONTRIBUTING.md`; past 160 s the
+  conducting session hands the split to the tdd-implementer (the run's edit lock refuses it a test file
+  or `scripts/test-map.json`): the new `train-failure-record` tests move to
+  `plugins/openspec/hooks/delivery-train-report.test.mjs` (no test renamed), with the map edit in the
+  same commit, and 5.7 applies. Check: the time is in `evidence.md`,
   under 160 s or with the split done.
 - [ ] 5.7 Only when 5.6 split the file: `node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs`
   green, its output in `proof/test-tmp.txt` (a pull request that adds a test file under `plugins/` runs it

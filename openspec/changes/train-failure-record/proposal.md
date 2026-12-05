@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=3 commit=22f66643dd2a321bc5e1c51933b0a9e9e0490b33 -->
+<!-- devkit-stage proposal result=passed attempt=4 commit=14a5edc55fb5b61ce278d1976e9ba200153e4452 -->
 # Proposal
 
 Change: `train-failure-record` · Date: 2026-12-04, revised 2026-12-05 · Owner: Kaue (chacal88) · PRD /
@@ -143,6 +143,6 @@ Exit criteria: every phase gate green (`node scripts/test-suite.mjs --own-files 
 `python3 scripts/check.py`), `openspec validate train-failure-record --type change --strict`,
 `claude plugin validate .`, the two whole-suite runs `CONTRIBUTING.md` asks of a change to
 `scripts/test-suite.mjs` and to a fixtures module, the real runs of the departure, of `devkit-reviews`
-and of the runner covering every case the plan declares, one mutation row per new test in
-`proof/mutations.md`, and a `pass` `train head` row in `evidence.md` (`train-head.mjs`, ADR 0046), all
+and of the runner covering every case the plan declares, one mutation row per test of `design.md` D-14's table, new
+or changed (60), in `proof/mutations.md`, and a `pass` `train head` row in `evidence.md` (`train-head.mjs`, ADR 0046), all
 before the first review round.
