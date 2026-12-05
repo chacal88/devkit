@@ -350,3 +350,7 @@ the archive, never edited here.
   `specs/commit-attribution/spec.md` into `openspec/specs/commit-attribution/spec.md`.
 - After the release is installed, the next change's commits made by the installed agent show the block
   separated (`git log --format='%h %(trailers:key=Co-Authored-By)'`), checked in that change's retro.
+- Retro: propose a roadmap line for the accepted gap: after the commit agent returns `refused` from the
+  confirmation, the loop's next `push` reads git, not the `Outcome:` line, and would push the refused commit
+  (outside this change's scope, accepted by the coordinator at the plan approval, 2026-12-05). The real run's
+  hook case states it in one line of `evidence.md`.
