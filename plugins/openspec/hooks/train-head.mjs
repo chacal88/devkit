@@ -1,0 +1,252 @@
+#!/usr/bin/env node
+// train-head: the join a delivery train and the simulated train head share (ADR 0022, ADR [train-head-gate]), and the step of a change
+// that adds a decision record. The train's build and the step join heads here, so the head the step proves is the head the train builds.
+//
+//   node train-head.mjs [--output <file>]
+//
+// From the change's checkout: the project's `devkit.delivery.train_head` command, run in a worktree at origin/<base> with the branch's
+// committed head joined. One JSON on stdout; the worktree is removed however the run ends. Exit 0 passed or not needed, 1 the command
+// failed, 2 the head conflicts, 3 error or usage, 128 + n interrupted.
+
+import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { constants, tmpdir } from 'node:os';
+import { basename, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { StringDecoder } from 'node:string_decoder';
+import { spawn, spawnSync } from 'node:child_process';
+import { spawnGit, findRoot, readTrainSetting, readTrainHeadSetting, resolveChange, changeSchema } from './guard.mjs';
+import { RELEASE_FILE, ShipConfigError, gitFacts, stalenessBase, isDevkitScript, trainHeadOf } from './deliver-check.mjs';
+import { cleanOf } from './change-loop.mjs';
+
+const SELF = fileURLToPath(import.meta.url);
+const RELEASE_MERGE = join(dirname(SELF), 'release-merge.mjs');
+const MAX_BUFFER = 256 * 1024 * 1024;
+const TAIL_LINES = 80;
+const SCRATCH_PREFIX = 'devkit-train-head-';
+const OWNER_FILE = 'owner.pid';
+const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
+const USAGE = 'usage: train-head.mjs [--output <file>]';
+
+// The head could not be built: the worktree was not added, or the join answered neither joined nor not resolvable.
+export class JoinError extends Error {
+  constructor(message) { super(message); this.name = 'JoinError'; }
+}
+
+// What a failed process said first: stderr, else stdout.
+const firstLine = (r) => String(r.stderr || r.stdout || '').trim().split('\n')[0];
+
+// A detached worktree `wt` at origin/<base> with each entry's head joined in order (`release-merge.mjs --merge`):
+// { wt, joined: [entry], conflicted: [{ entry, out, stderr }] }, `conflicted` the joins that exit 2, `out` their JSON or null.
+export function joinHead({ root, env, base, wt, list }) {
+  const added = spawnGit(['worktree', 'add', '-q', '--detach', wt, `origin/${base}`], { cwd: root, env, encoding: 'utf8', maxBuffer: MAX_BUFFER });
+  if (added.status !== 0) throw new JoinError(`git worktree add -q --detach ${wt} origin/${base} failed: ${firstLine(added) || `exit ${added.status}`}`);
+  const joined = [];
+  const conflicted = [];
+  for (const entry of list) {
+    const r = spawnSync(process.execPath, [RELEASE_MERGE, '--merge', entry.head, '--json'], { cwd: wt, env, encoding: 'utf8', maxBuffer: MAX_BUFFER });
+    let out = null;
+    try { out = JSON.parse(r.stdout); } catch { /* human output */ }
+    if (r.status === 0) joined.push(entry);
+    else if (r.status === 2) conflicted.push({ entry, out, stderr: r.stderr });
+    else throw new JoinError(`joining ${entry.label ?? `#${entry.number} (${entry.id})`} failed with exit ${r.status}: ${firstLine(r)}`);
+  }
+  return { wt, joined, conflicted };
+}
+
+export function dropHead(root, env, wt) {
+  spawnGit(['worktree', 'remove', '--force', wt], { cwd: root, env, encoding: 'utf8', maxBuffer: MAX_BUFFER });
+  rmSync(wt, { recursive: true, force: true });
+}
+
+// What an exit 2 of the join means to the step. A join that names an error refused the head by a rule a merge of the base runs
+// too; one that names only paths is a conflict, of the product paths, or of every path when all are release files.
+export function classifyJoin(out, stderr) {
+  const conflicts = out?.conflicts ?? [];
+  if (out?.error) return { kind: 'error', error: out.error, conflicts };
+  if (conflicts.length) {
+    const product = conflicts.filter((p) => !RELEASE_FILE.test(p));
+    return { kind: 'conflict', conflicts: product.length ? product : conflicts };
+  }
+  return { kind: 'error', error: String(stderr ?? '').trim().split('\n')[0] || 'the join failed with exit 2 and named nothing', conflicts: [] };
+}
+
+// ---------------------------------------------------------------- the step
+
+const git = (cwd, env, ...args) => spawnGit(args, { cwd, env, encoding: 'utf8', maxBuffer: MAX_BUFFER });
+
+// Whether the process `pid` is gone. One this user may not signal is there.
+function isGone(pid) {
+  try { process.kill(pid, 0); } catch (e) { return e.code === 'ESRCH'; }
+  return false;
+}
+
+// The pid the owner file of the scratch folder `folder` names, or null.
+function ownerOf(folder) {
+  let text;
+  try { text = readFileSync(join(folder, OWNER_FILE), 'utf8').trim(); } catch { return null; }
+  return /^\d+$/.test(text) ? Number(text) : null;
+}
+
+// Removes the worktrees a killed run left: each registered one whose scratch folder names an owner that is gone. Their paths.
+export function sweepHeads(root, env) {
+  const listed = git(root, env, 'worktree', 'list', '--porcelain');
+  const paths = String(listed.stdout ?? '').split('\n').filter((l) => l.startsWith('worktree ')).map((l) => l.slice('worktree '.length));
+  return paths.filter((path) => {
+    const folder = dirname(path);
+    if (!basename(folder).startsWith(SCRATCH_PREFIX)) return false;
+    const owner = ownerOf(folder);
+    if (owner === null || !isGone(owner)) return false;
+    dropHead(root, env, path);
+    rmSync(folder, { recursive: true, force: true });
+    return true;
+  });
+}
+
+// The unnumbered records of `adrs` the commit `head` holds under a number: { from, to } where its folder there holds exactly one.
+function numberedAt(root, env, head, adrs) {
+  return adrs.filter((from) => !/^\d{4}-/.test(basename(from))).flatMap((from) => {
+    const names = String(git(root, env, 'ls-tree', '--name-only', head, `${dirname(from)}/`).stdout ?? '').split('\n').map((p) => basename(p));
+    const found = names.filter((name) => /^\d{4}-/.test(name) && name.slice(5) === basename(from));
+    return found.length === 1 ? [{ from, to: `${dirname(from)}/${found[0]}` }] : [];
+  });
+}
+
+const lastLines = (text, count) => text.split('\n').slice(-count).join('\n');
+
+// `command` through the shell in `cwd`, in a process group of its own that `signals.stop` ends: { exit, tail }, `exit` its code
+// (null when a signal ended it) and `tail` the last lines of stdout and stderr as they came; `output`, when given, gets all of both.
+async function runDeclared({ cwd, command, env, output, signals }) {
+  if (output) mkdirSync(dirname(output), { recursive: true });
+  const file = output ? openSync(output, 'w') : null;
+  try {
+    return await new Promise((resolve, reject) => {
+      const child = spawn('sh', ['-c', command], { cwd, env: cleanOf(env), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+      let kept = '';
+      for (const stream of [child.stdout, child.stderr]) {
+        const decoder = new StringDecoder('utf8');
+        stream.on('data', (chunk) => {
+          if (file !== null) writeFileSync(file, chunk);
+          kept = lastLines(kept + decoder.write(chunk), TAIL_LINES + 1);
+        });
+      }
+      signals.stop = () => {
+        try { process.kill(-child.pid, 'SIGTERM'); } catch (e) { if (e.code !== 'ESRCH') throw e; }
+      };
+      child.on('error', reject);
+      child.on('close', (exit) => resolve({ exit, tail: lastLines(kept.replace(/\n+$/, ''), TAIL_LINES) }));
+    });
+  } finally {
+    signals.stop = null;
+    if (file !== null) closeSync(file);
+  }
+}
+
+const answer = (code, result, extra) => ({ code, out: { version: 1, result, ...extra } });
+const refusal = (error) => answer(3, 'error', { error });
+const notNeeded = (why) => answer(0, 'not-needed', { why });
+
+// Whether the step applies to the checkout `root`: { done } with its answer when it does not or cannot, else { facts, trainHead, id }.
+function applies(root, env) {
+  const facts = gitFacts(root, { base: stalenessBase(root, env, null) });
+  if (!readTrainSetting(root).suite) return { done: notNeeded('no-train') };
+  const setting = readTrainHeadSetting(root);
+  if (!setting.command && !setting.problem) return { done: notNeeded('no-setting') };
+  const change = resolveChange(root, env);
+  if (!change?.name) return { done: refusal(`cannot tell the change of this checkout${change?.ambiguous ? ` : one of ${change.ambiguous.join(', ')}` : ''}`) };
+  if (!isDevkitScript(changeSchema(root, change.name))) return { done: notNeeded('no-train') };
+  let trainHead;
+  try { trainHead = trainHeadOf(root, facts, { trainOn: true }); } catch (e) {
+    if (!(e instanceof ShipConfigError)) throw e;
+    return { done: refusal(e.message) };
+  }
+  return trainHead ? { facts, trainHead, id: change.name } : { done: notNeeded('no-adr') };
+}
+
+// The branch head joined onto origin/<base> in `report.worktree` and the declared command run there: the exit code, `report` filled.
+async function onHead({ root, env, id, output, signals, report }) {
+  const end = (code, result, extra = {}) => { Object.assign(report, { result, ...extra }); return code; };
+  const interrupted = () => end(128 + constants.signals[signals.received], 'interrupted', { signal: signals.received });
+  const entry = { kind: 'change', id, head: report.branchHead, label: `the branch head ${report.branchHead.slice(0, 7)}` };
+  let built;
+  try { built = joinHead({ root, env, base: report.base, wt: report.worktree, list: [entry] }); } catch (e) {
+    if (!(e instanceof JoinError)) throw e;
+    return end(3, 'error', { error: e.message });
+  }
+  const [conflicted] = built.conflicted;
+  if (conflicted) {
+    const { kind, conflicts, error } = classifyJoin(conflicted.out, conflicted.stderr);
+    return kind === 'conflict' ? end(2, 'conflict', { conflicts }) : end(3, 'error', { error, conflicts });
+  }
+  report.head = git(report.worktree, env, 'rev-parse', 'HEAD').stdout.trim();
+  report.numbered = numberedAt(root, env, report.head, report.adrs);
+  // The join is synchronous: a signal that came during it is dispatched only once the event loop turns.
+  await new Promise((resolve) => { setImmediate(resolve); });
+  if (signals.received) return interrupted();
+  process.stderr.write(`train-head: running ${report.command} in ${report.worktree}\n`);
+  const run = await runDeclared({ cwd: report.worktree, command: report.command, env, output, signals });
+  report.tail = run.tail;
+  if (signals.received) return interrupted();
+  report.exit = run.exit;
+  return run.exit === 0 ? end(0, 'passed') : end(1, 'failed');
+}
+
+// The step in the change's checkout `root`: { code, out }. `signals.received` is the signal that stops it, as its handler records it;
+// `signals.stop`, set while the command runs, ends the command.
+export async function runTrainHead({ root, env = process.env, output = null, signals = { received: null } }) {
+  const found = applies(root, env);
+  if (found.done) return found.done;
+  const { facts, trainHead, id } = found;
+  if (facts.dirty.length) return refusal(`uncommitted changes outside openspec/: ${facts.dirty.join(', ')}`);
+  const fetched = git(root, env, 'fetch', '-q', 'origin', facts.base);
+  if (fetched.status !== 0) return refusal(`git fetch origin ${facts.base} failed: ${firstLine(fetched) || `exit ${fetched.status}`}`);
+
+  const baseSha = git(root, env, 'rev-parse', `origin/${facts.base}`).stdout.trim();
+  const swept = sweepHeads(root, env);
+  const scratch = mkdtempSync(join(tmpdir(), SCRATCH_PREFIX));
+  const report = {
+    version: 1, result: null, why: null, command: trainHead.command, base: facts.base, baseSha, branchHead: facts.head, head: null,
+    adrs: trainHead.adrs, numbered: [], conflicts: [], exit: null, output, tail: '', worktree: join(scratch, 'head'), removed: false, swept, error: null,
+  };
+  let code;
+  try {
+    writeFileSync(join(scratch, OWNER_FILE), `${process.pid}\n`);
+    code = await onHead({ root, env, id, output, signals, report });
+  } finally {
+    dropHead(root, env, report.worktree);
+    git(root, env, 'worktree', 'prune');
+    rmSync(scratch, { recursive: true, force: true });
+  }
+  report.removed = true;
+  return { code, out: report };
+}
+
+// ---------------------------------------------------------------- the command line
+
+async function main(argv, cwd) {
+  if (!(argv.length === 0 || (argv.length === 2 && argv[0] === '--output'))) return refusal(USAGE);
+  const root = findRoot(cwd);
+  if (!root) return refusal(`no openspec/changes in ${cwd} or above it`);
+  const signals = { received: null, stop: null };
+  for (const name of SIGNALS) {
+    process.on(name, () => {
+      signals.received ??= name;
+      signals.stop?.();
+    });
+  }
+  try {
+    return await runTrainHead({ root, env: process.env, output: argv[1] ?? null, signals });
+  } catch (e) {
+    return refusal(e instanceof Error ? e.message : String(e));
+  }
+}
+
+function isMain() {
+  try { return realpathSync(process.argv[1]) === SELF; } catch { return false; }
+}
+
+if (isMain()) {
+  main(process.argv.slice(2), process.cwd()).then(({ code, out }) => {
+    process.stdout.write(`${JSON.stringify(out, null, 2)}\n`);
+    process.exitCode = code;
+  });
+}

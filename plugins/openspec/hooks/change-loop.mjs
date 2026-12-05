@@ -1076,6 +1076,16 @@ const rejoinBrief = (detail) => `train ${detail.train} took this change off (${d
   + `merge origin/${detail.base} into the branch with \`node release-merge.mjs --base ${detail.base}\` when only release files conflict, else with \`git merge origin/${detail.base}\`, `
   + `and ${detail.why === 'red' ? 'fix the failure below' : `resolve ${(detail.paths ?? []).join(', ')}`}, test first; the record says ${JSON.stringify({ why: detail.why, paths: detail.paths, failure: detail.failure })}`;
 
+// The brief of `fix-train-head` (train-head-gate D-7): the change fails on its simulated train head, by a red run of the declared command or by a conflict with the base.
+const trainHeadBrief = (detail) => `${detail.why === 'red'
+  ? `the declared command \`${detail.command}\` fails on the simulated train head (origin/${detail.base} with this branch joined as the train joins it; the join numbers the change's ADR and rewrites its citations): `
+    + 'find the test that reads text the join rewrites, fix it test first so it holds on both heads, within the approved tasks'
+  : `this branch conflicts with origin/${detail.base} on the simulated train head in ${(detail.paths ?? []).join(', ')}: `
+    + `merge origin/${detail.base} into the branch with \`node release-merge.mjs --base ${detail.base}\` when only release files conflict, else with \`git merge origin/${detail.base}\`, resolve those paths, and keep every test green`
+}; the evidence is recorded again after you`;
+// The hand-offs whose brief is written from the row's facts; every other one names its step and carries them as JSON.
+const BRIEFS = { 'rejoin-train': rejoinBrief, 'fix-train-head': trainHeadBrief };
+
 const detailOf = (next) => {
   const { actor, agent, askable, blockedState, ...rest } = next; // eslint-disable-line no-unused-vars
   return rest;
@@ -1102,6 +1112,7 @@ const ROWS = {
   'resolve-release-conflict': handOff('implementation', 'tdd-implementer'),
   'resolve-base-conflict': handOff('implementation', 'tdd-implementer'),
   'rejoin-train': handOff('implementation', 'tdd-implementer'),
+  'fix-train-head': handOff('implementation', 'tdd-implementer'),
   'renumber-adr': handOff('implementation', 'tdd-implementer'),
   commit: handOff('delivery', 'commit-and-pr'),
   'open-pr': handOff('delivery', 'commit-and-pr'),
@@ -1488,7 +1499,7 @@ export function decide(facts) {
       }
     }
     const detail = detailOf(row.next);
-    if (spec.role) return agent(spec.stage, spec.role, step, step === 'rejoin-train' ? rejoinBrief(detail) : `step ${step} ${JSON.stringify(detail)}`, detail, row.next.agent);
+    if (spec.role) return agent(spec.stage, spec.role, step, BRIEFS[step]?.(detail) ?? `step ${step} ${JSON.stringify(detail)}`, detail, row.next.agent);
     if (spec.session) {
       // An owner's forced merge (forced-merge-path D-6): the session tells the owner what it found, as the message that ends the turn.
       const forced = row.next.forced;

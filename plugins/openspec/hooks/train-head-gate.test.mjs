@@ -1,0 +1,406 @@
+// node scripts/test-suite.mjs plugins/openspec/hooks/train-head-gate.test.mjs
+// train-head-gate (ADR [train-head-gate]): the setting, the delivery checker's row and steps, and the loop's hand-off.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { tmpFolder } from './test-tmp.mjs';
+import { git, gitRepo, put, commitAll, proposalWith, fakeGh } from './test-fixtures.mjs';
+import { decideRow } from './delivery-models-fixtures.mjs';
+import { actorOf } from './conduct-check.mjs';
+import { state, open, acRow, ownReviews } from './deliver-check-fixtures.mjs';
+import * as guard from './guard.mjs';
+import { addedAdrs, trainHeadOf, trainHeadRow, gitFacts, tasksItem, nextStep, collectState, renderHuman, ShipConfigError } from './deliver-check.mjs';
+import { classifyJoin } from './train-head.mjs';
+import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+
+fakeGitFile();
+
+const SUITE = 'npm test';
+const HEAD = 'node pin.test.mjs';
+const configText = ({ model = 'trunk', train = `"${SUITE}"`, key = `"${HEAD}"` } = {}) => `schema: devkit-lite\ndevkit:\n  delivery:\n    model: ${model}\n${
+  train === null ? '' : `    train: ${train}\n`}${key === null ? '' : `    train_head: ${key}\n`}`;
+const blockOf = (text) => guard.parseDevkitBlock(text);
+const settingOf = (key) => guard.trainHeadSetting(blockOf(configText({ key })));
+
+// ---------------------------------------------------------------- T1 to T3: the setting (D-1)
+
+test('train-head-gate T1 trainHeadSetting reads the key; no key, an empty value and a null block give none', () => {
+  assert.deepEqual(settingOf(`"${HEAD}"`), { command: HEAD, problem: null });
+  assert.deepEqual(settingOf('node pin.test.mjs # the own tests'), { command: HEAD, problem: null });
+  for (const key of [null, '""', "''", '']) assert.deepEqual(settingOf(key), { command: null, problem: null }, String(key));
+  assert.deepEqual(guard.trainHeadSetting(null), { command: null, problem: null });
+});
+
+test('train-head-gate T2 an unclosed quote and a value holding a pipe are problems naming delivery-train-head, the unclosed quote first', () => {
+  const problem = (kind, value) => ({ command: null, problem: { kind, setting: 'delivery-train-head', value } });
+  assert.deepEqual(settingOf('"npm test'), problem('unknown', 'npm test'));
+  assert.deepEqual(settingOf('"npm test\\"'), problem('unknown', 'npm test"'));
+  assert.deepEqual(settingOf('"npm test | tee out.txt"'), problem('pipe', 'npm test | tee out.txt'));
+  assert.deepEqual(settingOf('"npm test | tee out.txt'), problem('unknown', 'npm test | tee out.txt'));
+});
+
+test('train-head-gate T3 the key changes neither the train nor the live reader; readTrainHeadSetting reads the file, and a missing file is none', () => {
+  const text = (key) => `${configText({ key })}    live: "npm run live"\n`;
+  assert.deepEqual(guard.trainSetting(blockOf(text('"x'))), guard.trainSetting(blockOf(text(null))));
+  assert.deepEqual(guard.liveSetting(blockOf(text('"x'))), guard.liveSetting(blockOf(text(null))));
+  const root = tmpFolder('devkit-train-head-config-');
+  assert.deepEqual(guard.readTrainHeadSetting(root), { command: null, problem: null });
+  put(root, { 'openspec/config.yaml': text(`"${HEAD}"`) });
+  assert.deepEqual(guard.readTrainHeadSetting(root), { command: HEAD, problem: null });
+});
+
+// ---------------------------------------------------------------- T4 to T7: which change, and the row (D-2 to D-4)
+
+const OLD_ADRS = { 'docs/adr/0001-old.md': '# one\n', 'docs/adr/0002-gone.md': '# two\n' };
+// A repository whose origin/main is its first commit, on branch ship/feat.
+function branched({ config = configText(), changes = {}, files = {} } = {}) {
+  const root = gitRepo({ config, changes, files: { ...OLD_ADRS, 'src/a.txt': 'a\n', ...files } });
+  git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git(root, 'switch', '-q', '-c', 'ship/feat');
+  return root;
+}
+const adding = (root, files) => { put(root, files); return commitAll(root, 'add'); };
+const factsOf = (root, base = 'main') => gitFacts(root, { base });
+
+test('train-head-gate T4 addedAdrs: the records the branch adds directly under a records folder count, numbered or not; every other path does not', () => {
+  const root = branched();
+  put(root, { 'docs/adr/0001-old.md': '# one, edited\n' });
+  git(root, 'rm', '-q', 'docs/adr/0002-gone.md');
+  adding(root, {
+    'docs/decisions/0009-y.md': '# y\n', 'docs/adr/x.md': '# x\n', 'docs/adr/README.md': '# r\n', 'docs/decisions/Index.md': '# i\n',
+    'docs/adr/sub/z.md': '# z\n', 'docs/adr/notes.txt': 'n\n', 'docs/other.md': '# o\n',
+  });
+  assert.deepEqual(addedAdrs(root, factsOf(root)), ['docs/adr/x.md', 'docs/decisions/0009-y.md']);
+  put(root, { 'docs/adr/uncommitted.md': '# u\n' });
+  assert.deepEqual(addedAdrs(root, factsOf(root)), ['docs/adr/x.md', 'docs/decisions/0009-y.md']);
+});
+
+test('train-head-gate T5 addedAdrs is empty with no base, no origin/<base>, no head, a head in the base and a record the base added and the branch merged', () => {
+  const root = branched();
+  adding(root, { 'docs/adr/x.md': '# x\n' });
+  assert.deepEqual(addedAdrs(root, factsOf(root)), ['docs/adr/x.md']);
+  assert.deepEqual(addedAdrs(root, factsOf(root, null)), []);
+  assert.deepEqual(addedAdrs(root, factsOf(root, 'nowhere')), []);
+  assert.deepEqual(addedAdrs(root, { ...factsOf(root), head: null }), []);
+  git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  assert.deepEqual(addedAdrs(root, factsOf(root)), []);
+
+  const merged = branched();
+  adding(merged, { 'src/a.txt': 'changed\n' });
+  git(merged, 'switch', '-q', 'main');
+  adding(merged, { 'docs/adr/from-base.md': '# b\n' });
+  git(merged, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git(merged, 'switch', '-q', 'ship/feat');
+  git(merged, 'merge', '-q', '--no-ff', '-m', 'merge main', 'main');
+  assert.deepEqual(addedAdrs(merged, factsOf(merged)), []);
+});
+
+test('train-head-gate T6 trainHeadOf: null without a train, without the key or without an added record; the command, the records and the base with all three', () => {
+  const root = branched();
+  assert.equal(trainHeadOf(root, factsOf(root), { trainOn: true }), null, 'no added record');
+  adding(root, { 'docs/adr/x.md': '# x\n' });
+  assert.equal(trainHeadOf(root, factsOf(root), { trainOn: false }), null, 'no train');
+  assert.deepEqual(trainHeadOf(root, factsOf(root), { trainOn: true }), { command: HEAD, adrs: ['docs/adr/x.md'], base: 'main' });
+  put(root, { 'openspec/config.yaml': configText({ key: null }) });
+  assert.equal(trainHeadOf(root, factsOf(root), { trainOn: true }), null, 'no key');
+});
+
+test('train-head-gate T6 trainHeadOf refuses an unclosed value and a value holding a pipe, each only with the train on, naming the setting and the value', () => {
+  const root = branched();
+  const cases = [
+    ['"npm test', /^openspec\/config\.yaml: devkit\.delivery\.train_head: "npm test" opens a quote it never closes$/],
+    ['"npm test | tee out.txt"', /^openspec\/config\.yaml: devkit\.delivery\.train_head: "npm test \| tee out\.txt" holds a "\|", which a cell of the evidence table cannot hold$/],
+  ];
+  for (const [key, message] of cases) {
+    put(root, { 'openspec/config.yaml': configText({ key }) });
+    assert.equal(trainHeadOf(root, factsOf(root), { trainOn: false }), null, key);
+    assert.throws(() => trainHeadOf(root, factsOf(root), { trainOn: true }), (e) => e instanceof ShipConfigError && message.test(e.message), key);
+  }
+});
+
+const row = (result, { first = 'train head', command = HEAD, close = ' |' } = {}) => `| ${first} | \`${command}\` | ${result}${close}\n`;
+const table = (...rows) => `### Gates\n| gate | command | result |\n|---|---|---|\n${rows.join('')}`;
+const SHA7 = 'abc1234';
+const SHA40 = '0123456789abcdef0123456789abcdef01234567';
+const ran = (base = SHA7, branch = SHA40) => `(base ${base}, branch ${branch})`;
+const read = (...rows) => trainHeadRow(table(...rows), HEAD);
+const MISSING = { row: 'missing', paths: [] };
+
+test('train-head-gate T7 trainHeadRow reads pass, red and conflict with its paths', () => {
+  assert.deepEqual(read(row(`pass: 3 tests ${ran()}`)), { row: 'pass' });
+  assert.deepEqual(read(row(`PASS`, { first: ' Train Head (run 2) ' })), { row: 'pass' });
+  assert.deepEqual(read(row(`fail: pin.test.mjs ${ran()}`)), { row: 'red', paths: [], ranOn: { baseSha: SHA7, branchHead: SHA40 } });
+  assert.deepEqual(read(row(`conflict: \`src/a.mjs\`, \`b.txt\` against \`${HEAD}\` ${ran(SHA40, SHA7)}`)), { row: 'conflict', paths: ['src/a.mjs', 'b.txt'], ranOn: { baseSha: SHA40, branchHead: SHA7 } });
+  assert.deepEqual(read(row('fail: `x.test.mjs`')), { row: 'red', paths: [], ranOn: null });
+});
+
+test('train-head-gate T7 trainHeadRow: another first cell, another command or another last cell makes no train-head row', () => {
+  assert.deepEqual(read(row('pass', { first: '1.4' })), MISSING);
+  assert.deepEqual(read(row('pass', { first: 'the train head' })), MISSING);
+  assert.deepEqual(read(row('pass', { command: 'node other.mjs' })), MISSING);
+  assert.deepEqual(read(row('skipped')), MISSING);
+});
+
+test('train-head-gate T7 trainHeadRow: a passing row wins over a failing one, and of two failing rows the last in file order is read', () => {
+  assert.deepEqual(read(row('fail: x'), row('pass'), row('conflict: `a`')), { row: 'pass' });
+  assert.deepEqual(read(row('fail: x'), row('conflict: `a`')), { row: 'conflict', paths: ['a'], ranOn: null });
+  assert.deepEqual(read(row('conflict: `a`'), row('fail: x')), { row: 'red', paths: [], ranOn: null });
+});
+
+test('train-head-gate T7 trainHeadRow: an empty text and a text with no table are missing, and a row with no closing pipe is read', () => {
+  assert.deepEqual(trainHeadRow('', HEAD), MISSING);
+  assert.deepEqual(trainHeadRow(`# Evidence\n\ntrain head \`${HEAD}\` pass\n`, HEAD), MISSING);
+  assert.deepEqual(read(row('pass', { close: '' })), { row: 'pass' });
+  assert.deepEqual(trainHeadRow(`\`\`\`\n${table(row('pass'))}`, HEAD), { row: 'pass' });
+});
+
+test('train-head-gate T7 trainHeadRow: ranOn needs both shas, each 7 to 40 lowercase hex digits', () => {
+  for (const cell of ['(base abc1234)', '(branch abc1234)', ran('abc123'), ran(`${SHA40}0`), ran('ABC1234'), ran(SHA7, 'zzzzzzz')]) {
+    assert.equal(read(row(`fail: x ${cell}`)).ranOn, null, cell);
+  }
+});
+
+// ---------------------------------------------------------------- T8 to T11: item 1, the steps and staleness (D-5, D-6)
+
+const OWN = 'node scripts/test-suite.mjs --own-files';
+const CHANGE = { '.openspec.yaml': 'schema: devkit-lite\n', 'proposal.md': proposalWith(['AC-1']), 'tasks.md': `## 1. First\n- [x] 1.1 code\n- [x] 1.2 Gate: \`${OWN}\` green\n` };
+const GATE_ROW = `| 1.2 | \`${OWN}\` | pass: ok |\n`;
+const evidenceText = (sha, rows) => `Commit: ${sha}\n\n# Evidence\n\n${table(...rows)}\n### Acceptance\n| AC | proof | result |\n|---|---|---|\n${acRow('AC-1', 'pass: t')}`;
+const prove = (root, sha, ...rows) => put(root, { 'openspec/changes/feat/evidence.md': evidenceText(sha, rows) });
+const needed = (command = HEAD) => ({ command, adrs: ['docs/adr/x.md'], base: 'main' });
+const found = (rowName, paths = [], command = HEAD) => ({ command, row: rowName, paths, base: 'main', adrs: ['docs/adr/x.md'] });
+const itemOne = (root, trainHead) => tasksItem(root, 'feat', factsOf(root), trainHead ? { trainHead } : {});
+const NO_ROW = `no passing simulated train head row in evidence.md for \`${HEAD}\``;
+
+test('train-head-gate T8 tasksItem: a missing row is open with its reason, a passing one is met', () => {
+  const root = branched({ changes: { feat: CHANGE } });
+  const sha = adding(root, { 'docs/adr/x.md': '# x\n' });
+  prove(root, sha, GATE_ROW);
+  const missing = itemOne(root, needed());
+  assert.equal(missing.status, 'open');
+  assert.equal(missing.reason, NO_ROW);
+  assert.deepEqual(missing.details, { unticked: [], missingGates: [], evidence: 'current', trainHead: found('missing') });
+  prove(root, sha, GATE_ROW, row('pass: ok'));
+  const met = itemOne(root, needed());
+  assert.equal(met.status, 'met');
+  assert.deepEqual(met.details.trainHead, found('pass'));
+  prove(root, sha, GATE_ROW, row('fail: pin.test.mjs'));
+  const red = itemOne(root, needed());
+  assert.deepEqual([red.status, red.reason, red.details.trainHead], ['open', NO_ROW, found('red')]);
+});
+
+test('train-head-gate T8 tasksItem: the row of the simulated head never stands for the gate row of the change itself; without a simulated head the details are as before', () => {
+  const root = branched({ changes: { feat: CHANGE } });
+  const sha = adding(root, { 'docs/adr/x.md': '# x\n' });
+  prove(root, sha, row('pass: ok', { command: OWN }));
+  const item = itemOne(root, needed(OWN));
+  assert.equal(item.status, 'open');
+  assert.deepEqual(item.details.missingGates, [OWN]);
+  assert.deepEqual(item.details.trainHead, found('pass', [], OWN));
+  const today = itemOne(root, null);
+  assert.equal(today.status, 'met');
+  assert.deepEqual(today.details, { unticked: [], missingGates: [], evidence: 'current' });
+});
+
+// ship/feat holds its record at F and merges the main commit B at M; C is a later main commit it has not merged.
+function mergedBase() {
+  const root = branched({ changes: { feat: CHANGE } });
+  const F = adding(root, { 'docs/adr/x.md': '# x\n' });
+  git(root, 'switch', '-q', 'main');
+  const B = adding(root, { 'src/main.txt': 'b\n' });
+  git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git(root, 'switch', '-q', 'ship/feat');
+  git(root, 'merge', '-q', '--no-ff', '-m', 'merge main', 'main');
+  const M = git(root, 'rev-parse', 'HEAD');
+  git(root, 'switch', '-q', 'main');
+  const C = adding(root, { 'src/later.txt': 'c\n' });
+  git(root, 'switch', '-q', 'ship/feat');
+  return { root, F, B, M, C };
+}
+
+const FAILING = [['conflict', 'conflict: `src/a.txt`', ['src/a.txt']], ['red', 'fail: pin.test.mjs', []]];
+
+test('train-head-gate T8 tasksItem: a failing row whose base commit the branch merged after the run is set aside', () => {
+  const { root, F, B, M } = mergedBase();
+  for (const [name, result] of FAILING) {
+    for (const [base, branch] of [[B, F], [B.slice(0, 7), F.slice(0, 7)]]) {
+      prove(root, M, GATE_ROW, row(`${result} ${ran(base, branch)}`));
+      const item = itemOne(root, needed());
+      assert.deepEqual([item.status, item.reason], ['open', NO_ROW], name);
+      assert.deepEqual(item.details.trainHead, { ...found('missing'), setAside: 'merged-base' }, name);
+    }
+  }
+});
+
+test('train-head-gate T8 tasksItem: a failing row is read as written on a rerun on the same base, an unmerged base, a sha that does not resolve or no recorded commits', () => {
+  const { root, F, B, M, C } = mergedBase();
+  const kept = {
+    'a rerun on the same base': ` ${ran(B, M)}`, 'a base the branch has not merged': ` ${ran(C, F)}`,
+    'a base sha that does not resolve': ` ${ran('deadbee', F)}`, 'a branch sha that does not resolve': ` ${ran(B, 'deadbee')}`, 'no recorded commits': '',
+  };
+  for (const [name, result, paths] of FAILING) {
+    for (const [label, tail] of Object.entries(kept)) {
+      prove(root, M, GATE_ROW, row(`${result}${tail}`));
+      assert.deepEqual(itemOne(root, needed()).details.trainHead, found(name, paths), `${name}: ${label}`);
+    }
+  }
+});
+
+const ITEM = (rowName, paths = [], extra = {}) => open({ trainHead: { ...found(rowName, paths), ...extra } });
+const NO_PR = open({ pr: null, none: true });
+const unproposed = (one) => state({ pr: null, items: { ...(one ? { 1: one } : {}), 5: NO_PR } });
+const TRAIN = { suite: SUITE, parts: [SUITE], kind: 'change', records: [], onTrain: null, carried: null, left: null };
+const boarding = (one) => state({ train: TRAIN, items: one ? { 1: one } : {} });
+const SCRIPT = fileURLToPath(new URL('./train-head.mjs', import.meta.url));
+const ASKED = { declared: HEAD, command: ['node', SCRIPT, '--output', 'openspec/changes/feat/proof/train-head.txt'] };
+
+test('train-head-gate T9 nextStep: a red row and a conflict row in current evidence are fix-train-head, each with its detail', () => {
+  const red = nextStep(unproposed(ITEM('red')));
+  assert.deepEqual(red, { step: 'fix-train-head', reason: `the simulated train head is red on \`${HEAD}\``, why: 'red', command: HEAD, paths: [], base: 'main' });
+  const conflict = nextStep(unproposed(ITEM('conflict', ['src/a.mjs', 'b.txt'])));
+  assert.deepEqual(conflict, { step: 'fix-train-head', reason: 'the branch conflicts with origin/main on the simulated train head: src/a.mjs, b.txt', why: 'conflict', command: HEAD, paths: ['src/a.mjs', 'b.txt'], base: 'main' });
+  const report = (next) => renderHuman({ change: 'feat', schema: 'devkit-lite', ship: 'pr', host: 'cli', head: null, items: [], met: 0, summary: 's', next });
+  assert.match(report(red), new RegExp(`^next: fix-train-head ${HEAD}$`, 'm'));
+  assert.match(report(conflict), /^next: fix-train-head src\/a\.mjs, b\.txt$/m);
+});
+
+test('train-head-gate T9 nextStep: fix-train-head comes after fix-defect and before verify, and only on current evidence', () => {
+  const defect = state({ items: { 1: ITEM('red'), 4: open({ defects: ['AC-1'] }) } });
+  assert.equal(nextStep(defect).step, 'fix-defect');
+  assert.equal(nextStep(unproposed(open({ trainHead: found('red'), missingGates: [OWN] }))).step, 'fix-train-head');
+  for (const evidence of ['stale', 'missing']) {
+    const next = nextStep(unproposed(open({ trainHead: found('red'), evidence })));
+    assert.deepEqual([next.step, next.trainHead], ['verify', ASKED], evidence);
+  }
+});
+
+test('train-head-gate T9 nextStep: with everything else met a missing or set-aside row is verify carrying the step, never open-pr or boarded', () => {
+  // `openItem` is the step of the same state when item 1 is open and names no simulated head: the third condition of the gates does not hold.
+  for (const [today, openItem, build] of [['open-pr', 'open-pr', unproposed], ['boarded', 'blocked', boarding]]) {
+    for (const one of [ITEM('missing'), ITEM('missing', [], { setAside: 'merged-base' })]) {
+      const next = nextStep(build(one));
+      assert.deepEqual([next.step, next.trainHead], ['verify', ASKED], today);
+    }
+    assert.equal(nextStep(build(open())).step, openItem, today);
+    assert.equal(nextStep(build()).step, today);
+    assert.deepEqual(nextStep(build({ status: 'met', details: { trainHead: found('pass') } })), nextStep(build()), 'a passing row adds nothing');
+  }
+});
+
+test('train-head-gate T9 nextStep: a verify of a change that needs no simulated head carries none, in a train project too', () => {
+  for (const build of [unproposed, boarding]) {
+    const next = nextStep(build(open({ evidence: 'stale' })));
+    assert.equal(next.step, 'verify');
+    assert.equal(Object.hasOwn(next, 'trainHead'), false);
+  }
+});
+
+// A change of a project on `config`, on ship/feat, whose branch commits `files`, with a GitHub that knows no pull request.
+function project({ config = configText(), files = { 'docs/adr/x.md': '# x\n' } } = {}) {
+  const root = branched({ config, changes: { feat: CHANGE } });
+  const sha = adding(root, files);
+  const gh = fakeGh();
+  gh.set('pr-view', { exit: 1, stderr: 'no pull requests found for branch "ship/feat"\n' });
+  gh.set('pr-list', { stdout: [] });
+  const env = { ...gh.env, DEVKIT_BRANCH: '', DEVKIT_CHANGE: '', GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_EVENT_PATH: '' };
+  return { root, sha, state: () => collectState(root, 'feat', { env }) };
+}
+
+test('train-head-gate T10 collectState asks the row of a change that adds a record in a train project with the key, and of no other', () => {
+  const asked = project().state();
+  assert.deepEqual(asked.items[0].details.trainHead, found('missing'));
+  const others = {
+    'no key': { config: configText({ key: null }) },
+    'no added record': { files: { 'src/a.txt': 'b\n' } },
+    'no train': { config: configText({ train: null }) },
+  };
+  for (const [label, options] of Object.entries(others)) assert.equal(Object.hasOwn(project(options).state().items[0].details, 'trainHead'), false, label);
+});
+
+// A proven and reviewed change whose branch also edits src/a.txt: every item but the pull request's is met.
+function proven() {
+  const p = project({ files: { 'docs/adr/x.md': '# x\n', 'src/a.txt': 'mine\n' } });
+  prove(p.root, p.sha, GATE_ROW, row(`pass: ok ${ran(p.sha, p.sha)}`));
+  put(p.root, ownReviews(p.sha));
+  commitAll(p.root, 'evidence and reviews');
+  const onMain = (files) => {
+    git(p.root, 'switch', '-q', 'main');
+    adding(p.root, files);
+    git(p.root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    git(p.root, 'switch', '-q', 'ship/feat');
+  };
+  const now = () => { const s = p.state(); return { evidence: s.items[0].details.evidence, row: s.items[0].details.trainHead.row, next: nextStep(s) }; };
+  return { ...p, onMain, now };
+}
+
+test('train-head-gate T11 the passing row stays current while the base moves alone, and goes stale with a product commit', () => {
+  const p = proven();
+  assert.deepEqual([p.now().evidence, p.now().row, p.now().next.step], ['current', 'pass', 'open-pr']);
+  p.onMain({ 'src/other.txt': 'theirs\n' });
+  assert.deepEqual([p.now().evidence, p.now().row, p.now().next.step], ['current', 'pass', 'open-pr']);
+  adding(p.root, { 'src/a.txt': 'mine again\n' });
+  const after = p.now();
+  assert.deepEqual([after.evidence, after.next.step, after.next.trainHead], ['stale', 'verify', ASKED]);
+});
+
+test('train-head-gate T11 a base merge that changes the own lines of the change stales the passing row', () => {
+  const p = proven();
+  p.onMain({ 'src/a.txt': 'theirs\n' });
+  assert.throws(() => git(p.root, 'merge', '-q', '--no-ff', '-m', 'merge main', 'main'));
+  adding(p.root, { 'src/a.txt': 'both\n' });
+  const after = p.now();
+  assert.deepEqual([after.evidence, after.next.step, after.next.trainHead], ['stale', 'verify', ASKED]);
+});
+
+// ---------------------------------------------------------------- T12: the loop's hand-off (D-7)
+
+const IMPLEMENTER = 'devkit-core:tdd-implementer';
+const handed = (why, paths) => decideRow('fix-train-head', { why, command: HEAD, paths, base: 'main' });
+
+test('train-head-gate T12 the loop hands fix-train-head to the implementer with the brief of a red run and of a conflict', () => {
+  const briefs = {
+    red: `the declared command \`${HEAD}\` fails on the simulated train head (origin/main with this branch joined as the train joins it; the join numbers the change's ADR and rewrites its citations): `
+      + 'find the test that reads text the join rewrites, fix it test first so it holds on both heads, within the approved tasks; the evidence is recorded again after you',
+    conflict: 'this branch conflicts with origin/main on the simulated train head in src/a.mjs, b.txt: merge origin/main into the branch with `node release-merge.mjs --base main` when only release files conflict, '
+      + 'else with `git merge origin/main`, resolve those paths, and keep every test green; the evidence is recorded again after you',
+  };
+  for (const [why, paths] of [['red', []], ['conflict', ['src/a.mjs', 'b.txt']]]) {
+    const action = handed(why, paths);
+    assert.deepEqual([action.kind, action.agent, action.step], ['agent', IMPLEMENTER, 'fix-train-head'], why);
+    assert.equal(action.stage.id ?? action.stage, 'implementation', why);
+    assert.ok(action.brief.includes(briefs[why]), `${why}: ${action.brief}`);
+    assert.deepEqual([action.detail.why, action.detail.command, action.detail.paths, action.detail.base], [why, HEAD, paths, 'main'], why);
+  }
+  assert.deepEqual(actorOf('fix-train-head'), { actor: 'subagent', agent: IMPLEMENTER });
+});
+
+// ---------------------------------------------------------------- T13: this repository's own setting and records (D-12)
+
+const REPO = fileURLToPath(new URL('../../../', import.meta.url));
+
+test('train-head-gate T13a this repository declares its own files\' tests as the run on the simulated train head', () => {
+  assert.deepEqual(guard.readTrainHeadSetting(REPO), { command: 'node scripts/test-suite.mjs --own-files', problem: null });
+});
+
+// ---------------------------------------------------------------- T15: what an exit 2 of the join means to the step (D-8)
+
+test('train-head-gate T15 classifyJoin: a join that names an error is an error, with its text and every path it names', () => {
+  const error = 'a manifest was edited beyond its version: a.json (description)';
+  assert.deepEqual(classifyJoin({ error, conflicts: ['a.json', 'src/x.mjs'] }, ''), { kind: 'error', error, conflicts: ['a.json', 'src/x.mjs'] });
+  assert.deepEqual(classifyJoin({ error: 'release.md: packs: missing', conflicts: [] }, 'ignored\n'), { kind: 'error', error: 'release.md: packs: missing', conflicts: [] });
+  assert.deepEqual(classifyJoin({ error: 'git commit failed: x' }, ''), { kind: 'error', error: 'git commit failed: x', conflicts: [] });
+});
+
+test('train-head-gate T15 classifyJoin: a join that names paths and no error is a conflict, of the product paths, or of every path when all are release files', () => {
+  assert.deepEqual(classifyJoin({ conflicts: ['CHANGELOG.md', 'src/x.mjs', 'docs/catalog.md', 'shared.txt'] }, ''), { kind: 'conflict', conflicts: ['src/x.mjs', 'shared.txt'] });
+  assert.deepEqual(classifyJoin({ conflicts: ['CHANGELOG.md', 'docs/catalog.md'] }, ''), { kind: 'conflict', conflicts: ['CHANGELOG.md', 'docs/catalog.md'] });
+});
+
+test('train-head-gate T15 classifyJoin: with no JSON the first stderr line is the error, and an answer that names nothing has a text of its own', () => {
+  assert.deepEqual(classifyJoin(null, '\nrelease-merge: boom\nsecond\n'), { kind: 'error', error: 'release-merge: boom', conflicts: [] });
+  const nothing = { kind: 'error', error: 'the join failed with exit 2 and named nothing', conflicts: [] };
+  assert.deepEqual(classifyJoin({ resolved: false, conflicts: [] }, ''), nothing);
+  assert.deepEqual(classifyJoin({ resolved: false }, '  \n'), nothing);
+  assert.deepEqual(classifyJoin(null, undefined), nothing);
+});

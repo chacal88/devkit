@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { spawnGit } from './guard.mjs';
+import { joinHead, dropHead, JoinError } from './train-head.mjs';
 import { collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, RELEASE_FILE, TRAIN_BRANCH } from './deliver-check.mjs';
 import { mergeSetup, ghError, withoutSetupPointer } from './merge-setup.mjs';
 import { readDevkitSettings, projectGate, render, normalizeLang, cleanOf, mainRoot, defaultBase, exitCodeOf } from './change-loop.mjs';
@@ -234,10 +235,7 @@ function underWay(ctx, prs) {
 
 // ---------------------------------------------------------------- the boarded set (D-3)
 
-const removeWorktree = (root, env, path) => {
-  gitRun(root, env, 'worktree', 'remove', '--force', path);
-  rmSync(path, { recursive: true, force: true });
-};
+const removeWorktree = dropHead;
 
 // The ids of the active changes a head holds.
 function activeAt(root, env, oid) {
@@ -324,19 +322,13 @@ const pathsDetail = (out, stderr) => {
 // A scratch worktree at origin/<base> with each head of `list` joined in order (`release-merge.mjs --merge`): { wt, joined,
 // left } where a join that conflicts takes its change off (`why: conflict`) and the build goes on.
 function build(ctx, scratch, name, list) {
-  const wt = join(scratch, name);
-  gitOut(ctx.root, ctx.env, 'worktree', 'add', '-q', '--detach', wt, `origin/${ctx.base}`);
-  const joined = [];
-  const left = [];
-  for (const entry of list) {
-    const r = run(wt, process.execPath, [RELEASE_MERGE, '--merge', entry.head, '--json'], ctx.env);
-    let out = null;
-    try { out = JSON.parse(r.stdout); } catch { /* human output */ }
-    if (r.status === 0) joined.push(entry);
-    else if (r.status === 2) left.push({ ...entry, why: 'conflict', detail: pathsDetail(out, r.stderr), failure: null });
-    else throw new TrainError(`joining #${entry.number} (${entry.id}) failed with exit ${r.status}: ${(r.stderr || r.stdout).trim().split('\n')[0]}`);
+  try {
+    const { wt, joined, conflicted } = joinHead({ root: ctx.root, env: ctx.env, base: ctx.base, wt: join(scratch, name), list });
+    return { wt, joined, left: conflicted.map(({ entry, out, stderr }) => ({ ...entry, why: 'conflict', detail: pathsDetail(out, stderr), failure: null })) };
+  } catch (e) {
+    if (e instanceof JoinError) throw new TrainError(e.message);
+    throw e;
   }
-  return { wt, joined, left };
 }
 
 const headOfWt = (ctx, wt) => gitOut(wt, ctx.env, 'rev-parse', 'HEAD');
