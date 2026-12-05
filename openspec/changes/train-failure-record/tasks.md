@@ -135,33 +135,33 @@ Files: `plugins/openspec/hooks/train-loop.mjs` (`departTrain`, `updateTrain`, `w
   plan-readiness review and the owner's approval of the revised plan (ADR 0032) before 3.2. Check: `git log -1 --format=%P c6310389` shows two parents, one
   of them `d2ca7f80`; `proof/base-tests.txt` holds a `0 fail` `suite:` line per file; `approval.md` is
   current.
-- [ ] 3.2 Add `reportingSuite({ fail, tests, taps, counter, passRuns })` to
+- [x] 3.2 Add `reportingSuite({ fail, tests, taps, counter, passRuns })` to
   `plugins/openspec/hooks/delivery-train-fixtures.mjs` (D-14). Check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-depart.test.mjs` and
   `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs` green with no test
   changed yet.
-- [ ] 3.3 `writeTrainRecord`: writes `renderDetails`'s text after an owner's tail with one budget per
+- [x] 3.3 `writeTrainRecord`: writes `renderDetails`'s text after an owner's tail with one budget per
   record, takes a left entry's `details` and `kept` and the record's `runFailures` (D-6, D-9); `leftOf`
   copies `details` and `kept`, never `run` (D-6); new `detailsOf` (D-6). T-16 written first;
   `delivery-train record: the record the departure writes parses back ...` unchanged. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-6 the details|delivery-train record)" plugins/openspec/hooks/delivery-train-archives.test.mjs`
   green; T-16's row in `proof/mutations.md`.
-- [ ] 3.4 `departTrain`, the passed end (D-7): `reportDir()`, the `test` closure's runs,
+- [x] 3.4 `departTrain`, the passed end (D-7): `reportDir()`, the `test` closure's runs,
   `findCulprit(..., r)`, the culprit's `run`, `detailed(dir, shownAs)`, the folder
   `openspec/trains/<n>/` and its `git add -f` only when it exists (D-4). T-7, T-8 and T-31 written
   first; `delivery-train AC-7: two changes that pass alone and fail together ...` and `delivery-train
   draft T17` and `T18` unchanged. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record AC-1 |delivery-train AC-7|delivery-train draft T1[78])" plugins/openspec/hooks/delivery-train-depart.test.mjs`
   green; three rows in `proof/mutations.md`.
-- [ ] 3.5 The limits through the departure: T-9a to T-9e (D-5, D-9), each its own test, red by its
+- [x] 3.5 The limits through the departure: T-9a to T-9e (D-5, D-9), each its own test, red by its
   mutation. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-7 " plugins/openspec/hooks/delivery-train-depart.test.mjs`
   green with five tests; five rows in `proof/mutations.md`.
-- [ ] 3.6 What a report does not change: T-10a to T-10d (D-1, D-6), each its own test, red by its
+- [x] 3.6 What a report does not change: T-10a to T-10d (D-1, D-6), each its own test, red by its
   mutation. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-8 " plugins/openspec/hooks/delivery-train-depart.test.mjs`
   green with four tests; four rows in `proof/mutations.md`.
-- [ ] 3.7 The emptied ends (D-4, D-7): `outside()`, `clearOutside()` at both calls of `emptied()`, the
+- [x] 3.7 The emptied ends (D-4, D-7): `outside()`, `clearOutside()` at both calls of `emptied()`, the
   leavers' details copied into `<git common dir>/devkit-trains/<n>/` named by absolute path. T-11a,
   T-11b, T-11c, T-22, T-23, T-32 and T-30 written first, one per end and per case; `delivery-train P8:
   a train that empties ...`, `train-empty-failure-text AC-4: ...`, `delivery-train draft T20` and `T21`
@@ -169,7 +169,7 @@ Files: `plugins/openspec/hooks/train-loop.mjs` (`departTrain`, `updateTrain`, `w
   `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record AC-3 |delivery-train P8: a train that empties|train-empty-failure-text|delivery-train draft T2[01])" plugins/openspec/hooks/delivery-train-depart.test.mjs`
   green; seven rows in `proof/mutations.md`; the fixture's root status unchanged in T-11a, T-22 and
   T-32.
-- [ ] 3.8 The `base-red` end (D-7) and the reply `train-base-red` in both languages of `MESSAGES` in
+- [x] 3.8 The `base-red` end (D-7) and the reply `train-base-red` in both languages of `MESSAGES` in
   `plugins/openspec/hooks/change-loop.mjs` (D-10): `clearOutside()`, the base run's report folder, the
   record with `left: []` and its `runFailures` section, the `record` field and the reply with `where`.
   T-13a, T-13b and T-13c written first; T-14 changed as D-14 says. Check:
@@ -177,30 +177,30 @@ Files: `plugins/openspec/hooks/train-loop.mjs` (`departTrain`, `updateTrain`, `w
   and
   `node scripts/test-suite.mjs --test-name-pattern="^delivery-train loop: the new train replies" plugins/openspec/hooks/delivery-train-after.test.mjs`
   green; four rows in `proof/mutations.md`.
-- [ ] 3.9 T-12 in `delivery-train-depart.test.mjs`: a departure whose command is a copy of devkit's own
+- [x] 3.9 T-12 in `delivery-train-depart.test.mjs`: a departure whose command is a copy of devkit's own
   runner names the failing test of `plugins/openspec/hooks/red.test.mjs` and commits its TAP (D-14); in
   the same commit add `plugins/openspec/hooks/delivery-train-depart.test.mjs` to the key
   `scripts/test-suite-ran.mjs` of `scripts/test-map.json` (D-13). Check:
   `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-10" plugins/openspec/hooks/delivery-train-depart.test.mjs`
   green; its row in `proof/mutations.md`; `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-depart.test.mjs`
   run alone, its `=== ... pass <s>` line in `proof/depart-time.txt`.
-- [ ] 3.10 `updateTrain` (D-8): its scratch folder and `report-<k>`, the kept parts (`kept` from `byId`,
+- [x] 3.10 `updateTrain` (D-8): its scratch folder and `report-<k>`, the kept parts (`kept` from `byId`,
   the raw run sections), the `## Failure of run <k> after merging` section on a red run, the TAP files
   added with `git add -f` in the one commit. T-15, T-24, T-25 and T-41 (the rewrite at the 40,000-character
   bound, D-9) in `delivery-train-after.test.mjs` written first; the three `delivery-train P9 depart
   --update` tests unchanged. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record AC-5 |train-failure-record D-8 |train-failure-record D-9 bound:|delivery-train P9 depart --update)" plugins/openspec/hooks/delivery-train-after.test.mjs`
   green; four rows in `proof/mutations.md`.
-- [ ] 3.11 `docs/openspec-flow.md`, "The delivery train" (D-12): "The departure.", "The record." and "A
+- [x] 3.11 `docs/openspec-flow.md`, "The delivery train" (D-12): "The departure.", "The record." and "A
   red train." with no `**` added inside a paragraph; T-33 written first. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-12 |delivery-train docs: the documents follow)" plugins/openspec/hooks/delivery-train-after.test.mjs`
   green, `python3 scripts/check.py` green; T-33's row in `proof/mutations.md`.
-- [ ] 3.12 Each test file phase 3 touched, alone: `delivery-train-depart.test.mjs`,
+- [x] 3.12 Each test file phase 3 touched, alone: `delivery-train-depart.test.mjs`,
   `delivery-train-after.test.mjs` and `delivery-train-archives.test.mjs`, each through
   `node scripts/test-suite.mjs plugins/openspec/hooks/<file>`. Check: three files
   `proof/alone-3-<file>.txt`, each with a `0 fail` `suite:` line.
-- [ ] 3.13 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; AC-1, AC-2, AC-3, AC-4, AC-5, AC-7, AC-8, AC-10.
-- [ ] 3.14 Conductor, the first real run, right after the phase that makes the departure go end to end
+- [x] 3.13 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; AC-1, AC-2, AC-3, AC-4, AC-5, AC-7, AC-8, AC-10.
+- [x] 3.14 Conductor, the first real run, right after the phase that makes the departure go end to end
   (`CONTRIBUTING.md`): a node script kept in the session's scratch folder, never in the tree, builds
   scratch projects with `delivery-train-fixtures.mjs` (`project`, `addChange`, `reportingSuite`; git and
   the file system are real, GitHub is the fixtures' stand-in) and calls `depart` of this worktree's

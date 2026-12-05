@@ -208,6 +208,37 @@ export function addArchive(p, id, { at = null, retro = RETRO, files = {}, change
   return p.archives[id];
 }
 
+// A suite command that leaves a version 1 report in DEVKIT_TRAIN_REPORT_DIR (train-failure-record D-14): a shell script outside the project,
+// so that a large report or TAP file stays out of the record's Suite line. A run is red when the shell test `fail` holds, unless its number
+// (counted in `counter`) is in `passRuns`. A red run prints `the suite is red` and reports `tests` ([{ file, name, error }], `{run}` in a name
+// or an error being the run's number) and `taps` ([{ file, text }]); a green run writes the empty report.
+export function reportingSuite({ fail, tests = [], taps = [], counter = null, passRuns = [] }) {
+  const folder = tmpFolder('devkit-train-suite-');
+  const quoted = (text) => `'${String(text).replaceAll("'", `'\\''`)}'`;
+  const write = (text, name, filter = '') => `  printf '%s' ${quoted(text)}${filter} > "$DEVKIT_TRAIN_REPORT_DIR/${name}"`;
+  const report = (failed, kept) => JSON.stringify({ version: 1, tests: failed, taps: kept.map((t, i) => ({ file: t.file, path: `${i}.tap` })) });
+  const runs = counter ?? join(folder, 'runs.txt');
+  const script = join(folder, 'suite.sh');
+  writeFileSync(script, [
+    `: "\${DEVKIT_TRAIN_REPORT_DIR:=${folder}}"`, // run by hand, with no departure, it writes into its own folder
+    `echo run >> ${quoted(runs)}`,
+    `n=$(($(wc -l < ${quoted(runs)})))`,
+    'red=no',
+    `if ${fail}; then red=yes; fi`,
+    `case " ${passRuns.join(' ')} " in *" $n "*) red=no ;; esac`,
+    'if [ "$red" = yes ]; then',
+    ...taps.map((t, i) => write(t.text, `${i}.tap`)),
+    write(report(tests, taps), 'report.json', ' | sed "s/{run}/$n/g"'),
+    "  echo 'the suite is red'",
+    '  exit 1',
+    'fi',
+    write(report([], []), 'report.json'),
+    'exit 0',
+    '',
+  ].join('\n'));
+  return `sh ${script}`;
+}
+
 export const SUITE_COUNTER = () => join(tmpFolder('devkit-train-count-'), 'runs.txt');
 export const countRuns = (file) => (existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(Boolean).length : 0);
 export const recordOn = (p, rev, n) => deliver.parseTrainRecord(showOn(p, rev, `openspec/trains/${n}.md`));

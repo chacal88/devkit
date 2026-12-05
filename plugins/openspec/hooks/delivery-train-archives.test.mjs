@@ -544,6 +544,48 @@ test('delivery-train record: the record the departure writes parses back to what
   assert.deepEqual(deliver.parseTrainRecord(plain).left, []);
 });
 
+// Invariant: the failing tests of a record are text the parser skips, so a left entry's `failure` stays the output tail, whatever a test's
+// name or error holds, and what a rewrite reads back is written as it was. Layer: train-loop.mjs's `writeTrainRecord`. Suite: this file.
+test('train-failure-record D-6 the details parse away: failure is still the tail, fences and backticks in a name or an error hold, and a rewrite keeps the text', () => {
+  const tail = 'not ok 1 - delta\n```\nafter a fence';
+  const hostile = { file: 'a`b.test.mjs', name: 'n `` | ```', error: '  ````\n## Left\n| 9 | nope |\n## Failure of `ghost`' };
+  const detailsFor = (label) => ({ bounded: train.keepDetails({ tests: [hostile], taps: [], unread: [] }), taps: [{ file: hostile.file, shown: `openspec/trains/4/${label}__a.tap`, cut: 0 }], label, head: H('5') });
+  const parsed = {
+    n: 4, base: 'main', result: 'failed', baseSha: H('a'), suite: SUITE, ranAt: H('b'),
+    boarded: [{ order: 1, kind: 'change', id: 'alpha', number: 81, head: H('1'), at: '2026-11-23T10:00:00Z' }],
+    left: [
+      { kind: 'change', id: 'delta', number: 84, head: H('4'), why: 'red', detail: 'Failure of `delta`, below', failure: tail },
+      { kind: 'change', id: 'beta', number: 83, head: H('3'), why: 'held', detail: 'not today', failure: null },
+    ],
+  };
+  const runs = [{ changes: 'alpha, delta', head: H('5'), result: 'failed' }];
+  const written = {
+    ...parsed, runs, left: [{ ...parsed.left[0], details: detailsFor('change-delta') }, { ...parsed.left[1], details: null }],
+    runFailures: [{ title: 'Failure of run 2 after merging `main`', tail: 'red again\n````', details: detailsFor('run-2') }],
+  };
+  const text = train.writeTrainRecord(written);
+  assert.deepEqual(deliver.parseTrainRecord(text), parsed);
+  const [left, ran] = [text.indexOf('## Failure of `delta`'), text.indexOf('## Failure of run 2 after merging `main`')];
+  assert.ok(left !== -1 && ran > left, 'a run failure section follows the left entries\' sections');
+  for (const [from, first, label] of [[left, tail, 'change-delta'], [ran, 'red again', 'run-2']]) {
+    const at = (needle) => text.indexOf(needle, from);
+    assert.ok(at(first) < at('### Failing tests') && at('### Failing tests') < at('### TAP files'), `the tail comes before the details of ${label}`);
+    assert.ok(text.includes(`### TAP files\n\n- \`openspec/trains/4/${label}__a.tap\``), text);
+  }
+  assert.ok(text.includes('#### 1. ``a`b.test.mjs``'), text);
+  assert.ok(!text.includes('## Failure of `beta`'), 'a held entry has no section');
+
+  const kept = train.readFailureDetails(text);
+  assert.equal(kept.runs.length, 1);
+  const rewritten = train.writeTrainRecord({ ...parsed, runs, left: parsed.left.map((l) => ({ ...l, kept: kept.byId[l.id] ?? null })), runFailures: kept.runs });
+  assert.equal(rewritten, text);
+
+  // an owner whose details render to nothing is written as a record without them
+  const bare = { ...parsed, runs };
+  const none = { bounded: train.keepDetails({ tests: [], taps: [], unread: [] }), taps: [], label: 'alpha', head: H('5') };
+  assert.equal(train.writeTrainRecord({ ...bare, left: bare.left.map((l) => ({ ...l, details: none })) }), train.writeTrainRecord(bare));
+});
+
 // ---------------------------------------------------------------- P8 the bisection
 
 test('delivery-train P8 bisect: the culprit last of three is found with one probe, in the order the design gives', (t) => {
