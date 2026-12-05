@@ -449,6 +449,9 @@
       "plugins/openspec/hooks/change-loop-compozy-triage.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy.test.mjs"
     ],
+    "plugins/core/skills/commit-message-guidelines/SKILL.md": [
+      "plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs"
+    ],
     "plugins/core/skills/plan-readiness-review/SKILL.md": [
       "plugins/openspec/hooks/validate-type.test.mjs"
     ],

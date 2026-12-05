@@ -1,0 +1,6 @@
+docs(proof): add c12.txt
+
+Record the file for change case-12 so it can be reviewed.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+

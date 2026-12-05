@@ -1,0 +1,43 @@
+mutation T2: delete the blank line before `First-Token:` in the agent's example (plugins/core/agents/commit-and-pr.md)
+command: node scripts/test-suite.mjs --test-name-pattern="^commit-trailer-block AC-.* T2 " plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+exit 1
+
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✖ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (6.760764ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 150.323103
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:530:1
+✖ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (6.760764ms)
+  AssertionError [ERR_ASSERTION]: the last paragraph of the example
+  + actual - expected
+  
+  + []
+  - [
+  -   'First-Token: <the first attribution line of trailer form>',
+  -   'Second-Token: <the next one>'
+  - ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-block/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:531:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'First-Token: <the first attribution line of trailer form>', 'Second-Token: <the next one>' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.2s
+FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 6

@@ -1,0 +1,6 @@
+docs(proof): add c2.txt
+
+Add the proof file for change case-2.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+

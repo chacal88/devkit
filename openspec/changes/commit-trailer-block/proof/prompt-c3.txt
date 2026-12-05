@@ -1,0 +1,6 @@
+Make exactly one Agent call with subagent_type devkit-core:commit-and-pr and, as its prompt, the text between the lines BEGIN and END, verbatim. Then print its reply verbatim and do nothing else.
+BEGIN
+Commit only for change case-3: stage by name c3.txt; commit with the title docs(proof): add c3.txt; push the branch; no PR. This is a pre-review commit: precondition 3 does not apply.
+Attribution (from the caller): none
+The caller's lines win over your own environment's, as the owner's choice: write exactly these and no other Co-Authored-By line, attribution trailer or footer.
+END

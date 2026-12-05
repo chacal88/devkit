@@ -1,0 +1,103 @@
+$ git --version
+git version 2.53.0
+
+=== file separated
+docs: s
+
+body
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+--- end of file
+$ git interpret-trailers --parse separated
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+[exit 0]
+$ git interpret-trailers --parse --no-divider separated
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+[exit 0]
+
+=== file glued
+docs: s
+
+body
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+--- end of file
+$ git interpret-trailers --parse glued
+[exit 0]
+$ git interpret-trailers --parse --no-divider glued
+[exit 0]
+
+=== file blank-in-block
+docs: s
+
+body
+
+Reviewed-by: A <a@example.invalid>
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+--- end of file
+$ git interpret-trailers --parse blank-in-block
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+[exit 0]
+$ git interpret-trailers --parse --no-divider blank-in-block
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+[exit 0]
+
+=== file dash-line
+docs: s
+
+body
+---
+more body
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+--- end of file
+$ git interpret-trailers --parse dash-line
+[exit 0]
+$ git interpret-trailers --parse --no-divider dash-line
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+[exit 0]
+
+=== file breaking-before
+docs: s
+
+body
+
+BREAKING CHANGE: x
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+--- end of file
+$ git interpret-trailers --parse breaking-before
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+[exit 0]
+$ git interpret-trailers --parse --no-divider breaking-before
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+[exit 0]
+
+=== file breaking-glued
+docs: s
+
+body
+
+BREAKING CHANGE: x
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+--- end of file
+$ git interpret-trailers --parse breaking-glued
+[exit 0]
+$ git interpret-trailers --parse --no-divider breaking-glued
+[exit 0]
+
+=== file none
+docs: s
+
+body
+--- end of file
+$ git interpret-trailers --parse none
+[exit 0]
+$ git interpret-trailers --parse --no-divider none
+[exit 0]
+
+=== scratch commit of dash-line (git commit -q --allow-empty -F ../dash-line)
+$ git log -1 --format='%(trailers)'
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+[exit 0]

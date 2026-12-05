@@ -1,0 +1,36 @@
+mutation T10: delete `an archive call` from the bullet (plugins/core/agents/commit-and-pr.md)
+command: node scripts/test-suite.mjs --test-name-pattern="^commit-trailer-block AC-.* T10 " plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+exit 1
+
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✖ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (3.21097ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 134.30388
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:600:1
+✖ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (3.21097ms)
+  AssertionError [ERR_ASSERTION]: step 3: Every commit whose message you write takes both checks: an ordinary call, a commit-only call and an archive call.
+      at includesAll (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-block/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:519:36)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-block/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:601:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.2s
+FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 6
