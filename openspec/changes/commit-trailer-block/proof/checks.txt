@@ -233,3 +233,20 @@ c11 (c4 repeated on the fixed text; local sha 18073d7c284fcf58e4cbff7c86401e95b0
 conditions not met in c8..c11: 0
 In c9 the message file's path is held in a shell variable and never printed: the evidence of its removal is the rm -f in the same command as git commit -F.
 c8..c11 ran with the same options as c1..c7; run-probe2.jsonl is the one probe run before them.
+
+c12 (a message with no attribution line of trailer form: the caller's only line is the footer; local sha 88ab82510cc741fb6352252989a0863ba236ccca)
+  [met] the agent ran Bash commands and had no permission denial
+      check: run stream
+  [met] one commit entry in the reflog, no amend; clean status
+      check: c12-reflog.txt, c12-status.txt
+  [met] pushed at the local sha
+      check: c12-remote.txt
+  [met] the footer line is the last paragraph, byte for byte, and there is no trailer
+      check: c12-message.txt, c12-trailers.txt
+  [met] neither check ran: no interpret-trailers and no %(trailers) in the agent commands
+      check: Bash commands of the agent
+  [met] message file removed
+      check: rm -f in the same command as git commit -F (the path is held in a shell variable)
+  [met] the reply is Outcome: shipped
+      check: result event
+conditions not met in c12: 0
