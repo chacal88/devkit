@@ -42,8 +42,10 @@ the phase gates of such a change get shorter with no test added, removed or chan
   names the parts that read the live documents (H-6). Comments that name a split file as a fact of the
   tree name the part (H-7).
 - Nothing else changes: no product script, no test name, no test body, no ADR, no spec, no skill, no
-  agent, `CLAUDE.md` untouched. `CONTRIBUTING.md` and `docs/openspec-flow.md` are edited only if the
-  measured direct pair changes the minutes they state (task 2.4).
+  agent, `CLAUDE.md` untouched. `CONTRIBUTING.md` and `docs/openspec-flow.md` change only in the
+  whole-suite figure they state, about 6 to about 8 minutes, from the two whole runs of task 2.3 (H-8c;
+  the base already took 433.5 s); the direct pair of task 2.2 left the direct figure as it was.
+  `openspec/roadmaps/train.md` changes only a split file's name in one line.
 
 Non-goals:
 
@@ -96,6 +98,9 @@ its text: the part that holds the pin test keeps that file name.
 - `scripts/test-map.json`: `slow`, the `files` lists that name a split file, the `direct` entry of
   `change-loop.mjs`, three new `files` keys.
 - `openspec/config.yaml`: the `devkit.delivery.live` command line only.
+- `CONTRIBUTING.md` and `docs/openspec-flow.md`: the whole-suite figure, about 6 to about 8 minutes (task
+  2.3, H-8c).
+- `openspec/roadmaps/train.md`: the file name in the `suite-tmpdir-symlink` line.
 - Packs: none released (`release.md`, `packs: []`): the edited files are tests, fixtures and repository
   configuration; no shipped behaviour changes.
 - Dependencies: fast-suite (archived 2026-11-29) made the direct tier, the `direct` key and the scanner
