@@ -458,7 +458,7 @@ time (they do within 0.1 s for each of the four logs); the fake git is the defau
   `-release-note`); no hit is in `scripts/test-map.json`, `openspec/config.yaml` or a line of a test
   outside its header. And `proof/live-readers.txt` holds `grep -nE "roadmap\.md|config\.yaml"` over the
   nine parts and the three new modules, each hit classed as H-8b (AC-3, AC-5).
-- [ ] 1.8 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green
+- [x] 1.8 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green
   (AC-1, AC-3); its `selected` lines and `suite:` line are its own `pass` row in `evidence.md` (no own
   file of this change has a `direct` entry, so it selects what `--own-files` selects).
 
