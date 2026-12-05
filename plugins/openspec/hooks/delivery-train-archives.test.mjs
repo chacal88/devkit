@@ -570,3 +570,18 @@ test('delivery-train P8 bisect: the culprit first is the one prefix of one chang
   const lone = train.findCulprit(1, () => assert.fail('no probe for one change'), 'only red');
   assert.deepEqual([lone.index, lone.output], [0, 'only red']);
 });
+
+// Invariant: a record with held rows is written with the six cells of the Left table, the reason as is and no failure block,
+// and parses back unchanged. Layer: the train record. Suite: delivery-train-archives.test.mjs.
+test('delivery-train draft T15: a record with held rows parses back unchanged and holds the held rows', () => {
+  const held = (kind, id, number, digit, detail) => ({ kind, id, number, head: H(digit), why: 'held', detail, failure: null });
+  const record = {
+    n: 5, base: 'main', result: 'passed', baseSha: H('a'), suite: SUITE, ranAt: H('b'),
+    boarded: [{ order: 1, kind: 'change', id: 'alpha', number: 11, head: H('1'), at: '2026-11-23T10:00:00Z' }],
+    left: [held('archive', 'gamma', 13, '3', 'the retro: not yet (#4, 50%)'), held('change', 'beta', 12, '2', 'red on its own head'), { kind: 'change', id: 'delta', number: 14, head: H('4'), why: 'red', detail: 'Failure of `delta`, below', failure: 'not ok 1' }],
+  };
+  const text = train.writeTrainRecord({ ...record, runs: [{ changes: 'alpha', head: H('b'), result: 'passed' }] });
+  for (const row of [`| archive | \`gamma\` | #13 | \`${H('3')}\` | held | the retro: not yet (#4, 50%) |`, `| change | \`beta\` | #12 | \`${H('2')}\` | held | red on its own head |`]) assert.ok(text.split('\n').includes(row), row);
+  assert.deepEqual(text.split('\n').filter((l) => l.startsWith('## Failure of')), ['## Failure of `delta`']);
+  assert.deepEqual(deliver.parseTrainRecord(text), record);
+});
