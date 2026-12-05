@@ -1,104 +1,129 @@
-<!-- devkit-stage readiness result=passed attempt=2 commit=b8871bcd307985f1ff65483739551596e7ba72cf -->
+<!-- devkit-stage readiness result=failed attempt=3 commit=a395875b11bdb865c43b6e80555a447167a3f274 -->
 # Readiness review: train-ci-citation-allowlist
 
 ## 1. Decision
-- Status: APPROVED
+- Status: NEEDS-REVISION
 - Confidence: high
-- Ready to implement: yes
+- Ready to implement: no
 
-Round 2, on the revised proposal, design, spec delta and tasks (stage attempt 2). The three findings
-of round 1 are closed. Paths outside this folder are written in backticks.
-
-| Round 1 | State | Where |
-| --- | --- | --- |
-| F-1: the spec promised a wider scope than the design builds | closed | `specs/reviews-check/spec.md:6-11` states the exclusions; scenarios at `:37-51` add the file form, the refused test file and release note, the refused `- ADR:` line and the record the commit did not number |
-| F-2: the record selection had no test that could fail | closed | [design.md](design.md) D-6, line 228: a control and three refusals over revisions through the `join-citations` item alone; [tasks.md](tasks.md) 1.2 and 1.5 |
-| F-3: a false risk about a foreign record | closed | [design.md](design.md) lines 77-81 and 316-321 now say the mask already accepts it |
-
-The three optional notes were taken too: `--no-renames` on the 21-path command, D-2 rule 5 for a
-changed `- ADR:` line, and the three-dot diff in task 2.2.
+Round 3, on the revision after code review round 1 ([review.md](review.md)): phases 1 and 2 are
+committed; D-10, AC-6, AC-7 and phases 3 and 4 are new. The design of the two fixes holds against the
+code. Two conditions of that design have no test that can fail (section 9). Paths outside this folder
+are written in backticks.
 
 ## 2. Scope validation
-Classification: correct. The owner's five answers in [requirements.md](requirements.md) are covered
-and no scope is added. D-2 rule 5 narrows the new acceptance to what the join writes. Stage:
-ready for implementation, pending the owner's plan approval.
+Classification: correct. AC-6 and AC-7 follow question 6 of [requirements.md](requirements.md) and
+answer the open findings of [review.md](review.md); no scope beyond them. Stage: needs rework before
+phase 3.
+
+| Review round 1 finding | Answered by |
+| --- | --- |
+| spec-reviewer, `- ADR:` sentence | D-10 (c), first requirement of the delta |
+| spec-reviewer and code-quality, earlier-numbered record beside the new number | D-10 (a), AC-6, task 3.3 |
+| code-quality, the renamed record that quoted its number | D-10 (b), AC-7, task 3.3 |
+| test-coverage, rule 3 test that cannot fail | D-10 (e), first row |
 
 ## 3. Proposal review
-No findings. The merge base with `origin/main` is `ab50de69` and `origin/main` is `02f69625`, as the
-proposal says. [release.md](release.md) reads (`devkit-openspec: patch`), no task bumps a version and
-[decisions.md](decisions.md) lists no record.
+One low note (section 10, the Impact line on `landedNumber`). [release.md](release.md) reads and
+follows the new behaviour; no task bumps a version; [decisions.md](decisions.md) lists no record.
+`HEAD..origin/main` (local ref, nothing fetched) brings 16 files, none of them code, test, flow page
+or spec of this change.
 
 ## 4. Design review
-No findings. No metadata or current-state artifact is required beyond the line in
-`openspec/roadmaps/train.md`. Claims checked against the code at `b8871bcd` (round 1 on the same
-commit, the new ones in this round):
+No metadata or current-state artifact is required beyond the line in `openspec/roadmaps/train.md`.
+D-10 claims re-derived at `a395875b`, and true:
 
-- `trainCheck` and its lines (`plugins/openspec/hooks/deliver-check.mjs:3865`, `:3886`, `:3891`,
-  `:3892`, `:3900`, `:3901`), the callers of `releaseOnlyEdit` and `releaseEditOf`, the exported
-  `releaseTagOf` and `ADR_LINES`.
-- `rewriteCitations` and its call sites (`plugins/openspec/hooks/release-merge.mjs:323`, `:607`,
-  `:625`, `:645`); the join keeps a matching `- ADR:` line in the change's folder (`:639`, `:643`).
-- The cited test lines, `scripts/test-map.json` entries and rule S1 (`scripts/test-suite.mjs:138`).
-- A record numbered at `before` is accepted by the base's `releaseOnlyEdit` even in a file that
-  quoted its number (read-only run of the exported function, `true`).
-- AC-3 stays reachable under the revised rules: `docs/adr/git-seam-tests.md` is at `2c5bd0c1`, 0041
-  is only at `66dda833`; every changed line of the two refused files is the join's rewrite (round 1),
-  none of them is an `- ADR:` line, and neither file holds a NUL byte or falls outside
-  `holdsCitations`.
+- `citationLinesNumbered` (`plugins/openspec/hooks/deliver-check.mjs:2479`), `recordsNumbered`
+  (`:2493-2501`, same folder only), `joinCitationEdit` (`:2504`), `releaseOnlyEdit` (`:2449`) and its
+  acceptance of the deleted unnumbered record.
+- `landedNumber` (`plugins/openspec/hooks/release-merge.mjs:342-348`), not exported today; the join
+  rewrites the renamed record, then runs the citation pass with its own records and the cited slugs
+  the target numbered, and in the change's folder its own records only, keeping `- ADR:` lines
+  (`:597-640`).
+- The renamed record can be read at `<dir>/<slug>.md` from the judged path's folder with
+  `recordsNumbered` unchanged, as task 3.3 requires.
+
+Failed claim: the Risks of [design.md](design.md) say each condition of the landed rule has "its own
+refusing test" and the other-folder case guards the renamed record's path. Neither holds in full
+(F-4, F-5).
 
 ## 5. Specs review
-No findings. `openspec validate train-ci-citation-allowlist --type change --strict` passes. The
-requirement and D-2 state the same set; the existing requirement
-(`openspec/specs/reviews-check/spec.md:346`) is left as written and is not contradicted.
+`openspec validate train-ci-citation-allowlist --type change --strict` passes. The second requirement
+and its four scenarios cover AC-6 and AC-7 and match D-10 (a) and (b). No finding.
 
 ## 6. Tasks review
-No findings. Every acceptance criterion has a task and a way to be verified, and both phases end in a
-gate. Gate parts run on the base: `python3 scripts/check.py`, `gen-catalog.py --check`,
-`gen-agents.mjs --check`, `claude plugin validate .` (passes with warnings) and `openspec validate`
-pass; `test-suite.mjs --own-files --direct` and `--own-files` select no test file (only plan files
-differ).
+AC-6 and AC-7 have tasks and a verification; phases 3 and 4 end in a gate. `python3 scripts/check.py`
+passes on the current tree. `plugins`, `docs` and `scripts` are unchanged since `6e1bc22a`, where the
+selective gate parts are recorded as passing in [evidence.md](evidence.md); no suite was run in this
+review. Findings F-4 and F-5 are in the tests of task 3.1; one low note on its red-run check.
 
 ## 7. Omission detection
-No findings. Unterminated and odd input of the line rule is decided in D-2; the replay's missing
-commit has exit 3; rollback is stated; no migration, permission or data concern applies.
+No further findings. Rollback, the three-file consumer download and the sibling's list shape are
+stated; no migration or permission concern applies.
 
 ## 8. Execution risks (top 5 failures)
-1. Cause: the record selection is written loosely. Impact: a rewrite for a record the commit did not
-   number passes. Prevention: the selection tests of D-6, one per condition.
-2. Cause: the refactor of `trainCheck` reorders or drops an accepted path. Impact: a passing train
-   fails. Prevention: D-1 keeps the order; the unchanged tests of D-6 run at both gates.
-3. Cause: `deliver-check.mjs` gains an import outside the three downloaded files. Impact: consumer CI
-   cannot load it. Prevention: D-4 moves the function in; the three-file tests run at the last gate.
-4. Cause: the sibling `train-failure-record` edits the same loop first. Impact: a conflict on the
-   list. Prevention: the order in D-9.
-5. Cause: the replay runs on a clone without train 32's commits. Impact: no AC-3 proof there.
-   Prevention: exit 3 and the committed output.
+1. Cause: the renamed record's text before is looked up by slug in any ADR folder. Impact: a numbered
+   file added in a second folder passes the line rule. Prevention: F-4.
+2. Cause: `landed` is built from the records at `after`. Impact: the check takes a number the commit
+   itself introduced or moved as already landed. Prevention: F-5.
+3. Cause: `landed` applied in a boarded change's folder. Impact: a rewrite the join never writes
+   passes. Prevention: the unit and `--ci` refusals of D-10 (e).
+4. Cause: `landed` alone satisfies rule 1. Impact: the line rule runs on commits that numbered
+   nothing. Prevention: the "no record numbered" unit case of D-10 (e).
+5. Cause: the approval and the evidence predate the revision. Impact: delivery blocks. Prevention:
+   the plan goes back to approval, and phase 4 records the evidence again.
 
 ## 9. Mandatory fixes before implementation
-No findings.
+- [ ] F-4 High — [design.md](design.md) D-10 (e), row "renamed record, refused: the numbered file in
+  another ADR folder than the unnumbered one", and task 3.1 — the case cannot fail. With
+  `docs/adr/alpha.md` at `before` and only `docs/decisions/0001-alpha.md` at `after`,
+  `recordsNumbered` (`deliver-check.mjs:2493-2501`) returns no record, so rule 1 refuses whatever path
+  the new lookup reads; the same-folder condition of D-10 (b) can be dropped with every test green.
+  This is the defect class review round 1 rejected. Smallest correction: make the commit number the
+  record legitimately and add the stray file beside it: `before` holds `docs/adr/alpha.md`; `after`
+  holds `docs/adr/0001-alpha.md` and also `docs/decisions/0001-alpha.md` (no
+  `docs/decisions/alpha.md` at `before`), whose text is the exact rewrite of `docs/adr/alpha.md`; the
+  item refuses the `docs/decisions` path. Records are then non-empty and only the folder condition can
+  refuse it.
+- [ ] F-5 Medium — [design.md](design.md) D-10 (a) and (e), AC-6, the second requirement of the delta
+  ("a record numbered before the commit") — no listed test fails when `landed` is read from the
+  records of `after` in place of `before`: the accepted case holds beta on both sides, and the
+  refusing cases either pass `landed` by hand or have no record numbered by the commit, so rule 1
+  refuses first. Smallest correction: one case over revisions through the `join-citations` item:
+  `before` holds `docs/adr/alpha.md` and no beta record; `after` holds `docs/adr/0001-alpha.md` and
+  adds `docs/adr/0012-beta.md`; the file rewrites both citations; the item refuses it. Add it to the
+  D-10 (e) table, and the Risks sentence becomes true.
 
 ## 10. Optional improvements (within scope)
-No findings.
+- [ ] Low — [tasks.md](tasks.md) task 3.1: "every new test or case failing but the guards of today",
+  yet the accepting `(alpha.md)` case in `docs/adr/other.md` and the accepting `docs/decisions`
+  selection case already pass on the phase-1 code and are not in the list of guards. Name them.
+- [ ] Low — [proposal.md](proposal.md) Impact says `release-merge.mjs` "imports `landedNumber`"; D-10
+  (a) and task 3.2 also re-export it. D-9 of [design.md](design.md) says `release-note.test.mjs` gets
+  one test; it gets two.
 
 ## 11. Explicitly out of scope
-- [ ] Changing the join, `releaseOnlyEdit` or the staleness rules of a branch.
-- [ ] Accepting `openspec/trains/<n>/` (`train-failure-record`).
-- [ ] Editing ADR 0042 or ADR 0044.
+- [ ] The assign-release step and the staleness of a branch's own records (workflow follow-up).
+- [ ] Narrowing `releaseOnlyEdit` across boarded folders or for `- ADR:` lines (D-10 (c), (d)).
+- [ ] Accepting `openspec/trains/<n>/` (`train-failure-record`); editing accepted ADRs.
 
 ## 12. Mandatory review questions
-1. Is the problem objectively defined? Yes, with its premise corrected against train 32.
-2. Is the result measurable? Yes: AC-1 to AC-5, the replay included.
-3. Are error behaviors defined? Yes: the refusal line and the replay's exit 3.
-4. Are edge cases covered? Yes: D-2 rules 1-5, the spec scenarios and the D-6 tests.
+1. Is the problem objectively defined? Yes: two shapes reproduced by review round 1.
+2. Is the result measurable? Yes: AC-1 to AC-7.
+3. Are error behaviors defined? Yes: refusal naming commit and path.
+4. Are edge cases covered? In the design, yes; two are not covered by a test that can fail (F-4, F-5).
 5. Are dependencies clear? Yes.
-6. Are contracts defined? Yes: the signatures of the new functions and the ordered list.
-7. Can two developers interpret this differently? Not on any behaviour found.
-8. Are any decisions implicit instead of written? None found.
-9. Do the tasks fully deliver the intended outcome? Yes.
-10. What will be discovered too late if implementation starts now? Nothing found; a green real train
-    is left as dogfood in the workflow follow-up.
+6. Are contracts defined? Yes: the optional sixth parameter and the moved `landedNumber`.
+7. Can two developers interpret this differently? Not on behaviour; the tests would not catch a
+   looser reading (F-4, F-5).
+8. Are any decisions implicit instead of written? None found; the widths are written in D-10 (a), (d).
+9. Do the tasks fully deliver the intended outcome? Yes, once F-4 and F-5 are in task 3.1's table.
+10. What will be discovered too late if implementation starts now? In review round 2, that a guard has
+    no test that can fail.
 
 ## 13. Final conclusion
-- Can we start? Yes, after the owner's plan approval.
-- What must be fixed? Nothing.
-- Main risk if ignored? Not applicable; the one to watch in review is the record selection.
+- Can we start? Not phase 3 yet.
+- What must be fixed? F-4 and F-5. The revised plan then needs the owner's approval again:
+  [approval.md](approval.md) covers two phases and AC-1 to AC-5.
+- Main risk if ignored? A second review rejection on untested guards of a check that widens what a
+  train may merge.
