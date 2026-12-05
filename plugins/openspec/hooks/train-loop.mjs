@@ -8,21 +8,22 @@
 // `next` derives everything from files, git and GitHub on each call and prints ONE JSON action `{ version: 1, kind:
 // 'session' | 'end', step, detail, reply, end?, progressKey }` (exit 0 an action, 1 a wait, 2 blocked, 3 unreadable, as the
 // change loop). `depart` cuts `train/<n>` from the base branch, joins the boarded heads in order, runs the project's
-// whole-suite command once, bisects a red train, writes the record and commits it (an empty train writes its record uncommitted under the git common dir instead); it pushes nothing: the push, the pull
+// whole-suite command once, bisects a red train, writes the record and commits it (an empty train and a red base write their record uncommitted under the git common dir instead); it pushes nothing: the push, the pull
 // request and auto-merge are steps `next` hands to the session. `depart --update` brings the base into an open train.
 // `--leave <n> --why <reason>`, one pair per pull request, asks the departure to take boarded pull requests off; a bad
 // request is refused (exit 2, `result: refused`) before anything is built. `wait`
 // polls `next` and prints the action once it differs from the first one. No dependencies of its own: it imports the
 // delivery checker, the merge setup reader and the loop's message table.
 
-import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
+import { dirname, isAbsolute, join, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { spawnGit } from './guard.mjs';
 import { joinHead, dropHead, JoinError } from './train-head.mjs';
-import { collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, RELEASE_FILE, TRAIN_BRANCH } from './deliver-check.mjs';
+import { collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, fencedLines, RELEASE_FILE, TRAIN_BRANCH } from './deliver-check.mjs';
 import { mergeSetup, ghError, withoutSetupPointer } from './merge-setup.mjs';
 import { readDevkitSettings, projectGate, render, normalizeLang, cleanOf, mainRoot, defaultBase, exitCodeOf } from './change-loop.mjs';
 
@@ -43,6 +44,16 @@ export class TrainUsageError extends TrainError {
 export const LOCK_STALE_MS = 6 * 60 * 60 * 1000;
 const MAX_BUFFER = 256 * 1024 * 1024;
 const FAILURE_LINES = 80;
+const REPORT_DIR = 'DEVKIT_TRAIN_REPORT_DIR';
+// The limits of what a record keeps of a red run (train-failure-record D-5): the first four per owner, the last, of D-9, over
+// the failing-test text of one record, which is the train pull request's body.
+const ERROR_LINES = 20;
+const TESTS_NAMED = 50;
+const TAP_BYTES = 262144;
+const TAP_FILES = 20;
+const TESTS_TEXT_CHARS = 40000;
+const TAP_NAME_BYTES = 200; // a kept TAP file's name, in bytes of UTF-8 (D-4)
+const NAMES_LIST_CHARS = 4000; // each list of an owner that names items one by one (D-5)
 
 // ---------------------------------------------------------------- running things
 
@@ -66,20 +77,243 @@ const gitOk = (cwd, env, ...args) => gitRun(cwd, env, ...args).status === 0;
 // The last lines of what a suite printed, stdout then stderr.
 const tailOf = (text) => text.replace(/\n+$/, '').split('\n').slice(-FAILURE_LINES).join('\n');
 
-// `runSuite(worktree, suite, env)`: the project's whole-suite command through the shell, no timeout.
-export function runSuite(worktree, suite, env = process.env) {
-  const r = spawnSync('sh', ['-c', suite], { cwd: worktree, env: cleanOf(env), encoding: 'utf8', maxBuffer: MAX_BUFFER });
+// `runSuite(worktree, suite, env, reportDir)`: the project's whole-suite command through the shell, no timeout. With a
+// `reportDir` the command finds it in DEVKIT_TRAIN_REPORT_DIR and `report` is what it left there (`readReport`); without
+// one it gets no variable, an outer value included, and `report` is null. `ok` is the exit code alone.
+export function runSuite(worktree, suite, env = process.env, reportDir = null) {
+  const clean = cleanOf(env);
+  delete clean[REPORT_DIR];
+  if (reportDir) clean[REPORT_DIR] = reportDir;
+  const r = spawnSync('sh', ['-c', suite], { cwd: worktree, env: clean, encoding: 'utf8', maxBuffer: MAX_BUFFER });
   if (r.error) throw new TrainError(`the suite could not run: ${r.error.message}`);
-  return { ok: r.status === 0, output: tailOf(`${r.stdout ?? ''}${r.stderr ?? ''}`) };
+  return { ok: r.status === 0, output: tailOf(`${r.stdout ?? ''}${r.stderr ?? ''}`), report: reportDir ? readReport(reportDir) : null };
+}
+
+// ---------------------------------------------------------------- the suite's report (train-failure-record D-1)
+
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const listOf = (value, holds) => Array.isArray(value) && value.every((entry) => isObject(entry) && typeof entry.file === 'string' && holds(entry));
+const isFailedTest = (t) => (typeof t.name === 'string' || t.name === null) && typeof t.error === 'string';
+const isTapEntry = (t) => typeof t.path === 'string';
+const byFile = (a, b) => (a.file < b.file ? -1 : Number(a.file > b.file));
+
+// The real path of a report's TAP file, or null when it is not a regular file inside the folder. A symbolic link is none.
+function tapInside(dir, path) {
+  if (isAbsolute(path) || path.split('/').includes('..')) return null;
+  try {
+    const at = join(dir, path);
+    if (!lstatSync(at).isFile()) return null;
+    const real = realpathSync(at);
+    return real.startsWith(`${realpathSync(dir)}${sep}`) ? real : null;
+  } catch { return null; }
+}
+
+// One report file: { tests, taps } or { why }, the fixed reason of the first check it fails. No text of the report is in `why`.
+function readReportFile(dir, name) {
+  let text;
+  try { text = readFileSync(join(dir, name), 'utf8'); } catch { return { why: 'not readable' }; }
+  let value = null;
+  try { value = JSON.parse(text); } catch { /* stays null: not JSON */ }
+  if (!isObject(value)) return { why: 'not JSON' };
+  if (value.version !== 1) return { why: 'version is not 1' };
+  if (!listOf(value.tests, isFailedTest) || !listOf(value.taps, isTapEntry)) return { why: 'not the shape of version 1' };
+  const taps = [];
+  for (const [i, tap] of value.taps.entries()) {
+    const from = tapInside(dir, tap.path);
+    if (from === null) return { why: `taps[${i}].path is outside the report folder or no regular file` };
+    taps.push({ file: tap.file, from });
+  }
+  return { tests: value.tests.map(({ file, name: test, error }) => ({ file, name: test, error })), taps };
+}
+
+// What a suite left in its report folder: `{ tests, taps: [{ file, from }], unread: [{ name, why }] }`, merged over its
+// top-level `*.json` files in name order and sorted by test file (the first TAP of a file is kept); null when there is none.
+export function readReport(dir) {
+  let names = [];
+  try { names = readdirSync(dir).filter((n) => n.endsWith('.json')).sort(); } catch { /* the suite removed its folder: no report */ }
+  if (names.length === 0) return null;
+  let tests = [];
+  const taps = new Map();
+  const unread = [];
+  for (const name of names) {
+    const read = readReportFile(dir, name);
+    if (read.why) { unread.push({ name, why: read.why }); continue; }
+    tests = tests.concat(read.tests);
+    for (const tap of read.taps) if (!taps.has(tap.file)) taps.set(tap.file, tap);
+  }
+  return { tests: tests.sort(byFile), taps: [...taps.values()].sort(byFile), unread };
+}
+
+// ---------------------------------------------------------------- the kept details of a red run (train-failure-record D-5, D-6, D-9)
+
+function cutError(error) {
+  const lines = error.replace(/\n+$/, '').split('\n');
+  if (lines.length <= ERROR_LINES) return lines.join('\n');
+  return [...lines.slice(0, ERROR_LINES), `… ${lines.length - ERROR_LINES} more lines left out`].join('\n');
+}
+
+// A read report under the limits of one owner: `{ total, tests, taps, unread, testsLeftOut, tapsLeftOut }`.
+export function keepDetails(report) {
+  return {
+    total: report.tests.length,
+    tests: report.tests.slice(0, TESTS_NAMED).map((t) => ({ ...t, error: cutError(t.error) })),
+    taps: report.taps.slice(0, TAP_FILES),
+    unread: report.unread,
+    testsLeftOut: Math.max(0, report.tests.length - TESTS_NAMED),
+    tapsLeftOut: report.taps.slice(TAP_FILES).map((t) => t.file),
+  };
+}
+
+// The longest start of `text`, in whole characters, that takes at most `bytes` bytes of UTF-8.
+function headWithin(text, bytes) {
+  let head = '';
+  for (const char of text) {
+    if (Buffer.byteLength(head + char) > bytes) break;
+    head += char;
+  }
+  return head;
+}
+
+// The name a report's TAP file is kept under (D-4): `<prefix>__<flat>.tap`, or, when that name passes TAP_NAME_BYTES or is
+// `taken`, its start ended with 8 hex digits of the path's SHA-256; null when that name is taken too.
+function tapName(prefix, file, taken) {
+  const stem = `${prefix}__${file.replaceAll('/', '.').replace(/[^A-Za-z0-9._-]/gu, '_')}`;
+  const plain = `${stem}.tap`;
+  if (Buffer.byteLength(plain) <= TAP_NAME_BYTES && !taken(plain)) return plain;
+  const tail = `-${createHash('sha256').update(file).digest('hex').slice(0, 8)}.tap`;
+  const hashed = `${headWithin(stem, TAP_NAME_BYTES - tail.length)}${tail}`;
+  return taken(hashed) ? null : hashed;
+}
+
+// Copies a TAP file, one past TAP_BYTES cut to the whole lines of its end: the count of bytes left out.
+function copyTail(from, to) {
+  const bytes = readFileSync(from);
+  if (bytes.length <= TAP_BYTES) {
+    writeFileSync(to, bytes);
+    return 0;
+  }
+  const newline = bytes.indexOf('\n', bytes.length - TAP_BYTES - 1);
+  const cut = newline === -1 ? bytes.length : newline + 1;
+  writeFileSync(to, Buffer.concat([Buffer.from(`# devkit-train: cut to its last ${TAP_BYTES} bytes, the first ${cut} bytes left out\n`), bytes.subarray(cut)]));
+  return cut;
+}
+
+// The TAP files of a bounded report copied into `dir`, made only for a first copy: [{ file, shown, cut }], `shown` the path the
+// record prints, under `shownAs`. A copy error is that file's alone (D-4): it is answered `{ file, shown: null, cut: null }`,
+// and a `dir` this call made and put no file into is removed.
+export function copyTaps(bounded, dir, prefix, shownAs) {
+  const made = !existsSync(dir);
+  const answer = bounded.taps.map(({ file, from }) => {
+    const notKept = { file, shown: null, cut: null };
+    const name = tapName(prefix, file, (entry) => existsSync(join(dir, entry)));
+    if (name === null) return notKept;
+    const to = join(dir, name);
+    try {
+      mkdirSync(dir, { recursive: true });
+      return { file, shown: join(shownAs, name), cut: copyTail(from, to) };
+    } catch {
+      if (existsSync(to)) rmSync(to, { force: true }); // what the failed copy left at its own, untaken name
+      return notKept;
+    }
+  });
+  if (made && existsSync(dir) && answer.every((t) => t.shown === null)) rmSync(dir, { recursive: true, force: true });
+  return answer;
+}
+
+// The details of an owner of a red run (D-6), its TAP files copied into `dir`: `{ bounded, taps, label, head }`, or null when
+// there is no run or the run left no report.
+function detailsOf(run, dir, prefix, shownAs) {
+  if (!run?.report) return null;
+  const bounded = keepDetails(run.report);
+  return { bounded, taps: copyTaps(bounded, dir, prefix, shownAs), label: run.label, head: run.head };
+}
+
+// A report's text on one line of the record: each control character written as ?.
+const oneLine = (text) => text.replace(/[\u0000-\u001f\u007f]/g, '?');
+// A code span holding `text` whatever backticks it has.
+function spanFor(text) {
+  const ticks = '`'.repeat(1 + Math.max(0, ...[...text.matchAll(/`+/g)].map((m) => m[0].length)));
+  const pad = text.startsWith('`') || text.endsWith('`') ? ' ' : '';
+  return `${ticks}${pad}${text}${pad}${ticks}`;
+}
+
+// The `#### <i>.` entries the record's budget still names. The first that does not fit closes the budget for the whole record.
+function namedWithin(tests, budget) {
+  const entries = [];
+  for (const [i, t] of tests.entries()) {
+    const content = `test: ${t.name ?? '(none: the file failed outside its tests)'}\n${t.error}`;
+    const fence = fenceAround(content);
+    const entry = `#### ${i + 1}. ${spanFor(oneLine(t.file))}\n\n${fence}text\n${content}\n${fence}`;
+    if (entry.length > budget.left) {
+      budget.left = 0;
+      break;
+    }
+    budget.left -= entry.length;
+    entries.push(entry);
+  }
+  return entries;
+}
+
+// The `### TAP files` item of one answer of `copyTaps`.
+function tapItem({ file, shown, cut }) {
+  if (shown === null) return `- ${spanFor(oneLine(file))} (not kept: the copy failed)`;
+  return `- ${spanFor(shown)}${cut ? ` (cut: the first ${cut} bytes left out)` : ''}`;
+}
+
+// The items of a list that NAMES_LIST_CHARS still names, whole and in order, joined by `joiner`: `{ named, rest }`, `named` their
+// text and `rest` the count not named (D-5).
+function namesWithin(items, joiner) {
+  let count = 0;
+  while (count < items.length && items.slice(0, count + 1).join(joiner).length <= NAMES_LIST_CHARS) count += 1;
+  return { named: items.slice(0, count).join(joiner), rest: items.length - count };
+}
+const restOfList = (count, what) => `${count} ${what} (the list's limit of ${NAMES_LIST_CHARS} characters)`;
+
+// The `### Left out` line of the TAP files past TAP_FILES.
+function tapsNotKept(files) {
+  const { named, rest } = namesWithin(files.map((f) => spanFor(oneLine(f))), ', ');
+  const more = rest ? restOfList(rest, 'more') : '';
+  return `- TAP files not kept (limit ${TAP_FILES}): ${[named, more].filter(Boolean).join(', and ')}`;
+}
+
+// The `### Reports not read` lines.
+function reportsNotRead(unread) {
+  const { named, rest } = namesWithin(unread.map((u) => `- ${spanFor(oneLine(u.name))}: ${u.why}`), '\n');
+  return [named, rest ? `- ${restOfList(rest, 'more reports not read')}` : ''].filter(Boolean).join('\n');
+}
+
+// The markdown of an owner's details `{ bounded, taps, label, head }` (D-6): up to four subsections, each only when it has an
+// item; the empty text when none has. `budget` (`{ left }`, one per record) is spent on the failing tests named.
+export function renderDetails({ bounded, taps, label, head }, budget) {
+  const sections = [];
+  const section = (title, body) => sections.push(`### ${title}\n\n${body}`);
+  const leftOut = [];
+  if (bounded.testsLeftOut) leftOut.push(`- ${bounded.testsLeftOut} more failing tests are not named (limit ${TESTS_NAMED}).`);
+  if (bounded.total) {
+    const entries = namedWithin(bounded.tests, budget);
+    const counted = `${bounded.total} failing test${bounded.total === 1 ? '' : 's'} in the run of ${spanFor(label)} at \`${head}\`.`;
+    section('Failing tests', [counted, ...entries].join('\n\n'));
+    const over = bounded.tests.length - entries.length;
+    if (over) leftOut.push(`- ${over} more failing tests are not named (the record's size limit of ${TESTS_TEXT_CHARS} characters).`);
+  }
+  if (taps.length) section('TAP files', taps.map(tapItem).join('\n'));
+  if (bounded.tapsLeftOut.length) leftOut.push(tapsNotKept(bounded.tapsLeftOut));
+  if (leftOut.length) section('Left out', leftOut.join('\n'));
+  if (bounded.unread.length) section('Reports not read', reportsNotRead(bounded.unread));
+  return sections.join('\n\n');
 }
 
 // ---------------------------------------------------------------- the record (D-4)
 
 const fenceFor = (text) => '`'.repeat(Math.max(3, ...[...String(text).matchAll(/^(`+)/gm)].map((m) => m[1].length + 1)));
+// A fence no line of `text` closes: the record's reader (`fencedLines`) reads an indented fence line as a fence too.
+const fenceAround = (text) => fenceFor(String(text).replace(/^\s+/gm, ''));
 const row = (cells) => `| ${cells.join(' | ')} |`;
 
 // The text of `openspec/trains/<n>.md` for `record`: the shape `parseTrainRecord` reads, plus `runs: [{ changes, head,
 // result }]`, which it does not read. A failure's fence is one backtick longer than the longest run that starts a line of it.
+// What the parser skips follows a failure's tail (train-failure-record D-6): a left entry's `details` or its `kept` raw text,
+// and the record's `runFailures`, each `{ title, tail, details }` or a kept section as raw text.
 export function writeTrainRecord(record) {
   const out = [
     `<!-- devkit-train n=${record.n} base=${record.base} result=${record.result} -->`, `# Train ${record.n}`, '',
@@ -94,10 +328,22 @@ export function writeTrainRecord(record) {
   if (record.runs?.length) {
     out.push('## Runs', '', row(['Run', 'Changes', 'Head', 'Result']), row(['---', '---', '---', '---']), ...record.runs.map((r, i) => row([i + 1, r.changes, `\`${r.head}\``, r.result])), '');
   }
+  // D-9: one budget per record, which the kept raw text of earlier owners has spent first.
+  const runFailures = record.runFailures ?? [];
+  const raw = [...(record.left ?? []).map((l) => l.kept), ...runFailures.filter((f) => typeof f === 'string')].filter(Boolean);
+  const budget = { left: TESTS_TEXT_CHARS - raw.reduce((sum, text) => sum + namedChars(text), 0) };
+  const failureSection = (title, tail, details, kept = null) => {
+    const fence = fenceAround(tail);
+    out.push(`## ${title}`, '', `${fence}text`, tail, fence, ''); // the tail first: the section's first block is what the parser reads
+    for (const more of [details ? renderDetails(details, budget) : '', kept]) if (more) out.push(more, '');
+  };
   for (const l of record.left ?? []) {
     if (l.failure === null || l.failure === undefined) continue;
-    const fence = fenceFor(l.failure);
-    out.push(`## Failure of \`${l.id}\``, '', `${fence}text`, l.failure, fence, '');
+    failureSection(`Failure of \`${l.id}\``, l.failure, l.details, l.kept);
+  }
+  for (const f of runFailures) {
+    if (typeof f === 'string') out.push(f, '');
+    else failureSection(f.title, f.tail, f.details);
   }
   return out.join('\n');
 }
@@ -117,21 +363,64 @@ function readRuns(text) {
   return rows;
 }
 
+const FENCE_LINE = /^\s*(`{3,}|~{3,})/; // a fence line as `fencedLines` reads one
+// The line that closes the fence opened at `open`.
+function closeOf(lines, open) {
+  const [, mark] = FENCE_LINE.exec(lines[open]);
+  return lines.findIndex((l, i) => i > open && FENCE_LINE.exec(l)?.[1].startsWith(mark));
+}
+
+// The characters of a record's failing-test budget that kept raw text holds (D-9): each `#### <i>.` heading with its fenced block.
+function namedChars(raw) {
+  const lines = raw.split('\n');
+  const fenced = fencedLines(raw);
+  return lines.reduce((sum, line, at) => {
+    if (fenced.has(at + 1) || !/^#### \d+\. /.test(line) || !FENCE_LINE.test(lines[at + 2] ?? '')) return sum;
+    return sum + lines.slice(at, closeOf(lines, at + 2) + 1).join('\n').length;
+  }, 0);
+}
+
+// What `parseTrainRecord` leaves out of a record's failure sections, as raw text for a rewrite (train-failure-record D-6):
+// `byId`, per left entry, what follows the tail's fenced block; `runs`, each `## Failure of run ...` section whole.
+export function readFailureDetails(text) {
+  const src = String(text);
+  const lines = src.split(/\r?\n/);
+  const fenced = fencedLines(src);
+  const headings = lines.flatMap((l, i) => (!fenced.has(i + 1) && /^##\s/.test(l) ? [i] : []));
+  const rawOf = (from, to) => lines.slice(from, to).join('\n').replace(/^\s*\n/, '').trimEnd();
+  const byId = {};
+  const runs = [];
+  for (const [k, at] of headings.entries()) {
+    const end = headings[k + 1] ?? lines.length;
+    const title = lines[at].replace(/^##\s+/, '').trimEnd();
+    if (title.startsWith('Failure of run ')) runs.push(rawOf(at, end));
+    const id = /^Failure of `(.+)`$/.exec(title)?.[1];
+    if (id === undefined) continue;
+    const open = lines.findIndex((l, i) => i > at && i < end && fenced.has(i + 1) && FENCE_LINE.test(l));
+    if (open === -1) continue;
+    const rest = rawOf(closeOf(lines, open) + 1, end);
+    if (rest) byId[id] = rest;
+  }
+  return { byId, runs };
+}
+
 // ---------------------------------------------------------------- the bisection (D-7)
 
 // The first red prefix of a train of `m` changes known to be red as a whole, by bisection: `probe(mid)` runs the suite on the
-// first `mid + 1` changes and answers `{ ok, output }`. { index of the culprit, the output of the smallest red prefix }.
-export function findCulprit(m, probe, redOutput) {
+// first `mid + 1` changes and answers `{ ok, output }`. { index of the culprit, the output of the smallest red prefix, that
+// prefix's run: the probe's answer, or `redRun`, the whole train's, when no probe is red }.
+export function findCulprit(m, probe, redOutput, redRun = null) {
   let lo = 0;
   let hi = m - 1;
   let output = redOutput;
+  let run = redRun;
   while (lo < hi) {
     const mid = Math.floor((lo + hi) / 2);
     const r = probe(mid);
     if (r.ok) lo = mid + 1;
-    else { hi = mid; output = r.output; }
+    else { hi = mid; output = r.output; run = r; }
   }
-  return { index: lo, output };
+  return { index: lo, output, run };
 }
 
 // ---------------------------------------------------------------- the context and the lock
@@ -217,6 +506,7 @@ function remoteTrains(ctx) {
 }
 const worktreeOfTrain = (ctx, n) => listWorktrees(ctx.root).find((w) => w.branch === `train/${n}`)?.path ?? null;
 const recordPath = (n) => `openspec/trains/${n}.md`;
+const trainFolder = (n) => `openspec/trains/${n}`; // beside the record: the TAP files it names (train-failure-record D-4)
 
 // One more than the highest train number among the records on origin/<base>, the branches origin/train/* and the local train/*.
 function nextNumber(ctx) {
@@ -337,7 +627,7 @@ function build(ctx, scratch, name, list) {
 
 const headOfWt = (ctx, wt) => gitOut(wt, ctx.env, 'rev-parse', 'HEAD');
 const entryOf = (e, order) => ({ order, kind: e.kind, id: e.id, number: e.number, head: e.head, at: e.at });
-const leftOf = (l) => ({ kind: l.kind, id: l.id, number: l.number, head: l.head, why: l.why, detail: l.detail, failure: l.failure ?? null });
+const leftOf = (l) => ({ kind: l.kind, id: l.id, number: l.number, head: l.head, why: l.why, detail: l.detail, failure: l.failure ?? null, details: l.details ?? null, kept: l.kept ?? null });
 const outBoarded = (e) => ({ kind: e.kind, id: e.id, number: e.number, head: e.head, at: e.at });
 const outLeft = (l) => ({ kind: l.kind, id: l.id, number: l.number, why: l.why, detail: l.detail });
 const outLeftFailed = (l) => ({ ...outLeft(l), failure: l.failure ?? null });
@@ -364,17 +654,31 @@ function departTrain(ctx) {
   let built = 0;
   const make = (list, label) => build(ctx, scratch, `train-${n}-${label}-${built += 1}`, list);
   const drop = (b) => removeWorktree(root, env, b.wt);
-  const test = (b, list, label = idsOf(list)) => {
-    const r = runSuite(b.wt, ctx.suite, env);
-    runs.push({ changes: label, head: headOfWt(ctx, b.wt), result: r.ok ? 'passed' : 'failed' });
-    return r;
+  // The report folder of the run about to be pushed, numbered as its Runs row (train-failure-record D-7).
+  const reportDir = () => {
+    const dir = join(scratch, `report-${runs.length + 1}`);
+    mkdirSync(dir);
+    return dir;
   };
+  const test = (b, list, label = idsOf(list)) => {
+    const r = runSuite(b.wt, ctx.suite, env, reportDir());
+    const head = headOfWt(ctx, b.wt);
+    runs.push({ changes: label, head, result: r.ok ? 'passed' : 'failed' });
+    return { ...r, label, head };
+  };
+  // The left entries with the details of the run that took each off, their TAP files copied into `dir`; one with no run gets none.
+  const detailed = (dir, shownAs) => left.map((l) => ({ ...l, details: detailsOf(l.run, dir, `${l.kind}-${l.id}`, shownAs) }));
   const result = (code, out) => ({ code, out: { version: 1, base, skipped: set.skipped, ...out } });
+  // The folder of the TAP files of a record written outside every checkout, beside it; each end that commits nothing removes it
+  // first, so it holds this departure's files only (train-failure-record D-4).
+  const outside = () => emptyRecordFile(root, env, n).slice(0, -'.md'.length);
+  const clearOutside = () => rmSync(outside(), { recursive: true, force: true });
   // Nothing is left to carry: the record is written outside every checkout, and the reply says which held ones stay boarded.
   const emptied = () => {
+    clearOutside();
     const file = emptyRecordFile(root, env, n);
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, writeTrainRecord({ n, base, result: 'empty', baseSha, suite: ctx.suite, ranAt: baseSha, boarded: [], left: left.map(leftOf), runs }));
+    writeFileSync(file, writeTrainRecord({ n, base, result: 'empty', baseSha, suite: ctx.suite, ranAt: baseSha, boarded: [], left: detailed(outside(), outside()).map(leftOf), runs }));
     const stay = held.length ? [ctx.say('train-held-stay', { list: held.map((e) => `#${e.number} (${e.id})`).join(', ') })] : [];
     return result(1, { n, result: 'empty', record: file, boarded: [], left: left.map(outLeftFailed), runs: runs.length, reply: [ctx.say('train-empty', { where: file }), ...stay].join(' ') });
   };
@@ -396,32 +700,40 @@ function departTrain(ctx) {
         const pr = test(probe, part);
         drop(probe);
         return pr;
-      }, r.output);
+      }, r.output, r);
       if (found.index === 0) {
         const bare = build(ctx, scratch, `train-${n}-base-${built += 1}`, []);
-        const check = runSuite(bare.wt, ctx.suite, env);
+        const check = runSuite(bare.wt, ctx.suite, env, reportDir());
         runs.push({ changes: base, head: baseSha, result: check.ok ? 'passed' : 'failed' });
         drop(bare);
         if (!check.ok) {
           drop(b);
-          return result(2, { n, result: 'base-red', boarded: [], left: [], runs: runs.length, reply: ctx.say('train-base-red', { base }) });
+          // No train departs and no change is taken off: the record, outside every checkout, keeps the base's run alone.
+          clearOutside();
+          const file = emptyRecordFile(root, env, n);
+          const failed = { title: `Failure of the base \`${base}\``, tail: check.output, details: detailsOf({ ...check, label: base, head: baseSha }, outside(), 'base', outside()) };
+          mkdirSync(dirname(file), { recursive: true });
+          writeFileSync(file, writeTrainRecord({ n, base, result: 'base-red', baseSha, suite: ctx.suite, ranAt: baseSha, boarded: [], left: [], runs, runFailures: [failed] }));
+          return result(2, { n, result: 'base-red', record: file, boarded: [], left: [], runs: runs.length, reply: ctx.say('train-base-red', { base, where: file }) });
         }
       }
       const culprit = list[found.index];
-      left.push({ ...culprit, why: 'red', detail: `Failure of \`${culprit.id}\`, below`, failure: found.output });
+      left.push({ ...culprit, why: 'red', detail: `Failure of \`${culprit.id}\`, below`, failure: found.output, run: found.run });
       drop(b);
       b = make(list.filter((_, i) => i !== found.index), 'run');
       left.push(...b.left);
       list = b.joined;
     }
     const ranAt = headOfWt(ctx, b.wt);
+    const folder = trainFolder(n);
     const record = {
       n, base, result: 'passed', baseSha, suite: ctx.suite, ranAt,
-      boarded: list.map((e, i) => entryOf(e, i + 1)), left: left.map(leftOf), runs,
+      boarded: list.map((e, i) => entryOf(e, i + 1)), left: detailed(join(b.wt, folder), folder).map(leftOf), runs,
     };
     mkdirSync(join(b.wt, 'openspec', 'trains'), { recursive: true });
     writeFileSync(join(b.wt, recordPath(n)), writeTrainRecord(record));
     gitOut(b.wt, env, 'add', '--', recordPath(n));
+    if (existsSync(join(b.wt, folder))) gitOut(b.wt, env, 'add', '-f', '--', folder); // forced: no ignore rule drops a file the record names
     gitOut(b.wt, env, 'commit', '-q', '-m', `chore(train): record train ${n}`);
     const sha = headOfWt(ctx, b.wt);
     gitOut(root, env, 'branch', `train/${n}`, sha);
@@ -457,15 +769,31 @@ function updateTrain(ctx) {
   if (merged.status === 2) return stopped(`train ${open.n} conflicts with ${base} in ${(out?.conflicts ?? []).join(', ') || 'the merge'}`);
   if (merged.status !== 0) throw new TrainError(`merging ${base} into train ${open.n} failed with exit ${merged.status}: ${(merged.stderr || merged.stdout).trim().split('\n')[0]}`);
   if (out?.oldHead === out?.newHead) return { code: 0, out: { version: 1, n: open.n, branch: `train/${open.n}`, worktree: wt, result: 'current', runs: readRuns(text).length } };
-  const r = runSuite(wt, ctx.suite, env);
-  const ranAt = headOfWt(ctx, wt);
-  const baseSha = gitOut(root, env, 'rev-parse', `origin/${base}`);
-  const runs = [...readRuns(text), { changes: idsOf(record.boarded), head: ranAt, result: r.ok ? 'passed' : 'failed' }];
-  writeFileSync(file, writeTrainRecord({ ...record, baseSha, ranAt, result: r.ok ? 'passed' : 'failed', runs }));
-  gitOut(wt, env, 'add', '--', recordPath(open.n));
-  gitOut(wt, env, 'commit', '-q', '-m', `chore(train): record train ${open.n} after merging ${base}`);
-  if (!r.ok) return stopped(`the suite fails on train ${open.n} after merging ${base}; what broke is what ${base} brought:\n${r.output}`);
-  return { code: 0, out: { version: 1, n: open.n, branch: `train/${open.n}`, worktree: wt, result: 'passed', runs: runs.length } };
+  const scratch = mkdtempSync(join(ctx.tmp, 'devkit-train-report-'));
+  try {
+    const before = readRuns(text);
+    const k = before.length + 1; // the run's row in the new Runs table
+    const reportDir = join(scratch, `report-${k}`);
+    mkdirSync(reportDir);
+    const r = runSuite(wt, ctx.suite, env, reportDir);
+    const ranAt = headOfWt(ctx, wt);
+    const baseSha = gitOut(root, env, 'rev-parse', `origin/${base}`);
+    const result = r.ok ? 'passed' : 'failed';
+    const runs = [...before, { changes: idsOf(record.boarded), head: ranAt, result }];
+    // What the record held is written back as it was (train-failure-record D-8); a red run adds its own section and TAP files.
+    const kept = readFailureDetails(text);
+    const left = record.left.map((l) => ({ ...l, kept: kept.byId[l.id] ?? null }));
+    const folder = trainFolder(open.n);
+    const failed = r.ok ? [] : [{ title: `Failure of run ${k} after merging \`${base}\``, tail: r.output, details: detailsOf({ ...r, label: idsOf(record.boarded), head: ranAt }, join(wt, folder), `run-${k}`, folder) }];
+    writeFileSync(file, writeTrainRecord({ ...record, left, runFailures: [...kept.runs, ...failed], baseSha, ranAt, result, runs }));
+    gitOut(wt, env, 'add', '--', recordPath(open.n));
+    if (existsSync(join(wt, folder))) gitOut(wt, env, 'add', '-f', '--', folder);
+    gitOut(wt, env, 'commit', '-q', '-m', `chore(train): record train ${open.n} after merging ${base}`);
+    if (!r.ok) return stopped(`the suite fails on train ${open.n} after merging ${base}; what broke is what ${base} brought:\n${r.output}`);
+    return { code: 0, out: { version: 1, n: open.n, branch: `train/${open.n}`, worktree: wt, result, runs: runs.length } };
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
 }
 
 // ---------------------------------------------------------------- taking a pull request off (train-draft-boarding D-4)

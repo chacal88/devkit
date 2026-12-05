@@ -8,6 +8,7 @@ import { writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from 'no
 import { join, dirname, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { tmpFolder } from './test-tmp.mjs';
 import { put, commitAll } from './test-fixtures.mjs';
 import * as guard from './guard.mjs';
@@ -17,7 +18,7 @@ import { MESSAGES, render } from './change-loop.mjs';
 import {
   GIT_ENV, git, SUITE, block, trunkAuto, configRepo, startRun, optedIn, GREEN, PENDING, PARTS, recordText, prove, project, addChange, headOf,
   launchTrain, boardedOf, SPEC, train, perform, depEnv, departIn, nextIn, roadmapOfIds, RELEASE_BASE, bumpFiles, gitOf, showOn, addArchive,
-  SUITE_COUNTER, countRuns, recordOn, noScratch, liveTrain, trainLoopFile, endOf, projectConfig, reviewsCli, ciIn, bothOnTrain, mergeTrain, holdLock,
+  SUITE_COUNTER, countRuns, recordOn, noScratch, liveTrain, trainLoopFile, endOf, projectConfig, reviewsCli, ciIn, bothOnTrain, mergeTrain, holdLock, reportingSuite,
 } from './delivery-train-fixtures.mjs';
 import { fakeGitFile, realGit } from '../../../scripts/git-fake.mjs';
 
@@ -73,6 +74,200 @@ test('delivery-train P9 depart --update: a suite that fails after the base merge
   const record = recordOn(p, 'train/1', 1);
   assert.equal(record.result, 'failed');
   assert.equal(showOn(p, 'train/1', 'openspec/trains/1.md').includes('## Runs'), true);
+  noScratch(p);
+});
+
+// ---------------------------------------------------------------- a red update and what a rewrite keeps (train-failure-record D-8, D-9)
+
+const X_TEST = 'plugins/x/hooks/x.test.mjs';
+const X_FLAT = 'plugins.x.hooks.x.test.mjs';
+const CLASH = { file: X_TEST, name: 'beta clash', error: 'AssertionError: clash\n    at x' };
+const BASE_BREAKS = { 'src/base-broke.txt': 'broke\n' };
+const BASE_FIXES = { 'src/base-fixed.txt': 'fixed\n' };
+// Red with `beta` on the train, and on a base that broke until it is fixed; the report names `tests` and keeps one TAP file.
+const updateSuite = (tests = [CLASH]) => reportingSuite({ fail: 'test -e src/beta.txt || { test -e src/base-broke.txt && ! test -e src/base-fixed.txt; }', tests, taps: [{ file: X_TEST, text: 'TAP version 13\nnot ok 1 - clash\n' }] });
+const recordText1 = (p) => showOn(p, 'train/1', 'openspec/trains/1.md');
+// The `## <title>` sections of a record whose title starts with `Failure of`, each without its trailing blank lines.
+const failureSections = (text) => text.split(/^(?=## )/m).filter((s) => s.startsWith('## Failure of ')).map((s) => s.trimEnd());
+const tablesOf = (text) => text.slice(text.indexOf('## Boarded'), text.indexOf('## Runs'));
+const lastCommit = (p) => gitOf(p, 'diff-tree', '--no-commit-id', '--name-only', '-r', 'train/1').split('\n').sort();
+const blobs = (p, rev) => gitOf(p, 'ls-tree', '-r', rev, 'openspec/trains/1/');
+// A departure of `ids` in that order with `red` left red (`beta`), its train pushed and on a pull request.
+function openTrain(ids, { suite = updateSuite(), leave = [], red = ['beta'], files } = {}) {
+  const p = project({ train: suite, files });
+  ids.forEach((id, i) => addChange(p, id, { at: `2026-11-23T10:${i}0:00Z` }));
+  const r = departIn(p, { leave: leave.map((id) => ({ number: p.changes[id].number, why: 'not today' })) });
+  assert.equal(r.code, 0, JSON.stringify(r.out));
+  assert.deepEqual(r.out.left.map((l) => l.id), [...leave, ...red]);
+  assert.equal(perform(p, nextIn(p).action).status, 0); // push
+  assert.equal(perform(p, nextIn(p).action).status, 0); // open the pull request
+  return { p, number: p.sim.prs().find((pr) => pr.head === 'train/1').number, runs: r.out.runs };
+}
+// The base moves by `files` and the train, now behind, is brought up to date.
+function updateWith({ p, number }, files) {
+  p.t.commitOrigin(files, 'an unboarded change merged');
+  p.sim.setPr(number, { mergeStateStatus: 'BEHIND' });
+  return departIn(p, { update: true });
+}
+
+// Invariant, of the tests below: a rewrite of the record keeps every failure section it held, and a red one adds the run's own with
+// its failing tests and TAP files, in the record's one commit. Layer: `depart --update`, real git and the simulated GitHub.
+// Suite: delivery-train-after.test.mjs.
+test('train-failure-record AC-5 a red update records its failing tests and commits their TAP, keeping the leaver\'s details', (t) => {
+  realGit(t);
+  const train1 = openTrain(['alpha', 'beta']);
+  const { p } = train1;
+  const [before, filesBefore] = [recordText1(p), blobs(p, 'train/1')];
+  const head = gitOf(p, 'rev-parse', 'train/1');
+  const r = updateWith(train1, BASE_BREAKS);
+  assert.deepEqual([r.code, r.out.result], [2, 'blocked'], JSON.stringify(r.out));
+  assert.match(r.out.error, /after merging main/);
+  const k = train1.runs + 1;
+  const file = `openspec/trains/1/run-${k}__${X_FLAT}.tap`;
+  assert.equal(gitOf(p, 'rev-list', '--count', '--first-parent', `${head}..train/1`), '2', 'the merge and one commit for the record');
+  assert.deepEqual(lastCommit(p), ['openspec/trains/1.md', file]);
+  assert.equal(showOn(p, 'train/1', file), 'TAP version 13\nnot ok 1 - clash');
+  assert.ok(blobs(p, 'train/1').includes(filesBefore), 'the leaver\'s TAP file is unchanged');
+  const [beta, run, ...rest] = failureSections(recordText1(p));
+  assert.deepEqual([[beta], rest], [failureSections(before), []]);
+  assert.match(beta, /### Failing tests/);
+  assert.ok(run.startsWith(`## Failure of run ${k} after merging \`main\`\n\n\`\`\`text\nthe suite is red\n\`\`\`\n\n### Failing tests\n`), run);
+  assert.ok(run.includes(`1 failing test in the run of \`alpha\` at \`${gitOf(p, 'rev-parse', 'train/1~1')}\`.`), run);
+  assert.ok(run.includes('test: beta clash\nAssertionError: clash') && run.includes(`- \`${file}\``), run);
+  assert.equal(recordOn(p, 'train/1', 1).result, 'failed');
+  assert.equal(git(join(p.t.main, '.claude', 'worktrees', 'train-1'), 'status', '--porcelain'), '');
+  noScratch(p);
+});
+
+test('train-failure-record AC-5 held: a red update of a record with a held row and a red leaver\'s details keeps both', (t) => {
+  realGit(t);
+  const train1 = openTrain(['alpha', 'beta', 'gamma'], { leave: ['alpha'] });
+  const { p } = train1;
+  const [before, filesBefore] = [recordText1(p), blobs(p, 'train/1')];
+  const r = updateWith(train1, BASE_BREAKS);
+  assert.equal(r.code, 2, JSON.stringify(r.out));
+  const after = recordText1(p);
+  assert.equal(tablesOf(after), tablesOf(before));
+  assert.match(tablesOf(after), /\| `alpha` \| #\d+ \| `[0-9a-f]{40}` \| held \| not today \|/);
+  const k = train1.runs + 1;
+  const sections = failureSections(after);
+  assert.deepEqual(sections.slice(0, -1), failureSections(before));
+  assert.match(sections[0], /^## Failure of `beta`[\s\S]*### Failing tests/);
+  assert.match(sections.at(-1), new RegExp(`^## Failure of run ${k} after merging \`main\``));
+  assert.ok(blobs(p, 'train/1').includes(filesBefore), 'the leaver\'s TAP file is unchanged');
+  assert.deepEqual(lastCommit(p), ['openspec/trains/1.md', `openspec/trains/1/run-${k}__${X_FLAT}.tap`]);
+});
+
+test('train-failure-record D-8 green: a green update keeps the record\'s failure details and adds no failure section', (t) => {
+  realGit(t);
+  const train1 = openTrain(['alpha', 'beta', 'gamma'], { leave: ['alpha'] });
+  const { p } = train1;
+  assert.equal(updateWith(train1, BASE_BREAKS).code, 2); // so that the record holds a run's section beside the leaver's
+  const [before, filesBefore] = [recordText1(p), blobs(p, 'train/1')];
+  assert.equal(failureSections(before).length, 2);
+  const r = updateWith(train1, BASE_FIXES);
+  assert.deepEqual([r.code, r.out.result], [0, 'passed'], JSON.stringify(r.out));
+  const after = recordText1(p);
+  assert.equal(tablesOf(after), tablesOf(before));
+  assert.deepEqual(failureSections(after), failureSections(before));
+  assert.equal(blobs(p, 'train/1'), filesBefore);
+  assert.deepEqual(lastCommit(p), ['openspec/trains/1.md']);
+  noScratch(p);
+});
+
+test('train-failure-record D-9 bound: a red update of a record whose kept failing-test text already reaches 40000 characters keeps it whole, names no new test and counts them all', (t) => {
+  realGit(t);
+  const entry = (error) => `#### 1. \`${X_TEST}\`\n\n\`\`\`text\ntest: t\n${error}\n\`\`\``;
+  const error = 'e'.repeat(40000 - entry('').length);
+  const train1 = openTrain(['alpha', 'beta'], { suite: updateSuite([{ file: X_TEST, name: 't', error }]) });
+  const { p } = train1;
+  const before = failureSections(recordText1(p));
+  assert.equal(entry(error).length, 40000);
+  assert.ok(before[0].includes(entry(error)), 'the leaver\'s kept entry takes the whole bound');
+  assert.equal(updateWith(train1, BASE_BREAKS).code, 2);
+  const [beta, run] = failureSections(recordText1(p));
+  assert.equal(beta, before[0]);
+  assert.match(run, /### Failing tests\n\n1 failing test in the run of `alpha` at `[0-9a-f]{40}`\.\n\n### /);
+  assert.ok(!run.includes('#### '), run.slice(0, 2000));
+  assert.ok(run.includes('### Left out\n\n- 1 more failing tests are not named (the record\'s size limit of 40000 characters).'), run);
+});
+
+// Invariant: a report never stops an update, however long the path it names. Layer: `depart --update`, real git and the
+// simulated GitHub. Suite: delivery-train-after.test.mjs.
+test('train-failure-record AC-5 long path: a red update commits a failing file\'s TAP under its 200-byte hashed name', (t) => {
+  realGit(t);
+  const long = `plugins/${`${'a'.repeat(40)}/`.repeat(7)}x.mjs`;
+  assert.equal(long.length, 300);
+  const suite = reportingSuite({ fail: 'test -e src/beta.txt || test -e src/base-broke.txt', tests: [CLASH], taps: [{ file: long, text: 'TAP version 13\nnot ok 1 - long\n' }] });
+  const train1 = openTrain(['alpha', 'beta'], { suite });
+  const { p } = train1;
+  const r = updateWith(train1, BASE_BREAKS);
+  assert.deepEqual([r.code, r.out.result], [2, 'blocked'], JSON.stringify(r.out));
+  assert.match(r.out.error, /after merging main/);
+  const k = train1.runs + 1;
+  const name = `${`run-${k}__${long.replaceAll('/', '.')}`.slice(0, 187)}-${createHash('sha256').update(long).digest('hex').slice(0, 8)}.tap`;
+  const file = `openspec/trains/1/${name}`;
+  assert.equal(Buffer.byteLength(name), 200);
+  assert.deepEqual(lastCommit(p), ['openspec/trains/1.md', file]);
+  assert.equal(showOn(p, 'train/1', file), 'TAP version 13\nnot ok 1 - long');
+  assert.ok(failureSections(recordText1(p)).at(-1).includes(`### TAP files\n\n- \`${file}\``), recordText1(p));
+  noScratch(p);
+});
+
+// Invariant: a TAP file that cannot be copied never stops an update, and the record names it. Layer: `depart --update`, real git
+// and the simulated GitHub. Suite: delivery-train-after.test.mjs.
+test('train-failure-record AC-8 copy error: a red update whose TAP folder path is held by a file names the failing file as not kept and commits the record', (t) => {
+  realGit(t);
+  const train1 = openTrain(['alpha'], { red: [] }); // nobody leaves, so the train holds no TAP folder
+  const { p } = train1;
+  const r = updateWith(train1, { ...BASE_BREAKS, 'openspec/trains/1': 'in the way\n' });
+  assert.deepEqual([r.code, r.out.result], [2, 'blocked'], JSON.stringify(r.out));
+  assert.match(r.out.error, /after merging main/);
+  assert.deepEqual(lastCommit(p), ['openspec/trains/1.md']);
+  const run = failureSections(recordText1(p)).at(-1);
+  assert.ok(run.includes(`### TAP files\n\n- \`${X_TEST}\` (not kept: the copy failed)`), run);
+  assert.equal(recordOn(p, 'train/1', 1).result, 'failed');
+  assert.equal(git(join(p.t.main, '.claude', 'worktrees', 'train-1'), 'status', '--porcelain'), '');
+  noScratch(p);
+});
+
+// Invariant: a record a red update wrote is one the next update reads, whatever the suite printed. Layer: `depart --update`,
+// real git and the simulated GitHub. Suite: delivery-train-after.test.mjs.
+test('train-failure-record AC-5 indented fence: a red update whose output holds an indented fence line writes a record the next update reads', (t) => {
+  realGit(t);
+  const suite = "if test -e src/base-broke.txt && ! test -e src/base-fixed.txt; then printf 'actual:\\n   ```\\nsuite: 1 fail\\n'; exit 1; fi";
+  const train1 = openTrain(['alpha'], { suite, red: [] });
+  const { p } = train1;
+  assert.equal(updateWith(train1, BASE_BREAKS).code, 2);
+  assert.ok(recordText1(p).includes('actual:\n   ```\nsuite: 1 fail'), recordText1(p));
+  const r = updateWith(train1, BASE_FIXES);
+  assert.deepEqual([r.code, r.out.result], [0, 'passed'], JSON.stringify(r.out));
+  assert.equal(failureSections(recordText1(p)).length, 1);
+  noScratch(p);
+});
+
+// Invariant: a red update writes its run's section whether or not the suite left a report. Layer: `depart --update`, real git and
+// the simulated GitHub. Suite: delivery-train-after.test.mjs.
+test('train-failure-record AC-5 no report: a red update whose suite writes no report records the run\'s section with its output tail and commits no folder', (t) => {
+  realGit(t);
+  const train1 = openTrain(['alpha'], { suite: 'if test -e src/base-broke.txt; then echo base-broke-it; exit 1; fi', red: [] });
+  const { p } = train1;
+  assert.equal(updateWith(train1, BASE_BREAKS).code, 2);
+  const run = failureSections(recordText1(p)).at(-1);
+  assert.equal(run, `## Failure of run ${train1.runs + 1} after merging \`main\`\n\n\`\`\`text\nbase-broke-it\n\`\`\``);
+  assert.deepEqual(lastCommit(p), ['openspec/trains/1.md']);
+  assert.equal(blobs(p, 'train/1'), '');
+  noScratch(p);
+});
+
+// Invariant: a project's ignore rules cannot drop a TAP file the record names. Layer: `depart --update`, real git and the
+// simulated GitHub. Suite: delivery-train-after.test.mjs.
+test('train-failure-record AC-5 ignored: a red update in a project whose .gitignore holds *.tap commits its TAP files', (t) => {
+  realGit(t);
+  const train1 = openTrain(['alpha', 'beta'], { files: { '.gitignore': '*.tap\n' } });
+  const { p } = train1;
+  assert.equal(updateWith(train1, BASE_BREAKS).code, 2);
+  assert.deepEqual(lastCommit(p), ['openspec/trains/1.md', `openspec/trains/1/run-${train1.runs + 1}__${X_FLAT}.tap`]);
   noScratch(p);
 });
 
@@ -265,6 +460,30 @@ test('delivery-train loop: the new train replies exist in both languages, each w
 const here = dirname(fileURLToPath(import.meta.url));
 const repoFile = (...parts) => readFileSync(join(here, '..', '..', '..', ...parts), 'utf8');
 const sliceOf = (text, from, to) => text.slice(text.indexOf(from), to ? text.indexOf(to, text.indexOf(from) + from.length) : undefined);
+
+// Invariant: the page of the delivery train says where a red run's failures are kept and what bounds them. Layer: the documents.
+// Suite: delivery-train-after.test.mjs.
+test('train-failure-record D-12 the delivery train section names the report folder, the failing tests, the TAP folders, the limits and the base-red record', () => {
+  const section = sliceOf(repoFile('docs', 'openspec-flow.md'), '### The delivery train', '\n## CI');
+  const parts = {
+    'The departure.': [sliceOf(section, '**The departure.**', '**'), [/`## Failure of run <k> after merging <base>`/, /run's tail and failing tests/, /TAP files are committed in `openspec\/trains\/<n>\/` in the same commit/, /every failure section the record held is kept/]],
+    'The record.': [sliceOf(section, '**The record.**', '**'), [/the failing tests \(file, name, error\) of that run when its suite wrote a report/, /TAP kept in `openspec\/trains\/<n>\/`, committed with the record and named in it/]],
+    'A red train.': [sliceOf(section, '**A red train.**', '**'), [
+      /new empty folder named in `DEVKIT_TRAIN_REPORT_DIR`/, /version 1 report/, /`scripts\/test-suite\.mjs`/, /never changes a run's result/, /named in the record with its reason/, /keeps the tail alone/,
+      /20 lines of error per test/, /50 tests named/, /256 KB per TAP file with its end kept/, /20 TAP files/, /40,000 characters of failing-test text per record/, /says what was left out/,
+      /`<git common dir>\/devkit-trains\/<n>\/`/, /removes first and makes only for a TAP file it keeps/, /held entries alone leaves none/,
+      /`result=base-red`/, /no left entry, not even a held one/, /`<git common dir>\/devkit-trains\/<n>\.md` with the base run's TAP files beside it, and the reply names it/,
+    ]],
+  };
+  for (const [name, [text, wanted]] of Object.entries(parts)) for (const re of wanted) assert.match(text, re, `${name} says ${re}`);
+});
+
+// Invariant: the CI section says which folder the train's own commits may write, and which paths beside it are not part of it. Layer:
+// the documents. Suite: delivery-train-after.test.mjs.
+test('train-failure-record D-11 docs: the CI section names the train\'s folder after the record and what is not part of it', () => {
+  const ci = sliceOf(repoFile('docs', 'openspec-flow.md'), '## CI', '## Customizing');
+  assert.match(ci, /`openspec\/roadmap\.md` and the record \(with its folder `openspec\/trains\/<n>\/` of the same number, which the refusal names right after the record: every file under that folder passes, while another number's folder, a folder such as `openspec\/trains\/<n>x\/` and a file such as `openspec\/trains\/<n>\.md\.bak` do not\), beyond the numbering/);
+});
 
 test('delivery-train docs: the documents follow', () => {
   const flow = repoFile('docs', 'openspec-flow.md');
@@ -681,7 +900,7 @@ test('delivery-train citations AC-4: the refusal line reads in full', (t) => {
   const bad = numberingTrain(p, 2, 'alpha', { sentence: true });
   const r = ciOf(bad);
   assert.equal(r.code, 1, r.out + r.err);
-  const line = `  ${bad.ranAt.slice(0, 7)} (chore(train): join ${bad.boarded[0].head.slice(0, 7)} and renumber its release above the train) changes docs/alpha.md: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/2.md and the citations of an ADR numbered at the join`;
+  const line = `  ${bad.ranAt.slice(0, 7)} (chore(train): join ${bad.boarded[0].head.slice(0, 7)} and renumber its release above the train) changes docs/alpha.md: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/2.md, its folder openspec/trains/2/ and the citations of an ADR numbered at the join`;
   assert.ok(r.out.split('\n').includes(line), r.out);
 });
 
@@ -935,12 +1154,146 @@ test('delivery-train citations AC-7 (guard of today): the renamed record with a 
 
 // Invariant: what a train commit may change is one list, in this order, and the refusal is built from its words; layer: trainOwnAccepts;
 // suite: this file.
-test('delivery-train citations D-1: trainOwnAccepts lists the six items in order with what each says', () => {
+test('delivery-train citations D-1: trainOwnAccepts lists the seven items in order with what each says', () => {
   const items = deliver.trainOwnAccepts(here, { record: 'openspec/trains/7.md', releaseFile: null, changes: [] });
   assert.deepEqual(items.map((i) => [i.id, i.says]), [
     ['release-file', 'release files'], ['ci-pin', 'the CI pin'], ['roadmap', 'the roadmap files'], ['record', 'openspec/trains/7.md'],
-    ['release-edit', null], ['join-citations', 'the citations of an ADR numbered at the join'],
+    ['record-folder', 'its folder openspec/trains/7/'], ['release-edit', null], ['join-citations', 'the citations of an ADR numbered at the join'],
   ]);
+});
+
+// ---- the train's own folder (train-failure-record D-11, D-15)
+
+// Invariant: the record-folder item takes the files under the record's own folder and no path beside it. Layer: trainOwnAccepts;
+// suite: this file.
+test('train-failure-record D-11 the record-folder item accepts every file under openspec/trains/<n>/ and nothing beside it', () => {
+  const item = deliver.trainOwnAccepts(here, { record: 'openspec/trains/7.md', releaseFile: null, changes: [] }).find((i) => i.id === 'record-folder');
+  const accepted = (paths) => paths.filter((path) => item.accepts(path));
+  const under = ['openspec/trains/7/a.tap', 'openspec/trains/7/sub/b.tap'];
+  assert.deepEqual(accepted(under), under);
+  assert.deepEqual(accepted(['openspec/trains/6/a.tap', 'openspec/trains/70/a.tap', 'openspec/trains/7x/a.tap', 'openspec/trains/7.md.bak', 'openspec/trains/7', 'openspec/trains/7.md', 'x/openspec/trains/7/a.tap']), []);
+});
+
+// Invariant, of the three tests below: every step that writes the train's own folder leaves a train devkit-reviews does not refuse for
+// it. Layer: `--ci` on a train a real departure or update made. Suite: delivery-train-after.test.mjs.
+const ciReport = (p, n = 1) => ciIn(join(p.t.main, '.claude', 'worktrees', `train-${n}`), { head: `train/${n}`, json: true });
+
+test('train-failure-record AC-6 W1: the departure\'s record commit with its TAP files passes devkit-reviews', (t) => {
+  realGit(t);
+  const { p } = openTrain(['alpha', 'beta']);
+  assert.deepEqual(lastCommit(p), ['openspec/trains/1.md', `openspec/trains/1/change-beta__${X_FLAT}.tap`]);
+  const r = ciReport(p);
+  assert.equal(r.code, 0, r.out + r.err);
+});
+
+test('train-failure-record AC-6 W2: a red update\'s commit with its TAP files passes the train\'s own-commit rule', (t) => {
+  realGit(t);
+  const train1 = openTrain(['alpha', 'beta']);
+  const { p } = train1;
+  assert.equal(updateWith(train1, BASE_BREAKS).code, 2);
+  assert.deepEqual(lastCommit(p), ['openspec/trains/1.md', `openspec/trains/1/run-${train1.runs + 1}__${X_FLAT}.tap`]);
+  const r = ciReport(p);
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.deepEqual(r.json().train.problems, ['the train record did not pass (result failed)']);
+});
+
+test('train-failure-record AC-6 W3: an update that merged a base holding an earlier train\'s folder passes devkit-reviews', (t) => {
+  realGit(t);
+  const p = project({ train: 'true' });
+  addChange(p, 'alpha');
+  gitOf(p, 'push', '-q', 'origin', 'origin/main:refs/heads/train/1'); // number 1 is taken, its record not yet on the base
+  const departed = departIn(p);
+  assert.deepEqual([departed.code, departed.out.n], [0, 2], JSON.stringify(departed.out));
+  assert.equal(perform(p, nextIn(p).action).status, 0); // push
+  assert.equal(perform(p, nextIn(p).action).status, 0); // open the pull request
+  const number = p.sim.prs().find((pr) => pr.head === 'train/2').number;
+  p.t.commitOrigin({ 'openspec/trains/1.md': recordText({ n: 1 }), 'openspec/trains/1/change-gone__a.tap': 'TAP version 13\n' }, 'train 1 merged');
+  p.sim.setPr(number, { mergeStateStatus: 'BEHIND' });
+  const r = departIn(p, { update: true });
+  assert.deepEqual([r.code, r.out.result], [0, 'passed'], JSON.stringify(r.out));
+  assert.equal(showOn(p, 'train/2', 'openspec/trains/1/change-gone__a.tap'), 'TAP version 13', 'the update merged the earlier train\'s folder');
+  const ci = ciReport(p, 2);
+  assert.equal(ci.code, 0, ci.out + ci.err);
+});
+
+// A train 2 built by hand with one more commit that adds `path`: { t, sha }, the train and that commit's short name. `options` are
+// handTrain's.
+function strayTrain(path, options = {}) {
+  const p = project({ train: 'true' });
+  addChange(p, 'alpha');
+  const t = handTrain(p, 2, ['alpha'], options);
+  put(t.wt, { [path]: 'a stray file\n' });
+  commitAll(t.wt, 'chore(train): a stray file');
+  return { t, sha: git(t.wt, 'rev-parse', 'HEAD').slice(0, 7) };
+}
+// `--ci` refuses the train for that commit's path, and for nothing else.
+const refusedStray = (path) => {
+  const { t, sha } = strayTrain(path);
+  const r = ciOf(t, { json: true });
+  assert.equal(r.code, 1, r.out + r.err);
+  const { problems } = r.json().train;
+  assert.equal(problems.length, 1, r.out);
+  assert.ok(problems[0].startsWith(`${sha} (chore(train): a stray file) changes ${path}: the train's own commits change only `), problems[0]);
+};
+
+// Invariant, of the four tests below: the train's own folder is that of its own record and number, and it stands only beside the record.
+// Layer: trainCheck behind `--ci` on a train. Suite: delivery-train-after.test.mjs.
+test('train-failure-record AC-6 other number: a file under another train\'s folder fails naming the commit and the path', (t) => {
+  realGit(t);
+  refusedStray('openspec/trains/1/x.tap');
+});
+
+test('train-failure-record AC-6 prefix: a folder whose name only starts with the train\'s number fails naming the commit and the path', (t) => {
+  realGit(t);
+  refusedStray('openspec/trains/2x/x.tap');
+});
+
+test('train-failure-record AC-6 sibling: openspec/trains/<n>.md.bak fails naming the commit and the path', (t) => {
+  realGit(t);
+  refusedStray('openspec/trains/2.md.bak');
+});
+
+test('train-failure-record AC-6 no record: the folder without the record fails saying the record is missing', (t) => {
+  realGit(t);
+  const r = ciOf(strayTrain('openspec/trains/2/x.tap', { writeRecord: false }).t, { json: true });
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.deepEqual(r.json().train.problems, ['openspec/trains/2.md is missing (the departure writes it: /devkit train)']);
+});
+
+// A base holding train 1's record and the TAP files `taps`, each quoting the unnumbered citation of `alpha`'s ADR, and the noted
+// change `alpha` boarded on it.
+const QUOTES_ALPHA = 'not ok 1 - ADR [alpha] is cited\n';
+function citingBase(...taps) {
+  const files = { ...RELEASE_BASE, 'openspec/trains/1.md': recordText({ n: 1 }), ...Object.fromEntries(taps.map((path) => [path, QUOTES_ALPHA])) };
+  const p = project({ train: 'true', config: NOTED_TRAIN, files });
+  addChange(p, 'alpha', { files: notedFiles('alpha') });
+  return p;
+}
+const PY_TAP = 'openspec/trains/1/change-alpha__tests.foo.py.tap';
+const TEST_TAP = `openspec/trains/1/change-alpha__${X_FLAT}.tap`;
+const earlierTapTrain = (after) => numberingTrain(citingBase(PY_TAP), 2, 'alpha', { writes: { [PY_TAP]: after } });
+
+// Invariant, of the three tests below: a later join's rewrite of a citation in an earlier train's TAP file is the numbering, and nothing
+// beside it is. Layer: trainCheck behind `--ci`, and the departure's join. Suite: delivery-train-after.test.mjs.
+test('train-failure-record D-15 rewrite: a join\'s citation rewrite in an earlier train\'s TAP file passes devkit-reviews', (t) => {
+  realGit(t);
+  const r = ciOf(earlierTapTrain('not ok 1 - ADR 0001 is cited\n'));
+  assert.equal(r.code, 0, r.out + r.err);
+});
+
+test('train-failure-record D-15 rewrite and word: an earlier train\'s TAP file with a word changed beside the rewrite fails naming the commit and the path', (t) => {
+  realGit(t);
+  refusedFor(earlierTapTrain('not ok 1 - ADR 0001 was cited\n'), PY_TAP);
+});
+
+test('train-failure-record D-15 join: a departure\'s join rewrites the citation in an earlier train\'s TAP file named without .test. and leaves one named with .test. as written', (t) => {
+  realGit(t);
+  const p = citingBase(PY_TAP, TEST_TAP);
+  const departed = departIn(p);
+  assert.deepEqual([departed.code, departed.out.n], [0, 2], JSON.stringify(departed.out));
+  assert.deepEqual([showOn(p, 'train/2', PY_TAP), showOn(p, 'train/2', TEST_TAP)], ['not ok 1 - ADR 0001 is cited', 'not ok 1 - ADR [alpha] is cited']);
+  const r = ciReport(p, 2);
+  assert.equal(r.code, 0, r.out + r.err);
 });
 
 // Review round 1 (test-coverage F3): in a consumer project the join writes the file devkit.release_tag names, which is no release file of
