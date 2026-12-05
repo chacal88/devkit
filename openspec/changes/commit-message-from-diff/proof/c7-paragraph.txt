@@ -1,0 +1,3 @@
+This commit adds a release note for the new greeting.
+It also rewrites the ADR citations under docs/adr/ to `ADR [demo]`.
+Both keep the records consistent with the change.

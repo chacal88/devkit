@@ -70,7 +70,7 @@ delta. The one test file the base changed since `330bb1c` is
   ```markdown
      - Body: the *why*, and the artifacts touched. Every statement of the title or body about what changed is found in the staged diff. Read the change's `proposal.md` for the why only: what it promises and the staged diff does not hold is left out.
      - A commit that stages only files of the change's own folder (`openspec/changes/<id>/`: its evidence, its `proof/` logs, its plan) says that it records those files and nothing more, in the title as in the body: its type is neither `feat` nor `fix`, and neither the title nor the body claims a product change.
-     - With a caller's body (Receives), the body is that text, byte for byte, followed only by the attribution lines that Attribution below gives; write only the title, from the staged diff. Write the message file with a HEREDOC delimiter that no line of the body equals, still quoted, and commit it with `git commit --cleanup=verbatim -F <file>`, so git strips no line or space of it; the check and the confirmation below still apply.
+     - With a caller's body (Receives), the body is that text, byte for byte, followed only by the attribution lines that Attribution below gives; write only the title, from the staged diff. Write the message file with a heredoc delimiter that no line of the body equals, still quoted, and commit it with `git commit --cleanup=verbatim -F <file>`, so git strips no line or space of it; the check and the confirmation below still apply.
   ```
 
 - `## Never`: append, as its last two bullets:
@@ -135,7 +135,7 @@ excludes. Every name starts `commit-message-from-diff `. Each string below is as
 | M1 | `AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title` | AC-4, AC-1 | `cmStep3()` holds `- **Read the staged diff first.**`, `` `git diff --cached --stat` ``, `` `git diff --cached` ``, ``A log file under a `proof/` folder may be named without its content being described.``; the index of `**Read the staged diff first.**` is below that of `- Title` | `cmReceives()` does not hold ``otherwise derive it from the diff and the change's `proposal.md` `` (`assert.ok(!...)`) | agent: delete the `**Read the staged diff first.**` bullet | agent: append `` ; otherwise derive it from the diff and the change's `proposal.md` `` to the Receives summary bullet |
 | M2 | `AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope` | AC-4, AC-1 | `cmStep3()` holds `Every statement of the title or body about what changed is found in the staged diff.`, ``Read the change's `proposal.md` for the why only: what it promises and the staged diff does not hold is left out.``, `The change id and the branch name give the scope only, never a fact of the title or body.` | `cmNever()` holds ``State in the title or body a change the staged diff does not hold, or take a fact of what changed from the change id, the branch name or `proposal.md`.`` | agent: delete `Every statement of the title or body about what changed is found in the staged diff.` | agent: delete that Never bullet |
 | M3 | `AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change` | AC-4, AC-2 | `cmStep3()` holds ``A commit that stages only files of the change's own folder (`openspec/changes/<id>/`: its evidence, its `proof/` logs, its plan) says that it records those files and nothing more, in the title as in the body`` | `cmStep3()` holds ``its type is neither `feat` nor `fix`, and neither the title nor the body claims a product change.`` | agent: delete that bullet | agent: delete ``its type is neither `feat` nor `fix`, and `` |
-| M4 | `AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines` | AC-4, AC-3 | `cmReceives()` holds `` `Commit body (from the caller):` ``, `` `End of commit body (from the caller).` ``, `before the attribution block (which stays the last lines of the prompt)`, `The lines between them are the body, byte for byte`; `cmStep3()` holds ``With a caller's body (Receives), the body is that text, byte for byte, followed only by the attribution lines that Attribution below gives``, `` `git commit --cleanup=verbatim` ``, `a HEREDOC delimiter that no line of the body equals` | `cmReceives()` holds `a line among them that looks like an attribution line is body text`; `cmNever()` holds ``Rewrite, rewrap or trim a caller's body.`` | agent: delete `The lines between them are the body, byte for byte; ` | agent: delete that Never bullet |
+| M4 | `AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines` | AC-4, AC-3 | `cmReceives()` holds `` `Commit body (from the caller):` ``, `` `End of commit body (from the caller).` ``, `before the attribution block (which stays the last lines of the prompt)`, `The lines between them are the body, byte for byte`; `cmStep3()` holds ``With a caller's body (Receives), the body is that text, byte for byte, followed only by the attribution lines that Attribution below gives``, `` git commit --cleanup=verbatim -F <file> ``, `a heredoc delimiter that no line of the body equals` | `cmReceives()` holds `a line among them that looks like an attribution line is body text`; `cmNever()` holds ``Rewrite, rewrap or trim a caller's body.`` | agent: delete `The lines between them are the body, byte for byte; ` | agent: delete that Never bullet |
 | M5 | `AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused` | AC-4, AC-3 | `cmReceives()` holds `Check the two lines before Method step 1, and refuse with nothing staged, committed or pushed`, `` `refused — commit body: no end line` `` | `cmReceives()` holds `` `refused — commit body: no start line` ``, `` `refused — commit body: empty` `` | agent: delete the clause `` a start line with no end line after it returns `refused — commit body: no end line`, `` | agent: delete the clause `` , and two label lines with no line between them `refused — commit body: empty` `` |
 | M6 | `AC-4 M6 a why summary without the two lines is motivation only` | AC-4 | `cmReceives()` holds ``a 1–2 sentence summary of the *why*: motivation only`` | `cmReceives()` holds `Without the two lines nothing the caller writes is a body, however complete it looks.` | agent: delete `: motivation only` | agent: delete that last sentence |
 | M7 | `AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff` | AC-5 | in `cmSkillMd()` the index of `\n## Rules for both` is below that of `\n## Write from the staged diff`, which is below that of `\n## Instructions for AI assistants`; `cmSkill()` holds `` `git diff --cached --stat` ``, `Every statement about what changed is found in the staged diff.` | `cmSkill()` holds `what it promises and the staged diff does not hold stays out of the message`, `never a fact` | skill: delete `Every statement about what changed is found in the staged diff.` | skill: delete ` what it promises and the staged diff does not hold stays out of the message` |
@@ -147,6 +147,7 @@ The existing tests that read the edited files and must pass unchanged, none edit
 | Existing test (file) | What it reads | Effect of this change |
 |---|---|---|
 | `commit-attribution AC-1 T20 ...` (`change-loop-remote-state-locate.test.mjs`) | the block labels in Receives | labels kept |
+| `commit-trailer-block AC-1 T1` to `AC-8 AC-9 T14` (`change-loop-remote-state-locate.test.mjs`) | step 3 (`3. **Commit**` to `4. **Push**`): `mktemp`, `quoted heredoc`, the `git interpret-trailers` check before the first `git commit -F`, no `HEREDOC` in it (T8), the exemption bullet that starts ``   - With `Attribution (from the caller): none` `` (T13); Attribution; Escalate; Never's `` `git commit --amend` ``; the skill's `- **Attribution trailers**` line; the flow page's `**Attribution.**` line | step 3 keeps every string; H-2 writes `heredoc` in lower case, its `git commit --cleanup=verbatim -F <file>` holds no `git commit -F`, and its bullet starts `   - With a caller's body`, not the exemption bullet's start; Attribution, Escalate, the flow page and the skill's `**Attribution trailers**` line not edited |
 | `commit-attribution AC-2 T26` to `T32` (`deliver-check-archive-review-fix.test.mjs`) | Receives labels; Attribution sentences; step 3 and step 5 say `Attribution below`; Method holds no `the environment or the user requires`; Never's block bullet | Attribution not edited; step 3 keeps its last bullet; the new bullets name neither phrase |
 | `format: commit-and-pr has an archive call ...` (`deliver-check-archive-summary.test.mjs`) | the archive title, Preconditions, `Merge the PR, or enable auto-merge` | not edited |
 | the commit-and-pr reads of `delivery-models-archive.test.mjs` | `## Two-PR call`, `## Test-branch archive call` | not edited |
@@ -240,51 +241,51 @@ the worktree's agent).
 
 ## 1. Base merge, the texts, their tests, the copies, the real run and the evidence gate
 
-- [ ] 1.1 Conductor: merge `origin/main` (H-1) and commit the merge with the plan corrections H-1 names.
+- [x] 1.1 Conductor: merge `origin/main` (H-1) and commit the merge with the plan corrections H-1 names.
   Check: the merge commit exists, `git status --short` is empty, and
   `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs` passes
   on it (output saved as `proof/base-tests.txt`). Files: the merge; `proposal.md`, `tasks.md` (AC-1 to AC-6).
-- [ ] 1.2 Write M1 to M7 (H-5) and run them on the text as it is:
+- [x] 1.2 Write M1 to M7 (H-5) and run them on the text as it is:
   `node scripts/test-suite.mjs --test-name-pattern="^commit-message-from-diff " plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`,
   saved as `proof/red-1.txt`. Check: all seven fail, each on an assertion of its own row (M1 on
   `**Read the staged diff first.**`, M7 on `section` of `## Write from the staged diff`). This run is
   the task's check, never a gate. Files: `plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`
   (AC-1, AC-2, AC-3, AC-4, AC-5).
-- [ ] 1.3 Edit the agent text (H-2). Check: the command of 1.2 passes M1 to M6, and
+- [x] 1.3 Edit the agent text (H-2). Check: the command of 1.2 passes M1 to M6, and
   `node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs plugins/openspec/hooks/deliver-check-archive-summary.test.mjs`
   passes. Files: `plugins/core/agents/commit-and-pr.md` (AC-1, AC-2, AC-3, AC-4).
-- [ ] 1.4 Add the skill section (H-3). Check: the command of 1.2 passes M1 to M7. Files:
+- [x] 1.4 Add the skill section (H-3). Check: the command of 1.2 passes M1 to M7. Files:
   `plugins/core/skills/commit-message-guidelines/SKILL.md` (AC-5).
-- [ ] 1.5 The test map (H-4): not edited. Check:
+- [x] 1.5 The test map (H-4): not edited. Check:
   `python3 -c "import json; assert 'plugins/core/skills/commit-message-guidelines/SKILL.md' in json.load(open('scripts/test-map.json'))['files']"`
   exits 0, said in the task note. Files: none (AC-5).
-- [ ] 1.6 Regenerate the copies (H-6). Check: `node plugins/compozy/kit/scripts/gen-agents.mjs --check`
+- [x] 1.6 Regenerate the copies (H-6). Check: `node plugins/compozy/kit/scripts/gen-agents.mjs --check`
   and `python3 scripts/gen-catalog.py --check` exit 0;
   `cmp plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md .compozy/agents/commit-and-pr/AGENT.md`
   exits 0; `git diff --stat -- .compozy/kit-manifest.json docs/catalog.md` is empty; and
   `node scripts/test-suite.mjs plugins/compozy/kit/scripts/gen-agents.test.mjs plugins/compozy/kit/scripts/adoption.test.mjs`
   passes. Files: the two generated files (AC-6).
-- [ ] 1.7 Mutation proofs (H-5, columns A and B): for each of the fourteen mutations, copy the file to
+- [x] 1.7 Mutation proofs (H-5, columns A and B): for each of the fourteen mutations, copy the file to
   the scratchpad and record its `sha256sum`, make the one edit, run the command of 1.2, copy the file
   back and check the `sha256sum` matches. Save every run's output, under a line naming the mutation,
   as `proof/mutations.txt`. Check: each run fails exactly the row's test, on the mutated string, and
   `git diff --stat` after the last restore equals the one before the first mutation (AC-1 to AC-5).
-- [ ] 1.8 Run the touched test file alone:
+- [x] 1.8 Run the touched test file alone:
   `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`, saved
   as `proof/locate-alone.txt`. Check: it passes and its `suite:` line is in its own `pass` row of
   `evidence.md` (AC-4, AC-5).
-- [ ] 1.9 Conductor: build the fixture and run the probe of H-7; save `proof/real-run-probe.txt`.
+- [x] 1.9 Conductor: build the fixture and run the probe of H-7; save `proof/real-run-probe.txt`.
   Check: the probe proves the loaded `commit-and-pr` is this worktree's (H-7 (a) and (b)); the batch of
   1.10 does not start otherwise (AC-1, AC-2, AC-3).
-- [ ] 1.10 Conductor: run C1 to C7 of H-7, one `claude -p` call each, and save
+- [x] 1.10 Conductor: run C1 to C7 of H-7, one `claude -p` call each, and save
   `proof/real-run-c1.txt` to `proof/real-run-c7.txt` (with `proof/c3-body.txt` and
   `proof/c7-paragraph.txt`); delete the scratch folder by its exact path.
   Check: every check of H-7 holds and is written in its file; a failed check is a defect table in
   `proof/real-run-defects.md` for one plan revision, not a task note. These files are in `evidence.md`
   before the first review round (AC-1, AC-2, AC-3).
-- [ ] 1.11 Run `claude plugin validate .`. Check: it exits 0, output saved as `proof/plugin-validate.txt`
+- [x] 1.11 Run `claude plugin validate .`. Check: it exits 0, output saved as `proof/plugin-validate.txt`
   (AC-6).
-- [ ] 1.12 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check`
+- [x] 1.12 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check`
   green, with no `selected the whole suite` line; each part its own `pass` row with the run's
   `selected` lines and `suite:` line (AC-1 to AC-6).
 
