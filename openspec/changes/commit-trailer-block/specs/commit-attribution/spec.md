@@ -64,7 +64,8 @@ attribution line and any body footer SHALL be in a paragraph before that block.
 Before a commit whose message it writes, the commit agent SHALL read the message file with `git
 interpret-trailers --parse --no-divider` and commit only when every expected attribution line of
 trailer form is read, fixing the message otherwise. After the commit it SHALL read `git log -1
---format='%(trailers)'`; a missing line SHALL stop it with no push and no amend.
+--format='%(trailers)'`; a missing line SHALL stop it with no push and no amend. A message with no
+attribution line of trailer form SHALL take neither check.
 
 #### Scenario: A glued block is fixed before the commit
 - **WHEN** the message file's attribution line has no blank line before it, so the check reads no trailer
@@ -83,8 +84,12 @@ trailer form is read, fixing the message otherwise. After the commit it SHALL re
 - **THEN** the agent runs neither `git interpret-trailers` nor the `%(trailers)` confirmation
 
 #### Scenario: Every message the agent writes is checked
-- **WHEN** the agent commits for an ordinary call, a commit-only call or an archive call
+- **WHEN** the agent commits, for an ordinary call, a commit-only call or an archive call, a message with an attribution line of trailer form
 - **THEN** it runs the check before the commit and the confirmation after it
+
+#### Scenario: A message with no attribution line of trailer form
+- **WHEN** the message the agent writes has no attribution line of trailer form (a block with only `PR footer:` lines or only lines not of trailer form, or no block and no such line from the environment or the user)
+- **THEN** the agent runs neither `git interpret-trailers` nor the `%(trailers)` confirmation
 
 #### Scenario: A call that writes no message
 - **WHEN** the call writes no commit message (a push of commits already made, `push-support`, the cherry-picks of a test-branch archive call)

@@ -33,7 +33,7 @@ with `git status --short`.
 
 ## The how
 
-**H-1 The agent** (`plugins/core/agents/commit-and-pr.md`). Four edits, nothing else; the frontmatter
+**H-1 The agent** (`plugins/core/agents/commit-and-pr.md`). Five edits, nothing else; the frontmatter
 is not edited, so `docs/catalog.md` does not change.
 
 - Method step 3, its first line (`passed through a HEREDOC so newlines and quotes survive:` today)
@@ -76,6 +76,14 @@ is not edited, so `docs/catalog.md` does not change.
 
   and in the paragraph after it replace `inside the quoted HEREDOC.` with `inside the quoted heredoc that
   writes the message file.` (the rest of that paragraph unchanged).
+- `## Attribution`, the `**The block gives lines.**` bullet (review round 1): its first sentence becomes
+  the one below, so the commit half places the lines as `**The shape.**` states and the PR footer half
+  keeps its rule; the rest of the bullet is unchanged.
+
+  ```
+  - **The block gives lines.** Write in the commit message exactly the text after each `Commit trailer:` line, placed as **The shape** below states, each group in the block's order, and end the PR body with exactly the text after each `PR footer:` line, in order.
+  ```
+
 - `## Escalate (stop and surface the error)`: after the `**A pre-commit hook fails**` bullet add
   `- **The confirmation after the commit misses a trailer** (a hook rewrote the message): show the sha and each missing line. Don't push, don't amend; the commit stays for the caller to judge.`
 
@@ -99,7 +107,7 @@ at the plan base). Append one sentence after `A caller that sends no block gets 
 behaviour.`, on the same line:
 
 ```
-Whichever lines it writes, the commit agent puts those of trailer form as the message's last paragraph, after a blank line, checks the message file with `git interpret-trailers --parse --no-divider` before the commit and `git log -1 --format='%(trailers)'` after it, and pushes no commit that misses one.
+Whichever lines it writes, the commit agent puts those of trailer form as the message's last paragraph, after a blank line, and checks the message file with `git interpret-trailers --parse --no-divider` before the commit and `git log -1 --format='%(trailers)'` after it; a call that finds a line missing after its own commit pushes nothing and amends nothing.
 ```
 
 No sentence says what git reads from a paragraph that mixes trailer lines with other lines: the
@@ -137,12 +145,14 @@ at the plan base, with the key added, is 38 test files (the template's folder ke
 **H-6 The tests.** New tests only, in `plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`,
 in a new section right after the test `commit-attribution AC-1 T20 ...` and before the section
 `roadmap-sessions-upfront, phase 5`, opened by
-`// ================================================================ commit-trailer-block (T1 to T11)` and
+`// ================================================================ commit-trailer-block (T1 to T14)` and
 this comment: `// Invariant: the commit agent's text states the trailer block's shape (trailer form, the
 last paragraph after a blank line, one line each, other lines and body footers before it) and its two
 checks (git interpret-trailers on the message file before git commit -F, git log %(trailers) after it,
-refused with no push and no amend on a miss, none and message-less calls exempt), and the commit skill
-and the flow page state the shape. Layer: the Markdown the agent runs on, read as text; git's reading of
+refused with no push and no amend on a miss; none, a message with no attribution line of trailer form
+and message-less calls exempt), places the caller's lines as that shape states, and the commit skill
+and the flow page state the shape, the flow page scoping the refusal to the call that made the commit.
+Layer: the Markdown the agent runs on, read as text; git's reading of
 each shape is proven on real git in proof/git-probe.txt and the real run (tasks 1.7, 1.8). Suite:
 change-loop-remote-state-locate (commit-attribution's section).` The section uses the file's imports
 (`readRepo`, `section`) and declares:
@@ -164,6 +174,11 @@ const EXAMPLE = () => {
   return (after.split('```\n')[1] ?? '');
 };
 const BLOCK = ['First-Token: <the first attribution line of trailer form>', 'Second-Token: <the next one>'];
+const OTHER_LINE = '<an attribution line not of trailer form, byte for byte>';
+const includesAll = (text, label, parts) => {
+  for (const part of parts) assert.ok(text.includes(part), `${label}: ${part}`);
+};
+const lineStarting = (md, start) => md.split('\n').find((line) => line.startsWith(start)) ?? '';
 ```
 
 No parser of the product is written or moved: `lastBlock` and `EXAMPLE` are the test's own readers.
@@ -178,6 +193,7 @@ change edits; none is edited:
 | Existing test (file) | What it reads | Effect of this change |
 |---|---|---|
 | `commit-attribution AC-1 T20 ...` (`change-loop-remote-state-locate.test.mjs`) | the agent's `## Receives`: the block's four parts | Receives not edited; passes unchanged |
+| `commit-attribution AC-2 T27 ...` (`deliver-check-archive-review-fix.test.mjs`) | the agent's `## Attribution`: ``exactly the text after each `Commit trailer:` line`` and the `Add no other ...` sentence | the reworded bullet keeps both phrases; passes unchanged |
 | `delivery-models ... the flow page ...` (`delivery-models-archive.test.mjs`) | the agent's `## Two-PR call` and `## Test-branch archive call` headings | headings not edited; passes unchanged |
 | `gen-agents` tests (`plugins/compozy/kit/scripts/gen-agents.test.mjs`) | each template equals the generator's rendering of its source | the template is regenerated (1.4); passes |
 | `AC-9 repo-adopts: the commit-and-pr agent is the shipped template, byte for byte` (`adoption.test.mjs`) | `.compozy/agents/commit-and-pr/AGENT.md` equals the template | the copy is made (1.4); passes |
@@ -203,6 +219,13 @@ named file and reverted by hand, turns it red, task 1.6):
 | T9 | `AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines` | AC-8 | `STEP_3()` includes ``Run `git log -1 --format='%(trailers)'`.``, `do not push and do not amend`, ``stop with `Outcome: refused — trailers missing at <sha>: <line>; <line>` ``; `ESCALATE()` includes `**The confirmation after the commit misses a trailer**` and `Don't push, don't amend`; the agent's `## Never` section still includes `` `git commit --amend` `` | delete the Escalate bullet |
 | T10 | `AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not` | AC-7, AC-8 | `STEP_3()` includes `Every commit whose message you write takes both checks: an ordinary call, a commit-only call and an archive call.` and ``A call that writes no message (a push of commits already made, `push-support`, the cherry-picks of a test-branch archive call) runs none.`` | delete `an archive call` from the bullet |
 | T11 | `AC-9 T11 the commit skill and the flow page state the separation` | AC-9 | the line of `plugins/core/skills/commit-message-guidelines/SKILL.md` starting `- **Attribution trailers**` includes `the message's last paragraph, after a blank line`, `one per line with no blank line between them` and `` `BREAKING CHANGE:` ``; the line of `docs/openspec-flow.md` starting `**Attribution.**` includes `as the message's last paragraph, after a blank line`, `` `git interpret-trailers --parse --no-divider` `` and ``git log -1 --format='%(trailers)'`` | delete `, after a blank line` from the skill; then, reverted, the same from the flow page |
+| T12 | `AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body` | AC-5 | the line of `ATTRIBUTION()` starting `- **The block gives lines.**` includes ``Write in the commit message exactly the text after each `Commit trailer:` line, placed as **The shape** below states, each group in the block's order,`` and ``and end the PR body with exactly the text after each `PR footer:` line, in order.``, and does not include ``End the commit message with exactly the text after each `Commit trailer:` line`` | put the bullet's old first words back: `Write in the commit message` becomes `End the commit message with` in the agent |
+| T13 | `AC-7 T13 a message with no attribution line of trailer form takes neither check` | AC-7 | the line of `STEP_3()` starting ``   - With `Attribution (from the caller): none` `` includes `or when the message has no attribution line of trailer form, run neither check.` | delete `, or when the message has no attribution line of trailer form` from that bullet of the agent |
+| T14 | `AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit` | AC-8, AC-9 | the line of `docs/openspec-flow.md` starting `**Attribution.**` includes `a call that finds a line missing after its own commit pushes nothing and amends nothing.` and does not include `pushes no commit that misses one` | replace the new clause's end `pushes nothing and amends nothing` with `pushes no commit that misses one` on the flow page |
+
+T12 to T14 are review round 1's: T12 and T14 were red on the text before its edit (`proof/fix1-red.txt`);
+T13 pins an exemption the agent's text already stated, so its red is its mutation alone. Their mutation
+proofs are `proof/fix1-mutation-T<n>.txt`.
 
 Each test reads files only: no git, no temporary folder, so the fake git of the file (`fakeGitFile()`)
 records no refusal.

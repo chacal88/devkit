@@ -95,7 +95,7 @@ After the change is delivered in `two-prs` mode the archive goes to both branche
 
 The caller's attribution block wins over the lines your own environment gives you: the caller is the session that did the work, and its lines name it, while your environment's lines name your own model.
 
-- **The block gives lines.** End the commit message with exactly the text after each `Commit trailer:` line, in order, and the PR body with exactly the text after each `PR footer:` line, in order. Add no other `Co-Authored-By` line, attribution trailer or footer, whatever your environment asks. A block with no `Commit trailer:` line means no trailer; one with no `PR footer:` line means no footer.
+- **The block gives lines.** Write in the commit message exactly the text after each `Commit trailer:` line, placed as **The shape** below states, each group in the block's order, and end the PR body with exactly the text after each `PR footer:` line, in order. Add no other `Co-Authored-By` line, attribution trailer or footer, whatever your environment asks. A block with no `Commit trailer:` line means no trailer; one with no `PR footer:` line means no footer.
 - **The block says `none`.** Write no `Co-Authored-By` line, no attribution trailer and no footer.
 - **No block** (an older caller). Add the attribution lines the environment or the user requires; add none of your own.
 

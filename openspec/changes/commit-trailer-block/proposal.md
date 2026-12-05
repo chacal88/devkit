@@ -21,19 +21,22 @@ loss is found only by hand, after the push.
     are its last paragraph, after a blank line, one per line with no blank line between them; a line not
     of trailer form goes byte for byte in a paragraph of its own before that block; a body footer such as
     `BREAKING CHANGE:` goes in a paragraph before the block; the order is kept within each group. The
-    same shape holds for the caller's lines and for the environment's. A fenced example shows it.
+    same shape holds for the caller's lines and for the environment's. A fenced example shows it. The
+    bullet "The block gives lines" places the caller's commit-trailer lines as that shape states.
   - `## Method` step 3: the message is written through a quoted heredoc to a file outside the repository
     (`mktemp`); `git interpret-trailers --parse --no-divider <file>` checks it before `git commit -F
     <file>`, and a missing line is fixed in the message; after the commit `git log -1
     --format='%(trailers)'` confirms, and a missing line means no push, no amend and `Outcome: refused`
-    naming the sha and the lines. With `none` no trailer is written and no check runs. The checks apply to
-    every commit whose message the agent writes (an ordinary, a commit-only or an archive call); a call
-    that writes no message runs none. The body bullet of step 3 is not edited (change
+    naming the sha and the lines. With `none` no trailer is written; a message with no attribution line of
+    trailer form, as with `none`, takes neither check. Otherwise the checks apply to every commit whose
+    message the agent writes (an ordinary, a commit-only or an archive call); a call that writes no
+    message runs none. The body bullet of step 3 is not edited (change
     `commit-message-from-diff` edits it next).
   - `## Escalate`: one bullet for the confirmation that misses a line.
 - `plugins/core/skills/commit-message-guidelines/SKILL.md`: the "Attribution trailers" bullet of `## Rules
   for both` states the separation.
-- `docs/openspec-flow.md`: one sentence in the `**Attribution.**` paragraph.
+- `docs/openspec-flow.md`: one sentence in the `**Attribution.**` paragraph, which scopes the refusal
+  after a missing line to the call that made the commit.
 - The generated `plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md` (written by
   `gen-agents.mjs`, which copies the body unchanged) and its installed copy
   `.compozy/agents/commit-and-pr/AGENT.md` (made byte-equal to it, as `adoption.test.mjs` pins).
@@ -43,7 +46,7 @@ loss is found only by hand, after the push.
   linked to `change-loop-remote-state-locate.test.mjs`. Without it `--own-files` selects the whole suite
   (`selected the whole suite: no entry of scripts/test-map.json covers ...`: ADR 0036 decision 2, a
   file under `plugins/` that no key covers), which no gate of this change may run.
-- Eleven new tests in `plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`, the suite that owns
+- Fourteen new tests in `plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`, the suite that owns
   the agent's text (T20 of `commit-attribution`); no existing test is edited and no test file is added.
 
 Non-goals: rewriting commit `28d81045` or any other commit; the block's format and the loops' request

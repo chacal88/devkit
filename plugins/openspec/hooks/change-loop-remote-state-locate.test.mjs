@@ -494,9 +494,9 @@ test('commit-attribution AC-1 T20 the request, the ship-change skill and the age
   }
 });
 
-// ================================================================ commit-trailer-block (T1 to T11)
+// ================================================================ commit-trailer-block (T1 to T14)
 
-// Invariant: the commit agent's text states the trailer block's shape (trailer form, the last paragraph after a blank line, one line each, other lines and body footers before it) and its two checks (git interpret-trailers on the message file before git commit -F, git log %(trailers) after it, refused with no push and no amend on a miss, none and message-less calls exempt), and the commit skill and the flow page state the shape. Layer: the Markdown the agent runs on, read as text; git's reading of each shape is proven on real git in proof/git-probe.txt and the real run (tasks 1.7, 1.8). Suite: change-loop-remote-state-locate (commit-attribution's section).
+// Invariant: the commit agent's text states the trailer block's shape (trailer form, the last paragraph after a blank line, one line each, other lines and body footers before it) and its two checks (git interpret-trailers on the message file before git commit -F, git log %(trailers) after it, refused with no push and no amend on a miss; none, a message with no attribution line of trailer form and message-less calls exempt), places the caller's lines as that shape states, and the commit skill and the flow page state the shape, the flow page scoping the refusal to the call that made the commit. Layer: the Markdown the agent runs on, read as text; git's reading of each shape is proven on real git in proof/git-probe.txt and the real run (tasks 1.7, 1.8). Suite: change-loop-remote-state-locate (commit-attribution's section).
 
 const AGENT_MD = () => readRepo('plugins', 'core', 'agents', 'commit-and-pr.md');
 const ATTRIBUTION = () => section(AGENT_MD(), '## Attribution', '## Escalate');
@@ -518,6 +518,7 @@ const OTHER_LINE = '<an attribution line not of trailer form, byte for byte>';
 const includesAll = (text, label, parts) => {
   for (const part of parts) assert.ok(text.includes(part), `${label}: ${part}`);
 };
+const lineStarting = (md, start) => md.split('\n').find((line) => line.startsWith(start)) ?? '';
 
 test('commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each', () => {
   includesAll(ATTRIBUTION(), 'Attribution', [
@@ -605,7 +606,6 @@ test('commit-trailer-block AC-7 AC-8 T10 every message the agent writes is check
 });
 
 test('commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation', () => {
-  const lineStarting = (md, start) => md.split('\n').find((line) => line.startsWith(start)) ?? '';
   const skill = lineStarting(readRepo('plugins', 'core', 'skills', 'commit-message-guidelines', 'SKILL.md'), '- **Attribution trailers**');
   includesAll(skill, 'the skill', ["the message's last paragraph, after a blank line", 'one per line with no blank line between them', '`BREAKING CHANGE:`']);
   const flow = lineStarting(readRepo('docs', 'openspec-flow.md'), '**Attribution.**');
@@ -614,6 +614,26 @@ test('commit-trailer-block AC-9 T11 the commit skill and the flow page state the
     '`git interpret-trailers --parse --no-divider`',
     "`git log -1 --format='%(trailers)'`",
   ]);
+});
+
+test("commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body", () => {
+  const bullet = lineStarting(ATTRIBUTION(), '- **The block gives lines.**');
+  includesAll(bullet, 'the bullet', [
+    "Write in the commit message exactly the text after each `Commit trailer:` line, placed as **The shape** below states, each group in the block's order,",
+    'and end the PR body with exactly the text after each `PR footer:` line, in order.',
+  ]);
+  assert.ok(!bullet.includes('End the commit message with exactly the text after each `Commit trailer:` line'), 'the message no longer ends with every caller line in the block order');
+});
+
+test('commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check', () => {
+  const bullet = lineStarting(STEP_3(), '   - With `Attribution (from the caller): none`');
+  includesAll(bullet, 'the exemption bullet of step 3', ['or when the message has no attribution line of trailer form, run neither check.']);
+});
+
+test('commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit', () => {
+  const flow = lineStarting(readRepo('docs', 'openspec-flow.md'), '**Attribution.**');
+  includesAll(flow, 'the flow page', ['a call that finds a line missing after its own commit pushes nothing and amends nothing.']);
+  assert.ok(!flow.includes('pushes no commit that misses one'), 'a later push runs no check, so the page promises nothing about it');
 });
 
 // ---------------------------------------------------------------- roadmap-sessions-upfront, phase 5: the held state through changeState (design D-6, D-11)

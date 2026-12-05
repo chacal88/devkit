@@ -1,0 +1,66 @@
+fix1 red run: T12 to T14 on the files as they are (text not yet edited).
+T13 passes here: it pins the exemption the agent's step 3 already states (the agent text does not change for it); its red is proof/fix1-mutation-T13.txt.
+command: node scripts/test-suite.mjs --test-name-pattern="^commit-trailer-block AC-" plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+exit 1
+
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (2.712547ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (1.488749ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (0.691453ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (0.470046ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (0.433678ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (0.347325ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (0.533772ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (0.318598ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (0.394724ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (0.353117ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (1.048157ms)
+✖ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.938622ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (0.252638ms)
+✖ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (1.223686ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 12
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154.360083
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:619:1
+✖ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.938622ms)
+  AssertionError [ERR_ASSERTION]: the bullet: Write in the commit message exactly the text after each `Commit trailer:` line, placed as **The shape** below states, each group in the block's order,
+      at includesAll (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-block/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:519:36)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-block/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:621:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:633:1
+✖ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (1.223686ms)
+  AssertionError [ERR_ASSERTION]: the flow page: a call that finds a line missing after its own commit pushes nothing and amends nothing.
+      at includesAll (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-block/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:519:36)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-block/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:635:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.2s
+FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 14 tests, 12 pass, 2 fail, 0.2s, concurrency 6
