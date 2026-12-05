@@ -1,0 +1,7 @@
+Keep this body exactly as handed.  
+
+
+# not a comment
+EOF
+The variable $HOME and `backticks` stay literal.
+Commit trailer: inside the body

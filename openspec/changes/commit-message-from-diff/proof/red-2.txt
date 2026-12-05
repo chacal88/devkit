@@ -1,0 +1,54 @@
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✖ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (3.097523ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (1.021008ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (1.701523ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.578604ms)
+✖ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.500734ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.382334ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.369282ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 5
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 155.948933
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:652:1
+✖ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (3.097523ms)
+  AssertionError [ERR_ASSERTION]: A log file under a `proof/` folder may be named; its content is not described.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:654:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:693:1
+✖ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.500734ms)
+  AssertionError [ERR_ASSERTION]: 5. **A caller's body is whole** (Receives)
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:696:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.2s
+FAIL 0.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 7 tests, 5 pass, 2 fail, 0.2s, concurrency 6

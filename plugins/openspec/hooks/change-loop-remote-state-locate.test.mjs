@@ -636,6 +636,92 @@ test('commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the
   assert.ok(!flow.includes('pushes no commit that misses one'), 'a later push runs no check, so the page promises nothing about it');
 });
 
+// ================================================================ commit-message-from-diff (AC-4, AC-5; M1 to M7)
+// Invariant: the commit agent's text says where a message's facts come from (the staged diff), what the proposal and the change id give
+// (the why, the scope), what a commit of the change's own folder may claim, and how a caller's body is told apart, kept or refused; the
+// commit-message-guidelines skill says the same. Layer: plugins/core/agents/commit-and-pr.md and its skill. Suite: change-loop-remote-state-locate.
+const cmAgent = () => readRepo('plugins', 'core', 'agents', 'commit-and-pr.md');
+const cmReceives = () => section(cmAgent(), '## Receives', '## Preconditions');
+const cmPre = () => section(cmAgent(), '\n## Preconditions', '\n## Method');
+const cmStep3 = () => section(cmAgent(), '\n3. **Commit**', '\n4. ');
+const cmNever = () => section(cmAgent(), '\n## Never');
+const cmSkillMd = () => readRepo('plugins', 'core', 'skills', 'commit-message-guidelines', 'SKILL.md');
+const cmSkill = () => section(cmSkillMd(), '\n## Write from the staged diff', '\n## Instructions for AI assistants');
+const cmHolds = (text, ...strings) => { for (const s of strings) assert.ok(text.includes(s), s); };
+
+test('commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title', () => {
+  const step = cmStep3();
+  cmHolds(step,
+    '- **Read the staged diff first.**',
+    '`git diff --cached --stat`',
+    '`git diff --cached`',
+    'A log file under a `proof/` folder may be named; its content is not described.');
+  assert.ok(step.indexOf('**Read the staged diff first.**') < step.indexOf('- Title'), 'the read comes before the title');
+  const old = "otherwise derive it from the diff and the change's `proposal.md`";
+  assert.ok(!cmReceives().includes(old), old);
+});
+
+test('commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope', () => {
+  cmHolds(cmStep3(),
+    'Every statement of the title or body about what changed is found in the staged diff.',
+    "Read the change's `proposal.md` for the why only: what it promises and the staged diff does not hold is left out.",
+    'The change id and the branch name give the scope only, never a fact of the title or body.');
+  cmHolds(cmNever(), "State in the title or body a change the staged diff does not hold, or take a fact of what changed from the change id, the branch name or `proposal.md`.");
+});
+
+test("commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change", () => {
+  cmHolds(cmStep3(),
+    "A commit that stages only files of the change's own folder (`openspec/changes/<id>/`: its evidence, its `proof/` logs, its plan) says that it records those files and nothing more, in the title as in the body",
+    'its type is neither `feat` nor `fix`, and neither the title nor the body claims a product change.');
+});
+
+test("commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines", () => {
+  cmHolds(cmReceives(),
+    '`Commit body (from the caller):`',
+    '`End of commit body (from the caller).`',
+    'before the attribution block (which stays the last lines of the prompt)',
+    'The lines between them are the body, byte for byte',
+    'a line among them that looks like an attribution line is body text');
+  cmHolds(cmStep3(),
+    "With a caller's body (Receives), the body is that text, byte for byte, followed only by the attribution lines that Attribution below gives",
+    'git commit --cleanup=verbatim -F <file>',
+    'a heredoc delimiter that no line of the body equals',
+    'the check and the confirmation below still apply');
+  cmHolds(cmNever(), "Rewrite, rewrap or trim a caller's body.");
+});
+
+test("commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused", () => {
+  const agent = cmAgent();
+  assert.ok(agent.indexOf('\n## Preconditions') < agent.indexOf('\n## Method'), 'the check precedes every step');
+  cmHolds(cmPre(),
+    "5. **A caller's body is whole** (Receives)",
+    'before any command that changes the index, the files or the remote',
+    '`refused — commit body: no end line`',
+    '`refused — commit body: no start line`',
+    '`refused — commit body: empty`',
+    'A refusal runs no `git add` and no `git restore`');
+});
+
+test('commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only', () => {
+  cmHolds(cmReceives(),
+    'a 1–2 sentence summary of the *why*: motivation only',
+    'Without the two lines nothing the caller writes is a body, however complete it looks.');
+});
+
+test('commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff', () => {
+  const added = cmSkill();
+  const skill = cmSkillMd();
+  const at = (heading) => skill.indexOf(heading);
+  assert.ok(at('\n## Rules for both') < at('\n## Write from the staged diff'), 'the section follows the rules for both');
+  assert.ok(at('\n## Write from the staged diff') < at('\n## Instructions for AI assistants'), 'the section precedes the instructions');
+  cmHolds(added,
+    '`git diff --cached --stat`',
+    'Every statement about what changed is found in the staged diff.',
+    '**A commit of records only** (evidence, logs, plan files) says so and claims no product change.',
+    'what it promises and the staged diff does not hold stays out of the message',
+    'never a fact');
+});
+
 // ---------------------------------------------------------------- roadmap-sessions-upfront, phase 5: the held state through changeState (design D-6, D-11)
 
 // Class M (helper-conductor D-15, D-3): a held change's reason is the hold the drive recorded in the run file (S13); the queue entry, the place and the dependency that the
