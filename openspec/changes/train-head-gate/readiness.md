@@ -1,94 +1,148 @@
-<!-- devkit-stage readiness result=passed attempt=6 commit=82204b3bdbf9df0fc2f601a1a5b5b181eb5f1eff -->
+<!-- devkit-stage readiness result=failed attempt=7 commit=c4f06f4953417976008c8c0ae5d2db43fdde23cc -->
 # Readiness review: train-head-gate
 
 ## 1. Decision
-- Status: APPROVED
+- Status: NEEDS-REVISION
 - Confidence: high
-- Ready to implement: yes
+- Ready to implement: no
 
-This round reviews the plan at `82204b3b`: phases 1 to 3 ticked, `origin/main` at `ed2bbf2a`
-(train 41) merged at `fc9c66c7`, and the two text blockers of attempt 5 revised. Since `fc9c66c7`
-only files of this change folder changed. No test suite or test file was run, on the caller's
-instruction.
+This round reviews the plan at `c4f06f49`: phases 1 to 3 ticked, code review round 1 failed
+(`review.md`), design revised and phase 4 added. `origin/main` (`ed2bbf2a`, not fetched) is the merge
+base. No test suite or test file was run, on the caller's instruction. Run here:
+`openspec validate train-head-gate --type change --strict --no-interactive` (valid),
+`python3 scripts/check.py` (all checks passed), `python3 scripts/gen-catalog.py --check` (exit 0),
+`gen-agents.mjs --check` (21 up to date). `claude plugin validate .` was not rerun.
 
 ## 2. Scope validation
-Classification: correct. Neither the merge nor the revision adds a behaviour, requirement,
-acceptance criterion or task.
+Classification: incomplete. The nine confirmed findings each map to a fix (`design.md` D-16) and a
+task (4.1 to 4.5). The CI rule the revision adds is not in the spec delta (B1).
 
 ## 3. Proposal review
-No findings. B2 of attempt 5 is fixed: `proposal.md:6-10` names both merges and no longer says
-`train-ci-citation-allowlist` is absent from `main`, and `proposal.md:99-101` records the boarding
-condition as met. `git merge-base --is-ancestor origin/main HEAD` holds.
+No findings. The revised Non-goals and Impact lines agree with D-14: the template
+`plugins/openspec/skills/devkit/templates/devkit-reviews.yml` downloads `guard.mjs`,
+`deliver-check.mjs` and `merge-setup.mjs`.
 
 ## 4. Design review
-No findings. B1 of attempt 5 is fixed: `design.md:10-12` states the exception to the `42460764`
-baseline, and it covers every line reference `fc9c66c7` edited (`design.md:243`, `246`, the H5 row
-and the D-15 "Why `pin.test.mjs`" text).
+Re-derived and holding:
+- `plugins/openspec/hooks/deliver-check.mjs:689` and `:746-747`: the row and the exclusion read every
+  `|` line today; `checkOne` (`:4153-4159`) passes no train-head option; `readTrainSetting` is not in
+  the `guard.mjs` import (`:18`) and is exported at `guard.mjs:297`.
+- `plugins/openspec/hooks/release-merge.mjs:343` exports `ownRecords` with the same name rule as
+  `train-head.mjs:107-113`; `release-merge.mjs` runs `main` only as the entry script.
+- `plugins/openspec/hooks/train-loop.mjs:324-331` translates `JoinError`; the departure's `finally`
+  removes its scratch folder and prunes, so H14 can hold with no product edit.
+- `scripts/git-fake.mjs` serves `commit-tree` and throws `no merge base` on a three-dot diff, so T5's
+  new case and its mutation are feasible on the fake.
+- D-4 against existing input: all 83 archived `evidence.md`, this change's and both plugin templates
+  have a Gates section; the four `proof/verifier-*` runs put the row, when written, inside it.
 
-Re-derived against the tree:
-- `plugins/openspec/hooks/release-merge.mjs:477`, `512`, `709`, `719`, `744`, `750`, `757`, `759`,
-  `790`, `795` are exit 2 paths that carry an `error` (477 is the `refuse` return they go through),
-  and `508`, `640`, `738`, `787` are the conflict shapes, as D-8 says.
-- `rewriteCitations` is at `plugins/openspec/hooks/deliver-check.mjs:2477-2479` under its comment at
-  `2475`; `CITATION_PATHSPEC` (`deliver-check.mjs:40`) and `holdsCitations`
-  (`deliver-check.mjs:42-47`) are inside `29-47` and still exclude test files and fixtures.
-- `release-merge.mjs:22` and `26` import and re-export `rewriteCitations` and `landedNumber`; the
-  merge's diff of that file moves the two helpers and changes nothing else.
-- `design.md:707-708`, "train 41 added none" (no new exit 2 shape): holds on that same diff.
+Findings: B2 (`gatesSection` rules) and B3 (a false claim in D-16).
 
 ## 5. Specs review
-No findings. `openspec validate train-head-gate --type change --strict --no-interactive`: valid.
+`openspec validate` is valid. Finding B1.
 
 ## 6. Tasks review
-No findings. All tasks are ticked, AC-1 to AC-7 are each named in `tasks.md`, and `tasks.md:4-5`
-and `128-130` now state the second merge and the met condition. `git diff origin/main --stat` over
-the five `delivery-train-{depart,next,after,archives,boarding}` test files is empty (task 2.1's
-second check). `python3 scripts/check.py`, `python3 scripts/gen-catalog.py --check` and
-`node plugins/compozy/kit/scripts/gen-agents.mjs --check` pass. `release.md` reads, with its packs,
-marketplace bump, title and body.
+Phase 4 is ordered, each task names its check, and the test-only task 4.1 pins code that exists.
+Findings: B3 (a false claim at `tasks.md:71`) and B4 (no real run for the revised hand-offs). No task
+bumps a version or numbers an ADR.
 
 ## 7. Omission detection
-No findings. The merge `fc9c66c7` did not change `openspec/config.yaml`, so no planning rule was
-added since the approval; `rules.readiness` asks only that this file come from the readiness
-reviewer.
+- CI behaviour in the spec: missing (B1).
+- Negative tests of the new section reader: missing (B2).
+- Real-run proof of the revised conducting-session text: missing (B4).
+- Rollback, compatibility, error handling and permissions: no findings. Projects without the key,
+  without a train or without an added record are covered by T16.
 
 ## 8. Execution risks (top 5 failures)
-1. Cause: merged `main` changes a test or text a phase of this change pins. Impact: a red evidence
-   gate. Prevention: the own-files gate on the merged tree before the verifier's row.
-2. Cause: the installed plugins know no `trainHead`. Impact: no AC-7 row. Prevention: the
-   worktree's loop and the D-15 addendum (`tasks.md`, Workflow follow-up).
-3. Cause: the join numbers `docs/adr/train-head-gate.md` and a pin keeps the placeholder. Impact: a
-   red simulated head. Prevention: D-13's patterns; a red run is the step working.
-4. Cause: `train-draft-boarding` lands first on the shared files. Impact: stale evidence.
-   Prevention: the coordinator's order and one merge of `main` before final evidence and review.
-5. Cause: `main` moves after this review. Impact: the plan's baseline and the evidence age.
-   Prevention: merge before the last verify and review.
+1. Cause: the CI rule lives only in `design.md`. Impact: review round 2, the last one, can reject on
+   spec drift and block the change. Prevention: B1.
+2. Cause: a `gatesSection` that ends at any heading passes every planned T7 case. Impact: a row under
+   a subheading of Gates is lost and `verify` repeats, or a surviving mutation blocks round 2.
+   Prevention: B2.
+3. Cause: the `verify` row's conditional sentence is proven only by text pins. Impact: a session
+   driven by `ship-change` still records no row, the defect round 1 marked blocking. Prevention: B4.
+4. Cause: the verifier writes the row outside `### Gates`; `pr-verifier.md:41-43` do not name the
+   table for a written row (only line 44, for no row). Impact: item 1 stays open. Prevention: the
+   first optional item.
+5. Cause: H10's command holds double quotes and `train-head.test.mjs`'s `keyOf` wraps the value in
+   double quotes. Impact: the setting parses as `test ` and the case fails until the config is quoted
+   another way. Prevention: the second optional item.
 
 ## 9. Mandatory fixes before implementation
-- no findings
+- [ ] B1 High — `specs/delivery-train/spec.md:7-11`, `:29-49`; `design.md:515-544`, `:679-681` — D-14
+  adds behaviour no requirement or scenario states: `devkit-reviews` asks for no `train head` row, and
+  for a change that needs one such a row proves no gate there. D-14 also makes a refused value `true`
+  in CI and never a failure, while the spec says that value "SHALL be a configuration error naming the
+  setting and its value" with no exception. D-4's rule that a row outside a Gates section or inside a
+  fence is not read (round 1's spec finding) has no scenario either. — Smallest correction: add to the
+  delta (a) a CI scenario for each side: the row alone leaves the gate command unproven, and the gate
+  row with no `train head` row passes; (b) the exception to the configuration error for
+  `devkit-reviews`; (c) a scenario where a passing row quoted in a fence or in another section's table
+  does not meet item 1. Drop "The spec delta is not edited" from D-16 and name the delta in tasks 4.3
+  and 4.4. A changed delta goes back through the plan approval the flow asks.
+- [ ] B2 High — `design.md:105-117` (D-4), `:451` (T7), `:703` (mutations) — T7 is described as
+  covering "`gatesSection` each rule" and does not. No planned case goes red if: a deeper heading
+  (`#### note` inside `### Gates`) ends the section; a higher-level heading (`## Next` after
+  `### Gates`) does not end it (the only "other section" cases are same-level); a heading-like line
+  inside a fence within Gates (a `# comment` in quoted output, then the row) ends it; `~~~` is not a
+  fence; a shorter fence, or one of the other character, closes a longer one; `### gates` is not read
+  though D-4 says "any case". D-4 also leaves open whether a closing line may carry text after the
+  fence characters ("a line of the same character at least as long"), so two readers differ on a
+  ` ```js ` line inside an open fence. — Smallest correction: state the closing-line rule, add one T7
+  case per item above, and add their mutations to the D-16 table.
+- [ ] B3 Critical (by the skill's rule for a false generalization; the fix is two sentences) —
+  `design.md:730-731` says "No other test reads the `verify` or `fix-train-head` row text".
+  `plugins/openspec/hooks/guard.test.mjs:1635-1641`, `stage-roles gates: the verify row allows no
+  pull-request comment`, reads the `verify` row that task 4.5 edits (it should hold: `no PR comment`
+  stays and the new sentence names no screenshot). `tasks.md:71` says one test of an earlier phase is
+  broken by a later one; phase 4 also rewrites T7, T12 and T14 (`design.md:722-725`). — Smallest
+  correction: list the `guard.test.mjs` test under "Hold, not edited" and add the file to task 4.5's
+  check; update the `tasks.md:71` paragraph to name T7, T12 and T14 and tasks 4.3 and 4.5.
+- [ ] B4 High — `tasks.md:124-130`, `design.md:247-253` (D-7), `:620-641` (D-15) — phase 4 changes what
+  the conducting session writes: the `ship-change` `verify` prompt gains a conditional sentence, and
+  the `fix-train-head` briefs change. Only text pins are planned (T12, T14). The saved real runs used
+  the loop's brief and predate these texts. `CLAUDE.md` asks, when a change alters what an agent
+  writes, for a real run of every declared variant and of the conducting session's own part, in
+  `evidence.md` before the review round. — Smallest correction: add a conductor task before 4.7 that,
+  in D-15 scratch projects, composes the prompt from the `ship-change` row for each variant
+  (`next.trainHead` set and not in the prompt; set and already in the loop's brief, nothing repeated;
+  absent), runs the worktree's `pr-verifier` for the first and saves prompts, `evidence.md` and `next`
+  outputs under `proof/`; and one run of a revised `fix-train-head` brief through the worktree's loop
+  showing the text handed. The task says that these proofs are cited in `evidence.md` by the verifier run that follows task 4.7.
 
 ## 10. Optional improvements (within scope)
-- no findings
+- [ ] Medium — `plugins/core/agents/pr-verifier.md:40-43`: since only Gates sections are read, say the
+  three rows go in the `### Gates` table (regenerate both copies, pin it in T14).
+- [ ] Low — `design.md:509` (H10): give the config line for the command with double quotes (single
+  quoted YAML value, or `\"`), since `keyOf` in `train-head.test.mjs` would truncate it at the first
+  inner quote.
+- [ ] Low — `design.md:458` (T14): "that trigger, lowercased" reads as full lowercasing, which would
+  not match `trainHead`; quote the exact substring, ``the `verify` hand-off's detail names `trainHead` ``.
+- [ ] Low — `tasks.md:18`: "No import is added" for `deliver-check.mjs`; task 4.4 adds one name to an
+  existing import. Say "no new module".
+- [ ] Low — `design.md:704-706`: add a mutation for the `ship-change` `fix-train-head` row check of
+  T12 and the flow-page sentences of D-4 and D-14.
+- [ ] Low — task 4.3: pin D-4's new flow-page sentence in T14, as 4.4 does for D-14's.
 
 ## 11. Explicitly out of scope
-- [ ] A code review of phases 1 to 3 and of the merged `main`: the review bench's.
-- [ ] `approval.md` records the plan hash of `42460764`; whether the text edits since then need a
-  new approval is the flow's and the owner's decision.
+- [ ] The refuted `--no-renames` finding and the round 1 nits (D-16 leaves them open).
 
 ## 12. Mandatory review questions
-1. Is the problem objectively defined? Yes (`proposal.md`, "Why").
-2. Is the result measurable? Yes, AC-1 to AC-7.
-3. Are error behaviors defined? Yes (D-8, D-9, D-11).
-4. Are edge cases covered? Yes (T1 to T15, H1 to H13).
-5. Are dependencies clear? Yes; the sibling dependency is stated as met.
-6. Are contracts defined? Yes: setting, row, JSON and exit codes.
-7. Can two developers interpret this differently? Not in behaviour or scope.
-8. Are any decisions implicit instead of written? None that blocks a task.
-9. Do the tasks fully deliver the intended outcome? Yes.
-10. What will be discovered too late if implementation starts now? Whether the gates stay green on
-    the merged tree, which this round did not run.
+1. Is the problem objectively defined? Yes.
+2. Is the result measurable? Yes, by AC-1 to AC-7 and the review findings D-16 maps.
+3. Are error behaviors defined? Locally yes; in CI only in the design (B1).
+4. Are edge cases covered? Not for the section reader (B2).
+5. Are dependencies clear? Yes; `train-ci-citation-allowlist` is on `main`.
+6. Are contracts defined? Yes, except the fence closing line (B2).
+7. Can two developers interpret this differently? On the fence closing line, yes.
+8. Are any decisions implicit instead of written? The CI behaviour is absent from the spec (B1).
+9. Do the tasks fully deliver the intended outcome? The code yes; the proof not yet (B4).
+10. What will be discovered too late if implementation starts now? Spec drift, surviving mutations of
+    `gatesSection` and the missing real run, all in the last review round.
 
 ## 13. Final conclusion
-- Can we start? Yes; what remains is the delivery's verify and review.
-- What must be fixed? Nothing in the plan.
-- Main risk if ignored? Evidence recorded without the own-files gate on the merged tree.
+- Can we start? No.
+- What must be fixed? B1 to B4.
+- Main risk if ignored? Review round 2 is the last one: a surviving gap blocks the change.
+- Note on the caller's request: it asked to bring readiness up to date and to hunt for gaps; no
+  verdict was suggested. `config.yaml` `rules.readiness` is met: only this reviewer wrote this file.
