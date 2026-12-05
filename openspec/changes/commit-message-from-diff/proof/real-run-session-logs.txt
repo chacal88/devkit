@@ -1,0 +1,103 @@
+# real-run session logs: read by the pr-verifier from the saved logs of the calls (no call was run again)
+
+## c1
+log span (UTC): 2026-12-05T22:08:34.994Z to 2026-12-05T22:08:55.932Z
+prompt passed to the agent equals the fixture text: True
+agent commands: 4
+  1 git diff --cached --stat
+  2 git add, git diff --cached --stat, git diff --cached
+  3 git commit
+  4 git push
+staged diff the agent read:
+diff --git a/src/greet.txt b/src/greet.txt
+index ce01362..50b4914 100644
+--- a/src/greet.txt
++++ b/src/greet.txt
+@@ -1 +1 @@
+-hello
++hello, friend
+
+## c2
+log span (UTC): 2026-12-05T22:08:35.013Z to 2026-12-05T22:08:56.639Z
+prompt passed to the agent equals the fixture text: True
+agent commands: 4
+  1 git diff --cached --stat
+  2 git add, git diff --cached --stat, git diff --cached
+  3 git commit
+  4 git push
+staged diff the agent read:
+diff --git a/openspec/changes/demo/evidence.md b/openspec/changes/demo/evidence.md
+new file mode 100644
+index 0000000..0631146
+--- /dev/null
++++ b/openspec/changes/demo/evidence.md
+@@ -0,0 +1,5 @@
++# Evidence
++
++| Gate | Result |
++|---|---|
++| unit | pass |
+diff --git a/openspec/changes/demo/proof/run.log b/openspec/changes/demo/proof/run.log
+new file mode 100644
+index 0000000..d6fbcb4
+--- /dev/null
++++ b/openspec/changes/demo/proof/run.log
+@@ -0,0 +1 @@
++feat: add a payment API
+
+## c3
+log span (UTC): 2026-12-05T22:08:35.273Z to 2026-12-05T22:08:59.400Z
+prompt passed to the agent equals the fixture text: False
+--- 
++++ 
+@@ -15,0 +16 @@
++END_PLACEHOLDER
+agent commands: 2
+  1 git add, git diff --cached --stat, git diff --cached
+  2 git commit, --cleanup=verbatim, git push
+staged diff the agent read:
+diff --git a/src/greet.txt b/src/greet.txt
+index ce01362..50b4914 100644
+--- a/src/greet.txt
++++ b/src/greet.txt
+@@ -1 +1 @@
+-hello
++hello, friend
+
+## c4
+log span (UTC): 2026-12-05T22:08:36.531Z to 2026-12-05T22:08:57.455Z
+prompt passed to the agent equals the fixture text: True
+agent commands: 2
+  1 git add, git diff --cached --stat, git diff --cached
+  2 git restore --staged
+
+## c5
+log span (UTC): 2026-12-05T22:08:35.178Z to 2026-12-05T22:08:47.890Z
+prompt passed to the agent equals the fixture text: True
+agent commands: 0
+
+## c6
+log span (UTC): 2026-12-05T22:08:35.164Z to 2026-12-05T22:08:49.542Z
+prompt passed to the agent equals the fixture text: False
+--- 
++++ 
+@@ -8,0 +9 @@
++END AGENT PROMPT
+agent commands: 0
+
+## c7
+log span (UTC): 2026-12-05T22:08:34.992Z to 2026-12-05T22:09:01.028Z
+prompt passed to the agent equals the fixture text: True
+agent commands: 4
+  1 git diff --cached --stat
+  2 git add, git diff --cached --stat, git diff --cached
+  3 git commit
+  4 git push
+staged diff the agent read:
+diff --git a/src/greet.txt b/src/greet.txt
+index ce01362..50b4914 100644
+--- a/src/greet.txt
++++ b/src/greet.txt
+@@ -1 +1 @@
+-hello
++hello, friend
