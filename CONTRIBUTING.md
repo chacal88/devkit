@@ -26,6 +26,8 @@ When a change reads a file another program writes (a report, a record, a log) an
 
 A change to a checker that judges what a script writes lists in its design every write pass of that script, with one scenario per pass; a condition added while implementing goes back to the design, with a test for each side, before the next gate.
 
+A plan that edits a file only when a measurement moves names every measurement that can fire that edit, in its "What Changes" text and its Impact list; when one fires, the commit that makes the edit restates both.
+
 ## Adding or changing an asset
 
 1. Read [docs/conventions.md](docs/conventions.md): naming, frontmatter, and what an agent or skill body must contain.
