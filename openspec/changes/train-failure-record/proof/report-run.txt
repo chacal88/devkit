@@ -492,3 +492,132 @@ named to the review.
 This file was run again after the verifier found that the first run of (e) selected the whole suite (its
 scratch map covered no entry for the changed path) instead of nothing; every section above is of the
 second run.
+
+== (i) a failing todo test beside a failing test (task 6.9, worktree at 27dd34124154176efc8987b7c6540d4e33707a38, node v22.23.5)
+
+command: DEVKIT_TRAIN_REPORT_DIR=/var/tmp/devkit-real-6/report-run/report TMPDIR=/var/tmp/dkr-1YO919 node /var/tmp/devkit-real-6/report-run/tree/scripts/test-suite.mjs
+exit: 1
+left under its TMPDIR: nothing
+
+probe file:
+~~~~~~~~
+import { test } from 'node:test';
+test('a failing unfinished probe', { todo: 'not written yet' }, () => { throw new Error('the unfinished one broke'); });
+test('a failing probe', () => { throw new Error('the real one broke'); });
+~~~~~~~~
+
+report:
+~~~~~~~~
+test-suite-2032314.json:
+{"version":1,"tests":[{"file":"plugins/openspec/hooks/mixed.test.mjs","name":"a failing probe","error":"Error: the real one broke\n    at TestContext.<anonymous> (file:///var/tmp/devkit-real-6/report-run/tree/plugins/openspec/hooks/mixed.test.mjs:3:39)\n    at Test.runInAsyncScope (node:async_hooks:214:14)\n    at Test.run (node:internal/test_runner/test:1047:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    at Test.postRun (node:internal/test_runner/test:1173:19)\n    at Test.run (node:internal/test_runner/test:1101:12)\n    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)"}],"taps":[{"file":"plugins/openspec/hooks/mixed.test.mjs","path":"test-suite-2032314/00.tap"}]}
+~~~~~~~~
+
+folder listing:
+~~~~~~~~
+test-suite-2032314
+test-suite-2032314.json
+test-suite-2032314/00.tap
+~~~~~~~~
+
+TAP of the file:
+~~~~~~~~
+TAP version 13
+# Subtest: a failing unfinished probe
+not ok 1 - a failing unfinished probe # TODO not written yet
+  ---
+  duration_ms: 1.977497
+  type: 'test'
+  location: '/var/tmp/devkit-real-6/report-run/tree/plugins/openspec/hooks/mixed.test.mjs:2:1'
+  failureType: 'testCodeFailure'
+  error: 'the unfinished one broke'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///var/tmp/devkit-real-6/report-run/tree/plugins/openspec/hooks/mixed.test.mjs:2:79)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: a failing probe
+not ok 2 - a failing probe
+  ---
+  duration_ms: 0.355995
+  type: 'test'
+  location: '/var/tmp/devkit-real-6/report-run/tree/plugins/openspec/hooks/mixed.test.mjs:3:1'
+  failureType: 'testCodeFailure'
+  error: 'the real one broke'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///var/tmp/devkit-real-6/report-run/tree/plugins/openspec/hooks/mixed.test.mjs:3:39)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 1
+# duration_ms 209.10702
+~~~~~~~~
+
+stdout:
+~~~~~~~~
+start plugins/openspec/hooks/mixed.test.mjs
+=== plugins/openspec/hooks/mixed.test.mjs
+(node:2032371) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ a failing unfinished probe (1.977497ms) # not written yet
+✖ a failing probe (0.355995ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 1
+ℹ duration_ms 209.10702
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/mixed.test.mjs:2:1
+✖ a failing unfinished probe (1.977497ms) # not written yet
+  Error: the unfinished one broke
+      at TestContext.<anonymous> (file:///var/tmp/devkit-real-6/report-run/tree/plugins/openspec/hooks/mixed.test.mjs:2:79)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+
+test at plugins/openspec/hooks/mixed.test.mjs:3:1
+✖ a failing probe (0.355995ms)
+  Error: the real one broke
+      at TestContext.<anonymous> (file:///var/tmp/devkit-real-6/report-run/tree/plugins/openspec/hooks/mixed.test.mjs:3:39)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+=== plugins/openspec/hooks/mixed.test.mjs: FAIL 0.3s
+FAIL 0.3s plugins/openspec/hooks/mixed.test.mjs
+suite: 1 files, 2 tests, 0 pass, 1 fail, 0.3s, concurrency 6
+~~~~~~~~
+
+stderr:
+~~~~~~~~
+(empty)
+~~~~~~~~
+
+expected: the report names the second test only (D-3: a failing todo test is no failing test); exit 1.
+pass: exit 1
+pass: the report holds one failing test, `a failing probe` of the probe file
+pass: the unfinished test and its error are not in the report
+pass: the file keeps one TAP, which holds both tests
+result: pass

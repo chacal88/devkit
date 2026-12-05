@@ -394,7 +394,7 @@ roadmap follow-ups (`## Workflow follow-up`).
   `proof/alone-6-<file>.txt`, each with a `0 fail` `suite:` line; `proof/mutations.md` holds 80 rows
   (D-14), each with a failing and a passing `suite:` line; `git status --short` shows no untracked file
   outside `openspec/`.
-- [ ] 6.9 Conductor, the real runs of the fix, before review round 2: a node script kept in the
+- [x] 6.9 Conductor, the real runs of the fix, before review round 2: a node script kept in the
   session's scratch folder, never in the tree, as in 3.14 (`project`, `addChange`, `addArchive`,
   `reportingSuite`; real git and file system), one project per case, each case its section of
   `proof/real-run-review-1.md` with what was run, the exit code, the record text, the listing of
@@ -412,7 +412,7 @@ roadmap follow-ups (`## Workflow follow-up`).
   paths that flatten alike, no copy error, no indented fence line, no name list past 4,000 characters
   and no todo test, so phase 6 gives them the same output. Check: eleven sections and a defect table in
   `proof/real-run-review-1.md`, case (i) in `proof/report-run.txt`, every scratch project removed.
-- [ ] 6.10 Conductor, the simulated train head again (D-16; a commit outside `openspec/` came after the
+- [x] 6.10 Conductor, the simulated train head again (D-16; a commit outside `openspec/` came after the
   last one): after the last commit outside `openspec/` (6.7's at the latest), the command of 5.8 from
   the worktree, as a background command of the tool, its JSON in `proof/train-head-run.txt` and its
   output in `proof/train-head.txt`. Check: the JSON's `result` is `passed` with exit 0 and `numbered`
