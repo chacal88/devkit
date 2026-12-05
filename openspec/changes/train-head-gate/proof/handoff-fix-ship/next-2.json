@@ -1,0 +1,44 @@
+devkit-run: scratch-red
+{
+  "version": 1,
+  "change": "scratch-red",
+  "script": "devkit-lite",
+  "root": "/private/tmp/thg-h-red-ship/scratch-red",
+  "branch": "scratch-red",
+  "filesLanguage": "en",
+  "kind": "agent",
+  "stage": "delivery",
+  "stageTitle": "Delivery",
+  "role": "commit-and-pr",
+  "skills": [
+    "commit-message-guidelines"
+  ],
+  "model": "haiku",
+  "agent": "devkit-core:commit-and-pr",
+  "step": "commit",
+  "detail": {
+    "step": "commit",
+    "reason": "uncommitted changes outside openspec/: pin.test.mjs",
+    "paths": [
+      "pin.test.mjs"
+    ]
+  },
+  "brief": "Change scratch-red (devkit-lite script), stage delivery: step commit {\"step\":\"commit\",\"reason\":\"uncommitted changes outside openspec/: pin.test.mjs\",\"paths\":[\"pin.test.mjs\"]}. Work only in /private/tmp/thg-h-red-ship/scratch-red on branch scratch-red; every file path is absolute under it; start every Bash command with cd /private/tmp/thg-h-red-ship/scratch-red && ; do not fetch. Write the change's files in English. Attribution: the session handing this off appends below this brief, verbatim, the lines it ends its own commit messages and pull-request descriptions with, as the block `Attribution (from the caller):` with one `Commit trailer: <line>` per commit line and one `PR footer: <line>` per pull-request line, or the line `Attribution (from the caller): none` when it ends them with none.",
+  "progressKey": "delivery/commit@5f8ffe376369",
+  "baseFetch": {
+    "ok": true,
+    "base": "main"
+  },
+  "icon": "🚀",
+  "state": {
+    "state": "running",
+    "reason": null,
+    "stage": "delivery",
+    "stageTitle": "Delivery",
+    "phase": null,
+    "stageIcon": "🚀",
+    "stateIcon": null,
+    "title": "🚀 scratch-red"
+  },
+  "sessionTitle": "🚀 scratch-red"
+}

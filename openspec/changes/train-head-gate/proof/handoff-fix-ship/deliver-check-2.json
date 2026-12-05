@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "change": "scratch-red",
+  "schema": "devkit-lite",
+  "ship": "pr",
+  "host": "app",
+  "head": "911c55bf54bf532627119ef99ceccc7c6196febc",
+  "pr": null,
+  "phases": [
+    {
+      "n": 1,
+      "title": "The line",
+      "open": [],
+      "conductor": [],
+      "gate": null
+    }
+  ],
+  "items": [
+    {
+      "id": 1,
+      "name": "tasks",
+      "status": "open",
+      "reason": "evidence.md is stale (uncommitted changes outside openspec/ (pin.test.mjs)); no passing simulated train head row in evidence.md for `node pin.test.mjs`",
+      "details": {
+        "unticked": [],
+        "missingGates": [],
+        "evidence": "stale",
+        "trainParts": [],
+        "trainHead": {
+          "command": "node pin.test.mjs",
+          "row": "red",
+          "paths": [],
+          "base": "main",
+          "adrs": [
+            "docs/adr/foo.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "reviews",
+      "status": "open",
+      "reason": "missing code-quality-reviewer, test-coverage-reviewer",
+      "details": {
+        "stale": [],
+        "rejected": [],
+        "missing": [
+          "code-quality-reviewer",
+          "test-coverage-reviewer"
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "name": "findings",
+      "status": "met",
+      "reason": "0 fixed, 0 refuted",
+      "details": {
+        "fixed": 0,
+        "refuted": 0,
+        "undisposed": []
+      }
+    },
+    {
+      "id": 4,
+      "name": "acceptance",
+      "status": "open",
+      "reason": "evidence.md is stale (uncommitted changes outside openspec/ (pin.test.mjs))",
+      "details": {
+        "ids": [
+          "AC-1"
+        ],
+        "proven": [
+          "AC-1"
+        ],
+        "missing": [],
+        "defects": [],
+        "noProof": [],
+        "evidence": "stale"
+      }
+    },
+    {
+      "id": 5,
+      "name": "pr",
+      "status": "blocked",
+      "reason": "cannot read the PR: none of the git remotes configured for this repository point to a known GitHub host. To tell gh about a new GitHub host, please use `gh auth login`",
+      "details": {}
+    },
+    {
+      "id": 6,
+      "name": "checks",
+      "status": "blocked",
+      "reason": "cannot read the PR: none of the git remotes configured for this repository point to a known GitHub host. To tell gh about a new GitHub host, please use `gh auth login`",
+      "details": {}
+    },
+    {
+      "id": 7,
+      "name": "conversation",
+      "status": "blocked",
+      "reason": "cannot read the PR: none of the git remotes configured for this repository point to a known GitHub host. To tell gh about a new GitHub host, please use `gh auth login`",
+      "details": {}
+    },
+    {
+      "id": 8,
+      "name": "body",
+      "status": "blocked",
+      "reason": "cannot read the PR: none of the git remotes configured for this repository point to a known GitHub host. To tell gh about a new GitHub host, please use `gh auth login`",
+      "details": {}
+    }
+  ],
+  "met": 1,
+  "summary": "blocked: item 5",
+  "next": {
+    "step": "commit",
+    "reason": "uncommitted changes outside openspec/: pin.test.mjs",
+    "paths": [
+      "pin.test.mjs"
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+devkit-run: scratch-no-adr
+{
+  "version": 1,
+  "change": "scratch-no-adr",
+  "script": "devkit-lite",
+  "root": "/private/tmp/thg-h-no-adr/scratch-no-adr",
+  "branch": "scratch-no-adr",
+  "filesLanguage": "en",
+  "kind": "agent",
+  "stage": "delivery",
+  "stageTitle": "Delivery",
+  "role": "commit-and-pr",
+  "skills": [
+    "commit-message-guidelines"
+  ],
+  "model": "haiku",
+  "agent": "devkit-core:commit-and-pr",
+  "step": "commit",
+  "detail": {
+    "step": "commit",
+    "reason": "uncommitted files in the change folder before the review round: openspec/changes/scratch-no-adr/evidence.md",
+    "paths": []
+  },
+  "brief": "Change scratch-no-adr (devkit-lite script), stage delivery: step commit {\"step\":\"commit\",\"reason\":\"uncommitted files in the change folder before the review round: openspec/changes/scratch-no-adr/evidence.md\",\"paths\":[]}. Work only in /private/tmp/thg-h-no-adr/scratch-no-adr on branch scratch-no-adr; every file path is absolute under it; start every Bash command with cd /private/tmp/thg-h-no-adr/scratch-no-adr && ; do not fetch. Write the change's files in English. Attribution: the session handing this off appends below this brief, verbatim, the lines it ends its own commit messages and pull-request descriptions with, as the block `Attribution (from the caller):` with one `Commit trailer: <line>` per commit line and one `PR footer: <line>` per pull-request line, or the line `Attribution (from the caller): none` when it ends them with none.",
+  "progressKey": "delivery/commit@bcfb58692282",
+  "baseFetch": {
+    "ok": true,
+    "base": "main"
+  },
+  "icon": "🚀",
+  "state": {
+    "state": "running",
+    "reason": null,
+    "stage": "delivery",
+    "stageTitle": "Delivery",
+    "phase": null,
+    "stageIcon": "🚀",
+    "stateIcon": null,
+    "title": "🚀 scratch-no-adr"
+  },
+  "sessionTitle": "🚀 scratch-no-adr"
+}
