@@ -417,7 +417,7 @@ roadmap follow-ups (`## Workflow follow-up`).
   the worktree, as a background command of the tool, its JSON in `proof/train-head-run.txt` and its
   output in `proof/train-head.txt`. Check: the JSON's `result` is `passed` with exit 0 and `numbered`
   names `docs/adr/train-failure-record.md`.
-- [ ] 6.11 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, the output in
+- [x] 6.11 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, the output in
   `proof/gate-phase-6.txt`; AC-1, AC-2, AC-5, AC-7, AC-8, AC-9.
 
 Evidence of phase 6, for the evidence stage after the gate (the pr-verifier writes `evidence.md`; this is
