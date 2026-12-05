@@ -8,7 +8,7 @@
 while the delivery train is on. A missing or empty value, or any value in a project without a train,
 SHALL leave every behaviour as it was before this change. With the train on, a value that opens a
 quote it never closes, or a value holding a `|`, which no cell of the evidence table can hold, SHALL
-be a configuration error naming the setting and its value.
+be a configuration error naming the setting and its value, except in CI (the CI requirement).
 
 #### Scenario: A train and no simulated-head key
 - **WHEN** the block holds `model: trunk-auto` and `train: "npm test"` and no `train_head`
@@ -47,6 +47,37 @@ names the declared command. That row SHALL not stand for any gate row of the cha
 #### Scenario: A change that adds no record
 - **WHEN** a change in the same project adds no file directly under `docs/adr/` or `docs/decisions/`
 - **THEN** no `train head` row is asked and its steps are the ones they were before this change
+
+### Requirement: The simulated-head row is read only from a Gates table
+The `train head` row SHALL be read only from a table of a section headed `Gates`, at any heading
+level; a row inside a fenced block or in another section's table SHALL not be read as that row.
+
+#### Scenario: A passing row quoted outside the Gates table
+- **WHEN** the evidence's only passing `train head` row is inside a fenced block of the Gates section, or in the table of another section
+- **THEN** item 1 is not met by it and the next step is `verify`, carrying the simulated-head step
+
+### Requirement: CI asks for no simulated-head row and keeps it apart
+The CI check `devkit-reviews` SHALL ask for no `train head` row. For a change the delivery checker
+asks the row of (the train on, the key declared, the branch adding a record, read from the
+checkout's `openspec/config.yaml`), a `train head` row SHALL stand for no gate row in CI either. A
+declared value the delivery checker refuses SHALL set the rows apart in CI and SHALL not fail the
+check by itself.
+
+#### Scenario: The simulated head's row alone in CI
+- **WHEN** CI judges such a change whose evidence's only row for its gate command is a passing `train head` row
+- **THEN** item 1 names the gate command as without a passing row and the check fails
+
+#### Scenario: The gate row and no simulated-head row in CI
+- **WHEN** CI judges such a change whose evidence holds the passing gate row and no `train head` row
+- **THEN** item 1 is met by its gate rows and no `train head` row is asked
+
+#### Scenario: A refused value in CI
+- **WHEN** CI judges a change whose branch adds a record, with the train on and `train_head: "npm test`
+- **THEN** the check reports no configuration error and sets the `train head` rows apart as for a declared value
+
+#### Scenario: No key, no train or no added record in CI
+- **WHEN** CI judges a change with any of the three missing
+- **THEN** it judges every row as it did before this change
 
 ### Requirement: The simulated head is the train's join of the change
 The step SHALL run the declared command in a worktree at `origin/<base>` with the branch's committed

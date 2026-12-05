@@ -78,10 +78,11 @@ None.
 
 ### Modified Capabilities
 
-- `delivery-train`: seven ADDED requirements: the `train_head` setting, the row a change that adds an
-  ADR needs before its pull request, the simulated head built as the train builds it, the removal of
-  its worktree, a red run or a conflict holding the delivery, a failing row set aside once the
-  branch merged its base, and the row's staleness.
+- `delivery-train`: nine ADDED requirements: the `train_head` setting, the row a change that adds an
+  ADR needs before its pull request, the row read only from a Gates table, CI asking for no row and
+  keeping it apart (both added by readiness attempt 7 after review round 1), the simulated head built
+  as the train builds it, the removal of its worktree, a red run or a conflict holding the delivery,
+  a failing row set aside once the branch merged its base, and the row's staleness.
 
 ## Impact
 
