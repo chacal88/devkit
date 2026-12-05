@@ -28,8 +28,8 @@ be a configuration error naming the setting and its value, except in CI (the CI 
 
 ### Requirement: A change that adds an ADR needs a simulated-head row before its pull request
 In a project with the train and the key, a change of a devkit script whose branch adds a decision
-record, numbered or not, SHALL reach no pull request, and SHALL not board, until the `## Gates`
-table of its `evidence.md` holds a current `pass` row whose first cell starts `train head` and that
+record, numbered or not, SHALL reach no pull request, and SHALL not board, until the Gates table
+of its `evidence.md` (the next requirement) holds a current `pass` row whose first cell starts `train head` and that
 names the declared command. That row SHALL not stand for any gate row of the change's own head.
 
 #### Scenario: The row is missing
@@ -37,7 +37,7 @@ names the declared command. That row SHALL not stand for any gate row of the cha
 - **THEN** the next step is `verify`, carrying the command of the step and the declared command, and never `review`, `open-pr` or `boarded`
 
 #### Scenario: The row passes
-- **WHEN** the same change's current evidence holds `| train head | \`node scripts/test-suite.mjs --own-files\` | pass: ... |` and the declared command is that one
+- **WHEN** the same change's current evidence holds, in its Gates table, `| train head | \`node scripts/test-suite.mjs --own-files\` | pass: ... |` and the declared command is that one
 - **THEN** item 1 is met and the change goes on to its review and its pull request as before this change
 
 #### Scenario: The simulated head's row does not prove the change's own head
@@ -50,18 +50,19 @@ names the declared command. That row SHALL not stand for any gate row of the cha
 
 ### Requirement: The simulated-head row is read only from a Gates table
 The `train head` row SHALL be read only from a table of a section headed `Gates`, at any heading
-level; a row inside a fenced block or in another section's table SHALL not be read as that row.
+level; a row inside a fenced block, read as the delivery checker reads the fences of `tasks.md`, or
+in another section's table SHALL not be read as that row.
 
 #### Scenario: A passing row quoted outside the Gates table
-- **WHEN** the evidence's only passing `train head` row is inside a fenced block of the Gates section, or in the table of another section
+- **WHEN** the evidence's only `train head` row is a passing one inside a fenced block of the Gates section, or in the table of another section, in current or stale evidence
 - **THEN** item 1 is not met by it and the next step is `verify`, carrying the simulated-head step
 
 ### Requirement: CI asks for no simulated-head row and keeps it apart
 The CI check `devkit-reviews` SHALL ask for no `train head` row. For a change the delivery checker
-asks the row of (the train on, the key declared, the branch adding a record, read from the
-checkout's `openspec/config.yaml`), a `train head` row SHALL stand for no gate row in CI either. A
-declared value the delivery checker refuses SHALL set the rows apart in CI and SHALL not fail the
-check by itself.
+asks the row of (the train on for its devkit script, the key declaring a value the checker accepts,
+the branch adding a record; the settings read from the checkout's `openspec/config.yaml`), a
+`train head` row SHALL stand for no gate row in CI either. A value the delivery checker refuses
+SHALL not fail the check in CI: CI judges the change as without the key.
 
 #### Scenario: The simulated head's row alone in CI
 - **WHEN** CI judges such a change whose evidence's only row for its gate command is a passing `train head` row
@@ -73,7 +74,11 @@ check by itself.
 
 #### Scenario: A refused value in CI
 - **WHEN** CI judges a change whose branch adds a record, with the train on and `train_head: "npm test`
-- **THEN** the check reports no configuration error and sets the `train head` rows apart as for a declared value
+- **THEN** the check reports no configuration error and judges every row as it did before this change
+
+#### Scenario: Settings declared only on the branch
+- **WHEN** CI judges a change whose branch adds a record and whose own commit declares the train and the key, the default branch declaring neither, and whose evidence's only row for its gate command is a passing `train head` row
+- **THEN** item 1 names the gate command as without a passing row and the check fails
 
 #### Scenario: No key, no train or no added record in CI
 - **WHEN** CI judges a change with any of the three missing
@@ -132,11 +137,11 @@ pull request: the next step SHALL hand the change to the implementer, naming the
 a red run, and naming the conflicting paths and the merge of the base into the branch for a conflict.
 
 #### Scenario: A red run
-- **WHEN** the current evidence holds a `train head` row whose last cell starts `fail:`
+- **WHEN** the current evidence holds a `train head` row whose last cell starts `fail:`, and no criterion row records a defect
 - **THEN** the next step is `fix-train-head` with `why: red` and the declared command, handed to `devkit-core:tdd-implementer`
 
 #### Scenario: A conflict
-- **WHEN** the current evidence holds a `train head` row whose last cell starts `conflict:` and names `` `src/a.mjs` ``
+- **WHEN** the current evidence holds a `train head` row whose last cell starts `conflict:` and names `` `src/a.mjs` ``, and no criterion row records a defect
 - **THEN** the next step is `fix-train-head` with `why: conflict` and the path `src/a.mjs`, and its brief asks to merge the base into the branch
 
 #### Scenario: The step ends with no result to record
@@ -168,7 +173,7 @@ base moving with no merge into the branch SHALL ask for no new run. Setting a fa
 the branch merged its base is not staleness: a `pass` row stays current while the evidence does.
 
 #### Scenario: The base moves alone
-- **WHEN** `origin/main` gets new commits and the branch merges none of them
+- **WHEN** the current evidence holds a passing `train head` row, and `origin/main` gets new commits the branch merges none of
 - **THEN** the `train head` row stays current and no `verify` is asked
 
 #### Scenario: A new product commit
