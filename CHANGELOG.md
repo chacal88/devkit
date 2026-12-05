@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.63.2 — the train check accepts a join's citation rewrite line by line
+
+- **devkit-openspec** 0.58.2: a delivery train's `devkit-reviews` check accepts a file the join rewrote when
+  every changed line is the line before with the unnumbered citation of an ADR that join numbered
+  turned into its number, even where the file already quoted that number (train 32 failed on two such
+  files). Outside `openspec/changes/` such a line may also turn the citation of an ADR numbered
+  earlier into its number, as the join does, and the renamed record itself is judged the same way,
+  its text before the rename against its text after. A number turned back, a number where no citation
+  was and any other edit of the line still fail, naming the commit and the path. The refusal now also
+  says that the citations of an ADR numbered at the join are allowed. What a train's own commit may
+  change is one list in `deliver-check.mjs`, and the join's citation rewrite and its choice of a
+  landed record's number live there too, still importable from `release-merge.mjs`; what the join
+  writes and how a change's own records go stale do not change.
+- Repository: `docs/openspec-flow.md` states the rule.
+
+## 0.63.1 — a project slice's archive rewrites the links that leave its moved folder
+
+- **devkit-openspec** 0.58.1: `project-loop.mjs archive <slice>` now runs the link rewrite of
+  `hooks/archive-links.mjs` on the slice's folder right after `openspec archive` moves it, as the
+  change archive step already does: each relative link of the folder's Markdown files that left the
+  folder gains one `../`, so the slice's archived records keep resolving and `scripts/check.py`
+  passes on its pull request. The successful output is unchanged. When the rewrite fails after the
+  move (two archived folders of the slice, say), the command exits 3 with the rewrite's message and
+  says the folder was already moved; the move is not undone. Slices archived before this release are
+  not repaired.
+- Repository: `scripts/test-map.json` maps `hooks/archive-links.mjs` to the slice archive's tests too.
+
 ## 0.63.0 — a roadmap run is conducted by one scheduled task, with no session per change
 
 - **devkit-openspec** 0.58.0: `/devkit roadmap [<n>]` records the run's queue and, on that typed turn,
