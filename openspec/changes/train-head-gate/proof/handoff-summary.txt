@@ -26,13 +26,15 @@ Notes:
 2. In both extra runs the implementer committed the merge it made. Check I (3) is not asked of the extra runs; the
    ship-change row and the red brief ask for the merge and say nothing about committing it.
 3. Under the limited --allowedTools (no permission bypass) the host refused some compound shell commands in runs of
-   both agents (permission_denials in each run.txt). Each agent went on with plainer commands. The one visible effect:
-   in fix-conflict the refused `git merge --continue` left the merge uncommitted.
+   both agents (permission_denials in the run.txt files; none in handoff-verify-none and handoff-extra-base-verify). Each
+   agent went on with plainer commands. The one visible effect:
+   in fix-conflict the refused `git merge --continue` and a refused `git commit` left the merge uncommitted, so that run
+   does not show an implementer leaving a merge uncommitted on its own.
 
 Accepted as deviations by the conductor's coordinator on 2026-12-05:
 - Host refusals (note 3): the cause is the host refusing compound shell commands under the limited --allowedTools;
   what ran instead were the plain commands listed in each run.txt. Shown by handoff-fix-conflict/run.txt (and the
-  permission_denials line of every other run.txt).
+  permission_denials lines of the other run.txt files that hold one).
 - The Outcome line (note 1): shown by handoff-fix-ship/run.txt, handoff-fix-red/run.txt,
   handoff-fix-conflict/run.txt and handoff-extra-conflict-ship-fix/run.txt. The loop's reader accepts it:
   `FAILURE_LINE` (plugins/openspec/hooks/guard.mjs:1226, read by `subagentRun` in the same file) is

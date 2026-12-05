@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "change": "train-head-gate",
+  "schema": "devkit",
+  "ship": "merge",
+  "host": "app",
+  "head": "499f82f10ffa75433cb846f9e0e2b0949b97b610",
+  "pr": null,
+  "phases": [
+    {
+      "n": 1,
+      "title": "The setting and the delivery checker (phase 1)",
+      "open": [],
+      "conductor": [],
+      "gate": {
+        "id": "1.6",
+        "done": true,
+        "command": "node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py"
+      }
+    },
+    {
+      "n": 2,
+      "title": "The shared helper and the step (phase 2)",
+      "open": [],
+      "conductor": [],
+      "gate": {
+        "id": "2.4",
+        "done": true,
+        "command": "node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py"
+      }
+    },
+    {
+      "n": 3,
+      "title": "The verifier, the documents, the records and the real-host proofs (phase 3)",
+      "open": [],
+      "conductor": [],
+      "gate": {
+        "id": "3.6",
+        "done": true,
+        "command": "node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate ."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Review round 1 fixes (phase 4)",
+      "open": [],
+      "conductor": [],
+      "gate": {
+        "id": "4.8",
+        "done": true,
+        "command": "node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate ."
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": 1,
+      "name": "tasks",
+      "status": "met",
+      "reason": "all tasks ticked; 5 gate commands green in evidence.md; 1 proven by the train",
+      "details": {
+        "unticked": [],
+        "missingGates": [],
+        "evidence": "current",
+        "trainParts": [
+          "python3 scripts/check.py"
+        ],
+        "trainHead": {
+          "command": "node scripts/test-suite.mjs --own-files",
+          "row": "pass",
+          "paths": [],
+          "base": "main",
+          "adrs": [
+            "docs/adr/train-head-gate.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "reviews",
+      "status": "open",
+      "reason": "not approved: adr-reviewer (rejected), architecture-reviewer (rejected), code-quality-reviewer (rejected), spec-reviewer (rejected), test-coverage-reviewer (rejected); stale adr-reviewer (d3a50cf is behind 499f82f, which touches openspec/changes/train-head-gate/proof/gate-own-files.txt); stale architecture-reviewer (d3a50cf is behind 499f82f, which touches openspec/changes/train-head-gate/proof/gate-own-files.txt); stale code-quality-reviewer (d3a50cf is behind 499f82f, which touches openspec/changes/train-head-gate/proof/gate-own-files.txt); stale security-reviewer (d3a50cf is behind 9b979b2, which touches docs/adr/0022-reviewed-changes-leave-on-a-delivery-train.md); stale spec-reviewer (d3a50cf is behind 499f82f, which touches openspec/changes/train-head-gate/proof/gate-own-files.txt); stale test-coverage-reviewer (d3a50cf is behind 499f82f, which touches openspec/changes/train-head-gate/proof/gate-own-files.txt)",
+      "details": {
+        "stale": [
+          "adr-reviewer",
+          "architecture-reviewer",
+          "code-quality-reviewer",
+          "security-reviewer",
+          "spec-reviewer",
+          "test-coverage-reviewer"
+        ],
+        "rejected": [
+          "adr-reviewer",
+          "architecture-reviewer",
+          "code-quality-reviewer",
+          "spec-reviewer",
+          "test-coverage-reviewer"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": 3,
+      "name": "findings",
+      "status": "open",
+      "reason": "undisposed: adr-reviewer: [important] plugins/openspec/hooks/deliver-check.mjs:4159 — checkOne (devkit-reviews) calls tasksIte; architecture-reviewer: [blocking] plugins/openspec/skills/ship-change/SKILL.md:61 — friction: the `verify` step now carries; architecture-reviewer: [important] plugins/openspec/hooks/change-loop.mjs:1081 — friction: the red brief of `fix-train-head; architecture-reviewer: [important] plugins/openspec/hooks/train-head.mjs:107 — friction: `numberedAt` rewrites the rule \"th; code-quality-reviewer: [important] plugins/openspec/skills/ship-change/SKILL.md:61 — The `verify` row still dispatches `pr-; code-quality-reviewer: [important] plugins/openspec/hooks/deliver-check.mjs:722 — The `!gitOk(root, ['merge-base', tip, fac; spec-reviewer: [important] plugins/openspec/hooks/deliver-check.mjs:746 — Requirement 'A change that adds an ADR ne; test-coverage-reviewer: [blocking] plugins/openspec/hooks/train-head.mjs:215 — [8] producer/consumer seam of the killed-run ; test-coverage-reviewer: [important] plugins/openspec/hooks/train-loop.mjs:329 — [5] the new `JoinError` to `TrainError` tran",
+      "details": {
+        "fixed": 0,
+        "refuted": 1,
+        "undisposed": [
+          {
+            "reviewer": "adr-reviewer",
+            "excerpt": "[important] plugins/openspec/hooks/deliver-check.mjs:4159 — checkOne (devkit-reviews) calls tasksIte"
+          },
+          {
+            "reviewer": "architecture-reviewer",
+            "excerpt": "[blocking] plugins/openspec/skills/ship-change/SKILL.md:61 — friction: the `verify` step now carries"
+          },
+          {
+            "reviewer": "architecture-reviewer",
+            "excerpt": "[important] plugins/openspec/hooks/change-loop.mjs:1081 — friction: the red brief of `fix-train-head"
+          },
+          {
+            "reviewer": "architecture-reviewer",
+            "excerpt": "[important] plugins/openspec/hooks/train-head.mjs:107 — friction: `numberedAt` rewrites the rule \"th"
+          },
+          {
+            "reviewer": "code-quality-reviewer",
+            "excerpt": "[important] plugins/openspec/skills/ship-change/SKILL.md:61 — The `verify` row still dispatches `pr-"
+          },
+          {
+            "reviewer": "code-quality-reviewer",
+            "excerpt": "[important] plugins/openspec/hooks/deliver-check.mjs:722 — The `!gitOk(root, ['merge-base', tip, fac"
+          },
+          {
+            "reviewer": "spec-reviewer",
+            "excerpt": "[important] plugins/openspec/hooks/deliver-check.mjs:746 — Requirement 'A change that adds an ADR ne"
+          },
+          {
+            "reviewer": "test-coverage-reviewer",
+            "excerpt": "[blocking] plugins/openspec/hooks/train-head.mjs:215 — [8] producer/consumer seam of the killed-run "
+          },
+          {
+            "reviewer": "test-coverage-reviewer",
+            "excerpt": "[important] plugins/openspec/hooks/train-loop.mjs:329 — [5] the new `JoinError` to `TrainError` tran"
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "name": "acceptance",
+      "status": "met",
+      "reason": "7 criteria proven",
+      "details": {
+        "ids": [
+          "AC-1",
+          "AC-2",
+          "AC-3",
+          "AC-4",
+          "AC-5",
+          "AC-6",
+          "AC-7"
+        ],
+        "proven": [
+          "AC-1",
+          "AC-2",
+          "AC-3",
+          "AC-4",
+          "AC-5",
+          "AC-6",
+          "AC-7"
+        ],
+        "missing": [],
+        "defects": [],
+        "noProof": [],
+        "evidence": "current"
+      }
+    },
+    {
+      "id": 5,
+      "name": "pr",
+      "status": "open",
+      "reason": "no pull request for this branch yet",
+      "details": {
+        "none": true
+      }
+    },
+    {
+      "id": 6,
+      "name": "checks",
+      "status": "open",
+      "reason": "no pull request for this branch yet",
+      "details": {}
+    },
+    {
+      "id": 7,
+      "name": "conversation",
+      "status": "open",
+      "reason": "no pull request for this branch yet",
+      "details": {}
+    },
+    {
+      "id": 8,
+      "name": "body",
+      "status": "open",
+      "reason": "no pull request for this branch yet",
+      "details": {}
+    }
+  ],
+  "met": 2,
+  "summary": "in progress: item 2",
+  "next": {
+    "step": "commit",
+    "reason": "uncommitted files in the change folder before the review round: openspec/changes/train-head-gate/evidence.md, openspec/changes/train-head-gate/proof/gate-direct.txt, openspec/changes/train-head-gate/proof/train-head-run.txt",
+    "paths": []
+  },
+  "approval": {
+    "status": "APPROVED",
+    "recorded": "sha256:f522786dda73",
+    "readiness": "sha256:f522786dda73",
+    "release": "sha256:46e78692ec02",
+    "recordedRelease": "sha256:46e78692ec02",
+    "ok": true
+  },
+  "merge": {
+    "method": "squash",
+    "setup": {
+      "ok": true,
+      "missing": []
+    },
+    "autoMerge": false,
+    "state": null,
+    "mergeStateStatus": null,
+    "waitingFor": null
+  }
+}
