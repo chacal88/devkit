@@ -143,7 +143,7 @@ ADR is edited. The files of this folder link nothing outside it: paths outside i
 - [ ] 4.1 Conductor: merge the base before the last verification. When
   `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing is merged; otherwise commit the
   phase-3 work, run `git merge --no-ff origin/main` and, when it brings a file the design names (at
-  `f55c8384` it brings `docs/openspec-flow.md`), edit `proposal.md` and `tasks.md` in the same commit
+  `51b66da9` it brings `docs/openspec-flow.md` and `scripts/test-map.json`), edit `proposal.md` and `tasks.md` in the same commit
   (CLAUDE.md) and run the gate of 3.7 again. Done when the `merge-base` command exits 0 and
   `openspec validate train-ci-citation-allowlist --type change --strict` passes.
 - [ ] 4.2 Run `node openspec/changes/train-ci-citation-allowlist/proof/train-32-replay.mjs` again and

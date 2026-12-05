@@ -5,9 +5,9 @@ Change: `train-ci-citation-allowlist` · Date: 2026-12-04 · Owner: Kaue (chacal
 n/a (sources: [requirements.md](requirements.md), [decisions.md](decisions.md), roadmap line
 `train-ci-citation-allowlist` of `openspec/roadmaps/train.md`). Plan base: `b8871bcd` (the open
 commit, on `main` at `ab50de69`). Task 1.1 merged `origin/main` at `02f69625` (a roadmap-only
-commit, `openspec/roadmaps/coordinator.md`) in `21985073`. The local `origin/main` has moved since to
-`f55c8384` (trains 37 to 39); of the files this plan names it changes only `docs/openspec-flow.md`,
-and task 4.1 merges it before the last verification.
+commit, `openspec/roadmaps/coordinator.md`) in `21985073`. Task 4.1 merges `origin/main` at
+`51b66da9` (trains 37 to 40) before the last verification; of the files this plan names that range
+changes `docs/openspec-flow.md` and `scripts/test-map.json` (no entry D-7 relies on).
 
 ## Why
 
