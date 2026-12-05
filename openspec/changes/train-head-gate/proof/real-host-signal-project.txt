@@ -1,0 +1,5 @@
+Change 'scratch-signal' is valid
+/private/tmp/thg-signal/p               7fa0f63 [main]
+/private/tmp/thg-signal/scratch-signal  5eef5e2 [scratch-signal]
+scratch project ready: /private/tmp/thg-signal/scratch-signal
+exit 0

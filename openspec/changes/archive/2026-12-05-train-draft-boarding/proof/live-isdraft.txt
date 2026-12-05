@@ -1,0 +1,9 @@
+# read-only live call of the isDraft field on the two gh reads that ask it, at a2d11619, 2026-12-05T03:16:48Z
+$ gh pr list --state all --limit 3 --json number,url,state,headRefOid,mergeable,autoMergeRequest,mergeStateStatus,isDraft --jq (field names and the type of isDraft)
+{"fields":"autoMergeRequest,headRefOid,isDraft,mergeStateStatus,mergeable,number,state,url","isDraft":false,"isDraftType":"boolean","number":229}
+{"fields":"autoMergeRequest,headRefOid,isDraft,mergeStateStatus,mergeable,number,state,url","isDraft":false,"isDraftType":"boolean","number":228}
+{"fields":"autoMergeRequest,headRefOid,isDraft,mergeStateStatus,mergeable,number,state,url","isDraft":false,"isDraftType":"boolean","number":227}
+exit=0
+$ gh pr view 228 --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft --jq (field names and the type of isDraft)
+{"fields":"autoMergeRequest,baseRefName,body,headRefOid,isDraft,mergeStateStatus,mergeable,number,state,url","isDraft":false,"isDraftType":"boolean","number":228}
+exit=0

@@ -12,7 +12,7 @@
 //   status <slice> --lang <l>              the readout of design D-10, plain text
 //   rounds <slice> --lang <l> [--write]    checks the roadmap record's rounds; with --write appends them to openspec/roadmap.md
 //   record-review <slice> --lang <l>       writes review.md from the ADR reviewer's verdict file
-//   archive <slice> --lang <l>             archives the slice when every stage before the delivery is settled
+//   archive <slice> --lang <l>             archives the slice when every stage before the delivery is settled, then rewrites the links that left its moved folder (archive-links.mjs)
 //   wait --slice <slice> --lang <l> [--interval <seconds>]   waits on GitHub with no limit
 // Only open, rounds --write, record-review and archive write. No run line is printed: no lock holds a `/devkit project` run (D-12).
 // No dependencies beyond the pack's hook modules.
@@ -24,6 +24,7 @@ import { findRoot, parseRoadmap, readValue, parseCommitLine, sliceReviewStale, p
 import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, reasonText, readFlow } from './flow-check.mjs';
 import { shipConfig, locateChange, fetchPr, checksItem } from './deliver-check.mjs';
 import { mergeSetup, makeGh, withoutSetupPointer } from './merge-setup.mjs';
+import { rewriteArchivedLinks } from './archive-links.mjs';
 import {
   LoopUsageError, LoopRefusal, render, normalizeLang, projectGate, readDevkitSettings, locate, cleanOf, checkoutsOf, activeIds, isSliceDir,
   COMMIT_AGENT, agentOf, withAttribution, knownChange, archivedDates, mainRoot, defaultBase, tryGit, NAME, openCheckout, whereOf, waitLoop, readStdin, stagePhrase, filesLanguageOf, filesLanguageName,
@@ -556,6 +557,7 @@ export function recordReviewCommand(cwd, slice, { lang = 'pt-BR', env = process.
 }
 
 // `archive <slice>`: archives the slice when every stage from the business to the ADR review is settled; { code, body }.
+// After the move it rewrites the links that left the folder; a failed rewrite is a usage error, the move kept.
 export function archiveCommand(cwd, slice, { lang = 'pt-BR', env = process.env, openspec, gh } = {}) {
   const l = normalizeLang(lang);
   const clean = cleanOf(env);
@@ -578,6 +580,11 @@ export function archiveCommand(cwd, slice, { lang = 'pt-BR', env = process.env, 
   const archiveDir = join(root, 'openspec', 'changes', 'archive');
   const landed = existsSync(archiveDir) && readdirSync(archiveDir).some((n) => n.replace(/^\d{4}-\d{2}-\d{2}-/, '') === slice);
   if (!landed || existsSync(join(root, 'openspec', 'changes', slice))) throw new LoopUsageError(`openspec archive did not move ${slice}`);
+  try {
+    rewriteArchivedLinks(root, slice);
+  } catch (e) {
+    throw new LoopUsageError(`the slice folder ${slice} was already moved by openspec archive, and its link rewrite failed: ${e instanceof Error ? e.message : String(e)}`);
+  }
   return { code: 0, body: { version: 1, slice, result: 'archived', reply: render(l, 'archived-slice', { id: slice }) } };
 }
 

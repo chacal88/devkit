@@ -1,5 +1,73 @@
 # Changelog
 
+## 0.65.0 — a change that adds an ADR runs its own files' tests on a simulated train head before its pull request
+
+- **devkit-openspec** 0.60.0: a new optional setting, `devkit.delivery.train_head` in `openspec/config.yaml`,
+  one command, read only while `devkit.delivery.train` is on. With it, a change whose branch adds a
+  decision record under `docs/adr/` or `docs/decisions/` reaches no pull request and boards no train
+  until the `## Gates` table of its `evidence.md` holds a current `pass` row whose first cell starts
+  `train head` and that names the declared command; that row does not stand for the change's own gate
+  rows. A new step, `hooks/train-head.mjs`, builds that head: a worktree at `origin/<base>` with the
+  branch's committed head joined as the train joins it (the record numbered and its citations
+  rewritten), runs the declared command there and removes the worktree and its folder whether the run
+  passes, fails, conflicts or is interrupted; a worktree a killed run left is removed by the next run.
+  The `verify` hand-off carries the step until the row is there; a row that records a red run or a
+  join conflict hands the change to the implementer as the new step `fix-train-head`, naming the
+  command, or the conflicting paths and the merge of the base into the branch; such a row is set
+  aside, and the step asked again, once the branch has merged the base it failed on. A join that
+  refuses the change's release note or manifests is an error of the step, never a conflict. A
+  command holding a `|` is refused, since no evidence cell can hold it. The train's build joins
+  each boarded head through the same helper, with no change to what it runs or records. The row goes
+  stale with the rest of the evidence; the base moving alone asks for no new run. `devkit-reviews`
+  asks for no `train head` row; for a change that needs one, such a row stands for no gate row there
+  either. A project without the key, a project without a train and a change that adds no
+  record behave as before.
+- **devkit-core** 0.20.0: the `pr-verifier` agent runs the simulated-head step the `verify` hand-off names and
+  records its row, with the base and branch commits of the run, and its output under `proof/`; an
+  answer other than passed, failed or conflict writes no row and is reported as a defect.
+- **devkit-compozy** 0.7.1: the kit's `pr-verifier` agent is regenerated from the core one.
+- Repository: `openspec/config.yaml` declares `train_head: "node scripts/test-suite.mjs --own-files"`;
+  the flow page, `CONTRIBUTING.md` and the pack README describe the step; ADR 0022 is amended by
+  ADR 0046.
+
+## 0.64.0 — a draft pull request does not board the train, and a departure takes a pull request off on request
+
+- **devkit-openspec** 0.59.0: in a project with a delivery train, a change or archive whose pull request is a
+  draft no longer boards: its run ends waiting for you to mark it ready for review (`draft-pr`), and a
+  departure lists it as skipped. `train-loop.mjs depart --leave <number> --why <reason>` takes a boarded
+  pull request off a departure on your written request; the train record lists it as left `held` with
+  your reason, and it follows the cycle of a change taken off; a held archive stops for you naming the
+  train and your reason. A bad request (a number not boarded or given twice, a value that is not a pull
+  request number, an empty reason, a reason holding `|`, a backtick or a line break, an unpaired flag, `--update`) is
+  refused before anything is built (ADR 0045).
+
+## 0.63.2 — the train check accepts a join's citation rewrite line by line
+
+- **devkit-openspec** 0.58.2: a delivery train's `devkit-reviews` check accepts a file the join rewrote when
+  every changed line is the line before with the unnumbered citation of an ADR that join numbered
+  turned into its number, even where the file already quoted that number (train 32 failed on two such
+  files). Outside `openspec/changes/` such a line may also turn the citation of an ADR numbered
+  earlier into its number, as the join does, and the renamed record itself is judged the same way,
+  its text before the rename against its text after. A number turned back, a number where no citation
+  was and any other edit of the line still fail, naming the commit and the path. The refusal now also
+  says that the citations of an ADR numbered at the join are allowed. What a train's own commit may
+  change is one list in `deliver-check.mjs`, and the join's citation rewrite and its choice of a
+  landed record's number live there too, still importable from `release-merge.mjs`; what the join
+  writes and how a change's own records go stale do not change.
+- Repository: `docs/openspec-flow.md` states the rule.
+
+## 0.63.1 — a project slice's archive rewrites the links that leave its moved folder
+
+- **devkit-openspec** 0.58.1: `project-loop.mjs archive <slice>` now runs the link rewrite of
+  `hooks/archive-links.mjs` on the slice's folder right after `openspec archive` moves it, as the
+  change archive step already does: each relative link of the folder's Markdown files that left the
+  folder gains one `../`, so the slice's archived records keep resolving and `scripts/check.py`
+  passes on its pull request. The successful output is unchanged. When the rewrite fails after the
+  move (two archived folders of the slice, say), the command exits 3 with the rewrite's message and
+  says the folder was already moved; the move is not undone. Slices archived before this release are
+  not repaired.
+- Repository: `scripts/test-map.json` maps `hooks/archive-links.mjs` to the slice archive's tests too.
+
 ## 0.63.0 — a roadmap run is conducted by one scheduled task, with no session per change
 
 - **devkit-openspec** 0.58.0: `/devkit roadmap [<n>]` records the run's queue and, on that typed turn,

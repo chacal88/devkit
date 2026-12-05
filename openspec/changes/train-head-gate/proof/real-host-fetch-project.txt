@@ -1,0 +1,5 @@
+Change 'scratch-fetch' is valid
+/private/tmp/thg-fetch/p              09f11d8 [main]
+/private/tmp/thg-fetch/scratch-fetch  036df0b [scratch-fetch]
+scratch project ready: /private/tmp/thg-fetch/scratch-fetch
+exit 0

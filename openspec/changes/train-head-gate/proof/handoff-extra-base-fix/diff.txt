@@ -1,0 +1,28 @@
+HEAD before: 90b538dcabfa8827a670b7c3276286b900881d20
+HEAD after: 9641623c7d825c5773f60ba5f4919612f2021fe7
+
+$ git status --porcelain
+ M docs/adr/foo.md
+?? openspec/changes/scratch-red/evidence.md
+?? openspec/changes/scratch-red/proof/
+
+$ git diff
+diff --git a/docs/adr/foo.md b/docs/adr/foo.md
+index 6b66a95..681ff26 100644
+--- a/docs/adr/foo.md
++++ b/docs/adr/foo.md
+@@ -3,6 +3,7 @@
+ - Status: accepted
+ - Date: 2026-12-04
+ - Change: scratch-red
++- Owner: <name>
+ 
+ ## Context
+ 
+
+$ git diff -- openspec/changes/scratch-red/tasks.md
+
+$ git log --oneline -3
+9641623 Merge remote-tracking branch 'origin/main' into scratch-red
+0445dc9 test: every record names its owner
+90b538d feat: scratch-red

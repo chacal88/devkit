@@ -1,0 +1,1 @@
+Verify change scratch-no-adr on branch scratch-no-adr; write evidence.md with its Commit line, Gates table and one row per acceptance criterion; no PR comment

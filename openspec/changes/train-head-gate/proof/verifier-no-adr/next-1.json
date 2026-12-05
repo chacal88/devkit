@@ -1,0 +1,39 @@
+devkit-run: scratch-no-adr
+{
+  "version": 1,
+  "change": "scratch-no-adr",
+  "script": "devkit-lite",
+  "root": "/private/tmp/thg-v-no-adr/scratch-no-adr",
+  "branch": "scratch-no-adr",
+  "filesLanguage": "en",
+  "kind": "agent",
+  "stage": "evidence",
+  "stageTitle": "Demonstration",
+  "role": "pr-verifier",
+  "skills": [],
+  "model": "sonnet",
+  "agent": "devkit-core:pr-verifier",
+  "step": "verify",
+  "detail": {
+    "step": "verify",
+    "reason": "evidence.md is missing, stale or lacks a gate or criterion row"
+  },
+  "brief": "Change scratch-no-adr (devkit-lite script), stage evidence: step verify {\"step\":\"verify\",\"reason\":\"evidence.md is missing, stale or lacks a gate or criterion row\"}. Work only in /private/tmp/thg-v-no-adr/scratch-no-adr on branch scratch-no-adr; every file path is absolute under it; start every Bash command with cd /private/tmp/thg-v-no-adr/scratch-no-adr && ; do not fetch. Write the change's files in English.",
+  "progressKey": "evidence/verify@e782515f8fe6",
+  "baseFetch": {
+    "ok": true,
+    "base": "main"
+  },
+  "icon": "🔍",
+  "state": {
+    "state": "running",
+    "reason": null,
+    "stage": "evidence",
+    "stageTitle": "Demonstration",
+    "phase": null,
+    "stageIcon": "🔍",
+    "stateIcon": null,
+    "title": "🔍 scratch-no-adr"
+  },
+  "sessionTitle": "🔍 scratch-no-adr"
+}

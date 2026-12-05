@@ -153,6 +153,19 @@ test('delivery-train P3 A3: an archive left for a conflict on a train that ended
   assert.deepEqual(next.paths, ['openspec/specs/x/spec.md', 'openspec/roadmap.md']);
 });
 
+// Invariant: an archive the owner held waits while that train is open and then stops for the owner with the reason; it is never merged or
+// boarded at that head (train-draft-boarding D-8). Layer: the archive rows of `nextStep`, pure. Suite: delivery-train-archives.test.mjs.
+test('delivery-train held T12: a held archive waits for its open train, then stops for the owner with the reason', () => {
+  const held = (state) => deliver.nextStep(archiveState({ train: { left: LEFT({ why: 'held', state, detail: 'wait for the owner\'s review' }) } }));
+  const open = held('OPEN');
+  assert.deepEqual([open.step, open.number, open.train], ['wait-train', 40, 4]);
+  for (const state of ['MERGED', 'CLOSED']) {
+    const next = held(state);
+    assert.deepEqual([next.step, next.archiveStep, next.train, next.number, next.held], ['stop-archive', 'train-left', 4, 40, 'wait for the owner\'s review'], state);
+    assert.equal(next.reason, 'the archive of gamma left train 4 on the owner\'s request: wait for the owner\'s review', state);
+  }
+});
+
 test('delivery-train P3 A rows: a conflicting or behind archive pull request boards, and is never told to update its branch', () => {
   assert.equal(deliver.nextStep(archiveState({ pr: { mergeable: 'CONFLICTING' } })).step, 'boarded');
   assert.equal(deliver.nextStep(archiveState({ pr: { mergeStateStatus: 'BEHIND' } })).step, 'boarded');
@@ -178,6 +191,35 @@ test('delivery-train P3 A rows: the retro answers and the file check still hold 
   assert.equal(unanswered.step, 'stop-retro-answers');
   const ahead = deliver.nextStep(archiveState({ pr: { headRel: 'ahead' } }));
   assert.equal(ahead.step, 'open-archive-pr');
+});
+
+// Invariant: a draft archive pull request of a train project does not board; without a train, and for a pull request that boards no train
+// (openspec files only, a conducted run), the draft changes no step (train-draft-boarding D-2).
+// Layer: the archive rows of `nextStep`, pure. Suite: delivery-train-archives.test.mjs.
+test('delivery-train draft T11: a draft archive gets draft-pr, and one that boards no train keeps its step', () => {
+  for (const ship of ['merge', 'pr']) {
+    const next = deliver.nextStep(archiveState({ ship, pr: { isDraft: true } }));
+    assert.deepEqual([next.step, next.number], ['draft-pr', 30], ship);
+    assert.match(next.reason, /pull request #30 is a draft/);
+    assert.equal(deliver.nextStep(archiveState({ ship, pr: { isDraft: false } })).step, 'boarded', ship);
+  }
+  const noTrain = (isDraft, over = {}) => {
+    const state = { ...archiveState({ pr: { isDraft } }), ...over };
+    delete state.train;
+    return deliver.nextStep(state);
+  };
+  assert.deepEqual(noTrain(true), noTrain(false));
+  assert.notEqual(noTrain(true).step, 'draft-pr');
+  assert.equal(noTrain(true, { openspecOnly: true }).step, 'enable-auto-merge');
+  assert.deepEqual(noTrain(true, { openspecOnly: true }), noTrain(false, { openspecOnly: true }));
+});
+
+// Invariant: an earlier archive row wins over the draft. Layer: the archive rows of `nextStep`, pure. Suite: delivery-train-archives.test.mjs.
+test('delivery-train draft T11: a draft archive with a failing check, auto-merge on or a train carrying it keeps that row', () => {
+  const failing = { checks: { failing: [{ name: 'check', link: 'https://ci/check' }], pending: [], error: null } };
+  assert.equal(deliver.nextStep(archiveState({ pr: { isDraft: true, ...failing } })).step, 'stop-archive');
+  assert.equal(deliver.nextStep(archiveState({ pr: { isDraft: true, autoMerge: true } })).step, 'disable-auto-merge');
+  assert.equal(deliver.nextStep(archiveState({ pr: { isDraft: true }, train: { onTrain: { n: 4, number: 40, url: URL(40) } } })).step, 'on-train');
 });
 
 // ---------------------------------------------------------------- P3b override 4: an archive that left a train
@@ -360,6 +402,23 @@ test('delivery-train loop: a boarded change ends waiting for the owner with the 
   assert.match(render('en', 'waiting-train', { id: 'feat' }), /boarded/);
 });
 
+// Invariant: a draft pull request of a train project ends the run waiting for the owner, who alone marks it ready (train-draft-boarding D-2).
+// Layer: the loop's decision on a delivery row and the conductor's actor map. Suite: delivery-train-archives.test.mjs.
+test('delivery-train draft T13: a draft ends waiting for the owner with its own gate and reply, in both languages', () => {
+  assert.deepEqual(actorOf('draft-pr'), { actor: 'owner', askable: false });
+  for (const lang of ['en', 'pt-BR']) {
+    for (const archiving of [false, true]) {
+      const a = decideRow('draft-pr', { number: 12 }, { lang, archiving });
+      assert.deepEqual([a.kind, a.end.state, a.end.why, exitCodeOf(a)], ['end', 'waiting-for-owner', 'waiting-draft', 1], lang);
+      assert.equal(a.reply, render(lang, 'waiting-draft', { id: 'feat', number: 12 }), lang);
+      assert.match(a.reply, /#12.*feat/);
+      assert.equal(gateOf(a), 'draft');
+      assert.ok(MESSAGES[lang]['gate.draft'], lang);
+    }
+  }
+  assert.match(render('en', 'waiting-draft', { id: 'feat', number: 12 }), /boards once you mark it ready for review on GitHub; devkit never marks it ready/);
+});
+
 test('delivery-train loop: a change on a train, or left by an open one, ends waiting on GitHub for the train', () => {
   for (const step of ['on-train', 'wait-train']) {
     const a = decideRow(step, { number: 40, train: 4 });
@@ -380,6 +439,32 @@ test('delivery-train loop: a change that left a train goes to the implementer wi
   assert.match(a.brief, /test first/);
   const conflict = decideRow('rejoin-train', { number: 40, train: 4, why: 'conflict', paths: ['src/a.mjs'], failure: null, base: 'main' });
   assert.match(conflict.brief, /resolve src\/a\.mjs/);
+});
+
+// Invariant: a held change is handed to the implementer with the owner's reason to address, not a failure to fix.
+// Layer: the loop's decision and its brief. Suite: delivery-train-archives.test.mjs.
+test('delivery-train held T14: the brief of a held change carries the owner\'s reason and asks to address it', () => {
+  const a = decideRow('rejoin-train', { number: 40, train: 4, why: 'held', held: 'red on its own head', paths: [], failure: null, base: 'main' });
+  assert.deepEqual([a.kind, a.agent, a.step], ['agent', 'devkit-core:tdd-implementer', 'rejoin-train']);
+  assert.match(a.brief, /train 4 took this change off on the owner's request \(red on its own head\)/);
+  assert.match(a.brief, /node release-merge\.mjs --base main/);
+  assert.match(a.brief, /git merge origin\/main/);
+  assert.match(a.brief, /address the owner's reason, test first; the entry applies until the head changes, so the work ends in a commit/);
+  assert.doesNotMatch(a.brief, /fix the failure|resolve /);
+});
+
+// Invariant: a held archive's stop names the train and the owner's reason in the reply; a red archive's stop stays archive-failed.
+// Layer: the loop's decision. Suite: delivery-train-archives.test.mjs.
+test('delivery-train held T30: a held archive ends blocked archive-held naming the train and the reason, and a red one stays archive-failed', () => {
+  const left = { archiveStep: 'train-left', train: 4, number: 40 };
+  for (const lang of ['en', 'pt-BR']) {
+    const a = decideRow('stop-archive', { ...left, held: 'red on its own head' }, { lang, archiving: true });
+    assert.deepEqual([a.kind, a.end.state, a.end.why, exitCodeOf(a)], ['end', 'blocked', 'archive-held', 2], lang);
+    const why = render(lang, 'blocked-why.archive-held', { n: 4, reason: 'red on its own head' });
+    assert.match(why, /4.*\(red on its own head\)/);
+    assert.ok(a.reply.includes(why), a.reply);
+    assert.equal(decideRow('stop-archive', left, { lang, archiving: true }).end.why, 'archive-failed', lang);
+  }
 });
 
 test('delivery-train loop: an archive that rejoins is a session step of the delivery stage', () => {
@@ -421,6 +506,21 @@ test('delivery-train depart fixture: a proven change and a ready archive both bo
   addArchive(p, 'gamma');
   assert.equal(p.next('alpha').step, 'boarded');
   assert.equal(archiveNext(p, 'gamma').step, 'boarded');
+});
+
+// Invariant: the archive pull request's list asks `isDraft` and the archive's facts carry it (train-draft-boarding D-1).
+// Layer: the delivery checker's gh calls and its collected state. Suite: delivery-train-archives.test.mjs.
+test('delivery-train draft fields: the archive pull request is listed with isDraft and its facts carry it', (t) => {
+  realGit(t);
+  const p = project({ roadmap: roadmapOfIds('gamma') });
+  const { number, wt } = addArchive(p, 'gamma');
+  const archivePr = () => deliver.collectState(wt, 'gamma', { env: p.env }).archive.pr;
+  assert.equal(archivePr().isDraft, false);
+  p.sim.setPr(number, { isDraft: true });
+  assert.equal(archivePr().isDraft, true);
+  const lists = p.sim.calls().filter((c) => c[0] === 'pr' && c[1] === 'list' && c.includes('chore/archive-gamma'));
+  assert.ok(lists.length > 0);
+  for (const call of lists) assert.ok(call[call.indexOf('--json') + 1].split(',').includes('isDraft'), call.join(' '));
 });
 
 // ---------------------------------------------------------------- P5 writeTrainRecord
@@ -470,6 +570,21 @@ test('delivery-train P8 bisect: the culprit first is the one prefix of one chang
   assert.deepEqual([first.index, first.output], [0, 'red at 0']);
   const lone = train.findCulprit(1, () => assert.fail('no probe for one change'), 'only red');
   assert.deepEqual([lone.index, lone.output], [0, 'only red']);
+});
+
+// Invariant: a record with held rows is written with the six cells of the Left table, the reason as is and no failure block,
+// and parses back unchanged. Layer: the train record. Suite: delivery-train-archives.test.mjs.
+test('delivery-train draft T15: a record with held rows parses back unchanged and holds the held rows', () => {
+  const held = (kind, id, number, digit, detail) => ({ kind, id, number, head: H(digit), why: 'held', detail, failure: null });
+  const record = {
+    n: 5, base: 'main', result: 'passed', baseSha: H('a'), suite: SUITE, ranAt: H('b'),
+    boarded: [{ order: 1, kind: 'change', id: 'alpha', number: 11, head: H('1'), at: '2026-11-23T10:00:00Z' }],
+    left: [held('archive', 'gamma', 13, '3', 'the retro: not yet (#4, 50%)'), held('change', 'beta', 12, '2', 'red on its own head'), { kind: 'change', id: 'delta', number: 14, head: H('4'), why: 'red', detail: 'Failure of `delta`, below', failure: 'not ok 1' }],
+  };
+  const text = train.writeTrainRecord({ ...record, runs: [{ changes: 'alpha', head: H('b'), result: 'passed' }] });
+  for (const row of [`| archive | \`gamma\` | #13 | \`${H('3')}\` | held | the retro: not yet (#4, 50%) |`, `| change | \`beta\` | #12 | \`${H('2')}\` | held | red on its own head |`]) assert.ok(text.split('\n').includes(row), row);
+  assert.deepEqual(text.split('\n').filter((l) => l.startsWith('## Failure of')), ['## Failure of `delta`']);
+  assert.deepEqual(deliver.parseTrainRecord(text), record);
 });
 
 // ---------------------------------------------------------------- the suite's report (train-failure-record D-1)

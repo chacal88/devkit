@@ -4,8 +4,8 @@
 // Every scenario runs on real Git in a temporary folder; the env blanks every variable a pull-request run on CI sets. Every test name starts `delivery-train `. What the two parts share is in delivery-train-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync, readFileSync, readdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from 'node:fs';
+import { join, dirname, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
@@ -17,7 +17,7 @@ import { MESSAGES, render } from './change-loop.mjs';
 import {
   GIT_ENV, git, SUITE, block, trunkAuto, configRepo, startRun, optedIn, GREEN, PENDING, PARTS, recordText, prove, project, addChange, headOf,
   launchTrain, boardedOf, SPEC, train, perform, depEnv, departIn, nextIn, roadmapOfIds, RELEASE_BASE, bumpFiles, gitOf, showOn, addArchive,
-  SUITE_COUNTER, countRuns, recordOn, noScratch, liveTrain, trainLoopFile, endOf, projectConfig, reviewsCli, ciIn, bothOnTrain, mergeTrain,
+  SUITE_COUNTER, countRuns, recordOn, noScratch, liveTrain, trainLoopFile, endOf, projectConfig, reviewsCli, ciIn, bothOnTrain, mergeTrain, holdLock,
 } from './delivery-train-fixtures.mjs';
 import { fakeGitFile, realGit } from '../../../scripts/git-fake.mjs';
 
@@ -136,6 +136,76 @@ test('delivery-train P9 wait: polls next and prints the action once it differs f
   assert.equal(JSON.parse(now.stdout).end.why, 'train-nothing');
 });
 
+// ---------------------------------------------------------------- taking a pull request off: the command line (train-draft-boarding D-4)
+
+const departMain = (cwd, p, args, gh) => {
+  const r = train.main(['depart', ...args], { cwd, env: depEnv(p), tmp: p.scratch, gh });
+  return { code: r.code, out: JSON.parse(r.stdout) };
+};
+const UPDATE_REFUSAL = '--leave cannot be given with --update: close the train\'s pull request and depart again';
+
+// Invariant: a bad request to take a pull request off is refused with its exact error before git, GitHub or the lock is touched;
+// punctuation the record can hold is accepted. Layer: the command line. Suite: delivery-train-after.test.mjs.
+test('delivery-train draft T22: each bad --leave request is exit 2 with its error and the train-refused reply, with no gh call and no lock', () => {
+  const p = project({ train: 'true' });
+  const calls = [];
+  const gh = (args) => { calls.push(args); return { status: 1, stdout: '', stderr: 'no gh call is expected', missing: false, timedOut: false }; };
+  const lock = holdLock(p, 1); // a request that reached the lock would answer `running`
+  const reason = (why) => ['--leave', '12', '--why', why];
+  const cases = [
+    [['--leave', 'abc', '--why', 'x'], '--leave abc is not a pull request number'],
+    [['--leave', '0', '--why', 'x'], '--leave 0 is not a pull request number'],
+    [['--leave', '12', '--why', 'x', '--leave', '#12', '--why', 'y'], '--leave 12 is given twice'],
+    [['--leave', '12'], '--leave 12 has no --why'],
+    [['--leave', '#12', '--leave', '13', '--why', 'x'], '--leave 12 has no --why'],
+    [['--why', 'x'], '--why has no --leave before it'],
+    [[...reason('x'), '--why', 'y'], '--why has no --leave before it'],
+    [['--why', 'x', '--leave', 'abc'], '--why has no --leave before it'],
+    [reason('  '), 'the reason of --leave 12 is empty'],
+    [reason('a | b'), 'the reason of --leave 12 holds a "|", which breaks the record\'s table'],
+    [reason('the `x` call'), 'the reason of --leave 12 holds a backtick, which breaks the record\'s code spans'],
+    [reason('one\ntwo'), 'the reason of --leave 12 holds a line break, which breaks the record\'s table'],
+    [reason('one\rtwo'), 'the reason of --leave 12 holds a line break, which breaks the record\'s table'],
+    [['--update', ...reason('x')], UPDATE_REFUSAL],
+  ];
+  for (const cwd of [p.t.main, tmpFolder('devkit-train-nogit-')]) {
+    for (const [args, error] of cases) {
+      for (const lang of ['en', 'pt-BR']) {
+        const r = departMain(cwd, p, [...args, '--lang', lang], gh);
+        assert.deepEqual([r.code, r.out], [2, { version: 1, result: 'refused', error, reply: render(lang, 'train-refused', { error }) }], `${args.join(' ')} (${lang})`);
+      }
+    }
+  }
+  assert.deepEqual(calls, []);
+  assert.equal(existsSync(lock), true, 'the lock of the other departure is left alone');
+  assert.equal(render('en', 'train-refused', { error: 'x' }), 'The departure was refused, and nothing was built: x.');
+  assert.equal(render('pt-BR', 'train-refused', { error: 'x' }), 'A partida foi recusada, e nada foi construído: x.');
+  const accepted = departMain(p.t.main, p, ['--leave', '#12', '--why', 'red: see #3 (50% of runs)', '--lang', 'en'], gh);
+  assert.deepEqual([accepted.code, accepted.out.result], [1, 'running'], 'an accepted request goes on to the lock');
+  assert.equal(train.leaveProblem([{ number: 12, why: 'red: see #3 (50% of runs)' }], { update: false }), null);
+  assert.equal(train.leaveProblem([{ number: 12, why: ' trailing\n' }], { update: false }), null, 'the reason is trimmed first');
+  assert.equal(train.leaveProblem([{ number: 12, why: '' }], { update: false }), 'the reason of --leave 12 is empty');
+  assert.equal(train.leaveProblem([], { update: true }), null);
+  assert.deepEqual(train.depart(p.t.main, { env: depEnv(p), tmp: p.scratch, lang: 'en', gh, leave: [{ number: 12, why: 'a|b' }] }).out.result, 'refused', 'the API refuses what the command line refuses');
+  for (const args of [['--leave'], ['--leave', '12', '--why'], ['--leave', 'abc', '--bogus'], ['--leave', '12', '--why', 'x', 'extra']]) {
+    assert.equal(departMain(p.t.main, p, [...args, '--lang', 'en'], gh).code, 3, `${args.join(' ')} is a usage error`);
+  }
+  assert.deepEqual(calls, []);
+});
+
+// Invariant: nothing is taken off an open train: `depart --update --leave` leaves its branch and its record as they are.
+// Layer: the command line, real git. Suite: delivery-train-after.test.mjs.
+test('delivery-train draft T23: depart --update --leave is refused and the open train is unchanged', (t) => {
+  realGit(t);
+  const { p, number, n } = bothOnTrain();
+  p.t.commitOrigin({ 'src/from-the-base.txt': 'x\n' }, 'the base changes');
+  p.sim.setPr(number, { mergeStateStatus: 'BEHIND' });
+  const before = [gitOf(p, 'rev-parse', `train/${n}`), showOn(p, `train/${n}`, `openspec/trains/${n}.md`)];
+  const r = departMain(p.t.main, p, ['--update', '--leave', String(p.changes.alpha.number), '--why', 'x', '--lang', 'en']);
+  assert.deepEqual([r.code, r.out.result, r.out.error], [2, 'refused', UPDATE_REFUSAL]);
+  assert.deepEqual([gitOf(p, 'rev-parse', `train/${n}`), showOn(p, `train/${n}`, `openspec/trains/${n}.md`)], before);
+});
+
 // ---------------------------------------------------------------- P12 the lock record, P13 the verb
 
 const tLine = (extra) => JSON.stringify({ parentUuid: null, isSidechain: false, userType: 'external', cwd: '/scratch', sessionId: 's-1', version: '2.1.326', uuid: 'u-1', timestamp: '2026-11-21T10:00:00.000Z', ...extra });
@@ -184,7 +254,7 @@ test('delivery-train P13: the reply to an unknown verb names /devkit train, in o
 });
 
 test('delivery-train loop: the new train replies exist in both languages, each with its own text', () => {
-  for (const key of ['train-off', 'train-running', 'train-nothing', 'train-empty', 'train-blocked', 'train-base-red', 'train-checks', 'train-auto-merge-on', 'train-ready', 'train-delivered', 'train-args']) {
+  for (const key of ['train-off', 'train-running', 'train-nothing', 'train-empty', 'train-blocked', 'train-base-red', 'train-checks', 'train-auto-merge-on', 'train-ready', 'train-delivered', 'train-args', 'train-refused', 'train-held-stay', 'waiting-draft', 'gate.draft', 'blocked-why.archive-held']) {
     assert.ok(MESSAGES.en[key] && MESSAGES['pt-BR'][key], key);
     assert.notEqual(MESSAGES.en[key], MESSAGES['pt-BR'][key], key);
   }
@@ -203,7 +273,7 @@ test('delivery-train docs: the documents follow', () => {
   assert.match(flow, /openspec\/trains\//);
   const ci = sliceOf(flow, '## CI', '## Customizing');
   assert.match(ci, /reads `devkit\.delivery` from the default branch, and applies rules only in `two-prs`/, 'the sentence of delivery-models stays as it is');
-  for (const [what, re] of [['the train mode', /a pull request from `train\/<n>` is judged by its record/], ['the record it reads', /`openspec\/trains\/<n>\.md`/], ['containment', /ancestor of the train/], ['the train\'s own commits', /release files, the CI pin, `openspec\/roadmap\.md` and the record/], ['the boarded entries', /scratch worktree at its own head/], ['the train parts', /skips the gate parts the train proves/]]) assert.match(ci, re, `the CI section names ${what}`);
+  for (const [what, re] of [['the train mode', /a pull request from `train\/<n>` is judged by its record/], ['the record it reads', /`openspec\/trains\/<n>\.md`/], ['containment', /ancestor of the train/], ['the train\'s own commits', /release files, the CI pin, `openspec\/roadmap\.md` and the record/], ['the line rule', /turned into its number, even where the file already quoted that number/], ['the earlier record', /may also turn the citation of an ADR numbered earlier into its number, when that commit numbered one/], ['the renamed record', /the record the commit renamed to its number is judged the same way/], ['the boarded entries', /scratch worktree at its own head/], ['the train parts', /skips the gate parts the train proves/]]) assert.match(ci, re, `the CI section names ${what}`);
   const section = sliceOf(flow, '### The delivery train', '\n## CI');
   for (const [what, re] of [
     ['the verb', /`\/devkit train`/], ['the script', /`train-loop\.mjs`/], ['the departure', /`train\/<n>`/], ['the record', /`openspec\/trains\/<n>\.md`/],
@@ -221,8 +291,45 @@ test('delivery-train docs: the documents follow', () => {
   for (const mode of ['train', 'train-args']) assert.ok(sliceOf(skill, '## Start', '## A new change').includes(`\`${mode}\``), `the start mode ${mode}`);
 
   const ship = repoFile('plugins', 'openspec', 'skills', 'ship-change', 'SKILL.md');
-  for (const step of ['boarded', 'on-train', 'wait-train', 'rejoin-train', 'close-boarded-pr', 'rejoin-archive']) {
+  for (const step of ['boarded', 'draft-pr', 'on-train', 'wait-train', 'rejoin-train', 'close-boarded-pr', 'rejoin-archive']) {
     assert.equal(ship.split('\n').filter((l) => l.startsWith(`| \`${step}\` |`)).length, 1, `ship-change has one row for ${step}`);
+  }
+  // train-draft-boarding D-9: a draft waits for the owner, and a change the owner held goes back to its cycle.
+  for (const [what, re] of [['the change row', /^\| T8a \|.*`draft-pr`/m], ['the archive row of a held entry', /^\| A2a \|.*held.*`stop-archive`/m], ['the archive row of a draft', /^\| A4a \|.*`draft-pr`/m], ['the record\'s third why', /`held`/]]) {
+    assert.match(flow, re, `the flow page names ${what}`);
+  }
+  const rowOf = (step) => ship.split('\n').find((l) => l.startsWith(`| \`${step}\` |`));
+  assert.match(rowOf('draft-pr'), /`next\.number`.*draft.*never run `gh pr ready`/);
+  assert.match(rowOf('rejoin-train'), /address <next\.held>/);
+  // train-draft-boarding D-9: the departure skips a draft and takes a pull request off only on the owner's written request.
+  const departure = sliceOf(section, '**The departure.**', '**The record.**');
+  for (const [what, re] of [
+    ['the skipped draft', /draft.*`skipped`.*its pull request is a draft/], ['the flags', /`--leave <n> --why <reason>`/], ['the owner\'s written request', /owner's written request/],
+    ['the refusal', /`result: refused`/], ['a number outside the set', /is not boarded/], ['a bad number', /not a pull request number/], ['a repeated number', /given twice/], ['an unpaired flag', /without its pair/],
+    ['a bad reason', /empty.*`\|`.*backtick.*line break/], ['the update', /`--update`/], ['the held row', /`held`/], ['the emptied departure', /every boarded.*held.*no suite/],
+  ]) assert.match(departure, re, `The departure names ${what}`);
+  assert.match(sliceOf(section, '**A red train.**', '**'), /held/, 'A red train names the held entries beside the red ones');
+  for (const [what, re] of [
+    ['the flags', /`--leave <number> --why <reason>`/], ['the written request', /only on the owner's written request/], ['a message of its own', /message of its own.*`\/devkit train` takes nothing after it/],
+    ['the owner\'s words', /in the owner's words/], ['the quoting', /single quotes.*`'\\''`/], ['the tick', /tick.*adds no flag/],
+  ]) assert.match(train, re, `the Train section names ${what}`);
+});
+
+// Invariant: no step of the flow ever marks a pull request ready; only the owner does (train-draft-boarding D-2).
+// Layer: the repository's text under plugins/. Suite: delivery-train-after.test.mjs.
+test('delivery-train docs: no script marks a pull request ready, and every document that names the command says never', () => {
+  const plugins = join(here, '..', '..');
+  const files = readdirSync(plugins, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name))
+    .filter((f) => !f.split(sep).includes('node_modules'));
+  const scripts = files.filter((f) => f.endsWith('.mjs') && !f.endsWith('.test.mjs'));
+  const documents = files.filter((f) => f.endsWith('.md'));
+  assert.ok(scripts.length > 20 && documents.length > 20, `${scripts.length} scripts, ${documents.length} documents`);
+  for (const file of scripts) {
+    const text = readFileSync(file, 'utf8');
+    for (const command of ['gh pr ready', "'pr', 'ready'"]) assert.ok(!text.includes(command), `${file} holds ${command}`);
+  }
+  for (const file of documents) {
+    for (const line of readFileSync(file, 'utf8').split('\n').filter((l) => l.includes('gh pr ready'))) assert.match(line, /never/, `${file}: ${line}`);
   }
 });
 
@@ -460,8 +567,9 @@ const notedFiles = (id) => ({
 // A train cut from origin/main by hand whose one join numbers `id`'s ADR 0001 and rewrites its citation, as the join does; with
 // `sentence` the join also rewords the cited sentence. With `own` the join also numbers the citation in the change's own design.md (and
 // with `ownSentence` rewords it there), with `foreign` it also rewrites the citation in the folder of the unboarded change `gamma`.
+// `writes` ({ path: text }) is what the join leaves in further files, over the lines above: a file that already held the number.
 // Then the record, at the join.
-function numberingTrain(p, n, id, { sentence = false, own = false, ownSentence = false, foreign = false } = {}) {
+function numberingTrain(p, n, id, { sentence = false, own = false, ownSentence = false, foreign = false, writes = {} } = {}) {
   const wt = join(tmpFolder('devkit-train-hand-'), 'w');
   const branch = `train/${n}`;
   git(p.t.main, 'worktree', 'add', '-q', '-b', branch, wt, 'origin/main');
@@ -473,6 +581,7 @@ function numberingTrain(p, n, id, { sentence = false, own = false, ownSentence =
     [`docs/${id}.md`]: sentence ? 'See ADR 0001, reworded on the train.\n' : 'See ADR 0001.\n',
     ...(own || ownSentence ? { [`openspec/changes/${id}/design.md`]: ownSentence ? `See ADR 0001 in docs/adr/0001-${id}.md, reworded on the train.\n` : `See ADR 0001 in docs/adr/0001-${id}.md.\n` } : {}),
     ...(foreign ? { 'openspec/changes/gamma/design.md': `Builds on ADR 0001 (docs/adr/0001-${id}.md).\n` } : {}),
+    ...writes,
   });
   git(wt, 'add', '-A');
   git(wt, 'commit', '-q', '-m', `chore(train): join ${boarded[0].head.slice(0, 7)} and renumber its release above the train`);
@@ -511,6 +620,327 @@ test('release-note AC-3 trainCheck: an own-folder rewrite of a boarded change pa
   assert.equal(wrong.code, 1, wrong.out);
   assert.match(wrong.out, new RegExp(`${other.ranAt.slice(0, 7)} \\([^\n]*changes [^\n]*openspec/changes/gamma/design\\.md`));
   assert.doesNotMatch(wrong.out, /changes [^\n]*openspec\/changes\/alpha\/design\.md/, 'the boarded change\'s own folder is the numbering');
+});
+
+// ---- train-ci-citation-allowlist: the join's citation rewrites are judged line by line (design D-1 to D-3, D-6)
+
+// A file that quoted the number `ADR 0001` before the join, beside a line the join rewrites: the shape train 32 refused.
+const QUOTED = 'It was ADR 0001.\nRenamed from ADR [alpha].\nA plain line.\n';
+const JOINED = 'It was ADR 0001.\nRenamed from ADR 0001.\nA plain line.\n';
+const OWN_NOTES = 'openspec/changes/alpha/notes.md';
+// A noted train whose boarded change `alpha` holds `path` as QUOTED and whose join leaves it as `after`.
+function quotingTrain(path, after) {
+  const p = project({ train: 'true', config: NOTED_TRAIN, files: RELEASE_BASE });
+  addChange(p, 'alpha', { files: { ...notedFiles('alpha'), [path]: QUOTED } });
+  return numberingTrain(p, 1, 'alpha', { writes: { [path]: after } });
+}
+const refusedFor = (t, path) => {
+  const r = ciOf(t);
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.match(r.out, new RegExp(`${t.ranAt.slice(0, 7)} \\(chore\\(train\\): join [^\\n]*changes ${path.replace(/\./g, '\\.')}:`));
+};
+
+// Invariant: a train commit passes for a file whose changed lines are the join's own rewrite, whatever else the file held; layer: trainCheck
+// (deliver-check.mjs) behind `--ci` on a train; suite: this file.
+test('delivery-train citations AC-1: a boarded change\'s file that already held ADR 0001 passes when the join rewrites ADR [alpha] on another line', (t) => {
+  realGit(t);
+  const r = ciOf(quotingTrain(OWN_NOTES, JOINED));
+  assert.equal(r.code, 0, r.out + r.err);
+});
+
+// Invariant: the same rule holds outside the change folders; layer: trainCheck behind `--ci`; suite: this file.
+test('delivery-train citations AC-1: a file outside the change folders that already held ADR 0001 passes when the join rewrites ADR [alpha] on another line', (t) => {
+  realGit(t);
+  const r = ciOf(quotingTrain('docs/alpha.md', JOINED));
+  assert.equal(r.code, 0, r.out + r.err);
+});
+
+// Invariant: a number turned back into the unnumbered citation is no rewrite of the join; layer: trainCheck behind `--ci`; suite: this file.
+test('delivery-train citations AC-2 (guard of today): a number turned back to ADR [alpha] fails naming the join and the path', (t) => {
+  realGit(t);
+  refusedFor(quotingTrain(OWN_NOTES, 'It was ADR [alpha].\nRenamed from ADR 0001.\nA plain line.\n'), OWN_NOTES);
+});
+
+// Invariant: a number where the line held no unnumbered citation is refused; layer: trainCheck behind `--ci`; suite: this file.
+test('delivery-train citations AC-2 (guard of today): a number written on a line with no ADR [alpha] fails naming the join and the path', (t) => {
+  realGit(t);
+  refusedFor(quotingTrain(OWN_NOTES, 'It was ADR 0001.\nRenamed from ADR 0001.\nA plain line, ADR 0001.\n'), OWN_NOTES);
+});
+
+// Invariant: any other edit beside the citation is refused; layer: trainCheck behind `--ci`; suite: this file.
+test('delivery-train citations AC-2 (guard of today): a line with the rewrite and a changed word fails naming the join and the path', (t) => {
+  realGit(t);
+  refusedFor(quotingTrain(OWN_NOTES, 'It was ADR 0001.\nMoved from ADR 0001.\nA plain line.\n'), OWN_NOTES);
+});
+
+// Invariant: the refusal says everything the train's own commits may change; layer: trainCheck's message; suite: this file.
+test('delivery-train citations AC-4: the refusal line reads in full', (t) => {
+  realGit(t);
+  const p = project({ train: 'true', config: NOTED_TRAIN, files: RELEASE_BASE });
+  addChange(p, 'alpha', { files: notedFiles('alpha') });
+  const bad = numberingTrain(p, 2, 'alpha', { sentence: true });
+  const r = ciOf(bad);
+  assert.equal(r.code, 1, r.out + r.err);
+  const line = `  ${bad.ranAt.slice(0, 7)} (chore(train): join ${bad.boarded[0].head.slice(0, 7)} and renumber its release above the train) changes docs/alpha.md: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/2.md and the citations of an ADR numbered at the join`;
+  assert.ok(r.out.split('\n').includes(line), r.out);
+});
+
+// The pure line rule (design D-2). Each refusal below is otherwise the record's rewrite, so only the guard it names can refuse it.
+// Invariant: citationLinesNumbered is true only for the join's own rewrite, in the mask's scope; layer: deliver-check.mjs; suite: this file.
+const ALPHA = { number: '0001', slug: 'alpha' };
+const CITE = 'See ADR [alpha].\n';
+const CITED = 'See ADR 0001.\n';
+const judged = (before, after, path = 'docs/x.md', records = [ALPHA], changes = ['alpha']) => deliver.citationLinesNumbered(before, after, path, records, changes);
+
+test('delivery-train citations D-2 rule 1: with no record numbered, or a file added or deleted, the rule refuses', () => {
+  assert.equal(judged(CITE, CITE, 'docs/x.md', []), false, 'no record');
+  assert.equal(judged(null, CITED), false, 'added');
+  assert.equal(judged(CITE, null), false, 'deleted');
+});
+
+test('delivery-train citations D-2 rule 2: only a file that holds citations for the boarded changes passes', () => {
+  assert.equal(judged(CITE, CITED), true, 'control: outside the change folders');
+  assert.equal(judged(CITE, CITED, OWN_NOTES), true, 'control: a boarded change\'s folder');
+  for (const path of ['openspec/changes/gamma/notes.md', 'openspec/changes/archive/2026-11-23-alpha/notes.md', 'openspec/changes/alpha/release.md', 'docs/x.test.mjs', 'docs/x-fixtures.mjs']) assert.equal(judged(CITE, CITED, path), false, path);
+});
+
+test('delivery-train citations D-2 rule 2: a text holding a NUL byte is refused', () => {
+  assert.equal(judged(`${CITE}\0\n`, `${CITED}\0\n`), false);
+});
+
+test('delivery-train citations D-2 rule 3: a line added or removed is refused', () => {
+  assert.equal(judged(CITE, `${CITED}more\n`), false, 'added');
+  assert.equal(judged(`${CITE}more\n`, CITED), false, 'removed');
+  // Every line of `before`, the trailing empty one included, reads as rewritten here: only the line count can refuse the extra lines.
+  assert.equal(judged(CITE, `${CITED}\nmore\n`), false, 'added after the rewrite of every line before');
+});
+
+test('delivery-train citations D-2 rule 4: a changed line is the line before with the record\'s citations rewritten', () => {
+  assert.equal(judged(`same\n${CITE}`, `same\n${CITED}`), true, 'an equal line beside a rewritten one');
+  assert.equal(judged('ADR 0001 was ADR [alpha].\n', 'ADR 0001 was ADR 0001.\n'), true, 'a line that held the number before');
+  assert.equal(judged('See docs/adr/alpha.md.\n', 'See docs/adr/0001-alpha.md.\n'), true, 'the file form');
+  assert.equal(judged('ADR [alpha] and ADR [beta].\n', 'ADR 0001 and ADR 0002.\n', 'docs/x.md', [ALPHA, { number: '0002', slug: 'beta' }]), true, 'two records on one line');
+  assert.equal(judged('See ADR 0001.\n', 'See ADR [alpha].\n'), false, 'a number turned back');
+  assert.equal(judged('A plain line.\n', 'A plain line. ADR 0001\n'), false, 'a number where the line held no citation');
+  assert.equal(judged(CITE, 'Read ADR 0001.\n'), false, 'another edit beside the citation');
+  assert.equal(judged('See (alpha.md).\n', 'See (0001-alpha.md).\n', 'docs/adr/other.md'), true, 'the bare file form in a file of an ADR folder');
+  assert.equal(judged('See (alpha.md).\n', 'See (0001-alpha.md).\n', 'docs/x.md'), false, 'the bare file form elsewhere');
+});
+
+test('delivery-train citations D-2 rule 5: a changed `- ADR:` line is refused in a boarded change\'s folder only', () => {
+  const was = '- ADR: `docs/adr/alpha.md`\n';
+  const now = '- ADR: `docs/adr/0001-alpha.md`\n';
+  assert.equal(judged(was, now, 'openspec/changes/alpha/decisions.md'), false, 'in the boarded folder');
+  assert.equal(judged(was, now, 'docs/x.md'), true, 'outside the change folders');
+  assert.equal(judged(`${was}${CITE}`, `${was}${CITED}`, 'openspec/changes/alpha/decisions.md'), true, 'a kept `- ADR:` line beside a rewritten one');
+});
+
+const joinItem = (root) => deliver.trainOwnAccepts(root, { record: 'openspec/trains/1.md', releaseFile: null, changes: [] }).find((i) => i.id === 'join-citations');
+// Two commits of a scratch repository: `held` and `holds` are the files of each side, { path: text }; the join-citations item judges `path`.
+function acceptsFiles(held, holds, path) {
+  const root = tmpFolder('devkit-train-records-');
+  git(root, 'init', '-q');
+  put(root, held);
+  const before = commitAll(root, 'before');
+  for (const file of Object.keys(held)) rmSync(join(root, file));
+  put(root, holds);
+  const after = commitAll(root, 'after');
+  return joinItem(root).accepts(path, before, after);
+}
+// The same where `held` and `holds` are the record files of each side and docs/alpha.md turns ADR [alpha] into `number`.
+function acceptsOver(held, holds, number) {
+  const records = (paths) => Object.fromEntries(paths.map((path) => [path, '# record\n']));
+  return acceptsFiles({ ...records(held), 'docs/alpha.md': CITE }, { ...records(holds), 'docs/alpha.md': `See ADR ${number}.\n` }, 'docs/alpha.md');
+}
+const UNNUMBERED = 'docs/adr/alpha.md';
+const FIRST = 'docs/adr/0001-alpha.md';
+
+// Invariant: the rule rewrites only for a record this commit numbered; layer: joinCitationEdit through the join-citations item of
+// trainOwnAccepts, over revisions; suite: this file. One case per selection condition of design D-2.
+test('delivery-train citations D-2 selection: a record the commit numbered is accepted (control)', (t) => {
+  realGit(t);
+  assert.equal(acceptsOver([UNNUMBERED], [FIRST], '0001'), true);
+  assert.equal(acceptsOver(['docs/decisions/alpha.md'], ['docs/decisions/0001-alpha.md'], '0001'), true, 'the second ADR folder');
+});
+
+test('delivery-train citations D-2 selection: a numbered record added where no unnumbered file was is refused', (t) => {
+  realGit(t);
+  assert.equal(acceptsOver([], [FIRST], '0001'), false);
+});
+
+test('delivery-train citations D-2 selection: a record already numbered before the commit is refused', (t) => {
+  realGit(t);
+  assert.equal(acceptsOver([UNNUMBERED, FIRST], [FIRST], '0001'), false);
+});
+
+test('delivery-train citations D-2 selection: a renumbered record is refused', (t) => {
+  realGit(t);
+  assert.equal(acceptsOver([FIRST], ['docs/adr/0002-alpha.md'], '0002'), false);
+});
+
+// ---- train-ci-citation-allowlist D-10: a record numbered before the commit, and the renamed record itself
+
+const BETA = { number: '0012', slug: 'beta' };
+// A file that quoted the new number, beside a line citing the record the commit numbers (alpha) and one numbered earlier (beta).
+const BOTH = 'It was ADR 0001.\nADR [alpha] builds on ADR [beta].\n';
+const BOTH_JOINED = 'It was ADR 0001.\nADR 0001 builds on ADR 0012.\n';
+const withBeta = (before, after, path = 'docs/x.md', records = [ALPHA]) => deliver.citationLinesNumbered(before, after, path, records, ['alpha'], [BETA]);
+
+// Invariant: outside the change folders a changed line may also cite a record numbered earlier, only beside one the commit numbered and only
+// as the join writes it; layer: citationLinesNumbered (deliver-check.mjs); suite: this file. Each refusal is otherwise the join's rewrite.
+test('delivery-train citations D-10 landed: outside the change folders a record numbered earlier is rewritten beside the one the commit numbered', () => {
+  assert.equal(withBeta(BOTH, BOTH_JOINED), true);
+});
+
+test('delivery-train citations D-10 landed (guard of today): with no record numbered by the commit the rewrite is refused', () => {
+  assert.equal(withBeta('See ADR [beta].\n', 'See ADR 0012.\n', 'docs/x.md', []), false);
+});
+
+test('delivery-train citations D-10 landed (guard of today): in a boarded change\'s folder the rewrite is refused', () => {
+  assert.equal(withBeta(BOTH, BOTH_JOINED, OWN_NOTES), false);
+});
+
+test('delivery-train citations D-10 landed (guard of today): a number that is not the earlier record\'s is refused', () => {
+  assert.equal(withBeta(BOTH, BOTH_JOINED.replace('0012', '0013')), false);
+});
+
+test('delivery-train citations D-10 landed (guard of today): the rewrite with a changed word is refused', () => {
+  assert.equal(withBeta(BOTH, BOTH_JOINED.replace('builds', 'rests')), false);
+});
+
+const BETA_FILE = 'docs/adr/0001-beta.md';
+const SECOND = 'docs/adr/0002-alpha.md';
+const HEADING = '# record\n';
+// docs/x.md quoting alpha's new number 0002, citing alpha and beta (numbered 0001 earlier).
+const X_BEFORE = 'It was ADR 0002.\nADR [alpha] builds on ADR [beta].\n';
+const X_AFTER = 'It was ADR 0002.\nADR 0002 builds on ADR 0001.\n';
+
+// Invariant: the earlier records are those the revision before the commit holds, and they apply only when the commit numbered one; layer:
+// joinCitationEdit through the join-citations item of trainOwnAccepts, over revisions; suite: this file.
+test('delivery-train citations D-10 landed over revisions: a record numbered before the commit is rewritten beside the one it numbered', (t) => {
+  realGit(t);
+  assert.equal(acceptsFiles({ [BETA_FILE]: HEADING, [UNNUMBERED]: HEADING, 'docs/x.md': X_BEFORE }, { [BETA_FILE]: HEADING, [SECOND]: HEADING, 'docs/x.md': X_AFTER }, 'docs/x.md'), true);
+});
+
+test('delivery-train citations D-10 landed over revisions (guard of today): a commit that numbers no record is refused', (t) => {
+  realGit(t);
+  const records = { [BETA_FILE]: HEADING, [SECOND]: HEADING };
+  assert.equal(acceptsFiles({ ...records, 'docs/x.md': 'It was ADR 0002.\nSee ADR [beta].\n' }, { ...records, 'docs/x.md': 'It was ADR 0002.\nSee ADR 0001.\n' }, 'docs/x.md'), false);
+});
+
+test('delivery-train citations D-10 landed over revisions (guard of today): a record the commit itself adds already numbered is refused', (t) => {
+  realGit(t);
+  assert.equal(acceptsFiles({ [UNNUMBERED]: HEADING, 'docs/x.md': BOTH }, { [FIRST]: HEADING, 'docs/adr/0012-beta.md': HEADING, 'docs/x.md': BOTH_JOINED }, 'docs/x.md'), false);
+});
+
+// A record that quoted its number before the join, and the join's rewrite of it.
+const RECORD = '# ADR [alpha]: alpha\nIt was ADR 0001.\nA plain line.\n';
+const RENAMED = '# ADR 0001: alpha\nIt was ADR 0001.\nA plain line.\n';
+const DECIDED = 'docs/decisions/0001-alpha.md';
+
+// Invariant: the record the commit renamed to its number is judged against its own unnumbered text, in its own ADR folder and under its own
+// number, and no other file absent before the commit is; layer: joinCitationEdit through the join-citations item, over revisions; suite:
+// this file. Each refusal stands beside a legitimate numbering of alpha in docs/adr/, so only the condition it names can refuse it.
+test('delivery-train citations D-10 renamed record: a record that quoted its number passes under its numbered path', (t) => {
+  realGit(t);
+  assert.equal(acceptsFiles({ [UNNUMBERED]: RECORD }, { [FIRST]: RENAMED }, FIRST), true);
+});
+
+// Invariant: the numbered path is read against the unnumbered text only for a rename, so a copy added beside the kept record is refused;
+// layer: joinCitationEdit through the join-citations item, over revisions; suite: this file. Its accepting control is the test above.
+test('delivery-train citations D-10 renamed record: a numbered copy beside the kept record is refused', (t) => {
+  realGit(t);
+  assert.equal(acceptsFiles({ [UNNUMBERED]: RECORD }, { [UNNUMBERED]: RECORD, [FIRST]: RENAMED }, FIRST), false);
+});
+
+test('delivery-train citations D-10 renamed record: its citation of a record numbered earlier is rewritten too', (t) => {
+  realGit(t);
+  const beta = { 'docs/adr/0012-beta.md': HEADING };
+  assert.equal(acceptsFiles({ ...beta, [UNNUMBERED]: `${RECORD}Builds on ADR [beta].\n` }, { ...beta, [FIRST]: `${RENAMED}Builds on ADR 0012.\n` }, FIRST), true);
+});
+
+// Invariant: judging a renamed record keeps the other records the same commit numbered, only a second number of its own slug is left out;
+// layer: joinCitationEdit through the join-citations item, over revisions; suite: this file.
+test('delivery-train citations D-10 renamed record: its citation of a second record numbered by the same commit is rewritten too', (t) => {
+  realGit(t);
+  assert.equal(acceptsFiles(
+    { [UNNUMBERED]: `${RECORD}Builds on ADR [gamma].\n`, 'docs/adr/gamma.md': HEADING },
+    { [FIRST]: `${RENAMED}Builds on ADR 0002.\n`, 'docs/adr/0002-gamma.md': HEADING },
+    FIRST,
+  ), true);
+});
+
+test('delivery-train citations D-10 renamed record (guard of today): a word changed on another line is refused', (t) => {
+  realGit(t);
+  assert.equal(acceptsFiles({ [UNNUMBERED]: RECORD }, { [FIRST]: RENAMED.replace('plain', 'changed') }, FIRST), false);
+});
+
+test('delivery-train citations D-10 renamed record: beside a numbered file in another ADR folder the record\'s own numbered path passes', (t) => {
+  realGit(t);
+  assert.equal(acceptsFiles({ [UNNUMBERED]: RECORD }, { [FIRST]: RENAMED, [DECIDED]: RENAMED }, FIRST), true);
+});
+
+test('delivery-train citations D-10 renamed record (guard of today): a numbered file in another ADR folder than the unnumbered one is refused', (t) => {
+  realGit(t);
+  assert.equal(acceptsFiles({ [UNNUMBERED]: RECORD }, { [FIRST]: RENAMED, [DECIDED]: RENAMED }, DECIDED), false);
+});
+
+test('delivery-train citations D-10 renamed record (guard of today): a numbered file outside the ADR folders is refused', (t) => {
+  realGit(t);
+  const other = 'docs/other/0001-alpha.md';
+  assert.equal(acceptsFiles({ [UNNUMBERED]: RECORD, 'docs/other/alpha.md': RECORD }, { [FIRST]: RENAMED, [other]: RENAMED }, other), false);
+});
+
+test('delivery-train citations D-10 renamed record (guard of today): a second numbered file holding the rewrite under the first number is refused', (t) => {
+  realGit(t);
+  assert.equal(acceptsFiles({ [UNNUMBERED]: RECORD }, { [FIRST]: RENAMED, [SECOND]: RENAMED }, SECOND), false);
+});
+
+// A noted train on a base that already numbered beta 0012: `alpha` holds `path` as BOTH and the join rewrites both citations.
+function landedTrain(path) {
+  const p = project({ train: 'true', config: NOTED_TRAIN, files: { ...RELEASE_BASE, 'docs/adr/0012-beta.md': '# ADR 0012: beta\n' } });
+  addChange(p, 'alpha', { files: { ...notedFiles('alpha'), [path]: BOTH } });
+  return numberingTrain(p, 1, 'alpha', { writes: { [path]: BOTH_JOINED } });
+}
+// A noted train whose boarded record of `alpha` quoted its number, and whose join leaves it numbered as `after`.
+function renamedTrain(after) {
+  const p = project({ train: 'true', config: NOTED_TRAIN, files: RELEASE_BASE });
+  addChange(p, 'alpha', { files: { ...notedFiles('alpha'), [UNNUMBERED]: RECORD } });
+  return numberingTrain(p, 1, 'alpha', { writes: { [FIRST]: after } });
+}
+
+// Invariant: the train check follows the join's rewrite of an earlier record outside the change folders only, and of the renamed record;
+// layer: trainCheck (deliver-check.mjs) behind `--ci` on a train; suite: this file.
+test('delivery-train citations AC-6: a file outside the change folders passes when the join rewrites a record numbered earlier as well', (t) => {
+  realGit(t);
+  const r = ciOf(landedTrain('docs/x.md'));
+  assert.equal(r.code, 0, r.out + r.err);
+});
+
+test('delivery-train citations AC-6 (guard of today): the same lines in the boarded change\'s folder fail naming the join and the path', (t) => {
+  realGit(t);
+  refusedFor(landedTrain(OWN_NOTES), OWN_NOTES);
+});
+
+test('delivery-train citations AC-7: the renamed record that quoted its number passes', (t) => {
+  realGit(t);
+  const r = ciOf(renamedTrain(RENAMED));
+  assert.equal(r.code, 0, r.out + r.err);
+});
+
+test('delivery-train citations AC-7 (guard of today): the renamed record with a word changed fails naming the join and its numbered path', (t) => {
+  realGit(t);
+  refusedFor(renamedTrain(RENAMED.replace('plain', 'changed')), FIRST);
+});
+
+// Invariant: what a train commit may change is one list, in this order, and the refusal is built from its words; layer: trainOwnAccepts;
+// suite: this file.
+test('delivery-train citations D-1: trainOwnAccepts lists the six items in order with what each says', () => {
+  const items = deliver.trainOwnAccepts(here, { record: 'openspec/trains/7.md', releaseFile: null, changes: [] });
+  assert.deepEqual(items.map((i) => [i.id, i.says]), [
+    ['release-file', 'release files'], ['ci-pin', 'the CI pin'], ['roadmap', 'the roadmap files'], ['record', 'openspec/trains/7.md'],
+    ['release-edit', null], ['join-citations', 'the citations of an ADR numbered at the join'],
+  ]);
 });
 
 // Review round 1 (test-coverage F3): in a consumer project the join writes the file devkit.release_tag names, which is no release file of

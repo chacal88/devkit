@@ -2,14 +2,16 @@
 // train-loop: the departure of a delivery train and its next action (ADR 0022, delivery-train D-3, D-5, D-7, D-8).
 //
 //   node train-loop.mjs next   --lang <l> [--after <progressKey>]
-//   node train-loop.mjs depart --lang <l> [--update]
+//   node train-loop.mjs depart --lang <l> [--update] [--leave <n> --why <reason>]...
 //   node train-loop.mjs wait   --lang <l>
 //
 // `next` derives everything from files, git and GitHub on each call and prints ONE JSON action `{ version: 1, kind:
 // 'session' | 'end', step, detail, reply, end?, progressKey }` (exit 0 an action, 1 a wait, 2 blocked, 3 unreadable, as the
 // change loop). `depart` cuts `train/<n>` from the base branch, joins the boarded heads in order, runs the project's
 // whole-suite command once, bisects a red train, writes the record and commits it (an empty train writes its record uncommitted under the git common dir instead); it pushes nothing: the push, the pull
-// request and auto-merge are steps `next` hands to the session. `depart --update` brings the base into an open train. `wait`
+// request and auto-merge are steps `next` hands to the session. `depart --update` brings the base into an open train.
+// `--leave <n> --why <reason>`, one pair per pull request, asks the departure to take boarded pull requests off; a bad
+// request is refused (exit 2, `result: refused`) before anything is built. `wait`
 // polls `next` and prints the action once it differs from the first one. No dependencies of its own: it imports the
 // delivery checker, the merge setup reader and the loop's message table.
 
@@ -19,6 +21,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { spawnGit } from './guard.mjs';
+import { joinHead, dropHead, JoinError } from './train-head.mjs';
 import { collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, fencedLines, RELEASE_FILE, TRAIN_BRANCH } from './deliver-check.mjs';
 import { mergeSetup, ghError, withoutSetupPointer } from './merge-setup.mjs';
 import { readDevkitSettings, projectGate, render, normalizeLang, cleanOf, mainRoot, defaultBase, exitCodeOf } from './change-loop.mjs';
@@ -333,6 +336,7 @@ function context(start, opts) {
   return {
     root, env, lang, settings, gh: opts.gh ?? makeGh(root, env), tmp: opts.tmp ?? tmpdir(), after: opts.after ?? null, update: Boolean(opts.update),
     base: opts.base ?? defaultBase(root), suite: settings.train?.suite ?? null, model: settings.delivery?.model ?? null,
+    leave: new Map((opts.leave ?? []).map((l) => [l.number, reasonOf(l.why)])), // the pull requests to take off: number -> reason
     say: (key, params = {}) => render(lang, key, params),
   };
 }
@@ -424,10 +428,7 @@ function underWay(ctx, prs) {
 
 // ---------------------------------------------------------------- the boarded set (D-3)
 
-const removeWorktree = (root, env, path) => {
-  gitRun(root, env, 'worktree', 'remove', '--force', path);
-  rmSync(path, { recursive: true, force: true });
-};
+const removeWorktree = dropHead;
 
 // The ids of the active changes a head holds.
 function activeAt(root, env, oid) {
@@ -485,6 +486,7 @@ export function boardedSet(start, opts = {}) {
         gitOut(root, env, 'worktree', 'add', '-q', '--detach', wt, pr.headRefOid);
         const state = collectState(wt, id, { env: { ...cleanOf(env), DEVKIT_BRANCH: pr.headRefName }, gh });
         const next = nextStep(state);
+        if (next.step === 'draft-pr') skipped.push({ number: pr.number, branch: pr.headRefName, why: 'its pull request is a draft' });
         if (next.step !== 'boarded') continue;
         boarded.push({ kind, id, number: pr.number, url: pr.url, head: pr.headRefOid, branch: pr.headRefName, at: boardingTime(root, env, kind, id, pr.headRefOid) });
       } catch (e) {
@@ -514,19 +516,13 @@ const pathsDetail = (out, stderr) => {
 // A scratch worktree at origin/<base> with each head of `list` joined in order (`release-merge.mjs --merge`): { wt, joined,
 // left } where a join that conflicts takes its change off (`why: conflict`) and the build goes on.
 function build(ctx, scratch, name, list) {
-  const wt = join(scratch, name);
-  gitOut(ctx.root, ctx.env, 'worktree', 'add', '-q', '--detach', wt, `origin/${ctx.base}`);
-  const joined = [];
-  const left = [];
-  for (const entry of list) {
-    const r = run(wt, process.execPath, [RELEASE_MERGE, '--merge', entry.head, '--json'], ctx.env);
-    let out = null;
-    try { out = JSON.parse(r.stdout); } catch { /* human output */ }
-    if (r.status === 0) joined.push(entry);
-    else if (r.status === 2) left.push({ ...entry, why: 'conflict', detail: pathsDetail(out, r.stderr), failure: null });
-    else throw new TrainError(`joining #${entry.number} (${entry.id}) failed with exit ${r.status}: ${(r.stderr || r.stdout).trim().split('\n')[0]}`);
+  try {
+    const { wt, joined, conflicted } = joinHead({ root: ctx.root, env: ctx.env, base: ctx.base, wt: join(scratch, name), list });
+    return { wt, joined, left: conflicted.map(({ entry, out, stderr }) => ({ ...entry, why: 'conflict', detail: pathsDetail(out, stderr), failure: null })) };
+  } catch (e) {
+    if (e instanceof JoinError) throw new TrainError(e.message);
+    throw e;
   }
-  return { wt, joined, left };
 }
 
 const headOfWt = (ctx, wt) => gitOut(wt, ctx.env, 'rev-parse', 'HEAD');
@@ -542,12 +538,19 @@ function departTrain(ctx) {
   const open = underWay(ctx, trainPrs(ctx));
   if (open) return stopped(`train ${open.n} is still under way${open.number ? ` (pull request #${open.number})` : ' (its branch is not on a pull request yet)'}: a second train does not depart until it is merged or closed`);
   const set = boardedSet(root, { env, gh: ctx.gh, tmp: ctx.tmp, base });
+  const unboarded = [...ctx.leave.keys()].find((number) => !set.boarded.some((b) => b.number === number));
+  if (unboarded !== undefined) {
+    const named = set.boarded.length ? `boarded: ${set.boarded.map((b) => `#${b.number}`).join(', ')}` : 'nothing is boarded';
+    return refusal(ctx.lang, `--leave ${unboarded}: pull request #${unboarded} is not boarded (${named})`);
+  }
   if (set.boarded.length === 0) return { code: 1, out: { version: 1, result: 'nothing', boarded: [], left: [], skipped: set.skipped, reply: ctx.say('train-nothing') } };
+  const held = set.boarded.filter((e) => ctx.leave.has(e.number)).map((e) => ({ ...e, why: 'held', detail: ctx.leave.get(e.number), failure: null }));
+  const kept = set.boarded.filter((e) => !ctx.leave.has(e.number));
   const n = nextNumber(ctx);
   const baseSha = gitOut(root, env, 'rev-parse', `origin/${base}`);
   const scratch = mkdtempSync(join(ctx.tmp, 'devkit-train-'));
   const runs = [];
-  const left = [];
+  const left = [...held];
   let built = 0;
   const make = (list, label) => build(ctx, scratch, `train-${n}-${label}-${built += 1}`, list);
   const drop = (b) => removeWorktree(root, env, b.wt);
@@ -557,17 +560,23 @@ function departTrain(ctx) {
     return r;
   };
   const result = (code, out) => ({ code, out: { version: 1, base, skipped: set.skipped, ...out } });
+  // Nothing is left to carry: the record is written outside every checkout, and the reply says which held ones stay boarded.
+  const emptied = () => {
+    const file = emptyRecordFile(root, env, n);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, writeTrainRecord({ n, base, result: 'empty', baseSha, suite: ctx.suite, ranAt: baseSha, boarded: [], left: left.map(leftOf), runs }));
+    const stay = held.length ? [ctx.say('train-held-stay', { list: held.map((e) => `#${e.number} (${e.id})`).join(', ') })] : [];
+    return result(1, { n, result: 'empty', record: file, boarded: [], left: left.map(outLeftFailed), runs: runs.length, reply: [ctx.say('train-empty', { where: file }), ...stay].join(' ') });
+  };
   try {
-    let b = make(set.boarded, 'run');
+    if (kept.length === 0) return emptied(); // every boarded one is held: no worktree and no run
+    let b = make(kept, 'run');
     left.push(...b.left);
     let list = b.joined;
     for (;;) {
       if (list.length === 0) {
         drop(b);
-        const file = emptyRecordFile(root, env, n);
-        mkdirSync(dirname(file), { recursive: true });
-        writeFileSync(file, writeTrainRecord({ n, base, result: 'empty', baseSha, suite: ctx.suite, ranAt: baseSha, boarded: [], left: left.map(leftOf), runs }));
-        return result(1, { n, result: 'empty', record: file, boarded: [], left: left.map(outLeftFailed), runs: runs.length, reply: ctx.say('train-empty', { where: file }) });
+        return emptied();
       }
       const r = test(b, list);
       if (r.ok) break;
@@ -649,8 +658,32 @@ function updateTrain(ctx) {
   return { code: 0, out: { version: 1, n: open.n, branch: `train/${open.n}`, worktree: wt, result: 'passed', runs: runs.length } };
 }
 
-// The departure: { code, out }. A busy lock is exit 1, a blocked one 2; a failure to read git or GitHub throws TrainError.
+// ---------------------------------------------------------------- taking a pull request off (train-draft-boarding D-4)
+
+const UNFIT_REASONS = [
+  [(why) => why === '', (n) => `the reason of --leave ${n} is empty`],
+  [(why) => why.includes('|'), (n) => `the reason of --leave ${n} holds a "|", which breaks the record's table`],
+  [(why) => why.includes('`'), (n) => `the reason of --leave ${n} holds a backtick, which breaks the record's code spans`],
+  [(why) => /[\n\r]/.test(why), (n) => `the reason of --leave ${n} holds a line break, which breaks the record's table`],
+];
+const reasonOf = (why) => String(why ?? '').trim();
+
+// What is wrong with the pull requests a departure is asked to take off (`leave`: [{ number, why }]), or null.
+export function leaveProblem(leave, { update } = {}) {
+  for (const { number, why } of leave) {
+    const unfit = UNFIT_REASONS.find(([is]) => is(reasonOf(why)));
+    if (unfit) return unfit[1](number);
+  }
+  if (update && leave.length) return '--leave cannot be given with --update: close the train\'s pull request and depart again';
+  return null;
+}
+
+const refusal = (lang, error) => ({ code: 2, out: { version: 1, result: 'refused', error, reply: render(normalizeLang(lang), 'train-refused', { error }) } });
+
+// The departure: { code, out }. A busy lock is exit 1, a blocked or a refused one 2; a failure to read git or GitHub throws TrainError.
 export function depart(start, opts = {}) {
+  const problem = leaveProblem(opts.leave ?? [], { update: Boolean(opts.update) });
+  if (problem) return refusal(opts.lang, problem);
   const ctx = context(start, opts);
   const gate = gateOf(ctx);
   if (gate) return { code: 2, out: { version: 1, result: 'blocked', reply: gate.reply } };
@@ -810,7 +843,7 @@ export function next(start, opts = {}) {
 
 // ---------------------------------------------------------------- the command line
 
-const USAGE = 'usage: train-loop.mjs next --lang <l> [--after <progressKey>] | depart --lang <l> [--update] | wait --lang <l>';
+const USAGE = 'usage: train-loop.mjs next --lang <l> [--after <progressKey>] | depart --lang <l> [--update] [--leave <n> --why <reason>]... | wait --lang <l>';
 
 function parseArgs(argv, { values = [], flags = [] }) {
   const opts = { positional: [] };
@@ -825,6 +858,35 @@ function parseArgs(argv, { values = [], flags = [] }) {
   }
   if (opts.positional.length) throw new TrainUsageError(USAGE);
   return opts;
+}
+
+// The command line of `depart`: { lang, update, leave: [{ number, why }] }, or { lang, refused } with the first `--leave`
+// or `--why` out of place, in argument order. An unknown option, or a flag with no value, is a usage error.
+function parseDepart(argv) {
+  const leave = [];
+  let lang;
+  let update = false;
+  let open = null; // the number of the --leave whose --why has not come yet
+  let refused = null;
+  const refuse = (text) => { refused ??= text; };
+  const close = () => { if (open !== null) refuse(`--leave ${open} has no --why`); open = null; };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--update') { update = true; continue; }
+    if (!['--lang', '--leave', '--why'].includes(a)) throw new TrainUsageError(a.startsWith('--') ? `unknown option ${a}; ${USAGE}` : USAGE);
+    const value = argv[++i];
+    if (value === undefined) throw new TrainUsageError(`${a} needs a value; ${USAGE}`);
+    if (a === '--lang') lang = value;
+    else if (a === '--leave') {
+      close();
+      if (!/^#?[1-9][0-9]*$/.test(value)) { refuse(`--leave ${value} is not a pull request number`); continue; }
+      open = Number(value.replace('#', ''));
+      if (leave.some((l) => l.number === open)) refuse(`--leave ${open} is given twice`);
+    } else if (open === null) refuse('--why has no --leave before it');
+    else { leave.push({ number: open, why: value }); open = null; }
+  }
+  close();
+  return refused === null ? { lang, update, leave } : { lang, refused };
 }
 
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
@@ -846,8 +908,8 @@ export function main(argv, opts = {}) {
       return { code: r.code, stdout: json(r.action), stderr: '' };
     }
     if (sub === 'depart') {
-      const o = parseArgs(rest, { values: ['--lang'], flags: ['--update'] });
-      const r = depart(cwd, { ...common, lang: o.lang, update: o.update === true });
+      const o = parseDepart(rest);
+      const r = o.refused ? refusal(o.lang, o.refused) : depart(cwd, { ...common, lang: o.lang, update: o.update, leave: o.leave });
       return { code: r.code, stdout: json(r.out), stderr: '' };
     }
     throw new TrainUsageError(USAGE);

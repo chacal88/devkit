@@ -37,6 +37,10 @@ When a departure takes a change off for a red suite and the smallest red prefix'
 - **WHEN** a change left `red` and the rebuilt train passes
 - **THEN** the train's pull request carries the record and the `.tap` files, and the record still parses with the leaver's `failure` being the output tail
 
+#### Scenario: A held entry beside a red leaver
+- **WHEN** `alpha`, `beta` and `gamma` are boarded, the departure is asked to take `alpha` off (`--leave`), and the suite fails only with `beta` and writes a report
+- **THEN** the train departs with `gamma`, its record's `## Left` lists `alpha` as `held` and then `beta` as `red`, only `beta` has a `## Failure of` section with its failing tests, no section is written for `alpha`, and every `.tap` file of `openspec/trains/1/` belongs to `beta`
+
 ### Requirement: The kept failure details are bounded and say what they left out
 For each failing run it keeps, the departure SHALL keep at most 20 lines of error per test, name at most 50 failing tests, keep at most 256 KB of each TAP file and at most 20 TAP files, and one record's failing-test text SHALL stop at 40,000 characters over all its failures. Past each limit the record SHALL say what was left out.
 
@@ -75,6 +79,18 @@ A departure that ends with the result empty SHALL write the failing tests of eac
 - **WHEN** a later departure numbered 4 empties and its suite writes no report
 - **THEN** no folder `<git common dir>/devkit-trains/4/` exists after it, and its record holds each leaver's output tail only
 
+#### Scenario: A train emptied by held entries only
+- **WHEN** every boarded pull request is taken off with `--leave`, or every one not taken off conflicts at its join, and a folder `<git common dir>/devkit-trains/4/` of the departure's number is left from an earlier departure
+- **THEN** no suite runs, the record `<git common dir>/devkit-trains/4.md` lists each one taken off as `held` (and each conflict as `conflict`) with no failing test, and no folder `<git common dir>/devkit-trains/4/` exists after it
+
+#### Scenario: A held entry and a red leaver empty the train
+- **WHEN** `alpha` is taken off with `--leave`, `beta` is the only other boarded change, and the suite fails with `beta` and writes a report
+- **THEN** the train empties, `<git common dir>/devkit-trains/4/` holds `beta`'s `.tap` files only, and the record has no failure section for `alpha`
+
+#### Scenario: Drafts only
+- **WHEN** every open pull request is a draft, so nothing boards
+- **THEN** the departure ends `nothing` with no train number, writes no record and leaves every file under `<git common dir>/devkit-trains/` as it was
+
 ### Requirement: A red base writes its record outside the checkout
 When the first boarded change is the smallest red prefix and the base's own run fails, the departure SHALL write the record `<git common dir>/devkit-trains/<n>.md` with the result `base-red`, no boarded and no left change, every run, the base run's output tail and failing tests, and that run's TAP files in `<git common dir>/devkit-trains/<n>/`; it SHALL name the record in its output's `record` field and in its reply.
 
@@ -92,3 +108,21 @@ When the suite fails after `depart --update` merged the base into the train, the
 #### Scenario: A base that breaks the train
 - **WHEN** the train of `alpha`, which `beta` left red with a failing test named, falls behind, and the suite fails after the base is merged and writes a report
 - **THEN** the update ends blocked naming the base, the record's one new commit holds a failure section of that run naming its failing tests and adds its `.tap` files under `openspec/trains/<n>/`, and `beta`'s failure section and `.tap` files are unchanged
+
+### Requirement: A red base's record lists no left change
+The `base-red` record SHALL list no left change: not one taken off with `--leave`, nor one taken off for a conflict or taken off red earlier in the same departure. It SHALL keep no TAP file but the base run's, and its Runs table SHALL still list every run of the departure.
+
+#### Scenario: A red base after other entries left
+- **WHEN** `alpha` is taken off with `--leave`, `gamma` conflicts at its join, `delta` is taken off red by a first bisection, and then the first remaining change is the smallest red prefix and the base alone fails too
+- **THEN** the departure ends `base-red` with `left` empty, its record has no `## Left` section and no `## Failure of` section of `alpha`, `gamma` or `delta`, its Runs table lists every run of the departure, and `<git common dir>/devkit-trains/<n>/` holds only the base run's `.tap` files
+
+### Requirement: An update keeps what the record held
+Every `depart --update` that rewrites the record, red or green, SHALL keep its `held` rows and every failure section it held as they were, the details after each output tail included; a green update SHALL add no failure section.
+
+#### Scenario: A red update of a record with a held row
+- **WHEN** the train's record lists `alpha` as `held` and `beta` as `red` with its failing tests named, and the suite fails after the base is merged
+- **THEN** the rewritten record's `alpha` row is unchanged, `beta`'s failure section and `.tap` files are unchanged, and the new failure section of that run is the only failure section added
+
+#### Scenario: A green update
+- **WHEN** the same train falls behind and the suite passes after the base is merged
+- **THEN** the rewritten record keeps the `alpha` row and `beta`'s failure section as they were, and adds no failure section

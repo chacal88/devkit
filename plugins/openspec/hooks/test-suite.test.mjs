@@ -1208,7 +1208,7 @@ const KEPT_HUB_READERS = {
     'jira-task', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start', 'release-tags',
     'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry',
     'stage-models-roadmap', 'stage-models-spend', 'stage-models-table', 'status-line', 'version-pin', 'changes-under-way', 'setup-block', 'git-seam',
-    'roadmap-named',
+    'roadmap-named', 'train-head-gate',
   ],
   'plugins/openspec/hooks/deliver-check.mjs': [
     'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
@@ -1221,7 +1221,7 @@ const KEPT_HUB_READERS = {
     'project-loop-rounds', 'project-loop-start', 'release-merge', 'release-note', 'release-tags', 'roadmap-loop-followups',
     'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry', 'stage-models-roadmap',
     'stage-models-spend', 'stage-models-table', 'status-line', 'test-suite', 'version-pin', 'changes-under-way', 'setup-block', 'git-seam',
-    'roadmap-named',
+    'roadmap-named', 'train-head-gate',
   ],
 };
 
@@ -2161,17 +2161,17 @@ const DIRECT_ENTRIES = {
   'change-loop.mjs': [
     'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
     'change-loop-release-note', 'change-loop-remote', 'change-loop-remote-state', 'change-state-listing', 'change-state-stages', 'stage-models-retry',
-    'stage-models-table', 'version-pin',
+    'stage-models-table', 'train-head-gate', 'version-pin',
   ],
   'compozy-driver.mjs': ['compozy-driver'],
-  'conduct-check.mjs': ['conduct-check-release', 'conduct-check-rows', 'conduct-check-sessions'],
+  'conduct-check.mjs': ['conduct-check-release', 'conduct-check-rows', 'conduct-check-sessions', 'train-head-gate'],
   'deliver-check.mjs': [
     'deliver-check-archive-phase', 'deliver-check-archive-review-fix', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
     'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step', 'delivery-models-archive',
-    'delivery-models-rows', 'delivery-models-support', 'release-note', 'release-tags',
+    'delivery-models-rows', 'delivery-models-support', 'release-note', 'release-tags', 'train-head-gate',
   ],
   'flow-check.mjs': ['flow-check'],
-  'guard.mjs': ['git-seam', 'guard', 'stage-models-spend'],
+  'guard.mjs': ['git-seam', 'guard', 'stage-models-spend', 'train-head-gate'],
   'jira-task.mjs': ['jira-task'],
   'machine-probe.mjs': ['git-seam', 'roadmap-loop-upfront-check'],
   'merge-setup.mjs': ['merge-setup'],
@@ -2184,7 +2184,8 @@ const DIRECT_ENTRIES = {
   'test-slots.mjs': ['test-slots'],
   'tick-gate.mjs': ['tick-gate'],
   // delivery-train-boarding runs none of train-loop.mjs's functions beyond loading: its class leaves it out of the key, so of every direct entry.
-  'train-loop.mjs': ['delivery-train-after', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next'],
+  'train-head.mjs': ['train-head', 'train-head-gate'],
+  'train-loop.mjs': ['delivery-train-after', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next', 'train-head'],
 };
 // The hook scripts with no direct entry, each with its reason (D-R4).
 const NO_DIRECT = {

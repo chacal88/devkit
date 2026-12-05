@@ -1,0 +1,142 @@
+# the tests that pin AC-1..AC-11, by name, at a2d116199e91b8572732367cdbbe1beb50c7935d (2026-12-05T03:15:44Z); a name-pattern subset, not a gate row
+load:  00:15:44 up 2 days, 13:29,  6 users,  load average: 1.00, 2.36, 2.21
+$ node scripts/test-suite.mjs --reporter=spec --test-name-pattern='delivery-train draft|delivery-train held|delivery train: a draft|delivery-train P3 fields|delivery-train P3 T9: a change with all its items met boards|every owner wait has a gate|train-draft-boarding config' plugins/openspec/hooks/delivery-train-boarding.test.mjs plugins/openspec/hooks/delivery-train-archives.test.mjs plugins/openspec/hooks/delivery-train-depart.test.mjs plugins/openspec/hooks/delivery-train-after.test.mjs plugins/openspec/hooks/flow-check.test.mjs plugins/openspec/hooks/roadmap-loop.test.mjs plugins/openspec/hooks/guard.test.mjs
+start plugins/openspec/hooks/flow-check.test.mjs
+start plugins/openspec/hooks/guard.test.mjs
+start plugins/openspec/hooks/roadmap-loop.test.mjs
+=== plugins/openspec/hooks/roadmap-loop.test.mjs
+✔ roadmap-loop replies: every owner wait has a gate (6.112425ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 159.415566
+=== plugins/openspec/hooks/roadmap-loop.test.mjs: pass 0.2s
+start plugins/openspec/hooks/delivery-train-after.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✔ train-draft-boarding config: the ADRs line holds the record of the draft rule and the held departure (4.191619ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 172.785538
+=== plugins/openspec/hooks/guard.test.mjs: pass 0.2s
+start plugins/openspec/hooks/delivery-train-boarding.test.mjs
+=== plugins/openspec/hooks/delivery-train-after.test.mjs
+✔ delivery-train draft T22: each bad --leave request is exit 2 with its error and the train-refused reply, with no gh call and no lock (39.746199ms)
+✔ delivery-train draft T23: depart --update --leave is refused and the open train is unchanged (2286.335182ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2478.821395
+=== plugins/openspec/hooks/delivery-train-after.test.mjs: pass 2.5s
+start plugins/openspec/hooks/delivery-train-archives.test.mjs
+=== plugins/openspec/hooks/delivery-train-archives.test.mjs
+✔ delivery-train held T12: a held archive waits for its open train, then stops for the owner with the reason (5.122358ms)
+✔ delivery-train draft T11: a draft archive gets draft-pr, and one that boards no train keeps its step (1.301217ms)
+✔ delivery-train draft T11: a draft archive with a failing check, auto-merge on or a train carrying it keeps that row (0.581472ms)
+✔ delivery-train draft T13: a draft ends waiting for the owner with its own gate and reply, in both languages (2.501432ms)
+✔ delivery-train held T14: the brief of a held change carries the owner's reason and asks to address it (1.002961ms)
+✔ delivery-train held T30: a held archive ends blocked archive-held naming the train and the reason, and a red one stays archive-failed (0.796235ms)
+✔ delivery-train draft fields: the archive pull request is listed with isDraft and its facts carry it (1472.591272ms)
+✔ delivery-train draft T15: a record with held rows parses back unchanged and holds the held rows (2.83993ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1663.665429
+=== plugins/openspec/hooks/delivery-train-archives.test.mjs: pass 1.7s
+start plugins/openspec/hooks/delivery-train-depart.test.mjs
+=== plugins/openspec/hooks/flow-check.test.mjs
+✔ flow-check delivery train: a draft change waits for the owner, and a draft carried by an open train reads on that train (1771.056212ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13594.624778
+=== plugins/openspec/hooks/flow-check.test.mjs: pass 13.7s
+=== plugins/openspec/hooks/delivery-train-boarding.test.mjs
+✔ delivery-train P3 T9: a change with all its items met boards, in trunk-auto and in trunk (1307.843828ms)
+✔ delivery-train held T7: a change held at its head waits while that train is open (900.781391ms)
+✔ delivery-train held T8: after its train merged or closed a held change rejoins with the owner's reason, no paths and no failure (1958.302167ms)
+✔ delivery-train held T9: a held entry at an older head no longer applies, and the change boards (1003.117363ms)
+✔ delivery-train held T10: the record parser reads a held row and refuses an unknown why (0.62279ms)
+✔ delivery-train draft T1: a draft change with every item met gets draft-pr with its number, and no gh write (2323.508477ms)
+✔ delivery-train draft T2: the same change, not a draft, boards (746.529157ms)
+✔ delivery-train draft T3: a draft with a failing check gets fix-checks (815.613767ms)
+✔ delivery-train draft T4: a draft carried by an open train at its head stays on-train (1172.414436ms)
+✔ delivery-train draft T5: without the train key a draft gets the step of the same pull request not a draft (1231.842394ms)
+✔ delivery-train P3 fields: with the key a trunk project asks the merge fields and can see auto-merge on; without it, today's (2705.313219ms)
+✔ delivery-train P3 fields: trunk-auto asks the merge fields with and without the key (1463.419189ms)
+✔ delivery-train P3 fields: a trunk project without the key makes exactly the gh calls it made before the train (513.172872ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16308.659828
+=== plugins/openspec/hooks/delivery-train-boarding.test.mjs: pass 16.4s
+=== plugins/openspec/hooks/delivery-train-depart.test.mjs
+✔ delivery-train draft T16: a draft change and a draft archive are skipped with the reason; a ready one departs alone (2881.276699ms)
+✔ delivery-train draft T17: one pair takes a pull request off; the train joins the others and the record holds the held row (1896.112379ms)
+✔ delivery-train draft T18: two pairs, an archive among them, are held with their own reasons in boarding order (3129.307837ms)
+✔ delivery-train draft T19: --leave of a number outside the boarded set, or of a skipped draft, is refused and nothing is built (6267.574867ms)
+✔ delivery-train draft T20: every boarded pull request held empties the train with no worktree and no run, and they stay boarded (4005.085378ms)
+✔ delivery-train draft T21: held plus every other red empties the train, and the stay sentence names the held only (1695.824696ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20034.292888
+=== plugins/openspec/hooks/delivery-train-depart.test.mjs: pass 20.1s
+pass 2.5s plugins/openspec/hooks/delivery-train-after.test.mjs
+pass 1.7s plugins/openspec/hooks/delivery-train-archives.test.mjs
+pass 16.4s plugins/openspec/hooks/delivery-train-boarding.test.mjs
+pass 20.1s plugins/openspec/hooks/delivery-train-depart.test.mjs
+pass 13.7s plugins/openspec/hooks/flow-check.test.mjs
+pass 0.2s plugins/openspec/hooks/guard.test.mjs
+pass 0.2s plugins/openspec/hooks/roadmap-loop.test.mjs
+suite: 7 files, 32 tests, 32 pass, 0 fail, 24.6s, concurrency 3
+exit=0
+
+$ node scripts/test-suite.mjs --reporter=spec --test-name-pattern='delivery-train loop: the new train replies|delivery-train docs' plugins/openspec/hooks/delivery-train-after.test.mjs
+start plugins/openspec/hooks/delivery-train-after.test.mjs
+=== plugins/openspec/hooks/delivery-train-after.test.mjs
+✔ delivery-train loop: the new train replies exist in both languages, each with its own text (3.409107ms)
+✔ delivery-train docs: the documents follow (5.16918ms)
+✔ delivery-train docs: no script marks a pull request ready, and every document that names the command says never (17.667085ms)
+✔ delivery-train docs: pr-verifier leaves the parts the train proves to the train, and a change that edits the key runs every part (0.730328ms)
+✔ delivery-train docs: the post-merge section and CONTRIBUTING say what a merged train delivers and how a release rides it (0.825063ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 193.455773
+=== plugins/openspec/hooks/delivery-train-after.test.mjs: pass 0.3s
+pass 0.3s plugins/openspec/hooks/delivery-train-after.test.mjs
+suite: 1 files, 5 tests, 5 pass, 0 fail, 0.3s, concurrency 3
+exit=0

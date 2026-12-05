@@ -1,0 +1,46 @@
+node plugins/openspec/hooks/deliver-check.mjs train-head-gate --json at 82204b3b, before evidence.md existed (exit 1); item 1 and next only.
+{
+  "head": "82204b3bdbf9df0fc2f601a1a5b5b181eb5f1eff",
+  "item1": {
+    "id": 1,
+    "name": "tasks",
+    "status": "open",
+    "reason": "evidence.md is missing; no passing row in evidence.md for `node scripts/test-suite.mjs --own-files --direct`; no passing row in evidence.md for `node scripts/test-suite.mjs --own-files`; no passing row in evidence.md for `python3 scripts/gen-catalog.py --check`; no passing row in evidence.md for `node plugins/compozy/kit/scripts/gen-agents.mjs --check`; no passing row in evidence.md for `claude plugin validate .`; no passing simulated train head row in evidence.md for `node scripts/test-suite.mjs --own-files`",
+    "details": {
+      "unticked": [],
+      "missingGates": [
+        "node scripts/test-suite.mjs --own-files --direct",
+        "node scripts/test-suite.mjs --own-files",
+        "python3 scripts/gen-catalog.py --check",
+        "node plugins/compozy/kit/scripts/gen-agents.mjs --check",
+        "claude plugin validate ."
+      ],
+      "evidence": "missing",
+      "trainParts": [
+        "python3 scripts/check.py"
+      ],
+      "trainHead": {
+        "command": "node scripts/test-suite.mjs --own-files",
+        "row": "missing",
+        "paths": [],
+        "base": "main",
+        "adrs": [
+          "docs/adr/0046-train-head-gate.md"
+        ]
+      }
+    }
+  },
+  "next": {
+    "step": "verify",
+    "reason": "evidence.md is missing, stale or lacks a gate or criterion row",
+    "trainHead": {
+      "declared": "node scripts/test-suite.mjs --own-files",
+      "command": [
+        "node",
+        "/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs",
+        "--output",
+        "openspec/changes/train-head-gate/proof/train-head.txt"
+      ]
+    }
+  }
+}

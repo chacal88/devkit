@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import * as FC from './flow-check.mjs';
 import * as CL from './change-loop.mjs';
 import * as PL from './project-loop.mjs';
@@ -12,7 +12,7 @@ import * as RL from './roadmap-loop.mjs';
 import {
   HERE, PLUGIN_SCHEMAS, IDENT, ENV, flowOf, BASE_ROADMAP, header, gitq, put, commitAll, bothCi, failsWith, hook, prCreate, OFFLINE, FIVE,
   ROUNDS_BLOCK, headOf2, body, lp, startP, act, scriptedGh, GREEN, prOf, loopProject, openIn, rec, roadmapRecord, settle, verdictFor, readySlice,
-  abs, openPr, between,
+  abs, openPr, between, archivedDirOf,
 } from './project-loop-fixtures.mjs';
 import { fakeGitFile } from '../../../scripts/git-fake.mjs';
 
@@ -235,6 +235,54 @@ test('project-loop archive: with every stage settled it archives the folder on t
   assert.equal(existsSync(join(wt, 'openspec/changes/billing')), false);
   assert.match(readdirSync(join(wt, 'openspec/changes/archive')).filter((n) => n !== '.gitkeep').join(','), /^\d{4}-\d{2}-\d{2}-billing$/);
   assert.equal(lp(wt, ['archive', 'billing']).code, 3, 'an archived slice is not active');
+});
+
+// Invariant: the slice archive runs the link rewrite of archive-links.mjs on the moved folder, keeps its output, and turns a failed rewrite after the move into a usage error that says the folder moved. Layer: project-loop.mjs#archiveCommand. Suite: project-loop-rounds.
+const LINKS = '\n[vision](../../../docs/design/billing/1-business-vision.md)\n[roadmap](roadmap.md)\n[site](https://example.com/x.md)\n';
+
+// The slice of readySlice whose business.md also holds LINKS, `extra` committed with it, its review recorded at that commit.
+function linkedSlice(t, extra = {}) {
+  const wt = readySlice(t);
+  rec(wt, 'billing', 'business', 'passed', header('business') + LINKS);
+  put(wt, extra);
+  commitAll(wt, 'links');
+  verdictFor(wt, 'billing', headOf2(wt));
+  const recorded = lp(wt, ['record-review', 'billing']);
+  assert.equal(recorded.code, 0, recorded.stdout + recorded.stderr);
+  return wt;
+}
+
+test('project-archive-rewrite-links AC-1 AC-2 AC-3 the slice archive rewrites the link that left the folder, leaves the others and prints the same body', () => {
+  const t = loopProject();
+  const wt = linkedSlice(t);
+  const r = lp(wt, ['archive', 'billing']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.equal(r.stderr, '');
+  assert.deepEqual(Object.keys(body(r)), ['version', 'slice', 'result', 'reply']);
+  assert.deepEqual(body(r), { version: 1, slice: 'billing', result: 'archived', reply: CL.render('en', 'archived-slice', { id: 'billing' }) });
+  assert.equal(readFileSync(join(archivedDirOf(wt), 'business.md'), 'utf8'), header('business') + LINKS.replace('../../../docs/', '../../../../docs/'));
+  assert.equal(existsSync(resolve(archivedDirOf(wt), '../../../../docs/design/billing/1-business-vision.md')), true);
+});
+
+test('project-archive-rewrite-links AC-4 a rewrite that fails after the move exits 3 with the helper\'s message and says the folder was already moved', () => {
+  const t = loopProject();
+  const older = 'openspec/changes/archive/2020-01-01-billing/notes.md';
+  const notes = '[vision](../../../docs/design/billing/1-business-vision.md)\n';
+  const wt = linkedSlice(t, { [older]: notes });
+  const r = lp(wt, ['archive', 'billing']);
+  assert.equal(r.code, 3, r.stdout + r.stderr);
+  const helper = 'more than one archived folder of billing under openspec/changes/archive/: 2020-01-01-billing, ';
+  assert.ok(body(r).error.includes(helper), body(r).error);
+  assert.ok(body(r).error.includes('the slice folder billing was already moved by openspec archive'), body(r).error);
+  assert.equal(body(r).reply, CL.render('en', 'project-unreadable'));
+  assert.ok(r.stderr.startsWith('project-loop: '), r.stderr);
+  assert.ok(r.stderr.includes(helper), r.stderr);
+  assert.equal(existsSync(join(wt, 'openspec/changes/billing')), false);
+  const archive = join(wt, 'openspec/changes/archive');
+  const moved = readdirSync(archive).filter((n) => /^\d{4}-\d{2}-\d{2}-billing$/.test(n) && n !== '2020-01-01-billing');
+  assert.equal(moved.length, 1, moved.join(','));
+  assert.equal(readFileSync(join(archive, moved[0], 'business.md'), 'utf8'), header('business') + LINKS);
+  assert.equal(readFileSync(join(wt, older), 'utf8'), notes);
 });
 
 // ---------------------------------------------------------------- status (D-10)

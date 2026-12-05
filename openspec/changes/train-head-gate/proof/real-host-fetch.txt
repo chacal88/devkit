@@ -1,0 +1,20 @@
+case fetch: node <worktree>/plugins/openspec/hooks/train-head.mjs --output <dir>/head-output.txt, from /private/tmp/thg-fetch/scratch-fetch
+--- git worktree list before
+/private/tmp/thg-fetch/p              09f11d8 [main]
+/private/tmp/thg-fetch/scratch-fetch  036df0b [scratch-fetch]
+--- step stdout and stderr
+{
+  "version": 1,
+  "result": "error",
+  "error": "git fetch origin main failed: fatal: '/private/tmp/thg-fetch/missing.git' does not appear to be a git repository"
+}
+exit 3
+--- git worktree list after
+/private/tmp/thg-fetch/p              09f11d8 [main]
+/private/tmp/thg-fetch/scratch-fetch  036df0b [scratch-fetch]
+--- head-output.txt
+{
+  "version": 1,
+  "result": "error",
+  "error": "git fetch origin main failed: fatal: '/private/tmp/thg-fetch/missing.git' does not appear to be a git repository"
+}

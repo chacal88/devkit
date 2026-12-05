@@ -1,0 +1,41 @@
+case signal: the step as a background command from /private/tmp/thg-signal/scratch-signal, then kill -TERM <pid> from a second shell call
+--- git worktree list before
+/private/tmp/thg-signal/p               7fa0f63 [main]
+/private/tmp/thg-signal/scratch-signal  5eef5e2 [scratch-signal]
+--- step stdout and stderr
+train-head: running sleep 600 in /var/tmp/devkit-suite/devkit-train-head-9eLD2c/head
+{
+  "version": 1,
+  "result": "interrupted",
+  "why": null,
+  "command": "sleep 600",
+  "base": "main",
+  "baseSha": "7fa0f6351dc2893853ed3de27423d2fc37f97c20",
+  "branchHead": "5eef5e2c690b59cac260ff9925e5d7fc5566e3c4",
+  "head": "0e6435847694cc6578ed9d3ca1a2e8f3141085af",
+  "adrs": [
+    "docs/adr/foo.md"
+  ],
+  "numbered": [
+    {
+      "from": "docs/adr/foo.md",
+      "to": "docs/adr/0001-foo.md"
+    }
+  ],
+  "conflicts": [],
+  "exit": null,
+  "output": "/private/tmp/thg-signal/head-output.txt",
+  "tail": "",
+  "worktree": "/var/tmp/devkit-suite/devkit-train-head-9eLD2c/head",
+  "removed": true,
+  "swept": [],
+  "error": null,
+  "signal": "SIGTERM"
+}
+exit 143
+--- git worktree list after
+/private/tmp/thg-signal/p               7fa0f63 [main]
+/private/tmp/thg-signal/scratch-signal  5eef5e2 [scratch-signal]
+--- sleep 600 processes after (pgrep -f 'sleep 600')
+none
+--- head-output.txt

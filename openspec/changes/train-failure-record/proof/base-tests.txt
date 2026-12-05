@@ -1,0 +1,34 @@
+# Tests the base added or changed since ab50de69, run on the merged tree (d2ca7f80), TMPDIR=/var/tmp
+== change-loop-compozy
+suite: 1 files, 219 tests, 219 pass, 0 fail, 277.5s, concurrency 6
+== change-loop-next
+suite: 1 files, 100 tests, 100 pass, 0 fail, 64.2s, concurrency 6
+== change-loop-remote-state
+suite: 1 files, 243 tests, 243 pass, 0 fail, 137.8s, concurrency 6
+== flow-check
+suite: 1 files, 210 tests, 210 pass, 0 fail, 39.9s, concurrency 6
+== guard
+suite: 1 files, 202 tests, 202 pass, 0 fail, 43.8s, concurrency 6
+== project-loop-rounds
+suite: 1 files, 35 tests, 35 pass, 0 fail, 64.3s, concurrency 6
+== release-note
+suite: 1 files, 104 tests, 104 pass, 0 fail, 14.8s, concurrency 6
+== roadmap-loop
+suite: 1 files, 119 tests, 119 pass, 0 fail, 211.7s, concurrency 6
+== run by the merge resolution
+suite: 1 files, 92 tests, 92 pass, 0 fail, 53.4s, concurrency 6
+suite: 1 files, 38 tests, 38 pass, 0 fail, 43.3s, concurrency 6
+suite: 1 files, 117 tests, 117 pass, 0 fail, 23.4s, concurrency 6
+suite: 1 files, 64 tests, 64 pass, 0 fail, 1.9s, concurrency 6
+suite: 1 files, 85 tests, 85 pass, 0 fail, 112.7s, concurrency 6
+suite: 1 files, 45 tests, 45 pass, 0 fail, 17.4s, concurrency 6
+suite: 1 files, 23 tests, 23 pass, 0 fail, 49.8s, concurrency 6
+suite: 1 files, 33 tests, 33 pass, 0 fail, 21.9s, concurrency 6
+delivery-train-after.txt
+delivery-train-archives.txt
+delivery-train-boarding.txt
+delivery-train-depart.txt
+delivery-train-next.txt
+test-suite.txt
+train-head-gate.txt
+train-head.txt

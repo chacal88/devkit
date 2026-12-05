@@ -1,0 +1,15 @@
+HEAD before: 8ef34901195fce5af7861428bbf05d85ca715606
+HEAD after: 8ef34901195fce5af7861428bbf05d85ca715606
+
+$ git status --porcelain
+M  shared.txt
+?? openspec/changes/scratch-conflict/evidence.md
+?? openspec/changes/scratch-conflict/proof/
+
+$ git diff
+
+$ git diff -- openspec/changes/scratch-conflict/tasks.md
+
+$ git log --oneline -3
+8ef3490 feat: scratch-conflict
+25af53c chore: scratch project

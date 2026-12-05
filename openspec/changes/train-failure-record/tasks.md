@@ -1,21 +1,42 @@
 <!-- devkit-stage tasks result=passed attempt=2 commit=0c6a9fb5d8de41543c2e18b3d4f56f612d2de4b3 -->
 # Tasks
 
-Change: `train-failure-record` · Date: 2026-12-04 · Owner: Kaue (chacal88) · Base: the branch was cut
-from `ab50de69` and merged `origin/main` at `02f69625` in `bad9a2a7` (three lines of
-`openspec/roadmaps/coordinator.md` only, no code) · PRD / tech spec: n/a (`proposal.md`, `design.md`, `requirements.md`, `decisions.md`,
-`release.md`). The record is `docs/adr/train-failure-record.md`, cited `ADR [train-failure-record]`;
-no task numbers it, bumps a version, writes a `CHANGELOG.md` line or moves a CI pin: the delivery
-writes them at the merge (`release.md`, ADR 0034).
+Change: `train-failure-record` · Date: 2026-12-04, revised 2026-12-05 · Owner: Kaue (chacal88) · Base:
+the branch was cut from `ab50de69`, merged `origin/main` at `02f69625` in `bad9a2a7` (no code), and
+merges `origin/main` at `d2ca7f80` in task 3.1 (trains 41, 42 and 44: `train-ci-citation-allowlist`,
+`train-draft-boarding` and `train-head-gate`, all three on `main`); the merge kept both sides of
+`scripts/test-map.json` and of the pins in `test-suite.test.mjs` (the union) · PRD / tech spec: n/a
+(`proposal.md`, `design.md`, `requirements.md`, `decisions.md`, `release.md`). The record is
+`docs/adr/train-failure-record.md`, cited `ADR [train-failure-record]`; no task numbers it, bumps a
+version, writes a `CHANGELOG.md` line, moves a CI pin or edits the `ADRs:` list of `openspec/config.yaml`:
+the delivery writes them at the merge (`release.md`, ADR 0034).
 
 Work only in this change's worktree, on its branch. Every name, text, field, rule and test is in
-`design.md` (D-1 to D-14, the test table T-1 to T-21); the implementer copies them and makes no design
+`design.md` (D-1 to D-16, the test table of D-14); the implementer copies them and makes no design
 choice. Test first in every task that adds a test: write it, see it fail on the code before the task,
-then make it pass. Before a test is changed, name its invariant, the layer that owns it and the suite
-it lives in (CLAUDE.md; D-10 names them for T-14). Run test files through `node scripts/test-suite.mjs
-<file>`, never a bare `node --test`; on the Avell set `TMPDIR=/var/tmp` for every run. A task that adds,
-moves or removes a script or a test edits `scripts/test-map.json` in the same commit. Leave no scratch
-file in the tree, and end every task with `git status --short`.
+then make it pass; a test D-14 marks as pinning landed behaviour, or one written after the code it
+covers (tasks 3.5 and 3.6), has its red from its mutation alone. Before a test is changed, name its
+invariant, the layer that owns it and the suite it lives in (CLAUDE.md; D-14 names them for T-14, T-27
+and T-28), in the commit message too. Run test files through `node scripts/test-suite.mjs <file>`, a
+name pattern with its file (`node scripts/test-suite.mjs --test-name-pattern="<pattern>" <file>`), never
+a bare `node --test`; on the Avell set `TMPDIR=/var/tmp` for every run, and run nothing while a
+whole-suite run is on the machine. A task that adds, moves or removes a script or a test edits
+`scripts/test-map.json` in the same commit. Leave no scratch file in the tree, and end every task with
+`git status --short`.
+
+Rules of this round (D-14, "Proof rules of this round"):
+
+- One test per guard and per label, with its negatives; every variant an acceptance criterion or a
+  scenario names has its own test before review round 1.
+- Each new test is proved by mutation: make the one edit D-14's last column names, run the test alone
+  by its name pattern and its file and see it fail, undo the edit by hand (never `git checkout`,
+  `git restore` or `git stash`) and see it pass. `proof/mutations.md` holds one row per new test:
+  `| <test name> | <file>#<function> | <the edit, one line> | <failing run's suite: line> | <passing
+  run's suite: line> |`. No mutation is committed. A task's Check includes its tests' rows.
+- Each test file a phase touches is also run alone before the phase gate, its output in
+  `proof/alone-<phase>-<file name>.txt` with the `suite:` line.
+- The real runs cover every case the plan declares (tasks 3.14, 4.9 and 5.2), each case its own
+  section of its proof file, with what was run, the exit code and the files it left.
 
 Every gate is one backticked command, run as written; each `&&` part is its own `pass` row in
 `evidence.md`, the selective part with the run's `selected` lines and its `suite:` line (CLAUDE.md), and
@@ -24,25 +45,23 @@ asks of a change to `scripts/test-suite.mjs` and to a fixtures module are conduc
 run in the background of the tool, never with a shell `&`, with no other suite on the machine and
 `uptime` recorded beside each.
 
-Order with the siblings (the coordinator's, `design.md` "Overlap with the siblings"):
-`train-ci-citation-allowlist` lands first, `train-draft-boarding` second, this change third. Phases 1
-and 2 touch nothing either sibling edits and run now. Phase 3 (`writeTrainRecord`, `leftOf`, `departTrain`,
-`updateTrain`) and phase 4 (`trainCheck`) wait until both siblings have landed on `main`, and begin by
-merging `origin/main`; in a `/devkit change` run the merge's conflicts go to the tdd-implementer at
-once.
+Order with the siblings and the base: the three siblings landed on `main` first (trains 41, 42 and 44,
+`d2ca7f80`); this change lands after them. Phases 1 and 2 are done. Phases 3 and 4 are released: they
+start once task 3.1 has committed the merge with this revision and the revised plan is approved. In a
+`/devkit change` run the conflicts of any later merge go to the tdd-implementer at once.
 
 | AC | Tasks |
 | --- | --- |
-| AC-1 | 3.3, 3.4, 3.7 |
-| AC-2 | 3.3, 3.4, 3.7 |
-| AC-3 | 3.5 |
-| AC-4 | 3.5, 3.6 |
-| AC-5 | 2.3, 3.8 |
-| AC-6 | 4.2, 4.3 |
-| AC-7 | 2.2, 3.4 |
-| AC-8 | 2.1, 2.2, 3.4 |
-| AC-9 | 1.1, 1.2, 1.3 |
-| AC-10 | 3.7, 5.2 |
+| AC-1 | 3.3, 3.4, 3.9, 3.14 |
+| AC-2 | 3.4, 3.9, 3.14 |
+| AC-3 | 3.7, 3.14 |
+| AC-4 | 3.8, 3.14 |
+| AC-5 | 2.3, 3.3, 3.10, 3.14 |
+| AC-6 | 4.2, 4.3, 4.4, 4.5, 4.6, 4.9 |
+| AC-7 | 2.2, 3.5 |
+| AC-8 | 2.1, 2.2, 3.6 |
+| AC-9 | 1.1, 1.2, 1.3, 5.2 |
+| AC-10 | 3.9, 3.14 |
 
 ## 1. The runner's report (phase 1)
 
@@ -94,88 +113,148 @@ Only functions no sibling edits: `runSuite`, `findCulprit`, the constants and ne
 
 ## 3. The departure keeps the failing tests (phase 3)
 
-This phase does not start until `train-ci-citation-allowlist` and then `train-draft-boarding` have both
-landed on `main`; its first step merges `origin/main` into the branch.
+Files: `plugins/openspec/hooks/train-loop.mjs` (`departTrain`, `updateTrain`, `writeTrainRecord`,
+`leftOf`, new `detailsOf`), `plugins/openspec/hooks/change-loop.mjs` (`MESSAGES`),
+`plugins/openspec/hooks/delivery-train-fixtures.mjs`, the tests of `delivery-train-depart`,
+`delivery-train-after` and `delivery-train-archives`, `scripts/test-map.json`, `docs/openspec-flow.md`.
+`boardedSet`, `depart`, `parseDepart`, `leaveProblem` and `parseTrainRecord` are not touched.
 
-- [ ] 3.1 Conductor: merge `origin/main` (both siblings landed) into the branch; record in
-  `proof/sibling-shape.md` the merged base's commit and the shapes of `writeTrainRecord`,
-  `departTrain` (with every end that writes `emptyRecordFile`), `updateTrain`, `parseTrainRecord` and `trainCheck`'s `trainOwnAccepts` and refusal
-  message as they landed; when a name or a shape differs from `design.md` ("Overlap with the
-  siblings", D-6, D-7, D-11), edit `proposal.md`, `design.md` and `tasks.md` in the merge's commit
-  (CLAUDE.md), and run by name the tests the base added since `ab50de69`
-  (`git diff ab50de69..origin/main --stat -- '*.test.mjs'`). Check: `proof/sibling-shape.md` names the
-  merged commit, and those tests are green.
-- [ ] 3.2 Add `reportingSuite({ fail, tests, taps })` to `plugins/openspec/hooks/delivery-train-fixtures.mjs`
-  (D-14). Check: `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-depart.test.mjs`
-  green with no test changed yet.
+- [ ] 3.1 Conductor: commit the staged merge of `origin/main` at `d2ca7f80` together with this revision
+  of `proposal.md`, `design.md`, `tasks.md` and the spec deltas, and `proof/sibling-shape.md` (CLAUDE.md:
+  a merge that supersedes a plan decision edits the plan in the same commit); run each test file the
+  base added or changed since `ab50de69` (`git diff ab50de69..d2ca7f80 --stat -- '*.test.mjs'`) alone,
+  the `suite:` lines in `proof/base-tests.txt`; then the plan-readiness review and the owner's approval
+  of the revised plan (ADR 0032) before 3.2. Check: `git log -1 --format=%P` shows two parents, one of
+  them `d2ca7f80`; `proof/base-tests.txt` holds a `0 fail` `suite:` line per file; `approval.md` is
+  current.
+- [ ] 3.2 Add `reportingSuite({ fail, tests, taps, counter, passRuns })` to
+  `plugins/openspec/hooks/delivery-train-fixtures.mjs` (D-14). Check:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-depart.test.mjs` and
+  `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs` green with no test
+  changed yet.
 - [ ] 3.3 `writeTrainRecord`: writes `renderDetails`'s text after an owner's tail with one budget per
   record, takes a left entry's `details` and `kept` and the record's `runFailures` (D-6, D-9); `leftOf`
-  copies `details` and `kept` (D-6). T-16 in
-  `delivery-train-archives.test.mjs`, written first; `delivery-train record: the record the departure
-  writes parses back to what was written ...` unchanged and green. Check:
-  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-6 the details|delivery-train record)"` green.
-- [ ] 3.4 `departTrain`: the `test` closure's report folders and runs, a red leaver's `run` from
-  `found.run`, and `detailsOf` (D-6), which turns it into the entry's `details` at the end (D-7), its TAP files copied into `openspec/trains/<n>/` and added in the record's commit
-  with `git add -f` for the folder, made only when a TAP file is kept (D-4). T-7, T-8, T-9 (with the 40,000-character limit) and T-10 in `delivery-train-depart.test.mjs`,
-  written first; `delivery-train AC-7: two changes that pass alone and fail together ...` unchanged and
-  green. Check:
-  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record AC-(1|2|7|8) |delivery-train AC-7)"` green.
-- [ ] 3.5 `departTrain`'s ends that commit nothing: the emptied train's folder
-  `<git common dir>/devkit-trains/<n>/` (removed at every such end, made only at the first copy, the
-  empty ends 3.1 found from `train-draft-boarding` included) and the `base-red` record with its
-  `runFailures` section, its `record` field and its folder (D-4, D-7), with `writeTrainRecord`'s Boarded
-  section unchanged (heading, header and separator rows, no data row). T-11 (with the departure that
-  keeps no TAP file) and T-13 written first; T-14 changed as D-10 says
-  (invariant, layer and suite named in the commit message); `delivery-train P8: a train that empties
-  ...` and `train-empty-failure-text AC-4: ...` unchanged and green. Check:
-  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record AC-(3|4) |delivery-train P8|train-empty-failure-text)"` green, and
-  the fixture's root checkout status unchanged in T-11 and T-13.
-- [ ] 3.6 The reply `train-base-red` in both languages of `MESSAGES` in
-  `plugins/openspec/hooks/change-loop.mjs` (D-10). Check:
-  `node scripts/test-suite.mjs --test-name-pattern="^(delivery-train loop: the new train replies|delivery-train P8: a culprit first with a red base)"` green.
-- [ ] 3.7 T-12 in `delivery-train-depart.test.mjs`: a departure whose command is a copy of devkit's own
+  copies `details` and `kept`, never `run` (D-6); new `detailsOf` (D-6). T-16 written first;
+  `delivery-train record: the record the departure writes parses back ...` unchanged. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-6 the details|delivery-train record)" plugins/openspec/hooks/delivery-train-archives.test.mjs`
+  green; T-16's row in `proof/mutations.md`.
+- [ ] 3.4 `departTrain`, the passed end (D-7): `reportDir()`, the `test` closure's runs,
+  `findCulprit(..., r)`, the culprit's `run`, `detailed(dir, shownAs)`, the folder
+  `openspec/trains/<n>/` and its `git add -f` only when it exists (D-4). T-7, T-8 and T-31 written
+  first; `delivery-train AC-7: two changes that pass alone and fail together ...` and `delivery-train
+  draft T17` and `T18` unchanged. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record AC-1 |delivery-train AC-7|delivery-train draft T1[78])" plugins/openspec/hooks/delivery-train-depart.test.mjs`
+  green; three rows in `proof/mutations.md`.
+- [ ] 3.5 The limits through the departure: T-9a to T-9e (D-5, D-9), each its own test, red by its
+  mutation. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-7 " plugins/openspec/hooks/delivery-train-depart.test.mjs`
+  green with five tests; five rows in `proof/mutations.md`.
+- [ ] 3.6 What a report does not change: T-10a to T-10d (D-1, D-6), each its own test, red by its
+  mutation. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-8 " plugins/openspec/hooks/delivery-train-depart.test.mjs`
+  green with four tests; four rows in `proof/mutations.md`.
+- [ ] 3.7 The emptied ends (D-4, D-7): `outside()`, `clearOutside()` at both calls of `emptied()`, the
+  leavers' details copied into `<git common dir>/devkit-trains/<n>/` named by absolute path. T-11a,
+  T-11b, T-11c, T-22, T-23, T-32 and T-30 written first, one per end and per case; `delivery-train P8:
+  a train that empties ...`, `train-empty-failure-text AC-4: ...`, `delivery-train draft T20` and `T21`
+  unchanged. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record AC-3 |delivery-train P8: a train that empties|train-empty-failure-text|delivery-train draft T2[01])" plugins/openspec/hooks/delivery-train-depart.test.mjs`
+  green; seven rows in `proof/mutations.md`; the fixture's root status unchanged in T-11a, T-22 and
+  T-32.
+- [ ] 3.8 The `base-red` end (D-7) and the reply `train-base-red` in both languages of `MESSAGES` in
+  `plugins/openspec/hooks/change-loop.mjs` (D-10): `clearOutside()`, the base run's report folder, the
+  record with `left: []` and its `runFailures` section, the `record` field and the reply with `where`.
+  T-13a, T-13b and T-13c written first; T-14 changed as D-14 says. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record AC-4 |delivery-train P8: a culprit first with a red base)" plugins/openspec/hooks/delivery-train-depart.test.mjs`
+  and
+  `node scripts/test-suite.mjs --test-name-pattern="^delivery-train loop: the new train replies" plugins/openspec/hooks/delivery-train-after.test.mjs`
+  green; four rows in `proof/mutations.md`.
+- [ ] 3.9 T-12 in `delivery-train-depart.test.mjs`: a departure whose command is a copy of devkit's own
   runner names the failing test of `plugins/openspec/hooks/red.test.mjs` and commits its TAP (D-14); in
   the same commit add `plugins/openspec/hooks/delivery-train-depart.test.mjs` to the key
   `scripts/test-suite-ran.mjs` of `scripts/test-map.json` (D-13). Check:
-  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-10"` green, and the file's
-  time on its `=== ... pass <s>` line recorded in `proof/depart-time.txt`.
-- [ ] 3.8 `updateTrain` (D-8): its own report folder, the `## Failure of run <k> after merging` section,
-  the kept parts of the record, the TAP files added (`git add -f` for the folder) in the update's one
-  commit. T-15 in
-  `delivery-train-after.test.mjs`, written first; the three `delivery-train P9 depart --update` tests
-  unchanged and green. Check:
-  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record AC-5|delivery-train P9 depart --update)"` green.
-- [ ] 3.9 `docs/openspec-flow.md`, "The delivery train" (D-12): "The departure.", "The record." and "A
-  red train." say the report folder, the failing tests, the TAP folder, the limits (the record's
-  40,000-character limit included), the emptied train's folder and the `base-red` record and reply; the
-  CI section is phase 4's. Check: `python3 scripts/check.py` green and
-  `node scripts/test-suite.mjs --test-name-pattern="^delivery-train docs: the documents follow"` green.
-- [ ] 3.10 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; AC-1, AC-2, AC-3, AC-4, AC-5, AC-7, AC-8, AC-10.
+  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-10" plugins/openspec/hooks/delivery-train-depart.test.mjs`
+  green; its row in `proof/mutations.md`; `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-depart.test.mjs`
+  run alone, its `=== ... pass <s>` line in `proof/depart-time.txt`.
+- [ ] 3.10 `updateTrain` (D-8): its scratch folder and `report-<k>`, the kept parts (`kept` from `byId`,
+  the raw run sections), the `## Failure of run <k> after merging` section on a red run, the TAP files
+  added with `git add -f` in the one commit. T-15, T-24 and T-25 in `delivery-train-after.test.mjs`
+  written first; the three `delivery-train P9 depart --update` tests unchanged. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record AC-5 |train-failure-record D-8 |delivery-train P9 depart --update)" plugins/openspec/hooks/delivery-train-after.test.mjs`
+  green; three rows in `proof/mutations.md`.
+- [ ] 3.11 `docs/openspec-flow.md`, "The delivery train" (D-12): "The departure.", "The record." and "A
+  red train." with no `**` added inside a paragraph; T-33 written first. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-12 |delivery-train docs: the documents follow)" plugins/openspec/hooks/delivery-train-after.test.mjs`
+  green, `python3 scripts/check.py` green; T-33's row in `proof/mutations.md`.
+- [ ] 3.12 Each test file phase 3 touched, alone: `delivery-train-depart.test.mjs`,
+  `delivery-train-after.test.mjs` and `delivery-train-archives.test.mjs`, each through
+  `node scripts/test-suite.mjs plugins/openspec/hooks/<file>`. Check: three files
+  `proof/alone-3-<file>.txt`, each with a `0 fail` `suite:` line.
+- [ ] 3.13 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; AC-1, AC-2, AC-3, AC-4, AC-5, AC-7, AC-8, AC-10.
+- [ ] 3.14 Conductor, the first real run, right after the phase that makes the departure go end to end
+  (`CONTRIBUTING.md`): a node script kept in the session's scratch folder, never in the tree, builds
+  scratch projects with `delivery-train-fixtures.mjs` (`project`, `addChange`, `reportingSuite`; git and
+  the file system are real, GitHub is the fixtures' stand-in) and calls `depart` of this worktree's
+  `plugins/openspec/hooks/train-loop.mjs`, one project per case: (a) a red leaver with a report on a
+  train that departs; (b) a held entry beside a red leaver; (c) an emptied train with TAP files; (d) a
+  train emptied by held entries only, with a stale `devkit-trains/<n>/`; (e) drafts only; (f) a red
+  base with a report; (g) a red base after a held, a conflicted and an earlier red entry; (h) a suite
+  that writes no report; (i) a red update of (b)'s train; (j) a green update of (b)'s train; (k) the
+  command a copy of devkit's own runner. Each case's section in `proof/real-run-departure.md`: the
+  output JSON, the record text, the listing of `openspec/trains/<n>/` or `devkit-trains/<n>/`, `git
+  log --stat -1` of the train branch where one exists and `git status --porcelain` of the root before
+  and after; then a defect table (none, or one row per defect), which goes to the planner as one
+  revision before phase 4. Check: eleven sections and the defect table in the file; every scratch
+  project removed afterwards.
 
 ## 4. devkit-reviews accepts the train's own folder (phase 4)
 
-This phase does not start until `train-ci-citation-allowlist` and `train-draft-boarding` have landed on
-`main` and phase 3's merge of `origin/main` holds them (merge the base again first when `main` moved
-since 3.1). It holds every edit of `trainCheck` and the implementation of this change's
-`reviews-check` delta.
+Files: `plugins/openspec/hooks/deliver-check.mjs` (`trainOwnAccepts` only),
+`plugins/openspec/hooks/delivery-train-after.test.mjs`, `docs/openspec-flow.md` (the CI section). It
+holds the implementation of this change's `reviews-check` delta.
 
-- [ ] 4.1 Grep `plugins/**/*.test.mjs` of the merged base for `own commits change only`, `the roadmap
-  files and`, `trainOwnAccepts` and the sibling's refusal message, and list in `proof/sibling-shape.md`
-  every test that asserts the message or the accepted paths (D-11). Check: the list is in the file, and
-  each listed test is a row added to `design.md` D-14 when 4.2 changes what it asserts.
-- [ ] 4.2 `plugins/openspec/hooks/deliver-check.mjs#trainOwnAccepts` gains the entry for
-  `openspec/trains/<n>/` of the pull request's own number, and `trainCheck`'s refusal message names
-  the folder after the record (D-11). T-18 in `delivery-train-after.test.mjs`, written first;
-  `delivery-train AC-6: devkit-reviews judges each boarded change ...`, the three `release-note AC-3
-  trainCheck` tests and the sibling's tests in `delivery-train-after.test.mjs` and
-  `release-note.test.mjs` unchanged and green. Check:
-  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record AC-6|delivery-train AC-6|release-note AC-3 trainCheck)"` green, and
-  `node scripts/test-suite.mjs plugins/openspec/hooks/release-note.test.mjs` green.
-- [ ] 4.3 `docs/openspec-flow.md`, the CI section (D-11): the train's own commits may also change the
-  folder `openspec/trains/<n>/` of the same number, written after the words the sibling left for the
-  record. Check: `node scripts/test-suite.mjs --test-name-pattern="^delivery-train docs: the documents follow"`
-  green and `python3 scripts/check.py` green.
-- [ ] 4.4 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; AC-6.
+- [ ] 4.1 Grep `plugins/**/*.test.mjs`, `plugins/**/*-fixtures.mjs`, `docs/` and `.compozy/` of the
+  branch for `trainOwnAccepts`, `commits change only`, `the citations of an ADR numbered at the join`
+  and `the roadmap files and`, and list in `proof/sibling-shape.md` every test or file that asserts the
+  list or the message. Check: the list is in the file and names T-27 and T-28 only (D-11); any other
+  hit is a row added to D-14 by the planner before 4.2.
+- [ ] 4.2 `trainOwnAccepts` gains the `record-folder` item immediately after `record`, its `says`
+  `its folder <folder>` and its folder derived from `record` (D-11), with the same signature. T-26
+  written first; T-27 and T-28 changed as D-14 says, their invariant, layer and suite in the commit
+  message. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-11 the record-folder|delivery-train citations D-1: trainOwnAccepts|delivery-train citations AC-4: the refusal line)" plugins/openspec/hooks/delivery-train-after.test.mjs`
+  green; three rows in `proof/mutations.md`.
+- [ ] 4.3 The write steps of D-11: T-18a (W1), T-18f (W2) and T-18g (W3), each its own test. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-6 W[123]:" plugins/openspec/hooks/delivery-train-after.test.mjs`
+  green with three tests; three rows in `proof/mutations.md`.
+- [ ] 4.4 The refused paths of D-11: T-18b (another number), T-18c (a name that only starts with the
+  number), T-18d (`<n>.md.bak`) and T-18e (the folder without the record), each its own test. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-6 (other number|prefix|sibling|no record):" plugins/openspec/hooks/delivery-train-after.test.mjs`
+  green with four tests; four rows in `proof/mutations.md`.
+- [ ] 4.5 The citations of a committed TAP file (D-15): T-29a, T-29b and T-29c; no code changes.
+  Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record D-15 " plugins/openspec/hooks/delivery-train-after.test.mjs`
+  green with three tests; three rows in `proof/mutations.md`, T-29a's mutation removing both
+  `release-edit` and `join-citations`.
+- [ ] 4.6 `docs/openspec-flow.md`, the CI section: the words of D-11 inserted after "and the record",
+  every landed word kept; T-34 written first. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-11 docs|delivery-train docs: the documents follow)" plugins/openspec/hooks/delivery-train-after.test.mjs`
+  green and `python3 scripts/check.py` green; T-34's row in `proof/mutations.md`.
+- [ ] 4.7 The test file phase 4 touched, alone, and the trainCheck tests of the other file:
+  `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs` and
+  `node scripts/test-suite.mjs plugins/openspec/hooks/release-note.test.mjs`. Check:
+  `proof/alone-4-delivery-train-after.test.mjs.txt` and `proof/alone-4-release-note.test.mjs.txt`, each
+  with a `0 fail` `suite:` line.
+- [ ] 4.8 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; AC-6.
+- [ ] 4.9 Conductor, the real run of `devkit-reviews`: in the train worktree of case (a) of 3.14,
+  rebuilt with this phase's code, `node plugins/openspec/hooks/deliver-check.mjs --ci --json` with
+  `GITHUB_HEAD_REF=train/<n>` and `GITHUB_BASE_REF=main`, for (a) the record's commit as the departure
+  made it, (b) one more commit adding `openspec/trains/<n-1>/x.tap`, (c) one adding
+  `openspec/trains/<n>x/x.tap`, (d) one adding `openspec/trains/<n>.md.bak`, each on its own copy of
+  the branch, and (e) the red update of 3.14 (i). Check: `proof/real-run-ci.md` holds the five outputs:
+  (a) passes, (b) to (d) each fail with the line naming its commit and path and the list ending
+  `openspec/trains/<n>.md, its folder openspec/trains/<n>/ and the citations of an ADR numbered at the
+  join`, (e) fails only with `the train record did not pass (result failed)`.
 
 ## 5. Validation (phase 5)
 
@@ -186,22 +265,45 @@ since 3.1). It holds every edit of `trainCheck` and the implementation of this c
   `scripts/test-suite.mjs` and to a fixtures module; each run's output under `proof/` with `uptime`,
   before the first review round. Check: both runs end `suite:` with `0 fail`, and the second's folder
   holds one report with no failing test.
-- [ ] 5.2 Conductor: a real run of the runner's report: on a scratch copy of the three scripts and one
-  failing and one passing test file, `DEVKIT_TRAIN_REPORT_DIR=<scratch folder> node scripts/test-suite.mjs`
-  and the same without the variable; the report, the folder's listing and both exit codes saved in
-  `proof/report-run.txt`. Check: the report names the failing test with its error and one `.tap`, and
-  the run without the variable leaves the folder empty.
-- [ ] 5.3 Conductor: `proof/depart-time.txt` (3.7) and the evidence gate's line for
+- [ ] 5.2 Conductor: the real run of the runner's report, on a scratch copy of the three scripts in the
+  session's scratch folder, one case per section of `proof/report-run.txt`, each with the command, its
+  exit code, the report and the folder's listing: (a) a failing nested test beside a passing file (the
+  report names `outer > inner` with its error and one `.tap`, none for the passing file); (b) a file
+  that throws at load (`name: null`, the end of its output, its TAP); (c) a file that leaves a file in
+  its TMPDIR (`name: null`, `left in its TMPDIR: ...`); (d) a green run (the empty report, exit 0); (e)
+  `--own-files` selecting nothing (the empty report, exit 0); (f) a test file that prints its
+  environment (no `DEVKIT_TRAIN_REPORT_DIR`); (g) the variable naming a missing folder (`report: ...`
+  on stderr, exit code that of the run); (h) the same run as (a) without the variable (no report, the
+  folder empty, output and exit code as (a)'s apart from the report). Check: eight sections, each as
+  stated.
+- [ ] 5.3 `openspec validate train-failure-record --type change --strict` and `claude plugin validate .`
+  pass. Check: both exit 0, outputs in `proof/validate.txt`.
+- [ ] 5.4 Conductor: when `origin/main` moved since `d2ca7f80`, merge it; a moved name or shape edits
+  `proposal.md`, `design.md` and `tasks.md` in the merge's commit, and a rule of the base joined with a
+  rule of the branch gets a test of each side before the next review round (CLAUDE.md). Check:
+  `git merge-base --is-ancestor origin/main HEAD` exits 0.
+- [ ] 5.5 Conductor: `proof/mutations.md` holds one row per new test of D-14 (phases 3 and 4), each
+  with a failing and a passing `suite:` line. Check: the row count equals the count of new tests in
+  D-14's table for phases 3 and 4.
+- [ ] 5.6 Conductor: `proof/depart-time.txt` (3.9) and the evidence gate's line for
   `delivery-train-depart.test.mjs` read against the 180 s of `CONTRIBUTING.md`; past 160 s the new
   `train-failure-record` tests move to `plugins/openspec/hooks/delivery-train-report.test.mjs` (no test
-  renamed), with the map edit in the same commit, and 5.4 applies. Check: the time is in `evidence.md`,
+  renamed), with the map edit in the same commit, and 5.7 applies. Check: the time is in `evidence.md`,
   under 160 s or with the split done.
-- [ ] 5.4 Only when 5.3 split the file: `node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs`
+- [ ] 5.7 Only when 5.6 split the file: `node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs`
   green, its output in `proof/test-tmp.txt` (a pull request that adds a test file under `plugins/` runs it
   by name; `--own-files` does not select it). Check: the file's line is `pass`.
-- [ ] 5.5 `openspec validate train-failure-record --type change --strict` and `claude plugin validate .`
-  pass. Check: both exit 0, outputs in `proof/validate.txt`.
-- [ ] 5.6 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-1 to AC-10.
+- [ ] 5.8 Conductor, the simulated train head (D-16): after the last commit outside `openspec/` and with
+  no uncommitted file outside `openspec/`, run
+  `node plugins/openspec/hooks/train-head.mjs --output openspec/changes/train-failure-record/proof/train-head.txt`
+  from the worktree (its own script), as a background command of the tool, never with a shell `&`, its
+  JSON saved in `proof/train-head-run.txt`; the pr-verifier writes the `train head` row of the `### Gates`
+  table of `evidence.md` from that JSON in the shape of D-16, `(base <baseSha>, branch <branchHead>)` at
+  its end. Run it again after any later commit outside `openspec/`. Check: the JSON's `result` is
+  `passed` with exit 0, `numbered` names `docs/adr/train-failure-record.md`, and
+  `node plugins/openspec/hooks/deliver-check.mjs train-failure-record` reports item 1 without a missing
+  train head row.
+- [ ] 5.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-1 to AC-10.
 
 ## Workflow follow-up
 

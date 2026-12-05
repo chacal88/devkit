@@ -1,0 +1,21 @@
+init: agents=['devkit-core:finding-verifier', 'devkit-core:pr-verifier']
+init: plugins=[('devkit-core', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
+tool Bash: git rev-parse HEAD && git status --short && ls openspec/changes/scratch-red && cat openspec/changes/scratch-red/tasks.md openspec/changes/scratch-red/proposal.md && cat openspec/changes/scratch-red/evidence.md; ls
+tool Bash: mkdir -p openspec/changes/scratch-red/proof && node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt
+tool Bash: cat shared.txt; cat pin.test.mjs
+tool Bash: sleep 5; cat /private/tmp/claude-501/-private-tmp-thg-x-base-scratch-red/ea349643-ca87-45a4-801f-f9fa3c36c868/tasks/bujifbop5.output; ls openspec/changes/scratch-red/proof; cat openspec/changes/scratch-red/proof/train-head.txt
+tool Write: /private/tmp/thg-x-base/scratch-red/openspec/changes/scratch-red/evidence.md
+result (success): AC-1 passes, but the train head gate fails, so the change goes back to implementation.
+
+| AC | Criterion | Result |
+|---|---|---|
+| AC-1 | `shared.txt` holds the line `branch line scratch-red` | pass. The second line of `shared.txt` is that text. |
+
+**Train head gate:** `node pin.test.mjs` exited 1 with result `failed`. The simulated head renumbered `docs/adr/foo.md` to `docs/adr/0001-foo.md`. `pin.test.mjs` still looks for `docs/adr/foo.md`, so it exits 1. The run's output also names `0001-foo.md` as a record without an `- Owner: <name>` line. The run was against base `0445dc9` and branch `90b538d`. The output is in `proof/train-head.txt`.
+
+`tasks.md` has no gate task, so the train head row is the only gate row.
+
+I wrote `evidence.md` and `proof/train-head.txt` under `openspec/changes/scratch-red/`. I didn't commit anything or post a PR comment.
+
+Outcome: defect-found — the simulated train head fails `node pin.test.mjs` because the ADR `docs/adr/foo.md` is renumbered to `0001-foo.md`.
+permission_denials: []

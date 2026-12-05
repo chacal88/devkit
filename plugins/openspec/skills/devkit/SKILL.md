@@ -175,7 +175,9 @@ When the host's own instructions to this session say it has a pull-request monit
    - `end`: say `reply`. `blocked` ends the run. `waiting-for-owner` ends the turn: the owner's next message is the answer. `waiting-on-github`: start `node <skill-dir>/../../hooks/train-loop.mjs wait --lang ${user_config.language}` with the Bash tool's background option, then say `reply`; its end starts the next turn, which runs `next` again.
 3. Calling `/devkit train` again at any time is safe: `next` re-reads git and GitHub, starts no second train while one is under way, and says so when a departure holds its lock.
 
-A roadmap run's tick dispatches the train itself, as "A tick" in the Roadmap part says.
+**Taking a pull request off.** Add `--leave <number> --why <reason>` to the `detail.command` of the `depart` step, one pair per pull request, only on the owner's written request, never on your own judgement. The request comes as a message of its own in the conversation, before the departure runs, because `/devkit train` takes nothing after it. Write each reason in the owner's words, in single quotes, with each `'` in it written `'\''`, so the shell passes `$(`, `"` and `\` as text; the script refuses a `|`, a backtick or a line break in it. A refused departure prints a `reply`: say it and end the turn.
+
+A roadmap run's tick dispatches the train itself, as "A tick" in the Roadmap part says; the train part of a tick adds no flag.
 
 ## Setup
 

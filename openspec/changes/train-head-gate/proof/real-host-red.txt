@@ -1,0 +1,38 @@
+case red: node <worktree>/plugins/openspec/hooks/train-head.mjs --output <dir>/head-output.txt, from /private/tmp/thg-red/scratch-red
+--- git worktree list before
+/private/tmp/thg-red/p            2d5f906 [main]
+/private/tmp/thg-red/scratch-red  829b604 [scratch-red]
+--- step stdout and stderr
+train-head: running node pin.test.mjs in /var/tmp/devkit-suite/devkit-train-head-lHhgfE/head
+{
+  "version": 1,
+  "result": "failed",
+  "why": null,
+  "command": "node pin.test.mjs",
+  "base": "main",
+  "baseSha": "2d5f906ce843f6b47d5eeb2f4e62c84d2862a964",
+  "branchHead": "829b604f35e3d20b8dcaeb713f06bd8a505674de",
+  "head": "ff026ab24fd71b4e01987a833c1eabaa416a4f1c",
+  "adrs": [
+    "docs/adr/foo.md"
+  ],
+  "numbered": [
+    {
+      "from": "docs/adr/foo.md",
+      "to": "docs/adr/0001-foo.md"
+    }
+  ],
+  "conflicts": [],
+  "exit": 1,
+  "output": "/private/tmp/thg-red/head-output.txt",
+  "tail": "",
+  "worktree": "/var/tmp/devkit-suite/devkit-train-head-lHhgfE/head",
+  "removed": true,
+  "swept": [],
+  "error": null
+}
+exit 1
+--- git worktree list after
+/private/tmp/thg-red/p            2d5f906 [main]
+/private/tmp/thg-red/scratch-red  829b604 [scratch-red]
+--- head-output.txt

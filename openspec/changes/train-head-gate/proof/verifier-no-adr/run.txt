@@ -1,0 +1,14 @@
+init: agents=['devkit-core:finding-verifier', 'devkit-core:pr-verifier']
+init: plugins=[('devkit-core', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
+tool Bash: git status --short && git rev-parse HEAD && ls openspec/changes/scratch-no-adr && cat openspec/changes/scratch-no-adr/tasks.md openspec/changes/scratch-no-adr/proposal.md && cat openspec/changes/scratch-no-adr/evidence.md; git show origin/main:openspec/config.yaml | grep -n -A3 train
+tool Bash: cat shared.txt; git log --oneline -3; cat openspec/changes/scratch-no-adr/release.md | head -20; ls openspec/changes/scratch-no-adr/specs
+tool Write: /private/tmp/thg-v-no-adr/scratch-no-adr/openspec/changes/scratch-no-adr/evidence.md
+tool Bash: grep -c '^branch line scratch-no-adr$' shared.txt
+result (success): | AC | Criterion | Observed | Result |
+|----|-----------|----------|--------|
+| AC-1 | `shared.txt` holds the line `branch line scratch-no-adr` | Line 2 of `shared.txt` is that line, and an exact-line grep found one match. | pass |
+
+I wrote `evidence.md` and did not commit it. `tasks.md` names no gate command, so the Gates table has no command rows. The hand-off named no `trainHead`, so there is no train head row.
+
+Outcome: verified — AC-1 holds at commit fcf7d82.
+permission_denials: []
