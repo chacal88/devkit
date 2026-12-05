@@ -128,3 +128,22 @@ messages' text, tool calls and results, and the result event. prompt-c<n>.txt is
 No case needed --permission-mode bypassPermissions. The hook of c6 is c6-commit-msg-hook.py; it was removed
 after the case. No devkit hook sees the c6 refusal: the loop's next `push` would still push the refused commit
 (accepted gap, see tasks.md `## Workflow follow-up`).
+
+c7 (added after H-8's cases: a block with two lines of trailer form; local sha 5ab32f7c5ada01d5b3784492e3b0209cd6597af9)
+  [met] no permission denial
+      check: result event of the stream
+  [met] one commit entry in the reflog, no amend
+      check: c7-reflog.txt
+  [met] clean status
+      check: c7-status.txt is empty
+  [met] no message file left
+      check: test -e /var/tmp/tmp.w1WQuw7Cg6 is false
+  [met] pushed at the local sha
+      check: c7-remote.txt
+  [met] git reads exactly the two lines, in the block's order
+      check: c7-trailers.txt
+  [met] the two lines are the last paragraph, with no blank line between them, after a blank line
+      check: c7-message.txt split on blank lines
+  [met] the check runs before git commit -F and the confirmation after it
+      check: Bash commands of the agent in run-c7.jsonl
+conditions not met in c7: 0
