@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=3 commit=22f66643dd2a321bc5e1c51933b0a9e9e0490b33 -->
+<!-- devkit-stage specs result=passed attempt=4 commit=59e2d712024d6847d0c005ad2a8f5177fc0d824d -->
 # Spec Delta
 
 ## ADDED Requirements
@@ -42,7 +42,7 @@ When a departure takes a change off for a red suite and the smallest red prefix'
 - **THEN** the train departs with `gamma`, its record's `## Left` lists `alpha` as `held` and then `beta` as `red`, only `beta` has a `## Failure of` section with its failing tests, no section is written for `alpha`, and every `.tap` file of `openspec/trains/1/` belongs to `beta`
 
 ### Requirement: The kept failure details are bounded and say what they left out
-For each failing run it keeps, the departure SHALL keep at most 20 lines of error per test, name at most 50 failing tests, keep at most 256 KB of each TAP file and at most 20 TAP files, and one record's failing-test text SHALL stop at 40,000 characters over all its failures. Past each limit the record SHALL say what was left out.
+For each failing run it keeps, the departure SHALL keep at most 20 lines of error per test, name at most 50 failing tests, keep at most 256 KB of each TAP file and at most 20 TAP files, and one record's failing-test text SHALL stop at 40,000 characters over all its failures, the kept sections of earlier runs included. Past each limit the record SHALL say what was left out.
 
 #### Scenario: More than 50 failing tests
 - **WHEN** a red run's report names 60 failing tests
@@ -63,6 +63,48 @@ For each failing run it keeps, the departure SHALL keep at most 20 lines of erro
 #### Scenario: More than 20 failing files
 - **WHEN** a red run's report keeps the TAP of 25 failing files
 - **THEN** 20 `.tap` files are kept in file order and the record names the other 5 test files as not kept
+
+#### Scenario: The size limit over a kept run section
+- **WHEN** the record already holds the failure section of an earlier run whose named tests take 40,000 characters, and a new red run has a failing test
+- **THEN** the new run's section names no test and says 1 more failing test is not named for the record's size limit
+
+### Requirement: The lists of names the record holds are bounded
+The names of the TAP files not kept and the lines of the reports not read SHALL each take at most 4,000 characters, measured as the length of the list's written items joined by their separator, label and count excluded. The record SHALL name whole items only and SHALL count the items it does not name.
+
+#### Scenario: The list of TAP files not kept at its limit
+- **WHEN** the names of the TAP files not kept, as written and joined by `, `, take 3,999 characters, exactly 4,000 characters, or 4,001 characters with the last name
+- **THEN** the record names every file in the first two cases, and in the third names all but the last and adds `and 1 more (the list's limit of 4000 characters)`
+
+#### Scenario: The list of reports not read at its limit
+- **WHEN** the lines of the reports not read, joined by newlines, take 3,999 characters, exactly 4,000 characters, or 4,001 characters with the last line
+- **THEN** the record writes every line in the first two cases, and in the third all but the last and a last line `- 1 more reports not read (the list's limit of 4000 characters)`
+
+### Requirement: A kept TAP file's name fits and is unique
+A kept TAP file's name SHALL take at most 200 bytes. The departure and `depart --update` SHALL name it `<owner>__<flattened path>.tap` when that name fits and no entry of that name is in the folder, and otherwise SHALL cut it and end it with 8 hex digits of the SHA-256 of the test file's path so that it fits and is unique. A TAP file that cannot be copied SHALL be named in the record as not kept, and SHALL never stop a departure or an update.
+
+#### Scenario: A name at the limit
+- **WHEN** the plain names of three failing files' TAP take 199, 200 and 201 bytes
+- **THEN** the first two are kept under their plain names, and the third under a 200-byte name ending in 8 hex digits of its path's SHA-256
+
+#### Scenario: A long test file path on a departure
+- **WHEN** a change leaves red and its run's report keeps the TAP of a failing file whose path holds 300 characters
+- **THEN** the train departs, its record's commit adds that TAP under a 200-byte hashed name, and the record names that file
+
+#### Scenario: A long test file path on an update
+- **WHEN** a red `depart --update` keeps the TAP of a failing file whose path holds 300 characters
+- **THEN** the update's commit adds that TAP under a 200-byte hashed name and the record names it
+
+#### Scenario: Two paths that flatten alike
+- **WHEN** a run's report keeps the TAP of `a.b.test.mjs` and of `a/b.test.mjs`
+- **THEN** two `.tap` files are kept, the first under its plain name and the second under a hashed name, and two paths that do not flatten alike keep their plain names
+
+#### Scenario: A TAP file that cannot be copied on a departure
+- **WHEN** a change that stays on the train commits a file at `openspec/trains/1`, and another change leaves red with a report and a TAP file
+- **THEN** the train departs, and the record names the leaver's failing file as not kept
+
+#### Scenario: A TAP file that cannot be copied on an update
+- **WHEN** the base merged by a red `depart --update` holds a file at `openspec/trains/1`
+- **THEN** the update ends as a red update does, and its commit holds the record naming the failing file as not kept
 
 ### Requirement: An emptied train keeps its TAP files beside its record
 A departure that ends with the result empty SHALL write the failing tests of each leaver in its uncommitted record `<git common dir>/devkit-trains/<n>.md` as a red train's record holds them, and SHALL keep their TAP files in the folder `<git common dir>/devkit-trains/<n>/`, replacing that folder: the departure SHALL remove any folder of that number first and create it only when it keeps a TAP file, with no commit and no change to the root checkout's status.
@@ -108,6 +150,18 @@ When the suite fails after `depart --update` merged the base into the train, the
 #### Scenario: A base that breaks the train
 - **WHEN** the train of `alpha`, which `beta` left red with a failing test named, falls behind, and the suite fails after the base is merged and writes a report
 - **THEN** the update ends blocked naming the base, the record's one new commit holds a failure section of that run naming its failing tests and adds its `.tap` files under `openspec/trains/<n>/`, and `beta`'s failure section and `.tap` files are unchanged
+
+#### Scenario: A red update whose suite writes no report
+- **WHEN** the suite fails after the base is merged and writes no report
+- **THEN** the record's new failure section of that run holds its output tail and no failing test, and the commit adds no file under `openspec/trains/<n>/`
+
+#### Scenario: A project that ignores TAP files
+- **WHEN** the project's `.gitignore` holds `*.tap` and the update is red with a report and a TAP file
+- **THEN** the update's commit adds that `.tap` file under `openspec/trains/<n>/`
+
+#### Scenario: An output tail holding an indented fence line
+- **WHEN** the red update's output holds a line of blanks followed by three backticks
+- **THEN** the rewritten record parses with every failure section whole, and the next `depart --update` reads it
 
 ### Requirement: A red base's record lists no left change
 The `base-red` record SHALL list no left change: not one taken off with `--leave`, nor one taken off for a conflict or taken off red earlier in the same departure. It SHALL keep no TAP file but the base run's, and its Runs table SHALL still list every run of the departure.

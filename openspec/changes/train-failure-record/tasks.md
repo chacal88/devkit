@@ -1,7 +1,7 @@
-<!-- devkit-stage tasks result=passed attempt=4 commit=14a5edc55fb5b61ce278d1976e9ba200153e4452 -->
+<!-- devkit-stage tasks result=passed attempt=5 commit=59e2d712024d6847d0c005ad2a8f5177fc0d824d -->
 # Tasks
 
-Change: `train-failure-record` · Date: 2026-12-04, revised 2026-12-05 · Owner: Kaue (chacal88) · Base:
+Change: `train-failure-record` · Date: 2026-12-04, revised 2026-12-05 and after review round 1 · Owner: Kaue (chacal88) · Base:
 the branch was cut from `ab50de69`, merged `origin/main` at `02f69625` in `bad9a2a7` (no code), and
 merges `origin/main` at `d2ca7f80` in task 3.1 (trains 41, 42 and 44: `train-ci-citation-allowlist`,
 `train-draft-boarding` and `train-head-gate`, all three on `main`); the merge kept both sides of
@@ -37,7 +37,7 @@ Rules of this round (D-14, "Proof rules of this round"):
   untracked file is outside `openspec/` (T-1's failing run leaves `test-suite-<pid>.json` and
   `test-suite-<pid>/` in the worktree root: remove them with `rm -r -- <those two names>` before the
   copy back, D-14). Never `git checkout`, `git restore`, `git stash`, `git reset` or `git clean`.
-  `proof/mutations.md` holds one row per row of D-14's table, new and changed (60):
+  `proof/mutations.md` holds one row per row of D-14's table, new and changed (78):
   `| <test name> | <file>#<function> | <the edit, one line> | <failing run's suite: line> | <passing
   run's suite: line> |`. No mutation is committed. A task's Check includes its tests' rows.
 - Each test file a phase touches is also run alone before the phase gate, its output in
@@ -53,21 +53,22 @@ run in the background of the tool, never with a shell `&`, with no other suite o
 `uptime` recorded beside each.
 
 Order with the siblings and the base: the three siblings landed on `main` first (trains 41, 42 and 44,
-`d2ca7f80`); this change lands after them. Phases 1 and 2 are done. Phases 3 and 4 are released: they
+`d2ca7f80`); this change lands after them. Phases 1 to 5 are done; phase 6 answers review round 1 and
+starts once this revision of the plan is approved. Phases 3 and 4 are released: they
 start once task 3.1 has committed the merge with this revision and the revised plan is approved. In a
 `/devkit change` run the conflicts of any later merge go to the tdd-implementer at once.
 
 | AC | Tasks |
 | --- | --- |
-| AC-1 | 3.3, 3.4, 3.9, 3.14 |
-| AC-2 | 3.4, 3.9, 3.14 |
+| AC-1 | 3.3, 3.4, 3.9, 3.14, 6.3 |
+| AC-2 | 3.4, 3.9, 3.14, 6.1, 6.2, 6.6, 6.8 |
 | AC-3 | 3.7, 3.14 |
 | AC-4 | 3.8, 3.14 |
-| AC-5 | 2.3, 3.3, 3.10, 3.14 |
+| AC-5 | 2.3, 3.3, 3.10, 3.14, 6.1, 6.3, 6.5, 6.8 |
 | AC-6 | 4.2, 4.3, 4.4, 4.5, 4.6, 4.9 |
-| AC-7 | 2.2, 3.5, 3.10 |
-| AC-8 | 2.1, 2.2, 3.6 |
-| AC-9 | 1.1, 1.2, 1.3, 5.2 |
+| AC-7 | 2.2, 3.5, 3.10, 6.4, 6.5, 6.8 |
+| AC-8 | 2.1, 2.2, 3.6, 6.2, 6.5, 6.8 |
+| AC-9 | 1.1, 1.2, 1.3, 5.2, 6.6, 6.8 |
 | AC-10 | 3.9, 3.14 |
 
 ## 1. The runner's report (phase 1)
@@ -325,6 +326,99 @@ holds the implementation of this change's `reviews-check` delta.
   `node plugins/openspec/hooks/deliver-check.mjs train-failure-record` reports item 1 without a missing
   train head row.
 - [x] 5.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-1 to AC-10.
+
+## 6. Review round 1 fixes (phase 6)
+
+Files: `plugins/openspec/hooks/train-loop.mjs` (`TAP_NAME_BYTES`, `tapName`, `copyTaps`, `NAMES_LIST_CHARS`,
+`namesWithin`, `renderDetails`, `writeTrainRecord`), `scripts/test-suite-failed.mjs` (`failed`), the
+tests of `delivery-train-archives`, `delivery-train-depart`, `delivery-train-after` and `test-suite`.
+No other file: `delivery-train-fixtures.mjs` and `scripts/test-suite.mjs` are not edited (the tests use
+`reportingSuite` as it is), no test file is added (`scripts/test-map.json` unchanged), and the docs are
+not touched. Each test below is written first and proved by its mutation row (D-14); T-52, T-53, T-54,
+T-56 and T-59 pin landed behaviour and pass on the code before their task. The scope is the open
+findings of review round 1 (`review.md`) but the warning lines and the test files' times, which are
+roadmap follow-ups.
+
+- [ ] 6.1 TAP names (D-4): `TAP_NAME_BYTES = 200`, `tapName(prefix, file, taken)` with the hashed name,
+  and `copyTaps` naming each file when its turn comes, a name taken when an entry of it is in `dir`.
+  T-42, T-45 and T-46 written first, then T-43 and T-44. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-4 (names|collision|in the folder):|train-failure-record D-5 D-9)" plugins/openspec/hooks/delivery-train-archives.test.mjs`,
+  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-2 long path:" plugins/openspec/hooks/delivery-train-depart.test.mjs`
+  and
+  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-5 long path:" plugins/openspec/hooks/delivery-train-after.test.mjs`
+  green; five rows in `proof/mutations.md`.
+- [ ] 6.2 Copy errors (D-4, D-6): the per-file `try` of `copyTaps`, the `{ file, shown: null, cut: null }`
+  answer with its partial file removed, and the `(not kept: the copy failed)` item of `### TAP files`.
+  T-47, T-48 and T-49 written first. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-4 copy error:|train-failure-record D-6 renderDetails)" plugins/openspec/hooks/delivery-train-archives.test.mjs`,
+  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-8 copy error:" plugins/openspec/hooks/delivery-train-depart.test.mjs`
+  and
+  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-8 copy error:" plugins/openspec/hooks/delivery-train-after.test.mjs`
+  green; three rows in `proof/mutations.md`.
+- [ ] 6.3 The tail fence (D-6): `writeTrainRecord` sizes each tail's fence on the tail with leading
+  blanks removed; `fencedLines` (`deliver-check.mjs`) unchanged. T-55 and T-57 written first, then T-56.
+  Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-6 (indented fence|fence at line start):|train-failure-record D-6 the details|delivery-train record)" plugins/openspec/hooks/delivery-train-archives.test.mjs`
+  and
+  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-5 indented fence:" plugins/openspec/hooks/delivery-train-after.test.mjs`
+  green; three rows in `proof/mutations.md`.
+- [ ] 6.4 The two name lists (D-5): `NAMES_LIST_CHARS = 4000` and `namesWithin(items, joiner)` for the
+  TAP files not kept and the reports not read. T-50 and T-51 written first. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record D-5 (not kept|reports) list:|train-failure-record D-5 D-9|train-failure-record D-6 renderDetails)" plugins/openspec/hooks/delivery-train-archives.test.mjs`
+  and
+  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-7 tap files:" plugins/openspec/hooks/delivery-train-depart.test.mjs`
+  green; two rows in `proof/mutations.md`.
+- [ ] 6.5 The update and budget tests (D-8, D-9), no code change: T-52, T-53 and T-54. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^(train-failure-record AC-5 (no report|ignored):|delivery-train P9 depart --update)" plugins/openspec/hooks/delivery-train-after.test.mjs`
+  and
+  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record D-9 kept runs:" plugins/openspec/hooks/delivery-train-archives.test.mjs`
+  green; three rows in `proof/mutations.md`.
+- [ ] 6.6 The reporter's todo test (D-3) and the archive prefix: the `data.todo` skip of
+  `scripts/test-suite-failed.mjs#failed`, T-58 written first (its `todo` option built from pieces);
+  T-59. Check:
+  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record D-3 " plugins/openspec/hooks/test-suite.test.mjs`
+  and
+  `node scripts/test-suite.mjs --test-name-pattern="^train-failure-record AC-2 archive:" plugins/openspec/hooks/delivery-train-depart.test.mjs`
+  green, `python3 scripts/check.py` green; two rows in `proof/mutations.md`.
+- [ ] 6.7 Each test file phase 6 touched, alone: `delivery-train-archives.test.mjs`,
+  `delivery-train-depart.test.mjs`, `delivery-train-after.test.mjs` and `test-suite.test.mjs`, each
+  through `node scripts/test-suite.mjs plugins/openspec/hooks/<file>`. Check: four files
+  `proof/alone-6-<file>.txt`, each with a `0 fail` `suite:` line; `proof/mutations.md` holds 78 rows
+  (D-14), each with a failing and a passing `suite:` line; `git status --short` shows no untracked file
+  outside `openspec/`.
+- [ ] 6.8 Conductor, the real runs of the fix, before review round 2: a node script kept in the
+  session's scratch folder, never in the tree, as in 3.14 (`project`, `addChange`, `addArchive`,
+  `reportingSuite`; real git and file system), one project per case, each case its section of
+  `proof/real-run-review-1.md` with what was run, the exit code, the record text, the listing of
+  `openspec/trains/<n>/`, `git log --stat -1` of the train branch and `git status --porcelain` of the
+  root before and after: (a) a departure whose leaver's TAP path holds 300 characters; (b) the same on a
+  red update; (c) a departure keeping `a.b.test.mjs` and `a/b.test.mjs`; (d) a departure whose TAP folder
+  path is held by a file; (e) the same on a red update; (f) a red update whose output holds an indented
+  fence line, then a second update after the base is fixed; (g) a red update whose suite writes no
+  report; (h) a red update in a project whose `.gitignore` holds `*.tap`; (i) a departure whose report
+  names 1,500 failing files, the record's length under 65,536 characters; (j) a red update of a record
+  holding a kept run section of 40,000 characters of named tests; (k) an archive taken off red. And
+  case (i) of `proof/report-run.txt`, on a scratch copy of the three scripts as in 5.2: a failing todo
+  test beside a failing test (the report names the second only). The earlier real runs are kept: the
+  inputs of 3.14 (a) to (k), 4.9 (a) to (e) and 5.2 (a) to (h) hold no TAP name past 200 bytes, no two
+  paths that flatten alike, no copy error, no indented fence line, no name list past 4,000 characters
+  and no todo test, so phase 6 gives them the same output. Check: eleven sections and a defect table in
+  `proof/real-run-review-1.md`, case (i) in `proof/report-run.txt`, every scratch project removed.
+- [ ] 6.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, the output in
+  `proof/gate-phase-6.txt`; AC-1, AC-2, AC-5, AC-7, AC-8, AC-9.
+- [ ] 6.10 Conductor, the simulated train head again (5.8's rule: a commit outside `openspec/` since the
+  last one): after the last commit outside `openspec/`, the same command as 5.8, its JSON in
+  `proof/train-head-run.txt`. Check: as 5.8's.
+- [ ] 6.11 Conductor: the pr-verifier rewrites, before review round 2, only the rows of `evidence.md`
+  whose inputs phase 6 changed: the evidence gate row (6.9 in place of 5.9), the train head row (6.10),
+  the change validation row (`openspec validate train-failure-record --type change --strict`, the plan
+  changed), the AC-1, AC-2, AC-5, AC-7, AC-8 and AC-9 rows (their new tests and real runs), and the real
+  runs and mutation proofs section (6.7, 6.8). It keeps the phase gate rows 1.4 to 4.8, the two
+  whole-suite rows of 5.1 (phase 6 edits neither `scripts/test-suite.mjs` nor a fixtures module, the
+  two changes for which `CONTRIBUTING.md` asks a whole-suite run, so no whole-suite run is planned), the
+  marketplace validation, catalog and agents rows (no manifest, catalog or agent changes) and the
+  AC-3, AC-4, AC-6 and AC-10 rows. Check: `node plugins/openspec/hooks/deliver-check.mjs train-failure-record`
+  reports item 1 without a missing train head row.
 
 ## Workflow follow-up
 

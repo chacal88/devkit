@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=4 commit=14a5edc55fb5b61ce278d1976e9ba200153e4452 -->
+<!-- devkit-stage design result=passed attempt=5 commit=59e2d712024d6847d0c005ad2a8f5177fc0d824d -->
 # Design
 
 Change: `train-failure-record` · Date: 2026-12-04, revised 2026-12-05 after the merge of `origin/main` at
@@ -195,8 +195,9 @@ generator over the events. It keeps the names of the open tests by nesting from 
 - the event is skipped when it is the runner's own wrapper of the file (a crash at load, a bad exit):
   `data.nesting === 0` and `<process.cwd()>/<data.name>` equals `data.file` (Node sends the relative
   path as the name and the absolute one as `file`; a reporter gets no file argument, so the two are
-  related here), and when `data.details.error.failureType` is `subtestsFailed` (a parent that failed
-  only because a subtest did);
+  related here), when `data.details.error.failureType` is `subtestsFailed` (a parent that failed
+  only because a subtest did), and when `data.todo` is set (a failing todo test is no failing test;
+  phase 6, review round 1);
 - `name` is `names[0..nesting-1]` and `data.name` joined by ` > `;
 - `error` is, for the event's `data.details.error`, its `cause` when it has one (node wraps a test's
   error in `ERR_TEST_FAILURE`), then that value's `stack` when it is a string, else `String(value)`.
@@ -217,6 +218,37 @@ section and no TAP file, at every end.
 A kept TAP file is named `<prefix>__<flat>.tap`, `<flat>` being the test file's path with each `/` made
 `.` and each character outside `[A-Za-z0-9._-]` made `_`
 (`plugins/x/hooks/x.test.mjs` from `beta` gives `change-beta__plugins.x.hooks.x.test.mjs.tap`).
+
+**The name's limit and its uniqueness (phase 6, review round 1).** A file system refuses a name past
+255 bytes, and two paths can flatten alike (`a/b.test.mjs` and `a.b.test.mjs`). The constant
+`TAP_NAME_BYTES = 200` of `train-loop.mjs` bounds a name's length, measured in UTF-8 bytes
+(`Buffer.byteLength`), and `tapName(prefix, file, taken)` answers, for the report's test file path
+`file`:
+
+- the plain name `<prefix>__<flat>.tap` when it is at most 200 bytes and not taken;
+- else the hashed name `<head>-<hash>.tap`: `<hash>` the first 8 hex digits (lower case) of the
+  SHA-256 of `file` (UTF-8), `<head>` the longest run of whole characters from the start of
+  `<prefix>__<flat>` that takes at most 187 bytes (200 less the 13 bytes of `-<hash>.tap`). A hashed
+  name is at most 200 bytes; one given for a taken plain name of at most 187 bytes before `.tap`
+  keeps `<prefix>__<flat>` whole (`change-beta__a.b.test.mjs-<hash>.tap`).
+
+A name is taken when an entry of that name exists in `dir` (`existsSync`) when the file's turn comes;
+a taken name is never written. `copyTaps` names and copies the files one after the other in the sorted
+order of `taps` (file order, D-1), so an earlier file of the same call holds its name by then: of two
+paths that flatten alike the first in that order keeps the plain name (`a.b.test.mjs` before
+`a/b.test.mjs`) and the second is hashed, and a file an earlier departure or update left in the folder
+is never overwritten. A hashed name that
+is taken too (8 hex digits of two paths' SHA-256 equal) makes that file not kept, as a copy error does.
+
+**A copy error is the file's alone (phase 6).** `copyTaps` copies each file on its own: the
+`mkdirSync(dir, { recursive: true })` and the copy (`copyTail`) of one file run in a `try`. An error (a
+source gone, a `dir` whose path is a regular file, a full disk) answers that file `{ file, shown: null,
+cut: null }`, removes a regular file the failed copy made at its name (`rmSync`, `force`; the name was
+not there before, being untaken), and the next file is copied. No read or write error of a TAP copy
+leaves `copyTaps`, so a departure (every end) and `depart --update` go on as they would with that file
+not kept, and the record names it (D-6). A test makes the error without file permissions, which root
+ignores: a `from` path that no longer exists, or a `dir` path held by a regular file (a change or the
+base commits a file at `openspec/trains/<n>`).
 
 Where the files go:
 
@@ -262,6 +294,22 @@ The limits apply per owner (a left entry, the base run, an update run). The test
 keeps the file's last 262144 bytes moved forward to the first line start, so no line is split; the
 count `<k>` is the bytes left out.
 
+**The two name lists (phase 6, review round 1).** The constant `NAMES_LIST_CHARS = 4000` of
+`train-loop.mjs` bounds each of the two lists that name items one by one, per owner, through one helper
+`namesWithin(items, joiner)`:
+
+- the names of `- TAP files not kept (limit 20): ...` (each `spanFor(oneLine(file))`, joined by `, `);
+- the lines of `### Reports not read` (each `- <spanFor(oneLine(name))>: <why>`, joined by a newline).
+
+What is measured: the length (JavaScript `String.length`, UTF-16 code units) of the list's written items
+joined by their joiner; the label `- TAP files not kept (limit 20): `, the heading and the count text
+are not measured. Items are taken in order, whole, while the joined text with the next item stays at
+most 4,000: under 4,000 and at exactly 4,000 every item is named; the first item that would take it
+past 4,000 is not named, nor is any after it, and the rest are counted. The TAP list then goes on
+`, and <k> more (the list's limit of 4000 characters)`, or, when no name fits, reads `- TAP files not
+kept (limit 20): <k> more (the list's limit of 4000 characters)`; the reports get a last line `- <k> more
+reports not read (the list's limit of 4000 characters)`. A list within the bound is written as before.
+
 ### D-6 The record's layout (ADR [train-failure-record] D3)
 
 Three helpers of `train-loop.mjs`, written in phase 2 and called by nothing until phase 3, and one
@@ -286,7 +334,8 @@ The helpers:
 - `copyTaps(bounded, dir, prefix, shownAs)` copies `bounded.taps` into `dir` under D-4's names,
   creating `dir` (`mkdirSync`, recursive) only before its first copy and cutting one over 262144 bytes
   at a line start under its first line (D-5), and answers the list of `{ file, shown, cut }` (`shown`
-  the path the record prints, from `shownAs`; `cut` the bytes left out, `0` for none).
+  the path the record prints, from `shownAs`; `cut` the bytes left out, `0` for none), a file it could
+  not copy answered `{ file, shown: null, cut: null }` (D-4, phase 6).
 - `renderDetails(details, budget)` answers the markdown of the four subsections below and spends D-9's
   `budget` (`{ left: 40000 }`, one per record) on the test blocks it writes. It answers the empty text
   when no subsection has an item.
@@ -296,7 +345,11 @@ The helpers:
 
 For an owner with kept details, `writeTrainRecord` (phase 3) writes `renderDetails`'s text after the
 owner's existing fenced tail (the first block of the section stays the tail, so `parseTrainRecord`'s
-`failure` is unchanged):
+`failure` is unchanged). The tail's fence (`fenceFor`) is sized on the tail with each line's leading
+blanks removed, as a test block's fence is (`namedWithin`): the record's fence reader (`fencedLines`,
+unchanged) reads an indented fence line as a fence, so a tail line of blanks and three backticks can
+neither close the tail's block early nor leave the record unreadable. This holds for every failure section's tail:
+a left entry's, the base run's and a red update's (phase 6, review round 1):
 
 ````markdown
 ### Failing tests
@@ -339,11 +392,13 @@ AssertionError: clash
     row, `<changes>` in a `spanFor` span). The `#### <i>.` entries follow, as many as D-5 and D-9
     allow; when D-9's budget names none, the subsection holds the count line alone and `### Left out`
     says why.
-  - `### TAP files` only when at least one TAP file was kept (copied).
+  - `### TAP files` only when `copyTaps` answered at least one entry: a copied file as
+    `- <spanFor(shown)>` (with its cut note), a file not copied as `- <spanFor(oneLine(file))> (not
+    kept: the copy failed)` (phase 6).
   - `### Left out` only when a limit of D-5 or D-9 left something out.
   - `### Reports not read` only when `unread` has an entry; one line per entry,
     `- <name>: <why>`, the name as `spanFor(<name with each character below U+0020 and U+007F
-    written as ?>)` and `why` the fixed text of D-1.
+    written as ?>)` and `why` the fixed text of D-1, within D-5's 4,000-character list bound.
 - So a read report with `tests: []` and `taps: []` and no unread report adds nothing, a report with
   tests and no taps adds `### Failing tests` (and `### Left out` when a limit applies) only, and one
   with taps and no tests adds `### TAP files` (and `### Left out` when `TAP_FILES` applies) only. An
@@ -463,7 +518,9 @@ the constant `TESTS_TEXT_CHARS = 40000` of `train-loop.mjs`:
   `- <k> more failing tests are not named (the record's size limit of 40000 characters).` in its
   `### Left out` subsection, beside the 50-test line when both apply.
 - The output tails, the TAP list and the `### Left out` and `### Reports not read` lines do not count
-  and are always written. Kept raw text is never cut: a rewrite (D-8) that finds it at or past the bound
+  and are always written; the two name lists are bounded on their own (D-5, 4,000 characters each).
+  The kept run sections of earlier runs (`runFailures` raw text) spend the budget like a kept left
+  entry's text (T-54). Kept raw text is never cut: a rewrite (D-8) that finds it at or past the bound
   names no new test and counts them all. T-41 proves it through `depart --update`.
 
 ### D-10 The reply `train-base-red` (`plugins/openspec/hooks/change-loop.mjs`, `MESSAGES`; phase 3)
@@ -628,9 +685,9 @@ applied and undone without destructive git: the file is first copied to the sess
 (`cp <file> <scratch>/<name>.orig`), edited in place, and copied back after the failing run
 (`cp <scratch>/<name>.orig <file>`), never with `git checkout`, `git restore`, `git stash` or
 `git reset`; `git status --short` then shows the file as before the edit; `proof/mutations.md` gets one row per row of
-this table, new and changed, 60 rows (the sixteen of phases 1 and 2 in task 5.5; the 44 of phases 3
+this table, new and changed, 78 rows (the sixteen of phases 1 and 2 in task 5.5; the 44 of phases 3
 and 4 in their tasks, 30 in tasks 3.3 to 3.11 and 14 in tasks 4.2 to 4.6, T-14, T-27 and T-28
-included): the test's name, the file and function edited, the edit in one line, the failing run's
+included; the 18 of phase 6 in tasks 6.1 to 6.6): the test's name, the file and function edited, the edit in one line, the failing run's
 `suite:` line and the passing run's `suite:` line. No mutation is committed. Where a mutation run's
 output goes: the runner prints to the tool's output only (the implementer copies the two `suite:`
 lines into the row); `DEVKIT_TRAIN_REPORT_DIR` is not set, so the runner writes no report; every
@@ -705,6 +762,24 @@ alone (`node scripts/test-suite.mjs <file>`) before the phase gate, its output i
 | T-29b | `delivery-train-after.test.mjs` | `train-failure-record D-15 rewrite and word: an earlier train's TAP file with a word changed beside the rewrite fails naming the commit and the path` | AC-6 | new | `deliver-check.mjs#trainOwnAccepts`: `record-folder` accepts every path under `openspec/trains/` |
 | T-29c | `delivery-train-after.test.mjs` | `train-failure-record D-15 join: a departure's join rewrites the citation in an earlier train's TAP file named without .test. and leaves one named with .test. as written` | AC-6 | new (pins landed behaviour) | `deliver-check.mjs#TEST_PATHSPEC_EXCLUDES`: `':(exclude,glob)**/*.test.*'` removed, so `CITATION_PATHSPEC` takes the `.test.` file and the join rewrites it (`holdsCitations` is not read by the join's rewrite) |
 | T-34 | `delivery-train-after.test.mjs` | `train-failure-record D-11 docs: the CI section names the train's folder after the record and what is not part of it` | AC-6 | new | `docs/openspec-flow.md` (the CI section): the inserted words of D-11 removed |
+| T-42 | `delivery-train-archives.test.mjs` | `train-failure-record D-4 names: a TAP name of 199 or 200 bytes is kept as it is, one of 201 bytes becomes a 200-byte name ending in 8 hex of the path's SHA-256` | AC-2 | new (phase 6) | `train-loop.mjs#tapName`: the 200-byte test removed (the plain name kept whatever its length) |
+| T-43 | `delivery-train-depart.test.mjs` | `train-failure-record AC-2 long path: a failing file whose TAP name passes 200 bytes is committed under its 200-byte hashed name and the train departs` | AC-2, AC-8 | new (phase 6) | `train-loop.mjs#tapName`: the 200-byte test removed |
+| T-44 | `delivery-train-after.test.mjs` | `train-failure-record AC-5 long path: a red update commits a failing file's TAP under its 200-byte hashed name` | AC-5, AC-8 | new (phase 6) | `train-loop.mjs#tapName`: the 200-byte test removed |
+| T-45 | `delivery-train-archives.test.mjs` | `train-failure-record D-4 collision: two paths that flatten alike keep two TAP files, the later in file order hashed; two that do not keep their plain names` | AC-2 | new (phase 6) | `train-loop.mjs#copyTaps`: an entry already in `dir` not counted as taken (the second copy overwrites the first) |
+| T-46 | `delivery-train-archives.test.mjs` | `train-failure-record D-4 in the folder: a name already in the folder is not overwritten and the copy is hashed; another file in the folder changes no name` | AC-2 | new (phase 6) | `train-loop.mjs#copyTaps`: an entry already in `dir` not counted as taken |
+| T-47 | `delivery-train-archives.test.mjs` | `train-failure-record D-4 copy error: a TAP file whose source is gone, or whose folder is a file, is answered as not kept, leaves no file and the next one is copied` | AC-8 | new (phase 6) | `train-loop.mjs#copyTaps`: the per-file `try` removed (the error thrown) |
+| T-48 | `delivery-train-depart.test.mjs` | `train-failure-record AC-8 copy error: a departure whose TAP folder path is held by a file names the failing file as not kept and departs` | AC-8, AC-2 | new (phase 6) | `train-loop.mjs#copyTaps`: the per-file `try` removed |
+| T-49 | `delivery-train-after.test.mjs` | `train-failure-record AC-8 copy error: a red update whose TAP folder path is held by a file names the failing file as not kept and commits the record` | AC-8, AC-5 | new (phase 6) | `train-loop.mjs#copyTaps`: the per-file `try` removed |
+| T-50 | `delivery-train-archives.test.mjs` | `train-failure-record D-5 not kept list: the TAP files not kept are named whole while their text is at most 4000 characters, all at exactly 4000, the rest counted past it` | AC-7 | new (phase 6) | `train-loop.mjs#renderDetails`: the TAP files not kept written whole, without `namesWithin` |
+| T-51 | `delivery-train-archives.test.mjs` | `train-failure-record D-5 reports list: the reports not read are named whole while their lines take at most 4000 characters, all at exactly 4000, the rest counted on a last line` | AC-7 | new (phase 6) | `train-loop.mjs#renderDetails`: the reports' lines written whole, without `namesWithin` |
+| T-52 | `delivery-train-after.test.mjs` | `train-failure-record AC-5 no report: a red update whose suite writes no report records the run's section with its output tail and commits no folder` | AC-5, AC-8 | new (phase 6, pins landed behaviour) | `train-loop.mjs#updateTrain`: the run's failure entry added only when `r.report` is set |
+| T-53 | `delivery-train-after.test.mjs` | `train-failure-record AC-5 ignored: a red update in a project whose .gitignore holds *.tap commits its TAP files` | AC-5 | new (phase 6, pins landed behaviour) | `train-loop.mjs#updateTrain`: `-f` removed from the folder's `git add` |
+| T-54 | `delivery-train-archives.test.mjs` | `train-failure-record D-9 kept runs: a kept run section's failing-test text spends the record's budget before a new owner's` | AC-7 | new (phase 6, pins landed behaviour) | `train-loop.mjs#writeTrainRecord`: the kept run sections (`runFailures` strings) not counted |
+| T-55 | `delivery-train-archives.test.mjs` | `train-failure-record D-6 indented fence: a tail with one or two indented fence lines, in a left entry's section and in a run section, parses back whole` | AC-1, AC-5 | new (phase 6) | `train-loop.mjs#writeTrainRecord`: the tail's fence sized on the tail as written (`fenceFor(tail)`) |
+| T-56 | `delivery-train-archives.test.mjs` | `train-failure-record D-6 fence at line start: a tail with fence lines of three and four backticks at the line start parses back whole` | AC-1, AC-5 | new (phase 6, pins landed behaviour) | `train-loop.mjs#fenceFor`: `+ 1` removed (the fence as long as the longest run) |
+| T-57 | `delivery-train-after.test.mjs` | `train-failure-record AC-5 indented fence: a red update whose output holds an indented fence line writes a record the next update reads` | AC-5 | new (phase 6) | `train-loop.mjs#writeTrainRecord`: the tail's fence sized on the tail as written |
+| T-58 | `test-suite.test.mjs` | `train-failure-record D-3 todo: a failing todo test is not reported, a failing test beside it is` | AC-9 | new (phase 6) | `scripts/test-suite-failed.mjs#failed`: the `data.todo` skip removed |
+| T-59 | `delivery-train-depart.test.mjs` | `train-failure-record AC-2 archive: an archive taken off red keeps its TAP files under the prefix archive-<id>` | AC-2 | new (phase 6, pins landed behaviour) | `train-loop.mjs#departTrain` (`detailed`): the prefix written `change-${l.id}` instead of `${l.kind}-${l.id}` |
 
 The changed tests, each named before it is changed (CLAUDE.md):
 
@@ -767,6 +842,53 @@ What the new tests assert beyond their names:
   and the new `## Failure of run <k> after merging \`main\`` section and `run-<k>__` files are in the
   update's one commit. T-25 is the same with a green update: the record's text up to the Runs table and
   every failure section are byte-equal, and no `Failure of run` section is added.
+- T-42 calls `copyTaps` with prefix `run-2` on three files whose plain names take 199, 200 and 201
+  bytes: the first two keep them, the third is the first 187 bytes of `run-2__<flat>` then
+  `-<hash>.tap`, 200 bytes, `<hash>` computed in the test with `node:crypto`. T-43 and T-44 use a
+  `reportingSuite` tap whose `file` is a 300-character path (`plugins/` and folders of 40 `a`s); the
+  committed file under `openspec/trains/1/` is that hashed name, the record names it, and the result is
+  that of the same run with a short path (`passed` with the leaver red; `blocked` for the update).
+- T-45 copies `a.b.test.mjs` and `a/b.test.mjs` (both flatten to `a.b.test.mjs`): two files,
+  `<prefix>__a.b.test.mjs.tap` holding the first's TAP and `<prefix>__a.b.test.mjs-<hash of
+  a/b.test.mjs>.tap` the second's; then `a/b.test.mjs` and `a/c.test.mjs`: two plain names. T-46 plants
+  `<prefix>__a.test.mjs.tap` in `dir` and copies `a.test.mjs`: the planted file is byte-equal after, the
+  copy is hashed; a planted `other.tap` changes no name.
+- T-47 copies three files, the second's `from` removed before the call: the first and third are copied,
+  the second answered `{ file, shown: null, cut: null }`, and `dir` holds two files; then a call whose
+  `dir` is a regular file answers every file not kept and throws nothing. `renderDetails` on the first
+  answer lists the second as `(not kept: the copy failed)`. T-48: `alpha`, kept, commits a regular file
+  `openspec/trains/1`, `beta` leaves red with a report and a TAP: the train departs (`passed`), the
+  record's `### TAP files` names `beta`'s file as not kept, and no `.tap` is committed. T-49: the base
+  brings a regular file `openspec/trains/1` into the update, which is red with a report: it ends
+  `blocked` as a red update does, and its one commit holds the record naming the file as not kept.
+- T-50 renders, for one owner, `tapsLeftOut` lists whose names, as written with `, `, take 3,999
+  (under), 4,000 (at) and 4,001 (over by the last name) characters: all named, all named, and all but
+  the last named with `, and 1 more (the list's limit of 4000 characters)`; and one name of 4,100
+  characters alone: `- TAP files not kept (limit 20): 1 more (the list's limit of 4000 characters)`.
+  T-51 does the same with `unread` lines joined by newlines, the over case ending
+  `- 1 more reports not read (the list's limit of 4000 characters)`.
+- T-52 is the `delivery-train P9 depart --update` red case with the suite `echo base-broke-it; exit 1`
+  (no report): the record's `## Failure of run <k> after merging \`main\`` section's first block is
+  the tail holding `base-broke-it`, the section has no `###` subsection, and the commit adds nothing
+  under `openspec/trains/1/`. T-53 gives the project a committed `.gitignore` of `*.tap` before the
+  departure and asserts the update's commit adds its `run-<k>__` file.
+- T-54 writes, with `writeTrainRecord`, a record whose `runFailures` holds a kept run section with
+  `#### ` entries of 40,000 characters or more and a new red run with one failing test: the new section
+  names none, counts it, and says `1 more failing tests are not named (the record's size limit of
+  40000 characters).`.
+- T-55 writes a left entry's tail of three lines, `actual:`, a line of three spaces and three
+  backticks, and `suite: 1 fail` (one indented fence line), and a run section's tail holding two
+  indented fence lines (two spaces then three backticks and `js`; two spaces then three backticks),
+  and asserts that `parseTrainRecord` reads the record with no error, that the left entry's `failure`
+  equals its tail, and that `readFailureDetails`'s run section holds its whole tail. T-56 does the same
+  with tails holding a line of three backticks and a line of four backticks, each at the line start.
+  T-57 makes an update red with a suite that prints a line of three spaces and three backticks, then
+  makes the base green and runs a second update: it reads the record and ends `passed`.
+- T-58 runs the failed reporter (as T-6) on a probe holding a failing test and a failing todo test
+  (the `todo` option built from pieces, so `check.py`'s scan finds no todo test): one line, the
+  failing test's.
+- T-59 boards an archive (`addArchive`) and a change, the suite red with the archive and writing a
+  report and a TAP: the train departs and its commit's TAP files start `archive-<id>__`.
 - T-41 departs a train whose leaver's kept `#### ` blocks already take the record's failing-test text
   to 40,000 characters or more, then makes the update red with a report naming one failing test: the
   rewritten record holds the kept text byte-equal, its new run section names no test under `### Failing
@@ -957,6 +1079,8 @@ more base merge).
 | `trainOwnAccepts` and the CI sentence (D-11), T-18a to T-18g, T-26 to T-28, T-34 | 2 | Integration | LOW |
 | Citations in TAP files (D-15), T-29a to T-29c | 1 | Testing | LOW |
 | Mutation proofs and alone runs, every test of D-14's table, new and changed (60 rows; task 5.5 for phases 1 and 2) | 3 | Testing | LOW |
+| Review round 1 fixes (phase 6): TAP names and copy errors (D-4), the tail fence (D-6), the two name lists (D-5), T-42 to T-59 with their mutation rows | 5 | Core | MEDIUM |
+| Phase 6 alone runs, gate, real runs of the fix, train head again | 2 | Testing | MEDIUM |
 | Real runs (3.14, 4.9, 5.2), whole-suite runs, train head row, gates and proof | 3.5 | Testing | MEDIUM |
 
 **Assumptions** (where the plan breaks if reality differs):
