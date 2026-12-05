@@ -1,0 +1,54 @@
+# alone at 129ed55d on the fake git, env TMPDIR=/private/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote.test.mjs; the coordinating session's run of 2026-12-05
+start plugins/openspec/hooks/change-loop-remote.test.mjs
+=== plugins/openspec/hooks/change-loop-remote.test.mjs
+✔ remote AC-1 open: a branch on origin with a claim refuses the open, naming its machine, and creates nothing (1655.904416ms)
+✔ remote AC-1 open: a claim with no machine says another machine (602.603875ms)
+✔ remote AC-2 open: the claim on origin holds requirements.md and the machine, with machines unset (2140.856583ms)
+✔ remote AC-2 open: a remote open claims for that machine and leaves no local worktree or branch (1194.046542ms)
+✔ remote AC-2 open: a machine name or a places value that is not valid is a usage error and creates nothing (1364.024542ms)
+✔ remote AC-3 open: the clone that pushes second is refused and leaves nothing (2210.266917ms)
+✔ remote AC-3 open: two clones opening one id at once, exactly one wins (1449.658625ms)
+✔ remote AC-4 open: with no origin nothing is committed or pushed (1652.747666ms)
+✔ remote locks claims: the claims of a stale clone cost at most 8 gh calls, and none for the default branch (3910.240916ms)
+✔ remote locks claims: a listing with approval.md and a .openspec.yaml with places reads as placed with machine and places (1964.040542ms)
+✔ remote AC-10 next: with no free place the change ends waiting for a place, icon ⏳ (5337.044125ms)
+✔ remote AC-10 next: a change held by no approval, or by another machine, takes no place (3464.368792ms)
+✔ remote AC-10 next: a free place gives take-place, and after it the implementation step (4160.951209ms)
+✔ remote AC-10 next: the places of a run come from the run file (6947.917042ms)
+✔ remote AC-10 next: the grill and the plan never wait for a place (4038.859292ms)
+✔ remote AC-10 next: a change without x-devkit-places never waits (4044.390959ms)
+✔ remote AC-10 next: a place already taken is not checked again (2754.7655ms)
+✔ remote AC-10 place: two changes of one machine at once, one takes the place (3060.473625ms)
+✔ remote AC-11 place: a wake that comes too early leaves the change waiting (2834.902041ms)
+✔ remote AC-10 stop: the blocked end no-place lets a /devkit change run stop (5757.589209ms)
+✔ jira-entry AC-1 start answers task for a key in a project with no unfinished change, and creates nothing (38.544083ms)
+✔ jira-entry AC-2 start answers the same task for a browse link and a board link (89.305375ms)
+✔ jira-entry AC-5 start resumes the unfinished change that records the key, for the key and for its link (7991.190667ms)
+✔ jira-entry AC-5 start asks about other unfinished changes before a task, and carries the task (1264.472083ms)
+✔ jira-entry AC-5 a key whose only change is archived reads as a new task (51.066833ms)
+✔ jira-entry AC-8 start answers free text, a lower-case key, a change id and no text as before, with task null (1437.58925ms)
+✔ jira-entry AC-1 open --task writes the key line and the three quoted parts under Request, and nothing else of the task (2687.602083ms)
+✔ jira-entry AC-1 open --task without an acceptance-criteria field writes the key line, the title and the description (1274.400666ms)
+✔ jira-entry AC-1 open --task refuses an id that does not start with the key, and creates nothing (284.278042ms)
+✔ jira-entry AC-3 open --task refuses a task answer it cannot read, and creates nothing (328.668709ms)
+✔ jira-entry AC-5 open --task refuses a second change for a key whose change is unfinished (1450.2625ms)
+✔ jira-entry-followups AC-9 two open --task calls for one key at once create one change (3162.472667ms)
+✔ jira-entry-followups AC-9 open --task on the id of the key's own unfinished change answers task-taken (707.928958ms)
+✔ jira-entry AC-8 open without --task writes the request byte for byte as before (2149.469167ms)
+✔ jira-entry AC-4 next hands the grill of a task change with the task's key and link (1954.544916ms)
+✔ jira-entry AC-6 next carries writeBack once the pull request exists, for a change that records a task (1481.008458ms)
+✔ jira-entry AC-6 next carries no writeBack after the question was asked, for a change with no task, for a corrupt record, and on the archive branch (8084.691042ms)
+✔ jira-entry AC-6 next carries the task but no writeBack on a budget end held at the pull request (2804.321041ms)
+✔ jira-entry-followups AC-10 next carries no writeBack on a blocked end held at the pull request (1471.584917ms)
+✔ jira-entry AC-6 a pending question changes no decision (8123.943041ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107441.434875
+=== plugins/openspec/hooks/change-loop-remote.test.mjs: pass 107.5s
+pass 107.5s plugins/openspec/hooks/change-loop-remote.test.mjs
+suite: 1 files, 40 tests, 40 pass, 0 fail, 107.5s, concurrency 10
