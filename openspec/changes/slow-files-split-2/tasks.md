@@ -472,7 +472,7 @@ time (they do within 0.1 s for each of the four logs); the fake git is the defau
   `proof/same-bodies.txt`. Check: `git status --short` lists only these proof files, and no part or
   fixtures module as modified since phase 1 (a part edited after its log is run alone again and its
   log replaced) (AC-1, AC-2, AC-5).
-- [ ] 2.2 Conductor: the direct pair on the committed head (AC-4), as
+- [x] 2.2 Conductor: the direct pair on the committed head (AC-4), as
   `openspec/changes/archive/2026-11-29-fast-suite/proof/gate-pair.txt` did. Head `H` = `git rev-parse
   HEAD`. Two scratch worktrees under `/var/tmp/devkit-suite/` on new branches from `H`: probe-a commits
   one comment line in `plugins/openspec/hooks/change-loop.mjs` and one in a test of
@@ -493,7 +493,7 @@ time (they do within 0.1 s for each of the four logs); the fake git is the defau
   edited); no test pins either sentence (H-8). Above 180 s, the evidence's AC-4 row says
   so and the retro writes the roadmap follow-up line. Check: the proof file holds both runs with exit
   codes and the closing section (AC-4).
-- [ ] 2.3 Conductor: the two whole-suite runs `CONTRIBUTING.md` asks of a change to a fixtures module,
+- [x] 2.3 Conductor: the two whole-suite runs `CONTRIBUTING.md` asks of a change to a fixtures module,
   each once, alone, under the lock, the load low (below 7 when it starts), after the last merge of the base
   and before the first review round; their minutes are the ones H-8c lets a document state:
   `proof/whole-default-env.txt`, with no `TMPDIR` override and no `DEVKIT_*` or
