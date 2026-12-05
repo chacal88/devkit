@@ -1,0 +1,29 @@
+The step's answer, run at 82204b3b through the suite lock; exit 0.
+train-head: running node scripts/test-suite.mjs --own-files in /var/tmp/devkit-suite/devkit-train-head-meAhgM/head
+{
+  "version": 1,
+  "result": "passed",
+  "why": null,
+  "command": "node scripts/test-suite.mjs --own-files",
+  "base": "main",
+  "baseSha": "ed2bbf2abb3f9bedb2d113ea62525e87407c854b",
+  "branchHead": "82204b3bdbf9df0fc2f601a1a5b5b181eb5f1eff",
+  "head": "b2593b0db886f400b0acf3a670462deb72358c1f",
+  "adrs": [
+    "docs/adr/train-head-gate.md"
+  ],
+  "numbered": [
+    {
+      "from": "docs/adr/train-head-gate.md",
+      "to": "docs/adr/0045-train-head-gate.md"
+    }
+  ],
+  "conflicts": [],
+  "exit": 0,
+  "output": "openspec/changes/train-head-gate/proof/train-head.txt",
+  "tail": "(left out here; the run lines are in train-head.txt)",
+  "worktree": "/var/tmp/devkit-suite/devkit-train-head-meAhgM/head",
+  "removed": true,
+  "swept": [],
+  "error": null
+}

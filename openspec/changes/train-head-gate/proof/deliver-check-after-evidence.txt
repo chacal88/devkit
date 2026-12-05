@@ -1,0 +1,32 @@
+node plugins/openspec/hooks/deliver-check.mjs train-head-gate --json at 82204b3b, after evidence.md was written (exit 1: reviews and delivery still open); item 1 and next only.
+{
+  "head": "82204b3bdbf9df0fc2f601a1a5b5b181eb5f1eff",
+  "item1": {
+    "id": 1,
+    "name": "tasks",
+    "status": "met",
+    "reason": "all tasks ticked; 5 gate commands green in evidence.md; 1 proven by the train",
+    "details": {
+      "unticked": [],
+      "missingGates": [],
+      "evidence": "current",
+      "trainParts": [
+        "python3 scripts/check.py"
+      ],
+      "trainHead": {
+        "command": "node scripts/test-suite.mjs --own-files",
+        "row": "pass",
+        "paths": [],
+        "base": "main",
+        "adrs": [
+          "docs/adr/train-head-gate.md"
+        ]
+      }
+    }
+  },
+  "next": {
+    "step": "commit",
+    "reason": "uncommitted files in the change folder before the review round: openspec/changes/train-head-gate/approval.md, openspec/changes/train-head-gate/readiness.md, openspec/changes/train-head-gate/evidence.md",
+    "paths": []
+  }
+}

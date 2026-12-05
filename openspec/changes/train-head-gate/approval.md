@@ -1,10 +1,10 @@
-<!-- devkit-stage approval result=passed attempt=2 commit=424607645cb168ec112f4dfabc790aa6c4bea92e -->
+<!-- devkit-stage approval result=passed attempt=3 commit=82204b3bdbf9df0fc2f601a1a5b5b181eb5f1eff -->
 # Plan approval: train-head-gate
 
 - Status: APPROVED
-- Readiness: sha256:d6f816986131
-- Plan: sha256:f5b9a762ec43
+- Readiness: sha256:8fa986caf156
+- Plan: sha256:70cbe55626b8
 - Release note: sha256:90ca4c5f2414
 - Date: 2026-12-04
 - Owner's words: "`Coordinator, on the owner delegation "Você tem que responder. Eu não vou responder.": aprovo.`"
-- Note: re-approval of the revised plan (the pinned map tests and the narrowed H3, with git-seam.test.mjs in the files of the new train-head.mjs map key). Phases 2 and 3 and their gates now; the final evidence and review wait until train-ci-citation-allowlist is on main, then one merge of main.
+- Note: re-approval after the merge of origin/main at ed2bbf2a (train 41): text-only edits to design.md, proposal.md and tasks.md; readiness attempt 6. Gate, final evidence, review, pull request and boarding follow.
