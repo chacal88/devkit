@@ -1,0 +1,55 @@
+task 3.13, first run (TMPDIR=/var/tmp/devkit-suite): excerpt of its output, the failing tests and the suite line. The rerun with TMPDIR=/var/tmp is gate-phase-3.txt.
+
+32 selected lines
+✖ failing tests:
+
+test at plugins/openspec/hooks/test-suite.test.mjs:2328:1
+✖ train-failure-record AC-9 a failing test is reported with its file, full name and error, and only its file's TAP is kept (403.15458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'plugins/openspec/hooks/another.test.mjs',
+  +     null
+  -     'first > child'
+      ],
+      [
+        'plugins/openspec/hooks/bad.test.mjs',
+  +     null
+  -     'outer > inner'
+      ],
+  +   [
+  +     'plugins/openspec/hooks/good.test.mjs',
+  +     null
+  +   ]
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/test-suite.test.mjs:2339:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'plugins/openspec/hooks/another.test.mjs', null ], [ 'plugins/openspec/hooks/bad.test.mjs', null ], [ 'plugins/openspec/hooks/good.test.mjs', null ] ],
+    expected: [ [ 'plugins/openspec/hooks/another.test.mjs', 'first > child' ], [ 'plugins/openspec/hooks/bad.test.mjs', 'outer > inner' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-suite.test.mjs:2365:1
+✖ train-failure-record AC-9 a file that throws at load or leaves a file is reported with no test name and the end of its output or its names (374.20419ms)
+  AssertionError [ERR_ASSERTION]: the output is longer than the part kept
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/test-suite.test.mjs:2381:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+FAIL 37.7s plugins/openspec/hooks/test-suite.test.mjs
+suite: 32 files, 2936 tests, 2934 pass, 2 fail, 482.2s, concurrency 6

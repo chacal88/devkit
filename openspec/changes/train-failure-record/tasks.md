@@ -314,7 +314,7 @@ holds the implementation of this change's `reviews-check` delta.
 - [x] 5.7 Only when 5.6 split the file: `node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs`
   green, its output in `proof/test-tmp.txt` (a pull request that adds a test file under `plugins/` runs it
   by name; `--own-files` does not select it). Check: the file's line is `pass`.
-- [ ] 5.8 Conductor, the simulated train head (D-16): after the last commit outside `openspec/` and with
+- [x] 5.8 Conductor, the simulated train head (D-16): after the last commit outside `openspec/` and with
   no uncommitted file outside `openspec/`, run
   `node plugins/openspec/hooks/train-head.mjs --output openspec/changes/train-failure-record/proof/train-head.txt`
   from the worktree (its own script), as a background command of the tool, never with a shell `&`, its
