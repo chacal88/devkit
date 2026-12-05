@@ -4,7 +4,9 @@
 Change: `train-head-gate` · Date: 2026-12-04 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
 (`proposal.md`, `requirements.md`, `decisions.md`, `release.md`, `specs/delivery-train/spec.md`;
 the record is `docs/adr/train-head-gate.md`, cited `ADR [train-head-gate]`). Base: `origin/main` at
-`3635e699` (train 37), merged into the branch at `42460764`. Every path, function and line named here
+`3635e699` (train 37), merged into the branch at `42460764`. Review round 1 (`review.md`, at
+`d3a50cfd`) revised D-4, D-5, D-7, D-9, D-13 and D-14 and added D-16 and phase 4 of `tasks.md`, their
+lines read at `89981b8a`. Every other path, function and line named here
 is the tree at `42460764`; the merge changed no file under `plugins/` or `scripts/`, nor
 `openspec/config.yaml`, `CONTRIBUTING.md`, `docs/openspec-flow.md` or ADR 0022, so the line numbers
 read at `e5d78f9f` still hold. Exception: `origin/main` at `ed2bbf2a` (train 41,
@@ -40,7 +42,8 @@ See `proposal.md`, "Why". What the design builds on:
 - ADR 0041: production scripts under the suite folders spawn git only through `guard.mjs#spawnGit` /
   `execGit`; the tests of the train's merges and of worktree creation stay on real git (`realGit(t)`).
 - Consumer CIs download `deliver-check.mjs` alone with the modules it already imports
-  (release-at-merge D-3a): `deliver-check.mjs` gains no import.
+  (release-at-merge D-3a): `deliver-check.mjs` imports no new module (round 1 adds one name,
+  `readTrainSetting`, to its existing `guard.mjs` import, D-14).
 
 ## Goals / Non-Goals
 
@@ -48,7 +51,7 @@ See `proposal.md`, "Why". What the design builds on:
 condition and per labelled branch; the train's behaviour unchanged (its tests unchanged and green);
 the step proven on the real host early (the first task of phase 3, before the docs) and on this change's own head at its evidence.
 
-**Non-Goals:** the CI check `devkit-reviews` (D-14); a second runner for the train (D-9); sharing
+**Non-Goals:** a `train head` row asked by the CI check `devkit-reviews` (D-14); a second runner for the train (D-9); sharing
 the merge sentence of `rejoinBrief` (D-7); the leftover worktrees of the other machine.
 
 ## Decisions
@@ -99,8 +102,23 @@ passes the result to `tasksItem`; `train-head.mjs` calls the same export to deci
 
 ### D-4 The row: `trainHeadRow(text, command)` in `deliver-check.mjs`
 
-Reads the table rows of `evidence.md` with the existing `tableRows` (every line starting `|`, fences
-not skipped, as the gate rows are read today). A train-head row is a row whose first cell, trimmed
+Reads only the Gates table (review round 1, spec F1): `tableRows(gatesSection(text))`, with
+`gatesSection(text)` a new helper beside `tableRows` (not exported; `trainHeadRow` is its one caller):
+- a heading line is `#` to `######`, a space and its text; a section headed `Gates` (the text
+  trimmed, any case, nothing else: `#### Gates re-run at this commit` is not one) runs to the next
+  heading of the same or a higher level (as many `#` or fewer); every such section is read. So
+  `## Gates` and `### Gates` are read alike: the spec's "`## Gates` table" names the table, and every
+  real `evidence.md` heads it `### Gates` under `## Verification` (the schemas' templates, this
+  change's `evidence.md`, its `proof/verifier-*/evidence.md`, 83 archived ones);
+- a fence opens on a line whose trimmed start is three or more backticks or tildes and closes on a
+  line of the same character at least as long; an unclosed fence runs to the end of the text. A line
+  inside a fence is neither a heading nor a row;
+- no Gates section: no train-head row (`missing`).
+The ordinary gate matching of `tasksItem` keeps reading every `|` line (unchanged). The flow page's
+sentence `` The row is one of the `### Gates` table of `evidence.md` `` gains `` (a row outside a
+Gates section, or inside a fence, is not read) ``.
+
+A train-head row is a row whose first cell, trimmed
 and lowercased, starts `train head`, and one of whose cells includes `` `<command>` ``. Its result is
 its last cell: `/^pass/i` is `pass`, `/^fail/i` is `red`, `/^conflict/i` is `conflict`; any other
 last cell makes no train-head row. Answer: `{ row: 'pass' }` when any train-head row passes (as a
@@ -109,16 +127,18 @@ gate row is matched by any passing row); else the last `red` or `conflict` row i
 `red`), and `ranOn: { baseSha, branchHead }`, read from the last cell's
 `(base <hex>, branch <hex>)` (7 to 40 lowercase hex digits each; the verifier writes it on every row,
 D-11), `null` when the cell does not hold both; else `{ row: 'missing', paths: [] }`. Unterminated
-input: an empty text or one with no table is `missing`; a row with no closing `|` is split as
-`tableRows` splits it; an unclosed fence changes nothing (fences are not read). `ranOn` is read only
+input: an empty text, one with no table or no Gates section is `missing`; a row with no closing `|`
+is split as `tableRows` splits it; an unclosed fence hides everything after it. `ranOn` is read only
 from a failing row: a passing row's shas are recorded for the reader, never judged.
 
-### D-5 Item 1: `tasksItem(root, id, facts, { trainParts, trainHead = null })`
+### D-5 Item 1: `tasksItem(root, id, facts, { trainParts, trainHead = null, trainHeadApart = false })`
 
-With `trainHead` null nothing changes. With it set:
+With `trainHead` null and `trainHeadApart` false nothing changes. `trainHeadApart` (CI's caller,
+D-14) does point 1 alone: the ordinary gate matching skips train-head rows, nothing else. With
+`trainHead` set:
 1. the ordinary gate matching skips train-head rows (D-4's first-cell rule), so the simulated head's
    run never stands for the change's own `--own-files` row (the two layers, ADR [train-head-gate]
-   decision 7);
+   decision 7); the filter is `!((trainHead || trainHeadApart) && isTrainHeadRow(cells))`;
 2. **a failing row the branch has outgrown is set aside**: a `red` or `conflict` row whose `ranOn`
    is set, whose `baseSha` is an ancestor of `facts.head` and is not an ancestor of its
    `branchHead` (`gitOk(root, ['merge-base', '--is-ancestor', ...])`, the helper `staleness`
@@ -171,7 +191,8 @@ TH1. With stale evidence every state gives TH1, as today's `evidence !== 'curren
 `blocked`; the `left` row near the end (`state.items.find((i) => i.status !== 'met' ...)`) comes
 after `open-pr` and is reached only through TH1's gate; the `reviewsCheck` row asks items 1 to 4
 met; `boardedSet` judges a boarded head with `collectState`/`nextStep`, so a head without the row
-gets `verify`, not `boarded`, and is not taken; `deliver-check --ci` passes no `trainHead` (D-14);
+gets `verify`, not `boarded`, and is not taken; `deliver-check --ci` passes no `trainHead`, only
+`trainHeadApart` (D-14);
 the archive path's forced item 1 (`deliver-check.mjs:3338-3339`) carries no `trainHead`. Between
 `fix-defect` and `review`, TH2 then TH1 are the only rows that read `trainHead`; `review`,
 `open-pr`, `open-prs`, `push`, `boarded` and `enable-auto-merge` all come after TH1.
@@ -190,14 +211,20 @@ moves; the order of every existing row is kept.
 ### D-7 The hand-off: `change-loop.mjs` and `conduct-check.mjs`
 
 - `ROWS['fix-train-head'] = handOff('implementation', 'tdd-implementer')`.
-- New `trainHeadBrief(detail)`: red: `` the declared command `<command>` fails on the simulated train
-  head (origin/<base> with this branch joined as the train joins it; the join numbers the change's
-  ADR and rewrites its citations): find the test that reads text the join rewrites, fix it test first
-  so it holds on both heads, within the approved tasks ``; conflict: `` this branch conflicts with
-  origin/<base> on the simulated train head in <paths>: merge origin/<base> into the branch with
+- New `trainHeadBrief(detail, id)` (revised in round 1, architecture F2: the saved output, the row,
+  and a base merge for a red run). `<record>` is `` the step's output is in
+  openspec/changes/<id>/proof/train-head.txt and its `train head` row in
+  openspec/changes/<id>/evidence.md ``; `<merge>` is `` merge origin/<base> into the branch with
   `node release-merge.mjs --base <base>` when only release files conflict, else with
-  `git merge origin/<base>`, resolve those paths, and keep every test green ``. Both end
-  `; the evidence is recorded again after you`. After the implementer: a fix commit outside
+  `git merge origin/<base>` ``. Red: `` the declared command `<command>` fails on the simulated train
+  head (origin/<base> with this branch joined as the train joins it; the join numbers the change's
+  ADR and rewrites its citations); <record>. The usual cause is a test that reads text the join
+  rewrites: fix it test first so it holds on both heads, within the approved tasks. When the output
+  shows the failure comes from what origin/<base> brought, <merge> instead, and keep every test
+  green ``; conflict: `` this branch conflicts with origin/<base> on the simulated train head in
+  <paths>; <record>: <merge>, resolve those paths, and keep every test green ``. Both end
+  `; the evidence is recorded again after you`. `decide` passes `ctx.id` as the second argument to
+  every entry of `BRIEFS` (`rejoinBrief` ignores it). After the implementer: a fix commit outside
   `openspec/` stales the evidence (TH1); a merge of the base that leaves it current sets the
   failing row aside (D-5 point 2, TH1). Either way the checker's next step is `verify`, never
   `fix-train-head` again on the same row. After a merge of the base the loop does not hand that
@@ -213,7 +240,17 @@ moves; the order of every existing row is kept.
 - `conduct-check.mjs`: `SUBAGENT['fix-train-head'] = TDD`.
 - `plugins/openspec/skills/ship-change/SKILL.md`: one table row `` | `fix-train-head` | ... | ``
   that hands it to the implementer with `next.why`, `next.command`, `next.paths`, then the loop
-  goes on (`commit`, `verify`).
+  goes on (`commit`, `verify`). Round 1: its prompt names `openspec/changes/<id>/proof/train-head.txt`
+  and the `train head` row of `evidence.md` for both halves, and its `red` half says what the red
+  brief says (the usual cause, and the base merge when the output shows the failure comes from what
+  the base brought).
+- **The `verify` row of the same table** (round 1, code-quality F1 / architecture F1): after its
+  quoted prompt, `` When `next.trainHead` is set and the prompt does not already hold it, end the
+  prompt with "The `verify` hand-off's detail names `trainHead`: <next.trainHead as JSON>". ``. The
+  quoted words are the trigger of the verifier's bullet (D-11, unchanged), so a delivery driven by
+  `ship-change` alone records the row. Where the devkit loop appends this row's dispatch sentence to
+  its own brief (`step verify <json>`, which holds `trainHead` already, `devkit/SKILL.md` "For a
+  delivery step, append the dispatch sentence"), the condition is false and nothing is repeated.
 - No message key is added: the step is a hand-off, never an owner reply.
 
 ### D-8 The shared helper: `plugins/openspec/hooks/train-head.mjs`
@@ -302,7 +339,10 @@ calls `runTrainHead` and exits with `code`, so the function the tests call is th
 JSON (version 1): `result`, `why`, `command`, `base`, `baseSha` (`origin/<base>` after the fetch,
 the commit the branch is joined onto), `branchHead` (`facts.head`), `head` (the joined sha, null on
 a conflict or an error), `adrs` (D-2), `numbered` (`[{ from, to }]`: each unnumbered `adrs` path
-whose folder at `head` holds exactly one `<NNNN>-<slug>.md`), `conflicts`, `exit` (the command's),
+whose folder at `head` holds exactly one `<NNNN>-<slug>.md`; round 1, architecture F3: the step's
+`numberedAt` keeps its name and output but asks the rule's owner, `ownRecords(repoReader(root), head,
+records)` imported from `release-merge.mjs`, `records` the unnumbered paths as `{ from, folder, slug }`,
+each answer `{ from, to: path }`; no listing or name match of its own), `conflicts`, `exit` (the command's),
 `output`, `tail`, `worktree`, `removed: true`, `swept` (D-10), `error`. Exit 0 passed or not-needed,
 1 failed, 2 conflict, 3 error or usage, 128 + n interrupted. The runner is async so a signal can
 stop it; the train keeps its synchronous `runSuite` (alternative rejected: moving the train to the
@@ -406,16 +446,17 @@ git is read):
 | T2 | an unclosed quote is a problem naming `delivery-train-head`; an escaped final quote too; a value holding a pipe character is a `pipe` problem; an unclosed value holding one is the unclosed problem | D-1 unclosed, pipe |
 | T3 | `trainSetting` and `liveSetting` are unchanged by the key; `readTrainHeadSetting` reads the file, a missing file is none | D-1 isolation |
 | T4 | `addedAdrs`: an added `docs/adr/x.md` and `docs/decisions/0009-y.md` count; a modified ADR, a deleted one, `docs/adr/README.md`, `docs/adr/sub/z.md`, a `.txt` do not | D-2 each filter |
-| T5 | `addedAdrs` is `[]` with no base, no `origin/<base>`, a head in the base, and for a record the base added and the branch merged | D-2 each empty case |
+| T5 | `addedAdrs` is `[]` with no base, no `origin/<base>`, a head in the base, and for a record the base added and the branch merged; round 1 (code-quality F2): `[]` when `origin/main` is an unrelated history (a parentless commit made with `git commit-tree <tree of HEAD> -m unrelated`, `refs/remotes/origin/main` moved to it) while the branch adds `docs/adr/x.md` | D-2 each empty case, the no-merge-base guard |
 | T6 | `trainHeadOf`: null without train, without key, without added ADR; set with all three; throws `ShipConfigError` for an unclosed value and for a value holding a pipe character, each only with the train on, each message naming `devkit.delivery.train_head` and the value | D-3, AC-5 |
-| T7 | `trainHeadRow`: pass; fail is `red`; conflict with two backticked paths; first cell not `train head` is not one; command not named is not one; a pass among a fail wins; empty text and no table are `missing`; a row with no closing pipe; `ranOn` read from `(base <hex>, branch <hex>)` with 7 and with 40 digits, `null` when one sha is missing or not hex, `null` on a pass row | D-4 each branch |
+| T7 | `trainHeadRow`: pass; fail is `red`; conflict with two backticked paths; first cell not `train head` is not one; command not named is not one; a pass among a fail wins; empty text and no table are `missing`; a row with no closing pipe; `ranOn` read from `(base <hex>, branch <hex>)` with 7 and with 40 digits, `null` when one sha is missing or not hex, `null` on a pass row. Round 1 (spec F1): a pass row under `## Gates` and under `### Gates` is read; a fenced pass row inside Gates beside a `fail:` row of the Gates table is `red`; a pass row in another section's table (`### Acceptance` after Gates, `### Notes` before it) is `missing`; a `### Gates` heading inside a fence opens no section; an unclosed fence before Gates is `missing` (the old case "a fenced table reads pass" now expects `missing`); no Gates heading at all is `missing`; `#### Gates re-run` is no Gates section; two Gates sections are both read | D-4 each branch, `gatesSection` each rule |
 | T8 | `tasksItem` with `trainHead`: row missing is open with the reason; pass is met; a `train head` row alone does not stand for the own `--own-files` gate row; without `trainHead` the same evidence gives today's `details` and the `train head` row counts as before; set-aside (temporary repository on the fake git): a `conflict` row and a `red` row whose `baseSha` the branch merged after `branchHead` are `missing` with `setAside: 'merged-base'`; each is kept as written when `baseSha` is already in `branchHead` (a rerun on the same base), when the branch has not merged it, when a sha does not resolve, and when the row has no `ranOn` | D-5 1-4, AC-1, AC-4, AC-5 |
 | T9 | `nextStep`: TH2 `fix-train-head` for `red` and for `conflict` with current evidence, each detail; stale evidence with a red row gives `verify` carrying `trainHead`; **the missing row with current evidence, every task ticked, every ordinary gate row passing, every criterion row, approved current reviews and a clean folder** gives `verify` carrying `trainHead`, once with no pull request (where today's answer is `open-pr`) and once with an open one in a train project (where today's is `boarded`); the same state with a set-aside row gives `verify`, never `fix-train-head`; a pass row in that state gives the step the state gives without `trainHead` (`open-pr`); with `trainHead` absent the same states give today's steps (the third term of `gatesOpen` is false); a project with a train and no key never carries `trainHead` | D-6, AC-1, AC-4, AC-5 |
 | T10 | `collectState` on a train project: an ADR-adding change with the key needs the row; the same change without the key, a change with no ADR, and a project with the key and no train do not | AC-5, D-3 |
 | T11 | staleness: pass row current; `origin/main` moves with no merge: still current, no `verify`; a product commit: `verify` with `trainHead`; a base merge that changes the change's own lines: `verify` | AC-6 |
-| T12 | the loop: `decide` hands `fix-train-head` to `devkit-core:tdd-implementer` in `implementation` with the red brief and with the conflict brief; `actorOf('fix-train-head')` is the same agent | D-7 |
+| T12 | the loop: `decide` hands `fix-train-head` to `devkit-core:tdd-implementer` in `implementation` with the red brief and with the conflict brief; `actorOf('fix-train-head')` is the same agent. Round 1 (architecture F2): the expected strings are D-7's revised briefs for change `feat` (both name `openspec/changes/feat/proof/train-head.txt` and the `train head` row of `openspec/changes/feat/evidence.md`; the red one names the usual cause and the base merge); the `ship-change` `fix-train-head` row names `proof/train-head.txt`, the `train head` row and, in its `red` half, the merge of the base when the output shows the failure comes from it | D-7 |
 | T13 | live repository (T13a, phase 2): `readTrainHeadSetting(<repo>)` is `node scripts/test-suite.mjs --own-files`; (T13b, phase 3) the `ADRs:` line holds `ADR (\[train-head-gate\]|\d{4}) a change that adds an ADR runs ...amends 0022` followed by `;` or `)`; ADR 0022's header holds `- Amended by ADR (\[train-head-gate\]|\d{4}) \((\d{4}-)?train-head-gate\.md\)` and its Note | AC-7, D-12 |
-| T14 | texts: `pr-verifier.md` and its two copies name `trainHead`, the `train head` row, its three results, the `(base <sha>, branch <sha>)` tail, the no-row answer for every other result and that the step's answer changes no criterion row; the flow page's delivery-train section names `devkit.delivery.train_head`, `train-head.mjs`, `fix-train-head` and the setting aside of a failing row | AC-7, D-11 |
+| T14 | texts: `pr-verifier.md` and its two copies name `trainHead`, the `train head` row, its three results, the `(base <sha>, branch <sha>)` tail, the no-row answer for every other result and that the step's answer changes no criterion row; the flow page's delivery-train section names `devkit.delivery.train_head`, `train-head.mjs`, `fix-train-head` and the setting aside of a failing row. Round 1: "the rows pr-verifier writes are the rows the delivery checker reads" wraps each row in a `### Gates` table before `trainHeadRow` reads it (D-4); new case (code-quality F1): the `ship-change` `verify` row holds `next.trainHead`, `does not already hold it` and the quoted trigger, and that trigger, lowercased, is in `pr-verifier.md` and its two copies (so the row and the bullet cannot drift); the flow page holds D-14's new CI sentence | AC-7, D-7, D-11, D-14 |
+| T16 | CI (round 1, adr F1), on the fake git through `runCi` and `ciRepo`/`ciProve` of `deliver-check-fixtures.mjs` (gate `node -e 0`, config in the checkout, `origin/main` at the branch point so `GITHUB_BASE_REF=main` resolves): the branch adds `docs/adr/x.md`, `train: "npm test"` and `train_head: "node -e 0"`, evidence whose only row for `node -e 0` is a passing `train head` row: exit 1, item 1 names `` no passing row in evidence.md for `node -e 0` `` and has no `trainHead`; the same with the ordinary gate row too and no `train head` row: exit 0 (no row asked). As before, exit 0 with the train-head-only evidence: no `train_head`; `train_head` and no `train`; no added record. `ciTrainHeadApart`: false for each of those three; true with all three; true for an unclosed value with the train on (no throw) | D-14 each label, AC-5 |
 | T15 | `classifyJoin`: an `error` with conflicts and one without are `error` carrying the text and the paths; conflicts with a product path keep only the product paths; conflicts of release files only keep them all; no JSON uses the first stderr line; JSON with neither an error nor a path is the fallback text | D-8 each shape |
 
 Existing test edited (task 3.4): `guard.test.mjs`, `helper-conductor config: ...`, finds the 0044
@@ -465,20 +506,42 @@ children through `git-fake.mjs#spawnNode` / `spawnNodeSync`; projects from
 | H7 | step 1 in order: no train, no key, a change of a script that is not a devkit script, no added ADR: exit 0, `not-needed` with each `why`, nothing created; no active change, and two active changes on a branch that names neither: exit 3, `error` naming the case (the ambiguous one lists the names), nothing created; an unclosed `train_head` with the train on: exit 3 with the setting's text | D-9 1, AC-5 |
 | H8 | uncommitted product file: exit 3, nothing created; `origin` pointing at a missing repository: the fetch fails, exit 3, `error` names `git fetch`, nothing created | D-9 2, 3 |
 | H9 | SIGTERM while the command runs: exit 143, `interrupted`, the command's process gone, no worktree left; SIGINT: 130 | D-10, AC-3 |
-| H10 | sweep: a dead owner's worktree is removed and listed; a live owner's, one with no `owner.pid` and a foreign worktree are kept | D-10 each branch |
+| H10 | sweep: a dead owner's worktree is removed and listed; a live owner's, one with no `owner.pid` and a foreign worktree are kept. Round 1 (test-coverage F1, blocking), `train-head-gate H10 the step writes owner.pid naming itself, the file the sweep reads`: a step run through `step(p)` whose declared command is `test "$(cat ../owner.pid)" = "$PPID"` (the command runs in `<scratch>/head`; its shell's parent is the step) exits 0, `passed`, nothing left | D-10 each branch, the step's own write |
+| H14 | round 1 (test-coverage F3): the train's `build` turns a `JoinError` into a `TrainError` with the same text: `project({ train: 'true', files: { 'shared.txt': 'one\n' } })`, `addChange(p, 'alpha')` (boardable, with its pull request), and a `post-checkout` hook in the main checkout's `.git/hooks` that runs `case "$(basename "$PWD")" in train-*-run-*) echo x >> shared.txt ;; esac` (only the build's worktree, `train-<n>-run-<k>`, never the boarding's `board-<n>`): `departIn(p)` throws a `TrainError` whose message is `` joining #<number> (alpha) failed with exit 3: release-merge: uncommitted changes outside openspec/: shared.txt; commit them first ``, and `noScratch(p)` holds | D-8 the translation in `build` |
 | H11 | `--output` holds the whole output; `tail` its last 80 lines | D-9 6 |
 | H12 | a join exit 2 that carries only an error (the branch's `release.md` has no `packs:` line): exit 3, `error` holds the join's text, `head` null, no worktree left | D-9 5, D-8 `classifyJoin` |
 | H13 | a signal recorded before the spawn (`runTrainHead` called with `signals.received = 'SIGTERM'`, as the handler sets it during the join): exit 143, `interrupted`, the declared command (which writes a marker file) never ran, no worktree left | D-10 |
 
-### D-14 CI is unchanged
+### D-14 CI keeps the two layers and asks for no row (revised in round 1, adr F1)
 
-`deliver-check --ci` (`checkOne`, `judgeBoarded`, `ciTrainParts`) passes no `trainHead`, so
-`devkit-reviews` judges a change and a train as today (ADR 0022 decisions 5 and 6; ADR
-[train-head-gate] decision 7). The row is held by the delivery checker the loop and the train's
-boarding run (`boardedSet` judges each head with `collectState`/`nextStep`). A hand-typed
-`gh pr create` is held by `guard.mjs`'s review check as today. Alternative rejected: reading the key
-from the default branch in CI as `ciTrainParts` does: a second reader of the setting and a change to
-what the required check fails on, which the requirements do not ask.
+`devkit-reviews` asks for no `train head` row: the row is held by the delivery checker the loop and
+the train's boarding run (`boardedSet` judges each head with `collectState`/`nextStep`), and a
+hand-typed `gh pr create` by `guard.mjs`'s review check, as before. But for a change the local checker
+asks the row of, a `train head` row stands for no gate row in CI either (ADR [train-head-gate]
+decision 7, ADR 0036 decision 4, the spec's "That row SHALL not stand for any gate row of the
+change's own head"):
+- new export `ciTrainHeadApart(root, facts)` in `deliver-check.mjs`: `trainHeadOf(root, facts,
+  { trainOn: readTrainSetting(root).suite !== null }) !== null`, the local predicate itself (D-3), so
+  CI and the local checker set the rows apart for the same changes: the train on, the key declared
+  and the branch adding a record. A `ShipConfigError` (a refused value with the train on) is `true`
+  in CI, never a failure of its own. `checkOne` calls it and passes `tasksItem(root, id, facts,
+  { trainParts, trainHeadApart: ciTrainHeadApart(root, facts) })`; `checkOne` is the one judge of a
+  change's pull request, of each change of a several-changes one (`runSeveral`) and of each boarded
+  change of a train's (`judgeBoarded`, its `facts` at the train's base), so all three follow. No
+  `trainHead` is passed, so no row is demanded and no `details.trainHead` appears.
+- **Source: the checkout's own `openspec/config.yaml`** (the pull request's head; for a boarded
+  change, its head's worktree), the file the local checker reads. `ciTrainParts` reads the default
+  branch instead because its parts waive rows and a pull request must not grant itself a waiver; this
+  rule only tightens the matching, so the checkout is safe, and it keeps CI and the local checker on
+  one source. A consumer CI downloads `guard.mjs`, `deliver-check.mjs` and `merge-setup.mjs`
+  (`plugins/openspec/skills/devkit/templates/devkit-reviews.yml`): both readers are in `guard.mjs`;
+  `readTrainSetting` joins `deliver-check.mjs`'s existing import line from it (no new module; the test
+  `delivery-train P11: --ci on a train pull request loads and judges from a folder holding only the
+  three downloaded files` proves the load).
+- No key, no train, or no added record: `trainHeadApart` is false and CI judges as before (AC-5).
+- `docs/openspec-flow.md`: its sentence `` `devkit-reviews` judges a change and a train as without the
+  key. `` becomes `` `devkit-reviews` asks for no `train head` row; for a change that needs one, such
+  a row stands for no gate row there either. ``
 
 ### D-15 Proofs on the real host
 
@@ -610,6 +673,65 @@ what the required check fails on, which the requirements do not ask.
      judged with the row. Once a released devkit-openspec and devkit-core hold this change, the
      addendum is dropped.
 
+### D-16 Review round 1 fixes (phase 4)
+
+The nine confirmed blocking and important findings of `review.md` round 1; the refuted one
+(test-coverage F2, `--no-renames`) and every nit stay open. The spec delta is not edited: D-4's
+Gates-only reading is what its "`## Gates` table" says, and D-14 brings CI to its "That row SHALL not
+stand for any gate row of the change's own head" without asking for a row.
+
+| Finding | Fix | Where |
+|---|---|---|
+| test-coverage F1 (blocking) | H10 case on the step's own `owner.pid` | D-13 H10 |
+| code-quality F2 | T5 case on an unrelated `origin/main` | D-13 T5 |
+| test-coverage F3 | H14, a departure whose join cannot run | D-13 H14 |
+| architecture F3 | `numberedAt` asks `ownRecords` | D-9 |
+| code-quality F1, architecture F1 (blocking) | the `verify` row hands `next.trainHead` | D-7, T14 |
+| spec F1 | `trainHeadRow` reads only the Gates sections | D-4, T7, T14 |
+| adr F1 | `checkOne` sets train-head rows apart for a change the local checker asks the row of | D-5, D-14, T16 |
+| architecture F2 | the red and conflict briefs name the output and the row; red allows a base merge | D-7, T12 |
+
+**Each new test, proven by mutation** (a scratch copy of the worktree under `/private/tmp`, never an
+edit reverted in the worktree; the named test file is run alone there with the change, red, then
+without it, green; output in `proof/mutations-round-1.txt`):
+
+| Test | Mutation | Red because |
+|---|---|---|
+| H10 `owner.pid` case | delete `writeFileSync(join(scratch, OWNER_FILE), ...)` in `runTrainHead`; then write `process.ppid` in it | `cat` fails or the pid differs: the step answers `failed` |
+| T5 unrelated history | drop the `merge-base` term of the first guard of `addedAdrs` | the three-dot diff fails (`no merge base`) and `addedAdrs` throws |
+| H14 | `throw e` in place of `throw new TrainError(e.message)` in `build` | `departIn` throws a `JoinError`, not a `TrainError` |
+| T7 Gates cases | `gatesSection` returns `text`; then the fence rule removed; then the level rule fixed to `###` | the other-section case, the fenced case and the `## Gates` case go red in turn |
+| T14 `verify` row case | delete the `next.trainHead` sentence from the row | the row lacks `next.trainHead` |
+| T16 | drop the `trainHeadApart` term of the filter; then `ciTrainHeadApart` returns true; then it passes `trainOn: true`; then it catches nothing | the declared case exits 0; the no-key and no-record cases exit 1; the no-train case exits 1; the unclosed case throws |
+| T12 | `trainHeadBrief` without `<record>`; then without the red base-merge clause | the expected brief is not included |
+
+The `numberedAt` change is behaviour-free: its proof is H4 (`numbered names only an unnumbered record
+whose folder holds exactly one numbered file of its name`) and H5 unchanged and green.
+
+**Map.** `train-head.mjs` now imports `release-merge.mjs`, and `train-head.test.mjs` runs the join
+(`release-merge.mjs --merge`) and now `ownRecords`: `plugins/openspec/hooks/train-head.test.mjs` joins
+the `files` list of `plugins/openspec/hooks/release-merge.mjs` in `scripts/test-map.json` (not
+`direct`). No test is added or moved; `train-head-gate.test.mjs` is already linked to
+`deliver-check.mjs`, `change-loop.mjs` and `ship-change/SKILL.md`, and `train-head.test.mjs` to
+`train-loop.mjs` and `train-head.mjs`. That key is in no list of `test-suite.test.mjs` (`KEPT_HUB_READERS`,
+`HUB_DROPPED` and `HUB_OWN` name the six hubs only; the readers check is by inclusion).
+
+**Tests that pin the rules replaced** (searched by `trainHeadRow`, `tableRows`, `trainHeadBrief`,
+`find the test that reads text the join rewrites`, `Verify change`, `judges a change and a train`,
+`--ci`, `trainParts`, `numberedAt`, `numbered`, `JoinError`):
+- `train-head-gate.test.mjs` T7 "a row with no closing pipe is read": its fenced-table case expected
+  `pass`, now `missing` (D-4). T14 "the rows pr-verifier writes ...": bare rows, now wrapped in a
+  `### Gates` table. T12: the two brief strings, rewritten to D-7's. Each is edited in the task of its
+  fix.
+- Hold, not edited: T8 to T11 (their evidence is built by `table()`, headed `### Gates`, and
+  `tasksItem` without `trainHeadApart` is unchanged); `delivery-train-after.test.mjs` P11 (`--ci`, no
+  `train_head` in any fixture); `deliver-check-cli.test.mjs` `--ci` tests (no train);
+  `change-loop-compozy.test.mjs` dispatch-sentence tests (the rows keep their step names);
+  `deliver-check-cli.test.mjs` `format: ship-change names every next.step`; H3 and H4. No other test
+  reads the `verify` or `fix-train-head` row text, or `trainHeadRow`.
+- The test-coverage nit F4 suggested pinning "`--ci` judged as without the key"; D-14 replaces that
+  rule, and T16 pins the new one.
+
 ## Risks / Trade-offs
 
 - [The host's sandbox refuses the worktree under the temporary folder or the main `.git`] → D-15
@@ -666,9 +788,11 @@ Repository: config, docs, ADR 0022, the test map. No frontend, no data store, no
 `plugins/openspec/hooks/guard.test.mjs`, `plugins/openspec/hooks/test-suite.test.mjs`,
 `scripts/test-map.json`, `openspec/config.yaml`,
 `docs/openspec-flow.md`, `CONTRIBUTING.md`, `docs/adr/0022-reviewed-changes-leave-on-a-delivery-train.md`.
-Delete: none.
+Delete: none. Phase 4 (D-16) modifies again `deliver-check.mjs`, `train-head.mjs`, `change-loop.mjs`,
+`ship-change/SKILL.md`, `docs/openspec-flow.md`, `train-head-gate.test.mjs`, `train-head.test.mjs` and
+`scripts/test-map.json`, and adds `openspec/changes/train-head-gate/proof/mutations-round-1.txt`.
 
-**Estimate.** Optimistic 18.5 h, likely 27 h, pessimistic 40 h.
+**Estimate.** Optimistic 18.5 h, likely 27 h, pessimistic 40 h; phase 4 adds 4 / 6 / 9 h.
 
 | Component | Hours | Type | Risk |
 |---|---|---|---|
@@ -683,6 +807,11 @@ Delete: none.
 | Verifier text and generated copies (D-11), T14 | 1 | Documentation | LOW |
 | Config, flow page, README, CONTRIBUTING, ADR 0022, the `ADRs:` pins (D-12), T13 | 2 | Documentation | LOW |
 | `proof/scratch-project.sh` and the verifier real runs in four scratch projects (D-15, four cases and the merge follow-on) | 3 | Testing | MEDIUM |
+| Round 1: H10, T5, H14 (test-only) and `numberedAt` on `ownRecords` (D-16) | 1.5 | Testing | LOW |
+| Round 1: Gates-only reading, T7, T14 (D-4) | 1 | Core | LOW |
+| Round 1: CI rows apart, `ciTrainHeadApart`, T16, flow sentence (D-14) | 1.5 | Core | MEDIUM |
+| Round 1: the `verify` row, the briefs and the `fix-train-head` row, T12, T14 (D-7) | 1 | Integration | LOW |
+| Round 1: mutation proofs and lone runs of the touched test files (D-16) | 1 | Testing | LOW |
 
 **Risks (probability × impact, mitigation).** Host sandbox refuses the worktree: LOW × HIGH, D-15 (a)
 at the start of phase 3. Process group not killed on the host: MEDIUM × MEDIUM, H9 and D-15 (d). Merge conflicts
@@ -695,7 +824,13 @@ the implementer as a conflict: LOW × MEDIUM, `classifyJoin`, T15 and H12. The i
 cannot produce the AC-7 row: HIGH × HIGH if unaddressed, mitigated by D-15's worktree loop and the
 verifier's brief addendum. A scratch project that stops before `verify` (a merge setup read from
 GitHub, a scratch change that fails `openspec validate --strict` at the loop's `merge-check`):
-LOW × HIGH, D-15's `model: trunk` and the script's own validate, both seen while planning.
+LOW × HIGH, D-15's `model: trunk` and the script's own validate, both seen while planning. Round 1:
+CI refuses a pull request whose gate rests on a `train head` row alone for a change that needs the row:
+LOW × LOW, the verifier writes the change's own gate row beside it (D-11), and T16 names the refusal.
+`train-head.mjs` importing `release-merge.mjs` loads its module graph in the step: LOW × LOW,
+`conduct-check.mjs` already imports it, it runs `main` only as the entry script
+(`release-merge.mjs:799`), and H4 to H14 run the step. A sibling edit of `deliver-check.mjs`'s
+`guard.mjs` import line conflicts with D-14's added name: LOW × LOW, a one-line merge keeping both.
 
 **Assumptions.** `release-merge.mjs --merge` numbers a noted change's ADR and rewrites its citations
 in a detached worktree as on a train branch (its header, lines 1-8; ADR 0040 decision 1; seen in

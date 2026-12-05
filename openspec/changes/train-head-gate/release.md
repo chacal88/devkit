@@ -25,8 +25,10 @@ marketplace: minor
   refuses the change's release note or manifests is an error of the step, never a conflict. A
   command holding a `|` is refused, since no evidence cell can hold it. The train's build joins
   each boarded head through the same helper, with no change to what it runs or records. The row goes
-  stale with the rest of the evidence; the base moving alone asks for no new run. A project without the
-  key, a project without a train and a change that adds no record behave as before.
+  stale with the rest of the evidence; the base moving alone asks for no new run. `devkit-reviews`
+  asks for no `train head` row; for a change that needs one, such a row stands for no gate row there
+  either. A project without the key, a project without a train and a change that adds no
+  record behave as before.
 - **devkit-core**: the `pr-verifier` agent runs the simulated-head step the `verify` hand-off names and
   records its row, with the base and branch commits of the run, and its output under `proof/`; an
   answer other than passed, failed or conflict writes no row and is reported as a defect.

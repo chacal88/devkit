@@ -53,8 +53,10 @@ cycle, before its pull request.
   its entry by name instead, so sibling changes that append entries keep it green.
 
 Non-goals: running the whole suite on the simulated head; changing what the train runs, how it
-bisects or what it records (sibling changes `train-failure-record`, `train-draft-boarding`); the
-`devkit-reviews` CI check (unchanged, ADR 0022 decisions 5 and 6); removing the three leftover
+bisects or what it records (sibling changes `train-failure-record`, `train-draft-boarding`); a
+`train head` row asked by the `devkit-reviews` CI check (it asks none, ADR 0022 decisions 5 and 6;
+for a change that needs one, such a row stands for no gate row there either, `design.md` D-14, from
+review round 1); removing the three leftover
 worktrees on the other machine or ticking `train-sim-worktrees`; any change for a project without
 the key or a change that adds no ADR.
 
@@ -92,8 +94,8 @@ None.
 - `plugins/compozy` (devkit-compozy, patch): the generated `kit/templates/agents/pr-verifier/AGENT.md`;
   `.compozy/agents/pr-verifier/AGENT.md` follows it.
 - Repository: `openspec/config.yaml`, `docs/openspec-flow.md`, `CONTRIBUTING.md`, ADR 0022's header.
-- Consumers: none without the key. A consumer CI that downloads `deliver-check.mjs` alone is
-  unaffected: it gains no import.
+- Consumers: none without the key. A consumer CI that downloads `deliver-check.mjs` with `guard.mjs`
+  and `merge-setup.mjs` is unaffected: it imports no new module.
 
 Dependencies: `git-seam-tests` (archived, ADR 0041: the seam the new script uses); the join of
 `release-merge.mjs --merge` (ADR 0034, ADR 0040). The pull request boards only after
