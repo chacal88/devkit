@@ -122,7 +122,7 @@ Two new test files, each with the header of its source file adapted (`// Tests f
   `:447`, `:480` (split), `:514`, `:528` (split), `:560`, `:575`, `:587`, `:597`, `:608`, `:621`,
   `:667`, `:679`, `:693`, `:702`, `:716`, `:741`, `:754`; from `conduct-check-sessions.test.mjs`
   `:22` (split), `:348`, `:362`, `:369`, `:440`, `:452`, `:462`, `:472`, `:478`, `:491`, `:508`,
-  `:512`. 29 tests.
+  `:512`. 29 moved tests, plus the two new ones of D-13 (G-1 and G-19): 31 tests.
 - `plugins/openspec/hooks/delivery-row-release.test.mjs`: from `conduct-check-release.test.mjs`
   `:38`, `:47`, `:59`, `:69`, `:85`, `:103`, `:119`, `:134`, `:214`, `:224`, `:233`, `:241`, `:248`,
   `:260`, `:271`. 15 tests.
@@ -525,7 +525,7 @@ mutation reverted (`git diff --stat` empty for the mutated file afterwards). All
 
 | Id | Guard (stays or moves) | Test(s) | Mutation that must fail it |
 | --- | --- | --- | --- |
-| G-1 | `deliveryRow` returns the plain row with the report's facts for `disable-auto-merge` | `release-merge-conflict 13` (moved) | delete the `disable-auto-merge` early return |
+| G-1 | `deliveryRow` returns the plain row with the report's facts for `disable-auto-merge` | new in `delivery-row.test.mjs`: `delivery-row: auto-merge still on is switched off before an ADR number the base took is renumbered` (auto-merge on plus an ADR number clash; control: the same repository with auto-merge off gives `renumber-adr`). The moved `release-merge-conflict 13` passes under this mutation: without an ADR clash no override applies to `disable-auto-merge` | delete the `disable-auto-merge` early return |
 | G-2 | `rejoin-train` carries `base: ctx.base` | `T118` (moved) | drop `base: ctx.base` |
 | G-3 | the ADR clash is checked first | `upfront AC-11 adr: a number the base gave another file is renumbered ...` (moved; negatives: `no clash gives no step`, `the same file on both gives no step`, `an unresolvable base gives no step`) | make `adrClash` return `undefined` |
 | G-4 | a noted change takes `assignConflict`, an old-rule one `releaseConflict` | `release-note AC-4 conduct: a noted change in a release-only conflict gets assign-release ...`, `conduct: a change PR in conflict only in release files is resolve-release-conflict ... (AC-6)` (moved) | swap the two branches of the `noted ?` test |
@@ -533,7 +533,7 @@ mutation reverted (`git diff --stat` empty for the mutated file afterwards). All
 | G-6 | `actorOf` gives `assign-release` to the main session | `release-note AC-4 conduct: actorOf gives assign-release to the main session` (moved), `change-loop-guard-modes.test.mjs:545` | move `assign-release` out of `MAIN` |
 | G-7 | an unmapped step stops with `unknown step <name>` | `conduct: a deliver-check step with no actor mapping stops ...` (moved) | change the fallback's reason text |
 | G-8 | `deliveryStep`'s `answer`, `ready` and `stop-plan-mode` corrections | `conduct: deliveryStep maps every deliver-check step ...` (moved) | delete the `answer` correction |
-| G-9 | the delivery row never fetches (new assertion in `fresh-base-check 9`, `change-loop-release-note.test.mjs`): the header of `delivery-row.mjs` says `never fetches`, and its source does not match `/['"]fetch['"]/` (a quoted `fetch` argument to git) | same test | add `execGit(root, ['fetch', 'origin'])` to `resolves` |
+| G-9 | the delivery row never fetches (new assertion in `fresh-base-check 9`, `change-loop-release-note.test.mjs`): the header of `delivery-row.mjs` says `never fetches`, and its source does not match `/['"]fetch['"]/` (a quoted `fetch` argument to git) | same test | add `execGit(root, ['fetch', 'origin'])` to `resolves`. This proof runs the one test, never the whole file (under the mutation a later wait test of that file never ends): `node --test --test-name-pattern 'fresh-base-check 9:' plugins/openspec/hooks/change-loop-release-note.test.mjs`, control exit 0, mutated exit 1 |
 | G-10 | parity `SECTION_RE` and `TASK_RE` with `deliver-check.mjs` | new `guard.test.mjs` tests named `check.py panel parity: ...`: positive (the repository's own `grammar.ts`, `deliver-check.mjs` and `guard.mjs` copied into the temp tree gives no parity problem); negative (a `grammar.ts` with a changed `SECTION_RE`); negative (a `grammar.ts` without `TASK_RE`) | in `check.py`, delete the `expect_literal("SECTION_RE", ...)` line: the changed-`SECTION_RE` test fails |
 | G-11 | parity `CHANGE_ID_RE` with `guard.mjs` | new: positive; negative changed literal; negative `guard.mjs` missing (`not found`) | in `check.py`, point `CHANGE_ID_RE` at `deliver-check.mjs`: the positive test fails |
 | G-12 | parity `NOT_IDS` with `deliver-check.mjs#locateChange` | new: positive; five negatives: extra name in `grammar.ts`; changed name in `locateChange`; missing anchor; missing `NOT_IDS`; missing `deliver-check.mjs` (named, no longer silent) | in `check.py`, return before the `NOT_IDS` comparison: the four negatives that only the `NOT_IDS` comparison reports fail (extra name, changed name, missing anchor, missing `NOT_IDS`); the fifth, missing `deliver-check.mjs`, still fails through `SECTION_RE`'s "not found" and is proven by its own mutation: delete the new "not found" branch of the `NOT_IDS` comparison and assert that the test, which checks for a problem line naming `NOT_IDS`, fails |
@@ -682,7 +682,7 @@ The change's own plan and proof files are not counted; task 5.7 compares this li
   (the conduct spawn goes), `release-tags.test.mjs:625` (message), `deliver-check-archive-summary.test.mjs:356`
   (name), `guard.test.mjs:1147-1156` (README pins), `test-suite.test.mjs` (`:41`, `:180`, `:1186`, `:1216`,
   `:1277-1284`, `:1292`, `:1308`, `:2168`, `:2203`); added: G-10 to G-13 in `guard.test.mjs`, G-14 in
-  `release-note.test.mjs`. (Phase 1 also adds G-19 in `delivery-row.test.mjs`.)
+  `release-note.test.mjs`. (Phase 1 also adds the G-1 and G-19 tests in `delivery-row.test.mjs`.)
 - Phase 3: `devkit-kit.test.mjs` `:37`, `:55`, `:75`, `:114-123` (argument), `:223`, `:311` (name);
   added G-15.
 - Phase 4: deleted `report.test.tsx` (the whole file); `panel.test.tsx`, `model.test.tsx`,

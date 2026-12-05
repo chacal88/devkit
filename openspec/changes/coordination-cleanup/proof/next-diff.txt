@@ -1,0 +1,23 @@
+R-1 (design.md D-14): change-loop.mjs next --change scratch-<case> --lang en, base (/private/tmp/cc-r1-base, origin/main) against the branch worktree.
+The only substitution before the comparison: the checkout root is replaced by <checkout>.
+
+## first
+base build:   HEAD da3f073d91417597ba0be9268701268fb82abe95 origin/main db0b8ef29e6dcaac09e096724f854fa4d68ef675
+branch build: HEAD da3f073d91417597ba0be9268701268fb82abe95 origin/main db0b8ef29e6dcaac09e096724f854fa4d68ef675
+SHAs equal: yes
+cmp of the substituted outputs: exit 0 (equal)
+expected values held by both: "kind": "grill", "stage": "requirements"
+
+## implement
+base build:   HEAD 7836df2c7894dc574a11da33996067765a173c51 origin/main db0b8ef29e6dcaac09e096724f854fa4d68ef675
+branch build: HEAD 7836df2c7894dc574a11da33996067765a173c51 origin/main db0b8ef29e6dcaac09e096724f854fa4d68ef675
+SHAs equal: yes
+cmp of the substituted outputs: exit 0 (equal)
+expected values held by both: "step": "implement", "agent": "devkit-core:tdd-implementer"
+
+## adr-clash
+base build:   HEAD bf33862fe18e2e420affb4dcbed8cdd0d75b8aeb origin/main 2a5eb2fac60b5e629317788f059ceb3283b8453b
+branch build: HEAD bf33862fe18e2e420affb4dcbed8cdd0d75b8aeb origin/main 2a5eb2fac60b5e629317788f059ceb3283b8453b
+SHAs equal: yes
+cmp of the substituted outputs: exit 0 (equal)
+expected values held by both: "step": "renumber-adr"

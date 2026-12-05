@@ -13,7 +13,8 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { put, commitAll, roundRepo, simGitHub } from './test-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
-import { deliveryRow, actorOf, conductState } from './conduct-check.mjs';
+import { deliveryRow, actorOf } from './delivery-row.mjs';
+import { conductState } from './conduct-check.mjs';
 import * as deliver from './deliver-check.mjs';
 import { MESSAGES, render, decide, exitCodeOf, gateOf, unfinished } from './change-loop.mjs';
 import {

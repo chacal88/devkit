@@ -1,9 +1,9 @@
-<!-- devkit-stage approval result=passed attempt=1 commit=e6493c377736bbabae7fc4936bfe0cd178b403bd -->
+<!-- devkit-stage approval result=passed attempt=2 commit=f0ab029c8bbbc3da63eea292018f4467f8bea099 -->
 # Plan approval: coordination-cleanup
 
 - Status: APPROVED
-- Readiness: sha256:61d735dc7e6c
-- Plan: sha256:21dee15aa901
+- Readiness: sha256:9600395b96c3
+- Plan: sha256:6a58bb6afc8c
 - Release note: sha256:43771801971c
 - Date: 2026-12-05
-- Owner's words: "`Você tem que responder. Eu não vou responder.` (delegated: the coordinator answered `aprovo`, relayed from the coordinating session, not typed in this one)"
+- Owner's words: "`'Você tem que responder. Eu não vou responder.' (delegated re-approval: the coordinating session answered 'aprovo o plano revisado ... desde que a nova prontidão passe sem escopo além disso', relayed,`"

@@ -19,18 +19,6 @@ fakeGitFile();
 
 const appEnv = { ...cleanEnv, DEVKIT_HOST: 'app' };
 
-test('conduct: under the app host implement is a session row of tdd-implementer; under cli it is the subagent', () => {
-  assert.deepEqual(actorOf('implement', 'app'), { actor: 'session', agent: TDD });
-  assert.deepEqual(actorOf('implement', 'cli'), { actor: 'subagent', agent: TDD });
-  assert.deepEqual(actorOf('implement'), { actor: 'subagent', agent: TDD });
-  assert.equal(actorOf('commit', 'app').actor, 'subagent', 'only implement becomes a session');
-  const app = deliveryStep({ id: 'x' }, REPORT({ step: 'implement' }, { host: 'app' }));
-  assert.deepEqual([app.next.actor, app.next.agent, app.state], ['session', TDD, 'ready to run: implement']);
-  const cliRow = deliveryStep({ id: 'x' }, REPORT({ step: 'implement' }, { host: 'cli' }));
-  assert.equal(cliRow.next.actor, 'subagent');
-  assert.equal(deliveryStep({ id: 'x' }, REPORT({ step: 'implement' })).next.actor, 'subagent', 'no host means cli');
-});
-
 test('conduct: app host: a change at implement has next.actor session, and running when its id is in --busy', () => {
   const t = lites(['a', 'b']);
   let res = t.state({ env: appEnv });
@@ -330,59 +318,6 @@ test('conduct: unfinished names the dirty paths and the half-done phase together
 
 // ---------------------------------------------------------------- the CI pin (release-rebase-pin)
 
-const PIN_DOC = 'docs/openspec-flow.md';
-
-// A round whose change and origin both edit CHANGELOG.md and docs/openspec-flow.md.
-function pinConflictRepo({ change, origin }) {
-  const t = roundRepo({
-    roadmap: roadmapOf(['Round 1: x', '- [ ] b']),
-    files: { 'CHANGELOG.md': '# c\n', [PIN_DOC]: pinDoc('0.10.0') },
-  });
-  const b = t.addWt('b');
-  readyChange(b, 'b', { files: { 'CHANGELOG.md': '# c\nchange edit\n', [PIN_DOC]: change } });
-  t.commitOrigin({ 'CHANGELOG.md': '# c\norigin edit\n', [PIN_DOC]: origin }, 'origin edits');
-  openPr(t, b, 'b', { mergeable: 'CONFLICTING' });
-  return { t, b };
-}
-
-test('conduct pin: a change PR whose only conflicts are release files and the CI pin is resolve-release-conflict, and nothing is touched (AC-1)', () => {
-  const { t, b } = pinConflictRepo({ change: pinDoc('0.10.1', { bottom: 'BOTTOM B' }), origin: pinDoc('0.11.0', { top: 'TOP A' }) });
-  const head = headOf(b);
-  const status = git(b, 'status', '--porcelain');
-  const { value: c, left } = underOwnTmp(() => byId(t.state(), 'b'));
-  assert.deepEqual(planStep(c), ['resolve-release-conflict', 'subagent']);
-  assert.deepEqual(c.next.paths, ['CHANGELOG.md', PIN_DOC]);
-  assert.match(c.next.reason, /and the CI pin/);
-  assert.equal(headOf(b), head);
-  assert.equal(git(b, 'status', '--porcelain'), status);
-  // The state read also makes the folder of its fake gh (devkit-gh-*, the harness's own); the invariant is the pin folder.
-  assert.deepEqual(left.filter((f) => f.startsWith('devkit-pin-')), [], 'the state read leaves no devkit-pin-* folder');
-});
-
-test('conduct pin: both sides editing one paragraph of docs/openspec-flow.md is resolve-base-conflict (AC-2)', () => {
-  const { t } = pinConflictRepo({ change: pinDoc('0.10.1', { top: 'TOP B' }), origin: pinDoc('0.11.0', { top: 'TOP A' }) });
-  const c = byId(t.state(), 'b');
-  assert.deepEqual(planStep(c), ['resolve-base-conflict', 'subagent']);
-  assert.deepEqual([c.next.paths, c.next.others], [['CHANGELOG.md', PIN_DOC], [PIN_DOC]]);
-});
-
-test('conduct pin: an archive PR conflicting in the CI pin only is resolve-release-conflict, beyond the pin it is resolve-base-conflict (AC-3)', () => {
-  const retro = `# Retro: b\n\n## Proposed updates\n\n### \`${PIN_DOC}\` (process-friction)\nSummary of ${PIN_DOC}.\n- before: old\n+ after: new\n- Answer: approved\n- Applied: yes\n`;
-  const retroPath = 'openspec/changes/archive/2026-11-09-b/retro.md';
-  const conflict = (mine, theirs) => {
-    const { t, wt } = archiveRepo({ files: { [PIN_DOC]: pinDoc('0.10.0') }, archiveFiles: { 'CHANGELOG.md': '# c\narchive edit\n', [PIN_DOC]: mine, [retroPath]: retro } });
-    t.commitOrigin({ 'CHANGELOG.md': '# c\norigin edit\n', [PIN_DOC]: theirs }, 'origin edits both');
-    archiveGh(t, wt, 'b', [ARCHIVE_PR({ headRefOid: headOf(wt), mergeable: 'CONFLICTING' })]);
-    return byId(t.state(), 'b');
-  };
-  const pinOnly = conflict(pinDoc('0.10.1', { bottom: 'BOTTOM B' }), pinDoc('0.11.0', { top: 'TOP A' }));
-  assert.deepEqual(planStep(pinOnly), ['resolve-release-conflict', 'subagent']);
-  assert.ok(pinOnly.next.paths.includes(PIN_DOC));
-  const beyond = conflict(pinDoc('0.10.1', { top: 'TOP B' }), pinDoc('0.11.0', { top: 'TOP A' }));
-  assert.deepEqual(planStep(beyond), ['resolve-base-conflict', 'subagent']);
-  assert.deepEqual([beyond.next.others, beyond.next.archive], [[PIN_DOC], true]);
-});
-
 // ---- field-fixes 10: the plan audit is read from its first Verdict line (spec verdict-files, design D-3)
 function twoVerdictAudit(first, second) {
   const { t, b } = rebased();
@@ -426,101 +361,7 @@ test('stage-roles flow conduct-check: the short script is asked for no decisions
 
 // ---------------------------------------------------------------- ADR numbers the base took (roadmap-sessions-upfront D-10, AC-11)
 
-// A round whose change `b` adds `branch` files (path -> text) after it forked, while origin/main gains `origin`.
-function adrRepo({ branch, origin = {} }) {
-  const t = roundRepo({ roadmap: roadmapOf(['Round 1: x', '- [ ] b']), files: { 'docs/adr/0001-first.md': ADR_BODY('1', 'first') } });
-  const b = t.addWt('b');
-  readyChange(b, 'b', { files: branch });
-  if (Object.keys(origin).length) t.commitOrigin(origin, 'origin adds records');
-  openPr(t, b, 'b');
-  return { t, b };
-}
-
-// Invariant (AC-11, conduct-check, conduct): an ADR number the default branch gave another file is renumbered by the implementer, never asked of the owner.
-test('upfront AC-11 adr: a number the base gave another file is renumbered to the next free one', () => {
-  const { t } = adrRepo({
-    branch: { 'docs/adr/0016-a.md': ADR_BODY('16', 'a') },
-    origin: { 'docs/adr/0016-b.md': ADR_BODY('16', 'b'), 'docs/adr/0017-c.md': ADR_BODY('17', 'c') },
-  });
-  const c = byId(t.state(), 'b');
-  assert.deepEqual(planStep(c), ['renumber-adr', 'subagent']);
-  assert.equal(c.next.agent, TDD);
-  assert.deepEqual(c.next.files, [{ from: 'docs/adr/0016-a.md', to: 'docs/adr/0018-a.md', number: '0018' }]);
-  assert.match(c.next.reason, /an ADR number the base took: renumber docs\/adr\/0016-a\.md to docs\/adr\/0018-a\.md and every reference/);
-});
-
-test('upfront AC-11 adr: the folder docs/decisions is read like docs/adr', () => {
-  const { t } = adrRepo({
-    branch: { 'docs/decisions/0005-a.md': ADR_BODY('5', 'a') },
-    origin: { 'docs/decisions/0005-b.md': ADR_BODY('5', 'b') },
-  });
-  const c = byId(t.state(), 'b');
-  assert.deepEqual(planStep(c), ['renumber-adr', 'subagent']);
-  assert.deepEqual(c.next.files, [{ from: 'docs/decisions/0005-a.md', to: 'docs/decisions/0006-a.md', number: '0006' }]);
-});
-
-test('upfront AC-11 adr: no clash gives no step', () => {
-  const { t } = adrRepo({
-    branch: { 'docs/adr/0016-a.md': ADR_BODY('16', 'a') },
-    origin: { 'docs/adr/0015-b.md': ADR_BODY('15', 'b'), 'docs/decisions/0016-c.md': ADR_BODY('16', 'c') },
-  });
-  const c = byId(t.state(), 'b');
-  assert.notEqual(c.next.step, 'renumber-adr', 'a number in another folder is no clash');
-  assert.equal(c.next.files, undefined);
-});
-
-test('upfront AC-11 adr: the same file on both gives no step', () => {
-  const same = { 'docs/adr/0016-a.md': ADR_BODY('16', 'a') };
-  const { t } = adrRepo({ branch: same, origin: same });
-  assert.notEqual(byId(t.state(), 'b').next.step, 'renumber-adr');
-});
-
-test('upfront AC-11 adr: two clashes take the next two numbers in order', () => {
-  const { t } = adrRepo({
-    branch: { 'docs/adr/0017-b.md': ADR_BODY('17', 'b'), 'docs/adr/0016-a.md': ADR_BODY('16', 'a') },
-    origin: { 'docs/adr/0016-x.md': ADR_BODY('16', 'x'), 'docs/adr/0017-y.md': ADR_BODY('17', 'y') },
-  });
-  const c = byId(t.state(), 'b');
-  assert.deepEqual(planStep(c), ['renumber-adr', 'subagent']);
-  assert.deepEqual(c.next.files, [
-    { from: 'docs/adr/0016-a.md', to: 'docs/adr/0018-a.md', number: '0018' },
-    { from: 'docs/adr/0017-b.md', to: 'docs/adr/0019-b.md', number: '0019' },
-  ]);
-});
-
-test('upfront AC-11 adr: an unresolvable base gives no step', () => {
-  const { t } = adrRepo({
-    branch: { 'docs/adr/0016-a.md': ADR_BODY('16', 'a') },
-    origin: { 'docs/adr/0016-b.md': ADR_BODY('16', 'b') },
-  });
-  const wt = t.wtPath('b');
-  const ctx = { root: t.main, ref: 'origin/no-such-branch', base: 'no-such-branch' };
-  const row = { id: 'b', worktree: wt };
-  const report = { summary: 's', met: [], next: { step: 'wait-checks', reason: 'r' } };
-  const out = deliveryRow(ctx, row, { state: {}, report });
-  assert.notEqual(out.next.step, 'renumber-adr');
-});
-
 // ---------------------------------------------------------------- release-at-merge: the conductor and the release note (D-10, AC-4, AC-10)
 // A change with `openspec/changes/<id>/release.md`, in a project that names `devkit.release_tag`, is numbered only by `assign-release`:
 // the conductor gives it neither `resolve-release-conflict` nor a `renumber-adr` for the ADR its decisions.md lists without a number.
 
-test('release-note AC-4 conduct: actorOf gives assign-release to the main session', () => {
-  assert.deepEqual(actorOf('assign-release'), { actor: 'main' });
-});
-
-test('release-note AC-4 conduct: a noted change in a release-only conflict gets assign-release for the main session, never resolve-release-conflict', () => {
-  const { t, b } = notedConflict();
-  const head0 = headOf(b);
-  const c = byId(t.state(), 'b');
-  assert.deepEqual(planStep(c), ['assign-release', 'main']);
-  assert.deepEqual(c.next.command.slice(2), ['--assign', '--base', 'main', '--json']);
-  assert.equal(headOf(b), head0, 'the conductor wrote nothing');
-  // The same conflict reported as the conflict stop of item 5: the override leaves a noted change's conflict to the release step.
-  const ctx = { root: t.main, ref: 'origin/main', base: 'main' };
-  const state = { release: { applies: true, noted: true, base: 'main' }, ship: 'pr', branch: 'b', pr: { number: 12, state: 'OPEN', headRefOid: head0 } };
-  const report = { summary: 'S', met: [], next: { step: 'blocked', reason: 'item 5 (PR #12 conflicts with main)', item: 5, conflict: true } };
-  const out = deliveryRow(ctx, { id: 'b', worktree: b }, { state, report });
-  assert.notEqual(out.next.step, 'resolve-release-conflict');
-  assert.equal(out.next.step, 'blocked');
-});

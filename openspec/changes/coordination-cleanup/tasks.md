@@ -38,7 +38,7 @@ verifier's), copying the run's `selected` lines and its `suite:` line.
 
 ## 1. The delivery row module and its moved tests (phase 1; `conduct-check.mjs` still present)
 
-- [ ] 1.1 Create `plugins/openspec/hooks/delivery-row.mjs` as `design.md` D-1 and D-3 say (header, the
+- [x] 1.1 Create `plugins/openspec/hooks/delivery-row.mjs` as `design.md` D-1 and D-3 say (header, the
   blocks in order, the host branch of `actorOf` and `case 'session':` of `stateOf` removed). Check:
   `node --input-type=module -e "import('$PWD/plugins/openspec/hooks/delivery-row.mjs').then((m) => console.log(Object.keys(m).sort().join(' ')))"`
   prints `ADR_DIRS actorOf deliveryRow deliveryStep stateOf trainRejoin` (plus any export D-1 lets
@@ -46,11 +46,11 @@ verifier's), copying the run's `selected` lines and its `suite:` line.
   only the header comment; `const step = ` is in the file; `proof/resolve.txt` holds the mechanical
   resolution of D-1 (each name the copied blocks use, with where it is declared or imported) and
   names no unresolved identifier.
-- [ ] 1.2 `plugins/openspec/hooks/change-loop.mjs`: the import of D-2 and its five comments. Check:
+- [x] 1.2 `plugins/openspec/hooks/change-loop.mjs`: the import of D-2 and its five comments. Check:
   `grep -n "conduct-check" plugins/openspec/hooks/change-loop.mjs` prints nothing;
   `git diff origin/main -- plugins/openspec/hooks/change-loop.mjs` shows only the import lines and
   comment lines.
-- [ ] 1.3 Write `openspec/changes/coordination-cleanup/proof/scratch-project.sh` (D-14 R-1: arguments
+- [x] 1.3 Write `openspec/changes/coordination-cleanup/proof/scratch-project.sh` (D-14 R-1: arguments
   `<dir> <case> <checkout>`, cases `first`, `implement`, `adr-clash`, the base and change files D-14
   lists, the fixed author, committer and dates) and run R-1 base against branch, early, as D-14 says:
   a fresh build of `/private/tmp/cc-r1-<case>` before each run, the base checkout at
@@ -62,15 +62,15 @@ verifier's), copying the run's `selected` lines and its `suite:` line.
   (equal); `first` shows `"kind": "grill"` and `"stage": "requirements"`, `implement` shows
   `"step": "implement"` and `"agent": "devkit-core:tdd-implementer"`, `adr-clash` shows
   `"step": "renumber-adr"`. A non-zero exit, a difference or a missing value stops the phase (AC-3).
-- [ ] 1.4 Create `plugins/openspec/hooks/delivery-row-fixtures.mjs` (D-4: the copied helpers and the
+- [x] 1.4 Create `plugins/openspec/hooks/delivery-row-fixtures.mjs` (D-4: the copied helpers and the
   `roundRepo` wrapper with `state()`). Check: `node --check` on it; it imports nothing from
   `./change-loop.mjs` or `./conduct-check.mjs` (`grep -n "change-loop\|conduct-check"` prints
   nothing).
-- [ ] 1.5 Move the 44 tests of D-4 into `plugins/openspec/hooks/delivery-row.test.mjs` (29) and
+- [x] 1.5 Move the 44 tests of D-4 into `plugins/openspec/hooks/delivery-row.test.mjs` (29) and
   `plugins/openspec/hooks/delivery-row-release.test.mjs` (15) with the file-local helpers D-4 lists,
   deleting them from the three conduct files; the three splits as D-4 says; only comment lines
   reworded (D-4: the comments naming `conduct-check`), never a string, a name or an assertion; and
-  G-19 (D-13) added to `delivery-row.test.mjs`. Check: each moved test, compared with `diff` against
+  the G-1 and G-19 tests (D-13) added to `delivery-row.test.mjs` (31 tests in all). Check: each moved test, compared with `diff` against
   the same test cut from `git show origin/main:<its source file>`, differs only in the split lines D-6
   lists, the two renamed names of D-4 and reworded comment lines;
   `grep -n "conduct" plugins/openspec/hooks/delivery-row*.mjs | grep -v "^[^:]*:[0-9]*: *//"` hits only
@@ -80,9 +80,9 @@ verifier's), copying the run's `selected` lines and its `suite:` line.
   `grep -n "conduct-check" plugins/openspec/hooks/delivery-row*.mjs` hits no comment line;
   `grep -n "roundRepo.*from './test-fixtures.mjs'" plugins/openspec/hooks/delivery-row*.test.mjs` prints
   nothing and both new test files import `roundRepo` from `./delivery-row-fixtures.mjs`; run alone
-  each of the two new files and each of the three trimmed conduct files: all pass, G-19 included
-  (AC-3, AC-4).
-- [ ] 1.6 Retarget the importers of D-5 marked phase 1 in `design.md` ("The existing tests each phase
+  each of the two new files and each of the three trimmed conduct files: all pass, the G-1 and G-19
+  tests included (AC-3, AC-4).
+- [x] 1.6 Retarget the importers of D-5 marked phase 1 in `design.md` ("The existing tests each phase
   changes"): `change-loop-guard-modes`, `change-loop-next` (`:15`, `:560`, `:584`),
   `delivery-models-archive`, `delivery-models-rows`, `delivery-train-archives` (`deliveryRow`,
   `actorOf` only), `delivery-train-boarding`, `delivery-train-after` (`conductRow` with `ROW_SCRIPT`),
@@ -91,15 +91,17 @@ verifier's), copying the run's `selected` lines and its `suite:` line.
   the G-9 assertion (the conduct spawn stays until 2.2). Check: run each edited file alone: all pass;
   `git diff origin/main` on them shows import lines, the named test names, the helper and the G-9
   lines only.
-- [ ] 1.7 `scripts/test-map.json` and `plugins/openspec/hooks/test-suite.test.mjs`: add the keys,
+- [x] 1.7 `scripts/test-map.json` and `plugins/openspec/hooks/test-suite.test.mjs`: add the keys,
   lists and pins of D-7 for `delivery-row.mjs`, `delivery-row-fixtures.mjs` and the two new tests
   beside the conduct ones (both sets listed). Check: `test-suite.test.mjs` and
   `node scripts/test-suite.mjs --own-files --direct` accept the map (no missing-file refusal).
-- [ ] 1.8 Mutation proofs G-1 to G-9, G-18 and G-19 (D-13; G-19's two mutations, `const step` and
-  `changeAdrs`) into `proof/mutations.md`. Check: each row names
+- [x] 1.8 Mutation proofs G-1 to G-9, G-18 and G-19 (D-13; G-19's two mutations, `const step` and
+  `changeAdrs`) into `proof/mutations.md`. G-1 is failed by its own new test (`release-merge-conflict
+  13` passes under it); G-9 runs only its test, `node --test --test-name-pattern 'fresh-base-check 9:'
+  plugins/openspec/hooks/change-loop-release-note.test.mjs`, never the whole file (D-13). Check: each row names
   the mutation, the file run, the failing test and exit 1; `git diff origin/main --stat` shows no
   leftover mutation (AC-4).
-- [ ] 1.9 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; covers AC-2 (the live part runs from `delivery-row.mjs`), AC-3, AC-4 for the moved guards.
+- [x] 1.9 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; covers AC-2 (the live part runs from `delivery-row.mjs`), AC-3, AC-4 for the moved guards.
 
 ## 2. Removing `conduct-check.mjs` (phase 2)
 

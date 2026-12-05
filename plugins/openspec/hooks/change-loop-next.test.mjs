@@ -12,7 +12,7 @@ import {
   gitRepo, put, commitAll, git, roundRepo, cleanEnvLoop as cleanEnv, FLOWS, stageOf, nextOf, endOf, reportOf, rowOf, run, planChange,
 } from './test-fixtures.mjs';
 import { shipConfig, collectState, buildReport } from './deliver-check.mjs';
-import { actorOf } from './conduct-check.mjs';
+import { actorOf } from './delivery-row.mjs';
 import { TEXT } from './flow-check.mjs';
 import * as changeLoopModule from './change-loop.mjs';
 import {
@@ -557,7 +557,7 @@ test('change-loop decide: B17 a delivery checker that throws ends blocked and ex
 
 test('change-loop decide: the B rows are exactly the steps the checkers can return', () => {
   const stepsIn = (source) => new Set([...source.matchAll(/\bstep\('([a-z][a-z-]*)'/g)].map((m) => m[1]));
-  const conduct = read('conduct-check.mjs');
+  const conduct = read('delivery-row.mjs');
   const overrides = conduct.slice(conduct.indexOf('the overrides (design D9)'), conduct.indexOf('function deliveryRow('));
   assert.ok(overrides.length > 500, 'the overrides section was found');
   const returnable = new Set([...stepsIn(read('deliver-check.mjs')), ...stepsIn(overrides)]);
@@ -581,7 +581,7 @@ test('change-loop decide: the agent of a delivery hand-off is the one the checke
   }
 });
 
-test('change-loop decide: the loop\'s step agents match conduct-check\'s actorOf', () => {
+test('change-loop decide: the loop\'s step agents match delivery-row\'s actorOf', () => {
   // `retro` is the one step actorOf gives to an agent (general-purpose) that the loop runs in the session (B6, D-8).
   const stated = { retro: 'general-purpose' };
   let handedOff = 0;

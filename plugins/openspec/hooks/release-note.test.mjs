@@ -11,7 +11,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as D from './deliver-check.mjs';
 import * as R from './release-merge.mjs';
-import * as C from './conduct-check.mjs';
+import * as C from './delivery-row.mjs';
 import { git, put, commitAll, shipRepo, GIT_ENV } from './test-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import {
@@ -298,7 +298,7 @@ test('release-note AC-5 adrs: changeAdrs lists the unnumbered records of decisio
   assert.deepEqual(D.changeAdrs(root, 'HEAD', 'nope'), []);
 });
 
-test('release-note AC-5 adrs: ADR_DIRS and ADR_LINES live in deliver-check.mjs and conduct-check.mjs re-exports ADR_DIRS', () => {
+test('release-note AC-5 adrs: ADR_DIRS and ADR_LINES live in deliver-check.mjs and delivery-row.mjs re-exports ADR_DIRS', () => {
   assert.deepEqual(D.ADR_DIRS, ['docs/adr', 'docs/decisions']);
   assert.equal(C.ADR_DIRS, D.ADR_DIRS);
   assert.deepEqual([...'- ADR: `docs/adr/feat.md`\n'.matchAll(D.ADR_LINES)].map((m) => m[1]), ['docs/adr/feat.md']);

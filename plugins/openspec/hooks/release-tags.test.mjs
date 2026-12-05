@@ -13,7 +13,7 @@ import { tmpFolder } from './test-tmp.mjs';
 import * as guard from './guard.mjs';
 import * as deliver from './deliver-check.mjs';
 import { readDevkitSettings, decide, exitCodeOf, render } from './change-loop.mjs';
-import { deliveryStep } from './conduct-check.mjs';
+import { deliveryStep } from './delivery-row.mjs';
 import { pinsIn } from './release-merge.mjs';
 import { pm, retroMd, writeRetro, mergedPr, archivePrJson, ARCHIVE_PRS, ARCHIVE_LISTING, fakeGh, scenario, archiving, TWO_PRS, put, commitAll } from './test-fixtures.mjs';
 import { makeGh } from './merge-setup.mjs';

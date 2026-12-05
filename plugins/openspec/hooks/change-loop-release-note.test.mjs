@@ -304,9 +304,10 @@ test('fresh-base-check 9: the two checkers never fetch, and their headers say so
   spawnNodeSync(process.execPath, [join(HERE, 'deliver-check.mjs'), 'feat', '--json'], { cwd: d.wt, env, encoding: 'utf8' });
   assert.deepEqual(shim.fetches(), []);
   assert.equal(git(d.t.main, 'rev-parse', 'origin/main'), d.stale);
-  for (const file of ['conduct-check.mjs', 'deliver-check.mjs']) {
+  for (const file of ['delivery-row.mjs', 'deliver-check.mjs']) {
     assert.match(read(file).split('\n').slice(0, 6).join('\n'), /never fetches|or fetches/, `${file} says it does not fetch`);
   }
+  assert.doesNotMatch(read('delivery-row.mjs'), /['"]fetch['"]/, 'delivery-row.mjs hands git no fetch');
   spawnGit(['-C', d.t.main, 'fetch', '-q', 'origin'], { env });
   assert.equal(shim.fetches().length, 1, 'self-check: a fetch through the shim is logged');
 });
