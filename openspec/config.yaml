@@ -30,7 +30,7 @@ devkit:
     train: "DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs && python3 scripts/check.py"
     # The tests that read the live documents (openspec/roadmap.md, openspec/config.yaml and its ADRs list), which the required `check` does not run for a pull request
     # of openspec/ files only: the conductor runs them on its head before it merges one off the train.
-    live: "node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/change-loop-declared.test.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-loop-post-merge.test.mjs plugins/openspec/hooks/delivery-models-archive.test.mjs plugins/openspec/hooks/project-loop-documents.test.mjs plugins/openspec/hooks/roadmap-loop-followups.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs"
+    live: "node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/change-loop-declared-ends.test.mjs plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs plugins/openspec/hooks/change-loop-post-merge.test.mjs plugins/openspec/hooks/delivery-models-archive.test.mjs plugins/openspec/hooks/project-loop-documents.test.mjs plugins/openspec/hooks/roadmap-loop-followups.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs"
     # A change that adds a decision record runs this on a simulated train head (origin/<base> with the branch joined as the
     # train joins it) before its pull request, and records the `train head` row in its evidence (ADR 0046).
     train_head: "node scripts/test-suite.mjs --own-files"

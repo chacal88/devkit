@@ -1,0 +1,65 @@
+AC-2: per original, the test names of its base log against those of the logs of its parts (H-9), a subtest written
+`<parent> > <name>`. The commands run from openspec/changes/slow-files-split-2/; base.names and head.names are
+scratch files. An empty block under a diff command means diff printed nothing.
+
+## names.awk, verbatim
+
+/^▶ / { p = $0; sub(/^▶ /, "", p); next }
+/^  (✔|✖) / { s = $0; sub(/^  (✔|✖) /, "", s); sub(/ \([0-9.]+ms\)$/, "", s); print p " > " s; next }
+/^(✔|✖) / { s = $0; sub(/^(✔|✖) /, "", s); sub(/ \([0-9.]+ms\)$/, "", s); print s; p = "" }
+
+## change-loop-compozy.test.mjs
+
+$ awk -f names.awk proof/base/change-loop-compozy.log | LC_ALL=C sort > base.names
+$ cat proof/parts/change-loop-compozy.log proof/parts/change-loop-compozy-record.log proof/parts/change-loop-compozy-triage.log | awk -f names.awk | LC_ALL=C sort > head.names
+$ wc -l base.names head.names
+     219 base.names
+     219 head.names
+     438 total
+$ diff base.names head.names
+# diff exit 0
+base log: ℹ tests 219
+sum of the parts' `ℹ tests` lines: 219
+names twice in base.names: 0
+
+## change-loop-declared.test.mjs
+
+$ awk -f names.awk proof/base/change-loop-declared.log | LC_ALL=C sort > base.names
+$ cat proof/parts/change-loop-declared-ends.log proof/parts/change-loop-declared-rounds.log | awk -f names.awk | LC_ALL=C sort > head.names
+$ wc -l base.names head.names
+      74 base.names
+      74 head.names
+     148 total
+$ diff base.names head.names
+# diff exit 0
+base log: ℹ tests 74
+sum of the parts' `ℹ tests` lines: 74
+names twice in base.names: 0
+
+## change-loop-remote-state.test.mjs
+
+$ awk -f names.awk proof/base/change-loop-remote-state.log | LC_ALL=C sort > base.names
+$ cat proof/parts/change-loop-remote-state-budget.log proof/parts/change-loop-remote-state-locate.log | awk -f names.awk | LC_ALL=C sort > head.names
+$ wc -l base.names head.names
+     243 base.names
+     243 head.names
+     486 total
+$ diff base.names head.names
+# diff exit 0
+base log: ℹ tests 243
+sum of the parts' `ℹ tests` lines: 243
+names twice in base.names: 0
+
+## change-loop-remote.test.mjs
+
+$ awk -f names.awk proof/base/change-loop-remote.log | LC_ALL=C sort > base.names
+$ cat proof/parts/change-loop-remote-worker.log proof/parts/change-loop-remote-jira.log | awk -f names.awk | LC_ALL=C sort > head.names
+$ wc -l base.names head.names
+      40 base.names
+      40 head.names
+      80 total
+$ diff base.names head.names
+# diff exit 0
+base log: ℹ tests 40
+sum of the parts' `ℹ tests` lines: 40
+names twice in base.names: 0

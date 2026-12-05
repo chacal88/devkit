@@ -1,0 +1,415 @@
+AC-5: the test blocks of each original at the merge base against those of its parts (H-9), and every line whose count differs
+between the original and the parts with the module. The class in brackets was assigned by a scratch script: header-comment,
+module-header, import (a line of an import statement), preamble (repeated per part), moved-declaration (the first line with and
+without `export `) and Suite-comment (H-7); anything else would read UNCLASSED.
+
+On the base files against themselves bodies.mjs prints 206, 74, 148 and 40 blocks, identical: true.
+
+## bodies.mjs, verbatim
+
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+const [base, original, ...heads] = process.argv.slice(2);
+const blocks = (text) => {
+  const lines = text.split('\n');
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^(test\(|for \()/.test(lines[i])) continue;
+    let j = i;
+    if (!lines[i].endsWith(';')) { j = i + 1; while (j < lines.length && !lines[j].startsWith('}')) j++; }
+    const block = lines.slice(i, j + 1).join('\n');
+    if (block.includes('test(')) out.push(block);
+    i = j;
+  }
+  return out.sort();
+};
+const baseText = execFileSync('git', ['show', `${base}:${original}`], { encoding: 'utf8' });
+const headTexts = heads.map((f) => readFileSync(f, 'utf8'));
+const before = blocks(baseText);
+const after = headTexts.flatMap(blocks).sort();
+const same = before.length === after.length && before.every((b, i) => b === after[i]);
+console.log(`blocks: base ${before.length}, head ${after.length}, identical: ${same}`);
+const count = (lines) => lines.reduce((m, l) => m.set(l, (m.get(l) ?? 0) + 1), new Map());
+const b = count(baseText.split('\n'));
+const h = count(headTexts.flatMap((t) => t.split('\n')));
+for (const l of new Set([...b.keys(), ...h.keys()])) {
+  const d = (h.get(l) ?? 0) - (b.get(l) ?? 0);
+  if (d !== 0 && l.trim() !== '') console.log(`${d > 0 ? '+' : '-'}${Math.abs(d)}\t${l}`);
+}
+
+## change-loop-compozy.test.mjs
+
+$ node bodies.mjs d71e7644 plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs plugins/openspec/hooks/change-loop-compozy-triage.test.mjs plugins/openspec/hooks/change-loop-compozy-fixtures.mjs
+blocks: base 206, head 206, identical: true
+-1	[header-comment]	// change-coordinator, part 2 of 3 (suite-speed D-11; the others are change-loop.test.mjs and change-loop-remote.test.mjs): the command and the wiring, the skill and the documents, the field-fixes, stage-roles, the compozy driver's view and record steps, and the triage as flow version 2. What the three parts share is in change-loop-fixtures.mjs.
++2	[import]	import { test } from 'node:test';
++2	[import]	import assert from 'node:assert/strict';
++1	[import]	import { join, dirname } from 'node:path';
+-1	[import]	import { tmpFolder, tmpRoot } from './test-tmp.mjs';
++5	[import]	import {
+-1	[import]	  gitRepo, put, commitAll, git, openspecStub, sandbox, readCounter, roundRepo, pm, writeRetro, retroMd, proposal, fakeCompozy,
++1	[import]	} from './test-fixtures.mjs';
++1	[import]	import { approvalState } from './deliver-check.mjs';
++1	[import]	import * as guardModule from './guard.mjs';
++3	[import]	import * as changeLoopModule from './change-loop.mjs';
+-1	[import]	  readDevkitSettings, MESSAGES, render, exitCodeOf, ROW_STEPS, main, HOOKS_DIR, LoopUsageError, waitLoop, PACKS, withLockFile, openChange,
+-1	[import]	  HERE, LOOP, TDD, PLANNER, read, configRepo, shape, says, build, next, parsed, check, deliveredChange, startRun, body, snapshot, addChange,
+-1	[import]	  devkitRepo, freshProject, WAIT, runOf, plainLine, skillBodyLine, runTranscript, hook, subInput, PLAN_UP_TO_TASKS, editInput, bashInput, liteChange,
+-1	[import]	  approvedChange, agentInput, REPO_ROOT, readRepo, SKILL_FILE, skillText, LANG_FLAG, section, IDENT, pmvFacts,
++1	[import]	} from './change-loop-fixtures.mjs';
+-1	[import]	import { fakeGitFile, realGit, spawnNode, spawnNodeSync, fakeGitEnv, afterChild } from '../../../scripts/git-fake.mjs';
++2	[preamble]	fakeGitFile();
++2	[preamble]	// The same git identity the whole file had when it was one file (see IDENT in change-loop-fixtures.mjs).
++2	[preamble]	for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
+-1	[moved-declaration (without export)]	const frontmatterOf = (text) => text.split('\n').slice(1, text.split('\n').indexOf('---', 1));
+-1	[moved-declaration (without export)]	function agentSkills(text) {
+-1	[moved-declaration (without export)]	function assetOf(rel) {
+-1	[moved-declaration (without export)]	const neverOf = (text) => (text.split('\n## Never\n')[1] ?? '').split('\n## ')[0];
+-1	[moved-declaration (without export)]	const planNext = (stage, reasonCode, params = {}) => ({ rep: { next: nextOf(FLOWS.devkit, stage, reasonCode, params), stages: { [stage]: { state: 'pending', reasonCode } } } });
+-1	[moved-declaration (without export)]	const ADR_FOLDER = 'docs/adr';
+-1	[moved-declaration (without export)]	const adrRecord = (status, extra = '') => `# ADR 9: x\n\n${status}\n\n## Context\n\nc\n${extra}`;
+-1	[moved-declaration (without export)]	function adrChange({ approval = 'current', records = {}, listed = Object.keys(records), extra = {}, date = '2026-11-22' } = {}) {
+-1	[moved-declaration (without export)]	const treeOf = (root) => {
+-1	[moved-declaration (without export)]	const emptyRec = () => ({ version: 1, handed: null, stage: null, failed: null, handOffs: [], answers: { grill: [], approvalNotes: null, retro: null, mockup: null } });
+-1	[moved-declaration (without export)]	const rec = (over = {}) => ({ ...emptyRec(), ...over, answers: { ...emptyRec().answers, ...(over.answers ?? {}) } });
+-1	[moved-declaration (without export)]	const cview = (action, record = rec()) => changeLoopModule.compozyView(action, record, { lang: 'en' });
+-1	[moved-declaration (without export)]	const endAction = (why, over = {}) => ({
+-1	[moved-declaration (without export)]	const recFile = (root, id = 'feat') => join(root, '.git', 'devkit-compozy', `${id}.json`);
+-1	[moved-declaration (without export)]	const viewOf = (cwd, { id = 'feat', env = cleanEnv, ...opts } = {}) => main(['next', '--change', id, '--lang', 'en', '--view', 'compozy'], { cwd, env, ...opts });
+-1	[moved-declaration (without export)]	const readRec = (root) => JSON.parse(readFileSync(recFile(root), 'utf8'));
+-1	[moved-declaration (without export)]	const approvalPlan = () => planChange({ have: ['requirements', 'proposal', 'specs', 'design', 'tasks', 'readiness'] });
+-1	[moved-declaration (without export)]	const confirmRun = (cwd, view, { id = 'feat', env = cleanEnv } = {}) => main(['confirm', '--change', id, '--lang', 'en', '--view', typeof view === 'string' ? view : JSON.stringify(view)], { cwd, env });
+-1	[moved-declaration (without export)]	const step = (cwd, argv, { env = cleanEnv, stdin = '' } = {}) => main([...argv, '--lang', 'en'], { cwd, env, stdin });
++1	[header-comment]	// slow-files-split-2: part 1 of 3 of change-loop-compozy.test.mjs, split at its section headings: the command and the wiring to confirm (D-3). The other parts are change-loop-compozy-record.test.mjs and change-loop-compozy-triage.test.mjs; what they share is in test-fixtures.mjs, change-loop-fixtures.mjs and change-loop-compozy-fixtures.mjs.
++3	[header-comment]	// The header of the file before the split: change-coordinator, part 2 of 3 (suite-speed D-11; the others are change-loop.test.mjs and change-loop-remote.test.mjs): the command and the wiring, the skill and the documents, the field-fixes, stage-roles, the compozy driver's view and record steps, and the triage as flow version 2. What the three parts share is in change-loop-fixtures.mjs.
++2	[import]	import { join } from 'node:path';
++1	[import]	import { tmpFolder } from './test-tmp.mjs';
++1	[import]	  gitRepo, put, commitAll, git, openspecStub, sandbox, readCounter, roundRepo, fakeCompozy,
++1	[import]	  readDevkitSettings, MESSAGES, render, exitCodeOf, ROW_STEPS, main, HOOKS_DIR, LoopUsageError, PACKS, withLockFile, openChange,
++1	[import]	  HERE, LOOP, TDD, read, configRepo, shape, says, build, next, parsed, startRun, body, snapshot, addChange,
++1	[import]	  devkitRepo, freshProject, runOf, plainLine, skillBodyLine, runTranscript, hook, subInput, PLAN_UP_TO_TASKS, editInput, bashInput,
++1	[import]	  REPO_ROOT, readRepo, SKILL_FILE, skillText, LANG_FLAG, section, IDENT, pmvFacts,
++1	[import]	  frontmatterOf, agentSkills, assetOf, neverOf, planNext, ADR_FOLDER, adrRecord, adrChange, treeOf, emptyRec, rec, cview, endAction, recFile, viewOf, readRec, approvalPlan, confirmRun,
++3	[import]	} from './change-loop-compozy-fixtures.mjs';
++1	[import]	import { fakeGitFile, realGit, spawnNode } from '../../../scripts/git-fake.mjs';
++1	[header-comment]	// node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs
++1	[header-comment]	// slow-files-split-2: part 2 of 3 of change-loop-compozy.test.mjs, split at its section headings: the record steps (D-4), the record steps under a handed key. The other parts are change-loop-compozy.test.mjs and change-loop-compozy-triage.test.mjs; what they share is in test-fixtures.mjs, change-loop-fixtures.mjs and change-loop-compozy-fixtures.mjs.
++1	[import]	import { mkdirSync, writeFileSync, readFileSync, existsSync, utimesSync } from 'node:fs';
++1	[import]	import { tmpRoot } from './test-tmp.mjs';
++1	[import]	import { gitRepo, put, commitAll, git, pm, writeRetro, retroMd, proposal, cleanEnvLoop as cleanEnv, head, planChange } from './test-fixtures.mjs';
++1	[import]	import { render, main } from './change-loop.mjs';
++1	[import]	import { HERE, check, deliveredChange, IDENT } from './change-loop-fixtures.mjs';
++1	[import]	  ADR_FOLDER, adrRecord, adrChange, treeOf, emptyRec, rec, recFile, viewOf, readRec, approvalPlan, confirmRun, step,
++1	[import]	import { fakeGitFile, spawnNodeSync, fakeGitEnv, afterChild } from '../../../scripts/git-fake.mjs';
++1	[header-comment]	// node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-triage.test.mjs
++1	[header-comment]	// slow-files-split-2: part 3 of 3 of change-loop-compozy.test.mjs, split at its section headings: roadmap-sessions-upfront phases 2, 3 and 4, compozy-driver-gaps phase 1. The other parts are change-loop-compozy.test.mjs and change-loop-compozy-record.test.mjs; what they share is in test-fixtures.mjs, change-loop-fixtures.mjs and change-loop-compozy-fixtures.mjs.
++1	[import]	import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
++1	[import]	  gitRepo, put, commitAll, git, sandbox,
++1	[import]	  cleanEnvLoop as cleanEnv, FLOWS, nextOf, endOf, reportOf, rowOf, run, head, planChange, actionOf,
++1	[import]	import { render, exitCodeOf, ROW_STEPS, main, waitLoop, PACKS } from './change-loop.mjs';
++1	[import]	  TDD, PLANNER, build, next, parsed,
++1	[import]	  WAIT, runTranscript, hook, liteChange,
++1	[import]	  approvedChange, agentInput, REPO_ROOT, readRepo, IDENT,
++1	[import]	  assetOf, neverOf, planNext, emptyRec, rec, cview, endAction, recFile, viewOf, readRec, approvalPlan, confirmRun, step,
++1	[import]	import { fakeGitFile } from '../../../scripts/git-fake.mjs';
++1	[module-header]	// What the parts of change-loop-compozy.test.mjs share (slow-files-split-2): the top-level helpers more than one part uses, moved here unchanged. No test lives here and nothing is made when the module is
++1	[module-header]	// imported: a folder, a spawn or a git call happens only when one of its functions runs. A test file never imports another test file; what two test files share is moved to a module like this one.
++1	[import]	import { readFileSync, readdirSync } from 'node:fs';
++1	[import]	import { gitRepo, put, cleanEnvLoop as cleanEnv, FLOWS, nextOf, planChange } from './test-fixtures.mjs';
++1	[import]	import { main } from './change-loop.mjs';
++1	[import]	import { readRepo } from './change-loop-fixtures.mjs';
++1	[moved-declaration (with export)]	export const frontmatterOf = (text) => text.split('\n').slice(1, text.split('\n').indexOf('---', 1));
++1	[moved-declaration (with export)]	export function agentSkills(text) {
++1	[moved-declaration (with export)]	export function assetOf(rel) {
++1	[moved-declaration (with export)]	export const neverOf = (text) => (text.split('\n## Never\n')[1] ?? '').split('\n## ')[0];
++1	[moved-declaration (with export)]	export const planNext = (stage, reasonCode, params = {}) => ({ rep: { next: nextOf(FLOWS.devkit, stage, reasonCode, params), stages: { [stage]: { state: 'pending', reasonCode } } } });
++1	[moved-declaration (with export)]	export const ADR_FOLDER = 'docs/adr';
++1	[moved-declaration (with export)]	export const adrRecord = (status, extra = '') => `# ADR 9: x\n\n${status}\n\n## Context\n\nc\n${extra}`;
++1	[moved-declaration (with export)]	export function adrChange({ approval = 'current', records = {}, listed = Object.keys(records), extra = {}, date = '2026-11-22' } = {}) {
++1	[moved-declaration (with export)]	export const treeOf = (root) => {
++1	[moved-declaration (with export)]	export const emptyRec = () => ({ version: 1, handed: null, stage: null, failed: null, handOffs: [], answers: { grill: [], approvalNotes: null, retro: null, mockup: null } });
++1	[moved-declaration (with export)]	export const rec = (over = {}) => ({ ...emptyRec(), ...over, answers: { ...emptyRec().answers, ...(over.answers ?? {}) } });
++1	[moved-declaration (with export)]	export const cview = (action, record = rec()) => changeLoopModule.compozyView(action, record, { lang: 'en' });
++1	[moved-declaration (with export)]	export const endAction = (why, over = {}) => ({
++1	[moved-declaration (with export)]	export const recFile = (root, id = 'feat') => join(root, '.git', 'devkit-compozy', `${id}.json`);
++1	[moved-declaration (with export)]	export const viewOf = (cwd, { id = 'feat', env = cleanEnv, ...opts } = {}) => main(['next', '--change', id, '--lang', 'en', '--view', 'compozy'], { cwd, env, ...opts });
++1	[moved-declaration (with export)]	export const readRec = (root) => JSON.parse(readFileSync(recFile(root), 'utf8'));
++1	[moved-declaration (with export)]	export const approvalPlan = () => planChange({ have: ['requirements', 'proposal', 'specs', 'design', 'tasks', 'readiness'] });
++1	[moved-declaration (with export)]	export const confirmRun = (cwd, view, { id = 'feat', env = cleanEnv } = {}) => main(['confirm', '--change', id, '--lang', 'en', '--view', typeof view === 'string' ? view : JSON.stringify(view)], { cwd, env });
++1	[moved-declaration (with export)]	export const step = (cwd, argv, { env = cleanEnv, stdin = '' } = {}) => main([...argv, '--lang', 'en'], { cwd, env, stdin });
+classes: header-comment 7, import 46, preamble 3, moved-declaration (without export) 19, module-header 2, moved-declaration (with export) 19; unclassed 0
+
+## change-loop-declared.test.mjs
+
+$ node bodies.mjs d71e7644 plugins/openspec/hooks/change-loop-declared.test.mjs plugins/openspec/hooks/change-loop-declared-ends.test.mjs plugins/openspec/hooks/change-loop-declared-rounds.test.mjs plugins/openspec/hooks/change-loop-declared-fixtures.mjs
+blocks: base 74, head 74, identical: true
+-1	[header-comment]	// coordinator-loop-fixes: the loop-level tests of the steps and ends the session declares outside the stage gates (design
++1	[header-comment]	// D-1 to D-16): the `reply` and `declare` commands of change-loop.mjs and roadmap-loop.mjs, the stop hook on a transcript that
++1	[header-comment]	// holds their output, the state a declared end gives, and the devkit skills' text. Every test is named
++1	[header-comment]	// `coordinator-loop-fixes AC-<n> T<k> ...` after the design's D-16 table. Run by `node scripts/test-suite.mjs`, in a process of
+-1	[header-comment]	// its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-declared.test.mjs`.
++1	[header-comment]	//
++1	[header-comment]	// This file imports only fixtures modules, never a test file. It reads the modules under test through namespace imports, so it
++1	[header-comment]	// loads before an export it tests exists; every folder it makes goes through test-tmp.mjs (by the fixtures' helpers).
++1	[import]	import { test } from 'node:test';
++1	[import]	import assert from 'node:assert/strict';
++2	[import]	import { join } from 'node:path';
++1	[import]	import { spawnSync } from 'node:child_process';
++1	[import]	import {
++1	[import]	} from './test-fixtures.mjs';
++2	[import]	import * as CL from './change-loop.mjs';
++1	[preamble]	fakeGitFile();
+-1	[moved-declaration (without export)]	const errorOf = (r) => JSON.parse(r.stdout).error;
+-1	[Suite-comment]	// Layer: the loop CLI (`main` of change-loop.mjs and roadmap-loop.mjs). Suite: change-loop-declared.
+-1	[Suite-comment]	// Layer: changeState, the one place a change's state is derived (ADR 0017). Suite: change-loop-declared.
+-1	[Suite-comment]	// Layer: the loop CLI (`main` of roadmap-loop.mjs) and its run file. Suite: change-loop-declared.
+-1	[Suite-comment]	// on a transcript, a planner stage of `feat` ready. Suite: change-loop-declared.
+-1	[Suite-comment]	// never `what`. Layer: the skills' text. Suite: change-loop-declared.
+-1	[Suite-comment]	// worktree, and the stop hook on its output. Suite: change-loop-declared.
+-1	[moved-declaration (without export)]	const declare = (cwd, env, key, params = [], lang = 'en') => CL.main(['declare', 'feat', key, '--lang', lang, ...params.flatMap((p) => ['--param', p])], { cwd, env });
+-1	[moved-declaration (without export)]	const linesOf = (r) => r.stdout.split('\n');
+-1	[moved-declaration (without export)]	const recordOf = (wt) => join(wt, 'openspec', 'changes', 'feat', 'declared.json');
+-1	[moved-declaration (without export)]	const stepsOf = (wt) => JSON.parse(readFileSync(recordOf(wt), 'utf8')).steps;
+-1	[moved-declaration (without export)]	function withTasks(lines) {
+-1	[Suite-comment]	// `deadlockScope`. Suite: change-loop-declared.
+-2	[Suite-comment]	// text. Suite: change-loop-declared.
+-1	[Suite-comment]	// `next --view compozy`) and deliver-check's `nextStep`. Suite: change-loop-declared.
+-1	[Suite-comment]	// texts. Suite: change-loop-declared.
+-1	[Suite-comment]	// Layer: the four schema files (both scripts, plugin and repository copies). Suite: change-loop-declared.
+-1	[Suite-comment]	// Layer: `next --after` of the change loop as a process-level call on a `devkit-lite` git fixture. Suite: change-loop-declared.
+-1	[Suite-comment]	// git fixture with a fake gh. Suite: change-loop-declared.
+-1	[Suite-comment]	// project-loop.mjs exports and project-loop's decideSlice. Suite: change-loop-declared.
+-1	[Suite-comment]	// number its file has, and its `## Decision` section is the text held here. Layer: the ADR document. Suite: change-loop-declared.
+-1	[Suite-comment]	// the loop CLI. Suite: change-loop-declared.
+-1	[Suite-comment]	// skills' text. Suite: change-loop-declared.
+-1	[Suite-comment]	// the script's flow.json. Suite: change-loop-declared.
+-1	[Suite-comment]	// (`createdAfter`, `unfinished`, the roadmap's `next`) and the spec text. Suite: change-loop-declared.
+-1	[Suite-comment]	// real `openspec` CLI, and the documents. Suite: change-loop-declared.
+-1	[Suite-comment]	// change-loop-declared.
+-1	[Suite-comment]	// project's config, read as text. Suite: change-loop-declared.
+-1	[Suite-comment]	// Layer: the loop CLI (`main` of change-loop.mjs and roadmap-loop.mjs), `guard.mjs stop` on a transcript, changeState. Suite: change-loop-declared.
++1	[header-comment]	// node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-declared-ends.test.mjs
++1	[header-comment]	// slow-files-split-2: part 1 of 2 of change-loop-declared.test.mjs, split at its section headings: every section but AC-7. The other part is change-loop-declared-rounds.test.mjs; what they share is in test-fixtures.mjs, change-loop-fixtures.mjs, roadmap-loop-fixtures.mjs and change-loop-declared-fixtures.mjs.
++2	[header-comment]	// The header of the file before the split: coordinator-loop-fixes: the loop-level tests of the steps and ends the session declares outside the stage gates (design
++1	[header-comment]	// its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-declared-ends.test.mjs`.
++1	[import]	  git, put, commitAll, head as stageHead, rowOf,
++2	[import]	import { errorOf, declare, linesOf, recordOf, stepsOf, withTasks } from './change-loop-declared-fixtures.mjs';
++1	[import]	import { fakeGitFile } from '../../../scripts/git-fake.mjs';
++1	[Suite-comment]	// Layer: the loop CLI (`main` of change-loop.mjs and roadmap-loop.mjs). Suite: change-loop-declared-ends.
++1	[Suite-comment]	// Layer: changeState, the one place a change's state is derived (ADR 0017). Suite: change-loop-declared-ends.
++1	[Suite-comment]	// Layer: the loop CLI (`main` of roadmap-loop.mjs) and its run file. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// on a transcript, a planner stage of `feat` ready. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// never `what`. Layer: the skills' text. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// worktree, and the stop hook on its output. Suite: change-loop-declared-ends.
++2	[Suite-comment]	// text. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// `next --view compozy`) and deliver-check's `nextStep`. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// texts. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// Layer: the four schema files (both scripts, plugin and repository copies). Suite: change-loop-declared-ends.
++1	[Suite-comment]	// Layer: `next --after` of the change loop as a process-level call on a `devkit-lite` git fixture. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// git fixture with a fake gh. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// project-loop.mjs exports and project-loop's decideSlice. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// number its file has, and its `## Decision` section is the text held here. Layer: the ADR document. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// the loop CLI. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// skills' text. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// the script's flow.json. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// (`createdAfter`, `unfinished`, the roadmap's `next`) and the spec text. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// real `openspec` CLI, and the documents. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// change-loop-declared-ends.
++1	[Suite-comment]	// project's config, read as text. Suite: change-loop-declared-ends.
++1	[Suite-comment]	// Layer: the loop CLI (`main` of change-loop.mjs and roadmap-loop.mjs), `guard.mjs stop` on a transcript, changeState. Suite: change-loop-declared-ends.
++1	[header-comment]	// node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-declared-rounds.test.mjs
++1	[header-comment]	// slow-files-split-2: part 2 of 2 of change-loop-declared.test.mjs, split at its section headings: AC-7, one more review round on the owner's word. The other part is change-loop-declared-ends.test.mjs; what they share is in test-fixtures.mjs, change-loop-fixtures.mjs and change-loop-declared-fixtures.mjs.
++1	[header-comment]	// its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-declared-rounds.test.mjs`.
++1	[import]	import { readFileSync, writeFileSync, existsSync } from 'node:fs';
++1	[import]	import { skillText, section, deliveredChange, check, next as loopNext, parsed, build, TDD, REPO_ROOT } from './change-loop-fixtures.mjs';
++1	[Suite-comment]	// `deadlockScope`. Suite: change-loop-declared-rounds.
++1	[module-header]	// What the parts of change-loop-declared.test.mjs share (slow-files-split-2): the top-level helpers more than one part uses, moved here unchanged. No test lives here and nothing is made when the module is
++1	[module-header]	// imported: a folder, a spawn or a git call happens only when one of its functions runs. A test file never imports another test file; what two test files share is moved to a module like this one.
++1	[import]	import { readFileSync } from 'node:fs';
++1	[import]	import { git, put, commitAll, head as stageHead } from './test-fixtures.mjs';
++1	[import]	import { deliveredChange, check } from './change-loop-fixtures.mjs';
++1	[moved-declaration (with export)]	export const errorOf = (r) => JSON.parse(r.stdout).error;
++1	[moved-declaration (with export)]	export const declare = (cwd, env, key, params = [], lang = 'en') => CL.main(['declare', 'feat', key, '--lang', lang, ...params.flatMap((p) => ['--param', p])], { cwd, env });
++1	[moved-declaration (with export)]	export const linesOf = (r) => r.stdout.split('\n');
++1	[moved-declaration (with export)]	export const recordOf = (wt) => join(wt, 'openspec', 'changes', 'feat', 'declared.json');
++1	[moved-declaration (with export)]	export const stepsOf = (wt) => JSON.parse(readFileSync(recordOf(wt), 'utf8')).steps;
++1	[moved-declaration (with export)]	export function withTasks(lines) {
+classes: header-comment 15, import 15, preamble 1, moved-declaration (without export) 6, Suite-comment 46, module-header 2, moved-declaration (with export) 6; unclassed 0
+
+## change-loop-remote-state.test.mjs
+
+$ node bodies.mjs d71e7644 plugins/openspec/hooks/change-loop-remote-state.test.mjs plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs plugins/openspec/hooks/change-loop-remote-state-fixtures.mjs
+blocks: base 148, head 148, identical: true
+-1	[header-comment]	// node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-state.test.mjs
+-1	[header-comment]	// change-coordinator, part 3b of 3 (suite-speed D-11; part 3a is change-loop-remote.test.mjs): the Jira entry and its write-back, the token budget, change-state, commit attribution and the held state of the upfront sessions. What the parts share is in change-loop-fixtures.mjs and change-loop-remote-fixtures.mjs.
++1	[import]	import { test } from 'node:test';
++2	[import]	import assert from 'node:assert/strict';
++4	[import]	import {
++1	[import]	} from './test-fixtures.mjs';
++2	[import]	import * as changeLoopModule from './change-loop.mjs';
+-1	[import]	  LOOP, TDD, COMMIT, PLANNER, configRepo, shape, says, buildRep, build, next, parsed, deliveredChange, startRun, body, snapshot, devkitRepo, openRun,
+-1	[import]	  freshProject, WAIT, waited, skillBodyLine, hook, PLAN_UP_TO_TASKS, approvedChange, REPO_ROOT, readRepo, skillText, LANG_FLAG, section, IDENT, pmvFacts, pmvRec,
++1	[import]	} from './change-loop-fixtures.mjs';
++1	[preamble]	fakeGitFile();
++1	[preamble]	// The same git identity the whole file had when it was one file (see IDENT in change-loop-fixtures.mjs).
++1	[preamble]	for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
+-1	[Suite-comment]	// `parseRoadmap`. Suite: change-loop-remote-state. The line is found whatever its tick, and the assertions run on the live roadmap
+-1	[moved-declaration (without export)]	const { changeState, runFactsOf, githubSilent, sessionTitle: titleOf, STATE_ICON } = changeLoopModule;
+-1	[moved-declaration (without export)]	const stateOf = (action, facts = null, opts = {}) => changeState(action, facts, { lang: 'en', ...opts });
+-1	[moved-declaration (without export)]	const planStage = (over = {}) => run({ ...over, rep: { next: nextOf(FLOWS.devkit, 'proposal', 'no-file'), stages: { proposal: { state: 'pending', reasonCode: 'no-file' } } } });
+-1	[moved-declaration (without export)]	const grillOf = (over = {}) => run({ ...over, rep: { next: nextOf(FLOWS.devkit, 'requirements', 'no-file') } });
+-1	[moved-declaration (without export)]	const approvalEnd = (over = {}) => run({ ...over, rep: { end: endOf('waiting-for-owner', 'approval', 'owner-pending') } });
+-1	[moved-declaration (without export)]	const ceilingEnd = (over = {}) => run({ ...over, rep: { end: endOf('blocked', 'readiness', 'ceiling-reached', { stage: 'readiness', attempt: 3, ceiling: 3 }) } });
+-1	[moved-declaration (without export)]	const stateCmd = (cwd, extra = [], env = cleanEnv, opts = {}) => main(['state', '--lang', 'en', ...extra], { cwd, env, ...opts });
+-1	[moved-declaration (without export)]	const entriesOfRun = (r) => { assert.equal(r.code, 0, r.stdout + r.stderr); return JSON.parse(r.stdout).changes; };
+-1	[moved-declaration (without export)]	const entryOf = (r) => { const list = entriesOfRun(r); assert.equal(list.length, 1); return list[0]; };
+-1	[moved-declaration (without export)]	const noGh = () => ({ status: 1, stdout: '', stderr: 'offline' });
+-1	[moved-declaration (without export)]	const answeringGh = () => ({ status: 0, stdout: '[]', stderr: '' });
+-1	[moved-declaration (without export)]	const writeRunFile = (cwd, patch) => {
+-1	[moved-declaration (without export)]	const TASK_REC = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: '2026-11-28T15:00:00.000Z' };
+-1	[moved-declaration (without export)]	const nowIso = () => new Date().toISOString();
+-1	[moved-declaration (without export)]	const roadmapOfIds = (...ids) => `# Roadmap\n\n## Round 1: x\n${ids.map((id) => `- [ ] ${id}`).join('\n')}\n`;
+-1	[moved-declaration (without export)]	const withRoadmap = (root, ...ids) => { put(root, { 'openspec/roadmap.md': roadmapOfIds(...ids) }); commitAll(root, 'roadmap'); return root; };
+-1	[moved-declaration (without export)]	const OPEN = { '.openspec.yaml': 'schema: devkit\n' };
++1	[header-comment]	// node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
++1	[header-comment]	// slow-files-split-2: part 1 of 2 of change-loop-remote-state.test.mjs, split at its section headings: the write-back and Jira tests before the first heading, the token budget, change-state phases 1 and 2, change-state AC-2. The other part is change-loop-remote-state-locate.test.mjs; what they share is in test-fixtures.mjs, change-loop-fixtures.mjs, change-loop-remote-fixtures.mjs and change-loop-remote-state-fixtures.mjs.
++2	[header-comment]	// The header of the file before the split: change-coordinator, part 3b of 3 (suite-speed D-11; part 3a is change-loop-remote.test.mjs): the Jira entry and its write-back, the token budget, change-state, commit attribution and the held state of the upfront sessions. What the parts share is in change-loop-fixtures.mjs and change-loop-remote-fixtures.mjs.
++1	[import]	  LOOP, PLANNER, configRepo, shape, says, buildRep, build, next, parsed, deliveredChange, startRun, body, snapshot, devkitRepo, openRun,
++1	[import]	  freshProject, WAIT, waited, skillBodyLine, hook, PLAN_UP_TO_TASKS, approvedChange, readRepo, skillText, LANG_FLAG, section, IDENT, pmvFacts, pmvRec,
++1	[import]	  changeState, runFactsOf, githubSilent, titleOf, STATE_ICON, stateOf, planStage, grillOf, approvalEnd, ceilingEnd, stateCmd, entriesOfRun, entryOf, noGh, writeRunFile, TASK_REC, roadmapOfIds, withRoadmap, OPEN,
++2	[import]	} from './change-loop-remote-state-fixtures.mjs';
++1	[Suite-comment]	// `parseRoadmap`. Suite: change-loop-remote-state-budget. The line is found whatever its tick, and the assertions run on the live roadmap
++1	[header-comment]	// node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
++1	[header-comment]	// slow-files-split-2: part 2 of 2 of change-loop-remote-state.test.mjs, split at its section headings: change-state AC-3/AC-5 and AC-4, state-skips-unlocated, commit-attribution, roadmap-sessions-upfront phase 5. The other part is change-loop-remote-state-budget.test.mjs; what they share is in test-fixtures.mjs, change-loop-fixtures.mjs and change-loop-remote-state-fixtures.mjs.
++1	[import]	import { readFileSync, existsSync, readdirSync } from 'node:fs';
++1	[import]	import { join } from 'node:path';
++1	[import]	  gitRepo, put, commitAll, sandbox, roundRepo, cleanEnvLoop as cleanEnv, FLOWS, stageOf, nextOf, rowOf, run,
++1	[import]	  planChange, stopInput,
++1	[import]	import { MESSAGES, render, main } from './change-loop.mjs';
++1	[import]	  TDD, COMMIT, build, next, parsed, deliveredChange,
++1	[import]	  hook, PLAN_UP_TO_TASKS, approvedChange, REPO_ROOT, readRepo, skillText, section, IDENT,
++1	[import]	  changeState, runFactsOf, stateOf, planStage, grillOf, approvalEnd, ceilingEnd, stateCmd, entriesOfRun, entryOf, noGh, answeringGh, writeRunFile, TASK_REC, nowIso, roadmapOfIds, withRoadmap, OPEN,
++1	[import]	import { fakeGitFile } from '../../../scripts/git-fake.mjs';
++1	[module-header]	// What the parts of change-loop-remote-state.test.mjs share (slow-files-split-2): the top-level helpers more than one part uses, moved here unchanged. No test lives here and nothing is made when the module is
++1	[module-header]	// imported: a folder, a spawn or a git call happens only when one of its functions runs. A test file never imports another test file; what two test files share is moved to a module like this one.
++1	[import]	import { mkdirSync, writeFileSync } from 'node:fs';
++1	[import]	import { dirname } from 'node:path';
++1	[import]	import { put, commitAll, cleanEnvLoop as cleanEnv, FLOWS, nextOf, endOf, run } from './test-fixtures.mjs';
++1	[import]	import { main } from './change-loop.mjs';
++1	[moved-declaration (with export)]	export const { changeState, runFactsOf, githubSilent, sessionTitle: titleOf, STATE_ICON } = changeLoopModule;
++1	[moved-declaration (with export)]	export const stateOf = (action, facts = null, opts = {}) => changeState(action, facts, { lang: 'en', ...opts });
++1	[moved-declaration (with export)]	export const planStage = (over = {}) => run({ ...over, rep: { next: nextOf(FLOWS.devkit, 'proposal', 'no-file'), stages: { proposal: { state: 'pending', reasonCode: 'no-file' } } } });
++1	[moved-declaration (with export)]	export const grillOf = (over = {}) => run({ ...over, rep: { next: nextOf(FLOWS.devkit, 'requirements', 'no-file') } });
++1	[moved-declaration (with export)]	export const approvalEnd = (over = {}) => run({ ...over, rep: { end: endOf('waiting-for-owner', 'approval', 'owner-pending') } });
++1	[moved-declaration (with export)]	export const ceilingEnd = (over = {}) => run({ ...over, rep: { end: endOf('blocked', 'readiness', 'ceiling-reached', { stage: 'readiness', attempt: 3, ceiling: 3 }) } });
++1	[moved-declaration (with export)]	export const stateCmd = (cwd, extra = [], env = cleanEnv, opts = {}) => main(['state', '--lang', 'en', ...extra], { cwd, env, ...opts });
++1	[moved-declaration (with export)]	export const entriesOfRun = (r) => { assert.equal(r.code, 0, r.stdout + r.stderr); return JSON.parse(r.stdout).changes; };
++1	[moved-declaration (with export)]	export const entryOf = (r) => { const list = entriesOfRun(r); assert.equal(list.length, 1); return list[0]; };
++1	[moved-declaration (with export)]	export const noGh = () => ({ status: 1, stdout: '', stderr: 'offline' });
++1	[moved-declaration (with export)]	export const answeringGh = () => ({ status: 0, stdout: '[]', stderr: '' });
++1	[moved-declaration (with export)]	export const writeRunFile = (cwd, patch) => {
++1	[moved-declaration (with export)]	export const TASK_REC = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: '2026-11-28T15:00:00.000Z' };
++1	[moved-declaration (with export)]	export const nowIso = () => new Date().toISOString();
++1	[moved-declaration (with export)]	export const roadmapOfIds = (...ids) => `# Roadmap\n\n## Round 1: x\n${ids.map((id) => `- [ ] ${id}`).join('\n')}\n`;
++1	[moved-declaration (with export)]	export const withRoadmap = (root, ...ids) => { put(root, { 'openspec/roadmap.md': roadmapOfIds(...ids) }); commitAll(root, 'roadmap'); return root; };
++1	[moved-declaration (with export)]	export const OPEN = { '.openspec.yaml': 'schema: devkit\n' };
+classes: header-comment 7, import 25, preamble 3, Suite-comment 2, moved-declaration (without export) 17, module-header 2, moved-declaration (with export) 17; unclassed 0
+
+## change-loop-remote.test.mjs
+
+$ node bodies.mjs d71e7644 plugins/openspec/hooks/change-loop-remote.test.mjs plugins/openspec/hooks/change-loop-remote-worker.test.mjs plugins/openspec/hooks/change-loop-remote-jira.test.mjs
+blocks: base 40, head 40, identical: true
+-1	[header-comment]	// node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote.test.mjs
+-1	[header-comment]	// change-coordinator, part 3a of 3 (suite-speed D-11; the others are change-loop.test.mjs and change-loop-compozy.test.mjs, and part 3b is change-loop-remote-state.test.mjs): the remote worker's claim at open and its place on the remote. What the parts share is in change-loop-fixtures.mjs and change-loop-remote-fixtures.mjs.
++1	[import]	import { test } from 'node:test';
++1	[import]	import assert from 'node:assert/strict';
+-1	[import]	  put, commitAll, git, sandbox, roundRepo, SET_LOOP as SET, cleanEnvLoop as cleanEnv, PLAN_FILES, head, actionOf, typedLine, runLine, assistantLine,
+-1	[import]	import { render, main, waitLoop, openChange, nextAction } from './change-loop.mjs';
+-1	[import]	  LOOP, next, parsed, PROPOSAL, check, deliveredChange, startRun, body, whereNext, snapshot, addChange, devkitRepo, openRun, freshProject, wtOf,
+-1	[import]	  skillBodyLine, hook, IDENT,
++1	[import]	import { fakeGitFile, spawnNode, realGit } from '../../../scripts/git-fake.mjs';
++1	[preamble]	fakeGitFile();
++1	[preamble]	for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
++1	[header-comment]	// node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-worker.test.mjs
++1	[header-comment]	// slow-files-split-2: part 1 of 2 of change-loop-remote.test.mjs, split at its section headings: remote-worker phases 1 and 2. The other part is change-loop-remote-jira.test.mjs; what they share is in test-fixtures.mjs and change-loop-fixtures.mjs.
++2	[header-comment]	// The header of the file before the split: change-coordinator, part 3a of 3 (suite-speed D-11; the others are change-loop.test.mjs and change-loop-compozy.test.mjs, and part 3b is change-loop-remote-state.test.mjs): the remote worker's claim at open and its place on the remote. What the parts share is in change-loop-fixtures.mjs and change-loop-remote-fixtures.mjs.
++1	[import]	  put, commitAll, git, sandbox, roundRepo, SET_LOOP as SET, cleanEnvLoop as cleanEnv, head, typedLine, runLine, assistantLine,
++1	[import]	import { render, main, openChange } from './change-loop.mjs';
++1	[import]	import { LOOP, parsed, PROPOSAL, body, snapshot, devkitRepo, openRun, freshProject, wtOf, skillBodyLine, hook, IDENT } from './change-loop-fixtures.mjs';
++1	[header-comment]	// node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-jira.test.mjs
++1	[header-comment]	// slow-files-split-2: part 2 of 2 of change-loop-remote.test.mjs, split at its section headings: jira-entry, the entry and the write-back. The other part is change-loop-remote-worker.test.mjs; what they share is in test-fixtures.mjs, change-loop-fixtures.mjs and change-loop-remote-fixtures.mjs.
++1	[import]	import { writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
++1	[import]	import { join } from 'node:path';
++1	[import]	import { put, commitAll, git, sandbox, cleanEnvLoop as cleanEnv, PLAN_FILES, head, actionOf, typedLine, runLine } from './test-fixtures.mjs';
++1	[import]	import { render, main, waitLoop, nextAction } from './change-loop.mjs';
++1	[import]	  LOOP, next, parsed, check, deliveredChange, startRun, body, whereNext, snapshot, addChange, devkitRepo, openRun, freshProject, wtOf,
++1	[import]	  IDENT,
+classes: header-comment 7, import 16, preamble 2; unclassed 0
+
+## No product script changed (H-9)
+
+B=$(git merge-base origin/main HEAD) = d71e7644e8c81711ac578fdfd3d7b3334b03cfd0
+
+$ git diff --name-only "$B" -- plugins scripts | grep -vE '\.test\.mjs$|-fixtures\.mjs$|^scripts/test-map\.json$'
+# grep exit 1 (1: no line left), 0 lines printed of 18 changed files
+
+## The three edited test files (H-5, H-7)
+
+$ git diff -U0 "$B" -- plugins/openspec/hooks/test-suite.test.mjs plugins/openspec/hooks/status-line.test.mjs plugins/openspec/hooks/change-state-stages.test.mjs
+diff --git a/plugins/openspec/hooks/change-state-stages.test.mjs b/plugins/openspec/hooks/change-state-stages.test.mjs
+index 71faf9d8..4c735ad8 100644
+--- a/plugins/openspec/hooks/change-state-stages.test.mjs
++++ b/plugins/openspec/hooks/change-state-stages.test.mjs
+@@ -4 +4 @@
+-// change-loop-remote-state.test.mjs (E-1). What the parts share is in test-fixtures.mjs and change-loop-fixtures.mjs.
++// change-loop-remote-state-budget.test.mjs (E-1). What the parts share is in test-fixtures.mjs and change-loop-fixtures.mjs.
+diff --git a/plugins/openspec/hooks/status-line.test.mjs b/plugins/openspec/hooks/status-line.test.mjs
+index a5b4593b..1f1578ce 100644
+--- a/plugins/openspec/hooks/status-line.test.mjs
++++ b/plugins/openspec/hooks/status-line.test.mjs
+@@ -5 +5 @@
+-// The `state` command itself is tested in change-state-stages.test.mjs and change-loop-remote-state.test.mjs.
++// The `state` command itself is tested in change-state-stages.test.mjs and change-loop-remote-state-budget.test.mjs and change-loop-remote-state-locate.test.mjs.
+diff --git a/plugins/openspec/hooks/test-suite.test.mjs b/plugins/openspec/hooks/test-suite.test.mjs
+index 78ba1683..de51b12f 100644
+--- a/plugins/openspec/hooks/test-suite.test.mjs
++++ b/plugins/openspec/hooks/test-suite.test.mjs
+@@ -1167 +1167 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
+-    'openspec/roadmap.md': ['guard', 'change-loop-remote-state'],
++    'openspec/roadmap.md': ['guard', 'change-loop-remote-state-budget'],
+@@ -1169 +1169 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
+-      'guard', 'test-suite', 'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'deliver-check-archive-summary',
++      'guard', 'test-suite', 'change-loop-compozy', 'change-loop-declared-ends', 'change-loop-remote-state-locate', 'deliver-check-archive-summary',
+@@ -1201 +1201 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
+-// fast-suite D-6 split is written as its part stems, not through SPLIT_PARTS.
++// fast-suite D-6 split is written as its part stems, not through SPLIT_PARTS. A file slow-files-split-2 split is written as its part stems too.
+@@ -1204,2 +1204,2 @@ const KEPT_HUB_READERS = {
+-    'gen-agents', 'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
+-    'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state', 'change-loop-remote', 'change-state-listing',
++    'gen-agents', 'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
++    'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-state-listing',
+@@ -1214,2 +1214,2 @@ const KEPT_HUB_READERS = {
+-    'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
+-    'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state', 'change-loop-remote', 'change-state-stages',
++    'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
++    'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-state-stages',
+@@ -1282,2 +1282,2 @@ const HUB_DROPPED = {
+-    'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
+-    'change-loop-release-note', 'change-loop-remote-state', 'change-loop-remote', 'change-state-stages', 'compozy-driver', 'conduct-check-release',
++    'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
++    'change-loop-release-note', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-state-stages', 'compozy-driver', 'conduct-check-release',
+@@ -2012 +2012,2 @@ test('fast-suite AC-8 a branch that adds a test file prints the scanners\' selec
+-// The live readers of openspec/config.yaml, the rows of openspec/changes/fast-suite/proof/live-readers.txt.
++// The live readers of openspec/config.yaml, the rows of openspec/changes/fast-suite/proof/live-readers.txt. The files slow-files-split-2 split are named by the part that holds the reading
++// test (its proof/live-readers.txt).
+@@ -2014 +2015 @@ const CONFIG_LIVE_READERS = [
+-  'change-loop-compozy', 'change-loop-declared', 'change-loop-remote-state', 'deliver-check-archive-summary', 'delivery-models-archive', 'guard',
++  'change-loop-compozy', 'change-loop-declared-ends', 'change-loop-remote-state-locate', 'deliver-check-archive-summary', 'delivery-models-archive', 'guard',
+@@ -2024 +2025 @@ test('fast-suite AC-8 the repository\'s map lists the scanners, the live files\'
+-  for (const name of ['change-loop-remote-state', 'guard']) {
++  for (const name of ['change-loop-remote-state-budget', 'guard']) {
+@@ -2162,2 +2163,2 @@ const DIRECT_ENTRIES = {
+-    'change-loop-compozy', 'change-loop-declared', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
+-    'change-loop-release-note', 'change-loop-remote', 'change-loop-remote-state', 'change-state-listing', 'change-state-stages', 'stage-models-retry',
++    'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
++    'change-loop-release-note', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-state-listing', 'change-state-stages', 'stage-models-retry',

@@ -1,0 +1,52 @@
+The live-reader search of H-8b over the nine parts and the three new modules, from plugins/openspec/hooks/.
+
+$ grep -nE "roadmap\.md|config\.yaml" <the nine parts> <the three new modules>
+change-loop-compozy.test.mjs:365:  const adrs = readRepo('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
+change-loop-compozy.test.mjs:379:  const road = readRepo('openspec', 'roadmap.md').split('\n').find((l) => /^- \[[ x]\] review-writer-prompt/.test(l));
+change-loop-compozy.test.mjs:1080:  const adrs = readRepo('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
+change-loop-compozy.test.mjs:1081:  assert.match(adrs, /0016 stage roles write their own files, amends 0010 and 0011/, 'the ADRs line of config.yaml names 0016');
+change-loop-compozy.test.mjs:1094:  const live = readRepo('openspec', 'roadmap.md');
+change-loop-declared-ends.test.mjs:374:    'openspec/config.yaml': 'schema: devkit\nship:\n  devkit: pr\n',
+change-loop-declared-ends.test.mjs:921:    'openspec/config.yaml': 'schema: devkit-lite\n',
+change-loop-declared-ends.test.mjs:978:  "1. **A stage-to-model table.** The `models:` key of the `devkit:` block of `openspec/config.yaml`",
+change-loop-declared-ends.test.mjs:1042:  const config = readFileSync(join(REPO_ROOT, 'openspec', 'config.yaml'), 'utf8').split('\n');
+change-loop-declared-ends.test.mjs:1130:// Invariant: the `context:` of openspec/config.yaml holds the `Live roadmap:` rule right after `Test history:`. Layer: the
+change-loop-declared-ends.test.mjs:1133:const LIVE_ROADMAP = '  Live roadmap: A test never asserts the tick or the done state of a line of openspec/roadmap.md, which the line\'s own archive changes; it finds a line whatever its tick, and a line\'s old content is held as a fixture or a constant.';
+change-loop-declared-ends.test.mjs:1136:  const lines = readFileSync(join(REPO_ROOT, 'openspec', 'config.yaml'), 'utf8').split('\n');
+change-loop-remote-state-budget.test.mjs:200:  const config = join(pt.wt, 'openspec', 'config.yaml');
+change-loop-remote-state-budget.test.mjs:389:  const live = readRepo('openspec', 'roadmap.md');
+change-loop-remote-state-budget.test.mjs:525:// A project root holding `config` as its openspec/config.yaml, and a change folder (outside it) holding `change` as its .openspec.yaml.
+change-loop-remote-state-budget.test.mjs:572:  assert.equal(capOf('schema: devkit\nbudget: 100\n', null), null, 'nor one of openspec/config.yaml');
+change-loop-remote-state-budget.test.mjs:632:  put(root, { 'openspec/config.yaml': block('budget: abc'), 'openspec/changes/feat/.openspec.yaml': block('budget: 500') });
+change-loop-remote-state-budget.test.mjs:730:  if (project !== null) files['openspec/config.yaml'] = block(`budget: ${project}`);
+change-loop-remote-state-budget.test.mjs:804:  put(root, { 'openspec/config.yaml': block('budget: 2000000'), 'openspec/changes/feat/.openspec.yaml': block('budget: 500'), 'openspec/changes/other/.openspec.yaml': 'schema: devkit\n', 'openspec/changes/other/requirements.md': '# requirements\n' });
+change-loop-remote-state-locate.test.mjs:382:  const adrs = readRepo('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
+change-loop-remote-state-fixtures.mjs:31:export const withRoadmap = (root, ...ids) => { put(root, { 'openspec/roadmap.md': roadmapOfIds(...ids) }); commitAll(root, 'roadmap'); return root; };
+
+## Each hit classed, by file and line
+
+change-loop-compozy.test.mjs:365  reads the checkout (H-8b)
+change-loop-compozy.test.mjs:379  reads the checkout (H-8b)
+change-loop-compozy.test.mjs:1080  reads the checkout (H-8b)
+change-loop-compozy.test.mjs:1081  text (a comment, a message, an expected string)
+change-loop-compozy.test.mjs:1094  reads the checkout (H-8b)
+change-loop-declared-ends.test.mjs:374  fixture copy or written file
+change-loop-declared-ends.test.mjs:921  fixture copy or written file
+change-loop-declared-ends.test.mjs:978  text (a comment, a message, an expected string)
+change-loop-declared-ends.test.mjs:1042  reads the checkout (H-8b)
+change-loop-declared-ends.test.mjs:1130  text (a comment, a message, an expected string)
+change-loop-declared-ends.test.mjs:1133  text (a comment, a message, an expected string)
+change-loop-declared-ends.test.mjs:1136  reads the checkout (H-8b)
+change-loop-remote-state-budget.test.mjs:200  fixture copy or written file
+change-loop-remote-state-budget.test.mjs:389  reads the checkout (H-8b)
+change-loop-remote-state-budget.test.mjs:525  text (a comment, a message, an expected string)
+change-loop-remote-state-budget.test.mjs:572  text (a comment, a message, an expected string)
+change-loop-remote-state-budget.test.mjs:632  fixture copy or written file
+change-loop-remote-state-budget.test.mjs:730  fixture copy or written file
+change-loop-remote-state-budget.test.mjs:804  fixture copy or written file
+change-loop-remote-state-locate.test.mjs:382  reads the checkout (H-8b)
+change-loop-remote-state-fixtures.mjs:31  fixture copy or written file
+
+The parts that read a live file of the checkout: change-loop-compozy (config.yaml, roadmap.md), change-loop-declared-ends (config.yaml),
+change-loop-remote-state-budget (roadmap.md) and change-loop-remote-state-locate (config.yaml). change-loop-compozy-record, -triage,
+change-loop-declared-rounds, change-loop-remote-worker, change-loop-remote-jira and the three modules read neither.
