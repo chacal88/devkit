@@ -1,0 +1,25 @@
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/deliver-check-archive-phase.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-archive-summary.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-cli.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-items.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-merge-mode.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-own-files.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-records.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-update-step.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/delivery-models-archive.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/delivery-models-rows.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/delivery-models-support.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by plugins/openspec/hooks/delivery-train-after.test.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/delivery-train-after.test.mjs, plugins/openspec/hooks/release-note.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/delivery-train-after.test.mjs, plugins/openspec/hooks/release-note.test.mjs
+selected plugins/openspec/hooks/release-merge.test.mjs by plugins/openspec/hooks/release-merge.mjs
+selected plugins/openspec/hooks/release-note.test.mjs by plugins/openspec/hooks/deliver-check.mjs, plugins/openspec/hooks/release-note.test.mjs
+selected plugins/openspec/hooks/release-tags.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/status-line.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/delivery-train-after.test.mjs, plugins/openspec/hooks/release-note.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/delivery-train-after.test.mjs, plugins/openspec/hooks/release-note.test.mjs
+suite: 22 files, 1855 tests, 1855 pass, 0 fail, 246.2s, concurrency 10
+all checks passed

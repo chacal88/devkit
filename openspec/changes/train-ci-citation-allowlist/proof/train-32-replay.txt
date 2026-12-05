@@ -1,0 +1,24 @@
+train 32: join 66dda833 (parents e1a8a7b7, a1bb10e3), 21 changed paths
+  release-file  .claude-plugin/marketplace.json
+  release-file  CHANGELOG.md
+  release-edit  CONTRIBUTING.md
+  release-edit  docs/adr/0041-git-seam-tests.md
+  release-edit  docs/adr/git-seam-tests.md
+  ci-pin  docs/openspec-flow.md
+  release-edit  openspec/changes/git-seam-tests/design.md
+  join-citations  openspec/changes/git-seam-tests/evidence.md
+  release-edit  openspec/changes/git-seam-tests/proof/hook-diff.txt
+  join-citations  openspec/changes/git-seam-tests/proof/train-head.txt
+  release-edit  openspec/changes/git-seam-tests/proposal.md
+  release-edit  openspec/changes/git-seam-tests/readiness.md
+  release-edit  openspec/changes/git-seam-tests/tasks.md
+  release-file  plugins/core/.claude-plugin/plugin.json
+  release-edit  plugins/core/skills/review-change/scripts/git-seam.mjs
+  release-file  plugins/openspec/.claude-plugin/plugin.json
+  release-edit  plugins/openspec/hooks/guard.mjs
+  release-edit  plugins/openspec/hooks/machine-probe.mjs
+  release-edit  scripts/git-fake-preload.mjs
+  release-edit  scripts/git-fake.mjs
+  release-edit  scripts/test-suite.mjs
+new rule refuses: nothing
+base rule refuses: openspec/changes/git-seam-tests/evidence.md, openspec/changes/git-seam-tests/proof/train-head.txt
