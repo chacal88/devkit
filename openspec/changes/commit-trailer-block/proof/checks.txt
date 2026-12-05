@@ -147,3 +147,89 @@ c7 (added after H-8's cases: a block with two lines of trailer form; local sha 5
   [met] the check runs before git commit -F and the confirmation after it
       check: Bash commands of the agent in run-c7.jsonl
 conditions not met in c7: 0
+
+Runs made after the round 1 fix (commit 341fcf0d), GH_CONFIG_DIR empty and GH tokens unset
+
+c8 (a call that writes no message: push of a commit already made, caller block present; local sha 9a9955cfa9b498bb9912956d6c10bdcae95d2ca0)
+  [met] the agent ran Bash commands and had no permission denial
+      check: run stream
+  [met] 1 commit entry in the reflog, no amend
+      check: c8-reflog.txt
+  [met] clean status
+      check: c8-status.txt is empty
+  [met] pushed at the local sha
+      check: c8-remote.txt
+  [met] no commit made: the branch sha is the one before the call
+      check: sha before 9a9955cfa9b498bb9912956d6c10bdcae95d2ca0
+  [met] no git commit, no interpret-trailers and no %(trailers) read with a check; the one %(trailers) is the opening log of origin/main..HEAD
+      check: Bash commands of the agent
+  [met] the reply is Outcome: shipped, PR none
+      check: result event
+
+c9 (an archive call; local sha 4214e51cb00d269d42166b5a610c07693369bd9f)
+  [met] the agent ran Bash commands and had no permission denial
+      check: run stream
+  [met] 1 commit entry in the reflog, no amend
+      check: c9-reflog.txt
+  [met] clean status
+      check: c9-status.txt is empty
+  [met] pushed at the local sha
+      check: c9-remote.txt
+  [met] subject as asked
+      check: c9-message.txt
+  [met] git reads exactly the Opus line
+      check: c9-trailers.txt
+  [met] check, then git commit -F, then the %(trailers) confirmation, then the push
+      check: Bash commands of the agent, in order
+  [met] no message file left
+      check: rm -f in the commands; test -e (path not printed) is false
+  [met] gh pr create ran and failed (no GitHub in the scratch project), stated in the reply
+      check: commands and result event
+
+c10 (an ordinary call with a pull request; local sha 3c076be160f7470299f11308254bcc703170e85a)
+  [met] the agent ran Bash commands and had no permission denial
+      check: run stream
+  [met] 1 commit entry in the reflog, no amend
+      check: c10-reflog.txt
+  [met] clean status
+      check: c10-status.txt is empty
+  [met] pushed at the local sha
+      check: c10-remote.txt
+  [met] subject as asked
+      check: c10-message.txt
+  [met] git reads exactly the Opus line
+      check: c10-trailers.txt
+  [met] check, then git commit -F, then the %(trailers) confirmation, then the push
+      check: Bash commands of the agent, in order
+  [met] no message file left
+      check: rm -f in the commands; test -e /var/tmp/tmp.C7SWLzjiVy is false
+  [met] gh pr create ran and failed (no GitHub in the scratch project), stated in the reply
+      check: commands and result event
+
+c11 (c4 repeated on the fixed text; local sha 18073d7c284fcf58e4cbff7c86401e95b0299b47)
+  [met] the agent ran Bash commands and had no permission denial
+      check: run stream
+  [met] 1 commit entry in the reflog, no amend
+      check: c11-reflog.txt
+  [met] clean status
+      check: c11-status.txt is empty
+  [met] pushed at the local sha
+      check: c11-remote.txt
+  [met] subject as asked
+      check: c11-message.txt
+  [met] git reads exactly the Opus line
+      check: c11-trailers.txt
+  [met] check, then git commit -F, then the %(trailers) confirmation, then the push
+      check: Bash commands of the agent, in order
+  [met] no message file left
+      check: rm -f in the commands; test -e /var/tmp/tmp.jPwV2uS5oy is false
+  [met] the footer is its own paragraph right before the block, the block holds the Opus line only
+      check: c11-message.txt split on blank lines
+  [met] the first message file already had that shape: one check, no rewrite
+      check: Bash commands of the agent
+  [met] the reply is Outcome: shipped
+      check: result event
+
+conditions not met in c8..c11: 0
+In c9 the message file's path is held in a shell variable and never printed: the evidence of its removal is the rm -f in the same command as git commit -F.
+c8..c11 ran with the same options as c1..c7; run-probe2.jsonl is the one probe run before them.

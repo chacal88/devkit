@@ -1,0 +1,9 @@
+chore(openspec): archive case-9 with its retro
+
+The change case-9 (PR #1) has merged, so its folder moves to the
+archive together with its retro. Artifacts touched: the moved
+proposal.md and the new retro.md under
+openspec/changes/archive/2026-12-05-case-9/.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
