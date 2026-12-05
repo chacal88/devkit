@@ -1,10 +1,10 @@
-<!-- devkit-stage approval result=passed attempt=3 commit=82204b3bdbf9df0fc2f601a1a5b5b181eb5f1eff -->
+<!-- devkit-stage approval result=passed attempt=4 commit=3cae0847c1b56f6736a5f99f085b812cfc37b64b -->
 # Plan approval: train-head-gate
 
 - Status: APPROVED
-- Readiness: sha256:8fa986caf156
-- Plan: sha256:70cbe55626b8
-- Release note: sha256:90ca4c5f2414
-- Date: 2026-12-04
+- Readiness: sha256:cdccea177380
+- Plan: sha256:349d305bbdfc
+- Release note: sha256:46e78692ec02
+- Date: 2026-12-05
 - Owner's words: "`Coordinator, on the owner delegation "Você tem que responder. Eu não vou responder.": aprovo.`"
-- Note: re-approval after the merge of origin/main at ed2bbf2a (train 41): text-only edits to design.md, proposal.md and tasks.md; readiness attempt 6. Gate, final evidence, review, pull request and boarding follow.
+- Note: re-approval of the plan revised after review round 1 (phase 4, spec delta changed); readiness attempt 9. Two extra real runs asked by the coordinator (the base-caused half of the red brief, the conflict half of the ship-change row) are recorded in evidence.md.
