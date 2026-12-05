@@ -505,7 +505,7 @@ time (they do within 0.1 s for each of the four logs); the fake git is the defau
   DEVKIT_CLAIM_STALE_MS=120000`), `node scripts/test-suite.mjs`. Each file starts with a header line
   naming the head, the environment and `uptime`, and ends with the run's `suite:` line, `# exit <code>`
   and `uptime`. Check: both exit 0 (AC-5: the moved tests pass in both environments).
-- [ ] 2.4 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-3); its
+- [x] 2.4 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-3); its
   `selected` lines and `suite:` line are its own `pass` row in `evidence.md`.
 
 ## Workflow follow-up
