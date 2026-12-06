@@ -15,6 +15,7 @@ import { render } from './change-loop.mjs';
 import { approvalState } from './deliver-check.mjs';
 import * as loopModule from './roadmap-loop.mjs';
 import { taskIdOf, promptOf } from './tick-gate.mjs';
+import { makeOpenspec } from './flow-check.mjs';
 
 export const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -242,3 +243,18 @@ export const envelopeOf = (root, { name = taskIdOf(root), body = promptOf(root),
 // The first message of a real firing (`proof/run-real-2/prompt-ticks.jsonl`, `proof/run-1.md` "Payload form"): the tag first, no scheduler header, the host's
 // sentence, an empty line and the stored prompt (helper-conductor D-26).
 export const firingOf = (root, { name = taskIdOf(root), body = promptOf(root) } = {}) => `<scheduled-task name="${name}" file="/Users/x/.claude/scheduled-tasks/${name}/SKILL.md">\nThis is an automated run of a scheduled task. The user is not present to answer questions. For implementation details, execute autonomously without asking clarifying questions.\n\n${body}</scheduled-task>`;
+
+// An `openspec` runner for the tests of an own line the read cannot read (board-survives-unreadable-line): it throws `error` for every call whose
+// arguments name `id` and counts those calls in `calls` (a test asserts it above 0, so a run that never reached the line fails). Every other call goes to
+// the real runner of `root`.
+export function openspecFailingFor(root, id, error) {
+  const real = makeOpenspec(root, cleanEnv);
+  const run = (args) => {
+    if (!args.includes(id)) return real(args);
+    run.calls += 1;
+    throw error;
+  };
+  run.calls = 0;
+  run.cli = real.cli;
+  return run;
+}

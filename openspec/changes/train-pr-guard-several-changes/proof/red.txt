@@ -1,0 +1,129 @@
+# env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="^conductor train pr" plugins/openspec/hooks/guard.test.mjs at e32690c234c41cf05aeec6671a670e72b6ea4d57
+✔ conductor train pr: the tick's session holding the live train claim opens train/<n>'s pull request, the command exactly as open-train-pr gives it, with two active changes on the base, and with one active change that has no review (374.947875ms)
+✔ conductor train pr: the head is read from --head, --head=, -H and <owner>:train/<n>, and from the checkout's branch train/<n> with no --head (522.63375ms)
+✔ conductor train pr: train/<n>'s pull request is refused to another session and to an agent of the holder while the train claim is live, and to a tick's session with no train claim, a released one, a stale one or only a change's claim, with no active change too, naming the train's live claim (1562.827167ms)
+✖ conductor train pr: with no live train claim, a session that is no tick's opens train/<n>'s pull request on its record, with two, one or no active change (247.239708ms)
+✖ conductor train pr: with no live train claim and outside a tick, no train/<n> branch or a branch with no record is refused naming the record, with two or no active change (395.020792ms)
+✖ conductor train pr: with no live train claim and outside a tick, a record of another train is refused naming its number (258.475875ms)
+✖ conductor train pr: with no live train claim and outside a tick, a record parseTrainRecord cannot read is refused with its reason (266.563709ms)
+✖ conductor train pr: guard.mjs alone, without deliver-check.mjs, refuses the train's pull request naming the reader (276.873042ms)
+✔ conductor train pr: with no live train claim and outside a tick, a head that is no train keeps the several-changes refusal (307.332542ms)
+✔ conductor train pr: a valid record does not open train/<n>'s pull request to another session while the claim is live, nor to a tick's session with no claim (304.433042ms)
+✖ conductor train pr: the root checkout and the train's worktree give the same verdict on the same input (474.335917ms)
+✔ conductor train pr: a change branch's pull request is judged by its change's reviews and evidence as before while the train claim is live, the holder's included (395.308709ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 6
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5449.941709
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/guard.test.mjs:2713:1
+✖ conductor train pr: with no live train claim, a session that is no tick's opens train/<n>'s pull request on its record, with two, one or no active change (247.239708ms)
+  AssertionError [ERR_ASSERTION]: two active
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2717:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:2721:1
+✖ conductor train pr: with no live train claim and outside a tick, no train/<n> branch or a branch with no record is refused naming the record, with two or no active change (395.020792ms)
+  AssertionError [ERR_ASSERTION]: no branch, two
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2729:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'devkit guard: several active OpenSpec changes (item-g, item-k); name the branch after the change before opening the PR.\n',
+    expected: /the pull request of train\/3 needs its train record: the branch train\/3 holds no openspec\/trains\/3\.md/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:2735:1
+✖ conductor train pr: with no live train claim and outside a tick, a record of another train is refused naming its number (258.475875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /the pull request of train\/3 needs its train record: openspec\/trains\/3\.md on train\/3 is the record of train 4/. Input:
+  
+  'devkit guard: several active OpenSpec changes (item-g, item-k); name the branch after the change before opening the PR.\n'
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2740:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'devkit guard: several active OpenSpec changes (item-g, item-k); name the branch after the change before opening the PR.\n',
+    expected: /the pull request of train\/3 needs its train record: openspec\/trains\/3\.md on train\/3 is the record of train 4/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:2744:1
+✖ conductor train pr: with no live train claim and outside a tick, a record parseTrainRecord cannot read is refused with its reason (266.563709ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /the pull request of train\/3 needs its train record: openspec\/trains\/3\.md on train\/3 cannot be read \(the train record does not start with the <!-- devkit-train n=<n> base=<base> result=<result> --> line\)/. Input:
+  
+  'devkit guard: several active OpenSpec changes (item-g, item-k); name the branch after the change before opening the PR.\n'
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2749:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'devkit guard: several active OpenSpec changes (item-g, item-k); name the branch after the change before opening the PR.\n',
+    expected: /the pull request of train\/3 needs its train record: openspec\/trains\/3\.md on train\/3 cannot be read \(the train record does not start with the <!-- devkit-train n=<n> base=<base> result=<result> --> line\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:2753:1
+✖ conductor train pr: guard.mjs alone, without deliver-check.mjs, refuses the train's pull request naming the reader (276.873042ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /the pull request of train\/3 needs its train record: deliver-check\.mjs, which reads it, could not be loaded beside guard\.mjs \(/. Input:
+  
+  'devkit guard: several active OpenSpec changes (item-g, item-k); name the branch after the change before opening the PR.\n'
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2761:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'devkit guard: several active OpenSpec changes (item-g, item-k); name the branch after the change before opening the PR.\n',
+    expected: /the pull request of train\/3 needs its train record: deliver-check\.mjs, which reads it, could not be loaded beside guard\.mjs \(/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:2789:1
+✖ conductor train pr: the root checkout and the train's worktree give the same verdict on the same input (474.335917ms)
+  AssertionError [ERR_ASSERTION]: train/3 exit codes
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2800:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+# exit 1
