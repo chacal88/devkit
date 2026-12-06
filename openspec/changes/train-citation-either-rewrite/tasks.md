@@ -58,7 +58,7 @@ it: paths outside it are in backticks.
   the run's failing test names, each run failing at least the tests D-5 names for it; afterwards
   `git diff origin/main -- plugins/openspec/hooks/deliver-check.mjs | diff - openspec/changes/train-citation-either-rewrite/proof/fix-1.diff`
   prints nothing.
-- [ ] 1.6 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (time limit 15 minutes), its
+- [x] 1.6 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (time limit 15 minutes), its
   output saved to `proof/gate-1.txt` with `plugins/openspec/hooks/delivery-train-after.test.mjs` among
   its `selected` lines; AC-1, AC-2, AC-3.
 
