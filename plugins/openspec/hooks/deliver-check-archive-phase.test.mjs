@@ -301,6 +301,55 @@ test('P2: merge mode with the repository not prepared stops at stop-merge-setup 
   assert.equal(p.next().step, 'retro', 'pr mode never reads the setup');
 });
 
+// ---- merge-setup-at-base: the archive PR of a branch that lacks the workflow the base holds
+const WF_LINE = '.github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it';
+const MUST_MERGE = 'the branch must merge origin/main, which holds .github/workflows/devkit-reviews.yml';
+// The archive branch with the workflow dropped in its last commit (origin/main from `pm` holds it); returns the repository and the commit before the drop.
+function archiveWithoutWorkflow() {
+  const t = onArchiveBranch();
+  const before = head(t.root);
+  git(t.root, 'rm', '-q', '.github/workflows/devkit-reviews.yml');
+  commitAll(t.root, 'drop the workflow');
+  return { t, before };
+}
+
+// Invariant: row P2 gives update-branch for a workflow only the base holds, never a merge. Layer: the archive rows through the collector. Suite: deliver-check-archive-phase.
+test('merge-setup-at-base T14 the archive phase gives update-branch for an open archive PR at the local head (AC-1, AC-6)', () => {
+  const { t } = archiveWithoutWorkflow();
+  t.gh.set(ARCHIVE_PRS, { stdout: [archivePrJson({ headRefOid: head(t.root) })] });
+  const n = t.next();
+  assert.deepEqual([n.step, n.number], ['update-branch', 13]);
+  assert.equal(t.json().summary, 'merged: archive step update-branch');
+  assert.deepEqual(merges(t), []);
+});
+
+// Invariant: with no archive PR the stop stays and names the base merge. Layer: the archive rows. Suite: deliver-check-archive-phase.
+test('merge-setup-at-base T15 no archive PR keeps stop-merge-setup with the base-merge reason, exit 2 (AC-4, AC-6)', () => {
+  const { t } = archiveWithoutWorkflow();
+  const n = t.next();
+  assert.equal(n.step, 'stop-merge-setup');
+  assert.deepEqual(n.missing, [WF_LINE]);
+  assert.ok(n.reason.endsWith(`; ${MUST_MERGE}`), n.reason);
+  assert.equal(t.json().summary, 'blocked: merge setup');
+  assert.equal(runCli(t, ['feat']).code, 2);
+});
+
+// Invariant: update-branch only on an archive PR the local head holds, clean and without conflict (D-4). Layer: the archive rows. Suite: deliver-check-archive-phase.
+test('merge-setup-at-base T16 a local head ahead of the PR, an uncommitted file or a conflict keeps the stop (AC-1, D-4)', () => {
+  const cases = {
+    'local ahead': ({ t, before }) => t.gh.set(ARCHIVE_PRS, { stdout: [archivePrJson({ headRefOid: before })] }),
+    'uncommitted file': ({ t }) => { t.gh.set(ARCHIVE_PRS, { stdout: [archivePrJson({ headRefOid: head(t.root) })] }); put(t.root, { 'CONTRIBUTING.md': 'dirty\n' }); },
+    'conflict': ({ t }) => t.gh.set(ARCHIVE_PRS, { stdout: [archivePrJson({ headRefOid: head(t.root), mergeable: 'CONFLICTING' })] }),
+  };
+  for (const [label, arrange] of Object.entries(cases)) {
+    const r = archiveWithoutWorkflow();
+    arrange(r);
+    const n = r.t.next();
+    assert.equal(n.step, 'stop-merge-setup', label);
+    assert.ok(n.reason.endsWith(`; ${MUST_MERGE}`), `${label}: ${n.reason}`);
+  }
+});
+
 test('P3a: an open archive PR with auto-merge on is disabled first when it conflicts, fails a check, is not at the local head or has uncommitted files (design D7)', () => {
   const cases = {
     'conflict': (t) => t.gh.set(ARCHIVE_PRS, { stdout: [archivePrJson({ headRefOid: head(t.root), mergeable: 'CONFLICTING', autoMergeRequest: { enabledAt: 'x' } })] }),
