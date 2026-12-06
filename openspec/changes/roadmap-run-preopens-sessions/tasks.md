@@ -245,10 +245,10 @@ this plan states edits `proposal.md`, `design.md` and `tasks.md` in the merge's 
 
 ## 3. Validation (phase 3)
 
-- [ ] 3.1 `openspec validate roadmap-run-preopens-sessions --type change --strict`,
+- [x] 3.1 `openspec validate roadmap-run-preopens-sessions --type change --strict`,
   `python3 scripts/gen-catalog.py --check`, `node plugins/compozy/kit/scripts/gen-agents.mjs --check`
   and `claude plugin validate .` pass. Check: each exits 0, outputs in `proof/validate.txt`.
-- [ ] 3.2 Conductor: when `origin/main` moved since `ad0204d4`, merge it, its conflicts handed to the
+- [x] 3.2 Conductor: when `origin/main` moved since `ad0204d4`, merge it, its conflicts handed to the
   tdd-implementer; a moved name or shape edits `proposal.md`, `design.md` and `tasks.md` in the merge's
   commit, and a rule of the base joined with a rule of the branch gets a test of each side before the
   next review round (CLAUDE.md). Check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
