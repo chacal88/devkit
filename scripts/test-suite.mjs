@@ -625,7 +625,9 @@ function runFile(file, place, options, root, runRoot, running, judged = false) {
   ];
   // Node takes a lone reporter with no destination; beside others every one names its own.
   const reporters = added.length ? [...reporter(options.reporter, 'stdout'), ...added] : [`--test-reporter=${options.reporter}`];
-  const args = ['--test', ...reporters, ...options.patterns, file];
+  // Three or more reporters raise Node's MaxListenersExceededWarning in the runner process itself, where a --import preload never runs; silence that one type.
+  const quiet = added.length ? ['--disable-warning=MaxListenersExceededWarning'] : [];
+  const args = [...quiet, '--test', ...reporters, ...options.patterns, file];
   const startedAt = Date.now();
   process.stdout.write(`start ${file}\n`);
   return new Promise((done) => {
