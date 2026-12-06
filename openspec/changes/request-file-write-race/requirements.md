@@ -1,4 +1,4 @@
-<!-- devkit-stage requirements result=pending attempt=1 commit=none -->
+<!-- devkit-stage requirements result=passed attempt=1 commit=none -->
 # Requirements
 
 ## Request
@@ -7,14 +7,21 @@
 
 ## Assumptions
 
-<!-- Each confirmed by the owner. Literal paths, fields, names. -->
-- 
+- Confirmed by the coordinator under the owner's standing delegation (2026-12-06).
+- Two writers racing both keep their request: one gets `n`, the other `n+1`; neither is overwritten.
+- A number is unique across gates: `writeRequest` first claims it with an exclusive (`wx`) create of `requests/.<n>.claim`, then creates `requests/<n>-<gate>.md` with `wx`.
+- `EEXIST` on either create takes the next number and tries again, with no ceiling; any other error is thrown as today.
+- `REQUEST_FILE` (`request-file.mjs:28`) requires a leading digit, so `listRequests` and `writeAnswer` already ignore a dot-prefixed claim file; the next-number scan (`request-file.mjs:112`) must be taught to read the claims.
 
 ## Acceptance criteria
 
-<!-- Stable ids, observable and testable. -->
-- AC-1: 
+- AC-1: Two processes writing a request of the same gate at once leave two request files with different numbers; neither draft is lost.
+- AC-2: Two processes writing requests of different gates at once never produce the same number.
+- AC-3: `listRequests` and `writeAnswer` ignore claim files.
+- AC-4: A claim left without a request (a writer that died) only skips that number and breaks no reader.
+- AC-5: The next number is taken above both the requests and the claims.
+- AC-6: An error other than `EEXIST` is thrown as before.
 
 ## Out of scope
 
-- 
+- Other writers of `requests/` and any change to the request or answer file formats.

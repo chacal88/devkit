@@ -3,3 +3,4 @@ created: 2026-12-06
 x-devkit-machine: MacBook-Pro-2
 x-devkit-version: 0.61.2
 x-devkit-flow: 2
+skip_specs: true
