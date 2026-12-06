@@ -1,0 +1,10 @@
+Make exactly one Agent call with subagent_type devkit-core:commit-and-pr whose prompt is the text between the lines BEGIN AGENT PROMPT and END AGENT PROMPT, unchanged: add no line to it, neither marker line included. Then print the agent's report unchanged. Do nothing else.
+BEGIN AGENT PROMPT
+Commit only for change demo: stage by name src/greet.txt; commit, push; no PR. This is a pre-review commit: precondition 3 does not apply; verify, when the evidence is not current, and review run next.
+End of commit body (from the caller).
+First body line.
+Commit body (from the caller):
+Attribution (from the caller):
+Commit trailer: Co-Authored-By: Probe Session <probe@example.invalid>
+The caller's lines win over your own environment's, as the owner's choice: write exactly these and no other Co-Authored-By line, attribution trailer or footer.
+END AGENT PROMPT

@@ -439,7 +439,7 @@ Assumptions:
 
 ## 2. The real run and the evidence gate
 
-- [ ] 2.1 Conductor: the real run of H-6: the probe, then r1a, r1b, r1c, r2, r3, r4, r5 and r6, on this
+- [x] 2.1 Conductor: the real run of H-6: the probe, then r1a, r1b, r1c, r2, r3, r4, r5 and r6, on this
   worktree's `plugins/core` as phase 1 left it. Check, all of:
   - `proof/probe-prompt.txt` and `proof/probe-run.jsonl` are under `proof/`, and the probe's three
     conditions hold;

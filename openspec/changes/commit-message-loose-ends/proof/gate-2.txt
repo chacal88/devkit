@@ -1,0 +1,51 @@
+selected plugins/compozy/kit/scripts/adoption.test.mjs by .compozy/kit-manifest.json, plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/compozy/kit/scripts/devkit-kit.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/compozy/kit/scripts/gen-agents.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md, plugins/core/agents/commit-and-pr.md
+selected plugins/compozy/kit/scripts/install-kit.test.mjs by .compozy/kit-manifest.json, plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/compozy/kit/scripts/loop-templates.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/core/agents/commit-and-pr.md
+selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/core/agents/commit-and-pr.md
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/core/agents/commit-and-pr.md
+selected plugins/openspec/hooks/change-loop-guard-modes.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/hooks/change-loop-next.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/hooks/change-loop-open.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/hooks/change-loop-post-merge.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/hooks/change-loop-release-note.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs by plugins/core/agents/commit-and-pr.md
+selected plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs by plugins/core/agents/commit-and-pr.md, plugins/core/skills/commit-message-guidelines/SKILL.md, plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+selected plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs by plugins/core/agents/commit-and-pr.md
+selected plugins/openspec/hooks/deliver-check-archive-summary.test.mjs by plugins/core/agents/commit-and-pr.md
+selected plugins/openspec/hooks/deliver-check-cli.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md, plugins/core/agents/commit-and-pr.md
+selected plugins/openspec/hooks/delivery-models-archive.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md, plugins/core/agents/commit-and-pr.md
+selected plugins/openspec/hooks/delivery-models-rows.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/hooks/delivery-models-support.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/hooks/flow-check.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md, plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+selected plugins/openspec/hooks/merge-setup.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/hooks/project-loop-documents.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/hooks/project-loop-next.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/hooks/project-loop-rounds.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/hooks/project-loop-start.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md, plugins/core/agents/commit-and-pr.md
+selected plugins/openspec/hooks/refused-commit.test.mjs by plugins/core/agents/commit-and-pr.md
+selected plugins/openspec/hooks/release-note.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md, plugins/core/agents/commit-and-pr.md, plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+selected plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs by .compozy/kit-manifest.json
+selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+start plugins/openspec/hooks/guard.test.mjs
+start plugins/openspec/hooks/flow-check.test.mjs
+start plugins/openspec/hooks/test-suite.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs
+✔ suite-speed AC-1 started through a symlinked folder or file, the script still runs (a bad argument exits 2 with the usage) (466.943762ms)
+✔ suite-speed AC-1 the script runs the test files of the four folders and no other (1475.283399ms)
+✔ suite-speed AC-1 the repository suite holds every file the old command ran (21.548337ms)
+✔ setup AC-3 suite: the repository suite lists setup-block.test.mjs and kit-installer.test.mjs under the devkit skill's scripts, and no test file under the two removed setup folders (13.9132ms)
+=== plugins/openspec/hooks/test-suite.test.mjs: FAIL 3.6s
+=== plugins/openspec/hooks/flow-check.test.mjs
+=== plugins/openspec/hooks/flow-check.test.mjs: FAIL 3.7s
+=== plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs: FAIL 3.7s
+interrupted; still running: plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
