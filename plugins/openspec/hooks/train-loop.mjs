@@ -895,8 +895,7 @@ function nextAction(ctx) {
   const [local] = localTrains(ctx);
   if (local !== undefined && gitOk(root, env, 'cat-file', '-e', `train/${local}:${recordPath(local)}`)) {
     const mine = prs.find((pr) => pr.n === local);
-    const wt = worktreeOfTrain(ctx, local);
-    const push = () => sessionAction('push-train', { n: local, number: mine?.number ?? null, command: ['git', '-C', wt ?? root, 'push', 'origin', `train/${local}`] });
+    const push = () => sessionAction('push-train', { n: local, number: mine?.number ?? null, command: ['git', 'push', 'origin', `train/${local}`] });
     if (!mine && !remoteTrains(ctx).includes(local)) return push();
     if (mine?.state === 'OPEN') {
       const tip = gitOut(root, env, 'rev-parse', `train/${local}`);
@@ -952,8 +951,8 @@ function nextAction(ctx) {
     }
     const wt = worktreeOfTrain(ctx, newest.n);
     const here = { n: newest.n, number: newest.number };
-    if (wt) return sessionAction('clean-train', { ...here, what: 'worktree', worktree: wt, command: ['git', '-C', root, 'worktree', 'remove', wt] }, ctx.say('train-delivered', here));
-    if (branchDeletable(root, env, newest.n)) return sessionAction('clean-train', { ...here, what: 'branch', command: ['git', '-C', root, 'branch', '-d', `train/${newest.n}`] }, ctx.say('train-delivered', here));
+    if (wt) return sessionAction('clean-train', { ...here, what: 'worktree', worktree: wt, command: ['git', 'worktree', 'remove', wt] }, ctx.say('train-delivered', here));
+    if (branchDeletable(root, env, newest.n)) return sessionAction('clean-train', { ...here, what: 'branch', command: ['git', 'branch', '-d', `train/${newest.n}`] }, ctx.say('train-delivered', here));
   }
 
   const set = boardedSet(root, { env, gh, tmp: ctx.tmp, base });
