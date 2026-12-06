@@ -199,15 +199,15 @@ as the probe's, not the change's. The clone is removed after the runs.
 
 ## 3. Validation (AC-4, the evidence gate)
 
-- [ ] 3.1 Conductor: the AC-4 probe of H-7, both runs saved as `proof/probe-own-files.txt` and
+- [x] 3.1 Conductor: the AC-4 probe of H-7, both runs saved as `proof/probe-own-files.txt` and
   `proof/probe-own-files-direct.txt`, each with the `git diff --name-only origin/probe-base HEAD` line
   at its head. Check: that line names only `plugins/openspec/skills/devkit/templates/config.yaml`; the
   full run prints exactly the four lines `selected <reader> by plugins/openspec/skills/devkit/templates/config.yaml`
   for the readers of H-1 and no `selected the whole suite` line; the direct run prints the `tier: direct`
   line and the same four lines.
-- [ ] 3.2 `openspec validate test-map-named-roadmaps --type change --strict` exits 0, saved as
+- [x] 3.2 `openspec validate test-map-named-roadmaps --type change --strict` exits 0, saved as
   `proof/validate.txt`.
-- [ ] 3.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1 to AC-4); output saved as `proof/gate-final.txt`, its own `pass` row in `evidence.md` with its `selected` and `suite:` lines, taken again after every base merge that stales the evidence.
+- [x] 3.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1 to AC-4); output saved as `proof/gate-final.txt`, its own `pass` row in `evidence.md` with its `selected` and `suite:` lines, taken again after every base merge that stales the evidence.
 
 ## Workflow follow-up
 
