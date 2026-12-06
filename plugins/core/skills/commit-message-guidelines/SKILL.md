@@ -46,7 +46,7 @@ Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `build`, `ci`
 - **Subject:** imperative ("Add", "Fix", "Remove", not "Added"); about 50 characters after the prefix, whole line under 72; no trailing full stop.
 - **Line 2 blank.**
 - **Body explains why**, not what; the diff shows what.
-- **Attribution trailers** a tool adds after the body (`Co-Authored-By: ...`) stay as they are and are the message's last paragraph, after a blank line: the lines of trailer form (`Token: value`), one per line with no blank line between them, so git reads each as a trailer. A footer such as `BREAKING CHANGE:` and an attribution line of any other form go in a paragraph before them.
+- **Attribution trailers** a tool adds after the body (`Co-Authored-By: ...`) stay as they are and are the message's last paragraph, after a blank line: the lines of trailer form (`Token: value`), one per line with no blank line between them, so git reads each as a trailer. A body footer, such as `BREAKING CHANGE:` or one of trailer form such as `Refs:` or `Closes:`, and an attribution line of any other form go in a paragraph before them.
 - **Old commits** that don't follow the format are not rewritten.
 - **PR title** has the same shape as a subject. With merge or squash merges the title becomes the permanent subject on the base branch.
 

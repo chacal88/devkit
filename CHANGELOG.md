@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.67.10 — the commit agent places trailer-form footers before the block and names a refused call's PR
+
+- **devkit-core** 0.20.6: the `commit-and-pr` agent puts a body footer of trailer form, such as `Refs: #<n>`
+  or `Closes: #<n>`, in the paragraph before the attribution block, never in it, so git reads only the
+  attribution lines as trailers. Its message example shows such a footer. The reply's `PR:` line gains
+  the value `none (refused)` for an ordinary or archive call refused before a pull request is opened.
+  A commit-only call keeps `none (commit only)`. The agent writes no URL that `gh` did not print and
+  no other `none` value. The `commit-message-guidelines` skill names `Refs:` and `Closes:` among the
+  footers that go before the block.
+- **devkit-compozy** 0.8.3: the generated `commit-and-pr` seat carries the agent's new text.
+- Repository: tests in `change-loop-remote-state-locate.test.mjs` pin the new text and three clauses of
+  the trailer checks that had no test.
+
 ## 0.67.9 — A departure refuses a forgotten --leave reason and a number given twice to its API
 
 - **devkit-openspec** 0.62.8: `train-loop.mjs depart --leave <n> --why <option>`, where the argument after
