@@ -947,6 +947,31 @@ test('train-failure-record D-6 fence at line start: a tail with fence lines of t
   assertTailsRead('actual:\n```\nsuite: 1 fail\n````\ndone', 'expected:\n````\n```\nsuite: 1 fail');
 });
 
+// Invariant: the record's writer and reader agree with the checkers' one fence rule (`fenceBlocks`, checker-fence-reader D-4):
+// train-loop.mjs holds no fence pattern of its own, and a tail's fence lines read as `fencedLines` reads them.
+// Layer: train-loop.mjs's `writeTrainRecord`, read by `parseTrainRecord` and `readFailureDetails`. Suite: this file.
+test('checker-fence-reader AC-4 train-loop.mjs holds no fence pattern of its own', () => {
+  const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'train-loop.mjs'), 'utf8');
+  assert.doesNotMatch(src, /`\{3,\}/);
+  assert.doesNotMatch(src, /~\{3,\}/);
+  assert.ok(!src.includes('FENCE_LINE'), 'FENCE_LINE is gone');
+  assert.ok(!src.includes('closeOf'), 'closeOf is gone');
+  assert.match(src, /import \{[^}]*\bfenceBlocks\b[^}]*\} from '\.\/deliver-check\.mjs'/);
+});
+
+test('checker-fence-reader AC-4 the record\'s writer and reader agree with fencedLines on the fence rules', () => {
+  for (const tail of ['x\n```js\ny', '    ````\nz', '~~~\nw\n~~~', '   ```\n``` x', 'a\n  ````  \nb']) {
+    assertTailsRead(tail, tail);
+    const text = train.writeTrainRecord(tailed(tail, tail));
+    const fenced = deliver.fencedLines(text);
+    const lines = text.split(/\r?\n/);
+    for (const line of tail.split('\n')) {
+      const at = lines.indexOf(line);
+      assert.ok(at !== -1 && fenced.has(at + 1), `${JSON.stringify(line)} of ${JSON.stringify(tail)} is inside a fence`);
+    }
+  }
+});
+
 // ---------------------------------------------------------------- the two name lists (train-failure-record D-5, phase 6)
 
 const listRest = (count) => `${count} more (the list's limit of 4000 characters)`;

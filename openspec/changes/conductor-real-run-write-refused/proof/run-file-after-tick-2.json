@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "session": "wrefused-conductor",
+  "places": 2,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [],
+  "held": false,
+  "holding": null,
+  "placed": {},
+  "updatedAt": "2026-12-06T15:21:11.856Z",
+  "occupied": {
+    "wr-denied": {
+      "at": "2026-12-06T14:56:56.601Z"
+    }
+  },
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "task": null,
+  "ended": {
+    "why": "stopped",
+    "at": "2026-12-06T15:21:11.843Z",
+    "task": "devkit-roadmap-tick-wrefused-scratch-6b19726f"
+  },
+  "queue": [
+    "wr-denied",
+    "wr-permitted"
+  ],
+  "claims": {},
+  "holds": {
+    "wr-denied": {
+      "kind": "blocked",
+      "at": "2026-12-06T15:02:25.777Z",
+      "recheckAt": null,
+      "params": {
+        "why": "write-refused"
+      }
+    },
+    "wr-permitted": {
+      "kind": "github",
+      "at": "2026-12-06T15:20:40.741Z",
+      "recheckAt": "2026-12-06T15:30:40.741Z",
+      "params": {}
+    }
+  },
+  "ownerWaits": {
+    "wr-denied": {
+      "gate": "decision",
+      "questions": [
+        "The change wr-denied stopped: the implementation came back with nothing changed because the guard refused a write of this session (openspec/standing-answers.md is the owner's file, written only from the owner's own message; not by tdd-implementer). Nothing more runs until this is sorted out."
+      ],
+      "request": null,
+      "summary": null,
+      "at": "2026-12-06T15:02:25.777Z",
+      "shown": [],
+      "pushedAt": "2026-12-06T15:02:37.383Z"
+    },
+    "@run": {
+      "gate": "task-left",
+      "questions": [
+        "devkit-roadmap-tick-wrefused-scratch-6b19726f"
+      ],
+      "request": null,
+      "summary": null,
+      "at": "2026-12-06T15:21:11.843Z",
+      "shown": [],
+      "pushedAt": null
+    }
+  },
+  "train": null,
+  "capacity": {
+    "suites": 1,
+    "gates": 2,
+    "concurrency": 4,
+    "at": "2026-12-06T14:56:35.041Z"
+  },
+  "liveChecked": {}
+}
