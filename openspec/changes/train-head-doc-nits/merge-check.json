@@ -1,7 +1,7 @@
 {
   "version": 1,
   "change": "train-head-doc-nits",
-  "merge": "5622fa0b2dc59f078346dc44fec8baa7a935b87e",
+  "merge": "ac9fde104c29d8330038b034a489c820aa2f3d56",
   "result": "green",
-  "at": "2026-12-06T22:09:25.117Z"
+  "at": "2026-12-06T22:29:12.793Z"
 }
