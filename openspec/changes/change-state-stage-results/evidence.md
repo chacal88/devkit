@@ -1,10 +1,8 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=5acde164386d8acd449a24177ec3aa33617b2573 -->
-Commit: 5acde164386d8acd449a24177ec3aa33617b2573
+<!-- devkit-stage evidence result=passed attempt=1 commit=1eee755471eefd0439672d947dcf613ad7dba91c -->
+Commit: 1eee755471eefd0439672d947dcf613ad7dba91c
 # Evidence
 
-Train head: not run yet. The coordinator merges `origin/main` first and then asks for the `trainHead` run; its `train head` row is added to the Gates table after that run (no row exists now).
-
-Note on the gate runs: `proof/gate-1.txt` ran at `1172e11a`, `proof/gate-2.txt` and `proof/gate-2-panel.txt` at `928083df`; the commits after it (`4ffbe949` merge of `origin/main`, `5acde164` merge check) changed no file of this change (conductor, merge-check green). The short parts were re-run at `5acde164` in this verification (`proof/verify-run.txt`).
+Note on the gate runs: `proof/gate-1.txt` ran at `1172e11a`, `proof/gate-2.txt` and `proof/gate-2-panel.txt` at `928083df`; the commits after it (`4ffbe949` merge of `origin/main`, `5acde164` merge check; `cb5f73eb` merged later, the train head run below ran at `1eee7554`) changed no file of this change (conductor, merge-check green). The short parts were re-run at `5acde164` in this verification (`proof/verify-run.txt`).
 
 ### Gates
 
@@ -17,6 +15,7 @@ Note on the gate runs: `proof/gate-1.txt` ran at `1172e11a`, `proof/gate-2.txt` 
 | phase 2 | `python3 scripts/check.py` | pass: exit 0 at `5acde164` (`proof/verify-run.txt`) |
 | phase 2 | `python3 scripts/gen-catalog.py --check` | pass: exit 0 at `5acde164` (`proof/verify-run.txt`) |
 | phase 2 | `claude plugin validate .` | pass: Validation passed, exit 0 at `5acde164`, run with the desktop app's binary (`proof/verify-run.txt`) |
+| train head | `node scripts/test-suite.mjs --own-files` | pass: `proof/train-head.txt`; head `3258a8f2de0e5acac440684032b6f73d20f66e6d`, numbered `docs/adr/change-state-stage-results.md` to `docs/adr/0053-change-state-stage-results.md`, no conflicts; 60 `selected` lines; suite: 60 files, 4121 tests, 4121 pass, 0 fail, 353.7s, concurrency 10; exit 0, result passed (base cb5f73e, branch 1eee755) |
 
 Red runs (expected to fail, no gate): `proof/red-1.txt` (5 files, 661 tests, 633 pass, 28 fail, exit 1) before the `change-loop.mjs` and `flow-check.mjs` edits; `proof/red-2.txt` (panel, 58 fail, exit 1) before the panel edits. Scope: `proof/scope.txt`.
 
