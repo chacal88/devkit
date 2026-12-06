@@ -545,6 +545,8 @@ A change whose PR merged is not done: its retro, the owner's answers, `openspec 
 
 No archive PR can exist before every proposal is answered: the only rows that open one sit after P8. `merged` is no longer a `next.step`: it is a state now, and the first archive step takes its place.
 
+The scan test of the delivery rows reads `deliver-check.mjs` by text: a row name must appear as a literal `step('<name>'` call there, so a shared helper that builds a step keeps a local `step(...)` call.
+
 **In a project with a delivery train** the same rows run with three changes: P3a disables auto-merge whenever it is on, P3b (a conflict) is not a stop, and P3f (`update-branch`) is never returned. The checker reads the train facts of the archive pull request (`kind: archive`, its head), and an open archive PR that passes P3a to P3e takes, in place of P3g to P3i, the first of:
 
 | # | Condition | `next.step` | Fields |
