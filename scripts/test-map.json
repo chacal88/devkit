@@ -112,6 +112,7 @@
       "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "CONTRIBUTING.md": [
+      "plugins/openspec/hooks/forced-failure-recipe.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs"
     ],
@@ -1618,11 +1619,19 @@
       "plugins/openspec/hooks/test-suite.test.mjs",
       "plugins/openspec/hooks/validate-type.test.mjs"
     ],
+    "plugins/openspec/schemas/devkit-lite/templates/tasks.md": [
+      "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/forced-failure-recipe.test.mjs"
+    ],
     "plugins/openspec/schemas/devkit/schema.yaml": [
       "plugins/openspec/hooks/change-loop-declared-ends.test.mjs",
       "plugins/openspec/hooks/change-loop-declared-rounds.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs",
       "plugins/openspec/hooks/validate-type.test.mjs"
+    ],
+    "plugins/openspec/schemas/devkit/templates/tasks.md": [
+      "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/forced-failure-recipe.test.mjs"
     ],
     "plugins/openspec/skills/devkit/SKILL.md": [
       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
