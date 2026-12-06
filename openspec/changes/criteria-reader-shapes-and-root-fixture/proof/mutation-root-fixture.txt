@@ -1,0 +1,47 @@
+# Mutation (H-4): the mkdirSync line dropped for one run (the file is then missing, read as empty, so the action is readable), 2026-12-06
+# Dropped line:
+#  mkdirSync(join(root, 'openspec/changes/a1/.openspec.yaml')); // a directory where the file was: the read fails with EISDIR for any uid (root included), not "missing": nextAction throws LoopUsageError
+# Command: env TMPDIR=/var/tmp node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-named.test.mjs --test-name-pattern="action cannot be read"
+
+start plugins/openspec/hooks/roadmap-named.test.mjs
+=== plugins/openspec/hooks/roadmap-named.test.mjs
+✖ round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints (9573.564017ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10266.154557
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1294:1
+✖ round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints (9573.564017ms)
+  AssertionError [ERR_ASSERTION]: Roadmaps in this project
+    default   0 of 1 done
+    alpha     0 of 1 done
+  
+  Roadmap: 1 open of 1 · 0 in the queue · 0 archived
+  
+  Waiting for you
+    d1   your answers about its request
+  Blocked
+    a1   its folder is incomplete · roadmap alpha
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/criteria-reader-shapes-and-root-fixture/plugins/openspec/hooks/roadmap-named.test.mjs:1302:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Blocked',
+    expected: /^Outside the roadmap/,
+    operator: 'match',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/roadmap-named.test.mjs: FAIL 10.5s
+FAIL 10.5s plugins/openspec/hooks/roadmap-named.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 10.5s, concurrency 6
+exit=1
