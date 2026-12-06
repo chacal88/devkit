@@ -161,26 +161,26 @@ verifier's), copying the run's `selected` lines and its `suite:` line.
 
 ## 4. The panel pack without the old pane (phase 4)
 
-- [ ] 4.1 Before any deletion, run the searches S-2, S-3 and S-4 of D-12 (the exact commands written
+- [x] 4.1 Before any deletion, run the searches S-2, S-3 and S-4 of D-12 (the exact commands written
   there) and save them to `proof/panel-members.txt`. Check: every hit is in one of the 15 files 4.2
   deletes, in a definition 4.3 removes, in a comment 4.3 rewrites (`look.ts:1`, `lines.ts:1-2`,
   `types/index.d.ts:5-7`), or an allowed hit of D-12 (`fixtures/proposal.ts`, `register.tsx:16`);
   any other hit stops the task (AC-1).
-- [ ] 4.2 Delete the 15 files of D-11. Check:
+- [x] 4.2 Delete the 15 files of D-11. Check:
   `ls plugins/panel/hooks plugins/panel/hooks/fixtures` lists none of them (AC-1).
-- [ ] 4.3 Remove the dead members of `grammar.ts` (with the D-8 comments), `look.ts`, `i18n.ts`,
+- [x] 4.3 Remove the dead members of `grammar.ts` (with the D-8 comments), `look.ts`, `i18n.ts`,
   `project.ts` and `types/index.d.ts` (`:5-186`), and rewrite the comments D-11 gives the text of
   (`look.ts:1`, `lines.ts:1-2`, `i18n.ts:1-3`, `types/index.d.ts:320`). Check:
   `"$CLAUDE_BIN" plugin test plugins/panel` passes; `python3 scripts/check.py` exits 0 (the parity
   reads the trimmed `grammar.ts`); S-2, S-3 and S-4 of D-12 hit only their allowed entries (AC-1).
-- [ ] 4.4 The `devkit-panel` description of D-11 in `plugins/panel/.claude-plugin/plugin.json` and
+- [x] 4.4 The `devkit-panel` description of D-11 in `plugins/panel/.claude-plugin/plugin.json` and
   `.claude-plugin/marketplace.json`, then `python3 scripts/gen-catalog.py`. Check:
   `python3 scripts/gen-catalog.py --check` exits 0; `grep -n "prompt box\|buttons" plugins/panel/.claude-plugin/plugin.json .claude-plugin/marketplace.json docs/catalog.md`
   prints nothing (at the base it hits only the three `devkit-panel` descriptions) (AC-6).
-- [ ] 4.5 `plugins/panel/README.md:38` (D-11). Check: `grep -n "conduct-check" plugins/panel/README.md`
+- [x] 4.5 `plugins/panel/README.md:38` (D-11). Check: `grep -n "conduct-check" plugins/panel/README.md`
   prints nothing (AC-7).
-- [ ] 4.6 Run alone `guard.test.mjs` (it reads the marketplace and the pack READMEs). Check: it passes.
-- [ ] 4.7 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py && python3 scripts/gen-catalog.py --check` green; covers AC-1 (files and members), AC-6.
+- [x] 4.6 Run alone `guard.test.mjs` (it reads the marketplace and the pack READMEs). Check: it passes.
+- [x] 4.7 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py && python3 scripts/gen-catalog.py --check` green; covers AC-1 (files and members), AC-6.
 
 ## 5. Documents, records, proofs and the evidence gate (phase 5)
 
