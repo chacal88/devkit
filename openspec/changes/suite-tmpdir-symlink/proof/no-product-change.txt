@@ -1,0 +1,4 @@
+$ git diff --name-only origin/main -- plugins scripts
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+$ git status --short -- plugins scripts
+ M plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs

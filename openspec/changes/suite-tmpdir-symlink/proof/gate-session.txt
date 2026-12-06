@@ -1,0 +1,9 @@
+# env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files && python3 scripts/check.py: the conducting session's gate run at 1355d22b2bc570f659316739a0e35b2ce33399f5, phase 1 edit uncommitted
+selected plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs by plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+suite: 5 files, 515 tests, 515 pass, 0 fail, 60.0s, concurrency 10
+all checks passed
+# exit 0

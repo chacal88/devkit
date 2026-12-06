@@ -1,0 +1,22 @@
+# env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern=^change-budget AC-1 next at the cap plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs at da11c887509aa031683a3610e94be30c50487651
+✔ change-budget AC-1 next at the cap prints the run line and the end line and exits 1 (1235.570208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1302.38925
+# exit 0
+# env TMPDIR=/private/var/tmp/devkit-suite node --test --test-name-pattern=^change-budget AC-1 next at the cap plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs at da11c887509aa031683a3610e94be30c50487651
+✔ change-budget AC-1 next at the cap prints the run line and the end line and exits 1 (1212.388ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1274.06675
+# exit 0
