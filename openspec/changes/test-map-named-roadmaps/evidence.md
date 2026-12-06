@@ -1,19 +1,19 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=0c01980ed2dc694628f56d0d97a1034607b8c904 -->
-Commit: 0c01980ed2dc694628f56d0d97a1034607b8c904
+<!-- devkit-stage evidence result=passed attempt=2 commit=5d63b047cf882db47df719b90098114777244224 -->
+Commit: 5d63b047cf882db47df719b90098114777244224
 
 # Evidence
 
-Change: `test-map-named-roadmaps` · Head verified: `0c01980ed2dc694628f56d0d97a1034607b8c904` · No pull
+Change: `test-map-named-roadmaps` · Head verified: `5d63b047cf882db47df719b90098114777244224` · No pull
 request exists yet. The proof files are under `openspec/changes/test-map-named-roadmaps/proof/`; this
 verification ran no suite and read the files the implementation and the conductor saved.
 
 Head history: the code commit is `4adef48d` (`scripts/test-map.json` and
 `plugins/openspec/hooks/test-suite.test.mjs`); `0aa8ab8d` merges `origin/main` at `5cd90fd8` (train 66)
-into it; `3eadcd9e` and `0c01980e` edit only files of this change. `git diff --stat origin/main HEAD -- scripts plugins`
+into it; `3eadcd9e` and `0c01980e` edit only files of this change; `5ec97de0` records review round 1 (PASS, four reviewers, `review.md` and `reviews/`); `5d63b047` merges `origin/main` at `60df7b2b` (train 67) again. `git diff --stat origin/main HEAD -- scripts plugins`
 names only those two files (93 insertions, 2 deletions). The runs of the two phase gates (`gate-1.txt`,
 `gate-2.txt`), the red/green runs and the roadmap-named measures were made on the plan base `20996c7b`
 with the working tree's edits, before the merge; the probe files and `gate-final.txt` were made after
-the merge (`gate-final.txt` at 11:12, the merge at 11:07), so the evidence gate proves the merged code.
+the merge (`gate-final.txt` at 11:12, the merge at 11:07), so that evidence gate proved the code merged at `0aa8ab8d`; `gate-final-merge2.txt` proves the code merged at `5d63b047`, the head verified.
 Every run was made on the fake git with `TMPDIR=/var/tmp` and `--concurrency=3` on a machine of 8 cores.
 The final gate file carries no `# exit` line; its last two lines are the `suite:` line and
 `all checks passed`.
@@ -35,6 +35,7 @@ plan's run rules say; the selection and the result are the part's.
 | 2.9 | `node scripts/test-suite.mjs --own-files --direct` | pass: `proof/gate-2.txt`, exit 0; the same `tier:` line and the same four `selected` lines as gate 1.9 (no `roadmap-named.test.mjs` line: it stays in `slow`, see AC-3); `suite: 4 files, 363 tests, 363 pass, 0 fail, 70.9s, concurrency 3` |
 | 2.9 | `python3 scripts/check.py` | train: proven by the train record (the gate file prints `all checks passed`, exit 0) |
 | 3.9 | `node scripts/test-suite.mjs --own-files` | pass: `proof/gate-final.txt`, after the merge `0aa8ab8d`; `selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/test-suite.test.mjs`, `selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/test-suite.test.mjs`, `selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json`, `selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/test-suite.test.mjs`; `suite: 4 files, 395 tests, 395 pass, 0 fail, 85.5s, concurrency 3`; no `selected the whole suite` line |
+| 3.9 | `node scripts/test-suite.mjs --own-files` | pass: `proof/gate-final-merge2.txt`, taken again after the merge `5d63b047` of `origin/main` (train 67; its merge changes no file of this change, and among test files it changes `roadmap-named.test.mjs` by 7 lines and `guard.test.mjs`, one of the four selected files, by 20 lines, which this run covers); load 7.97 on 8 cores; `selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/test-suite.test.mjs`, `selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/test-suite.test.mjs`, `selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json`, `selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/test-suite.test.mjs`; `suite: 4 files, 397 tests, 397 pass, 0 fail, 110.3s, concurrency 3`; `all checks passed` |
 | 3.9 | `python3 scripts/check.py` | train: proven by the train record (the gate file prints `all checks passed` after the `suite:` line) |
 | 3.1 | probe, `GITHUB_BASE_REF=probe-base node scripts/test-suite.mjs --own-files` in a scratch clone whose one commit touches only `plugins/openspec/skills/devkit/templates/config.yaml` | pass: `proof/probe-own-files.txt`, exit 0; the diff line names only that path; the four lines `selected <reader> by plugins/openspec/skills/devkit/templates/config.yaml` for `plugins/openspec/hooks/deliver-check-cli.test.mjs`, `plugins/openspec/hooks/guard.test.mjs`, `plugins/openspec/skills/devkit/scripts/github-setup.test.mjs`, `plugins/openspec/skills/devkit/scripts/setup-block.test.mjs`; `suite: 4 files, 400 tests, 400 pass, 0 fail, 107.8s, concurrency 3` |
 | 3.1 | probe, the same with `--own-files --direct` | pass: `proof/probe-own-files-direct.txt`, exit 0; `tier: direct (the phase gates; the full --own-files runs at the evidence gate)` and the same four `selected` lines; `suite: 4 files, 400 tests, 400 pass, 0 fail, 105.5s, concurrency 3` |
