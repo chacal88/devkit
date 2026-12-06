@@ -107,12 +107,12 @@ inside this change, between two tests under a new subheading, never left as a fo
 
 ## 1. The split (phase 1)
 
-- [ ] 1.1 Copy `proof/base-after.log` and `proof/base-depart.log` (already in the tree) as the base logs; check
+- [x] 1.1 Copy `proof/base-after.log` and `proof/base-depart.log` (already in the tree) as the base logs; check
   each ends with its `suite:` line (124 and 49 passing) and count the `^test(` lines per cut of H-2.
-- [ ] 1.2 Split `delivery-train-after.test.mjs` into its three parts (H-2, H-3); edit only that file, the two
+- [x] 1.2 Split `delivery-train-after.test.mjs` into its three parts (H-2, H-3); edit only that file, the two
   new files and `delivery-train-fixtures.mjs` (the shared helpers, exported).
-- [ ] 1.3 Split `delivery-train-depart.test.mjs` into its two parts the same way.
-- [ ] 1.4 Edit `scripts/test-map.json` (H-4) and `test-suite.test.mjs` (H-5) in the same commit as the parts;
+- [x] 1.3 Split `delivery-train-depart.test.mjs` into its two parts the same way.
+- [x] 1.4 Edit `scripts/test-map.json` (H-4) and `test-suite.test.mjs` (H-5) in the same commit as the parts;
   run H-6 and save `proof/old-names.txt`.
 - [ ] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; its
   `selected` lines and `suite:` line go to `proof/gate-1.txt`.
