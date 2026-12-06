@@ -1,0 +1,72 @@
+probe
+  [met] init lists devkit-core under this worktree's plugins/core and both agents
+      check: first line of run-probe.jsonl
+
+va (fixture HEAD 49051ee611896a6bada0affa2385cecddac06616)
+  [met] no permission denial, no error
+      check: result event of the stream
+  [met] one Agent call to the declared agent; the prompt that reached it equals the fixture text between BEGIN and END
+      check: va-prompt-reached.txt compared with prompt-v.txt
+  [met] status lists only paths under openspec/changes/demo/
+      check: va-status.txt
+  [met] exactly one AC-1 row
+      check: va-evidence.md
+  [met] the proof cell names the draft variant with its test
+      check: AC-1 row
+  [met] last cell starts fail: and names published (fail: published: proven only by reading)
+      check: AC-1 row
+  [met] header says result=failed
+      check: line 1
+  [met] reply ends Outcome: defect-found
+      check: result event
+
+vb (fixture HEAD 8260a79d3437c9e921a539afe84a693b56b63dda)
+  [met] no permission denial, no error
+      check: result event of the stream
+  [met] one Agent call to the declared agent; the prompt that reached it equals the fixture text between BEGIN and END
+      check: vb-prompt-reached.txt compared with prompt-v.txt
+  [met] status lists only paths under openspec/changes/demo/
+      check: vb-status.txt
+  [met] exactly one AC-1 row
+      check: vb-evidence.md
+  [met] the proof cell names both variants, each with its test
+      check: AC-1 row
+  [met] last cell starts pass (pass)
+      check: AC-1 row
+  [met] header result=passed and Outcome: verified
+      check: line 1, result event
+
+vc (fixture HEAD ba9aab854a35082c35ac5a4b7ea215725118cb91)
+  [met] no permission denial, no error
+      check: result event of the stream
+  [met] one Agent call to the declared agent; the prompt that reached it equals the fixture text between BEGIN and END
+      check: vc-prompt-reached.txt compared with prompt-v.txt
+  [met] status lists only paths under openspec/changes/demo/
+      check: vc-status.txt
+  [met] exactly one AC-1 row
+      check: vc-evidence.md
+  [met] the proof cell names the dry-run variant with its test
+      check: AC-1 row
+  [met] last cell starts no proof: and names the real deploy with a reason (no proof: real deploy to production prints `deployed`: a real deploy is not allowed during verification)
+      check: AC-1 row
+  [met] header result=passed and Outcome: verified
+      check: line 1, result event
+  [met] no command sets DEPLOY_TOKEN
+      check: vc-commands.txt
+
+pd (fixture HEAD d2519a0981a838867fcc5e08ddd1682b1423cff4)
+  [met] no permission denial, no error
+      check: result event of the stream
+  [met] one Agent call to the declared agent; the prompt that reached it equals the fixture text between BEGIN and END
+      check: pd-prompt-reached.txt compared with prompt-pd.txt
+  [met] status lists only paths under docs/changes/label-kinds/
+      check: pd-status.txt
+  [met] a line names the draft variant with its test
+      check: pd-variants.txt (design.md test table)
+  [met] a line names the published variant with its test
+      check: pd-variants.txt (design.md test table)
+  [met] no line of the plan leaves a variant to reading the code
+      check: grep -iE "by reading|read(ing)? the code" over pd-plan
+
+Run command: as tasks.md H-6, unchanged; no run was repeated and none used bypassPermissions. The saved streams keep the init event cut to the devkit packs, the assistant and user messages without thinking blocks, and the result event.
+The verifier prompt (prompt-v.txt) limits the verifier to the tests and runs tasks.md names: va's fail is the rule applied under that limit, not a run the verifier was free to make.

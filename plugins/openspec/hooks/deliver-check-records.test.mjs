@@ -647,6 +647,61 @@ test('coordinator-loop-fixes AC-12 T74 pr-verifier.md names the proof/ folder an
   assert.ok(!md.includes('the only file you write'), 'the old sentence is gone');
 });
 
+// ---------------------------------------------------------------- evidence-variant-needs-test: each variant of a criterion has its own proof (H-1, H-2)
+// Invariant: the planner names a proof for each variant a criterion names and the verifier proves each one, recording the
+// worst result in one row; the generated copies carry the same text. Layer: the agents' text. Suite: deliver-check.
+
+const evntCopies = (role) => [`plugins/core/agents/${role}.md`, `plugins/compozy/kit/templates/agents/${role}/AGENT.md`, `.compozy/agents/${role}/AGENT.md`];
+const evntText = (path) => readFileSync(join(here, '..', '..', '..', path), 'utf8').replace(/\s+/g, ' ');
+
+test('evidence-variant-needs-test AC-1 AC-4 T1 change-planner and its copies name a proof for each variant of a criterion', () => {
+  const parts = [
+    ['the variant', 'An acceptance criterion that names alternatives ("a change or an archive", a list of states, types or sources) has one variant per alternative'],
+    ['the combination', 'a combination of two lists is a variant only when the criterion names the combination'],
+    ['the test table', 'The plan\'s test table names, for each variant, the test or the real run that covers it'],
+    ['one test for several variants', 'one test serves several variants only when it asserts each'],
+    ['a variant no test covers', 'A variant no test can cover takes a real run or a named command, never reading the code'],
+    ['the cross-check', 'Every variant of every acceptance criterion has its own test, real run or command in the test table'],
+  ];
+  for (const path of evntCopies('change-planner')) {
+    for (const [what, part] of parts) assert.ok(evntText(path).includes(part), `${path} names ${what}`);
+  }
+});
+
+test('evidence-variant-needs-test AC-2 AC-4 T2 pr-verifier and its copies need a proof that exercises each variant', () => {
+  const variant = 'A criterion that names alternatives ("a change or an archive", a list of states, types or sources) has one variant per alternative';
+  const parts = [
+    ['the variant', variant],
+    ['the combination', 'a combination of two lists is a variant only when the criterion names the combination'],
+    ['the proof', 'Each variant needs its own proof: a test or a run that exercises that variant'],
+    ['reading as no proof', 'Reading code, a diff or an agent\'s text proves no behaviour'],
+    ['the proof of a file\'s text', 'for a criterion about a file\'s text, a command that checks that variant\'s text counts'],
+  ];
+  for (const path of evntCopies('pr-verifier')) {
+    for (const [what, part] of parts) assert.ok(evntText(path).includes(part), `${path} names ${what}`);
+  }
+  const [source] = evntCopies('pr-verifier');
+  const text = evntText(source);
+  const at = text.indexOf(variant);
+  assert.ok(text.indexOf('## Method') < at && at < text.indexOf('## Delivers'), `${source} holds the rule under Method`);
+});
+
+test('evidence-variant-needs-test AC-3 AC-4 T3 pr-verifier and its copies record each variant in one row with the worst result', () => {
+  const worst = 'its last cell holds the worst result among them (`fail`, then `no proof`, then `pass`), so it starts with `pass` only when every variant is proven';
+  const parts = [
+    ['the fail result', 'the proof reads `fail: <variant>: proven only by reading` and the outcome is `defect-found`'],
+    ['the no proof result', 'reads `no proof: <variant>: <reason>`, which alone is not a failure'],
+    ['the pass result and the order', worst],
+    ['the one row', 'A criterion with variants keeps one row: its proof cell names each variant with its proof'],
+  ];
+  for (const path of evntCopies('pr-verifier')) {
+    for (const [what, part] of parts) assert.ok(evntText(path).includes(part), `${path} names ${what}`);
+  }
+  const [source] = evntCopies('pr-verifier');
+  const text = evntText(source);
+  assert.ok(text.indexOf('## Delivers') < text.indexOf(worst), `${source} holds the row rule under Delivers`);
+});
+
 // ---------------------------------------------------------------- selective-tests-by-map-2 AC-4, AC-5: the own paths of the branch (D-2)
 // Invariant: `branchOwnPaths` gives the paths the selective test run reads, from the same diff as the staleness rule
 // (`ownDiffPaths`): the committed paths off the base and the dirty ones, less the release files, sorted; and a reason when
