@@ -21,6 +21,8 @@ runs below are `node --input-type=module -e` imports of `plugins/openspec/hooks/
 | 2.4 (phase 2) | `python3 scripts/check.py` | pass: `proof/phase2-check.txt`: `all checks passed`, `exit 0` |
 | 3.3 (evidence gate) | `node scripts/test-suite.mjs --own-files` | pass: `proof/phase3-own.txt`: 63 `selected` lines (each file selected by `deliver-check.mjs`, `train-loop.mjs` or a changed test file, e.g. `change-loop-compozy-record.test.mjs`, `deliver-check-items.test.mjs`, `delivery-train-after.test.mjs`); 63 files read one by one, 63 `pass`, none `FAIL` or `LEFT`; `suite: 63 files, 4262 tests, 4262 pass, 0 fail, 1922.3s, concurrency 3` |
 | 3.3 (evidence gate) | `python3 scripts/check.py` | pass: `proof/phase3-check.txt`: `all checks passed` |
+| round 1 fix | `node scripts/test-suite.mjs --own-files --direct` | pass: `proof/round1-fix-own-direct.txt`: 25 `selected` lines, `suite: 25 files, 1828 tests, 1828 pass, 0 fail, 762.6s, concurrency 3` (run after the `devkit-panel` spec delta, which changes no code)|
+| round 1 fix | `python3 scripts/check.py` | pass: `proof/round1-fix-check.txt`: `all checks passed` |
 
 Note: the last commit, `d1f17726`, adds `proof/phase3-check.txt`, `proof/phase3-own.txt` and edits `tasks.md` only (`git diff d1f17726~1 d1f17726 --stat`: 3 files), so no code changed after the merge `15604e11`, and the saved gate runs cover the code of this commit as the implementer recorded it; the verifier did not re-run them. `proof/phase2-check.txt` ends with `exit 0`; `proof/phase3-check.txt` holds `all checks passed` and `done` and no numeric exit.
 
