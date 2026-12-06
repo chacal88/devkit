@@ -789,6 +789,68 @@ record. The verdict SHALL NOT depend on the folder the command runs in.
 - **WHEN** the same `gh pr create --head train/3` input reaches the hook once at the root checkout and once in the worktree of `train/3`, with no live train claim and outside a tick
 - **THEN** both runs give the same verdict: both let it through when `train/3` holds a valid record of train 3, and both refuse it with the same message when it does not
 
+### Requirement: A firing in another folder is refused naming both folders
+A tick's firing whose root chose devkit SHALL be blocked before the model when its session runs
+outside that project, with a one-line reason naming the session's folder and the root and saying to
+type `/devkit roadmap` in a session of that project, and logged with the reason `folder-mismatch`. A
+root that did not choose devkit SHALL get no output. This rule takes precedence, for such a firing,
+over the last sentence of "An empty tick is refused before the model".
+
+#### Scenario: Fired in another project's folder
+- **WHEN** the project's task fires in a session whose folder is inside another project, whatever that project's own choice of devkit
+- **THEN** the hook prints `{"decision":"block"}` with a one-line reason naming the session's folder, the project's root and `/devkit roadmap` and saying to delete the task in the app, and no model call is made, even while an item of the run is ready
+
+#### Scenario: Fired in a folder in no project
+- **WHEN** the project's task fires in a session whose folder has no `openspec/changes` folder at or above it
+- **THEN** the hook prints the same block, naming that folder as the folder it fired in
+
+#### Scenario: The envelope and the bare prompt
+- **WHEN** the same firing arrives in the scheduler's envelope and as the bare stored prompt, in the same folder outside the project
+- **THEN** the hook prints the same block for both
+
+#### Scenario: A root that did not choose devkit
+- **WHEN** a firing's prompt names a root whose `openspec/config.yaml` selects no devkit schema, or that has none, and it fires in that root, in another project's folder, or in a folder in no project
+- **THEN** the hook prints nothing and logs nothing
+
+#### Scenario: The block is logged
+- **WHEN** the hook's decisions are logged and a firing is refused because it runs outside its project
+- **THEN** the log gets one line with the decision `block` and the reason `folder-mismatch`
+
+#### Scenario: The project's own folder and an unread task id
+- **WHEN** the project's task fires in the project's own folder or a folder inside it, or a task whose name is no task id of the project fires with its line naming the project
+- **THEN** the hook answers as before this requirement: the tick's note or its block when the task is the project's, and for the unread name the block with the reason `task-id-unread` in the project's folder and no output elsewhere
+
+### Requirement: The owner's roadmap-line pull request is judged by its files
+The pull request hook SHALL let through a pull request whose head differs from the default branch
+only by roadmap files (`openspec/roadmap.md`, `openspec/roadmaps/<name>.md` with a valid roadmap
+name), whatever changes are active. A head with no changed file, with any other changed file, or
+that cannot be compared with the default branch SHALL be judged as before. Train and slice heads
+SHALL keep their own rules.
+
+#### Scenario: A roadmap line with several active changes
+- **WHEN** a session runs `gh pr create --base main --head roadmap-line ...` while two change folders are active on `main`, and `roadmap-line` differs from `origin/main` only by `openspec/roadmaps/coordinator.md` and `openspec/roadmap.md`
+- **THEN** the hook does not refuse it, and it does not refuse it with one active change or none either
+
+#### Scenario: The head named in any form
+- **WHEN** the same head is given as `-H roadmap-line`, `--head=roadmap-line` or `--head me:roadmap-line`
+- **THEN** the hook does not refuse it
+
+#### Scenario: A roadmap line with one more file
+- **WHEN** the head also changes `README.md`
+- **THEN** with two active changes the hook refuses it with `several active OpenSpec changes (...)`, and with one active change it refuses it on that change's reviews, as before
+
+#### Scenario: A file that only looks like a roadmap file
+- **WHEN** the head's only changed file is `openspec/roadmaps/sub/x.md`, `docs/roadmap.md` or `openspec/roadmaps/x.txt`, with two active changes
+- **THEN** the hook refuses it with `several active OpenSpec changes (...)`
+
+#### Scenario: No changed file
+- **WHEN** the head has no commit of its own, with two active changes
+- **THEN** the hook refuses it with `several active OpenSpec changes (...)`
+
+#### Scenario: A comparison that cannot be made
+- **WHEN** the clone has no `origin` default branch, or the head names a branch that does not exist, with two active changes
+- **THEN** the hook refuses it with `several active OpenSpec changes (...)`
+
 ### Requirement: A test slot taken more than two hours ago holds no slot
 A test slot recorded on the machine SHALL hold no slot once the time it was taken is more than two
 hours old, even while a process with its process id is alive. A slot taken two hours ago or less, or
