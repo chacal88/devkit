@@ -102,7 +102,7 @@ Assumptions: the test map needs no edit, because no file is added or moved and t
   Check: T22b passes in the same run; `git diff --name-only` and `git status --short` list no file outside
   `plugins/openspec/hooks/train-loop.mjs`, `plugins/openspec/hooks/delivery-train-after.test.mjs` and
   `openspec/changes/train-leave-argument-checks/`.
-- [ ] 1.4 Gate: `node scripts/test-suite.mjs --own-files && node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs && python3 scripts/check.py` green, output in `openspec/changes/train-leave-argument-checks/proof/gate-1.txt`; covers AC-1, AC-2 and AC-3.
+- [x] 1.4 Gate: `node scripts/test-suite.mjs --own-files && node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs && python3 scripts/check.py` green, output in `openspec/changes/train-leave-argument-checks/proof/gate-1.txt`; covers AC-1, AC-2 and AC-3.
 
 ## Workflow follow-up
 
