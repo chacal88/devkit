@@ -1,0 +1,7 @@
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1056: /ADR 000\d|adr\/000\d/ trips on a new text
+plugins/openspec/hooks/change-loop-compozy.test.mjs:222: /conduct-check|wake_when_done/ trips on a new text
+plugins/openspec/hooks/change-loop-compozy.test.mjs:296: '/devkit change' trips
+plugins/openspec/hooks/change-loop-compozy.test.mjs:306: '/devkit change' trips
+plugins/openspec/hooks/guard.test.mjs:2095: /\b(guard|flow-check|deliver-check|merge-setup)\.mjs\b/ trips on a new text
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs:1151: /session-next|merge-base|progressKey|\.md\b|--/ trips on a new text
+absence readers: 29

@@ -259,7 +259,7 @@ the pane.
 The pane SHALL read the boards, whose in-progress rows carry their changes' state entries, and, once
 per id, `change-loop.mjs state --change <id>` of the shown change and the session's change; the shown change's `flow-check`,
 `tasks.md`, proposal summary and, at a press, one document; the session's change's `tasks.md` on each
-refresh; every command with `--lang` set to the pack's language; never `conduct-check` or `deliver-check`.
+refresh; every command with `--lang` set to the pack's language; never `deliver-check`.
 
 #### Scenario: The commands run
 - **WHEN** the pane reads in a session on the branch of `feat`, its change panel shown, with the pack's language `en`

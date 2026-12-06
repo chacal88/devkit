@@ -88,9 +88,13 @@ export function runFiles(cwd) {
 const RECORD_FIELDS = ['occupied', 'queued', 'inflight', 'declared', 'placed', 'waits', 'claims', 'holds', 'ownerWaits'];
 const records = (run, id) => run.starting.includes(id) || run.queue.includes(id) || RECORD_FIELDS.some((field) => Object.hasOwn(run[field], id));
 
+// The run files of `runFiles(cwd)`, each read once: [{ name, file, run }]. A call that looks up several changes reads them here (roadmap-named-nits).
+export const runIndexOf = (cwd) => runFiles(cwd).map(({ name, file }) => ({ name, file, run: readRun(file) }));
+
 // The run file of change `id`: the first run file, the default first, whose record names it; else the file of the run of the roadmap that holds its line; else the default's.
-export function runFileOfChange(cwd, id) {
-  const recorded = runFiles(cwd).find(({ file }) => records(readRun(file), id));
+// With `index` (runIndexOf's list) the records are read from it and no run file is read.
+export function runFileOfChange(cwd, id, index = null) {
+  const recorded = index !== null ? index.find(({ run }) => records(run, id)) : runFiles(cwd).find(({ file }) => records(readRun(file), id));
   if (recorded) return recorded.file;
   const main = mainCheckout(cwd);
   const roadmap = main === null ? null : roadmapOfId(listRoadmaps(main).roadmaps, id);

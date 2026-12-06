@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { tmpFolder } from './test-tmp.mjs';
 import { put, commitAll } from './test-fixtures.mjs';
@@ -1696,11 +1696,30 @@ function startAndDepart(p, s, react = {}) {
   return s.ride(react);
 }
 
-const conductFile = join(here, 'conduct-check.mjs');
+const hookUrl = (file) => pathToFileURL(join(here, file)).href;
+// Prints `{ changes: [row] }` for the change id of its argument, run from the main checkout: deliver-check's state and report in
+// the change's worktree (the loop's cleaned env), then deliveryRow over the default branch.
+const ROW_SCRIPT = `
+import { listWorktrees, locateChange, collectState, buildReport, makeGh } from '${hookUrl('deliver-check.mjs')}';
+import { readRepoSettings } from '${hookUrl('merge-setup.mjs')}';
+import { cleanOf } from '${hookUrl('change-loop.mjs')}';
+import { deliveryRow } from '${hookUrl('delivery-row.mjs')}';
+const id = process.argv[1];
+const env = cleanOf(process.env);
+const cwd = process.cwd();
+const base = readRepoSettings(makeGh(cwd, env)).settings.default_branch;
+const held = listWorktrees(cwd).filter((w) => w.branch === 'chore/archive-' + id || w.branch === id);
+const entry = held.find((w) => w.branch !== id) ?? held[0];
+if (!entry || !locateChange(entry.path, id)) throw new Error('no worktree holds change ' + id);
+const state = collectState(entry.path, id, { env, gh: makeGh(entry.path, env) });
+const report = buildReport(state, env);
+const { next, state: rowState, delivered } = deliveryRow({ ref: 'origin/' + base, base }, { id, worktree: entry.path }, { state, report });
+console.log(JSON.stringify({ changes: [{ id, branch: entry.branch, worktree: entry.path, schema: report.schema, next, state: rowState, deliver: delivered }] }));
+`;
 
-// The row of change `id` as the conducting session reads it, spawned from the main checkout.
+// The row of change `id` as the delivery row gives it, spawned from the main checkout.
 function conductRow(s, id) {
-  const r = s.run(['node', conductFile, '--change', id, '--json']);
+  const r = s.run(['node', '--input-type=module', '-e', ROW_SCRIPT, id]);
   return JSON.parse(r.stdout).changes.find((c) => c.id === id);
 }
 

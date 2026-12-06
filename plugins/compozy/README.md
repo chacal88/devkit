@@ -19,7 +19,7 @@ Run at the project root, or add the pack to the project's `.claude/settings.json
 | `devkit-roadmap` | starts the changes of `openspec/roadmap.md` in order while there are free places; it merges nothing |
 
 - The devkit decides, the loops only run: every gate is a script (`change-loop.mjs`, reading
-  `flow-check` and, through `conduct-check`, `deliver-check`), the same ones the Claude driver asks.
+  `flow-check` and, through its delivery row, `deliver-check`), the same ones the Claude driver asks.
 - The twenty-one agents under `agents/` are seats generated from the Claude agent files
   (`scripts/gen-agents.mjs`): each hands its work, unchanged, to the Claude agent of the same name, so
   the devkit hooks judge it as in Claude Code. A change goes into the Claude agent, never into the copy.

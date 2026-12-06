@@ -3,7 +3,7 @@
 - every agent/skill name matches its file/folder and its description says when to use it;
 - every relative Markdown link in the repo resolves;
 - no leftover non-English prose markers;
-- the panel's copies of the checkers' grammar (plugins/panel/hooks/grammar.ts) match the checkers' literals;
+- the panel's copies of the checkers' grammar (plugins/panel/hooks/grammar.ts) match deliver-check.mjs and guard.mjs;
 - every `plugin install` line names its scope: `--scope project` everywhere, and `--scope user`
   only in docs/migrate-to-project-scope.md (ADR 0004);
 - every `openspec validate` command that names an id in an agent, skill, schema or CompozyOS agent file
@@ -210,7 +210,8 @@ OPENSPEC_HOOKS = ("plugins", "openspec", "hooks")
 
 def check_panel_parity():
     """The panel keeps copies of grammar the openspec checkers own (design D27, D3): the tasks.md headings and
-    task lines of deliver-check.mjs, the `--change` id rule of conduct-check.mjs. A copy that changes alone fails here."""
+    task lines of deliver-check.mjs, the change id rule of guard.mjs#isChangeId and the names deliver-check.mjs#locateChange
+    refuses. A copy that changes alone, or a checker that is gone, fails here."""
     grammar = ROOT.joinpath(*PANEL_GRAMMAR)
     if not grammar.is_file():
         return
@@ -236,16 +237,22 @@ def check_panel_parity():
 
     expect_literal("SECTION_RE", "deliver-check.mjs")
     expect_literal("TASK_RE", "deliver-check.mjs")
-    expect_literal("CHANGE_ID_RE", "conduct-check.mjs")
+    expect_literal("CHANGE_ID_RE", "guard.mjs")
     ids = re.search(r"^export const NOT_IDS[^=]*= \[([^\]]*)\]", ts, re.M)
-    conduct = read("conduct-check.mjs")
+    checker, anchor = "deliver-check.mjs", "export function locateChange(root, id) {"
+    source = read(checker)
+    where = f"{'/'.join(OPENSPEC_HOOKS)}/{checker}"
     if ids is None:
-        problems.append(f"{rel}: no `export const NOT_IDS = [...]` list to compare with conduct-check.mjs")
-    elif conduct is not None:
-        theirs = re.search(r"\[((?:'[^']*',?\s*)+)\]\.includes\(v\)", conduct)
-        mine = sorted(re.findall(r"'([^']*)'", ids.group(1)))
-        if theirs is None or sorted(re.findall(r"'([^']*)'", theirs.group(1))) != mine:
-            problems.append(f"{rel}: copy of NOT_IDS differs from {'/'.join(OPENSPEC_HOOKS)}/conduct-check.mjs")
+        problems.append(f"{rel}: no `export const NOT_IDS = [...]` list to compare with {checker}")
+    elif source is None:
+        problems.append(f"{rel}: {checker} not found to compare NOT_IDS with")
+    elif anchor not in source:
+        problems.append(f"{rel}: no `{anchor}` anchor in {where} to compare NOT_IDS with")
+    else:
+        # The rule is the line after the anchor: its names are the `id === '<x>'` operands.
+        rule = source.split(anchor, 1)[1].split("\n")[1]
+        if sorted(re.findall(r"id === '([^']*)'", rule)) != sorted(re.findall(r"'([^']*)'", ids.group(1))):
+            problems.append(f"{rel}: copy of NOT_IDS differs from {where}#locateChange")
 
 
 RELEASED_FLOWS = ("scripts", "released-flows.json")

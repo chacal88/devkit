@@ -1,0 +1,87 @@
+start plugins/openspec/hooks/refused-commit.test.mjs
+=== plugins/openspec/hooks/refused-commit.test.mjs
+✖ push-after-refused-commit T12 the commit agent's step 3 gives the command that writes the marker, and Escalate names the marker (2.64593ms)
+✖ push-after-refused-commit T13 the agent's two copies hold the same step 3, and the manifest holds the digest of the installed one (0.729708ms)
+✖ push-after-refused-commit T14 ship-change stops on the refused commit, and the flow page says what holds it and who lifts the hold (10.981102ms)
+✖ push-after-refused-commit T15 the folder the agent's command names is the one the checker reads (1.206446ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 165.579998
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:216:1
+✖ push-after-refused-commit T12 the commit agent's step 3 gives the command that writes the marker, and Escalate names the marker (2.64593ms)
+  AssertionError [ERR_ASSERTION]: the bullet and its command, exactly
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:219:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:226:1
+✖ push-after-refused-commit T13 the agent's two copies hold the same step 3, and the manifest holds the digest of the installed one (0.729708ms)
+  AssertionError [ERR_ASSERTION]: plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:227:52)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:232:1
+✖ push-after-refused-commit T14 ship-change stops on the refused commit, and the flow page says what holds it and who lifts the hold (10.981102ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(stops.includes("\n- `next.step` is a `stop-*` or `blocked`;\n- `next.step` is `blocked` with `next.why` `refused-commit` (a commit `devkit-core:commit-and-pr` refused, on no remote): name the commit (`next.sha`), and never amend, reset or push it, nor delete its marker under `<git common dir>/devkit-refused/`: only the owner lifts the hold;\n"))
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:234:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:239:1
+✖ push-after-refused-commit T15 the folder the agent's command names is the one the checker reads (1.206446ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'devkit-refused'
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:241:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'devkit-refused',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/refused-commit.test.mjs: FAIL 0.2s
+FAIL 0.2s plugins/openspec/hooks/refused-commit.test.mjs
+suite: 1 files, 4 tests, 0 pass, 4 fail, 0.2s, concurrency 6

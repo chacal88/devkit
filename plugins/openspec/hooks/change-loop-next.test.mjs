@@ -12,7 +12,7 @@ import {
   gitRepo, put, commitAll, git, roundRepo, cleanEnvLoop as cleanEnv, FLOWS, stageOf, nextOf, endOf, reportOf, rowOf, run, planChange,
 } from './test-fixtures.mjs';
 import { shipConfig, collectState, buildReport } from './deliver-check.mjs';
-import { actorOf } from './conduct-check.mjs';
+import { actorOf } from './delivery-row.mjs';
 import { TEXT } from './flow-check.mjs';
 import * as changeLoopModule from './change-loop.mjs';
 import {
@@ -20,7 +20,7 @@ import {
 } from './change-loop.mjs';
 import {
   HERE, LOOP, TDD, COMMIT, PLANNER, read, configRepo, shape, says, build, next, parsed, check, deliveredChange, startRun, body, titleEn, whereNext,
-  snapshot, addChange, devkitRepo, WAIT, waited, PLAN_UP_TO_TASKS, IDENT, READINESS, VERIFIER,
+  snapshot, addChange, devkitRepo, WAIT, waited, PLAN_UP_TO_TASKS, IDENT, READINESS, VERIFIER, buildRep, pmvFacts,
 } from './change-loop-fixtures.mjs';
 import { fakeGitFile, spawnNodeSync, fakeGitEnv, afterChild } from '../../../scripts/git-fake.mjs';
 
@@ -537,6 +537,39 @@ test('change-loop decide: B14b offline, only the merge-setup stop reads as GitHu
   assert.equal(setup.detail.error, reason);
 });
 
+// push-after-refused-commit D-10. Invariant: a delivery row that holds a refused commit ends the run blocked, naming the commit, before
+// any action of the build part. Layer: `decide`. Suite: this file.
+const REFUSED_SHA = `a1b2c3d${'0'.repeat(33)}`;
+const refusedRow = () => rowOf('blocked', { why: 'refused-commit', sha: REFUSED_SHA });
+const heldBy = (a, label) => assert.deepEqual(shape(a), ['end', 'blocked', 'refused-commit', 2], label);
+
+test('push-after-refused-commit T16 a refused commit ends blocked, and the reply names the commit in each language with no command', () => {
+  const replies = ['en', 'pt-BR'].map((lang) => {
+    const a = build(refusedRow(), {}, { lang });
+    heldBy(a, lang);
+    assert.equal(a.reply, says('blocked', { why: 'refused-commit', sha: 'a1b2c3d' }, lang), lang);
+    assert.doesNotMatch(a.reply, /`|\bgit /, lang);
+    return a.reply;
+  });
+  assert.notEqual(replies[0], replies[1]);
+});
+
+test('push-after-refused-commit T17 the refused commit wins over a unit-tests stage, over taking a place and over the check of a merge', () => {
+  const unit = { rep: buildRep({ next: nextOf(FLOWS.devkit, 'unit-tests', 'no-file', { stage: 'unit-tests' }) }) };
+  heldBy(run({ ...unit, facts: { row: refusedRow() } }), 'unit-tests');
+  const place = { place: { taken: false, held: 0, places: 2, machine: 'avel' } };
+  heldBy(build(refusedRow(), place), 'take-place');
+  heldBy(build(refusedRow(), pmvFacts()), 'merge-check');
+  const over = (step) => ({ ...rowOf(step), delivered: { next: refusedRow().next } });
+  heldBy(build(over('implement'), place), 'take-place, under an override of the row');
+  heldBy(build(over('push'), pmvFacts()), 'merge-check, under an override of the row');
+});
+
+test('push-after-refused-commit T18 a refused commit under an override of the delivery row still holds, and a blocked row with no why stays a pull request problem', () => {
+  heldBy(build({ ...rowOf('renumber-adr'), delivered: { next: refusedRow().next } }), 'renumber-adr');
+  assert.deepEqual(shape(build(rowOf('blocked'))), ['end', 'blocked', 'pr-problem', 2]);
+});
+
 test('change-loop decide: B15 an archived change at the delivery checker ends archived', () => {
   const rep = { ...reportOf(FLOWS.devkit, { end: endOf('archived', null, 'archived') }), stages: [] };
   const a = run({ report: rep, facts: { archiving: true, row: rowOf('archived') } });
@@ -557,7 +590,7 @@ test('change-loop decide: B17 a delivery checker that throws ends blocked and ex
 
 test('change-loop decide: the B rows are exactly the steps the checkers can return', () => {
   const stepsIn = (source) => new Set([...source.matchAll(/\bstep\('([a-z][a-z-]*)'/g)].map((m) => m[1]));
-  const conduct = read('conduct-check.mjs');
+  const conduct = read('delivery-row.mjs');
   const overrides = conduct.slice(conduct.indexOf('the overrides (design D9)'), conduct.indexOf('function deliveryRow('));
   assert.ok(overrides.length > 500, 'the overrides section was found');
   const returnable = new Set([...stepsIn(read('deliver-check.mjs')), ...stepsIn(overrides)]);
@@ -581,7 +614,7 @@ test('change-loop decide: the agent of a delivery hand-off is the one the checke
   }
 });
 
-test('change-loop decide: the loop\'s step agents match conduct-check\'s actorOf', () => {
+test('change-loop decide: the loop\'s step agents match delivery-row\'s actorOf', () => {
   // `retro` is the one step actorOf gives to an agent (general-purpose) that the loop runs in the session (B6, D-8).
   const stated = { retro: 'general-purpose' };
   let handedOff = 0;
