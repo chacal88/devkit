@@ -1110,7 +1110,7 @@ function roadmapOnlyHead(root, head) {
   const base = defaultRef(root);
   if (!base || !head) return false;
   try {
-    const files = gitRead(root, ['diff', '--name-only', `${base}...${head}`]).split('\n').filter(Boolean);
+    const files = gitRead(root, ['diff', '--name-only', '-z', '--no-renames', `${base}...${head}`]).split('\0').filter(Boolean);
     return files.length > 0 && files.every(isRoadmapFile);
   } catch { return false; }
 }

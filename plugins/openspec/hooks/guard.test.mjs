@@ -3049,6 +3049,39 @@ test('roadmap line pr: a file that only looks like a roadmap file is not one (a 
   }
 });
 
+test('roadmap line pr: the diff is taken against the merge base, so a main that moved on after the branch was cut does not count as a change of the head', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  put(root, { 'README.md': 'moved on\n' });
+  commitAll(root, 'main moves on');
+  gitIn(root, 'update-ref', 'refs/remotes/origin/main', 'main');
+  assert.equal(prAs(root, ROADMAP_PR('roadmap-line')).code, 0);
+});
+
+test('roadmap line pr: with no --head the checked-out branch is the head', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  gitIn(root, 'switch', 'roadmap-line');
+  assert.equal(prAs(root, 'gh pr create --base main --title t --body b').code, 0, 'a roadmap-only branch');
+  const mixed = projectOf(activeSets.two);
+  roadmapBranchWith(mixed, 'mixed', { 'openspec/roadmaps/coordinator.md': '# r\n', 'README.md': 'x\n' });
+  gitIn(mixed, 'switch', 'mixed');
+  assert.match(prAs(mixed, 'gh pr create --base main --title t --body b').err, SEVERAL, 'a mixed branch');
+});
+
+test('roadmap line pr: a file renamed into a roadmap file still counts as a change of its old path', () => {
+  const root = projectOf(activeSets.two);
+  put(root, { 'notes.md': 'a note long enough to be seen as the same file after a move\n' });
+  commitAll(root, 'add a note');
+  gitIn(root, 'update-ref', 'refs/remotes/origin/main', 'main');
+  gitIn(root, 'switch', '-c', 'moved');
+  mkdirSync(join(root, 'openspec/roadmaps'), { recursive: true });
+  gitIn(root, 'mv', 'notes.md', 'openspec/roadmaps/coordinator.md');
+  commitAll(root, 'move the note into a roadmap');
+  gitIn(root, 'switch', 'main');
+  assert.match(prAs(root, ROADMAP_PR('moved')).err, SEVERAL);
+});
+
 test('roadmap line pr: an empty diff keeps the several-changes refusal', () => {
   const root = projectOf(activeSets.two);
   roadmapBranchWith(root, 'empty', {});

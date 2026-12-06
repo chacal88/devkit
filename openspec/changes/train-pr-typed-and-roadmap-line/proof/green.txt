@@ -1,28 +1,31 @@
-✔ conductor train pr: the tick's session holding the live train claim opens train/<n>'s pull request, the command exactly as open-train-pr gives it, with two active changes on the base, and with one active change that has no review (430.782958ms)
-✔ conductor train pr: the head is read from --head, --head=, -H and <owner>:train/<n>, and from the checkout's branch train/<n> with no --head (695.925834ms)
-✔ conductor train pr: train/<n>'s pull request is refused to another session and to an agent of the holder while the train claim is live, and to a tick's session with no train claim, a released one, a stale one or only a change's claim, with no active change too, naming the train's live claim (1732.847209ms)
-✔ conductor train pr: with no live train claim, a session that is no tick's opens train/<n>'s pull request on its record, with two, one or no active change (875.712709ms)
-✔ conductor train pr: with no live train claim and outside a tick, no train/<n> branch or a branch with no record is refused naming the record, with two or no active change (986.172583ms)
-✔ conductor train pr: with no live train claim and outside a tick, a record of another train is refused naming its number (307.213083ms)
-✔ conductor train pr: with no live train claim and outside a tick, a record parseTrainRecord cannot read is refused with its reason (277.761459ms)
-✔ conductor train pr: a train pull request outside a tick is judged after the other segments: a force push in the same command is refused with its own message, with a valid record and with none (554.44625ms)
-✔ conductor train pr: a command with two train heads is refused for the first one whose record is wrong, in the order given (509.797459ms)
-✔ conductor train pr: guard.mjs alone, without deliver-check.mjs, refuses the train's pull request naming the reader (276.084125ms)
-✔ conductor train pr: with no live train claim and outside a tick, a head that is no train keeps the several-changes refusal (421.036667ms)
-✔ conductor train pr: a valid record does not open train/<n>'s pull request to another session while the claim is live, nor to a tick's session with no claim (329.630458ms)
-✔ conductor train pr: the root checkout and the train's worktree give the same verdict on the same input (620.614125ms)
-✔ conductor train pr: a change branch's pull request is judged by its change's reviews and evidence as before while the train claim is live, the holder's included (582.9585ms)
-✔ roadmap line pr: a head that changes only roadmap files opens its pull request with two, one or no active change (992.833917ms)
-✔ roadmap line pr: the head from -H, --head= and <owner>:<branch> is judged by its files too (496.377291ms)
-✔ roadmap line pr: one file outside the roadmap files keeps the several-changes refusal and, with one active change, the review refusal (690.10525ms)
-✔ roadmap line pr: a file that only looks like a roadmap file is not one (a nested path, another folder, a non-markdown file) (1016.539333ms)
-✔ roadmap line pr: an empty diff keeps the several-changes refusal (304.634916ms)
-✔ roadmap line pr: a comparison that cannot be read (no origin default branch, or a head that does not exist) keeps the several-changes refusal (674.164417ms)
-ℹ tests 20
+✔ conductor train pr: the tick's session holding the live train claim opens train/<n>'s pull request, the command exactly as open-train-pr gives it, with two active changes on the base, and with one active change that has no review (382.620666ms)
+✔ conductor train pr: the head is read from --head, --head=, -H and <owner>:train/<n>, and from the checkout's branch train/<n> with no --head (612.85025ms)
+✔ conductor train pr: train/<n>'s pull request is refused to another session and to an agent of the holder while the train claim is live, and to a tick's session with no train claim, a released one, a stale one or only a change's claim, with no active change too, naming the train's live claim (1536.730375ms)
+✔ conductor train pr: with no live train claim, a session that is no tick's opens train/<n>'s pull request on its record, with two, one or no active change (756.098083ms)
+✔ conductor train pr: with no live train claim and outside a tick, no train/<n> branch or a branch with no record is refused naming the record, with two or no active change (890.036208ms)
+✔ conductor train pr: with no live train claim and outside a tick, a record of another train is refused naming its number (295.560417ms)
+✔ conductor train pr: with no live train claim and outside a tick, a record parseTrainRecord cannot read is refused with its reason (297.221458ms)
+✔ conductor train pr: a train pull request outside a tick is judged after the other segments: a force push in the same command is refused with its own message, with a valid record and with none (519.779333ms)
+✔ conductor train pr: a command with two train heads is refused for the first one whose record is wrong, in the order given (537.403875ms)
+✔ conductor train pr: guard.mjs alone, without deliver-check.mjs, refuses the train's pull request naming the reader (259.568375ms)
+✔ conductor train pr: with no live train claim and outside a tick, a head that is no train keeps the several-changes refusal (381.346041ms)
+✔ conductor train pr: a valid record does not open train/<n>'s pull request to another session while the claim is live, nor to a tick's session with no claim (324.900625ms)
+✔ conductor train pr: the root checkout and the train's worktree give the same verdict on the same input (576.279959ms)
+✔ conductor train pr: a change branch's pull request is judged by its change's reviews and evidence as before while the train claim is live, the holder's included (508.195792ms)
+✔ roadmap line pr: a head that changes only roadmap files opens its pull request with two, one or no active change (852.614709ms)
+✔ roadmap line pr: the head from -H, --head= and <owner>:<branch> is judged by its files too (472.544375ms)
+✔ roadmap line pr: one file outside the roadmap files keeps the several-changes refusal and, with one active change, the review refusal (610.741541ms)
+✔ roadmap line pr: a file that only looks like a roadmap file is not one (a nested path, another folder, a non-markdown file) (915.906833ms)
+✔ roadmap line pr: the diff is taken against the merge base, so a main that moved on after the branch was cut does not count as a change of the head (337.351583ms)
+✔ roadmap line pr: with no --head the checked-out branch is the head (611.5115ms)
+✔ roadmap line pr: a file renamed into a roadmap file still counts as a change of its old path (348.555708ms)
+✔ roadmap line pr: an empty diff keeps the several-changes refusal (247.7005ms)
+✔ roadmap line pr: a comparison that cannot be read (no origin default branch, or a head that does not exist) keeps the several-changes refusal (571.015541ms)
+ℹ tests 23
 ℹ suites 0
-ℹ pass 20
+ℹ pass 23
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 12846.937708
+ℹ duration_ms 12910.176625

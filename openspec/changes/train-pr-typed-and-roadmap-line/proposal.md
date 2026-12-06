@@ -64,7 +64,7 @@ None.
 
 - Surfaces: `plugins/openspec` only. `plugins/openspec/hooks/guard.mjs` (one new function
   `roadmapOnlyHead` and one line in the `gh pr create` loop), `plugins/openspec/hooks/guard.test.mjs`
-  (six new tests at the end of the file, no existing test edited) and `docs/openspec-flow.md` (one
+  (nine new tests at the end of the file, no existing test edited) and `docs/openspec-flow.md` (one
   clause in line 370). No skill, agent, schema, template or manifest is edited.
 - Tests: no test file is added or moved, so `scripts/test-map.json` is not edited; its entries for
   `plugins/openspec/hooks/guard.mjs` and `docs/openspec-flow.md` select the gate's files.
