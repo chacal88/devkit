@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join, basename, dirname, resolve, sep, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { mergeSetup, readRepoSettings, requiredChecks, makeGh, ghError, ghVersion, GH_MIN_VERSION, GH_TIMEOUT_MS, DEVKIT_REVIEWS_CHECK } from './merge-setup.mjs';
+import { mergeSetup, WORKFLOW_PATH, readRepoSettings, requiredChecks, makeGh, ghError, ghVersion, GH_MIN_VERSION, GH_TIMEOUT_MS, DEVKIT_REVIEWS_CHECK } from './merge-setup.mjs';
 
 // The shared gh runner (merge-setup.mjs), kept importable from here.
 export { makeGh };
@@ -2906,6 +2906,17 @@ export function waitingFor(status) {
   return `GitHub (mergeStateStatus ${status})`;
 }
 
+// The merge setup row of both phases (merge-setup-at-base): `update-branch` when the workflow is the one missing fact, the base holds it
+// and the caller found a pull request it may update (`update`: { number }); otherwise `stop-merge-setup`, naming the base merge with `atBase`.
+function setupStep(setup, update) {
+  const step = (name, reason, extra = {}) => ({ step: name, reason, ...extra });
+  if (setup.atBase && update) {
+    return step('update-branch', `${WORKFLOW_PATH} is on origin/${setup.defaultBranch} and not on this branch; update PR #${update.number} from ${setup.defaultBranch}`, { number: update.number });
+  }
+  const base = setup.atBase ? `; the branch must merge origin/${setup.defaultBranch}, which holds ${WORKFLOW_PATH}` : '';
+  return step('stop-merge-setup', `merge mode needs the repository prepared: ${setup.missing.join('; ')}${base}`, { missing: setup.missing });
+}
+
 // The post-merge rows P0-P14 (archive-after-merge D7), first match wins. Runs
 // when the change PR is merged or the change is archived locally; every item
 // is met, so the rows read `state.archive`, not the eight items.
@@ -2955,7 +2966,8 @@ function archiveNext(state) {
   const five = state.items[4];
   if (five.status === 'blocked') return step('blocked', five.reason, { item: 5, ...(five.details.conflict ? { conflict: true } : {}) });
   if (merge && state.setup && !state.setup.ok) {
-    return step('stop-merge-setup', `merge mode needs the repository prepared: ${state.setup.missing.join('; ')}`, { missing: state.setup.missing });
+    const open = !state.train && a.pr?.state === 'OPEN' && a.pr.headRel === 'same' && !a.dirty.length && a.pr.mergeable !== 'CONFLICTING';
+    return setupStep(state.setup, open ? { number: a.pr.number } : null);
   }
 
   const pr = a.pr;
@@ -3253,7 +3265,9 @@ export function nextStep(state) {
     }
   }
   if (merge && state.setup && !state.setup.ok) {
-    return step('stop-merge-setup', `merge mode needs the repository prepared: ${state.setup.missing.join('; ')}`, { missing: state.setup.missing });
+    const noted = Boolean(state.release?.applies && state.release.noted);
+    const open = !train && !noted && state.pr?.state === 'OPEN' && it(5).status !== 'blocked' && !it(5).details.ahead && !(it(5).details.uncommitted ?? []).length;
+    return setupStep(state.setup, open ? { number: state.pr.number } : null);
   }
   for (const p of state.phases) {
     if (p.open.length) {
