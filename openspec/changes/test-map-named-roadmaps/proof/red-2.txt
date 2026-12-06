@@ -1,0 +1,22 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs --concurrency=3 --test-name-pattern="^(test-map-named-roadmaps AC-3|fast-suite AC-8 the repository's map gives each hook script)" at 20996c7bd8ee8b4b2528da11686e2acd0bac2b27
+# TMPDIR=/var/tmp
+# uptime:  11:03:41 up 4 days, 17 min,  6 users,  load average: 7.03, 7.83, 11.06
+# availableParallelism: 8
+# other suites running: 1947247 1947248 1957045 1957052 1957080 1957103 
+# STAY: no red run
+start plugins/openspec/hooks/test-suite.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs
+✔ fast-suite AC-8 the repository's map gives each hook script its direct entry (9.158653ms)
+✔ test-map-named-roadmaps AC-3 roadmap-named.test.mjs sits in the tier its measure alone gives (5412.067757ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5648.059037
+=== plugins/openspec/hooks/test-suite.test.mjs: pass 5.8s
+pass 5.8s plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 2 tests, 2 pass, 0 fail, 5.8s, concurrency 3
+# exit 0

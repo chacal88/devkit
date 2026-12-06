@@ -1,0 +1,48 @@
+start plugins/openspec/hooks/refused-commit.test.mjs
+=== plugins/openspec/hooks/refused-commit.test.mjs
+✔ push-after-refused-commit T1 refusedCommits gives the marked unpushed commits with their lines, an empty or unreadable marker still holds, and a folder that cannot be listed throws (153.41448ms)
+✔ push-after-refused-commit T2 a marker of a commit a remote-tracking ref holds is ignored (55.209777ms)
+✔ push-after-refused-commit T3 a marker of a commit rewritten away is ignored (131.334279ms)
+✔ push-after-refused-commit T4 a marker of a commit on another branch is ignored (47.563657ms)
+✔ push-after-refused-commit T5 a linked worktree reads the common directory, a named ref is judged too, and two refused commits come oldest first (142.696009ms)
+✔ push-after-refused-commit T6 a refused commit is the first row of nextStep: blocked, with why, the first sha and each commit with its missing lines (6.619654ms)
+✔ push-after-refused-commit T7 the archive phase is held: the row comes ahead of open-archive-pr and the archive branch marker is collected (610.712231ms)
+✔ push-after-refused-commit T8 two-prs: an unpushed support branch is not pushed while its commit is refused (855.86152ms)
+✔ push-after-refused-commit T9 the checker CLI answers blocked for a marked unpushed commit, leaves the marker as it was, and answers as before without it (1875.064139ms)
+✔ push-after-refused-commit T10 the three files consumer CI downloads, copied alone, hold on a refused commit (426.637878ms)
+✔ push-after-refused-commit T11 deliver-check.mjs loads only node modules, guard.mjs and merge-setup.mjs (26.014324ms)
+✖ push-after-refused-commit T12 the commit agent's step 3 gives the command that writes the marker, and Escalate names the marker (19.342779ms)
+✔ push-after-refused-commit T13 the agent's two copies hold the same step 3, and the manifest holds the digest of the installed one (1.658944ms)
+✔ push-after-refused-commit T14 ship-change stops on the refused commit, and the flow page says what holds it and who lifts the hold (13.864775ms)
+✔ push-after-refused-commit T15 the folder the agent's command names is the one the checker reads (0.736379ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5290.607399
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:216:1
+✖ push-after-refused-commit T12 the commit agent's step 3 gives the command that writes the marker, and Escalate names the marker (19.342779ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(section(text, 'Escalate').includes(ESCALATE))
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-loose-ends/plugins/openspec/hooks/refused-commit.test.mjs:223:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/refused-commit.test.mjs: FAIL 5.5s
+FAIL 5.5s plugins/openspec/hooks/refused-commit.test.mjs
+suite: 1 files, 15 tests, 14 pass, 1 fail, 5.5s, concurrency 3

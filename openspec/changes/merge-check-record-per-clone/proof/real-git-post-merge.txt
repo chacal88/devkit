@@ -1,0 +1,45 @@
+start plugins/openspec/hooks/change-loop-post-merge.test.mjs
+=== plugins/openspec/hooks/change-loop-post-merge.test.mjs
+✔ post-merge-validate 1: baseMergeOf gives the newest merge on the branch that origin/<base> does not hold, else null (1296.905875ms)
+✔ post-merge-validate 1: baseMergeOf sees a merge made in another clone and brought by git pull --ff-only (937.401958ms)
+✔ post-merge-validate 1: mergeCheckFile is in the git common directory and readMergeCheck takes only a whole record of the change (430.614541ms)
+✔ post-merge-validate 1: the command on a valid change after a merge answers green, records it and commits only its folder record (1529.461334ms)
+✔ post-merge-validate 1: a merge that brings a scenario the delta drops is red, counted by merge, and green once the delta carries it (4071.338917ms)
+✔ post-merge-validate 1: a change that shares its name with a canonical spec is checked as the change: green, or red on a bad delta, never cannot-run (2313.219625ms)
+✔ post-merge-validate 1: a red with more issues than fit is cut at 4000 characters of errors, ending in an ellipsis (778.951083ms)
+✔ post-merge-validate 1: a check that cannot run is cannot-run with its cause, never green, and keeps the count of reds (3902.870375ms)
+✔ post-merge-validate 1: the command with no merge says none and writes nothing; an unknown change or a missing id exits 3 (1116.598917ms)
+✔ post-merge-validate 2: with a merge and no record every step that pushes or waits on the pull request gets the merge-check step (0.621792ms)
+✔ post-merge-validate 2: a step outside the list, the archive branch, no merge and a flow without evidence get no merge-check step (0.586792ms)
+✔ post-merge-validate 2: a green record of the merge gives the action without the check; a green record of another merge does not (0.132375ms)
+✔ post-merge-validate 2: a red record of the same files goes to the planner as a merge defect; other files offer the check again (0.458792ms)
+✔ post-merge-validate 2: three reds in a row on one merge end blocked, the ceiling is the flow default, the evidence stage is not read (0.298709ms)
+✔ post-merge-validate 2: a check that could not run ends blocked after its step, and is offered again on a fresh call (0.093375ms)
+✔ post-merge-validate 2: next end to end offers the check, hands the red to the planner, spends no header, and goes on once the delta is fixed (29177.205458ms)
+✔ post-merge-validate 2: next end to end, a check that cannot run ends blocked naming the CLI; with no CLI at all next exits 3 (10249.277792ms)
+✔ post-merge-validate 2: a plan edit made as a merge-defect fix leaves the plan gate where an ordinary design edit does (4899.491417ms)
+✔ merge-check-record-per-clone: parseMergeCheck takes a whole green folder record of the change and readMergeCheck reads the per-clone file as before (0.816375ms)
+✔ merge-check-record-per-clone: mergeCheckRecordOf reads green only from the folder record committed at HEAD for the merge the branch holds (1313.151ms)
+✔ merge-check-record-per-clone: a per-clone green is never green, a per-clone red or cannot-run still reaches the loop (1517.862792ms)
+✔ merge-check-record-per-clone: next skips the check for a committed folder record of the merge and asks it when only the per-clone file says green (19750.270541ms)
+✔ merge-check-record-per-clone: a commit of the merge-check record alone leaves the evidence and every verdict current; a commit of a plan file does not (1866.72475ms)
+✔ merge-check-record-per-clone: a green check commits merge-check.json alone and leaves the other changes of the worktree as they were (1914.556833ms)
+✔ merge-check-record-per-clone: a red check, a check that cannot run and a branch with no merge commit nothing (2263.758667ms)
+✔ merge-check-record-per-clone: a record git refuses to commit is a check that cannot run, and next ends blocked naming git (17838.982791ms)
+✔ merge-check-record-per-clone: a second clone of the pushed branch is not asked at the same head and is asked after a new merge of the base (16117.109333ms)
+✔ post-merge-validate 3: the devkit skill names the merge-check step among the session steps, run whatever its exit code (1.035458ms)
+✔ post-merge-validate 3: the flow document names the merge-check step, its two Troubleshooting rows and no longer asks the session to run the check by hand (1.940292ms)
+✔ post-merge-validate 3: the roadmap line names the merge check and the sibling that counts evidence attempts (0.853667ms)
+✔ blocked-why-held AC-2 both tables hold blocked-why.held with no parameter, and the blocked reply renders it (0.090542ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123381.951792
+=== plugins/openspec/hooks/change-loop-post-merge.test.mjs: pass 123.4s
+pass 123.4s plugins/openspec/hooks/change-loop-post-merge.test.mjs
+suite: 1 files, 31 tests, 31 pass, 0 fail, 123.4s, concurrency 3
+exit 0

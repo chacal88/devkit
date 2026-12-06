@@ -1,0 +1,29 @@
+start plugins/openspec/hooks/delivery-train-after.test.mjs
+=== plugins/openspec/hooks/delivery-train-after.test.mjs
+✔ delivery-train citations either-rewrite T1: a line that rewrites the commit's record and keeps an earlier record's path passes (8.406219ms)
+✔ delivery-train citations either-rewrite T2: a line that rewrites the commit's record and one earlier record and keeps another's path passes (1.768744ms)
+✔ delivery-train citations either-rewrite T3 (guard of today): an earlier record rewritten in one form only is refused (1.12218ms)
+✔ delivery-train citations either-rewrite T4: an earlier record rewritten on one changed line and kept on another passes (0.773324ms)
+✔ delivery-train citations either-rewrite T5 (guard of today): the mixed line with a changed word is refused (0.875947ms)
+✔ delivery-train citations either-rewrite T6 (guard of today): the mixed line with a number that is not the earlier record's is refused (0.797514ms)
+✔ delivery-train citations either-rewrite T7 (guard of today): in a boarded change's folder the commit's record passes and an earlier record's rewrite is refused (0.947504ms)
+✔ delivery-train citations either-rewrite T8 (guard of today): with no record numbered by the commit the line is refused (0.737142ms)
+✔ delivery-train citations either-rewrite T9: over revisions the join's text of a file with the first two lines passes the join-citations item (108.864228ms)
+✔ delivery-train citations either-rewrite T10a: the renamed record that rewrites one earlier record and keeps another's path passes (138.76134ms)
+✔ delivery-train citations either-rewrite T10b (guard of today): the renamed record with a word changed on that line is refused (120.318944ms)
+✔ delivery-train citations either-rewrite T11: landed is a function read at most once and only where a line needs it (1.910544ms)
+✔ delivery-train citations either-rewrite T12 (guard of today): an earlier record rewritten on a changed line and cited as written on an unchanged line passes (0.683372ms)
+✔ delivery-train citations either-rewrite T13: the earlier records are not listed for a file the commit's record explains, and are for one that needs them (432.317963ms)
+✔ delivery-train citations either-rewrite J1: the real join's mixed lines in a file, in the renamed record and in the change's folder pass devkit-reviews (2955.207136ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4028.922721
+=== plugins/openspec/hooks/delivery-train-after.test.mjs: pass 4.1s
+pass 4.1s plugins/openspec/hooks/delivery-train-after.test.mjs
+suite: 1 files, 15 tests, 15 pass, 0 fail, 4.1s, concurrency 6
+exit=0

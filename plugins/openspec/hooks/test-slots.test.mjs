@@ -11,6 +11,7 @@ import { join, dirname } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import { gitRepo, putRun, runFileOf, cleanEnvLoop } from './test-fixtures.mjs';
 import { SLOTS_LOCK, SLOT_STEP_MS, slotsPaths, readSlots, tryTakeSlot, releaseSlots, waitForSlot } from './test-slots.mjs';
+import * as SLOTS from './test-slots.mjs';
 
 const NOW = new Date('2026-11-28T16:00:00.000Z');
 const EMPTY = { version: 1, suite: null, trainWaiting: null, gates: [] };
@@ -20,7 +21,7 @@ function ledger({ clone = '/clone-a' } = {}) {
   const dir = tmpFolder('devkit-slots-');
   const env = { DEVKIT_STATE_DIR: dir };
   const take = (owner, kind, pid, over = {}) => tryTakeSlot({ owner, kind, clone, pid, gates: 2, env, alive: always, now: NOW, ...over });
-  return { dir, env, take, read: () => readSlots({ env, alive: always }), file: join(dir, 'test-slots.json') };
+  return { dir, env, take, read: () => readSlots({ env, alive: always, now: NOW }), file: join(dir, 'test-slots.json') };
 }
 
 test('capacity AC-22 constants: the lock and the 15-second step', () => {
@@ -139,7 +140,7 @@ test('capacity AC-22 clones: two clone roots on one state folder share the whole
   const base = { kind: 'suite', gates: 2, env, alive: always, now: NOW };
   assert.equal(tryTakeSlot({ ...base, owner: 'a', clone: '/clone-a', pid: 101 }).taken, true);
   assert.deepEqual(tryTakeSlot({ ...base, owner: 'a', clone: '/clone-b', pid: 102 }), { taken: false, wait: 'devkit-test: waiting for a whole-suite slot (a)' });
-  assert.equal(readSlots({ env, alive: always }).suite.clone, '/clone-a');
+  assert.equal(readSlots({ env, alive: always, now: NOW }).suite.clone, '/clone-a');
 });
 
 test('capacity AC-22 release: it removes that pid\'s suite, gate and trainWaiting entries and no other, and a missing ledger is no error', () => {
@@ -160,7 +161,7 @@ test('capacity AC-22 release: it removes that pid\'s suite, gate and trainWaitin
 
 test('capacity AC-22 wait: waitForSlot logs its first wait line once, nothing on later rounds, and sleeps the step between rounds', async () => {
   const { take, env } = ledger();
-  take('a', 'suite', 101);
+  take('a', 'suite', 101, { now: new Date() });
   const logs = [];
   const sleeps = [];
   let rounds = 0;
@@ -304,4 +305,101 @@ test('capacity AC-22 test-run: no -- or an empty command exits 3 with nothing ta
     assert.equal(r.code, 3, `${args.join(' ')}: ${r.stdout}`);
   }
   assert.equal(existsSync(join(world.state, 'test-slots.json')), false);
+});
+
+// ================================================================ helper-conductor-nits (AC-1)
+// Invariant: an entry of the ledger (`suite`, `trainWaiting`, each of `gates`) holds its slot while its pid is alive and its `at`, when it
+// reads as a date, is at most two hours before the clock; an empty or unreadable `at` is judged by the pid alone; a reader and a taker judge
+// alike. Layer: test-slots.mjs#liveOnly, through readSlots, tryTakeSlot and waitForSlot. Suite: test-slots.
+const TWO_HOURS = 2 * 60 * 60 * 1000;
+const atAgo = (ms) => new Date(NOW.getTime() - ms).toISOString();
+const KINDS = ['suite', 'trainWaiting', 'gates'];
+// A ledger whose file holds one entry of `kind`, pid 101, taken at `at`.
+function aged(kind, at) {
+  const l = ledger();
+  const entry = { pid: 101, clone: '/c', at };
+  writeFileSync(l.file, JSON.stringify({ version: 1, suite: kind === 'suite' ? { owner: 'x', ...entry } : null, trainWaiting: kind === 'trainWaiting' ? entry : null, gates: kind === 'gates' ? [{ owner: 'g', ...entry }] : [] }));
+  return l;
+}
+const heldIn = (read, kind) => (kind === 'gates' ? read.gates.length === 1 : read[kind] !== null);
+// What a second run asks against each kind, and the wait it gets while the entry holds.
+const ASK = {
+  suite: { args: ['b', 'suite', 102], wait: 'devkit-test: waiting for a whole-suite slot (x)' },
+  trainWaiting: { args: ['b', 'suite', 102], wait: "devkit-test: waiting for the train's suite" },
+  gates: { args: ['c', 'gate', 303, { gates: 1 }], wait: 'devkit-test: waiting for a gate slot (1 of 1 in flight)' },
+};
+
+test('helper-conductor-nits AC-1 S0 SLOT_MAX_AGE_MS is two hours', () => {
+  assert.equal(SLOTS.SLOT_MAX_AGE_MS, TWO_HOURS);
+});
+
+test('helper-conductor-nits AC-1 S1 readSlots drops a suite, trainWaiting or gate entry of a live pid taken more than two hours ago', () => {
+  for (const kind of KINDS) {
+    const l = aged(kind, atAgo(TWO_HOURS + 1));
+    assert.equal(heldIn(readSlots({ env: l.env, alive: always, now: NOW }), kind), false, kind);
+  }
+});
+
+test('helper-conductor-nits AC-1 S2 readSlots keeps each kind taken exactly two hours ago', () => {
+  for (const kind of KINDS) {
+    const l = aged(kind, atAgo(TWO_HOURS));
+    assert.equal(heldIn(readSlots({ env: l.env, alive: always, now: NOW }), kind), true, kind);
+  }
+});
+
+test('helper-conductor-nits AC-1 S3 readSlots keeps each kind with an empty at, its pid deciding', () => {
+  for (const kind of KINDS) {
+    const l = aged(kind, '');
+    assert.equal(heldIn(readSlots({ env: l.env, alive: always, now: NOW }), kind), true, `${kind} alive`);
+    assert.equal(heldIn(readSlots({ env: l.env, alive: () => false, now: NOW }), kind), false, `${kind} dead`);
+  }
+});
+
+test('helper-conductor-nits AC-1 S4 readSlots keeps each kind with an at that is no date, its pid deciding', () => {
+  for (const kind of KINDS) {
+    const l = aged(kind, 'not a date');
+    assert.equal(heldIn(readSlots({ env: l.env, alive: always, now: NOW }), kind), true, `${kind} alive`);
+    assert.equal(heldIn(readSlots({ env: l.env, alive: () => false, now: NOW }), kind), false, `${kind} dead`);
+  }
+});
+
+test('helper-conductor-nits AC-1 S5 tryTakeSlot takes the slot past each kind taken more than two hours ago and writes the ledger without it', () => {
+  for (const kind of KINDS) {
+    const l = aged(kind, atAgo(TWO_HOURS + 1));
+    assert.deepEqual(l.take(...ASK[kind].args), { taken: true }, kind);
+    const written = JSON.parse(readFileSync(l.file, 'utf8'));
+    if (kind === 'suite') assert.equal(written.suite.pid, 102, kind);
+    if (kind === 'trainWaiting') {
+      assert.equal(written.trainWaiting, null, kind);
+      assert.equal(written.suite.pid, 102, kind);
+    }
+    if (kind === 'gates') assert.deepEqual(written.gates.map((g) => g.pid), [303], kind);
+  }
+});
+
+for (const [n, label, at] of [['S6', 'taken exactly two hours ago', atAgo(TWO_HOURS)], ['S7', 'with an empty at', ''], ['S8', 'with an at that is no date', 'not a date']]) {
+  test(`helper-conductor-nits AC-1 ${n} tryTakeSlot waits for each kind ${label}`, () => {
+    for (const kind of KINDS) {
+      const l = aged(kind, at);
+      assert.deepEqual(l.take(...ASK[kind].args), { taken: false, wait: ASK[kind].wait }, kind);
+    }
+  });
+}
+
+test('helper-conductor-nits AC-1 S9 readSlots with no clock judges at the real time', () => {
+  const old = aged('suite', new Date(Date.now() - TWO_HOURS - 60_000).toISOString());
+  assert.equal(readSlots({ env: old.env, alive: always }).suite, null);
+  const fresh = aged('suite', new Date(Date.now() - 60_000).toISOString());
+  assert.equal(readSlots({ env: fresh.env, alive: always }).suite.pid, 101);
+});
+
+test('helper-conductor-nits AC-1 S10 waitForSlot takes on its first round the slot past a whole suite taken more than two hours ago, logging and sleeping nothing', async () => {
+  const l = aged('suite', new Date(Date.now() - 3 * TWO_HOURS / 2).toISOString());
+  const logs = [];
+  const sleeps = [];
+  const sleep = async (ms) => { sleeps.push(ms); releaseSlots({ pid: 101, env: l.env }); };
+  await waitForSlot({ owner: 'b', kind: 'suite', clone: '/c', pid: 102, gates: 2, env: l.env, alive: always, sleep, log: (line) => logs.push(line) });
+  assert.deepEqual(logs, []);
+  assert.deepEqual(sleeps, []);
+  assert.equal(readSlots({ env: l.env, alive: always }).suite.pid, 102);
 });

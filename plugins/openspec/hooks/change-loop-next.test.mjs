@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import {
   gitRepo, put, commitAll, git, roundRepo, cleanEnvLoop as cleanEnv, FLOWS, stageOf, nextOf, endOf, reportOf, rowOf, run, planChange,
 } from './test-fixtures.mjs';
-import { shipConfig, collectState, buildReport } from './deliver-check.mjs';
+import { shipConfig, collectState, buildReport, parseTasks } from './deliver-check.mjs';
 import { actorOf } from './delivery-row.mjs';
 import { TEXT } from './flow-check.mjs';
 import * as changeLoopModule from './change-loop.mjs';
@@ -679,6 +679,36 @@ test('change-loop decide: K1 an implement re-hand whose open task starts with Ga
   assert.deepEqual(shape(a), ['end', 'blocked', 'gate-form', 2]);
   assert.equal(a.reply, says('blocked', { why: 'gate-form', stage: 'Implementation', task: '1.9' }));
   assert.match(a.reply, /1\.9/);
+});
+
+// Invariant: a no-progress implement re-hand of a task that starts with the word gate in any case, not with Gate:, ends gate-form naming it; Gate: and a longer word do not; the checker reads only Gate: as a gate. Layer: change-loop.mjs#readsAsGate through handedOutcome, deliver-check.mjs#parseTasks. Suite: change-loop-next.
+const reHanded = (text) => build(rowOf('implement', { phase: 1 }), { after: IMPLEMENT_AGAIN, handed: { tasks: [{ id: '1.9', text }], dirty: ['src/a.js'] } });
+
+test('helper-conductor-nits AC-2 G1 a re-hand whose open task starts gate: or GATE: ends blocked gate-form, naming the task', () => {
+  for (const text of ['gate: run the checks', 'GATE: run the checks']) {
+    const a = reHanded(text);
+    assert.deepEqual(shape(a), ['end', 'blocked', 'gate-form', 2], text);
+    assert.equal(a.reply, says('blocked', { why: 'gate-form', stage: 'Implementation', task: '1.9' }), text);
+  }
+});
+
+test('helper-conductor-nits AC-2 G2 a re-hand whose open task starts Gate : ends blocked gate-form, as before this change', () => {
+  const a = reHanded('Gate : run the checks');
+  assert.deepEqual(shape(a), ['end', 'blocked', 'gate-form', 2]);
+  assert.equal(a.reply, says('blocked', { why: 'gate-form', stage: 'Implementation', task: '1.9' }));
+});
+
+test('helper-conductor-nits AC-2 G3 a re-hand whose open task starts Gate: ends no-progress, not gate-form', () => {
+  assert.deepEqual(shape(reHanded('Gate: `node -e 0` green')), ['end', 'blocked', 'no-progress', 2]);
+});
+
+test('helper-conductor-nits AC-2 G4 a re-hand whose open task starts Gatehouse ends no-progress, as before this change', () => {
+  assert.deepEqual(shape(reHanded('Gatehouse rules are written')), ['end', 'blocked', 'no-progress', 2]);
+});
+
+test('helper-conductor-nits AC-2 G5 the checker reads neither near-miss as a gate', () => {
+  const tasks = parseTasks('## 1. x\n\n- [ ] 1.7 gate: run the checks\n- [ ] 1.8 Gate : run the checks\n- [ ] 1.9 Gate: `node -e 0` green\n');
+  assert.deepEqual(tasks.map((t) => [t.id, t.isGate, t.done]), [['1.7', false, false], ['1.8', false, false], ['1.9', true, false]]);
 });
 
 test('change-loop decide: K1 a conductor-task row, or an implement row of the next phase at a new fingerprint, after an implement hand-off is not no-progress', () => {
