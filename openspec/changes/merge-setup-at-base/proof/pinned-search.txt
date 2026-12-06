@@ -1,0 +1,127 @@
+## stop-merge-setup
+plugins/openspec/hooks/deliver-check-items.test.mjs:1632:  assert.equal(nextStep(m.state()).step, 'stop-plan-approval', 'before stop-merge-setup');
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:293:test('P2: merge mode with the repository not prepared stops at stop-merge-setup after the default branch i
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:297:  assert.deepEqual([j.summary, j.next.step], ['blocked: merge setup', 'stop-merge-setup']);
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:327:test('merge-setup-at-base T15 no archive PR keeps stop-merge-setup with the base-merge reason, exit 2 (AC-
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:330:  assert.equal(n.step, 'stop-merge-setup');
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:348:    assert.equal(n.step, 'stop-merge-setup', label);
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:166:  assert.deepEqual([n.step, n.missing], ['stop-merge-setup', missing]);
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:224:test('merge setup stops: each missing piece goes through collectState and the CLI to stop-merge-setup, exit 2
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:235:    assert.equal(n.step, 'stop-merge-setup', label);
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:240:    assert.match(human.out, /^next: stop-merge-setup: /m, label);
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:242:    assert.deepEqual([j.summary, j.next.step], ['blocked: merge setup', 'stop-merge-setup'], label);
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:249:test('merge setup stops: merge_method rebase with rebase merges off goes through the collector to stop-merge-
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:253:  assert.equal(n.step, 'stop-merge-setup');
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:263:  assert.equal(n.step, 'stop-merge-setup');
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:430:test('merge-setup-at-base T7 no open PR keeps stop-merge-setup and its reason names the base merge (AC-2, AC-
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:437:    assert.equal(n.step, 'stop-merge-setup', label);
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:442:  assert.equal(plain.step, 'stop-merge-setup');
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:449:  assert.equal(n.step, 'stop-merge-setup');
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:456:  assert.equal(n.step, 'stop-merge-setup');
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:470:    assert.equal(n.step, 'stop-merge-setup', label);
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:506:    assert.equal(m.step, 'stop-merge-setup', base);
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:511:  assert.equal(stop.step, 'stop-merge-setup');
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:514:  assert.ok(human.out.split('\n').some((l) => l.startsWith('next: stop-merge-setup: ') && l.endsWith(MUST_MER
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:517:// Invariant: --watch waits at stop-merge-setup only; update-branch starts no watch. Layer: the CLI's --watch
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1218:    ['on-train', { number: 40, train: 4 }, {}, 'train'], ['wait-train', { number: 40, train: 4 }, {}, 'train']
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1250:  for (const [act, why] of [[decided(rowOf('stop-merge-setup')), 'merge-setup'], [previous, 'previous-script']
+plugins/openspec/hooks/delivery-row.test.mjs:36:    ...['stop-branch', 'stop-merge-setup', 'stop-archive', 'blocked', 'stop-not-approved'].map((s) => [{ step: s }, 'stop'
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:922:    'merge-setup': build(rowOf('stop-merge-setup')),
+plugins/openspec/hooks/delivery-train-archives.test.mjs:203:test('merge-setup-at-base T17 a train archive keeps stop-merge-setup with the base-merge reason; without a tra
+plugins/openspec/hooks/delivery-train-archives.test.mjs:205:  assert.equal(stop.step, 'stop-merge-setup');
+plugins/openspec/hooks/deliver-check-cli.test.mjs:399:// ---- field item 9: --watch also waits at stop-merge-setup (merge-setup-field-fixes, D-1)
+plugins/openspec/hooks/deliver-check-cli.test.mjs:410:test('field-fixes 9 watch: at stop-merge-setup with a check pending, one gh pr checks --watch runs and the report sh
+plugins/openspec/hooks/deliver-check-cli.test.mjs:419:  assert.match(r.out, /^next: stop-merge-setup: /m);
+plugins/openspec/hooks/deliver-check-cli.test.mjs:427:  assert.equal(j.next.step, 'stop-merge-setup');
+plugins/openspec/hooks/deliver-check-cli.test.mjs:431:test('field-fixes 9 watch: the cap stops the watch, item 6 still names the pending check and the step is stop-merge-
+plugins/openspec/hooks/deliver-check-cli.test.mjs:440:  assert.match(r.out, /^next: stop-merge-setup: /m);
+plugins/openspec/hooks/deliver-check-cli.test.mjs:455:test('field-fixes 9 watch: without --watch no watch starts at stop-merge-setup (AC-1)', () => {
+plugins/openspec/hooks/deliver-check-cli.test.mjs:459:  assert.match(r.out, /^next: stop-merge-setup: /m);
+plugins/openspec/hooks/deliver-check-cli.test.mjs:466:  const next = { step: 'stop-merge-setup' };
+plugins/openspec/hooks/deliver-check-cli.test.mjs:682:    'stop-merge-setup', 'disable-auto-merge', 'update-branch', 'enable-auto-merge', 'wait-merge',
+plugins/openspec/hooks/deliver-check-cli.test.mjs:769:  assert.match(row('stop-merge-setup'), /blocked: merge setup/);
+plugins/openspec/hooks/change-loop-next.test.mjs:516:  const rows = [['stop-branch', 'wrong-branch'], ['stop-merge-setup', 'merge-setup'], ['stop-archive', 'archive-faile
+plugins/openspec/hooks/change-loop-next.test.mjs:534:  const setup = build(rowOf('stop-merge-setup', { reason }), { offline: true });
+## merge setup
+plugins/panel/hooks/screens.test.tsx:172:  const v = viewOf(ONE(groups), { w: stateOf('w', { state: 'blocked', reason: { code: 'x', text: 'the merge setup is missing' } }
+plugins/panel/hooks/screens.test.tsx:174:  expect(lines[7]).toBe('w: the merge setup is missing')
+plugins/panel/hooks/screens.test.tsx:824:  const v = changeView({ state: { at: AT, value: { ...NO_STAGES, state: 'blocked', reason: { code: 'x', text: 'the merge setup is
+plugins/panel/hooks/screens.test.tsx:827:  expect(lines.slice(at + 1, at + 3)).toEqual(['the merge setup is missing', 'Responda na conversa. O painel só mostra.'])
+plugins/panel/hooks/panel.test.tsx:826:  w.state = id => ok(stateOf(id, 'blocked', { reason: { code: 'x', text: 'the merge setup is missing' } }))
+plugins/panel/hooks/panel.test.tsx:830:  expect(text.slice(5, 8)).toEqual(['Agora · você age', '2 changes esperam você', 'w: the merge setup is missing'])
+plugins/openspec/hooks/deliver-check-items.test.mjs:1626:test('stop-plan-approval: the row sits after stop-not-approved and before the merge setup stop', () => {
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:297:  assert.deepEqual([j.summary, j.next.step], ['blocked: merge setup', 'stop-merge-setup']);
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:333:  assert.equal(t.json().summary, 'blocked: merge setup');
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:162:test('nextStep row 3a: merge setup missing stops after the approval stops and before any work (AC-6)', () => 
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:224:test('merge setup stops: each missing piece goes through collectState and the CLI to stop-merge-setup, exit 2
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:239:    assert.match(human.out, /^\d\/8 met: blocked: merge setup$/m, label);
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:242:    assert.deepEqual([j.summary, j.next.step], ['blocked: merge setup', 'stop-merge-setup'], label);
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:249:test('merge setup stops: merge_method rebase with rebase merges off goes through the collector to stop-merge-
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:259:test('merge setup stops: an unreadable repository fails closed as a stop, not as a pass (AC-6)', () => {
+plugins/openspec/hooks/deliver-check-cli.test.mjs:420:  assert.match(r.out, /^8\/8 met: blocked: merge setup$/m);
+plugins/openspec/hooks/deliver-check-cli.test.mjs:769:  assert.match(row('stop-merge-setup'), /blocked: merge setup/);
+plugins/openspec/hooks/deliver-check-cli.test.mjs:776:  for (const report of ['archived', 'archive PR open: waiting for', 'archive PR ready', 'archive: waiting for the ow
+plugins/openspec/hooks/change-loop-next.test.mjs:524:// Invariant (run-status-bar D-4, the offline read of the merge setup): with GitHub offline only the merge-setup stop
+plugins/openspec/hooks/delivery-train-next.test.mjs:184:  assert.notEqual(nextIn(t, { gh: noMerge(t) }).action.end?.why, 'train-blocked', 'trunk needs no auto-merge setup
+plugins/openspec/hooks/delivery-train-next.test.mjs:329:test('helper-conductor D-38 trunk-auto: a clean pull request with a failing check, a stale record or no merge setu
+## merge mode needs the repository prepared
+## is not committed
+plugins/openspec/hooks/deliver-check-items.test.mjs:1311:  assert.match(withFix.reason, /the fix for code-quality-reviewer is not committed: openspec\/changes\/feat\/desi
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:305:const WF_LINE = '.github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit set
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:229:    ['workflow not committed', (t) => { git(t.root, 'rm', '-q', '.github/workflows/devkit-reviews.yml'); comm
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:416:const WF_LINE = '.github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup 
+plugins/openspec/hooks/merge-setup.test.mjs:116:    [{ committed: false }, '.github/workflows/devkit-reviews.yml is not committed'],
+plugins/openspec/hooks/merge-setup.test.mjs:117:    [{ committed: false, uncommittedOnly: true }, '.github/workflows/devkit-reviews.yml is not committed'],
+plugins/openspec/hooks/merge-setup.test.mjs:181:const WF_LINE = `${WORKFLOW_PATH} is not committed${POINTER}`;
+plugins/openspec/hooks/delivery-train-archives.test.mjs:198:const WF_LINE = '.github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup t
+## merge-setup-missing
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:984:  for (const why of ['cannot-accept', 'checks-failing', 'merge-setup-missing', 'branch-conflict', 'arc
+plugins/openspec/hooks/project-loop-rounds.test.mjs:347:  'slice-delivered', 'state.github', 'state.owner', 'state.blocked', 'verdict-unusable', 'blocked-why.checks-faili
+plugins/openspec/hooks/change-loop-next.test.mjs:1209:    for (const [key, params] of [['not-set-up', {}], ['design-pack-missing', {}], ['blocked-why.merge-setup', {}], [
+plugins/openspec/hooks/project-loop-next.test.mjs:331:  assert.deepEqual([a.end.state, a.end.why], ['blocked', 'merge-setup-missing']);
+plugins/openspec/hooks/project-loop-next.test.mjs:346:  assert.deepEqual([a.end.state, a.end.why], ['blocked', 'merge-setup-missing']);
+## atBase
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:417:const AT_BASE = { ok: false, missing: [WF_LINE], defaultBranch: 'main', atBase: true };
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:441:  const plain = nextStep(withItem(5, 'open', { none: true }, { setup: { ...AT_BASE, atBase: undefined }, pr: 
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:479:function atBaseRepo({ base = 'file', pr = true } = {}) {
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:493:  const t = atBaseRepo();
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:495:  assert.equal(s.setup.atBase, true);
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:504:    const u = atBaseRepo({ base });
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:509:  const v = atBaseRepo({ pr: false });
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:519:  const t = atBaseRepo();
+plugins/openspec/hooks/merge-setup.test.mjs:190:// Invariant: the workflow is the only missing fact and origin/main holds it, so the answer says atBase, with no extra gh 
+plugins/openspec/hooks/merge-setup.test.mjs:192:test('merge-setup-at-base T1: the workflow only on origin/main answers atBase, with the same three gh calls', () => {
+plugins/openspec/hooks/merge-setup.test.mjs:194:  assert.deepEqual(t.run(), { ok: false, missing: [WF_LINE], defaultBranch: 'main', atBase: true });
+plugins/openspec/hooks/merge-setup.test.mjs:202:// Invariant: a stop for a setting never turns into a base merge: with another fact missing there is no atBase.
+plugins/openspec/hooks/merge-setup.test.mjs:204:test('merge-setup-at-base T2: another fact missing beside the workflow gives no atBase', () => {
+plugins/openspec/hooks/merge-setup.test.mjs:208:    assert.equal('atBase' in r, false);
+plugins/openspec/hooks/merge-setup.test.mjs:212:// Invariant: with the workflow at HEAD, no other missing fact gives atBase.
+plugins/openspec/hooks/merge-setup.test.mjs:214:test('merge-setup-at-base T3: each of the three other facts missing alone, with the workflow at HEAD, gives no atBase', ()
+plugins/openspec/hooks/merge-setup.test.mjs:220:    assert.equal('atBase' in r, false, JSON.stringify(over));
+plugins/openspec/hooks/merge-setup.test.mjs:224:// Invariant: with no local origin/main, or one without the file, the stop is today's: no atBase.
+plugins/openspec/hooks/merge-setup.test.mjs:226:test('merge-setup-at-base T4: no origin/main ref, or one without the workflow, gives no atBase', () => {
+plugins/openspec/hooks/merge-setup.test.mjs:234:    assert.equal('atBase' in r, false);
+plugins/openspec/hooks/delivery-train-archives.test.mjs:199:const AT_BASE = { ok: false, missing: [WF_LINE], defaultBranch: 'main', atBase: true };
+## mergeSetup(
+plugins/openspec/hooks/merge-setup.test.mjs:98:  return { root, gh, run: () => mergeSetup(makeGh(root, gh.env), root, method) };
+plugins/openspec/hooks/merge-setup.test.mjs:174:  const r = mergeSetup(makeGh(t.root, { ...process.env, PATH: '/nonexistent' }), t.root, 'squash');
+## setup.missing
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:244:    assert.match(j.merge.setup.missing.join(' '), text, label);
+## setup.ok
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:243:    assert.equal(j.merge.setup.ok, false, label);
+## defaultBranch: 'main'
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:89:  assert.deepEqual(s.setup, { ok: true, missing: [], defaultBranch: 'main' });
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:103:    setup: { ok: true, missing: [], defaultBranch: 'main' },
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:417:const AT_BASE = { ok: false, missing: [WF_LINE], defaultBranch: 'main', atBase: true };
+plugins/openspec/hooks/merge-setup.test.mjs:103:  assert.deepEqual(t.run(), { ok: true, missing: [], defaultBranch: 'main' });
+plugins/openspec/hooks/merge-setup.test.mjs:194:  assert.deepEqual(t.run(), { ok: false, missing: [WF_LINE], defaultBranch: 'main', atBase: true });
+plugins/openspec/hooks/deliver-check-update-step.test.mjs:83:  base: 'main', testBranch: 'develop', defaultBranch: 'main', defaultOk: true, defaultError: null,
+plugins/openspec/hooks/delivery-train-archives.test.mjs:199:const AT_BASE = { ok: false, missing: [WF_LINE], defaultBranch: 'main', atBase: true };
+plugins/openspec/hooks/delivery-models-fixtures.mjs:47:      base: 'main', testBranch: 'develop', defaultBranch: 'main', defaultOk: true, defaultError: null,
+## open only because the PR is behind
+## The workflow is committed
+## blocked: merge setup (
+## P2a
+
+## reading
+Unlisted hits: deliver-check-update-step.test.mjs:83 and delivery-models-fixtures.mjs:47 carry `defaultBranch: 'main'` in an archive default-branch fact (defaultOk, defaultError), not in mergeSetup's answer; no row added.
