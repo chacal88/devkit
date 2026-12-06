@@ -1,0 +1,31 @@
+start plugins/openspec/hooks/deliver-check-records.test.mjs
+=== plugins/openspec/hooks/deliver-check-records.test.mjs
+✖ evidence-variant-needs-test AC-1 AC-4 T1 change-planner and its copies name a proof for each variant of a criterion (11.931568ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 208.184462
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/deliver-check-records.test.mjs:657:1
+✖ evidence-variant-needs-test AC-1 AC-4 T1 change-planner and its copies name a proof for each variant of a criterion (11.931568ms)
+  AssertionError [ERR_ASSERTION]: .compozy/agents/change-planner/AGENT.md names the cross-check
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/evidence-variant-needs-test/plugins/openspec/hooks/deliver-check-records.test.mjs:667:46)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/deliver-check-records.test.mjs: FAIL 0.3s
+FAIL 0.3s plugins/openspec/hooks/deliver-check-records.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 6
