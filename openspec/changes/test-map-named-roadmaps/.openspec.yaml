@@ -1,0 +1,6 @@
+schema: devkit-lite
+created: 2026-12-06
+x-devkit-machine: avell
+x-devkit-version: 0.62.2
+x-devkit-flow: 2
+skip_specs: true

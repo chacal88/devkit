@@ -1751,6 +1751,12 @@
       "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/skills/devkit/scripts/ship-entry.test.mjs"
     ],
+    "plugins/openspec/skills/devkit/templates/config.yaml": [
+      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
+      "plugins/openspec/hooks/guard.test.mjs",
+      "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs",
+      "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
+    ],
     "plugins/openspec/skills/ship-change/SKILL.md": [
       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-phase.test.mjs",
@@ -2018,6 +2024,12 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/train-head.test.mjs"
+    ],
+    "plugins/openspec/skills/devkit/templates/config.yaml": [
+      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
+      "plugins/openspec/hooks/guard.test.mjs",
+      "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs",
+      "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
     ]
   }
 }

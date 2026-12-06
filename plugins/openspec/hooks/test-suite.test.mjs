@@ -2347,7 +2347,17 @@ test('fast-suite AC-3 a spawned --own-files --direct run prints the tier and run
 // ---------------------------------------------------------------- fast-suite: the direct entries (D-15)
 // Invariant: the map's `direct` key gives each hook script the test files written for it (D-15's table, as
 // openspec/changes/fast-suite/proof/direct-entries.txt confirms it, less the exceptions it reports), each of the six hubs of D-8 has one,
-// and every hook script has a decision: a direct entry or a reason for none. Layer: the data of scripts/test-map.json. Suite: test-suite.
+// and every hook script has a decision: a direct entry or a reason for none; and the devkit template's entry (test-map-named-roadmaps).
+// Layer: the data of scripts/test-map.json. Suite: test-suite.
+
+// The devkit template and the suite tests that read it from the checkout (test-map-named-roadmaps, H-1); T-0 below and T-1 read them.
+const TEMPLATE = 'plugins/openspec/skills/devkit/templates/config.yaml';
+const TEMPLATE_READERS = [
+  `${HOOKS}/deliver-check-cli${TEST_EXT}`,
+  `${HOOKS}/guard${TEST_EXT}`,
+  `${SETUP}/github-setup${TEST_EXT}`,
+  `${SETUP}/setup-block${TEST_EXT}`,
+];
 
 // Stems; each is plugins/openspec/hooks/<stem> plus the test extension.
 const DIRECT_ENTRIES = {
@@ -2386,12 +2396,17 @@ const NO_DIRECT = {
   'run-file.mjs': 'no test file is written for it; its readers are the loops\' tests',
   'test-tmp.mjs': 'a shared helper (S3) with no files key',
 };
+// The direct entries of keys outside the hooks folder, each by its full path.
+const OTHER_DIRECT_ENTRIES = { [TEMPLATE]: TEMPLATE_READERS };
 
 test('fast-suite AC-8 the repository\'s map gives each hook script its direct entry', () => {
   const found = suiteScript.readTestMap(REPO_ROOT);
   assert.equal(found.error, undefined, found.error);
   const { map } = found;
-  const expected = Object.fromEntries(Object.entries(DIRECT_ENTRIES).map(([script, stems]) => [`${HOOKS}/${script}`, stems.map((name) => `${HOOKS}/${name}${TEST_EXT}`).sort()]));
+  const expected = {
+    ...Object.fromEntries(Object.entries(DIRECT_ENTRIES).map(([script, stems]) => [`${HOOKS}/${script}`, stems.map((name) => `${HOOKS}/${name}${TEST_EXT}`).sort()])),
+    ...OTHER_DIRECT_ENTRIES,
+  };
   assert.deepEqual(map.direct, expected);
   for (const hub of ['change-loop.mjs', 'deliver-check.mjs', 'guard.mjs', 'flow-check.mjs', 'train-loop.mjs', 'delivery-row.mjs']) {
     assert.ok((map.direct?.[`${HOOKS}/${hub}`] ?? []).length > 0, `${hub} has a direct entry`);
@@ -2399,6 +2414,70 @@ test('fast-suite AC-8 the repository\'s map gives each hook script its direct en
   const scripts = readdirSync(join(REPO_ROOT, HOOKS)).filter((name) => name.endsWith('.mjs') && !name.endsWith(TEST_EXT) && !/(?:^|-)fixtures\.mjs$/.test(name));
   const undecided = scripts.filter((name) => !Object.hasOwn(DIRECT_ENTRIES, name) && !Object.hasOwn(NO_DIRECT, name));
   assert.deepEqual(undecided, [], 'a new hook script needs a direct entry or a NO_DIRECT reason');
+});
+
+// ---------------------------------------------------------------- test-map-named-roadmaps: the devkit template and roadmap-named (AC-1 to AC-4)
+// Invariant: the devkit template selects exactly the four suite tests that read it from the checkout, in the full and the direct tier, never
+// the whole suite; roadmap-named.test.mjs sits in the tier its measure alone gives. Layer: the data of scripts/test-map.json, read through the
+// pure functions selectTests and sharedUses of scripts/test-suite.mjs. Suite: test-suite.
+
+// The selection `node scripts/test-suite.mjs --own-files [--direct]` makes for the own paths `own` over the repository's map.
+const realSelection = (map, listed, own, tier) => suiteScript.selectTests({
+  own,
+  map: { slow: [], shared: {}, files: {}, scanners: [], direct: {}, ...map },
+  suite: listed,
+  exists: (path) => existsSync(join(REPO_ROOT, path)),
+  uses: suiteScript.sharedUses(REPO_ROOT, { shared: {}, ...map }, listed),
+  tier,
+});
+// A test reads the template by its path, whole or joined.
+const READS_TEMPLATE = /templates\/config\.yaml|['"]templates['"],\s*['"]config\.yaml['"]/;
+
+test('test-map-named-roadmaps AC-1 AC-4 the devkit template selects exactly its four readers in the full and the direct tier, never the whole suite', () => {
+  const found = suiteScript.readTestMap(REPO_ROOT);
+  assert.equal(found.error, undefined, found.error);
+  const { map } = found;
+  const listed = suiteFiles(REPO_ROOT);
+  const readersBy = { kind: 'files', files: TEMPLATE_READERS.map((file) => ({ file, by: [TEMPLATE] })) };
+  for (const tier of ['full', 'direct']) {
+    assert.deepEqual(realSelection(map, listed, [TEMPLATE], tier), readersBy, `the ${tier} tier`);
+  }
+  assert.deepEqual(map.files[TEMPLATE], TEMPLATE_READERS);
+  assert.deepEqual(map.direct[TEMPLATE], TEMPLATE_READERS);
+  const self = `${HOOKS}/test-suite${TEST_EXT}`;
+  const readers = listed.filter((file) => file !== self && READS_TEMPLATE.test(readFileSync(join(REPO_ROOT, file), 'utf8')));
+  assert.deepEqual([...readers].sort(), TEMPLATE_READERS, 'every suite test that reads the template is listed by its key');
+});
+
+// roadmap-named.test.mjs and its measure alone (H-5): at fast-suite's per-file bound (ADR 0037) or under, it leaves `slow` for the
+// direct entries of the six script keys whose files list it; above, it stays in `slow`.
+const ROADMAP_NAMED = `${HOOKS}/roadmap-named${TEST_EXT}`;
+// openspec/changes/test-map-named-roadmaps/proof/roadmap-named-alone-idle.txt (task 2.1): 172.8 s alone at concurrency 3, one-minute load 6.77 before and 4.39 after, on 8 cores.
+const ROADMAP_NAMED_SECONDS = 172.8;
+const FAST_FILE_LIMIT = 120;
+// The exact keys whose files list roadmap-named.test.mjs and that have a direct entry.
+const ROADMAP_NAMED_DIRECT_KEYS = ['change-loop.mjs', 'deliver-check.mjs', 'delivery-row.mjs', 'guard.mjs', 'roadmap-loop.mjs', 'status-line.mjs'].map((script) => `${HOOKS}/${script}`);
+
+test('test-map-named-roadmaps AC-3 roadmap-named.test.mjs sits in the tier its measure alone gives', () => {
+  const found = suiteScript.readTestMap(REPO_ROOT);
+  assert.equal(found.error, undefined, found.error);
+  const { map } = found;
+  const listed = suiteFiles(REPO_ROOT);
+  const moved = ROADMAP_NAMED_SECONDS <= FAST_FILE_LIMIT;
+  assert.equal(map.slow.includes(ROADMAP_NAMED), !moved, `slow holds roadmap-named.test.mjs exactly when its ${ROADMAP_NAMED_SECONDS} s pass ${FAST_FILE_LIMIT} s`);
+  const listing = Object.keys(map.files).filter((key) => !key.endsWith('/') && map.files[key].includes(ROADMAP_NAMED)).sort();
+  const withDirect = listing.filter((key) => map.direct?.[key]);
+  assert.deepEqual(withDirect, ROADMAP_NAMED_DIRECT_KEYS, 'a new exact key that lists it and has a direct entry needs a decision');
+  const naming = Object.keys(map.direct ?? {}).filter((key) => map.direct[key].includes(ROADMAP_NAMED)).sort();
+  assert.deepEqual(naming, moved ? ROADMAP_NAMED_DIRECT_KEYS : [], 'the direct entries that name it');
+  const selects = (own, tier) => {
+    const selection = realSelection(map, listed, own, tier);
+    return selection.kind === 'files' && selection.files.some(({ file }) => file === ROADMAP_NAMED);
+  };
+  for (const key of moved ? listing : ROADMAP_NAMED_DIRECT_KEYS) {
+    assert.equal(selects([key], 'direct'), moved, `${key} selects it in the direct tier`);
+  }
+  assert.equal(selects([`${HOOKS}/test-fixtures.mjs`], 'full'), moved, 'test-fixtures.mjs selects it through S3 exactly when it is not slow');
 });
 
 // ---- fast-suite: where the gates run (D-16) ----
