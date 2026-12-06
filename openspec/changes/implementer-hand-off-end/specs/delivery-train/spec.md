@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=1 commit=a0122b1723b950fe3a8197d238e7936bcc48ce73 -->
+<!-- devkit-stage specs result=passed attempt=2 commit=d7ee77e29119ddb44c94ca428a7839ab36044822 -->
 # Spec Delta
 
 ## ADDED Requirements
@@ -52,3 +52,13 @@ commit (the host refuses the commit, a conflict it cannot resolve) ends its run 
 #### Scenario: The host refuses the commit
 - **WHEN** the implementer, handed `fix-train-head` with `why: conflict`, resolves the conflict and the repository's commit hook refuses every commit
 - **THEN** its last line starts with `Outcome: failure — the merge is not committed:`, the branch's head is as before the run, the hook is still in place, and nothing is pushed
+
+### Requirement: The implementer's agent definition keeps the commits its other hand-offs ask for
+The `tdd-implementer` agent definition SHALL state that in `resolve-base-conflict` the agent
+commits the base merge it makes and no other commit, and that the commits the own text of
+`resolve-support-conflict`, `fix-resolution` and `resolve-release-conflict` asks for stay as that
+text says. It SHALL say that none of these commits is ever pushed.
+
+#### Scenario: The agent definition names the commits of the other hand-offs
+- **WHEN** `plugins/core/agents/tdd-implementer.md` is read for the `resolve-base-conflict`, `resolve-support-conflict`, `fix-resolution` and `resolve-release-conflict` hand-offs
+- **THEN** its `## Returns` names `resolve-base-conflict` among the hand-offs that commit the base merge and make no other commit, names the commits of `resolve-support-conflict` and `fix-resolution` on the support branch and the merge commit the command of `resolve-release-conflict` makes as kept as their text says and never pushed, and its first `## Never` bullet names a commit a hand-off's own text asks for as the one exception to not committing, never pushed
