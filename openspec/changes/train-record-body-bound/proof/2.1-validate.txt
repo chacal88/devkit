@@ -1,0 +1,2 @@
+Change 'train-record-body-bound' is valid
+exit 0

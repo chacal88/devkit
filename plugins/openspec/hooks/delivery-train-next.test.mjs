@@ -16,9 +16,10 @@ import * as deliver from './deliver-check.mjs';
 import { render } from './change-loop.mjs';
 import {
   GIT_ENV, git, SUITE, block, H, CHECK, GREEN, PENDING, recordText, project, addChange, boardedOf, perform, nextIn, roadmapOfIds, gitOf, addArchive,
-  noScratch, liveTrain, trainLoopFile, endOf, holdLock, train, depEnv, prove,
+  noScratch, liveTrain, trainLoopFile, endOf, holdLock, train, depEnv, prove, headOf, showOn,
 } from './delivery-train-fixtures.mjs';
 import { spawnGit } from './guard.mjs';
+import { fakeGitActive } from '../../../scripts/git-fake.mjs';
 
 // ---------------------------------------------------------------- P9 next: the rows N0 to N15
 // A train branch of the departure's own: in its worktree under .claude/worktrees, with its record, not pushed.
@@ -98,6 +99,75 @@ test('delivery-train P9 N3: a train on origin with no pull request opens one fro
   const r = nextIn(p);
   assert.deepEqual([r.code, r.action.step], [0, 'open-train-pr']);
   assert.deepEqual(r.action.detail.command, ['gh', 'pr', 'create', '--base', 'main', '--head', 'train/4', '--title', 'train 4: alpha, beta', '--body-file', join(wt, 'openspec', 'trains', '4.md')]);
+});
+
+// Invariant: a red record too long for GitHub still opens its pull request, with a body of at most 65,000 characters taken from the record,
+// while the record on the branch and the worktree's status do not change; the body file goes when `clean-train` removes the worktree.
+// Layer: train-loop.mjs's `next` (`open-train-pr`, `clean-train`) on the simulated GitHub. Suite: the delivery-train files.
+test('delivery-train P9 N3 train-record-body-bound AC-1 AC-4: a record of three leavers past 65,536 characters opens the pull request with a cut body from the train\'s git directory, and the body goes with the worktree', () => {
+  const p = project();
+  for (const id of ['alpha', 'beta', 'gamma', 'delta']) addChange(p, id);
+  const wt = localTrain(p, 4);
+  const error = Array.from({ length: 20 }, (_, i) => `    at line ${i} of the failing assertion, with some text to fill the line`).join('\n');
+  const detailsOf = (id) => ({
+    bounded: {
+      total: 50,
+      tests: Array.from({ length: 50 }, (_, i) => ({ file: `t${i}.test.mjs`, name: `test ${i} of ${id}`, error })),
+      taps: [],
+      unread: Array.from({ length: 1500 }, (_, i) => ({ name: `report-${i}.tap`, why: 'unreadable' })),
+      testsLeftOut: 0,
+      tapsLeftOut: Array.from({ length: 1500 }, (_, i) => `file-${i}.test.mjs`),
+    },
+    taps: [], label: `change-${id}`, head: headOf(p, id),
+  });
+  const leaver = (id) => ({ kind: 'change', id, number: p.changes[id].number, head: headOf(p, id), why: 'red', detail: `Failure of \`${id}\`, below`, failure: Array.from({ length: 80 }, (_, i) => `not ok ${i} - ${id}`).join('\n'), details: detailsOf(id) });
+  const text = train.writeTrainRecord({
+    n: 4, base: 'main', baseSha: p.t.originSha(), suite: SUITE, ranAt: p.t.originSha(), result: 'failed',
+    boarded: [{ ...boardedOf(p, 'alpha'), order: 1, at: '2026-11-23T10:00:00Z' }], left: ['beta', 'gamma', 'delta'].map(leaver),
+  });
+  assert.equal(deliver.parseTrainRecord(text).error, undefined);
+  assert.ok(text.length > 65536, `the record is ${text.length} characters`);
+  put(wt, { 'openspec/trains/4.md': text });
+  commitAll(wt, 'chore(train): record train 4, red');
+  git(wt, 'push', '-q', 'origin', 'train/4');
+  const r = nextIn(p);
+  assert.deepEqual([r.code, r.action.step], [0, 'open-train-pr']);
+  const bodyFile = join(git(wt, 'rev-parse', '--absolute-git-dir'), 'devkit-train-body.md');
+  assert.deepEqual(r.action.detail.command, ['gh', 'pr', 'create', '--base', 'main', '--head', 'train/4', '--title', 'train 4: alpha', '--body-file', bodyFile]);
+  const body = readFileSync(bodyFile, 'utf8');
+  assert.equal(body, train.bodyOf(text, 4));
+  assert.ok(body.length <= 65000, `the body is ${body.length} characters`);
+  assert.match(body, /The whole record is `openspec\/trains\/4\.md` on the branch `train\/4`\.\n$/);
+  assert.equal(git(wt, 'status', '--porcelain'), '');
+  assert.equal(perform(p, r.action).status, 0);
+  const opened = p.sim.prs().find((pr) => pr.head === 'train/4');
+  assert.equal(opened.body, body);
+  assert.equal(showOn(p, 'train/4', 'openspec/trains/4.md'), text.trimEnd(), 'the record on the branch is whole (the git helper trims the final newline)');
+  p.sim.merge(opened.number);
+  p.sim.merge(p.changes.alpha.number);
+  const clean = nextIn(p);
+  assert.deepEqual([clean.code, clean.action.step], [0, 'clean-train']);
+  assert.deepEqual(clean.action.detail.command, ['git', 'worktree', 'remove', wt]);
+  assert.equal(perform(p, clean.action).status, 0);
+  assert.equal(existsSync(wt), false);
+  if (!fakeGitActive()) assert.equal(existsSync(bodyFile), false, 'the body file went with the worktree');
+});
+
+test('delivery-train P9 N3 train-record-body-bound AC-1: the fake gh hands a record past 65,536 characters over whole, as the pipe takes it and with no exit cutting the write short', () => {
+  // The train's run on a Mac cut the fake's answer at the 64 KiB of a pipe: a write followed at once by process.exit does not drain there.
+  // A Linux pipe drains, so the red on this machine is the source: an answer is never written and then exited on in one line.
+  const p = project();
+  addChange(p, 'alpha');
+  const wt = localTrain(p, 4);
+  const record = `${'x'.repeat(100000)}\n`;
+  put(wt, { 'openspec/trains/4.md': record });
+  commitAll(wt, 'chore(train): a record of 100000 characters');
+  git(wt, 'push', '-q', 'origin', 'train/4');
+  const gh = join(p.sim.dir, 'bin', 'gh');
+  const r = spawnSync(gh, ['api', 'repos/{owner}/{repo}/contents/openspec/trains/4.md?ref=train/4'], { env: { ...process.env, ...p.sim.env }, encoding: 'utf8', maxBuffer: 1 << 24 });
+  assert.equal(r.status, 0);
+  assert.equal(Buffer.from(JSON.parse(r.stdout).content, 'base64').toString('utf8').trimEnd(), record.trimEnd());
+  assert.doesNotMatch(readFileSync(gh, 'utf8'), /process\.stdout\.write\([^\n]*process\.exit\(/, 'a write followed by process.exit in one line is cut short on a pipe');
 });
 
 test('delivery-train P9 N3: a train on origin with no checkout to read the record from ends blocked', () => {

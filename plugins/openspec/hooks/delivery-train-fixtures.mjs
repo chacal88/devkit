@@ -304,3 +304,74 @@ export function mergeTrain({ p, number }, { markMerged = ['alpha'] } = {}) {
   for (const c of Object.values(p.changes)) git(c.wt, 'fetch', '-q', 'origin');
   return p.sim.pr(number).mergeCommit;
 }
+
+// Helpers that the tests of more than one part of a split file use (delivery-train-test-split); the bodies are the ones the file had.
+const here = dirname(fileURLToPath(import.meta.url));
+
+export const X_TEST = 'plugins/x/hooks/x.test.mjs';
+export const X_FLAT = 'plugins.x.hooks.x.test.mjs';
+export const CLASH = { file: X_TEST, name: 'beta clash', error: 'AssertionError: clash\n    at x' };
+export const BASE_BREAKS = { 'src/base-broke.txt': 'broke\n' };
+// Red with `beta` on the train, and on a base that broke until it is fixed; the report names `tests` and keeps one TAP file.
+export const updateSuite = (tests = [CLASH]) => reportingSuite({ fail: 'test -e src/beta.txt || { test -e src/base-broke.txt && ! test -e src/base-fixed.txt; }', tests, taps: [{ file: X_TEST, text: 'TAP version 13\nnot ok 1 - clash\n' }] });
+export const lastCommit = (p) => gitOf(p, 'diff-tree', '--no-commit-id', '--name-only', '-r', 'train/1').split('\n').sort();
+// A departure of `ids` in that order with `red` left red (`beta`), its train pushed and on a pull request.
+export function openTrain(ids, { suite = updateSuite(), leave = [], red = ['beta'], files } = {}) {
+  const p = project({ train: suite, files });
+  ids.forEach((id, i) => addChange(p, id, { at: `2026-11-23T10:${i}0:00Z` }));
+  const r = departIn(p, { leave: leave.map((id) => ({ number: p.changes[id].number, why: 'not today' })) });
+  assert.equal(r.code, 0, JSON.stringify(r.out));
+  assert.deepEqual(r.out.left.map((l) => l.id), [...leave, ...red]);
+  assert.equal(perform(p, nextIn(p).action).status, 0); // push
+  assert.equal(perform(p, nextIn(p).action).status, 0); // open the pull request
+  return { p, number: p.sim.prs().find((pr) => pr.head === 'train/1').number, runs: r.out.runs };
+}
+// The base moves by `files` and the train, now behind, is brought up to date.
+export function updateWith({ p, number }, files) {
+  p.t.commitOrigin(files, 'an unboarded change merged');
+  p.sim.setPr(number, { mergeStateStatus: 'BEHIND' });
+  return departIn(p, { update: true });
+}
+export const repoFile = (...parts) => readFileSync(join(here, '..', '..', '..', ...parts), 'utf8');
+export const sliceOf = (text, from, to) => text.slice(text.indexOf(from), to ? text.indexOf(to, text.indexOf(from) + from.length) : undefined);
+export const entryOf = (p, e) => {
+  const x = typeof e === 'string' ? { id: e } : e;
+  const kind = x.kind ?? 'change';
+  const own = kind === 'archive' ? p.archives[x.id] : p.changes[x.id];
+  return { kind, id: x.id, number: own.number, head: x.head ?? git(own.wt, 'rev-parse', 'HEAD') };
+};
+// A train built by hand, the way the departure builds one: cut from origin/main, one merge commit per entry, then the record
+// (committed, so the head the suite "ran at" is the last join). `record` overrides what the record says; `branch` names the
+// branch (a train's by default).
+export function handTrain(p, n, ids, { branch = `train/${n}`, record = {}, writeRecord = true } = {}) {
+  const wt = join(tmpFolder('devkit-train-hand-'), 'w');
+  git(p.t.main, 'worktree', 'add', '-q', '-b', branch, wt, 'origin/main');
+  const boarded = ids.map((e) => entryOf(p, e));
+  for (const b of boarded) git(wt, 'merge', '--no-ff', '-q', '-m', `chore(train): join ${b.id}`, b.head);
+  const ranAt = git(wt, 'rev-parse', 'HEAD');
+  if (writeRecord) {
+    put(wt, { [`openspec/trains/${n}.md`]: recordText({ n, baseSha: git(wt, 'rev-parse', 'origin/main'), ranAt, boarded, ...record }) });
+    commitAll(wt, `chore(train): record train ${n}`);
+  }
+  return { wt, boarded, ranAt, branch };
+}
+export const ciOf = (t, opts = {}) => ciIn(t.wt, { head: t.branch, ...opts });
+export const trainLines = (r) => r.out.split('\n');
+// ---------------------------------------------------------------- departure scenarios
+export const trainWorktree = (p, n) => join(p.t.main, '.claude', 'worktrees', `train-${n}`);
+export const heads = (p, ...ids) => ids.map((id) => git(p.t.main, 'rev-parse', `origin/${id}`));
+// the text of one `## <name>` section of a record, up to the next `## ` heading
+export const sectionOf = (text, head) => { const from = text.indexOf(head); const next = text.indexOf('\n## ', from + head.length); return text.slice(from, next === -1 ? undefined : next); };
+export const CONFLICT_BASE = { 'plugins/x/hooks/a.mjs': 'line 1\nline 2\nline 3\n', ...RELEASE_BASE };
+// A commit on origin/main that writes `text` into the file of CONFLICT_BASE.
+export function mainEdits(p, text) {
+  const wt = join(tmpFolder('devkit-train-main-'), 'w');
+  git(p.t.main, 'worktree', 'add', '-q', '--detach', wt, 'origin/main');
+  put(wt, { 'plugins/x/hooks/a.mjs': text });
+  commitAll(wt, 'main edits the same line');
+  git(wt, 'push', '-q', 'origin', 'HEAD:main');
+  git(p.t.main, 'worktree', 'remove', '--force', wt);
+}
+export const taken = (p, id, why) => ({ number: p.changes[id].number, why });
+export const refsOf = (p) => gitOf(p, 'for-each-ref', '--format=%(refname) %(objectname)', 'refs/heads');
+export const recordFolder = (p) => join(gitOf(p, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'devkit-trains');

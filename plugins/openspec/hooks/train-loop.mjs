@@ -54,6 +54,8 @@ const TAP_FILES = 20;
 const TESTS_TEXT_CHARS = 40000;
 const TAP_NAME_BYTES = 200; // a kept TAP file's name, in bytes of UTF-8 (D-4)
 const NAMES_LIST_CHARS = 4000; // each list of an owner that names items one by one (D-5)
+const BODY_CHARS = 65000; // the train pull request's body, under GitHub's 65,536 characters
+const BODY_FILE = 'devkit-train-body.md';
 
 // ---------------------------------------------------------------- running things
 
@@ -347,6 +349,22 @@ export function writeTrainRecord(record) {
     else failureSection(f.title, f.tail, f.details);
   }
   return out.join('\n');
+}
+
+// The body of train `n`'s pull request (train-record-body-bound): the record whole while it fits BODY_CHARS; else its start cut before a
+// `## ` heading outside every fence and a note naming the whole record, so the record file itself is never cut.
+const bodyNote = (left, n) => `> devkit-train: this body is cut to fit GitHub's limit of 65,536 characters; the last ${left} characters of the record are left out. The whole record is \`openspec/trains/${n}.md\` on the branch \`train/${n}\`.`;
+export function bodyOf(text, n) {
+  if (text.length <= BODY_CHARS) return text;
+  const lines = text.split('\n');
+  const fenced = fencedLines(text);
+  const cuts = lines.flatMap((line, i) => (!fenced.has(i + 1) && line.startsWith('## ') ? [i] : []));
+  for (const i of cuts.reverse()) {
+    const kept = lines.slice(0, i).join('\n');
+    const body = `${kept.replace(/\n+$/, '')}\n\n${bodyNote(text.length - kept.length, n)}\n`;
+    if (body.length <= BODY_CHARS) return body;
+  }
+  return `# Train ${n}\n\n${bodyNote(text.length, n)}\n`;
 }
 
 // The Runs table of a record text, as the rows `writeTrainRecord` takes (the parser leaves it out).
@@ -905,9 +923,19 @@ function nextAction(ctx) {
   if (remote !== undefined && !prs.some((pr) => pr.n === remote)) {
     const wt = worktreeOfTrain(ctx, remote);
     if (!wt || !existsSync(join(wt, recordPath(remote)))) return blocked(`train ${remote} is on origin with no pull request, and its checkout under .claude/worktrees is missing, so its record cannot be read`, { n: remote });
-    const record = parseTrainRecord(readFileSync(join(wt, recordPath(remote)), 'utf8'));
+    const text = readFileSync(join(wt, recordPath(remote)), 'utf8');
+    const record = parseTrainRecord(text);
     const ids = record.error ? `train ${remote}` : idsOf(record.boarded);
-    return sessionAction('open-train-pr', { n: remote, command: ['gh', 'pr', 'create', '--base', base, '--head', `train/${remote}`, '--title', `train ${remote}: ${ids}`, '--body-file', join(wt, recordPath(remote))] });
+    // A record over GitHub's limit opens the pull request with a cut body, written in the worktree's git directory (untracked, removed with it).
+    const body = bodyOf(text, remote);
+    let bodyFile = join(wt, recordPath(remote));
+    if (body !== text) {
+      const dir = gitOut(wt, env, 'rev-parse', '--absolute-git-dir');
+      mkdirSync(dir, { recursive: true });
+      bodyFile = join(dir, BODY_FILE);
+      writeFileSync(bodyFile, body);
+    }
+    return sessionAction('open-train-pr', { n: remote, command: ['gh', 'pr', 'create', '--base', base, '--head', `train/${remote}`, '--title', `train ${remote}: ${ids}`, '--body-file', bodyFile] });
   }
 
   if (open) {
