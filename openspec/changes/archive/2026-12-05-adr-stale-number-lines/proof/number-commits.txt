@@ -1,0 +1,47 @@
+$ git merge-base --is-ancestor 9c290e5a origin/main && echo "9c290e5a ancestor"
+9c290e5a ancestor
+$ git merge-base --is-ancestor 435e69ed origin/main && echo "435e69ed ancestor"
+435e69ed ancestor
+$ git merge-base --is-ancestor 0f954e38 origin/main && echo "0f954e38 ancestor"
+0f954e38 ancestor
+$ git merge-base --is-ancestor 95813ca9 origin/main && echo "95813ca9 ancestor"
+95813ca9 ancestor
+$ git show -s --format='%H | %P | %ad | %s' --date=short 9c290e5a 435e69ed 0f954e38 95813ca9
+9c290e5ade689a5c531a68349301471e29aeef19 | 91bcde40cf1f8074d802542a09360df166e6b408 | 2026-11-27 | chore(release): assign the release of selective-tests-by-map-2 (#158)
+435e69ed99cd287f52a2e8d2d61579a6d99f7d40 | 4bf1ba8a72f1af0309b9c4ec10a6d441627fb763 ad4c425845603c82151dfaf5d6a7ce80802be6f5 | 2026-11-29 | chore(train): join ad4c425 and renumber its release above the train
+0f954e38d0d1f6750e5c72de7d02aeea7214c8b1 | 9ef7b397886afb9517f7c11b281cd0769cd8ad37 a1bb10e3f75c27d5372144fdd01a1c9a3dd7b173 | 2026-11-29 | Merge origin/git-seam-tests into helper-conductor
+95813ca98787dfa8eb8b7df86148fe35fccd8ef6 | 8f8800f9b49bfa3285dd6566c3da82936c43b5d2 5ec88961333ff143136243eabc7e1b01c8c5b694 | 2026-12-05 | chore(train): join 5ec8896 and renumber its release above the train
+$ git diff -M --name-status 9c290e5a^1 9c290e5a -- docs/adr/
+M	docs/adr/0022-reviewed-changes-leave-on-a-delivery-train.md
+M	docs/adr/0025-a-base-merge-stales-only-on-the-changes-own-files.md
+M	docs/adr/0026-the-devkit-test-suite-runs-by-file-in-parallel.md
+R098	docs/adr/a-change-runs-only-the-tests-its-files-map-to.md	docs/adr/0036-a-change-runs-only-the-tests-its-files-map-to.md
+$ git diff -M --name-status 435e69ed^2 435e69ed -- docs/adr/
+M	docs/adr/0025-a-base-merge-stales-only-on-the-changes-own-files.md
+M	docs/adr/0026-the-devkit-test-suite-runs-by-file-in-parallel.md
+M	docs/adr/0036-a-change-runs-only-the-tests-its-files-map-to.md
+R099	docs/adr/fast-suite.md	docs/adr/0037-fast-suite.md
+R097	docs/adr/fast-suite-own-files-by-content.md	docs/adr/0038-fast-suite-own-files-by-content.md
+$ git diff -M --name-status 0f954e38^1 0f954e38 -- docs/adr/
+M	docs/adr/0004-devkit-per-project.md
+M	docs/adr/0006-phases-as-child-sessions.md
+M	docs/adr/0008-reviews-as-a-workflow.md
+M	docs/adr/0010-openspec-as-the-harness.md
+M	docs/adr/0011-the-change-coordinator-is-the-owners-session.md
+M	docs/adr/0013-the-roadmap-coordinator-is-the-owners-session.md
+M	docs/adr/0014-each-roadmap-change-runs-in-a-session-of-its-own.md
+M	docs/adr/0017-a-change-state-is-derived-in-one-place.md
+M	docs/adr/0020-a-change-can-run-on-another-machine.md
+M	docs/adr/0021-a-roadmap-run-opens-every-change-at-its-start.md
+M	docs/adr/0022-reviewed-changes-leave-on-a-delivery-train.md
+M	docs/adr/0023-the-model-is-chosen-by-stage.md
+M	docs/adr/0026-the-devkit-test-suite-runs-by-file-in-parallel.md
+R099	docs/adr/0041-helper-conductor.md	docs/adr/0044-helper-conductor.md
+A	docs/adr/git-seam-tests.md
+$ git diff -M --name-status 95813ca9^2 95813ca9 -- docs/adr/
+M	docs/adr/0022-reviewed-changes-leave-on-a-delivery-train.md
+R097	docs/adr/train-draft-boarding.md	docs/adr/0045-train-draft-boarding.md
+$ git log --oneline --ancestry-path 435e69ed..origin/main --grep='record train' | tail -1
+045d6a01 chore(train): record train 28
+$ gh pr view 158 --json number,title,state,mergedAt
+{"mergedAt":"2026-11-27T11:46:05Z","number":158,"state":"MERGED","title":"chore(release): assign the release of selective-tests-by-map-2"}
