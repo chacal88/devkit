@@ -1,12 +1,13 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=6a3634628bbf5453c1549134c1404995aab4fc74 -->
-Commit: 6a3634628bbf5453c1549134c1404995aab4fc74
+<!-- devkit-stage evidence result=passed attempt=2 commit=cfac2184099d3908701466b14bb7967da81e5e2e -->
+Commit: cfac2184099d3908701466b14bb7967da81e5e2e
 
 # Evidence: coordination-cleanup
 
-Base: `origin/main` at `f46dd08d042567cb039b1aaccc856cfd9811d514`, the merge base of the branch, which
-the verifier's own checks and the simulated train head ran against. `origin/main` moved to
-`aef6857ef30d6361e40f0ebe8490d5e1d625822b` (train 58) while the verification ran; the paths that differ
-between the two bases are all under `openspec/`. It is not merged into the branch.
+Base: the first verification ran on the base `origin/main` at `f46dd08d042567cb039b1aaccc856cfd9811d514`,
+the merge base of the branch then. The branch merged `origin/main` at `ab067ce6e06b88a214f80494d999571694c34248`
+(train 61) in `cb38690d`, after review round 1; the merge base is now `ab067ce6`. The evidence gate, the
+panel pack run, the mutation proofs, the searches and the train head were run again on the merged tree (section
+"Review round 1 fix" and the train head row).
 
 ## Verification
 
@@ -28,7 +29,7 @@ verified one only `proof/gate-phase-5.txt` and `tasks.md` differ.
 | phases 4 and 5 (4.7, 5.10) | `python3 scripts/gen-catalog.py --check` | pass: exit 0, run again by the verifier at the verified commit (`proof/verify-checks.txt`; also `proof/gate-phase-5.txt`) |
 | evidence gate (5.10) | `node scripts/test-suite.mjs --own-files` | pass: `selected the whole suite: no entry of scripts/test-map.json covers plugins/openspec/hooks/conduct-check-fixtures.mjs, plugins/openspec/hooks/conduct-check.mjs`; `suite: 86 files, 5092 tests, 5088 pass, 0 fail, 437.2s, concurrency 10`; exit 0; not run again (`proof/gate-phase-5.txt`) |
 | evidence gate (5.10) | `claude plugin validate .` | pass: `Validation passed`, exit 0, run by the verifier at the verified commit with the folder of the bundled binary 2.1.335 first on `PATH` (`proof/verify-panel.txt`; also `proof/gate-phase-5.txt`) |
-| train head | `node scripts/test-suite.mjs --own-files` | pass: result `passed`, exit 0, 457 s; head `daaf50edaea0827e525a1d231ef34edd84749ab5`, numbered `docs/adr/coordination-cleanup.md` to `docs/adr/0048-coordination-cleanup.md`, no conflict; `selected the whole suite: no entry of scripts/test-map.json covers plugins/openspec/hooks/conduct-check-fixtures.mjs, plugins/openspec/hooks/conduct-check.mjs`; `suite: 86 files, 5092 tests, 5088 pass, 0 fail, 451.0s, concurrency 10` (`proof/train-head.txt`) (base f46dd08d042567cb039b1aaccc856cfd9811d514, branch 6a3634628bbf5453c1549134c1404995aab4fc74) |
+| train head | `node scripts/test-suite.mjs --own-files` | pass: result `passed`, exit 0, 441 s wall, run as `node plugins/openspec/hooks/train-head.mjs --output openspec/changes/coordination-cleanup/proof/train-head.txt`; `proof/train-head.txt` holds the run's output and no numbering line, so the number the simulated join gave the record is not in it; `docs/adr/0048-push-after-refused-commit.md` is now taken on origin/main, so the record cannot have been numbered 0048 as in the first run; `selected the whole suite: no entry of scripts/test-map.json covers plugins/openspec/hooks/conduct-check-fixtures.mjs, plugins/openspec/hooks/conduct-check.mjs`; `suite: 87 files, 5111 tests, 5107 pass, 0 fail, 435.9s, concurrency 10` (`proof/train-head.txt`) (base ab067ce6e06b88a214f80494d999571694c34248, branch cfac2184099d3908701466b14bb7967da81e5e2e) |
 
 The `train:` row follows the rule for a part of the project's `delivery.train` command. This change is
 delivered alone, not boarded on a train (`proposal.md`, Delivery), so the observed runs of
