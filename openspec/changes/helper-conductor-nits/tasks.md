@@ -284,7 +284,7 @@ Every name starts `helper-conductor-nits AC-2 `.
 | G2 | `G2 a re-hand whose open task starts Gate : ends blocked gate-form, as before this change` | the same for `Gate : run the checks` |
 | G3 | `G3 a re-hand whose open task starts Gate: ends no-progress, not gate-form` | for `` Gate: `node -e 0` green ``: `shape(a)` is `['end', 'blocked', 'no-progress', 2]` |
 | G4 | `G4 a re-hand whose open task starts Gatehouse ends no-progress, as before this change` | the same for `Gatehouse rules are written` |
-| G5 | `G5 the checker reads neither near-miss as a gate` | `parseTasks('## 1. x\n\n- [x] 1.7 gate: run the checks\n- [ ] 1.8 Gate : run the checks\n- [ ] 1.9 Gate: \`node -e 0\` green\n').map((t) => [t.id, t.isGate, t.done])` is `[['1.7', false, false], ['1.8', false, false], ['1.9', true, false]]` |
+| G5 | `G5 the checker reads neither near-miss as a gate` | `parseTasks('## 1. x\n\n- [ ] 1.7 gate: run the checks\n- [ ] 1.8 Gate : run the checks\n- [ ] 1.9 Gate: \`node -e 0\` green\n').map((t) => [t.id, t.isGate, t.done])` is `[['1.7', false, false], ['1.8', false, false], ['1.9', true, false]]` |
 
 **H-8 The ceiling-1 case** (AC-4; `plugins/openspec/hooks/test-suite.test.mjs`, test
 `suite-capacity AC-22 DEVKIT_TEST_CONCURRENCY=1 with --concurrency=2 runs one file at a time and the suite line reads concurrency 1; 0, x and empty are ignored`,
@@ -428,7 +428,7 @@ helper of `test-suite.test.mjs` imports `writeFileSync` and `readFileSync` (read
   `plugins/openspec/hooks/test-slots.test.mjs`, `plugins/openspec/hooks/change-loop-next.test.mjs`
   and `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`, saved as `proof/alone-1-<stem>.txt`.
   Check: each passes (AC-1, AC-2, AC-5).
-- [ ] 1.7 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --direct --concurrency=3 && python3 scripts/check.py`
+- [x] 1.7 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --direct --concurrency=3 && python3 scripts/check.py`
   green, under the run rules above, output saved as `proof/gate-1.txt`; each part is its own `pass`
   row in `evidence.md`, the selective one with the run's `tier:`, `selected` and `suite:` lines
   (AC-1, AC-2).
