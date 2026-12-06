@@ -29,6 +29,8 @@ export type PanelText = {
   noBoard: string
   /** The footer: the pane's own clock in whole minutes. */
   footer: { updated: (agoMinutes: number, nextMinutes: number) => string; reading: string; paused: (minutes: number) => string; notRead: string }
+  /** How long a state has lasted (change-state-time D-7): under a minute, then whole minutes, hours and days. */
+  since: { now: string; minutes: (n: number) => string; hours: (n: number) => string; days: (n: number) => string }
   /** The roadmap panel (D-7). */
   roadmap: {
     title: string
@@ -188,6 +190,7 @@ export const PT_BR: PanelText = {
   timeout: { board: s => `A leitura do roadmap passou do limite de ${s} s`, state: (id, s) => `A leitura do estado de ${id} passou do limite de ${s} s` },
   newer: 'O devkit-openspec é mais novo que este painel.',
   noBoard: 'Este devkit-openspec não tem o quadro: atualize-o.',
+  since: { now: 'agora', minutes: n => `${n} min`, hours: n => `${n} h`, days: n => `${n} d` },
   footer: {
     updated: (ago, next) => `Atualizado ${ago < 1 ? 'agora' : `há ${ago} min`} · próxima em ${next < 1 ? 'agora' : `${next} min`}`,
     reading: 'Atualizando…',
@@ -353,6 +356,7 @@ export const EN: PanelText = {
   timeout: { board: s => `The read of the roadmap passed its ${s} s limit`, state: (id, s) => `The read of the state of ${id} passed its ${s} s limit` },
   newer: 'devkit-openspec is newer than this panel.',
   noBoard: 'This devkit-openspec has no board: update it.',
+  since: { now: 'now', minutes: n => `${n} min`, hours: n => `${n} h`, days: n => `${n} d` },
   footer: {
     updated: (ago, next) => `Updated ${ago < 1 ? 'now' : `${ago} min ago`} · next in ${next < 1 ? 'now' : `${next} min`}`,
     reading: 'Updating…',

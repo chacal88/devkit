@@ -1,0 +1,30 @@
+ 11:12:00 up 4 days, 25 min,  6 users,  load average: 10.33, 9.86, 10.86
+8
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/test-suite.test.mjs
+✔ selective-tests-by-map-2 AC-4 T-7 S7 an unmapped code path gives the whole suite naming it; mapped it gives its tests; under a key with an empty list it gives the whole suite again (0.660596ms)
+✔ selective-tests-by-map-2 AC-4 T-8 S5 and S6 select nothing; an unmapped markdown file under plugins/ gives the whole suite; a mapped openspec/ path or root markdown gives its tests (0.577995ms)
+✔ selective-tests-by-map-2 AC-4 T-9 a path that selects nothing beside a mapped one adds nothing; an unmapped code path beside a mapped one gives the whole suite (0.443341ms)
+✔ own-files-deleted-path DP-1 G1 a deleted uncovered path takes its base entry; the same path on disk gives today's whole suite and the reader is not called (1.286452ms)
+✔ own-files-deleted-path DP-4 with no base reader a deleted uncovered path gives today's whole suite (0.391624ms)
+✔ selective-tests-by-map-2 AC-7 T-20 a train branch, from the pull request variable or the local branch, runs the whole suite; another branch name stays selective (2661.536611ms)
+✔ selective-tests-by-map-2 AC-4 T-22 when the own files cannot be told, the whole suite runs: no origin/main, no git repository, no commit; release files only select nothing (2193.478507ms)
+✔ selective-tests-by-map-2 AC-8 T-25 a whole run of a tree with a broken map and no deliver-check.mjs runs every file as before (646.955398ms)
+✔ selective-tests-by-map-2 AC-9 T-33 an ignored .DS_Store and __pycache__ change no selected line; an untracked stray file no key covers selects the whole suite; a committed one is refused (1540.998856ms)
+✔ selective-tests-by-map-2 AC-7 T-34 DEVKIT_BRANCH names the branch: train/4 runs the whole suite on a local feature branch, and feature beside GITHUB_HEAD_REF=train/7 stays selective (1172.55169ms)
+✔ selective-tests-by-map-2 AC-5 T-30 the config names the selective command as the test command and the gate, and the train keeps the whole command (0.920989ms)
+✔ selective-tests-by-map-2 AC-5 T-30 CLAUDE.md has the selective row after the whole one, CONTRIBUTING.md names the mode and the map, and the flow page names the project test command (2.887854ms)
+✔ fast-suite AC-1 the unit-tests stage and the test runner name the declared command, not the whole suite (2.904166ms)
+✔ fast-suite AC-8 S8 adds nothing when another own path gives the whole suite (0.192172ms)
+✔ fast-suite AC-3 a spawned --own-files --direct run prints the tier and runs only the direct tests; a train branch runs the whole suite (1360.702538ms)
+✔ test-map-named-roadmaps AC-1 AC-4 the devkit template selects exactly its four readers in the full and the direct tier, never the whole suite (688.438258ms)
+✔ train-failure-record AC-9 D-2 with the folder set, a whole-suite run's file keeps its own reporter on stdout beside the two report reporters (539.333599ms)
+✔ own-files-deleted-path DP-18 a deleted mapped module whose key left the map runs its base entry's tests, with the deleted line, and not the whole suite (414.876368ms)
+✔ own-files-deleted-path DP-21 a deleted file nothing names runs the whole suite and the reason says no entry or test names it (640.429062ms)
+✔ own-files-deleted-path DP-22 an unreadable object at the base is a git failure: the whole suite runs and the reason carries git's first error line (651.760329ms)
+✔ conductor AC-18 settings: a double-quoted value reads \" as a quote and \\ as a backslash, so the train is the whole command (0.561439ms)
+✔ conductor AC-18 settings: flow-check reads with guard's plainValue, and the file's train reaches readTrainSetting and readDevkitSettings whole (1.194162ms)
+suite: 4 files, 395 tests, 395 pass, 0 fail, 85.5s, concurrency 3
+all checks passed

@@ -110,7 +110,7 @@ The caller's attribution block wins over the lines your own environment gives yo
 - **The block says `none`.** Write no `Co-Authored-By` line, no attribution trailer and no footer.
 - **No block** (an older caller). Add the attribution lines the environment or the user requires; add none of your own.
 
-**The shape.** A line is of trailer form when it is `Token: value`: a token of letters, digits and hyphens, a colon, a space and a value. The attribution lines of trailer form are the message's last paragraph, after a blank line, one per line with no blank line between them, so git reads each as a trailer. An attribution line not of trailer form is written byte for byte in a paragraph of its own before that block. A body footer such as `BREAKING CHANGE: <text>` goes in a paragraph before the block, never in it. Each group keeps the order its lines were given in. The shape is the same for the caller's lines and for those of the environment or the user; with `none` there is no block.
+**The shape.** A line is of trailer form when it is `Token: value`: a token of letters, digits and hyphens, a colon, a space and a value. The attribution lines of trailer form are the message's last paragraph, after a blank line, one per line with no blank line between them, so git reads each as a trailer. An attribution line not of trailer form is written byte for byte in a paragraph of its own before that block. A body footer such as `BREAKING CHANGE: <text>` goes in a paragraph before the block, never in it. A body footer of trailer form, such as `Refs: #<n>` or `Closes: #<n>`, goes in that paragraph before the block too, never in it, so git reads only the attribution lines as trailers. Each group keeps the order its lines were given in. The shape is the same for the caller's lines and for those of the environment or the user; with `none` there is no block.
 
 ```
 <type>(<scope>): <subject>
@@ -118,6 +118,7 @@ The caller's attribution block wins over the lines your own environment gives yo
 <body: why the change was made>
 
 BREAKING CHANGE: <what breaks, only when something breaks>
+Refs: #<n>
 
 <an attribution line not of trailer form, byte for byte>
 
@@ -138,9 +139,11 @@ Copy each line byte for byte, emoji and brackets included, inside the quoted her
 
 ```
 Commit: <sha> <title>
-PR: <url> | none (commit only)
+PR: <url> | none (commit only) | none (refused)
 Outcome: shipped | refused — <reason>
 ```
+
+`<url>` is the URL `gh pr create` printed, or that of the open PR `gh pr view` found (Method step 5). An ordinary call or an archive call refused before a PR is opened gives `none (refused)`, whatever stopped it: a precondition, a secret, the confirmation after the commit, a failed push or a failed `gh pr create`. A commit-only call gives `none (commit only)`, refused or not. Never write a URL `gh` did not print, nor any other `none` value.
 
 No narration.
 

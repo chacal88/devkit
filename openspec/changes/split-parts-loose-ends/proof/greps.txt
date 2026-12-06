@@ -1,0 +1,69 @@
+# git grep -n "change-loop-remote-fixtures" -- plugins scripts at 822dccabce326eb1dc74b8682ee8a81457294363
+plugins/openspec/hooks/change-loop-remote-jira.test.mjs:2:// slow-files-split-2: part 2 of 2 of change-loop-remote.test.mjs, split at its section headings: jira-entry, the entry and the write-back. The other part is chan
+plugins/openspec/hooks/change-loop-remote-jira.test.mjs:3:// The header of the file before the split: change-coordinator, part 3a of 3 (suite-speed D-11; the others are change-loop.test.mjs and change-loop-compozy.test.m
+plugins/openspec/hooks/change-loop-remote-jira.test.mjs:14:import { TASK_LINK, TASK_REQUIREMENTS, recordFile, asked, usageLine, budgetEnv } from './change-loop-remote-fixtures.mjs';
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:2:// slow-files-split-2: part 1 of 2 of change-loop-remote-state.test.mjs, split at its section headings: the write-back and Jira tests before the first hea
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:3:// The header of the file before the split: change-coordinator, part 3b of 3 (suite-speed D-11; part 3a is change-loop-remote.test.mjs): the Jira entry an
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:21:import { TASK_REQUIREMENTS, recordFile, asked, usageLine, budgetEnv } from './change-loop-remote-fixtures.mjs';
+plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:3:// The header of the file before the split: change-coordinator, part 3b of 3 (suite-speed D-11; part 3a is change-loop-remote.test.mjs): the Jira entry an
+plugins/openspec/hooks/change-loop-remote-worker.test.mjs:3:// The header of the file before the split: change-coordinator, part 3a of 3 (suite-speed D-11; the others are change-loop.test.mjs and change-loop-compozy.test
+plugins/openspec/hooks/guard.test.mjs:2312:const SPLIT_FIXTURES = ['change-loop-compozy-fixtures.mjs', 'change-loop-declared-fixtures.mjs', 'change-loop-remote-fixtures.mjs', 'change-loop-remote-state-fixtures.mjs'];
+plugins/openspec/hooks/guard.test.mjs:2333:  const remoteKey = 'plugins/openspec/hooks/change-loop-remote-fixtures.mjs';
+scripts/test-map.json:610:    "plugins/openspec/hooks/change-loop-remote-fixtures.mjs": [
+# exit 0
+
+# git grep -n "What the parts share\|what they share is in\|command itself is tested" at 822dccabce326eb1dc74b8682ee8a81457294363
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/old-names.txt:7:plugins/openspec/hooks/change-loop-declared-ends.test.mjs:2:// slow-files-split-2: part 1 of 2 of change-loop-declared.test.mjs, split at its s
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/old-names.txt:9:plugins/openspec/hooks/change-loop-declared-rounds.test.mjs:2:// slow-files-split-2: part 2 of 2 of change-loop-declared.test.mjs, split at its
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/old-names.txt:15:plugins/openspec/hooks/change-loop-remote-jira.test.mjs:2:// slow-files-split-2: part 2 of 2 of change-loop-remote.test.mjs, split at its sect
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/old-names.txt:16:plugins/openspec/hooks/change-loop-remote-jira.test.mjs:3:// The header of the file before the split: change-coordinator, part 3a of 3 (suite-
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/old-names.txt:17:plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:2:// slow-files-split-2: part 1 of 2 of change-loop-remote-state.test.mjs, spl
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/old-names.txt:18:plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:3:// The header of the file before the split: change-coordinator, part 3b of 3
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/old-names.txt:20:plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:2:// slow-files-split-2: part 2 of 2 of change-loop-remote-state.test.mjs, spl
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/old-names.txt:21:plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:3:// The header of the file before the split: change-coordinator, part 3b of 3
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/old-names.txt:22:plugins/openspec/hooks/change-loop-remote-worker.test.mjs:2:// slow-files-split-2: part 1 of 2 of change-loop-remote.test.mjs, split at its se
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/old-names.txt:23:plugins/openspec/hooks/change-loop-remote-worker.test.mjs:3:// The header of the file before the split: change-coordinator, part 3a of 3 (suit
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:83:+1	[header-comment]	// slow-files-split-2: part 1 of 3 of change-loop-compozy.test.mjs, split at its section headings: the command and the w
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:96:+1	[header-comment]	// slow-files-split-2: part 2 of 3 of change-loop-compozy.test.mjs, split at its section headings: the record steps (D-4
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:105:+1	[header-comment]	// slow-files-split-2: part 3 of 3 of change-loop-compozy.test.mjs, split at its section headings: roadmap-sessions-upf
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:192:+1	[header-comment]	// slow-files-split-2: part 1 of 2 of change-loop-declared.test.mjs, split at its section headings: every section but A
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:221:+1	[header-comment]	// slow-files-split-2: part 2 of 2 of change-loop-declared.test.mjs, split at its section headings: AC-7, one more revi
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:244:-1	[header-comment]	// change-coordinator, part 3b of 3 (suite-speed D-11; part 3a is change-loop-remote.test.mjs): the Jira entry and its 
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:275:+1	[header-comment]	// slow-files-split-2: part 1 of 2 of change-loop-remote-state.test.mjs, split at its section headings: the write-back 
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:276:+2	[header-comment]	// The header of the file before the split: change-coordinator, part 3b of 3 (suite-speed D-11; part 3a is change-loop-
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:283:+1	[header-comment]	// slow-files-split-2: part 2 of 2 of change-loop-remote-state.test.mjs, split at its section headings: change-state AC
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:323:-1	[header-comment]	// change-coordinator, part 3a of 3 (suite-speed D-11; the others are change-loop.test.mjs and change-loop-compozy.test
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:334:+1	[header-comment]	// slow-files-split-2: part 1 of 2 of change-loop-remote.test.mjs, split at its section headings: remote-worker phases 
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:335:+2	[header-comment]	// The header of the file before the split: change-coordinator, part 3a of 3 (suite-speed D-11; the others are change-l
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:340:+1	[header-comment]	// slow-files-split-2: part 2 of 2 of change-loop-remote.test.mjs, split at its section headings: jira-entry, the entry
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:364:-// change-loop-remote-state.test.mjs (E-1). What the parts share is in test-fixtures.mjs and change-loop-fixtures.mjs.
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:365:+// change-loop-remote-state-budget.test.mjs (E-1). What the parts share is in test-fixtures.mjs and change-loop-fixtures.mjs.
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:371:-// The `state` command itself is tested in change-state-stages.test.mjs and change-loop-remote-state.test.mjs.
+openspec/changes/archive/2026-12-05-slow-files-split-2/proof/same-bodies.txt:372:+// The `state` command itself is tested in change-state-stages.test.mjs and change-loop-remote-state-budget.test.mjs and change-loop-remot
+openspec/changes/archive/2026-12-05-slow-files-split-2/tasks.md:140:   sections of the H-2 row>. The other parts are <names>; what they share is in <the fixtures modules it
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:2:// slow-files-split-2: part 2 of 3 of change-loop-compozy.test.mjs, split at its section headings: the record steps (D-4), the record steps under a handed key.
+plugins/openspec/hooks/change-loop-compozy-triage.test.mjs:2:// slow-files-split-2: part 3 of 3 of change-loop-compozy.test.mjs, split at its section headings: roadmap-sessions-upfront phases 2, 3 and 4, compozy-driver-g
+plugins/openspec/hooks/change-loop-compozy.test.mjs:2:// slow-files-split-2: part 1 of 3 of change-loop-compozy.test.mjs, split at its section headings: the command and the wiring to confirm (D-3). The other parts are ch
+plugins/openspec/hooks/change-loop-declared-ends.test.mjs:2:// slow-files-split-2: part 1 of 2 of change-loop-declared.test.mjs, split at its section headings: every section but AC-7. The other part is change-loop-declar
+plugins/openspec/hooks/change-loop-declared-rounds.test.mjs:2:// slow-files-split-2: part 2 of 2 of change-loop-declared.test.mjs, split at its section headings: AC-7, one more review round on the owner's word. The other
+plugins/openspec/hooks/change-loop-remote-jira.test.mjs:2:// slow-files-split-2: part 2 of 2 of change-loop-remote.test.mjs, split at its section headings: jira-entry, the entry and the write-back. The other part is chan
+plugins/openspec/hooks/change-loop-remote-jira.test.mjs:3:// The header of the file before the split: change-coordinator, part 3a of 3 (suite-speed D-11; the others are change-loop.test.mjs and change-loop-compozy.test.m
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:2:// slow-files-split-2: part 1 of 2 of change-loop-remote-state.test.mjs, split at its section headings: the write-back and Jira tests before the first hea
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:3:// The header of the file before the split: change-coordinator, part 3b of 3 (suite-speed D-11; part 3a is change-loop-remote.test.mjs): the Jira entry an
+plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:2:// slow-files-split-2: part 2 of 2 of change-loop-remote-state.test.mjs, split at its section headings: change-state AC-3/AC-5 and AC-4, state-skips-unloc
+plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:3:// The header of the file before the split: change-coordinator, part 3b of 3 (suite-speed D-11; part 3a is change-loop-remote.test.mjs): the Jira entry an
+plugins/openspec/hooks/change-loop-remote-worker.test.mjs:2:// slow-files-split-2: part 1 of 2 of change-loop-remote.test.mjs, split at its section headings: remote-worker phases 1 and 2. The other part is change-loop-re
+plugins/openspec/hooks/change-loop-remote-worker.test.mjs:3:// The header of the file before the split: change-coordinator, part 3a of 3 (suite-speed D-11; the others are change-loop.test.mjs and change-loop-compozy.test
+plugins/openspec/hooks/change-state-listing.test.mjs:3:// and prints what reading them one after another prints. What the parts share is in test-fixtures.mjs and change-loop-fixtures.mjs.
+plugins/openspec/hooks/change-state-stages.test.mjs:4:// change-loop-remote-state-budget.test.mjs (E-1). What the parts share is in test-fixtures.mjs and change-loop-fixtures.mjs.
+plugins/openspec/hooks/delivery-train-next.test.mjs:6:// Every scenario runs on real Git in a temporary folder; the env blanks every variable a pull-request run on CI sets. Every test name starts `delivery-train `, but t
+plugins/openspec/hooks/status-line.test.mjs:5:// The `state` command itself is tested in change-state-stages.test.mjs and change-loop-remote-state-budget.test.mjs and change-loop-remote-state-locate.test.mjs.
+# exit 0
+
+# git grep -n "split-parts-loose-ends AC-" -- plugins at 822dccabce326eb1dc74b8682ee8a81457294363
+plugins/openspec/hooks/guard.test.mjs:2310:// Invariant: the map key of each fixtures module of the slow-files-split-2 families lists exactly the test files of plugins/openspec/hooks/ that import it, so an edit of the mo
+plugins/openspec/hooks/guard.test.mjs:2323:test('split-parts-loose-ends AC-3 fixtures keys: the map key of each split fixtures module lists exactly the test files that import it', () => {
+plugins/openspec/hooks/guard.test.mjs:2342:// Invariant: every part of the families change-loop-compozy*, change-loop-declared* and change-loop-remote* that reads a live document (openspec/roadmap.md, openspec/config.yam
+plugins/openspec/hooks/guard.test.mjs:2349:test('split-parts-loose-ends AC-4 live readers: every split part that reads a live document is named by this repository\'s delivery.live command', () => {
+# exit 0
+

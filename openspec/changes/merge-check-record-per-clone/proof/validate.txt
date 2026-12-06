@@ -1,0 +1,2 @@
+Change 'merge-check-record-per-clone' is valid
+exit 0

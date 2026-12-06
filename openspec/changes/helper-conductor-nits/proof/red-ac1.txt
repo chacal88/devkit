@@ -1,0 +1,166 @@
+start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+start plugins/openspec/hooks/test-slots.test.mjs
+=== plugins/openspec/hooks/test-slots.test.mjs
+✖ helper-conductor-nits AC-1 S0 SLOT_MAX_AGE_MS is two hours (1.016042ms)
+✖ helper-conductor-nits AC-1 S1 readSlots drops a suite, trainWaiting or gate entry of a live pid taken more than two hours ago (0.858292ms)
+✔ helper-conductor-nits AC-1 S2 readSlots keeps each kind taken exactly two hours ago (1.354583ms)
+✔ helper-conductor-nits AC-1 S3 readSlots keeps each kind with an empty at, its pid deciding (1.29975ms)
+✔ helper-conductor-nits AC-1 S4 readSlots keeps each kind with an at that is no date, its pid deciding (1.391208ms)
+✖ helper-conductor-nits AC-1 S5 tryTakeSlot takes the slot past each kind taken more than two hours ago and writes the ledger without it (1.391542ms)
+✔ helper-conductor-nits AC-1 S6 tryTakeSlot waits for each kind taken exactly two hours ago (1.41025ms)
+✔ helper-conductor-nits AC-1 S7 tryTakeSlot waits for each kind with an empty at (1.424958ms)
+✔ helper-conductor-nits AC-1 S8 tryTakeSlot waits for each kind with an at that is no date (1.43925ms)
+✖ helper-conductor-nits AC-1 S9 readSlots with no clock judges at the real time (0.717375ms)
+✖ helper-conductor-nits AC-1 S10 waitForSlot takes on its first round the slot past a whole suite taken more than two hours ago, logging and sleeping nothing (1.384417ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 6
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.887042
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/test-slots.test.mjs:332:1
+✖ helper-conductor-nits AC-1 S0 SLOT_MAX_AGE_MS is two hours (1.016042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 7200000
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:333:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 7200000,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-slots.test.mjs:336:1
+✖ helper-conductor-nits AC-1 S1 readSlots drops a suite, trainWaiting or gate entry of a live pid taken more than two hours ago (0.858292ms)
+  AssertionError [ERR_ASSERTION]: suite
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:339:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-slots.test.mjs:366:1
+✖ helper-conductor-nits AC-1 S5 tryTakeSlot takes the slot past each kind taken more than two hours ago and writes the ledger without it (1.391542ms)
+  AssertionError [ERR_ASSERTION]: suite
+  + actual - expected
+  
+    {
+  +   taken: false,
+  +   wait: 'devkit-test: waiting for a whole-suite slot (x)'
+  -   taken: true
+    }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:369:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { taken: false, wait: 'devkit-test: waiting for a whole-suite slot (x)' },
+    expected: { taken: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-slots.test.mjs:389:1
+✖ helper-conductor-nits AC-1 S9 readSlots with no clock judges at the real time (0.717375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   at: '2026-12-06T09:08:48.926Z',
+  +   clone: '/c',
+  +   owner: 'x',
+  +   pid: 101
+  + }
+  - null
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:391:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { owner: 'x', pid: 101, clone: '/c', at: '2026-12-06T09:08:48.926Z' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-slots.test.mjs:396:1
+✖ helper-conductor-nits AC-1 S10 waitForSlot takes on its first round the slot past a whole suite taken more than two hours ago, logging and sleeping nothing (1.384417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'devkit-test: waiting for a whole-suite slot (x)'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:402:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'devkit-test: waiting for a whole-suite slot (x)' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/test-slots.test.mjs: FAIL 0.1s
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+✖ helper-conductor-nits AC-1 T1 a @train suite or a trainWaiting taken more than two hours ago by a live pid is no work, and the next tick claims the idle train again (725.28175ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 805.88275
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1146:1
+✖ helper-conductor-nits AC-1 T1 a @train suite or a trainWaiting taken more than two hours ago by a live pid is no work, and the next tick claims the idle train again (725.28175ms)
+  AssertionError [ERR_ASSERTION]: {"suite":{"owner":"@train","pid":50266,"clone":"/c","at":"2026-12-06T08:09:48.918Z"}}
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1152:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs: FAIL 0.8s
+FAIL 0.8s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+FAIL 0.1s plugins/openspec/hooks/test-slots.test.mjs
+suite: 2 files, 12 tests, 6 pass, 6 fail, 0.8s, concurrency 3

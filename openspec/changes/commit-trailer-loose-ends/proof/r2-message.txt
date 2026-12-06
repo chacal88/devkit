@@ -1,0 +1,9 @@
+docs(proof): add c2.txt
+
+Record the proof file c2.txt, which holds the single line "c2". No
+product change.
+
+Refs: #12
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+

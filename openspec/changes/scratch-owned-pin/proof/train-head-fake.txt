@@ -1,0 +1,52 @@
+start plugins/openspec/hooks/train-head.test.mjs
+=== plugins/openspec/hooks/train-head.test.mjs
+✔ train-head-gate H1 joinHead joins a head into a detached worktree at origin/main, and dropHead leaves no registered worktree and no folder (1532.746558ms)
+✔ train-head-gate H2 joinHead keeps a head that conflicts in conflicted with its paths (1476.031211ms)
+✔ train-head-gate H2 joinHead keeps a head the join refuses with only an error in conflicted too, as the train takes it (1341.368042ms)
+✔ train-head-gate H2 joinHead throws a JoinError with the train's text for any other exit of the join, naming a label when the entry holds one (1588.767201ms)
+✔ train-head-gate H2 joinHead throws a JoinError when the worktree cannot be added, and registers none (1083.630379ms)
+✔ train-head-gate H3 the train's build and removeWorktree call the shared join and drop, and the train joins nowhere else (1.890153ms)
+✔ train-head-gate H14 a join that cannot run ends the departure with a TrainError holding the join's text, and no scratch stays (4696.921867ms)
+✔ train-head-gate H4 the step passes on origin/<base> as fetched with the branch head joined: exit 0, the record numbered, nothing left (3407.432902ms)
+✔ train-head-gate H4 numbered names only an unnumbered record whose folder holds exactly one numbered file of its name (2794.269158ms)
+✔ train-head-gate H5 a test that pins the record's unnumbered name is green at the branch head and fails the step (4519.492005ms)
+✔ train-head-gate H6 a head that conflicts with the base is a conflict naming the path, with no run (2918.573663ms)
+✔ train-head-gate H7 a checkout the step does not apply to is not needed, with why, and nothing is created (3609.792481ms)
+✔ train-head-gate H7 a checkout whose change cannot be told is an error naming the case, and nothing is created (1247.050109ms)
+✔ train-head-gate H7 a refused train_head with the train on is an error with the setting's text, and nothing is created (796.636846ms)
+✔ train-head-gate H7 a command line the step does not take, and a folder outside every project, are errors with exit 3 (1677.013022ms)
+✔ train-head-gate H8 uncommitted product files are an error naming them, and nothing is created (1197.698871ms)
+✔ train-head-gate H8 a base that cannot be fetched is an error naming git fetch, and nothing is created (1269.630564ms)
+✔ train-head-gate H9 a signal while the command runs stops its process group: exit 128 plus the signal, interrupted, nothing left (7942.363625ms)
+✔ train-head-gate H10 sweepHeads removes the worktree a dead run left, and keeps every other one (2450.442157ms)
+✔ train-head-gate H10 the step writes owner.pid naming itself, the file the sweep reads (2537.318747ms)
+✔ train-head-gate H11 --output holds the whole output of the command, and tail its last 80 lines (2656.118938ms)
+✔ train-head-gate H11 stderr reaches --output and the tail, and a file that cannot be written is an error that leaves nothing (4765.879466ms)
+✔ train-head-gate H12 a join exit 2 that names only an error is an error of the step with the join's text, nothing left (1346.940055ms)
+✔ train-head-gate H12 a join that fails another way, and a worktree add that fails, are errors of the step that leave nothing (2182.805596ms)
+✔ train-head-gate H13 a signal that arrives during the join is seen before the spawn: the command never runs (2773.025307ms)
+train-head: running touch $MARKER in /var/tmp/devkit-suite-AJCiAQ/76/devkit-train-head-ftw93Y/head
+✔ train-head-gate H13 a signal recorded before the spawn skips the command: exit 143, interrupted, nothing left (4865.022438ms)
+✔ train-head-gate H11 --output holds the JSON of a conflict, in a folder it makes (3735.045814ms)
+✔ train-head-gate H11 --output holds the JSON of an error that came before the command: the join, the fetch, a folder outside every project (3412.372352ms)
+✔ train-head-gate H11 --output is not written by a usage error, an answer that is not needed or an interrupted run (4597.405714ms)
+✔ train-head-gate H11 an error after the command ran leaves the command's output in --output (3501.509791ms)
+✔ train-head-gate H11 a conflict stays the answer when --output cannot take its JSON, and stderr names the file (2013.832174ms)
+✔ train-head-gate J3 a draft that needs the row and has none is verify, and a departure lists it neither as boarded nor as a skipped draft (3930.798079ms)
+✔ train-head-gate J4 the same draft with a passing row in its Gates table is draft-pr, and a departure lists it as skipped for being a draft (6385.483033ms)
+✔ train-head-gate S1 the owned-pin scratch case reads as approved with its pin tasked and tracked by its branch, and a changed readiness.md is no longer approved (495.616857ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95207.422037
+=== plugins/openspec/hooks/train-head.test.mjs: pass 95.4s
+pass 95.4s plugins/openspec/hooks/train-head.test.mjs
+suite: 1 files, 34 tests, 34 pass, 0 fail, 95.4s, concurrency 3
+
+real	1m35.614s
+user	0m24.245s
+sys	0m23.901s

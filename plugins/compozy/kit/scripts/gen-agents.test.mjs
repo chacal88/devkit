@@ -3,9 +3,12 @@
 // Pins compozy-driver D-8 (AC-7): `gen-agents.mjs` renders one CompozyOS agent per role of `PACKS`
 // from the Claude agent file of that role, and `--check` says when a source and its agent differ.
 // The tests that change files work on a copy of `plugins/` made by `tmpFolder` of test-tmp.mjs.
+// kit-manifest-stale-digest pins the second part of --check: this repository's .compozy/ against its manifest and the templates;
+// those tests work on a copy of plugins/ and .compozy/.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -50,6 +53,42 @@ function copyOfPlugins() {
   const gen = join(root, 'plugins', 'compozy', 'kit', 'scripts', 'gen-agents.mjs');
   return { root, gen: (...args) => { const r = spawnSync('node', [gen, ...args], { encoding: 'utf8' }); return { code: r.status, out: r.stdout, err: r.stderr }; } };
 }
+
+// A copy of plugins/ and of this repository's .compozy/, and the generator run against it. The copy starts
+// consistent whatever the repository's own state: every installed agent is the copy's template and every
+// digest the manifest lists is that file's digest, so a test that compares a whole output sees only its own case
+// and does not break when another change leaves the real .compozy/ behind its templates.
+function copyOfKit() {
+  const { root, gen } = copyOfPlugins();
+  cpSync(join(REPO, '.compozy'), join(root, '.compozy'), { recursive: true });
+  for (const role of readdirSync(join(root, ...AGENTS_AT))) {
+    cpSync(join(root, ...AGENTS_AT, role, 'AGENT.md'), join(root, '.compozy', 'agents', role, 'AGENT.md'));
+  }
+  const m = manifestOf(root);
+  for (const file of Object.keys(m.files)) m.files[file] = digestOf(join(root, '.compozy', file));
+  writeManifest(root, m);
+  return { root, gen };
+}
+const digestOf = (path) => `sha256:${createHash('sha256').update(readFileSync(path)).digest('hex')}`;
+const manifestOf = (root) => JSON.parse(read(join(root, '.compozy', 'kit-manifest.json')));
+const writeManifest = (root, m) => writeFileSync(join(root, '.compozy', 'kit-manifest.json'), `${JSON.stringify(m, null, 2)}\n`);
+// Every file under the copy's .compozy/ and templates/, with its digest, sorted.
+function snapshotOf(root) {
+  const lines = [];
+  for (const dir of [join(root, '.compozy'), join(root, 'plugins', 'compozy', 'kit', 'templates')]) {
+    if (!existsSync(dir)) continue;
+    for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+      if (!e.isFile()) continue;
+      const path = join(e.parentPath ?? e.path, e.name);
+      lines.push(`${path.slice(root.length + 1)} ${digestOf(path)}`);
+    }
+  }
+  return lines.sort();
+}
+// A fixture digest with the prefix the roadmap line recorded, never read from git history.
+const STALE = `sha256:8f543499${'0'.repeat(56)}`;
+const REPAIR = 'run: node plugins/compozy/kit/scripts/install-kit.mjs .';
+const TEMPLATE_OF = (role) => `plugins/compozy/kit/templates/agents/${role}/AGENT.md`;
 
 test('compozy-agents set: the agents are the keys of PACKS and no shell of the old kit', () => {
   assert.equal(ROLES.length, 21, 'PACKS holds 21 roles');
@@ -326,4 +365,126 @@ test('compozy-agents limit: every generated agent file of the kit holds a descri
     assert.ok(chars(got) > 0, `${role} has a description`);
     assert.ok(chars(got) <= LIMIT, `${role}: ${chars(got)} characters`);
   }
+});
+
+test('kit-manifest-stale-digest AC-1 a stale digest exits 1 naming the file, both digests and the installer, and writes nothing', () => {
+  const { root, gen } = copyOfKit();
+  const m = manifestOf(root);
+  m.files['agents/commit-and-pr/AGENT.md'] = STALE;
+  writeManifest(root, m);
+  const before = snapshotOf(root);
+  const r = gen('--check');
+  assert.equal(r.code, 1, r.out + r.err);
+  const actual = digestOf(join(root, '.compozy', 'agents', 'commit-and-pr', 'AGENT.md'));
+  assert.ok(r.out.split('\n').includes(`.compozy/agents/commit-and-pr/AGENT.md: kit-manifest.json records ${STALE}, the file is ${actual}`), r.out);
+  assert.ok(r.err.split('\n').includes(REPAIR), r.err);
+  assert.doesNotMatch(r.err, /gen-agents\.mjs/);
+  assert.deepEqual(snapshotOf(root), before);
+});
+
+test('kit-manifest-stale-digest AC-1 a file the manifest lists that is missing exits 1 naming it', () => {
+  const { root, gen } = copyOfKit();
+  const recorded = manifestOf(root).files['loops/devkit-train/loop.yaml'];
+  rmSync(join(root, '.compozy', 'loops', 'devkit-train', 'loop.yaml'));
+  const before = snapshotOf(root);
+  const r = gen('--check');
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.ok(r.out.split('\n').includes(`.compozy/loops/devkit-train/loop.yaml: missing, kit-manifest.json records ${recorded}`), r.out);
+  assert.ok(r.err.split('\n').includes(REPAIR), r.err);
+  assert.deepEqual(snapshotOf(root), before);
+});
+
+test('kit-manifest-stale-digest AC-2 an installed agent that differs from its template exits 1 naming the role and the installer', () => {
+  const { root, gen } = copyOfKit();
+  const installed = join(root, '.compozy', 'agents', 'spec-reviewer', 'AGENT.md');
+  writeFileSync(installed, `${read(installed)}One line edited in the installed copy.\n`);
+  const m = manifestOf(root);
+  m.files['agents/spec-reviewer/AGENT.md'] = digestOf(installed);
+  writeManifest(root, m);
+  const before = snapshotOf(root);
+  const r = gen('--check');
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.equal(r.out, `.compozy/agents/spec-reviewer/AGENT.md: the installed agent spec-reviewer differs from its template ${TEMPLATE_OF('spec-reviewer')}\n`);
+  assert.ok(r.err.split('\n').includes(REPAIR), r.err);
+  assert.deepEqual(snapshotOf(root), before);
+});
+
+test('kit-manifest-stale-digest AC-2 a template with no installed agent exits 1 naming the role', () => {
+  const { root, gen } = copyOfKit();
+  rmSync(join(root, '.compozy', 'agents', 'test-runner'), { recursive: true });
+  const r = gen('--check');
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.ok(r.out.split('\n').includes(`.compozy/agents/test-runner/AGENT.md: the installed agent test-runner is missing, its template is ${TEMPLATE_OF('test-runner')}`), r.out);
+  assert.ok(r.err.split('\n').includes(REPAIR), r.err);
+});
+
+test('kit-manifest-stale-digest AC-2 an installed agent with no manifest entry exits 1 naming the role', () => {
+  const { root, gen } = copyOfKit();
+  const m = manifestOf(root);
+  delete m.files['agents/adr-author/AGENT.md'];
+  writeManifest(root, m);
+  const r = gen('--check');
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.equal(r.out, '.compozy/agents/adr-author/AGENT.md: kit-manifest.json has no entry for the agent adr-author\n');
+  assert.ok(r.err.split('\n').includes(REPAIR), r.err);
+});
+
+test('kit-manifest-stale-digest AC-1 a missing or an unreadable manifest exits 1 naming it', () => {
+  const missing = copyOfKit();
+  rmSync(join(missing.root, '.compozy', 'kit-manifest.json'));
+  const beforeMissing = snapshotOf(missing.root);
+  const a = missing.gen('--check');
+  assert.equal(a.code, 1, a.out + a.err);
+  assert.ok(a.out.split('\n').includes('.compozy/kit-manifest.json: missing'), a.out);
+  assert.ok(a.err.split('\n').includes(REPAIR), a.err);
+  assert.deepEqual(snapshotOf(missing.root), beforeMissing);
+  const unreadable = copyOfKit();
+  writeFileSync(join(unreadable.root, '.compozy', 'kit-manifest.json'), '{');
+  const beforeUnreadable = snapshotOf(unreadable.root);
+  const b = unreadable.gen('--check');
+  assert.equal(b.code, 1, b.out + b.err);
+  assert.ok(b.out.split('\n').some((l) => l.startsWith('.compozy/kit-manifest.json: cannot be read (')), b.out);
+  assert.ok(b.err.split('\n').includes(REPAIR), b.err);
+  assert.deepEqual(snapshotOf(unreadable.root), beforeUnreadable);
+});
+
+test('kit-manifest-stale-digest AC-4 a root with no .compozy/ passes as before and gets none', () => {
+  const { root, gen } = copyOfPlugins();
+  const own = gen('--check');
+  assert.equal(own.code, 0, own.out + own.err);
+  assert.equal(own.out, '21 CompozyOS agents are up to date\n');
+  const other = run(['--check', '--root', root]);
+  assert.equal(other.code, 0, other.out + other.err);
+  assert.equal(other.out, '21 CompozyOS agents are up to date\n');
+  assert.ok(!existsSync(join(root, '.compozy')), 'no .compozy/ was written');
+});
+
+test('kit-manifest-stale-digest AC-1 the named repair repairs a stale digest and an outdated agent', () => {
+  const install = (root) => spawnSync('node', ['plugins/compozy/kit/scripts/install-kit.mjs', '.'], { cwd: root, encoding: 'utf8' });
+  const stale = copyOfKit();
+  const m = manifestOf(stale.root);
+  m.files['agents/commit-and-pr/AGENT.md'] = STALE;
+  writeManifest(stale.root, m);
+  assert.equal(stale.gen('--check').code, 1, 'case a: the stale digest is refused');
+  const ia = install(stale.root);
+  assert.equal(ia.status, 0, ia.stdout + ia.stderr);
+  const ra = stale.gen('--check');
+  assert.equal(ra.code, 0, `case a: ${ra.out}${ra.err}`);
+  const edited = copyOfKit();
+  const installed = join(edited.root, '.compozy', 'agents', 'spec-reviewer', 'AGENT.md');
+  writeFileSync(installed, `${read(installed)}One line edited in the installed copy.\n`);
+  const mb = manifestOf(edited.root);
+  mb.files['agents/spec-reviewer/AGENT.md'] = digestOf(installed);
+  writeManifest(edited.root, mb);
+  assert.equal(edited.gen('--check').code, 1, 'case b: the outdated agent is refused');
+  const ib = install(edited.root);
+  assert.equal(ib.status, 0, ib.stdout + ib.stderr);
+  const rb = edited.gen('--check');
+  assert.equal(rb.code, 0, `case b: ${rb.out}${rb.err}`);
+});
+
+test('kit-manifest-stale-digest AC-3 this repository passes and says its installed kit matches', () => {
+  const r = run(['--check']);
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.match(r.out, /^21 CompozyOS agents are up to date\n\.compozy\/: \d+ files match kit-manifest\.json and 21 agents match their templates\n$/);
 });

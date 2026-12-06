@@ -37,6 +37,8 @@ export type PanelsState = {
   stageTitle: string | null
   phase: number | null
   title: string | null
+  /** The ISO time the state began, as the state command prints it (change-state-time); null when the command gives none. */
+  since: string | null
   script: string | null
   root: string | null
   branch: string | null

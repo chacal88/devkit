@@ -1,6 +1,6 @@
 // node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
-// slow-files-split-2: part 1 of 2 of change-loop-remote-state.test.mjs, split at its section headings: the write-back and Jira tests before the first heading, the token budget, change-state phases 1 and 2, change-state AC-2. The other part is change-loop-remote-state-locate.test.mjs; what they share is in test-fixtures.mjs, change-loop-fixtures.mjs, change-loop-remote-fixtures.mjs and change-loop-remote-state-fixtures.mjs.
-// The header of the file before the split: change-coordinator, part 3b of 3 (suite-speed D-11; part 3a is change-loop-remote.test.mjs): the Jira entry and its write-back, the token budget, change-state, commit attribution and the held state of the upfront sessions. What the parts share is in change-loop-fixtures.mjs and change-loop-remote-fixtures.mjs.
+// slow-files-split-2: part 1 of 2 of change-loop-remote-state.test.mjs, split at its section headings: the write-back and Jira tests before the first heading, the token budget, change-state phases 1 and 2, change-state AC-2. The other part is change-loop-remote-state-locate.test.mjs; what they share is in test-fixtures.mjs, change-loop-fixtures.mjs and change-loop-remote-state-fixtures.mjs. This part also imports change-loop-remote-fixtures.mjs, which it shares with change-loop-remote-jira.test.mjs.
+// The header of change-loop-remote-state.test.mjs before the split, quoted as it read then: "change-coordinator, part 3b of 3 (suite-speed D-11; part 3a is change-loop-remote.test.mjs): the Jira entry and its write-back, the token budget, change-state, commit attribution and the held state of the upfront sessions. What the parts share is in change-loop-fixtures.mjs and change-loop-remote-fixtures.mjs."
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, realpathSync, rmSync } from 'node:fs';
@@ -1296,7 +1296,7 @@ test('change-state AC-1 command: one change prints its state, reason, stage and 
   assert.equal(r.code, 0, r.stdout + r.stderr);
   assert.equal(r.stdout, `${JSON.stringify({ version: 1, changes: [{
     change: 'feat', state: 'waiting-for-owner', reason: { code: 'waiting-approval', text: 'your approval of the plan' },
-    stage: 'approval', stageTitle: 'Owner\'s approval', phase: null, stageIcon: '📝', stateIcon: '🙋', title: '🙋 📝 feat',
+    stage: 'approval', stageTitle: 'Owner\'s approval', phase: null, stageIcon: '📝', stateIcon: '🙋', title: '🙋 📝 feat', since: null,
     script: 'devkit', root: realpathSync(root), branch: 'main',
     stages: ['open', 'requirements', 'proposal', 'specs', 'design', 'tasks', 'readiness', 'approval', 'implementation', 'evidence', 'review', 'delivery', 'retro'],
   }] }, null, 2)}\n`);

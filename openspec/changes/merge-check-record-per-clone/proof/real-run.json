@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "change": "merge-check-record-per-clone",
+  "base": "main",
+  "merge": "399bece803d6e07f22a34fe689a6a54fe7057d62",
+  "result": "green",
+  "reds": 0,
+  "errors": null,
+  "error": null
+}

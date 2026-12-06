@@ -1,0 +1,41 @@
+load before: 33.85 28.49 21.60 28/2917 3368207
+start plugins/openspec/hooks/release-note.test.mjs
+=== plugins/openspec/hooks/release-note.test.mjs
+✔ release-note AC-14 texts: the implementer takes the base's side of a release line in a merge of the base for a change with a release note (23.094111ms)
+✔ release-note AC-14 texts: a delivery hand-off with no phase returns the implementer's block with its Outcome line last (6.946284ms)
+✔ release-note AC-14 texts: the ADRs line keeps the two records linked and lets later records follow them (4.03644ms)
+✖ guard-adrs-line-pin-order AC-2 AC-3: the AC-14 pin finds the linked pair by name, with a record between them and one at the end, and a broken link stays red (7.331171ms)
+▶ release-note AC-14 texts: the agents, the documents and the records follow the release note and the unnumbered ADR
+  ✔ agents: the planner, the ADR author and reviewer, the implementer and the readiness review (8.849588ms)
+  ✔ documents: CONTRIBUTING step 5, the config and the flow page (12.248773ms)
+  ✔ records: ADR 0022 and ADR 0025 are amended, ADR 0003, 0027 and 0030 are not (10.131592ms)
+✔ release-note AC-14 texts: the agents, the documents and the records follow the release note and the unnumbered ADR (39.977529ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1238.545777
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/release-note.test.mjs:1088:1
+✖ guard-adrs-line-pin-order AC-2 AC-3: the AC-14 pin finds the linked pair by name, with a record between them and one at the end, and a broken link stays red (7.331171ms)
+  AssertionError [ERR_ASSERTION]: a record between the pair and one at the end
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/release-note.test.mjs:1096:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/release-note.test.mjs: FAIL 1.6s
+FAIL 1.6s plugins/openspec/hooks/release-note.test.mjs
+suite: 1 files, 8 tests, 7 pass, 1 fail, 1.7s, concurrency 1
+exit: 1
