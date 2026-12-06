@@ -1,0 +1,4 @@
+commit 54f7885baa9159bf15c6e82eff9c56ddfef6789e
+$ node plugins/compozy/kit/scripts/gen-agents.mjs --check
+21 CompozyOS agents are up to date
+exit 0

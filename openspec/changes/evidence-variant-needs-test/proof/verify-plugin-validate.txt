@@ -1,0 +1,20 @@
+commit 54f7885baa9159bf15c6e82eff9c56ddfef6789e
+$ claude plugin validate .
+Validating marketplace manifest: /home/kaue/repos/devkit/.claude/worktrees/evidence-variant-needs-test/.claude-plugin/marketplace.json
+
+Validating hooks: /home/kaue/repos/devkit/.claude/worktrees/evidence-variant-needs-test/plugins/panel/hooks/hooks.json
+
+  ❯ ./register.tsx hooks: session.start, turn.complete, command.run{command=devkit-panel}, tool.call{tool=mcp__devkit-panel__status}, ui.render{component=Pane, requestId=devkit-panel} (default matcher key: plugin), ui.render{component=Pane, requestId=devkit-panel-detail} (default matcher key: plugin), ui.close{id=devkit-panel-detail}, ui.render{component=AbovePrompt} (default matcher key: plugin)
+  ❯ ./register.tsx gating hook with .catch: command.run{command=devkit-panel}
+  ❯ ./register.tsx gating hook with .catch: tool.call{tool=mcp__devkit-panel__status}
+  ❯ ./register.tsx gating hook without .catch: ui.close{id=devkit-panel-detail}
+  ❯ ./register.tsx calls: $.clock.every, $.clock.now (via drawnNow, readOnce), $.command.register, $.env.get (via locateChecker), $.fs.exists (via devkitConfig, readJson, readSessionChange), $.fs.read (via devkitConfig, readChangePhases, readChangeSummary, readDocument, readJson), $.process.run (via readJson, readSessionChange), $.session.root, $.state.get, $.state.set, $.tool.register, $.ui.close (via closeDetail, togglePane), $.ui.open (via openDetail, openPane), $.ui.panes (via isPaneUp), $.ui.resolve
+  ❯ ./register.tsx spelled at $.command.register: devkit-panel
+  ❯ ./register.tsx spelled at $.tool.register: status
+  ❯ ./register.tsx env writes: nothing
+  ❯ ./register.tsx env reads: HOME
+  ❯ ./register.tsx state writes: devkit-panel.detail, devkit-panel.isReading, devkit-panel.sessionChange, devkit-panel.shown, devkit-panel.unfolded, devkit-panel.view
+  ❯ ./register.tsx state reads: devkit-panel.detail, devkit-panel.isReading, devkit-panel.sessionChange, devkit-panel.shown, devkit-panel.unfolded, devkit-panel.view
+
+✔ Validation passed
+exit 0

@@ -1,0 +1,41 @@
+commit 54f7885baa9159bf15c6e82eff9c56ddfef6789e
+present plugins/core/agents/change-planner.md | AC-1 variant per alternative
+present plugins/core/agents/change-planner.md | AC-1 table: test or real run
+present plugins/core/agents/change-planner.md | AC-1 one test, several variants
+present plugins/core/agents/change-planner.md | AC-1 no test: real run or command, never reading
+present plugins/core/agents/change-planner.md | AC-1 cross-check
+present plugins/compozy/kit/templates/agents/change-planner/AGENT.md | AC-1 variant per alternative
+present plugins/compozy/kit/templates/agents/change-planner/AGENT.md | AC-1 table: test or real run
+present plugins/compozy/kit/templates/agents/change-planner/AGENT.md | AC-1 one test, several variants
+present plugins/compozy/kit/templates/agents/change-planner/AGENT.md | AC-1 no test: real run or command, never reading
+present plugins/compozy/kit/templates/agents/change-planner/AGENT.md | AC-1 cross-check
+present .compozy/agents/change-planner/AGENT.md | AC-1 variant per alternative
+present .compozy/agents/change-planner/AGENT.md | AC-1 table: test or real run
+present .compozy/agents/change-planner/AGENT.md | AC-1 one test, several variants
+present .compozy/agents/change-planner/AGENT.md | AC-1 no test: real run or command, never reading
+present .compozy/agents/change-planner/AGENT.md | AC-1 cross-check
+present plugins/core/agents/pr-verifier.md | AC-2 own proof: test or run
+present plugins/core/agents/pr-verifier.md | AC-2 reading code, diff, agent text
+present plugins/core/agents/pr-verifier.md | AC-2 file text: command
+present plugins/core/agents/pr-verifier.md | AC-3 one row
+present plugins/core/agents/pr-verifier.md | AC-3 fail + defect-found
+present plugins/core/agents/pr-verifier.md | AC-3 no proof, not a failure
+present plugins/core/agents/pr-verifier.md | AC-3 worst result, pass only when all
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-2 own proof: test or run
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-2 reading code, diff, agent text
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-2 file text: command
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-3 one row
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-3 fail + defect-found
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-3 no proof, not a failure
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-3 worst result, pass only when all
+present .compozy/agents/pr-verifier/AGENT.md | AC-2 own proof: test or run
+present .compozy/agents/pr-verifier/AGENT.md | AC-2 reading code, diff, agent text
+present .compozy/agents/pr-verifier/AGENT.md | AC-2 file text: command
+present .compozy/agents/pr-verifier/AGENT.md | AC-3 one row
+present .compozy/agents/pr-verifier/AGENT.md | AC-3 fail + defect-found
+present .compozy/agents/pr-verifier/AGENT.md | AC-3 no proof, not a failure
+present .compozy/agents/pr-verifier/AGENT.md | AC-3 worst result, pass only when all
+missing: 0
+exit 0
+cmp installed vs template pr-verifier exit 0
+cmp installed vs template change-planner exit 0
