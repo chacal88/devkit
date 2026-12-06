@@ -1,12 +1,12 @@
 // The change panel (coordination-panels D-8, `mock/Main.dc.html`), element by element, for the change the panel shows (`change` of
 // D-5): the title with Refresh, the header (whose conversation it is, the id, the proposal's summary, the repository and branch, the
-// driver and the delivery), the Now box, one row per stage of the state's `stages` marked from the stage results, the agents the flow
+// driver and the delivery), the Now box, one row per stage of the state's `stages` marked from its stage results, the agents the flow
 // names, the documents present (each a press that opens its text, D-20), "› Roadmap" with the figures of every board (D-13), the help
 // link and the footer. A change whose state
 // read failed, passed its limit or named no worktree draws one line and no stage rows (D-4 step 3). Also the helpers the stage detail
 // draws with. Pure: the view and the labels in, rows out.
 
-import type { PanelsChange, PanelsFlow, PanelsFlowStage, PanelsPhases, PanelsReadError, PanelsState, PanelsView } from '../types'
+import type { PanelsChange, PanelsPhases, PanelsReadError, PanelsStageResult, PanelsState, PanelsView } from '../types'
 import { deliveryWord, driverWord } from './help-panel'
 import { MOCK } from './look'
 import { archivedSum, inlineTitle, stageCount, totalSum, whoActs } from './model'
@@ -32,15 +32,15 @@ const MARK: Record<Mark, Glyph> = {
   todo: { char: '○', color: MOCK.pending },
 }
 
-/** A flow-check title and its trailing `(x)`: the title, and `x` as a fact (`Requirements (grill)`). */
+/** A stage title and its trailing `(x)`: the title, and `x` as a fact (`Requirements (grill)`). */
 export const titleParts = (title: string): { title: string; fact?: string } => {
   const found = /^(.*\S)\s*\(([^()]+)\)$/.exec(title)
   return found?.[1] === undefined || found[2] === undefined ? { title } : { title: found[1], fact: found[2] }
 }
 
-/** The stage results' entry of one stage. */
-export const flowStageOf = (flow: PanelsFlow | undefined, id: string | null): PanelsFlowStage | undefined =>
-  id === null ? undefined : flow?.stages.find(s => s.id === id)
+/** The state's stage result of one stage. */
+export const stageResultOf = (state: PanelsState, id: string | null): PanelsStageResult | undefined =>
+  id === null ? undefined : state.stageResults?.find(s => s.id === id)
 
 /** The repository's name: the last folder of the project above a worktree, or of the root itself. */
 export const repoOf = (root: string): string => projectAbove(root).split('/').filter(part => part !== '').at(-1) ?? root
@@ -60,12 +60,12 @@ export const unreadLine = (change: PanelsChange, error: PanelsReadError | undefi
 const space = (key: string): Row => ({ kind: 'space', key, rows: 1 })
 
 /** The Now box (D-8 #7 to #9): who acts, the stage with its phase, the role at it and the next three stages, or the state's reason. */
-const nowBox = (state: PanelsState, flow: PanelsFlow | undefined, phases: PanelsPhases | undefined, text: PanelText, now: number): Row => {
+const nowBox = (state: PanelsState, phases: PanelsPhases | undefined, text: PanelText, now: number): Row => {
   const c = text.change
   const who = whoActs(state) ?? 'claude'
   const phase = state.phase !== null && phases !== undefined && phases.phases.length > 0 ? `, ${text.roadmap.phase(state.phase, phases.phases.length)}` : ''
   const headline = state.stageTitle === null ? state.reason.text : `${state.stageTitle}${phase}`
-  const current = flowStageOf(flow, state.stage)
+  const current = stageResultOf(state, state.stage)
   let body: string | undefined
   if (who === 'owner') body = state.stageTitle === null ? undefined : state.reason.text
   else if (current !== undefined && state.stages !== null && state.stage !== null) {
@@ -73,7 +73,7 @@ const nowBox = (state: PanelsState, flow: PanelsFlow | undefined, phases: Panels
     const next = state.stages
       .slice(at + 1, at + 4)
       .flatMap(id => {
-        const s = flowStageOf(flow, id)
+        const s = stageResultOf(state, id)
         return s === undefined ? [] : [inlineTitle(titleParts(s.title).title)]
       })
     body = next.length === 0 ? c.atStage(current.role) : `${c.atStage(current.role)} ${c.then(next)}`
@@ -92,7 +92,7 @@ const nowBox = (state: PanelsState, flow: PanelsFlow | undefined, phases: Panels
 }
 
 /** A stage row's fact (D-8 #11): the current implementation's phase and tasks, a stage that does not apply, failed or stale, the tasks' totals, an attempt, or the title's `(x)`. */
-const stageFact = (id: string, s: PanelsFlowStage | undefined, isCurrent: boolean, state: PanelsState, phases: PanelsPhases | undefined, text: PanelText): string | undefined => {
+const stageFact = (id: string, s: PanelsStageResult | undefined, isCurrent: boolean, state: PanelsState, phases: PanelsPhases | undefined, text: PanelText): string | undefined => {
   const c = text.change
   const hasPhases = phases !== undefined && phases.phases.length > 0
   if (isCurrent && id === 'implementation' && state.phase !== null && hasPhases) return c.current(state.phase, phases.phases.length, phases.done, phases.total)
@@ -104,13 +104,13 @@ const stageFact = (id: string, s: PanelsFlowStage | undefined, isCurrent: boolea
 }
 
 /** The stage rows (D-8 #10, #11): one per stage of the state, marked from the stage results, or from the state alone before they are read. */
-const stageRowsOf = (state: PanelsState, flow: PanelsFlow | undefined, phases: PanelsPhases | undefined, text: PanelText): Row[] => {
+const stageRowsOf = (state: PanelsState, phases: PanelsPhases | undefined, text: PanelText): Row[] => {
   const c = text.change
   if (state.stages === null) return [{ kind: 'heading', key: 'stages', text: c.stagesHeading }, { kind: 'text', key: 'stages:none', text: c.noStages }]
   const done = stageCount(state.stages, state.stage)
   const rows: Row[] = [{ kind: 'heading', key: 'stages', text: c.stagesHeading, ...(done !== undefined ? { right: c.count(done, state.stages.length) } : {}) }]
   state.stages.forEach((id, i) => {
-    const s = flowStageOf(flow, id)
+    const s = stageResultOf(state, id)
     const isCurrent = id === state.stage
     const byState: Mark = done !== undefined && i < done ? 'done' : 'todo'
     const mark: Mark = isCurrent ? 'now' : s === undefined ? byState : s.state === 'passed' ? 'done' : s.state === 'not-applicable' ? 'na' : 'todo'
@@ -128,14 +128,14 @@ const stageRowsOf = (state: PanelsState, flow: PanelsFlow | undefined, phases: P
 }
 
 /** The agents (D-8 #12, #13): one per role the flow names up to the current stage, the owner left out, newest first, three before the fold. */
-const agentRows = (state: PanelsState, flow: PanelsFlow | undefined, text: PanelText, ctx: RoadmapCtx): Row[] => {
+const agentRows = (state: PanelsState, text: PanelText, ctx: RoadmapCtx): Row[] => {
   const c = text.change
   const at = stageCount(state.stages, state.stage)
   // before the stage results are read no stage has a role, so no agent is listed
   if (state.stages === null || at === undefined) return []
-  const byRole = new Map<string, PanelsFlowStage[]>()
+  const byRole = new Map<string, PanelsStageResult[]>()
   for (const id of state.stages.slice(0, at + 1).reverse()) {
-    const s = flowStageOf(flow, id)
+    const s = stageResultOf(state, id)
     if (s === undefined || s.role === '' || s.role === 'owner') continue
     byRole.set(s.role, [...(byRole.get(s.role) ?? []), s])
   }
@@ -151,7 +151,7 @@ const agentRows = (state: PanelsState, flow: PanelsFlow | undefined, text: Panel
     return { kind: 'line', key, glyph: MARK.todo, text: label }
   })
   if (entries.length === 0) return []
-  const role = flowStageOf(flow, state.stage)?.role
+  const role = stageResultOf(state, state.stage)?.role
   const isRunning = role !== undefined && role !== 'owner' && state.state === 'running'
   const rows: Row[] = [space('agents:before'), { kind: 'heading', key: 'agents', text: c.subagents, ...(isRunning ? { right: c.running(1) } : {}) }, ...entries.slice(0, AGENTS_SHOWN)]
   const rest = entries.slice(AGENTS_SHOWN)
@@ -163,9 +163,9 @@ const agentRows = (state: PanelsState, flow: PanelsFlow | undefined, text: Panel
 }
 
 /** The documents (D-8 #14): each stage of the five whose result is not null, its name a press that opens its file in the second pane (D-20). */
-const documentRows = (flow: PanelsFlow | undefined, text: PanelText): Row[] => {
+const documentRows = (state: PanelsState, text: PanelText): Row[] => {
   const docs = DOC_STAGES.flatMap((id): Row[] => {
-    const s = flowStageOf(flow, id)
+    const s = stageResultOf(state, id)
     if (s === undefined || s.result === null || s.file === null) return []
     return [{ kind: 'line', key: `doc:${id}`, text: text.change.docs[id], press: { key: `doc:${id}`, action: { kind: 'document', file: s.file, from: 'change' } } }]
   })
@@ -209,9 +209,8 @@ export const changeRows = (v: PanelsView, text: PanelText, ctx: RoadmapCtx): Row
   const unread = unreadLine(change, v.errors.change, text)
   if (unread !== undefined) rows.push({ kind: 'text', key: 'unread', text: unread })
   else if (state !== undefined && state.root !== null) {
-    const flow = change.flow?.value
-    rows.push(nowBox(state, flow, change.phases, text, ctx.now), space('now'), ...stageRowsOf(state, flow, change.phases, text))
-    rows.push(...agentRows(state, flow, text, ctx), ...documentRows(flow, text))
+    rows.push(nowBox(state, change.phases, text, ctx.now), space('now'), ...stageRowsOf(state, change.phases, text))
+    rows.push(...agentRows(state, text, ctx), ...documentRows(state, text))
   }
   return [...rows, ...tailRows(v, text, ctx)]
 }

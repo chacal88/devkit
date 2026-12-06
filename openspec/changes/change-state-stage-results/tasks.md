@@ -111,7 +111,7 @@ session's scratchpad, never into the tree; end every task with `git status --sho
 
 ## 2. The change panel reads the stage results from the state (phase 2, test-first; the evidence gate)
 
-- [ ] 2.1 The real capture of AC-7 (design.md D-9). With phase 1 in place and this change at its
+- [x] 2.1 The real capture of AC-7 (design.md D-9). With phase 1 in place and this change at its
   implementation stage, in this worktree, back to back and twice: `node
   plugins/openspec/hooks/change-loop.mjs state --change change-state-stage-results --lang pt-BR` and
   `node plugins/openspec/hooks/flow-check.mjs change-state-stage-results --json --lang pt-BR`. Write the
@@ -121,18 +121,18 @@ session's scratchpad, never into the tree; end every task with `git status --sho
   pairs, as printed but for the home folder, as `proof/real-run-capture.txt`. Check: each pair's two
   runs are equal; the state's `stage` equals flow-check's `next.stage`; the literals hold no backtick and
   no home folder (`grep -c "$HOME" plugins/panel/hooks/fixtures/real-run.ts` prints 0).
-- [ ] 2.2 Write the panel tests of design.md's table: `resultsOfCapture` in
+- [x] 2.2 Write the panel tests of design.md's table: `resultsOfCapture` in
   `plugins/panel/hooks/fixtures/flow.ts` and its header comment (D-9); M1 to M6 in
   `plugins/panel/hooks/model.test.tsx`; S1 to S6 in `plugins/panel/hooks/screens.test.tsx`; P1 to P9 in
   `plugins/panel/hooks/panel.test.tsx` (AC-2, AC-5, AC-6, AC-7). S2's edits change the setup of each
   listed test and none of its expected lines. Check: `git diff --stat -- plugins/panel` lists only
   those three test files, `fixtures/flow.ts` and the files of 1.5 and 2.1; `git diff` of
   `fixtures/flow.ts` changes no line inside a String.raw literal.
-- [ ] 2.3 The red run, before any edit of a panel product file (expected to fail; no gate):
+- [x] 2.3 The red run, before any edit of a panel product file (expected to fail; no gate):
   `<claude-bin> plugin test plugins/panel`, saved as `proof/red-2.txt`. Check: it exits non-zero, and the
   failures (or the type errors) name M5, M6, S1 to S6 and P1 to P9's new or rewritten tests; no
   product file of `plugins/panel` is in `git diff --stat` yet.
-- [ ] 2.4 The panel's product edits of design.md D-6 to D-8: `plugins/panel/types/index.d.ts`,
+- [x] 2.4 The panel's product edits of design.md D-6 to D-8: `plugins/panel/types/index.d.ts`,
   `plugins/panel/hooks/model.ts`, `reads.ts`, `register.tsx`, `change-panel.ts`, `stage-detail.ts` and
   `document-screen.ts` (AC-5, AC-6, AC-7). Check: `<claude-bin> plugin test plugins/panel` passes; `git
   grep -n -e flow-check -e flowArgv -e readFlow -e parseFlow -e FLOW_LIMIT_MS -e PanelsFlow --
@@ -140,7 +140,7 @@ session's scratchpad, never into the tree; end every task with `git status --sho
   plugins/panel/hooks/register.tsx plugins/panel/hooks/change-panel.ts plugins/panel/hooks/stage-detail.ts
   plugins/panel/hooks/document-screen.ts` prints nothing; `<claude-bin> plugin validate plugins/panel`'s
   `calls:` line names none of the nouns `plugins/panel/README.md` lists under "What it never does".
-- [ ] 2.5 The documents that say the pane runs `flow-check`, or that a board row's entry is the one
+- [x] 2.5 The documents that say the pane runs `flow-check`, or that a board row's entry is the one
   `state --change` prints (design.md, Per surface). `plugins/panel/README.md`: line 32 says a row carries
   the change's state entry less its stage results; line 33 says the `state --change` entry carries the
   stage results; line 34 drops `flow-check.mjs <id> --json there and` (the change shown reads its
@@ -152,7 +152,7 @@ session's scratchpad, never into the tree; end every task with `git status --sho
   changes only those lines; `git diff -- docs/openspec-flow.md` changes only lines 242 and 358;
   `git grep -n "flow-check" -- plugins/panel/README.md docs/conventions.md` prints nothing, and
   `docs/openspec-flow.md` line 358 no longer names it.
-- [ ] 2.6 The scope and record check: run `git diff --name-only origin/main`, `git status --short` and
+- [x] 2.6 The scope and record check: run `git diff --name-only origin/main`, `git status --short` and
   `git diff origin/main --stat -- docs/adr`, with their commands, saved as `proof/scope.txt`. Check:
   outside `openspec/changes/change-state-stage-results/` every path is in design.md's file table;
   `scripts/test-map.json` and `docs/adr/0042-coordination-panels.md` are not among them; `docs/adr` shows

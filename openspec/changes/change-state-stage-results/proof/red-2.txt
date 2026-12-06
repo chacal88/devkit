@@ -1,0 +1,63 @@
+# ~/Library/Application Support/Claude/claude-code/<version>/<build>/claude.app/Contents/MacOS/claude plugin test plugins/panel at 2bcfe2d418ef161a30cd187bbcdb7b3218020ceb
+(fail) parseState reads the capture's 15 stage results with title, file, state, result, attempt, role, skills, reason code and reason
+(fail) parseState reads a not-applicable stage's reason as the state prints it, in pt-BR
+(fail) parseState reads a not-applicable stage's reason as the state prints it, in English
+(fail) parseState reads stageResults missing, null, a string, a number or an object as null; drops an item that is not an object; reads a missing or ill-typed field as its default
+(fail) parseBoard reads a row's state with stageResults null
+(fail) D-12 /devkit-panel status roadmap, change, stage and help each print that screen from the last read, run nothing and switch nothing
+(fail) AC-11 AC-14 read-only: session start, open, turn end, tick, the text form and every press of the five screens and the band fill nothing, submit nothing, call no tool, write nothing, and open a pane only on the press that asks for it
+(fail) D-4 the session's change shown: its state read first, with the board, then its tasks.md and proposal.md under the root its state names, and no flow-check
+(fail) D-4 D-19 in English the state read runs with --lang en and its stage results draw the English rows
+(fail) D-4 a pressed change: its state read first, on the press and once, then its tasks.md and proposal.md in the other worktree its state names, and no flow-check
+(fail) D-4 proposal.md only for the change the change panel shows, and flow-check for none
+(fail) D-4 D-5 a pressed change that differs is read while shown, the session's change's state and tasks.md beside it, and no longer after › Roadmap
+(fail) AC-5 no flow-check on open, Refresh, a turn's end and the timer, and the change panel draws the stage rows, Now box, agents and documents of its state's results
+(fail) AC-6 an older devkit-openspec's state with no stageResults draws the change panel by position, with no error line and no flow-check
+(fail) D-9 D-6 the current stage row opens the stage detail in the second pane, focused and closed by Esc; its bar is two Boxes with a percentage width
+(fail) D-20 each of the five documents opens from the change panel in the second pane: its text drawn with the Markdown element, its path as text in the footer
+(fail) D-20 the stage file opens from the stage detail in its place, and its back link shows the stage detail again
+(fail) D-20 a document opened from the change panel: its back link clears the subject and closes the second pane
+(fail) D-20 a document of 400 lines has no cut line
+(fail) D-20 a document of 400 lines ending in a newline is 400 lines: no cut line
+(fail) D-20 a document of 401 lines is cut at 400 with the line saying where it continues
+(fail) D-20 a document of 401 lines in English is cut with its English line
+(fail) D-20 a body over its character limit is cut there with the same line, under 400 lines
+(fail) D-20 a body of exactly its character limit has no cut line
+(fail) D-20 a document's carriage returns and other control characters are dropped: the Markdown element takes tab and newline alone
+(fail) D-20 an unreadable document draws one line with its path, and no Markdown
+(fail) D-20 no document is read without its press, on a refresh or on a tick; a press reads it once
+(fail) D-20 a pressed change's document is read under the root its state names, in its other worktree
+(fail) D-20 no drawn tree holds a Link or a file:// address, on the desktop and the terminal surface
+(fail) D-9 #14 D-20 the specs stage's folder is drawn as its path with no press
+(fail) D-8 #7 to #9 the Now box when Claude acts: the stage with its phase, the role and the next three stages, nothing waits, in pt-BR
+(fail) D-8 #7 to #9 the Now box when Claude acts, in English
+(fail) D-8 #10 #11 one stage row per stage of the state: ✓ passed, – not applicable with its reason, ● the current with its phase and tasks, ○ the rest
+(fail) D-8 #10 #11 the stage rows in English
+(fail) D-8 #11 D-19 in English a not-applicable stage reads the English capture's title and reason
+(fail) D-8 #11 the current stage row is tinted, its glyph the accent, and its press opens the stage detail; the others are not pressable
+(fail) D-8 #11 a current stage that is not the implementation has no phase fact, and its row still opens the stage detail
+(fail) D-8 #11 a failed and a stale stage read their state word, in both languages
+(fail) D-8 #12 #13 the agents: the three newest roles with their stage and state, the rest folded, the owner never listed, in pt-BR
+(fail) D-8 #12 #13 the agents in English
+(fail) D-8 #13 unfolded, the agents beyond the three newest are listed: a role whose stages do not apply reads so, in both languages
+(fail) D-8 #13 three roles or fewer have no fold
+(fail) D-8 #13 a role whose newest stage failed reads its state word; one whose newest stage has not passed reads none
+(fail) D-8 #8 at the last stage the Now box names the role and no next stage
+(fail) D-8 #12 the Subagents heading has no running count when the owner acts
+(fail) D-8 #12 the Subagents heading has no running count when the current stage is the owner's, and the owner is not an agent
+(fail) D-8 #14 D-20 the documents whose stage has a result are presses that open the document screen, with no link, in both languages
+(fail) D-8 #14 a document whose stage has no result is not listed, and with none the section is not drawn
+(fail) D-9 #2 to #5 the place, the title, the phase and tasks and the bar of the implementation stage, in both languages
+(fail) D-9 #8 #9 who is at the stage: its role running and its skills, in both languages
+(fail) D-9 #9 a role with no skills has no skills line
+(fail) D-9 #14 D-20 the implementation stage's file is tasks.md, a press that opens it from the stage detail, with no link, in both languages
+(fail) D-9 an empty tasks.md: the place, the title, who and the file, and no phase, gate or open-task section
+(fail) D-9 another stage: its place, title, who, its own reason from the state and its file, and no phase, gate or open task
+(fail) D-9 D-19 in English another stage reads the English capture's title and its own reason
+(fail) D-9 #14 D-20 the specs stage's file is the specs folder's path as text, with no press and no link
+(fail) D-9 another stage whose own reason is empty draws no reason line
+(fail) AC-7 the real state of change-state-stage-results draws the dots flow-check gives for it
+382 pass
+58 fail
+Ran 440 tests across 3 files. [4.66s]
+# exit 1

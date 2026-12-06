@@ -1,5 +1,5 @@
 // The new pane's model, pure (coordination-panels D-3, D-6, D-10, D-13, D-15). Suite: `plugin test plugins/panel` under the desktop
-// app's bundled binary. Invariants: the three parsers read version 1 and decline a newer version and broken JSON; who acts, the stage
+// app's bundled binary. Invariants: the two parsers read version 1 and decline a newer version and broken JSON; who acts, the stage
 // count and the stage marks come from one change's state; every figure for the whole project sums every board, an id once;
 // `readPhases` counts a `tasks.md` as `deliver-check.mjs` does (fences included); `readProject` never throws and gives each key it
 // cannot read its default; `changeOfBranch` names a change only for a change folder; both label tables have the same keys, no value
@@ -10,7 +10,7 @@ import { expect, test } from 'claude-code/testing'
 
 import { BOARD_STDOUT } from './fixtures/board'
 import { CONFIG_E2E_TWO_PRS_TEXT, CONFIG_TEXT } from './fixtures/config'
-import { FLOW_NOT_APPLICABLE_STDOUT, FLOW_NOT_APPLICABLE_STDOUT_EN, FLOW_STDOUT } from './fixtures/flow'
+import { FLOW_NOT_APPLICABLE_STDOUT, FLOW_NOT_APPLICABLE_STDOUT_EN, FLOW_STDOUT, resultsOfCapture } from './fixtures/flow'
 import { TASKS_TEXT } from './fixtures/phases'
 import { STATE_STDOUT } from './fixtures/state'
 import {
@@ -23,7 +23,6 @@ import {
   machineOf,
   owedIds,
   parseBoard,
-  parseFlow,
   parseState,
   stageCount,
   stageMarks,
@@ -31,6 +30,7 @@ import {
   whoActs,
 } from './model'
 import type { Board, Parsed, StateEntry } from './model'
+import type { PanelsStageResult } from '../types'
 import { readPhases } from './phases'
 import { summaryOf, checkerError } from './lines'
 import { changeOfBranch, locateChecker, readProject } from './project'
@@ -163,61 +163,70 @@ test('parseState declines broken JSON as not JSON', () => {
   expect(parseState('{"version": 1, "changes": [{')).toEqual({ isRead: false, why: 'not-json' })
 })
 
-test('parseFlow reads version 1: its 17 stages with title, file, state, result, attempt, role and skills, and its next stage', () => {
-  const flow = valueOf(parseFlow(FLOW_STDOUT))
-  expect(flow.change).toBe('coordination-panels')
-  expect(flow.stages).toHaveLength(17)
+/** The state entry of a `state --change` answer for the stage ids `ids`, its `stageResults` the projection of `stdout`'s capture, through the parser. */
+const stateWithResults = (stdout: string, ids: string[]): StateEntry =>
+  valueOf(parseState(JSON.stringify({ version: 1, changes: [{ change: 'a', state: 'running', stages: ids, stageResults: resultsOfCapture(stdout, ids) }] })))
+const resultOf = (entry: StateEntry, id: string): PanelsStageResult | undefined => entry.stageResults?.find(s => s.id === id)
+
+test('parseState reads the capture\'s 15 stage results with title, file, state, result, attempt, role, skills, reason code and reason', () => {
+  const results = PANELS.stageResults ?? []
+  expect(results).toHaveLength(15)
+  expect(results.map(s => s.id)).toEqual(STAGES)
   // the title in the panel's language (D-19); the attempt is the capture's own
-  const attempt: unknown = JSON.parse(FLOW_STDOUT).stages[4].attempt
-  expect(flow.stages[4]).toMatchObject({ n: 5, id: 'proposal', title: 'Proposta', file: 'proposal.md', state: 'passed', result: 'passed', attempt, role: 'change-planner' })
-  expect(flow.stages[10]).toMatchObject({
+  const attempt: unknown = JSON.parse(FLOW_STDOUT).stages.find((s: { id: string }) => s.id === 'proposal').attempt
+  expect(resultOf(PANELS, 'proposal')).toMatchObject({ id: 'proposal', title: 'Proposta', file: 'proposal.md', state: 'passed', result: 'passed', attempt, role: 'change-planner' })
+  expect(resultOf(PANELS, 'implementation')).toEqual({
     id: 'implementation',
+    title: 'Implementação',
     file: null,
     state: 'pending',
     result: null,
     attempt: null,
     role: 'tdd-implementer',
     skills: ['test-driven-development', 'systematic-debugging'],
+    reasonCode: 'tasks-pending',
+    reason: '12 tarefas pendentes (4.1, 4.2, 4.3, 4.9, 5.1, 5.2, 5.3, 5.4, 5.9, 6.1, 6.2, 6.9)',
   })
-  expect(flow.next).toMatchObject({ stage: 'implementation', role: 'tdd-implementer' })
 })
 
-test('parseFlow reads a not-applicable stage with its reason, in the panel\'s language', () => {
-  const flow = valueOf(parseFlow(FLOW_NOT_APPLICABLE_STDOUT))
-  const reason: unknown = JSON.parse(FLOW_NOT_APPLICABLE_STDOUT).stages[2].reasonText
+test('parseState reads a not-applicable stage\'s reason as the state prints it, in pt-BR', () => {
+  const entry = stateWithResults(FLOW_NOT_APPLICABLE_STDOUT, STAGES)
+  const reason: unknown = JSON.parse(FLOW_NOT_APPLICABLE_STDOUT).stages.find((s: { id: string }) => s.id === 'mockup').reasonText
   expect(reason).toBe('a change já tinha passado da etapa proposta quando esta etapa chegou')
-  expect(flow.stages[2]).toMatchObject({ id: 'mockup', state: 'not-applicable', reason })
-  expect(flow.stages[8]).toMatchObject({ id: 'readiness', attempt: 2 })
+  expect(resultOf(entry, 'mockup')).toMatchObject({ id: 'mockup', state: 'not-applicable', reason })
+  expect(resultOf(entry, 'readiness')).toMatchObject({ id: 'readiness', attempt: 2 })
 })
 
-test('parseFlow reads a not-applicable stage with its reason, in English', () => {
-  const flow = valueOf(parseFlow(FLOW_NOT_APPLICABLE_STDOUT_EN))
-  expect(flow.stages[2]).toMatchObject({ id: 'mockup', title: 'Screen mock-up', state: 'not-applicable', reason: 'the change was already past the proposal when this stage arrived' })
+test('parseState reads a not-applicable stage\'s reason as the state prints it, in English', () => {
+  const entry = stateWithResults(FLOW_NOT_APPLICABLE_STDOUT_EN, STAGES)
+  expect(resultOf(entry, 'mockup')).toMatchObject({ id: 'mockup', title: 'Screen mock-up', state: 'not-applicable', reason: 'the change was already past the proposal when this stage arrived' })
 })
 
-test('parseFlow reads the next stage\'s reason in the panel\'s language', () => {
-  const next: unknown = JSON.parse(FLOW_NOT_APPLICABLE_STDOUT).next.reasonText
-  expect(valueOf(parseFlow(FLOW_NOT_APPLICABLE_STDOUT)).next?.reason).toBe(next)
+/** The `stageResults` of the entry `parseState` reads from a `state --change` answer whose entry holds `stageResults` as given (absent when `undefined`). */
+const resultsOfState = (stageResults: unknown): StateEntry['stageResults'] => {
+  const entry: Record<string, unknown> = { change: 'a', state: 'running' }
+  if (stageResults !== undefined) entry.stageResults = stageResults
+  return valueOf(parseState(JSON.stringify({ version: 1, changes: [entry] }))).stageResults
+}
+
+test('parseState reads stageResults missing, null, a string, a number or an object as null; drops an item that is not an object; reads a missing or ill-typed field as its default', () => {
+  expect(resultsOfState(undefined)).toBeNull()
+  expect(resultsOfState(null)).toBeNull()
+  expect(resultsOfState('passed')).toBeNull()
+  expect(resultsOfState(3)).toBeNull()
+  expect(resultsOfState({ id: 'open' })).toBeNull()
+  expect(resultsOfState([])).toEqual([])
+  expect(resultsOfState(['open', 3, null, [], { id: 'open' }])).toEqual([
+    { id: 'open', title: '', file: null, state: '', result: null, attempt: null, role: '', skills: [], reasonCode: '', reason: '' },
+  ])
+  expect(resultsOfState([{ id: 5, title: 7, file: 1, state: [], result: {}, attempt: '2', role: null, skills: 'x', reasonCode: 4, reason: false }])).toEqual([
+    { id: '', title: '', file: null, state: '', result: null, attempt: null, role: '', skills: [], reasonCode: '', reason: '' },
+  ])
+  expect(resultsOfState([{ id: 'a', skills: ['x', 2, 'y'], attempt: 2, file: 'f.md' }])?.[0]).toMatchObject({ id: 'a', skills: ['x', 'y'], attempt: 2, file: 'f.md' })
 })
 
-test('parseFlow of an answer with no titleText and no reasonText (an older devkit-openspec) reads title and reason', () => {
-  const json = JSON.parse(FLOW_NOT_APPLICABLE_STDOUT) as { stages: Record<string, unknown>[]; next: Record<string, unknown> }
-  const older = {
-    ...json,
-    stages: json.stages.map(({ titleText: _t, reasonText: _r, ...s }) => s),
-    next: (({ reasonText: _r, ...n }) => n)(json.next),
-  }
-  const flow = valueOf(parseFlow(JSON.stringify(older)))
-  expect(flow.stages[2]).toMatchObject({ id: 'mockup', title: 'Screen mock-up', reason: 'the change was already past the proposal when this stage arrived' })
-  expect(flow.next?.reason).toBe(String(json.next.reason))
-})
-
-test('parseFlow declines a version 2 answer as newer', () => {
-  expect(parseFlow(JSON.stringify({ version: 2, stages: [] }))).toEqual({ isRead: false, why: 'newer' })
-})
-
-test('parseFlow declines broken JSON as not JSON', () => {
-  expect(parseFlow('{"version": 1, "stages": [')).toEqual({ isRead: false, why: 'not-json' })
+test('parseBoard reads a row\'s state with stageResults null', () => {
+  expect(rowStateOf(ENTRY)?.stageResults).toBeNull()
 })
 
 // ---------------------------------------------------------------- who acts, the stage count and the marks (D-13)

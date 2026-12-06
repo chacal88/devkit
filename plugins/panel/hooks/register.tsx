@@ -6,7 +6,7 @@
 // drawn. The reads of D-4: on open the session's branch and this machine's name (`hostname`, cut at its first dot), the name kept in
 // the module's memory only and drawn only on the main pane, never in a text form (`/devkit-panel status` and the tool print `esta
 // máquina`); then, every read, the state of the session's change and of the change
-// shown with the board, whose in-progress rows carry every other change's state (D-22), and, once a state names its root, the shown change's `flow-check`, `tasks.md` and `proposal.md`, or the `tasks.md` alone of the session's change
+// shown with the board, whose in-progress rows carry every other change's state (D-22), and, once a state names its root, the shown change's `tasks.md` and `proposal.md`, or the `tasks.md` alone of the session's change
 // behind another panel; on open, on Refresh, at a main-loop turn's end and every 5 minutes, each only while the pane is open, one
 // read at a time, under one cap of 4 processes, and paused 15 minutes after a rate-limit line (D-12). `/devkit-panel status
 // [roadmap|change|stage|help]` and the tool print a screen from the last read. Nothing here submits or fills a prompt, calls a tool,
@@ -91,19 +91,17 @@ const shownIdOf = (s: PanelsShown): string | null => (s.kind === 'change' ? s.id
 
 /**
  * The change panel's view of one change (D-5): `change` from this read, its state kept from the last good read of the same id when
- * this one gave none (an earlier `change` or `own` of it); its stage results kept likewise; its `tasks.md` phases and summary only
+ * this one gave none (an earlier `change` or `own` of it), its stage results with it; its `tasks.md` phases and summary only
  * from this read (a failed or rootless read draws no phase part).
  */
 const changeOf = (id: string, isSession: boolean, reads: ChangeReads, prev: PanelView, at: number): PanelsChange => {
   const last = prev.change?.id === id ? prev.change : undefined
   const lastState = last?.state ?? (prev.own?.id === id ? prev.own.state : undefined)
   const state = reads.state.value !== undefined ? { at, value: reads.state.value } : lastState
-  const flow = reads.flow?.value !== undefined ? { at, value: reads.flow.value } : last?.flow
   return {
     id,
     isSession,
     ...(state !== undefined ? { state } : {}),
-    ...(flow !== undefined ? { flow } : {}),
     ...(reads.phases !== undefined ? { phases: reads.phases } : {}),
     ...(reads.summary !== undefined ? { summary: reads.summary } : {}),
   }
@@ -158,7 +156,7 @@ const readOnce = async ($: EngineInterface, lang: Lang, isOpening: boolean): Pro
     const ownAnswer = (id: string): ReadAnswer<PanelsState> | undefined =>
       id === shownId ? shownDone?.state : id === own ? ownDone?.state : undefined
     const at = await $.clock.now()
-    const isLimited = board.isLimited || [shownDone, ownDone].some(d => d?.state.isLimited === true || d?.flow?.isLimited === true)
+    const isLimited = board.isLimited || [shownDone, ownDone].some(d => d?.state.isLimited === true)
     await update($, view, (prev): PanelView => {
       const boards = board.value !== undefined ? { at, value: board.value } : prev.boards
       // a board id takes its row's entry (none for a null row: the board is its one source); the change shown and the session's change
