@@ -1,0 +1,22 @@
+load before: 1.89 2.92 4.73
+selected plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs by plugins/openspec/hooks/delivery-train-fixtures.mjs
+selected plugins/openspec/hooks/delivery-train-after-citations.test.mjs by plugins/openspec/hooks/delivery-train-after-citations.test.mjs, plugins/openspec/hooks/delivery-train-fixtures.mjs
+selected plugins/openspec/hooks/delivery-train-after-real-run.test.mjs by plugins/openspec/hooks/delivery-train-after-real-run.test.mjs, plugins/openspec/hooks/delivery-train-fixtures.mjs
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by plugins/openspec/hooks/delivery-train-after.test.mjs, plugins/openspec/hooks/delivery-train-fixtures.mjs
+selected plugins/openspec/hooks/delivery-train-archives.test.mjs by plugins/openspec/hooks/delivery-train-fixtures.mjs
+selected plugins/openspec/hooks/delivery-train-boarding.test.mjs by plugins/openspec/hooks/delivery-train-fixtures.mjs
+selected plugins/openspec/hooks/delivery-train-depart-failures.test.mjs by plugins/openspec/hooks/delivery-train-depart-failures.test.mjs, plugins/openspec/hooks/delivery-train-fixtures.mjs
+selected plugins/openspec/hooks/delivery-train-depart.test.mjs by plugins/openspec/hooks/delivery-train-depart.test.mjs, plugins/openspec/hooks/delivery-train-fixtures.mjs
+selected plugins/openspec/hooks/delivery-train-next.test.mjs by plugins/openspec/hooks/delivery-train-fixtures.mjs
+selected plugins/openspec/hooks/flow-check.test.mjs by plugins/openspec/hooks/delivery-train-fixtures.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/delivery-train-after-citations.test.mjs, plugins/openspec/hooks/delivery-train-after-real-run.test.mjs, plugins/openspec/hooks/delivery-train-after.test.mjs, plugins/openspec/hooks/delivery-train-depart-failures.test.mjs, plugins/openspec/hooks/delivery-train-depart.test.mjs, plugins/openspec/hooks/delivery-train-fixtures.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/delivery-train-after-citations.test.mjs, plugins/openspec/hooks/delivery-train-after-real-run.test.mjs, plugins/openspec/hooks/delivery-train-after.test.mjs, plugins/openspec/hooks/delivery-train-depart-failures.test.mjs, plugins/openspec/hooks/delivery-train-depart.test.mjs, plugins/openspec/hooks/delivery-train-fixtures.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/roadmap-loop-conductor.test.mjs by plugins/openspec/hooks/delivery-train-fixtures.mjs
+selected plugins/openspec/hooks/roadmap-named.test.mjs by plugins/openspec/hooks/delivery-train-fixtures.mjs
+selected plugins/openspec/hooks/test-map-skills.test.mjs by scripts/test-map.json
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/delivery-train-after-citations.test.mjs, plugins/openspec/hooks/delivery-train-after-real-run.test.mjs, plugins/openspec/hooks/delivery-train-after.test.mjs, plugins/openspec/hooks/delivery-train-depart-failures.test.mjs, plugins/openspec/hooks/delivery-train-depart.test.mjs, plugins/openspec/hooks/delivery-train-fixtures.mjs, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/delivery-train-after-citations.test.mjs, plugins/openspec/hooks/delivery-train-after-real-run.test.mjs, plugins/openspec/hooks/delivery-train-after.test.mjs, plugins/openspec/hooks/delivery-train-depart-failures.test.mjs, plugins/openspec/hooks/delivery-train-depart.test.mjs, plugins/openspec/hooks/delivery-train-fixtures.mjs, plugins/openspec/hooks/test-suite.test.mjs
+suite: 17 files, 1578 tests, 1578 pass, 0 fail, 343.8s, concurrency 3
+exit 0
+all checks passed
+load after: 5.81 4.63 4.88

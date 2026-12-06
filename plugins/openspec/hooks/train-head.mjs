@@ -28,6 +28,8 @@ const SCRATCH_PREFIX = 'devkit-train-head-';
 const OWNER_FILE = 'owner.pid';
 const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 const USAGE = 'usage: train-head.mjs [--output <file>]';
+// How long a stopped command's process group has after SIGTERM before SIGKILL; DEVKIT_TRAIN_HEAD_KILL_GRACE_MS, when only digits, overrides it.
+const KILL_GRACE_MS = 10_000;
 
 // The head could not be built: the worktree was not added, or the join answered neither joined nor not resolvable.
 export class JoinError extends Error {
@@ -112,9 +114,17 @@ function numberedAt(root, head, adrs) {
 
 const lastLines = (text, count) => text.split('\n').slice(-count).join('\n');
 
-// `command` through the shell in `cwd`, in a process group of its own that `signals.stop` ends: { exit, tail }, `exit` its code
-// (null when a signal ended it) and `tail` the last lines of stdout and stderr as they came; `output`, when given, gets all of both.
-// `progress.started` is set once the shell is running.
+const killGraceOf = (env) => (/^\d+$/.test(env.DEVKIT_TRAIN_HEAD_KILL_GRACE_MS ?? '') ? Number(env.DEVKIT_TRAIN_HEAD_KILL_GRACE_MS) : KILL_GRACE_MS);
+
+// Sends `signal` to the process group `pgid`; a group already gone is no error.
+function killGroup(pgid, signal) {
+  try { process.kill(-pgid, signal); } catch (e) { if (e.code !== 'ESRCH') throw e; }
+}
+
+// `command` through the shell in `cwd`, in a process group of its own that `signals.stop` ends (SIGTERM, then SIGKILL once the grace
+// is over): { exit, signal, tail }, `exit` its code (null when a signal ended it), `signal` the signal that ended it (else null) and
+// `tail` the last lines of stdout and stderr as they came; `output`, when given, gets all of both. `progress.started` is set once
+// the shell is running.
 async function runDeclared({ cwd, command, env, output, signals, progress }) {
   if (output) mkdirSync(dirname(output), { recursive: true });
   const file = output ? openSync(output, 'w') : null;
@@ -129,12 +139,17 @@ async function runDeclared({ cwd, command, env, output, signals, progress }) {
           kept = lastLines(kept + decoder.write(chunk), TAIL_LINES + 1);
         });
       }
+      let killer = null;
       signals.stop = () => {
-        try { process.kill(-child.pid, 'SIGTERM'); } catch (e) { if (e.code !== 'ESRCH') throw e; }
+        killGroup(child.pid, 'SIGTERM');
+        killer ??= setTimeout(() => { killGroup(child.pid, 'SIGKILL'); }, killGraceOf(env));
       };
       child.on('spawn', () => { progress.started = true; });
       child.on('error', reject);
-      child.on('close', (exit) => resolve({ exit, tail: lastLines(kept.replace(/\n+$/, ''), TAIL_LINES) }));
+      child.on('close', (exit, signal) => {
+        clearTimeout(killer);
+        resolve({ exit, signal, tail: lastLines(kept.replace(/\n+$/, ''), TAIL_LINES) });
+      });
     });
   } finally {
     signals.stop = null;
@@ -168,26 +183,30 @@ async function onHead({ root, env, id, output, signals, progress, report }) {
   const end = (code, result, extra = {}) => { Object.assign(report, { result, ...extra }); return code; };
   const interrupted = () => end(128 + constants.signals[signals.received], 'interrupted', { signal: signals.received });
   const entry = { kind: 'change', id, head: report.branchHead, label: `the branch head ${report.branchHead.slice(0, 7)}` };
-  let built;
-  try { built = joinHead({ root, env, base: report.base, wt: report.worktree, list: [entry] }); } catch (e) {
+  // The join's end is held, not answered, until a signal that came during it is seen: every end after one is interrupted.
+  let held = null;
+  try {
+    const [conflicted] = joinHead({ root, env, base: report.base, wt: report.worktree, list: [entry] }).conflicted;
+    if (conflicted) held = classifyJoin(conflicted.out, conflicted.stderr);
+  } catch (e) {
     if (!(e instanceof JoinError)) throw e;
-    return end(3, 'error', { error: e.message });
+    held = { kind: 'error', error: e.message, conflicts: [] };
   }
-  const [conflicted] = built.conflicted;
-  if (conflicted) {
-    const { kind, conflicts, error } = classifyJoin(conflicted.out, conflicted.stderr);
+  // The join is synchronous: a signal that came during it is dispatched only once the event loop turns.
+  await new Promise((resolve) => { setImmediate(resolve); });
+  if (signals.received) return interrupted();
+  if (held) {
+    const { kind, conflicts, error } = held;
     return kind === 'conflict' ? end(2, 'conflict', { conflicts }) : end(3, 'error', { error, conflicts });
   }
   report.head = git(report.worktree, env, 'rev-parse', 'HEAD').stdout.trim();
   report.numbered = numberedAt(root, report.head, report.adrs);
-  // The join is synchronous: a signal that came during it is dispatched only once the event loop turns.
-  await new Promise((resolve) => { setImmediate(resolve); });
-  if (signals.received) return interrupted();
   process.stderr.write(`train-head: running ${report.command} in ${report.worktree}\n`);
   const run = await runDeclared({ cwd: report.worktree, command: report.command, env, output, signals, progress });
   report.tail = run.tail;
   if (signals.received) return interrupted();
   report.exit = run.exit;
+  if (run.signal) return end(3, 'error', { error: `the command was ended by ${run.signal}, a signal the step did not receive` });
   return run.exit === 0 ? end(0, 'passed') : end(1, 'failed');
 }
 
@@ -197,12 +216,13 @@ export async function runTrainHead({ root, env = process.env, output = null, sig
   const found = applies(root, env);
   if (found.done) return found.done;
   const { facts, trainHead, id } = found;
-  if (facts.dirty.length) return refusal(`uncommitted changes outside openspec/: ${facts.dirty.join(', ')}`);
+  const swept = sweepHeads(root, env);
+  const refused = (error) => answer(3, 'error', { error, swept });
+  if (facts.dirty.length) return refused(`uncommitted changes outside openspec/: ${facts.dirty.join(', ')}`);
   const fetched = git(root, env, 'fetch', '-q', 'origin', facts.base);
-  if (fetched.status !== 0) return refusal(`git fetch origin ${facts.base} failed: ${firstLine(fetched) || `exit ${fetched.status}`}`);
+  if (fetched.status !== 0) return refused(`git fetch origin ${facts.base} failed: ${firstLine(fetched) || `exit ${fetched.status}`}`);
 
   const baseSha = git(root, env, 'rev-parse', `origin/${facts.base}`).stdout.trim();
-  const swept = sweepHeads(root, env);
   const scratch = mkdtempSync(join(tmpdir(), SCRATCH_PREFIX));
   const report = {
     version: 1, result: null, why: null, command: trainHead.command, base: facts.base, baseSha, branchHead: facts.head, head: null,
@@ -214,7 +234,6 @@ export async function runTrainHead({ root, env = process.env, output = null, sig
     code = await onHead({ root, env, id, output, signals, progress, report });
   } finally {
     dropHead(root, env, report.worktree);
-    git(root, env, 'worktree', 'prune');
     rmSync(scratch, { recursive: true, force: true });
   }
   report.removed = true;
