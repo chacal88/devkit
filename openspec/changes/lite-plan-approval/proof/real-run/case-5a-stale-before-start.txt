@@ -1,0 +1,60 @@
+=== 5.0 baseline (approved, nothing ticked)
+$ (cd /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-b && timeout 60 node $H/change-loop.mjs next --change lite-b --lang en)  [summary]
+{"kind":"agent","stage":"implementation","agent":"devkit-core:tdd-implementer","step":"implement","detail":{"step":"implement","reason":"phase 1 has unticked tasks: 1.1, 1.2","phase":1}}
+exit 0
+=== 5.1 proposal.md edit before the start
+$ echo '- a note' >> openspec/changes/lite-b/proposal.md
+$ (cd /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-b && timeout 60 node $H/change-loop.mjs next --change lite-b --lang en)  [summary]
+{"kind":"end","stage":"approval","end":{"state":"waiting-for-owner","why":"waiting-approval-again"},"detail":{"readiness":null,"plan":"sha256:17a08d0029ea"}}
+exit 1
+=== re-record
+$ record-approval
+{
+  "version": 1,
+  "change": "lite-b",
+  "recorded": "approval",
+  "attempt": 2
+}
+exit 0
+<!-- devkit-stage approval result=passed attempt=2 commit=2f3a28ea09f1a99706ff7c0df2b486d41a1f5158 -->
+$ (cd /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-b && timeout 60 node $H/change-loop.mjs next --change lite-b --lang en)  [summary]
+{"kind":"agent","stage":"implementation","agent":"devkit-core:tdd-implementer","step":"implement","detail":{"step":"implement","reason":"phase 1 has unticked tasks: 1.1, 1.2","phase":1}}
+exit 0
+=== 5.2 release.md created (a note edit) before the first tick
+$ printf '# Release note\n\npacks: []\n' > openspec/changes/lite-b/release.md
+$ (cd /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-b && timeout 60 node $H/change-loop.mjs next --change lite-b --lang en)  [summary]
+{"kind":"end","stage":"approval","end":{"state":"waiting-for-owner","why":"waiting-approval-again"},"detail":{"readiness":null,"plan":"sha256:17a08d0029ea","release":"sha256:e5ca959f2a54"}}
+exit 1
+$ record-approval
+{
+  "version": 1,
+  "change": "lite-b",
+  "recorded": "approval",
+  "attempt": 3
+}
+exit 0
+# Plan approval: lite-b
+- Plan: sha256:17a08d0029ea
+- Release note: sha256:e5ca959f2a54
+$ (cd /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-b && timeout 60 node $H/change-loop.mjs next --change lite-b --lang en)  [summary]
+{"kind":"agent","stage":"implementation","agent":"devkit-core:tdd-implementer","step":"implement","detail":{"step":"implement","reason":"phase 1 has unticked tasks: 1.1, 1.2","phase":1}}
+exit 0
+=== 5.2b release.md edited again before the first tick
+$ echo 'packs: [openspec]' > openspec/changes/lite-b/release.md
+$ (cd /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-b && timeout 60 node $H/change-loop.mjs next --change lite-b --lang en)  [summary]
+{"kind":"end","stage":"approval","end":{"state":"waiting-for-owner","why":"waiting-approval-again"},"detail":{"readiness":null,"plan":"sha256:17a08d0029ea","release":"sha256:42f729594e64"}}
+exit 1
+$ record-approval
+{
+  "version": 1,
+  "change": "lite-b",
+  "recorded": "approval",
+  "attempt": 4
+}
+exit 0
+# Plan approval: lite-b
+- Plan: sha256:17a08d0029ea
+- Release note: sha256:42f729594e64
+$ (cd /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-b && timeout 60 node $H/change-loop.mjs next --change lite-b --lang en)  [summary]
+{"kind":"agent","stage":"implementation","agent":"devkit-core:tdd-implementer","step":"implement","detail":{"step":"implement","reason":"phase 1 has unticked tasks: 1.1, 1.2","phase":1}}
+exit 0

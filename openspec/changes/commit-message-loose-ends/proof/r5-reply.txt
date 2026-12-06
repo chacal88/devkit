@@ -1,0 +1,9 @@
+The commit and push worked, but I couldn't open the PR. `gh` doesn't recognise the `origin` remote as a GitHub host, so both `gh pr view` and `gh pr create` failed. The remote is the local path `/var/tmp/devkit-cml-proof.x0HNQG/r5/origin.git`.
+
+- The commit trailer is exactly `Co-Authored-By: Probe Session <probe@example.invalid>`, as the caller specified, and the post-commit trailer check confirmed it.
+- The branch `demo` is pushed to origin, and `src/greet.txt` is the only file staged.
+- The PR body was ready to go. It had the change id `demo`, but it didn't list acceptance criteria, because I didn't read `proposal.md` for them. It did link `proposal.md`. `openspec/changes/demo/` has no `evidence.md`, though the caller said it was current, so I didn't link it.
+
+Commit: e2043c9 chore(demo): change greeting text to "hello, friend"
+PR: none (refused)
+Outcome: refused — PR creation failed: gh does not recognise the remote as a GitHub host

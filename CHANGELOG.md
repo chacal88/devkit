@@ -1,5 +1,75 @@
 # Changelog
 
+## 0.71.1 — the commit agent refuses a repeated or reversed body label and keeps timing remarks out of its messages
+
+- **devkit-core** 0.20.8: the `commit-and-pr` agent checks a caller's body in a stated order. A label line
+  that appears twice is refused with `refused — commit body: repeated label`. An end line before the
+  start line is refused with `no start line`. Then come `no end line` and `empty`. Step 3 names each
+  commit command in a sentence of its own: `git commit --cleanup=verbatim -F <file>` for a message
+  that holds a caller's body, `git commit -F <file>` for every other message. A remark of the caller's
+  prompt about the call's timing, such as that review comes next, is never stated in a title or a body
+  the agent writes, while a caller's body is still kept byte for byte. The `commit-message-guidelines`
+  skill says the same of any message written from the staged diff.
+- **devkit-compozy** 0.8.5: the generated `commit-and-pr` seat carries the agent's new text.
+- Repository: tests in `change-loop-remote-state-locate.test.mjs` pin the new rules and five clauses
+  of the agent and the skill that had no test.
+
+## 0.71.0 — the short script asks your plan approval, and product code stays closed until you give it
+
+- **devkit-openspec** 0.65.0: a `devkit-lite` change opened from this release on follows flow version 3, which
+  has an `approval` stage after `tasks`: once the plan is written, `change-loop.mjs next` ends
+  `waiting-for-owner` and hands no implementer, the guard refuses product code to the main session and
+  to every agent until `approval.md` says `- Status: APPROVED`, and `deliver-check` answers
+  `stop-plan-approval`. The approval records the plan's digest (`- Plan:`) and, with a release note,
+  its hash, with no `- Readiness:` line; `change-loop.mjs record-approval`, the CompozyOS driver and a
+  roadmap run record it by the same paths as the full script's. An edit of a plan file or of
+  `release.md` after the approval, before or after the work started, asks for it again; a ticked task
+  or the evidence does not. A change open on flow version 1 or 2 is asked nothing new and keeps its
+  code open (ADR 0052, amending ADR 0016).
+
+## 0.70.0 — the roadmap panel counts the work, names each card's machine and says who owes the next action
+
+- **devkit-panel** 0.6.0: the roadmap panel draws, under the Now box, one line of five counts over every
+  roadmap (`entregues · trabalhando · esperando você · na fila · esperando outra change`, in English
+  `delivered · working · waiting for you · in line · waiting on another change`), and after the last
+  board the line `quem deve: você (n) · agentes (m)` (`who owes: you (n) · agents (m)`), n the changes
+  waiting for you and m the other changes in progress. Every card of this clone under In progress ends
+  with this machine's name and `Abrir` (`Open`), which shows that change's panel in the pane; a card on
+  another machine still reads `aberta em <machine>`, with no press. The pane reads the machine's name
+  with `hostname` once when it opens, keeps it in memory only and draws it only on the pane:
+  `/devkit-panel status` and the status tool print `esta máquina` (`this machine`), as the pane does
+  when the name cannot be read. The card's time in its state is unchanged.
+- Repository: the pack's README names the new lines and the new read.
+
+## 0.69.1 — devkit-reviews fails on a train_head value the delivery checker refuses
+
+- **devkit-openspec** 0.64.1: with the train on, `devkit-reviews` (`deliver-check.mjs --ci`) now fails a
+  change on a devkit script whose `openspec/config.yaml` declares a `devkit.delivery.train_head`
+  value the delivery checker refuses (a quote it never closes, or a `|`), with or without an added
+  decision record: item 1 is open and its reason names the setting and the value, in the words the
+  local checker refuses it with. CI judged that value as no key before, so a pull request passed with
+  a configuration the local loop reports as an error. A project with no train, no key or an accepted
+  value, and a change on another script, are judged as before.
+
+## 0.69.0 — changes of a roadmap run that edit the same function, requirement, test file or message key get one read-only mediator per group
+
+- **devkit-openspec** 0.64.0: `roadmap-loop.mjs` reads each queued plan's edit sets (functions, spec
+  requirements, test files and message keys, beside the paths) through one reader, which `siblings`
+  and the new overlap check share. `siblings` now also lists a queued change that shares a function,
+  a requirement, a test file or a message key, and its `- Siblings:` line names the first shared path
+  or item. The new verb `overlaps --change <id>` gives the groups of changes that share an edit and
+  says which one needs a mediator; `overlap-record --change <id> --group <key> --file <text>` keeps the
+  mediator's map in a file of its own beside the run file (`roadmap-overlaps.json`, or
+  `roadmap-overlaps-<name>.json` for a named roadmap), one entry per group, under its own lock; an
+  entry stays as the prior map of a group that changed until that group's new map is recorded, and
+  goes when a member merges and no group needs it. The run file gains no field. The new agent `overlap-mediator` (haiku; Read, Glob and Grep only)
+  proposes a landing order, the shared helper one member owns and what moved when a plan changed; it
+  writes no file, and no approval, retro answer or order is ever taken from it. A tick's session runs
+  the check at the start of a drive and after each planner hand-off, and its hand-off lock lets the
+  mediator through for the claimed change only.
+- Repository: `docs/roles.md` gains the `overlap-mediator` role; the flow page, the pack README and
+  the catalog name the new verbs and the agent.
+
 ## 0.68.9 — The checkers read fenced blocks as CommonMark does
 
 - **devkit-openspec** 0.63.8: `deliver-check.mjs` reads a fenced block of `tasks.md`, of the evidence's Gates

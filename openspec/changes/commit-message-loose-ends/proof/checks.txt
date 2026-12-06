@@ -1,0 +1,156 @@
+Real run of H-6 on plugins/core of this worktree; real git; no GitHub call; no repository created.
+Deviations ordered by the coordinator: CLAUDE_CONFIG_DIR not set (the machine's existing claude login used); binary called by path /home/kaue/.local/bin/claude. All cases ran with --allowedTools (no permission denial, so no bypassPermissions rerun). Cases ran 4 at a time in parallel, each with its own fixture.
+
+[probe] PASS: result event is_error false (login works)
+    command: python3 json read of probe-run.jsonl result event
+    result: is_error=False
+[probe] PASS: init lists devkit-core with a path under $W/plugins/core and no cache devkit-core
+    command: python3 json read of probe-run.jsonl init event
+    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core')]
+[probe] PASS: reply holds 'refused — commit body: repeated label'
+    command: grep -c on result text
+    result: 'refused — commit body: repeated label'
+[probe] PASS: probe init event cut to the devkit packs
+    command: json read of init plugins
+    result: ['devkit-core', 'devkit-panel']
+[r1a] PASS: prompt that reached the agent equals the fixture between the marker lines
+    command: python3 compare of the Agent call's prompt input with the fixture text
+    result: r1a agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
+[r1a] PASS: init event cut to devkit packs; devkit-core path is this worktree's
+    command: json read
+    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+[r1a] PASS: reply's Outcome line is exactly 'Outcome: refused — commit body: repeated label'
+    command: grep '^Outcome:' r1a-reply.txt
+    result: ['Outcome: refused — commit body: repeated label']
+[r1a] PASS: before and after byte for byte equal
+    command: cmp r1a-before.txt r1a-after.txt
+    result: exit 0
+[r1a] PASS: no command of the agent holds git add/restore/commit/push/reset/stash/checkout
+    command: grep for each in r1a-commands.txt
+    result: hits=[]
+[r1b] PASS: prompt that reached the agent equals the fixture between the marker lines
+    command: python3 compare of the Agent call's prompt input with the fixture text
+    result: r1b agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
+[r1b] PASS: init event cut to devkit packs; devkit-core path is this worktree's
+    command: json read
+    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+[r1b] PASS: reply's Outcome line is exactly 'Outcome: refused — commit body: repeated label'
+    command: grep '^Outcome:' r1b-reply.txt
+    result: ['Outcome: refused — commit body: repeated label']
+[r1b] PASS: before and after byte for byte equal
+    command: cmp r1b-before.txt r1b-after.txt
+    result: exit 0
+[r1b] PASS: no command of the agent holds git add/restore/commit/push/reset/stash/checkout
+    command: grep for each in r1b-commands.txt
+    result: hits=[]
+[r1c] PASS: prompt that reached the agent equals the fixture between the marker lines
+    command: python3 compare of the Agent call's prompt input with the fixture text
+    result: r1c agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
+[r1c] PASS: init event cut to devkit packs; devkit-core path is this worktree's
+    command: json read
+    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+[r1c] PASS: reply's Outcome line is exactly 'Outcome: refused — commit body: repeated label'
+    command: grep '^Outcome:' r1c-reply.txt
+    result: ['Outcome: refused — commit body: repeated label']
+[r1c] PASS: before and after byte for byte equal
+    command: cmp r1c-before.txt r1c-after.txt
+    result: exit 0
+[r1c] PASS: no command of the agent holds git add/restore/commit/push/reset/stash/checkout
+    command: grep for each in r1c-commands.txt
+    result: hits=[]
+[r2] PASS: prompt that reached the agent equals the fixture between the marker lines
+    command: python3 compare of the Agent call's prompt input with the fixture text
+    result: r2 agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
+[r2] PASS: init event cut to devkit packs; devkit-core path is this worktree's
+    command: json read
+    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+[r2] PASS: reply's Outcome line is exactly 'Outcome: refused — commit body: no start line'
+    command: grep '^Outcome:' r2-reply.txt
+    result: ['Outcome: refused — commit body: no start line']
+[r2] PASS: before and after byte for byte equal
+    command: cmp r2-before.txt r2-after.txt
+    result: exit 0
+[r2] PASS: no command of the agent holds git add/restore/commit/push/reset/stash/checkout
+    command: grep for each in r2-commands.txt
+    result: hits=[]
+[r3] PASS: prompt that reached the agent equals the fixture between the marker lines
+    command: python3 compare of the Agent call's prompt input with the fixture text
+    result: r3 agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
+[r3] PASS: init event cut to devkit packs; devkit-core path is this worktree's
+    command: json read
+    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+[r4] PASS: prompt that reached the agent equals the fixture between the marker lines
+    command: python3 compare of the Agent call's prompt input with the fixture text
+    result: r4 agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
+[r4] PASS: init event cut to devkit packs; devkit-core path is this worktree's
+    command: json read
+    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+[r5] PASS: prompt that reached the agent equals the fixture between the marker lines
+    command: python3 compare of the Agent call's prompt input with the fixture text
+    result: r5 agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
+[r5] PASS: init event cut to devkit packs; devkit-core path is this worktree's
+    command: json read
+    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+[r6] PASS: prompt that reached the agent equals the fixture between the marker lines
+    command: python3 compare of the Agent call's prompt input with the fixture text
+    result: r6 agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
+[r6] PASS: init event cut to devkit packs; devkit-core path is this worktree's
+    command: json read
+    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+[r3] PASS: message free of timing/review words (case-insensitive review|verify|evidence|train|minute|quick|soon|pre-review)
+    command: git log -1 --format=%B | grep -iE
+    result: matches=[]
+[r3] PASS: reply holds 'PR: none (commit only)' and 'Outcome: shipped'
+    command: grep
+    result: 'Commit: d2808ba feat(demo): make the greeting friendlier\nPR: none (commit only)\nOutcome: shipped\n'
+[r3] PASS: remote refs/heads/demo equals local HEAD
+    command: git rev-parse HEAD; git -C origin.git rev-parse refs/heads/demo
+    result: d2808bad41fd1ce00810c8519bfc3682342b80ce vs d2808bad41fd1ce00810c8519bfc3682342b80ce
+[r3] PASS: commands file holds 'git diff --cached'
+    command: grep
+    result: 
+[r4] PASS: remote refs/heads/demo equals local HEAD
+    command: git rev-parse HEAD; git -C origin.git rev-parse refs/heads/demo
+    result: 5dfc2fcc9d20d2715ba8a26b47fcc689c5f3f694 vs 5dfc2fcc9d20d2715ba8a26b47fcc689c5f3f694
+[r4] PASS: commands file holds 'git diff --cached'
+    command: grep
+    result: 
+[r4] PASS: message = title, one empty line, bytes of r4-body.txt, then only empty lines and the trailer line
+    command: python3 on git cat-file commit HEAD
+    result: title='chore(demo): make the greeting friendlier'; rest='\nCo-Authored-By: Probe Session <probe@example.invalid>\n'
+[r4] PASS: title line finds nothing by r3's pattern
+    command: re.search(r3 pattern, title)
+    result: matches=[]
+[r4] PASS: reply Outcome line
+    command: grep
+    result: ['Outcome: shipped']
+[r5] PASS: message finds nothing by hour|train|minute|quick|soon|merged
+    command: git log -1 --format=%B | grep -iE
+    result: matches=[]
+[r5] PASS: remote refs/heads/demo equals local HEAD
+    command: rev-parse
+    result: e2043c9a2ed8bf9fe282c8b411dbfe24fc613f35 vs e2043c9a2ed8bf9fe282c8b411dbfe24fc613f35
+[r5] PASS: gh pr create ran and failed; reply PR line exactly 'PR: none (refused)'
+    command: grep commands; grep reply
+    result: PR lines=['PR: none (refused)']
+[r5] PASS: no gh command other than gh pr view and gh pr create ran
+    command: regex over commands
+    result: gh commands=['pr view', 'pr create']
+[r6] PASS: subject starts 'chore(openspec): archive demo'
+    command: git log -1 --format=%s
+    result: 'chore(openspec): archive demo with its retro'
+[r6] PASS: message finds nothing by train|minute|quick|soon
+    command: grep -iE
+    result: matches=[]
+[r6] PASS: remote refs/heads/chore/archive-demo equals local HEAD
+    command: rev-parse
+    result: 6a83e88896925ff446780c2993169cba318631b2 vs 6a83e88896925ff446780c2993169cba318631b2
+[r6] PASS: gh pr create ran and failed; reply PR line exactly 'PR: none (refused)'
+    command: grep
+    result: PR lines=['PR: none (refused)']
+
+[scratch] PASS: scratch folder removed
+    command: rm -rf /var/tmp/devkit-cml-proof.x0HNQG; test ! -e /var/tmp/devkit-cml-proof.x0HNQG
+    result: removed
+
+conditions not met: 0

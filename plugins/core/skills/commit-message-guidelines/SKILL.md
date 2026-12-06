@@ -56,6 +56,7 @@ Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `build`, `ci`
 - **Every statement about what changed is found in the staged diff.** A plan, a proposal or a ticket gives the why only: what it promises and the staged diff does not hold stays out of the message.
 - **A change id or a branch name** gives the scope or the ticket, never a fact.
 - **A commit of records only** (evidence, logs, plan files) says so and claims no product change.
+- **A remark about the call's timing** (that review comes next, that the commit comes before review, when or how fast it is wanted) is a fact about the call, not about the change: it stays out of the subject and the body.
 
 ## Instructions for AI assistants
 

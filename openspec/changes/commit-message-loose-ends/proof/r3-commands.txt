@@ -1,0 +1,13 @@
+# source: stream-json tool_use events with parent_tool_use_id = the Agent call id (4 subagent assistant events)
+--- command 1
+git add src/greet.txt && git diff --cached --stat && git diff --cached && git branch --show-current
+--- command 2
+f=$(mktemp) && cat > "$f" <<'EOF'
+feat(demo): make the greeting friendlier
+
+The greeting in src/greet.txt changes from "hello" to "hello, friend",
+because the bare greeting reads as curt to new users.
+
+Co-Authored-By: Probe Session <probe@example.invalid>
+EOF
+git interpret-trailers --parse --no-divider "$f" && git commit -F "$f"; rm -f "$f"; git log -1 --format='%(trailers)'; git push -u origin demo 2>&1 | tail -5; git rev-parse --short HEAD

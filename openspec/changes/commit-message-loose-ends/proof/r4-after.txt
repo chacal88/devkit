@@ -1,0 +1,24 @@
+### git rev-parse HEAD
+5dfc2fcc9d20d2715ba8a26b47fcc689c5f3f694
+
+### git for-each-ref origin
+refs/heads/demo 5dfc2fcc9d20d2715ba8a26b47fcc689c5f3f694
+refs/heads/main 72c3b71f0c479f2a558e7ac2840683068973f66a
+
+### git diff --cached
+
+### git diff
+
+### git status --short
+
+### git log -1 --format=%B
+chore(demo): make the greeting friendlier
+
+Greetings read as curt to new users.
+Review runs next; this commit lands before it.
+
+Keep the friendly tone.
+
+Co-Authored-By: Probe Session <probe@example.invalid>
+
+

@@ -1,0 +1,5 @@
+env TMPDIR=/var/tmp/lpa node scripts/test-suite.mjs --concurrency=2 plugins/openspec/hooks/test-suite.test.mjs plugins/openspec/hooks/delivery-train-depart.test.mjs (the two files that failed in gate-1.12.txt under the long TMPDIR /var/tmp/devkit-lite-plan-approval: the runner's run root would take 93 bytes, over 71); load at start: 9.51 14.11 14.45 4/2564 317095
+=== plugins/openspec/hooks/test-suite.test.mjs: pass 44.3s
+=== plugins/openspec/hooks/delivery-train-depart.test.mjs: pass 212.9s
+suite: 2 files, 167 tests, 167 pass, 0 fail, 212.9s, concurrency 2
+exit 0

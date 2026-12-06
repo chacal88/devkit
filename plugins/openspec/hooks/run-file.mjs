@@ -2,11 +2,11 @@
 // git directory. Moved here from `change-loop.mjs`, where they now also carry `placed`, so that `change-loop.mjs` (the place of a change) and `roadmap-loop.mjs` (the run) read it alike;
 // `roadmap-loop.mjs` re-exports `readRun` and `runFilePath`.
 
-import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync, mkdirSync, writeFileSync, renameSync, rmSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { loadavg, cpus } from 'node:os';
 import { isChangeId, isRoadmapName, listRoadmaps, roadmapOfId, mainCheckout, commonDirOf, localRunFilePath, localRunFiles, CLAIM_STALE_MS, claimStaleMs, execGit } from './guard.mjs';
-import { LoopUsageError } from './change-loop.mjs'; // used only when a function runs, so the import cycle is harmless
+import { LoopUsageError, withLockFile } from './change-loop.mjs'; // used only when a function runs, so the import cycle is harmless
 import { readSlots } from './test-slots.mjs'; // the machine's test ledger, read-only
 
 // The common git directory, the run files and `conductedOf`-style reads of the clone live in guard.mjs (they read files only); this module re-exports them.
@@ -156,6 +156,59 @@ const stringOrNull = (v) => (typeof v === 'string' ? v : null);
 
 function claimOf(v) {
   return isObject(v) && typeof v.session === 'string' ? { session: v.session, at: stringOrNull(v.at), heartbeat: stringOrNull(v.heartbeat) } : null;
+}
+
+// An overlap entry (overlap-mediator H-6) is kept only when its members are two or more distinct change ids, sorted, joined by `+` into its key; its fingerprints are 16 hexadecimal characters, one per member; its map is a text of at most 4000 characters.
+const OVERLAP_MAP_MAX = 4000;
+function overlapEntryOf(key, value) {
+  if (!isObject(value) || !Array.isArray(value.members) || value.members.length < 2 || !value.members.every(isChangeId)) return null;
+  const members = value.members;
+  if (new Set(members).size !== members.length || members.join('+') !== key || [...members].sort().join('+') !== key) return null;
+  const prints = value.fingerprints;
+  if (!isObject(prints) || Object.keys(prints).length !== members.length || !members.every((m) => typeof prints[m] === 'string' && /^[0-9a-f]{16}$/.test(prints[m]))) return null;
+  if (typeof value.map !== 'string' || value.map.length > OVERLAP_MAP_MAX) return null;
+  if (value.at !== null && typeof value.at !== 'string') return null;
+  return { members: [...members], fingerprints: Object.fromEntries(members.map((m) => [m, prints[m]])), map: value.map, at: value.at };
+}
+
+// The overlaps file (overlap-mediator H-6), in the run file's folder and no run's bookkeeping: `roadmap-run.json` gives `roadmap-overlaps.json` and `roadmap-run-<name>.json` gives `roadmap-overlaps-<name>.json`.
+// The name has no `roadmap-run-` prefix, so `runFiles` and `localRunFiles` never list it as a run.
+export function overlapFilePath(runFile) {
+  const base = basename(runFile);
+  if (!base.startsWith('roadmap-run')) throw new Error(`${base} is not a run file name: it does not start with roadmap-run`);
+  return join(dirname(runFile), base.replace(/^roadmap-run/, 'roadmap-overlaps'));
+}
+
+// { <key>: entry }: each entry of the file's `overlaps` object that is whole; none when the file is missing, broken or of another shape.
+export function readOverlaps(file) {
+  let parsed;
+  try { parsed = JSON.parse(readFileSync(file, 'utf8')); } catch { return {}; }
+  if (!isObject(parsed) || !isObject(parsed.overlaps)) return {};
+  const kept = {};
+  for (const [key, v] of Object.entries(parsed.overlaps)) { const entry = overlapEntryOf(key, v); if (entry) kept[key] = entry; }
+  return kept;
+}
+
+// Read, change and write the overlaps file under its own lock, as `updateRun` does the run file's (the one lock mechanism, `withLockFile`): `change` receives the map and may return a new one; the map written is returned.
+// `times` is the lock's timings, `{ stepMs, waitMs, staleMs }`, which the caller passes (`LOCK` of roadmap-loop.mjs).
+export function updateOverlaps(file, change, { times, sleep } = {}) {
+  mkdirSync(dirname(file), { recursive: true });
+  return withLockFile({
+    ...times, lock: runLockPath(file), sleep,
+    timeout: () => new LoopUsageError('the overlaps file is locked by another call'),
+  }, () => {
+    const map = readOverlaps(file);
+    const next = change(map) ?? map;
+    const temporary = `${file}.${process.pid}.tmp`;
+    try {
+      writeFileSync(temporary, `${JSON.stringify({ version: 1, overlaps: next, updatedAt: new Date().toISOString() }, null, 2)}\n`);
+      renameSync(temporary, file);
+    } catch (e) {
+      rmSync(temporary, { force: true }); // the map is written whole or not at all
+      throw e;
+    }
+    return next;
+  });
 }
 
 // task { id, cron, at }, ended { why, at, task }, queue [id], claims { <id>: { session, at, heartbeat } }, holds { <id>: { kind, at, recheckAt, params } },

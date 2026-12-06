@@ -1,6 +1,6 @@
 name: devkit-lite
 version: 2
-description: devkit for small, contained changes - requirements (grill) → proposal → (optional spec delta) → tasks → apply (TDD) → evidence + review before the PR. No readiness gate, no separate plan approval.
+description: devkit for small, contained changes - requirements (grill) → proposal → (optional spec delta) → tasks → owner's plan approval (flow version 3 and later) → apply (TDD) → evidence + review before the PR. No readiness gate; the plan approval is asked from flow version 3.
 artifacts:
   - id: requirements
     generates: requirements.md
@@ -335,6 +335,39 @@ artifacts:
       Gate: `openspec validate <id> --type change --strict` passes.
     requires:
       - proposal
+
+  - id: approval
+    generates: approval.md
+    description: The owner's approval of the plan, recorded from the owner's own message (flow version 3 and later)
+    template: approval.md
+    instruction: |
+      Role: owner. Skills: none.
+
+      This stage applies to a change on flow version 3 or later of this script (`x-devkit-flow` in
+      `.openspec.yaml`); a change on flow version 1 or 2 asks no plan approval and skips it.
+
+      The file's first line is the stage header of the template:
+      `<!-- devkit-stage approval result=pending attempt=1 commit=none -->`. Keep it first. When the stage's
+      gate is met, set `result` to `passed` (or `failed`, or `not-applicable` with one line in the body
+      saying why), `attempt` to 1 on the first write and to one more than the replaced header's on a
+      rewrite, and `commit` to `git rev-parse HEAD`.
+
+      Only the owner approves. Show the owner the plan in five parts, at most 12 lines: the proposal's
+      What Changes, the acceptance criteria, the phases of the tasks, the files touched and the risks
+      (no design and no decisions), and ask for approval. Only when the owner's own message approves,
+      write approval.md in exactly this form, with the stage header first and `<plan digest>` the plan
+      digest that the loop prints as `detail.plan` (and `deliver-check` as `next.plan`):
+      `# Plan approval: <id>`, then the lines `- Status: APPROVED`, `- Plan: <plan digest>`,
+      `- Release note: <hash>` when the change has a release.md (the hash `next.release` carries),
+      `- Date: <YYYY-MM-DD>` and `- Owner's words: "<the owner's message, up to 200 characters>"`.
+      The file has no `- Readiness:` line: this script has no readiness stage.
+      Never write it from your own reading, from another role's report or without the owner's message.
+      An edit of proposal.md, tasks.md, a spec delta or release.md after the approval makes it stale,
+      also after the implementation started: ask the owner again. A ticked task and evidence.md do not.
+
+      Gate: the approval came from the owner's own message.
+    requires:
+      - tasks
 
   - id: unit-tests
     generates: unit-tests.md

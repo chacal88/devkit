@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "script": "devkit-lite",
   "ceilings": { "default": 3 },
   "stages": [
@@ -14,6 +14,8 @@
       "helpers": ["openspec-validator"], "part": "plan", "title": { "en": "Specs", "pt-BR": "Specs" } },
     { "id": "tasks", "source": "artifact", "file": "tasks.md", "role": "change-planner", "skills": [],
       "helpers": ["openspec-validator"], "part": "plan", "title": { "en": "Tasks", "pt-BR": "Tarefas" } },
+    { "id": "approval", "source": "artifact", "file": "approval.md", "role": "owner", "owner": true, "skills": [], "part": "plan",
+      "staleAfter": ["proposal", "specs", "tasks"], "title": { "en": "Owner's approval", "pt-BR": "Aprovação do dono" } },
     { "id": "implementation", "source": "tasks", "role": "tdd-implementer",
       "skills": ["test-driven-development", "systematic-debugging"], "part": "build",
       "title": { "en": "Implementation", "pt-BR": "Implementação" } },
