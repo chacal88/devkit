@@ -141,19 +141,19 @@ use `plan-only` in another sense and are not touched.
 
 ## 1. The seeds sentence, its tests and the flow page
 
-- [ ] 1.1 Extend `severalRepo` with `files` and add T1 to T8 of H-2 in
+- [x] 1.1 Extend `severalRepo` with `files` and add T1 to T8 of H-2 in
   `plugins/openspec/hooks/deliver-check-cli.test.mjs`, before any code change. Check:
   `git diff -U0 plugins/openspec/hooks/deliver-check-cli.test.mjs` shows no removed line other than
   the one `severalRepo` signature line and its `gitRepo` call line, and eight new `test(` names starting
   `setup-pr-plan-only-seeds AC-`.
-- [ ] 1.2 Red run: `node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/deliver-check-cli.test.mjs`
+- [x] 1.2 Red run: `node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/deliver-check-cli.test.mjs`
   (with the machine prefix) fails exactly T1, T2 and T6, each on the missing sentence, and passes every
   other test of the file. Save its output as `proof/red-run.txt`.
-- [ ] 1.3 Write H-1 in `plugins/openspec/hooks/deliver-check.mjs`. Check: the same run as 1.2 passes
+- [x] 1.3 Write H-1 in `plugins/openspec/hooks/deliver-check.mjs`. Check: the same run as 1.2 passes
   every test of the file, T1 to T8 and the four tests of H-4 included; `git diff
   plugins/openspec/hooks/deliver-check.mjs` touches only `runSeveral` and the one constant beside it,
   and adds no `import` line.
-- [ ] 1.4 Write H-3 in `docs/openspec-flow.md`. Check: `grep -c "roadmap seeds" docs/openspec-flow.md`
+- [x] 1.4 Write H-3 in `docs/openspec-flow.md`. Check: `grep -c "roadmap seeds" docs/openspec-flow.md`
   prints 2; `grep -c "move the plan-only folders to their own PR" docs/openspec-flow.md` prints 0;
   `grep -n "never past a ruleset that is on" docs/openspec-flow.md` finds the error-table row; `python3
   scripts/check.py` exits 0.
