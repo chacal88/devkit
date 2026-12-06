@@ -35,7 +35,7 @@ V-1, in `## Method`, the `Always:` list: a new bullet directly after the bullet 
 blank line and `Per kind of surface touched:`, on one line:
 
 ```
-- **Each variant of a criterion is proven on its own.** A criterion that names alternatives ("a change or an archive", a list of states, types or sources) has one variant per alternative; a combination of two lists is a variant only when the criterion names the combination. Each variant needs its own proof: a test or a run that exercises that variant. Reading code, a diff or an agent's text proves no behaviour; for a criterion about a file's text, a command that checks that variant's text counts. A variant left to reading that the environment could have proven (a test or a run could exercise it here) is a defect: the proof reads `fail: <variant>: proven only by reading` and the outcome is `defect-found`. A variant the environment cannot produce reads `no proof: <variant>: <reason>`, which alone is not a failure.
+- **Each variant of a criterion is proven on its own.** A criterion that names alternatives ("a change or an archive", a list of states, types or sources) has one variant per alternative; a combination of two lists is a variant only when the criterion names the combination. Each variant needs its own proof: a test or a run that exercises that variant. Reading code, a diff or an agent's text proves no behaviour; for a criterion about a file's text, a command that checks that variant's text counts. A variant left to reading that the environment could have proven (a test or a run could exercise it here) is a defect: the proof reads `fail: <variant>: proven only by reading` and the outcome is `defect-found`, with the criterion row's last cell reading `fail: <variant>: proven only by reading`, naming the unproven variant. A variant the environment cannot produce reads `no proof: <variant>: <reason>`, which alone is not a failure; when it is the worst result, the criterion row's last cell reads `no proof: <variant>: <reason>` likewise.
 ```
 
 V-2, in `## Delivers`, item 1: append to the end of the bullet that starts `- A table with one row per
@@ -43,7 +43,7 @@ acceptance criterion:` (line 64), after `never leave a criterion without a row.`
 space before it:
 
 ```
-A criterion with variants keeps one row: its proof cell names each variant with its proof, and its last cell holds the worst result among them (`fail`, then `no proof`, then `pass`), so it starts with `pass` only when every variant is proven.
+A criterion with variants keeps one row: its proof cell names each variant with its proof, and its last cell holds the worst result among them (`fail`, then `no proof`, then `pass`), so it starts with `pass` only when every variant is proven. When a variant fails, the last cell reads `fail: <variant>: proven only by reading`, naming the unproven variant, never a bare `fail`; when `no proof` is the worst result it reads `no proof: <variant>: <reason>`, likewise naming the variant.
 ```
 
 `## Returns` is not edited: `defect-found` and "Criteria with "no proof" still count as verified" already
@@ -58,14 +58,14 @@ P-1, in step 4: a new sub-bullet directly after the bullet that starts ``   - `t
 (line 36), indented three spaces as its siblings, on one line:
 
 ```
-   - **Each variant of a criterion has its proof.** An acceptance criterion that names alternatives ("a change or an archive", a list of states, types or sources) has one variant per alternative; a combination of two lists is a variant only when the criterion names the combination. The plan's test table names, for each variant, the test or the real run that covers it; one test serves several variants only when it asserts each. A variant no test can cover takes a real run or a named command, never reading the code.
+   - **Each variant of a criterion has its proof.** An acceptance criterion that names alternatives ("a change or an archive", a list of states, types or sources) has one variant per alternative; a combination of two lists is a variant only when the criterion names the combination. The plan's test table names, for each variant, the test or the real run that covers it; one test serves several variants only when it asserts each, and that test's row in the test table says it asserts each of them. A variant no test can cover takes a real run or a named command, never reading the code.
 ```
 
 P-2, in step 5: a new line directly after `   - Every acceptance criterion is covered by at least one task.`
 (line 45):
 
 ```
-   - Every variant of every acceptance criterion has its own test, real run or command in the test table.
+   - Every variant of every acceptance criterion has its own test, real run or command in the test table, and a test shared by several variants has a row that says it asserts each of them.
 ```
 
 Tests that read this file (`change-loop-compozy.test.mjs`, `release-note.test.mjs`, `validate-type.test.mjs`)
@@ -102,6 +102,8 @@ the same text. Layer: the agents' text. Suite: deliver-check.` Helpers: `const e
 '..', path), 'utf8').replace(/\s+/g, ' ');`. Each test loops over the role's three copies and, for each
 `[what, part]` pair below, asserts `evntText(path).includes(part)` with the message `` `${path} names
 ${what}` ``; each part is copied verbatim from H-1 or H-2.
+
+The test table lives in this `tasks.md` (devkit-lite plans have no `design.md`):
 
 | Test | AC | What it asserts, one assertion per variant | Mutation (task 1.5) |
 |---|---|---|---|

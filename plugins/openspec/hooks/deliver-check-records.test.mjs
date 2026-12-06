@@ -660,12 +660,19 @@ test('evidence-variant-needs-test AC-1 AC-4 T1 change-planner and its copies nam
     ['the combination', 'a combination of two lists is a variant only when the criterion names the combination'],
     ['the test table', 'The plan\'s test table names, for each variant, the test or the real run that covers it'],
     ['one test for several variants', 'one test serves several variants only when it asserts each'],
+    ['the row of a shared test', 'and that test\'s row in the test table says it asserts each of them'],
     ['a variant no test covers', 'A variant no test can cover takes a real run or a named command, never reading the code'],
     ['the cross-check', 'Every variant of every acceptance criterion has its own test, real run or command in the test table'],
+    ['the cross-check of a shared test', 'a test shared by several variants has a row that says it asserts each of them'],
   ];
   for (const path of evntCopies('change-planner')) {
     for (const [what, part] of parts) assert.ok(evntText(path).includes(part), `${path} names ${what}`);
   }
+  const text = evntText(evntCopies('change-planner')[0]);
+  const rule = text.indexOf('Each variant of a criterion has its proof.');
+  const check = text.indexOf('Every variant of every acceptance criterion has its own test');
+  assert.ok(text.indexOf('4. **Write the artifacts**') < rule && rule < text.indexOf('5. **Cross-check before stopping:**'), 'the rule is in step 4');
+  assert.ok(text.indexOf('5. **Cross-check before stopping:**') < check, 'the cross-check is in step 5');
 });
 
 test('evidence-variant-needs-test AC-2 AC-4 T2 pr-verifier and its copies need a proof that exercises each variant', () => {
@@ -693,9 +700,22 @@ test('evidence-variant-needs-test AC-3 AC-4 T3 pr-verifier and its copies record
     ['the no proof result', 'reads `no proof: <variant>: <reason>`, which alone is not a failure'],
     ['the pass result and the order', worst],
     ['the one row', 'A criterion with variants keeps one row: its proof cell names each variant with its proof'],
+    ['what the environment could have proven', 'A variant left to reading that the environment could have proven (a test or a run could exercise it here) is a defect'],
+    ['what the environment cannot produce', 'A variant the environment cannot produce reads `no proof: <variant>: <reason>`'],
+  ];
+  const method = [
+    ['the failing last cell', 'with the criterion row\'s last cell reading `fail: <variant>: proven only by reading`, naming the unproven variant'],
+    ['the no proof last cell', 'when it is the worst result, the criterion row\'s last cell reads `no proof: <variant>: <reason>` likewise'],
+  ];
+  const delivers = [
+    ['the failing last cell', 'When a variant fails, the last cell reads `fail: <variant>: proven only by reading`, naming the unproven variant, never a bare `fail`'],
+    ['the no proof last cell', 'when `no proof` is the worst result it reads `no proof: <variant>: <reason>`, likewise naming the variant'],
   ];
   for (const path of evntCopies('pr-verifier')) {
-    for (const [what, part] of parts) assert.ok(evntText(path).includes(part), `${path} names ${what}`);
+    const text = evntText(path);
+    for (const [what, part] of parts) assert.ok(text.includes(part), `${path} names ${what}`);
+    for (const [what, part] of method) assert.ok(text.indexOf('## Method') < text.indexOf(part) && text.indexOf(part) < text.indexOf('## Delivers'), `${path} names ${what} under Method`);
+    for (const [what, part] of delivers) assert.ok(text.indexOf('## Delivers') < text.indexOf(part), `${path} names ${what} under Delivers`);
   }
   const [source] = evntCopies('pr-verifier');
   const text = evntText(source);

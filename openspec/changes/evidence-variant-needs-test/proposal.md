@@ -8,7 +8,7 @@ Script: `devkit-lite` (no `design.md`: the how is in `tasks.md`, H-1 to H-6). Pl
 
 ## Why
 
-`train-draft-boarding`'s AC-3 named "a change or an archive", but its plan's test table gave a test
+`train-draft-boarding`'s AC-3 named "a change or an archive", but its plan's test table (in its `tasks.md`) gave a test
 only to the archive variant, its `evidence.md` said the change side rested on reading the code, and
 review round 1 rejected it. Neither the planner nor the verifier is told that each alternative a
 criterion names needs its own proof, so the gap reached the reviewers instead of being closed before
@@ -68,8 +68,8 @@ None.
 - devkit-openspec: tests only (`deliver-check-records.test.mjs`); no hook changes, so no release line.
 - Repository: `scripts/test-map.json` (one link), `.compozy/agents/{change-planner,pr-verifier}/AGENT.md`.
 
-Dependencies: `train-draft-boarding` (archived 2026-12-05, the finding). Decisions cited: ADR 0016
-(the verifier is the only writer of `evidence.md`), ADR 0034 (the release note; no version bump or
+Dependencies: `train-draft-boarding` (archived 2026-12-05, the finding). Decisions cited: ADR 0010 decision 5
+(one writer per gate file: the verifier is the only writer of `evidence.md`), ADR 0034 (the release note; no version bump or
 CHANGELOG line here), ADR 0036 and ADR 0037 (the gate's `--own-files` selection). No open decision
 is inherited and no ADR is added.
 

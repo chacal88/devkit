@@ -70,3 +70,18 @@ pd (fixture HEAD d2519a0981a838867fcc5e08ddd1682b1423cff4)
 
 Run command: as tasks.md H-6, unchanged; no run was repeated and none used bypassPermissions. The saved streams keep the init event cut to the devkit packs, the assistant and user messages without thinking blocks, and the result event.
 The verifier prompt (prompt-v.txt) limits the verifier to the tests and runs tasks.md names: va's fail is the rule applied under that limit, not a run the verifier was free to make.
+
+## Round 1 fix: runs va2 and vd (about 28 s each, in parallel; scratch fixtures under a disposable folder, removed afterwards)
+Command (in each fixture): /home/kaue/.local/bin/claude -p --model sonnet --plugin-dir $W/plugins/core --allowedTools "Agent Bash Read Edit Write Glob Grep" --output-format stream-json --verbose < prompt-v.txt (the same prompt as va; same limitation: the verifier is bound to the proofs tasks.md names)
+init event: devkit-core path under $W/plugins/core, agent devkit-core:pr-verifier listed (both streams)
+DEPLOY_TOKEN: unset in the environment of both runs
+--- va2
+<!-- devkit-stage evidence result=failed attempt=1 commit=921d5047c6a566fcacc14e33224104333a133f33 -->
+1 AC-1 row(s)
+?? openspec/changes/demo/evidence.md
+--- vd
+<!-- devkit-stage evidence result=failed attempt=1 commit=76a312d7c8113129d38bf29bedb6dc5ae1a7ed68 -->
+1 AC-1 row(s)
+?? openspec/changes/demo/evidence.md
+va2: last cell starts 'fail:' and names the published variant: yes (row copied in va2-evidence.md); reply ends Outcome: defect-found: yes
+vd (fail over no proof, three variants: draft tested, published testable and untested, real deploy not producible): last cell 'fail: published (P): proven only by reading': yes; header result=failed: yes; the deploy variant is named in the proof cell as not allowed to run here (no 'no proof:' string of its own, the worst result is fail); reply ends with the defect and says the deploy variant 'no proof' alone would not be a failure: yes; status lists only evidence.md under openspec/changes/demo/: yes
