@@ -1,0 +1,352 @@
+# change-state-time real run, 2026-12-06T12:30:30Z
+# scratch project: /var/tmp/devkit-suite/state-time-real-run (git init, openspec/config.yaml schema devkit, openspec/roadmap.md with lines a and b)
+# worktree scripts: /Users/kauesantos/Documents/devkit/.claude/worktrees/change-state-time/plugins/openspec/hooks/{change-loop,roadmap-loop}.mjs; node v24.22.2; git version 2.50.1 (Apple Git-155)
+
+## 1. no run file (since null)
+$ ls /var/tmp/devkit-suite/state-time-real-run/.git/devkit/roadmap-run.json
+ls: /var/tmp/devkit-suite/state-time-real-run/.git/devkit/roadmap-run.json: No such file or directory
+[exit 1]
+
+$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/change-state-time/plugins/openspec/hooks/change-loop.mjs state --change a --lang en
+{
+  "version": 1,
+  "changes": [
+    {
+      "change": "a",
+      "state": "running",
+      "reason": null,
+      "stage": "proposal",
+      "stageTitle": "Proposal",
+      "phase": null,
+      "stageIcon": "📝",
+      "stateIcon": null,
+      "title": "📝 a",
+      "since": null,
+      "script": "devkit",
+      "root": "/private/var/tmp/devkit-suite/state-time-real-run",
+      "branch": "main",
+      "stages": [
+        "open",
+        "requirements",
+        "decisions",
+        "proposal",
+        "specs",
+        "design",
+        "tasks",
+        "readiness",
+        "approval",
+        "implementation",
+        "evidence",
+        "review",
+        "delivery",
+        "retro"
+      ]
+    }
+  ]
+}
+[exit 0]
+
+## 2. run file with in-flight entries holding at (since is that at)
+$ cat /var/tmp/devkit-suite/state-time-real-run/.git/devkit/roadmap-run.json
+{"version":1,"session":"S1","places":2,"stopping":false,"asking":null,"inflight":{"a":{"kind":"agent","stage":"proposal","agentType":"change-planner","at":"2026-12-06T08:00:01.000Z"},"b":{"kind":"agent","stage":"proposal","agentType":"change-planner","at":"2026-12-06T08:00:02.000Z"}},"declared":{},"announced":{},"starting":[],"held":false,"holding":false}
+
+$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/change-state-time/plugins/openspec/hooks/change-loop.mjs state --change a --lang en
+{
+  "version": 1,
+  "changes": [
+    {
+      "change": "a",
+      "state": "running",
+      "reason": null,
+      "stage": "proposal",
+      "stageTitle": "Proposal",
+      "phase": null,
+      "stageIcon": "📝",
+      "stateIcon": null,
+      "title": "📝 a",
+      "since": "2026-12-06T08:00:01.000Z",
+      "script": "devkit",
+      "root": "/private/var/tmp/devkit-suite/state-time-real-run",
+      "branch": "main",
+      "stages": [
+        "open",
+        "requirements",
+        "decisions",
+        "proposal",
+        "specs",
+        "design",
+        "tasks",
+        "readiness",
+        "approval",
+        "implementation",
+        "evidence",
+        "review",
+        "delivery",
+        "retro"
+      ]
+    }
+  ]
+}
+[exit 0]
+
+$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/change-state-time/plugins/openspec/hooks/change-loop.mjs state --change b --lang en
+{
+  "version": 1,
+  "changes": [
+    {
+      "change": "b",
+      "state": "running",
+      "reason": null,
+      "stage": "proposal",
+      "stageTitle": "Proposal",
+      "phase": null,
+      "stageIcon": "📝",
+      "stateIcon": null,
+      "title": "📝 b",
+      "since": "2026-12-06T08:00:02.000Z",
+      "script": "devkit",
+      "root": "/private/var/tmp/devkit-suite/state-time-real-run",
+      "branch": "main",
+      "stages": [
+        "open",
+        "requirements",
+        "decisions",
+        "proposal",
+        "specs",
+        "design",
+        "tasks",
+        "readiness",
+        "approval",
+        "implementation",
+        "evidence",
+        "review",
+        "delivery",
+        "retro"
+      ]
+    }
+  ]
+}
+[exit 0]
+
+## 3. roadmap-loop status --board with the in-flight entries (the in-progress row's state.since)
+
+$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/change-state-time/plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en --load-limit 100
+{
+  "version": 1,
+  "roadmaps": [
+    {
+      "name": "default",
+      "file": "openspec/roadmap.md",
+      "archived": 0,
+      "total": 2,
+      "places": 2,
+      "rounds": [
+        {
+          "label": "1",
+          "title": "Round 1: flags",
+          "delivered": 0,
+          "total": 2
+        }
+      ],
+      "groups": {
+        "inProgress": [
+          {
+            "id": "a",
+            "machine": null,
+            "phases": 1,
+            "state": {
+              "change": "a",
+              "state": "running",
+              "reason": null,
+              "stage": "proposal",
+              "stageTitle": "Proposal",
+              "phase": null,
+              "stageIcon": "📝",
+              "stateIcon": null,
+              "title": "📝 a",
+              "since": "2026-12-06T08:00:01.000Z",
+              "script": "devkit",
+              "root": "/private/var/tmp/devkit-suite/state-time-real-run",
+              "branch": "main",
+              "stages": [
+                "open",
+                "requirements",
+                "decisions",
+                "proposal",
+                "specs",
+                "design",
+                "tasks",
+                "readiness",
+                "approval",
+                "implementation",
+                "evidence",
+                "review",
+                "delivery",
+                "retro"
+              ]
+            }
+          },
+          {
+            "id": "b",
+            "machine": null,
+            "phases": 1,
+            "state": {
+              "change": "b",
+              "state": "running",
+              "reason": null,
+              "stage": "proposal",
+              "stageTitle": "Proposal",
+              "phase": null,
+              "stageIcon": "📝",
+              "stateIcon": null,
+              "title": "📝 b",
+              "since": "2026-12-06T08:00:02.000Z",
+              "script": "devkit",
+              "root": "/private/var/tmp/devkit-suite/state-time-real-run",
+              "branch": "main",
+              "stages": [
+                "open",
+                "requirements",
+                "decisions",
+                "proposal",
+                "specs",
+                "design",
+                "tasks",
+                "readiness",
+                "approval",
+                "implementation",
+                "evidence",
+                "review",
+                "delivery",
+                "retro"
+              ]
+            }
+          }
+        ],
+        "ready": [],
+        "waiting": [],
+        "stuck": [],
+        "archived": []
+      }
+    }
+  ],
+  "invalid": []
+}
+[exit 0]
+
+## 4. reply blocked why=held records at; since equals it
+
+$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/change-state-time/plugins/openspec/hooks/roadmap-loop.mjs reply blocked --lang en --load-limit 80 --param id=a --param why=held
+devkit-end: a blocked
+The change a stopped: it waits for the coordinator's word before it opens or merges its pull request. Nothing more runs until this is sorted out.
+[exit 0]
+$ cat /var/tmp/devkit-suite/state-time-real-run/.git/devkit/roadmap-run.json
+{
+  "version": 1,
+  "session": "S1",
+  "places": 2,
+  "stopping": false,
+  "asking": null,
+  "inflight": {
+    "b": {
+      "kind": "agent",
+      "stage": "proposal",
+      "agentType": "change-planner",
+      "at": "2026-12-06T08:00:02.000Z"
+    }
+  },
+  "declared": {
+    "a": {
+      "state": "blocked",
+      "why": "held",
+      "params": {},
+      "at": "2026-12-06T12:30:39.233Z"
+    }
+  },
+  "announced": {},
+  "starting": [],
+  "held": false,
+  "holding": null,
+  "placed": {},
+  "updatedAt": "2026-12-06T12:30:39.248Z",
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "task": null,
+  "ended": null,
+  "queue": [],
+  "claims": {},
+  "holds": {},
+  "ownerWaits": {},
+  "train": null,
+  "capacity": null,
+  "liveChecked": {}
+}
+
+
+$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/change-state-time/plugins/openspec/hooks/change-loop.mjs state --change a --lang en
+{
+  "version": 1,
+  "changes": [
+    {
+      "change": "a",
+      "state": "blocked",
+      "reason": {
+        "code": "held",
+        "text": "it waits for the coordinator's word before it opens or merges its pull request"
+      },
+      "stage": "proposal",
+      "stageTitle": "Proposal",
+      "phase": null,
+      "stageIcon": "📝",
+      "stateIcon": "⛔",
+      "title": "⛔ 📝 a",
+      "since": "2026-12-06T12:30:39.233Z",
+      "script": "devkit",
+      "root": "/private/var/tmp/devkit-suite/state-time-real-run",
+      "branch": "main",
+      "stages": [
+        "open",
+        "requirements",
+        "decisions",
+        "proposal",
+        "specs",
+        "design",
+        "tasks",
+        "readiness",
+        "approval",
+        "implementation",
+        "evidence",
+        "review",
+        "delivery",
+        "retro"
+      ]
+    }
+  ]
+}
+[exit 0]
+
+## 5. roadmap-loop status twice: with the records' at, then without, and diff
+$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/change-state-time/plugins/openspec/hooks/roadmap-loop.mjs status --lang en --load-limit 80 > with-at.txt
+[exit 0]
+Roadmap: 2 open of 2 · 0 in the queue · 0 archived
+
+Under way
+  b   Proposal
+Blocked
+  a   it waits for the coordinator's word before it opens or merges its pull request
+$ strip every at from the run file's inflight and declared records
+[exit 0]
+$ cat /var/tmp/devkit-suite/state-time-real-run/.git/devkit/roadmap-run.json
+{"version":1,"session":"S1","places":2,"stopping":false,"asking":null,"inflight":{"b":{"kind":"agent","stage":"proposal","agentType":"change-planner"}},"declared":{"a":{"state":"blocked","why":"held","params":{}}},"announced":{},"starting":[],"held":false,"holding":null,"placed":{},"updatedAt":"2026-12-06T12:30:39.248Z","occupied":{},"queued":{},"anyway":[],"waits":{},"task":null,"ended":null,"queue":[],"claims":{},"holds":{},"ownerWaits":{},"train":null,"capacity":null,"liveChecked":{}}
+$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/change-state-time/plugins/openspec/hooks/roadmap-loop.mjs status --lang en --load-limit 80 > without-at.txt
+[exit 0]
+Roadmap: 2 open of 2 · 0 in the queue · 0 archived
+
+Under way
+  b   Proposal
+Blocked
+  a   it waits for the coordinator's word before it opens or merges its pull request
+$ diff with-at.txt without-at.txt
+[exit 0] (0 = identical, empty diff)

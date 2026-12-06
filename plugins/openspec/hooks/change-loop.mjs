@@ -995,30 +995,47 @@ function declaredEnd(declared, lang, id) {
   return { state: 'blocked', reason: blockedReason(lang, declared.why, declared.params, id) };
 }
 
+// The time a state began (change-state-time D-2): a record's `at` that `Date.parse` reads, as an ISO UTC string; anything else (absent,
+// null, a number, an unreadable string) is null, so no time is ever invented. Pure.
+export function sinceOf(at) {
+  if (typeof at !== 'string') return null;
+  const ms = Date.parse(at);
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+}
+
 // The one place a change's state is derived (D-1). `action` is what `decide` gave (or null, or the stand-in of a change the run
 // file lists with no folder); `facts` is `runFactsOf`'s result, or null outside a roadmap run; `id` names the change when there is
-// no action. Pure.
+// no action. `since` is the time of the run-file record the branch that decided the state read (an in-flight entry, a declared end, an
+// owner line, a hold of S13), else null (change-state-time D-1); no clock is read. Pure.
 export function changeState(action, facts = null, { lang, id: given = null } = {}) {
   const l = normalizeLang(lang);
   const id = action?.change ?? given;
   let stage = action?.stage ?? null;
   let stageTitle = action?.stageTitle ?? null;
   let done = endOfAction(action, l, id);
+  let since = null;
   if (facts) { // S1 to S8, first match wins
     const { inflight, declared } = facts;
     const githubWait = action?.kind === 'end' && action.end.state === 'waiting-on-github';
     if (inflight && (inflight.kind === 'wait' || githubWait)) {
       const what = action?.params?.what ?? inflight.what ?? 'merge';
       done = { state: 'waiting-on-github', reason: { code: what, text: render(l, `what.${what}`) } };
+      since = sinceOf(inflight.at);
     } else if (inflight) {
       done = { state: 'running', reason: null };
+      since = sinceOf(inflight.at);
       stage = action?.stage ?? inflight.stage ?? null;
       stageTitle = action?.stageTitle ?? inflight.stage ?? null;
-    } else if (declared) done = declaredEnd(declared, l, id);
-    else if (facts.conducted && facts.line) done = ownerLineEnd(facts.line, l); // S10
-    else if (facts.conducted && facts.claimed) done = action?.kind === 'end' ? done : { state: 'running', reason: null }; // S11
+    } else if (declared) {
+      done = declaredEnd(declared, l, id);
+      since = sinceOf(declared.at);
+    } else if (facts.conducted && facts.line) { // S10
+      done = ownerLineEnd(facts.line, l);
+      since = sinceOf(facts.line.at);
+    } else if (facts.conducted && facts.claimed) done = action?.kind === 'end' ? done : { state: 'running', reason: null }; // S11: a claim's `at` is when a tick took the change, not a state's start
     else if (facts.conducted && HELD_OF_HOLD[facts.hold?.kind]) { // S13
       const code = HELD_OF_HOLD[facts.hold.kind];
+      since = sinceOf(facts.hold.at);
       done = { state: 'running', reason: { code, text: render(l, HELD_TEXT[code], { after: facts.hold.params?.after ?? '' }) } };
     } else if (facts.conducted && (action?.kind !== 'end' || action.end.state === 'waiting-for-owner')) done = { state: 'running', reason: READY(l) }; // S12: a gate no line names yet waits for a tick
     else if (facts.waits || !action || action.kind === 'none') done = { state: 'running', reason: READY(l) };
@@ -1034,7 +1051,7 @@ export function changeState(action, facts = null, { lang, id: given = null } = {
   else if (state === 'running') title = icon ? sessionTitle(icon, id) : null;
   else title = icon ? sessionTitle(icon, id, stateIcon) : sessionTitle(stateIcon, id);
   const phase = typeof action?.detail?.phase === 'number' ? action.detail.phase : null;
-  return { state, reason, stage, stageTitle, phase, stageIcon: icon, stateIcon, title };
+  return { state, reason, stage, stageTitle, phase, stageIcon: icon, stateIcon, title, since };
 }
 
 // ---------------------------------------------------------------- the decision (D-5), pure

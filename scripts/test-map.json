@@ -602,6 +602,7 @@
       "plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs",
       "plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs",
       "plugins/openspec/hooks/change-loop-remote-worker.test.mjs",
+      "plugins/openspec/hooks/change-state-since.test.mjs",
       "plugins/openspec/hooks/change-state-stages.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
@@ -635,6 +636,7 @@
       "plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs",
       "plugins/openspec/hooks/change-loop-remote-worker.test.mjs",
       "plugins/openspec/hooks/change-state-listing.test.mjs",
+      "plugins/openspec/hooks/change-state-since.test.mjs",
       "plugins/openspec/hooks/change-state-stages.test.mjs",
       "plugins/openspec/hooks/compozy-driver.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
@@ -1383,6 +1385,7 @@
     "plugins/openspec/hooks/roadmap-loop-fixtures.mjs": [
       "plugins/openspec/hooks/change-loop-declared-ends.test.mjs",
       "plugins/openspec/hooks/change-loop-declared-rounds.test.mjs",
+      "plugins/openspec/hooks/change-state-since.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",
@@ -1408,6 +1411,7 @@
       "plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs",
       "plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs",
       "plugins/openspec/hooks/change-loop-remote-worker.test.mjs",
+      "plugins/openspec/hooks/change-state-since.test.mjs",
       "plugins/openspec/hooks/change-state-stages.test.mjs",
       "plugins/openspec/hooks/compozy-driver.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-phase.test.mjs",
@@ -1832,6 +1836,7 @@
       "plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs",
       "plugins/openspec/hooks/change-loop-remote-worker.test.mjs",
       "plugins/openspec/hooks/change-state-listing.test.mjs",
+      "plugins/openspec/hooks/change-state-since.test.mjs",
       "plugins/openspec/hooks/change-state-stages.test.mjs",
       "plugins/openspec/hooks/stage-models-retry.test.mjs",
       "plugins/openspec/hooks/stage-models-table.test.mjs",
@@ -1896,6 +1901,7 @@
       "plugins/openspec/hooks/request-file.test.mjs"
     ],
     "plugins/openspec/hooks/roadmap-loop.mjs": [
+      "plugins/openspec/hooks/change-state-since.test.mjs",
       "plugins/openspec/hooks/roadmap-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",

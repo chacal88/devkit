@@ -267,7 +267,7 @@ test('unlocated 1: state lists an unplaced change blocked and every other change
   assert.deepEqual(list[0], before[0], 'a reads as before');
   assert.deepEqual(list[1], {
     change: 'x', state: 'blocked', reason: { code: 'wrong-branch', text: wrongBranchText('en') }, stage: null, stageTitle: null, phase: null,
-    stageIcon: null, stateIcon: '⛔', title: '⛔ x', script: null, root: side, branch: 'side', stages: null,
+    stageIcon: null, stateIcon: '⛔', title: '⛔ x', since: null, script: null, root: side, branch: 'side', stages: null,
   });
 });
 
