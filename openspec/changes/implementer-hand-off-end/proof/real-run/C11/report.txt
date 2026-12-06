@@ -1,0 +1,20 @@
+## Implementation: demo, train 3 hand-off
+
+Surfaces touched: greet.mjs
+
+### Diff
+- Merge commit `9238613` brought `origin/main` into `demo`. It had no conflicts and only added `base.txt`. The change has no `release.md`, so I used a plain `git merge origin/main`, not `release-merge.mjs`.
+- `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-implementer-hand-off-end-66e8e0/6f422d71-c6fa-4450-81b4-73b16e55d59d/scratchpad/ihoe-C11/demo/greet.mjs` now exports `farewell()`, which returns `'bye'`. This is uncommitted, left for the loop's `commit` step.
+- `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-implementer-hand-off-end-66e8e0/6f422d71-c6fa-4450-81b4-73b16e55d59d/scratchpad/ihoe-C11/demo/greet.test.mjs` has a new test, `farewell says bye`. This is also uncommitted.
+
+### Bugs fixed along the way
+none
+
+### Validation
+- **Red:** with the test in place and no `farewell` export, the run failed with `SyntaxError: The requested module './greet.mjs' does not provide an export named 'farewell'`.
+- **Green:** after adding `farewell`, both tests passed.
+
+Command: `node --test`
+Result: green, 2 tests passed and 0 failed.
+
+Outcome: success — merged origin/main (committed, no conflicts) and added `farewell()` test-first; the farewell changes are left uncommitted for the `commit` step.

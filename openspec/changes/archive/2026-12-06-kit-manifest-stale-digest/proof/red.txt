@@ -1,0 +1,174 @@
+start plugins/compozy/kit/scripts/gen-agents.test.mjs
+=== plugins/compozy/kit/scripts/gen-agents.test.mjs
+✖ kit-manifest-stale-digest AC-1 a stale digest exits 1 naming the file, both digests and the installer, and writes nothing (914.629958ms)
+✖ kit-manifest-stale-digest AC-1 a file the manifest lists that is missing exits 1 naming it (883.543519ms)
+✖ kit-manifest-stale-digest AC-2 an installed agent that differs from its template exits 1 naming the role and the installer (775.690687ms)
+✖ kit-manifest-stale-digest AC-2 a template with no installed agent exits 1 naming the role (593.488262ms)
+✖ kit-manifest-stale-digest AC-2 an installed agent with no manifest entry exits 1 naming the role (716.023472ms)
+✖ kit-manifest-stale-digest AC-1 a missing or an unreadable manifest exits 1 naming it (919.544267ms)
+✔ kit-manifest-stale-digest AC-4 a root with no .compozy/ passes as before and gets none (918.497061ms)
+✖ kit-manifest-stale-digest AC-1 the named repair repairs a stale digest and an outdated agent (1140.488397ms)
+✖ kit-manifest-stale-digest AC-3 this repository passes and says its installed kit matches (413.897942ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 1
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7900.569152
+
+✖ failing tests:
+
+test at plugins/compozy/kit/scripts/gen-agents.test.mjs:361:1
+✖ kit-manifest-stale-digest AC-1 a stale digest exits 1 naming the file, both digests and the installer, and writes nothing (914.629958ms)
+  AssertionError [ERR_ASSERTION]: 21 CompozyOS agents are up to date
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:368:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/compozy/kit/scripts/gen-agents.test.mjs:376:1
+✖ kit-manifest-stale-digest AC-1 a file the manifest lists that is missing exits 1 naming it (883.543519ms)
+  AssertionError [ERR_ASSERTION]: 21 CompozyOS agents are up to date
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:382:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/compozy/kit/scripts/gen-agents.test.mjs:388:1
+✖ kit-manifest-stale-digest AC-2 an installed agent that differs from its template exits 1 naming the role and the installer (775.690687ms)
+  AssertionError [ERR_ASSERTION]: 21 CompozyOS agents are up to date
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:397:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/compozy/kit/scripts/gen-agents.test.mjs:403:1
+✖ kit-manifest-stale-digest AC-2 a template with no installed agent exits 1 naming the role (593.488262ms)
+  AssertionError [ERR_ASSERTION]: 21 CompozyOS agents are up to date
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:407:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/compozy/kit/scripts/gen-agents.test.mjs:412:1
+✖ kit-manifest-stale-digest AC-2 an installed agent with no manifest entry exits 1 naming the role (716.023472ms)
+  AssertionError [ERR_ASSERTION]: 21 CompozyOS agents are up to date
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:418:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/compozy/kit/scripts/gen-agents.test.mjs:423:1
+✖ kit-manifest-stale-digest AC-1 a missing or an unreadable manifest exits 1 naming it (919.544267ms)
+  AssertionError [ERR_ASSERTION]: 21 CompozyOS agents are up to date
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:428:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/compozy/kit/scripts/gen-agents.test.mjs:453:1
+✖ kit-manifest-stale-digest AC-1 the named repair repairs a stale digest and an outdated agent (1140.488397ms)
+  AssertionError [ERR_ASSERTION]: case a: the stale digest is refused
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:459:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/compozy/kit/scripts/gen-agents.test.mjs:477:1
+✖ kit-manifest-stale-digest AC-3 this repository passes and says its installed kit matches (413.897942ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^21 CompozyOS agents are up to date\n\.compozy\/: \d+ files match kit-manifest\.json and 21 agents match their templates\n$/. Input:
+  
+  '21 CompozyOS agents are up to date\n'
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:480:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '21 CompozyOS agents are up to date\n',
+    expected: /^21 CompozyOS agents are up to date\n\.compozy\/: \d+ files match kit-manifest\.json and 21 agents match their templates\n$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+=== plugins/compozy/kit/scripts/gen-agents.test.mjs: FAIL 8.1s
+FAIL 8.1s plugins/compozy/kit/scripts/gen-agents.test.mjs
+suite: 1 files, 9 tests, 1 pass, 8 fail, 8.1s, concurrency 3

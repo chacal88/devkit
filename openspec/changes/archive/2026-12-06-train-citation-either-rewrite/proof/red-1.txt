@@ -1,0 +1,170 @@
+start plugins/openspec/hooks/delivery-train-after.test.mjs
+=== plugins/openspec/hooks/delivery-train-after.test.mjs
+✖ delivery-train citations either-rewrite T1: a line that rewrites the commit's record and keeps an earlier record's path passes (6.901618ms)
+✖ delivery-train citations either-rewrite T2: a line that rewrites the commit's record and one earlier record and keeps another's path passes (0.976628ms)
+✔ delivery-train citations either-rewrite T3 (guard of today): an earlier record rewritten in one form only is refused (0.618338ms)
+✖ delivery-train citations either-rewrite T4: an earlier record rewritten on one changed line and kept on another passes (0.705223ms)
+✔ delivery-train citations either-rewrite T5 (guard of today): the mixed line with a changed word is refused (0.50771ms)
+✔ delivery-train citations either-rewrite T6 (guard of today): the mixed line with a number that is not the earlier record's is refused (0.509453ms)
+✔ delivery-train citations either-rewrite T7 (guard of today): in a boarded change's folder the commit's record passes and an earlier record's rewrite is refused (0.671107ms)
+✔ delivery-train citations either-rewrite T8 (guard of today): with no record numbered by the commit the line is refused (0.385744ms)
+✖ delivery-train citations either-rewrite T9: over revisions the join's text of a file with the first two lines passes the join-citations item (90.749734ms)
+✖ delivery-train citations either-rewrite T10a: the renamed record that rewrites one earlier record and keeps another's path passes (113.073796ms)
+✔ delivery-train citations either-rewrite T10b (guard of today): the renamed record with a word changed on that line is refused (101.199817ms)
+✖ delivery-train citations either-rewrite T11: landed is a function read at most once and only where a line needs it (1.083901ms)
+✔ delivery-train citations either-rewrite T12 (guard of today): an earlier record rewritten on a changed line and cited as written on an unchanged line passes (0.478216ms)
+✖ delivery-train citations either-rewrite T13: the earlier records are not listed for a file the commit's record explains, and are for one that needs them (189.928737ms)
+✖ delivery-train citations either-rewrite J1: the real join's mixed lines in a file, in the renamed record and in the change's folder pass devkit-reviews (2202.725284ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 7
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2962.285132
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:1190:1
+✖ delivery-train citations either-rewrite T1: a line that rewrites the commit's record and keeps an earlier record's path passes (6.901618ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1191:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:1194:1
+✖ delivery-train citations either-rewrite T2: a line that rewrites the commit's record and one earlier record and keeps another's path passes (0.976628ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1195:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:1202:1
+✖ delivery-train citations either-rewrite T4: an earlier record rewritten on one changed line and kept on another passes (0.705223ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1203:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:1226:1
+✖ delivery-train citations either-rewrite T9: over revisions the join's text of a file with the first two lines passes the join-citations item (90.749734ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1228:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:1238:1
+✖ delivery-train citations either-rewrite T10a: the renamed record that rewrites one earlier record and keeps another's path passes (113.073796ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1240:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:1252:1
+✖ delivery-train citations either-rewrite T11: landed is a function read at most once and only where a line needs it (1.083901ms)
+  TypeError [Error]: landed is not iterable
+      at Module.citationLinesNumbered (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/deliver-check.mjs:2617:50)
+      at notCalled (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1256:13)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1263:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:1289:1
+✖ delivery-train citations either-rewrite T13: the earlier records are not listed for a file the commit's record explains, and are for one that needs them (189.928737ms)
+  AssertionError [ERR_ASSERTION]: the commit's record alone: no listing per earlier record
+  
+  10 !== 7
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1295:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 10,
+    expected: 7,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:1303:1
+✖ delivery-train citations either-rewrite J1: the real join's mixed lines in a file, in the renamed record and in the change's folder pass devkit-reviews (2202.725284ms)
+  AssertionError [ERR_ASSERTION]: devkit-reviews: train 1 (openspec/trains/1.md, 1 boarded)
+    change alpha (#11, head bf27111): pass
+    6605168 (chore(train): join bf27111 and renumber its release above the train) changes docs/adr/0003-alpha.md, docs/x.md: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/1.md, its folder openspec/trains/1/ and the citations of an ADR numbered at the join
+  fail: 6605168 (chore(train): join bf27111 and renumber its release above the train) changes docs/adr/0003-alpha.md, docs/x.md: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/1.md, its folder openspec/trains/1/ and the citations of an ADR numbered at the join
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1322:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/delivery-train-after.test.mjs: FAIL 3.0s
+FAIL 3.0s plugins/openspec/hooks/delivery-train-after.test.mjs
+suite: 1 files, 15 tests, 7 pass, 8 fail, 3.0s, concurrency 6

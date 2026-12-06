@@ -1,0 +1,23 @@
+start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+✔ conductor skill typed: a listed task with the taskId or the taskId followed by -<n> is the run's task, and a taskId the app gives as taken is created once with the id it offers and reported as given (1.126584ms)
+✔ conductor skill typed: the typed command loads the scheduled-task tools, installs the one task, watches the owner list and says the @run line once (0.228792ms)
+✔ conductor skill tick: the tick part runs tick, carries out its output and drives one claimed change with helper-next, in the background, ending the turn after each hand-off (0.244958ms)
+✔ conductor skill tick: step 3 maps every train-loop end to its train-end kind (0.208541ms)
+✔ conductor skill tick: the retro's retro.md is written with the Write tool, proposals only (0.153625ms)
+✔ conductor skill tick: an action is reported with --after only after its last tool call returned (0.126ms)
+✔ conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run (0.500459ms)
+✔ conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more (0.101875ms)
+✔ conductor skill tick: the tick part reads whole as a file at the note's path, with no skill-dir or setting placeholder (0.130125ms)
+✔ conductor skill never: the Never list allows the one scheduled task of a roadmap run and no other cron, task or change session (0.25675ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.798
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+suite: 1 files, 10 tests, 10 pass, 0 fail, 0.1s, concurrency 3

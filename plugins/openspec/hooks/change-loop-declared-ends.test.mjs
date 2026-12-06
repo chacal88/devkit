@@ -116,6 +116,13 @@ test('coordinator-loop-fixes AC-1 T6 changeState reads a declared pause and a de
 // Invariant: `roadmap-loop.mjs reply` records `run.declared[id]` with the end and gate of the key's DECLARED row.
 // Layer: the loop CLI (`main` of roadmap-loop.mjs) and its run file. Suite: change-loop-declared-ends.
 
+// change-state-time D-4: a declared end records `at`, an ISO time between the command's start and end; the record is compared without it.
+const declaredAt = (root, id, started, ended) => {
+  const { at, ...record } = stateOf(root).declared[id];
+  assert.ok(new Date(at).toISOString() === at && Date.parse(at) >= started && Date.parse(at) <= ended, `at ${at} is an ISO time of the command`);
+  return record;
+};
+
 const roadmapRun = () => {
   const root = projectWith(roadmapText('[ ] a', '[ ] b'));
   putRun(root, { session: 'S1', places: 2, inflight: { a: inFlight(), b: inFlight() } });
@@ -124,22 +131,28 @@ const roadmapRun = () => {
 
 test('coordinator-loop-fixes AC-1 T7 roadmap-loop reply waiting-pause records the wait at the gate of a pause', () => {
   const root = roadmapRun();
+  const started = Date.now();
   const r = cmd(root, ['reply', 'waiting-pause', ...FLAGS, '--param', 'id=a']);
+  const ended = Date.now();
   assert.equal(r.code, 0, r.stdout);
   assert.equal(r.stdout.split('\n')[0], 'devkit-end: a waiting-for-owner');
-  assert.deepEqual(stateOf(root).declared.a, { state: 'waiting-for-owner', why: 'waiting-pause', params: { gate: 'pause' } });
+  assert.deepEqual(declaredAt(root, 'a', started, ended), { state: 'waiting-for-owner', why: 'waiting-pause', params: { gate: 'pause' } });
   assert.equal(stateOf(root).inflight.a, undefined, 'a declared end clears the change');
 });
 
 test('coordinator-loop-fixes AC-1 T8 roadmap-loop reply waiting-owner-decision records the gate decision, and waiting-pr-decision keeps it', () => {
   const root = roadmapRun();
+  const started = Date.now();
   const decision = cmd(root, ['reply', 'waiting-owner-decision', ...FLAGS, '--param', 'id=a', '--param', `decision=${DECISION}`]);
+  const ended = Date.now();
   assert.equal(decision.code, 0, decision.stdout);
   assert.equal(decision.stdout.split('\n')[0], 'devkit-end: a waiting-for-owner');
-  assert.deepEqual(stateOf(root).declared.a, { state: 'waiting-for-owner', why: 'waiting-owner-decision', params: { decision: DECISION, gate: 'decision' } });
+  assert.deepEqual(declaredAt(root, 'a', started, ended), { state: 'waiting-for-owner', why: 'waiting-owner-decision', params: { decision: DECISION, gate: 'decision' } });
+  const prStarted = Date.now();
   const pr = cmd(root, ['reply', 'waiting-pr-decision', ...FLAGS, '--param', 'id=b', '--param', 'url=https://example.test/pr/1']);
+  const prEnded = Date.now();
   assert.equal(pr.code, 0, pr.stdout);
-  assert.deepEqual(stateOf(root).declared.b, { state: 'waiting-for-owner', why: 'waiting-pr-decision', params: { url: 'https://example.test/pr/1', gate: 'decision' } });
+  assert.deepEqual(declaredAt(root, 'b', prStarted, prEnded), { state: 'waiting-for-owner', why: 'waiting-pr-decision', params: { url: 'https://example.test/pr/1', gate: 'decision' } });
 });
 
 // ---------------------------------------------------------------- AC-1, AC-2: the stop hook after a declared end (D-1, D-2)
@@ -1170,10 +1183,12 @@ test('blocked-why-held AC-3 the stop is allowed after the session declared a hol
 
 test('blocked-why-held AC-4 roadmap-loop reply blocked why=held records the hold, and changeState reads it blocked, held, under the blocked title', () => {
   const root = roadmapRun();
+  const started = Date.now();
   const r = cmd(root, ['reply', 'blocked', ...FLAGS, '--param', 'id=a', '--param', 'why=held']);
+  const ended = Date.now();
   assert.equal(r.code, 0, r.stdout);
   assert.equal(r.stdout.split('\n')[0], 'devkit-end: a blocked');
-  const declared = stateOf(root).declared.a;
+  const declared = declaredAt(root, 'a', started, ended);
   assert.deepEqual(declared, { state: 'blocked', why: 'held', params: {} });
   for (const lang of LANGS) {
     for (const sessionMode of [false, true]) {

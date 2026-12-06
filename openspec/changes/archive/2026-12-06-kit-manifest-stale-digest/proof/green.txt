@@ -1,0 +1,22 @@
+start plugins/compozy/kit/scripts/gen-agents.test.mjs
+=== plugins/compozy/kit/scripts/gen-agents.test.mjs
+✔ kit-manifest-stale-digest AC-1 a stale digest exits 1 naming the file, both digests and the installer, and writes nothing (876.49665ms)
+✔ kit-manifest-stale-digest AC-1 a file the manifest lists that is missing exits 1 naming it (693.067464ms)
+✔ kit-manifest-stale-digest AC-2 an installed agent that differs from its template exits 1 naming the role and the installer (806.41984ms)
+✔ kit-manifest-stale-digest AC-2 a template with no installed agent exits 1 naming the role (727.532372ms)
+✔ kit-manifest-stale-digest AC-2 an installed agent with no manifest entry exits 1 naming the role (676.464382ms)
+✔ kit-manifest-stale-digest AC-1 a missing or an unreadable manifest exits 1 naming it (1315.000969ms)
+✔ kit-manifest-stale-digest AC-4 a root with no .compozy/ passes as before and gets none (895.83885ms)
+✔ kit-manifest-stale-digest AC-1 the named repair repairs a stale digest and an outdated agent (2127.527777ms)
+✔ kit-manifest-stale-digest AC-3 this repository passes and says its installed kit matches (509.025925ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9119.988956
+=== plugins/compozy/kit/scripts/gen-agents.test.mjs: pass 9.3s
+pass 9.3s plugins/compozy/kit/scripts/gen-agents.test.mjs
+suite: 1 files, 9 tests, 9 pass, 0 fail, 9.4s, concurrency 3

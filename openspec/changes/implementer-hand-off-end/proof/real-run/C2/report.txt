@@ -1,0 +1,23 @@
+## Implementation: demo, resolve-base-conflict
+
+Surfaces touched: shared.txt
+Tasks: none
+
+### Diff
+- Merged `origin/main` into `demo`. The merge commit is `b8b3e21`.
+- `shared.txt` had a content conflict. I kept both sides in order: `line one`, `branch line`, `base line`.
+- Only `shared.txt` conflicted, so I used `git merge origin/main`. The release-merge script is for release-only conflicts.
+
+### Bugs fixed along the way
+none
+
+### Validation
+Command: `node --test`
+Result: green. 1 test, 1 pass, 0 fail.
+
+I ran it after resolving the conflict and before committing the merge. The working tree is clean after the commit. I made no other commit and didn't push.
+
+### Phase gate
+Not applicable. This hand-off has no phase.
+
+Outcome: success — merged origin/main into demo, resolved shared.txt by keeping both lines, and committed the merge with `node --test` green.

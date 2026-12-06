@@ -1,0 +1,37 @@
+start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+start plugins/openspec/hooks/test-slots.test.mjs
+=== plugins/openspec/hooks/test-slots.test.mjs
+✔ helper-conductor-nits AC-1 S0 SLOT_MAX_AGE_MS is two hours (0.647833ms)
+✔ helper-conductor-nits AC-1 S1 readSlots drops a suite, trainWaiting or gate entry of a live pid taken more than two hours ago (1.778375ms)
+✔ helper-conductor-nits AC-1 S2 readSlots keeps each kind taken exactly two hours ago (1.453667ms)
+✔ helper-conductor-nits AC-1 S3 readSlots keeps each kind with an empty at, its pid deciding (1.929792ms)
+✔ helper-conductor-nits AC-1 S4 readSlots keeps each kind with an at that is no date, its pid deciding (1.799917ms)
+✔ helper-conductor-nits AC-1 S5 tryTakeSlot takes the slot past each kind taken more than two hours ago and writes the ledger without it (3.482333ms)
+✔ helper-conductor-nits AC-1 S6 tryTakeSlot waits for each kind taken exactly two hours ago (2.034334ms)
+✔ helper-conductor-nits AC-1 S7 tryTakeSlot waits for each kind with an empty at (2.046167ms)
+✔ helper-conductor-nits AC-1 S8 tryTakeSlot waits for each kind with an at that is no date (1.8285ms)
+✔ helper-conductor-nits AC-1 S9 readSlots with no clock judges at the real time (0.780583ms)
+✔ helper-conductor-nits AC-1 S10 waitForSlot takes on its first round the slot past a whole suite taken more than two hours ago, logging and sleeping nothing (0.962875ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.238791
+=== plugins/openspec/hooks/test-slots.test.mjs: pass 0.1s
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+✔ helper-conductor-nits AC-1 T1 a @train suite or a trainWaiting taken more than two hours ago by a live pid is no work, and the next tick claims the idle train again (2779.322583ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2864.471916
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs: pass 2.9s
+pass 2.9s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+pass 0.1s plugins/openspec/hooks/test-slots.test.mjs
+suite: 2 files, 12 tests, 12 pass, 0 fail, 2.9s, concurrency 3

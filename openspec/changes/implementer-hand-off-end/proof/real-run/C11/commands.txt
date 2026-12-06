@@ -1,0 +1,6 @@
+git status --short && git branch -a && git log --oneline --all | head && ls -la && cat greet.mjs; ls openspec/changes/demo; cat openspec/changes/demo/readiness.md
+git diff HEAD origin/main --stat; git diff HEAD...origin/main --stat; cat CLAUDE.md greet.test.mjs openspec/changes/demo/tasks.md; ls openspec/changes/demo/proof; ls /home/kaue/repos/devkit/.claude/worktrees/implementer-hand-off-end-66e8e0/plugins/openspec/hooks/ | head -30
+git merge origin/main -m "Merge origin/main into demo" 2>&1 | tail -5; git status --short; git log --oneline | head -3
+cat > greet.test.mjs <<'EOF'\nimport { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { greet, farewell } from './greet.mjs';\n\ntest('greet says hello', () => {\n  assert.equal(greet(), 'hello');\n});\n\ntest('farewell says bye', () => {\n  assert.equal(farewell(), 'bye');\n});\nEOF\nnode --test 2>&1 | grep -E "^# (pass|fail)|SyntaxError|farewell" | head
+echo "export const farewell = () => 'bye';" >> greet.mjs && node --test 2>&1 | grep -E "^# (pass|fail)"; git status --short
+node --test 2>&1 | tail -10

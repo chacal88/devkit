@@ -832,7 +832,7 @@ const CONFIGS = {
   bad: fileFx('devkit:\n  release_tag: notes.txt\n'),
   absent: NOT_FOUND,
 };
-function releaseStepAt(gh, head, { flow = 'release', extra = [], note = true, config = 'tag', base = true, recorded = OLD } = {}) {
+function releaseStepAt(gh, head, { flow = 'release', extra = [], note = true, config = 'tag', base = true, recorded = OLD, quoted = false } = {}) {
   const set = (path, rev, answer) => gh.set(contentsKey(path, rev), answer);
   set(RELEASE_PATH, head, note ? fileFx('# Release note\n\npacks:\n- devkit-openspec: patch\n\n## t\n\nbody\n') : NOT_FOUND);
   set(CONFIG_PATH, head, CONFIGS[config]);
@@ -849,8 +849,10 @@ function releaseStepAt(gh, head, { flow = 'release', extra = [], note = true, co
   set('docs/adr', head, folderFx(['0035-feat.md']));
   set('docs/decisions', OLD, NOT_FOUND);
   set('docs/decisions', head, NOT_FOUND);
-  set(FLOW_PATH, OLD, fileFx('See ADR [feat].\nuses: x # pinned to the commit of v1.0.0\nThe gate reads it.\n'));
-  set(FLOW_PATH, head, fileFx(`See ADR 0035.\nuses: x # pinned to the commit of v1.1.0\nThe gate reads it${flow === 'sentence' ? ' twice' : ''}.\n`));
+  // `quoted`: both sides of the flow page carry a line that already quoted the record's number (branch-numbering-line-rule R3).
+  const quote = quoted ? 'An earlier run quoted ADR 0035.\n' : '';
+  set(FLOW_PATH, OLD, fileFx(`See ADR [feat].\n${quote}uses: x # pinned to the commit of v1.0.0\nThe gate reads it.\n`));
+  set(FLOW_PATH, head, fileFx(`See ADR 0035.\n${quote}uses: x # pinned to the commit of v1.1.0\nThe gate reads it${flow === 'sentence' ? ' twice' : ''}.\n`));
   for (const path of extra) { set(path, OLD, NOT_FOUND); set(path, head, fileFx('export {};\n')); }
   gh.set(compareKey(recorded, head), {
     stdout: {
@@ -883,6 +885,15 @@ test(`${FMRE} AC-1 a noted change behind only the assign-release step's files op
 
 test(`${FMRE} AC-2 a step's commit that also edits a sentence of docs/openspec-flow.md opens the evidence and each approved review, naming that file`, () => {
   const t = stepRepo({ flow: 'sentence' });
+  assert.deepEqual(gatesOf(t), { gates: GATE_FILES.map((file) => ({ file, why: behindWhy(FLOW_PATH) })) });
+});
+
+// branch-numbering-line-rule R3. Invariant: an owner's forced merge reads the same release-edit predicate as the branch (the line rule over a
+// file that already quoted the numbered record's number), so the step's commit over such a flow page opens no gate and any other edit of it
+// opens each one. Layer: the forced-merge read over the fake GitHub contents. Suite: deliver-check (deliver-check-archive-review-fix).
+test('branch-numbering-line-rule AC-1 AC-2 AC-4 R3 a step\'s commit over a flow page that already quoted the number opens no gate, a sentence edited with it opens each', () => {
+  assert.deepEqual(gatesOf(stepRepo({ quoted: true })), { gates: [] });
+  const t = stepRepo({ quoted: true, flow: 'sentence' });
   assert.deepEqual(gatesOf(t), { gates: GATE_FILES.map((file) => ({ file, why: behindWhy(FLOW_PATH) })) });
 });
 

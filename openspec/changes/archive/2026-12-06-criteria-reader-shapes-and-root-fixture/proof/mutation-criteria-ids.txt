@@ -1,0 +1,123 @@
+### mutation (a): +    const m = /^[ \t]*[-*][ \t]+(?:\*\*)?(AC-\d+)(?![0-9])/.exec(line);
+start plugins/openspec/hooks/deliver-check-items.test.mjs
+=== plugins/openspec/hooks/deliver-check-items.test.mjs
+✖ item 4: criteriaIds reads no id from a numbered item, an indented item or a table row outside any fence (14.267965ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 359.799329
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/deliver-check-items.test.mjs:734:1
+✖ item 4: criteriaIds reads no id from a numbered item, an indented item or a table row outside any fence (14.267965ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'AC-4'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/criteria-reader-shapes-and-root-fixture/plugins/openspec/hooks/deliver-check-items.test.mjs:736:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'AC-4' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/deliver-check-items.test.mjs: FAIL 0.5s
+FAIL 0.5s plugins/openspec/hooks/deliver-check-items.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.5s, concurrency 6
+exit=1
+
+### mutation (b): +    const m = /^(?:[-*]|\d+\.)[ \t]+(?:\*\*)?(AC-\d+)(?![0-9])/.exec(line);
+start plugins/openspec/hooks/deliver-check-items.test.mjs
+=== plugins/openspec/hooks/deliver-check-items.test.mjs
+✖ item 4: criteriaIds reads no id from a numbered item, an indented item or a table row outside any fence (13.270084ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 475.87542
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/deliver-check-items.test.mjs:734:1
+✖ item 4: criteriaIds reads no id from a numbered item, an indented item or a table row outside any fence (13.270084ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'AC-3'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/criteria-reader-shapes-and-root-fixture/plugins/openspec/hooks/deliver-check-items.test.mjs:735:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'AC-3' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/deliver-check-items.test.mjs: FAIL 0.6s
+FAIL 0.6s plugins/openspec/hooks/deliver-check-items.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.6s, concurrency 6
+exit=1
+
+### mutation (c): +    const m = /^[-*|][ \t]*(?:\*\*)?(AC-\d+)(?![0-9])/.exec(line);
+start plugins/openspec/hooks/deliver-check-items.test.mjs
+=== plugins/openspec/hooks/deliver-check-items.test.mjs
+✖ item 4: criteriaIds reads no id from a numbered item, an indented item or a table row outside any fence (13.795192ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 423.361989
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/deliver-check-items.test.mjs:734:1
+✖ item 4: criteriaIds reads no id from a numbered item, an indented item or a table row outside any fence (13.795192ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'AC-5'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/criteria-reader-shapes-and-root-fixture/plugins/openspec/hooks/deliver-check-items.test.mjs:737:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'AC-5' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/deliver-check-items.test.mjs: FAIL 0.6s
+FAIL 0.6s plugins/openspec/hooks/deliver-check-items.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.6s, concurrency 6
+exit=1
+

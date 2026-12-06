@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel do manager acompanhando o roadmap</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#1A1A19;background:#FFFFFF}
+a{color:#1A1A19;text-decoration:none}a:hover{color:#000000}
+</style>
+</helmet>
+<div style="width: 400px; min-height: 2140px; box-sizing: border-box; background: #FFFFFF; padding: 20px 24px 28px; display: flex; flex-direction: column; gap: 0px; font-size: 14px; line-height: 1.4">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px">
+<span style="font-weight: 600; font-size: 15px">devkit · manager</span>
+<button style="border: 0; background: transparent; color: #6B6965; font-size: 13px; padding: 6px 8px; border-radius: 6px; font-family: inherit; cursor: pointer">↻ Atualizar</button>
+</div>
+
+<!-- Board 1: the default roadmap (openspec/roadmap.md) -->
+<div style="border-top: 1px solid #E7E5E0; padding: 16px 0 18px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #6B6965">Esta conversa cuida do roadmap</span>
+<span style="font-size: 17px; font-weight: 600">default</span>
+<span style="color: #3D3B37">68 de 86 changes arquivadas. Faltam 18.</span>
+<span style="font-size: 12px; color: #6B6965">até 4 changes ao mesmo tempo, nesta execução</span>
+</div>
+
+<div style="background: #F6F5F2; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 12px; color: #6B6965">Agora</span>
+<span style="font-size: 12px; color: #FFFFFF; background: #B0502C; padding: 2px 8px; border-radius: 999px">você age</span>
+</div>
+<span style="font-weight: 600">helper-conductor espera você</span>
+<span style="font-size: 13px; color: #3D3B37">Aprovar o plano: a prontidão passou e a implementação só começa com a sua aprovação.</span>
+<span style="font-size: 12px; color: #6B6965; padding-top: 4px">Responda na conversa. O painel só mostra.</span>
+</div>
+
+<!-- Added by the coordinator's decision (question 3), narrowed on 2026-11-29: the train strip, one wagon per round with lines not yet complete; rounds with no line are not drawn -->
+<div style="padding: 20px 0 6px; display: flex; align-items: baseline; justify-content: space-between">
+<span style="font-weight: 600">Rodadas</span>
+<span style="font-size: 12px; color: #6B6965">54 de 58 completas</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px">
+<span style="display: inline-flex; align-items: center; gap: 4px; border: 1px solid #E7E5E0; border-radius: 6px; padding: 1px 6px; font-size: 11px; color: #3D3B37"><span aria-hidden="true" style="color: #2F7D4F">◐</span>17i <span style="color: #6B6965">1/2</span></span>
+<span style="display: inline-flex; align-items: center; gap: 4px; border: 1px solid #E7E5E0; border-radius: 6px; padding: 1px 6px; font-size: 11px; color: #3D3B37"><span aria-hidden="true" style="color: #2F7D4F">◐</span>25d <span style="color: #6B6965">4/6</span></span>
+<span style="display: inline-flex; align-items: center; gap: 4px; border: 1px solid #E7E5E0; border-radius: 6px; padding: 1px 6px; font-size: 11px; color: #3D3B37"><span aria-hidden="true" style="color: #A8A49C">○</span>20b <span style="color: #6B6965">0/1</span></span>
+<span style="display: inline-flex; align-items: center; gap: 4px; border: 1px solid #E7E5E0; border-radius: 6px; padding: 1px 6px; font-size: 11px; color: #3D3B37"><span aria-hidden="true" style="color: #A8A49C">○</span>28j <span style="color: #6B6965">0/1</span></span>
+</div>
+
+<div style="border-top: 1px solid #E7E5E0; margin-top: 16px; padding: 16px 0 6px; display: flex; align-items: baseline; justify-content: space-between">
+<span style="font-weight: 600">Em andamento</span>
+<span style="font-size: 12px; color: #6B6965">4 de 4</span>
+</div>
+<div style="display: flex; flex-direction: column">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0">
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 16px; color: #2F7D4F">◐</span><span style="flex: 1; font-weight: 600">coordination-panels</span><span style="font-size: 12px; color: #6B6965">2 de 15 etapas ›</span></span>
+<span style="font-size: 12px; color: #6B6965; padding-left: 26px">mock-up de tela · Claude age<span style="color: #3D3B37"> · agora</span></span>
+<!-- Added by the coordinator's decision (question 3): the row of stage dots, one per stage of the change's `stages` -->
+<span aria-label="etapas: 2 feitas, 1 agora, 12 não começaram" style="font-size: 11px; letter-spacing: 3px; padding-left: 26px"><span style="color: #2F7D4F">✓✓</span><span style="color: {{accent}}">●</span><span style="color: #A8A49C">○○○○○○○○○○○○</span></span>
+</a>
+<a href="Main.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0">
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 16px; color: #2F7D4F">◐</span><span style="flex: 1; font-weight: 600">compozy-driver-gaps</span><span style="font-size: 12px; color: #6B6965">10 de 15 etapas ›</span></span>
+<span style="font-size: 12px; color: #6B6965; padding-left: 26px">implementação, fase 5 de 5 · Claude age<span style="color: #3D3B37"> · 12 min</span></span>
+<span aria-label="etapas: 10 feitas, 1 agora, 4 não começaram" style="font-size: 11px; letter-spacing: 3px; padding-left: 26px"><span style="color: #2F7D4F">✓✓✓✓✓✓✓✓✓✓</span><span style="color: {{accent}}">●</span><span style="color: #A8A49C">○○○○</span></span>
+</a>
+<a href="Main.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0">
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 16px; color: #B0502C">◐</span><span style="flex: 1; font-weight: 600">helper-conductor</span><span style="font-size: 12px; color: #6B6965">9 de 15 etapas ›</span></span>
+<span style="font-size: 12px; color: #6B6965; padding-left: 26px">prontidão, aprovação do plano · você age<span style="color: #B0502C"> · 5 h</span></span>
+<span aria-label="etapas: 9 feitas, 1 agora, 5 não começaram" style="font-size: 11px; letter-spacing: 3px; padding-left: 26px"><span style="color: #2F7D4F">✓✓✓✓✓✓✓✓✓</span><span style="color: {{accent}}">●</span><span style="color: #A8A49C">○○○○○</span></span>
+</a>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0">
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 16px; color: #2F7D4F">◐</span><span style="flex: 1; font-weight: 600">split-roadmaps</span></span>
+<span style="font-size: 12px; color: #6B6965; padding-left: 26px">aberta em avell</span>
+</div>
+</div>
+
+<div style="border-top: 1px solid #E7E5E0; margin-top: 16px; padding: 16px 0 6px; display: flex; align-items: baseline; justify-content: space-between">
+<span style="font-weight: 600">Prontas para começar</span>
+<span style="font-size: 12px; color: #6B6965">9</span>
+</div>
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 0"><span aria-hidden="true" style="width: 16px; color: #A8A49C">○</span><span style="flex: 1">jira-entry-live</span><span style="font-size: 12px; color: #6B6965">próxima da fila</span></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 0"><span aria-hidden="true" style="width: 16px; color: #A8A49C">○</span><span style="flex: 1">own-files-scan-tests</span></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 0"><span aria-hidden="true" style="width: 16px; color: #A8A49C">○</span><span style="flex: 1">slow-files-split-2</span></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 0"><span aria-hidden="true" style="width: 16px; color: #A8A49C">○</span><span style="flex: 1">acceptance-ids-from-list-items</span></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 0"><span aria-hidden="true" style="width: 16px; color: #A8A49C">○</span><span style="flex: 1">train-renumber-links</span></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 0"><span aria-hidden="true" style="width: 16px; color: #A8A49C">○</span><span style="flex: 1">status-roadmap-of-open-change</span></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 0"><span aria-hidden="true" style="width: 16px; color: #A8A49C">○</span><span style="flex: 1">test-map-named-roadmaps</span></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 0"><span aria-hidden="true" style="width: 16px; color: #A8A49C">○</span><span style="flex: 1">roadmap-named-nits</span></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 0"><span aria-hidden="true" style="width: 16px; color: #A8A49C">○</span><span style="flex: 1">archive-rewrite-links</span></div>
+</div>
+
+<div style="border-top: 1px solid #E7E5E0; margin-top: 16px; padding: 16px 0 6px; display: flex; align-items: baseline; justify-content: space-between">
+<span style="font-weight: 600">Esperando outra change</span>
+<span style="font-size: 12px; color: #6B6965">1</span>
+</div>
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 6px 0">
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 16px; color: #A8A49C">○</span><span style="flex: 1; color: #3D3B37">coordination-cleanup</span></span>
+<span style="font-size: 12px; color: #6B6965; padding-left: 26px">depois de coordination-panels</span>
+</div>
+</div>
+
+<div style="border-top: 1px solid #E7E5E0; margin-top: 16px; padding: 16px 0 6px; display: flex; align-items: baseline; justify-content: space-between">
+<span style="font-weight: 600">Travadas</span>
+<span style="font-size: 12px; color: #6B6965">0</span>
+</div>
+<span style="font-size: 13px; color: #6B6965">Nenhuma. Uma change travada aparece aqui com o motivo.</span>
+
+<div style="border-top: 1px solid #E7E5E0; margin-top: 16px; padding: 16px 0 0; display: flex; align-items: baseline; justify-content: space-between">
+<span style="color: #6B6965">› Arquivadas</span>
+<span style="font-size: 12px; color: #6B6965">68</span>
+</div>
+
+<!-- Board 2: a named roadmap (openspec/roadmaps/coordinator.md, as split-roadmaps writes it), no run file: one board per roadmap, by name -->
+<div style="border-top: 2px solid #E7E5E0; margin-top: 28px; padding: 16px 0 18px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #6B6965">Roadmap</span>
+<span style="font-size: 17px; font-weight: 600">coordinator</span>
+<span style="color: #3D3B37">0 de 3 changes arquivadas. Faltam 3.</span>
+<span style="font-size: 12px; color: #6B6965">sem execução em andamento</span>
+</div>
+
+<div style="padding: 4px 0 6px; display: flex; align-items: baseline; justify-content: space-between">
+<span style="font-weight: 600">Rodadas</span>
+<span style="font-size: 12px; color: #6B6965">0 de 2 completas</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px">
+<span style="display: inline-flex; align-items: center; gap: 4px; border: 1px solid #E7E5E0; border-radius: 6px; padding: 1px 6px; font-size: 11px; color: #3D3B37"><span aria-hidden="true" style="color: #A8A49C">○</span>24 <span style="color: #6B6965">0/1</span></span>
+<span style="display: inline-flex; align-items: center; gap: 4px; border: 1px solid #E7E5E0; border-radius: 6px; padding: 1px 6px; font-size: 11px; color: #3D3B37"><span aria-hidden="true" style="color: #A8A49C">○</span>29 <span style="color: #6B6965">0/2</span></span>
+</div>
+
+<div style="border-top: 1px solid #E7E5E0; margin-top: 16px; padding: 16px 0 6px; display: flex; align-items: baseline; justify-content: space-between">
+<span style="font-weight: 600">Em andamento</span>
+<span style="font-size: 12px; color: #6B6965">1</span>
+</div>
+<div style="display: flex; flex-direction: column">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0">
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 16px; color: #B0502C">◐</span><span style="flex: 1; font-weight: 600">helper-conductor</span><span style="font-size: 12px; color: #6B6965">9 de 15 etapas ›</span></span>
+<span style="font-size: 12px; color: #6B6965; padding-left: 26px">prontidão, aprovação do plano · você age</span>
+<span aria-label="etapas: 9 feitas, 1 agora, 5 não começaram" style="font-size: 11px; letter-spacing: 3px; padding-left: 26px"><span style="color: #2F7D4F">✓✓✓✓✓✓✓✓✓</span><span style="color: {{accent}}">●</span><span style="color: #A8A49C">○○○○○</span></span>
+</a>
+</div>
+
+<div style="border-top: 1px solid #E7E5E0; margin-top: 16px; padding: 16px 0 6px; display: flex; align-items: baseline; justify-content: space-between">
+<span style="font-weight: 600">Prontas para começar</span>
+<span style="font-size: 12px; color: #6B6965">1</span>
+</div>
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 0"><span aria-hidden="true" style="width: 16px; color: #A8A49C">○</span><span style="flex: 1">roadmap-named-nits</span><span style="font-size: 12px; color: #6B6965">próxima da fila</span></div>
+</div>
+
+<div style="border-top: 1px solid #E7E5E0; margin-top: 16px; padding: 16px 0 6px; display: flex; align-items: baseline; justify-content: space-between">
+<span style="font-weight: 600">Esperando outra change</span>
+<span style="font-size: 12px; color: #6B6965">1</span>
+</div>
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 6px 0">
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 16px; color: #A8A49C">○</span><span style="flex: 1; color: #3D3B37">coordination-cleanup</span></span>
+<span style="font-size: 12px; color: #6B6965; padding-left: 26px">depois de coordination-panels</span>
+</div>
+</div>
+
+<div style="border-top: 1px solid #E7E5E0; margin-top: 16px; padding: 16px 0 6px; display: flex; align-items: baseline; justify-content: space-between">
+<span style="font-weight: 600">Travadas</span>
+<span style="font-size: 12px; color: #6B6965">0</span>
+</div>
+<span style="font-size: 13px; color: #6B6965">Nenhuma. Uma change travada aparece aqui com o motivo.</span>
+
+<div style="border-top: 1px solid #E7E5E0; margin-top: 16px; padding: 16px 0 0; display: flex; align-items: baseline; justify-content: space-between">
+<span style="color: #6B6965">› Arquivadas</span>
+<span style="font-size: 12px; color: #6B6965">0</span>
+</div>
+
+<div style="border-top: 2px solid #E7E5E0; margin-top: 28px; padding: 16px 0 0; display: flex; align-items: baseline; justify-content: space-between">
+<a href="Help.dc.html" style="color: #6B6965">› Como usar</a>
+<span style="font-size: 12px; color: #6B6965">comandos</span>
+</div>
+
+<div style="margin-top: 24px; font-size: 12px; color: #6B6965">Atualizado há 2 min · próxima em 3 min</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#B0502C","options":["#B0502C","#2563EB","#2F7D4F"]},"$preview":{"width":400,"height":2140}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#B0502C' };
+}
+}
+</script>
+</body>
+</html>

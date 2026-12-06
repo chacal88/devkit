@@ -1,0 +1,19 @@
+# node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/test-suite.test.mjs --test-name-pattern="report-listener-warning" at 216c14c935f97c57931101d9e965bec6f4db315f (working tree, uncommitted edit)
+# uptime: 10:33:37 up 3 days, 23:47,  6 users,  load average: 12.85, 14.14, 13.65
+start plugins/openspec/hooks/test-suite.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs
+✔ train-failure-record AC-9 report-listener-warning AC-1 with the folder set, a failing file's output and its fallback error hold no listener warning (677.307246ms)
+✔ train-failure-record AC-9 report-listener-warning AC-2 with the folder set, another warning still shows (456.656722ms)
+✔ train-failure-record AC-9 report-listener-warning AC-3 with no folder and no judged file the runner's arguments are as before; with either the warning is off (1393.145408ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2748.841335
+=== plugins/openspec/hooks/test-suite.test.mjs: pass 2.9s
+pass 2.9s plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 3 tests, 3 pass, 0 fail, 2.9s, concurrency 3
+# exit 0

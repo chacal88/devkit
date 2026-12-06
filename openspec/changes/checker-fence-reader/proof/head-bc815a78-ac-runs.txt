@@ -1,0 +1,27 @@
+== AC-1
+a blocks [{"open":1,"close":null}]
+a fenced [2,3,4]
+a ids ["1.1"]
+b unclosed {"row":"missing","paths":[]}
+b red {"row":"red","paths":[],"ranOn":{"baseSha":"abcdef1","branchHead":"1234567"}}
+c {"error":"a fenced block opens at line 9 of the train record and never closes"}
+d blocks [{"open":1,"close":4},{"open":6,"close":null}]
+d details {"byId":{"a":"x\n```\ntail b"},"runs":[]}
+d closed {"byId":{"a":"kept tail"},"runs":["## Failure of run 1\nrun text"]}
+== AC-2
+text after run {"fenced":[1,2,3,4],"blocks":[{"open":0,"close":null}],"ids":[]}
+shorter {"fenced":[1,2,3,4],"blocks":[{"open":0,"close":null}],"ids":[]}
+tilde {"fenced":[1,2,3,4],"blocks":[{"open":0,"close":null}],"ids":[]}
+indent 4 {"fenced":[1,2,3,4],"blocks":[{"open":0,"close":null}],"ids":[]}
+longer {"fenced":[1,2,3],"blocks":[{"open":0,"close":2}],"ids":["9.9"]}
+indent 3 {"fenced":[1,2,3],"blocks":[{"open":0,"close":2}],"ids":["9.9"]}
+trailing spaces {"fenced":[1,2,3],"blocks":[{"open":0,"close":2}],"ids":["9.9"]}
+== AC-3
+indent4 open {"blocks":[],"ids":["3.1","3.2"]}
+indent3 open {"blocks":[{"open":0,"close":2}],"ids":["3.2"]}
+backtick info {"blocks":[],"ids":["3.1"]}
+tilde info {"blocks":[{"open":0,"close":2}],"ids":["3.2"]}
+== AC-4
+a {"fence":"`````text","error":null,"equal":true,"blocks":[{"open":22,"close":27}]}
+b {"fence":"`````text","error":null,"equal":true,"blocks":[{"open":22,"close":28}]}
+c {"fence":"``````text","error":null,"equal":true,"blocks":[{"open":22,"close":26}]}

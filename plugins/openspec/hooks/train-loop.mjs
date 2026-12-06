@@ -23,7 +23,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { spawnGit } from './guard.mjs';
 import { joinHead, dropHead, JoinError } from './train-head.mjs';
-import { collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, fencedLines, RELEASE_FILE, TRAIN_BRANCH } from './deliver-check.mjs';
+import { collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, fencedLines, fenceBlocks, RELEASE_FILE, TRAIN_BRANCH } from './deliver-check.mjs';
 import { mergeSetup, ghError, withoutSetupPointer } from './merge-setup.mjs';
 import { readDevkitSettings, projectGate, render, normalizeLang, cleanOf, mainRoot, defaultBase, exitCodeOf } from './change-loop.mjs';
 
@@ -306,7 +306,8 @@ export function renderDetails({ bounded, taps, label, head }, budget) {
 // ---------------------------------------------------------------- the record (D-4)
 
 const fenceFor = (text) => '`'.repeat(Math.max(3, ...[...String(text).matchAll(/^(`+)/gm)].map((m) => m[1].length + 1)));
-// A fence no line of `text` closes: the record's reader (`fencedLines`) reads an indented fence line as a fence too.
+// A fence no line of `text` closes: one backtick longer than the longest run that starts a line once its indentation is stripped, so no
+// line of `text` can close it under the reader's rule (`closesFence`: 0 to 3 spaces, then a run as long).
 const fenceAround = (text) => fenceFor(String(text).replace(/^\s+/gm, ''));
 const row = (cells) => `| ${cells.join(' | ')} |`;
 
@@ -363,20 +364,16 @@ function readRuns(text) {
   return rows;
 }
 
-const FENCE_LINE = /^\s*(`{3,}|~{3,})/; // a fence line as `fencedLines` reads one
-// The line that closes the fence opened at `open`.
-function closeOf(lines, open) {
-  const [, mark] = FENCE_LINE.exec(lines[open]);
-  return lines.findIndex((l, i) => i > open && FENCE_LINE.exec(l)?.[1].startsWith(mark));
-}
-
 // The characters of a record's failing-test budget that kept raw text holds (D-9): each `#### <i>.` heading with its fenced block.
 function namedChars(raw) {
   const lines = raw.split('\n');
+  const blocks = fenceBlocks(raw);
   const fenced = fencedLines(raw);
   return lines.reduce((sum, line, at) => {
-    if (fenced.has(at + 1) || !/^#### \d+\. /.test(line) || !FENCE_LINE.test(lines[at + 2] ?? '')) return sum;
-    return sum + lines.slice(at, closeOf(lines, at + 2) + 1).join('\n').length;
+    if (fenced.has(at + 1) || !/^#### \d+\. /.test(line)) return sum;
+    const block = blocks.find((b) => b.open === at + 2);
+    if (!block) return sum;
+    return sum + lines.slice(at, (block.close ?? lines.length - 1) + 1).join('\n').length;
   }, 0);
 }
 
@@ -386,6 +383,7 @@ export function readFailureDetails(text) {
   const src = String(text);
   const lines = src.split(/\r?\n/);
   const fenced = fencedLines(src);
+  const blocks = fenceBlocks(src);
   const headings = lines.flatMap((l, i) => (!fenced.has(i + 1) && /^##\s/.test(l) ? [i] : []));
   const rawOf = (from, to) => lines.slice(from, to).join('\n').replace(/^\s*\n/, '').trimEnd();
   const byId = {};
@@ -396,9 +394,9 @@ export function readFailureDetails(text) {
     if (title.startsWith('Failure of run ')) runs.push(rawOf(at, end));
     const id = /^Failure of `(.+)`$/.exec(title)?.[1];
     if (id === undefined) continue;
-    const open = lines.findIndex((l, i) => i > at && i < end && fenced.has(i + 1) && FENCE_LINE.test(l));
-    if (open === -1) continue;
-    const rest = rawOf(closeOf(lines, open) + 1, end);
+    const block = blocks.find((b) => b.open > at && b.open < end);
+    if (!block) continue;
+    const rest = rawOf((block.close ?? lines.length - 1) + 1, end);
     if (rest) byId[id] = rest;
   }
   return { byId, runs };
@@ -808,7 +806,8 @@ const reasonOf = (why) => String(why ?? '').trim();
 
 // What is wrong with the pull requests a departure is asked to take off (`leave`: [{ number, why }]), or null.
 export function leaveProblem(leave, { update } = {}) {
-  for (const { number, why } of leave) {
+  for (const [at, { number, why }] of leave.entries()) {
+    if (leave.slice(0, at).some((earlier) => earlier.number === number)) return `--leave ${number} is given twice`;
     const unfit = UNFIT_REASONS.find(([is]) => is(reasonOf(why)));
     if (unfit) return unfit[1](number);
   }
@@ -895,8 +894,7 @@ function nextAction(ctx) {
   const [local] = localTrains(ctx);
   if (local !== undefined && gitOk(root, env, 'cat-file', '-e', `train/${local}:${recordPath(local)}`)) {
     const mine = prs.find((pr) => pr.n === local);
-    const wt = worktreeOfTrain(ctx, local);
-    const push = () => sessionAction('push-train', { n: local, number: mine?.number ?? null, command: ['git', '-C', wt ?? root, 'push', 'origin', `train/${local}`] });
+    const push = () => sessionAction('push-train', { n: local, number: mine?.number ?? null, command: ['git', 'push', 'origin', `train/${local}`] });
     if (!mine && !remoteTrains(ctx).includes(local)) return push();
     if (mine?.state === 'OPEN') {
       const tip = gitOut(root, env, 'rev-parse', `train/${local}`);
@@ -952,8 +950,8 @@ function nextAction(ctx) {
     }
     const wt = worktreeOfTrain(ctx, newest.n);
     const here = { n: newest.n, number: newest.number };
-    if (wt) return sessionAction('clean-train', { ...here, what: 'worktree', worktree: wt, command: ['git', '-C', root, 'worktree', 'remove', wt] }, ctx.say('train-delivered', here));
-    if (branchDeletable(root, env, newest.n)) return sessionAction('clean-train', { ...here, what: 'branch', command: ['git', '-C', root, 'branch', '-d', `train/${newest.n}`] }, ctx.say('train-delivered', here));
+    if (wt) return sessionAction('clean-train', { ...here, what: 'worktree', worktree: wt, command: ['git', 'worktree', 'remove', wt] }, ctx.say('train-delivered', here));
+    if (branchDeletable(root, env, newest.n)) return sessionAction('clean-train', { ...here, what: 'branch', command: ['git', 'branch', '-d', `train/${newest.n}`] }, ctx.say('train-delivered', here));
   }
 
   const set = boardedSet(root, { env, gh, tmp: ctx.tmp, base });
@@ -998,8 +996,10 @@ function parseArgs(argv, { values = [], flags = [] }) {
   return opts;
 }
 
+const DEPART_OPTIONS = ['--update', '--lang', '--leave', '--why'];
+
 // The command line of `depart`: { lang, update, leave: [{ number, why }] }, or { lang, refused } with the first `--leave`
-// or `--why` out of place, in argument order. An unknown option, or a flag with no value, is a usage error.
+// or `--why` out of place (a `--why` followed by an option of `depart` has no reason), in argument order. An unknown option, or a flag with no value, is a usage error.
 function parseDepart(argv) {
   const leave = [];
   let lang;
@@ -1011,7 +1011,12 @@ function parseDepart(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--update') { update = true; continue; }
-    if (!['--lang', '--leave', '--why'].includes(a)) throw new TrainUsageError(a.startsWith('--') ? `unknown option ${a}; ${USAGE}` : USAGE);
+    if (!DEPART_OPTIONS.includes(a)) throw new TrainUsageError(a.startsWith('--') ? `unknown option ${a}; ${USAGE}` : USAGE);
+    if (a === '--why' && DEPART_OPTIONS.includes(argv[i + 1])) { // the option is read as itself, never as the reason
+      refuse(open === null ? '--why has no --leave before it' : `--leave ${open}: --why has no reason (the next argument is the option ${argv[i + 1]})`);
+      open = null;
+      continue;
+    }
     const value = argv[++i];
     if (value === undefined) throw new TrainUsageError(`${a} needs a value; ${USAGE}`);
     if (a === '--lang') lang = value;

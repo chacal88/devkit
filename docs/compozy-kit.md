@@ -40,6 +40,15 @@ from the Claude agent files by `plugins/compozy/kit/scripts/gen-agents.mjs`, and
 fails when one is out of date, so a change goes into the Claude agent, never into the copy. A
 description is shortened to the 280 characters CompozyOS accepts; the body is the source's.
 
+The same check, `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, also holds this
+repository's own `.compozy/` to its manifest: every file `.compozy/kit-manifest.json` lists must exist
+with the digest recorded for it, and each `.compozy/agents/<role>/AGENT.md` must equal its template
+under `plugins/compozy/kit/templates/agents/` and have an entry in the manifest. The check only reads:
+it names each file that differs and the repair, `node plugins/compozy/kit/scripts/install-kit.mjs .`,
+which rewrites `.compozy/` and the manifest together (a file the installer reports `edited` is replaced
+only with `--accept <path>`). A template copied into `.compozy/` by hand leaves its digest stale, so a
+changed template is installed with the installer. A root with no `.compozy/` skips this part.
+
 The seat passes the model of the stage. The view carries a `model` field (`opus`, `sonnet` or `haiku`,
 empty when the step has no stage subagent), `devkit-change`'s `run_role` writes it as a line `Model: <name>`
 after the brief, and the seat sets the Agent call's `model` to that name; no agent file has a `model:`

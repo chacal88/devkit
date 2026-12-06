@@ -1,0 +1,7 @@
+$ git diff --name-only origin/main -- scripts/test-map.json
+(end)
+$ git status --short
+ M openspec/changes/guard-adrs-line-pin-order/tasks.md
+ M plugins/openspec/hooks/guard.test.mjs
+ M plugins/openspec/hooks/release-note.test.mjs
+?? openspec/changes/guard-adrs-line-pin-order/proof/
