@@ -1,0 +1,14 @@
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs by scripts/test-suite.mjs
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by scripts/test-suite.mjs
+selected plugins/openspec/hooks/delivery-train-archives.test.mjs by scripts/test-suite.mjs
+selected plugins/openspec/hooks/delivery-train-boarding.test.mjs by scripts/test-suite.mjs
+selected plugins/openspec/hooks/delivery-train-depart.test.mjs by scripts/test-suite.mjs
+selected plugins/openspec/hooks/delivery-train-next.test.mjs by scripts/test-suite.mjs
+selected plugins/openspec/hooks/git-fake.test.mjs by plugins/openspec/hooks/git-fake.test.mjs, scripts/test-suite.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/git-fake.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/git-fake.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/git-fake.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-suite.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/git-fake.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-suite.mjs
+suite: 11 files, 918 tests, 918 pass, 0 fail, 320.6s, concurrency 10
+check.py: all checks passed
