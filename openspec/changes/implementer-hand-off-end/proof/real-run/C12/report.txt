@@ -1,0 +1,21 @@
+## Implementation — demo, hand-off: resolve-base-conflict plus farewell fix
+
+Surfaces touched: greet module
+Tasks: none
+
+### Diff
+- Merge commit `46d9369` (`git merge origin/main`): it brought in `base.txt` and had no conflicts. The release-merge script wasn't needed, since no release files conflicted.
+- `greet.mjs`: added `export const farewell = () => 'bye';`. Uncommitted, left for the `commit` step.
+- `greet.test.mjs`: added the test `farewell says bye`. Uncommitted, left for the `commit` step.
+
+### Bugs fixed along the way
+none
+
+### Validation
+Command: `node --test`
+Result: green. Before the fix, the new test failed with `SyntaxError: ... does not provide an export named 'farewell'`. After it, 2 tests passed and 0 failed.
+
+### Phase gate
+Not applicable, because this hand-off has no phase.
+
+Outcome: success
