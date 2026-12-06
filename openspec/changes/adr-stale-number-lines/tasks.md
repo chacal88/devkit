@@ -28,7 +28,7 @@ Proof files: the outputs of 1.2 and 1.3 are saved under
 
 ## 1. The Number items of ADRs 0036, 0037, 0038, 0044 and 0045 (phase 1)
 
-- [ ] 1.1 Edit the five records under `docs/adr/`, changing no other line of any file there; each
+- [x] 1.1 Edit the five records under `docs/adr/`, changing no other line of any file there; each
   continuation line is indented by two spaces, as the records' other header items are:
   - `docs/adr/0036-a-change-runs-only-the-tests-its-files-map-to.md`: replace the `- Number:` item
     (lines 8 to 10 at the plan base, from `- Number: none; this record follows the release-note rule`
@@ -71,7 +71,7 @@ Proof files: the outputs of 1.2 and 1.3 are saved under
   `2 3` for 0036, 0037, 0038 and 0045 and `1 4` for 0044; `grep -c '^- Number:'
   docs/adr/0044-helper-conductor.md` prints `1`; `grep -l 'Number: none' docs/adr/*.md` finds none of
   the five files (AC-1, AC-2, AC-3).
-- [ ] 1.2 Check the cited commits and pull request and save the commands with their output to
+- [x] 1.2 Check the cited commits and pull request and save the commands with their output to
   `openspec/changes/adr-stale-number-lines/proof/number-commits.txt`, each command line before its
   output:
   - `git merge-base --is-ancestor <c> origin/main && echo "<c> ancestor"` for each of `9c290e5a`,
@@ -100,12 +100,12 @@ Proof files: the outputs of 1.2 and 1.3 are saved under
 
   Check: every expectation above holds in the saved file; a command whose output differs stops the
   change and is reported to the conducting session (AC-1).
-- [ ] 1.3 Save `git diff -U0 origin/main -- docs/adr/` and `git status --short -- docs/adr/` to
+- [x] 1.3 Save `git diff -U0 origin/main -- docs/adr/` and `git status --short -- docs/adr/` to
   `openspec/changes/adr-stale-number-lines/proof/adr-diff.txt`. Check: six hunks, one per record and
   two for 0044 (`@@ -5 +5 @@` and `@@ -25,3 +24,0 @@`), the others `@@ -8,3 +8,2 @@` (0036) and
   `@@ -7,3 +7,2 @@` (0037, 0038, 0045); every removed and added line is a line of a `Number:` item;
   `git status --short` lists only the five records under `docs/adr/` (AC-1, AC-2, AC-3).
-- [ ] 1.4 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate adr-stale-number-lines --type change --strict`
+- [x] 1.4 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate adr-stale-number-lines --type change --strict`
   exits 0 on each part (AC-1 to AC-4). The `--own-files` part runs only while
   `/var/tmp/devkit-suite/whole-suite.lock` does not exist, with `env TMPDIR=/private/var/tmp/devkit-suite`
   before the command, as a background command of the tool and never with a shell `&`. It prints
