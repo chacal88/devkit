@@ -1,0 +1,50 @@
+devkit-run: scratch-adr-clash
+{
+  "version": 1,
+  "change": "scratch-adr-clash",
+  "script": "devkit-lite",
+  "root": "/private/tmp/cc-r1-adr-clash/scratch-adr-clash",
+  "branch": "scratch-adr-clash",
+  "filesLanguage": "en",
+  "kind": "agent",
+  "stage": "implementation",
+  "stageTitle": "Implementation",
+  "role": "tdd-implementer",
+  "skills": [
+    "test-driven-development",
+    "systematic-debugging"
+  ],
+  "model": "sonnet",
+  "agent": "devkit-core:tdd-implementer",
+  "step": "renumber-adr",
+  "detail": {
+    "step": "renumber-adr",
+    "reason": "an ADR number the base took: renumber docs/adr/0002-branch.md to docs/adr/0003-branch.md and every reference",
+    "files": [
+      {
+        "from": "docs/adr/0002-branch.md",
+        "to": "docs/adr/0003-branch.md",
+        "number": "0003"
+      }
+    ]
+  },
+  "brief": "Change scratch-adr-clash (devkit-lite script), stage implementation: step renumber-adr {\"step\":\"renumber-adr\",\"reason\":\"an ADR number the base took: renumber docs/adr/0002-branch.md to docs/adr/0003-branch.md and every reference\",\"files\":[{\"from\":\"docs/adr/0002-branch.md\",\"to\":\"docs/adr/0003-branch.md\",\"number\":\"0003\"}]}. Work only in /private/tmp/cc-r1-adr-clash/scratch-adr-clash on branch scratch-adr-clash; every file path is absolute under it; start every Bash command with cd /private/tmp/cc-r1-adr-clash/scratch-adr-clash && ; do not fetch. Write the change's files in English.",
+  "progressKey": "implementation/renumber-adr@c5e0bf4d0c06",
+  "baseFetch": {
+    "ok": true,
+    "base": "main"
+  },
+  "icon": "🛠️",
+  "state": {
+    "state": "running",
+    "reason": null,
+    "stage": "implementation",
+    "stageTitle": "Implementation",
+    "phase": null,
+    "stageIcon": "🛠️",
+    "stateIcon": null,
+    "title": "🛠️ scratch-adr-clash"
+  },
+  "sessionTitle": "🛠️ scratch-adr-clash"
+}
+exit: 0

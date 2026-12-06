@@ -18,8 +18,8 @@ when.
 
 Tense: a sentence in the present tense is about what exists at the commit that ships this page. The
 `devkit` and `devkit-lite` schemas (each with its `flow.json`), the stage header and the checker `flow-check` (built by the change `flow-script-checker`), `openspec/config.yaml`, `openspec/roadmap.md`, the hooks and
-their locks, `ship-change`, `conduct-check`, `deliver-check`, the review Workflow script
-and the panel exist today. So does, since the change `compozy-driver` (round 21), the CompozyOS driver: four loops of
+their locks, `ship-change`, `deliver-check`, the review Workflow script
+and the read-only panels exist today. So does, since the change `compozy-driver` (round 21), the CompozyOS driver: four loops of
 `devkit-compozy` over the change loop, one CompozyOS agent per role and the setting value `devkit.driver: compozy`
 ([ADR 0024](adr/0024-compozy-runs-the-short-loop.md)). So do, since the change `change-coordinator` (round 15),
 the command `/devkit change`, the change coordinator of the Claude driver (the owner's session, run by
@@ -161,9 +161,9 @@ change replaced the Claude names in both schemas with roles; [roles.md](roles.md
 does and who plays it in Claude Code today.
 
 **Stages are subagents (proposed; decided by the assistant, because the owner asked only for
-something that works).** Each stage is a subagent of the change coordinator. The owner likes a parent
-session with grouped child sessions; that stays as an optional way to watch the work in the Claude
-driver if a live test shows it holds (open until that test). The flow never depends on it.
+something that works).** Each stage is a subagent of the change coordinator. The owner liked a parent
+session with grouped child sessions; that view and its code were removed in round 24
+(`coordination-cleanup`, ADR 0049). The flow never depends on it.
 
 ## 4. The stages of one change (D-4)
 
@@ -355,8 +355,11 @@ OpenSpec prints that its `schema` commands are experimental and may change.
   round 15, the test commands in round 16, the delivery model in round 17, the task source in round
   20.
 - A small checker, without AI, travels with the script and says whether each stage really passed and
-  which is next (built: `flow-check`). It will replace `conduct-check.mjs` and `deliver-check.mjs` as the next-step
-  oracle (about 2,300 lines that parse prose today); those two stay until round 24.
+  which is next (built: `flow-check`). It replaced
+  `conduct-check.mjs` and `deliver-check.mjs` as the next-step oracle: round 24 (`coordination-cleanup`)
+  removed `conduct-check.mjs`, whose delivery row moved to `delivery-row.mjs`, and kept
+  `deliver-check.mjs` whole as the delivery checker the change loop asks, the `--ci` check and the file
+  consumer CI downloads (ADR 0049).
 - Every stage file opens with a fixed header (built): the status (passed, failed, not applicable), the
   attempt, and the commit it was produced at. The checker reads only the header, never the prose.
 - Stages after implementation unlock only when OpenSpec reports zero pending tasks (lines inside fenced
@@ -388,7 +391,7 @@ one to be built.
 | A subagent does not stop without delivering | refused when it tries to stop and its stage file is missing (exists) | the program checks the file before going on |
 | The change coordinator calls only the listed roles and edits no code | refused when it edits product code or hands work to a role the script does not list: the coordinator is the owner's session, held by a hook (ADR 0011) (exists) | the role's definition in the driver |
 | The task branch never receives `develop` | the command is refused (exists) | a GitHub check on the pull request to `master` |
-| A change session starts running on its own only with the run's ticket | the Skill call is refused unless the session's first message is a started form carrying a ticket the run recorded for that change and no other session claimed; it refuses when it cannot read (exists, ADR 0021) | not applicable |
+| A change session starts running on its own only with the run's ticket | the Skill call is refused unless the session's first message is a started form carrying a ticket the run recorded for that change and no other session claimed; it refuses when it cannot read (removed with the session per change, ADR 0044) | not applicable |
 | Approval only from the owner's message | the file is writable only by the main session (exists; the weakest lock) | the driver's human-review step |
 
 **What the hooks can do (checked on 2026-11-19 in the Claude Code hooks reference).** `Stop` and
@@ -453,14 +456,15 @@ All decided by the owner.
 All proposed. The three drivers are to be built in rounds 15, 21 and 22.
 
 - **Claude (round 15).** The owner types `/devkit` in the session. For one task the session is the
-  change coordinator and each stage is a subagent. For the roadmap the session is the roadmap coordinator. In the desktop app each change of the
-  run has an app session of its own, started by the roadmap coordinator in the change's worktree
-  and nested under it, which is that change's coordinator
-  ([ADR 0014](adr/0014-each-roadmap-change-runs-in-a-session-of-its-own.md)); where the host
-  cannot start sessions, the session is also the coordinator of every open change. Where it can, a run opens every change at its start, runs each change session on the run's ticket and keeps one periodic check ([ADR 0021](adr/0021-a-roadmap-run-opens-every-change-at-its-start.md)). Either way
-  each stage runs as a subagent in the
-  background ([ADR 0013](adr/0013-the-roadmap-coordinator-is-the-owners-session.md)). When a change
-  needs the owner, its coordinator asks it, one change at a time.
+  change coordinator and each stage is a subagent. Since ADR 0044
+  ([ADR 0044](adr/0044-helper-conductor.md)) a roadmap run is conducted by one scheduled task of the
+  app, with no session per change: each of its ticks drives one change from its own session. The
+  session per change of ADR 0014
+  ([ADR 0014](adr/0014-each-roadmap-change-runs-in-a-session-of-its-own.md)) and the run's ticket of
+  ADR 0021 are removed. Either way each stage runs as a subagent in the
+  background ([ADR 0013](adr/0013-the-roadmap-coordinator-is-the-owners-session.md)). When one change
+  run with `/devkit change` needs the owner, its coordinator asks it; in a roadmap run each gate that
+  needs the owner is a line of the run's file (ADR 0044).
   **Waiting on GitHub. Decided by the owner on 2026-11-20 (round 15 grill, question 1): wait with no
   time limit and go on alone.** Built as a background command of the session that ends when GitHub
   answers; the session is called back, runs the loop again and goes on. The command holds no state.
@@ -499,8 +503,8 @@ Step 1 has no round of its own in `openspec/roadmap.md`: listing it unticked wou
 current round. Each `after:` is the real dependency of the step: round 15 asks round 14's checker;
 rounds 16, 17, 20, 21 and 22 are stages, entries or drivers of round 15's loop; round 18 starts
 round 15's coordinators; round 19 writes the roadmap round 18 reads; round 23 shows the state of
-rounds 18 and 15; round 24 removes the old panel once round 23 replaces it, and runs after round 21 so
-that no driver still reads the old scripts it removes.
+rounds 18 and 15; round 24 removed the old panel, once round 23 had replaced it, and
+`conduct-check.mjs`; it ran after round 21 so that no driver still read the script it removed.
 
 ## 12. What the survey found (D-12)
 
@@ -566,11 +570,11 @@ the round that replaces it:
 |---|---|
 | `ship-change` (drives the build order until step 3 is ready) | stays; the change coordinator takes over its loop in round 15 |
 | `/conduct`, round mode included | retired in round 15 (`change-coordinator`) |
-| `conduct-check.mjs` | round 24 (cleanup), after the checker `flow-check` |
-| `deliver-check.mjs` as the next-step oracle | round 24 (cleanup), after the checker `flow-check` |
-| The child-session rules and code (ADR 0006) | round 24 (cleanup) |
+| `conduct-check.mjs` | removed in round 24 (`coordination-cleanup`); its delivery row is `delivery-row.mjs` |
+| `deliver-check.mjs` as the next-step oracle | stays: the delivery checker, the `--ci` check and the consumer CI download; no longer the next-step oracle |
+| The child-session rules and code (ADR 0006) | removed in round 24 |
 | The review Workflow script (ADR 0008) | stays; whether it stays is open |
-| `devkit-panel`, the current panel | round 24 (cleanup), after round 23's panels |
+| `devkit-panel`'s old pane | removed in round 24; the pack is the read-only panels of round 23 |
 
 ## Where a change runs
 

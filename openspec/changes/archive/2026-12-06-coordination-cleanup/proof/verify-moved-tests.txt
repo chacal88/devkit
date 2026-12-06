@@ -1,0 +1,15 @@
+Moved tests against their sources: HEAD 6a3634628bbf5453c1549134c1404995aab4fc74, origin/main f46dd08d042567cb039b1aaccc856cfd9811d514. Test blocks compared by name; comment and blank lines left out.
+tests in the three conduct files on origin/main: 124
+tests in delivery-row.test.mjs: 31
+tests in delivery-row-release.test.mjs: 15
+identical to their source: 41
+differing: 1
+with no source of the same name: 4
+
+no source of the same name: conduct: a conflict that also has README.md is resolve-base-conflict
+no source of the same name: conduct: implement is the subagent tdd-implementer, whatever the host
+no source of the same name: delivery-row: auto-merge still on is switched off before an ADR number the base took is renumbered
+no source of the same name: delivery-row: every function the module calls is declared in it or imported
+differs: conduct: a deliver-check step with no actor mapping stops the change with "unknown step <name>"
+@@ -7 +6,0 @@
+-  assert.deepEqual(selectDispatch([{ id: 'x', next: got.next }]), [], 'never dispatched');

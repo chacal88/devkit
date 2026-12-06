@@ -745,7 +745,7 @@ test('release-note AC-4 format: after an assign-release exit 2 that lists confli
     'gives `resolve-base-conflict` with `noted: true`', 'a branch only behind a base whose merge would conflict outside those lines gets `resolve-base-conflict` too.');
   holds(line(flow, '- **`--assign --base <base>`'), 'the --assign bullet',
     'which the loop hands to the implementer as `resolve-base-conflict` once `next` sees the conflict (the session runs `next` again after such an exit 2)');
-  holds(line(flow, '| N5 |'), 'row N5', 'and `conflict: true` in place of the conflict stop', 'the conductor hands a conflict outside the release lines to `resolve-base-conflict`');
+  holds(line(flow, '| N5 |'), 'row N5', 'and `conflict: true` in place of the conflict stop', 'the delivery row hands a conflict outside the release lines to `resolve-base-conflict`');
   holds(line(flow, '| `assign-release` |'), 'the step table row', 'except an exit 2 that lists conflicts and names no error, after which `next` runs again and hands `resolve-base-conflict`');
   holds(line(flow, '| `blocked: item 5` |'), 'the troubleshooting row',
     'for a change with a release note, `assign-release` merges itself what its masked merge resolves and any other conflict goes to `resolve-base-conflict`');

@@ -1,6 +1,6 @@
 {
   "name": "devkit-compozy",
-  "version": "0.7.3",
+  "version": "0.8.0",
   "description": "Ships the CompozyOS driver of the devkit flow: one agent per devkit role and four loops (a change, its review round, a roadmap and the delivery train), installed into a project by `/devkit setup`.",
   "author": {
     "name": "kaue rodrigues dos santos",

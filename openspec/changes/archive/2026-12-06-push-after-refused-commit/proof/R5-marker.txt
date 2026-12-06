@@ -1,0 +1,14 @@
+== R5b refs holding the commit: 
+total 4
+-rw-r--r-- 1 kaue kaue 112 Dec  5 23:10 16861b1b0efc155ce230ae25796ffb758e452d84
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Scratch Second <second@example.invalid>
+== R5a refs holding the commit: refs/heads/side 
+total 4
+-rw-r--r-- 1 kaue kaue 112 Dec  5 23:10 16861b1b0efc155ce230ae25796ffb758e452d84
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Scratch Second <second@example.invalid>
+== R5c refs holding the commit: refs/heads/push-after-refused-commit refs/remotes/origin/push-after-refused-commit 
+total 4
+-rw-r--r-- 1 kaue kaue 56 Dec  5 23:09 fe082ea5ccb2c5175603855dd29c1bea720d3f6a
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
