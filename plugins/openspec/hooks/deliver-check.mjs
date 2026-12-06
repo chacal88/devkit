@@ -629,37 +629,45 @@ export function reviewsItem(root, id, facts = gitFacts(root)) {
   return item(2, 'reviews', 'open', reasons.join('; '), details);
 }
 
-// The 1-based lines of `text` that sit inside a fenced block (and the fence lines themselves). A line
-// opening with three or more backticks or tildes opens a fence; the next line opening with at least as
-// many of the same character closes it. An opening line with no closing line before the end of the text
-// opens no fence.
-export function fencedLines(text) {
-  const lines = String(text).split('\n');
-  const inside = new Set();
-  let from = 0;
-  for (;;) {
-    let open = null;
-    let openedAt = -1;
-    const added = [];
-    for (let i = from; i < lines.length; i++) {
-      const m = /^\s*(`{3,}|~{3,})/.exec(lines[i]);
-      if (open) {
-        added.push(i + 1);
-        if (m && m[1][0] === open.char && m[1].length >= open.len) open = null;
-      } else if (m) {
-        added.push(i + 1);
-        open = { char: m[1][0], len: m[1].length };
-        openedAt = i;
+// The fence an opening line opens, as CommonMark reads one at the top level of the text: 0 to 3 spaces, then three or more
+// backticks or tildes; a backtick run's info string holds no backtick. { char, len }, or null. (checker-fence-reader D-1)
+export function fenceOpening(line) {
+  const m = /^ {0,3}(([`~])\2{2,})(.*)$/.exec(line);
+  if (!m || (m[2] === '`' && m[3].includes('`'))) return null;
+  return { char: m[2], len: m[1].length };
+}
+
+// Whether `line` closes the fence `opening` opened: 0 to 3 spaces, a run of its character at least as long, then only spaces or tabs.
+export function closesFence(line, opening) {
+  const m = /^ {0,3}(([`~])\2{2,})[ \t]*$/.exec(line);
+  return m !== null && m[2] === opening.char && m[1].length >= opening.len;
+}
+
+// The fenced blocks of `text`, in order: { open, close }, 0-based line indexes of the split on /\r?\n/; `close` is null for a fence
+// that never closes, which runs to the end of the text. Fences nested in a list item or a block quote are not read.
+export function fenceBlocks(text) {
+  const blocks = [];
+  let opening = null;
+  for (const [i, line] of String(text).split(/\r?\n/).entries()) {
+    if (opening) {
+      if (closesFence(line, opening)) {
+        blocks.at(-1).close = i;
+        opening = null;
       }
+    } else {
+      opening = fenceOpening(line);
+      if (opening) blocks.push({ open: i, close: null });
     }
-    if (!open) {
-      for (const n of added) inside.add(n);
-      return inside;
-    }
-    // Unclosed: drop the opening line and every line added after it, then rescan after the opening line.
-    for (const n of added) if (n <= openedAt) inside.add(n);
-    from = openedAt + 1;
   }
+  return blocks;
+}
+
+// The 1-based lines of `text` that sit inside a fenced block, the fence lines themselves included (`fenceBlocks`).
+export function fencedLines(text) {
+  const last = String(text).split(/\r?\n/).length - 1;
+  const inside = new Set();
+  for (const { open, close } of fenceBlocks(text)) for (let i = open; i <= (close ?? last); i++) inside.add(i + 1);
+  return inside;
 }
 
 // The checkbox lines of tasks.md outside fenced blocks: { phase, id, done, isGate, command, isConductor, text }. A gate
@@ -1393,13 +1401,12 @@ export const trainParts = (suite) => String(suite ?? '').split('&&').map((c) => 
 
 const HEX40 = /^[0-9a-f]{40}$/;
 const TRAIN_HEADER = /^<!--\s*devkit-train\s+n=(\d+)\s+base=(\S+)\s+result=(\S+)\s*-->\s*$/;
-const FENCE = /^\s*(`{3,}|~{3,})/;
 const inBackticks = (text) => (/^`+([\s\S]*?)`+$/.exec(String(text).trim())?.[1] ?? String(text).trim());
 const cellsOf = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
 
 // The record of a train (`openspec/trains/<n>.md`, D-4) as { n, base, result, baseSha, suite, ranAt, boarded: [{ order, kind,
 // id, number, head, at }], left: [{ kind, id, number, head, why, detail, failure }] }, or { error }. The tables are read outside
-// fenced blocks only; `failure` is the fenced block under `## Failure of `<id>``, or null.
+// the blocks of `fenceBlocks` only; `failure` is the fenced block under `## Failure of `<id>``, or null.
 export function parseTrainRecord(text) {
   const src = String(text ?? '');
   if (!src.trim()) return { error: 'the train record is empty' };
@@ -1407,8 +1414,9 @@ export function parseTrainRecord(text) {
   const header = TRAIN_HEADER.exec(lines[0]);
   if (!header) return { error: 'the train record does not start with the <!-- devkit-train n=<n> base=<base> result=<result> --> line' };
   const fenced = fencedLines(src);
-  const opening = lines.findIndex((l, i) => FENCE.test(l) && !fenced.has(i + 1));
-  if (opening !== -1) return { error: `a fenced block opens at line ${opening + 1} of the train record and never closes` };
+  const blocks = fenceBlocks(src);
+  const unclosed = blocks.find((b) => b.close === null);
+  if (unclosed) return { error: `a fenced block opens at line ${unclosed.open + 1} of the train record and never closes` };
 
   const sections = [];
   const facts = {};
@@ -1420,9 +1428,8 @@ export function parseTrainRecord(text) {
       sections.push({ title: heading[1], rows: [] });
       const failed = /^Failure of `(.+)`$/.exec(heading[1]);
       if (failed) {
-        const from = lines.findIndex((l, k) => k > i && FENCE.test(l));
-        const close = from === -1 ? -1 : lines.findIndex((l, k) => k > from && fenced.has(k + 1) && FENCE.test(l) && FENCE.exec(l)[1][0] === FENCE.exec(lines[from])[1][0] && FENCE.exec(l)[1].length >= FENCE.exec(lines[from])[1].length);
-        if (from !== -1 && close !== -1) failures[failed[1]] = lines.slice(from + 1, close).join('\n');
+        const block = blocks.find((b) => b.open > i);
+        if (block) failures[failed[1]] = lines.slice(block.open + 1, block.close).join('\n');
       }
       continue;
     }

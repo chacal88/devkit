@@ -23,7 +23,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { spawnGit } from './guard.mjs';
 import { joinHead, dropHead, JoinError } from './train-head.mjs';
-import { collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, fencedLines, RELEASE_FILE, TRAIN_BRANCH } from './deliver-check.mjs';
+import { collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, fencedLines, fenceBlocks, RELEASE_FILE, TRAIN_BRANCH } from './deliver-check.mjs';
 import { mergeSetup, ghError, withoutSetupPointer } from './merge-setup.mjs';
 import { readDevkitSettings, projectGate, render, normalizeLang, cleanOf, mainRoot, defaultBase, exitCodeOf } from './change-loop.mjs';
 
@@ -306,7 +306,8 @@ export function renderDetails({ bounded, taps, label, head }, budget) {
 // ---------------------------------------------------------------- the record (D-4)
 
 const fenceFor = (text) => '`'.repeat(Math.max(3, ...[...String(text).matchAll(/^(`+)/gm)].map((m) => m[1].length + 1)));
-// A fence no line of `text` closes: the record's reader (`fencedLines`) reads an indented fence line as a fence too.
+// A fence no line of `text` closes: one backtick longer than the longest run that starts a line once its indentation is stripped, so no
+// line of `text` can close it under the reader's rule (`closesFence`: 0 to 3 spaces, then a run as long).
 const fenceAround = (text) => fenceFor(String(text).replace(/^\s+/gm, ''));
 const row = (cells) => `| ${cells.join(' | ')} |`;
 
@@ -363,20 +364,16 @@ function readRuns(text) {
   return rows;
 }
 
-const FENCE_LINE = /^\s*(`{3,}|~{3,})/; // a fence line as `fencedLines` reads one
-// The line that closes the fence opened at `open`.
-function closeOf(lines, open) {
-  const [, mark] = FENCE_LINE.exec(lines[open]);
-  return lines.findIndex((l, i) => i > open && FENCE_LINE.exec(l)?.[1].startsWith(mark));
-}
-
 // The characters of a record's failing-test budget that kept raw text holds (D-9): each `#### <i>.` heading with its fenced block.
 function namedChars(raw) {
   const lines = raw.split('\n');
+  const blocks = fenceBlocks(raw);
   const fenced = fencedLines(raw);
   return lines.reduce((sum, line, at) => {
-    if (fenced.has(at + 1) || !/^#### \d+\. /.test(line) || !FENCE_LINE.test(lines[at + 2] ?? '')) return sum;
-    return sum + lines.slice(at, closeOf(lines, at + 2) + 1).join('\n').length;
+    if (fenced.has(at + 1) || !/^#### \d+\. /.test(line)) return sum;
+    const block = blocks.find((b) => b.open === at + 2);
+    if (!block) return sum;
+    return sum + lines.slice(at, (block.close ?? lines.length - 1) + 1).join('\n').length;
   }, 0);
 }
 
@@ -386,6 +383,7 @@ export function readFailureDetails(text) {
   const src = String(text);
   const lines = src.split(/\r?\n/);
   const fenced = fencedLines(src);
+  const blocks = fenceBlocks(src);
   const headings = lines.flatMap((l, i) => (!fenced.has(i + 1) && /^##\s/.test(l) ? [i] : []));
   const rawOf = (from, to) => lines.slice(from, to).join('\n').replace(/^\s*\n/, '').trimEnd();
   const byId = {};
@@ -396,9 +394,9 @@ export function readFailureDetails(text) {
     if (title.startsWith('Failure of run ')) runs.push(rawOf(at, end));
     const id = /^Failure of `(.+)`$/.exec(title)?.[1];
     if (id === undefined) continue;
-    const open = lines.findIndex((l, i) => i > at && i < end && fenced.has(i + 1) && FENCE_LINE.test(l));
-    if (open === -1) continue;
-    const rest = rawOf(closeOf(lines, open) + 1, end);
+    const block = blocks.find((b) => b.open > at && b.open < end);
+    if (!block) continue;
+    const rest = rawOf((block.close ?? lines.length - 1) + 1, end);
     if (rest) byId[id] = rest;
   }
   return { byId, runs };
