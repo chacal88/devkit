@@ -532,7 +532,7 @@ export function contentTouched(root, merge, path) {
 // A merge commit counts what it brought into the branch (its first-parent diff);
 // every commit in the range is still checked. With `own` (ownFiles), a merge of the base and
 // the base commits it brings in count only the change's own files; every other commit is judged as before, and an own file counts only when the merge that brought it changed the lines the branch changed there (`contentTouched`). With `release` (a noted change's
-// releaseEditOf: release-at-merge D-5), a path it accepts for a commit and its first parent counts as not touched, in a plain commit as in a merge.
+// releaseEditOf: release-at-merge D-5), a path it accepts for a commit and its first parent counts as not touched, in a plain commit as in a merge (`branchReleaseEdit`: the mask, then the line rule for a file that already quoted the numbered record's number).
 export function staleness(root, recorded, facts = gitFacts(root), { allowed = isOpenspec, own = null, release = null } = {}) {
   if (!recorded) return 'no Commit: line';
   const short = recorded.sha.slice(0, 7);
@@ -1238,7 +1238,7 @@ export function gatesAtHead(gh, id, head) {
   };
   // Why `recorded` is not current at `head`: { why } (null when it is) | { error }. `exempt` is true for a verdict that gets the
   // release-edit rule on the delivery path (a passed evidence, an approved review with no undisposed finding); a refused file of such a
-  // verdict is current when `releaseOnlyEdit` accepts it between the compare's base and the head (forced-merge-release-edit D-1).
+  // verdict is current when `branchReleaseEdit` accepts it between the compare's base and the head (forced-merge-release-edit D-1).
   const behind = (recorded, allowed, exempt) => {
     if (!recorded) return { why: 'no Commit: line' };
     const sha = recorded.sha.slice(0, 7);
@@ -1255,7 +1255,7 @@ export function gatesAtHead(gh, id, head) {
     const recordedRev = isSha(compare.json?.base_commit?.sha) ? compare.json.base_commit.sha : recorded.sha;
     for (const file of files.map((f) => f?.filename).filter((f) => typeof f === 'string' && !allowed(f))) {
       const ctx = exempt ? releaseAllowance() : null;
-      const release = ctx ? releaseOnlyEdit(null, recordedRev, head, file, ctx) : false;
+      const release = ctx ? branchReleaseEdit(null, recordedRev, head, file, ctx) : false;
       if (readError) return { error: readError };
       if (!release) return { why: `${sha} is behind the merged head, which changes ${file}` };
     }
@@ -2435,7 +2435,7 @@ export function computeRelease(reader, base, note, setting, adrs = []) {
 // What the release rule says of change `id` (D-2), memoized on `facts` as ownFiles is: { applies: false } without devkit.release_tag
 // (a value the setting reader refuses applies to nothing here: /devkit change refused it at its start); { applies, noted: false, file } for
 // a change with no release.md (the old rule); { applies, noted: true, file, note, edit } with it, `note` what parseReleaseNote read and `edit`
-// the predicate `staleness` takes as its `release` option (D-5).
+// the predicate `staleness` takes as its `release` option (D-5), `branchReleaseEdit` (branch-numbering-line-rule D-1).
 export function releaseFacts(root, id, facts) {
   const cache = (facts.releaseCache ??= new Map());
   if (cache.has(id)) return cache.get(id);
@@ -2681,7 +2681,18 @@ function releaseContext(root, file = null, reader = repoReader(root), changes = 
   const cache = new Map();
   return { file, reader, changes, adrsAt: (rev) => { if (!cache.has(rev)) cache.set(rev, numberedAdrs(reader, rev)); return cache.get(rev); } };
 }
-const releaseEdit = (root, file, id) => { const ctx = releaseContext(root, file, undefined, id ? [id] : []); return (before, after, path) => releaseOnlyEdit(root, before, after, path, ctx); };
+
+// The branch's release-edit predicate (branch-numbering-line-rule D-1): what releaseOnlyEdit accepts, and otherwise a file the step numbered
+// that already quoted its record's number, judged line by line as the train's join check judges it (joinCitationEdit), with the CI pins of
+// PIN_FILE masked first on both sides. The train's own `release-edit` item keeps releaseOnlyEdit (D-3).
+function branchReleaseEdit(root, before, after, path, ctx) {
+  if (releaseOnlyEdit(root, before, after, path, ctx)) return true;
+  if (path !== PIN_FILE) return joinCitationEdit(root, before, after, path, ctx);
+  const { reader } = ctx;
+  const pinned = { file: (rev, p) => { const text = reader.file(rev, p); return p === PIN_FILE && text !== null ? setPins(text, '0.0.0') : text; }, dir: (rev, p) => reader.dir(rev, p) };
+  return joinCitationEdit(root, before, after, path, { ...ctx, reader: pinned });
+}
+const releaseEdit = (root, file, id) => { const ctx = releaseContext(root, file, undefined, id ? [id] : []); return (before, after, path) => branchReleaseEdit(root, before, after, path, ctx); };
 
 // ---- the state of a noted branch
 
