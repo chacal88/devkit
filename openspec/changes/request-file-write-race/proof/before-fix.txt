@@ -1,0 +1,233 @@
+# before the fix, at 746cd2133d738919223da66b975fea18a60d15ac, with the tests of 1.1
+✔ request AC-14 write: a draft becomes requests/1-<gate>.md with the header, the numbered title and its three sections (3.010459ms)
+✔ request AC-14 write: a draft that already holds a header and a numbered title is stamped once, not twice (1.465875ms)
+✖ request AC-14 write: n counts from 1 in the folder and the slug is the gate id (1.810667ms)
+✔ request AC-14 write: a missing heading is refused with exit 3 and the heading it lacks, and nothing is written (1.123625ms)
+✔ request AC-14 write: a heading inside a fenced block does not count (0.851125ms)
+✔ request AC-14 write: an unclosed fence is refused (0.809833ms)
+✔ request AC-14 write: an unknown gate, a missing draft and a draft with no title are refused, with exit 3 (0.884334ms)
+✔ request AC-16 summary: an approval request holds a Summary in place of Facts, at most 12 non-blank lines (1.219208ms)
+✔ request AC-16 summary: 13 non-blank lines are refused with summary-too-long and the count, exit 3 (0.872417ms)
+✔ request AC-16 summary: an approval request with Facts and no Summary lacks the Summary heading (0.925125ms)
+✔ request AC-14 parse: a text with no header or a gate that is not one reads as not ok (0.050084ms)
+✔ request AC-14 answer: writes requests/<n>-<slug>.answer.md with its header and words, and readAnswer reads it back (1.556959ms)
+✔ request AC-14 answer: an owner answer with no line records line=none and reads back with a null line (1.310416ms)
+✔ request AC-14 answer: no request, a second answer, another author and a line that is no number are refused with exit 3 (1.237541ms)
+✔ request AC-14 answer: a file that does not parse reads as no answer (1.498833ms)
+✔ request AC-16 words: an approval answer is cut at 200 characters and another gate keeps its words (1.483209ms)
+✔ request AC-14 list: the requests in order, each with its gate and whether its answer exists (1.26725ms)
+✔ request AC-14 answer race: the write itself is exclusive, so an answer file the check cannot see is never overwritten (0.970333ms)
+✔ request AC-14 answer race: two processes answering the same request at once leave exactly one winner and one already-answered (6079.91ms)
+✖ request write race: two processes writing a request of the same gate at once keep both, numbered 1 and 2 (26.597375ms)
+✖ request write race: two processes writing requests of different gates at once never share a number (25.533208ms)
+✔ request write race: the readers ignore a claim file (1.724125ms)
+✖ request write race: a claim left without a request only skips its number (1.220833ms)
+✖ request write race: the next number is above both the requests and the claims, and other entries count for nothing (1.329041ms)
+✖ request write race: EEXIST on the claim takes the next number (1.235625ms)
+✖ request write race: EEXIST on the request takes the next number (0.917625ms)
+✖ request write race: an error other than EEXIST on the claim is thrown as it is (1.187916ms)
+✖ request write race: an error other than EEXIST on the request is thrown, leaves its claim, and the next write skips it (1.117042ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 19
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6196.082916
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/request-file.test.mjs:58:1
+✖ request AC-14 write: n counts from 1 in the folder and the slug is the gate id (1.810667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   '.1.claim',
+  -   '.2.claim',
+      '1-grill.md',
+      '2-decision.md'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/request-file-write-race/plugins/openspec/hooks/request-file.test.mjs:62:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '1-grill.md', '2-decision.md' ],
+    expected: [ '.1.claim', '.2.claim', '1-grill.md', '2-decision.md' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/request-file.test.mjs:260:1
+✖ request write race: two processes writing a request of the same gate at once keep both, numbered 1 and 2 (26.597375ms)
+  AssertionError [ERR_ASSERTION]: round 0
+  + actual - expected
+  
+    [
+      '1',
+  +   '1'
+  -   '2'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/request-file-write-race/plugins/openspec/hooks/request-file.test.mjs:264:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '1', '1' ],
+    expected: [ '1', '2' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/request-file.test.mjs:276:1
+✖ request write race: two processes writing requests of different gates at once never share a number (25.533208ms)
+  AssertionError [ERR_ASSERTION]: round 0
+  + actual - expected
+  
+    [
+      '1',
+  +   '1'
+  -   '2'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/request-file-write-race/plugins/openspec/hooks/request-file.test.mjs:280:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '1', '1' ],
+    expected: [ '1', '2' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/request-file.test.mjs:298:1
+✖ request write race: a claim left without a request only skips its number (1.220833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   file: '/var/tmp/devkit-suite/devkit-request-R6xBsQ/openspec/changes/feat/requests/1-merge.md',
+  +   n: 1
+  -   file: '/var/tmp/devkit-suite/devkit-request-R6xBsQ/openspec/changes/feat/requests/2-merge.md',
+  -   n: 2
+    }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/request-file-write-race/plugins/openspec/hooks/request-file.test.mjs:303:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { n: 1, file: '/var/tmp/devkit-suite/devkit-request-R6xBsQ/openspec/changes/feat/requests/1-merge.md' },
+    expected: { n: 2, file: '/var/tmp/devkit-suite/devkit-request-R6xBsQ/openspec/changes/feat/requests/2-merge.md' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/request-file.test.mjs:311:1
+✖ request write race: the next number is above both the requests and the claims, and other entries count for nothing (1.329041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 5
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/request-file-write-race/plugins/openspec/hooks/request-file.test.mjs:318:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/request-file.test.mjs:323:1
+✖ request write race: EEXIST on the claim takes the next number (1.235625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   file: '/var/tmp/devkit-suite/devkit-request-8HHGRt/openspec/changes/feat/requests/1-merge.md',
+  +   n: 1
+  -   file: '/var/tmp/devkit-suite/devkit-request-8HHGRt/openspec/changes/feat/requests/2-merge.md',
+  -   n: 2
+    }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/request-file-write-race/plugins/openspec/hooks/request-file.test.mjs:327:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { n: 1, file: '/var/tmp/devkit-suite/devkit-request-8HHGRt/openspec/changes/feat/requests/1-merge.md' },
+    expected: { n: 2, file: '/var/tmp/devkit-suite/devkit-request-8HHGRt/openspec/changes/feat/requests/2-merge.md' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/request-file.test.mjs:332:1
+✖ request write race: EEXIST on the request takes the next number (0.917625ms)
+  Error: EEXIST: /var/tmp/devkit-suite/devkit-request-H3zmA0/openspec/changes/feat/requests/1-merge.md
+      at fs.writeFileSync (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/request-file-write-race/plugins/openspec/hooks/request-file.test.mjs:214:35)
+      at writeRequest (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/request-file-write-race/plugins/openspec/hooks/request-file.mjs:115:3)
+      at file:///Users/kauesantos/Documents/devkit/.claude/worktrees/request-file-write-race/plugins/openspec/hooks/request-file.test.mjs:335:66
+      at withWrite (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/request-file-write-race/plugins/openspec/hooks/request-file.test.mjs:218:16)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/request-file-write-race/plugins/openspec/hooks/request-file.test.mjs:335:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'EEXIST'
+  }
+
+test at plugins/openspec/hooks/request-file.test.mjs:340:1
+✖ request write race: an error other than EEXIST on the claim is thrown as it is (1.187916ms)
+  AssertionError [ERR_ASSERTION]: expected a refusal
+      at refusal (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/request-file-write-race/plugins/openspec/hooks/request-file.test.mjs:33:72)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/request-file-write-race/plugins/openspec/hooks/request-file.test.mjs:343:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/request-file.test.mjs:349:1
+✖ request write race: an error other than EEXIST on the request is thrown, leaves its claim, and the next write skips it (1.117042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   '.1.claim'
+  - ]
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/request-file-write-race/plugins/openspec/hooks/request-file.test.mjs:355:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ '.1.claim' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+# exit 1
