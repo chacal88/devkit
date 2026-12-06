@@ -1,0 +1,183 @@
+# readers of SKILL.md, at 3982bb00ea8b5898a2103e891fc96094c9480c11
+## files naming SKILL.md
+plugins/core/skills/review-change/scripts/review-round.test.mjs
+plugins/openspec/hooks/change-loop-compozy-triage.test.mjs
+plugins/openspec/hooks/change-loop-compozy.test.mjs
+plugins/openspec/hooks/change-loop-declared-ends.test.mjs
+plugins/openspec/hooks/change-loop-declared-rounds.test.mjs
+plugins/openspec/hooks/change-loop-fixtures.mjs
+plugins/openspec/hooks/change-loop-next.test.mjs
+plugins/openspec/hooks/change-loop-post-merge.test.mjs
+plugins/openspec/hooks/change-loop-release-note.test.mjs
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+plugins/openspec/hooks/deliver-check-archive-fixtures.mjs
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+plugins/openspec/hooks/deliver-check-cli.test.mjs
+plugins/openspec/hooks/delivery-models-archive.test.mjs
+plugins/openspec/hooks/delivery-models-support.test.mjs
+plugins/openspec/hooks/delivery-train-after.test.mjs
+plugins/openspec/hooks/flow-check.test.mjs
+plugins/openspec/hooks/guard.test.mjs
+plugins/openspec/hooks/project-loop-rounds.test.mjs
+plugins/openspec/hooks/refused-commit.test.mjs
+plugins/openspec/hooks/release-note.test.mjs
+plugins/openspec/hooks/release-tags.test.mjs
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+plugins/openspec/hooks/roadmap-loop-fixtures.mjs
+plugins/openspec/hooks/stage-models-fixtures.mjs
+plugins/openspec/hooks/tick-gate.test.mjs
+plugins/openspec/hooks/train-head-gate.test.mjs
+plugins/openspec/hooks/validate-type.test.mjs
+plugins/openspec/hooks/version-pin.test.mjs
+plugins/openspec/skills/devkit/scripts/gh-version.test.mjs
+plugins/openspec/skills/devkit/scripts/github-setup.test.mjs
+## each skill name over *.mjs test files
+### adr-authoring
+plugins/openspec/hooks/change-loop-compozy.test.mjs:583:  'adr-author': { model: 'opus', tools: ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit'], skills: ['adr-authoring
+plugins/openspec/hooks/change-loop-compozy.test.mjs:621:  for (const f of ['plugins/core/agents/adr-author.md', 'plugins/core/skills/adr-authoring/SKILL.md']) {
+plugins/openspec/hooks/change-loop-compozy.test.mjs:631:  'adr-authoring': [/hard to reverse/i, /Status: proposed|status line/i, /Context, Decision, Consequences/, /amend
+plugins/openspec/hooks/flow-check.test.mjs:2007:  decisions: { id: 'decisions', source: 'artifact', file: 'decisions.md', role: 'adr-author', skills: ['adr-authoring'], p
+plugins/openspec/hooks/release-note.test.mjs:1089:    for (const file of [['agents', 'adr-author.md'], ['skills', 'adr-authoring', 'SKILL.md']]) {
+### agent-friendly-cli
+### agent-tool-design
+### commit-message-guidelines
+plugins/openspec/hooks/change-loop-next.test.mjs:377:    assert.deepEqual(a.skills, ['commit-message-guidelines']);
+plugins/openspec/hooks/change-loop-next.test.mjs:386:    assert.deepEqual(a.skills, ['commit-message-guidelines']);
+plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:609:  const skill = lineStarting(readRepo('plugins', 'core', 'skills', 'commit-message-guidelines', 'SKILL
+plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:642:// commit-message-guidelines skill says the same. Layer: plugins/core/agents/commit-and-pr.md and its 
+plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:648:const cmSkillMd = () => readRepo('plugins', 'core', 'skills', 'commit-message-guidelines', 'SKILL.md')
+plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:711:test('commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the
+### context-compression
+### ddd-strategic-design
+plugins/openspec/hooks/project-loop-next.test.mjs:85:  assert.deepEqual([b.step, b.stage, b.detail.skills], ['interview', 'domain-model', ['design-domain-model', 'ddd-str
+plugins/openspec/hooks/project-loop-rounds.test.mjs:375:const DESIGN_SKILLS = ['design-business-discovery', 'design-domain-model', 'design-architecture', 'design-implemen
+plugins/openspec/hooks/project-loop-rounds.test.mjs:454:  const ddd = designSkill('ddd-strategic-design');
+plugins/openspec/hooks/project-loop-start.test.mjs:114:  assert.match(mine['domain-model'], /^Role: project-coordinator\. Skills: design-domain-model, ddd-strategic-desig
+### design-architecture
+plugins/openspec/hooks/project-loop-rounds.test.mjs:375:const DESIGN_SKILLS = ['design-business-discovery', 'design-domain-model', 'design-architecture', 'design-implemen
+plugins/openspec/hooks/project-loop-rounds.test.mjs:451:  const arch = designSkill('design-architecture');
+### design-business-discovery
+plugins/openspec/hooks/project-loop-next.test.mjs:63:  assert.deepEqual(a.detail.skills, ['design-business-discovery']);
+plugins/openspec/hooks/project-loop-rounds.test.mjs:375:const DESIGN_SKILLS = ['design-business-discovery', 'design-domain-model', 'design-architecture', 'design-implemen
+plugins/openspec/hooks/project-loop-rounds.test.mjs:460:  const t = readFileSync(join(DESIGN_DIR, 'skills', 'design-business-discovery', 'templates', 'STATE.md'), 'utf8')
+plugins/openspec/hooks/project-loop-start.test.mjs:113:  assert.match(mine.business, /^Role: project-coordinator\. Skills: design-business-discovery\./);
+### design-domain-model
+plugins/openspec/hooks/project-loop-next.test.mjs:85:  assert.deepEqual([b.step, b.stage, b.detail.skills], ['interview', 'domain-model', ['design-domain-model', 'ddd-str
+plugins/openspec/hooks/project-loop-rounds.test.mjs:375:const DESIGN_SKILLS = ['design-business-discovery', 'design-domain-model', 'design-architecture', 'design-implemen
+plugins/openspec/hooks/project-loop-start.test.mjs:114:  assert.match(mine['domain-model'], /^Role: project-coordinator\. Skills: design-domain-model, ddd-strategic-desig
+### design-implementation-plan
+plugins/openspec/hooks/project-loop-rounds.test.mjs:375:const DESIGN_SKILLS = ['design-business-discovery', 'design-domain-model', 'design-architecture', 'design-implemen
+plugins/openspec/hooks/project-loop-rounds.test.mjs:447:  const plan = between(designSkill('design-implementation-plan'), '### Handing off to execution', '\n### ');
+### devkit
+plugins/compozy/kit/scripts/adoption.test.mjs:11:// `bin/devkit-kit` (compozy-driver D-10); none of the five files of the old kit is installed.
+plugins/compozy/kit/scripts/adoption.test.mjs:75:  assert.deepEqual(LOOPS, ['devkit-change', 'devkit-review', 'devkit-roadmap', 'devkit-train']);
+plugins/compozy/kit/scripts/adoption.test.mjs:102:  const kit = ['README.md', 'bin/devkit-kit', 'config.toml', ...AGENTS.map((r) => `agents/${r}/AGENT.md`), ...LOOPS.map(
+plugins/compozy/kit/scripts/adoption.test.mjs:107:test('AC-9 repo-adopts: .compozy/bin/devkit-kit is the shipped resolver, verbatim (no placeholder)', () => {
+plugins/compozy/kit/scripts/adoption.test.mjs:108:  const templateText = readTemplate('bin', 'devkit-kit');
+plugins/compozy/kit/scripts/adoption.test.mjs:109:  const actual = readInstalled('bin', 'devkit-kit');
+plugins/compozy/kit/scripts/adoption.test.mjs:113:test('AC-9 repo-adopts: .compozy/bin/devkit-kit is executable', () => {
+plugins/compozy/kit/scripts/adoption.test.mjs:114:  const mode = statSync(join(COMPOZY_DIR, 'bin', 'devkit-kit')).mode;
+plugins/compozy/kit/scripts/adoption.test.mjs:115:  assert.ok((mode & 0o111) !== 0, 'devkit-kit must be executable');
+plugins/compozy/kit/scripts/devkit-kit.test.mjs:1:// node --test plugins/compozy/kit/scripts/devkit-kit.test.mjs
+plugins/compozy/kit/scripts/devkit-kit.test.mjs:3:// Pins design D9: devkit-kit resolves the devkit checkers in this order — $DEVKIT_HOOKS, a
+plugins/compozy/kit/scripts/devkit-kit.test.mjs:4:// repository checkout, then the installed devkit-openspec with the highest plugin.json
+### e2e-testing
+plugins/openspec/hooks/change-loop-compozy.test.mjs:587:  'e2e-tester': { model: 'sonnet', tools: ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit'], skills: ['e2e-testing
+plugins/openspec/hooks/change-loop-compozy.test.mjs:632:  'e2e-testing': [/acceptance criteri/i, /declared command|declared E2E command/i, /criterion id/i, /not the diff'
+plugins/openspec/hooks/flow-check.test.mjs:2011:  'e2e-tests': { id: 'e2e-tests', source: 'artifact', file: 'e2e-tests.md', role: 'e2e-tester', skills: ['e2e-testing'],
+### llm-evaluation
+### multi-agent-patterns
+### neon-postgres
+### plan-readiness-review
+plugins/openspec/hooks/flow-check.test.mjs:1904:  const first = read('plugins/core/skills/plan-readiness-review/templates/report.md').split('\n')[0];
+plugins/openspec/hooks/release-note.test.mjs:1104:    const readiness = repoText('plugins', 'core', 'skills', 'plan-readiness-review', 'SKILL.md');
+plugins/openspec/hooks/release-note.test.mjs:1105:    for (const part of ['`release.md`', 'no task bumps a version', '`docs/adr/<slug>.md`']) assert.ok(readiness.includes
+plugins/openspec/hooks/validate-type.test.mjs:31:    readiness: 'plugins/core/skills/plan-readiness-review/SKILL.md',
+### postgres
+### react-performance
+### requirements-grill
+plugins/openspec/hooks/change-loop-compozy-triage.test.mjs:185:  assert.match(a.description, /requirements-grill/);
+plugins/openspec/hooks/change-loop-compozy-triage.test.mjs:371:  const grill = readRepo('plugins', 'core', 'skills', 'requirements-grill', 'SKILL.md');
+plugins/openspec/hooks/change-loop-compozy-triage.test.mjs:624:  assert.ok(one.brief.includes('run the first turn of the requirements grill (skill requirements-grill): re
+plugins/openspec/hooks/change-loop-compozy.test.mjs:206:  assert.match(grill, /requirements-grill/);
+plugins/openspec/hooks/change-loop-next.test.mjs:200:    assert.deepEqual(a.skills, ['requirements-grill']);
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:346:  const md = readRepo('plugins', 'core', 'skills', 'requirements-grill', 'SKILL.md');
+plugins/openspec/hooks/guard.test.mjs:1782:  const skill = readFileSync(join(root, 'plugins', 'core', 'skills', 'requirements-grill', 'SKILL.md'), 'utf8');
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2131:  assert.match(part, /requirements-grill/);
+plugins/openspec/hooks/test-fixtures.mjs:882:  ...base(id), kind: 'grill', stage: 'requirements', stageTitle: 'Requirements', role: 'change-coordinator', skills: ['requir
+### retro
+plugins/compozy/kit/scripts/loop-templates.test.mjs:23:const KINDS = ['agent', 'coordinator', 'review', 'gate', 'command', 'open', 'grill', 'mockup', 'approval', 'retro-a
+plugins/compozy/kit/scripts/loop-templates.test.mjs:292:    approval: 'ask_approval', 'retro-answers': 'ask_retro', owner: 'ask_owner', blocked: 'ask_blocked', github: 'w
+plugins/compozy/kit/scripts/loop-templates.test.mjs:380:  assert.equal(check('record_retro'), `${KIT} change-loop record-answer ${C} --gate retro --answer {{ .nodes.ask_r
+plugins/openspec/hooks/change-loop-compozy-fixtures.mjs:71:export const emptyRec = () => ({ version: 1, handed: null, stage: null, failed: null, handOffs: [], answers: { 
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:83:  for (const gate of ['approval', 'retro']) {
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:102:test('change-loop compozy record-answer: the retro answer is set by applyAnswer, as the other two gates are
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:105:  assert.equal(apply(base, 'retro', { answer: '1: approve', at: 'now' }).answers.retro, '1: approve');
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:364:test('change-loop compozy handed key: record-answer writes the retro answers when the record holds the key 
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:368:  put(t.root, { // a change of the current script, every stage passed: the merged change waits for its retr
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:379:  assert.equal(view.kind, 'retro-answers', JSON.stringify(view));
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:381:  const r = step(t.root, ['record-answer', '--change', 'feat', '--gate', 'retro', '--answer', '1: approve']
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:383:  assert.equal(JSON.parse(readFileSync(changeLoopModule.runRecordPath(t.root, 'feat'), 'utf8')).answers.ret
+### review-change
+plugins/compozy/kit/scripts/devkit-kit.test.mjs:222:const REVIEW_ROUND = ['skills', 'review-change', 'scripts', 'review-round.mjs'];
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1:// node --test plugins/core/skills/review-change/scripts/review-round.test.mjs
+plugins/core/skills/review-change/scripts/review-round.test.mjs:2:// Run by `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs pl
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1043:test('review round: text review-change names the script, the two paths and check-file', () => {
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1044:  const s = readRoot('plugins/core/skills/review-change/SKILL.md');
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1059:test('review round: text review-change holds the result-check row and runs the whole round on the age
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1060:  const s = readRoot('plugins/core/skills/review-change/SKILL.md');
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1066:test('review round: text review-change holds the lost-round row and drops the busy mark', () => {
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1067:  const s = readRoot('plugins/core/skills/review-change/SKILL.md');
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1113:  const s = readRoot('plugins/core/skills/review-change/SKILL.md');
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1126:  const s = readRoot('plugins/core/skills/review-change/SKILL.md');
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1307:  const skill = readRoot('plugins/core/skills/review-change/SKILL.md');
+### saas-multi-tenant
+### screen-demo
+plugins/compozy/skills/screen-demo/scripts/evidence-names.test.mjs:1:// node --test plugins/compozy/skills/screen-demo/scripts/evidence-names.test.mjs
+### screen-design
+plugins/compozy/kit/scripts/devkit-kit.test.mjs:65:  stub(join(root, 'skills', 'screen-design', 'scripts', 'screens-check.mjs'), marker, exitCode);
+plugins/compozy/kit/scripts/devkit-kit.test.mjs:81:  stub(join(root, 'plugins', 'compozy', 'skills', 'screen-design', 'scripts', 'screens-check.mjs'), marker, exitCode);
+plugins/compozy/skills/screen-design/scripts/screens-check.test.mjs:1:// node --test plugins/compozy/skills/screen-design/scripts/screens-check.test.mjs
+### screen-mockup
+plugins/openspec/hooks/change-loop-compozy.test.mjs:581:  'screen-designer': { model: 'sonnet', tools: ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit'], skills: ['screen
+plugins/openspec/hooks/change-loop-compozy.test.mjs:630:  'screen-mockup': [/mock\//, /lorem ipsum/i, /real example/i, /owner's notes/i, /self-contained/i],
+plugins/openspec/hooks/flow-check.test.mjs:2005:  mockup: { id: 'mockup', source: 'artifact', file: 'mockup.md', role: 'screen-designer', owner: true, skills: ['screen-mo
+### ship-change
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1074:test('review round: text the ship-change review row and the devkit skill review sentence name the Wor
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1075:  const ship = readRoot('plugins/openspec/skills/ship-change/SKILL.md');
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1086:  assert.match(item, /`ship-change` `review` row/);
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1112:test('review-writer-prompt AC-4 text the review skill and the ship-change review row fill args.head f
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1120:  const row = readRoot('plugins/openspec/skills/ship-change/SKILL.md').split('\n').find((l) => l.star
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1306:test('jira-entry-followups docs: the review skill and the ship-change review row fill args.dirty from
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1313:  const row = readRoot('plugins/openspec/skills/ship-change/SKILL.md').split('\n').find((l) => l.star
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1628:test('review-owner-rounds AC-1 text the review skill, the ship-change rows and the flow page name rev
+plugins/core/skills/review-change/scripts/review-round.test.mjs:1637:  const ship = readRoot('plugins/openspec/skills/ship-change/SKILL.md').split('\n');
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:38:test('change-loop compozy record-approval: it writes approval.md in the form of the ship-change row, and app
+plugins/openspec/hooks/change-loop-compozy.test.mjs:179:test('change-loop skill: the review sentence points at the ship-change review row, and verify comes before review'
+plugins/openspec/hooks/change-loop-compozy.test.mjs:183:  assert.match(review, /`ship-change` `review` row/);
+### skill-scanner
+### systematic-debugging
+plugins/openspec/hooks/change-loop-compozy.test.mjs:66:  assert.deepEqual(want.get('tdd-implementer'), ['systematic-debugging', 'test-driven-development']);
+plugins/openspec/hooks/change-loop-compozy.test.mjs:585:  'test-runner': { model: 'sonnet', tools: ['Read', 'Glob', 'Grep', 'Bash', 'Write'], skills: ['systematic-debuggi
+plugins/openspec/hooks/flow-check.test.mjs:2009:  'unit-tests': { id: 'unit-tests', source: 'artifact', file: 'unit-tests.md', role: 'test-runner', skills: ['test-and-cov
+plugins/openspec/hooks/flow-check.test.mjs:2158:  assert.deepEqual(both.next.skills, ['test-and-coverage', 'systematic-debugging']);
+### test-and-coverage
+plugins/openspec/hooks/change-loop-compozy.test.mjs:585:  'test-runner': { model: 'sonnet', tools: ['Read', 'Glob', 'Grep', 'Bash', 'Write'], skills: ['systematic-debuggi
+plugins/openspec/hooks/flow-check.test.mjs:2009:  'unit-tests': { id: 'unit-tests', source: 'artifact', file: 'unit-tests.md', role: 'test-runner', skills: ['test-and-cov
+plugins/openspec/hooks/flow-check.test.mjs:2158:  assert.deepEqual(both.next.skills, ['test-and-coverage', 'systematic-debugging']);
+### test-driven-development
+plugins/openspec/hooks/change-loop-compozy.test.mjs:66:  assert.deepEqual(want.get('tdd-implementer'), ['systematic-debugging', 'test-driven-development']);
+### threat-model
+plugins/openspec/hooks/version-pin.test.mjs:56:    id: 'threat-model', source: 'artifact', file: 'threat-model.md', role: 'change-planner', skills: [], part: 'plan',
+plugins/openspec/hooks/version-pin.test.mjs:97:    'threat-model': ['threat-model.md', `${head('threat-model')}# Threat model\n`],
+plugins/openspec/hooks/version-pin.test.mjs:116:const PLAN_V2 = ['requirements', 'proposal', 'specs', 'design', 'tasks']; // no threat-model yet: the next stage of versio
+plugins/openspec/hooks/version-pin.test.mjs:117:const FULL_V2 = ['requirements', 'proposal', 'specs', 'design', 'threat-model', 'tasks', 'approval', 'evidence', 'review']
+plugins/openspec/hooks/version-pin.test.mjs:192:  assert.ok(!stageIds(json).includes('threat-model'), 'the added stage is not');
+plugins/openspec/hooks/version-pin.test.mjs:275:  assert.equal(json.next.stage, 'threat-model');
+plugins/openspec/hooks/version-pin.test.mjs:276:  assert.ok(stageIds(json).includes('threat-model'));
+plugins/openspec/hooks/version-pin.test.mjs:348:  assert.ok(!stageIds(json).includes('threat-model'));
+plugins/openspec/hooks/version-pin.test.mjs:765:  assert.equal(json.next.stage, 'threat-model');
+### vitest
+plugins/openspec/skills/devkit/scripts/setup-block.test.mjs:93:    'package.json': JSON.stringify({ name: 'x', scripts: { test: 'vitest', coverage: 'vitest --coverage', '

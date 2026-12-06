@@ -190,6 +190,24 @@
       "plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs"
     ],
+    "plugins/ai-engineering/skills/agent-friendly-cli/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
+    "plugins/ai-engineering/skills/agent-tool-design/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
+    "plugins/ai-engineering/skills/context-compression/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
+    "plugins/ai-engineering/skills/llm-evaluation/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
+    "plugins/ai-engineering/skills/multi-agent-patterns/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
+    "plugins/ai-engineering/skills/skill-scanner/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
     "plugins/compozy/README.md": [
       "plugins/compozy/kit/scripts/install-kit.test.mjs"
     ],
@@ -233,6 +251,12 @@
     "plugins/compozy/kit/templates/substitutions.json": [
       "plugins/compozy/kit/scripts/adoption.test.mjs",
       "plugins/compozy/kit/scripts/install-kit.test.mjs"
+    ],
+    "plugins/compozy/skills/screen-demo/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
+    "plugins/compozy/skills/screen-design/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
     ],
     "plugins/compozy/skills/screen-design/scripts/screens-check.mjs": [
       "plugins/compozy/kit/scripts/devkit-kit.test.mjs"
@@ -453,6 +477,9 @@
     "plugins/core/skills/commit-message-guidelines/SKILL.md": [
       "plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs"
     ],
+    "plugins/core/skills/e2e-testing/SKILL.md": [
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs"
+    ],
     "plugins/core/skills/plan-readiness-review/SKILL.md": [
       "plugins/openspec/hooks/validate-type.test.mjs"
     ],
@@ -466,6 +493,9 @@
       "plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs",
       "plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs"
+    ],
+    "plugins/core/skills/retro/SKILL.md": [
+      "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs"
     ],
     "plugins/core/skills/review-change/SKILL.md": [
       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
@@ -489,6 +519,27 @@
       "plugins/openspec/hooks/deliver-check-merge-mode.test.mjs",
       "plugins/openspec/hooks/git-seam.test.mjs"
     ],
+    "plugins/core/skills/screen-mockup/SKILL.md": [
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs"
+    ],
+    "plugins/core/skills/systematic-debugging/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
+    "plugins/core/skills/test-and-coverage/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
+    "plugins/core/skills/test-driven-development/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
+    "plugins/design/skills/ddd-strategic-design/SKILL.md": [
+      "plugins/openspec/hooks/project-loop-rounds.test.mjs"
+    ],
+    "plugins/design/skills/design-architecture/SKILL.md": [
+      "plugins/openspec/hooks/project-loop-rounds.test.mjs"
+    ],
+    "plugins/design/skills/design-business-discovery/SKILL.md": [
+      "plugins/openspec/hooks/project-loop-rounds.test.mjs"
+    ],
     "plugins/design/skills/design-business-discovery/templates/STATE.md": [
       "plugins/openspec/hooks/change-loop-declared-ends.test.mjs",
       "plugins/openspec/hooks/change-loop-declared-rounds.test.mjs",
@@ -501,6 +552,12 @@
     ],
     "plugins/design/skills/design-business-discovery/templates/adr.md": [
       "plugins/openspec/hooks/guard.test.mjs"
+    ],
+    "plugins/design/skills/design-domain-model/SKILL.md": [
+      "plugins/openspec/hooks/project-loop-rounds.test.mjs"
+    ],
+    "plugins/design/skills/design-implementation-plan/SKILL.md": [
+      "plugins/openspec/hooks/project-loop-rounds.test.mjs"
     ],
     "plugins/openspec/.claude-plugin/plugin.json": [
       "plugins/openspec/hooks/change-loop-compozy-record.test.mjs",
@@ -1704,6 +1761,24 @@
     "plugins/panel/README.md": [
       "plugins/openspec/hooks/test-suite.test.mjs"
     ],
+    "plugins/stack/skills/neon-postgres/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
+    "plugins/stack/skills/postgres/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
+    "plugins/stack/skills/react-performance/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
+    "plugins/stack/skills/saas-multi-tenant/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
+    "plugins/stack/skills/threat-model/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
+    "plugins/stack/skills/vitest/SKILL.md": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs"
+    ],
     "scripts/check.py": [
       "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
       "plugins/openspec/hooks/deliver-check-items.test.mjs",
@@ -1784,6 +1859,7 @@
       "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "scripts/test-map.json": [
+      "plugins/openspec/hooks/test-map-skills.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "scripts/test-suite-failed.mjs": [
@@ -1802,6 +1878,7 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/git-fake.test.mjs",
+      "plugins/openspec/hooks/test-map-skills.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs",
       "plugins/openspec/hooks/test-tmp.test.mjs"
     ]
