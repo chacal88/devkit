@@ -1,18 +1,15 @@
-<!-- devkit-stage evidence result=passed attempt=2 commit=4d450807aad38846139bf9d830ea53c9d2134173 -->
-Commit: 4d450807aad38846139bf9d830ea53c9d2134173
+<!-- devkit-stage evidence result=passed attempt=3 commit=73f80ad70c7d41e0fc564d7af2c888872c9217c0 -->
+Commit: 73f80ad70c7d41e0fc564d7af2c888872c9217c0
 
 # Evidence
 
 Change: `tick-firing-in-another-folder` · Date: 2026-12-06 · Outcome: **verified**. The verified head is
-4d450807 (`feat(openspec): propose the ADR for the tick's wrong-folder block`), after review round 1 and a
-second merge of `origin/main`. Since the first evidence (46dffdc6) it adds: the review nits in
-`plugins/openspec/hooks/tick-gate.mjs` (the `session` local in `gate`) and `tick-gate.test.mjs` (a symlinked-alias
-test, one per prompt form; the file now has 82 tests); the proposed ADR `docs/adr/tick-firing-in-another-folder.md`
-with `decisions.md` (design D-8, tasks 2.3 and 2.4); and the merge of `origin/main` (ADR 0050 exists upstream; the
-flow-page conflict kept main's text plus this change's one sentence). The working tree is clean (`git status
---short` empty). No suite was re-run while writing this file: the suite rows cite runs that already exist under
-`proof/`, read from those files; `openspec validate` and `python3 scripts/check.py` were run again here (they are
-not suites).
+73f80ad7 (`docs(adr): record the owner's acceptance of the tick folder-mismatch ADR`). Since the previous evidence
+(attempt 2, head 4d450807) that commit changed one file, `docs/adr/tick-firing-in-another-folder.md` (Status
+`proposed` to `accepted`, plus an Accepted-by line); the product code and the tests are unchanged, so every
+criterion row and every proof file below stands as recorded (`git diff 4d450807 HEAD --stat -- plugins scripts` is
+what holds that claim; the review-round commits between them touched only the change folder). Only the train head
+was run again, lean: no suite was re-run besides it, and the other suite rows cite the runs under `proof/`.
 
 ## Verification
 
@@ -31,12 +28,12 @@ also ran green inside both gate runs below (`all checks passed`, `proof/gate-1-d
 | phase gate (task 1.9) | `python3 scripts/check.py` | train: proven by the train record |
 | evidence gate (task 2.9) | `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --concurrency=3` | pass: `proof/gate-own-files-2.txt`, final tree (head 4d450807). 13 `selected` lines, each file `pass` (none `FAIL` or `LEFT`): `plugins/core/skills/review-change/scripts/review-round.test.mjs` (by `docs/openspec-flow.md`); `plugins/openspec/hooks/change-loop-compozy-record.test.mjs`, `change-loop-compozy-triage.test.mjs`, `change-loop-compozy.test.mjs` (each by `plugins/openspec/README.md`); `git-seam.test.mjs` (by `tick-gate.mjs`, `tick-gate.test.mjs`); `guard.test.mjs` (by `docs/openspec-flow.md`, `tick-gate.test.mjs`); `refused-commit.test.mjs` (by `docs/openspec-flow.md`); `roadmap-loop-conductor.test.mjs` (by `tick-gate.mjs`); `status-line.test.mjs` (by `docs/openspec-flow.md`); `test-suite.test.mjs` (by `plugins/openspec/README.md`, `tick-gate.test.mjs`); `test-tmp.test.mjs` (by `tick-gate.test.mjs`); `tick-gate.test.mjs` (by `tick-gate.mjs`, `tick-gate.test.mjs`); `train-head-gate.test.mjs` (by `docs/openspec-flow.md`), the hooks files all under `plugins/openspec/hooks/`; `suite: 13 files, 1249 tests, 1249 pass, 0 fail, 212.1s, concurrency 3`, then `all checks passed` from `check.py`. The first run, `proof/gate-own-files.txt` (head 46dffdc6, `suite: 13 files, 1213 tests, 1213 pass, 0 fail, 204.2s, concurrency 3`), is history: it ran before the nits and the ADR |
 | evidence gate (task 2.9) | `python3 scripts/check.py` | train: proven by the train record (it also ran green here, `all checks passed`, exit 0, at head 4d450807, and inside `proof/gate-own-files-2.txt`) |
-| train head | `node scripts/test-suite.mjs --own-files` | pass: `proof/train-head.txt` (13 files, 1249 tests, 1249 pass, 0 fail; the new record is numbered `docs/adr/0051-tick-firing-in-another-folder.md` at the head, no conflict) (base 5cd90fd80310e7dffa28f77b5cfc852bac15586e, branch 5ef8264bf892ebd0167bee087b942942854f73ba) |
+| train head | `node scripts/test-suite.mjs --own-files` | pass: `proof/train-head.txt`, exit 0, `result` `passed`, `head` 3a48a20d, `numbered` `docs/adr/tick-firing-in-another-folder.md` to `docs/adr/0051-tick-firing-in-another-folder.md`, no conflict. 13 `selected` lines, each file `pass` (the same 13 files as the evidence gate row above); `suite: 13 files, 1249 tests, 1249 pass, 0 fail, 149.4s, concurrency 10` (base 5cd90fd80310e7dffa28f77b5cfc852bac15586e, branch 73f80ad70c7d41e0fc564d7af2c888872c9217c0) |
 | validate (task 2.1) | `openspec validate tick-firing-in-another-folder --type change --strict` | pass: `Change 'tick-firing-in-another-folder' is valid`, exit 0, run again at head 4d450807; `proof/validate.txt` holds the earlier run (it records the command as `openspec validate --strict`) |
 | validate (task 2.1) | `claude plugin validate .` | pass: `proof/validate.txt`: the first try, through a wrapper named `claude`, exited 126 (`permission denied`); the rerun by the binary's full path exited 0, `Validation passed with warnings` (one warning, `plugins[5] plugin.json → types: Unknown field 'types'`, a file this change does not touch) |
 | validate (task 2.1) | `python3 scripts/gen-catalog.py --check` | pass: `proof/validate.txt`, `exit 0` |
 | touched test file alone (task 2.4) | `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/tick-gate.test.mjs` | pass: `proof/tick-gate-nits.txt`, final tree: `suite: 1 files, 82 tests, 82 pass, 0 fail, 13.7s, concurrency 3`; the F1 to F6 tests and the new symlinked-alias test (one per prompt form) are among the 82. History: `proof/tick-gate-alone.txt` (79 tests, before the nits) |
-| ADR (tasks 2.3) | `git diff origin/main --stat -- docs/adr` | pass: names only `docs/adr/tick-firing-in-another-folder.md` (112 insertions); the file exists with `- Status: proposed`; `decisions.md` of the change lists it on its line 4; ADR 0004 and ADR 0044 are not in the diff, so unedited |
+| ADR (tasks 2.3) | `git diff origin/main --stat -- docs/adr` | pass: names only `docs/adr/tick-firing-in-another-folder.md` (112 insertions); the file exists (its status is now `accepted`, see Documents); `decisions.md` of the change lists it on its line 4; ADR 0004 and ADR 0044 are not in the diff, so unedited |
 | check (task 2.3) | `python3 scripts/check.py` | pass: `all checks passed`, exit 0, with the ADR in the tree (the train also proves this part) |
 
 ### Acceptance criteria
@@ -67,8 +64,8 @@ row) each carry the one sentence of task 1.5, and `openspec/changes/tick-firing-
 holds the added requirement. `git diff HEAD~1 --stat` names `docs/openspec-flow.md` (2 lines),
 `plugins/openspec/README.md` (2), `plugins/openspec/hooks/tick-gate.mjs` (10) and
 `plugins/openspec/hooks/tick-gate.test.mjs` (111) among product and document files. `python3 scripts/check.py`
-passed inside both gate runs and again at head 4d450807. The proposed ADR is
-`docs/adr/tick-firing-in-another-folder.md` (status `proposed`, number none until the merge, per ADR 0034).
+passed inside both gate runs and again at head 4d450807. The ADR is `docs/adr/tick-firing-in-another-folder.md`, status `accepted` (the owner's `aprovo`, recorded in the ADR
+by the Accepted-by line), still unnumbered until the merge, per ADR 0034 (the train head numbers it 0051).
 
 ## Workflow follow-up
 
