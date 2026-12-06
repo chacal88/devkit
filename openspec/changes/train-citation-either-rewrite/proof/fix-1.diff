@@ -1,0 +1,66 @@
+diff --git a/plugins/openspec/hooks/deliver-check.mjs b/plugins/openspec/hooks/deliver-check.mjs
+index f5568355..481897dd 100644
+--- a/plugins/openspec/hooks/deliver-check.mjs
++++ b/plugins/openspec/hooks/deliver-check.mjs
+@@ -2603,9 +2603,12 @@ export function releaseOnlyEdit(root, before, after, path, ctx = releaseContext(
+ 
+ // Whether `afterText` is `beforeText` with nothing but the join's own rewrite of `records` ({ number, slug }), judged line by line
+ // (train-ci-citation-allowlist D-2): both texts exist, the file holds citations for the boarded `changes` (the scope of maskCitations), no
+-// line is added or removed, every line is equal or is the line before through rewriteCitations for each record, and in a boarded change's
+-// folder no changed line is an `- ADR:` line, which the join keeps as written (ADR 0040 decision 1). Outside the change folders the lines
+-// also go through the records `landed` ({ number, slug }, numbered before the step), as the join rewrites them there (D-10).
++// line is added or removed, every changed line is the line before through rewriteCitations for each record, and in a boarded change's
++// folder no changed line is an `- ADR:` line, which the join keeps as written (ADR 0040 decision 1). Outside the change folders a changed
++// line may also rewrite, per record, the records `landed` ({ number, slug }, numbered before the step) as the join does, both forms or
++// neither (train-citation-either-rewrite D-2): the line is the line before through `records`, or through them and each landed record whose
++// forms the line after no longer holds. `landed` is an array or a function that returns one; a function is called at most once, and only when
++// a changed line outside the change folders is not explained by `records` alone (D-3).
+ export function citationLinesNumbered(beforeText, afterText, path, records, changes, landed = []) {
+   if (!records.length || typeof beforeText !== 'string' || typeof afterText !== 'string') return false;
+   const own = ownChangeOf(path, changes);
+@@ -2614,9 +2617,18 @@ export function citationLinesNumbered(beforeText, afterText, path, records, chan
+   const now = afterText.split('\n');
+   if (was.length !== now.length) return false;
+   const adrLine = new RegExp(ADR_LINES.source);
+-  const applied = own === null ? [...records, ...landed] : records;
+-  return was.every((line, i) => line === now[i]
+-    || (!(own !== null && adrLine.test(line)) && now[i] === applied.reduce((row, r) => rewriteCitations(row, r.slug, r.number, path), line)));
++  const through = (rs, row) => rs.reduce((acc, r) => rewriteCitations(acc, r.slug, r.number, path), row);
++  let earlier = null;
++  return was.every((line, i) => {
++    if (line === now[i]) return true;
++    if (own !== null && adrLine.test(line)) return false;
++    const byRecords = through(records, line);
++    if (now[i] === byRecords) return true;
++    if (own !== null) return false;
++    earlier ??= typeof landed === 'function' ? landed() : landed;
++    const chosen = earlier.filter((r) => rewriteCitations(now[i], r.slug, r.number, path) === now[i]);
++    return now[i] === through(chosen, byRecords);
++  });
+ }
+ 
+ // The records `after` numbered: each `<NNNN>-<slug>.md` of a folder of ADR_DIRS that `before` does not hold under that name, where
+@@ -2638,10 +2650,10 @@ function renamedRecord(path, records) {
+   return records.find((r) => path === `${folder}/${r.number}-${r.slug}.md`);
+ }
+ 
+-// citationLinesNumbered for the file `path` between two revisions, with the records that step numbered and, as `landed`, the other records
+-// `before` holds numbered. A record the step renamed to its number (its unnumbered file in the same folder gone after the step: a rename,
+-// not a copy) is read at that path before the step, and its own slug takes its own number only, so a second numbered file of it does not
+-// read as the first (D-10).
++// citationLinesNumbered for the file `path` between two revisions, with the records that step numbered and, as `landed`, a function that
++// builds the other records `before` holds numbered (read only where a line needs them). A record the step renamed to its number (its
++// unnumbered file in the same folder gone after the step: a rename, not a copy) is read at that path before the step, and its own slug
++// takes its own number only, so a second numbered file of it does not read as the first (D-10).
+ function joinCitationEdit(root, before, after, path, ctx) {
+   if (!before || !after) return false;
+   const { reader } = ctx;
+@@ -2654,7 +2666,7 @@ function joinCitationEdit(root, before, after, path, ctx) {
+     records = records.filter((r) => r === renamed || r.slug !== renamed.slug);
+   }
+   const numbering = new Set(records.map((r) => r.slug));
+-  const landed = [...new Set(ctx.adrsAt(before).map((r) => r.slug))].filter((slug) => !numbering.has(slug))
++  const landed = () => [...new Set(ctx.adrsAt(before).map((r) => r.slug))].filter((slug) => !numbering.has(slug))
+     .map((slug) => ({ slug, number: landedNumber(reader, before, slug) }));
+   return citationLinesNumbered(was, reader.file(after, path), path, records, ctx.changes, landed);
+ }

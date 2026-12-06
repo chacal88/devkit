@@ -1203,6 +1203,178 @@ test('delivery-train citations AC-7 (guard of today): the renamed record with a 
   refusedFor(renamedTrain(RENAMED.replace('plain', 'changed')), FIRST);
 });
 
+// ---- train-citation-either-rewrite
+
+// Invariant, of every test of this section: outside the change folders a changed line passes when it is the line before through the commit's
+// records alone, or through them and each earlier record whose forms the line no longer holds, per line (design D-2); the earlier records are
+// built only when a line needs them (D-3). Layers: citationLinesNumbered (pure), joinCitationEdit through the join-citations item (over
+// revisions), and trainCheck behind `--ci` after the real join. Suite: this file. A test named "(guard of today)" passes on the code as found.
+const GAMMA = { number: '0013', slug: 'gamma' };
+const EC_FIRST = 'It was ADR 0001.';
+const ecText = (...lines) => `${EC_FIRST}\n${lines.join('\n')}\n`;
+const EC_L1_BEFORE = 'See ADR [alpha], first drafted as docs/adr/beta.md.';
+const EC_L1_AFTER = 'See ADR 0001, first drafted as docs/adr/beta.md.';
+const EC_L2_BEFORE = 'ADR [alpha] builds on ADR [gamma], first drafted as docs/adr/beta.md.';
+const EC_L2_AFTER = 'ADR 0001 builds on ADR 0013, first drafted as docs/adr/beta.md.';
+const EC_ONE_FORM_BEFORE = 'ADR [alpha] follows ADR [beta] (docs/adr/beta.md).';
+const EC_ONE_FORM_AFTER = 'ADR 0001 follows ADR 0012 (docs/adr/beta.md).';
+const EC_REWRITTEN_BEFORE = 'ADR [alpha] follows ADR [beta].';
+const EC_REWRITTEN_AFTER = 'ADR 0001 follows ADR 0012.';
+const EC_KEPT_BEFORE = 'ADR [alpha] replaces docs/adr/beta.md.';
+const EC_KEPT_AFTER = 'ADR 0001 replaces docs/adr/beta.md.';
+const EC_PATH = 'docs/x.md';
+// citationLinesNumbered with `landed` the earlier records beta (0012) and gamma (0013), or what `landed` is handed.
+const ecJudged = (before, after, path = EC_PATH, records = [ALPHA], landed = [BETA, GAMMA]) => deliver.citationLinesNumbered(before, after, path, records, ['alpha'], landed);
+const ecCases = {
+  T1: [ecText(EC_L1_BEFORE), ecText(EC_L1_AFTER), EC_PATH, true],
+  T2: [ecText(EC_L2_BEFORE), ecText(EC_L2_AFTER), EC_PATH, true],
+  T3: [ecText(EC_ONE_FORM_BEFORE), ecText(EC_ONE_FORM_AFTER), EC_PATH, false],
+  T4: [ecText(EC_REWRITTEN_BEFORE, EC_KEPT_BEFORE), ecText(EC_REWRITTEN_AFTER, EC_KEPT_AFTER), EC_PATH, true],
+  T5: [ecText(EC_L2_BEFORE), ecText(EC_L2_AFTER.replace('builds', 'rests')), EC_PATH, false],
+  T6: [ecText(EC_L2_BEFORE), ecText(EC_L2_AFTER.replace('ADR 0013', 'ADR 0014')), EC_PATH, false],
+  T7a: [ecText(EC_L1_BEFORE), ecText(EC_L1_AFTER), OWN_NOTES, true],
+  T7b: [ecText(EC_L2_BEFORE), ecText(EC_L2_AFTER), OWN_NOTES, false],
+  T12: [ecText(EC_REWRITTEN_BEFORE, 'See ADR [beta].'), ecText(EC_REWRITTEN_AFTER, 'See ADR [beta].'), EC_PATH, true],
+};
+const ecRun = (id, landed) => { const [before, after, path] = ecCases[id]; return ecJudged(before, after, path, [ALPHA], landed); };
+
+test('delivery-train citations either-rewrite T1: a line that rewrites the commit\'s record and keeps an earlier record\'s path passes', () => {
+  assert.equal(ecRun('T1'), true);
+});
+
+test('delivery-train citations either-rewrite T2: a line that rewrites the commit\'s record and one earlier record and keeps another\'s path passes', () => {
+  assert.equal(ecRun('T2'), true);
+});
+
+test('delivery-train citations either-rewrite T3 (guard of today): an earlier record rewritten in one form only is refused', () => {
+  assert.equal(ecRun('T3'), false);
+});
+
+test('delivery-train citations either-rewrite T4: an earlier record rewritten on one changed line and kept on another passes', () => {
+  assert.equal(ecRun('T4'), true);
+});
+
+test('delivery-train citations either-rewrite T5 (guard of today): the mixed line with a changed word is refused', () => {
+  assert.equal(ecRun('T5'), false);
+});
+
+test('delivery-train citations either-rewrite T6 (guard of today): the mixed line with a number that is not the earlier record\'s is refused', () => {
+  assert.equal(ecRun('T6'), false);
+});
+
+test('delivery-train citations either-rewrite T7 (guard of today): in a boarded change\'s folder the commit\'s record passes and an earlier record\'s rewrite is refused', () => {
+  assert.equal(ecRun('T7a'), true, 'the commit\'s record alone');
+  assert.equal(ecRun('T7b'), false, 'an earlier record as well');
+});
+
+test('delivery-train citations either-rewrite T8 (guard of today): with no record numbered by the commit the line is refused', () => {
+  assert.equal(ecJudged(ecText(EC_L1_BEFORE), ecText(EC_L1_AFTER), EC_PATH, []), false);
+});
+
+// Over revisions: the files each side holds, as acceptsFiles takes them.
+const EC_EARLIER = { 'docs/adr/0012-beta.md': HEADING, 'docs/adr/0013-gamma.md': HEADING };
+
+test('delivery-train citations either-rewrite T9: over revisions the join\'s text of a file with the first two lines passes the join-citations item', (t) => {
+  realGit(t);
+  assert.equal(acceptsFiles(
+    { ...EC_EARLIER, [UNNUMBERED]: HEADING, [EC_PATH]: ecText(EC_L1_BEFORE, EC_L2_BEFORE) },
+    { ...EC_EARLIER, [FIRST]: HEADING, [EC_PATH]: ecText(EC_L1_AFTER, EC_L2_AFTER) },
+    EC_PATH,
+  ), true);
+});
+
+const EC_RECORD_LINE = 'Builds on ADR [gamma], first drafted as docs/adr/beta.md.';
+const EC_RENAMED_LINE = 'Builds on ADR 0013, first drafted as docs/adr/beta.md.';
+
+test('delivery-train citations either-rewrite T10a: the renamed record that rewrites one earlier record and keeps another\'s path passes', (t) => {
+  realGit(t);
+  assert.equal(acceptsFiles({ ...EC_EARLIER, [UNNUMBERED]: `${RECORD}${EC_RECORD_LINE}\n` }, { ...EC_EARLIER, [FIRST]: `${RENAMED}${EC_RENAMED_LINE}\n` }, FIRST), true);
+});
+
+test('delivery-train citations either-rewrite T10b (guard of today): the renamed record with a word changed on that line is refused', (t) => {
+  realGit(t);
+  assert.equal(acceptsFiles({ ...EC_EARLIER, [UNNUMBERED]: `${RECORD}${EC_RECORD_LINE}\n` }, { ...EC_EARLIER, [FIRST]: `${RENAMED}${EC_RENAMED_LINE.replace('Builds', 'Rests')}\n` }, FIRST), false);
+});
+
+// Invariant: `landed` is read at most once, only where a changed line reaches step 3 of the rule, and a function gives the verdict of the list
+// it returns; layer: citationLinesNumbered (pure); suite: this file.
+const counting = (list) => { const fn = () => { fn.calls += 1; return list; }; fn.calls = 0; return fn; };
+
+test('delivery-train citations either-rewrite T11: landed is a function read at most once and only where a line needs it', () => {
+  const earlier = [BETA, GAMMA];
+  const notCalled = (name, before, after, path, records = [ALPHA]) => {
+    const fn = counting(earlier);
+    deliver.citationLinesNumbered(before, after, path, records, ['alpha'], fn);
+    assert.equal(fn.calls, 0, name);
+  };
+  notCalled('no record numbered', ecText(EC_L2_BEFORE), ecText(EC_L2_AFTER), EC_PATH, []);
+  notCalled('a boarded change\'s folder', ecText(EC_L2_BEFORE), ecText(EC_L2_AFTER), OWN_NOTES);
+  notCalled('a test file', ecText(EC_L2_BEFORE), ecText(EC_L2_AFTER), 'docs/x.test.mjs');
+  notCalled('a line added', ecText(EC_L2_BEFORE), `${ecText(EC_L2_AFTER)}more\n`, EC_PATH);
+  notCalled('the commit\'s record alone explains the line', ecText(EC_L1_BEFORE), ecText(EC_L1_AFTER), EC_PATH);
+  const twice = counting(earlier);
+  assert.equal(deliver.citationLinesNumbered(ecText(EC_L2_BEFORE, EC_L2_BEFORE), ecText(EC_L2_AFTER, EC_L2_AFTER), EC_PATH, [ALPHA], ['alpha'], twice), true);
+  assert.equal(twice.calls, 1, 'two lines that reach step 3');
+  for (const id of ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7a', 'T7b', 'T12']) assert.equal(ecRun(id, counting(earlier)), ecRun(id, earlier), `the function and the list give one verdict: ${id}`);
+});
+
+test('delivery-train citations either-rewrite T12 (guard of today): an earlier record rewritten on a changed line and cited as written on an unchanged line passes', () => {
+  assert.equal(ecRun('T12'), true);
+});
+
+// Invariant: the listings of the ADR folders a join-citations judgment makes do not depend on how many earlier records the revision holds
+// until a line needs them; layer: joinCitationEdit through the join-citations item, over revisions; suite: this file. The runner counts each
+// `ls-tree` of an ADR folder and hands the call on to the runner it replaces, or to real git where none is installed (the git seam, ADR 0041).
+function adrListings(run) {
+  const replaced = globalThis[Symbol.for('devkit.git-runner')];
+  let count = 0;
+  // hands one call to the runner this one replaces (or to real git), through the seam's own wrappers
+  const through = (runner, call) => { const back = guard.useGit(runner); try { return call(); } finally { back(); } };
+  const seen = (args) => { if (args.includes('ls-tree') && /^docs\/(adr|decisions)\/$/.test(String(args.at(-1)))) count += 1; };
+  const restore = guard.useGit({
+    spawnSync: (args, options) => { seen(args); return through(replaced, () => guard.spawnGit(args, options)); },
+    execFileSync: (args, options) => { seen(args); return through(replaced, () => guard.execGit(args, options)); },
+  });
+  try { run(); } finally { restore(); }
+  return count;
+}
+
+test('delivery-train citations either-rewrite T13: the earlier records are not listed for a file the commit\'s record explains, and are for one that needs them', (t) => {
+  realGit(t);
+  const earlier = { 'docs/adr/0010-b1.md': HEADING, 'docs/adr/0011-b2.md': HEADING, 'docs/adr/0012-b3.md': HEADING };
+  const gamma = { 'docs/adr/0013-gamma.md': HEADING };
+  const listings = (extra, beforeText, afterText) => adrListings(() => assert.equal(
+    acceptsFiles({ ...gamma, ...extra, [UNNUMBERED]: HEADING, [EC_PATH]: beforeText }, { ...gamma, ...extra, [FIRST]: HEADING, [EC_PATH]: afterText }, EC_PATH), true));
+  assert.equal(listings(earlier, ecText(EC_L1_BEFORE), ecText(EC_L1_AFTER)), listings({}, ecText(EC_L1_BEFORE), ecText(EC_L1_AFTER)), 'the commit\'s record alone: no listing per earlier record');
+  const needed = listings(earlier, ecText(EC_L2_BEFORE), ecText(EC_L2_AFTER)) - listings({}, ecText(EC_L2_BEFORE), ecText(EC_L2_AFTER));
+  assert.ok(needed >= 3, `a line that needs the earlier records lists them: ${needed} more`);
+});
+
+// Invariant: the train check accepts what each write pass of the real join writes (design D-1: P1, P2, P3); layer: trainCheck behind `--ci`,
+// after the real numberRelease of the departure; suite: this file. alpha's quoted number makes the whole-file mask refuse docs/x.md and
+// the record, so join-citations judges them.
+test('delivery-train citations either-rewrite J1: the real join\'s mixed lines in a file, in the renamed record and in the change\'s folder pass devkit-reviews', (t) => {
+  realGit(t);
+  const p = project({ train: 'true', config: NOTED_TRAIN, files: { ...RELEASE_BASE, 'docs/adr/0001-beta.md': '# ADR 0001: beta\n', 'docs/adr/0002-gamma.md': '# ADR 0002: gamma\n' } });
+  const quoted = (...lines) => `It was ADR 0003.\n${lines.join('\n')}\n`;
+  addChange(p, 'alpha', { files: {
+    ...notedFiles('alpha'),
+    [EC_PATH]: quoted(EC_L1_BEFORE, EC_L2_BEFORE),
+    [UNNUMBERED]: `# ADR [alpha]: alpha\nIt was ADR 0003.\n${EC_RECORD_LINE}\n`,
+    'openspec/changes/alpha/design.md': 'See ADR [alpha] in docs/adr/alpha.md.\nBuilds on ADR [gamma].\n',
+  } });
+  const out = departIn(p);
+  assert.equal(out.code, 0, JSON.stringify(out.out));
+  const wt = out.out.worktree;
+  assert.ok(existsSync(join(wt, 'docs/adr/0003-alpha.md')), 'the train numbers alpha 0003, the next above the base\'s 0002');
+  const wrote = (path) => readFileSync(join(wt, path), 'utf8');
+  assert.equal(wrote(EC_PATH), quoted(EC_L1_AFTER.replace('0001', '0003'), EC_L2_AFTER.replace('0001', '0003').replace('0013', '0002')), 'beta\'s path kept, gamma rewritten');
+  assert.equal(wrote('docs/adr/0003-alpha.md'), `# ADR 0003: alpha\nIt was ADR 0003.\n${EC_RENAMED_LINE.replace('0013', '0002')}\n`, 'the renamed record');
+  assert.match(wrote('openspec/changes/alpha/design.md'), /^Builds on ADR \[gamma\]\.$/m, 'the change\'s own folder keeps the earlier record\'s citation');
+  const r = ciIn(wt, { head: 'train/1' });
+  assert.equal(r.code, 0, r.out + r.err);
+});
+
 // Invariant: what a train commit may change is one list, in this order, and the refusal is built from its words; layer: trainOwnAccepts;
 // suite: this file.
 test('delivery-train citations D-1: trainOwnAccepts lists the seven items in order with what each says', () => {
