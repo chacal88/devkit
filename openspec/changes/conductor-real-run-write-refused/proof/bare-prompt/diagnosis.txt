@@ -1,0 +1,8 @@
+devkit guard: openspec/standing-answers.md is the owner's file, written only from the owner's own message; not by tdd-implementer
+[implementer, transcript = the tick's main transcript] exit 2
+[implementer, transcript = the tick's main transcript] no tick-refusals.jsonl
+devkit guard: openspec/standing-answers.md is the owner's file, written only from the owner's own message; not by tdd-implementer
+[implementer, transcript = its own subagent transcript] exit 2
+[implementer, transcript = its own subagent transcript] no tick-refusals.jsonl
+[main session of the tick (no agent_type), tick transcript] exit 0
+[main session of the tick (no agent_type), tick transcript] no tick-refusals.jsonl

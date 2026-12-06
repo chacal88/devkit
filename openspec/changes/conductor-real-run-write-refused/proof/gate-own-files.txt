@@ -1,0 +1,2 @@
+selected no test file: 2 own files, none maps to a test
+exit 0

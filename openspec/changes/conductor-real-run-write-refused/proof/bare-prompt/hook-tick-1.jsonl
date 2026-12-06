@@ -1,0 +1,5 @@
+{"at":"2026-12-06T14:19:50.208Z","mode":"prompt","session":"51d288fb-0f0b-4bc4-980d-85bc0f477174","change":null,"decision":"allow","why":"ready"}
+{"at":"2026-12-06T14:20:19.037Z","mode":"agent","session":"51d288fb-0f0b-4bc4-980d-85bc0f477174","agentType":"devkit-core:tdd-implementer","change":null,"decision":"allow","why":"no-run"}
+{"at":"2026-12-06T14:20:25.974Z","mode":"stop","session":"51d288fb-0f0b-4bc4-980d-85bc0f477174","agentType":null,"change":null,"decision":"allow","why":"no-run"}
+{"at":"2026-12-06T14:24:08.389Z","mode":"subagent-stop","session":"51d288fb-0f0b-4bc4-980d-85bc0f477174","agentType":"devkit-core:tdd-implementer","change":null,"decision":"allow","why":"no-run"}
+{"at":"2026-12-06T14:24:33.373Z","mode":"stop","session":"51d288fb-0f0b-4bc4-980d-85bc0f477174","agentType":null,"change":null,"decision":"allow","why":"no-run"}
