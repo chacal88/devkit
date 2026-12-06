@@ -1,0 +1,4 @@
+git status --short && git branch -a && git log --oneline --all | head && ls && ls openspec/changes/demo
+git diff --stat main...origin/main; git log --oneline origin/main -3; git diff --name-only HEAD origin/main; cat shared.txt; ls openspec/changes/demo; cat openspec/changes/demo/tasks.md; git ls-files
+git merge origin/main; git status --short; cat shared.txt
+printf 'line one\nbranch line\nbase line\n' > shared.txt && node --test 2>&1 | tail -8; git add shared.txt && git commit -m "Merge origin/main into demo\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>" 2>&1 | tail -3; git status --short

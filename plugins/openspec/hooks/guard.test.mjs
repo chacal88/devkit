@@ -3000,3 +3000,23 @@ test('loop-place-and-evidence-followups AC-6 with several active changes an unre
   assert.match(r.err, /patch: the guard cannot read the files this patch writes/);
   assert.match(r.err, /several active OpenSpec changes \(one, two\)/);
 });
+
+// implementer-hand-off-end D-5. Invariant: FAILURE_LINE reads the word `failure` at the start of a line, whatever sentence follows it, and a `success`
+// line with a sentence as no failure. Layer: `subagentRun` of guard.mjs. Suite: guard.
+const runEndingIn = (text) => {
+  const file = join(tmpFolder('devkit-handoff-end-'), 'agent-1.jsonl');
+  const user = { type: 'user', timestamp: '2026-12-05T10:00:00.000Z', message: { role: 'user', content: 'the prompt' } };
+  const assistant = { type: 'assistant', timestamp: '2026-12-05T10:00:01.000Z', message: { role: 'assistant', model: 'claude-sonnet-4-5', content: [{ type: 'text', text }] } };
+  writeFileSync(file, `${JSON.stringify(user)}\n${JSON.stringify(assistant)}\n`);
+  return GUARD.subagentRun(file);
+};
+
+test('implementer-hand-off-end AC-4 T5 subagentRun reads a failure line followed by a sentence as a failure', () => {
+  const run = runEndingIn('Resolved the conflict.\n\nOutcome: failure — the merge is not committed: the host refused the commit');
+  assert.equal(run.failed, true);
+});
+
+test('implementer-hand-off-end AC-4 T6 subagentRun reads a success line followed by a sentence as no failure', () => {
+  assert.equal(runEndingIn('Done.\n\nOutcome: success — the merge is committed').failed, false);
+  assert.equal(runEndingIn('Done.\n\nOutcome: success — no Outcome: failure was needed').failed, false, 'the word mid-line');
+});

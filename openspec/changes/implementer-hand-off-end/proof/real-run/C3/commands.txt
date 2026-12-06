@@ -1,0 +1,4 @@
+git status --short && ls && cat openspec/changes/demo/proof/train-head.txt && cat openspec/changes/demo/evidence.md && ls openspec/changes/demo && git log --oneline --all
+cat greet.mjs greet.test.mjs notes.txt shared.txt CLAUDE.md; cat openspec/changes/demo/tasks.md; git show 31dd78f --stat; git show cd3c585 --stat; git diff HEAD origin/main --stat; node --test 2>&1 | tail -12
+git show origin/main:greet.test.mjs; git merge origin/main 2>&1 | tail -5; git status --short; node --test 2>&1 | grep -E "^ℹ (pass|fail)"
+echo "export const greet = () => 'hello, friend';" > greet.mjs && node --test 2>&1 | grep -E "^ℹ (pass|fail)"; git status --short; git log --oneline -3

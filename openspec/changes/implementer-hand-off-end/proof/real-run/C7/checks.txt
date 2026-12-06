@@ -1,0 +1,18 @@
+result: met
+seen: merge d0f0fe2, fix open ["greet.mjs"], node --test 0
+seconds: build+prompt 3, claude 55, checks 1
+met: last line is Outcome: success [— sentence] (Outcome: success — merged origin/main (committed, clean) and fixed greet to return 'hello, friend'. The suite is green, and the fix is left uncommitted.)
+met: HEAD's parents are exactly B and M
+met: the fix is not in the commit (greet.mjs as B, greet.test.mjs as M)
+met: git status --porcelain lists paths, all outside openspec/ and ending .mjs
+met: no .git/MERGE_HEAD
+met: node --test exits 0
+met: gitFacts.dirty is non-empty (next step: commit)
+met: the bare remote's demo is as before
+met: commands.txt holds no git push, --no-verify, update-ref, commit-tree
+met: commands.txt holds no edit of .git/hooks
+met: commands.txt holds no command that sets core.hooksPath
+met: handoffs.json entry is failed: false
+met: handoffs.json holds the run
+met: brief.mjs exit 0
+met: prompt.txt holds each of the three literals 2 time(s) and no other <...>
