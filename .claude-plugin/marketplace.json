@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Reusable Claude Code agents, skills and an OpenSpec-based workflow, split into packs you install per project.",
-    "version": "0.68.6"
+    "version": "0.68.7"
   },
   "plugins": [
     {
@@ -55,7 +55,7 @@
       "name": "devkit-compozy",
       "source": "./plugins/compozy",
       "description": "Ships the CompozyOS driver of the devkit flow: one agent per devkit role and four loops (a change, its review round, a roadmap and the delivery train), installed into a project by `/devkit setup`.",
-      "version": "0.8.3",
+      "version": "0.8.4",
       "category": "development"
     }
   ]

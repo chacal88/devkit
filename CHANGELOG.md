@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.68.7 — the agents' check also holds the installed kit to its manifest
+
+- **devkit-compozy** 0.8.4: `gen-agents.mjs --check`, when the repository holds `.compozy/`, also checks that
+  every file `.compozy/kit-manifest.json` lists exists with its recorded digest, and that each installed
+  agent equals its template and has a manifest entry; a missing or unreadable manifest is named too. It
+  only reads: each difference is named with the file (and, for a stale digest, the recorded and the
+  actual digest), and the repair `node plugins/compozy/kit/scripts/install-kit.mjs .` is printed. A root
+  with no `.compozy/` is checked as before.
+- Repository: `docs/compozy-kit.md` states what the check verifies and what repairs it; tests in
+  `gen-agents.test.mjs`.
+
 ## 0.68.6 — a roadmap tick fired in another folder is refused with a line naming both folders
 
 - **devkit-openspec** 0.63.6: the tick's prompt hook (`hooks/tick-gate.mjs`) no longer lets a firing of a
