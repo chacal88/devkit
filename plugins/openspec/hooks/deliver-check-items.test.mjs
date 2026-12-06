@@ -9,7 +9,7 @@ import { tmpFolder } from './test-tmp.mjs';
 import {
   parseShip, parseMergeMethod, shipConfig, SHIP_MODES, shipMode, ShipConfigError, parseCommitLine, gitFacts, staleness, reviewsItem, tasksItem,
   parseTasks, readPhases, findingsItem, acceptanceItem, makeGh, fetchPr, prItem, checksItem, conversationItem, bodyItem, nextStep, readReviewMd,
-  summarize, collectState, buildReport, locateChange, schemaOf, approvalState, RELEASE_FILE, ciMain, planDigest, releaseNoteHash,
+  summarize, collectState, buildReport, locateChange, schemaOf, approvalState, RELEASE_FILE, ciMain, planDigest, releaseNoteHash, criteriaIds,
 } from './deliver-check.mjs';
 import { findingLine, consolidate, outcomeOf, validateStage1 } from '../../core/skills/review-change/scripts/review-round.mjs';
 import { git, gitRepo, put, commitAll, proposalWith, fakeGh, check, shipRepo, runCli } from './test-fixtures.mjs';
@@ -729,6 +729,14 @@ test('item 4: an unterminated fence hides every later line, and with no id befor
   const it = acceptanceItem(bare, 'feat');
   assert.equal(it.status, 'blocked');
   assert.match(it.reason, /no acceptance criteria ids found/);
+});
+
+test('item 4: criteriaIds reads no id from a numbered item, an indented item or a table row outside any fence', () => {
+  assert.deepEqual(criteriaIds('1. AC-3: x'), []);
+  assert.deepEqual(criteriaIds('  - AC-4: y'), []);
+  assert.deepEqual(criteriaIds('| AC-5 | x |'), []);
+  assert.deepEqual(criteriaIds('- AC-1: real'), ['AC-1']);
+  assert.deepEqual(criteriaIds(['1. AC-3: x', '  - AC-4: y', '| AC-5 | x |', '- AC-1: real'].join('\n')), ['AC-1']);
 });
 
 test('item 8: the quoted id is not asked in the body', () => {

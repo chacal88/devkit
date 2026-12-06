@@ -1,0 +1,18 @@
+# Mutation 1: FAILURE_LINE ends failure$/m (guard.mjs); command: node scripts/test-suite.mjs --test-name-pattern=implementer-hand-off-end plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✖ implementer-hand-off-end AC-4 T5 subagentRun reads a failure line followed by a sentence as a failure (5.19739ms)
+✔ implementer-hand-off-end AC-4 T6 subagentRun reads a success line followed by a sentence as no failure (1.503617ms)
+✖ failing tests:
+✖ implementer-hand-off-end AC-4 T5 subagentRun reads a failure line followed by a sentence as a failure (5.19739ms)
+=== plugins/openspec/hooks/guard.test.mjs: FAIL 0.3s
+FAIL 0.3s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 2 tests, 1 pass, 1 fail, 0.3s, concurrency 6
+
+# Mutation 2: the fallback brief of decide (step ${step} ${JSON.stringify(detail)}) gains ; ${mergeEnd('main')} (change-loop.mjs); command: node scripts/test-suite.mjs --test-name-pattern="implementer-hand-off-end .*T2 " plugins/openspec/hooks/train-head-gate.test.mjs
+=== plugins/openspec/hooks/train-head-gate.test.mjs
+✖ implementer-hand-off-end AC-1 T2 the hand-offs outside the two train steps carry no merge sentence (6.965146ms)
+✖ failing tests:
+✖ implementer-hand-off-end AC-1 T2 the hand-offs outside the two train steps carry no merge sentence (6.965146ms)
+=== plugins/openspec/hooks/train-head-gate.test.mjs: FAIL 0.3s
+FAIL 0.3s plugins/openspec/hooks/train-head-gate.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 6

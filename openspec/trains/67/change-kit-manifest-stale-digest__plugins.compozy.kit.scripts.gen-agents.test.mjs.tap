@@ -1,0 +1,314 @@
+TAP version 13
+# Subtest: compozy-agents set: the agents are the keys of PACKS and no shell of the old kit
+ok 1 - compozy-agents set: the agents are the keys of PACKS and no shell of the old kit
+  ---
+  duration_ms: 1.22375
+  type: 'test'
+  ...
+# Subtest: compozy-agents frontmatter: every key the daemon reads, and the source body
+ok 2 - compozy-agents frontmatter: every key the daemon reads, and the source body
+  ---
+  duration_ms: 11.770458
+  type: 'test'
+  ...
+# Subtest: compozy-agents icon: shield-check for the checking roles, list-checks for the other eleven
+ok 3 - compozy-agents icon: shield-check for the checking roles, list-checks for the other eleven
+  ---
+  duration_ms: 1.228375
+  type: 'test'
+  ...
+# Subtest: compozy-agents seat: every agent hands its work to the Claude agent and maps the outcome words
+ok 4 - compozy-agents seat: every agent hands its work to the Claude agent and maps the outcome words
+  ---
+  duration_ms: 0.792041
+  type: 'test'
+  ...
+# Subtest: compozy-driver-gaps AC-4 seat: every agent holds the Model: line bullet and the no-outcome bullet before the Outcome bullets
+ok 5 - compozy-driver-gaps AC-4 seat: every agent holds the Model: line bullet and the no-outcome bullet before the Outcome bullets
+  ---
+  duration_ms: 0.647791
+  type: 'test'
+  ...
+# Subtest: compozy-driver-gaps AC-4 seat: no generated agent file has a model: key
+ok 6 - compozy-driver-gaps AC-4 seat: no generated agent file has a model: key
+  ---
+  duration_ms: 1.363459
+  type: 'test'
+  ...
+# Subtest: compozy-agents check: the repository is up to date
+not ok 7 - compozy-agents check: the repository is up to date
+  ---
+  duration_ms: 56.935167
+  type: 'test'
+  location: '/private/var/tmp/devkit-suite/devkit-train-lTL4dd/train-67-run-1/plugins/compozy/kit/scripts/gen-agents.test.mjs:158:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    .compozy/agents/change-planner/AGENT.md: kit-manifest.json records sha256:92e2484c738e1775620a0ab41286c7111042f8bbdd5c90831562c7dda1d718c6, the file is sha256:4e7ebb331406ddaf81319c6377028d4894091b12f21ec0f27e46acd8c176c744
+    .compozy/agents/pr-verifier/AGENT.md: kit-manifest.json records sha256:3cf4352f05a2b8a43a5f9d4b5fb59a9535a2660917d249cebb60984d4f9dc206, the file is sha256:9bb4d3db3ecf7759b6011ca12af7ef073266c1844f2139606f4efda78e19fe60
+    .compozy/agents/tdd-implementer/AGENT.md: kit-manifest.json records sha256:8350bec1d94db6ebe4057dbd803e183f8b78894a40e4e66da5134fe617a929e9, the file is sha256:52f3d50e18973dea644934b78dbb6f0f75a9f259154b869cf92b124cb389f595
+    run: node plugins/compozy/kit/scripts/install-kit.mjs .
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/devkit-train-lTL4dd/train-67-run-1/plugins/compozy/kit/scripts/gen-agents.test.mjs:160:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: compozy-agents check: a changed source line makes it exit 1 naming that role, and generating again makes it 0 (AC-7)
+ok 8 - compozy-agents check: a changed source line makes it exit 1 naming that role, and generating again makes it 0 (AC-7)
+  ---
+  duration_ms: 389.825708
+  type: 'test'
+  ...
+# Subtest: compozy-agents check: --root reads another repository
+ok 9 - compozy-agents check: --root reads another repository
+  ---
+  duration_ms: 242.224708
+  type: 'test'
+  ...
+# Subtest: compozy-agents check: a missing agent and an extra agent each exit 1 naming the role
+ok 10 - compozy-agents check: a missing agent and an extra agent each exit 1 naming the role
+  ---
+  duration_ms: 364.032208
+  type: 'test'
+  ...
+# Subtest: compozy-agents sources: each of the four unreadable sources exits 2 naming the file and writes nothing
+ok 11 - compozy-agents sources: each of the four unreadable sources exits 2 naming the file and writes nothing
+  ---
+  duration_ms: 1137.727
+  type: 'test'
+  ...
+# Subtest: compozy-agents description: one of 100 characters stays whole
+ok 12 - compozy-agents description: one of 100 characters stays whole
+  ---
+  duration_ms: 0.4625
+  type: 'test'
+  ...
+# Subtest: compozy-agents description: one of exactly 280 characters stays whole
+ok 13 - compozy-agents description: one of exactly 280 characters stays whole
+  ---
+  duration_ms: 0.423875
+  type: 'test'
+  ...
+# Subtest: compozy-agents description: 281 characters in two sentences keep the first sentence only
+ok 14 - compozy-agents description: 281 characters in two sentences keep the first sentence only
+  ---
+  duration_ms: 0.123292
+  type: 'test'
+  ...
+# Subtest: compozy-agents description: whole sentences are kept while they fit, the first that does not fit is dropped with the rest
+ok 15 - compozy-agents description: whole sentences are kept while they fit, the first that does not fit is dropped with the rest
+  ---
+  duration_ms: 0.087041
+  type: 'test'
+  ...
+# Subtest: compozy-agents description: one 400-character sentence is cut at a word boundary and ends with an ellipsis
+ok 16 - compozy-agents description: one 400-character sentence is cut at a word boundary and ends with an ellipsis
+  ---
+  duration_ms: 0.127125
+  type: 'test'
+  ...
+# Subtest: compozy-agents description: a first sentence of 279 characters and a space after it takes the cut, never an ellipsis past the limit
+ok 17 - compozy-agents description: a first sentence of 279 characters and a space after it takes the cut, never an ellipsis past the limit
+  ---
+  duration_ms: 0.103625
+  type: 'test'
+  ...
+# Subtest: compozy-agents description: a word longer than the limit is cut at the limit with an ellipsis
+ok 18 - compozy-agents description: a word longer than the limit is cut at the limit with an ellipsis
+  ---
+  duration_ms: 0.076417
+  type: 'test'
+  ...
+# Subtest: compozy-agents description: characters are counted, not bytes, and a dash and backticks survive
+ok 19 - compozy-agents description: characters are counted, not bytes, and a dash and backticks survive
+  ---
+  duration_ms: 0.137416
+  type: 'test'
+  ...
+# Subtest: compozy-agents description: a quoted source is read as its value, and a value with a colon or a hash is written quoted
+ok 20 - compozy-agents description: a quoted source is read as its value, and a value with a colon or a hash is written quoted
+  ---
+  duration_ms: 0.1185
+  type: 'test'
+  ...
+# Subtest: compozy-agents description: a block scalar in a source is refused naming the file
+ok 21 - compozy-agents description: a block scalar in a source is refused naming the file
+  ---
+  duration_ms: 0.191042
+  type: 'test'
+  ...
+# Subtest: compozy-agents description: the instructions body and the header comment
+ok 22 - compozy-agents description: the instructions body and the header comment
+  ---
+  duration_ms: 0.121417
+  type: 'test'
+  ...
+# Subtest: compozy-agents check: an agent holding the full long description exits 1 naming the role, generating fixes it
+ok 23 - compozy-agents check: an agent holding the full long description exits 1 naming the role, generating fixes it
+  ---
+  duration_ms: 404.497334
+  type: 'test'
+  ...
+# Subtest: compozy-agents check: changing the first words of a source description exits 1 until generating again (AC-7)
+ok 24 - compozy-agents check: changing the first words of a source description exits 1 until generating again (AC-7)
+  ---
+  duration_ms: 400.390125
+  type: 'test'
+  ...
+# Subtest: compozy-agents limit: every generated agent file of the kit holds a description of at most 280 characters (the CompozyOS rule)
+ok 25 - compozy-agents limit: every generated agent file of the kit holds a description of at most 280 characters (the CompozyOS rule)
+  ---
+  duration_ms: 1.669917
+  type: 'test'
+  ...
+# Subtest: kit-manifest-stale-digest AC-1 a stale digest exits 1 naming the file, both digests and the installer, and writes nothing
+ok 26 - kit-manifest-stale-digest AC-1 a stale digest exits 1 naming the file, both digests and the installer, and writes nothing
+  ---
+  duration_ms: 303.097542
+  type: 'test'
+  ...
+# Subtest: kit-manifest-stale-digest AC-1 a file the manifest lists that is missing exits 1 naming it
+ok 27 - kit-manifest-stale-digest AC-1 a file the manifest lists that is missing exits 1 naming it
+  ---
+  duration_ms: 255.937292
+  type: 'test'
+  ...
+# Subtest: kit-manifest-stale-digest AC-2 an installed agent that differs from its template exits 1 naming the role and the installer
+not ok 28 - kit-manifest-stale-digest AC-2 an installed agent that differs from its template exits 1 naming the role and the installer
+  ---
+  duration_ms: 234.501667
+  type: 'test'
+  location: '/private/var/tmp/devkit-suite/devkit-train-lTL4dd/train-67-run-1/plugins/compozy/kit/scripts/gen-agents.test.mjs:388:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '.compozy/agents/change-planner/AGENT.md: kit-manifest.json records sha256:92e2484c738e1775620a0ab41286c7111042f8bbdd5c90831562c7dda1d718c6, the file is sha256:4e7ebb331406ddaf81319c6377028d4894091b12f21ec0f27e46acd8c176c744\n' +
+    +   '.compozy/agents/pr-verifier/AGENT.md: kit-manifest.json records sha256:3cf4352f05a2b8a43a5f9d4b5fb59a9535a2660917d249cebb60984d4f9dc206, the file is sha256:9bb4d3db3ecf7759b6011ca12af7ef073266c1844f2139606f4efda78e19fe60\n' +
+    +   '.compozy/agents/tdd-implementer/AGENT.md: kit-manifest.json records sha256:8350bec1d94db6ebe4057dbd803e183f8b78894a40e4e66da5134fe617a929e9, the file is sha256:52f3d50e18973dea644934b78dbb6f0f75a9f259154b869cf92b124cb389f595\n' +
+    +   '.compozy/agents/spec-reviewer/AGENT.md: the installed agent spec-reviewer differs from its template plugins/compozy/kit/templates/agents/spec-reviewer/AGENT.md\n'
+    - '.compozy/agents/spec-reviewer/AGENT.md: the installed agent spec-reviewer differs from its template plugins/compozy/kit/templates/agents/spec-reviewer/AGENT.md\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: |-
+    .compozy/agents/spec-reviewer/AGENT.md: the installed agent spec-reviewer differs from its template plugins/compozy/kit/templates/agents/spec-reviewer/AGENT.md
+    
+  actual: |-
+    .compozy/agents/change-planner/AGENT.md: kit-manifest.json records sha256:92e2484c738e1775620a0ab41286c7111042f8bbdd5c90831562c7dda1d718c6, the file is sha256:4e7ebb331406ddaf81319c6377028d4894091b12f21ec0f27e46acd8c176c744
+    .compozy/agents/pr-verifier/AGENT.md: kit-manifest.json records sha256:3cf4352f05a2b8a43a5f9d4b5fb59a9535a2660917d249cebb60984d4f9dc206, the file is sha256:9bb4d3db3ecf7759b6011ca12af7ef073266c1844f2139606f4efda78e19fe60
+    .compozy/agents/tdd-implementer/AGENT.md: kit-manifest.json records sha256:8350bec1d94db6ebe4057dbd803e183f8b78894a40e4e66da5134fe617a929e9, the file is sha256:52f3d50e18973dea644934b78dbb6f0f75a9f259154b869cf92b124cb389f595
+    .compozy/agents/spec-reviewer/AGENT.md: the installed agent spec-reviewer differs from its template plugins/compozy/kit/templates/agents/spec-reviewer/AGENT.md
+    
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/devkit-train-lTL4dd/train-67-run-1/plugins/compozy/kit/scripts/gen-agents.test.mjs:398:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: kit-manifest-stale-digest AC-2 a template with no installed agent exits 1 naming the role
+ok 29 - kit-manifest-stale-digest AC-2 a template with no installed agent exits 1 naming the role
+  ---
+  duration_ms: 245.742834
+  type: 'test'
+  ...
+# Subtest: kit-manifest-stale-digest AC-2 an installed agent with no manifest entry exits 1 naming the role
+not ok 30 - kit-manifest-stale-digest AC-2 an installed agent with no manifest entry exits 1 naming the role
+  ---
+  duration_ms: 221.749875
+  type: 'test'
+  location: '/private/var/tmp/devkit-suite/devkit-train-lTL4dd/train-67-run-1/plugins/compozy/kit/scripts/gen-agents.test.mjs:412:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '.compozy/agents/change-planner/AGENT.md: kit-manifest.json records sha256:92e2484c738e1775620a0ab41286c7111042f8bbdd5c90831562c7dda1d718c6, the file is sha256:4e7ebb331406ddaf81319c6377028d4894091b12f21ec0f27e46acd8c176c744\n' +
+    +   '.compozy/agents/pr-verifier/AGENT.md: kit-manifest.json records sha256:3cf4352f05a2b8a43a5f9d4b5fb59a9535a2660917d249cebb60984d4f9dc206, the file is sha256:9bb4d3db3ecf7759b6011ca12af7ef073266c1844f2139606f4efda78e19fe60\n' +
+    +   '.compozy/agents/tdd-implementer/AGENT.md: kit-manifest.json records sha256:8350bec1d94db6ebe4057dbd803e183f8b78894a40e4e66da5134fe617a929e9, the file is sha256:52f3d50e18973dea644934b78dbb6f0f75a9f259154b869cf92b124cb389f595\n' +
+    +   '.compozy/agents/adr-author/AGENT.md: kit-manifest.json has no entry for the agent adr-author\n'
+    - '.compozy/agents/adr-author/AGENT.md: kit-manifest.json has no entry for the agent adr-author\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: |-
+    .compozy/agents/adr-author/AGENT.md: kit-manifest.json has no entry for the agent adr-author
+    
+  actual: |-
+    .compozy/agents/change-planner/AGENT.md: kit-manifest.json records sha256:92e2484c738e1775620a0ab41286c7111042f8bbdd5c90831562c7dda1d718c6, the file is sha256:4e7ebb331406ddaf81319c6377028d4894091b12f21ec0f27e46acd8c176c744
+    .compozy/agents/pr-verifier/AGENT.md: kit-manifest.json records sha256:3cf4352f05a2b8a43a5f9d4b5fb59a9535a2660917d249cebb60984d4f9dc206, the file is sha256:9bb4d3db3ecf7759b6011ca12af7ef073266c1844f2139606f4efda78e19fe60
+    .compozy/agents/tdd-implementer/AGENT.md: kit-manifest.json records sha256:8350bec1d94db6ebe4057dbd803e183f8b78894a40e4e66da5134fe617a929e9, the file is sha256:52f3d50e18973dea644934b78dbb6f0f75a9f259154b869cf92b124cb389f595
+    .compozy/agents/adr-author/AGENT.md: kit-manifest.json has no entry for the agent adr-author
+    
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/devkit-train-lTL4dd/train-67-run-1/plugins/compozy/kit/scripts/gen-agents.test.mjs:419:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: kit-manifest-stale-digest AC-1 a missing or an unreadable manifest exits 1 naming it
+ok 31 - kit-manifest-stale-digest AC-1 a missing or an unreadable manifest exits 1 naming it
+  ---
+  duration_ms: 480.665291
+  type: 'test'
+  ...
+# Subtest: kit-manifest-stale-digest AC-4 a root with no .compozy/ passes as before and gets none
+ok 32 - kit-manifest-stale-digest AC-4 a root with no .compozy/ passes as before and gets none
+  ---
+  duration_ms: 235.0385
+  type: 'test'
+  ...
+# Subtest: kit-manifest-stale-digest AC-1 the named repair repairs a stale digest and an outdated agent
+ok 33 - kit-manifest-stale-digest AC-1 the named repair repairs a stale digest and an outdated agent
+  ---
+  duration_ms: 758.007917
+  type: 'test'
+  ...
+# Subtest: kit-manifest-stale-digest AC-3 this repository passes and says its installed kit matches
+not ok 34 - kit-manifest-stale-digest AC-3 this repository passes and says its installed kit matches
+  ---
+  duration_ms: 49.363333
+  type: 'test'
+  location: '/private/var/tmp/devkit-suite/devkit-train-lTL4dd/train-67-run-1/plugins/compozy/kit/scripts/gen-agents.test.mjs:477:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    .compozy/agents/change-planner/AGENT.md: kit-manifest.json records sha256:92e2484c738e1775620a0ab41286c7111042f8bbdd5c90831562c7dda1d718c6, the file is sha256:4e7ebb331406ddaf81319c6377028d4894091b12f21ec0f27e46acd8c176c744
+    .compozy/agents/pr-verifier/AGENT.md: kit-manifest.json records sha256:3cf4352f05a2b8a43a5f9d4b5fb59a9535a2660917d249cebb60984d4f9dc206, the file is sha256:9bb4d3db3ecf7759b6011ca12af7ef073266c1844f2139606f4efda78e19fe60
+    .compozy/agents/tdd-implementer/AGENT.md: kit-manifest.json records sha256:8350bec1d94db6ebe4057dbd803e183f8b78894a40e4e66da5134fe617a929e9, the file is sha256:52f3d50e18973dea644934b78dbb6f0f75a9f259154b869cf92b124cb389f595
+    run: node plugins/compozy/kit/scripts/install-kit.mjs .
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/devkit-train-lTL4dd/train-67-run-1/plugins/compozy/kit/scripts/gen-agents.test.mjs:479:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 30
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5863.952666
