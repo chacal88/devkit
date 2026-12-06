@@ -1,12 +1,12 @@
 Verdict: approved
-Commit: 3b125efde415d5623515bc9df9ba27d77b58bd67
+Commit: 95adc45bb690f21eb4ec2e005579c8865c891866
 
-## Architecture review: board-survives-unreadable-line
+## Architecture review: board-survives-unreadable-line (stale-only re-review)
 
 ### Findings
-- [nit] plugins/openspec/hooks/roadmap-loop.mjs:238 — New key line.unreadable nearly duplicates the existing blocked-why.unreadable; the entry's why:'unreadable' path via stateRow is bypassed by the board branch. Reuse one key if stateRow ever renders it.
+- [nit] plugins/openspec/hooks/roadmap-loop.mjs:238 — New key line.unreadable nearly duplicates the existing blocked-why.unreadable; the board branch bypasses stateRow for the entry's why:'unreadable'. Reuse one key if stateRow ever renders it.
 
-Analyzed: owners (collectRoadmap is the single reader of each open line's nextAction; the new catch follows the precedent at roadmap-loop.mjs:800; entriesOf and boardPlaces consume f.unreadable; line.unreadable sits with the other line.* messages in both languages); boundaries (the catch is narrow, LoopUsageError and FlowUsageError only, and other errors still rethrow, so exit 3 is kept; an unreadable line gets no action, so no stage or start, and keeps its place; LoopRefusal extends LoopUsageError and is now also caught for open lines, but refusals do not come from nextAction); contract consumers (f.unreadable is an additive optional key, absent when no line failed; the board gains only a reason text in the stuck group; no field is removed or renamed); deletion tests (no new module or home, so none to apply); ADR (no new structural decision, none needed).
+Analyzed (re-review of range 3b125efde415d5623515bc9df9ba27d77b58bd67..95adc45bb690f21eb4ec2e005579c8865c891866): the merge of origin/main (93a318f0) touches change-loop.mjs only by adding the adjacent key line.after-malformed (en line 316, pt-BR line 641) beside line.unreadable (en 315, pt-BR 640); both keys are kept in both languages and neither collides with the other. The collection and board code (roadmap-loop.mjs:238 and 456-458) is unchanged by the merge; the owner, the seam and the additive f.unreadable contract stand as in round 0. The plan rewording (requirements.md and proposal.md AC-2 and AC-5, commit c5fb6488) now states the run decision (`next`) and the stop lock exit 0 instead of 3 with the line blocked and given no stage or start, and that the typed run and the tick are unchanged. That matches the code path I reviewed, so it adds no design friction. No new module or home appeared, so no deletion test applies, and no new structural decision needs an ADR.
 
 No blocking or important findings.
 
