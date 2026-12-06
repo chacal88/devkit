@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=8cf6a3ab49a659868b3ca6d47da5d9dc66a195fd -->
-Commit: 8cf6a3ab49a659868b3ca6d47da5d9dc66a195fd
+<!-- devkit-stage evidence result=passed attempt=2 commit=10384b85d79edcca4395de617cfa18a9669a3faf -->
+Commit: 10384b85d79edcca4395de617cfa18a9669a3faf
 
 # Evidence
 
@@ -14,7 +14,7 @@ delegation (devkit-lite has no approval step). Suite runs are the ones saved und
 | 1.7 | `node scripts/test-suite.mjs --own-files --direct` | pass: 13 selected files (review-round, delivery-train-after, -archives, -depart, -next, git-seam, guard, refused-commit, status-line, test-suite, test-tmp, train-head-gate, train-head), the `selected` lines are in `proof/1.7-gate-own-direct.txt`; `suite: 13 files, 1122 tests, 1122 pass, 0 fail, 339.3s, concurrency 3`, exit 0 |
 | 1.7 | `python3 scripts/check.py` | pass: `all checks passed` (`proof/1.7-check.txt`); re-run at this commit: `all checks passed`, exit 0 |
 | 2.2 | `node scripts/test-suite.mjs --own-files` | pass: the same 13 selected files, `selected` lines in `proof/2.2-own-files.txt`; `suite: 13 files, 1122 tests, 1122 pass, 0 fail, 234.1s, concurrency 3`, exit 0 |
-| 2.2 | `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files` | NOT RUN in full. The coordinator, under the owner's delegation, narrowed it to the one file that proves AC-4, run with `DEVKIT_SUITE_GIT=real`: `plugins/openspec/hooks/delivery-train-next.test.mjs` only (`proof/2.2-real-git-next.txt`): `suite: 1 files, 42 tests, 42 pass, 0 fail, 112.1s, concurrency 3`, exit 0. This is the body-file-removal half of AC-4 on real git; the other 12 files were not run on real git. |
+| 2.2 | `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files` | pass: the same 13 selected files (`selected` lines in `proof/2.2-real-git-own-files.txt`); `suite: 13 files, 1122 tests, 1122 pass, 0 fail, 385.0s, concurrency 3`, exit 0. Run at attempt 2 after the delivery check asked for the full part (attempt 1 had run only `delivery-train-next.test.mjs` on real git, `proof/2.2-real-git-next.txt`, 42 of 42). |
 | 2.2 | `python3 scripts/check.py` | pass: `all checks passed` (`proof/2.2-check.txt`); re-run at this commit, exit 0 |
 | 2.2 | `openspec validate train-record-body-bound --type change --strict` | pass: `Change 'train-record-body-bound' is valid` (`proof/2.1-validate.txt`); re-run at this commit, exit 0 |
 | extra | `python3 scripts/gen-catalog.py --check` | pass: exit 0 |
