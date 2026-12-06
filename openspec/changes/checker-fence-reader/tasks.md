@@ -77,3 +77,4 @@ is saved under `openspec/changes/checker-fence-reader/proof/`; each gate part is
 - [x] 3.2 `openspec validate checker-fence-reader --type change --strict`. Check: it prints
   `Change 'checker-fence-reader' is valid`.
 - [x] 3.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; covers AC-1, AC-2, AC-3, AC-4, AC-5.
+- [x] 3.4 Spec delta `specs/devkit-panel/spec.md` (round 1 fix): the panel scenario states the window until `panel-fence-reader`; `openspec validate checker-fence-reader --type change --strict` prints `Change 'checker-fence-reader' is valid`.

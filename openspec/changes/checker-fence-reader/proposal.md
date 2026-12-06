@@ -2,7 +2,7 @@
 # Proposal
 
 Change: `checker-fence-reader` · Date: 2026-12-06 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
-(`requirements.md`, `design.md`, `release.md`, spec delta `specs/change-delivery/spec.md`). Script:
+(`requirements.md`, `design.md`, `release.md`, spec deltas `specs/change-delivery/spec.md` and `specs/devkit-panel/spec.md`). Script:
 `devkit-lite`. Base: `origin/main` at `0c9f6b57` (train 64) when the branch was cut; `origin/main` is
 now at `a2dc26d0` (train 65), whose only change to a file this plan names is a new `setupStep` in
 `deliver-check.mjs` far from the fence code (no line this plan edits moves in meaning). The base is
@@ -70,6 +70,11 @@ None.
 - `change-delivery`: the requirement "The delivery checker does not count a checkbox inside a fenced
   block" states the CommonMark opening and closing rules and that an unclosed fence runs to the end;
   its three unclosed-fence scenarios change and one scenario per new rule is added.
+- `devkit-panel`: the scenario "Tasks inside a fenced block" of the requirement "The stage detail shows the
+  current stage" says the panel's counts equal the checker's, except that until the roadmap line
+  `panel-fence-reader` lands the panel keeps the previous reading of an unclosed fence and of the CommonMark
+  corners (spec delta `specs/devkit-panel/spec.md`, added after round 1 of the review, the coordinator's
+  delegated answer of 2026-12-06).
 
 ## Impact
 

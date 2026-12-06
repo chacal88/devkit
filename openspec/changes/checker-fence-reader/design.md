@@ -191,7 +191,8 @@ requirements do not name the panel; its tests run only with the desktop app's bu
 leaves the panel unchanged. Options were: (a) a fourth phase that ports
 D-1 to `phases.ts` with a `devkit-panel` delta and a Mac-run gate, or (b) a follow-up line
 `panel-fence-reader` in a named roadmap under `openspec/roadmaps/`, with the panel spec's parity clause
-false for those inputs until it lands.
+false for those inputs until it lands; after round 1 of the review the delta `specs/devkit-panel/spec.md` states
+that window in the scenario itself, so the two specs no longer contradict each other.
 
 **Decision (coordinator's delegated answer of 2026-12-06, the option that stays inside the roadmap line and
 `devkit-lite`): (b).** The line `panel-fence-reader` is added to `openspec/roadmaps/train.md` (Round 38) by this change; the
