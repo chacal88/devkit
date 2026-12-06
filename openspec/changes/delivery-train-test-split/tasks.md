@@ -119,16 +119,16 @@ inside this change, between two tests under a new subheading, never left as a fo
 
 ## 2. The proofs and the evidence gate (phase 2)
 
-- [ ] 2.1 Write `proof/same-tests.txt` (H-7, AC-2, AC-5) and run each of the five parts alone (H-8, AC-1);
+- [x] 2.1 Write `proof/same-tests.txt` (H-7, AC-2, AC-5) and run each of the five parts alone (H-8, AC-1);
   `proof/parts.txt` holds each part's seconds from its `suite:` line.
-- [ ] 2.2 Conductor: the recorded concurrency-6 run of the five parts (H-8, AC-4); `proof/concurrency-6.txt`
+- [x] 2.2 Conductor: the recorded concurrency-6 run of the five parts (H-8, AC-4); `proof/concurrency-6.txt`
   holds the command, `uptime` before and after, each part's seconds and the largest. A part past 180 s does
   not block: the retro adds a roadmap line.
-- [ ] 2.4 Conductor: the two whole-suite runs of `CONTRIBUTING.md:56`, one after the other, each under
+- [x] 2.4 Conductor: the two whole-suite runs of `CONTRIBUTING.md:56`, one after the other, each under
   `/var/tmp/devkit-suite/whole-suite.lock` taken with this change's id and removed only if still held, `env
   TMPDIR=/var/tmp/ds`, load under 8 before each: one with the environment as it is, one with the session's own
   `DEVKIT_*` and `CLAUDE_PLUGIN_OPTION_*` settings left set; each saved under `proof/` with its `suite:` line.
-- [ ] 2.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-3); its
+- [x] 2.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-3); its
   `selected` lines and `suite:` line are its own `pass` row in `evidence.md`.
 
 ## Workflow follow-up
