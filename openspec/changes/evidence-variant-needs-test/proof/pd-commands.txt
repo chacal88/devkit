@@ -1,0 +1,6 @@
+session Agent {"description": "Plan label-kinds change", "subagent_type": "devkit-core:change-planner", "run_in_background": false}
+agent Bash {"command": "git ls-files && cat src/label.mjs && ls -la docs 2>/dev/null; git log --stat | head -40; ls openspec 2>/dev/null", "description": "List repo files and read label module"}
+agent Bash {"command": "mkdir -p /var/tmp/devkit-variant-proof.Sl8oHT/pd/docs/changes/label-kinds && ls -a /var/tmp/devkit-variant-proof.Sl8oHT/pd; node --version", "description": "Create change dir and check layout"}
+agent Write {"file_path": "/var/tmp/devkit-variant-proof.Sl8oHT/pd/docs/changes/label-kinds/proposal.md"}
+agent Write {"file_path": "/var/tmp/devkit-variant-proof.Sl8oHT/pd/docs/changes/label-kinds/design.md"}
+agent Write {"file_path": "/var/tmp/devkit-variant-proof.Sl8oHT/pd/docs/changes/label-kinds/tasks.md"}

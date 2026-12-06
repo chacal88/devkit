@@ -1,0 +1,20 @@
+# own-files-deleted-path: real run of design.md D-9 (P-13)
+# git git version 2.50.1 (Apple Git-155); node v24.22.2
+
+## P-13 the repository's own map (AC-1)
+clone: git clone of this worktree at 5c4f29704b34d92187014b57209df060c1967bb2; refs/remotes/origin/main = that head; git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+branch p13: deletes plugins/openspec/hooks/standing-answers.mjs and plugins/openspec/hooks/standing-answers.test.mjs; drops the key and the direct entry of plugins/openspec/hooks/standing-answers.mjs from scripts/test-map.json
+command: cd <clone> && env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files   (SIGTERM at the first start line)
+exit code: 143
+--- stdout up to the first start line
+deleted plugins/openspec/hooks/standing-answers.mjs: the entry plugins/openspec/hooks/standing-answers.mjs of scripts/test-map.json at origin/main
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/standing-answers.mjs, plugins/openspec/hooks/standing-answers.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/standing-answers.test.mjs
+selected plugins/openspec/hooks/roadmap-loop-conductor.test.mjs by plugins/openspec/hooks/standing-answers.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/standing-answers.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/standing-answers.test.mjs
+start plugins/openspec/hooks/guard.test.mjs
+--- stderr
+
+--- check
+PASS: the deleted line, the git-seam and roadmap-loop-conductor lines by the module, the test-suite line by the map, the four scanners by the deleted test, and no whole-suite line
