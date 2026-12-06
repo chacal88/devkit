@@ -1098,6 +1098,36 @@ function liveTrainClaim(root) {
   return null;
 }
 
+// What is wrong with the record of train <n> (`n` is the head's digits), as the text a pull request refusal gives, or null: the branch train/<n> of the clone's main checkout must hold
+// openspec/trains/<n>.md, deliver-check.mjs's parseTrainRecord must read it with no error, and the record must name train <n>. Refs are shared by every worktree, so the folder does not change the answer.
+// deliver-check.mjs is imported here only, so guard.mjs keeps no static import of a module of the pack (D-39).
+async function trainRecordProblem(root, n) {
+  const need = `the pull request of train/${n} needs its train record: `;
+  const absent = `${need}the branch train/${n} holds no openspec/trains/${n}.md`;
+  const common = commonDirOf(root);
+  if (common === null) return absent;
+  let text;
+  try { text = gitRead(dirname(common), ['show', `train/${n}:openspec/trains/${n}.md`]); } catch { return absent; }
+  let parseTrainRecord;
+  try {
+    ({ parseTrainRecord } = await import('./deliver-check.mjs'));
+  } catch (e) {
+    return `${need}deliver-check.mjs, which reads it, could not be loaded beside guard.mjs (${e?.message ?? e})`;
+  }
+  const record = parseTrainRecord(text);
+  if (record.error) return `${need}openspec/trains/${n}.md on train/${n} cannot be read (${record.error})`;
+  if (record.n !== Number(n)) return `${need}openspec/trains/${n}.md on train/${n} is the record of train ${record.n}`;
+  return null;
+}
+
+// The verdict on each train head `guardBash` collected, in order; the first problem is the refusal.
+async function judgeTrainHeads(trainHeads) {
+  for (const { root, n } of trainHeads) {
+    const problem = await trainRecordProblem(root, n);
+    if (problem) block(problem);
+  }
+}
+
 function prViolation(root, ch) {
   if (ch.ambiguous) return `several active OpenSpec changes (${ch.ambiguous.join(', ')}); name the branch after the change before opening the PR.`;
   const dir = changeDir(root, ch.name);
@@ -1828,6 +1858,7 @@ function guardBash(input) {
     const v = violationFor(root, ch, role(input), { kind: 'code' }, 'the files this patch writes');
     if (v) block(`${UNREADABLE} (${p.unreadable}): ${v} Write the diff to a file and pass it with -i, or edit with the Edit tool. ${SHELL}`);
   }
+  const trainHeads = [];
   for (const { text, dir } of commandSegments(cmd, cwd)) {
     if (!/\bgh\s+pr\s+create\b/.test(text)) continue;
     // A `cd` into a folder with no project does not leave the session's: fall back to its root.
@@ -1840,18 +1871,23 @@ function guardBash(input) {
       if (problems.length) block(`slice ${slice.id} does not meet the slice contract: ${problems.join('; ')}`);
       continue;
     }
-    // A train's pull request is the holder's of the train's live claim, whatever changes are active (design D-39).
+    // A train's pull request is the holder's of the train's live claim, whatever changes are active (design D-39); outside a conducted train it is judged by its record (this change).
     const head = root && optedIn(root) ? prHead(text, process.env.DEVKIT_BRANCH || process.env.GITHUB_HEAD_REF || gitBranch(root)) : '';
     if (/^train\/\d+$/.test(head)) {
       const live = liveTrainClaim(root);
       if (live?.session === input.session_id && role(input) === '') continue;
       if (live || inTick(input)) block(`the pull request of ${head} is opened only by the tick's session that holds the train's live claim; this session does not hold it`);
+      // No claim, no tick: the record decides, after the loop, so every other segment is judged first and synchronously.
+      trainHeads.push({ root, n: head.slice('train/'.length) });
+      continue;
     }
     const ch = root && optedIn(root) && changeAt(root);
     if (!ch) continue;
     const v = prViolation(root, ch);
     if (v) block(v);
   }
+  // The only path that returns a promise: its pending import keeps the process alive until the verdict (the dispatch does not await it).
+  if (trainHeads.length) return judgeTrainHeads(trainHeads);
 }
 
 // ---------------------------------------------------------------- the stop and hand-off locks (D-8)

@@ -1339,6 +1339,28 @@ test('git-seam-tests F-1 reads: grep answers as git does for the magic pathspecs
   assert.equal(refused.status, 129);
 });
 
+// own-files-deleted-path D-6. Invariant: the fake answers the two forms `baseReader` of scripts/test-suite.mjs sends (`show` and
+// `grep -I -l -z -F -e <path>` at a remote-tracking ref) as real git does. Layer: scripts/git-fake.mjs. Suite: git-fake.
+test('own-files-deleted-path F-1 reads: show and grep -I -l -z -F at a remote-tracking ref answer as git does', () => {
+  const w = world();
+  init(w);
+  w.write('$R/plugins/openspec/hooks/a.test.mjs', '// plugins/x/gone.mjs\n');
+  w.write('$R/plugins/openspec/hooks/b-fixtures.mjs', '// plugins/x/gone.mjs\n');
+  w.write('$R/plugins/openspec/hooks/c.test.mjs', '// gone.mjs\n');
+  w.write('$R/scripts/test-map.json', '{"files":{}}\n');
+  w.write('$R/bin.dat', 'abc\0plugins/x/gone.mjs\n');
+  w.git(['-C', '$R', 'add', '-A']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'base']);
+  w.git(['-C', '$R', 'update-ref', 'refs/remotes/origin/main', 'HEAD']);
+  w.git(['-C', '$R', 'show', 'refs/remotes/origin/main:scripts/test-map.json']);
+  w.git(['-C', '$R', 'show', 'refs/remotes/origin/main:missing.json']);
+  const hit = w.git(['-C', '$R', 'grep', '-I', '-l', '-z', '-F', '-e', 'plugins/x/gone.mjs', 'refs/remotes/origin/main']);
+  assert.equal(hit.status, 0);
+  assert.equal(hit.stdout.split('\0').filter(Boolean).length, 2, 'the comment in a test and the fixtures module match, the binary file is skipped');
+  const miss = w.git(['-C', '$R', 'grep', '-I', '-l', '-z', '-F', '-e', 'plugins/none.mjs', 'refs/remotes/origin/main']);
+  assert.equal(miss.status, 1);
+});
+
 test('git-seam-tests F-2 an unknown subcommand is refused with status 129, an empty output and the message of the table', () => {
   const w = world();
   init(w);

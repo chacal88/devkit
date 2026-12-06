@@ -1,0 +1,3 @@
+?? docs/changes/label-kinds/design.md
+?? docs/changes/label-kinds/proposal.md
+?? docs/changes/label-kinds/tasks.md
