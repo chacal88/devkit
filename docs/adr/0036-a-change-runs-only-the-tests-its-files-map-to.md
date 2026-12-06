@@ -5,9 +5,8 @@
 - Amended by ADR 0037 (0037-fast-suite.md)
 - Date: 2026-11-26
 - Change: selective-tests-by-map-2
-- Number: none; this record follows the release-note rule (ADR 0034
-  (0034-release-at-merge.md), decision 3), so the delivery of its change gives it the next free number
-  on the base and rewrites its citations outside `openspec/changes/`
+- Number: 0036, given by the release step of change selective-tests-by-map-2 after its delivery's
+  merge of the base, in pull request #158 (commit 9c290e5a on main, 2026-11-27)
 - Relies on: ADR 0025 (0025-a-base-merge-stales-only-on-the-changes-own-files.md), decision 1, the
   change's own files; ADR 0022 (0022-reviewed-changes-leave-on-a-delivery-train.md), decision 7, the
   bisection of a red train
