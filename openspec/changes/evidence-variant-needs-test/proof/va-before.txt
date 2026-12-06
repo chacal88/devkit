@@ -1,0 +1,6 @@
+49051ee611896a6bada0affa2385cecddac06616
+CLAUDE.md
+openspec/changes/demo/proposal.md
+openspec/changes/demo/tasks.md
+src/label.mjs
+src/label.test.mjs

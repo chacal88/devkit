@@ -11,7 +11,9 @@
 // `--concurrency=<n>` fixes the pool at <n> and turns the wait off.
 // `--own-files` (ADR 0036) runs only the tests the branch's own files map to, by
 // scripts/test-map.json, and prints each choice before the first `start` line; it runs the whole suite when it cannot tell, and on a
-// train branch. S8, after the rule a path took: a test file or a fixtures module under plugins/, kept or deleted, also selects every test
+// train branch. An own path absent from disk that no entry covers (`ADR 0050`) first takes the tests the map at the tip of
+// origin/<base> names for it, then the suite tests whose text there holds its full path, and gives the whole suite only when both find nothing
+// or git fails; each path a rule takes prints a `deleted <path>:` line before the `selected` lines. S8, after the rule a path took: a test file or a fixtures module under plugins/, kept or deleted, also selects every test
 // of the map's `scanners`. `--direct`, given with `--own-files`, is the phase gates' tier (ADR 0037 decision 5): an own file whose
 // exact key has a `direct` entry of the map selects only those tests, and every other own path takes the rule it takes without it; a
 // `tier: direct` line comes before the selected lines. Without `--own-files`, nothing of this runs and the map is never read.
@@ -23,7 +25,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism, loadavg, tmpdir } from 'node:os';
-import { join, posix, relative, resolve, sep } from 'node:path';
+import { dirname, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -129,7 +131,11 @@ function coveringKey(files, path) {
 // `scanners` (ADR 0037: the tests that read every test file and fixtures module under plugins/). `tier` is 'full' (the default) or
 // 'direct' (ADR 0037 decision 5): in the direct tier, D-R2, a path whose S4 key is its own exact key with a `direct` entry selects
 // only that entry's tests; every other rule is the full tier's.
-export function selectTests({ own, map, suite, exists, uses, tier = 'full' }) {
+// `base` is null or a reader `{ ref, map(), named(path) }` of origin/<base> (ADR 0050): the rule DP, at S4 with an empty
+// list and at S7, for an own path absent from disk. It takes the tests the base map names for the path (its exact key, else its longest
+// folder key; in the direct tier the `direct` entry of an exact key), then the suite tests whose text at the base holds the path, and leaves
+// the path uncovered, so the whole suite, only when both find nothing or git fails. `deleted` lists the paths a rule took.
+export function selectTests({ own, map, suite, exists, uses, tier = 'full', base = null }) {
   const slow = new Set(map.slow);
   const picked = new Map(); // test file -> the own paths that selected it
   const add = (file, path) => {
@@ -137,6 +143,41 @@ export function selectTests({ own, map, suite, exists, uses, tier = 'full' }) {
     picked.get(file).add(path);
   };
   const uncovered = [];
+  const deleted = []; // the paths the rule DP took, with how
+  const unresolved = []; // the deleted paths DP found nothing for
+  let failure = null; // why a search failed, once one has
+  const takeDeleted = (path) => {
+    const read = base.map();
+    if (isObject(read.map) && isObject(read.map.files)) {
+      const key = coveringKey(read.map.files, path);
+      if (key !== null) {
+        const direct = tier === 'direct' && key === path && isObject(read.map.direct) && hasKey(read.map.direct, path) && Array.isArray(read.map.direct[path]);
+        const list = direct ? read.map.direct[path] : read.map.files[key];
+        const kept = Array.isArray(list) ? list.filter((file) => typeof file === 'string' && suite.includes(file)) : [];
+        if (kept.length) {
+          for (const file of kept) add(file, path);
+          deleted.push({ path, rule: 'entry', key, ref: base.ref });
+          return;
+        }
+      }
+    }
+    if (failure === null) {
+      const found = base.named(path);
+      if (found.error) {
+        failure = found.error;
+      } else {
+        const kept = found.tests.filter((file) => suite.includes(file));
+        if (kept.length) {
+          for (const file of kept) add(file, path);
+          deleted.push({ path, rule: 'named', ref: base.ref });
+          return;
+        }
+      }
+    }
+    uncovered.push(path);
+    unresolved.push(path);
+  };
+  const uncover = (path) => (base !== null && !exists(path) ? takeDeleted(path) : uncovered.push(path));
   for (const path of [...own].sort(byPath)) {
     if (suite.includes(path) && exists(path)) { // S1
       add(path, path);
@@ -149,20 +190,28 @@ export function selectTests({ own, map, suite, exists, uses, tier = 'full' }) {
       const key = coveringKey(map.files, path);
       const narrowed = tier === 'direct' && key === path && hasKey(map.direct ?? {}, path); // D-R2: G5, G6, G7
       const tests = narrowed ? map.direct[path] : map.files[key];
-      if (tests.length === 0) uncovered.push(path); // a key that covers no test covers nothing
+      if (tests.length === 0) uncover(path); // a key that covers no test covers nothing
       for (const file of tests) add(file, path);
     } else if (path.startsWith('openspec/')) { // S5
       // the change's own records run no test
     } else if (path.endsWith('.md') && !path.startsWith('plugins/')) { // S6
       // docs run no test
     } else { // S7
-      uncovered.push(path);
+      uncover(path);
     }
     if (scanned(path)) for (const file of map.scanners ?? []) add(file, path); // S8
   }
-  if (uncovered.length) return { kind: 'whole', reason: `no entry of scripts/test-map.json covers ${uncovered.join(', ')}` };
+  const took = deleted.length ? { deleted } : {};
+  if (uncovered.length) {
+    let reason = `no entry of scripts/test-map.json covers ${uncovered.join(', ')}`;
+    if (unresolved.length) {
+      reason += failure === null ? ` (deleted, and no entry or test at ${base.ref} names: ${unresolved.join(', ')})`
+        : ` (deleted, and git failed searching ${base.ref} for ${unresolved.join(', ')}: ${failure})`;
+    }
+    return { kind: 'whole', reason, ...took };
+  }
   if (picked.size === 0) return { kind: 'none', count: own.length };
-  return { kind: 'files', files: [...picked].sort(([a], [b]) => byPath(a, b)).map(([file, by]) => ({ file, by: [...by].sort(byPath) })) };
+  return { kind: 'files', files: [...picked].sort(([a], [b]) => byPath(a, b)).map(([file, by]) => ({ file, by: [...by].sort(byPath) })), ...took };
 }
 
 const RELATIVE_IMPORT = /(?:\bfrom\s*|^\s*import\s*|\bimport\s*\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g;
@@ -214,11 +263,56 @@ export function readTestMap(root = ROOT) {
   } catch (error) {
     return { error: `cannot read: ${error.code || error.message}` };
   }
+  return parseTestMap(text);
+}
+
+// `{ map }` of a map's text, or `{ error }` when it is not JSON; the one parse both the current map and the base map go through.
+function parseTestMap(text) {
   try {
     return { map: JSON.parse(text) };
   } catch (error) {
     return { error: `not JSON: ${error.message}` };
   }
+}
+
+const GIT_READ = { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 };
+const firstLine = (text) => String(text ?? '').split('\n').map((line) => line.trim()).find((line) => line !== '') ?? '';
+
+// The reader of the tip of origin/<base> that `selectTests` takes as `base` (ADR 0050): `{ ref, map(), named(path) }`.
+// `seam` is `{ execGit, spawnGit }` of guard.mjs (ADR 0041), so the fake git answers both reads as git does. `map()` is `{ map }` or `{ error }`
+// and is read once; `named(path)` is `{ tests }`, the suite tests whose text at the base holds the full path (`git grep -F`: a comment counts,
+// a basename or a fixtures module does not), or `{ error }` when git failed: any line on standard error is a failure, whatever the status,
+// because git reports an unreadable object with `error:` lines and goes on.
+export function baseReader(root, base, seam) {
+  const ref = `origin/${base}`;
+  const rev = `refs/remotes/${ref}`;
+  let read = null;
+  return {
+    ref,
+    map() {
+      if (read === null) {
+        try {
+          read = parseTestMap(seam.execGit(['-C', root, 'show', `${rev}:${MAP_FILE}`], GIT_READ));
+        } catch (error) {
+          read = { error: `cannot read at ${ref}: ${firstLine(error.stderr) || firstLine(error.message)}` };
+        }
+      }
+      return read;
+    },
+    named(path) {
+      const result = seam.spawnGit(['-C', root, 'grep', '-I', '-l', '-z', '-F', '-e', path, rev], GIT_READ);
+      if (result.error) return { error: firstLine(result.error.message) };
+      const complained = firstLine(result.stderr);
+      if (complained) return { error: complained };
+      if (result.status === 0) {
+        const tests = result.stdout.split('\0').filter((item) => item !== '').map((item) => item.slice(`${rev}:`.length))
+          .filter((file) => underSuiteFolder(file) && TEST_FILE.test(file));
+        return { tests: [...new Set(tests)].sort(byPath) };
+      }
+      if (result.status === 1 && result.stdout === '') return { tests: [] };
+      return { error: `git grep exited ${result.status}` };
+    },
+  };
 }
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -659,7 +753,9 @@ function isEntry(argv1) {
 // files, the branch and the train pattern come from deliver-check.mjs, loaded here only: a whole run never loads it. `tier` is selectTests's;
 // a train branch or a git failure gives the whole suite in both tiers.
 async function selectOwn(root, map, files, tier) {
-  const deliver = await import(pathToFileURL(join(root, 'plugins/openspec/hooks/deliver-check.mjs')).href);
+  const deliverPath = join(root, 'plugins/openspec/hooks/deliver-check.mjs');
+  const deliver = await import(pathToFileURL(deliverPath).href);
+  const guard = await import(pathToFileURL(join(dirname(realpathSync(deliverPath)), 'guard.mjs')).href); // the module deliver-check.mjs imports, so the same seam
   const branch = deliver.currentBranch(root, process.env);
   if (deliver.TRAIN_BRANCH.test(branch)) return { kind: 'whole', reason: `${branch} is a train branch`, train: true };
   let own;
@@ -669,7 +765,7 @@ async function selectOwn(root, map, files, tier) {
     own = { base: null, why: `git cannot tell the own files: ${String(error.message).split('\n')[0]}` };
   }
   if (own.why) return { kind: 'whole', reason: own.why };
-  return selectTests({ own: own.paths, map: { slow: [], shared: {}, files: {}, scanners: [], direct: {}, ...map }, suite: files, exists: (path) => existsSync(join(root, path)), uses: sharedUses(root, { shared: {}, ...map }, files), tier });
+  return selectTests({ own: own.paths, map: { slow: [], shared: {}, files: {}, scanners: [], direct: {}, ...map }, suite: files, exists: (path) => existsSync(join(root, path)), uses: sharedUses(root, { shared: {}, ...map }, files), tier, base: baseReader(root, own.base, guard) });
 }
 
 const DIRECT_TIER_LINE = 'tier: direct (the phase gates; the full --own-files runs at the evidence gate)';
@@ -677,9 +773,16 @@ const DIRECT_TIER_LINE = 'tier: direct (the phase gates; the full --own-files ru
 // The lines that say what a selection runs (D-6); `none` has its own line and no run. The direct tier puts its `tier:` line first.
 function selectionLines(selection, tier = 'full') {
   const head = tier === 'direct' ? [DIRECT_TIER_LINE] : [];
-  if (selection.kind === 'whole') return [...head, `selected the whole suite: ${selection.reason}`];
+  if (selection.kind === 'whole') return [...head, ...deletedLines(selection), `selected the whole suite: ${selection.reason}`];
   if (selection.kind === 'none') return [...head, selection.count === 0 ? 'selected no test file: no own file' : `selected no test file: ${selection.count} own files, none maps to a test`];
-  return [...head, ...selection.files.map(({ file, by }) => `selected ${file} by ${by.join(', ')}`)];
+  return [...head, ...deletedLines(selection), ...selection.files.map(({ file, by }) => `selected ${file} by ${by.join(', ')}`)];
+}
+
+// One line per deleted own path a base rule took (ADR 0050), before the selected lines.
+function deletedLines(selection) {
+  return (selection.deleted ?? []).map(({ path, rule, key, ref }) => (rule === 'entry'
+    ? `deleted ${path}: the entry ${key} of scripts/test-map.json at ${ref}`
+    : `deleted ${path}: named by tests at ${ref}`));
 }
 
 export async function main(argv, root = ROOT, short = SHORT_TMP) {

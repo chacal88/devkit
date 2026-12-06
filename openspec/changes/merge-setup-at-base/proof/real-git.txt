@@ -1,0 +1,233 @@
+start plugins/openspec/hooks/delivery-train-archives.test.mjs
+start plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+start plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+start plugins/openspec/hooks/merge-setup.test.mjs
+=== plugins/openspec/hooks/merge-setup.test.mjs
+✔ constants: the check name, the workflow path, the ruleset name and the method fields (design D4) (0.920875ms)
+✔ workflow (this repository): the job id is the check name, with no job name and no paths filter (0.3555ms)
+✔ workflow (this repository): pull_request only, never pull_request_target, read-only token (0.240458ms)
+✔ workflow (this repository): checks out the PR head with full history and runs Node 22 (0.249875ms)
+✔ workflow (the setup template): the job id is the check name, with no job name and no paths filter (0.207042ms)
+✔ workflow (the setup template): pull_request only, never pull_request_target, read-only token (0.18775ms)
+✔ workflow (the setup template): checks out the PR head with full history and runs Node 22 (0.141917ms)
+✔ workflow (this repository): runs the checker from the checkout with --ci (0.311292ms)
+✔ workflow (the setup template): downloads the checker from chacal88/devkit/{{ref}} into $RUNNER_TEMP only and runs it from there (0.261ms)
+✔ mergeSetup: all four facts met is ok, with the default branch and the exact gh calls (AC-6) (745.80075ms)
+✔ mergeSetup: each fact missing alone is listed with its exact text and the /devkit setup pointer (AC-6) (4065.215167ms)
+✔ mergeSetup: the merge method must be allowed, per method (AC-8) (2942.460958ms)
+✔ mergeSetup: several facts missing are all listed, in the table order (713.149875ms)
+✔ mergeSetup: classic branch protection naming devkit-reviews counts, by contexts or by checks[].context (1725.852417ms)
+✔ mergeSetup: classic protection answering 404 or 403 is "none", not an error (2036.285625ms)
+✔ mergeSetup: any other gh error fails closed as "cannot read the repository settings" (design D4) (2731.719042ms)
+✔ mergeSetup: gh missing from PATH fails closed (121.786458ms)
+✔ merge-setup-at-base T1: the workflow only on origin/main answers atBase, with the same three gh calls (808.104375ms)
+✔ merge-setup-at-base T2: another fact missing beside the workflow gives no atBase (1851.603125ms)
+✔ merge-setup-at-base T3: each of the three other facts missing alone, with the workflow at HEAD, gives no atBase (2329.482625ms)
+✔ merge-setup-at-base T4: no origin/main ref, or one without the workflow, gives no atBase (1435.304291ms)
+✔ merge-setup-at-base T5: unreadable settings with the workflow only on origin/main keep today's failure (724.839583ms)
+✔ requiredChecks: the rule and classic contexts of a branch, unique; an error object when gh fails (1084.042667ms)
+✔ workflow (the setup template): deliver-check --ci and guard.mjs ci run from only the files the template downloads (597.414667ms)
+✔ release-note AC-9 boundary: deliver-check --ci and guard.mjs ci run from the three downloaded files for a noted change (6207.953417ms)
+✔ merge-setup-at-base T12 deliver-check.mjs gives update-branch for a workflow only the base holds, run from the three downloaded files (AC-1, AC-7) (1296.5735ms)
+✔ guard.mjs ci with deliver-check.mjs but without merge-setup.mjs fails closed naming the missing files (240.214416ms)
+✔ gh-version 1: parseGhVersion reads only the first line (0.215709ms)
+✔ gh-version 2: parseGhVersion gives null for odd input (0.06775ms)
+✔ gh-version 3: versionOlder compares numbers and the minimum is 2.50.0 (0.05725ms)
+✔ gh-version 4: ghVersion runs gh --version once and sorts the answer (0.15525ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31749.891584
+=== plugins/openspec/hooks/merge-setup.test.mjs: pass 31.8s
+=== plugins/openspec/hooks/delivery-train-archives.test.mjs
+✔ delivery-train AC-5: the tasks item skips the parts of the train and says how many the train proves (1054.926334ms)
+✔ delivery-train AC-5: a part the train does not run still needs its row, and a train row ending in train: is no pass (545.583209ms)
+✔ delivery-train AC-5: collectState passes the train parts to the tasks item, and a project without the key does not (4852.965584ms)
+✔ selective-tests-by-map-2 AC-6: a gate naming the selective command needs its own row, and the train still proves the check part (562.52925ms)
+✔ delivery-train P3 A5: an open archive pull request that passes its checks boards, in trunk-auto and in trunk (0.59525ms)
+✔ delivery-train P3 A5: pending checks board an archive, and a failing check does not (0.157042ms)
+✔ delivery-train P3 A4: an archive on an open train ends on GitHub naming it (0.095584ms)
+✔ delivery-train P3 A1: an archive left while its train is open waits on GitHub and is never boarded (0.082417ms)
+✔ delivery-train P3 A2: an archive left on a red train stops for the owner naming the train and the failure (0.123416ms)
+✔ delivery-train P3 A3: an archive left for a conflict on a train that ended rejoins with the paths (0.194792ms)
+✔ delivery-train held T12: a held archive waits for its open train, then stops for the owner with the reason (0.119125ms)
+✔ delivery-train P3 A rows: a conflicting or behind archive pull request boards, and is never told to update its branch (0.098459ms)
+✔ delivery-train P3 A rows: auto-merge on an archive pull request is disabled, and the archive boards after it (0.071334ms)
+✔ delivery-train P3 A rows: the retro answers and the file check still hold an archive back, and an unpushed one is pushed first (0.084125ms)
+✔ merge-setup-at-base T17 a train archive keeps stop-merge-setup with the base-merge reason; without a train it updates the branch (AC-4, AC-6, D-2) (0.07675ms)
+✔ delivery-train draft T11: a draft archive gets draft-pr, and one that boards no train keeps its step (0.142542ms)
+✔ delivery-train draft T11: a draft archive with a failing check, auto-merge on or a train carrying it keeps that row (0.068ms)
+✔ delivery-train P3b: a clean merge with the base gives rejoin-archive with the roadmap-ticks command (1118.509292ms)
+✔ delivery-train P3b: release files and a roadmap tick in the way give the same step (1029.683875ms)
+✔ delivery-train P3b: a canonical spec edited on both sides stops for the owner with the path, and nothing is merged (1228.284875ms)
+✔ delivery-train P3b: a merge made here and not pushed yet is pushed, never with force, and not merged again (1022.745083ms)
+✔ delivery-train P3b: a change row, and any other step of an archive, is left alone (1193.585375ms)
+✔ delivery-train P3b: the actors of the six new steps (0.136917ms)
+✔ delivery-train AC-1: without the key the delivery rows give the JSON and the exit code they gave, whatever the model and the ship map (22768.863291ms)
+✔ delivery-train loop: a boarded change ends waiting for the owner with the waiting-train reply, in both languages (0.844667ms)
+✔ delivery-train draft T13: a draft ends waiting for the owner with its own gate and reply, in both languages (0.485458ms)
+✔ delivery-train loop: a change on a train, or left by an open one, ends waiting on GitHub for the train (0.218334ms)
+✔ delivery-train loop: a change that left a train goes to the implementer with the base and the record's facts (0.330083ms)
+✔ delivery-train held T14: the brief of a held change carries the owner's reason and asks to address it (0.090291ms)
+✔ delivery-train held T30: a held archive ends blocked archive-held naming the train and the reason, and a red one stays archive-failed (0.163333ms)
+✔ delivery-train loop: an archive that rejoins is a session step of the delivery stage (0.067333ms)
+✔ delivery-train P13: a checkout on train/<n> holding a change folder never reports that change, and its own worktree still does (2238.216875ms)
+✔ delivery-train depart fixture: a proven change and a ready archive both board where the departure will judge them (3982.781625ms)
+✔ delivery-train draft fields: the archive pull request is listed with isDraft and its facts carry it (2782.841584ms)
+✔ delivery-train record: the record the departure writes parses back to what was written, with a fence of four backticks in a failure (1.238875ms)
+✔ train-failure-record D-6 the details parse away: failure is still the tail, fences and backticks in a name or an error hold, and a rewrite keeps the text (0.703875ms)
+✔ delivery-train P8 bisect: the culprit last of three is found with one probe, in the order the design gives (0.082959ms)
+✔ delivery-train P8 bisect: the culprit in the middle of four is found with two probes and its smallest red prefix is the failure (0.04725ms)
+✔ delivery-train P8 bisect: the culprit first is the one prefix of one change, and a single change needs no probe (0.047125ms)
+✔ delivery-train draft T15: a record with held rows parses back unchanged and holds the held rows (0.135917ms)
+✔ train-failure-record D-1 readReport merges reports, refuses a path outside the folder and names what it did not read with its fixed reason (8.2555ms)
+✔ train-failure-record D-1 runSuite hands the suite its report folder, only when given one, and answers the report (7.86225ms)
+✔ train-failure-record D-5 D-9 keepDetails, copyTaps and renderDetails apply each limit, cut a large TAP at a line start and spend one record's 40000-character budget (4.337875ms)
+✔ train-failure-record D-6 renderDetails writes a subsection only when it has an item (0.344ms)
+✔ train-failure-record D-6 readFailureDetails takes the raw text after each tail and every run failure section, reading headings outside fences only (0.167792ms)
+✔ train-failure-record AC-1 findCulprit keeps the run of the smallest red prefix beside its output (0.063917ms)
+✔ train-failure-record D-4 names: a TAP name of 199 or 200 bytes is kept as it is, one of 201 bytes becomes a 200-byte name ending in 8 hex of the path's SHA-256 (2.083583ms)
+✔ train-failure-record D-4 collision: two paths that flatten alike keep two TAP files, the later in file order hashed; two that do not keep their plain names (2.813542ms)
+✔ train-failure-record D-4 in the folder: a name already in the folder is not overwritten and the copy is hashed; another file in the folder changes no name (2.156916ms)
+✔ train-failure-record D-4 copy error: a TAP file whose source is gone, or whose folder is a file, is answered as not kept, leaves no file and the next one is copied (2.647792ms)
+✔ train-failure-record D-4 none copied: a call whose every copy fails removes the folder it created (0.966208ms)
+✔ train-failure-record D-4 folder kept: a call whose every copy fails leaves a folder that already held TAP files as it was (0.882208ms)
+✔ train-failure-record D-6 indented fence: a tail with one or two indented fence lines, in a left entry's section and in a run section, parses back whole (0.193166ms)
+✔ train-failure-record D-6 fence at line start: a tail with fence lines of three and four backticks at the line start parses back whole (0.092708ms)
+✔ train-failure-record D-5 not kept list: the TAP files not kept are named whole while their text is at most 4000 characters, all at exactly 4000, the rest counted past it (0.147667ms)
+✔ train-failure-record D-5 reports list: the reports not read are named whole while their lines take at most 4000 characters, all at exactly 4000, the rest counted on a last line (0.120834ms)
+✔ train-failure-record D-9 kept runs: a kept run section's failing-test text spends the record's budget before a new owner's (0.112959ms)
+✔ train-failure-record D-4 both taken: a file whose plain and hashed names are both in the folder is answered as not kept, both stay as they were and the next one is copied (1.73525ms)
+✔ train-failure-record D-4 partial: a copy that fails halfway leaves no file of its name, is answered as not kept and the next one is copied (41.696083ms)
+ℹ tests 59
+ℹ suites 0
+ℹ pass 59
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44557.456916
+=== plugins/openspec/hooks/delivery-train-archives.test.mjs: pass 44.6s
+=== plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+✔ merge facts: fetchPr asks for autoMergeRequest and mergeStateStatus only in merge mode (936.544041ms)
+✔ item 5 (merge): a MERGED PR at the local head is met; at another head it is blocked naming both shas (1891.791584ms)
+✔ item 5 (merge): OPEN and BEHIND is open with details.behind; in pr mode BEHIND is not read and MERGED stays blocked (4368.263542ms)
+✔ merge mode through the collector: a MERGED PR at the head meets items 5, 6 and 7 and asks gh for neither checks nor the conversation (5744.59375ms)
+✔ plan and pr modes: the PR is asked with the 0.4.0 fields, no settings are read and the JSON has no merge facts (design D6) (11689.6305ms)
+✔ merge mode through the collector: the settings are read and state carries setup, method and the PR merge facts (6452.352375ms)
+✔ nextStep: a merged PR leads to the archive steps and never to a final "merged" step, before every other row (archive-after-merge R-9) (0.5385ms)
+✔ nextStep row 0b: auto-merge on and any item not met disables it first, ahead of every stop and of push (AC-3) (0.185291ms)
+✔ nextStep row 0b: auto-merge on at 8/8 waits; auto-merge off never disables; a closed PR does not disable (0.128042ms)
+✔ nextStep row 0b: outside merge mode the auto-merge flag is never read (0.082583ms)
+✔ nextStep row 3a: merge setup missing stops after the approval stops and before any work (AC-6) (0.122125ms)
+✔ nextStep row 15a: behind the base, and nothing else open, updates the branch; ahead as well pushes first (0.071833ms)
+✔ nextStep row 17a: devkit-reviews failing while items 1-4 are met stops as blocked item 6, in every mode (R-7) (0.099333ms)
+✔ nextStep rows 21, 21a, 21b: ready for pr; enable-auto-merge with number, method and head; wait-merge with what it waits for (AC-2, AC-8) (0.079292ms)
+✔ waitingFor: the wait text per mergeStateStatus (design D6) (0.054542ms)
+✔ AC-2: with any one of items 1-8 open or blocked and the other seven met, auto-merge is never enabled (0.132125ms)
+✔ merge setup stops: each missing piece goes through collectState and the CLI to stop-merge-setup, exit 2, and gh pr merge is never called (AC-6) (6860.482667ms)
+✔ merge setup stops: merge_method rebase with rebase merges off goes through the collector to stop-merge-setup, naming the method (AC-6, AC-8) (819.977292ms)
+✔ merge setup stops: an unreadable repository fails closed as a stop, not as a pass (AC-6) (842.786542ms)
+✔ merge mode keeps the human plan gate: a devkit change without APPROVED readiness stops as not approved, even with a prepared repository (AC-3 of round 1) (2181.483667ms)
+✔ merge mode: 8/8 with auto-merge off is exit 0, step enable-auto-merge, summary ready, and the merge object (AC-2, AC-8) (5861.158917ms)
+✔ merge mode: merge_method rebase reaches the step (AC-8) (4952.564542ms)
+✔ merge mode: 8/8 with auto-merge on is exit 0 and "auto-merge on: waiting for ..." with the reason from mergeStateStatus (AC-4) (5776.116541ms)
+✔ merge mode: a MERGED PR is the first archive step (retro), exit 0, and the merge object says so (AC-1) (4648.57825ms)
+✔ merge mode: a PR behind its base is update-branch with the item 5 reason (4601.774ms)
+✔ carry-over: after an immediate merge the branch no longer finds the PR; it is looked up by head branch among merged PRs and leads to the retro (AC-4, AC-1) (4940.5185ms)
+✔ carry-over: the head-branch lookup prefers an open PR over an older merged or closed one (7364.914917ms)
+✔ carry-over: once the number is known the PR is read by number, so a changed or deleted branch cannot hide it (5193.829667ms)
+✔ carry-over: pr mode with a MERGED PR leads to the archive steps (R-3), plan mode still stops, and plan mode never looks the PR up by branch (5814.737334ms)
+✔ merge mode: an unresolved thread and a failing check, read by the collector, answer / fix-checks and never enable-auto-merge (R-2, AC-3) (14808.131208ms)
+✔ merge mode: auto-merge already on with an unresolved thread or a failing check disables it first (R-2, AC-3) (9764.60725ms)
+✔ merge-setup-at-base T6 the workflow only on the base gives update-branch with the PR number, before any work (AC-1, AC-6) (0.154583ms)
+✔ merge-setup-at-base T7 no open PR keeps stop-merge-setup and its reason names the base merge (AC-2, AC-4) (0.12ms)
+✔ merge-setup-at-base T8 a train project keeps the stop with the base-merge reason (AC-4, D-2) (0.159458ms)
+✔ merge-setup-at-base T9 a change with a release note keeps the stop with the base-merge reason (AC-4, D-3) (0.066917ms)
+✔ merge-setup-at-base T10 a local head ahead, an uncommitted file or a conflict keeps the stop (AC-1, D-4) (0.087375ms)
+✔ merge-setup-at-base T11 through the collector and the CLI: update-branch, and the stop in the cases that keep it (AC-1, AC-3, AC-4, AC-6) (3626.530333ms)
+✔ merge-setup-at-base T13 --watch with a check pending at update-branch starts no gh pr checks --watch (AC-1) (693.470416ms)
+✔ jira-entry-followups AC-1 the round's tree rule is the delivery check's (757.363084ms)
+✔ jira-entry-followups AC-1 a round with only openspec files uncommitted writes plain Commit lines that deliver-check reads as current (423.294833ms)
+✔ jira-entry-followups AC-2 a round with a product file uncommitted writes the marker and deliver-check lists it stale (306.5015ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121409.878166
+=== plugins/openspec/hooks/deliver-check-merge-mode.test.mjs: pass 121.4s
+=== plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+✔ findChangePr: this repository's history — id auto-merge is PR #5, never the archive PR #6 nor feat/auto-merge-docs, from main and from chore/archive-auto-merge (D4) (2495.41725ms)
+✔ findChangePr: a head name is never proof of ownership; the files are (D4, field-fixes D-4) (2632.579541ms)
+✔ findChangePr: among several own PRs the newest mergedAt wins; a body link is not proof (D4, field-fixes D-4) (2259.168875ms)
+✔ findChangePr: on the change branch a MERGED PR is found by pr view, and by pr list --head --state all once the branch is deleted, in pr mode too (D4) (2644.599625ms)
+✔ findChangePr: plan mode makes no list call, and a number reads the PR by number (D4) (1355.326625ms)
+✔ findChangePr: a failing list is an error, never a silent none (D4) (552.971ms)
+✔ findChangePr: lists light fields only and reads the files of one candidate at a time, newest first, so 100 long bodies never overflow the buffer (review finding 4, field-fixes D-4) (1068.762959ms)
+✔ findChangePr: a files read that cannot be read is an error, never a silent miss (review finding 4, field-fixes D-4) (785.285458ms)
+✔ findChangePr: on a branch that names neither the change nor an archive head the merged PR is still found by its files, never reported as none (compozy-loop-v2 retro, field-fixes D-4) (1019.93775ms)
+✔ makeGh/ghError: output past maxBuffer is named, not a bare exit code (review finding 4) (695.340875ms)
+✔ readRetro: proposals are the ### headings under ## Proposed updates, with targets, kind, answer and applied (D6) (1.398208ms)
+✔ readRetro: the last Answer: and the last Applied: line of a block count; unknown answers are unanswered (D6) (0.516666ms)
+✔ readRetro: None. is zero proposals; no ## Proposed updates is unreadable; a missing file does not exist (D6) (2.635167ms)
+✔ readRetro: diff lines are never read as answers, and headings outside the section are not proposals (D6, AC-2) (0.516584ms)
+✔ post-merge: the default branch name comes from repos/{owner}/{repo}, read once in merge mode (D4) (2484.003875ms)
+✔ post-merge: the archive listing on the default branch makes the change archived; else the folder is active (200) or absent (HTTP 404) (D4) (4597.226708ms)
+✔ post-merge: any other read error, or a stalled gh, is stop-archive read-default-branch naming the first stderr line or "gh timed out" (D4, AC-7) (4995.575083ms)
+✔ post-merge: the archive PR is the OPEN one, else the newest MERGED, else the newest CLOSED; an OPEN one carries its checks (D4) (6004.944125ms)
+✔ gh-version 20: an old gh on the open archive PR is named in the collected checks error, not reported as an unreadable GitHub (AC-1) (958.9955ms)
+✔ AC-1: a merged change PR with the folder still on the default branch is "retro", in pr and merge mode, with all eight items met and nothing read from tasks or reviews (2451.074709ms)
+✔ P0: archived on the default branch is "archived" from main, from the change branch and from chore/archive-<id>, exit 0 (AC-6) (6941.758542ms)
+✔ P0: archived on the default branch needs no merged PR and no retro, and wins over everything below it (931.279875ms)
+✔ P1: an unreadable default branch is stop-archive, summary "blocked: archive (read-default-branch)", exit 2 (AC-7) (868.868125ms)
+✔ P1b: on the change branch, a PR merged at another head than the local head is blocked item 5 (design D4) (1664.133542ms)
+✔ P2: merge mode with the repository not prepared stops at stop-merge-setup after the default branch is read (design D7) (1636.406167ms)
+✔ merge-setup-at-base T14 the archive phase gives update-branch for an open archive PR at the local head (AC-1, AC-6) (1462.1925ms)
+✔ merge-setup-at-base T15 no archive PR keeps stop-merge-setup with the base-merge reason, exit 2 (AC-4, AC-6) (1635.157708ms)
+✔ merge-setup-at-base T16 a local head ahead of the PR, an uncommitted file or a conflict keeps the stop (AC-1, D-4) (3214.513542ms)
+✔ P3a: an open archive PR with auto-merge on is disabled first when it conflicts, fails a check, is not at the local head or has uncommitted files (design D7) (4396.951375ms)
+✔ P3b, P3c, P3e: an open archive PR that conflicts, is not in local history or fails a check is stop-archive archive-pr, exit 2 (AC-7) (3129.093375ms)
+✔ P3d: an open archive PR with the local branch ahead of it, or uncommitted files, goes back to open-archive-pr (push) (design D7) (1636.266625ms)
+✔ P3j: an open archive PR is held to the file check at the same head, with local ahead and with a dirty tree (review blocker 1) (3597.131541ms)
+✔ P3j: with auto-merge on, an unnamed file disables it first, in every case; a named file does not (review blocker 1) (3972.346334ms)
+✔ P3j: an open archive PR with an unanswered proposal is stop-retro-answers, and a rejected proposal does not name its file (review blocker 1) (2971.973959ms)
+✔ P3j: an open archive PR whose folder is not archived locally, or whose archived retro is unreadable, never reaches enable-auto-merge (review round 2, security) (3611.414083ms)
+✔ P3f, P3g, P3h: merge mode — BEHIND updates the branch, clean enables auto-merge with method and head, auto-merge on waits (AC-5) (2604.474375ms)
+✔ P3i: pr mode with the archive PR open is archive-pr-ready and no pr merge is ever called (AC-5) (1213.862125ms)
+✔ P4, P5: a merged archive PR whose folder is not on the default branch, and a closed one, are stop-archive archive-pr (AC-7) (2234.647958ms)
+✔ P6, P7: no retro.md is "retro"; a retro.md without ## Proposed updates is stop-archive retro (AC-1, AC-7) (1139.705667ms)
+✔ P8 / AC-2: any proposal without an Answer: stops at stop-retro-answers listing it, and no archive PR is ever opened or merged, whichever one is left out (6353.813792ms)
+✔ P9: a change still active locally, all answered, is "archive" with the branch, base and whether to create it (AC-1) (1597.152125ms)
+✔ P10: archived in the working tree of another branch is stop-archive archive (AC-7) (1304.639084ms)
+✔ P11, AC-4: tick-roadmap only when the roadmap lists the change unticked; nothing when it is not listed or already ticked (4499.630834ms)
+✔ P12, AC-3: apply-proposals lists only the approved and unapplied proposals (1102.647ms)
+✔ P14: everything answered, applied and committed is open-archive-pr with branch, base and title (AC-4) (1409.546375ms)
+✔ plan mode with a merged PR still stops at stop-plan-mode and reads nothing after the merge (design D7) (676.784625ms)
+✔ P13 passes to open-archive-pr: an exact path, ./path normalised, a regression gate with both files, the release files, and openspec/changes/** and openspec/roadmap.md (AC-3) (5017.72325ms)
+✔ P13 stops with stop-archive apply-proposals listing every offending path (AC-3) (13253.33625ms)
+✔ unnamedFiles: the canonical spec of a capability the archived folder has a delta for is part of the archive record; nothing else under openspec/specs/ is (0.124333ms)
+✔ P13 passes to open-archive-pr when the archived change has a delta and the tree changes its canonical spec; any other canonical file stops (archive record) (2196.058667ms)
+✔ --ci on an archive branch: the canonical spec of a delta the archived folder holds passes; a canonical spec it has no delta for fails, naming it (archive record) (1305.976667ms)
+✔ P13: a file named only by a rejected proposal stops; so do uncommitted and untracked product files (AC-3) (1381.110542ms)
+✔ P13: origin/<base> that does not resolve stops with the fetch hint (AC-3) (735.149667ms)
+ℹ tests 53
+ℹ suites 0
+ℹ pass 53
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126792.384333
+=== plugins/openspec/hooks/deliver-check-archive-phase.test.mjs: pass 126.8s
+pass 126.8s plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+pass 121.4s plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+pass 44.6s plugins/openspec/hooks/delivery-train-archives.test.mjs
+pass 31.8s plugins/openspec/hooks/merge-setup.test.mjs
+suite: 4 files, 184 tests, 184 pass, 0 fail, 126.8s, concurrency 10
