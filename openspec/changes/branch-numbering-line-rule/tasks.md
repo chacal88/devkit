@@ -25,7 +25,7 @@ count, and record the load next to each gate's time. The whole suite runs only o
 
 ## 1. The line rule on the branch's release edit
 
-- [ ] 1.1 Conductor: commit the plan files of this folder. When
+- [x] 1.1 Conductor: commit the plan files of this folder. When
   `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing is merged; otherwise run
   `git merge --no-ff origin/main` (at `a2dc26d0` it brings `plugins/openspec/hooks/deliver-check.mjs`,
   `setupStep` and its callers, and `docs/openspec-flow.md` hunks from `:452` on) and, when it moves a
