@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=4 commit=e6493c377736bbabae7fc4936bfe0cd178b403bd -->
+<!-- devkit-stage design result=passed attempt=5 commit=e6493c377736bbabae7fc4936bfe0cd178b403bd -->
 # Design
 
 Change: `coordination-cleanup` · Date: 2026-12-05 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
@@ -424,7 +424,10 @@ and `.claude-plugin/marketplace.json` (same text):
   `(removed with the session per change, ADR 0044)` in place of `(exists, ADR 0021)`. Section 10's
   Claude bullet (`:453-466`) says that a roadmap run is conducted by one scheduled task with no session
   per change since ADR 0044, that the session per change of ADR 0014 and the run's ticket of ADR 0021
-  are removed, and keeps "each stage runs as a subagent in the background" with its line break as
+  are removed. It keeps the bold sentence of `:464-465` ("**Waiting on GitHub. Decided by the owner on
+  2026-11-20 (round 15 grill, question 1): wait with no time limit and go on alone.**"), which
+  `change-loop-compozy.test.mjs:347` pins inside the slice `## 10. ` to `## 11. ` (found by the sweep
+  below). It also keeps "each stage runs as a subagent in the background" with its line break as
   `roadmap-loop-followups.test.mjs:116` reads it and a link to ADR 0014
   (`roadmap-loop-followups.test.mjs:651`). Section 11's last sentence (`:502-506`) says round 24
   removed the old panel and `conduct-check.mjs`. The table under `## What stays shipped until its round`
@@ -439,7 +442,7 @@ and `.claude-plugin/marketplace.json` (same text):
   `### \`conduct-check\` (kept until round 24)` (`:277-354`) becomes `### The delivery row
   (\`delivery-row.mjs\`)`: the CLI, one-change, round, worktree, planning and dependency paragraphs
   (`:279-327`), the archive serialization line (`:332`) and the result, dispatch, end, watch and
-  session lines (`:349-354`) go; kept verbatim: the `**Delivery rows.**` paragraph (only "Once planning
+  session lines (`:349-354`) go, except one rule of `:279`, kept as described below; kept verbatim: the `**Delivery rows.**` paragraph (only "Once planning
   and dependencies pass" is reworded, `tag-release` kept: `release-tags.test.mjs:624-625`), the
   `- **Release-file conflict.**` bullet (`deliver-check-cli.test.mjs:743`), the override 4 bullet
   (`:333`, kept but for its words "the conductor first looks", which become "the delivery row first
@@ -450,6 +453,29 @@ and `.claude-plugin/marketplace.json` (same text):
   and `git push origin <branch>` (`change-loop-compozy.test.mjs:327`), and the
   `- **\`--assign --base <base>\`` bullet (`deliver-check-cli.test.mjs`). No anchor links to the
   section (searched).
+  The fetch rule of `:279` stays, as the section's first paragraph. `:279` says the removed checker
+  "never fetches: the loops of `/devkit change` and `/devkit roadmap` fetch the base before they ask
+  it, and a run by hand needs `git fetch origin --prune --quiet` first". That text is pinned by
+  `change-loop-release-note.test.mjs:420`, in `fresh-base-check 11: the docs and the skills state the
+  rule of the fetch` (`:415`). Invariant: the flow page states that the checkers never fetch and who
+  fetches for them. Layer: the documents. Suite: `change-loop-release-note`.
+  The sentence is not only about the removed command; it is just as true of `deliver-check`, which the
+  delivery row reuses in-process:
+  - `deliver-check.mjs:3` says it never fetches.
+  - The loop of `/devkit change` fetches the base before it asks (`change-loop.mjs`'s `next`, `baseFetch`).
+  - `/devkit roadmap` asks through the same `nextAction`, with `fetchBase: baseFetches()`
+    (`roadmap-loop.mjs:1750-1764`, `:2530`).
+  - A run of the `deliver-check` CLI by hand reads `origin/<base>` as it is.
+  So the true variant is chosen: the rule stays in the page, worded for `deliver-check`, and the test
+  is not edited. The paragraph reads:
+  "`delivery-row.mjs` maps `deliver-check`'s next step to its actor, agent and final state and applies
+  the four overrides below; the change loop reads it in-process. `deliver-check`, which the delivery row
+  reuses in-process, is read-only: it never writes files, refs or GitHub objects, and never fetches: the
+  loops of `/devkit change` and `/devkit roadmap` fetch the base before they ask it, and a run by hand
+  needs `git fetch origin --prune --quiet` first."
+  The test's four other pinned sentences (`:234`, `:240`, `:382`, `:565`) are outside the removed
+  lines. `:234` is edited only where it names `conduct-check`, and its pinned sentence ("Before it asks
+  the delivery checker, `next` fetches ...") stays whole.
 - `plugins/openspec/README.md`: `:21` names `flow-check` alone; the row `:39` is replaced by
   `| [\`hooks/delivery-row.mjs\`](hooks/delivery-row.mjs) | the delivery row of the change loop: deliver-check's next step with its actor and state, and the release-conflict, ADR-clash, assign-release and train-rejoin overrides |`.
   `guard.test.mjs:1147-1156` (in `README and the pack README describe how one change runs, with no
@@ -661,7 +687,7 @@ READMEs, 5 ADRs), with the tests that read each:
 | `scripts/test-map.json` | `test-suite.test.mjs` |
 | `CONTRIBUTING.md` | `guard.test.mjs`, `test-suite.test.mjs` |
 | `docs/coordination-design.md` | the 8 readers of D-12 |
-| `docs/openspec-flow.md` | `release-tags`, `deliver-check-cli`, `change-loop-compozy`, `guard`, `review-round`, `status-line` |
+| `docs/openspec-flow.md` | every test file that names the page (sweep below): `review-round` (`plugins/core/skills/review-change/scripts/`), and under `plugins/openspec/hooks/` `change-loop-compozy`, `change-loop-declared-ends`, `change-loop-post-merge`, `change-loop-release-note`, `change-loop-remote-state-budget`, `change-loop-remote-state-locate`, `deliver-check-archive-review-fix`, `deliver-check-archive-summary`, `deliver-check-cli`, `deliver-check-items`, `deliver-check-records`, `delivery-models-archive`, `delivery-row`, `delivery-train-after`, `delivery-train-boarding`, `guard`, `project-loop-documents`, `release-merge`, `release-note`, `release-tags`, `roadmap-board`, `roadmap-loop-followups`, `stage-models-spend`, `status-line`, `test-suite`, `tick-gate`, `train-head-gate` |
 | `docs/compozy-kit.md` | `change-loop-declared-ends.test.mjs:1116` |
 | `plugins/openspec/README.md`, `plugins/compozy/README.md`, `plugins/panel/README.md` | `guard.test.mjs` (pack README rows) |
 | `docs/adr/0006-*.md`, `0009-*.md`, `0010-*.md`, `0024-*.md`, `0042-*.md` | `guard.test.mjs:1201-1225`, `change-loop-compozy.test.mjs:355-366`, `roadmap-loop-upfront-board.test.mjs:453-456`, `change-loop-remote-state-*`, `delivery-models-archive:452`, `project-loop-documents:44`, `roadmap-loop-followups` |
@@ -691,7 +717,65 @@ The change's own plan and proof files are not counted; task 5.7 compares this li
   added G-15.
 - Phase 4: deleted `report.test.tsx` (the whole file); `panel.test.tsx`, `model.test.tsx`,
   `screens.test.tsx` unchanged.
-- Phase 5: none changed; the document readers of D-12 must pass unchanged.
+- Phase 5: none changed. The sweep below found two assertions on text that phase 5 removes or rewords:
+  `change-loop-release-note.test.mjs:420` (the fetch rule of the flow page) and
+  `change-loop-compozy.test.mjs:347` (section 10's "Waiting on GitHub" decision). D-12 keeps both
+  texts, so both tests stay as they are. Every reader of the two pages runs alone after its edit (tasks
+  5.1 and 5.2).
+
+## Test readers of the phase 4 and 5 edits (mechanical sweep)
+
+Run at `8e3ba7b0` from the worktree root, before any phase 4 or 5 edit. The scripts and their outputs
+are under `proof/`:
+
+- `python3 -I openspec/changes/coordination-cleanup/proof/sweep-phase-4-5.py > openspec/changes/coordination-cleanup/proof/sweep-phase-4-5.txt`.
+  Its targets are every line range phases 4 and 5 delete:
+  - the 15 panel files, whole;
+  - `grammar.ts:9`, `:15-17`; `look.ts:1`, `:21-25`; `lines.ts:1-2`; `i18n.ts:1-4`, `:9-555`;
+    `project.ts:94-159`, `:239-257`; `types/index.d.ts:5-186`, `:320`;
+  - the three descriptions and `plugins/panel/README.md:38`;
+  - `docs/coordination-design.md:19-22`, `:163-166`, `:357-359`, `:391`, `:453-466`, `:502-506`,
+    `:569-571`, `:573`;
+  - `docs/openspec-flow.md:277-327`, `:332`, `:349-354`;
+  - `docs/adr/0024-*.md:34`.
+
+  It also covers every reworded phrase: `docs/openspec-flow.md:200` and `:234`
+  `` `conduct-check` ``, `:329` "Once planning and dependencies pass", and `:333` "the conductor first
+  looks".
+
+  It reads every tracked test file (`*.test.mjs`, `*.test.tsx`; 94 files) that names the target file.
+  It takes each string literal of 12 characters or more and each regex literal, and prints the ones
+  that match the touched text. A literal that matches nothing else in the file is marked
+  `ONLY-IN-TOUCHED`.
+- `node openspec/changes/coordination-cleanup/proof/sweep-absence.mjs > openspec/changes/coordination-cleanup/proof/sweep-absence.txt`:
+  every `doesNotMatch` regex and `!x.includes(...)` string of the test files that read the two pages,
+  tried against every new text D-12 spells out.
+- `node openspec/changes/coordination-cleanup/proof/sweep-adr-notes.mjs > openspec/changes/coordination-cleanup/proof/sweep-adr-notes.txt`:
+  a Note is added text, so this lists the position-based slices (`Note (`, `## Context`, `indexOf`,
+  the first lines of the header) in the tests that read the five ADRs given a Note.
+
+The `ONLY-IN-TOUCHED` hits outside `report.test.tsx` (deleted in phase 4), each read in its test:
+
+| Hit | What it asserts | Plan |
+| --- | --- | --- |
+| `change-loop-release-note.test.mjs:420` | the flow page holds the fetch rule of `:279` | kept, worded for `deliver-check` (D-12 above) |
+| `change-loop-compozy.test.mjs:347` | section 10 holds "Decided by the owner on 2026-11-20 (round 15 grill, question 1)" (`:464`) | kept in the rewritten Claude bullet (D-12 above) |
+| `change-loop-compozy.test.mjs:221-222` | the `devkit` skill names no `conduct-check` (absence, another file) | none: deleting text cannot break it |
+| `change-loop-compozy.test.mjs:616`, `:1114` | agent files; a roadmap line split into sentences | none: they do not read the touched text |
+| `delivery-models-archive.test.mjs:506` | a `reason` value (`after round 2`) | none: it reads `deliver-check`'s output |
+| `guard.test.mjs:1330` | a generic `const` matcher over test files (it matches `grammar.ts:17`, a line it never reads) | none |
+| `test-suite.test.mjs:35` | the suite's split-parts table | none |
+| `panel.test.tsx:6`, `screens.test.tsx:864`, `:873`, `:935`, `:937`, `:1030`, `:1074` | a header comment; stage titles and file names the kept panels take from the flow fixtures (`fixtures/flow.ts`, `fixtures/state.ts`), not from `i18n.ts` | none: no kept module imports more of `i18n.ts` than `Lang` and `langOf` |
+
+The other sweep results need no change:
+- The hits marked `also-outside` match text the edits keep, generic words (`requirements`,
+  `change-loop.mjs`), or patterns over other files.
+- The absence sweep trips only on pins that read other files (the skills, `guard.mjs`), never one of
+  the two pages.
+- The ADR sweep finds no slice that breaks when a Note is placed first under `## Context`.
+  `change-loop-compozy.test.mjs:356` slices ADR 0010 from `## Context` to
+  `ADR 0001 let devkit coordinate`, already a constraint of D-12, and every other reader matches its
+  own dated Note by name.
 
 ## Risks / Trade-offs
 

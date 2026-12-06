@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=4 commit=e6493c377736bbabae7fc4936bfe0cd178b403bd -->
+<!-- devkit-stage tasks result=passed attempt=5 commit=e6493c377736bbabae7fc4936bfe0cd178b403bd -->
 # Tasks
 
 Change: `coordination-cleanup` · Date: 2026-12-05 · Owner: Kaue (chacal88) · Base: `origin/main` at
@@ -192,9 +192,21 @@ verifier's), copying the run's `selected` lines and its `suite:` line.
   `project-loop-documents.test.mjs`, `roadmap-loop-followups.test.mjs`,
   `roadmap-loop-upfront-board.test.mjs`, `stage-models-spend.test.mjs`: all pass (AC-7).
 - [ ] 5.2 `docs/openspec-flow.md` as D-12 says (`:200`, `:234`, the section renamed and trimmed, the
-  kept lines verbatim but for the override 4 bullet, whose "the conductor" becomes "the delivery row"). Check: run alone `release-tags.test.mjs`, `deliver-check-cli.test.mjs`,
-  `change-loop-compozy.test.mjs`, `guard.test.mjs`, `review-round` and `status-line` test files: all
-  pass; `grep -n "conduct-check\|the conductor first" docs/openspec-flow.md` prints nothing (AC-7).
+  kept lines verbatim but for the override 4 bullet, whose "the conductor" becomes "the delivery row",
+  and the fetch rule of `:279` kept as the section's first paragraph, worded for `deliver-check`).
+  Check: run alone each reader of the page that `design.md` lists, all passing,
+  `fresh-base-check 11` included and unchanged:
+  - `plugins/core/skills/review-change/scripts/review-round.test.mjs`;
+  - in `plugins/openspec/hooks/`, each as `<name>.test.mjs`: `change-loop-compozy`,
+    `change-loop-declared-ends`, `change-loop-post-merge`, `change-loop-release-note`,
+    `change-loop-remote-state-budget`, `change-loop-remote-state-locate`,
+    `deliver-check-archive-review-fix`, `deliver-check-archive-summary`, `deliver-check-cli`,
+    `deliver-check-items`, `deliver-check-records`, `delivery-models-archive`, `delivery-row`,
+    `delivery-train-after`, `delivery-train-boarding`, `guard`, `project-loop-documents`,
+    `release-merge`, `release-note`, `release-tags`, `roadmap-board`, `roadmap-loop-followups`,
+    `stage-models-spend`, `status-line`, `test-suite`, `tick-gate`, `train-head-gate`.
+
+  `grep -n "conduct-check\|the conductor first" docs/openspec-flow.md` prints nothing (AC-7).
 - [ ] 5.3 The five ADR Notes and ADR 0024's `Amended by` line (D-12); no Status line changes. Check:
   `git diff origin/main -- docs/adr ':!docs/adr/coordination-cleanup.md'` shows only added Note
   paragraphs and the one header line (the new record is the decisions stage's, not this task's), and

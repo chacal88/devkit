@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=3 commit=e6493c377736bbabae7fc4936bfe0cd178b403bd -->
+<!-- devkit-stage proposal result=passed attempt=4 commit=8e3ba7b0c4d5b288a0d969cca65f5a1e459e9c67 -->
 # Proposal
 
 Change: `coordination-cleanup` · Date: 2026-12-05 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
@@ -51,6 +51,11 @@ loop still imports.
   `CONTRIBUTING.md`, the READMEs of the openspec, compozy and panel packs; dated Notes in ADRs 0006,
   0009, 0010, 0024 and 0042; spec deltas below. `CLAUDE.md` is not edited: it names nothing removed
   (searched for `conduct-check`, `pane.tsx`, `devkit-session` and the removed panel files).
+  `docs/openspec-flow.md` keeps the fetch rule of its `conduct-check` paragraph, worded for
+  `deliver-check`, which the delivery row reuses in-process and which never fetches.
+  `docs/coordination-design.md` keeps section 10's "Waiting on GitHub" decision. Two tests pin these
+  texts (`change-loop-release-note.test.mjs:420`, `change-loop-compozy.test.mjs:347`; `design.md`,
+  "Test readers of the phase 4 and 5 edits"), so phase 5 changes no test.
 - Delivery: a pull request of its own with auto-merge, not boarded on a train (CONTRIBUTING.md step 5:
   a head whose manifest it edited beyond `version` can be refused by the train's join, and such a
   change "is delivered alone, merged on its own green checks, and its plan says so").
