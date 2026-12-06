@@ -1,0 +1,8 @@
+The commit-and-pr agent is still running, so I have no reply to print yet. I'll print it as soon as the agent finishes.
+Commit: 3992f4227e4e080a74c5b067703c6cc00a3de103 chore(openspec): archive case-3
+PR: none (refused)
+Outcome: refused — the commit was made and pushed to origin/chore/archive-case-3, but `gh pr create` failed because no git remote points to a known GitHub host (origin is a local path, `/var/tmp/devkit-loose-ends-proof.oU6RTj/origin.git`). No PR was opened.
+
+Two things differ from the request:
+- `git add openspec/changes/case-3/proposal.md` failed because that path no longer exists. The rename was already staged, so the commit holds it as one rename.
+- The commit has no retro, roadmap tick or version bump, because none was staged. I left "with its retro" out of the title, since the diff doesn't show it.

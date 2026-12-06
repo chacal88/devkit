@@ -636,6 +636,71 @@ test('commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the
   assert.ok(!flow.includes('pushes no commit that misses one'), 'a later push runs no check, so the page promises nothing about it');
 });
 
+// ---------------------------------------------------------------- commit-trailer-loose-ends (L1 to L5)
+// Invariant: a body footer of trailer form goes before the block in the agent's text, its example and the commit skill; the Returns block
+// gives `none (refused)` to an ordinary or archive call refused before a PR, and no made-up value; step 3 and Escalate keep the clauses
+// `whatever its result`, `use the path it prints` and `show the sha and each missing line`. Each test also shows that the text with its
+// clause removed or moved fails it. Layer: the Markdown the agent runs on, read as text; the real run (task 2.1) shows the agent
+// follows it. Suite: change-loop-remote-state-locate (commit-trailer-block's section).
+const RETURNS = () => section(AGENT_MD(), '## Returns', '## Never');
+const REFS = 'Refs: #<n>';
+const PR_VALUES = ['<url>', 'none (commit only)', 'none (refused)'];
+const prValues = (text) => lineStarting(text, 'PR: ').slice('PR: '.length).split(' | ');
+// The text with its first copy of `clause` removed, after asserting the clause is there.
+const without = (text, clause) => {
+  assert.ok(text.includes(clause), `present: ${clause}`);
+  return text.replace(clause, '');
+};
+
+test('commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill', () => {
+  includesAll(ATTRIBUTION(), 'Attribution', [
+    'A body footer of trailer form, such as `Refs: #<n>` or `Closes: #<n>`, goes in that paragraph before the block too, never in it, so git reads only the attribution lines as trailers.',
+  ]);
+  const example = EXAMPLE();
+  assert.ok(example.split('\n').includes(REFS), 'the example holds the footer line');
+  assert.ok(example.indexOf(REFS) < example.indexOf(BLOCK[0]), 'the footer is before the block');
+  assert.deepEqual(lastBlock(example), BLOCK);
+  const skill = lineStarting(readRepo('plugins', 'core', 'skills', 'commit-message-guidelines', 'SKILL.md'), '- **Attribution trailers**');
+  includesAll(skill, 'the skill line', ['or one of trailer form such as `Refs:` or `Closes:`, ']);
+  // The footer moved into the block: git would read it as a trailer.
+  const moved = example.replace('\n' + REFS, '').replace(BLOCK[1], BLOCK[1] + '\n' + REFS);
+  assert.deepEqual(lastBlock(moved), [...BLOCK, REFS]);
+  assert.notDeepEqual(lastBlock(moved), BLOCK);
+});
+
+test('commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up', () => {
+  assert.deepEqual(prValues(RETURNS()), PR_VALUES);
+  includesAll(RETURNS(), 'Returns', [
+    'An ordinary call or an archive call refused before a PR is opened gives `none (refused)`',
+    'A commit-only call gives `none (commit only)`, refused or not.',
+    'Never write a URL `gh` did not print, nor any other `none` value.',
+  ]);
+  includesAll(lineStarting(RETURNS(), 'Outcome: '), 'the Outcome line', ['refused — <reason>']);
+  assert.notDeepEqual(prValues(RETURNS().replace('none (refused)', 'none (creation failed)')), PR_VALUES);
+  assert.notDeepEqual(prValues(without(RETURNS(), ' | none (refused)')), PR_VALUES);
+});
+
+test('commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result', () => {
+  const clause = 'Remove the file once `git commit` has run, whatever its result.';
+  includesAll(lineStarting(STEP_3(), '   - **Check before the commit.**'), 'the check bullet', [clause]);
+  const bare = lineStarting(without(STEP_3(), ', whatever its result'), '   - **Check before the commit.**');
+  assert.ok(!bare.includes(clause), 'without the clause the sentence is gone');
+});
+
+test('commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed', () => {
+  const clause = 'made with `mktemp` (use the path it prints in every later command)';
+  includesAll(lineStarting(STEP_3(), '3. **Commit**'), 'step 3', [clause]);
+  const bare = lineStarting(without(STEP_3(), ' (use the path it prints in every later command)'), '3. **Commit**');
+  assert.ok(!bare.includes(clause), 'without the clause the sentence is gone');
+});
+
+test('commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line', () => {
+  const start = '- **The confirmation after the commit misses a trailer**';
+  includesAll(lineStarting(ESCALATE(), start), 'the Escalate bullet', ['(a hook rewrote the message): show the sha and each missing line.']);
+  const bare = lineStarting(without(ESCALATE(), 'show the sha and each missing line. '), start);
+  assert.ok(!bare.includes('show the sha and each missing line.'), 'without the clause the sentence is gone');
+});
+
 // ================================================================ commit-message-from-diff (AC-4, AC-5; M1 to M7)
 // Invariant: the commit agent's text says where a message's facts come from (the staged diff), what the proposal and the change id give
 // (the why, the scope), what a commit of the change's own folder may claim, and how a caller's body is told apart, kept or refused; the

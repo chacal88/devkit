@@ -1,0 +1,4 @@
+The agent is still running. I'll print its reply as soon as it finishes.
+Commit: 88e1dcd docs(proof): add c2.txt
+PR: none (refused)
+Outcome: refused — the push worked, but `gh pr create` failed. The only remote is a local path, `/var/tmp/devkit-loose-ends-proof.oU6RTj/origin.git`, and `gh` says it isn't a known GitHub host. The branch `case-2` is on `origin`, so a PR can be opened once the repository has a GitHub remote.
