@@ -211,7 +211,7 @@ no `origin/main` and no open PR, and `pm` sets `origin/main` to a `main` that ho
 - [x] 1.1 Write T1 to T5 (H-5) in `plugins/openspec/hooks/merge-setup.test.mjs`, after the test `mergeSetup: gh missing from PATH fails closed`, importing `git` from `./test-fixtures.mjs` beside the names it imports. Run the file before H-1: T1 fails (no `atBase`) and T2 to T5 pass. Check: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/merge-setup.test.mjs` exits 1 naming T1 only; output in `proof/red-1.txt`.
 - [x] 1.2 Make the H-1 edit in `plugins/openspec/hooks/merge-setup.mjs`. Check: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/merge-setup.test.mjs` green; `git diff origin/main -- plugins/openspec/hooks/merge-setup.mjs` adds no `import` line and no `fetch`.
 - [x] 1.3 Mutation proof of the guard: by hand, drop the `missing` has-one-entry condition from H-1 and run the file (T2 fails), then restore it. Check: the red run's summary line in `proof/mutation-1.txt`; `git diff origin/main -- plugins/openspec/hooks/merge-setup.mjs` equals the H-1 edit.
-- [ ] 1.4 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (run with the `env TMPDIR=/var/tmp/devkit-suite` prefix, as stated above); output in `proof/gate-1.txt`; covers AC-2, AC-3, AC-5.
+- [x] 1.4 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (run with the `env TMPDIR=/var/tmp/devkit-suite` prefix, as stated above); output in `proof/gate-1.txt`; covers AC-2, AC-3, AC-5.
 
 ## 2. The delivery checker updates the branch, and the documents say so
 
