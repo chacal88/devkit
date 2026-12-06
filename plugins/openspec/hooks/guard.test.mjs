@@ -2750,6 +2750,32 @@ test('conductor train pr: with no live train claim and outside a tick, a record 
   noSeveral(r, 'unreadable');
 });
 
+test("conductor train pr: a train pull request outside a tick is judged after the other segments: a force push in the same command is refused with its own message, with a valid record and with none", () => {
+  const FORCE = 'git push --force origin main';
+  for (const [what, files] of [['a valid record', RECORD_FILE], ['no record', { 'other.txt': 'x\n' }]]) {
+    const root = projectOf(activeSets.two);
+    trainBranchWith(root, 3, files);
+    for (const command of [`${TRAIN_PR} && ${FORCE}`, `${FORCE} ; ${TRAIN_PR}`]) {
+      const r = prAs(root, command);
+      assert.equal(r.code, 2, `${what}: ${command}`);
+      assert.match(r.err, /blocked: force push/, `${what}: ${command}`);
+      assert.doesNotMatch(r.err, /needs its train record/, `${what}: ${command}`);
+    }
+  }
+});
+
+test('conductor train pr: a command with two train heads is refused for the first one whose record is wrong, in the order given', () => {
+  const root = projectOf(activeSets.two);
+  trainBranchWith(root, 3, RECORD_FILE);
+  trainBranchWith(root, 4, { 'other.txt': 'x\n' });
+  const head = (n) => `gh pr create --base main --head train/${n} --title t --body b`;
+  const ok = prAs(root, `${head(3)} && ${head(3)}`);
+  assert.equal(ok.code, 0, ok.err);
+  const bad = prAs(root, `${head(3)} && ${head(4)}`);
+  assert.equal(bad.code, 2);
+  assert.match(bad.err, /the pull request of train\/4 needs its train record: the branch train\/4 holds no openspec\/trains\/4\.md/);
+});
+
 test('conductor train pr: guard.mjs alone, without deliver-check.mjs, refuses the train\'s pull request naming the reader', () => {
   const root = projectOf(activeSets.two);
   trainBranchWith(root, 3, RECORD_FILE);
