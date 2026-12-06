@@ -1,0 +1,17 @@
+$ git diff --name-only $(git merge-base HEAD origin/main)    # merge-base a2dc26d00284f8c88c926d880bdfcc78a3f48257
+docs/openspec-flow.md
+openspec/changes/setup-pr-plan-only-seeds/.openspec.yaml
+openspec/changes/setup-pr-plan-only-seeds/proof/gate-direct.txt
+openspec/changes/setup-pr-plan-only-seeds/proof/real-run-mix.txt
+openspec/changes/setup-pr-plan-only-seeds/proof/real-run-seeds.txt
+openspec/changes/setup-pr-plan-only-seeds/proof/red-run.txt
+openspec/changes/setup-pr-plan-only-seeds/proposal.md
+openspec/changes/setup-pr-plan-only-seeds/readiness.md
+openspec/changes/setup-pr-plan-only-seeds/release.md
+openspec/changes/setup-pr-plan-only-seeds/requirements.md
+openspec/changes/setup-pr-plan-only-seeds/specs/reviews-check/spec.md
+openspec/changes/setup-pr-plan-only-seeds/tasks.md
+plugins/openspec/hooks/deliver-check-cli.test.mjs
+plugins/openspec/hooks/deliver-check.mjs
+$ git status --short
+(no output: clean tree before this file was written)
