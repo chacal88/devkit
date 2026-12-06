@@ -1,0 +1,4 @@
+git status --short && git log --oneline -5 && cat openspec/changes/demo/proof/train-head.txt && cat openspec/changes/demo/evidence.md && ls -R openspec | head -50
+ls -a && cat greet.test.mjs; cat greet.mjs; cat openspec/changes/demo/tasks.md; git remote -v; git branch -a; git diff main --stat; git log --all --oneline --graph
+cat CLAUDE.md; git fetch -q origin; git log --oneline origin/main -3; git diff HEAD origin/main --stat; node --test 2>&1 | tail -15
+node --test 2>&1 | grep -E "^ℹ (tests|pass|fail)"; git status --short
