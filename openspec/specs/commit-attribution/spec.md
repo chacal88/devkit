@@ -98,7 +98,8 @@ another agent SHALL carry it.
 The attribution lines of trailer form (`Token: value`: letters, digits and hyphens, a colon, a space
 and a value) SHALL be the commit message's last paragraph, after a blank line, one per line with no
 blank line between them, whether the caller, the environment or the user gives them. Any other
-attribution line and any body footer SHALL be in a paragraph before that block.
+attribution line and any body footer, of trailer form (`Refs:`, `Closes:`) or not, SHALL be in a
+paragraph before that block.
 
 #### Scenario: The caller's lines are read as trailers
 - **WHEN** the caller's block holds `Commit trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and the agent runs on another model
@@ -119,6 +120,10 @@ attribution line and any body footer SHALL be in a paragraph before that block.
 #### Scenario: A breaking change footer
 - **WHEN** the message carries a `BREAKING CHANGE:` footer and the block gives a line of trailer form
 - **THEN** the footer is in a paragraph before the block, and the block holds only the attribution lines of trailer form
+
+#### Scenario: A body footer of trailer form
+- **WHEN** the message carries a footer of trailer form such as `Refs: #12` and the block gives a line of trailer form
+- **THEN** the footer is in a paragraph before the block, and `git interpret-trailers --parse` of the message lists only the attribution lines of trailer form
 
 #### Scenario: The documents state the shape
 - **WHEN** the commit message skill's attribution bullet and the `**Attribution.**` paragraph of `docs/openspec-flow.md` are read
@@ -185,3 +190,25 @@ SHALL say so after the refusal's reason. A call that runs no confirmation writes
 #### Scenario: The marker cannot be written
 - **WHEN** the confirmation misses a line and the folder `devkit-refused` in the common directory is not writable
 - **THEN** the agent neither pushes nor amends, and its `refused` reason ends with `(marker not written: ` and the error
+
+### Requirement: The commit agent's reply names no pull request it did not open
+The `PR:` line of the commit agent's reply SHALL be the URL `gh` printed for the pull request it opened
+or found open, `none (commit only)` on a commit-only call, or `none (refused)` on an ordinary or archive
+call refused before a pull request is opened. It SHALL hold no other value. The `Outcome:` line of a
+refusal SHALL stay `refused — <reason>`.
+
+#### Scenario: An ordinary call refused before its pull request
+- **WHEN** an ordinary call commits and pushes, and `gh pr create` fails
+- **THEN** the reply's `PR:` line is `PR: none (refused)`, its `Outcome:` line starts `Outcome: refused — `, and the reply holds no pull-request URL
+
+#### Scenario: An archive call refused before its pull request
+- **WHEN** an archive call commits and pushes its branch, and `gh pr create` fails
+- **THEN** the reply's `PR:` line is `PR: none (refused)`, its `Outcome:` line starts `Outcome: refused — `, and the reply holds no pull-request URL
+
+#### Scenario: A commit-only call
+- **WHEN** a commit-only call ends, shipped or refused
+- **THEN** the reply's `PR:` line is `PR: none (commit only)`
+
+#### Scenario: The agent's text gives the values
+- **WHEN** the agent's `## Returns` section is read
+- **THEN** its `PR:` line offers exactly `<url>`, `none (commit only)` and `none (refused)`, and the section says when each applies and that no other value is written
