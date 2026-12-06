@@ -2198,7 +2198,7 @@ test('conductor AC-16 rows: stop-plan-approval names the request summary, the de
   assert.match(row, /In a conducted roadmap run the summary is the request's `## Summary`/);
   assert.ok(row.includes('delegated to <who> in openspec/standing-answers.md:<line>: "<quote>"'), 'the delegated words');
   assert.match(row, /written by a tick's session in its sweep, after its `record-delegated` action, never in the drive that reached the gate/);
-  assert.match(row, /`- Siblings: <b> \(<first shared path>\[, \+<k> more\]\); order: <the owner's order, else "the second to reach its pull request merges the base first">`/);
+  assert.match(row, /`- Siblings: <b> \(<first shared path or item>\[, \+<k> more\]\); order: <the owner's order, else "the second to reach its pull request merges the base first">`/);
   assert.match(row, /after the `- Owner's words:` line/);
   assert.match(row, /Never write it from your own reading, from a subagent's report or from a cron-started run without the owner's message, except a gate the standing answers delegate by name, recorded by the tick's session as above/);
   assert.match(row, /up to 200 characters/);

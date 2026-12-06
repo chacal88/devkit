@@ -23,6 +23,8 @@ export const emptyRun = () => ({
   task: null, ended: null, queue: [], claims: {}, holds: {}, ownerWaits: {}, train: null,
   // The machine's test caps the run recorded (D-25), and the pull request heads whose live documents' tests passed (D-25).
   capacity: null, liveChecked: {},
+  // The overlap map of each group of queued changes that share an edit-set entry (overlap-mediator H-6): { '<a>+<b>': { members, fingerprints, map, at } }, written only by `overlap-record`.
+  overlaps: {},
 });
 
 // A claim is live while its heartbeat is younger than `CLAIM_STALE_MS` (D-2), which moved into guard.mjs (D-38 (b): the guard reads a claim too) and is exported again here.
@@ -158,6 +160,19 @@ function claimOf(v) {
   return isObject(v) && typeof v.session === 'string' ? { session: v.session, at: stringOrNull(v.at), heartbeat: stringOrNull(v.heartbeat) } : null;
 }
 
+// An overlap entry (overlap-mediator H-6) is kept only when its members are two or more distinct change ids, sorted, joined by `+` into its key; its fingerprints are 16 hexadecimal characters, one per member; its map is a text of at most 4000 characters.
+const OVERLAP_MAP_MAX = 4000;
+function overlapEntryOf(key, value) {
+  if (!isObject(value) || !Array.isArray(value.members) || value.members.length < 2 || !value.members.every(isChangeId)) return null;
+  const members = value.members;
+  if (new Set(members).size !== members.length || members.join('+') !== key || [...members].sort().join('+') !== key) return null;
+  const prints = value.fingerprints;
+  if (!isObject(prints) || Object.keys(prints).length !== members.length || !members.every((m) => typeof prints[m] === 'string' && /^[0-9a-f]{16}$/.test(prints[m]))) return null;
+  if (typeof value.map !== 'string' || value.map.length > OVERLAP_MAP_MAX) return null;
+  if (value.at !== null && typeof value.at !== 'string') return null;
+  return { members: [...members], fingerprints: Object.fromEntries(members.map((m) => [m, prints[m]])), map: value.map, at: value.at };
+}
+
 // task { id, cron, at }, ended { why, at, task }, queue [id], claims { <id>: { session, at, heartbeat } }, holds { <id>: { kind, at, recheckAt, params } },
 // ownerWaits { <id> | '@train' | '@run': the owner's line }, train { claim, hold }: an entry is kept only when it is whole and of the right type.
 function readConductor(parsed, run) {
@@ -185,6 +200,9 @@ function readConductor(parsed, run) {
   }
   if (isObject(parsed.liveChecked)) {
     for (const [id, v] of Object.entries(parsed.liveChecked)) if (isChangeId(id) && isObject(v) && typeof v.head === 'string' && /^[0-9a-f]{40}$/.test(v.head)) run.liveChecked[id] = { head: v.head, at: stringOrNull(v.at) };
+  }
+  if (isObject(parsed.overlaps)) {
+    for (const [key, v] of Object.entries(parsed.overlaps)) { const kept = overlapEntryOf(key, v); if (kept) run.overlaps[key] = kept; }
   }
 }
 

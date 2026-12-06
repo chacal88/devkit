@@ -168,6 +168,13 @@
       "plugins/openspec/hooks/status-line.test.mjs",
       "plugins/openspec/hooks/train-head-gate.test.mjs"
     ],
+    "docs/roles.md": [
+      "plugins/openspec/hooks/change-loop-compozy-triage.test.mjs",
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/change-loop-guard-modes.test.mjs",
+      "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/roadmap-overlaps.test.mjs"
+    ],
     "openspec/config.yaml": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
       "plugins/openspec/hooks/change-loop-declared-ends.test.mjs",
@@ -570,6 +577,9 @@
     ],
     "plugins/openspec/agents/openspec-validator.md": [
       "plugins/openspec/hooks/validate-type.test.mjs"
+    ],
+    "plugins/openspec/agents/overlap-mediator.md": [
+      "plugins/openspec/hooks/roadmap-overlaps.test.mjs"
     ],
     "plugins/openspec/hooks/archive-links.mjs": [
       "plugins/openspec/hooks/archive-links.test.mjs",
