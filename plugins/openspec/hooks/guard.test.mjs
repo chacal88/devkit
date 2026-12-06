@@ -2307,6 +2307,61 @@ test('conductor AC-22 live-check: every file of this repository\'s delivery.live
   assert.deepEqual(unmapped, [], 'every file of delivery.live is in scripts/test-map.json');
 });
 
+// Invariant: the map key of each fixtures module of the slow-files-split-2 families lists exactly the test files of plugins/openspec/hooks/ that import it, so an edit of the module selects every part that uses it and no other (split-parts-loose-ends AC-1, AC-3).
+// Layer: scripts/test-map.json `files`, against the import lines of the test files. Suite: guard.
+const SPLIT_FIXTURES = ['change-loop-compozy-fixtures.mjs', 'change-loop-declared-fixtures.mjs', 'change-loop-remote-fixtures.mjs', 'change-loop-remote-state-fixtures.mjs'];
+function fixturesKeyProblems(files, importers) {
+  const problems = [];
+  for (const [module, tests] of Object.entries(importers)) {
+    const key = `plugins/openspec/hooks/${module}`;
+    const listed = files[key] ?? [];
+    for (const test of listed) if (!tests.includes(test)) problems.push(`${key} lists ${test}, which does not import it`);
+    for (const test of tests) if (!listed.includes(test)) problems.push(`${key} misses ${test}, which imports it`);
+  }
+  return problems.sort();
+}
+test('split-parts-loose-ends AC-3 fixtures keys: the map key of each split fixtures module lists exactly the test files that import it', () => {
+  const map = JSON.parse(readFileSync(join(repoRoot, 'scripts', 'test-map.json'), 'utf8'));
+  const names = readdirSync(here).filter((name) => name.endsWith('.test.mjs')).sort();
+  const importers = {};
+  for (const module of SPLIT_FIXTURES) {
+    const needle = `from './${module}'`;
+    importers[module] = names.filter((name) => readFileSync(join(here, name), 'utf8').includes(needle)).map((name) => `plugins/openspec/hooks/${name}`);
+    assert.ok(importers[module].length > 0, `${module} has an importer`);
+  }
+  assert.deepEqual(fixturesKeyProblems(map.files, importers), []);
+  const remoteKey = 'plugins/openspec/hooks/change-loop-remote-fixtures.mjs';
+  const worker = 'plugins/openspec/hooks/change-loop-remote-worker.test.mjs';
+  const jira = 'plugins/openspec/hooks/change-loop-remote-jira.test.mjs';
+  const extra = { ...map.files, [remoteKey]: [...map.files[remoteKey].filter((test) => test !== worker), worker] };
+  assert.deepEqual(fixturesKeyProblems(extra, importers), [`${remoteKey} lists ${worker}, which does not import it`]);
+  const short = { ...map.files, [remoteKey]: map.files[remoteKey].filter((test) => test !== jira) };
+  assert.deepEqual(fixturesKeyProblems(short, importers), [`${remoteKey} misses ${jira}, which imports it`]);
+});
+
+// Invariant: every part of the families change-loop-compozy*, change-loop-declared* and change-loop-remote* that reads a live document (openspec/roadmap.md, openspec/config.yaml, docs/adr/) is a file of this repository's delivery.live command (ADR 0044 decision 13; split-parts-loose-ends AC-4).
+// Layer: openspec/config.yaml `devkit.delivery.live`, read by guard.mjs#readLiveSetting, against the parts' source text. Suite: guard.
+const SPLIT_PART = /^change-loop-(?:compozy|declared|remote)(?:-[a-z-]+)?\.test\.mjs$/;
+const LIVE_READ = /readRepo\('(?:openspec', '(?:roadmap\.md|config\.yaml)'|docs', 'adr')|join\(REPO_ROOT, '(?:openspec', '(?:roadmap\.md|config\.yaml)'|docs', 'adr')/;
+function unlistedLiveReaders(liveFiles, readers) {
+  return readers.filter((reader) => !liveFiles.includes(reader)).sort();
+}
+test('split-parts-loose-ends AC-4 live readers: every split part that reads a live document is named by this repository\'s delivery.live command', () => {
+  const { command, problem } = GUARD.readLiveSetting(repoRoot);
+  assert.equal(problem, null);
+  assert.ok(command, 'this repository sets delivery.live');
+  const live = command.split(/\s+/).filter((word) => word.endsWith('.test.mjs'));
+  const readers = readdirSync(here)
+    .filter((name) => SPLIT_PART.test(name) && LIVE_READ.test(readFileSync(join(here, name), 'utf8')))
+    .sort()
+    .map((name) => `plugins/openspec/hooks/${name}`);
+  assert.ok(readers.includes('plugins/openspec/hooks/change-loop-compozy.test.mjs'), 'the readRepo form is read');
+  assert.ok(readers.includes('plugins/openspec/hooks/change-loop-declared-ends.test.mjs'), 'the join(REPO_ROOT form is read');
+  assert.deepEqual(unlistedLiveReaders(live, readers), []);
+  const budget = 'plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs';
+  assert.deepEqual(unlistedLiveReaders(live.filter((file) => file !== budget), readers), [budget]);
+});
+
 test('conductor AC-22 conductedOf: some run file of the clone parses and holds an object task', () => {
   const root = gitRepo({ config: 'schema: devkit\n' });
   const dir = join(root, '.git', 'devkit');

@@ -2,7 +2,8 @@
 // run-status-bar, phase 2 (design D-1 to D-12, D-11 B-1 to B-46): the Claude Code status line command. The drawing functions
 // (`lineOfChange`, `countsLine`, `columns`, `inputOf`) are tested directly; the choice of line and the process behaviour run the
 // real `main` in fixture repositories, its `state` call pointed at a fixture script (`stateCommand`, D-9) that logs each run.
-// The `state` command itself is tested in change-state-stages.test.mjs and change-loop-remote-state-budget.test.mjs and change-loop-remote-state-locate.test.mjs.
+// The `state` command itself is tested in change-state-stages.test.mjs and change-loop-remote-state-budget.test.mjs and
+// change-loop-remote-state-locate.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync, existsSync, realpathSync, symlinkSync, appendFileSync, chmodSync, mkdirSync } from 'node:fs';

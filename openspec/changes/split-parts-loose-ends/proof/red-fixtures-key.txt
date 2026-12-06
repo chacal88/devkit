@@ -1,0 +1,41 @@
+# node scripts/test-suite.mjs --test-name-pattern=^split-parts-loose-ends AC-3 plugins/openspec/hooks/guard.test.mjs at 822dccabce326eb1dc74b8682ee8a81457294363
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✖ split-parts-loose-ends AC-3 fixtures keys: the map key of each split fixtures module lists exactly the test files that import it (206.16946ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1000.357555
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/guard.test.mjs:2323:1
+✖ split-parts-loose-ends AC-3 fixtures keys: the map key of each split fixtures module lists exactly the test files that import it (206.16946ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'plugins/openspec/hooks/change-loop-remote-fixtures.mjs lists plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs, which does not import it',
+  +   'plugins/openspec/hooks/change-loop-remote-fixtures.mjs lists plugins/openspec/hooks/change-loop-remote-worker.test.mjs, which does not import it'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/split-parts-loose-ends/plugins/openspec/hooks/guard.test.mjs:2332:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'plugins/openspec/hooks/change-loop-remote-fixtures.mjs lists plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs, which does not import it', 'plugins/openspec/hooks/change-loop-remote-fixtures.mjs lists plugins/openspec/hooks/change-loop-remote-worker.test.mjs, which does not import it' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/guard.test.mjs: FAIL 1.2s
+FAIL 1.2s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 1.2s, concurrency 6
+# exit 1
