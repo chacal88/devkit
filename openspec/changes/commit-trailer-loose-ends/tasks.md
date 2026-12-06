@@ -390,7 +390,7 @@ Assumptions:
 
 ## 2. The real run and the evidence gate
 
-- [ ] 2.1 Conductor: the real run of H-6: the probe, then cases r1, r2 and r3 in that order, on this
+- [x] 2.1 Conductor: the real run of H-6: the probe, then cases r1, r2 and r3 in that order, on this
   worktree's `plugins/core` as phase 1 left it. Check, all of:
   - `proof/run-probe.jsonl` is under `proof/`;
   - for each case, `proof/prompt-r<n>.txt`, `proof/run-r<n>.jsonl` and the `r<n>-message.txt`,
