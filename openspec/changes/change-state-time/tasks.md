@@ -130,7 +130,7 @@ CONTRIBUTING.md, "Testing a mod pack", says.
 
 ## 3. The base merge and the evidence gate (phase 3)
 
-- [ ] 3.1 Conductor: merge `origin/main` into `change-state-time` once train 66
+- [x] 3.1 Conductor: merge `origin/main` into `change-state-time` once train 66
   (`board-survives-unreadable-line`) has landed, before the final verify. When the merge moves or
   renames a file or helper the plan names, the same commit edits `proposal.md`, `design.md` and
   `tasks.md`; when it joins a guard of this change and one of the base into one condition, a test for
