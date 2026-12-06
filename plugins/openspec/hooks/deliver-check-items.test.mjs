@@ -9,8 +9,9 @@ import { tmpFolder } from './test-tmp.mjs';
 import {
   parseShip, parseMergeMethod, shipConfig, SHIP_MODES, shipMode, ShipConfigError, parseCommitLine, gitFacts, staleness, reviewsItem, tasksItem,
   parseTasks, readPhases, findingsItem, acceptanceItem, makeGh, fetchPr, prItem, checksItem, conversationItem, bodyItem, nextStep, readReviewMd,
-  summarize, collectState, buildReport, locateChange, schemaOf, approvalState, RELEASE_FILE, ciMain, criteriaIds,
+  summarize, collectState, buildReport, locateChange, schemaOf, approvalState, RELEASE_FILE, ciMain, criteriaIds, fencedLines, trainHeadRow, parseTrainRecord,
 } from './deliver-check.mjs';
+import * as DC from './deliver-check.mjs';
 import { findingLine, consolidate, outcomeOf, validateStage1 } from '../../core/skills/review-change/scripts/review-round.mjs';
 import { git, gitRepo, put, commitAll, proposalWith, fakeGh, check, shipRepo, runCli } from './test-fixtures.mjs';
 import {
@@ -1867,4 +1868,80 @@ test('AC-4 no-mutual-staleness: control, a product commit in between does make t
   reviewAt(u.root, BOTH);
   productCommit(u);
   assert.equal(itemsOf(u)[1].status, 'open');
+});
+
+// ---------------------------------------------------------------- checker-fence-reader D-6: the fence rule
+
+// Invariant: the checkers read a fenced block as CommonMark reads one at the top level (checker-fence-reader D-1); each rule has its own case.
+// Layer: deliver-check.mjs's fence rule. Suite: this file.
+const L = (text) => [...fencedLines(text)];
+const ids = (text) => parseTasks(text).map((t) => t.id);
+const gatesTable = (...rows) => `### Gates\n| gate | command | result |\n|---|---|---|\n${rows.join('')}`;
+const trainRow = (result) => `| train head | \`node x\` | ${result} |\n`;
+
+test('checker-fence-reader AC-1 F1 an unclosed fence runs to the end of the text', () => {
+  assert.deepEqual(L('a\n```\nb\nc'), [2, 3, 4]);
+  assert.deepEqual(L('a\n```\nb\nc\n'), [2, 3, 4, 5]);
+});
+
+test('checker-fence-reader AC-1 F2 parseTasks counts no task or gate after an unclosed fence', () => {
+  assert.deepEqual(ids('## 1. A\n- [x] 1.1 a\n```\n- [ ] 1.2 b\n- [ ] 1.3 Gate: `node -e 0` green\n'), ['1.1']);
+});
+
+test('checker-fence-reader AC-1 F3 trainHeadRow reads no row after an unclosed fence, and no Gates heading inside one', () => {
+  assert.deepEqual(trainHeadRow(`${gatesTable(trainRow('fail: x'))}\`\`\`\n${trainRow('pass')}`, 'node x'), { row: 'red', paths: [], ranOn: null });
+  assert.deepEqual(trainHeadRow(`\`\`\`\n${gatesTable(trainRow('pass'))}`, 'node x'), { row: 'missing', paths: [] });
+});
+
+test('checker-fence-reader AC-1 F4 a train record with an unclosed fence is an error naming its line', () => {
+  const record = '<!-- devkit-train n=4 base=main result=passed -->\n# Train 4\n\n```text\nnever closed\n\n## Boarded\n';
+  assert.equal(parseTrainRecord(record).error, 'a fenced block opens at line 4 of the train record and never closes');
+});
+
+test('checker-fence-reader AC-2 F5 a run with text after it does not close a fence', () => {
+  assert.deepEqual(L('```\n```js\nx\n```\ny'), [1, 2, 3, 4]);
+  assert.deepEqual(ids('```\n``` x\n- [ ] 1.1 a\n```\n'), []);
+});
+
+test('checker-fence-reader AC-2 F6 a shorter run does not close a fence', () => {
+  assert.deepEqual(L('````\n```\nx\n````\ny'), [1, 2, 3, 4]);
+});
+
+test('checker-fence-reader AC-2 F7 the other character does not close a fence', () => {
+  assert.deepEqual(L('```\n~~~\nx\n```\ny'), [1, 2, 3, 4]);
+  assert.deepEqual(L('~~~\n```\nx\n~~~\ny'), [1, 2, 3, 4]);
+});
+
+test('checker-fence-reader AC-2 F8 a run indented 4 spaces does not close a fence', () => {
+  assert.deepEqual(L('```\n    ```\nx\n```\ny'), [1, 2, 3, 4]);
+});
+
+test('checker-fence-reader AC-2 F9 a longer run after 0 to 3 spaces closes a fence, trailing spaces and tabs and CRLF included', () => {
+  assert.deepEqual(L('```\nx\n`````\ny'), [1, 2, 3]);
+  assert.deepEqual(L('```\nx\n   ```  \ny'), [1, 2, 3]);
+  assert.deepEqual(L('```\nx\n```\t\ny'), [1, 2, 3]);
+  assert.deepEqual(L('a\r\n```\r\nb\r\n```\r\nc'), [2, 3, 4]);
+  assert.equal(DC.closesFence('````  ', { char: '`', len: 3 }), true);
+});
+
+test('checker-fence-reader AC-3 F10 an opening indented 4 spaces or a tab opens none, 3 spaces open', () => {
+  assert.deepEqual(L('    ```\n- [ ] 1.1 a\n'), []);
+  assert.deepEqual(ids('    ```\n- [ ] 1.1 a\n'), ['1.1']);
+  assert.deepEqual(L('\t```\nx'), []);
+  assert.deepEqual(L('   ```\nx\n```\ny'), [1, 2, 3]);
+});
+
+test('checker-fence-reader AC-3 F11 a backtick in a backtick info string opens no fence', () => {
+  assert.deepEqual(L('``` a`b\n- [ ] 1.1 a\n'), []);
+  assert.deepEqual(ids('``` a`b\n- [ ] 1.1 a\n'), ['1.1']);
+  assert.equal(DC.fenceOpening('``` a`b'), null);
+});
+
+test('checker-fence-reader AC-3 F12 a backtick in a tilde info string still opens a fence', () => {
+  assert.deepEqual(L('~~~ a`b\nx\n~~~\ny'), [1, 2, 3]);
+  assert.deepEqual(DC.fenceOpening('  ~~~~ js'), { char: '~', len: 4 });
+});
+
+test('checker-fence-reader AC-5 F13 fenceBlocks lists the blocks in order, an unclosed one with a null close', () => {
+  assert.deepEqual(DC.fenceBlocks('a\n```\nb\n```\nc\n```\nd'), [{ open: 1, close: 3 }, { open: 5, close: null }]);
 });
