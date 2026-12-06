@@ -1,13 +1,13 @@
 Verdict: approved
-Commit: a398ce8d63e22ff2c20c5b5813383967c73fd999
+Commit: 59687bc752fa9b7a35d5ca7c2164d77986ffd847
 
-## Architecture review — lite-plan-approval (round 2)
+## Architecture review — lite-plan-approval (scoped re-review after base merges)
 
 ### Findings
-- [nit] plugins/openspec/hooks/deliver-check.mjs:approvalState — The byPlan option is threaded by hand at four call sites; friction only, the owner predicate is single.
-- [praise] plugins/openspec/hooks/guard.mjs:isLiteApprovalFlow — One predicate owns the short-script approval rule and is reused by guard, loop, checker and flow-check; the ADR records it.
+- [nit] plugins/openspec/hooks/deliver-check.mjs:3083 — The byPlan option is threaded by hand at several approvalState call sites; friction only, the owner predicate isLiteApprovalFlow stays single.
+- [praise] plugins/openspec/hooks/guard.mjs:670 — One predicate owns the short-script approval rule; the trains 69-71 merges added no second copy of it.
 
-Analyzed: only my round-1 findings and the lines changed since 217d6cf4. The only non-openspec change is one text line of docs/adr/lite-plan-approval.md (bcd04166); no code, flow or script file changed, so no seam, owner or contract moved. F1 stays a nit and is not refuted. No new finding.
+Analyzed: my previous findings and how the base merges (trains 69, 70, 71) combine with this change. Grepped every approvalState and isLiteApprovalFlow call site in non-test code: the new main-side ones (train-head-scratch-fixtures, roadmap-loop-fixtures, change-loop-compozy-fixtures) are fixtures that do not touch the lite flow, flow-check.mjs reuses the guard predicate, and ship-change/SKILL.md keeps one table row (main row plus this change sentence). No seam, owner or contract moved; deletion tests: no new module in the range.
 
 ### Summary
 - 1 findings (0 blocking, 0 important, 1 nit) + 1 praise; open: F1; fixed: none; refuted: none

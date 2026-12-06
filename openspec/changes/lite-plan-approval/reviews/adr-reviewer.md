@@ -1,15 +1,15 @@
 Verdict: approved
-Commit: a398ce8d63e22ff2c20c5b5813383967c73fd999
+Commit: 59687bc752fa9b7a35d5ca7c2164d77986ffd847
 
 ## ADR review — lite-plan-approval
 
 ### Findings
 - [important] openspec/changes/lite-plan-approval/approval.md (Owner's words); docs/adr/lite-plan-approval.md header (Accepted by) — The ADR amending ADR 0016 was accepted on a paraphrase of a delegation, not the owner's own words. · fixed in bcd04166c39ff0b3a91ad93f95d8aba838ce9433
-- [praise] docs/adr/0016-stage-roles-write-their-own-files.md, docs/adr/lite-plan-approval.md — The ADR 0016 amendment is declared on both sides, scoped to flow version 3; flow 1 and 2 keep the old rule.
+- [praise] docs/adr/0016-stage-roles-write-their-own-files.md, docs/adr/lite-plan-approval.md — The ADR 0016 amendment is declared on both sides, scoped to flow version 3.
 
-ADRs reviewed: ADR 0016 (`docs/adr/0016-stage-roles-write-their-own-files.md`), ADR 0011 (`docs/adr/0011-the-change-coordinator-is-the-owners-session.md`), ADR 0021 (`docs/adr/0021-a-roadmap-run-opens-every-change-at-its-start.md`), ADR [lite-plan-approval] (`docs/adr/lite-plan-approval.md`).
+ADRs reviewed: ADR 0016 (`docs/adr/0016-stage-roles-write-their-own-files.md`), ADR [lite-plan-approval] (`docs/adr/lite-plan-approval.md`), ADR 0051 (`docs/adr/0051-tick-firing-in-another-folder.md`).
 
-Re-review scoped to F1 and the lines changed since 217d6cf4. Commit bcd04166 changes the Accepted by line of the ADR so it now cites the owner's own words (`3 aprovo e aceito`) in the first approval (`openspec/changes/lite-plan-approval/approval.md` at commit 174c33d5, attempt 1), and says the later re-approval after the base merge accepts no record. I checked that file at 174c33d5: it holds those words as the owner's own, typed in the coordinator session. The other changes since the last round are review files and refreshed evidence, with nothing for an ADR to judge.
+Scoped re-review after the base merges of trains 69, 70 and 71. Since bcd04166 the ADR files of this change are unchanged. The only new ADR is 0051 (tick firing in another folder), which mentions neither approval, lite flow nor ADR 0016, so nothing combines with this change. The ship-change SKILL.md table row is the main row plus this change's sentence, and it matches the ADR's flow 3 scope. No new finding.
 
 ### Summary
 - 1 findings (0 blocking, 1 important, 0 nit) + 1 praise; open: none; fixed: F1; refuted: none
