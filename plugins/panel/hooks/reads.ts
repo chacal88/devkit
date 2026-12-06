@@ -1,7 +1,7 @@
 // What the pane runs (coordination-panels D-4): each read is one `$.process.run` of a devkit-openspec script in the session's root,
 // with `DEVKIT_HOST=app`, `--lang` and its time limit, and answers its parsed value or one error, and whether a line in it says GitHub
-// limited the calls; every process of one refresh shares one cap of 4 at once. Besides: the session's branch (`git rev-parse`, when
-// the pane opens); under the root a change's state names, the shown change's `flow-check`, `tasks.md` and `proposal.md`, or the
+// limited the calls; every process of one refresh shares one cap of 4 at once. Besides, when the pane opens: the session's branch
+// (`git rev-parse`) and this machine's name (`hostname`, outside the slots, kept in memory and drawn only on the pane); under the root a change's state names, the shown change's `flow-check`, `tasks.md` and `proposal.md`, or the
 // `tasks.md` alone of the session's change behind another panel (D-4 step 3); and one document at its press (D-20). Nothing here
 // writes, calls a tool or touches the prompt.
 
@@ -10,7 +10,7 @@ import type { EngineInterface } from 'claude-code'
 import type { PanelsPhases, PanelsReadError } from '../types'
 import { checkerError, isRateLimited, summaryOf } from './lines'
 import type { CheckerRun } from './lines'
-import { parseBoard, parseFlow, parseState } from './model'
+import { machineOf, parseBoard, parseFlow, parseState } from './model'
 import type { Board, Flow, Parsed, StateEntry } from './model'
 import { readPhases } from './phases'
 import { changeOfBranch } from './project'
@@ -23,6 +23,8 @@ export const STATE_LIMIT_MS = 30_000
 export const FLOW_LIMIT_MS = 30_000
 /** The time limit of the branch read (D-4). */
 export const BRANCH_LIMIT_MS = 10_000
+/** The time limit of the machine's name read. */
+export const MACHINE_LIMIT_MS = 10_000
 /** The most processes running at once in one refresh (D-4). */
 export const READS_AT_ONCE = 4
 
@@ -76,6 +78,9 @@ export const stateArgv = (dir: string, id: string, lang: string): string[] => ['
 export const flowArgv = (dir: string, id: string, lang: string): string[] => ['node', `${dir}/flow-check.mjs`, id, '--json', '--lang', lang]
 /** The session's branch (D-4, D-6). */
 export const branchArgv = (root: string): string[] => ['git', '-C', root, 'rev-parse', '--abbrev-ref', 'HEAD']
+
+/** This machine's name (read when the pane opens). */
+export const machineArgv = (): string[] => ['hostname']
 
 /** One run, parsed by `parse`, cut at `limitMs`, in a place of `slots`. `isBoard`: an exit 3 whose text holds `usage:` is a devkit-openspec with no board. */
 async function readJson<T>(
@@ -137,6 +142,16 @@ export async function readSessionChange($: OwnHost, root: string): Promise<strin
     exists = false
   }
   return changeOfBranch(branch, exists)
+}
+
+/** This machine's name, read when the pane opens: `hostname`, cut by `machineOf`; none on another exit, a rejection or a name `machineOf` refuses. */
+export async function readMachine($: ReadHost, root: string): Promise<string | undefined> {
+  try {
+    const run = await $.process.run(machineArgv(), { cwd: root, env: { DEVKIT_HOST: 'app' }, timeoutMs: MACHINE_LIMIT_MS })
+    return run.exitCode === 0 ? machineOf(run.stdout) : undefined
+  } catch {
+    return undefined
+  }
 }
 
 /** A change's `tasks.md` phases under the root its state names (D-4 step 3), or none when the file cannot be read. */

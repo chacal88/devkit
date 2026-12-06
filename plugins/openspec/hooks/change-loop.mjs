@@ -40,9 +40,9 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { availableParallelism, hostname, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
-import { findRoot, optedIn, schemaFile, runOf, changeFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES, execGit, spawnGit } from './guard.mjs';
+import { findRoot, optedIn, schemaFile, runOf, changeFlow, isLiteApprovalFlow, asksLiteApproval, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES, execGit, spawnGit } from './guard.mjs';
 import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classificationFlags, readTestSettings, appliedStages } from './flow-check.mjs';
-import { collectState, buildReport, parseTasks, locateChange, approvalState, planDigest, planRevision, makeGh, listWorktrees, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
+import { collectState, buildReport, parseTasks, locateChange, approvalState, planApprovalReason, planDigest, planRevision, makeGh, listWorktrees, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { deliveryRow } from './delivery-row.mjs';
 import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange, runIndexOf, liveClaim, isConducted } from './run-file.mjs';
@@ -260,6 +260,7 @@ export const MESSAGES = {
     'flow-ahead': 'The change {id} follows version {version} of its script\'s flow, newer than the installed version {installed}: update devkit in this project before moving it.',
     'waiting-approval': 'The plan of {id} is written and reviewed. Read it and tell me whether you approve it; I go on as soon as you answer.',
     'waiting-approval-again': 'The plan of {id} changed after your approval, so it needs your approval again.',
+    'short-plan-written': 'The plan of {id} is written. Read it and tell me whether you approve it; I go on as soon as you answer.',
     'waiting-mockup': 'The mock-up of {id} is drawn. Look at it and tell me whether you approve it or what to change; I go on as soon as you answer.',
     'waiting-retro': 'The retro of {id} has proposals for you: approve or reject each one, and I archive the change.',
     'forced-merge': 'You merged pull request #{number} of {id} with {count} items still open. I write them into its retro, and then the change is archived.',
@@ -594,6 +595,7 @@ export const MESSAGES = {
     'flow-ahead': 'A change {id} segue a versão {version} do fluxo do roteiro, mais nova que a versão instalada {installed}: atualize o devkit neste projeto antes de mudá-la.',
     'waiting-approval': 'O plano de {id} está escrito e revisado. Leia e me diga se aprova; eu sigo assim que você responder.',
     'waiting-approval-again': 'O plano de {id} mudou depois da sua aprovação, então precisa ser aprovado de novo.',
+    'short-plan-written': 'O plano de {id} está escrito. Leia e me diga se aprova; eu sigo assim que você responder.',
     'waiting-mockup': 'O mock-up de {id} está desenhado. Veja e me diga se aprova ou o que mudar; eu sigo assim que você responder.',
     'waiting-retro': 'A retro de {id} tem propostas para você: aprove ou recuse cada uma, e eu arquivo a change.',
     'forced-merge': 'Você fez o merge do pull request #{number} de {id} com {count} itens ainda abertos. Eu os registro na retro, e depois a change é arquivada.',
@@ -1013,30 +1015,47 @@ function declaredEnd(declared, lang, id) {
   return { state: 'blocked', reason: blockedReason(lang, declared.why, declared.params, id) };
 }
 
+// The time a state began (change-state-time D-2): a record's `at` that `Date.parse` reads, as an ISO UTC string; anything else (absent,
+// null, a number, an unreadable string) is null, so no time is ever invented. Pure.
+export function sinceOf(at) {
+  if (typeof at !== 'string') return null;
+  const ms = Date.parse(at);
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+}
+
 // The one place a change's state is derived (D-1). `action` is what `decide` gave (or null, or the stand-in of a change the run
 // file lists with no folder); `facts` is `runFactsOf`'s result, or null outside a roadmap run; `id` names the change when there is
-// no action. Pure.
+// no action. `since` is the time of the run-file record the branch that decided the state read (an in-flight entry, a declared end, an
+// owner line, a hold of S13), else null (change-state-time D-1); no clock is read. Pure.
 export function changeState(action, facts = null, { lang, id: given = null } = {}) {
   const l = normalizeLang(lang);
   const id = action?.change ?? given;
   let stage = action?.stage ?? null;
   let stageTitle = action?.stageTitle ?? null;
   let done = endOfAction(action, l, id);
+  let since = null;
   if (facts) { // S1 to S8, first match wins
     const { inflight, declared } = facts;
     const githubWait = action?.kind === 'end' && action.end.state === 'waiting-on-github';
     if (inflight && (inflight.kind === 'wait' || githubWait)) {
       const what = action?.params?.what ?? inflight.what ?? 'merge';
       done = { state: 'waiting-on-github', reason: { code: what, text: render(l, `what.${what}`) } };
+      since = sinceOf(inflight.at);
     } else if (inflight) {
       done = { state: 'running', reason: null };
+      since = sinceOf(inflight.at);
       stage = action?.stage ?? inflight.stage ?? null;
       stageTitle = action?.stageTitle ?? inflight.stage ?? null;
-    } else if (declared) done = declaredEnd(declared, l, id);
-    else if (facts.conducted && facts.line) done = ownerLineEnd(facts.line, l); // S10
-    else if (facts.conducted && facts.claimed) done = action?.kind === 'end' ? done : { state: 'running', reason: null }; // S11
+    } else if (declared) {
+      done = declaredEnd(declared, l, id);
+      since = sinceOf(declared.at);
+    } else if (facts.conducted && facts.line) { // S10
+      done = ownerLineEnd(facts.line, l);
+      since = sinceOf(facts.line.at);
+    } else if (facts.conducted && facts.claimed) done = action?.kind === 'end' ? done : { state: 'running', reason: null }; // S11: a claim's `at` is when a tick took the change, not a state's start
     else if (facts.conducted && HELD_OF_HOLD[facts.hold?.kind]) { // S13
       const code = HELD_OF_HOLD[facts.hold.kind];
+      since = sinceOf(facts.hold.at);
       done = { state: 'running', reason: { code, text: render(l, HELD_TEXT[code], { after: facts.hold.params?.after ?? '' }) } };
     } else if (facts.conducted && (action?.kind !== 'end' || action.end.state === 'waiting-for-owner')) done = { state: 'running', reason: READY(l) }; // S12: a gate no line names yet waits for a tick
     else if (facts.waits || !action || action.kind === 'none') done = { state: 'running', reason: READY(l) };
@@ -1052,7 +1071,7 @@ export function changeState(action, facts = null, { lang, id: given = null } = {
   else if (state === 'running') title = icon ? sessionTitle(icon, id) : null;
   else title = icon ? sessionTitle(icon, id, stateIcon) : sessionTitle(stateIcon, id);
   const phase = typeof action?.detail?.phase === 'number' ? action.detail.phase : null;
-  return { state, reason, stage, stageTitle, phase, stageIcon: icon, stateIcon, title };
+  return { state, reason, stage, stageTitle, phase, stageIcon: icon, stateIcon, title, since };
 }
 
 // ---------------------------------------------------------------- the decision (D-5), pure
@@ -1105,15 +1124,21 @@ export function inDelivery(report, flow, archiving) {
 // The steps that wait on the pull request of a delivery train (delivery-train D-2).
 const TRAIN_WAITS = ['on-train', 'wait-train'];
 
+// implementer-hand-off-end D-1: what the implementer commits in a train hand-off that merges the base, and its last line.
+const mergeEnd = (base) => `when you merge origin/${base} into the branch, commit that merge once its conflicts are resolved, and only it: `
+  + 'make no other commit, never push, and leave every other fix uncommitted for the loop\'s `commit` step; '
+  + 'a merge you cannot commit (the host refuses the commit, a conflict you cannot resolve) ends in `Outcome: failure — the merge is not committed: <why>`, '
+  + 'and a refusal is never routed around; your last line is `Outcome: success` or `Outcome: success — <one sentence>`, or `Outcome: failure — <reason>`';
+
 // The brief of `rejoin-train` (delivery-train D-7): the change left a train; its own cycle merges the base and fixes what the record says.
 const rejoinBrief = (detail) => {
   const held = detail.why === 'held';
   const how = held ? `on the owner's request (${detail.held})` : `(${detail.why === 'red' ? 'the suite failed with it' : 'it conflicts with the train'})`;
   const merge = `merge origin/${detail.base} into the branch with \`node release-merge.mjs --base ${detail.base}\` when only release files conflict, else with \`git merge origin/${detail.base}\`, `;
   // A held change (train-draft-boarding D-8) has no failure and no paths, and only a new head ends its entry.
-  if (held) return `train ${detail.train} took this change off ${how}: ${merge}and address the owner's reason, test first; the entry applies until the head changes, so the work ends in a commit`;
+  if (held) return `train ${detail.train} took this change off ${how}: ${merge}and address the owner's reason, test first; the entry applies until the head changes, so the work ends in a commit (the loop's \`commit\` step makes it); ${mergeEnd(detail.base)}`;
   return `train ${detail.train} took this change off ${how}: ${merge}`
-    + `and ${detail.why === 'red' ? 'fix the failure below' : `resolve ${(detail.paths ?? []).join(', ')}`}, test first; the record says ${JSON.stringify({ why: detail.why, paths: detail.paths, failure: detail.failure })}`;
+    + `and ${detail.why === 'red' ? 'fix the failure below' : `resolve ${(detail.paths ?? []).join(', ')}`}, test first; the record says ${JSON.stringify({ why: detail.why, paths: detail.paths, failure: detail.failure })}; ${mergeEnd(detail.base)}`;
 };
 
 // The brief of `fix-train-head` (train-head-gate D-7): the change fails on its simulated train head, by a red run of the declared command or by a conflict with the base.
@@ -1125,7 +1150,7 @@ const trainHeadBrief = (detail, id) => {
       + `${record}. The usual cause is a test that reads text the join rewrites: fix it test first so it holds on both heads, within the approved tasks. `
       + `When the output shows the failure comes from what origin/${detail.base} brought, ${merge} instead, and keep every test green`
     : `this branch conflicts with origin/${detail.base} on the simulated train head in ${(detail.paths ?? []).join(', ')}; ${record}: ${merge}, resolve those paths, and keep every test green`
-  }; the evidence is recorded again after you`;
+  }; the evidence is recorded again after you; ${mergeEnd(detail.base)}`;
 };
 // The hand-offs whose brief is written from the row's facts; every other one names its step and carries them as JSON.
 const BRIEFS = { 'rejoin-train': rejoinBrief, 'fix-train-head': trainHeadBrief };
@@ -1139,8 +1164,9 @@ const detailOf = (next) => {
 // (who never commits) cannot pass: `...HEAD`, `HEAD~`, `HEAD^`, or `origin/<name>..` with nothing after the dots. `git diff origin/main`,
 // `git status` and the untracked files read the working tree and do not match.
 export const needsCommit = (text) => /\.\.\.?HEAD\b|\bHEAD[~^]|\borigin\/[\w./-]+?\.\.\.?(?![\w.\/-])/.test(String(text));
-// A task that reads as a gate but does not start with `Gate:` (the checker hands it as work).
-const readsAsGate = (text) => /^Gate\b(?!:)/.test(String(text));
+// A task that reads as a gate but does not start with `Gate:` (the checker hands it as work): its text starts with the word `gate` in any case
+// (`gate:`, `Gate :`, `GATE (x)`), not a longer word (`Gatehouse`); the checker's own gate, `Gate:` (deliver-check.mjs#parseTasks), is not one (helper-conductor-nits AC-2).
+const readsAsGate = (text) => /^gate\b/i.test(String(text)) && !String(text).startsWith('Gate:');
 
 // How each step of the delivery checker (and the override of delivery-row.mjs) is handled: the stage it belongs to
 // and, for a hand-off, the role (its agent comes from the checker's row, `AGENT` below only as the fallback); `end` rows
@@ -1325,6 +1351,8 @@ export function decide(facts) {
     const plan = facts.plan?.plan ?? row.plan ?? null;
     return { readiness: facts.approval?.readiness ?? row.readiness ?? null, ...(plan !== null ? { plan } : {}), ...(release !== null ? { release } : {}) };
   };
+  // The short script's flow version 3 asks the plan approval with its own reply (lite-plan-approval D-7); the `why` stays `waiting-approval`.
+  const approvalReply = isLiteApprovalFlow(flow) ? 'short-plan-written' : 'waiting-approval';
   // GitHub did not answer: a wait on GitHub, never a stop (`what` silent).
   const silent = (stageId, error) => waiting('waiting-on-github', 'waiting-github', stageId, { what: 'silent' }, { error: error ?? '' });
 
@@ -1457,7 +1485,7 @@ export function decide(facts) {
       }
       return blocked('unknown-step', {}, n.stage);
     }
-    if (e.state === 'waiting-for-owner' && e.stage === 'approval' && e.reasonCode === 'owner-pending') return waiting('waiting-for-owner', 'waiting-approval', 'approval', {}, approvalDetail());
+    if (e.state === 'waiting-for-owner' && e.stage === 'approval' && e.reasonCode === 'owner-pending') return finish('waiting-for-owner', 'waiting-approval', approvalReply, {}, 'approval', approvalDetail());
     if (e.state === 'waiting-for-owner' && e.stage === 'approval' && e.reasonCode === 'approval-stale') return waiting('waiting-for-owner', 'waiting-approval-again', 'approval', {}, approvalDetail());
     if (e.state === 'waiting-for-owner' && e.stage === 'mockup' && e.reasonCode === 'owner-pending') {
       return waiting('waiting-for-owner', 'waiting-mockup', 'mockup', {}, { file: `openspec/changes/${ctx.id}/mockup.md`, folder: `openspec/changes/${ctx.id}/mock/` });
@@ -1571,8 +1599,9 @@ export function decide(facts) {
       default: break;
     }
     if (step === 'stop-plan-approval') {
-      const again = facts.approval?.status === 'APPROVED' && Boolean(facts.approval.recorded);
-      return waiting('waiting-for-owner', again ? 'waiting-approval-again' : 'waiting-approval', currentId, {}, approvalDetail(row.next));
+      const again = facts.approval?.status === 'APPROVED' && Boolean(isLiteApprovalFlow(flow) ? facts.approval.recordedPlan : facts.approval.recorded);
+      return again ? waiting('waiting-for-owner', 'waiting-approval-again', currentId, {}, approvalDetail(row.next))
+        : finish('waiting-for-owner', 'waiting-approval', approvalReply, {}, currentId, approvalDetail(row.next));
     }
     const number = row.next.number ?? row.delivered?.next?.number;
     const named = Object.fromEntries(['branch', 'base', 'list'].filter((k) => row.next[k] !== undefined).map((k) => [k, row.next[k]]));
@@ -1743,8 +1772,11 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
     }
   }
   // The merge of the base the branch holds and the record of its check (post-merge-validate D-5): read only in the delivery part.
-  const mergeCheck = row && row.error === undefined && !archiving && flow?.stages.some((s) => s.id === 'evidence')
-    ? { base: baseBranch, merge: baseMergeOf(found.root, `origin/${baseBranch}`), record: readMergeCheck(mergeCheckFile(found.root, id), id) }
+  // The record is the one committed in the change folder for that merge, else the per-clone red or cannot-run (mergeCheckRecordOf).
+  const mergeCheckOn = row && row.error === undefined && !archiving && flow?.stages.some((s) => s.id === 'evidence');
+  const mergeOfBase = mergeCheckOn ? baseMergeOf(found.root, `origin/${baseBranch}`) : null;
+  const mergeCheck = mergeCheckOn
+    ? { base: baseBranch, merge: mergeOfBase, record: mergeCheckRecordOf(found.root, dir, id, mergeOfBase) }
     : null;
   // helper-conductor D-37 (b): the open, non-gate tasks of the phase an implement hand-off gave, before its `stopAt`, and the uncommitted
   // paths: read only for an `implement` row with an `after` (no other caller pays the read).
@@ -1770,7 +1802,7 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
     report,
     after,
     fingerprint: facts.fingerprint ?? fingerprint(found.root, facts.head ?? null),
-    approval: approvalState(dir, { release: namesReleaseTag(found.root) }),
+    approval: approvalState(dir, { release: namesReleaseTag(found.root), byPlan: isLiteApprovalFlow(flow) }),
     plan: planRevision(dir),
     tests: readTestSettings(found.root),
     decisions: decisionRecords(found.root, dir),
@@ -1868,17 +1900,41 @@ export function mergeCheckFile(root, id) {
 
 const MERGE_CHECK_RESULTS = ['green', 'red', 'cannot-run'];
 
-// The record, or `null` when it is missing, empty, truncated, not JSON or not whole: the loop then offers the check again, so a
-// damaged file can never read as green.
-export function readMergeCheck(file, id) {
+// The record of `text`, or `null` when it is empty, truncated, not JSON or not whole: the loop then offers the check again, so a
+// damaged file can never read as green. The one validator of both shapes: with `folder` (the record committed in the change folder)
+// only a green record is taken, and it carries no `reds` and no `fingerprint`; without it the per-clone shape, any result.
+export function parseMergeCheck(text, id, { folder = false } = {}) {
   let record;
-  try { record = JSON.parse(readFileSync(file, 'utf8')); } catch { return null; }
+  try { record = JSON.parse(text); } catch { return null; }
   if (!isObject(record) || record.version !== 1 || record.change !== id) return null;
   if (typeof record.merge !== 'string' || !/^[0-9a-f]{40}$/.test(record.merge)) return null;
   if (!MERGE_CHECK_RESULTS.includes(record.result)) return null;
+  if (folder) return record.result === 'green' ? record : null;
   if (!Number.isInteger(record.reds) || record.reds < 0) return null;
   if (typeof record.fingerprint !== 'string') return null;
   return record;
+}
+
+// The per-clone record, or `null` when the file is missing, unreadable or not whole.
+export function readMergeCheck(file, id) {
+  let text;
+  try { text = readFileSync(file, 'utf8'); } catch { return null; }
+  return parseMergeCheck(text, id);
+}
+
+// The folder record's path relative to the checkout, with `/` separators.
+export function mergeCheckRecordPath(root, dir) {
+  return relative(root, join(dir, 'merge-check.json')).split(sep).join('/');
+}
+
+// The record `decide` reads for `merge`: the folder record as committed at HEAD when it is a green one of that merge (a record written and
+// not committed is no record), else the per-clone record, except that a per-clone green reads as `null`: only a red or a check that
+// could not run is per clone.
+export function mergeCheckRecordOf(root, dir, id, merge) {
+  const committed = parseMergeCheck(tryGit(root, ['cat-file', 'blob', `HEAD:${mergeCheckRecordPath(root, dir)}`]), id, { folder: true });
+  if (committed && committed.merge === merge) return committed;
+  const local = readMergeCheck(mergeCheckFile(root, id), id);
+  return local?.result === 'green' ? null : local;
 }
 
 // The red checks of `merge` since its last green: red adds one to the earlier record's count when that record is for the same
@@ -1911,19 +1967,47 @@ function mergeCheckResult(r, id) {
   return cannot(body?.status?.[0]?.message ?? (firstLine(r.stderr) || firstLine(r.stdout) || `exit ${r.status}`));
 }
 
+// Writes the green record of `merge` in the change folder and commits that file alone, by name, so nothing else staged or modified is taken
+// (the form of the open and plan commits plus the pathspec). Returns `null`, or the message of the error it caught; it never resets,
+// unstages or deletes: on a refused commit the record stays in the worktree, where `mergeCheckRecordOf` does not read it.
+function commitMergeCheck(root, dir, id, merge) {
+  const path = mergeCheckRecordPath(root, dir);
+  try {
+    // A record already in the folder for this merge (left by a refused commit) is kept as it is, so the state `next` fingerprints stays the same.
+    let kept = null;
+    try { kept = parseMergeCheck(readFileSync(join(dir, 'merge-check.json'), 'utf8'), id, { folder: true }); } catch { /* none */ }
+    if (kept?.merge !== merge) saveWriteBack(join(dir, 'merge-check.json'), { version: 1, change: id, merge, result: 'green', at: new Date().toISOString() });
+    gitRun(root, ['add', '--', path]);
+    gitRun(root, ['commit', '-q', '-m', `chore(openspec): merge check of ${id}`, '--', path]);
+    return null;
+  } catch (e) {
+    return String(e?.message ?? e);
+  }
+}
+
 // `merge-check <id>`: runs `openspec validate <id> --type change --strict` once for the merge of the base the branch holds and records the result in the
-// git common directory (`--type change`, so a canonical spec of the same name is no ambiguity). Writes nothing in the worktree and no stage header. A red or a failed check still exits 0: the session runs `next`.
+// git common directory (`--type change`, so a canonical spec of the same name is no ambiguity). A green check also writes `merge-check.json` in the
+// change folder and commits that file alone; a red one, a check that cannot run and `none` commit nothing, and a refused commit is a check that cannot
+// run. Writes no stage header. A red or a failed check still exits 0: the session runs `next`.
 export function mergeCheck(cwd, id, { env = process.env, openspec } = {}) {
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
   const root = locate(start, id).root;
-  if (!locateChange(root, id)) throw new LoopUsageError(`unknown change ${id}`);
+  const found = locateChange(root, id);
+  if (!found) throw new LoopUsageError(`unknown change ${id}`);
   const base = defaultBase(root);
   const merge = baseMergeOf(root, `origin/${base}`);
   if (!merge) return { version: 1, change: id, base, merge: null, result: 'none' };
-  const taken = fingerprint(root, tryGit(root, ['rev-parse', 'HEAD']));
+  let taken = fingerprint(root, tryGit(root, ['rev-parse', 'HEAD']));
   const run = openspec ?? makeOpenspec(root, cleanOf(env));
-  const { result, errors, error } = mergeCheckResult(run(['validate', id, '--type', 'change', '--strict', '--json']), id);
+  let { result, errors, error } = mergeCheckResult(run(['validate', id, '--type', 'change', '--strict', '--json']), id);
+  if (result === 'green') {
+    const refused = commitMergeCheck(root, found.dir, id, merge);
+    if (refused !== null) {
+      ({ result, errors, error } = { result: 'cannot-run', errors: null, error: `the merge-check record was not committed: ${refused}` });
+      taken = fingerprint(root, tryGit(root, ['rev-parse', 'HEAD'])); // the record left in the worktree is part of the state `next` fingerprints
+    }
+  }
   const file = mergeCheckFile(root, id);
   const reds = redsAfter(readMergeCheck(file, id), merge, result);
   saveWriteBack(file, { version: 1, change: id, merge, result, reds, fingerprint: taken, errors, error, at: new Date().toISOString() });
@@ -2033,8 +2117,9 @@ export function acceptDecisions(cwd, id, { lang = 'pt-BR' } = {}) {
   const located = locateChange(root, id);
   if (!located) throw new LoopUsageError(`unknown change ${id}`);
   const refuse = (error) => new LoopRefusal(error, render(l, 'blocked', { id, why: 'cannot-accept', error }));
-  const approval = approvalState(located.dir);
-  if (!approval.ok) throw refuse(noteMoved(approval) ? 'release note changed after approval' : approval.status === 'APPROVED' && approval.recorded ? 'approval.md is for an earlier readiness.md' : 'the plan has no current recorded approval (approval.md)');
+  const byPlan = asksLiteApproval(root, located.dir); // the short script's flow version 3: the plan digest, no readiness (lite-plan-approval D-7)
+  const approval = approvalState(located.dir, { byPlan });
+  if (!approval.ok) throw refuse(byPlan ? planApprovalReason(approval) : noteMoved(approval) ? 'release note changed after approval' : approval.status === 'APPROVED' && approval.recorded ? 'approval.md is for an earlier readiness.md' : 'the plan has no current recorded approval (approval.md)');
   const approvalFile = join(located.dir, 'approval.md');
   const date = readValue(approvalFile, 'Date');
   if (!date) throw refuse('approval.md has no Date line');
@@ -3280,9 +3365,10 @@ const headOf = (root) => tryGit(root, ['rev-parse', 'HEAD']) || 'none';
 // (coordinator-loop-fixes D-7), then, with `release` (the hash of the change's release.md), the `- Release note:` line that records
 // the note the owner approves (release-at-merge D-9).
 export function approvalText({ id, attempt, commit, readiness: hash, plan = null, release = null, date, words }) {
+  const readinessLine = hash ? `- Readiness: ${hash}\n` : ''; // the short script's flow version 3 has no readiness to record
   const planLine = plan ? `- Plan: ${plan}\n` : '';
   const note = release ? `- Release note: ${release}\n` : '';
-  return `<!-- devkit-stage approval result=passed attempt=${attempt} commit=${commit} -->\n# Plan approval: ${id}\n\n- Status: APPROVED\n- Readiness: ${hash}\n${planLine}${note}- Date: ${date}\n- Owner's words: "\`${words}\`"\n`;
+  return `<!-- devkit-stage approval result=passed attempt=${attempt} commit=${commit} -->\n# Plan approval: ${id}\n\n- Status: APPROVED\n${readinessLine}${planLine}${note}- Date: ${date}\n- Owner's words: "\`${words}\`"\n`;
 }
 
 // The text of mockup.md after the owner's answer, in the form of the `stop-mockup-approval` row: `approve` or `changes`.
@@ -3304,13 +3390,14 @@ const stateFor = (cwd, id, kind, ctx) => {
 export function recordApproval(cwd, id, { words, lang, env, openspec, gh } = {}) {
   const st = stateFor(cwd, id, 'approval', { env, lang, openspec, gh });
   const dir = changeFolder(st.action, id);
-  const approval = approvalState(dir, { release: namesReleaseTag(st.action.root) });
+  const byPlan = asksLiteApproval(st.action.root, dir); // the short script's flow version 3 records the plan digest only (lite-plan-approval D-7)
+  const approval = approvalState(dir, { release: namesReleaseTag(st.action.root), byPlan });
   const hash = approval.readiness;
-  if (!hash) throw refusal('the plan has no readiness.md to approve');
+  if (!byPlan && !hash) throw refusal('the plan has no readiness.md to approve');
   const file = join(dir, 'approval.md');
   const earlier = existsSync(file) ? parseStageHeader(readFileSync(file, 'utf8')) : null;
   const attempt = earlier && !earlier.malformed ? earlier.attempt + 1 : 1;
-  writeFileSync(file, approvalText({ id, attempt, commit: headOf(st.action.root), readiness: hash, plan: planDigest(dir), release: approval.release ?? null, date: today(), words: wordsOf(words) }));
+  writeFileSync(file, approvalText({ id, attempt, commit: headOf(st.action.root), readiness: byPlan ? null : hash, plan: planDigest(dir), release: approval.release ?? null, date: today(), words: wordsOf(words) }));
   return { version: 1, change: id, recorded: 'approval', attempt };
 }
 

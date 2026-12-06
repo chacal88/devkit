@@ -3,7 +3,7 @@
 // The module is read as a namespace so a missing export fails its own test and not the whole file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, symlinkSync, mkdirSync, writeFileSync, readFileSync, existsSync, renameSync, readdirSync, realpathSync } from 'node:fs';
+import { symlinkSync, unlinkSync, mkdirSync, writeFileSync, readFileSync, existsSync, renameSync, readdirSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as GUARD from './guard.mjs';
@@ -1294,11 +1294,12 @@ test('round-29 AC-4 an alpha change that began under the previous script stays u
 });
 
 test('round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints', (t) => {
-  realGit(t); // R-unreadable: the file is mode 000; the fake's working-tree reads open it (EACCES), real git answers from its stat cache
+  realGit(t); // R-unreadable: .openspec.yaml is a directory; the fake gives the same outcome (run once on it without this line: the four assertions pass)
   const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1') }, { roadmap: ROUND_ONE('[ ] d1') });
   addOpen(root, 'a1');
   addOpen(root, 'd1');
-  chmodSync(join(root, 'openspec/changes/a1/.openspec.yaml'), 0o000); // a read error that is not "missing": nextAction throws LoopUsageError
+  unlinkSync(join(root, 'openspec/changes/a1/.openspec.yaml'));
+  mkdirSync(join(root, 'openspec/changes/a1/.openspec.yaml')); // a directory where the file was: the read fails with EISDIR for any uid (root included), not "missing": nextAction throws LoopUsageError
   const r = doStatus(root);
   assert.equal(r.code, 0, r.stderr);
   assert.match(blockOf(r.stdout, 'a1') ?? '', /^Outside the roadmap/, r.stdout);

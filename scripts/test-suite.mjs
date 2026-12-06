@@ -603,9 +603,9 @@ function writeReport(report, results) {
   if (report.error) process.stderr.write(`report: ${report.error.message}\n`);
 }
 
-// The user settings a developer carries in the shell or in the settings `env`: a test file reads none of them from the ambient
+// The user settings a developer carries in the shell or in the settings `env` (the Claude Code session id too, whose transcript a script would read): a test file reads none of them from the ambient
 // environment, it sets the ones it needs (CONTRIBUTING.md). `DEVKIT_SUITE_GIT` is the runner's own and stays.
-const USER_SETTING_VARIABLES = ['DEVKIT_CLAIM_STALE_MS', 'DEVKIT_STATE_DIR', 'DEVKIT_HOOK_LOG', 'DEVKIT_TRAIN_IDLE_MS', 'DEVKIT_POLL_SECONDS', 'DEVKIT_HOST', 'DEVKIT_TEST_CONCURRENCY'];
+const USER_SETTING_VARIABLES = ['DEVKIT_CLAIM_STALE_MS', 'DEVKIT_STATE_DIR', 'DEVKIT_HOOK_LOG', 'DEVKIT_TRAIN_IDLE_MS', 'DEVKIT_POLL_SECONDS', 'DEVKIT_HOST', 'DEVKIT_TEST_CONCURRENCY', 'CLAUDE_CODE_SESSION_ID'];
 const USER_SETTING_PREFIX = 'CLAUDE_PLUGIN_OPTION_';
 
 function runFile(file, place, options, root, runRoot, running, judged = false) {
@@ -625,7 +625,9 @@ function runFile(file, place, options, root, runRoot, running, judged = false) {
   ];
   // Node takes a lone reporter with no destination; beside others every one names its own.
   const reporters = added.length ? [...reporter(options.reporter, 'stdout'), ...added] : [`--test-reporter=${options.reporter}`];
-  const args = ['--test', ...reporters, ...options.patterns, file];
+  // Three or more reporters raise Node's MaxListenersExceededWarning in the runner process itself, where a --import preload never runs; silence that one type.
+  const quiet = added.length ? ['--disable-warning=MaxListenersExceededWarning'] : [];
+  const args = [...quiet, '--test', ...reporters, ...options.patterns, file];
   const startedAt = Date.now();
   process.stdout.write(`start ${file}\n`);
   return new Promise((done) => {

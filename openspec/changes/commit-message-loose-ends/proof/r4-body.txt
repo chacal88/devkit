@@ -1,0 +1,4 @@
+Greetings read as curt to new users.
+Review runs next; this commit lands before it.
+
+Keep the friendly tone.

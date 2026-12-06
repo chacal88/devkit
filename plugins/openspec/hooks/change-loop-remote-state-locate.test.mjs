@@ -267,7 +267,7 @@ test('unlocated 1: state lists an unplaced change blocked and every other change
   assert.deepEqual(list[0], before[0], 'a reads as before');
   assert.deepEqual(list[1], {
     change: 'x', state: 'blocked', reason: { code: 'wrong-branch', text: wrongBranchText('en') }, stage: null, stageTitle: null, phase: null,
-    stageIcon: null, stateIcon: '⛔', title: '⛔ x', script: null, root: side, branch: 'side', stages: null,
+    stageIcon: null, stateIcon: '⛔', title: '⛔ x', since: null, script: null, root: side, branch: 'side', stages: null,
   });
 });
 
@@ -636,6 +636,71 @@ test('commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the
   assert.ok(!flow.includes('pushes no commit that misses one'), 'a later push runs no check, so the page promises nothing about it');
 });
 
+// ---------------------------------------------------------------- commit-trailer-loose-ends (L1 to L5)
+// Invariant: a body footer of trailer form goes before the block in the agent's text, its example and the commit skill; the Returns block
+// gives `none (refused)` to an ordinary or archive call refused before a PR, and no made-up value; step 3 and Escalate keep the clauses
+// `whatever its result`, `use the path it prints` and `show the sha and each missing line`. Each test also shows that the text with its
+// clause removed or moved fails it. Layer: the Markdown the agent runs on, read as text; the real run (task 2.1) shows the agent
+// follows it. Suite: change-loop-remote-state-locate (commit-trailer-block's section).
+const RETURNS = () => section(AGENT_MD(), '## Returns', '## Never');
+const REFS = 'Refs: #<n>';
+const PR_VALUES = ['<url>', 'none (commit only)', 'none (refused)'];
+const prValues = (text) => lineStarting(text, 'PR: ').slice('PR: '.length).split(' | ');
+// The text with its first copy of `clause` removed, after asserting the clause is there.
+const without = (text, clause) => {
+  assert.ok(text.includes(clause), `present: ${clause}`);
+  return text.replace(clause, '');
+};
+
+test('commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill', () => {
+  includesAll(ATTRIBUTION(), 'Attribution', [
+    'A body footer of trailer form, such as `Refs: #<n>` or `Closes: #<n>`, goes in that paragraph before the block too, never in it, so git reads only the attribution lines as trailers.',
+  ]);
+  const example = EXAMPLE();
+  assert.ok(example.split('\n').includes(REFS), 'the example holds the footer line');
+  assert.ok(example.indexOf(REFS) < example.indexOf(BLOCK[0]), 'the footer is before the block');
+  assert.deepEqual(lastBlock(example), BLOCK);
+  const skill = lineStarting(readRepo('plugins', 'core', 'skills', 'commit-message-guidelines', 'SKILL.md'), '- **Attribution trailers**');
+  includesAll(skill, 'the skill line', ['or one of trailer form such as `Refs:` or `Closes:`, ']);
+  // The footer moved into the block: git would read it as a trailer.
+  const moved = example.replace('\n' + REFS, '').replace(BLOCK[1], BLOCK[1] + '\n' + REFS);
+  assert.deepEqual(lastBlock(moved), [...BLOCK, REFS]);
+  assert.notDeepEqual(lastBlock(moved), BLOCK);
+});
+
+test('commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up', () => {
+  assert.deepEqual(prValues(RETURNS()), PR_VALUES);
+  includesAll(RETURNS(), 'Returns', [
+    'An ordinary call or an archive call refused before a PR is opened gives `none (refused)`',
+    'A commit-only call gives `none (commit only)`, refused or not.',
+    'Never write a URL `gh` did not print, nor any other `none` value.',
+  ]);
+  includesAll(lineStarting(RETURNS(), 'Outcome: '), 'the Outcome line', ['refused — <reason>']);
+  assert.notDeepEqual(prValues(RETURNS().replace('none (refused)', 'none (creation failed)')), PR_VALUES);
+  assert.notDeepEqual(prValues(without(RETURNS(), ' | none (refused)')), PR_VALUES);
+});
+
+test('commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result', () => {
+  const clause = 'Remove the file once `git commit` has run, whatever its result.';
+  includesAll(lineStarting(STEP_3(), '   - **Check before the commit.**'), 'the check bullet', [clause]);
+  const bare = lineStarting(without(STEP_3(), ', whatever its result'), '   - **Check before the commit.**');
+  assert.ok(!bare.includes(clause), 'without the clause the sentence is gone');
+});
+
+test('commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed', () => {
+  const clause = 'made with `mktemp` (use the path it prints in every later command)';
+  includesAll(lineStarting(STEP_3(), '3. **Commit**'), 'step 3', [clause]);
+  const bare = lineStarting(without(STEP_3(), ' (use the path it prints in every later command)'), '3. **Commit**');
+  assert.ok(!bare.includes(clause), 'without the clause the sentence is gone');
+});
+
+test('commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line', () => {
+  const start = '- **The confirmation after the commit misses a trailer**';
+  includesAll(lineStarting(ESCALATE(), start), 'the Escalate bullet', ['(a hook rewrote the message): show the sha and each missing line.']);
+  const bare = lineStarting(without(ESCALATE(), 'show the sha and each missing line. '), start);
+  assert.ok(!bare.includes('show the sha and each missing line.'), 'without the clause the sentence is gone');
+});
+
 // ================================================================ commit-message-from-diff (AC-4, AC-5; M1 to M7)
 // Invariant: the commit agent's text says where a message's facts come from (the staged diff), what the proposal and the change id give
 // (the why, the scope), what a commit of the change's own folder may claim, and how a caller's body is told apart, kept or refused; the
@@ -720,6 +785,108 @@ test('commit-message-from-diff AC-5 M7 the commit-message-guidelines skill write
     '**A commit of records only** (evidence, logs, plan files) says so and claims no product change.',
     'what it promises and the staged diff does not hold stays out of the message',
     'never a fact');
+});
+
+// ================================================================ commit-message-loose-ends (K1 to K11)
+// Invariant: precondition 5 of the commit agent names each fault of a caller's body with its own refusal and the order they are checked
+// in; step 3 names each commit command in a sentence of its own; neither the agent nor the commit-message-guidelines skill states a
+// timing remark of the caller's prompt, while a caller's body stays byte for byte; five clauses the review of commit-message-from-diff
+// named stay. Each test also shows that the text with its clause removed or changed fails it. Layer: plugins/core/agents/commit-and-pr.md
+// and its skill, read as text; the real run (task 2.1) shows the agent follows them. Suite: change-loop-remote-state-locate.
+const CM_ORDER = ['repeated label', 'no start line', 'no end line', 'empty'];
+const cmRefusals = (text) => [...text.matchAll(/`refused — commit body: ([a-z ]+)`/g)].map((m) => m[1]);
+const cmLine = (text, start) => lineStarting(text, start);
+const CM_READ = '   - **Read the staged diff first.**';
+const CM_BODY = "   - With a caller's body (Receives)";
+const CM_CHECK = '   - **Check before the commit.**';
+const CM_RECEIVES = "- Optionally, a **caller's body**";
+const CM_S0 = 'Check the faults below in this order and refuse at the first that holds.';
+const CM_S1 = 'First, a label line that appears twice (two start lines, or two end lines) is refused with `refused — commit body: repeated label`.';
+const CM_S2 = 'Second, an end line with no start line before it, an end line that comes before the start line included, is refused with `refused — commit body: no start line`.';
+const CM_S3 = 'Third, a start line with no end line after it is refused with `refused — commit body: no end line`.';
+const CM_S4 = 'Last, two label lines with no line between them are refused with `refused — commit body: empty`.';
+const CM_CA = "A message that holds a caller's body (Receives) is committed with `git commit --cleanup=verbatim -F <file>`, so git strips no line or space of it.";
+const CM_CB = 'Every other message is committed with `git commit -F <file>`.';
+const CM_NV = "State in the title or body a remark of the caller's prompt about the call's timing (that review comes next, that the commit comes before review, when or how fast the caller wants it): it is a fact about the call, not about the change.";
+const CM_NB = "A caller's body is still written byte for byte, whatever it says.";
+const CM_SK = "**A remark about the call's timing** (that review comes next, that the commit comes before review, when or how fast it is wanted) is a fact about the call, not about the change: it stays out of the subject and the body.";
+
+test('commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label', () => {
+  cmHolds(cmPre(), CM_S1);
+  assert.ok(!cmRefusals(without(cmPre(), CM_S1)).includes('repeated label'));
+});
+
+test('commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line', () => {
+  cmHolds(cmPre(), CM_S2);
+  const clause = ', an end line that comes before the start line included,';
+  assert.ok(!without(cmPre(), clause).includes('an end line that comes before the start line'));
+});
+
+test('commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order', () => {
+  const pre = cmPre();
+  cmHolds(pre, CM_S0, CM_S1, CM_S2, CM_S3, CM_S4);
+  const at = [CM_S0, CM_S1, CM_S2, CM_S3, CM_S4].map((s) => pre.indexOf(s));
+  for (let i = 1; i < at.length; i += 1) assert.ok(at[i - 1] < at[i], 'sentence ' + i + ' follows sentence ' + (i - 1));
+  assert.deepEqual(cmRefusals(pre), CM_ORDER);
+  const a = 'commit body: no start line`';
+  const b = 'commit body: no end line`';
+  assert.ok(pre.includes(a) && pre.includes(b));
+  const swapped = pre.replace(a, '\u0000').replace(b, a).replace('\u0000', b);
+  assert.notDeepEqual(cmRefusals(swapped), CM_ORDER);
+  assert.ok(!swapped.includes(CM_S2) && !swapped.includes(CM_S3));
+});
+
+test('commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines', () => {
+  const clause = 'when the prompt holds either of its label lines: check the two lines';
+  cmHolds(cmPre(), clause);
+  assert.ok(!cmPre().replace('either of its label lines', 'both of its label lines').includes(clause));
+});
+
+test('commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large', () => {
+  cmHolds(cmLine(cmStep3(), CM_READ), 'the staged content (`git diff --cached`), all of it however large.');
+  assert.ok(!cmLine(without(cmStep3(), ', all of it however large'), CM_READ).includes('however large'));
+});
+
+test("commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line", () => {
+  cmHolds(cmLine(cmReceives(), CM_RECEIVES), 'and the line `End of commit body (from the caller).`, each alone on its line, before the attribution block');
+  assert.ok(!cmLine(without(cmReceives(), ', each alone on its line'), CM_RECEIVES).includes('alone on its line'));
+});
+
+test("commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff", () => {
+  cmHolds(cmLine(cmStep3(), CM_BODY), 'followed only by the attribution lines that Attribution below gives; write only the title, from the staged diff.');
+  assert.ok(!cmLine(without(cmStep3(), '; write only the title, from the staged diff'), CM_BODY).includes('write only the title'));
+});
+
+test('commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached', () => {
+  cmHolds(cmSkill(), 'and the staged content (`git diff --cached`), before the subject or the body');
+  assert.ok(!without(cmSkill(), ' and the staged content (`git diff --cached`)').includes('`git diff --cached`'));
+});
+
+test('commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own', () => {
+  const step3 = cmStep3();
+  const check = cmLine(step3, CM_CHECK);
+  cmHolds(check, CM_CA, CM_CB);
+  assert.equal(step3.split('`git commit --cleanup=verbatim -F <file>`').length - 1, 1);
+  const body = cmLine(step3, CM_BODY);
+  cmHolds(body, 'the check below names the command that commits it');
+  assert.ok(!body.includes('git commit --cleanup=verbatim'));
+  const tie = ' so git strips no line or space of it. Every other message is committed with ';
+  assert.ok(check.includes(tie));
+  const joined = check.replace(tie, ' so git strips no line or space of it, and every other message with ');
+  assert.ok(!joined.includes(CM_CA) && !joined.includes(CM_CB));
+});
+
+test("commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte", () => {
+  const never = cmNever();
+  cmHolds(never, CM_NV, CM_NB);
+  assert.ok(never.indexOf(CM_NV) < never.indexOf(CM_NB));
+  assert.ok(!without(never, CM_NV).includes("the call's timing"));
+  assert.ok(!without(never, CM_NB).includes('still written byte for byte'));
+});
+
+test('commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message', () => {
+  cmHolds(cmSkill(), CM_SK);
+  assert.ok(!without(cmSkill(), CM_SK).includes("the call's timing"));
 });
 
 // ---------------------------------------------------------------- roadmap-sessions-upfront, phase 5: the held state through changeState (design D-6, D-11)

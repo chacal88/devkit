@@ -15,7 +15,7 @@ import { mergeSetup, WORKFLOW_PATH, readRepoSettings, requiredChecks, makeGh, gh
 export { makeGh };
 // The `Commit:` line reader moved to guard.mjs, which the slice contract reads it from; still importable from here.
 export { parseCommitLine };
-import { conductedOf, archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, REQUIRED_REVIEWERS, listRoadmaps, isRoadmapFile, execGit, spawnGit, readTrainHeadSetting, readTrainSetting } from './guard.mjs';
+import { conductedOf, archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, asksLiteApproval, REQUIRED_REVIEWERS, listRoadmaps, isRoadmapFile, execGit, spawnGit, readTrainHeadSetting, readTrainSetting } from './guard.mjs';
 
 // ---------------------------------------------------------------- ship config
 
@@ -287,10 +287,11 @@ export const TEST_SPARED_REVIEWERS = ['spec-reviewer', 'adr-reviewer', 'architec
 // A verdict that passes the reviews item: approved, or declined (no surface).
 const approved = (verdict) => verdict === 'APPROVED' || verdict === 'DECLINED';
 
-// The change's own review record (review-openspec-fix D-1): its reviews/ folder, review.md and evidence.md.
+// The change's own review record (review-openspec-fix D-1): its reviews/ folder, review.md and evidence.md, and the merge-check.json
+// the loop commits for a green check of a merge of the base (merge-check-record-per-clone), which is no plan edit.
 function reviewRecord(id) {
   const dir = `openspec/changes/${id}/`;
-  return (p) => p.startsWith(`${dir}reviews/`) || p === `${dir}review.md` || p === `${dir}evidence.md`;
+  return (p) => p.startsWith(`${dir}reviews/`) || p === `${dir}review.md` || p === `${dir}evidence.md` || p === `${dir}merge-check.json`;
 }
 
 // Which later commits leave reviewer `name`'s verdict current (review-openspec-fix D-1): for an approved or
@@ -532,7 +533,7 @@ export function contentTouched(root, merge, path) {
 // A merge commit counts what it brought into the branch (its first-parent diff);
 // every commit in the range is still checked. With `own` (ownFiles), a merge of the base and
 // the base commits it brings in count only the change's own files; every other commit is judged as before, and an own file counts only when the merge that brought it changed the lines the branch changed there (`contentTouched`). With `release` (a noted change's
-// releaseEditOf: release-at-merge D-5), a path it accepts for a commit and its first parent counts as not touched, in a plain commit as in a merge.
+// releaseEditOf: release-at-merge D-5), a path it accepts for a commit and its first parent counts as not touched, in a plain commit as in a merge (`branchReleaseEdit`: the mask, then the line rule for a file that already quoted the numbered record's number).
 export function staleness(root, recorded, facts = gitFacts(root), { allowed = isOpenspec, own = null, release = null } = {}) {
   if (!recorded) return 'no Commit: line';
   const short = recorded.sha.slice(0, 7);
@@ -628,37 +629,45 @@ export function reviewsItem(root, id, facts = gitFacts(root)) {
   return item(2, 'reviews', 'open', reasons.join('; '), details);
 }
 
-// The 1-based lines of `text` that sit inside a fenced block (and the fence lines themselves). A line
-// opening with three or more backticks or tildes opens a fence; the next line opening with at least as
-// many of the same character closes it. An opening line with no closing line before the end of the text
-// opens no fence.
-export function fencedLines(text) {
-  const lines = String(text).split('\n');
-  const inside = new Set();
-  let from = 0;
-  for (;;) {
-    let open = null;
-    let openedAt = -1;
-    const added = [];
-    for (let i = from; i < lines.length; i++) {
-      const m = /^\s*(`{3,}|~{3,})/.exec(lines[i]);
-      if (open) {
-        added.push(i + 1);
-        if (m && m[1][0] === open.char && m[1].length >= open.len) open = null;
-      } else if (m) {
-        added.push(i + 1);
-        open = { char: m[1][0], len: m[1].length };
-        openedAt = i;
+// The fence an opening line opens, as CommonMark reads one at the top level of the text: 0 to 3 spaces, then three or more
+// backticks or tildes; a backtick run's info string holds no backtick. { char, len }, or null. (checker-fence-reader D-1)
+export function fenceOpening(line) {
+  const m = /^ {0,3}(([`~])\2{2,})(.*)$/.exec(line);
+  if (!m || (m[2] === '`' && m[3].includes('`'))) return null;
+  return { char: m[2], len: m[1].length };
+}
+
+// Whether `line` closes the fence `opening` opened: 0 to 3 spaces, a run of its character at least as long, then only spaces or tabs.
+export function closesFence(line, opening) {
+  const m = /^ {0,3}(([`~])\2{2,})[ \t]*$/.exec(line);
+  return m !== null && m[2] === opening.char && m[1].length >= opening.len;
+}
+
+// The fenced blocks of `text`, in order: { open, close }, 0-based line indexes of the split on /\r?\n/; `close` is null for a fence
+// that never closes, which runs to the end of the text. Fences nested in a list item or a block quote are not read.
+export function fenceBlocks(text) {
+  const blocks = [];
+  let opening = null;
+  for (const [i, line] of String(text).split(/\r?\n/).entries()) {
+    if (opening) {
+      if (closesFence(line, opening)) {
+        blocks.at(-1).close = i;
+        opening = null;
       }
+    } else {
+      opening = fenceOpening(line);
+      if (opening) blocks.push({ open: i, close: null });
     }
-    if (!open) {
-      for (const n of added) inside.add(n);
-      return inside;
-    }
-    // Unclosed: drop the opening line and every line added after it, then rescan after the opening line.
-    for (const n of added) if (n <= openedAt) inside.add(n);
-    from = openedAt + 1;
   }
+  return blocks;
+}
+
+// The 1-based lines of `text` that sit inside a fenced block, the fence lines themselves included (`fenceBlocks`).
+export function fencedLines(text) {
+  const last = String(text).split(/\r?\n/).length - 1;
+  const inside = new Set();
+  for (const { open, close } of fenceBlocks(text)) for (let i = open; i <= (close ?? last); i++) inside.add(i + 1);
+  return inside;
 }
 
 // The checkbox lines of tasks.md outside fenced blocks: { phase, id, done, isGate, command, isConductor, text }. A gate
@@ -704,7 +713,7 @@ export function readPhases(file) {
 // current commit. A gate part equal to one of `trainParts` (the `&&` parts of the train's whole-suite command, trimmed)
 // is proven by the train: it needs no row, and `details.trainParts` lists the ones that would have needed one
 // (present only when `trainParts` is not empty; delivery-train D-11).
-export function tasksItem(root, id, facts = gitFacts(root), { trainParts = [], trainHead = null, trainHeadApart = false } = {}) {
+export function tasksItem(root, id, facts = gitFacts(root), { trainParts = [], trainHead = null, trainHeadApart = false, refusal = null } = {}) {
   const dir = changeDir(root, id);
   const tasksFile = join(dir, 'tasks.md');
   if (!existsSync(tasksFile)) return item(1, 'tasks', 'blocked', `openspec/changes/${id}/tasks.md does not exist`, { unticked: [], missingGates: [], evidence: 'missing' });
@@ -728,6 +737,7 @@ export function tasksItem(root, id, facts = gitFacts(root), { trainParts = [], t
     return item(1, 'tasks', 'blocked', `gate task ${noCommand.join(', ')} names no command in backticks after "Gate:"`, details);
   }
   const reasons = [
+    refusal ?? '',
     unticked.length ? `unticked tasks: ${unticked.join(', ')}` : '',
     evidence === 'missing' ? 'evidence.md is missing' : '',
     evidence === 'stale' ? `evidence.md is stale (${staleWhy})` : '',
@@ -760,7 +770,7 @@ const trainHeadProblemText = ({ kind, value }) => `devkit.delivery.train_head: "
   kind === 'pipe' ? 'holds a "|", which a cell of the evidence table cannot hold' : 'opens a quote it never closes'}`;
 
 // { command, adrs, base } for a change that needs a run on a simulated train head, null otherwise: the train is off, the project declares no command or the branch adds no record.
-// With the train on, a refused value is a ShipConfigError.
+// With the train on, a refused value is a ShipConfigError; CI fails item 1 on it instead (trainHeadRefusal).
 export function trainHeadOf(root, facts, { trainOn }) {
   if (!trainOn) return null;
   const { command, problem } = readTrainHeadSetting(root);
@@ -770,10 +780,19 @@ export function trainHeadOf(root, facts, { trainOn }) {
 }
 
 // Whether CI sets the train head rows of a change apart from its gate rows, asking for none (train-head-gate D-14): the change the
-// local checker asks the row of. A refused value is judged as no value.
+// local checker asks the row of. A refused value is false here; trainHeadRefusal fails
+// item 1 on it.
 export function ciTrainHeadApart(root, facts, schema) {
   return readTrainHeadSetting(root).command !== null
     && trainHeadOf(root, facts, { trainOn: readTrainSetting(root).suite !== null && isDevkitScript(schema) }) !== null;
+}
+
+// train-head-ci-refused-value D-1: the words CI fails item 1 with when the local checker refuses the devkit.delivery.train_head
+// value (trainHeadOf): the train on, the change on a devkit script and a refused value; null otherwise. Read from the checkout.
+export function trainHeadRefusal(root, schema) {
+  if (readTrainSetting(root).suite === null || !isDevkitScript(schema)) return null;
+  const { problem } = readTrainHeadSetting(root);
+  return problem ? trainHeadProblemText(problem) : null;
 }
 
 // A row of the simulated train head, told by its first cell.
@@ -1238,7 +1257,7 @@ export function gatesAtHead(gh, id, head) {
   };
   // Why `recorded` is not current at `head`: { why } (null when it is) | { error }. `exempt` is true for a verdict that gets the
   // release-edit rule on the delivery path (a passed evidence, an approved review with no undisposed finding); a refused file of such a
-  // verdict is current when `releaseOnlyEdit` accepts it between the compare's base and the head (forced-merge-release-edit D-1).
+  // verdict is current when `branchReleaseEdit` accepts it between the compare's base and the head (forced-merge-release-edit D-1).
   const behind = (recorded, allowed, exempt) => {
     if (!recorded) return { why: 'no Commit: line' };
     const sha = recorded.sha.slice(0, 7);
@@ -1255,7 +1274,7 @@ export function gatesAtHead(gh, id, head) {
     const recordedRev = isSha(compare.json?.base_commit?.sha) ? compare.json.base_commit.sha : recorded.sha;
     for (const file of files.map((f) => f?.filename).filter((f) => typeof f === 'string' && !allowed(f))) {
       const ctx = exempt ? releaseAllowance() : null;
-      const release = ctx ? releaseOnlyEdit(null, recordedRev, head, file, ctx) : false;
+      const release = ctx ? branchReleaseEdit(null, recordedRev, head, file, ctx) : false;
       if (readError) return { error: readError };
       if (!release) return { why: `${sha} is behind the merged head, which changes ${file}` };
     }
@@ -1392,13 +1411,12 @@ export const trainParts = (suite) => String(suite ?? '').split('&&').map((c) => 
 
 const HEX40 = /^[0-9a-f]{40}$/;
 const TRAIN_HEADER = /^<!--\s*devkit-train\s+n=(\d+)\s+base=(\S+)\s+result=(\S+)\s*-->\s*$/;
-const FENCE = /^\s*(`{3,}|~{3,})/;
 const inBackticks = (text) => (/^`+([\s\S]*?)`+$/.exec(String(text).trim())?.[1] ?? String(text).trim());
 const cellsOf = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
 
 // The record of a train (`openspec/trains/<n>.md`, D-4) as { n, base, result, baseSha, suite, ranAt, boarded: [{ order, kind,
 // id, number, head, at }], left: [{ kind, id, number, head, why, detail, failure }] }, or { error }. The tables are read outside
-// fenced blocks only; `failure` is the fenced block under `## Failure of `<id>``, or null.
+// the blocks of `fenceBlocks` only; `failure` is the fenced block under `## Failure of `<id>``, or null.
 export function parseTrainRecord(text) {
   const src = String(text ?? '');
   if (!src.trim()) return { error: 'the train record is empty' };
@@ -1406,8 +1424,9 @@ export function parseTrainRecord(text) {
   const header = TRAIN_HEADER.exec(lines[0]);
   if (!header) return { error: 'the train record does not start with the <!-- devkit-train n=<n> base=<base> result=<result> --> line' };
   const fenced = fencedLines(src);
-  const opening = lines.findIndex((l, i) => FENCE.test(l) && !fenced.has(i + 1));
-  if (opening !== -1) return { error: `a fenced block opens at line ${opening + 1} of the train record and never closes` };
+  const blocks = fenceBlocks(src);
+  const unclosed = blocks.find((b) => b.close === null);
+  if (unclosed) return { error: `a fenced block opens at line ${unclosed.open + 1} of the train record and never closes` };
 
   const sections = [];
   const facts = {};
@@ -1419,9 +1438,8 @@ export function parseTrainRecord(text) {
       sections.push({ title: heading[1], rows: [] });
       const failed = /^Failure of `(.+)`$/.exec(heading[1]);
       if (failed) {
-        const from = lines.findIndex((l, k) => k > i && FENCE.test(l));
-        const close = from === -1 ? -1 : lines.findIndex((l, k) => k > from && fenced.has(k + 1) && FENCE.test(l) && FENCE.exec(l)[1][0] === FENCE.exec(lines[from])[1][0] && FENCE.exec(l)[1].length >= FENCE.exec(lines[from])[1].length);
-        if (from !== -1 && close !== -1) failures[failed[1]] = lines.slice(from + 1, close).join('\n');
+        const block = blocks.find((b) => b.open > i);
+        if (block) failures[failed[1]] = lines.slice(block.open + 1, block.close).join('\n');
       }
       continue;
     }
@@ -2435,7 +2453,7 @@ export function computeRelease(reader, base, note, setting, adrs = []) {
 // What the release rule says of change `id` (D-2), memoized on `facts` as ownFiles is: { applies: false } without devkit.release_tag
 // (a value the setting reader refuses applies to nothing here: /devkit change refused it at its start); { applies, noted: false, file } for
 // a change with no release.md (the old rule); { applies, noted: true, file, note, edit } with it, `note` what parseReleaseNote read and `edit`
-// the predicate `staleness` takes as its `release` option (D-5).
+// the predicate `staleness` takes as its `release` option (D-5), `branchReleaseEdit` (branch-numbering-line-rule D-1).
 export function releaseFacts(root, id, facts) {
   const cache = (facts.releaseCache ??= new Map());
   if (cache.has(id)) return cache.get(id);
@@ -2603,9 +2621,12 @@ export function releaseOnlyEdit(root, before, after, path, ctx = releaseContext(
 
 // Whether `afterText` is `beforeText` with nothing but the join's own rewrite of `records` ({ number, slug }), judged line by line
 // (train-ci-citation-allowlist D-2): both texts exist, the file holds citations for the boarded `changes` (the scope of maskCitations), no
-// line is added or removed, every line is equal or is the line before through rewriteCitations for each record, and in a boarded change's
-// folder no changed line is an `- ADR:` line, which the join keeps as written (ADR 0040 decision 1). Outside the change folders the lines
-// also go through the records `landed` ({ number, slug }, numbered before the step), as the join rewrites them there (D-10).
+// line is added or removed, every changed line is the line before through rewriteCitations for each record, and in a boarded change's
+// folder no changed line is an `- ADR:` line, which the join keeps as written (ADR 0040 decision 1). Outside the change folders a changed
+// line may also rewrite, per record, the records `landed` ({ number, slug }, numbered before the step) as the join does, both forms or
+// neither (train-citation-either-rewrite D-2): the line is the line before through `records`, or through them and each landed record whose
+// forms the line after no longer holds. `landed` is an array or a function that returns one; a function is called at most once, and only when
+// a changed line outside the change folders is not explained by `records` alone (D-3).
 export function citationLinesNumbered(beforeText, afterText, path, records, changes, landed = []) {
   if (!records.length || typeof beforeText !== 'string' || typeof afterText !== 'string') return false;
   const own = ownChangeOf(path, changes);
@@ -2614,9 +2635,18 @@ export function citationLinesNumbered(beforeText, afterText, path, records, chan
   const now = afterText.split('\n');
   if (was.length !== now.length) return false;
   const adrLine = new RegExp(ADR_LINES.source);
-  const applied = own === null ? [...records, ...landed] : records;
-  return was.every((line, i) => line === now[i]
-    || (!(own !== null && adrLine.test(line)) && now[i] === applied.reduce((row, r) => rewriteCitations(row, r.slug, r.number, path), line)));
+  const through = (rs, row) => rs.reduce((acc, r) => rewriteCitations(acc, r.slug, r.number, path), row);
+  let earlier = null;
+  return was.every((line, i) => {
+    if (line === now[i]) return true;
+    if (own !== null && adrLine.test(line)) return false;
+    const byRecords = through(records, line);
+    if (now[i] === byRecords) return true;
+    if (own !== null) return false;
+    earlier ??= typeof landed === 'function' ? landed() : landed;
+    const chosen = earlier.filter((r) => rewriteCitations(now[i], r.slug, r.number, path) === now[i]);
+    return now[i] === through(chosen, byRecords);
+  });
 }
 
 // The records `after` numbered: each `<NNNN>-<slug>.md` of a folder of ADR_DIRS that `before` does not hold under that name, where
@@ -2638,10 +2668,10 @@ function renamedRecord(path, records) {
   return records.find((r) => path === `${folder}/${r.number}-${r.slug}.md`);
 }
 
-// citationLinesNumbered for the file `path` between two revisions, with the records that step numbered and, as `landed`, the other records
-// `before` holds numbered. A record the step renamed to its number (its unnumbered file in the same folder gone after the step: a rename,
-// not a copy) is read at that path before the step, and its own slug takes its own number only, so a second numbered file of it does not
-// read as the first (D-10).
+// citationLinesNumbered for the file `path` between two revisions, with the records that step numbered and, as `landed`, a function that
+// builds the other records `before` holds numbered (read only where a line needs them). A record the step renamed to its number (its
+// unnumbered file in the same folder gone after the step: a rename, not a copy) is read at that path before the step, and its own slug
+// takes its own number only, so a second numbered file of it does not read as the first (D-10).
 function joinCitationEdit(root, before, after, path, ctx) {
   if (!before || !after) return false;
   const { reader } = ctx;
@@ -2654,7 +2684,7 @@ function joinCitationEdit(root, before, after, path, ctx) {
     records = records.filter((r) => r === renamed || r.slug !== renamed.slug);
   }
   const numbering = new Set(records.map((r) => r.slug));
-  const landed = [...new Set(ctx.adrsAt(before).map((r) => r.slug))].filter((slug) => !numbering.has(slug))
+  const landed = () => [...new Set(ctx.adrsAt(before).map((r) => r.slug))].filter((slug) => !numbering.has(slug))
     .map((slug) => ({ slug, number: landedNumber(reader, before, slug) }));
   return citationLinesNumbered(was, reader.file(after, path), path, records, ctx.changes, landed);
 }
@@ -2681,7 +2711,18 @@ function releaseContext(root, file = null, reader = repoReader(root), changes = 
   const cache = new Map();
   return { file, reader, changes, adrsAt: (rev) => { if (!cache.has(rev)) cache.set(rev, numberedAdrs(reader, rev)); return cache.get(rev); } };
 }
-const releaseEdit = (root, file, id) => { const ctx = releaseContext(root, file, undefined, id ? [id] : []); return (before, after, path) => releaseOnlyEdit(root, before, after, path, ctx); };
+
+// The branch's release-edit predicate (branch-numbering-line-rule D-1): what releaseOnlyEdit accepts, and otherwise a file the step numbered
+// that already quoted its record's number, judged line by line as the train's join check judges it (joinCitationEdit), with the CI pins of
+// PIN_FILE masked first on both sides. The train's own `release-edit` item keeps releaseOnlyEdit (D-3).
+function branchReleaseEdit(root, before, after, path, ctx) {
+  if (releaseOnlyEdit(root, before, after, path, ctx)) return true;
+  if (path !== PIN_FILE) return joinCitationEdit(root, before, after, path, ctx);
+  const { reader } = ctx;
+  const pinned = { file: (rev, p) => { const text = reader.file(rev, p); return p === PIN_FILE && text !== null ? setPins(text, '0.0.0') : text; }, dir: (rev, p) => reader.dir(rev, p) };
+  return joinCitationEdit(root, before, after, path, { ...ctx, reader: pinned });
+}
+const releaseEdit = (root, file, id) => { const ctx = releaseContext(root, file, undefined, id ? [id] : []); return (before, after, path) => branchReleaseEdit(root, before, after, path, ctx); };
 
 // ---- the state of a noted branch
 
@@ -3046,8 +3087,24 @@ function archiveNext(state) {
 // (release-at-merge D-9): `release` is the hash of release.md and `recordedRelease` the value of the "- Release note:" line, both present
 // only when either is not null, and `ok` needs them equal; a change with no note keeps the four keys. A caller that does not say `release`
 // gets the project's own setting (D-22): every reader of the approval checks the note.
-export function approvalState(dir, { release } = {}) {
+// With `byPlan` (the short script's flow from version 3, lite-plan-approval D-3) there is no readiness to link: `ok` needs "- Status: APPROVED" and a
+// "- Plan:" equal to the plan digest now, before and after the start, and the release note covered as above; the answer carries `plan` and
+// `recordedPlan` and a null `recorded` and `readiness`. The default call is unchanged.
+export function approvalState(dir, { release, byPlan = false } = {}) {
   const withNote = release ?? namesReleaseTag(changeRoot(dir));
+  if (byPlan) {
+    const file = join(dir, 'approval.md');
+    const status = readValue(file, 'Status');
+    const plan = planDigest(dir);
+    const recordedPlan = readValue(file, 'Plan')?.toLowerCase() ?? null;
+    const note = withNote ? releaseNoteHash(dir) : null;
+    const recordedNote = withNote ? readValue(file, 'Release note')?.toLowerCase() ?? null : null;
+    return {
+      status, recorded: null, readiness: null, plan, recordedPlan,
+      ...(note !== null || recordedNote !== null ? { release: note, recordedRelease: recordedNote } : {}),
+      ok: status === 'APPROVED' && recordedPlan !== null && recordedPlan === plan && note === recordedNote,
+    };
+  }
   const readinessFile = join(dir, 'readiness.md');
   // The bytes of readiness.md with the numbers of the change's own records masked (ownNumbers), so the numbering is no new readiness round.
   const root = changeRoot(dir);
@@ -3065,6 +3122,14 @@ export function approvalState(dir, { release } = {}) {
     ...(note !== null || recordedNote !== null ? { release: note, recordedRelease: recordedNote } : {}),
     ok: status === 'APPROVED' && readiness !== null && recorded === readiness && covered,
   };
+}
+
+// Why a `byPlan` approval is not ok (lite-plan-approval D-3), or null when it is: the loop's, the checker's and the conductor's reason.
+export function planApprovalReason(a) {
+  if (a.status !== 'APPROVED' || a.recordedPlan === null) return 'no recorded owner approval';
+  if (a.recordedPlan !== a.plan) return 'plan changed after approval';
+  if ((a.release ?? null) !== (a.recordedRelease ?? null)) return 'release note changed after approval';
+  return null;
 }
 
 // An approval of the current readiness whose recorded release note is not the current one (row A1, release-at-merge D-8; D-22: the
@@ -3251,6 +3316,11 @@ export function nextStep(state) {
         file: `openspec/changes/${state.id}/approval.md`,
       });
     }
+  }
+  // The short script's approval (lite-plan-approval D-5): `state.approval` is set here only for a flow 3 `devkit-lite` change; no started exemption.
+  if (!state.needsReadiness && state.approval && !state.approval.ok) {
+    const release = state.approval.release != null ? { release: state.approval.release } : {};
+    return step('stop-plan-approval', planApprovalReason(state.approval), { readiness: null, ...release, plan: state.plan?.plan ?? null, file: `openspec/changes/${state.id}/approval.md` });
   }
   if (merge && state.setup && !state.setup.ok) {
     const noted = Boolean(state.release?.applies && state.release.noted);
@@ -3605,6 +3675,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     bodyItem(id, fetched, acceptance.details.ids),
   ];
   const needsReadiness = changeDeclares(root, dir, 'readiness'); // the flow the change follows (guard.mjs#changeFlow)
+  const byPlan = !needsReadiness && asksLiteApproval(root, dir); // the short script's approval from flow version 3 (lite-plan-approval D-5)
   // The train facts are read only once items 1 to 4 are met and the pull request is open: they cost one list and up to five records.
   const boardable = items.slice(0, 4).every((i) => i.status === 'met') && fetched.pr?.state === 'OPEN';
   const changeOnly = openspecOnly(fetched.pr);
@@ -3613,9 +3684,9 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     branchOk: selected?.name === id && Boolean(branch) && !defaultBranches(root).includes(branch),
     needsReadiness,
     readiness: needsReadiness ? readValue(join(dir, 'readiness.md'), 'Status') : null,
-    approval: needsReadiness ? approvalState(dir, { release: releaseFacts(root, id, facts).applies }) : null,
-    // The plan the approval records against the plan files now (D-7); null for a flow with no readiness.
-    plan: needsReadiness ? planRevision(dir) : null,
+    approval: needsReadiness ? approvalState(dir, { release: releaseFacts(root, id, facts).applies }) : byPlan ? approvalState(dir, { release: releaseFacts(root, id, facts).applies, byPlan: true }) : null,
+    // The plan the approval records against the plan files now (D-7); null for a flow with neither a readiness nor the short script's approval.
+    plan: needsReadiness || byPlan ? planRevision(dir) : null,
     started: existsSync(join(dir, 'tasks.md')) && parseTasks(readFileSync(join(dir, 'tasks.md'), 'utf8')).some((t) => t.done),
     phases: readPhases(join(dir, 'tasks.md')),
     reviewMd: readReviewMd(join(dir, 'review.md')),
@@ -4253,7 +4324,7 @@ function checkOne(root, id, facts, two = null, { trainParts = [] } = {}) {
   const needsReadiness = changeDeclares(root, changeDir(root, id), 'readiness'); // the flow the change follows; an unreadable pin fails the check
   const status = needsReadiness ? readValue(join(changeDir(root, id), 'readiness.md'), 'Status') : null;
   const readinessMet = !needsReadiness || status === 'APPROVED';
-  const tasks = tasksItem(root, id, facts, { trainParts, trainHeadApart: ciTrainHeadApart(root, facts, schema) });
+  const tasks = tasksItem(root, id, facts, { trainParts, trainHeadApart: ciTrainHeadApart(root, facts, schema), refusal: trainHeadRefusal(root, schema) });
   const items = [tasks, reviewsItem(root, id, facts), findingsItem(root, id, facts), acceptanceItem(root, id, facts)];
   const pass = readinessMet && items.every((i) => i.status === 'met');
   const report = {
@@ -4274,6 +4345,8 @@ function checkOne(root, id, facts, two = null, { trainParts = [] } = {}) {
   return { report: { ...report, twoPrs: rules.report, pass: ruled }, lines: [...lines, ...rules.lines], failed: [...failed, ...rules.failed], pass: ruled };
 }
 
+const ROADMAP_SEEDS = 'these plan-only changes are open lines of a roadmap (roadmap seeds); a pull request of seeds alone is refused: add them to the pull request of a change that delivers';
+
 // A pull request that touches several changes and is named after none (ADR 0012): each touched devkit-script
 // change with a ticked task is judged on its own; a plan or another script is a note.
 function runSeveral(root, ids, facts, finish, two = null, parts = []) {
@@ -4290,7 +4363,8 @@ function runSeveral(root, ids, facts, finish, two = null, parts = []) {
   const noteLines = notes.map((n) => `  note: ${n.why === 'plan-only' ? planOnlyNote(n.change) : otherScriptNote(n.change, n.schema)}`);
   const header = `devkit-reviews: ${ids.length} changes touched by this PR (${ids.join(', ')})`;
   if (!judged.length && plans.length) {
-    const message = `this PR delivers no change: ${plans.map((n) => n.change).join(', ')} hold only a plan (no ticked task in tasks.md)`;
+    const seeds = plans.every((n) => { const r = roadmapFacts(root, n.change); return r.listed && !r.ticked; });
+    const message = `this PR delivers no change: ${plans.map((n) => n.change).join(', ')} hold only a plan (no ticked task in tasks.md)${seeds ? `; ${ROADMAP_SEEDS}` : ''}`;
     return finish(1, { version: 1, mode: 'ci', change: null, changes: [], notes, pass: false, error: message }, [header, ...noteLines, `fail: ${message}`].join('\n') + '\n');
   }
   const results = judged.map((id) => ({ id, ...checkOne(root, id, facts, two, { trainParts: parts }) }));

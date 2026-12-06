@@ -164,7 +164,7 @@ command, its open tasks and the stage's file (a press that opens its text in the
 
 #### Scenario: Tasks inside a fenced block
 - **WHEN** `tasks.md` quotes a checkbox line and a `## N.` heading inside a fenced block, and another fence never closes
-- **THEN** the quoted lines count as no task and no phase, the lines after the unclosed fence are read, and the counts equal those of the delivery checker on the same file
+- **THEN** the quoted lines count as no task and no phase, the lines after the unclosed fence are read, and the counts equal those of the delivery checker on the same file, except that until the roadmap line `panel-fence-reader` lands the panel keeps the previous reading of an unclosed fence (no fence) and of the CommonMark corners that `fencedLines` of `deliver-check.mjs` now follows, so its counts may differ from the checker's on those inputs
 
 #### Scenario: An empty tasks file
 - **WHEN** the current stage is the implementation and `tasks.md` is empty
@@ -320,11 +320,16 @@ when it reads next. On this repository's six roadmaps a read of the roadmap pane
 - **THEN** the footer says the reads are paused, no process runs on any trigger for 15 minutes, and the next trigger after them reads again
 
 ### Requirement: The panels show no time a command does not give
-No panel SHALL show a time of day or a duration other than the footer's "updated ... ago, next in ...".
+No panel SHALL show a time of day or a duration other than the footer's "updated ... ago, next in ..."
+and how long a change has been in its state, which the state command gives as `since`.
 
 #### Scenario: A running change
-- **WHEN** a change has run its stage for hours
+- **WHEN** a change has run its stage for hours and its state gives `since` `null`
 - **THEN** its line, its panel and its detail carry no time
+
+#### Scenario: The screens with no time
+- **WHEN** a change's state gives a `since`
+- **THEN** the roadmap panel's Now box, the band, the stage detail and the change panel's stage rows carry no time
 
 ### Requirement: Every label exists in both languages
 Every label of the five screens SHALL exist in `pt-BR` and `en`, and the pane SHALL draw the language
@@ -379,3 +384,109 @@ pane when it is closed and close it when it is open.
 #### Scenario: An unknown word
 - **WHEN** a session sends `/devkit-panel status board`
 - **THEN** it prints the usage line naming `roadmap`, `change`, `stage` and `help`
+
+### Requirement: A line under In progress and the Now box show how long the change has been in its state
+A line under In progress of a change on this clone whose state was read, and the change panel's Now
+box, SHALL show how long ago the state's `since` was by the pane's own clock: `agora` (`now`) under one
+minute, then whole minutes, hours or days (`12 min`, `5 h`, `2 d`), in the pack's language. A `since`
+that is `null` or cannot be read SHALL draw no time.
+
+#### Scenario: The cards of the approved mock
+- **WHEN** at the pane's clock the board holds `coordination-panels` running whose `since` is 30 seconds old, `compozy-driver-gaps` running at 12 minutes and `helper-conductor` waiting for the owner at 5 hours
+- **THEN** their lines end with ` · agora`, ` · 12 min` and ` · 5 h`, the first two in the body ink and the third in the accent colour
+
+#### Scenario: No time known
+- **WHEN** a line's state gives `since` `null`, the line is open on another machine, or its state was never read
+- **THEN** the line draws no time and reads as it did before this requirement
+
+#### Scenario: The Now box of the change panel
+- **WHEN** the change panel shows a change running whose `since` is 12 minutes old, then one waiting for the owner at 5 hours, then one with `since` `null`
+- **THEN** the Now box draws `12 min` left of the `Claude age` pill, then `5 h` left of the `você age` pill, then no time
+
+#### Scenario: The units
+- **WHEN** a `since` is 59 seconds, 60 seconds, 59 minutes, 60 minutes, 23 hours and 59 minutes, 24 hours, or 48 hours old, or a few milliseconds after the pane's clock
+- **THEN** the time reads `agora`, `1 min`, `59 min`, `1 h`, `23 h`, `1 d`, `2 d`, and `agora`
+
+#### Scenario: English
+- **WHEN** the pack's `language` is `en`
+- **THEN** the same times read `now`, `12 min`, `5 h` and `2 d`
+
+### Requirement: The roadmap panel counts the work of every board in one line
+Once, under the Now box and above the first board's rounds strip, the roadmap panel SHALL draw one
+line of five counts over every roadmap, an id on two boards counted once: delivered (the archived
+lines), working (the changes in progress not waiting for the owner), waiting for you (the Now box's
+count), in line (Ready to start) and waiting on another change. With no roadmap it SHALL draw none.
+
+#### Scenario: Two boards
+- **WHEN** `default` has 3 archived lines, in progress `a` running, `w` waiting for the owner, `s` open on the machine `avell` and `u` whose state was never read, ready `r1` and `r2`, `x` waiting for `a` and `k` stuck, and `alpha` has 2 archived lines, `a` in progress and `r1` and `r3` ready
+- **THEN** the line reads `entregues 5 · trabalhando 3 · esperando você 2 · na fila 3 · esperando outra change 1`, in English `delivered 5 · working 3 · waiting for you 2 · in line 3 · waiting on another change 1`
+
+#### Scenario: The line keeps the Now box and the rounds in place
+- **WHEN** the roadmap panel is drawn on the six boards of this repository's board fixture
+- **THEN** the counts line comes right after the Now box's last line and before the rounds heading, it is drawn once, and the title, the first board's header and the Now box read as before
+
+#### Scenario: No roadmap
+- **WHEN** the board lists no roadmap
+- **THEN** no counts line is drawn
+
+### Requirement: The roadmap panel ends with who owes the next action
+After the last board and before the help link, the roadmap panel SHALL draw one line
+`quem deve: você (n) · agentes (m)` (`who owes: you (n) · agents (m)`), where n is the Now box's count
+of the changes waiting for the owner and m the working count of the counts line. With no roadmap it
+SHALL draw none.
+
+#### Scenario: The figures of the counts line
+- **WHEN** the boards are those of the scenario "Two boards"
+- **THEN** after `alpha`'s last line the panel reads `quem deve: você (2) · agentes (3)`, in English `who owes: you (2) · agents (3)`, then the help link's space, then the help link
+
+#### Scenario: Nothing waits
+- **WHEN** one board holds `a` and `b` in progress, both running, and nothing stuck
+- **THEN** the line reads `who owes: you (0) · agents (2)`
+
+### Requirement: A card of this clone names its machine and opens its change
+Each line under In progress of a change on this clone SHALL carry one more row, after its stage marks:
+this machine's name and an `Abrir` (`Open`) press that shows that change's panel in the pane, as the
+press on the card's id does, and opens no session. A line open on another machine SHALL keep its
+`aberta em <machine>` row and carry no Open press. The row SHALL change no other text of the card.
+
+#### Scenario: A card with a machine name
+- **WHEN** the pane draws a running card of this clone with stage marks and a `since` 12 minutes old, and this machine's name is `mesa-7`
+- **THEN** the card reads its id, its stage count, its sub line ending `· Claude age · 12 min` and its marks as before, then a row `mesa-7` with the press `Abrir`
+
+#### Scenario: A card never read
+- **WHEN** a card of this clone has no state read
+- **THEN** it still carries the machine row with its Open press, and no sub line, stage count or marks
+
+#### Scenario: A card on another machine
+- **WHEN** the board lists `s` open only on the machine `avell`
+- **THEN** its card reads `aberta em avell` as before, with no machine row and no press, Open or other
+
+#### Scenario: The Open press
+- **WHEN** the person presses `Abrir` on the card of `a`
+- **THEN** the pane shows the change panel of `a`, and no session is opened, listed or sent to
+
+### Requirement: The pane reads this machine's name once and draws it only on the pane
+When the pane opens in a devkit project it SHALL run `hostname` once, with no `--lang`, and take its
+first line up to its first dot, each character outside letters, digits, `.`, `_` and `-` made a dash,
+at most 64 characters. It SHALL keep the name in memory only and draw it only on the pane; the text of
+`/devkit-panel status` and the status tool SHALL read `esta máquina` (`this machine`) in its place.
+
+#### Scenario: Once per opening
+- **WHEN** the pane opens, then Refresh is pressed, a turn ends and the timer ticks
+- **THEN** `hostname` ran once, after the branch read and before the board read, and a second opening runs it once more
+
+#### Scenario: A name with a domain
+- **WHEN** `hostname` prints `mesa-7.local`
+- **THEN** the cards of this clone read `mesa-7`
+
+#### Scenario: No name
+- **WHEN** `hostname` fails, passes its time limit, prints nothing, or prints a name that does not start with a letter or digit
+- **THEN** the cards of this clone read `esta máquina` (`this machine`), and the other reads of the opening still run
+
+#### Scenario: The text form never names the machine
+- **WHEN** `hostname` prints `mesa-7` and the session sends `/devkit-panel status roadmap`, or the model calls the status tool
+- **THEN** each card of this clone prints `esta máquina · Abrir`, and no printed line holds `mesa-7`
+
+#### Scenario: Outside a devkit project
+- **WHEN** the pane opens in a project that did not choose devkit
+- **THEN** `hostname` does not run

@@ -1,0 +1,22 @@
+### git rev-parse HEAD
+72c3b71f0c479f2a558e7ac2840683068973f66a
+
+### git for-each-ref origin
+refs/heads/demo 72c3b71f0c479f2a558e7ac2840683068973f66a
+refs/heads/main 72c3b71f0c479f2a558e7ac2840683068973f66a
+
+### git diff --cached
+diff --git a/openspec/changes/demo/proposal.md b/openspec/changes/archive/2026-12-06-demo/proposal.md
+similarity index 100%
+rename from openspec/changes/demo/proposal.md
+rename to openspec/changes/archive/2026-12-06-demo/proposal.md
+
+### git diff
+
+### git status --short
+R  openspec/changes/demo/proposal.md -> openspec/changes/archive/2026-12-06-demo/proposal.md
+
+### git log -1 --format=%B
+chore: seed
+
+

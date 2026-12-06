@@ -1,0 +1,16 @@
+## 1. The task's literal command, run at the time of task 2.6: git diff --stat origin/main -- plugins scripts docs
+The local `origin/main` ref is now at 5cd90fd8, ahead of the merge of task 1.1 (a2dc26d0, the branch's merge-base with it), so this two-dot diff also lists
+what main gained since (27 files, among them ADR 0050, guard.mjs, roadmap-loop.mjs, scripts/test-suite.mjs, plugin.json files and tests this change does not touch).
+It is not a measure of this change's scope until the branch merges the newer main. Its seven files of this change are inside it, unchanged by main.
+
+## 2. The change's own scope: git diff --stat a2dc26d00284f8c88c926d880bdfcc78a3f48257 -- plugins scripts docs   (the merge-base with origin/main, working tree included)
+ .../review-change/scripts/review-round.test.mjs    |  49 ++++++----
+ plugins/openspec/hooks/change-loop-next.test.mjs   |  32 ++++++-
+ plugins/openspec/hooks/change-loop.mjs             |   5 +-
+ .../openspec/hooks/roadmap-loop-conductor.test.mjs |  70 ++++++++++++--
+ plugins/openspec/hooks/test-slots.mjs              |  28 ++++--
+ plugins/openspec/hooks/test-slots.test.mjs         | 104 ++++++++++++++++++++-
+ plugins/openspec/hooks/test-suite.test.mjs         |  23 ++++-
+ 7 files changed, 267 insertions(+), 44 deletions(-)
+
+Exactly the seven edited files of the header; no SKILL.md, no .md under plugins/, no file under docs/ or scripts/.

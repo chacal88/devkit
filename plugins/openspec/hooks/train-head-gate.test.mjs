@@ -11,7 +11,7 @@ import { decideRow } from './delivery-models-fixtures.mjs';
 import { actorOf } from './delivery-row.mjs';
 import { state, open, acRow, ownReviews, ciRepo, ciProve, gateRow, runCi } from './deliver-check-fixtures.mjs';
 import * as guard from './guard.mjs';
-import { addedAdrs, trainHeadOf, trainHeadRow, gitFacts, tasksItem, nextStep, collectState, renderHuman, ciTrainHeadApart, ShipConfigError } from './deliver-check.mjs';
+import { addedAdrs, trainHeadOf, trainHeadRow, gitFacts, tasksItem, nextStep, collectState, renderHuman, ciTrainHeadApart, trainHeadRefusal, ShipConfigError } from './deliver-check.mjs';
 import { classifyJoin } from './train-head.mjs';
 import { fakeGitFile } from '../../../scripts/git-fake.mjs';
 
@@ -161,7 +161,8 @@ test('train-head-gate T7 trainHeadRow: an empty text and a text with no table ar
   assert.deepEqual(trainHeadRow('', HEAD), MISSING);
   assert.deepEqual(trainHeadRow(`# Evidence\n\ntrain head \`${HEAD}\` pass\n`, HEAD), MISSING);
   assert.deepEqual(read(row('pass', { close: '' })), { row: 'pass' });
-  assert.deepEqual(trainHeadRow(`\`\`\`\n${table(row('pass'))}`, HEAD), { row: 'pass' });
+  // an unclosed fence runs to the end of the text (checker-fence-reader D-1): it hides the table
+  assert.deepEqual(trainHeadRow(`\`\`\`\n${table(row('pass'))}`, HEAD), MISSING);
 });
 
 test('train-head-gate T7 trainHeadRow: ranOn needs both shas, each 7 to 40 lowercase hex digits', () => {
@@ -476,6 +477,9 @@ const ciConfig = ({ train = `"${SUITE}"`, key = `"${CI_GATE}"` } = {}) => config
 const SIMULATED_ONLY = `| train head | \`${CI_GATE}\` | pass: ok |\n`;
 const WITH_OWN = `${gateRow(CI_GATE, 'pass: ok')}`;
 const NO_OWN_ROW = `no passing row in evidence.md for \`${CI_GATE}\``;
+// The words of trainHeadProblemText, copied so a change of them fails here.
+const REFUSED_QUOTE = 'devkit.delivery.train_head: "node -e 0" opens a quote it never closes';
+const REFUSED_PIPE = 'devkit.delivery.train_head: "node -e 0 | cat" holds a "|", which a cell of the evidence table cannot hold';
 
 // A pull request of `feat` on ship/feat, proven by `rows`: origin/main is the branch point, which holds `config`; the branch commits `files`.
 function pullRequest({ config = ciConfig(), files = { 'docs/adr/x.md': '# x\n' }, rows = SIMULATED_ONLY } = {}) {
@@ -510,12 +514,50 @@ test('train-head-gate T16 CI judges as before with no key, no train or no added 
   }
 });
 
-test('train-head-gate T16 CI judges a refused value as without the key, with and without an added record, and names it nowhere', () => {
-  for (const files of [{ 'docs/adr/x.md': '# x\n' }, { 'src/a.ts': 'b\n' }]) {
-    const r = ci(pullRequest({ config: ciConfig({ key: `"${CI_GATE}` }), files }));
+test('train-head-ci-refused-value AC-1 T1 CI fails on a refused value with the train on, with and without an added record, item 1 naming the setting and the value', () => {
+  const keys = [['"node -e 0', REFUSED_QUOTE], ['"node -e 0 | cat"', REFUSED_PIPE]];
+  const branches = [{ 'docs/adr/x.md': '# x\n' }, { 'src/a.ts': 'b\n' }];
+  for (const [key, words] of keys) {
+    for (const files of branches) {
+      const r = ci(pullRequest({ config: ciConfig({ key }), files, rows: WITH_OWN }));
+      assert.equal(r.code, 1, r.out + r.err);
+      const item = tasksOfCi(r);
+      assert.equal(item.status, 'open');
+      assert.equal(item.reason, words);
+    }
+  }
+  const text = runCi(pullRequest({ config: ciConfig({ key: `"${CI_GATE}` }), rows: WITH_OWN }), [], { GITHUB_BASE_REF: 'main' });
+  const lines = text.out.split('\n');
+  assert.ok(lines.includes(`  1 open     tasks and gates: ${REFUSED_QUOTE}`), text.out);
+  assert.equal(lines.filter(Boolean).at(-1), 'fail: item 1');
+});
+
+test('train-head-ci-refused-value AC-1 T2 CI puts the refusal first, joined with item 1\'s other reasons', () => {
+  const r = ci(pullRequest({ config: ciConfig({ key: `"${CI_GATE}` }), rows: '' }));
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.equal(tasksOfCi(r).reason, `${REFUSED_QUOTE}; ${NO_OWN_ROW}`);
+});
+
+test('train-head-ci-refused-value AC-2 T3 CI judges a refused value as before with the train off', () => {
+  for (const key of [`"${CI_GATE}`, `"${CI_GATE} | cat"`]) {
+    const r = ci(pullRequest({ config: ciConfig({ train: null, key }), rows: WITH_OWN }));
     assert.equal(r.code, 0, r.out + r.err);
     assert.doesNotMatch(r.out + r.err, /devkit\.delivery\.train_head/);
   }
+});
+
+test('train-head-ci-refused-value AC-1 AC-2 T4 trainHeadRefusal gives the refusal only with the train on, for a devkit script and a refused value', () => {
+  const root = branched();
+  const refusal = (config, schema = 'devkit-lite') => {
+    put(root, { 'openspec/config.yaml': config });
+    return trainHeadRefusal(root, schema);
+  };
+  assert.equal(refusal(ciConfig({ key: `"${CI_GATE}` })), REFUSED_QUOTE);
+  assert.equal(refusal(ciConfig({ key: `"${CI_GATE} | cat"` })), REFUSED_PIPE);
+  assert.equal(refusal(ciConfig()), null, 'an accepted value');
+  assert.equal(refusal(ciConfig({ key: null })), null, 'no key');
+  assert.equal(refusal(ciConfig({ train: null, key: `"${CI_GATE}` })), null, 'no train');
+  assert.equal(refusal(ciConfig({ key: `"${CI_GATE}` }), 'spec-driven'), null, 'not a devkit script');
 });
 
 test('train-head-gate T16 CI reads the settings the branch declares, which the default branch does not hold', () => {
@@ -542,6 +584,14 @@ test('train-head-gate T16 ciTrainHeadApart is true only with the train on for a 
 // ---------------------------------------------------------------- T12: the loop's hand-off (D-7)
 
 const IMPLEMENTER = 'devkit-core:tdd-implementer';
+// implementer-hand-off-end D-1 and D-2: the sentence the two train briefs end with (for the base `main`) and the block the two rows end with.
+const END_MAIN = 'when you merge origin/main into the branch, commit that merge once its conflicts are resolved, and only it: '
+  + 'make no other commit, never push, and leave every other fix uncommitted for the loop\'s `commit` step; '
+  + 'a merge you cannot commit (the host refuses the commit, a conflict you cannot resolve) ends in `Outcome: failure — the merge is not committed: <why>`, '
+  + 'and a refusal is never routed around; your last line is `Outcome: success` or `Outcome: success — <one sentence>`, or `Outcome: failure — <reason>`';
+const ROW_END = 'When you merge the base, commit that merge once its conflicts are resolved, and only it: make no other commit, never push, and leave every other fix uncommitted for the loop\'s `commit` step. '
+  + 'A merge you cannot commit (the host refuses the commit, a conflict you cannot resolve) ends in `Outcome: failure — the merge is not committed: <why>`; never route around a refusal. '
+  + 'Your last line is `Outcome: success` or `Outcome: success — <one sentence>`, or `Outcome: failure — <reason>`.';
 const handed = (why, paths) => decideRow('fix-train-head', { why, command: HEAD, paths, base: 'main' });
 
 test('train-head-gate T12 the loop hands fix-train-head to the implementer with the brief of a red run and of a conflict', () => {
@@ -550,14 +600,14 @@ test('train-head-gate T12 the loop hands fix-train-head to the implementer with 
   const briefs = {
     red: `the declared command \`${HEAD}\` fails on the simulated train head (origin/main with this branch joined as the train joins it; the join numbers the change's ADR and rewrites its citations); `
       + `${record}. The usual cause is a test that reads text the join rewrites: fix it test first so it holds on both heads, within the approved tasks. `
-      + `When the output shows the failure comes from what origin/main brought, ${merge} instead, and keep every test green; the evidence is recorded again after you`,
-    conflict: `this branch conflicts with origin/main on the simulated train head in src/a.mjs, b.txt; ${record}: ${merge}, resolve those paths, and keep every test green; the evidence is recorded again after you`,
+      + `When the output shows the failure comes from what origin/main brought, ${merge} instead, and keep every test green; the evidence is recorded again after you; ${END_MAIN}`,
+    conflict: `this branch conflicts with origin/main on the simulated train head in src/a.mjs, b.txt; ${record}: ${merge}, resolve those paths, and keep every test green; the evidence is recorded again after you; ${END_MAIN}`,
   };
   for (const [why, paths] of [['red', []], ['conflict', ['src/a.mjs', 'b.txt']]]) {
     const action = handed(why, paths);
     assert.deepEqual([action.kind, action.agent, action.step], ['agent', IMPLEMENTER, 'fix-train-head'], why);
     assert.equal(action.stage.id ?? action.stage, 'implementation', why);
-    assert.ok(action.brief.includes(briefs[why]), `${why}: ${action.brief}`);
+    assert.ok(action.brief.includes(`${briefs[why]}. Work only in`), `${why}: ${action.brief}`);
     assert.deepEqual([action.detail.why, action.detail.command, action.detail.paths, action.detail.base], [why, HEAD, paths, 'main'], why);
   }
   assert.deepEqual(actorOf('fix-train-head'), { actor: 'subagent', agent: IMPLEMENTER });
@@ -568,11 +618,40 @@ const shipRow = (step) => readFileSync(SHIP, 'utf8').split('\n').find((l) => l.s
 const FIX_ROW = '| `fix-train-head` | Dispatch `devkit-core:tdd-implementer`: "The simulated train head holds change <id> back (<next.why>); the step\'s output is in openspec/changes/<id>/proof/train-head.txt and its `train head` row in openspec/changes/<id>/evidence.md. '
   + 'When `red`: <next.command> fails on origin/<next.base> with the branch joined as the train joins it (the join numbers the change\'s ADR and rewrites its citations). The usual cause is a test that reads text the join rewrites: fix it test first so it holds on both heads, within the approved tasks. '
   + 'When the output shows the failure comes from what origin/<next.base> brought, merge origin/<next.base> into the branch instead, with `node <skill-dir>/../../hooks/release-merge.mjs --base <next.base>` when only release files conflict, else with `git merge origin/<next.base>`, and keep every test green. '
-  + 'When `conflict`: merge origin/<next.base> into the branch with `node <skill-dir>/../../hooks/release-merge.mjs --base <next.base>` when only release files conflict, else with `git merge origin/<next.base>`, resolve <next.paths> and keep every test green." '
+  + 'When `conflict`: merge origin/<next.base> into the branch with `node <skill-dir>/../../hooks/release-merge.mjs --base <next.base>` when only release files conflict, else with `git merge origin/<next.base>`, resolve <next.paths> and keep every test green. ' + ROW_END + '" '
   + 'Then continue the loop: it hands `commit` for what the fix left uncommitted, then `verify`. |';
 
 test('train-head-gate T12 the ship-change row of fix-train-head names the saved output and the row, and in its red half the usual cause and the merge of the base', () => {
   assert.equal(shipRow('fix-train-head'), FIX_ROW);
+});
+
+// implementer-hand-off-end D-5. Invariant: every form of the rejoin-train brief ends with the merge sentence, then the wrapper's own sentence.
+// Layer: the loop's `decide`. Suite: train-head-gate.
+test('implementer-hand-off-end AC-1 AC-2 AC-3 T1 the loop\'s rejoin-train brief ends with the merge sentence for a red, a conflict and a held entry', () => {
+  const rejoin = (extra) => decideRow('rejoin-train', { number: 40, train: 4, paths: [], failure: null, base: 'main', ...extra }).brief;
+  const recordOf = (why, paths, failure) => `the record says ${JSON.stringify({ why, paths, failure })}`;
+  const ends = [
+    [rejoin({ why: 'red', failure: 'not ok 7 - feat' }), recordOf('red', [], 'not ok 7 - feat')],
+    [rejoin({ why: 'conflict', paths: ['src/a.mjs'] }), recordOf('conflict', ['src/a.mjs'], null)],
+    [rejoin({ why: 'held', held: 'red on its own head' }), 'so the work ends in a commit (the loop\'s `commit` step makes it)'],
+  ];
+  for (const [brief, end] of ends) assert.ok(brief.includes(`${end}; ${END_MAIN}. Work only in`), brief);
+});
+
+// Invariant: the sentence reaches only the two train steps' briefs. Layer: the loop's `decide`. Suite: train-head-gate.
+test('implementer-hand-off-end AC-1 T2 the hand-offs outside the two train steps carry no merge sentence', () => {
+  for (const step of ['resolve-release-conflict', 'renumber-adr', 'implement']) {
+    const { brief } = decideRow(step, { number: 40, train: 4, why: 'red', paths: [], failure: null, base: 'main' });
+    assert.ok(typeof brief === 'string' && brief.length > 0, step);
+    assert.ok(!brief.includes('the merge is not committed'), `${step}: ${brief}`);
+  }
+});
+
+// Invariant: the rejoin-train row, byte for byte. Layer: the ship-change skill. Suite: train-head-gate.
+const REJOIN_ROW = '| `rejoin-train` | Dispatch `devkit-core:tdd-implementer`: "Train <next.train> took change <id> off (<next.why>): merge the base branch into the branch with `node <skill-dir>/../../hooks/release-merge.mjs --base <base>` when only release files conflict, else with `git merge origin/<base>`, '
+  + 'and resolve <next.paths> or fix <next.failure>, or address <next.held>, test first. ' + ROW_END + '" |';
+test('implementer-hand-off-end AC-1 AC-2 AC-3 T3 the ship-change row of rejoin-train ends with the merge commit, the last line and the refusal', () => {
+  assert.equal(shipRow('rejoin-train'), REJOIN_ROW);
 });
 
 // ---------------------------------------------------------------- T13: this repository's own setting and records (D-12)
@@ -648,6 +727,7 @@ test('train-head-gate T14 the flow page\'s delivery train section states the sim
     ['the setting aside', /a `fail` or `conflict` row is set aside once the branch has merged the base commit the run was joined onto/],
     ['the tail of the row', /`\(base <sha>, branch <sha>\)`/],
     ['what CI does with the row', /`devkit-reviews` asks for no `train head` row; for a change that needs one, such a row stands for no gate row there either\./],
+    ['what CI does with a refused value', /is then refused with exit 3, and `devkit-reviews` fails on it, its item 1 naming the setting and the value\./],
   ]) assert.match(section, re, `the delivery train section names ${what}`);
   const rows = flow.slice(flow.indexOf('\n**In a project with a delivery train.**'), flow.indexOf('\n### After the merge: the archive steps\n'));
   assert.match(rows, /^\| TH1 \|.*`verify`.*\|$/m);

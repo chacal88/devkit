@@ -6,8 +6,9 @@
 // Every scenario runs on real Git in a temporary folder; the env blanks every variable a pull-request run on CI sets. Every test name starts `delivery-train `, but the ones of the conducted run's openspec/-only pull request (helper-conductor D-25), which start `train AC-22 openspec-only `. What the parts share is in delivery-train-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { put, commitAll } from './test-fixtures.mjs';
 import * as mergeSetupModule from './merge-setup.mjs';
@@ -15,8 +16,10 @@ import * as deliver from './deliver-check.mjs';
 import { render } from './change-loop.mjs';
 import {
   GIT_ENV, git, SUITE, block, H, CHECK, GREEN, PENDING, recordText, project, addChange, boardedOf, perform, nextIn, roadmapOfIds, gitOf, addArchive,
-  noScratch, liveTrain, trainLoopFile, endOf, holdLock, train, depEnv, prove,
+  noScratch, liveTrain, trainLoopFile, endOf, holdLock, train, depEnv, prove, headOf, showOn,
 } from './delivery-train-fixtures.mjs';
+import { spawnGit } from './guard.mjs';
+import { fakeGitActive } from '../../../scripts/git-fake.mjs';
 
 // ---------------------------------------------------------------- P9 next: the rows N0 to N15
 // A train branch of the departure's own: in its worktree under .claude/worktrees, with its record, not pushed.
@@ -64,13 +67,13 @@ test('delivery-train P9 N1: a departure under way ends waiting for the owner wit
   assert.equal(nextIn(p).action.step, 'depart', 'an old lock is taken over by the departure');
 });
 
-test('delivery-train P9 N2: a train branch with its record that is not on origin is pushed from its worktree', () => {
+test('delivery-train P9 N2: a train branch with its record that is not on origin is pushed with a command that names no folder', () => {
   const p = project();
   addChange(p, 'alpha');
   const wt = localTrain(p, 4);
   const r = nextIn(p);
   assert.deepEqual([r.code, r.action.kind, r.action.step], [0, 'session', 'push-train']);
-  assert.deepEqual(r.action.detail.command, ['git', '-C', wt, 'push', 'origin', 'train/4']);
+  assert.deepEqual(r.action.detail.command, ['git', 'push', 'origin', 'train/4']);
   assert.ok(!r.action.detail.command.some((a) => /^(-f|--force(-with-lease)?)$/.test(a)), 'a plain push, never a force push');
   assert.equal(perform(p, r.action).status, 0);
   assert.equal(nextIn(p).action.step, 'open-train-pr', 'once pushed the next is the pull request');
@@ -96,6 +99,75 @@ test('delivery-train P9 N3: a train on origin with no pull request opens one fro
   const r = nextIn(p);
   assert.deepEqual([r.code, r.action.step], [0, 'open-train-pr']);
   assert.deepEqual(r.action.detail.command, ['gh', 'pr', 'create', '--base', 'main', '--head', 'train/4', '--title', 'train 4: alpha, beta', '--body-file', join(wt, 'openspec', 'trains', '4.md')]);
+});
+
+// Invariant: a red record too long for GitHub still opens its pull request, with a body of at most 65,000 characters taken from the record,
+// while the record on the branch and the worktree's status do not change; the body file goes when `clean-train` removes the worktree.
+// Layer: train-loop.mjs's `next` (`open-train-pr`, `clean-train`) on the simulated GitHub. Suite: the delivery-train files.
+test('delivery-train P9 N3 train-record-body-bound AC-1 AC-4: a record of three leavers past 65,536 characters opens the pull request with a cut body from the train\'s git directory, and the body goes with the worktree', () => {
+  const p = project();
+  for (const id of ['alpha', 'beta', 'gamma', 'delta']) addChange(p, id);
+  const wt = localTrain(p, 4);
+  const error = Array.from({ length: 20 }, (_, i) => `    at line ${i} of the failing assertion, with some text to fill the line`).join('\n');
+  const detailsOf = (id) => ({
+    bounded: {
+      total: 50,
+      tests: Array.from({ length: 50 }, (_, i) => ({ file: `t${i}.test.mjs`, name: `test ${i} of ${id}`, error })),
+      taps: [],
+      unread: Array.from({ length: 1500 }, (_, i) => ({ name: `report-${i}.tap`, why: 'unreadable' })),
+      testsLeftOut: 0,
+      tapsLeftOut: Array.from({ length: 1500 }, (_, i) => `file-${i}.test.mjs`),
+    },
+    taps: [], label: `change-${id}`, head: headOf(p, id),
+  });
+  const leaver = (id) => ({ kind: 'change', id, number: p.changes[id].number, head: headOf(p, id), why: 'red', detail: `Failure of \`${id}\`, below`, failure: Array.from({ length: 80 }, (_, i) => `not ok ${i} - ${id}`).join('\n'), details: detailsOf(id) });
+  const text = train.writeTrainRecord({
+    n: 4, base: 'main', baseSha: p.t.originSha(), suite: SUITE, ranAt: p.t.originSha(), result: 'failed',
+    boarded: [{ ...boardedOf(p, 'alpha'), order: 1, at: '2026-11-23T10:00:00Z' }], left: ['beta', 'gamma', 'delta'].map(leaver),
+  });
+  assert.equal(deliver.parseTrainRecord(text).error, undefined);
+  assert.ok(text.length > 65536, `the record is ${text.length} characters`);
+  put(wt, { 'openspec/trains/4.md': text });
+  commitAll(wt, 'chore(train): record train 4, red');
+  git(wt, 'push', '-q', 'origin', 'train/4');
+  const r = nextIn(p);
+  assert.deepEqual([r.code, r.action.step], [0, 'open-train-pr']);
+  const bodyFile = join(git(wt, 'rev-parse', '--absolute-git-dir'), 'devkit-train-body.md');
+  assert.deepEqual(r.action.detail.command, ['gh', 'pr', 'create', '--base', 'main', '--head', 'train/4', '--title', 'train 4: alpha', '--body-file', bodyFile]);
+  const body = readFileSync(bodyFile, 'utf8');
+  assert.equal(body, train.bodyOf(text, 4));
+  assert.ok(body.length <= 65000, `the body is ${body.length} characters`);
+  assert.match(body, /The whole record is `openspec\/trains\/4\.md` on the branch `train\/4`\.\n$/);
+  assert.equal(git(wt, 'status', '--porcelain'), '');
+  assert.equal(perform(p, r.action).status, 0);
+  const opened = p.sim.prs().find((pr) => pr.head === 'train/4');
+  assert.equal(opened.body, body);
+  assert.equal(showOn(p, 'train/4', 'openspec/trains/4.md'), text.trimEnd(), 'the record on the branch is whole (the git helper trims the final newline)');
+  p.sim.merge(opened.number);
+  p.sim.merge(p.changes.alpha.number);
+  const clean = nextIn(p);
+  assert.deepEqual([clean.code, clean.action.step], [0, 'clean-train']);
+  assert.deepEqual(clean.action.detail.command, ['git', 'worktree', 'remove', wt]);
+  assert.equal(perform(p, clean.action).status, 0);
+  assert.equal(existsSync(wt), false);
+  if (!fakeGitActive()) assert.equal(existsSync(bodyFile), false, 'the body file went with the worktree');
+});
+
+test('delivery-train P9 N3 train-record-body-bound AC-1: the fake gh hands a record past 65,536 characters over whole, as the pipe takes it and with no exit cutting the write short', () => {
+  // The train's run on a Mac cut the fake's answer at the 64 KiB of a pipe: a write followed at once by process.exit does not drain there.
+  // A Linux pipe drains, so the red on this machine is the source: an answer is never written and then exited on in one line.
+  const p = project();
+  addChange(p, 'alpha');
+  const wt = localTrain(p, 4);
+  const record = `${'x'.repeat(100000)}\n`;
+  put(wt, { 'openspec/trains/4.md': record });
+  commitAll(wt, 'chore(train): a record of 100000 characters');
+  git(wt, 'push', '-q', 'origin', 'train/4');
+  const gh = join(p.sim.dir, 'bin', 'gh');
+  const r = spawnSync(gh, ['api', 'repos/{owner}/{repo}/contents/openspec/trains/4.md?ref=train/4'], { env: { ...process.env, ...p.sim.env }, encoding: 'utf8', maxBuffer: 1 << 24 });
+  assert.equal(r.status, 0);
+  assert.equal(Buffer.from(JSON.parse(r.stdout).content, 'base64').toString('utf8').trimEnd(), record.trimEnd());
+  assert.doesNotMatch(readFileSync(gh, 'utf8'), /process\.stdout\.write\([^\n]*process\.exit\(/, 'a write followed by process.exit in one line is cut short on a pipe');
 });
 
 test('delivery-train P9 N3: a train on origin with no checkout to read the record from ends blocked', () => {
@@ -421,12 +493,12 @@ test('delivery-train P9 N13: a merged train\'s worktree is removed, then its loc
   p.sim.merge(p.changes.alpha.number);
   const first = nextIn(p);
   assert.deepEqual([first.code, first.action.kind, first.action.step], [0, 'session', 'clean-train']);
-  assert.deepEqual(first.action.detail.command, ['git', '-C', p.t.main, 'worktree', 'remove', wt]);
+  assert.deepEqual(first.action.detail.command, ['git', 'worktree', 'remove', wt]);
   assert.equal(perform(p, first.action).status, 0);
   assert.equal(existsSync(wt), false);
   const second = nextIn(p);
   assert.equal(second.action.step, 'clean-train');
-  assert.deepEqual(second.action.detail.command, ['git', '-C', p.t.main, 'branch', '-d', 'train/4']);
+  assert.deepEqual(second.action.detail.command, ['git', 'branch', '-d', 'train/4']);
   assert.ok(gitOf(p, 'worktree', 'list').includes('alpha'), 'the worktrees of the changes stay');
 });
 
@@ -444,7 +516,7 @@ test('delivery-train P9 N13: next fetches origin before the branch step, so a st
   assert.equal(spawnSync('git', ['-C', p.t.main, 'merge-base', '--is-ancestor', 'train/4', 'origin/main'], { env: GIT_ENV }).status, 1, 'the main checkout has not seen the merge');
   assert.equal(perform(p, nextIn(p).action).status, 0, 'the worktree goes first');
   const branch = nextIn(p);
-  assert.deepEqual([branch.action.step, branch.action.detail.command], ['clean-train', ['git', '-C', p.t.main, 'branch', '-d', 'train/4']]);
+  assert.deepEqual([branch.action.step, branch.action.detail.command], ['clean-train', ['git', 'branch', '-d', 'train/4']]);
   const deleted = perform(p, branch.action);
   assert.equal(deleted.status, 0, deleted.stderr);
   assert.equal(spawnSync('git', ['-C', p.t.main, 'rev-parse', '--verify', '-q', 'refs/heads/train/4'], { env: GIT_ENV }).status, 1, 'the branch is gone');
@@ -479,13 +551,79 @@ test('delivery-train P9 N13: the worktree step and the branch step carry differe
   assert.equal(perform(p, first.action).status, 0);
   const second = nextIn(p, { after: first.action.progressKey });
   assert.deepEqual([second.code, second.action.kind, second.action.step], [0, 'session', 'clean-train'], JSON.stringify(second.action));
-  assert.deepEqual(second.action.detail.command, ['git', '-C', p.t.main, 'branch', '-d', 'train/4']);
+  assert.deepEqual(second.action.detail.command, ['git', 'branch', '-d', 'train/4']);
   assert.notEqual(second.action.progressKey, first.action.progressKey);
   const deleted = perform(p, second.action);
   assert.equal(deleted.status, 0, deleted.stderr);
   const done = nextIn(p, { after: second.action.progressKey });
   assert.notEqual(done.action.step, 'clean-train', 'nothing is left to clean');
   assert.notEqual(done.action.end?.why, 'train-blocked', 'and the call is not refused as a repeat');
+});
+
+// train-loop-worktree-guard T1. Invariant: the printed commands name no folder, so they do their work from any worktree of the project
+// (AC-1, AC-2, AC-3). Layer: the train loop's `next` and git. Suite: this file.
+test('train-loop-worktree-guard T1: run from a change\'s worktree, the push and both clean-train steps do their work', () => {
+  const p = project();
+  addChange(p, 'alpha');
+  const wt = localTrain(p, 4);
+  const second = p.changes.alpha.wt;
+  const opts = { env: depEnv(p), tmp: p.scratch, lang: 'en' };
+  const runIn = (cwd, action) => {
+    const [, ...args] = action.detail.command;
+    return spawnGit(args, { cwd, env: depEnv(p), encoding: 'utf8' });
+  };
+  assert.notEqual(second, p.t.main);
+  assert.equal(git(second, 'rev-parse', '--abbrev-ref', 'HEAD'), 'alpha');
+  const push = train.next(second, opts);
+  assert.deepEqual([push.code, push.action.kind, push.action.step], [0, 'session', 'push-train'], JSON.stringify(push.action));
+  assert.deepEqual(push.action.detail.command, ['git', 'push', 'origin', 'train/4']);
+  const pushed = runIn(second, push.action);
+  assert.equal(pushed.status, 0, pushed.stderr);
+  assert.equal(git(p.t.main, 'ls-remote', 'origin', 'refs/heads/train/4').split('\t')[0], git(p.t.main, 'rev-parse', 'train/4'));
+  const number = p.sim.create({ base: 'main', head: 'train/4', body: '' });
+  p.sim.merge(number);
+  p.sim.merge(p.changes.alpha.number);
+  const first = train.next(second, opts);
+  assert.deepEqual([first.code, first.action.kind, first.action.step], [0, 'session', 'clean-train'], JSON.stringify(first.action));
+  assert.deepEqual(first.action.detail.command, ['git', 'worktree', 'remove', wt]);
+  const removed = runIn(second, first.action);
+  assert.equal(removed.status, 0, removed.stderr);
+  assert.equal(existsSync(wt), false, 'the train\'s worktree is gone');
+  assert.equal(existsSync(second), true, 'the session\'s own worktree stays');
+  const next = train.next(second, { ...opts, after: first.action.progressKey });
+  assert.deepEqual([next.code, next.action.kind, next.action.step], [0, 'session', 'clean-train'], JSON.stringify(next.action));
+  assert.deepEqual(next.action.detail.command, ['git', 'branch', '-d', 'train/4']);
+  const deleted = runIn(second, next.action);
+  assert.equal(deleted.status, 0, deleted.stderr);
+  assert.notEqual(spawnGit(['rev-parse', '--verify', '-q', 'refs/heads/train/4'], { cwd: p.t.main, env: GIT_ENV }).status, 0, 'the train branch is gone');
+  assert.equal(spawnGit(['rev-parse', '--verify', '-q', 'refs/heads/alpha'], { cwd: p.t.main, env: GIT_ENV }).status, 0, 'the change\'s branch stays');
+});
+
+// train-loop-worktree-guard T2. Invariant: a train with no worktree is pushed with the same command (AC-1, AC-3).
+// Layer: the train loop's `next` and git. Suite: this file.
+test('train-loop-worktree-guard T2: a train with no worktree is pushed with the same command, from a change\'s worktree', () => {
+  const p = project();
+  addChange(p, 'alpha');
+  const wt = localTrain(p, 4);
+  git(p.t.main, 'worktree', 'remove', wt);
+  const second = p.changes.alpha.wt;
+  const push = train.next(second, { env: depEnv(p), tmp: p.scratch, lang: 'en' });
+  assert.deepEqual([push.code, push.action.kind, push.action.step], [0, 'session', 'push-train'], JSON.stringify(push.action));
+  assert.deepEqual(push.action.detail.command, ['git', 'push', 'origin', 'train/4']);
+  const [, ...args] = push.action.detail.command;
+  const pushed = spawnGit(args, { cwd: second, env: depEnv(p), encoding: 'utf8' });
+  assert.equal(pushed.status, 0, pushed.stderr);
+  assert.notEqual(git(p.t.main, 'ls-remote', 'origin', 'refs/heads/train/4'), '', 'origin holds the train branch');
+});
+
+// train-loop-worktree-guard T3. Invariant: the skill the session follows says the train's session steps run from its own folder (AC-4).
+// Layer: the skill text. Suite: this file.
+test('train-loop-worktree-guard T3: the skill\'s train steps run from the session\'s own folder', () => {
+  const skill = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'devkit', 'SKILL.md'), 'utf8');
+  const section = skill.slice(skill.indexOf('## Train'), skill.indexOf('## Setup'));
+  assert.ok(section.length > 0, 'the skill has a Train section before Setup');
+  assert.ok(section.includes('from the session\'s own folder'), 'the steps run from the session\'s own folder');
+  assert.ok(section.includes('never `cd` to another folder for it'), 'and never cd to another folder');
 });
 
 test('delivery-train P9 N14: with nothing boarded the run ends waiting for the owner and creates nothing', () => {

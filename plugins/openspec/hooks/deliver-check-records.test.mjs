@@ -15,7 +15,7 @@ import { consolidate, outcomeOf, validateStage1, recordedOwner } from '../../cor
 import { git, gitRepo, put, commitAll, shipRepo, GIT_ENV } from './test-fixtures.mjs';
 import {
   here, review, base, head, readinessHash, approvalMd, planRepo, state, open, rejectedState, BOTH, CI_ENV, ownFilesRepo, REL_FILE, REL_CONFIG,
-  NOTE_TEXT, releaseLayout, noteRepo, stepCommit, baseReleases, noteShip, tickAll, ciProve, flowPage, ownFacts, relNext, relNote, STEP_COMMAND,
+  NOTE_TEXT, releaseLayout, noteRepo, stepCommit, baseReleases, noteShip, tickAll, ciProve, flowPage, ownFacts, relNext, relNote, STEP_COMMAND, ADR_FEAT,
 } from './deliver-check-fixtures.mjs';
 import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
 
@@ -271,6 +271,75 @@ test('release-note AC-5 staleness: a citation of the change\'s own record moved 
   put(root, { 'docs/x.md': 'See ADR 0003 for the rule.\n' });
   commitAll(root, 'merge main and cite the base\'s record');
   assert.match(tasksItem(root, 'feat', relFacts(root)).reason, /touches docs\/x\.md/);
+});
+
+// ---- branch-numbering-line-rule: a file that already quoted the numbered record's number, on the branch's own rules
+// Invariant (R1, R2): the branch's release-edit predicate (releaseEditOf, read by the assign-release step on a change with no train and by the
+// staleness of the evidence and the reviews) judges a file holding citations line by line as the train's join check does, so the step's
+// numbering of a file that already quoted the record's number is no edit, and any other change of that file is one. Layer: deliver-check's
+// predicate and the staleness, over a real git repository and the real step. Suite: deliver-check (deliver-check-records).
+const QUOTE = 'An earlier run quoted ADR 0002.\n';
+const QUOTED_X = `See ADR [feat] for the rule.\n${QUOTE}`;
+const QUOTED_ADR = `${ADR_FEAT}\n${QUOTE}`;
+const QUOTED_FLOW = `${flowPage('1.0.0')}\nSee ADR [feat]; an earlier run quoted ADR 0002.\n`;
+const NUMBERED_X = `See ADR 0002 for the rule.\n${QUOTE}`;
+const NUMBERED_ADR = QUOTED_ADR.replace('ADR [feat]', 'ADR 0002');
+const NUMBERED_FLOW = `${flowPage('1.1.0')}\nSee ADR 0002; an earlier run quoted ADR 0002.\n`;
+const quotedRepo = (extra) => provedNote({ extra });
+const runStep = (root) => spawnNodeSync(STEP_COMMAND[0], STEP_COMMAND.slice(1), { cwd: root, encoding: 'utf8', env: { ...GIT_ENV, ...CI_ENV } });
+// A person numbers the record by hand in one commit: `files` on top of the rename. Returns the commit.
+const numberByHand = (root, files) => {
+  git(root, 'mv', 'docs/adr/feat.md', 'docs/adr/0002-feat.md');
+  put(root, files);
+  return commitAll(root, 'number the record by hand');
+};
+const RELEASE_LINES = ['CHANGELOG.md', REL_FILE, 'plugins/core/.claude-plugin/plugin.json', '.claude-plugin/marketplace.json'];
+
+test('branch-numbering-line-rule AC-1 AC-2 AC-3 AC-4 R1 releaseEditOf: the step\'s numbering of files that already quoted the number is no edit, any other change of them is one', () => {
+  const root = quotedRepo({ 'docs/x.md': QUOTED_X, 'docs/adr/feat.md': QUOTED_ADR, 'docs/openspec-flow.md': QUOTED_FLOW });
+  const step = runStep(root);
+  assert.equal(step.status, 0, step.stderr + step.stdout);
+  assert.equal(readFileSync(join(root, 'docs/x.md'), 'utf8'), NUMBERED_X, 'the step rewrote the quoted file');
+  assert.equal(readFileSync(join(root, 'docs/adr/0002-feat.md'), 'utf8'), NUMBERED_ADR, 'the step numbered the record');
+  assert.equal(readFileSync(join(root, 'docs/openspec-flow.md'), 'utf8'), NUMBERED_FLOW, 'the step moved the pins and the citation');
+  const edit = DC.releaseEditOf(root, 'feat', relFacts(root));
+  for (const path of ['docs/x.md', 'docs/adr/0002-feat.md', 'docs/openspec-flow.md', ...RELEASE_LINES]) assert.equal(edit('HEAD^', 'HEAD', path), true, path);
+
+  const rewritten = { 'docs/adr/0002-feat.md': NUMBERED_ADR, 'docs/x.md': NUMBERED_X, 'docs/openspec-flow.md': NUMBERED_FLOW };
+  const cases = [
+    ['a quoted line also changed', 'docs/x.md', { 'docs/x.md': NUMBERED_X.replace('earlier run quoted ADR 0002.', 'earlier run quoted ADR 0002 twice.') }],
+    ['a line added', 'docs/x.md', { 'docs/x.md': `${NUMBERED_X}A new line.\n` }],
+    ['the renamed record\'s status changed', 'docs/adr/0002-feat.md', { 'docs/adr/0002-feat.md': NUMBERED_ADR.replace('proposed', 'accepted') }],
+    ['the flow page\'s pins moved and a sentence changed', 'docs/openspec-flow.md', { 'docs/openspec-flow.md': NUMBERED_FLOW.replace('Prose of the flow page.', 'A new sentence.') }],
+  ];
+  for (const [name, path, files] of cases) {
+    const hand = quotedRepo({ 'docs/x.md': QUOTED_X, 'docs/adr/feat.md': QUOTED_ADR, 'docs/openspec-flow.md': QUOTED_FLOW });
+    numberByHand(hand, { ...rewritten, ...files });
+    assert.equal(DC.releaseEditOf(hand, 'feat', relFacts(hand))('HEAD^', 'HEAD', path), false, `${name}: ${path}`);
+  }
+});
+
+test('branch-numbering-line-rule AC-1 AC-2 AC-4 R2 staleness: the step leaves the evidence and the reviews current over a file that quoted the number, a hand commit that also changes it stales them', () => {
+  const root = quotedRepo({ 'docs/x.md': QUOTED_X });
+  const step = runStep(root);
+  assert.equal(step.status, 0, step.stderr + step.stdout);
+  assert.equal(readFileSync(join(root, 'docs/x.md'), 'utf8'), NUMBERED_X);
+  const after = recordsOf(root);
+  assert.deepEqual([after.tasks, after.acceptance, after.reviews.status], ['current', 'current', 'met'], tasksItem(root, 'feat', relFacts(root)).reason);
+  const found = DC.readReviews(root, 'feat', relFacts(root));
+  assert.ok(found.length > 0);
+  assert.deepEqual(found.map((r) => r.why), found.map(() => null));
+
+  const hand = quotedRepo({ 'docs/x.md': QUOTED_X });
+  const sha = numberByHand(hand, {
+    'docs/adr/0002-feat.md': ADR_FEAT.replace('ADR [feat]', 'ADR 0002'),
+    'docs/openspec-flow.md': flowPage('1.1.0'),
+    'docs/x.md': NUMBERED_X.replace('earlier run quoted ADR 0002.', 'earlier run quoted ADR 0002 twice.'),
+  });
+  const stale = recordsOf(hand);
+  assert.deepEqual([stale.tasks, stale.acceptance, stale.reviews.status], ['stale', 'stale', 'open']);
+  assert.match(tasksItem(hand, 'feat', relFacts(hand)).reason, new RegExp(`${sha.slice(0, 7)}, which touches docs/x\\.md`));
+  assert.ok(DC.readReviews(hand, 'feat', relFacts(hand)).every((r) => r.why));
 });
 
 test('release-note AC-4 staleness: without the setting the same commit stales the records', () => {
@@ -840,4 +909,88 @@ test("review-owner-rounds AC-1 readReviewMd reads the section's own Consensus li
   assert.match(text, /^Owner's words for round 3: "`Consensus: PASS \(round 9\/9\)`"$/m);
   put(root, { 'openspec/changes/feat/review.md': text });
   assert.deepEqual(readReviewMd(join(root, 'openspec/changes/feat/review.md')), { consensus: 'FAIL', round: 3 });
+});
+
+// ---- lite-plan-approval T4 (D-3): the approval of the short script is read by its plan digest
+// Invariant (AC-3, AC-4): `approvalState(dir, { byPlan: true })` is ok only for `- Status: APPROVED` with a `- Plan:` equal to the plan digest now (and the
+// release note covered as for the full script); a tick and an evidence.md change no result, a plan edit does, before and after the start; the default call
+// keeps its keys. Layer: the checker's approval reader (deliver-check.mjs). Suite: deliver-check-records.
+const PLAN_KEYS = ['status', 'recorded', 'readiness', 'plan', 'recordedPlan', 'ok'];
+const liteAt = (t) => join(t.root, 'openspec', 'changes', 'feat');
+const planApproval = (plan, { release = null, status = 'APPROVED' } = {}) => `# Plan approval: feat\n\n- Status: ${status}\n${plan === null ? '' : `- Plan: ${plan}\n`}${release === null ? '' : `- Release note: ${release}\n`}- Date: 2026-12-06\n- Owner's words: "Aprovo"\n`;
+const approvedLite = (opts = {}) => {
+  const t = shipRepo(opts);
+  const plan = DC.planDigest(liteAt(t));
+  put(t.root, { 'openspec/changes/feat/approval.md': planApproval(plan) });
+  return { t, plan };
+};
+
+test('lite-plan-approval T4 approvalState byPlan: a current plan digest is ok, with no readiness in the answer', () => {
+  const { t, plan } = approvedLite();
+  const a = approvalState(liteAt(t), { byPlan: true });
+  assert.deepEqual(a, { status: 'APPROVED', recorded: null, readiness: null, plan, recordedPlan: plan, ok: true });
+  assert.deepEqual(Object.keys(a), PLAN_KEYS);
+  assert.equal(DC.planApprovalReason(a), null);
+});
+
+test('lite-plan-approval T4 approvalState byPlan: no file, a status that is not APPROVED and an APPROVED with no Plan line read no recorded approval', () => {
+  const t = shipRepo();
+  const none = approvalState(liteAt(t), { byPlan: true });
+  assert.deepEqual([none.status, none.recordedPlan, none.ok], [null, null, false]);
+  assert.equal(DC.planApprovalReason(none), 'no recorded owner approval');
+  const plan = DC.planDigest(liteAt(t));
+  for (const [label, text] of [['not approved', planApproval(plan, { status: 'NEEDS-REVISION' })], ['no plan line', planApproval(null)]]) {
+    put(t.root, { 'openspec/changes/feat/approval.md': text });
+    const a = approvalState(liteAt(t), { byPlan: true });
+    assert.equal(a.ok, false, label);
+    assert.equal(DC.planApprovalReason(a), 'no recorded owner approval', label);
+  }
+});
+
+test('lite-plan-approval T4 approvalState byPlan: a proposal or tasks edit makes the approval stale, before and after the start; a tick and evidence.md do not', () => {
+  const { t, plan } = approvedLite();
+  const dir = liteAt(t);
+  const tasks = readFileSync(join(dir, 'tasks.md'), 'utf8');
+  put(t.root, { 'openspec/changes/feat/tasks.md': tasks.replace('- [ ]', '- [x]'), 'openspec/changes/feat/evidence.md': '# Evidence\n' });
+  const ticked = approvalState(dir, { byPlan: true });
+  assert.equal(ticked.plan, plan, 'a tick changes no digest');
+  assert.equal(ticked.ok, true, 'a tick and evidence.md leave the approval');
+  for (const [label, file, text] of [
+    ['a proposal edit after the start', 'proposal.md', '# Proposal\n\nrewritten\n'],
+    ['a task line added after the start', 'tasks.md', `${tasks.replace('- [ ]', '- [x]')}- [ ] 9.9 more\n`],
+  ]) {
+    put(t.root, { [`openspec/changes/feat/${file}`]: text });
+    const a = approvalState(dir, { byPlan: true });
+    assert.equal(a.ok, false, label);
+    assert.equal(a.recordedPlan, plan, label);
+    assert.notEqual(a.plan, plan, label);
+    assert.equal(DC.planApprovalReason(a), 'plan changed after approval', label);
+  }
+  const before = approvedLite().t;
+  put(before.root, { 'openspec/changes/feat/proposal.md': '# Proposal\n\nedited before any tick\n' });
+  assert.equal(DC.planApprovalReason(approvalState(liteAt(before), { byPlan: true })), 'plan changed after approval', 'before the start too');
+});
+
+test('lite-plan-approval T4 approvalState byPlan: the release note is covered as for the full script', () => {
+  const t = shipRepo({ extra: REL_CONFIG });
+  const dir = liteAt(t);
+  put(t.root, { 'openspec/changes/feat/release.md': NOTE_TEXT });
+  const plan = DC.planDigest(dir);
+  const note = DC.releaseNoteHash(dir);
+  put(t.root, { 'openspec/changes/feat/approval.md': planApproval(plan, { release: note }) });
+  const covered = approvalState(dir, { byPlan: true });
+  assert.deepEqual(covered, { status: 'APPROVED', recorded: null, readiness: null, plan, recordedPlan: plan, release: note, recordedRelease: note, ok: true });
+  assert.deepEqual(Object.keys(covered), ['status', 'recorded', 'readiness', 'plan', 'recordedPlan', 'release', 'recordedRelease', 'ok']);
+  assert.equal(DC.planApprovalReason(covered), null);
+  put(t.root, { 'openspec/changes/feat/release.md': CHANGED_NOTE });
+  assert.equal(DC.planApprovalReason(approvalState(dir, { byPlan: true })), 'release note changed after approval', 'a note edit');
+  put(t.root, { 'openspec/changes/feat/release.md': NOTE_TEXT, 'openspec/changes/feat/approval.md': planApproval(plan) });
+  assert.equal(DC.planApprovalReason(approvalState(dir, { byPlan: true })), 'release note changed after approval', 'a note the approval does not record');
+  assert.deepEqual(Object.keys(approvalState(dir, { byPlan: true, release: false })), PLAN_KEYS, 'a caller that passes release: false keeps the plan keys');
+});
+
+test('lite-plan-approval T4 approvalState: the default call keeps its four keys on a short-script approval', () => {
+  const { t } = approvedLite();
+  assert.deepEqual(Object.keys(approvalState(liteAt(t))), ['status', 'recorded', 'readiness', 'ok']);
+  assert.equal(approvalState(liteAt(t)).ok, false, 'no readiness to link it');
 });

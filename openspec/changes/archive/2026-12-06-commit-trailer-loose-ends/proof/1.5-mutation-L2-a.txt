@@ -1,0 +1,39 @@
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✖ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (15.476375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 380.504947
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:671:1
+✖ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (15.476375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      '<url>',
+      'none (commit only)',
+  -   'none (refused)'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:672:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '<url>', 'none (commit only)' ],
+    expected: [ '<url>', 'none (commit only)', 'none (refused)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.5s
+FAIL 0.5s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.5s, concurrency 3

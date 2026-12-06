@@ -11,7 +11,7 @@ import { deliveryWord, driverWord } from './help-panel'
 import { MOCK } from './look'
 import { archivedSum, inlineTitle, stageCount, totalSum, whoActs } from './model'
 import { projectAbove } from './project'
-import { errorLine, footerLine } from './roadmap-panel'
+import { errorLine, footerLine, sinceLabel } from './roadmap-panel'
 import type { RoadmapCtx } from './roadmap-panel'
 import type { Glyph, Row } from './rows'
 import type { PanelText } from './text'
@@ -60,7 +60,7 @@ export const unreadLine = (change: PanelsChange, error: PanelsReadError | undefi
 const space = (key: string): Row => ({ kind: 'space', key, rows: 1 })
 
 /** The Now box (D-8 #7 to #9): who acts, the stage with its phase, the role at it and the next three stages, or the state's reason. */
-const nowBox = (state: PanelsState, flow: PanelsFlow | undefined, phases: PanelsPhases | undefined, text: PanelText): Row => {
+const nowBox = (state: PanelsState, flow: PanelsFlow | undefined, phases: PanelsPhases | undefined, text: PanelText, now: number): Row => {
   const c = text.change
   const who = whoActs(state) ?? 'claude'
   const phase = state.phase !== null && phases !== undefined && phases.phases.length > 0 ? `, ${text.roadmap.phase(state.phase, phases.phases.length)}` : ''
@@ -78,11 +78,12 @@ const nowBox = (state: PanelsState, flow: PanelsFlow | undefined, phases: Panels
       })
     body = next.length === 0 ? c.atStage(current.role) : `${c.atStage(current.role)} ${c.then(next)}`
   }
+  const since = sinceLabel(state.since, now, text)
   return {
     kind: 'box',
     key: 'now',
     rows: [
-      { kind: 'heading', key: 'now:caption', text: text.now.caption, pill: { text: text.now.who[who], who } },
+      { kind: 'heading', key: 'now:caption', text: text.now.caption, ...(since !== undefined ? { time: since } : {}), pill: { text: text.now.who[who], who } },
       { kind: 'text', key: 'now:headline', text: headline, strong: true },
       ...(body === undefined ? [] : [{ kind: 'text', key: 'now:text', text: body } satisfies Row]),
       { kind: 'caption', key: 'now:foot', text: who === 'owner' ? text.now.foot : c.footClaude },
@@ -209,7 +210,7 @@ export const changeRows = (v: PanelsView, text: PanelText, ctx: RoadmapCtx): Row
   if (unread !== undefined) rows.push({ kind: 'text', key: 'unread', text: unread })
   else if (state !== undefined && state.root !== null) {
     const flow = change.flow?.value
-    rows.push(nowBox(state, flow, change.phases, text), space('now'), ...stageRowsOf(state, flow, change.phases, text))
+    rows.push(nowBox(state, flow, change.phases, text, ctx.now), space('now'), ...stageRowsOf(state, flow, change.phases, text))
     rows.push(...agentRows(state, flow, text, ctx), ...documentRows(flow, text))
   }
   return [...rows, ...tailRows(v, text, ctx)]

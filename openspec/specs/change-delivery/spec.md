@@ -184,45 +184,6 @@ same exemption for a commit of the base. The stage checker SHALL report the same
 - **WHEN** every commit after the record has one parent
 - **THEN** the record is current or stale exactly as before this change, with the same reason
 
-### Requirement: The delivery checker does not count a checkbox inside a fenced block
-A checkbox line inside a fenced block of `tasks.md` SHALL NOT count as a task or as a gate for the
-delivery checker, in the change's worktree and in the `tasks.md` it reads from the default branch. A
-fence opens on a line starting, after optional spaces, with three or more backticks or tildes and
-closes on the next such line of at least as many of the same character, the rule the stage checker
-uses.
-
-#### Scenario: An unticked example in a fence
-- **WHEN** every task of `tasks.md` is ticked and an unticked checkbox line sits inside a block fenced with three backticks
-- **THEN** `deliver-check.mjs <id>` lists no unticked task in the tasks item and its next step is not `implement`
-
-#### Scenario: A gate in a fence
-- **WHEN** a fenced block of `tasks.md` holds the line `- [ ] 9.9 Gate: run it` with no backticked command
-- **THEN** the tasks item is not blocked for a gate without a command, and no phase of the report has a gate `9.9`
-
-#### Scenario: A tilde fence
-- **WHEN** the unticked checkbox line sits inside a block fenced with `~~~~`
-- **THEN** it is not counted either
-
-#### Scenario: The tasks on the default branch
-- **WHEN** the change's own pull request is merged and its `tasks.md` on the default branch has every task ticked except a checkbox line inside a fenced block
-- **THEN** the change is delivered and `deliver-check.mjs <id>` answers the retro
-
-#### Scenario: A checkbox after the fence closes
-- **WHEN** an unticked checkbox line follows the closing fence line
-- **THEN** it is counted as an unticked task
-
-#### Scenario: An unclosed fence hides nothing
-- **WHEN** a line of `tasks.md` opens a fence with three backticks and no line closes it before the end of the text
-- **THEN** that line opens no fence and hides nothing: the delivery checker and the stage checker read the lines after it as outside a fence, and only a later fence that closes hides its own lines
-
-#### Scenario: A task and a gate after an unclosed fence are counted
-- **WHEN** `- [x] 1.1 code` is followed by an unclosed fence opening line, then `- [ ] 1.2 more` and `` - [ ] 1.3 Gate: `node -e 0` green ``
-- **THEN** the tasks item of `deliver-check.mjs <id>` lists `1.2` and `1.3` as unticked, phase 1's gate is `1.3`, and the stage checker counts both as pending
-
-#### Scenario: The next step after an unclosed fence
-- **WHEN** the change's plan is approved or a task is ticked, and the `tasks.md` of the scenario above is its tasks file
-- **THEN** the next step of `deliver-check.mjs <id>` is `implement`, and its reason names `1.2`
-
 ### Requirement: The delivery checker names a gh too old to read the checks
 When `gh pr checks` fails because the installed `gh` does not know its `--json` or `--required`
 option, the delivery checker SHALL read `gh --version` once and report the checks item blocked,
@@ -1384,3 +1345,131 @@ revised with its note after the start goes back to the readiness review").
 #### Scenario: A folder outside a project's layout
 - **WHEN** the approval reader is given a change folder that is not under `openspec/changes/` or `openspec/changes/archive/` of a project
 - **THEN** it reads no release setting and the approval it returns has no note keys
+
+### Requirement: A reviews workflow committed only on the base updates the branch
+In `merge` mode with no delivery train, when the reviews workflow missing at the branch's head is the only fact the merge setup misses and the local `origin/<default branch>` holds that file, the delivery checker SHALL answer `update-branch` with the open pull request's number in place of `stop-merge-setup`, in the change phase and in the archive phase, when that pull request's head is the local head, nothing in it is uncommitted and it has no conflict with its base.
+
+#### Scenario: The change's pull request
+- **WHEN** a change in `merge` mode has auto-merge, its merge method and the required `devkit-reviews` rule allowed, `.github/workflows/devkit-reviews.yml` is absent at the branch's head and present on the local `origin/main`, and its pull request #12 is open at the local head
+- **THEN** the next step is `update-branch` with `number` 12, and the JSON `merge.setup` object is `{ "ok": false, "missing": [...] }` with the workflow's line as before
+
+#### Scenario: The archive's pull request
+- **WHEN** the same repository is in the archive phase on `chore/archive-<id>`, the workflow is absent at that branch's head and present on the local `origin/main`, and the archive pull request #13 is open at the local head
+- **THEN** the next step is `update-branch` with `number` 13
+
+#### Scenario: Checks pending at the same state
+- **WHEN** the change's pull request in the first scenario has a check pending and `deliver-check.mjs <id> --watch` runs
+- **THEN** the next step is `update-branch` and no watch is started
+
+### Requirement: The merge setup stop names the base merge when the base alone holds the workflow
+When the workflow missing at the head is the only missing fact and the local `origin/<default branch>` holds it, but no pull request is open, the project runs a train, a change (not an archive) has a release note, the local head is ahead of the pull request's head, the pull request's folder or tree has uncommitted files, or it conflicts with its base, the next step SHALL stay `stop-merge-setup`, with `missing` unchanged and a reason that says the branch must merge `origin/<base>`.
+
+#### Scenario: No pull request yet
+- **WHEN** a change has the workflow only on the local `origin/main` and no pull request
+- **THEN** the next step is `stop-merge-setup`, `missing` names the workflow as before, and the reason ends with `the branch must merge origin/main, which holds .github/workflows/devkit-reviews.yml`
+
+#### Scenario: A train project
+- **WHEN** the project sets `devkit.delivery.train`, and a change or an archive has the workflow only on the local `origin/main` and an open pull request
+- **THEN** the next step is `stop-merge-setup` with the same reason, never `update-branch`
+
+#### Scenario: A change with a release note
+- **WHEN** a change with a release note in a project with no train has the workflow only on the local `origin/main` and an open pull request
+- **THEN** the next step is `stop-merge-setup` with the same reason, neither `update-branch` nor `assign-release`
+
+#### Scenario: A local head the pull request does not hold
+- **WHEN** the pull request is open but the local head is ahead of its head, its change folder (or, for an archive, its tree) has uncommitted files, or GitHub reports it in conflict with its base
+- **THEN** the next step is `stop-merge-setup` with the same reason
+
+### Requirement: The base's workflow is read locally and only for the workflow fact
+The merge setup SHALL read the base's workflow with a local `git cat-file -e origin/<default branch>:<workflow path>`, never fetching, and only when the workflow at the head is its one missing fact. Its answer SHALL carry `atBase: true` only when that read succeeds, and `ok`, `missing` and `defaultBranch` SHALL be what they are without the read.
+
+#### Scenario: Another fact missing as well
+- **WHEN** auto-merge is not allowed and the workflow is absent at the head, whether or not the local `origin/main` holds it
+- **THEN** the answer lists both facts in `missing`, has no `atBase`, and the next step is `stop-merge-setup` without the base-merge reason
+
+#### Scenario: Another fact missing alone
+- **WHEN** the workflow is at the head and the merge method is not allowed
+- **THEN** the answer has no `atBase` and the next step is `stop-merge-setup`
+
+#### Scenario: No base ref, or no file on it
+- **WHEN** the workflow is absent at the head and the repository has no local `origin/main`, or the local `origin/main` lacks the file
+- **THEN** the answer has no `atBase`, and the next step is `stop-merge-setup` without the base-merge reason
+
+#### Scenario: The settings cannot be read
+- **WHEN** the repository settings cannot be read
+- **THEN** the answer is the unreadable-settings failure as before, with no `atBase`
+
+#### Scenario: The three downloaded files alone
+- **WHEN** `deliver-check.mjs`, `guard.mjs` and `merge-setup.mjs` are copied alone into a folder and that `deliver-check.mjs` runs on the state of the first scenario of "A reviews workflow committed only on the base updates the branch"
+- **THEN** it runs with no module-not-found error and answers `update-branch`
+
+### Requirement: The delivery checker reads fenced blocks of tasks.md as CommonMark does
+A checkbox line inside a fenced block of `tasks.md` SHALL NOT count as a task or as a gate for the
+delivery checker, in the change's worktree and in the `tasks.md` it reads from the default branch. As
+in CommonMark, a fence opens on a line of 0 to 3 spaces and three or more backticks or tildes (no
+backtick after a backtick run), closes on a line of 0 to 3 spaces and a run of that character at least
+as long with only spaces or tabs after it, and with no such line runs to the end of the text.
+
+#### Scenario: An unticked example in a fence
+- **WHEN** every task of `tasks.md` is ticked and an unticked checkbox line sits inside a block fenced with three backticks
+- **THEN** `deliver-check.mjs <id>` lists no unticked task in the tasks item and its next step is not `implement`
+
+#### Scenario: A gate in a fence
+- **WHEN** a fenced block of `tasks.md` holds the line `- [ ] 9.9 Gate: run it` with no backticked command
+- **THEN** the tasks item is not blocked for a gate without a command, and no phase of the report has a gate `9.9`
+
+#### Scenario: A tilde fence
+- **WHEN** the unticked checkbox line sits inside a block fenced with `~~~~`
+- **THEN** it is not counted either
+
+#### Scenario: The tasks on the default branch
+- **WHEN** the change's own pull request is merged and its `tasks.md` on the default branch has every task ticked except a checkbox line inside a fenced block
+- **THEN** the change is delivered and `deliver-check.mjs <id>` answers the retro
+
+#### Scenario: A checkbox after the fence closes
+- **WHEN** an unticked checkbox line follows the closing fence line
+- **THEN** it is counted as an unticked task
+
+#### Scenario: An unclosed fence runs to the end
+- **WHEN** a line of `tasks.md` opens a fence with three backticks and no line closes it before the end of the text
+- **THEN** every line from that line to the end of the text is inside the fence, for the delivery checker and for the stage checker
+
+#### Scenario: A task and a gate after an unclosed fence are not counted
+- **WHEN** `- [x] 1.1 code` is followed by an unclosed fence opening line, then `- [ ] 1.2 more` and `` - [ ] 1.3 Gate: `node -e 0` green ``
+- **THEN** the tasks item of `deliver-check.mjs <id>` lists no unticked task, phase 1 has no gate, and the stage checker counts neither `1.2` nor `1.3` as pending
+
+#### Scenario: The next step after an unclosed fence
+- **WHEN** the change's plan is approved and the `tasks.md` of the scenario above is its tasks file
+- **THEN** the next step of `deliver-check.mjs <id>` is not `implement` and its reason does not name `1.2`
+
+#### Scenario: A closing run followed by text does not close
+- **WHEN** a fence opened by three backticks is followed by the line ```` ```js ````, then an unticked checkbox line, then a line of three backticks
+- **THEN** the checkbox line is inside the fence and is not counted
+
+#### Scenario: A shorter closing run does not close
+- **WHEN** a fence opened by four backticks is followed by a line of three backticks, then an unticked checkbox line, then a line of four backticks
+- **THEN** the checkbox line is inside the fence and is not counted
+
+#### Scenario: A run of the other character does not close
+- **WHEN** a fence opened by three backticks is followed by a line `~~~`, then an unticked checkbox line, then a line of three backticks
+- **THEN** the checkbox line is inside the fence and is not counted
+
+#### Scenario: A closing run indented four spaces does not close
+- **WHEN** a fence opened by three backticks is followed by a line of four spaces and three backticks, then an unticked checkbox line, then a line of three backticks
+- **THEN** the checkbox line is inside the fence and is not counted
+
+#### Scenario: A longer run with up to three spaces closes
+- **WHEN** a fence opened by three backticks is closed by a line of three spaces, five backticks and two trailing spaces, and an unticked checkbox line follows it
+- **THEN** the checkbox line is counted as an unticked task
+
+#### Scenario: An opening indented four spaces opens no fence
+- **WHEN** a line of four spaces and three backticks is followed by an unticked checkbox line and no other fence line
+- **THEN** the checkbox line is counted as an unticked task
+
+#### Scenario: A backtick in a backtick fence's info string
+- **WHEN** a line of three backticks followed by `` a`b `` is followed by an unticked checkbox line and no other fence line
+- **THEN** that line opens no fence and the checkbox line is counted as an unticked task
+
+#### Scenario: A backtick in a tilde fence's info string
+- **WHEN** a line `~~~` followed by `` a`b `` is followed by an unticked checkbox line and a closing `~~~`
+- **THEN** that line opens a fence and the checkbox line is not counted

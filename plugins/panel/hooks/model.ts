@@ -54,6 +54,7 @@ const stateEntryOf = (o: Json): StateEntry => {
     stageTitle: strOrNull(o.stageTitle),
     phase: numOrNull(o.phase),
     title: strOrNull(o.title),
+    since: strOrNull(o.since),
     script: strOrNull(o.script),
     root: strOrNull(o.root),
     branch: strOrNull(o.branch),
@@ -169,15 +170,18 @@ export const stageMarks = (stages: readonly string[] | null, stage: string | nul
 
 // ---------------------------------------------------------------- the figures for the whole project (D-13: every board, an id once)
 
-/** The changes waiting for the owner: every in-progress id whose state says so and every stuck line, each id once; a line never read counts for nobody. */
-export const actingCount = (board: Board, states: Readonly<Record<string, StateEntry>>): number => {
+/** The ids waiting for the owner: every in-progress id whose state says so and every stuck id, each once; a line never read counts for nobody. */
+export const owedIds = (board: Board, states: Readonly<Record<string, StateEntry>>): Set<string> => {
   const owed = new Set<string>()
   for (const r of board.roadmaps) {
     for (const l of r.groups.inProgress) if (whoActs(states[l.id]) === 'owner') owed.add(l.id)
     for (const l of r.groups.stuck) owed.add(l.id)
   }
-  return owed.size
+  return owed
 }
+
+/** The changes waiting for the owner over every board, each id once. */
+export const actingCount = (board: Board, states: Readonly<Record<string, StateEntry>>): number => owedIds(board, states).size
 
 /** The changes in progress over every board, an id on two boards once. */
 export const inProgressSum = (board: Board): number => new Set(board.roadmaps.flatMap(r => r.groups.inProgress.map(l => l.id))).size
@@ -186,11 +190,36 @@ export const archivedSum = (board: Board): number => board.roadmaps.reduce((sum,
 /** The lines over every board: the sum of each board's total. */
 export const totalSum = (board: Board): number => board.roadmaps.reduce((sum, r) => sum + r.total, 0)
 
+export type BoardCounts = { delivered: number; working: number; forYou: number; inLine: number; afterAnother: number }
+
+/** The five counts of the roadmap panel over every board, an id on two boards once: `working` is the in-progress ids not owed to the owner. */
+export const boardCounts = (board: Board, states: Readonly<Record<string, StateEntry>>): BoardCounts => {
+  const owed = owedIds(board, states)
+  const idsOf = (pick: (r: Board['roadmaps'][number]) => readonly { id: string }[]): Set<string> => new Set(board.roadmaps.flatMap(r => pick(r).map(l => l.id)))
+  const working = [...idsOf(r => r.groups.inProgress)].filter(id => !owed.has(id)).length
+  return { delivered: archivedSum(board), working, forYou: owed.size, inLine: idsOf(r => r.groups.ready).size, afterAnother: idsOf(r => r.groups.waiting).size }
+}
+
 /** The first `n` ids, and how many more there are. */
 export const archivedCut = (ids: readonly string[], n: number): { shown: string[]; more: number } => ({
   shown: ids.slice(0, n),
   more: Math.max(0, ids.length - n),
 })
+
+// ---------------------------------------------------------------- this machine's name (panels-board-extras)
+
+/** The name `change-loop.mjs` gives a claim's machine: a letter or digit first, then letters, digits, dot, underscore and dash, 64 at most. */
+const MACHINE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
+
+/**
+ * This machine's name from the output of `hostname`, by the rule `thisMachine` of `change-loop.mjs` names a claim's machine by: the
+ * first line, trimmed, up to its first dot, each run of outside characters one dash, cut at 64; none when the result is no name
+ * (where the claim falls back to `machine`).
+ */
+export const machineOf = (stdout: string): string | undefined => {
+  const name = (stdout.split('\n')[0] ?? '').trim().split('.')[0]?.replace(/[^A-Za-z0-9._-]+/g, '-').slice(0, 64) ?? ''
+  return MACHINE_NAME.test(name) ? name : undefined
+}
 
 /** A stage title inside a line: its first letter lowered (D-11). */
 export const inlineTitle = (title: string): string => title.charAt(0).toLowerCase() + title.slice(1)

@@ -1,0 +1,9 @@
+$ deliver-check --ci 
+devkit-reviews: 2 changes touched by this PR (seed-a, seed-b)
+  note: seed-a holds only a plan (no ticked task in tasks.md); not checked
+  note: seed-b holds only a plan (no ticked task in tasks.md); not checked
+fail: this PR delivers no change: seed-a, seed-b hold only a plan (no ticked task in tasks.md); these plan-only changes are open lines of a roadmap (roadmap seeds); a pull request of seeds alone is refused: add them to the pull request of a change that delivers
+exit 1
+$ deliver-check --ci --json
+{"version":1,"mode":"ci","change":null,"changes":[],"notes":[{"change":"seed-a","why":"plan-only","schema":"devkit-lite"},{"change":"seed-b","why":"plan-only","schema":"devkit-lite"}],"pass":false,"error":"this PR delivers no change: seed-a, seed-b hold only a plan (no ticked task in tasks.md); these plan-only changes are open lines of a roadmap (roadmap seeds); a pull request of seeds alone is refused: add them to the pull request of a change that delivers"}
+exit 1

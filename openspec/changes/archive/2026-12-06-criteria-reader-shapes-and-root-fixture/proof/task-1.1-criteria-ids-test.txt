@@ -1,0 +1,14 @@
+start plugins/openspec/hooks/deliver-check-items.test.mjs
+=== plugins/openspec/hooks/deliver-check-items.test.mjs
+✔ item 4: criteriaIds reads no id from a numbered item, an indented item or a table row outside any fence (11.94158ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 483.921243
+=== plugins/openspec/hooks/deliver-check-items.test.mjs: pass 0.6s
+pass 0.6s plugins/openspec/hooks/deliver-check-items.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.6s, concurrency 6

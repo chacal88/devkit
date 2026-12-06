@@ -36,7 +36,7 @@ const SPLIT_PARTS = {
   'deliver-check-archive': ['deliver-check-archive-phase', 'deliver-check-archive-summary', 'deliver-check-archive-review-fix'],
   'change-loop': ['change-loop-next', 'change-loop-open', 'change-loop-guard-modes', 'change-loop-release-note', 'change-loop-post-merge'],
   'project-loop': ['project-loop-start', 'project-loop-next', 'project-loop-rounds', 'project-loop-documents'],
-  'delivery-train': ['delivery-train-boarding', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next'],
+  'delivery-train': ['delivery-train-boarding', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-depart-failures', 'delivery-train-next'],
   'delivery-models': ['delivery-models-rows', 'delivery-models-support', 'delivery-models-archive'],
   'roadmap-loop-upfront': ['roadmap-loop-upfront-check', 'roadmap-loop-upfront-board'],
   'stage-models': ['stage-models-table', 'stage-models-retry', 'stage-models-roadmap', 'stage-models-spend'],
@@ -241,9 +241,26 @@ test('suite-capacity AC-22 DEVKIT_TEST_CONCURRENCY=1 with --concurrency=2 runs o
     ].join('\n'),
   });
   const files = { [`${HOOKS}/a${TEST_EXT}`]: waiting('a', 'b'), [`${HOOKS}/b${TEST_EXT}`]: waiting('b', 'a') };
-  const capped = await run(tree(files), ['--concurrency=2'], { env: { PROBE_MARKS: tmpFolder('devkit-suite-marks-'), PROBE_WAIT_MS: '1500', DEVKIT_TEST_CONCURRENCY: '1' } });
-  assert.equal(capped.code, 1, either(capped));
-  assert.ok(capped.stdout.indexOf(`start ${HOOKS}/b${TEST_EXT}`) > capped.stdout.indexOf(`=== ${HOOKS}/a${TEST_EXT}: FAIL`), 'the second file starts only after the first has ended');
+  // The ceiling-1 case reads order, not time (helper-conductor-nits AC-4): each probe appends `start <me>` and `end <me>` to one marks file and holds
+  // between the two until the other's start is in the file or PROBE_HOLD_MS has passed; two files at once show `start b` before `end a`, and the
+  // hold running out fails nothing.
+  const ordered = (me, other) => probe({
+    name: `suite-capacity probe ${me} in order`,
+    body: [
+      "const log = join(process.env.PROBE_MARKS, 'order');",
+      `writeFileSync(log, ${JSON.stringify(`start ${me}\n`)}, { flag: 'a' });`,
+      'const until = Date.now() + Number(process.env.PROBE_HOLD_MS);',
+      `while (Date.now() < until && !readFileSync(log, 'utf8').split('\\n').includes(${JSON.stringify(`start ${other}`)})) {`,
+      '  await new Promise((resolve) => setTimeout(resolve, 25));',
+      '}',
+      `writeFileSync(log, ${JSON.stringify(`end ${me}\n`)}, { flag: 'a' });`,
+    ].join('\n'),
+  });
+  const order = tmpFolder('devkit-suite-marks-');
+  const inOrder = { [`${HOOKS}/a${TEST_EXT}`]: ordered('a', 'b'), [`${HOOKS}/b${TEST_EXT}`]: ordered('b', 'a') };
+  const capped = await run(tree(inOrder), ['--concurrency=2'], { env: { PROBE_MARKS: order, PROBE_HOLD_MS: '2000', DEVKIT_TEST_CONCURRENCY: '1' } });
+  assert.equal(capped.code, 0, either(capped));
+  assert.deepEqual(readFileSync(join(order, 'order'), 'utf8').split('\n').filter(Boolean), ['start a', 'end a', 'start b', 'end b'], 'the first file ends before the second starts');
   assert.match(capped.stdout, /^suite: .*concurrency 1$/m);
   for (const ignored of ['0', 'x', '', '1.5', '-1']) {
     const free = await run(tree(files), ['--concurrency=2'], { env: { PROBE_MARKS: tmpFolder('devkit-suite-marks-'), PROBE_WAIT_MS: '20000', DEVKIT_TEST_CONCURRENCY: ignored } });
@@ -391,10 +408,10 @@ test('suite-speed AC-4 each file runs in its own empty TMPDIR under one run root
 test('suite-speed env: a test file does not see the user settings of the ambient environment, and keeps the rest', async () => {
   const marks = tmpFolder('devkit-suite-marks-');
   const cleared = ['DEVKIT_CLAIM_STALE_MS', 'DEVKIT_STATE_DIR', 'DEVKIT_HOOK_LOG', 'DEVKIT_TRAIN_IDLE_MS', 'DEVKIT_POLL_SECONDS', 'DEVKIT_HOST',
-    'DEVKIT_TEST_CONCURRENCY', 'CLAUDE_PLUGIN_OPTION_LOAD_LIMIT', 'CLAUDE_PLUGIN_OPTION_LANGUAGE', 'CLAUDE_PLUGIN_OPTION_MACHINES'];
+    'DEVKIT_TEST_CONCURRENCY', 'CLAUDE_PLUGIN_OPTION_LOAD_LIMIT', 'CLAUDE_PLUGIN_OPTION_LANGUAGE', 'CLAUDE_PLUGIN_OPTION_MACHINES', 'CLAUDE_CODE_SESSION_ID'];
   const env = { PROBE_MARKS: marks, PROBE_KEPT: 'kept', DEVKIT_SUITE_GIT: 'real' };
   for (const name of cleared) env[name] = name === 'DEVKIT_TEST_CONCURRENCY' ? '3' : name === 'DEVKIT_HOST' ? 'app' : '1';
-  const body = `writeFileSync(join(process.env.PROBE_MARKS, 'seen.json'), JSON.stringify({ seen: Object.keys(process.env).filter((k) => (k.startsWith('DEVKIT_') || k.startsWith('CLAUDE_PLUGIN_OPTION_')) && process.env[k] !== '').sort(), kept: process.env.PROBE_KEPT }));`;
+  const body = `writeFileSync(join(process.env.PROBE_MARKS, 'seen.json'), JSON.stringify({ seen: Object.keys(process.env).filter((k) => k === 'CLAUDE_CODE_SESSION_ID' || ((k.startsWith('DEVKIT_') || k.startsWith('CLAUDE_PLUGIN_OPTION_')) && process.env[k] !== '')).sort(), kept: process.env.PROBE_KEPT }));`;
   const root = tree({ [`${HOOKS}/a${TEST_EXT}`]: probe({ name: 'suite-speed probe records its environment', body }) });
   const out = await run(root, [], { env });
   assert.equal(out.code, 0, either(out));
@@ -1379,8 +1396,8 @@ const KEPT_HUB_READERS = {
   'plugins/openspec/hooks/change-loop.mjs': [
     'gen-agents', 'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
     'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-state-listing',
-    'change-state-stages', 'compozy-driver', 'deliver-check-archive-review-fix', 'delivery-models-archive', 'delivery-models-rows',
-    'delivery-train-after', 'delivery-train-archives', 'delivery-train-boarding', 'delivery-train-depart', 'delivery-train-next', 'guard',
+    'change-state-since', 'change-state-stages', 'compozy-driver', 'deliver-check-archive-review-fix', 'delivery-models-archive', 'delivery-models-rows',
+    'delivery-train-after', 'delivery-train-after-citations', 'delivery-train-after-real-run', 'delivery-train-archives', 'delivery-train-boarding', 'delivery-train-depart', 'delivery-train-depart-failures', 'delivery-train-next', 'guard',
     'jira-task', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start', 'release-tags',
     'roadmap-loop-followups', 'roadmap-loop-sessions', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry',
     'stage-models-roadmap', 'stage-models-spend', 'stage-models-table', 'status-line', 'version-pin', 'changes-under-way', 'setup-block', 'git-seam',
@@ -1392,8 +1409,8 @@ const KEPT_HUB_READERS = {
     'delivery-row', 'delivery-row-release', 'deliver-check-archive-phase',
     'deliver-check-archive-review-fix', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
     'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step', 'delivery-models-archive',
-    'delivery-models-rows', 'delivery-models-support', 'delivery-train-after', 'delivery-train-archives', 'delivery-train-boarding',
-    'delivery-train-depart', 'delivery-train-next', 'flow-check', 'guard', 'merge-setup', 'project-loop-documents', 'project-loop-next',
+    'delivery-models-rows', 'delivery-models-support', 'delivery-train-after', 'delivery-train-after-citations', 'delivery-train-after-real-run', 'delivery-train-archives', 'delivery-train-boarding',
+    'delivery-train-depart', 'delivery-train-depart-failures', 'delivery-train-next', 'flow-check', 'guard', 'merge-setup', 'project-loop-documents', 'project-loop-next',
     'project-loop-rounds', 'project-loop-start', 'refused-commit', 'release-merge', 'release-note', 'release-tags', 'roadmap-loop-followups',
     'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry', 'stage-models-roadmap',
     'stage-models-spend', 'stage-models-table', 'status-line', 'test-suite', 'version-pin', 'changes-under-way', 'setup-block', 'git-seam',
@@ -1468,7 +1485,7 @@ const HUB_DROPPED = {
   'plugins/openspec/hooks/delivery-row.mjs': [
     'compozy-driver', 'deliver-check-archive-phase', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
     'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step', 'delivery-models-support',
-    'delivery-train-depart', 'delivery-train-next', 'merge-setup', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds',
+    'delivery-train-depart', 'delivery-train-depart-failures', 'delivery-train-next', 'merge-setup', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds',
     'project-loop-start', 'release-merge', 'roadmap-loop-upfront-check', 'stage-models-roadmap', 'stage-models-spend', 'stage-models-table',
     'status-line', 'changes-under-way', 'gh-version', 'github-setup', 'setup-block',
   ],
@@ -1480,7 +1497,7 @@ const HUB_OWN = {
   'plugins/openspec/hooks/deliver-check.mjs': partsOf('deliver-check'),
   'plugins/openspec/hooks/guard.mjs': ['guard'],
   'plugins/openspec/hooks/flow-check.mjs': ['flow-check'],
-  'plugins/openspec/hooks/train-loop.mjs': ['delivery-train-after', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next'],
+  'plugins/openspec/hooks/train-loop.mjs': ['delivery-train-after', 'delivery-train-after-citations', 'delivery-train-after-real-run', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-depart-failures', 'delivery-train-next'],
   'plugins/openspec/hooks/delivery-row.mjs': ['delivery-row', 'delivery-row-release'],
 };
 
@@ -2330,14 +2347,24 @@ test('fast-suite AC-3 a spawned --own-files --direct run prints the tier and run
 // ---------------------------------------------------------------- fast-suite: the direct entries (D-15)
 // Invariant: the map's `direct` key gives each hook script the test files written for it (D-15's table, as
 // openspec/changes/fast-suite/proof/direct-entries.txt confirms it, less the exceptions it reports), each of the six hubs of D-8 has one,
-// and every hook script has a decision: a direct entry or a reason for none. Layer: the data of scripts/test-map.json. Suite: test-suite.
+// and every hook script has a decision: a direct entry or a reason for none; and the devkit template's entry (test-map-named-roadmaps).
+// Layer: the data of scripts/test-map.json. Suite: test-suite.
+
+// The devkit template and the suite tests that read it from the checkout (test-map-named-roadmaps, H-1); T-0 below and T-1 read them.
+const TEMPLATE = 'plugins/openspec/skills/devkit/templates/config.yaml';
+const TEMPLATE_READERS = [
+  `${HOOKS}/deliver-check-cli${TEST_EXT}`,
+  `${HOOKS}/guard${TEST_EXT}`,
+  `${SETUP}/github-setup${TEST_EXT}`,
+  `${SETUP}/setup-block${TEST_EXT}`,
+];
 
 // Stems; each is plugins/openspec/hooks/<stem> plus the test extension.
 const DIRECT_ENTRIES = {
   'archive-links.mjs': ['archive-links'],
   'change-loop.mjs': [
     'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
-    'change-loop-release-note', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-state-listing', 'change-state-stages', 'stage-models-retry',
+    'change-loop-release-note', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-state-listing', 'change-state-since', 'change-state-stages', 'stage-models-retry',
     'stage-models-table', 'train-head-gate', 'version-pin',
   ],
   'compozy-driver.mjs': ['compozy-driver'],
@@ -2355,7 +2382,7 @@ const DIRECT_ENTRIES = {
   'project-loop.mjs': ['project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start'],
   'release-merge.mjs': ['release-merge'],
   'request-file.mjs': ['request-file'],
-  'roadmap-loop.mjs': ['roadmap-board', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-sessions', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'stage-models-roadmap'],
+  'roadmap-loop.mjs': ['change-state-since', 'roadmap-board', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-sessions', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-overlaps', 'stage-models-roadmap'],
   'run-file.mjs': ['roadmap-loop-conductor', 'roadmap-loop-sessions'], // roadmap-run-preopens-sessions D-15
   'standing-answers.mjs': ['standing-answers'],
   'status-line.mjs': ['status-line'],
@@ -2363,18 +2390,23 @@ const DIRECT_ENTRIES = {
   'tick-gate.mjs': ['tick-gate'],
   // delivery-train-boarding runs none of train-loop.mjs's functions beyond loading: its class leaves it out of the key, so of every direct entry.
   'train-head.mjs': ['train-head', 'train-head-gate'],
-  'train-loop.mjs': ['delivery-train-after', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next', 'train-head'],
+  'train-loop.mjs': ['delivery-train-after', 'delivery-train-after-citations', 'delivery-train-after-real-run', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-depart-failures', 'delivery-train-next', 'train-head'],
 };
 // The hook scripts with no direct entry, each with its reason (D-R4).
 const NO_DIRECT = {
   'test-tmp.mjs': 'a shared helper (S3) with no files key',
 };
+// The direct entries of keys outside the hooks folder, each by its full path.
+const OTHER_DIRECT_ENTRIES = { [TEMPLATE]: TEMPLATE_READERS };
 
 test('fast-suite AC-8 the repository\'s map gives each hook script its direct entry', () => {
   const found = suiteScript.readTestMap(REPO_ROOT);
   assert.equal(found.error, undefined, found.error);
   const { map } = found;
-  const expected = Object.fromEntries(Object.entries(DIRECT_ENTRIES).map(([script, stems]) => [`${HOOKS}/${script}`, stems.map((name) => `${HOOKS}/${name}${TEST_EXT}`).sort()]));
+  const expected = {
+    ...Object.fromEntries(Object.entries(DIRECT_ENTRIES).map(([script, stems]) => [`${HOOKS}/${script}`, stems.map((name) => `${HOOKS}/${name}${TEST_EXT}`).sort()])),
+    ...OTHER_DIRECT_ENTRIES,
+  };
   assert.deepEqual(map.direct, expected);
   for (const hub of ['change-loop.mjs', 'deliver-check.mjs', 'guard.mjs', 'flow-check.mjs', 'train-loop.mjs', 'delivery-row.mjs']) {
     assert.ok((map.direct?.[`${HOOKS}/${hub}`] ?? []).length > 0, `${hub} has a direct entry`);
@@ -2382,6 +2414,70 @@ test('fast-suite AC-8 the repository\'s map gives each hook script its direct en
   const scripts = readdirSync(join(REPO_ROOT, HOOKS)).filter((name) => name.endsWith('.mjs') && !name.endsWith(TEST_EXT) && !/(?:^|-)fixtures\.mjs$/.test(name));
   const undecided = scripts.filter((name) => !Object.hasOwn(DIRECT_ENTRIES, name) && !Object.hasOwn(NO_DIRECT, name));
   assert.deepEqual(undecided, [], 'a new hook script needs a direct entry or a NO_DIRECT reason');
+});
+
+// ---------------------------------------------------------------- test-map-named-roadmaps: the devkit template and roadmap-named (AC-1 to AC-4)
+// Invariant: the devkit template selects exactly the four suite tests that read it from the checkout, in the full and the direct tier, never
+// the whole suite; roadmap-named.test.mjs sits in the tier its measure alone gives. Layer: the data of scripts/test-map.json, read through the
+// pure functions selectTests and sharedUses of scripts/test-suite.mjs. Suite: test-suite.
+
+// The selection `node scripts/test-suite.mjs --own-files [--direct]` makes for the own paths `own` over the repository's map.
+const realSelection = (map, listed, own, tier) => suiteScript.selectTests({
+  own,
+  map: { slow: [], shared: {}, files: {}, scanners: [], direct: {}, ...map },
+  suite: listed,
+  exists: (path) => existsSync(join(REPO_ROOT, path)),
+  uses: suiteScript.sharedUses(REPO_ROOT, { shared: {}, ...map }, listed),
+  tier,
+});
+// A test reads the template by its path, whole or joined.
+const READS_TEMPLATE = /templates\/config\.yaml|['"]templates['"],\s*['"]config\.yaml['"]/;
+
+test('test-map-named-roadmaps AC-1 AC-4 the devkit template selects exactly its four readers in the full and the direct tier, never the whole suite', () => {
+  const found = suiteScript.readTestMap(REPO_ROOT);
+  assert.equal(found.error, undefined, found.error);
+  const { map } = found;
+  const listed = suiteFiles(REPO_ROOT);
+  const readersBy = { kind: 'files', files: TEMPLATE_READERS.map((file) => ({ file, by: [TEMPLATE] })) };
+  for (const tier of ['full', 'direct']) {
+    assert.deepEqual(realSelection(map, listed, [TEMPLATE], tier), readersBy, `the ${tier} tier`);
+  }
+  assert.deepEqual(map.files[TEMPLATE], TEMPLATE_READERS);
+  assert.deepEqual(map.direct[TEMPLATE], TEMPLATE_READERS);
+  const self = `${HOOKS}/test-suite${TEST_EXT}`;
+  const readers = listed.filter((file) => file !== self && READS_TEMPLATE.test(readFileSync(join(REPO_ROOT, file), 'utf8')));
+  assert.deepEqual([...readers].sort(), TEMPLATE_READERS, 'every suite test that reads the template is listed by its key');
+});
+
+// roadmap-named.test.mjs and its measure alone (H-5): at fast-suite's per-file bound (ADR 0037) or under, it leaves `slow` for the
+// direct entries of the six script keys whose files list it; above, it stays in `slow`.
+const ROADMAP_NAMED = `${HOOKS}/roadmap-named${TEST_EXT}`;
+// openspec/changes/test-map-named-roadmaps/proof/roadmap-named-alone-idle.txt (task 2.1): 172.8 s alone at concurrency 3, one-minute load 6.77 before and 4.39 after, on 8 cores.
+const ROADMAP_NAMED_SECONDS = 172.8;
+const FAST_FILE_LIMIT = 120;
+// The exact keys whose files list roadmap-named.test.mjs and that have a direct entry.
+const ROADMAP_NAMED_DIRECT_KEYS = ['change-loop.mjs', 'deliver-check.mjs', 'delivery-row.mjs', 'guard.mjs', 'roadmap-loop.mjs', 'status-line.mjs'].map((script) => `${HOOKS}/${script}`);
+
+test('test-map-named-roadmaps AC-3 roadmap-named.test.mjs sits in the tier its measure alone gives', () => {
+  const found = suiteScript.readTestMap(REPO_ROOT);
+  assert.equal(found.error, undefined, found.error);
+  const { map } = found;
+  const listed = suiteFiles(REPO_ROOT);
+  const moved = ROADMAP_NAMED_SECONDS <= FAST_FILE_LIMIT;
+  assert.equal(map.slow.includes(ROADMAP_NAMED), !moved, `slow holds roadmap-named.test.mjs exactly when its ${ROADMAP_NAMED_SECONDS} s pass ${FAST_FILE_LIMIT} s`);
+  const listing = Object.keys(map.files).filter((key) => !key.endsWith('/') && map.files[key].includes(ROADMAP_NAMED)).sort();
+  const withDirect = listing.filter((key) => map.direct?.[key]);
+  assert.deepEqual(withDirect, ROADMAP_NAMED_DIRECT_KEYS, 'a new exact key that lists it and has a direct entry needs a decision');
+  const naming = Object.keys(map.direct ?? {}).filter((key) => map.direct[key].includes(ROADMAP_NAMED)).sort();
+  assert.deepEqual(naming, moved ? ROADMAP_NAMED_DIRECT_KEYS : [], 'the direct entries that name it');
+  const selects = (own, tier) => {
+    const selection = realSelection(map, listed, own, tier);
+    return selection.kind === 'files' && selection.files.some(({ file }) => file === ROADMAP_NAMED);
+  };
+  for (const key of moved ? listing : ROADMAP_NAMED_DIRECT_KEYS) {
+    assert.equal(selects([key], 'direct'), moved, `${key} selects it in the direct tier`);
+  }
+  assert.equal(selects([`${HOOKS}/test-fixtures.mjs`], 'full'), moved, 'test-fixtures.mjs selects it through S3 exactly when it is not slow');
 });
 
 // ---- fast-suite: where the gates run (D-16) ----
@@ -2639,6 +2735,53 @@ test('train-failure-record AC-9 a test file does not see DEVKIT_TRAIN_REPORT_DIR
     assert.equal(out.code, 0, either(out));
     assert.deepEqual(JSON.parse(readFileSync(join(marks, 'seen.json'), 'utf8')), { has: false }, `set to ${JSON.stringify(value)}`);
   }
+});
+
+// ---------------------------------------------------------------- report-listener-warning
+// Invariant: a report run's output holds no listener-limit warning and still holds every other warning; a run with the run's reporter alone is
+// started as before (report-listener-warning). Layer: `runFile` of `scripts/test-suite.mjs`, through a copy of the script (`tree`, `run`,
+// `reportRun`). Suite: test-suite.
+const LISTENER_WARNING = /MaxListenersExceededWarning|--trace-warnings/;
+
+test('train-failure-record AC-9 report-listener-warning AC-1 with the folder set, a failing file\'s output and its fallback error hold no listener warning', async () => {
+  const load = `${HOOKS}/load${TEST_EXT}`;
+  const root = tree({
+    [load]: "throw new Error('broke at load');\n",
+    [R_GOOD]: probe({ name: 'report probe passes quietly' }),
+  });
+  const { out, report } = await reportRun(root);
+  assert.equal(out.code, 1, either(out));
+  assert.doesNotMatch(either(out), LISTENER_WARNING);
+  assert.deepEqual(report.tests.map((t) => [t.file, t.name]), [[load, null]]);
+  assert.doesNotMatch(report.tests[0].error, LISTENER_WARNING);
+});
+
+test('train-failure-record AC-9 report-listener-warning AC-2 with the folder set, another warning still shows', async () => {
+  const root = tree({ [R_GOOD]: probe({ name: 'report probe warns', body: "process.emitWarning('x', 'OtherWarning');" }) });
+  const { out } = await reportRun(root);
+  assert.equal(out.code, 0, either(out));
+  assert.match(either(out), /OtherWarning: x/);
+  assert.doesNotMatch(either(out), /MaxListenersExceededWarning/);
+});
+
+test('train-failure-record AC-9 report-listener-warning AC-3 with no folder and no judged file the runner\'s arguments are as before; with either the warning is off', async () => {
+  const marks = tmpFolder('devkit-suite-marks-');
+  const body = "writeFileSync(join(process.env.PROBE_MARKS, 'argv.json'), JSON.stringify(process.execArgv));";
+  const root = tree({ [R_GOOD]: probe({ name: 'report probe records its arguments', body }) });
+  const argv = () => JSON.parse(readFileSync(join(marks, 'argv.json'), 'utf8'));
+  const env = { PROBE_MARKS: marks };
+
+  const plain = await run(root, [], { env });
+  assert.equal(plain.code, 0, either(plain));
+  assert.deepEqual(argv().filter((arg) => arg.startsWith('--disable-warning')), []);
+
+  const reported = await reportRun(root, [], { env });
+  assert.equal(reported.out.code, 0, either(reported.out));
+  assert.ok(argv().includes('--disable-warning=MaxListenersExceededWarning'), JSON.stringify(argv()));
+
+  const judged = await run(root, [R_GOOD, '--test-name-pattern=^report probe'], { env }); // a file named under a name filter is judged
+  assert.equal(judged.code, 0, either(judged));
+  assert.ok(argv().includes('--disable-warning=MaxListenersExceededWarning'), JSON.stringify(argv()));
 });
 
 // ---------------------------------------------------------------- own-files-deleted-path: the base reader (D-3, D-8 layer B)

@@ -5,17 +5,19 @@
 
 import type { PanelsReadError, PanelsRoadmap, PanelsRound, PanelsView } from '../types'
 import { MOCK } from './look'
-import { actingCount, archivedCut, inlineTitle, inProgressSum, stageCount, stageMarks, whoActs } from './model'
+import { actingCount, archivedCut, boardCounts, inlineTitle, inProgressSum, stageCount, stageMarks, whoActs } from './model'
 import type { Board, StateEntry } from './model'
 import type { Glyph, Press, Row } from './rows'
 import type { PanelText } from './text'
 
 /** What the builder needs besides the view: the pane's clock, whether a read is under way, and the lists unfolded. */
-export type RoadmapCtx = { now: number; busy: boolean; unfolded: Readonly<Record<string, boolean>> }
+export type RoadmapCtx = { now: number; busy: boolean; unfolded: Readonly<Record<string, boolean>>; machine?: string }
 
 /** How long after a read the next one is due (D-12), for a view that does not say. */
 const TICK_MS = 5 * 60_000
 const MINUTE_MS = 60_000
+const HOUR_MS = 60 * MINUTE_MS
+const DAY_MS = 24 * HOUR_MS
 /** The archived ids an unfolded list shows (D-7 #17). */
 const ARCHIVED_SHOWN = 20
 /** The glyph of a line in progress: green when Claude acts, the accent when the owner does, grey when its state was never read. */
@@ -37,6 +39,18 @@ export const footerLine = (v: PanelsView, text: PanelText, now: number, busy: bo
   if (v.refreshedAt === undefined) return text.footer.notRead
   const next = v.nextAt ?? v.refreshedAt + TICK_MS
   return text.footer.updated(Math.floor((now - v.refreshedAt) / MINUTE_MS), Math.max(0, Math.ceil((next - now) / MINUTE_MS)))
+}
+
+/** How long a state has lasted (change-state-time D-7): none for no or an unreadable `since`; `agora`/`now` under a minute, then whole minutes, hours, days. */
+export const sinceLabel = (since: string | null, now: number, text: PanelText): string | undefined => {
+  if (since === null) return undefined
+  const began = Date.parse(since)
+  if (Number.isNaN(began)) return undefined
+  const elapsed = now - began
+  if (elapsed < MINUTE_MS) return text.since.now
+  if (elapsed < HOUR_MS) return text.since.minutes(Math.floor(elapsed / MINUTE_MS))
+  if (elapsed < DAY_MS) return text.since.hours(Math.floor(elapsed / HOUR_MS))
+  return text.since.days(Math.floor(elapsed / DAY_MS))
 }
 
 /** The states of the view by id, without the time each was read. */
@@ -85,13 +99,17 @@ const pending = (char: string): Glyph => ({ char, color: MOCK.pending })
 /** The press of a line of this clone under In progress: that change's panel (D-6). A line on another machine has none. */
 export const changePress = (id: string): Press => ({ key: `change:${id}`, action: { kind: 'change', id } })
 
-/** One line under In progress (D-7 #11 to #13), its state's error line above it; a line of this clone presses to its change's panel. */
+/** The Open press of a card of this clone: the same panel its id's press shows (the pane has no way to switch sessions). */
+export const openPress = (id: string): Press => ({ key: `open:${id}`, action: { kind: 'change', id } })
+
+/** One line under In progress (D-7 #11 to #13), its state's error line above it; a line of this clone presses to its change's panel and carries its machine row. */
 const inProgressRows = (
   p: string,
   line: PanelsRoadmap['groups']['inProgress'][number],
   v: PanelsView,
   states: Readonly<Record<string, StateEntry>>,
   text: PanelText,
+  ctx: RoadmapCtx,
 ): Row[] => {
   const key = `${p}:line:${line.id}`
   if (line.machine !== null) {
@@ -102,13 +120,15 @@ const inProgressRows = (
   const rows: Row[] = error === undefined ? [] : [{ kind: 'caption', key: `${key}:error`, text: errorLine(text, error, line.id) }]
   const state = states[line.id]
   const press = changePress(line.id)
+  const machine = { text: ctx.machine ?? text.roadmap.thisMachine, open: { label: text.roadmap.open, press: openPress(line.id) } }
   // a line whose state was never read: no dots, no stage count, no who-acts text (D-13)
-  if (state === undefined) return [...rows, { kind: 'line', key, glyph: pending(IN_PROGRESS), text: line.id, strong: true, press }]
+  if (state === undefined) return [...rows, { kind: 'line', key, glyph: pending(IN_PROGRESS), text: line.id, strong: true, press, machine }]
   const who = whoActs(state) ?? 'claude'
   const done = stageCount(state.stages, state.stage)
   const phase = state.phase !== null && line.phases !== null ? `, ${text.roadmap.phase(state.phase, line.phases)}` : ''
   const stage = state.stageTitle === null ? '' : `${inlineTitle(state.stageTitle)}${phase} · `
   const marks = stageMarks(state.stages, state.stage)
+  const since = sinceLabel(state.since, ctx.now, text)
   rows.push({
     kind: 'line',
     key,
@@ -117,9 +137,11 @@ const inProgressRows = (
     strong: true,
     ...(done !== undefined && state.stages !== null ? { right: text.roadmap.stages(done, state.stages.length) } : {}),
     sub: `${stage}${text.now.who[who]}`,
+    ...(since !== undefined ? { time: { text: since, who } } : {}),
     ...(marks.length > 0 ? { marks } : {}),
     ...(who === 'owner' ? { tint: true } : {}),
     press,
+    machine,
   })
   return rows
 }
@@ -135,7 +157,10 @@ const boardRows = (r: PanelsRoadmap, i: number, board: Board, v: PanelsView, sta
     { kind: 'text', key: `${p}:count`, text: t.count(r.archived, r.total) },
     { kind: 'caption', key: `${p}:places`, text: r.places === null ? t.noRun : t.places(r.places) },
   )
-  if (i === 0) rows.push(nowBox(board, states, text), space(`${p}:after-now`))
+  if (i === 0) {
+    const c = boardCounts(board, states)
+    rows.push(nowBox(board, states, text), { kind: 'text', key: 'counts', text: t.counts(c.delivered, c.working, c.forYou, c.inLine, c.afterAnother) }, space(`${p}:after-now`))
+  }
   // the strip (D-7 #9): a round with no line is a note and is dropped; the heading counts the complete rounds of those left, and a
   // wagon is drawn for each open one in file order, or one line when none is open; no round left draws neither heading nor strip
   const withLines = r.rounds.filter(round => round.total > 0)
@@ -149,7 +174,7 @@ const boardRows = (r: PanelsRoadmap, i: number, board: Board, v: PanelsView, sta
   const g = r.groups
   const n = g.inProgress.length
   rows.push(space(`${p}:in-progress`), { kind: 'heading', key: `${p}:in-progress:heading`, text: t.inProgress, right: r.places === null ? `${n}` : t.ofPlaces(n, r.places) })
-  for (const line of g.inProgress) rows.push(...inProgressRows(p, line, v, states, text))
+  for (const line of g.inProgress) rows.push(...inProgressRows(p, line, v, states, text, ctx))
 
   rows.push(space(`${p}:ready`), { kind: 'heading', key: `${p}:ready:heading`, text: t.ready, right: `${g.ready.length}` })
   g.ready.forEach((l, j) => rows.push({ kind: 'line', key: `${p}:ready:${l.id}`, glyph: pending(PENDING), text: l.id, ...(j === 0 ? { right: t.nextInLine } : {}) }))
@@ -182,6 +207,10 @@ export const roadmapRows = (v: PanelsView, text: PanelText, ctx: RoadmapCtx): Ro
     if (board.roadmaps.length === 0) rows.push({ kind: 'text', key: 'no-roadmap', text: text.noRoadmap })
     const states = statesOf(v)
     board.roadmaps.forEach((r, i) => rows.push(...boardRows(r, i, board, v, states, text, ctx)))
+    if (board.roadmaps.length > 0) {
+      const c = boardCounts(board, states)
+      rows.push(space('owes'), { kind: 'text', key: 'owes', text: text.roadmap.owes(c.forYou, c.working) })
+    }
     rows.push(space('help', 2), { kind: 'heading', key: 'help', text: text.helpLink.label, right: text.helpLink.hint, dim: true, press: { key: 'help', action: { kind: 'help' } } })
   }
   rows.push(space('footer'), { kind: 'foot', key: 'footer', text: footerLine(v, text, ctx.now, ctx.busy) })

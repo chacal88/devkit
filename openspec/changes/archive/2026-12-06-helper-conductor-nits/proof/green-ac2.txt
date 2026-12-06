@@ -1,0 +1,18 @@
+start plugins/openspec/hooks/change-loop-next.test.mjs
+=== plugins/openspec/hooks/change-loop-next.test.mjs
+✔ helper-conductor-nits AC-2 G1 a re-hand whose open task starts gate: or GATE: ends blocked gate-form, naming the task (1.675667ms)
+✔ helper-conductor-nits AC-2 G2 a re-hand whose open task starts Gate : ends blocked gate-form, as before this change (0.226958ms)
+✔ helper-conductor-nits AC-2 G3 a re-hand whose open task starts Gate: ends no-progress, not gate-form (0.229667ms)
+✔ helper-conductor-nits AC-2 G4 a re-hand whose open task starts Gatehouse ends no-progress, as before this change (0.221875ms)
+✔ helper-conductor-nits AC-2 G5 the checker reads neither near-miss as a gate (0.318583ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.118625
+=== plugins/openspec/hooks/change-loop-next.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/change-loop-next.test.mjs
+suite: 1 files, 5 tests, 5 pass, 0 fail, 0.1s, concurrency 3

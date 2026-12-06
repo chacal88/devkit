@@ -1177,6 +1177,31 @@ test('sessions T-35 hand-off: the typed session of an items run hands nothing; a
   assert.deepEqual([sub.decision, sub.why], ['allow', 'subagent']);
 });
 
+// Invariant (merge of origin/main, overlap-mediator H-9 joined with D-11): the read-only overlap mediator is handed by a driver's session (a tick's or an item's) holding its change's claim, with that change's brief, outside the stages; the typed session of an items run, an item's session with no claim or with another change's brief hands it no more than any role. Layer: `roadmapAgentDecision`. Suite: this file.
+test('sessions T-35 hand-off: an item\'s session with a claim hands the overlap mediator with its change\'s brief, allowed as mediator, and nothing is marked under way', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  itemsRun(root, { claims: { a: mineClaim() } });
+  const mediate = (id) => `Change ${id} (devkit script), stage overlap: mediate group a+b.\n{"key":"a+b"}`;
+  for (const type of ['devkit-openspec:overlap-mediator', 'overlap-mediator']) {
+    const d = agentOf(lkAgentInput(root, itemRun(), type, mediate('a')));
+    assert.deepEqual([d.decision, d.why, d.change], ['allow', 'mediator', 'a'], type);
+  }
+  assert.deepEqual(fileOf(root).inflight, {}, 'nothing is marked under way');
+  const other = agentOf(lkAgentInput(root, itemRun(), 'devkit-openspec:overlap-mediator', mediate('b')));
+  assert.deepEqual([other.decision, other.why, other.change], ['refuse', 'other-change', 'b'], 'another change\'s brief');
+});
+
+test('sessions T-35 hand-off: the typed session of an items run and an item\'s session with no claim hand the overlap mediator no more than a stage role', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  const brief = 'Change a (devkit script), stage overlap: mediate group a+b.\n{"key":"a+b"}';
+  itemsRun(root, { claims: { a: mineClaim() } });
+  const typed = agentOf(lkAgentInput(root, lkRun(2), 'devkit-openspec:overlap-mediator', brief));
+  assert.deepEqual([typed.decision, typed.why], ['refuse', 'conducted'], 'the typed session');
+  itemsRun(root, { claims: {} });
+  const none = agentOf(lkAgentInput(root, itemRun(), 'devkit-openspec:overlap-mediator', brief));
+  assert.deepEqual([none.decision, none.why], ['refuse', 'no-claim'], 'an item\'s session with no live claim');
+});
+
 test('sessions T-35 hand-off: the typed session of an ended items run is no conducted run: it is not refused as conducted', () => {
   const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
   itemsRun(root, { ended: { why: 'done', at: minutes(-1), task: null } });

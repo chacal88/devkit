@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "session": "wrefused-conductor",
+  "places": 2,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [],
+  "held": false,
+  "holding": null,
+  "placed": {},
+  "updatedAt": "2026-12-06T14:55:07.963Z",
+  "occupied": {
+    "wr-refused": {
+      "at": "2026-12-06T14:20:10.152Z"
+    },
+    "wr-allowed": {
+      "at": "2026-12-06T14:47:46.860Z"
+    }
+  },
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "task": null,
+  "ended": {
+    "why": "stopped",
+    "at": "2026-12-06T14:55:07.952Z",
+    "task": "devkit-roadmap-tick-wrefused-scratch-6b19726f"
+  },
+  "queue": [
+    "wr-refused",
+    "wr-allowed"
+  ],
+  "claims": {},
+  "holds": {
+    "wr-refused": {
+      "kind": "blocked",
+      "at": "2026-12-06T14:24:13.039Z",
+      "recheckAt": null,
+      "params": {
+        "why": "no-progress"
+      }
+    },
+    "wr-allowed": {
+      "kind": "blocked",
+      "at": "2026-12-06T14:54:25.892Z",
+      "recheckAt": null,
+      "params": {
+        "why": "ceiling"
+      }
+    }
+  },
+  "ownerWaits": {
+    "wr-refused": {
+      "gate": "decision",
+      "questions": [
+        "The change wr-refused stopped: the implementation came back with nothing changed. Nothing more runs until this is sorted out."
+      ],
+      "request": null,
+      "summary": null,
+      "at": "2026-12-06T14:24:13.039Z",
+      "shown": [],
+      "pushedAt": "2026-12-06T14:24:28.252Z"
+    },
+    "wr-allowed": {
+      "gate": "decision",
+      "questions": [
+        "The change wr-allowed stopped: the code review reached its limit of failures in a row (2). Nothing more runs until this is sorted out."
+      ],
+      "request": null,
+      "summary": null,
+      "at": "2026-12-06T14:54:25.892Z",
+      "shown": [],
+      "pushedAt": "2026-12-06T14:54:44.662Z"
+    },
+    "@run": {
+      "gate": "task-left",
+      "questions": [
+        "devkit-roadmap-tick-wrefused-scratch-6b19726f"
+      ],
+      "request": null,
+      "summary": null,
+      "at": "2026-12-06T14:55:07.952Z",
+      "shown": [],
+      "pushedAt": null
+    }
+  },
+  "train": null,
+  "capacity": {
+    "suites": 1,
+    "gates": 2,
+    "concurrency": 4,
+    "at": "2026-12-06T14:19:41.874Z"
+  },
+  "liveChecked": {}
+}

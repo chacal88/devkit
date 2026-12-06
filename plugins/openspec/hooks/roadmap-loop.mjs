@@ -7,7 +7,7 @@
 // pack's hook modules.
 //
 // The conductor's verbs (helper-conductor D-5 to D-25): `tick --session <id>`, `tick-recorded`, `helper-next`, `helper-release`, `request`, `answer`, `owner-waits`, `owner-watch`, `answered`, `pushed`,
-// `record-delegated`, `siblings`, `train-end`, `precheck`, `skip`, `live-check` and `test-run`; see their functions below.
+// `record-delegated`, `siblings`, `overlaps`, `overlap-record`, `train-end`, `precheck`, `skip`, `live-check` and `test-run`; see their functions below.
 //
 // Subcommands: `run` (the owner's arguments on standard input), `next [--after <id>=<key>]... [--start-anyway]` (the decision of a run that records no task), `status`, `draft`,
 // `reply <key>`, `wait --change <id> [--interval <s>]`, `hold [--interval <s>]`, `checkout --change <id> --machines <json>` (the worktree of a change placed on another machine, remote-worker D-8),
@@ -21,7 +21,7 @@
 //   lines      - `classifyLines` of the roadmap, in file order,
 //   actions    - { <id>: the action `change-loop.nextAction` returned } for each open change,
 //   inflight   - { <id>: { kind: 'agent' | 'wait', stage, agentType, at } } the stages and waits under way,
-//   declared   - { <id>: { state: 'blocked' | 'waiting-for-owner', why, params } } the ends the session declared,
+//   declared   - { <id>: { state: 'blocked' | 'waiting-for-owner', why, params, at } } the ends the session declared, `at` the ISO time each was declared (change-state-time D-4; an older record has none),
 //   announced  - { <id>: <event key> }, starting - [ids], held, asking - the run's bookkeeping,
 //   after      - { <id>: <progress key> } the stages that just came back (their `actions` were read with that key),
 //   occupied, queued, waits - the places held, the changes waiting for one and the wait loops of the run's file,
@@ -29,14 +29,14 @@
 //   wheres     - { <id>: where it stopped } and phaseTotals - { <id>: phases of tasks.md } for the lines that name them,
 //   unfinished - [{ id, where }] every unfinished change, for the board's "outside the roadmap".
 
-import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';
 import { basename, dirname, join, relative } from 'node:path';
 import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue } from './run-file.mjs';
+import { overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue } from './run-file.mjs';
 import { taskIdOf, promptOf, isTaskIdOf } from './tick-gate.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { waitForSlot, releaseSlots } from './test-slots.mjs';
@@ -48,7 +48,7 @@ import { OFFLINE_GH } from './merge-setup.mjs';
 import {
   render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, archivedDates, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, stateEntryOf, stateFactsOf, runFactsOf, PLAN_NOT_HELD, partOfStage,
   HOOKS_DIR, OWNER_STEP, modelsOf, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, withLockFile, HELD_TEXT,
-  loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction, NAME, refreshBase, knownChange,
+  MESSAGES, loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction, NAME, refreshBase, knownChange,
 } from './change-loop.mjs';
 import { readiness, liveRuns, startRun, pauseRun, resumeRun, cancelRun, pendingRequests, CHANGE_LOOP } from './compozy-driver.mjs';
 
@@ -933,7 +933,9 @@ const refusal = (why, change, reason) => ({ decision: 'refuse', why, change, rea
 
 // The hand-offs of a conducted run (D-11): the typed session hands nothing; a tick's or an item's session (`isDriver`) hands only a role of its claimed change's script, or the read-only
 // researcher of the check before an opening, with the brief naming that change; with no live claim it hands nothing.
+// The overlap mediator (overlap-mediator H-9) is read-only too: a tick's session hands it one group of its claimed change's roadmap run, outside the stages, and nothing is marked under way.
 const RESEARCHER = 'codebase-researcher';
+const MEDIATOR = 'devkit-openspec:overlap-mediator';
 function conductedAgent(input, isDriver, state, change, file) {
   if (!isDriver) return refusal('conducted', change, 'in a conducted /devkit roadmap run the scheduled ticks drive every change: this session hands nothing');
   const claimed = claimOfSession(state, input.session_id);
@@ -943,6 +945,7 @@ function conductedAgent(input, isDriver, state, change, file) {
   if (change !== id) return refusal('other-change', change, `this tick's session claimed ${id}: hand work only with the brief of ${id}, not ${change}`);
   const type = input.tool_input?.subagent_type;
   if (typeof type === 'string' && type.replace(/^devkit-core:/, '') === RESEARCHER) return allow('precheck', change);
+  if (type === MEDIATOR || type === 'overlap-mediator') return allow('mediator', change);
   const decision = handOffFor(input, change, { command: 'roadmap' });
   if (decision.decision === 'allow') {
     const entry = { kind: 'agent', stage: STAGE_OF.exec(input.tool_input?.prompt)?.[1] ?? null, agentType: type, at: new Date().toISOString() };
@@ -1173,7 +1176,7 @@ const USAGE = 'usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machin
   + '| push --change <id> --what grill|plan|open --lang <l> '
   + '| tick --session <id> [--lang <l>] [--load-limit <p>] | tick-recorded --change <id> --gate <g> | owner-wait --change <id> --gate <g> --question <q>... | helper-next --change <id> --session <id> [--after <progress key>] | helper-release --change <id> '
   + '| request --change <id> --gate <g> --file <draft> | answer --change <id> --request <n> --by owner|delegated [--line <k>] --words <text> | owner-waits [--session <id>] | owner-watch --session <id> [--interval <seconds>] '
-  + '| answered --change <id>|@train|@run --gate <g> [--roadmap <name>] | pushed --change <id>|@train|@run --gate <g> [--roadmap <name>] | record-delegated --change <id> --gate <g> | siblings --change <id> [--order <text>] '
+  + '| answered --change <id>|@train|@run --gate <g> [--roadmap <name>] | pushed --change <id>|@train|@run --gate <g> [--roadmap <name>] | record-delegated --change <id> --gate <g> | siblings --change <id> [--order <text>] | overlaps --change <id> [--lang <l>] [--load-limit <p>] | overlap-record --change <id> --group <key> --file <path> [--lang <l>] [--load-limit <p>] '
   + '| train-end --kind departed|merged|owner|base-red [--change <id> --why red|conflict]... | precheck --change <id> | skip --change <id> --source <file:line> | live-check --change <id> --head <sha> '
   + '| test-run (--change <id> | --train) --kind suite|gate -- <command> | -- <program> <arg>... '
   + '| compozy-start --lang <l> --load-limit <p> (the owner\'s arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>';
@@ -1955,7 +1958,7 @@ const nameInvalidEnd = (id, lang, root) => ({
 // In the run `run` (held under its lock): the hold, the owner's line and the release of `helperEnd`'s blocked row, and the `declared` entry; returns the printed end.
 function recordNameInvalid(run, id, end, now) {
   helperEnd(run, id, end, { now, standing: null });
-  run.declared[id] = { state: 'blocked', why: 'cannot-open', params: { error: end.reply } };
+  run.declared[id] = { state: 'blocked', why: 'cannot-open', params: { error: end.reply }, at: now };
   return end;
 }
 
@@ -2051,7 +2054,7 @@ export function helperNext(cwd, id, { env = process.env, lang = 'pt-BR', after =
     if (run.claims[id]) run.claims[id].heartbeat = now;
     if (standIn) { // a change no checkout holds: the base's word, recorded as an opening's hold is
       printed = helperEnd(run, id, standIn, { now, standing });
-      if (onBase === 'folder') run.declared[id] = { state: 'blocked', why: 'base-only', params: { base: defaultBase(base) } };
+      if (onBase === 'folder') run.declared[id] = { state: 'blocked', why: 'base-only', params: { base: defaultBase(base) }, at: now };
       return run;
     }
     if (opening) { // the change is not open yet: its opening, or the hold that says why not (D-13: always on this machine, never `--machine`)
@@ -2305,41 +2308,247 @@ const SIBLING_ROOTS = ['plugins/', 'docs/', 'scripts/', 'openspec/specs/'];
 const SIBLINGS_MAX = 200;
 const DEFAULT_ORDER = 'the second to reach its pull request merges the base first';
 
+// The backticked tokens of one line, in order, each with a trailing `:<n>` or `:<n>-<m>` cut. An unclosed backtick ends the line's scan.
+function backtickTokens(line) {
+  const tokens = [];
+  let at = 0;
+  for (;;) {
+    const open = line.indexOf('`', at);
+    const close = open < 0 ? -1 : line.indexOf('`', open + 1);
+    if (close < 0) break;
+    tokens.push(line.slice(open + 1, close).replace(/:\d+(?:-\d+)?$/, ''));
+    at = close + 1;
+  }
+  return tokens;
+}
+
+// A token with a folder in it that sits under a known root or exists at the base.
+const isRepoPath = (token, main) => /^[\w.@-]+(?:\/[\w.@-]+)+\/?$/.test(token) && !token.includes('..') && (SIBLING_ROOTS.some((r) => token.startsWith(r)) || existsSync(join(main, token)));
+
 // The repository paths a `tasks.md` names in backticks: a token with a folder in it that sits under a known root or exists at the base. An unclosed backtick ends its line's scan.
 export function pathsOfTasks(text, main) {
   const found = new Set();
   for (const line of String(text ?? '').split(/\r?\n/)) {
-    let at = 0;
-    for (;;) {
-      const open = line.indexOf('`', at);
-      const close = open < 0 ? -1 : line.indexOf('`', open + 1);
-      if (close < 0) break;
-      const token = line.slice(open + 1, close).replace(/:\d+(?:-\d+)?$/, '');
-      at = close + 1;
-      if (!/^[\w.@-]+(?:\/[\w.@-]+)+\/?$/.test(token) || token.includes('..')) continue;
-      if (SIBLING_ROOTS.some((r) => token.startsWith(r)) || existsSync(join(main, token))) found.add(token);
-    }
+    for (const token of backtickTokens(line)) if (isRepoPath(token, main)) found.add(token);
   }
   return [...found];
 }
 
-// `siblings --change <id> [--order <text>]` (D-20): the queued changes whose `tasks.md` names a path `<id>`'s also names, with the shared paths, and the line the approval adds.
+// A change's plan as the sibling order reads it (H-1): the text of its `tasks.md`, or null when the folder or the file cannot be read, and its spec deltas, `{ capability, text }`
+// sorted by capability (none while `tasks` is null). The only place of this module that reads a change's `tasks.md`.
+function planOf(start, id) {
+  let dir;
+  let tasks;
+  try {
+    dir = locateChange(locate(start, id).root, id)?.dir;
+    tasks = dir ? readFileSync(join(dir, 'tasks.md'), 'utf8') : null;
+  } catch { return { tasks: null, specs: [] }; }
+  if (tasks === null) return { tasks, specs: [] };
+  const specs = [];
+  try {
+    for (const entry of readdirSync(join(dir, 'specs'), { recursive: true })) {
+      const rel = String(entry).split('\\').join('/');
+      if (rel !== 'spec.md' && !rel.endsWith('/spec.md')) continue;
+      specs.push({ capability: rel.slice(0, Math.max(0, rel.length - '/spec.md'.length)), text: readFileSync(join(dir, 'specs', rel), 'utf8') });
+    }
+  } catch { /* no spec delta, or one that cannot be read, names no requirement */ }
+  return { tasks, specs: specs.sort((x, y) => (x.capability < y.capability ? -1 : x.capability > y.capability ? 1 : 0)) };
+}
+
+const EDIT_SET_FIELDS = ['paths', 'functions', 'requirements', 'tests', 'keys'];
+const SCRIPT_PATH = /\.(?:mjs|cjs|js|py|sh)$/;
+const TEST_PATH = /(?:\.test\.(?:mjs|js)|(?:^|\/)test_[^/]+\.py)$/;
+const unique = (items) => [...new Set(items)];
+const sorted = (items) => unique(items).sort();
+
+// What a plan edits (H-2): `paths` (the repository paths its `tasks.md` names, plus the path part of every `<path>#<name>` token), `functions` (`<path>#<name>`, and `<name>()` once per script
+// path of its line), `requirements` (`<capability>: <name>` of each requirement a spec delta adds, modifies, removes or renames, outside fences), `tests` (the paths that are test files)
+// and `keys` (the tokens that are keys of `keys`). All empty when `tasks` is null. `paths` keeps the order `pathsOfTasks` gives (the line of today's siblings output); the others are sorted.
+export function editSetsOf({ tasks, specs, main, keys }) {
+  if (tasks === null || tasks === undefined) return { paths: [], functions: [], requirements: [], tests: [], keys: [] };
+  const known = new Set(keys);
+  const hashed = [];
+  const functions = [];
+  const found = [];
+  for (const line of String(tasks).split(/\r?\n/)) {
+    const linePaths = [];
+    const calls = [];
+    for (const token of backtickTokens(line)) {
+      if (known.has(token)) found.push(token);
+      const named = /^([^#]+)#([A-Za-z_$][\w$]*)$/.exec(token);
+      if (named && isRepoPath(named[1], main)) {
+        hashed.push(named[1]);
+        functions.push(`${named[1]}#${named[2]}`);
+        linePaths.push(named[1]);
+      } else if (isRepoPath(token, main)) linePaths.push(token);
+      else if (/^[A-Za-z_$][\w$]*\(\)$/.test(token)) calls.push(token.slice(0, -2));
+    }
+    for (const name of calls) for (const p of linePaths) if (SCRIPT_PATH.test(p)) functions.push(`${p}#${name}`);
+  }
+  const paths = unique([...pathsOfTasks(tasks, main), ...hashed]);
+  const requirements = [];
+  for (const { capability, text } of specs ?? []) {
+    let fenced = false;
+    for (const line of String(text ?? '').split(/\r?\n/)) {
+      if (line.startsWith('```')) { fenced = !fenced; continue; }
+      if (fenced) continue;
+      const named = /^### Requirement: (.+)$/.exec(line) ?? /^- FROM: `### Requirement: (.+)`\s*$/.exec(line);
+      if (named && named[1].trim() !== '') requirements.push(`${capability}: ${named[1].trim()}`);
+    }
+  }
+  return { paths, functions: sorted(functions), requirements: sorted(requirements), tests: paths.filter((p) => TEST_PATH.test(p)).sort(), keys: sorted(found) };
+}
+
+// `siblings --change <id> [--order <text>]` (D-20, H-3): the queued changes whose plan edits an entry `<id>`'s also edits (a path, a function, a requirement, a test file or a message key), with the shared
+// entries, and the line the approval adds. It reads nothing of the run file but its queue.
 function siblingsCmd(args, ctx) {
   const opts = parseOpts(args, { values: ['--change', '--order', '--lang', '--load-limit'] });
   if (!opts.value['--change'] || opts.positional.length) throw new LoopUsageError(USAGE);
   const id = changeIdOf('--change', opts.value['--change']);
   const start = rootOf(ctx.cwd);
   const main = mainRoot(start);
-  const tasksOf = (change) => {
-    try { const dir = locateChange(locate(start, change).root, change)?.dir; return dir ? readFileSync(join(dir, 'tasks.md'), 'utf8') : ''; } catch { return ''; }
-  };
-  const mine = pathsOfTasks(tasksOf(id), main);
+  const keys = Object.keys(MESSAGES.en);
+  const setsOf = (change) => editSetsOf({ ...planOf(start, change), main, keys });
+  const mine = setsOf(id);
   const queue = readRun(runFileOfChange(start, id)).queue;
-  const siblings = queue.filter((other) => other !== id).map((other) => ({ change: other, paths: pathsOfTasks(tasksOf(other), main).filter((p) => mine.includes(p)) })).filter((x) => x.paths.length > 0);
+  const siblings = queue.filter((other) => other !== id).map((other) => {
+    const theirs = setsOf(other);
+    return { change: other, ...Object.fromEntries(EDIT_SET_FIELDS.map((f) => [f, mine[f].filter((entry) => theirs[f].includes(entry))])) };
+  }).filter((x) => EDIT_SET_FIELDS.some((f) => x[f].length > 0));
   const order = opts.value['--order'] ?? DEFAULT_ORDER;
-  const text = siblings.map((x) => `${x.change} (${x.paths[0]}${x.paths.length > 1 ? `, +${x.paths.length - 1} more` : ''})`).join(', ');
+  const itemsOf = (x) => [...x.paths, ...x.functions, ...x.requirements, ...x.keys];
+  const text = siblings.map((x) => { const items = itemsOf(x); return `${x.change} (${items[0]}${items.length > 1 ? `, +${items.length - 1} more` : ''})`; }).join(', ');
   const line = siblings.length === 0 ? null : Array.from(`- Siblings: ${text}; order: ${order}`).slice(0, SIBLINGS_MAX).join('');
   return { code: 0, stdout: json({ version: 1, change: id, siblings, line }), stderr: '' };
+}
+
+// ---------------------------------------------------------------- the overlap groups (overlap-mediator H-4 to H-8)
+
+const GROUP_FIELDS = ['functions', 'requirements', 'tests', 'keys'];
+
+// The first 16 hexadecimal characters of the SHA-256 of a member's four sets (H-6): what the run file's entry remembers of a plan.
+export function fingerprintOf(sets) {
+  return createHash('sha256').update(JSON.stringify(GROUP_FIELDS.map((f) => sets[f]))).digest('hex').slice(0, 16);
+}
+
+// The groups of changes that share an entry of the four sets (H-4), pure. `sets` is { <id>: { functions, requirements, tests, keys } }; two ids are joined when they share an entry
+// of any of them (never a path alone); a group is a joined component of two or more ids: { key, members, shared }, sorted by key.
+export function overlapGroups(sets) {
+  const ids = Object.keys(sets).sort();
+  const holders = new Map();
+  for (const id of ids) for (const f of GROUP_FIELDS) for (const entry of sets[id][f] ?? []) {
+    const k = `${f}\n${entry}`;
+    if (!holders.has(k)) holders.set(k, []);
+    holders.get(k).push(id);
+  }
+  const parent = Object.fromEntries(ids.map((id) => [id, id]));
+  const root = (id) => { let at = id; while (parent[at] !== at) at = parent[at]; return at; };
+  for (const members of holders.values()) for (const other of members.slice(1)) parent[root(other)] = root(members[0]);
+  const components = new Map();
+  for (const id of ids) { const r = root(id); if (!components.has(r)) components.set(r, []); components.get(r).push(id); }
+  const groups = [];
+  for (const members of components.values()) {
+    if (members.length < 2) continue;
+    const shared = Object.fromEntries(GROUP_FIELDS.map((f) => [f, sorted(members.flatMap((id) => sets[id][f] ?? []).filter((entry) => members.filter((id) => (sets[id][f] ?? []).includes(entry)).length >= 2))]));
+    groups.push({ key: members.join('+'), members, shared });
+  }
+  return groups.sort((x, y) => (x.key < y.key ? -1 : x.key > y.key ? 1 : 0));
+}
+
+// Whether a queued change is no longer a member of a group (H-5), pure: its hold is archived or skipped, it has no change folder or no `tasks.md`, or its next stage is the retro (its pull request merged).
+export function memberLeft({ hold, folder, tasks, part }) {
+  return hold === 'archived' || hold === 'skipped' || folder === false || tasks === false || part === 'close';
+}
+
+const OVERLAP_MAP_MAX = 4000;
+const OVERLAP_OUTCOME = 'Outcome: mediated';
+
+// The entries of the overlaps file that no longer serve (H-7), pure: the sorted keys of the entries whose key is no current group's and that no current group without an entry of its own
+// (`!Object.hasOwn(map, group.key)`) holds two or more of the members of. An entry a changed group still needs stays as that group's `prior` until its own map is recorded.
+export function staleOverlaps(map, groups) {
+  const current = new Set(groups.map((g) => g.key));
+  const needy = groups.filter((g) => !Object.hasOwn(map, g.key));
+  return Object.keys(map).filter((key) => !current.has(key) && !needy.some((g) => map[key].members.filter((m) => g.members.includes(m)).length >= 2)).sort();
+}
+
+// The queue's groups as they stand now (H-7, H-8), with nothing written: the run file's queue and holds, the overlaps file's map, each queued id's sets (`setsOf`, the caller's reading through `planOf` and
+// `editSetsOf`), the ids that left dropped, and `overlapGroups` of the rest. The part of a change's next stage is read only for an id whose sets share an entry with another's, and only while its hold has not made it leave.
+function overlapState(start, id, ctx, lang, setsOf) {
+  const runFile = runFileOfChange(start, id);
+  const file = overlapFilePath(runFile);
+  const run = readRun(runFile);
+  const overlaps = readOverlaps(file);
+  const all = Object.fromEntries(run.queue.map((other) => [other, setsOf(other)]));
+  const sharing = new Set(overlapGroups(all).flatMap((g) => g.members));
+  const folderOf = (other) => { try { return Boolean(locateChange(locate(start, other).root, other)); } catch { return false; } };
+  const partOf = (other) => {
+    try {
+      const action = nextAction(start, other, { env: ctx.env, lang, gh: ctx.gh, openspec: ctx.openspec });
+      return partOfStage(locate(start, other), other, action.stage);
+    } catch { return null; }
+  };
+  const sets = {};
+  for (const other of run.queue) {
+    const hold = run.holds[other]?.kind ?? null;
+    const gone = hold === 'archived' || hold === 'skipped';
+    const left = memberLeft({ hold, folder: folderOf(other), tasks: EDIT_SET_FIELDS.some((f) => all[other][f].length > 0), part: gone || !sharing.has(other) ? null : partOf(other) });
+    if (!left) sets[other] = all[other];
+  }
+  return { file, overlaps, sets, groups: overlapGroups(sets) };
+}
+
+// `overlaps --change <id>` (H-7): the groups of the queue that hold `<id>`, which of them need a mediator, and the overlaps file's entries that no current group needs any more, deleted under its lock.
+function overlapsCmd(args, ctx) {
+  const opts = parseOpts(args, { values: ['--change', '--lang', '--load-limit'] });
+  if (!opts.value['--change'] || opts.positional.length) throw new LoopUsageError(USAGE);
+  const id = changeIdOf('--change', opts.value['--change']);
+  const lang = normalizeLang(opts.value['--lang']);
+  const start = rootOf(ctx.cwd);
+  const main = mainRoot(start);
+  const keys = Object.keys(MESSAGES.en);
+  const setsOf = (change) => editSetsOf({ ...planOf(start, change), main, keys });
+  const { file, overlaps, sets, groups } = overlapState(start, id, ctx, lang, setsOf);
+  let removed = [];
+  if (staleOverlaps(overlaps, groups).length) updateOverlaps(file, (cur) => { removed = staleOverlaps(cur, groups); for (const key of removed) delete cur[key]; return cur; }, { times: LOCK });
+  const current = new Set(groups.map((g) => g.key));
+  const entries = Object.entries(overlaps).filter(([key]) => !current.has(key)).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0));
+  const printed = groups.filter((g) => g.members.includes(id)).map((g) => {
+    const prints = Object.fromEntries(g.members.map((m) => [m, fingerprintOf(sets[m])]));
+    const differs = (entry) => g.members.filter((m) => !entry.members.includes(m) || entry.fingerprints[m] !== prints[m]);
+    const own = overlaps[g.key];
+    const base = { key: g.key, members: g.members, shared: g.shared, edits: Object.fromEntries(g.members.map((m) => [m, Object.fromEntries(GROUP_FIELDS.map((f) => [f, sets[m][f]]))])) };
+    if (own) { const moved = differs(own); return { ...base, mediate: moved.length > 0, why: moved.length > 0 ? 'moved' : null, moved, prior: own.map }; }
+    const earlier = entries.find(([, entry]) => entry.members.filter((m) => g.members.includes(m)).length >= 2);
+    if (earlier) return { ...base, mediate: true, why: 'moved', moved: differs(earlier[1]), prior: earlier[1].map };
+    return { ...base, mediate: true, why: 'new', moved: [], prior: null };
+  });
+  return { code: 0, stdout: json({ version: 1, change: id, groups: printed, removed }), stderr: '' };
+}
+
+// `overlap-record --change <id> --group <key> --file <path>` (H-8): the mediator's reply, taken only when it ends with its outcome line and `<key>` is a current group of `<id>`, written as the group's entry.
+function overlapRecordCmd(args, ctx) {
+  const opts = parseOpts(args, { values: ['--change', '--group', '--file', '--lang', '--load-limit'] });
+  if (!opts.value['--change'] || !opts.value['--group'] || !opts.value['--file'] || opts.positional.length) throw new LoopUsageError(USAGE);
+  const id = changeIdOf('--change', opts.value['--change']);
+  const key = opts.value['--group'];
+  const lang = normalizeLang(opts.value['--lang']);
+  let text;
+  try { text = readFileSync(opts.value['--file'], 'utf8'); } catch { throw new LoopUsageError(`overlap-record cannot read ${opts.value['--file']}`); }
+  if (text.trim() === '') throw new LoopUsageError('overlap-record: the file is blank');
+  if (text.length > OVERLAP_MAP_MAX) throw new LoopUsageError(`overlap-record: the file holds more than ${OVERLAP_MAP_MAX} characters`);
+  const lines = text.split('\n').map((l) => l.replace(/\r$/, ''));
+  while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+  if (lines[lines.length - 1] !== OVERLAP_OUTCOME) throw new LoopUsageError(`overlap-record: the last line of the file must be exactly ${OVERLAP_OUTCOME}`);
+  const start = rootOf(ctx.cwd);
+  const main = mainRoot(start);
+  const keys = Object.keys(MESSAGES.en);
+  const setsOf = (change) => editSetsOf({ ...planOf(start, change), main, keys });
+  const { file, sets, groups } = overlapState(start, id, ctx, lang, setsOf);
+  const group = groups.find((g) => g.key === key && g.members.includes(id));
+  if (!group) throw new LoopUsageError(`overlap-record: ${key} is not a current group of ${id}`);
+  const entry = { members: group.members, fingerprints: Object.fromEntries(group.members.map((m) => [m, fingerprintOf(sets[m])])), map: lines.slice(0, -1).join('\n').trim(), at: new Date().toISOString() };
+  updateOverlaps(file, (cur) => { cur[key] = entry; for (const old of staleOverlaps(cur, groups)) delete cur[old]; return cur; }, { times: LOCK }); // the entry this group superseded goes once its new map is in
+  return { code: 0, stdout: json({ version: 1, change: id, group: key, recorded: true }), stderr: '' };
 }
 
 // ---------------------------------------------------------------- the train's dispatch (helper-conductor D-21)
@@ -2787,7 +2996,8 @@ function replyCmd(args, ctx) {
   if (!params.id) throw new LoopUsageError(`${key} needs --param id=<change>`);
   changeIdOf('--param id', params.id);
   const { id, why, ...rest } = params;
-  const declared = state === 'blocked' ? { state, why, params: rest } : { state, why: key, params: { ...rest, gate: row.gate } };
+  const at = new Date().toISOString(); // change-state-time D-4: the time the end was declared, the time its state began
+  const declared = state === 'blocked' ? { state, why, params: rest, at } : { state, why: key, params: { ...rest, gate: row.gate }, at };
   updateRun(runFileOfChange(findRoot(ctx.cwd) ?? ctx.cwd, id), (run) => { run.declared[id] = declared; delete run.inflight[id]; return run; }, { sleep: ctx.lockSleep });
   return { code: 0, stdout: `devkit-end: ${id} ${state}\n${text}\n`, stderr: '' };
 }
@@ -2924,6 +3134,8 @@ export function main(argv, opts = {}) {
     if (sub === 'skip') return skipCmd(rest, ctx);
     if (sub === 'train-end') return trainEndCmd(rest, ctx);
     if (sub === 'siblings') return siblingsCmd(rest, ctx);
+    if (sub === 'overlaps') return overlapsCmd(rest, ctx);
+    if (sub === 'overlap-record') return overlapRecordCmd(rest, ctx);
     if (sub === 'request') return requestCmd(rest, ctx);
     if (sub === 'answer') return answerCmd(rest, ctx);
     if (sub === 'owner-wait') return ownerWaitCmd(rest, ctx);

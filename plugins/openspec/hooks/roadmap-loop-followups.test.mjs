@@ -10,6 +10,7 @@ import {
   roadmapText, projectWith, cmd, doRun, doNext, doStatus, jsonOf, runFileOf, stateOf, putRun, events, addOpen,
 } from './test-fixtures.mjs';
 import * as guardModule from './guard.mjs';
+import { planDigest } from './deliver-check.mjs';
 import { nextAction, render, MESSAGES, HOOKS_DIR } from './change-loop.mjs';
 import * as changeLoopModule from './change-loop.mjs';
 import * as loopModule from './roadmap-loop.mjs';
@@ -20,7 +21,7 @@ import {
   lkRun, lkAgentInput, BRIEF, PLANNER_TYPE, UP_TO_READINESS, lkProject,
   withTmp, stopOf, lkHook, lkEdit, lkBash, skillMd, sectionOf, deadPid,
   lockFileOf, AT, upGitEnv, sd, implAct,
-  upChange, approve, upBase, gateLine, upPushed, PUSH_OPTS, conductedRun, helperNextOf,
+  upChange, approve, upBase, gateLine, upPushed, PUSH_OPTS, conductedRun, helperNextOf, PLAN_FILES,
 } from './roadmap-loop-fixtures.mjs';
 import { fakeGitFile, realGit, spawnNode } from '../../../scripts/git-fake.mjs';
 
@@ -922,6 +923,58 @@ test('upfront AC-7 helper-next: the plan approval waits with no place and the dr
   const a = helperNextOf(root, 'a');
   assert.deepEqual([a.kind, a.stage, a.icon], ['agent', 'implementation', '🛠️'], 'the approval was written: the change goes on');
   assert.deepEqual(Object.keys(stateOf(root).occupied), ['a'], 'and takes the place');
+});
+
+// lite-plan-approval T10 (D-9). Invariant (AC-6): the roadmap loop routes the short script's plan approval by the loop's `why`, as the full script's: `helper-next`
+// of a conducted run on a flow 3 `devkit-lite` change asks the approval with no place and the short reply; a delegation in openspec/standing-answers.md answers
+// its request through `record-delegated`; once approval.md records the plan the change goes on. No edit of roadmap-loop.mjs or the CompozyOS kit.
+// Layer: the roadmap loop's `helper-next` and `record-delegated` over the change loop. Suite: roadmap-loop-followups.
+function liteUpChange({ files = {}, run = conductedRun(['a'], { places: 1 }) } = {}) {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b'), { config: 'schema: devkit-lite\nship:\n  devkit-lite: pr\n' });
+  git(root, 'checkout', '-q', '-b', 'a');
+  const c0 = git(root, 'rev-parse', 'HEAD');
+  const dir = 'openspec/changes/a';
+  const planned = { [`${dir}/.openspec.yaml`]: 'schema: devkit-lite\nx-devkit-flow: 3\n' };
+  for (const stage of ['requirements', 'proposal', 'specs', 'tasks']) {
+    planned[`${dir}/${PLAN_FILES[stage]}`] = `<!-- devkit-stage ${stage} result=passed attempt=1 commit=${c0} -->\n${stage === 'tasks' ? '# Tasks\n\n- [ ] 1.1 a\n' : `# ${stage}\n`}`;
+  }
+  put(root, { ...planned, ...files });
+  commitAll(root, 'plan a');
+  putRun(root, run);
+  return root;
+}
+const approveByPlan = (root) => {
+  const dir = join(root, 'openspec', 'changes', 'a');
+  put(root, { 'openspec/changes/a/approval.md': `<!-- devkit-stage approval result=passed attempt=1 commit=none -->\n# Plan approval: a\n\n- Status: APPROVED\n- Plan: ${planDigest(dir)}\n` });
+  commitAll(root, 'approve a');
+};
+
+test('lite-plan-approval T10 helper-next: a flow 3 lite change waits at the plan approval with the short reply and no place, and goes on once it is recorded', () => {
+  const root = liteUpChange();
+  const held = helperNextOf(root, 'a');
+  assert.deepEqual([held.kind, held.end.state, held.end.why, held.stage], ['end', 'waiting-for-owner', 'waiting-approval', 'approval']);
+  assert.equal(held.reply, render('en', 'short-plan-written', { id: 'a' }));
+  assert.equal(held.detail.readiness, null);
+  assert.match(held.detail.plan, /^sha256:[0-9a-f]{12}$/);
+  assert.equal(stateOf(root).occupied?.a, undefined, 'a gate takes no place');
+  approveByPlan(root);
+  putRun(root, conductedRun(['a'], { places: 1 }));
+  const a = helperNextOf(root, 'a');
+  assert.deepEqual([a.kind, a.stage], ['agent', 'implementation'], 'the approval was recorded: the change goes on');
+  assert.deepEqual(Object.keys(stateOf(root).occupied), ['a'], 'and takes the place');
+});
+
+test('lite-plan-approval T10 record-delegated: a delegation in the standing answers answers the plan approval request of a flow 3 lite change', () => {
+  const root = liteUpChange({ files: { 'openspec/standing-answers.md': '## Delegations\n- approval: delegated to Kaue: "approve plans"\n' } });
+  assert.equal(helperNextOf(root, 'a').end.why, 'waiting-approval');
+  const draft = join(tmpFolder('devkit-lite-approval-draft-'), 'draft.md');
+  writeFileSync(draft, '# Request: approve the plan of a\n\n## Question\n- Do you approve the plan?\n\n## Summary\nOne line.\n\n## Recommendation\nApprove it.\n');
+  const asked = cmd(root, ['request', '--change', 'a', '--gate', 'approval', '--file', draft, ...FLAGS]);
+  assert.equal(asked.code, 0, asked.stdout + asked.stderr);
+  const r = cmd(root, ['record-delegated', '--change', 'a', '--gate', 'approval', ...FLAGS]);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.equal(jsonOf(r.stdout).words, 'delegated to Kaue in openspec/standing-answers.md:2: "approve plans"');
+  assert.match(readFileSync(join(root, 'openspec', 'changes', 'a', 'requests', '1-approval.answer.md'), 'utf8'), /^<!-- devkit-answer by=delegated line=2 at=\S+ -->\n## Answer\ndelegated to Kaue/);
 });
 
 test('upfront AC-8 helper-next: a plan stage waits for an unarchived dependency with ⏳', () => {

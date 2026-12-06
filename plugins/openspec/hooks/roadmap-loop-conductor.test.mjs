@@ -868,7 +868,7 @@ const siblingsOf = (root, id = 'a', extra = []) => jsonOf(cmd(root, ['siblings',
 test('conductor AC-17 siblings: a queued change that names a path of this change\'s tasks is listed with the shared paths, and the approval line is given', () => {
   const root = siblingWorld({ a: TASKS('plugins/openspec/hooks/guard.mjs', 'docs/a.md'), b: TASKS('plugins/openspec/hooks/guard.mjs', 'docs/a.md', 'docs/b.md'), c: TASKS('scripts/other.mjs') });
   const out = siblingsOf(root);
-  assert.deepEqual(out.siblings, [{ change: 'b', paths: ['plugins/openspec/hooks/guard.mjs', 'docs/a.md'] }]);
+  assert.deepEqual(out.siblings, [{ change: 'b', paths: ['plugins/openspec/hooks/guard.mjs', 'docs/a.md'], functions: [], requirements: [], tests: [], keys: [] }]);
   assert.equal(out.line, '- Siblings: b (plugins/openspec/hooks/guard.mjs, +1 more); order: the second to reach its pull request merges the base first');
   assert.equal(siblingsOf(root, 'a', ['--order', 'b first']).line, '- Siblings: b (plugins/openspec/hooks/guard.mjs, +1 more); order: b first');
   assert.deepEqual(siblingsOf(root, 'c').siblings, [], 'c shares nothing');
@@ -1079,6 +1079,24 @@ test('conductor AC-18 train claim: an idle-old heartbeat with the train lock liv
   claimed((root, dir) => writeLedger(dir, { trainWaiting: { pid: process.pid, clone: '/c', at: ago(1) } }));
 });
 
+// Invariant: a train suite or a train's wait the ledger recorded more than two hours ago is no departure at work, even with its pid alive, so
+// an idle train claim is claimed again; one of a minute is work. Layer: run-file.mjs#trainAtWorkOf through test-slots.mjs#readSlots. Suite: roadmap-loop-conductor.
+test('helper-conductor-nits AC-1 T1 a @train suite or a trainWaiting taken more than two hours ago by a live pid is no work, and the next tick claims the idle train again', () => {
+  for (const entry of [{ suite: { owner: '@train', pid: process.pid, clone: '/c', at: ago(180) } }, { trainWaiting: { pid: process.pid, clone: '/c', at: ago(180) } }]) {
+    const { root } = conducted(['[ ] a', '[ ] b'], '2');
+    const { dir, env } = stateEnv();
+    boardedWithTrain(root, { claim: idleClaim(), hold: null });
+    writeLedger(dir, entry);
+    assert.equal(RUN_FILE.trainAtWorkOf(root, env), false, JSON.stringify(entry));
+    const t = ticked(tick(root, 'T2', [], { env }));
+    assert.equal(t.claim?.train, true, JSON.stringify(t));
+  }
+  const { root } = conducted(['[ ] a']);
+  const { dir, env } = stateEnv();
+  writeLedger(dir, { suite: { owner: '@train', pid: process.pid, clone: '/c', at: ago(1) } });
+  assert.equal(RUN_FILE.trainAtWorkOf(root, env), true, 'a minute old is work');
+});
+
 test("conductor AC-18 train claim: mergeGate, the sweep and the stop's end read an idle train claim as no train under way", () => {
   const { env } = stateEnv();
   const gate = (train) => {
@@ -1266,7 +1284,9 @@ test('conductor AC-19 helper-next: a change its worktree archived on chore/archi
   assert.equal(run.ownerWaits['item-b'].gate, 'decision');
   assert.equal(run.ownerWaits['item-b'].questions.length, 1);
   assert.match(run.ownerWaits['item-b'].questions[0], /openspec\/changes\/item-b/);
-  assert.deepEqual(run.declared['item-b'], { state: 'blocked', why: 'base-only', params: { base: 'main' } });
+  const { at: declaredAt, ...declaredB } = run.declared['item-b']; // change-state-time D-4: the declared end records the hold's time
+  assert.deepEqual(declaredB, { state: 'blocked', why: 'base-only', params: { base: 'main' } });
+  assert.equal(declaredAt, run.holds['item-b'].at, 'the declared end\'s at is the hold\'s');
   assert.equal(run.claims['item-b'], undefined, 'the claim is released in the same write');
 });
 
@@ -1294,7 +1314,9 @@ test('conductor AC-19 helper-next: a change archived only on the fetched origin,
 const refusedReply = (id, lang = 'en') => render(lang, 'name-invalid', { id });
 const blockedCannotOpen = (root, id) => {
   const run = fileOf(root);
-  return [run.holds[id].kind, run.holds[id].params, run.ownerWaits[id].gate, run.ownerWaits[id].questions, run.declared[id], run.claims[id]];
+  const { at, ...declared } = run.declared[id]; // change-state-time D-4: the declared end records the time of the hold and of the owner line
+  assert.equal(at, run.holds[id].at, `${id}: the declared end's at is the hold's`);
+  return [run.holds[id].kind, run.holds[id].params, run.ownerWaits[id].gate, run.ownerWaits[id].questions, declared, run.claims[id]];
 };
 
 test('conductor AC-19 precheck: an id open refuses (one letter, archive) is blocked cannot-open with the name-invalid reply, its owner line and its declared entry, and its claim released, in one write', () => {
@@ -2004,6 +2026,7 @@ test('conductor skill typed: the typed command loads the session tools, starts t
   assert.doesNotMatch(part, /--change-sessions|--cron\b|install-task|scheduled-tasks/);
 });
 
+// Invariant: a tick runs `tick`, carries out its actions and drives one claimed change with helper-next in the background, and no gate file or request answer is written outside the sweep. Layer: the devkit skill's `## Roadmap` part (plugins/openspec/skills/devkit/SKILL.md). Suite: roadmap-loop-conductor. (helper-conductor-nits AC-3: marks, not sentences)
 test('conductor skill tick: the tick part runs tick, carries out its output and drives one claimed change with helper-next, in the background, ending the turn after each hand-off', () => {
   const part = tickPart();
   assert.match(part, /roadmap-loop\.mjs" tick --session|roadmap-loop\.mjs tick --session/);
@@ -2015,7 +2038,11 @@ test('conductor skill tick: the tick part runs tick, carries out its output and 
   assert.match(part, /end the turn/);
   assert.match(part, /completion notice/);
   assert.match(part, /the sweep/);
-  assert.match(part, /never write a gate file \(`approval\.md`, a retro answer\) or a request answer outside the sweep/i);
+  const sweep = part.split('\n').find((l) => l.includes('record-delegated --change <id> --gate <g>'));
+  assert.ok(sweep, 'the sweep line');
+  const rule = sweep.split('. ').find((x) => x.includes('`approval.md`'));
+  assert.ok(rule, 'the sweep rule');
+  for (const m of ['never', 'gate file', 'answer', 'outside', 'sweep']) assert.ok(rule.includes(m), m);
   assert.match(part, /precheck --change <id>/);
   assert.match(part, /skip --change <id> --source <file:line>/);
   assert.match(part, /siblings --change <id>/);
@@ -2032,6 +2059,7 @@ test('conductor skill tick: the tick part runs tick, carries out its output and 
   assert.match(part, /devkit-roadmap-tick:/);
 });
 
+// Invariant: each end of `train-loop.mjs` maps to its `train-end --kind`; every blocked end, the train setting's refusal included, gives `--kind blocked` with the end's reply. Layer: the devkit skill's `## Roadmap` part (plugins/openspec/skills/devkit/SKILL.md). Suite: roadmap-loop-conductor. (helper-conductor-nits AC-3: marks, not sentences)
 test('conductor skill tick: step 3 maps every train-loop end to its train-end kind', () => {
   const part = tickPart();
   const step = part.slice(part.indexOf('\n3. The train:'), part.indexOf('\n4. The pushes:'));
@@ -2041,32 +2069,52 @@ test('conductor skill tick: step 3 maps every train-loop end to its train-end ki
   assert.match(step, /`train-nothing` gives `--kind merged`/);
   assert.match(step, /`result` of `base-red` gives `--kind base-red`/);
   assert.match(step, /--change <id> --why red\|conflict/);
-  assert.match(step, /`blocked` end of `train-loop\.mjs` \(`train-blocked`, `unreadable` or the train setting's own refusal\) gives `--kind blocked --question "<the end's reply>"`/);
+  const clause = step.split('; ').find((x) => x.includes('`train-blocked`'));
+  assert.ok(clause, 'the blocked clause');
+  for (const m of ['`blocked`', '`unreadable`', '`train-loop.mjs`', 'setting', 'refusal', '--kind blocked --question "<the end\'s reply>"']) assert.ok(clause.includes(m), m);
   for (const kind of ['departed', 'merged', 'owner', 'base-red', 'blocked']) assert.ok(step.includes(`--kind ${kind}`), kind);
 });
 
+// Invariant: a tick writes the retro's `retro.md` with the Write tool, never the shell, proposals only (no `- Answer:` line, header `result=pending`), and answers only after `record-delegated`. Layer: the devkit skill's `## Roadmap` part (plugins/openspec/skills/devkit/SKILL.md). Suite: roadmap-loop-conductor. (helper-conductor-nits AC-3: marks, not sentences)
 test("conductor skill tick: the retro's retro.md is written with the Write tool, proposals only", () => {
   const part = tickPart();
-  assert.match(part, /the change's `retro\.md` is written with the Write tool, never through the shell/);
-  assert.match(part, /the proposals only, with no `- Answer:` line and the header `result=pending`/);
-  assert.match(part, /the owner's answers or a delegation's are written only after the `record-delegated` action/);
+  const line = part.split('\n').find((l) => l.includes('`retro.md`'));
+  assert.ok(line, 'the retro line');
+  for (const m of ['never', 'only']) assert.ok(line.includes(m), m);
+  const order5 = ['`retro.md`', 'Write tool', 'shell', 'proposals', '`- Answer:`', 'result=pending', '`record-delegated`'];
+  for (const m of order5) assert.ok(line.includes(m), m);
+  for (let i = 1; i < order5.length; i++) assert.ok(line.indexOf(order5[i - 1]) < line.indexOf(order5[i]), `${order5[i - 1]} before ${order5[i]}`);
 });
 
+// Invariant: an action is reported with `--after` only after its last tool call has returned, never in the message of that call. Layer: the devkit skill's `## Roadmap` part (plugins/openspec/skills/devkit/SKILL.md). Suite: roadmap-loop-conductor. (helper-conductor-nits AC-3: marks, not sentences)
 test('conductor skill tick: an action is reported with --after only after its last tool call returned', () => {
   const part = tickPart();
-  assert.match(part, /An action is reported with `--after` only after its last tool call has returned, never in the same message as that call/);
+  const line = part.split('\n').find((l) => l.includes('helper-next --change <id> --session <session> --after <progressKey>') && l.includes('`--after`'));
+  assert.ok(line, 'the helper-next line');
+  for (const m of ['only', 'never']) assert.ok(line.includes(m), m);
+  const order6 = ['`--after`', 'reported', 'last', 'tool call', 'returned', 'same message'];
+  for (const m of order6) assert.ok(line.includes(m), m);
+  for (let i = 1; i < order6.length; i++) assert.ok(line.indexOf(order6[i - 1]) < line.indexOf(order6[i]), `${order6[i - 1]} before ${order6[i]}`);
 });
 
+// Invariant: a precheck answer `name-invalid` releases the claim, writes the owner's line and ends the drive with nothing more run. Layer: the devkit skill's `## Roadmap` part (plugins/openspec/skills/devkit/SKILL.md). Suite: roadmap-loop-conductor. (helper-conductor-nits AC-3: marks, not sentences)
 test('conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run', () => {
   const item = tickPart().split('\n').find((l) => l.includes('run `precheck --change <id>'));
   assert.ok(item, 'the precheck item');
-  assert.match(item, /`\{ blocked: 'name-invalid' \}`: the claim is released and the owner's line written; end the drive, running nothing more/);
+  const [n, b] = ["`{ blocked: 'name-invalid' }`", "`{ blocked: 'branch-taken' }`"];
+  assert.ok(item.includes(n) && item.includes(b), 'both precheck answers');
+  const clause = item.slice(item.indexOf(n), item.indexOf(b));
+  assert.ok(clause.length > 0, 'the name-invalid clause');
+  for (const m of ['released', 'line', 'drive', 'nothing']) assert.ok(clause.includes(m), m);
 });
 
+// Invariant: a delegation the session does not record gets no `record-delegated` and no `tick-recorded` call, the tick runs once more, and the same action again ends the turn. Layer: the devkit skill's `## Roadmap` part (plugins/openspec/skills/devkit/SKILL.md). Suite: roadmap-loop-conductor. (helper-conductor-nits AC-3: marks, not sentences)
 test('conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more', () => {
   const item = tickPart().split('\n').find((l) => l.includes('`action.kind` `record-delegated`'));
   assert.ok(item, 'the record-delegated item');
-  assert.match(item, /A delegation the session does not record \(it judges the standing answer is not the owner's\) is left as it is, with no `record-delegated` and no `tick-recorded` call: run the tick once more, which goes on to the queue; if that tick hands the same action again, end the turn\./);
+  const sentence = item.split('. ').find((x) => x.includes('no `record-delegated`') && x.includes('no `tick-recorded`'));
+  assert.ok(sentence, 'the not-recorded sentence');
+  for (const m of ['delegation', 'once', 'queue', 'again', 'turn']) assert.ok(sentence.includes(m), m);
 });
 
 test('conductor skill tick: the tick part reads whole as a file at the note\'s path, with no skill-dir or setting placeholder', () => {
@@ -2126,7 +2174,7 @@ test('conductor AC-16 rows: stop-plan-approval names the request summary, the de
   assert.match(row, /In a conducted roadmap run the summary is the request's `## Summary`/);
   assert.ok(row.includes('delegated to <who> in openspec/standing-answers.md:<line>: "<quote>"'), 'the delegated words');
   assert.match(row, /written by a tick's session in its sweep, after its `record-delegated` action, never in the drive that reached the gate/);
-  assert.match(row, /`- Siblings: <b> \(<first shared path>\[, \+<k> more\]\); order: <the owner's order, else "the second to reach its pull request merges the base first">`/);
+  assert.match(row, /`- Siblings: <b> \(<first shared path or item>\[, \+<k> more\]\); order: <the owner's order, else "the second to reach its pull request merges the base first">`/);
   assert.match(row, /after the `- Owner's words:` line/);
   assert.match(row, /Never write it from your own reading, from a subagent's report or from a cron-started run without the owner's message, except a gate the standing answers delegate by name, recorded by the tick's session as above/);
   assert.match(row, /up to 200 characters/);

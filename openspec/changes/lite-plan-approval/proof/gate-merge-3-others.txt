@@ -1,0 +1,29 @@
+## python3 scripts/check.py
+all checks passed
+exit 0
+## python3 scripts/gen-catalog.py --check
+exit 0
+## node plugins/compozy/kit/scripts/gen-agents.mjs --check
+21 CompozyOS agents are up to date
+.compozy/: 28 files match kit-manifest.json and 21 agents match their templates
+exit 0
+## claude plugin validate .
+  ❯ ./register.tsx spelled at $.command.register: devkit-panel
+  ❯ ./register.tsx spelled at $.tool.register: status
+  ❯ ./register.tsx env writes: nothing
+  ❯ ./register.tsx env reads: HOME
+  ❯ ./register.tsx state writes: devkit-panel.detail, devkit-panel.isReading, devkit-panel.sessionChange, devkit-panel.shown, devkit-panel.unfolded, devkit-panel.view
+  ❯ ./register.tsx state reads: devkit-panel.detail, devkit-panel.isReading, devkit-panel.sessionChange, devkit-panel.shown, devkit-panel.unfolded, devkit-panel.view
+
+✔ Validation passed
+exit 0
+## node plugins/openspec/hooks/change-loop.mjs merge-check lite-plan-approval --lang pt-BR
+  "change": "lite-plan-approval",
+  "base": "main",
+  "merge": "f3ffccf5a0e53e106ecc47739c7f0f3c1ce2f4fe",
+  "result": "cannot-run",
+  "reds": 0,
+  "errors": null,
+  "error": "the merge-check record was not committed: git commit failed: Command failed: git -C /home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval commit -q -m chore(openspec): merge check of lite-plan-approval -- openspec/changes/lite-plan-approval/merge-check.json"
+}
+exit 0

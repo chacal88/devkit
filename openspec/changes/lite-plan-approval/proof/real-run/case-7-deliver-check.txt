@@ -1,0 +1,26 @@
+$ cd lite-c worktree; timeout 60 node $H/deliver-check.mjs lite-c --json   (before record-approval)
+exit 2
+{
+ "step": "stop-plan-approval",
+ "reason": "no recorded owner approval",
+ "readiness": null,
+ "plan": "sha256:35382cec69b5",
+ "file": "openspec/changes/lite-c/approval.md"
+}
+summary: waiting for the owner's plan approval
+$ record-approval --change lite-c
+{
+  "version": 1,
+  "change": "lite-c",
+  "recorded": "approval",
+  "attempt": 1
+}
+exit 0
+$ deliver-check.mjs lite-c --json   (after)
+exit 2
+{
+ "step": "implement",
+ "reason": "phase 1 has unticked tasks: 1.1, 1.2",
+ "phase": 1
+}
+summary: blocked: item 5

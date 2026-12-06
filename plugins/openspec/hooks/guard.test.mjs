@@ -2308,6 +2308,61 @@ test('conductor AC-22 live-check: every file of this repository\'s delivery.live
   assert.deepEqual(unmapped, [], 'every file of delivery.live is in scripts/test-map.json');
 });
 
+// Invariant: the map key of each fixtures module of the slow-files-split-2 families lists exactly the test files of plugins/openspec/hooks/ that import it, so an edit of the module selects every part that uses it and no other (split-parts-loose-ends AC-1, AC-3).
+// Layer: scripts/test-map.json `files`, against the import lines of the test files. Suite: guard.
+const SPLIT_FIXTURES = ['change-loop-compozy-fixtures.mjs', 'change-loop-declared-fixtures.mjs', 'change-loop-remote-fixtures.mjs', 'change-loop-remote-state-fixtures.mjs'];
+function fixturesKeyProblems(files, importers) {
+  const problems = [];
+  for (const [module, tests] of Object.entries(importers)) {
+    const key = `plugins/openspec/hooks/${module}`;
+    const listed = files[key] ?? [];
+    for (const test of listed) if (!tests.includes(test)) problems.push(`${key} lists ${test}, which does not import it`);
+    for (const test of tests) if (!listed.includes(test)) problems.push(`${key} misses ${test}, which imports it`);
+  }
+  return problems.sort();
+}
+test('split-parts-loose-ends AC-3 fixtures keys: the map key of each split fixtures module lists exactly the test files that import it', () => {
+  const map = JSON.parse(readFileSync(join(repoRoot, 'scripts', 'test-map.json'), 'utf8'));
+  const names = readdirSync(here).filter((name) => name.endsWith('.test.mjs')).sort();
+  const importers = {};
+  for (const module of SPLIT_FIXTURES) {
+    const needle = `from './${module}'`;
+    importers[module] = names.filter((name) => readFileSync(join(here, name), 'utf8').includes(needle)).map((name) => `plugins/openspec/hooks/${name}`);
+    assert.ok(importers[module].length > 0, `${module} has an importer`);
+  }
+  assert.deepEqual(fixturesKeyProblems(map.files, importers), []);
+  const remoteKey = 'plugins/openspec/hooks/change-loop-remote-fixtures.mjs';
+  const worker = 'plugins/openspec/hooks/change-loop-remote-worker.test.mjs';
+  const jira = 'plugins/openspec/hooks/change-loop-remote-jira.test.mjs';
+  const extra = { ...map.files, [remoteKey]: [...map.files[remoteKey].filter((test) => test !== worker), worker] };
+  assert.deepEqual(fixturesKeyProblems(extra, importers), [`${remoteKey} lists ${worker}, which does not import it`]);
+  const short = { ...map.files, [remoteKey]: map.files[remoteKey].filter((test) => test !== jira) };
+  assert.deepEqual(fixturesKeyProblems(short, importers), [`${remoteKey} misses ${jira}, which imports it`]);
+});
+
+// Invariant: every part of the families change-loop-compozy*, change-loop-declared* and change-loop-remote* that reads a live document (openspec/roadmap.md, openspec/config.yaml, docs/adr/) is a file of this repository's delivery.live command (ADR 0044 decision 13; split-parts-loose-ends AC-4).
+// Layer: openspec/config.yaml `devkit.delivery.live`, read by guard.mjs#readLiveSetting, against the parts' source text. Suite: guard.
+const SPLIT_PART = /^change-loop-(?:compozy|declared|remote)(?:-[a-z-]+)?\.test\.mjs$/;
+const LIVE_READ = /readRepo\('(?:openspec', '(?:roadmap\.md|config\.yaml)'|docs', 'adr')|join\(REPO_ROOT, '(?:openspec', '(?:roadmap\.md|config\.yaml)'|docs', 'adr')/;
+function unlistedLiveReaders(liveFiles, readers) {
+  return readers.filter((reader) => !liveFiles.includes(reader)).sort();
+}
+test('split-parts-loose-ends AC-4 live readers: every split part that reads a live document is named by this repository\'s delivery.live command', () => {
+  const { command, problem } = GUARD.readLiveSetting(repoRoot);
+  assert.equal(problem, null);
+  assert.ok(command, 'this repository sets delivery.live');
+  const live = command.split(/\s+/).filter((word) => word.endsWith('.test.mjs'));
+  const readers = readdirSync(here)
+    .filter((name) => SPLIT_PART.test(name) && LIVE_READ.test(readFileSync(join(here, name), 'utf8')))
+    .sort()
+    .map((name) => `plugins/openspec/hooks/${name}`);
+  assert.ok(readers.includes('plugins/openspec/hooks/change-loop-compozy.test.mjs'), 'the readRepo form is read');
+  assert.ok(readers.includes('plugins/openspec/hooks/change-loop-declared-ends.test.mjs'), 'the join(REPO_ROOT form is read');
+  assert.deepEqual(unlistedLiveReaders(live, readers), []);
+  const budget = 'plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs';
+  assert.deepEqual(unlistedLiveReaders(live.filter((file) => file !== budget), readers), [budget]);
+});
+
 test('conductor AC-22 conductedOf: some run file of the clone parses and holds an object task, or items with no end (roadmap-run-preopens-sessions D-1)', () => {
   const root = gitRepo({ config: 'schema: devkit\n' });
   const dir = join(root, '.git', 'devkit');
@@ -2484,18 +2539,47 @@ test('multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph an
   assert.ok(namedRead('plugins', 'openspec', 'README.md').split('\n').some((l) => l.includes('`/devkit roadmap [<name>] [round <k>] [<n>]`')), 'the README names the command form');
 });
 
-// Invariant: the ADRs line holds the multi-roadmaps entry (amends 0003, 0010 and 0013), directly followed by the round-29 entry (amends 0034), each with its number or its unnumbered name; a later entry may follow the round-29 one.
+// guard-adrs-line-pin-order: the D-14 config pin finds each entry by its number or unnumbered name and its leading words,
+// wherever it stands on the ADRs line; an entry between them or after them does not matter.
+const MULTI_ROADMAPS_ENTRY = /^ADR (\[multi-roadmaps\]|\d{4}) several named roadmaps\b/;
+const ROUND_29_ENTRY = /^ADR (\[round-29-link-and-criteria-fixes\]|\d{4}) the numbering of an unnumbered ADR\b/;
+function assertD14Line(line) {
+  const entries = line.split('; ');
+  const roadmaps = entries.find((e) => MULTI_ROADMAPS_ENTRY.test(e));
+  assert.ok(roadmaps, `the multi-roadmaps entry: ${line.slice(-500)}`);
+  assert.ok(roadmaps.includes('amends 0003, 0010 and 0013'), roadmaps);
+  const round29 = entries.find((e) => ROUND_29_ENTRY.test(e));
+  assert.ok(round29, `the round-29 entry: ${line.slice(-500)}`);
+  assert.ok(round29.includes('amends 0034'), round29);
+}
+
+// Invariant: the ADRs line holds the multi-roadmaps entry (amends 0003, 0010 and 0013) and the round-29 entry (amends 0034), each with its number or its unnumbered name, each anywhere on the line (guard-adrs-line-pin-order AC-1).
 // Layer: config text, `openspec/config.yaml`. Suite: guard. (roadmap-named-nits AC-3: keys, not sentences)
 // class E (helper-conductor, ADR 0044 numbered at the merge of origin/main)
-test('multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and then the entry of the round-29 change', () => {
+test('multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and the entry of the round-29 change', () => {
   const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
   // Each ADR carries the placeholder on the branch and a number after the train renumbers it.
-  const entries = line.split('; ');
-  const at = entries.findIndex((e) => /^ADR (\[multi-roadmaps\]|\d{4}) several named roadmaps\b/.test(e));
-  assert.ok(at >= 0, line.slice(-500));
-  assert.ok(entries[at].includes('amends 0003, 0010 and 0013'), entries[at]);
-  assert.match(entries[at + 1] ?? '', /^ADR (\[round-29-link-and-criteria-fixes\]|\d{4}) /);
-  assert.ok(entries[at + 1].includes('amends 0034'), entries[at + 1]);
+  assertD14Line(line);
+});
+
+// Invariant: the D-14 pin depends on the entries' names, not on their places: green with an entry between the two, one at the end, the two
+// reversed and the unnumbered forms; red without either entry or when the round-29 entry no longer amends 0034.
+// Layer: the test file's helper, on sample lines. Suite: guard. (guard-adrs-line-pin-order AC-1 AC-3)
+test('guard-adrs-line-pin-order AC-1 AC-3: the D-14 config pin finds both entries by name, with an entry between them and one at the end', () => {
+  const head = '  ADRs: docs/adr/ (0038 a base merge stales, amends 0025';
+  const roadmaps = 'ADR 0039 several named roadmaps, each run on its own file, amends 0003, 0010 and 0013';
+  const round29 = 'ADR 0040 the numbering of an unnumbered ADR also rewrites its citations, amends 0034';
+  const extra = 'ADR 0041 an extra record, amends 0026';
+  const last = 'ADR 0042 a last record, amends 0017';
+  const between = `${head}; ${roadmaps}; ${extra}; ${round29}; ${last})`;
+  assert.doesNotThrow(() => assertD14Line(between), 'an entry between them and one at the end');
+  assert.doesNotThrow(() => assertD14Line(`${head}; ${round29}; ${extra}; ${roadmaps})`), 'the two in reverse order');
+  const unnumbered = between.replace('ADR 0039', 'ADR [multi-roadmaps]').replace('ADR 0040', 'ADR [round-29-link-and-criteria-fixes]');
+  assert.doesNotThrow(() => assertD14Line(unnumbered), 'the unnumbered forms');
+  assert.doesNotThrow(() => assertD14Line(`${head}; ${roadmaps}; ${round29})`), 'the two side by side at the end');
+  assert.throws(() => assertD14Line(`${head}; ${roadmaps}; ${extra}; ${last})`), assert.AssertionError, 'no round-29 entry');
+  assert.throws(() => assertD14Line(`${head}; ${extra}; ${round29}; ${last})`), assert.AssertionError, 'no multi-roadmaps entry');
+  assert.throws(() => assertD14Line(between.replace('amends 0034', 'amends 0035')), assert.AssertionError, 'the round-29 entry no longer amends 0034');
 });
 
 // Invariant: the ADRs line lists 0039 to 0044 in number order, and the helper-conductor entry (0044, supersedes 0021) ends at a `;` or at
@@ -3254,4 +3338,204 @@ test('roadmap-run-preopens-sessions T-38 train pr: an item\'s session with no li
     const plain = prAs(root, TRAIN_PR, lkTranscript([lkPlain('hello'), lkAssistant()]));
     assert.doesNotMatch(plain.err, TRAIN_REFUSAL, `a plain session is judged by the train's record, ${what}`);
   }
+});
+
+// ---------------------------------------------------------------- lite-plan-approval T7 (D-0, D-8): the short script's plan approval on flow version 3
+// Invariant (AC-2, AC-5): on a `devkit-lite` change that follows flow version 3 product code is closed to the main session and every agent until
+// approval.md says `- Status: APPROVED`, and open after it with no limit by role; a change on flow version 1 or 2, an unpinned change, one whose pin cannot
+// be read and a flow of another script keep code open. Layer: the guard (`violationFor`, the helpers of D-0). Suite: guard.
+const lite3 = { '.openspec.yaml': 'schema: devkit-lite\nskip_specs: true\nx-devkit-flow: 3\n' };
+const liteApproved = { ...lite3, 'approval.md': '# Plan approval: feat\n\n- Status: APPROVED\n- Plan: sha256:0123456789ab\n- Date: 2026-12-06\n' };
+
+test('lite-plan-approval T7 isLiteApprovalFlow: the short script\'s flow with an approval stage only', () => {
+  assert.equal(typeof GUARD.isLiteApprovalFlow, 'function');
+  const flow = (script, ...ids) => ({ script, stages: ids.map((id) => ({ id })) });
+  assert.equal(GUARD.isLiteApprovalFlow(flow('devkit-lite', 'tasks', 'approval')), true);
+  assert.equal(GUARD.isLiteApprovalFlow(flow('devkit-lite', 'tasks')), false, 'flow 1 or 2: no approval stage');
+  assert.equal(GUARD.isLiteApprovalFlow(flow('devkit', 'tasks', 'approval')), false, 'another script with an approval and no readiness');
+  assert.equal(GUARD.isLiteApprovalFlow(null), false);
+  assert.equal(GUARD.isLiteApprovalFlow(undefined), false);
+});
+
+test('lite-plan-approval T7 asksLiteApproval: the pinned flow decides, and an unreadable pin reads as no approval stage', () => {
+  const ask = (files) => { const root = repo({ changes: { feat: files } }); return GUARD.asksLiteApproval(root, changeDir(root, 'feat')); };
+  assert.equal(ask(lite3), true, 'flow 3');
+  assert.equal(ask({ '.openspec.yaml': 'schema: devkit-lite\nx-devkit-flow: 2\n' }), false, 'flow 2');
+  assert.equal(ask(lite), false, 'unpinned reads as flow 1');
+  assert.equal(ask({ '.openspec.yaml': 'schema: devkit-lite\nx-devkit-flow: abc\n' }), false, 'an unreadable pin');
+  assert.equal(ask({ '.openspec.yaml': 'schema: devkit-lite\nx-devkit-flow: 9\n' }), false, 'a flow this checkout does not keep');
+  assert.equal(ask({ '.openspec.yaml': 'schema: devkit\nx-devkit-flow: 2\n' }), false, 'the full script');
+});
+
+test('lite-plan-approval T7 guard: before the approval product code is closed to the main session, tdd-implementer, e2e-tester and a shell redirect', () => {
+  for (const [label, files] of [['no approval.md', lite3], ['not approved', { ...lite3, 'approval.md': '# Plan approval: feat\n\n- Status: NEEDS-REVISION\n' }]]) {
+    const root = repo({ changes: { feat: files } });
+    for (const actor of ['', 'tdd-implementer', 'e2e-tester']) {
+      const r = edit(root, 'src/a.ts', actor);
+      assert.equal(r.code, 2, `${label}: ${actor || 'main session'}`);
+      assert.match(r.err, /change "feat" has no recorded plan approval \(Status: (missing|NEEDS-REVISION)\)\. Product code stays closed until the owner's approval is recorded in openspec\/changes\/feat\/approval\.md\. Run: openspec status --change feat/, label);
+    }
+    assert.equal(edit(root, 'e2e/a.spec.ts', 'e2e-tester').code, 2, `${label}: a test file too`);
+    assert.equal(bash(root, "cat > src/a.js <<'EOF'\nx\nEOF").code, 2, `${label}: a shell redirect`);
+    assert.equal(edit(root, 'openspec/changes/feat/tasks.md').code, 0, `${label}: planning stays open`);
+    assert.equal(edit(root, 'docs/adr/0001-x.md', 'adr-author').code, 0, `${label}: the adr-author's record stays allowed`);
+  }
+});
+
+test('lite-plan-approval T7 guard: after the approval the main session, tdd-implementer and e2e-tester write code', () => {
+  const root = repo({ changes: { feat: liteApproved } });
+  for (const actor of ['', 'tdd-implementer', 'e2e-tester']) assert.equal(edit(root, 'src/a.ts', actor).code, 0, actor || 'main session');
+  assert.equal(bash(root, "cat > src/a.js <<'EOF'\nx\nEOF").code, 0, 'a shell redirect');
+});
+
+test('lite-plan-approval T7 guard: flow 1 or 2, an unpinned change and an unreadable pin keep code open', () => {
+  for (const [label, yaml] of [
+    ['flow 2', 'schema: devkit-lite\nskip_specs: true\nx-devkit-flow: 2\n'], ['flow 1', 'schema: devkit-lite\nskip_specs: true\nx-devkit-flow: 1\n'],
+    ['unpinned', 'schema: devkit-lite\nskip_specs: true\n'], ['an unreadable pin', 'schema: devkit-lite\nskip_specs: true\nx-devkit-flow: abc\n'],
+  ]) {
+    const root = repo({ changes: { feat: { '.openspec.yaml': yaml } } });
+    for (const actor of ['', 'tdd-implementer']) assert.equal(edit(root, 'src/a.ts', actor).code, 0, `${label}: ${actor || 'main session'}`);
+  }
+});
+
+// train-pr-typed-and-roadmap-line: the owner's roadmap-line pull request (a head that differs from the base only by roadmap files) is judged by that, not by the active changes' reviews.
+// Invariant: the head's changed files are all `isRoadmapFile`; an empty diff, any other file, an unreadable comparison or a head that does not exist keep today's judgement. Layer: guard hook, `gh pr create`.
+function roadmapBranchWith(root, name, files, { origin = true } = {}) {
+  if (origin) gitIn(root, 'update-ref', 'refs/remotes/origin/main', 'main');
+  gitIn(root, 'switch', '-c', name);
+  if (Object.keys(files).length) { put(root, files); commitAll(root, `branch ${name}`); }
+  gitIn(root, 'switch', 'main');
+}
+const ROADMAP_PR = (head) => `gh pr create --base main --head ${head} --title t --body b`;
+const SEVERAL = /several active OpenSpec changes \(item-g, item-k\)/;
+
+test('roadmap line pr: a head that changes only roadmap files opens its pull request with two, one or no active change', () => {
+  for (const [label, changes] of Object.entries(activeSets)) {
+    const root = projectOf(changes);
+    roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n', 'openspec/roadmap.md': '# r2\n' });
+    assert.equal(prAs(root, ROADMAP_PR('roadmap-line')).code, 0, `${label} active`);
+  }
+});
+
+test('roadmap line pr: the head from -H, --head= and <owner>:<branch> is judged by its files too', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  for (const flag of ['-H roadmap-line', '--head=roadmap-line', '--head me:roadmap-line']) {
+    assert.equal(prAs(root, `gh pr create --base main ${flag} --title t --body b`).code, 0, flag);
+  }
+});
+
+test('roadmap line pr: one file outside the roadmap files keeps the several-changes refusal and, with one active change, the review refusal', () => {
+  const two = projectOf(activeSets.two);
+  roadmapBranchWith(two, 'mixed', { 'openspec/roadmaps/coordinator.md': '# r\n', 'README.md': 'x\n' });
+  const r = prAs(two, ROADMAP_PR('mixed'));
+  assert.equal(r.code, 2);
+  assert.match(r.err, SEVERAL);
+  const one = projectOf(activeSets.one);
+  roadmapBranchWith(one, 'mixed', { 'openspec/roadmaps/coordinator.md': '# r\n', 'README.md': 'x\n' });
+  const o = prAs(one, ROADMAP_PR('mixed'));
+  assert.equal(o.code, 2);
+  assert.match(o.err, /change "item-g": review not approved/);
+});
+
+test('roadmap line pr: a file that only looks like a roadmap file is not one (a nested path, another folder, a non-markdown file)', () => {
+  for (const file of ['openspec/roadmaps/sub/x.md', 'docs/roadmap.md', 'openspec/roadmaps/x.txt']) {
+    const root = projectOf(activeSets.two);
+    roadmapBranchWith(root, 'looks', { [file]: '# r\n' });
+    assert.match(prAs(root, ROADMAP_PR('looks')).err, SEVERAL, file);
+  }
+});
+
+test('roadmap line pr: the diff is taken against the merge base, so a main that moved on after the branch was cut does not count as a change of the head', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  put(root, { 'README.md': 'moved on\n' });
+  commitAll(root, 'main moves on');
+  gitIn(root, 'update-ref', 'refs/remotes/origin/main', 'main');
+  assert.equal(prAs(root, ROADMAP_PR('roadmap-line')).code, 0);
+});
+
+test('roadmap line pr: with no --head the checked-out branch is the head', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  gitIn(root, 'switch', 'roadmap-line');
+  assert.equal(prAs(root, 'gh pr create --base main --title t --body b').code, 0, 'a roadmap-only branch');
+  const mixed = projectOf(activeSets.two);
+  roadmapBranchWith(mixed, 'mixed', { 'openspec/roadmaps/coordinator.md': '# r\n', 'README.md': 'x\n' });
+  gitIn(mixed, 'switch', 'mixed');
+  assert.match(prAs(mixed, 'gh pr create --base main --title t --body b').err, SEVERAL, 'a mixed branch');
+});
+
+test('roadmap line pr: a file renamed into a roadmap file still counts as a change of its old path', () => {
+  const root = projectOf(activeSets.two);
+  put(root, { 'notes.md': 'a note long enough to be seen as the same file after a move\n' });
+  commitAll(root, 'add a note');
+  gitIn(root, 'update-ref', 'refs/remotes/origin/main', 'main');
+  gitIn(root, 'switch', '-c', 'moved');
+  mkdirSync(join(root, 'openspec/roadmaps'), { recursive: true });
+  gitIn(root, 'mv', 'notes.md', 'openspec/roadmaps/coordinator.md');
+  commitAll(root, 'move the note into a roadmap');
+  gitIn(root, 'switch', 'main');
+  assert.match(prAs(root, ROADMAP_PR('moved')).err, SEVERAL);
+});
+
+test('roadmap line pr: an empty diff keeps the several-changes refusal', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'empty', {});
+  const r = prAs(root, ROADMAP_PR('empty'));
+  assert.equal(r.code, 2);
+  assert.match(r.err, SEVERAL);
+});
+
+test('roadmap line pr: a comparison that cannot be read (no origin default branch, or a head that does not exist) keeps the several-changes refusal', () => {
+  const noOrigin = projectOf(activeSets.two);
+  roadmapBranchWith(noOrigin, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' }, { origin: false });
+  assert.match(prAs(noOrigin, ROADMAP_PR('roadmap-line')).err, SEVERAL, 'no origin/main');
+  const noHead = projectOf(activeSets.two);
+  roadmapBranchWith(noHead, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  assert.match(prAs(noHead, ROADMAP_PR('no-such-branch')).err, SEVERAL, 'no such head');
+});
+
+// Invariant (merge of origin/main: the roadmap-line rule joined with the item session's train rule, roadmap-run-preopens-sessions D-10): a roadmap-only head that is no train head is judged by its files alone,
+// whoever opens it, an item's session included; a `train/<n>` head is judged by the train rule first, even when it changes only roadmap files; a head with another file is refused for an item's session too.
+// Layer: guard hook, `gh pr create`. Suite: guard.
+test('roadmap line pr: an item\'s session opens a roadmap-only head with two active changes, and a head with one more file keeps the several-changes refusal for it', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  assert.equal(prAs(root, ROADMAP_PR('roadmap-line'), itemWith(), undefined, 'S-other').code, 0, 'a roadmap-only head');
+  const mixed = projectOf(activeSets.two);
+  roadmapBranchWith(mixed, 'mixed', { 'openspec/roadmaps/coordinator.md': '# r\n', 'README.md': 'x\n' });
+  const r = prAs(mixed, ROADMAP_PR('mixed'), itemWith(), undefined, 'S-other');
+  assert.equal(r.code, 2, 'a mixed head');
+  assert.match(r.err, SEVERAL);
+});
+
+test('roadmap line pr: a train/<n> head that changes only roadmap files is judged by the train rule: refused to an item\'s session, allowed to the holder', () => {
+  const root = projectOf(activeSets.two);
+  putClaims(root, {}, 'default', trainOf(claimOf()));
+  roadmapBranchWith(root, 'train/3', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  const item = prAs(root, TRAIN_PR, itemWith(), undefined, 'S-other');
+  assert.equal(item.code, 2, 'an item\'s session');
+  assert.match(item.err, TRAIN_REFUSAL);
+  assert.equal(prAs(root, TRAIN_PR, tickWith(root)).code, 0, 'the holder');
+});
+
+// implementer-hand-off-end D-5. Invariant: FAILURE_LINE reads the word `failure` at the start of a line, whatever sentence follows it, and a `success`
+// line with a sentence as no failure. Layer: `subagentRun` of guard.mjs. Suite: guard.
+const runEndingIn = (text) => {
+  const file = join(tmpFolder('devkit-handoff-end-'), 'agent-1.jsonl');
+  const user = { type: 'user', timestamp: '2026-12-05T10:00:00.000Z', message: { role: 'user', content: 'the prompt' } };
+  const assistant = { type: 'assistant', timestamp: '2026-12-05T10:00:01.000Z', message: { role: 'assistant', model: 'claude-sonnet-4-5', content: [{ type: 'text', text }] } };
+  writeFileSync(file, `${JSON.stringify(user)}\n${JSON.stringify(assistant)}\n`);
+  return GUARD.subagentRun(file);
+};
+
+test('implementer-hand-off-end AC-4 T5 subagentRun reads a failure line followed by a sentence as a failure', () => {
+  const run = runEndingIn('Resolved the conflict.\n\nOutcome: failure — the merge is not committed: the host refused the commit');
+  assert.equal(run.failed, true);
+});
+
+test('implementer-hand-off-end AC-4 T6 subagentRun reads a success line followed by a sentence as no failure', () => {
+  assert.equal(runEndingIn('Done.\n\nOutcome: success — the merge is committed').failed, false);
+  assert.equal(runEndingIn('Done.\n\nOutcome: success — no Outcome: failure was needed').failed, false, 'the word mid-line');
 });

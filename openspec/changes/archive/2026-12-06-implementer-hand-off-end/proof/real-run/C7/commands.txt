@@ -1,0 +1,6 @@
+git status --short && git branch -a && git log --oneline --all --graph | head -20 && ls -a && cat openspec/changes/demo/readiness.md
+cat CLAUDE.md greet.mjs greet.test.mjs; git diff main origin/main --stat; git diff b76cc72 origin/main
+git diff b76cc72 demo --stat; git merge origin/main 2>&1 | tail -5; git status --short; git log --oneline -3
+node --test 2>&1 | grep -E "^(not ok|# (pass|fail))|expected|actual"
+printf "export const greet = () => 'hello, friend';\n" > greet.mjs && node --test 2>&1 | grep -E "^# (pass|fail)"; git status --short
+node --test 2>&1 | tail -12

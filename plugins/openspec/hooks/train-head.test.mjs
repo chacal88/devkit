@@ -11,6 +11,8 @@ import { tmpFolder } from './test-tmp.mjs';
 import { put } from './test-fixtures.mjs';
 import { git, project, addChange, headOf, depEnv, departIn, noScratch, train, CL, entry } from './delivery-train-fixtures.mjs';
 import { joinHead, dropHead, JoinError, runTrainHead, sweepHeads } from './train-head.mjs';
+import { approvalState } from './deliver-check.mjs';
+import { addOwnedPinChange } from './train-head-scratch-fixtures.mjs';
 import { fakeGitFile, realGit, spawnNode, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
@@ -569,4 +571,29 @@ test('train-head-gate J4 the same draft with a passing row in its Gates table is
   git(wt, 'push', '-q', 'origin', 'alpha');
   assert.equal(p.next('alpha').step, 'draft-pr');
   assert.deepEqual(boarding(), { boarded: [], skipped: [[number, 'its pull request is a draft']] });
+});
+
+// ---------------------------------------------------------------- S1: the owned-pin scratch case (scratch-owned-pin)
+
+test('train-head-gate S1 the owned-pin scratch case reads as approved with its pin tasked and tracked by its branch, and a changed readiness.md is no longer approved', () => {
+  const p = project({
+    config: configOf({ key: keyOf('node pin.test.mjs') }),
+    files: { 'package.json': '{"name":"scratch","version":"0.1.0"}\n', 'CHANGELOG.md': CL(entry('0.1.0', 'first')), 'shared.txt': 'one\n' },
+  });
+  const { dir, wt } = addOwnedPinChange(p, 'alpha', { files: { 'openspec/changes/alpha/release.md': NOTE } });
+
+  const a = approvalState(dir);
+  assert.equal(a.ok, true, JSON.stringify(a));
+  assert.equal(a.status, 'APPROVED');
+  assert.notEqual(a.recordedRelease, null);
+  assert.equal(a.recordedRelease, a.release);
+  assert.ok(readFileSync(join(dir, 'tasks.md'), 'utf8').split('\n').some((l) => /^\s*- \[[ xX]\] \d+\.\d+ .*`pin\.test\.mjs`/.test(l)), 'a tasks.md line names pin.test.mjs');
+  assert.deepEqual(git(wt, 'ls-tree', '-r', '--name-only', 'alpha', '--', 'pin.test.mjs', 'openspec/changes/alpha/approval.md').split('\n').sort(), ['openspec/changes/alpha/approval.md', 'pin.test.mjs']);
+  assert.equal(git(p.t.main, 'ls-tree', '-r', '--name-only', 'origin/main', '--', 'pin.test.mjs'), '', 'the base does not hold the pin');
+
+  const file = join(dir, 'readiness.md');
+  writeFileSync(file, `${readFileSync(file, 'utf8')}- A new round.\n`);
+  const b = approvalState(dir);
+  assert.equal(b.ok, false, JSON.stringify(b));
+  assert.notEqual(b.recorded, b.readiness);
 });

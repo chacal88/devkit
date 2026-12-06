@@ -410,9 +410,10 @@ typed words or the delegating standing answer, and its words line SHALL hold at 
 - **THEN** `approval.md`'s words line holds the first 200 characters
 
 ### Requirement: Siblings on the same file get an order with their approval
-When a plan is approved while another queued change's plan names one of the same files, the
-approval SHALL record an order between them, or the rule "the second to reach its pull request merges
-the base first".
+When a plan is approved while another queued change's plan names one of the same files, functions,
+spec requirements, test files or message keys, the approval SHALL record an order between them, or
+the rule "the second to reach its pull request merges the base first". The order SHALL be the
+owner's, never one taken from the run's overlap map.
 
 #### Scenario: Two plans on one file
 - **WHEN** `a`'s plan and `b`'s approved plan both name `plugins/openspec/hooks/guard.mjs`, and `a`'s plan is approved
@@ -421,6 +422,14 @@ the base first".
 #### Scenario: No shared file
 - **WHEN** no other queued plan names a file of `a`'s plan
 - **THEN** `a`'s approval names no sibling
+
+#### Scenario: Two plans on one requirement in different files
+- **WHEN** `a`'s spec delta and `b`'s both modify the requirement "A tick claims at most one item" of `roadmap-conductor`, their tasks name no common file, and `a`'s plan is approved
+- **THEN** `a`'s `approval.md` names `b`, that requirement as the first shared item and the order
+
+#### Scenario: The overlap map sets no order
+- **WHEN** the run's overlaps file holds an entry for `a` and `b` whose map proposes `b first`, and the owner gave no order when approving `a`'s plan
+- **THEN** `a`'s `approval.md` states the order "the second to reach its pull request merges the base first"
 
 ### Requirement: A boarded change gets its train dispatched
 When a change of a conducted run boards the delivery train, the next tick SHALL dispatch the train
@@ -739,7 +748,8 @@ The pull request hook SHALL let the tick's session that holds the train's live c
 request of a `train/<n>` branch whatever changes are active on the default branch. It SHALL refuse
 that pull request to any other session and to a stage agent while a train claim is live, and to a
 tick's session that holds no live train claim. A `train/<n>` pull request opened by a session that is
-not a tick's while no train claim is live SHALL be judged as before.
+not a tick's while no train claim is live SHALL be judged by the train's record, as the requirement
+"A train's pull request outside a conducted train passes on its record" states.
 
 #### Scenario: The train's pull request with several active changes
 - **WHEN** the tick's session that holds the train's live claim runs the train loop's `gh pr create --base main --head train/3 ...` and two change folders are active on `main`
@@ -748,3 +758,248 @@ not a tick's while no train claim is live SHALL be judged as before.
 #### Scenario: A train's pull request typed by a session that does not hold the train
 - **WHEN** another session or a stage agent runs `gh pr create --head train/3` while the train's claim is live, or a tick's session runs it with no live train claim, with or without an active change
 - **THEN** the hook refuses it, saying that the pull request of `train/3` is opened only by the tick's session that holds the train's live claim
+
+### Requirement: A train's pull request outside a conducted train passes on its record
+With no live train claim and outside a tick, the pull request hook SHALL judge a `train/<n>` pull
+request by the train's record alone, whatever changes are active. It SHALL let it through only when
+the branch `train/<n>` holds `openspec/trains/<n>.md`, that file reads as a train record, and the
+record names train `<n>`. Otherwise it SHALL refuse it with a message naming the missing or invalid
+record. The verdict SHALL NOT depend on the folder the command runs in.
+
+#### Scenario: A valid record with two active changes
+- **WHEN** a session that is no tick's, with no live train claim, runs `gh pr create --base main --head train/3 ...` at the root checkout while two change folders are active on `main`, and the branch `train/3` holds `openspec/trains/3.md` recording train 3
+- **THEN** the hook does not refuse it
+
+#### Scenario: No record on the train's branch
+- **WHEN** the same command runs while the branch `train/3` does not exist, or exists and holds no `openspec/trains/3.md`
+- **THEN** the hook refuses it with a message saying that the branch `train/3` holds no `openspec/trains/3.md`, and the message does not name several active OpenSpec changes
+
+#### Scenario: No record and no active change
+- **WHEN** a session that is no tick's, with no live train claim, runs `gh pr create --base main --head train/3 ...` while no change folder is active on `main` and the branch `train/3` holds no `openspec/trains/3.md`
+- **THEN** the hook refuses it with a message saying that the branch `train/3` holds no `openspec/trains/3.md`, where it let it through before
+
+#### Scenario: A record of another train
+- **WHEN** the same command runs while `openspec/trains/3.md` on `train/3` records train 4
+- **THEN** the hook refuses it with a message saying that the file is the record of train 4
+
+#### Scenario: A record that cannot be read
+- **WHEN** the same command runs while `openspec/trains/3.md` on `train/3` does not read as a train record (its first line is not the train's header)
+- **THEN** the hook refuses it with a message saying that the file cannot be read and giving the reader's reason
+
+#### Scenario: A head that is no train
+- **WHEN** a session that is no tick's, with no live train claim, runs `gh pr create --head feat` or `gh pr create --head train/x` while two change folders are active on `main`
+- **THEN** the hook refuses it naming the several active OpenSpec changes, as before
+
+#### Scenario: The claim and tick rules stay
+- **WHEN** a session runs `gh pr create --head train/3` while another session holds the train's live claim, or a tick's session runs it with no live train claim, and the branch `train/3` holds a valid record of train 3
+- **THEN** the hook refuses it, saying that the pull request of `train/3` is opened only by the tick's session that holds the train's live claim
+
+#### Scenario: The same verdict in every folder of the clone
+- **WHEN** the same `gh pr create --head train/3` input reaches the hook once at the root checkout and once in the worktree of `train/3`, with no live train claim and outside a tick
+- **THEN** both runs give the same verdict: both let it through when `train/3` holds a valid record of train 3, and both refuse it with the same message when it does not
+
+### Requirement: A firing in another folder is refused naming both folders
+A tick's firing whose root chose devkit SHALL be blocked before the model when its session runs
+outside that project, with a one-line reason naming the session's folder and the root and saying to
+type `/devkit roadmap` in a session of that project, and logged with the reason `folder-mismatch`. A
+root that did not choose devkit SHALL get no output. This rule takes precedence, for such a firing,
+over the last sentence of "An empty tick is refused before the model".
+
+#### Scenario: Fired in another project's folder
+- **WHEN** the project's task fires in a session whose folder is inside another project, whatever that project's own choice of devkit
+- **THEN** the hook prints `{"decision":"block"}` with a one-line reason naming the session's folder, the project's root and `/devkit roadmap` and saying to delete the task in the app, and no model call is made, even while an item of the run is ready
+
+#### Scenario: Fired in a folder in no project
+- **WHEN** the project's task fires in a session whose folder has no `openspec/changes` folder at or above it
+- **THEN** the hook prints the same block, naming that folder as the folder it fired in
+
+#### Scenario: The envelope and the bare prompt
+- **WHEN** the same firing arrives in the scheduler's envelope and as the bare stored prompt, in the same folder outside the project
+- **THEN** the hook prints the same block for both
+
+#### Scenario: A root that did not choose devkit
+- **WHEN** a firing's prompt names a root whose `openspec/config.yaml` selects no devkit schema, or that has none, and it fires in that root, in another project's folder, or in a folder in no project
+- **THEN** the hook prints nothing and logs nothing
+
+#### Scenario: The block is logged
+- **WHEN** the hook's decisions are logged and a firing is refused because it runs outside its project
+- **THEN** the log gets one line with the decision `block` and the reason `folder-mismatch`
+
+#### Scenario: The project's own folder and an unread task id
+- **WHEN** the project's task fires in the project's own folder or a folder inside it, or a task whose name is no task id of the project fires with its line naming the project
+- **THEN** the hook answers as before this requirement: the tick's note or its block when the task is the project's, and for the unread name the block with the reason `task-id-unread` in the project's folder and no output elsewhere
+
+### Requirement: The owner's roadmap-line pull request is judged by its files
+The pull request hook SHALL let through a pull request whose head differs from the default branch
+only by roadmap files (`openspec/roadmap.md`, `openspec/roadmaps/<name>.md` with a valid roadmap
+name), whatever changes are active. A head with no changed file, with any other changed file, or
+that cannot be compared with the default branch SHALL be judged as before. Train and slice heads
+SHALL keep their own rules.
+
+#### Scenario: A roadmap line with several active changes
+- **WHEN** a session runs `gh pr create --base main --head roadmap-line ...` while two change folders are active on `main`, and `roadmap-line` differs from `origin/main` only by `openspec/roadmaps/coordinator.md` and `openspec/roadmap.md`
+- **THEN** the hook does not refuse it, and it does not refuse it with one active change or none either
+
+#### Scenario: The head named in any form
+- **WHEN** the same head is given as `-H roadmap-line`, `--head=roadmap-line` or `--head me:roadmap-line`
+- **THEN** the hook does not refuse it
+
+#### Scenario: A roadmap line with one more file
+- **WHEN** the head also changes `README.md`
+- **THEN** with two active changes the hook refuses it with `several active OpenSpec changes (...)`, and with one active change it refuses it on that change's reviews, as before
+
+#### Scenario: A file that only looks like a roadmap file
+- **WHEN** the head's only changed file is `openspec/roadmaps/sub/x.md`, `docs/roadmap.md` or `openspec/roadmaps/x.txt`, with two active changes
+- **THEN** the hook refuses it with `several active OpenSpec changes (...)`
+
+#### Scenario: No changed file
+- **WHEN** the head has no commit of its own, with two active changes
+- **THEN** the hook refuses it with `several active OpenSpec changes (...)`
+
+#### Scenario: A comparison that cannot be made
+- **WHEN** the clone has no `origin` default branch, or the head names a branch that does not exist, with two active changes
+- **THEN** the hook refuses it with `several active OpenSpec changes (...)`
+
+### Requirement: A test slot taken more than two hours ago holds no slot
+A test slot recorded on the machine SHALL hold no slot once the time it was taken is more than two
+hours old, even while a process with its process id is alive. A slot taken two hours ago or less, or
+whose recorded time cannot be read as a date, SHALL be judged by its process alone. Every reader of
+the machine's test slots and every test run that asks for one SHALL judge a slot alike.
+
+#### Scenario: A process id given again
+- **WHEN** a gate's slot was taken three hours ago, a live process now has that slot's process id, and with the gates' cap at 1 another gate asks to start
+- **THEN** the new gate starts at once, and the old slot is no longer recorded
+
+#### Scenario: Two hours exactly
+- **WHEN** a gate's slot was taken exactly two hours ago, its process is alive, and with the gates' cap at 1 another gate asks to start
+- **THEN** the new gate waits for a gate slot
+
+#### Scenario: No readable time
+- **WHEN** a whole suite's slot records an empty time, or a time that is not a date, its process is alive, and another whole suite asks to start
+- **THEN** the second whole suite waits for the whole-suite slot
+
+#### Scenario: A train's wait past the bound
+- **WHEN** the train's wait for the whole-suite slot was recorded three hours ago, its process is alive, the train does not ask again, and a change's whole suite asks to start
+- **THEN** the change's whole suite starts at once
+
+#### Scenario: A train's suite past the bound is no work
+- **WHEN** a train claim's last heartbeat is older than the idle bound, no departure holds the train's lock, and the only train suite recorded on the machine was taken three hours ago by a live process
+- **THEN** the next tick reads no departure at work and claims the train again
+
+### Requirement: Changes that share an edit form one overlap group
+Once a queued change's `tasks.md` is written, its plan's functions, spec requirements, test files
+and message keys SHALL be read by the one reader the siblings line also uses. Two or more queued
+changes joined by shared entries of those four sets, directly or through a chain, SHALL form one
+group. A change that shares none of them SHALL be in no group, and a shared path alone SHALL form no
+group.
+
+#### Scenario: Two plans on one function
+- **WHEN** `a`'s and `b`'s tasks both name `plugins/openspec/hooks/train-loop.mjs#trainCheck`
+- **THEN** the overlap check gives one group of `a` and `b`, naming that function as shared
+
+#### Scenario: Nothing shared
+- **WHEN** `a`, `b` and `c` share no function, requirement, test file or message key
+- **THEN** the overlap check gives no group
+
+#### Scenario: Two separate groups
+- **WHEN** `a` and `b` share a test file, `c` and `d` share a message key, and neither pair shares anything with the other
+- **THEN** the overlap check gives two groups, `a` with `b` and `c` with `d`
+
+#### Scenario: A chain
+- **WHEN** `a` and `b` share a function and `b` and `c` share a requirement
+- **THEN** `a`, `b` and `c` form one group
+
+#### Scenario: A plan not written yet
+- **WHEN** `b` names the same function as `a` in a draft but has no `tasks.md`
+- **THEN** `b` is in no group
+
+### Requirement: One read-only mediator per overlapping group
+A tick's session SHALL start exactly one mediator for a group of the change it holds when the group
+has no recorded map or a member's plan changed since the map was recorded, and none otherwise. The
+mediator SHALL run on `haiku`, hold no tool that writes, edits or runs commands, and dispatch no
+agent. A change in no group SHALL get no mediator.
+
+#### Scenario: Two overlapping changes
+- **WHEN** `a` and `b` share a function, `a`'s drive starts, and the run's overlaps file holds no map for them
+- **THEN** one mediator is started for the group of `a` and `b`, and the drive of `b` that follows the recorded map starts none
+
+#### Scenario: No overlap
+- **WHEN** `a`'s drive starts and `a` shares nothing with any queued change
+- **THEN** no mediator is started
+
+#### Scenario: A third change in another group
+- **WHEN** `a` and `b` share a test file, `c` and `d` share a message key, and `c`'s drive starts with no map recorded
+- **THEN** one mediator is started, for the group of `c` and `d` only
+
+#### Scenario: The mediator's tools
+- **WHEN** the mediator's agent file is read
+- **THEN** its model is `haiku` and its tools are only Read, Glob and Grep
+
+#### Scenario: The mediator for another change
+- **WHEN** a tick's session that holds `a`'s claim hands the mediator with the brief of `c`
+- **THEN** the hand-off is refused, naming `a`
+
+### Requirement: The overlap map is kept in a file beside the run file, one entry per group
+The mediator's map SHALL be written into the run's overlaps file (`roadmap-overlaps.json`, or
+`roadmap-overlaps-<name>.json`, beside the run file) only through the run's command, under its own
+lock, one entry per group. The run file SHALL hold no overlap field. When a member's plan changes,
+the next mediator SHALL be given the recorded map; a member that merged or was archived SHALL leave
+its group.
+
+#### Scenario: The map is recorded
+- **WHEN** the mediator of the group of `a` and `b` returns its map and the tick's session records it
+- **THEN** the run's overlaps file holds one entry for `a` and `b` with that map
+
+#### Scenario: The run file holds no overlap field
+- **WHEN** the map of the group of `a` and `b` is recorded, and the run file is read, including a run file that an earlier build wrote with an `overlaps` key
+- **THEN** the run read holds only the fields of the closed list and no `overlaps` field, and the overlaps file beside it holds the entry
+
+#### Scenario: The overlaps file is no run
+- **WHEN** the folder of the run files holds `roadmap-overlaps.json` and `roadmap-overlaps-x.json` and no named run file
+- **THEN** the run files listed are the default run's only
+
+#### Scenario: A sibling's plan changes
+- **WHEN** `b`'s tasks name a new shared function after the map was recorded, and `a`'s next drive starts
+- **THEN** one mediator is started with the recorded map and the names of the members whose plan moved, and the entry holds its new map once recorded
+
+#### Scenario: A map for a group that does not exist
+- **WHEN** the tick's session records a map for a group key that is not a current group of the change it names
+- **THEN** the command exits 3 and the overlaps file and the run file are unchanged
+
+### Requirement: A superseded overlap entry is kept until its group's new map is recorded
+An entry of the overlaps file whose key is no current group SHALL be kept while a current group with
+no entry of its own holds two or more of its members, and given to that group's mediator as the prior
+map. It SHALL be removed when that group's map is recorded, or when no such group remains.
+
+#### Scenario: A group changes and its mediator fails
+- **WHEN** the map of `a` and `b` is recorded, `c`'s tasks then name the shared function, and the mediator of the new group of `a`, `b` and `c` ends without its outcome line
+- **THEN** the overlaps file still holds the entry of `a` and `b`, and `a`'s next drive starts one mediator again with that entry's map as the prior map
+
+#### Scenario: A changed group's map is recorded
+- **WHEN** the entry of `a` and `b` is kept as the prior map of the group of `a`, `b` and `c`, and that group's map is recorded
+- **THEN** the overlaps file holds the entry of `a`, `b` and `c` and no entry of `a` and `b`
+
+#### Scenario: A sibling merges
+- **WHEN** `b`'s pull request merged and `a`'s next drive starts, `a` and `b` being the only members
+- **THEN** the run's overlaps file holds no entry for them and no mediator is started
+
+### Requirement: The mediator's proposal decides nothing
+No plan approval, retro answer, request answer, delegation or other gate file SHALL be written from
+the mediator's proposal, and the mediator SHALL write no file. Its proposal SHALL go to the tick's
+session only; the planner and the owner's approval decide what a plan takes from it.
+
+#### Scenario: The mediator tries a gate file
+- **WHEN** the mediator, as a subagent, writes `openspec/changes/a/approval.md` or a request's answer file
+- **THEN** the write is refused
+
+#### Scenario: A recorded map and a delegated approval
+- **WHEN** the run's overlaps file holds a map proposing `b first` and the tick's sweep records `a`'s delegated plan approval
+- **THEN** the recorded words are the standing answer's, and the siblings line's order is the default rule
+
+### Requirement: A mediator's failure blocks no change
+A mediator that returns no usable proposal SHALL leave its group's entry as it was, the next drive of
+a member SHALL start it again, and the drive that started it SHALL go on to its next step.
+
+#### Scenario: A mediator that returns nothing usable
+- **WHEN** the mediator of the group of `a` and `b` ends without its outcome line
+- **THEN** no entry is written or changed, `a`'s drive goes on with `helper-next`, and `b`'s next drive starts a mediator again
