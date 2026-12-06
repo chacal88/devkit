@@ -789,7 +789,7 @@ The other sweep results need no change:
 - [A document reader slices at a phrase the edit removes] → D-12 names each pinned phrase; the gate of
   phase 5 runs every reader through `--own-files`.
 - [An older installed CompozyOS kit calls `devkit-kit conduct-check`] → accepted by ADR
-  [coordination-cleanup] (no compatibility layer); the kit is re-rendered with the release.
+  0049 (no compatibility layer); the kit is re-rendered with the release.
 - [The train's join refuses the manifest edit] → the change is delivered alone (D-15).
 
 ## Migration Plan
