@@ -1,0 +1,827 @@
+# node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && "<claude binary>" plugin validate . (head 6f8533a4, fake git, TMPDIR=/private/var/tmp/devkit-suite, under the whole-suite lock, 1-minute load 1.4 at the start).
+# One substitution in this file: the machine's paths read <repo> and <home>.
+selected plugins/compozy/kit/scripts/adoption.test.mjs by .compozy/kit-manifest.json
+selected plugins/compozy/kit/scripts/install-kit.test.mjs by .compozy/kit-manifest.json
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/guard.test.mjs by docs/adr/0006-phases-as-child-sessions.md, docs/adr/0010-openspec-as-the-harness.md, docs/openspec-flow.md
+selected plugins/openspec/hooks/refused-commit.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/status-line.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/train-head-gate.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs by .compozy/kit-manifest.json
+start plugins/openspec/hooks/guard.test.mjs
+start plugins/core/skills/review-change/scripts/review-round.test.mjs
+start plugins/openspec/hooks/status-line.test.mjs
+start plugins/openspec/hooks/train-head-gate.test.mjs
+start plugins/compozy/kit/scripts/install-kit.test.mjs
+start plugins/openspec/hooks/refused-commit.test.mjs
+start plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs
+start plugins/compozy/kit/scripts/adoption.test.mjs
+=== plugins/compozy/kit/scripts/adoption.test.mjs
+✔ AC-9 repo-adopts: the rendered template equals the installed loops/devkit-change/loop.yaml, byte for byte (0.631458ms)
+✔ AC-9 repo-adopts: the rendered template equals the installed loops/devkit-review/loop.yaml, byte for byte (0.134625ms)
+✔ AC-9 repo-adopts: the rendered template equals the installed loops/devkit-roadmap/loop.yaml, byte for byte (0.120958ms)
+✔ AC-9 repo-adopts: the rendered template equals the installed loops/devkit-train/loop.yaml, byte for byte (0.098875ms)
+✔ AC-9 repo-adopts: the rendered template equals the installed config.toml, byte for byte (0.58125ms)
+✔ AC-9 repo-adopts: the rendered template equals the installed README.md, byte for byte (0.143875ms)
+✔ AC-9 repo-adopts: the kit holds the four loops and twenty-one agents, and the loops are the ones of D-5, D-6, D-7 and D-10 (0.441958ms)
+✔ AC-9 repo-adopts: the adr-author agent is the shipped template, byte for byte (0.158208ms)
+✔ AC-9 repo-adopts: the adr-reviewer agent is the shipped template, byte for byte (0.163042ms)
+✔ AC-9 repo-adopts: the architecture-reviewer agent is the shipped template, byte for byte (0.152417ms)
+✔ AC-9 repo-adopts: the change-coordinator agent is the shipped template, byte for byte (0.104125ms)
+✔ AC-9 repo-adopts: the change-planner agent is the shipped template, byte for byte (0.106375ms)
+✔ AC-9 repo-adopts: the code-quality-reviewer agent is the shipped template, byte for byte (0.094291ms)
+✔ AC-9 repo-adopts: the codebase-researcher agent is the shipped template, byte for byte (0.081166ms)
+✔ AC-9 repo-adopts: the commit-and-pr agent is the shipped template, byte for byte (0.110916ms)
+✔ AC-9 repo-adopts: the e2e-tester agent is the shipped template, byte for byte (0.073834ms)
+✔ AC-9 repo-adopts: the finding-verifier agent is the shipped template, byte for byte (0.070792ms)
+✔ AC-9 repo-adopts: the openspec-validator agent is the shipped template, byte for byte (0.074042ms)
+✔ AC-9 repo-adopts: the plan-readiness-reviewer agent is the shipped template, byte for byte (0.059208ms)
+✔ AC-9 repo-adopts: the plan-reality-auditor agent is the shipped template, byte for byte (0.164458ms)
+✔ AC-9 repo-adopts: the pr-verifier agent is the shipped template, byte for byte (0.123583ms)
+✔ AC-9 repo-adopts: the requirements-triage agent is the shipped template, byte for byte (0.079875ms)
+✔ AC-9 repo-adopts: the screen-designer agent is the shipped template, byte for byte (0.070291ms)
+✔ AC-9 repo-adopts: the security-reviewer agent is the shipped template, byte for byte (0.07925ms)
+✔ AC-9 repo-adopts: the spec-reviewer agent is the shipped template, byte for byte (0.069125ms)
+✔ AC-9 repo-adopts: the tdd-implementer agent is the shipped template, byte for byte (0.123083ms)
+✔ AC-9 repo-adopts: the test-coverage-reviewer agent is the shipped template, byte for byte (0.097625ms)
+✔ AC-9 repo-adopts: the test-runner agent is the shipped template, byte for byte (0.108667ms)
+✔ AC-9 repo-adopts: the installed agents are exactly the shipped ones, and no file of the old kit is installed (0.139375ms)
+✔ AC-9 repo-adopts: the manifest records this repository's three inputs and a digest for every kit file, and none for a retired one (0.1315ms)
+✔ AC-9 repo-adopts: .compozy/bin/devkit-kit is the shipped resolver, verbatim (no placeholder) (0.088792ms)
+✔ AC-9 repo-adopts: .compozy/bin/devkit-kit is executable (0.076959ms)
+✔ AC-9 repo-adopts: the installed default agent is change-coordinator, an agent of the kit (0.113125ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.623084
+=== plugins/compozy/kit/scripts/adoption.test.mjs: pass 0.1s
+=== plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs
+✔ setup AC-6 kit: the sibling compozy pack is found (95.779167ms)
+✔ setup AC-6 kit: the highest installed version wins and a tie goes to the last path (81.015625ms)
+✔ setup AC-6 kit: no devkit-compozy exits 3 naming the pack and every location tried (54.71075ms)
+✔ setup AC-6 kit: a devkit-compozy with the installer under skills/compozy-setup is not taken (34.855791ms)
+✔ setup AC-6 kit: the installer runs with the arguments passed and its exit code returned, and writes only under .compozy (170.798333ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 478.173541
+=== plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs: pass 0.5s
+=== plugins/openspec/hooks/refused-commit.test.mjs
+✔ push-after-refused-commit T1 refusedCommits gives the marked unpushed commits with their lines, an empty or unreadable marker still holds, and a folder that cannot be listed throws (39.684583ms)
+✔ push-after-refused-commit T2 a marker of a commit a remote-tracking ref holds is ignored (35.800584ms)
+✔ push-after-refused-commit T3 a marker of a commit rewritten away is ignored (28.601333ms)
+✔ push-after-refused-commit T4 a marker of a commit on another branch is ignored (23.182167ms)
+✔ push-after-refused-commit T5 a linked worktree reads the common directory, a named ref is judged too, and two refused commits come oldest first (77.62375ms)
+✔ push-after-refused-commit T6 a refused commit is the first row of nextStep: blocked, with why, the first sha and each commit with its missing lines (0.945625ms)
+✔ push-after-refused-commit T7 the archive phase is held: the row comes ahead of open-archive-pr and the archive branch marker is collected (483.929708ms)
+✔ push-after-refused-commit T8 two-prs: an unpushed support branch is not pushed while its commit is refused (526.769334ms)
+✔ push-after-refused-commit T9 the checker CLI answers blocked for a marked unpushed commit, leaves the marker as it was, and answers as before without it (406.808917ms)
+✔ push-after-refused-commit T10 the three files consumer CI downloads, copied alone, hold on a refused commit (195.273125ms)
+✔ push-after-refused-commit T11 deliver-check.mjs loads only node modules, guard.mjs and merge-setup.mjs (4.721834ms)
+✔ push-after-refused-commit T12 the commit agent's step 3 gives the command that writes the marker, and Escalate names the marker (0.239583ms)
+✔ push-after-refused-commit T13 the agent's two copies hold the same step 3, and the manifest holds the digest of the installed one (0.311417ms)
+✔ push-after-refused-commit T14 ship-change stops on the refused commit, and the flow page says what holds it and who lifts the hold (0.884166ms)
+✔ push-after-refused-commit T15 the folder the agent's command names is the one the checker reads (0.114792ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1903.627375
+=== plugins/openspec/hooks/refused-commit.test.mjs: pass 1.9s
+=== plugins/compozy/kit/scripts/install-kit.test.mjs
+✔ field-fixes 8 kit: a first install writes the files of the kit and a manifest with the digests and the inputs (65.737417ms)
+✔ field-fixes 8 kit: a re-run with a changed template updates an unedited file with the recorded inputs (115.461542ms)
+✔ compozy-driver-gaps AC-3 kit-setup: a re-run over a kit with three loops writes devkit-train and updates the files the project did not edit (108.856417ms)
+✔ field-fixes 8 kit: a file already equal to its rendering is reported same, not written, and its digest recorded (91.05325ms)
+✔ field-fixes 8 kit: an edited loop.yaml is left in place with its difference printed while the others update (104.589292ms)
+✔ field-fixes 8 kit: --accept writes an edited file and records its digest (99.968708ms)
+✔ field-fixes 8 kit: an install with no manifest treats a differing config.toml as edited (111.690209ms)
+✔ field-fixes 8 kit: --json lists each file with its state, and a missing project root is a usage error (88.60175ms)
+✔ compozy-kit retired: an unedited retired file is removed with its folder and its digest leaves the manifest (514.232958ms)
+✔ compozy-kit retired: an edited retired file is kept, and the output names it and how to remove it (116.563375ms)
+✔ compozy-kit retired: a retired file with no recorded digest is kept, never judged by its content (85.831ms)
+✔ compozy-kit retired: --accept of a retired path removes an edited file, and only that one (138.398292ms)
+✔ compozy-kit retired: a retired file that is absent prints nothing and creates nothing (110.842042ms)
+✔ compozy-kit inputs: a recorded input with no placeholder is dropped and named, and --set of it is a usage error (137.523459ms)
+✔ compozy-kit AC-8: the installer over a scratch copy of the old kit writes the new files, removes the four unedited ones and names the edited one (83.393584ms)
+✔ compozy-kit templates: the default agent, the three inputs, the four loops and the README match D-10 (0.542583ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2021.571
+=== plugins/compozy/kit/scripts/install-kit.test.mjs: pass 2.0s
+=== plugins/openspec/hooks/train-head-gate.test.mjs
+✔ train-head-gate T1 trainHeadSetting reads the key; no key, an empty value and a null block give none (1.646292ms)
+✔ train-head-gate T2 an unclosed quote and a value holding a pipe are problems naming delivery-train-head, the unclosed quote first (0.251ms)
+✔ train-head-gate T3 the key changes neither the train nor the live reader; readTrainHeadSetting reads the file, and a missing file is none (1.002458ms)
+✔ train-head-gate T4 addedAdrs: the records the branch adds directly under a records folder count, numbered or not; every other path does not (49.236708ms)
+✔ train-head-gate T5 addedAdrs is empty with no base, no origin/<base>, no head, a head in the base and a record the base added and the branch merged (93.713209ms)
+✔ train-head-gate T5 addedAdrs is empty when origin/<base> is an unrelated history, though the branch adds a record (30.51525ms)
+✔ train-head-gate T6 trainHeadOf: null without a train, without the key or without an added record; the command, the records and the base with all three (39.322042ms)
+✔ train-head-gate T6 trainHeadOf refuses an unclosed value and a value holding a pipe, each only with the train on, naming the setting and the value (38.543583ms)
+✔ train-head-gate T7 trainHeadRow reads pass, red and conflict with its paths (0.650375ms)
+✔ train-head-gate T7 trainHeadRow: another first cell, another command or another last cell makes no train-head row (0.210042ms)
+✔ train-head-gate T7 trainHeadRow: a passing row wins over a failing one, and of two failing rows the last in file order is read (0.129291ms)
+✔ train-head-gate T7 trainHeadRow: an empty text and a text with no table are missing, and a row with no closing pipe is read (0.104583ms)
+✔ train-head-gate T7 trainHeadRow: ranOn needs both shas, each 7 to 40 lowercase hex digits (0.100333ms)
+✔ train-head-gate T7 trainHeadRow reads a row of a Gates section at the second and the third heading level (0.098ms)
+✔ train-head-gate T7 trainHeadRow: a row in another section's table is not read, and with no Gates heading there is no row (0.089ms)
+✔ train-head-gate T7 trainHeadRow: a fenced row inside Gates is not read, and a Gates heading inside a fence opens no section (0.063542ms)
+✔ train-head-gate T7 trainHeadRow: a heading that only starts with Gates is no Gates section, and two Gates sections are both read (0.078042ms)
+✔ train-head-gate T7 S1 a deeper heading does not end the Gates section (0.120333ms)
+✔ train-head-gate T7 S2 a heading of a higher level ends the Gates section (0.073291ms)
+✔ train-head-gate T7 S3 a heading inside a fence ends no section (0.061458ms)
+✔ train-head-gate T7 S4 the Gates heading is read in any case (0.053ms)
+✔ train-head-gate T7 S5 the Gates heading is read with leading spaces (0.061417ms)
+✔ train-head-gate T7 S6 a text with CRLF line ends is read (0.056542ms)
+✔ train-head-gate T7 F1 an indented fence hides its row (0.054042ms)
+✔ train-head-gate T7 F2 a fence opened with a language hides its row (0.048125ms)
+✔ train-head-gate T7 F3 a longer closing run closes a fence, and a later opening line with no closing line opens none (0.062334ms)
+✔ train-head-gate T7 F4 a tilde fence hides its row (0.055541ms)
+✔ train-head-gate T7 F5 a shorter run does not close a longer fence (0.051209ms)
+✔ train-head-gate T7 F6 a run of the other character does not close a fence (0.046875ms)
+✔ train-head-gate T8 tasksItem: a missing row is open with its reason, a passing one is met (32.719333ms)
+✔ train-head-gate T8 tasksItem: the row of the simulated head never stands for the gate row of the change itself; without a simulated head the details are as before (24.653083ms)
+✔ train-head-gate T8 tasksItem: a failing row whose base commit the branch merged after the run is set aside (39.410791ms)
+✔ train-head-gate T8 tasksItem: a failing row is read as written on a rerun on the same base, an unmerged base, a sha that does not resolve or no recorded commits (59.142042ms)
+✔ train-head-gate T9 nextStep: a red row and a conflict row in current evidence are fix-train-head, each with its detail (0.953958ms)
+✔ train-head-gate T9 nextStep: fix-train-head comes after fix-defect and before verify, and only on current evidence (0.184583ms)
+✔ train-head-gate T9 nextStep: with everything else met a missing or set-aside row is verify carrying the step, never open-pr or boarded (0.263292ms)
+✔ train-head-gate T9 nextStep: a verify of a change that needs no simulated head carries none, in a train project too (0.085167ms)
+✔ train-head-gate J1 nextStep: a draft pull request of a change that needs the row and has none is verify carrying the step, never draft-pr (0.067041ms)
+✔ train-head-gate J2 nextStep: a draft pull request of a change whose row passed is draft-pr (0.059125ms)
+✔ train-head-gate J5 nextStep: a draft pull request of a change whose row is red in current evidence is fix-train-head, never draft-pr (0.053833ms)
+✔ train-head-gate J6 nextStep: a change the owner held off a train that needs the row and has none is verify carrying the step, never rejoin-train (0.068ms)
+✔ train-head-gate J7 nextStep: a change the owner held off a train whose row passed is rejoin-train with the owner's reason (0.090125ms)
+✔ train-head-gate T10 collectState asks the row of a change that adds a record in a train project with the key, and of no other (993.927291ms)
+✔ train-head-gate T11 the passing row stays current while the base moves alone, and goes stale with a product commit (324.856125ms)
+✔ train-head-gate T11 a base merge that changes the own lines of the change stales the passing row (197.425833ms)
+✔ train-head-gate T16 CI: for a change that needs the row, a train head row stands for no gate row (73.789166ms)
+✔ train-head-gate T16 CI asks for no train head row (67.509ms)
+✔ train-head-gate T16 CI judges as before with no key, no train or no added record (192.12175ms)
+✔ train-head-gate T16 CI judges a refused value as without the key, with and without an added record, and names it nowhere (134.576209ms)
+✔ train-head-gate T16 CI reads the settings the branch declares, which the default branch does not hold (72.875708ms)
+✔ train-head-gate T16 ciTrainHeadApart is true only with the train on for a devkit script, an accepted key and an added record (43.311334ms)
+✔ train-head-gate T12 the loop hands fix-train-head to the implementer with the brief of a red run and of a conflict (0.921666ms)
+✔ train-head-gate T12 the ship-change row of fix-train-head names the saved output and the row, and in its red half the usual cause and the merge of the base (0.128542ms)
+✔ train-head-gate T13a this repository declares its own files' tests as the run on the simulated train head (0.245667ms)
+✔ train-head-gate T13b the ADRs line names the record, amending 0022, and ADR 0022 says it is amended (0.2655ms)
+✔ train-head-gate T14 pr-verifier and its copies run the step the hand-off names and record its row by the answer (0.319583ms)
+✔ train-head-gate T14 the rows pr-verifier writes are the rows the delivery checker reads (0.261917ms)
+✔ train-head-gate T14 the flow page's delivery train section states the simulated train head (0.562125ms)
+✔ train-head-gate T14 pr-verifier and its copies put each train head row in the Gates table (0.125459ms)
+✔ train-head-gate T14 the flow page says that a row outside a Gates section or inside a fence is not read (0.244ms)
+✔ train-head-gate T14 the ship-change verify row hands next.trainHead in the words that trigger the verifier's bullet (0.161416ms)
+✔ train-head-gate T15 classifyJoin: a join that names an error is an error, with its text and every path it names (0.08325ms)
+✔ train-head-gate T15 classifyJoin: a join that names paths and no error is a conflict, of the product paths, or of every path when all are release files (0.054709ms)
+✔ train-head-gate T15 classifyJoin: with no JSON the first stderr line is the error, and an answer that names nothing has a text of its own (0.056167ms)
+ℹ tests 64
+ℹ suites 0
+ℹ pass 64
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2606.988209
+=== plugins/openspec/hooks/train-head-gate.test.mjs: pass 2.6s
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs
+✔ review round: the rules section loads and exports every name (1.246292ms)
+✔ review round: loadRules names the file when a marker or a name is missing (0.922583ms)
+✔ review round: needsVerification holds for blocking and important findings without a disposition only (0.214791ms)
+✔ review round: decide refutes at 2 of 3 with evidence, never at 1 or 0 (0.644042ms)
+✔ review round: decide counts a refutation with blank evidence and a null vote as not refuted (0.692417ms)
+✔ review round: oneLine joins lines, turns the middle dot into a dash and caps the length (0.115708ms)
+✔ review round: findingLine gives the line deliver-check reads, with and without a disposition (0.088958ms)
+✔ review round: outcomeOf approves when only nits and praise are listed (0.358375ms)
+✔ review round: outcomeOf rejects while an important or blocking finding survives (0.138375ms)
+✔ review round: outcomeOf approves when every finding is refuted and keeps the refuted line visible (0.158292ms)
+✔ review round: outcomeOf leaves a disposed previous finding neither open nor verified (0.157709ms)
+✔ review round: outcomeOf keeps declined and counts the verifiers that did not answer (0.098583ms)
+✔ review round: consensusOf is PASS only when every outcome is approved or declined and nothing failed (0.0775ms)
+✔ review round: validateArgs accepts the contract and rejects with the review input invalid prefix (0.338625ms)
+✔ review round: validateStage1 gives ids F1.. to findings without one and makes text one line (0.09875ms)
+✔ review round: validateStage1 rejects a malformed return with the review input invalid prefix (0.145625ms)
+✔ review round: every prompt starts with the worktree preamble and stage 1 says to write no file (0.288458ms)
+✔ review round: reviewerPrompt names the previous verdict file and the reviewer own range (0.088167ms)
+✔ review round: verifierPrompt holds only its finding, the range and the word refute (0.090292ms)
+✔ review round: writerPrompt holds every line verbatim and the commit line (0.146ms)
+✔ review round: writerPrompt names the verdict the round computed on line 1 (0.139417ms)
+✔ delivery-models P15 review round: the writer is told reviews/resolution/<reviewer>.md with a verdictDir, and reviews/<reviewer>.md without one (0.094125ms)
+✔ delivery-models P15 review round: verdictDir must be a string when it is given (0.628167ms)
+✔ review round: consolidate writes the table, the counts, the consensus line and the path (0.426042ms)
+✔ review round: the script holds no module loading, clock, randomness, process or fs use, and a literal meta (0.224458ms)
+✔ review round: workflow starts every reviewer of the bench before any returns (AC-1) (6.828166ms)
+✔ review round: workflow sends exactly 6 verifier calls for a blocking and an important finding and none for the rest (AC-2) (1.343917ms)
+✔ review round: workflow votes decide each finding: two refutations, a blank one, a null (AC-2) (0.548666ms)
+✔ review round: workflow writes one prompt per reviewer with its own agent type, the lines and the commit (AC-3) (0.260917ms)
+✔ review round: workflow outcome verdict is rejected while an important stays open (AC-3) (0.29775ms)
+✔ review round: workflow reviewMd holds the verdicts, the counts, the consensus with its round and the path (AC-4) (0.385167ms)
+✔ review round: workflow resolves to the result object the skill checks (0.228125ms)
+✔ review round: workflow reports a failed stage 1 and leaves that reviewer out of the later stages (0.339583ms)
+✔ review round: workflow treats a malformed stage 1 return as a failed stage (0.373416ms)
+✔ review round: workflow reports a writer that returned null or wrote nothing (0.2125ms)
+✔ review round: workflow fails a writer whose returned verdict or commit differs from the outcome (0.217209ms)
+✔ review round: writeMismatch accepts the outcome as written and names a wrong verdict or commit (0.066417ms)
+✔ review round: VERIFIERS lives once in the rules section: verifyJobs, groupVotes, decide and the wording follow it (1.688458ms)
+✔ review round: workflow rejects invalid args with the review input invalid prefix before any agent runs (0.231584ms)
+✔ review round: cli stage1 gives one job per bench entry with its agent type and prompt (33.060791ms)
+✔ review round: cli verify makes three jobs per finding to verify and reports a reviewer without a usable block (33.697042ms)
+✔ review round: cli reads the last fenced json block of a text value (35.436292ms)
+✔ review round: cli outcomes decides from objects, text and null votes and counts the verifiers that failed (31.532125ms)
+✔ review round: cli outcomes lists a reviewer whose stage 1 is unusable as failed (33.7315ms)
+✔ review round: cli consolidate returns the consensus and the review.md section (32.018208ms)
+✔ review round: cli usage errors exit 3 with the review usage prefix (122.173ms)
+✔ review round: cli input errors exit 3 with the review input invalid prefix (181.180625ms)
+✔ review round: cli check-file exits 0 for a file written from the outcome (29.6825ms)
+✔ review round: cli check-file exits 2 with the mismatch prefix for a missing file, line 1, line 2 and a missing refuted line (213.340583ms)
+✔ review round: cli equals the workflow for the same fixtures, except the path (AC-5) (124.120708ms)
+✔ review-writer-prompt AC-4 every command that takes args exits 3 without a head or with a 7-character one (245.298458ms)
+✔ review-writer-prompt AC-4 validateArgs and validateStage1 refuse a head that is not 40 hex (0.268958ms)
+✔ review-writer-prompt AC-4 the workflow throws before any agent runs when args have no head (0.180167ms)
+✔ review-writer-prompt AC-4 a commit that is not HEAD names both shas and fails the stage (0.076625ms)
+✔ review-writer-prompt AC-4 a padded short sha fails stage 1 on cli verify and cli outcomes, with no job and no outcome (65.259708ms)
+✔ review-writer-prompt AC-4 a padded short sha fails stage 1 on the workflow, with no verifier, no writer and no review.md (0.260709ms)
+✔ review-writer-prompt AC-4 the commit of HEAD passes on both paths (30.496125ms)
+✔ review-writer-prompt AC-5 a partial answer is refused with the matching message (0.441417ms)
+✔ review-writer-prompt AC-5 a partial answer fails its review stage on the cli, before the verify stage (448.479292ms)
+✔ review-writer-prompt AC-5 a partial answer fails its review stage on the workflow, with no verifier and no writer (0.624541ms)
+✔ review-writer-prompt AC-5 a declined reviewer that read nothing passes as declined on both paths (31.470417ms)
+✔ review-writer-prompt AC-5 read and notRead are not kept in the outcome (0.090667ms)
+✔ review-writer-prompt AC-2 the stage-1 prompt says fixed in names exactly one sha and the other form is refuted (0.092084ms)
+✔ review-writer-prompt AC-2 two shas in a disposition fail stage 1 on both paths (29.830458ms)
+✔ review-writer-prompt AC-3 the stage-1 prompt asks for git rev-parse HEAD, read, notRead and a sections without Verdict or Commit lines (0.117459ms)
+✔ review round: the stage-1 prompt tells the reviewer to run tests in the foreground and leave no background command (0.063333ms)
+✔ review-writer-prompt AC-3 the stage-1 prompt does not carry args.head (0.063584ms)
+✔ review-writer-prompt AC-3 STAGE1_SCHEMA requires both lists and describes commit and sections (0.09175ms)
+✔ review-writer-prompt AC-6 isHeaderLine and withoutHeaderLines remove plain and indented lines and nothing else (0.081666ms)
+✔ review-writer-prompt AC-6 the outcome sections hold no Verdict or Commit line, plain or indented (0.149417ms)
+✔ review-writer-prompt AC-6 the writer prompt names Verdict only on line 1 and Commit only on line 2 (0.165542ms)
+✔ review-writer-prompt AC-6 a file written from the writer prompt has one of each line and passes check-file (30.148209ms)
+✔ review-writer-prompt AC-6 the workflow and the cli strip the same lines (28.356375ms)
+✔ review-writer-prompt AC-7 check-file exits 2 for a later Verdict line and names its line number (29.852792ms)
+✔ review-writer-prompt AC-7 check-file exits 2 for a later Commit line, also when indented (61.458041ms)
+✔ review-writer-prompt AC-7 check-file exits 0 for a file with no such line after line 2 (30.466041ms)
+✔ review-writer-prompt AC-1 cli outcomes gives one writer job per outcome, in order, equal to the workflow write calls (33.095708ms)
+✔ review-writer-prompt AC-1 a failed reviewer has no writer job (30.718875ms)
+✔ review-writer-prompt AC-1 the other keys of cli outcomes keep their shape (32.384208ms)
+✔ review-writer-prompt AC-1 writeJobs maps outcomes to jobs and gives none for none (0.14975ms)
+✔ review round: text all six reviewer agents have the Staged round paragraph (0.329208ms)
+✔ review round: text finding-verifier exists and its tools hold neither Write nor Edit (0.183917ms)
+✔ review round: text review-change names the script, the two paths and check-file (0.203834ms)
+✔ review round: text review-change holds the result-check row and runs the whole round on the agents path (0.100583ms)
+✔ review round: text review-change holds the lost-round row and drops the busy mark (0.076875ms)
+✔ review round: text the ship-change review row and the devkit skill review sentence name the Workflow tool, the agents path and the lost round (0.173541ms)
+✔ review round: text docs/openspec-flow.md has the review round section and links ADR 0008 (0.725417ms)
+✔ review-writer-prompt AC-3 text the six reviewer agents hold the same Stage 1 bullet, naming git rev-parse HEAD and no verdict line (0.250334ms)
+✔ review-writer-prompt AC-4 text the review skill and the ship-change review row fill args.head from git rev-parse HEAD (0.150208ms)
+✔ review-writer-prompt AC-1 text the review skill agents path sends the jobs of the outcomes command (0.3935ms)
+✔ jira-entry-followups AC-1 review-round tree lists no openspec path (41.020084ms)
+✔ jira-entry-followups AC-2 review-round tree lists every path that counts (76.196291ms)
+✔ jira-entry-followups AC-2 review-round tree refuses a root it cannot read (150.414583ms)
+✔ jira-entry-followups AC-2 review-round tree resolves a relative root (65.15075ms)
+✔ jira-entry-followups AC-1 validateArgs refuses args without a dirty list (492.871833ms)
+✔ jira-entry-followups AC-1 a reviewer's uncommitted flag changes nothing (58.699083ms)
+✔ jira-entry-followups AC-2 a dirty list marks line 2 of the writer prompt on both paths, whatever the answer says (182.192792ms)
+✔ jira-entry-followups AC-1 the stage-1 prompt asks no uncommitted flag and states the rule (0.123417ms)
+✔ jira-entry-followups AC-1 the Workflow script refuses args without dirty (0.172125ms)
+✔ jira-entry-followups docs: the review skill and the ship-change review row fill args.dirty from review-round.mjs tree (0.515ms)
+✔ coordinator-loop-fixes AC-7 T41 validateArgs: round 3 under a limit of 3 is accepted with the owner's words (0.070834ms)
+✔ coordinator-loop-fixes AC-7 T42 validateArgs: a round past the limit and a limit that is not a whole number of 2 or more are refused (0.171042ms)
+✔ coordinator-loop-fixes AC-7 T43 the texts count to the limit: the consensus line, the deadlock sentence and both stage prompts (0.471459ms)
+✔ loop-place-and-evidence-followups AC-7 cli stage1 with an absolute answerDir gives each job its answerFile and the answer line (59.651292ms)
+✔ loop-place-and-evidence-followups AC-7 cli stage1 without answerDir gives the jobs of today, with no answerFile (30.605334ms)
+✔ loop-place-and-evidence-followups AC-7 cli stage1 exits 3 for a relative, empty or non-text answerDir (149.797791ms)
+✔ loop-place-and-evidence-followups AC-7 cli verify and outcomes with stage1Files equal the same answers inline (object file and fenced text file) (124.840042ms)
+✔ loop-place-and-evidence-followups AC-7 a missing file, an unparseable file and a reviewer missing from the map fail that reviewer review on verify and outcomes (60.639292ms)
+✔ loop-place-and-evidence-followups AC-7 cli verify and outcomes exit 3 for both stage1 and stage1Files, a relative path or a non-object map (359.960792ms)
+✔ loop-place-and-evidence-followups AC-7 the Workflow script prompts name no answer file (0.214292ms)
+✔ loop-place-and-evidence-followups AC-7 text SKILL.md names answerDir, answerFile and stage1Files and says stage 1 writes only its answer file (0.536125ms)
+✔ loop-place-and-evidence-followups AC-7 text each of the six reviewer agents names the stage-1 answer file (0.299333ms)
+✔ review-owner-rounds AC-1 consolidate quotes the owner's words under the Consensus line of round 3 (0.370958ms)
+✔ review-owner-rounds AC-1 the Workflow script returns the owner's line in reviewMd (29.691125ms)
+✔ review-owner-rounds AC-2 rounds 3 and 4 each quote their own words (0.319167ms)
+✔ review-owner-rounds AC-3 validateArgs refuses a round above 2 without the owner's words (0.247084ms)
+✔ review-owner-rounds AC-3 the Workflow script starts no agent without the owner's words (0.204042ms)
+✔ review-owner-rounds AC-3 every args command exits 3 without the owner's words (118.058083ms)
+✔ review-owner-rounds AC-3 the owner command reads the record and refuses a round with no words (583.536208ms)
+✔ review-owner-rounds AC-4 rounds 1 and 2 print no owner's line and refuse an owner (0.203084ms)
+✔ review-owner-rounds AC-5 a resolution round takes and quotes the words of scope resolution (30.130792ms)
+✔ review-owner-rounds AC-1 text the review skill, the ship-change rows and the flow page name review-round.mjs owner (0.595791ms)
+✔ review-writer-text AC-1 a reviewer's own refutation of 600 characters stays whole (0.128833ms)
+✔ review-writer-text AC-2 two refuting verifiers keep their whole evidence (0.089709ms)
+✔ review-writer-text AC-3 withoutSummary leaves out a summary section and nothing else (0.169833ms)
+✔ review-writer-text AC-3 the writer prompt holds the rest of sections verbatim and not the reviewer's summary (0.075084ms)
+✔ review-writer-text AC-4 summaryLine fills every list in the outcome's order (0.100208ms)
+✔ review-writer-text AC-4 the writer prompt asks for the round's summary as the last section (0.282084ms)
+✔ review-writer-text AC-5 a blocking finding refuted with long evidence is approved, under refuted, on both paths (31.982833ms)
+✔ review-owner-rounds with review-writer-text: a round 3 quotes the owner and its writer prompt still ends on the summary (0.170458ms)
+✔ review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only (0.153625ms)
+ℹ tests 131
+ℹ suites 0
+ℹ pass 131
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4740.57525
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs: pass 4.8s
+=== plugins/openspec/hooks/status-line.test.mjs
+▶ run-status-bar AC-1 input: workspace.current_dir wins over cwd
+  ✔ inputOf (0.685459ms)
+  ✔ main runs state in that folder (75.879667ms)
+✔ run-status-bar AC-1 input: workspace.current_dir wins over cwd (77.504584ms)
+▶ run-status-bar AC-1 input: cwd is the folder when workspace is missing, empty or no string
+  ✔ workspace missing (0.1065ms)
+  ✔ workspace.current_dir empty (0.084125ms)
+  ✔ workspace.current_dir a number (0.066417ms)
+  ✔ workspace not an object (0.064375ms)
+  ✔ a session_id that is empty or no string is no session (0.114917ms)
+  ✔ every other field is ignored, the transcript included (0.086166ms)
+✔ run-status-bar AC-1 input: cwd is the folder when workspace is missing, empty or no string (0.865917ms)
+✔ run-status-bar AC-1 input: empty standard input reads as the process folder and no session (0.093208ms)
+✔ run-status-bar AC-1 input: input that is not JSON reads as no fields (0.084125ms)
+✔ run-status-bar AC-1 input: an unclosed object reads as no fields, whatever it already shows (0.068709ms)
+▶ run-status-bar AC-1 input: JSON that is no object reads as no fields
+  ✔ [1,2] (0.06275ms)
+  ✔ ["cwd"] (0.048084ms)
+  ✔ "cwd" (0.041875ms)
+  ✔ null (0.041125ms)
+  ✔ 7 (0.259583ms)
+  ✔ true (0.406ms)
+✔ run-status-bar AC-1 input: JSON that is no object reads as no fields (1.272875ms)
+▶ run-status-bar AC-3 choice: the coordinator session prints the counts line from any of its folders
+  ✔ the main checkout (49.318542ms)
+  ✔ a change worktree (the coordinator wins over the change) (83.314167ms)
+✔ run-status-bar AC-3 choice: the coordinator session prints the counts line from any of its folders (132.989792ms)
+▶ run-status-bar AC-4 choice: another session id, no session id and no run file print no counts line
+  ✔ another session id (24.394ms)
+  ✔ no session id (27.360584ms)
+  ✔ a run file whose session is null and an input with no session: no session equals no session (15.3405ms)
+  ✔ no run file (16.021167ms)
+  ✔ in a change worktree another session reads the change, not the listing (57.526917ms)
+✔ run-status-bar AC-4 choice: another session id, no session id and no run file print no counts line (141.127959ms)
+▶ run-status-bar AC-1 choice: a change worktree on its branch prints its line
+  ✔ the line (58.726208ms)
+  ✔ the entry's root is compared through realpath (a link to the worktree) (51.236916ms)
+  ✔ a subfolder of the worktree is the same checkout (45.765041ms)
+✔ run-status-bar AC-1 choice: a change worktree on its branch prints its line (156.14275ms)
+✔ run-status-bar AC-1 choice: an archive branch reads its change and prints its line, the one call not offline (49.72375ms)
+▶ run-status-bar AC-4 choice: a branch with no change folder, a detached HEAD and main print nothing and run no state
+  ✔ a branch with no change folder (23.890292ms)
+  ✔ a detached HEAD (25.422333ms)
+  ✔ main (12.708958ms)
+  ✔ an archive branch of an unusable id (21.689625ms)
+✔ run-status-bar AC-4 choice: a branch with no change folder, a detached HEAD and main print nothing and run no state (84.132375ms)
+▶ run-status-bar AC-4 choice: an entry with another root or branch prints nothing
+  ✔ another root (56.604875ms)
+  ✔ no root (55.085917ms)
+  ✔ another branch (49.5535ms)
+  ✔ no branch (47.030125ms)
+  ✔ an archive branch whose entry names the plain branch (52.397083ms)
+  ✔ no entry for the change (52.836625ms)
+✔ run-status-bar AC-4 choice: an entry with another root or branch prints nothing (314.180292ms)
+▶ run-status-bar AC-4 choice: a folder that is no git checkout, or has no openspec folder, prints nothing and exits 0
+  ✔ not a git folder (0.885375ms)
+  ✔ not a git folder, and a session id (0.736458ms)
+  ✔ a git folder on a branch with no openspec folder (1.325334ms)
+  ✔ a folder that does not exist (0.653333ms)
+✔ run-status-bar AC-4 choice: a folder that is no git checkout, or has no openspec folder, prints nothing and exits 0 (3.880541ms)
+▶ run-status-bar AC-5 calls: each refresh makes at most one state call
+  ✔ the coordinator (38.445625ms)
+  ✔ a change worktree (45.395708ms)
+  ✔ the coordinator inside a change worktree (47.884125ms)
+  ✔ a session that conducts nothing makes none (17.132417ms)
+✔ run-status-bar AC-5 calls: each refresh makes at most one state call (149.272084ms)
+▶ run-status-bar AC-5 calls: a plan-stage state --change in a real process makes no gh call
+  ✔ the state command (1291.332792ms)
+  ✔ the bar (1351.66325ms)
+✔ run-status-bar AC-5 calls: a plan-stage state --change in a real process makes no gh call (2643.246083ms)
+▶ run-status-bar AC-5 failure: state exits 3 and the bar prints nothing, exit 0
+  ✔ the coordinator (36.69ms)
+  ✔ a change worktree (45.61925ms)
+✔ run-status-bar AC-5 failure: state exits 3 and the bar prints nothing, exit 0 (82.638666ms)
+▶ run-status-bar AC-5 failure: state prints no JSON, or a JSON that is no listing, and the bar prints nothing
+  ✔ text, the coordinator (36.63375ms)
+  ✔ text, a change worktree (45.080125ms)
+  ✔ nothing, the coordinator (35.768834ms)
+  ✔ nothing, a change worktree (44.72675ms)
+  ✔ an array, the coordinator (35.819042ms)
+  ✔ an array, a change worktree (44.826625ms)
+  ✔ an object with no changes, the coordinator (36.958458ms)
+  ✔ an object with no changes, a change worktree (43.934791ms)
+  ✔ changes that are no list, the coordinator (36.033709ms)
+  ✔ changes that are no list, a change worktree (45.412666ms)
+✔ run-status-bar AC-5 failure: state prints no JSON, or a JSON that is no listing, and the bar prints nothing (406.149458ms)
+▶ run-status-bar AC-5 failure: a state that passes the bound is killed, the bar prints nothing and exits 0
+  ✔ the coordinator (316.640292ms)
+  ✔ a change worktree (322.577125ms)
+✔ run-status-bar AC-5 failure: a state that passes the bound is killed, the bar prints nothing and exits 0 (639.5175ms)
+▶ run-status-bar AC-5 failure: an abort of the signal ends the state process before main returns
+  ✔ the coordinator (38.06125ms)
+  ✔ a change worktree (51.931541ms)
+  ✔ a signal already aborted runs no state at all (21.740208ms)
+✔ run-status-bar AC-5 failure: an abort of the signal ends the state process before main returns (112.108167ms)
+▶ run-status-bar AC-5 failure: the bound and an abort also end the processes the state call started
+  ✔ the coordinator, at the bound (1525.874042ms)
+  ✔ the coordinator, at an abort (88.918375ms)
+  ✔ a change worktree, at the bound (1528.209625ms)
+  ✔ a change worktree, at an abort (70.618125ms)
+✔ run-status-bar AC-5 failure: the bound and an abort also end the processes the state call started (3214.134166ms)
+▶ run-status-bar AC-5 failure: SIGTERM, SIGINT and SIGHUP end the real bar and the real openspec its state is waiting on
+  ✔ SIGTERM (418.21825ms)
+  ✔ SIGINT (394.721125ms)
+  ✔ SIGHUP (401.4575ms)
+✔ run-status-bar AC-5 failure: SIGTERM, SIGINT and SIGHUP end the real bar and the real openspec its state is waiting on (1214.830834ms)
+▶ run-status-bar AC-1 snippet: the README command starts the newest installed copy, and with none prints nothing and exits 0
+  ✔ the docs carry the same entry as the README (0.607292ms)
+  ✔ it is a command entry (0.13475ms)
+  ✔ two versions: 0.10.0 is newer than 0.9.0 (the sort -V case) (41.054375ms)
+  ✔ one version (30.911166ms)
+  ✔ no copy of the plugin: nothing on either stream, exit 0 (6.273791ms)
+  ✔ the plugin folder holds no version: nothing, exit 0 (6.131917ms)
+  ✔ with no CLAUDE_CONFIG_DIR the copy is under $HOME/.claude (26.637542ms)
+✔ run-status-bar AC-1 snippet: the README command starts the newest installed copy, and with none prints nothing and exits 0 (112.215458ms)
+✔ run-status-bar AC-1 line: running has no state icon and no reason (0.093333ms)
+✔ run-status-bar AC-1 line: waiting-for-owner has the owner icon and the reason (0.096958ms)
+✔ run-status-bar AC-1 line: waiting-on-github has the hourglass and the reason (0.068ms)
+✔ run-status-bar AC-1 line: blocked has the stop icon and the reason (0.057666ms)
+✔ run-status-bar AC-1 line: archived shows its icon once, no strip and no progress (0.078375ms)
+▶ run-status-bar AC-1 line: a running change with the reason ready, or a held one, shows no reason
+  ✔ ready (0.076834ms)
+  ✔ held for a place (0.063584ms)
+✔ run-status-bar AC-1 line: a running change with the reason ready, or a held one, shows no reason (0.258ms)
+▶ run-status-bar AC-1 strip: the first stage, a middle one and the last one
+  ✔ first (0.088875ms)
+  ✔ middle (0.066417ms)
+  ✔ last (0.065375ms)
+✔ run-status-bar AC-1 strip: the first stage, a middle one and the last one (0.318125ms)
+▶ run-status-bar AC-1 strip: stages null, and a stage the list does not hold, draw neither strip nor progress
+  ✔ stages null (0.046834ms)
+  ✔ a stage outside the list (0.062958ms)
+  ✔ an empty list (0.04875ms)
+  ✔ no stage title and a reason (0.076375ms)
+✔ run-status-bar AC-1 strip: stages null, and a stage the list does not hold, draw neither strip nor progress (0.34225ms)
+▶ run-status-bar AC-1 width: columns counts the emoji two and the rest one
+  ✔ "🛠️" (0.047375ms)
+  ✔ "🙋" (0.040792ms)
+  ✔ "■" (0.035916ms)
+  ✔ "…" (0.05025ms)
+  ✔ "ç" (0.032334ms)
+  ✔ "" (0.461125ms)
+  ✔ "é" (0.026917ms)
+  ✔ "a‍b" (0.026ms)
+  ✔ "feat" (0.0265ms)
+✔ run-status-bar AC-1 width: columns counts the emoji two and the rest one (0.925708ms)
+▶ run-status-bar AC-1 cut: step 1 drops the reason's last words and ends it in an ellipsis
+  ✔ words dropped one at a time until the line fits (0.077958ms)
+  ✔ the first word is kept when it fits with the ellipsis (exactly 100) (0.055542ms)
+✔ run-status-bar AC-1 cut: step 1 drops the reason's last words and ends it in an ellipsis (0.199708ms)
+▶ run-status-bar AC-1 cut: step 2 drops the reason with its separator
+  ✔ a first word that does not fit with the ellipsis (0.086625ms)
+  ✔ a reason of one word that is too long (0.054208ms)
+✔ run-status-bar AC-1 cut: step 2 drops the reason with its separator (0.203083ms)
+▶ run-status-bar AC-1 cut: step 3 cuts the id at its end, keeping at least 20 columns, and never the rest
+  ✔ a 60-letter id keeps 50 letters and the ellipsis, the line is exactly 100 (0.098125ms)
+  ✔ a 60-letter stage title leaves the id its 20 letters; the line, 116 wide, is printed as it is (0.079167ms)
+  ✔ a 70-letter id with the reason: the reason goes first, then the id (0.115042ms)
+✔ run-status-bar AC-1 cut: step 3 cuts the id at its end, keeping at least 20 columns, and never the rest (0.38425ms)
+✔ run-status-bar AC-1 cut: a line of exactly 100 columns is not cut (0.073833ms)
+✔ run-status-bar AC-3 counts: the mix of the criterion (0.073375ms)
+✔ run-status-bar AC-3 counts: an empty listing prints the four zeros (0.033834ms)
+✔ run-status-bar AC-3 counts: waiting-on-github and archived count in play only (0.039709ms)
+▶ run-status-bar AC-3 counts: a listing that fails prints nothing
+  ✔ exit 3 (23.646291ms)
+  ✔ text (23.161959ms)
+  ✔ changes that are no list (23.990125ms)
+✔ run-status-bar AC-3 counts: a listing that fails prints nothing (84.730583ms)
+▶ run-status-bar AC-6 language: of/de, the counts words and the singular of blocked follow the language
+  ✔ of and de, the rest equal (0.216ms)
+  ✔ a language that is neither is Brazilian Portuguese, as everywhere (0.108833ms)
+  ✔ 0 blocked (0.094417ms)
+  ✔ 1 blocked (0.062375ms)
+  ✔ 2 blocked (0.047792ms)
+✔ run-status-bar AC-6 language: of/de, the counts words and the singular of blocked follow the language (0.779625ms)
+✔ run-status-bar AC-6 language: the four new message keys exist in both languages, with the words of the design (0.078167ms)
+▶ run-status-bar AC-6 language: the language reaches the state call of the coordinator and of a change worktree
+  ✔ --lang pt-BR, the coordinator (37.952042ms)
+  ✔ --lang pt-BR, a change worktree (46.832417ms)
+  ✔ --lang fr, the coordinator (37.035333ms)
+  ✔ --lang fr, a change worktree (43.501958ms)
+  ✔ --lang en, the coordinator (59.547834ms)
+  ✔ --lang en, a change worktree (44.996167ms)
+✔ run-status-bar AC-6 language: the language reaches the state call of the coordinator and of a change worktree (270.389583ms)
+▶ run-status-bar AC-2 budget: a cap in the config and a transcript on the input give no percentage and no word about it
+  ✔ en, the coordinator (35.278ms)
+  ✔ en, a change worktree (46.147ms)
+  ✔ pt-BR, the coordinator (38.294958ms)
+  ✔ pt-BR, a change worktree (39.989541ms)
+✔ run-status-bar AC-2 budget: a cap in the config and a transcript on the input give no percentage and no word about it (160.443083ms)
+▶ run-status-bar AC-5 read-only: git status, the run file and the worktree list are as they were, and no loop marker is printed
+  ✔ the coordinator (40.938334ms)
+  ✔ a change worktree (42.78175ms)
+✔ run-status-bar AC-5 read-only: git status, the run file and the worktree list are as they were, and no loop marker is printed (83.958167ms)
+▶ run-status-bar AC-5 read-only: the source writes nothing, spawns only node and git, and never reads a transcript or a cap
+  ✔ the only fs functions are read-only ones (0.1415ms)
+  ✔ no write call but the two standard streams (0.119167ms)
+  ✔ every spawned program is node, git or the injected state command (0.209542ms)
+  ✔ no read of a transcript, a cap or a spent count, and no loop marker (0.074041ms)
+✔ run-status-bar AC-5 read-only: the source writes nothing, spawns only node and git, and never reads a transcript or a cap (0.7645ms)
+▶ run-status-bar AC-7 mock: each line of the lone-change mock-up, in both languages and with the long id
+  ✔ en (0.117125ms)
+  ✔ pt-BR (0.067084ms)
+  ✔ the long id of the mock: the reason is cut by step 1 to exactly 100 columns (0.0685ms)
+  ✔ the widths the mock states: 97 and 98 cut, 104 whole (0.06675ms)
+✔ run-status-bar AC-7 mock: each line of the lone-change mock-up, in both languages and with the long id (0.437792ms)
+▶ run-status-bar AC-7 mock: each line of the roadmap-run mock-up
+  ✔ ten changes, all running (0.060083ms)
+  ✔ the mix of the criterion (0.052458ms)
+✔ run-status-bar AC-7 mock: each line of the roadmap-run mock-up (0.186709ms)
+✔ run-status-bar AC-4 mock: a session that conducts nothing prints the empty bar of the mock-up (11.851375ms)
+▶ run-status-bar AC-1 usage: an unknown option prints nothing on standard output, one line on standard error, exit 0
+  ✔ --frobnicate (18.021041ms)
+  ✔ --lang en --frobnicate (18.59775ms)
+  ✔ stray (18.830167ms)
+  ✔ --lang (18.073333ms)
+✔ run-status-bar AC-1 usage: an unknown option prints nothing on standard output, one line on standard error, exit 0 (73.699166ms)
+✔ run-status-bar AC-1 input: a standard input left open is read as no fields after one second and the process exits 0 (1406.647166ms)
+ℹ tests 184
+ℹ suites 0
+ℹ pass 184
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11709.401791
+=== plugins/openspec/hooks/status-line.test.mjs: pass 11.7s
+=== plugins/openspec/hooks/guard.test.mjs
+✔ readValue: unfilled template line is not a value; full token kept (55.242792ms)
+✔ forced-merge-path 1: V1 valueIn reads a text as readValue reads the same file, and an empty text is null (54.1225ms)
+✔ sanitize drops heredoc bodies and quoted text (0.429584ms)
+✔ bashWrites finds redirections, tee, sed -i, cp/mv (1.134708ms)
+✔ no open change: nothing gated (108.755459ms)
+✔ devkit: code closed until readiness APPROVED; planning always open (187.499166ms)
+✔ devkit: after approval, only tdd-implementer writes code (161.567375ms)
+✔ devkit-lite: no readiness, main session may code (79.601416ms)
+✔ shell writes are gated like Write (249.852041ms)
+✔ readiness.md is written only by plan-readiness-reviewer (211.574542ms)
+✔ each reviewer writes only its own verdict file (266.98725ms)
+✔ evidence.md is written only by pr-verifier (166.326541ms)
+✔ several changes: branch selects, otherwise code is blocked (220.160625ms)
+✔ resolveChange: DEVKIT_CHANGE, then GITHUB_HEAD_REF (28.011ms)
+✔ reviewConsensus needs the required reviewers, all approved (33.803917ms)
+✔ gh pr create needs approved reviews and evidence (244.59375ms)
+✔ AC-5 guards-kept: gh pr create is refused with evidence first and no reviews, and with approved reviews and no evidence (design D4) (205.04025ms)
+✔ destructive git is refused, quoted mentions are not (0.542875ms)
+✔ bypass only from the hook process env (82.119334ms)
+✔ ci mode runs the devkit-reviews check: current reviews and evidence pass, a later product commit makes them stale, bypass is ignored (AC-5) (2377.877958ms)
+✔ ci mode: a repository without openspec/ passes with a note, so the devkit-reviews job never breaks a repo that has not adopted OpenSpec (R-3) (82.128959ms)
+✔ ci mode: guard.mjs alone fails closed naming deliver-check.mjs; a symlinked guard.mjs works (design D3) (564.013417ms)
+✔ ci mode passes its arguments on: --json prints the deliver-check report (503.788125ms)
+✔ readRoadmap parses rounds, ticks and dependencies, skipping junk (53.842666ms)
+✔ session prints the current round with one state per pending change (AC-1) (715.536375ms)
+✔ a pending change waiting on a dependency is reported as waiting, even if open (717.309416ms)
+✔ roadmap is printed with no change, one change, or several (AC-1) (836.631666ms)
+✔ without a roadmap the session output is unchanged; all ticked adds one line (AC-2) (1443.498459ms)
+✔ the roadmap never blocks and never breaks the hook (AC-3) (5304.692375ms)
+✔ archived means the exact id after the date prefix, never a suffix match (68.979ms)
+✔ an unreadable roadmap prints nothing and keeps the change report (707.014875ms)
+✔ guard run through a symlinked path still gates code (exit 2) (89.092041ms)
+✔ importing guard.mjs runs no mode: no exit, no output, even with DEVKIT_BYPASS=1 and argv ci (29.321584ms)
+✔ guard exports findRoot, changeSchema and changeDir (32.7045ms)
+✔ archiveBranchChange: chore/archive-<x> names x while x is active or archived, an exact suffix only (59.955458ms)
+✔ resolveChange on an archive branch: the change while active, null once it moved, never another change (107.78775ms)
+✔ hooks on an archive branch: another open change gates neither gh pr create nor product edits (AC-7) (155.782833ms)
+✔ before the move, the archive branch still gates its change: product code to tdd-implementer, gh pr create to reviews (AC-7) (163.230125ms)
+✔ ADR 0003 exists with Status: accepted, ADR 0002 points to it and has no "until round 3", and the places that list ADRs name it (3.6, 3.7, AC-8) (0.724667ms)
+✔ not opted in: a folder with no openspec/ and a spec-driven repo are silent in every mode (AC-1) (409.428959ms)
+✔ not opted in: no config.yaml, a custom schema name, and a comment-only devkit are silent (AC-1) (628.522708ms)
+✔ spec-driven: the main session writes the gate files and opens a PR; session prints no [devkit] line (AC-2) (123.486167ms)
+✔ opted in with a quoted schema and a change on another schema: still gated (AC-3) (247.363708ms)
+✔ opted in: a subdirectory cwd is gated, and so is a repo with no active change (AC-3) (122.7485ms)
+✔ a nested checkout with its own spec-driven config is judged by its own config, not the outer repo (AC-3) (223.959833ms)
+✔ optedIn and projectSchema read the config.yaml next to openspec/changes (D2, D3) (6.622833ms)
+✔ DEVKIT_BYPASS and ci keep their meaning in an opted-in project (D3) (23.46425ms)
+✔ ADR 0004 exists with its sections and the places that list ADRs name it (1.6) (0.667167ms)
+✔ the hook docs say where the hooks act (1.7) (0.4655ms)
+✔ setup skill: the Setup section teaches the per-project opt-in (2.4) (0.199834ms)
+✔ this repository opts in through .claude/settings.json (2.5, ADR 0004) (24.718917ms)
+✔ install-scope lint: a user-scope install passes only in the migration doc (77.931541ms)
+✔ install-scope lint: the migration doc itself needs --scope user (39.006042ms)
+✔ install-scope lint: /plugin install and no scope fail, --scope project passes, fenced blocks count (153.869ms)
+✔ install-scope lint: change folders, worktrees, generated skills and commands are ignored (40.637708ms)
+✔ changelog lint: the marketplace version needs a "## <version>" heading in CHANGELOG.md (75.799708ms)
+✔ language lint: a pt-BR marker inside backticks or a fenced block is a quotation; outside them it is refused, with the line number kept (149.524084ms)
+✔ check.py panel parity: the repository's own grammar.ts, deliver-check.mjs and guard.mjs give no problem (39.163125ms)
+✔ check.py panel parity: a changed SECTION_RE is a problem (39.38ms)
+✔ check.py panel parity: a grammar.ts without TASK_RE is a problem (39.487333ms)
+✔ check.py panel parity: a CHANGE_ID_RE that differs from guard.mjs is a problem (38.905708ms)
+✔ check.py panel parity: a missing guard.mjs is a CHANGE_ID_RE problem (43.992125ms)
+✔ check.py panel parity: a name grammar.ts adds to NOT_IDS is a problem (41.783041ms)
+✔ check.py panel parity: a name locateChange changes is a NOT_IDS problem (49.323542ms)
+✔ check.py panel parity: a deliver-check.mjs without the locateChange anchor is a NOT_IDS problem (43.354083ms)
+✔ check.py panel parity: a grammar.ts without NOT_IDS is a problem (38.485708ms)
+✔ check.py panel parity: a missing deliver-check.mjs is a NOT_IDS problem, named (37.306ms)
+✔ check.py panel parity: a tree with no grammar.ts gives no problem (36.363667ms)
+✔ README and getting-started say the packs load only in the projects that chose them and link the migration doc (3.1) (0.285083ms)
+✔ migration doc: rule, preconditions, four items with Command/Check/Undo (3.3) (0.442667ms)
+✔ migration doc: it passes the install-scope lint (3.3) (812.311125ms)
+✔ migration doc: every fenced bash block parses, and the jq filters work on fixtures (3.4) (121.494667ms)
+✔ migration items 3 and 4 keep the first backup (cp -n) and write through a temp file then mv (0.291125ms)
+✔ commandSegments: yields text and dir per segment, following cd; bashWrites output is unchanged (0.136583ms)
+✔ worktree: an Edit of a file in a worktree is gated by the worktree change, whatever the session cwd (D5) (241.279541ms)
+✔ worktree: a shell write through cd <wt> is gated by the worktree change (D5) (261.991834ms)
+✔ worktree: gh pr create after cd <wt> is checked against the worktree change (D5) (292.419625ms)
+✔ worktree: with readiness APPROVED the tdd-implementer may edit and the main session may not (D5) (426.491333ms)
+✔ worktree: a devkit-lite change refuses nothing to a child session with no agent_type (conduct-sessions D4) (180.907292ms)
+✔ worktree + opt-in: the opt-in check applies to each target root, not to the session cwd (D5, ADR 0004) (456.758625ms)
+✔ approval.md: classify gives a gate with no agent owner (0.161708ms)
+✔ approval.md: only the main session writes it, by Write and by shell redirect (D7) (333.695625ms)
+✔ approval.md: main-session only even with several active changes or in another change folder (D7) (491.958167ms)
+✔ guard compozy approval: the Write tool of the main session is refused in a CompozyOS session (66.880291ms)
+✔ guard compozy approval: a Bash redirect of the main session is refused in a CompozyOS session (71.911333ms)
+✔ guard compozy approval: a subagent is refused in a CompozyOS session with the same reason (71.75025ms)
+✔ guard compozy approval: the main session outside a CompozyOS session still writes it (112.242ms)
+✔ guard compozy approval: a subagent outside a CompozyOS session is refused with the reason of the main-session rule (71.672667ms)
+✔ gh pr create after cd to a directory with no project still meets the session root gate (D5) (95.080709ms)
+✔ readRoadmap keeps the description as text and the indented lines as notes (27.946708ms)
+✔ ship-change SKILL.md pins the stop-plan-approval row: only the owner's own message writes approval.md (0.177166ms)
+✔ README and the pack README describe how one change runs, with no cron (0.438541ms)
+✔ ADR 0010 is accepted, supersedes ADR 0001 and ADR 0007, and the config names it (0.306792ms)
+✔ config.yaml rules: no list item is an unquoted string holding ": " (YAML would read a mapping) (0.249125ms)
+✔ ADR 0006 supersedes ADR 0005, and ADR 0001 and the config point to it (0.396666ms)
+✔ ADR 0008 records the reviewer round as a Workflow script; ADR 0001 and the config point to it (0.163583ms)
+✔ no test env blanks DEVKIT_BRANCH without also blanking GITHUB_HEAD_REF (14.85625ms)
+✔ suite-speed AC-3 the branch-blank scan reads test-fixtures.mjs and every *-fixtures.mjs (0.849041ms)
+✔ field-fixes 6 cli: a checkout's node_modules/.bin/openspec wins over the one on PATH (43.408375ms)
+✔ field-fixes 6 cli: a worktree with none finds the main checkout's (128.093334ms)
+✔ field-fixes 6 cli: a package.json declaring the pin with nothing installed is an error naming the file, the range and the install (33.65825ms)
+✔ field-fixes 6 cli: no pin gives the openspec on PATH (33.626875ms)
+✔ field-fixes 6 cli: the session text runs the pinned CLI, never the one on PATH (365.632583ms)
+✔ field-fixes 6 cli: the session text over a pinned 1.16.0 is one line naming the version, the path and the move to 2.x (345.302125ms)
+✔ field-fixes 6 cli: the session text over a declared, uninstalled pin is one line naming the install and starts no openspec (78.503375ms)
+✔ field-fixes 12 roadmap: the round 17b line is read before round 18 (0.318666ms)
+✔ field-fixes 10 verdict: readValue returns the first Verdict line whichever order the two come in (AC-3) (25.021958ms)
+✔ field-fixes 10 verdict: reviewConsensus passes on approved then rejected and fails on the reverse, naming the reviewer (AC-3) (24.371667ms)
+✔ field-fixes 10 verdict: gh pr create is not refused for a reviewer whose first Verdict line approves, and is refused naming one whose first rejects (AC-3) (169.358583ms)
+✔ delivery-models P11 classify: reviews/resolution/<name>.md belongs to the reviewer <name> (0.19675ms)
+✔ delivery-models P11 classify: another path under reviews/ keeps its rule (neg) (0.055667ms)
+✔ delivery-models P11 the hook: a reviewer writes its own resolution verdict only (136.015959ms)
+✔ stage-roles guard: isDecisionRecord holds for a Markdown file in an adr, adrs or decisions folder in any letter case (0.192333ms)
+✔ stage-roles guard: isTestFile holds for a test folder or a test file name (0.19425ms)
+✔ stage-roles guard: adr-author is allowed a decision record before the readiness review and after the approval, on both scripts (511.754375ms)
+✔ stage-roles guard: adr-author is refused a product file, naming what it writes (180.347167ms)
+✔ stage-roles guard: adr-author is refused a file that is not Markdown in the folder (99.01975ms)
+✔ stage-roles guard: adr-author keeps writing the change's own files and is refused the gate files of others (96.380333ms)
+✔ stage-roles guard: shell writes of adr-author follow the same rule (102.827458ms)
+✔ stage-roles guard: e2e-tester is allowed a test file past the approved readiness, in each folder name and each file form (610.368208ms)
+✔ stage-roles guard: e2e-tester is refused a product file past the approved readiness, naming the implementer (63.398625ms)
+✔ stage-roles guard: e2e-tester is refused a test file before the approved readiness, with the reason product code is refused today (124.0165ms)
+✔ stage-roles guard: e2e-tester is unrestricted on devkit-lite, as every agent is (97.477292ms)
+✔ stage-roles guard: shell writes of e2e-tester follow the same rule (99.5905ms)
+✔ stage-roles guard: the test runner and the screen designer are refused a code path past the approval, naming the implementer (198.804584ms)
+✔ stage-roles guard: the test runner and the screen designer keep writing the change's own folder (133.314334ms)
+✔ stage-roles guard: the implementer is unchanged, and the main session is still refused code past the approval (144.296958ms)
+✔ stage-roles setup: step 5 fills the four test keys from the repository and asks the owner to confirm each (0.244958ms)
+✔ stage-roles setup: step 5 keeps every value the block already holds and says that a stage with no command does not run (0.083ms)
+✔ stage-roles setup: the starting config shows the four test keys as a commented block with its heading (0.180167ms)
+✔ stage-roles gates: the stop-mockup-approval row comes after stop-plan-approval and is written only from the owner's own message (0.096958ms)
+✔ stage-roles gates: the mock-up row shows each file mockup.md lists, an .html one by its path (0.073125ms)
+✔ stage-roles gates: an approved mock-up sets result=passed with the same attempt and the current commit, and records the owner's words (0.065583ms)
+✔ stage-roles gates: changes asked for set result=failed with the same attempt and append the owner's notes (0.059583ms)
+✔ stage-roles gates: an approved mock-up adds what it revealed to the requirements (0.049292ms)
+✔ stage-roles gates: the stop-plan-approval row names the records the approval accepts and the loop's accept-decisions step, keeping what it pinned (0.068125ms)
+✔ stage-roles gates: the verify row allows no pull-request comment (0.095917ms)
+✔ stage-roles gates: the devkit skill names the mock-up among the owner's gates and the accept-decisions step (0.125375ms)
+✔ upfront AC-1 guard: startedTaskOf skips the host's leading notes and nothing else (0.147584ms)
+✔ upfront AC-6 guard: approval.md refuses a write by devkit-core:requirements-triage (145.246209ms)
+✔ upfront AC-5 skill: the grill rule of config.yaml and of the four schema files names the triage and forbids answering yourself (1.337ms)
+✔ upfront AC-5 docs: the flow doc names the released flow versions, the 0.37.0 entry names flow version 2, and ADR 0021's Note names flow 1 (0.59825ms)
+✔ coordinator-loop-fixes AC-1 T18 a subagent write of the active change's declared.json is refused, by edit and by shell redirect (110.687667ms)
+✔ coordinator-loop-fixes AC-1 T19 declared.json is a main-session gate, and the main session's write of it is allowed (106.698209ms)
+✔ coordinator-loop-fixes AC-2 T20 runOf: an end line naming the run's change sets ended (0.36075ms)
+✔ coordinator-loop-fixes AC-2 T21 runOf: an end line naming another change leaves ended null (0.049292ms)
+✔ coordinator-loop-fixes AC-1 T98 guardBash: a subagent running change-loop.mjs declare is refused, naming the main session (50.233583ms)
+✔ coordinator-loop-fixes AC-1 T99 guardBash: a quoted plugin path, a node option and a cd before the call are refused too, and the main session's are allowed (278.635958ms)
+✔ coordinator-loop-fixes AC-1 T100 guardBash: the main session's declare commands are allowed (75.583208ms)
+✔ coordinator-loop-fixes AC-1 T101 guardBash: a subagent running next or reply of change-loop.mjs is allowed (75.43475ms)
+✔ coordinator-loop-fixes AC-1 T102 guardBash: a commit message and a heredoc body naming the declare command are allowed (91.912833ms)
+✔ coordinator-loop-fixes AC-1 T103 guardBash: in a project with no devkit schema a subagent's declare command is allowed (48.46025ms)
+✔ coordinator-loop-fixes AC-1 T104 another change's declared.json is refused to a subagent, and declareViolation lets the main session through (99.737042ms)
+✔ coordinator-loop-fixes AC-12 T70 pr-verifier writes proof/run.txt and proof/runs/a.jsonl of the active change: allowed (100.48475ms)
+✔ coordinator-loop-fixes AC-12 T71 pr-verifier redirects into proof/out.txt: allowed; into design.md: refused (117.9135ms)
+✔ coordinator-loop-fixes AC-12 T72 pr-verifier writes proposal.md, other/proof/a.txt and src/a.ts: each refused (169.15225ms)
+✔ coordinator-loop-fixes AC-12 T73 tdd-implementer and the main session write under proof/ as before; change-planner writing evidence.md is still refused (212.622083ms)
+✔ coordinator-loop-fixes AC-19 T135 changeDevkitBlock reads the x-devkit block, else the devkit block, and the flat keys open none (0.479792ms)
+✔ setup AC-1 guard: a typed /devkit setup ends a /devkit change run (1.110667ms)
+✔ setup AC-1 guard: a typed /devkit setup ends a /devkit roadmap run and /devkit status does not (0.976334ms)
+✔ setup AC-1 skill: the hint lists setup right after status, the description names /devkit setup, the skill stays not model-invocable, and Start sends setup to the Setup section on every driver (0.193583ms)
+✔ setup AC-6 skill: step 8 asks the kit apart from the driver, runs kit-installer on yes and enables devkit-compozy, writes nothing on no, and the compozy driver installs the kit (0.100625ms)
+✔ setup AC-5 skill: the Setup section copies no checker, names the version, the packs not enabled and a CI pin that differs (0.168125ms)
+✔ setup AC-7 skill: step 5 asks the ship mode with merge suggested and step 7 asks one question per item (0.306959ms)
+✔ setup AC-7 skill: a blocked ruleset tells the owner the written ship map stays merge and is changed to pr or plan by hand (0.112541ms)
+✔ setup AC-8 old project: the configuration the old skill wrote opens a change with no setup step and its readout reads (2797.655167ms)
+✔ setup AC-4 skill: step 5 writes schema, context, rules and operations only where fill names them, and the block only through setup-block.mjs apply (0.228208ms)
+✔ setup AC-2 records: ADR 0026 notes the two moved suite folders and is amended by the setup record (0.30925ms)
+✔ setup AC-2 tree: no file outside the history names the removed setup skills, and neither skill folder exists (72.934333ms)
+✔ conductor AC-22 live setting: liveSetting reads the key, an unclosed quote is refused, no key gives none (0.774917ms)
+✔ conductor AC-18 settings: a double-quoted value reads \" as a quote and \\ as a backslash, so the train is the whole command (0.152708ms)
+✔ conductor AC-18 settings: an escaped quote closes no value, so a train ending in \" is refused, and a single-quoted value reads '' as a quote (0.07525ms)
+✔ conductor AC-18 settings: flow-check reads with guard's plainValue, and the file's train reaches readTrainSetting and readDevkitSettings whole (0.531292ms)
+✔ conductor AC-22 live-check: every file of this repository's delivery.live command exists and is mapped in scripts/test-map.json (0.56375ms)
+✔ conductor AC-22 conductedOf: some run file of the clone parses and holds an object task (87.299875ms)
+✔ multi-roadmaps D-13: the tick-roadmap row ticks the line in next.file (0.130333ms)
+✔ multi-roadmaps D-13: the open-archive-pr row stages the roadmap file tick-roadmap changed, openspec/roadmap.md when none (0.072958ms)
+✔ multi-roadmaps D-13: both config files carry the archive guidance line that names the named roadmaps (0.138708ms)
+✔ multi-roadmaps D-14 skill: the description names the roadmap name and round (0.064166ms)
+✔ multi-roadmaps D-14 skill: the Roadmap section names the files, the flags, the replies and the run line (0.361667ms)
+✔ conductor docs settings: the conductor paragraph of docs/openspec-flow.md says where the tick's options are read and that a project-scope install sets them in the project's settings env (0.386375ms)
+✔ multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph and the file rows name roadmap files (0.600416ms)
+✔ multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and then the entry of the round-29 change (0.166791ms)
+✔ helper-conductor config: the ADRs line lists the entries 0039 to 0044 in number order, and the 0044 entry ends at a ; or at the list's closing ) (0.126583ms)
+✔ train-draft-boarding config: the ADRs line holds the record of the draft rule and the held departure (0.108875ms)
+✔ conductor AC-6 ask: refused in a tick's session, from its main thread, a stage agent and a review round's agent, telling it to write an owner line (228.566917ms)
+✔ conductor AC-6 ask: a named run's tick is refused too (177.580875ms)
+✔ conductor AC-6 ask: allowed in the owner's typed run, an owner's typed tick, a plain session, a tick before its line and another project's tick (409.892708ms)
+✔ conductor AC-6 ask: an error, a project not opted in and the bypass let the call through (232.748958ms)
+✔ conductor writers standing answers: the owner's file is written by the main session of a typed run and of no run, not by a tick's session or an agent (299.980459ms)
+✔ conductor writers standing answers: the shell is gated the same way (227.266084ms)
+✔ conductor writers answer files: requests/*.answer.md is main-session only, in any change's folder (260.474875ms)
+✔ conductor writers delegated: a tick's session writes approval.md, retro.md or an answer only after the record-delegated action for that change and gate (500.773666ms)
+✔ conductor writers delegated: a tick's session holding a's live claim writes a's retro.md proposals with Write, Edit or MultiEdit before any record-delegated action (333.158791ms)
+✔ conductor writers delegated: with a's claim, a text holding an Answer line, a passed retro header, or an Edit removing an Answer line is refused (380.555667ms)
+✔ conductor writers delegated: retro.md stays refused with no claim, another session's claim, a stale claim, b's claim, or a shell write, and approval.md and an answer file stay refused with the claim (325.73275ms)
+✔ conductor writers delegated: with a's live claim, the tick's session and a stage agent still cannot write openspec/standing-answers.md, so no agent writes a delegation of a's retro, and an answer in a's retro.md stays refused until the record-delegated action for a and retro (354.307167ms)
+✔ conductor train pr: the tick's session holding the live train claim opens train/<n>'s pull request, the command exactly as open-train-pr gives it, with two active changes on the base, and with one active change that has no review (361.43825ms)
+✔ conductor train pr: the head is read from --head, --head=, -H and <owner>:train/<n>, and from the checkout's branch train/<n> with no --head (589.960542ms)
+✔ conductor train pr: train/<n>'s pull request is refused to another session and to an agent of the holder while the train claim is live, and to a tick's session with no train claim, a released one, a stale one or only a change's claim, with no active change too, naming the train's live claim (1593.985083ms)
+✔ conductor train pr: with no live train claim, a session that is no tick's keeps today's rule for train/<n>: refused naming the two active changes, judged by the one active change's reviews, let through with none (563.004875ms)
+✔ conductor train pr: a change branch's pull request is judged by its change's reviews and evidence as before while the train claim is live, the holder's included (392.832ms)
+✔ conductor writers refusals: a refusal in a tick's session appends one line with the session, the file and the reason; a typed session's or a no-run session's refusal appends nothing (276.630833ms)
+✔ conductor writers delegated: the typed session and a session in no run write them as before, and an unreadable transcript lets the write through (461.011084ms)
+✔ loop-place-and-evidence-followups AC-5 patchWrites reads the diff file given by <, -i and --input (1.125375ms)
+✔ loop-place-and-evidence-followups AC-5 patchWrites applies -d, a file operand, a second operand and -o (0.354959ms)
+✔ loop-place-and-evidence-followups AC-5 patchWrites judges every strip reading when -p is absent (0.328583ms)
+✔ loop-place-and-evidence-followups AC-5 patchWrites skips /dev/null and pairs the header lines (0.645917ms)
+✔ loop-place-and-evidence-followups AC-6 patchWrites marks a call it cannot read (0.553791ms)
+✔ loop-place-and-evidence-followups AC-5 the hook refuses a patch of product code before readiness, and allows a diff of the change folder (141.558667ms)
+✔ loop-place-and-evidence-followups AC-5 the implementer past the approved readiness may patch product code (101.407875ms)
+✔ loop-place-and-evidence-followups AC-6 the hook refuses a patch it cannot read while code is closed, and allows it for the implementer (267.558625ms)
+✔ loop-place-and-evidence-followups AC-6 with several active changes an unreadable patch is refused with the several-changes reason (60.783ms)
+ℹ tests 213
+ℹ suites 0
+ℹ pass 213
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40466.453333
+=== plugins/openspec/hooks/guard.test.mjs: pass 40.5s
+pass 0.1s plugins/compozy/kit/scripts/adoption.test.mjs
+pass 2.0s plugins/compozy/kit/scripts/install-kit.test.mjs
+pass 4.8s plugins/core/skills/review-change/scripts/review-round.test.mjs
+pass 40.5s plugins/openspec/hooks/guard.test.mjs
+pass 1.9s plugins/openspec/hooks/refused-commit.test.mjs
+pass 11.7s plugins/openspec/hooks/status-line.test.mjs
+pass 2.6s plugins/openspec/hooks/train-head-gate.test.mjs
+pass 0.5s plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs
+suite: 8 files, 661 tests, 661 pass, 0 fail, 40.5s, concurrency 10
+suite exit: 0
+all checks passed
+check exit: 0
+gen-catalog exit: 0
+21 CompozyOS agents are up to date
+gen-agents exit: 0
+Validating marketplace manifest: <repo>/.claude-plugin/marketplace.json
+
+Validating hooks: <repo>/plugins/panel/hooks/hooks.json
+
+  ❯ ./register.tsx hooks: session.start, turn.complete, command.run{command=devkit-panel}, tool.call{tool=mcp__devkit-panel__status}, ui.render{component=Pane, requestId=devkit-panel} (default matcher key: plugin), ui.render{component=Pane, requestId=devkit-panel-detail} (default matcher key: plugin), ui.close{id=devkit-panel-detail}, ui.render{component=AbovePrompt} (default matcher key: plugin)
+  ❯ ./register.tsx gating hook with .catch: command.run{command=devkit-panel}
+  ❯ ./register.tsx gating hook with .catch: tool.call{tool=mcp__devkit-panel__status}
+  ❯ ./register.tsx gating hook without .catch: ui.close{id=devkit-panel-detail}
+  ❯ ./register.tsx calls: $.clock.every, $.clock.now (via drawnNow, readOnce), $.command.register, $.env.get (via locateChecker), $.fs.exists (via devkitConfig, readJson, readSessionChange), $.fs.read (via devkitConfig, readChangePhases, readChangeSummary, readDocument, readJson), $.process.run (via readJson, readSessionChange), $.session.root, $.state.get, $.state.set, $.tool.register, $.ui.close (via closeDetail, togglePane), $.ui.open (via openDetail, openPane), $.ui.panes (via isPaneUp), $.ui.resolve
+  ❯ ./register.tsx spelled at $.command.register: devkit-panel
+  ❯ ./register.tsx spelled at $.tool.register: status
+  ❯ ./register.tsx env writes: nothing
+  ❯ ./register.tsx env reads: HOME
+  ❯ ./register.tsx state writes: devkit-panel.detail, devkit-panel.isReading, devkit-panel.sessionChange, devkit-panel.shown, devkit-panel.unfolded, devkit-panel.view
+  ❯ ./register.tsx state reads: devkit-panel.detail, devkit-panel.isReading, devkit-panel.sessionChange, devkit-panel.shown, devkit-panel.unfolded, devkit-panel.view
+
+✔ Validation passed
+validate exit: 0
+gate exit: 0

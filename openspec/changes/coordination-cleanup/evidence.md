@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=3 commit=5692fc7e1844f7583c04d4d6a844ddd5aa9fdeed -->
-Commit: 5692fc7e1844f7583c04d4d6a844ddd5aa9fdeed
+<!-- devkit-stage evidence result=passed attempt=6 commit=9077ed00d911ebb124966091eacc41f7c3a27625 -->
+Commit: 9077ed00d911ebb124966091eacc41f7c3a27625
 
 # Evidence: coordination-cleanup
 
@@ -58,6 +58,54 @@ every other row above stands.
 | Gate | Command | Result |
 | --- | --- | --- |
 | release assignment (own files) | `node scripts/test-suite.mjs --own-files` | pass: 8 `selected` lines in `proof/gate-release-assignment.txt` (`adoption.test.mjs` and `install-kit.test.mjs` under `plugins/compozy/kit/scripts/`, `kit-installer.test.mjs` under `plugins/openspec/skills/devkit/scripts/`, `review-round.test.mjs` under `plugins/core/skills/review-change/scripts/`, and `guard.test.mjs`, `refused-commit.test.mjs`, `status-line.test.mjs`, `train-head-gate.test.mjs` under `plugins/openspec/hooks/`); `suite: 8 files, 661 tests, 661 pass, 0 fail, 40.7s, concurrency 10`; exit 0 (same file: `check.py`, `gen-catalog.py --check`, `gen-agents.mjs --check` and `plugin validate .` each exit 0) |
+| wrapped citations at 6f8533a4 (own files) | `node scripts/test-suite.mjs --own-files` | pass: 8 `selected` lines in `proof/gate-wrapped-citations.txt` (`adoption.test.mjs` and `install-kit.test.mjs` under `plugins/compozy/kit/scripts/`, `kit-installer.test.mjs` under `plugins/openspec/skills/devkit/scripts/`, `review-round.test.mjs` under `plugins/core/skills/review-change/scripts/`, and `guard.test.mjs`, `refused-commit.test.mjs`, `status-line.test.mjs`, `train-head-gate.test.mjs` under `plugins/openspec/hooks/`); `suite: 8 files, 661 tests, 661 pass, 0 fail, 40.5s, concurrency 10`; `gate exit: 0` |
+| wrapped citations at 6f8533a4 | `python3 scripts/check.py` | pass: `all checks passed`, exit 0, run at this head |
+
+Wrapped citations at 6f8533a4: a re-review found two citations that break the line after `ADR` and kept the
+unnumbered slug on the next line, in `docs/adr/0009-compozy-loop-as-a-second-driver.md` (lines 10-11) and
+`docs/adr/0042-coordination-panels.md` (lines 18-19). `git show --stat 6f8533a4` lists three files, one
+line each: those two ADR files and `openspec/changes/coordination-cleanup/design.md` (lines 791-792). The
+live numbered files are the two ADR files, ADR 0009 and ADR 0042, and both now read `ADR` then `0049`. The
+`design.md` hunk was reverted in the commit at HEAD (`9077ed00`, `git show --stat HEAD`: one file, one line):
+an edit of `design.md` after the owner's approval makes the plan stale for the flow readout (step 9 read
+`desatualizada`), so `design.md` stays as approved and its wrapped `ADR [coordination-cleanup]` at lines
+791-792 stays as a record of what the design said, like the other records. The whole-repository scan
+(`scanwrap.py`, read-only) for any `[coordination-cleanup]` or wrapped form at this head prints six hits, all
+records of what a change did and none a live citation: `design.md` (line 792), `evidence.md` (lines 69 and 90,
+the quoted rewrite), `release.md` (line 28) and two hits in `proof/verify-checks.txt` (a captured diff). No
+file of the docs, ADRs or plugins still carries one.
+
+| AC | Criterion | What was done and observed, and where the proof is | Result |
+| --- | --- | --- | --- |
+| AC-1 | `old-panel-gone`: old panel files and dead members gone, a search by name finds no reference, panel tests pass, the new panel opens in a real run | The verifier listed `plugins/panel/hooks` and its fixtures: none of the 15 files of D-11 is there (the diff against the base shows them as deleted). Searches S-2, S-3, S-4 run again at the verified commit: S-2 hits only `plugins/panel/hooks/fixtures/proposal.ts:5`, S-3 nothing (exit 1), S-4 only `plugins/panel/hooks/register.tsx:16`, all allowed entries of D-12 (`proof/verify-checks.txt`). Panel pack: 348 pass, 0 fail (`proof/verify-panel.txt`). Real run: headless at `dc8ae604`, with no path outside `openspec/` changed since; the host lists the pane `devkit-panel`, and `/devkit-panel status change` printed the change panel of this change with its stages, subagents and documents; a read landed after 60.8 s (`proof/live-panel.md`). The search is read as the approved plan reads it: it also leaves out the whole `openspec/changes/` tree, the roadmap history lines and the canonical `openspec/specs/` (deviations 3 and 4) | pass |
+| AC-2 | `conduct-check-gone`: `conduct-check.mjs`, round mode, child-session rows, CLI and fixtures gone, no reference, the live delivery part runs from `delivery-row.mjs` | At the verified commit `ls plugins/openspec/hooks/conduct-check*` finds nothing. S-1 hits only the seven allowed files of D-12: lines of `docs/coordination-design.md` that say it was removed, negative guard tests, the captured proposal fixture and two lines of `panel.test.tsx` that assert absence. `delivery-row.mjs` exports `ADR_DIRS actorOf deliveryRow deliveryStep stateOf trainRejoin`; `change-loop.mjs:47` imports `deliveryRow` from it (`proof/verify-checks.txt`) | pass |
+| AC-3 | `no-behaviour-change`: nothing changes in what `change-loop.mjs next` decides; a real run on a scratch change covers the first step and a `deliveryRow` step; moved tests pass with unchanged assertions | The verifier ran R-1 again, base (`git archive` of `f46dd08d`) against the branch at the verified commit, since the last merge of the base came after the phase's run. Cases `first` (grill, requirements), `implement` (`devkit-core:tdd-implementer`) and `adr-clash` (`renumber-adr`): both builds exit 0, equal scratch SHAs, byte-equal outputs after the one substitution (`proof/verify-next.txt`; earlier runs in `proof/next-diff.txt`). The diff of `change-loop.mjs` is import lines and comment lines only. Moved tests compared by block, comment and blank lines left out: of 124 tests in the three conduct files on the base, the two new files hold 46; 41 are identical to their source, 1 differs by the dropped `selectDispatch` assertion, 2 are the renamed splits of D-4 whose dispatch and `app` host assertions were dropped with the removed code (read side by side by the verifier), and 2 are the new G-1 and G-19 tests (`proof/verify-moved-tests.txt`). They pass in the evidence gate | pass |
+| AC-4 | `guards-that-stay`: each guard that stays or moves has a test, negatives included, with a mutation proof | `proof/mutations.md` holds 21 mutation rows for G-1 to G-15, G-18 and G-19, each naming the mutation, the file, the failing test and exit 1; the panel parity comparisons and `NOT_IDS` are G-10 to G-13. R-6 on the real tree: `scripts/check.py` exit 1 with the `NOT_IDS` line, exit 0 once restored (`proof/parity-mutation.txt`). The tests pass in the evidence gate. G-16 and G-17 are existing unchanged guards that the approved D-13 does not mutate. The verifier read the mutation records and did not repeat the mutations | pass |
+| AC-5 | `kit-without-conduct-check`: no `conduct-check` subcommand, manifest hash matches, `gen-agents.mjs --check` passes | At the verified commit: no `conduct` in the template or in `.compozy/bin/devkit-kit`, the two are identical, sha256 `2aa87aad7838acd087555f91b595e77402b1ffdcd29c69c9bb85224b4e510cb2` equals the manifest entry, `gen-agents.mjs --check` exit 0 (`proof/verify-checks.txt`, `proof/kit.txt`). `compozy-resolver subcommands: conduct-check is unknown and exits 3` passes in the evidence gate | pass |
+| AC-6 | `panel-description-read-only`: both manifests and `docs/catalog.md` describe read-only panels naming no button that fills the prompt; catalog check and plugin validation pass | The three descriptions read `Read-only side panels in the Claude desktop app: ... It starts no session and fills no prompt.`; the search for `prompt box` or `buttons` in the three files finds nothing; `gen-catalog.py --check` exit 0 (`proof/verify-checks.txt`); `claude plugin validate .` passed (`proof/verify-panel.txt`) | pass |
+| AC-7 | `design-docs-finished`: no document in scope says a removed thing exists, ships or stays until round 24, stale claims corrected, `check.py` passes | The verifier searched the design page, the flow page, the kit page, `CONTRIBUTING.md`, `CLAUDE.md` and the pack READMEs: the lines naming round 24 say the pieces were removed in it, the ticket-lock row reads removed with the session per change, section 10 says there is no session per change, and no line says the panel reads `conduct-check` (`proof/verify-checks.txt`). The ADR diff outside the new record adds only Note paragraphs and the `Amended by` line of ADR 0024; no Status line changes. `scripts/check.py` run by the verifier after this file was written: `all checks passed`, exit 0 (`proof/verify-check-py.txt`) | pass |
+| AC-8 | `consumer-ci-unaffected`: the three files consumer CI downloads keep their names and none imports the deleted file | `guard.mjs`, `deliver-check.mjs` and `merge-setup.mjs` exist under those names and name neither `conduct-check` nor `delivery-row` (`proof/verify-checks.txt`); the dynamic imports and the workflow template lines are in `proof/consumer-ci.txt`; the G-14 test passes in the evidence gate | pass |
+
+### Release assignment at 5692fc7e
+
+This commit assigns the release of the merged change (ADR numbered 0049, pack versions, marketplace,
+CHANGELOG, citations, the re-rendered kit manifest, pack 0.8.0). Only what went stale is refreshed here;
+every other row above stands.
+
+| Gate | Command | Result |
+| --- | --- | --- |
+| release assignment (own files) | `node scripts/test-suite.mjs --own-files` | pass: 8 `selected` lines in `proof/gate-release-assignment.txt` (`adoption.test.mjs` and `install-kit.test.mjs` under `plugins/compozy/kit/scripts/`, `kit-installer.test.mjs` under `plugins/openspec/skills/devkit/scripts/`, `review-round.test.mjs` under `plugins/core/skills/review-change/scripts/`, and `guard.test.mjs`, `refused-commit.test.mjs`, `status-line.test.mjs`, `train-head-gate.test.mjs` under `plugins/openspec/hooks/`); `suite: 8 files, 661 tests, 661 pass, 0 fail, 40.7s, concurrency 10`; exit 0 (same file: `check.py`, `gen-catalog.py --check`, `gen-agents.mjs --check` and `plugin validate .` each exit 0) |
+| wrapped citations at 6f8533a4 (own files) | `node scripts/test-suite.mjs --own-files` | pass: 8 `selected` lines in `proof/gate-wrapped-citations.txt` (`adoption.test.mjs` and `install-kit.test.mjs` under `plugins/compozy/kit/scripts/`, `kit-installer.test.mjs` under `plugins/openspec/skills/devkit/scripts/`, `review-round.test.mjs` under `plugins/core/skills/review-change/scripts/`, and `guard.test.mjs`, `refused-commit.test.mjs`, `status-line.test.mjs`, `train-head-gate.test.mjs` under `plugins/openspec/hooks/`); `suite: 8 files, 661 tests, 661 pass, 0 fail, 40.5s, concurrency 10`; `gate exit: 0` |
+| wrapped citations at 6f8533a4 | `python3 scripts/check.py` | pass: `all checks passed`, exit 0, run at this head |
+
+Wrapped citations at 6f8533a4: a re-review found two citations that break the line after `ADR` and kept the
+unnumbered slug on the next line, in `docs/adr/0009-compozy-loop-as-a-second-driver.md` (lines 10-11) and
+`docs/adr/0042-coordination-panels.md` (lines 18-19). `git show --stat 6f8533a4` lists three files, one
+line each: those two ADR files and `openspec/changes/coordination-cleanup/design.md` (lines 791-792), which
+now read `ADR` then `0049`. The whole-repository scan (`scanwrap.py`, read-only) for any
+`[coordination-cleanup]` or wrapped form at this head prints four hits, all records of what a change did and
+none a live citation: `evidence.md` (line 79, the quoted rewrite), `release.md` (line 28) and two hits in
+`proof/verify-checks.txt` (a captured diff). No file of the docs, ADRs, plugins or the design still carries one.
 
 | AC | Criterion | What was done and observed, and where the proof is | Result |
 | --- | --- | --- | --- |
@@ -70,14 +118,21 @@ every other row above stands.
 | AC-4 | `guards-that-stay` | Same claim, same re-read: no guard, test or `proof/mutations.md` changed. The earlier row stands. | pass |
 | AC-8 | `consumer-ci-unaffected` | Same claim, same re-read: `guard.mjs`, `deliver-check.mjs` and `merge-setup.mjs` are not in the diff. The earlier row stands. | pass |
 
-`git diff --stat origin/main HEAD` lists 21 files. Besides the claimed set (three pack manifests,
-marketplace, CHANGELOG, the ADR rename, `docs/openspec-flow.md`, `.compozy/kit-manifest.json`), it also
-lists `docs/adr/0006-phases-as-child-sessions.md`, `docs/adr/0010-openspec-as-the-harness.md`,
-`docs/adr/0024-compozy-runs-the-short-loop.md`, `docs/coordination-design.md`, and in this change's folder
-`design.md`, `proposal.md`, `tasks.md`, three `specs/*/spec.md` files and `proof/files.txt`,
+This claim is about the commit 5692fc7e. `git diff --stat 5692fc7e~1 5692fc7e` lists 21 files. Besides the
+claimed set (three pack manifests, marketplace, CHANGELOG, the ADR rename, `docs/openspec-flow.md`,
+`.compozy/kit-manifest.json`), it lists `docs/adr/0006-phases-as-child-sessions.md`,
+`docs/adr/0010-openspec-as-the-harness.md`, `docs/adr/0024-compozy-runs-the-short-loop.md`,
+`docs/coordination-design.md`, and in this change's folder `design.md` (its single-line citations rewritten
+by the step), `proposal.md`, `tasks.md`, three `specs/*/spec.md` files and `proof/files.txt`,
 `proof/sweep-absence.mjs`, `proof/verify-checks.txt`. The diff lines read show the same edit in all of
 them: `ADR [coordination-cleanup]` becomes `ADR 0049` and the ADR file name gains its number (plus the
 kit manifest's pack `0.7.4` to `0.8.0`). No other content changed.
+
+At the current HEAD, `git diff --name-only 5692fc7e~1 HEAD` lists the same non-openspec files plus two:
+`docs/adr/0009-compozy-loop-as-a-second-driver.md` and `docs/adr/0042-coordination-panels.md`, which gain
+only their wrapped-citation lines. Every other later difference is under this change's folder
+(`evidence.md`, `proof/` files, the design left as approved). No other non-openspec file differs from the
+release assignment set.
 
 ### Other proofs
 
