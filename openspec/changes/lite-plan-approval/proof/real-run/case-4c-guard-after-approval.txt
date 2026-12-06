@@ -1,0 +1,16 @@
+$ cd /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a && echo '{"cwd":"/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a","tool_name":"Write","tool_input":{"file_path":"/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a/src/export.ts"}}' | timeout 60 node $H/guard.mjs edit
+
+[after approval: main session src/export.ts] exit=0
+
+$ cd /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a && echo '{"cwd":"/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a","tool_name":"Write","tool_input":{"file_path":"/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a/src/export.ts"},"agent_type":"devkit-core:tdd-implementer","agent_id":"x1"}' | timeout 60 node $H/guard.mjs edit
+
+[after approval: tdd-implementer src/export.ts] exit=0
+
+$ cd /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a && echo '{"cwd":"/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a","tool_name":"Write","tool_input":{"file_path":"/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a/e2e/export.spec.ts"},"agent_type":"devkit-core:e2e-tester","agent_id":"x1"}' | timeout 60 node $H/guard.mjs edit
+
+[after approval: e2e-tester test file] exit=0
+
+$ cd /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a && echo '{"cwd":"/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a","tool_name":"Bash","tool_input":{"command":"cat > src/export.js <<'EOF'\nx\nEOF"}}' | timeout 60 node $H/guard.mjs bash
+
+[after approval: bash redirect] exit=0
+
