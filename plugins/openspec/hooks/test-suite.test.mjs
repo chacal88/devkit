@@ -2455,8 +2455,9 @@ const ROADMAP_NAMED = `${HOOKS}/roadmap-named${TEST_EXT}`;
 // openspec/changes/test-map-named-roadmaps/proof/roadmap-named-alone-idle.txt (task 2.1): 172.8 s alone at concurrency 3, one-minute load 6.77 before and 4.39 after, on 8 cores.
 const ROADMAP_NAMED_SECONDS = 172.8;
 const FAST_FILE_LIMIT = 120;
-// The exact keys whose files list roadmap-named.test.mjs and that have a direct entry.
-const ROADMAP_NAMED_DIRECT_KEYS = ['change-loop.mjs', 'deliver-check.mjs', 'delivery-row.mjs', 'guard.mjs', 'roadmap-loop.mjs', 'status-line.mjs'].map((script) => `${HOOKS}/${script}`);
+// The exact keys whose files list roadmap-named.test.mjs and that have a direct entry. run-file.mjs joins them: its direct entry
+// (roadmap-run-preopens-sessions: the conductor and sessions tests) does not name it, so it stays slow like the other five.
+const ROADMAP_NAMED_DIRECT_KEYS = ['change-loop.mjs', 'deliver-check.mjs', 'delivery-row.mjs', 'guard.mjs', 'roadmap-loop.mjs', 'run-file.mjs', 'status-line.mjs'].map((script) => `${HOOKS}/${script}`);
 
 test('test-map-named-roadmaps AC-3 roadmap-named.test.mjs sits in the tier its measure alone gives', () => {
   const found = suiteScript.readTestMap(REPO_ROOT);

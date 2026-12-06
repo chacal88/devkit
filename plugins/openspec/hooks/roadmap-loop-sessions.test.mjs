@@ -1308,7 +1308,9 @@ test('sessions T-41 gate: the prompt hook blocks a firing of the project\'s task
 // Layer: documents. The ADR's status and the owner's acceptance are not read here.
 const REPO = join(HOOKS_DIR, '..', '..', '..');
 const docOf = (...parts) => readFileSync(join(REPO, ...parts), 'utf8');
-const ADR_LINK = '[roadmap-run-preopens-sessions](adr/roadmap-run-preopens-sessions.md)';
+// The train's join numbers the record (`adr/0053-roadmap-run-preopens-sessions.md`) and rewrites every reference, so the link target
+// is read with or without the four-digit number.
+const ADR_LINK = /\]\(adr\/(\d{4}-)?roadmap-run-preopens-sessions\.md\)/;
 
 test('sessions T-40 flow page: the roadmap section cites the new ADR, has the item sessions paragraph and says a typed run holds no scheduled task; the conductor paragraph stays', () => {
   const flow = docOf('docs', 'openspec-flow.md');
@@ -1316,7 +1318,7 @@ test('sessions T-40 flow page: the roadmap section cites the new ADR, has the it
   const section = flow.slice(start, flow.indexOf('\n## ', start + 3));
   const paragraphs = section.split('\n\n');
   const first = paragraphs[1];
-  assert.ok(first.includes(ADR_LINK) && first.includes('[ADR 0044]'), 'the first paragraph cites both ADRs');
+  assert.ok(ADR_LINK.test(first) && first.includes('[ADR 0044]'), 'the first paragraph cites both ADRs');
   assert.ok(!first.includes('creates one scheduled task of the app'), 'the first paragraph no longer says the typed command creates a task');
   const sessions = paragraphs.find((p) => p.startsWith('**The item sessions.**'));
   assert.ok(sessions, 'the item sessions paragraph exists');

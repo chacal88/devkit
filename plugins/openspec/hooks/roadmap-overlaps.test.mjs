@@ -263,11 +263,12 @@ const overlapsRead = (overlaps) => {
 };
 
 // ADR 0013 decision 4 and its helper-conductor Note (ADR 0044 decisions 8 and 13): the closed list of the run file's fields. The overlap map is none of them.
-const RUN_FIELDS = ['announced', 'anyway', 'asking', 'capacity', 'claims', 'declared', 'ended', 'held', 'holding', 'holds', 'inflight', 'liveChecked', 'occupied', 'ownerWaits', 'placed', 'places', 'queue', 'queued',
-  'session', 'starting', 'stopping', 'task', 'train', 'updatedAt', 'version', 'waits'];
+// roadmap-run-preopens-sessions D-1 adds `items`, `orders` and `wakes` to it (the item sessions' records).
+const RUN_FIELDS = ['announced', 'anyway', 'asking', 'capacity', 'claims', 'declared', 'ended', 'held', 'holding', 'holds', 'inflight', 'items', 'liveChecked', 'occupied', 'orders', 'ownerWaits', 'placed', 'places',
+  'queue', 'queued', 'session', 'starting', 'stopping', 'task', 'train', 'updatedAt', 'version', 'waits', 'wakes'];
 
 test('overlap AC-4 run file: emptyRun and a run read from a file holding overlaps carry the closed field list and no overlaps', () => {
-  assert.equal(RUN_FIELDS.length, 26);
+  assert.equal(RUN_FIELDS.length, 29);
   assert.deepEqual(Object.keys(emptyRun()).sort(), RUN_FIELDS);
   const root = projectWith(roadmapText('[ ] a'));
   const file = runFilePath(root);
