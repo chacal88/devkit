@@ -1,0 +1,49 @@
+commit 85dae1f653715a8a63770ef548020927b98ccabd, load 3.72 6.87 8.70, start 22:37:04
+$ TMPDIR=/var/tmp timeout 600 node scripts/test-suite.mjs --test-name-pattern="^flow-check openspec-only predicate:" plugins/openspec/hooks/flow-check.test.mjs
+start plugins/openspec/hooks/flow-check.test.mjs
+=== plugins/openspec/hooks/flow-check.test.mjs
+✔ flow-check openspec-only predicate: an open pull request of openspec/ files only, in a conducted run of a train project, is openspec-only and its files are asked once (16.191295ms)
+✔ flow-check openspec-only predicate: with no delivery train it is never openspec-only and GitHub is not asked (13.744026ms)
+✔ flow-check openspec-only predicate: outside a conducted run it is never openspec-only and GitHub is not asked (20.025261ms)
+✔ flow-check openspec-only predicate: a pull request that is not open is not openspec-only (31.543382ms)
+✔ flow-check openspec-only predicate: a pull request with no number is not openspec-only (11.425846ms)
+✔ flow-check openspec-only predicate: a file outside openspec/ makes it not openspec-only (19.85248ms)
+✔ flow-check openspec-only predicate: an empty file list is not openspec-only (9.737773ms)
+✔ flow-check openspec-only predicate: an unreadable file list is not openspec-only (9.893776ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11454.147576
+=== plugins/openspec/hooks/flow-check.test.mjs: pass 11.5s
+pass 11.5s plugins/openspec/hooks/flow-check.test.mjs
+suite: 1 files, 8 tests, 8 pass, 0 fail, 11.5s, concurrency 6
+exit 0
+end 22:37:15
+commit 85dae1f653715a8a63770ef548020927b98ccabd, load 3.56 6.68 8.61, start 22:37:15
+$ TMPDIR=/var/tmp timeout 600 node scripts/test-suite.mjs --test-name-pattern="^flow-check delivery train:" plugins/openspec/hooks/flow-check.test.mjs
+start plugins/openspec/hooks/flow-check.test.mjs
+=== plugins/openspec/hooks/flow-check.test.mjs
+✔ flow-check delivery train: a draft change waits for the owner, and a draft carried by an open train reads on that train (1574.139336ms)
+✔ flow-check delivery train: an openspec/-only pull request of a conducted run reads the path of a project with no train, draft or not (13130.727489ms)
+✔ flow-check delivery train: under trunk an openspec/-only pull request of a conducted run reads owner-merges, draft or not (954.255283ms)
+✔ flow-check delivery train: outside a conducted run an openspec/-only pull request keeps the train readout (2715.328428ms)
+✔ flow-check delivery train: in a conducted run a pull request with a file outside openspec/ keeps the train readout (2263.62015ms)
+✔ flow-check delivery train: in a conducted run an empty or unreadable file list keeps the train readout (1309.403107ms)
+✔ flow-check delivery train: a draft with auto-merge on reads disable-auto-merge first (1093.79107ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34086.510767
+=== plugins/openspec/hooks/flow-check.test.mjs: pass 34.1s
+pass 34.1s plugins/openspec/hooks/flow-check.test.mjs
+suite: 1 files, 7 tests, 7 pass, 0 fail, 34.1s, concurrency 6
+exit 0
+end 22:37:50

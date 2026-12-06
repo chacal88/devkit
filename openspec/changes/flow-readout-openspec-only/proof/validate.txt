@@ -1,0 +1,4 @@
+commit af0e0752195aece3cc808e23b8d9dc8f6eb9b42f
+Change 'flow-readout-openspec-only' is valid
+ℹ [INFO] file: skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted
+exit 0
