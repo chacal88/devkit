@@ -1120,9 +1120,9 @@ test('--ci selection 4: without GITHUB_BASE_REF the only open change is checked;
 const PLAN_TASKS = '## 1. First\n- [ ] 1.1 code\n- [ ] 1.2 Gate: `node -e 0` green\n';
 // A repo whose `spec` changes sit on `main`, a PR branch that touches each of them, and (for `prove`) proves them at head.
 // spec: { name: { schema = 'devkit-lite', tasks = CI_TASKS } }
-function severalRepo(spec, { prove = [], branch = 'chore/tidy' } = {}) {
+function severalRepo(spec, { prove = [], branch = 'chore/tidy', files = {} } = {}) {
   const changes = Object.fromEntries(Object.entries(spec).map(([n, o]) => [n, { ...changeFilesOf(), '.openspec.yaml': `schema: ${o.schema ?? 'devkit-lite'}\n`, 'tasks.md': o.tasks ?? CI_TASKS }]));
-  const root = gitRepo({ branch: 'main', changes, files: { 'src/a.ts': 'a\n' } });
+  const root = gitRepo({ branch: 'main', changes, files: { 'src/a.ts': 'a\n', ...files } });
   git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   git(root, 'switch', '-q', '-c', branch);
   put(root, Object.fromEntries(Object.keys(spec).map((n) => [`openspec/changes/${n}/notes.md`, 'n\n'])));
@@ -1216,6 +1216,84 @@ test('field-fixes 3 reviews-check: several plan-only changes fail saying the pul
     assert.match(r.out.trimEnd().split('\n').at(-1), /^fail: this PR delivers no change: later, next hold only a plan \(no ticked task in tasks\.md\)$/);
   }
   assert.equal(runCi(root, ['--json'], BASE).json().pass, false);
+});
+
+// ---- setup-pr-plan-only-seeds: a pull request of roadmap seeds alone fails with a sentence on how seeds land
+const SEEDS_TWO = { next: { schema: 'devkit', tasks: PLAN_TASKS }, later: { schema: 'devkit-lite', tasks: PLAN_TASKS } };
+const NO_DELIVERY = 'this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md)';
+const SEEDS_SENTENCE = '; these plan-only changes are open lines of a roadmap (roadmap seeds); a pull request of seeds alone is refused: add them to the pull request of a change that delivers';
+const ROADMAP_OPEN_BOTH = '# Roadmap\n\n## Round 1: seeds\n- [ ] next — a seed\n- [ ] later — a seed\n';
+const lastLine = (r) => r.out.trimEnd().split('\n').at(-1);
+
+test('setup-pr-plan-only-seeds AC-1 seeds in the default roadmap: every plan-only change open there adds the sentence', () => {
+  const root = severalRepo(SEEDS_TWO, { files: { 'openspec/roadmap.md': ROADMAP_OPEN_BOTH } });
+  for (const r of bothEntries(root, [], BASE)) {
+    assert.equal(r.code, 1, r.out + r.err);
+    assert.equal(lastLine(r), `fail: ${NO_DELIVERY}${SEEDS_SENTENCE}`);
+  }
+});
+
+test('setup-pr-plan-only-seeds AC-1 seeds in a named roadmap: a named roadmap counts as the default does', () => {
+  const root = severalRepo(SEEDS_TWO, { files: { 'openspec/roadmaps/seeds.md': ROADMAP_OPEN_BOTH } });
+  for (const r of bothEntries(root, [], BASE)) {
+    assert.equal(r.code, 1, r.out + r.err);
+    assert.equal(lastLine(r), `fail: ${NO_DELIVERY}${SEEDS_SENTENCE}`);
+  }
+});
+
+test('setup-pr-plan-only-seeds AC-2 no roadmap line: a roadmap that lists neither leaves today\'s text', () => {
+  const root = severalRepo(SEEDS_TWO, { files: { 'openspec/roadmap.md': '# Roadmap\n\n## Round 1: other\n- [ ] other — not touched\n' } });
+  for (const r of bothEntries(root, [], BASE)) {
+    assert.equal(r.code, 1, r.out + r.err);
+    assert.equal(lastLine(r), `fail: ${NO_DELIVERY}`);
+  }
+});
+
+test('setup-pr-plan-only-seeds AC-2 mix: one plan-only change that is no seed leaves today\'s text', () => {
+  const root = severalRepo(SEEDS_TWO, { files: { 'openspec/roadmap.md': '# Roadmap\n\n## Round 1: seeds\n- [ ] next — a seed\n' } });
+  for (const r of bothEntries(root, [], BASE)) {
+    assert.equal(r.code, 1, r.out + r.err);
+    assert.equal(lastLine(r), `fail: ${NO_DELIVERY}`);
+  }
+});
+
+test('setup-pr-plan-only-seeds AC-2 ticked line: a ticked roadmap line is no seed', () => {
+  const root = severalRepo(SEEDS_TWO, { files: { 'openspec/roadmap.md': '# Roadmap\n\n## Round 1: seeds\n- [x] next — done\n- [ ] later — a seed\n' } });
+  for (const r of bothEntries(root, [], BASE)) {
+    assert.equal(r.code, 1, r.out + r.err);
+    assert.equal(lastLine(r), `fail: ${NO_DELIVERY}`);
+  }
+});
+
+test('setup-pr-plan-only-seeds AC-1 --json: error carries the same text as the fail line', () => {
+  const root = severalRepo(SEEDS_TWO, { files: { 'openspec/roadmap.md': ROADMAP_OPEN_BOTH } });
+  for (const r of bothEntries(root, ['--json'], BASE)) {
+    assert.equal(r.code, 1, r.out + r.err);
+    const j = r.json();
+    assert.equal(j.pass, false);
+    assert.deepEqual(j.changes, []);
+    assert.deepEqual(j.notes.map((n) => [n.change, n.why]), [['later', 'plan-only'], ['next', 'plan-only']]);
+    assert.equal(j.error, `${NO_DELIVERY}${SEEDS_SENTENCE}`);
+  }
+});
+
+test('setup-pr-plan-only-seeds AC-4 seed beside a delivered change: a seed beside a delivered change stays a note', () => {
+  const root = severalRepo({ a: {}, next: { schema: 'devkit', tasks: PLAN_TASKS } }, { prove: ['a'], files: { 'openspec/roadmap.md': '# Roadmap\n\n## Round 1: seeds\n- [ ] next — a seed\n' } });
+  for (const r of bothEntries(root, [], BASE)) {
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.match(r.out, /note: next holds only a plan \(no ticked task in tasks\.md\); not checked/);
+    assert.equal(lastLine(r), 'pass');
+    assert.doesNotMatch(r.out + r.err, /roadmap seeds/);
+  }
+});
+
+test('setup-pr-plan-only-seeds AC-4 one plan-only seed: the single-change path is untouched', () => {
+  const root = severalRepo({ next: { schema: 'devkit', tasks: PLAN_TASKS } }, { files: { 'openspec/roadmap.md': '# Roadmap\n\n## Round 1: seeds\n- [ ] next — a seed\n' } });
+  const r = runCi(root, [], BASE);
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.match(r.out, /^devkit-reviews: next \(schema devkit/);
+  assert.match(lastLine(r), /^fail: .*item 1/);
+  assert.doesNotMatch(r.out + r.err, /roadmap seeds/);
 });
 
 test('field-fixes 3 reviews-check: a pull request touching only changes on other schemas passes with one note each', () => {

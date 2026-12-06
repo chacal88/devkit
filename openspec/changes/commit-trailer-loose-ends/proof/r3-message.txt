@@ -1,0 +1,9 @@
+chore(openspec): archive case-3
+
+Archive the merged change case-3 (change PR #1) by moving its
+proposal.md from openspec/changes/case-3/ to
+openspec/changes/archive/2026-12-06-case-3/. The move is the only
+change; no retro, roadmap tick or version bump is staged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+

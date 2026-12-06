@@ -1,0 +1,107 @@
+start plugins/openspec/hooks/delivery-train-next.test.mjs
+=== plugins/openspec/hooks/delivery-train-next.test.mjs
+✔ delivery-train P9 N0: a project with no train, or a refused one, ends blocked with the setting's reply, in both languages (2346.228175ms)
+✔ delivery-train P9 N1: a departure under way ends waiting for the owner with the lock file, a lock older than six hours is not under way (2503.728803ms)
+✔ delivery-train P9 N2: a train branch with its record that is not on origin is pushed from its worktree (1635.734587ms)
+✔ delivery-train P9 N2: a local train that moved ahead of its open pull request is pushed too (3387.070524ms)
+✔ delivery-train P9 N3: a train on origin with no pull request opens one from the branch with the record as its body (1464.288398ms)
+✔ delivery-train P9 N3: a train on origin with no checkout to read the record from ends blocked (1249.314657ms)
+✔ delivery-train P9 N4: an open train behind the base is brought up to date by the departure, run in the background (1484.314875ms)
+✔ delivery-train P9 N5: a failing check of the open train ends blocked naming the check and its link (1640.915421ms)
+✔ delivery-train P9 N6: a record that did not pass, is not current at the head or cannot be read ends blocked naming it (8716.499425ms)
+✔ delivery-train P9 N7: a project whose repository does not allow merge commits ends blocked naming the setup, only in trunk-auto (3912.717726ms)
+✔ setup AC-2 train: the blocked train reply lists the missing merge facts without the setup pointer (2393.735208ms)
+✔ delivery-train P9 N8: trunk-auto with auto-merge off enables it with --merge, pinned to the train head (2706.284784ms)
+✔ helper-conductor D-38 trunk-auto: a clean train pull request with green checks, a current record and no auto-merge gives merge-train, not enable-auto-merge, and no record-direct-merge or push-train step comes before it (2276.255314ms)
+✔ helper-conductor D-38 bound 3: a clean train pull request gives merge-train, its command exactly gh pr merge <number> --merge --match-head-commit <head> --body <text>, with no --auto, no --admin and no --force (3473.808655ms)
+✔ helper-conductor D-38 bound 4: merge-train adds no commit to the train branch: the train branch's head before the merge equals the --match-head-commit value and the pull request's headRefOid, and the checkout's HEAD and origin's train/<n> are unchanged by next (2296.361784ms)
+✔ helper-conductor D-38 bound 2: a train pull request GitHub reports BLOCKED, BEHIND, UNSTABLE, DIRTY, UNKNOWN or HAS_HOOKS, or with a check pending, keeps the old path: update-train for BEHIND, enable-auto-merge with --auto pinned to its head for every other: auto-merge already on ends train-auto-merge-on, CLEAN included (16123.366632ms)
+✔ helper-conductor D-38 bound 1: a change's own pull request GitHub reports CLEAN gets deliver-check's enable-auto-merge with --auto on the path of a project with no train (a conducted run's openspec-only change) and boards with a file outside openspec/, and train-loop's next names its number in no merge-train (10950.478734ms)
+✔ helper-conductor D-38 trunk-auto: enable-auto-merge refused for clean status, then next --after it gives merge-train, not train-blocked (3436.874035ms)
+✔ helper-conductor D-38 trunk-auto: a clean pull request with a failing check, a stale record or no merge setup still ends blocked and is not merged (5491.194862ms)
+✔ helper-conductor D-38 bound 3: the merge-train command merges the pull request with the body on the merge commit, and GitHub refuses it when the head moved after the read (4482.266848ms)
+✔ delivery-train P9 N9: trunk-auto with auto-merge on waits on GitHub for the merge (3286.365219ms)
+✔ delivery-train P9 N10 and N11: trunk waits on GitHub while checks run, then for the owner, and never enables auto-merge (2309.254521ms)
+✔ delivery-train P9 N12: a merged train with a boarded pull request still open at the listed head closes it with the comment (3132.95612ms)
+✔ delivery-train P9 N12: a pull request that moved after the record is not the boarded one and is left alone (1830.411807ms)
+✔ delivery-train P9 N13: a merged train's worktree is removed, then its local branch deleted, and nothing else (2341.345109ms)
+✔ delivery-train P9 N13: next fetches origin before the branch step, so a stale origin/<base> does not make git refuse the deletion (3466.962409ms)
+✔ delivery-train P9 N13: a train branch its upstream does not hold (the owner squashed the merge) is left, and the run goes on (2526.765776ms)
+✔ delivery-train P9 N13: the worktree step and the branch step carry different progress keys, so --after never blocks the second (2907.672944ms)
+✖ train-loop-worktree-guard T1: run from a change's worktree, the push and both clean-train steps do their work (924.023814ms)
+✖ train-loop-worktree-guard T2: a train with no worktree is pushed with the same command, from a change's worktree (999.822392ms)
+✔ delivery-train P9 N14: with nothing boarded the run ends waiting for the owner and creates nothing (580.990655ms)
+✔ delivery-train P9 N15: boarded changes and archives give the departure as a session step, run in the background (5486.659871ms)
+✔ delivery-train P9 N15: a closed train is not under way, so its boarded changes depart again (3311.11199ms)
+✔ delivery-train P9 next: the same session step twice in a row ends blocked, and a different one goes on (5091.099216ms)
+✔ train AC-22 openspec-only: an archive pull request of openspec/ files only gives enable-auto-merge under trunk-auto and never boarded, and boardedSet leaves it out (3970.597499ms)
+✔ train AC-22 openspec-only: an archive pull request of openspec/ files only gives archive-pr-ready under trunk and never boarded, and boardedSet leaves it out (4269.539612ms)
+✔ train AC-22 openspec-only: a change pull request with a file outside openspec/ still boards in a conducted run (3308.124363ms)
+✔ train AC-22 openspec-only: a change pull request of openspec/ files only is not boarded either, and merges on the path of a project with no train (1535.075137ms)
+✔ train AC-22 openspec-only: a draft change pull request of openspec/ files only gets the same step as a non-draft one, never draft-pr (2242.354649ms)
+✔ train AC-22 openspec-only: with no run file, a run file with no task, one that does not parse or no run at all, the archive boards as before; a named run with a task makes the run conducted (4051.547852ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 38
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140073.908795
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/delivery-train-next.test.mjs:494:1
+✖ train-loop-worktree-guard T1: run from a change's worktree, the push and both clean-train steps do their work (924.023814ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'git',
+  +   '-C',
+  +   '/var/tmp/devkit-suite-Zd4vB3/42/devkit-deliver-WQtzrm/.claude/worktrees/train-4',
+      'push',
+      'origin',
+      'train/4'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-loop-worktree-guard/plugins/openspec/hooks/delivery-train-next.test.mjs:508:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'git', '-C', '/var/tmp/devkit-suite-Zd4vB3/42/devkit-deliver-WQtzrm/.claude/worktrees/train-4', 'push', 'origin', 'train/4' ],
+    expected: [ 'git', 'push', 'origin', 'train/4' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/delivery-train-next.test.mjs:533:1
+✖ train-loop-worktree-guard T2: a train with no worktree is pushed with the same command, from a change's worktree (999.822392ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'git',
+  +   '-C',
+  +   '/var/tmp/devkit-suite-Zd4vB3/42/devkit-deliver-rhV5NC',
+      'push',
+      'origin',
+      'train/4'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-loop-worktree-guard/plugins/openspec/hooks/delivery-train-next.test.mjs:541:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'git', '-C', '/var/tmp/devkit-suite-Zd4vB3/42/devkit-deliver-rhV5NC', 'push', 'origin', 'train/4' ],
+    expected: [ 'git', 'push', 'origin', 'train/4' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/delivery-train-next.test.mjs: FAIL 140.2s
+FAIL 140.2s plugins/openspec/hooks/delivery-train-next.test.mjs
+suite: 1 files, 40 tests, 38 pass, 2 fail, 140.2s, concurrency 3
