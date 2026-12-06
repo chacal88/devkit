@@ -1,4 +1,4 @@
-<!-- devkit-stage review result=failed attempt=1 commit=0a58829f4dae9b083248883da8e46cb3a567f879 -->
+<!-- devkit-stage review result=passed attempt=2 commit=0e6cbe0ab89f93a1f318d6582d0995469674bbe5 -->
 # Review: evidence-variant-needs-test, round 1
 
 Path: agents · range `origin/main...HEAD` · structural: PASS
@@ -28,3 +28,28 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: evidence-variant-needs-test, round 2
+
+Path: agents · range `origin/main...HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | 0e6cbe0 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | 0e6cbe0 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 0e6cbe0 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 0e6cbe0 |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Ready to ship.
