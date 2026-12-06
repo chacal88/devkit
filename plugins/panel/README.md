@@ -35,7 +35,7 @@ Every read is a devkit-openspec script run in the session's root with `--lang` o
 - `git rev-parse --abbrev-ref HEAD` when the pane opens, and the project's `openspec/config.yaml`;
 - a document only at its press.
 
-It reads when the pane opens, on `↻ Atualizar`, at the end of each of your turns and every 5 minutes, each only while the pane is open, one read at a time. A read that fails or passes its time limit keeps that read's last good answer drawn under its error line. A `gh` rate-limit line pauses the reads for 15 minutes and the footer says so. The footer says how long ago it read and when it reads next; no other time is drawn. It runs no `conduct-check` and no `deliver-check`.
+It reads when the pane opens, on `↻ Atualizar`, at the end of each of your turns and every 5 minutes, each only while the pane is open, one read at a time. A read that fails or passes its time limit keeps that read's last good answer drawn under its error line. A `gh` rate-limit line pauses the reads for 15 minutes and the footer says so. The footer says how long ago it read and when it reads next; no other time is drawn. It runs no `deliver-check`.
 
 ## The band, the command and the tool
 

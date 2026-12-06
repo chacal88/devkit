@@ -1,0 +1,58 @@
+Mechanical resolution of design.md D-1 over conduct-check.mjs, ranges :30-36 :48-87 :90-118 :250-250 :313-319 :341-529, comments and quoted strings left out.
+
+Every name the copied blocks use, with where it is declared or imported:
+  actorOf: declared at conduct-check.mjs:74 (inside the copied ranges)
+  ADR_DIRS: imported from ./deliver-check.mjs
+  ADR_FILE: declared at conduct-check.mjs:387 (inside the copied ranges)
+  adrClash: declared at conduct-check.mjs:388 (inside the copied ranges)
+  ASKABLE: declared at conduct-check.mjs:67 (inside the copied ranges)
+  assignBlockingAt: imported from ./release-merge.mjs
+  assignConflict: declared at conduct-check.mjs:462 (inside the copied ranges)
+  changeAdrs: imported from ./deliver-check.mjs
+  classifyConflict: imported from ./release-merge.mjs
+  COMMIT: declared at conduct-check.mjs:49 (inside the copied ranges)
+  conflictedPaths: declared at conduct-check.mjs:363 (inside the copied ranges)
+  deliveryRow: declared at conduct-check.mjs:516 (inside the copied ranges)
+  deliveryStep: declared at conduct-check.mjs:313 (inside the copied ranges)
+  dirname: imported from node:path
+  execGit: imported from ./guard.mjs
+  fileURLToPath: imported from node:url
+  git: declared at conduct-check.mjs:30 (inside the copied ranges)
+  GITHUB: declared at conduct-check.mjs:69 (inside the copied ranges)
+  gitOk: declared at conduct-check.mjs:33 (inside the copied ranges)
+  join: imported from node:path
+  MAIN: declared at conduct-check.mjs:65 (inside the copied ranges)
+  openPrOf: declared at conduct-check.mjs:346 (inside the copied ranges)
+  OWNER: declared at conduct-check.mjs:68 (inside the copied ranges)
+  OWNER_GATE: declared at conduct-check.mjs:90 (inside the copied ranges)
+  PIN_FILE: imported from ./release-merge.mjs
+  PLANNER: declared at conduct-check.mjs:50 (inside the copied ranges)
+  RELEASE_MERGE: declared at conduct-check.mjs:343 (inside the copied ranges)
+  releaseConflict: declared at conduct-check.mjs:420 (inside the copied ranges)
+  resolveRoadmapTicks: imported from ./release-merge.mjs
+  resolves: declared at conduct-check.mjs:36 (inside the copied ranges)
+  spawnGit: imported from ./guard.mjs
+  stateOf: declared at conduct-check.mjs:96 (inside the copied ranges)
+  step: declared at conduct-check.mjs:250 (inside the copied ranges)
+  STOP: declared at conduct-check.mjs:70 (inside the copied ranges)
+  SUBAGENT: declared at conduct-check.mjs:51 (inside the copied ranges)
+  TDD: declared at conduct-check.mjs:48 (inside the copied ranges)
+  threeVersions: declared at conduct-check.mjs:374 (inside the copied ranges)
+  trainRejoin: declared at conduct-check.mjs:492 (inside the copied ranges)
+  unpushedMerge: declared at conduct-check.mjs:353 (inside the copied ranges)
+
+Needed from outside the copied ranges (the import list of delivery-row.mjs):
+  ADR_DIRS: imported from ./deliver-check.mjs
+  assignBlockingAt: imported from ./release-merge.mjs
+  changeAdrs: imported from ./deliver-check.mjs
+  classifyConflict: imported from ./release-merge.mjs
+  dirname: imported from node:path
+  execGit: imported from ./guard.mjs
+  fileURLToPath: imported from node:url
+  join: imported from node:path
+  PIN_FILE: imported from ./release-merge.mjs
+  resolveRoadmapTicks: imported from ./release-merge.mjs
+  spawnGit: imported from ./guard.mjs
+
+Unresolved identifiers (used, declared outside the ranges and not imported): none
+Without :250 the names needed from outside also hold: step

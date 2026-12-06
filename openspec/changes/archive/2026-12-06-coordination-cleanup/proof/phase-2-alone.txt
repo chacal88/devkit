@@ -1,0 +1,32 @@
+# Every test file phase 2 touched, each run alone on the final state of the phase (fake git):
+# env TMPDIR=/private/var/tmp/devkit-suite node scripts/test-suite.mjs <file>
+plugins/openspec/hooks/change-loop-release-note.test.mjs
+  suite: 1 files, 22 tests, 22 pass, 0 fail, 68.5s, concurrency 10
+  exit: 0
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+  suite: 1 files, 84 tests, 84 pass, 0 fail, 13.7s, concurrency 10
+  exit: 0
+plugins/openspec/hooks/delivery-train-archives.test.mjs
+  suite: 1 files, 58 tests, 58 pass, 0 fail, 19.8s, concurrency 10
+  exit: 0
+plugins/openspec/hooks/flow-check.test.mjs
+  suite: 1 files, 209 tests, 209 pass, 0 fail, 43.7s, concurrency 10
+  exit: 0
+plugins/openspec/hooks/guard.test.mjs
+  suite: 1 files, 213 tests, 213 pass, 0 fail, 38.1s, concurrency 10
+  exit: 0
+plugins/openspec/hooks/release-note.test.mjs
+  suite: 1 files, 105 tests, 105 pass, 0 fail, 25.0s, concurrency 10
+  exit: 0
+plugins/openspec/hooks/release-tags.test.mjs
+  suite: 1 files, 47 tests, 47 pass, 0 fail, 19.6s, concurrency 10
+  exit: 0
+plugins/openspec/hooks/roadmap-named.test.mjs
+  suite: 1 files, 272 tests, 272 pass, 0 fail, 109.4s, concurrency 10
+  exit: 0
+plugins/openspec/hooks/test-suite.test.mjs
+  suite: 1 files, 118 tests, 118 pass, 0 fail, 23.9s, concurrency 10
+  exit: 0
+plugins/openspec/hooks/version-pin.test.mjs
+  suite: 1 files, 72 tests, 72 pass, 0 fail, 49.8s, concurrency 10
+  exit: 0

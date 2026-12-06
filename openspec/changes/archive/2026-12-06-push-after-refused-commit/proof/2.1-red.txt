@@ -1,0 +1,160 @@
+start plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+start plugins/openspec/hooks/change-loop-next.test.mjs
+=== plugins/openspec/hooks/change-loop-next.test.mjs
+✖ push-after-refused-commit T16 a refused commit ends blocked, and the reply names the commit in each language with no command (7.955914ms)
+✖ push-after-refused-commit T17 the refused commit wins over a unit-tests stage, over taking a place and over the check of a merge (2.119663ms)
+✖ push-after-refused-commit T18 a refused commit under an override of the delivery row still holds, and a blocked row with no why stays a pull request problem (1.444934ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 207.28743
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-next.test.mjs:546:1
+✖ push-after-refused-commit T16 a refused commit ends blocked, and the reply names the commit in each language with no command (7.955914ms)
+  AssertionError [ERR_ASSERTION]: en
+  + actual - expected
+  
+    [
+      'end',
+      'blocked',
+  +   'pr-problem',
+  -   'refused-commit',
+      2
+    ]
+  
+      at heldBy (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:544:37)
+      at file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:549:5
+      at Array.map (<anonymous>)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:547:35)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'end', 'blocked', 'pr-problem', 2 ],
+    expected: [ 'end', 'blocked', 'refused-commit', 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/change-loop-next.test.mjs:557:1
+✖ push-after-refused-commit T17 the refused commit wins over a unit-tests stage, over taking a place and over the check of a merge (2.119663ms)
+  AssertionError [ERR_ASSERTION]: unit-tests
+  + actual - expected
+  
+    [
+  +   'agent',
+  +   'devkit-core:test-runner',
+  +   null,
+  +   0
+  -   'end',
+  -   'blocked',
+  -   'refused-commit',
+  -   2
+    ]
+  
+      at heldBy (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:544:37)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:559:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'agent', 'devkit-core:test-runner', null, 0 ],
+    expected: [ 'end', 'blocked', 'refused-commit', 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/change-loop-next.test.mjs:568:1
+✖ push-after-refused-commit T18 a refused commit under an override of the delivery row still holds, and a blocked row with no why stays a pull request problem (1.444934ms)
+  AssertionError [ERR_ASSERTION]: renumber-adr
+  + actual - expected
+  
+    [
+  +   'agent',
+  +   'devkit-core:tdd-implementer',
+  +   null,
+  +   0
+  -   'end',
+  -   'blocked',
+  -   'refused-commit',
+  -   2
+    ]
+  
+      at heldBy (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:544:37)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:569:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'agent', 'devkit-core:tdd-implementer', null, 0 ],
+    expected: [ 'end', 'blocked', 'refused-commit', 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-next.test.mjs: FAIL 0.3s
+=== plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+▶ change-state AC-3 state: each blocked reason decide gives is the reason, with its phrase and details
+  ✔ ceiling (2.075227ms)
+  ✔ no-progress (0.953124ms)
+  ✔ not-delivered (0.66474ms)
+  ✔ pr-closed (0.630054ms)
+  ✔ previous-script (0.490914ms)
+  ✔ not-opened (0.42663ms)
+  ✔ wrong-branch (0.405801ms)
+  ✔ merge-setup (0.429656ms)
+  ✔ archive-failed (0.536454ms)
+  ✔ tag-elsewhere (0.673831ms)
+  ✔ archive-held (0.429299ms)
+  ✔ plan-not-approved (0.424514ms)
+  ✔ pr-problem (0.403107ms)
+  ✖ refused-commit (2.760586ms)
+  ✔ unknown-step (0.524551ms)
+  ✔ unreadable (0.443059ms)
+  ✔ merge-defect (0.702329ms)
+  ✔ merge-check-failed (0.407207ms)
+✖ change-state AC-3 state: each blocked reason decide gives is the reason, with its phrase and details (24.959981ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 17
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 228.655709
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:937:13
+✖ refused-commit (2.760586ms)
+  AssertionError [ERR_ASSERTION]: the fixture is the end decide gives
+  + actual - expected
+  
+  + 'pr-problem'
+  - 'refused-commit'
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:938:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:937:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'pr-problem',
+    expected: 'refused-commit',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs: FAIL 0.3s
+FAIL 0.3s plugins/openspec/hooks/change-loop-next.test.mjs
+FAIL 0.3s plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+suite: 2 files, 22 tests, 17 pass, 5 fail, 0.3s, concurrency 6

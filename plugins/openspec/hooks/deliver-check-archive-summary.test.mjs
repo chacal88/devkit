@@ -353,7 +353,7 @@ test('format: tdd-implementer has an apply-proposals call: exactly the approved 
   assert.match(md, /test-first|test first/i);
 });
 
-test('collectState: pr facts carry the PR head, state and mergeable in pr mode too (conduct-check reads them)', () => {
+test('collectState: pr facts carry the PR head, state and mergeable in pr mode too (the delivery row reads them)', () => {
   const t = shipRepo();
   t.gh.set('pr-view', { stdout: prJson({ headRefOid: 'abc1234'.padEnd(40, '0'), mergeable: 'CONFLICTING' }) });
   const pr = collectState(t.root, 'feat', { env: t.env }).pr;

@@ -4,7 +4,8 @@
 // approval's words. Every fixture is a folder of the test.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, symlinkSync } from 'node:fs';
+import fs, { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, symlinkSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -58,7 +59,7 @@ test('request AC-14 write: n counts from 1 in the folder and the slug is the gat
   const { change, put, requests } = fixture();
   writeRequest({ change, gate: 'grill', file: put(draft()), now: AT });
   writeRequest({ change, gate: 'decision', file: put(draft()), now: AT });
-  assert.deepEqual(readdirSync(requests).sort(), ['1-grill.md', '2-decision.md']);
+  assert.deepEqual(readdirSync(requests).sort(), ['.1.claim', '.2.claim', '1-grill.md', '2-decision.md']);
 });
 
 test('request AC-14 write: a missing heading is refused with exit 3 and the heading it lacks, and nothing is written', () => {
@@ -195,19 +196,38 @@ test('request AC-14 answer race: the write itself is exclusive, so an answer fil
   assert.equal(existsSync(target), false);
 });
 
+const MODULE = fileURLToPath(new URL('./request-file.mjs', import.meta.url));
+
+// Spawns `node --input-type=module -e <script> <args>` and resolves with its trimmed stdout.
+const runAt = (script, args) => new Promise((resolve) => {
+  let out = '';
+  const child = spawn(process.execPath, ['--input-type=module', '-e', script, ...args], { stdio: ['ignore', 'pipe', 'inherit'] });
+  child.stdout.on('data', (d) => { out += d; });
+  child.on('close', () => resolve(out.trim()));
+});
+
+// Runs `fn` with `fs.writeFileSync` wrapped: `intercept(path)` returns an error code to throw or null to write for real.
+function withWrite(intercept, fn) {
+  const real = fs.writeFileSync;
+  fs.writeFileSync = (file, ...rest) => {
+    const code = intercept(String(file));
+    if (code) throw Object.assign(new Error(`${code}: ${file}`), { code });
+    return real(file, ...rest);
+  };
+  syncBuiltinESMExports();
+  try { return fn(); } finally { fs.writeFileSync = real; syncBuiltinESMExports(); }
+}
+
+// Throws `code` for the first write to a path ending in `name` only.
+const failOnce = (name, code) => { let done = false; return (path) => (!done && path.endsWith(name) && (done = true) ? code : null); };
+
 test('request AC-14 answer race: two processes answering the same request at once leave exactly one winner and one already-answered', async () => {
-  const module = fileURLToPath(new URL('./request-file.mjs', import.meta.url));
   const script = `
     const [module, change, by, start] = process.argv.slice(1);
     const { writeAnswer } = await import(module);
     while (Date.now() < Number(start)) { /* both children leave the line together */ }
     try { writeAnswer({ change, n: 1, by, words: by }); console.log('won'); } catch (e) { console.log(e.code ?? 'error'); }`;
-  const run = (change, by, start) => new Promise((resolve) => {
-    let out = '';
-    const child = spawn(process.execPath, ['--input-type=module', '-e', script, module, change, by, String(start)], { stdio: ['ignore', 'pipe', 'inherit'] });
-    child.stdout.on('data', (d) => { out += d; });
-    child.on('close', () => resolve(out.trim()));
-  });
+  const run = (change, by, start) => runAt(script, [MODULE, change, by, String(start)]);
   for (let round = 0; round < 15; round++) {
     const { change, put } = fixture();
     writeRequest({ change, gate: 'merge', file: put(draft()), now: AT });
@@ -216,4 +236,122 @@ test('request AC-14 answer race: two processes answering the same request at onc
     assert.deepEqual(results, ['already-answered', 'won'], `round ${round}`);
     assert.equal(readAnswer({ change, n: 1 }).by, readAnswer({ change, n: 1 }).words);
   }
+});
+
+// Two children write a request each, leaving a barrier together: each drops a ready file and waits for the other's, so the overlap
+// does not depend on how fast either process starts. They print the number they got.
+async function race(change, drafts, gates, round) {
+  const script = `
+    const [module, change, gate, file, mine, theirs] = process.argv.slice(1);
+    const { writeFileSync, existsSync } = await import('node:fs');
+    const { writeRequest } = await import(module);
+    writeFileSync(mine, '');
+    while (!existsSync(theirs)) { /* wait for the other child */ }
+    console.log(writeRequest({ change, gate, file }).n);`;
+  const dir = join(change, '..', `barrier-${round}`);
+  mkdirSync(dir);
+  const [a, b] = [join(dir, 'a'), join(dir, 'b')];
+  return (await Promise.all([
+    runAt(script, [MODULE, change, gates[0], drafts[0], a, b]),
+    runAt(script, [MODULE, change, gates[1], drafts[1], b, a]),
+  ])).sort();
+}
+
+test('request write race: two processes writing a request of the same gate at once keep both, numbered 1 and 2', async () => {
+  for (let round = 0; round < 15; round++) {
+    const { change, put, requests } = fixture();
+    const printed = await race(change, [put(draft({ title: 'A' })), put(draft({ title: 'B' }))], ['merge', 'merge'], round);
+    assert.deepEqual(printed, ['1', '2'], `round ${round}`);
+    assert.deepEqual(readdirSync(requests).filter((f) => !f.startsWith('.')).sort(), ['1-merge.md', '2-merge.md'], `round ${round}`);
+    const titles = [1, 2].map((n) => {
+      const text = readFileSync(join(requests, `${n}-merge.md`), 'utf8');
+      assert.match(text.split('\n')[1], new RegExp(`^# Request ${n}: `), `round ${round}`);
+      return parseRequest(text).title;
+    });
+    assert.deepEqual(titles.sort(), ['A', 'B'], `round ${round}`);
+    assert.deepEqual(listRequests(change).map((r) => r.n), [1, 2], `round ${round}`);
+  }
+});
+
+test('request write race: two processes writing requests of different gates at once never share a number', async () => {
+  for (let round = 0; round < 15; round++) {
+    const { change, put } = fixture();
+    const printed = await race(change, [put(draft()), put(draft())], ['merge', 'grill'], round);
+    assert.deepEqual(printed, ['1', '2'], `round ${round}`);
+    const listed = listRequests(change);
+    assert.deepEqual(listed.map((r) => r.n), [1, 2], `round ${round}`);
+    assert.deepEqual(listed.map((r) => r.gate).sort(), ['grill', 'merge'], `round ${round}`);
+  }
+});
+
+test('request write race: the readers ignore a claim file', () => {
+  const { change, put, requests } = fixture();
+  writeRequest({ change, gate: 'merge', file: put(draft()), now: AT });
+  writeRequest({ change, gate: 'grill', file: put(draft()), now: AT });
+  writeFileSync(join(requests, '.7.claim'), '');
+  assert.deepEqual(listRequests(change).map((r) => r.n), [1, 2]);
+  assert.equal(existsSync(writeAnswer({ change, n: 1, by: 'owner', words: 'x', now: AT }).file), true);
+  assert.equal(refusal(() => writeAnswer({ change, n: 7, by: 'owner', words: 'x', now: AT })).code, 'no-request');
+  assert.equal(readAnswer({ change, n: 7 }), null);
+});
+
+test('request write race: a claim left without a request only skips its number', () => {
+  const { change, put, requests } = fixture();
+  mkdirSync(requests);
+  writeFileSync(join(requests, '.1.claim'), '');
+  const done = writeRequest({ change, gate: 'merge', file: put(draft()), now: AT });
+  assert.deepEqual({ n: done.n, file: done.file }, { n: 2, file: join(requests, '2-merge.md') });
+  assert.match(readFileSync(done.file, 'utf8').split('\n')[1], /^# Request 2:/);
+  assert.deepEqual(listRequests(change).map((r) => r.n), [2]);
+  assert.equal(readAnswer({ change, n: 1 }), null);
+  writeAnswer({ change, n: 2, by: 'owner', words: 'x', now: AT });
+  assert.deepEqual(readdirSync(requests).sort(), ['.1.claim', '.2.claim', '2-merge.answer.md', '2-merge.md']);
+});
+
+test('request write race: the next number is above both the requests and the claims, and other entries count for nothing', () => {
+  const next = (files) => {
+    const { change, put, requests } = fixture();
+    mkdirSync(requests);
+    for (const name of files) writeFileSync(join(requests, name), name.endsWith('.md') ? `<!-- devkit-request gate=grill at=${AT.toISOString()} -->\n# Request 1: x\n` : '');
+    return writeRequest({ change, gate: 'merge', file: put(draft()), now: AT }).n;
+  };
+  assert.equal(next(['1-grill.md', '.4.claim']), 5);
+  assert.equal(next(['.2.claim', '6-merge.md', '6-merge.answer.md']), 7);
+  assert.equal(next(['.DS_Store', '.x.claim']), 1);
+});
+
+test('request write race: EEXIST on the claim takes the next number', () => {
+  const { change, put, requests } = fixture();
+  const file = put(draft());
+  const done = withWrite(failOnce('.1.claim', 'EEXIST'), () => writeRequest({ change, gate: 'merge', file, now: AT }));
+  assert.deepEqual({ n: done.n, file: done.file }, { n: 2, file: join(requests, '2-merge.md') });
+  assert.match(readFileSync(done.file, 'utf8').split('\n')[1], /^# Request 2:/);
+  assert.equal(existsSync(join(requests, '1-merge.md')), false);
+});
+
+test('request write race: EEXIST on the request takes the next number', () => {
+  const { change, put, requests } = fixture();
+  const file = put(draft());
+  const done = withWrite(failOnce('1-merge.md', 'EEXIST'), () => writeRequest({ change, gate: 'merge', file, now: AT }));
+  assert.equal(done.n, 2);
+  assert.deepEqual(readdirSync(requests).sort(), ['.1.claim', '.2.claim', '2-merge.md']);
+});
+
+test('request write race: an error other than EEXIST on the claim is thrown as it is', () => {
+  const { change, put, requests } = fixture();
+  const file = put(draft());
+  const e = refusal(() => withWrite((path) => (path.endsWith('.1.claim') ? 'EIO' : null), () => writeRequest({ change, gate: 'merge', file, now: AT })));
+  assert.equal(e.code, 'EIO');
+  assert.equal(e instanceof RequestError, false);
+  assert.deepEqual(readdirSync(requests).filter((f) => !f.startsWith('.')), []);
+});
+
+test('request write race: an error other than EEXIST on the request is thrown, leaves its claim, and the next write skips it', () => {
+  const { change, put, requests } = fixture();
+  const file = put(draft());
+  const e = refusal(() => withWrite((path) => (path.endsWith('1-merge.md') ? 'EIO' : null), () => writeRequest({ change, gate: 'merge', file, now: AT })));
+  assert.equal(e.code, 'EIO');
+  assert.equal(e instanceof RequestError, false);
+  assert.deepEqual(readdirSync(requests), ['.1.claim']);
+  assert.equal(writeRequest({ change, gate: 'merge', file, now: AT }).n, 2);
 });

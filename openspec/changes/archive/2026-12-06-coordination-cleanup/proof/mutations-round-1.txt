@@ -1,0 +1,5 @@
+plugins/panel/hooks/project.ts | const projects = [root, projectAbove(root)] -> const projects = [root] | 1 fail: (fail) then the installed pack at project scope, the root or the project above its worktre
+plugins/panel/hooks/project.ts | entries.find(e => e.scope === 'user') -> entries.find(e => e.scope === 'user' &&  | 1 fail: (fail) then the user scope, else no checker [0.21ms]
+plugins/panel/hooks/lines.ts | return line ?? `exit ${run.exitCode}` -> return line ?? '' | 1 fail: (fail) a failed run's error line is the JSON error, else stderr's first line, else the exi
+plugins/panel/hooks/lines.ts | const why = lines.findIndex(l => /^##\s+Why\s*$/.t -> const why = -1
+  if (why === -1) return  | 1 fail: (fail) the summary is the Summary: line, else the first sentence of ## Why, else none, cut

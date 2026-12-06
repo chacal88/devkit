@@ -1,0 +1,13 @@
+commit af0e0752195aece3cc808e23b8d9dc8f6eb9b42f, load 5.80 8.10 8.43, start 22:11:49
+✔ flow-check openspec-only predicate: an open pull request of openspec/ files only, in a conducted run of a train project, is openspec-only and its files are asked once (24.293284ms)
+✔ flow-check openspec-only predicate: with no delivery train it is never openspec-only and GitHub is not asked (20.788465ms)
+✔ flow-check openspec-only predicate: outside a conducted run it is never openspec-only and GitHub is not asked (45.370036ms)
+✔ flow-check openspec-only predicate: a pull request that is not open is not openspec-only (70.105059ms)
+✔ flow-check openspec-only predicate: a pull request with no number is not openspec-only (20.589519ms)
+✔ flow-check openspec-only predicate: a file outside openspec/ makes it not openspec-only (33.842217ms)
+✔ flow-check openspec-only predicate: an empty file list is not openspec-only (16.434368ms)
+✔ flow-check openspec-only predicate: an unreadable file list is not openspec-only (14.094106ms)
+✔ flow-check delivery train: a draft with auto-merge on reads disable-auto-merge first (1466.807454ms)
+suite: 1 files, 224 tests, 224 pass, 0 fail, 109.5s, concurrency 6
+exit 0
+end 22:13:39

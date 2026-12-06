@@ -267,31 +267,6 @@ test('version-pin AC-2 roadmap: a version-1 change after the upgrade titles its 
   assert.equal(ROADMAP.stageTitleOf({ root, id: 'feat' }, 'readiness', 'pt-BR'), readiness.title['pt-BR']);
 });
 
-// The conductor's scratch: change `a` on `devkit` in a worktree, version 2 installed on origin/main when `to2`.
-const ROUNDS = '# Roadmap\n\n## Round 1: x\n- [ ] a\n';
-const PLAN_PROPOSAL = '# Proposal\n\n## Why\n\nx\n\n## Acceptance criteria\n\n- AC-1: a thing\n';
-// The files the installed schema.yaml names besides the plan's: the conductor asks for them when a pin it cannot read sends it back to that list.
-const SCHEMA_LIST_FILES = ['mockup.md', 'decisions.md', 'approval.md', 'unit-tests.md', 'e2e-tests.md', 'evidence.md', 'review.md', 'retro.md'];
-function conductor({ pin, to2 = true, files = ['requirements.md', 'proposal.md', 'design.md', 'tasks.md'] }) {
-  const v2 = JSON.stringify(flowV2(), null, 2);
-  const t = roundRepo({
-    roadmap: ROUNDS,
-    config: 'schema: devkit\nship:\n  devkit: pr\n',
-    files: to2 ? { 'openspec/schemas/devkit/flow.json': v2, 'openspec/schemas/devkit/flows/2.json': v2 } : {},
-  });
-  const a = t.addWt('a');
-  const body = { 'requirements.md': '# Requirements\n', 'proposal.md': PLAN_PROPOSAL, 'design.md': '# Design\n', 'tasks.md': '# Tasks\n\n## 1. First\n- [ ] 1.1 code\n', 'threat-model.md': '# Threat model\n' };
-  put(a, { 'openspec/changes/a/.openspec.yaml': yamlOf('devkit', pin), ...Object.fromEntries([...files, ...SCHEMA_LIST_FILES].map((f) => [`openspec/changes/a/${f}`, body[f] ?? `# ${f}\n`])) });
-  const next = () => t.state().changes.find((c) => c.id === 'a').next;
-  return { t, a, next };
-}
-
-test('version-pin AC-2 conductor: a version-1 change after the upgrade is asked its readiness, not the added plan file', () => {
-  const { next } = conductor({ pin: 1 });
-  const n = next();
-  assert.equal(n.step, 'readiness', JSON.stringify(n));
-});
-
 // ================================================================ AC-3: a change opened after the upgrade follows version 2
 
 test('version-pin AC-3 readout: a version-2 change is asked the added stage, not the removed one', () => {
@@ -333,21 +308,6 @@ test('version-pin AC-3 locks: a version-2 change refuses the removed stage\'s re
   const d = CL.handOffFor(input, 'feat');
   assert.equal(d.decision, 'refuse');
   assert.equal(d.why, 'not-a-role');
-});
-
-test('version-pin AC-3 conductor: a version-2 change is asked the added plan file', () => {
-  const { next } = conductor({ pin: 2 });
-  const n = next();
-  assert.equal(n.step, 'plan', JSON.stringify(n));
-  assert.ok(n.missing.includes('threat-model.md'), JSON.stringify(n.missing));
-});
-
-test('version-pin AC-3 conductor: a version-2 change is not asked readiness', () => {
-  const { next } = conductor({ pin: 2, files: ['requirements.md', 'proposal.md', 'design.md', 'threat-model.md', 'tasks.md'] });
-  const n = next();
-  assert.notEqual(n.step, 'plan', `every plan file of version 2 is there: ${JSON.stringify(n)}`);
-  assert.notEqual(n.step, 'readiness', JSON.stringify(n));
-  assert.notEqual(n.step, 'approve', JSON.stringify(n));
 });
 
 // A devkit project on ship/feat whose gh answers "no pull request"; `feat` is pinned to 2 and `old` to 1, both after the upgrade.
@@ -558,14 +518,6 @@ test('version-pin AC-4 ci: a recorded flow that is not installed fails the check
   assert.equal(r.status, 3, r.stdout + r.stderr);
   assert.match(r.stderr, /^deliver-check: .*flow 7/m);
   assert.match(r.stderr, /flows\/7\.json/);
-});
-
-test('version-pin AC-4 conductor: an unreadable recorded flow falls back to the installed schema', () => {
-  for (const pin of [7, 'abc']) {
-    const { next } = conductor({ pin, to2: false });
-    const n = next();
-    assert.equal(n.step, 'readiness', `${pin}: ${JSON.stringify(n)}`);
-  }
 });
 
 test('version-pin AC-4 roadmap: a recorded flow that is not installed stops the previous-script test', () => {

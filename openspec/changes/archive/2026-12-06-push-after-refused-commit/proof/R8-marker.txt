@@ -1,0 +1,3 @@
+ls: cannot access '/var/tmp/devkit-refused-proof.botfsb/R8/main/.git/devkit-refused/': No such file or directory
+-- worktree dirs:
+ls: cannot access '/var/tmp/devkit-refused-proof.botfsb/R8/main/.git/worktrees/*/devkit-refused': No such file or directory

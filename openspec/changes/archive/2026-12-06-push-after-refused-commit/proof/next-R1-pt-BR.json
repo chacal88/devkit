@@ -1,0 +1,48 @@
+devkit-run: push-after-refused-commit
+devkit-end: push-after-refused-commit blocked
+{
+  "version": 1,
+  "change": "push-after-refused-commit",
+  "script": "devkit",
+  "root": "/var/tmp/devkit-refused-proof.botfsb/R1/main/.claude/worktrees/push-after-refused-commit",
+  "branch": "push-after-refused-commit",
+  "filesLanguage": "en",
+  "kind": "end",
+  "stage": "implementation",
+  "stageTitle": "Implementação",
+  "role": "tdd-implementer",
+  "skills": [
+    "test-driven-development",
+    "systematic-debugging"
+  ],
+  "model": "sonnet",
+  "end": {
+    "state": "blocked",
+    "why": "refused-commit"
+  },
+  "params": {
+    "id": "push-after-refused-commit",
+    "why": "refused-commit",
+    "sha": "16861b1"
+  },
+  "reply": "A change push-after-refused-commit parou: o agente de commit recusou o commit 16861b1, que não tem uma linha de atribuição pedida, então nada é enviado. Nada mais roda até isso ser resolvido.",
+  "baseFetch": {
+    "ok": true,
+    "base": "main"
+  },
+  "icon": "🛠️",
+  "state": {
+    "state": "blocked",
+    "reason": {
+      "code": "refused-commit",
+      "text": "o agente de commit recusou o commit 16861b1, que não tem uma linha de atribuição pedida, então nada é enviado"
+    },
+    "stage": "implementation",
+    "stageTitle": "Implementação",
+    "phase": null,
+    "stageIcon": "🛠️",
+    "stateIcon": "⛔",
+    "title": "⛔ 🛠️ push-after-refused-commit"
+  },
+  "sessionTitle": "⛔ 🛠️ push-after-refused-commit"
+}

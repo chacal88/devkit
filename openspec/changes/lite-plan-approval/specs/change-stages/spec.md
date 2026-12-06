@@ -171,9 +171,9 @@ reviewed.
 - **WHEN** `approval.md` then says `- Status: APPROVED` with the current plan digest in `- Plan:`
 - **THEN** the next `next` hands `implement` to `tdd-implementer`
 
-#### Scenario: The conductor's planning row
-- **WHEN** the conductor reads a `devkit-lite` change that records flow version 3, has its tasks written and has no `approval.md`
-- **THEN** its planning step is `approve` with the reason `no recorded owner approval` and `readiness` null
+#### Scenario: The delivery row of a plan written and not approved
+- **WHEN** the change loop reads a `devkit-lite` change that records flow version 3, has its tasks written and has no `approval.md`
+- **THEN** its row is the delivery checker's `stop-plan-approval` with the reason `no recorded owner approval` and `readiness` null, the plan approval step, not `implement`
 
 ### Requirement: The short script's approval records the plan and no readiness
 An approval of a `devkit-lite` change whose flow declares an approval stage SHALL hold
@@ -257,7 +257,7 @@ and SHALL name no design and no decision records; in a roadmap run's request it 
 
 ### Requirement: A short-script change on flow 1 or 2 is asked no approval
 A `devkit-lite` change that records flow version 1 or 2, or records none, SHALL be asked no plan
-approval by the stage checker, the delivery checker, the conductor's planning row or the loop, and its
+approval by the stage checker, the delivery checker or the loop, and its
 product code SHALL stay open as before, until the owner moves it with `change-loop.mjs flow <id>`.
 
 #### Scenario: A change on flow 2 with its tasks written

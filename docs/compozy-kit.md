@@ -24,8 +24,8 @@ shells of the first kit are gone.
 
 Nothing in a loop knows a stage, a role or a rule: the checker's view names the step, and every gate
 (the plan's readiness, the tests of each phase, the review, the delivery, the archive) is decided by
-the scripts the Claude driver already uses: `change-loop.mjs`, reading `flow-check` and, through
-`conduct-check`, `deliver-check`. What "ready" means stays one checker anyone can run, whichever
+the scripts the Claude driver already uses: `change-loop.mjs`, reading `flow-check` and, through its
+delivery row, `deliver-check`. What "ready" means stays one checker anyone can run, whichever
 driver started the run.
 
 ## The agents and the seat

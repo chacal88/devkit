@@ -31,8 +31,8 @@ approval on the short script over rewording the rule.
   change no digest. The default call keeps today's result, key for key.
 - **The checkers**: the stage checker stops at the approval and, once the work started, marks it
   stale when the plan digest moved; the delivery checker answers `stop-plan-approval` for such a
-  change with no current approval, before or after the start; the conductor's planning row answers
-  `approve`; the loop ends `waiting-for-owner` (`waiting-approval`, with its own reply that does not
+  change with no current approval, before or after the start; the loop's `next` reads the delivery
+  checker's answer; the loop ends `waiting-for-owner` (`waiting-approval`, with its own reply that does not
   say the plan was reviewed) and hands no implementer.
 - **The record**: `change-loop.mjs record-approval` (the CompozyOS kit's step) and the session's
   `ship-change` form write `approval.md` with `- Status: APPROVED` and `- Plan:`, no `- Readiness:`;
@@ -83,7 +83,7 @@ None.
 ## Impact
 
 - `plugins/openspec` (devkit-openspec, minor): `hooks/flow-check.mjs`, `hooks/deliver-check.mjs`,
-  `hooks/conduct-check.mjs`, `hooks/change-loop.mjs`, `hooks/guard.mjs` (narrow edits, function by
+  `hooks/change-loop.mjs`, `hooks/guard.mjs` (narrow edits, function by
   function, `design.md` D-12); `schemas/devkit-lite/` (`flow.json`, `flows/3.json`, `schema.yaml`,
   `templates/approval.md`); `skills/ship-change/SKILL.md`, `skills/devkit/SKILL.md`, `README.md`; their
   tests.

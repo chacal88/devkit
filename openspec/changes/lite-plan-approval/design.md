@@ -19,7 +19,7 @@ See `proposal.md` (Why). The state this design starts from, read at `4cdd24e1`:
   `- Readiness:` to equal the readiness hash, and `planRevision(dir)` compares the `- Plan:` digest
   only once the work started (ADR 0024 decision 4, ADR 0034 for the release note).
 - Every reader that asks for the approval gates it on a `readiness` stage:
-  `collectState` (`needsReadiness`), `planFacts` in `conduct-check.mjs`, `recordApproval` in
+  `collectState` (`needsReadiness`), `recordApproval` in
   `change-loop.mjs` (refuses "the plan has no readiness.md to approve"), `violationFor` in `guard.mjs`
   (returns `null` when the change declares no `readiness`, so a lite change has code open from the
   start), and the loop's `planPart` (reaches `waiting-approval` only after `readiness`).
@@ -58,9 +58,8 @@ A change is asked the short script's approval exactly when the flow it follows (
 2 declare none. Every shipped and kept flow file carries `script`, and a project's renamed copy of the
 short script keeps it. A flow of another script that declares `approval` and no `readiness` (the
 `devkit` flow that `flowV2()` builds in `version-pin.test.mjs:49-60`) is not reached: the guard keeps
-its code open, the delivery checker reads no approval for it (`approval: null`), the conductor answers
-no `approve` row and the loop's reply stays `waiting-approval`, as the tests at
-`version-pin.test.mjs:314-318`, `:345-352` and `:354-363` pin today. The generic rule ("any flow with
+its code open, the delivery checker reads no approval for it (`approval: null`) and the loop's reply
+stays `waiting-approval`, as the `version-pin.test.mjs` test `AC-3 deliver` (`approval` null) pins today. The generic rule ("any flow with
 an approval and no readiness") was refused: no requirement asks for it, `ADR [lite-plan-approval]`
 decides for the short script only, and it would change the gate of flows the grill never discussed.
 
@@ -72,11 +71,10 @@ Two exported helpers in `plugins/openspec/hooks/guard.mjs`, right after `changeD
 - `asksLiteApproval(root, dir)`: `isLiteApprovalFlow(changeFlow(root, dir).flow)`, and `false` on a
   `FlowUsageError` (fail open, ADR 0011: an unreadable flow reads as no approval stage). For the
   readers that hold only the folder (`violationFor` in `guard.mjs`, `collectState` in
-  `deliver-check.mjs`, `planFacts` in `conduct-check.mjs`, `recordApproval` and `acceptDecisions` in
+  `deliver-check.mjs`, `recordApproval` and `acceptDecisions` in
   `change-loop.mjs`).
 
-Imports: `flow-check.mjs` (line 10) adds `isLiteApprovalFlow`; `deliver-check.mjs` (line 18) and
-`conduct-check.mjs` (line 12) add `asksLiteApproval`; `change-loop.mjs` (line 43) adds both.
+Imports: `flow-check.mjs` (line 10) adds `isLiteApprovalFlow`; `deliver-check.mjs` (line 18) adds `asksLiteApproval`; `change-loop.mjs` (line 43) adds both.
 
 ### D-1. Flow version 3 of `devkit-lite`
 
@@ -157,20 +155,18 @@ block, `if (!state.needsReadiness && state.approval && !state.approval.ok) retur
 No "work started" exemption: the short script's approval is the only link (AC-4, AC-7). The
 `--ci` path (line 4192) is unchanged (non-goal).
 
-### D-6. The conductor's planning row: `planFacts` and `planningStep` in `conduct-check.mjs`
+### D-6. The planning row: no edit in the conductor, which `main` removed
 
-`planFacts` reads the approval in `byPlan` mode when `asksLiteApproval(root, dir)` (D-0, fail open:
-an unreadable flow reads as no approval stage); otherwise `approval` stays `needsReadiness ? approvalState(dir) : null`
-as today, so a `flowV2()` change gets no `approve` row (`version-pin.test.mjs:345-352`).
-`planningStep` adds `if (!f.needsReadiness && f.approval && !f.approval.ok) return step('approve', planApprovalReason(f.approval), { readiness: null, ...release, file })`.
-The change-delivery spec names this row as a reader (`specs/change-delivery/spec.md`).
-
-`planArtifactsOf` (line 160): its flow branch already leaves `approval` out of the plan files (line
-167). Its schema fallback, taken when the change's flow cannot be read, leaves out only
-`requirements` and `readiness` (line 178); with the new `schema.yaml` it would list `approval.md` as a
-plan file the planner still owes for a lite change with an unreadable pin, and the conductor would
-answer `plan`. The fallback also leaves out `approval` when `schema` is `devkit-lite` (one condition
-in that filter); the fallback of every other schema lists what it lists today.
+`conduct-check.mjs` (its `planFacts`, `planningStep` and `planArtifactsOf`) was removed on `main`
+(`refactor(openspec)!: remove conduct-check`, the change loop replaced the conductor; its live delivery
+row is `delivery-row.mjs`), so this change edits none of it and adds no `approve` planning row. A
+`devkit-lite` change on flow version 3 with its tasks written and no current approval is the plan
+approval step through the two readers D-5 and D-7 edit: `nextStep` answers `stop-plan-approval`
+(`readiness: null`, the reason of `planApprovalReason`), which `delivery-row.mjs` passes through unchanged
+(its `stop-plan-approval` label is `plan approval`), and the loop ends `waiting-approval`. `planArtifactsOf`
+and its schema fallback have no replacement: the loop reads no plan-file list from `schema.yaml`, so
+`approval.md` is never a plan file owed by the planner, and a lite change with an unreadable pin reads no
+approval stage (`asksLiteApproval` fails open, D-0), so `collectState` keeps `approval: null`.
 
 ### D-7. The loop: `change-loop.mjs`
 
@@ -341,9 +337,6 @@ every hook run as `node <worktree>/plugins/openspec/hooks/<file>.mjs` and every 
 | `plugins/openspec/hooks/deliver-check.mjs` | `nextStep` | one block after the readiness approval block (D-5) |
 | `plugins/openspec/hooks/flow-check.mjs` | import line 10 | `isLiteApprovalFlow` |
 | `plugins/openspec/hooks/flow-check.mjs` | `artifactState` | one rule after the readiness `plan-revised` rule (D-4) |
-| `plugins/openspec/hooks/conduct-check.mjs` | import line 12 | `asksLiteApproval` |
-| `plugins/openspec/hooks/conduct-check.mjs` | `planArtifactsOf` (schema fallback filter) | leaves out `approval` for `devkit-lite` (D-6) |
-| `plugins/openspec/hooks/conduct-check.mjs` | `planFacts`, `planningStep` | D-6 |
 | `plugins/openspec/hooks/change-loop.mjs` | import line 43 | `isLiteApprovalFlow`, `asksLiteApproval` |
 | `plugins/openspec/hooks/change-loop.mjs` | `MESSAGES.en`, `MESSAGES['pt-BR']` | `short-plan-written` |
 | `plugins/openspec/hooks/change-loop.mjs` | `decide` (`approvalDetail`, `planPart`, `buildPart`) | D-7 |
@@ -387,7 +380,7 @@ on the flow page, the skills, the pack README and `CONTRIBUTING.md`, searched li
 | `change-loop-compozy-triage.test.mjs:239` | version 2 adds the triage helper | the shipped flows | change-loop-compozy-triage | read `flows/2.json` for v2; v3 keeps the helper |
 | `change-loop-declared-ends.test.mjs:820-835` AC-15 T83 | the lite section records its decisions | the flow page | change-loop-declared-ends | the plan-approval assertion reads D-10's new line 91 sentence (the first decision, held for flows 1 and 2, and the flow 3 rule); the first-spec assertion and the comment's layer and suite are unchanged, the comment's invariant names the flows 1/2 scope |
 | `guard.test.mjs:1722-1736` `upfront AC-5 docs` | the flow page names the released flow versions in the paragraph after "A change to a `flow.json` raises its `version`", exactly two paragraphs before "## Adopting it in a project" | the flow page | guard | no edit: D-10 keeps the four pinned parts and adds no paragraph (the line 123 and line 125 additions stay inside their paragraphs) |
-| `version-pin.test.mjs:314-318`, `:345-352`, `:354-363` (on `flowV2()`, `:49-60`) | a `devkit` flow with the readiness removed asks no readiness: code open, no `approve` row, `approval` null | guard, conductor, delivery checker | version-pin | no edit: D-0 keeps them green, and they become the proof that the rule does not reach another script |
+| `version-pin.test.mjs` `AC-3 deliver` (on `flowV2()`, `:49-60`) | a `devkit` flow with the readiness removed asks no readiness: `approval` null | delivery checker | version-pin | no edit: D-0 keeps it green, and it becomes the proof that the rule does not reach another script |
 | `change-loop-declared-ends.test.mjs` AC-16 T84 | the lite stages are the declared list | the shipped flows | change-loop-declared-ends | `flows/2.json` keeps the old list; `flow.json` adds `approval` after `tasks` |
 | `flow-check.test.mjs:121` `LITE_STAGES` and its users (`AC-8 a new devkit-lite change lists the short script` :154, the templates test AC-3) | the lite status lists its stages | `flow-check` through OpenSpec | flow-check | keep `approval`; `applyRequires` stays `['tasks']` |
 | `flow-check.test.mjs:1913` `the lite status lists no mock-up and no decisions` | the exact lite artifact ids | the schema through OpenSpec | flow-check | add `approval` after `tasks` |
@@ -403,7 +396,7 @@ New tests, all in existing files with local helpers (no new test file, no fixtur
 | T3 | `flow-check.test.mjs` | flow 2 and unpinned lite: no approval stage | AC-5 |
 | T4 | `deliver-check-records.test.mjs` | `approvalState(..., { byPlan: true })` shapes and `planApprovalReason`; default keys unchanged | AC-3, AC-4 |
 | T5 | `deliver-check-items.test.mjs` | `stop-plan-approval` for each reason, the JSON `approval` object, `readiness: null`; flows 1/2 never | AC-4, AC-5, AC-7 |
-| T6 | `conduct-check-rows.test.mjs` | the `approve` row on flow 3 lite; a lite change with an unreadable pin gets no `approve` row and `approval.md` is not among its missing plan files | AC-6 |
+| T6 | none (the conductor and its tests are removed on `main`) | the plan approval row of a flow 3 lite change is the delivery checker's `stop-plan-approval`, which T5 pins, and `delivery-row.mjs` passes it through (`delivery-row.test.mjs` pins its `plan approval` label) | AC-6 |
 | T7 | `guard.test.mjs` | code closed to main session and agents before, open after; flow 2 open; an unreadable pin opens | AC-2, AC-5 |
 | T8 | `change-loop-guard-modes.test.mjs` | `next` ends `waiting-approval` with `short-plan-written`, `detail.plan`; `implement` after; `waiting-approval-again` after a plan edit and after a `release.md` edit, each both before the first tick and after it | AC-1, AC-3, AC-4 |
 | T9 | `change-loop-compozy-record.test.mjs` | `record-approval` with no Readiness; `record-answer --gate approval`; `accept-decisions` on lite | AC-3, AC-6 |
@@ -421,7 +414,7 @@ The `MESSAGES` parity and no-internal-term tests (`change-loop-next.test.mjs` "c
 | A project's `devkit-reviews` pin, older than this release, reads `flows/3.json` and refuses `unknown` | LOW × MEDIUM | the CI pin moves with the release at the merge (ADR 0034); `--ci` itself is unchanged |
 | A plan file only touched (mtime) stales the approval before the start | LOW × LOW | the loop asks again with the same summary; after the start only the digest counts |
 | `openspec archive` of a flow 1/2 lite change now that the schema lists `approval` | LOW × MEDIUM | `apply.requires` stays `[ tasks ]`; real-run case 6 and the flow-check tests read such a change |
-| `conduct-check` with an unreadable flow | LOW × LOW | `asksLiteApproval` reads it as no approval stage (ADR 0011), and the schema fallback of `planArtifactsOf` leaves `approval.md` out for `devkit-lite` (D-6); T6 |
+| A lite change with an unreadable flow | LOW × LOW | `asksLiteApproval` reads it as no approval stage (ADR 0011): `approval` stays null (D-6); T6 |
 | The rule reaches a flow of another script with an approval and no readiness | LOW × HIGH | D-0 keys every reader on `script: devkit-lite`; the three `flowV2()` tests of `version-pin.test.mjs` stay unedited in the phase 1 gate |
 | `claude -p` host run not available on the machine | MEDIUM × LOW | the hook-payload runs of case 3 are the deterministic proof; the host run is recorded when it runs |
 | A pinned `ship-change` phrase lost in the row edit | LOW × MEDIUM | D-10 lists every pinned phrase and order; task 2.2 runs the pinning tests by name |
@@ -454,7 +447,6 @@ Estimate: optimistic 14 h, likely 20 h, pessimistic 30 h.
 | Flow-pinning test edits (version-pin, triage, declared-ends T84, flow-check lists) | 2 | Testing | MEDIUM |
 | `approvalState` `byPlan`, `planApprovalReason`, `collectState`, `nextStep` + T4, T5 | 3 | Core | MEDIUM |
 | `artifactState` rule + T1–T3 | 1.5 | Core | LOW |
-| `planFacts`, `planningStep` + T6 | 1 | Core | LOW |
 | `change-loop.mjs` (facts, decide, MESSAGES, record, accept) + T8, T9 | 3.5 | Core | MEDIUM |
 | `guard.mjs` + T7 | 1.5 | Core | MEDIUM |
 | Roadmap test T10 | 1 | Integration | LOW |
