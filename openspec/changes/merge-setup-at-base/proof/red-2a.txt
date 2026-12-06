@@ -1,0 +1,184 @@
+start plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+=== plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+✔ merge facts: fetchPr asks for autoMergeRequest and mergeStateStatus only in merge mode (238.939667ms)
+✔ item 5 (merge): a MERGED PR at the local head is met; at another head it is blocked naming both shas (260.293542ms)
+✔ item 5 (merge): OPEN and BEHIND is open with details.behind; in pr mode BEHIND is not read and MERGED stays blocked (664.156333ms)
+✔ merge mode through the collector: a MERGED PR at the head meets items 5, 6 and 7 and asks gh for neither checks nor the conversation (350.320458ms)
+✔ plan and pr modes: the PR is asked with the 0.4.0 fields, no settings are read and the JSON has no merge facts (design D6) (548.791667ms)
+✔ merge mode through the collector: the settings are read and state carries setup, method and the PR merge facts (353.360625ms)
+✔ nextStep: a merged PR leads to the archive steps and never to a final "merged" step, before every other row (archive-after-merge R-9) (0.53075ms)
+✔ nextStep row 0b: auto-merge on and any item not met disables it first, ahead of every stop and of push (AC-3) (0.220375ms)
+✔ nextStep row 0b: auto-merge on at 8/8 waits; auto-merge off never disables; a closed PR does not disable (0.145791ms)
+✔ nextStep row 0b: outside merge mode the auto-merge flag is never read (0.120709ms)
+✔ nextStep row 3a: merge setup missing stops after the approval stops and before any work (AC-6) (0.113167ms)
+✔ nextStep row 15a: behind the base, and nothing else open, updates the branch; ahead as well pushes first (0.086917ms)
+✔ nextStep row 17a: devkit-reviews failing while items 1-4 are met stops as blocked item 6, in every mode (R-7) (0.100209ms)
+✔ nextStep rows 21, 21a, 21b: ready for pr; enable-auto-merge with number, method and head; wait-merge with what it waits for (AC-2, AC-8) (0.091167ms)
+✔ waitingFor: the wait text per mergeStateStatus (design D6) (0.069708ms)
+✔ AC-2: with any one of items 1-8 open or blocked and the other seven met, auto-merge is never enabled (0.113166ms)
+✔ merge setup stops: each missing piece goes through collectState and the CLI to stop-merge-setup, exit 2, and gh pr merge is never called (AC-6) (1095.414042ms)
+✔ merge setup stops: merge_method rebase with rebase merges off goes through the collector to stop-merge-setup, naming the method (AC-6, AC-8) (188.559125ms)
+✔ merge setup stops: an unreadable repository fails closed as a stop, not as a pass (AC-6) (160.810291ms)
+✔ merge mode keeps the human plan gate: a devkit change without APPROVED readiness stops as not approved, even with a prepared repository (AC-3 of round 1) (492.196208ms)
+✔ merge mode: 8/8 with auto-merge off is exit 0, step enable-auto-merge, summary ready, and the merge object (AC-2, AC-8) (437.001917ms)
+✔ merge mode: merge_method rebase reaches the step (AC-8) (398.937542ms)
+✔ merge mode: 8/8 with auto-merge on is exit 0 and "auto-merge on: waiting for ..." with the reason from mergeStateStatus (AC-4) (460.921167ms)
+✔ merge mode: a MERGED PR is the first archive step (retro), exit 0, and the merge object says so (AC-1) (458.858292ms)
+✔ merge mode: a PR behind its base is update-branch with the item 5 reason (417.074791ms)
+✔ carry-over: after an immediate merge the branch no longer finds the PR; it is looked up by head branch among merged PRs and leads to the retro (AC-4, AC-1) (393.668208ms)
+✔ carry-over: the head-branch lookup prefers an open PR over an older merged or closed one (443.882375ms)
+✔ carry-over: once the number is known the PR is read by number, so a changed or deleted branch cannot hide it (366.949042ms)
+✔ carry-over: pr mode with a MERGED PR leads to the archive steps (R-3), plan mode still stops, and plan mode never looks the PR up by branch (489.8145ms)
+✔ merge mode: an unresolved thread and a failing check, read by the collector, answer / fix-checks and never enable-auto-merge (R-2, AC-3) (1172.354209ms)
+✔ merge mode: auto-merge already on with an unresolved thread or a failing check disables it first (R-2, AC-3) (838.036041ms)
+✖ merge-setup-at-base T6 the workflow only on the base gives update-branch with the PR number, before any work (AC-1, AC-6) (0.728959ms)
+✖ merge-setup-at-base T7 no open PR keeps stop-merge-setup and its reason names the base merge (AC-2, AC-4) (0.141583ms)
+✖ merge-setup-at-base T8 a train project keeps the stop with the base-merge reason (AC-4, D-2) (0.082625ms)
+✖ merge-setup-at-base T9 a change with a release note keeps the stop with the base-merge reason (AC-4, D-3) (0.104584ms)
+✖ merge-setup-at-base T10 a local head ahead, an uncommitted file or a conflict keeps the stop (AC-1, D-4) (0.095041ms)
+✖ merge-setup-at-base T11 through the collector and the CLI: update-branch, and the stop in the cases that keep it (AC-1, AC-3, AC-4, AC-6) (180.336792ms)
+✖ merge-setup-at-base T13 --watch with a check pending at update-branch starts no gh pr checks --watch (AC-1) (253.346708ms)
+✔ jira-entry-followups AC-1 the round's tree rule is the delivery check's (55.548417ms)
+✔ jira-entry-followups AC-1 a round with only openspec files uncommitted writes plain Commit lines that deliver-check reads as current (148.813ms)
+✔ jira-entry-followups AC-2 a round with a product file uncommitted writes the marker and deliver-check lists it stale (142.164167ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 34
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11079.311542
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:421:1
+✖ merge-setup-at-base T6 the workflow only on the base gives update-branch with the PR number, before any work (AC-1, AC-6) (0.728959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'stop-merge-setup',
+  +   undefined
+  -   'update-branch',
+  -   12
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:423:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'stop-merge-setup', undefined ],
+    expected: [ 'update-branch', 12 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:430:1
+✖ merge-setup-at-base T7 no open PR keeps stop-merge-setup and its reason names the base merge (AC-2, AC-4) (0.141583ms)
+  AssertionError [ERR_ASSERTION]: no PR: merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:439:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:447:1
+✖ merge-setup-at-base T8 a train project keeps the stop with the base-merge reason (AC-4, D-2) (0.082625ms)
+  AssertionError [ERR_ASSERTION]: merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:450:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:454:1
+✖ merge-setup-at-base T9 a change with a release note keeps the stop with the base-merge reason (AC-4, D-3) (0.104584ms)
+  AssertionError [ERR_ASSERTION]: merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:457:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:462:1
+✖ merge-setup-at-base T10 a local head ahead, an uncommitted file or a conflict keeps the stop (AC-1, D-4) (0.095041ms)
+  AssertionError [ERR_ASSERTION]: ahead: merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:471:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:492:1
+✖ merge-setup-at-base T11 through the collector and the CLI: update-branch, and the stop in the cases that keep it (AC-1, AC-3, AC-4, AC-6) (180.336792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'stop-merge-setup',
+  +   undefined
+  -   'update-branch',
+  -   12
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:497:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'stop-merge-setup', undefined ],
+    expected: [ 'update-branch', 12 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:518:1
+✖ merge-setup-at-base T13 --watch with a check pending at update-branch starts no gh pr checks --watch (AC-1) (253.346708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'stop-merge-setup'
+  - 'update-branch'
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:522:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'stop-merge-setup',
+    expected: 'update-branch',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/deliver-check-merge-mode.test.mjs: FAIL 11.1s
+FAIL 11.1s plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+suite: 1 files, 41 tests, 34 pass, 7 fail, 11.1s, concurrency 10
