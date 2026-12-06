@@ -50,6 +50,12 @@ Every file and function this change edits:
 - Tests: the new `plugins/openspec/hooks/refused-commit.test.mjs`; new tests in
   `plugins/openspec/hooks/change-loop-next.test.mjs`; one case in the table of "change-state AC-3 state:
   each blocked reason decide gives ..." in `plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs`.
+- `plugins/openspec/hooks/roadmap-board.test.mjs` (found while fixing the train head failure, red on the
+  branch since the ADR 0017 line was added): the test "T-21 ADR
+  0017's header is amended by the coordination-panels record ..." no longer requires the 0042 and 0044
+  `- Amended by` lines to be the header's last two; it requires the 0042 line after at least two earlier
+  ones, the 0044 line right after it, and every line below them numbered above 0044 or still in its slug
+  form, as this change's line is.
 - `scripts/test-map.json`: the new test file under five keys (`design.md` D-9).
 - `plugins/openspec/hooks/test-suite.test.mjs`: `'refused-commit'` added to two pin tables of the map,
   `KEPT_HUB_READERS['plugins/openspec/hooks/deliver-check.mjs']` (test "test-map-hub-links AC-4 ...") and

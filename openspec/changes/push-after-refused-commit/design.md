@@ -141,7 +141,7 @@ reader of the loop's ends already knows `blocked` (ADR [push-after-refused-commi
 
 ### D-5 The three files alone (AC-8)
 
-`refusedCommits` uses `git`, `join` and `readdirSync`, all already imported (lines 7 and 9, and line 230):
+`refusedCommits` uses `git`, `join`, `readdirSync` and `readFileSync`, all already imported (lines 7 and 9, and line 230):
 no `import` line of `deliver-check.mjs` changes. Proofs: T10 runs the copied three files on a repository
 with a marker; T11 reads `deliver-check.mjs`'s import specifiers (static `import ... from`, bare
 `import '...'`, dynamic `import(...)`, `require(...)`, and `export ... from '...'`, which loads a file
@@ -313,7 +313,7 @@ git-seam M-1 checks production scripts list `git-seam.test.mjs`) and keep passin
 | T19 | `change-loop-remote-state-budget.test.mjs`, the cases table | `'refused-commit': build(rowOf('blocked', { why: 'refused-commit', sha: <40 hex> }))`: the state reads blocked with that code and the reply holds its phrase. Invariant: every blocked reason renders in both languages and is the reason inside the reply. Layer: `stateOf` over `decide`. Suite: that file | loop state | AC-6 |
 
 T1 to T15 use `tmpFolder` and the repo helpers of `test-fixtures.mjs` (no raw `mkdtempSync`), and run on
-the fake git by default; task 1.4 also runs the file on real git.
+the fake git by default; task 1.3 also runs the file on real git.
 
 ### D-11 Real runs (phase 3)
 

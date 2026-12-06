@@ -23,4 +23,5 @@ packs:
 - **devkit-compozy**: the generated `commit-and-pr` seat carries the agent's new text.
 - Repository: `docs/openspec-flow.md` states the hold in its Attribution paragraph; ADR
   [push-after-refused-commit] records it and amends ADR 0017; tests in `refused-commit.test.mjs`,
-  `change-loop-next.test.mjs` and `change-loop-remote-state-budget.test.mjs`.
+  `change-loop-next.test.mjs`, `change-loop-remote-state-budget.test.mjs`, `test-suite.test.mjs` (two map
+  pins) and `roadmap-board.test.mjs` (ADR 0017's header).
