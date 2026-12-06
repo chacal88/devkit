@@ -1,0 +1,7 @@
+d2519a0981a838867fcc5e08ddd1682b1423cff4
+?? docs/
+./CLAUDE.md
+./docs/changes/label-kinds/design.md
+./docs/changes/label-kinds/proposal.md
+./docs/changes/label-kinds/tasks.md
+./src/label.mjs
