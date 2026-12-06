@@ -133,16 +133,16 @@ of `mapProblems` does not apply to them.
 
 ## 1. The guard test and the map keys (phase 1)
 
-- [ ] 1.1 Write `plugins/openspec/hooks/test-map-skills.test.mjs` as H-3 states: the header lines,
+- [x] 1.1 Write `plugins/openspec/hooks/test-map-skills.test.mjs` as H-3 states: the header lines,
   `unmappedSkills`, and the AC-2, AC-1 and AC-3 cases (AC-2). Check: `git status --short` lists the new
   file; `grep -nE "mkdtempSync|tmpdir\(" plugins/openspec/hooks/test-map-skills.test.mjs` prints nothing.
-- [ ] 1.2 Record the red run before the map edit (AC-1, AC-2, AC-3): `node scripts/test-suite.mjs
+- [x] 1.2 Record the red run before the map edit (AC-1, AC-2, AC-3): `node scripts/test-suite.mjs
   plugins/openspec/hooks/test-map-skills.test.mjs`, saved as
   `openspec/changes/test-map-skill-files/proof/red-before-map.txt` with a first line
   `# before the map edit, at <git rev-parse HEAD>` and a last line `# exit <code>`. This run is
   expected to fail; it is no gate. Check: the AC-2 case passes. The AC-1 case fails and names the 25
   paths of H-1. The AC-3 case fails on its "at least one such key" assertion.
-- [ ] 1.3 Edit `scripts/test-map.json` as H-2 states: the 25 exact keys (8 with their readers, 17 with
+- [x] 1.3 Edit `scripts/test-map.json` as H-2 states: the 25 exact keys (8 with their readers, 17 with
   the new test file) and the new test file added to the `scripts/test-map.json` and
   `scripts/test-suite.mjs` lists (AC-1). Before editing, rerun the reader grep of H-2 (`grep -ln
   "SKILL.md"` and each skill's name over the `*.mjs` files of the four suite folders) and save it as
@@ -150,11 +150,11 @@ of `mapProblems` does not apply to them.
   listed too and reported to the conductor. Check: `python3 -c` over the map prints 0 tracked
   `SKILL.md` paths without an exact key and 0 empty lists; `git diff -- scripts/test-map.json` shows
   only added keys and the two added list items.
-- [ ] 1.4 The green run (AC-1, AC-2, AC-3): `node scripts/test-suite.mjs
+- [x] 1.4 The green run (AC-1, AC-2, AC-3): `node scripts/test-suite.mjs
   plugins/openspec/hooks/test-map-skills.test.mjs plugins/openspec/hooks/test-suite.test.mjs
   plugins/openspec/hooks/git-seam.test.mjs`, saved as `proof/green-after-map.txt` (same first and last
   lines). Check: it ends `# exit 0` with no failing test.
-- [ ] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green
+- [x] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green
   (AC-1, AC-2, AC-3); output saved as `proof/gate-phase-1.txt`; its `tier: direct`, `selected` and
   `suite:` lines are their own `pass` row in `evidence.md` (the selection is the new test file and the
   four `scanners` of H-4).
