@@ -166,7 +166,7 @@ use `plan-only` in another sense and are not touched.
   `DEVKIT_CHANGE`, `DEVKIT_BRANCH`, `GITHUB_EVENT_PATH` empty; save both outputs and exit codes as
   `proof/real-run-seeds.txt` (exit 1, the sentence). Then remove the line of `seed-b` from the roadmap,
   commit, run again and save as `proof/real-run-mix.txt` (exit 1, today's text with no sentence).
-- [ ] 1.6 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py && openspec validate setup-pr-plan-only-seeds --type change --strict`
+- [x] 1.6 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py && openspec validate setup-pr-plan-only-seeds --type change --strict`
   exits 0 on each part (AC-1 to AC-4); run with the machine prefix and rules above. The run's
   `selected` lines and `suite:` line go in `evidence.md` as their own `pass` row. The file
   `deliver-check-cli.test.mjs` also passes alone (step 1.2's command, green now), as the lean-gates
