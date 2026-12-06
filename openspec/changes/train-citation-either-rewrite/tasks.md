@@ -64,7 +64,7 @@ it: paths outside it are in backticks.
 
 ## 2. Base merge and the evidence gate
 
-- [ ] 2.1 Conductor: merge the base before the last verification. Commit the phase-1 work; when
+- [x] 2.1 Conductor: merge the base before the last verification. Commit the phase-1 work; when
   `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing is merged; otherwise run
   `git merge --no-ff origin/main`. When it brings a file the design names
   (`plugins/openspec/hooks/deliver-check.mjs`, `plugins/openspec/hooks/delivery-train-after.test.mjs`,
@@ -75,7 +75,7 @@ it: paths outside it are in backticks.
   A conflict inside `citationLinesNumbered` or `joinCitationEdit` keeps both sides' behaviour with a
   test for each side (D-7). Done when the `merge-base` command exits 0 and
   `openspec validate train-citation-either-rewrite --type change --strict` passes.
-- [ ] 2.2 Check the spec delta and the records (AC-4): in
+- [x] 2.2 Check the spec delta and the records (AC-4): in
   `openspec/changes/train-citation-either-rewrite/specs/reviews-check/spec.md`,
   `grep -c "that change's folder"` prints 0, the requirement "The train's own commits change only
   releases, the roadmap and its record" reads "in a boarded change's folder" and names "a record numbered
