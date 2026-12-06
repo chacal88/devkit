@@ -892,8 +892,11 @@ test('T-21 the config\'s ADRs line has the coordination-panels entry, amending 0
 test('T-21 ADR 0017\'s header is amended by the coordination-panels record, after its other Amended by lines and before the helper-conductor one', () => {
   const header = repoText('docs', 'adr', '0017-a-change-state-is-derived-in-one-place.md').split('\n').slice(0, 12);
   const amended = header.filter((l) => l.startsWith('- Amended by '));
-  assert.deepEqual(amended.slice(-2), ['- Amended by ADR 0042 (0042-coordination-panels.md)', '- Amended by ADR 0044 (0044-helper-conductor.md)'], amended.join('\n'));
-  assert.ok(amended.length >= 4, 'the earlier Amended by lines stay');
+  const at = amended.indexOf('- Amended by ADR 0042 (0042-coordination-panels.md)');
+  assert.ok(at >= 2, `the earlier Amended by lines stay\n${amended.join('\n')}`);
+  assert.equal(amended[at + 1], '- Amended by ADR 0044 (0044-helper-conductor.md)', amended.join('\n'));
+  // A line below them is a later record's: numbered above 0044, or still carrying its slug.
+  for (const line of amended.slice(at + 2)) assert.ok((/^- Amended by ADR (\d{4}) /.exec(line)?.[1] ?? '9999') > '0044', line);
 });
 
 test('T-21 the guide names status --board and its JSON board (guard of task 1.4\'s sentence)', () => {

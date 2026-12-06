@@ -1,0 +1,186 @@
+start plugins/openspec/hooks/refused-commit.test.mjs
+=== plugins/openspec/hooks/refused-commit.test.mjs
+✖ push-after-refused-commit T1 refusedCommits gives the marked unpushed commits with their lines, an empty or unreadable marker still holds, and a folder that cannot be listed throws (88.309549ms)
+✖ push-after-refused-commit T2 a marker of a commit a remote-tracking ref holds is ignored (39.192847ms)
+✖ push-after-refused-commit T3 a marker of a commit rewritten away is ignored (51.99952ms)
+✖ push-after-refused-commit T4 a marker of a commit on another branch is ignored (35.451641ms)
+✖ push-after-refused-commit T5 a linked worktree reads the common directory, a named ref is judged too, and two refused commits come oldest first (71.208487ms)
+✖ push-after-refused-commit T6 a refused commit is the first row of nextStep: blocked, with why, the first sha and each commit with its missing lines (10.318554ms)
+✖ push-after-refused-commit T7 the archive phase is held: the row comes ahead of open-archive-pr and the archive branch marker is collected (247.173497ms)
+✖ push-after-refused-commit T8 two-prs: an unpushed support branch is not pushed while its commit is refused (2.434012ms)
+✖ push-after-refused-commit T9 the checker CLI answers blocked for a marked unpushed commit, leaves the marker as it was, and answers as before without it (815.212993ms)
+✖ push-after-refused-commit T10 the three files consumer CI downloads, copied alone, hold on a refused commit (369.435864ms)
+✔ push-after-refused-commit T11 deliver-check.mjs loads only node modules, guard.mjs and merge-setup.mjs (45.543256ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 1
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2171.787285
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:46:1
+✖ push-after-refused-commit T1 refusedCommits gives the marked unpushed commits with their lines, an empty or unreadable marker still holds, and a folder that cannot be listed throws (88.309549ms)
+  TypeError [Error]: D.refusedCommits is not a function
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:50:22)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:70:1
+✖ push-after-refused-commit T2 a marker of a commit a remote-tracking ref holds is ignored (39.192847ms)
+  TypeError [Error]: D.refusedCommits is not a function
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:74:22)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:77:1
+✖ push-after-refused-commit T3 a marker of a commit rewritten away is ignored (51.99952ms)
+  TypeError [Error]: D.refusedCommits is not a function
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:81:22)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:84:1
+✖ push-after-refused-commit T4 a marker of a commit on another branch is ignored (35.451641ms)
+  TypeError [Error]: D.refusedCommits is not a function
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:89:22)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:92:1
+✖ push-after-refused-commit T5 a linked worktree reads the common directory, a named ref is judged too, and two refused commits come oldest first (71.208487ms)
+  TypeError [Error]: D.refusedCommits is not a function
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:97:22)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:111:1
+✖ push-after-refused-commit T6 a refused commit is the first row of nextStep: blocked, with why, the first sha and each commit with its missing lines (10.318554ms)
+  AssertionError [ERR_ASSERTION]: disable-auto-merge
+  + actual - expected
+  
+    [
+  +   'disable-auto-merge',
+  +   undefined,
+  +   undefined
+  -   'blocked',
+  -   'refused-commit',
+  -   'a1b2c3d000000000000000000000000000000000'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:120:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'disable-auto-merge', undefined, undefined ],
+    expected: [ 'blocked', 'refused-commit', 'a1b2c3d000000000000000000000000000000000' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:126:1
+✖ push-after-refused-commit T7 the archive phase is held: the row comes ahead of open-archive-pr and the archive branch marker is collected (247.173497ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'open-archive-pr',
+  +   undefined
+  -   'blocked',
+  -   'refused-commit'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:131:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'open-archive-pr', undefined ],
+    expected: [ 'blocked', 'refused-commit' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:141:1
+✖ push-after-refused-commit T8 two-prs: an unpushed support branch is not pushed while its commit is refused (2.434012ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'push-support',
+  +   undefined
+  -   'blocked',
+  -   'refused-commit'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:145:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'push-support', undefined ],
+    expected: [ 'blocked', 'refused-commit' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:156:1
+✖ push-after-refused-commit T9 the checker CLI answers blocked for a marked unpushed commit, leaves the marker as it was, and answers as before without it (815.212993ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'stop-not-approved',
+  +   undefined,
+  +   undefined
+  -   'blocked',
+  -   'refused-commit',
+  -   'bbcd6079e9856f8f5412c08dede040dc48ac7c3d'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:163:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'stop-not-approved', undefined, undefined ],
+    expected: [ 'blocked', 'refused-commit', 'bbcd6079e9856f8f5412c08dede040dc48ac7c3d' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:171:1
+✖ push-after-refused-commit T10 the three files consumer CI downloads, copied alone, hold on a refused commit (369.435864ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'refused-commit'
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:178:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'refused-commit',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/refused-commit.test.mjs: FAIL 2.4s
+FAIL 2.4s plugins/openspec/hooks/refused-commit.test.mjs
+suite: 1 files, 11 tests, 1 pass, 10 fail, 2.4s, concurrency 6

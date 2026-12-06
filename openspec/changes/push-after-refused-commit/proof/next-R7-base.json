@@ -1,0 +1,47 @@
+devkit-run: push-after-refused-commit
+devkit-end: push-after-refused-commit blocked
+{
+  "version": 1,
+  "change": "push-after-refused-commit",
+  "script": "devkit",
+  "root": "/var/tmp/devkit-refused-proof.botfsb/R7/main/.claude/worktrees/push-after-refused-commit",
+  "branch": "push-after-refused-commit",
+  "filesLanguage": "en",
+  "kind": "end",
+  "stage": "implementation",
+  "stageTitle": "Implementation",
+  "role": "tdd-implementer",
+  "skills": [
+    "test-driven-development",
+    "systematic-debugging"
+  ],
+  "model": "sonnet",
+  "end": {
+    "state": "blocked",
+    "why": "pr-problem"
+  },
+  "params": {
+    "id": "push-after-refused-commit",
+    "why": "pr-problem"
+  },
+  "reply": "The change push-after-refused-commit stopped: the pull request has a problem the session cannot fix alone. Nothing more runs until this is sorted out.",
+  "baseFetch": {
+    "ok": true,
+    "base": "main"
+  },
+  "icon": "🛠️",
+  "state": {
+    "state": "blocked",
+    "reason": {
+      "code": "pr-problem",
+      "text": "the pull request has a problem the session cannot fix alone"
+    },
+    "stage": "implementation",
+    "stageTitle": "Implementation",
+    "phase": null,
+    "stageIcon": "🛠️",
+    "stateIcon": "⛔",
+    "title": "⛔ 🛠️ push-after-refused-commit"
+  },
+  "sessionTitle": "⛔ 🛠️ push-after-refused-commit"
+}

@@ -1,0 +1,3 @@
+a1682cb0 commit: chore(openspec): record push-after-refused-commit retro
+d917e673 commit: chore(proof): archive folder
+7cfc0a46 branch: Created from push-after-refused-commit
