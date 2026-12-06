@@ -4,9 +4,8 @@
 - Accepted by: the owner, on 2026-11-28, in the approval of the plan of change fast-suite (openspec/changes/fast-suite/approval.md)
 - Date: 2026-11-28
 - Change: fast-suite
-- Number: none; this record follows the release-note rule (ADR 0034
-  (0034-release-at-merge.md), decision 3), so the delivery of its change gives it the next free number
-  on the base and rewrites its citations outside `openspec/changes/`
+- Number: 0037, given by the delivery train at the join of change fast-suite,
+  in commit 435e69ed (train 28, 2026-11-29)
 - Relies on: ADR 0036 (0036-a-change-runs-only-the-tests-its-files-map-to.md), decisions 2 to 6, the
   selection and where the whole suite still runs; ADR 0022
   (0022-reviewed-changes-leave-on-a-delivery-train.md), decision 7, the bisection of a red train
