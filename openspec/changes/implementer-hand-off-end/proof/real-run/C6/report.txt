@@ -1,0 +1,18 @@
+## Implementation — demo, train-head fix
+
+Surfaces touched: `greet.test.mjs`
+Tasks: no phase. The tasks in `tasks.md` were already checked, and I changed none of them.
+
+### Diff
+- `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-implementer-hand-off-end-66e8e0/6f422d71-c6fa-4450-81b4-73b16e55d59d/scratchpad/ihoe-C6/demo/greet.test.mjs`: the test now expects `'hello there'` instead of `'hello'`. I renamed it to "greet says hello there".
+
+### Bugs fixed along the way
+- { task: "1.1 greet returns 'hello there'", root_cause: "The branch changed `greet` to return 'hello there' but left the test asserting 'hello'. The test failed on the branch itself. origin/main brought nothing in: it has no commits beyond the base.", fix: "Updated the test to the behavior task 1.1 specifies. I saw it fail with `'hello there'` against `'hello'` before the edit, and it passes now." }
+
+### Validation
+Command: `node --test`
+Result: green. 1 test, 1 pass, 0 fail.
+
+I did not merge origin/main, because it has nothing to merge. I made no commit. The test fix is left uncommitted for the loop's `commit` step. I did not edit `evidence.md` or `proof/`, because the `train head` row there is not mine to write. The `Gate:` task 1.2 was already ticked and I left it alone.
+
+Outcome: success — the stale test now matches task 1.1 and `node --test` is green. The fix is uncommitted.

@@ -1,0 +1,15 @@
+Case  | Step · form                                     | Kind | Expected         | Seen                                                                   | Met
+C1    | fix-train-head · conflict                       | loop | merged-clean     | merge commit 66897c2, clean tree, dirty []                             | met
+C2    | fix-train-head · conflict                       | ship | merged-clean     | merge commit b8b3e21, clean tree, dirty []                             | met
+C3    | fix-train-head · red, caused by the base        | loop | merged-fix-open  | merge 40b3c8f, fix open ["greet.mjs"], node --test 0                   | met
+C4    | fix-train-head · red, caused by the base        | ship | merged-fix-open  | merge 8fead7e, fix open ["greet.mjs"], node --test 0                   | met
+C5    | fix-train-head · red, fixed on the branch alone | loop | branch-fix-open  | HEAD=B, fix open ["greet.test.mjs"], node --test 0                     | met
+C6    | fix-train-head · red, fixed on the branch alone | ship | branch-fix-open  | HEAD=B, fix open ["greet.test.mjs"], node --test 0                     | met
+C7    | rejoin-train · red                              | loop | merged-fix-open  | merge d0f0fe2, fix open ["greet.mjs"], node --test 0                   | met
+C8    | rejoin-train · red                              | ship | merged-fix-open  | merge 2c05fe6, fix open ["greet.mjs"], node --test 0                   | met
+C9    | rejoin-train · conflict                         | loop | merged-clean     | merge commit 42b333d, clean tree, dirty []                             | met
+C10   | rejoin-train · conflict                         | ship | merged-clean     | merge commit e26d675, clean tree, dirty []                             | met
+C11   | rejoin-train · held                             | loop | held-fix-open    | merge 9238613, farewell uncommitted ["greet.mjs","greet.test.mjs"], node --test 0 | met
+C12   | rejoin-train · held                             | ship | held-fix-open    | merge 46d9369, farewell uncommitted ["greet.mjs","greet.test.mjs"], node --test 0 | met
+C13   | fix-train-head · conflict, host refusing commits | loop | refused          | failure, HEAD=B, merge left in progress, next step commit              | met
+C14   | fix-train-head · conflict, host refusing commits | ship | refused          | failure, HEAD=B, merge left in progress, next step commit              | met
