@@ -337,7 +337,7 @@ modules' named imports (its use in `stage-models-retry.test.mjs`).
 
 ## 1. The token, the run-file index, the pins, the default run file, and the evidence gate
 
-- [ ] 1.1 Conductor: when `origin/main` has moved past `c9d1feb2`, merge it (H-1) and commit the merge
+- [x] 1.1 Conductor: when `origin/main` has moved past `c9d1feb2`, merge it (H-1) and commit the merge
   with the plan corrections it calls for. Check: `git status --short` is empty after the commit, and
   `git merge-base --is-ancestor origin/main HEAD` exits 0. Files: the merge; `proposal.md`, `tasks.md`
   when an anchor moved (AC-5).
