@@ -1,0 +1,27 @@
+runner uid: 1000
+$ sudo -n true
+sudo: interactive authentication is required
+exit 1
+$ unshare -r id -u
+unshare: write failed /proc/self/uid_map: Operation not permitted
+exit 1
+$ docker run --rm --user 0 alpine id -u
+docker: Error response from daemon: No such image: alpine:latest
+
+Run 'docker run --help' for more information
+exit 125
+
+## docker node:22-alpine + apk git + the host's openspec package mounted read-only, uid 0, worktree mounted
+fatal: not a git repository: (null)
+id -u: 0
+--- roadmap-named-base
+not ok 1 - round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints
+  error: |-
+# tests 1
+# pass 0
+# fail 1
+--- roadmap-named
+ok 1 - round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints
+# tests 1
+# pass 1
+# fail 0
