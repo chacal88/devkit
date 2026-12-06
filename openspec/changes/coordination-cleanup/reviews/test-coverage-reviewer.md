@@ -1,34 +1,30 @@
-Verdict: rejected
-Commit: 10b6c6a11e901ad97232dc24871587084473d998
+Verdict: approved
+Commit: 6fb664a3a75bf8506cdf35c22f0a6df383350496
 
-## Coverage analysis — coordination-cleanup (f46dd08d..HEAD)
+## Coverage analysis — coordination-cleanup (round 2, 10b6c6a1..HEAD)
 
 ### Findings
-- [important] plugins/panel/hooks/project.ts:66-91 (installedChecker, locateChecker, projectAbove); tests deleted with plugins/panel/hooks/report.test.tsx — [7] The installed-pack branch of locateChecker has no test left: report.test.tsx held the only ones (project scope for the root or the project above its worktree, user-scope fallback, empty or broken installed_plugins.json) and no kept test goes red if installedChecker picks the wrong entry or path
-- [important] plugins/panel/hooks/lines.ts:19-45 (summaryOf), :59 (checkerError); tests deleted with plugins/panel/hooks/report.test.tsx — [5] summaryOf keeps only its Summary:-line branch tested (panel.test.tsx through PROPOSAL_TEXT); the first-sentence-of-## Why fallback, the 200-cell cut, the Summary: after the first heading rule and the empty case lost their test, and so did checkerError's exit-code fallback
-- [nit] plugins/openspec/hooks/delivery-row.test.mjs:313-320 — [3] The split test 'conduct: implement is the subagent tdd-implementer, whatever the host' dropped the app-host assertions and no test runs deliveryStep or actorOf under host app, the one case D-3 changed (the old test asserted actor session there); the message 'only implement becomes a session' is now false
-- [nit] plugins/openspec/hooks/change-loop-release-note.test.mjs:300-310 (fresh-base-check 9) — [3] The runtime run of conduct-check under the git shim (a conflict fixture that reached releaseConflict and merge-tree) was replaced by a source regex on delivery-row.mjs alone, so a fetch added inside a release-merge.mjs helper the row calls is no longer caught at runtime
-- [nit] plugins/openspec/hooks/delivery-row.test.mjs:72 — tautological assertion, moved unchanged from the base: assert.equal(headOf(b), c.deliver ? headOf(b) : '') compares HEAD with itself, so 'nothing was touched' proves nothing (inherited, backlog)
-- [nit] plugins/panel/hooks/project.ts:27 (isDevkitProject), plugins/panel/hooks/i18n.ts:8 (langOf), plugins/panel/hooks/grammar.ts (isChangeId) — [3] Edge forms lost their unit tests with report.test.tsx (a commented or indented schema: line, quoted values, language fr falling back to pt-BR, '.' and '..' as ids); panel.test.tsx keeps only the coarse not-devkit and spec-driven cases
-- [nit] plugins/openspec/hooks/delivery-row.test.mjs:493-562 (G-19) — implementation-coupled: a 60-line homemade tokenizer over delivery-row.mjs source; it sees only names in call position (a missing constant used as a value is not scanned) and a new syntax form can fail it on a legitimate refactor
-- [praise] plugins/openspec/hooks/delivery-row.test.mjs, delivery-row-release.test.mjs, proof/verify-moved-tests.txt, proof/mutations.md — The 44 moved tests are compared block by block with their sources (41 identical, 1 split, 2 renamed splits) and each moved guard (G-1 to G-9, G-18, G-19) has a mutation proof naming the test that goes red
-- [praise] plugins/openspec/hooks/guard.test.mjs:736-810, release-note.test.mjs:821, devkit-kit.test.mjs — The retargeted guards each have a positive and negatives (parity: changed literal, missing anchor, missing NOT_IDS, missing checker named, tree with no grammar.ts; consumer CI imports; conduct-check as an unknown kit subcommand) with mutation proofs
+- [important] plugins/panel/hooks/project.ts:66-91 (locateChecker, installedChecker, projectAbove) — The installed-pack branch of locateChecker had no test after report.test.tsx was deleted. · fixed in d6fd370d
+- [important] plugins/panel/hooks/lines.ts:19-45 (summaryOf), :59 (checkerError) — summaryOf's Why fallback, 200-cell cut and empty case, and checkerError's exit-code fallback lost their tests. · fixed in d6fd370d
+- [nit] plugins/openspec/hooks/delivery-row.test.mjs:313-320 — The split host test dropped the app-host assertions, and the message 'only implement becomes a session' is now false; no test runs deliveryStep or actorOf under host app.
+- [nit] plugins/openspec/hooks/change-loop-release-note.test.mjs:300-310 — The runtime run under the git shim was replaced by a source regex on delivery-row.mjs, so a fetch added inside a release-merge.mjs helper is no longer caught.
+- [nit] plugins/openspec/hooks/delivery-row.test.mjs:72 — Tautological assertion moved unchanged from the base (headOf(b) compared with itself). Inherited, backlog.
+- [nit] plugins/panel/hooks/project.ts:27, i18n.ts:8, grammar.ts — Edge forms of isDevkitProject, langOf and isChangeId lost their unit tests with report.test.tsx; panel.test.tsx keeps only the coarse cases.
+- [nit] plugins/openspec/hooks/delivery-row.test.mjs:493-562 — The G-19 tokenizer test is coupled to the source of delivery-row.mjs (it sees only names in call position).
 
-In-scope surfaces: devkit-openspec hooks (delivery-row move and test moves), scripts/check.py parity, the CompozyOS kit resolver, the devkit-panel pack (old pane removal), documents and the test map.
+In-scope surfaces: plugins/panel (hooks tests), plugins/openspec (hooks tests, docs pinned by deliver-check-cli.test.mjs).
+
 Blocking gaps (8-10 without a plan): 0
-Seams checked: change-loop.mjs import of deliveryRow and listWorktrees -> caught by change-loop-guard-modes 'release-note AC-4 loop: assign-release ...', change-loop-next 'B17 a delivery checker that throws ...' and 'the B rows are exactly the steps the checkers can return' (reads delivery-row.mjs from 'the overrides (design D9)'); delivery-row.mjs adrClash (silent catch) -> caught by 'upfront AC-11 adr ...' and the G-19 name scan; deliveryRow disable-auto-merge early return -> caught by the new G-1 test only (release-merge-conflict 13 passes without it, as proof/mutations.md says); rejoin-train base and trainRejoin override -> caught by T118 and T117; actorOf assign-release in MAIN -> caught by 'actorOf gives assign-release to the main session' and the guard-modes loop test; the harness state() that replaces the round harness is a hand-copy of change-loop.mjs:1707-1712 (an error row makes every moved assertion throw, so it fails loud); delivery-train-after ROW_SCRIPT -> caught by the unchanged assertions at :1879-1881 (a failed spawn fails JSON.parse); env cleaning that left with conduct-check's cleanOf -> caught by change-loop-next.test.mjs:872 ('leaked' env); consumer CI boundary -> caught by the new G-14 test and release-note AC-9; kit subcommand removal -> caught by the G-15 test and adoption.test.mjs:107 (repository copy equals the shipped resolver); panel parity in check.py -> caught by the eleven check.py panel parity tests; panel pack: the installed-pack locator and the lines.ts helpers -> gap (F1, F2) (mutation runs: 0; the author's proof/mutations.md was read, not repeated)
 
-No test or suite file was run: the whole-suite lock /var/tmp/devkit-suite/whole-suite.lock exists. Everything above is read from the diff, the tests and the author's proofs.
+Seams checked (read only, mutation runs: 0): locateChecker installed-pack path (project scope on the root and on the project above a worktree, user fallback, no entry, broken JSON) is caught by model.test.tsx tests 'then the installed pack at project scope...' and 'then the user scope, else no checker'. summaryOf and checkerError branches are caught by the two new model.test.tsx tests. The author's proof/mutations-round-1.txt shows each of the four mutations turning exactly one of those tests red. The pinned phrase in deliver-check-cli.test.mjs now matches the reworded docs/openspec-flow.md row N5. The merge of origin/main is not reviewed.
 
-The seams of the delivery-row move are covered. The two real gaps are in the panel pack, and both come from one deletion: report.test.tsx also held the only tests of code the change keeps (project.ts locateChecker, installedChecker, projectAbove, isDevkitProject; lines.ts summaryOf, checkerError; i18n.ts langOf; grammar.ts isChangeId). design.md D-6 lists the invariant of each deleted test of the conductor, but the panel tests are listed only as 'removed with them', so no invariant was weighed against the code that stays. The deleted tests do not import the removed modules for these cases: they use an in-memory disk and constants that stay valid, so they can be restored as they were (git show f46dd08d:plugins/panel/hooks/report.test.tsx, the tests at its lines 140-216 and 845-858).
+The restored tests assert on locateChecker's returned dir and label and on the exact strings summaryOf and checkerError return, so they do not just re-read a mock. The disk() fake is a legitimate filesystem simulation.
 
-F1 failure: with installedChecker changed to prefer the user-scope entry, to drop projectAbove(root), or to return installPath without '/hooks', a session in a worktree of a consumer project (the installed-pack case, the common one) reads the wrong script folder or none, and the panel draws no-scripts or the wrong version; panel.test.tsx has only the repository-marketplace case and the case with no installed_plugins.json at all (world(on, { scripts: false })). Write in: plugins/panel/hooks/model.test.tsx, the pure-function tests of the pack (the 'claude-code/testing' expect/test style, one test per branch: project scope on root, project scope on the project above a .claude/worktrees/<name> root, user fallback, no entry, broken JSON).
+F3 to F7 stay open as nits and do not change the verdict. They are not new and none is blocking.
 
-F2 failure: with summaryOf returning undefined when there is no Summary: line, the change panel's summary line disappears for every proposal that opens with ## Why, and nothing goes red. Write in: plugins/panel/hooks/model.test.tsx (summaryOf, checkerError with blank stderr giving 'exit N') or screens.test.tsx through the change panel.
-
-F3 is small: the split of the host test dropped the app assertions instead of inverting them (the loop's detailOf drops the row's actor, so the loop's output does not change).
-
-Inherited and not counted: the tautology at delivery-row.test.mjs:72 (F5).
+### Well covered
+- locateChecker installed-pack resolution: model.test.tsx, one test per branch, with a mutation proof for the projectAbove and user-scope mutations.
+- summaryOf and checkerError fallbacks: model.test.tsx, with a mutation proof for each.
 
 ### Summary
-- 7 findings (0 blocking, 2 important, 5 nit) + 2 praise; open: F1, F2, F3, F4, F5, F6, F7; fixed: none; refuted: none
+- 7 findings (0 blocking, 2 important, 5 nit) + 0 praise; open: F3, F4, F5, F6, F7; fixed: F1, F2; refuted: none

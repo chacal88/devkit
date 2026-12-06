@@ -1,17 +1,16 @@
-Verdict: rejected
-Commit: 10b6c6a11e901ad97232dc24871587084473d998
+Verdict: approved
+Commit: 6fb664a3a75bf8506cdf35c22f0a6df383350496
 
-## Quality review — coordination-cleanup (round 1)
+## Quality review — coordination-cleanup (round 2)
 
 ### Findings
-- [blocking] docs/openspec-flow.md:465 — Still says every reader of the approval checks the note, 'the conductor's `approve` row and `accept-decisions` included'. That row was conduct-check's and is removed, and this change's own change-delivery delta drops it as a reader. AC-7 (no document says a removed thing exists) is not met and D-12's S-1 search misses it because it greps `conduct-check`, not 'the conductor'.
-- [blocking] docs/openspec-flow.md:474 and :121 — :474 says 'the conductor hands a conflict outside the release lines to `resolve-base-conflict`', which the change-coordination delta renames to the delivery row. :121 lists 'the conductor' among the readers of the pinned flow, though conduct-check was the only one by that name besides the loops listed beside it. With conduct-check gone, 'the conductor' now reads as the roadmap conductor of ADR 0044, the reason D-12 gives for rewording override 4.
-- [important] plugins/openspec/hooks/deliver-check.mjs:2820,3027,3316; plugins/openspec/hooks/release-merge.mjs:342,399 — Five code comments still name the removed conductor as a live reader ('the conductor's approve row and accept-decisions', 'the conductor's classification reads it', 'the conductor reads it for the checks that need GitHub's report', 'the conductor's override'). They are the delivery row now. D-12 reworded only deliver-check.mjs:25 and :238 and release-merge.mjs:226.
-- [important] docs/openspec-flow.md:281-284 (section 'The delivery row') — The section says 'Two overrides sit in front of that mapping' and then cites 'override 4', while the module and the pack README name four overrides (ADR clash, release conflict, assign-release, train rejoin) plus the early disable-auto-merge and rejoin-train returns. The ADR-clash override (`renumber-adr`) is documented nowhere on the page, so the section a reader is sent to for the module does not describe it.
-- [nit] plugins/openspec/hooks/delivery-row.test.mjs:313-320 — The kept test 'implement is the subagent tdd-implementer, whatever the host' passes a host to `actorOf` and `REPORT`, but `actorOf(step)` no longer takes one, so the host arguments are ignored and the extra assertions prove nothing. The message 'only implement becomes a session' is stale. Trim to the cases that still discriminate, or note in the test that the host argument is inert.
-- [nit] scripts/check.py:253 — `source.split(anchor, 1)[1].split("\n")[1]` raises IndexError if the anchor line is the last line of the file. `guard.test.mjs` has no test for that, though other missing-anchor cases are covered. Guard the index or use a regex over the line after the anchor.
-- [praise] plugins/openspec/hooks/delivery-row.test.mjs:493-562 — G-19: a test that catches a name the copied blocks use but the new module neither declares nor imports, with two negative mutations (`step`, `changeAdrs`) run in the test. It covers the silent failure that adrClash's catch-all `null` would hide.
-- [praise] plugins/openspec/hooks/guard.test.mjs:736-810 and scripts/check.py:208-256 — The parity check reads live sources (guard.mjs for CHANGE_ID_RE, the line after the `locateChange` anchor for NOT_IDS) with named problems for a missing file, a missing anchor and a changed copy. Eleven tests with negatives and mutation proofs in proof/mutations.md; a missing checker can no longer pass in silence.
+- [blocking] docs/openspec-flow.md:465 — Round 1: the page still named the conductor's approve row as a reader of the approval note; AC-7 not met. · fixed in d6fd370d
+- [blocking] docs/openspec-flow.md:474 and :121 — Round 1: 'the conductor' still named as a reader of the pinned flow and as the one handing conflicts to resolve-base-conflict. · fixed in d6fd370d
+- [important] plugins/openspec/hooks/deliver-check.mjs:2820,3027,3316; plugins/openspec/hooks/release-merge.mjs:342,399 — Round 1: five code comments named the removed conductor as a live reader. · fixed in d6fd370d
+- [important] docs/openspec-flow.md:281-284 — Round 1: 'Two overrides' and 'override 4' did not match the four overrides; ADR-clash override undocumented. · fixed in d6fd370d
+- [nit] plugins/openspec/hooks/delivery-row.test.mjs:313-320 — Round 1: actorOf no longer takes a host; the host arguments and the 'only implement becomes a session' message are stale. Unchanged, optional.
+- [nit] scripts/check.py:253 — Round 1: split(anchor,1)[1].split('\n')[1] raises IndexError when the anchor is the last line. Unchanged, optional.
+- [praise] plugins/panel/hooks/model.test.tsx:465-540 — Restored locateChecker, summaryOf and checkerError tests name invariant, layer and suite, use an in-memory PanelFs, and carry mutation proofs (4 mutations, each failing one test) in proof/mutations-round-1.txt.
 
 ### Summary
-- 6 findings (2 blocking, 2 important, 2 nit) + 2 praise; open: F1, F2, F3, F4, F5, F6; fixed: none; refuted: none
+- 6 findings (2 blocking, 2 important, 2 nit) + 1 praise; open: F5, F6; fixed: F1, F2, F3, F4; refuted: none
