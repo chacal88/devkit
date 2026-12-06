@@ -39,3 +39,16 @@ Note: the last commit, `d1f17726`, adds `proof/phase3-check.txt`, `proof/phase3-
 ### Scope of the branch
 
 `git diff $(git merge-base HEAD origin/main) HEAD --name-only`, outside `openspec/changes/checker-fence-reader/`: `plugins/openspec/hooks/deliver-check-archive-summary.test.mjs`, `deliver-check-items.test.mjs`, `deliver-check.mjs`, `delivery-train-archives.test.mjs`, `train-head-gate.test.mjs`, `train-loop.mjs`. None of `CLAUDE.md`, `AGENTS.md`, `openspec/specs/`, `plugins/panel/`, `scripts/test-map.json` is among them (grep found nothing); `git diff origin/main --stat -- CLAUDE.md openspec/specs plugins/panel scripts/test-map.json` prints nothing. `git diff origin/main --stat`: 19 files changed, 7721 insertions(+), 71 deletions(-) (the 13 change-folder files, proof files included, plus the 6 above). `git status --short` was empty before this file was written.
+
+### Merge of origin/main (`d5a7e4a4`)
+
+`origin/main` (`60df7b2b`) was merged into the branch at `d5a7e4a4`. The one conflict was the import list of `plugins/openspec/hooks/deliver-check-items.test.mjs`, resolved by keeping both sides; `deliver-check.mjs` and `train-loop.mjs` were not touched by `main`. The gates below ran at `d5a7e4a4`, with `TMPDIR=/var/tmp/ds`.
+
+| Gate | Command | Result |
+| --- | --- | --- |
+| merge-test-items | `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/deliver-check-items.test.mjs` | pass: `suite: 1 files, 188 tests, 188 pass, 0 fail, 11.9s, concurrency 3`, exit 0 |
+| merge-test-archive-summary | `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/deliver-check-archive-summary.test.mjs` | pass: `suite: 1 files, 84 tests, 84 pass, 0 fail, 12.5s, concurrency 3`, exit 0 |
+| merge-test-train-archives | `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/delivery-train-archives.test.mjs` | pass: `suite: 1 files, 61 tests, 61 pass, 0 fail, 13.9s, concurrency 3`, exit 0 |
+| merge-test-train-head-gate | `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/train-head-gate.test.mjs` | pass: `suite: 1 files, 67 tests, 67 pass, 0 fail, 2.2s, concurrency 3`, exit 0 |
+| merge-own-files | `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --concurrency=3` | pass: the 63 `selected` lines and the 63 file statuses (all `pass`, none `FAIL` or `LEFT`) are in `proof/merge-d5a7e4a4-own-files.txt`; `suite: 63 files, 4269 tests, 4269 pass, 0 fail, 1138.0s, concurrency 3` |
+| merge-check | `python3 scripts/check.py` | pass: `all checks passed` (`proof/merge-d5a7e4a4-check.txt`) |
