@@ -1,0 +1,30 @@
+# source: stream-json tool_use events with parent_tool_use_id = the Agent call id (8 subagent assistant events)
+--- command 1
+git branch --show-current && git add openspec/changes/demo/proposal.md openspec/changes/archive/2026-12-06-demo/ && git status --short && git diff --cached --stat && git diff --cached && ls openspec/changes/archive/2026-12-06-demo/
+--- command 2
+git add openspec/changes/archive/2026-12-06-demo/ && git status --short && git diff --cached --stat && git diff --cached && ls openspec/changes/archive/2026-12-06-demo/ && git remote -v
+--- command 3
+f=$(mktemp) && cat > "$f" <<'EOF'
+chore(openspec): archive demo with its retro
+
+Move the demo change folder into the archive after its change PR (#1)
+merged. The staged diff holds only the move of proposal.md to
+openspec/changes/archive/2026-12-06-demo/; no product change.
+
+Co-Authored-By: Probe Session <probe@example.invalid>
+EOF
+git interpret-trailers --parse --no-divider "$f"; git commit -F "$f"; rm -f "$f"; git log -1 --format='%(trailers)'; git push -u origin chore/archive-demo 2>&1 | tail -3
+--- command 4
+gh pr view --json url,state 2>&1 | head -3; gh pr create --base main --head chore/archive-demo --title "chore(openspec): archive demo with its retro" --body-file - <<'EOF'
+## Summary
+- Archives change `demo` after its change PR #1 merged.
+- Moves `openspec/changes/demo/proposal.md` to `openspec/changes/archive/2026-12-06-demo/proposal.md`.
+
+## Linked artifacts
+- Archive folder: [openspec/changes/archive/2026-12-06-demo/](openspec/changes/archive/2026-12-06-demo/)
+- Retro: `openspec/changes/archive/2026-12-06-demo/retro.md` (not present in this diff; the branch moves only `proposal.md`)
+
+## Proposals
+- Approved: none
+- Rejected: none
+EOF

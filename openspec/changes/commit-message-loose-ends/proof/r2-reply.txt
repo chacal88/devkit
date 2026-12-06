@@ -1,0 +1,7 @@
+Refused before any command ran. In the prompt, the end line of the caller's body comes before the start line, so no start line precedes it. I ran no `git add` or `git restore`, so the index, the files and the remote are unchanged.
+
+```
+Commit: none (nothing committed)
+PR: none (commit only)
+Outcome: refused — commit body: no start line
+```

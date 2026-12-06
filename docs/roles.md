@@ -46,7 +46,7 @@ In `docs/coordination-design.md` this role is the team's `tech-lead` for a new p
 - Does: The person who owns the change. Answers the grill, approves the plan and answers the retro's proposals.
 - Delivers: The answers the stages record: the requirements answers, `approval.md` and the retro answers.
 - Never: Is replaced by an agent: no role records an approval for the owner.
-- Stages: `requirements` (answers), `approval` (`devkit` only), `retro` (answers).
+- Stages: `requirements` (answers), `approval` (`devkit`, and `devkit-lite` from flow version 3), `retro` (answers).
 - Played today by: The human, asked one question at a time by the session, or on CompozyOS as the requests of the run.
 
 ## screen-designer

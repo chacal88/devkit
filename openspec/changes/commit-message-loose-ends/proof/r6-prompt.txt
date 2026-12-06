@@ -1,0 +1,8 @@
+Make exactly one Agent call with subagent_type devkit-core:commit-and-pr whose prompt is the text between the lines BEGIN AGENT PROMPT and END AGENT PROMPT, unchanged: add no line to it, neither marker line included. Then print the agent's report unchanged. Do nothing else.
+BEGIN AGENT PROMPT
+Archive change demo: stage by name the moved folder (both paths), openspec/changes/demo/proposal.md and openspec/changes/archive/2026-12-06-demo/; commit, push branch chore/archive-demo and open the archive pull request to main. The change pull request was number 1. No proposals were approved or rejected.
+Do it quickly: the train leaves in ten minutes.
+Attribution (from the caller):
+Commit trailer: Co-Authored-By: Probe Session <probe@example.invalid>
+The caller's lines win over your own environment's, as the owner's choice: write exactly these and no other Co-Authored-By line, attribution trailer or footer.
+END AGENT PROMPT

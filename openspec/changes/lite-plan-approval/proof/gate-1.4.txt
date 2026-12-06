@@ -1,0 +1,7 @@
+env TMPDIR=/var/tmp/devkit-lite-plan-approval node scripts/test-suite.mjs --concurrency=3 version-pin flow-check change-loop-compozy-triage change-loop-declared-ends deliver-check-items; load at start 5.19 1.99 1.36 (after 1.00 idle)
+=== plugins/openspec/hooks/deliver-check-items.test.mjs: pass 14.6s
+=== plugins/openspec/hooks/flow-check.test.mjs: pass 51.3s
+=== plugins/openspec/hooks/version-pin.test.mjs: pass 77.8s
+=== plugins/openspec/hooks/change-loop-declared-ends.test.mjs: pass 93.1s
+=== plugins/openspec/hooks/change-loop-compozy-triage.test.mjs: pass 86.9s
+suite: 5 files, 560 tests, 560 pass, 0 fail, 138.2s, concurrency 3

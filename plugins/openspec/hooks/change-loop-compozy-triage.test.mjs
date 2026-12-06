@@ -234,18 +234,21 @@ const TRIAGE_SCRIPTS = ['devkit', 'devkit-lite'];
 const digestOfFile = (...p) => `sha256:${createHash('sha256').update(readFileSync(join(REPO_ROOT, ...p))).digest('hex')}`;
 const helpersOf = (flow) => flow.stages.find((s) => s.id === 'requirements').helpers;
 
-// Invariant (AC-5, D-17): the triage is a helper of the grill from flow version 2 of both scripts, in both schema copies, and the kept
-// flows/2.json is the installed flow.json byte for byte. Layer: the flow files. Suite: change-loop.
-test('upfront AC-5 flow: version 2 of devkit and devkit-lite names requirements-triage among the grill\'s helpers in both copies, and flows/2.json is flow.json', () => {
+// Invariant (AC-5, D-17): the triage is a helper of the grill from flow version 2 of both scripts, in both schema copies: the kept flows/2.json
+// of each names it, and the installed flow.json (version 2 of devkit, version 3 of devkit-lite since lite-plan-approval) keeps it and is the kept
+// file of its own version byte for byte. Layer: the flow files. Suite: change-loop.
+test('upfront AC-5 flow: version 2 of devkit and devkit-lite names requirements-triage among the grill\'s helpers in both copies, and flow.json is the kept file of its version', () => {
+  const CURRENT = { devkit: 2, 'devkit-lite': 3 };
   for (const dir of FLOW_DIRS) {
     for (const script of TRIAGE_SCRIPTS) {
       const where = `${dir[0]}/${script}`;
       const text = readRepo(...dir, script, 'flow.json');
       const flow = JSON.parse(text);
-      assert.equal(flow.version, 2, `${where}: flow.json is version 2`);
+      assert.equal(flow.version, CURRENT[script], `${where}: flow.json is version ${CURRENT[script]}`);
       assert.deepEqual(helpersOf(flow), ['codebase-researcher', 'requirements-triage'], `${where}: the grill's helpers`);
       assert.ok(existsSync(join(REPO_ROOT, ...dir, script, 'flows', '2.json')), `${where}: flows/2.json exists`);
-      assert.equal(readRepo(...dir, script, 'flows', '2.json'), text, `${where}: flows/2.json is flow.json`);
+      assert.deepEqual(helpersOf(JSON.parse(readRepo(...dir, script, 'flows', '2.json'))), ['codebase-researcher', 'requirements-triage'], `${where}: version 2 names the triage`);
+      assert.equal(readRepo(...dir, script, 'flows', `${CURRENT[script]}.json`), text, `${where}: flows/${CURRENT[script]}.json is flow.json`);
     }
   }
 });
