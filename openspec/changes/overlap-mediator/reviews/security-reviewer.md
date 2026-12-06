@@ -1,20 +1,20 @@
 Verdict: approved
-Commit: cd53eebca00fc5336bad8933836c9c2dff000409
+Commit: 99f39b3ea03a49cd83079396f7556cc4fb8130c3
 
-## Security audit: overlap-mediator (round 1)
+## Security audit: overlap-mediator (round 2)
 
 ### Findings
-- [nit] run-file.mjs overlaps field / proposal Decisions 3 — The overlaps field extends ADR 0044 decision 8 and ADR 0013 decision 4 without an ADR; owed as roadmap line overlap-mediator-adr. Governance gap, not exploitable.
+- [nit] run-file.mjs overlaps field / proposal Decisions 3 — The overlaps field extended ADR 0044 decision 8 and ADR 0013 decision 4 without an ADR; governance gap, not exploitable. · fixed in 99f39b3ea03a49cd83079396f7556cc4fb8130c3
 
-Triaged scope: high = roadmap-loop.mjs (overlaps and overlap-record subcommands, mediator allow branch), run-file.mjs (overlaps field and validator); medium = agents/overlap-mediator.md; low = tests, docs, proof files, test-map.
+Triaged scope: high = run-file.mjs (overlapFilePath, readOverlaps, updateOverlaps), roadmap-loop.mjs (overlaps and overlap-record verbs, staleOverlaps); low = tests, docs, proof.
 
 Categories walked: injection, authn/authz/IDOR, exposure, crypto, secret, config.
 
-The paths a request could reach hold up. Change ids are validated and carry no path. isRepoPath rejects `..`. The `--file` content is capped at 4000 characters and must end with the exact outcome line. overlapEntryOf re-validates every stored entry on read. The mediator agent has Read, Glob and Grep only. The fingerprint hash is not used for authentication.
+Re-review: the run file is back to its closed field list, so the F1 governance gap is gone. The overlap map is now a separate file, `roadmap-overlaps[-name].json`. `overlapFilePath` derives its path from the run file path, which the code computes, and throws if the name does not start with `roadmap-run`. No request input reaches the path. The only callers of the three new exports are the overlap verbs (roadmap-loop.mjs lines 2216-2288). `readOverlaps` re-validates every entry through `overlapEntryOf`. `updateOverlaps` writes through a temp file and a rename under the existing lock mechanism, and removes the temp file on failure. The new file name has no `roadmap-run-` prefix, so run listings do not pick it up. `staleOverlaps` is pure and only deletes entries from the advisory map.
 
-Discarded false positives: arbitrary local file read via --file (local owner session, no privilege boundary, only content ending in the outcome line is stored); an unmatched --group key (checked against current groups); prompt injection through plan text (read-only agent, text output only).
+Discarded false positives: temp file named by pid in the git common dir (local owner directory, no privilege boundary); lock timeout error text (static message, no data).
 
-Findings (TRUE POSITIVE): none exploitable. The missing ADR for the overlaps field is noted as a nit and does not block.
+Findings (TRUE POSITIVE): none.
 
 ### Summary
-- 1 findings (0 blocking, 0 important, 1 nit) + 0 praise; open: F1; fixed: none; refuted: none
+- 1 findings (0 blocking, 0 important, 1 nit) + 0 praise; open: none; fixed: F1; refuted: none

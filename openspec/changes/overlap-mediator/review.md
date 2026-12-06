@@ -28,3 +28,32 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: overlap-mediator, round 2
+
+Path: agents · range `cd53eebca00fc5336bad8933836c9c2dff000409..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | 99f39b3 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | 99f39b3 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 99f39b3 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 99f39b3 |
+| architecture-reviewer | approved | 0 | 0 | 0 | 0 | 99f39b3 |
+| security-reviewer | approved | 0 | 0 | 0 | 0 | 99f39b3 |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Workflow tool not used: the round ran on the agents path (the turn was not an owner-typed one). The suite result was given to every reviewer; no reviewer re-ran a suite.
+- No blocking or important finding was open after stage 1, so no finding-verifier ran.
+- Round 2 re-checked the round-1 findings after the map moved out of the run file into its own file beside it (coordinator ruling, delegated by the owner).
+
+## Next
+Ready to ship.
