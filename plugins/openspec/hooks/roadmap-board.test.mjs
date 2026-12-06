@@ -4,6 +4,8 @@
 // and the text board's words stay as they were), and the JSON board holds, per roadmap, its name, file, the two counts, the places, the
 // rounds and the five groups under `groups`, each key once. Layer: roadmap-loop.mjs#boardPlaces and #boardJsonOf (pure, on the facts of
 // `world` and `conductedWorld`) and `status --board` through roadmap-loop.mjs#main (on `roundRepo` repositories). Suite: roadmap-board.
+// An own open line whose next step the read cannot read (a usage error of the change loop or of the stage checker) is filed blocked, in `stuck`, with
+// the reason `line.unreadable`, and every other line and board stays as without it (board-survives-unreadable-line).
 // The module is read as a namespace so a missing export fails its own test and not the whole file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,11 +13,11 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as RL from './roadmap-loop.mjs';
-import { parseRoadmap } from './guard.mjs';
+import { parseRoadmap, FlowUsageError } from './guard.mjs';
 import { openChange, render, changeState, runFactsOf } from './change-loop.mjs';
 import * as CL from './change-loop.mjs';
 import { world, agentAct as bareAgentAct, ownerAct as bareOwnerAct, ROUND, cmd, put, commitAll, git, roundRepo, gitRepo, cleanEnv, cleanEnvLoop, OFFLINE } from './test-fixtures.mjs';
-import { blockedAct, AT, picture } from './roadmap-loop-fixtures.mjs';
+import { blockedAct, AT, picture, say, openspecFailingFor } from './roadmap-loop-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { shapeOf } from './panel-capture-fixtures.mjs';
 import { fakeGitFile } from '../../../scripts/git-fake.mjs';
@@ -879,6 +881,172 @@ test('AC-18 status stops with an error of nextAction that is neither LoopUsageEr
   assert.ok(calls > 0, 'the injected openspec was never called');
   assert.equal(r.code, 3, r.stdout + r.stderr);
   assert.equal(JSON.parse(r.stdout).error, 'injected openspec failure', r.stdout);
+});
+
+// ---------------------------------------------------------------- an own line whose next step cannot be read (board-survives-unreadable-line)
+
+// Invariant: an open line of the roadmap whose next action throws a LoopUsageError or a FlowUsageError does not stop the read: it fills its place,
+// is filed blocked (text) and in `stuck` (JSON) with the reason `line.unreadable` carrying the error text, and no other line or board changes; any
+// other error still stops the command. Layer: roadmap-loop.mjs#collectRoadmap, #entriesOf and #boardPlaces, through #main for the commands. Suite: roadmap-board.
+const UNREAD = 'injected loop failure';
+// The default roadmap holds a (open, readable), x (open) and r (ready, no folder); alpha holds a1.
+const unreadLinesRepo = (xSchema = 'devkit') => {
+  const t = boardRepo('plain', { text: ROUND_ONE('[ ] a', '[ ] x', '[ ] r'), named: { alpha: ROUND_ONE('[ ] a1') } });
+  put(t.main, { 'openspec/changes/a/.openspec.yaml': 'schema: devkit\n', 'openspec/changes/x/.openspec.yaml': `schema: ${xSchema}\n` });
+  commitAll(t.main, 'open a and x');
+  return t;
+};
+const reasonOf = (lang, error) => render(lang, 'line.unreadable', { id: 'x', error });
+const stuckOf = (b, name = 'default') => roadmapOf(b, name).groups.stuck;
+const timesGrouped = (r, id) => groupedIds(r).filter((x) => x === id).length;
+// The error the second example's fixture raises: `x` says a script nobody has a flow for, so collectFlow throws a FlowUsageError in the own read.
+const flowFailure = (t) => {
+  try { CL.nextAction(t.main, 'x', { env: cleanEnvLoop, lang: 'en' }); } catch (e) { return e; }
+  return null;
+};
+
+test('unreadable-line AC-1 status --board survives a LoopUsageError of an own line, in en and pt-BR', () => {
+  const t = unreadLinesRepo();
+  for (const lang of ['en', 'pt-BR']) {
+    const openspec = openspecFailingFor(t.main, 'x', new CL.LoopUsageError(UNREAD));
+    const r = cmd(t.main, ['status', '--board', '--lang', lang], { openspec });
+    assert.ok(openspec.calls > 0, 'the injected openspec was never called for x');
+    assert.equal(r.code, 0, r.stdout + r.stderr);
+    const b = JSON.parse(r.stdout);
+    assert.deepEqual(b.roadmaps.map((x) => x.name), ['default', 'alpha']);
+    assert.deepEqual(stuckOf(b), [{ id: 'x', reason: reasonOf(lang, UNREAD) }], lang);
+    assert.equal(timesGrouped(roadmapOf(b, 'default'), 'x'), 1, 'x is in no other group');
+  }
+});
+
+test('unreadable-line AC-2 status --board survives a FlowUsageError of an own line whose script cannot be read here', () => {
+  const t = unreadLinesRepo('no-such-schema');
+  const e = flowFailure(t);
+  assert.ok(e instanceof FlowUsageError, `precondition: nextAction of x throws a FlowUsageError, got ${e}`);
+  const r = cmd(t.main, ['status', '--board', '--lang', 'en']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const b = JSON.parse(r.stdout);
+  assert.deepEqual(b.roadmaps.map((x) => x.name), ['default', 'alpha']);
+  assert.deepEqual(stuckOf(b), [{ id: 'x', reason: reasonOf('en', e.message) }]);
+  assert.equal(timesGrouped(roadmapOf(b, 'default'), 'x'), 1);
+});
+
+test('unreadable-line AC-3 status lists a line with a LoopUsageError in the blocked block, in en and pt-BR', () => {
+  const t = unreadLinesRepo();
+  for (const [lang, heading] of [['en', 'Blocked'], ['pt-BR', 'Travadas']]) {
+    const openspec = openspecFailingFor(t.main, 'x', new CL.LoopUsageError(UNREAD));
+    const r = cmd(t.main, ['status', '--lang', lang], { openspec });
+    assert.ok(openspec.calls > 0, 'the injected openspec was never called for x');
+    assert.equal(r.code, 0, r.stdout + r.stderr);
+    const lines = r.stdout.split('\n');
+    const at = lines.indexOf(heading);
+    assert.ok(at >= 0, r.stdout);
+    const block = lines.slice(at + 1, lines.findIndex((l, i) => i > at && !l.startsWith('  ')));
+    assert.ok(block.some((l) => l.startsWith('  x ') && l.endsWith(reasonOf(lang, UNREAD))), r.stdout);
+    assert.ok(lines.some((l) => (lang === 'en' ? /^Roadmap: 2 open of / : /^Roadmap: 2 abertas de /).test(l)), `the count line counts a and x as open: ${r.stdout}`);
+  }
+});
+
+test('unreadable-line AC-3 status lists a line with a FlowUsageError in the blocked block', () => {
+  const t = unreadLinesRepo('no-such-schema');
+  const e = flowFailure(t);
+  assert.ok(e instanceof FlowUsageError, `precondition: ${e}`);
+  const r = cmd(t.main, ['status', '--lang', 'en']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const lines = r.stdout.split('\n');
+  const at = lines.indexOf('Blocked');
+  assert.ok(at >= 0, r.stdout);
+  assert.ok(lines.slice(at + 1).some((l) => l.startsWith('  x ') && l.endsWith(reasonOf('en', e.message))), r.stdout);
+});
+
+test('unreadable-line AC-4 status --board stops with another error of an own line\'s next action', () => {
+  const t = unreadLinesRepo();
+  const openspec = openspecFailingFor(t.main, 'x', new TypeError('injected openspec failure'));
+  const r = cmd(t.main, ['status', '--board', '--lang', 'en'], { openspec });
+  assert.ok(openspec.calls > 0, 'the injected openspec was never called for x');
+  assert.equal(r.code, 3, r.stdout + r.stderr);
+  assert.equal(JSON.parse(r.stdout).error, 'injected openspec failure', r.stdout);
+});
+
+test('unreadable-line AC-4 status stops with another error of an own line\'s next action', () => {
+  const t = unreadLinesRepo();
+  const openspec = openspecFailingFor(t.main, 'x', new TypeError('injected openspec failure'));
+  const r = cmd(t.main, ['status', '--lang', 'en'], { openspec });
+  assert.ok(openspec.calls > 0, 'the injected openspec was never called for x');
+  assert.equal(r.code, 3, r.stdout + r.stderr);
+  assert.equal(JSON.parse(r.stdout).error, 'injected openspec failure', r.stdout);
+});
+
+test('unreadable-line AC-6 status --board prints every other board and line as with the line readable', () => {
+  const t = unreadLinesRepo();
+  const without = board(t.main);
+  const openspec = openspecFailingFor(t.main, 'x', new CL.LoopUsageError(UNREAD));
+  const r = cmd(t.main, ['status', '--board', '--lang', 'en'], { openspec });
+  assert.ok(openspec.calls > 0, 'the injected openspec was never called for x');
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const withIt = JSON.parse(r.stdout);
+  assert.deepEqual(roadmapOf(withIt, 'alpha'), roadmapOf(without, 'alpha'));
+  const rest = (b) => {
+    const d = roadmapOf(b, 'default');
+    return { ...d, groups: { ...d.groups, inProgress: d.groups.inProgress.filter((x) => x.id !== 'x'), stuck: d.groups.stuck.filter((x) => x.id !== 'x') } };
+  };
+  assert.deepEqual(rest(withIt), rest(without));
+  assert.deepEqual([withIt.version, withIt.invalid], [without.version, without.invalid]);
+  assert.deepEqual([roadmapOf(without, 'default').groups.inProgress.map((x) => x.id), stuckOf(without)], [['a', 'x'], []]);
+  assert.deepEqual([roadmapOf(withIt, 'default').groups.inProgress.map((x) => x.id), stuckOf(withIt).map((x) => x.id)], [['a'], ['x']]);
+});
+
+// The pure facts of an own line that failed: x open with no action, recorded in `unreadable`.
+const UNREAD_LINES = ['[ ] x', '[ ] r'];
+const unreadWorld = (over = {}) => world({ lines: UNREAD_LINES, openExtra: ['x'], unreadable: { x: 'boom' }, ...over });
+
+test('unreadable-line AC-1 boardPlaces files a recorded unreadable line in blocked and stuck, its row tagged when machines show and its reason not', () => {
+  const p = placeOf(unreadWorld(), 'x');
+  const reason = render('en', 'line.unreadable', { id: 'x', error: 'boom' });
+  assert.deepEqual([p.block, p.group, p.reason, p.text], ['blocked', 'stuck', reason, reason]);
+  const m = { ...machinesWorld(), unreadable: { aaa: 'boom' }, actions: {} };
+  const tagged = placeOf(m, 'aaa');
+  assert.deepEqual([tagged.block, tagged.group], ['blocked', 'stuck']);
+  assert.ok(tagged.text.endsWith(' · mac'), tagged.text);
+  assert.equal(tagged.reason, render('en', 'line.unreadable', { id: 'aaa', error: 'boom' }));
+});
+
+test('unreadable-line AC-5 decideRoadmap gives a recorded unreadable line its place, no action and one blocked line', () => {
+  const f = { ...unreadWorld(), places: 1 };
+  const d = RL.decideRoadmap(f);
+  assert.deepEqual([d.actions, d.open], [[], ['x']]);
+  const blocked = say('roadmap-blocked', { id: 'x', why: 'unreadable', error: 'boom' });
+  assert.equal(d.lines.filter((l) => l === blocked).length, 1, JSON.stringify(d.lines));
+  const again = RL.decideRoadmap({ ...f, announced: d.state.announced });
+  assert.equal(again.lines.includes(blocked), false, JSON.stringify(again.lines));
+});
+
+test('unreadable-line guard: an open line with no action that the read did not record still throws', () => {
+  const f = world({ lines: ['[ ] x'], openExtra: ['x'] });
+  assert.throws(() => RL.boardPlaces(f), (e) => e instanceof CL.LoopUsageError && /has no action/.test(e.message));
+  assert.throws(() => RL.decideRoadmap(f), (e) => e instanceof CL.LoopUsageError && /has no action/.test(e.message));
+});
+
+test('unreadable-line guard: a line in flight that the board could not read stays under way', () => {
+  const f = unreadWorld({ openExtra: [], inflight: { x: { kind: 'agent', stage: 'proposal', at: AT } } });
+  const g = jsonOf(f, UNREAD_LINES).groups;
+  assert.deepEqual(g.inProgress, [{ id: 'x', machine: null, phases: null, state: null }]);
+  assert.deepEqual(g.stuck, []);
+});
+
+test('unreadable-line guard: collectRoadmap adds unreadable only when an own line failed', () => {
+  const t = unreadLinesRepo();
+  const collect = (openspec) => RL.collectRoadmap(t.main, { env: cleanEnvLoop, gh: OFFLINE, load: 10, ...(openspec ? { openspec } : {}) });
+  const ok = collect();
+  assert.equal('unreadable' in ok, false);
+  const openspec = openspecFailingFor(t.main, 'x', new CL.LoopUsageError(UNREAD));
+  const bad = collect(openspec);
+  assert.ok(openspec.calls > 0, 'the injected openspec was never called for x');
+  assert.deepEqual(bad.unreadable, { x: UNREAD });
+  assert.equal('x' in bad.actions, false);
+  const keys = (f) => Object.keys(f).sort();
+  assert.deepEqual(keys(bad).filter((k) => !keys(ok).includes(k)), ['unreadable']);
+  assert.deepEqual(keys(ok).filter((k) => !keys(bad).includes(k)), []);
 });
 
 const REPO = join(HERE, '..', '..', '..');

@@ -11,7 +11,7 @@ import { basename } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import { git, doRun, doNext, jsonOf, projectWith, roadmapText, cmd, FLAGS, cleanEnvLoop, ownerAct, grillAct, agentAct, world, put as putFiles, addOpen, run as decideRun, rowOf, nextOf, reportOf, endOf as reportEnd, FLOWS } from './test-fixtures.mjs';
 import { projectWithRoadmaps, upChange, approve, sdFacts, implAct, blockedAct, archivedAct, githubAct, sessionAct, skillMd, sectionOf } from './roadmap-loop-fixtures.mjs';
-import { render, nextAction } from './change-loop.mjs';
+import { render, nextAction, LoopUsageError } from './change-loop.mjs';
 import * as CHANGE_LOOP_MODULE from './change-loop.mjs';
 import * as GUARD from './guard.mjs';
 import { listWorktrees, approvalState } from './deliver-check.mjs';
@@ -20,7 +20,7 @@ import { runFilePath, runFiles, runFileOfChange, readRun, emptyRun, tickReady, l
 import { placeDecision, limitOf as limitOfLoop, sweepRun, helperEnd, sessionDecide, runCommand, capSentence, mergeGate, boardOf } from './roadmap-loop.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { bothOnTrain, mergeTrain, roadmapOfIds } from './delivery-train-fixtures.mjs';
-import { lkProject, lkStopInput, lkAgentInput, lkOpts, withTmp, recordOf, nothingRecorded, lkTranscript, lkPlain, lkAssistant, lkResult, lkTyped, lkMarker, lkRun, envelopeOf, firingOf, lkCommandText, lkBase, lkSandbox, lkStored, BRIEF, PLANNER_TYPE, LK_SESSION } from './roadmap-loop-fixtures.mjs';
+import { lkProject, lkStopInput, lkAgentInput, lkOpts, withTmp, recordOf, nothingRecorded, lkTranscript, lkPlain, lkAssistant, lkResult, lkTyped, lkMarker, lkRun, envelopeOf, firingOf, lkCommandText, lkBase, lkSandbox, lkStored, BRIEF, PLANNER_TYPE, LK_SESSION, openspecFailingFor } from './roadmap-loop-fixtures.mjs';
 import { promptOf, rootOfPrompt } from './tick-gate.mjs';
 import { roadmapStopDecision, roadmapAgentDecision, roadmapSubagentStopDecision } from './roadmap-loop.mjs';
 
@@ -532,6 +532,35 @@ test('conductor AC-4 tick: runs are taken in runFiles order: the default\'s item
   patchFile(root, 'alpha', (run) => ({ ...run, claims: {} }));
   const both = ticked(tick(root, 'T2'));
   assert.deepEqual([both.line, both.claim.change], ['devkit-roadmap: 1', 'd1']);
+});
+
+// Invariant (board-survives-unreadable-line AC-5): the conducted run and its tick read no line's next action through the roadmap read, so an open line
+// the read cannot read changes neither the typed run's queue nor the tick's claim. Layer: roadmap-loop.mjs#runCmd and #tickCmd through #main. Suite: roadmap-loop-conductor.
+test('unreadable-line AC-5 a conducted run and its tick with an unreadable line work as with it readable', () => {
+  const build = (failing) => {
+    const root = projectWith(roadmapText('[ ] a', '[ ] x'));
+    addOpen(root, 'a');
+    addOpen(root, 'x');
+    const openspec = failing ? openspecFailingFor(root, 'x', new LoopUsageError('injected loop failure')) : undefined;
+    const opts = openspec ? { openspec } : {};
+    const typed = doRun(root, '1', opts);
+    const id = installs(typed)[0].input.taskId;
+    doRun(root, '1', { ...opts, extra: ['--after', `task=installed:${id}`] });
+    return { root, typed, opts, openspec };
+  };
+  const bad = build(true);
+  const good = build(false);
+  assert.equal(bad.typed.code, 0, bad.typed.stdout + bad.typed.stderr);
+  assert.deepEqual(fileOf(bad.root).queue, ['a', 'x']);
+  assert.deepEqual(fileOf(good.root).queue, ['a', 'x']);
+  const tickBad = ticked(tick(bad.root, 'T1', [], bad.opts));
+  const tickGood = ticked(tick(good.root, 'T1', [], good.opts));
+  assert.deepEqual([tickBad.line, tickBad.claim.change], [tickGood.line, tickGood.claim.change]);
+  assert.equal(tickBad.claim.change, 'a');
+  for (const { root } of [bad, good]) {
+    assert.deepEqual(Object.keys(fileOf(root).claims), ['a']);
+    assert.deepEqual(Object.keys(fileOf(root).holds), []);
+  }
 });
 
 test('conductor AC-9 tick: alpha done while the default run records the task ends alpha with no @run line, and the default\'s later end writes it', () => {

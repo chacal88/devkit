@@ -303,6 +303,7 @@
       "plugins/openspec/hooks/change-loop-compozy-record.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy-triage.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/deliver-check-records.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
       "plugins/openspec/hooks/project-loop-start.test.mjs",
       "plugins/openspec/hooks/release-note.test.mjs",
