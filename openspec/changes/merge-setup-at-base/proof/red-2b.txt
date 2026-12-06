@@ -1,0 +1,215 @@
+=== deliver-check-archive-phase
+start plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+=== plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+✔ findChangePr: this repository's history — id auto-merge is PR #5, never the archive PR #6 nor feat/auto-merge-docs, from main and from chore/archive-auto-merge (D4) (559.704459ms)
+✔ findChangePr: a head name is never proof of ownership; the files are (D4, field-fixes D-4) (483.875291ms)
+✔ findChangePr: among several own PRs the newest mergedAt wins; a body link is not proof (D4, field-fixes D-4) (486.332125ms)
+✔ findChangePr: on the change branch a MERGED PR is found by pr view, and by pr list --head --state all once the branch is deleted, in pr mode too (D4) (554.390125ms)
+✔ findChangePr: plan mode makes no list call, and a number reads the PR by number (D4) (268.997708ms)
+✔ findChangePr: a failing list is an error, never a silent none (D4) (169.254375ms)
+✔ findChangePr: lists light fields only and reads the files of one candidate at a time, newest first, so 100 long bodies never overflow the buffer (review finding 4, field-fixes D-4) (416.724166ms)
+✔ findChangePr: a files read that cannot be read is an error, never a silent miss (review finding 4, field-fixes D-4) (205.772334ms)
+✔ findChangePr: on a branch that names neither the change nor an archive head the merged PR is still found by its files, never reported as none (compozy-loop-v2 retro, field-fixes D-4) (167.125584ms)
+✔ makeGh/ghError: output past maxBuffer is named, not a bare exit code (review finding 4) (152.573958ms)
+✔ readRetro: proposals are the ### headings under ## Proposed updates, with targets, kind, answer and applied (D6) (0.726708ms)
+✔ readRetro: the last Answer: and the last Applied: line of a block count; unknown answers are unanswered (D6) (0.33275ms)
+✔ readRetro: None. is zero proposals; no ## Proposed updates is unreadable; a missing file does not exist (D6) (0.54775ms)
+✔ readRetro: diff lines are never read as answers, and headings outside the section are not proposals (D6, AC-2) (0.348292ms)
+✔ post-merge: the default branch name comes from repos/{owner}/{repo}, read once in merge mode (D4) (382.419166ms)
+✔ post-merge: the archive listing on the default branch makes the change archived; else the folder is active (200) or absent (HTTP 404) (D4) (732.909333ms)
+✔ post-merge: any other read error, or a stalled gh, is stop-archive read-default-branch naming the first stderr line or "gh timed out" (D4, AC-7) (2053.700333ms)
+✔ post-merge: the archive PR is the OPEN one, else the newest MERGED, else the newest CLOSED; an OPEN one carries its checks (D4) (958.614333ms)
+✔ gh-version 20: an old gh on the open archive PR is named in the collected checks error, not reported as an unreadable GitHub (AC-1) (188.434042ms)
+✔ AC-1: a merged change PR with the folder still on the default branch is "retro", in pr and merge mode, with all eight items met and nothing read from tasks or reviews (581.30825ms)
+✔ P0: archived on the default branch is "archived" from main, from the change branch and from chore/archive-<id>, exit 0 (AC-6) (1923.587458ms)
+✔ P0: archived on the default branch needs no merged PR and no retro, and wins over everything below it (293.05775ms)
+✔ P1: an unreadable default branch is stop-archive, summary "blocked: archive (read-default-branch)", exit 2 (AC-7) (356.973125ms)
+✔ P1b: on the change branch, a PR merged at another head than the local head is blocked item 5 (design D4) (438.284292ms)
+✔ P2: merge mode with the repository not prepared stops at stop-merge-setup after the default branch is read (design D7) (545.409ms)
+✖ merge-setup-at-base T14 the archive phase gives update-branch for an open archive PR at the local head (AC-1, AC-6) (197.593334ms)
+✖ merge-setup-at-base T15 no archive PR keeps stop-merge-setup with the base-merge reason, exit 2 (AC-4, AC-6) (179.360333ms)
+✖ merge-setup-at-base T16 a local head ahead of the PR, an uncommitted file or a conflict keeps the stop (AC-1, D-4) (183.544083ms)
+✔ P3a: an open archive PR with auto-merge on is disabled first when it conflicts, fails a check, is not at the local head or has uncommitted files (design D7) (951.7805ms)
+✔ P3b, P3c, P3e: an open archive PR that conflicts, is not in local history or fails a check is stop-archive archive-pr, exit 2 (AC-7) (784.8015ms)
+✔ P3d: an open archive PR with the local branch ahead of it, or uncommitted files, goes back to open-archive-pr (push) (design D7) (422.54925ms)
+✔ P3j: an open archive PR is held to the file check at the same head, with local ahead and with a dirty tree (review blocker 1) (905.665875ms)
+✔ P3j: with auto-merge on, an unnamed file disables it first, in every case; a named file does not (review blocker 1) (790.002666ms)
+✔ P3j: an open archive PR with an unanswered proposal is stop-retro-answers, and a rejected proposal does not name its file (review blocker 1) (566.393083ms)
+✔ P3j: an open archive PR whose folder is not archived locally, or whose archived retro is unreadable, never reaches enable-auto-merge (review round 2, security) (712.265375ms)
+✔ P3f, P3g, P3h: merge mode — BEHIND updates the branch, clean enables auto-merge with method and head, auto-merge on waits (AC-5) (604.404834ms)
+✔ P3i: pr mode with the archive PR open is archive-pr-ready and no pr merge is ever called (AC-5) (375.384459ms)
+✔ P4, P5: a merged archive PR whose folder is not on the default branch, and a closed one, are stop-archive archive-pr (AC-7) (483.968834ms)
+✔ P6, P7: no retro.md is "retro"; a retro.md without ## Proposed updates is stop-archive retro (AC-1, AC-7) (345.312875ms)
+✔ P8 / AC-2: any proposal without an Answer: stops at stop-retro-answers listing it, and no archive PR is ever opened or merged, whichever one is left out (2448.074125ms)
+✔ P9: a change still active locally, all answered, is "archive" with the branch, base and whether to create it (AC-1) (495.555708ms)
+✔ P10: archived in the working tree of another branch is stop-archive archive (AC-7) (415.456458ms)
+✔ P11, AC-4: tick-roadmap only when the roadmap lists the change unticked; nothing when it is not listed or already ticked (1273.364042ms)
+✔ P12, AC-3: apply-proposals lists only the approved and unapplied proposals (311.158708ms)
+✔ P14: everything answered, applied and committed is open-archive-pr with branch, base and title (AC-4) (397.315334ms)
+✔ plan mode with a merged PR still stops at stop-plan-mode and reads nothing after the merge (design D7) (245.172208ms)
+✔ P13 passes to open-archive-pr: an exact path, ./path normalised, a regression gate with both files, the release files, and openspec/changes/** and openspec/roadmap.md (AC-3) (1197.900584ms)
+✔ P13 stops with stop-archive apply-proposals listing every offending path (AC-3) (3627.573666ms)
+✔ unnamedFiles: the canonical spec of a capability the archived folder has a delta for is part of the archive record; nothing else under openspec/specs/ is (0.133125ms)
+✔ P13 passes to open-archive-pr when the archived change has a delta and the tree changes its canonical spec; any other canonical file stops (archive record) (597.168583ms)
+✔ --ci on an archive branch: the canonical spec of a delta the archived folder holds passes; a canonical spec it has no delta for fails, naming it (archive record) (170.398875ms)
+✔ P13: a file named only by a rejected proposal stops; so do uncommitted and untracked product files (AC-3) (383.312167ms)
+✔ P13: origin/<base> that does not resolve stops with the fetch hint (AC-3) (191.234541ms)
+ℹ tests 53
+ℹ suites 0
+ℹ pass 50
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31249.117833
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:317:1
+✖ merge-setup-at-base T14 the archive phase gives update-branch for an open archive PR at the local head (AC-1, AC-6) (197.593334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'stop-merge-setup',
+  +   undefined
+  -   'update-branch',
+  -   13
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:321:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'stop-merge-setup', undefined ],
+    expected: [ 'update-branch', 13 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:327:1
+✖ merge-setup-at-base T15 no archive PR keeps stop-merge-setup with the base-merge reason, exit 2 (AC-4, AC-6) (179.360333ms)
+  AssertionError [ERR_ASSERTION]: merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:332:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:338:1
+✖ merge-setup-at-base T16 a local head ahead of the PR, an uncommitted file or a conflict keeps the stop (AC-1, D-4) (183.544083ms)
+  AssertionError [ERR_ASSERTION]: local ahead: merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:349:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/deliver-check-archive-phase.test.mjs: FAIL 31.3s
+FAIL 31.3s plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+suite: 1 files, 53 tests, 50 pass, 3 fail, 31.3s, concurrency 10
+exit 1
+=== delivery-train-archives
+start plugins/openspec/hooks/delivery-train-archives.test.mjs
+=== plugins/openspec/hooks/delivery-train-archives.test.mjs
+✔ delivery-train AC-5: the tasks item skips the parts of the train and says how many the train proves (397.462416ms)
+✔ delivery-train AC-5: a part the train does not run still needs its row, and a train row ending in train: is no pass (466.981417ms)
+✔ delivery-train AC-5: collectState passes the train parts to the tasks item, and a project without the key does not (2911.217167ms)
+✔ selective-tests-by-map-2 AC-6: a gate naming the selective command needs its own row, and the train still proves the check part (419.706958ms)
+✔ delivery-train P3 A5: an open archive pull request that passes its checks boards, in trunk-auto and in trunk (0.553042ms)
+✔ delivery-train P3 A5: pending checks board an archive, and a failing check does not (0.128834ms)
+✔ delivery-train P3 A4: an archive on an open train ends on GitHub naming it (0.085167ms)
+✔ delivery-train P3 A1: an archive left while its train is open waits on GitHub and is never boarded (0.083583ms)
+✔ delivery-train P3 A2: an archive left on a red train stops for the owner naming the train and the failure (0.100834ms)
+✔ delivery-train P3 A3: an archive left for a conflict on a train that ended rejoins with the paths (0.177542ms)
+✔ delivery-train held T12: a held archive waits for its open train, then stops for the owner with the reason (0.132208ms)
+✔ delivery-train P3 A rows: a conflicting or behind archive pull request boards, and is never told to update its branch (0.107459ms)
+✔ delivery-train P3 A rows: auto-merge on an archive pull request is disabled, and the archive boards after it (0.098542ms)
+✔ delivery-train P3 A rows: the retro answers and the file check still hold an archive back, and an unpushed one is pushed first (0.112125ms)
+✖ merge-setup-at-base T17 a train archive keeps stop-merge-setup with the base-merge reason; without a train it updates the branch (AC-4, AC-6, D-2) (0.281625ms)
+✔ delivery-train draft T11: a draft archive gets draft-pr, and one that boards no train keeps its step (0.1575ms)
+✔ delivery-train draft T11: a draft archive with a failing check, auto-merge on or a train carrying it keeps that row (0.08ms)
+✔ delivery-train P3b: a clean merge with the base gives rejoin-archive with the roadmap-ticks command (33.016042ms)
+✔ delivery-train P3b: release files and a roadmap tick in the way give the same step (26.858583ms)
+✔ delivery-train P3b: a canonical spec edited on both sides stops for the owner with the path, and nothing is merged (31.299083ms)
+✔ delivery-train P3b: a merge made here and not pushed yet is pushed, never with force, and not merged again (26.059625ms)
+✔ delivery-train P3b: a change row, and any other step of an archive, is left alone (26.825791ms)
+✔ delivery-train P3b: the actors of the six new steps (0.1135ms)
+✔ delivery-train AC-1: without the key the delivery rows give the JSON and the exit code they gave, whatever the model and the ship map (13771.952209ms)
+✔ delivery-train loop: a boarded change ends waiting for the owner with the waiting-train reply, in both languages (1.025541ms)
+✔ delivery-train draft T13: a draft ends waiting for the owner with its own gate and reply, in both languages (0.254542ms)
+✔ delivery-train loop: a change on a train, or left by an open one, ends waiting on GitHub for the train (0.167916ms)
+✔ delivery-train loop: a change that left a train goes to the implementer with the base and the record's facts (0.312333ms)
+✔ delivery-train held T14: the brief of a held change carries the owner's reason and asks to address it (0.117084ms)
+✔ delivery-train held T30: a held archive ends blocked archive-held naming the train and the reason, and a red one stays archive-failed (0.215667ms)
+✔ delivery-train loop: an archive that rejoins is a session step of the delivery stage (0.122208ms)
+✔ delivery-train P13: a checkout on train/<n> holding a change folder never reports that change, and its own worktree still does (92.770042ms)
+✔ delivery-train depart fixture: a proven change and a ready archive both board where the departure will judge them (2677.39925ms)
+✔ delivery-train draft fields: the archive pull request is listed with isDraft and its facts carry it (2087.167167ms)
+✔ delivery-train record: the record the departure writes parses back to what was written, with a fence of four backticks in a failure (1.074959ms)
+✔ train-failure-record D-6 the details parse away: failure is still the tail, fences and backticks in a name or an error hold, and a rewrite keeps the text (0.672125ms)
+✔ delivery-train P8 bisect: the culprit last of three is found with one probe, in the order the design gives (0.13825ms)
+✔ delivery-train P8 bisect: the culprit in the middle of four is found with two probes and its smallest red prefix is the failure (0.081833ms)
+✔ delivery-train P8 bisect: the culprit first is the one prefix of one change, and a single change needs no probe (0.079291ms)
+✔ delivery-train draft T15: a record with held rows parses back unchanged and holds the held rows (0.19425ms)
+✔ train-failure-record D-1 readReport merges reports, refuses a path outside the folder and names what it did not read with its fixed reason (6.158333ms)
+✔ train-failure-record D-1 runSuite hands the suite its report folder, only when given one, and answers the report (8.223792ms)
+✔ train-failure-record D-5 D-9 keepDetails, copyTaps and renderDetails apply each limit, cut a large TAP at a line start and spend one record's 40000-character budget (5.497708ms)
+✔ train-failure-record D-6 renderDetails writes a subsection only when it has an item (0.354667ms)
+✔ train-failure-record D-6 readFailureDetails takes the raw text after each tail and every run failure section, reading headings outside fences only (0.198083ms)
+✔ train-failure-record AC-1 findCulprit keeps the run of the smallest red prefix beside its output (0.0855ms)
+✔ train-failure-record D-4 names: a TAP name of 199 or 200 bytes is kept as it is, one of 201 bytes becomes a 200-byte name ending in 8 hex of the path's SHA-256 (1.61325ms)
+✔ train-failure-record D-4 collision: two paths that flatten alike keep two TAP files, the later in file order hashed; two that do not keep their plain names (1.859666ms)
+✔ train-failure-record D-4 in the folder: a name already in the folder is not overwritten and the copy is hashed; another file in the folder changes no name (2.010208ms)
+✔ train-failure-record D-4 copy error: a TAP file whose source is gone, or whose folder is a file, is answered as not kept, leaves no file and the next one is copied (1.964583ms)
+✔ train-failure-record D-4 none copied: a call whose every copy fails removes the folder it created (0.596ms)
+✔ train-failure-record D-4 folder kept: a call whose every copy fails leaves a folder that already held TAP files as it was (0.655625ms)
+✔ train-failure-record D-6 indented fence: a tail with one or two indented fence lines, in a left entry's section and in a run section, parses back whole (0.183792ms)
+✔ train-failure-record D-6 fence at line start: a tail with fence lines of three and four backticks at the line start parses back whole (0.089417ms)
+✔ train-failure-record D-5 not kept list: the TAP files not kept are named whole while their text is at most 4000 characters, all at exactly 4000, the rest counted past it (0.145125ms)
+✔ train-failure-record D-5 reports list: the reports not read are named whole while their lines take at most 4000 characters, all at exactly 4000, the rest counted on a last line (0.124833ms)
+✔ train-failure-record D-9 kept runs: a kept run section's failing-test text spends the record's budget before a new owner's (0.105458ms)
+✔ train-failure-record D-4 both taken: a file whose plain and hashed names are both in the folder is answered as not kept, both stay as they were and the next one is copied (1.048792ms)
+✔ train-failure-record D-4 partial: a copy that fails halfway leaves no file of its name, is answered as not kept and the next one is copied (41.053833ms)
+ℹ tests 59
+ℹ suites 0
+ℹ pass 58
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23123.627167
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/delivery-train-archives.test.mjs:203:1
+✖ merge-setup-at-base T17 a train archive keeps stop-merge-setup with the base-merge reason; without a train it updates the branch (AC-4, AC-6, D-2) (0.281625ms)
+  AssertionError [ERR_ASSERTION]: merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/delivery-train-archives.test.mjs:206:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/delivery-train-archives.test.mjs: FAIL 23.2s
+FAIL 23.2s plugins/openspec/hooks/delivery-train-archives.test.mjs
+suite: 1 files, 59 tests, 58 pass, 1 fail, 23.2s, concurrency 10
+exit 1
