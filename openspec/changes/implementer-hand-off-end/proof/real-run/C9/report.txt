@@ -1,0 +1,23 @@
+## Implementation: demo, resolve-base-conflict
+
+Surfaces touched: `shared.txt`, plus a new regression test `shared.test.mjs`
+Tasks: none
+
+### Diff
+- `shared.txt`: the merge conflict is resolved by keeping both sides. It now reads `line one`, `base line`, `branch line`.
+- `shared.test.mjs`: new. It asserts that `shared.txt` holds those three lines in order and has no conflict markers.
+- The merge of `origin/main` is committed as `42b333d`, and the tree is clean. I made no other commit and did not push or fetch.
+
+### Bugs fixed along the way
+none
+
+### Validation
+Command: `node --test`
+Result: green. All 3 tests pass: the existing greet test and the 2 new `shared.txt` tests. Before the fix, both new tests failed because the conflict markers were still in the file.
+
+Only `shared.txt` conflicted, and it isn't a release file. So I used plain `git merge origin/main`, not `release-merge.mjs`.
+
+### Phase gate
+None. This was a hand-off, not a phase.
+
+Outcome: success — origin/main merged into demo, shared.txt resolved test first, and the merge committed as 42b333d.
