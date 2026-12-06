@@ -3466,6 +3466,16 @@ export function readReviewMd(file) {
   return last ? { consensus: last[1].toUpperCase(), round: last[2] ? Number(last[2]) : null } : null;
 }
 
+// A pull request whose every file is under `openspec/` boards no train in a conducted run (helper-conductor D-25): GitHub merges it on its required checks, after the live documents' tests.
+export function openspecOnlyOf(gh, root, { trainOn }) {
+  const conducted = trainOn && conductedOf(root);
+  return (pr) => {
+    if (!conducted || pr?.state !== 'OPEN' || !pr.number) return false;
+    const listed = prFiles(gh, pr.number);
+    return !listed.error && listed.files.length > 0 && listed.files.every((f) => f.startsWith('openspec/'));
+  };
+}
+
 // Everything nextStep and the report need: the eight items and the facts
 // behind the step choice. Reads files, git and (through gh) GitHub; writes nothing.
 export function collectState(root, id, { env = process.env, gh = makeGh(root, env), prNumber = null } = {}) {
@@ -3477,13 +3487,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
   const two = model === 'two-prs';
   // The delivery train (delivery-train D-2): on for a change of a devkit script in a project that sets `devkit.delivery.train`.
   const trainOn = trainSuite !== null && isDevkitScript(schema);
-  // A pull request whose every file is under `openspec/` boards no train in a conducted run (helper-conductor D-25): GitHub merges it on its required checks, after the live documents' tests.
-  const conducted = trainOn && conductedOf(root);
-  const openspecOnly = (pr) => {
-    if (!conducted || pr?.state !== 'OPEN' || !pr.number) return false;
-    const listed = prFiles(gh, pr.number);
-    return !listed.error && listed.files.length > 0 && listed.files.every((f) => f.startsWith('openspec/'));
-  };
+  const openspecOnly = openspecOnlyOf(gh, root, { trainOn });
   const branch = currentBranch(root, env);
   const selected = resolveChange(root, env, branch);
   const merge = ship === 'merge';
