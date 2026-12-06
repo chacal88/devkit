@@ -145,7 +145,8 @@ decision, the one fix after a red gate and the review round the owner authorizes
 at a red gate and stops its review at two rounds); the dated Note of
 [ADR 0032](adr/0032-the-loop-declares-the-decisions-outside-the-stage-gates.md) records this limit. It does
 carry the plan digest in the approval: its `record-approval` writes the `- Plan:` line, so a plan revised after
-the start goes back to its gates there too.
+the start goes back to its gates there too. The approval step also serves the short script from its flow
+version 3: its record has the `- Plan:` line and no `- Readiness:` line.
 
 ## Checker portability
 

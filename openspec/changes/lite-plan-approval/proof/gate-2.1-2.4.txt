@@ -1,0 +1,26 @@
+env TMPDIR=/var/tmp/lpa node scripts/test-suite.mjs --concurrency=3 <9 files of tasks 2.1, 2.2, 2.4>; load at start 9.22 10.35 11.38 (first run; declared-ends then failed on T11's walker, fixed, rerun below)
+      at shippedFiles (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1221:7)
+      at shippedFiles (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1221:7)
+      at shippedFiles (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1221:7)
+      at shippedFiles (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1221:7)
+      at shippedFiles (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1221:7)
+      at file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1254:48
+      at Array.flatMap (<anonymous>)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1254:30) {
+    errno: -20,
+    code: 'ENOTDIR',
+    syscall: 'scandir',
+    path: '/home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/compozy/kit/templates/bin/devkit-kit'
+  }
+=== plugins/openspec/hooks/change-loop-declared-ends.test.mjs: FAIL 102.3s
+pass 151.4s plugins/openspec/hooks/change-loop-compozy.test.mjs
+FAIL 102.3s plugins/openspec/hooks/change-loop-declared-ends.test.mjs
+pass 8.0s plugins/openspec/hooks/compozy-driver.test.mjs
+pass 20.0s plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+pass 52.9s plugins/openspec/hooks/deliver-check-cli.test.mjs
+pass 112.7s plugins/openspec/hooks/guard.test.mjs
+pass 28.1s plugins/openspec/hooks/release-note.test.mjs
+pass 130.8s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+pass 3.6s plugins/openspec/hooks/train-head-gate.test.mjs
+suite: 9 files, 979 tests, 978 pass, 1 fail, 215.0s, concurrency 3
+exit=1
