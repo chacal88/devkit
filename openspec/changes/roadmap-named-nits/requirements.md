@@ -1,4 +1,4 @@
-<!-- devkit-stage requirements result=pending attempt=1 commit=none -->
+<!-- devkit-stage requirements result=passed attempt=1 commit=79ab2044ce18966bffb61267adecb12985e474c7 -->
 # Requirements
 
 ## Request
@@ -7,14 +7,21 @@
 
 ## Assumptions
 
-<!-- Each confirmed by the owner. Literal paths, fields, names. -->
-- 
+- Confirmed by the coordinator under the owner's standing delegation, 2026-12-06: yes to the five proposals below.
+- `parseRoadmap` in `plugins/openspec/hooks/guard.mjs` keeps each refused `after:` token on its item; `crossProblems` reports it as a new problem key `after-malformed`, with a message `line.after-malformed` in both languages of `change-loop.mjs`. A line with that problem is unresolved and stays blocked, like the other cross problems.
+- `runFileOfChange` in `plugins/openspec/hooks/run-file.mjs` can take an index of the run files built once; `stateEntries` in `change-loop.mjs` builds it once per call. Without an index the function behaves as today.
+- The D-13 and D-14 pins in `plugins/openspec/hooks/guard.test.mjs` assert the stable elements (file names, flags, keys), not whole sentences.
+- `DEFAULT_RUN_FILE` in `plugins/openspec/hooks/roadmap-named.test.mjs` is built from `emptyRun()` plus the fields the test fixes.
 
 ## Acceptance criteria
 
 <!-- Stable ids, observable and testable. -->
-- AC-1: 
+- AC-1: A line whose `after:` list holds a malformed token (`Alpha/x`) is reported with the problem key `after-malformed` and stays blocked; a line with only well-formed tokens never gets that key.
+- AC-2: `stateEntries` reads each run file once per call whatever the number of ids; the entries it returns are the same as before.
+- AC-3: The reworded D-13 and D-14 pins pass on today's text, name their invariant in `tasks.md`, and each group goes red under one mutation of its invariant (shown in `evidence.md`).
+- AC-4: `DEFAULT_RUN_FILE` is derived from `emptyRun()`; the default-run AC-14 assertion still holds.
+- AC-5: No other behaviour changes.
 
 ## Out of scope
 
-- 
+- The train's tick of a change from a named roadmap file (design R-4): the roadmap item that follows.
