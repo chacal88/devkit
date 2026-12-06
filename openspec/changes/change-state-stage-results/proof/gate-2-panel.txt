@@ -1,0 +1,5 @@
+# <claude-bin> plugin test plugins/panel at 928083df2aa78f52e894e6f0e593f0484f127b2e
+ 440 pass
+ 0 fail
+Ran 440 tests across 3 files. [4.67s]
+# exit 0

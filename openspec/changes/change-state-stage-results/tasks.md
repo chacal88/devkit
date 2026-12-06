@@ -157,7 +157,7 @@ session's scratchpad, never into the tree; end every task with `git status --sho
   outside `openspec/changes/change-state-stage-results/` every path is in design.md's file table;
   `scripts/test-map.json` and `docs/adr/0042-coordination-panels.md` are not among them; `docs/adr` shows
   only `docs/adr/change-state-stage-results.md`.
-- [ ] 2.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && claude plugin validate .`
+- [x] 2.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && claude plugin validate .`
   green; the evidence gate; covers AC-1 to AC-7 before the verifier's run. The `plugin test` part and the
   `--own-files` part are each their own `pass` row in `evidence.md`, the second with its `selected` lines
   and `suite:` line, saved as `proof/gate-2.txt`.
