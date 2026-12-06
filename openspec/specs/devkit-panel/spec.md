@@ -164,7 +164,7 @@ command, its open tasks and the stage's file (a press that opens its text in the
 
 #### Scenario: Tasks inside a fenced block
 - **WHEN** `tasks.md` quotes a checkbox line and a `## N.` heading inside a fenced block, and another fence never closes
-- **THEN** the quoted lines count as no task and no phase, the lines after the unclosed fence are read, and the counts equal those of the delivery checker on the same file
+- **THEN** the quoted lines count as no task and no phase, the lines after the unclosed fence are read, and the counts equal those of the delivery checker on the same file, except that until the roadmap line `panel-fence-reader` lands the panel keeps the previous reading of an unclosed fence (no fence) and of the CommonMark corners that `fencedLines` of `deliver-check.mjs` now follows, so its counts may differ from the checker's on those inputs
 
 #### Scenario: An empty tasks file
 - **WHEN** the current stage is the implementation and `tasks.md` is empty

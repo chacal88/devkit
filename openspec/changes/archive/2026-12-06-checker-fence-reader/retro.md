@@ -21,6 +21,7 @@ New roadmap line: a gate run under a long `TMPDIR` fails on nested run roots ove
 + after: `## Round 54: follow-ups of checker-fence-reader` with the line `- [ ] suite-tmpdir-nested-root: `node scripts/test-suite.mjs` checks the 71-byte limit on the nested run roots of a test too, and prints one line naming the `TMPDIR` to shorten when a run would exceed it`.
 - Answer: approved
 Answered by the coordinator session on the owner's delegation in `openspec/standing-answers.md:7` ("the coordinator answers every retro proposal of a coordinated change"): `delegated to the coordinator session in openspec/standing-answers.md:7: approved`.
+- Applied: yes
 
 
 ### `CONTRIBUTING.md` (doc-update)
