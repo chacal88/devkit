@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pack": "0.8.2",
+  "pack": "0.8.4",
   "inputs": {
     "__TIMEZONE__": "America/Sao_Paulo",
     "__SCREEN_MAP__": "",
@@ -15,7 +15,7 @@
     "agents/change-planner/AGENT.md": "sha256:4e7ebb331406ddaf81319c6377028d4894091b12f21ec0f27e46acd8c176c744",
     "agents/code-quality-reviewer/AGENT.md": "sha256:883c3fe0cca20bd05feabe01479c4b4d4362284e910508f172568f855b40d383",
     "agents/codebase-researcher/AGENT.md": "sha256:b01fcb0b696bbea9c00093edfd1983b40e6f269ea1fa7ba9f9fc71756ffbf89c",
-    "agents/commit-and-pr/AGENT.md": "sha256:72bbd048d776cf21707b2b5a1a06bdcd9dc4482efb41ec5e1cf355609e0be41d",
+    "agents/commit-and-pr/AGENT.md": "sha256:16407f6347665e0235691dfefc9b1a26ff33c634c3e35c9797c803421768845e",
     "agents/e2e-tester/AGENT.md": "sha256:c9ccfa9290d2a071032ea95e0562dc658e26b3fa4e344633e5fbd0ac423e7460",
     "agents/finding-verifier/AGENT.md": "sha256:19e7bdca59e68395ec12a69d13852f53a90758f4cb5a3bb6b441e1af68a3f486",
     "agents/openspec-validator/AGENT.md": "sha256:c871dad0e13ab4efdc2ab8f2954d493c4a638750c76374e6468b4c764e87ee27",

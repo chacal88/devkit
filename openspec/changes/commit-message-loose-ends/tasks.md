@@ -389,18 +389,18 @@ Assumptions:
   `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`
   passes, saved as `proof/base-tests.txt`. Files: the merge; `proposal.md`, `tasks.md` when corrected.
   (AC-1 to AC-8)
-- [ ] 1.2 Write K1 to K11 (H-3) and run them on the files as they are:
+- [x] 1.2 Write K1 to K11 (H-3) and run them on the files as they are:
   `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^commit-message-loose-ends AC-" plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`,
   saved as `proof/red.txt`. Check: K1, K2, K3, K9, K10 and K11 fail, each on a missing text and none on a
   thrown error; K4 to K8 pass. This run is the task's check, never a gate. Files:
   `plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`. (AC-1 to AC-6)
-- [ ] 1.3 Edit the agent as H-1 says. Check: the command of 1.2 passes K1 to K10 (K11 waits for 1.4), and the
+- [x] 1.3 Edit the agent as H-1 says. Check: the command of 1.2 passes K1 to K10 (K11 waits for 1.4), and the
   same command with `--test-name-pattern="^commit-"` fails only K11. Files:
   `plugins/core/agents/commit-and-pr.md`. (AC-1, AC-2, AC-3, AC-5, AC-6)
-- [ ] 1.4 Add the skill bullet as H-2 says. Check: the command of 1.2 passes K1 to K11, and
+- [x] 1.4 Add the skill bullet as H-2 says. Check: the command of 1.2 passes K1 to K11, and
   `python3 scripts/check.py` exits 0. Files: `plugins/core/skills/commit-message-guidelines/SKILL.md`.
   (AC-4, AC-6)
-- [ ] 1.5 Regenerate the copies (H-4): `node plugins/compozy/kit/scripts/gen-agents.mjs`, then
+- [x] 1.5 Regenerate the copies (H-4): `node plugins/compozy/kit/scripts/gen-agents.mjs`, then
   `node plugins/compozy/kit/scripts/install-kit.mjs /home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends`,
   its output saved as `proof/install-kit.txt`. Check, all of:
   - the installer's output has `update .compozy/agents/commit-and-pr/AGENT.md` and `same` for every
@@ -416,7 +416,7 @@ Assumptions:
     passes.
 
   Files: the template, the installed copy, `.compozy/kit-manifest.json`. (AC-7)
-- [ ] 1.6 The mutation proofs: the sixteen of H-3's last column. For each:
+- [x] 1.6 The mutation proofs: the sixteen of H-3's last column. For each:
   - copy the named file to the session's scratchpad and record its `sha256sum`;
   - make the one edit;
   - run `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^commit-" plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`;
@@ -429,10 +429,10 @@ Assumptions:
     one before the first mutation.
 
   (AC-1 to AC-6)
-- [ ] 1.7 The test map (H-5): not edited. Check:
+- [x] 1.7 The test map (H-5): not edited. Check:
   `node -e "const m=require('./scripts/test-map.json');for(const k of ['plugins/core/agents/commit-and-pr.md','plugins/core/skills/commit-message-guidelines/SKILL.md','.compozy/kit-manifest.json','plugins/compozy/kit/templates/'])if(!m.files[k])process.exit(1)"`
   exits 0, and `git diff --stat -- scripts/test-map.json` is empty. Files: none. (AC-7)
-- [ ] 1.8 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --own-files --direct && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check` green,
+- [x] 1.8 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --own-files --direct && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check` green,
   with no `selected the whole suite` line (AC-1 to AC-7). Its output is saved as `proof/gate-1.txt`;
   the suite part is its own `pass` row in `evidence.md`, with the run's `selected` lines and its
   `suite:` line.
