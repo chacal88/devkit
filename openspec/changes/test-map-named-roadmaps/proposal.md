@@ -5,9 +5,10 @@ Change: `test-map-named-roadmaps` · Date: 2026-12-06 · Owner: Kaue (chacal88) 
 (sources: [requirements.md](requirements.md); the roadmap line of `openspec/roadmaps/suite.md`;
 [release.md](release.md)). Script: `devkit-lite` (no `design.md`: the how is in [tasks.md](tasks.md),
 H-1 to H-6). Plan base: the branch at `20996c7b`, opened on `main` at `0c9f6b57` (train 64); the local
-`origin/main` is at `a2dc26d0` (train 65), which changes neither `scripts/test-map.json`,
-`plugins/openspec/hooks/test-suite.test.mjs`, `plugins/openspec/hooks/roadmap-named.test.mjs` nor the
-template; no fetch was made for this plan.
+`origin/main` was merged at `5cd90fd8` (train 66) before the final verify: that merge changes only one
+line of `scripts/test-map.json` (`deliver-check-records.test.mjs`, from `evidence-variant-needs-test`),
+and not `plugins/openspec/hooks/roadmap-named.test.mjs`, the template or its four readers, which a new
+search of the suite confirmed.
 
 ## Why
 
