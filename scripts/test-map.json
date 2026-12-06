@@ -1525,6 +1525,7 @@
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
     ],
     "plugins/openspec/hooks/stage-models-fixtures.mjs": [
+      "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/stage-models-retry.test.mjs",
       "plugins/openspec/hooks/stage-models-roadmap.test.mjs",
       "plugins/openspec/hooks/stage-models-spend.test.mjs",

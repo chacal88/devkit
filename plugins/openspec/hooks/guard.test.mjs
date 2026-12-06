@@ -2323,25 +2323,41 @@ test('conductor AC-22 conductedOf: some run file of the clone parses and holds a
   assert.equal(GUARD.conductedOf(tmpFolder('devkit-live-')), false, 'no git folder');
 });
 
-// multi-roadmaps D-13. Invariant: the delivery skill's tick and archive-PR rows name the roadmap file the step reports, and the archive guidance line of the project's config names both places a roadmap lives.
-// Layer: skill text and config text. Suite: guard.
-const GUIDANCE = 'If a roadmap (openspec/roadmap.md or openspec/roadmaps/<name>.md) lists the change, tick its line there after archiving';
+// multi-roadmaps D-13. Invariant: the delivery skill's tick and archive-PR rows name the roadmap file the step reports, and in both config files the archive guidance names both places a roadmap lives and no guidance item names the default file alone. Layer: skill text and config text. Suite: guard. (roadmap-named-nits AC-3: keys, not sentences)
+const shipRows = (start) => readFileSync(join(here, '..', 'skills', 'ship-change', 'SKILL.md'), 'utf8').split('\n').filter((l) => l.startsWith(start));
+// The `- ` items of the `archive:` block of a config text (its guidance list), trimmed.
+function archiveGuidance(text) {
+  const lines = text.split('\n');
+  const at = lines.findIndex((l) => /^\s*archive:\s*$/.test(l));
+  assert.ok(at >= 0, 'an archive: block');
+  const indent = lines[at].search(/\S/);
+  const items = [];
+  for (const l of lines.slice(at + 1)) {
+    if (l.trim() !== '' && l.search(/\S/) <= indent) break;
+    if (l.trim().startsWith('- ')) items.push(l.trim());
+  }
+  return items;
+}
 test('multi-roadmaps D-13: the tick-roadmap row ticks the line in next.file', () => {
-  const rows = readFileSync(join(here, '..', 'skills', 'ship-change', 'SKILL.md'), 'utf8').split('\n').filter((l) => l.startsWith('| `tick-roadmap`'));
+  const rows = shipRows('| `tick-roadmap`');
   assert.equal(rows.length, 1);
-  assert.ok(rows[0].includes('In `next.file`, change `- [ ] <id>` to `- [x] <id>` on `next.line`.'), rows[0]);
-  assert.equal(rows[0].includes('In `openspec/roadmap.md`'), false);
+  for (const key of ['`next.file`', '`next.line`', '`- [x] <id>`']) assert.ok(rows[0].includes(key), `${key} in ${rows[0]}`);
+  assert.equal(rows[0].includes('`openspec/roadmap.md`'), false);
 });
 test('multi-roadmaps D-13: the open-archive-pr row stages the roadmap file tick-roadmap changed, openspec/roadmap.md when none', () => {
-  const rows = readFileSync(join(here, '..', 'skills', 'ship-change', 'SKILL.md'), 'utf8').split('\n').filter((l) => l.startsWith('| `open-archive-pr`'));
+  const rows = shipRows('| `open-archive-pr`');
   assert.equal(rows.length, 1);
-  assert.ok(rows[0].includes('the moved folder (both paths), the roadmap file `tick-roadmap` changed (`next.file` of that step, `openspec/roadmap.md` when none) and the applied files'), rows[0]);
+  const at = ['`tick-roadmap`', '`next.file`', '`openspec/roadmap.md`'].map((key) => rows[0].indexOf(key));
+  assert.ok(at.every((i) => i >= 0), `the three keys are in the row: ${at}`);
+  assert.ok(at[0] < at[1] && at[1] < at[2], `the keys stand in this order: ${at}`);
 });
 test('multi-roadmaps D-13: both config files carry the archive guidance line that names the named roadmaps', () => {
   for (const file of [['openspec', 'config.yaml'], ['plugins', 'openspec', 'skills', 'devkit', 'templates', 'config.yaml']]) {
-    const text = readFileSync(join(here, '..', '..', '..', ...file), 'utf8');
-    assert.ok(text.split('\n').some((l) => l.trim() === `- ${GUIDANCE}`), `${file.join('/')} has the new guidance line`);
-    assert.equal(text.includes('If openspec/roadmap.md lists the change, tick its line after archiving'), false, `${file.join('/')} lost the old line`);
+    const g = archiveGuidance(readFileSync(join(here, '..', '..', '..', ...file), 'utf8'));
+    const named = g.filter((l) => l.includes('openspec/roadmaps/<name>.md'));
+    assert.equal(named.length, 1, `${file.join('/')}: one item names the named roadmaps`);
+    assert.ok(named[0].includes('openspec/roadmap.md'), `${file.join('/')}: it names the default file too`);
+    assert.deepEqual(g.filter((l) => l.includes('openspec/roadmap.md') && !l.includes('openspec/roadmaps/<name>.md')), [], `${file.join('/')}: no item names the default file alone`);
   }
 });
 
@@ -2350,26 +2366,37 @@ test('multi-roadmaps D-13: both config files carry the archive guidance line tha
 const NAMED_ROOT = join(here, '..', '..', '..');
 const namedRead = (...p) => readFileSync(join(NAMED_ROOT, ...p), 'utf8');
 
-// Invariant: the devkit skill's description and hint name the roadmap's optional name and round, and the Use when list keeps its end.
-// Layer: skill text. Suite: guard.
+// Invariant: the devkit skill's description and hint name the roadmap's optional name and round, and the Use when list keeps its end. Layer: skill text, the frontmatter of the devkit skill. Suite: guard. (roadmap-named-nits AC-3: keys, not sentences)
 test('multi-roadmaps D-14 skill: the description names the roadmap name and round', () => {
   const fm = skillPart('---\n', '\n---\n');
-  assert.ok(fm.includes('/devkit roadmap [<name>] [round <k>] [<n>] runs a roadmap\'s ready changes, several at once, and /devkit status shows where everything is.'), 'the roadmap sentence');
-  assert.ok(fm.includes('/devkit roadmap [<name>] [round <k>] [<n> | stop], /devkit status, /devkit setup, /devkit train or /devkit project [<name>].'), 'the Use when list');
+  const description = fm.split('\n').find((l) => l.startsWith('description:'));
+  const hint = fm.split('\n').find((l) => l.startsWith('argument-hint:'));
+  assert.ok(description, 'a description: line');
+  assert.ok(hint, 'an argument-hint: line');
+  const useWhen = description.indexOf('Use when');
+  assert.ok(useWhen >= 0, 'a Use when list');
+  const before = description.indexOf('/devkit roadmap [<name>] [round <k>] [<n>] ');
+  assert.ok(before >= 0 && before < useWhen, 'the roadmap form before Use when');
+  assert.ok(description.slice(useWhen).includes('/devkit roadmap [<name>] [round <k>] [<n> | stop]'), 'the roadmap form in the Use when list');
+  assert.match(description.slice(useWhen), /\/devkit project \[<name>\]\."$/);
+  assert.ok(hint.includes('roadmap [<name>] [round <k>] [<n> | stop]'), 'the hint');
 });
 
-// Invariant: the Roadmap section tells the session the order of the words, the flags every call after run carries as the owner typed
-// them, the three new replies to say and end the turn on, the run line sentence word for word plus the new one. Layer: skill text. Suite: guard.
+// Invariant: the Roadmap section gives the command's words in order, both roadmap files, the flags of the calls after `run` (no `--round`), the three replies the session says and ends the turn on, and the run line with its named-and-round form; Status says the roadmaps lines come first.
+// Layer: skill text, the Roadmap and Status sections of the devkit skill. Suite: guard. (roadmap-named-nits AC-3: keys, not sentences)
+// The word order is read from the command form `[<name>] [round <k>] [<n> | stop]`, which holds it.
 test('multi-roadmaps D-14 skill: the Roadmap section names the files, the flags, the replies and the run line', () => {
   const roadmap = skillPart('\n## Roadmap\n', '\n## Status\n');
-  assert.match(roadmap, /^`\/devkit roadmap \[<name>\] \[round <k>\] \[<n> \| stop\]` runs the changes of `openspec\/roadmap\.md` or of `openspec\/roadmaps\/<name>\.md`/m);
-  assert.match(roadmap, /The words come in this order: the name, `round <k>`, then the number or `stop`/);
-  assert.match(roadmap, /`answered --change @run --gate task-left` \(with `--roadmap <name>` for a named run\)/); // helper-conductor (class E): after `run` only the `@run` line's verbs name the roadmap; no call carries `--round`
-  assert.doesNotMatch(roadmap, /--round <k>` when the owner typed a round/);
-  assert.match(roadmap, /`roadmap-unknown`, `roadmap-round-unknown` and `roadmap-round-none`: say it and end the turn/);
-  assert.match(roadmap, /The first line printed is `devkit-roadmap: <n>` \(or `stop`\); it is the record the locks read: never show it\./);
-  assert.match(roadmap, /That line names the roadmap and the round of a named or round run \(`devkit-roadmap: alpha round 2 3`\)/);
-  assert.match(skillPart('\n## Status\n', '\n## Project\n'), /the roadmaps lines come first when named roadmaps exist/);
+  const form = roadmap.split('\n').find((l) => l.startsWith('`/devkit roadmap '));
+  assert.ok(form, 'the line of the command form');
+  for (const key of ['`/devkit roadmap [<name>] [round <k>] [<n> | stop]`', '`openspec/roadmap.md`', '`openspec/roadmaps/<name>.md`']) assert.ok(form.includes(key), `${key} in ${form}`);
+  for (const key of ['--gate task-left', '--roadmap <name>']) assert.ok(roadmap.includes(key), key); // helper-conductor (class E): after `run` only the `@run` line's verbs name the roadmap; no call carries `--round`
+  assert.equal(roadmap.includes('--round'), false);
+  const replies = roadmap.match(/[^.]*`roadmap-round-none`[^.]*\./)?.[0];
+  assert.ok(replies, 'the sentence of the three replies');
+  for (const key of ['`roadmap-unknown`', '`roadmap-round-unknown`', 'end the turn']) assert.ok(replies.includes(key), `${key} in ${replies}`);
+  for (const key of ['`devkit-roadmap: <n>`', '`devkit-roadmap: alpha round 2 3`']) assert.ok(roadmap.includes(key), key);
+  assert.ok(skillPart('\n## Status\n', '\n## Project\n').includes('roadmaps lines come first'));
 });
 
 // Invariant (helper-conductor D-30): the conductor paragraph says where the tick's options are read and that a project-scope install sets them in the project's settings env,
@@ -2383,31 +2410,34 @@ test('conductor docs settings: the conductor paragraph of docs/openspec-flow.md 
   assert.match(para, /a note that used a default says so in its second line/);
 });
 
-// Invariant: the flow page's roadmap section says what a named roadmap is: its file, its own run file, the shared pool.
-// Layer: docs text. Suite: guard.
+// Invariant: the flow page says what a named roadmap is (its file, its own run file, the round word, the shared pool) and its rows name the roadmap files; the pack README names the command form.
+// Layer: docs text, `docs/openspec-flow.md` and `plugins/openspec/README.md`. Suite: guard. (roadmap-named-nits AC-3: keys, not sentences)
 test('multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph and the file rows name roadmap files', () => {
   const flow = namedRead('docs', 'openspec-flow.md');
-  const para = flow.split('\n').find((l) => l.startsWith('**Named roadmaps.**'));
+  const lines = flow.split('\n');
+  const para = lines.find((l) => l.startsWith('**Named roadmaps.**'));
   assert.ok(para, 'the paragraph "Named roadmaps."');
-  assert.match(para, /`openspec\/roadmaps\/<name>\.md`/);
-  assert.match(para, /`roadmap-run-<name>\.json`/);
-  assert.match(para, /`round <k>`/);
-  assert.match(para, /one pool/);
-  assert.match(flow, /^\| P11 \| `openspec\/roadmap\.md` or a file of `openspec\/roadmaps\/` lists the change unticked \|/m);
-  assert.match(flow, /^\| P13 \| a changed file that no approved proposal names \(`openspec\/changes\/\*\*`, the roadmap files \(`openspec\/roadmap\.md`, `openspec\/roadmaps\/\*\.md`\),/m);
-  assert.match(flow, /^\| `tick-roadmap` \| Ticks the change's line in the roadmap file that lists it \(`next\.file`\) \|/m);
-  assert.match(namedRead('plugins', 'openspec', 'README.md'), /`\/devkit roadmap \[<name>\] \[round <k>\] \[<n>\]` runs a roadmap's ready changes/);
+  for (const key of ['`openspec/roadmaps/<name>.md`', '`roadmap-run-<name>.json`', '`round <k>`', 'one pool']) assert.ok(para.includes(key), `${key} in the paragraph`);
+  const rowOf = (start) => lines.find((l) => l.startsWith(start));
+  const holds = (row, keys) => { assert.ok(row, 'the row exists'); for (const key of keys) assert.ok(row.includes(key), `${key} in ${row}`); };
+  holds(rowOf('| P11 |'), ['`openspec/roadmap.md`', '`openspec/roadmaps/`', '`tick-roadmap`']);
+  holds(rowOf('| P13 |'), ['`openspec/roadmap.md`', '`openspec/roadmaps/*.md`']);
+  holds(rowOf('| `tick-roadmap` |'), ['`next.file`']);
+  assert.ok(namedRead('plugins', 'openspec', 'README.md').split('\n').some((l) => l.includes('`/devkit roadmap [<name>] [round <k>] [<n>]`')), 'the README names the command form');
 });
 
-// Invariant: the config's ADRs line holds the multi-roadmaps entry, followed by the entry of round-29-link-and-criteria-fixes; a later entry may
-// follow the round-29 one.
-// Layer: config text. Suite: guard.
+// Invariant: the ADRs line holds the multi-roadmaps entry (amends 0003, 0010 and 0013), directly followed by the round-29 entry (amends 0034), each with its number or its unnumbered name; a later entry may follow the round-29 one.
+// Layer: config text, `openspec/config.yaml`. Suite: guard. (roadmap-named-nits AC-3: keys, not sentences)
 // class E (helper-conductor, ADR 0044 numbered at the merge of origin/main)
 test('multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and then the entry of the round-29 change', () => {
   const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
   // Each ADR carries the placeholder on the branch and a number after the train renumbers it.
-  assert.match(line, /; ADR (\[multi-roadmaps\]|\d{4}) several named roadmaps, each run on its own bookkeeping file and all runs sharing one pool, amends 0003, 0010 and 0013; /, line.slice(-500));
-  assert.match(line, /; ADR (\[round-29-link-and-criteria-fixes\]|\d{4}) the numbering of an unnumbered ADR also rewrites its citations in the folder of the change being delivered, amends 0034[;)]/, line.slice(-500));
+  const entries = line.split('; ');
+  const at = entries.findIndex((e) => /^ADR (\[multi-roadmaps\]|\d{4}) several named roadmaps\b/.test(e));
+  assert.ok(at >= 0, line.slice(-500));
+  assert.ok(entries[at].includes('amends 0003, 0010 and 0013'), entries[at]);
+  assert.match(entries[at + 1] ?? '', /^ADR (\[round-29-link-and-criteria-fixes\]|\d{4}) /);
+  assert.ok(entries[at + 1].includes('amends 0034'), entries[at + 1]);
 });
 
 // Invariant: the ADRs line lists 0039 to 0044 in number order, and the helper-conductor entry (0044, supersedes 0021) ends at a `;` or at
