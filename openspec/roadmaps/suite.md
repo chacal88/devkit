@@ -17,3 +17,7 @@
 
 ## Round 51: follow-ups of criteria-reader-shapes-and-root-fixture
 - [ ] unreadable-action-fake-git (after: criteria-reader-shapes-and-root-fixture) — found by its review (2026-12-06), a nit: the unreadable-action test of roadmap-named.test.mjs keeps realGit(t) although its probe shows the fake git gives the same outcome; drop the line or state why the test needs real git.
+
+## Round 52: follow-ups of guard-adrs-line-pin-order
+- [ ] plan-short-tmpdir (after: guard-adrs-line-pin-order) — found by guard-adrs-line-pin-order (2026-12-06): its tasks.md named `TMPDIR=/var/tmp/devkit-<change>` for every gate run, and that prefix is longer than the run root `test-suite.test.mjs` allows (100 bytes against 71), so 12 tests of that file failed in the first phase gate; make the planner's text (`plugins/core/agents/change-planner.md`) and its kit copy name a short `TMPDIR` such as `/var/tmp/d`, with a test that the agent text holds no `/var/tmp/devkit-` prefix.
+- [ ] run-gate-saves-output (after: guard-adrs-line-pin-order) — found by guard-adrs-line-pin-order (2026-12-06): `change-loop.mjs run-gate` prints only `"green": true` and keeps the output of the run it made, so the verifier ran both gates again to have proof files; make `run-gate` write the run's `selected` and `suite:` lines to `proof/gate-<task>.txt` of the change, with a test.
