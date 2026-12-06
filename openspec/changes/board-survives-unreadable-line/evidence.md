@@ -1,34 +1,46 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=c1187a59ddcef24611dd09fa806b4ae7ef654250 -->
-Commit: c1187a59ddcef24611dd09fa806b4ae7ef654250
+<!-- devkit-stage evidence result=passed attempt=2 commit=f1c798238f9a43169fe0280a8fec3771b9e722c6 -->
+Commit: f1c798238f9a43169fe0280a8fec3771b9e722c6
 
 # Evidence
 
 Change: `board-survives-unreadable-line` · Date: 2026-12-06 · Verified by `devkit-core:pr-verifier` at the commit above
-(working tree clean; the commits since the recorded runs only tick `tasks.md` and merge the base, as the notes say).
+(working tree clean). Attempt 2: refreshed after the second merge of `origin/main` (train 64, commit `93a318f0`).
+Since attempt 1 the history also holds review round 1 (commit `c5fb6488`), which corrected the plan's wording of AC-5
+(it now says what the run decision does) and of AC-2 in `proposal.md`/`tasks.md`; the code was not changed by it.
+The second merge had one conflict, in `plugins/openspec/hooks/change-loop.mjs`: the adjacent message keys
+`line.unreadable` (this change) and `line.after-malformed` (the base) were both kept.
 
 ## Verification
 
 How this was gathered. The verifier ran no suite file: on this Mac a suite file runs only with no
 `/var/tmp/devkit-suite/whole-suite.lock` and under `env TMPDIR=/var/tmp/devkit-suite`, and the conductor already
 saved every suite run under `proof/` (task 1.8, 1.9, 1.10). The verifier read those files, counted from them, and
-ran `python3 scripts/check.py` and `openspec validate` itself at this commit.
+ran `python3 scripts/check.py` and `openspec validate` itself at this commit (attempt 2: both exit 0, `all checks passed`
+and `Change 'board-survives-unreadable-line' is valid`). Rows marked "before the second merge" are history of attempt 1.
 
 ### Gates
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| phase 1 gate (own files) | `node scripts/test-suite.mjs --own-files` | pass: after the last base merge, `proof/own-files-after-merge.txt` holds 70 `selected` lines and 70 `pass` lines (the `selected` lines name `roadmap-board.test.mjs`, `roadmap-loop.test.mjs`, `roadmap-loop-conductor.test.mjs` and `change-loop-next.test.mjs`, each selected by the changed files), and ends `suite: 70 files, 4590 tests, 4590 pass, 0 fail, 421.8s, concurrency 10`, `exit 0`; no file is `FAIL` or `LEFT`. The same gate before that merge, `proof/own-files.txt`: 70 `selected`, 70 `pass`, `suite: 70 files, 4590 tests, 4590 pass, 0 fail, 1009.3s, concurrency 10`, `exit 0` |
+| phase 1 gate (own files), before the second merge | `node scripts/test-suite.mjs --own-files` | pass (before the second merge): after the first base merge, `proof/own-files-after-merge.txt` holds 70 `selected` lines and 70 `pass` lines (the `selected` lines name `roadmap-board.test.mjs`, `roadmap-loop.test.mjs`, `roadmap-loop-conductor.test.mjs` and `change-loop-next.test.mjs`, each selected by the changed files), and ends `suite: 70 files, 4590 tests, 4590 pass, 0 fail, 421.8s, concurrency 10`, `exit 0`; no file is `FAIL` or `LEFT`. The same gate before that merge, `proof/own-files.txt`: 70 `selected`, 70 `pass`, `suite: 70 files, 4590 tests, 4590 pass, 0 fail, 1009.3s, concurrency 10`, `exit 0` |
 | phase 1 gate (check) | `python3 scripts/check.py` | train: proven by the train record (the key `devkit.delivery.train` on `origin/main` holds this part and the change does not edit it; the verifier also ran it at this commit: `all checks passed`, exit 0) |
-| 1.1 | `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-next.test.mjs` | pass: `proof/change-loop-next.txt`, `suite: 1 files, 103 tests, 103 pass, 0 fail, 46.9s, concurrency 10`, `exit 0` (the "no internal term" test renders the new `line.unreadable` key in both languages) |
-| 1.5 | `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs` | pass: `proof/roadmap-board.txt`, twelve `unreadable-line` tests pass, `suite: 1 files, 101 tests, 101 pass, 0 fail, 105.0s, concurrency 10`, `exit 0` |
-| 1.6 | `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop.test.mjs` | pass: `proof/roadmap-loop.txt`, five `unreadable-line` tests pass, `suite: 1 files, 124 tests, 124 pass, 0 fail, 195.2s, concurrency 10`, `exit 0` |
-| 1.7 | `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` | pass: `proof/roadmap-loop-conductor.txt`, the `unreadable-line AC-5` conducted-run test passes, `suite: 1 files, 161 tests, 161 pass, 0 fail, 147.3s, concurrency 10`, `exit 0` |
+| 1.1, before the second merge | `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-next.test.mjs` | pass: `proof/change-loop-next.txt`, `suite: 1 files, 103 tests, 103 pass, 0 fail, 46.9s, concurrency 10`, `exit 0` (the "no internal term" test renders the new `line.unreadable` key in both languages) |
+| 1.5, before the second merge | `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs` | pass: `proof/roadmap-board.txt`, twelve `unreadable-line` tests pass, `suite: 1 files, 101 tests, 101 pass, 0 fail, 105.0s, concurrency 10`, `exit 0` |
+| 1.6, before the second merge | `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop.test.mjs` | pass: `proof/roadmap-loop.txt`, five `unreadable-line` tests pass, `suite: 1 files, 124 tests, 124 pass, 0 fail, 195.2s, concurrency 10`, `exit 0` |
+| 1.7, before the second merge | `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` | pass: `proof/roadmap-loop-conductor.txt`, the `unreadable-line AC-5` conducted-run test passes, `suite: 1 files, 161 tests, 161 pass, 0 fail, 147.3s, concurrency 10`, `exit 0` |
 | 1.8 | `openspec validate board-survives-unreadable-line --type change --strict` | pass: `Change 'board-survives-unreadable-line' is valid`, exit 0 (`proof/validate.txt`; the verifier ran it again at this commit with the same answer) |
+| phase 1 gate (own files), after the second merge | `node scripts/test-suite.mjs --own-files` | pass: `proof/own-files-after-second-merge.txt` holds 70 `selected` lines (named there) and 70 `pass` lines, no file `FAIL` or `LEFT`, and ends `suite: 70 files, 4601 tests, 4601 pass, 0 fail, 422.7s, concurrency 10`, `exit 0` |
+| phase 1 gate (check), after the second merge | `python3 scripts/check.py` | train: proven by the train record (the verifier also ran it at this commit: `all checks passed`, exit 0; `proof/check-after-second-merge.txt` ends `all checks passed`, `exit 0`) |
+| 1.1, after the second merge | `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-next.test.mjs` | pass: `proof/post-merge-change-loop-next.txt`, `suite: 1 files, 103 tests, 103 pass, 0 fail, 48.1s, concurrency 10`, `exit 0` |
+| 1.5, after the second merge | `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs` | pass: `proof/post-merge-roadmap-board.txt`, `suite: 1 files, 101 tests, 101 pass, 0 fail, 103.0s, concurrency 10`, `exit 0` |
+| 1.6, after the second merge | `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop.test.mjs` | pass: `proof/post-merge-roadmap-loop.txt`, `suite: 1 files, 124 tests, 124 pass, 0 fail, 177.4s, concurrency 10`, `exit 0` |
+| 1.7, after the second merge | `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` | pass: `proof/post-merge-roadmap-loop-conductor.txt`, `suite: 1 files, 161 tests, 161 pass, 0 fail, 109.0s, concurrency 10`, `exit 0` |
+| 1.8, after the second merge | `openspec validate board-survives-unreadable-line --type change --strict` | pass: `Change 'board-survives-unreadable-line' is valid`, exit 0 (run by the verifier at this commit) |
 
 Not run here: the whole suite. The delivery train runs `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs && python3 scripts/check.py`
-at the merge, as `tasks.md` says in its Workflow follow-up. The gate was run twice, before and after the last
-base merge (`12718c17`); the recorded counts are equal (4590 tests both times). The only commit after the
-second run, `c1187a59`, ticks `tasks.md`, so the recorded runs describe the code this evidence names.
+at the merge, as `tasks.md` says in its Workflow follow-up. The own-files gate was run three times: before the first base merge and after it (`12718c17`), both 4590 tests, and
+after the second merge (`93a318f0`), 4601 tests (the base added tests). The only commit after the last run, `f1c79823`,
+records the proof, so the post-merge runs describe the code this evidence names.
 
 ### Acceptance criteria
 
