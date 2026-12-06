@@ -53,3 +53,7 @@
 
 ## Round 51: follow-ups of merge-setup-at-base
 - [ ] merge-setup-release-note (after: merge-setup-at-base) — follow-up of merge-setup-at-base (2026-12-06): a branch that has a release note, lacks the workflow at HEAD and has it on the base still gets `stop-merge-setup`; give it `assign-release` as for a branch behind the base, by changing `setupStep` in `plugins/openspec/hooks/deliver-check.mjs`, with a case in `plugins/openspec/hooks/deliver-check-merge-mode.test.mjs`.
+
+## Round 52: follow-ups of tick-firing-in-another-folder
+- [ ] tick-task-id-unread-elsewhere (after: tick-firing-in-another-folder) — found by tick-firing-in-another-folder's retro (2026-12-06): a firing whose tag is no task id of the root stays silent from another folder while the folder-mismatch branch blocks; decide in `plugins/openspec/hooks/tick-gate.mjs` whether it blocks too, with a test for each side.
+- [ ] tick-folder-mismatch-nits (after: tick-firing-in-another-folder) — review nits of tick-firing-in-another-folder (2026-12-06), none blocking: a test of a firing with no run file from another folder (the block must still come first), a test of an empty-string payload `cwd`, the heading `## Alternatives considered` in the ADR numbered at the merge, and the status `proposed` still named in the archived `design.md` and `proposal.md`.
