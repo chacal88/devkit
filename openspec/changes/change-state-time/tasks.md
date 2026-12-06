@@ -16,13 +16,13 @@ CONTRIBUTING.md, "Testing a mod pack", says.
 
 ## 1. The state's time in the loop (phase 1)
 
-- [ ] 1.1 `since` in the state (design D-1 to D-3; AC-1, AC-2, AC-7): in
+- [x] 1.1 `since` in the state (design D-1 to D-3; AC-1, AC-2, AC-7): in
   `plugins/openspec/hooks/change-loop.mjs` add the exported helper `sinceOf` beside `changeState`, and
   set `since` in each branch of `changeState` as D-1's table says, returned last after `title`.
   `runFactsOf`, `stateEntryOf` and `nextAction` stay as they are. Check: `git diff
   origin/main -- plugins/openspec/hooks/change-loop.mjs` touches only `sinceOf`, `changeState` and their
   comments; no `Date.now()` or `new Date()` without an argument is added.
-- [ ] 1.2 The state's time tests (AC-1, AC-2, AC-7), in the new file
+- [x] 1.2 The state's time tests (AC-1, AC-2, AC-7), in the new file
   `plugins/openspec/hooks/change-state-since.test.mjs` with its own invariant header (layer
   `change-loop.mjs#changeState`, suite change-state-since), and `scripts/test-map.json` edited in the
   same commit (design D-11: `files` and `direct` of `plugins/openspec/hooks/change-loop.mjs` and of
@@ -40,7 +40,7 @@ CONTRIBUTING.md, "Testing a mod pack", says.
   Check: under the run rule, `env TMPDIR=/var/tmp/devkit-suite node --test
   plugins/openspec/hooks/change-state-since.test.mjs` passes, and `env TMPDIR=/var/tmp/devkit-suite node
   scripts/test-suite.mjs --concurrency=3 --own-files --direct` refuses no map entry.
-- [ ] 1.3 A declared end records `at` (design D-4; AC-3): in `plugins/openspec/hooks/roadmap-loop.mjs`,
+- [x] 1.3 A declared end records `at` (design D-4; AC-3): in `plugins/openspec/hooks/roadmap-loop.mjs`,
   `replyCmd` adds `at: new Date().toISOString()` to both record shapes, `recordNameInvalid` and the
   base-only stand-in of `helperNext` add `at: now`; the run-file shape comment at the head of the file
   names `at`. Tests in `plugins/openspec/hooks/change-state-since.test.mjs`: `reply blocked --param
@@ -49,7 +49,7 @@ CONTRIBUTING.md, "Testing a mod pack", says.
   --change a --lang en` then gives `since` equal to that `at`. Check: under the run rule, the file run
   of 1.2 passes; `git diff origin/main -- plugins/openspec/hooks/roadmap-loop.mjs` touches only the three
   writers and the comment.
-- [ ] 1.4 The pinned tests and the captures (design, "Existing tests that pin what changes"; AC-3,
+- [x] 1.4 The pinned tests and the captures (design, "Existing tests that pin what changes"; AC-3,
   AC-4, AC-7): edit each row of that table, no other assertion: `since: null` in the literal entries of
   `plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs` and
   `plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`; `since` in `STATE_PATHS` and in
@@ -63,7 +63,7 @@ CONTRIBUTING.md, "Testing a mod pack", says.
   test file outside the table and the new file; under the run rule,
   `env TMPDIR=/var/tmp/devkit-suite node --test plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
   passes (the direct tier does not select it).
-- [ ] 1.5 The board and the status line (design D-5; AC-4, AC-7): in
+- [x] 1.5 The board and the status line (design D-5; AC-4, AC-7): in
   `plugins/openspec/hooks/roadmap-board.test.mjs`, new tests named `T-27 ...` with their invariant
   header: an in-progress row of a world whose run file holds an in-flight entry with `at` carries
   `state.since` equal to it, a row with no record carries `since` `null`, a row open on another machine
@@ -72,12 +72,12 @@ CONTRIBUTING.md, "Testing a mod pack", says.
   `plugins/openspec/hooks/status-line.test.mjs`, one test: an entry with a `since` prints the same line
   as with `since` `null`, for a running, a waiting and a blocked entry. Check: under the run rule,
   `env TMPDIR=/var/tmp/devkit-suite node --test plugins/openspec/hooks/status-line.test.mjs` passes.
-- [ ] 1.6 The flow page (AC-4): the state paragraph of `docs/openspec-flow.md` ("**A change's
+- [x] 1.6 The flow page (AC-4): the state paragraph of `docs/openspec-flow.md` ("**A change's
   state.**") lists `since` among the entry's fields and says in one sentence where it comes from (the
   run-file record that decided the state, `null` otherwise) and that a declared end records its time;
   the phrases the tests of `plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs` ("unlocated
   3", the ADR 0017 test) look for stay. Check: `python3 scripts/check.py` passes.
-- [ ] 1.7 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green, run under the run rule (AC-1, AC-2, AC-3, AC-4, AC-7); the `--direct` part is its own `pass` row with its `selected` and `suite:` lines.
+- [x] 1.7 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green, run under the run rule (AC-1, AC-2, AC-3, AC-4, AC-7); the `--direct` part is its own `pass` row with its `selected` and `suite:` lines.
 
 ## 2. The time in the panels (phase 2)
 

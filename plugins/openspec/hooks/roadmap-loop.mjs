@@ -21,7 +21,7 @@
 //   lines      - `classifyLines` of the roadmap, in file order,
 //   actions    - { <id>: the action `change-loop.nextAction` returned } for each open change,
 //   inflight   - { <id>: { kind: 'agent' | 'wait', stage, agentType, at } } the stages and waits under way,
-//   declared   - { <id>: { state: 'blocked' | 'waiting-for-owner', why, params } } the ends the session declared,
+//   declared   - { <id>: { state: 'blocked' | 'waiting-for-owner', why, params, at } } the ends the session declared, `at` the ISO time each was declared (change-state-time D-4; an older record has none),
 //   announced  - { <id>: <event key> }, starting - [ids], held, asking - the run's bookkeeping,
 //   after      - { <id>: <progress key> } the stages that just came back (their `actions` were read with that key),
 //   occupied, queued, waits - the places held, the changes waiting for one and the wait loops of the run's file,
@@ -1674,7 +1674,7 @@ const nameInvalidEnd = (id, lang, root) => ({
 // In the run `run` (held under its lock): the hold, the owner's line and the release of `helperEnd`'s blocked row, and the `declared` entry; returns the printed end.
 function recordNameInvalid(run, id, end, now) {
   helperEnd(run, id, end, { now, standing: null });
-  run.declared[id] = { state: 'blocked', why: 'cannot-open', params: { error: end.reply } };
+  run.declared[id] = { state: 'blocked', why: 'cannot-open', params: { error: end.reply }, at: now };
   return end;
 }
 
@@ -1770,7 +1770,7 @@ export function helperNext(cwd, id, { env = process.env, lang = 'pt-BR', after =
     if (run.claims[id]) run.claims[id].heartbeat = now;
     if (standIn) { // a change no checkout holds: the base's word, recorded as an opening's hold is
       printed = helperEnd(run, id, standIn, { now, standing });
-      if (onBase === 'folder') run.declared[id] = { state: 'blocked', why: 'base-only', params: { base: defaultBase(base) } };
+      if (onBase === 'folder') run.declared[id] = { state: 'blocked', why: 'base-only', params: { base: defaultBase(base) }, at: now };
       return run;
     }
     if (opening) { // the change is not open yet: its opening, or the hold that says why not (D-13: always on this machine, never `--machine`)
@@ -2506,7 +2506,8 @@ function replyCmd(args, ctx) {
   if (!params.id) throw new LoopUsageError(`${key} needs --param id=<change>`);
   changeIdOf('--param id', params.id);
   const { id, why, ...rest } = params;
-  const declared = state === 'blocked' ? { state, why, params: rest } : { state, why: key, params: { ...rest, gate: row.gate } };
+  const at = new Date().toISOString(); // change-state-time D-4: the time the end was declared, the time its state began
+  const declared = state === 'blocked' ? { state, why, params: rest, at } : { state, why: key, params: { ...rest, gate: row.gate }, at };
   updateRun(runFileOfChange(findRoot(ctx.cwd) ?? ctx.cwd, id), (run) => { run.declared[id] = declared; delete run.inflight[id]; return run; }, { sleep: ctx.lockSleep });
   return { code: 0, stdout: `devkit-end: ${id} ${state}\n${text}\n`, stderr: '' };
 }

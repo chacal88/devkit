@@ -1296,7 +1296,7 @@ test('change-state AC-1 command: one change prints its state, reason, stage and 
   assert.equal(r.code, 0, r.stdout + r.stderr);
   assert.equal(r.stdout, `${JSON.stringify({ version: 1, changes: [{
     change: 'feat', state: 'waiting-for-owner', reason: { code: 'waiting-approval', text: 'your approval of the plan' },
-    stage: 'approval', stageTitle: 'Owner\'s approval', phase: null, stageIcon: '📝', stateIcon: '🙋', title: '🙋 📝 feat',
+    stage: 'approval', stageTitle: 'Owner\'s approval', phase: null, stageIcon: '📝', stateIcon: '🙋', title: '🙋 📝 feat', since: null,
     script: 'devkit', root: realpathSync(root), branch: 'main',
     stages: ['open', 'requirements', 'proposal', 'specs', 'design', 'tasks', 'readiness', 'approval', 'implementation', 'evidence', 'review', 'delivery', 'retro'],
   }] }, null, 2)}\n`);

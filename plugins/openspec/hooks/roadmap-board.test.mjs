@@ -509,7 +509,7 @@ test('T-19 withDates true adds archivedOn, the archive day of each archived id, 
 // ---------------------------------------------------------------- T-20: the panel's fixture follows the board
 
 // The key paths of the state entry on an in-progress row (D-22): the state command's entry, its reason an object or null.
-const STATE_PATHS = ['change', 'state', 'reason', 'stage', 'stageTitle', 'phase', 'stageIcon', 'stateIcon', 'title', 'script', 'root', 'branch', 'stages', 'stages[]']
+const STATE_PATHS = ['change', 'state', 'reason', 'stage', 'stageTitle', 'phase', 'stageIcon', 'stateIcon', 'title', 'since', 'script', 'root', 'branch', 'stages', 'stages[]']
   .map((k) => `.roadmaps[].groups.inProgress[].state.${k}`);
 // A board that has every path: all five groups filled, a machine and none, phases and none, places and none.
 const printedBoard = () => ({
@@ -809,7 +809,7 @@ test('T-26 stateEntryOf is the change id, changeState\'s fields, then the action
   const act = impl('a', { detail: { phase: 2 } });
   const runFacts = runFactsOf({}, 'a', { onRoadmap: true });
   assert.deepEqual(CL.stateEntryOf(act, runFacts, { lang: 'pt-BR' }), { change: 'a', ...changeState(act, runFacts, { lang: 'pt-BR' }), script: 'devkit', root: '/w/a', branch: 'a', stages: STAGES });
-  assert.deepEqual(Object.keys(CL.stateEntryOf(act, runFacts, { lang: 'en' })), ['change', 'state', 'reason', 'stage', 'stageTitle', 'phase', 'stageIcon', 'stateIcon', 'title', 'script', 'root', 'branch', 'stages']);
+  assert.deepEqual(Object.keys(CL.stateEntryOf(act, runFacts, { lang: 'en' })), ['change', 'state', 'reason', 'stage', 'stageTitle', 'phase', 'stageIcon', 'stateIcon', 'title', 'since', 'script', 'root', 'branch', 'stages']);
   assert.equal(CL.stateEntryOf(bareAgentAct('a'), runFacts, { lang: 'en' }).stages, null);
 });
 
@@ -898,6 +898,53 @@ test('T-21 ADR 0017\'s header is amended by the coordination-panels record, afte
   // A line below them is a later record's: numbered above 0044, or still carrying its slug.
   for (const line of amended.slice(at + 2)) assert.ok((/^- Amended by ADR (\d{4}) /.exec(line)?.[1] ?? '9999') > '0044', line);
 });
+
+// ---------------------------------------------------------------- T-27: the time of a state on the board (change-state-time D-5; AC-4, AC-7)
+// Invariant: an in-progress row's `state` is the state command's entry, so it carries `since` (the run-file record's time, null with none);
+// a row open on another machine keeps `state: null`; the text board reads no time, so it prints the same words with every record's `at`
+// removed. Layer: `status --board` through roadmap-loop.mjs#main beside change-loop.mjs#main `state --change`, `boardJsonOf` and `boardOf`
+// (pure, on the worlds above). Suite: roadmap-board.
+
+test('T-27 an in-progress row of a world whose run file holds an in-flight entry with at carries state.since equal to it, as state --change prints', () => {
+  const t = recordRepo({ own: { inflight: { a: { kind: 'agent', stage: 'proposal', at: AT } } } });
+  for (const lang of ['en', 'pt-BR']) {
+    const row = alphaRowOfA(t.main, lang);
+    assert.equal(row.since, AT, lang);
+    assert.deepEqual(row, stateOfCmd(t.main, 'a', lang), lang);
+  }
+});
+
+test('T-27 an in-progress row with no record carries since null', () => {
+  const t = recordRepo();
+  assert.equal(alphaRowOfA(t.main, 'en').since, null);
+});
+
+test('T-27 a row open on another machine keeps state null, and the row of this machine carries since', () => {
+  const rows = jsonOf(machinesWorld(), MACHINE_LINES).groups.inProgress;
+  assert.deepEqual(rows.filter((r) => r.machine !== null).map((r) => [r.id, r.state]), [['bbb', null], ['ccc', null]]);
+  const mine = rows.find((r) => r.id === 'aaa');
+  assert.equal(Object.hasOwn(mine.state, 'since'), true);
+  assert.equal(mine.state.since, null);
+});
+
+const recordless = (record) => (record && typeof record === 'object' ? Object.fromEntries(Object.entries(record).filter(([k]) => k !== 'at')) : record);
+const mapless = (map) => (map && typeof map === 'object' ? Object.fromEntries(Object.entries(map).map(([id, record]) => [id, recordless(record)])) : map);
+const withoutAt = (f) => {
+  const strip = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, ['inflight', 'declared', 'holds', 'ownerWaits'].includes(k) ? mapless(v) : v]));
+  return { ...strip(f), ...(f.run ? { run: strip(f.run) } : {}) };
+};
+const inflightWorld = (lang = 'en') => facts({
+  lang, lines: ['[ ] a', '[ ] b', '[ ] c'], places: 3,
+  actions: { a: impl('a') }, inflight: { a: { kind: 'agent', stage: 'implementation', at: AT }, c: { kind: 'wait', what: 'merge', at: AT } },
+  declared: { b: { state: 'blocked', why: 'held', params: {}, at: AT } },
+});
+for (const [name, make] of [['plain', plainWorld], ['conducted', conductedWorld], ['in-flight', inflightWorld]]) {
+  test(`T-27 ${name}: the text board of the world with every record's at equals the text of the world with every at removed`, () => {
+    const f = make('en');
+    const bare = withoutAt(f);
+    assert.equal(RL.boardOf(f), RL.boardOf(bare));
+  });
+}
 
 test('T-21 the guide names status --board and its JSON board (guard of task 1.4\'s sentence)', () => {
   assert.match(repoText('docs', 'openspec-flow.md'), /`roadmap-loop\.mjs status --board --lang <l>` prints the same board of every roadmap as one JSON, `\{"version": 1, "roadmaps": \[\.\.\.\], "invalid": \[\.\.\.\]\}`/);

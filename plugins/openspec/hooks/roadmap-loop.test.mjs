@@ -1168,15 +1168,23 @@ test('roadmap-loop hold: polls the load, exits below the limit or on stop, and s
 test('roadmap-loop reply: an end key records declared and prints the end line first; the draft-declined key prints the reply alone', () => {
   const root = projectWith(roadmapText('[ ] a', '[ ] b'));
   putRun(root, { session: 'S1', places: 2, inflight: { a: inFlight() } });
+  const started = Date.now();
   const blocked = cmd(root, ['reply', 'blocked', ...FLAGS, '--param', 'id=a', '--param', 'why=cannot-open', '--param', 'error=taken']);
+  const ended = Date.now();
   assert.equal(blocked.code, 0);
   assert.equal(blocked.stdout, `devkit-end: a blocked\n${render('en', 'blocked', { id: 'a', why: 'cannot-open', error: 'taken' })}\n`);
-  assert.deepEqual(stateOf(root).declared.a, { state: 'blocked', why: 'cannot-open', params: { error: 'taken' } });
+  const { at: blockedAt, ...blockedRecord } = stateOf(root).declared.a; // change-state-time D-4: the record carries its time
+  assert.deepEqual(blockedRecord, { state: 'blocked', why: 'cannot-open', params: { error: 'taken' } });
+  assert.ok(Date.parse(blockedAt) >= started && Date.parse(blockedAt) <= ended && new Date(blockedAt).toISOString() === blockedAt, `at ${blockedAt} is an ISO time of the command`);
   assert.deepEqual(stateOf(root).inflight, {}, 'a declared end clears the change');
 
+  const decisionStarted = Date.now();
   const decision = cmd(root, ['reply', 'waiting-pr-decision', ...FLAGS, '--param', 'id=b', '--param', 'url=https://example.test/pr/1']);
+  const decisionEnded = Date.now();
   assert.equal(decision.stdout.split('\n')[0], 'devkit-end: b waiting-for-owner');
-  assert.deepEqual(stateOf(root).declared.b, { state: 'waiting-for-owner', why: 'waiting-pr-decision', params: { url: 'https://example.test/pr/1', gate: 'decision' } });
+  const { at: decisionAt, ...decisionRecord } = stateOf(root).declared.b;
+  assert.deepEqual(decisionRecord, { state: 'waiting-for-owner', why: 'waiting-pr-decision', params: { url: 'https://example.test/pr/1', gate: 'decision' } });
+  assert.ok(Date.parse(decisionAt) >= decisionStarted && Date.parse(decisionAt) <= decisionEnded && new Date(decisionAt).toISOString() === decisionAt, `at ${decisionAt} is an ISO time of the command`);
 
   const raw = readFileSync(runFileOf(root), 'utf8');
   const declined = cmd(root, ['reply', 'roadmap-draft-declined', ...FLAGS]);
