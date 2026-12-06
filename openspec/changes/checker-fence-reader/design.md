@@ -180,7 +180,7 @@ they open at column 0 with a bare run, except the last assertion of the test at 
 closed: it pinned the old reading, so it now expects `{ row: 'missing', paths: [] }` (the `MISSING` constant of the
 file); that one line is the only edit of the file (AC-5). The unclosed fence hides the Gates table, as D-1 says.
 
-## D-7 Open decision: the panel's copy
+## D-7 The panel's copy (decided: option b)
 
 `plugins/panel/hooks/phases.ts:8-44` copies the old rule (`FENCE_RE`, the rescan of an unclosed fence)
 so that, by spec `devkit-panel` scenario "Tasks inside a fenced block", "the lines after the unclosed
@@ -188,10 +188,14 @@ fence are read, and the counts equal those of the delivery checker on the same f
 the two clauses cannot both hold for a `tasks.md` with an unclosed fence or a CommonMark corner. The
 requirements do not name the panel; its tests run only with the desktop app's bundled
 `claude plugin test`, which this machine lacks (CONTRIBUTING.md, "Testing a mod pack"). This plan
-leaves the panel unchanged and asks the owner at plan approval to choose: (a) a fourth phase that ports
+leaves the panel unchanged. Options were: (a) a fourth phase that ports
 D-1 to `phases.ts` with a `devkit-panel` delta and a Mac-run gate, or (b) a follow-up line
 `panel-fence-reader` in a named roadmap under `openspec/roadmaps/`, with the panel spec's parity clause
 false for those inputs until it lands.
+
+**Decision (coordinator's delegated answer of 2026-12-06, the option that stays inside the roadmap line and
+`devkit-lite`): (b).** The line `panel-fence-reader` is added to `openspec/roadmaps/train.md` (Round 38) by this change; the
+panel spec's parity clause is false for an unclosed fence and the CommonMark corners until that line lands.
 
 ## D-8 Fence readers left as they are
 

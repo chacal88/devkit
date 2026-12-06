@@ -86,4 +86,4 @@ None.
   `node scripts/test-suite.mjs --own-files --direct` and `python3 scripts/check.py` at phase gates;
   `node scripts/test-suite.mjs --own-files` and `python3 scripts/check.py` at the evidence gate.
 - Decisions cited: ADR 0010 (fenced lines are not tasks), ADR 0022 (the train record), ADR 0036 and ADR
-  0037 (the gates). Open decisions inherited: none in a log; D-7 and R-1 go to the plan approval.
+  0037 (the gates). Open decisions inherited: none in a log; D-7 is decided (option b, roadmap line `panel-fence-reader`) and R-1 (the reversal of `review-writer-prompt` D-8) is covered by the coordinator's delegated answer of 2026-12-06.
