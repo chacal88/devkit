@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=2 commit=548ca407059bc5444410a03f146b2e1fc708c9dc -->
-Commit: 548ca407059bc5444410a03f146b2e1fc708c9dc
+<!-- devkit-stage evidence result=passed attempt=2 commit=3d81f7a64ab960fa868fb3af6b0fc28ae6420835 -->
+Commit: 3d81f7a64ab960fa868fb3af6b0fc28ae6420835
 
 # Evidence
 
@@ -21,7 +21,7 @@ as a tick and is not used as proof of anything below (`proof/run.md:19-21`). Dis
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| phase gate (task 1.8) | `node scripts/test-suite.mjs --own-files --concurrency=3` | pass: selected no test file (2 own files); `proof/gate-own-files.txt:1`: "selected no test file: 2 own files, none maps to a test", `proof/gate-own-files.txt:2`: "exit 0". The run printed no `suite:` line (no file was selected) |
+| phase gate (task 1.8) | `node scripts/test-suite.mjs --own-files` | pass: run with `--concurrency=3` and `TMPDIR=/var/tmp/devkit-suite`; selected no test file (2 own files); `proof/gate-own-files.txt:1`: "selected no test file: 2 own files, none maps to a test", `proof/gate-own-files.txt:2`: "exit 0". The run printed no `suite:` line (no file was selected) |
 | check (task 1.8) | `python3 scripts/check.py` | pass: `proof/gate-check.txt:1`: "all checks passed"; run again after this file was written (below) |
 | validate | `openspec validate conductor-real-run-write-refused --type change --strict` | pass: `proof/gate-validate.txt:1`: "Change 'conductor-real-run-write-refused' is valid", `proof/gate-validate.txt:3`: "exit 0"; it printed "Change 'conductor-real-run-write-refused' is valid" (and an info line: skip_specs is set in .openspec.yaml, zero deltas accepted) |
 
