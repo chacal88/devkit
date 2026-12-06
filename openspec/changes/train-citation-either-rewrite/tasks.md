@@ -28,7 +28,7 @@ it: paths outside it are in backticks.
 
 ## 1. The per-record line rule
 
-- [ ] 1.1 Conductor: commit the plan files of this folder. When
+- [x] 1.1 Conductor: commit the plan files of this folder. When
   `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing is merged; otherwise run
   `git merge --no-ff origin/main` and, when it brings a file the design names, edit `proposal.md`,
   `design.md` and `tasks.md` in the same commit (CLAUDE.md). Done when that command exits 0 and
