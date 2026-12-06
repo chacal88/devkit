@@ -45,7 +45,7 @@ import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classi
 import { collectState, buildReport, parseTasks, locateChange, approvalState, planDigest, planRevision, makeGh, listWorktrees, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { deliveryRow } from './delivery-row.mjs';
-import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange, liveClaim } from './run-file.mjs';
+import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange, runIndexOf, liveClaim } from './run-file.mjs';
 import { readiness, liveRuns, startRun, CHANGE_LOOP } from './compozy-driver.mjs';
 import { TASK_KEY, parseTaskRef, taskIdPrefix, recordedTask, taskFromJson, quoteLines, taskRequest, commentText, writeBackInput, writeBackChoices } from './jira-task.mjs';
 
@@ -313,6 +313,7 @@ export const MESSAGES = {
     'line.after-roadmap': '{id} waits for {after}, but that roadmap does not exist: it stays blocked',
     'line.after-missing': '{id} waits for {after}, but that roadmap does not list it: it stays blocked',
     'line.unreadable': '{id} cannot be read here ({error}): it stays blocked until it can be read',
+    'line.after-malformed': '{id} waits for {after}, which names no change in a form the roadmap can read: it stays blocked',
     'roadmap-drafted': 'I wrote a draft roadmap with {list}, not committed. Review it, deliver it as this project does, then call /devkit roadmap again.',
     'roadmap-drafted-empty': 'I wrote a draft roadmap with no change in it, not committed: add one line per change, deliver it, then call /devkit roadmap again.',
     'roadmap-drafted-left': 'Left out, because they began under the previous script: {list}.',
@@ -637,6 +638,7 @@ export const MESSAGES = {
     'line.after-roadmap': '{id} espera {after}, mas esse roadmap não existe: fica bloqueada',
     'line.after-missing': '{id} espera {after}, mas esse roadmap não lista essa change: fica bloqueada',
     'line.unreadable': '{id} não pode ser lida aqui ({error}): fica bloqueada até poder ser lida',
+    'line.after-malformed': '{id} espera {after}, que não nomeia uma change numa forma que o roadmap saiba ler: fica bloqueada',
     'roadmap-drafted': 'Escrevi um rascunho de roadmap com {list}, sem commit. Revise, entregue como este projeto entrega e chame /devkit roadmap de novo.',
     'roadmap-drafted-empty': 'Escrevi um rascunho de roadmap sem nenhuma change, sem commit: acrescente uma linha por change, entregue e chame /devkit roadmap de novo.',
     'roadmap-drafted-left': 'Deixei de fora, porque começaram no roteiro anterior: {list}.',
@@ -2205,8 +2207,9 @@ export function stateEntryOf(action, facts, { lang } = {}) {
 // The run facts of change `id` for its state entry (coordination-panels D-22), the one lookup the state command and the JSON board make:
 // the run file that records the change, else its roadmap's, else the default's (helper-conductor D-36). `roadmapIds` is the set of every
 // roadmap's line ids. A run holds no session per change any more, so no fact waits on a line's `after:` here (helper-conductor D-1).
-export function stateFactsOf(start, id, { roadmapIds }) {
-  return runFactsOf(readRun(runFileOfChange(start, id)), id, { onRoadmap: roadmapIds.has(id) });
+export function stateFactsOf(start, id, { roadmapIds, index = null }) {
+  const file = runFileOfChange(start, id, index);
+  return runFactsOf(index?.find((e) => e.file === file)?.run ?? readRun(file), id, { onRoadmap: roadmapIds.has(id) });
 }
 
 // The state of each change in play (every unfinished change and every change the run file names, or just `id`), in id order.
@@ -2215,7 +2218,8 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
   const l = normalizeLang(lang);
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
-  const runs = runFiles(start).map(({ file }) => readRun(file));
+  const index = runIndexOf(start);
+  const runs = index.map((e) => e.run);
   const roadmapIds = new Set(listRoadmaps(start).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items.map((item) => item.id))));
   const named = new Set(runs.flatMap((r) => [...namedByRun(r)]));
   const ids = id !== null ? [id] : listingIds(start, runs, { env, gh });
@@ -2235,7 +2239,7 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
     else if (archivedIds().has(cid)) action = archivedStandIn(cid);
     else if (named.has(cid)) action = { kind: 'none', change: cid, script: null, root: null, branch: null, stage: 'open', stageTitle: openTitle() };
     else throw new LoopUsageError(`no change named ${cid}`);
-    return stateEntryOf(action, stateFactsOf(start, cid, { roadmapIds }), { lang: l });
+    return stateEntryOf(action, stateFactsOf(start, cid, { roadmapIds, index }), { lang: l });
   });
 }
 

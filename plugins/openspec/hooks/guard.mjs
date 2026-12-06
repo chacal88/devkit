@@ -1890,7 +1890,7 @@ function ask(input) {
 // openspec/roadmap.md groups changes into rounds ("## " headings) of checklist
 // lines ("- [ ] <change-id> (after: a, b)"). It is read for the session report
 // only: it never gates anything and this file never writes it. Lines it does
-// not recognise are skipped. Returns [{ title, items: [{ id, done, after }] }]
+// not recognise are skipped. Returns [{ title, items: [{ id, done, after, text, notes }] }], an item with an `after:` token that is neither `<id>` nor `<roadmap>/<id>` also carrying `afterMalformed` (those tokens, as written)
 // or null when there is no roadmap.
 export function readRoadmap(root, name = 'default') {
   if (name !== 'default' && !isRoadmapName(name)) return null;
@@ -1976,7 +1976,7 @@ export function listRoadmapsAt(root, rev) {
 }
 
 // What the roadmaps say about each other: a Map of roadmap name to a Map of line id to { why, params }, why being `duplicate` (an id on lines of two roadmaps),
-// `after-roadmap` (an `after:` token naming a roadmap that is not listed) or `after-missing` (the roadmap is listed and has no such id).
+// `after-roadmap` (an `after:` token naming a roadmap that is not listed), `after-missing` (the roadmap is listed and has no such id) or `after-malformed` (a token of the line's `afterMalformed`, checked after `duplicate` and before the qualified tokens).
 export function crossProblems(roadmaps) {
   const idsOf = (r) => new Set(r.rounds.flatMap((round) => round.items.map((i) => i.id)));
   const ids = new Map(roadmaps.map((r) => [r.name, idsOf(r)]));
@@ -1986,6 +1986,7 @@ export function crossProblems(roadmaps) {
     for (const item of r.rounds.flatMap((round) => round.items)) {
       const other = roadmaps.find((o) => o.name !== r.name && ids.get(o.name).has(item.id));
       if (other) { found.set(item.id, { why: 'duplicate', params: { other: other.name } }); continue; }
+      if (item.afterMalformed?.length) { found.set(item.id, { why: 'after-malformed', params: { after: item.afterMalformed[0] } }); continue; }
       for (const token of item.after) {
         const target = afterRoadmapOf(token);
         if (target === null) continue;
@@ -2016,8 +2017,11 @@ export function parseRoadmap(text) {
     const m = line.match(/^\s*[-*]\s+\[([ xX])\]\s+([A-Za-z0-9][\w.-]*)(?:\s+\(after:\s*([^)]*)\))?(.*)$/);
     if (m && rounds.length > 0) {
       close();
-      const after = (m[3] || '').split(',').map((d) => d.trim()).filter((d) => /^(?:[a-z0-9][a-z0-9-]*\/)?[A-Za-z0-9][\w.-]*$/.test(d));
-      item = { id: m[2], done: m[1] !== ' ', after, text: m[4].replace(/^\s*[—:-]?\s*/, '').trim(), notes: '' };
+      const tokens = (m[3] || '').split(',').map((d) => d.trim()).filter((d) => d !== '');
+      const wellFormed = (d) => /^(?:[a-z0-9][a-z0-9-]*\/)?[A-Za-z0-9][\w.-]*$/.test(d);
+      item = { id: m[2], done: m[1] !== ' ', after: tokens.filter(wellFormed), text: m[4].replace(/^\s*[—:-]?\s*/, '').trim(), notes: '' };
+      const malformed = tokens.filter((d) => !wellFormed(d));
+      if (malformed.length > 0) item.afterMalformed = malformed;
       rounds[rounds.length - 1].items.push(item);
       continue;
     }
