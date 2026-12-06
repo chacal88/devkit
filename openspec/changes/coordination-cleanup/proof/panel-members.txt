@@ -1,0 +1,297 @@
+# Task 4.1: the searches S-2, S-3 and S-4 of design.md D-12, run from the worktree root before any deletion.
+# One substitution in this file: an output line longer than 240 characters (captured text in fixtures) is cut there and ends with [cut].
+# Reading of the hits: every one is in one of the 15 files task 4.2 deletes, in a definition task 4.3 removes
+# (grammar.ts:17; look.ts:22, :25; project.ts:95-159 and :241-253; i18n.ts; types/index.d.ts:5-186),
+# in a comment task 4.3 rewrites (look.ts:1, lines.ts:2, types/index.d.ts:5-7), or an allowed hit of D-12
+# (fixtures/proposal.ts in S-2; register.tsx:16 in S-4).
+
+## S-2
+$ git grep -n -I --untracked -E -e '(^|[^A-Za-z0-9_-])(pane\.tsx|commands\.ts|conducted\.ts|report\.test\.tsx|detail\.ts|steps\.ts|report\.ts|sessions\.ts|change\.ts|deliver\.ts|deliver-open\.ts|messages\.ts|tasks\.ts|worktrees\.ts)([^A-Za-z0-9_]|$)' -- . ':!openspec/changes/archive/' ':!openspec/trains/' ':!CHANGELOG.md' ':!docs/adr/' ':!openspec/changes/coordination-cleanup/' ':!openspec/roadmap.md' ':!openspec/roadmaps/' ':!openspec/specs/'
+plugins/panel/hooks/fixtures/change.ts:23:// The three rows below are derived from the captured report above and from `deliver-open.ts`, so that the steps, the Now box and the
+plugins/panel/hooks/fixtures/change.ts:45:/** `deliver-open.ts`'s report with `next`, the PR, the phases and the items given overridden. */
+plugins/panel/hooks/fixtures/proposal.ts:5:export const PROPOSAL_TEXT = "# Proposal\n\nChange: `panel-conduct-view` · Date: 2026-11-11 · Owner: Kaue (chacal88) · PRD / tech spec: n/a\n(requirements.md holds the grill and its 2026-11-11 adde[cut]
+plugins/panel/hooks/fixtures/tasks.ts:7:export const TASKS_TEXT = "# Tasks\n\nChange: `panel-conduct-view` · Date: 2026-11-11 · Owner: Kaue (chacal88)\n\nEvery gate is one backticked command, run as written: the flow takes the first backtic[cut]
+plugins/panel/hooks/lines.ts:2:// whether a line says GitHub limited the calls. Moved here from detail.ts and report.ts, which re-export them. Pure.
+plugins/panel/hooks/look.ts:1:// The mock's palette (coordination-panels D-3, moved from pane.tsx, which imports it): one home for the colours both panes draw. Pure.
+plugins/panel/hooks/report.test.tsx:26:// ---------------------------------------------------------------- report.ts (design D5, D7)
+plugins/panel/hooks/report.test.tsx:295:// ---------------------------------------------------------------- sessions.ts (design D7)
+plugins/panel/hooks/report.test.tsx:412:// ---------------------------------------------------------------- conducted.ts (design D3)
+plugins/panel/hooks/report.test.tsx:550:// ---------------------------------------------------------------- commands.ts (design D24)
+plugins/panel/hooks/report.test.tsx:736:// ---------------------------------------------------------------- detail.ts (design D21, D23)
+plugins/panel/hooks/report.test.tsx:858:// ---------------------------------------------------------------- steps.ts: readTasks (design D27)
+plugins/panel/hooks/report.test.tsx:926:// ---------------------------------------------------------------- steps.ts: the ten steps (design D22, D25)
+plugins/panel/types/index.d.ts:5:// ---------------------------------------------------------------- the old pane's (pane.tsx, report.ts, steps.ts, sessions.ts)
+plugins/panel/types/index.d.ts:7:// modules and report.test.tsx until coordination-cleanup deletes them (coordination-panels D-3).
+exit: 0
+
+## S-3
+$ git grep -n -w -I --untracked -E -e 'OWNER_RUN_RE|paneColor|PANE_COLOR|parseWorktrees|checkerVersionOk|MIN_CHECKER|dirNames|RoundReport|ChangeRow|DeliverDetails|DeliverItem|TaskSection|TaskSections|DeliverReport|SessionRow|ChangeEntry|Conducted|DetailSubject|StepKey|STEP_KEYS|WordKey|WORD_KEYS|TagKey|UiText|STEP_IDS|ITEM_NAMES|uiText' -- . ':!openspec/changes/archive/' ':!openspec/trains/' ':!CHANGELOG.md' ':!docs/adr/' ':!openspec/changes/coordination-cleanup/' ':!openspec/roadmap.md' ':!openspec/roadmaps/' ':!openspec/specs/'
+plugins/panel/hooks/commands.ts:4:import type { ChangeRow } from '../types'
+plugins/panel/hooks/commands.ts:5:import type { UiText } from './i18n'
+plugins/panel/hooks/commands.ts:13:export const conductButton = (id: string, text: UiText): OwnerButton => ({ key: `conduct:${id}`, label: text.labels.conduct, text: text.fill.conduct(id) })
+plugins/panel/hooks/commands.ts:19:export const nowButtons = (row: ChangeRow, text: UiText): OwnerButton[] => {
+plugins/panel/hooks/conducted.ts:6:import type { ChangeEntry, Conducted, SessionRow } from '../types'
+plugins/panel/hooks/conducted.ts:70:const prefixOf = (entry: ChangeEntry | undefined): string | undefined => entry?.row?.sessionPrefix
+plugins/panel/hooks/conducted.ts:73:export const ambiguousPrefixes = (entries: readonly ChangeEntry[]): string[] => {
+plugins/panel/hooks/conducted.ts:83:const byActivity = (a: SessionRow, b: SessionRow): number => {
+plugins/panel/hooks/conducted.ts:100:  ownChildren: readonly SessionRow[],
+plugins/panel/hooks/conducted.ts:101:  entries: Readonly<Record<string, ChangeEntry>>,
+plugins/panel/hooks/conducted.ts:102:  previous: Pick<Conducted, 'id' | 'via'> | undefined,
+plugins/panel/hooks/conducted.ts:104:): Pick<Conducted, 'id' | 'via' | 'sharedWith'> | undefined => {
+plugins/panel/hooks/detail.ts:5:import type { DeliverItem } from '../types'
+plugins/panel/hooks/detail.ts:6:import type { UiText, WordKey } from './i18n'
+plugins/panel/hooks/detail.ts:16:export type ItemLine = { label: string; word?: WordKey }
+plugins/panel/hooks/detail.ts:50:const reasonLines = (item: DeliverItem): ItemLine[] =>
+plugins/panel/hooks/detail.ts:60:const tagged = (labels: readonly string[] | undefined, word: WordKey): ItemLine[] => (labels ?? []).map(label => ({ label, word }))
+plugins/panel/hooks/detail.ts:67:export const itemLines = (item: DeliverItem, part?: 'tasks' | 'proofs'): ItemLine[] => {
+plugins/panel/hooks/detail.ts:91:export const itemSummary = (lines: readonly ItemLine[], text: UiText): string => {
+plugins/panel/hooks/detail.ts:95:  const counts = new Map<WordKey, number>()
+plugins/panel/hooks/fixtures/sessions.ts:5:import type { SessionRow } from '../../types'
+plugins/panel/hooks/fixtures/sessions.ts:9:const child = (name: string, extra: Partial<SessionRow> = {}): SessionRow => ({
+plugins/panel/hooks/fixtures/sessions.ts:28:export const FAMILY_FROM_PARENT: SessionRow[] = [
+plugins/panel/hooks/fixtures/sessions.ts:34:export const FAMILY_FROM_CHILD: SessionRow[] = [
+plugins/panel/hooks/fixtures/tasks.ts:7:export const TASKS_TEXT = "# Tasks\n\nChange: `panel-conduct-view` · Date: 2026-11-11 · Owner: Kaue (chacal88)\n\nEvery gate is one backticked command, run as written: the flow takes the first backtic[cut]
+plugins/panel/hooks/grammar.ts:17:export const OWNER_RUN_RE = /\bowner-run\b/
+plugins/panel/hooks/i18n.ts:10:export type StepKey = 'requirements' | 'plan' | 'readiness' | 'approval' | 'implementation' | 'proofs' | 'review' | 'pr' | 'merge' | 'retro'
+plugins/panel/hooks/i18n.ts:12:export const STEP_KEYS: readonly StepKey[] = ['requirements', 'plan', 'readiness', 'approval', 'implementation', 'proofs', 'review', 'pr', 'merge', 'retro']
+plugins/panel/hooks/i18n.ts:15:export type WordKey = 'open' | 'noProof' | 'missing' | 'stale' | 'rejected' | 'failing' | 'running' | 'ownerWeighs'
+plugins/panel/hooks/i18n.ts:17:export const WORD_KEYS: readonly WordKey[] = ['open', 'noProof', 'missing', 'stale', 'rejected', 'failing', 'running', 'ownerWeighs']
+plugins/panel/hooks/i18n.ts:20:export type TagKey = 'owner' | 'claude' | 'gate'
+plugins/panel/hooks/i18n.ts:22:export type UiText = {
+plugins/panel/hooks/i18n.ts:76:    stepName: (key: StepKey) => string
+plugins/panel/hooks/i18n.ts:97:    tag: (key: TagKey) => string
+plugins/panel/hooks/i18n.ts:126:    word: (key: WordKey, n?: number) => string
+plugins/panel/hooks/i18n.ts:223:export const STEP_IDS: readonly string[] = Object.keys(STEPS)
+plugins/panel/hooks/i18n.ts:226:export const ITEM_NAMES: readonly string[] = ['tasks', 'reviews', 'findings', 'acceptance', 'pr', 'checks', 'conversation', 'body']
+plugins/panel/hooks/i18n.ts:240:const STEP_NAMES: Record<StepKey, readonly [string, string]> = {
+plugins/panel/hooks/i18n.ts:267:const WORDS: Record<WordKey, readonly [string, string, string]> = {
+plugins/panel/hooks/i18n.ts:295:const PT_BR: UiText = {
+plugins/panel/hooks/i18n.ts:424:const EN: UiText = {
+plugins/panel/hooks/i18n.ts:554:export const uiText = (lang: Lang): UiText => (lang === 'en' ? EN : PT_BR)
+plugins/panel/hooks/look.ts:22:const PANE_COLOR: Record<string, string> = { claude: MOCK.accent, warning: MOCK.amber, success: MOCK.done, inactive: MOCK.pending }
+plugins/panel/hooks/look.ts:25:export const paneColor = (key: string): string => PANE_COLOR[key] ?? key
+plugins/panel/hooks/pane.tsx:9:import type { ChangeEntry, ChangeRow, DeliverItem, DeliverReport, DetailSubject, PanelView, TaskSections } from '../types'
+plugins/panel/hooks/pane.tsx:14:import { STEP_KEYS } from './i18n'
+plugins/panel/hooks/pane.tsx:15:import { MOCK, paneColor } from './look'
+plugins/panel/hooks/pane.tsx:16:import type { StepKey, UiText } from './i18n'
+plugins/panel/hooks/pane.tsx:44:  detail: (subject: DetailSubject) => void
+plugins/panel/hooks/pane.tsx:49:  subject: (subject: DetailSubject) => void
+plugins/panel/hooks/pane.tsx:67:  subject?: { key: string; subject: DetailSubject }
+plugins/panel/hooks/pane.tsx:75:  | { kind: 'text'; indent: number; text: string; tone?: 'dim' | 'warning'; strong?: boolean; size?: 'caption' | 'heading'; boxed?: boolean; subject?: { key: string; subject: DetailSubject } }
+plugins/panel/hooks/pane.tsx:142:const changeGlyph = (entry: ChangeEntry | undefined): Glyph => (entry?.row === undefined ? GLYPH.stopped : actorGlyph(entry.row.next.actor, entry.row.state))
+plugins/panel/hooks/pane.tsx:187:  entry: ChangeEntry | undefined
+plugins/panel/hooks/pane.tsx:188:  row: ChangeRow | undefined
+plugins/panel/hooks/pane.tsx:189:  deliver: DeliverReport | undefined
+plugins/panel/hooks/pane.tsx:191:  tasks: TaskSections | undefined
+plugins/panel/hooks/pane.tsx:198:export const modelOf = (stored: PanelView, text: UiText): Model | undefined => {
+plugins/panel/hooks/pane.tsx:215:const errorLines = (view: PanelView, model: Model | undefined, text: UiText): ErrorLine[] => {
+plugins/panel/hooks/pane.tsx:225:export const errorText = (view: PanelView, key: string, text: UiText): string | undefined =>
+plugins/panel/hooks/pane.tsx:231:const pendingRows = (model: Model, text: UiText): PendingRow[] => {
+plugins/panel/hooks/pane.tsx:247:const stepName = (key: StepKey, text: UiText): string => text.pane.stepName(key)
+plugins/panel/hooks/pane.tsx:252:const changeItems = (view: PanelView, model: Model, text: UiText, ctx: Ctx): Item[] => {
+plugins/panel/hooks/pane.tsx:277:const stepItems = (model: Model, text: UiText): Item[] => {
+plugins/panel/hooks/pane.tsx:296:const pendingItems = (model: Model, text: UiText, ctx: Ctx): Item[] => {
+plugins/panel/hooks/pane.tsx:317:const documentItems = (view: PanelView, text: UiText): Item[] => {
+plugins/panel/hooks/pane.tsx:327:const sessionItems = (view: PanelView, model: Model, text: UiText, ctx: Ctx): Item[] => {
+plugins/panel/hooks/pane.tsx:363:const changeRows = (view: PanelView, text: UiText, ctx: Ctx): Item[] => {
+plugins/panel/hooks/pane.tsx:390:export const progressText = (row: ChangeRow, count: { done: number; total: number } | undefined, text: UiText): string => {
+plugins/panel/hooks/pane.tsx:397:const otherItems = (view: PanelView, text: UiText, ctx: Ctx): Item[] => {
+plugins/panel/hooks/pane.tsx:405:const footerText = (view: PanelView, text: UiText, ctx: Ctx): string => {
+plugins/panel/hooks/pane.tsx:414:export const buildItems = (stored: PanelView, text: UiText, ctx: Ctx): Item[] => {
+plugins/panel/hooks/pane.tsx:469:export const renderText = (view: PanelView, text: UiText, now: number, isRefreshing: boolean, columns = 100): string => {
+plugins/panel/hooks/pane.tsx:475:export const bandParts = (stored: PanelView, text: UiText, columns: number): { glyph?: Glyph; line: string } => {
+plugins/panel/hooks/pane.tsx:488:export const bandLine = (view: PanelView, text: UiText, columns: number): string => {
+plugins/panel/hooks/pane.tsx:512:export const renderPane = ({ Box, Text, Button, Link }: PaneElements, items: readonly Item[], text: UiText, ctx: Ctx, actions: PaneActions): RenderElement => {
+plugins/panel/hooks/pane.tsx:517:    ...(o.tone === 'dim' ? { dimColor: true } : o.tone === 'warning' ? { color: paneColor('warning') } : {}),
+plugins/panel/hooks/pane.tsx:560:        {right.glyph !== undefined && <Text color={paneColor(right.glyph.color)}>{right.glyph.char}</Text>}
+plugins/panel/hooks/pane.tsx:561:        <Text size="caption" {...(right.color !== undefined ? { color: paneColor(right.color) } : isOnTint ? { color: MOCK.dim } : { dimColor: true })}>
+plugins/panel/hooks/pane.tsx:639:              {item.glyph !== undefined && <Text color={paneColor(item.glyph.color)}>{item.glyph.char}</Text>}
+plugins/panel/hooks/pane.tsx:693:export const renderBand = ({ Box, Text, Button }: Pick<PaneElements, 'Box' | 'Text' | 'Button'>, view: PanelView, isPaneUp: boolean, text: UiText, columns: number, togglePane: () => void): RenderElement => {
+plugins/panel/hooks/pane.tsx:716:  | { kind: 'row'; glyph?: Glyph; text: string; strong?: boolean; dim?: boolean; right?: string; rightColor?: string; indent?: number; press?: { key: string; subject: DetailSubject } }
+plugins/panel/hooks/pane.tsx:741:const docTitle = (file: string, text: UiText): string => text.pane.docName(file)
+plugins/panel/hooks/pane.tsx:743:const factOf = (model: Model | undefined, key: StepKey): string => model?.flow?.steps.find(s => s.key === key)?.fact ?? ''
+plugins/panel/hooks/pane.tsx:746:export const detailTitle = (view: PanelView, subject: DetailSubject, text: UiText): string => {
+plugins/panel/hooks/pane.tsx:751:      return STEP_KEYS.includes(subject.key as StepKey) ? stepName(subject.key as StepKey, text) : subject.key
+plugins/panel/hooks/pane.tsx:762:const itemBlocks = (item: DeliverItem, part: 'tasks' | 'proofs' | undefined, text: UiText): Block[] => {
+plugins/panel/hooks/pane.tsx:773:const rawReasons = (items: readonly DeliverItem[]): string => items.map(i => `${i.name}: ${i.reason ?? ''}`).join('\n')
+plugins/panel/hooks/pane.tsx:783:const pendingBlocks = (model: Model | undefined, section: number | undefined, text: UiText, ctx: DetailCtx): { blocks: Block[]; subtitle: string; copy: string } => {
+plugins/panel/hooks/pane.tsx:824:const implementationBlocks = (model: Model, text: UiText): Block[] => {
+plugins/panel/hooks/pane.tsx:846:const fileBlock = (model: Model, file: string, text: UiText): Block[] => (model.files.has(file) ? [{ kind: 'file', file, label: text.labels.seeFile(file) }] : [])
+plugins/panel/hooks/pane.tsx:849:const stepBlocks = (model: Model, key: StepKey, text: UiText, ctx: DetailCtx): Block[] => {
+plugins/panel/hooks/pane.tsx:852:  const itemsOf = (ids: readonly number[]): DeliverItem[] => ids.flatMap(id => deliver?.items.find(i => i.id === id) ?? [])
+plugins/panel/hooks/pane.tsx:854:  const reasons = (items: readonly DeliverItem[]): void => {
+plugins/panel/hooks/pane.tsx:967:const docBlocks = (model: Model, file: string, text: UiText, ctx: DetailCtx): Block[] => {
+plugins/panel/hooks/pane.tsx:984:const changeBlocks = (view: PanelView, id: string, text: UiText): { blocks: Block[]; subtitle: string } => {
+plugins/panel/hooks/pane.tsx:1000:export const buildDetail = (stored: PanelView, subject: DetailSubject, text: UiText, ctx: DetailCtx): DetailModel => {
+plugins/panel/hooks/pane.tsx:1011:      if (model === undefined || !STEP_KEYS.includes(subject.key as StepKey)) return gone(subject.key)
+plugins/panel/hooks/pane.tsx:1012:      const key = subject.key as StepKey
+plugins/panel/hooks/pane.tsx:1041:export const renderDetail = ({ Box, Text, Button, Link, Code, Markdown }: PaneElements, detail: DetailModel, text: UiText, ctx: DetailCtx, actions: DetailActions): RenderElement => {
+plugins/panel/hooks/pane.tsx:1083:              {block.glyph !== undefined && <Text color={paneColor(block.glyph.color)}>{block.glyph.char}</Text>}
+plugins/panel/hooks/pane.tsx:1088:                <Text size="caption" {...(block.rightColor !== undefined ? { color: paneColor(block.rightColor) } : { dimColor: true })}>
+plugins/panel/hooks/project.ts:95:async function dirNames($: Pick<PanelHost, 'fs'>, path: string): Promise<string[]> {
+plugins/panel/hooks/project.ts:107:export const parseWorktrees = (porcelain: string): Worktree[] =>
+plugins/panel/hooks/project.ts:136:    for (const name of await dirNames($, `${path}/openspec/changes/archive`)) {
+plugins/panel/hooks/project.ts:150:    for (const name of await dirNames($, `${path}/openspec/changes`)) if (name !== 'archive') await add({ id: name, source: 'folder' }, path)
+plugins/panel/hooks/project.ts:241:const MIN_CHECKER = [0, 10, 0] as const
+plugins/panel/hooks/project.ts:247:export const checkerVersionOk = (label: string): 'ok' | 'old-checker' => {
+plugins/panel/hooks/project.ts:251:  for (let i = 0; i < MIN_CHECKER.length; i++) {
+plugins/panel/hooks/project.ts:253:    const need = MIN_CHECKER[i] ?? 0
+plugins/panel/hooks/report.test.tsx:17:import { ITEM_NAMES, STEP_IDS, STEP_KEYS, WORD_KEYS, langOf, uiText } from './i18n'
+plugins/panel/hooks/report.test.tsx:18:import { checkerVersionOk, candidates, isDevkitProject, locateChecker, parseWorktrees } from './project'
+plugins/panel/hooks/report.test.tsx:23:import type { ChangeEntry, ChangeRow, DeliverReport, PanelView } from '../types'
+plugins/panel/hooks/report.test.tsx:75:const deliverWith = (changes: { pr?: unknown; phases?: unknown; item6?: Record<string, unknown> }): DeliverReport => {
+plugins/panel/hooks/report.test.tsx:219:  const trees = parseWorktrees(WORKTREES_STDOUT)
+plugins/panel/hooks/report.test.tsx:224:  expect(parseWorktrees('worktree /w\nHEAD abc\nbranch refs/heads/main\n\nworktree /w/d\nHEAD def\ndetached\n\nworktree /w/b\nbare\n')).toEqual([
+plugins/panel/hooks/report.test.tsx:229:  expect(parseWorktrees('')).toEqual([])
+plugins/panel/hooks/report.test.tsx:245:  const found = await candidates({ fs }, '/w', parseWorktrees(WORKTREES_STDOUT))
+plugins/panel/hooks/report.test.tsx:259:  const trees = parseWorktrees(
+plugins/panel/hooks/report.test.tsx:272:  const trees = parseWorktrees(
+plugins/panel/hooks/report.test.tsx:284:  expect(checkerVersionOk('devkit-openspec 0.9.1')).toBe('old-checker')
+plugins/panel/hooks/report.test.tsx:285:  expect(checkerVersionOk('devkit-openspec 0.9.12')).toBe('old-checker')
+plugins/panel/hooks/report.test.tsx:286:  expect(checkerVersionOk('devkit-openspec 0.10.0')).toBe('ok')
+plugins/panel/hooks/report.test.tsx:287:  expect(checkerVersionOk('devkit-openspec 0.12.0')).toBe('ok')
+plugins/panel/hooks/report.test.tsx:288:  expect(checkerVersionOk('devkit-openspec 1.0.0')).toBe('ok')
+plugins/panel/hooks/report.test.tsx:289:  expect(checkerVersionOk('repo')).toBe('ok')
+plugins/panel/hooks/report.test.tsx:290:  expect(checkerVersionOk('devkit-openspec')).toBe('ok')
+plugins/panel/hooks/report.test.tsx:291:  expect(checkerVersionOk('devkit-openspec next')).toBe('ok')
+plugins/panel/hooks/report.test.tsx:292:  expect(checkerVersionOk('')).toBe('ok')
+plugins/panel/hooks/report.test.tsx:485:const entry = (id: string, prefix: string | undefined, extra: Partial<ChangeEntry> = {}): ChangeEntry => ({
+plugins/panel/hooks/report.test.tsx:489:  ...(prefix === undefined ? {} : { row: { id, next: { step: 'implement', actor: 'session' }, state: 'ready to run: implement', sessionPrefix: prefix } satisfies ChangeRow }),
+plugins/panel/hooks/report.test.tsx:492:const byId = (...entries: ChangeEntry[]): Record<string, ChangeEntry> => Object.fromEntries(entries.map(e => [e.id, e]))
+plugins/panel/hooks/report.test.tsx:552:const change = (step: string, actor = 'main'): ChangeRow => ({ id: 'add-x', next: { step, actor }, state: '' })
+plugins/panel/hooks/report.test.tsx:557:    const text = uiText(lang)
+plugins/panel/hooks/report.test.tsx:571:  expect(uiText('pt-BR').labels.continueHere).toBe('Continuar aqui')
+plugins/panel/hooks/report.test.tsx:572:  expect(uiText('pt-BR').labels.conduct).toBe('Conduzir')
+plugins/panel/hooks/report.test.tsx:573:  expect(uiText('en').labels.conduct).toBe('Conduct')
+plugins/panel/hooks/report.test.tsx:586:test('uiText: pt-BR and en carry the same keys, the pane, detail, band, toast, command and fill texts included', () => {
+plugins/panel/hooks/report.test.tsx:587:  const keys = keysOf(uiText('pt-BR'))
+plugins/panel/hooks/report.test.tsx:588:  expect(keys).toEqual(keysOf(uiText('en')))
+plugins/panel/hooks/report.test.tsx:594:  expect(uiText('en').command).toEqual({ opened: 'devkit panel opened', closed: 'devkit panel closed', waiting: 'devkit panel waiting for room' })
+plugins/panel/hooks/report.test.tsx:595:  expect(uiText('pt-BR').command).toEqual({ opened: 'painel devkit aberto', closed: 'painel devkit fechado', waiting: 'painel devkit aguardando espaço' })
+plugins/panel/hooks/report.test.tsx:596:  expect(uiText('en').pane.oldChecker).toBe('needs devkit-openspec 0.10.0 or newer')
+plugins/panel/hooks/report.test.tsx:597:  expect(uiText('pt-BR').pane.oldChecker).toBe('requer devkit-openspec 0.10.0 ou mais novo')
+plugins/panel/hooks/report.test.tsx:598:  expect(uiText('en').pane.rateLimit('14:05')).toBe('GitHub rate limit: checks paused until 14:05')
+plugins/panel/hooks/report.test.tsx:599:  expect(uiText('pt-BR').pane.rateLimit('14:05')).toBe('limite do GitHub: checagens pausadas até 14:05')
+plugins/panel/hooks/report.test.tsx:600:  expect(uiText('en').pane.sharedPrefix('b')).toBe('shared session names with b')
+plugins/panel/hooks/report.test.tsx:601:  expect(uiText('pt-BR').pane.sharedPrefix('b')).toBe('nomes de sessão compartilhados com b')
+plugins/panel/hooks/report.test.tsx:602:  expect(uiText('en').pane.listError('refused')).toBe('list_sessions: refused')
+plugins/panel/hooks/report.test.tsx:603:  expect(uiText('en').pane.openFromSidebar).toBe('open it from the sidebar')
+plugins/panel/hooks/report.test.tsx:604:  expect(uiText('pt-BR').pane.openFromSidebar).toBe('abra pela barra lateral')
+plugins/panel/hooks/report.test.tsx:609:    const { fill } = uiText(lang)
+plugins/panel/hooks/report.test.tsx:613:  expect(uiText('pt-BR').fill.approve('add-x')).toBe('Aprovo o plano de add-x')
+plugins/panel/hooks/report.test.tsx:614:  expect(uiText('en').fill.approve('add-x')).toBe('I approve the plan of add-x')
+plugins/panel/hooks/report.test.tsx:618:  const pt = uiText('pt-BR')
+plugins/panel/hooks/report.test.tsx:619:  const en = uiText('en')
+plugins/panel/hooks/report.test.tsx:635:  expect(STEP_KEYS.map(k => pt.pane.stepName(k))).toEqual(['Requisitos', 'Plano', 'Prontidão', 'Sua aprovação', 'Implementação', 'Provas', 'Revisão', 'PR e checks', 'Merge', 'Retro e arquivo'])
+plugins/panel/hooks/report.test.tsx:636:  expect(STEP_KEYS.map(k => en.pane.stepName(k))).toEqual(['Requirements', 'Plan', 'Readiness', 'Your approval', 'Implementation', 'Proofs', 'Review', 'PR and checks', 'Merge', 'Retro and archive'])
+plugins/panel/hooks/report.test.tsx:682:  expect(WORD_KEYS.map(k => pt.pane.word(k))).toEqual(['aberta', 'sem prova', 'ausente', 'desatualizada', 'rejeitada', 'falhou', 'rodando', 'o dono decide'])
+plugins/panel/hooks/report.test.tsx:683:  expect(WORD_KEYS.map(k => en.pane.word(k))).toEqual(['open', 'no proof', 'missing', 'stale', 'rejected', 'failing', 'running', 'owner weighs'])
+plugins/panel/hooks/report.test.tsx:693:    const text = uiText(lang)
+plugins/panel/hooks/report.test.tsx:694:    const labels = [text.labels.continueHere, text.labels.approve, text.labels.answer, text.labels.conduct, text.labels.copy, text.labels.open, text.labels.close, text.labels.refresh, ...STEP_KEYS.map[cut]
+plugins/panel/hooks/report.test.tsx:709:  for (const step of ACTOR_STEPS) expect(STEP_IDS, step).toContain(step)
+plugins/panel/hooks/report.test.tsx:711:    const text = uiText(lang)
+plugins/panel/hooks/report.test.tsx:712:    for (const step of STEP_IDS) {
+plugins/panel/hooks/report.test.tsx:719:  expect(uiText('en').pane.step('implement', 2)).toBe('implement phase 2')
+plugins/panel/hooks/report.test.tsx:720:  expect(uiText('pt-BR').pane.step('implement', 2)).toBe('implementar fase 2')
+plugins/panel/hooks/report.test.tsx:721:  expect(uiText('en').pane.step('gate', 3)).toBe('gate of phase 3')
+plugins/panel/hooks/report.test.tsx:722:  expect(uiText('pt-BR').pane.step('gate', 3)).toBe('gate da fase 3')
+plugins/panel/hooks/report.test.tsx:723:  expect(uiText('en').pane.step('stop-plan-approval')).toBe('approve the plan')
+plugins/panel/hooks/report.test.tsx:724:  expect(uiText('pt-BR').pane.step('wait-checks')).toBe('aguardando CI')
+plugins/panel/hooks/report.test.tsx:725:  expect(uiText('en').pane.step('implement')).toBe('implement phase')
+plugins/panel/hooks/report.test.tsx:729:  expect(ITEM_NAMES).toEqual(['tasks', 'reviews', 'findings', 'acceptance', 'pr', 'checks', 'conversation', 'body'])
+plugins/panel/hooks/report.test.tsx:730:  for (const lang of ['pt-BR', 'en'] as const) for (const name of ITEM_NAMES) expect(uiText(lang).pane.item(name), `${lang} ${name}`).not.toBe('')
+plugins/panel/hooks/report.test.tsx:731:  expect(uiText('en').pane.item('mystery')).toBe('mystery')
+plugins/panel/hooks/report.test.tsx:732:  expect(uiText('en').pane.actor('owner')).toBe('you')
+plugins/panel/hooks/report.test.tsx:733:  expect(uiText('pt-BR').pane.actor('owner')).toBe('você')
+plugins/panel/hooks/report.test.tsx:744:const pt = uiText('pt-BR')
+plugins/panel/hooks/report.test.tsx:745:const en = uiText('en')
+plugins/panel/hooks/report.test.tsx:916:  const row = (step: string, phase?: number): ChangeRow => ({ id: 'x', next: { step, actor: 'session', ...(phase !== undefined ? { phase } : {}) }, state: '' })
+plugins/panel/hooks/report.test.tsx:938:  expect(flow.steps.map(s => s.key)).toEqual(STEP_KEYS)
+plugins/panel/hooks/report.test.tsx:983:  const at = (r: ChangeRow, d = deliver) => flowSteps(r, d, tasks, files, pt).steps.findIndex(s => s.status === 'current')
+plugins/panel/hooks/report.test.tsx:1023:  for (const step of STEP_IDS) {
+plugins/panel/hooks/report.ts:4:import type { ChangeRow, DeliverItem, DeliverReport, Phase, RoundReport } from '../types'
+plugins/panel/hooks/report.ts:5:import { OWNER_RUN_RE } from './grammar'
+plugins/panel/hooks/report.ts:45:const parseRound_ = (round: unknown): RoundReport['round'] => {
+plugins/panel/hooks/report.ts:51:const parseNext = (next: unknown): ChangeRow['next'] => {
+plugins/panel/hooks/report.ts:64:const parseDeliverSummary = (deliver: unknown): ChangeRow['deliver'] => {
+plugins/panel/hooks/report.ts:72:const parseSession = (session: unknown): ChangeRow['session'] => {
+plugins/panel/hooks/report.ts:78:const parseChange = (c: Json): ChangeRow => {
+plugins/panel/hooks/report.ts:98:export const parseRound = (stdout: string): RoundReport | undefined => {
+plugins/panel/hooks/report.ts:120:const STATUSES: readonly DeliverItem['status'][] = ['met', 'open', 'blocked']
+plugins/panel/hooks/report.ts:125:const parseDetails = (details: unknown): DeliverItem['details'] => {
+plugins/panel/hooks/report.ts:136:const parseItem = (i: Json): DeliverItem => {
+plugins/panel/hooks/report.ts:148:const parsePr = (pr: unknown): DeliverReport['pr'] => {
+plugins/panel/hooks/report.ts:166:export const parseDeliver = (stdout: string): DeliverReport | undefined => {
+plugins/panel/hooks/report.ts:186:export const checksStatus = (report: DeliverReport): ChecksStatus | undefined => {
+plugins/panel/hooks/report.ts:211:export const actorOf = (row: ChangeRow, deliver: DeliverReport | { error: string } | undefined): string => {
+plugins/panel/hooks/report.ts:215:  return OWNER_RUN_RE.test(title) ? 'owner' : actor
+plugins/panel/hooks/sessions.ts:5:import type { SessionRow } from '../types'
+plugins/panel/hooks/sessions.ts:19:export const parseSessionRows = (text: string | undefined): SessionRow[] => {
+plugins/panel/hooks/sessions.ts:28:  return rows.flatMap((row): SessionRow[] => {
+plugins/panel/hooks/sessions.ts:50:export const childrenOf = (rows: readonly SessionRow[], prefix: string | undefined): SessionRow[] => {
+plugins/panel/hooks/sessions.ts:57:export const sessionState = (row: SessionRow): SessionState => (row.isRunning ? 'running' : row.isArchived ? 'archived' : 'idle')
+plugins/panel/hooks/sessions.ts:64:export const ownChildren = (rows: readonly SessionRow[]): SessionRow[] => {
+plugins/panel/hooks/steps.ts:3:import type { ChangeRow, DeliverItem, DeliverReport, Task, TaskSection, TaskSections } from '../types'
+plugins/panel/hooks/steps.ts:5:import { STEP_KEYS } from './i18n'
+plugins/panel/hooks/steps.ts:6:import type { StepKey, UiText } from './i18n'
+plugins/panel/hooks/steps.ts:7:import { OWNER_RUN_RE, SECTION_RE, TASK_RE } from './grammar'
+plugins/panel/hooks/steps.ts:15:// on a task the marker only counts at its start or right after a parenthesis (OWNER_RUN_RE, on a phase heading, is in grammar.ts)
+plugins/panel/hooks/steps.ts:71:    tag: isGate ? 'gate' : OWNER_RUN_RE.test(section) || TASK_OWNER_RUN_RE.test(description) ? 'owner' : 'claude',
+plugins/panel/hooks/steps.ts:79:export const readTasks = (text: string): TaskSections => {
+plugins/panel/hooks/steps.ts:80:  const sections = new Map<number, TaskSection>()
+plugins/panel/hooks/steps.ts:117:export const countTasks = (tasks: TaskSections): { total: number; done: number; open: number } => {
+plugins/panel/hooks/steps.ts:125:const STEP_OF: Record<StepKey, readonly string[]> = {
+plugins/panel/hooks/steps.ts:142:export const stepKeyOf = (step: string): StepKey | undefined => {
+plugins/panel/hooks/steps.ts:143:  const found = STEP_KEYS.find(key => STEP_OF[key].includes(step))
+plugins/panel/hooks/steps.ts:149:export const STEP_ITEMS: Record<StepKey, readonly number[]> = {
+plugins/panel/hooks/steps.ts:163:export type Step = { key: StepKey; status: 'done' | 'partial' | 'current' | 'pending'; fact?: string; label?: string; hasMore?: boolean; isError?: boolean; items: number[] }
+plugins/panel/hooks/steps.ts:170:const isReport = (deliver: DeliverReport | { error: string } | undefined): deliver is DeliverReport => deliver !== undefined && !('error' in deliver)
+plugins/panel/hooks/steps.ts:172:const IDX = (key: StepKey): number => STEP_KEYS.indexOf(key)
+plugins/panel/hooks/steps.ts:178:const itemOf = (deliver: DeliverReport | undefined, id: number): DeliverItem | undefined => deliver?.items.find(i => i.id === id)
+plugins/panel/hooks/steps.ts:181:const unproven = (item: DeliverItem | undefined): number => {
+plugins/panel/hooks/steps.ts:187:type Facts = { row: ChangeRow; deliver?: DeliverReport; tasks?: TaskSections; files: ReadonlySet<string> }
+plugins/panel/hooks/steps.ts:190:const isFinished = (key: StepKey, { deliver, tasks, files }: Facts): boolean => {
+plugins/panel/hooks/steps.ts:215:const stepOfItem = (item: number, tasks: TaskSections | undefined): StepKey => {
+plugins/panel/hooks/steps.ts:222:const dateFact = (approvedOn: string | undefined, text: UiText): string => {
+plugins/panel/hooks/steps.ts:236:  row: ChangeRow,
+plugins/panel/hooks/steps.ts:237:  report: DeliverReport | { error: string } | undefined,
+plugins/panel/hooks/steps.ts:238:  tasks: TaskSections | undefined,
+plugins/panel/hooks/steps.ts:240:  text: UiText,
+plugins/panel/hooks/steps.ts:248:  const current = known !== undefined ? IDX(known) : item !== undefined ? IDX(stepOfItem(item, tasks)) : Math.max(0, STEP_KEYS.findIndex(key => !isFinished(key, facts)))
+plugins/panel/hooks/steps.ts:253:  const fact = (key: StepKey): { text?: string; hasMore?: boolean } => {
+plugins/panel/hooks/steps.ts:287:  const steps: Step[] = STEP_KEYS.map((key, i): Step => {
+plugins/panel/hooks/steps.ts:311:const stepLines = (key: StepKey, deliver: DeliverReport | undefined) =>
+plugins/panel/hooks/steps.ts:317:const leftOf = (steps: Step[], current: number, deliver: DeliverReport | undefined, counts: ReturnType<typeof countTasks> | undefined, text: UiText): { left?: string } => {
+plugins/panel/hooks/steps.ts:325:const nowOf = (row: ChangeRow, deliver: DeliverReport | undefined, tasks: TaskSections | undefined, steps: Step[], current: number, isError: boolean, phase: number | undefined, text: UiText): Now => {
+plugins/panel/hooks/steps.ts:360:export const progressOf = (row: ChangeRow, tasks: TaskSections | undefined, text: UiText): string => {
+plugins/panel/types/index.d.ts:10:export type RoundReport = {
+plugins/panel/types/index.d.ts:15:  changes: ChangeRow[]
+plugins/panel/types/index.d.ts:25:export type ChangeRow = {
+plugins/panel/types/index.d.ts:41:export type DeliverDetails = {
+plugins/panel/types/index.d.ts:62:export type DeliverItem = {
+plugins/panel/types/index.d.ts:67:  details?: DeliverDetails
+plugins/panel/types/index.d.ts:93:export type TaskSection = { n: number; title: string; short: string; tasks: Task[] }
+plugins/panel/types/index.d.ts:96:export type TaskSections = { sections: TaskSection[] }
+plugins/panel/types/index.d.ts:99:export type DeliverReport = {
+plugins/panel/types/index.d.ts:103:  items: DeliverItem[]
+plugins/panel/types/index.d.ts:112:export type SessionRow = {
+plugins/panel/types/index.d.ts:124:export type ChangeEntry = {
+plugins/panel/types/index.d.ts:126:  row?: ChangeRow
+plugins/panel/types/index.d.ts:134:export type Conducted = {
+plugins/panel/types/index.d.ts:139:  deliver?: DeliverReport | { error: string }
+plugins/panel/types/index.d.ts:147:  tasks?: TaskSections
+plugins/panel/types/index.d.ts:151:export type DetailSubject =
+plugins/panel/types/index.d.ts:165:  conducted?: Conducted
+plugins/panel/types/index.d.ts:167:  changes: Record<string, ChangeEntry>
+plugins/panel/types/index.d.ts:173:  sessions: SessionRow[]
+exit: 0
+
+## S-4
+$ git grep -n -I -E -e '^import .*[^A-Za-z0-9_](Worktree|Candidate|candidates|Phase|Task|PanelView)([^A-Za-z0-9_]|$)' -- plugins/panel
+plugins/panel/hooks/pane.tsx:9:import type { ChangeEntry, ChangeRow, DeliverItem, DeliverReport, DetailSubject, PanelView, TaskSections } from '../types'
+plugins/panel/hooks/register.tsx:16:import type { PanelsChange, PanelsDetail, PanelsShown, PanelsState, PanelsView as PanelView } from '../types'
+plugins/panel/hooks/report.test.tsx:18:import { checkerVersionOk, candidates, isDevkitProject, locateChecker, parseWorktrees } from './project'
+plugins/panel/hooks/report.test.tsx:23:import type { ChangeEntry, ChangeRow, DeliverReport, PanelView } from '../types'
+plugins/panel/hooks/report.ts:4:import type { ChangeRow, DeliverItem, DeliverReport, Phase, RoundReport } from '../types'
+plugins/panel/hooks/steps.ts:3:import type { ChangeRow, DeliverItem, DeliverReport, Task, TaskSection, TaskSections } from '../types'
+exit: 0

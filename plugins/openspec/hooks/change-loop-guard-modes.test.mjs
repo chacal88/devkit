@@ -10,7 +10,7 @@ import {
   gitRepo, put, commitAll, git, sandbox, readCounter, SET_LOOP as SET, cleanEnvLoop as cleanEnv, FLOWS, endOf, rowOf, run, PLAN_FILES, head,
   planChange, SESSION, typedLine, toolResultLine, runLine, assistantLine, transcriptOf, stopInput,
 } from './test-fixtures.mjs';
-import { actorOf } from './conduct-check.mjs';
+import { actorOf } from './delivery-row.mjs';
 import { fingerprint } from './flow-check.mjs';
 import * as changeLoopModule from './change-loop.mjs';
 import { exitCodeOf, main, HOOKS_DIR, PACKS } from './change-loop.mjs';

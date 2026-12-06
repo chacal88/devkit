@@ -14,6 +14,10 @@
 
 ## Context
 
+Note (coordination-cleanup, 2026-12-05): decision 7's table is closed: `conduct-check.mjs` and the
+old pane are removed in round 24, the delivery row is `delivery-row.mjs`, and `deliver-check.mjs`
+stays (ADR [coordination-cleanup], decision 4).
+
 Note (change-state, 2026-11-22): the change loop derives one state per change, running or one of
 decision 3's four ends with its reason, read by the board, the session title and the panels and stored
 nowhere ([ADR 0017](0017-a-change-state-is-derived-in-one-place.md)); a GitHub that does not answer

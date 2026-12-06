@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pack": "0.6.4",
+  "pack": "0.7.4",
   "inputs": {
     "__TIMEZONE__": "America/Sao_Paulo",
     "__SCREEN_MAP__": "",
@@ -21,7 +21,7 @@
     "agents/openspec-validator/AGENT.md": "sha256:c871dad0e13ab4efdc2ab8f2954d493c4a638750c76374e6468b4c764e87ee27",
     "agents/plan-readiness-reviewer/AGENT.md": "sha256:1d59e8463207981d848076ac39a25a2d291f4854f5bfd8636473b7ff12c1c6e5",
     "agents/plan-reality-auditor/AGENT.md": "sha256:bd11c85264ef4863b592816d393d0e9b0124d62d5c8178444c41814136b2e465",
-    "agents/pr-verifier/AGENT.md": "sha256:fdb351d37251e4cf604a8681d25c4b6dc459b257966500758b82dd5a65ae6a9c",
+    "agents/pr-verifier/AGENT.md": "sha256:3cf4352f05a2b8a43a5f9d4b5fb59a9535a2660917d249cebb60984d4f9dc206",
     "agents/requirements-triage/AGENT.md": "sha256:5425b90895f0a7bfd5f684528e6256a86be3383bbf0b6cc43059319fb6f2cc5e",
     "agents/screen-designer/AGENT.md": "sha256:0a2e566e8e985924bdf2ccda95aeffb2fad263c001c49379f38f656f87f34190",
     "agents/security-reviewer/AGENT.md": "sha256:c6afda5677bcb511cc6c622ac557af0b91cf2839c60f2c9e3e1786b282443ac7",
@@ -29,7 +29,7 @@
     "agents/tdd-implementer/AGENT.md": "sha256:8350bec1d94db6ebe4057dbd803e183f8b78894a40e4e66da5134fe617a929e9",
     "agents/test-coverage-reviewer/AGENT.md": "sha256:6b4d41ee9fee9c1491fbf2cfb111801742d8cbec85e0a11d85c070ca1f67a76c",
     "agents/test-runner/AGENT.md": "sha256:77762f5d89dccf8b6dc949d3c469d2072029c5ad641ebda476aecb9a7f121988",
-    "bin/devkit-kit": "sha256:0852b89424b942d7d3c99b1b6d50fb3851e92a7cc1f71a0a2774c95dac0bc54b",
+    "bin/devkit-kit": "sha256:2aa87aad7838acd087555f91b595e77402b1ffdcd29c69c9bb85224b4e510cb2",
     "config.toml": "sha256:de248695964f249ac1dd65562a8938380f58417e9c9c02c1679f0845d65a0ae7",
     "loops/devkit-change/loop.yaml": "sha256:324881eeae2d6083049c00c7922a53e8a4f3ad6dde6408e1cc27c31e0a97fdb2",
     "loops/devkit-review/loop.yaml": "sha256:d0f569e4fa32133133e638be440dd6163b8cdb30eefda0d517d67b9edb2ee6ed",

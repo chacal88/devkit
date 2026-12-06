@@ -34,7 +34,7 @@ function write(path, body) {
   writeFileSync(path, body);
 }
 
-// A Node stub standing in for deliver-check.mjs / conduct-check.mjs / screens-check.mjs: prints
+// A Node stub standing in for deliver-check.mjs / screens-check.mjs: prints
 // a marker and the forwarded arguments, then exits with the given code.
 function stub(path, marker, exitCode = 0) {
   write(
@@ -52,7 +52,6 @@ function installOpenspec(configDir, { dirName, version, marker, exitCode = 0 }) 
     JSON.stringify({ name: 'devkit-openspec', version }, null, 2),
   );
   stub(join(root, 'hooks', 'deliver-check.mjs'), marker, exitCode);
-  stub(join(root, 'hooks', 'conduct-check.mjs'), marker, exitCode);
   return root;
 }
 
@@ -72,7 +71,6 @@ function installCompozy(configDir, { dirName, version, marker, exitCode = 0 }) {
 function checkoutOpenspec(marker, exitCode = 0) {
   const root = tmp('devkit-kit-checkout-');
   stub(join(root, 'plugins', 'openspec', 'hooks', 'deliver-check.mjs'), marker, exitCode);
-  stub(join(root, 'plugins', 'openspec', 'hooks', 'conduct-check.mjs'), marker, exitCode);
   const leaf = join(root, 'a', 'b', 'c');
   mkdirSync(leaf, { recursive: true });
   return leaf;
@@ -116,7 +114,7 @@ test('AC-8 portable-hooks: a repository checkout wins over an installed devkit-o
   const configDir = tmp('devkit-kit-config-');
   installOpenspec(configDir, { dirName: 'devkit-openspec', version: '9.9.9', marker: 'installed', exitCode: 5 });
 
-  const r = run(['conduct-check', 'arg1'], { cwd, claudeConfigDir: configDir });
+  const r = run(['deliver-check', 'arg1'], { cwd, claudeConfigDir: configDir });
   assert.match(r.stdout, /MARKER:checkout/);
   assert.match(r.stdout, /ARGS:arg1/);
   assert.equal(r.status, 3);
@@ -220,7 +218,7 @@ test('AC-8 portable-hooks: at the same version, the lexicographically last path 
 
 // ---------------------------------------------------------------- the three subcommands of compozy-driver (D-9)
 
-const SEVEN = ['deliver-check', 'conduct-check', 'screens-check', 'change-loop', 'roadmap-loop', 'compozy-driver', 'review-round'];
+const SIX = ['deliver-check', 'screens-check', 'change-loop', 'roadmap-loop', 'compozy-driver', 'review-round'];
 const REVIEW_ROUND = ['skills', 'review-change', 'scripts', 'review-round.mjs'];
 
 // An installed copy of any devkit pack with one stub script at a path under it.
@@ -308,10 +306,16 @@ test('compozy-resolver review-round: $DEVKIT_HOOKS does not apply to it, and an 
   assert.match(r.stderr, /no review-round found/);
 });
 
-test('compozy-resolver subcommands: the unknown-subcommand message lists all seven', () => {
+test('compozy-resolver subcommands: the unknown-subcommand message lists all six', () => {
   const r = run(['frobnicate-check']);
   assert.equal(r.status, 3);
-  for (const sub of SEVEN) assert.ok(r.stderr.includes(sub), `the message names ${sub}: ${r.stderr}`);
+  for (const sub of SIX) assert.ok(r.stderr.includes(sub), `the message names ${sub}: ${r.stderr}`);
+});
+
+test('compozy-resolver subcommands: conduct-check is unknown and exits 3', () => {
+  const r = run(['conduct-check']);
+  assert.equal(r.status, 3);
+  assert.match(r.stderr, /unknown subcommand/);
 });
 
 test('compozy-resolver change-loop: an installed devkit-openspec is found when the plugins folder is a symlink', () => {

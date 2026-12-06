@@ -189,9 +189,9 @@ test('push-after-refused-commit T11 deliver-check.mjs loads only node modules, g
   const source = readFileSync(join(here, 'deliver-check.mjs'), 'utf8');
   assert.deepEqual(foreign(source), []);
   for (const added of [
-    "import x from './conduct-check.mjs';", "export { y } from './conduct-check.mjs';", "export * from './conduct-check.mjs';",
-    "import './conduct-check.mjs';", "await import('./conduct-check.mjs');", "require('./conduct-check.mjs');",
-  ]) assert.deepEqual(foreign(`${source}\n${added}\n`), ['./conduct-check.mjs'], added);
+    "import x from './delivery-row.mjs';", "export { y } from './delivery-row.mjs';", "export * from './delivery-row.mjs';",
+    "import './delivery-row.mjs';", "await import('./delivery-row.mjs');", "require('./delivery-row.mjs');",
+  ]) assert.deepEqual(foreign(`${source}\n${added}\n`), ['./delivery-row.mjs'], added);
 });
 
 // The agent's side of the contract (D-7, D-8): its text, its two copies and the documents. Invariant: the commit agent is told to leave

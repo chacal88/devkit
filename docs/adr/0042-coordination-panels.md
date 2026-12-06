@@ -14,6 +14,10 @@
 
 ## Context
 
+Note (coordination-cleanup, 2026-12-05): the old pane's files, fixtures and dead members that the
+Consequences left to round 24 are removed, and the pack's description says read-only panels (ADR
+[coordination-cleanup]).
+
 ADR 0017 decision 1 derives a change's state in one place and has the panels read the change loop's
 state command (`node plugins/openspec/hooks/change-loop.mjs state`), so the board, the session title
 and the panels give one answer. The read-only panels of `coordination-panels` are drawn from the

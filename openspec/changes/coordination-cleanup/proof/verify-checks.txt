@@ -1,0 +1,337 @@
+The verifier's checks at HEAD 6a3634628bbf5453c1549134c1404995aab4fc74, origin/main f46dd08d042567cb039b1aaccc856cfd9811d514 (long lines cut; the machine's paths read <repo> and <home>).
+
+## S-1
+$ git grep -n -I --untracked -E -e 'conduct-check|conductState|selectDispatch|sessionPrefixes' -- . ':!openspec/changes/' ':!openspec/trains/' ':!CHANGELOG.md' ':!docs/adr/' ':!openspec/roadmap.md' ':!openspec/roadmaps/' ':!openspec/specs/'
+docs/coordination-design.md:359:  `conduct-check.mjs` and `deliver-check.mjs` as the next-step oracle: round 24 (`coordination-cleanup`)
+docs/coordination-design.md:360:  removed `conduct-check.mjs`, whose delivery row moved to `delivery-row.mjs`, and kept
+docs/coordination-design.md:507:`conduct-check.mjs`; it ran after round 21 so that no driver still read the script it removed.
+docs/coordination-design.md:573:| `conduct-check.mjs` | removed in round 24 (`coordination-cleanup`); its delivery row is `delivery-row.mjs` |
+plugins/compozy/kit/scripts/devkit-kit.test.mjs:315:test('compozy-resolver subcommands: conduct-check is unknown and exits 3', () => {
+plugins/compozy/kit/scripts/devkit-kit.test.mjs:316:  const r = run(['conduct-check']);
+plugins/openspec/hooks/change-loop-compozy.test.mjs:221:  assert.doesNotMatch(md.slice(0, roadmapAt), /conduct-check|CronCreate|wake_when_done/);
+plugins/openspec/hooks/change-loop-compozy.test.mjs:222:  assert.doesNotMatch(md.slice(roadmapAt), /conduct-check|wake_when_done/);
+plugins/openspec/hooks/change-loop-next.test.mjs:113:  const refusedWords = ['flow-check', 'deliver-check', 'conduct-check', 'change-loop', 'roadmap-loop', 'load_limit', 'devkit-core', 'devkit-openspec', 'devkit-lite', 'subagent', 'progressKey', 'reasonCode', 
+plugins/openspec/hooks/release-note.test.mjs:828:    for (const gone of ['./conduct-check.mjs', './delivery-row.mjs']) assert.ok(!named.includes(gone), `${file} imports ${gone}`);
+plugins/panel/hooks/fixtures/proposal.ts:5:export const PROPOSAL_TEXT = "# Proposal\n\nChange: `panel-conduct-view` · Date: 2026-11-11 · Owner: Kaue (chacal88) · PRD / tech spec: n/a\n(requirements.md holds the grill and its 2026-11-11 addendum from the live c
+plugins/panel/hooks/panel.test.tsx:6:// (`conduct-check`, `deliver-check`, a tool, the prompt, the transcript); it reads on open, on Refresh, at a main-loop turn's end and
+plugins/panel/hooks/panel.test.tsx:461:test('AC-12 AC-9 no conduct-check, no deliver-check, no tool call, no prompt and no transcript on any trigger or press', async ($, on) => {
+exit: 0
+
+## S-2
+$ git grep -n -I --untracked -E -e '(^|[^A-Za-z0-9_-])(pane\.tsx|commands\.ts|conducted\.ts|report\.test\.tsx|detail\.ts|steps\.ts|report\.ts|sessions\.ts|change\.ts|deliver\.ts|deliver-open\.ts|messages\.ts|tasks\.ts|worktrees\.ts)([^A-Za-z0-9_]|$)' -- . ':!openspec/changes/' ':!openspec/trains/' ':!CHANGELOG.md' ':!docs/adr/' ':!openspec/roadmap.md' ':!openspec/roadmaps/' ':!openspec/specs/'
+plugins/panel/hooks/fixtures/proposal.ts:5:export const PROPOSAL_TEXT = "# Proposal\n\nChange: `panel-conduct-view` · Date: 2026-11-11 · Owner: Kaue (chacal88) · PRD / tech spec: n/a\n(requirements.md holds the grill and its 2026-11-11 addendum from the live c
+exit: 0
+
+## S-3
+$ git grep -n -w -I --untracked -E -e 'OWNER_RUN_RE|paneColor|PANE_COLOR|parseWorktrees|checkerVersionOk|MIN_CHECKER|dirNames|RoundReport|ChangeRow|DeliverDetails|DeliverItem|TaskSection|TaskSections|DeliverReport|SessionRow|ChangeEntry|Conducted|DetailSubject|StepKey|STEP_KEYS|WordKey|WORD_KEYS|TagKey|UiText|STEP_IDS|ITEM_NAMES|uiText' -- . ':!openspec/changes/' ':!openspec/trains/' ':!CHANGELOG.md' ':!docs/adr/' ':!openspec/roadmap.md' ':!openspec/roadmaps/' ':!openspec/specs/'
+exit: 1
+
+## S-4
+$ git grep -n -I -E -e '^import .*[^A-Za-z0-9_](Worktree|Candidate|candidates|Phase|Task|PanelView)([^A-Za-z0-9_]|$)' -- plugins/panel
+plugins/panel/hooks/register.tsx:16:import type { PanelsChange, PanelsDetail, PanelsShown, PanelsState, PanelsView as PanelView } from '../types'
+exit: 0
+
+## Removed files, the delivery row and the consumer files
+$ ls plugins/openspec/hooks/conduct-check*
+ls: plugins/openspec/hooks/conduct-check*: No such file or directory
+exit: 1
+
+$ ls plugins/panel/hooks plugins/panel/hooks/fixtures
+plugins/panel/hooks:
+band.tsx
+change-panel.ts
+document-screen.ts
+fixtures
+grammar.ts
+help-panel.ts
+hooks.json
+i18n.ts
+lines.ts
+look.ts
+model.test.tsx
+model.ts
+panel.test.tsx
+phases.ts
+project.ts
+reads.ts
+register.tsx
+roadmap-panel.ts
+rows.tsx
+screens.test.tsx
+stage-detail.ts
+text.ts
+
+plugins/panel/hooks/fixtures:
+board.ts
+config.ts
+flow.ts
+phases.ts
+proposal.ts
+state.ts
+exit: 0
+
+$ git diff origin/main --name-status --no-renames -- plugins .claude-plugin .compozy scripts docs CONTRIBUTING.md
+M	.claude-plugin/marketplace.json
+M	.compozy/bin/devkit-kit
+M	.compozy/kit-manifest.json
+M	CONTRIBUTING.md
+M	docs/adr/0006-phases-as-child-sessions.md
+M	docs/adr/0009-compozy-loop-as-a-second-driver.md
+M	docs/adr/0010-openspec-as-the-harness.md
+M	docs/adr/0024-compozy-runs-the-short-loop.md
+M	docs/adr/0042-coordination-panels.md
+A	docs/adr/coordination-cleanup.md
+M	docs/catalog.md
+M	docs/compozy-kit.md
+M	docs/coordination-design.md
+M	docs/openspec-flow.md
+M	plugins/compozy/README.md
+M	plugins/compozy/kit/scripts/devkit-kit.test.mjs
+M	plugins/compozy/kit/templates/bin/devkit-kit
+M	plugins/openspec/README.md
+M	plugins/openspec/hooks/change-loop-fixtures.mjs
+M	plugins/openspec/hooks/change-loop-guard-modes.test.mjs
+M	plugins/openspec/hooks/change-loop-next.test.mjs
+M	plugins/openspec/hooks/change-loop-release-note.test.mjs
+M	plugins/openspec/hooks/change-loop.mjs
+D	plugins/openspec/hooks/conduct-check-fixtures.mjs
+D	plugins/openspec/hooks/conduct-check-release.test.mjs
+D	plugins/openspec/hooks/conduct-check-rows.test.mjs
+D	plugins/openspec/hooks/conduct-check-sessions.test.mjs
+D	plugins/openspec/hooks/conduct-check.mjs
+M	plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+M	plugins/openspec/hooks/deliver-check.mjs
+M	plugins/openspec/hooks/delivery-models-archive.test.mjs
+M	plugins/openspec/hooks/delivery-models-rows.test.mjs
+A	plugins/openspec/hooks/delivery-row-fixtures.mjs
+A	plugins/openspec/hooks/delivery-row-release.test.mjs
+A	plugins/openspec/hooks/delivery-row.mjs
+A	plugins/openspec/hooks/delivery-row.test.mjs
+M	plugins/openspec/hooks/delivery-train-after.test.mjs
+M	plugins/openspec/hooks/delivery-train-archives.test.mjs
+M	plugins/openspec/hooks/delivery-train-boarding.test.mjs
+M	plugins/openspec/hooks/flow-check.mjs
+M	plugins/openspec/hooks/flow-check.test.mjs
+M	plugins/openspec/hooks/guard.mjs
+M	plugins/openspec/hooks/guard.test.mjs
+M	plugins/openspec/hooks/release-merge.mjs
+M	plugins/openspec/hooks/release-note.test.mjs
+M	plugins/openspec/hooks/release-tags.test.mjs
+M	plugins/openspec/hooks/roadmap-named.test.mjs
+M	plugins/openspec/hooks/test-fixtures.mjs
+M	plugins/openspec/hooks/test-suite.test.mjs
+M	plugins/openspec/hooks/train-head-gate.test.mjs
+M	plugins/openspec/hooks/version-pin.test.mjs
+M	plugins/panel/.claude-plugin/plugin.json
+M	plugins/panel/README.md
+D	plugins/panel/hooks/commands.ts
+D	plugins/panel/hooks/conducted.ts
+D	plugins/panel/hooks/detail.ts
+D	plugins/panel/hooks/fixtures/change.ts
+D	plugins/panel/hooks/fixtures/deliver-open.ts
+D	plugins/panel/hooks/fixtures/deliver.ts
+D	plugins/panel/hooks/fixtures/messages.ts
+D	plugins/panel/hooks/fixtures/sessions.ts
+D	plugins/panel/hooks/fixtures/tasks.ts
+D	plugins/panel/hooks/fixtures/worktrees.ts
+M	plugins/panel/hooks/grammar.ts
+M	plugins/panel/hooks/i18n.ts
+M	plugins/panel/hooks/lines.ts
+M	plugins/panel/hooks/look.ts
+D	plugins/panel/hooks/pane.tsx
+M	plugins/panel/hooks/project.ts
+D	plugins/panel/hooks/report.test.tsx
+D	plugins/panel/hooks/report.ts
+D	plugins/panel/hooks/sessions.ts
+D	plugins/panel/hooks/steps.ts
+M	plugins/panel/types/index.d.ts
+M	scripts/check.py
+M	scripts/test-map.json
+exit: 0
+
+$ ls plugins/openspec/hooks/guard.mjs plugins/openspec/hooks/deliver-check.mjs plugins/openspec/hooks/merge-setup.mjs
+plugins/openspec/hooks/deliver-check.mjs
+plugins/openspec/hooks/guard.mjs
+plugins/openspec/hooks/merge-setup.mjs
+exit: 0
+
+$ grep -n 'conduct-check\|delivery-row' plugins/openspec/hooks/guard.mjs plugins/openspec/hooks/deliver-check.mjs plugins/openspec/hooks/merge-setup.mjs
+exit: 1
+
+$ grep -n 'delivery-row\|deliver-check\.mjs.;\|conduct' plugins/openspec/hooks/change-loop.mjs
+4:// implementation on, the delivery checker (deliver-check, through delivery-row.mjs's `deliveryRow`) which step
+45:import { collectState, buildReport, parseTasks, locateChange, approvalState, planDigest, planRevision, makeGh, listWorktrees, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved 
+47:import { deliveryRow } from './delivery-row.mjs';
+906:// The conductor's task, queue, claims, holds, owner lines and train outlive it too (helper-conductor D-5): a run typed again from another session keeps them.
+951:  const conducted = Boolean(run.task) && onRoadmap === true; // the run records its scheduled task: its ticks drive the change (helper-conductor D-2)
+953:    conducted,
+980:// The hold kinds of a conducted run that read as a held change (S13), and the reason each gives.
+1012:    else if (facts.conducted && facts.line) done = ownerLineEnd(facts.line, l); // S10
+1013:    else if (facts.conducted && facts.claimed) done = action?.kind === 'end' ? done : { state: 'running', reason: null }; // S11
+1014:    else if (facts.conducted && HELD_OF_HOLD[facts.hold?.kind]) { // S13
+1017:    } else if (facts.conducted && (action?.kind !== 'end' || action.end.state === 'waiting-for-owner')) done = { state: 'running', reason: READY(l) }; // S12: a gate no line names yet waits for a tick
+1114:// helper-conductor D-37 (b): whether a task's text names a check that reads a commit or a range ending at HEAD, which the implementer
+1121:// How each step of the delivery checker (and the override of delivery-row.mjs) is handled: the stage it belongs to
+1155:  'conductor-task': session('implementation'),
+1270:// (delivery-row.mjs's deliveryRow result, `{ error }` when it threw, null when not read), mergeCheck ({ base, merge, record }: the merge of the
+1317:  // helper-conductor D-37 (b): an `implement` re-hand that changed nothing is read by the open tasks it handed (`facts.handed`): a task
+1350:  // The agent of a delivery hand-off is the checker's row's (`delivery-row.mjs`'s actorOf owns the fact); the role's map only
+1568:// Environment the delivery checkers must not see: the retired conductor's cleanOf (the same names).
+1721:  // helper-conductor D-37 (b): the open, non-gate tasks of the phase an implement hand-off gave, before its `stopAt`, and the uncommitted
+2198:// the run file that records the change, else its roadmap's, else the default's (helper-conductor D-36). `roadmapIds` is the set of every
+2199:// roadmap's line ids. A run holds no session per change any more, so no fact waits on a line's `after:` here (helper-conductor D-1).
+exit: 0
+
+$ node --input-type=module -e "import('<repo>/plugins/openspec/hooks/delivery-row.mjs').then((m) => console.log(Object.keys(m).sort().join(' ')))"
+ADR_DIRS actorOf deliveryRow deliveryStep stateOf trainRejoin
+exit: 0
+
+$ git diff -U0 origin/main -- plugins/openspec/hooks/change-loop.mjs
+diff --git a/plugins/openspec/hooks/change-loop.mjs b/plugins/openspec/hooks/change-loop.mjs
+index 90b5b617..950c0ac5 100644
+--- a/plugins/openspec/hooks/change-loop.mjs
++++ b/plugins/openspec/hooks/change-loop.mjs
+@@ -4 +4 @@
+-// implementation on, the delivery checker (deliver-check, through conduct-check's `deliveryRow`) which step
++// implementation on, the delivery checker (deliver-check, through delivery-row.mjs's `deliveryRow`) which step
+@@ -45 +45 @@ import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classi
+-import { collectState, buildReport, parseTasks, locateChange, approvalState, planDigest, planRevision, makeGh, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver
++import { collectState, buildReport, parseTasks, locateChange, approvalState, planDigest, planRevision, makeGh, listWorktrees, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } 
+@@ -47 +47 @@ import { OFFLINE_GH } from './merge-setup.mjs';
+-import { deliveryRow, listWorktrees } from './conduct-check.mjs';
++import { deliveryRow } from './delivery-row.mjs';
+@@ -1121 +1121 @@ const readsAsGate = (text) => /^Gate\b(?!:)/.test(String(text));
+-// How each step of the delivery checker (and the override of conduct-check) is handled: the stage it belongs to
++// How each step of the delivery checker (and the override of delivery-row.mjs) is handled: the stage it belongs to
+@@ -1270 +1270 @@ function triageUnsourcedOf(dir) {
+-// (conduct-check's deliveryRow result, `{ error }` when it threw, null when not read), mergeCheck ({ base, merge, record }: the merge of the
++// (delivery-row.mjs's deliveryRow result, `{ error }` when it threw, null when not read), mergeCheck ({ base, merge, record }: the merge of the
+@@ -1350 +1350 @@ export function decide(facts) {
+-  // The agent of a delivery hand-off is the checker's row's (`conduct-check`'s actorOf owns the fact); the role's map only
++  // The agent of a delivery hand-off is the checker's row's (`delivery-row.mjs`'s actorOf owns the fact); the role's map only
+@@ -1568 +1568 @@ export function deadlockScope(action) {
+-// Environment the delivery checkers must not see: conduct-check's cleanOf (the same names).
++// Environment the delivery checkers must not see: the retired conductor's cleanOf (the same names).
+exit: 0
+
+## Kit
+$ diff plugins/compozy/kit/templates/bin/devkit-kit .compozy/bin/devkit-kit
+exit: 0
+
+$ grep -n conduct plugins/compozy/kit/templates/bin/devkit-kit .compozy/bin/devkit-kit
+exit: 1
+
+$ shasum -a 256 .compozy/bin/devkit-kit; grep bin/devkit-kit .compozy/kit-manifest.json
+2aa87aad7838acd087555f91b595e77402b1ffdcd29c69c9bb85224b4e510cb2  .compozy/bin/devkit-kit
+    "bin/devkit-kit": "sha256:2aa87aad7838acd087555f91b595e77402b1ffdcd29c69c9bb85224b4e510cb2",
+exit: 0
+
+$ node plugins/compozy/kit/scripts/gen-agents.mjs --check
+21 CompozyOS agents are up to date
+exit: 0
+
+$ git diff origin/main --stat -- .compozy
+ .compozy/bin/devkit-kit    | 9 ++++-----
+ .compozy/kit-manifest.json | 8 ++++----
+ 2 files changed, 8 insertions(+), 9 deletions(-)
+exit: 0
+
+## Panel description
+$ grep -n "prompt box\|buttons" plugins/panel/.claude-plugin/plugin.json .claude-plugin/marketplace.json docs/catalog.md
+exit: 1
+
+$ grep -n 'read-only\|Read-only' plugins/panel/.claude-plugin/plugin.json .claude-plugin/marketplace.json docs/catalog.md
+plugins/panel/.claude-plugin/plugin.json:4:  "description": "Read-only side panels in the Claude desktop app: every roadmap's board, the change this session runs with its stages, its stage detail and documents, and the commands that work, read from the devkit-openspec change state, the JSON board of every roadmap and the change's stage results. It starts no session and fills no prompt.",
+.claude-plugin/marketplace.json:50:      "description": "Read-only side panels in the Claude desktop app: every roadmap's board, the change this session runs with its stages, its stage detail and documents, and the commands that work, read from the devkit-openspec change state, the JSON board of every roadmap and the change's stage results. It starts no session and fills no prompt.",
+docs/catalog.md:20:| [`codebase-researcher`](../plugins/core/agents/codebase-researcher.md) | sonnet | Read, Glob, Grep, Bash | Read-only investigator that answers specific questions about a codebase, or maps a module/service, with every claim cited by file:line or commit. Use when you or another agent need facts before deciding — "where is X defined", "which convention is used for Y", "find prior examples of Z", "how does this service work", "map this module before we change it". |
+docs/catalog.md:23:| [`finding-verifier`](../plugins/core/agents/finding-verifier.md) | sonnet | Read, Glob, Grep, Bash | Tries to refute one review finding from the code, the tests and the plan, and returns whether it holds, with evidence. Read-only; writes no file. Use when a review round needs an independent check of a single blocking or important finding before any verdict file is written. |
+docs/catalog.md:25:| [`plan-reality-auditor`](../plugins/core/agents/plan-reality-auditor.md) | sonnet | Read, Glob, Grep, Bash | Checks that a change plan's claims about the current code — the "current behavior", "context" or "what exists" statements in proposal.md/design.md — are still true today, citing file:line, and returns an ACCURATE/OUTDATED verdict. Read-only. Use before a plan review or before implementing an older plan — "is this plan still accurate?", "audit the current state", "has the code drifted since we planned?". |
+docs/catalog.md:27:| [`requirements-triage`](../plugins/core/agents/requirements-triage.md) | sonnet | Read, Glob, Grep | Read-only first pass over a grill's questions. Answers each question the project's files settle (ADRs, rules, specs, roadmap lines, earlier requirements, code), with the source of every answer, and passes on the rest to the owner. Use when the requirements-grill skill has drafted questions for a change, in a lone /devkit change or a roadmap run. |
+docs/catalog.md:115:Read-only side panels in the Claude desktop app: every roadmap's board, the change this session runs with its stages, its stage detail and documents, and the commands that work, read from the devkit-openspec change state, the JSON board of every roadmap and the change's stage results. It starts no session and fills no prompt. — [README](../plugins/panel/README.md)
+exit: 0
+
+$ python3 scripts/gen-catalog.py --check
+exit: 0
+
+## Documents
+$ git grep -n -i -E 'until round 24|stays? shipped|round 24' -- docs/coordination-design.md docs/openspec-flow.md docs/compozy-kit.md CONTRIBUTING.md CLAUDE.md 'plugins/*/README.md'
+docs/coordination-design.md:49:builds it. The section "What stays shipped until its round" lists what keeps working meanwhile.
+docs/coordination-design.md:165:session with grouped child sessions; that view and its code were removed in round 24
+docs/coordination-design.md:359:  `conduct-check.mjs` and `deliver-check.mjs` as the next-step oracle: round 24 (`coordination-cleanup`)
+docs/coordination-design.md:506:rounds 18 and 15; round 24 removed the old panel, once round 23 had replaced it, and
+docs/coordination-design.md:564:## What stays shipped until its round
+docs/coordination-design.md:566:What was built under ADRs 0001, 0006, 0007, 0008 and 0009 stays shipped and documented as it is until
+docs/coordination-design.md:573:| `conduct-check.mjs` | removed in round 24 (`coordination-cleanup`); its delivery row is `delivery-row.mjs` |
+docs/coordination-design.md:575:| The child-session rules and code (ADR 0006) | removed in round 24 |
+docs/coordination-design.md:577:| `devkit-panel`'s old pane | removed in round 24; the pack is the read-only panels of round 23 |
+exit: 0
+
+$ git grep -n -i -E 'ticket.lock|session per change|conductor first' -- docs/coordination-design.md docs/openspec-flow.md
+docs/coordination-design.md:105:**Opening every change at the start (decided by the owner on 2026-11-22, `roadmap-sessions-upfront`; [ADR 0021](adr/0021-a-roadmap-run-opens-every-change-at-its-start.md)).** Where the host can start sessions, the first decision on the owner's typed turn opens every unticked, unarchived line and starts its session, each with a one-use ticket in its task. A model-invocable entry skill (`devkit-session`), let through by a hook on the Skill tool only with the run's u
+docs/coordination-design.md:394:| A change session starts running on its own only with the run's ticket | the Skill call is refused unless the session's first message is a started form carrying a ticket the run recorded for that change and no other session claimed; it refuses when it cannot read (removed with the session per change, ADR 0044) | not applicable |
+docs/coordination-design.md:461:  app, with no session per change: each of its ticks drives one change from its own session. The
+docs/coordination-design.md:462:  session per change of ADR 0014
+docs/openspec-flow.md:320:**A session per change.** A roadmap run has none any more ([ADR 0044](adr/0044-helper-conductor.md), which supersedes [ADR 0021](adr/0021-a-roadmap-run-opens-every-change-at-its-start.md) and the roadmap part of [ADR 0014](adr/0014-each-roadmap-change-runs-in-a-session-of-its-own.md)): the session you typed `/devkit roadmap` in only asks you, and each change is driven by the tick that claims it, so the board says an open change nobody has claimed goes on at the next tic
+exit: 0
+
+$ git grep -n -i -E "panel.*conduct|conduct.*panel" -- docs/coordination-design.md docs/openspec-flow.md docs/compozy-kit.md "plugins/*/README.md"
+docs/openspec-flow.md:242:**A change's state.** `node <devkit>/plugins/openspec/hooks/change-loop.mjs state [--change <id>] [--offline] --lang <pt-BR|en>` prints one JSON, `{"version": 1, "changes": [...]}`, with one entry for `--change` and one per unfinished change without it. Without `--change` the command reads the changes at once, each in a process of its own, at most as many as the machine's cores, and prints what reading them one after another prints. Each entry holds `change`, `state`, `
+docs/openspec-flow.md:855:| Every role runs as a general-purpose subagent "following" an agent file, and the one-writer rule is not enforced on the gate files | The conducting session was started in another folder (the app cannot move it), so the packs installed at project scope are not loaded in it | Start the conducting session on the project's folder (a worktree under it counts). If you go on anyway, keep the one-line deviation in `readiness.md`, every `reviews/<name>.md` and `evidence.md`, a
+exit: 0
+
+$ git diff origin/main --stat -- openspec/config.yaml CLAUDE.md
+exit: 0
+
+$ git diff -U0 origin/main -- docs/adr ':(exclude)docs/adr/coordination-cleanup.md'
+diff --git a/docs/adr/0006-phases-as-child-sessions.md b/docs/adr/0006-phases-as-child-sessions.md
+index 07fabf41..be62978b 100644
+--- a/docs/adr/0006-phases-as-child-sessions.md
++++ b/docs/adr/0006-phases-as-child-sessions.md
+@@ -11,0 +12,4 @@
++Note (coordination-cleanup, 2026-12-05): round 24 removed `conduct-check.mjs`, and with the file its
++child-session rows, session prefixes and dispatch (ADR [coordination-cleanup]); the Decision is
++unchanged as a record.
++
+diff --git a/docs/adr/0009-compozy-loop-as-a-second-driver.md b/docs/adr/0009-compozy-loop-as-a-second-driver.md
+index c9c2b9b1..64a50ce4 100644
+--- a/docs/adr/0009-compozy-loop-as-a-second-driver.md
++++ b/docs/adr/0009-compozy-loop-as-a-second-driver.md
+@@ -8,0 +9,4 @@
++Note (coordination-cleanup, 2026-12-05): the `devkit-kit conduct-check` subcommand is removed; the
++kit reaches the delivery checker through the change loop's delivery row (ADR
++[coordination-cleanup]).
++
+diff --git a/docs/adr/0010-openspec-as-the-harness.md b/docs/adr/0010-openspec-as-the-harness.md
+index fbae5369..796eda97 100644
+--- a/docs/adr/0010-openspec-as-the-harness.md
++++ b/docs/adr/0010-openspec-as-the-harness.md
+@@ -16,0 +17,4 @@
++Note (coordination-cleanup, 2026-12-05): decision 7's table is closed: `conduct-check.mjs` and the
++old pane are removed in round 24, the delivery row is `delivery-row.mjs`, and `deliver-check.mjs`
++stays (ADR [coordination-cleanup], decision 4).
++
+diff --git a/docs/adr/0024-compozy-runs-the-short-loop.md b/docs/adr/0024-compozy-runs-the-short-loop.md
+index 81d2bc90..b6bb3cd1 100644
+--- a/docs/adr/0024-compozy-runs-the-short-loop.md
++++ b/docs/adr/0024-compozy-runs-the-short-loop.md
+@@ -4,0 +5 @@
++- Amended by ADR [coordination-cleanup] (coordination-cleanup.md)
+@@ -10,0 +12,3 @@
++Note (coordination-cleanup, 2026-12-05): in decision 1, "through `conduct-check`, `deliver-check`"
++reads "through `delivery-row.mjs`, `deliver-check`" (ADR [coordination-cleanup]).
++
+diff --git a/docs/adr/0042-coordination-panels.md b/docs/adr/0042-coordination-panels.md
+index 884de3ee..638784d0 100644
+--- a/docs/adr/0042-coordination-panels.md
++++ b/docs/adr/0042-coordination-panels.md
+@@ -16,0 +17,4 @@
++Note (coordination-cleanup, 2026-12-05): the old pane's files, fixtures and dead members that the
++Consequences left to round 24 are removed, and the pack's description says read-only panels (ADR
++[coordination-cleanup]).
++
+exit: 0
+
+$ openspec validate coordination-cleanup --type change --strict
+Change 'coordination-cleanup' is valid
+exit: 0
+

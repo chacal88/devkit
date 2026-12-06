@@ -19,7 +19,6 @@ import { PROPOSAL, wtOf } from './change-loop-fixtures.mjs';
 import { createHash } from 'node:crypto';
 import { pm, retroMd, retroPath, ARCHIVED_DIR } from './test-fixtures.mjs';
 import * as DC from './deliver-check.mjs';
-import * as CC from './conduct-check.mjs';
 import { project, addChange, departIn, ciIn } from './delivery-train-fixtures.mjs';
 import { fakeGitFile, realGit, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 
@@ -1430,35 +1429,3 @@ test('AC-12 the train check still fails a join resolution in a product path (gua
   assert.match(r.out, /changes [^\n]*plugins\/x\/hooks\/a\.mjs/);
 });
 
-// Invariant: an `after:` token `<roadmap>/<id>` is satisfied by the tick of the line `<id>`, whichever roadmap holds it. Layer: conduct-check.mjs#dependencyStep and the round's ticked set. Suite: roadmap-named.
-const factsOf = (over = {}) => ({ id: 'b', started: false, after: ['default/x'], ticked: new Set(), headTicked: new Set(), ref: 'origin/main', audit: null, rebasing: false, worktree: '/w', base: 'abc', ...over });
-test('AC-8 dependencyStep waits on default/x until x is ticked (guard of today, passes on the base)', () => {
-  const s = CC.dependencyStep(factsOf());
-  assert.deepEqual([s.step, s.ids], ['wait-dependencies', ['default/x']]);
-});
-test('AC-8 dependencyStep does not wait on default/x once x is ticked', () => {
-  assert.notEqual(CC.dependencyStep(factsOf({ ticked: new Set(['x']), headTicked: new Set(['x']) }))?.step, 'wait-dependencies');
-});
-test('AC-8 dependencyStep asks for a rebase when x is ticked on the base and not at the head', () => {
-  assert.equal(CC.dependencyStep(factsOf({ ticked: new Set(['x']) })).step, 'rebase');
-});
-test('AC-8 dependencyStep waits on a plain id until it is ticked (guard of today, passes on the base)', () => {
-  assert.equal(CC.dependencyStep(factsOf({ after: ['x'] })).step, 'wait-dependencies');
-  assert.notEqual(CC.dependencyStep(factsOf({ after: ['x'], ticked: new Set(['x']), headTicked: new Set(['x']) }))?.step, 'wait-dependencies');
-});
-const planned = (t, id) => {
-  const wt = t.addWt(id);
-  put(wt, { [`openspec/changes/${id}/.openspec.yaml`]: 'schema: devkit-lite\n', [`openspec/changes/${id}/requirements.md`]: '# Requirements\n', [`openspec/changes/${id}/proposal.md`]: '# Proposal\n\n## Acceptance criteria\n\n- AC-1: a thing\n', [`openspec/changes/${id}/tasks.md`]: '# Tasks\n\n## 1. First\n- [ ] 1.1 code\n' });
-  return wt;
-};
-const stepOfB = (t) => t.state().changes.find((c) => c.id === 'b').next.step;
-test('AC-8 a line of the default roadmap after alpha/a goes on to the audit when alpha ticks a at origin/main', () => {
-  const t = roundRepo({ roadmap: '## Round 1: x\n- [ ] b (after: alpha/a)\n', files: { 'openspec/roadmaps/alpha.md': '## Round 1\n- [x] a\n' } });
-  planned(t, 'b');
-  assert.equal(stepOfB(t), 'audit');
-});
-test('AC-8 the same line waits while alpha holds a unticked (guard of today, passes on the base)', () => {
-  const t = roundRepo({ roadmap: '## Round 1: x\n- [ ] b (after: alpha/a)\n', files: { 'openspec/roadmaps/alpha.md': '## Round 1\n- [ ] a\n' } });
-  planned(t, 'b');
-  assert.equal(stepOfB(t), 'wait-dependencies');
-});

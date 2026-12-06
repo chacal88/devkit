@@ -655,7 +655,7 @@ export function changeDeclares(root, dir, stageId) {
   return flow ? flow.stages.some((s) => s.id === stageId) : schemaHasArtifact(root, schema, stageId);
 }
 
-// changeDeclares for a reader that is not a hard gate (the code gate, the conductor's planning rows): a FlowUsageError
+// changeDeclares for a reader that is not a hard gate (the code gate): a FlowUsageError
 // (a malformed pin, a missing or wrong kept file, a malformed flow.json) falls back to the installed schema.yaml.
 export function changeDeclaresOrInstalled(root, dir, stageId) {
   try { return changeDeclares(root, dir, stageId); } catch (e) {
@@ -2004,7 +2004,7 @@ export const roadmapOfId = (roadmaps, id) => roadmaps.find((r) => r.rounds.some(
 // The form of a change id on the roadmap and in the loop's brief: a letter or a digit, then letters, digits, `_`, `.` or `-`.
 export const isChangeId = (id) => typeof id === 'string' && /^[A-Za-z0-9][\w.-]*$/.test(id);
 
-// The same parse over roadmap text (conduct-check reads origin/<base>:openspec/roadmap.md).
+// The same parse over roadmap text (`project-loop.mjs` reads a roadmap block with it).
 export function parseRoadmap(text) {
   const rounds = [];
   let item = null;
