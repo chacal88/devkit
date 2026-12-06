@@ -1,0 +1,158 @@
+R-1 run by the verifier: change-loop.mjs next --change scratch-<case> --lang en, base (git archive of origin/main f46dd08d042567cb039b1aaccc856cfd9811d514) against the branch worktree at 6a3634628bbf5453c1549134c1404995aab4fc74.
+The only substitution before the comparison: the checkout root is replaced by <checkout>.
+
+## first
+base build:   HEAD da3f073d91417597ba0be9268701268fb82abe95 origin/main db0b8ef29e6dcaac09e096724f854fa4d68ef675
+branch build: HEAD da3f073d91417597ba0be9268701268fb82abe95 origin/main db0b8ef29e6dcaac09e096724f854fa4d68ef675
+SHAs equal: True
+exit base: 0, exit branch: 0
+substituted outputs equal: True
+expected values "kind": "grill", "stage": "requirements" held by both: True
+branch output:
+devkit-run: scratch-first
+{
+  "version": 1,
+  "change": "scratch-first",
+  "script": "devkit-lite",
+  "root": "/private/tmp/cc-r1-first/scratch-first",
+  "branch": "scratch-first",
+  "filesLanguage": "en",
+  "kind": "grill",
+  "stage": "requirements",
+  "stageTitle": "Requirements (grill)",
+  "role": "change-coordinator",
+  "skills": [
+    "requirements-grill"
+  ],
+  "model": "opus",
+  "helpers": [
+    "codebase-researcher"
+  ],
+  "progressKey": "requirements/requirements@864058ba0605",
+  "icon": "❓",
+  "state": {
+    "state": "waiting-for-owner",
+    "reason": {
+      "code": "grill",
+      "text": "your answers about its request"
+    },
+    "stage": "requirements",
+    "stageTitle": "Requirements (grill)",
+    "phase": null,
+    "stageIcon": "❓",
+    "stateIcon": "🙋",
+    "title": "🙋 ❓ scratch-first"
+  },
+  "sessionTitle": "🙋 ❓ scratch-first"
+}
+
+## implement
+base build:   HEAD 7836df2c7894dc574a11da33996067765a173c51 origin/main db0b8ef29e6dcaac09e096724f854fa4d68ef675
+branch build: HEAD 7836df2c7894dc574a11da33996067765a173c51 origin/main db0b8ef29e6dcaac09e096724f854fa4d68ef675
+SHAs equal: True
+exit base: 0, exit branch: 0
+substituted outputs equal: True
+expected values "step": "implement", "agent": "devkit-core:tdd-implementer" held by both: True
+branch output:
+devkit-run: scratch-implement
+{
+  "version": 1,
+  "change": "scratch-implement",
+  "script": "devkit-lite",
+  "root": "/private/tmp/cc-r1-implement/scratch-implement",
+  "branch": "scratch-implement",
+  "filesLanguage": "en",
+  "kind": "agent",
+  "stage": "implementation",
+  "stageTitle": "Implementation",
+  "role": "tdd-implementer",
+  "skills": [
+    "test-driven-development",
+    "systematic-debugging"
+  ],
+  "model": "sonnet",
+  "agent": "devkit-core:tdd-implementer",
+  "step": "implement",
+  "detail": {
+    "step": "implement",
+    "reason": "phase 1 has unticked tasks: 1.1",
+    "phase": 1
+  },
+  "brief": "Change scratch-implement (devkit-lite script), stage implementation: step implement {\"step\":\"implement\",\"reason\":\"phase 1 has unticked tasks: 1.1\",\"phase\":1}. Work only in /private/tmp/cc-r1-implement/scratch-implement on branch scratch-implement; every file path is absolute under it; start every Bash command with cd /private/tmp/cc-r1-implement/scratch-implement && ; do not fetch. Write the change's files in English.",
+  "progressKey": "implementation/implement@62e59b9f86a4",
+  "baseFetch": {
+    "ok": true,
+    "base": "main"
+  },
+  "icon": "🛠️",
+  "state": {
+    "state": "running",
+    "reason": null,
+    "stage": "implementation",
+    "stageTitle": "Implementation",
+    "phase": 1,
+    "stageIcon": "🛠️",
+    "stateIcon": null,
+    "title": "🛠️ scratch-implement"
+  },
+  "sessionTitle": "🛠️ scratch-implement"
+}
+
+## adr-clash
+base build:   HEAD bf33862fe18e2e420affb4dcbed8cdd0d75b8aeb origin/main 2a5eb2fac60b5e629317788f059ceb3283b8453b
+branch build: HEAD bf33862fe18e2e420affb4dcbed8cdd0d75b8aeb origin/main 2a5eb2fac60b5e629317788f059ceb3283b8453b
+SHAs equal: True
+exit base: 0, exit branch: 0
+substituted outputs equal: True
+expected values "step": "renumber-adr" held by both: True
+branch output:
+devkit-run: scratch-adr-clash
+{
+  "version": 1,
+  "change": "scratch-adr-clash",
+  "script": "devkit-lite",
+  "root": "/private/tmp/cc-r1-adr-clash/scratch-adr-clash",
+  "branch": "scratch-adr-clash",
+  "filesLanguage": "en",
+  "kind": "agent",
+  "stage": "implementation",
+  "stageTitle": "Implementation",
+  "role": "tdd-implementer",
+  "skills": [
+    "test-driven-development",
+    "systematic-debugging"
+  ],
+  "model": "sonnet",
+  "agent": "devkit-core:tdd-implementer",
+  "step": "renumber-adr",
+  "detail": {
+    "step": "renumber-adr",
+    "reason": "an ADR number the base took: renumber docs/adr/0002-branch.md to docs/adr/0003-branch.md and every reference",
+    "files": [
+      {
+        "from": "docs/adr/0002-branch.md",
+        "to": "docs/adr/0003-branch.md",
+        "number": "0003"
+      }
+    ]
+  },
+  "brief": "Change scratch-adr-clash (devkit-lite script), stage implementation: step renumber-adr {\"step\":\"renumber-adr\",\"reason\":\"an ADR number the base took: renumber docs/adr/0002-branch.md to docs/adr/0003-branch.md and every reference\",\"files\":[{\"from\":\"docs/adr/0002-branch.md\",\"to\":\"docs/adr/0003-branch.md\",\"number\":\"0003\"}]}. Work only in /private/tmp/cc-r1-adr-clash/scratch-adr-clash on branch scratch-adr-clash; every file path is absolute under it; start every Bash command with cd /private/tmp/cc-r1-adr-clash/scratch-adr-clash && ; do not fetch. Write the change's files in English.",
+  "progressKey": "implementation/renumber-adr@c5e0bf4d0c06",
+  "baseFetch": {
+    "ok": true,
+    "base": "main"
+  },
+  "icon": "🛠️",
+  "state": {
+    "state": "running",
+    "reason": null,
+    "stage": "implementation",
+    "stageTitle": "Implementation",
+    "phase": null,
+    "stageIcon": "🛠️",
+    "stateIcon": null,
+    "title": "🛠️ scratch-adr-clash"
+  },
+  "sessionTitle": "🛠️ scratch-adr-clash"
+}
+
