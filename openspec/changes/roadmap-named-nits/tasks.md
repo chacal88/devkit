@@ -341,7 +341,7 @@ modules' named imports (its use in `stage-models-retry.test.mjs`).
   with the plan corrections it calls for. Check: `git status --short` is empty after the commit, and
   `git merge-base --is-ancestor origin/main HEAD` exits 0. Files: the merge; `proposal.md`, `tasks.md`
   when an anchor moved (AC-5).
-- [ ] 1.2 Write N1 to N9, R1 and R2 (H-5), add the `countReads` import, and add the map line of H-5 to
+- [x] 1.2 Write N1 to N9, R1 and R2 (H-5), add the `countReads` import, and add the map line of H-5 to
   `scripts/test-map.json`; run them on the code as it is:
   `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --test-name-pattern="^roadmap-named-nits " plugins/openspec/hooks/roadmap-named.test.mjs`,
   saved as `proof/red.txt`. Check: N1, N4, N6, N7, N8 and N9 fail (no `afterMalformed`, no problem, no
@@ -350,41 +350,41 @@ modules' named imports (its use in `stage-models-retry.test.mjs`).
   `RUN.runIndexOf` (not a function). This run is the task's check, never a gate. Also
   `python3 -c "import json; m=json.load(open('scripts/test-map.json')); assert m['files']['plugins/openspec/hooks/stage-models-fixtures.mjs'][0] == 'plugins/openspec/hooks/roadmap-named.test.mjs'"`
   exits 0. Files: `plugins/openspec/hooks/roadmap-named.test.mjs`, `scripts/test-map.json` (AC-1, AC-2).
-- [ ] 1.3 Make the token rule (H-3): `parseRoadmap`, `crossProblems` and their comments, the two
+- [x] 1.3 Make the token rule (H-3): `parseRoadmap`, `crossProblems` and their comments, the two
   message lines, the D-2 invariant comment, the flow-page sentence. Check: the command of 1.2 with
   `--test-name-pattern="^roadmap-named-nits AC-1 "` passes N1 to N9; and
   `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-next.test.mjs plugins/openspec/hooks/project-loop-rounds.test.mjs`
   passes (the message tables, H-2), saved as `proof/message-tables.txt`. Files:
   `plugins/openspec/hooks/guard.mjs`, `plugins/openspec/hooks/change-loop.mjs`,
   `plugins/openspec/hooks/roadmap-named.test.mjs` (comment only), `docs/openspec-flow.md` (AC-1, AC-5).
-- [ ] 1.4 Make the run-file index (H-4). Check: the command of 1.2 with
+- [x] 1.4 Make the run-file index (H-4). Check: the command of 1.2 with
   `--test-name-pattern="^roadmap-named-nits AC-2 "` passes R1 and R2; `git diff --stat -- plugins/openspec/hooks/roadmap-loop.mjs`
   is empty. Files: `plugins/openspec/hooks/run-file.mjs`, `plugins/openspec/hooks/change-loop.mjs` (AC-2, AC-5).
-- [ ] 1.5 Reword D13-1 to D13-3 and their comment, add `shipRows` and `archiveGuidance`, delete
+- [x] 1.5 Reword D13-1 to D13-3 and their comment, add `shipRows` and `archiveGuidance`, delete
   `GUIDANCE` (H-6). Check: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --test-name-pattern="^multi-roadmaps D-13" plugins/openspec/hooks/guard.test.mjs`
   passes the three on today's text; `grep -c "GUIDANCE" plugins/openspec/hooks/guard.test.mjs` prints 0.
   Files: `plugins/openspec/hooks/guard.test.mjs` (AC-3).
-- [ ] 1.6 Reword D14-1 to D14-4 and their comments (H-6). Check: the command of 1.5 with
+- [x] 1.6 Reword D14-1 to D14-4 and their comments (H-6). Check: the command of 1.5 with
   `--test-name-pattern="^multi-roadmaps D-14"` passes the four on today's text. Files:
   `plugins/openspec/hooks/guard.test.mjs` (AC-3).
-- [ ] 1.7 Derive `DEFAULT_RUN_FILE` (H-8). Check:
+- [x] 1.7 Derive `DEFAULT_RUN_FILE` (H-8). Check:
   `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --test-name-pattern="^AC-14 a default run" plugins/openspec/hooks/roadmap-named.test.mjs`
   passes; `grep -n "RUN.emptyRun()" plugins/openspec/hooks/roadmap-named.test.mjs` shows the
   constant. Files: `plugins/openspec/hooks/roadmap-named.test.mjs` (AC-4).
-- [ ] 1.8 Run the twelve rows of H-7 and save `proof/mutations.txt`. Check: each mutation row fails
+- [x] 1.8 Run the twelve rows of H-7 and save `proof/mutations.txt`. Check: each mutation row fails
   exactly its tests, on the mutated key; C13 and C14 pass all seven; every `shasum` matches after the
   restore; and `git diff --stat` after the last restore equals the one taken before the first row
   (saved in the same file). These runs are in `evidence.md` before the first review round
   (AC-1, AC-2, AC-3, AC-4).
-- [ ] 1.9 Run the touched test file alone:
+- [x] 1.9 Run the touched test file alone:
   `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-named.test.mjs`,
   saved as `proof/roadmap-named-alone.txt`. Check: it passes, and its `suite:` line is in its own
   `pass` row of `evidence.md` (AC-1, AC-2, AC-4, AC-5).
-- [ ] 1.10 Run the other touched test file alone:
+- [x] 1.10 Run the other touched test file alone:
   `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs`,
   saved as `proof/guard-alone.txt`. Check: it passes, and its `suite:` line is in its own `pass` row
   of `evidence.md` (AC-3, AC-5).
-- [ ] 1.11 Run `openspec validate roadmap-named-nits --type change --strict` and `claude plugin validate .`.
+- [x] 1.11 Run `openspec validate roadmap-named-nits --type change --strict` and `claude plugin validate .`.
   Check: both exit 0, outputs saved as `proof/validate.txt` (AC-1).
 - [ ] 1.12 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files && python3 scripts/check.py`
   green, run only after `df -h /` shows free space and while `/var/tmp/devkit-suite/whole-suite.lock`
