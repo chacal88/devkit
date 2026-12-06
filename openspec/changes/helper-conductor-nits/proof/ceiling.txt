@@ -1,0 +1,14 @@
+start plugins/openspec/hooks/test-suite.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs
+✔ suite-capacity AC-22 DEVKIT_TEST_CONCURRENCY=1 with --concurrency=2 runs one file at a time and the suite line reads concurrency 1; 0, x and empty are ignored (3811.56175ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3856.18125
+=== plugins/openspec/hooks/test-suite.test.mjs: pass 3.9s
+pass 3.9s plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 3.9s, concurrency 3

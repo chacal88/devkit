@@ -241,9 +241,26 @@ test('suite-capacity AC-22 DEVKIT_TEST_CONCURRENCY=1 with --concurrency=2 runs o
     ].join('\n'),
   });
   const files = { [`${HOOKS}/a${TEST_EXT}`]: waiting('a', 'b'), [`${HOOKS}/b${TEST_EXT}`]: waiting('b', 'a') };
-  const capped = await run(tree(files), ['--concurrency=2'], { env: { PROBE_MARKS: tmpFolder('devkit-suite-marks-'), PROBE_WAIT_MS: '1500', DEVKIT_TEST_CONCURRENCY: '1' } });
-  assert.equal(capped.code, 1, either(capped));
-  assert.ok(capped.stdout.indexOf(`start ${HOOKS}/b${TEST_EXT}`) > capped.stdout.indexOf(`=== ${HOOKS}/a${TEST_EXT}: FAIL`), 'the second file starts only after the first has ended');
+  // The ceiling-1 case reads order, not time (helper-conductor-nits AC-4): each probe appends `start <me>` and `end <me>` to one marks file and holds
+  // between the two until the other's start is in the file or PROBE_HOLD_MS has passed; two files at once show `start b` before `end a`, and the
+  // hold running out fails nothing.
+  const ordered = (me, other) => probe({
+    name: `suite-capacity probe ${me} in order`,
+    body: [
+      "const log = join(process.env.PROBE_MARKS, 'order');",
+      `writeFileSync(log, ${JSON.stringify(`start ${me}\n`)}, { flag: 'a' });`,
+      'const until = Date.now() + Number(process.env.PROBE_HOLD_MS);',
+      `while (Date.now() < until && !readFileSync(log, 'utf8').split('\\n').includes(${JSON.stringify(`start ${other}`)})) {`,
+      '  await new Promise((resolve) => setTimeout(resolve, 25));',
+      '}',
+      `writeFileSync(log, ${JSON.stringify(`end ${me}\n`)}, { flag: 'a' });`,
+    ].join('\n'),
+  });
+  const order = tmpFolder('devkit-suite-marks-');
+  const inOrder = { [`${HOOKS}/a${TEST_EXT}`]: ordered('a', 'b'), [`${HOOKS}/b${TEST_EXT}`]: ordered('b', 'a') };
+  const capped = await run(tree(inOrder), ['--concurrency=2'], { env: { PROBE_MARKS: order, PROBE_HOLD_MS: '2000', DEVKIT_TEST_CONCURRENCY: '1' } });
+  assert.equal(capped.code, 0, either(capped));
+  assert.deepEqual(readFileSync(join(order, 'order'), 'utf8').split('\n').filter(Boolean), ['start a', 'end a', 'start b', 'end b'], 'the first file ends before the second starts');
   assert.match(capped.stdout, /^suite: .*concurrency 1$/m);
   for (const ignored of ['0', 'x', '', '1.5', '-1']) {
     const free = await run(tree(files), ['--concurrency=2'], { env: { PROBE_MARKS: tmpFolder('devkit-suite-marks-'), PROBE_WAIT_MS: '20000', DEVKIT_TEST_CONCURRENCY: ignored } });

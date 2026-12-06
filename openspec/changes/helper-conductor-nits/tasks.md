@@ -435,33 +435,33 @@ helper of `test-suite.test.mjs` imports `writeFileSync` and `readFileSync` (read
 
 ## 2. The skill tests, the ceiling case and the evidence gate
 
-- [ ] 2.1 Reword C1 and C3 to C8 and add their comments (H-6). Check:
+- [x] 2.1 Reword C1 and C3 to C8 and add their comments (H-6). Check:
   `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^conductor skill " plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
   passes on today's text, saved as `proof/reworded-conductor.txt`; `git diff -- plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`
   shows no deleted `test(` line. Files: `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` (AC-3).
-- [ ] 2.2 Reword R6 to R10 and add their comments (H-6). Check: the command of row `V` of H-9 passes
+- [x] 2.2 Reword R6 to R10 and add their comments (H-6). Check: the command of row `V` of H-9 passes
   on today's text, saved as `proof/reworded-review-round.txt`; `git diff -- plugins/core/skills/review-change/scripts/review-round.test.mjs`
   shows no deleted `test(` line. Files: `plugins/core/skills/review-change/scripts/review-round.test.mjs` (AC-3).
-- [ ] 2.3 Replace the ceiling-1 case (H-8). Check: the command of row `A4` of H-9 passes, saved as
+- [x] 2.3 Replace the ceiling-1 case (H-8). Check: the command of row `A4` of H-9 passes, saved as
   `proof/ceiling.txt`; `grep -c "PROBE_HOLD_MS" plugins/openspec/hooks/test-suite.test.mjs` prints 3 (the comment, the
   probe body and the env).
   Files: `plugins/openspec/hooks/test-suite.test.mjs` (AC-4).
-- [ ] 2.4 Run the twenty-two rows of H-9 and save `proof/mutations.txt`. Check: each mutation row
+- [x] 2.4 Run the twenty-two rows of H-9 and save `proof/mutations.txt`. Check: each mutation row
   fails exactly its named tests among those its command selects; K-ctl and V-ctl pass all; every
   `shasum` matches after the restore; `git diff --stat` after the last restore equals the one taken
   before the first row (saved in the same file). These runs are in `evidence.md` before the first
   review round (AC-1, AC-2, AC-3, AC-4).
-- [ ] 2.5 Run each file this change touches alone, one command each:
+- [x] 2.5 Run each file this change touches alone, one command each:
   `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 <file>` for
   `plugins/openspec/hooks/test-slots.test.mjs`, `plugins/openspec/hooks/change-loop-next.test.mjs`,
   `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`, `plugins/openspec/hooks/test-suite.test.mjs`
   and `plugins/core/skills/review-change/scripts/review-round.test.mjs`, saved as
   `proof/alone-2-<stem>.txt`. Check: each passes, and each `suite:` line is in its own `pass` row of
   `evidence.md` (AC-1, AC-2, AC-3, AC-4).
-- [ ] 2.6 Run `git diff --stat origin/main -- plugins scripts docs` and compare it with the edited
+- [x] 2.6 Run `git diff --stat origin/main -- plugins scripts docs` and compare it with the edited
   files of the header. Check: it lists exactly the seven edited files, no `SKILL.md`, no `.md` under
   `plugins/` and no file under `docs/` or `scripts/`; output saved as `proof/diff-scope.txt` (AC-5).
-- [ ] 2.7 Run `openspec validate helper-conductor-nits --type change --strict` and `claude plugin validate .`.
+- [x] 2.7 Run `openspec validate helper-conductor-nits --type change --strict` and `claude plugin validate .`.
   Check: both exit 0, outputs saved as `proof/validate.txt` (AC-1, AC-2).
 - [ ] 2.8 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py`
   green, under the run rules above, output saved as `proof/gate-own-files.txt`; no
