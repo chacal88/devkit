@@ -54,7 +54,7 @@ matches the `:sub` Box only).
 
 ## 1. The counts line and the who-owes line (phase 1)
 
-- [ ] 1.1 One helper for the owed ids, and the counts (AC-1, AC-4): in `plugins/panel/hooks/model.ts`
+- [x] 1.1 One helper for the owed ids, and the counts (AC-1, AC-4): in `plugins/panel/hooks/model.ts`
   export `owedIds(board, states): Set<string>` (the body `actingCount` has today: every in-progress id
   whose state says the owner acts and every stuck id, each once) and make `actingCount` return
   `owedIds(board, states).size`; export `type BoardCounts = { delivered; working; forYou; inLine;
@@ -69,7 +69,7 @@ matches the `:sub` Box only).
   boards once; a board with no roadmap gives five zeros; the scenario "Two boards" of the spec delta
   gives `{ delivered: 5, working: 3, forYou: 2, inLine: 3, afterAnother: 1 }`. Check: under the run
   rule, the panel gate part passes and the seven `actingCount ...` tests pass unchanged.
-- [ ] 1.2 The labels (AC-1, AC-4): in `plugins/panel/hooks/text.ts`, `roadmap.counts(delivered, working,
+- [x] 1.2 The labels (AC-1, AC-4): in `plugins/panel/hooks/text.ts`, `roadmap.counts(delivered, working,
   forYou, inLine, afterAnother)` and `roadmap.owes(you, agents)` in `PanelText` and in both tables:
   `entregues 5 · trabalhando 3 · esperando você 2 · na fila 3 · esperando outra change 1` and
   `quem deve: você (2) · agentes (3)`; `delivered 5 · working 3 · waiting for you 2 · in line 3 ·
@@ -77,7 +77,7 @@ matches the `:sub` Box only).
   Tests in `plugins/panel/hooks/model.test.tsx`: each label with those figures in each language.
   Check: under the run rule, the panel gate part passes and `the two label tables have the same keys`
   passes unchanged.
-- [ ] 1.3 The two lines on the roadmap panel (AC-1, AC-4, AC-7): in
+- [x] 1.3 The two lines on the roadmap panel (AC-1, AC-4, AC-7): in
   `plugins/panel/hooks/roadmap-panel.ts`, `boardRows` of the first board pushes, right after
   `nowBox(...)` and before the `after-now` space, `{ kind: 'text', key: 'counts', text: t.counts(...) }`
   from `boardCounts(board, states)`; `roadmapRows`, after the boards and only when `board.roadmaps` is
@@ -97,7 +97,7 @@ matches the `:sub` Box only).
   line, then the help link's own space, then the help link (the who-owes line is not directly against the help link), in `pt-BR` and, with the option `language: en`, in English. Check:
   under the run rule, the panel gate part passes; `git diff origin/main -- plugins/panel/hooks/*.test.tsx`
   removes no line.
-- [ ] 1.4 The README, first part (AC-1, AC-4): the roadmap panel's bullet of `plugins/panel/README.md`
+- [x] 1.4 The README, first part (AC-1, AC-4): the roadmap panel's bullet of `plugins/panel/README.md`
   names the counts line under the Now box and the who-owes line after the last board, with their
   figures. No test asserts that bullet's text (searched `plugins/` for its sentences). Check:
   `python3 scripts/check.py` passes.
@@ -105,7 +105,7 @@ matches the `:sub` Box only).
 
 ## 2. The machine and Open on a card (phase 2)
 
-- [ ] 2.1 The name rule (AC-2, AC-6): in `plugins/panel/hooks/model.ts` export `machineOf(stdout:
+- [x] 2.1 The name rule (AC-2, AC-6): in `plugins/panel/hooks/model.ts` export `machineOf(stdout:
   string): string | undefined`: the first line, trimmed, up to its first dot, each run of characters
   outside `A-Za-z0-9._-` made one dash, cut at 64; undefined when the result does not match
   `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$` (the `thisMachine` rule of `plugins/openspec/hooks/change-loop.mjs`,
@@ -113,13 +113,13 @@ matches the `:sub` Box only).
   one per guard: `mesa-7.local\n` gives `mesa-7`; `mesa-7\n` gives `mesa-7`; `mesa 7\n` gives `mesa-7`;
   `mesa-7\nother\n` gives `mesa-7`; `''`, `'  \n'`, `.local\n` and `-mesa\n` give undefined; 70 letters
   give the first 64. Check: under the run rule, the panel gate part passes.
-- [ ] 2.2 The read (AC-6): in `plugins/panel/hooks/reads.ts`, `MACHINE_LIMIT_MS = 10_000`,
+- [x] 2.2 The read (AC-6): in `plugins/panel/hooks/reads.ts`, `MACHINE_LIMIT_MS = 10_000`,
   `machineArgv = (): string[] => ['hostname']` and the function declaration `readMachine($: ReadHost,
   root: string): Promise<string | undefined>`: one `$.process.run(machineArgv(), { cwd: root, env: {
   DEVKIT_HOST: 'app' }, timeoutMs: MACHINE_LIMIT_MS })` outside the slots, `machineOf(stdout)` on exit
   0, undefined on another exit or a rejection. The file's head comment names the read. Tests: task 2.5.
   Check: under the run rule, the panel gate part passes.
-- [ ] 2.3 The machine row (AC-2, AC-3): in `plugins/panel/hooks/rows.tsx` the `line` row gains
+- [x] 2.3 The machine row (AC-2, AC-3): in `plugins/panel/hooks/rows.tsx` the `line` row gains
   `machine?: { text: string; open?: { label: string; press: Press } }`; `renderRows` draws it after the
   marks as a Box keyed `${key}:machine` (a row, `paddingLeft={2}`, the text and the press apart): a
   caption Text with the theme's dim (the mock's dim on a tint) and, with `open`, a plain Button keyed
@@ -129,7 +129,7 @@ matches the `:sub` Box only).
   `open`, `  mesa-7`; with no `machine`, no extra line; the drawn row Box `...:machine` holds the Text
   `mesa-7` and the Button labelled `Abrir`, and a line with no `machine` draws no such Box. Check: under
   the run rule, the panel gate part passes.
-- [ ] 2.4 The card (AC-2, AC-3, AC-5, AC-7): in `plugins/panel/hooks/text.ts`, `roadmap.thisMachine`
+- [x] 2.4 The card (AC-2, AC-3, AC-5, AC-7): in `plugins/panel/hooks/text.ts`, `roadmap.thisMachine`
   (`esta máquina`, `this machine`) and `roadmap.open` (`Abrir`, `Open`) in `PanelText` and both tables;
   in `plugins/panel/hooks/roadmap-panel.ts`, `RoadmapCtx` gains `machine?: string`, `openPress(id)`
   (`{ key: 'open:<id>', action: { kind: 'change', id } }`) is exported beside `changePress`, and
@@ -147,7 +147,7 @@ matches the `:sub` Box only).
   edited here. Check: under the run rule, the panel gate part passes;
   `git diff origin/main -- plugins/panel/types/index.d.ts plugins/panel/hooks/fixtures` prints nothing
   and the `stateEntryOf` and `inProgressOf` of `model.ts` are unchanged (AC-5: no new field is read).
-- [ ] 2.5 The read at open, kept in memory, drawn on the pane only (AC-2, AC-3, AC-6, AC-7): in
+- [x] 2.5 The read at open, kept in memory, drawn on the pane only (AC-2, AC-3, AC-6, AC-7): in
   `plugins/panel/hooks/register.tsx`, a module variable `let thisMachine: string | undefined` (never an
   atom of `$.state`), set by `readOnce` on an opening, after `readSessionChange` and before the board,
   to `await readMachine($, root)`; `drawnNow($, isPane = false)` puts `machine: thisMachine` in the ctx
@@ -168,13 +168,13 @@ matches the `:sub` Box only).
   pane has no `open:s` and no `change:s`. The five `panel.test.tsx` rows of the table above are edited
   here. Check: under the run rule, the panel gate part passes; `git diff origin/main --
   plugins/panel/hooks/register.tsx` adds no `$.fs.write`, `atom(` or `update(` that names the machine.
-- [ ] 2.6 The README, second part (AC-2, AC-3, AC-6): in `plugins/panel/README.md`, the roadmap panel's
+- [x] 2.6 The README, second part (AC-2, AC-3, AC-6): in `plugins/panel/README.md`, the roadmap panel's
   bullet names the machine row with `Abrir` on a card of this clone; "What it reads" adds `hostname`
   when the pane opens, with no `--lang`, beside the branch read; the closing paragraph says the
   machine's name is kept in the module's memory only and the text form prints `esta máquina` in its
   place; the opening paragraph's list of what the pane reads names this machine's name. No test asserts
   those sentences (searched `plugins/`). Check: `python3 scripts/check.py` passes.
-- [ ] 2.7 The name is in no file the change writes (AC-6): Check:
+- [x] 2.7 The name is in no file the change writes (AC-6): Check:
   `git diff origin/main -- plugins/panel openspec/changes/panels-board-extras ':(exclude)openspec/changes/panels-board-extras/.openspec.yaml' | grep '^+' | grep -cwF "$(hostname | cut -d. -f1)"`
   prints `0`, and `git ls-files --others --exclude-standard -- plugins/panel openspec/changes/panels-board-extras | xargs grep -lwF "$(hostname | cut -d. -f1)"`
   prints nothing.
