@@ -1,0 +1,63 @@
+start plugins/openspec/hooks/merge-setup.test.mjs
+=== plugins/openspec/hooks/merge-setup.test.mjs
+✔ constants: the check name, the workflow path, the ruleset name and the method fields (design D4) (0.962375ms)
+✔ workflow (this repository): the job id is the check name, with no job name and no paths filter (0.888417ms)
+✔ workflow (this repository): pull_request only, never pull_request_target, read-only token (0.3215ms)
+✔ workflow (this repository): checks out the PR head with full history and runs Node 22 (0.179125ms)
+✔ workflow (the setup template): the job id is the check name, with no job name and no paths filter (0.190791ms)
+✔ workflow (the setup template): pull_request only, never pull_request_target, read-only token (0.138458ms)
+✔ workflow (the setup template): checks out the PR head with full history and runs Node 22 (0.117042ms)
+✔ workflow (this repository): runs the checker from the checkout with --ci (0.126542ms)
+✔ workflow (the setup template): downloads the checker from chacal88/devkit/{{ref}} into $RUNNER_TEMP only and runs it from there (0.2015ms)
+✔ mergeSetup: all four facts met is ok, with the default branch and the exact gh calls (AC-6) (166.959292ms)
+✔ mergeSetup: each fact missing alone is listed with its exact text and the /devkit setup pointer (AC-6) (694.357958ms)
+✔ mergeSetup: the merge method must be allowed, per method (AC-8) (607.866541ms)
+✔ mergeSetup: several facts missing are all listed, in the table order (151.481833ms)
+✔ mergeSetup: classic branch protection naming devkit-reviews counts, by contexts or by checks[].context (427.53975ms)
+✔ mergeSetup: classic protection answering 404 or 403 is "none", not an error (456.779584ms)
+✔ mergeSetup: any other gh error fails closed as "cannot read the repository settings" (design D4) (803.559292ms)
+✔ mergeSetup: gh missing from PATH fails closed (28.107875ms)
+✔ merge-setup-at-base T1: the workflow only on origin/main answers atBase, with the same three gh calls (151.724917ms)
+✖ merge-setup-at-base T2: another fact missing beside the workflow gives no atBase (166.700083ms)
+✔ merge-setup-at-base T3: each of the three other facts missing alone, with the workflow at HEAD, gives no atBase (428.589375ms)
+✔ merge-setup-at-base T4: no origin/main ref, or one without the workflow, gives no atBase (281.321958ms)
+✔ merge-setup-at-base T5: unreadable settings with the workflow only on origin/main keep today's failure (140.920208ms)
+✔ requiredChecks: the rule and classic contexts of a branch, unique; an error object when gh fails (276.880458ms)
+✔ workflow (the setup template): deliver-check --ci and guard.mjs ci run from only the files the template downloads (105.580542ms)
+✔ release-note AC-9 boundary: deliver-check --ci and guard.mjs ci run from the three downloaded files for a noted change (141.155583ms)
+✔ guard.mjs ci with deliver-check.mjs but without merge-setup.mjs fails closed naming the missing files (53.68925ms)
+✔ gh-version 1: parseGhVersion reads only the first line (0.263875ms)
+✔ gh-version 2: parseGhVersion gives null for odd input (0.083625ms)
+✔ gh-version 3: versionOlder compares numbers and the minimum is 2.50.0 (0.081084ms)
+✔ gh-version 4: ghVersion runs gh --version once and sorts the answer (0.277834ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 29
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5166.168916
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/merge-setup.test.mjs:204:1
+✖ merge-setup-at-base T2: another fact missing beside the workflow gives no atBase (166.700083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/merge-setup.test.mjs:208:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/merge-setup.test.mjs: FAIL 5.2s
+FAIL 5.2s plugins/openspec/hooks/merge-setup.test.mjs
+suite: 1 files, 30 tests, 29 pass, 1 fail, 5.2s, concurrency 10
