@@ -248,7 +248,7 @@ archived on the base (2026-12-05).
   and `git status --short`, saved with their commands in `proof/scope.txt`. Check: the paths listed
   outside `openspec/changes/split-parts-loose-ends/` are exactly the five files named at the top of this
   plan; `openspec/config.yaml` and `plugins/openspec/hooks/change-loop.mjs` are not among them.
-- [ ] 2.5 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1 to
+- [x] 2.5 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1 to
   AC-5); its output saved as `proof/gate-evidence.txt`, and its `selected` and `suite:` lines are its own
   `pass` row in `evidence.md` (the seven files of H-5).
 
