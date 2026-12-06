@@ -1,75 +1,86 @@
-<!-- devkit-stage readiness result=passed attempt=3 commit=dcb5d9d57f797911056c0fe4aa3b76c6d471fd7c -->
+<!-- devkit-stage readiness result=passed attempt=4 commit=9221d3d00e3a73efbd13ff1a2912735d83007e15 -->
 # Readiness review: implementer-hand-off-end
 
-Paths below are relative to the repository root. `<change>` is `openspec/changes/implementer-hand-off-end`.
-Round 3. The plan was read as it stands in the worktree: `dcb5d9d5` plus uncommitted edits to `proposal.md`, `design.md`, `release.md`, `tasks.md` and the spec delta. The local `origin/main` is `4cdd24e1` and `HEAD..origin/main` is empty (nothing was fetched).
-Stage reached: ready-for-implementation.
+Paths are relative to the repository root. `<change>` is `openspec/changes/implementer-hand-off-end`.
+Round 4, a re-review after a plan revision. HEAD is `9221d3d0`. Commit `9221d3d0` added one requirement and one scenario to the end of `<change>/specs/delivery-train/spec.md` and moved its stage header to attempt 2. No other plan file changed. Nothing was fetched.
+Stage reached: ready-for-implementation (the code is already built). Only the new requirement is re-reviewed. Rounds 1 to 3 stand for the rest of the plan.
 
 ## 1. Decision
 - Status: APPROVED
 - Confidence: high
 - Ready to implement: yes
+- Plan: sha256:ffd47758a4ff
+- Release note: sha256:28ad25cae51c
+
+The plan hash is not the one in `<change>/approval.md` (`sha256:2489ce4d9dcf`), because the spec delta changed. The release note hash is unchanged. The owner's approval therefore has to be renewed on the revised plan. That is the delivery's own check, not a readiness finding.
 
 ## 2. Scope validation
 Classification: correct
 
-The scope matches `<change>/requirements.md`: two briefs, two rows, the agent and its copies, tests and a real run. The non-goals are explicit.
-
-Round 2 findings:
-- B3 (the prompt builder would reject or rewrite the new literals) is fixed. D-7 "The prompts" names the exact tokens filled, keeps `<why>`, `<one sentence>` and `<reason>` byte for byte, limits the exit-1 check accordingly and says how a missing, `null` or empty fact fills; task 1.6 says the same. A throwaway simulation of that rule on the D-1 sentence, `ROW_END` and the current rows, for the five facts, left only those three literals, each once in the brief and once in the row. The tokens of both current rows are all covered by the filling pattern.
-- The three round 2 optional items are taken up (`resolve-base-conflict` listed as left out, the tests placed in task 1.1, a read of `core.hooksPath` not counted).
+The new requirement adds no behaviour that was not already in the plan. It states in the spec what `proposal.md:30-36` and `design.md` D-3 already commit the agent text to: the base merge is committed in `resolve-base-conflict` with no other commit, and the commits that other hand-offs ask for stay as their own text says and are never pushed. The proposal says "No sentence claims the base merge is the agent's only commit", and the requirement is the spec form of that sentence. This closes the review round 1 spec finding.
 
 ## 3. Proposal review
-No findings.
+No findings. `proposal.md:34-36` matches the requirement in every term: the hand-offs named, "never pushed", and the first `## Never` bullet naming the exception.
 
 ## 4. Design review
-No findings. Claims the plan depends on, checked against the code:
-- `rejoinBrief`, `trainHeadBrief`, `BRIEFS` (`plugins/openspec/hooks/change-loop.mjs:1085-1108`) read as described; both steps and `resolve-release-conflict`, `renumber-adr` and `implement` are `tdd-implementer` rows of `ROWS` (`:1126-1137`); the fallback brief, the wrapper and `retried` are as described.
-- `FAILURE_LINE`, `subagentRun` and `handOffsOf` are in `plugins/openspec/hooks/guard.mjs` as quoted.
-- `nextStep` answers `commit` for dirty paths (`plugins/openspec/hooks/deliver-check.mjs:3224`); `gitFacts` is exported (`:326`).
-- The `fix-resolution`, `resolve-support-conflict`, `rejoin-train` and `fix-train-head` rows are in `plugins/openspec/skills/ship-change/SKILL.md` (`:89`, `:91`, `:101`, `:102`).
-- The `## Never` bullet D-3 item 4 edits is in `plugins/core/agents/tdd-implementer.md`.
-- The D-1 arrow function evaluates to the text D-1 quotes for `main`.
+No findings. D-3 items 1 to 4 and the intro paragraph of D-3 (which names `resolve-support-conflict`, `fix-resolution` and `resolve-release-conflict` as commits that must stay allowed) are what the new requirement says.
+
+Claims checked against the code:
+- `plugins/core/agents/tdd-implementer.md:13` is the opening paragraph with the exception.
+- `:103` is the `## Returns` bullet. It names `resolve-base-conflict`, `rejoin-train` and `fix-train-head`, says "in that hand-off make no other commit, never push", and then says the commits of `resolve-support-conflict` and `fix-resolution` on the support branch and the merge commit of the `resolve-release-conflict` command "stay as that text says, never pushed".
+- `:116` is the first `## Never` bullet. It names a commit a hand-off's own text asks for as the exception, "no other, and never push it".
+- The kit copy `plugins/compozy/kit/templates/agents/tdd-implementer/AGENT.md` and `.compozy/agents/tdd-implementer/AGENT.md` each hold all three of these sentences (counted by grep). The two files differ from the core one only in the front matter, which is the generated form.
+- The rows the agent text refers to exist in `plugins/openspec/skills/ship-change/SKILL.md`: `resolve-support-conflict` at `:89` (`git commit --no-edit`), `fix-resolution` at `:91` ("Commit each fix there, on the support branch"), `resolve-base-conflict` at `:103` ("commit the merge; never push").
 
 ## 5. Specs review
-No findings. `openspec validate implementer-hand-off-end --type change --strict` passes.
+No findings. `openspec validate implementer-hand-off-end --type change --strict --no-interactive` passes.
+
+The new requirement uses `SHALL`. Its scenario has one WHEN and one THEN, and the THEN is a check on text: `## Returns` and the first `## Never` bullet. Each clause of the THEN has a line of the agent to compare with:
+- `resolve-base-conflict` is among the hand-offs that commit the base merge and make no other commit: the `:103` bullet.
+- The `resolve-support-conflict` and `fix-resolution` commits on the support branch, and the `resolve-release-conflict` command's merge commit, are kept as their text says and never pushed: the last sentence of `:103`.
+- The first `## Never` bullet names the exception, never pushed: `:116`.
+
+The scenario is consistent with the three earlier requirements of the delta (they cover the two train steps) and does not repeat them. No outcome row of a decision table in `design.md` lacks a scenario.
 
 ## 6. Tasks review
-No findings. Every AC has a task and a way to verify it. The held-form regex the plan says still matches is at `plugins/openspec/hooks/delivery-train-archives.test.mjs:454`, with the three `rejoin-train` rows T1 reuses at `:436`, `:442`, `:449`. Base gates on the worktree: `node scripts/test-suite.mjs --own-files` selects no test file (8 own files, none maps to a test); `python3 scripts/check.py` and `node plugins/compozy/kit/scripts/gen-agents.mjs --check` exit 0. `release.md` reads and no task bumps a version or numbers an ADR. `rules.readiness` of `openspec/config.yaml` is met: this file is written by the readiness reviewer.
+No findings, and no task line is needed.
 
-## 7. Omission detection
-No findings. Rollback is a revert, with no data, permission or migration change.
+Coverage: the test `implementer-hand-off-end AC-1 AC-2 AC-3 T4 ...` at `plugins/openspec/hooks/release-note.test.mjs:1073` (design test table, `design.md:160`) pins each clause of the scenario, in the core agent and in its kit copy. Its `merge` constant is the whole `:103` bullet, including the sentence that names the `resolve-support-conflict`, `fix-resolution` and `resolve-release-conflict` commits. Its `never` constant is the `:116` bullet, and `opening` is the `:13` sentence. The test uses `returns.includes(line)` and `sectionOf(text, '## Never').split('\n').includes(never)`, so the lines are checked as whole lines. A change to the other-hand-off sentence or to the `Never` exception makes it fail. Tasks 1.1 (tests) and 1.4 (regeneration, which `gen-agents.mjs --check` and `gen-agents.test.mjs` hold) already carry the work. The new requirement has no AC label of its own. It falls under the ACs T4 is named for (AC-1 to AC-3), and no criterion is left without a way to be verified.
 
-## 8. Execution risks (top 5 failures)
-1. Cause: a merge that cannot be committed is left in progress and followed by `commit` (`deliver-check.mjs:3224`). Impact: a file with conflict markers may be committed. Prevention: stated in D-7 Risks, outside the requirements' scope, proposed to the owner as a roadmap line.
-2. Cause: an agent resolving a `rejoin-train` conflict writes a test, as "test first" asks, and leaves it uncommitted. Impact: C9 or C10 is not `merged-clean`. Prevention: task 1.6 stops and goes to the coordinator.
-3. Cause: the real agent ignores the new rule in one case. Impact: the texts need a plan revision. Prevention: task 1.6 runs before the gate and the review.
-4. Cause: the `claude` CLI or `--plugin-dir` loads the installed agent. Impact: the proof tests old texts. Prevention: the probe of D-7.
-5. Cause: a sibling change edits the same rows or briefs. Impact: pinned literals drift. Prevention: the "Workflow follow-up" of `tasks.md`.
+A new `tasks.md` line would be wrong here: it would stale readiness and the plan approval for no change in work. The release note reads (`packs:` with three packs, a `## ` title and a body). No task bumps a version or numbers an ADR.
 
-## 9. Mandatory fixes before implementation
-None.
+## 7. Omissions
+No findings. The new requirement adds no validation, error, permission or rollback behaviour. The refusal and failure paths are in the earlier requirements.
 
-## 10. Optional improvements (within scope)
-No findings.
+## 8. Execution-readiness test
+Missing decisions: none. Vague terms: none. Two developers cannot read the scenario differently, because each of its clauses is a line of a file with a fixed text. Major doubts: 0.
 
-## 11. Explicitly out of scope
-- [ ] Changing what the loop does after a failed merge (retry order, aborting the merge).
-- [ ] Rewording the agent's frontmatter `description` (D-4).
+## 9. Top production failures
+1. The agent text is edited and the kit copy is left behind. Prevention: T4 reads both files, and `gen-agents.mjs --check` holds the copy.
+2. A later edit drops the sentence that keeps the other hand-offs' commits. The implementer then refuses the `resolve-support-conflict` or `fix-resolution` commit its row asks for. Prevention: T4 pins the sentence and the requirement now states it.
+3. The plan hash in `approval.md` is stale after this revision. The delivery's stale-approval check will say so. Prevention: renew the owner's approval before the next review round.
+4. A Returns line that says "no other commit" is read without its hand-off scope. Prevention: the `:103` bullet says "in that hand-off", and the requirement scopes the rule to `resolve-base-conflict`.
+5. The scenario is tested only as prose, with no real run of the other hand-offs. This is accepted: the requirement is about the agent definition's text, which T4 proves, and no behaviour of the loop changes.
 
-## 12. Mandatory review questions
+## 10. False-completeness check
+No findings. The scenario is not a placeholder: its THEN names the section and the hand-offs, and a test pins each of them.
+
+## 11. Mandatory questions
 1. Is the problem objectively defined? Yes.
-2. Is the result measurable? Yes, by pinned literals and the D-7 checks.
-3. Are error behaviors defined? Yes, for a merge that cannot be committed.
-4. Are edge cases covered? Yes, with the combinations left out named in D-7 for the owner to accept.
+2. Is the result measurable? Yes, by T4.
+3. Are error behaviors defined? Yes, in the earlier requirements; this one has none.
+4. Are edge cases covered? Yes. The other hand-offs' commits are named one by one.
 5. Are dependencies clear? Yes.
-6. Are contracts defined? Yes, the shipped texts (D-1 to D-3) and the prompt filling rule (D-7).
-7. Can two developers interpret this differently? No material point found.
-8. Are any decisions implicit instead of written? None found.
-9. Do the tasks fully deliver the intended outcome? Yes.
-10. What will be discovered too late if implementation starts now? Nothing identified; the agent's behaviour is proven at task 1.6, before the gate.
+6. Are contracts defined? Yes, the text of three lines of the agent.
+7. Can two developers interpret this differently? No.
+8. Are any decisions implicit? No.
+9. Do the tasks fully deliver the intended outcome? Yes, with 1.1 and 1.4 as they are.
+10. What will be discovered too late? Nothing found; the plan approval hash has to be renewed (section 1).
+
+## 12. Findings
+No open findings. Blockers: 0.
 
 ## 13. Final conclusion
-- Can we start? Yes, after the owner's plan approval, which includes the cases D-7 leaves out.
-- What must be fixed? Nothing.
-- Main risk if ignored? Not applicable; the residual risk is the failed-merge path of section 8, item 1.
+- Can we start? Yes. The code is built; the revised plan can go back to the owner and then to review round 2.
+- What must be fixed? Nothing in the plan. The owner's approval must be renewed on `sha256:ffd47758a4ff`.
+- Main risk if ignored? A stale approval hash stops the delivery check at the plan-approval step.
