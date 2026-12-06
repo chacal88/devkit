@@ -119,24 +119,24 @@ lines differ from this list is a finding for the plan before the gate counts.
 
 ## 1. Phase 1: the recipe, its test and its map entries
 
-- [ ] 1.1 Merge `origin/main` after `git fetch origin` (H-1); check: the merge is clean, and
+- [x] 1.1 Merge `origin/main` after `git fetch origin` (H-1); check: the merge is clean, and
   `git diff --stat ORIG_HEAD HEAD -- CONTRIBUTING.md plugins/openspec/schemas openspec/schemas scripts/test-map.json scripts/test-suite.mjs scripts/check.py plugins/openspec/hooks/flow-check.test.mjs plugins/openspec/hooks/test-suite.test.mjs`
   is empty, or `proposal.md` and this file are corrected in the merge commit.
-- [ ] 1.2 Write `plugins/openspec/hooks/forced-failure-recipe.test.mjs` and its `scripts/test-map.json`
+- [x] 1.2 Write `plugins/openspec/hooks/forced-failure-recipe.test.mjs` and its `scripts/test-map.json`
   entries (H-5) (AC-1, AC-2, AC-3); check, red half of test-first: `env TMPDIR=/var/tmp node scripts/test-suite.mjs plugins/openspec/hooks/forced-failure-recipe.test.mjs`
   exits non-zero with the AC-1 and AC-2 tests failing and the AC-3 test passing, output saved as
   `proof/red.txt`.
-- [ ] 1.3 Insert the `CONTRIBUTING.md` paragraph of H-3 (AC-1); check: `grep -c "second top-level .context:. key" CONTRIBUTING.md`
+- [x] 1.3 Insert the `CONTRIBUTING.md` paragraph of H-3 (AC-1); check: `grep -c "second top-level .context:. key" CONTRIBUTING.md`
   prints 1, and the paragraph sits between "Each case of an agent's real run" and "An acceptance
   criterion states only".
-- [ ] 1.4 Insert the line of H-4 into both plugin templates and run `install-schemas.sh .` (AC-2); check:
+- [x] 1.4 Insert the line of H-4 into both plugin templates and run `install-schemas.sh .` (AC-2); check:
   `diff -r plugins/openspec/schemas openspec/schemas` prints nothing, `head -1` of each template is
   still `<!-- devkit-stage tasks result=pending attempt=1 commit=none -->`, and `git status --short`
   shows only the four template files besides this phase's other files.
-- [ ] 1.5 Green: `env TMPDIR=/var/tmp node scripts/test-suite.mjs plugins/openspec/hooks/forced-failure-recipe.test.mjs plugins/openspec/hooks/flow-check.test.mjs`
+- [x] 1.5 Green: `env TMPDIR=/var/tmp node scripts/test-suite.mjs plugins/openspec/hooks/forced-failure-recipe.test.mjs plugins/openspec/hooks/flow-check.test.mjs`
   exits 0 (AC-1, AC-2, AC-3), output saved as `proof/green.txt`; then commit the test, the map, the
   paragraph and the four templates together (`docs(openspec): ...`, conventional).
-- [ ] 1.6 Phase 1 gate: `node scripts/test-suite.mjs --own-files --direct` and `python3 scripts/check.py`
+- [x] 1.6 Phase 1 gate: `node scripts/test-suite.mjs --own-files --direct` and `python3 scripts/check.py`
   exit 0 (AC-4 for the direct tier); the run's `tier: direct`, `selected` and `suite:` lines match
   H-6 and are saved as `proof/gate-1.txt`.
 
