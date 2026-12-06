@@ -21,3 +21,26 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: conductor-real-run-write-refused, round 2
+
+Path: agents · range `5cd90fd80310e7dffa28f77b5cfc852bac15586e..4fda299de8685783ee4da697c1f882f7d1ee36e5` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 4fda299 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 4fda299 |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Path: agents (the turn was not typed by the owner, so the Workflow path does not apply).
+
+## Next
+Ready to ship.
