@@ -17,7 +17,7 @@
 ## Round 33: follow-ups of adr-0039-number-line
 - [x] adr-stale-number-lines (after: adr-0039-number-line) — found by adr-0039-number-line's plan (2026-12-04): `docs/adr/0036-a-change-runs-only-the-tests-its-files-map-to.md`, `docs/adr/0037-fast-suite.md`, `docs/adr/0038-fast-suite-own-files-by-content.md` and `docs/adr/0044-helper-conductor.md` (a second `Number:` item) are numbered and still say `Number: none`; each states its number and how it was given, from the commit that numbered it, and 0044 keeps one `Number:` item.
 - [x] commit-trailer-block (after: adr-0039-number-line) — found by adr-0039-number-line's delivery (2026-12-04): commit `28d81045`, written by `devkit-core:commit-and-pr`, has its `Co-Authored-By` line directly under the body's last paragraph, so git reads no trailer. The commit agent separates the caller's trailers with a blank line and checks them with `git log --format=%(trailers)`, with a test of the rule in the suite that owns the agent's text.
-- [ ] lite-plan-approval (after: adr-0039-number-line) — found by adr-0039-number-line (2026-12-04): the `devkit-lite` loop asks no plan approval at any point, while `CLAUDE.md` (Gates) says the owner approves the plan before `implement`; the approval of that change was given only in conversation and no file records it. Decide whether the short script records an approval or the rule is reworded.
+- [x] lite-plan-approval (after: adr-0039-number-line) — found by adr-0039-number-line (2026-12-04): the `devkit-lite` loop asks no plan approval at any point, while `CLAUDE.md` (Gates) says the owner approves the plan before `implement`; the approval of that change was given only in conversation and no file records it. Decide whether the short script records an approval or the rule is reworded.
 - [x] commit-message-from-diff (after: project-archive-rewrite-links) — found by project-archive-rewrite-links' commit `c78fc4fe` (2026-12-04): `devkit-core:commit-and-pr` wrote the body of a pre-review commit from the change id, describing release notes and ADR citations the change never touched. The commit step reads `git diff --cached` and the change's `proposal.md` before writing the message, never from the change id.
 
 ## Round 36: follow-ups of train-ci-citation-allowlist
@@ -87,3 +87,6 @@
 
 ## Round 55: follow-ups of checker-fence-reader
 - [ ] suite-tmpdir-nested-root: `node scripts/test-suite.mjs` checks the 71-byte limit on the nested run roots of a test too, and prints one line naming the `TMPDIR` to shorten when a run would exceed it
+
+## Round 58: follow-ups of lite-plan-approval
+- [ ] lite-plan-approval-loose-ends (after: lite-plan-approval) — found by the reviews of lite-plan-approval (2026-12-06): `plugins/openspec/schemas/devkit-lite/schema.yaml` is still version 2 while its `flow.json` is 3, `byPlan` is threaded by hand at four call sites, no guard test pins an APPROVED approval whose `Plan:` line is stale, and the CompozyOS ask path is proved only by real-run case 8a. Bump the version, pass `byPlan` from one helper, and add both tests. Tests: `plugins/openspec/hooks/guard.test.mjs`.

@@ -30,6 +30,7 @@ In a project that opted in, a write by the `e2e-tester` agent to a file outside 
 `.claude/` SHALL follow the full script's readiness gate and, past it, be allowed only for a test
 file: a path with a folder named `test`, `tests`, `__tests__`, `e2e`, `spec`, `specs`, `cypress` or
 `playwright`, or a file name in a test form. Any other such write SHALL be refused with the reason.
+On the short script the E2E tester's writes SHALL follow only its plan-approval gate.
 
 #### Scenario: An E2E test after the approved readiness
 - **WHEN** the E2E tester writes `e2e/export.spec.ts` in a `devkit` change whose `readiness.md` says `- Status: APPROVED`
@@ -48,8 +49,12 @@ file: a path with a folder named `test`, `tests`, `__tests__`, `e2e`, `spec`, `s
 - **THEN** the write is refused with the reason product code is refused today
 
 #### Scenario: On a script without a readiness stage
-- **WHEN** the E2E tester writes `src/export.ts` in a change on `devkit-lite`
+- **WHEN** the E2E tester writes `src/export.ts` in a change on `devkit-lite` that records flow version 1 or 2, or records none, or that records flow version 3 and whose `approval.md` says `- Status: APPROVED`
 - **THEN** the guard does not limit the E2E tester's writes
+
+#### Scenario: On the short script before its plan approval
+- **WHEN** the E2E tester writes `e2e/export.spec.ts` in a `devkit-lite` change that records flow version 3 and has no `approval.md` saying `- Status: APPROVED`
+- **THEN** the write is refused, and the reason names the missing plan approval
 
 ### Requirement: Product code stays the implementer's
 On the full script, past the approved readiness, a write to a file outside `openspec/` and
