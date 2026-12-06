@@ -3085,6 +3085,104 @@ test('loop-place-and-evidence-followups AC-6 with several active changes an unre
   assert.match(r.err, /several active OpenSpec changes \(one, two\)/);
 });
 
+// train-pr-typed-and-roadmap-line: the owner's roadmap-line pull request (a head that differs from the base only by roadmap files) is judged by that, not by the active changes' reviews.
+// Invariant: the head's changed files are all `isRoadmapFile`; an empty diff, any other file, an unreadable comparison or a head that does not exist keep today's judgement. Layer: guard hook, `gh pr create`.
+function roadmapBranchWith(root, name, files, { origin = true } = {}) {
+  if (origin) gitIn(root, 'update-ref', 'refs/remotes/origin/main', 'main');
+  gitIn(root, 'switch', '-c', name);
+  if (Object.keys(files).length) { put(root, files); commitAll(root, `branch ${name}`); }
+  gitIn(root, 'switch', 'main');
+}
+const ROADMAP_PR = (head) => `gh pr create --base main --head ${head} --title t --body b`;
+const SEVERAL = /several active OpenSpec changes \(item-g, item-k\)/;
+
+test('roadmap line pr: a head that changes only roadmap files opens its pull request with two, one or no active change', () => {
+  for (const [label, changes] of Object.entries(activeSets)) {
+    const root = projectOf(changes);
+    roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n', 'openspec/roadmap.md': '# r2\n' });
+    assert.equal(prAs(root, ROADMAP_PR('roadmap-line')).code, 0, `${label} active`);
+  }
+});
+
+test('roadmap line pr: the head from -H, --head= and <owner>:<branch> is judged by its files too', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  for (const flag of ['-H roadmap-line', '--head=roadmap-line', '--head me:roadmap-line']) {
+    assert.equal(prAs(root, `gh pr create --base main ${flag} --title t --body b`).code, 0, flag);
+  }
+});
+
+test('roadmap line pr: one file outside the roadmap files keeps the several-changes refusal and, with one active change, the review refusal', () => {
+  const two = projectOf(activeSets.two);
+  roadmapBranchWith(two, 'mixed', { 'openspec/roadmaps/coordinator.md': '# r\n', 'README.md': 'x\n' });
+  const r = prAs(two, ROADMAP_PR('mixed'));
+  assert.equal(r.code, 2);
+  assert.match(r.err, SEVERAL);
+  const one = projectOf(activeSets.one);
+  roadmapBranchWith(one, 'mixed', { 'openspec/roadmaps/coordinator.md': '# r\n', 'README.md': 'x\n' });
+  const o = prAs(one, ROADMAP_PR('mixed'));
+  assert.equal(o.code, 2);
+  assert.match(o.err, /change "item-g": review not approved/);
+});
+
+test('roadmap line pr: a file that only looks like a roadmap file is not one (a nested path, another folder, a non-markdown file)', () => {
+  for (const file of ['openspec/roadmaps/sub/x.md', 'docs/roadmap.md', 'openspec/roadmaps/x.txt']) {
+    const root = projectOf(activeSets.two);
+    roadmapBranchWith(root, 'looks', { [file]: '# r\n' });
+    assert.match(prAs(root, ROADMAP_PR('looks')).err, SEVERAL, file);
+  }
+});
+
+test('roadmap line pr: the diff is taken against the merge base, so a main that moved on after the branch was cut does not count as a change of the head', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  put(root, { 'README.md': 'moved on\n' });
+  commitAll(root, 'main moves on');
+  gitIn(root, 'update-ref', 'refs/remotes/origin/main', 'main');
+  assert.equal(prAs(root, ROADMAP_PR('roadmap-line')).code, 0);
+});
+
+test('roadmap line pr: with no --head the checked-out branch is the head', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  gitIn(root, 'switch', 'roadmap-line');
+  assert.equal(prAs(root, 'gh pr create --base main --title t --body b').code, 0, 'a roadmap-only branch');
+  const mixed = projectOf(activeSets.two);
+  roadmapBranchWith(mixed, 'mixed', { 'openspec/roadmaps/coordinator.md': '# r\n', 'README.md': 'x\n' });
+  gitIn(mixed, 'switch', 'mixed');
+  assert.match(prAs(mixed, 'gh pr create --base main --title t --body b').err, SEVERAL, 'a mixed branch');
+});
+
+test('roadmap line pr: a file renamed into a roadmap file still counts as a change of its old path', () => {
+  const root = projectOf(activeSets.two);
+  put(root, { 'notes.md': 'a note long enough to be seen as the same file after a move\n' });
+  commitAll(root, 'add a note');
+  gitIn(root, 'update-ref', 'refs/remotes/origin/main', 'main');
+  gitIn(root, 'switch', '-c', 'moved');
+  mkdirSync(join(root, 'openspec/roadmaps'), { recursive: true });
+  gitIn(root, 'mv', 'notes.md', 'openspec/roadmaps/coordinator.md');
+  commitAll(root, 'move the note into a roadmap');
+  gitIn(root, 'switch', 'main');
+  assert.match(prAs(root, ROADMAP_PR('moved')).err, SEVERAL);
+});
+
+test('roadmap line pr: an empty diff keeps the several-changes refusal', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'empty', {});
+  const r = prAs(root, ROADMAP_PR('empty'));
+  assert.equal(r.code, 2);
+  assert.match(r.err, SEVERAL);
+});
+
+test('roadmap line pr: a comparison that cannot be read (no origin default branch, or a head that does not exist) keeps the several-changes refusal', () => {
+  const noOrigin = projectOf(activeSets.two);
+  roadmapBranchWith(noOrigin, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' }, { origin: false });
+  assert.match(prAs(noOrigin, ROADMAP_PR('roadmap-line')).err, SEVERAL, 'no origin/main');
+  const noHead = projectOf(activeSets.two);
+  roadmapBranchWith(noHead, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  assert.match(prAs(noHead, ROADMAP_PR('no-such-branch')).err, SEVERAL, 'no such head');
+});
+
 // implementer-hand-off-end D-5. Invariant: FAILURE_LINE reads the word `failure` at the start of a line, whatever sentence follows it, and a `success`
 // line with a sentence as no failure. Layer: `subagentRun` of guard.mjs. Suite: guard.
 const runEndingIn = (text) => {
