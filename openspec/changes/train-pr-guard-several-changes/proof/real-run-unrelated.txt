@@ -1,0 +1,102 @@
+# Refusals for an unrelated rule (git push --force origin main: `git push origin main` is not refused by the guard in this setup, so the force-push rule is used), before and after the edit.
+# The last run of each part is the train/3 worktree with a valid record: its exit 0 (and, in the train runs of real-run-after.txt, the exit 2 of train/4 raised inside judgeTrainHeads) shows the process waited for the promise of the import.
+
+# PART 1: before, sh real-run.sh <plan-base guard.mjs, the working tree before the edit> unrelated
+# setup in /private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U (outside the repository), real git: git version 2.50.1 (Apple Git-155)
++ git init -q -b main /private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/clone
++ cd /private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/clone
++ mkdir -p openspec/changes/item-g openspec/changes/item-k
++ printf 'schema: devkit\n'
++ printf 'schema: devkit\n'
++ printf 'schema: devkit\n'
++ git add -A
++ git commit -q -m initial
++ git switch -q -c train/3
++ mkdir -p openspec/changes/archive openspec/trains
++ mv openspec/changes/item-g openspec/changes/archive/2026-12-06-item-g
++ mv openspec/changes/item-k openspec/changes/archive/2026-12-06-item-k
++ printf '<!-- devkit-train n=3 base=main result=passed -->\n\n## Boarded\n\n| Order | Kind | Change | Pull request | Head | Boarded at |\n| --- | --- | --- | --- | --- | --- |\n| 1 | change | `item-g` | #81 | `1111111111111111111111111111111111111111` | 2026-12-06T10:00:00Z |\n'
++ git add -A
++ git commit -q -m 'train 3'
++ git switch -q main
++ git switch -q -c train/4
++ mkdir -p openspec/changes/archive
++ mv openspec/changes/item-g openspec/changes/archive/2026-12-06-item-g
++ mv openspec/changes/item-k openspec/changes/archive/2026-12-06-item-k
++ git add -A
++ git commit -q -m 'train 4'
++ git switch -q main
++ git worktree add -q /private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/wt3 train/3
++ git worktree add -q /private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/wt4 train/4
++ ls /private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/clone/.git/devkit
+ls: /private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/clone/.git/devkit: No such file or directory
++ set +x
+## clone: an unrelated rule (git push --force origin main)
+
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/clone","tool_name":"Bash","tool_input":{"command":"git push --force origin main"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+stdout: 
+stderr: devkit guard: blocked: force push (use --force-with-lease on your own branch). If you really need it, ask the user to run it.
+# exit 2
+## clone: the unrelated segment and the train head in one command
+
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/clone","tool_name":"Bash","tool_input":{"command":"git push --force origin main && gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+stdout: 
+stderr: devkit guard: blocked: force push (use --force-with-lease on your own branch). If you really need it, ask the user to run it.
+# exit 2
+## train/3 worktree: the train head with a record, to show the verdict waits for the import
+
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/wt3","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+stdout: 
+stderr: 
+# exit 0
+# exit 0
+
+# PART 2: after, sh real-run.sh plugins/openspec/hooks/guard.mjs unrelated
+# setup in /private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL (outside the repository), real git: git version 2.50.1 (Apple Git-155)
++ git init -q -b main /private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/clone
++ cd /private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/clone
++ mkdir -p openspec/changes/item-g openspec/changes/item-k
++ printf 'schema: devkit\n'
++ printf 'schema: devkit\n'
++ printf 'schema: devkit\n'
++ git add -A
++ git commit -q -m initial
++ git switch -q -c train/3
++ mkdir -p openspec/changes/archive openspec/trains
++ mv openspec/changes/item-g openspec/changes/archive/2026-12-06-item-g
++ mv openspec/changes/item-k openspec/changes/archive/2026-12-06-item-k
++ printf '<!-- devkit-train n=3 base=main result=passed -->\n\n## Boarded\n\n| Order | Kind | Change | Pull request | Head | Boarded at |\n| --- | --- | --- | --- | --- | --- |\n| 1 | change | `item-g` | #81 | `1111111111111111111111111111111111111111` | 2026-12-06T10:00:00Z |\n'
++ git add -A
++ git commit -q -m 'train 3'
++ git switch -q main
++ git switch -q -c train/4
++ mkdir -p openspec/changes/archive
++ mv openspec/changes/item-g openspec/changes/archive/2026-12-06-item-g
++ mv openspec/changes/item-k openspec/changes/archive/2026-12-06-item-k
++ git add -A
++ git commit -q -m 'train 4'
++ git switch -q main
++ git worktree add -q /private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/wt3 train/3
++ git worktree add -q /private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/wt4 train/4
++ ls /private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/clone/.git/devkit
+ls: /private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/clone/.git/devkit: No such file or directory
++ set +x
+## clone: an unrelated rule (git push --force origin main)
+
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/clone","tool_name":"Bash","tool_input":{"command":"git push --force origin main"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+stdout: 
+stderr: devkit guard: blocked: force push (use --force-with-lease on your own branch). If you really need it, ask the user to run it.
+# exit 2
+## clone: the unrelated segment and the train head in one command
+
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/clone","tool_name":"Bash","tool_input":{"command":"git push --force origin main && gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+stdout: 
+stderr: devkit guard: blocked: force push (use --force-with-lease on your own branch). If you really need it, ask the user to run it.
+# exit 2
+## train/3 worktree: the train head with a record, to show the verdict waits for the import
+
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/wt3","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+stdout: 
+stderr: 
+# exit 0
+# exit 0

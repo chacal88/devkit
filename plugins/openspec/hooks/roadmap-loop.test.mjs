@@ -21,7 +21,7 @@ import {
   sessionAct, githubAct, blockedAct, archivedAct, FLYING, say, changesOf, rowAt, LOOP_FILE, inFlight, picture, LK_SESSION, lkSandbox, lkStored,
   lkCommandText, lkTyped, lkPlain, lkSkillBody, lkAssistant, lkResult, lkMarker, lkChangeMarker, lkTranscript, lkRun, RUNNING, lkBase, lkStopInput,
   lkAgentInput, BRIEF, PLANNER_TYPE, UP_TO_TASKS, UP_TO_READINESS, lkProject, LK_ENV, lkOpts, withTmp, recordOf, nothingRecorded, stopOf, agentOf,
-  lkHook, lkEdit, lkBash,
+  lkHook, lkEdit, lkBash, openspecFailingFor,
 } from './roadmap-loop-fixtures.mjs';
 import { fakeGitFile, realGit, spawnNode } from '../../../scripts/git-fake.mjs';
 
@@ -1391,6 +1391,74 @@ test('roadmap-loop lock stop: RS5 any error lets the stop through and records no
     nothingRecorded(tmp);
   }
   assert.equal(stopOf(root, lkRun(1)).d.decision, 'refuse', 'the same fixture with a good run file is refused');
+});
+
+// ---------------------------------------------------------------- an own line whose next step cannot be read (board-survives-unreadable-line)
+
+// Invariant: an open line whose next action throws a LoopUsageError or a FlowUsageError keeps its place in a run that records no task, gets no stage and
+// no start, and is announced once as blocked; the stop lock then decides over the other lines; any other error still stops `next` and lets the lock
+// through (RS5). Layer: roadmap-loop.mjs#nextCmd through #main, and #roadmapStopDecision. Suite: roadmap-loop.
+const UNREAD_ERROR = 'injected loop failure';
+const unreadBlocked = (key) => say(key, { id: 'x', why: 'unreadable', error: UNREAD_ERROR });
+const omitStamps = ({ announced, updatedAt, ...rest }) => rest;
+
+test('unreadable-line AC-5 next with one place keeps the unreadable line\'s place and starts nothing', () => {
+  const root = lkProject(['[ ] x', '[ ] b'], { x: {} });
+  putRun(root, { places: 1 });
+  const before = stateOf(root);
+  const openspec = openspecFailingFor(root, 'x', new LoopUsageError(UNREAD_ERROR));
+  const r = doNext(root, [], { openspec });
+  assert.ok(openspec.calls > 0, 'the injected openspec was never called for x');
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const d = jsonOf(r.stdout);
+  assert.deepEqual([d.actions, d.open], [[], ['x']]);
+  assert.ok(d.lines.includes(unreadBlocked('roadmap-blocked')), JSON.stringify(d.lines));
+  assert.equal(d.lines.some((l) => l.includes('Started')), false, 'nothing is started');
+  const after = omitStamps(stateOf(root));
+  assert.deepEqual(Object.fromEntries(Object.keys(omitStamps(before)).filter((k) => k !== 'holding').map((k) => [k, after[k]])), Object.fromEntries(Object.entries(omitStamps(before)).filter(([k]) => k !== 'holding')), 'the run file keeps what it held (the read adds only its defaults)');
+  assert.deepEqual([after.inflight, after.claims, after.holds, after.queued], [{}, {}, {}, {}]);
+});
+
+test('unreadable-line AC-5 next with two places starts the ready line and nothing on the unreadable one', () => {
+  const root = lkProject(['[ ] x', '[ ] b'], { x: {} });
+  putRun(root, { places: 2 });
+  const openspec = openspecFailingFor(root, 'x', new LoopUsageError(UNREAD_ERROR));
+  const r = doNext(root, [], { openspec });
+  assert.ok(openspec.calls > 0, 'the injected openspec was never called for x');
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const d = jsonOf(r.stdout);
+  assert.deepEqual(d.actions.map((a) => [a.change, a.kind]), [['b', 'start']]);
+  assert.ok(d.lines.includes(unreadBlocked('roadmap-blocked-others')), JSON.stringify(d.lines));
+});
+
+test('unreadable-line AC-4 next stops with another error of an own line\'s next action', () => {
+  const root = lkProject(['[ ] x', '[ ] b'], { x: {} });
+  putRun(root, { places: 2 });
+  const openspec = openspecFailingFor(root, 'x', new TypeError('injected openspec failure'));
+  const r = doNext(root, [], { openspec });
+  assert.ok(openspec.calls > 0, 'the injected openspec was never called for x');
+  assert.equal(r.code, 3, r.stdout + r.stderr);
+  assert.match(r.stdout + r.stderr, /injected openspec failure/);
+});
+
+test('unreadable-line AC-5 stop lock: an unreadable line and another ready refuses once naming the ready one', () => {
+  const root = lkProject(['[ ] x', '[ ] b'], { x: {}, b: {} });
+  putRun(root, { places: 2 });
+  const openspec = openspecFailingFor(root, 'x', new LoopUsageError(UNREAD_ERROR));
+  const { d, tmp } = stopOf(root, lkRun(2), { opts: { openspec } });
+  assert.ok(openspec.calls > 0, 'the injected openspec was never called for x');
+  assert.deepEqual([d.decision, d.why, d.change], ['refuse', 'stage-ready', 'b']);
+  assert.deepEqual(recordOf(tmp), { key: `roadmap:b:agent:${progressOf(root, 'b')}` });
+});
+
+test('unreadable-line guard: the stop lock lets the stop through when an own line fails with another error', () => {
+  const root = lkProject(['[ ] x', '[ ] b'], { x: {}, b: {} });
+  putRun(root, { places: 2 });
+  const openspec = openspecFailingFor(root, 'x', new TypeError('injected openspec failure'));
+  const { d, tmp } = stopOf(root, lkRun(2), { opts: { openspec } });
+  assert.ok(openspec.calls > 0, 'the injected openspec was never called for x');
+  assert.deepEqual([d.decision, d.why], ['allow', 'error']);
+  nothingRecorded(tmp);
 });
 
 // ---------------------------------------------------------------- the hand-off lock (D-11 RH0 to RH5)

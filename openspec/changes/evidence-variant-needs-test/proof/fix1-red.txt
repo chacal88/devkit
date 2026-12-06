@@ -1,0 +1,101 @@
+start plugins/openspec/hooks/deliver-check-records.test.mjs
+=== plugins/openspec/hooks/deliver-check-records.test.mjs
+✔ release-note AC-2 row N7: without origin/<base> the release is never judged and the reason names the fetch (97.986211ms)
+✔ release-note AC-12 row A1: a note changed after the approval asks the owner again, with no task ticked and with tasks ticked (149.182449ms)
+✔ release-note AC-12 row A1: a note added after an approval that recorded none asks the owner again (34.497284ms)
+✔ release-note AC-12 row A1: a change with no note keeps its approval object and its steps, with or without the key (106.282068ms)
+✔ release-note AC-12 approval: approvalState reads devkit.release_tag itself, and a folder outside a project gets no note keys (24.689874ms)
+✔ release-note AC-4 staleness: the step's commit leaves the evidence and the approved reviews current (104.444642ms)
+✔ release-note AC-5 staleness: a commit that numbers the ADR and also edits a sentence stales the records naming the file (46.975638ms)
+✔ release-note AC-5 staleness: a citation changed to another ADR's number stales the records, the masked text differs (60.20257ms)
+✔ release-note AC-4 staleness: a test literal renumbered by hand stales the evidence (58.569582ms)
+✔ release-note AC-4 staleness: a rejected review stays stale across the step's commit, an approved one does not (40.208073ms)
+✔ release-note AC-4 staleness: an approved review with an undisposed [important] finding is stale across the step's commit (40.331801ms)
+✔ release-note AC-4 staleness: an approved review with a refuted finding is current across the step's commit (44.173384ms)
+✔ release-note AC-4 staleness: a change with no note is judged as before, the same commit stales its records (50.942981ms)
+✔ release-note AC-4 staleness: the step run again after the base numbered another ADR renumbers the change's record and leaves the records current (494.579482ms)
+✔ release-note AC-4 staleness: the step run on a merge by hand holding two records numbered 0002, the base citing its own in the step's form on the line of the change's, leaves the records current (453.604648ms)
+✔ release-note AC-5 staleness: a citation a person changes on a merge by hand holding two records numbered 0002 still stales the records (261.787606ms)
+✔ release-note AC-4 staleness: a consumer's step commit leaves tasks, acceptance and approved reviews current (236.025416ms)
+✔ release-note AC-5 staleness: a citation of the change's own record moved to another record's number on the base merge still stales (57.163351ms)
+✔ release-note AC-4 staleness: without the setting the same commit stales the records (34.434725ms)
+✔ coordinator-loop-fixes AC-1 T13 readDeclared: a missing file gives no steps and no error (0.519222ms)
+✔ coordinator-loop-fixes AC-1 T14 readDeclared: an empty file gives no steps and an error (0.652884ms)
+✔ coordinator-loop-fixes AC-1 T15 readDeclared: unparsable JSON, a non-object, version 2 and a non-array steps each give an error (1.077916ms)
+✔ coordinator-loop-fixes AC-1 T16 readDeclared: an entry with an unknown key is skipped, the others kept (0.60632ms)
+✔ coordinator-loop-fixes AC-7 T32 nextStep: FAIL (round 2/2) with a current rejection and a limit of 3 is fixed, not a deadlock (0.64796ms)
+✔ coordinator-loop-fixes AC-7 T33 nextStep: with a limit of 3 the rejected review, stale after the fix, runs as round 3 with its limit (0.542292ms)
+✔ coordinator-loop-fixes AC-7 T34 nextStep: FAIL (round 3/3) with a current rejection is the deadlock, after round 3 (0.306592ms)
+✔ coordinator-loop-fixes AC-7 T35 nextStep: with no roundLimit a review after round 1 carries no limit key, and the deadlock says round 2 (0.465429ms)
+✔ coordinator-loop-fixes AC-7 T37 collectState: the round limit counts only the review-scope rounds the owner authorized (95.621619ms)
+✔ coordinator-loop-fixes AC-7 T113 REVIEW_ROUNDS is the review ceiling of both shipped flows (0.601423ms)
+✔ coordinator-loop-fixes AC-7 T141 collectState: an uncommitted declared.json is no plan fix but still a dirty change folder (48.911512ms)
+✔ coordinator-loop-fixes AC-8 T51 planDigest: ticking a task ([x], [X], [ x]) leaves it equal (4.361894ms)
+✔ coordinator-loop-fixes AC-8 T52 planDigest: an edit of design.md, of proposal.md, of a spec delta, and a new task line each change it (4.190906ms)
+✔ coordinator-loop-fixes AC-8 T53 planDigest: evidence.md, review.md, reviews/x.md and declared.json leave it equal (2.172239ms)
+✔ coordinator-loop-fixes AC-8 T54 planDigest: a missing design.md and an empty one differ; no specs/ folder adds nothing (3.152258ms)
+✔ coordinator-loop-fixes AC-8 T55 planRevision: no - Plan: line gives changed false; an equal one false; a different one true (2.086594ms)
+✔ coordinator-loop-fixes AC-8 T56 nextStep: a started change whose approval records another plan stops for the approval, with its plan (0.440746ms)
+✔ coordinator-loop-fixes AC-8 T94 nextStep on a devkit-lite change: state.plan is null and no stop-plan-approval is given (29.06521ms)
+✔ coordinator-loop-fixes AC-9 T62 parseTasks: Conductor: at the start is marked; mid-sentence is not; a Gate: task is not (0.329858ms)
+✔ coordinator-loop-fixes AC-9 T63 readPhases: conductor lists the open marked ids; [] when none (10.945422ms)
+✔ coordinator-loop-fixes AC-9 T64 nextStep: a phase whose first open task is marked gives conductor-task with the leading marked ids (0.390408ms)
+✔ coordinator-loop-fixes AC-9 T65 nextStep: an unmarked task before a marked one gives implement with stopAt (0.269ms)
+✔ coordinator-loop-fixes AC-9 T66 nextStep: no marked task gives implement with exactly { phase } (0.548985ms)
+✔ coordinator-loop-fixes AC-9 T67 an unticked marked task holds the gate and is listed unticked by tasksItem; ticked, the gate follows (16.164632ms)
+✔ coordinator-loop-fixes AC-18 T125 headInBase: a head equal to or behind origin/main is in the base; a head of its own, or no head, base or ref, is not (46.122537ms)
+✔ coordinator-loop-fixes AC-18 T126 ownFiles with the head in the base is null, as before; with the head ahead it is the own-files object (26.37843ms)
+✔ coordinator-loop-fixes AC-18 T131 prItem (merge): a merged pull request on a branch advanced into the base is met; a head of its own still blocks (35.401654ms)
+✔ coordinator-loop-fixes AC-12 T74 pr-verifier.md names the proof/ folder and no longer says "the only file you write" (0.610876ms)
+✖ evidence-variant-needs-test AC-1 AC-4 T1 change-planner and its copies name a proof for each variant of a criterion (2.077156ms)
+✔ evidence-variant-needs-test AC-2 AC-4 T2 pr-verifier and its copies need a proof that exercises each variant (4.380541ms)
+✖ evidence-variant-needs-test AC-3 AC-4 T3 pr-verifier and its copies record each variant in one row with the worst result (0.725241ms)
+✔ selective-tests-by-map-2 AC-4 T-27 ownDiffPaths is the committed diff off the base, the release files out (36.158068ms)
+✔ selective-tests-by-map-2 AC-4 T-27 branchOwnPaths gives the committed and the dirty paths together, release files out, sorted (210.16032ms)
+✔ selective-tests-by-map-2 AC-4 T-27 branchOwnPaths of a head inside origin/<base> is the dirty paths only (354.151254ms)
+✔ selective-tests-by-map-2 AC-4 T-27 branchOwnPaths gives its reason when no base branch, no origin/<base>, no commit or no merge base (864.318063ms)
+✔ review-owner-rounds AC-3 the owner command reads declared.json as readDeclared does (9.165684ms)
+✔ review-owner-rounds AC-1 readReviewMd reads the section's own Consensus line, not the owner's words (22.340862ms)
+ℹ tests 56
+ℹ suites 0
+ℹ pass 54
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4450.272432
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/deliver-check-records.test.mjs:657:1
+✖ evidence-variant-needs-test AC-1 AC-4 T1 change-planner and its copies name a proof for each variant of a criterion (2.077156ms)
+  AssertionError [ERR_ASSERTION]: plugins/core/agents/change-planner.md names the row of a shared test
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/evidence-variant-needs-test/plugins/openspec/hooks/deliver-check-records.test.mjs:669:46)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-records.test.mjs:696:1
+✖ evidence-variant-needs-test AC-3 AC-4 T3 pr-verifier and its copies record each variant in one row with the worst result (0.725241ms)
+  AssertionError [ERR_ASSERTION]: plugins/core/agents/pr-verifier.md names the failing last cell under Method
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/evidence-variant-needs-test/plugins/openspec/hooks/deliver-check-records.test.mjs:717:47)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/deliver-check-records.test.mjs: FAIL 4.5s
+FAIL 4.5s plugins/openspec/hooks/deliver-check-records.test.mjs
+suite: 1 files, 56 tests, 54 pass, 2 fail, 4.5s, concurrency 6

@@ -1,0 +1,10 @@
+ba9aab854a35082c35ac5a4b7ea215725118cb91
+?? openspec/changes/demo/evidence.md
+?? openspec/changes/demo/proof/
+./CLAUDE.md
+./openspec/changes/demo/evidence.md
+./openspec/changes/demo/proof/node-test.txt
+./openspec/changes/demo/proposal.md
+./openspec/changes/demo/tasks.md
+./scripts/deploy.mjs
+./scripts/deploy.test.mjs
