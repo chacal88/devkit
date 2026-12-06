@@ -14,7 +14,7 @@ import { fingerprint, collectFlow, computeFlow } from './flow-check.mjs';
 import * as changeLoopModule from './change-loop.mjs';
 import { exitCodeOf, main, HOOKS_DIR, MESSAGES, render } from './change-loop.mjs';
 import {
-  PLANNER, read, says, build, next, parsed, deliveredChange, readRepo, IDENT, prJson, buildRep, PMV_SHA, PMV_ERRORS, pmvRec, pmvFacts, VERIFIER,
+  PLANNER, read, says, build, next, parsed, deliveredChange, readRepo, IDENT, prJson, check, NO_TALK, buildRep, PMV_SHA, PMV_ERRORS, pmvRec, pmvFacts, VERIFIER,
 } from './change-loop-fixtures.mjs';
 import { fakeGitFile } from '../../../scripts/git-fake.mjs';
 
@@ -700,6 +700,42 @@ test('merge-check-record-per-clone: a record git refuses to commit is a check th
   assert.match(end.reply, /git/);
 });
 
+test('merge-check-record-per-clone: a second clone of the pushed branch is not asked at the same head and is asked after a new merge of the base', () => {
+  const baseline = deliveredChange();
+  const wanted = parsed(next(baseline.t.main, [], baseline.env)).action;
+  const d = pmvDelivered();
+  const first = 'First';
+  const mainSpec = (text) => { put(d.t.main, { 'openspec/specs/s/spec.md': text }); git(d.t.main, 'add', '--', 'openspec/specs/s/spec.md'); git(d.t.main, 'commit', '-q', '-m', 'main edits the purpose', '--', 'openspec/specs/s/spec.md'); git(d.t.main, 'push', '-q', 'origin', 'main'); };
+  const merge = pmvMergeDelivered(d, pmvSpec(first).replace('so the change', 'so that the change'));
+  const green = main(['merge-check', 'feat', '--lang', 'en'], { cwd: d.wt, env: d.env });
+  assert.equal(JSON.parse(green.stdout).result, 'green', green.stdout + green.stderr);
+  git(d.wt, 'push', '-q', 'origin', 'feat');
+  const onOrigin = JSON.parse(git(d.t.originDir, 'cat-file', 'blob', 'feat:openspec/changes/feat/merge-check.json'));
+  assert.deepEqual([onOrigin.result, onOrigin.merge], ['green', merge], 'the pushed branch holds the record');
+
+  const other = join(tmpFolder('devkit-mcr-clone-'), 'clone');
+  git(d.t.main, 'clone', '-q', d.t.originDir, other);
+  git(other, 'checkout', '-q', 'feat');
+  const gh = d.t.ghAt(other);
+  const seen = (sha) => {
+    gh.set('pr-view', { stdout: prJson('feat', { headRefOid: sha }) });
+    gh.set('pr-checks', { stdout: [check('build', 'pending')] });
+    gh.set('api-graphql', { stdout: NO_TALK });
+    return parsed(next(other, [], { ...d.env, ...gh.env })).action;
+  };
+  const same = seen(git(other, 'rev-parse', 'HEAD'));
+  assert.notEqual(same.step, 'merge-check', 'the same head: the record the branch carries is read');
+  assert.deepEqual([same.kind, same.end?.why], [wanted.kind, wanted.end.why]);
+
+  mainSpec(pmvSpec(first).replace('so the change', 'so that the change').replace('something to modify', 'something to alter'));
+  git(other, 'fetch', '-q', 'origin');
+  git(other, 'merge', '-q', '--no-ff', '--no-edit', 'origin/main');
+  const asked = seen(git(other, 'rev-parse', 'HEAD'));
+  assert.equal(asked.step, 'merge-check', 'a new merge of the base: asked again');
+  assert.equal(asked.detail.merge, git(other, 'rev-parse', 'HEAD'));
+  assert.notEqual(asked.detail.merge, merge);
+});
+
 // ---------------------------------------------------------------- post-merge-validate, phase 3: skill, documents, roadmap (AC-10)
 
 test('post-merge-validate 3: the devkit skill names the merge-check step among the session steps, run whatever its exit code', () => {
@@ -721,6 +757,9 @@ test('post-merge-validate 3: the flow document names the merge-check step, its t
   const readme = readRepo('plugins', 'openspec', 'README.md').split('\n').find((l) => l.startsWith('| [`hooks/change-loop.mjs`]')) ?? '';
   assert.match(readme, /`merge-check`/);
   assert.match(readme, /with `merge-check`, its record in the git common directory/);
+  assert.ok(flow.includes('A green result is recorded in `openspec/changes/<id>/merge-check.json` and committed alone'), 'the green record is in the change folder');
+  assert.ok(flow.includes('or git refused the commit of its green record (the reply quotes git)'), 'the cannot-run row names git');
+  assert.match(readme, /on a green check, `merge-check\.json` in the change folder, committed alone/);
 });
 
 test('post-merge-validate 3: the roadmap line names the merge check and the sibling that counts evidence attempts', () => {
