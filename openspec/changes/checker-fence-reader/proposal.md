@@ -40,7 +40,7 @@ delegated answer of 2026-12-06; the plan approval is where the owner confirms th
 - **Tests**: one case per rule in `deliver-check-items.test.mjs`; the seven tests of
   `deliver-check-archive-summary.test.mjs` that pin "an unclosed fence hides nothing" are rewritten to
   the new reading, each naming its invariant; a writer/reader agreement case and a no-own-pattern case
-  in `delivery-train-archives.test.mjs`; the T7 cases of `train-head-gate.test.mjs` are unchanged.
+  in `delivery-train-archives.test.mjs`; the T7 cases of `train-head-gate.test.mjs` are unchanged but the assertion at `:164`, which now expects `missing`.
 
 ## Non-goals
 
@@ -57,7 +57,7 @@ delegated answer of 2026-12-06; the plan approval is where the owner confirms th
 - AC-2 `closing-rules`: a closing run followed by text, shorter than the opening, of the other character or indented 4 or more spaces does not close; a longer run of the same character, with 0 to 3 spaces and no text, does.
 - AC-3 `opening-rules`: an opening line indented 4 or more spaces opens no fence; a backtick opening with a backtick in its info string opens none; a tilde opening may hold a backtick.
 - AC-4 `one-rule`: `train-loop.mjs` holds no fence pattern of its own; its record reader and writer agree with `fencedLines` on the same inputs.
-- AC-5 `kept-cases`: the T7 fence cases of `train-head-gate.test.mjs` pass unchanged and every rule above has its own case in `deliver-check-items.test.mjs`.
+- AC-5 `kept-cases`: the T7 fence cases of `train-head-gate.test.mjs` pass, all unchanged but one assertion (`:164`, an unclosed fence before a Gates table) that pinned the old reading and now expects `missing` and every rule above has its own case in `deliver-check-items.test.mjs`.
 
 ## Capabilities
 

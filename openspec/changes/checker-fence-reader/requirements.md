@@ -18,7 +18,7 @@ domain=process type=fix flags=[contract] (confirmed: coordinator's delegated ans
 - An opening line has 0 to 3 spaces of indentation (4 or more is indented code, no fence); for a backtick fence the info string holds no backtick.
 - One rule serves every reader: `fencedLines` of `plugins/openspec/hooks/deliver-check.mjs` exports the opening/closing rule, and `FENCE_LINE` and `closeOf` of `plugins/openspec/hooks/train-loop.mjs` use it instead of their own `\s*` pattern; the comment of `fenceAround` is corrected with it.
 - Fences nested in a list item or a block quote are out of scope: only fences at the top level of the text are read; `design.md` says so.
-- Tests: one case per rule in `plugins/openspec/hooks/deliver-check-items.test.mjs`; the T7 fence cases of `plugins/openspec/hooks/train-head-gate.test.mjs` stay unchanged. Gates: `node scripts/test-suite.mjs --own-files` and each touched test file alone; no whole-suite run.
+- Tests: one case per rule in `plugins/openspec/hooks/deliver-check-items.test.mjs`; the T7 fence cases of `plugins/openspec/hooks/train-head-gate.test.mjs` stay, all unchanged but the one assertion at `:164` that pinned an unclosed fence read as no fence (it now expects `missing`; the coordinator's delegated answer of 2026-12-06, after the implementer found the conflict). Gates: `node scripts/test-suite.mjs --own-files` and each touched test file alone; no whole-suite run.
 - Delivery: a pull request with auto-merge off, boarded on the train.
 
 ## Acceptance criteria
@@ -28,7 +28,7 @@ domain=process type=fix flags=[contract] (confirmed: coordinator's delegated ans
 - AC-2 `closing-rules`: a closing run followed by text, shorter than the opening, of the other character or indented 4 or more spaces does not close; a longer run of the same character, with 0 to 3 spaces and no text, does.
 - AC-3 `opening-rules`: an opening line indented 4 or more spaces opens no fence; a backtick opening with a backtick in its info string opens none; a tilde opening may hold a backtick.
 - AC-4 `one-rule`: `train-loop.mjs` holds no fence pattern of its own; its record reader and writer agree with `fencedLines` on the same inputs.
-- AC-5 `kept-cases`: the T7 fence cases of `train-head-gate.test.mjs` pass unchanged and every rule above has its own case in `deliver-check-items.test.mjs`.
+- AC-5 `kept-cases`: the T7 fence cases of `train-head-gate.test.mjs` pass, all unchanged but one assertion (`:164`, an unclosed fence before a Gates table) that pinned the old reading and now expects `missing` and every rule above has its own case in `deliver-check-items.test.mjs`.
 
 ## Out of scope
 

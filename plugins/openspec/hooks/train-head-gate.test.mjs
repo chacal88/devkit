@@ -161,7 +161,8 @@ test('train-head-gate T7 trainHeadRow: an empty text and a text with no table ar
   assert.deepEqual(trainHeadRow('', HEAD), MISSING);
   assert.deepEqual(trainHeadRow(`# Evidence\n\ntrain head \`${HEAD}\` pass\n`, HEAD), MISSING);
   assert.deepEqual(read(row('pass', { close: '' })), { row: 'pass' });
-  assert.deepEqual(trainHeadRow(`\`\`\`\n${table(row('pass'))}`, HEAD), { row: 'pass' });
+  // an unclosed fence runs to the end of the text (checker-fence-reader D-1): it hides the table
+  assert.deepEqual(trainHeadRow(`\`\`\`\n${table(row('pass'))}`, HEAD), MISSING);
 });
 
 test('train-head-gate T7 trainHeadRow: ranOn needs both shas, each 7 to 40 lowercase hex digits', () => {

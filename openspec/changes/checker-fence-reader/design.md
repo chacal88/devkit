@@ -176,8 +176,9 @@ unclosed fence in a record is an error matching `/fence/`) and `delivery-train-a
 through D-3's unchanged message.
 
 **Kept, `plugins/openspec/hooks/train-head-gate.test.mjs`**: the T7 cases (`:139-200`) close every fence
-they open at column 0 with a bare run; `git diff origin/main -- plugins/openspec/hooks/train-head-gate.test.mjs`
-stays empty (AC-5).
+they open at column 0 with a bare run, except the last assertion of the test at `:160` (`:164`), whose fence is never
+closed: it pinned the old reading, so it now expects `{ row: 'missing', paths: [] }` (the `MISSING` constant of the
+file); that one line is the only edit of the file (AC-5). The unclosed fence hides the Gates table, as D-1 says.
 
 ## D-7 Open decision: the panel's copy
 

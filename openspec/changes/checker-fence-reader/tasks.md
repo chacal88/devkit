@@ -31,28 +31,28 @@ is saved under `openspec/changes/checker-fence-reader/proof/`; each gate part is
 
 ## 1. The rule in deliver-check.mjs (phase 1)
 
-- [ ] 1.1 Red: add cases F1 to F13 of `design.md` D-6 to `plugins/openspec/hooks/deliver-check-items.test.mjs`,
+- [x] 1.1 Red: add cases F1 to F13 of `design.md` D-6 to `plugins/openspec/hooks/deliver-check-items.test.mjs`,
   with the invariant comment, the named imports `fencedLines`, `trainHeadRow`, `parseTrainRecord` and the
   namespace import `DC`. Check: run alone, the file loads and exactly F1, F2, F3, F5, F8, F9, F11, F12
   and F13 fail, each on its own assertion or on `DC.<name> is not a function`; F4, F6, F7 and F10 pass,
   since the base already reads those inputs so (F10 by the old unclosed reading), and every test that was
   in the file passes (AC-1, AC-2, AC-3, AC-5).
-- [ ] 1.2 Red: rewrite the seven tests of `plugins/openspec/hooks/deliver-check-archive-summary.test.mjs`
+- [x] 1.2 Red: rewrite the seven tests of `plugins/openspec/hooks/deliver-check-archive-summary.test.mjs`
   `:935-979` as the D-6 table says (names, assertions, the section comment and the invariant comment;
   `UNCLOSED` kept; the test at `:927-933` untouched). Check: run alone, the file fails, and exactly those
   seven tests fail (AC-1).
-- [ ] 1.3 Green: in `plugins/openspec/hooks/deliver-check.mjs`, `fenceOpening`, `closesFence`, `fenceBlocks`
+- [x] 1.3 Green: in `plugins/openspec/hooks/deliver-check.mjs`, `fenceOpening`, `closesFence`, `fenceBlocks`
   and `fencedLines` with D-2's comments (D-1's rule), and `parseTrainRecord` on `fenceBlocks` with its
   `FENCE` constant removed and its error message unchanged (D-3). Check: `deliver-check-items.test.mjs`
   and `deliver-check-archive-summary.test.mjs`, each run alone, pass;
   `grep -nF 'const FENCE = ' plugins/openspec/hooks/deliver-check.mjs` prints nothing and
   `` grep -cF '(`{3,}|~{3,})' plugins/openspec/hooks/deliver-check.mjs `` prints `0` (it prints `2` at the
   base; `NOTE_FENCE` and `criteriaIds` do not match, D-8) (AC-1, AC-2, AC-3).
-- [ ] 1.4 Run alone `plugins/openspec/hooks/train-head-gate.test.mjs`, `plugins/openspec/hooks/delivery-train-boarding.test.mjs`,
+- [x] 1.4 Run alone `plugins/openspec/hooks/train-head-gate.test.mjs`, `plugins/openspec/hooks/delivery-train-boarding.test.mjs`,
   `plugins/openspec/hooks/delivery-train-after.test.mjs` and `plugins/openspec/hooks/flow-check.test.mjs`.
   Check: each passes, and `git diff origin/main -- plugins/openspec/hooks/train-head-gate.test.mjs`
-  prints nothing (AC-5).
-- [ ] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; covers AC-1, AC-2, AC-3, AC-5.
+  shows only the assertion at `:164`, now expecting `MISSING` (AC-5).
+- [x] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; covers AC-1, AC-2, AC-3, AC-5.
 
 ## 2. The record's reader in train-loop.mjs (phase 2)
 
