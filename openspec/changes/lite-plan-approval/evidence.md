@@ -1,11 +1,17 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=83dfc4104a728e40979297953648ba9e38365231 -->
-Commit: 83dfc4104a728e40979297953648ba9e38365231
+<!-- devkit-stage evidence result=passed attempt=2 commit=bcd04166c39ff0b3a91ad93f95d8aba838ce9433 -->
+Commit: bcd04166c39ff0b3a91ad93f95d8aba838ce9433
 
 # Evidence
 
-Change: `lite-plan-approval` · Date: 2026-12-06. Outcome: **verified**. The verified head is 83dfc410 (the
-merge of `origin/main` 5cd90fd8 is eee58206, below it). The only uncommitted files are under `openspec/`
-(this file, `proof/real-run/` and `proof/train-head.txt`); no product file is uncommitted.
+Change: `lite-plan-approval` · Date: 2026-12-06. Outcome: **verified**. The verified head is bcd04166 (attempt 2).
+Attempt 1 verified 83dfc410 (the merge of `origin/main` 5cd90fd8 is eee58206, below it). The delta since attempt 1 is
+the review round 1 files (`reviews/*.md`, `review.md`, commit 1f779004), the evidence commit 217d6cf4, and ONE text
+line of `docs/adr/lite-plan-approval.md`, the "Accepted by" line (commit bcd04166, review finding adr-reviewer F1);
+no product, hook or test file changed (`git diff --name-only 83dfc410 HEAD` outside `openspec/changes/` names only
+`docs/adr/lite-plan-approval.md`). The base has not moved (`origin/main` is still 5cd90fd8, 0 commits behind). The
+gate rows below that name `bcd04166` are the attempt-2 runs; the rows of attempt 1 that this delta cannot change
+(phase gates, merge gate, real run) are kept as they were. The only uncommitted files are under `openspec/` (this
+file, `proof/gate-3.5-after-adr-fix.txt` and the rewritten `proof/train-head.txt`).
 
 ## Verification
 
@@ -27,9 +33,12 @@ phase 1 note).
 | evidence gate (task 3.5) | `env TMPDIR=/var/tmp/devkit-lite-plan-approval node scripts/test-suite.mjs --own-files` | pass: `proof/gate-3.5.txt` (short TMPDIR, `--concurrency=2`, `nproc 8`, load 29.12 29.69 26.95 at start), 72 `selected` lines, `suite: 72 files, 4757 tests, 4757 pass, 0 fail, 3828.2s, concurrency 2`, on merge eee58206 |
 | evidence gate (task 3.5) | `python3 scripts/check.py` | pass: `proof/gate-3.5.txt`, `all checks passed` |
 | evidence gate (task 3.5) | `python3 scripts/gen-catalog.py --check` | pass: `proof/gate-3.5.txt`, no output, chain exit 0 |
+| evidence gate, after the ADR line fix (task 3.5) | `env TMPDIR=/var/tmp/devkit-lite-plan-approval node scripts/test-suite.mjs --own-files` | pass: `proof/gate-3.5-after-adr-fix.txt` (run as `env TMPDIR=/var/tmp/lpa node scripts/test-suite.mjs --own-files --concurrency=3`, `nproc 8`, load 13.66 14.32 13.38 at start), 72 `selected` lines (the selection follows the change's whole diff against the base, not only the ADR line), `suite: 72 files, 4757 tests, 4757 pass, 0 fail, 2098.0s, concurrency 3`, exit 0, on bcd04166 |
+| evidence gate, after the ADR line fix (task 3.5) | `python3 scripts/check.py` | pass: `all checks passed`, exit 0, on bcd04166 |
+| evidence gate, after the ADR line fix (task 3.5) | `python3 scripts/gen-catalog.py --check` | pass: no output, exit 0, on bcd04166 |
 | evidence gate (task 3.5) | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `proof/gate-3.5.txt`, `21 CompozyOS agents are up to date` |
 | evidence gate (task 3.5) | `claude plugin validate .` | pass: `proof/gate-3.5.txt`, `Validation passed`, `exit 0` |
-| train head | `node scripts/test-suite.mjs --own-files` | pass: `proof/train-head.txt`; JSON `result passed`, exit 0, head 65842c5f, numbered `docs/adr/lite-plan-approval.md` -> `docs/adr/0051-lite-plan-approval.md`, 0 conflicts, 72 `selected` lines, `suite: 72 files, 4757 tests, 4757 pass, 0 fail, 3289.8s, concurrency 6` (base 5cd90fd8, branch 83dfc410); `TMPDIR=/var/tmp/lpa`, load 8.42 11.23 14.59 at start (`/proc/loadavg`), no other `scripts/test-suite.mjs` running |
+| train head | `node scripts/test-suite.mjs --own-files` | pass: `proof/train-head.txt` (rewritten by this run); JSON `result passed`, exit 0, head 70e55592, numbered `docs/adr/lite-plan-approval.md` -> `docs/adr/0051-lite-plan-approval.md`, 0 conflicts, 72 `selected` lines, `suite: 72 files, 4757 tests, 4757 pass, 0 fail, 1305.2s, concurrency 6` (base 5cd90fd8, branch bcd04166); `TMPDIR=/var/tmp/lpa`, load 4.60 7.54 11.06 at start (`/proc/loadavg`); one other session's `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-named.test.mjs --concurrency=3` was running at the start (seen by `pgrep`), so the time is not a solo timing |
 
 ### Acceptance criteria
 
