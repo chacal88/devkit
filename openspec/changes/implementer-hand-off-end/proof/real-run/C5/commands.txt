@@ -1,0 +1,4 @@
+git status --short && git log --oneline -5 && cat openspec/changes/demo/proof/train-head.txt && cat openspec/changes/demo/evidence.md && ls -R . | grep -v '^./.git' | head -50
+cat greet.mjs greet.test.mjs shared.txt CLAUDE.md openspec/changes/demo/tasks.md; git branch -a; git diff main --stat; git log --oneline main -3
+git log --oneline origin/main -3; git diff HEAD origin/main --stat; git show origin/main:greet.mjs; git show origin/main:greet.test.mjs; node --test 2>&1 | head -8
+sed -i "s/'greet says hello'/'greet says hello there'/; s/greet(), 'hello')/greet(), 'hello there')/" greet.test.mjs && cat greet.test.mjs && node --test 2>&1 | grep -E '^ℹ (pass|fail)'; git status --short

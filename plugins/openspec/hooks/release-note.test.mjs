@@ -1055,6 +1055,26 @@ test('release-note AC-14 texts: a delivery hand-off with no phase returns the im
   }
 });
 
+// implementer-hand-off-end D-3 and D-5. Invariant: the implementer's own text states the base merge it commits, the form of its last line and the
+// refusal it never routes around, in the agent and in its generated kit copy. Layer: the agent text. Suite: release-note.
+test('implementer-hand-off-end AC-1 AC-2 AC-3 T4 the implementer and its kit copy state the merge commit, the last line and the refusal', () => {
+  const opening = 'You don\'t commit (but for the commits a delivery hand-off\'s own text asks for, under Returns), open PRs, or approve your own work.';
+  const success = '- `success`: all phase tasks checked, each cycle closed green, suite green, quality bars met. Its line is `Outcome: success` or `Outcome: success — <one sentence>`.';
+  const failure = '- `failure`: didn\'t converge, or an escalation fired. Its line is `Outcome: failure — <reason>`; the reason is never left out. The `Outcome:` line is always last.';
+  const merge = '- A hand-off that has you merge the base yourself (`resolve-base-conflict`, `rejoin-train`, `fix-train-head`): commit that merge once its conflicts are resolved; in that hand-off make no other commit, never push, and leave every other fix uncommitted for the loop\'s `commit` step. '
+    + '`rejoin-train` and `fix-train-head` return the block of the bullet above too. A merge you cannot commit (the host refuses the commit, a conflict you cannot resolve) returns `Outcome: failure — the merge is not committed: <why>`; never route around a refusal (no `--no-verify`, no hook turned off, no other branch or ref). '
+    + 'The commits another hand-off\'s own text asks for stay as that text says, never pushed: those of `resolve-support-conflict` and `fix-resolution` on the support branch, and the merge commit the command of `resolve-release-conflict` makes.';
+  const never = '- Commit, push, open or merge a PR (that\'s the commit-and-pr agent\'s job, after review). The exception is a commit a hand-off\'s own text asks for (see Returns): you make that commit, no other, and never push it.';
+  for (const parts of [['plugins', 'core', 'agents', 'tdd-implementer.md'], ['plugins', 'compozy', 'kit', 'templates', 'agents', 'tdd-implementer', 'AGENT.md']]) {
+    const name = parts.join('/');
+    const text = repoText(...parts);
+    assert.ok(text.split('\n').some((l) => l.includes(opening)), `${name}: the opening paragraph names the exception`);
+    const returns = text.slice(text.indexOf('\n## Returns\n'), text.indexOf('\n## Escalate')).split('\n');
+    for (const line of [success, failure, merge]) assert.ok(returns.includes(line), `${name}: Returns holds ${line.slice(0, 60)}`);
+    assert.ok(sectionOf(text, '## Never').split('\n').includes(never), `${name}: the first Never bullet names the exception`);
+  }
+});
+
 test('release-note AC-14 texts: the ADRs line keeps the two records linked and lets later records follow them', () => {
   const head = '  ADRs: docs/adr/ (0033 a setting, amends 0023';
   const first = (amended) => `; ADR 0034 a note, amends 0022 and 0025${amended}`;
