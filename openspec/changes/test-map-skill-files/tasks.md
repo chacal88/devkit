@@ -161,7 +161,7 @@ of `mapProblems` does not apply to them.
 
 ## 2. The real-run proof and the evidence gate (phase 2)
 
-- [ ] 2.1 Conductor: after the commit that holds the test file and the map, prove AC-3 on a branch that
+- [x] 2.1 Conductor: after the commit that holds the test file and the map, prove AC-3 on a branch that
   edits only a skill no test reads. Clone the worktree into the scratchpad (`git clone --quiet --branch
   test-map-skill-files <worktree> <scratchpad>/clone`), run `git update-ref refs/remotes/origin/main
   HEAD` in the clone, append one line to `plugins/stack/skills/vitest/SKILL.md` there, then run `node
@@ -170,7 +170,7 @@ of `mapProblems` does not apply to them.
   then remove the clone. Check: each run prints exactly one `selected
   plugins/openspec/hooks/test-map-skills.test.mjs by plugins/stack/skills/vitest/SKILL.md` line, no
   `selected the whole suite` line, and exits 0.
-- [ ] 2.2 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1,
+- [x] 2.2 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1,
   AC-2, AC-3); output saved as `proof/gate-evidence.txt`; its `selected` and `suite:` lines are their
   own `pass` row in `evidence.md`, and the row is made again after every base merge that stales the
   evidence.
