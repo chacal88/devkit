@@ -125,11 +125,12 @@ export function requiredChecks(gh, branch) {
   return { contexts: [...new Set(contexts)] };
 }
 
-function committedAtHead(root, path) {
-  try { execGit(['cat-file', '-e', `HEAD:${path}`], { cwd: root, stdio: 'ignore' }); return true; } catch { return false; }
+function committedAt(root, rev, path) {
+  try { execGit(['cat-file', '-e', `${rev}:${path}`], { cwd: root, stdio: 'ignore' }); return true; } catch { return false; }
 }
 
-// The merge-mode preflight (AC-6, design D4): { ok, missing[], defaultBranch, error? }.
+// The merge-mode preflight (AC-6, design D4): { ok, missing[], defaultBranch, atBase?, error? }.
+// `atBase` when the workflow at HEAD is the only missing fact and the local `origin/<default branch>` holds it (merge-setup-at-base).
 // `read` is the readRepoSettings answer when the caller already has it (one call per run).
 // Read-only; any read error fails closed, never passes.
 export function mergeSetup(gh, root, method, read = readRepoSettings(gh)) {
@@ -145,8 +146,11 @@ export function mergeSetup(gh, root, method, read = readRepoSettings(gh)) {
   const field = MERGE_METHODS[method];
   if (field && settings[field] !== true) missing.push(`${method} merges are not allowed (${field})`);
   if (!required.contexts.includes(DEVKIT_REVIEWS_CHECK)) missing.push(`no active rule requires the ${DEVKIT_REVIEWS_CHECK} check on ${defaultBranch}`);
-  if (!committedAtHead(root, WORKFLOW_PATH)) missing.push(`${WORKFLOW_PATH} is not committed`);
-  return { ok: missing.length === 0, missing: missing.map((m) => m + SETUP_POINTER), defaultBranch };
+  const workflowAtHead = committedAt(root, 'HEAD', WORKFLOW_PATH);
+  if (!workflowAtHead) missing.push(`${WORKFLOW_PATH} is not committed`);
+  const answer = { ok: missing.length === 0, missing: missing.map((m) => m + SETUP_POINTER), defaultBranch };
+  if (!workflowAtHead && missing.length === 1 && committedAt(root, `origin/${defaultBranch}`, WORKFLOW_PATH)) answer.atBase = true;
+  return answer;
 }
 
 // The ruleset the GitHub step of `/devkit setup` creates (design D8): a pull request with zero
