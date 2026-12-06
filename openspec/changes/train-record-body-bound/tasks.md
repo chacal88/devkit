@@ -108,13 +108,13 @@ or moved, so the map is not edited.
 
 ## 1. The body bound
 
-- [ ] 1.1 Merge `origin/main` when it moved past `bae38cbf` and correct this plan in the same commit (H-1); check: `git merge-base --is-ancestor origin/main HEAD` exits 0 and `git status --short` is empty after the merge commit.
-- [ ] 1.2 Write T-1's four tests (H-4) in `plugins/openspec/hooks/delivery-train-archives.test.mjs` and run the file: they fail on `bodyOf` missing (the red half); check: the saved output under `proof/` names the four tests failing and no other test failing.
-- [ ] 1.3 Write T-2 (H-4) in `plugins/openspec/hooks/delivery-train-next.test.mjs` and run the file: it fails (the red half); check: the saved output names that test failing and no other.
-- [ ] 1.4 Add `BODY_CHARS`, `BODY_FILE` and `bodyOf` to `plugins/openspec/hooks/train-loop.mjs` (H-2); check: `env TMPDIR=/var/tmp node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-archives.test.mjs` passes, output saved.
-- [ ] 1.5 Change the `open-train-pr` step of `nextAction` (H-3); check: `env TMPDIR=/var/tmp node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-next.test.mjs` passes, P9 N3 unchanged among them, output saved.
-- [ ] 1.6 Edit the `open-train-pr` clause of `docs/openspec-flow.md` (H-5); check: `python3 scripts/check.py` passes.
-- [ ] 1.7 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` (AC-1, AC-2, AC-3, AC-4); the run's `selected` lines and `suite:` line saved under `proof/`.
+- [x] 1.1 Merge `origin/main` when it moved past `bae38cbf` and correct this plan in the same commit (H-1); check: `git merge-base --is-ancestor origin/main HEAD` exits 0 and `git status --short` is empty after the merge commit.
+- [x] 1.2 Write T-1's four tests (H-4) in `plugins/openspec/hooks/delivery-train-archives.test.mjs` and run the file: they fail on `bodyOf` missing (the red half); check: the saved output under `proof/` names the four tests failing and no other test failing.
+- [x] 1.3 Write T-2 (H-4) in `plugins/openspec/hooks/delivery-train-next.test.mjs` and run the file: it fails (the red half); check: the saved output names that test failing and no other.
+- [x] 1.4 Add `BODY_CHARS`, `BODY_FILE` and `bodyOf` to `plugins/openspec/hooks/train-loop.mjs` (H-2); check: `env TMPDIR=/var/tmp node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-archives.test.mjs` passes, output saved.
+- [x] 1.5 Change the `open-train-pr` step of `nextAction` (H-3); check: `env TMPDIR=/var/tmp node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-next.test.mjs` passes, P9 N3 unchanged among them, output saved.
+- [x] 1.6 Edit the `open-train-pr` clause of `docs/openspec-flow.md` (H-5); check: `python3 scripts/check.py` passes.
+- [x] 1.7 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` (AC-1, AC-2, AC-3, AC-4); the run's `selected` lines and `suite:` line saved under `proof/`.
 
 ## 2. Validation
 
