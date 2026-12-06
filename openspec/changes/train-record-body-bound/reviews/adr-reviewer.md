@@ -1,13 +1,13 @@
 Verdict: approved
-Commit: 0653be4e65416ebf57cbb7a865c7a7e05bae729d
+Commit: 8eb4b1133c139c354bacb7b3f661bfefb686e04e
 
 ## ADR review — train-record-body-bound
 
 ### Findings
 
-ADRs reviewed: ADR 0022 (`docs/adr/0022-reviewed-changes-leave-on-a-delivery-train.md`), ADR 0047 (`docs/adr/0047-train-failure-record.md`), ADR 0045 (`docs/adr/0045-train-draft-boarding.md`), ADR 0046 (`docs/adr/0046-train-head-gate.md`).
+ADRs reviewed: ADR 0047 (`docs/adr/0047-train-failure-record.md`), ADR 0041 (`docs/adr/0041-git-seam-tests.md`), plus ADR 0022, ADR 0045 and ADR 0046 from the previous round.
 
-ADR review — pass. The change adds a pull-request-body fallback below ADR 0047 decision 5's limits without changing them. The record file is never cut, which keeps ADR 0022 decision 5 (the record is the train's durable record). `trainCheck` reads the record from the branch, not from the pull request body (`plugins/openspec/hooks/deliver-check.mjs:1480`), so ADR 0022 decision 6 is unaffected. The step stays one session action with no new push, and the change cites its ADRs and writes no new ADR. No open decisions touched.
+ADR review — pass. The previous round had no findings, so none is re-listed. The new commit ea617cba touches only the test fixture's fake gh (`plugins/openspec/hooks/test-fixtures.mjs`) and a test in `plugins/openspec/hooks/delivery-train-next.test.mjs`. It changes no production script and no limit of ADR 0047 decision 5, and it adds no git spawn outside the seam of ADR 0041 decision 1. The evidence commit changes only the change folder. No open decision is touched.
 
 ### Summary
 - 0 findings (0 blocking, 0 important, 0 nit) + 0 praise; open: none; fixed: none; refuted: none

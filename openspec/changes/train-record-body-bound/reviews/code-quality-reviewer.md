@@ -1,13 +1,14 @@
 Verdict: approved
-Commit: 0653be4e65416ebf57cbb7a865c7a7e05bae729d
+Commit: 8eb4b1133c139c354bacb7b3f661bfefb686e04e
 
-## Quality review — train-record-body-bound (round 1)
+## Quality review — train-record-body-bound (round 2)
 
 ### Findings
-- [praise] plugins/openspec/hooks/train-loop.mjs:353-367 — `bodyOf` reuses `fencedLines` so a cut never lands inside a fence, falls back to head plus note, and leaves the record file untouched; red-before-green tests recorded.
-- [nit] plugins/openspec/hooks/train-loop.mjs:925-937 — The read-only `next` poll now writes devkit-train-body.md into the worktree git dir on every open-train-pr evaluation; harmless (idempotent, untracked, removed with the worktree) but a side effect in a documented read-only action; consider noting it in the doc clause.
-- [nit] openspec/changes/train-record-body-bound/evidence.md (row 2.2) — The full real-git --own-files part was narrowed to one file by the coordinator and is reported honestly as NOT RUN in full; AC-4 "pass" rests on the real-git next test alone, with removal-with-worktree asserted in that test.
+- [praise] plugins/openspec/hooks/train-loop.mjs:353-367 — bodyOf reuses fencedLines so a cut never lands inside a fence, falls back to head plus note, and leaves the record file untouched (previous round praise, unchanged).
+- [nit] plugins/openspec/hooks/train-loop.mjs:925-937 — The read-only next poll writes devkit-train-body.md into the worktree git dir on each open-train-pr evaluation; harmless but a side effect in a documented read-only action (previous round nit, unchanged).
+- [nit] openspec/changes/train-record-body-bound/evidence.md (row 2.2) — Previous nit about the narrowed real-git part is superseded by rows 3.1-3.3, which run the selective gates in full on fake and real git; the full real-git part now passes (26 files, 1649 tests). · fixed in ea617cba4a142ce97d1009ee466080c927f6e0bd
+- [nit] plugins/openspec/hooks/delivery-train-next.test.mjs:156-171 — The new fake-gh test cannot go red on Linux for the truncation itself; its red is a source regex (process.stdout.write ... process.exit on one line). It guards the pattern, not the behavior, and the Mac truncation was not re-run after the fix by this change; acceptable because the test says so and the whole-suite run on the Mac is the real check.
+- [praise] plugins/openspec/hooks/test-fixtures.mjs:518-525 — The fake gh writes through fs.writeSync(1) in a loop, handling partial writes and EAGAIN with a bounded Atomics.wait, with a comment stating the Mac 64 KiB pipe cause; a root-cause fix instead of a larger sleep or buffer.
 
 ### Summary
-- 3 findings (0 blocking, 0 important, 2 nit) + 1 praise
-- Justification: read the 32-line train-loop.mjs change, both test additions, the doc line and the plan/evidence. bodyOf is correct on the edges checked (exactly 65,000 unchanged, 65,001 cut, fenced `## ` lines skipped, first section over the limit gives head plus note, count computed from the kept lines). mkdirSync, writeFileSync and fencedLines are already imported; an uncut record yields the exact previous command (P9 N3 unedited). Scope matches the proposal (code, two tests, one doc line). No contradiction found between proposal/tasks and the diff. Tests were not re-run by this reviewer; the evidence records the red runs, the green runs and the real-git next file (42 of 42).
+- 3 findings (0 blocking, 0 important, 3 nit) + 2 praise; open: F2, F4; fixed: F3; refuted: none

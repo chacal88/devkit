@@ -1,19 +1,23 @@
 Verdict: approved
-Commit: 0653be4e65416ebf57cbb7a865c7a7e05bae729d
+Commit: 8eb4b1133c139c354bacb7b3f661bfefb686e04e
 
 ## Spec review — train-record-body-bound
 
-In-scope specs: openspec/changes/train-record-body-bound/specs/delivery-train/spec.md (ADDED), openspec/specs/delivery-train/spec.md (baseline; "The lists of names the record holds are bounded" untouched, as required), ADR 0047 decision 5 (unchanged).
+### Findings
+- [nit] plugins/openspec/hooks/train-loop.mjs bodyOf last return; specs/delivery-train/spec.md — Fallback when even the head before the first heading does not fit is in requirements, proposal and tests but has no scenario in the delta spec (unchanged since round 0).
+- [nit] evidence.md gate 2.2 — Real-git own-files run narrowed to delivery-train-next.test.mjs; stated openly, covers the AC-4 body-file removal, no spec gap (unchanged).
+
+## Spec review — train-record-body-bound
+
+In-scope specs: openspec/changes/train-record-body-bound/specs/delivery-train/spec.md (ADDED), openspec/specs/delivery-train/spec.md (baseline), ADR 0047 decision 5 (unchanged).
+
+Since the previous verdict the change added ea617cba (the fake gh in test-fixtures.mjs writes its answer whole; one new test) and the evidence commit. Both are test-support and evidence only: no product behavior, no new requirement; train-loop.mjs is unchanged against the reviewed code. The fixture fix serves the scenario "A record over the limit" (it makes the test read the record whole); not scope creep.
 
 ### Coverage
 | Requirement | Status |
 |---|---|
-| The train's pull request body fits GitHub's limit (record over the limit; within the limit; heading inside a fenced tail; first section over the limit) | covered |
-| A cut body leaves the record and the worktree as they are (record and status after a cut; body file goes with the worktree) | covered |
-
-### Findings
-- [nit] F1: the fallback in `bodyOf` (plugins/openspec/hooks/train-loop.mjs, last return) when even the head before the first `## ` heading does not fit (`# Train <n>` plus the note) is in requirements, proposal and tests but has no scenario in the delta spec; add one or accept it as a documented extension.
-- [nit] F2: evidence.md gate 2.2, the real-git own-files run was narrowed by the coordinator to delivery-train-next.test.mjs; it is stated openly and covers the AC-4 body-file removal, so no spec gap.
+| The train's pull request body fits GitHub's limit (4 scenarios) | covered |
+| A cut body leaves the record and the worktree as they are (2 scenarios) | covered |
 
 ### Summary
-- 2 findings (0 scope creep, 0 gaps), both nits
+- 2 findings (0 blocking, 0 important, 2 nit) + 0 praise; open: F1, F2; fixed: none; refuted: none
