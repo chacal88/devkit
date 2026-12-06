@@ -742,7 +742,8 @@ test('change-budget AC-1 next at the cap prints the run line and the end line an
   assert.deepEqual(lines.slice(0, 2), ['devkit-run: feat', 'devkit-end: feat waiting-for-owner']);
   const action = actionOf(r.stdout);
   assert.deepEqual([action.end.state, action.end.why, action.stage], ['waiting-for-owner', 'waiting-budget', 'proposal']);
-  assert.deepEqual([action.params.spent, action.params.cap, action.params.file], [1000, 1000, t.file]);
+  // The loop reports the change's resolved root (locate of change-loop.mjs), so the expected file is resolved too: TMPDIR may go through a symbolic link.
+  assert.deepEqual([action.params.spent, action.params.cap, action.params.file], [1000, 1000, realpathSync(t.file)]);
 });
 
 test('change-budget AC-2 the reply says the spend, the cap, the file, budget and /devkit change in both languages', () => {
