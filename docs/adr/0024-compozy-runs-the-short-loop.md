@@ -2,7 +2,7 @@
 
 - Status: proposed
 - Amended by ADR 0043 (0043-compozy-driver-gaps.md)
-- Amended by ADR [coordination-cleanup] (coordination-cleanup.md)
+- Amended by ADR 0049 (0049-coordination-cleanup.md)
 - Date: 2026-11-23
 - Change: compozy-driver
 - Amends: ADR 0009 (0009-compozy-loop-as-a-second-driver.md), the first and third bullets of its Decision and the first clause of its review trigger; ADR 0008 (0008-reviews-as-a-workflow.md), decision 5, a third path for the round's three stages on the CompozyOS driver only; ADR 0016 (0016-stage-roles-write-their-own-files.md), decision 3's last sentence ("In the CompozyOS kit the implementer sets them before its first phase, after the operator's approval.")
@@ -10,7 +10,7 @@
 ## Context
 
 Note (coordination-cleanup, 2026-12-05): in decision 1, "through `conduct-check`, `deliver-check`"
-reads "through `delivery-row.mjs`, `deliver-check`" (ADR [coordination-cleanup]).
+reads "through `delivery-row.mjs`, `deliver-check`" (ADR 0049).
 
 ADR 0010 decision 4 says the driver is chosen per project and that the same script and the same
 roles run under either. The Claude driver does: `change-loop.mjs` is the checker that names each

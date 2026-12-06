@@ -7,7 +7,7 @@ const files = execFileSync('git', ['ls-files', '*.test.mjs'], { encoding: 'utf8'
 const a_fetch = '`deliver-check`, which the delivery row reuses in-process, is read-only: it never writes files, refs or GitHub objects, and never fetches: the loops of `/devkit change` and `/devkit roadmap` fetch the base before they ask it, and a run by hand needs `git fetch origin --prune --quiet` first.';
 const NEW = [
   // coordination-design.md, D-12
-  'It replaced `conduct-check.mjs` and `deliver-check.mjs` as the next-step oracle: round 24 (`coordination-cleanup`) removed `conduct-check.mjs`, whose delivery row moved to `delivery-row.mjs`, and kept `deliver-check.mjs` whole as the delivery checker the change loop asks, the `--ci` check and the file consumer CI downloads (ADR [coordination-cleanup]).',
+  'It replaced `conduct-check.mjs` and `deliver-check.mjs` as the next-step oracle: round 24 (`coordination-cleanup`) removed `conduct-check.mjs`, whose delivery row moved to `delivery-row.mjs`, and kept `deliver-check.mjs` whole as the delivery checker the change loop asks, the `--ci` check and the file consumer CI downloads (ADR 0049).',
   '(removed with the session per change, ADR 0044)',
   'a roadmap run is conducted by one scheduled task with no session per change since ADR 0044; the session per change of ADR 0014 and the run\'s ticket of ADR 0021 are removed',
   'round 24 removed the old panel and `conduct-check.mjs`',

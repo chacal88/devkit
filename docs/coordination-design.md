@@ -163,7 +163,7 @@ does and who plays it in Claude Code today.
 **Stages are subagents (proposed; decided by the assistant, because the owner asked only for
 something that works).** Each stage is a subagent of the change coordinator. The owner liked a parent
 session with grouped child sessions; that view and its code were removed in round 24
-(`coordination-cleanup`, ADR [coordination-cleanup]). The flow never depends on it.
+(`coordination-cleanup`, ADR 0049). The flow never depends on it.
 
 ## 4. The stages of one change (D-4)
 
@@ -359,7 +359,7 @@ OpenSpec prints that its `schema` commands are experimental and may change.
   `conduct-check.mjs` and `deliver-check.mjs` as the next-step oracle: round 24 (`coordination-cleanup`)
   removed `conduct-check.mjs`, whose delivery row moved to `delivery-row.mjs`, and kept
   `deliver-check.mjs` whole as the delivery checker the change loop asks, the `--ci` check and the file
-  consumer CI downloads (ADR [coordination-cleanup]).
+  consumer CI downloads (ADR 0049).
 - Every stage file opens with a fixed header (built): the status (passed, failed, not applicable), the
   attempt, and the commit it was produced at. The checker reads only the header, never the prose.
 - Stages after implementation unlock only when OpenSpec reports zero pending tasks (lines inside fenced
