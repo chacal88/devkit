@@ -1,0 +1,11 @@
+ 20:01:19 up 4 days,  9:14,  6 users,  load average: 3.81, 3.21, 3.09
+start plugins/openspec/hooks/test-suite.test.mjs
+start plugins/openspec/hooks/train-head.test.mjs
+=== plugins/openspec/hooks/train-head.test.mjs
+train-head: running touch $MARKER in /var/tmp/ds/devkit-suite-Pjrlfn/83/devkit-train-head-MbL3qa/head
+=== plugins/openspec/hooks/train-head.test.mjs: pass 35.8s
+=== plugins/openspec/hooks/test-suite.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs: pass 36.3s
+pass 36.3s plugins/openspec/hooks/test-suite.test.mjs
+pass 35.8s plugins/openspec/hooks/train-head.test.mjs
+suite: 2 files, 187 tests, 187 pass, 0 fail, 36.3s, concurrency 3

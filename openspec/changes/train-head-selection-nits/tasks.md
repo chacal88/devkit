@@ -37,4 +37,4 @@ with a comment naming invariant, layer and suite.
 ## 4. Gates
 
 - [ ] 4.1 Phase gate: `node scripts/test-suite.mjs --own-files --direct`; its `selected` lines and `suite:` line are a `pass` row of `evidence.md`.
-- [ ] 4.2 Evidence gate after the base merge: `node scripts/test-suite.mjs --own-files`, same row rule; real-run proof is the rewritten H3 on real git (`DEVKIT_SUITE_GIT=real`), its own row.
+- [x] 4.2 Evidence gate after the base merge: `node scripts/test-suite.mjs --own-files`, same row rule; real-run proof is the rewritten H3 on real git (`DEVKIT_SUITE_GIT=real`), its own row.
