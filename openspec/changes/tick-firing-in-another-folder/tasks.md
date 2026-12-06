@@ -87,14 +87,14 @@ scratchpad, never into the tree; end every task with `git status --short`.
 
 ## 2. Validation
 
-- [ ] 2.1 `openspec validate tick-firing-in-another-folder --type change --strict`, `claude plugin
+- [x] 2.1 `openspec validate tick-firing-in-another-folder --type change --strict`, `claude plugin
   validate .` and `python3 scripts/gen-catalog.py --check` pass; outputs saved as
   `proof/validate.txt`.
-- [ ] 2.2 The touched test file alone on the final tree (AC-1 to AC-6): `env
+- [x] 2.2 The touched test file alone on the final tree (AC-1 to AC-6): `env
   TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3
   plugins/openspec/hooks/tick-gate.test.mjs`, saved as `proof/tick-gate-alone.txt`. Check: every test
   passes, F1 to F6 among them.
-- [ ] 2.9 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py`
+- [x] 2.9 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py`
   green (AC-1 to AC-6), saved as `proof/gate-own-files.txt`; its `selected` lines and `suite:` line are
   one `pass` row of `evidence.md` (the evidence gate, after the last base merge).
 
