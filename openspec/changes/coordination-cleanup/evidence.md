@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=2 commit=cfac2184099d3908701466b14bb7967da81e5e2e -->
-Commit: cfac2184099d3908701466b14bb7967da81e5e2e
+<!-- devkit-stage evidence result=passed attempt=3 commit=5692fc7e1844f7583c04d4d6a844ddd5aa9fdeed -->
+Commit: 5692fc7e1844f7583c04d4d6a844ddd5aa9fdeed
 
 # Evidence: coordination-cleanup
 
@@ -48,6 +48,36 @@ verifier after this file was written (under AC-7).
 | AC-6 | `panel-description-read-only`: both manifests and `docs/catalog.md` describe read-only panels naming no button that fills the prompt; catalog check and plugin validation pass | The three descriptions read `Read-only side panels in the Claude desktop app: ... It starts no session and fills no prompt.`; the search for `prompt box` or `buttons` in the three files finds nothing; `gen-catalog.py --check` exit 0 (`proof/verify-checks.txt`); `claude plugin validate .` passed (`proof/verify-panel.txt`) | pass |
 | AC-7 | `design-docs-finished`: no document in scope says a removed thing exists, ships or stays until round 24, stale claims corrected, `check.py` passes | The verifier searched the design page, the flow page, the kit page, `CONTRIBUTING.md`, `CLAUDE.md` and the pack READMEs: the lines naming round 24 say the pieces were removed in it, the ticket-lock row reads removed with the session per change, section 10 says there is no session per change, and no line says the panel reads `conduct-check` (`proof/verify-checks.txt`). The ADR diff outside the new record adds only Note paragraphs and the `Amended by` line of ADR 0024; no Status line changes. `scripts/check.py` run by the verifier after this file was written: `all checks passed`, exit 0 (`proof/verify-check-py.txt`) | pass |
 | AC-8 | `consumer-ci-unaffected`: the three files consumer CI downloads keep their names and none imports the deleted file | `guard.mjs`, `deliver-check.mjs` and `merge-setup.mjs` exist under those names and name neither `conduct-check` nor `delivery-row` (`proof/verify-checks.txt`); the dynamic imports and the workflow template lines are in `proof/consumer-ci.txt`; the G-14 test passes in the evidence gate | pass |
+
+### Release assignment at 5692fc7e
+
+This commit assigns the release of the merged change (ADR numbered 0049, pack versions, marketplace,
+CHANGELOG, citations, the re-rendered kit manifest, pack 0.8.0). Only what went stale is refreshed here;
+every other row above stands.
+
+| Gate | Command | Result |
+| --- | --- | --- |
+| release assignment (own files) | `node scripts/test-suite.mjs --own-files` | pass: 8 `selected` lines in `proof/gate-release-assignment.txt` (`adoption.test.mjs` and `install-kit.test.mjs` under `plugins/compozy/kit/scripts/`, `kit-installer.test.mjs` under `plugins/openspec/skills/devkit/scripts/`, `review-round.test.mjs` under `plugins/core/skills/review-change/scripts/`, and `guard.test.mjs`, `refused-commit.test.mjs`, `status-line.test.mjs`, `train-head-gate.test.mjs` under `plugins/openspec/hooks/`); `suite: 8 files, 661 tests, 661 pass, 0 fail, 40.7s, concurrency 10`; exit 0 (same file: `check.py`, `gen-catalog.py --check`, `gen-agents.mjs --check` and `plugin validate .` each exit 0) |
+
+| AC | Criterion | What was done and observed, and where the proof is | Result |
+| --- | --- | --- | --- |
+| AC-5 | `kit-without-conduct-check`: manifest hash matches, `gen-agents.mjs --check` passes | `proof/verify-release-assignment.txt`: `shasum -a 256 .compozy/bin/devkit-kit` is `2aa87aad7838acd087555f91b595e77402b1ffdcd29c69c9bb85224b4e510cb2`, equal to the `bin/devkit-kit` hash in `.compozy/kit-manifest.json` (pack `0.8.0`); `gen-agents.mjs --check` printed `21 CompozyOS agents are up to date`, exit 0; `install-kit.mjs .` re-render reports `same` (idempotent), exit 0 | pass |
+| AC-6 | `panel-description-read-only`: catalog check and plugin validation pass | `proof/verify-release-assignment.txt`: `gen-catalog.py --check` exit 0; `claude plugin validate .` exit 0, `Validation passed`; `openspec validate coordination-cleanup --type change --strict` exit 0 | pass |
+| AC-7 | `design-docs-finished`: `check.py` passes | `proof/verify-release-assignment.txt`: `python3 scripts/check.py` exit 0, `all checks passed`; the ADR is numbered (`docs/adr/0049-coordination-cleanup.md`), so the unnumbered-record notice is gone | pass |
+| AC-1 | `old-panel-gone` | The release assignment changes only the manifests' versions, the CHANGELOG, the numbered ADR file name and its citations, the flow page's citations and the kit manifest's pack field; re-read against `git diff --stat origin/main HEAD` (21 files), none is a panel file. The earlier row stands. | pass |
+| AC-2 | `conduct-check-gone` | Same claim, same re-read: no file of `conduct-check` or of the delivery part changed. The earlier row stands. | pass |
+| AC-3 | `no-behaviour-change` | Same claim, same re-read: no script or hook changed, so what `change-loop.mjs next` decides is untouched. The earlier row stands. | pass |
+| AC-4 | `guards-that-stay` | Same claim, same re-read: no guard, test or `proof/mutations.md` changed. The earlier row stands. | pass |
+| AC-8 | `consumer-ci-unaffected` | Same claim, same re-read: `guard.mjs`, `deliver-check.mjs` and `merge-setup.mjs` are not in the diff. The earlier row stands. | pass |
+
+`git diff --stat origin/main HEAD` lists 21 files. Besides the claimed set (three pack manifests,
+marketplace, CHANGELOG, the ADR rename, `docs/openspec-flow.md`, `.compozy/kit-manifest.json`), it also
+lists `docs/adr/0006-phases-as-child-sessions.md`, `docs/adr/0010-openspec-as-the-harness.md`,
+`docs/adr/0024-compozy-runs-the-short-loop.md`, `docs/coordination-design.md`, and in this change's folder
+`design.md`, `proposal.md`, `tasks.md`, three `specs/*/spec.md` files and `proof/files.txt`,
+`proof/sweep-absence.mjs`, `proof/verify-checks.txt`. The diff lines read show the same edit in all of
+them: `ADR [coordination-cleanup]` becomes `ADR 0049` and the ADR file name gains its number (plus the
+kit manifest's pack `0.7.4` to `0.8.0`). No other content changed.
 
 ### Other proofs
 
