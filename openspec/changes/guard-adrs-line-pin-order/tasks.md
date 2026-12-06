@@ -211,7 +211,7 @@ gate, phase 2) select the same five files: `git-seam.test.mjs`, `guard.test.mjs`
   `git status --short` lists only the two test files and paths under
   `openspec/changes/guard-adrs-line-pin-order/` (H-5). Check: both outputs saved as `proof/map.txt`
   (AC-1, AC-2, AC-3).
-- [ ] 1.7 Gate: `node scripts/test-suite.mjs --own-files --direct` green (run with the prefix and
+- [x] 1.7 Gate: `node scripts/test-suite.mjs --own-files --direct` green (run with the prefix and
   `--concurrency=3`, as stated above); output saved as `proof/gate-1.txt`; its `tier: direct` line and
   `selected` lines name the five files of H-5 and no `selected the whole suite` line; its own `pass`
   row in `evidence.md` copies the `selected` lines and the `suite:` line; covers AC-1, AC-2, AC-3.
