@@ -35,8 +35,8 @@ selected plugins/openspec/hooks/delivery-train-boarding.test.mjs by plugins/open
 selected plugins/openspec/hooks/delivery-train-depart.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/hooks/delivery-train-next.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/hooks/flow-check.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs, plugins/openspec/skills/devkit/SKILL.md, plugins/openspec/skills/ship-change/SKILL.md
-selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, plugins/openspec/hooks/roadmap-loop-followups.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/roadmap-overlaps.test.mjs, plugins/openspec/hooks/run-file.mjs, plugins/openspec/hooks/test-suite.test.mjs
-selected plugins/openspec/hooks/guard.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, plugins/openspec/hooks/roadmap-loop-followups.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/roadmap-overlaps.test.mjs, plugins/openspec/hooks/run-file.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/roadmap-overlaps.test.mjs, plugins/openspec/hooks/run-file.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/roadmap-overlaps.test.mjs, plugins/openspec/hooks/run-file.mjs, plugins/openspec/hooks/test-suite.test.mjs
 selected plugins/openspec/hooks/merge-setup.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/hooks/project-loop-documents.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/hooks/project-loop-next.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
@@ -48,7 +48,7 @@ selected plugins/openspec/hooks/release-note.test.mjs by plugins/openspec/hooks/
 selected plugins/openspec/hooks/release-tags.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/hooks/roadmap-board.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/roadmap-loop-conductor.test.mjs by plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
-selected plugins/openspec/hooks/roadmap-loop-followups.test.mjs by plugins/openspec/hooks/roadmap-loop-followups.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/roadmap-loop-followups.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/hooks/roadmap-loop.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
@@ -60,8 +60,8 @@ selected plugins/openspec/hooks/stage-models-spend.test.mjs by plugins/openspec/
 selected plugins/openspec/hooks/stage-models-table.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/hooks/status-line.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/hooks/test-slots.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
-selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/README.md, plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, plugins/openspec/hooks/roadmap-loop-followups.test.mjs, plugins/openspec/hooks/roadmap-overlaps.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
-selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, plugins/openspec/hooks/roadmap-loop-followups.test.mjs, plugins/openspec/hooks/roadmap-overlaps.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/README.md, plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, plugins/openspec/hooks/roadmap-overlaps.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, plugins/openspec/hooks/roadmap-overlaps.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
 selected plugins/openspec/hooks/tick-gate.test.mjs by plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/hooks/train-head-gate.test.mjs by docs/openspec-flow.md, plugins/openspec/skills/ship-change/SKILL.md
 selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
@@ -69,4 +69,4 @@ selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by pl
 selected plugins/openspec/skills/devkit/scripts/gh-version.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
-suite: 71 files, 4862 tests, 4862 pass, 0 fail, 1208.6s, concurrency 3
+suite: 71 files, 4874 tests, 4874 pass, 0 fail, 1407.6s, concurrency 3
