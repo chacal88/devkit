@@ -34,7 +34,7 @@ scratchpad, never into the tree; end every task with `git status --short`.
 
 ## 1. The block in the hook, its tests and its documents
 
-- [ ] 1.1 Conductor: merge `origin/main` into the branch before the implementer starts and commit the
+- [x] 1.1 Conductor: merge `origin/main` into the branch before the implementer starts and commit the
   merge. Before it, `git diff HEAD...origin/main -- plugins/openspec/hooks/tick-gate.mjs
   plugins/openspec/hooks/tick-gate.test.mjs plugins/openspec/hooks/guard.mjs docs/openspec-flow.md
   plugins/openspec/README.md openspec/specs/roadmap-conductor/spec.md`
