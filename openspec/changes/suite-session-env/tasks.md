@@ -48,14 +48,14 @@ already has one; `echo "${CLAUDE_CODE_SESSION_ID:+set}"` prints `set`). No whole
 
 ## 2. Documentation
 
-- [ ] 2.1 Confirm `release.md` (`packs: []`) and `.openspec.yaml` (`skip_specs: true`) are as written, and
+- [x] 2.1 Confirm `release.md` (`packs: []`) and `.openspec.yaml` (`skip_specs: true`) are as written, and
   that `git status --short` lists only the three files above plus the change folder.
 
 ## 3. Validation
 
-- [ ] 3.1 `openspec validate suite-session-env --type change --strict` passes.
-- [ ] 3.2 `python3 scripts/check.py` passes.
+- [x] 3.1 `openspec validate suite-session-env --type change --strict` passes.
+- [x] 3.2 `python3 scripts/check.py` passes.
 
 ## 4. Cleanup
 
-- [ ] 4.1 `ls /var/tmp/devkit-suite/` shows no new `devkit-*` folder left by this change's runs.
+- [x] 4.1 `ls /var/tmp/devkit-suite/` shows no new `devkit-*` folder left by this change's runs.
