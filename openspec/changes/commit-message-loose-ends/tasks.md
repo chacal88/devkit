@@ -382,7 +382,7 @@ Assumptions:
 
 ## 1. Base merge, the texts, their tests and the copies
 
-- [ ] 1.1 Conductor: `mkdir -p /var/tmp/ds`, then `git fetch origin` and `git merge origin/main` (a fast
+- [x] 1.1 Conductor: `mkdir -p /var/tmp/ds`, then `git fetch origin` and `git merge origin/main` (a fast
   forward or a merge commit). When the merge brings an edit to the agent, the skill, the locate test,
   the copies or the manifest, the same commit corrects `proposal.md` and `tasks.md`. Check:
   `git merge-base --is-ancestor origin/main HEAD` exits 0, `git status --short` is empty, and
