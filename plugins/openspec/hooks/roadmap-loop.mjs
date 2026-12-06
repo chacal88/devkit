@@ -235,6 +235,10 @@ function entriesOf(f) {
       } else entries.push({ id, state: 'blocked', why: d.why, params: { ...d.params, id, why: d.why }, declared: true, action, line });
       continue;
     }
+    if (!action && f.unreadable?.[id] !== undefined) {
+      entries.push({ id, state: 'blocked', why: 'unreadable', params: { id, why: 'unreadable', error: f.unreadable[id] }, unreadable: true, line });
+      continue;
+    }
     if (!action) throw new LoopUsageError(`the open change ${id} has no action and nothing in flight`);
     if (action.kind === 'agent') entries.push({ id, state: 'agent', action, line });
     else if (action.kind === 'session') entries.push({ id, state: 'session', action, line });
@@ -449,7 +453,10 @@ export function boardPlaces(f) {
     const e = entryOf(l.id);
     const far = remote.find((r) => r.id === l.id);
     if (far) place(l.id, 'running', 'inProgress', tagged(far, remoteText(far, f, say)), { machine: far.machine ?? null, phases: phasesOf(l.id) });
-    else if (e) {
+    else if (e?.unreadable) {
+      const text = say('line.unreadable', { id: l.id, error: e.params.error });
+      place(l.id, 'blocked', 'stuck', tagged(e, text), { reason: text });
+    } else if (e) {
       const [block, text, code] = stateRow(e, f, say, lang);
       const row = tagged(e, text);
       if (block === 'owner' || block === 'running') place(l.id, block, 'inProgress', row, { machine: null, phases: phasesOf(l.id) });
@@ -660,6 +667,7 @@ const roundsOfRun = (mine, round) => (mine === null ? null : round === null ? mi
 // unfinished changes that are not on the roadmap); `readFlying` also reads the action of a change in flight (the board shows it).
 // `retry` (`run` and `next` only: a lock and the board pass none) reads the session's stage hand-offs once for every change when the
 // coordinating session hands the stages, so a failed one is handed again a model up (stage-models D-5).
+// An open line whose `nextAction` throws a LoopUsageError or a FlowUsageError gets no action; its id and the error's message go in `unreadable` (absent when no line failed).
 // `fetchBase` is a `baseFetches()` record: given, each change's action fetches the base before it judges (once per record); `status` and the locks leave it out.
 // Each listed machine with what its probe answered (remote-worker D-4): its changes when it answered, none when it did not or `probe` is off.
 function askMachines(machines, lang, { probe = true, ssh } = {}) {
@@ -736,6 +744,7 @@ export function collectRoadmap(cwd, {
   // First every open line, to read each one's action (a change in flight or declared is not read: N1 and N2 come first), then
   // the classes again with the changes on the previous script known.
   const actions = {};
+  const unreadable = {};
   const previous = new Set();
   let handOffs;
   if (retry) {
@@ -746,7 +755,16 @@ export function collectRoadmap(cwd, {
     if (line.cls !== 'open' || run.declared[line.id]) continue;
     if (run.inflight[line.id] && !(line.id in after) && !readFlying) continue;
     const progress = after[line.id] ?? null;
-    const action = unplacedAction(start, line.id) ?? nextAction(start, line.id, { env, lang: l, after: progress, openspec, gh, ...(handOffs ? { handOffs } : {}), fetchBase, ...(stages ? { stages } : {}) });
+    let action = unplacedAction(start, line.id);
+    if (!action) {
+      try {
+        action = nextAction(start, line.id, { env, lang: l, after: progress, openspec, gh, ...(handOffs ? { handOffs } : {}), fetchBase, ...(stages ? { stages } : {}) });
+      } catch (e) {
+        if (!(e instanceof LoopUsageError) && !(e instanceof FlowUsageError)) throw e;
+        unreadable[line.id] = e.message;
+        continue;
+      }
+    }
     if (isPrevious(action)) previous.add(line.id); else actions[line.id] = action;
   }
   // The run facts of each open line with an action, from the run file that records the change, as the state command reads them (D-22).
@@ -794,7 +812,7 @@ export function collectRoadmap(cwd, {
     }
   }
   return {
-    ...common, hasRoadmap: true, roadmap, round, ...(Object.keys(otherOpen).length ? { otherOpen } : {}), lines, actions, machines: asked, thisMachine: thisMachine(), machinesText, placed: run.placed, claims: Object.fromEntries(read.claims), claimsReadable: !read.origin || read.readable,
+    ...common, hasRoadmap: true, roadmap, round, ...(Object.keys(otherOpen).length ? { otherOpen } : {}), ...(Object.keys(unreadable).length ? { unreadable } : {}), lines, actions, machines: asked, thisMachine: thisMachine(), machinesText, placed: run.placed, claims: Object.fromEntries(read.claims), claimsReadable: !read.origin || read.readable,
     inflight: run.inflight, declared: run.declared, announced: run.announced, starting: run.starting,
     held: run.held, asking: run.asking, after, wheres: wheresMap, phaseTotals, ...(Object.keys(heldBy).length ? { heldBy, otherActions, otherRuns } : {}), unfinished: list.map((u) => ({ id: u.id, where: wheresMap[u.id] ?? '' })),
     ...(dates ? { archivedOn: Object.fromEntries(dates) } : {}), ...(stages ? { stateFacts } : {}),
