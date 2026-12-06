@@ -1066,3 +1066,74 @@ test('train-failure-record D-4 partial: a copy that fails halfway leaves no file
   assert.deepEqual(readdirSync(dir), ['run-2__b.test.mjs.tap']);
   assert.equal(readFileSync(join(dir, 'run-2__b.test.mjs.tap'), 'utf8'), 'TAP small\n');
 });
+
+// ---------------------------------------------------------------- the pull request body (train-record-body-bound)
+// Invariant: the body a train's pull request gets is at most 65,000 characters; a record within that is its own body; a longer one keeps a
+// start of the record cut before a `## ` heading outside every fence, then the note with the right count. Layer: train-loop.mjs's `bodyOf`.
+// Suite: the delivery-train files, this file. The texts are synthetic: a head of the record's shape and `## ` sections padded with 'x'.
+
+const BODY_HEAD = '# Train 4\n\n- Base: `main`\n\n';
+const NOTE_LINE = /^> devkit-train: this body is cut to fit GitHub's limit of 65,536 characters; the last (\d+) characters of the record are left out\. The whole record is `openspec\/trains\/4\.md` on the branch `train\/4`\.$/;
+// The note of a cut body: its last line (the body ends with a newline) and the count it names.
+const noteOfBody = (body) => {
+  const lines = body.split('\n');
+  assert.equal(lines.at(-1), '', 'the body ends with a newline');
+  const m = NOTE_LINE.exec(lines.at(-2));
+  assert.ok(m, `the body ends with the note, here: ${lines.at(-2).slice(0, 120)}`);
+  return { count: Number(m[1]), lines: lines.slice(0, -2) };
+};
+
+test('delivery-train train-record-body-bound AC-2 within: a record of 65,000 characters is its own body, one of 65,001 is cut', () => {
+  const section = '## Boarded\n\n';
+  const at = (length) => `${BODY_HEAD}${section}${'x'.repeat(length - BODY_HEAD.length - section.length)}`;
+  const whole = at(65000);
+  assert.equal(whole.length, 65000);
+  assert.equal(train.bodyOf(whole, 4), whole);
+  const over = at(65001);
+  assert.equal(over.length, 65001);
+  const body = train.bodyOf(over, 4);
+  assert.notEqual(body, over);
+  assert.ok(body.length <= 65000, `the body is ${body.length} characters`);
+  noteOfBody(body);
+});
+
+test('delivery-train train-record-body-bound AC-3 sections: a long record keeps whole sections before a heading outside fences and counts the rest', () => {
+  const section = (name) => `## ${name}\n\n${'a'.repeat(30000)}\n\n`;
+  const text = `${BODY_HEAD}${section('One')}${section('Two')}${section('Three')}`;
+  const body = train.bodyOf(text, 4);
+  const cut = text.indexOf('## Three');
+  const kept = text.slice(0, cut - 1); // the lines before the cut heading, joined
+  assert.ok(body.length <= 65000, `the body is ${body.length} characters`);
+  assert.ok(body.startsWith(kept.replace(/\n+$/, '')), 'the body starts with the head and the first two sections');
+  assert.ok(body.includes('## Two') && !body.includes('## Three'));
+  const { count, lines } = noteOfBody(body);
+  assert.equal(count, text.length - kept.length);
+  const last = lines.length - 1; // 1-based: the last text line, before the blank line of the note
+  assert.ok(!deliver.fencedLines(body).has(last), 'the last kept line is outside every fence');
+});
+
+test('delivery-train train-record-body-bound AC-3 fence: a ## line inside a fenced tail is no cut point', () => {
+  const text = `${BODY_HEAD}## A\n\n${'a'.repeat(20000)}\n\n## Failure of \`x\`\n\n\`\`\`text\n${'b'.repeat(20000)}\n## not a heading\n${'c'.repeat(30000)}\n\`\`\`\n\n## Last\n\nend\n`;
+  const body = train.bodyOf(text, 4);
+  assert.ok(body.length <= 65000, `the body is ${body.length} characters`);
+  const { count } = noteOfBody(body);
+  assert.ok(!body.includes('## not a heading') && !body.includes('bbbb'), 'nothing of the fenced tail is kept');
+  assert.ok(body.includes('## A'), 'the section before the fence is kept');
+  assert.equal(count, text.length - (text.indexOf('## Failure of') - 1));
+  assert.equal(body.split('\n').filter((l) => /^```/.test(l)).length % 2, 0, 'every fence the body keeps is closed');
+});
+
+test('delivery-train train-record-body-bound AC-3 first section: a first section over the limit leaves the head and the note, and a head over it the title and the note', () => {
+  const one = `${BODY_HEAD}## Boarded\n\n${'x'.repeat(70000)}\n`;
+  const first = train.bodyOf(one, 4);
+  assert.equal(first.length <= 65000, true);
+  const { count, lines } = noteOfBody(first);
+  assert.deepEqual(lines, ['# Train 4', '', '- Base: `main`', ''], 'the lines before the first heading');
+  assert.equal(count, one.length - (BODY_HEAD.length - 1));
+  const long = `# Train 4\n${'y'.repeat(70000)}\n## B\n\nz\n`;
+  const second = train.bodyOf(long, 4);
+  const noted = noteOfBody(second);
+  assert.deepEqual(noted.lines, ['# Train 4', '']);
+  assert.equal(noted.count, long.length);
+  assert.ok(second.length <= 65000);
+});
