@@ -2817,7 +2817,7 @@ export function releaseStateAt(root, { head: headRev, tip, base, note, file, adr
 }
 
 // What `collectState` records of the release rule for nextStep (D-8): { applies: false }, or `noted` and, for a noted change, its `state` and
-// the release `file` the project names (the conductor's classification reads it, D-31); for a change with no note the pack folders it
+// the release `file` the project names (the delivery row's classification reads it, D-31); for a change with no note the pack folders it
 // changes with no bump of its own and the unnumbered record it lists, as `noRelease`.
 function releaseDelivery(root, id, facts) {
   const rf = releaseFacts(root, id, facts);
@@ -3024,7 +3024,7 @@ export function approvalState(dir, { release } = {}) {
 }
 
 // An approval of the current readiness whose recorded release note is not the current one (row A1, release-at-merge D-8; D-22: the
-// conductor's approve row and accept-decisions give the same reason).
+// the delivery row's approve step and accept-decisions give the same reason).
 export const noteMoved = (a) => a.status === 'APPROVED' && a.recorded === a.readiness && (a.release ?? null) !== (a.recordedRelease ?? null);
 
 // The .md files under the change folder's specs/, by their path relative to the folder ('specs/<...>.md'), sorted.
@@ -3313,7 +3313,7 @@ export function nextStep(state) {
   const trainGoOn = Boolean(train) && ((it(5).status === 'blocked' && five.conflict === true)
     || (it(5).status === 'open' && five.behind === true && !five.ahead && !five.uncommitted.length));
   // N5 (D-8): with a note the release step takes the place of the conflict stop and of the update of a branch behind its base.
-  // `conflict: true` marks the one in place of the conflict stop: the conductor reads it for the checks that need GitHub's report (D-31).
+  // `conflict: true` marks the one in place of the conflict stop: the delivery row reads it for the checks that need GitHub's report (D-31).
   const assign = (reason, extra = {}) => step('assign-release', reason, {
     number: state.pr.number, base: rel.base, branch: state.branch,
     command: ['node', fileURLToPath(new URL('./release-merge.mjs', import.meta.url)), '--assign', '--base', rel.base, '--json'],

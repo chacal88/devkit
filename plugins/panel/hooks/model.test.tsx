@@ -5,6 +5,7 @@
 // cannot read its default; `changeOfBranch` names a change only for a change folder; both label tables have the same keys, no value
 // empty. Layer: `model.ts`, `phases.ts`, `project.ts` and `text.ts`, called directly.
 
+import type { FsEntry } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
 import { BOARD_STDOUT } from './fixtures/board'
@@ -28,7 +29,10 @@ import {
 } from './model'
 import type { Board, Parsed, StateEntry } from './model'
 import { readPhases } from './phases'
-import { changeOfBranch, readProject } from './project'
+import { summaryOf, checkerError } from './lines'
+import { changeOfBranch, locateChecker, readProject } from './project'
+import type { PanelFs } from './project'
+import { PROPOSAL_TEXT } from './fixtures/proposal'
 import { EN, PT_BR } from './text'
 
 /** The value of a parse that must have read. */
@@ -456,4 +460,83 @@ test('D-8 #13 the agents fold counts the roles beyond the three newest, in the s
   expect(PT_BR.change.foldDelivered(3)).toBe('› 3 que já entregaram')
   expect(EN.change.foldDelivered(1)).toBe('› 1 that already delivered')
   expect(EN.change.foldDelivered(3)).toBe('› 3 that already delivered')
+})
+
+// ---------------------------------------------------------------- the checker location and the one-line helpers (restored from the removed pane's test file)
+// Invariants: the repository's own hooks come first, then an installed devkit-openspec at project scope on the root or on the project
+// above its `.claude/worktrees/<name>` root, then the user scope, else no checker (a broken or empty `installed_plugins.json` too);
+// the summary is the `Summary:` line, else the first sentence of `## Why`, else none, cut to 200 cells; a failed run's error line is
+// the JSON `error`, else stderr's first line, else `exit N`. Layer: `project.ts` and `lines.ts`, called directly. Suite: `plugin test plugins/panel`.
+
+/** An in-memory disk: files by path, directories by path (a trailing name list). The panel reads text only, so `read` is its text overload. */
+const disk = (files: Record<string, string>, dirs: Record<string, string[]> = {}): PanelFs => {
+  const read = async (path: string): Promise<string> => {
+    const text = files[path]
+    if (text === undefined) throw new Error(`no such file: ${path}`)
+    return text
+  }
+  const list = async (path: string): Promise<FsEntry[]> => {
+    const names = dirs[path]
+    if (names === undefined) throw new Error(`no such directory: ${path}`)
+    return names.map(name => ({ name, kind: name.includes('.') ? 'file' : 'dir', size: 0, mtimeMs: 0, isLink: false }))
+  }
+  return { exists: async path => path in files || path in dirs, read: read as PanelFs['read'], list: list as PanelFs['list'] }
+}
+
+const MARKET = JSON.stringify({ name: 'devkit', plugins: [{ name: 'devkit-core' }, { name: 'devkit-openspec', source: './plugins/openspec' }] })
+const INSTALLED = JSON.stringify({
+  version: 2,
+  plugins: {
+    'devkit-openspec@devkit': [
+      { scope: 'user', installPath: '/h/.claude/plugins/cache/devkit/devkit-openspec/0.8.0', version: '0.8.0' },
+      { scope: 'project', projectPath: '/elsewhere', installPath: '/h/.claude/plugins/cache/devkit/devkit-openspec/0.7.0', version: '0.7.0' },
+      { scope: 'project', projectPath: '/w', installPath: '/h/.claude/plugins/cache/devkit/devkit-openspec/0.9.1', version: '0.9.1' },
+    ],
+  },
+})
+const home = { get: async (name: string) => (name === 'HOME' ? '/h' : undefined) }
+
+test("the repository's own hooks come first: a marketplace naming devkit-openspec", async () => {
+  const fs = disk({ '/w/.claude-plugin/marketplace.json': MARKET, '/h/.claude/plugins/installed_plugins.json': INSTALLED })
+  expect(await locateChecker({ fs, env: home }, '/w')).toEqual({ dir: '/w/plugins/openspec/hooks', label: 'repo' })
+  const other = disk({ '/w/.claude-plugin/marketplace.json': JSON.stringify({ plugins: [{ name: 'other' }] }) })
+  expect(await locateChecker({ fs: other, env: home }, '/w')).toBeUndefined()
+})
+
+test('then the installed pack at project scope, the root or the project above its worktree', async () => {
+  const fs = disk({ '/h/.claude/plugins/installed_plugins.json': INSTALLED })
+  expect(await locateChecker({ fs, env: home }, '/w')).toEqual({ dir: '/h/.claude/plugins/cache/devkit/devkit-openspec/0.9.1/hooks', label: 'devkit-openspec 0.9.1' })
+  expect(await locateChecker({ fs, env: home }, '/w/.claude/worktrees/devkit-panel')).toEqual({
+    dir: '/h/.claude/plugins/cache/devkit/devkit-openspec/0.9.1/hooks',
+    label: 'devkit-openspec 0.9.1',
+  })
+})
+
+test('then the user scope, else no checker', async () => {
+  const fs = disk({ '/h/.claude/plugins/installed_plugins.json': INSTALLED })
+  expect(await locateChecker({ fs, env: home }, '/other')).toEqual({ dir: '/h/.claude/plugins/cache/devkit/devkit-openspec/0.8.0/hooks', label: 'devkit-openspec 0.8.0' })
+  const none = disk({ '/h/.claude/plugins/installed_plugins.json': JSON.stringify({ version: 2, plugins: {} }) })
+  expect(await locateChecker({ fs: none, env: home }, '/w')).toBeUndefined()
+  expect(await locateChecker({ fs: disk({}), env: home }, '/w')).toBeUndefined()
+  const broken = disk({ '/h/.claude/plugins/installed_plugins.json': '{ not json' })
+  expect(await locateChecker({ fs: broken, env: home }, '/w')).toBeUndefined()
+})
+
+test('the summary is the Summary: line, else the first sentence of ## Why, else none, cut to 200 characters', () => {
+  expect(summaryOf(PROPOSAL_TEXT)).toBeDefined()
+  expect(summaryOf('# Proposal\n\nSummary: One line.\n\n## Why\n\nIgnored.\n')).toBe('One line.')
+  const why = '# Proposal\n\nChange: x\n\n## Why\n\nThe operator sees the settings\nof each device. A second sentence follows.\n\nAnother paragraph.\n\n## What Changes\n\n- a\n'
+  expect(summaryOf(why)).toBe('The operator sees the settings of each device.')
+  expect(summaryOf('# Proposal\n\n## Why\n\nOne sentence only\n\n## What Changes\n')).toBe('One sentence only')
+  expect(summaryOf('# Proposal\n\nNothing here\n')).toBeUndefined()
+  expect(summaryOf('')).toBeUndefined()
+  // a Summary: after the first ## heading is not the summary line
+  expect(summaryOf('# P\n\n## Why\n\nFirst. Second.\n\n## More\n\nSummary: late\n')).toBe('First.')
+  expect(summaryOf(`Summary: ${'x'.repeat(300)}\n`)).toHaveLength(200)
+})
+
+test("a failed run's error line is the JSON error, else stderr's first line, else the exit code", () => {
+  expect(checkerError({ exitCode: 3, stdout: '{"error":"bad flow"}', stderr: 'ignored' })).toBe('bad flow')
+  expect(checkerError({ exitCode: 1, stdout: 'not json', stderr: '\n  first line  \nsecond' })).toBe('first line')
+  expect(checkerError({ exitCode: 7, stdout: '', stderr: '  \n' })).toBe('exit 7')
 })

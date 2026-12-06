@@ -339,7 +339,7 @@ function pinPackVersion(root, rev) {
 }
 
 // The records `adrs` (each { folder, slug, ... }) that `side` holds numbered: the one `<NNNN>-<slug>.md` of each folder, with its `number`
-// and `path` (release-at-merge D-31: shared by the step and the conductor's override).
+// and `path` (release-at-merge D-31: shared by the step and the delivery row's override).
 export function ownRecords(reader, side, adrs) {
   return adrs.flatMap((a) => {
     const numbered = reader.dir(side, a.folder).filter((n) => new RegExp(`^\\d{4}-${escapeRe(a.slug)}\\.md$`).test(n));
@@ -396,7 +396,7 @@ export function assignBlocking(root, { side, target, mergeBase, conflicts, own, 
 }
 
 // The paths of `conflicts` (a merge of `target` into the working tree's HEAD) the step's own merge would refuse, sorted and de-duplicated:
-// the conductor's classification of a noted change's conflict (D-31). `id` is the noted change, `file` the release file the project names.
+// the delivery row's classification of a noted change's conflict (D-31). `id` is the noted change, `file` the release file the project names.
 export function assignBlockingAt(root, { target, conflicts, id, file }) {
   const mergeBase = gitOut(root, ['merge-base', 'HEAD', target]);
   const adrs = changeAdrs(root, null, id).map((from) => {
