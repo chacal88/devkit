@@ -229,11 +229,19 @@ test('push-after-refused-commit T13 the agent\'s two copies hold the same step 3
   assert.equal(JSON.parse(repoFile('.compozy/kit-manifest.json')).files['agents/commit-and-pr/AGENT.md'], `sha256:${digest}`);
 });
 
+// The flow page's closing citation of the record, in its slug form or its numbered one.
+const CITED = / \(ADR (?:\[push-after-refused-commit\]|\d{4})\)\.$/;
+
 test('push-after-refused-commit T14 ship-change stops on the refused commit, and the flow page says what holds it and who lifts the hold', () => {
   const stops = section(repoFile('plugins/openspec/skills/ship-change/SKILL.md'), 'Stops');
   assert.ok(stops.includes("\n- `next.step` is a `stop-*` or `blocked`;\n- `next.step` is `blocked` with `next.why` `refused-commit` (a commit `devkit-core:commit-and-pr` refused, on no remote): name the commit (`next.sha`), and never amend, reset or push it, nor delete its marker under `<git common dir>/devkit-refused/`: only the owner lifts the hold;\n"));
-  const attribution = repoFile('docs/openspec-flow.md').split('\n').find((l) => l.startsWith('**Attribution.**'));
-  assert.ok(attribution.endsWith('a call that finds a line missing after its own commit pushes nothing and amends nothing. That call also writes the marker `<git common dir>/devkit-refused/<full sha>`, one missing line per line; while that commit is reachable from the branch the loop judges and from no remote-tracking ref, `deliver-check` answers `blocked` with `why` `refused-commit` ahead of every other step and `/devkit change` ends the run blocked naming the commit. The loop never amends, resets or deletes the marker: the owner rewrites the commit, pushes it by hand or deletes the marker (ADR [push-after-refused-commit]).'));
+  const flow = repoFile('docs/openspec-flow.md');
+  // The record carries its slug on the branch and a number after the train joins it: both texts are held on both heads.
+  for (const text of [flow, D.rewriteCitations(flow, 'push-after-refused-commit', '9999', 'docs/openspec-flow.md')]) {
+    const attribution = text.split('\n').find((l) => l.startsWith('**Attribution.**'));
+    assert.match(attribution, CITED);
+    assert.ok(attribution.replace(CITED, '').endsWith('a call that finds a line missing after its own commit pushes nothing and amends nothing. That call also writes the marker `<git common dir>/devkit-refused/<full sha>`, one missing line per line; while that commit is reachable from the branch the loop judges and from no remote-tracking ref, `deliver-check` answers `blocked` with `why` `refused-commit` ahead of every other step and `/devkit change` ends the run blocked naming the commit. The loop never amends, resets or deletes the marker: the owner rewrites the commit, pushes it by hand or deletes the marker'));
+  }
 });
 
 test('push-after-refused-commit T15 the folder the agent\'s command names is the one the checker reads', () => {
