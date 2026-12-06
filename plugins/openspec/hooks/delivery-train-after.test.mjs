@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname, sep } from 'node:path';
-import { spawnSync, execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { tmpFolder } from './test-tmp.mjs';
@@ -1277,10 +1277,12 @@ test('delivery-train citations either-rewrite T12 (guard of today): an earlier r
 function adrListings(run) {
   const replaced = globalThis[Symbol.for('devkit.git-runner')];
   let count = 0;
+  // hands one call to the runner this one replaces (or to real git), through the seam's own wrappers
+  const through = (runner, call) => { const back = guard.useGit(runner); try { return call(); } finally { back(); } };
   const seen = (args) => { if (args.includes('ls-tree') && /^docs\/(adr|decisions)\/$/.test(String(args.at(-1)))) count += 1; };
   const restore = guard.useGit({
-    spawnSync: (args, options) => { seen(args); return replaced ? replaced.spawnSync(args, options) : spawnSync('git', args, options); },
-    execFileSync: (args, options) => { seen(args); return replaced ? replaced.execFileSync(args, options) : execFileSync('git', args, options); },
+    spawnSync: (args, options) => { seen(args); return through(replaced, () => guard.spawnGit(args, options)); },
+    execFileSync: (args, options) => { seen(args); return through(replaced, () => guard.execGit(args, options)); },
   });
   try { run(); } finally { restore(); }
   return count;

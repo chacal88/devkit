@@ -45,3 +45,10 @@ M6: joinCitationEdit hands the built array
 suite: 1 files, 15 tests, 14 pass, 1 fail, 3.1s, concurrency 6
 
 (M5 and M6 were re-run alone after the first M5 run left its edit in place; the restore was checked equal to fix-1.diff.)
+
+Re-run of M6 after the adrListings helper went through the git seam (guard.spawnGit/guard.execGit):
+M6: joinCitationEdit hands the built array (landed() in place of landed)
+  failing (3s):
+✖   - T13: the earlier records are not listed for a file the commit's record explains, and are for one that needs them
+suite: 1 files, 15 tests, 14 pass, 1 fail, 3.4s, concurrency 6
+(restored by re-applying the original text; the restore was checked equal to fix-1.diff.)
