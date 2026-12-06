@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=2 commit=202342264164d1188f7d27ec7ac1764ee876559e -->
-Commit: 202342264164d1188f7d27ec7ac1764ee876559e
+<!-- devkit-stage evidence result=passed attempt=3 commit=db31885ae50174a67697b215105770fbd75111fe -->
+Commit: db31885ae50174a67697b215105770fbd75111fe
 
 # Evidence: overlap-mediator
 
@@ -10,7 +10,9 @@ roadmap), written and read by the same command, under its own lock; the run file
 list. Review round 2 is pending. This file replaces attempt 1, whose real-run proofs read the map in the
 run file; the proofs `proof/a-overlaps.md` to `proof/e-tick.md` were redone for the split.
 
-`origin/main` is an ancestor of this HEAD (the base is up to date). The only uncommitted file is
+Attempt 3 records one new fact: PR 320 conflicted with `main`, and the conductor merged `main` (commit `db31885a`; two list-line conflicts, in `plugins/openspec/README.md` and `plugins/openspec/hooks/test-suite.test.mjs`). The code under the criteria did not change in the merge except those lists, so the real-run proofs below stand; the post-merge gate rows are in the Gates table.
+
+`origin/main` was an ancestor of the earlier HEAD `20234226` (the base was up to date then). The only uncommitted file is
 `proof/gate-phase-3-direct.txt`, a copy of the phase 3 gate's output (under `openspec/`). Every suite run
 here is on the fake git. The verifier ran no test-suite run and no test file (the machine was under a
 suite rule): the suite results below are the implementer's and conductor's runs, copied from the files
@@ -26,7 +28,10 @@ named in each row. The verifier re-ran the cheap checks itself, one by one, at t
 | phase 1 (1.3) | `python3 scripts/check.py` | train: proven by the train record |
 | phase 3 (3.4) | `node scripts/test-suite.mjs --own-files --direct` | pass: run as `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 --own-files --direct`, tier direct; 71 `selected` lines in `proof/gate-phase-3-direct.txt` (counted: 71, a copy of the implementer's output); `suite: 71 files, 4874 tests, 4874 pass, 0 fail, 1161.1s, concurrency 3` |
 | phase 3 (3.4) | `python3 scripts/check.py` | train: proven by the train record |
-| evidence gate (3.6) | `node scripts/test-suite.mjs --own-files` | pass: 71 `selected` lines in `proof/gate-own-files.txt` (counted: 71); `suite: 71 files, 4874 tests, 4874 pass, 0 fail, 1407.6s, concurrency 3`; run on the final tree after the last base merge (the base is already up to date with `origin/main`) |
+| evidence gate (3.6) | `node scripts/test-suite.mjs --own-files` | pass: 71 `selected` lines in `proof/gate-own-files.txt` (counted: 71); `suite: 71 files, 4874 tests, 4874 pass, 0 fail, 1407.6s, concurrency 3`; run on the final tree after the last base merge (the base is already up to date with `origin/main`); superseded by the next row for the merged tree |
+| evidence gate (3.6), after the base merge `db31885a` | `node scripts/test-suite.mjs --own-files` | pass: run by the conductor as `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --concurrency=3` on the merged tree; 73 `selected` lines in `proof/gate-own-files-after-base-merge.txt` (counted with `grep -c '^selected'`: 73); `suite: 73 files, 5031 tests, 5031 pass, 0 fail, 1171.2s, concurrency 3` |
+| evidence gate (3.6), after the base merge `db31885a` | `python3 scripts/check.py` | pass: exit 0, output ends `all checks passed`, run by the verifier at `db31885a` |
+| evidence gate (3.6), after the base merge `db31885a` | `python3 scripts/gen-catalog.py --check` | pass: exit 0, run by the verifier at `db31885a` |
 | evidence gate (3.6) | `python3 scripts/check.py` | train: proven by the train record |
 | evidence gate (3.6) | `python3 scripts/gen-catalog.py --check` | pass: exit 0, run by the verifier at `20234226` |
 | evidence gate (3.6) | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date`, exit 0, run by the verifier at `20234226` |
