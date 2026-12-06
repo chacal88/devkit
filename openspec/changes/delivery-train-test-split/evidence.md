@@ -21,6 +21,7 @@ No UI, API or deploy surface is touched.
 | phase gate (task 1.5) | `node scripts/test-suite.mjs --own-files --direct` | pass: exit 0 (run with `--concurrency=3`, `env TMPDIR=/var/tmp/ds`); `suite: 17 files, 1578 tests, 1578 pass, 0 fail, 517.1s, concurrency 3`; the 17 `selected` lines are in `proof/gate-1.txt` (the same 17 files as the evidence gate) |
 | check (tasks 1.5 and 2.3) | `python3 scripts/check.py` | train: proven by the train record |
 | evidence gate (task 2.3) | `node scripts/test-suite.mjs --own-files` | pass: exit 0 (run with `--concurrency=3`, `env TMPDIR=/var/tmp/ds`); `suite: 17 files, 1578 tests, 1578 pass, 0 fail, 343.8s, concurrency 3`; the 17 `selected` lines are in `proof/gate-2.txt`: deliver-check-archive-review-fix.test.mjs, delivery-train-after-citations.test.mjs, delivery-train-after-real-run.test.mjs, delivery-train-after.test.mjs, delivery-train-archives.test.mjs, delivery-train-boarding.test.mjs, delivery-train-depart-failures.test.mjs, delivery-train-depart.test.mjs, delivery-train-next.test.mjs, flow-check.test.mjs, git-seam.test.mjs, guard.test.mjs, roadmap-loop-conductor.test.mjs, roadmap-named.test.mjs, test-map-skills.test.mjs, test-suite.test.mjs, test-tmp.test.mjs |
+| evidence gate after the merge of `origin/main` at `4594b23f` (task 2.3) | `node scripts/test-suite.mjs --own-files` | pass: exit 0 (`--concurrency=3`, load 6.73 9.90 8.65 before, 6.54 7.50 8.08 after); `suite: 17 files, 1580 tests, 1580 pass, 0 fail, 488.7s, concurrency 3`; the 17 `selected` lines are in `proof/gate-3-after-merge.txt`, the same 17 files as `proof/gate-2.txt`; the file ends with `all checks passed` (`python3 scripts/check.py`); the `gen-catalog.py --check` green is the coordinator's report, not in the file |
 
 - `python3 scripts/check.py` is a part of `devkit.delivery.train` on `main` (`DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs && python3 scripts/check.py`) and this change does not edit that key, so the verification did not run it. Both gate proof files end with its output, `all checks passed`.
 
@@ -37,5 +38,6 @@ No UI, API or deploy surface is touched.
 
 ### Open items
 
+- Merge check after the merge of `origin/main` (`4594b23f`): `merge-check.json` reads `result: green` (merge `4594b23f84bc425d888db82343b7277653a5ef4d`, 2026-12-06T20:04:30Z); reds 0 is the coordinator's report, the file holds no count. The merge brought non-change files (catalog, roles, flow docs); the rows above other than this one were measured at `d2aa097e`, before it.
 - The 1220.8 s and 1055.4 s of the two whole runs were taken with the machine loaded by other sessions; they are not timings of the suite.
 - `proof/gate-1.txt` records 517.1 s for the phase gate, longer than the evidence gate's 343.8 s for the same 17 files; both ran at concurrency 3 under shared load.
