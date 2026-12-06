@@ -18,3 +18,7 @@
 
 ## Round 52: follow-ups of change-state-time
 - [ ] hold-since-keeps-first-at (after: change-state-time) — found by change-state-time's retro (2026-12-06): a hold the roadmap loop regrabs on every tick makes the state's `since` count from the last tick, not from when the hold began (R-1, accepted in the change). Keep the first `at` of a hold when a tick records the same hold again, with a test that the time does not move across two ticks of one hold.
+
+
+## Round 56: follow-ups of panels-board-extras
+- [ ] board-read-fits-pane-limit (after: panels-board-extras) — found by panels-board-extras' retro (2026-12-06): the roadmap board read that the pane runs took 221 s by hand, 26 s of it CPU, against the panel's 120 s limit, so the live pane cannot draw the board and the counts, the machine on each card and the Open link of panels-board-extras were proven only on the panel's own render of the real board. Measure the read, cut the part that waits rather than computes so it fits inside the limit, and prove it on the live pane.
