@@ -17,8 +17,11 @@ import {
   actingCount,
   archivedCut,
   archivedSum,
+  boardCounts,
   inlineTitle,
   inProgressSum,
+  machineOf,
+  owedIds,
   parseBoard,
   parseFlow,
   parseState,
@@ -280,6 +283,78 @@ test('actingCount on the six boards of the fixture: the two stuck lines', () => 
   expect(actingCount(FIXTURE_BOARD, { 'coordination-panels': PANELS })).toBe(2)
 })
 
+// ---------------------------------------------------------------- the counts over every board (panels-board-extras 1.1)
+
+const TWO_BOARDS = boardOf([
+  {
+    name: 'default',
+    archived: 3,
+    groups: {
+      inProgress: [{ id: 'a', machine: null }, { id: 'w', machine: null }, { id: 's', machine: 'avell' }, { id: 'u', machine: null }],
+      ready: [{ id: 'r1' }, { id: 'r2' }],
+      waiting: [{ id: 'x', waitsFor: 'a' }],
+      stuck: [{ id: 'k', reason: 'r' }],
+    },
+  },
+  { name: 'alpha', archived: 2, groups: { inProgress: [{ id: 'a', machine: null }], ready: [{ id: 'r1' }, { id: 'r3' }] } },
+])
+const TWO_BOARDS_STATES = { a: stateOf('a', 'running'), w: stateOf('w', 'waiting-for-owner') }
+
+test('owedIds holds every in-progress id whose state says the owner acts and every stuck id, each once', () => {
+  expect([...owedIds(TWO_BOARDS, TWO_BOARDS_STATES)].sort()).toEqual(['k', 'w'])
+})
+test('boardCounts: delivered sums two boards\' archived', () => {
+  expect(boardCounts(TWO_BOARDS, TWO_BOARDS_STATES).delivered).toBe(5)
+})
+test('boardCounts: working counts a running id, a never-read id and an id open on another machine', () => {
+  const board = boardOf([{ name: 'default', groups: { inProgress: [{ id: 'a', machine: null }, { id: 'u', machine: null }, { id: 's', machine: 'avell' }] } }])
+  expect(boardCounts(board, { a: stateOf('a', 'running') }).working).toBe(3)
+})
+test('boardCounts: working does not count a waiting-for-owner id', () => {
+  expect(boardCounts(TWO_BOARDS_ONE_ID, { a: stateOf('a', 'waiting-for-owner'), b: stateOf('b', 'running') }).working).toBe(1)
+})
+test('boardCounts: working does not count a blocked id', () => {
+  expect(boardCounts(TWO_BOARDS_ONE_ID, { a: stateOf('a', 'blocked'), b: stateOf('b', 'running') }).working).toBe(1)
+})
+test('boardCounts: working counts an id in progress on two boards once', () => {
+  expect(boardCounts(TWO_BOARDS_ONE_ID, { a: stateOf('a', 'running'), b: stateOf('b', 'running') }).working).toBe(2)
+})
+test('boardCounts: working does not count an id running on one board and stuck on another', () => {
+  const board = boardOf([
+    { name: 'default', groups: { inProgress: [{ id: 'a', machine: null }] } },
+    { name: 'alpha', groups: { stuck: [{ id: 'a', reason: 'r' }] } },
+  ])
+  expect(boardCounts(board, { a: stateOf('a', 'running') })).toMatchObject({ working: 0, forYou: 1 })
+})
+test('boardCounts: forYou equals actingCount on the two-boards-one-id board and on the six boards of the fixture', () => {
+  const states = { a: stateOf('a', 'waiting-for-owner'), b: stateOf('b', 'running') }
+  expect(boardCounts(TWO_BOARDS_ONE_ID, states).forYou).toBe(actingCount(TWO_BOARDS_ONE_ID, states))
+  expect(boardCounts(FIXTURE_BOARD, { 'coordination-panels': PANELS }).forYou).toBe(actingCount(FIXTURE_BOARD, { 'coordination-panels': PANELS }))
+})
+test('boardCounts: inLine counts an id ready on two boards once', () => {
+  expect(boardCounts(TWO_BOARDS, TWO_BOARDS_STATES).inLine).toBe(3)
+})
+test('boardCounts: afterAnother counts an id waiting on two boards once', () => {
+  const board = boardOf([
+    { name: 'default', groups: { waiting: [{ id: 'x', waitsFor: 'a' }] } },
+    { name: 'alpha', groups: { waiting: [{ id: 'x', waitsFor: 'a' }, { id: 'y', waitsFor: 'a' }] } },
+  ])
+  expect(boardCounts(board, {}).afterAnother).toBe(2)
+})
+test('boardCounts: a board with no roadmap gives five zeros', () => {
+  expect(boardCounts(boardOf([]), {})).toEqual({ delivered: 0, working: 0, forYou: 0, inLine: 0, afterAnother: 0 })
+})
+test('boardCounts: the "Two boards" scenario of the spec delta', () => {
+  expect(boardCounts(TWO_BOARDS, TWO_BOARDS_STATES)).toEqual({ delivered: 5, working: 3, forYou: 2, inLine: 3, afterAnother: 1 })
+})
+
+test('the counts and who-owes labels read their figures in each language', () => {
+  expect(PT_BR.roadmap.counts(5, 3, 2, 3, 1)).toBe('entregues 5 · trabalhando 3 · esperando você 2 · na fila 3 · esperando outra change 1')
+  expect(EN.roadmap.counts(5, 3, 2, 3, 1)).toBe('delivered 5 · working 3 · waiting for you 2 · in line 3 · waiting on another change 1')
+  expect(PT_BR.roadmap.owes(2, 3)).toBe('quem deve: você (2) · agentes (3)')
+  expect(EN.roadmap.owes(2, 3)).toBe('who owes: you (2) · agents (3)')
+})
+
 const ONE_BOARD = boardOf([{ name: 'default', archived: 68, total: 86, groups: { inProgress: [{ id: 'a', machine: null }, { id: 's', machine: 'avell' }] } }])
 
 test('inProgressSum on one board is its in-progress lines, another machine\'s included', () => expect(inProgressSum(ONE_BOARD)).toBe(2))
@@ -303,6 +378,37 @@ test('archivedCut at 21: the first 20, one more', () => expect(archivedCut(ids(2
 test('inlineTitle lowers the first letter', () => expect(inlineTitle('Implementação')).toBe('implementação'))
 test('inlineTitle keeps the rest of the title', () => expect(inlineTitle('Mock-up de tela')).toBe('mock-up de tela'))
 test('inlineTitle of an empty title is empty', () => expect(inlineTitle('')).toBe(''))
+
+// ---------------------------------------------------------------- this machine's name (panels-board-extras 2.1)
+// Invariant: `machineOf` names a machine as `change-loop.mjs` names a claim's machine (the hostname up to its first dot, outside
+// characters made a dash, cut at 64), from the first line of the run's output; it gives none where the claim's rule falls back.
+
+test('the card labels name this machine and the Open press, in each language', () => {
+  expect([PT_BR.roadmap.thisMachine, PT_BR.roadmap.open]).toEqual(['esta máquina', 'Abrir'])
+  expect([EN.roadmap.thisMachine, EN.roadmap.open]).toEqual(['this machine', 'Open'])
+})
+
+test('machineOf: a name with a domain is cut at its first dot', () => {
+  expect(machineOf('mesa-7.local\n')).toBe('mesa-7')
+})
+test('machineOf: a bare name stays as it is', () => {
+  expect(machineOf('mesa-7\n')).toBe('mesa-7')
+})
+test('machineOf: a run of outside characters becomes one dash', () => {
+  expect(machineOf('mesa 7\n')).toBe('mesa-7')
+})
+test('machineOf: only the first line counts', () => {
+  expect(machineOf('mesa-7\nother\n')).toBe('mesa-7')
+})
+test('machineOf: an empty output, a blank line, a leading dot and a leading dash give none', () => {
+  expect(machineOf('')).toBeUndefined()
+  expect(machineOf('  \n')).toBeUndefined()
+  expect(machineOf('.local\n')).toBeUndefined()
+  expect(machineOf('-mesa\n')).toBeUndefined()
+})
+test('machineOf: a name of 70 letters is cut to its first 64', () => {
+  expect(machineOf(`${'a'.repeat(70)}\n`)).toBe('a'.repeat(64))
+})
 
 // ---------------------------------------------------------------- readPhases (D-3: as deliver-check.mjs reads tasks.md)
 
