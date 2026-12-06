@@ -1,0 +1,15 @@
+## alone: delivery-train-after (load 2.99 4.58 5.89)
+suite: 1 files, 34 tests, 34 pass, 0 fail, 48.6s, concurrency 6
+load after: 3.35 4.45 5.79
+## alone: delivery-train-after-citations (load 2.68 4.09 5.58)
+suite: 1 files, 87 tests, 87 pass, 0 fail, 57.9s, concurrency 6
+load after: 2.56 3.80 5.38
+## alone: delivery-train-after-real-run (load 2.56 3.80 5.38)
+suite: 1 files, 3 tests, 3 pass, 0 fail, 53.8s, concurrency 6
+load after: 3.10 3.70 5.25
+## alone: delivery-train-depart (load 2.49 3.52 5.16)
+suite: 1 files, 23 tests, 23 pass, 0 fail, 53.6s, concurrency 6
+load after: 1.85 3.18 4.95
+## alone: delivery-train-depart-failures (load 1.85 3.18 4.95)
+suite: 1 files, 26 tests, 26 pass, 0 fail, 63.2s, concurrency 6
+load after: 2.14 3.00 4.77

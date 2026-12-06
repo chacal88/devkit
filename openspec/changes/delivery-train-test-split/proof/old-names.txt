@@ -1,0 +1,49 @@
+plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:2:// Its sections "the failing tests a departure keeps" to "the review round's fixes" (line 508 to the end of the file before that split), in the same order, no test renamed. The other part is deli
+plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:4:// `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-depart-failures.test.mjs`.
+plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:34:// Suite: delivery-train-depart-failures.test.mjs.
+plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:55:// train's. Layer: the departure's bisection, real git. Suite: delivery-train-depart-failures.test.mjs.
+plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:74:// Layer: the departure, real git and the simulated GitHub. Suite: delivery-train-depart-failures.test.mjs.
+plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:107:// Layer: the departure, real git. Suite: delivery-train-depart-failures.test.mjs.
+plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:170:// record as it was before reports. Layer: the departure, real git. Suite: delivery-train-depart-failures.test.mjs.
+plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:218:// its number that holds this departure's files only. Layer: the departure, real git. Suite: delivery-train-depart-failures.test.mjs.
+plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:299:// Suite: delivery-train-depart-failures.test.mjs.
+plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:322:// the reply names it. Layer: the departure, real git. Suite: delivery-train-depart-failures.test.mjs.
+plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:381:// runner, real git. Suite: delivery-train-depart-failures.test.mjs.
+plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:406:// Suite: delivery-train-depart-failures.test.mjs.
+plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:423:// Suite: delivery-train-depart-failures.test.mjs.
+plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:440:// git. Suite: delivery-train-depart-failures.test.mjs.
+plugins/openspec/hooks/delivery-train-after.test.mjs:2:// Its sections "P9 depart --update" to "devkit-reviews on a train" (lines 27 to 826 of the file before that split), in the same order, no test renamed. The other parts are delivery-train-after-citations.t
+plugins/openspec/hooks/delivery-train-after.test.mjs:4:// `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs`.
+plugins/openspec/hooks/delivery-train-after.test.mjs:90:// Suite: delivery-train-after.test.mjs.
+plugins/openspec/hooks/delivery-train-after.test.mjs:171:// simulated GitHub. Suite: delivery-train-after.test.mjs.
+plugins/openspec/hooks/delivery-train-after.test.mjs:193:// and the simulated GitHub. Suite: delivery-train-after.test.mjs.
+plugins/openspec/hooks/delivery-train-after.test.mjs:210:// real git and the simulated GitHub. Suite: delivery-train-after.test.mjs.
+plugins/openspec/hooks/delivery-train-after.test.mjs:225:// the simulated GitHub. Suite: delivery-train-after.test.mjs.
+plugins/openspec/hooks/delivery-train-after.test.mjs:239:// simulated GitHub. Suite: delivery-train-after.test.mjs.
+plugins/openspec/hooks/delivery-train-after.test.mjs:318:// punctuation the record can hold is accepted. Layer: the command line. Suite: delivery-train-after.test.mjs.
+plugins/openspec/hooks/delivery-train-after.test.mjs:367:// lock is touched, and the option is never the reason. Layer: the command line, on the fake git. Suite: delivery-train-after.test.mjs.
+plugins/openspec/hooks/delivery-train-after.test.mjs:397:// lock is touched. Layer: the exported depart() and leaveProblem, on the fake git. Suite: delivery-train-after.test.mjs.
+plugins/openspec/hooks/delivery-train-after.test.mjs:418:// Layer: the command line, real git. Suite: delivery-train-after.test.mjs.
+plugins/openspec/hooks/delivery-train-after.test.mjs:488:// Suite: delivery-train-after.test.mjs.
+plugins/openspec/hooks/delivery-train-after.test.mjs:505:// the documents. Suite: delivery-train-after.test.mjs.
+plugins/openspec/hooks/delivery-train-after.test.mjs:561:// Layer: the repository's text under plugins/. Suite: delivery-train-after.test.mjs.
+plugins/openspec/hooks/delivery-train-after-real-run.test.mjs:2:// Its section "phase 6: the real run (AC-12)" (line 1831 to the end of the file before that split), no test renamed. The other parts are delivery-train-after.test.mjs and delivery-train-after-cit
+plugins/openspec/hooks/delivery-train-after-real-run.test.mjs:4:// `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after-real-run.test.mjs`.
+plugins/openspec/hooks/delivery-train-depart.test.mjs:2:// Its sections "departure scenarios" to "pull requests the owner takes off" (lines 22 to 507 of the file before that split), in the same order, no test renamed. The other part is delivery-train-depart-fa
+plugins/openspec/hooks/delivery-train-depart.test.mjs:4:// `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-depart.test.mjs`.
+plugins/openspec/hooks/delivery-train-depart.test.mjs:344:// the ready one. Layer: the departure, real git and the simulated GitHub. Suite: delivery-train-depart.test.mjs.
+plugins/openspec/hooks/delivery-train-depart.test.mjs:368:// Suite: delivery-train-depart.test.mjs.
+plugins/openspec/hooks/delivery-train-depart.test.mjs:388:// the order of the command line. Layer: the departure through the command line. Suite: delivery-train-depart.test.mjs.
+plugins/openspec/hooks/delivery-train-depart.test.mjs:405:// worktree, commit or run. Layer: the departure. Suite: delivery-train-depart.test.mjs.
+plugins/openspec/hooks/delivery-train-depart.test.mjs:431:// Suite: delivery-train-depart.test.mjs.
+plugins/openspec/hooks/delivery-train-depart.test.mjs:469:// Layer: the departure. Suite: delivery-train-depart.test.mjs.
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:3:// The header of the file before the split: delivery-train: reviewed changes leave together on a delivery train (ADR 0022), part 1 of 2 (suite-speed D-11; the other part is delivery-train-after.test.mjs
+plugins/openspec/hooks/delivery-train-after-citations.test.mjs:2:// Its sections "release-at-merge" to "phase 5: after the train merges" (lines 827 to 1830 of the file before that split), in the same order, no test renamed. The other parts are delivery-train-a
+plugins/openspec/hooks/delivery-train-after-citations.test.mjs:4:// `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after-citations.test.mjs`.
+plugins/openspec/hooks/delivery-train-after-citations.test.mjs:602:// it. Layer: `--ci` on a train a real departure or update made. Suite: delivery-train-after-citations.test.mjs.
+plugins/openspec/hooks/delivery-train-after-citations.test.mjs:664:// Layer: trainCheck behind `--ci` on a train. Suite: delivery-train-after-citations.test.mjs.
+plugins/openspec/hooks/delivery-train-after-citations.test.mjs:701:// beside it is. Layer: trainCheck behind `--ci`, and the departure's join. Suite: delivery-train-after-citations.test.mjs.
+plugins/openspec/hooks/delivery-train-archives.test.mjs:3:// The header of the file before the split: delivery-train: reviewed changes leave together on a delivery train (ADR 0022), part 1 of 2 (suite-speed D-11; the other part is delivery-train-after.test.mjs
+plugins/openspec/hooks/delivery-train-next.test.mjs:3:// The header of the file before the split: delivery-train: reviewed changes leave together on a delivery train (ADR 0022), part 1 of 2 (suite-speed D-11; the other part is delivery-train-after.test.mjs).
+openspec/roadmaps/train.md:30:- [ ] train-leave-argument-checks (after: train-draft-boarding) — found by the code-quality review of train-draft-boarding (2026-12-05): `depart --leave 12 --why --update` reads `--update` as the reason and departs a new train i
+openspec/roadmaps/train.md:45:- [ ] delivery-train-test-split (after: train-failure-record) — found by train-failure-record's gate (2026-12-05): `delivery-train-after.test.mjs` and `delivery-train-depart.test.mjs` take 272 s and 190 s inside a concurrency-6 
