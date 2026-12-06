@@ -56,17 +56,17 @@ is saved under `openspec/changes/checker-fence-reader/proof/`; each gate part is
 
 ## 2. The record's reader in train-loop.mjs (phase 2)
 
-- [ ] 2.1 Red: add A1 and A2 of `design.md` D-6 to `plugins/openspec/hooks/delivery-train-archives.test.mjs`,
+- [x] 2.1 Red: add A1 and A2 of `design.md` D-6 to `plugins/openspec/hooks/delivery-train-archives.test.mjs`,
   after the two indented-fence tests (`:929-933`), under their invariant comment. Check: run alone, A1
   fails naming `FENCE_LINE` or the pattern; A2's result is recorded in the task's note (it guards the
   writer, which does not change); every other test of the file passes (AC-4).
-- [ ] 2.2 Green: in `plugins/openspec/hooks/train-loop.mjs`, remove `FENCE_LINE` and `closeOf`, import
+- [x] 2.2 Green: in `plugins/openspec/hooks/train-loop.mjs`, remove `FENCE_LINE` and `closeOf`, import
   `fenceBlocks`, move `namedChars` and `readFailureDetails` onto it, and replace the `fenceAround`
   comment with D-4's text, its code unchanged. Check: `delivery-train-archives.test.mjs` run alone passes;
   `grep -nE "FENCE_LINE|closeOf|\{3,\}" plugins/openspec/hooks/train-loop.mjs` prints nothing (AC-4).
-- [ ] 2.3 Run alone `plugins/openspec/hooks/delivery-train-depart.test.mjs` and
+- [x] 2.3 Run alone `plugins/openspec/hooks/delivery-train-depart.test.mjs` and
   `plugins/openspec/hooks/delivery-train-after.test.mjs`. Check: both pass (AC-4).
-- [ ] 2.4 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; covers AC-4.
+- [x] 2.4 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; covers AC-4.
 
 ## 3. Documentation, validation and the evidence gate (phase 3)
 
