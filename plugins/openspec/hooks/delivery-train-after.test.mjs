@@ -383,9 +383,60 @@ test('delivery-train draft T22: each bad --leave request is exit 2 with its erro
   assert.equal(train.leaveProblem([], { update: true }), null);
   assert.deepEqual(train.depart(p.t.main, { env: depEnv(p), tmp: p.scratch, lang: 'en', gh, leave: [{ number: 12, why: 'a|b' }] }).out.result, 'refused', 'the API refuses what the command line refuses');
   for (const args of [['--leave'], ['--leave', '12', '--why'], ['--leave', 'abc', '--bogus'], ['--leave', '12', '--why', 'x', 'extra']]) {
-    assert.equal(departMain(p.t.main, p, [...args, '--lang', 'en'], gh).code, 3, `${args.join(' ')} is a usage error`);
+    assert.equal(departMain(p.t.main, p, ['--lang', 'en', ...args], gh).code, 3, `${args.join(' ')} is a usage error`);
   }
   assert.deepEqual(calls, []);
+});
+
+// Invariant: a `--why` whose next argument is an option of `depart` is refused with its exact error before git, GitHub or the
+// lock is touched, and the option is never the reason. Layer: the command line, on the fake git. Suite: delivery-train-after.test.mjs.
+test('delivery-train leave-checks T22a: a --why followed by an option of depart has no reason and is refused, the option not read as the reason, with no gh call and no lock', () => {
+  const p = project({ train: 'true' });
+  const calls = [];
+  const gh = (args) => { calls.push(args); return { status: 1, stdout: '', stderr: 'no gh call is expected', missing: false, timedOut: false }; };
+  const lock = holdLock(p, 1); // a request that reached the lock would answer `running`
+  const noReason = (option) => `--leave 12: --why has no reason (the next argument is the option ${option})`;
+  const cases = [
+    [['--leave', '12', '--why', '--update'], noReason('--update')],
+    [['--leave', '12', '--why'], noReason('--lang')],
+    [['--leave', '12', '--why', '--leave', '13', '--why', 'x'], noReason('--leave')],
+    [['--leave', '12', '--why', '--why', 'x'], noReason('--why')],
+    [['--why', '--update'], '--why has no --leave before it'],
+  ];
+  for (const cwd of [p.t.main, tmpFolder('devkit-train-nogit-')]) {
+    for (const [args, error] of cases) {
+      for (const lang of ['en', 'pt-BR']) {
+        const r = departMain(cwd, p, [...args, '--lang', lang], gh);
+        assert.deepEqual([r.code, r.out], [2, { version: 1, result: 'refused', error, reply: render(lang, 'train-refused', { error }) }], `${args.join(' ')} --lang ${lang}`);
+      }
+    }
+  }
+  assert.deepEqual(calls, []);
+  assert.equal(existsSync(lock), true, 'the lock of the other departure is left alone');
+  const free = departMain(p.t.main, p, ['--leave', '#12', '--why', '--force-it', '--lang', 'en'], gh);
+  assert.deepEqual([free.code, free.out.result], [1, 'running'], 'a reason that starts with -- and is no option of depart goes on to the lock');
+  assert.deepEqual(calls, []);
+});
+
+// Invariant: the exported `depart()` refuses a repeated number with the same text as the command line before git, GitHub or the
+// lock is touched. Layer: the exported depart() and leaveProblem, on the fake git. Suite: delivery-train-after.test.mjs.
+test('delivery-train leave-checks T22b: depart() refuses a number given twice in leave with the command line\'s text, checked in leave order, with no gh call and no lock', () => {
+  const p = project({ train: 'true' });
+  const calls = [];
+  const gh = (args) => { calls.push(args); return { status: 1, stdout: '', stderr: 'no gh call is expected', missing: false, timedOut: false }; };
+  const lock = holdLock(p, 1);
+  const error = '--leave 12 is given twice';
+  for (const lang of ['en', 'pt-BR']) {
+    const r = train.depart(p.t.main, { env: depEnv(p), tmp: p.scratch, lang, gh, leave: [{ number: 12, why: 'x' }, { number: 12, why: 'y' }] });
+    assert.deepEqual(r, { code: 2, out: { version: 1, result: 'refused', error, reply: render(lang, 'train-refused', { error }) } }, lang);
+  }
+  assert.equal(departMain(p.t.main, p, ['--leave', '12', '--why', 'x', '--leave', '12', '--why', 'y', '--lang', 'en'], gh).out.error, error, 'the command line gives the same text');
+  assert.equal(train.leaveProblem([{ number: 12, why: 'x' }, { number: 13, why: 'x' }, { number: 12, why: '' }], { update: false }), error, 'the repeat comes before the later empty reason');
+  assert.equal(train.leaveProblem([{ number: 12, why: 'x' }, { number: 12, why: 'y' }], { update: true }), error, 'the repeat comes before the --update check');
+  assert.equal(train.leaveProblem([{ number: 12, why: '' }, { number: 12, why: 'x' }], { update: false }), 'the reason of --leave 12 is empty', 'an earlier unfit reason comes first');
+  assert.equal(train.leaveProblem([{ number: 12, why: 'x' }, { number: 13, why: 'y' }], { update: false }), null);
+  assert.deepEqual(calls, []);
+  assert.equal(existsSync(lock), true, 'the lock of the other departure is left alone');
 });
 
 // Invariant: nothing is taken off an open train: `depart --update --leave` leaves its branch and its record as they are.
