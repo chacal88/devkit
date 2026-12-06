@@ -4274,6 +4274,8 @@ function checkOne(root, id, facts, two = null, { trainParts = [] } = {}) {
   return { report: { ...report, twoPrs: rules.report, pass: ruled }, lines: [...lines, ...rules.lines], failed: [...failed, ...rules.failed], pass: ruled };
 }
 
+const ROADMAP_SEEDS = 'these plan-only changes are open lines of a roadmap (roadmap seeds); a pull request of seeds alone is refused: add them to the pull request of a change that delivers';
+
 // A pull request that touches several changes and is named after none (ADR 0012): each touched devkit-script
 // change with a ticked task is judged on its own; a plan or another script is a note.
 function runSeveral(root, ids, facts, finish, two = null, parts = []) {
@@ -4290,7 +4292,8 @@ function runSeveral(root, ids, facts, finish, two = null, parts = []) {
   const noteLines = notes.map((n) => `  note: ${n.why === 'plan-only' ? planOnlyNote(n.change) : otherScriptNote(n.change, n.schema)}`);
   const header = `devkit-reviews: ${ids.length} changes touched by this PR (${ids.join(', ')})`;
   if (!judged.length && plans.length) {
-    const message = `this PR delivers no change: ${plans.map((n) => n.change).join(', ')} hold only a plan (no ticked task in tasks.md)`;
+    const seeds = plans.every((n) => { const r = roadmapFacts(root, n.change); return r.listed && !r.ticked; });
+    const message = `this PR delivers no change: ${plans.map((n) => n.change).join(', ')} hold only a plan (no ticked task in tasks.md)${seeds ? `; ${ROADMAP_SEEDS}` : ''}`;
     return finish(1, { version: 1, mode: 'ci', change: null, changes: [], notes, pass: false, error: message }, [header, ...noteLines, `fail: ${message}`].join('\n') + '\n');
   }
   const results = judged.map((id) => ({ id, ...checkOne(root, id, facts, two, { trainParts: parts }) }));

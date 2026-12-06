@@ -1,0 +1,191 @@
+start plugins/openspec/hooks/deliver-check-cli.test.mjs
+=== plugins/openspec/hooks/deliver-check-cli.test.mjs
+✔ --watch at wait-merge: polls gh pr view <n> until MERGED, then collects again and goes on to the retro (AC-4, AC-1) (526.917958ms)
+✔ --watch at wait-merge: the cap ends the wait with "auto-merge on: waiting for ..." (AC-4) (1659.543375ms)
+✔ --watch at wait-merge: stops early when auto-merge goes off, and the next step is enable-auto-merge again (425.764875ms)
+✔ --watch at wait-merge: stops early when the PR head changes (a push), and item 5 is no longer met (455.200792ms)
+✔ --watch at wait-merge: a gh error while polling stops the wait and the state is collected again (437.1765ms)
+✔ makeGh: a gh call that outlives its timeout is cut, reported as timedOut and read as "timed out" (one runner in merge-setup.mjs) (403.517791ms)
+✔ one gh runner: deliver-check.mjs and github-setup.mjs do not spawn gh themselves (architecture) (0.998833ms)
+✔ --watch at wait-merge: one stalled gh poll is cut at the cap, so the wait ends near it and not when gh answers (R-4) (1953.839125ms)
+✔ --watch outside wait-merge never polls (enable-auto-merge, and no --watch at all) (848.681084ms)
+✔ walkthrough (merge): enable at 8/8, wait, a product commit disables first, the loop re-runs, enable again, then the retro (561.938667ms)
+✔ CLI: eight item lines, the N/8 summary and next (194.804083ms)
+✔ CLI --json carries the items, phases and next, with version 1 (187.122542ms)
+✔ CLI: exit 0 only at 8/8, with the PR in the JSON (361.562125ms)
+✔ CLI: exit 2 when an item is blocked (197.811083ms)
+✔ CLI: exit 3 for an unknown change, a missing id, no openspec/ and an archived-only change (548.227584ms)
+✔ CLI: openspec/ without a git repo is a clear usage error, not a raw git fatal (38.05225ms)
+✔ CLI: runs from a subdirectory of the repo (205.917625ms)
+✔ CLI: an invalid ship or merge_method is exit 3 with the key named, and { version, error } in JSON (AC-1) (157.862708ms)
+✔ CLI: ship merge no longer exits 3 and does not stop as plan mode (AC-1, design D2 row 1) (224.295125ms)
+✔ CLI: DEVKIT_BYPASS=1 changes nothing (301.528041ms)
+✔ CLI: a plan-mode project reports stop-plan-mode, with the items still computed (201.132792ms)
+✔ host: app for the desktop entrypoint, cli otherwise, DEVKIT_HOST overrides (0.129458ms)
+✔ CLI: host in the JSON follows the environment (289.313917ms)
+✔ watchMinutes: default 9, capped at 30, positive numbers only (0.399792ms)
+✔ CLI --watch: one gh pr checks --watch --interval 30 (required), then 8/8 when the checks turn green (AC-9) (326.713125ms)
+✔ CLI --watch: a watch that outlives its cap is killed and the result is in progress: item 6 (AC-9) (1609.859125ms)
+✔ CLI --watch: a bare --watch uses the default; --watch=abc is a usage error (393.989833ms)
+✔ CLI --watch: no PR, or a step before waiting, never starts a watch (511.267333ms)
+✔ CLI without --watch never watches (357.848583ms)
+✔ field-fixes 9 watch: at stop-merge-setup with a check pending, one gh pr checks --watch runs and the report shows the final checks (AC-1) (886.565209ms)
+✔ field-fixes 9 watch: the cap stops the watch, item 6 still names the pending check and the step is stop-merge-setup (AC-1) (1649.778583ms)
+✔ field-fixes 9 watch: no pending check, or no pull request, starts no watch (AC-1) (628.962916ms)
+✔ field-fixes 9 watch: without --watch no watch starts at stop-merge-setup (AC-1) (396.556542ms)
+✔ field-fixes 9 watch: no watch target in the archive phase or for a MERGED or CLOSED pull request, even with a check pending (AC-1) (381.126458ms)
+✔ format: code-quality-reviewer Output block has Verdict first and Commit: second (0.629917ms)
+✔ format: code-quality-reviewer documents the Commit line, its uncommitted marker, and dispositions (0.154833ms)
+✔ format: test-coverage-reviewer Output block has Verdict first and Commit: second (0.300042ms)
+✔ format: test-coverage-reviewer documents the Commit line, its uncommitted marker, and dispositions (0.082458ms)
+✔ format: security-reviewer Output block has Verdict first and Commit: second (0.24075ms)
+✔ format: security-reviewer documents the Commit line, its uncommitted marker, and dispositions (0.0985ms)
+✔ format: architecture-reviewer Output block has Verdict first and Commit: second (0.214541ms)
+✔ format: architecture-reviewer documents the Commit line, its uncommitted marker, and dispositions (0.092834ms)
+✔ format: adr-reviewer Output block has Verdict first and Commit: second (0.224375ms)
+✔ format: adr-reviewer documents the Commit line, its uncommitted marker, and dispositions (0.099625ms)
+✔ format: spec-reviewer Output block has Verdict first and Commit: second (0.217291ms)
+✔ format: spec-reviewer documents the Commit line, its uncommitted marker, and dispositions (0.075625ms)
+✔ format: security-reviewer declined output carries the Commit line (0.120875ms)
+✔ format: pr-verifier names the Commit line, the Gates table and the per-AC rows (0.261333ms)
+✔ format: pr-verifier puts the Commit line before the first heading of evidence.md, where parseCommitLine reads it (0.095584ms)
+✔ format: every reviewer agent puts Commit on the second line of its verdict file (0.161792ms)
+✔ format: commit-and-pr names commit-only, an open PR, and the PR body contents (0.304125ms)
+✔ format: tdd-implementer reports the gate in Validation, not in evidence.md (0.224417ms)
+✔ format: review-change defines stale by the Commit line, dispositions, scoped calls and rounds (0.378458ms)
+✔ format: ship-change skill exists, says "Use when", and its deliver-check path resolves (0.399291ms)
+✔ AC-6 instructions-follow: the schema copies are identical and dispatch pr-verifier before review-change (1.599708ms)
+✔ AC-6 instructions-follow: configs, ship-change, devkit, flow doc and READMEs name evidence before review (2.094333ms)
+✔ AC-6 instructions-follow: no tracked file outside the records still says review before evidence (148.831542ms)
+✔ own-files AC-9 docs: the flow doc states the rule, the fail-safe cases and the check backstop (1.134666ms)
+✔ format: ship-change names every next.step the checker can return (2.0955ms)
+✔ loop-evidence 16: the ship-change review row leaves the commit to the loop and the commit row allows empty paths (0.134209ms)
+✔ release-note AC-4 format: ship-change's assign-release row fetches, runs next.command, pushes plain and never by force, stops blocked on exit 2 and names the merge by hand (0.126167ms)
+✔ release-note AC-4 format: after an assign-release exit 2 that lists conflicts and no error the session runs next again, and resolve-base-conflict takes the base's side of every release line for next.noted (1.043625ms)
+✔ loop-evidence 17: the flow doc's order of the delivery steps names the commit before the review round (0.373459ms)
+✔ format: ship-change enables auto-merge with one exact command, only at enable-auto-merge, and disables it at disable-auto-merge (AC-2, AC-3, AC-8) (0.195083ms)
+✔ release-note AC-12 format: ship-change's stop-plan-approval row writes - Release note: <next.release> after - Readiness: when next.release is set (0.096917ms)
+✔ --ci: passes at the head when items 1 to 4 are met, with the D5 human output (AC-5) (58.094084ms)
+✔ --ci --json: version 1, mode ci, change, schema, head, readiness, items 1 to 4 and pass (design D5) (59.38575ms)
+✔ --ci: a product commit after the reviews makes them stale and fails with exit 1 (AC-5) (107.139292ms)
+✔ AC-5 guards-kept: --ci with only the reviews re-recorded at a later product commit fails with items 1 and 4 (60.894042ms)
+✔ AC-5 guards-kept: --ci with only the evidence re-recorded at a later product commit fails with item 2 (63.758334ms)
+✔ own-files AC-8 ci: the check passes after an unrelated merge and fails naming the merge after an own-file merge, from both entries (261.953875ms)
+✔ own-files-by-content AC-6 ci: the check gives the local verdict for the content rule, from both entries (282.3555ms)
+✔ --ci: fails for each of an undisposed blocking finding, an AC without a pass row, a no proof AC and a gate without a passing row (AC-5) (244.733541ms)
+✔ --ci: a devkit change whose readiness is not APPROVED fails; APPROVED passes (AC-5) (180.657584ms)
+✔ --ci: ship and merge_method are not read, so a typo there does not fail the check (design D2, D5) (58.43075ms)
+✔ --ci: DEVKIT_BYPASS=1 changes nothing (156.694334ms)
+✔ --ci --watch is a usage error (exit 3) (102.825417ms)
+✔ --ci: a repo without openspec/ passes with a note, like guard.mjs ci; a repo that has not adopted OpenSpec is never broken (R-3) (114.74275ms)
+✔ --ci: openspec/ without a git repository is exit 3 (39.566708ms)
+✔ --ci selection 1: <change-id> and DEVKIT_CHANGE select; an unknown or archived change is exit 3 (370.892792ms)
+✔ --ci selection 2: the branch tail, or the single change the branch contains, selects; several contained fail (211.200791ms)
+✔ --ci selection 3: with GITHUB_BASE_REF the one active change the PR diff touches is selected, two are each judged (R-3) (126.100791ms)
+✔ --ci selection 3: a squash-merged change still active on the base and untouched by the PR is not checked; the run passes with a note (AC-5, R-3) (152.203208ms)
+✔ --ci on an archive branch: the PR that moves a squash-merged change passes when every file is named and every proposal answered, even beside an open change `merge` (archive-after-merge D2, AC-9) (336.373625ms)
+✔ --ci on an archive branch: a changed file no approved proposal names fails the check, naming it (review blocker 3) (444.487042ms)
+✔ --ci on an archive branch: an unanswered proposal, a retro without the section and a missing retro fail the check (review blocker 3) (238.063667ms)
+✔ --ci: a PR that archives nothing, or a run without GITHUB_BASE_REF, keeps the "nothing to check" note (review blocker 3) (123.929917ms)
+✔ --ci on an archive branch never takes a contained open change, and a PR touching an active change's folder still selects it (106.999958ms)
+✔ --ci selection 3: GITHUB_BASE_REF without an origin/<base> ref is exit 3 naming the ref (57.66ms)
+✔ --ci selection 4: without GITHUB_BASE_REF the only open change is checked; several are ambiguous (exit 1) (169.14675ms)
+✔ field-fixes 3 reviews-check: a change on another schema passes with a note from both entries, whatever it lacks (193.065417ms)
+✔ field-fixes 3 reviews-check: a devkit-lite change with a missing review still fails naming it (56.261208ms)
+✔ field-fixes 3 reviews-check: two delivered changes both passing print one result each and pass (125.025458ms)
+✔ field-fixes 3 reviews-check: one of two delivered changes failing prints both results, names what it lacks and fails (117.189417ms)
+✔ field-fixes 3 reviews-check: a plan and a change on another schema ride along as notes and fail nothing (162.149833ms)
+✔ field-fixes 3 reviews-check: the branch named after one change still selects it, and the other touched change is not judged (63.712167ms)
+✔ field-fixes 3 reviews-check: one plan-only change is judged as before and fails on its unticked tasks (57.2625ms)
+✔ field-fixes 3 reviews-check: several plan-only changes fail saying the pull request delivers no change, naming both (141.914791ms)
+✖ setup-pr-plan-only-seeds AC-1 seeds in the default roadmap: every plan-only change open there adds the sentence (98.546375ms)
+✖ setup-pr-plan-only-seeds AC-1 seeds in a named roadmap: a named roadmap counts as the default does (103.311167ms)
+✔ setup-pr-plan-only-seeds AC-2 no roadmap line: a roadmap that lists neither leaves today's text (109.471375ms)
+✔ setup-pr-plan-only-seeds AC-2 mix: one plan-only change that is no seed leaves today's text (105.285166ms)
+✔ setup-pr-plan-only-seeds AC-2 ticked line: a ticked roadmap line is no seed (102.161875ms)
+✖ setup-pr-plan-only-seeds AC-1 --json: error carries the same text as the fail line (121.220458ms)
+✔ setup-pr-plan-only-seeds AC-4 seed beside a delivered change: a seed beside a delivered change stays a note (117.243042ms)
+✔ setup-pr-plan-only-seeds AC-4 one plan-only seed: the single-change path is untouched (61.534542ms)
+✔ field-fixes 3 reviews-check: a pull request touching only changes on other schemas passes with one note each (147.333542ms)
+✔ field-fixes 3 reviews-check: the archive of a change on another schema passes with a note from both entries, with no retro (104.4735ms)
+✔ field-fixes 3 reviews-check: the archive of a devkit change with an unanswered proposal still fails naming it (108.307667ms)
+✔ field-fixes 3 reviews-check: a missing retro and a retro without the section each say what the file holds and which step writes it (127.285584ms)
+✔ --ci preflight: a shallow clone is exit 3 naming fetch-depth: 0 (521.972959ms)
+✔ --ci preflight: a PR head sha that is not HEAD is exit 3 naming the ref: fix; the matching sha passes (202.793666ms)
+✔ docs sweep: "never merges" and "the merge is the owner's" lines name a ship mode or are about commit-and-pr (1.804125ms)
+✔ ADR 0002 exists, is cited by README and docs/openspec-flow.md, and says Status: accepted (0.35525ms)
+✔ the pin in docs/openspec-flow.md is the commit sha of v + the devkit-openspec version, with the tag in a comment, never the tag in the URL (R-10, security) (0.534666ms)
+✔ AC-8 release-ready: every pack version matches its marketplace entry, the doc pin names the devkit-openspec version and CONTRIBUTING holds the tag rule (0.563208ms)
+ℹ tests 116
+ℹ suites 0
+ℹ pass 113
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24658.289875
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/deliver-check-cli.test.mjs:1228:1
+✖ setup-pr-plan-only-seeds AC-1 seeds in the default roadmap: every plan-only change open there adds the sentence (98.546375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'fail: this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md)'
+  - 'fail: this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md); these plan-only changes are open lines of a roadmap (roadmap seeds); a pull request of seeds alone is refused: add them to the pull request of a change that delivers'
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/setup-pr-plan-only-seeds/plugins/openspec/hooks/deliver-check-cli.test.mjs:1232:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'fail: this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md)',
+    expected: 'fail: this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md); these plan-only changes are open lines of a roadmap (roadmap seeds); a pull request of seeds alone is refused: add them to the pull request of a change that delivers',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-cli.test.mjs:1236:1
+✖ setup-pr-plan-only-seeds AC-1 seeds in a named roadmap: a named roadmap counts as the default does (103.311167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'fail: this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md)'
+  - 'fail: this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md); these plan-only changes are open lines of a roadmap (roadmap seeds); a pull request of seeds alone is refused: add them to the pull request of a change that delivers'
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/setup-pr-plan-only-seeds/plugins/openspec/hooks/deliver-check-cli.test.mjs:1240:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'fail: this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md)',
+    expected: 'fail: this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md); these plan-only changes are open lines of a roadmap (roadmap seeds); a pull request of seeds alone is refused: add them to the pull request of a change that delivers',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-cli.test.mjs:1268:1
+✖ setup-pr-plan-only-seeds AC-1 --json: error carries the same text as the fail line (121.220458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md)'
+  - 'this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md); these plan-only changes are open lines of a roadmap (roadmap seeds); a pull request of seeds alone is refused: add them to the pull request of a change that delivers'
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/setup-pr-plan-only-seeds/plugins/openspec/hooks/deliver-check-cli.test.mjs:1276:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md)',
+    expected: 'this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md); these plan-only changes are open lines of a roadmap (roadmap seeds); a pull request of seeds alone is refused: add them to the pull request of a change that delivers',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/deliver-check-cli.test.mjs: FAIL 24.7s
+FAIL 24.7s plugins/openspec/hooks/deliver-check-cli.test.mjs
+suite: 1 files, 116 tests, 113 pass, 3 fail, 24.7s, concurrency 3
