@@ -195,6 +195,19 @@ test('delivery-train P3 A rows: the retro answers and the file check still hold 
   assert.equal(ahead.step, 'open-archive-pr');
 });
 
+const WF_LINE = '.github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it';
+const AT_BASE = { ok: false, missing: [WF_LINE], defaultBranch: 'main', atBase: true };
+
+// Invariant: a train project's archive never gets update-branch for a workflow only the base holds (ADR 0022 decision 2); without a train it does.
+// Layer: the archive rows of `nextStep`, pure. Suite: delivery-train-archives.test.mjs.
+test('merge-setup-at-base T17 a train archive keeps stop-merge-setup with the base-merge reason; without a train it updates the branch (AC-4, AC-6, D-2)', () => {
+  const stop = deliver.nextStep({ ...archiveState(), setup: AT_BASE });
+  assert.equal(stop.step, 'stop-merge-setup');
+  assert.ok(stop.reason.endsWith('; the branch must merge origin/main, which holds .github/workflows/devkit-reviews.yml'), stop.reason);
+  const control = deliver.nextStep({ ...archiveState(), train: null, setup: AT_BASE });
+  assert.deepEqual([control.step, control.number], ['update-branch', 30]);
+});
+
 // Invariant: a draft archive pull request of a train project does not board; without a train, and for a pull request that boards no train
 // (openspec files only, a conducted run), the draft changes no step (train-draft-boarding D-2).
 // Layer: the archive rows of `nextStep`, pure. Suite: delivery-train-archives.test.mjs.
