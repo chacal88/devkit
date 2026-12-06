@@ -1,0 +1,5 @@
+The verifier's run after evidence.md was written, HEAD 6a3634628bbf5453c1549134c1404995aab4fc74.
+
+$ python3 scripts/check.py
+all checks passed
+exit: 0

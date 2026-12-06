@@ -4,9 +4,8 @@
 - Accepted by: the owner, on 2026-12-04, in the approval of the plan of change train-draft-boarding (openspec/changes/train-draft-boarding/approval.md)
 - Date: 2026-12-04
 - Change: train-draft-boarding
-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
-  decision 3), so the delivery of its change gives it the next free number on the base and rewrites
-  its citations
+- Number: 0045, given by the delivery train at the join of change train-draft-boarding,
+  in commit 95813ca9 (2026-12-05)
 - Amends: ADR 0022 (0022-reviewed-changes-leave-on-a-delivery-train.md), decision 2, on when a
   change or an archive boards, and decisions 7 and 8, on the only ways a boarded pull request
   leaves a train (`red` and `conflict`)

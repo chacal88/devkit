@@ -6,6 +6,10 @@
 
 ## Context
 
+Note (coordination-cleanup, 2026-12-05): the `devkit-kit conduct-check` subcommand is removed; the
+kit reaches the delivery checker through the change loop's delivery row (ADR
+0049).
+
 Note (change-coordinator, 2026-11-20): `/conduct` was retired in round 15; the in-session driver is now `/devkit change` (ADR 0010).
 
 Note (ADR 0010, 2026-11-19): ADR 0010 supersedes ADR 0001, whose Note this ADR extended, and keeps

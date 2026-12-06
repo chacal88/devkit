@@ -13,7 +13,7 @@ import { tmpFolder } from './test-tmp.mjs';
 import * as guard from './guard.mjs';
 import * as deliver from './deliver-check.mjs';
 import { readDevkitSettings, decide, exitCodeOf, render } from './change-loop.mjs';
-import { deliveryStep } from './conduct-check.mjs';
+import { deliveryStep } from './delivery-row.mjs';
 import { pinsIn } from './release-merge.mjs';
 import { pm, retroMd, writeRetro, mergedPr, archivePrJson, ARCHIVE_PRS, ARCHIVE_LISTING, fakeGh, scenario, archiving, TWO_PRS, put, commitAll } from './test-fixtures.mjs';
 import { makeGh } from './merge-setup.mjs';
@@ -622,7 +622,7 @@ test('release-tags 4: CONTRIBUTING and the flow page describe the key and the st
   const shipping = section('## Shipping a change: ship modes', '## CI');
   assert.ok(shipping.split('\n').some((l) => l.startsWith('| `tag-release` |')), 'the merge-mode table has the tag-release row');
   const delivery = flow.split('\n').find((l) => l.startsWith('**Delivery rows.**'));
-  assert.ok(delivery.includes('`tag-release`'), 'tag-release joins the main-session steps of conduct-check');
+  assert.ok(delivery.includes('`tag-release`'), 'tag-release joins the main-session steps of the delivery row');
   assert.ok(section('## Troubleshooting', '## Cost').split('\n').some((l) => l.startsWith('| `blocked: archive (tag-release)`')), 'the troubleshooting row');
 
   const ciAt = flow.indexOf('\n## CI\n');

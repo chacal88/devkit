@@ -1,0 +1,5 @@
+R-4 (design.md D-14).
+
+$ python3 scripts/gen-catalog.py --check
+
+exit: 0

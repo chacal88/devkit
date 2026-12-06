@@ -1,7 +1,7 @@
 // change-loop: the decision core of `/devkit change` (design change-coordinator D-5, D-9).
 //
 // Given a change, it asks the stage checker (flow-check) which stage the change is in and, from the
-// implementation on, the delivery checker (deliver-check, through conduct-check's `deliveryRow`) which step
+// implementation on, the delivery checker (deliver-check, through delivery-row.mjs's `deliveryRow`) which step
 // inside that stage comes next, and answers with ONE action or ONE end for the session to carry out. It reads
 // files, git and (through gh) GitHub, writes nothing but the commands above, calls no AI, never calls Jira, and runs nothing when imported.
 //
@@ -42,10 +42,10 @@ import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 import { findRoot, optedIn, schemaFile, runOf, changeFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES, execGit, spawnGit } from './guard.mjs';
 import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classificationFlags, readTestSettings, appliedStages } from './flow-check.mjs';
-import { collectState, buildReport, parseTasks, locateChange, approvalState, planDigest, planRevision, makeGh, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
+import { collectState, buildReport, parseTasks, locateChange, approvalState, planDigest, planRevision, makeGh, listWorktrees, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
-import { deliveryRow, listWorktrees } from './conduct-check.mjs';
-import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange, liveClaim } from './run-file.mjs';
+import { deliveryRow } from './delivery-row.mjs';
+import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange, runIndexOf, liveClaim } from './run-file.mjs';
 import { readiness, liveRuns, startRun, CHANGE_LOOP } from './compozy-driver.mjs';
 import { TASK_KEY, parseTaskRef, taskIdPrefix, recordedTask, taskFromJson, quoteLines, taskRequest, commentText, writeBackInput, writeBackChoices } from './jira-task.mjs';
 
@@ -312,6 +312,7 @@ export const MESSAGES = {
     'line.duplicate': '{id} is also on the roadmap {name}: it stays blocked until only one of them lists it',
     'line.after-roadmap': '{id} waits for {after}, but that roadmap does not exist: it stays blocked',
     'line.after-missing': '{id} waits for {after}, but that roadmap does not list it: it stays blocked',
+    'line.after-malformed': '{id} waits for {after}, which names no change in a form the roadmap can read: it stays blocked',
     'roadmap-drafted': 'I wrote a draft roadmap with {list}, not committed. Review it, deliver it as this project does, then call /devkit roadmap again.',
     'roadmap-drafted-empty': 'I wrote a draft roadmap with no change in it, not committed: add one line per change, deliver it, then call /devkit roadmap again.',
     'roadmap-drafted-left': 'Left out, because they began under the previous script: {list}.',
@@ -439,6 +440,7 @@ export const MESSAGES = {
     'blocked-why.cannot-accept': 'the decision records could not be marked accepted ({error})',
     'blocked-why.merge-defect': 'the merge of the base at {sha} left the plan failing its check {attempt} times in a row; fix the plan by hand, then resume',
     'blocked-why.merge-check-failed': 'the check of the plan after the merge of the base could not run ({error})',
+    'blocked-why.refused-commit': 'the commit agent refused its commit {sha}, which lacks an attribution line it was asked to write, so nothing is pushed',
     'blocked-why.open-failed': 'the run could not open it; start it again from Claude Code with its request, /devkit change <request>',
     'blocked-why.base-conflict': 'the default branch could not be merged into it: {error}',
     'what.checks': 'the checks of the pull request',
@@ -634,6 +636,7 @@ export const MESSAGES = {
     'line.duplicate': '{id} também está no roadmap {name}: fica bloqueada até que só um deles a liste',
     'line.after-roadmap': '{id} espera {after}, mas esse roadmap não existe: fica bloqueada',
     'line.after-missing': '{id} espera {after}, mas esse roadmap não lista essa change: fica bloqueada',
+    'line.after-malformed': '{id} espera {after}, que não nomeia uma change numa forma que o roadmap saiba ler: fica bloqueada',
     'roadmap-drafted': 'Escrevi um rascunho de roadmap com {list}, sem commit. Revise, entregue como este projeto entrega e chame /devkit roadmap de novo.',
     'roadmap-drafted-empty': 'Escrevi um rascunho de roadmap sem nenhuma change, sem commit: acrescente uma linha por change, entregue e chame /devkit roadmap de novo.',
     'roadmap-drafted-left': 'Deixei de fora, porque começaram no roteiro anterior: {list}.',
@@ -761,6 +764,7 @@ export const MESSAGES = {
     'blocked-why.cannot-accept': 'não foi possível marcar os registros de decisão como aceitos ({error})',
     'blocked-why.merge-defect': 'o merge da base em {sha} deixou o plano falhando na verificação {attempt} vezes seguidas; corrija o plano à mão e retome',
     'blocked-why.merge-check-failed': 'a verificação do plano após o merge da base não pôde rodar ({error})',
+    'blocked-why.refused-commit': 'o agente de commit recusou o commit {sha}, que não tem uma linha de atribuição pedida, então nada é enviado',
     'blocked-why.open-failed': 'a execução não conseguiu abri-la; comece de novo pelo Claude Code com o pedido dela, /devkit change <pedido>',
     'blocked-why.base-conflict': 'não foi possível mesclar o branch padrão nela: {error}',
     'what.checks': 'os checks do pull request',
@@ -1124,7 +1128,7 @@ export const needsCommit = (text) => /\.\.\.?HEAD\b|\bHEAD[~^]|\borigin\/[\w./-]
 // A task that reads as a gate but does not start with `Gate:` (the checker hands it as work).
 const readsAsGate = (text) => /^Gate\b(?!:)/.test(String(text));
 
-// How each step of the delivery checker (and the override of conduct-check) is handled: the stage it belongs to
+// How each step of the delivery checker (and the override of delivery-row.mjs) is handled: the stage it belongs to
 // and, for a hand-off, the role (its agent comes from the checker's row, `AGENT` below only as the fallback); `end` rows
 // build their own end.
 const handOff = (stage, role) => ({ stage, role });
@@ -1273,7 +1277,7 @@ function triageUnsourcedOf(dir) {
 // facts: { ctx: { id, script, root, branch, lang, filesLanguage }, flow, report (flow-check's), after, fingerprint,
 // approval (deliver-check's approvalState), tests (flow-check's readTestSettings), decisions (`decisionRecords`'s result),
 // hasProposal, flags (the grill's classification), archiving, row
-// (conduct-check's deliveryRow result, `{ error }` when it threw, null when not read), mergeCheck ({ base, merge, record }: the merge of the
+// (delivery-row.mjs's deliveryRow result, `{ error }` when it threw, null when not read), mergeCheck ({ base, merge, record }: the merge of the
 // base the branch holds and the record of its check, `readMergeCheck`'s result; null when no merge is to be checked), place (the place facts of D-9, { machine, places,
 // taken, held }, null when the change records no places), budget ({ cap, file, spent } with `spent`
 // null when it could not be read; null or absent when no cap applies), models (the model of each stage, `modelsOf`'s result: every
@@ -1353,7 +1357,7 @@ export function decide(facts) {
     return waiting('waiting-for-owner', 'waiting-budget', action.stage, { spent: b.spent, cap: b.cap, file: b.file },
       { held: { kind: action.kind, stage: action.stage, step: action.step ?? null, agent: action.agent ?? null } });
   };
-  // The agent of a delivery hand-off is the checker's row's (`conduct-check`'s actorOf owns the fact); the role's map only
+  // The agent of a delivery hand-off is the checker's row's (`delivery-row.mjs`'s actorOf owns the fact); the role's map only
   // when the row names none, and for the plan stages, which have no row.
   const agent = (stage, role, step, what, detail, named) => {
     const id = named ?? AGENT[role];
@@ -1485,6 +1489,10 @@ export function decide(facts) {
   // -------- from the implementation to the archive: B0 to B17
   function buildPart() {
     if (endState === 'blocked') return blockedEnd(report.end);
+    // push-after-refused-commit D-6: a refused commit ends the run before any action of the build part. The checker's own step is read too
+    // (`delivered.next`): an override of the delivery row (adrClash's `renumber-adr`) may have taken its place.
+    const refusedStep = [facts.row?.next, facts.row?.delivered?.next].find((n) => n?.step === 'blocked' && n.why === 'refused-commit');
+    if (refusedStep) return blocked('refused-commit', { sha: String(refusedStep.sha).slice(0, 7) }, currentId);
     const testStage = facts.row?.next?.forced ? null : testStageStep();
     if (testStage) return testStage;
     const row = facts.row;
@@ -1571,7 +1579,7 @@ export function deadlockScope(action) {
 
 // ---------------------------------------------------------------- reading the change (D-5)
 
-// Environment the delivery checkers must not see: conduct-check's cleanOf (the same names).
+// Environment the delivery checkers must not see: the retired conductor's cleanOf (the same names).
 const CLEAN_KEYS = ['DEVKIT_CHANGE', 'DEVKIT_BRANCH', 'GITHUB_HEAD_REF', 'GITHUB_BASE_REF', 'DEVKIT_BYPASS'];
 export function cleanOf(env) {
   const clean = { ...env };
@@ -2203,8 +2211,9 @@ export function stateEntryOf(action, facts, { lang } = {}) {
 // The run facts of change `id` for its state entry (coordination-panels D-22), the one lookup the state command and the JSON board make:
 // the run file that records the change, else its roadmap's, else the default's (helper-conductor D-36). `roadmapIds` is the set of every
 // roadmap's line ids. A run holds no session per change any more, so no fact waits on a line's `after:` here (helper-conductor D-1).
-export function stateFactsOf(start, id, { roadmapIds }) {
-  return runFactsOf(readRun(runFileOfChange(start, id)), id, { onRoadmap: roadmapIds.has(id) });
+export function stateFactsOf(start, id, { roadmapIds, index = null }) {
+  const file = runFileOfChange(start, id, index);
+  return runFactsOf(index?.find((e) => e.file === file)?.run ?? readRun(file), id, { onRoadmap: roadmapIds.has(id) });
 }
 
 // The state of each change in play (every unfinished change and every change the run file names, or just `id`), in id order.
@@ -2213,7 +2222,8 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
   const l = normalizeLang(lang);
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
-  const runs = runFiles(start).map(({ file }) => readRun(file));
+  const index = runIndexOf(start);
+  const runs = index.map((e) => e.run);
   const roadmapIds = new Set(listRoadmaps(start).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items.map((item) => item.id))));
   const named = new Set(runs.flatMap((r) => [...namedByRun(r)]));
   const ids = id !== null ? [id] : listingIds(start, runs, { env, gh });
@@ -2233,7 +2243,7 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
     else if (archivedIds().has(cid)) action = archivedStandIn(cid);
     else if (named.has(cid)) action = { kind: 'none', change: cid, script: null, root: null, branch: null, stage: 'open', stageTitle: openTitle() };
     else throw new LoopUsageError(`no change named ${cid}`);
-    return stateEntryOf(action, stateFactsOf(start, cid, { roadmapIds }), { lang: l });
+    return stateEntryOf(action, stateFactsOf(start, cid, { roadmapIds, index }), { lang: l });
   });
 }
 

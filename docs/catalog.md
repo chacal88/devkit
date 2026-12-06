@@ -112,7 +112,7 @@ Building with LLMs: evaluation, multi-agent patterns, agent tool and CLI design,
 
 ## devkit-panel
 
-Side pane in the Claude desktop app over the devkit checkers: the change this session conducts with its next step, phases, PR, delivery items and child sessions, the other changes in progress, and buttons that put the owner's next command in the prompt box. Read-only. — [README](../plugins/panel/README.md)
+Read-only side panels in the Claude desktop app: every roadmap's board, the change this session runs with its stages, its stage detail and documents, and the commands that work, read from the devkit-openspec change state, the JSON board of every roadmap and the change's stage results. It starts no session and fills no prompt. — [README](../plugins/panel/README.md)
 
 
 

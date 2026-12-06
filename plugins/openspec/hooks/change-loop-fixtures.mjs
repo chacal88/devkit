@@ -55,7 +55,7 @@ export const RELEASE = { 'CHANGELOG.md': '# c\n', '.claude-plugin/marketplace.js
 // A `devkit-lite` change `id` (`feat`) in a worktree (a bare origin, a clone, or the `roundRepo` `t` a caller passes), every
 // stage up to the code review passed at the code commit, the reviews and the evidence current, its pull request open with
 // `checks`. `conflicts` are the files both the branch and origin/main edit (the same shape as conflictRepo in
-// conduct-check.test.mjs, which is private to that file). `config` and `files` are the project's settings and files; `files` are
+// delivery-row-fixtures.mjs). `config` and `files` are the project's settings and files; `files` are
 // added to the main checkout before the worktree, over the release files (the canonical specs a delta modifies); `delta` is the text
 // of the change's `specs/s/spec.md` and of its proposal (post-merge-validate D-9). Both default to the text every earlier caller builds.
 export function deliveredChange({

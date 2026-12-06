@@ -1,0 +1,38 @@
+# env TMPDIR=/var/tmp/devkit-suite node --test plugins/openspec/hooks/request-file.test.mjs at 746cd2133d738919223da66b975fea18a60d15ac
+✔ request AC-14 write: a draft becomes requests/1-<gate>.md with the header, the numbered title and its three sections (3.323375ms)
+✔ request AC-14 write: a draft that already holds a header and a numbered title is stamped once, not twice (1.636166ms)
+✔ request AC-14 write: n counts from 1 in the folder and the slug is the gate id (1.561375ms)
+✔ request AC-14 write: a missing heading is refused with exit 3 and the heading it lacks, and nothing is written (1.155042ms)
+✔ request AC-14 write: a heading inside a fenced block does not count (0.794875ms)
+✔ request AC-14 write: an unclosed fence is refused (0.764917ms)
+✔ request AC-14 write: an unknown gate, a missing draft and a draft with no title are refused, with exit 3 (0.9245ms)
+✔ request AC-16 summary: an approval request holds a Summary in place of Facts, at most 12 non-blank lines (1.094125ms)
+✔ request AC-16 summary: 13 non-blank lines are refused with summary-too-long and the count, exit 3 (0.769584ms)
+✔ request AC-16 summary: an approval request with Facts and no Summary lacks the Summary heading (0.792875ms)
+✔ request AC-14 parse: a text with no header or a gate that is not one reads as not ok (0.058583ms)
+✔ request AC-14 answer: writes requests/<n>-<slug>.answer.md with its header and words, and readAnswer reads it back (1.475958ms)
+✔ request AC-14 answer: an owner answer with no line records line=none and reads back with a null line (1.284125ms)
+✔ request AC-14 answer: no request, a second answer, another author and a line that is no number are refused with exit 3 (1.226042ms)
+✔ request AC-14 answer: a file that does not parse reads as no answer (1.479875ms)
+✔ request AC-16 words: an approval answer is cut at 200 characters and another gate keeps its words (1.645083ms)
+✔ request AC-14 list: the requests in order, each with its gate and whether its answer exists (1.317833ms)
+✔ request AC-14 answer race: the write itself is exclusive, so an answer file the check cannot see is never overwritten (0.986708ms)
+✔ request AC-14 answer race: two processes answering the same request at once leave exactly one winner and one already-answered (6075.575416ms)
+✔ request write race: two processes writing a request of the same gate at once keep both, numbered 1 and 2 (372.350125ms)
+✔ request write race: two processes writing requests of different gates at once never share a number (397.240958ms)
+✔ request write race: the readers ignore a claim file (1.978417ms)
+✔ request write race: a claim left without a request only skips its number (1.4005ms)
+✔ request write race: the next number is above both the requests and the claims, and other entries count for nothing (3.230292ms)
+✔ request write race: EEXIST on the claim takes the next number (1.145333ms)
+✔ request write race: EEXIST on the request takes the next number (1.0605ms)
+✔ request write race: an error other than EEXIST on the claim is thrown as it is (1.050417ms)
+✔ request write race: an error other than EEXIST on the request is thrown, leaves its claim, and the next write skips it (1.145584ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6910.324042
+# exit 0

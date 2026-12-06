@@ -63,7 +63,13 @@ You ship work that was already written, reviewed and validated. Your job is to c
    - With a caller's body (Receives), the body is that text, byte for byte, followed only by the attribution lines that Attribution below gives; write only the title, from the staged diff. Write the message file with a heredoc delimiter that no line of the body equals, still quoted, and commit it with `git commit --cleanup=verbatim -F <file>`, so git strips no line or space of it; the check and the confirmation below still apply.
    - End the message with the attribution lines that Attribution below gives, in the shape it states; add none of your own.
    - **Check before the commit.** Run `git interpret-trailers --parse --no-divider <file>`. Commit with `git commit -F <file>` only when each attribution line of trailer form is a line of its output; otherwise fix the message file and check again. Remove the file once `git commit` has run, whatever its result.
-   - **Confirm after the commit.** Run `git log -1 --format='%(trailers)'`. When a line the check expected is missing, the commit stays as it is: do not push and do not amend; stop with `Outcome: refused — trailers missing at <sha>: <line>; <line>` (see Escalate).
+   - **Confirm after the commit.** Run `git log -1 --format='%(trailers)'`. When a line the check expected is missing, the commit stays as it is: do not push and do not amend; record the refusal with the command below, run in the directory where you ran `git commit`, writing each missing line on a line of its own between its first line and `DEVKIT_REFUSED_EOF`: it writes the marker `devkit-refused/<full sha>` in the git common directory, which every worktree of the clone shares, and the loop holds the branch while that commit is on no remote. Then stop with `Outcome: refused — trailers missing at <sha>: <line>; <line>` (see Escalate), adding ` (marker not written: <the error>)` when the command fails.
+     ```
+     d="$(git rev-parse --path-format=absolute --git-common-dir)/devkit-refused" && mkdir -p "$d" && cat > "$d/$(git rev-parse HEAD)" <<'DEVKIT_REFUSED_EOF'
+     <the first missing line>
+     <the next one>
+     DEVKIT_REFUSED_EOF
+     ```
    - With `Attribution (from the caller): none`, or when the message has no attribution line of trailer form, run neither check.
    - Every commit whose message you write takes both checks: an ordinary call, a commit-only call and an archive call. A call that writes no message (a push of commits already made, `push-support`, the cherry-picks of a test-branch archive call) runs none.
 4. **Push**: `git push -u origin <branch>` on first push, plain `git push` afterwards. `--force-with-lease` only if the caller says the branch was rewritten; never a force push to the default branch. On a commit-only call, stop here: report `PR: none (commit only)`.
@@ -124,7 +130,7 @@ Copy each line byte for byte, emoji and brackets included, inside the quoted her
 ## Escalate (stop and surface the error)
 
 - **A pre-commit hook fails**: show the failure. Don't amend, don't skip the hook. The caller fixes the cause; the next attempt is a new commit.
-- **The confirmation after the commit misses a trailer** (a hook rewrote the message): show the sha and each missing line. Don't push, don't amend; the commit stays for the caller to judge.
+- **The confirmation after the commit misses a trailer** (a hook rewrote the message): show the sha and each missing line. Don't push, don't amend; the commit stays for the caller to judge. Leave the marker of Method step 3 (`<git common dir>/devkit-refused/<full sha>`): the loop stops on it until the owner rewrites the commit, pushes it or deletes the marker; if it could not be written, say so in the reason.
 - **Push or PR creation fails** (auth expired, branch protection, conflict): show the error and stop.
 - **A secret or secret-shaped file is staged**: refuse, name the path.
 

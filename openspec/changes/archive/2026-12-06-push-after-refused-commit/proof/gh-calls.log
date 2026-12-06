@@ -1,0 +1,34 @@
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json url,state
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr list --state all
+pr view 1 --json number,state,title,headRefName
+pr list --state merged --limit 100 --json number,url,state,headRefOid,baseRefName,mergeable,autoMergeRequest,mergeStateStatus,isDraft,headRefName,mergedAt
+api repos/{owner}/{repo}
+pr list --state merged --limit 100 --json number,url,state,headRefOid,baseRefName,mergeable,autoMergeRequest,mergeStateStatus,isDraft,headRefName,mergedAt
+api repos/{owner}/{repo}
+pr view --json url
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json url
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr list --head push-after-refused-commit --base main --state all --limit 10 --json number,url,state,headRefOid,baseRefName,mergeable,body
+api repos/{owner}/{repo}
+pr list --base develop --head push-after-refused-commit-develop --state all --limit 10 --json number,url,state,headRefName,headRefOid,mergeable,mergedAt,body
+pr list --base develop --head push-after-refused-commit --state all --limit 10 --json number,url,state,headRefName,headRefOid,mergeable,mergedAt,body
+pr list --head push-after-refused-commit --base main --state all --limit 10 --json number,url,state,headRefOid,baseRefName,mergeable,body
+api repos/{owner}/{repo}
+pr list --base develop --head push-after-refused-commit-develop --state all --limit 10 --json number,url,state,headRefName,headRefOid,mergeable,mergedAt,body
+pr list --base develop --head push-after-refused-commit --state all --limit 10 --json number,url,state,headRefName,headRefOid,mergeable,mergedAt,body

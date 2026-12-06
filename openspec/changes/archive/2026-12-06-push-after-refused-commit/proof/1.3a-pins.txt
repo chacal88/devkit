@@ -1,0 +1,26 @@
+command: TMPDIR=/var/tmp node scripts/test-suite.mjs --test-name-pattern="^(test-map-hub-links AC-4|fast-suite AC-8)" plugins/openspec/hooks/test-suite.test.mjs
+start plugins/openspec/hooks/test-suite.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs
+✔ test-map-hub-links AC-4 the map links plugins/openspec/hooks/deliver-check.mjs to exactly its kept readers (9.64703ms)
+✔ fast-suite AC-8 the six hub keys keep their direct tests and leave out the dropped ones (6.609921ms)
+✔ fast-suite AC-8 S8 a kept or deleted test file under plugins selects the scanners, each by that file (1.508259ms)
+✔ fast-suite AC-8 S8 a fixtures module selects the scanners whichever rule it takes (0.893788ms)
+✔ fast-suite AC-8 S8 selects no scanner for a path that is no test file or fixtures module under plugins (0.690601ms)
+✔ fast-suite AC-8 S8 adds nothing when another own path gives the whole suite (0.346897ms)
+✔ fast-suite AC-8 mapProblems checks the scanners list as it checks a links list (18.881608ms)
+✔ fast-suite AC-8 a branch that adds a test file prints the scanners' selected lines and starts them (558.129304ms)
+✔ fast-suite AC-8 the repository's map lists the scanners, the live files' readers and every agent file (5.368093ms)
+✔ fast-suite AC-8 mapProblems checks the direct entries (M7, M8) (20.422742ms)
+✔ fast-suite AC-8 the repository's map gives each hook script its direct entry (0.962879ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 713.012558
+=== plugins/openspec/hooks/test-suite.test.mjs: pass 0.8s
+pass 0.8s plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 11 tests, 11 pass, 0 fail, 0.8s, concurrency 6
+exit 0

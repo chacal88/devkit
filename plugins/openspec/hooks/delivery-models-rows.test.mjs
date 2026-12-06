@@ -13,7 +13,7 @@ import * as guard from './guard.mjs';
 import * as deliver from './deliver-check.mjs';
 import { makeGh } from './merge-setup.mjs';
 import { main, render, readDevkitSettings, MESSAGES, exitCodeOf } from './change-loop.mjs';
-import { deliveryStep, actorOf } from './conduct-check.mjs';
+import { deliveryStep, actorOf } from './delivery-row.mjs';
 import { collectFlow, reasonText } from './flow-check.mjs';
 import {
   cleanEnv, project, withTestBranch, CHECK, SHA, itemOf, TEST_PR, SUPPORT, NO_RESOLUTION, OWN, PENDING, verdictAt, OPEN_FINDING, twoState, withTwo,
