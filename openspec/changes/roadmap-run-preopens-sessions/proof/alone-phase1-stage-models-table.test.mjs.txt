@@ -1,0 +1,3 @@
+start plugins/openspec/hooks/stage-models-table.test.mjs
+pass 34.5s plugins/openspec/hooks/stage-models-table.test.mjs
+suite: 1 files, 53 tests, 53 pass, 0 fail, 34.5s, concurrency 10

@@ -45,7 +45,7 @@ import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classi
 import { collectState, buildReport, parseTasks, locateChange, approvalState, planDigest, planRevision, makeGh, listWorktrees, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { deliveryRow } from './delivery-row.mjs';
-import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange, runIndexOf, liveClaim } from './run-file.mjs';
+import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange, runIndexOf, liveClaim, isConducted } from './run-file.mjs';
 import { readiness, liveRuns, startRun, CHANGE_LOOP } from './compozy-driver.mjs';
 import { TASK_KEY, parseTaskRef, taskIdPrefix, recordedTask, taskFromJson, quoteLines, taskRequest, commentText, writeBackInput, writeBackChoices } from './jira-task.mjs';
 
@@ -344,6 +344,15 @@ export const MESSAGES = {
     'roadmap-no-scheduler': '/devkit roadmap needs the app\'s scheduled tasks, which this session does not have: nothing was started.',
     'roadmap-task-installed': 'The run is under way: a scheduled task of this project moves each change by itself, and what needs you is asked here.',
     'roadmap-owner-line': '{id} waits for {gate}: answer here, and the run goes on.',
+    'roadmap-no-session-tool': '/devkit roadmap needs the app\'s session tools, which this session does not have: nothing was started.',
+    'roadmap-sessions-under-way': 'The run is under way: {count} sessions wait for their order, each starts its change when its turn comes, and what needs you is asked here.',
+    'roadmap-session-waiting': '{id} waits for its order from the roadmap run.',
+    'roadmap-session-paused': '{id} waits: the roadmap run wakes this session when it can go on.',
+    'roadmap-session-replaced': 'This session is no longer the session of {id}: it does nothing more.',
+    'roadmap-no-session-refused': '{id} has no session: the app refused to start it ({error}).',
+    'roadmap-no-session-elsewhere': '{id} has no session here: another machine holds it.',
+    'roadmap-no-session-lost': '{id} lost its session: type /devkit roadmap again to start a new one.',
+    'roadmap-sessions-kept': 'The sessions already started were kept: this session could not check which are still open.',
     'roadmap-task-left': 'The run is over. Delete its scheduled task {task} with one click in the app\'s scheduled tasks; until then each of its firings is refused before the model and costs nothing.',
     'need.owner': '{id}, {gate}',
     'need.blocked': '{id}, a fix: {why}',
@@ -669,6 +678,15 @@ export const MESSAGES = {
     'roadmap-no-scheduler': '/devkit roadmap precisa das tarefas agendadas do app, que esta sessão não tem: nada foi começado.',
     'roadmap-task-installed': 'A rodada está em andamento: uma tarefa agendada deste projeto leva cada change adiante sozinha, e o que precisa de você é perguntado aqui.',
     'roadmap-owner-line': '{id} espera {gate}: responda aqui, e a rodada segue.',
+    'roadmap-no-session-tool': '/devkit roadmap precisa das ferramentas de sessão do app, que esta sessão não tem: nada foi começado.',
+    'roadmap-sessions-under-way': 'A rodada está em andamento: {count} sessões esperam a sua vez, cada uma começa a sua change quando chegar a hora, e o que precisa de você é perguntado aqui.',
+    'roadmap-session-waiting': '{id} espera a ordem da rodada do roadmap.',
+    'roadmap-session-paused': '{id} espera: a rodada do roadmap acorda esta sessão quando ela puder seguir.',
+    'roadmap-session-replaced': 'Esta sessão não é mais a sessão de {id}: ela não faz mais nada.',
+    'roadmap-no-session-refused': '{id} ficou sem sessão: o app recusou abri-la ({error}).',
+    'roadmap-no-session-elsewhere': '{id} não tem sessão aqui: outra máquina cuida dela.',
+    'roadmap-no-session-lost': '{id} perdeu a sessão: digite /devkit roadmap de novo para abrir uma nova.',
+    'roadmap-sessions-kept': 'As sessões já abertas foram mantidas: esta sessão não conseguiu conferir quais ainda estão abertas.',
     'roadmap-task-left': 'A rodada terminou. Apague a tarefa agendada {task} com um clique nas tarefas agendadas do app; até lá cada disparo dela é recusado antes do modelo e não custa nada.',
     'need.owner': '{id}, {gate}',
     'need.blocked': '{id}, uma correção: {why}',
@@ -910,7 +928,7 @@ export function gateOf(action) {
 
 // What a new coordinating session keeps of the run file: what outlives the session that started it (D-1, D-9; `placed` is the changes opened for another machine, remote-worker D-8).
 // The conductor's task, queue, claims, holds, owner lines and train outlive it too (helper-conductor D-5): a run typed again from another session keeps them.
-export const OUTLIVES = ['occupied', 'placed', 'queued', 'waits', 'task', 'queue', 'claims', 'holds', 'ownerWaits', 'train', 'capacity', 'liveChecked'];
+export const OUTLIVES = ['occupied', 'placed', 'queued', 'waits', 'task', 'queue', 'claims', 'holds', 'ownerWaits', 'train', 'capacity', 'liveChecked', 'items', 'orders', 'wakes'];
 
 // The run file's shape and its reading live in run-file.mjs (remote-worker D-9); this module and its callers read them from here.
 export { emptyRun, readRun, runFilePath, runFiles };
@@ -954,7 +972,7 @@ export const HELD_TEXT = { 'held-place': 'queue.held-place', 'held-load': 'queue
 // fields and an `after`); `onRoadmap` says the id is a line of the roadmap.
 export function runFactsOf(run, id, { onRoadmap = false } = {}) {
   const after = run.after ?? {};
-  const conducted = Boolean(run.task) && onRoadmap === true; // the run records its scheduled task: its ticks drive the change (helper-conductor D-2)
+  const conducted = isConducted(run) && onRoadmap === true; // the run records its scheduled task, or holds the sessions of its items: they drive the change (helper-conductor D-2, roadmap-run-preopens-sessions D-1)
   return {
     conducted,
     claimed: liveClaim(run.claims?.[id]),

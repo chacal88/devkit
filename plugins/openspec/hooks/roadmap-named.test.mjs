@@ -641,7 +641,7 @@ test('D-4 run of `roadmap many` in a project with no named roadmap is the invali
 const DEFAULT_RUN_STDOUT = 'devkit-roadmap: 2\n{\n  "version": 1,\n  "places": 2,\n  "open": [],\n  "stopping": false,\n  "lines": [],\n  "actions": [\n    {\n      "change": "a",\n      "kind": "start",\n      "request": "a",\n      "progressKey": "start"\n    },\n    {\n      "change": "b",\n      "kind": "start",\n      "request": "b",\n      "progressKey": "start"\n    }\n  ],\n  "ask": null,\n  "end": null\n}\n';
 // The run file a default run writes: emptyRun() with the fields this run sets; `updatedAt` and `capacity` move and are checked apart (roadmap-named-nits AC-4).
 const DEFAULT_RUN_FILE = (() => {
-  const { updatedAt, capacity, ...fields } = RUN.emptyRun();
+  const { updatedAt, capacity, items, ...fields } = RUN.emptyRun(); // `items` is checked apart: the run records one waiting session per item (roadmap-run-preopens-sessions D-2)
   return JSON.stringify({ ...fields, session: 'S1', places: 2, starting: ['a', 'b'], queue: ['a', 'b', 'c'] });
 })();
 // helper-conductor D-5: `run` no longer decides, so the guard reads the decision of `next` on the run `run` recorded; the run file also holds the conductor's fields.
@@ -649,7 +649,8 @@ test('AC-14 a default run prints, returns and writes what it did before this cha
   const root = projectWithRoadmaps({}, { roadmap: ROUND_ONE('[ ] a', '[ ] b', '[ ] c') });
   const r = decided(root, 'roadmap 2');
   assert.equal(r.stdout, DEFAULT_RUN_STDOUT);
-  const { updatedAt, capacity, ...rest } = stateAt(root);
+  const { updatedAt, capacity, items, ...rest } = stateAt(root);
+  assert.deepEqual(Object.keys(items), ['a', 'b', 'c'], 'one waiting session recorded per queued item');
   assert.equal(typeof updatedAt, 'string');
   assert.deepEqual([capacity.suites, capacity.gates, capacity.concurrency, typeof capacity.at], [1, 2, 4, 'string'], 'the test caps of the run at their defaults (D-25)');
   assert.equal(JSON.stringify(rest), DEFAULT_RUN_FILE);
@@ -692,7 +693,8 @@ test('AC-4 alpha stop with both runs under way leaves roadmap-run.json byte for 
   const before = shaOf(RUN.runFilePath(root));
   const r = doRun(root, 'alpha stop', { session: 'S2' });
   assert.equal(firstLine(r), 'devkit-roadmap: alpha stop');
-  assert.equal(stateAt(root, 'alpha').stopping, true);
+  // roadmap-run-preopens-sessions: alpha records item sessions, so it is conducted and its stop with no live claim ends it at once; the default run's file is still left alone.
+  assert.deepEqual([stateAt(root, 'alpha').stopping, stateAt(root, 'alpha').ended.why], [false, 'stopped']);
   assert.equal(shaOf(RUN.runFilePath(root)), before);
   assert.equal(stateAt(root).stopping, false);
 });

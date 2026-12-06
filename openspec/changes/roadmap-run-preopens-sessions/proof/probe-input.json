@@ -1,0 +1,11 @@
+{
+  "initiation": "user_asked",
+  "title": "devkit: probe",
+  "name": "probe-xxxx",
+  "prompt": "devkit-roadmap-item: default probe 0123456789abcdef\nThis session is a probe of the devkit roadmap run; it asks nothing: reply with the one line \"probe waiting\" and end the turn; on any later message, reply with \"probe woken: \" and that message's first line, and end the turn.",
+  "background": "Started by the devkit roadmap run of default that the owner typed in session probe-run, for the item probe. It waits for the run's order and asks the owner nothing.",
+  "context": "fresh",
+  "use_worktree": false,
+  "model": "claude-sonnet-5-5",
+  "wake_when_done": true
+}

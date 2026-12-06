@@ -857,7 +857,7 @@ test('roadmap-loop run: U4 the same session keeps what is under way and changes 
   assert.ok(!events(again.stdout).some((l) => l.includes('Resumed a')), 'a was announced before: not again');
   const kept = stateOf(root);
   assert.deepEqual([kept.places, kept.stopping, kept.declared, kept.holding, Object.keys(kept.inflight)], [3, false, {}, WATCH, ['a']]);
-  assert.deepEqual(jsonOf(again.stdout).actions.map((x) => x.kind), ['install-task'], 'a run decides nothing (helper-conductor D-5): it asks for the project\'s one scheduled task');
+  assert.deepEqual(jsonOf(again.stdout).actions.map((x) => [x.change, x.kind]), [['a', 'start-session'], ['b', 'start-session'], ['c', 'start-session']], 'a run decides nothing (roadmap-run-preopens-sessions D-2): it asks for one waiting session per item');
   assert.deepEqual(jsonOf(doNext(root).stdout).actions.map((x) => [x.change, x.kind]), [['b', 'start'], ['c', 'start']], 'a stays in flight; the cleared declared change is handed again by the decision core');
   assert.ok(!events(doRun(root, '3').stdout).some((l) => l.includes('changes at once')), 'the same number says nothing');
   assert.deepEqual([stateOf(root).occupied, stateOf(root).queued, stateOf(root).waits], [under.occupied, under.queued, under.waits], 'the same session keeps them all');
@@ -1005,7 +1005,9 @@ test('roadmap-loop status: nothing written', () => {
   assert.equal(r.code, 0);
   assert.ok(!r.stdout.includes('devkit-roadmap:'), 'no marker');
   assert.match(r.stdout, /^Roadmap: 1 open of 2 · 1 in the queue · 0 archived\n/);
-  assert.match(r.stdout, /Waiting for you\n {2}a {3}your answers about its request/);
+  // A typed run records an item per queued change, so the board reads it as conducted (D-9): a is under way, not waiting on the owner.
+  assert.match(r.stdout, /Under way\n {2}a {3}goes on at the next tick of the run/);
+  assert.doesNotMatch(r.stdout, /Waiting for you/);
   assert.match(r.stdout, /In the queue\n {2}b {3}waits for a/);
   assert.equal(readFileSync(runFileOf(root), 'utf8'), raw, 'the run file is as it was');
   assert.equal(picture(root), before);
