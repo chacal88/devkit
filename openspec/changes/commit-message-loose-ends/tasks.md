@@ -453,9 +453,9 @@ Assumptions:
 
   These files are in place before the evidence stage, so `evidence.md` cites them before review
   round 1. (AC-1, AC-2, AC-3, AC-6, AC-8)
-- [ ] 2.2 Run `claude plugin validate .`. Check: it exits 0, its output saved as
+- [x] 2.2 Run `claude plugin validate .`. Check: it exits 0, its output saved as
   `proof/plugin-validate.txt`. (AC-7)
-- [ ] 2.3 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && python3 scripts/gen-catalog.py --check` green,
+- [x] 2.3 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && python3 scripts/gen-catalog.py --check` green,
   with no `selected the whole suite` line (AC-1 to AC-8). This is the evidence gate, run after the
   loop's merge of the base if one is due. Its output is saved as `proof/gate-2.txt`; the suite part is
   its own `pass` row in `evidence.md`, with the run's `selected` lines and its `suite:` line.
