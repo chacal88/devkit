@@ -51,7 +51,7 @@ session's scratchpad, never into the tree; end every task with `git status --sho
   merge of `origin/main` (panels-board-extras PR 351 and others) is committed; every line number above is a
   hint, the implementer re-locates each edit by name. Order (coordinator): `panels-board-extras` first (landed),
   this change second, `change-state-other-machine` third.
-- [ ] 1.2 Write the openspec tests of design.md's table: N1 to N7 in
+- [x] 1.2 Write the openspec tests of design.md's table: N1 to N7 in
   `plugins/openspec/hooks/change-state-stages.test.mjs`, F1 to F3 in
   `plugins/openspec/hooks/flow-check.test.mjs`, B1 and B2 in `plugins/openspec/hooks/roadmap-board.test.mjs`,
   and the edits E1 (`roadmap-board.test.mjs` lines 818 to 825), E5 (its `stateOfCmd`, lines 300 to
@@ -60,33 +60,33 @@ session's scratchpad, never into the tree; end every task with `git status --sho
   (`change-loop-remote-state-budget.test.mjs` lines 1292 to 1305). K1 to K7 are not edited (AC-1 to
   AC-4). Check: `git diff --stat -- plugins scripts` lists only those five test files, and `git diff`
   on `roadmap-board.test.mjs` changes no line of lines 510 to 516 or 810 to 816.
-- [ ] 1.3 The red run, before any edit of a product file (expected to fail; no gate): `env
+- [x] 1.3 The red run, before any edit of a product file (expected to fail; no gate): `env
   TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/change-state-stages.test.mjs
   plugins/openspec/hooks/flow-check.test.mjs plugins/openspec/hooks/roadmap-board.test.mjs
   plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
   plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs`, saved as `proof/red-1.txt`. Check:
   it ends `# exit 1`; N1 to N5, N7, F1 to F3, B1, E1 to E5 and K7 (through E5's key check) fail; N6,
   B2, K1 to K4 and K6 pass (K5's file is not in this run).
-- [ ] 1.4 The product edits of design.md D-2 to D-4: `stageResultsOf` in
+- [x] 1.4 The product edits of design.md D-2 to D-4: `stageResultsOf` in
   `plugins/openspec/hooks/flow-check.mjs` right after `appliedStages`; in
   `plugins/openspec/hooks/change-loop.mjs` the import, `nextAction`'s `stageResults` option and its line
   after line 1812, `stateEntryOf`'s option, and `stateEntries`' two calls (AC-1 to AC-4). Check: the
   command of 1.3 passes every test but K4 (which waits for 1.5); `git diff --
   plugins/openspec/hooks/flow-check.mjs` changes no line of `computeFlow`, `inLanguage` or `main`; `git
   diff -- plugins/openspec/hooks/roadmap-loop.mjs` is empty.
-- [ ] 1.5 The state capture of design.md D-9: in `plugins/panel/hooks/fixtures/state.ts`, the
+- [x] 1.5 The state capture of design.md D-9: in `plugins/panel/hooks/fixtures/state.ts`, the
   `coordination-panels` entry gains `stageResults`, the projection of `FLOW_STDOUT`
   (`plugins/panel/hooks/fixtures/flow.ts`) for its 15 `stages` to the ten keys in D-1's order, and
   `compozy-driver-gaps` gains `"stageResults": null`, each placed after `stages`; the header comment
   says how the field was added (AC-1). Check: `env TMPDIR=/var/tmp/ds node
   scripts/test-suite.mjs plugins/openspec/hooks/change-state-stages.test.mjs` passes, K4 included; the
   projected `stageResults` ids equal the entry's `stages`.
-- [ ] 1.6 `docs/openspec-flow.md` line 242 ("A change's state"): the list of fields ends `..., branch`,
+- [x] 1.6 `docs/openspec-flow.md` line 242 ("A change's state"): the list of fields ends `..., branch`,
   `stages` and `stageResults`, and one sentence after the `stages` sentence says what `stageResults`
   holds (D-1), that it is `null` wherever `stages` is, that `next` and the JSON board's rows have no such
   field, and that the change panel reads the stage results there. Check: `python3 scripts/check.py`
   passes; `git diff -- docs/openspec-flow.md` changes only line 242.
-- [ ] 1.7 The real run of the state command (AC-1, AC-2, AC-3). In this worktree, back to back:
+- [x] 1.7 The real run of the state command (AC-1, AC-2, AC-3). In this worktree, back to back:
   `node plugins/openspec/hooks/change-loop.mjs state --change change-state-stage-results --lang <l>` and
   `node plugins/openspec/hooks/flow-check.mjs change-state-stage-results --json --lang <l>` for `<l>`
   `pt-BR` then `en`, and `node plugins/openspec/hooks/change-loop.mjs state --change coordination-panels
@@ -96,7 +96,7 @@ session's scratchpad, never into the tree; end every task with `git status --sho
   lines as `proof/real-run-state.txt`. Check: the state's `stage` is `implementation`; every stage line
   says `equal` in both languages; at least one `title` differs between `pt-BR` and `en`; the archived
   entry prints `"stages": null` and `"stageResults": null`.
-- [ ] 1.8 The real run of the board and of `next`'s shape before and after (AC-4). Copy the plan base's
+- [x] 1.8 The real run of the board and of `next`'s shape before and after (AC-4). Copy the plan base's
   pack into the scratchpad with `git archive a4b3617a plugins/openspec | tar -x -C <scratch>/base`. From
   this worktree's root, back to back: `node <scratch>/base/plugins/openspec/hooks/roadmap-loop.mjs status
   --board --lang en` and `node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en`, each
