@@ -1,68 +1,71 @@
-<!-- devkit-stage readiness result=passed attempt=3 commit=62ab598f50200c9079a0ea1b2cc4d1e58db3ee7a -->
+<!-- devkit-stage readiness result=passed attempt=4 commit=d11b214ef06115ccca49b5f5f5e7203ae010ec47 -->
 # Readiness review: lite-plan-approval
 
-Round 3. HEAD `62ab598f` (merge of `origin/main` at `d6be9451`, train 54, the local ref; not fetched). The plan files are uncommitted. The caller asked for no particular verdict.
+Round 4: re-review of the plan after the merge of `main` (trains 55-65), which removed `plugins/openspec/hooks/conduct-check.mjs`. The edits since the approval at `dfbccaf7` were read in full (`git diff dfbccaf7 HEAD -- openspec/changes/lite-plan-approval`) and every claim they make about the code was re-derived on this branch.
 
 ## 1. Decision
 - Status: APPROVED
 - Confidence: high
 - Ready to implement: yes
 
+`openspec validate lite-plan-approval --type change --strict --no-interactive`: valid.
+
 ## 2. Scope validation
-Classification: correct. The edits since round 2 add no scope: the base sentence, one fixture edit in task 1.4, the grep note of task 2.5 and one scenario.
+Classification: correct. The merge only removed the conductor's part of the scope (task 1.8, D-6, one table row, T6, one spec scenario); no scope was added. Phases 1 and 2 are ticked; the 5 unticked boxes in `tasks.md` are the later phase(s) that this review does not change.
 
 ## 3. Proposal review
-`proposal.md:6-10` is true: `origin/main` and the merge base are both `d6be9451`; train 54 changes only the Number lines of ADRs 0036, 0037, 0038, 0044 and 0045 and OpenSpec records (`openspec/changes/adr-stale-number-lines/`, `openspec/trains/54.md`). Round 2's item on the base sentence is closed. AC-1 to AC-9 each have a task and a way to be verified.
+`proposal.md` lines 34-35 and 86 now say "the loop's `next` reads the delivery checker's answer" and drop `conduct-check.mjs` from the touched hooks. Both match the code: `conduct-check.mjs` is gone (`git log` shows `8496b39a refactor(openspec)!: remove conduct-check`; `ls plugins/openspec/hooks` has no such file). The one remaining `roadmap-conductor` capability (proposal line 80, spec `roadmap-conductor/spec.md:22`) is a different thing (`roadmap-loop-conductor.test.mjs` exists) and is untouched. No findings.
 
 ## 4. Design review
-`git diff 7339c939 HEAD` touches no hook, script, schema or page this plan edits. Re-checked at `62ab598f`:
-- `violationFor` returns `null` for a flow with no readiness (`guard.mjs:788`);
-- `recordApproval` refuses with no readiness hash (`change-loop.mjs:3274-3278`);
-- `approvalState(dir, { release })` reads the readiness hash (`deliver-check.mjs:3005-3012`);
-- the schema fallback of `planArtifactsOf` leaves out only `requirements` and `readiness` (`conduct-check.mjs:178`);
-- `checkScratch` removes release 2 through `installRelease1` and deletes only the `"2"` digests (`version-pin.test.mjs:41-46`, `:945-955`), so the added `"3"` deletion of task 1.4 and of the Tests table row is the needed correction. Closed.
+Claims re-derived on the branch:
+- `deliver-check.mjs:3281-3283`: the short script's branch returns `step('stop-plan-approval', planApprovalReason(state.approval), { readiness: null, ... file: approval.md })`, with no started exemption. D-6 says this. True.
+- `deliver-check.mjs:3087-3092`: `planApprovalReason` gives `no recorded owner approval` for a missing or non-APPROVED record. True (the reworded spec scenario quotes this text).
+- `deliver-check.mjs:3637-3646`: `byPlan = !needsReadiness && asksLiteApproval(...)`; `approval` is `null` when neither readiness nor `byPlan`. D-6's "an unreadable pin reads no approval stage, `collectState` keeps `approval: null`" is true, and the import at line 18 carries `asksLiteApproval` as D-4/D-5 say.
+- `delivery-row.mjs:38,50,60`: `stop-plan-approval` is in `ASKABLE` and has the label `plan approval`; D-6 and T6 say "passes it through unchanged". True.
+- `change-loop.mjs:1557-1560`: `stop-plan-approval` ends `waiting-approval` / `waiting-approval-again`. True.
+- `version-pin.test.mjs:322-327`: `version-pin AC-3 deliver: a version-2 change's state does not need readiness` asserts `approval` null on `flowV2()`. The reworded D-0 and the table row cite it by name (`AC-3 deliver`), and it exists. The old line cites (`:314-318`, `:345-352`, `:354-363`) are gone from the plan, so no stale anchor remains.
+- `grep conduct` over proposal, design, tasks, requirements and specs: the only hits are the explanatory D-6 text, T6, task 1.8 and the `roadmap-conductor` capability. No other row, import line or file table still asks for a `conduct-check.mjs` edit.
+
+No failed re-derivations.
 
 ## 5. Specs review
-`openspec validate lite-plan-approval --type change --strict` passes (0 errors). The new scenario "The conductor's planning row" (`specs/change-stages/spec.md:174-176`) matches D-6 and T6. Round 2's item is closed. No findings.
+`specs/change-stages/spec.md:174-176`: the scenario "The delivery row of a plan written and not approved" (WHEN the loop reads a flow 3 lite change with tasks and no `approval.md`; THEN `stop-plan-approval`, reason `no recorded owner approval`, `readiness` null, not `implement`) is testable and matches `deliver-check.mjs:3282`. Line 260 drops "the conductor's planning row" from the list of readers; consistent with the code. Every outcome row of the design's decision tables still has a scenario; the removed `approve` planning row has no scenario to keep. No findings.
 
 ## 6. Tasks review
-- The grep of task 2.5, run on the base, finds five lines: `plugins/openspec/README.md:19` (task 2.2), `plugins/openspec/schemas/devkit-lite/schema.yaml:3` (task 1.3), `change-loop-declared-ends.test.mjs:820` (task 2.5) and `:833` (task 2.1, T83), and `docs/openspec-flow.md:89` (task 2.1; line 91 is rewritten by the same task). Every hit has a task. Round 2's item is closed.
-- On the base: `node scripts/test-suite.mjs --own-files --direct` selects no test file (3 own files, none maps to a test); `python3 scripts/check.py`, `gen-catalog.py --check`, `gen-agents.mjs --check`, `claude plugin validate .` and `openspec schema validate devkit-lite` pass. No test file was run.
-- `release.md` has one pack (`devkit-openspec: minor`); no task bumps a version or numbers an ADR.
+Task 1.8 now says no edit lands in the conductor, names the replacement (task 1.4's `stop-plan-approval`, task 1.9's `waiting-approval`), the pinning tests (T5, T8) and the check (`deliver-check-items.test.mjs`, `change-loop-declared-ends.test.mjs`, `version-pin.test.mjs`). All three files exist; all three are ticked tasks already implemented. Task 1.1 only lost the `conduct-check.mjs` entry. No line was added, so no new task goes stale against the approved plan structure. `release.md` exists and the plan numbers no version or ADR. No findings.
 
 ## 7. Omission detection
-No findings.
+Validation, error handling, fail-open on an unreadable pin, idempotency (`waiting-approval-again`), rollback (flow versions 1 and 2 unchanged), compatibility and tests: covered as in the earlier rounds. The one gap the merge could open, a lite change with an unreadable pin owing `approval.md` as a plan file, has no code to reach it: the loop reads no plan-file list from `schema.yaml` (D-6 says so; `conduct-check.mjs` was the only reader). No findings.
 
 ## 8. Execution risks (top 5 failures)
-1. Cause: a sibling edits the same functions. Impact: merge conflicts or a joined condition without a test. Prevention: D-12's narrow edits and the `CLAUDE.md` rule on joined conditions.
-2. Cause: the rule reaches a flow of another script. Impact: the `flowV2()` tests go red. Prevention: D-0 keys every reader on `devkit-lite`; the phase 1 gate keeps those tests unedited.
-3. Cause: the `ship-change` row loses a pinned phrase or order. Impact: red tests in phase 2. Prevention: the list in D-10 and the check of task 2.2.
-4. Cause: T11 writes a refused phrase literally. Impact: the grep of task 2.5 prints the test file. Prevention: task 2.5 says to build the phrases from parts or from patterns that do not hold them.
-5. Cause: a plan file is edited after the approval and the first tick. Impact: this change's own readiness and approval go stale. Prevention: settle any plan edit or base merge before the owner approves.
+1. Cause: the merged base changes a reader again before the delivery. Impact: D-6's claim about `delivery-row.mjs` stops being true. Prevention: `delivery-row.test.mjs` pins the `plan approval` label, T6 names it.
+2. Cause: the flow 3 `devkit-lite` approval reaches only the readers D-5 and D-7 name. Impact: a reader left out lets code open early. Prevention: T5, T7 and T8 pin guard, checker and loop.
+3. Cause: a project's renamed lite flow drops `script`. Impact: no approval asked. Prevention: D-0 and the flow-check test cover it.
+4. Cause: a plan edit after approval. Impact: stale approval. Prevention: `waiting-approval-again` in T8.
+5. Cause: a release note edit after approval. Impact: the merge ships an unapproved note. Prevention: the release-note reason in `planApprovalReason`, T8.
 
 ## 9. Mandatory fixes before implementation
 None.
 
 ## 10. Optional improvements (within scope)
-No findings.
+- [ ] none
 
 ## 11. Explicitly out of scope
-- [ ] A readiness stage on the short script; editing `CLAUDE.md`; moving open flow 1/2 changes; `deliver-check --ci`; the CompozyOS kit files.
-- [ ] The owner's acceptance of `ADR [lite-plan-approval]` and the D-13 `readerRelease` question flagged for the plan approval.
+- [ ] The roadmap conductor capability and its tests, unrelated to the removed `conduct-check.mjs`.
 
 ## 12. Mandatory review questions
 1. Is the problem objectively defined? Yes.
-2. Is the result measurable? Yes, AC-1 to AC-9.
-3. Are error behaviors defined? Yes.
-4. Are edge cases covered? Yes: older and unpinned flows, an unreadable pin, another script's flow of the same shape, edits before and after the start, the release note.
-5. Are dependencies clear? Yes.
-6. Are contracts defined? Yes: the two helpers, the reader's `byPlan` mode, the record's lines, the guard's reason, the new message key.
-7. Can two developers interpret this differently? Not in behaviour.
-8. Are any decisions implicit instead of written? None found.
+2. Is the result measurable? Yes, by the acceptance criteria and tests T1-T11.
+3. Are error behaviors defined? Yes (refusal reasons, fail-open).
+4. Are edge cases covered? Yes (unreadable pin, other script, edits after approval).
+5. Are dependencies clear? Yes; the base's removal of the conductor is now stated in D-6.
+6. Are contracts defined? Yes (the `stop-plan-approval` step shape, `approval.md` lines).
+7. Can two developers interpret this differently? No finding.
+8. Are any decisions implicit instead of written? No.
 9. Do the tasks fully deliver the intended outcome? Yes.
 10. What will be discovered too late if implementation starts now? Nothing found.
 
 ## 13. Final conclusion
-- Can we start? Yes, after the owner's plan approval.
+- Can we start? Yes.
 - What must be fixed? Nothing.
-- Main risk if ignored? Not applicable; the standing risk is a sibling merge into the same functions.
+- Main risk if ignored? None from this round; the reworded plan is true about the code on the branch.
