@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { findRoot, DEVKIT_SCHEMAS, openspecCli, openspecRefusal, STAGE_HEADER, parseStageHeader, FlowUsageError, readFlow, readFlowFile, FLOW_LANGS, changeFlow, changeSchemaAt, parseDevkitBlock, plainValue, changeDevkitBlock, budgetValue, spendOf, spendSources, spendLines, execGit } from './guard.mjs';
-import { gitFacts, staleness, ownFiles, stalenessBase, fencedLines, readReviews, locateChange, schemaOf, deliveryConfig, ShipConfigError, deliveryOf, findTestPr, checksItem, waitingFor, currentBranch, defaultBranches, archiveHeads, trainFacts, isDevkitScript, releaseEditOf, namesReleaseTag, RELEASE_NOTE, authorizedRounds, approvalState, planRevision, planRevisedSince, headInBase } from './deliver-check.mjs';
+import { gitFacts, staleness, ownFiles, stalenessBase, fencedLines, readReviews, locateChange, schemaOf, deliveryConfig, ShipConfigError, deliveryOf, findTestPr, checksItem, waitingFor, currentBranch, defaultBranches, archiveHeads, trainFacts, isDevkitScript, releaseEditOf, namesReleaseTag, RELEASE_NOTE, authorizedRounds, approvalState, planRevision, planRevisedSince, headInBase, openspecOnlyOf } from './deliver-check.mjs';
 import { makeGh } from './merge-setup.mjs';
 
 // The flow file reader and its error live in guard.mjs (the CI job downloads that file, not this one); one reader, re-exported.
@@ -234,7 +234,8 @@ function offOwnBranch(root, id, branch) {
 // `devkit-reviews` check waits for it, so the base checks count only once it has merged (delivery-models D-5).
 // With the delivery train (`train` given: reads the train facts of the pull request head) a change boards instead of merging:
 // pending checks do not hold it, a train that took it off sends it back, one that carries it is a wait on GitHub (delivery-train D-2).
-function readDelivery({ ship, gh, head, delivery, twoPrs = null, train = null }) {
+// A pull request the checker's `openspecOnlyOf` calls openspec/-only (`openspecOnly` given) reads no train facts, as in the checker.
+function readDelivery({ ship, gh, head, delivery, twoPrs = null, train = null, openspecOnly = null }) {
   const next = (stage, reasonCode, params = {}) => ({ next: { stage, reasonCode, params } });
   const end = (state, reasonCode, params = {}) => ({ end: { state, reasonCode, params } });
   if (ship === 'plan') return end('waiting-for-owner', 'ship-plan');
@@ -259,7 +260,7 @@ function readDelivery({ ship, gh, head, delivery, twoPrs = null, train = null })
       return end('waiting-for-owner', 'owner-merges-test-branch', { number: test.pr.number, branch: twoPrs.testBranch, base: twoPrs.base });
     }
   }
-  const boarding = train ? train(pr.headRefOid) : null;
+  const boarding = train && !openspecOnly?.(pr) ? train(pr.headRefOid) : null;
   if (boarding?.error) return end('blocked', 'gh-error', { error: boarding.error });
   if (boarding?.left) {
     const { n, number, state } = boarding.left;
@@ -340,7 +341,7 @@ export function collectFlow(root, id, { env = process.env, openspec = makeOpensp
     planSinceFailure: (file) => !postMerge && planRevisedSince(root, located.dir, file),
     staleness: (sha) => (postMerge ? null : sha === 'none' ? 'the header records no commit' : staleness(root, { sha, uncommitted: false }, gf, { own: ownFiles(root, id, gf), release: releaseEditOf(root, id, gf) })),
     staleReviewers: () => (postMerge ? [] : readReviews(root, id, gf).filter((r) => r.why).map((r) => r.name)),
-    delivery: () => readDelivery({ ship: config.ship, gh, head: gf.head, delivery, twoPrs, train: trainOn ? (prHead) => trainFacts(gh, root, id, { suite: config.train, prHead, kind: 'change' }) : null }),
+    delivery: () => readDelivery({ ship: config.ship, gh, head: gf.head, delivery, twoPrs, train: trainOn ? (prHead) => trainFacts(gh, root, id, { suite: config.train, prHead, kind: 'change' }) : null, openspecOnly: trainOn ? (pr) => openspecOnlyOf(gh, root, { trainOn })(pr) : null }),
     history: (path) => {
       if (!histories.has(path)) histories.set(path, stageHistory(root, join(relative(root, located.dir), path), env));
       return histories.get(path);
