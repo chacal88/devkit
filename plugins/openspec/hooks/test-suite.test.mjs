@@ -2658,6 +2658,53 @@ test('train-failure-record AC-9 a test file does not see DEVKIT_TRAIN_REPORT_DIR
   }
 });
 
+// ---------------------------------------------------------------- report-listener-warning
+// Invariant: a report run's output holds no listener-limit warning and still holds every other warning; a run with the run's reporter alone is
+// started as before (report-listener-warning). Layer: `runFile` of `scripts/test-suite.mjs`, through a copy of the script (`tree`, `run`,
+// `reportRun`). Suite: test-suite.
+const LISTENER_WARNING = /MaxListenersExceededWarning|--trace-warnings/;
+
+test('train-failure-record AC-9 report-listener-warning AC-1 with the folder set, a failing file\'s output and its fallback error hold no listener warning', async () => {
+  const load = `${HOOKS}/load${TEST_EXT}`;
+  const root = tree({
+    [load]: "throw new Error('broke at load');\n",
+    [R_GOOD]: probe({ name: 'report probe passes quietly' }),
+  });
+  const { out, report } = await reportRun(root);
+  assert.equal(out.code, 1, either(out));
+  assert.doesNotMatch(either(out), LISTENER_WARNING);
+  assert.deepEqual(report.tests.map((t) => [t.file, t.name]), [[load, null]]);
+  assert.doesNotMatch(report.tests[0].error, LISTENER_WARNING);
+});
+
+test('train-failure-record AC-9 report-listener-warning AC-2 with the folder set, another warning still shows', async () => {
+  const root = tree({ [R_GOOD]: probe({ name: 'report probe warns', body: "process.emitWarning('x', 'OtherWarning');" }) });
+  const { out } = await reportRun(root);
+  assert.equal(out.code, 0, either(out));
+  assert.match(either(out), /OtherWarning: x/);
+  assert.doesNotMatch(either(out), /MaxListenersExceededWarning/);
+});
+
+test('train-failure-record AC-9 report-listener-warning AC-3 with no folder and no judged file the runner\'s arguments are as before; with either the warning is off', async () => {
+  const marks = tmpFolder('devkit-suite-marks-');
+  const body = "writeFileSync(join(process.env.PROBE_MARKS, 'argv.json'), JSON.stringify(process.execArgv));";
+  const root = tree({ [R_GOOD]: probe({ name: 'report probe records its arguments', body }) });
+  const argv = () => JSON.parse(readFileSync(join(marks, 'argv.json'), 'utf8'));
+  const env = { PROBE_MARKS: marks };
+
+  const plain = await run(root, [], { env });
+  assert.equal(plain.code, 0, either(plain));
+  assert.deepEqual(argv().filter((arg) => arg.startsWith('--disable-warning')), []);
+
+  const reported = await reportRun(root, [], { env });
+  assert.equal(reported.out.code, 0, either(reported.out));
+  assert.ok(argv().includes('--disable-warning=MaxListenersExceededWarning'), JSON.stringify(argv()));
+
+  const judged = await run(root, [R_GOOD, '--test-name-pattern=^report probe'], { env }); // a file named under a name filter is judged
+  assert.equal(judged.code, 0, either(judged));
+  assert.ok(argv().includes('--disable-warning=MaxListenersExceededWarning'), JSON.stringify(argv()));
+});
+
 // ---------------------------------------------------------------- own-files-deleted-path: the base reader (D-3, D-8 layer B)
 // Invariant: `baseReader` reads the tip of `origin/<base>`, never the working tree or the merge base, and maps git's answers to `{ map }`,
 // `{ tests }` or `{ error }`: any line on standard error, whatever git's status, is a failed search. Layer: `baseReader` of
