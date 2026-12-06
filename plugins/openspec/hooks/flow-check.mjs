@@ -7,7 +7,7 @@ import { dirname, join, relative, delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { findRoot, DEVKIT_SCHEMAS, openspecCli, openspecRefusal, STAGE_HEADER, parseStageHeader, FlowUsageError, readFlow, readFlowFile, FLOW_LANGS, changeFlow, changeSchemaAt, parseDevkitBlock, plainValue, changeDevkitBlock, budgetValue, spendOf, spendSources, spendLines, execGit } from './guard.mjs';
+import { findRoot, DEVKIT_SCHEMAS, openspecCli, openspecRefusal, STAGE_HEADER, parseStageHeader, FlowUsageError, isLiteApprovalFlow, readFlow, readFlowFile, FLOW_LANGS, changeFlow, changeSchemaAt, parseDevkitBlock, plainValue, changeDevkitBlock, budgetValue, spendOf, spendSources, spendLines, execGit } from './guard.mjs';
 import { gitFacts, staleness, ownFiles, stalenessBase, fencedLines, readReviews, locateChange, schemaOf, deliveryConfig, ShipConfigError, deliveryOf, findTestPr, checksItem, waitingFor, currentBranch, defaultBranches, archiveHeads, trainFacts, isDevkitScript, releaseEditOf, namesReleaseTag, RELEASE_NOTE, authorizedRounds, approvalState, planRevision, planRevisedSince, headInBase } from './deliver-check.mjs';
 import { makeGh } from './merge-setup.mjs';
 
@@ -567,6 +567,11 @@ function artifactState(stage, files, facts, flow, started) {
   // Once the work has started, a plan file edited after the owner approved the plan (the approval records its digest) makes
   // the readiness stale (coordinator-loop-fixes D-7); a tick or a later stage file is no plan edit.
   if (!stale && started && !facts.postMerge && stage.id === 'readiness' && facts.approvalOk && facts.planRevision?.changed) {
+    stale = { code: 'plan-revised', params: {} };
+  }
+  // The short script's approval (lite-plan-approval D-4): once the work has started, a plan file edited after the owner approved the plan makes
+  // the approval stale; it records the plan digest, with no readiness between them. A tick or a later stage file is no plan edit.
+  if (!stale && started && !facts.postMerge && stage.id === 'approval' && isLiteApprovalFlow(flow) && facts.planRevision?.changed) {
     stale = { code: 'plan-revised', params: {} };
   }
   // Once the work has started, a readiness that failed is fixed by a committed plan revision since the commit that last changed

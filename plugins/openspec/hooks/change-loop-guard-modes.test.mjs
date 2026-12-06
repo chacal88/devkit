@@ -11,12 +11,13 @@ import {
   planChange, SESSION, typedLine, toolResultLine, runLine, assistantLine, transcriptOf, stopInput,
 } from './test-fixtures.mjs';
 import { actorOf } from './conduct-check.mjs';
+import { planDigest } from './deliver-check.mjs';
 import { fingerprint } from './flow-check.mjs';
 import * as changeLoopModule from './change-loop.mjs';
 import { exitCodeOf, main, HOOKS_DIR, PACKS } from './change-loop.mjs';
 import {
   read, build, next, parsed, check, deliveredChange, GUARD, runTranscript, hook, subInput, PLAN_UP_TO_TASKS, editInput, bashInput, liteChange,
-  approvedChange, agentInput, readRepo, IDENT, nextEndLine, endLine, NOTED_KEY, NOTE_OK, notedPlan, noteHash,
+  approvedChange, agentInput, readRepo, IDENT, nextEndLine, endLine, NOTED_KEY, NOTE_OK, notedPlan, noteHash, says, PR_CONFIG,
 } from './change-loop-fixtures.mjs';
 import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 
@@ -617,6 +618,93 @@ test('release-note AC-12 approval: the waiting-approval details carry release be
   assert.equal(r.code, 1, r.stderr);
   const { action } = parsed(r);
   assert.deepEqual([action.end.why, action.detail.release], ['waiting-approval', noteHash(root)]);
+});
+
+// lite-plan-approval T8 (D-7). Invariant (AC-1, AC-3, AC-4): on a `devkit-lite` change that follows flow version 3 the loop ends at the plan approval with the
+// `short-plan-written` reply and the plan digest in its detail (no readiness), hands the implementer once approval.md records the digest, and asks again, with
+// the `waiting-approval-again` reply, after a plan edit and after a release.md edit, each before the first tick and after it. Layer: `next` of the loop
+// (`nextAction`, `decide`) over a real change. Suite: change-loop-guard-modes.
+function liteThreePlan({ noted = false, tasks = '# Tasks\n\n- [ ] 1.1 a\n- [ ] 1.2 b\n' } = {}) {
+  const root = gitRepo({ config: `${PR_CONFIG}${noted ? NOTED_KEY : ''}`, files: { 'package.json': '{ "name": "x", "version": "1.0.0" }\n' } });
+  const c0 = git(root, 'rev-parse', 'HEAD');
+  git(root, 'switch', '-q', '-c', 'feat');
+  const files = { '.openspec.yaml': 'schema: devkit-lite\nx-devkit-flow: 3\n' };
+  for (const stage of ['requirements', 'proposal', 'specs', 'tasks']) files[PLAN_FILES[stage]] = `${head(stage, c0)}${stage === 'tasks' ? tasks : `# ${stage}\n`}`;
+  put(root, Object.fromEntries(Object.entries(files).map(([f, b]) => [`openspec/changes/feat/${f}`, b])));
+  if (noted) put(root, { 'openspec/changes/feat/release.md': NOTE_OK });
+  commitAll(root, 'change files');
+  const dir = join(root, 'openspec', 'changes', 'feat');
+  const approve = () => {
+    const note = noted ? `- Release note: ${noteHash(root)}\n` : '';
+    put(root, { 'openspec/changes/feat/approval.md': `${head('approval', c0)}# Plan approval: feat\n\n- Status: APPROVED\n- Plan: ${planDigest(dir)}\n${note}- Date: 2026-12-06\n- Owner's words: "ok"\n` });
+    commitAll(root, 'the owner approves the plan');
+  };
+  return { root, dir, c0, approve };
+}
+const tick = (c) => { put(c.root, { 'openspec/changes/feat/tasks.md': readFileSync(join(c.dir, 'tasks.md'), 'utf8').replace('- [ ] 1.1', '- [x] 1.1') }); commitAll(c.root, 'a tick'); };
+
+test('lite-plan-approval T8 next: a flow 3 lite change ends at the plan approval with the short reply, the plan digest and no readiness, and hands the implementer once it is recorded', () => {
+  const c = liteThreePlan();
+  const r = next(c.root);
+  assert.equal(r.code, 1, r.stderr);
+  const { action } = parsed(r);
+  assert.deepEqual([action.kind, action.end.state, action.end.why, action.stage], ['end', 'waiting-for-owner', 'waiting-approval', 'approval']);
+  assert.equal(action.reply, says('short-plan-written'));
+  assert.equal(action.detail.plan, planDigest(c.dir));
+  assert.equal(action.detail.readiness, null);
+  c.approve();
+  const after = parsed(next(c.root)).action;
+  assert.equal(after.kind, 'agent');
+  assert.match(after.agent, /tdd-implementer$/);
+});
+
+test('lite-plan-approval T8 next: a plan edit asks again, before the first tick and after it', () => {
+  for (const ticked of [false, true]) {
+    const c = liteThreePlan();
+    if (ticked) tick(c);
+    c.approve();
+    assert.match(parsed(next(c.root)).action.agent ?? '', /tdd-implementer$/, `approved, ticked ${ticked}`);
+    put(c.root, { 'openspec/changes/feat/proposal.md': `${head('proposal', c.c0)}# edited after the approval\n` });
+    commitAll(c.root, 'a plan revision');
+    const action = parsed(next(c.root)).action;
+    assert.deepEqual([action.kind, action.end?.why], ['end', 'waiting-approval-again'], `ticked ${ticked}`);
+    assert.equal(action.reply, says('waiting-approval-again'));
+    assert.equal(action.detail.readiness, null);
+    assert.notEqual(action.detail.plan, undefined);
+  }
+});
+
+test('lite-plan-approval T8 next: a release.md edit asks again, before the first tick and after it', () => {
+  for (const ticked of [false, true]) {
+    const c = liteThreePlan({ noted: true });
+    if (ticked) tick(c);
+    c.approve();
+    assert.match(parsed(next(c.root)).action.agent ?? '', /tdd-implementer$/, `approved, ticked ${ticked}`);
+    put(c.root, { 'openspec/changes/feat/release.md': `${NOTE_OK}\n## a revised note\n` });
+    commitAll(c.root, 'a revised note');
+    const action = parsed(next(c.root)).action;
+    assert.deepEqual([action.kind, action.end?.why], ['end', 'waiting-approval-again'], `ticked ${ticked}`);
+    assert.equal(action.detail.release, noteHash(c.root));
+  }
+});
+
+test('lite-plan-approval T8 next: a tick and evidence.md leave the approval', () => {
+  const c = liteThreePlan();
+  c.approve();
+  tick(c);
+  put(c.root, { 'openspec/changes/feat/evidence.md': `${head('evidence', c.c0)}# evidence\n` });
+  commitAll(c.root, 'evidence');
+  assert.notEqual(parsed(next(c.root)).action.end?.why, 'waiting-approval-again');
+  assert.notEqual(parsed(next(c.root)).action.end?.why, 'waiting-approval');
+});
+
+test('lite-plan-approval T8 decide: another script\'s flow with an approval and no readiness keeps the waiting-approval reply', () => {
+  const flow = { ...FLOWS['devkit-lite'], script: 'devkit', stages: FLOWS['devkit-lite'].stages };
+  const a = run({ flow, rep: { end: endOf('waiting-for-owner', 'approval', 'owner-pending') } });
+  assert.equal(a.reply, says('waiting-approval'));
+  const lite = run({ flow: FLOWS['devkit-lite'], rep: { end: endOf('waiting-for-owner', 'approval', 'owner-pending') } });
+  assert.equal(lite.reply, says('short-plan-written'));
+  assert.equal(lite.end.why, 'waiting-approval');
 });
 
 test('release-note AC-12 approval: approvalText writes the release note line only when given, and record-approval records the note\'s hash', () => {

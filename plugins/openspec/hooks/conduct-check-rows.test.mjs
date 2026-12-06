@@ -10,6 +10,7 @@ import {
   gitRepo, put, commitAll, git, CONFIG, TWO_PRS, cleanEnv, real, roundRepo, MERGE_CONFIG, MERGE_FILES, presetMerge,
 } from './test-fixtures.mjs';
 import { parseRoadmap, readRoadmap } from './guard.mjs';
+import { planDigest } from './deliver-check.mjs';
 import { conductState, planningStep, dependencyStep, deliveryStep, actorOf, selectDispatch } from './conduct-check.mjs';
 import {
   roadmapOf, byId, planStep, writeChange, at, cf, T0, hashOf, PROPOSAL, TASKS, planFiles, oneChange, DEPS, TICKED_A, auditMd, rebased, REPORT, TDD,
@@ -268,6 +269,53 @@ test('conduct: devkit: APPROVED without approval.md asks the owner to approve; w
   assert.deepEqual(planStep(c), ['implement', 'subagent']);
   assert.equal(c.next.agent, 'devkit-core:tdd-implementer');
   assert.equal(c.deliver.next.step, 'implement');
+});
+
+// lite-plan-approval T6 (D-6). Invariant (AC-6): a `devkit-lite` change on flow version 3 gets the `approve` row before its implementer, with no readiness and
+// the reason of the plan digest; a flow 1 or 2 change gets none; a change with an unreadable pin gets none and is not asked for approval.md as a plan file.
+// Layer: the conductor's planning row (`planFacts`, `planningStep`, `planArtifactsOf`). Suite: conduct-check-rows.
+const liteThree = (b, id, pin = 'x-devkit-flow: 3\n') => {
+  planFiles(b, id, { schema: 'devkit-lite' });
+  writeChange(b, id, { '.openspec.yaml': `schema: devkit-lite\n${pin}` });
+};
+const approveLite = (b, id) => writeChange(b, id, { 'approval.md': `# Plan approval: ${id}\n\n- Status: APPROVED\n- Plan: ${planDigest(join(b, 'openspec', 'changes', id))}\n- Date: 2026-12-06\n- Owner's words: "ok"\n` });
+
+test('lite-plan-approval T6 conduct: a flow 3 lite change asks the owner to approve, with no readiness, then goes to the implementer', () => {
+  const t = oneChange();
+  const b = t.addWt('b');
+  liteThree(b, 'b');
+  let c = byId(t.state(), 'b');
+  assert.deepEqual(planStep(c), ['approve', 'owner']);
+  assert.equal(c.next.askable, true);
+  assert.equal(c.next.readiness, null);
+  assert.equal(c.next.reason, 'no recorded owner approval');
+  assert.match(c.next.file, /openspec\/changes\/b\/approval\.md$/);
+  approveLite(b, 'b');
+  c = byId(t.state(), 'b');
+  assert.deepEqual(planStep(c), ['implement', 'subagent']);
+  writeChange(b, 'b', { 'proposal.md': `${PROPOSAL}\nrevised after the approval\n` });
+  c = byId(t.state(), 'b');
+  assert.deepEqual(planStep(c), ['approve', 'owner'], 'a plan edit asks again');
+  assert.equal(c.next.reason, 'plan changed after approval');
+});
+
+test('lite-plan-approval T6 conduct: a flow 2 lite change and an unpinned one get no approve row', () => {
+  for (const pin of ['x-devkit-flow: 2\n', '']) {
+    const t = oneChange();
+    const b = t.addWt('b');
+    liteThree(b, 'b', pin);
+    const c = byId(t.state(), 'b');
+    assert.deepEqual(planStep(c), ['implement', 'subagent'], pin);
+  }
+});
+
+test('lite-plan-approval T6 conduct: a lite change whose pin cannot be read gets no approve row and approval.md is no missing plan file', () => {
+  const t = oneChange();
+  const b = t.addWt('b');
+  liteThree(b, 'b', 'x-devkit-flow: abc\n');
+  const c = byId(t.state(), 'b');
+  assert.notEqual(c.next.step, 'approve');
+  assert.ok(!(c.next.missing ?? []).includes('approval.md'), JSON.stringify(c.next.missing));
 });
 
 test('conduct: every new change asks the schema as an askable owner row, with proposedSchema and reason (AC-1)', () => {

@@ -9,12 +9,12 @@ import { readFileSync, existsSync, statSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { changeSchemaAt, changeFlow, changeDeclaresOrInstalled, findRoot, parseRoadmap, readValue, schemaFile, readTrainSetting, listRoadmapsAt, afterIdOf, execGit, spawnGit } from './guard.mjs';
+import { changeSchemaAt, changeFlow, changeDeclaresOrInstalled, asksLiteApproval, findRoot, parseRoadmap, readValue, schemaFile, readTrainSetting, listRoadmapsAt, afterIdOf, execGit, spawnGit } from './guard.mjs';
 import { readRepoSettings } from './merge-setup.mjs';
 import { FlowUsageError } from './flow-check.mjs';
 import {
   UsageError, gitFacts, makeGh, listWorktrees, collectState, buildReport, detectHost, locateChange, parseTasks, approvalState, watchMinutes, ADR_DIRS, changeAdrs,
-  namesReleaseTag, noteMoved, RELEASE_NOTE,
+  namesReleaseTag, noteMoved, RELEASE_NOTE, planApprovalReason,
 } from './deliver-check.mjs';
 import { PIN_FILE, classifyConflict, assignBlockingAt, resolveRoadmapTicks } from './release-merge.mjs';
 
@@ -177,7 +177,8 @@ export function planArtifactsOf(root, schema, dir) {
     const i = line.match(/^\s*-\s*id:\s*(\S+)/);
     if (i) { id = i[1]; continue; }
     const g = line.match(/^\s+generates:\s*["']?([^"'\s]+)["']?\s*$/);
-    if (g && id && !g[1].includes('*') && !['requirements', 'readiness'].includes(id)) names.push(g[1]);
+    // `approval` is the owner's record, never a plan file the planner owes; the short script's schema lists it for every change (lite-plan-approval D-6).
+    if (g && id && !g[1].includes('*') && !['requirements', 'readiness'].includes(id) && !(schema === 'devkit-lite' && id === 'approval')) names.push(g[1]);
   }
   return names.length ? names : ['proposal.md', 'tasks.md'];
 }
@@ -231,7 +232,7 @@ function planFacts(ctx, item, entry) {
       fresh: readinessAt !== null && [newestPlan, newestNote].every((m) => m === null || readinessAt >= m - FRESH_MS),
     } : null,
     readinessFile,
-    approval: needsReadiness ? approvalState(dir) : null,
+    approval: needsReadiness ? approvalState(dir) : located && asksLiteApproval(root, dir) ? approvalState(dir, { byPlan: true }) : null,
     approvalFile: `openspec/changes/${id}/approval.md`,
     rebasing: entry.rebasing,
     ticked: ctx.ticked,
@@ -279,6 +280,10 @@ export function planningStep(f) {
       const reason = noteMoved(a) ? 'release note changed after approval' : earlier ? 'approval.md is for an earlier readiness.md' : 'no recorded owner approval';
       return step('approve', reason, { readiness: a.readiness, ...(a.release != null ? { release: a.release } : {}), file: f.approvalFile });
     }
+  }
+  // The short script's approval from flow version 3 (lite-plan-approval D-6): `f.approval` is set only for that flow, and has no readiness.
+  if (!f.needsReadiness && f.approval && !f.approval.ok) {
+    return step('approve', planApprovalReason(f.approval), { readiness: null, ...(f.approval.release != null ? { release: f.approval.release } : {}), file: f.approvalFile });
   }
   return null;
 }

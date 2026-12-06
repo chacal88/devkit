@@ -834,10 +834,15 @@ test('coordinator-loop-fixes AC-15 T83 the devkit-lite section of the flow page 
   assert.ok(lite.includes('A change that creates the project\'s first spec follows the ordinary choice rule (the `why` codes of `change-loop.mjs`, `WHY_CODES`): the first spec is not a reason of its own.'), 'the first-spec decision');
 });
 
-test('coordinator-loop-fixes AC-16 T84 the devkit-lite flow declares the same stages as before', () => {
+// lite-plan-approval AC-1, AC-5: the kept flows/2.json keeps the stages it had; flow.json (version 3) adds the owner's `approval` after `tasks`.
+test('coordinator-loop-fixes AC-16 T84 the devkit-lite flow 2 declares the same stages as before and flow 3 adds the approval after tasks', () => {
+  const approval = ['approval', 'owner', 'artifact'];
+  const three = [...LITE_STAGES.slice(0, 5), approval, ...LITE_STAGES.slice(5)];
   for (const root of [join(REPO_ROOT, 'plugins', 'openspec', 'schemas'), join(REPO_ROOT, 'openspec', 'schemas')]) {
+    const two = JSON.parse(readFileSync(join(root, 'devkit-lite', 'flows', '2.json'), 'utf8'));
+    assert.deepEqual(two.stages.map((s) => [s.id, s.role, s.source]), LITE_STAGES, `${root} flows/2.json`);
     const flow = JSON.parse(readFileSync(join(root, 'devkit-lite', 'flow.json'), 'utf8'));
-    assert.deepEqual(flow.stages.map((s) => [s.id, s.role, s.source]), LITE_STAGES, root);
+    assert.deepEqual(flow.stages.map((s) => [s.id, s.role, s.source]), three, `${root} flow.json`);
   }
 });
 

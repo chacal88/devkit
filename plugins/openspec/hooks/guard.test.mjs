@@ -2759,3 +2759,61 @@ test('loop-place-and-evidence-followups AC-6 with several active changes an unre
   assert.match(r.err, /patch: the guard cannot read the files this patch writes/);
   assert.match(r.err, /several active OpenSpec changes \(one, two\)/);
 });
+
+// ---------------------------------------------------------------- lite-plan-approval T7 (D-0, D-8): the short script's plan approval on flow version 3
+// Invariant (AC-2, AC-5): on a `devkit-lite` change that follows flow version 3 product code is closed to the main session and every agent until
+// approval.md says `- Status: APPROVED`, and open after it with no limit by role; a change on flow version 1 or 2, an unpinned change, one whose pin cannot
+// be read and a flow of another script keep code open. Layer: the guard (`violationFor`, the helpers of D-0). Suite: guard.
+const lite3 = { '.openspec.yaml': 'schema: devkit-lite\nskip_specs: true\nx-devkit-flow: 3\n' };
+const liteApproved = { ...lite3, 'approval.md': '# Plan approval: feat\n\n- Status: APPROVED\n- Plan: sha256:0123456789ab\n- Date: 2026-12-06\n' };
+
+test('lite-plan-approval T7 isLiteApprovalFlow: the short script\'s flow with an approval stage only', () => {
+  assert.equal(typeof GUARD.isLiteApprovalFlow, 'function');
+  const flow = (script, ...ids) => ({ script, stages: ids.map((id) => ({ id })) });
+  assert.equal(GUARD.isLiteApprovalFlow(flow('devkit-lite', 'tasks', 'approval')), true);
+  assert.equal(GUARD.isLiteApprovalFlow(flow('devkit-lite', 'tasks')), false, 'flow 1 or 2: no approval stage');
+  assert.equal(GUARD.isLiteApprovalFlow(flow('devkit', 'tasks', 'approval')), false, 'another script with an approval and no readiness');
+  assert.equal(GUARD.isLiteApprovalFlow(null), false);
+  assert.equal(GUARD.isLiteApprovalFlow(undefined), false);
+});
+
+test('lite-plan-approval T7 asksLiteApproval: the pinned flow decides, and an unreadable pin reads as no approval stage', () => {
+  const ask = (files) => { const root = repo({ changes: { feat: files } }); return GUARD.asksLiteApproval(root, changeDir(root, 'feat')); };
+  assert.equal(ask(lite3), true, 'flow 3');
+  assert.equal(ask({ '.openspec.yaml': 'schema: devkit-lite\nx-devkit-flow: 2\n' }), false, 'flow 2');
+  assert.equal(ask(lite), false, 'unpinned reads as flow 1');
+  assert.equal(ask({ '.openspec.yaml': 'schema: devkit-lite\nx-devkit-flow: abc\n' }), false, 'an unreadable pin');
+  assert.equal(ask({ '.openspec.yaml': 'schema: devkit-lite\nx-devkit-flow: 9\n' }), false, 'a flow this checkout does not keep');
+  assert.equal(ask({ '.openspec.yaml': 'schema: devkit\nx-devkit-flow: 2\n' }), false, 'the full script');
+});
+
+test('lite-plan-approval T7 guard: before the approval product code is closed to the main session, tdd-implementer, e2e-tester and a shell redirect', () => {
+  for (const [label, files] of [['no approval.md', lite3], ['not approved', { ...lite3, 'approval.md': '# Plan approval: feat\n\n- Status: NEEDS-REVISION\n' }]]) {
+    const root = repo({ changes: { feat: files } });
+    for (const actor of ['', 'tdd-implementer', 'e2e-tester']) {
+      const r = edit(root, 'src/a.ts', actor);
+      assert.equal(r.code, 2, `${label}: ${actor || 'main session'}`);
+      assert.match(r.err, /change "feat" has no recorded plan approval \(Status: (missing|NEEDS-REVISION)\)\. Product code stays closed until the owner's approval is recorded in openspec\/changes\/feat\/approval\.md\. Run: openspec status --change feat/, label);
+    }
+    assert.equal(edit(root, 'e2e/a.spec.ts', 'e2e-tester').code, 2, `${label}: a test file too`);
+    assert.equal(bash(root, "cat > src/a.js <<'EOF'\nx\nEOF").code, 2, `${label}: a shell redirect`);
+    assert.equal(edit(root, 'openspec/changes/feat/tasks.md').code, 0, `${label}: planning stays open`);
+    assert.equal(edit(root, 'docs/adr/0001-x.md', 'adr-author').code, 0, `${label}: the adr-author's record stays allowed`);
+  }
+});
+
+test('lite-plan-approval T7 guard: after the approval the main session, tdd-implementer and e2e-tester write code', () => {
+  const root = repo({ changes: { feat: liteApproved } });
+  for (const actor of ['', 'tdd-implementer', 'e2e-tester']) assert.equal(edit(root, 'src/a.ts', actor).code, 0, actor || 'main session');
+  assert.equal(bash(root, "cat > src/a.js <<'EOF'\nx\nEOF").code, 0, 'a shell redirect');
+});
+
+test('lite-plan-approval T7 guard: flow 1 or 2, an unpinned change and an unreadable pin keep code open', () => {
+  for (const [label, yaml] of [
+    ['flow 2', 'schema: devkit-lite\nskip_specs: true\nx-devkit-flow: 2\n'], ['flow 1', 'schema: devkit-lite\nskip_specs: true\nx-devkit-flow: 1\n'],
+    ['unpinned', 'schema: devkit-lite\nskip_specs: true\n'], ['an unreadable pin', 'schema: devkit-lite\nskip_specs: true\nx-devkit-flow: abc\n'],
+  ]) {
+    const root = repo({ changes: { feat: { '.openspec.yaml': yaml } } });
+    for (const actor of ['', 'tdd-implementer']) assert.equal(edit(root, 'src/a.ts', actor).code, 0, `${label}: ${actor || 'main session'}`);
+  }
+});
