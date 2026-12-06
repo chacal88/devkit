@@ -107,7 +107,7 @@ one condition. The readout tests (T9 to T14) run `collectFlow` and `computeFlow`
 - [x] 1.3 The draft with auto-merge on (AC-3, test only): T14 in `plugins/openspec/hooks/flow-check.test.mjs`; no product file changes for it. Check: the same pattern run as 1.2 green, T14 among the passing tests.
 - [x] 1.4 Conductor: the touched test file alone, `node scripts/test-suite.mjs plugins/openspec/hooks/flow-check.test.mjs`, exit 0, and `openspec validate flow-readout-openspec-only --type change --strict`, exit 0, their outputs saved under `openspec/changes/flow-readout-openspec-only/proof/`.
 - [x] 1.5 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, its `selected` lines and its `suite:` line saved under `openspec/changes/flow-readout-openspec-only/proof/`; covers AC-1, AC-2, AC-3.
-- [ ] 1.6 Conductor: hand the proof to `devkit-core:pr-verifier`, which writes `evidence.md` with one row per gate part (the `--own-files` run, `check.py`, the test file alone, the validate run) and one per acceptance criterion (AC-1 to AC-3), committed before the first review round.
+- [x] 1.6 Conductor: hand the proof to `devkit-core:pr-verifier`, which writes `evidence.md` with one row per gate part (the `--own-files` run, `check.py`, the test file alone, the validate run) and one per acceptance criterion (AC-1 to AC-3), committed before the first review round.
 
 ## Workflow follow-up
 
