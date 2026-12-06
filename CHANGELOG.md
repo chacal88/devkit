@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.67.8 — The tasks templates point a forced-failure real run to a recipe that works
+
+- **devkit-openspec** 0.62.7: the `tasks.md` templates of `devkit` and `devkit-lite` carry one comment line
+  for a real-run task that must make a stage agent fail: break a prerequisite outside the change (a
+  second top-level `context:` key in the scratch project's `openspec/config.yaml`, saved first and
+  restored after the case), because a `chmod` or `chflags` block is undone by an agent running as the
+  same user.
+- Repository: `CONTRIBUTING.md` states the recipe beside the real-run rules, and
+  `plugins/openspec/hooks/forced-failure-recipe.test.mjs` pins it in the three texts.
+
 ## 0.67.7 — the implementer commits the base merge of a train hand-off and ends with a stated line
 
 - **devkit-openspec** 0.62.6: the loop's `fix-train-head` and `rejoin-train` briefs and their `ship-change`
