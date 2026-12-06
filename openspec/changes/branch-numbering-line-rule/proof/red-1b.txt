@@ -1,0 +1,180 @@
+start plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs
+=== plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs
+✔ review-openspec-fix 1: a rejected verdict is stale after a commit that touches only openspec/ outside the change's review record (685.05104ms)
+✔ review-openspec-fix 2: a commit of the change's reviews/ folder only leaves a rejected verdict current (504.88886ms)
+✔ review-openspec-fix 3: a commit of review.md only leaves a rejected verdict current (403.021087ms)
+✔ review-openspec-fix 4: a commit of evidence.md only leaves a rejected verdict current (328.641066ms)
+✔ review-openspec-fix 5: a commit of the record together with another openspec/ file makes a rejected verdict stale and names that file (257.15714ms)
+✔ review-openspec-fix 6: paths that only look like the change's review record make a rejected verdict stale (1008.069404ms)
+✔ review-openspec-fix 7: a test-spared reviewer's rejected verdict is stale after a commit of test files only, and its approved peers stay current (265.094371ms)
+✔ review-openspec-fix 8: a verdict file with no Verdict line is stale after an openspec/-only commit (134.310882ms)
+✔ review-openspec-fix 9: a rejecting reviewer outside the six is stale after an openspec/-only commit (57.691904ms)
+✔ review-openspec-fix 10: approved and declined verdicts stay current after an openspec/-only commit outside the record (130.407573ms)
+✔ review-openspec-fix 11: a test-spared reviewer's approved verdict stays current after a commit of test files only (155.028468ms)
+✔ review-openspec-fix 12: a plan fix written and not committed leaves a rejected verdict current and hands it to commit (1944.466241ms)
+✔ review-openspec-fix 13: a merge of main that brings only openspec/ makes a rejected verdict stale and names the merge (282.812481ms)
+✔ review-openspec-fix 14: a rejected round fixed by an openspec/-only commit gets review at round 2 naming only the rejecting reviewer (2243.463981ms)
+✔ review-openspec-fix 15: committing a rejecting round's record alone, twice, keeps fix-review (1860.719904ms)
+✔ review-openspec-fix 16: a round-2 rejection committed with its record stops on stop-review-deadlock (1945.300047ms)
+✔ review-openspec-fix 17: after the round-2 stop, an openspec/-only commit opens a review at round 1, as a product commit does (2671.210714ms)
+✔ review-openspec-fix 18: the devkit-reviews check fails a rejected review after an openspec/-only fix and names it stale (3688.721793ms)
+✔ jira-entry-followups AC-3 a plan fix edited after a rejecting round is handed to commit, not fix-review (2262.943745ms)
+✔ jira-entry-followups AC-3 an approved verdict's undisposed finding fixed in the plan is handed to commit (1773.867131ms)
+✔ jira-entry-followups AC-3 only the review record uncommitted keeps fix-review: reviews/code-quality-reviewer.md (1985.399728ms)
+✔ jira-entry-followups AC-3 only the review record uncommitted keeps fix-review: review.md (1810.652147ms)
+✔ jira-entry-followups AC-3 only the review record uncommitted keeps fix-review: evidence.md (2145.022184ms)
+✔ jira-entry-followups AC-3 a plan edit after the round-2 stop still stops (2808.144584ms)
+✔ jira-entry-followups AC-3 a plan edit with nothing to fix is not a commit step (1815.305583ms)
+✔ jira-entry-followups AC-4 the committed plan fix gets review at round 2, never fix-review again (1804.504213ms)
+✔ jira-entry-followups AC-4 an approved verdict with an undisposed finding goes stale after a plan commit, and its record alone keeps it (4101.384012ms)
+✔ jira-entry-followups AC-4 a disposed finding keeps the approved rule: fixed in a commit of the history (63.254327ms)
+✔ jira-entry-followups AC-4 a disposed finding keeps the approved rule: refuted (121.521842ms)
+✔ jira-entry-followups AC-4 a test-spared reviewer's approved verdict with an undisposed finding goes stale after a test-only commit (135.709091ms)
+✔ jira-entry-followups docs: the ship-change commit row and the flow document name the commit of a plan fix (14.705119ms)
+✔ commit-attribution AC-2 T26 the agent's Receives names the attribution block (0.909456ms)
+✔ commit-attribution AC-2 T27 with lines given the agent writes exactly those and no other (8.950503ms)
+✔ commit-attribution AC-2 T28 with none the agent writes no attribution line (0.920067ms)
+✔ commit-attribution AC-2 T29 with no block the agent keeps its earlier rule (2.810589ms)
+✔ commit-attribution AC-2 T30 the caller's block wins over the agent's environment (0.877696ms)
+✔ commit-attribution AC-2 T31 Method steps 3 and 5 point to Attribution and drop the environment rule (3.832197ms)
+✔ commit-attribution AC-2 T32 Never forbids a line the block does not give (1.96069ms)
+✔ commit-attribution AC-1 T33 the ship-change commit row ends the prompt with the attribution block (2.85417ms)
+✔ commit-attribution AC-1 T34 the ship-change open-pr row ends the prompt with the attribution block (0.762066ms)
+✔ commit-attribution AC-1 T35 the ship-change open-archive-pr row ends the prompt with the attribution block (2.929908ms)
+✔ commit-attribution AC-1 T36 the ship-change Attribution section holds the block and names no model (1.001933ms)
+✔ forced-merge-path 1: F1 devkit-reviews FAILURE beside a green check is forced by devkit-reviews (FAILURE) (209.726884ms)
+✔ forced-merge-path 1: F2 check FAILURE alone is forced by check (FAILURE) (157.564059ms)
+✔ forced-merge-path 1: F3 a required check with no entry is absent (149.362114ms)
+✔ forced-merge-path 1: F4 a required devkit-reviews with no entry is absent (175.155825ms)
+✔ forced-merge-path 1: F5 every required check SUCCESS is not forced (129.246902ms)
+✔ forced-merge-path 1: F6 devkit-reviews that no rule requires counts only when it reported and is not green (406.148936ms)
+✔ forced-merge-path 1: F7 a status context entry is read like a check run of that name (360.634852ms)
+✔ forced-merge-path 1: F8 two entries of one name are green only when both are SUCCESS (316.790312ms)
+✔ forced-merge-path 1: F9 SKIPPED, NEUTRAL and an empty conclusion are not green (1.00916ms)
+✔ forced-merge-path 1: F9 notGreen lists the required checks in rule order, then devkit-reviews when no rule requires it (0.927515ms)
+✔ forced-merge-path 1: F10 forcedChecks answers an error for a missing rollup, a rules read that fails and a rollup read that fails (748.166013ms)
+✔ forced-merge-path 1: F10 from the default branch a failed forced read blocks naming pull request 12 and reports no mergedLeft (2117.212312ms)
+✔ forced-merge-path 1: F11 on the change's own branch the same failed read blocks and never answers implement (3549.613722ms)
+✔ forced-merge-path 1: G0 a passed evidence and both required reviews approved at the head are no open gate (210.883436ms)
+✔ forced-merge-path 1: G1 a missing evidence.md is one gate item (217.414681ms)
+✔ forced-merge-path 1: G2 an evidence.md whose stage header result is failed is one gate item naming the result (321.850848ms)
+✔ forced-merge-path 1: G3 an evidence.md with no stage header, or a malformed one, is one gate item (328.186683ms)
+✔ forced-merge-path 1: G3 a passed evidence with no Commit line, or recorded with uncommitted changes, is one gate item (421.460962ms)
+✔ forced-merge-path 1: G4 an evidence Commit equal to the head, or that the head starts with, is current with no compare call (358.302947ms)
+✔ forced-merge-path 1: G5 an older Commit behind only openspec/ files is current, and one compare answers every file recorded at that sha (492.112491ms)
+✔ forced-merge-path 1: G6 an older Commit behind a product file is stale and names the file (270.604727ms)
+✔ forced-merge-path 1: G7 a Commit that is not an ancestor of the head, one too far behind and one that does not resolve are stale (949.121226ms)
+✔ forced-merge-path 1: G8 a missing required reviewer, a REJECTED one and an approved one behind a product file are three gate items; a test-spared reviewer behind a test file only is current (317.894001ms)
+✔ forced-merge-path 1: G8 a review with no Verdict line, a DECLINED one and a non-md entry (213.398928ms)
+✔ forced-merge-path 1: G11 an approved verdict that lists an undisposed finding is stale behind a commit outside the review record, and the count includes it (697.122984ms)
+✔ forced-merge-path 1: G12 the same verdict with the finding disposed (fixed in a sha in history, or refuted) is current as before (626.965154ms)
+✔ forced-merge-path 1: G13 a fixed-in sha that is behind, diverged from or unknown to the merged head leaves the finding undisposed (1030.305509ms)
+✔ forced-merge-path 1: G14 a fixed-in sha whose compare fails with anything but a 404 blocks, quoting the error (1354.578ms)
+✔ forced-merge-release-edit AC-1 a noted change behind only the assign-release step's files opens no gate, and forcedMerge counts only the red check (1269.07512ms)
+✔ forced-merge-release-edit AC-2 a step's commit that also edits a sentence of docs/openspec-flow.md opens the evidence and each approved review, naming that file (782.155676ms)
+✖ branch-numbering-line-rule AC-1 AC-2 AC-4 R3 a step's commit over a flow page that already quoted the number opens no gate, a sentence edited with it opens each (682.616468ms)
+✔ forced-merge-release-edit AC-3 a product commit after the step's opens the evidence naming plugins/x.mjs (980.671994ms)
+✔ forced-merge-release-edit AC-4 no note, no config, no release_tag or a refused one: the same items as before, naming the first step file (1769.006206ms)
+✔ forced-merge-release-edit AC-4 a compare of only openspec/ files reads no release note (465.265987ms)
+✔ forced-merge-release-edit AC-5 a REJECTED review and an approved one with an undisposed finding stay open across the step's commit (780.08752ms)
+✔ forced-merge-release-edit AC-5 a declined review with no undisposed finding stays current across the step's commit (765.35756ms)
+✔ forced-merge-release-edit AC-5 a declined review with an undisposed finding stays open across the step's commit (841.269778ms)
+✔ forced-merge-release-edit AC-1 the compare's base_commit sha is the recorded side's ref, and the recorded sha is without it (1775.624452ms)
+✔ forced-merge-release-edit blocked a failed or empty read of the release comparison ends gatesAtHead with the error (1996.834673ms)
+✔ forced-merge-release-edit blocked from the default branch a failed release read blocks naming pull request 12 and never forces (933.545412ms)
+✔ forced-merge-path 1: G9 gatesAtHead answers an error for a contents read that fails, a folder where a file is expected and a file where the folder is expected (1605.414342ms)
+✔ forced-merge-path 1: G9 from the default branch an unreadable gate file blocks naming pull request 12 and never forces (1349.657642ms)
+✔ forced-merge-path 1: G10 on the change's own branch an unreadable gate file blocks and never answers implement (3466.007728ms)
+✔ forced-merge-path 1: forcedMerge is not forced with every required check green, and forced lists tasks, then checks, then gates (602.999033ms)
+✔ forced-merge-path 1: E1 a tasks read that fails sets no unreadMerge and keeps item 5 blocked and today's step (893.334722ms)
+✔ forced-merge-path 1: N1 PR 88 from the default branch answers the retro with its exact reason, count and items in order (1700.28231ms)
+✔ forced-merge-path 1: N2 PR 88 on the change's own branch with no open pull request answers the retro, never implement (3536.196916ms)
+✔ forced-merge-path 1: N3 PR 88 from another change's branch answers the retro (1484.823949ms)
+✔ forced-merge-path 1: N4 PR 88 found with its branch deleted, from its own branch, answers the retro (3759.279043ms)
+✔ forced-merge-path 1: N5 a forced merge opens items 1 and 6 only, exits 1 and says merged: archive step retro (2544.727891ms)
+✔ forced-merge-path 1: N6 every task ticked with devkit-reviews FAILURE stays delivered with today's reason and reads no check (961.768998ms)
+✔ forced-merge-path 1: N7 a forced merge that bumped the release with no tag asks tag-release before the retro (2685.453606ms)
+✔ forced-merge-path 1: N8 a forced merge with every proposal answered archives, then ticks the roadmap, then opens the archive pull request (2382.642579ms)
+✔ forced-merge-path 1: N9 a forced merge whose retro has an unanswered proposal stops for the owner's answers (1013.867964ms)
+✔ forced-merge-path 1: N10 a run on a forced merge leaves tasks.md, readiness.md, approval.md, evidence.md and reviews/ byte-identical (607.114296ms)
+✔ forced-merge-path 1: L1 a full list of 100 with none of the change's own is searched by the commits that changed its tasks.md (631.271179ms)
+✔ forced-merge-path 1: L1 the commit arm takes the default branch from the repository settings, and the configured base in two-prs (1024.805899ms)
+✔ forced-merge-path 1: L2 the commit arm skips an archive head, another base and an unmerged pull request, then answers none (647.091213ms)
+✔ forced-merge-path 1: L3 findChangePr answers an error naming the commit arm when either commit route fails (2295.438781ms)
+✔ forced-merge-path 1: L3 an unreadable commit arm blocks from the default branch and from another change's branch, and never answers stop-branch (2184.581665ms)
+✔ forced-merge-path 1: L5 a pull request found by the commit arm with a task left and devkit-reviews FAILURE answers the retro with the real count, from the default branch and another change's branch (4206.950928ms)
+✔ forced-merge-path 1: L6 a pull request found by the commit arm with a task left and every required check green stops at the branch, with no forced fact (1975.881171ms)
+✔ forced-merge-path 1: L7 a pull request found by the commit arm with every task ticked is delivered, answers today's retro row and is never forced (1795.281278ms)
+✔ forced-merge-path 1: L4 a list of three with none of the change's own reads no commit (855.917872ms)
+✔ forced-merge-path 1: R1 the archive check passes with an archived tasks.md that has an unticked task and no evidence, and fails on an unanswered proposal (1525.146542ms)
+✔ forced-merge-path T1: a train project reads a merged own pull request with a task left and devkit-reviews FAILURE as a forced merge, from every checkout (5199.200363ms)
+✔ forced-merge-path T2: a change a merged train carried is delivered with every task ticked, and is never forced with a task left (4058.34875ms)
+✔ forced-merge-path T3: change-loop next in a train project answers the retro session step with the reply naming the pull request and the count (6625.528866ms)
+✔ loop-evidence 1: a dirty change folder before review answers commit with no paths (1.271718ms)
+✔ loop-evidence 2: with the folder clean or the field absent the review answer is unchanged (1.590995ms)
+✔ loop-evidence 3: product paths dirty with the folder answer the product commit once (1.60226ms)
+✔ loop-evidence 4: a dirty folder never comes before verify, fix-defect, fix-review or the round-2 stop (1.126243ms)
+✔ loop-evidence 5: a dirty folder with no reviewer to run changes nothing (1.996178ms)
+✔ loop-evidence 6: the reason names at most three folder paths (2.191734ms)
+✔ loop-evidence 7: evidence.md uncommitted alone answers commit, and once committed review with the same reviewers and round (436.862465ms)
+✔ loop-evidence 8: a modified evidence.md alone answers commit (301.204172ms)
+✔ loop-evidence 9: a ticked tasks.md uncommitted alone answers commit (341.608256ms)
+✔ loop-evidence 10: an untracked file, then the same file staged, answer commit and are named (897.697836ms)
+✔ loop-evidence 11: product code dirty with the folder: the product commit, verify, the folder commit, then review (1575.3361ms)
+✔ loop-evidence 12: paths outside the change folder do not count (782.325673ms)
+✔ loop-evidence 13: a round recorded after the commit step is current; one marked uncommitted is not (892.836568ms)
+✔ loop-evidence 14: collectState lists the folder's modified, staged, untracked and renamed paths (1663.867617ms)
+✔ coordinator-loop-fixes AC-17 T119 foreignArchiveHead: every row of the D-20 table, and an absent head is false (1.533417ms)
+✔ coordinator-loop-fixes AC-17 T120 isOwnPr: a change named archive-x owns the pull request of its own head; its archive heads do not (0.950162ms)
+✔ coordinator-loop-fixes AC-17 T121 isOwnPr: the archive heads of change x stay foreign, and ship/x stays its own (0.622135ms)
+✔ coordinator-loop-fixes AC-17 T122 isOwnPr: a foreign archive head is never own, and the own head still needs a file of the change (0.562357ms)
+✔ coordinator-loop-fixes AC-17 T123 findChangePr (merge): the merged pull request of head archive-x is the change archive-x's, from main and on its branch (876.552722ms)
+✔ coordinator-loop-fixes AC-17 T142 findChangePr (merge): the commit lookup answers the pull request of head archive-x for the change archive-x, and skips its archive heads unread (1029.552585ms)
+ℹ tests 130
+ℹ suites 0
+ℹ pass 129
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140882.909853
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:894:1
+✖ branch-numbering-line-rule AC-1 AC-2 AC-4 R3 a step's commit over a flow page that already quoted the number opens no gate, a sentence edited with it opens each (682.616468ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   gates: [
+  +     {
+  +       file: 'evidence.md',
+  +       why: 'ddddddd is behind the merged head, which changes docs/openspec-flow.md'
+  +     },
+  +     {
+  +       file: 'reviews/code-quality-reviewer.md',
+  +       why: 'ddddddd is behind the merged head, which changes docs/openspec-flow.md'
+  +     },
+  +     {
+  +       file: 'reviews/test-coverage-reviewer.md',
+  +       why: 'ddddddd is behind the merged head, which changes docs/openspec-flow.md'
+  +     }
+  +   ]
+  -   gates: []
+    }
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/branch-numbering-line-rule/plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:895:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { gates: [ [Object], [Object], [Object] ] },
+    expected: { gates: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs: FAIL 141.4s
+FAIL 141.4s plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs
+suite: 1 files, 130 tests, 129 pass, 1 fail, 141.4s, concurrency 6

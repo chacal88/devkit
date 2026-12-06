@@ -32,7 +32,7 @@ count, and record the load next to each gate's time. The whole suite runs only o
   function or a sentence the design names, edit `proposal.md`, `design.md` and `tasks.md` in the same
   commit (CLAUDE.md). Done when that command exits 0 and
   `openspec validate branch-numbering-line-rule --type change --strict` passes.
-- [ ] 1.2 Write tests R1 and R2 of design D-4 in `plugins/openspec/hooks/deliver-check-records.test.mjs`,
+- [x] 1.2 Write tests R1 and R2 of design D-4 in `plugins/openspec/hooks/deliver-check-records.test.mjs`,
   after the test "release-note AC-5 staleness: a citation of the change's own record moved to another
   record's number on the base merge still stales", each named with `branch-numbering-line-rule` and its
   AC ids: R1 the predicate `DC.releaseEditOf(root, 'feat', facts)` across the real step
@@ -43,7 +43,7 @@ count, and record the load next to each gate's time. The whole suite runs only o
   Check: the red run of
   `node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-records.test.mjs` saved to
   `proof/red-1a.txt`, R1 and R2 failing on their positive case and every existing test passing.
-- [ ] 1.3 Write test R3 of design D-4 in
+- [x] 1.3 Write test R3 of design D-4 in
   `plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs`, after the test
   "forced-merge-release-edit AC-2 a step's commit that also edits a sentence of docs/openspec-flow.md
   ...": the option `quoted` of the file's own `releaseStepAt`, then one test with the positive case
@@ -51,7 +51,7 @@ count, and record the load next to each gate's time. The whole suite runs only o
   `behindWhy(FLOW_PATH)`). Check: the red run of
   `node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs` saved
   to `proof/red-1b.txt`, R3 failing on its positive case and every existing test passing.
-- [ ] 1.4 In `plugins/openspec/hooks/deliver-check.mjs`: the internal
+- [x] 1.4 In `plugins/openspec/hooks/deliver-check.mjs`: the internal
   `branchReleaseEdit(root, before, after, path, ctx)` beside `releaseEdit`, with the pin-masking reader
   for `PIN_FILE` (D-1); `releaseEdit` returns it (D-1); `behind` of the forced-merge read calls it in
   place of `releaseOnlyEdit` (D-2); the comments above `releaseFacts` and `staleness` name it (D-5).
@@ -62,10 +62,10 @@ count, and record the load next to each gate's time. The whole suite runs only o
   green, R1, R2 and R3 included, and
   `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs plugins/openspec/hooks/release-note.test.mjs`
   green (the train and the release reader, unchanged).
-- [ ] 1.5 In `docs/openspec-flow.md`, the release-edit sentence of "The own-files rule" (`:439`) and the
+- [x] 1.5 In `docs/openspec-flow.md`, the release-edit sentence of "The own-files rule" (`:439`) and the
   release sentence of "An owner's forced merge" (`:505`) as D-5 writes them. No test pins either
   sentence (D-4). Check: `python3 scripts/check.py` passes.
-- [ ] 1.6 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green, its
+- [x] 1.6 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green, its
   `selected` lines naming `plugins/openspec/hooks/deliver-check-records.test.mjs` and
   `plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs`; AC-1, AC-2, AC-3, AC-4.
 
